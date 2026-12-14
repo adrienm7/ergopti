@@ -48,10 +48,12 @@
 ; ============================
 ; ============================
 
-; Hotkey prefixes of the shortcut chords. Each sends the character of the
+; Hotkey prefixes of the shortcut chords: every combination of Ctrl, Alt and
+; Win, with and without Shift, as the accented shortcuts (one generator, so a
+; hand list cannot drop Ctrl+Win again). Each sends the character of the
 ; layout's Command level with the same modifiers, like the Ergopti emulation.
-; Ctrl+Alt is left out: on Windows it is AltGr.
-global KLE_SHORTCUT_PREFIXES := ["^", "^+", "!", "!+", "#", "#+"]
+; Ctrl+Alt is the left pair only: AltGr's LCtrl+RAlt stays the typing layer.
+global KLE_SHORTCUT_PREFIXES := AccentedShortcutChordPrefixes()
 
 ; Keys whose chords stay native: the space bar types the same character on
 ; every layout's Command level, and Win+Space / Ctrl+Space are system and
@@ -627,10 +629,11 @@ KeylayoutEmulation_ComposeNative(Native) {
 
 /**
  * Character a shortcut chord sends for ``Sc``: the layout's Command level, or,
- * for the layout the composer built, the level of the held modifier. On a
- * layout of the Ergopti family, the key typing an accented letter unshifted
- * sends the letter chosen for it, or that accented letter while its shortcut
- * is off (_ErgoptiLetterOr, as the built-in base).
+ * for the layout the composer built, the level of the held modifier. The key
+ * typing an accented letter (or ★) unshifted sends the letter the user picked
+ * for it on any layout; with none picked, a layout of the Ergopti family
+ * sends the letter it defines (AccentedShortcutLayoutLetter, as the built-in
+ * base) and any other its Command level.
  * @param {string} Sc - AHK scan code.
  * @param {string} Mods - The chord's AutoHotkey modifier prefix ("^", "!+", "#"...);
  *   its first character names the modifier. Win (the Command level) by default.
@@ -642,14 +645,17 @@ KeylayoutEmulation_ShortcutChar(Sc, Mods := "#") {
 	if !IsObject(KLE_Model) || !KLE_KeyCodes.Has(Sc)
 		return ""
 	global KLE_Ergopti, ACCENTED_SHORTCUT_LETTERS
-	if KLE_Ergopti {
-		Base := Keylayout_Resolve(KLE_Model, KLE_LevelIndex[_KLE_ComboKey(false, false, false)], KLE_KeyCodes[Sc])
-		if Base["Kind"] == "text"
-			for Id, Letter in ACCENTED_SHORTCUT_LETTERS
-				if Base["Text"] == Letter
-					return _ErgoptiLetterOr(Id, Letter)
-	}
-	Level := Map("^", "ctrl", "!", "alt").Get(SubStr(Mods, 1, 1), "win")
+	Base := Keylayout_Resolve(KLE_Model, KLE_LevelIndex[_KLE_ComboKey(false, false, false)], KLE_KeyCodes[Sc])
+	if Base["Kind"] == "text"
+		for Id, Letter in ACCENTED_SHORTCUT_LETTERS
+			if Base["Text"] == Letter {
+				Picked := AccentedShortcutTargetLetter(Id)
+				if Picked != ""
+					return Picked
+				if KLE_Ergopti
+					return AccentedShortcutLayoutLetter(Id)
+			}
+	Level := Map("^", "ctrl", "!", "alt").Get(SubStr(LTrim(Mods, "<"), 1, 1), "win")
 	Resolved := Keylayout_Resolve(KLE_Model, KLE_LevelIndex[Level], KLE_KeyCodes[Sc])
 	if (Resolved["Kind"] != "text")
 		return ""
@@ -903,13 +909,15 @@ _KLE_OnShortcut(Sc, Mods, *) {
 	_AtCrit := Critical("On")
 	try {
 		KeylayoutEmulation_ResetDeadKey()
+		; Send has no side marks: the left Ctrl+Alt pair goes out as Ctrl+Alt.
+		Sent := StrReplace(Mods, "<")
 		if (Char == "") {
-			SendEvent(Mods . "{" . Sc . "}")
+			SendEvent(Sent . "{" . Sc . "}")
 		} else if (Mods == "#" && Char == "l" && IsSet(_LockWorkstationEmit)) {
 			; A synthetic Win+L does not lock; the Ergopti emulation's helper does.
 			_LockWorkstationEmit()
 		} else {
-			SendEvent(Mods . "{" . Char . "}")
+			SendEvent(Sent . "{" . Char . "}")
 		}
 	} finally {
 		Critical(_AtCrit)

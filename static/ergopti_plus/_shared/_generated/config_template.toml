@@ -669,32 +669,27 @@ destination_folder = ""
 
 
 [shortcuts.a_grave]
-enabled = false
-letter = "v"
+letter = ""
 
 
 
 [shortcuts.star]
-enabled = false
-letter = "s"
+letter = ""
 
 
 
 [shortcuts.e_acute]
-enabled = false
-letter = "c"
+letter = ""
 
 
 
 [shortcuts.e_circ]
-enabled = false
-letter = "x"
+letter = ""
 
 
 
 [shortcuts.e_grave]
-enabled = false
-letter = "z"
+letter = ""
 
 
 

@@ -3930,3 +3930,40 @@ maintainer's log and was named by a keyboard hook stall). Action: publish the ic
 non-blocking mechanism, coalesced to the latest value (no queue growth), with under about 250 ms of visible latency;
 prove that a deliberately slow Explorer reply no longer shows up as a `keyboard_hook_stall`. Do not remove the
 readout or retire its setting to fix latency.
+
+## Accented-key shortcuts follow the layout until a letter is picked (2026-12-14)
+
+Decided by the maintainer on 2026-12-14. The emulated Ergopti layout defines the
+letter every modifier combination of its accented keys sends, except the four
+typing layers (base, Shift, AltGr, Shift+AltGr): è → Z, ê → X, é → C, à → V
+and ★ → S (the 2026-11-21 ★ decision kept). Ctrl, Alt, Win, Ctrl+Shift,
+Ctrl+Win, left Ctrl+left Alt and every other non-typing set send the same
+modifiers with that letter. The one source is
+`_shared/layouts/data/ergopti_shortcut_letters.json`, read by the Windows and
+Linux emulations; the four accented letters equal the Command level of the
+Ergopti `.keylayout` files macOS types natively
+(`tools/test/test-ergopti-shortcut-letters.cjs`), and ★ is the deviation: the
+Ergopti+ `.keylayout` keeps j there, so macOS sends Cmd+J until its bundle
+changes.
+
+`[shortcuts.<id>] letter` has no default: unset (empty) means the layout
+decides, its own letter under the emulation and nothing on an OS layout (the
+chord keeps the accented key). A picked letter overrides the layout on every
+layout, emulated or not. The separate `enabled` switch is gone; « Restaurer les
+valeurs conseillées » unsets the letters. Config v28 migrates the old shape with
+the `delete_when` op: `enabled = true` keeps its letter as the override,
+`enabled = false` drops the letter the template wrote. A picked letter is a
+shortcut: the Shortcuts master off unsets it at run time (Windows master gates,
+Linux emulation and OS-layout path), the layout's own letters staying.
+
+On Windows the emulation's AltGr is the real AltGr key (`SC138 & <key>`, never
+LCtrl+RAlt), so the left Ctrl+Alt pair stays an ordinary modifier set and
+reaches applications as Ctrl+Alt+letter. macOS keeps the shortcuts its
+`.keylayout` Command level defines and offers no picker
+(`platform_reason.accented_shortcuts_need_a_layout_file_on_macos`).
+
+Action: the Windows OS-layout chords come from `AccentedShortcutChordPrefixes()`
+(all modifier subsets minus the typing layers, Ctrl+Alt as the left pair
+`<^<!` so AltGr dead keys keep working); never list them by hand. The menu's
+first row is « Par défaut (disposition) », with the emulated letter when there
+is one.

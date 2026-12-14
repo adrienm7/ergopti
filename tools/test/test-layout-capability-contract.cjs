@@ -406,21 +406,22 @@ const PATHS = [
 		'linux/shortcuts/engine/accented_shortcuts.lua',
 		'function M.on_key('
 	],
-	// The accented-letter choices follow an emulated Ergopti layout on Windows
-	// and Linux (macOS reads the Command level, its reason says so).
+	// The accented-letter choices apply to an emulated layout on Windows and
+	// Linux, and an emulated Ergopti layout defines its own letters (macOS reads
+	// the Command level, its reason says so).
 	[
 		'tune',
 		'linux',
 		'engine',
 		'_shared/layouts/engine/composer/keylayout_emulation.lua',
-		'return config.accented[base.text] or base.text, true'
+		'return config.accented[base.text], true'
 	],
 	[
 		'tune',
 		'linux',
 		'engine',
 		'linux/layouts/engine/registry/emulation.lua',
-		'accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS)'
+		'options.accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS,'
 	],
 	[
 		'tune',
@@ -434,7 +435,7 @@ const PATHS = [
 		'windows',
 		'engine',
 		'windows/layouts/engine/keylayout/emulation.ahk',
-		'return _ErgoptiLetterOr(Id, Letter)'
+		'return AccentedShortcutLayoutLetter(Id)'
 	],
 	[
 		'tune',

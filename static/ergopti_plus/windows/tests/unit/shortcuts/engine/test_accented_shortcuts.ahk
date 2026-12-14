@@ -6,8 +6,9 @@
 ; The accented-letter shortcuts used to exist only inside the Ergopti emulation,
 ; on Ergopti's fixed scancodes. These tests pin the layout-driven path: a letter
 ; gets chords only where the user's layout types it without Shift or AltGr, the
-; live layout decides each press, AltGr is never taken, and « Désactivé » is
-; honoured on both paths (accented-shortcuts-any-layout).
+; live layout decides each press, AltGr is never taken, every other modifier
+; combination is, and an unset letter leaves the chord to the layout on both
+; paths (accented-shortcuts-any-layout, accented-shortcut-layout-default).
 ; Non-ASCII letters are built with Chr() so the suite stays ASCII-only.
 ; ==============================================================================
 
@@ -50,10 +51,11 @@ _ACS_WithShortcuts(Config, Callback, DigitAccess := false) {
 	}
 }
 
-_ACS_DefaultConfig(DisabledId := "") {
+; Every letter picked as the Ergopti letters, but UnsetId's, left to the layout.
+_ACS_DefaultConfig(UnsetId := "") {
 	Config := Map()
 	for Id, Letter in Map("e_grave", "z", "e_circ", "x", "e_acute", "c", "a_grave", "v")
-		Config[Id] := Map("enabled", Id != DisabledId, "letter", Letter)
+		Config[Id] := Map("letter", Id != UnsetId ? Letter : "")
 	return Config
 }
 
@@ -89,7 +91,7 @@ Test("accented shortcuts: a chord resolves to the configured letter (accented-sh
 		AssertEqual("c", AccentedShortcutResolve("!+SC003", Keys), "any configured modifier chord follows"),
 		AssertEqual("v", AccentedShortcutResolve("#SC00B", Keys)),
 		AssertEqual("", AccentedShortcutResolve("^SC008", Keys),
-			"a disabled letter keeps its native chord"),
+			"an unset letter keeps the OS layout's own chord"),
 		AssertEqual("", AccentedShortcutResolve("^SC003", AccentedShortcutKeysForLayout(2, _ACS_QwertyScanCode)),
 			"after a switch to QWERTY the same key is a digit again")
 	)))
@@ -101,7 +103,7 @@ _ACS_StarScanCode(Char, Hkl) => Char == Chr(0x2605) ? 0x2E : 0
 ; with « s », Ctrl+star saves. Before, only é è ê à had a letter picker.
 Test("accented shortcuts: the key typing the real star maps its chords to its letter (star-letter-shortcut)", () => (
 	Config := _ACS_DefaultConfig(),
-	Config["star"] := Map("enabled", true, "letter", "s"),
+	Config["star"] := Map("letter", "s"),
 	_ACS_WithShortcuts(Config, () => _ACS_StarCase())))
 
 _ACS_StarCase() {
@@ -125,9 +127,20 @@ _ACS_StarCase() {
 		"AZERTY types no star: the configured magic key never becomes the star key")
 }
 
-Test("accented shortcuts: the star letter is off by default (star-letter-shortcut)", () => (
-	AssertFalse(ManifestDefaultFor("shortcuts.star.enabled"), "off in an empty configuration"),
-	AssertEqual("s", ManifestDefaultFor("shortcuts.star.letter"))))
+; No letter by default (maintainer decision of 2026-12-14): the template wrote
+; c, v, x, z and s, which would have overridden whatever layout the user has.
+Test("accented shortcuts: every letter is unset by default (accented-shortcut-layout-default)", () => (
+	_ACS_AssertUnsetDefaults()))
+
+_ACS_AssertUnsetDefaults() {
+	global ACCENTED_SHORTCUT_LETTERS
+	for Id in ACCENTED_SHORTCUT_LETTERS {
+		AssertEqual("", ManifestDefaultFor("shortcuts." . Id . ".letter"), Id . ": no letter in an empty configuration")
+		AssertEqual("", ManifestFindEntryByPath("shortcuts." . Id . ".letter")["recommended"],
+			Id . ": the recommended setup leaves the layout to decide too")
+		AssertFalse(ManifestFindEntryByPath("shortcuts." . Id . ".enabled"), Id . ": the separate switch is gone")
+	}
+}
 
 Test("accented shortcuts: registration covers every chord but AltGr (accented-shortcuts-any-layout)", () =>
 	_ACS_WithShortcuts(_ACS_DefaultConfig(), () => _ACS_RegistrationCase()))
@@ -143,12 +156,13 @@ _ACS_RegistrationCase() {
 			(Name, *) => Names.Push(Name),
 			(Args*) => HotIfCalls.Push(Args.Length),
 			_ACS_KeysPerLayout)
-		AssertEqual(24, Count, "three keys times eight modifier chords")
-		AssertEqual(24, Names.Length)
+		AssertEqual(42, Count, "three keys times fourteen modifier chords")
+		AssertEqual(42, Names.Length)
 		Joined := ""
 		for Name in Names
 			Joined .= Name . " "
-		for Expected in ["^SC003", "^+SC003", "!SC008", "!+SC008", "#SC00B", "#+SC00B", "<^<!SC003", "<^<!+SC00B"]
+		for Expected in ["^SC003", "^+SC003", "!SC008", "!+SC008", "#SC00B", "#+SC00B", "<^<!SC003", "<^<!+SC00B",
+				"^#SC003", "!#+SC008", "<^<!#SC00B"]
 			Assert(InStr(Joined, Expected . " ") > 0, Expected . " must be registered")
 		AssertEqual(0, InStr(Joined, "^!"), "Ctrl+Alt is AltGr and must stay untouched")
 		AssertEqual(0, InStr(Joined, ">!"), "AltGr's right Alt is never a chord (SCD-2)")
@@ -176,31 +190,82 @@ _ACS_OffShortcutStillRegistered() {
 	Names := []
 	try {
 		Count := AccentedShortcuts_Register([1], (Name, *) => Names.Push(Name), (Args*) => 0, _ACS_KeysPerLayout)
-		AssertEqual(24, Count, "the three AZERTY accented keys, é's included, times eight chords")
+		AssertEqual(42, Count, "the three AZERTY accented keys, é's included, times fourteen chords")
 		AssertEqual("", AccentedShortcutResolve("^SC003", _ACS_KeysPerLayout(1)),
-			"off: the criterion lets the native Ctrl+é through")
+			"unset: the criterion lets the native Ctrl+é through")
 	} finally _AccentedShortcutRegistered := Saved
 }
-Test("accented shortcuts: a key whose shortcut is off at start is registered for later (menu-live-apply-2026-12-09)", () =>
+Test("accented shortcuts: a key whose letter is unset at start is registered for later (menu-live-apply-2026-12-09)", () =>
 	_ACS_WithShortcuts(_ACS_DefaultConfig("e_acute"), _ACS_OffShortcutStillRegistered))
 
 ; With the emulation, the modified presses of an accented key read the picked
 ; letter at each press rather than the one registered at start.
 Test("accented shortcuts: the emulated chords read the picked letter at each press (menu-live-apply-2026-12-09)", () =>
-	_ACS_WithShortcuts(_ACS_DefaultConfig(), () => (
-		AssertEqual("v", ErgoptiShortcutLetter("a_grave", _ACS_AGrave())),
+	_ACS_WithShortcuts(_ACS_DefaultConfig("a_grave"), () => (
+		AssertEqual("v", ErgoptiShortcutLetter("a_grave", AccentedShortcutLayoutLetter("a_grave"))),
 		Features["shortcuts"]["a_grave"]["letter"] := "q",
-		AssertEqual("q", ErgoptiShortcutLetter("a_grave", _ACS_AGrave()), "a new pick is read at the next press"),
-		Features["shortcuts"]["a_grave"]["enabled"] := false,
-		AssertEqual(_ACS_AGrave(), ErgoptiShortcutLetter("a_grave", _ACS_AGrave()), "off: the accented letter itself")
+		AssertEqual("q", ErgoptiShortcutLetter("a_grave", AccentedShortcutLayoutLetter("a_grave")),
+			"a new pick is read at the next press"),
+		Features["shortcuts"]["a_grave"]["letter"] := "",
+		AssertEqual("v", ErgoptiShortcutLetter("a_grave", AccentedShortcutLayoutLetter("a_grave")),
+			"unset again: the layout's letter")
 	)))
 
-Test("accented shortcuts: Ergopti emulation honours Disabled (accented-shortcut-disable-ignored)", () =>
-	_ACS_WithShortcuts(_ACS_DefaultConfig("e_acute"), () => (
-		AssertEqual(_ACS_EAcute(), _ErgoptiLetterOr("e_acute", _ACS_EAcute()),
-			"a disabled shortcut must fall back to the accented letter itself"),
-		AssertEqual("v", _ErgoptiLetterOr("a_grave", _ACS_AGrave()))
+; The emulated Ergopti layout defines the letters of its accented keys
+; (maintainer decision of 2026-12-14): with nothing picked, Ctrl+é is Ctrl+C.
+; Before, an unset (then « off ») shortcut sent Ctrl+é itself.
+Test("accented shortcuts: the emulated Ergopti layout sends its own letters with none picked (accented-shortcut-layout-default)", () =>
+	_ACS_WithShortcuts(Map(), () => _ACS_LayoutLettersCase()))
+
+_ACS_LayoutLettersCase() {
+	for Id, Letter in Map("e_grave", "z", "e_circ", "x", "e_acute", "c", "a_grave", "v", "star", "s") {
+		AssertEqual(Letter, AccentedShortcutLayoutLetter(Id), Id . ": the layout's letter")
+		AssertEqual(Letter, ErgoptiShortcutLetter(Id, AccentedShortcutLayoutLetter(Id)),
+			Id . ": unset, the emulated chord sends the layout's letter")
+	}
+	Mapping := ErgoptiBaseMapping()
+	Found := false
+	for Sc, Entry in Mapping
+		if IsObject(Entry) && Entry.feature == "e_acute" {
+			Found := true
+			AssertEqual("c", Entry.c, "the built emulated é key sends c under every non-typing chord")
+		}
+	AssertTrue(Found, "the emulated base layer has an é key")
+}
+
+Test("accented shortcuts: a picked letter wins under the emulation and on an OS layout (accented-shortcut-layout-default)", () =>
+	_ACS_WithShortcuts(Map("e_acute", Map("letter", "q")), () => (
+		AssertEqual("q", ErgoptiShortcutLetter("e_acute", AccentedShortcutLayoutLetter("e_acute")),
+			"the emulated é key sends the picked letter"),
+		AssertEqual("q", AccentedShortcutResolve("^SC003", AccentedShortcutKeysForLayout(1, _ACS_AzertyScanCode)),
+			"the AZERTY é key sends the picked letter too")
 	)))
+
+; Every modifier combination but the four typing layers sends the letter
+; (maintainer decision of 2026-12-14): the prefixes come from the modifier
+; sets, so a hand list cannot drop Ctrl+Win or Ctrl+Alt+Shift again.
+Test("accented shortcuts: every non-typing modifier combination sends the letter (accented-shortcut-every-chord)", () =>
+	_ACS_WithShortcuts(_ACS_DefaultConfig(), () => _ACS_EveryChordCase()))
+
+_ACS_EveryChordCase() {
+	Prefixes := AccentedShortcutChordPrefixes()
+	Sets := Map()
+	for Prefix in Prefixes {
+		Ctrl := InStr(Prefix, "^") > 0, Alt := InStr(Prefix, "!") > 0
+		Win := InStr(Prefix, "#") > 0, Shift := InStr(Prefix, "+") > 0
+		AssertTrue(Ctrl || Alt || Win, Prefix . " is a typing layer")
+		if Ctrl && Alt
+			AssertTrue(InStr(Prefix, "<^<!") == 1, Prefix . " must be the left pair, never AltGr")
+		Sets[Ctrl . Alt . Win . Shift] := true
+	}
+	; Ctrl, Alt, Win and Shift: 16 sets, minus none, Shift, and the AltGr pair
+	; with and without Shift, which the left pair stands for.
+	AssertEqual(14, Prefixes.Length, "every non-typing combination once")
+	AssertEqual(14, Sets.Count, "no combination twice")
+	Keys := AccentedShortcutKeysForLayout(1, _ACS_AzertyScanCode)
+	for Prefix in Prefixes
+		AssertEqual("c", AccentedShortcutResolve(Prefix . "SC003", Keys), Prefix . "e-acute sends the letter")
+}
 
 ; The Layout menu reads input sources, emulation, then the tuning of the active
 ; layout (maintainer, 2026-11-19). The rows are read from the generated manifest
@@ -328,8 +393,8 @@ _ACS_NumberRowPolicyCache() {
 		; The fake native profile is already cached. Keep the production default
 		; KeysFn so this also proves registration selects the native inventory.
 		Count := AccentedShortcuts_Register([Azerty], (Name, *) => Names.Push(Name), (Args*) => 0)
-		AssertEqual(24, Count, "digits mode must still register the three hidden native accent positions")
-		AssertEqual(24, Names.Length)
+		AssertEqual(42, Count, "digits mode must still register the three hidden native accent positions")
+		AssertEqual(42, Names.Length)
 
 		Features["layout"]["direct_access_digits"] := "native"
 		AssertEqual(Native, _AccentedShortcutKeysCached(Azerty, _ACS_AzertyScanCode),

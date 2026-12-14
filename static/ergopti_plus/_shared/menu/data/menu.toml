@@ -2594,7 +2594,9 @@ id = "layout_game_keys"
 
 # Works on every layout since 2026-09-21: the chords follow the key that types
 # the accented letter (or ★, since 2026-11-21) directly in the user's own
-# layout, not Ergopti's positions.
+# layout, not Ergopti's positions. Unset by default since 2026-12-14: the
+# layout decides (the emulated Ergopti layout's letters, nothing on an OS
+# layout) until the user picks a letter.
 # Linux follows Windows (shortcuts/engine/accented_shortcuts.lua); a macOS
 # layout file carries its own Command and Control layer.
 [[menu.layout_menu]]
@@ -2673,7 +2675,8 @@ platforms = ["ahk", "linux"]
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
 
 # The key that types ★ at its base level, when the layout has one (maintainer's
-# decision of 2026-11-21): Ctrl+★ can act as Ctrl+S once the user picks « s ».
+# decision of 2026-11-21): the emulated Ergopti+ layout gives Ctrl+★ the « s »
+# of Ctrl+S (2026-12-14).
 [[menu.accented_letters_group]]
 type = "letter_picker"
 id = "star"
@@ -5439,14 +5442,15 @@ type = "list"
 id = "layout_picker_choices"
 
 # One accented-letter shortcut's picker (Linux; Windows draws its own letter
-# picker): off, then the 26 target letters the driver lists.
+# picker): « Par défaut (disposition) », with the emulated layout's letter
+# when it defines one, then the 26 letters that override it (maintainer
+# decision of 2026-12-14). The driver lists both, the first row's caption
+# being live.
 [[menu.accented_letter_picker_frame]]
-type = "check"
-id = "accented_letter_off"
+type = "list"
+id = "accented_letter_default"
 platforms = ["linux"]
 reason_key = "platform_reason.menu_container_rows_are_built_per_driver"
-i18n = "common.disabled"
-checked_when = ["accented_letter_off_checked"]
 
 [[menu.accented_letter_picker_frame]]
 type = "---"

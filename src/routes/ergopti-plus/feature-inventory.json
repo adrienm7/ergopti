@@ -2661,26 +2661,8 @@
 		}
 	},
 	{
-		"path": "shortcuts.a_grave.enabled",
-		"family": "feature",
-		"labels": {
-			"fr": "shortcuts.a_grave.enabled",
-			"en": "shortcuts.a_grave.enabled"
-		},
-		"platforms": {
-			"windows": true,
-			"macos": false,
-			"linux": true
-		},
-		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
-		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
-		}
-	},
-	{
 		"path": "shortcuts.a_grave.letter",
-		"family": "setting",
+		"family": "feature",
 		"labels": {
 			"fr": "shortcuts.a_grave.letter",
 			"en": "shortcuts.a_grave.letter"
@@ -2692,52 +2674,16 @@
 		},
 		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
 		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
-		}
-	},
-	{
-		"path": "shortcuts.star.enabled",
-		"family": "feature",
-		"labels": {
-			"fr": "shortcuts.star.enabled",
-			"en": "shortcuts.star.enabled"
-		},
-		"platforms": {
-			"windows": true,
-			"macos": false,
-			"linux": true
-		},
-		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
-		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
+			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, toutes les combinaisons de modificateurs d’une touche qui tape directement une lettre accentuée, hors couches de frappe, suivent la disposition tant qu’aucune lettre n’est choisie ici : une disposition Ergopti émulée envoie la lettre qu’elle définit (Ctrl+é agit comme Ctrl+C), une disposition du système garde la combinaison de la touche, et une lettre choisie ici s’applique dans les deux cas.",
+			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux, every modifier combination of a key that types an accented letter directly, except its typing layers, follows the layout until a letter is picked here: an emulated Ergopti layout sends the letter it defines (Ctrl+é acts as Ctrl+C), a system layout keeps the key’s own chord, and a letter picked here applies on both."
 		}
 	},
 	{
 		"path": "shortcuts.star.letter",
-		"family": "setting",
-		"labels": {
-			"fr": "Lettre que suivent les raccourcis sur la touche ★",
-			"en": "Letter the shortcuts on the ★ key follow"
-		},
-		"platforms": {
-			"windows": true,
-			"macos": false,
-			"linux": true
-		},
-		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
-		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
-		}
-	},
-	{
-		"path": "shortcuts.e_acute.enabled",
 		"family": "feature",
 		"labels": {
-			"fr": "shortcuts.e_acute.enabled",
-			"en": "shortcuts.e_acute.enabled"
+			"fr": "shortcuts.star.letter",
+			"en": "shortcuts.star.letter"
 		},
 		"platforms": {
 			"windows": true,
@@ -2746,13 +2692,13 @@
 		},
 		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
 		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
+			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, toutes les combinaisons de modificateurs d’une touche qui tape directement une lettre accentuée, hors couches de frappe, suivent la disposition tant qu’aucune lettre n’est choisie ici : une disposition Ergopti émulée envoie la lettre qu’elle définit (Ctrl+é agit comme Ctrl+C), une disposition du système garde la combinaison de la touche, et une lettre choisie ici s’applique dans les deux cas.",
+			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux, every modifier combination of a key that types an accented letter directly, except its typing layers, follows the layout until a letter is picked here: an emulated Ergopti layout sends the letter it defines (Ctrl+é acts as Ctrl+C), a system layout keeps the key’s own chord, and a letter picked here applies on both."
 		}
 	},
 	{
 		"path": "shortcuts.e_acute.letter",
-		"family": "setting",
+		"family": "feature",
 		"labels": {
 			"fr": "shortcuts.e_acute.letter",
 			"en": "shortcuts.e_acute.letter"
@@ -2764,31 +2710,13 @@
 		},
 		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
 		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
-		}
-	},
-	{
-		"path": "shortcuts.e_circ.enabled",
-		"family": "feature",
-		"labels": {
-			"fr": "shortcuts.e_circ.enabled",
-			"en": "shortcuts.e_circ.enabled"
-		},
-		"platforms": {
-			"windows": true,
-			"macos": false,
-			"linux": true
-		},
-		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
-		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
+			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, toutes les combinaisons de modificateurs d’une touche qui tape directement une lettre accentuée, hors couches de frappe, suivent la disposition tant qu’aucune lettre n’est choisie ici : une disposition Ergopti émulée envoie la lettre qu’elle définit (Ctrl+é agit comme Ctrl+C), une disposition du système garde la combinaison de la touche, et une lettre choisie ici s’applique dans les deux cas.",
+			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux, every modifier combination of a key that types an accented letter directly, except its typing layers, follows the layout until a letter is picked here: an emulated Ergopti layout sends the letter it defines (Ctrl+é acts as Ctrl+C), a system layout keeps the key’s own chord, and a letter picked here applies on both."
 		}
 	},
 	{
 		"path": "shortcuts.e_circ.letter",
-		"family": "setting",
+		"family": "feature",
 		"labels": {
 			"fr": "shortcuts.e_circ.letter",
 			"en": "shortcuts.e_circ.letter"
@@ -2800,31 +2728,13 @@
 		},
 		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
 		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
-		}
-	},
-	{
-		"path": "shortcuts.e_grave.enabled",
-		"family": "feature",
-		"labels": {
-			"fr": "shortcuts.e_grave.enabled",
-			"en": "shortcuts.e_grave.enabled"
-		},
-		"platforms": {
-			"windows": true,
-			"macos": false,
-			"linux": true
-		},
-		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
-		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
+			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, toutes les combinaisons de modificateurs d’une touche qui tape directement une lettre accentuée, hors couches de frappe, suivent la disposition tant qu’aucune lettre n’est choisie ici : une disposition Ergopti émulée envoie la lettre qu’elle définit (Ctrl+é agit comme Ctrl+C), une disposition du système garde la combinaison de la touche, et une lettre choisie ici s’applique dans les deux cas.",
+			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux, every modifier combination of a key that types an accented letter directly, except its typing layers, follows the layout until a letter is picked here: an emulated Ergopti layout sends the letter it defines (Ctrl+é acts as Ctrl+C), a system layout keeps the key’s own chord, and a letter picked here applies on both."
 		}
 	},
 	{
 		"path": "shortcuts.e_grave.letter",
-		"family": "setting",
+		"family": "feature",
 		"labels": {
 			"fr": "shortcuts.e_grave.letter",
 			"en": "shortcuts.e_grave.letter"
@@ -2836,8 +2746,8 @@
 		},
 		"reason_key": "platform_reason.accented_shortcuts_need_a_layout_file_on_macos",
 		"reason": {
-			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, ceci remappe les combinaisons Ctrl, Alt et Super d’une touche qui tape directement une lettre accentuée vers le raccourci habituel de la lettre, si bien que Ctrl+é agit comme Ctrl+C. Sous une disposition Ergopti émulée, Windows et Linux appliquent aussi la lettre choisie ici.",
-			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux this remaps Ctrl, Alt and Super chords on a key that types an accented letter directly to the letter’s usual shortcut, so Ctrl+é acts as Ctrl+C. Under an emulated Ergopti layout, Windows and Linux apply the letter chosen here too."
+			"fr": "Pas sous macOS : un fichier de disposition macOS porte sa propre couche Commande et Contrôle, si bien que Cmd+é agit déjà comme le raccourci que ce fichier lui donne. L’émulation d’une disposition sous macOS prend elle aussi la combinaison dans cette couche (celle d’Ergopti donne Cmd+è, ê, é, à comme Cmd+Z, X, C, V), et macOS n’offre aucun menu pour choisir une autre lettre. Sous Windows et Linux, toutes les combinaisons de modificateurs d’une touche qui tape directement une lettre accentuée, hors couches de frappe, suivent la disposition tant qu’aucune lettre n’est choisie ici : une disposition Ergopti émulée envoie la lettre qu’elle définit (Ctrl+é agit comme Ctrl+C), une disposition du système garde la combinaison de la touche, et une lettre choisie ici s’applique dans les deux cas.",
+			"en": "Not on macOS: a macOS layout file carries its own Command and Control layer, so Cmd+é already acts as the shortcut that file gives it. The emulation of a layout on macOS takes the chord from that layer too (Ergopti’s gives Cmd+è, ê, é, à as Cmd+Z, X, C, V), and macOS offers no menu to choose another letter. On Windows and Linux, every modifier combination of a key that types an accented letter directly, except its typing layers, follows the layout until a letter is picked here: an emulated Ergopti layout sends the letter it defines (Ctrl+é acts as Ctrl+C), a system layout keeps the key’s own chord, and a letter picked here applies on both."
 		}
 	},
 	{

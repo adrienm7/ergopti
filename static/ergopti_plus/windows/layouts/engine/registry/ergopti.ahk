@@ -596,44 +596,19 @@ ErgoptiLayout_Init(RegistryDir) {
 ; =============================
 ; =============================
 
-; Reads the configurable target letter for an accented base-layer key from
-; ``Features["shortcuts"][Key]["letter"]`` — falls back to ``Fallback``
-; when the v2 entry is unset or shape-mismatched. Kept as a named function
-; rather than an inline arrow lambda so the closure semantics around the
-; ``Features`` global are unambiguous (the arrow form silently captured
-; ``Features`` from the enclosing function's local scope, which in some
-; AHK v2 builds short-circuited the read and always returned the fallback).
-_ErgoptiLetterOr(Key, Fallback) {
-	global Features
-	if !IsSet(Features) {
-		return Fallback
-	}
-	if !Features.Has("shortcuts") {
-		return Fallback
-	}
-	if !Features["shortcuts"].Has(Key) {
-		return Fallback
-	}
-	Entry := Features["shortcuts"][Key]
-	if !IsObject(Entry) {
-		return Fallback
-	}
-	; « Désactivé » in the tray only writes enabled=false and keeps the last
-	; letter, so ignoring the flag left the shortcut active after the user turned
-	; it off (accented-shortcut-disable-ignored).
-	if !Entry.Get("enabled", true) || !Entry.Has("letter") {
-		return Fallback
-	}
-	return Entry["letter"]
-}
-
 /**
- * The letter an accented key's modified presses send, read at each press.
+ * The letter an accented key's modified presses send, read at each press: the
+ * letter the user picked ([shortcuts.<id>] letter), else the one the Ergopti
+ * layout defines for that key (AccentedShortcutLayoutLetter). Unset is no
+ * default of its own (maintainer decision of 2026-12-14).
  * @param Feature {String} The key's shortcut id ("e_acute"...).
- * @param Fallback {String} The letter the key types, for a shortcut that is off.
+ * @param LayoutLetter {String} The layout's letter for the key.
  * @returns {String}
  */
-ErgoptiShortcutLetter(Feature, Fallback) => _ErgoptiLetterOr(Feature, Fallback)
+ErgoptiShortcutLetter(Feature, LayoutLetter) {
+	Picked := AccentedShortcutTargetLetter(Feature)
+	return Picked != "" ? Picked : LayoutLetter
+}
 
 ; The scan code each accented key was registered on, with the letter
 ; RemappedList holds for it, so a letter picked later moves that entry. A
@@ -648,11 +623,18 @@ _ErgoptiShortcutKeys() {
  * @param Feature {String} The shortcut id.
  * @param ScanCode {String} "SCxxx".
  * @param Letter {String} The letter RemappedList maps to it.
- * @param Fallback {String} The letter the key types, sent while its shortcut is off.
+ * @param LayoutLetter {String} The layout's letter, sent while none is picked.
  */
-ErgoptiShortcutKeyRecord(Feature, ScanCode, Letter, Fallback) {
-	_ErgoptiShortcutKeys()[Feature] := { scan: ScanCode, letter: Letter, fallback: Fallback }
+ErgoptiShortcutKeyRecord(Feature, ScanCode, Letter, LayoutLetter) {
+	_ErgoptiShortcutKeys()[Feature] := { scan: ScanCode, letter: Letter, layout: LayoutLetter }
 }
+
+/**
+ * Whether the built-in emulation registered the key of an accented shortcut.
+ * @param Feature {String} The shortcut id.
+ * @returns {Boolean}
+ */
+ErgoptiShortcutKeyIsEmulated(Feature) => _ErgoptiShortcutKeys().Has(Feature)
 
 /**
  * Moves an accented key's RemappedList entry to the letter its shortcut now
@@ -665,7 +647,7 @@ ErgoptiShortcutLetterFollow(Feature) {
 	if !Keys.Has(Feature)
 		return false
 	Key := Keys[Feature]
-	Letter := ErgoptiShortcutLetter(Feature, Key.fallback)
+	Letter := ErgoptiShortcutLetter(Feature, Key.layout)
 	; The emulation's own table: RemappedList while it is on, kept by its owner
 	; while it is off (LayoutEmulationRemapped).
 	Remapped := LayoutEmulationRemapped()
@@ -699,8 +681,9 @@ ErgoptiLayout_BaseLevel(FeaturesSource := unset) {
 
 /**
  * Scan code (number) -> what the base layer types, for every remapped key.
- * An accented key is {c: the letter its Ctrl/Alt/Win chords send, read live
- * from Features["shortcuts"], alt: the letter it types}; the other keys are
+ * An accented key is {c: the letter its Ctrl/Alt/Win chords send at the build,
+ * the picked one or the layout's, alt: the letter it types, feature: its
+ * shortcut id}; the other keys are
  * the character itself. Dead keys are in ErgoptiBaseDeadKeys.
  * @returns {Map}
  */
@@ -711,9 +694,10 @@ ErgoptiBaseMapping() {
 		if !Descriptor.Has("text")
 			continue
 		Text := Descriptor["text"]
-		Out[_ErgoptiScanCodeNumber(Sc)] := Descriptor.Has("shortcut_feature")
-			? { c: _ErgoptiLetterOr(Descriptor["shortcut_feature"], Text), alt: Text,
-				feature: Descriptor["shortcut_feature"] }
+		Feature := Descriptor.Get("shortcut_feature", "")
+		Out[_ErgoptiScanCodeNumber(Sc)] := Feature != ""
+			? { c: ErgoptiShortcutLetter(Feature, AccentedShortcutLayoutLetter(Feature)), alt: Text,
+				feature: Feature }
 			: Text
 	}
 	return Out

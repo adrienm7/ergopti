@@ -19,8 +19,8 @@ local BASE = { [3] = { text = "é" }, [8] = { text = "è" }, [11] = { text = "à
 	[26] = { text = "^", dead = true } }
 
 local ENABLED = {
-	e_grave = { enabled = true, letter = "z" }, e_circ = { enabled = true, letter = "x" },
-	e_acute = { enabled = true, letter = "c" }, a_grave = { enabled = true, letter = "v" },
+	e_grave = { letter = "z" }, e_circ = { letter = "x" },
+	e_acute = { letter = "c" }, a_grave = { letter = "v" },
 }
 
 local function ports(row_mode, settings)
@@ -55,16 +55,48 @@ helpers.describe("linux accented-letter shortcuts (linux-accented-shortcuts)", f
 		helpers.assert_eq(Accented.combo_for({ code = 26, value = 1, mods = { ctrl = true } }, ports()), nil)
 	end)
 
+	-- Every modifier combination but the typing layers (base, Shift, AltGr,
+	-- Shift+AltGr) sends the letter (maintainer decision of 2026-12-14).
+	helpers.it("accented-shortcut: every non-typing modifier combination sends the letter (accented-shortcut-every-chord)", function()
+		local Accented = fresh()
+		local names = { "ctrl", "shift", "alt", "meta" }
+		local combos = 0
+		for mask = 0, 15 do
+			local mods, parts = {}, {}
+			for bit, name in ipairs(names) do
+				if math.floor(mask / 2 ^ (bit - 1)) % 2 == 1 then
+					mods[name] = true
+					parts[#parts + 1] = name == "meta" and "super" or name
+				end
+			end
+			local typing = not (mods.ctrl or mods.alt or mods.meta)
+			parts[#parts + 1] = "c"
+			local combo = Accented.combo_for({ code = 3, value = 1, mods = mods }, ports())
+			if typing then
+				helpers.assert_eq(combo, nil, "a typing layer stays the layout's")
+			else
+				combos = combos + 1
+				helpers.assert_eq(combo, table.concat(parts, "+"), "the chord keeps its modifiers and takes the letter")
+			end
+			mods.altgr = true
+			helpers.assert_eq(Accented.combo_for({ code = 3, value = 1, mods = mods }, ports()), nil,
+				"AltGr is a typing layer whatever rides along")
+		end
+		helpers.assert_eq(combos, 14, "every non-typing combination of Ctrl, Alt, Super and Shift")
+	end)
+
 	helpers.it("accented-shortcut: a digit-row key stays a digit while the row types digits first", function()
 		local Accented = fresh()
 		helpers.assert_eq(Accented.combo_for({ code = 3, value = 1, mods = { ctrl = true } }, ports("digits")), nil)
 		helpers.assert_eq(Accented.combo_for({ code = 3, value = 1, mods = { ctrl = true } }, ports("symbols")), "ctrl+c")
 	end)
 
-	helpers.it("accented-shortcut: a letter switched off is left to the application", function()
+	-- An OS layout defines no letter (maintainer decision of 2026-12-14): unset,
+	-- the chord stays the accented key's own.
+	helpers.it("accented-shortcut: an unset letter leaves the OS layout's chord unchanged (accented-shortcut-layout-default)", function()
 		local Accented = fresh()
 		local settings = { e_grave = ENABLED.e_grave, e_circ = ENABLED.e_circ, a_grave = ENABLED.a_grave,
-			e_acute = { enabled = false, letter = "c" } }
+			e_acute = {} }
 		helpers.assert_eq(Accented.combo_for({ code = 3, value = 1, mods = { ctrl = true } }, ports(nil, settings)), nil)
 		local unreadable = ports()
 		unreadable.settings = function() return nil end
@@ -151,16 +183,21 @@ helpers.describe("linux accented-letter shortcuts (linux-accented-shortcuts)", f
 			Sandbox.write_bytes(path, "")
 			local Accented = fresh()
 			local defaults = Accented.settings()
-			helpers.assert_eq(defaults.e_acute, { enabled = false, letter = "c" }, "the manifest default is off")
+			for _, id in ipairs(Accented.IDS) do
+				helpers.assert_eq(defaults[id], {}, id .. ": no letter by default, the layout decides")
+			end
 			helpers.assert_eq(Accented.set("e_acute", "q"), true)
-			helpers.assert_eq(Accented.settings().e_acute, { enabled = true, letter = "q" })
+			helpers.assert_eq(Accented.settings().e_acute, { letter = "q" })
 			helpers.assert_eq(Accented.set("e_acute", nil), true)
-			helpers.assert_eq(Accented.settings().e_acute, { enabled = false, letter = "q" }, "off keeps the letter")
+			helpers.assert_eq(Accented.settings().e_acute, {}, "the default row unsets the letter")
 			helpers.assert_eq(Accented.set("e_acute", "Q"), false, "a letter outside a-z is refused")
 			local marked = {}
-			Accented.mark_config_reads({ shortcuts = { e_acute = { enabled = true, letter = "Q" } } },
+			Accented.mark_config_reads({ shortcuts = { e_acute = { letter = "Q" }, e_grave = { letter = "w" },
+				a_grave = { enabled = true, letter = "v" } } },
 				function(...) marked[#marked + 1] = table.concat({ ... }, ".") end)
-			helpers.assert_eq(marked, { "shortcuts.e_acute.enabled" }, "an outdated letter is left for the cleanup")
+			table.sort(marked)
+			helpers.assert_eq(marked, { "shortcuts.a_grave.letter", "shortcuts.e_grave.letter" },
+				"an outdated letter and the retired switch are left for the cleanup")
 		end)
 		package.loaded["settings.engine.paths"] = saved
 		os.remove(path)

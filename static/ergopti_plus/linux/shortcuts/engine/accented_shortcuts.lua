@@ -3,11 +3,12 @@
 --- ==============================================================================
 --- MODULE: Accented-Letter Shortcuts (Linux)
 --- DESCRIPTION:
---- Ctrl, Alt or Super (Shift may ride along) on a key that types an accented
---- letter directly (è, ê, é, à), or the real ★ (maintainer's decision of
---- 2026-11-21), acts as the same chord on the letter the user chose: Ctrl+é becomes Ctrl+C on AZERTY, BÉPO or an installed Ergopti
---- layout, whose accented keys would otherwise reach the application as a
---- chord nothing binds. Windows defines the contract
+--- Every modifier combination but the typing layers (base, Shift, AltGr,
+--- Shift+AltGr) on a key that types an accented letter directly (è, ê, é, à),
+--- or the real ★ (maintainer's decision of 2026-11-21), acts as the same chord
+--- on the letter the user picked: Ctrl+é becomes Ctrl+C on AZERTY, BÉPO or an
+--- installed Ergopti layout, whose accented keys would otherwise reach the
+--- application as a chord nothing binds. Windows defines the contract
 --- (windows/layouts/engine/accented_shortcuts.ahk); this follows it.
 ---
 --- FEATURES & RATIONALE:
@@ -28,6 +29,10 @@
 --- 5. Decided in the keyboard hook's consumption callback, the one place the
 ---    daemon can keep a key from the application; the chord is pressed on the
 ---    next loop tick with the modifiers the hand held.
+--- 7. No letter by default (maintainer decision of 2026-12-14): an unset
+---    [shortcuts.<id>] letter leaves the chord to the layout, the emulated
+---    Ergopti layout's own letter (M.layout_letters) or, on an OS layout, the
+---    accented key unchanged. A picked letter overrides both.
 --- ==============================================================================
 
 local M = {}
@@ -44,6 +49,8 @@ local LOG = "shortcuts.engine.accented_shortcuts"
 --- The feature ids in menu order, and the letter each one is.
 M.IDS = { "e_grave", "e_circ", "e_acute", "a_grave", "star" }
 M.LETTERS = { e_grave = "è", e_circ = "ê", e_acute = "é", a_grave = "à", star = "★" }
+
+local LAYOUT_LETTERS_FILE = "layouts/data/ergopti_shortcut_letters.json"
 
 local ID_OF_LETTER = {}
 for id, letter in pairs(M.LETTERS) do ID_OF_LETTER[letter] = id end
@@ -62,11 +69,10 @@ local MODIFIERS = { { held = "ctrl", name = "ctrl" }, { held = "shift", name = "
 -- ===========================
 -- ===========================
 
---- The configuration path of one leaf.
+--- The configuration path of one letter.
 --- @param id string Feature id.
---- @param leaf string "enabled" or "letter".
 --- @return string
-local function path_of(id, leaf) return "shortcuts." .. id .. "." .. leaf end
+local function path_of(id) return "shortcuts." .. id .. ".letter" end
 
 --- Whether a value is a target letter: one ASCII letter, lower case.
 --- @param value any
@@ -75,33 +81,47 @@ function M.valid_letter(value)
 	return type(value) == "string" and value:match("^[a-z]$") ~= nil
 end
 
---- Resolves every letter's setting from a decoded configuration; a value of
---- another shape is read as the manifest default.
+--- Resolves every letter's setting from a decoded configuration. Empty, the
+--- manifest default, is unset; a value of another shape is reported and read
+--- as unset.
 --- @param document table Decoded config.toml.
 --- @param mark function|nil Segment-based cleanup ownership visitor.
---- @return table settings id -> { enabled = boolean, letter = string }
+--- @return table settings id -> { letter = string|nil } (nil: the layout decides)
 function M.resolve(document, mark)
 	local shortcuts = type(document) == "table" and type(document.shortcuts) == "table" and document.shortcuts or {}
 	local settings = {}
 	for _, id in ipairs(M.IDS) do
 		local section = type(shortcuts[id]) == "table" and shortcuts[id] or {}
-		local enabled, letter = section.enabled, section.letter
-		if type(enabled) == "boolean" then
-			if mark then mark("shortcuts", id, "enabled") end
+		local letter = section.letter
+		if letter == nil then letter = Manifest.default_for(path_of(id)) end
+		if M.valid_letter(letter) or letter == "" then
+			if mark and section.letter ~= nil then mark("shortcuts", id, "letter") end
 		else
-			if enabled ~= nil then ConfigOutdated.report({ "shortcuts", id, "enabled" }, "the value is not a boolean", Logger) end
-			enabled = Manifest.default_for(path_of(id, "enabled"))
+			ConfigOutdated.report({ "shortcuts", id, "letter" }, "the value is not a letter from a to z", Logger)
+			letter = ""
 		end
-		if M.valid_letter(letter) then
-			if mark then mark("shortcuts", id, "letter") end
-		else
-			if letter ~= nil then ConfigOutdated.report({ "shortcuts", id, "letter" }, "the value is not a letter from a to z", Logger) end
-			letter = Manifest.default_for(path_of(id, "letter"))
-		end
-		assert(type(enabled) == "boolean" and M.valid_letter(letter), "the manifest defaults of shortcuts." .. id .. " must be valid")
-		settings[id] = { enabled = enabled, letter = letter }
+		settings[id] = { letter = letter ~= "" and letter or nil }
 	end
 	return settings
+end
+
+--- The letter each accented key of an emulated Ergopti layout sends while none
+--- is picked, from the file the Windows emulation reads too.
+--- @return table id -> one letter a-z.
+function M.layout_letters()
+	local read = require("core.fs.engine.shared_json").strict(LOG,
+		function(rel) return require("core.fs.engine.paths").shared(rel) end,
+		function(path) return require("core.fs.adapters.file_system").read(path) end)
+	local root = read(LAYOUT_LETTERS_FILE, false)
+	local letters = {}
+	for _, id in ipairs(M.IDS) do
+		local letter = type(root) == "table" and type(root.letters) == "table" and root.letters[id] or nil
+		if not M.valid_letter(letter) then
+			error("accented_shortcuts: " .. LAYOUT_LETTERS_FILE .. " gives " .. id .. " no letter from a to z")
+		end
+		letters[id] = letter
+	end
+	return letters
 end
 
 --- Marks the leaves this module reads, for the unused-keys cleanup.
@@ -129,10 +149,10 @@ function M.settings()
 	return (read_settings())
 end
 
---- Persists one letter's setting: `letter` nil turns the shortcut off and
---- keeps the letter, as the Windows menu's « Désactivé » row does.
+--- Persists one letter's setting: `letter` nil unsets it, so the layout
+--- decides again, as the Windows menu's « Par défaut (disposition) » row does.
 --- @param id string Feature id.
---- @param letter string|nil Target letter, or nil to turn it off.
+--- @param letter string|nil Target letter, or nil to unset it.
 --- @return boolean committed
 function M.set(id, letter)
 	if not M.LETTERS[id] then error("accented_shortcuts.set: unknown id " .. tostring(id), 2) end
@@ -147,15 +167,14 @@ function M.set(id, letter)
 	local called, committed, detail = pcall(function()
 		local _, source = read_settings()
 		assert(source, "config.toml is unreadable or malformed")
-		local operations = { Manifest.sparse_operation(path_of(id, "enabled"), letter ~= nil) }
-		if letter ~= nil then operations[2] = Manifest.sparse_operation(path_of(id, "letter"), letter) end
+		local operations = { Manifest.sparse_operation(path_of(id), letter or "") }
 		return Writer.batch_write(require("settings.engine.paths").config("config.toml"), operations, nil, source)
 	end)
 	if not called or committed ~= true then
 		Logger.error(LOG, "Accented shortcut %s was not persisted: %s.", id, tostring(called and detail or committed))
 		return false
 	end
-	Logger.info(LOG, "Accented shortcut %s set to %s.", id, letter or "off")
+	Logger.info(LOG, "Accented shortcut %s set to %s.", id, letter or "the layout's letter")
 	-- An emulated Ergopti layout reads the choices at its load.
 	local Emulated = package.loaded["layouts.engine.registry.emulation"]
 	if Emulated and Emulated.reload_if_started() == false then
@@ -195,7 +214,8 @@ function M.combo_for(detail, ports)
 		return nil
 	end
 	local entry = settings[id]
-	if not entry or entry.enabled ~= true then return nil end
+	-- Unset: an OS layout defines no letter, so the chord stays the key's own.
+	if not entry or entry.letter == nil then return nil end
 	local parts = {}
 	for _, modifier in ipairs(MODIFIERS) do
 		if mods[modifier.held] then parts[#parts + 1] = modifier.name end

@@ -1,0 +1,23 @@
+# _shared/tests/corpus/config_migrations/shipped_accented_shortcut_switches_dropped/input.toml
+
+[_meta]
+schema_version = 27
+
+[shortcuts.a_grave]
+enabled = true
+letter = "v"
+
+[shortcuts.e_acute]
+enabled = true
+letter = "q"
+
+[shortcuts.e_circ]
+enabled = false
+letter = "x"
+
+[shortcuts.e_grave]
+letter = "w"
+
+[shortcuts.star]
+enabled = false
+letter = "s"

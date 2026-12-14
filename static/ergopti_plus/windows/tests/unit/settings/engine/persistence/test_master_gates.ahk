@@ -120,7 +120,7 @@ Test("master gates: explicit category-gate callback contract fails fast", TestMa
 ; ask the KeyCombinations gate alone (keyboard/engine/keys/combinations.ahk).
 _MGKC_Candidate() {
 	return Map("shortcuts", Map(
-		"a_grave", Map("enabled", true, "letter", "q"),
+		"a_grave", Map("letter", "q"),
 		"key_combination_taps", Map("alt_gr_then_left_alt", "ctrl_backspace")))
 }
 
@@ -137,8 +137,8 @@ TestMasterGates_KeyCombinationsSubGate() {
 		ApplyMasterGatesToFeatures(Candidate, Map(), _MGKC_Gates(Gates[1], Gates[2]))
 		AssertEqual("ctrl_backspace", Candidate["shortcuts"]["key_combination_taps"]["alt_gr_then_left_alt"],
 			"a master gate never rewrites a pair's action")
-		AssertEqual(Gates[1], Candidate["shortcuts"]["a_grave"]["enabled"], "the Shortcuts master still gates the other shortcuts")
-		AssertEqual("q", Candidate["shortcuts"]["a_grave"]["letter"], "and keeps their parameters")
+		AssertEqual(Gates[1] ? "q" : "", Candidate["shortcuts"]["a_grave"]["letter"],
+			"the Shortcuts master still gates the other shortcuts, an accented key at its unset letter")
 	}
 	Saved := CategoryEnabled.Clone()
 	try {
@@ -303,7 +303,7 @@ _A1_WithDesiredFixture(Body) {
 		for Leaf in ["number_row_reorder_edges", "pause_switch_enabled"]
 			AssertEqual(false, ManifestDefaultFor("layout." . Leaf), "the desired-intent fixture needs a layout switch that defaults off: " . Leaf)
 		Features := Map("layout", Map("number_row_reorder_edges", true, "pause_switch_enabled", false),
-			"shortcuts", Map("a_grave", Map("enabled", true, "letter", "q"), "chatgpt_url", "https://old.test"),
+			"shortcuts", Map("a_grave", Map("letter", "q"), "chatgpt_url", "https://old.test"),
 			"hotstrings", Map("repeat_key_enabled", true, "trigger_char", "*",
 				"rolls", Map("hc", Map("enabled", true))))
 		TapHold := Map("keys", Map("caps_lock", Map("tap_action", "enter", "hold_modifier", "ctrl")))
@@ -358,13 +358,12 @@ Test("master intent: child edits preserve disabled runtime and sibling intent (a
 
 _A1_GatesKeepParameters() {
 	Candidate := Map("layout", Map("number_row_reorder_edges", true, "parameter", "retained"),
-		"shortcuts", Map("a_grave", Map("enabled", true, "letter", "q"), "delay_ms", 42))
+		"shortcuts", Map("a_grave", Map("letter", "q"), "delay_ms", 42))
 	ApplyMasterGatesToFeatures(Candidate, Map(), (*) => false)
 	AssertEqual("retained", Candidate["layout"]["parameter"], "gates preserve string parameters")
 	AssertEqual(42, Candidate["shortcuts"]["delay_ms"], "gates preserve numeric parameters")
-	AssertEqual("q", Candidate["shortcuts"]["a_grave"]["letter"], "disabled alpha features retain their parameter")
+	AssertEqual("", Candidate["shortcuts"]["a_grave"]["letter"], "a gated accented shortcut is at its unset letter")
 	AssertFalse(Candidate["layout"]["number_row_reorder_edges"])
-	AssertFalse(Candidate["shortcuts"]["a_grave"]["enabled"])
 }
 Test("master intent: runtime projection preserves pure parameters (a1-desired)", _A1_GatesKeepParameters)
 
@@ -421,8 +420,7 @@ _A1_ReenableDesiredOnly() {
 	AssertTrue(Features["layout"]["number_row_reorder_edges"], "reenabling restores the desired true child")
 	AssertFalse(Features["layout"]["pause_switch_enabled"], "reenabling does not enable the undesired sibling")
 	AssertTrue(ToggleCategoryAllFeatures("Shortcuts", true, (*) => true, (*) => 0, (*) => true))
-	AssertTrue(Features["shortcuts"]["a_grave"]["enabled"])
-	AssertEqual("q", Features["shortcuts"]["a_grave"]["letter"], "parameters survive OFF and ON")
+	AssertEqual("q", Features["shortcuts"]["a_grave"]["letter"], "a picked letter survives OFF and ON")
 }
 Test("master intent: reenable restores only desired children (a1-desired)",
 	_A1_WithDesiredFixture.Bind(_A1_ReenableDesiredOnly))

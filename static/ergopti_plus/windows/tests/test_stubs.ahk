@@ -118,10 +118,10 @@ global Features := Map(
         ),
         ; Letter pickers (phase 11) — accented base-layer keys, configurable
         ; target latin letter consumed by ErgoptiBaseMapping.
-        "e_grave",  Map("enabled", true, "letter", "z"),
-        "e_circ",   Map("enabled", true, "letter", "x"),
-        "e_acute",  Map("enabled", true, "letter", "c"),
-        "a_grave",  Map("enabled", true, "letter", "v"),
+        "e_grave",  Map("letter", ""),
+        "e_circ",   Map("letter", ""),
+        "e_acute",  Map("letter", ""),
+        "a_grave",  Map("letter", ""),
         "star",     Map("enabled", false, "letter", "s"),
         ; The number-row tap keys: an action id per key, "none" when unassigned.
         "tap_keys", Map(

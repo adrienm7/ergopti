@@ -589,15 +589,10 @@
 		},
 		"accented_shortcuts": {
 			"members": [
-				"shortcuts.e_grave.enabled",
 				"shortcuts.e_grave.letter",
-				"shortcuts.e_circ.enabled",
 				"shortcuts.e_circ.letter",
-				"shortcuts.e_acute.enabled",
 				"shortcuts.e_acute.letter",
-				"shortcuts.a_grave.enabled",
 				"shortcuts.a_grave.letter",
-				"shortcuts.star.enabled",
 				"shortcuts.star.letter"
 			],
 			"registered": "yes",

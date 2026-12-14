@@ -98,6 +98,11 @@ _MG_DisableFeatureNode(Node, Prefix) {
 			Node[Key] := "ergopti"
 		else if (Entry is Map) && Entry.Get("type", "") == "boolean"
 			Node[Key] := false
+		; A shortcut whose switch is its value (an accented key's picked letter,
+		; maintainer decision of 2026-12-14) is off at its unset default.
+		else if (Entry is Map) && SubStr(Path, 1, 10) == "shortcuts." && Entry.Get("family", "") == "feature"
+				&& Entry.Get("type", "") == "string"
+			Node[Key] := Entry["default"]
 		else if Prefix == "shortcuts.personal" && (Value is Integer) && (Value == 0 || Value == 1)
 			Node[Key] := false
 	}

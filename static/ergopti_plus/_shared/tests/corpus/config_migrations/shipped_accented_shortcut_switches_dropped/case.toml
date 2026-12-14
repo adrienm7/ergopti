@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_accented_shortcut_switches_dropped/case.toml
+
+[case]
+description = "v28 drops the accented-letter shortcut switches: a letter written beside enabled = false leaves so the layout decides, a letter its switch enabled stays as the override, and a letter without a switch stays."
+drivers = ["ahk", "linux"]
+outcome = "migrated"
+from_version = 27
+to_version = 28

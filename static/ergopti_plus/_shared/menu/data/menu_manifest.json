@@ -6410,16 +6410,12 @@
 	],
 	"accented_letter_picker_frame": [
 		{
-			"type": "check",
-			"id": "accented_letter_off",
+			"type": "list",
+			"id": "accented_letter_default",
 			"platforms": [
 				"linux"
 			],
-			"reason_key": "platform_reason.menu_container_rows_are_built_per_driver",
-			"i18n": "common.disabled",
-			"checked_when": [
-				"accented_letter_off_checked"
-			]
+			"reason_key": "platform_reason.menu_container_rows_are_built_per_driver"
 		},
 		{
 			"type": "---"

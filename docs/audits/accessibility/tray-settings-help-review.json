@@ -13,10 +13,6 @@
 			"verdict": "self_explained",
 			"why": "its values are durations"
 		},
-		"accented_letter_picker_frame.accented_letter_off": {
-			"verdict": "self_explained",
-			"why": "a value among the letters it belongs to"
-		},
 		"agent_linux_system_backend_record.agent_system_backend": {
 			"verdict": "self_explained",
 			"why": "its label is the backend’s own name"

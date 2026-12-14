@@ -694,21 +694,23 @@ _MLA_LetterPickerIsLive() {
 	}
 	try {
 		ConfigurationFile := Fixture.path
-		Features["shortcuts"]["a_grave"] := Map("enabled", true, "letter", "v")
-		ErgoptiShortcutKeyRecord("a_grave", "SC0FE", "v", Chr(0xE0))
+		Features["shortcuts"]["a_grave"] := Map("letter", "")
+		ErgoptiShortcutKeyRecord("a_grave", "SC0FE", "v", "v")
 		Remapped["v"] := "SC0FE"
 		if Remapped.Has("q")
 			Remapped.Delete("q")
 		ReloadsBefore := _MLA_ReloadCount()
 		AssertTrue(SetFeatureLetter("shortcuts.a_grave", "q", CountRebuild), "the pick is committed")
-		AssertEqual("q", ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "the next chord sends the new letter")
+		AssertEqual("q", ErgoptiShortcutLetter("a_grave", "v"), "the next chord sends the new letter")
 		AssertEqual("SC0FE", Remapped.Get("q", ""), "the key's letter entry follows")
+		AssertTrue(InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"') > 0, "the letter is durable")
 		AssertFalse(Remapped.Has("v"), "the old letter no longer names the key")
-		AssertTrue(SetFeatureLetterOff("shortcuts.a_grave", CountRebuild), "the switch-off is committed")
-		AssertEqual(Chr(0xE0), ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "off: the chord sends the accented letter")
+		AssertTrue(SetFeatureLetterDefault("shortcuts.a_grave", CountRebuild), "the reset is committed")
+		AssertEqual("v", ErgoptiShortcutLetter("a_grave", "v"), "unset: the chord sends the layout's letter")
+		AssertEqual("SC0FE", Remapped.Get("v", ""), "the layout's letter names the key again")
 		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a letter pick never reloads")
 		AssertEqual(2, Rebuilds, "the tray follows each pick")
-		AssertTrue(InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"') > 0, "the letter is durable")
+		AssertEqual(0, InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"'), "the reset is durable")
 	} finally {
 		Features := SavedFeatures
 		Remapped.Clear()

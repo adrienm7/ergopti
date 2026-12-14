@@ -1028,6 +1028,14 @@
 			"repro": "npm run test:reload-gate-single-source"
 		},
 		{
+			"id": "ergopti-shortcut-letters",
+			"ordinal": 777,
+			"name": "the emulated Ergopti accented-key shortcut letters have one source the drivers and the .keylayout Command level agree with",
+			"cmd": "node",
+			"args": ["tools/test/test-ergopti-shortcut-letters.cjs"],
+			"repro": "npm run test:ergopti-shortcut-letters"
+		},
+		{
 			"id": "layout-capability-contract",
 			"ordinal": 706,
 			"name": "layout install, removal, switch, emulation and tuning paths on Windows, macOS and Linux, from the menu and Studio",

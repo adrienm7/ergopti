@@ -262,7 +262,9 @@ NumberRowEmulatedBase(Sc) {
 
 ; The shortcut chords the built-in emulation registers on each remapped key, as
 ; the registry emulation does (KLE_SHORTCUT_PREFIXES; Win goes through its
-; broker, Ctrl+Alt is AltGr). Each is decided by the hook at key-down, so a chord
+; broker; the left Ctrl+Alt pair takes the wildcard variant, the AltGr layer
+; being the real AltGr key, SC138 & <key>, so Ctrl+Alt stays free for the
+; applications' shortcuts). Each is decided by the hook at key-down, so a chord
 ; whose modifier comes up before its thread runs keeps it: the wildcard variant
 ; sends {Blind} and reads the modifiers then. A keyboard macro's Ctrl+V (Ctrl
 ; down, V down and up, Ctrl up within a few ms) under any held Shift typed « V »

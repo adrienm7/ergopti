@@ -124,7 +124,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 27
+current_version = 28
 unstamped_version = 2
 oldest_version = 20
 
@@ -431,4 +431,27 @@ ops = [
 	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.proper_names" },
 	{ op = "delete", section = "hotstrings.modules.autocorrection", key = "names" },
 	{ op = "delete", section = "hotstrings.autocorrection.names" },
+]
+
+[steps.v27_to_v28]
+from = 27
+to = 28
+drivers = ["ahk", "linux"]
+reason = "The accented-letter shortcuts lost their enabled switch on 2026-12-14: an unset letter now follows the layout (the emulated Ergopti layout's own letters, nothing on an OS layout), so a letter the template wrote beside enabled = false leaves, and a letter the user switched on stays as the override it was."
+# Every Windows and Linux config.toml is a copy of the generated template, which
+# wrote enabled = false and the letters c, v, x, z and s. Kept, those letters
+# would override the layout the user emulates (and silently switch the
+# shortcuts on for an OS layout); only a letter its switch enabled survives.
+# macOS never offered these rows.
+ops = [
+	{ op = "delete_when", section = "shortcuts.e_grave", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete", section = "shortcuts.e_grave", key = "enabled" },
+	{ op = "delete_when", section = "shortcuts.e_circ", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete", section = "shortcuts.e_circ", key = "enabled" },
+	{ op = "delete_when", section = "shortcuts.e_acute", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete", section = "shortcuts.e_acute", key = "enabled" },
+	{ op = "delete_when", section = "shortcuts.a_grave", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete", section = "shortcuts.a_grave", key = "enabled" },
+	{ op = "delete_when", section = "shortcuts.star", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete", section = "shortcuts.star", key = "enabled" },
 ]

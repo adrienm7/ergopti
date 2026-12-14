@@ -908,6 +908,11 @@ function M.set_enabled(enabled)
 	collision_generation = collision_generation + 1
 	if not enabled then end_caps_word("shortcuts disabled") end
 	Logger.info(LOG, "Shortcuts %s.", enabled and "enabled" or "disabled")
+	-- An emulated layout reads the master for the picked accented letters at its load.
+	local Emulated = package.loaded["layouts.engine.registry.emulation"]
+	if Emulated and Emulated.reload_if_started() == false then
+		Logger.warn(LOG, "The emulated layout did not reload after the Shortcuts master changed.")
+	end
 	return true
 end
 

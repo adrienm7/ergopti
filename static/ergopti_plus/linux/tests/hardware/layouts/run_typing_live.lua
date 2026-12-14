@@ -512,7 +512,7 @@ local function accented(editor)
 	write_config({ layout = { ergopti_base = false, ergopti_variant = "none" },
 		shortcuts = { ["e_acute"] = nil } })
 	write(CONFIG_PATH, "[layout]\nergopti_base = false\nergopti_variant = \"none\"\n"
-		.. "[shortcuts.e_acute]\nenabled = true\nletter = \"c\"\n")
+		.. "[shortcuts.e_acute]\nletter = \"c\"\n")
 	assert(Emulation.reload())
 	_accented_on = true
 	local KEY_2 = 3

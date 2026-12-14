@@ -291,21 +291,21 @@ _RemapWinCriterion(ScanCode) {
 }
 
 ; The modified presses of an accented key send the letter its shortcut picks,
-; read at each press from Features["shortcuts"] (ErgoptiShortcutLetter), so a
-; letter picker applies live; before, the letter was baked in at registration
-; and each pick reloaded the driver (menu-live-apply-2026-12-09).
-_RemapHeldLetterEmit(ScanCode, Feature, Fallback, *) {
-	Letter := ErgoptiShortcutLetter(Feature, Fallback)
+; else the one the layout defines (ErgoptiShortcutLetter), read at each press
+; so a letter picker applies live; before, the letter was baked in at
+; registration and each pick reloaded the driver (menu-live-apply-2026-12-09).
+_RemapHeldLetterEmit(ScanCode, Feature, LayoutLetter, *) {
+	Letter := ErgoptiShortcutLetter(Feature, LayoutLetter)
 	_RemapHeldEmit(ScanCode, "{Blind}" . Letter, Letter)
 }
 
-_RemapChordLetterEmit(Variant, Modifier, Feature, Fallback, *) {
-	Letter := ErgoptiShortcutLetter(Feature, Fallback)
+_RemapChordLetterEmit(Variant, Modifier, Feature, LayoutLetter, *) {
+	Letter := ErgoptiShortcutLetter(Feature, LayoutLetter)
 	_RemapChordEmit(Variant, Modifier . Letter, Letter)
 }
 
-_RemapLetterEmit(Modifier, Feature, Fallback, *) {
-	Letter := ErgoptiShortcutLetter(Feature, Fallback)
+_RemapLetterEmit(Modifier, Feature, LayoutLetter, *) {
+	Letter := ErgoptiShortcutLetter(Feature, LayoutLetter)
 	_RemapEmit(Modifier . Letter, Letter)
 }
 
@@ -321,8 +321,8 @@ _RemapLetterEmit(Modifier, Feature, Fallback, *) {
 RemapKey(ScanCode, Character, AlternativeCharacter := "", Feature := "", HotkeyFn := Hotkey) {
 	global RemappedList
 	InputLevel := "I2"
-	; An accented key falls back on the letter it types when its shortcut is off.
-	Fallback := AlternativeCharacter
+	; An accented key's chords send the layout's letter while none is picked.
+	Fallback := Feature != "" ? AccentedShortcutLayoutLetter(Feature) : AlternativeCharacter
 
 	HotkeyFn.Call(
 		"*" ScanCode,

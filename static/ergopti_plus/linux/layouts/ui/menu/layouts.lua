@@ -356,7 +356,8 @@ local function _build_layouts(ctx)
 		})
 	end
 	-- « Raccourcis sur les lettres accentuées », the Windows letter pickers:
-	-- one submenu per letter, « Désactivé » then the 26 target letters.
+	-- one submenu per letter, « Par défaut (disposition) » then the 26 letters
+	-- that override the layout.
 	local group_builders = {}
 	group_builders["accented_letters"] = function()
 		local Accented = require("shortcuts.engine.accented_shortcuts")
@@ -373,31 +374,42 @@ local function _build_layouts(ctx)
 			end
 			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		end
+		local Emulated = require("layouts.engine.registry.emulation")
 		local items = {}
 		for _, id in ipairs(Accented.IDS) do
 			local entry = settings[id]
+			-- What the chords send now: the picked letter, else the emulated layout's.
+			local layout_letter = Emulated.accented_layout_letter(id)
+			local effective = entry.letter or layout_letter
+			local default_label = layout_letter
+				and (i18n_safe("menu.shortcuts.accented_layout_default_letter"):gsub("{1}", function()
+					return layout_letter:upper()
+				end))
+				or i18n_safe("menu.shortcuts.accented_layout_default")
+			local default_row = { { label = default_label, checked = entry.letter == nil,
+				action = function() choose(id, nil) end } }
 			local choices = {}
 			for code = string.byte("a"), string.byte("z") do
 				local letter = string.char(code)
-				choices[#choices + 1] = { label = letter:upper(), checked = entry.enabled and entry.letter == letter,
+				choices[#choices + 1] = { label = letter:upper(), checked = entry.letter == letter,
 					action = function() choose(id, letter) end }
 			end
-			local letters = ManifestMenu.template_rows("accented_letter_picker_frame", {
-				[require("settings.engine.keys").COMMAND.ACCENTED_LETTER_OFF] = function() choose(id, nil) end,
-			}, {
-				["accented_letter_off_checked"] = function() return not entry.enabled end,
-			}, { ["accented_letter_choices"] = function() return choices end }) or {}
+			local letters = ManifestMenu.template_rows("accented_letter_picker_frame", {}, {}, {
+				["accented_letter_default"] = function() return default_row end,
+				["accented_letter_choices"] = function() return choices end,
+			}) or {}
 			-- « É → raccourcis de C », not the Windows title « Tous les raccourcis
 			-- sur la touche É correspondent à ceux de C »: KDE Plasma cut that
 			-- sentence before the letter, five rows read alike and a menu
 			-- cannot scroll sideways (Arch field report, 2026-11-25). The whole
 			-- sentence stays the row's tooltip.
 			local key = require("core.text.engine.unicode_case").upper(Accented.LETTERS[id])
+			local shown = effective and effective:upper() or key
 			local caption = i18n_safe("shortcuts.accented_row"):gsub("{([12])}", function(slot)
-				return slot == "1" and key or entry.letter:upper()
+				return slot == "1" and key or shown
 			end)
-			items[#items + 1] = { label = caption, checked = entry.enabled, items = letters,
-				tooltip = i18n_safe("shortcuts." .. id:gsub("_", "")) .. entry.letter:upper() }
+			items[#items + 1] = { label = caption, checked = entry.letter ~= nil, items = letters,
+				tooltip = i18n_safe("shortcuts." .. id:gsub("_", "")) .. shown }
 		end
 		return { items = items }
 	end

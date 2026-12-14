@@ -2369,27 +2369,21 @@ reason_key = "platform_reason.take_note_settings_are_windows"
 # ===== 3.5.1 shortcuts.a_grave =====
 # ===================================
 
-# Accented-letter shortcuts. Each entry emits a sub-section
-# [shortcuts.<key>] with enabled + letter (the destination letter to press
-# while the accented key is held).
-[[features.shortcuts.a_grave]]
-id = "enabled"
-default = false
-recommended = true
-family = "feature"
-type = "boolean"
-description_key = "menu.shortcuts.a_grave"
-platforms = ["ahk", "linux"]
-requires = { windows = [], linux = ["evdev", "uinput"] }
-reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
-
+# Accented-letter shortcuts. Each entry emits a sub-section [shortcuts.<key>]
+# whose letter, when set, is the letter every modifier combination of the
+# accented key but its typing layers sends, on any layout. Unset (empty, the
+# default and the recommended value) leaves the chord to the layout: the
+# emulated Ergopti layout's own letter (_shared/layouts/data/
+# ergopti_shortcut_letters.json), or the accented key unchanged on an OS
+# layout (maintainer decision of 2026-12-14; until config schema v28 a separate
+# enabled switch, off by default, gated a letter written as c, v, x, z or s).
 [[features.shortcuts.a_grave]]
 id = "letter"
-default = "v"
-recommended = "v"
-family = "setting"
+default = ""
+recommended = ""
+family = "feature"
 type = "string"
-description_key = "menu.shortcuts.a_grave.letter"
+description_key = "menu.shortcuts.a_grave"
 platforms = ["ahk", "linux"]
 requires = { windows = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
@@ -2402,27 +2396,15 @@ reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
 
 # The key that types ★ at its base level, when the layout has one, joins the
 # accented-letter shortcuts (maintainer's decision of 2026-11-21): Ctrl+★ acts
-# as Ctrl+<letter>, so a user who wants Ctrl+★ to save picks « s ». Off in an
-# empty configuration and in the recommended setup: the save rule this replaces
-# was a user's choice.
-[[features.shortcuts.star]]
-id = "enabled"
-default = false
-recommended = false
-family = "feature"
-type = "boolean"
-description_key = "menu.shortcuts.star"
-platforms = ["ahk", "linux"]
-requires = { windows = [], linux = ["evdev", "uinput"] }
-reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
-
+# as Ctrl+<letter>. The emulated Ergopti+ layout defines « s », so Ctrl+★ saves
+# (maintainer decision of 2026-12-14).
 [[features.shortcuts.star]]
 id = "letter"
-default = "s"
-recommended = "s"
-family = "setting"
+default = ""
+recommended = ""
+family = "feature"
 type = "string"
-description_key = "menu.shortcuts.star.letter"
+description_key = "menu.shortcuts.star"
 platforms = ["ahk", "linux"]
 requires = { windows = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
@@ -2434,23 +2416,12 @@ reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
 # ===================================
 
 [[features.shortcuts.e_acute]]
-id = "enabled"
-default = false
-recommended = true
-family = "feature"
-type = "boolean"
-description_key = "menu.shortcuts.e_acute"
-platforms = ["ahk", "linux"]
-requires = { windows = [], linux = ["evdev", "uinput"] }
-reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
-
-[[features.shortcuts.e_acute]]
 id = "letter"
-default = "c"
-recommended = "c"
-family = "setting"
+default = ""
+recommended = ""
+family = "feature"
 type = "string"
-description_key = "menu.shortcuts.e_acute.letter"
+description_key = "menu.shortcuts.e_acute"
 platforms = ["ahk", "linux"]
 requires = { windows = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
@@ -2462,23 +2433,12 @@ reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
 # ==================================
 
 [[features.shortcuts.e_circ]]
-id = "enabled"
-default = false
-recommended = true
-family = "feature"
-type = "boolean"
-description_key = "menu.shortcuts.e_circ"
-platforms = ["ahk", "linux"]
-requires = { windows = [], linux = ["evdev", "uinput"] }
-reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
-
-[[features.shortcuts.e_circ]]
 id = "letter"
-default = "x"
-recommended = "x"
-family = "setting"
+default = ""
+recommended = ""
+family = "feature"
 type = "string"
-description_key = "menu.shortcuts.e_circ.letter"
+description_key = "menu.shortcuts.e_circ"
 platforms = ["ahk", "linux"]
 requires = { windows = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
@@ -2490,23 +2450,12 @@ reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
 # ===================================
 
 [[features.shortcuts.e_grave]]
-id = "enabled"
-default = false
-recommended = true
-family = "feature"
-type = "boolean"
-description_key = "menu.shortcuts.e_grave"
-platforms = ["ahk", "linux"]
-requires = { windows = [], linux = ["evdev", "uinput"] }
-reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
-
-[[features.shortcuts.e_grave]]
 id = "letter"
-default = "z"
-recommended = "z"
-family = "setting"
+default = ""
+recommended = ""
+family = "feature"
 type = "string"
-description_key = "menu.shortcuts.e_grave.letter"
+description_key = "menu.shortcuts.e_grave"
 platforms = ["ahk", "linux"]
 requires = { windows = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
