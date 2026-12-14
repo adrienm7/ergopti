@@ -2726,6 +2726,28 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 }
 // ARCHIVE_TEMPORARY_CLEANUP_CONTROLS_END
 
+// The AI-off smoke reads the logs where a startup smoke writes them: under
+// ERGOPTI_STARTUP_SMOKE_DIR. Read from LOCALAPPDATA it found no log, so its
+// boot-line check failed on every run while the exe was fine.
+{
+	let aiOff = null;
+	try {
+		aiOff = pipeline.findStep('Smoke test compiled ErgoptiPlus_ai_off.exe').body;
+	} catch (error) {
+		errors.push('the AI-off exe smoke must run exactly once: ' + error.message);
+	}
+	if (aiOff !== null) {
+		if (!/\$logs = \$env:ERGOPTI_STARTUP_SMOKE_DIR\n/.test(aiOff))
+			errors.push('the AI-off smoke must read its logs under ERGOPTI_STARTUP_SMOKE_DIR');
+		if (/LOCALAPPDATA[^\n]*logs/i.test(aiOff))
+			errors.push('the AI-off smoke must not look for its logs under LOCALAPPDATA');
+		if (!aiOff.includes('app_dirs.toml'))
+			errors.push('the AI-off smoke must name its log folder from the shared app_dirs catalogue');
+		if (!/wrote no daily log/.test(aiOff))
+			errors.push('the AI-off smoke must fail when no daily log was written');
+	}
+}
+
 if (errors.length > 0) {
 	console.error('[ERROR] Release packaging workflow is unsafe:');
 	for (const error of errors) console.error(`  - ${error}`);

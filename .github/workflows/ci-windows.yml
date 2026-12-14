@@ -2021,10 +2021,17 @@ jobs:
               Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
               throw "ErgoptiPlus_ai_off.exe did not reach readiness and exit within 120 s."
           }
-          $logs = Join-Path $env:LOCALAPPDATA 'Ergopti\logs'
-          $logText = if (Test-Path -LiteralPath $logs) {
-              (Get-ChildItem -LiteralPath $logs -Filter 'ErgoptiPlus_2*.log' | Get-Content -Raw) -join "`n"
-          } else { '' }
+          # A startup smoke roots its logs in ERGOPTI_STARTUP_SMOKE_DIR, not in
+          # LOCALAPPDATA (core/lifecycle/engine/boot.ahk); the same shared
+          # catalogue as the production logger names the folder and the file.
+          $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"segments":[v.replace("{app}",c["app"]["folder_name"]) for v in w["segments"]],"prefix":f["unified_prefix"],"errors_prefix":f["errors_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\static\ergopti_plus\_shared\core\fs\data\paths\app_dirs.toml"
+          if ($LASTEXITCODE -ne 0) { throw "The native log catalogue could not be read (python exit $LASTEXITCODE)." }
+          $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
+          $logs = $env:ERGOPTI_STARTUP_SMOKE_DIR
+          foreach ($segment in $catalog.segments) { $logs = Join-Path $logs $segment }
+          $unified = @(Get-ChildItem -LiteralPath $logs -Filter ($catalog.prefix + '2*' + $catalog.extension) -ErrorAction SilentlyContinue)
+          if ($unified.Count -eq 0) { throw "ErgoptiPlus_ai_off.exe wrote no daily log under $logs." }
+          $logText = ($unified | Get-Content -Raw) -join "`n"
           if ($proc.ExitCode -ne 0) {
               Write-Host $logText
               throw "ErgoptiPlus_ai_off.exe exited $($proc.ExitCode)."
@@ -2039,7 +2046,7 @@ jobs:
           if ($logText -notmatch 'AI-off variant: the AI runtime is not loaded\.') {
               throw "ErgoptiPlus_ai_off.exe did not boot the AI-off port."
           }
-          $errors = @(Get-ChildItem -LiteralPath $logs -Filter 'ErgoptiPlus_errors_*.log' -ErrorAction SilentlyContinue |
+          $errors = @(Get-ChildItem -LiteralPath $logs -Filter ($catalog.errors_prefix + '*' + $catalog.extension) -ErrorAction SilentlyContinue |
               Get-Content | Where-Object { $_.Trim() -ne '' })
           if ($errors.Count -gt 0) {
               $errors | Select-Object -First 12 | Write-Host
