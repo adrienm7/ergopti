@@ -4,12 +4,12 @@
  * ==============================================================================
  * MODULE: macOS Developer Source Build Guard
  * DESCRIPTION:
- * Refuses an ErgoptiPlus.app built with ERGOPTI_DEV_SOURCE=1. Its launcher runs
+ * Refuses an Ergoptia.app built with ERGOPTI_DEV_SOURCE=1. Its launcher runs
  * the Lua of one repository clone (Info.plist key dev_source.plist_key of
  * _shared/core/text/data/identifiers.json), so it must never be archived, receipted,
  * installed by CI or published.
  *
- * USAGE: node tools/build/macos-dev-source-guard.cjs <ErgoptiPlus.app>
+ * USAGE: node tools/build/macos-dev-source-guard.cjs <Ergoptia.app>
  * ==============================================================================
  */
 

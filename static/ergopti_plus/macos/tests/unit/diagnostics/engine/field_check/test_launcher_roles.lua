@@ -18,7 +18,7 @@ local helpers = require("tests.helpers")
 
 local MODULES = { "core.logger.engine.logger", "diagnostics.engine.field_check.field_check", "diagnostics.engine.field_check.checks", "diagnostics.engine.field_check.probes" }
 
-local LAUNCHER = "/Users/someone/ergopti/build/macos/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER = "/Users/someone/ergopti/build/macos/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 --- Builds scripted ports; `world` records every command.
 --- @return table ports, table world

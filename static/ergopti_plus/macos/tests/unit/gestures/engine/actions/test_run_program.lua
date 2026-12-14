@@ -3,7 +3,7 @@
 --- Real action, preference and native task owners with explicit test-owned tasks.
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 local DIGEST = string.rep("a", 64)
 
 local function with_program(callback, program_admission)

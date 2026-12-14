@@ -323,6 +323,11 @@ const ownedRuntimeUserConfigFolder = requireString(
 	'user_config_folder',
 	'owned_runtime.macos'
 );
+const ownedRuntimeFormerFolder = requireString(
+	requireTable('owned_runtime.macos'),
+	'former_folder_name',
+	'owned_runtime.macos'
+);
 
 const migrationTable = requireTable('migration');
 const migrationMacos = requireTable('migration.macos');
@@ -495,6 +500,7 @@ function emitLua() {
 		'\towned_runtime = {\n' +
 		`\t\tmacos_folder_name = ${luaStr(ownedRuntimeFolder)},\n` +
 		`\t\tmacos_user_config_folder = ${luaStr(ownedRuntimeUserConfigFolder)},\n` +
+		`\t\tmacos_former_folder_name = ${luaStr(ownedRuntimeFormerFolder)},\n` +
 		'\t},\n' +
 		'\tmigration = {\n' +
 		`\t\tbackup_suffix = ${luaStr(migration.backupSuffix)},\n` +
@@ -788,7 +794,13 @@ function emitSwift() {
 		constant(
 			'kMacOSOwnedRuntimeFolderName',
 			ownedRuntimeFolder,
-			'Folder name the owned Karabiner runtime is compiled with, kept until its rebuild.'
+			'Folder name the owned Karabiner runtime is compiled with.'
+		) +
+		'\n' +
+		constant(
+			'kMacOSFormerOwnedRuntimeFolderName',
+			ownedRuntimeFormerFolder,
+			'Folder name the runtimes before 16.3.0-ergopti.8 were compiled with, retired by the first install.'
 		)
 	);
 }

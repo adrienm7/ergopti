@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 
-URL = "https://github.com/adrienm7/ergopti/releases/download/v0.0.0-dev.139/ErgoptiPlus.app.zip"
+URL = "https://github.com/adrienm7/ergopti/releases/download/v0.0.0-dev.139/Ergoptia.app.zip"
 DIGEST = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 COMPLETE = b'{"version":1,"success":true,"reason":"complete"}\n'
 VERIFY = b'{"version":1,"success":false,"reason":"verify"}\n'
@@ -307,12 +307,12 @@ elif name=='shasum':
 elif name in ['ditto','tar']:
     record(name)
     if c.get('extract_status'): sys.exit(c['extract_status'])
-    (Path(a[3])/'ErgoptiPlus.app'/'Contents').mkdir(parents=True)
+    (Path(a[3])/'Ergoptia.app'/'Contents').mkdir(parents=True)
 elif name=='PlistBuddy':
     record('plist'); print(c.get('found_version','0.0.0-dev.139'))
 elif name=='codesign':
     if a[0]=='-d':
-        record('codesign-display'); print('designated => identifier "com.ergoptiplus.app"')
+        record('codesign-display'); print('designated => identifier "fr.ergopti.ergoptia"')
         sys.exit(c.get('display_status',0))
     record('codesign-verify'); sys.exit(c.get('signature_status',0))
 else: sys.exit(92)
@@ -441,7 +441,7 @@ def main():
                 "0.0.0-dev.139",
                 str(root / "Foreign.app") if case.get("wrong_bundle") else str(running),
                 fmt,
-                "ErgoptiPlus.app",
+                "Ergoptia.app",
             ]
             execution_error = None
             stdout_path, stderr_path = root / "child.stdout", root / "child.stderr"
@@ -463,7 +463,7 @@ def main():
                 errors.append("literal-exit")
             if calls != case["calls"]:
                 errors.append("literal-call-sequence")
-            expected_ready = ("READY " + str(stage / "app" / "ErgoptiPlus.app") + "\n").encode()
+            expected_ready = ("READY " + str(stage / "app" / "Ergoptia.app") + "\n").encode()
             # A failed download names one closed fact for the failure receipt;
             # every other refusal prints nothing.
             expected_stdout = expected_ready if case["want"] == 0 else case.get("stdout", b"")

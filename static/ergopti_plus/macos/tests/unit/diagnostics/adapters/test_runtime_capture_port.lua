@@ -23,9 +23,9 @@
 
 local helpers = require("tests.helpers")
 
-local LAUNCHER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
-local PIN = { requirement = "identifier \"com.ergoptiplus.app\"", batch_limit = 64, frame_limit = 65536,
+local PIN = { requirement = "identifier \"fr.ergopti.ergoptia\"", batch_limit = 64, frame_limit = 65536,
 	history_capacity = 4096 }
 
 --- Copies the pin with overrides.

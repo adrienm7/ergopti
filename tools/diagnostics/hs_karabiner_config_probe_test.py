@@ -13,7 +13,7 @@ import hs_native_bootstrap_probe as bootstrap
 
 NONCE = "a" * 32
 EXECUTABLE = probe.INSTALLED_EXECUTABLE
-DOMAIN = "com.ergoptiplus.app.hammerspoon"
+DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
 
 
 def graph():

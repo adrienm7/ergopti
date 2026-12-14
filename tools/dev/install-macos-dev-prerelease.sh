@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: macOS signed dev prerelease installer (field reports)
 # DESCRIPTION:
-# Installs or updates /Applications/ErgoptiPlus.app from the newest signed dev
+# Installs or updates /Applications/Ergoptia.app from the newest signed dev
 # prerelease on GitHub, verified, then quits the running copy and opens the new
 # one with this clone as its field-run root, so
 # tools/dev/collect-macos-field-report.sh --installed can drive every field

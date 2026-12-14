@@ -35,7 +35,7 @@ local function with_world(callback)
 			local driver = { activate = function() return true end }
 			native.processInfo = {
 				processID = 9000, bundleID = "example.confirm.driver",
-				bundlePath = "/Applications/ErgoptiPlus.app",
+				bundlePath = "/Applications/Ergoptia.app",
 			}
 			native.focus = function() return true end
 			native.application.frontmostApplication = function() return target end

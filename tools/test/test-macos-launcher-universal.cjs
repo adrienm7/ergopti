@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: macOS Launcher Architecture and Framework Guard
  * DESCRIPTION:
- * Regression guard for the host executable of ErgoptiPlus.app. The published
- * v0.0.0-dev.127 archive shipped Contents/MacOS/ErgoptiPlus as an arm64-only
+ * Regression guard for the host executable of Ergoptia.app. The published
+ * v0.0.0-dev.127 archive shipped Contents/MacOS/Ergoptia as an arm64-only
  * Mach-O because build_macos_app.sh ran a plain `swift build`, which targets the
  * build host only (the Apple-silicon release runner). Every other executable
  * in the bundle (Hammerspoon, Sparkle, LuaSocket) is universal, so the CI launch
@@ -178,7 +178,7 @@ if (!assemblyFunction) {
 		const product = path.join(fixture, 'ErgoptiPlus');
 		fs.mkdirSync(launcher, { recursive: true });
 		fs.writeFileSync(product, 'launcher');
-		fs.writeFileSync(path.join(launcher, 'com.ergoptiplus.remap-guardian.plist'), 'plist');
+		fs.writeFileSync(path.join(launcher, 'fr.ergopti.remap-guardian.plist'), 'plist');
 		// The proxy relay builder stands in for Go: it writes the slice it is asked for.
 		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
 		fs.writeFileSync(

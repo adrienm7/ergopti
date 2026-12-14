@@ -1990,7 +1990,7 @@ jobs:
 
       - name: Lint remap guardian LaunchAgent
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: plutil -lint static/ergopti_plus/macos/launcher/com.ergoptiplus.remap-guardian.plist
+        run: plutil -lint static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist
 
       # The helper refuses foreign contexts; inactive policy retains full tests.
       - name: Prepare scoped native qualification profile
@@ -2428,7 +2428,7 @@ jobs:
           overwrite: true
 
   package-macos:
-    name: Build (ErgoptiPlus.app, macOS 26)
+    name: Build (Ergoptia.app, macOS 26)
     # Runs only after every E2E cell succeeded. It reads this run's jobs and
     # artifacts for the qualified native inputs and the native qualification
     # receipts those cells uploaded. It builds, packages and signs; the
@@ -2714,7 +2714,7 @@ jobs:
               json.dump(receipt, stream, sort_keys=True)
               stream.write('\n')
           PY
-      - name: Build ErgoptiPlus.app
+      - name: Build Ergoptia.app
         if: ${{ steps.stage-admission.outcome == 'success' }}
         shell: bash
         env:
@@ -2764,13 +2764,13 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' }}
         shell: bash
         run: |
-          node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/ErgoptiPlus.app"
-          node tools/build/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/ErgoptiPlus.app" "$PWD/build/macos"
+          node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
+          node tools/build/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
 
       # The one test Build keeps: a release archive that crashes on launch is
       # never signed. The cold MLX bootstrap of the build host runs in the
       # macOS 26 lot of Install and launch, from an application that lot builds.
-      - name: Smoke test built ErgoptiPlus.app (crash-on-launch guard)
+      - name: Smoke test built Ergoptia.app (crash-on-launch guard)
         # Test the extracted release archive through the same Launch Services
         # path as an installation. Early log creation is not startup readiness.
         if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
@@ -2778,10 +2778,10 @@ jobs:
         timeout-minutes: 3
         run: |
           python3 tools/diagnostics/macos_release_launch_test.py
-          test ! -e /Applications/ErgoptiPlus.app
+          test ! -e /Applications/Ergoptia.app
           node tools/build/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
               > "$RUNNER_TEMP/release-install.json"
-          python3 tools/diagnostics/macos-release-launch.py /Applications/ErgoptiPlus.app "$RUNNER_TEMP/release-launch"
+          python3 tools/diagnostics/macos-release-launch.py /Applications/Ergoptia.app "$RUNNER_TEMP/release-launch"
 
       - name: Retain packaged application startup evidence
         if: ${{ steps.stage-admission.outcome == 'success' && (always() && inputs.release) }}
@@ -2844,7 +2844,7 @@ jobs:
           name: assets-managed-ollama-catalogue
           if-no-files-found: error
           retention-days: 7
-          path: build/macos/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/managed_ollama_release.json
+          path: build/macos/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/managed_ollama_release.json
 
       - name: Upload the independent CI archive source
         if: ${{ steps.stage-admission.outcome == 'success' }}
@@ -2854,7 +2854,7 @@ jobs:
           name: ci-macos-archive-source
           retention-days: ${{ inputs.release && 7 || 1 }}
           if-no-files-found: error
-          path: build/macos/ErgoptiPlus.app.ci-receipt.json
+          path: build/macos/Ergoptia.app.ci-receipt.json
 
       # CI installs the first declared available format from the independently
       # signed source receipt. Public consumers validate their own archive/signature publication
@@ -2869,8 +2869,8 @@ jobs:
           retention-days: ${{ inputs.release && 7 || 1 }}
           if-no-files-found: error
           path: |
-            build/macos/ErgoptiPlus.app.zip
-            build/macos/ErgoptiPlus.app.tar.xz
+            build/macos/Ergoptia.app.zip
+            build/macos/Ergoptia.app.tar.xz
             build/macos/Ergopti_macOS.zip
             build/macos/_*.sig
             build/macos/macos-publication.json
@@ -3027,7 +3027,7 @@ jobs:
             local scenario="$1"
             local output="$RUNNER_TEMP/launch-gate/$scenario"
             local receipt="$RUNNER_TEMP/launch-qualification-$scenario.json"
-            test ! -e /Applications/ErgoptiPlus.app
+            test ! -e /Applications/Ergoptia.app
             stamp="0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)"
             node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
                 > "$RUNNER_TEMP/package-install-$scenario.json"
@@ -3039,14 +3039,14 @@ jobs:
           NODE
             MACOS_INSTALL_ARCHIVE="$(sed -n 's/^MACOS_INSTALL_ARCHIVE=//p' "$RUNNER_TEMP/package-install-$scenario.env")"
             test -n "$MACOS_INSTALL_ARCHIVE"
-            xattr -r -w com.apple.quarantine "$stamp" /Applications/ErgoptiPlus.app
-            xattr -dr com.apple.quarantine /Applications/ErgoptiPlus.app
-            if xattr -r /Applications/ErgoptiPlus.app | grep -q com.apple.quarantine; then
+            xattr -r -w com.apple.quarantine "$stamp" /Applications/Ergoptia.app
+            xattr -dr com.apple.quarantine /Applications/Ergoptia.app
+            if xattr -r /Applications/Ergoptia.app | grep -q com.apple.quarantine; then
                 echo "::error::the documented quarantine removal left an attribute behind"
                 exit 1
             fi
-            lipo -archs /Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus
-            lipo /Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus -verify_arch arm64 x86_64
+            lipo -archs /Applications/Ergoptia.app/Contents/MacOS/Ergoptia
+            lipo /Applications/Ergoptia.app/Contents/MacOS/Ergoptia -verify_arch arm64 x86_64
             echo "runner machine: $(uname -m)"
             node tools/ci/dev-release-qualification.cjs --scope macos-launch-appleevents \
                 --scenario "$scenario" --runner "$MATRIX_RUNNER" \
@@ -3062,7 +3062,7 @@ jobs:
             JSON.stringify(receipt) + '\n', { flag: 'wx' }
           );
           NODE
-            python3 tools/diagnostics/macos_launch_gate.py /Applications/ErgoptiPlus.app \
+            python3 tools/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app \
                 "$output" "$scenario" --seed-tag "$SEED_TAG" \
                 --qualification-receipt "$receipt"
             node tools/test/desktop-ci-evidence.cjs record-macos \
@@ -3102,14 +3102,14 @@ jobs:
           set -euo pipefail
           output="$RUNNER_TEMP/launch-gate/guardian-acceptance"
           mkdir -p "$output"
-          test ! -e /Applications/ErgoptiPlus.app
+          test ! -e /Applications/Ergoptia.app
           stamp="0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)"
           node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
               > "$output/package-install.json"
-          xattr -r -w com.apple.quarantine "$stamp" /Applications/ErgoptiPlus.app
-          xattr -dr com.apple.quarantine /Applications/ErgoptiPlus.app
+          xattr -r -w com.apple.quarantine "$stamp" /Applications/Ergoptia.app
+          xattr -dr com.apple.quarantine /Applications/Ergoptia.app
           set +e
-          python3 tools/diagnostics/macos_helper_registration.py /Applications/ErgoptiPlus.app "$output/receipt.json"
+          python3 tools/diagnostics/macos_helper_registration.py /Applications/Ergoptia.app "$output/receipt.json"
           collector_status=$?
           set -e
           python3 tools/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
@@ -3222,7 +3222,7 @@ jobs:
           # Sparkle key is used only in this unpublished test application.
           export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"
           bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
-          codesign --verify --deep --strict build/macos/ErgoptiPlus.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
+          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
 
       - name: Receive actual isolated cold native MLX bootstrap on macOS 26
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled() && steps.lot-cold-app.outcome == 'success') }}
@@ -3231,7 +3231,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/diagnostics/macos_cold_bootstrap.py \
-            --app "$PWD/build/macos/ErgoptiPlus.app" \
+            --app "$PWD/build/macos/Ergoptia.app" \
             --output "$RUNNER_TEMP/native-cold-bootstrap"
           node tools/test/desktop-ci-evidence.cjs record-cold-macos \
             "$RUNNER_TEMP/native-cold-bootstrap/receipt.json" \
@@ -3311,7 +3311,7 @@ jobs:
           # Sparkle key is used only in this unpublished test application.
           export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"
           bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
-          codesign --verify --deep --strict build/macos/ErgoptiPlus.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
+          codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
 
       - name: Receive actual isolated cold native MLX bootstrap
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}
@@ -3320,7 +3320,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/diagnostics/macos_cold_bootstrap.py \
-            --app "$PWD/build/macos/ErgoptiPlus.app" \
+            --app "$PWD/build/macos/Ergoptia.app" \
             --output "$RUNNER_TEMP/native-cold-bootstrap"
           node tools/test/desktop-ci-evidence.cjs record-cold-macos \
             "$RUNNER_TEMP/native-cold-bootstrap/receipt.json" \

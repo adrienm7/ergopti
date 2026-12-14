@@ -1912,13 +1912,11 @@ check('a silently lost RPM is reuploaded by name before publication', () => {
 });
 
 check('an incomplete upload receipt is repaired without reuploading healthy siblings', () => {
-	const result = createRelease('true', { incomplete: 'ErgoptiPlus.app.zip' });
+	const result = createRelease('true', { incomplete: 'Ergoptia.app.zip' });
 	assert.equal(result.status, 0, result.stdout + result.stderr);
 	assert.deepEqual(
 		result.calls.filter((call) => call.startsWith('release upload ')),
-		[
-			`release upload v0.0.0-dev.30 release-assets/ErgoptiPlus.app.zip --repo ${REPOSITORY} --clobber`
-		]
+		[`release upload v0.0.0-dev.30 release-assets/Ergoptia.app.zip --repo ${REPOSITORY} --clobber`]
 	);
 	assert.equal(result.state.isDraft, false);
 });

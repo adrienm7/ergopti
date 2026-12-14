@@ -32,7 +32,7 @@ def executable_path(app):
 
 
 # The installed runtime every native qualification must observe.
-INSTALLED_EXECUTABLE = str(executable_path(Path("/Applications/ErgoptiPlus.app")))
+INSTALLED_EXECUTABLE = str(executable_path(Path("/Applications/Ergoptia.app")))
 
 
 def bounded_diagnostic_text(text):

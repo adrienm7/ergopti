@@ -271,7 +271,7 @@ enum LauncherLog {
 	private static let rotatedFileName = "launcher.1.log"
 	/// Size past which launcher.log is rotated before the next append.
 	static let maximumFileBytes: off_t = 1_048_576
-	private static let queue = DispatchQueue(label: "com.ergoptiplus.launcher-log")
+	private static let queue = DispatchQueue(label: "fr.ergopti.launcher-log")
 	private static let lockTimeoutSeconds: TimeInterval = 0.25
 	private static let lockRetryMicroseconds = LauncherTimings.fileLockRetry.microseconds
 

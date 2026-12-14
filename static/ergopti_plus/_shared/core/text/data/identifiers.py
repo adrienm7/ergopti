@@ -10,27 +10,27 @@ APP = {
     "name": "ErgoptiPlus",
     "ahk": "Ergoptia.ahk",
     "exe": "Ergoptia.exe",
-    "bundle": "ErgoptiPlus.app",
+    "bundle": "Ergoptia.app",
     "display_name": "Ergoptia",
 }
 
 BUNDLE_IDS = {
-    "launcher": "com.ergoptiplus.app",
-    "hammerspoon": "com.ergoptiplus.app.hammerspoon",
+    "launcher": "fr.ergopti.ergoptia",
+    "hammerspoon": "fr.ergopti.ergoptia.hammerspoon",
 }
 
 SIGNING_IDS = {
-    "runtime_installer": "com.ergoptiplus.app.runtime-installer",
-    "installed_physical_source": "com.ergoptiplus.app.installed-physical-source",
-    "remap_core": "com.ergoptiplus.remap.core",
-    "remap_console": "com.ergoptiplus.remap.console",
-    "remap_cli": "com.ergoptiplus.remap.cli",
+    "runtime_installer": "fr.ergopti.ergoptia.runtime-installer",
+    "installed_physical_source": "fr.ergopti.ergoptia.installed-physical-source",
+    "remap_core": "fr.ergopti.remap.core",
+    "remap_console": "fr.ergopti.remap.console",
+    "remap_cli": "fr.ergopti.remap.cli",
 }
 
 SERVICE_LABELS = {
-    "macos_core": "com.ergoptiplus.runtime.core",
-    "macos_remap_guardian": "com.ergoptiplus.remap-guardian",
-    "macos_virtual_hid": "com.ergoptiplus.runtime.vhid",
+    "macos_core": "fr.ergopti.runtime.core",
+    "macos_remap_guardian": "fr.ergopti.remap-guardian",
+    "macos_virtual_hid": "fr.ergopti.runtime.vhid",
 }
 
 HOSTS = {

@@ -32,7 +32,7 @@ end
 local LOCALISED_NAME = "Ergopti+"
 local KL_NAME = "Ergopti_v2_2_2_plus"
 local KEYLAYOUT_PATH = "/tmp/Ergopti.bundle/Contents/Resources/Ergopti_v2_2_2_plus.keylayout"
-local NATIVE_HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local NATIVE_HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 
 --- Clears every stateful module owned by this test fixture.

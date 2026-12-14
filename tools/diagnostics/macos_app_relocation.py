@@ -49,7 +49,7 @@ SCENARIOS = tuple(LOCATIONS)
 # Quarantine flags of a browser download the user approved at the Gatekeeper
 # prompt; the pending 0083 of the install step would open that prompt instead.
 APPROVED_QUARANTINE_FLAGS = "00c3"
-LAUNCHER_RELATIVE = "Contents/MacOS/ErgoptiPlus"
+LAUNCHER_RELATIVE = "Contents/MacOS/Ergoptia"
 # macOS releases a translocation mount some time after the app quit: umount
 # answered "Operation not permitted" right after a healthy Quit (CI run
 # 44000968901), then "not currently mounted" once macOS had released it itself.

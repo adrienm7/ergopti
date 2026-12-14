@@ -28,7 +28,7 @@ local function fake(options)
 	local Owner = require("ai.engine.bootstrap.managed_pyobjc")
 	local world = { prepared = {}, settled = {}, rolled_back = 0, started = 0, exists = options.exists or false }
 	local handle = {
-		executable = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+		executable = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 		arguments = { "--managed-pty-worker", "1800000" },
 		rollback = function() world.rolled_back = world.rolled_back + 1; return true end,
 		bind_input = function() return options.bind ~= false end,

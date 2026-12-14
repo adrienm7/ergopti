@@ -31,7 +31,7 @@ private final class ManagedPTYTestSession {
 		root = manager.temporaryDirectory.appendingPathComponent("ergopti-native-pty-" + UUID().uuidString).resolvingSymlinksInPath()
 		let app = root.appendingPathComponent("Fixture.app")
 		let contents = app.appendingPathComponent("Contents")
-		let executable = contents.appendingPathComponent("MacOS/ErgoptiPlus")
+		let executable = contents.appendingPathComponent("MacOS/Ergoptia")
 		source = contents.appendingPathComponent("Resources/static/ergopti_plus/macos/ai/engine/" + sourceName)
 		receipt = root.appendingPathComponent("receipt.json")
 		try manager.createDirectory(at: executable.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -46,8 +46,8 @@ private final class ManagedPTYTestSession {
 		try manager.createDirectory(at: frameworks, withIntermediateDirectories: false)
 		try manager.copyItem(at: Bundle(for: SPUUpdater.self).bundleURL, to: frameworks.appendingPathComponent("Sparkle.framework"))
 		try PropertyListSerialization.data(fromPropertyList: [
-			"CFBundleIdentifier": "org.ergoptiplus.native-pty." + nonce,
-			"CFBundleExecutable": "ErgoptiPlus", "CFBundlePackageType": "APPL", "CFBundleVersion": "1",
+			"CFBundleIdentifier": "fr.ergopti.native-pty." + nonce,
+			"CFBundleExecutable": "Ergoptia", "CFBundlePackageType": "APPL", "CFBundleVersion": "1",
 		], format: .xml, options: 0).write(to: contents.appendingPathComponent("Info.plist"))
 		let sourceBytes = Data(script.utf8)
 		try sourceBytes.write(to: source)

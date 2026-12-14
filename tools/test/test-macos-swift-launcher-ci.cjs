@@ -195,8 +195,8 @@ check(
 // tests run on the launcher cell's own runner, so the build host never has one.
 const PACKAGE_ORDER = [
 	'Build release launcher',
-	'Build ErgoptiPlus.app',
-	'Smoke test built ErgoptiPlus.app (crash-on-launch guard)'
+	'Build Ergoptia.app',
+	'Smoke test built Ergoptia.app (crash-on-launch guard)'
 ];
 const packageStepNames = pipeline
 	.steps(pipeline.job('package-macos'))
@@ -245,7 +245,7 @@ for (const owner of [pipeline.job('package-macos'), launcherJob]) {
 const plistLintLine =
 	launcherJob.split(/\r?\n/).find((line) => /\brun:\s*plutil\s+-lint\b/.test(line)) || '';
 check(
-	plistLintLine.includes('static/ergopti_plus/macos/launcher/com.ergoptiplus.remap-guardian.plist'),
+	plistLintLine.includes('static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist'),
 	'the launcher cell must plutil-lint the exact bundled guardian LaunchAgent'
 );
 check(
@@ -787,7 +787,7 @@ check(
 // release refuses that fallback before it is reached: a throwaway public key
 // matches no private key, so installed copies could never update again.
 const packageJob = pipeline.job('package-macos');
-const packageBuild = withoutFullLineComments(pipeline.step(packageJob, 'Build ErgoptiPlus.app'));
+const packageBuild = withoutFullLineComments(pipeline.step(packageJob, 'Build Ergoptia.app'));
 check(
 	/^\s+ERGOPTI_RELEASE:\s*\$\{\{\s*inputs\.release\s*\}\}\s*$/m.test(packageBuild),
 	'(fork-sparkle-key) the package build must know whether it builds the release'
@@ -908,7 +908,7 @@ for (const secret of ['MACOS_SIGNING_CERTIFICATE_BASE64', 'MACOS_SIGNING_CERTIFI
 	check(
 		reads.length === 1 &&
 			packageBuild.split('\n').includes(`          ${secret}: \${{ secrets.${secret} }}`),
-		`(stable-signing-identity) only "Build ErgoptiPlus.app" may read secrets.${secret} in ${MACOS_BOX}, found ${reads.length} read(s)`
+		`(stable-signing-identity) only "Build Ergoptia.app" may read secrets.${secret} in ${MACOS_BOX}, found ${reads.length} read(s)`
 	);
 }
 check(

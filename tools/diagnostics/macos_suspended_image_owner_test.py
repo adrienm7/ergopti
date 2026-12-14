@@ -79,7 +79,7 @@ class ActualOwnerControls(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.binary = self.root / "OwnedOutgoingHTTP.app/Contents/MacOS/ErgoptiPlus"
+        self.binary = self.root / "OwnedOutgoingHTTP.app/Contents/MacOS/Ergoptia"
         self.binary.parent.mkdir(parents=True)
         self.original = self.root / "original.swift"
         self.original.write_bytes(b"independent source input")

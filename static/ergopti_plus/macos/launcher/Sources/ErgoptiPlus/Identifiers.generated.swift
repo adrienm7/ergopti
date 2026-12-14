@@ -8,24 +8,24 @@ enum Identifiers {
 		static let name = "ErgoptiPlus"
 		static let ahk = "Ergoptia.ahk"
 		static let exe = "Ergoptia.exe"
-		static let bundle = "ErgoptiPlus.app"
+		static let bundle = "Ergoptia.app"
 		static let displayName = "Ergoptia"
 	}
 	enum BundleIds {
-		static let launcher = "com.ergoptiplus.app"
-		static let hammerspoon = "com.ergoptiplus.app.hammerspoon"
+		static let launcher = "fr.ergopti.ergoptia"
+		static let hammerspoon = "fr.ergopti.ergoptia.hammerspoon"
 	}
 	enum SigningIds {
-		static let runtimeInstaller = "com.ergoptiplus.app.runtime-installer"
-		static let installedPhysicalSource = "com.ergoptiplus.app.installed-physical-source"
-		static let remapCore = "com.ergoptiplus.remap.core"
-		static let remapConsole = "com.ergoptiplus.remap.console"
-		static let remapCli = "com.ergoptiplus.remap.cli"
+		static let runtimeInstaller = "fr.ergopti.ergoptia.runtime-installer"
+		static let installedPhysicalSource = "fr.ergopti.ergoptia.installed-physical-source"
+		static let remapCore = "fr.ergopti.remap.core"
+		static let remapConsole = "fr.ergopti.remap.console"
+		static let remapCli = "fr.ergopti.remap.cli"
 	}
 	enum ServiceLabels {
-		static let macosCore = "com.ergoptiplus.runtime.core"
-		static let macosRemapGuardian = "com.ergoptiplus.remap-guardian"
-		static let macosVirtualHid = "com.ergoptiplus.runtime.vhid"
+		static let macosCore = "fr.ergopti.runtime.core"
+		static let macosRemapGuardian = "fr.ergopti.remap-guardian"
+		static let macosVirtualHid = "fr.ergopti.runtime.vhid"
 	}
 	enum Hosts {
 		static let github = "github.com"
@@ -45,6 +45,14 @@ enum Identifiers {
 		static let environment = "ERGOPTI_FIELD_RUN_ROOT"
 	}
 	enum MacosNotifications {
-		static let launcherQuitRequest = "com.ergoptiplus.app.quit-request"
+		static let launcherQuitRequest = "fr.ergopti.ergoptia.quit-request"
+	}
+	enum MacosFormer {
+		static let bundle = "ErgoptiPlus.app"
+		static let launcherBundleId = "com.ergoptiplus.app"
+		static let hammerspoonBundleId = "com.ergoptiplus.app.hammerspoon"
+		static let coreLabel = "com.ergoptiplus.runtime.core"
+		static let virtualHidLabel = "com.ergoptiplus.runtime.vhid"
+		static let remapGuardianLabel = "com.ergoptiplus.remap-guardian"
 	}
 }

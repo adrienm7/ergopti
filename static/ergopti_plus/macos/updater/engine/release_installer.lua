@@ -22,11 +22,11 @@
 ---    checks run in one child shell through the ShellRunner adapter.
 --- 3. Replaced only after the app quits: a detached child waits for the
 ---    launcher to exit, moves the installed app aside (kept as
----    ErgoptiPlus.app.previous), moves the verified one in and opens it; when
+---    Ergoptia.app.previous), moves the verified one in and opens it; when
 ---    the move fails the previous app is put back and opened. Once the new app
 ---    reports a healthy start the previous one is a superseded download and is
 ---    deleted, as the Windows swap deletes its backup. A build that does not
----    start is kept as ErgoptiPlus.app.failed-<pid>, the latest one only.
+---    start is kept as Ergoptia.app.failed-<pid>, the latest one only.
 --- 4. No shell interpolation of release data: every value reaches the scripts
 ---    as an argument, never inside the script text.
 --- ==============================================================================
@@ -51,7 +51,7 @@ local RENAME_FLAG = "--release-rename"
 local stage_sequence = 0
 
 -- The executable inside the app bundle the launcher runs from.
-local EXECUTABLE_SUFFIX = "/Contents/MacOS/ErgoptiPlus"
+local EXECUTABLE_SUFFIX = "/Contents/MacOS/Ergoptia"
 -- The app folder name inside the release archive.
 local APP_NAME = Identifiers.app.bundle
 

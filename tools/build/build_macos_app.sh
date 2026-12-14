@@ -11,9 +11,9 @@
 # spawns the embedded Hammerspoon under a rebranded bundle id.
 #
 # OUTPUT:
-#  build/macos/ErgoptiPlus.app          — signed bundle ready to launch
-#  build/macos/ErgoptiPlus.app.zip      — historical ZIP release asset
-#  build/macos/ErgoptiPlus.app.tar.xz   — preferred archive consumer prerequisite
+#  build/macos/Ergoptia.app          — signed bundle ready to launch
+#  build/macos/Ergoptia.app.zip      — historical ZIP release asset
+#  build/macos/Ergoptia.app.tar.xz   — preferred archive consumer prerequisite
 #  build/macos/appcast.xml-payload  — the <enclosure> snippet for the appcast,
 #                                     emitted once the zip is signed below.
 #
@@ -394,8 +394,8 @@ assemble_native_runtime() {
 	mkdir -p "$APP_PATH/Contents/MacOS" "$APP_PATH/Contents/Frameworks" \
 		"$APP_PATH/Contents/Library/LaunchAgents"
 	# Copy the launcher binary into the standard host-executable location.
-	cp "$launcher_bin" "$APP_PATH/Contents/MacOS/ErgoptiPlus"
-	chmod +x "$APP_PATH/Contents/MacOS/ErgoptiPlus"
+	cp "$launcher_bin" "$APP_PATH/Contents/MacOS/Ergoptia"
+	chmod +x "$APP_PATH/Contents/MacOS/Ergoptia"
 	# Keep readonly automation code separate from the outer resource-seal owner.
 	cp "$launcher_bin" "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	chmod +x "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
@@ -652,10 +652,10 @@ build_installed_source_module() {
 # full-bleed square logo it replaces made macOS 26 shrink the icon onto a white
 # rounded plate in Finder and Quick Look (field report 2026-11-23).
 build_icon() {
-	log "Generating ErgoptiPlus.icns from logo_macos_app_icon.png"
+	log "Generating Ergoptia.icns from logo_macos_app_icon.png"
 	local src="$REPO_ROOT/static/img/logo/logo_macos_app_icon.png"
 	[ -f "$src" ] || fail "icon source missing: $src"
-	local iconset="$BUILD_DIR/ErgoptiPlus.iconset"
+	local iconset="$BUILD_DIR/Ergoptia.iconset"
 	rm -rf "$iconset"
 	mkdir -p "$iconset"
 	# Apple wants @1x and @2x for each of 16, 32, 128, 256, 512 pixel sizes.
@@ -664,7 +664,7 @@ build_icon() {
 		double=$((size * 2))
 		sips -z "$double" "$double" "$src" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 	done
-	iconutil -c icns "$iconset" -o "$APP_PATH/Contents/Resources/ErgoptiPlus.icns"
+	iconutil -c icns "$iconset" -o "$APP_PATH/Contents/Resources/Ergoptia.icns"
 
 	# The embedded engine shows its own icon in its dialogs, notifications and
 	# the privacy lists, and that was Hammerspoon's hammer (field report
@@ -673,8 +673,8 @@ build_icon() {
 	local hs_app="$APP_PATH/Contents/Frameworks/Hammerspoon.app"
 	local hs_plist="$hs_app/Contents/Info.plist"
 	[ -f "$hs_plist" ] || fail "embedded Hammerspoon Info.plist missing."
-	cp "$APP_PATH/Contents/Resources/ErgoptiPlus.icns" "$hs_app/Contents/Resources/ErgoptiPlus.icns"
-	plutil -replace CFBundleIconFile -string "ErgoptiPlus" "$hs_plist"
+	cp "$APP_PATH/Contents/Resources/Ergoptia.icns" "$hs_app/Contents/Resources/Ergoptia.icns"
+	plutil -replace CFBundleIconFile -string "Ergoptia" "$hs_plist"
 	if plutil -extract CFBundleIconName raw "$hs_plist" >/dev/null 2>&1; then
 		plutil -remove CFBundleIconName "$hs_plist"
 	fi
@@ -700,14 +700,14 @@ generate_info_plist() {
 		<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 		<plist version="1.0">
 		<dict>
-			<key>CFBundleName</key>                   <string>ErgoptiPlus</string>
-			<key>CFBundleDisplayName</key>            <string>ErgoptiPlus</string>
-			<key>CFBundleExecutable</key>             <string>ErgoptiPlus</string>
+			<key>CFBundleName</key>                   <string>Ergoptia</string>
+			<key>CFBundleDisplayName</key>            <string>Ergoptia</string>
+			<key>CFBundleExecutable</key>             <string>Ergoptia</string>
 			<key>CFBundleIdentifier</key>             <string>$BUNDLE_ID</string>
 			<key>CFBundlePackageType</key>            <string>APPL</string>
 			<key>CFBundleShortVersionString</key>     <string>$ERGOPTI_VERSION</string>
 			<key>CFBundleVersion</key>                <string>$ERGOPTI_BUILD</string>
-			<key>CFBundleIconFile</key>               <string>ErgoptiPlus</string>
+			<key>CFBundleIconFile</key>               <string>Ergoptia</string>
 			<key>CFBundleDevelopmentRegion</key>      <string>en</string>
 			<key>CFBundleLocalizations</key>          <array>$LAUNCHER_LOCALIZATIONS</array>
 			<key>LSMinimumSystemVersion</key>         <string>11.0</string>
@@ -911,7 +911,7 @@ codesign_native_runtime() {
 		python3 "$REPO_ROOT/tools/build/automation_query_ci_publisher.py" copied \
 			--root "$REPO_ROOT" --directory "$BUILD_DIR/automation-query-ci" --app "$APP_PATH"
 	fi
-	local entitlements="$LAUNCHER_DIR/ErgoptiPlus.entitlements"
+	local entitlements="$LAUNCHER_DIR/Ergoptia.entitlements"
 	[ -f "$entitlements" ] || fail "Entitlements file missing: $entitlements"
 	sign_code --deep "$APP_PATH/Contents/Frameworks/Sparkle.framework"
 	local automation_query="$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
@@ -934,7 +934,7 @@ codesign_native_runtime() {
 	sign_code \
 		--identifier "$BUNDLE_ID" \
 		--entitlements "$entitlements" \
-		"$APP_PATH/Contents/MacOS/ErgoptiPlus"
+		"$APP_PATH/Contents/MacOS/Ergoptia"
 
 	if [ "${ERGOPTI_AUTOMATION_QUERY_CI_PUBLISH:-0}" = "1" ]; then
 		python3 "$REPO_ROOT/tools/build/automation_query_ci_publisher.py" seal \

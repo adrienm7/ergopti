@@ -49,7 +49,7 @@ CAPABILITY = "ERGOPTI_OLLAMA_NATIVE_HTTP_V1"
 REPOSITORY = "adrienm7/ergopti"
 CATALOGUE = "managed_ollama_release.json"
 BUNDLE_CATALOGUE = (
-    "ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/" + CATALOGUE
+    "Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/" + CATALOGUE
 )
 NATIVE_ASSETS = (
     ("arm64", "ollama-ergopti-native-http-darwin-arm64.tgz"),
@@ -174,12 +174,12 @@ def fixture(repository, assets, tag, channel):
         }
     encoded = (json.dumps(catalogue, sort_keys=True) + "\n").encode()
     (assets / CATALOGUE).write_bytes(encoded)
-    with zipfile.ZipFile(assets / "ErgoptiPlus.app.zip", "w") as archive:
+    with zipfile.ZipFile(assets / "Ergoptia.app.zip", "w") as archive:
         record = zipfile.ZipInfo(BUNDLE_CATALOGUE)
         record.create_system = 3
         record.external_attr = 0o100644 << 16
         archive.writestr(record, encoded)
-    with tarfile.open(assets / "ErgoptiPlus.app.tar.xz", "w:xz") as archive:
+    with tarfile.open(assets / "Ergoptia.app.tar.xz", "w:xz") as archive:
         record = tarfile.TarInfo(BUNDLE_CATALOGUE)
         record.mode = 0o644
         record.size = len(encoded)

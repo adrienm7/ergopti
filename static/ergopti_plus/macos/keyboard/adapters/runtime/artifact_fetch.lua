@@ -8,7 +8,7 @@
 --- so that every later start uses that same copy without the network. It never
 --- writes to /Applications or to the user's Karabiner folders, and it installs
 --- nothing privileged: the verified payload is the signed privileged helper
---- `ErgoptiPlus-Runtime-Installer.app`, with the runtime products sealed in its
+--- `Ergoptia-Runtime-Installer.app`, with the runtime products sealed in its
 --- `Contents/Resources/OwnedRuntime/`. The launcher stages that helper for the
 --- administrator install (OwnedRuntimeDownloadedHelper.swift), and only once
 --- the receipt below names the pinned digest.
@@ -42,17 +42,17 @@ M.DOWNLOAD_TIMEOUT_SEC = 600
 M.STEP_TIMEOUT_SEC = 60
 
 --- The one top-level member of the artifact: the signed privileged helper.
-M.HELPER = "ErgoptiPlus-Runtime-Installer.app"
+M.HELPER = "Ergoptia-Runtime-Installer.app"
 local SEALED = M.HELPER .. "/Contents/Resources/OwnedRuntime/"
 
 --- The products a payload must hold, relative to the payload root: the
 --- helper's executable and the three runtime products it seals
 --- (tools/build/remap_runtime_publish.py REQUIRED_MEMBERS).
 M.PRODUCTS = {
-	M.HELPER .. "/Contents/MacOS/ErgoptiPlus-Runtime-Installer",
-	SEALED .. "ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
-	SEALED .. "ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
-	SEALED .. "bin/ergoptiplus_remap_cli",
+	M.HELPER .. "/Contents/MacOS/Ergoptia-Runtime-Installer",
+	SEALED .. "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
+	SEALED .. "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
+	SEALED .. "bin/ergoptia_remap_cli",
 }
 
 --- Stable reasons of a refused fetch.

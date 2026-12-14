@@ -33,7 +33,7 @@ const FIXTURE_ASSETS = Object.freeze([
 	'Ergopti_windows.exe',
 	'Ergopti_macOS.zip',
 	'Ergoptia.exe',
-	'ErgoptiPlus.app.zip',
+	'Ergoptia.app.zip',
 	'Ergoptia-x86_64.AppImage'
 ]);
 function fixtureDownload(name) {

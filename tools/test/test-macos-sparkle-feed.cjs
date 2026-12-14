@@ -302,7 +302,7 @@ if (!/git -C "\$worktree" push origin "HEAD:refs\/heads\/\$\{branch\}"/.test(fee
 
 const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-appcast-'));
 try {
-	const archivePath = path.join(fixtureRoot, 'ErgoptiPlus.app.zip');
+	const archivePath = path.join(fixtureRoot, 'Ergoptia.app.zip');
 	const signaturePath = path.join(fixtureRoot, 'signature.txt');
 	const outputPath = path.join(fixtureRoot, 'appcast-dev.xml');
 	const archive = Buffer.from('faithful Sparkle appcast fixture\n', 'utf8');
@@ -416,7 +416,7 @@ try {
 			execute
 		});
 		const checked = Publication.validatePublication(directory);
-		assert.equal(checked[0].name, 'ErgoptiPlus.app.tar.xz');
+		assert.equal(checked[0].name, 'Ergoptia.app.tar.xz');
 		assert.equal(observations.length, policy.length * 2);
 		for (const [index, archive] of policy.entries()) {
 			assert.equal(path.basename(observations[index * 2].args[2]), archive.name);
@@ -426,7 +426,7 @@ try {
 		}
 		Publication.generateAppcast(env(directory));
 		const xml = fs.readFileSync(env(directory).OUTPUT_PATH, 'utf8');
-		assert.ok(xml.includes('/ErgoptiPlus.app.tar.xz"'));
+		assert.ok(xml.includes('/Ergoptia.app.tar.xz"'));
 		assert.ok(xml.includes(checked[0].fragment));
 		assert.equal((xml.match(/sparkle:edSignature=/g) ?? []).length, 1);
 	});
@@ -752,7 +752,7 @@ try {
 				},
 				'v1.2.3'
 			).name,
-			'ErgoptiPlus.app.tar.xz'
+			'Ergoptia.app.tar.xz'
 		);
 	});
 	check('historical actual absence chooses ZIP', () => {
@@ -761,7 +761,7 @@ try {
 				{ isDraft: false, tagName: 'v1.2.3', assets: [asset(policy[1])] },
 				'v1.2.3'
 			).name,
-			'ErgoptiPlus.app.zip'
+			'Ergoptia.app.zip'
 		);
 	});
 	check('present malformed preferred never fallback', () => {
@@ -811,7 +811,7 @@ try {
 				return { status: 0, stdout: '' };
 			}
 		});
-		assert.equal(result.name, 'ErgoptiPlus.app.tar.xz');
+		assert.equal(result.name, 'Ergoptia.app.tar.xz');
 		assert.equal(calls.length, 2);
 		assert.equal(calls[1][calls[1].indexOf('--pattern') + 1], result.name);
 		assert.equal(
@@ -1826,7 +1826,7 @@ try {
 	);
 	assert.match(
 		child,
-		/guard nativeDirectoryPath\(Bundle\.main\.bundleURL\.path\) == nativeRoot \+ "\/installed\/ErgoptiPlus.app" else/
+		/guard nativeDirectoryPath\(Bundle\.main\.bundleURL\.path\) == nativeRoot \+ "\/installed\/Ergoptia.app" else/
 	);
 	assert.match(child, /try stream\.close\(\)[\s\S]*guard link\(stage\.path, target\.path\) == 0/);
 	const fixed = 'Native Sparkle child refusal: category=target-root';
@@ -1902,7 +1902,7 @@ try {
 		);
 		assert.match(
 			admission,
-			/guard nativeDirectoryPath\(Bundle\.main\.bundleURL\.path\) == nativeRoot \+ "\/installed\/ErgoptiPlus.app" else/
+			/guard nativeDirectoryPath\(Bundle\.main\.bundleURL\.path\) == nativeRoot \+ "\/installed\/Ergoptia.app" else/
 		);
 		assert.doesNotMatch(admission, /resolvingSymlinksInPath|standardized|root\.path == rootPath/);
 	}
@@ -1915,7 +1915,7 @@ try {
 	}
 	for (const [before, after] of [
 		['nativeRoot == rootPath else', 'nativeRoot != rootPath else'],
-		['nativeRoot + "/installed/ErgoptiPlus.app"', 'nativeRoot + "/source/ErgoptiPlus.app"'],
+		['nativeRoot + "/installed/Ergoptia.app"', 'nativeRoot + "/source/Ergoptia.app"'],
 		[
 			'return String(validatingUTF8: resolved)',
 			'return URL(fileURLWithPath: path).resolvingSymlinksInPath().path'

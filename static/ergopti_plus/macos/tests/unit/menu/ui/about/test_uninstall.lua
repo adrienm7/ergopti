@@ -29,7 +29,7 @@ local function fixture(options)
 		resolver = { resolve = function()
 			calls.resolves = calls.resolves + 1
 			if options.source then return nil, "source tree" end
-			return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus", nil, { identity = "exact" }
+			return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", nil, { identity = "exact" }
 		end },
 		dialog = { block_alert = function(_, _, _, _, style)
 			calls.dialogs = calls.dialogs + 1

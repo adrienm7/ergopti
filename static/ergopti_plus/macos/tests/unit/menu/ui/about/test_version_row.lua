@@ -25,8 +25,8 @@ local SHORT = "c3005e0b9"
 local REPO = "/Users/dev/ergopti"
 local SOURCE_DIR = REPO .. "/static/ergopti_plus/macos/updater/engine"
 local SHARED = REPO .. "/static/ergopti_plus/_shared"
-local APP_SHARED = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/_shared"
-local APP_SOURCE = "/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos/updater/engine"
+local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared"
+local APP_SOURCE = "/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos/updater/engine"
 
 -- The modules a case replaces or reloads; restored after each case.
 local FIXTURE_MODULES = {

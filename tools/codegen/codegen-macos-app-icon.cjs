@@ -5,7 +5,7 @@
  * MODULE: macOS App Icon Master Generator
  * DESCRIPTION:
  * Renders static/img/logo/logo_macos_app_icon.png, the 1024 x 1024 master the
- * macOS build turns into ErgoptiPlus.icns for the launcher and the embedded
+ * macOS build turns into Ergoptia.icns for the launcher and the embedded
  * engine. The square logo (logo_simple_square.svg) is clipped to the macOS app
  * icon shape: an 824 x 824 continuous-corner rounded rectangle centred on the
  * canvas, with a transparent 100 px margin on every side.

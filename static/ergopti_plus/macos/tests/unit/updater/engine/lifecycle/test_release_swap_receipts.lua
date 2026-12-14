@@ -40,9 +40,9 @@ local function with_swap(options, check)
 	assert(os.remove(dir))
 	assert(shell("mkdir " .. quote(dir)) == 0)
 	local ok, err = xpcall(function()
-		local app = dir .. "/ErgoptiPlus.app"
-		local staged = dir .. "/stage/ErgoptiPlus.app"
-		local previous = dir .. "/ErgoptiPlus.app.previous"
+		local app = dir .. "/Ergoptia.app"
+		local staged = dir .. "/stage/Ergoptia.app"
+		local previous = dir .. "/Ergoptia.app.previous"
 		assert(shell("mkdir -p " .. quote(app) .. " " .. quote(staged)) == 0)
 		write(app .. "/marker", "installed")
 		write(staged .. "/marker", "chosen")

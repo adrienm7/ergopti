@@ -58,7 +58,7 @@ private final class SuspendedImageNativeSession {
 		guard lstat(alias.path, &image) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
 		// The test bundle's actual compiled SwiftPM product supplies the source
 		// context. Caller-selected bytes cannot bypass this original copy fence.
-		let worker = directory.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/ErgoptiPlus")
+		let worker = directory.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/Ergoptia")
 		try FileManager.default.createDirectory(at: worker.deletingLastPathComponent(), withIntermediateDirectories: true,
 			attributes: [.posixPermissions: 0o700])
 		let compiledBytes = try Data(contentsOf: launcher)

@@ -9,7 +9,7 @@
  * installed package has no .git to ask.
  *
  * ROOT CAUSE ENCODED:
- * The packaged ErgoptiPlus.app showed "Last git commit: unknown" in its
+ * The packaged Ergoptia.app showed "Last git commit: unknown" in its
  * System diagnostics: the healthcheck ran `git rev-parse` inside
  * Contents/Resources, and the boot snapshot only read .git. Windows had solved
  * this long before with the BUNDLE_COMMIT stamp; the macOS and Linux packages

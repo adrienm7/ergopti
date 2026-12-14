@@ -60,7 +60,7 @@ const runners = ['macos-15', 'macos-15-intel'];
 const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
 const installedExecutable =
-	'/Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon';
+	'/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon';
 
 /** Returns the startup-file delayed-timer proof a clean launch owes in every profile. */
 function timerProof() {

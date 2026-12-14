@@ -413,10 +413,10 @@ def receive(repository, owner):
         cli = root / "src/bin/cli"
         phase("installed-cli-generate", [tools["xcodegen"], "generate"], cli)
         held_products.append(
-            build.product_snapshot(cli / "ergoptiplus_remap_cli.xcodeproj/project.pbxproj", root)
+            build.product_snapshot(cli / "ergoptia_remap_cli.xcodeproj/project.pbxproj", root)
         )
         phase("installed-cli-build", build.build_command(tools["xcodebuild"], cli), cli)
-        cli_product_path = cli / "build/Release/ergoptiplus_remap_cli"
+        cli_product_path = cli / "build/Release/ergoptia_remap_cli"
         cli_product = build.product_snapshot(cli_product_path, root)
         held_products.append(cli_product)
         _, cli_architectures, _ = phase(
@@ -472,13 +472,13 @@ def receive(repository, owner):
         )
         held_products.append(
             build.product_snapshot(
-                project / "ErgoptiPlus-Remap-Core-Observer.xcodeproj/project.pbxproj", root
+                project / "Ergoptia-Remap-Core-Observer.xcodeproj/project.pbxproj", root
             )
         )
         common = [
             tools["xcodebuild"],
             "-project",
-            "ErgoptiPlus-Remap-Core-Observer.xcodeproj",
+            "Ergoptia-Remap-Core-Observer.xcodeproj",
             "-configuration",
             "Release",
             "-jobs",
@@ -496,8 +496,8 @@ def receive(repository, owner):
         for name, target, relative in (
             (
                 "core-positive",
-                "ErgoptiPlus-Remap-Core",
-                "build/Release/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
+                "Ergoptia-Remap-Core",
+                "build/Release/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
             ),
             (
                 "observer-positive",

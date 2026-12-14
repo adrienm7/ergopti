@@ -66,16 +66,16 @@ class issuer_lineage final {
     const auto main = std::filesystem::path(*headless_path);
     if (main.parent_path().filename() != "MacOS" || main.parent_path().parent_path().filename() != "Contents") return nullptr;
     const auto app = main.parent_path().parent_path().parent_path().string();
-    const auto normal_main = bundle_executable(app, "com.ergoptiplus.app");
+    const auto normal_main = bundle_executable(app, "fr.ergopti.ergoptia");
     const auto embedded = app + "/Contents/Frameworks/Hammerspoon.app";
-    const auto embedded_main = bundle_executable(embedded, "com.ergoptiplus.app.hammerspoon");
+    const auto embedded_main = bundle_executable(embedded, "fr.ergopti.ergoptia.hammerspoon");
     const auto module = app + "/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so";
     if (!normal_main || *normal_main != *headless_path || !embedded_main || *embedded_main != *hs_path) return nullptr;
     // The unchanged original peer predicate owns the closed CLI route.
     // Join its actual native executable; do not invent a second bundle route.
-    const auto cli_leaf = native::live_leaf(original.pid, "com.ergoptiplus.remap.cli", cli_path->c_str());
-    const auto headless_leaf = native::live_leaf(static_cast<pid_t>(headless.pbi_pid), "com.ergoptiplus.app", headless_path->c_str());
-    const auto hs_leaf = native::live_leaf(static_cast<pid_t>(hs.pbi_pid), "com.ergoptiplus.app.hammerspoon", hs_path->c_str());
+    const auto cli_leaf = native::live_leaf(original.pid, "fr.ergopti.remap.cli", cli_path->c_str());
+    const auto headless_leaf = native::live_leaf(static_cast<pid_t>(headless.pbi_pid), "fr.ergopti.ergoptia", headless_path->c_str());
+    const auto hs_leaf = native::live_leaf(static_cast<pid_t>(hs.pbi_pid), "fr.ergopti.ergoptia.hammerspoon", hs_path->c_str());
     const auto module_leaf = publisher::detail::path_leaf(module.c_str(), publisher::role::module);
     if (!cli_leaf || !headless_leaf || !hs_leaf || !module_leaf || *cli_leaf != *headless_leaf ||
         *cli_leaf != *hs_leaf || *cli_leaf != *module_leaf ||
@@ -101,9 +101,9 @@ class issuer_lineage final {
   bool matches(const detail::native_peer_observation& observed) const {
     namespace native = ergoptiplus::installed_capture::detail;
     if (observed.pid != hs_.pid || observed.euid != uid_ || observed.egid != gid_ ||
-        observed.peer.identifier != "com.ergoptiplus.app.hammerspoon" || observed.peer.leaf != leaf_) return false;
+        observed.peer.identifier != "fr.ergopti.ergoptia.hammerspoon" || observed.peer.leaf != leaf_) return false;
     const auto before = detail::native_birth::observe(hs_.pid);
-    const auto leaf = native::live_leaf(hs_.pid, "com.ergoptiplus.app.hammerspoon", hs_path_.c_str());
+    const auto leaf = native::live_leaf(hs_.pid, "fr.ergopti.ergoptia.hammerspoon", hs_path_.c_str());
     const auto after = detail::native_birth::observe(hs_.pid);
     return before && after && *before == hs_ && *after == hs_ && leaf && *leaf == leaf_ &&
         executable(hs_.pid) == std::optional<std::string>(hs_path_);

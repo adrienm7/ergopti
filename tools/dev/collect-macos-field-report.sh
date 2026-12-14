@@ -447,7 +447,7 @@ step user_folders sh -c '
 # signing authority of the installed app (the install needs a certificate).
 step owned_runtime sh -c '
 	for label in "$1" "$2"; do launchctl print "system/$label" >/dev/null 2>&1; echo "$label: launchctl print exit=$?"; done
-	for path in "/Library/Application Support/ErgoptiPlus/Runtime" "/Library/LaunchDaemons/$1.plist" "/Library/LaunchDaemons/$2.plist"; do
+	for path in "/Library/Application Support/Ergopti/Runtime" "/Library/LaunchDaemons/$1.plist" "/Library/LaunchDaemons/$2.plist"; do
 		[ -e "$path" ] && echo "present: $path" || echo "absent: $path"
 	done
 	systemextensionsctl list 2>&1 | grep -i "Karabiner-DriverKit-VirtualHIDDevice" || echo "no pqrs driver extension listed"
@@ -455,7 +455,7 @@ step owned_runtime sh -c '
 	codesign -dv --verbose=2 "/Applications/$3" 2>&1 | grep -E "^(Authority|TeamIdentifier|Signature)=" || echo "no installed $3"
 	# The Console is the launcher'"'"'s child (never disclaimed), so macOS files its
 	# Input Monitoring under the app: its parent must be the launcher.
-	console="$(pgrep -f "ErgoptiPlus-Remap-Console.app/Contents/MacOS/" | head -1)"
+	console="$(pgrep -f "Ergoptia-Remap-Console.app/Contents/MacOS/" | head -1)"
 	if [ -n "$console" ]; then
 		parent="$(ps -o ppid= -p "$console" | tr -d " ")"
 		echo "console parent: $(ps -o comm= -p "$parent" | sed "s#.*/##")"
@@ -467,13 +467,13 @@ step owned_runtime sh -c '
 # stage, the journal, a partial Runtime), with owners, modes and ACLs: a failed
 # install of 2026-11-08 left a Runtime folder that blocked the next one, and
 # only a person typing ls could see it. It is listed again after the run.
-OWNED_RUNTIME_FILES='p="/Library/Application Support/ErgoptiPlus"; if [ -e "$p" ]; then ls -laeR "$p" 2>&1 | head -n 400; else echo "absent: $p"; fi'
+OWNED_RUNTIME_FILES='p="/Library/Application Support/Ergopti"; if [ -e "$p" ]; then ls -laeR "$p" 2>&1 | head -n 400; else echo "absent: $p"; fi'
 step owned_runtime_files sh -c "${OWNED_RUNTIME_FILES}"
 # The install journal says which service step an install stopped at (the helper
 # exits 75, install_cleanup_pending, and the field run names no step): it is
 # root-only (mode 600) and the run's reset removes it, so it is copied here
 # before the run and again after it (field report 2026-11-15).
-OWNED_RUNTIME_JOURNAL='j="/Library/Application Support/ErgoptiPlus/.runtime-install-journal"; if sudo /bin/test -e "$j"; then sudo /bin/cat "$j"; echo; sudo /bin/ls -le "$j"; else echo "absent: $j"; fi'
+OWNED_RUNTIME_JOURNAL='j="/Library/Application Support/Ergopti/.runtime-install-journal"; if sudo /bin/test -e "$j"; then sudo /bin/cat "$j"; echo; sudo /bin/ls -le "$j"; else echo "absent: $j"; fi'
 FIELD_STEP_HINT="type your administrator password if sudo asks (the journal is root-only)"
 step owned_runtime_journal sh -c "${OWNED_RUNTIME_JOURNAL}"
 FIELD_STEP_HINT=""

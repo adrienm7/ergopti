@@ -313,7 +313,7 @@ for (const [name, where] of linked) {
 // Linux updater verifies the bundle against must be in its list.
 const PREFLIGHT = 'Refuse to publish an incomplete or already-taken release';
 const UNLINKED_REQUIRED = [
-	'_ErgoptiPlus.app.zip.sig',
+	'_Ergoptia.app.zip.sig',
 	'appcast-${CHANNEL}.xml',
 	`${linuxBundleAsset}.sha256`
 ];

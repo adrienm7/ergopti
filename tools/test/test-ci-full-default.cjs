@@ -1603,7 +1603,7 @@ check('v101 AppleEvents records only exact transport rows and preserves installe
 		);
 	assert(upload.includes('if-no-files-found: error'));
 	assert(
-		code.includes('python3 tools/diagnostics/macos_launch_gate.py /Applications/ErgoptiPlus.app')
+		code.includes('python3 tools/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app')
 	);
 	assert(code.includes('--qualification-receipt "$receipt"'));
 	assert(code.indexOf('--scope macos-launch-appleevents') < code.indexOf('macos_launch_gate.py'));

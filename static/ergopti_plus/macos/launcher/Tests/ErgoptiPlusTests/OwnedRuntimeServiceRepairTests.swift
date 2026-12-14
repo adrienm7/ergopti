@@ -81,7 +81,7 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		let stage = root.appendingPathComponent(".runtime-install-" + UUID().uuidString, isDirectory: true)
 		try FileManager.default.createDirectory(at: stage.appendingPathComponent("bin", isDirectory: true),
 			withIntermediateDirectories: true)
-		try Data("x".utf8).write(to: stage.appendingPathComponent("bin/ergoptiplus_remap_cli"))
+		try Data("x".utf8).write(to: stage.appendingPathComponent("bin/ergoptia_remap_cli"))
 		let helper = root.appendingPathComponent(".runtime-installer-" + UUID().uuidString + "/Helper.app", isDirectory: true)
 		try FileManager.default.createDirectory(at: helper, withIntermediateDirectories: true)
 		let vhidLedger = root.appendingPathComponent(".runtime-vhid-service-journal")
@@ -147,7 +147,7 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		let sandboxed = OwnedRuntimeUninstall.staleRuntimeProgram()
 			.replacingOccurrences(of: OwnedRuntimeUninstall.ownedFolder, with: root.path)
 			.replacingOccurrences(of: "/Library/LaunchDaemons/" + label + ".plist", with: root.appendingPathComponent("core.plist").path)
-			.replacingOccurrences(of: label, with: "com.ergoptiplus.tests.absent-" + UUID().uuidString)
+			.replacingOccurrences(of: label, with: "fr.ergopti.tests.absent-" + UUID().uuidString)
 		XCTAssertFalse(sandboxed.contains(OwnedRuntimeUninstall.ownedFolder), sandboxed)
 		let shell = Process()
 		shell.executableURL = URL(fileURLWithPath: "/bin/sh")

@@ -169,7 +169,7 @@ function fixture(name, { onDev = false } = {}) {
 	fs.writeFileSync(launcherSource, '// launcher\n');
 	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });
 	fs.writeFileSync(path.join(clone, 'tools/build/build_macos_app.sh'), '# recipe\n');
-	const appBinary = path.join(clone, 'build/macos/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus');
+	const appBinary = path.join(clone, 'build/macos/Ergoptia.app/Contents/MacOS/Ergoptia');
 	fs.mkdirSync(path.dirname(appBinary), { recursive: true });
 	fs.writeFileSync(appBinary, '', { mode: 0o755 });
 	const past = new Date(Date.now() - 3600 * 1000);
@@ -846,7 +846,7 @@ function reportFolder(paths) {
 			// The home a real crash report records: the summary must print none of it.
 			// One constant, not a literal checkout path (test-dev-tool-paths.cjs).
 			const reportHome = '/Users/someone';
-			const reportExecutable = `${reportHome}/ergopti/build/macos/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus`;
+			const reportExecutable = `${reportHome}/ergopti/build/macos/Ergoptia.app/Contents/MacOS/Ergoptia`;
 			const header = JSON.stringify({
 				app_name: 'ErgoptiPlus',
 				bug_type: '309',
@@ -856,7 +856,7 @@ function reportFolder(paths) {
 				procName: 'ErgoptiPlus',
 				procRole: 'Background',
 				parentProc: 'launchd',
-				codeSigningID: 'com.ergoptiplus.app',
+				codeSigningID: 'fr.ergopti.ergoptia',
 				codeSigningTeamID: '',
 				codeSigningFlags: 570556929,
 				procPath: reportExecutable,

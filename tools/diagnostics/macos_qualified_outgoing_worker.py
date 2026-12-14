@@ -59,7 +59,7 @@ class OwnedOutgoingWorkerQualification:
                 not value.binary.is_absolute()
                 or value.binary.exists()
                 or value.binary.is_symlink()
-                or not str(value.binary).endswith("/Contents/MacOS/ErgoptiPlus")
+                or not str(value.binary).endswith("/Contents/MacOS/Ergoptia")
                 or arguments[:3] != ["/usr/bin/xcrun", "swiftc", "-parse-as-library"]
                 or arguments[-2:] != ["-o", str(value.binary)]
                 or not inputs

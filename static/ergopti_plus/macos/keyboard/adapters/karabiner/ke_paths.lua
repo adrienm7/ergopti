@@ -89,9 +89,9 @@ local SUPPORT_HOME = "~/" .. AppDirs.macos.support_relative
 --- and never the user's ~/.config/karabiner.
 M.OWNED = {
 	RUNTIME_DIR = OWNED_RUNTIME_DIR,
-	CLI = OWNED_RUNTIME_DIR .. "/bin/ergoptiplus_remap_cli",
-	CORE_SERVICE = OWNED_RUNTIME_DIR .. "/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
-	CONSOLE = OWNED_RUNTIME_DIR .. "/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
+	CLI = OWNED_RUNTIME_DIR .. "/bin/ergoptia_remap_cli",
+	CORE_SERVICE = OWNED_RUNTIME_DIR .. "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
+	CONSOLE = OWNED_RUNTIME_DIR .. "/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
 	CORE_JOB_FILE = "/Library/LaunchDaemons/" .. Identifiers.service_labels.macos_core .. ".plist",
 	CORE_LABEL = Identifiers.service_labels.macos_core,
 	VIRTUAL_HID_LABEL = Identifiers.service_labels.macos_virtual_hid,

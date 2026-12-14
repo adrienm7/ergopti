@@ -122,7 +122,7 @@ const PLUTIL_DOUBLE = [
 
 // Hammerspoon 1.1.1's Hammerspoon-Info.plist declares exactly these Sparkle keys.
 const HAMMERSPOON_1_1_1_SPARKLE = [
-	'CFBundleIdentifier=com.ergoptiplus.app.hammerspoon',
+	'CFBundleIdentifier=fr.ergopti.ergoptia.hammerspoon',
 	'SUEnableAutomaticChecks=true',
 	'SUFeedURL=https://raw.githubusercontent.com/Hammerspoon/hammerspoon/master/appcast.xml',
 	'SUScheduledCheckInterval=21600'
@@ -192,7 +192,7 @@ if (disarm) {
 		for (const key of ['SUFeedURL', 'SUScheduledCheckInterval']) {
 			if (disarmed.plist.has(key)) errors.push(`a disarmed bundle must not declare ${key}`);
 		}
-		if (disarmed.plist.get('CFBundleIdentifier') !== 'com.ergoptiplus.app.hammerspoon') {
+		if (disarmed.plist.get('CFBundleIdentifier') !== 'fr.ergopti.ergoptia.hammerspoon') {
 			errors.push("disarm_bundle_sparkle must leave keys other than Sparkle's untouched");
 		}
 	}

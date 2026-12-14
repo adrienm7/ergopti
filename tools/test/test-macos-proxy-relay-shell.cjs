@@ -60,7 +60,7 @@ const bash = bashExecutable();
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-relay-shell-'));
 process.on('exit', () => fs.rmSync(scratch, { recursive: true, force: true }));
 
-const launcher = path.join(scratch, 'ErgoptiPlus.app', 'Contents', 'MacOS', 'ErgoptiPlus');
+const launcher = path.join(scratch, 'Ergoptia.app', 'Contents', 'MacOS', 'ErgoptiPlus');
 const relay = path.join(path.dirname(launcher), 'ergopti-proxy-relay');
 const calls = path.join(scratch, 'relay-calls');
 const receipt = path.join(scratch, 'caches', 'proxy_relay_refusal');

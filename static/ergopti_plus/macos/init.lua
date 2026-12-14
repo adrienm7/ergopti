@@ -1585,7 +1585,7 @@ Boot.stage_once("Accessibility permission")
 -- stuck. The wait clears that stale entry once per install, unless another copy
 -- signed differently can hold the switch (it then names that copy), shows
 -- macOS's own prompt, opens the pane, shows the steps that add and turn on
--- ErgoptiPlus.app, and runs this boot again once macOS trusts the process.
+-- Ergoptia.app, and runs this boot again once macOS trusts the process.
 local accessibility_trusted, accessibility_err = AccessibilityPermission.is_trusted()
 if accessibility_trusted == nil then
 	emergency_exit_after_runtime_failure("accessibility",

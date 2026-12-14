@@ -1077,7 +1077,7 @@ function M.new()
 			local icon_file = info.CFBundleIconFile
 			local icns = type(icon_file) == "string" and icon_file ~= ""
 				and hs.fs.attributes(bundle .. "/Contents/Resources/" .. icon_file:gsub("%.icns$", "") .. ".icns", "mode")
-			-- The reference is the icon ErgoptiPlus.app itself declares, so no name is typed twice
+			-- The reference is the icon Ergoptia.app itself declares, so no name is typed twice
 			local app = bundle:gsub("/Contents/Frameworks/Hammerspoon%.app$", "")
 			local app_ok, app_info = pcall(hs.plist.read, app .. "/Contents/Info.plist")
 			local app_icon_file = app_ok and type(app_info) == "table" and app_info.CFBundleIconFile or nil

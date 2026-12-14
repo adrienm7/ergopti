@@ -26,7 +26,7 @@ final class UninstallWorkerTests: XCTestCase {
 		defer { try? FileManager.default.removeItem(at: temporary) }
 		let root = temporary.resolvingSymlinksInPath()
 		let bundle = root.appendingPathComponent(Identifiers.App.bundle)
-		let executable = bundle.appendingPathComponent("Contents/MacOS/ErgoptiPlus")
+		let executable = bundle.appendingPathComponent("Contents/MacOS/Ergoptia")
 		try FileManager.default.createDirectory(at: executable.deletingLastPathComponent(),
 			withIntermediateDirectories: true)
 		try Data("owned executable".utf8).write(to: executable)
@@ -60,7 +60,7 @@ final class UninstallWorkerTests: XCTestCase {
 		try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
 		defer { try? FileManager.default.removeItem(at: home) }
 		let plist = agents.appendingPathComponent(kRemapGuardianPlistName)
-		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/ErgoptiPlus"
+		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia"
 		let runner = UninstallLaunchctlStub()
 		try Data("foreign agent".utf8).write(to: plist)
 		XCTAssertFalse(removeLegacyRemapGuardian(
@@ -191,7 +191,7 @@ final class UninstallWorkerTests: XCTestCase {
 		XCTAssertTrue(script.hasPrefix("set -e; "), "the first failure must stop the script")
 		XCTAssertTrue(script.contains("launchctl bootout system/\(Identifiers.ServiceLabels.macosCore)"))
 		XCTAssertTrue(script.contains("launchctl bootout system/\(Identifiers.ServiceLabels.macosVirtualHid)"))
-		XCTAssertTrue(script.contains("/bin/rm -rf '/Library/Application Support/ErgoptiPlus/Runtime'"))
+		XCTAssertTrue(script.contains("/bin/rm -rf '/Library/Application Support/Ergopti/Runtime'"))
 		XCTAssertTrue(script.contains("/bin/rm -f /Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosCore).plist"))
 		XCTAssertFalse(script.contains("org.pqrs"), "the official Karabiner is never touched")
 		XCTAssertFalse(script.contains("||"), "no failure is swallowed")

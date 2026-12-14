@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # tools/diagnostics/macos_launch_gate.py
-"""Launch an installed ErgoptiPlus.app over one realistic user state and judge it.
+"""Launch an installed Ergoptia.app over one realistic user state and judge it.
 
 Three packaged-app launch failures escaped a green CI because every smoke test
 started from a pristine runner: an arm64-only launcher, a legacy tilde value in
@@ -130,7 +130,7 @@ RUNNING_BUNDLE_SECONDS = 15
 STARTUP_TIMEOUT_SECONDS = 90
 ALIVE_WINDOW_SECONDS = 15
 QUIT_TIMEOUT_SECONDS = 10
-HS_DOMAIN = "com.ergoptiplus.app.hammerspoon"
+HS_DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
 OLD_PERSONAL_SHORTCUTS = "static/ergopti_plus/macos/lib/personal_shortcuts.lua"
 OLD_PERSONAL_INFO = "static/ergopti_plus/shared/config_schema/examples/personal_info.example.toml"
 # Values an older release stored under its unprefixed preference keys.
@@ -1084,7 +1084,7 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
     )
     defer_transport = qualification is not None
     home = Path.home()
-    launcher = app / "Contents/MacOS/ErgoptiPlus"
+    launcher = app / "Contents/MacOS/Ergoptia"
     child = app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
     if not launcher.is_file() or not child.is_file():
         raise RuntimeError("Installed application is missing its executables")
@@ -1114,10 +1114,10 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
             raise
         candidates = moved.candidates(opened)
         report["opened_bundle"] = str(opened)
-        launcher = opened / "Contents/MacOS/ErgoptiPlus"
+        launcher = opened / "Contents/MacOS/Ergoptia"
         child = opened / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
     observation["launcher_helpers"] = helper_spellings(
-        [bundle / "Contents/MacOS/ErgoptiPlus" for bundle in candidates], home
+        [bundle / "Contents/MacOS/Ergoptia" for bundle in candidates], home
     )
     started = time.monotonic()
     native = scenario in NATIVE_FEATURES
@@ -1150,10 +1150,10 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
             bundle = running_bundle(moved, opened)
             report["running_bundle"] = str(bundle) if bundle is not None else None
             if bundle is not None:
-                launcher = bundle / "Contents/MacOS/ErgoptiPlus"
+                launcher = bundle / "Contents/MacOS/Ergoptia"
                 child = bundle / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
                 observation["launcher_helpers"] = helper_spellings(
-                    [launcher] + [b / "Contents/MacOS/ErgoptiPlus" for b in candidates], home
+                    [launcher] + [b / "Contents/MacOS/Ergoptia" for b in candidates], home
                 )
             elif scenario == "translocated":
                 observation["launch_gate_error"] = (

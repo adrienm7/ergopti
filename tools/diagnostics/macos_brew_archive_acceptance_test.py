@@ -743,8 +743,8 @@ class ArchiveAcceptanceControls(unittest.TestCase):
             cask = tap / "cask.rb"
             cask.write_text(
                 '  sha256 "' + "a" * 64 + '"\n'
-                '  url "https://github.com/adrienm7/ergopti/releases/download/v#{version}/ErgoptiPlus.app.zip"\n'
-                '  app "ErgoptiPlus.app"\n'
+                '  url "https://github.com/adrienm7/ergopti/releases/download/v#{version}/Ergoptia.app.zip"\n'
+                '  app "Ergoptia.app"\n'
             )
 
             class Renderer:
@@ -759,12 +759,12 @@ class ArchiveAcceptanceControls(unittest.TestCase):
             child = Renderer()
             with self.assertRaisesRegex(probe.AdmissionError, "origin/artifact/format"):
                 probe.render_cask(
-                    child, root, tap, "71.36.2", root / "ErgoptiPlus.app.tar.xz", "a" * 64
+                    child, root, tap, "71.36.2", root / "Ergoptia.app.tar.xz", "a" * 64
                 )
             self.assertEqual(
                 len(child.calls), 1, "No tap mutation follows rejected generator output"
             )
-            self.assertEqual(child.calls[0][-2], "ErgoptiPlus.app.tar.xz")
+            self.assertEqual(child.calls[0][-2], "Ergoptia.app.tar.xz")
 
     def test_native_sandbox_policy_contains_write_and_outbound_namespaces(self):
         profile = probe.sandbox_profile(PurePosixPath('/owned "fixture"'))

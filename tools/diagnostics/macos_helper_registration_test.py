@@ -33,7 +33,7 @@ class NativeBoundary:
     def run(self, arguments, **options):
         self.calls.append(arguments)
         if arguments[0] == "/bin/launchctl":
-            if arguments[2] != f"gui/{FIXTURE_UID}/com.ergoptiplus.remap-guardian":
+            if arguments[2] != f"gui/{FIXTURE_UID}/fr.ergopti.remap-guardian":
                 raise AssertionError("Unexpected guardian user domain")
             if arguments[1] == "print":
                 self.print_count += 1
@@ -69,8 +69,8 @@ class NativeBoundary:
 class HelperGuardianAcceptanceTests(unittest.TestCase):
     def run_probe(self, configure=None):
         with TemporaryDirectory() as directory:
-            application = Path(directory) / "ErgoptiPlus.app"
-            executable = application / "Contents/MacOS/ErgoptiPlus"
+            application = Path(directory) / "Ergoptia.app"
+            executable = application / "Contents/MacOS/Ergoptia"
             executable.parent.mkdir(parents=True)
             executable.write_bytes(b"owned helper fixture")
             boundary = NativeBoundary(executable)
@@ -191,8 +191,8 @@ class HelperReceiptPublicationTests(unittest.TestCase):
 
     def observe_with_directory_receipt(self, configure=None):
         with TemporaryDirectory() as directory:
-            application = Path(directory) / "ErgoptiPlus.app"
-            executable = application / "Contents/MacOS/ErgoptiPlus"
+            application = Path(directory) / "Ergoptia.app"
+            executable = application / "Contents/MacOS/Ergoptia"
             executable.parent.mkdir(parents=True)
             executable.write_bytes(b"owned helper fixture")
             boundary = NativeBoundary(executable)

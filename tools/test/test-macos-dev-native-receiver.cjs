@@ -59,8 +59,8 @@ function place(base, relative, target = relative) {
 
 /** Builds a launcher bundle whose Info.plist records the given dict. */
 function application(name, dict) {
-	const app = path.join(scratch, name, 'ErgoptiPlus.app');
-	const launcher = path.join(app, 'Contents/MacOS/ErgoptiPlus');
+	const app = path.join(scratch, name, 'Ergoptia.app');
+	const launcher = path.join(app, 'Contents/MacOS/Ergoptia');
 	fs.mkdirSync(path.dirname(launcher), { recursive: true });
 	fs.writeFileSync(launcher, '#!/bin/sh\n', { mode: 0o755 });
 	const entries = Object.entries(dict)

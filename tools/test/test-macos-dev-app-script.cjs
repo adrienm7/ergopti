@@ -63,7 +63,7 @@ function fixture(name) {
 	fs.writeFileSync(
 		path.join(clone, 'tools/build/build_macos_app.sh'),
 		`echo "build ERGOPTI_DEV_SOURCE=$ERGOPTI_DEV_SOURCE ERGOPTI_LAUNCHER_ARCHS=$ERGOPTI_LAUNCHER_ARCHS" >> "${log}"
-app="$(cd "$(dirname "$0")/../.." && pwd)/build/macos/ErgoptiPlus.app"
+app="$(cd "$(dirname "$0")/../.." && pwd)/build/macos/Ergoptia.app"
 mkdir -p "$app/Contents"
 printf '%s' "$(cd "$(dirname "$0")/../.." && pwd)" > "$app/Contents/Info.plist"\n`
 	);
@@ -82,7 +82,7 @@ printf '%s' "$(cd "$(dirname "$0")/../.." && pwd)" > "$app/Contents/Info.plist"\
 	shim(
 		bin,
 		'pgrep',
-		`[ "$1 $2" = "-f /ErgoptiPlus.app/Contents/" ] && [ -s "${pids}" ] && cat "${pids}"\nexit 0`
+		`[ "$1 $2" = "-f /Ergoptia.app/Contents/" ] && [ -s "${pids}" ] && cat "${pids}"\nexit 0`
 	);
 	shim(
 		bin,
@@ -124,7 +124,7 @@ try {
 		const paths = fixture('build');
 		const result = run(paths);
 		assert.equal(result.status, 0, result.stderr);
-		const app = path.join(paths.clone, 'build/macos/ErgoptiPlus.app');
+		const app = path.join(paths.clone, 'build/macos/Ergoptia.app');
 		assert.equal(
 			calls(paths),
 			`build ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native\ncatalogue\nopen ${app}\n`
@@ -175,7 +175,7 @@ try {
 		assert.equal(run(paths, ['--open-only']).status, 1);
 		assert.equal(run(paths).status, 0);
 		fs.writeFileSync(
-			path.join(paths.clone, 'build/macos/ErgoptiPlus.app/Contents/Info.plist'),
+			path.join(paths.clone, 'build/macos/Ergoptia.app/Contents/Info.plist'),
 			'/elsewhere'
 		);
 		fs.rmSync(paths.log);

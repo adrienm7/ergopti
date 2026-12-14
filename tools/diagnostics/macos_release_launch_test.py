@@ -83,8 +83,8 @@ class FailureEvidenceTests(unittest.TestCase):
 class PublishedArchiveTests(unittest.TestCase):
     """Use real private bytes and the actual policy owner before native ports."""
 
-    XZ = "ErgoptiPlus.app.tar.xz"
-    ZIP = "ErgoptiPlus.app.zip"
+    XZ = "Ergoptia.app.tar.xz"
+    ZIP = "Ergoptia.app.zip"
     TAG = "v0.0.0-dev.999"
 
     @contextmanager
@@ -137,7 +137,7 @@ class PublishedArchiveTests(unittest.TestCase):
                         (root / "release-download" / self.XZ).write_bytes(
                             b"foreign after extraction"
                         )
-                    (destination / "ErgoptiPlus.app").mkdir()
+                    (destination / "Ergoptia.app").mkdir()
                     return subprocess.CompletedProcess(arguments, 0)
                 events.append(("unexpected", list(arguments)))
                 raise RuntimeError("Unexpected test transport command")
@@ -179,7 +179,7 @@ class PublishedArchiveTests(unittest.TestCase):
                     ],
                 ),
             )
-            self.assertTrue((destination / "ErgoptiPlus.app").is_dir())
+            self.assertTrue((destination / "Ergoptia.app").is_dir())
 
     def test_preferred_only_is_consumable(self):
         with self.fixture([self.XZ]) as (root, destination, _, events, execute):
@@ -287,8 +287,8 @@ class PublishedArchiveTests(unittest.TestCase):
 
     def test_existing_application_is_not_replaced(self):
         with self.fixture() as (root, destination, _, events, execute):
-            (destination / "ErgoptiPlus.app").mkdir()
-            marker = destination / "ErgoptiPlus.app" / "foreign"
+            (destination / "Ergoptia.app").mkdir()
+            marker = destination / "Ergoptia.app" / "foreign"
             marker.write_bytes(b"retained application")
             with self.assertRaisesRegex(RuntimeError, "replace"):
                 self.install(root, destination, execute)

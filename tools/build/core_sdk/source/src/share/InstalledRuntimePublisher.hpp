@@ -24,13 +24,13 @@ namespace ergoptiplus::installed_publisher {
 enum class role { launcher, hammerspoon, module, core, console, cli, installer };
 inline const char* identifier(role value) {
   switch (value) {
-    case role::launcher: return "com.ergoptiplus.app";
-    case role::hammerspoon: return "com.ergoptiplus.app.hammerspoon";
-    case role::module: return "com.ergoptiplus.app.installed-physical-source";
-    case role::core: return "com.ergoptiplus.remap.core";
-    case role::console: return "com.ergoptiplus.remap.console";
-    case role::cli: return "com.ergoptiplus.remap.cli";
-    case role::installer: return "com.ergoptiplus.app.runtime-installer";
+    case role::launcher: return "fr.ergopti.ergoptia";
+    case role::hammerspoon: return "fr.ergopti.ergoptia.hammerspoon";
+    case role::module: return "fr.ergopti.ergoptia.installed-physical-source";
+    case role::core: return "fr.ergopti.remap.core";
+    case role::console: return "fr.ergopti.remap.console";
+    case role::cli: return "fr.ergopti.remap.cli";
+    case role::installer: return "fr.ergopti.ergoptia.runtime-installer";
   }
   return nullptr;
 }
@@ -282,9 +282,9 @@ private:
     int refused_descriptor=-1;
   };
   owner() = default;
-  static constexpr const char* core = "/Library/Application Support/ErgoptiPlus/Runtime/ErgoptiPlus-Remap-Core.app";
-  static constexpr const char* console = "/Library/Application Support/ErgoptiPlus/Runtime/ErgoptiPlus-Remap-Console.app";
-  static constexpr const char* cli = "/Library/Application Support/ErgoptiPlus/Runtime/bin/ergoptiplus_remap_cli";
+  static constexpr const char* core = "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app";
+  static constexpr const char* console = "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Console.app";
+  static constexpr const char* cli = "/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli";
   bool tree_current() const {
     for (std::size_t i = 0; i < nodes_.size(); ++i) {
       const auto& node = nodes_[i];
@@ -351,7 +351,7 @@ private:
   bool anchor() {
     if (!enroll(open("/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC), 0, "", true)) return false;
     std::size_t parent = 0;
-    for (const char* name : {"Library", "Application Support", "ErgoptiPlus", "Runtime"}) {
+    for (const char* name : {"Library", "Application Support", "Ergopti", "Runtime"}) {
       if (!enroll(openat(nodes_[parent].fd, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC), parent, name, true)) return false;
       parent = nodes_.size() - 1;
     }

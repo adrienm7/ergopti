@@ -147,8 +147,8 @@ helpers.describe("screen capture adapter: Screen Recording permission", function
 			end,
 		}
 		local ok, err = pcall(function()
-			with_native({ processInfo = { bundleID = "com.ergoptiplus.app.hammerspoon" } }, function(adapter)
-				helpers.assert_eq(adapter.reset_permission("com.ergoptiplus.app.hammerspoon",
+			with_native({ processInfo = { bundleID = "fr.ergopti.ergoptia.hammerspoon" } }, function(adapter)
+				helpers.assert_eq(adapter.reset_permission("fr.ergopti.ergoptia.hammerspoon",
 					function(done, detail) result = { done, detail } end), true)
 				helpers.assert_nil(result, "the reset can still revoke the grant")
 				helpers.assert_eq(type(observer), "function")
@@ -158,7 +158,7 @@ helpers.describe("screen capture adapter: Screen Recording permission", function
 				package.loaded["core.process.adapters.shell_runner"].spawn = function()
 					return { start = function() return false end, isSettled = function() return true end }
 				end
-				helpers.assert_eq(adapter.reset_permission("com.ergoptiplus.app.hammerspoon", function() end), false,
+				helpers.assert_eq(adapter.reset_permission("fr.ergopti.ergoptia.hammerspoon", function() end), false,
 					"a proven unlaunched task remains an immediate refusal")
 			end)
 		end)
@@ -177,14 +177,14 @@ helpers.describe("screen capture adapter: Screen Recording permission", function
 				end,
 			}
 			local ok, err = pcall(function()
-				with_native({ processInfo = { bundleID = "com.ergoptiplus.app.hammerspoon" } }, function(adapter)
-					helpers.assert_eq(adapter.bundle_id(), "com.ergoptiplus.app.hammerspoon")
+				with_native({ processInfo = { bundleID = "fr.ergopti.ergoptia.hammerspoon" } }, function(adapter)
+					helpers.assert_eq(adapter.bundle_id(), "fr.ergopti.ergoptia.hammerspoon")
 					local result = nil
-					helpers.assert_eq(adapter.reset_permission("com.ergoptiplus.app.hammerspoon",
+					helpers.assert_eq(adapter.reset_permission("fr.ergopti.ergoptia.hammerspoon",
 						function(done, detail) result = { done, detail } end), true)
 					helpers.assert_eq(spawned.executable, "/usr/bin/tccutil")
 					helpers.assert_eq(table.concat(spawned.args, " "),
-						"reset ScreenCapture com.ergoptiplus.app.hammerspoon")
+						"reset ScreenCapture fr.ergopti.ergoptia.hammerspoon")
 					spawned.on_done(0, "", "")
 					helpers.assert_eq(result, { true })
 					spawned.on_done(1, "", "no such bundle")
@@ -192,7 +192,7 @@ helpers.describe("screen capture adapter: Screen Recording permission", function
 					helpers.assert_contains(result[2], "no such bundle")
 					local _, refusal = pcall(adapter.reset_permission, "", function() end)
 					helpers.assert_contains(tostring(refusal), "bundle_id must be a non-empty string")
-					local _, unsupported = pcall(require("onboarding.adapters.tcc_grant").reset, "All", "com.ergoptiplus.app.hammerspoon",
+					local _, unsupported = pcall(require("onboarding.adapters.tcc_grant").reset, "All", "fr.ergopti.ergoptia.hammerspoon",
 						function() end)
 					helpers.assert_contains(tostring(unsupported), "unsupported service")
 					spawned = nil

@@ -27,7 +27,7 @@ local helpers = require("tests.helpers")
 
 local LOCALISED_NAME = "Ergopti+"
 local KL_NAME        = "Ergopti_v2_2_2_plus"
-local EXECUTABLE     = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local EXECUTABLE     = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 
 --- Isolates the fallback's exact helper resolver and all native adapter state.

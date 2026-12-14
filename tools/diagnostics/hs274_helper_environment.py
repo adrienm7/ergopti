@@ -25,7 +25,7 @@ def authenticate(directory):
     """Require exact native receipt, archive bytes and current shared source inputs."""
     expected = selection()["identity"]
     directory = Path(directory)
-    archives = list(directory.rglob("ErgoptiPlus.app.zip"))
+    archives = list(directory.rglob("Ergoptia.app.zip"))
     receipts = list(directory.rglob("native-helper.json"))
     if len(archives) != 1 or len(receipts) != 1:
         raise ValueError("Expected exactly one retained helper archive and receipt")
@@ -54,8 +54,8 @@ def observe(directory, hammerspoon, output):
     native_root = output / "runtime"
     native_root.mkdir()
     subprocess.run(["/usr/bin/ditto", "-x", "-k", str(archive), str(native_root)], check=True)
-    helper_app = native_root / "ErgoptiPlus.app"
-    helper = helper_app / "Contents/MacOS/ErgoptiPlus"
+    helper_app = native_root / "Ergoptia.app"
+    helper = helper_app / "Contents/MacOS/Ergoptia"
     subprocess.run(
         ["/usr/bin/codesign", "--verify", "--strict", "--deep", str(helper_app)], check=True
     )

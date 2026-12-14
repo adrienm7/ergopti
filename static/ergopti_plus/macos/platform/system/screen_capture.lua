@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Distinct identity: the packaged runtime is its own application
----    (com.ergoptiplus.app.hammerspoon). A Screen Recording grant held by a
+---    (fr.ergopti.ergoptia.hammerspoon). A Screen Recording grant held by a
 ---    stock Hammerspoon does not carry over, and /usr/sbin/screencapture is
 ---    attributed to this runtime, so without the grant a capture fails after
 ---    the selection or silently omits every window.

@@ -21,14 +21,14 @@ sys.modules[SPEC.name] = SUBJECT
 SPEC.loader.exec_module(SUBJECT)
 
 PRODUCTS = (
-    ("core", "src/apps/CoreService/build/Release/ErgoptiPlus-Remap-Core.app"),
-    ("console", "src/apps/ConsoleUserServer/build/Release/ErgoptiPlus-Remap-Console.app"),
-    ("cli", "src/bin/cli/build/Release/ergoptiplus_remap_cli"),
+    ("core", "src/apps/CoreService/build/Release/Ergoptia-Remap-Core.app"),
+    ("console", "src/apps/ConsoleUserServer/build/Release/Ergoptia-Remap-Console.app"),
+    ("cli", "src/bin/cli/build/Release/ergoptia_remap_cli"),
 )
 DESTINATIONS = (
-    "Runtime/ErgoptiPlus-Remap-Core.app",
-    "Runtime/ErgoptiPlus-Remap-Console.app",
-    "Runtime/bin/ergoptiplus_remap_cli",
+    "Runtime/Ergoptia-Remap-Core.app",
+    "Runtime/Ergoptia-Remap-Console.app",
+    "Runtime/bin/ergoptia_remap_cli",
 )
 
 
@@ -54,7 +54,7 @@ class RetainedCustodyControls(unittest.TestCase):
                 product.chmod(0o755)
                 self.executables[target] = product
                 continue
-            name = "ErgoptiPlus-Remap-" + ("Core" if target == "core" else "Console")
+            name = "Ergoptia-Remap-" + ("Core" if target == "core" else "Console")
             executable = product / "Contents/MacOS" / name
             executable.parent.mkdir(parents=True, mode=0o755)
             executable.write_bytes(("synthetic " + target + "\n").encode())

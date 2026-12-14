@@ -93,7 +93,7 @@ helpers.describe("owned runtime owner: the capture request", function()
 
 	helpers.it("does not start the capture while the owned configuration is missing", function()
 		local owner, world = admitted(function(w)
-			w.files["/home/user/Library/Application Support/ErgoptiPlus/karabiner/karabiner.json"] = nil
+			w.files["/home/user/Library/Application Support/Ergopti/karabiner/karabiner.json"] = nil
 		end)
 		local record = start_peers(owner)
 		helpers.assert_eq(record.accepted, true)

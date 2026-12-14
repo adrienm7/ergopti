@@ -34,7 +34,7 @@ from urllib.parse import urlsplit
 from macos_owned_process import NativeProcessGroups, OwnedProcessInterrupted, acquire_owned
 
 
-BUNDLE = "ErgoptiPlus.app"
+BUNDLE = "Ergoptia.app"
 RESOURCE = "Independent Unicode bytes: café 😀\n".encode()
 # Native macOS writers (Foundation, Finder, ditto) store decomposed names, and the
 # producer's ditto ZIP round trip restores NFD. A precomposed Python name would
@@ -1332,7 +1332,7 @@ class Assets:
 def refuse_foreign_running_apps():
     """Generated cask hooks must not acquire or quit an unrelated running app."""
     running = subprocess.run(
-        ["/usr/bin/pgrep", "-f", "/ErgoptiPlus.app/Contents/"], capture_output=True, timeout=10
+        ["/usr/bin/pgrep", "-f", "/Ergoptia.app/Contents/"], capture_output=True, timeout=10
     )
     require(
         running.returncode == 1 and not running.stdout and not running.stderr,
@@ -1347,7 +1347,7 @@ def refuse_foreign_running_apps():
             'ObjC.import("AppKit"); const apps = $.NSWorkspace.sharedWorkspace.runningApplications; '
             "let count = 0; for(let i=0; i<apps.count; i++) { "
             "const identifier = ObjC.unwrap(apps.objectAtIndex(i).bundleIdentifier); "
-            'if(identifier === "com.ergoptiplus.app" || identifier === "com.ergoptiplus.app.hammerspoon") count++; } '
+            'if(identifier === "fr.ergopti.ergoptia" || identifier === "fr.ergopti.ergoptia.hammerspoon") count++; } '
             "String(count);",
         ],
         capture_output=True,
@@ -2456,7 +2456,7 @@ def render_cask(children, repository, tap, version, archive, checksum=None):
     require(f'  sha256 "{checksum}"\n' in text, "Generator changed expected archive checksum")
     origin = f"https://github.com/adrienm7/ergopti/releases/download/v#{{version}}/{BUNDLE}.{fmt}"
     require(
-        f'  url "{origin}"\n' in text and '  app "ErgoptiPlus.app"\n' in text,
+        f'  url "{origin}"\n' in text and '  app "Ergoptia.app"\n' in text,
         "Generator did not preserve declared origin/artifact/format",
     )
     children.run(
@@ -2738,7 +2738,7 @@ def _observe(
         require(
             refused.returncode != 0
             and "It seems the App source '" in refusal_output
-            and "ErgoptiPlus.app" in refusal_output
+            and "Ergoptia.app" in refusal_output
             and "is not there." in refusal_output,
             "Actual Brew did not refuse missing declared artifact",
         )

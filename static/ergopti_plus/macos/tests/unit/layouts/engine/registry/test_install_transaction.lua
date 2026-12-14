@@ -15,7 +15,7 @@ package.loaded["keyboard.adapters.karabiner.lease_helper"] = {
 }
 local original_getenv = os.getenv
 os.getenv = function(name)
-	if name == "ERGOPTI_LAUNCHER_EXECUTABLE" then return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus" end
+	if name == "ERGOPTI_LAUNCHER_EXECUTABLE" then return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" end
 	return original_getenv(name)
 end
 

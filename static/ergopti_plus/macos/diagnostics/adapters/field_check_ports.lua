@@ -390,7 +390,7 @@ end
 local function app_path()
 	local launcher = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	if not launcher then return nil end
-	return (launcher:gsub("/Contents/MacOS/ErgoptiPlus$", ""))
+	return (launcher:gsub("/Contents/MacOS/Ergoptia$", ""))
 end
 
 --- Reads the login item state of the application from its own launcher, which is

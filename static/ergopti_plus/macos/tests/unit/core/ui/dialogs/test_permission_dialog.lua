@@ -6,7 +6,7 @@
 --- After an update, the first launch printed the Accessibility instructions as
 --- one long single-line banner along the Dock. The wait now shows a native
 --- window: the localized title, numbered steps naming ErgoptiPlus and the path
---- of ErgoptiPlus.app to add with + (never the runtime nested in it, whose
+--- of Ergoptia.app to add with + (never the runtime nested in it, whose
 --- "Hammerspoon" entry alone left a first install untrusted, field report
 --- 2026-11-23), the other copies signed differently when there are some,
 --- "Open Settings" reopening the exact pane and "Later". It must close itself
@@ -19,9 +19,9 @@ local Json = require("core.text.engine.json")
 
 local ACCESSIBILITY_URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 -- The runtime the process reports, and the app the steps name and quote.
-local RUNTIME_PATH = "/Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app"
-local BUNDLE_PATH = "/Applications/ErgoptiPlus.app"
-local COPIES = { "/Users/me/ergopti/build/macos/ErgoptiPlus.app" }
+local RUNTIME_PATH = "/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app"
+local BUNDLE_PATH = "/Applications/Ergoptia.app"
+local COPIES = { "/Users/me/ergopti/build/macos/Ergoptia.app" }
 
 local MODULES = {
 	"onboarding.ui.permission_dialog", "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "core.i18n.engine.i18n", "onboarding.engine.accessibility_wait",
@@ -98,7 +98,7 @@ local function with_dialog(body)
 			screen = { mainScreen = function()
 				return { frame = function() return { x = 0, y = 25, w = 1440, h = 875 } end }
 			end },
-			processInfo = { bundlePath = RUNTIME_PATH, bundleID = "com.ergoptiplus.app.hammerspoon" },
+			processInfo = { bundlePath = RUNTIME_PATH, bundleID = "fr.ergopti.ergoptia.hammerspoon" },
 		})
 		-- load_with_stubs installs its key-echo i18n baseline; the dialog captures
 		-- i18n at require time, so the French fake goes in and the dialog reloads.
@@ -188,7 +188,7 @@ local function with_untrusted_factory(body)
 			screen = { mainScreen = function()
 				return { frame = function() return { x = 0, y = 25, w = 1280, h = 775 } end }
 			end },
-			processInfo = { bundlePath = RUNTIME_PATH, bundleID = "com.ergoptiplus.app.hammerspoon" },
+			processInfo = { bundlePath = RUNTIME_PATH, bundleID = "fr.ergopti.ergoptia.hammerspoon" },
 		})
 		h.dialog = require("onboarding.ui.permission_dialog")
 		h.permission = require("onboarding.adapters.accessibility_permission")
@@ -263,9 +263,9 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 	end)
 
 	-- A first install: macOS's prompt added a "Hammerspoon" entry, turning it on
-	-- did not start the driver, and nothing said to add ErgoptiPlus.app with +
+	-- did not start the driver, and nothing said to add Ergoptia.app with +
 	-- (field report 2026-11-23, accessibility-steps-name-the-app).
-	helpers.it("walks a lone copy through adding and turning on ErgoptiPlus.app", function()
+	helpers.it("walks a lone copy through adding and turning on Ergoptia.app", function()
 		with_dialog(function(h)
 			local close = h.dialog.guide_accessibility(h.permission, {})
 			helpers.assert_eq(type(close), "function")

@@ -4,7 +4,7 @@
 The hosted build (`remap_runtime_build.py --package-owned`) leaves the signed
 privileged helper, with the runtime products sealed in its
 `Contents/Resources/OwnedRuntime/`, at
-`<owner>/production_runtime_package/ErgoptiPlus-Runtime-Installer.app`. This
+`<owner>/production_runtime_package/Ergoptia-Runtime-Installer.app`. This
 tool turns that helper into the one downloadable artifact of ADR 011 (WP5) and
 writes the `runtime.*` pin of
 `static/ergopti_plus/macos/vendor/remap-runtime/manifest.json`. The launcher
@@ -37,9 +37,10 @@ import tarfile
 # published folders are 0755 whatever its private umask; .6: the same products
 # rebuilt after the history purge, whose deleted .5 tag name cannot be reused;
 # .7: the « Réparer le service » role, the stale runtime retirement before an
-# install, `refused-<case>:<file>:<line>` trail notes and the ErgoptiPlus folder).
-RUNTIME_VERSION = "16.3.0-ergopti.7"
-FILE_PREFIX = "ErgoptiPlus-Remap-Runtime-"
+# install, `refused-<case>:<file>:<line>` trail notes and the ErgoptiPlus folder; .8: the Ergoptia rename,
+# fr.ergopti identifiers, Ergoptia-* products and the /Library/Application Support/Ergopti folder).
+RUNTIME_VERSION = "16.3.0-ergopti.8"
+FILE_PREFIX = "Ergoptia-Remap-Runtime-"
 FILE_SUFFIX = ".tar.gz"
 RELEASE_TAG_PREFIX = "remap-runtime-v"
 # The GitHub owner and repository have one declaration, the updater defaults.
@@ -59,17 +60,17 @@ def _default_repository():
 DEFAULT_REPOSITORY = _default_repository()
 # The signed helper bundle the packaging leaves (owned_runtime_product_build.py
 # _package_live) and the launcher stages (OwnedRuntimeDownloadedHelper.swift).
-TOP = "ErgoptiPlus-Runtime-Installer.app"
+TOP = "Ergoptia-Runtime-Installer.app"
 PRODUCTS = TOP + "/Contents/Resources/OwnedRuntime"
 # The helper's executable and the three signed products it seals, as
 # remap_runtime_build.py's _SIGNED_PRODUCTS names them; an artifact without one
 # of them is not the runtime. keyboard/adapters/runtime/artifact_fetch.lua PRODUCTS
 # lists the same paths.
 REQUIRED_MEMBERS = (
-    TOP + "/Contents/MacOS/ErgoptiPlus-Runtime-Installer",
-    PRODUCTS + "/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
-    PRODUCTS + "/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
-    PRODUCTS + "/bin/ergoptiplus_remap_cli",
+    TOP + "/Contents/MacOS/Ergoptia-Runtime-Installer",
+    PRODUCTS + "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
+    PRODUCTS + "/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
+    PRODUCTS + "/bin/ergoptia_remap_cli",
 )
 ALLOWED_MODES = (0o755, 0o644)
 # The packaging keeps the signed inventory's directory modes, 0755 or 0700

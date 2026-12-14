@@ -3,7 +3,7 @@
 //
 // MODULE: ErgoptiPlus launcher Swift package
 // DESCRIPTION:
-// Builds the tiny native binary that lives at ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus.
+// Builds the tiny native binary that lives at Ergoptia.app/Contents/MacOS/Ergoptia.
 // Its interactive role hosts Sparkle and spawns embedded Hammerspoon with our
 // config-dir override. The same signed executable also provides exact headless
 // lease, revocation, guardian, status, and explicit settings roles that guard

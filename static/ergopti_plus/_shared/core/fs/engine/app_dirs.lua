@@ -61,8 +61,9 @@ return {
 		macos_paths_file = "Library/Application Support/Ergopti/paths.toml",
 	},
 	owned_runtime = {
-		macos_folder_name = "ErgoptiPlus",
+		macos_folder_name = "Ergopti",
 		macos_user_config_folder = "karabiner",
+		macos_former_folder_name = "ErgoptiPlus",
 	},
 	migration = {
 		backup_suffix = ".before-folder-migration",

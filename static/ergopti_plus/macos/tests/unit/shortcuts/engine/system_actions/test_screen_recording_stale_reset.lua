@@ -12,7 +12,7 @@
 
 local helpers = require("tests.helpers")
 
-local BUNDLE_ID = "com.ergoptiplus.app.hammerspoon"
+local BUNDLE_ID = "fr.ergopti.ergoptia.hammerspoon"
 
 local SUBJECT_MODULES = {
 	"platform.system.screen_capture",

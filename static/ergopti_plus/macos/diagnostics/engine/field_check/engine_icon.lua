@@ -16,7 +16,7 @@
 ---    installed app ships, not what the build script meant to write.
 --- 2. A pass with the hammer still on screen leaves only a stale Launch
 ---    Services entry, which no file read can see: the field point says so.
---- 3. An engine outside ErgoptiPlus.app (a stock Hammerspoon) is a skip by
+--- 3. An engine outside Ergoptia.app (a stock Hammerspoon) is a skip by
 ---    name, never a failure.
 --- ==============================================================================
 
@@ -28,7 +28,7 @@ local PASS, FAIL, INFO, SKIP = Report.STATE_PASS, Report.STATE_FAIL, Report.STAT
 
 --- Runs the check.
 --- ports.engine_icon_facts() → { embedded, readable, icon_file, app_icon_file, icon_name, icns_present };
---- app_icon_file is the icon ErgoptiPlus.app itself declares, which the engine must show.
+--- app_icon_file is the icon Ergoptia.app itself declares, which the engine must show.
 --- @param ports table
 --- @param report table field_check_report report.
 --- @param finish function

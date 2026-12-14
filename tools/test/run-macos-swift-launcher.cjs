@@ -23,7 +23,7 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PACKAGE_PATH = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'launcher');
-const PLIST_PATH = path.join(PACKAGE_PATH, 'com.ergoptiplus.remap-guardian.plist');
+const PLIST_PATH = path.join(PACKAGE_PATH, 'fr.ergopti.remap-guardian.plist');
 
 /** Returns the exact ordered native verification command plan. */
 function commandPlan() {

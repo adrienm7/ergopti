@@ -10,8 +10,8 @@
 
 local helpers = require("tests.helpers")
 
-local OUTER_BUNDLE_ID = "com.ergoptiplus.app"
-local INNER_BUNDLE_ID = "com.ergoptiplus.app.hammerspoon"
+local OUTER_BUNDLE_ID = "fr.ergopti.ergoptia"
+local INNER_BUNDLE_ID = "fr.ergopti.ergoptia.hammerspoon"
 local OUTER_VERSION = "0.0.0-dev.117"
 
 helpers.describe("updater: packaged launcher identity", function()

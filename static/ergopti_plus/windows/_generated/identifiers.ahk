@@ -17,24 +17,24 @@ class Identifiers {
 		static NAME := "ErgoptiPlus"
 		static AHK := "Ergoptia.ahk"
 		static EXE := "Ergoptia.exe"
-		static BUNDLE := "ErgoptiPlus.app"
+		static BUNDLE := "Ergoptia.app"
 		static DISPLAY_NAME := "Ergoptia"
 	}
 	class BundleIds {
-		static LAUNCHER := "com.ergoptiplus.app"
-		static HAMMERSPOON := "com.ergoptiplus.app.hammerspoon"
+		static LAUNCHER := "fr.ergopti.ergoptia"
+		static HAMMERSPOON := "fr.ergopti.ergoptia.hammerspoon"
 	}
 	class SigningIds {
-		static RUNTIME_INSTALLER := "com.ergoptiplus.app.runtime-installer"
-		static INSTALLED_PHYSICAL_SOURCE := "com.ergoptiplus.app.installed-physical-source"
-		static REMAP_CORE := "com.ergoptiplus.remap.core"
-		static REMAP_CONSOLE := "com.ergoptiplus.remap.console"
-		static REMAP_CLI := "com.ergoptiplus.remap.cli"
+		static RUNTIME_INSTALLER := "fr.ergopti.ergoptia.runtime-installer"
+		static INSTALLED_PHYSICAL_SOURCE := "fr.ergopti.ergoptia.installed-physical-source"
+		static REMAP_CORE := "fr.ergopti.remap.core"
+		static REMAP_CONSOLE := "fr.ergopti.remap.console"
+		static REMAP_CLI := "fr.ergopti.remap.cli"
 	}
 	class ServiceLabels {
-		static MACOS_CORE := "com.ergoptiplus.runtime.core"
-		static MACOS_REMAP_GUARDIAN := "com.ergoptiplus.remap-guardian"
-		static MACOS_VIRTUAL_HID := "com.ergoptiplus.runtime.vhid"
+		static MACOS_CORE := "fr.ergopti.runtime.core"
+		static MACOS_REMAP_GUARDIAN := "fr.ergopti.remap-guardian"
+		static MACOS_VIRTUAL_HID := "fr.ergopti.runtime.vhid"
 	}
 	class Hosts {
 		static GITHUB := "github.com"

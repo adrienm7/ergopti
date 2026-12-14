@@ -491,7 +491,7 @@ jobs:
   # Each caller needs the root alone, so Common and the three OS lanes start together.
 
   # ─────────────────────────────────────────────────
-  # 2.1) macOS — Hammerspoon, Swift launcher, ErgoptiPlus.app + launch gate
+  # 2.1) macOS — Hammerspoon, Swift launcher, Ergoptia.app + launch gate
   # ─────────────────────────────────────────────────
   macos:
     name: 'macOS'

@@ -21,7 +21,7 @@ local helpers = require("tests.helpers")
 
 local MODULES = { "core.logger.engine.logger", "diagnostics.engine.field_check.field_check", "diagnostics.engine.field_check.checks", "keyboard.adapters.karabiner.ke_paths" }
 
-local APP = "/Applications/ErgoptiPlus.app"
+local APP = "/Applications/Ergoptia.app"
 local HOME = "/Users/someone"
 
 local DUMP = table.concat({
@@ -37,8 +37,8 @@ local DUMP = table.concat({
 	"       Developer Name: Someone",
 	"                 Type: app (0x2)",
 	"          Disposition: [enabled, allowed, visible, notified] (0xb)",
-	"           Identifier: 2.com.ergoptiplus.app",
-	"                  URL: file:///Applications/ErgoptiPlus.app/",
+	"           Identifier: 2.fr.ergopti.ergoptia",
+	"                  URL: file:///Applications/Ergoptia.app/",
 	"",
 	" #2:",
 	"                 Name: Hammerspoon",
@@ -54,9 +54,9 @@ local DUMP = table.concat({
 	"",
 	" #4:",
 	"                 Name: Embedded driver",
-	"           Identifier: 2.com.ergoptiplus.app.hammerspoon",
+	"           Identifier: 2.fr.ergopti.ergoptia.hammerspoon",
 	"          Disposition: [enabled, allowed, visible, notified] (0xb)",
-	"      Executable Path: /Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon",
+	"      Executable Path: /Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon",
 	"",
 	"========================",
 	" Records for UID 502 : 66666666-7777-8888-9999-000000000000",
@@ -99,13 +99,13 @@ local function populated(world)
 	world.existing[HOME .. "/Library/LaunchAgents"] = true
 	world.existing["/Library/LaunchAgents"] = true
 	world.outputs["/usr/bin/grep -rlisaE -- ergopti|hammerspoon " .. HOME .. "/Library/LaunchAgents"] =
-		{ 0, HOME .. "/Library/LaunchAgents/com.ergoptiplus.helper.plist\n" .. HOME .. "/Library/LaunchAgents/org.hammerspoon.old.plist\n" }
+		{ 0, HOME .. "/Library/LaunchAgents/fr.ergopti.helper.plist\n" .. HOME .. "/Library/LaunchAgents/org.hammerspoon.old.plist\n" }
 	world.outputs["/usr/bin/grep -rlisaE -- ergopti|hammerspoon /Library/LaunchAgents"] = { 1, "" }
-	local helper = HOME .. "/Library/LaunchAgents/com.ergoptiplus.helper.plist"
+	local helper = HOME .. "/Library/LaunchAgents/fr.ergopti.helper.plist"
 	local old = HOME .. "/Library/LaunchAgents/org.hammerspoon.old.plist"
-	world.outputs["/usr/bin/plutil -extract Label raw -o - -- " .. helper] = { 0, "com.ergoptiplus.helper\n" }
+	world.outputs["/usr/bin/plutil -extract Label raw -o - -- " .. helper] = { 0, "fr.ergopti.helper\n" }
 	world.outputs["/usr/bin/plutil -extract ProgramArguments.0 raw -o - -- " .. helper] =
-		{ 0, "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus\n" }
+		{ 0, "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia\n" }
 	world.outputs["/usr/bin/plutil -extract Label raw -o - -- " .. old] = { 0, "org.hammerspoon.old\n" }
 	world.outputs["/usr/bin/plutil -extract ProgramArguments.0 raw -o - -- " .. old] = { 1, "" }
 	world.outputs["/usr/bin/plutil -extract Program raw -o - -- " .. old] =
@@ -153,7 +153,7 @@ helpers.describe("login items: the dumpbtm parser", function()
 		local identifiers = {}
 		for _, entry in ipairs(entries) do identifiers[#identifiers + 1] = entry.identifier end
 		helpers.assert_eq(identifiers, {
-			"com.ergoptiplus.app", "org.hammerspoon.Hammerspoon", "com.ergoptiplus.app.hammerspoon",
+			"fr.ergopti.ergoptia", "org.hammerspoon.Hammerspoon", "fr.ergopti.ergoptia.hammerspoon",
 			"org.hammerspoon.Hammerspoon",
 		})
 	end)
@@ -176,9 +176,9 @@ helpers.describe("login items: the dumpbtm parser", function()
 
 	helpers.it("takes the location from the URL or, failing that, the executable path", function()
 		local entries = load_checks().parse_btm(DUMP, "501")
-		helpers.assert_eq(entries[1].location, "file:///Applications/ErgoptiPlus.app/")
+		helpers.assert_eq(entries[1].location, "file:///Applications/Ergoptia.app/")
 		helpers.assert_eq(entries[3].location,
-			"/Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon")
+			"/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon")
 	end)
 
 	helpers.it("returns nothing, rather than a guess, for text that is not a dump", function()
@@ -192,15 +192,15 @@ end)
 helpers.describe("login items: copy classification", function()
 	helpers.it("recognizes this copy by its bundle path, with or without a file address", function()
 		local checks = load_checks()
-		helpers.assert_eq(checks.classify_copy("file:///Applications/ErgoptiPlus.app/", APP), "this")
-		helpers.assert_eq(checks.classify_copy("/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus", APP), "this")
-		helpers.assert_eq(checks.classify_copy("/Applications/ErgoptiPlus.app", APP), "this")
+		helpers.assert_eq(checks.classify_copy("file:///Applications/Ergoptia.app/", APP), "this")
+		helpers.assert_eq(checks.classify_copy("/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", APP), "this")
+		helpers.assert_eq(checks.classify_copy("/Applications/Ergoptia.app", APP), "this")
 	end)
 
 	helpers.it("recognizes another copy, including a look-alike prefix and escaped spaces", function()
 		local checks = load_checks()
-		helpers.assert_eq(checks.classify_copy("/Applications/ErgoptiPlus.app.old/Contents/MacOS/x", APP), "other")
-		helpers.assert_eq(checks.classify_copy("file:///Users/someone/Old%20Copy/ErgoptiPlus.app/", APP), "other")
+		helpers.assert_eq(checks.classify_copy("/Applications/Ergoptia.app.old/Contents/MacOS/x", APP), "other")
+		helpers.assert_eq(checks.classify_copy("file:///Users/someone/Old%20Copy/Ergoptia.app/", APP), "other")
 		helpers.assert_eq(checks.classify_copy("/Applications/Hammerspoon.app/Contents/MacOS/Hammerspoon", APP), "other")
 	end)
 
@@ -208,8 +208,8 @@ helpers.describe("login items: copy classification", function()
 		local checks = load_checks()
 		helpers.assert_eq(checks.classify_copy(nil, APP), "unknown")
 		helpers.assert_eq(checks.classify_copy("relative/path", APP), "unknown")
-		helpers.assert_eq(checks.classify_copy("/Applications/ErgoptiPlus.app", nil), "unknown")
-		helpers.assert_eq(checks.classify_copy("/Applications/ErgoptiPlus.app", ""), "unknown")
+		helpers.assert_eq(checks.classify_copy("/Applications/Ergoptia.app", nil), "unknown")
+		helpers.assert_eq(checks.classify_copy("/Applications/Ergoptia.app", ""), "unknown")
 	end)
 end)
 
@@ -234,12 +234,12 @@ helpers.describe("login items: the check", function()
 		helpers.assert_eq(steps.btm_state.value, "readable")
 		helpers.assert_eq(steps.btm_this_copy.value, "2")
 		helpers.assert_eq(steps.btm_other_copy.value, "1")
-		helpers.assert_eq(steps.btm_item_1.value, "com.ergoptiplus.app:this:on")
+		helpers.assert_eq(steps.btm_item_1.value, "fr.ergopti.ergoptia:this:on")
 		helpers.assert_eq(steps.btm_item_2.value, "org.hammerspoon.Hammerspoon:other:off")
-		helpers.assert_eq(steps.btm_item_3.value, "com.ergoptiplus.app.hammerspoon:this:on")
+		helpers.assert_eq(steps.btm_item_3.value, "fr.ergopti.ergoptia.hammerspoon:this:on")
 		helpers.assert_eq(steps.agents_this_copy.value, "1")
 		helpers.assert_eq(steps.agents_other_copy.value, "1")
-		helpers.assert_eq(steps.agent_item_1.value, "com.ergoptiplus.helper:this:unk")
+		helpers.assert_eq(steps.agent_item_1.value, "fr.ergopti.helper:this:unk")
 		helpers.assert_eq(steps.agent_item_2.value, "org.hammerspoon.old:other:unk")
 	end)
 
@@ -293,7 +293,7 @@ helpers.describe("login items: the check", function()
 	helpers.it("truncates a long identifier so the value stays inside the report grammar", function()
 		local ports, world = make_ports()
 		populated(world)
-		world.outputs["/usr/bin/sfltool dumpbtm"] = { 0, " Records for UID 501 : x\n #1:\n Identifier: 2.com.ergoptiplus."
+		world.outputs["/usr/bin/sfltool dumpbtm"] = { 0, " Records for UID 501 : x\n #1:\n Identifier: 2.fr.ergopti."
 			.. string.rep("x", 60) .. "\n URL: file:///Applications/Other.app/\n" }
 		local steps = run(ports)
 		helpers.assert_true(#steps.btm_item_1.value <= 48)
@@ -308,7 +308,7 @@ helpers.describe("login items: the check", function()
 		helpers.assert_eq(steps.this_copy_known.value, "no")
 		helpers.assert_eq(steps.btm_this_copy.value, "0")
 		helpers.assert_eq(steps.btm_other_copy.value, "0")
-		helpers.assert_eq(steps.btm_item_1.value, "com.ergoptiplus.app:unk:on")
+		helpers.assert_eq(steps.btm_item_1.value, "fr.ergopti.ergoptia:unk:on")
 	end)
 
 	helpers.it("names an unreadable or slow dump and still reads the launch agents", function()

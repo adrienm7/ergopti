@@ -265,10 +265,10 @@ def receive(app, output):
 
 def receive_owned(app, output, expected_sha):
     """Receive only inside the fresh directory owned by this invocation."""
-    copied = output / "ErgoptiPlus.app"
+    copied = output / "Ergoptia.app"
     subprocess.run(["/usr/bin/ditto", str(app), str(copied)], check=True)
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", "--deep", str(copied)], check=True)
-    helper = copied / "Contents/MacOS/ErgoptiPlus"
+    helper = copied / "Contents/MacOS/Ergoptia"
     hammerspoon = copied / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
     if not helper.is_file() or not hammerspoon.is_file():
         raise RuntimeError("Signed native launcher and embedded Hammerspoon are required")

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Installed-Application Boot Scenarios
 --- DESCRIPTION:
---- Boots the REAL init.lua of an installed ErgoptiPlus.app copy, one child
+--- Boots the REAL init.lua of an installed Ergoptia.app copy, one child
 --- process per boot (boot_child.lua), over the user states that decide what a
 --- boot does: a fresh install, the neutral defaults, the recommended preset
 --- imported through the menu, and configuration files written by older
@@ -103,7 +103,7 @@ local function read(path)
 	return content
 end
 
---- Stages ErgoptiPlus.app under `root` from the repository, once for every
+--- Stages Ergoptia.app under `root` from the repository, once for every
 --- scenario (a boot must leave it as it found it), with the layout
 --- tools/build/macos-bundle-manifest.json declares: the driver and the shared
 --- tree without tests, launcher sources or documentation, the menu logos, the
@@ -111,10 +111,10 @@ end
 --- @param repo string Repository root.
 --- @param root string Scenario root.
 local function stage_app(repo, root)
-	local static = root .. "/ErgoptiPlus.app/Contents/Resources/static"
+	local static = root .. "/Ergoptia.app/Contents/Resources/static"
 	run("mkdir -p " .. q(static .. "/ergopti_plus") .. " " .. q(static .. "/img/logo") .. " "
 		.. q(static .. "/layouts") .. " " .. q(static .. "/ergopti/macos/bundles") .. " "
-		.. q(root .. "/ErgoptiPlus.app/Contents/MacOS"))
+		.. q(root .. "/Ergoptia.app/Contents/MacOS"))
 	run("cp -R " .. q(repo .. "/static/ergopti_plus/macos") .. " " .. q(repo .. "/static/ergopti_plus/_shared")
 		.. " " .. q(static .. "/ergopti_plus/"))
 	run("rm -rf " .. q(static .. "/ergopti_plus/macos/tests") .. " " .. q(static .. "/ergopti_plus/macos/launcher")
@@ -135,10 +135,10 @@ local function stage_app(repo, root)
 	local stamp = assert(io.open(static .. "/ergopti_plus/_shared/build_stamp.txt", "w"))
 	stamp:write("commit=0000000000000000000000000000000000e2e000\n")
 	stamp:close()
-	local helper = assert(io.open(root .. "/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus", "w"))
+	local helper = assert(io.open(root .. "/Ergoptia.app/Contents/MacOS/Ergoptia", "w"))
 	helper:write("#!/bin/sh\nexit 0\n")
 	helper:close()
-	run("chmod 755 " .. q(root .. "/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"))
+	run("chmod 755 " .. q(root .. "/Ergoptia.app/Contents/MacOS/Ergoptia"))
 end
 
 --- Lists every file of the bundle, to compare before and after the boots.
@@ -146,7 +146,7 @@ end
 --- @return table set Path -> size.
 local function bundle_files(root)
 	local files = {}
-	local listing = io.popen("cd " .. q(root) .. " && find ErgoptiPlus.app -type f")
+	local listing = io.popen("cd " .. q(root) .. " && find Ergoptia.app -type f")
 	for path in listing:lines() do files[path] = true end
 	listing:close()
 	return files

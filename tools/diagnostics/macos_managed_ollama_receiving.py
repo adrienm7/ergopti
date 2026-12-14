@@ -762,7 +762,7 @@ class Receiver:
 
     @staticmethod
     def worker_environment(app):
-        binary = app / "Contents/MacOS/ErgoptiPlus"
+        binary = app / "Contents/MacOS/Ergoptia"
         identity = binary.stat(follow_symlinks=False)
         return {
             "ERGOPTI_LAUNCHER_EXECUTABLE": str(binary),
@@ -791,7 +791,7 @@ class Receiver:
         self.http_payload = self.payload(self.http_app)
         self.api_payload = self.payload(self.api_app)
         self.prepare_phase = "outgoing_sources"
-        http_binary = self.http_app / "Contents/MacOS/ErgoptiPlus"
+        http_binary = self.http_app / "Contents/MacOS/Ergoptia"
         http_binary.parent.mkdir(parents=True)
         worker = self.work / "ManagedHTTPWorker.swift"
         pac_source = self.work / "ManagedPACSource.swift"
@@ -909,7 +909,7 @@ class Receiver:
             register=lambda owner: setattr(self, "outgoing_context", owner),
         )
         self.prepare_phase = "listener_copy"
-        api_binary = self.api_app / "Contents/MacOS/ErgoptiPlus"
+        api_binary = self.api_app / "Contents/MacOS/Ergoptia"
         api_binary.parent.mkdir(parents=True)
         shutil.copy2(self.options.launcher, api_binary)
         frameworks = self.api_app / "Contents/Frameworks"
@@ -1066,7 +1066,7 @@ class Receiver:
         )
 
     def verify_alias_source(self, deadline):
-        binary = self.api_app / "Contents/MacOS/ErgoptiPlus"
+        binary = self.api_app / "Contents/MacOS/Ergoptia"
         identity = binary.stat(follow_symlinks=False)
         require(
             stat.S_ISREG(identity.st_mode)
@@ -1158,7 +1158,7 @@ class Receiver:
         }
         progress()
         self.daemon = self.image_native.SuspendedImageOwner(
-            self.api_app / "Contents/MacOS/ErgoptiPlus",
+            self.api_app / "Contents/MacOS/Ergoptia",
             request,
             self.session_owner,
             lambda: self.verify_alias_source(deadline),

@@ -43,7 +43,7 @@ private final class NetworkBootstrapNativeGuardian {
 				let file = FileHandle(fileDescriptor: fd, closeOnDealloc: false)
 				if selected == session { sessionWriter = file } else { bootstrapWriter = file }
 			}
-			let worker = root.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/ErgoptiPlus")
+			let worker = root.appendingPathComponent("OwnedOutgoingHTTP.app/Contents/MacOS/Ergoptia")
 			try manager.createDirectory(at: worker.deletingLastPathComponent(), withIntermediateDirectories: true)
 			let original = try Data(contentsOf: launcher)
 			try manager.copyItem(at: launcher, to: worker)

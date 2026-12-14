@@ -279,22 +279,22 @@ class SigningTargetControls(unittest.TestCase):
     """Each signing level names the one resource seal codesign may write."""
 
     def test_bundle_executable_level_may_write_the_bundle_seal(self):
-        seal = "Runtime/ErgoptiPlus-Remap-Core.app/Contents/_CodeSignature/CodeResources"
+        seal = "Runtime/Ergoptia-Remap-Core.app/Contents/_CodeSignature/CodeResources"
         self.assertEqual(
-            BUILD._signing_targets("Runtime/ErgoptiPlus-Remap-Core.app", "ErgoptiPlus-Remap-Core"),
+            BUILD._signing_targets("Runtime/Ergoptia-Remap-Core.app", "Ergoptia-Remap-Core"),
             (
                 (
-                    "Runtime/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
+                    "Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
                     seal,
                 ),
-                ("Runtime/ErgoptiPlus-Remap-Core.app", seal),
+                ("Runtime/Ergoptia-Remap-Core.app", seal),
             ),
         )
 
     def test_bare_executable_writes_no_seal(self):
         self.assertEqual(
-            BUILD._signing_targets("Runtime/bin/ergoptiplus_remap_cli", None),
-            (("Runtime/bin/ergoptiplus_remap_cli", None),),
+            BUILD._signing_targets("Runtime/bin/ergoptia_remap_cli", None),
+            (("Runtime/bin/ergoptia_remap_cli", None),),
         )
 
     def test_every_signed_product_has_a_seal_at_each_bundle_level(self):

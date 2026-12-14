@@ -333,7 +333,7 @@ try:
     french = launch(launcher_path, locale="fr")
     with tempfile.TemporaryDirectory(prefix="ergopti-cloner-locales-") as fixture:
         root = Path(fixture)
-        installed = root / "ErgoptiPlus.app/Contents/Resources/static/ergopti_plus"
+        installed = root / "Ergoptia.app/Contents/Resources/static/ergopti_plus"
         staged_launcher = installed / "macos/apps/App Cloner.app/Contents/MacOS/AppCloner"
         staged_launcher.parent.mkdir(parents=True)
         shutil.copyfile(launcher_path, staged_launcher)

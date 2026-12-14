@@ -25,7 +25,7 @@ bash tools/dev/run-macos-dev-app.sh --open-only # reopen it after a Quit
 ```
 
 The runner wraps `ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native bash
-tools/build/build_macos_app.sh` and `open build/macos/ErgoptiPlus.app`. `native`
+tools/build/build_macos_app.sh` and `open build/macos/Ergoptia.app`. `native`
 builds the launcher for the host only, which the Command Line Tools can do
 without Xcode (a two-slice `swift build` needs XCBuild); a release refuses it. Quit an installed ErgoptiPlus first: the
 launcher allows one instance. Rebuild only after a change to the Swift launcher,
@@ -87,7 +87,7 @@ Ergopti's own headless runtime. This launcher owns that runtime's console
 user server: the `--installed-physical-source` role starts it with the capture
 stream and ends it with the stream, so the daemon stops grabbing, and the
 keyboard returns to native input, when Hammerspoon's stdin closes. The lease
-worker and the guardian accept the owned `ergoptiplus_remap_cli` next to the
+worker and the guardian accept the owned `ergoptia_remap_cli` next to the
 shared `karabiner_cli`, and the guardian record names the runtime it revokes
 through. The confirmed uninstall retires the owned runtime under one
 administrator prompt. Stock Karabiner processes stay out of reach in both modes,
@@ -211,7 +211,7 @@ grant against the app's designated requirement. An ad hoc signature
 (`codesign --sign -`) makes that requirement the code hash, which every build
 changes, so each update used to cost users every permission. A stable
 self-signed certificate (free, no Apple Developer ID) makes it
-`identifier "com.ergoptiplus.app" and certificate leaf = H"…"`, which every
+`identifier "fr.ergopti.ergoptia" and certificate leaf = H"…"`, which every
 later build signed with the same certificate satisfies.
 
 Create the certificate once, on your own machine (never in CI):
@@ -244,9 +244,9 @@ later (it is valid ten years) costs the same single re-grant.
 ## Bundle id
 
 The embedded Hammerspoon's `CFBundleIdentifier` is rewritten to
-`com.ergoptiplus.app.hammerspoon` at bundle-assembly time. This isolates its
+`fr.ergopti.ergoptia.hammerspoon` at bundle-assembly time. This isolates its
 preferences from stock Hammerspoon and gives it a Launch Services identity
-distinct from the single-instance outer `com.ergoptiplus.app` bundle. Before
+distinct from the single-instance outer `fr.ergopti.ergoptia` bundle. Before
 spawning that GUI child, the launcher removes inherited `__CFBundleIdentifier`
 and `XPC_SERVICE_NAME` markers so AppKit and `NSUserDefaults` resolve the
 embedded bundle rather than the outer Launch Services identity.

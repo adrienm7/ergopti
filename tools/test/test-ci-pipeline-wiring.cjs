@@ -235,7 +235,7 @@ const LANE_JOB_NAMES = Object.freeze({
 	// The macOS Build states the macOS version HOSTS assigns its runner.
 	'package-macos': [
 		'build',
-		`ErgoptiPlus.app, ${require('../ci/macos-stage-roles.cjs').macosName('host')}`
+		`Ergoptia.app, ${require('../ci/macos-stage-roles.cjs').macosName('host')}`
 	],
 	launch: ['install', null],
 	'macos-ok': ['verdict', 'All mandatory results']
@@ -774,7 +774,7 @@ const STEP_CONDITIONS = [
 	[
 		MACOS_BOX,
 		'package-macos',
-		'Smoke test built ErgoptiPlus.app (crash-on-launch guard)',
+		'Smoke test built Ergoptia.app (crash-on-launch guard)',
 		'inputs.release'
 	],
 	[
@@ -5867,7 +5867,7 @@ if (preflightAt >= 0) {
 	}
 	for (const token of [
 		'set -euo pipefail',
-		'_ErgoptiPlus.app.zip.sig',
+		'_Ergoptia.app.zip.sig',
 		'"appcast-${CHANNEL}.xml"',
 		'taken=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")',
 		'if [ "$tagged" = "$RELEASE_SHA" ]; then'
@@ -6178,8 +6178,8 @@ for (const [what, rel, from, to] of [
 	[
 		'a repeated lane prefix',
 		MACOS_BOX,
-		'  package-macos:\n    name: Build (ErgoptiPlus.app, macOS 26)\n',
-		"  package-macos:\n    name: 'macOS / Build (ErgoptiPlus.app, macOS 26)'\n"
+		'  package-macos:\n    name: Build (Ergoptia.app, macOS 26)\n',
+		"  package-macos:\n    name: 'macOS / Build (Ergoptia.app, macOS 26)'\n"
 	],
 	[
 		'a matrix job named by an expression, shown as its raw id in the graph',

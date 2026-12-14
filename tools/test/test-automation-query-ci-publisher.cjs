@@ -63,8 +63,8 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'query-ci-signing-order-'));
 try {
 	for (const relative of [
-		'launcher/ErgoptiPlus.entitlements',
-		'app/Contents/MacOS/ErgoptiPlus',
+		'launcher/Ergoptia.entitlements',
+		'app/Contents/MacOS/Ergoptia',
 		'app/Contents/MacOS/ErgoptiAutomationQuery',
 		'app/Contents/MacOS/SystemSwitcherState',
 		'app/Contents/MacOS/ergopti-proxy-relay'
@@ -79,7 +79,7 @@ try {
 			`
 set -e
 REPO_ROOT="$1/repo" LAUNCHER_DIR="$1/launcher" APP_PATH="$1/app" BUILD_DIR="$1/build"
-BUNDLE_ID=com.ergoptiplus.app
+BUNDLE_ID=fr.ergopti.ergoptia
 ERGOPTI_AUTOMATION_QUERY_CI_PUBLISH=1
 fail() { exit 1; }
 python3() { printf 'publisher:%s\n' "$2"; }
@@ -91,7 +91,7 @@ sign_code() {
   "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery") query_signed=1 ;;
   "$APP_PATH/Contents/MacOS/SystemSwitcherState") switcher_signed=1 ;;
   "$APP_PATH/Contents/MacOS/ergopti-proxy-relay") relay_signed=1 ;;
-  "$APP_PATH/Contents/MacOS/ErgoptiPlus")
+  "$APP_PATH/Contents/MacOS/Ergoptia")
    [ "$query_signed" = 1 ] && [ "$switcher_signed" = 1 ] && [ "$relay_signed" = 1 ] || return 73 ;;
  esac
  printf 'sign:%s\n' "$argument"
@@ -118,7 +118,7 @@ codesign_native_runtime
 	assert(events[3].endsWith('/Contents/MacOS/SystemSwitcherState'));
 	// The proxy sign-in relay is nested code: signed before the host.
 	assert(events[4].endsWith('/Contents/MacOS/ergopti-proxy-relay'));
-	assert(events[5].endsWith('/Contents/MacOS/ErgoptiPlus'));
+	assert(events[5].endsWith('/Contents/MacOS/Ergoptia'));
 	assert(events[6] === 'publisher:seal');
 	assert(events[7].endsWith('/app'));
 	assert(events[8] === 'publisher:verify' && events.length === 9);

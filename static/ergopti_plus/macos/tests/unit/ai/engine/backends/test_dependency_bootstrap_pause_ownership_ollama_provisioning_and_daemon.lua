@@ -281,7 +281,7 @@ helpers.describe("Native official Ollama bootstrap receipt join", function()
 				prepare = function(path, environment, budget)
 					fixture.native_source, fixture.native_environment, fixture.native_budget = path, environment, budget
 					return {
-						executable = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+						executable = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia",
 						arguments = { "--managed-pty-worker", "1800000" },
 						bind_input = function(task) fixture.native_bound = task; return true end,
 						mark_start_attempted = function() fixture.native_marked = true; return true end,

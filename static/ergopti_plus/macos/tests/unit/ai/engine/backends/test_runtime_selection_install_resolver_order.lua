@@ -75,7 +75,7 @@ helpers.describe("Ollama resolver (ai-runtime-resolver, ollama-owned-runtime)", 
 
 	helpers.it("ignores a non-executable file and the retired bundled path", function()
 		helpers.with_stub_scope(STUBBED_MODULES, function()
-			local bundled = "/Applications/ErgoptiPlus.app/Contents/Resources/Tools/Ollama/ollama"
+			local bundled = "/Applications/Ergoptia.app/Contents/Resources/Tools/Ollama/ollama"
 			local env = {}
 			for key, value in pairs(DEFAULT_ENV) do env[key] = value end
 			env.ERGOPTI_OLLAMA_BIN = bundled

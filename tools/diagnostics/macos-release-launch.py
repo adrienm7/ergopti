@@ -191,7 +191,7 @@ def install_published_release(repository, tag, temporary, destination, execute=N
         raise RuntimeError("Published application size is absent or mismatched")
     if "sha256:" + hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
         raise RuntimeError("Published application digest is absent or mismatched")
-    if (destination / "ErgoptiPlus.app").exists():
+    if (destination / "Ergoptia.app").exists():
         raise RuntimeError("Refusing to replace an existing application")
     if selected["format"] == "zip":
         arguments = ["/usr/bin/ditto", "-x", "-k", str(archive), str(destination)]
@@ -217,7 +217,7 @@ def main():
     app = Path(sys.argv[1]).resolve()
     output = Path(sys.argv[2]).resolve()
     output.mkdir(exist_ok=False)
-    launcher = app / "Contents/MacOS/ErgoptiPlus"
+    launcher = app / "Contents/MacOS/Ergoptia"
     child = app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
     if not launcher.is_file() or not child.is_file():
         raise RuntimeError("Downloaded application is missing its executables")

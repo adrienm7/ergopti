@@ -1251,7 +1251,7 @@
 		},
 		{
 			"id": "accessibility_guidance_app",
-			"title": "Accessibility guidance names ErgoptiPlus.app",
+			"title": "Accessibility guidance names Ergoptia.app",
 			"checks": [],
 			"not_testable": "Needs Accessibility withdrawn in System Settings and the wait read on screen; a field run needs Accessibility to run at all. The wait and its steps are unit-tested (test_accessibility_wait, test_permission_dialog)."
 		},

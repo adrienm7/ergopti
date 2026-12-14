@@ -689,9 +689,7 @@ apply_system_network
             environment = shell_environment(
                 SNAPSHOT=str(snapshot),
                 ERGOPTI_BOOTSTRAP_PYTHON="",
-                ERGOPTI_LAUNCHER_EXECUTABLE=str(
-                    directory / "missing.app/Contents/MacOS/ErgoptiPlus"
-                ),
+                ERGOPTI_LAUNCHER_EXECUTABLE=str(directory / "missing.app/Contents/MacOS/Ergoptia"),
                 OUTPUT=str(directory / "asset"),
             )
             for key in (

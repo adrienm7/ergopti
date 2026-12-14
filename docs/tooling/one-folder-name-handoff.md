@@ -35,15 +35,15 @@ One deliberate exception, documented in the TOML:
 
 - **macOS owned Karabiner runtime** keeps `ErgoptiPlus`
   (`[owned_runtime.macos]`): the root-owned
-  `/Library/Application Support/ErgoptiPlus/**` tree and the per-user
-  `~/Library/Application Support/ErgoptiPlus/karabiner` are compiled into the
+  `/Library/Application Support/Ergopti/**` tree and the per-user
+  `~/Library/Application Support/Ergopti/karabiner` are compiled into the
   patched C++ sources (`remap_runtime_patch.py`) and the pending runtime
   artifact (TODO item 31). Rename them in the change that rebuilds the
   runtime; `tools/test/test-legacy-folder-names.cjs` exempts exactly these two
   spellings.
 
 The log file prefixes `ErgoptiPlus_`, the app and script names and the bundle
-ids `com.ergoptiplus.*` are not folder names and are unchanged.
+ids `fr.ergopti.*` are not folder names and are unchanged.
 
 `tools/test/test-legacy-folder-names.cjs` reads every tracked text file but the
 owners and `docs/audits/`: it fails on an old spelling from the `[migration]`

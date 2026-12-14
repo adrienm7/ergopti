@@ -18,7 +18,7 @@ local helpers = require("tests.helpers")
 
 local MODULES = { "core.logger.engine.logger", "diagnostics.engine.field_check.field_check", "diagnostics.engine.field_check.checks", "diagnostics.engine.field_check.probes" }
 
-local BUNDLE = "/Users/someone/ergopti/build/macos/ErgoptiPlus.app"
+local BUNDLE = "/Users/someone/ergopti/build/macos/Ergoptia.app"
 local VERIFY = "/usr/bin/codesign --verify --strict --verbose=2 " .. BUNDLE
 local DESCRIBE = "/usr/bin/codesign -dv --verbose=2 " .. BUNDLE
 
@@ -29,10 +29,10 @@ local function make_ports()
 		commands = {},
 		outputs = {
 			[VERIFY] = { 0, "", BUNDLE .. ": valid on disk\n" },
-			[DESCRIBE] = { 0, "", "Identifier=com.ergoptiplus.app\nSignature size=9000\nTeamIdentifier=ABCDE12345\n" },
+			[DESCRIBE] = { 0, "", "Identifier=fr.ergopti.ergoptia\nSignature size=9000\nTeamIdentifier=ABCDE12345\n" },
 		},
 		facts = { accessibility = true, screen_recording = false, input_monitoring = nil, secure_input = false,
-			bundle_id = "com.ergoptiplus.app" },
+			bundle_id = "fr.ergopti.ergoptia" },
 		bundle = BUNDLE,
 	}
 	local ports = {
@@ -121,14 +121,14 @@ helpers.describe("permissions probe", function()
 		local steps, result = run(ports)
 		helpers.assert_true(not result.passed)
 		helpers.assert_eq(steps.bundle_id.value, "other")
-		world.facts.bundle_id = "com.ergoptiplus.app.hammerspoon"
+		world.facts.bundle_id = "fr.ergopti.ergoptia.hammerspoon"
 		helpers.assert_eq(run(ports).bundle_id.value, "hammerspoon")
 	end)
 
 	helpers.it("names a broken signature's cause and an ad hoc identity, never the path", function()
 		local ports, world = make_ports()
 		world.outputs[VERIFY] = { 1, "", BUNDLE .. ": a sealed resource is missing or invalid\n" }
-		world.outputs[DESCRIBE] = { 0, "", "Identifier=com.ergoptiplus.app\nSignature=adhoc\nTeamIdentifier=not set\n" }
+		world.outputs[DESCRIBE] = { 0, "", "Identifier=fr.ergopti.ergoptia\nSignature=adhoc\nTeamIdentifier=not set\n" }
 		local steps, result = run(ports)
 		helpers.assert_true(not result.passed)
 		helpers.assert_eq(steps.app_signature.value, "exit_1:sealed_resource_invalid")
@@ -159,7 +159,7 @@ helpers.describe("permissions probe", function()
 			helpers.assert_eq(Probes.parse_signing_identity("TeamIdentifier=not set\n"), "adhoc")
 			-- The stable self-signed identity has no Team ID; it was reported as ad hoc.
 			helpers.assert_eq(Probes.parse_signing_identity(
-				"Identifier=com.ergoptiplus.app\nAuthority=ErgoptiPlus Self-Signed\nTeamIdentifier=not set\n"), "certificate")
+				"Identifier=fr.ergopti.ergoptia\nAuthority=ErgoptiPlus Self-Signed\nTeamIdentifier=not set\n"), "certificate")
 			helpers.assert_eq(Probes.parse_signing_identity(""), "unknown")
 		end)
 	end)

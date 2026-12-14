@@ -1171,14 +1171,14 @@ if (linuxMetadataStep !== null) {
 }
 
 const macosSmokeStep = releaseStep(
-	'Smoke test built ErgoptiPlus.app (crash-on-launch guard)',
+	'Smoke test built Ergoptia.app (crash-on-launch guard)',
 	MACOS_BOX
 );
 if (macosSmokeStep !== null) {
 	for (const token of [
 		'python3 tools/diagnostics/macos_release_launch_test.py',
 		'node tools/build/macos-release-archives.cjs --ci-install',
-		'python3 tools/diagnostics/macos-release-launch.py /Applications/ErgoptiPlus.app'
+		'python3 tools/diagnostics/macos-release-launch.py /Applications/Ergoptia.app'
 	]) {
 		if (!macosSmokeStep.includes(token)) {
 			errors.push(`the macOS smoke test must exercise the extracted package: ${token}`);
@@ -1359,9 +1359,9 @@ for (const [name, steps, fixture, refuses] of nativeSparkleControls) {
 // stops the whole release after every box has run.
 const MACOS_ORDER = [
 	'Install Sparkle signing tool',
-	'Build ErgoptiPlus.app',
+	'Build Ergoptia.app',
 	'Record signed CI archive source',
-	'Smoke test built ErgoptiPlus.app (crash-on-launch guard)',
+	'Smoke test built Ergoptia.app (crash-on-launch guard)',
 	'Sign declared archives with Sparkle EdDSA key',
 	'Generate Sparkle appcast',
 	'Upload the independent CI archive source',
@@ -1393,7 +1393,7 @@ if (
 // skipped keylayout step drops Ergopti_macOS.zip without any upload error. The
 // startup evidence is kept even when the smoke fails, which is when it matters.
 const MACOS_RELEASE_CONDITIONS = [
-	['Smoke test built ErgoptiPlus.app (crash-on-launch guard)', 'inputs.release'],
+	['Smoke test built Ergoptia.app (crash-on-launch guard)', 'inputs.release'],
 	['Retain packaged application startup evidence', 'always() && inputs.release'],
 	['Install Sparkle signing tool', 'inputs.release'],
 	['Sign declared archives with Sparkle EdDSA key', 'inputs.release'],
@@ -1916,9 +1916,9 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		const script = (body, name) => ownerPipeline.runOf(step(body, name)).join('\n');
 		const packageSteps = ownerPipeline.steps(packageJob).map((candidate) => candidate.name);
 		const ordered = [
-			'Build ErgoptiPlus.app',
+			'Build Ergoptia.app',
 			'Record signed CI archive source',
-			'Smoke test built ErgoptiPlus.app (crash-on-launch guard)',
+			'Smoke test built Ergoptia.app (crash-on-launch guard)',
 			'Upload the independent CI archive source',
 			'Upload the package'
 		];
@@ -1936,21 +1936,21 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			ownerPipeline.stepField(source, 'continue-on-error') !== null ||
 			!script(packageJob, 'Record signed CI archive source')
 				.replace(/\s+/g, ' ')
-				.includes('--ci-receipt "$PWD/build/macos/ErgoptiPlus.app" "$PWD/build/macos"')
+				.includes('--ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"')
 		)
 			problems.push('source_owner');
-		const smoke = script(packageJob, 'Smoke test built ErgoptiPlus.app (crash-on-launch guard)');
+		const smoke = script(packageJob, 'Smoke test built Ergoptia.app (crash-on-launch guard)');
 		if (
 			!smoke.includes('--ci-install "$PWD/build/macos" /Applications') ||
 			smoke.includes('ditto -x -k') ||
-			!smoke.includes('test ! -e /Applications/ErgoptiPlus.app')
+			!smoke.includes('test ! -e /Applications/Ergoptia.app')
 		)
 			problems.push('package_install');
 		const sourceUpload = step(packageJob, 'Upload the independent CI archive source');
 		if (
 			!sourceUpload.includes('name: ci-macos-archive-source') ||
 			!sourceUpload.includes('if-no-files-found: error') ||
-			!sourceUpload.includes('path: build/macos/ErgoptiPlus.app.ci-receipt.json') ||
+			!sourceUpload.includes('path: build/macos/Ergoptia.app.ci-receipt.json') ||
 			step(packageJob, 'Upload the package').includes('.ci-receipt.json')
 		)
 			problems.push('ci_only_authority');
@@ -1973,7 +1973,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			!install.includes(
 				"process.stdout.write('MACOS_INSTALL_ARCHIVE=' + receipt.archive + '\\n')"
 			) ||
-			!install.includes('test ! -e /Applications/ErgoptiPlus.app')
+			!install.includes('test ! -e /Applications/Ergoptia.app')
 		)
 			problems.push('launch_install');
 		// The evidence of each scenario names the archive that scenario installed.
@@ -1982,7 +1982,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			!/record-macos \\\n\s+"\$output\/result\.json" \\\n\s+"\$MACOS_INSTALL_ARCHIVE" \\\n/.test(
 				evidence
 			) ||
-			evidence.includes('ErgoptiPlus.app.zip')
+			evidence.includes('Ergoptia.app.zip')
 		)
 			problems.push('installed_evidence');
 		return problems;
@@ -1992,13 +1992,13 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	const faults = [
 		[
 			'source_owner',
-			'"$PWD/build/macos/ErgoptiPlus.app" "$PWD/build/macos"',
+			'"$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"',
 			'"$PWD/build/macos/Foreign.app" "$PWD/build/macos"'
 		],
 		[
 			'package_install',
 			'--ci-install "$PWD/build/macos" /Applications',
-			'ditto -x -k build/macos/ErgoptiPlus.app.zip /Applications'
+			'ditto -x -k build/macos/Ergoptia.app.zip /Applications'
 		],
 		[
 			'launch_install',
@@ -2008,7 +2008,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		[
 			'installed_evidence',
 			'"$output/result.json" \\\n                "$MACOS_INSTALL_ARCHIVE"',
-			'"$output/result.json" \\\n                "$RUNNER_TEMP/package/ErgoptiPlus.app.zip"'
+			'"$output/result.json" \\\n                "$RUNNER_TEMP/package/Ergoptia.app.zip"'
 		],
 		[
 			'source_download',
@@ -2017,7 +2017,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		],
 		[
 			'ci_only_authority',
-			'path: build/macos/ErgoptiPlus.app.ci-receipt.json',
+			'path: build/macos/Ergoptia.app.ci-receipt.json',
 			'path: build/macos/foreign.json'
 		]
 	];

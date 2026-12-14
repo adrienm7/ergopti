@@ -24,8 +24,8 @@ def source_identity():
         launcher + name
         for name in (
             "Package.swift",
-            "ErgoptiPlus.entitlements",
-            "com.ergoptiplus.remap-guardian.plist",
+            "Ergoptia.entitlements",
+            "fr.ergopti.remap-guardian.plist",
         )
     ]
     selected = subprocess.check_output(
@@ -44,7 +44,7 @@ def observe(application, output):
     if sys.platform != "darwin":
         raise RuntimeError("Native helper acceptance requires macOS")
     application = Path(application).resolve(strict=True)
-    executable = application / "Contents/MacOS/ErgoptiPlus"
+    executable = application / "Contents/MacOS/Ergoptia"
     plist = plistlib.loads((application / "Contents/Info.plist").read_bytes())
     if (
         plist.get("LSUIElement") is not True
