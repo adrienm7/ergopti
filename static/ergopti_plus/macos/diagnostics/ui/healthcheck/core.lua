@@ -656,7 +656,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "tap_hold.one_shot_shift",
+		id       = "keyboard.adapters.one_shot_shift",
 		contract = { "new" },
 		wired    = true,
 	},
