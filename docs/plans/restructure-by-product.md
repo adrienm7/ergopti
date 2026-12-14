@@ -431,3 +431,12 @@ working.
 Phase 1 changes no path. It is done when the baseline is zero outside
 `literal_holders` and the drill is green on all three OS; only then does M1
 start.
+
+## Decided by the maintainer (2026-12-14)
+
+R1 to R8 follow the recommendations: `src/site`; one folder per product plus
+`src/shared`, OS folders inside each product; committed generated files in
+`_generated/` beside their consumer; tests beside each product, repo-wide
+checks in `tools/test`; the paths manifest in a root `manifest/` folder;
+`_shared` keeps its name; `packages/` and `video/` stay; after the D8 window,
+installed apps download the registry and install scripts from ergopti.fr.
