@@ -134,8 +134,8 @@ ShowUninstallErgopti(*) {
 		Nonce := ""
 		Loop RandomBytes.Size
 			Nonce .= Format("{:02x}", NumGet(RandomBytes, A_Index - 1, "UChar"))
-		ReadyName := "Local\ErgoptiPlus.Uninstall.Ready." . Nonce
-		CommitName := "Local\ErgoptiPlus.Uninstall.Commit." . Nonce
+		ReadyName := "Local\Ergoptia.Uninstall.Ready." . Nonce
+		CommitName := "Local\Ergoptia.Uninstall.Commit." . Nonce
 		Owner["Script"] := UninstallWorkerScript(_VendorDir)
 		Owner["Ready"] := PLC_CreateNamedManualResetEvent(ReadyName)
 		Owner["Commit"] := PLC_CreateNamedManualResetEvent(CommitName)

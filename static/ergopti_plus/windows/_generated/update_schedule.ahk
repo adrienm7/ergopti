@@ -43,3 +43,17 @@ UpdateArchiveTransferData() {
 		"archive_idle_timeout_ms", 600000,
 		"archive_phase_timeout_ms", 1200000)
 }
+
+; The move of an install a 1.1.x update left under the former executable name
+; (core/lifecycle/engine/legacy_exe_rename.ahk), read before the logger starts.
+UpdateFormerNameData() {
+	return Map(
+		"former_exe", "ErgoptiPlus.exe",
+		"former_mutex", "Local\ErgoptiPlusDriver",
+		"retire_env", "ERGOPTIA_RENAME_RETIRE",
+		"parent_env", "ERGOPTIA_RENAME_PARENT_PID",
+		"handoff_delay_ms", 5000,
+		"parent_wait_ms", 30000,
+		"delete_attempts", 10,
+		"delete_retry_ms", 500)
+}

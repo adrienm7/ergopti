@@ -8,8 +8,8 @@
 ; windows-updater). Unlike test_swap_transaction.ahk, whose current
 ; and new "executables" are batch files and whose parent is a separate gate,
 ; here every executable is a real PE image: copies of the AutoHotkey runtime
-; told apart by a trailing marker, each running the ErgoptiPlus.ahk beside it.
-; The parent is the canonical ErgoptiPlus.exe itself, so its image is locked
+; told apart by a trailing marker, each running the Ergoptia.ahk beside it.
+; The parent is the canonical Ergoptia.exe itself, so its image is locked
 ; until it exits, as an installed driver's is. The production owner creates the
 ; suspended worker, the shipped swap script replaces the running image after
 ; the four-event handshake, and the relaunched executable acknowledges through
@@ -65,7 +65,7 @@ _PWRU_WriteBootScript(CurrentExe, ReleaseName) {
 		. "FileAppend(Label . '``n', A_ScriptDir . '\launches.log', 'UTF-8-RAW')`n"
 		. "if FileExist(A_ScriptDir . '\refuse.' . Label)`n`tExitApp(" . PWRU_REFUSED_BOOT_EXIT . ")`n"
 		. "Name := EnvGet('ERGOPTI_UPDATER_BOOT_READY')`n"
-		. "if !RegExMatch(Name, '^Local\\ErgoptiPlus\.Updater\.BootReady\.[0-9a-fA-F]{32}$')`n`tExitApp(8)`n"
+		. "if !RegExMatch(Name, '^Local\\Ergoptia\.Updater\.BootReady\.[0-9a-fA-F]{32}$')`n`tExitApp(8)`n"
 		. "Ready := DllCall('OpenEventW', 'UInt', 0x0002, 'Int', false, 'Str', Name, 'Ptr')`n"
 		. "if !Ready || !DllCall('SetEvent', 'Ptr', Ready, 'Int')`n`tExitApp(7)`n"
 		. "DllCall('CloseHandle', 'Ptr', Ready)`n"
@@ -81,8 +81,8 @@ _PWRU_WriteBootScript(CurrentExe, ReleaseName) {
 _PWRU_RunSwap(Scenario) {
 	global UPDATER_SWAP_SYNCHRONIZE, USTX_PROCESS_TERMINATE, PWRU_REFUSED_BOOT_EXIT
 	Dir := ReceivingScratchDir("updater-swap-" . Scenario)
-	CurrentExe := Dir . "\ErgoptiPlus.exe"
-	NewExe := Dir . "\staged\ErgoptiPlus.exe"
+	CurrentExe := Dir . "\Ergoptia.exe"
+	NewExe := Dir . "\staged\Ergoptia.exe"
 	SwapScript := Dir . "\staged\swap_update.ps1"
 	Terminal := SwapScript . ".log.terminal"
 	TestId := DllCall("GetCurrentProcessId", "UInt") . "_" . A_TickCount
@@ -157,11 +157,11 @@ _PWRU_RunSwap(Scenario) {
 		Leftovers := []
 		KeptFailed := ""
 		loop files, Dir . "\*.exe*" {
-			if (A_LoopFileName == "ErgoptiPlus.exe")
+			if (A_LoopFileName == "Ergoptia.exe")
 				continue
 			; A refused boot keeps the build that did not start, for diagnosis.
 			if (Scenario == "refuses" && KeptFailed == ""
-				&& RegExMatch(A_LoopFileName, "^ErgoptiPlus\.exe\.[0-9a-fA-F]{32}\.failed\.exe$")) {
+				&& RegExMatch(A_LoopFileName, "^Ergoptia\.exe\.[0-9a-fA-F]{32}\.failed\.exe$")) {
 				KeptFailed := A_LoopFileFullPath
 				continue
 			}

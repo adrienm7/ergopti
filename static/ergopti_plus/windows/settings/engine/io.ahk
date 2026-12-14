@@ -6,7 +6,7 @@
 ; Reading/writing the user config: the bulk feature/hotstring/category toggles,
 ; SaveFullConfig + _CollectFeatureUpdates, ReloadWithDefaultConfig, and the
 ; script/keyboard shortcut slot configuration (read/run/set/menu). Extracted
-; verbatim from ErgoptiPlus.ahk (the entry-point decomposition) and #Include'd in
+; verbatim from Ergoptia.ahk (the entry-point decomposition) and #Include'd in
 ; place; functions are hoisted so their boot-time call sites (SaveFullConfig
 ; SetTimer, ReadScript/KeyboardShortcutsConfig) are unaffected.
 ; ==============================================================================
@@ -25,7 +25,7 @@
 ConfigReportPersistenceFailure(Context, NotifyFn := 0, Detail := "", StateUnchanged := true) {
 	NewerSchema := ConfigNewerSchemaReadOnly()
 	if NewerSchema
-		Detail := "the startup configuration uses a newer schema; update ErgoptiPlus and reload before changing settings"
+		Detail := "the startup configuration uses a newer schema; update Ergoptia and reload before changing settings"
 	OlderSchema := ConfigOlderSchemaReadOnly()
 	if OlderSchema
 		Detail := "the startup configuration is too old for this build to migrate; it was left untouched"

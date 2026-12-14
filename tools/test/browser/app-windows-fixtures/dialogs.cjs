@@ -55,7 +55,7 @@ const RELEASE_BODY = [
 	'',
 	'| Système | Fichier |',
 	'| --- | --- |',
-	'| Windows | [ErgoptiPlus.exe](https://github.com/Ergopti/ergopti/releases/download/v0.0.0-dev.150/ErgoptiPlus.exe) |'
+	'| Windows | [Ergoptia.exe](https://github.com/Ergopti/ergopti/releases/download/v0.0.0-dev.150/Ergoptia.exe) |'
 ].join('\n');
 
 /** The update check's answer, sent once the strings are loaded. */

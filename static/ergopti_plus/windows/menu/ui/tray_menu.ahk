@@ -7,7 +7,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Full menu hierarchy: hotstrings, metrics, shortcuts, gestures and more.
-; 2. Extracted from ErgoptiPlus.ahk to keep the boot file focused on
+; 2. Extracted from Ergoptia.ahk to keep the boot file focused on
 ;    initialization and hotstring routing.
 ; ==============================================================================
 

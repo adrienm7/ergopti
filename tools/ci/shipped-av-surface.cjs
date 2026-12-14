@@ -25,7 +25,7 @@
  *    exception outlives its reason.
  * 3. Born from a field report: a user's scanner quarantined the extracted
  *    Windows bundle because a generated JavaScript file carried the layout
- *    installer as base64 (GT:JS.ScareCrow.3). ErgoptiPlus.exe's own resource
+ *    installer as base64 (GT:JS.ScareCrow.3). Ergoptia.exe's own resource
  *    surface stays with tools/ci/windows-exe-av-surface.cjs.
  * ==============================================================================
  */
@@ -329,7 +329,7 @@ function linuxFiles(root) {
 function fileLists(root = ROOT) {
 	const packages = {
 		windows: windowsFiles(root),
-		// The AutoHotkey sources compiled into ErgoptiPlus.exe (the tests folders
+		// The AutoHotkey sources compiled into Ergoptia.exe (the tests folders
 		// stay out, as windows-exe-av-surface.cjs readSourceFiles reads them).
 		windows_script: tracked(root, ['static/ergopti_plus/windows']).filter(
 			(file) => file.endsWith('.ahk') && !file.split('/').includes('tests')
@@ -343,7 +343,7 @@ function fileLists(root = ROOT) {
 
 /**
  * AutoHotkey source as Ahk2Exe compiles it: without its comments, which never
- * reach ErgoptiPlus.exe (a comment explaining why a pattern is avoided must
+ * reach Ergoptia.exe (a comment explaining why a pattern is avoided must
  * not count as the pattern).
  * @param {string} text
  * @returns {string}

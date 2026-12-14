@@ -26,7 +26,7 @@
 ; called once at boot from core/lifecycle/engine/boot.ahk. They start at the sentinel 0 only as a
 ; declaration placeholder. IMPORTANT: AHK v2 executes a file's top-level
 ; `global X := ...` assignments at its #Include POSITION in the auto-execute flow,
-; NOT before it -- so this file MUST be included before core/lifecycle/engine/boot.ahk (ErgoptiPlus.ahk
+; NOT before it -- so this file MUST be included before core/lifecycle/engine/boot.ahk (Ergoptia.ahk
 ; does this explicitly in the early include manifest), otherwise these sentinel 0s
 ; would run AFTER TapHoldsLoadTimings() and re-zero the loaded values on every boot.
 

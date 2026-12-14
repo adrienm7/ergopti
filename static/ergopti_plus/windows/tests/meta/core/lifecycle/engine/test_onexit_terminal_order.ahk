@@ -96,7 +96,7 @@ Test("OnExit: refusal keeps gesture hooks live until terminal acceptance "
 	. "(onexit-refusal-safe-order)", _OTO_RefusalKeepsGestureHookLive)
 
 _OTO_MainRunsBeforeFinalLoggerFlush() {
-	Main := _OTO_Read("ErgoptiPlus.ahk")
+	Main := _OTO_Read("Ergoptia.ahk")
 	Logger := _OTO_Read("core/logger/engine/logger.ahk")
 	Assert(InStr(Main, "OnExit(Ergopti_OnShutdown, -1)", true) > 0,
 		"the refusal-capable lifecycle callback must be prepended")

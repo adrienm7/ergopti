@@ -148,7 +148,7 @@ try {
 		fs.copyFileSync(source, destination);
 	}
 	const windows = path.join(clone, 'static/ergopti_plus/windows');
-	const entry = path.join(windows, 'ErgoptiPlus.ahk');
+	const entry = path.join(windows, 'Ergoptia.ahk');
 	const forwarder = path.join(windows, '_generated/personal_shortcuts.ahk');
 	const personal = path.join(probe, 'config/autohotkey/personal_shortcuts.ahk');
 	assert.equal(

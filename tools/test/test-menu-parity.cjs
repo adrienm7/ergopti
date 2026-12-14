@@ -3397,7 +3397,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 	}
 	const helper = 'windows/tray/bootstrap.ahk';
 	const adapter = 'windows/tray/adapters/menu.ahk';
-	const entry = 'windows/ErgoptiPlus.ahk';
+	const entry = 'windows/Ergoptia.ahk';
 	const dispatcher = 'windows/menu/engine/dispatcher.ahk';
 	const controls = [
 		[
@@ -3604,7 +3604,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 			continue;
 		}
 		reachableOn[section] = combineMenuVisibility(PLATFORMS, reachableOn[section], ['ahk']);
-		openedBy[section] = 'actual ErgoptiPlus.ahk cold/recovery root entrypoint';
+		openedBy[section] = 'actual Ergoptia.ahk cold/recovery root entrypoint';
 		reachedByKinds[section] = { ahk: new Set(['compose']) };
 	}
 }

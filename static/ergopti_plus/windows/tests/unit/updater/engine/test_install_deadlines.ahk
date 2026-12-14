@@ -133,7 +133,7 @@ _UpdaterTest_AbsoluteDownloadDeadlineOwnsCleanup() {
 	}
 	TempDir := A_Temp . "\ergopti-updater-deadline-" . A_TickCount
 	DirCreate(TempDir)
-	NewExe := TempDir . "\ErgoptiPlus_new.exe"
+	NewExe := TempDir . "\Ergoptia_new.exe"
 	SwapScript := TempDir . "\swap_update.ps1"
 	Artifacts := { NewExe: NewExe, SwapScript: SwapScript }
 	Staged := _UpdaterStagedArtifactRetirement(Artifacts)

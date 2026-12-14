@@ -81,15 +81,15 @@ assertIsExtensionsTree('canonical tree', CANONICAL);
 
 // ─── 1. Windows: the single resolver ─────────────────────────────────────────
 
-const entry = read('static/ergopti_plus/windows/ErgoptiPlus.ahk');
+const entry = read('static/ergopti_plus/windows/Ergoptia.ahk');
 if (!entry) {
-	errors.push('windows/ErgoptiPlus.ahk is unreadable.');
+	errors.push('windows/Ergoptia.ahk is unreadable.');
 } else {
 	// _StaticDir is <bundle>/static; the global must append ergopti_plus\extensions.
 	const m = entry.match(/global\s+_ExtensionsDir\s*:=\s*_StaticDir\s*\.\s*"([^"]+)"/);
 	if (!m) {
 		errors.push(
-			'windows/ErgoptiPlus.ahk: no `global _ExtensionsDir := _StaticDir . "…"` found. ' +
+			'windows/Ergoptia.ahk: no `global _ExtensionsDir := _StaticDir . "…"` found. ' +
 				'The AHK driver must resolve the extensions root exactly once.'
 		);
 	} else {
@@ -101,13 +101,13 @@ if (!entry) {
 	// resolves against the including file's own directory.
 	const inc = entry.match(/#Include\s+\*i\s+([^\r\n]+extensions[^\r\n]+)/);
 	if (!inc) {
-		errors.push('windows/ErgoptiPlus.ahk: no `#Include *i …extensions…` line found.');
+		errors.push('windows/Ergoptia.ahk: no `#Include *i …extensions…` line found.');
 	} else {
 		const relInclude = inc[1].trim().replace(/\\/g, path.sep);
 		const resolved = path.resolve(path.join(DRIVERS, 'windows'), relInclude);
 		if (!fs.existsSync(resolved)) {
 			errors.push(
-				`windows/ErgoptiPlus.ahk: "#Include *i ${inc[1].trim()}" resolves to ` +
+				`windows/Ergoptia.ahk: "#Include *i ${inc[1].trim()}" resolves to ` +
 					`"${resolved}", which does not exist. *i suppresses the error, so this ` +
 					'is silent at runtime — BuildExtMenu_* is simply never defined.'
 			);

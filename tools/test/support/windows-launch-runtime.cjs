@@ -106,7 +106,7 @@ module.exports = function checkWindowsLaunchRuntime() {
 			process.env.SystemRoot,
 			'System32/WindowsPowerShell/v1.0/powershell.exe'
 		);
-		const executable = path.join(temporary, 'child/ErgoptiPlus.exe');
+		const executable = path.join(temporary, 'child/Ergoptia.exe');
 		fs.mkdirSync(path.dirname(executable));
 		const quote = (value) => "'" + value.replaceAll("'", "''") + "'";
 		function invoke(args, env, timeout, binary = powerShell) {
@@ -191,7 +191,7 @@ module.exports = function checkWindowsLaunchRuntime() {
 			.runOf(
 				pipeline.step(
 					pipeline.job('launch-windows'),
-					'Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)'
+					'Smoke test compiled Ergoptia.exe (crash-on-launch guard)'
 				)
 			)
 			.join('\n');
@@ -223,7 +223,7 @@ module.exports = function checkWindowsLaunchRuntime() {
 					'\n'
 			);
 			const container = path.join(temporary, scenario);
-			const installed = path.join(container, 'package/ergopti_plus/windows/ErgoptiPlus.exe');
+			const installed = path.join(container, 'package/ergopti_plus/windows/Ergoptia.exe');
 			fs.mkdirSync(path.dirname(installed), { recursive: true });
 			fs.copyFileSync(executable, installed);
 			const result = invoke(

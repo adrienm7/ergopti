@@ -102,21 +102,21 @@ const bodyOf = (source, name) => {
 // catalogue through ai/catalogue.ahk and the AI runtime through ai/graph.ahk:
 // their includes take their place, spelled from the entry's folder.
 const NESTED_GRAPHS = new Set(['ai/catalogue.ahk', 'ai/graph.ahk']);
-const entry = includesOf(read('ErgoptiPlus.ahk')).flatMap((target) =>
+const entry = includesOf(read('Ergoptia.ahk')).flatMap((target) =>
 	NESTED_GRAPHS.has(target)
 		? includesOf(read(target)).map((nested) => path.posix.normalize(path.posix.join('ai', nested)))
 		: [target]
 );
 check(
 	entry.includes('ai/engine/bridge.ahk'),
-	'ErgoptiPlus.ahk must include the AI runtime through ai/graph.ahk'
+	'Ergoptia.ahk must include the AI runtime through ai/graph.ahk'
 );
 const runAll = includesOf(read('tests/run_all.ahk'));
 const bench = includesOf(read('tests/bench_parity_process_prediction.ahk'));
 const position = (list, target) => list.indexOf(target);
 
 for (const [label, list, prefix] of [
-	['ErgoptiPlus.ahk', entry, ''],
+	['Ergoptia.ahk', entry, ''],
 	['tests/run_all.ahk', runAll, '../']
 ]) {
 	const rewrite = position(list, `${prefix}ai/engine/prediction/rewrite.ahk`);

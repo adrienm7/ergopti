@@ -35,7 +35,7 @@
 ; back ARMED. A test scoped to the directory of the fix cannot see that, which is
 ; the failure shape recorded as project-ahk-invariant-incomplete-application.
 ;
-; ONE SITE IS DELIBERATELY OUT OF SCOPE: ErgoptiPlus.ahk's personal-shortcuts
+; ONE SITE IS DELIBERATELY OUT OF SCOPE: Ergoptia.ahk's personal-shortcuts
 ; chain reload. It runs in the boot auto-execute thread and exits at once
 ; (ExitApp), before the marker restore timer has fired, so the process cannot be
 ; suspended yet; before OnExit(Ergopti_OnShutdown) is registered, so no gate can
@@ -148,7 +148,7 @@ Test("menu: no reachable action calls a bare Reload (reload-drops-suspend-outsid
 ; the OnExit registration; the layout poll reloads through the hand-off.
 _MRS_EntryFileKeepsOnlyTheBootReload() {
 	SplitPath(A_ScriptDir, , &Root)
-	Src := _StripFullLineComments(FileRead(Root . "\ErgoptiPlus.ahk", "UTF-8"))
+	Src := _StripFullLineComments(FileRead(Root . "\Ergoptia.ahk", "UTF-8"))
 	Assert(StrLen(Src) > 20000, "the entry file must be readable")
 	Offenders := ""
 	AssertEqual(1, _MRS_CountBareReload(Src, &Offenders),

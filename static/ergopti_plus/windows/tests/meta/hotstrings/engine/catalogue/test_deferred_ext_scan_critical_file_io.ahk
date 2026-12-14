@@ -19,7 +19,7 @@
 ; _HS_Extensions no longer does Loop Files / FileRead(ManifestPath), so a
 ; regression that moves the I/O back under Critical fails CI.
 ;
-; SCOPE: source introspection of ErgoptiPlus.ahk and menu/ui/tray_menu.ahk.
+; SCOPE: source introspection of Ergoptia.ahk and menu/ui/tray_menu.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -69,7 +69,7 @@ _DESC_StripComments(Body) {
 _DESC_PrescanRunsOutsideCritical() {
 	Src := _DriverSourceConcat()
 	Seg := _DESC_FuncBodyFlat(Src, "BuildTrayMenuDeferred() {")
-	Assert(Seg != "", "BuildTrayMenuDeferred() must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "BuildTrayMenuDeferred() must exist in Ergoptia.ahk")
 
 	; Strip comments so prose cannot fool the executable-code assertions.
 	Code := _DESC_StripComments(Seg)

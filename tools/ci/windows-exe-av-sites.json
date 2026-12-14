@@ -1,9 +1,9 @@
 {
-	"_comment": "Every site of the ErgoptiPlus.exe antivirus patterns that are named rather than counted (windows-exe-av-surface.json: the reported script patterns and the ledgered bundle patterns), by source file or bundle member and owner, with the reason that file holds the pattern. A script site is named by its AutoHotkey function, hotkey, #HotIf criterion or top-level global (comments stripped, as Ahk2Exe does); a bundle site by its PowerShell function, TOML table, JSON path or (top level), comments included since members ship verbatim. Repeats in one owner take an ordinal. Antivirus engines score these families (key-state polling as keylogging, SendInput as input injection, PowerShell launches, DLL loading as injection wording), so a new site fails tools/test/test-windows-exe-av-surface.cjs and the exe gate until it is named here with its reason, and a removed one fails until its entry goes. Read the key state through platform/input/key_state.ahk and send through platform/input/text_sender.ahk where you can.",
+	"_comment": "Every site of the Ergoptia.exe antivirus patterns that are named rather than counted (windows-exe-av-surface.json: the reported script patterns and the ledgered bundle patterns), by source file or bundle member and owner, with the reason that file holds the pattern. A script site is named by its AutoHotkey function, hotkey, #HotIf criterion or top-level global (comments stripped, as Ahk2Exe does); a bundle site by its PowerShell function, TOML table, JSON path or (top level), comments included since members ship verbatim. Repeats in one owner take an ordinal. Antivirus engines score these families (key-state polling as keylogging, SendInput as input injection, PowerShell launches, DLL loading as injection wording), so a new site fails tools/test/test-windows-exe-av-surface.cjs and the exe gate until it is named here with its reason, and a removed one fails until its entry goes. Read the key state through platform/input/key_state.ahk and send through platform/input/text_sender.ahk where you can.",
 	"schema": 1,
 	"script": {
 		"key_state_polling": {
-			"ErgoptiPlus.ahk": {
+			"Ergoptia.ahk": {
 				"reason": "The layout-change poll waits while Space or Alt is physically held, so a swap never lands mid-chord.",
 				"sites": [
 					"CheckKeyboardLayoutChange",

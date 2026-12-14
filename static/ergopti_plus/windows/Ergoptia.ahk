@@ -26,7 +26,7 @@ if _DriverIsDetachedWorker {
 	Suspend(true)
 	; A pure HWND reaches the hidden main window whatever DetectHiddenWindows
 	; says, and ProcessExist() with no argument is this process's own PID.
-	WinSetTitle("ErgoptiPlus detached worker " . ProcessExist(), A_ScriptHwnd)
+	WinSetTitle("Ergoptia detached worker " . ProcessExist(), A_ScriptHwnd)
 }
 
 BootProfile_Stamp("Auto-execute entered")
@@ -123,61 +123,75 @@ try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
 ; the projection could never publish. _DriverIsDetachedWorker, resolved at the
 ; top of this file, is the single definition of a worker invocation.
 #Include core/lifecycle/engine/reload/single_instance_gate.ahk
-global DRIVER_MUTEX_NAME := "Local\ErgoptiPlusDriver"
+#Include core/lifecycle/engine/legacy_exe_rename.ahk
+global DRIVER_MUTEX_NAME := "Local\ErgoptiaDriver"
+; The former driver's mutex is held too, after this one (the same order in every
+; instance, so two never deadlock): a stale ErgoptiPlus.exe of a release up to
+; 1.1.x yields to this driver instead of hooking the keyboard beside it.
+global DRIVER_MUTEX_NAMES := [DRIVER_MUTEX_NAME, LEGACY_DRIVER_MUTEX_NAME]
 global DRIVER_MUTEX_WAIT_MS := 3000 ; max boot delay while a previous instance exits
 global _DriverMutexHandle := 0
 global _DriverMutexWait := 0xFFFFFFFF
 global _DriverMutexError := 0
 global _DriverMutexDecision := DRIVER_MUTEX_EXEMPT
+; A copy that ran under the former name started this one and still holds the
+; mutex until it exits (core/lifecycle/engine/legacy_exe_rename.ahk).
+global _LegacyRenameRetirePath := ""
+global _LegacyRenameOutcome := ""
+if (A_IsCompiled && !_DriverIsDetachedWorker && _DriverStartupSmokeDir == "")
+	_LegacyRenameRetirePath := LegacyRename_TakeInheritedRetire(&_LegacyRenameOutcome)
 if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
-	_DriverMutexHandle := DllCall("CreateMutexW", "Ptr", 0, "Int", 0, "Str", DRIVER_MUTEX_NAME, "Ptr")
-	if !_DriverMutexHandle
-		_DriverMutexError := DllCall("kernel32\GetLastError", "UInt")
-	else {
-		; Take ownership, waiting (bounded) for any previous owner to release it.
-		_DriverMutexWait := DllCall("WaitForSingleObject", "Ptr", _DriverMutexHandle,
-			"UInt", DRIVER_MUTEX_WAIT_MS, "UInt")
-		if DriverMutex_WaitFailed(_DriverMutexWait)
+	for _DriverMutexName in DRIVER_MUTEX_NAMES {
+		_DriverMutexWait := 0xFFFFFFFF
+		_DriverMutexHandle := DllCall("CreateMutexW", "Ptr", 0, "Int", 0, "Str", _DriverMutexName, "Ptr")
+		if !_DriverMutexHandle
 			_DriverMutexError := DllCall("kernel32\GetLastError", "UInt")
-	}
-	_DriverMutexDecision := DriverMutex_Decide(
-		_DriverMutexHandle, _DriverMutexWait)
-	if (_DriverMutexDecision != DRIVER_MUTEX_ACQUIRED) {
-		; WAIT_TIMEOUT yields to the live owner. A null handle, WAIT_FAILED, or an
-		; unknown native state exits as a startup failure. Neither path may reach a
-		; hook: continuing without proven ownership is exactly what lets a rapid
-		; multi-launch put N keyboard owners on one machine.
-		; Written directly to disk, NOT through the logger. This runs as the
-		; second statement of the script: LoggerInit has not run, so
-		; LOGGER_LOG_PATH is empty and the logger's severity flags are unset —
-		; LoggerWarn would raise UnsetError, the bare `try` would swallow it, and
-		; the line would vanish. Then ExitApp fires immediately, so even a queued
-		; line would never be flushed. That is why multi-instance contention has
-		; been invisible to three audits: the one event that proves it happened
-		; was unwritable by construction.
-		;
-		; Calling LoggerInit() here instead would be worse. It runs the
-		; retention purge, which DELETES files in the logs folder the LIVE
-		; owner is writing to — a yielding instance must leave that folder to
-		; its owner on its way out.
-		;
-		; LoggerAppendBootstrapLine writes to bootstrap.log in the default logs
-		; folder, which needs nothing but %LOCALAPPDATA%: it is reachable before
-		; any path resolution and never collides with the live owner's dated
-		; log files.
-		try {
-			_MutexOutcome := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
-				? "Another instance owns the single-owner mutex after "
-					. DRIVER_MUTEX_WAIT_MS . " ms"
-				: "Single-owner mutex acquisition failed (wait="
-					. Format("0x{:08X}", _DriverMutexWait)
-					. ", error=" . _DriverMutexError . ")"
-			_MutexSeverity := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
-				? "WARNING" : "ERROR"
-			LoggerAppendBootstrapLine(_MutexSeverity, "ErgoptiPlus",
-				_MutexOutcome . "; terminating without registering any hook.")
+		else {
+			; Take ownership, waiting (bounded) for any previous owner to release it.
+			_DriverMutexWait := DllCall("WaitForSingleObject", "Ptr", _DriverMutexHandle,
+				"UInt", DRIVER_MUTEX_WAIT_MS, "UInt")
+			if DriverMutex_WaitFailed(_DriverMutexWait)
+				_DriverMutexError := DllCall("kernel32\GetLastError", "UInt")
 		}
-		ExitApp(_DriverMutexDecision = DRIVER_MUTEX_YIELD ? 0 : 1)
+		_DriverMutexDecision := DriverMutex_Decide(
+			_DriverMutexHandle, _DriverMutexWait)
+		if (_DriverMutexDecision != DRIVER_MUTEX_ACQUIRED) {
+			; WAIT_TIMEOUT yields to the live owner. A null handle, WAIT_FAILED, or an
+			; unknown native state exits as a startup failure. Neither path may reach a
+			; hook: continuing without proven ownership is exactly what lets a rapid
+			; multi-launch put N keyboard owners on one machine.
+			; Written directly to disk, NOT through the logger. This runs as the
+			; second statement of the script: LoggerInit has not run, so
+			; LOGGER_LOG_PATH is empty and the logger's severity flags are unset —
+			; LoggerWarn would raise UnsetError, the bare `try` would swallow it, and
+			; the line would vanish. Then ExitApp fires immediately, so even a queued
+			; line would never be flushed. That is why multi-instance contention has
+			; been invisible to three audits: the one event that proves it happened
+			; was unwritable by construction.
+			;
+			; Calling LoggerInit() here instead would be worse. It runs the
+			; retention purge, which DELETES files in the logs folder the LIVE
+			; owner is writing to — a yielding instance must leave that folder to
+			; its owner on its way out.
+			;
+			; LoggerAppendBootstrapLine writes to bootstrap.log in the default logs
+			; folder, which needs nothing but %LOCALAPPDATA%: it is reachable before
+			; any path resolution and never collides with the live owner's dated
+			; log files.
+			try {
+				_MutexOutcome := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
+					? "Another instance owns the single-owner mutex '" . _DriverMutexName
+						. "' after " . DRIVER_MUTEX_WAIT_MS . " ms"
+					: "Single-owner mutex acquisition failed (wait="
+						. Format("0x{:08X}", _DriverMutexWait)
+						. ", error=" . _DriverMutexError . ")"
+				_MutexSeverity := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
+					? "WARNING" : "ERROR"
+				LoggerAppendBootstrapLine(_MutexSeverity, "ErgoptiPlus",
+					_MutexOutcome . "; terminating without registering any hook.")
+			}
+			ExitApp(_DriverMutexDecision = DRIVER_MUTEX_YIELD ? 0 : 1)
+		}
 	}
 }
 
@@ -188,7 +202,7 @@ global _DriverSmokeInputQuarantined := false
 if (_DriverStartupSmokeDir != "" && !_DriverIsDetachedWorker) {
 	_DriverSmokeInputDecision := DriverSmokeInput_Decide(
 		EnvGet("ERGOPTI_STARTUP_SMOKE_LIVE_INPUT") == "1", EnvGet("CI") == "true",
-		DriverMutex_ResidentLives(DRIVER_MUTEX_NAME))
+		DriverMutex_ResidentLives(DRIVER_MUTEX_NAME) || DriverMutex_ResidentLives(LEGACY_DRIVER_MUTEX_NAME))
 	if (_DriverSmokeInputDecision == DRIVER_SMOKE_INPUT_REFUSE)
 		PLC_ExitProcessNow(1, "startup-smoke: live input refused, a resident driver owns this session.")
 	if (_DriverSmokeInputDecision == DRIVER_SMOKE_INPUT_QUARANTINE) {
@@ -1691,6 +1705,10 @@ if (_DriverStartupSmokeDir != "") {
 ; Current.exe similarly retires the old recovery copy only after it is ready.
 _Updater_ArmRecoveryMaintenanceAfterReady()
 _Updater_ArmInheritedSwapFailureNotice()
+; After the inherited boot-ready signal above: a copy started by a 1.1.x update
+; as ErgoptiPlus.exe moves to Ergoptia.exe, and the copy it started deletes it.
+if (A_IsCompiled && _DriverStartupSmokeDir == "")
+	LegacyRename_ArmAfterReady(_LegacyRenameRetirePath, _LegacyRenameOutcome)
 
 ; Warm the persistent selection worker after the ready contract is published.
 ; Its dedicated source entry parses only UIA + the worker, so this does not

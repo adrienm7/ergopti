@@ -261,7 +261,7 @@ _CAO_NativeColdBoot() {
 	Directory := _CMG_NewDir(), Path := Directory . "\overrides.toml"
 	Source := '[autocorrection.caps]`ncolor = "bad\uD800"`n'
 	try {
-		BootSource := _StripFullLineComments(FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8"))
+		BootSource := _StripFullLineComments(FileRead(_DriverDir . "\Ergoptia.ahk", "UTF-8"))
 		Assert(InStr(BootSource, "global PersonalInformation := PersonalInfoDefaultInfo()"),
 			"the real boot must seed the personal information from the shared defaults")
 		PersonalInformation := PersonalInfoDefaultInfo()

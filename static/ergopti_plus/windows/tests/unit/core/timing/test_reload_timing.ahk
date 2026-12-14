@@ -129,7 +129,7 @@ _RTM_FutureBody(Lines) {
 }
 Test("reload timing: an absent, malformed or future tick goes unmeasured (reload-budget-windows)", _RTM_Unmeasured)
 
-; The two call sites: lifecycle.ahk registers hotkeys and ErgoptiPlus.ahk is the
+; The two call sites: lifecycle.ahk registers hotkeys and Ergoptia.ahk is the
 ; driver, so neither can be included by this suite.
 _RTM_CallSites() {
 	Launch := _DriverFuncBody("LifecycleLaunchSuccessor")

@@ -933,7 +933,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 	);
 	const value = Signing.receipt(context, source, source, hash, clock, proposed);
 	Signing.validateReceipt(value, context, source, source, hash, clock, proposed);
-	assert.equal(value.artifact, 'ErgoptiPlus.exe');
+	assert.equal(value.artifact, 'Ergoptia.exe');
 	assert.equal(value.sha256, hash);
 	for (const digest of ['B'.repeat(64), 'b'.repeat(63), '', undefined])
 		assert.throws(() => Signing.receipt(context, source, source, digest, clock, proposed));

@@ -101,7 +101,7 @@ const EXCEPTIONS = [
 		why: 'a shipped style file lacks a key: the installation itself is damaged and only a reinstall fixes it'
 	},
 	{
-		file: 'windows/ErgoptiPlus.ahk',
+		file: 'windows/Ergoptia.ahk',
 		key: 'startup.manifest_missing',
 		why: 'the generated features manifest is absent: a checkout the build step never ran, not a user state'
 	},

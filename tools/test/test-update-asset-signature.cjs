@@ -215,7 +215,7 @@ check('flipping enforcement to required is admitted only once the key is provisi
 check('release-sign fails fast without the secret once the policy expects signatures', () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-sign-'));
 	try {
-		const asset = path.join(dir, 'ErgoptiPlus.exe');
+		const asset = path.join(dir, 'Ergoptia.exe');
 		fs.writeFileSync(asset, crypto.randomBytes(2048));
 		const pair = Tool.generateKeyPair();
 		const provisioned = { ...policy, public_key_spki_base64: pair.publicKeySpkiBase64 };
@@ -297,7 +297,7 @@ check(
 	() => {
 		const read = (name) => fs.readFileSync(path.join(root, '.github', 'workflows', name), 'utf8');
 		for (const [name, target, uploaded] of [
-			['ci-windows.yml', 'static/ergopti_plus/windows/ErgoptiPlus.exe', 'ErgoptiPlus.exe.sig'],
+			['ci-windows.yml', 'static/ergopti_plus/windows/Ergoptia.exe', 'Ergoptia.exe.sig'],
 			[
 				'ci-linux.yml',
 				'"build/linux/$LINUX_BUNDLE_ASSET"',
@@ -348,9 +348,7 @@ check(
 			);
 		}
 		const release = read('ci-release.yml');
-		assert.ok(
-			release.includes('ErgoptiPlus.exe.sig') && release.includes('$LINUX_BUNDLE_ASSET.sig')
-		);
+		assert.ok(release.includes('Ergoptia.exe.sig') && release.includes('$LINUX_BUNDLE_ASSET.sig'));
 		assert.ok(
 			release.includes('node tools/build/update-asset-signature.cjs expects-signatures'),
 			'ci-release.yml does not ask the signing policy whether signatures are expected'

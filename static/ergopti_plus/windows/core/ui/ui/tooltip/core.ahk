@@ -390,7 +390,7 @@ _TooltipDequeuePollFn(ExpectedGeneration := unset, ExpectedSurface := 0) {
     return true
 }
 
-; TooltipDequeueInit() must be called once at script startup (from ErgoptiPlus.ahk)
+; TooltipDequeueInit() must be called once at script startup (from Ergoptia.ahk)
 ; to arm the poll timer. Code at file scope in #Include'd files does not execute
 ; in AHK v2 when the include appears after the auto-execute section has ended.
 TooltipDequeueInit() {
@@ -398,7 +398,7 @@ TooltipDequeueInit() {
 }
 
 ; Style constants — sourced from core/ui/engine/style.ahk (included before this file
-; in ErgoptiPlus.ahk). All visual values are defined there and mapped to
+; in Ergoptia.ahk). All visual values are defined there and mapped to
 ; module-local aliases below so the rest of this file reads naturally.
 ;
 ; NOTE: These aliases are refreshed at runtime by Tooltip_UpdateStyles()

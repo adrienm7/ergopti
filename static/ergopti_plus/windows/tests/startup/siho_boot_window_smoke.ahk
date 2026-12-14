@@ -10,7 +10,7 @@
 ;
 ; The include below sits after the first probe on purpose. Function definitions
 ; are hoisted, so SIHO_Count() is callable, but `global _SIHO_Owners := Map()`
-; has not executed — which is precisely the state ErgoptiPlus.ahk is in between
+; has not executed — which is precisely the state Ergoptia.ahk is in between
 ; its first line and keyboard/engine/suppressive_inputhook_ownership.ahk's include
 ; position a thousand lines later.
 ;

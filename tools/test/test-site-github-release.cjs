@@ -40,7 +40,7 @@ function load(fetch, branch = () => 'main') {
 }
 
 const API = 'https://api.github.com/repos/adrienm7/ergopti';
-const assetNames = ['ErgoptiPlus.exe', 'Ergopti_macOS.zip', 'ergopti-plus-linux.tar.gz'];
+const assetNames = ['Ergoptia.exe', 'Ergopti_macOS.zip', 'ergopti-plus-linux.tar.gz'];
 const stable = {
 	tag_name: 'v1.0.0',
 	prerelease: false,
@@ -196,7 +196,7 @@ async function main() {
 		assert.equal(client.LINUX_APPIMAGE_ASSET, 'ErgoptiPlus-x86_64.AppImage');
 		assert.equal(client.assetUrlOrPage(release, client.LINUX_APPIMAGE_ASSET), page + '/tag/v1.0.0');
 		assert.equal(
-			client.assetUrlOrPage(release, 'ErgoptiPlus.exe'),
+			client.assetUrlOrPage(release, 'Ergoptia.exe'),
 			stable.assets[0].browser_download_url
 		);
 		assert.equal(client.assetUrlOrPage(null, client.LINUX_APPIMAGE_ASSET), page);

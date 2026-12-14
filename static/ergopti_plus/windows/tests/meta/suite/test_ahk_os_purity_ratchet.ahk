@@ -305,9 +305,9 @@ Test("meta: windows/ OS-call purity ratchet — ui", _AOPR_RatchetUi)
 ; The entry point is a single file, but it is the one file every deployment
 ; runs, and nothing was watching what it calls directly.
 _AOPR_RatchetEntry() {
-	Entry := _AOPR_DriverRoot() . "\ErgoptiPlus.ahk"
+	Entry := _AOPR_DriverRoot() . "\Ergoptia.ahk"
 	Assert(FileExist(Entry), "OS-purity ratchet: entry point not found at " . Entry)
-	_AOPR_AssertTree("windows/ErgoptiPlus.ahk", [Entry], "calls:entry")
+	_AOPR_AssertTree("windows/Ergoptia.ahk", [Entry], "calls:entry")
 }
 Test("meta: windows/ OS-call purity ratchet — entry point", _AOPR_RatchetEntry)
 
@@ -436,9 +436,9 @@ _AOPR_FamilyRatchetUi() {
 Test("meta: windows/ platform-API family ratchet — ui", _AOPR_FamilyRatchetUi)
 
 _AOPR_FamilyRatchetEntry() {
-	Entry := _AOPR_DriverRoot() . "\ErgoptiPlus.ahk"
+	Entry := _AOPR_DriverRoot() . "\Ergoptia.ahk"
 	Assert(FileExist(Entry), "family ratchet: entry point not found at " . Entry)
-	_AOPR_AssertFamilies("windows/ErgoptiPlus.ahk", [Entry], "families:entry")
+	_AOPR_AssertFamilies("windows/Ergoptia.ahk", [Entry], "families:entry")
 }
 Test("meta: windows/ platform-API family ratchet — entry point", _AOPR_FamilyRatchetEntry)
 

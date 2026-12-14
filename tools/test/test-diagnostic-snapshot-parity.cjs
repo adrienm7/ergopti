@@ -143,7 +143,7 @@ for (const [rel, pattern] of Object.entries(collectors)) {
 }
 
 // 4. Every driver emits it after boot ------------------------------------------
-const entry = read('windows/ErgoptiPlus.ahk');
+const entry = read('windows/Ergoptia.ahk');
 const winReady = entry.indexOf('"Driver fully initialised — ready."');
 const winEmit = entry.indexOf('DiagSnapshot_Emit(');
 if (winReady < 0 || winEmit < 0 || winEmit < winReady)

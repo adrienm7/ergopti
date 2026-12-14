@@ -388,7 +388,7 @@ function checkCiBody(modules) {
 	}
 	expect(
 		parts.downloads.includes('### Ergopti — keyboard layout only') &&
-			parts.downloads.includes('releases/download/v1.2.3/ErgoptiPlus.exe') &&
+			parts.downloads.includes('releases/download/v1.2.3/Ergoptia.exe') &&
 			!/^## Downloads/m.test(parts.downloads),
 		'the downloads section must hold every table, without its own heading'
 	);
@@ -484,7 +484,7 @@ function checkNodeBodyInterpreter(modules) {
 		parts.footer.endsWith(baseline.footer),
 		'The CI credit must remain the final footer text.'
 	);
-	assert.ok(parts.downloads.includes('releases/download/' + policy.tag + '/ErgoptiPlus.exe'));
+	assert.ok(parts.downloads.includes('releases/download/' + policy.tag + '/Ergoptia.exe'));
 	checkPageOrder('CI qualification notes', body, 'Ci: Mark the release body sections');
 	assert.equal(
 		renderPane(body).notes.textContent,

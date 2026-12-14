@@ -54,7 +54,7 @@ _PersonalShortcutRows() {
 
 ; Post-"ready" population of the 21-locale language submenu — the ~156 ms (Win32
 ; menu-item registration + flag-icon loads) the boot pass skips. Armed once via a
-; one-shot SetTimer from ErgoptiPlus.ahk; the live-rebuild path populates inline.
+; one-shot SetTimer from Ergoptia.ahk; the live-rebuild path populates inline.
 ; Wrapped in try so a transient failure can never crash the timer thread.
 BuildLanguageMenuDeferred() {
 	global A_TrayMenu, _LangMenuRef, _LangMenuBuildPending, _I18nLocale

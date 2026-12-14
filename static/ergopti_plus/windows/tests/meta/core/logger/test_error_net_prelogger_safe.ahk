@@ -44,7 +44,7 @@
 _ENPS_PrePumpRegion() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
 	Src := ""
-	try Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
+	try Src := FileRead(WindowsDir . "\Ergoptia.ahk")
 	if (Src == "")
 		return ""
 	Code := _StripFullLineComments(Src)

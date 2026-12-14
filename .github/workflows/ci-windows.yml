@@ -500,7 +500,7 @@ jobs:
   # 2) Integration tests: the whole driver, native cohorts and real files
   # ─────────────────────────────────────────────────
   # The checks that exercise several real parts together, once per run instead
-  # of once per unit category: the real ErgoptiPlus.ahk boot to ready, a fresh
+  # of once per unit category: the real Ergoptia.ahk boot to ready, a fresh
   # Git clone bootstrapped and restarted warm, the native desktop cohorts that
   # drive the real keyboard hook, the managed Ollama install files written to
   # real folders, and the AHK and Hammerspoon manifest codegen compared on the
@@ -817,7 +817,7 @@ jobs:
             ${{ runner.temp }}/windows-receiving-scenarios/
           if-no-files-found: error
 
-      # hardening-a-startup-zero-error: the real ErgoptiPlus.ahk auto-execute
+      # hardening-a-startup-zero-error: the real Ergoptia.ahk auto-execute
       # path, booted over a fresh folder, the neutral defaults and config.toml
       # files older releases wrote, must reach ready with no ERROR logged. The
       # JS suite runs on Linux, where this smoke can only skip, so it runs here.
@@ -999,7 +999,7 @@ jobs:
   # the launch on the image's own Defender configuration, which the test job
   # alters; nothing here disables or restores Defender.
   package-windows:
-    name: 'Build (ErgoptiPlus.exe and layout installer)'
+    name: 'Build (Ergoptia.exe and layout installer)'
     needs: [e2e-ahk]
     runs-on: windows-latest
     # The SignPath action hands this job's token to SignPath, which reads the
@@ -1213,7 +1213,7 @@ jobs:
           }
           Write-Host "Authenticated compiler toolchain: AutoHotkey v$($contract.runtime.version) + $compilerTag"
 
-      - name: Compile ErgoptiPlus.ahk
+      - name: Compile Ergoptia.ahk
         shell: pwsh
         # Without it, -Wait below would hold a stuck compiler until the job's
         # six-hour default timeout.
@@ -1221,8 +1221,8 @@ jobs:
         run: |
           $ahk2exe = "$env:TEMP\Ahk2Exe\Ahk2Exe.exe"
           $runtime = "$env:TEMP\AutoHotkey\AutoHotkey64.exe"
-          $in   = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.ahk"
-          $out  = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
+          $in   = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.ahk"
+          $out  = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
           $icon = "${{ github.workspace }}\static\favicon.ico"
           $stdout = "$env:RUNNER_TEMP\ahk2exe_stdout.txt"
           $stderr = "$env:RUNNER_TEMP\ahk2exe_stderr.txt"
@@ -1257,10 +1257,10 @@ jobs:
       # compiler that drops them would ship the bare AutoHotkey defaults again.
       # The expected values come as ASCII-escaped JSON, so the console code page
       # cannot alter the copyright sign or the dash.
-      - name: Verify the ErgoptiPlus.exe version resource
+      - name: Verify the Ergoptia.exe version resource
         shell: pwsh
         run: |
-          $out = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
+          $out = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
           $version = "${{ inputs.version || '0.0.0-dev' }}"
           $expected = node tools/ci/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw "The expected version resource could not be derived." }
@@ -1268,7 +1268,7 @@ jobs:
           foreach ($field in $expected.PSObject.Properties) {
               $value = $actual.($field.Name)
               if ($value -cne $field.Value) {
-                  throw "ErgoptiPlus.exe $($field.Name) is '$value', expected '$($field.Value)'."
+                  throw "Ergoptia.exe $($field.Name) is '$value', expected '$($field.Value)'."
               }
               Write-Host "$($field.Name): $value"
           }
@@ -1277,29 +1277,29 @@ jobs:
       # was blocked after an inline PowerShell P/Invoke stage reached it. The
       # policy (tools/ci/windows-exe-av-surface.json) forbids such stages and
       # holds the remaining PowerShell launch patterns at their measured counts.
-      - name: Check the ErgoptiPlus.exe antivirus surface
+      - name: Check the Ergoptia.exe antivirus surface
         shell: pwsh
         run: |
           # The record (exe hash, size and the count of every pattern family) is
           # written even when a ceiling fails, then kept with the build and
           # printed in the job summary: the hash is what a false-positive
           # submission and a VirusTotal lookup need.
-          $record = Join-Path $env:RUNNER_TEMP "ergoptiplus-av-surface.json"
-          node tools/ci/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\static\ergopti_plus\windows" --record $record "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
+          $record = Join-Path $env:RUNNER_TEMP "ergoptia-av-surface.json"
+          node tools/ci/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\static\ergopti_plus\windows" --record $record "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
           $gateExit = $LASTEXITCODE
           if (Test-Path -LiteralPath $record) {
               $counts = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
-              "### ErgoptiPlus.exe antivirus surface`nSHA-256 ``$($counts.sha256)`` ($($counts.bytes) bytes), Authenticode signed: $($counts.authenticode)`n" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
-              Copy-Item -LiteralPath $record -Destination "${{ github.workspace }}\ergoptiplus-av-surface.json"
+              "### Ergoptia.exe antivirus surface`nSHA-256 ``$($counts.sha256)`` ($($counts.bytes) bytes), Authenticode signed: $($counts.authenticode)`n" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+              Copy-Item -LiteralPath $record -Destination "${{ github.workspace }}\ergoptia-av-surface.json"
           }
-          if ($gateExit -ne 0) { throw "ErgoptiPlus.exe exceeds its antivirus surface policy." }
+          if ($gateExit -ne 0) { throw "Ergoptia.exe exceeds its antivirus surface policy." }
 
-      - name: Keep the ErgoptiPlus.exe antivirus surface record
-        if: ${{ always() && hashFiles('ergoptiplus-av-surface.json') != '' }}
+      - name: Keep the Ergoptia.exe antivirus surface record
+        if: ${{ always() && hashFiles('ergoptia-av-surface.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: ergoptiplus-av-surface-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ergoptiplus-av-surface.json
+          name: ergoptia-av-surface-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ergoptia-av-surface.json
           retention-days: 30
           if-no-files-found: error
 
@@ -1312,15 +1312,15 @@ jobs:
       # configuration is .signpath/artifact-configuration.xml. The next step
       # verifies the publisher and refuses any partial configuration. Only
       # stable releases are submitted: each request waits for an approval.
-      - name: Upload the unsigned ErgoptiPlus.exe for SignPath
+      - name: Upload the unsigned Ergoptia.exe for SignPath
         id: signpath-unsigned
         if: inputs.release && inputs.prerelease != 'true' && vars.SIGNPATH_PROJECT_SLUG != ''
         uses: actions/upload-artifact@v4
         with:
-          name: ergoptiplus-exe-unsigned
+          name: ergoptia-exe-unsigned
           retention-days: 1
           if-no-files-found: error
-          path: static/ergopti_plus/windows/ErgoptiPlus.exe
+          path: static/ergopti_plus/windows/Ergoptia.exe
 
       # Pinned to the commit of tag v3.0: this third-party action receives the
       # SignPath API token.
@@ -1339,7 +1339,7 @@ jobs:
           wait-for-completion-timeout-in-seconds: 7200
           output-artifact-directory: ${{ runner.temp }}/signpath-signed
 
-      - name: Sign and verify ErgoptiPlus.exe
+      - name: Sign and verify Ergoptia.exe
         if: inputs.release
         shell: pwsh
         env:
@@ -1358,7 +1358,7 @@ jobs:
           WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
           WINDOWS_SIGNER_SUBJECT: ${{ secrets.WINDOWS_SIGNER_SUBJECT }}
         run: |
-          $exe = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
+          $exe = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
           function Test-Unset([string] $Name) {
               [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($Name))
           }
@@ -1379,14 +1379,14 @@ jobs:
               if (-not ((Test-Unset "WINDOWS_SIGNING_CERTIFICATE_BASE64") -and (Test-Unset "WINDOWS_SIGNING_CERTIFICATE_PASSWORD"))) {
                   throw "SignPath and a PFX certificate are both configured; keep exactly one signer."
               }
-              $signed = @(Get-ChildItem -LiteralPath $env:SIGNPATH_SIGNED_DIR -Recurse -File -Filter "ErgoptiPlus.exe")
+              $signed = @(Get-ChildItem -LiteralPath $env:SIGNPATH_SIGNED_DIR -Recurse -File -Filter "Ergoptia.exe")
               if ($signed.Count -ne 1) {
-                  throw "SignPath returned $($signed.Count) ErgoptiPlus.exe files, expected exactly one."
+                  throw "SignPath returned $($signed.Count) Ergoptia.exe files, expected exactly one."
               }
               Copy-Item -LiteralPath $signed[0].FullName -Destination $exe -Force
               $signature = Get-AuthenticodeSignature -LiteralPath $exe
               if ($signature.Status -ne 'Valid') {
-                  throw "ErgoptiPlus.exe Authenticode status is '$($signature.Status)', expected 'Valid'."
+                  throw "Ergoptia.exe Authenticode status is '$($signature.Status)', expected 'Valid'."
               }
               if ($null -eq $signature.SignerCertificate -or
                   $signature.SignerCertificate.Subject -cne $env:WINDOWS_SIGNER_SUBJECT) {
@@ -1409,7 +1409,7 @@ jobs:
                   Write-Warning "Publishing an unsigned Windows artifact for the dev prerelease channel."
                   exit 0
               }
-              $exe = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
+              $exe = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
               $signature = Get-AuthenticodeSignature -LiteralPath $exe
               if ($signature.Status -ne 'NotSigned' -or $null -ne $signature.SignerCertificate) {
                   throw "The unsigned exception refuses an invalid or existing signature."
@@ -1427,7 +1427,7 @@ jobs:
               throw "Partial Windows signing configuration; missing: $($missing -join ', ')."
           }
 
-          $exe = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
+          $exe = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
           $pfx = "$env:RUNNER_TEMP\ergopti-windows-signing.pfx"
           $signTools = @(Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" `
               -Recurse -Filter "signtool.exe" -File |
@@ -1454,13 +1454,28 @@ jobs:
 
           $signature = Get-AuthenticodeSignature -LiteralPath $exe
           if ($signature.Status -ne 'Valid') {
-              throw "ErgoptiPlus.exe Authenticode status is '$($signature.Status)', expected 'Valid'."
+              throw "Ergoptia.exe Authenticode status is '$($signature.Status)', expected 'Valid'."
           }
           if ($null -eq $signature.SignerCertificate -or
               $signature.SignerCertificate.Subject -cne $env:WINDOWS_SIGNER_SUBJECT) {
               throw "Unexpected Authenticode publisher '$($signature.SignerCertificate.Subject)'."
           }
           Write-Host "Verified Authenticode publisher: $($signature.SignerCertificate.Subject)"
+
+      # Releases up to 1.1.x update by downloading ErgoptiPlus.exe. The alias is
+      # a byte copy of the Authenticode-signed Ergoptia.exe, so one SignPath
+      # request covers both, and gets a detached signature of its own below:
+      # the signed record binds the asset name. Started under that name, the
+      # build moves itself to Ergoptia.exe (core/lifecycle/engine/legacy_exe_rename.ahk).
+      # Published until two stable releases after 1.2.0 have shipped and
+      # 2027-02-12 has passed.
+      - name: Copy the signed exe to the 1.1.x update name
+        if: ${{ inputs.release }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe
+          cmp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe
 
       - name: Sign the update asset (detached signature)
         # PAR-30: the updaters verify <asset>.sig against the key in
@@ -1475,7 +1490,7 @@ jobs:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          node tools/build/update-asset-signature.cjs release-sign static/ergopti_plus/windows/ErgoptiPlus.exe
+          node tools/build/update-asset-signature.cjs release-sign static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe
 
       - name: Rename the keyboard layout for upload
         shell: bash
@@ -1492,6 +1507,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
           path: |
+            static/ergopti_plus/windows/Ergoptia.exe
+            static/ergopti_plus/windows/Ergoptia.exe.sig
             static/ergopti_plus/windows/ErgoptiPlus.exe
             static/ergopti_plus/windows/ErgoptiPlus.exe.sig
             static/ergopti_plus/windows/windows-signing-qualification.json
@@ -1499,7 +1516,7 @@ jobs:
             static/ergopti/windows/Ergopti_windows.exe
 
   launch-windows:
-    name: 'Install and launch (Compiled ErgoptiPlus.exe)'
+    name: 'Install and launch (Compiled Ergoptia.exe)'
     needs: [package-windows]
     runs-on: windows-latest
     outputs:
@@ -1531,7 +1548,7 @@ jobs:
         shell: pwsh
         run: npm ci --ignore-scripts
 
-      - name: Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)
+      - name: Smoke test compiled Ergoptia.exe (crash-on-launch guard)
         id: compiled-startup
         # The unit test suite (test-ahk job) runs against source .ahk files with
         # A_IsCompiled == false, so it never exercises compiled-mode-only code
@@ -1553,7 +1570,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          $exe = "$env:RUNNER_TEMP\package\ergopti_plus\windows\ErgoptiPlus.exe"
+          $exe = "$env:RUNNER_TEMP\package\ergopti_plus\windows\Ergoptia.exe"
           $launchRoot = Join-Path $env:RUNNER_TEMP ("ergopti-compiled-" + [guid]::NewGuid().ToString('N'))
           $env:LOCALAPPDATA = Join-Path $launchRoot 'local-app-data'
           $env:ERGOPTI_STARTUP_SMOKE_DIR = Join-Path $launchRoot 'startup'
@@ -1922,8 +1939,8 @@ jobs:
               Write-LaunchDiagnostics $proc $seconds $stagingSeconds
               Stop-LaunchedApp $proc
               Save-StartupFailureEvidence
-              Write-Error "ErgoptiPlus.exe did not complete native readiness (exit=$exitCode, dialog=$dialogSeen) within ${hangBoundSeconds}s — see the diagnostics above."
-              throw "ErgoptiPlus.exe did not complete native readiness (exit=$exitCode, dialog=$dialogSeen) within ${hangBoundSeconds}s."
+              Write-Error "Ergoptia.exe did not complete native readiness (exit=$exitCode, dialog=$dialogSeen) within ${hangBoundSeconds}s — see the diagnostics above."
+              throw "Ergoptia.exe did not complete native readiness (exit=$exitCode, dialog=$dialogSeen) within ${hangBoundSeconds}s."
           }
           $markerSeconds = [math]::Round($seconds, 1)
           $logs = @(Get-ChildItem -LiteralPath $env:ERGOPTI_STARTUP_SMOKE_DIR -Recurse -File -Filter '*.log')
@@ -1948,7 +1965,7 @@ jobs:
           [IO.File]::WriteAllText($observationFile, ($observation | ConvertTo-Json -Depth 6) + "`n", [Text.UTF8Encoding]::new($false))
           node tools/test/desktop-ci-evidence.cjs record-windows $observationFile $exe "$env:RUNNER_TEMP/evidence.json"
           if ($LASTEXITCODE -ne 0) { throw 'The native compiled startup evidence was refused.' }
-          Write-Host "OK: the exact packaged ErgoptiPlus.exe reached input/menu readiness and exited cleanly after $markerSeconds s."
+          Write-Host "OK: the exact packaged Ergoptia.exe reached input/menu readiness and exited cleanly after $markerSeconds s."
           "bundle_root=$bundleDir" >> $env:GITHUB_OUTPUT
           "local_app_data=$env:LOCALAPPDATA" >> $env:GITHUB_OUTPUT
           } finally {
@@ -1960,7 +1977,7 @@ jobs:
         timeout-minutes: 10
         run: |
           ./tools/test/run-compiled-save-upgrade.ps1 `
-            -Executable "$env:RUNNER_TEMP/package/ergopti_plus/windows/ErgoptiPlus.exe" `
+            -Executable "$env:RUNNER_TEMP/package/ergopti_plus/windows/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -StartupEvidence "$env:RUNNER_TEMP/evidence.json" `
             -EvidenceDirectory "$env:RUNNER_TEMP/windows-compiled-upgrade-evidence"
@@ -1984,7 +2001,7 @@ jobs:
           ERGOPTI_PROBE_LOCAL_APP_DATA: ${{ steps.compiled-startup.outputs.local_app_data }}
         run: |
           ./tools/test/run-compiled-user-hotstrings.ps1 `
-            -Executable "$env:RUNNER_TEMP/package/ergopti_plus/windows/ErgoptiPlus.exe" `
+            -Executable "$env:RUNNER_TEMP/package/ergopti_plus/windows/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -BundleRoot "$env:ERGOPTI_PROBE_BUNDLE_ROOT" `
             -LocalAppData "$env:ERGOPTI_PROBE_LOCAL_APP_DATA" `

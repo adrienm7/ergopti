@@ -24,7 +24,7 @@
 ;    the matching JSON over the same virtual host.
 ;
 ; Functions/globals are hoisted; #Include'd from hotstrings/ui/personal_toml_editor.ahk's
-; neighbour list in ErgoptiPlus.ahk.
+; neighbour list in Ergoptia.ahk.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk

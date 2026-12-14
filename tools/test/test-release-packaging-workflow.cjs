@@ -77,7 +77,7 @@ const releaseSteps = new Map();
 function releaseStep(name, rel) {
 	if (releaseSteps.has(name)) return releaseSteps.get(name);
 	const job =
-		name === 'Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)'
+		name === 'Smoke test compiled Ergoptia.exe (crash-on-launch guard)'
 			? 'launch-windows'
 			: PACKAGE_JOB[rel];
 	let body = null;
@@ -107,9 +107,9 @@ for (const name of [
 	'Build static asset bundle',
 	'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL',
 	'Download the authenticated compiler toolchain',
-	'Compile ErgoptiPlus.ahk',
-	'Sign and verify ErgoptiPlus.exe',
-	'Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)',
+	'Compile Ergoptia.ahk',
+	'Sign and verify Ergoptia.exe',
+	'Smoke test compiled Ergoptia.exe (crash-on-launch guard)',
 	'Rename the keyboard layout for upload'
 ]) {
 	releaseStep(name, WINDOWS_BOX);
@@ -179,8 +179,8 @@ for (const token of ['run_all.ahk', 'run_e2e.ahk', 'MpPreference']) {
 const WINDOWS_ORDER = [
 	'Build static asset bundle',
 	'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL',
-	'Compile ErgoptiPlus.ahk',
-	'Sign and verify ErgoptiPlus.exe',
+	'Compile Ergoptia.ahk',
+	'Sign and verify Ergoptia.exe',
 	'Rename the keyboard layout for upload',
 	'Upload the application and layout'
 ];
@@ -191,11 +191,61 @@ if (windowsOrder.some((at, index) => at < 0 || (index > 0 && at <= windowsOrder[
 		`${PACKAGE_JOB[WINDOWS_BOX]} must run ${WINDOWS_ORDER.join(' < ')}; got: ${packageWindowsSteps.join(' | ')}`
 	);
 }
+// Releases up to 1.1.x update by downloading ErgoptiPlus.exe and verifying a
+// detached signature that binds that name: the release publishes a byte copy
+// of the Authenticode-signed Ergoptia.exe under the former name, signed for it,
+// and the release refuses to publish without both.
+{
+	const ALIAS_STEP = 'Copy the signed exe to the 1.1.x update name';
+	// Both names are unique to the package job; Linux signs its assets in a step of the same name.
+	const alias = pipeline.step(packageWindows, ALIAS_STEP);
+	const detached = pipeline.step(packageWindows, 'Sign the update asset (detached signature)');
+	const at = (name) => packageWindowsSteps.indexOf(name);
+	if (
+		!(
+			at('Sign and verify Ergoptia.exe') < at(ALIAS_STEP) &&
+			at(ALIAS_STEP) < at('Sign the update asset (detached signature)') &&
+			at('Sign the update asset (detached signature)') < at('Upload the application and layout')
+		)
+	)
+		errors.push(
+			'the ErgoptiPlus.exe alias must be copied after Authenticode signing and before the detached signatures'
+		);
+	if (
+		alias !== null &&
+		!(
+			alias.includes(
+				'cp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe'
+			) &&
+			alias.includes(
+				'cmp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe'
+			)
+		)
+	)
+		errors.push(
+			'the ErgoptiPlus.exe alias must be a verified byte copy of the signed Ergoptia.exe'
+		);
+	if (
+		detached !== null &&
+		!detached.includes(
+			'release-sign static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe'
+		)
+	)
+		errors.push('the ErgoptiPlus.exe alias needs a detached signature of its own name');
+	for (const file of ['ErgoptiPlus.exe', 'ErgoptiPlus.exe.sig', 'Ergoptia.exe', 'Ergoptia.exe.sig'])
+		if (windowsUpload !== null && !windowsUpload.includes(`static/ergopti_plus/windows/${file}\n`))
+			errors.push(`assets-windows must carry ${file}`);
+	const releaseYml = fs.readFileSync(path.join(root, '.github/workflows/ci-release.yml'), 'utf8');
+	if (!/\n {14}Ergoptia\.exe \\\n {14}ErgoptiPlus\.exe \\\n/.test(releaseYml))
+		errors.push('the release preflight must require Ergoptia.exe and its ErgoptiPlus.exe alias');
+	if (!releaseYml.includes('for asset in Ergoptia.exe.sig ErgoptiPlus.exe.sig '))
+		errors.push('the release preflight must require the signatures of both Windows names');
+}
 if (
 	!(
 		packageWindowsSteps.indexOf('Download the authenticated compiler toolchain') >= 0 &&
 		packageWindowsSteps.indexOf('Download the authenticated compiler toolchain') <
-			packageWindowsSteps.indexOf('Compile ErgoptiPlus.ahk')
+			packageWindowsSteps.indexOf('Compile Ergoptia.ahk')
 	)
 ) {
 	errors.push(
@@ -207,7 +257,7 @@ if (
 // exit): its failure branch must end the step with a failing exit, or a
 // crashing exe only prints an error.
 const windowsSmokeStep = releaseStep(
-	'Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)',
+	'Smoke test compiled Ergoptia.exe (crash-on-launch guard)',
 	WINDOWS_BOX
 );
 if (windowsSmokeStep !== null) {
@@ -522,7 +572,7 @@ if (windowsSmokeStep !== null) {
 			(lines) =>
 				lines.filter(
 					(line) =>
-						!line.trimStart().startsWith('throw "ErgoptiPlus.exe did not complete native readiness')
+						!line.trimStart().startsWith('throw "Ergoptia.exe did not complete native readiness')
 				)
 		],
 		[
@@ -946,7 +996,7 @@ function compileStepProblems(stepBody) {
 		/if\s*\([^\n]*Test-Path\b[^\n]*\$out\b[^\n]*\.Length\s+-(?:eq\s+0|le\s+0|lt\s+1)[^\n]*\{[^}]*\bexit\s+[1-9]/
 	);
 	if (outputAt < 0) {
-		problems.push('a missing or empty ErgoptiPlus.exe must exit the step non-zero');
+		problems.push('a missing or empty Ergoptia.exe must exit the step non-zero');
 	} else if (exitAt >= 0 && outputAt < exitAt) {
 		problems.push('the output check must follow the exit-code check');
 	}
@@ -969,7 +1019,7 @@ function mutateCode(body, pattern, replacement) {
 	return lines.join('\n');
 }
 
-const compileStep = releaseStep('Compile ErgoptiPlus.ahk', WINDOWS_BOX);
+const compileStep = releaseStep('Compile Ergoptia.ahk', WINDOWS_BOX);
 if (compileStep !== null) {
 	const problems = compileStepProblems(compileStep);
 	for (const problem of problems) errors.push(`the Windows compile gate is unsafe: ${problem}`);
@@ -998,7 +1048,7 @@ if (compileStep !== null) {
 	}
 }
 
-const windowsSigningStep = releaseStep('Sign and verify ErgoptiPlus.exe', WINDOWS_BOX);
+const windowsSigningStep = releaseStep('Sign and verify Ergoptia.exe', WINDOWS_BOX);
 if (windowsSigningStep !== null) {
 	const body = windowsSigningStep;
 	for (const token of [
@@ -1043,7 +1093,7 @@ if (windowsSigningStep !== null) {
 		if (
 			!submit.includes('artifact-configuration-slug: ergoptiplus-exe') ||
 			!configuration.includes('"ergoptiplus-exe"') ||
-			!configuration.includes('<pe-file path="ErgoptiPlus.exe"')
+			!configuration.includes('<pe-file path="Ergoptia.exe"')
 		)
 			errors.push('the SignPath request must name the tracked ergoptiplus-exe configuration');
 		for (const token of [
@@ -1628,7 +1678,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		native_startup: {
 			nonce: 'c'.repeat(32),
 			pid: 42,
-			executable: 'C:\\private\\ErgoptiPlus.exe',
+			executable: 'C:\\private\\Ergoptia.exe',
 			launched_sha256: 'b'.repeat(64),
 			exit_code: 0,
 			log_files: 1,
@@ -1637,7 +1687,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 				schema_version: 1,
 				nonce: 'c'.repeat(32),
 				pid: 42,
-				executable: 'C:\\private\\ErgoptiPlus.exe',
+				executable: 'C:\\private\\Ergoptia.exe',
 				compiled: true,
 				build_commit: sha,
 				bundle_identity: '0.0.0-dev\n' + sha,
@@ -1711,7 +1761,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 					schema_version: 1,
 					nonce,
 					pid,
-					executable: 'C:\\private\\ErgoptiPlus.exe',
+					executable: 'C:\\private\\Ergoptia.exe',
 					compiled: true,
 					build_commit: sha,
 					bundle_identity: '0.0.0-dev\n' + sha,

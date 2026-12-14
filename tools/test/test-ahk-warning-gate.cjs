@@ -54,10 +54,7 @@ const runner = fs.readFileSync(
 	path.join(ROOT, 'static/ergopti_plus/windows/tests/run_all.ahk'),
 	'utf8'
 );
-const driver = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/windows/ErgoptiPlus.ahk'),
-	'utf8'
-);
+const driver = fs.readFileSync(path.join(ROOT, 'static/ergopti_plus/windows/Ergoptia.ahk'), 'utf8');
 const policy = (source) =>
 	source
 		.match(/^#Warn .*$/gm)

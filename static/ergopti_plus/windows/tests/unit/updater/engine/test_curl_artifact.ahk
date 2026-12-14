@@ -292,11 +292,11 @@ _ArtifactCurlProductionDispatchJoin() {
 		"the staging owner passes the same size into the real transport builder")
 	Tag := "v9.8.7"
 	Url := "https://github.com/" . UPDATER_GH_OWNER . "/" . UPDATER_GH_REPO
-		. "/releases/download/" . Tag . "/ErgoptiPlus.exe"
+		. "/releases/download/" . Tag . "/Ergoptia.exe"
 	Digest := "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-	ReleaseJson := '{"assets":[{"name":"ErgoptiPlus.exe","browser_download_url":"'
+	ReleaseJson := '{"assets":[{"name":"Ergoptia.exe","browser_download_url":"'
 		. Url . '","digest":"sha256:' . Digest . '","size":524288}]}'
-	Asset := _Updater_FindAsset(ReleaseJson, "ErgoptiPlus.exe", Tag)
+	Asset := _Updater_FindAsset(ReleaseJson, "Ergoptia.exe", Tag)
 	Assert(IsObject(Asset), "the actual parser accepts independently supplied release metadata")
 	AssertEqual(524288, Asset.Size, "the parser retains the independent byte bound")
 	Script := FileRead(_Updater_StagingWorkerPath(), "UTF-8")

@@ -30,7 +30,7 @@ The physical slots a user saved in `config.toml` (`physical_slots.ahk`) and thei
 ## Init pattern
 
 ```ahk
-; Included by ErgoptiPlus.ahk after onboarding
+; Included by Ergoptia.ahk after onboarding
 #Include modules/shortcuts/capslock.ahk
 ; …etc.
 ```

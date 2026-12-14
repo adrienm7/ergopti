@@ -28,7 +28,7 @@ global GLOBAL_DEFAULT_COLOR := ""
 ; so it can never drift behind a re-typed literal (rules 5.2 / 5.4). Starts empty
 ; and fails fast on a missing key. It is declared HERE, in the early-loaded config
 ; layer, because the tray "Delays" submenu reads it while building the menu at
-; startup (initMenu); the loader runs before that (ErgoptiPlus.ahk: the
+; startup (initMenu); the loader runs before that (Ergoptia.ahk: the
 ; HotstringsConfigLoadSharedDefaults call precedes the menu build), so the value
 ; is populated in time. The user's "dynamichotstrings" delay override takes priority.
 global DYN_HOTSTRINGS_DEFAULT_DELAY := ""

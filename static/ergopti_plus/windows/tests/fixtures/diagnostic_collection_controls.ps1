@@ -90,7 +90,7 @@ if ($Name -ceq 'progress.json' -and !(Test-Path -LiteralPath (Join-Path $taskRoo
   [IO.File]::WriteAllText($taskRunWorker,$taskSource,[Text.UTF8Encoding]::new($false))
  }
  $taskComponents=@(
-  @{id='driver';path=(Join-Path $Checkout 'static/ergopti_plus/windows/ErgoptiPlus.ahk')},
+  @{id='driver';path=(Join-Path $Checkout 'static/ergopti_plus/windows/Ergoptia.ahk')},
   @{id='runtime';path=$Runtime},
   @{id='native_owner';path=(Join-Path $Checkout 'static/ergopti_plus/windows/vendor/ergopti_nav_owner.dll')},
   @{id='native_manifest';path=(Join-Path $Checkout 'static/ergopti_plus/windows/vendor/ergopti_nav_owner.manifest.json')},

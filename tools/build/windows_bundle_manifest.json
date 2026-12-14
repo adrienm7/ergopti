@@ -1,5 +1,5 @@
 {
-	"$comment": "Single source of what the compiled ErgoptiPlus.exe embeds (tools/build/build_static_bundle.py resolves it; tools/test/test-windows-bundle-manifest.cjs proves every path the Windows sources and web pages read is shipped). Every file under an include source ships unless an exclude group matches its repository-relative path. Globs: ** spans directories, * and ? stay inside one path segment. First launch extracts every entry with Expand-Archive, whose cost grows with the file count, so a group that no Windows code reads stays out.",
+	"$comment": "Single source of what the compiled Ergoptia.exe embeds (tools/build/build_static_bundle.py resolves it; tools/test/test-windows-bundle-manifest.cjs proves every path the Windows sources and web pages read is shipped). Every file under an include source ships unless an exclude group matches its repository-relative path. Globs: ** spans directories, * and ? stay inside one path segment. First launch extracts every entry with Expand-Archive, whose cost grows with the file count, so a group that no Windows code reads stays out.",
 	"schema_version": 1,
 	"include": [
 		{

@@ -4,7 +4,7 @@
 ; MODULE: Feature-State Boot Smoke Harness
 ; DESCRIPTION:
 ; Runs the real configuration reader in a separate AutoHotkey process with the
-; same include order as ErgoptiPlus.ahk.  It deliberately does not use the
+; same include order as Ergoptia.ahk.  It deliberately does not use the
 ; test-runner stubs: a boot-time dependency or function-resolution failure must
 ; make this child process return a non-zero exit code.
 ; ============================================================================

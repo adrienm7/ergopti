@@ -8,7 +8,7 @@
  * sync/strip/watch scripts plus the pm2 install/uninstall-ahk-watcher.js pair). The
  * static/drivers -> static/ergopti_plus and scripts -> tools/dev reorg left
  * sync-private-ahk.js, watch-ahk.js and the watcher installers pointing at dead pre-reorg paths
- * (static/hotstrings/.local_ahk_path, static/drivers/autohotkey/ErgoptiPlus.ahk,
+ * (static/hotstrings/.local_ahk_path, static/drivers/autohotkey/Ergoptia.ahk,
  * scripts/*.js, the removed update-ahk-date.js, and the removed Python hotstrings
  * generator). The whole private-sync pipeline was therefore broken: every run
  * either no-op'd on a missing override or crashed on a missing script.
@@ -234,7 +234,7 @@ function testPrivateSyncEncoding() {
 			const directory = path.join(temporary, 'static', 'ergopti_plus', 'windows');
 			fs.mkdirSync(directory, { recursive: true });
 			const privateFile = path.join(temporary, 'private-input.ahk');
-			const publicFile = path.join(directory, 'ErgoptiPlus.ahk');
+			const publicFile = path.join(directory, 'Ergoptia.ahk');
 			fs.writeFileSync(privateFile, test.input);
 			fs.writeFileSync(path.join(directory, '.local_ahk_path'), privateFile);
 			if (test.existing !== undefined) fs.writeFileSync(publicFile, test.existing);

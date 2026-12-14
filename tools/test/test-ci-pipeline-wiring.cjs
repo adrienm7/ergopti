@@ -218,8 +218,8 @@ const LANE_JOB_NAMES = Object.freeze({
 	'test-ahk': ['unit', null],
 	'integration-ahk': ['integration', null],
 	'e2e-ahk': ['e2e', 'Engine E2E corpus'],
-	'package-windows': ['build', 'ErgoptiPlus.exe and layout installer'],
-	'launch-windows': ['install', 'Compiled ErgoptiPlus.exe'],
+	'package-windows': ['build', 'Ergoptia.exe and layout installer'],
+	'launch-windows': ['install', 'Compiled Ergoptia.exe'],
 	'windows-ok': ['verdict', 'All mandatory results'],
 	'test-linux': ['unit', null],
 	'integration-linux': ['integration', null],
@@ -846,14 +846,14 @@ const STEP_CONDITIONS = [
 		"steps.cache-ahk.outputs.cache-hit != 'true'"
 	],
 	[WINDOWS_BOX, 'e2e-ahk', 'Download E2E runtime', "steps.cache-ahk.outputs.cache-hit != 'true'"],
-	[WINDOWS_BOX, 'package-windows', 'Sign and verify ErgoptiPlus.exe', 'inputs.release'],
+	[WINDOWS_BOX, 'package-windows', 'Sign and verify Ergoptia.exe', 'inputs.release'],
 	// The antivirus surface record is kept whenever the AV gate wrote one, failed
 	// gate included: that record is what explains the failure.
 	[
 		WINDOWS_BOX,
 		'package-windows',
-		'Keep the ErgoptiPlus.exe antivirus surface record',
-		"${{ always() && hashFiles('ergoptiplus-av-surface.json') != '' }}"
+		'Keep the Ergoptia.exe antivirus surface record',
+		"${{ always() && hashFiles('ergoptia-av-surface.json') != '' }}"
 	],
 	// The detached update-asset signatures (_shared/updater/data/asset_signing.json)
 	// are made on release runs only, like the Authenticode signature above.
@@ -879,7 +879,7 @@ const STEP_CONDITIONS = [
 	[
 		WINDOWS_BOX,
 		'package-windows',
-		'Upload the unsigned ErgoptiPlus.exe for SignPath',
+		'Upload the unsigned Ergoptia.exe for SignPath',
 		SIGNPATH_STABLE_RELEASE
 	],
 	[WINDOWS_BOX, 'package-windows', 'Submit the SignPath signing request', SIGNPATH_STABLE_RELEASE],
@@ -5724,8 +5724,8 @@ for (const [what, rel, from, to] of [
 	[
 		'if: false on the Windows exe smoke',
 		WINDOWS_BOX,
-		'      - name: Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)\n',
-		'      - name: Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)\n        if: false\n'
+		'      - name: Smoke test compiled Ergoptia.exe (crash-on-launch guard)\n',
+		'      - name: Smoke test compiled Ergoptia.exe (crash-on-launch guard)\n        if: false\n'
 	],
 	[
 		'a harness condition outside test-linux',

@@ -147,7 +147,7 @@ InstallHotstringHooks()
 ; ============================
 ; ============================
 
-; Magic sentinel used by the engine (mirrors ErgoptiPlus.ahk).
+; Magic sentinel used by the engine (mirrors Ergoptia.ahk).
 global E2E_MAGIC_KEY := Chr(0x2605)  ; ★ U+2605
 
 ; Upper bound for a fired dispatch's deferred suppression release, in multiples

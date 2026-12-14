@@ -20,7 +20,7 @@
  * HOSTS AND IDENTIFIERS (PAR-83):
  * The same rule covers the other typed identifiers declared once in
  * _shared/core/text/data/identifiers.json: the external hosts (GitHub, Ollama, Hugging
- * Face), the bundle ids, the service labels and the ErgoptiPlus.ahk/.exe/.app
+ * Face), the bundle ids, the service labels and the Ergoptia.ahk/.exe/.app
  * names. Their code-line copies per file are held to
  * tools/lint/identifier-literal-baseline.json, which may only go down
  * (`--shrink` writes a lower count back). The Lua sites of macOS and Linux read

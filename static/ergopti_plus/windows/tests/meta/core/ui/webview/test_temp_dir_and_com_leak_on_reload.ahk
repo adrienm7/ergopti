@@ -19,7 +19,7 @@
 ; and KLWV_CloseAll iterates a Clone() so deleting entries mid-loop is safe.
 ;
 ; This is a meta-static test (scans source text) because keystats_webview.ahk
-; and ErgoptiPlus.ahk register top-level hooks/Guis and cannot be #Included by
+; and Ergoptia.ahk register top-level hooks/Guis and cannot be #Included by
 ; the headless runner. If the OnExit wiring of KLWV_CloseAll is removed, or
 ; KLWV_Close stops releasing the controller / deleting the udir, this fails.
 ; ==============================================================================
@@ -50,11 +50,11 @@ _WVRL_CloseAllWiredToOnExit() {
 	; registered via OnExit - Reload/ExitApp run ONLY OnExit callbacks, so this
 	; is the seam that releases the WebView2 controllers and unlocks the udirs.
 	Seg := _DriverFuncBody("Ergopti_OnShutdown")
-	Assert(Seg != "", "Ergopti_OnShutdown(reason, code) must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "Ergopti_OnShutdown(reason, code) must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "KLWV_CloseAll()") > 0,
 		"Ergopti_OnShutdown must call KLWV_CloseAll() - without it a Reload orphans the WebView2 host process and leaks its locked ergopti_webview2_* temp profile dir")
 	Assert(InStr(Src, "OnExit(Ergopti_OnShutdown, -1)") > 0,
-		"ErgoptiPlus.ahk must prepend Ergopti_OnShutdown to OnExit: a refusal must stop later logger teardown, while accepted shutdown still closes every WebView")
+		"Ergoptia.ahk must prepend Ergopti_OnShutdown to OnExit: a refusal must stop later logger teardown, while accepted shutdown still closes every WebView")
 }
 Test("keystats: KLWV_CloseAll runs on shutdown via OnExit (webview-temp-dir-and-com-leak-on-reload)", _WVRL_CloseAllWiredToOnExit)
 

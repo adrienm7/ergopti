@@ -14,7 +14,7 @@ $fixtureRoot = $Root
 if ($Ahk -cne $fixtureAhk -or $Root -cne $fixtureRoot) {
     throw 'The library import changed the native Reload fixture inputs.'
 }
-$entry = 'C:\private clone\ErgoptiPlus.ahk'
+$entry = 'C:\private clone\Ergoptia.ahk'
 foreach ($command in @(
     ('"C:\AutoHotkey64.exe" /ErrorStdOut "' + $entry + '"'),
     ('"C:\AutoHotkey64.exe" /restart /script "' + $entry + '"')
@@ -58,7 +58,7 @@ foreach ($mode in @('mismatch', 'query-failure', 'accepted')) {
     }
 }
 $interpreter = 'C:\private interpreter\AutoHotkey64.exe'
-$privateEntry = 'C:\private source secret\ErgoptiPlus.ahk'
+$privateEntry = 'C:\private source secret\Ergoptia.ahk'
 $exactCommand = '"' + $interpreter + '" /restart /script "' + $privateEntry + '"'
 foreach ($case in @(
     @{ native = $null; expected = @($false, $false, $false, $false, $false) },

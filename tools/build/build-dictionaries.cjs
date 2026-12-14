@@ -49,7 +49,7 @@ const CONSTANTS = path.join(DATA, 'constants.toml');
 const NEIGHBOURS = path.join(DATA, 'keyboard_neighbours.txt');
 const LAYOUT = path.join(ROOT, 'static', 'layouts', 'sources', 'ergopti.toml');
 const PHYSICAL_KEYS = path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical_keys.json');
-// The strings ErgoptiPlus.exe must not carry (tools/test/test-windows-exe-av-surface.cjs):
+// The strings Ergoptia.exe must not carry (tools/test/test-windows-exe-av-surface.cjs):
 // the Windows bundle embeds the dictionaries, so a word matching one of them
 // (French « keylogger ») is left out rather than flagged by an antivirus.
 const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'windows-exe-av-surface.json');

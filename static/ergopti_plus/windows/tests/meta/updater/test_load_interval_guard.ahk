@@ -13,7 +13,7 @@
 ; throws a TypeError — it does NOT silently coerce to 0. The old guard (raw==_
 ; or raw=="") caught empty/sentinel values but not a non-empty non-numeric one.
 ;
-; The call site at ErgoptiPlus.ahk:614 was also unguarded (no try), while the
+; The call site at Ergoptia.ahk:614 was also unguarded (no try), while the
 ; adjacent Updater_StartBackgroundChecks and Updater_InitTrayNotifyHandler calls
 ; were already wrapped in try. An uncaught throw at line 614 aborts the
 ; remainder of the auto-execute boot section, leaving the driver half-initialised.
@@ -98,12 +98,12 @@ _ULIG_CheckIsNumberGuard() {
 
 _ULIG_CheckCallSiteGuarded() {
 	Src := _DriverSourceConcat()
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	; (b) The call site must be wrapped in try so a residual exception does not
 	;     abort the boot sequence.
 	Assert(InStr(Src, "try Updater_LoadCheckInterval()"),
-		"Updater_LoadCheckInterval() call in ErgoptiPlus.ahk must be try-wrapped (HIGH-08 defense-in-depth)")
+		"Updater_LoadCheckInterval() call in Ergoptia.ahk must be try-wrapped (HIGH-08 defense-in-depth)")
 
 	; Bare unguarded call must not appear (outside of the function definition itself).
 	; We check that the try-wrapped form is present (already done above), which is
@@ -114,5 +114,5 @@ _ULIG_CheckCallSiteGuarded() {
 Test("meta fix-updater-load-interval: Updater_LoadCheckInterval rejects malformed cadence before Integer()",
 	_ULIG_CheckIsNumberGuard)
 
-Test("meta fix-updater-load-interval: Updater_LoadCheckInterval() call site in ErgoptiPlus.ahk is try-wrapped",
+Test("meta fix-updater-load-interval: Updater_LoadCheckInterval() call site in Ergoptia.ahk is try-wrapped",
 	_ULIG_CheckCallSiteGuarded)

@@ -2,7 +2,7 @@
 # adapters/ folder: "<ledger> <driver-relative path> <count>". calls:* count direct
 # DllCall, COM and file I/O lines; families:* count timer, binding, GUI and menu, process,
 # window and key-state lines. Trees: core (modules, infra, platform, core, settings, menu,
-# tray, ai, apps/engine), ui, entry (ErgoptiPlus.ahk). A file whose count differs from
+# tray, ai, apps/engine), ui, entry (Ergoptia.ahk). A file whose count differs from
 # its line fails: a rise is a regression, a fall lowers the line in the same change.
 # Never raise a line or add one; route the call through an adapters/ folder instead.
 # Measured 2026-11-22: calls 236 core, 125 ui, 7 entry (the former totals); families
@@ -93,7 +93,7 @@ calls:ui onboarding/ui/webview.ahk 3
 calls:ui metrics/ui/wpm/category_color.ahk 1
 calls:ui metrics/ui/wpm/gdiplus_ownership.ahk 32
 calls:ui metrics/ui/wpm/widget.ahk 1
-calls:entry ErgoptiPlus.ahk 7
+calls:entry Ergoptia.ahk 7
 families:core ai/engine/agent/action.ahk 3
 families:core ai/engine/api/common.ahk 1
 families:core ai/engine/api/remote.ahk 6
@@ -231,4 +231,4 @@ families:ui onboarding/ui/webview.ahk 9
 families:ui updater/ui/update_check.ahk 1
 families:ui metrics/ui/wpm/display.ahk 6
 families:ui metrics/ui/wpm/widget.ahk 2
-families:entry ErgoptiPlus.ahk 9
+families:entry Ergoptia.ahk 9

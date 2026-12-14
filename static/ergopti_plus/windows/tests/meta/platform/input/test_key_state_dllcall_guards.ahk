@@ -6,7 +6,7 @@
 ; KS_ResolveKeyboardLayout and KS_ScanScancodeForChar had no try/catch around their Win32 DllCall probes, unlike this file's own
 ; documented FAIL-SAFE contract (KS_IsDown/KS_IsUp: "An unknown key name or
 ; any AHK error yields 0/1, never propagates"). Called unguarded at boot
-; (ErgoptiPlus.ahk), an exception here would abort the entire boot sequence.
+; (Ergoptia.ahk), an exception here would abort the entire boot sequence.
 ;
 ; These probes are read-only Win32 keyboard-layout queries (no OS mutation,
 ; no network/installer/browser side effects), so they are exercised directly.

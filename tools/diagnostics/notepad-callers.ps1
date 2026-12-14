@@ -42,7 +42,7 @@ function New-OwnedRunner {
         if ($RelativeInclude -match '^(unit|meta|e2e)/') { continue }
         if ($RelativeInclude -match '[%<>]' -or $RelativeInclude.Contains("`r") -or $RelativeInclude.Contains("`n") -or $RelativeInclude.StartsWith('*')) { throw 'Unsupported dynamic/optional include in the canonical test graph.' }
         $IncludePath = [IO.Path]::GetFullPath((Join-Path $TestsRoot $RelativeInclude))
-        if ((!$IncludePath.StartsWith($WindowsRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) -and !$IncludePath.StartsWith($SharedModulesRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) -or [IO.Path]::GetExtension($IncludePath) -ine '.ahk' -or [IO.Path]::GetFileName($IncludePath) -ieq 'ErgoptiPlus.ahk') { throw 'The canonical include leaves the headless Windows/shared module graph.' }
+        if ((!$IncludePath.StartsWith($WindowsRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase) -and !$IncludePath.StartsWith($SharedModulesRoot + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) -or [IO.Path]::GetExtension($IncludePath) -ine '.ahk' -or [IO.Path]::GetFileName($IncludePath) -ieq 'Ergoptia.ahk') { throw 'The canonical include leaves the headless Windows/shared module graph.' }
         if (!(Test-Path -LiteralPath $IncludePath -PathType Leaf)) { throw ('Missing canonical dependency: ' + $IncludePath) }
         if (!$Includes.Contains($IncludePath)) { $Includes.Add($IncludePath) }
     }

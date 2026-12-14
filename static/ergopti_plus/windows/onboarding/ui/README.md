@@ -25,6 +25,6 @@ shown: the user is told so and a first run exits.
 ## Usage
 
 ```ahk
-; Called automatically by ErgoptiPlus.ahk boot when config is absent:
+; Called automatically by Ergoptia.ahk boot when config is absent:
 Onboarding_Run()
 ```

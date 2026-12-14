@@ -32,7 +32,7 @@ const FIXTURE_TAG = 'v0.0.0-smoke-fixture';
 const FIXTURE_ASSETS = Object.freeze([
 	'Ergopti_windows.exe',
 	'Ergopti_macOS.zip',
-	'ErgoptiPlus.exe',
+	'Ergoptia.exe',
 	'ErgoptiPlus.app.zip',
 	'ErgoptiPlus-x86_64.AppImage'
 ]);

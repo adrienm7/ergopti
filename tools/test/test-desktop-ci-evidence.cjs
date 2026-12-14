@@ -249,7 +249,7 @@ function karabinerSummary() {
 /** Returns the parent observation and the receipt from the exact compiled child. */
 function windowsStartup() {
 	const nonce = 'c'.repeat(32);
-	const executable = 'C:\\private\\ErgoptiPlus.exe';
+	const executable = 'C:\\private\\Ergoptia.exe';
 	return {
 		nonce,
 		pid: 42,
@@ -573,7 +573,7 @@ for (const platform of ['windows', 'macos']) {
 				['logged_errors', ['ERROR during boot']],
 				['nonce', 'd'.repeat(32)],
 				['pid', 43],
-				['executable', 'C:\\foreign\\ErgoptiPlus.exe'],
+				['executable', 'C:\\foreign\\Ergoptia.exe'],
 				['launched_sha256', 'd'.repeat(64)]
 			])
 				rejects((value) => {
@@ -589,7 +589,7 @@ for (const platform of ['windows', 'macos']) {
 				['logs_flushed', false],
 				['nonce', 'd'.repeat(32)],
 				['pid', 43],
-				['executable', 'C:\\foreign\\ErgoptiPlus.exe']
+				['executable', 'C:\\foreign\\Ergoptia.exe']
 			])
 				rejects((value) => {
 					value.evidence[0].native_startup.receipt[field] = replacement;
@@ -750,7 +750,7 @@ const startupEvidenceRoot = fs.mkdtempSync(
 const savedGithubSha = process.env.GITHUB_SHA;
 try {
 	process.env.GITHUB_SHA = 'a'.repeat(40);
-	const executable = path.join(startupEvidenceRoot, 'ErgoptiPlus.exe');
+	const executable = path.join(startupEvidenceRoot, 'Ergoptia.exe');
 	const bytes = 'owned packaged byte fixture';
 	fs.writeFileSync(executable, bytes);
 	const native = windowsStartup();
@@ -773,7 +773,7 @@ try {
 	foreignReceipt.receipt.executable = path.join(
 		startupEvidenceRoot,
 		'foreign sibling',
-		'ErgoptiPlus.exe'
+		'Ergoptia.exe'
 	);
 	publishObservation(foreignReceipt);
 	assert.throws(
@@ -786,7 +786,7 @@ try {
 		'a foreign same-basename receipt must publish no evidence'
 	);
 	const foreignPath = structuredClone(native);
-	foreignPath.executable = path.join(startupEvidenceRoot, 'another', 'ErgoptiPlus.exe');
+	foreignPath.executable = path.join(startupEvidenceRoot, 'another', 'Ergoptia.exe');
 	foreignPath.receipt.executable = foreignPath.executable;
 	publishObservation(foreignPath);
 	assert.throws(() => recordWindows(resultFile, executable, output), /not the launched executable/);
@@ -1297,10 +1297,10 @@ function checkCompiledUpgradeGate(body) {
 	assert.match(run, /\.\/tools\/test\/run-compiled-save-upgrade\.ps1/);
 	assert.match(
 		run,
-		/-Executable "\$env:RUNNER_TEMP\/package\/ergopti_plus\/windows\/ErgoptiPlus\.exe"/
+		/-Executable "\$env:RUNNER_TEMP\/package\/ergopti_plus\/windows\/Ergoptia\.exe"/
 	);
 	assert.match(run, /-StartupEvidence "\$env:RUNNER_TEMP\/evidence\.json"/);
-	assert.ok(body.indexOf('name: Smoke test compiled ErgoptiPlus.exe') < body.indexOf(step));
+	assert.ok(body.indexOf('name: Smoke test compiled Ergoptia.exe') < body.indexOf(step));
 	assert.ok(
 		body.indexOf(step) <
 			body.indexOf('name: Qualify programmable hotstrings in the actual compiled package')
@@ -1579,7 +1579,7 @@ for (const replacement of [
 		)
 	);
 assert.match(launch, /name: assets-windows/);
-assert.match(launch, /\$env:RUNNER_TEMP\\package\\ergopti_plus\\windows\\ErgoptiPlus\.exe/);
+assert.match(launch, /\$env:RUNNER_TEMP\\package\\ergopti_plus\\windows\\Ergoptia\.exe/);
 assert.doesNotMatch(launch, /build_static_bundle|Ahk2Exe/);
 const profile = "${{ inputs.release && 'release' || 'ci' }}";
 assert.ok(
@@ -1926,8 +1926,8 @@ for (const [from, to] of [
 			'the canonical image must be the same physical directory'
 		);
 		const packageBytes = 'independent canonical package fixture';
-		const canonicalPackage = path.join(canonical, 'ErgoptiPlus.exe');
-		const requestedPackage = path.join(alias, 'ErgoptiPlus.exe');
+		const canonicalPackage = path.join(canonical, 'Ergoptia.exe');
+		const requestedPackage = path.join(alias, 'Ergoptia.exe');
 		fs.writeFileSync(canonicalPackage, packageBytes);
 		const native = windowsStartup();
 		native.executable = canonicalPackage;
@@ -2063,7 +2063,7 @@ for (const [from, to] of [
 	const recipe = pipeline.runOf(
 		pipeline.step(
 			pipeline.job('launch-windows'),
-			'Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)'
+			'Smoke test compiled Ergoptia.exe (crash-on-launch guard)'
 		)
 	);
 	const actual = readCatalog(recipe);
@@ -3085,7 +3085,7 @@ console.log(
 	const oldSha = process.env.GITHUB_SHA;
 	try {
 		process.env.GITHUB_SHA = 'a'.repeat(40);
-		const executable = path.join(owned, 'ErgoptiPlus.exe');
+		const executable = path.join(owned, 'Ergoptia.exe');
 		fs.writeFileSync(executable, 'independent downloaded package bytes');
 		const digest = crypto.createHash('sha256').update(fs.readFileSync(executable)).digest('hex');
 		const native = windowsStartup();

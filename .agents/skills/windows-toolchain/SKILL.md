@@ -141,7 +141,7 @@ Two ways that do work:
 
 ```powershell
 # 1. Ahk2Exe — the reference, identical to CI. exit 0 = parsed, exit 17 = syntax error.
-& "C:\Program Files\AutoHotkey\Compiler\Ahk2Exe.exe" /in ErgoptiPlus.ahk /out "$env:TEMP\probe.exe"
+& "C:\Program Files\AutoHotkey\Compiler\Ahk2Exe.exe" /in Ergoptia.ahk /out "$env:TEMP\probe.exe"
 
 # 2. Parse-only harness for a file outside the entry's include graph: AHK parses the
 #    whole merged script before executing anything, so ExitApp(0) first is safe.
@@ -150,4 +150,4 @@ Two ways that do work:
 
 Before and after either, assert the only running `AutoHotkey64.exe` is the
 driver: `Get-CimInstance Win32_Process | ? { $_.Name -eq 'AutoHotkey64.exe' }`.
-Never point anything at `ErgoptiPlus.ahk` while the driver is running.
+Never point anything at `Ergoptia.ahk` while the driver is running.

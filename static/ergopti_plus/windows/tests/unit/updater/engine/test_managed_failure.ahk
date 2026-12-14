@@ -188,7 +188,7 @@ _UMF_TerminalOwnerFences() {
 		_UpdaterSwapOwner := 0
 		_UpdaterRecoveryPublishTarget := ""
 		Owner := _Updater_NewManagedFailureOwner({RawJson: "{}", Tag: "v1.0.0"},
-			Request, "https://github.com/adrienm7/ergopti/releases/download/v1.0.0/ErgoptiPlus.exe",
+			Request, "https://github.com/adrienm7/ergopti/releases/download/v1.0.0/Ergoptia.exe",
 			"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", 8123)
 		Owner["terminal"] := true
 		_UpdaterManagedFailureOwner := Owner

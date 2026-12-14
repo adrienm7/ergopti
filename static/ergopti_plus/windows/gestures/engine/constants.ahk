@@ -10,7 +10,7 @@
 ; FEATURES & RATIONALE:
 ; 1. Order independence. #Include executes a file's top-level statements at the
 ;    include POSITION, and gestures/engine/init.ahk is included ~300 lines
-;    after ErgoptiPlus.ahk calls Onboarding_Run(). Any consumer running during
+;    after Ergoptia.ahk calls Onboarding_Run(). Any consumer running during
 ;    the first-run wizard therefore saw GESTURE_SLOTS and GESTURE_SHORTCUT_LABELS
 ;    declared-but-unassigned. Function definitions have no such position: the
 ;    whole script is parsed before a single statement executes, so an accessor

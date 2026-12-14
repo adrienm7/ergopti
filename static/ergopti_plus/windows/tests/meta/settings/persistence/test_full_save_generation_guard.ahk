@@ -53,7 +53,7 @@ Test("config full save meta: owner spans collection and acknowledgement (config-
 	_CFGFM_OwnerSpansCollectionAndAcknowledgement)
 
 _CFGFM_BootRecordsGenerationBeforeWakeup() {
-	Entry := FileRead(A_ScriptDir . "\..\ErgoptiPlus.ahk", "UTF-8")
+	Entry := FileRead(A_ScriptDir . "\..\Ergoptia.ahk", "UTF-8")
 	QueuePos := InStr(Entry,
 		"_ConfigQueueFullSave(CONFIG_FULL_SAVE_BOOT_DELAY_MS, 0, false)")
 	Assert(QueuePos > 0,

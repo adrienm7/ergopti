@@ -466,7 +466,7 @@ ShellRunner_Spawn(Executable, Args, OnDone?, OnChunk?) {
 
 	; AHK v2 fat-arrow bodies must be a single expression — a multi-statement
 	; block after `=>` is a parse error that aborts tokenising the WHOLE
-	; compilation unit (ErgoptiPlus.ahk #Includes this adapter). Nested named
+	; compilation unit (Ergoptia.ahk #Includes this adapter). Nested named
 	; functions close over the enclosing locals the same way, so start()/
 	; terminate() are defined as ordinary nested functions instead.
 	_SR_HandleStart(*) {

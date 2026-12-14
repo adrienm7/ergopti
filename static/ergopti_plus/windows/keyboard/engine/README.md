@@ -29,7 +29,7 @@ Implements tap-vs-hold disambiguation for keys that have dual roles: a short pre
 ## Init pattern
 
 ```ahk
-; Included by ErgoptiPlus.ahk
+; Included by Ergoptia.ahk
 #Include keyboard/engine/keys/constants.ahk   ; must come first
 #Include keyboard/engine/keys/space.ahk
 #Include keyboard/engine/layers/nav_layer.ahk

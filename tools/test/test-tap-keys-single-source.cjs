@@ -32,7 +32,7 @@ const KEYS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'tap_keys.
 const MANIFEST = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
 const AHK_LOGIC = path.join(SP, 'windows', 'keyboard', 'engine', 'tap_keys.ahk');
 const AHK_HOTKEYS = path.join(SP, 'windows', 'shortcuts', 'engine', 'tap_keys.ahk');
-const AHK_ENTRY = path.join(SP, 'windows', 'ErgoptiPlus.ahk');
+const AHK_ENTRY = path.join(SP, 'windows', 'Ergoptia.ahk');
 const AHK_WIN = path.join(SP, 'windows', 'shortcuts', 'engine', 'win.ahk');
 const EN = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
 
@@ -127,7 +127,7 @@ const tapAt = entry.indexOf('#Include shortcuts/engine/tap_keys.ahk');
 const layoutAt = entry.indexOf('#Include layouts/engine/layout.ahk');
 check(
 	tapAt > 0 && layoutAt > tapAt,
-	'ErgoptiPlus.ahk must include shortcuts/engine/tap_keys.ahk before layouts/engine/layout.ahk'
+	'Ergoptia.ahk must include shortcuts/engine/tap_keys.ahk before layouts/engine/layout.ahk'
 );
 check(!/^SC029::/m.test(read(AHK_WIN)), 'shortcuts/engine/win.ahk must not bind SC029 itself');
 

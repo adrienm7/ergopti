@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Developer Driver Runner Tests
  * DESCRIPTION:
- * tools/dev/run-windows-dev.ps1 starts ErgoptiPlus.ahk from this clone with
+ * tools/dev/run-windows-dev.ps1 starts Ergoptia.ahk from this clone with
  * AutoHotkey v2 and names the clone in the shared developer variable, which
  * core/lifecycle/engine/dev_source.ahk checks. Actual PowerShell AST selection runs against real
  * private files on every host. Entry-body controls observe only process effects;
@@ -48,7 +48,7 @@ check('reads the developer variable from the shared identifiers', () => {
 	);
 });
 
-check("starts the clone's ErgoptiPlus.ahk with AutoHotkey v2 x64", () => {
+check("starts the clone's Ergoptia.ahk with AutoHotkey v2 x64", () => {
 	assert.match(source, /'static\\ergopti_plus\\windows'/);
 	assert.match(source, /Join-Path \$DriverDir \$Identifiers\.app\.ahk/);
 	assert.match(source, /AutoHotkey\\v2\\AutoHotkey64\.exe/);

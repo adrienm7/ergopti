@@ -1060,11 +1060,14 @@ _Updater_LoadRecoveryDescriptor(RecoveryPath) {
 		"Claim", ClaimPath)
 }
 
+; The swap worker of releases up to 1.1.x names its event ErgoptiPlus: the
+; update from such a release starts this build with that name, and rolls back
+; unless this build signals it.
 _Updater_ValidateBootReadyEventName(Name) {
 	if (Type(Name) != "String")
 		return ""
 	return RegExMatch(Name,
-		"^Local\\ErgoptiPlus\.Updater\.BootReady\.[0-9a-fA-F]{32}$")
+		"^Local\\Ergopti(?:a|Plus)\.Updater\.BootReady\.[0-9a-fA-F]{32}$")
 		? Name : ""
 }
 
@@ -2281,7 +2284,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		return false
 	}
 	StagingDir := AppFoldersRoot() . "updates"
-	NewExe := StagingDir . "\ErgoptiPlus_new.exe"
+	NewExe := StagingDir . "\Ergoptia_new.exe"
 	SwapScriptPath := StagingDir . "\swap_update.ps1"
 	CurrentExe := A_ScriptFullPath
 	; START precedes owner publication. A logger sink can pump Pause; that callback

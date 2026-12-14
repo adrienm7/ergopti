@@ -163,7 +163,7 @@ jobs:
               $text = Get-Content -LiteralPath $stdout -Raw
               Get-Content -LiteralPath $stdout | ForEach-Object { Write-Host $_ }
               Get-Content -LiteralPath $stderr | ForEach-Object { Write-Host $_ }
-              $receipt.positive_graph_receipt = $text -match '\[OK\] ErgoptiPlus\.ahk and its whole #Include graph compile\.'
+              $receipt.positive_graph_receipt = $text -match '\[OK\] Ergoptia\.ahk and its whole #Include graph compile\.'
               $receipt.skip_detected = $text -match '\[SKIP\]'
               if ($receipt.native_exit_code -ne 0 -or $receipt.skip_detected -or -not $receipt.positive_graph_receipt) { throw 'The complete production entry has no successful native parse receipt.' }
               $receipt.status = 'passed'

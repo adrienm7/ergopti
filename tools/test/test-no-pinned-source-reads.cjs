@@ -60,7 +60,7 @@ const TESTS_DIR = path.join(ROOT, 'static', 'ergopti_plus', 'windows', 'tests');
 //                     `modules|lib|ui`: `lib` has matched nothing since e97ddbd08
 //                     renamed every driver's lib/ to infra/, `adapters/` was never
 //                     listed although all three drivers have one, and the driver
-//                     entry point ErgoptiPlus.ahk is in no sub-tree at all so no
+//                     entry point Ergoptia.ahk is in no sub-tree at all so no
 //                     directory arm could reach it — exactly as init.lua was
 //                     invisible on macOS. 24 files and 145 literals had been
 //                     pinned the whole time. `platform` is listed ahead of Lot 3
@@ -111,7 +111,7 @@ const HELPER_RE = /_DriverSourceConcat|_DriverFuncBody|_DriverDirs?Concat/;
 // rename to infra/ and is kept only so a stray lib/ path cannot slip back in
 // unseen; `platform` is listed before it exists so Lot 3 cannot land unseen.
 const SOURCE_PATH_RE =
-	/["'][^"'\n]*(?:modules|lib|infra|ui|adapters|platform|core|settings|menu|tray|ai|apps|clipboard|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts|metrics|shortcuts|tap_hold|updater)[\\/][^"'\n]*\.ahk["']|["'][.\\/]*ErgoptiPlus\.ahk["']/i;
+	/["'][^"'\n]*(?:modules|lib|infra|ui|adapters|platform|core|settings|menu|tray|ai|apps|clipboard|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts|metrics|shortcuts|tap_hold|updater)[\\/][^"'\n]*\.ahk["']|["'][.\\/]*Ergoptia\.ahk["']/i;
 const SOURCE_PATH_RE_G = new RegExp(SOURCE_PATH_RE.source, 'gi');
 // A layout package carries its shortcut menu at shortcuts/menu.ahk, relative to
 // the package. Tests build such packages in temporary directories; the driver

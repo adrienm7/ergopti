@@ -529,7 +529,7 @@ _UIA_SelectionPollTick() {
 	; pre-ready window, where a Map-shape drift would throw into the fatal error net.
 	; Fails CLOSED on an unset phase. The previous form passed through when
 	; _DriverBootPhase was unset, which is the opposite of the guarantee the
-	; comment above states. Not reachable in production — ErgoptiPlus.ahk seeds
+	; comment above states. Not reachable in production — Ergoptia.ahk seeds
 	; the phase before any include — but the polarity should match the claim.
 	if (!IsSet(_DriverBootPhase) || _DriverBootPhase != "ready")
 		return

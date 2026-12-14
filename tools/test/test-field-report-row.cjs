@@ -92,7 +92,7 @@ check('each driver routes the row to its in-app run on its own field run session
 check('the Windows driver includes its report and the AHK suite runs its tests', () => {
 	assert(
 		/^#Include diagnostics\/ui\/field_check\/field_report\.ahk$/m.test(
-			readText('windows/ErgoptiPlus.ahk')
+			readText('windows/Ergoptia.ahk')
 		),
 		'the Windows driver includes its report'
 	);

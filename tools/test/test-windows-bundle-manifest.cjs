@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Bundle Completeness Gate
  * DESCRIPTION:
- * The compiled ErgoptiPlus.exe reads its data files from the zip that
+ * The compiled Ergoptia.exe reads its data files from the zip that
  * tools/build/build_static_bundle.py assembles from windows_bundle_manifest.json,
  * while a source run reads the checkout. A file the manifest leaves out therefore
  * breaks only the shipped exe, and no source-run test can see it. This gate asks
@@ -48,7 +48,7 @@ const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
 const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
 const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
 const DRIVER_REL = 'static/ergopti_plus/windows';
-const ENTRY_REL = `${DRIVER_REL}/ErgoptiPlus.ahk`;
+const ENTRY_REL = `${DRIVER_REL}/Ergoptia.ahk`;
 const VENDOR_REL = `${DRIVER_REL}/vendor`;
 const LAYOUT_DEFAULTS_REL = `${SHARED_REL}/layouts/data/defaults.json`;
 

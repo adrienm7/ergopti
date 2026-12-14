@@ -4,7 +4,7 @@
 ; MODULE: Personal Hotstring Single-Load Guard
 ; DESCRIPTION:
 ; Regression for the B1 boot double-load. Personal hotstrings were loaded twice
-; at startup: once by an inline forward loop in ErgoptiPlus.ahk (a pre-HSE
+; at startup: once by an inline forward loop in Ergoptia.ahk (a pre-HSE
 ; leftover at #InputLevel 0) and again inside RegisterAllHotstrings. Because
 ; personal hotstrings register through HSE (CreateHotstring -> HSE_Register), not
 ; AHK-native Hotstring(), the #InputLevel was inert — the inline loop only
@@ -31,7 +31,7 @@
 
 _MetaCheckPersonalLoadedOnce() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	BootFile := WindowsDir . "\ErgoptiPlus.ahk"
+	BootFile := WindowsDir . "\Ergoptia.ahk"
 
 	try {
 		Body := FileRead(BootFile)
@@ -40,7 +40,7 @@ _MetaCheckPersonalLoadedOnce() {
 	}
 
 	Assert(!InStr(Body, 'LoadHotstringsSection("personal"'),
-		"ErgoptiPlus.ahk must NOT load personal hotstrings inline — RegisterAllHotstrings "
+		"Ergoptia.ahk must NOT load personal hotstrings inline — RegisterAllHotstrings "
 		. "already loads them. A second inline load double-registers every personal spec "
 		. "into HSE and re-parses their TOML on each boot (the B1 double-load).")
 }

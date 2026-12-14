@@ -102,7 +102,7 @@ public static class WindowsLaunchChild
         var root = CanonicalExistingFile(OwnExecutable());
         var directory = Path.GetFullPath(args[1]);
         Directory.CreateDirectory(directory);
-        var expected = Path.Combine(directory, "independent long module name", "ErgoptiPlus.exe");
+        var expected = Path.Combine(directory, "independent long module name", "Ergoptia.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(expected));
         File.Copy(root, expected);
         // Resolve the caller's long root first; the child itself still derives
@@ -116,7 +116,7 @@ public static class WindowsLaunchChild
         Require(SamePhysicalFile(alias, expected), "The native short alias identifies another file.");
         Require(String.Equals(CanonicalExistingFile(alias), expected, StringComparison.OrdinalIgnoreCase),
             "The native alias does not resolve to the exact controlled module.");
-        var foreign = Path.Combine(directory, "foreign sibling", "ErgoptiPlus.exe");
+        var foreign = Path.Combine(directory, "foreign sibling", "Ergoptia.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(foreign));
         File.Copy(root, foreign);
         Require(!SamePhysicalFile(expected, foreign), "The foreign sibling must be physically independent.");
@@ -216,7 +216,7 @@ public static class WindowsLaunchChild
             { "logs_flushed", true }
         };
         if (scenario == "foreign-executable") {
-            var foreign = Path.Combine(root, "foreign sibling", "ErgoptiPlus.exe");
+            var foreign = Path.Combine(root, "foreign sibling", "Ergoptia.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(foreign));
             File.Copy(OwnExecutable(), foreign);
             Require(!SamePhysicalFile(OwnExecutable(), foreign), "The foreign receipt must identify another physical file.");

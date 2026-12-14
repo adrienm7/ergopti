@@ -93,7 +93,7 @@ function ahkBody(file, name) {
 // The files that read A_IsCompiled to choose launch mechanics, not to decide
 // what an installed build may do. Every product decision asks the owner.
 const WINDOWS_MECHANICS = {
-	'ErgoptiPlus.ahk': 'the compiled exe extracts and recovers its bundle',
+	'Ergoptia.ahk': 'the compiled exe extracts and recovers its bundle',
 	'core/lifecycle/engine/boot.ahk': 'where each launch mode keeps paths.toml',
 	'core/lifecycle/engine/bundle.ahk': 'only the exe carries an embedded bundle',
 	'settings/engine/publication/registry_cache.ahk':

@@ -1571,7 +1571,7 @@ hotpath_statistics_interval_ms = 60000
 # Accessibility grant. 2500 ms is 1.5 times the median. Windows and Linux count
 # from the process creation (Linux adds the load phase /proc gives to its
 # stages); macOS from its Lua VM's first lines, since Hammerspoon outlives a reload.
-# HS: core/logger/engine/boot_profiler.lua. LX: core/logger/engine/boot_profiler.lua. AHK: ErgoptiPlus.ahk.
+# HS: core/logger/engine/boot_profiler.lua. LX: core/logger/engine/boot_profiler.lua. AHK: Ergoptia.ahk.
 boot_total_ms = 2500
 
 # One driver reload, from its request to the next boot's completion. Measured

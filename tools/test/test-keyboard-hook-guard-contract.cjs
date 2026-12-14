@@ -136,7 +136,7 @@ check(
 	'a stall must be a [HotPath] line naming the profiler culprit'
 );
 
-const entry = stripAhkComments(read(path.join(WIN, 'ErgoptiPlus.ahk')));
+const entry = stripAhkComments(read(path.join(WIN, 'Ergoptia.ahk')));
 check(/^KeyboardHookGuard_Start\(\)/m.test(entry), 'boot must start the guard');
 check(
 	/#Include platform\/input\/keyboard_hook_guard\.ahk/.test(entry),

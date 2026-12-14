@@ -1266,7 +1266,7 @@ _GestureRestartBuildPsScript(ResultPath) {
 ; rendered popup.
 ; The slot data comes from the constants ACCESSORS, never from the GESTURE_SLOTS
 ; / GESTURE_SHORTCUT_LABELS globals. Those are top-level assignments in
-; gestures/engine/init.ahk, included ~300 lines after ErgoptiPlus.ahk calls
+; gestures/engine/init.ahk, included ~300 lines after Ergoptia.ahk calls
 ; Onboarding_Run(), so during the whole first-run wizard they were unset — and
 ; the IsSet() guard that used to wrap this loop turned that into a silently
 ; EMPTY tutorial: the panel told the user to type the shortcut shown next to

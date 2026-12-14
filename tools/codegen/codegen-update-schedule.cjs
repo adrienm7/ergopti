@@ -56,6 +56,7 @@ function ahkInt(value, name) {
 function emitAhk(defaults) {
 	const timing = defaults.timing;
 	const transfer = defaults.archive_transfer;
+	const former = defaults.former_name_migration.windows;
 	const presets = timing.check_interval_presets
 		.map(
 			(preset) =>
@@ -101,6 +102,20 @@ function emitAhk(defaults) {
 		'\treturn Map(\n' +
 		`\t\t"archive_idle_timeout_ms", ${ahkInt(transfer.archive_idle_timeout_ms, 'archive_idle_timeout_ms')},\n` +
 		`\t\t"archive_phase_timeout_ms", ${ahkInt(transfer.phase_timeout_ms.archive, 'phase_timeout_ms.archive')})\n` +
+		'}\n' +
+		'\n' +
+		'; The move of an install a 1.1.x update left under the former executable name\n' +
+		'; (core/lifecycle/engine/legacy_exe_rename.ahk), read before the logger starts.\n' +
+		'UpdateFormerNameData() {\n' +
+		'\treturn Map(\n' +
+		`\t\t"former_exe", ${ahkStr(former.former_exe)},\n` +
+		`\t\t"former_mutex", ${ahkStr(former.former_mutex)},\n` +
+		`\t\t"retire_env", ${ahkStr(former.retire_env)},\n` +
+		`\t\t"parent_env", ${ahkStr(former.parent_env)},\n` +
+		`\t\t"handoff_delay_ms", ${ahkInt(former.handoff_delay_ms, 'handoff_delay_ms')},\n` +
+		`\t\t"parent_wait_ms", ${ahkInt(former.parent_wait_ms, 'parent_wait_ms')},\n` +
+		`\t\t"delete_attempts", ${ahkInt(former.delete_attempts, 'delete_attempts')},\n` +
+		`\t\t"delete_retry_ms", ${ahkInt(former.delete_retry_ms, 'delete_retry_ms')})\n` +
 		'}\n'
 	);
 }

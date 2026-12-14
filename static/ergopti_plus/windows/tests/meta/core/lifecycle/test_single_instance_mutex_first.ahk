@@ -25,8 +25,8 @@
 _SIMF_EntryCode() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
 	Src := ""
-	try Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable for the single-instance meta-tests")
+	try Src := FileRead(WindowsDir . "\Ergoptia.ahk")
+	Assert(Src != "", "Ergoptia.ahk must be readable for the single-instance meta-tests")
 	return _StripFullLineComments(Src)
 }
 
@@ -36,9 +36,9 @@ _SIMF_MutexEstablishedBeforeHookAndPump() {
 	BundlePos := InStr(Code, "Bundle_Init()")
 	HookPos := InStr(Code, "HookDispatcher.Start()")
 
-	Assert(MutexPos > 0, "ErgoptiPlus.ahk must acquire a named single-owner mutex (CreateMutexW) at boot")
-	Assert(BundlePos > 0, "ErgoptiPlus.ahk must call Bundle_Init()")
-	Assert(HookPos > 0, "ErgoptiPlus.ahk must start the hook dispatcher (HookDispatcher.Start())")
+	Assert(MutexPos > 0, "Ergoptia.ahk must acquire a named single-owner mutex (CreateMutexW) at boot")
+	Assert(BundlePos > 0, "Ergoptia.ahk must call Bundle_Init()")
+	Assert(HookPos > 0, "Ergoptia.ahk must start the hook dispatcher (HookDispatcher.Start())")
 	Assert(MutexPos < BundlePos,
 		"the single-owner mutex must be acquired BEFORE Bundle_Init() (its RunWait pumps the first message loop), so exclusivity precedes the first message pump")
 	Assert(MutexPos < HookPos,

@@ -143,8 +143,8 @@ jobs:
           merge-multiple: true
 
       # upload-artifact stores each file below the deepest directory common to
-      # the paths its step lists, so ErgoptiPlus.exe arrives as
-      # ergopti_plus/windows/ErgoptiPlus.exe and Ergopti_xkb.zip as
+      # the paths its step lists, so Ergoptia.exe arrives as
+      # ergopti_plus/windows/Ergoptia.exe and Ergopti_xkb.zip as
       # xkb/Ergopti_xkb.zip. A release names each asset by its file name alone,
       # so every file is brought to the top here, and two files with one name
       # stop the release: GitHub would keep only one of them.
@@ -205,6 +205,7 @@ jobs:
           set -euo pipefail
           missing=0
           for asset in \
+              Ergoptia.exe \
               ErgoptiPlus.exe \
               Ergopti_windows.exe \
               Ergopti_windows_layout.zip \
@@ -241,7 +242,7 @@ jobs:
           # publish a release the updaters refuse or cannot check.
           signing=$(node tools/build/update-asset-signature.cjs expects-signatures)
           if [ "$signing" = "yes" ]; then
-              for asset in ErgoptiPlus.exe.sig "$LINUX_BUNDLE_ASSET.sig" Ergoptia-x86_64.AppImage.sig ergopti-plus-linux.tar.gz.sig ErgoptiPlus-x86_64.AppImage.sig; do
+              for asset in Ergoptia.exe.sig ErgoptiPlus.exe.sig "$LINUX_BUNDLE_ASSET.sig" Ergoptia-x86_64.AppImage.sig ergopti-plus-linux.tar.gz.sig ErgoptiPlus-x86_64.AppImage.sig; do
                   if [ ! -s "release-assets/$asset" ]; then
                       echo "::error::release-assets/$asset is missing or empty: the update signing policy expects signed assets."
                       missing=$((missing + 1))
@@ -630,12 +631,14 @@ jobs:
 
           | Asset | Description |
           |---|---|
-          | [ErgoptiPlus.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus.exe) | Compiled AutoHotkey executable (AHK v2 runtime bundled) |
+          | [Ergoptia.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia.exe) | Compiled AutoHotkey executable (AHK v2 runtime bundled) |
+          | [ErgoptiPlus.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus.exe) | The same file under its former name, for the automatic update of Ergopti+ 1.1.x and older; it renames itself to \`Ergoptia.exe\` on its first start |
 
           **Installation — app:**
-          1. Download \`ErgoptiPlus.exe\`.
+          1. Download \`Ergoptia.exe\`.
           2. Double-click to run. On first launch, resources are extracted to \`%LOCALAPPDATA%\Ergopti\`.
           3. Your personal configuration is stored in \`%LOCALAPPDATA%\Ergopti\config\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.
+          4. An installed Ergopti+ updates itself to Ergoptia: it moves to \`Ergoptia.exe\` in the same folder, its login and Send To shortcuts follow, and its configuration stays where it is.
 
           ---
 

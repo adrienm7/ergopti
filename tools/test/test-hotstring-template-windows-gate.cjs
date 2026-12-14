@@ -253,7 +253,7 @@ assert.match(preservation, /Value\["template"\] := TOML_Bool\(true\)/);
 assert.match(preservation, /Entry\["template"\] := Value\["template"\]\.Value/);
 assert.match(ahk('hotstrings/ui/personal_toml_editor_webview.ahk'), /entry \.= ",template:true"/);
 assert.match(
-	ahk('ErgoptiPlus.ahk'),
+	ahk('Ergoptia.ahk'),
 	/^#Include hotstrings\/engine\/template\/expansion\.ahk$/m,
 	'the driver includes the template engine and its executor'
 );

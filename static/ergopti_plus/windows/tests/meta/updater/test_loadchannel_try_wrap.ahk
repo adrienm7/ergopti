@@ -4,14 +4,14 @@
 ; MODULE: Updater_LoadChannel Boot Try-Wrap Meta Test
 ; DESCRIPTION:
 ; Regression guard: Updater_LoadChannel() was called bare at boot in
-; ErgoptiPlus.ahk, unlike its three siblings in the same boot-time block
+; Ergoptia.ahk, unlike its three siblings in the same boot-time block
 ; (Updater_LoadCheckInterval, Updater_StartBackgroundChecks,
 ; Updater_InitTrayNotifyHandler), all of which are try-wrapped. It reads the
 ; user's config.toml via IniCacheGet, which throws if a config section was
 ; parsed as anything other than a Map — an unguarded exception here would
 ; abort the entire boot sequence before hotstring registration.
 ;
-; SCOPE: source introspection of ErgoptiPlus.ahk's boot-time call site.
+; SCOPE: source introspection of Ergoptia.ahk's boot-time call site.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -28,14 +28,14 @@
 
 _MetaCheckUpdaterLoadChannelTryWrapped() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	BootFile := WindowsDir . "\ErgoptiPlus.ahk"
+	BootFile := WindowsDir . "\Ergoptia.ahk"
 
 	Body := ""
 	try Body := FileRead(BootFile)
-	Assert(Body != "", "ErgoptiPlus.ahk must be readable for the try-wrap meta-test")
+	Assert(Body != "", "Ergoptia.ahk must be readable for the try-wrap meta-test")
 
 	Pos := InStr(Body, "Updater_LoadChannel()")
-	Assert(Pos > 0, "ErgoptiPlus.ahk must call Updater_LoadChannel() at boot")
+	Assert(Pos > 0, "Ergoptia.ahk must call Updater_LoadChannel() at boot")
 
 	; The nearest preceding non-whitespace token before the call must be "try".
 	Before := Trim(SubStr(Body, Max(1, Pos - 10), Pos - Max(1, Pos - 10)))

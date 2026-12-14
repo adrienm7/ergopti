@@ -1,5 +1,5 @@
 // tools/test/test-windows-exe-av-surface.cjs
-// Fails when the ErgoptiPlus.exe antivirus-surface gate could let the v1.0.4
+// Fails when the Ergoptia.exe antivirus-surface gate could let the v1.0.4
 // class of verdict through: the PE resource reader must find the compiled
 // script and the bundle, a forbidden inline PowerShell P/Invoke stage or an
 // encoded-command stage must fail, a ceiling must not be exceeded, and the
@@ -478,7 +478,7 @@ try {
 const recordDir = fs.mkdtempSync(path.join(os.tmpdir(), 'av-surface-'));
 try {
 	const image = exe(CLEAN_SCRIPT + 'SendInput\n');
-	const exePath = path.join(recordDir, 'ErgoptiPlus.exe');
+	const exePath = path.join(recordDir, 'Ergoptia.exe');
 	const recordPath = path.join(recordDir, 'counts.json');
 	const sitesPath = path.join(recordDir, 'sites.json');
 	fs.writeFileSync(exePath, image);
@@ -522,13 +522,13 @@ assert.throws(
 
 // 11. The build stage runs the gate on the compiled exe between compile and sign.
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci-windows.yml'), 'utf8');
-const compile = workflow.indexOf('- name: Compile ErgoptiPlus.ahk');
-const gate = workflow.indexOf('- name: Check the ErgoptiPlus.exe antivirus surface');
-const sign = workflow.indexOf('- name: Sign and verify ErgoptiPlus.exe');
+const compile = workflow.indexOf('- name: Compile Ergoptia.ahk');
+const gate = workflow.indexOf('- name: Check the Ergoptia.exe antivirus surface');
+const sign = workflow.indexOf('- name: Sign and verify Ergoptia.exe');
 assert.ok(compile > 0 && gate > compile && sign > gate, 'the gate runs between compile and sign');
 const step = workflow.slice(gate, workflow.indexOf('- name:', gate + 1));
 assert.ok(
-	step.includes('node tools/ci/windows-exe-av-surface.cjs') && step.includes('ErgoptiPlus.exe'),
+	step.includes('node tools/ci/windows-exe-av-surface.cjs') && step.includes('Ergoptia.exe'),
 	'the gate step scans the compiled exe'
 );
 assert.ok(!/continue-on-error/.test(step), 'the gate step must be able to fail the build');
@@ -537,10 +537,10 @@ assert.ok(
 	'the gate step records the counts and prints the hash in the job summary'
 );
 assert.ok(
-	step.indexOf('--record') < step.indexOf('throw "ErgoptiPlus.exe exceeds'),
+	step.indexOf('--record') < step.indexOf('throw "Ergoptia.exe exceeds'),
 	'the record is written before a failing gate throws'
 );
-const keep = workflow.indexOf('- name: Keep the ErgoptiPlus.exe antivirus surface record');
+const keep = workflow.indexOf('- name: Keep the Ergoptia.exe antivirus surface record');
 assert.ok(
 	keep > gate && keep < sign && workflow.slice(keep, sign).includes('actions/upload-artifact@'),
 	'the record is uploaded with the build, before signing'
@@ -820,5 +820,5 @@ for (const [file, consumers] of [
 }
 
 console.log(
-	'[OK] ErgoptiPlus.exe antivirus surface: resources read, stages forbidden, ceilings held.'
+	'[OK] Ergoptia.exe antivirus surface: resources read, stages forbidden, ceilings held.'
 );

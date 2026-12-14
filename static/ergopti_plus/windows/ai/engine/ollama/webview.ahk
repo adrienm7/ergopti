@@ -742,7 +742,7 @@ class UpdateDownloadProgressWindow {
 		if OllamaWV_IsAlive()
 			return false
 		OllamaWV_Show("app_update", "", OnCancel)
-		OllamaWV_SetModel("ErgoptiPlus " . Tag)
+		OllamaWV_SetModel("Ergoptia " . Tag)
 		this.Epoch := _OllamaWV_Epoch
 		return true
 	}

@@ -7,7 +7,7 @@
 ;
 ; A personal-hotstring section created live via the editor's "Nouvelle section"
 ; button was never seeded into Features["hotstrings"]["personal"] — only the
-; boot-time pass (ErgoptiPlus.ahk) and the bulk enable/disable-all path
+; boot-time pass (Ergoptia.ahk) and the bulk enable/disable-all path
 ; (HS_TogglePersonalAllSections) called EnsurePersonalHotstringFeature. Reopening
 ; the tray menu and toggling the brand-new section's checkbox therefore called
 ; _HS_TryLiveToggleV2 -> WriteFeatureV2 on an unresolved v2 path: WriteFeatureV2

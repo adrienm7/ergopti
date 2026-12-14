@@ -1,5 +1,5 @@
 // tools/ci/windows-exe-version-info.cjs
-// Owns the version resource of ErgoptiPlus.exe. The identity fields come from
+// Owns the version resource of Ergoptia.exe. The identity fields come from
 // tools/lib/app-metadata.cjs, shared with the macOS and Linux packages, and
 // reach Ahk2Exe as the directives of the generated include
 // windows/_generated/exe_version_info.ahk; the version is the build's stamped

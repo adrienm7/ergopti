@@ -66,7 +66,7 @@ _USBP_SelectionIsPolledInBackground() {
 	Assert(InStr(Src, 'SetTimer(_UIA_SelectionPollTimer, TimingsGet("adapters", "uia_selection_poll_ms"))') > 0,
 		"UIA selection poll timer must be armed with a periodic interval")
 
-	Root := _USBP_ReadSource("ErgoptiPlus.ahk")
+	Root := _USBP_ReadSource("Ergoptia.ahk")
 	ReadyPos := InStr(Root, '_DriverBootPhase := "ready"')
 	WarmPos := InStr(Root, "SetTimer(UIASW_Start, -1)")
 	Assert(ReadyPos > 0 && WarmPos > ReadyPos,
@@ -78,7 +78,7 @@ _USBP_SelectionIsPolledInBackground() {
 	Assert(InStr(Entry, "vendor\UIA.ahk") > 0
 		&& InStr(Entry, "core\process\adapters\uia_worker.ahk") > 0
 		&& InStr(Entry, "#Include %A_ScriptDir%\uia_selection_worker.ahk") = 0
-		&& InStr(Entry, "ErgoptiPlus.ahk") = 0,
+		&& InStr(Entry, "Ergoptia.ahk") = 0,
 		"the source worker entry must contain only its UIA/protocol dependencies, never the resident controller or normal driver boot")
 }
 Test("layout: UIA selection is polled in background (uia-selection-blocks-keyboard-thread)", _USBP_SelectionIsPolledInBackground)

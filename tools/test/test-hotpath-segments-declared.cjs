@@ -223,14 +223,14 @@ const BOOT_STAMPS = [
 ];
 
 // The AI runtime's include graph (ai/graph.ahk) stamps inside the entry's span.
-const entry = ['ErgoptiPlus.ahk', 'ai/graph.ahk']
+const entry = ['Ergoptia.ahk', 'ai/graph.ahk']
 	.map((file) => fs.readFileSync(path.join(WIN, file), 'utf8'))
 	.join('\n');
 const stamped = [...entry.matchAll(/BootProfile_Stamp\(\s*"([^"]+)"/g)].map((m) => m[1]);
 
 if (stamped.length === 0) {
 	errors.push(
-		'parsed 0 BootProfile_Stamp call(s) from ErgoptiPlus.ahk — the parser drifted, and the boot ' +
+		'parsed 0 BootProfile_Stamp call(s) from Ergoptia.ahk — the parser drifted, and the boot ' +
 			'stamp check below would pass over nothing'
 	);
 }
@@ -244,9 +244,7 @@ for (const name of BOOT_STAMPS) {
 }
 for (const name of stamped) {
 	if (!BOOT_STAMPS.includes(name)) {
-		errors.push(
-			`ErgoptiPlus.ahk takes a boot stamp "${name}" that is not in the inventory — add it`
-		);
+		errors.push(`Ergoptia.ahk takes a boot stamp "${name}" that is not in the inventory — add it`);
 	}
 }
 

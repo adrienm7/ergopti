@@ -17,7 +17,7 @@ const { currentSchemaVersion } = require('./desktop-ci-evidence.cjs');
 
 /** Authored native-input data; no native process runs in these portable controls. */
 function healthyUpgrade(sha = 'a'.repeat(40), digest = 'b'.repeat(64)) {
-	const executable = 'C:\\private\\ErgoptiPlus.exe';
+	const executable = 'C:\\private\\Ergoptia.exe';
 	return {
 		schema_version: 1,
 		prior_install: {
@@ -207,7 +207,7 @@ function runContractCases(verifyStartup) {
 				l.full_save.pid = 999;
 			},
 			(l) => {
-				l.full_save.executable = 'C:\\foreign\\ErgoptiPlus.exe';
+				l.full_save.executable = 'C:\\foreign\\Ergoptia.exe';
 			},
 			(l) => {
 				l.full_save.compiled = false;

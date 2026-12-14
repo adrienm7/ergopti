@@ -40,22 +40,22 @@
 
 _THPS_CheckPriorityRaisedEarly() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	BootFile := WindowsDir . "\ErgoptiPlus.ahk"
+	BootFile := WindowsDir . "\Ergoptia.ahk"
 
 	Body := ""
 	try Body := FileRead(BootFile)
-	Assert(Body != "", "ErgoptiPlus.ahk must be readable for the priority-starvation meta-test")
+	Assert(Body != "", "Ergoptia.ahk must be readable for the priority-starvation meta-test")
 
 	; driver-baseline-priority-reverted-to-normal: the boost now goes through a
 	; shared named constant instead of a standalone literal, so both the
 	; declaration and the call site must be present.
 	Assert(InStr(Body, 'global DRIVER_BASELINE_PRIORITY_CLASS := "AboveNormal"') > 0,
-		'ErgoptiPlus.ahk must declare DRIVER_BASELINE_PRIORITY_CLASS := "AboveNormal" as the single source of '
+		'Ergoptia.ahk must declare DRIVER_BASELINE_PRIORITY_CLASS := "AboveNormal" as the single source of '
 		. 'truth for the driver baseline priority (driver-baseline-priority-reverted-to-normal)')
 
 	PriorityPos := InStr(Body, "ProcessSetPriority(DRIVER_BASELINE_PRIORITY_CLASS)")
 	Assert(PriorityPos > 0,
-		'ErgoptiPlus.ahk must call ProcessSetPriority(DRIVER_BASELINE_PRIORITY_CLASS) at boot so Windows schedules '
+		'Ergoptia.ahk must call ProcessSetPriority(DRIVER_BASELINE_PRIORITY_CLASS) at boot so Windows schedules '
 		. 'the keyboard-hook/hotstring-engine threads promptly even when another process saturates the CPU '
 		. '(hotpath-priority-starvation)')
 
@@ -67,7 +67,7 @@ _THPS_CheckPriorityRaisedEarly() {
 		. 'cannot abort driver boot (hotpath-priority-starvation)')
 
 	BundleInitPos := InStr(Body, "Bundle_Init()")
-	Assert(BundleInitPos > 0, "ErgoptiPlus.ahk must call Bundle_Init()")
+	Assert(BundleInitPos > 0, "Ergoptia.ahk must call Bundle_Init()")
 	Assert(PriorityPos < BundleInitPos,
 		'ProcessSetPriority("AboveNormal") must run BEFORE Bundle_Init() so the priority boost also '
 		. "covers Bundle_Init's own RunWait-based unzip step (hotpath-priority-starvation)")

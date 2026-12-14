@@ -8,7 +8,7 @@
 ; from the tray over the configuration in force.
 ;
 ; FEATURES & RATIONALE:
-; 1. First-Run Detection: Called by ErgoptiPlus.ahk before any feature is
+; 1. First-Run Detection: Called by Ergoptia.ahk before any feature is
 ;    activated — if ConfigurationFile does not exist, the wizard must run
 ;    before the script can operate.
 ; 2. One shared page: the WebView2 host shows the cross-driver page at

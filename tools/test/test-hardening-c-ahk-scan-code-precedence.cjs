@@ -47,7 +47,7 @@
  *    comments removed, and a floor on each count keeps the scan honest.
  *    #InputLevel, #HotIf and #UseHook are positional across #Include, so the
  *    context of each static label is read by walking the include graph of
- *    each script at the driver root (ErgoptiPlus.ahk) in parse order. A
+ *    each script at the driver root (Ergoptia.ahk) in parse order. A
  *    literal Hotkey() call runs under a HotIf context no source scan knows, so
  *    it counts as a hook hotkey.
  * 4. A self-check replays the pre-fix shapes (`Tab::` beside `SC00F::`, the

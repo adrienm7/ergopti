@@ -2,10 +2,10 @@
 
 /**
  * ==============================================================================
- * MODULE: ErgoptiPlus.exe Antivirus Surface Gate
+ * MODULE: Ergoptia.exe Antivirus Surface Gate
  * DESCRIPTION:
  * Reads the compiled script and the runtime bundle out of a built
- * ErgoptiPlus.exe and checks them against windows-exe-av-surface.json.
+ * Ergoptia.exe and checks them against windows-exe-av-surface.json.
  * Corporate proxies and antivirus engines read the same bytes: v1.0.4 was
  * blocked after an inline PowerShell P/Invoke clipboard stage reached the
  * plain-text compiled script. The gate keeps such stages out and stops the
@@ -496,7 +496,7 @@ function validatePolicy(policy) {
 }
 
 /**
- * Scans a built ErgoptiPlus.exe.
+ * Scans a built Ergoptia.exe.
  * @param {Buffer} image The executable bytes.
  * @param {object} [policy] The policy; defaults to the tracked JSON.
  * @param {object} [ledger] The site ledger; defaults to the tracked JSON.

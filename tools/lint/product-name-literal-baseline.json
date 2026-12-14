@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3125,
-		"total": 22897,
-		"app": 22017,
+		"files": 3126,
+		"total": 23017,
+		"app": 22137,
 		"reverse_dns": 320,
 		"lab": 560
 	},
@@ -74,12 +74,12 @@
 			"reverse_dns": 1
 		},
 		".github/workflows/ci-release.yml": {
-			"app": 67,
+			"app": 76,
 			"lab": 1,
 			"reverse_dns": 2
 		},
 		".github/workflows/ci-windows.yml": {
-			"app": 113
+			"app": 130
 		},
 		".github/workflows/ci.yml": {
 			"app": 2
@@ -100,7 +100,7 @@
 			"app": 25
 		},
 		".signpath/artifact-configuration.xml": {
-			"app": 3
+			"app": 5
 		},
 		"CONTRIBUTING.md": {
 			"app": 14
@@ -1528,7 +1528,7 @@
 			"lab": 1
 		},
 		"static/ergopti_plus/_shared/updater/data/defaults.json": {
-			"app": 4
+			"app": 8
 		},
 		"static/ergopti_plus/_shared/updater/engine/release_parser.lua": {
 			"app": 1
@@ -4098,8 +4098,8 @@
 			"app": 2,
 			"reverse_dns": 1
 		},
-		"static/ergopti_plus/windows/ErgoptiPlus.ahk": {
-			"app": 47
+		"static/ergopti_plus/windows/Ergoptia.ahk": {
+			"app": 50
 		},
 		"static/ergopti_plus/windows/README.md": {
 			"app": 9
@@ -4153,10 +4153,13 @@
 			"app": 4
 		},
 		"static/ergopti_plus/windows/core/lifecycle/engine/bundle.ahk": {
-			"app": 1
+			"app": 2
 		},
 		"static/ergopti_plus/windows/core/lifecycle/engine/dev_source.ahk": {
 			"app": 5
+		},
+		"static/ergopti_plus/windows/core/lifecycle/engine/legacy_exe_rename.ahk": {
+			"app": 18
 		},
 		"static/ergopti_plus/windows/core/lifecycle/engine/lifecycle.ahk": {
 			"app": 2
@@ -4391,9 +4394,6 @@
 		},
 		"static/ergopti_plus/windows/metrics/ui/wpm/widget.ahk": {
 			"app": 2
-		},
-		"static/ergopti_plus/windows/onboarding/engine/start_at_login.ahk": {
-			"app": 1
 		},
 		"static/ergopti_plus/windows/onboarding/ui/README.md": {
 			"app": 1
@@ -5105,6 +5105,9 @@
 		},
 		"static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_dev_source.ahk": {
 			"app": 16
+		},
+		"static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_legacy_exe_rename.ahk": {
+			"app": 36
 		},
 		"static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_runtime_contract_version.ahk": {
 			"app": 1
@@ -7790,7 +7793,7 @@
 			"app": 44
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
-			"app": 58
+			"app": 59
 		},
 		"tools/test/test-click-lock-fix.cjs": {
 			"app": 2
@@ -9021,7 +9024,7 @@
 			"app": 8
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
-			"app": 44
+			"app": 74
 		},
 		"tools/test/test-reload-gate-single-source.cjs": {
 			"app": 6

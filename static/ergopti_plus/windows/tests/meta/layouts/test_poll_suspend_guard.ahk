@@ -43,7 +43,7 @@ _LPSG_ReadSource(RelPath) {
 _LPSG_LayoutPollHasSuspendGuard() {
 	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("CheckKeyboardLayoutChange")
-	Assert(Seg != "", "CheckKeyboardLayoutChange must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "CheckKeyboardLayoutChange must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "A_IsSuspended") > 0,
 		"CheckKeyboardLayoutChange must check A_IsSuspended — Reload() clears pause state; a layout switch while paused would silently unpause the driver")
 }

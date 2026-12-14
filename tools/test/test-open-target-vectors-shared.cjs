@@ -262,10 +262,10 @@ check(
 	/^#Include \.\.\/shortcuts\/engine\/open_target\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include ../shortcuts/engine/open_target.ahk'
 );
-const ahkEntry = read(path.join(SP, 'windows', 'ErgoptiPlus.ahk'));
+const ahkEntry = read(path.join(SP, 'windows', 'Ergoptia.ahk'));
 check(
 	/^#Include shortcuts\/engine\/open_target\.ahk$/m.test(ahkEntry),
-	'ErgoptiPlus.ahk must #Include shortcuts/engine/open_target.ahk'
+	'Ergoptia.ahk must #Include shortcuts/engine/open_target.ahk'
 );
 
 if (errors.length > 0) {

@@ -36,13 +36,13 @@
 ; =====================================
 
 _MetaCheckBootDeferredTasks() {
-	; Locate ErgoptiPlus.ahk relative to the tests/ directory.
+	; Locate Ergoptia.ahk relative to the tests/ directory.
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	BootFile := WindowsDir . "\ErgoptiPlus.ahk"
+	BootFile := WindowsDir . "\Ergoptia.ahk"
 
 	Body := ""
 	try Body := FileRead(BootFile)
-	Assert(Body != "", "ErgoptiPlus.ahk must be readable for the deferred-tasks meta-test")
+	Assert(Body != "", "Ergoptia.ahk must be readable for the deferred-tasks meta-test")
 
 	; Locate the executable ready log rather than its earlier explanatory comments.
 	; The exact call also keeps a future comment edit from moving this boundary.
@@ -50,7 +50,7 @@ _MetaCheckBootDeferredTasks() {
 		. Chr(34) . "Driver fully initialised"
 	ReadyPos := InStr(Body, ReadyMarker)
 	Assert(ReadyPos > 0,
-		"ErgoptiPlus.ahk must execute the 'Driver fully initialised' ready log")
+		"Ergoptia.ahk must execute the 'Driver fully initialised' ready log")
 
 	; The emoji/symbol hotstrings reserve their rank during the synchronous
 	; registration and register their rows in slices only once ready: a slice
@@ -59,7 +59,7 @@ _MetaCheckBootDeferredTasks() {
 	PrefixIndexPos := InStr(Body, "TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)")
 	SlicesPos := InStr(Body, "HSE_DeferredRegistrationStart()")
 	Assert(HotstringsPos > 0,
-		"ErgoptiPlus.ahk must register the hotstrings synchronously at boot")
+		"Ergoptia.ahk must register the hotstrings synchronously at boot")
 	; Maintainer decision, 4 December 2026: the trigger index (near-miss analytics,
 	; never expansion or the preview row) is built once ready.
 	Assert(PrefixIndexPos > ReadyPos,
@@ -78,7 +78,7 @@ _MetaCheckBootDeferredTasks() {
 		"SetTimer(WPMWidget_BootShow",
 		"SetTimer(BuildLanguageMenuDeferred" ] {
 		Pos := InStr(Body, Probe)
-		Assert(Pos > 0, "ErgoptiPlus.ahk must arm '" . Probe . "...' at boot")
+		Assert(Pos > 0, "Ergoptia.ahk must arm '" . Probe . "...' at boot")
 		Assert(Pos > ReadyPos,
 			"'" . Probe . "...' must be armed AFTER 'Driver fully initialised' "
 			. "(arm at offset " . Pos . ", ready at " . ReadyPos . ") so the deferred "
@@ -95,7 +95,7 @@ _MetaCheckBootDeferredTasks() {
 		"KL_IngestStart()",
 		"TimerArmOneShotMs(DictionaryLayer_BootStart, 1)" ] {
 		Pos := InStr(Body, Probe)
-		Assert(Pos > 0, "ErgoptiPlus.ahk must call '" . Probe . "' at boot")
+		Assert(Pos > 0, "Ergoptia.ahk must call '" . Probe . "' at boot")
 		Assert(Pos > ReadyPos,
 			"'" . Probe . "' must run after 'Driver fully initialised' (call at offset "
 			. Pos . ", ready at " . ReadyPos . "): it serves no keystroke and no tray row")

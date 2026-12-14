@@ -151,6 +151,11 @@ StartupFolderEnabled(Folder, Command, ApprovalFn := _StartupReadApproval) {
 	return Enabled
 }
 
+; The name of the shortcut this driver creates: its executable's, as a .lnk.
+StartupLinkName() {
+	return RegExReplace(Identifiers.App.EXE, "i)\.exe$", ".lnk")
+}
+
 ; Enabling does not duplicate manual links. Disabling checks each acquired
 ; command again before removing it, then verifies that no owned links remain.
 SetStartupFolder(Enabled, Folder, Command) {
@@ -158,7 +163,7 @@ SetStartupFolder(Enabled, Folder, Command) {
 	if Enabled {
 		if Owned.Length
 			return true
-		return SetStartupShortcut(true, Folder . "\ErgoptiPlus.lnk", Command["target"],
+		return SetStartupShortcut(true, Folder . "\" . StartupLinkName(), Command["target"],
 			Command["arguments"], Command["directory"])
 	}
 	for Receipt in Owned {
@@ -172,7 +177,9 @@ SetStartupFolder(Enabled, Folder, Command) {
 }
 
 ; Windows may suppress a valid shortcut in Settings > Apps > Startup. Unknown
-; binary states are not guessed and this code never writes StartupApproved.
+; binary states are not guessed and the toggle never writes StartupApproved:
+; only the move from the former shortcut name carries an existing value over
+; (core/lifecycle/engine/legacy_exe_rename.ahk).
 StartupApprovalEnabled(Value) {
 	if Value == ""
 		return true

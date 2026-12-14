@@ -141,7 +141,7 @@ Test("updater swap: failed restore launches a capability-owned supervised recove
 
 _USBR_RecoveryBootLeaseAndPauseHandoff() {
 	WindowsDir := RegExReplace(A_ScriptDir, "\\tests$")
-	Entry := FileRead(WindowsDir . "\ErgoptiPlus.ahk", "UTF-8")
+	Entry := FileRead(WindowsDir . "\Ergoptia.ahk", "UTF-8")
 	DescriptorPos := InStr(Entry, "_Updater_LoadRecoveryDescriptor")
 	StaleExitPos := InStr(Entry, "ExitApp(0)", , DescriptorPos)
 	MutexPos := InStr(Entry, "DRIVER_MUTEX_NAME", , StaleExitPos)

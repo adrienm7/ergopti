@@ -47,7 +47,7 @@ _TDL_Contract() {
 ; Reads the driver entry point as text.
 _TDL_EntrySource() {
 	global _DriverDir
-	return FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8")
+	return FileRead(_DriverDir . "\Ergoptia.ahk", "UTF-8")
 }
 
 

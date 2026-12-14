@@ -37,7 +37,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
-const ENTRY = path.join(WINDOWS, 'ErgoptiPlus.ahk');
+const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 const GRAPH = path.join(WINDOWS, 'ai', 'graph.ahk');
 const PORT = path.join(WINDOWS, 'ai', 'graph_off.ahk');
 const VARIANT_DIR = path.join(WINDOWS, '_generated', 'ai_off');

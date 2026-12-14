@@ -39,7 +39,7 @@ _DMCFIO_ReadSource(RelPath) {
 _DMCFIO_PrescanRunsOutsideCritical() {
 	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("BuildTrayMenuDeferred")
-	Assert(Seg != "", "BuildTrayMenuDeferred() must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "BuildTrayMenuDeferred() must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "_HS_PreScanPersonal()") > 0,
 		"BuildTrayMenuDeferred must warm the personal-hotstrings cache before staging the menu")
 	Assert(InStr(Seg, 'Critical("On")') = 0,

@@ -206,7 +206,7 @@ check('the Windows driver implements the protocol from the declarations', () => 
 	assert(reasons.length >= 3, `found only ${reasons.length} refusal literals`);
 	for (const reason of reasons)
 		assert(protocol.reasons.includes(reason), `undeclared reason ${reason}`);
-	const main = fs.readFileSync(path.join(ROOT, WINDOWS, 'ErgoptiPlus.ahk'), 'utf8');
+	const main = fs.readFileSync(path.join(ROOT, WINDOWS, 'Ergoptia.ahk'), 'utf8');
 	const devBlock = main.match(
 		/if \(DevSource_Root\(\) != ""\) \{\n([\s\S]*?)\n\t\}\n\} catch as _DevSourceErr/
 	);

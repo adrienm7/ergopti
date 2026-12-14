@@ -137,7 +137,7 @@ function checkNativeEntry(source) {
 		'#Include unit/diagnostics/adapters/test_console_window.ahk',
 		'#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 	]);
-	assert.doesNotMatch(code, /#Include .*run_all\.ahk|#Include .*ErgoptiPlus\.ahk/);
+	assert.doesNotMatch(code, /#Include .*run_all\.ahk|#Include .*Ergoptia\.ahk/);
 	assert.match(code, /Arguments\[1\] != "--interactive"/);
 	assert.match(code, /Arguments\[2\] != "--only"/);
 	assert.match(code, /Arguments\[3\] != "native-console-capture"/);

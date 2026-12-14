@@ -40,7 +40,7 @@
 ; the ID stays stable across the two calls.
 ;
 ; DEPENDENCIES: ``A_MaxThreads`` should already be bumped well above the
-; default 10 in ErgoptiPlus.ahk so the retry SetTimer can actually find a
+; default 10 in Ergoptia.ahk so the retry SetTimer can actually find a
 ; free slot to run on (otherwise the bypass itself would get dropped).
 ;
 ; ─────────────────────────────────────────────────────────────────────────────

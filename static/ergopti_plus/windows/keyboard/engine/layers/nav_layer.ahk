@@ -23,7 +23,7 @@
 ; Raise the per-interval hotkey limit once at load time so rapid wheel events
 ; never trigger the "too many hotkeys" warning before the first WheelUp/Down
 ; fires. Single-sourced from keyboard/engine/layers/nav_layer_helpers.ahk (loaded earlier, see
-; ErgoptiPlus.ahk's #Include order) so ActivateLayer/DisableLayer restore
+; Ergoptia.ahk's #Include order) so ActivateLayer/DisableLayer restore
 ; this exact same ceiling instead of drifting to a different hardcoded number.
 A_MaxHotkeysPerInterval := NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL
 

@@ -125,7 +125,7 @@ check('each driver routes the row to its check', () => {
 
 check('the Windows file is included by the driver and by the suite', () => {
 	assert.match(
-		read('windows', 'ErgoptiPlus.ahk'),
+		read('windows', 'Ergoptia.ahk'),
 		/^#Include diagnostics\/ui\/field_check\/network_check\.ahk$/m
 	);
 	assert.match(

@@ -298,7 +298,7 @@ _THM_LoaderReadsANewerFileAsItIs() {
 Test("tap-hold migration: a newer file is read as it is", _THM_LoaderReadsANewerFileAsItIs)
 
 _THM_BootMigratesBeforeTheLoader() {
-	Source := FSReadUtf8Exact(A_ScriptDir . "\..\ErgoptiPlus.ahk")
+	Source := FSReadUtf8Exact(A_ScriptDir . "\..\Ergoptia.ahk")
 	Migrate := InStr(Source, "`nTapHoldMigrateFile(")
 	Load := InStr(Source, "`nglobal TapHold := LoadTapHoldToml(")
 	AssertTrue(Migrate > 0 && Load > 0 && Migrate < Load, "the boot migrates tap_hold.toml before the loader reads it")

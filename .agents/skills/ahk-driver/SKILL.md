@@ -46,9 +46,9 @@ covered 30 leaf reads).
 
 ## `IsSet()` before dereferencing a pre-pump global
 
-Globals seeded in `ErgoptiPlus.ahk`'s pre-pump block do not exist yet during
+Globals seeded in `Ergoptia.ahk`'s pre-pump block do not exist yet during
 early boot, and **never exist at all under the headless test harness**, which
-loads `lib/` and `adapters/` but not `ErgoptiPlus.ahk`.
+loads `lib/` and `adapters/` but not `Ergoptia.ahk`.
 
 ```ahk
 if !IsSet(Features)

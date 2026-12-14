@@ -14,7 +14,7 @@
 ; the rest of the session.
 ;
 ; The fix introduces a single named constant, DRIVER_BASELINE_PRIORITY_CLASS,
-; declared once in ErgoptiPlus.ahk and referenced by the boot-time boost AND
+; declared once in Ergoptia.ahk and referenced by the boot-time boost AND
 ; every restore site, so there is exactly one place that decides what "back to
 ; baseline" means.
 ; ==============================================================================
@@ -35,7 +35,7 @@ _PBSS_ConstantDeclaredOnce() {
 	Needle := 'global DRIVER_BASELINE_PRIORITY_CLASS := "AboveNormal"'
 	FirstIdx := InStr(Src, Needle)
 	Assert(FirstIdx > 0,
-		"ErgoptiPlus.ahk must declare `global DRIVER_BASELINE_PRIORITY_CLASS := " . Chr(34) . "AboveNormal" . Chr(34) . "` as the single source of truth for the driver's baseline process priority")
+		"Ergoptia.ahk must declare `global DRIVER_BASELINE_PRIORITY_CLASS := " . Chr(34) . "AboveNormal" . Chr(34) . "` as the single source of truth for the driver's baseline process priority")
 	SecondIdx := InStr(Src, Needle, , FirstIdx + 1)
 	Assert(SecondIdx = 0,
 		"DRIVER_BASELINE_PRIORITY_CLASS must be declared exactly ONCE — a second declaration would defeat the single-source-of-truth fix for driver-baseline-priority-reverted-to-normal")
@@ -103,6 +103,6 @@ Test("meta priority-baseline: LLM_Menu_Init's defensive reset uses DRIVER_BASELI
 _PBSS_BootBoostUsesConstant() {
 	Src := _DriverSourceConcat()
 	Assert(InStr(Src, "try ProcessSetPriority(DRIVER_BASELINE_PRIORITY_CLASS)") > 0,
-		"ErgoptiPlus.ahk's boot-time priority boost must go through DRIVER_BASELINE_PRIORITY_CLASS instead of a separate hardcoded " . Chr(34) . "AboveNormal" . Chr(34) . " literal — single source of truth")
+		"Ergoptia.ahk's boot-time priority boost must go through DRIVER_BASELINE_PRIORITY_CLASS instead of a separate hardcoded " . Chr(34) . "AboveNormal" . Chr(34) . " literal — single source of truth")
 }
-Test("meta priority-baseline: ErgoptiPlus.ahk's boot boost uses DRIVER_BASELINE_PRIORITY_CLASS", _PBSS_BootBoostUsesConstant)
+Test("meta priority-baseline: Ergoptia.ahk's boot boost uses DRIVER_BASELINE_PRIORITY_CLASS", _PBSS_BootBoostUsesConstant)

@@ -739,7 +739,7 @@
 		},
 		{
 			"id": "exe_details",
-			"title": "Exe details of a CI-built ErgoptiPlus.exe",
+			"title": "Exe details of a CI-built Ergoptia.exe",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
 		},

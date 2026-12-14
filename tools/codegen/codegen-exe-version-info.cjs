@@ -5,11 +5,11 @@
  * MODULE: Windows Exe Version Resource Codegen
  * DESCRIPTION:
  * Writes static/ergopti_plus/windows/_generated/exe_version_info.ahk, the
- * Ahk2Exe directives that give ErgoptiPlus.exe its product name, publisher,
+ * Ahk2Exe directives that give Ergoptia.exe its product name, publisher,
  * description, copyright and links (file Properties > Details).
  *
  * WHY THIS EXISTS:
- * The directives were typed in ErgoptiPlus.ahk, so the exe's copyright, the
+ * The directives were typed in Ergoptia.ahk, so the exe's copyright, the
  * macOS Info.plist and the Linux packages each spelled their own notice. The
  * values now come from tools/lib/app-metadata.cjs through
  * tools/ci/windows-exe-version-info.cjs, which the CI check of the compiled

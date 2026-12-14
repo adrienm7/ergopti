@@ -3,7 +3,7 @@
 
 Test_HotstringsReadyMeansCompleteRegistryAndPreview() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Main := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
+	Main := FileRead(WindowsDir . "\Ergoptia.ahk")
 	RegisterAt := InStr(Main, "RegisterAllHotstrings(true, true)")
 	ReceiptAt := InStr(Main, '_BootHotstringsReceipt := RegisterAllHotstrings(true, true)')
 	GuardAt := InStr(Main, 'if !(_BootHotstringsReceipt is Map) || !_BootHotstringsReceipt.Get("committed", false)', false, ReceiptAt)

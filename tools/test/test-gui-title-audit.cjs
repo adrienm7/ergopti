@@ -187,7 +187,7 @@ const folderOwnerSources = Object.fromEntries(
 		adapter: 'core/ui/adapters/native_folder_picker.ahk',
 		infra: 'core/ui/engine/native_folder_picker.ahk',
 		dialogs: 'core/ui/engine/native_dialogs.ahk',
-		entry: 'ErgoptiPlus.ahk',
+		entry: 'Ergoptia.ahk',
 		runner: 'tests/run_all.ahk'
 	}).map(([name, relative]) => [
 		name,

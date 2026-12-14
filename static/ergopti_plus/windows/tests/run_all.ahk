@@ -17,7 +17,7 @@
 ;    at top level and would prevent the runner from exiting cleanly. The
 ;    behaviour exposed by modules (layer / shortcuts / hotstrings) is tested
 ;    through the infra/ helpers it shares with production.
-; 3. AHK v2 directives at the top mirror those in ErgoptiPlus.ahk so that
+; 3. AHK v2 directives at the top mirror those in Ergoptia.ahk so that
 ;    parser quirks (#Warn VarUnset, encoding) are identical between test
 ;    runs and production startup.
 ; ==============================================================================
@@ -27,7 +27,7 @@
 SetWorkingDir(A_ScriptDir)
 #Warn All, StdOut
 #Warn VarUnset, Off
-; Same policy as ErgoptiPlus.ahk: #Warn covers the whole compilation unit and
+; Same policy as Ergoptia.ahk: #Warn covers the whole compilation unit and
 ; the vendored UIA.ahk shadows globals on purpose. Every other warning class
 ; stays on and fails the CI compiler-warning gate.
 #Warn LocalSameAsGlobal, Off
@@ -167,7 +167,7 @@ OnError(_FatalErrorHandler)
 #Include ../core/logger/engine/wall_clock.ahk
 #Include ../diagnostics/engine/field_run/field_run.ahk
 ; Compiled-mode bundle bootstrapper — included this early (matching its real
-; position right after app_state.ahk in ErgoptiPlus.ahk) so its functions are
+; position right after app_state.ahk in Ergoptia.ahk) so its functions are
 ; actually exercised by meta/core/lifecycle/engine/test_bundle_resolve_dir_local_appdata.ahk instead
 ; of only being scanned as raw text. Bundle_Init() itself is never called here
 ; (A_IsCompiled is false in the test runner, and it would ExitApp on failure
@@ -179,6 +179,7 @@ OnError(_FatalErrorHandler)
 #Include ../tray/adapters/startup_click.ahk
 #Include ../tray/adapters/startup_commands.ahk
 #Include ../core/lifecycle/engine/reload/single_instance_gate.ahk
+#Include ../core/lifecycle/engine/legacy_exe_rename.ahk
 #Include ../ai/ui/menu/build_coordinator.ahk
 #Include ../_generated/window_titles.ahk
 #Include ../core/ui/engine/native_dialogs.ahk
@@ -335,7 +336,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../layouts/engine/keylayout/catalogue.ahk
 #Include ../layouts/engine/keylayout/extension.ahk
 ; Pure layout-poll quiescence decision (no OS deps, no top-level hotkeys) —
-; exercised by meta/layouts/test_quiescence.ahk and consumed by ErgoptiPlus.ahk.
+; exercised by meta/layouts/test_quiescence.ahk and consumed by Ergoptia.ahk.
 #Include ../layouts/engine/registry/poll_helper.ahk
 #Include ../layouts/engine/registry/watch.ahk
 #Include ../layouts/engine/emulation/pause_layout_switch.ahk
@@ -732,6 +733,7 @@ InstallSendNoOps()
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_source_run.ahk
 #Include unit/core/lifecycle/engine/test_start_at_login.ahk
 #Include unit/core/lifecycle/engine/test_start_at_login_other_source.ahk
+#Include unit/core/lifecycle/engine/test_legacy_exe_rename.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
 #Include unit/updater/engine/test_channel_registry.ahk
@@ -1284,7 +1286,7 @@ _LogBootProgress("gestures + test included")
 
 ; Keystats sub-modules — pure-logic subsets included here to test category
 ; lookup, character classification, and burst helpers without OS hooks or I/O.
-; sqlite3.ahk needs _VendorDir (set by ErgoptiPlus.ahk at runtime); stub it
+; sqlite3.ahk needs _VendorDir (set by Ergoptia.ahk at runtime); stub it
 ; here so the class static initialiser does not crash the test runner.
 _LogBootProgress("loading keystats modules")
 global _VendorDir := A_ScriptDir . "\..\vendor"

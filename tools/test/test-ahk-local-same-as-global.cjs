@@ -44,7 +44,7 @@ const BASE = path.join(ROOT, 'static', 'ergopti_plus');
 const WINDOWS = path.join(BASE, 'windows');
 const TESTS = path.join(WINDOWS, 'tests');
 // The resident entry declares "#Warn LocalSameAsGlobal, Off"; no child includes it.
-const ENTRY = path.join(WINDOWS, 'ErgoptiPlus.ahk');
+const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 
 let failures = 0;
 function check(condition, message) {

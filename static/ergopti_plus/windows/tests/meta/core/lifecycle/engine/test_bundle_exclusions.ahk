@@ -13,7 +13,7 @@
 ; 1. personal_shortcuts.ahk is excluded wherever it appears. At runtime
 ;    EnsurePersonalShortcutsFile() writes the stub to
 ;    %LOCALAPPDATA%\Ergopti\_generated\ — the bundle copy is never loaded via
-;    #Include (ErgoptiPlus.ahk resolves it from %LOCALAPPDATA%), so shipping it
+;    #Include (Ergoptia.ahk resolves it from %LOCALAPPDATA%), so shipping it
 ;    only adds a stale hardcoded path with no benefit.
 ; 2. paths.toml is excluded the same way. The file contains a machine-specific
 ;    ConfigDirPath override and lives under %LOCALAPPDATA%\Ergopti\ at runtime — a

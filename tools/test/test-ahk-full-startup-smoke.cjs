@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Full AutoHotkey Startup Smoke
  * DESCRIPTION:
- * Executes the real ErgoptiPlus.ahk auto-execute path in a separate process,
+ * Executes the real Ergoptia.ahk auto-execute path in a separate process,
  * with a unique wrapper identity and isolated configuration directory. The
  * driver exits itself only after publishing ready, so any load-order/runtime
  * startup exception becomes this test's non-zero child exit.
@@ -47,7 +47,7 @@ const AppDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
-const ENTRY = path.join(WINDOWS, 'ErgoptiPlus.ahk');
+const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 // The smoke tree mirrors %LOCALAPPDATA%: its logs are <tree>\<logs.windows segments>.
 const SMOKE_LOGS = AppDirs.segments('logs.windows', 'windows');
 const CORPUS = path.join(
@@ -973,7 +973,7 @@ async function main() {
 		// generated code. Its identity cannot replace the maintainer's live driver.
 		fs.writeFileSync(
 			wrapper,
-			'\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _StartupSmokeReceipts\n_DriverStartupSmokeInspectShell := _StartupSmokeShellReceipt\n_DriverStartupSmokeInspectAdmission := _StartupSmokeAdmissionReceipt\n_DriverStartupSmokeInspectBootstrap := _StartupSmokeEarlyClick\n#Include ErgoptiPlus.ahk\n' +
+			'\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _StartupSmokeReceipts\n_DriverStartupSmokeInspectShell := _StartupSmokeShellReceipt\n_DriverStartupSmokeInspectAdmission := _StartupSmokeAdmissionReceipt\n_DriverStartupSmokeInspectBootstrap := _StartupSmokeEarlyClick\n#Include Ergoptia.ahk\n' +
 				'_StartupSmokeEarlyClick(*) {\n\tglobal _TrayStartupClick\n\t_TrayStartupClick.PopupFn := (*) => SetTimer(_StartupSmokePumpReceipt, -1)\n\tPostMessage(0x404, 0, 0x205, , A_ScriptHwnd)\n}\n' +
 				'_StartupSmokePumpReceipt(*) {\n\tglobal _TrayStartupClick, _DriverReady\n\tif !_TrayStartupClick.Pending || (IsSet(_DriverReady) && _DriverReady) || _TrayStartupClick.MenuLoopOpen\n\t\tthrow Error("the retained probe must leave bootstrap and timers running")\n\tFileAppend("pumped", EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\startup-pump.txt", "UTF-8")\n}\n' +
 				'_StartupSmokeReceipts(*) {\n\tif EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_READ_ONLY") != "1"\n\t\t_StartupSmokeFullSaveReceipt()\n\t_StartupSmokeConfigTypesReceipt()\n\t_ScriptChordSmokeReceipt()\n\t_LayoutExtensionSmokeReceipt()\n\t_StartupSmokeOpenTray(A_TrayMenu.Handle, Map())\n\tif EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_AI_OFF") == "1"\n\t\t_StartupSmokeAiOffMenus()\n}\n' +

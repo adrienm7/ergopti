@@ -6,7 +6,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { scriptTokens, stripComments } = require('./script-source.cjs');
 const projection = require('./codegen-startup-tray.cjs');
 const keys = Object.freeze({
-	entry: 'windows/ErgoptiPlus.ahk',
+	entry: 'windows/Ergoptia.ahk',
 	bootstrap: 'windows/tray/bootstrap.ahk',
 	adapter: 'windows/tray/adapters/menu.ahk',
 	dispatcher: 'windows/menu/engine/dispatcher.ahk',

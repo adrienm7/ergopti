@@ -13,8 +13,8 @@
 return {
 	app = {
 		name = "ErgoptiPlus",
-		ahk = "ErgoptiPlus.ahk",
-		exe = "ErgoptiPlus.exe",
+		ahk = "Ergoptia.ahk",
+		exe = "Ergoptia.exe",
 		bundle = "ErgoptiPlus.app",
 		display_name = "Ergoptia",
 	},

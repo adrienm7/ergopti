@@ -61,7 +61,7 @@ const samples = [
 	'README.md',
 	'package.json',
 	'tools/test/verify-change.cjs',
-	'static/ergopti_plus/windows/ErgoptiPlus.ahk'
+	'static/ergopti_plus/windows/Ergoptia.ahk'
 ];
 const result = spawnSync('git', ['check-attr', 'eol', '--', ...samples], {
 	cwd: ROOT,

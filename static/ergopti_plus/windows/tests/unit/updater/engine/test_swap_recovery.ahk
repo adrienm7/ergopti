@@ -312,7 +312,7 @@ _USTX_RollbackKeepsOnlyLatestFailedBuild() {
 	TestId := DllCall("GetCurrentProcessId", "UInt") . "_" . A_TickCount
 		. "_failed_" . ++_USTX_TransactionCounter
 	TestDir := A_Temp . "\ergopti_updater_swap_test_" . TestId
-	CurrentExe := TestDir . "\ErgoptiPlus.exe"
+	CurrentExe := TestDir . "\Ergoptia.exe"
 	Older := CurrentExe . ".aaaa.failed.exe"
 	Latest := CurrentExe . ".bbbb.failed.exe"
 	Unrelated := CurrentExe . ".cccc.recovery.exe"

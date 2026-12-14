@@ -350,7 +350,7 @@ GestureSysQuitRefusal(Active, OwnPid) {
 	if !IsObject(Active)
 		return "there is no active window"
 	if (Active.Pid = OwnPid)
-		return "it is ErgoptiPlus itself (use its Quit command)"
+		return "it is Ergoptia itself (use its Quit command)"
 	if GESTURE_SYS_SHELL_CLASSES.Has(Active.Class)
 		return "it is the Windows shell"
 	return ""
@@ -438,7 +438,7 @@ GestureSysForceQuitTarget(Active, Sys) {
 	if !AppPid
 		return { Pid: 0, Refusal: "the packaged app behind its frame could not be found" }
 	if (AppPid = Sys.OwnPid())
-		return { Pid: 0, Refusal: "it is ErgoptiPlus itself (use its Quit command)" }
+		return { Pid: 0, Refusal: "it is Ergoptia itself (use its Quit command)" }
 	if (AppPid = Sys.ShellPid())
 		return { Pid: 0, Refusal: "its process also runs the desktop and the taskbar" }
 	return { Pid: AppPid, Refusal: "" }

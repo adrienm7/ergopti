@@ -4,7 +4,7 @@
 ; MODULE: Developer Source Mode Tests (Windows)
 ; DESCRIPTION:
 ; A developer run (tools/dev/run-windows-dev.ps1) names the clone root, a
-; double-clicked ErgoptiPlus.ahk in a clone derives it, and either reloads the
+; double-clicked Ergoptia.ahk in a clone derives it, and either reloads the
 ; driver once a saved .ahk settles. These tests pin the exact-root resolution,
 ; the derived root of a Git checkout only, that the variable wins, that a
 ; compiled build ignores both, that test and generated files never reload, and
@@ -36,7 +36,7 @@ _DST_Tree() {
 	Root := A_Temp . "\ergopti_dev_source_" . A_TickCount . "_" . Random(1, 1000000)
 	for Folder in ["\infra", "\tests\unit", "\_generated"]
 		DirCreate(Root . Folder)
-	for File in ["\infra\a.ahk", "\tests\unit\b.ahk", "\_generated\c.ahk", "\ErgoptiPlus.ahk"]
+	for File in ["\infra\a.ahk", "\tests\unit\b.ahk", "\_generated\c.ahk", "\Ergoptia.ahk"]
 		FileAppend("; source`n", Root . File, "UTF-8")
 	return Root
 }

@@ -14,7 +14,7 @@
 ;    capitalisation — a data-corruption class bug. The guard returns immediately
 ;    when A_IsSuspended is true, so the InputHook is never started.
 ;
-; 2. Ergopti_OnSuspendEnter() (ErgoptiPlus.ahk) must reset OneShotShiftEnabled
+; 2. Ergopti_OnSuspendEnter() (Ergoptia.ahk) must reset OneShotShiftEnabled
 ;    to False. A shift may have been armed (OneShotShiftEnabled := True) in the
 ;    same event-loop tick that triggers the suspend transition. Without the
 ;    explicit reset, the enabled flag lingers across the pause and applies an
@@ -73,7 +73,7 @@ _OSSG_SuspendEnterResetsOneShotShift() {
 	; the start of the next top-level function so inner braces do not confuse the
 	; simple text scan.
 	FuncPos := InStr(Src, "Ergopti_OnSuspendEnter() {")
-	Assert(FuncPos > 0, "Ergopti_OnSuspendEnter must exist in ErgoptiPlus.ahk")
+	Assert(FuncPos > 0, "Ergopti_OnSuspendEnter must exist in Ergoptia.ahk")
 	Tail := SubStr(Src, FuncPos)
 	NextFunc := InStr(Tail, "`nErgopti_On")
 	Segment := (NextFunc > 0) ? SubStr(Tail, 1, NextFunc) : Tail

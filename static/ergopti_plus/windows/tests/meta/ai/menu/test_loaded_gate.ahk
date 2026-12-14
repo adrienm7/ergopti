@@ -26,7 +26,7 @@
 ;       feature snapshot, without mutating live Features.
 ;
 ; SCOPE: source introspection of ui/menu/menu_llm.ahk, ai/ui/menu/init.ahk,
-;        and ErgoptiPlus.ahk.
+;        and Ergoptia.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -96,7 +96,7 @@ _LTLG_CheckInitSetsFlag() {
 
 _LTLG_CheckSaveConfigGated() {
 	Src := _DriverSourceConcat()
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	Body := _DriverFuncBody("_ConfigCollectFullSaveUpdates")
 	Assert(Body != "", "the full-save collector must be present in the driver source")

@@ -119,7 +119,7 @@ module.exports = function checkWindowsStartupLogRuntime() {
 	const recipe = pipeline.runOf(
 		pipeline.step(
 			pipeline.job('launch-windows'),
-			'Smoke test compiled ErgoptiPlus.exe (crash-on-launch guard)'
+			'Smoke test compiled Ergoptia.exe (crash-on-launch guard)'
 		)
 	);
 	const functions = [

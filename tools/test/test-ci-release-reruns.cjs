@@ -1309,6 +1309,7 @@ function preflight(
 	// each update asset's detached signature: the lanes sign them, so do these.
 	const signed = updateSigningExpected()
 		? [
+				`Ergoptia.exe.sig`,
 				`ErgoptiPlus.exe.sig`,
 				`${LINUX_BUNDLE}.sig`,
 				`Ergoptia-x86_64.AppImage.sig`,
@@ -1465,11 +1466,11 @@ check('two downloaded assets with one name stop the release', () => {
 	const assets = path.join(runner, 'release-assets');
 	fs.rmSync(assets, { recursive: true, force: true });
 	fs.mkdirSync(path.join(assets, 'windows'), { recursive: true });
-	fs.writeFileSync(path.join(assets, 'ErgoptiPlus.exe'), 'one\n');
-	fs.writeFileSync(path.join(assets, 'windows', 'ErgoptiPlus.exe'), 'two\n');
+	fs.writeFileSync(path.join(assets, 'Ergoptia.exe'), 'one\n');
+	fs.writeFileSync(path.join(assets, 'windows', 'Ergoptia.exe'), 'two\n');
 	const result = runScript(flattenScript, runner, {});
 	assert.equal(result.status, 1, result.stdout + result.stderr);
-	assert.match(result.stdout, /::error::two downloaded assets are named ErgoptiPlus\.exe/);
+	assert.match(result.stdout, /::error::two downloaded assets are named Ergoptia\.exe/);
 });
 
 check('a missing asset stops the release before anything is created', () => {
@@ -1828,7 +1829,7 @@ check(
 			const refused = createRelease('true', {
 				fastPrerelease,
 				mode: 'permanent-loss',
-				missing: 'ErgoptiPlus.exe'
+				missing: 'Ergoptia.exe'
 			});
 			assert.notEqual(
 				refused.status,
@@ -2576,7 +2577,7 @@ check(
 		const assets = path.join(work, 'release-assets');
 		fs.mkdirSync(assets, { recursive: true });
 		const bytes = Buffer.from('owned unsigned publication fixture');
-		fs.writeFileSync(path.join(assets, 'ErgoptiPlus.exe'), bytes);
+		fs.writeFileSync(path.join(assets, 'Ergoptia.exe'), bytes);
 		const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
 		// Built from the admissible record: the shipped exception may be retired.
 		const evidence = signing.receipt(context, sha, sha, hash, new Date(), signing.EXCEPTION_RECORD);
@@ -2615,7 +2616,7 @@ check(
 			false,
 			'signed preference refusal cannot reach publication'
 		);
-		fs.writeFileSync(path.join(assets, 'ErgoptiPlus.exe'), 'tampered bytes');
+		fs.writeFileSync(path.join(assets, 'Ergoptia.exe'), 'tampered bytes');
 		const tampered = runScript(script, work, unsignedEnv);
 		assert.notEqual(tampered.status, 0);
 		assert.match(tampered.stderr, /not admitted/);

@@ -41,7 +41,7 @@
 # %LOCALAPPDATA%\Ergopti\paths.toml and %LOCALAPPDATA%\Ergopti\config).
 #
 # The machine facts: every Ergopti instance (the compiled driver, an
-# interpreter running an ErgoptiPlus.ahk, any other AutoHotkey script) at the
+# interpreter running an Ergoptia.ahk, any other AutoHotkey script) at the
 # start, before the run, every few seconds during it and at the end (a second
 # driver is said at once and first in the analysis), the other remappers
 # (PowerToys Keyboard Manager, kanata, a Scancode Map, a keyboard filter
@@ -636,7 +636,7 @@ function Format-Fact([string]$Type, [string[]]$Pairs) {
 
 # The Ergopti instances of one phase (start, before_run, sample, end): the
 # compiled driver, an interpreter running this clone's or another copy's
-# ErgoptiPlus.ahk, and every other AutoHotkey script (another remapper). A
+# Ergoptia.ahk, and every other AutoHotkey script (another remapper). A
 # second driver (an installed one beside a developer run) or a restart is on
 # record. The command lines are matched, never printed; a script is named by
 # its file name only. A sample skips the signature check, which costs a call.

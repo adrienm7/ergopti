@@ -74,7 +74,7 @@ async function runWorker(scratch, holdMs) {
 		runtime: '2.0.0',
 		contract_path: CONTRACT,
 		components: [
-			{ id: 'driver', path: path.join(DRIVER_ROOT, 'windows', 'ErgoptiPlus.ahk') },
+			{ id: 'driver', path: path.join(DRIVER_ROOT, 'windows', 'Ergoptia.ahk') },
 			{ id: 'runtime', path: process.execPath },
 			{ id: 'native_owner', path: path.join(vendor, 'ergopti_nav_owner.dll') },
 			{ id: 'native_manifest', path: path.join(vendor, 'ergopti_nav_owner.manifest.json') },

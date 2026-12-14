@@ -1,5 +1,5 @@
 // tools/test/test-windows-exe-version-info.cjs
-// Fails when ErgoptiPlus.exe would ship without its own version resource: the
+// Fails when Ergoptia.exe would ship without its own version resource: the
 // identity directives must be generated from tools/lib/app-metadata.cjs and not
 // the AutoHotkey defaults, the copyright must end at the stamped build year,
 // the version must be derived from the stamped BUNDLE_VERSION, and the build
@@ -94,7 +94,7 @@ for (const [property, value] of Object.entries(identity))
 	assert.ok(!/autohotkey/i.test(value), `${property} must not be an AutoHotkey default: ${value}`);
 assert.equal(
 	identity.OriginalFilename,
-	'ErgoptiPlus.exe',
+	'Ergoptia.exe',
 	'the original file name is the shipped asset'
 );
 const license = read('LICENSE');
@@ -153,9 +153,9 @@ assert.ok(!include.includes('__BUNDLE_BUILD_YEAR__'), 'the stamp step must not r
 
 // 3. The build stage checks the compiled exe after compiling and before signing.
 const workflow = read('.github/workflows/ci-windows.yml');
-const compile = workflow.indexOf('- name: Compile ErgoptiPlus.ahk');
-const verify = workflow.indexOf('- name: Verify the ErgoptiPlus.exe version resource');
-const sign = workflow.indexOf('- name: Sign and verify ErgoptiPlus.exe');
+const compile = workflow.indexOf('- name: Compile Ergoptia.ahk');
+const verify = workflow.indexOf('- name: Verify the Ergoptia.exe version resource');
+const sign = workflow.indexOf('- name: Sign and verify Ergoptia.exe');
 assert.ok(
 	compile > 0 && verify > compile && sign > verify,
 	'the version check runs between compile and sign'
@@ -185,7 +185,7 @@ let native = 'UNRUN (no local Ahk2Exe)';
 if (process.platform === 'win32' && fs.existsSync(compiler) && fs.existsSync(runtime)) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-exe-version-'));
 	try {
-		const out = path.join(dir, 'ErgoptiPlus.exe');
+		const out = path.join(dir, 'Ergoptia.exe');
 		const compiled = spawnSync(
 			compiler,
 			['/in', path.join(root, ENTRY), '/out', out, '/base', runtime, '/silent'],
@@ -215,5 +215,5 @@ if (process.platform === 'win32' && fs.existsSync(compiler) && fs.existsSync(run
 }
 
 console.log(
-	`[OK] ErgoptiPlus.exe version resource: declared, derived and checked by the build stage; native ${native}.`
+	`[OK] Ergoptia.exe version resource: declared, derived and checked by the build stage; native ${native}.`
 );

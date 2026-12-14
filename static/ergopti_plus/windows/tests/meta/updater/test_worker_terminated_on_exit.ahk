@@ -15,7 +15,7 @@
 ; and ExitApp() run nothing else on the way out. Reload is the driver's standard
 ; "apply settings" mechanism and also fires automatically from the keyboard-
 ; layout watcher, so a Reload landing mid-download used to leave the child alive
-; with nobody able to complete it: it finished, wrote ErgoptiPlus_new.exe and
+; with nobody able to complete it: it finished, wrote Ergoptia_new.exe and
 ; the staged executable and swap script, then exited while the fresh instance re-zeroed
 ; _UpdaterDownloadInProgress and performed no residue scan. The user who clicked
 ; "Update now" got no update, no error, and not one log line in the new

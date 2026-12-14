@@ -35,7 +35,7 @@ global NAV_LAYER_ID := "nav"
 ; Stands for the repeat count in a Send template ("{Up N}").
 global NAV_LAYER_COUNT_PLACEHOLDER := "N"
 ; The input level the layer's hotkeys had as static hotkeys below
-; ErgoptiPlus.ahk's #InputLevel 2: the driver's own lower-level sends never
+; Ergoptia.ahk's #InputLevel 2: the driver's own lower-level sends never
 ; trigger them. Hotkey() does not inherit #InputLevel, so it is explicit.
 global NAV_LAYER_HOTKEY_OPTIONS := "I2"
 ; Row criteria, and the HotIf callbacks they stand for (section 3).

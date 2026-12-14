@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: IsCategoryAllEnabled Full-Loop Guard
 ; DESCRIPTION:
-; Static source guard for the IsCategoryAllEnabled loop fix in ErgoptiPlus.ahk.
+; Static source guard for the IsCategoryAllEnabled loop fix in Ergoptia.ahk.
 ;
 ; ROOT CAUSE ENCODED:
 ; The original implementation only checked Categories[1], so when multiple
@@ -42,10 +42,10 @@ _TICALE_StripLineComments(Src) {
 
 _TICALE_LoopsAllCategories() {
 	Src := _TICALE_StripLineComments(_DriverSourceConcat())
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	Body := _DriverFuncBody("IsCategoryAllEnabled")
-	Assert(Body != "", "IsCategoryAllEnabled must be defined in ErgoptiPlus.ahk")
+	Assert(Body != "", "IsCategoryAllEnabled must be defined in Ergoptia.ahk")
 
 	; Must iterate ALL categories, not just index [1]
 	Assert(InStr(Body, "for Cat in Categories") > 0,

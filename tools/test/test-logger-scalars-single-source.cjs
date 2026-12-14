@@ -205,19 +205,19 @@ mustNotDeclare(
 				'before LoggerInit purges.'
 		);
 	}
-	const entry = read('windows/ErgoptiPlus.ahk');
+	const entry = read('windows/Ergoptia.ahk');
 	const loggerInclude = entry.indexOf('#Include core/logger/engine/logger.ahk');
 	const bootInclude = entry.indexOf('#Include core/lifecycle/engine/boot.ahk');
 	const init = entry.indexOf('\nLoggerInit()\n');
 	if (loggerInclude < 0 || bootInclude < 0 || loggerInclude > bootInclude) {
 		errors.push(
-			'windows/ErgoptiPlus.ahk: core/logger/engine/logger.ahk must be included before core/lifecycle/engine/boot.ahk, or its ' +
+			'windows/Ergoptia.ahk: core/logger/engine/logger.ahk must be included before core/lifecycle/engine/boot.ahk, or its ' +
 				'sentinel re-zeroes the retention LoggerLoadTimings just loaded.'
 		);
 	}
 	if (init < 0 || init < bootInclude) {
 		errors.push(
-			'windows/ErgoptiPlus.ahk: the boot LoggerInit() must run after core/lifecycle/engine/boot.ahk has loaded the ' +
+			'windows/Ergoptia.ahk: the boot LoggerInit() must run after core/lifecycle/engine/boot.ahk has loaded the ' +
 				'retention window.'
 		);
 	}

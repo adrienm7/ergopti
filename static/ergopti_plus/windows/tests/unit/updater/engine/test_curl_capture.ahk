@@ -610,7 +610,7 @@ _CurlCaptureProductionJoinControls() {
 		Capture.Acquire(Parent)
 		AssertTrue(Staged.AcquireExclusive())
 		Transport := _Updater_BuildStagingTransport(_Updater_StagingWorkerPath(), _Updater_SwapWorkerPath(),
-			"https://github.com/adrienm7/ergopti/releases/download/v9.8.7/ErgoptiPlus.exe",
+			"https://github.com/adrienm7/ergopti/releases/download/v9.8.7/Ergoptia.exe",
 			"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 			Parent . "\staged.exe", Parent . "\swap.ps1", Parent . "\existing.exe", UPDATER_MIN_EXE_SIZE_BYTES,
 			5000, _VendorDir . "\ergopti_updater_download.ps1", 30000, A_TickCount,

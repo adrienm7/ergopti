@@ -16,7 +16,7 @@
 ; test scans both reactor bodies and asserts the stop + conditional re-arm wiring
 ; is present.
 ;
-; Meta-static because ErgoptiPlus.ahk is the top-level entry point (registers
+; Meta-static because Ergoptia.ahk is the top-level entry point (registers
 ; hotkeys, builds the tray) and is not part of the headless run_all include
 ; graph.
 ; ==============================================================================
@@ -59,18 +59,18 @@ _PwssFuncBody(Src, FuncDef) {
 ; ==================================================
 
 _PwssSuspendEnterStopsPointerWatch() {
-	Src := _PwssReadSource("ErgoptiPlus.ahk")
+	Src := _PwssReadSource("Ergoptia.ahk")
 	Seg := _DriverFuncBody("Ergopti_OnSuspendEnter")
-	Assert(Seg != "", "Ergopti_OnSuspendEnter() declaration must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "Ergopti_OnSuspendEnter() declaration must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "_LLM_PointerWatch_Stop()") > 0,
 		"Ergopti_OnSuspendEnter must stop the LLM pointer-dismiss watcher -- its SetTimer poll + mouse hotkeys bypass native Suspend and would keep running for the whole pause")
 }
 Test("ErgoptiPlus: Ergopti_OnSuspendEnter stops the LLM pointer watcher (llm-pointer-watch-not-stopped-on-suspend)", _PwssSuspendEnterStopsPointerWatch)
 
 _PwssSuspendResumeRearmsPointerWatch() {
-	Src := _PwssReadSource("ErgoptiPlus.ahk")
+	Src := _PwssReadSource("Ergoptia.ahk")
 	Seg := _DriverFuncBody("Ergopti_OnSuspendResume")
-	Assert(Seg != "", "Ergopti_OnSuspendResume() declaration must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "Ergopti_OnSuspendResume() declaration must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "_LLM_PointerWatch_Start()") > 0,
 		"Ergopti_OnSuspendResume must re-arm the LLM pointer-dismiss watcher stopped on suspend so dismiss-on-pointer works again after unpause")
 	Assert(InStr(Seg, "_LLM_Bridge_Active") > 0,

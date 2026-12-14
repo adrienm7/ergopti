@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: The Windows Tray Reads As Text
  * DESCRIPTION:
- * Boots the real ErgoptiPlus.ahk in an isolated profile, in French and in
+ * Boots the real Ergoptia.ahk in an isolated profile, in French and in
  * English, walks the native tray at ready (tests/fixtures/menu/tray_rows_walker.ahk)
  * and fails on a row whose visible text is an id, a config path, a raw key,
  * snake_case or an unfilled placeholder, or a French row gluing `:`, `?`, `!`
@@ -155,7 +155,7 @@ function main() {
 		fs.writeFileSync(
 			wrapper,
 			'\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _TrayRowsWalkerInspect\n' +
-				'#Include ErgoptiPlus.ahk\n' +
+				'#Include Ergoptia.ahk\n' +
 				fs.readFileSync(WALKER, 'utf8').replace(/^\uFEFF/, ''),
 			'utf8'
 		);

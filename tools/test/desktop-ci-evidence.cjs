@@ -140,7 +140,7 @@ function verifyWindowsStartup(summary, sha, packageDigest) {
 		typeof summary.executable === 'string' && path.win32.isAbsolute(summary.executable),
 		'The exact launched executable path is required'
 	);
-	assert.equal(path.win32.basename(summary.executable).toLowerCase(), 'ergoptiplus.exe');
+	assert.equal(path.win32.basename(summary.executable).toLowerCase(), 'ergoptia.exe');
 	assert.match(summary.launched_sha256, /^[a-f0-9]{64}$/, 'Missing launched package digest');
 	assert.equal(
 		summary.launched_sha256,

@@ -131,7 +131,7 @@ Test("boot hotkey window: creating hotkeys suspended removes the per-hotkey mani
 ; ms inside it, on the maintainer's PC on 2026-12-12), and
 ; closes before the suspend watchdog, which reads the pause at start.
 _BHW_BootWrapsTheLayoutStage() {
-	Body := _DriverFileSource("ErgoptiPlus.ahk")
+	Body := _DriverFileSource("Ergoptia.ahk")
 	Stage := InStr(Body, 'BootProfile_StageBegin("layout and remaps")')
 	Open := InStr(Body, "`nBootHotkeyWindowOpen()")
 	AltGr := InStr(Body, "`n_RegisterScriptAltGrHotkeys()")
@@ -143,7 +143,7 @@ _BHW_BootWrapsTheLayoutStage() {
 	Watchdog := InStr(Body, "`nSuspendWatchdogStart()")
 	for Name, Pos in Map("stage", Stage, "open", Open, "altgr", AltGr, "layout", Layout,
 			"remap", Remap, "close", Close, "star", Star, "watchdog", Watchdog)
-		Assert(Pos > 0, "ErgoptiPlus.ahk must contain the " . Name . " step")
+		Assert(Pos > 0, "Ergoptia.ahk must contain the " . Name . " step")
 	Assert(Stage < Open && Open < AltGr, "the window opens before the stage's first hotkey")
 	Assert(Layout < Close && Remap < Close, "the window closes after the layout and tap-hold hotkeys")
 	Assert(Star < Close, "the ★ broker creates its variants inside the window")

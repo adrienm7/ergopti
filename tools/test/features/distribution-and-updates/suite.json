@@ -421,7 +421,7 @@
 		{
 			"id": "js-0451",
 			"ordinal": 433,
-			"name": "ErgoptiPlus.exe carries its own version resource derived from the stamped release version",
+			"name": "Ergoptia.exe carries its own version resource derived from the stamped release version",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-exe-version-info.cjs"],
 			"repro": "npm run test:windows-exe-version-info"
@@ -438,7 +438,7 @@
 		{
 			"id": "js-0454",
 			"ordinal": 435,
-			"name": "ErgoptiPlus.exe antivirus surface: no inline P/Invoke or PowerShell unzip stage, launch patterns held at their ceilings",
+			"name": "Ergoptia.exe antivirus surface: no inline P/Invoke or PowerShell unzip stage, launch patterns held at their ceilings",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-exe-av-surface.cjs"],
 			"repro": "npm run test:windows-exe-av-surface"
@@ -548,7 +548,7 @@
 		{
 			"id": "js-windows-dev-script",
 			"ordinal": 497,
-			"name": "Windows developer runner starts this clone's ErgoptiPlus.ahk with the shared developer variable",
+			"name": "Windows developer runner starts this clone's Ergoptia.ahk with the shared developer variable",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-dev-script.cjs"],
 			"repro": "npm run test:windows-dev-script"

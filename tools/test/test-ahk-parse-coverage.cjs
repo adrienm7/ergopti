@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AHK Parse Coverage (local mirror of the CI compile)
  * DESCRIPTION:
- * Compiles ErgoptiPlus.ahk with Ahk2Exe and fails on a syntax error anywhere in
+ * Compiles Ergoptia.ahk with Ahk2Exe and fails on a syntax error anywhere in
  * its #Include graph. A compile parses every included file transitively, so this
  * is the only check that covers the production files run_all.ahk deliberately
  * does not include — the ones that register hotkeys or build menus at top level
@@ -38,7 +38,7 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
-const ENTRY = path.join(DRIVER, 'ErgoptiPlus.ahk');
+const ENTRY = path.join(DRIVER, 'Ergoptia.ahk');
 const BUNDLE = path.join(DRIVER, 'build', 'static_bundle.zip');
 const BUNDLE_BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
 
@@ -170,7 +170,7 @@ function probeCompiler(ahk2exe, base, dir) {
 function skip(reason) {
 	console.log(`\x1b[33m[SKIP] AHK parse coverage — ${reason}\x1b[0m`);
 	console.log(
-		'  CI still covers this: the "Compile ErgoptiPlus.ahk" job compiles the same entry point.'
+		'  CI still covers this: the "Compile Ergoptia.ahk" job compiles the same entry point.'
 	);
 	return 0;
 }
@@ -200,14 +200,12 @@ function main() {
 		const probe = probeCompiler(ahk2exe, base, dir);
 		if (!probe.usable) return skip(`this Ahk2Exe cannot be trusted: ${probe.why}`);
 
-		const out = path.join(dir, 'ErgoptiPlus.exe');
+		const out = path.join(dir, 'Ergoptia.exe');
 		const run = compile(ahk2exe, base, ENTRY, out);
 		// Both conditions matter: Ahk2Exe can exit 0 on a warning without writing
 		// the output, which is the shape CI already guards against.
 		if (run.status !== 0 || !run.produced) {
-			console.error(
-				`\x1b[31m[ERROR] ErgoptiPlus.ahk failed to compile (exit ${run.status}).\x1b[0m`
-			);
+			console.error(`\x1b[31m[ERROR] Ergoptia.ahk failed to compile (exit ${run.status}).\x1b[0m`);
 			console.error(
 				'  A compile parses the WHOLE #Include graph, so the error is in the entry point or'
 			);
@@ -217,7 +215,7 @@ function main() {
 			if (run.text) console.error(`\n${run.text}`);
 			return 1;
 		}
-		console.log('\x1b[32m[OK] ErgoptiPlus.ahk and its whole #Include graph compile.\x1b[0m');
+		console.log('\x1b[32m[OK] Ergoptia.ahk and its whole #Include graph compile.\x1b[0m');
 		return 0;
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });

@@ -74,7 +74,7 @@ function run() {
 	// and a backslash path in a regular expression led by the driver's name.
 	{
 		const out = rewrite(
-			"const entry = read('windows/ErgoptiPlus.ahk');\n" +
+			"const entry = read('windows/Ergoptia.ahk');\n" +
 				"entry.indexOf('#Include infra/lifecycle.ahk');\n" +
 				'if (!/windows\\\\infra\\\\bundle\\.ahk/.test(step)) fail();\n'
 		);

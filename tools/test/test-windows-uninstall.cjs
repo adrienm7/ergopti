@@ -67,8 +67,8 @@ if (Test-Path -LiteralPath $shortcutPath) { throw 'Shell-normalized startup shor
 # Execute the actual worker callback, redirecting only its native folder lookup.
 $script:StartupCensusFolder = Join-Path (Split-Path $target) 'startup-census'
 [void][IO.Directory]::CreateDirectory($script:StartupCensusFolder)
-$manualPaths = @('My keyboard.lnk', 'ErgoptiPlus.exe.lnk') | ForEach-Object { Join-Path $script:StartupCensusFolder $_ }
-$canonicalPath = Join-Path $script:StartupCensusFolder 'ErgoptiPlus.lnk'
+$manualPaths = @('My keyboard.lnk', 'Ergoptia.exe.lnk') | ForEach-Object { Join-Path $script:StartupCensusFolder $_ }
+$canonicalPath = Join-Path $script:StartupCensusFolder 'Ergoptia.lnk'
 $foreignPath = Join-Path $script:StartupCensusFolder 'Foreign arguments.lnk'
 $unrelatedPath = Join-Path $script:StartupCensusFolder 'retained.txt'
 [IO.File]::WriteAllText($unrelatedPath, 'unrelated startup content')

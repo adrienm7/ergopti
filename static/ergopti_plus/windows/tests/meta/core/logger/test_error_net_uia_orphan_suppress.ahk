@@ -36,7 +36,7 @@
 ; WARNING log, skipping the disruptive crash-report prompt/toast -- every other
 ; error still goes through the full net unchanged.
 ;
-; SCOPE: source introspection of diagnostics/engine/reports/error_net.ahk (ErgoptiPlus.ahk registers
+; SCOPE: source introspection of diagnostics/engine/reports/error_net.ahk (Ergoptia.ahk registers
 ; hotkeys at load time and cannot be #Included headless).
 ; ==============================================================================
 
