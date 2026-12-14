@@ -328,6 +328,10 @@ the source of truth still resolves.
 
 ### 3.7 Decided by the maintainer (2026-12-14)
 
+Reopened the same day: the app and layout names are undecided again (option
+under review: layout keeps « Ergopti » / « Ergopti+ », app becomes
+« Ergopti Engine »). Phase 0 proceeds; phases 1 to 4 wait for the names.
+
 - **D1:** `fr.ergopti` for every OS.
 - **D3:** « Ergopti FR+ », slug `ergopti_fr_plus`.
 - **D4:** product-named routes, not the recommended role names: `/ergopti/*`

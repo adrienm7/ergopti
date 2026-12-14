@@ -7,6 +7,12 @@ named constraint changes; a change of mind comes from the maintainer.
 
 ## Product names: Ergopti, Ergopti Studio, Ergopti FR (2026-12-14)
 
+Status: names reopened on 2026-12-14. A tester proposed keeping « Ergopti »
+(and « Ergopti+ ») for the layout and naming the app « Ergopti Engine », which
+avoids renaming the layout; the maintainer has not chosen yet. Do only phase 0
+(single source, literal ratchet, rename command) until he does; the
+identifier root `fr.ergopti` and « Ergopti Studio » stand either way.
+
 Decided by the maintainer on 2026-12-14: one name per product. « Ergopti »
 names the application (formerly Ergopti+ / ErgoptiPlus), usable with any
 keyboard layout; « Ergopti Studio » names the layout editor and analyser;
