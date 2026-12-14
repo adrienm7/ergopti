@@ -438,8 +438,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   (`launcher/Sources/ErgoptiPlus/`, `UninstallWorker.swift` among them) and `keyboard/adapters/karabiner/ke_paths.lua`,
   so it needs a new runtime build and a new pin of `vendor/remap-runtime/manifest.json` (maintainer-owned, see « Resume
   here »). The upgrade's administrator shell must retire the old `ErgoptiPlus` folder with its abandoned
-  `.runtime-installer-<UUID>` stages (a field Mac kept four from 2026-11-05 to 11-08). User-side paths are another
-  agent's (`~/.config/ergopti`).
+  `.runtime-installer-<UUID>` stages (a field Mac kept four from 2026-11-05 to 11-08). The same rebuild sets
+  `[owned_runtime.macos] folder_name = "Ergopti"` in `app_dirs.toml` and changes the per-user path in
+  `InstalledUserConfiguration.hpp` (both copies) and `OwnedInstalledConfiguration.cpp`: the user-folder migration
+  (05b9db0624) keeps `~/Library/Application Support/ErgoptiPlus/karabiner` only because the runtime compiles that path;
+  the migration and the cask zap then drop it and `test-legacy-folder-names.cjs` refuses the old spelling.
 
 ### Windows
 
