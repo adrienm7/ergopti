@@ -5,6 +5,25 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Degraded but working hotstrings draw no status dot (2026-12-14)
+
+Decided by the maintainer on 2026-12-14, replacing for this case the red dot
+of « macOS unreadable AX focus, as Linux » (2026-11-25): a status dot on the
+Hotstrings row reads as « hotstrings are broken », so it is drawn only when
+they cannot expand. Hotstrings that still expand with less (the window mode
+without the password-field check, metrics and AI cut there) draw no dot; their
+explanatory row stays. Mechanism: macOS `hotstrings/ui/menu/status.lua` paints
+`unreachable` only for its `NOT_WORKING` conditions (`taps_down`), the watch
+still repaints on every condition change for the greyed `focus_unchecked` row;
+Linux `component_status.report{ degraded = true }` (set by
+`text_automation_status` for its `window` reasons) draws the top-of-tray row
+without the dot, `closed` reasons stay red; Windows has no degraded
+hotstrings condition and its Hotstrings title draws no dot (source pinned by
+`test_top_level_drift_gate.ahk`). Action: a new feature condition that
+leaves the feature working is a row without dot; red stays for a feature that
+does not work (Tap-Holds runtime refused, typing taps down, hotstrings
+withheld).
+
 ## The Windows driver runs without its AI runtime while the AI is off (2026-12-13)
 
 Decided by the maintainer on 2026-12-13, from the parse split note
@@ -3617,7 +3636,8 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 
 - **Linux hotstrings without an accessibility field verdict:** keep the « window » mode described in
   `linux/metrics/engine/focus_guard.lua` (INVARIANTS 6), including switching `org.a11y.Status IsEnabled` on and
-  the red tray row for a lasting reason.
+  the tray row for a lasting reason (without the red dot since 2026-12-14,
+  see « Degraded but working hotstrings draw no status dot »).
 - **macOS unreadable AX focus, as Linux.** Asked whether macOS should get the
   Linux window mode when `AXFocusedUIElement` cannot be read, the maintainer
   answered « Oui, comme Linux ». The probe
@@ -3631,9 +3651,10 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   (keys, context, preview, dispatch through
   `ai/engine/prediction/app_filter.lua`) and the receipt-bound actions keep
   needing a field verdict. A window mode held for
-  `privacy.text_automation_notice_after_ms` paints the red dot on the
-  Hotstrings title and a greyed reason row (`hotstrings_menu` list
-  `hotstrings_focus_unchecked`), never a notification. Do not withhold every
+  `privacy.text_automation_notice_after_ms` shows a greyed reason row
+  (`hotstrings_menu` list `hotstrings_focus_unchecked`), never a
+  notification. Its red dot on the Hotstrings title is superseded by
+  « Degraded but working hotstrings draw no status dot » (2026-12-14). Do not withhold every
   hotstring again on an unread focus, and do not open the AI there.
 - **Repeat and magic keys in the Studio's analysis: build it as designed, the
   analysis first** (choice 1 of the pending item). A layout's own repeat,
