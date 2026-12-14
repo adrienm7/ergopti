@@ -24,8 +24,8 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SUPPORT = ROOT / "static/ergopti_plus/macos/tests/support"
-WORKER = SUPPORT.parents[1] / "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"
+SUPPORT = ROOT / "static/ergopti_plus/macos/tests/support/core"
+WORKER = SUPPORT.parents[2] / "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"
 
 
 def load(name, path):

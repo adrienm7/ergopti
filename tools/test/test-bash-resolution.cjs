@@ -333,7 +333,7 @@ local expected_root = ...
 assert(driver_root == expected_root, "the E2E bootstrap must preserve its native driver root")
 assert(helpers == package.loaded["tests.helpers"] and type(helpers.temp_dir) == "function")
 assert(SyntheticStack == package.loaded["tests.support.core.synthetic_input_stack"] and type(SyntheticStack.load) == "function")
-for _, name in ipairs({"tests.helpers", "tests.support.synthetic_input_stack"}) do
+for _, name in ipairs({"tests.helpers", "tests.support.core.synthetic_input_stack"}) do
  local resolved = assert(package.searchpath(name, package.path))
  assert(resolved:sub(1, #expected_root + 1) == expected_root .. "/", "the real driver module must come from this checkout")
 end

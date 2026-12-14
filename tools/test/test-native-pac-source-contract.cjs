@@ -222,7 +222,7 @@ import ast
 from pathlib import Path
 import sys
 
-support = Path(sys.argv[1]) / "static/ergopti_plus/macos/tests/support"
+support = Path(sys.argv[1]) / "static/ergopti_plus/macos/tests/support/core"
 builder = ast.parse((support / "native_http_fixture_builder.py").read_bytes())
 caller = ast.parse((support / "native_http_wire_client_receiving.py").read_bytes())
 

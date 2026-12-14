@@ -18,7 +18,7 @@
 ---    "Network request failed"; a missing Ollama was offered only a download,
 ---    never the local server that already answers.
 ---
---- These cases drive the real AI switch (llm_activation_fixture), the real
+--- These cases drive the real AI switch (ai/activation_fixture), the real
 --- startup controller and the real models manager router. The dialog, the
 --- notifications and the local-server sweep are faked at their modules.
 --- ==============================================================================

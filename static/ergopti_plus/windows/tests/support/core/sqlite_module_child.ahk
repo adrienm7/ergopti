@@ -11,7 +11,7 @@
 #Warn All, StdOut
 #Warn VarUnset, Off
 #Warn LocalSameAsGlobal, Off
-global _VendorDir := A_ScriptDir . "\..\..\vendor"
+global _VendorDir := A_ScriptDir . "\..\..\..\vendor"
 #Include ../../../core/fs/engine/sqlite3.ahk
 
 try {

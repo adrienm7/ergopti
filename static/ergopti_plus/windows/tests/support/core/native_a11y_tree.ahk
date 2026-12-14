@@ -76,7 +76,7 @@ class NativeA11yReader {
 		DirCreate(this.Dir)
 		this.Sequence := 0
 		Pid := 0
-		Run(Format('"{1}" /ErrorStdOut "{2}" "{3}" {4}', A_AhkPath, A_ScriptDir . "\support\native_a11y_reader.ahk",
+		Run(Format('"{1}" /ErrorStdOut "{2}" "{3}" {4}', A_AhkPath, A_ScriptDir . "\support\core\native_a11y_reader.ahk",
 			this.Dir, ProcessExist()), , "Hide", &Pid)
 		this.Pid := Pid
 		this._Await(this.Dir . "\ready", NATIVE_A11Y_START_TIMEOUT_MS)

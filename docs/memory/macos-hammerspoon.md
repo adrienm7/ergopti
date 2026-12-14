@@ -482,7 +482,7 @@ It redirects instead of refusing because hosted CI runs with the runner's real
 HOME. A child started with `io.popen` still sees the real environment, so a test
 that spawns one must pass its own HOME. A fixture that owns a config path still
 routes it explicitly (`Config._set_config_file_for_test` with
-`tests/support/hotstring_choices.lua`): the redirect is a net, not a licence.
+`tests/support/hotstrings/choices.lua`): the redirect is a net, not a licence.
 
 ### project-hs-suite-order-contamination
 

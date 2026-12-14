@@ -6,7 +6,7 @@
 --- Drives the real keystats event callback and the real metrics aggregator
 --- for the HS-274 regressions ported from
 --- the 2026-09-08 audit proofs. Only persistence and OS
---- lifecycle boundaries are doubles (tests.support.keystats_provenance_fixture):
+--- lifecycle boundaries are doubles (tests.support.metrics.provenance_fixture):
 --- the keyDown and flagsChanged branches, their meta.kc decision and the
 --- aggregator's kc_ngram credits are production code.
 --- ==============================================================================

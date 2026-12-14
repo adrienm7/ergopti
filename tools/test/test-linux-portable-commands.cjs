@@ -297,7 +297,7 @@ const EXCLUDED_FILES = new Map([
 /** Files that run on the Ubuntu runners although they sit outside tests/hardware. */
 const HOST_FILES = new Map([
 	[
-		`${LINUX_DIR}/tests/support/ui/healthcheck/run_native_desktop_report.py`,
+		`${LINUX_DIR}/tests/support/diagnostics/ui/run_native_desktop_report.py`,
 		'drives a real Xvfb, not referenced by the distribution lanes'
 	]
 ]);

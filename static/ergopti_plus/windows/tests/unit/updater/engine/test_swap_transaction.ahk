@@ -244,7 +244,7 @@ _USTX_StartParentGate(TestId, &ParentPid) {
 	Handle := _USTX_CreateFixtureEvent(Name)
 	try {
 		Run('"' . A_AhkPath . '" /ErrorStdOut "' . A_ScriptDir
-			. '\support\updater_parent_gate.ahk" "' . Name . '"', , "Hide", &ParentPid)
+			. '\support\updater\parent_gate.ahk" "' . Name . '"', , "Hide", &ParentPid)
 		return Handle
 	} catch {
 		DllCall("CloseHandle", "Ptr", Handle, "Int")

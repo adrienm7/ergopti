@@ -59,7 +59,7 @@ end
 --- @param relative string|nil
 --- @return string
 function M.path(relative)
-	assert(_dir, "keystats_home_fixture.path: no case is running")
+	assert(_dir, "home_fixture.path: no case is running")
 	return relative and (_dir .. "/" .. relative) or _dir
 end
 
@@ -83,7 +83,7 @@ end
 --- previous HOME holds exactly what it held before.
 --- @param body function
 function M.run(body)
-	assert(_dir == nil, "keystats_home_fixture.run: cases do not nest")
+	assert(_dir == nil, "home_fixture.run: cases do not nest")
 	local outer_home = assert(os.getenv("HOME"), "the runner must provide a HOME")
 	local before = snapshot(outer_home)
 	local own = outer_home .. "/" .. FIXTURE_DIRECTORY

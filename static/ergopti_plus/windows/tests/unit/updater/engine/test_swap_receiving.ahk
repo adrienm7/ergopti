@@ -101,7 +101,7 @@ _PWRU_RunSwap(Scenario) {
 		ParentGate := _USTX_CreateFixtureEvent(ParentGateName)
 
 		; The parent is the running canonical image, as an installed driver is.
-		Run('"' . CurrentExe . '" /force /ErrorStdOut "' . A_ScriptDir . '\support\updater_parent_gate.ahk" "' . ParentGateName . '"',
+		Run('"' . CurrentExe . '" /force /ErrorStdOut "' . A_ScriptDir . '\support\updater\parent_gate.ahk" "' . ParentGateName . '"',
 			Dir, "Hide", &ParentPid)
 		ParentCleanup := DllCall("OpenProcess", "UInt", UPDATER_SWAP_SYNCHRONIZE | USTX_PROCESS_TERMINATE, "Int", false,
 			"UInt", ParentPid, "Ptr")

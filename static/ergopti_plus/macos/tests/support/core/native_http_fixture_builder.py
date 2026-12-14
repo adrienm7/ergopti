@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = Path(__file__).resolve().parents[6]
 MAC = "static/ergopti_plus/macos/"
 SWIFT_INPUTS = tuple(
     MAC + "launcher/Sources/ErgoptiPlus/" + name

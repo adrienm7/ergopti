@@ -22,7 +22,7 @@ local function it(name, body)
   end)
 end
 
--- Every case runs in a home of its own (keystats_home_fixture), and each init
+-- Every case runs in a home of its own (tests.support.metrics.home_fixture), and each init
 -- names its database and its log directory inside it. Once flushes started
 -- succeeding, rows written by one case were read back by the next: a dashboard
 -- projection counted a keystroke that an earlier case had typed. Each init now

@@ -68,7 +68,7 @@ function M.with_desk(desk, body)
 end
 
 --- Dispatches one action like a tap and fires what it scheduled.
---- @param fresh_actions function gesture_actions_fixture constructor.
+--- @param fresh_actions function gestures/actions_fixture constructor.
 --- @param action string Action id.
 --- @param binding string|nil Binding identity, a gesture slot by default.
 --- @return boolean accepted, table calls
