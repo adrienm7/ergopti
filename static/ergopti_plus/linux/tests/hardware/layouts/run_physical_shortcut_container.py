@@ -20,11 +20,14 @@ in config.toml as the editor would save them:
 Exit 0 = every assertion held; 1 = a failure; 2 = no environment.
 """
 
+from pathlib import Path
 import subprocess
 import sys
 import time
 
-import container_session as cs
+# container_session.py lives in tests/hardware, one folder above this one.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import container_session as cs  # noqa: E402
 
 KEYBOARD = "Ergopti Proof Keyboard"
 KEY_TAB, KEY_Q, KEY_W, KEY_A, KEY_J, KEY_K = 15, 16, 17, 30, 36, 37

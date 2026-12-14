@@ -189,6 +189,7 @@
 		"test:structure-ahk-scriptdir": "node ./tools/test/test-structure-ahk-scriptdir.cjs",
 		"test:structure-windows-tool-paths": "node ./tools/test/test-structure-windows-tool-paths.cjs",
 		"test:structure-python-anchor": "node ./tools/test/test-structure-python-anchor.cjs",
+		"test:structure-python-sibling-imports": "node ./tools/test/test-structure-python-sibling-imports.cjs",
 		"test:structure-regex-tail-paths": "node ./tools/test/test-structure-regex-tail-paths.cjs",
 		"test:structure-scope-overlap": "node ./tools/test/test-structure-scope-overlap.cjs",
 		"test:structure-widened-join": "node ./tools/test/test-structure-widened-join.cjs",

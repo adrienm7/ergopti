@@ -1050,6 +1050,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-structure-retired-readme-step.cjs"],
 			"repro": "npm run test:structure-retired-readme-step"
+		},
+		{
+			"id": "js-0556",
+			"ordinal": 776,
+			"name": "every Linux hardware script resolves the repository modules it imports after a structure move",
+			"cmd": "node",
+			"args": ["tools/test/test-structure-python-sibling-imports.cjs"],
+			"repro": "npm run test:structure-python-sibling-imports"
 		}
 	]
 }

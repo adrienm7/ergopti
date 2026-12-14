@@ -24,7 +24,9 @@ import sys
 import tempfile
 import time
 
-import x11_window_manager as WindowManager
+# x11_window_manager.py lives in tests/hardware, one folder above this one.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import x11_window_manager as WindowManager  # noqa: E402
 
 
 DRIVER = Path(__file__).resolve().parents[3]

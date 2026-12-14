@@ -19,12 +19,15 @@ shipped tap-hold preset, whose left Shift tapped is copy:
 Exit 0 = every assertion held; 1 = a failure; 2 = no environment.
 """
 
+from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
 
-import container_session as cs
+# container_session.py lives in tests/hardware, one folder above this one.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import container_session as cs  # noqa: E402
 
 KEYBOARD = "Ergopti Proof Keyboard"
 KEY_LEFTCTRL, KEY_A, KEY_C, KEY_END, KEY_LEFTSHIFT = 29, 30, 46, 107, 42
