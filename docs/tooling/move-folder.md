@@ -1,0 +1,44 @@
+<!-- docs/tooling/move-folder.md -->
+
+# Moving a folder
+
+Every repository path read across a folder boundary is defined once, in
+`manifest/paths.json` ([repo-paths.md](repo-paths.md)). A folder move is one
+command, never a hand edit.
+
+## Command
+
+```sh
+node tools/maintainer/move-folder.cjs --id corpus --to src/shared/corpus            # dry run
+node tools/maintainer/move-folder.cjs --id corpus --to src/shared/corpus --apply
+node tools/maintainer/move-folder.cjs --plan moves.json --apply                     # one unit
+```
+
+`moves.json` is a list of `{ "id": "<root or anchor>", "to": "<path>" }`; a
+target may be a template (`"{shared}/corpus"`).
+
+The dry run (the default) prints each move and the files it would rewrite.
+`--apply`:
+
+1. refuses when a folder it moves has staged or unstaged changes;
+2. refuses a root or anchor listed in `remote_contracts` (installed apps fetch
+   it from GitHub) unless `--allow-remote-break` is given, which only the CI
+   drill does in a scratch copy;
+3. refuses when another id inside the moved folder is spelt literally rather
+   than as a template of the moved id;
+4. runs `git mv` for each folder, outermost first;
+5. writes the new manifest value and appends the old path to `former`, so the
+   path ratchet refuses it from then on;
+6. rewrites the old path in the `literal_holders` (the docs), or in every
+   tracked text file outside history with `--rewrite-literals` (for a root
+   whose consumers are not all derived yet);
+7. runs every generator (`npm run gen`), unless `--no-gen`;
+8. stages exactly the moved, rewritten and generated paths and commits nothing.
+
+Then run `node tools/test/test-repo-path-literals.cjs` (and `--shrink` when
+counts fell), the site build and the targeted tests before committing.
+
+## Rollback
+
+A move is one commit: `git revert` it, or run the inverse move (`--to` the old
+path), which the CI rename drill exercises.

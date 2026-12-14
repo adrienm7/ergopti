@@ -682,6 +682,12 @@ checkpoint (`dev` run 48154770855 on dd5cec9f19: 112 jobs, Linux updater E2E and
 Windows CI reds of 2026-12-01 (« Unit tests (core) », « Driver startup », « Native cohorts and contracts », same run)
 and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link.ahk`, in the same run's Windows units).
 
+- [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
+      the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
+      Done when every root in `manifest/paths.json` `movable` is in it (the path baseline at zero outside
+      `literal_holders`), then add a nightly Windows job (AutoHotkey fast subset, PowerShell build scripts) and a
+      nightly macOS job (Lua runner, `swift build` of the native helpers), also triggered by changes to `manifest/`
+      or `tools/maintainer/`.
 - [ ] **[RELEASE] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own
       source; item 31's lane runs once its runtime build is green; item 40, the eight Karabiner
       default/recommended/switch variants, runs on a Developer ID signed build (the ad hoc signed receipt passed in

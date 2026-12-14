@@ -1,0 +1,366 @@
+// tools/maintainer/move-folder.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Folder Mover
+ * DESCRIPTION:
+ * Moves a root or anchor of manifest/paths.json in one command (restructure
+ * plan section 1.7): `git mv` of the folder, the manifest value updated (the
+ * old path recorded in `former`, so the path ratchet refuses its return), the
+ * literal holders (docs) rewritten, every ../ chain that crosses a moved
+ * boundary re-pointed, every generator re-run, and exactly the touched paths
+ * staged. It commits nothing. Dry run by default.
+ *
+ * USAGE:
+ *   node tools/maintainer/move-folder.cjs --id <root-or-anchor> --to <path> [--contents] [--apply]
+ *   node tools/maintainer/move-folder.cjs --plan moves.json [--apply]
+ *     moves.json: [{ "id": "site", "to": "src/site", "contents": true }, ...], one unit
+ *   --contents          move the folder's children into a target inside it (src -> src/site)
+ *   --rewrite-literals  also rewrite the old path in every tracked text file outside
+ *                       history (for roots whose consumers are not all derived yet)
+ *   --allow-remote-break  move a remote contract without a mirror (scratch copies only:
+ *                       the CI rename drill)
+ *   --no-gen            skip `npm run gen`
+ * docs/tooling/move-folder.md documents it.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
+const { gitPaths } = require('../lib/git-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const MANIFEST_ABS = path.join(ROOT, repoPaths.MANIFEST_REL);
+
+/**
+ * Parses the command line.
+ * @param {string[]} argv
+ */
+function parseArgs(argv) {
+	const opts = {
+		moves: [],
+		apply: false,
+		rewriteLiterals: false,
+		allowRemoteBreak: false,
+		gen: true
+	};
+	let id = null;
+	let to = null;
+	let contents = false;
+	for (let i = 0; i < argv.length; i++) {
+		const arg = argv[i];
+		const next = () => {
+			if (i + 1 >= argv.length) throw new Error(`${arg} needs a value.`);
+			return argv[++i];
+		};
+		if (arg === '--id') id = next();
+		else if (arg === '--to') to = next();
+		else if (arg === '--plan')
+			opts.moves.push(...JSON.parse(fs.readFileSync(path.resolve(next()), 'utf8')));
+		else if (arg === '--contents') contents = true;
+		else if (arg === '--apply') opts.apply = true;
+		else if (arg === '--dry-run') opts.apply = false;
+		else if (arg === '--rewrite-literals') opts.rewriteLiterals = true;
+		else if (arg === '--allow-remote-break') opts.allowRemoteBreak = true;
+		else if (arg === '--no-gen') opts.gen = false;
+		else throw new Error(`Unknown argument ${arg}.`);
+	}
+	if (id || to) {
+		if (!id || !to) throw new Error('--id and --to go together.');
+		opts.moves.push(contents ? { id, to, contents } : { id, to });
+	}
+	if (!opts.moves.length) throw new Error('Nothing to move: give --id and --to, or --plan.');
+	return opts;
+}
+
+/**
+ * Computes the new manifest and the logical moves, without touching the disk.
+ * @param {object} manifest The paths manifest.
+ * @param {{id: string, to: string, contents?: boolean}[]} moves
+ * @param {{allowRemoteBreak?: boolean}} [options]
+ * @returns {{next: object, renames: {id: string, from: string, to: string, contents?: boolean}[]}}
+ */
+function planMoves(manifest, moves, options = {}) {
+	const before = repoPaths.resolveIds(manifest);
+	const next = structuredClone(manifest);
+	next.former = next.former || {};
+	const seen = new Set();
+	for (const { id, to } of moves) {
+		if (seen.has(id)) throw new Error(`"${id}" is moved twice.`);
+		seen.add(id);
+		const table = Object.hasOwn(next.roots, id)
+			? next.roots
+			: Object.hasOwn(next.anchors, id)
+				? next.anchors
+				: null;
+		if (!table) throw new Error(`Unknown path id "${id}".`);
+		if (
+			typeof to !== 'string' ||
+			!to ||
+			to.includes('\\') ||
+			to.endsWith('/') ||
+			path.posix.isAbsolute(to)
+		)
+			throw new Error(`"${id}": the target must be a repository-relative POSIX path.`);
+		if (Object.hasOwn(manifest.remote_contracts || {}, id) && !options.allowRemoteBreak)
+			throw new Error(
+				`"${id}" is a remote contract (installed apps fetch it from GitHub); keep a generated mirror of ` +
+					`${manifest.remote_contracts[id].frozen.join(', ')} before moving it, or pass --allow-remote-break in a scratch copy.`
+			);
+		table[id] = to;
+		next.former[id] = [...new Set([...(next.former[id] || []), before[id]])];
+	}
+	const after = repoPaths.resolveIds(next);
+	const renames = moves.map(({ id, contents }) =>
+		contents
+			? { id, from: before[id], to: after[id], contents: true }
+			: { id, from: before[id], to: after[id] }
+	);
+	for (const r of renames) {
+		if (r.from === r.to) throw new Error(`"${r.id}" already is ${r.to}.`);
+		if (r.to.startsWith(`${r.from}/`) && !r.contents)
+			throw new Error(`"${r.id}" cannot move inside itself; use a contents move.`);
+	}
+	// Every id that was below a moved folder must follow it (be templated on it).
+	for (const [id, oldPath] of Object.entries(before)) {
+		if (seen.has(id)) continue;
+		const parent = renames.find((r) => oldPath.startsWith(`${r.from}/`));
+		if (parent && after[id] === oldPath)
+			throw new Error(
+				`"${id}" (${oldPath}) sits inside "${parent.id}" but is spelt literally; template it on {${parent.id}} first.`
+			);
+	}
+	return { next, renames };
+}
+
+/** Logical moves outermost first, without a move nested in another. */
+function folderRenames(renames) {
+	return renames
+		.filter(
+			(r) =>
+				!renames.some(
+					(o) => o !== r && r.from.startsWith(`${o.from}/`) && r.to.startsWith(`${o.to}/`)
+				)
+		)
+		.sort((a, b) => a.from.split('/').length - b.from.split('/').length);
+}
+
+/**
+ * The moves on disk: a contents move becomes one move per tracked child of
+ * the old folder, so its target may sit inside it.
+ * @param {{from: string, to: string, contents?: boolean}[]} renames
+ * @param {string[]} tracked Repository-relative tracked files.
+ * @returns {{from: string, to: string}[]}
+ */
+function physicalRenames(renames, tracked) {
+	const out = [];
+	for (const r of folderRenames(renames)) {
+		if (!r.contents) {
+			out.push({ from: r.from, to: r.to });
+			continue;
+		}
+		const keep = r.to.slice(r.from.length + 1).split('/')[0];
+		const children = new Set(
+			tracked
+				.filter((f) => f.startsWith(`${r.from}/`))
+				.map((f) => f.slice(r.from.length + 1).split('/')[0])
+		);
+		for (const child of [...children].sort())
+			if (child !== keep) out.push({ from: `${r.from}/${child}`, to: `${r.to}/${child}` });
+	}
+	return out;
+}
+
+/** Where a repository path lands after the physical moves. */
+function mapPath(file, moves) {
+	for (const m of moves)
+		if (file === m.from || file.startsWith(`${m.from}/`)) return m.to + file.slice(m.from.length);
+	return file;
+}
+
+/**
+ * Rewrites every old path of the moves in a text, at path boundaries (a
+ * leading "./" allowed), longest first.
+ * @param {string} text
+ * @param {{from: string, to: string}[]} moves
+ * @returns {string}
+ */
+function rewritePaths(text, moves) {
+	if (!moves.length) return text;
+	const sorted = [...moves].sort((a, b) => b.from.length - a.from.length);
+	const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const re = new RegExp(
+		`(?:(?<![\\w@$.\\-/])|(?<=(?<![.\\w])\\./))(?:${sorted.map((r) => esc(r.from)).join('|')})(?=[/'"\`\\s,;:)\\]#*]|$)`,
+		'gm'
+	);
+	const map = new Map(sorted.map((r) => [r.from, r.to]));
+	let out = text.replace(re, (m) => map.get(m));
+	// Piecewise spellings: path.join(ROOT, 'src', 'lib') keeps its quote style.
+	for (const r of sorted) {
+		const from = r.from.split('/');
+		if (from.length < 2) continue;
+		// One quote style per call: the first segment's quote must close every segment.
+		const piece = new RegExp(`(['"])${from.map(esc).join('\\1\\s*,\\s*\\1')}\\1`, 'g');
+		out = out.replace(piece, (m, q) => {
+			return r.to
+				.split('/')
+				.map((seg) => `${q}${seg}${q}`)
+				.join(', ');
+		});
+	}
+	return out;
+}
+
+/**
+ * Re-points every ../ chain whose target or whose own file moves, so a
+ * relative reference across a moved boundary keeps naming the same file.
+ * @param {string} text File content.
+ * @param {string} oldFile Its path before the moves.
+ * @param {string} newFile Its path after the moves.
+ * @param {{from: string, to: string}[]} moves Physical moves.
+ * @param {(p: string) => boolean} exists True for a tracked file or folder (old layout).
+ * @returns {string}
+ */
+function fixRelative(text, oldFile, newFile, moves, exists) {
+	const oldDir = path.posix.dirname(oldFile);
+	const newDir = path.posix.dirname(newFile);
+	return text.replace(
+		/(?<![\w.])((?:\.\.[/\\])+)([\w@.-]+(?:[/\\][\w@.-]+)*)?/g,
+		(match, chain, rest = '') => {
+			const sep = chain[2];
+			const base = path.posix.normalize(path.posix.join(oldDir, chain.replaceAll('\\', '/')));
+			if (base === '..' || base.startsWith('../')) return match;
+			const parts = rest ? rest.replaceAll('\\', '/').split('/') : [];
+			// The deepest existing prefix is the target; the rest is carried over.
+			let depth = parts.length;
+			while (depth > 0 && !exists(path.posix.join(base, ...parts.slice(0, depth)))) depth--;
+			if (depth === 0 && !exists(base)) return match;
+			const target = path.posix.join(base, ...parts.slice(0, depth));
+			const moved = mapPath(target, moves);
+			if (moved === target && oldDir === newDir) return match;
+			let rel = path.posix.relative(newDir, moved) || '.';
+			if (!rel.startsWith('.')) rel = `./${rel}`;
+			const tail = parts.slice(depth).join('/');
+			let out = tail ? `${rel}/${tail}` : `${rel}${rest ? '' : '/'}`;
+			if (sep === '\\') out = out.replaceAll('/', '\\');
+			return out;
+		}
+	);
+}
+
+function git(args, options = {}) {
+	const out = spawnSync('git', args, {
+		cwd: ROOT,
+		encoding: 'utf8',
+		windowsHide: true,
+		...options
+	});
+	if (out.error) throw out.error;
+	if (out.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${out.stderr}`);
+	return out.stdout;
+}
+
+function main() {
+	const opts = parseArgs(process.argv.slice(2));
+	const manifest = repoPaths.manifest;
+	const { next, renames } = planMoves(manifest, opts.moves, opts);
+	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
+	const moves = physicalRenames(renames, tracked);
+	const known = new Set(tracked);
+	for (const f of tracked)
+		for (let d = path.posix.dirname(f); d !== '.'; d = path.posix.dirname(d)) known.add(d);
+	const exists = (p) => known.has(p);
+	const holders = manifest.literal_holders.map((g) => globToRegExp(repoPaths.expand(g)));
+	const history = manifest.history.map((g) => globToRegExp(repoPaths.expand(g)));
+	const independent = manifest.independent_projects;
+
+	console.log(opts.apply ? 'Moving:' : 'Dry run (add --apply to act):');
+	for (const r of renames)
+		console.log(`  ${r.id}: ${r.from} -> ${r.to}${r.contents ? ' (contents)' : ''}`);
+	const rewrites = [];
+	for (const f of tracked) {
+		if (f === repoPaths.MANIFEST_REL || history.some((re) => re.test(f))) continue;
+		if (independent.some((p) => f.startsWith(`${p}/`))) continue;
+		const text = readText(f);
+		if (text === null) continue;
+		const newFile = mapPath(f, moves);
+		let out = text;
+		if (opts.rewriteLiterals || holders.some((re) => re.test(f))) out = rewritePaths(out, moves);
+		if (out.includes('..')) out = fixRelative(out, f, newFile, moves, exists);
+		if (out !== text) rewrites.push({ file: newFile, text: out });
+	}
+	console.log(`Folder moves: ${moves.map((m) => `${m.from} -> ${m.to}`).join(', ')}`);
+	console.log(`Files rewritten: ${rewrites.length}`);
+	for (const r of rewrites.slice(0, 40)) console.log(`  ${r.file}`);
+	if (rewrites.length > 40) console.log(`  ... and ${rewrites.length - 40} more`);
+	console.log(
+		`Then: ${opts.gen ? 'npm run gen; ' : ''}node ${repoPaths.rel('tools.test', 'test-repo-path-literals.cjs')}`
+	);
+	if (!opts.apply) return;
+
+	const dirty = git(['status', '--porcelain', '--', ...moves.map((m) => m.from)]);
+	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
+	for (const m of moves) {
+		if (fs.existsSync(path.join(ROOT, m.to))) throw new Error(`${m.to} already exists.`);
+		fs.mkdirSync(path.dirname(path.join(ROOT, m.to)), { recursive: true });
+		git(['mv', '--', m.from, m.to]);
+	}
+	fs.writeFileSync(MANIFEST_ABS, `${JSON.stringify(next, null, '\t')}\n`);
+	for (const r of rewrites) fs.writeFileSync(path.join(ROOT, r.file), r.text);
+	const prettier = require.resolve('prettier/bin/prettier.cjs');
+	spawnSync(process.execPath, [prettier, '--write', repoPaths.MANIFEST_REL], {
+		cwd: ROOT,
+		stdio: 'inherit'
+	});
+	const staged = [repoPaths.MANIFEST_REL, ...rewrites.map((r) => r.file)];
+	if (opts.gen) {
+		// Children read the new manifest, so the generators write the new paths.
+		const gen = spawnSync(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')], {
+			cwd: ROOT,
+			stdio: 'inherit'
+		});
+		if (gen.status !== 0) throw new Error('npm run gen failed.');
+		const outputs = spawnSync(
+			process.execPath,
+			[
+				'-e',
+				'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))',
+				repoPaths.abs('tools.build', 'generators.cjs')
+			],
+			{ cwd: ROOT, encoding: 'utf8' }
+		);
+		if (outputs.status === 0) staged.push(...JSON.parse(outputs.stdout));
+	}
+	git(
+		['add', '-A', '--', ...new Set([...moves.flatMap((m) => [m.from, m.to]), ...staged])].filter(
+			(f) => f
+		)
+	);
+	console.log(
+		'Staged the moves, the manifest, the rewritten files and the generated outputs; commit nothing yet.'
+	);
+}
+
+if (require.main === module) {
+	try {
+		main();
+	} catch (error) {
+		console.error(`move-folder: ${error.message}`);
+		process.exitCode = 1;
+	}
+}
+
+module.exports = {
+	parseArgs,
+	planMoves,
+	folderRenames,
+	physicalRenames,
+	mapPath,
+	rewritePaths,
+	fixRelative
+};

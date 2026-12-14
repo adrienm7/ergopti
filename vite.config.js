@@ -1,6 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import adapter from '@sveltejs/adapter-static';
+import repoPaths from '#paths';
 
 // Allow overriding the base path at build time via the BASE_PATH environment variable.
 // Useful when deploying the site under a subpath like /dev/ on GitHub Pages.
@@ -15,6 +16,12 @@ const config = {
 			}),
 			paths: {
 				base
+			},
+			// The site's source and public folders come from manifest/paths.json, so a
+			// folder move (tools/maintainer/move-folder.cjs) needs no edit here.
+			files: {
+				src: repoPaths.rel('site'),
+				assets: repoPaths.rel('site_static')
 			},
 			// Nothing on the site reads updated.current, so keep the SvelteKit 2
 			// behaviour of never polling _app/version.json.

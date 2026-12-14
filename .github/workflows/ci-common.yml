@@ -203,6 +203,15 @@ jobs:
         if: steps.common-lot.outputs.feature == 'integration-generators-and-parity'
         run: python3 tools/test/test-metrics-histogram-native.py
 
+      # Restructure plan section 1.8: moves every movable root that no file
+      # spells any more to a throwaway name in a scratch copy, then runs the
+      # ratchets, a fast gate subset and the site build there. Its reach grows
+      # as tools/lint/repo-path-literal-baseline.json shrinks.
+      - name: Rename drill (move every derived root, build the site)
+        if: steps.common-lot.outputs.feature == 'integration-generators-and-parity'
+        timeout-minutes: 15
+        run: node tools/ci/rename-drill.cjs
+
       - name: Retain shared integration timings, including interrupted runs
         if: always()
         uses: actions/upload-artifact@v4

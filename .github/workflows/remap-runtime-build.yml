@@ -35,12 +35,14 @@ on:
       - dev
       - main
     paths:
+      # BEGIN GENERATED path filter: remap-runtime
       - '.github/workflows/remap-runtime-build.yml'
       - 'tools/diagnostics/hs274*'
       - 'tools/diagnostics/fixtures/hs274*'
       - 'tools/build/remap_runtime*'
       - 'tools/build/owned_runtime*'
       - 'tools/build/owned-runtime-installer/**'
+      # END GENERATED path filter: remap-runtime
 
 concurrency:
   group: remap-runtime-build-${{ github.ref }}

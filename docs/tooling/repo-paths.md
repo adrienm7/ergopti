@@ -5,27 +5,32 @@
 Every repository path read across a folder boundary is defined once, in
 `manifest/paths.json`; every product name and identifier once, in
 `manifest/products.json` (restructure plan section 1, rename plan phase 0).
-Nothing else may spell them: a ratchet holds the rest of the repository to
+Nothing else may spell them: two ratchets hold the rest of the repository to
 baselines that only shrink.
 
 ## How each consumer reads them
 
-| Consumer                 | Mechanism                                                                                                                                     |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node tools, gates, build | `const { rel, abs, expand } = require('#paths')`; `require('#products').name('app', 'file_stem')`. `#paths` is a package.json subpath import. |
-| Python                   | `tools/lib/_generated/repo_paths.py` (`IDS`, `PRODUCTS`, `repo_root()`, `rel()`).                                                             |
-| Lua                      | `_shared/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                |
-| AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                       |
-| Shell                    | `tools/lib/repo_root.sh` (`repo_root` marker walk) then `. tools/lib/_generated/paths.env` (`P_<ID>`, `PRODUCT_<PRODUCT>_<FIELD>`).           |
-| PowerShell               | `Import-Module tools/lib/RepoPaths.psm1` (`Get-RepoRoot`, `Get-RepoPath`).                                                                    |
-| CI workflows             | `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"` gives `P_<ID>` and `PRODUCT_*`.                                                                |
-| Docs                     | Literal paths stay so GitHub renders links (`literal_holders`).                                                                               |
+| Consumer                 | Mechanism                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node tools, gates, build | `const { rel, abs, expand } = require('#paths')`; `require('#products').name('app', 'file_stem')`. `#paths` is a package.json subpath import.           |
+| Site (SvelteKit)         | `vite.config.js` reads `kit.files.src` and `kit.files.assets` from the manifest.                                                                        |
+| Python                   | `tools/lib/_generated/repo_paths.py` (`IDS`, `PRODUCTS`, `repo_root()`, `rel()`); `tools/lib/paths.py` derives from it.                                 |
+| Lua                      | `_shared/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                          |
+| AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                                 |
+| Shell                    | `tools/lib/repo_root.sh` (`repo_root` marker walk) then `. tools/lib/_generated/paths.env` (`P_<ID>`, `PRODUCT_<PRODUCT>_<FIELD>`).                     |
+| PowerShell               | `Import-Module tools/lib/RepoPaths.psm1` (`Get-RepoRoot`, `Get-RepoPath`).                                                                              |
+| CI workflows             | `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"` gives `P_<ID>`; `on.*.paths` filters are rewritten by `tools/codegen/codegen-workflow-path-filters.cjs`. |
+| Docs                     | Literal paths stay so GitHub renders links (`literal_holders`); the mover rewrites them.                                                                |
 
 All generated files are registered in `tools/build/generators.cjs`, so
 `npm run gen` refreshes them and `npm run gen:check` fails when one is stale.
 
 ## Ratchets
 
+- `tools/test/test-repo-path-literals.cjs`: literal repository paths (slash,
+  backslash and piecewise forms of every root and anchor) and `../` chains that
+  climb out of the file's root. Baseline:
+  `tools/lint/repo-path-literal-baseline.json`.
 - `tools/test/test-product-name-literals.cjs`: every current or former
   spelling of the application name, the reverse-DNS root and the Lab name. The
   bare « Ergopti » is also the project brand, so it is not ratcheted. Baseline:
@@ -35,6 +40,11 @@ A file may only go down; a new file starts at zero. After removing literals,
 run the test with `--shrink` and commit the lower baseline in the same commit.
 Each test has `--self-test`, which plants a literal in a scratch copy and
 asserts the gate fails.
+
+## Moving a folder
+
+`tools/maintainer/move-folder.cjs` moves a root or anchor in one command; see
+[move-folder.md](move-folder.md).
 
 ## Renaming a product
 
@@ -46,6 +56,14 @@ node tools/maintainer/rename-product.cjs --product app --set display=Ergoptia --
 See [rename-product.md](rename-product.md). It edits `manifest/products.json` (the replaced values go to `former`),
 regenerates, runs the product-name ratchet and prints the manual checklist of
 `manual_actions`.
+
+## Rename drill
+
+`tools/ci/rename-drill.cjs` copies the tracked tree to a scratch folder, moves
+every movable root whose baseline count is zero to a throwaway name with the
+mover, then builds the site and runs a fast subset. It runs in the Common
+integration lot `integration-generators-and-parity`. Its reach grows as the
+baseline shrinks.
 
 ## Path table
 

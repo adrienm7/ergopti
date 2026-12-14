@@ -19,17 +19,21 @@ on:
       - dev
       - main
     paths:
+      # BEGIN GENERATED path filter: ollama-pin
       - '.github/workflows/ollama-release-pin.yml'
       - 'static/ergopti_plus/_shared/ai/data/ollama_release.json'
       - 'tools/build/pin-ollama-release.cjs'
+      # END GENERATED path filter: ollama-pin
   pull_request:
     branches:
       - dev
       - main
     paths:
+      # BEGIN GENERATED path filter: ollama-pin
       - '.github/workflows/ollama-release-pin.yml'
       - 'static/ergopti_plus/_shared/ai/data/ollama_release.json'
       - 'tools/build/pin-ollama-release.cjs'
+      # END GENERATED path filter: ollama-pin
 
 concurrency:
   group: ollama-release-pin-${{ github.ref }}

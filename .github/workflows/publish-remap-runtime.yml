@@ -34,7 +34,9 @@ on:
   push:
     branches: [dev, main]
     paths:
+      # BEGIN GENERATED path filter: publication
       - '.github/ci/remap-runtime-publication.json'
+      # END GENERATED path filter: publication
 
 permissions:
   contents: read

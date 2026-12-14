@@ -23,8 +23,10 @@ on:
   push:
     branches: ['ci/verify-macos-*']
     paths:
-      - tools/diagnostics/macos_tis_cache_probe.swift
-      - .github/workflows/probe-macos-tis-cache.yml
+      # BEGIN GENERATED path filter: tis-probe
+      - 'tools/diagnostics/macos_tis_cache_probe.swift'
+      - '.github/workflows/probe-macos-tis-cache.yml'
+      # END GENERATED path filter: tis-probe
   workflow_dispatch:
     inputs:
       cycles:
