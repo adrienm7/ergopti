@@ -316,7 +316,14 @@ end
 print("--- ergopti (v2.2.1 plus) ---")
 do
 	local here = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("[^/]+$", "")
-	local repo_linux = here .. "../../../../../../ergopti/linux/v2_2_1/"
+	-- tests/hardware/layouts/ climbs five folders to static/.
+	local repo_linux = here .. "../../../../../ergopti/linux/v2_2_1/"
+	-- A wrong climb must name the missing file, not surface as an XKB include error.
+	for _, name in ipairs({ "Ergopti_v2_2_1_plus.xkb", "xkb_types.txt" }) do
+		local source = io.open(repo_linux .. name, "rb")
+		if not source then error("Ergopti layout source missing: " .. repo_linux .. name) end
+		source:close()
+	end
 	local tmp = os.tmpname()
 	os.remove(tmp)
 	os.execute(string.format("mkdir -p '%s/symbols' '%s/types'", tmp, tmp))
