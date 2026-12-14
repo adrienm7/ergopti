@@ -90,6 +90,8 @@ jobs:
     #   keymap-gestures: keyboard remapping, layouts and gestures
     #   keystats: keystats capture, storage and metrics
     #   ui: menus, windows, onboarding, tooltips and healthcheck
+    #   layout-matrix: every feature under every class of OS keyboard layout
+    #     (AZERTY, QWERTY, US-International, QWERTZ, BEPO, both Ergopti builds)
     #   core: adapters, platform services, shared infrastructure and the runner
     strategy:
       fail-fast: false
@@ -109,6 +111,7 @@ jobs:
             keymap-gestures,
             keystats,
             ui,
+            layout-matrix,
             core
           ]
 
@@ -300,6 +303,14 @@ jobs:
         timeout-minutes: 3
         run: ./tools/test/install-ci-kana-layout.ps1
 
+      # The layout matrix also runs the repository's AltGr-based Ergopti build
+      # (class ergopti_altgr of _shared/tests/fixtures/layout_matrix).
+      - name: Build and install the Ergopti AltGr layout for the layout matrix
+        if: matrix.module == 'layout-matrix'
+        shell: pwsh
+        timeout-minutes: 10
+        run: ./tools/test/install-ci-ergopti-altgr-layout.ps1
+
       - name: Run AHK test suite
         shell: pwsh
         timeout-minutes: 125
@@ -393,6 +404,13 @@ jobs:
               Write-Host "::error::AHK TAP progress read failed ($tapFailure); raw native receipts remain authoritative."
               exit 2
           }
+
+      - name: Summarize the layout matrix (feature x layout)
+        if: ${{ always() && matrix.module == 'layout-matrix' }}
+        shell: pwsh
+        run: |
+          node tools/test/layout-matrix-summary.cjs --input "$env:TEMP\ergopti_test_results.txt" >> $env:GITHUB_STEP_SUMMARY
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The isolated LLM suites. They cannot join run_all.ahk: each installs
       # its own global stubs (a WebView2 stand-in, a fake model index) that would
