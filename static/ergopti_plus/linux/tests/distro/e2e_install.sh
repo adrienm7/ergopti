@@ -310,7 +310,7 @@ Xvfb :77 -screen 0 1024x768x24 >/dev/null 2>&1 &
 XVFB=\$!
 export DISPLAY=:77
 python3 '${SRC}/static/ergopti_plus/linux/tests/hardware/menu/sni_host.py' --ready-file '${READY}' \
-	--timeout 30 --expect-label 'Ergopti+ tray probe' --expect-icon-file > '${SNI_REPORT}' &
+	--timeout 30 --expect-label 'Ergoptia tray probe' --expect-icon-file > '${SNI_REPORT}' &
 HOST=\$!
 for _ in \$(seq 1 60); do [ -f '${READY}' ] && break; sleep 0.25; done
 cd '${LIB_ROOT}/linux'

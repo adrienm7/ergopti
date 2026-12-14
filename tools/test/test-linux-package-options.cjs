@@ -206,7 +206,7 @@ try {
 						'--define',
 						`_rpmdir ${path.join(root, 'native-rpms')}`,
 						'-bb',
-						path.join(root, 'SPECS/ergopti.spec')
+						path.join(root, 'SPECS/ergoptia.spec')
 					]
 				: ['--root-owner-group', '--build', root, path.join(BUILD, 'ergopti_1.0.3_amd64.deb')]
 		);
@@ -215,7 +215,7 @@ try {
 				path.join(root, 'publish-linux-rpm.cjs'),
 				path.join(root, 'native-rpms'),
 				path.join(root, 'RPMS'),
-				'ergopti',
+				'ergoptia',
 				'1.0.3',
 				'x86_64'
 			]);

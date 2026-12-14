@@ -1598,7 +1598,7 @@ if $INSTALL_SERVICE; then
 			cat << AUTOSTART
 [Desktop Entry]
 Type=Application
-Name=Ergopti+
+Name=Ergoptia
 Comment=Expansion de texte et métriques clavier
 $(ergopti_desktop_exec "${BIN_DIR}/ergopti-hotstrings")
 Terminal=false

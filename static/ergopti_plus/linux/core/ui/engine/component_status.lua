@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Component Status (Linux)
 --- DESCRIPTION:
---- The one owner of "a part of Ergopti+ is not working, and why": a component
+--- The one owner of "a part of Ergoptia is not working, and why": a component
 --- the windows need is absent, or the keyboard core cannot type. Each problem
 --- is reported once and then stays visible until the daemon exits.
 ---

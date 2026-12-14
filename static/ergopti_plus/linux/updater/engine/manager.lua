@@ -169,7 +169,7 @@ local CONFIG_CHANNEL_KEY = "channel"
 local CONFIG_INTERVAL_KEY = ConfigKeys.LEAF.CHECK_INTERVAL_SECONDS
 
 -- User-Agent header required by GitHub API.
-local USER_AGENT = "ErgoptiPlus-Updater-Linux/1.0"
+local USER_AGENT = "Ergoptia-Updater-Linux/1.0"
 local REQUEST_OWNER = "updater"
 -- The AppImage download has its own owner: a release check must never cancel it, nor it a check.
 local APPIMAGE_REQUEST_OWNER = "updater.appimage"

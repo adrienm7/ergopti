@@ -19,7 +19,7 @@ local Restarter = helpers.load_module("updater.engine.restarter")
 local Errors = require("diagnostics.engine.adapter_errors")
 
 local MOUNT = "/tmp/.mount_ErgoptMCHmGI"
-local APPIMAGE = "/home/user/Applications/ErgoptiPlus-x86_64.AppImage"
+local APPIMAGE = "/home/user/Applications/Ergoptia-x86_64.AppImage"
 local APPIMAGE_SOURCE = MOUNT .. "/usr/lib/ergopti/modules/updater/manager.lua"
 local STANDALONE_SOURCE = "/home/user/.local/lib/ergopti/linux/updater/engine/manager.lua"
 local STANDALONE_LAUNCHER = "/home/user/.local/bin/ergopti-hotstrings"
@@ -99,7 +99,7 @@ helpers.describe("installation origin", function()
 		for _, values in ipairs({
 			{ APPDIR = MOUNT, APPIMAGE = APPIMAGE },
 			{ APPIMAGE = APPIMAGE },
-			{ FLATPAK_ID = "org.ergopti.Ergopti" },
+			{ FLATPAK_ID = "fr.ergopti.Ergoptia" },
 			{},
 		}) do
 			local context = Installer.resolve(STANDALONE_SOURCE, probe_except(), env(values))
@@ -148,7 +148,7 @@ helpers.describe("installation origin", function()
 	end)
 
 	helpers.it("(install-origin-flatpak) restarts a Flatpak through a new portal instance gated on this process", function()
-		local context = Installer.resolve(FLATPAK_SOURCE, probe_except(), env({ FLATPAK_ID = "org.ergopti.Ergopti" }))
+		local context = Installer.resolve(FLATPAK_SOURCE, probe_except(), env({ FLATPAK_ID = "fr.ergopti.Ergoptia" }))
 		helpers.assert_eq(context.kind, "flatpak")
 		helpers.assert_eq(context.reason, Errors.UPDATER_FLATPAK_OWNED)
 		helpers.assert_eq(context.launcher, Installer.FLATPAK_LAUNCHER)
@@ -232,13 +232,13 @@ helpers.describe("installation origin launchers", function()
 			helpers.assert_contains(read(packager), 'cat > "' .. root .. Installer.PACKAGE_LAUNCHER .. '"', packager)
 		end
 		helpers.assert_contains(read("tools/build/build-linux-flatpak.sh"),
-			"install -Dm755 bin/ergopti " .. Installer.FLATPAK_LAUNCHER .. "\n")
+			"install -Dm755 bin/ergoptia " .. Installer.FLATPAK_LAUNCHER .. "\n")
 	end)
 end)
 
 helpers.describe("Flatpak relay command", function()
 	helpers.it("(install-origin-flatpak) waits for the new instance, then gives up by cancelling it", function()
-		local command = Restarter.flatpak_relay_command("/home/user/.var/app/x/gate", "/app/bin/ergopti",
+		local command = Restarter.flatpak_relay_command("/home/user/.var/app/x/gate", "/app/bin/ergoptia",
 			{ "--tray", "it's" }, "/home/user/.var/app/x/cancel")
 		helpers.assert_contains(command, ".spawned")
 		helpers.assert_contains(command, tostring(Restarter.FLATPAK_SPAWN_TICKS))

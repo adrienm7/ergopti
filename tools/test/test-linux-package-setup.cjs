@@ -1311,7 +1311,7 @@ else echo "users input uinput"; fi`
 		const exec = generated.stdout.match(/^Exec=(.+)$/m);
 		assert.ok(exec, `${kind}: generated autostart Exec`);
 		const [program, ...args] = exec[1].trim().split(/\s+/);
-		assert.equal(program, 'ergopti');
+		assert.equal(program, 'ergoptia');
 		fs.writeFileSync(callLog, '');
 		const launched = spawnSync(bashExecutable(), [bashPath(launcher), ...args], {
 			encoding: 'utf8',
@@ -1395,7 +1395,7 @@ fi`
 	assert.equal(installJob.length, 1);
 	const rpmStep = pipeline.step(installJob[0].body, 'Launch the installed binary (rpm)');
 	const rpmSource = pipeline.runOf(rpmStep).join('\n');
-	assert.equal(rpmSource.split('/usr/bin/ergopti --help').length, 2);
+	assert.equal(rpmSource.split('/usr/bin/ergoptia --help').length, 2);
 	const installed = path.join(sandbox, 'record-installed');
 	const identityReceipt = path.join(sandbox, 'identity-receipt');
 	fs.writeFileSync(
@@ -1414,7 +1414,7 @@ fi`
 	fs.writeFileSync(
 		rpmProgram,
 		'unset USER LOGNAME\nexport PATH="$TEST_STUBS:/usr/bin:/bin"\n' +
-			rpmSource.replace('/usr/bin/ergopti --help', '"$RPM_INSTALLED" --help')
+			rpmSource.replace('/usr/bin/ergoptia --help', '"$RPM_INSTALLED" --help')
 	);
 	for (const scenario of ['identity-present', 'identity-empty', 'identity-failed']) {
 		if (fs.existsSync(identityReceipt)) fs.unlinkSync(identityReceipt);

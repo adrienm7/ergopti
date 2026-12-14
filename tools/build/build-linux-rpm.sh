@@ -47,11 +47,13 @@ RPM_ROOT="$BUILD_DIR/rpm"
 # package set, including debug output, outside that publication boundary.
 RPM_NATIVE_ROOT="$RPM_ROOT/native-rpms"
 RPM_PUBLISHER="$RPM_ROOT/publish-linux-rpm.cjs"
-PACKAGE_NAME="ergopti"
+PACKAGE_NAME="ergoptia"
+# The name the package had up to 1.1.x, which this one supersedes.
+FORMER_PACKAGE_NAME="ergopti"
 ARCH="x86_64"
 RELEASE="1"
 
-echo "=== ergopti .rpm packager ==="
+echo "=== ergoptia .rpm packager ==="
 echo ""
 
 # ----------------------------------------------------------------------
@@ -105,8 +107,8 @@ cp -r "$BUILD_DIR/_shared/." "$INSTALL_ROOT/usr/lib/ergopti/_shared/"
 # commit; a package without it would report "unknown".
 bash "$SCRIPT_DIR/write_build_stamp.sh" verify "$INSTALL_ROOT/usr/lib/ergopti/_shared"
 VERSION=$(node "$SCRIPT_DIR/linux-package-version.cjs" rpm "$INSTALL_ROOT/usr/lib/ergopti/_shared" "$PROJECT_ROOT/package.json")
-mv "$INSTALL_ROOT" "$RPM_ROOT/BUILD/ergopti-$VERSION"
-INSTALL_ROOT="$RPM_ROOT/BUILD/ergopti-$VERSION"
+mv "$INSTALL_ROOT" "$RPM_ROOT/BUILD/${PACKAGE_NAME}-$VERSION"
+INSTALL_ROOT="$RPM_ROOT/BUILD/${PACKAGE_NAME}-$VERSION"
 echo "Package: $PACKAGE_NAME $VERSION-$RELEASE ($ARCH)"
 install -D -m 644 "$BUILD_DIR/linux/install/uinput/99-ergopti-uinput.rules" "$INSTALL_ROOT/etc/udev/rules.d/99-ergopti-uinput.rules"
 install -D -m 644 "$BUILD_DIR/linux/install/uinput/ergopti-uinput.conf" "$INSTALL_ROOT/etc/modules-load.d/ergopti-uinput.conf"
@@ -124,7 +126,7 @@ echo "  $(find "$INSTALL_ROOT/usr/lib/ergopti" -type f | wc -l) files"
 # ----------------------------------------------------------------------
 # 4. Wrapper script
 # ----------------------------------------------------------------------
-cat > "$INSTALL_ROOT/usr/bin/ergopti" << 'WRAPPER_EOF'
+cat > "$INSTALL_ROOT/usr/bin/ergoptia" << 'WRAPPER_EOF'
 #!/bin/bash
 # The package's private runtime decides LUA_PATH, LUA_CPATH and the programs
 # the driver runs (network-runtime-env.sh, shared with the AppImage).
@@ -133,7 +135,7 @@ DRIVER_ROOT="/usr/lib/ergopti"
 source "$DRIVER_ROOT/network-runtime-env.sh" "$DRIVER_ROOT/runtime" "$DRIVER_ROOT"
 exec bash "$DRIVER_ROOT/install/launch.sh" "$@"
 WRAPPER_EOF
-chmod 755 "$INSTALL_ROOT/usr/bin/ergopti"
+chmod 755 "$INSTALL_ROOT/usr/bin/ergoptia"
 
 # ----------------------------------------------------------------------
 # 5. Desktop entry
@@ -141,18 +143,18 @@ chmod 755 "$INSTALL_ROOT/usr/bin/ergopti"
 # The entry and the spec's metadata come from tools/lib/app-metadata.cjs,
 # shared with the other packages and the macOS and Windows builds.
 APP_METADATA="$PROJECT_ROOT/tools/lib/app-metadata.cjs"
-node "$APP_METADATA" desktop-entry --exec "ergopti --tray" --icon ergopti --autostart \
-  > "$INSTALL_ROOT/usr/share/applications/ergopti.desktop"
+node "$APP_METADATA" desktop-entry --exec "ergoptia --tray" --icon ergoptia --autostart \
+  > "$INSTALL_ROOT/usr/share/applications/ergoptia.desktop"
 mkdir -p "$INSTALL_ROOT/etc/xdg/autostart"
-sed 's|^Exec=.*|Exec=ergopti --session-start --tray|' \
-  "$INSTALL_ROOT/usr/share/applications/ergopti.desktop" \
-  > "$INSTALL_ROOT/etc/xdg/autostart/ergopti.desktop"
+sed 's|^Exec=.*|Exec=ergoptia --session-start --tray|' \
+  "$INSTALL_ROOT/usr/share/applications/ergoptia.desktop" \
+  > "$INSTALL_ROOT/etc/xdg/autostart/ergoptia.desktop"
 
 # Application icon
 # ----------------------------------------------------------------------
-install -m 644 "$BUILD_DIR/_shared/tray/data/ergopti_tray.png" "$INSTALL_ROOT/usr/share/icons/hicolor/512x512/apps/ergopti.png"
+install -m 644 "$BUILD_DIR/_shared/tray/data/ergopti_tray.png" "$INSTALL_ROOT/usr/share/icons/hicolor/512x512/apps/ergoptia.png"
 
-echo "  Application icon: ergopti.png"
+echo "  Application icon: ergoptia.png"
 
 # ----------------------------------------------------------------------
 # 6. Default config
@@ -178,7 +180,7 @@ fi
 # ----------------------------------------------------------------------
 # 7. systemd user service
 # ----------------------------------------------------------------------
-sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergopti --service --tray|' \
+sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
   "$BUILD_DIR/linux/ergopti-hotstrings.service" \
   > "$INSTALL_ROOT/usr/lib/systemd/user/ergopti-hotstrings.service"
 
@@ -190,7 +192,7 @@ sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergopti --service --tray|' \
 # built for that architecture: rpmbuild refuses arch-dependent binaries in a
 # noarch package. The release asset carries the same architecture in its
 # name, ErgoptiPlus-linux-$ARCH.rpm (ci-linux.yml renames the rpmbuild output).
-cat > "$RPM_ROOT/SPECS/ergopti.spec" << SPEC_EOF
+cat > "$RPM_ROOT/SPECS/${PACKAGE_NAME}.spec" << SPEC_EOF
 Name:           $PACKAGE_NAME
 Version:        $VERSION
 Release:        $RELEASE%{?dist}
@@ -202,6 +204,10 @@ Packager:       $(node "$APP_METADATA" field maintainer)
 Source0:        %{name}-%{version}.tar.gz
 
 BuildArch:      $ARCH
+# Up to 1.1.x the package was named ergopti: rpm -U, dnf and zypper erase it
+# in the same transaction that installs this one.
+Provides:       $FORMER_PACKAGE_NAME = %{version}-%{release}
+Obsoletes:      $FORMER_PACKAGE_NAME < %{version}-%{release}
 
 # BEGIN GENERATED LINUX NATIVE REQUIREMENTS
 Requires:       xclip
@@ -234,7 +240,7 @@ Recommends:     wmctrl
 %global __requires_exclude_from ^/usr/lib/ergopti/runtime/.*\$
 
 %description
-Ergopti is a cross-platform keyboard optimizer that provides an intelligent
+Ergoptia is a cross-platform keyboard optimizer that provides an intelligent
 hotstring engine, keystroke metrics, and AI-assisted text expansion. It runs
 as a user daemon on Linux via systemd.
 
@@ -252,11 +258,11 @@ cp -r -- . "\$RPM_BUILD_ROOT/"
 
 %files
 /usr/lib/ergopti/
-/usr/bin/ergopti
-/usr/share/applications/ergopti.desktop
-/usr/share/icons/hicolor/512x512/apps/ergopti.png
+/usr/bin/ergoptia
+/usr/share/applications/ergoptia.desktop
+/usr/share/icons/hicolor/512x512/apps/ergoptia.png
 /usr/lib/systemd/user/ergopti-hotstrings.service
-/etc/xdg/autostart/ergopti.desktop
+/etc/xdg/autostart/ergoptia.desktop
 %config(noreplace) /etc/ergopti/config.toml
 %config(noreplace) /etc/udev/rules.d/99-ergopti-uinput.rules
 %config(noreplace) /etc/modules-load.d/ergopti-uinput.conf
@@ -274,7 +280,7 @@ fi
 - Initial RPM packaging for Fedora/RHEL.
 SPEC_EOF
 
-echo "  SPEC: $RPM_ROOT/SPECS/ergopti.spec"
+echo "  SPEC: $RPM_ROOT/SPECS/${PACKAGE_NAME}.spec"
 
 # Source0 is the package handoff. RPM may relocate its build directory, so it
 # must extract its own complete source tree rather than reach into our staging.
@@ -284,7 +290,7 @@ tar -czf "$RPM_ROOT/SOURCES/${PACKAGE_NAME}-${VERSION}.tar.gz" \
 # ----------------------------------------------------------------------
 # 9. Build the .rpm (Linux only)
 # ----------------------------------------------------------------------
-NATIVE_COMMAND=(rpmbuild --define "_topdir $RPM_ROOT" --define "_rpmdir $RPM_NATIVE_ROOT" -bb "$RPM_ROOT/SPECS/ergopti.spec")
+NATIVE_COMMAND=(rpmbuild --define "_topdir $RPM_ROOT" --define "_rpmdir $RPM_NATIVE_ROOT" -bb "$RPM_ROOT/SPECS/${PACKAGE_NAME}.spec")
 PUBLISH_COMMAND=(node "$RPM_PUBLISHER" "$RPM_NATIVE_ROOT" "$RPM_ROOT/RPMS" "$PACKAGE_NAME" "$VERSION" "$ARCH")
 print_packaging_command() {
   printf '  '

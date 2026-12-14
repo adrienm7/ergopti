@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 # tools/build/build-linux-appimage.sh
 #
-# Assembles an AppImage of the Ergopti+ Linux driver from the build/linux/
+# Assembles an AppImage of the Ergoptia Linux driver from the build/linux/
 # bundle produced by build-linux-driver.sh. Sibling of build-linux-deb.sh and
 # build-linux-rpm.sh: same bundle in, a different installable artifact out.
 #
 # It produces exactly two things:
 #   1. build/linux/AppDir/                            — the staged AppDir:
 #        AppDir/AppRun                                  entry point
-#        AppDir/ergopti.desktop                         desktop entry
-#        AppDir/ergopti.png                             application icon
-#        AppDir/usr/bin/ergopti                         launcher, forwards to AppRun
+#        AppDir/ergoptia.desktop                        desktop entry
+#        AppDir/ergoptia.png                            application icon
+#        AppDir/usr/bin/ergoptia                        launcher, forwards to AppRun
 #        AppDir/usr/bin/luajit                          required bundled runtime
 #        AppDir/usr/lib/ergopti/                        driver tree, flat
 #        AppDir/usr/lib/ergopti/libc-preflight.sh       glibc check AppRun runs first
 #        AppDir/usr/lib/ergopti/_shared/                shared tree, as a child
-#   2. build/linux/ErgoptiPlus-x86_64.AppImage and its .zsync — only when appimagetool is
+#   2. build/linux/Ergoptia-x86_64.AppImage and its .zsync — only when appimagetool is
 #      on PATH. Without it the AppDir is left staged and the manual packaging
 #      command is printed. Actual native staging requires Linux x86_64.
 #
@@ -71,7 +71,7 @@ case "$BUILD_DIR" in
 esac
 APPDIR="$BUILD_DIR/AppDir"
 APPDIR_LIB="$APPDIR/usr/lib/ergopti"
-PACKAGE_NAME="ergopti"
+PACKAGE_NAME="ergoptia"
 ARCH="x86_64"
 # Built under the name the release publishes: the .zsync names the file it was made
 # from, and AppImageUpdate fetches that exact asset.
@@ -80,7 +80,7 @@ APPIMAGE_ASSET="$(node "$APPIMAGE_CHECK" --print-appimage-asset)"
 UPDATE_INFORMATION="$(node "$APPIMAGE_CHECK" --print-update-information)"
 APPIMAGE_FILE="$BUILD_DIR/$APPIMAGE_ASSET"
 
-echo "=== ergopti AppImage packager ==="
+echo "=== ergoptia AppImage packager ==="
 echo ""
 
 # ----------------------------------------------------------------------
@@ -204,7 +204,7 @@ cat > "$APPDIR/AppRun" << 'APPRUN_EOF'
 #!/bin/sh
 # AppRun — entry point of the Ergopti AppImage.
 # Resolves the driver root, LUA_PATH and the LuaJIT binary, then execs the
-# driver. This is the ONLY place those three are decided; usr/bin/ergopti
+# driver. This is the ONLY place those three are decided; usr/bin/ergoptia
 # forwards here rather than deriving its own.
 set -eu
 
@@ -253,9 +253,9 @@ echo "  Entry point: AppRun"
 # ----------------------------------------------------------------------
 # 6. Launcher script
 # ----------------------------------------------------------------------
-cat > "$APPDIR/usr/bin/ergopti" << 'WRAPPER_EOF'
+cat > "$APPDIR/usr/bin/ergoptia" << 'WRAPPER_EOF'
 #!/bin/bash
-# ergopti launcher — forwards to AppRun.
+# ergoptia launcher — forwards to AppRun.
 # Two entry points that each built their own LUA_PATH would drift apart, and the
 # one nobody launches by hand is the one that would ship broken.
 set -euo pipefail
@@ -263,8 +263,8 @@ SELF="$(readlink -f "$0")"
 BIN_DIR="${SELF%/*}"
 exec "$BIN_DIR/../../AppRun" "$@"
 WRAPPER_EOF
-chmod 755 "$APPDIR/usr/bin/ergopti"
-echo "  Launcher: usr/bin/ergopti"
+chmod 755 "$APPDIR/usr/bin/ergoptia"
+echo "  Launcher: usr/bin/ergoptia"
 
 # ----------------------------------------------------------------------
 # 7. Desktop entry
@@ -273,16 +273,16 @@ echo "  Launcher: usr/bin/ergopti"
 # its Icon key against the icon file sitting beside it.
 # The entry comes from tools/lib/app-metadata.cjs, shared with the other
 # packages and the macOS and Windows builds.
-node "$PROJECT_ROOT/tools/lib/app-metadata.cjs" desktop-entry --exec ergopti --icon ergopti --autostart \
-  > "$APPDIR/ergopti.desktop"
-echo "  Desktop entry: ergopti.desktop"
+node "$PROJECT_ROOT/tools/lib/app-metadata.cjs" desktop-entry --exec ergoptia --icon ergoptia --autostart \
+  > "$APPDIR/ergoptia.desktop"
+echo "  Desktop entry: ergoptia.desktop"
 
 # ----------------------------------------------------------------------
 # 8. Application icon
 # ----------------------------------------------------------------------
-install -m 644 "$BUILD_DIR/_shared/tray/data/ergopti_tray.png" "$APPDIR/ergopti.png"
+install -m 644 "$BUILD_DIR/_shared/tray/data/ergopti_tray.png" "$APPDIR/ergoptia.png"
 
-echo "  Application icon: ergopti.png"
+echo "  Application icon: ergoptia.png"
 
 # ----------------------------------------------------------------------
 # 9. Build the AppImage (Linux only)

@@ -140,7 +140,7 @@ end
 -- opened, and not on a row whose file is missing, which is still shown.
 local row_image = require("core.fs.engine.paths").shared("menu/data/row_icons/flags/fr.png")
 local rows = {
-	{ title = "Ergopti+ tray probe" },
+	{ title = "Ergoptia tray probe" },
 	{ title = "-" },
 	{ title = "Parent probe", menu = {
 		{ title = "Child probe", menu = {

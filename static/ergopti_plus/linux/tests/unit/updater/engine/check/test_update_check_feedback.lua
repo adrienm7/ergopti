@@ -17,7 +17,7 @@
 
 local helpers = require("tests.helpers")
 
-local BUNDLE = "ergopti-plus-linux.tar.gz"
+local BUNDLE = "ergoptia-linux.tar.gz"
 
 --- One release object of the GitHub list, with or without the Linux bundle.
 local function release(tag, published_at, with_bundle)

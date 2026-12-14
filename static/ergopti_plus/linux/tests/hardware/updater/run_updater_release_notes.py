@@ -77,14 +77,14 @@ def main():
             # The updater admits an asset only under the release page's own /download/<tag>/ path (UPX-002).
             assets = [
                 {
-                    "name": "ergopti-plus-linux.tar.gz",
+                    "name": "ergoptia-linux.tar.gz",
                     "browser_download_url": origin
-                    + "/releases/download/v1.2.0/ergopti-plus-linux.tar.gz",
+                    + "/releases/download/v1.2.0/ergoptia-linux.tar.gz",
                 },
                 {
-                    "name": "ergopti-plus-linux.tar.gz.sha256",
+                    "name": "ergoptia-linux.tar.gz.sha256",
                     "browser_download_url": origin
-                    + "/releases/download/v1.2.0/ergopti-plus-linux.tar.gz.sha256",
+                    + "/releases/download/v1.2.0/ergoptia-linux.tar.gz.sha256",
                 },
             ]
             release = {

@@ -80,18 +80,18 @@ helpers.describe("updater.engine.manager", function()
 	end)
 
 	helpers.it("selects only the canonical Linux bundle from shuffled release assets", function()
-		helpers.assert_eq(M.LINUX_ASSET_NAME, "ergopti-plus-linux.tar.gz",
+		helpers.assert_eq(M.LINUX_ASSET_NAME, "ergoptia-linux.tar.gz",
 			"the updater must consume the release artifact contract")
-		helpers.assert_eq(M.LINUX_CHECKSUM_ASSET_NAME, "ergopti-plus-linux.tar.gz.sha256")
+		helpers.assert_eq(M.LINUX_CHECKSUM_ASSET_NAME, "ergoptia-linux.tar.gz.sha256")
 		local canonical_url = "https://github.com/adrienm7/ergopti/releases/download/v4.0.0/"
 			.. M.LINUX_ASSET_NAME
 		local checksum_url = canonical_url .. ".sha256"
 		local body = '{"tag_name":"v4.0.0","assets":['
-			.. '{"name":"ErgoptiPlus-linux-amd64.deb","browser_download_url":"https://example.invalid/wrong.deb"},'
+			.. '{"name":"Ergoptia-linux-amd64.deb","browser_download_url":"https://example.invalid/wrong.deb"},'
 			.. '{"name":"' .. M.LINUX_CHECKSUM_ASSET_NAME .. '","browser_download_url":"'
 			.. checksum_url .. '"},'
 			.. '{"name":"' .. M.LINUX_ASSET_NAME .. '","browser_download_url":"' .. canonical_url .. '"},'
-			.. '{"name":"ErgoptiPlus-x86_64.AppImage","browser_download_url":"https://example.invalid/wrong.AppImage"}'
+			.. '{"name":"Ergoptia-x86_64.AppImage","browser_download_url":"https://example.invalid/wrong.AppImage"}'
 			.. ']}'
 
 		helpers.assert_eq(M._select_update_asset(body), canonical_url,
@@ -126,8 +126,8 @@ helpers.describe("updater.engine.manager", function()
 
 	helpers.it("fails closed when the canonical Linux bundle is absent", function()
 		local body = '{"tag_name":"v4.0.0","assets":['
-			.. '{"name":"ergopti-plus-linux.tar.gz.sig","browser_download_url":"https://example.invalid/deceptive"},'
-			.. '{"name":"ErgoptiPlus-linux-x86_64.rpm","browser_download_url":"https://example.invalid/wrong.rpm"},'
+			.. '{"name":"ergoptia-linux.tar.gz.sig","browser_download_url":"https://example.invalid/deceptive"},'
+			.. '{"name":"Ergoptia-linux-x86_64.rpm","browser_download_url":"https://example.invalid/wrong.rpm"},'
 			.. '{"name":"unrelated.zip","browser_download_url":"https://example.invalid/first.zip"}'
 			.. ']}'
 

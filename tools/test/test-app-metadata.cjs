@@ -152,7 +152,7 @@ check(() => {
 	assert.match(entry, /^Keywords=(?:[a-z]+;)+$/m);
 	assert.doesNotMatch(entry, /X-GNOME-Autostart/, 'only an autostart entry says so');
 	const xml = metadata.appstreamMetainfo(
-		{ id: 'org.ergopti.Ergopti', desktopId: 'x.desktop' },
+		{ id: 'fr.ergopti.Ergoptia', desktopId: 'x.desktop' },
 		meta
 	);
 	for (const element of [
@@ -172,7 +172,7 @@ check(() => {
 	if (!lint.error) assert.equal(lint.status, 0, lint.stderr);
 	// The one escaper also fills double-quoted attributes: a quote cannot end one.
 	const quoted = metadata.appstreamMetainfo(
-		{ id: 'org.ergopti.Ergopti', desktopId: 'x.desktop' },
+		{ id: 'fr.ergopti.Ergoptia', desktopId: 'x.desktop' },
 		{ ...meta, summary: 'a "b" <c> & d' }
 	);
 	assert.ok(
@@ -211,7 +211,7 @@ check(() => {
 	])
 		assert.ok(deb.includes(line), `the Debian control must write ${line}`);
 	assert.ok(deb.includes('debian-copyright > "$DEB_ROOT/usr/share/doc/$PACKAGE_NAME/copyright"'));
-	assert.ok(deb.includes('metainfo --id org.ergopti.Ergopti --desktop-id ergopti.desktop'));
+	assert.ok(deb.includes('metainfo --id fr.ergopti.Ergoptia --desktop-id ergoptia.desktop'));
 	const rpm = read('tools/build/build-linux-rpm.sh');
 	for (const tag of ['Summary', 'License', 'URL', 'Vendor', 'Packager'])
 		assert.match(rpm, new RegExp(`^${tag}: +\\$\\(node "\\$APP_METADATA" field [a-z]+\\)$`, 'm'));

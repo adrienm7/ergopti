@@ -23,9 +23,9 @@
 
 // Pinned by tests/unit/platform/focus/compositor_focus/test_assets.lua
 // against platform/focus/compositor_focus.lua, which owns them.
-const BUS_NAME = 'org.ergopti.Focus';
-const OBJECT_PATH = '/org/ergopti/Focus';
-const INTERFACE = 'org.ergopti.Focus1';
+const BUS_NAME = 'fr.ergopti.Focus';
+const OBJECT_PATH = '/fr/ergopti/Focus';
+const INTERFACE = 'fr.ergopti.Focus1';
 
 let tracked = null;
 

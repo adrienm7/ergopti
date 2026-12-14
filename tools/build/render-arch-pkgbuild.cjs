@@ -6,7 +6,7 @@
  * the tarball's SHA-256, the version its build stamp names (the source
  * package's own version on a non-release validation run, as
  * linux-package-version.cjs does) and that version's release tag. Writes the
- * rendered PKGBUILD and its pacman hook ergopti.install into one directory,
+ * rendered PKGBUILD and its pacman hook ergoptia.install into one directory,
  * which is what the release attaches and what `makepkg -si` reads. The
  * maintainer, description, website and desktop entry are filled first, from
  * tools/lib/app-metadata.cjs, as every other package writes them.
@@ -24,7 +24,7 @@ const metadata = require('../lib/app-metadata.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TEMPLATE = path.join(__dirname, 'PKGBUILD');
-const HOOK = path.join(__dirname, 'ergopti.install');
+const HOOK = path.join(__dirname, 'ergoptia.install');
 const SOURCE_PACKAGE = path.join(ROOT, 'package.json');
 // The stamp member of the tarball and its version key (write_build_stamp.sh).
 const STAMP_MEMBER = '_shared/build_stamp.txt';
@@ -54,7 +54,7 @@ function renderMetadata(template) {
 	for (const value of [meta.summary, meta.homepage])
 		if (/["$`\\]/.test(value)) throw new Error(`not a double-quotable value: ${value}`);
 	const entry = metadata
-		.desktopEntry({ exec: 'ergopti --tray', icon: 'ergopti', autostart: true }, meta)
+		.desktopEntry({ exec: 'ergoptia --tray', icon: 'ergoptia', autostart: true }, meta)
 		.trimEnd();
 	return fill(
 		template,
@@ -124,7 +124,7 @@ function main(args) {
 	const recipe = render(fs.readFileSync(TEMPLATE, 'utf8'), { version, sha256 });
 	fs.mkdirSync(output, { recursive: true });
 	fs.writeFileSync(path.join(output, 'PKGBUILD'), recipe);
-	fs.copyFileSync(HOOK, path.join(output, 'ergopti.install'));
+	fs.copyFileSync(HOOK, path.join(output, 'ergoptia.install'));
 	console.log(`[arch-pkgbuild] ${version} (${sha256.slice(0, 12)}…) -> ${output}/PKGBUILD`);
 }
 

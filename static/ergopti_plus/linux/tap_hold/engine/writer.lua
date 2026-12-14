@@ -77,7 +77,7 @@ local ONE_SHOT_TIMEOUT_FIELD = require("tap_hold.engine.loader").ONE_SHOT_TIMEOU
 local CONFIG_OWNED_FIELDS = { "enabled", LONE_TAP_FIELD, ONE_SHOT_TIMEOUT_FIELD }
 
 local HEADER = {
-	"# tap_hold.toml — written by the Ergopti+ tray menu.",
+	"# tap_hold.toml — written by the Ergoptia tray menu.",
 	"#",
 	"# Only the keys you changed are listed. Every other key keeps its value from",
 	"# the shared defaults, which the driver lays under this file key by key.",

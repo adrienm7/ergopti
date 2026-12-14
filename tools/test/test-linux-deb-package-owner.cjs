@@ -99,7 +99,7 @@ try {
 			const rows = archiveRows(archive, env);
 			const byName = new Map(rows.map((row) => [row.name, row]));
 			for (const name of [
-				'./usr/bin/ergopti',
+				'./usr/bin/ergoptia',
 				'./usr/lib/ergopti/ergopti_hotstrings.lua',
 				'./usr/lib/ergopti/bin/libergopti_archive_publication.so',
 				'./usr/lib/ergopti/install/setup_permissions.sh'

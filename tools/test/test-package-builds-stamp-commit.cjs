@@ -549,7 +549,7 @@ if (
 ) {
 	errors.push(`${PKGBUILD_REL} no longer verifies the build stamp commit in the tree it installs`);
 }
-if (!/ergopti-plus-linux\.tar\.gz/.test(pkgbuild)) {
+if (!/ergoptia-linux\.tar\.gz/.test(pkgbuild)) {
 	errors.push(`${PKGBUILD_REL} no longer repacks the stamped release tarball`);
 }
 

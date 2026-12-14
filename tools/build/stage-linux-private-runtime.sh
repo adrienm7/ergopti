@@ -54,7 +54,7 @@ for entry in "$SOURCE/lib"/* "$SOURCE/lib"/.[!.]* "$SOURCE/lib"/..?*; do
 	cp -a "$entry" "$DESTINATION/lib/"
 done
 # The launcher scripts are the packager's; only the runtime's programs stay.
-rm -f "$DESTINATION/bin/ergopti"
+rm -f "$DESTINATION/bin/ergoptia"
 
 # Admission must not succeed only because a symlink reaches a build-host file.
 # Preserve normal internal aliases, but require every link to resolve inside the

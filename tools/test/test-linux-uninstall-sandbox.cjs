@@ -535,8 +535,8 @@ try {
 				`[ "$SCRIPT_DIR" = ${packagedQuote.stdout} ]`
 			)
 			.replace(
-				"'ergopti: /usr/lib/ergopti/uninstall.sh'",
-				`'ergopti: ${bashPath(packaged)}/uninstall.sh'`
+				"'ergoptia: /usr/lib/ergopti/uninstall.sh'",
+				`'ergoptia: ${bashPath(packaged)}/uninstall.sh'`
 			)
 	);
 	for (const name of ['dirname', 'grep', 'cat', 'rm', 'sleep', 'sha256sum']) {
@@ -547,7 +547,7 @@ try {
 	}
 	fs.writeFileSync(
 		path.join(bare, 'dpkg-query'),
-		`#!/bin/bash\necho 'ergopti: ${bashPath(packaged)}/uninstall.sh'\n`,
+		`#!/bin/bash\necho 'ergoptia: ${bashPath(packaged)}/uninstall.sh'\n`,
 		{ mode: 0o755 }
 	);
 	// A package carries its private runtime: its LuaJIT runs the dialog host,
@@ -562,7 +562,7 @@ try {
 		{ mode: 0o755 }
 	);
 	const nativeActionLog = path.join(sandbox, 'native-package-action.log');
-	let nativePackageOwner = 'ergopti';
+	let nativePackageOwner = 'ergoptia';
 	let nativeActionStatus = '0';
 	let nativeQueryStatus = '0';
 	const packagedRun = (...args) =>
@@ -977,7 +977,7 @@ print(json.dumps(results))
 		0,
 		'the independent owner port must accept the actual query protocol'
 	);
-	assert.equal(ownerProbe.stdout, 'ergopti\n');
+	assert.equal(ownerProbe.stdout, 'ergoptia\n');
 	const archPreflight = packagedRun('--check');
 	assert.equal(archPreflight.status, 0, `verified-pacman-owner: ${archPreflight.stderr}`);
 	assert.ok(!fs.existsSync(nativeActionLog), 'owner preflight never acquires removal authority');
@@ -1053,10 +1053,10 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 		);
 		assert.equal(ownerWait.status, 0, `native-owner-wait: ${ownerWait.stdout}${ownerWait.stderr}`);
 	}
-	const nativeStartup = path.join(home, '.config/autostart/ergopti.desktop');
+	const nativeStartup = path.join(home, '.config/autostart/ergoptia.desktop');
 	fs.mkdirSync(path.dirname(nativeStartup), { recursive: true });
 	const ownedStartup =
-		'[Desktop Entry]\nType=Application\nName=Ergopti\nExec=/bin/bash "/usr/bin/ergopti" --session-start --tray\nTerminal=false\nHidden=false\nX-Ergopti-Startup=true\n';
+		'[Desktop Entry]\nType=Application\nName=Ergoptia\nExec=/bin/bash "/usr/bin/ergoptia" --session-start --tray\nTerminal=false\nHidden=false\nX-Ergopti-Startup=true\n';
 	fs.writeFileSync(nativeStartup, ownedStartup);
 	nativeQueryStatus = '23';
 	assert.notEqual(
@@ -1075,7 +1075,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 		ownedStartup,
 		'foreign package ownership preserves startup'
 	);
-	nativePackageOwner = 'ergopti';
+	nativePackageOwner = 'ergoptia';
 	nativeActionStatus = '75';
 	assert.equal(packagedRun('--yes').status, 75, 'package-manager failure is preserved');
 	assert.equal(
@@ -1085,7 +1085,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 	);
 	assert.deepEqual(
 		fs.readFileSync(nativeActionLog, 'utf8').trimEnd().split('\n'),
-		['/usr/bin/pacman', '-R', '--noconfirm', 'ergopti'],
+		['/usr/bin/pacman', '-R', '--noconfirm', 'ergoptia'],
 		'only the verified package is delegated to its manager'
 	);
 	nativeActionStatus = '0';
@@ -1141,7 +1141,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 	nativePackageOwner = 'another-package';
 	assert.notEqual(packagedRun('--yes').status, 0, 'foreign RPM ownership blocks removal');
 	assert.ok(!fs.existsSync(nativeActionLog));
-	nativePackageOwner = 'ergopti';
+	nativePackageOwner = 'ergoptia';
 	assert.equal(packagedRun('--check').status, 0, 'a successful exact RPM owner is admitted');
 	assert.ok(!fs.existsSync(nativeActionLog), 'RPM preflight is read-only');
 	nativeActionStatus = '75';
@@ -1150,7 +1150,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 	assert.deepEqual(fs.readFileSync(nativeActionLog, 'utf8').trimEnd().split('\n'), [
 		'/usr/bin/rpm',
 		'-e',
-		'ergopti'
+		'ergoptia'
 	]);
 	nativeActionStatus = '0';
 	assert.equal(packagedRun('--yes').status, 0);

@@ -41,7 +41,7 @@ assert(not uv.loop_alive(), "Actual updater preparation retained native timer de
 -- These production factories acquire no archive/reader/EVP context or timer.
 -- Keep them reachable through the original operation and native retirement.
 local Output = require("updater.engine.archive_output")
-local prepared_artifact = assert(Output.native_artifact("ergopti-plus-linux.tar.gz"),
+local prepared_artifact = assert(Output.native_artifact("ergoptia-linux.tar.gz"),
  "Actual native archive runtime preparation unavailable")
 local prepared_output = Output.native()
 local prepared_digest = require("core.network.engine.fd_sha256").native()
@@ -194,10 +194,10 @@ def main():
                             trace,
                         ), "actual anonymous output allocation was not observed"
                         case["base"], case["base_identity"] = base, identity
-                        case["archive"] = base / "ergopti-plus-linux.tar.gz"
+                        case["archive"] = base / "ergoptia-linux.tar.gz"
                         if mode != "healthy":
                             for suffix in (".tar.gz", ".tar.gz.part"):
-                                candidate = base / ("ergopti-plus-linux" + suffix)
+                                candidate = base / ("ergoptia-linux" + suffix)
                                 target = case["root"] / ("foreign" + suffix)
                                 alias = case["alias"]
                                 if alias in ("symlink", "hardlink"):
@@ -212,7 +212,7 @@ def main():
                         digest = hashlib.sha256(
                             b"Different bytes" if mode == "digest-mismatch" else ARCHIVE
                         ).hexdigest()
-                        body = (digest + "  ergopti-plus-linux.tar.gz\n").encode()
+                        body = (digest + "  ergoptia-linux.tar.gz\n").encode()
                         status = 200
                         if mode == "checksum-http":
                             status, body = 503, b"Synthetic unavailable checksum"
@@ -357,7 +357,7 @@ def main():
                             assert re.search(
                                 r"linkat\([^\n]*<"
                                 + re.escape(str(case["base"]))
-                                + r'>, "ergopti-plus-linux\.tar\.gz", AT_SYMLINK_FOLLOW\)'
+                                + r'>, "ergoptia-linux\.tar\.gz", AT_SYMLINK_FOLLOW\)'
                                 + r"\s+=\s+-1 EEXIST",
                                 trace,
                             ), "real canonical publication collision was not observed"

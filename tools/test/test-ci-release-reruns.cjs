@@ -1308,7 +1308,13 @@ function preflight(
 	// Once asset_signing.json names the update key, the preflight also requires
 	// each update asset's detached signature: the lanes sign them, so do these.
 	const signed = updateSigningExpected()
-		? [`ErgoptiPlus.exe.sig`, `${LINUX_BUNDLE}.sig`, `ErgoptiPlus-x86_64.AppImage.sig`]
+		? [
+				`ErgoptiPlus.exe.sig`,
+				`${LINUX_BUNDLE}.sig`,
+				`Ergoptia-x86_64.AppImage.sig`,
+				`ergopti-plus-linux.tar.gz.sig`,
+				`ErgoptiPlus-x86_64.AppImage.sig`
+			]
 		: [];
 	for (const name of [...requiredAssets(channel), ...signed]) {
 		if (name === missingAsset) continue;
@@ -1872,11 +1878,11 @@ check('release assets are verified while draft before publication can make them 
 });
 
 check('a silently lost RPM is reuploaded by name before publication', () => {
-	const result = createRelease('true', { missing: 'ErgoptiPlus-linux-x86_64.rpm' });
+	const result = createRelease('true', { missing: 'Ergoptia-linux-x86_64.rpm' });
 	assert.equal(result.status, 0, result.stdout + result.stderr);
 	const uploads = result.calls.filter((call) => call.startsWith('release upload '));
 	assert.deepEqual(uploads, [
-		`release upload v0.0.0-dev.30 release-assets/ErgoptiPlus-linux-x86_64.rpm --repo ${REPOSITORY} --clobber`
+		`release upload v0.0.0-dev.30 release-assets/Ergoptia-linux-x86_64.rpm --repo ${REPOSITORY} --clobber`
 	]);
 	assert.equal(result.state.isDraft, false);
 	assert.equal(result.state.assets.length, requiredAssets('dev').length);
@@ -1992,13 +1998,13 @@ check('an asset with no digest remains a draft after bounded repair', () => {
 check('a permanently lost RPM stays a draft after the bounded repair attempts', () => {
 	const result = createRelease('true', {
 		mode: 'permanent-loss',
-		missing: 'ErgoptiPlus-linux-x86_64.rpm'
+		missing: 'Ergoptia-linux-x86_64.rpm'
 	});
 	assert.equal(result.status, 1);
 	assert.equal(result.state.isDraft, true);
 	assert.equal(result.calls.filter((call) => call.startsWith('release upload ')).length, 2);
 	assert.equal(result.calls.filter((call) => call.startsWith('release edit ')).length, 0);
-	assert.match(result.stderr, /Release remains a draft.*ErgoptiPlus-linux-x86_64.rpm/);
+	assert.match(result.stderr, /Release remains a draft.*Ergoptia-linux-x86_64.rpm/);
 });
 
 for (const mode of [
@@ -2028,7 +2034,7 @@ check('an already published release is not granted draft repair or a second publ
 check('a refused repair stops before publication', () => {
 	const result = createRelease('true', {
 		mode: 'upload-refusal',
-		missing: 'ErgoptiPlus-linux-x86_64.rpm'
+		missing: 'Ergoptia-linux-x86_64.rpm'
 	});
 	assert.equal(result.status, 1);
 	assert.equal(result.state.isDraft, true);

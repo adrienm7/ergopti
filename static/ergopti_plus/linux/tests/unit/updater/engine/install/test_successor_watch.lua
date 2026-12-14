@@ -221,7 +221,7 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 	end)
 
 	helpers.it("(appimage-restart-watch) the daemon relaunches $APPIMAGE under the watcher", function()
-		local image = "/home/user/Apps/ErgoptiPlus-x86_64.AppImage"
+		local image = "/home/user/Apps/Ergoptia-x86_64.AppImage"
 		local ran = {}
 		local how = Restarter.restart({ wrapper = image, args = { "--tray" }, cgroup = "0::/user.slice/session-2.scope\n",
 			successor = { root = image, log = "/tmp/watch.log" }, run = function(cmd) ran[#ran + 1] = cmd; return true end })

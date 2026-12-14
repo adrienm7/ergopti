@@ -1,4 +1,4 @@
-# tools/build/ergopti.install
+# tools/build/ergoptia.install
 #
 # Pacman lifecycle hooks use the same permission and session owners as the
 # native Debian and RPM packages. Refused mutations keep their failure status.

@@ -15,7 +15,7 @@ import tempfile
 
 SOURCE_C = "b1b09d8cb30ca679ef2c51a500006c1fa097d9e871fe2f9bed154cdc6c0484af"
 SOURCE_H = "d5350f97a6a43a99fc520d11dc496de42df7a523e38debf1af865f342439692c"
-NAME = "ergopti-plus-linux.tar.gz"
+NAME = "ergoptia-linux.tar.gz"
 PAYLOAD = b"abc"
 FOREIGN = b"Independent unrelated namespace bytes"
 CASES = ("regular", "hardlink", "symlink", "dangling", "unexpected-basename")

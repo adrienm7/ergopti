@@ -36,7 +36,7 @@ try {
 	bash(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), ['--skip-flatpak']);
 	const staging = path.join(BUILD, 'flatpak');
 	const payload = path.join(staging, 'payload');
-	const manifest = parse(fs.readFileSync(path.join(staging, 'org.ergopti.Ergopti.yml'), 'utf8'));
+	const manifest = parse(fs.readFileSync(path.join(staging, 'fr.ergopti.Ergoptia.yml'), 'utf8'));
 	const id = manifest['app-id'];
 	// The manifest and AppStream file take the host and repository from their single
 	// sources (identifiers.sh, the updater defaults); both must expand to real URLs.

@@ -160,7 +160,7 @@ try {
 		assert.equal(sources.length, 1, 'the recipe has one source: the release tarball');
 		assert.match(
 			sources[0],
-			/^ergopti-plus-linux-__PKGVER__\.tar\.gz::https:\/\/github\.com\/adrienm7\/ergopti\/releases\/download\/__TAG__\/ergopti-plus-linux\.tar\.gz$/
+			/^ergoptia-linux-__PKGVER__\.tar\.gz::https:\/\/github\.com\/adrienm7\/ergopti\/releases\/download\/__TAG__\/ergoptia-linux\.tar\.gz$/
 		);
 		for (const relative of ['runtime/bin/luajit', 'network-runtime-env.sh'])
 			assert.ok(fs.existsSync(path.join(library, relative)), `the package must ship ${relative}`);
@@ -171,7 +171,7 @@ try {
 		const template = fs.readFileSync(recipe, 'utf8');
 		const rendered = renderer.render(template, { version: '1.2.3', sha256: 'a'.repeat(64) });
 		assert.match(rendered, /^pkgver=1\.2\.3$/m);
-		assert.match(rendered, /\/releases\/download\/v1\.2\.3\/ergopti-plus-linux\.tar\.gz"\)$/m);
+		assert.match(rendered, /\/releases\/download\/v1\.2\.3\/ergoptia-linux\.tar\.gz"\)$/m);
 		assert.match(rendered, new RegExp(`^sha256sums=\\('${'a'.repeat(64)}'\\)$`, 'm'));
 		assert.match(
 			renderer.render(template, { version: '0.0.0-dev.7', sha256: 'b'.repeat(64) }),
@@ -185,7 +185,7 @@ try {
 		const themes = path.join(pkgdir, 'usr/share/icons/hicolor');
 		const icons = fs
 			.readdirSync(themes)
-			.map((size) => path.join(themes, size, 'apps/ergopti.png'))
+			.map((size) => path.join(themes, size, 'apps/ergoptia.png'))
 			.filter((file) => fs.existsSync(file));
 		assert.equal(icons.length, 1, 'the package must supply exactly one desktop icon');
 		const actual = fs.readFileSync(icons[0]);
@@ -196,7 +196,7 @@ try {
 			height = expected.readUInt32BE(20);
 		assert.equal(
 			path.relative(themes, icons[0]),
-			`${width}x${height}/apps/ergopti.png`,
+			`${width}x${height}/apps/ergoptia.png`,
 			'hicolor size metadata must match the PNG dimensions'
 		);
 	});
@@ -214,7 +214,7 @@ try {
 	fs.writeFileSync(
 		wrapper,
 		fs
-			.readFileSync(path.join(pkgdir, 'usr/bin/ergopti'), 'utf8')
+			.readFileSync(path.join(pkgdir, 'usr/bin/ergoptia'), 'utf8')
 			.replaceAll('/usr/lib/ergopti', library)
 	);
 	const env = {
@@ -254,7 +254,7 @@ try {
 	});
 	check('arch-desktop-entry-reaches-the-session-owner', () => {
 		const desktop = fs.readFileSync(
-			path.join(pkgdir, 'usr/share/applications/ergopti.desktop'),
+			path.join(pkgdir, 'usr/share/applications/ergoptia.desktop'),
 			'utf8'
 		);
 		const command = desktop.match(/^Exec=(.+)$/m);
@@ -274,7 +274,7 @@ try {
 	check('arch-desktop-relaunch-restarts-a-running-unit', () => {
 		// MLC-003: a relaunch from the application menu restarts an active unit.
 		const desktop = fs.readFileSync(
-			path.join(pkgdir, 'usr/share/applications/ergopti.desktop'),
+			path.join(pkgdir, 'usr/share/applications/ergoptia.desktop'),
 			'utf8'
 		);
 		const command = desktop.match(/^Exec=(.+)$/m);
@@ -327,7 +327,7 @@ try {
 	check('arch-packaged-mixed-help-does-not-acquire-session-resources', () => {
 		stub('id', 'if [ "$1" = -u ]; then echo 1000; else echo users; fi');
 		const desktop = fs.readFileSync(
-			path.join(pkgdir, 'usr/share/applications/ergopti.desktop'),
+			path.join(pkgdir, 'usr/share/applications/ergoptia.desktop'),
 			'utf8'
 		);
 		const unit = fs.readFileSync(

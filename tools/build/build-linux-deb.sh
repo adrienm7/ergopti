@@ -35,10 +35,12 @@ case "$BUILD_DIR" in
   *) echo "[ERR] ERGOPTI_LINUX_BUILD_DIR must be an absolute path, got '$BUILD_DIR'" >&2; exit 1 ;;
 esac
 DEB_ROOT="$BUILD_DIR/deb"
-PACKAGE_NAME="ergopti"
+PACKAGE_NAME="ergoptia"
+# The name the package had up to 1.1.x, which this one supersedes.
+FORMER_PACKAGE_NAME="ergopti"
 ARCH="amd64"
 
-echo "=== ergopti .deb packager ==="
+echo "=== ergoptia .deb packager ==="
 echo ""
 
 # ----------------------------------------------------------------------
@@ -102,9 +104,9 @@ echo "  $file_count files copied to /usr/lib/ergopti/"
 # ----------------------------------------------------------------------
 # 4. Install wrapper script
 # ----------------------------------------------------------------------
-cat > "$DEB_ROOT/usr/bin/ergopti" << 'WRAPPER_EOF'
+cat > "$DEB_ROOT/usr/bin/ergoptia" << 'WRAPPER_EOF'
 #!/bin/bash
-# ergopti launcher — delegates to the LuaJIT driver.
+# ergoptia launcher — delegates to the LuaJIT driver.
 # The package's private runtime decides LUA_PATH, LUA_CPATH and the programs
 # the driver runs (network-runtime-env.sh, shared with the AppImage).
 set -euo pipefail
@@ -112,8 +114,8 @@ DRIVER_ROOT="/usr/lib/ergopti"
 source "$DRIVER_ROOT/network-runtime-env.sh" "$DRIVER_ROOT/runtime" "$DRIVER_ROOT"
 exec bash "$DRIVER_ROOT/install/launch.sh" "$@"
 WRAPPER_EOF
-chmod 755 "$DEB_ROOT/usr/bin/ergopti"
-echo "  Wrapper: /usr/bin/ergopti"
+chmod 755 "$DEB_ROOT/usr/bin/ergoptia"
+echo "  Wrapper: /usr/bin/ergoptia"
 
 # ----------------------------------------------------------------------
 # 5. Desktop entry (autostart)
@@ -122,17 +124,17 @@ echo "  Wrapper: /usr/bin/ergopti"
 # tools/lib/app-metadata.cjs, shared with the other packages and the macOS and
 # Windows builds.
 APP_METADATA="$PROJECT_ROOT/tools/lib/app-metadata.cjs"
-node "$APP_METADATA" desktop-entry --exec "ergopti --tray" --icon ergopti --autostart \
-  > "$DEB_ROOT/usr/share/applications/ergopti.desktop"
+node "$APP_METADATA" desktop-entry --exec "ergoptia --tray" --icon ergoptia --autostart \
+  > "$DEB_ROOT/usr/share/applications/ergoptia.desktop"
 mkdir -p "$DEB_ROOT/etc/xdg/autostart"
-sed 's|^Exec=.*|Exec=ergopti --session-start --tray|' \
-  "$DEB_ROOT/usr/share/applications/ergopti.desktop" \
-  > "$DEB_ROOT/etc/xdg/autostart/ergopti.desktop"
-echo "  Desktop entry: ergopti.desktop"
+sed 's|^Exec=.*|Exec=ergoptia --session-start --tray|' \
+  "$DEB_ROOT/usr/share/applications/ergoptia.desktop" \
+  > "$DEB_ROOT/etc/xdg/autostart/ergoptia.desktop"
+echo "  Desktop entry: ergoptia.desktop"
 # Software centres match the metainfo to the entry above by its desktop id.
 mkdir -p "$DEB_ROOT/usr/share/metainfo"
-node "$APP_METADATA" metainfo --id org.ergopti.Ergopti --desktop-id ergopti.desktop \
-  > "$DEB_ROOT/usr/share/metainfo/org.ergopti.Ergopti.metainfo.xml"
+node "$APP_METADATA" metainfo --id fr.ergopti.Ergoptia --desktop-id ergoptia.desktop \
+  > "$DEB_ROOT/usr/share/metainfo/fr.ergopti.Ergoptia.metainfo.xml"
 mkdir -p "$DEB_ROOT/usr/share/doc/$PACKAGE_NAME"
 node "$APP_METADATA" debian-copyright > "$DEB_ROOT/usr/share/doc/$PACKAGE_NAME/copyright"
 echo "  AppStream metainfo and copyright file"
@@ -140,9 +142,9 @@ echo "  AppStream metainfo and copyright file"
 # ----------------------------------------------------------------------
 # 6. Application icon
 # ----------------------------------------------------------------------
-install -m 644 "$BUILD_DIR/_shared/tray/data/ergopti_tray.png" "$DEB_ROOT/usr/share/icons/hicolor/512x512/apps/ergopti.png"
+install -m 644 "$BUILD_DIR/_shared/tray/data/ergopti_tray.png" "$DEB_ROOT/usr/share/icons/hicolor/512x512/apps/ergoptia.png"
 
-echo "  Application icon: ergopti.png"
+echo "  Application icon: ergoptia.png"
 
 # ----------------------------------------------------------------------
 # 7. Default config template
@@ -175,7 +177,7 @@ echo "  Config: /etc/ergopti/config.toml"
 # ONE unit name across every packager. This file used to install
 # ergopti-hotstrings.service while install.sh installed ergopti-hotstrings.service, so a
 # user who did both ended up with two enabled units — both grabbing the keyboard.
-sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergopti --service --tray|' \
+sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
   "$BUILD_DIR/linux/ergopti-hotstrings.service" \
   > "$DEB_ROOT/usr/lib/systemd/user/ergopti-hotstrings.service"
 echo "  systemd service: ergopti-hotstrings.service"
@@ -183,9 +185,15 @@ echo "  systemd service: ergopti-hotstrings.service"
 # ----------------------------------------------------------------------
 # 9. DEBIAN control files
 # ----------------------------------------------------------------------
+# The package was named ergopti up to 1.1.x: Provides, Conflicts and Replaces
+# together let dpkg and apt remove that package while this one takes over its
+# files (/usr/lib/ergopti keeps its name), instead of refusing the overlap.
 cat > "$DEB_ROOT/DEBIAN/control" << CONTROL_EOF
 Package: $PACKAGE_NAME
 Version: $VERSION
+Provides: $FORMER_PACKAGE_NAME
+Conflicts: $FORMER_PACKAGE_NAME
+Replaces: $FORMER_PACKAGE_NAME
 Architecture: $ARCH
 Maintainer: $(node "$APP_METADATA" field maintainer)
 Depends: xclip, wl-clipboard, libnotify-bin, libxkbcommon0, libxkbcommon-tools, at-spi2-core, pkexec, kmod, udev, libayatana-appindicator3-1, login, passwd, util-linux, lua-lgi, gir1.2-webkit2-4.1, glib-networking, gsettings-desktop-schemas, xdg-utils, libsecret-tools, libxkbcommon-x11-0, libx11-6, libx11-xcb1

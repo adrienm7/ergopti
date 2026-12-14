@@ -6,13 +6,13 @@
 # zstd). Nothing is built here and no host interpreter runs the daemon (owned
 # runtimes, PIN). This file is a template: tools/build/render-arch-pkgbuild.cjs
 # fills its version, tag and checksum placeholders from the tarball a release
-# ships, and the release attaches the rendered PKGBUILD with ergopti.install.
+# ships, and the release attaches the rendered PKGBUILD with ergoptia.install.
 # Its maintainer, description, website and desktop entry come from
 # tools/lib/app-metadata.cjs, shared with every other package.
 #
-# Build with:  makepkg -si   (in a folder holding PKGBUILD and ergopti.install)
+# Build with:  makepkg -si   (in a folder holding PKGBUILD and ergoptia.install)
 
-pkgname=ergopti
+pkgname=ergoptia
 pkgver=__PKGVER__
 pkgrel=1
 pkgdesc="__PKGDESC__"
@@ -20,7 +20,11 @@ pkgdesc="__PKGDESC__"
 arch=('x86_64')
 url="__URL__"
 license=('MIT')
-install=ergopti.install
+install=ergoptia.install
+# Up to 1.1.x the package was named ergopti: pacman replaces it on upgrade.
+provides=('ergopti')
+conflicts=('ergopti')
+replaces=('ergopti')
 # The tarball's private runtime was staged and admitted as it is: keep its
 # ELF files byte for byte, with no debug split package.
 options=('!strip' '!debug')
@@ -32,7 +36,7 @@ optdepends=('xdotool: focused-window identity on X11'
             'wmctrl: window list of the excluded-applications picker on X11')
 # The release asset keeps one name across releases; the local name carries the
 # version so makepkg's source cache never mixes two releases.
-source=("ergopti-plus-linux-${pkgver}.tar.gz::https://github.com/adrienm7/ergopti/releases/download/__TAG__/ergopti-plus-linux.tar.gz")
+source=("ergoptia-linux-${pkgver}.tar.gz::https://github.com/adrienm7/ergopti/releases/download/__TAG__/ergoptia-linux.tar.gz")
 sha256sums=('__SHA256__')
 
 package() {
@@ -57,7 +61,7 @@ package() {
   # (tools/build/write_build_stamp.sh wrote it before the tarball was packed);
   # a package without it would report "unknown".
   grep -Eq '^commit=[0-9a-f]{40}$' "$pkgdir/usr/lib/ergopti/_shared/build_stamp.txt" || {
-    echo "ergopti: the release tarball carries no build stamp commit" >&2
+    echo "ergoptia: the release tarball carries no build stamp commit" >&2
     return 1
   }
 
@@ -65,17 +69,17 @@ package() {
   # the programs the driver runs (network-runtime-env.sh, shared with the
   # AppImage, the .deb and the .rpm), and refuses a missing part.
   install -d "$pkgdir/usr/bin"
-  cat > "$pkgdir/usr/bin/ergopti" << 'WRAPPER'
+  cat > "$pkgdir/usr/bin/ergoptia" << 'WRAPPER'
 #!/bin/bash
 set -euo pipefail
 DRIVER_ROOT="/usr/lib/ergopti"
 source "$DRIVER_ROOT/network-runtime-env.sh" "$DRIVER_ROOT/runtime" "$DRIVER_ROOT"
 exec bash "$DRIVER_ROOT/install/launch.sh" "$@"
 WRAPPER
-  chmod 755 "$pkgdir/usr/bin/ergopti"
+  chmod 755 "$pkgdir/usr/bin/ergoptia"
 
   # Desktop entry
-  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/ergopti.desktop" << 'DESKTOP'
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/ergoptia.desktop" << 'DESKTOP'
 __DESKTOP_ENTRY__
 DESKTOP
 
@@ -88,11 +92,11 @@ DESKTOP
 
   # The desktop uses the same packaged logo as the tray, at its real size.
   install -Dm644 "$bundle/_shared/tray/data/ergopti_tray.png" \
-    "$pkgdir/usr/share/icons/hicolor/512x512/apps/ergopti.png"
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/ergoptia.png"
 
   # The canonical unit prevents a refused setup from looping the prompt.
   install -d "$pkgdir/usr/lib/systemd/user"
-  sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergopti --service --tray|' \
+  sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
     "$bundle/linux/ergopti-hotstrings.service" \
     > "$pkgdir/usr/lib/systemd/user/ergopti-hotstrings.service"
 }

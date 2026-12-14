@@ -18,7 +18,7 @@ const { requiredComponents, stageAppDir } = require('./lib/linux-private-runtime
 
 const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-rpm-publish-'));
-const expected = { name: 'ergopti', version: '1.0.3', arch: 'x86_64' };
+const expected = { name: 'ergoptia', version: '1.0.3', arch: 'x86_64' };
 // The test owns its build directory: packaging tests that run at the same time never share one folder.
 const BUILD = path.join(scratch, 'build');
 const env = {
@@ -81,7 +81,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
  // RPMS is RPM's documented default when no explicit native-output override exists.
  const output=path.join(defines._rpmdir || path.join(top,'RPMS'),identity.arch); fs.mkdirSync(output,{recursive:true});
  fs.writeFileSync(path.join(output,'00-debug.rpm'),JSON.stringify({...identity,name:identity.name+'-debuginfo',payload:['debug-only']}));
- fs.writeFileSync(path.join(output,'99-runtime.rpm'),JSON.stringify({...identity,payload:['usr/bin/ergopti','usr/lib/ergopti/ergopti_hotstrings.lua']}));
+ fs.writeFileSync(path.join(output,'99-runtime.rpm'),JSON.stringify({...identity,payload:['usr/bin/ergoptia','usr/lib/ergopti/ergopti_hotstrings.lua']}));
 }
 `;
 	for (const program of ['rpm', 'rpmbuild'])
@@ -95,7 +95,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
 	// The genuine runtime is staged and admitted on the oldest supported LTS by
 	// the AppImage stager; the packager only carries that prefix.
 	const producerLog = path.join(scratch, 'native-producers.log');
-	const priorOutput = path.join(BUILD, 'ErgoptiPlus-linux-x86_64.rpm');
+	const priorOutput = path.join(BUILD, 'Ergoptia-linux-x86_64.rpm');
 	fs.writeFileSync(priorOutput, 'previous release output\n');
 	const unstaged = bash(producer, [], { ...modelEnv, ERGOPTI_RPM_PRODUCER_LOG: producerLog });
 	assert.notEqual(unstaged.status, 0, 'a package without the staged private runtime must refuse');
@@ -108,13 +108,13 @@ if (path.basename(process.argv[1]) === 'rpm') {
 	// ROOT CAUSE ENCODED: the .rpm took LuaJIT, curl, openssl and sqlite3 from
 	// Fedora and compiled only its own luv, so the host decided what ran (owned
 	// runtimes, PIN). Replay the actual wrapper, minus its exec, on the staged tree.
-	const payload = path.join(BUILD, `rpm/BUILD/ergopti-${expected.version}`);
+	const payload = path.join(BUILD, `rpm/BUILD/ergoptia-${expected.version}`);
 	const driverRoot = path.join(payload, 'usr/lib/ergopti');
 	const runtime = path.join(driverRoot, 'runtime');
 	for (const component of requiredComponents())
 		assert.ok(fs.existsSync(path.join(runtime, component)), `the package carries ${component}`);
 	assert.ok(!fs.existsSync(path.join(driverRoot, 'native_modules')), 'no second luv binding');
-	const wrapper = fs.readFileSync(path.join(payload, 'usr/bin/ergopti'), 'utf8').split('\n');
+	const wrapper = fs.readFileSync(path.join(payload, 'usr/bin/ergoptia'), 'utf8').split('\n');
 	assert.match(wrapper.at(-2), /^exec bash "\$DRIVER_ROOT\/install\/launch\.sh" "\$@"$/);
 	const environment = wrapper
 		.slice(0, -2)

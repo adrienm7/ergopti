@@ -24,8 +24,8 @@ local GNOME_SOURCES = "[('xkb', 'fr'), ('xkb', 'fr+ergopti'), ('ibus', 'mozc-jp'
 local GNOME_MRU = "[('xkb', 'fr+ergopti'), ('xkb', 'fr')]\n"
 -- The call the Ergopti GNOME Shell extension answers (platform/desktop_focus/gnome/extension.js).
 local function activate(id)
-	return "gdbus call --session --dest org.gnome.Shell --object-path /org/ergopti/InputSource --method "
-		.. "org.ergopti.InputSource1.Activate '" .. id .. "'"
+	return "gdbus call --session --dest org.gnome.Shell --object-path /fr/ergopti/InputSource --method "
+		.. "fr.ergopti.InputSource1.Activate '" .. id .. "'"
 end
 local KDE_CALL = "gdbus call --session --dest org.kde.keyboard --object-path /Layouts --method org.kde.KeyboardLayouts."
 -- The reply's middle field is the user's display label, never the variant
@@ -441,7 +441,7 @@ helpers.describe("input source switch: switcher", function()
 		for _, error_name in ipairs({ "UnknownMethod", "UnknownObject", "UnknownInterface" }) do
 			local answers = gnome_answers()
 			answers[activate("xkb:fr")] = { stderr = "Error: GDBus.Error:org.freedesktop.DBus.Error." .. error_name
-				.. ": Object does not exist at path '/org/ergopti/InputSource'\n" }
+				.. ": Object does not exist at path '/fr/ergopti/InputSource'\n" }
 			local result
 			Switch.new((fake_port(Switch.GNOME, answers))).select("xkb:fr", function(...) result = { ... } end)
 			helpers.assert_eq(result[1], false, error_name)

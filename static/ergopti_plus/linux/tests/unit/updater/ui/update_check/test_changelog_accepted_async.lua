@@ -31,7 +31,7 @@ local function scenario(body)
   package.loaded["core.lifecycle.engine.installation"] = { is_source_run = function() return false end }
   package.loaded["updater.ui.changelog.bridge"] = nil
   h.bridge = require("updater.ui.changelog.bridge")
-  local asset = "ergopti-plus-linux.tar.gz"
+  local asset = "ergoptia-linux.tar.gz"
   local release = { tag_name = "v1.2.3", html_url = "https://github.com/adrienm7/ergopti/releases/tag/v1.2.3",
    body = "notes", published_at = "2026-10-01T00:00:00Z", assets = {
     { name = asset, browser_download_url = "https://github.com/adrienm7/ergopti/releases/download/v1.2.3/" .. asset },

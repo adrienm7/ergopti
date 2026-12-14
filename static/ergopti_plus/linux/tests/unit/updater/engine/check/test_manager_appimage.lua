@@ -14,7 +14,7 @@
 local helpers = require("tests.helpers")
 
 local ROOT = "https://github.com/adrienm7/ergopti/releases/download/"
-local IMAGE = "/home/user/Apps/ErgoptiPlus-x86_64.AppImage"
+local IMAGE = "/home/user/Apps/Ergoptia-x86_64.AppImage"
 
 local M = helpers.load_module("updater.engine.manager")
 

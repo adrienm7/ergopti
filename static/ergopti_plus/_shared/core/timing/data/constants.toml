@@ -1748,7 +1748,7 @@ unresponsive_ax_backoff_ms = 30000
 # LX: layouts/engine/registry/registry.lua (managed_python.lua).
 managed_python_download_timeout_ms = 600000
 
-# Linux: how long the GNOME focus worker waits, once it owns org.ergopti.Focus,
+# Linux: how long the GNOME focus worker waits, once it owns fr.ergopti.Focus,
 # for the Shell extension's first report before it asks GNOME Shell again for the
 # extension's state. An enabled extension reports as soon as the name appears,
 # within one bus round trip; a silence this long means the Shell runs no copy

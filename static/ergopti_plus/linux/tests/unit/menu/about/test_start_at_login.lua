@@ -317,7 +317,7 @@ local function with_appimage_startup(body)
 	local root = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-appimage-login-XXXXXX"))
 	local mount = root .. "/.mount_ErgoptX"
 	local driver = mount .. "/usr/lib/ergopti"
-	local image = root .. "/Applications d'été/ErgoptiPlus-x86_64.AppImage"
+	local image = root .. "/Applications d'été/Ergoptia-x86_64.AppImage"
 	local environment = { PATH = root .. "/commands:" .. assert(os.getenv("PATH")), XDG_CONFIG_HOME = root .. "/config",
 		APPDIR = mount, APPIMAGE = image }
 	local saved = {}

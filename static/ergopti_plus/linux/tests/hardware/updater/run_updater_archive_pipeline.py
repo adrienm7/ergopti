@@ -379,7 +379,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "0" * 64 if mode == "wrong_digest" else hashlib.sha256(selected_archive).hexdigest()
         )
         body = (
-            (digest + "  ergopti-plus-linux.tar.gz\n").encode()
+            (digest + "  ergoptia-linux.tar.gz\n").encode()
             if phase == "checksum"
             else REDIRECT
             if phase == "archive"

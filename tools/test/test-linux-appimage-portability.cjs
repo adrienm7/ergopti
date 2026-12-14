@@ -37,7 +37,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const Ceiling = require('../build/check-elf-glibc-ceiling.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 
-const APPIMAGE_ASSET = 'ErgoptiPlus-x86_64.AppImage';
+const APPIMAGE_ASSET = 'Ergoptia-x86_64.AppImage';
 let passed = 0;
 
 function read(relative) {
@@ -1076,9 +1076,9 @@ if (process.platform === 'linux') {
 		};
 		write('AppRun', appRunSource);
 		const wrapperSource = builder
-			.split(`cat > "$APPDIR/usr/bin/ergopti" << 'WRAPPER_EOF'\n`)[1]
+			.split(`cat > "$APPDIR/usr/bin/ergoptia" << 'WRAPPER_EOF'\n`)[1]
 			.split('\nWRAPPER_EOF')[0];
-		write('usr/bin/ergopti', wrapperSource);
+		write('usr/bin/ergoptia', wrapperSource);
 
 		write('usr/lib/ergopti/libc-preflight.sh', preflight, 0o644);
 		write(
@@ -1139,7 +1139,7 @@ if (process.platform === 'linux') {
 		assert.match(launch('glibc 2.34', 'xx_XX', false).stderr, /this system has glibc 2\.34\./);
 		fs.symlinkSync(bashExecutable(), path.join(bin, 'bash'));
 		try {
-			const wrapper = spawnSync(path.join(appDir, 'usr/bin/ergopti'), [], {
+			const wrapper = spawnSync(path.join(appDir, 'usr/bin/ergoptia'), [], {
 				encoding: 'utf8',
 				env: { PATH: bin, FAKE_LIBC: 'glibc 2.35' }
 			});
@@ -1177,7 +1177,7 @@ passed++;
 
 // One asset name, with no "linux" in it, wherever the release names it. The
 // AppImage catalog (appimage.github.io, PR #10422) refuses an AppImage whose
-// file name contains "Linux" in any case: ErgoptiPlus-linux-x86_64.AppImage was
+// file name contains "Linux" in any case: Ergoptia-linux-x86_64.AppImage was
 // rejected for v1.0.1. The other Linux assets (.deb, .rpm, .flatpak) keep their
 // "linux-" prefix; only the AppImage must stay without it.
 for (const [relative, minimum] of [
@@ -1295,7 +1295,7 @@ function zsyncFor(length, overrides = {}) {
 
 assert.equal(
 	Update.UPDATE_INFORMATION,
-	'gh-releases-zsync|adrienm7|ergopti|latest|ErgoptiPlus-*x86_64.AppImage.zsync'
+	'gh-releases-zsync|adrienm7|ergopti|latest|Ergoptia-*x86_64.AppImage.zsync'
 );
 assert.equal(Update.APPIMAGE_ASSET, APPIMAGE_ASSET);
 // zsyncmake 0.6.2 -b 512 on the three bytes "abc", including final-block padding.
@@ -1306,7 +1306,7 @@ assert.ok(
 		Update.ZSYNC_ASSET
 	)
 );
-assert.ok(!Update.globMatches('ErgoptiPlus-*x86_64.AppImage.zsync', 'ErgoptiPlus-linux-amd64.deb'));
+assert.ok(!Update.globMatches('Ergoptia-*x86_64.AppImage.zsync', 'Ergoptia-linux-amd64.deb'));
 assert.throws(() => Update.parseUpdateInformation('zsync|a|b|c|d'), /gh-releases-zsync/);
 const image = elfWith(Update.UPDATE_INFORMATION);
 assert.equal(Update.readEmbeddedUpdateInformation(image), Update.UPDATE_INFORMATION);

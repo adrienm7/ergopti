@@ -15,9 +15,9 @@
 local helpers = require("tests.helpers")
 local AppImageUpdate = helpers.load_module("updater.engine.appimage_update")
 
-local IMAGE = "/home/user/Apps/ErgoptiPlus-x86_64.AppImage"
+local IMAGE = "/home/user/Apps/Ergoptia-x86_64.AppImage"
 local DIRECTORY = "/home/user/Apps"
-local DOWNLOAD_URL = "https://example.invalid/releases/download/v9/ErgoptiPlus-x86_64.AppImage"
+local DOWNLOAD_URL = "https://example.invalid/releases/download/v9/Ergoptia-x86_64.AppImage"
 local CHECKSUM_URL = DOWNLOAD_URL .. ".sha256"
 local SIGNATURE_URL = DOWNLOAD_URL .. ".sig"
 -- ELF magic, seven filler bytes, then the AppImage type 2 marker at offset 8.
@@ -135,7 +135,7 @@ local function build(opts)
 			if not body:match("^%x+$") then return nil, "checksum record does not bind the canonical AppImage" end
 			return body, nil
 		end,
-		asset_name = "ErgoptiPlus-x86_64.AppImage", owner = "updater.appimage", headers = {},
+		asset_name = "Ergoptia-x86_64.AppImage", owner = "updater.appimage", headers = {},
 		timeouts = { checksum_ms = 1, download_ms = 1, hash_ms = 1 }, max_download_bytes = 1048576,
 		pid = 4242, timer = state.timer,
 	})
@@ -163,7 +163,7 @@ helpers.describe("updater (linux): the AppImage replaces its own file", function
 		helpers.assert_true(result.started)
 		helpers.assert_eq(result.called, 1)
 		helpers.assert_type(result.staged, "table", tostring(result.err))
-		helpers.assert_eq(result.staged.path, DIRECTORY .. "/.ErgoptiPlus-x86_64.AppImage.4242.ergopti-update.part",
+		helpers.assert_eq(result.staged.path, DIRECTORY .. "/.Ergoptia-x86_64.AppImage.4242.ergopti-update.part",
 			"the stage is a hidden sibling in the target's own folder, so rename(2) stays atomic")
 		helpers.assert_eq(state.files[IMAGE].content, OLD_IMAGE, "nothing replaces the file before the swap")
 		helpers.assert_eq(state.decided.asset.sha256, sha(NEW_IMAGE))
@@ -224,7 +224,7 @@ helpers.describe("updater (linux): the AppImage update refuses before it replace
 		helpers.assert_eq(result.stage, "verify")
 		helpers.assert_contains(result.err, "SHA-256")
 		helpers.assert_eq(state.files[IMAGE].content, OLD_IMAGE)
-		helpers.assert_nil(state.files[DIRECTORY .. "/.ErgoptiPlus-x86_64.AppImage.4242.ergopti-update.part"])
+		helpers.assert_nil(state.files[DIRECTORY .. "/.Ergoptia-x86_64.AppImage.4242.ergopti-update.part"])
 	end)
 
 	helpers.it("(appimage-update-refusal) a refused signature is named as one and deletes the stage", function()

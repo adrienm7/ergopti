@@ -3250,7 +3250,7 @@ jobs:
             ready="$(mktemp -u)"
             export ERGOPTI_TRAY_CLICK_FILE="$(mktemp -u)"
             python3 tests/hardware/menu/sni_host.py --ready-file "$ready" --timeout 30 --settle 1 \
-              --expect-label "Ergopti+ tray probe" --expect-icon-file \
+              --expect-label "Ergoptia tray probe" --expect-icon-file \
               --expect-submenu "Parent probe" --expect-submenu "Child probe" \
               --expect-submenu "Checked probe" --click-label "Click probe" \
               --expect-lazy "Child probe" --toggle-label "Toggle probe" \
@@ -4860,7 +4860,7 @@ jobs:
             wait "$host"; status=$?
             cat "$RUNNER_TEMP/sni-wpm.json"
             [ "$probe" = "0" ] || exit "$probe"
-            grep -q "ergopti-plus-wpm" "$RUNNER_TEMP/sni-wpm.json" || { echo "::error::the readout item never registered"; exit 1; }
+            grep -q "ergoptia-wpm" "$RUNNER_TEMP/sni-wpm.json" || { echo "::error::the readout item never registered"; exit 1; }
             exit "$status"'
           else
               exit 1
@@ -5269,6 +5269,16 @@ jobs:
         shell: bash
         run: node tools/build/render-arch-pkgbuild.cjs "build/linux/$LINUX_BUNDLE_ASSET" build/linux
 
+      # Installed 1.1.x builds update from the bundle under its Ergopti+ name
+      # (ergopti-plus-linux.tar.gz) and accept only a checksum record and a
+      # signature that name it: the alias carries its own of both
+      # (tools/build/linux-release-aliases.cjs, until the alias window closes).
+      - name: Publish the bundle under its former name too
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/build/linux-release-aliases.cjs make build/linux "$LINUX_BUNDLE_ASSET"
+
       - name: Sign the update asset (detached signature)
         # PAR-30: the updaters verify <asset>.sig against the key in
         # _shared/updater/data/asset_signing.json. release-sign owns the
@@ -5283,6 +5293,7 @@ jobs:
         run: |
           set -euo pipefail
           node tools/build/update-asset-signature.cjs release-sign "build/linux/$LINUX_BUNDLE_ASSET"
+          node tools/build/update-asset-signature.cjs release-sign build/linux/ergopti-plus-linux.tar.gz
 
       - name: Install the packaging toolchains
         # rpmbuild is not on the runner image. appimagetool, and the toolchain
@@ -5347,17 +5358,21 @@ jobs:
               echo "  $kind -> $target ($(du -h "$target" | cut -f1))"
           }
           rename_one "$(find build/linux -maxdepth 1 -name '*.deb' -type f 2>/dev/null | head -1)" \
-              build/linux/ErgoptiPlus-linux-amd64.deb ".deb"
+              build/linux/Ergoptia-linux-amd64.deb ".deb"
           rename_one "$(find build/linux/rpm/RPMS -name '*.rpm' -type f 2>/dev/null | head -1)" \
-              build/linux/ErgoptiPlus-linux-x86_64.rpm ".rpm"
+              build/linux/Ergoptia-linux-x86_64.rpm ".rpm"
           # The AppImage is built under its release name together with its .zsync
           # (tools/build/build-linux-appimage.sh checks both before it returns).
-          for produced in build/linux/ErgoptiPlus-x86_64.AppImage build/linux/ErgoptiPlus-x86_64.AppImage.zsync; do
+          for produced in build/linux/Ergoptia-x86_64.AppImage build/linux/Ergoptia-x86_64.AppImage.zsync; do
               if [ ! -s "$produced" ]; then
                   echo "::error::the AppImage packager produced no $produced — nothing to attach."
                   exit 1
               fi
           done
+          # The same packages under their Ergopti+ names, for 1.1.x AppImages
+          # (their updater and the .zsync glob they embed) and old links.
+          node tools/build/linux-release-aliases.cjs make build/linux \
+              Ergoptia-linux-amd64.deb Ergoptia-linux-x86_64.rpm Ergoptia-x86_64.AppImage
 
       - name: Checksum and sign the AppImage (its own update asset)
         # An AppImage replaces its own file from this asset (maintainer decision
@@ -5370,9 +5385,9 @@ jobs:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          (cd build/linux && sha256sum -- ErgoptiPlus-x86_64.AppImage > ErgoptiPlus-x86_64.AppImage.sha256 \
-              && sha256sum --check -- ErgoptiPlus-x86_64.AppImage.sha256)
-          node tools/build/update-asset-signature.cjs release-sign build/linux/ErgoptiPlus-x86_64.AppImage
+          (cd build/linux && sha256sum -- Ergoptia-x86_64.AppImage > Ergoptia-x86_64.AppImage.sha256 \
+              && sha256sum --check -- Ergoptia-x86_64.AppImage.sha256)
+          node tools/build/update-asset-signature.cjs release-sign build/linux/Ergoptia-x86_64.AppImage build/linux/ErgoptiPlus-x86_64.AppImage
 
       - name: Log the package metadata
         # dpkg-deb --info, rpm -qip and rpm -qlp put the metadata and the file
@@ -5383,9 +5398,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dpkg-deb --info build/linux/ErgoptiPlus-linux-amd64.deb
-          rpm -qip build/linux/ErgoptiPlus-linux-x86_64.rpm
-          rpm -qlp build/linux/ErgoptiPlus-linux-x86_64.rpm | sed -n '1,20p'
+          dpkg-deb --info build/linux/Ergoptia-linux-amd64.deb
+          rpm -qip build/linux/Ergoptia-linux-x86_64.rpm
+          rpm -qlp build/linux/Ergoptia-linux-x86_64.rpm | sed -n '1,20p'
 
       # The Flatpak is built here, from the very tree the bundle above was packed
       # from, so every package of this run comes from one job and one set of
@@ -5480,7 +5495,7 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for f in build/linux/flatpak/org.ergopti.Ergopti.yml \
+          for f in build/linux/flatpak/fr.ergopti.Ergoptia.yml \
                    build/linux/flatpak/payload/bin/ergopti \
                    build/linux/flatpak/payload/lib/ergopti/ergopti_hotstrings.lua \
                    build/linux/flatpak/payload/lib/ergopti/core/fs/engine/paths.lua \
@@ -5503,8 +5518,9 @@ jobs:
               echo "::error::the Flatpak packager produced no package — nothing to attach."
               exit 1
           fi
-          mv "$found" build/linux/ErgoptiPlus-linux-x86_64.flatpak
-          echo "  Flatpak -> build/linux/ErgoptiPlus-linux-x86_64.flatpak ($(du -h build/linux/ErgoptiPlus-linux-x86_64.flatpak | cut -f1))"
+          mv "$found" build/linux/Ergoptia-linux-x86_64.flatpak
+          echo "  Flatpak -> build/linux/Ergoptia-linux-x86_64.flatpak ($(du -h build/linux/Ergoptia-linux-x86_64.flatpak | cut -f1))"
+          node tools/build/linux-release-aliases.cjs make build/linux Ergoptia-linux-x86_64.flatpak
 
       - name: Upload packages
         # The one Linux artifact of the run: the smoke jobs below install from
@@ -5522,8 +5538,17 @@ jobs:
             build/linux/${{ env.LINUX_BUNDLE_ASSET }}
             build/linux/${{ env.LINUX_BUNDLE_ASSET }}.sha256
             build/linux/${{ env.LINUX_BUNDLE_ASSET }}.sig
+            build/linux/ergopti-plus-linux.tar.gz
+            build/linux/ergopti-plus-linux.tar.gz.sha256
+            build/linux/ergopti-plus-linux.tar.gz.sig
             build/linux/PKGBUILD
-            build/linux/ergopti.install
+            build/linux/ergoptia.install
+            build/linux/Ergoptia-linux-amd64.deb
+            build/linux/Ergoptia-linux-x86_64.rpm
+            build/linux/Ergoptia-x86_64.AppImage
+            build/linux/Ergoptia-x86_64.AppImage.sha256
+            build/linux/Ergoptia-x86_64.AppImage.sig
+            build/linux/Ergoptia-x86_64.AppImage.zsync
             build/linux/ErgoptiPlus-linux-amd64.deb
             build/linux/ErgoptiPlus-linux-x86_64.rpm
             build/linux/ErgoptiPlus-x86_64.AppImage
@@ -5538,7 +5563,9 @@ jobs:
           name: assets-linux-flatpak
           retention-days: ${{ inputs.release && 7 || 1 }}
           if-no-files-found: error
-          path: build/linux/ErgoptiPlus-linux-x86_64.flatpak
+          path: |
+            build/linux/Ergoptia-linux-x86_64.flatpak
+            build/linux/ErgoptiPlus-linux-x86_64.flatpak
 
       - name: Record mandatory package evidence
         # One record for the four subjects this job proves. It is written only
@@ -5810,7 +5837,7 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for f in /usr/bin/ergopti \
+          for f in /usr/bin/ergoptia \
                    /usr/lib/ergopti/ergopti_hotstrings.lua \
                    /usr/lib/ergopti/core/fs/engine/paths.lua \
                    /usr/lib/ergopti/_shared/core/logger/engine/shim.lua \
@@ -5834,7 +5861,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          /usr/bin/ergopti --help
+          /usr/bin/ergoptia --help
 
       - name: The installed shared data tree resolves and opens (deb)
         if: env.INSTALL_KIND == 'deb'
@@ -5850,13 +5877,13 @@ jobs:
           set -euo pipefail
           # Replay the wrapper's whole environment (its private runtime) and
           # stop before its final exec of the launcher.
-          if [ "$(tail -n 1 /usr/bin/ergopti)" != 'exec bash "$DRIVER_ROOT/install/launch.sh" "$@"' ]; then
-              echo "::error::/usr/bin/ergopti no longer ends with its launcher exec — this replay would run it."
+          if [ "$(tail -n 1 /usr/bin/ergoptia)" != 'exec bash "$DRIVER_ROOT/install/launch.sh" "$@"' ]; then
+              echo "::error::/usr/bin/ergoptia no longer ends with its launcher exec — this replay would run it."
               exit 1
           fi
-          eval "$(sed '$d' /usr/bin/ergopti)"
+          eval "$(sed '$d' /usr/bin/ergoptia)"
           if [ -z "${LUA_PATH:-}" ] || [ "${ERGOPTI_RUNTIME_PREFIX:-}" != /usr/lib/ergopti/runtime ]; then
-              echo "::error::/usr/bin/ergopti no longer exports LUA_PATH and its private runtime — this check read nothing."
+              echo "::error::/usr/bin/ergoptia no longer exports LUA_PATH and its private runtime — this check read nothing."
               exit 1
           fi
           echo "LUA_PATH from the installed wrapper: $LUA_PATH"
@@ -5915,7 +5942,7 @@ jobs:
               echo '::error::Native account identity was unavailable for installed RPM launch.' >&2
               exit 1
           fi
-          USER="$account" LOGNAME="$account" /usr/bin/ergopti --help
+          USER="$account" LOGNAME="$account" /usr/bin/ergoptia --help
 
       - name: The installed shared data tree resolves and opens (rpm)
         if: env.INSTALL_KIND == 'rpm'
@@ -5924,13 +5951,13 @@ jobs:
           set -euo pipefail
           # Replay the wrapper's whole environment, its private runtime
           # included, and stop before its final exec of the launcher.
-          if [ "$(tail -n 1 /usr/bin/ergopti)" != 'exec bash "$DRIVER_ROOT/install/launch.sh" "$@"' ]; then
-              echo "::error::/usr/bin/ergopti no longer ends with its launcher exec — this replay would run it."
+          if [ "$(tail -n 1 /usr/bin/ergoptia)" != 'exec bash "$DRIVER_ROOT/install/launch.sh" "$@"' ]; then
+              echo "::error::/usr/bin/ergoptia no longer ends with its launcher exec — this replay would run it."
               exit 1
           fi
-          eval "$(sed '$d' /usr/bin/ergopti)"
+          eval "$(sed '$d' /usr/bin/ergoptia)"
           if [ -z "${LUA_PATH:-}" ] || [[ "${LUA_CPATH:-}" != /usr/lib/ergopti/runtime/lib/lua/5.1/* ]]; then
-              echo "::error::/usr/bin/ergopti no longer exports LUA_PATH and its private LUA_CPATH — this check read nothing."
+              echo "::error::/usr/bin/ergoptia no longer exports LUA_PATH and its private LUA_CPATH — this check read nothing."
               exit 1
           fi
           "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" static/ergopti_plus/linux/tests/hardware/installed_layout_check.lua \
@@ -6188,9 +6215,9 @@ jobs:
           useradd -m ergopti-builder
           recipe="$RUNNER_TEMP/arch-recipe"
           install -d "$recipe"
-          cp pkg/PKGBUILD pkg/ergopti.install "$recipe/"
+          cp pkg/PKGBUILD pkg/ergoptia.install "$recipe/"
           pkgver="$(bash -c 'source "$1"; printf %s "$pkgver"' recipe "$recipe/PKGBUILD")"
-          cp "pkg/$LINUX_BUNDLE_ASSET" "$recipe/ergopti-plus-linux-$pkgver.tar.gz"
+          cp "pkg/$LINUX_BUNDLE_ASSET" "$recipe/ergoptia-linux-$pkgver.tar.gz"
           chown -R ergopti-builder "$recipe"
           # Build only: the runtime depends are not build depends, and pacman -U
           # below installs them from the repositories as a user's install does.
@@ -6305,7 +6332,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bundle=pkg/ErgoptiPlus-linux-x86_64.flatpak
+          bundle=pkg/Ergoptia-linux-x86_64.flatpak
           if [ ! -f "$bundle" ]; then
               echo "::error::no Flatpak bundle at $bundle — nothing to install."
               exit 1
@@ -6316,7 +6343,7 @@ jobs:
       - name: Launch the Flatpak (flatpak)
         if: env.INSTALL_KIND == 'flatpak'
         shell: bash
-        run: flatpak run --user org.ergopti.Ergopti --help
+        run: flatpak run --user fr.ergopti.Ergoptia --help
 
       - name: The sandboxed shared data tree resolves and opens (flatpak)
         if: env.INSTALL_KIND == 'flatpak'
@@ -6330,7 +6357,7 @@ jobs:
           flatpak run --user \
               --filesystem="$check_dir:ro" \
               --env=LUA_PATH="/app/lib/ergopti/?.lua;/app/lib/ergopti/?/init.lua;/app/lib/ergopti/_shared/?.lua;/app/lib/ergopti/_shared/?/init.lua;;" \
-              --command=luajit org.ergopti.Ergopti \
+              --command=luajit fr.ergopti.Ergoptia \
               "$check_dir/installed_layout_check.lua" /app/lib/ergopti/_shared
 
       - name: Record mandatory Flatpak smoke evidence (flatpak)

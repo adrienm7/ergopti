@@ -123,7 +123,7 @@ try {
 				result.stdout
 			);
 			if (format === 'deb') {
-				const archive = path.join(BUILD, `ergopti_${native}_amd64.deb`);
+				const archive = path.join(BUILD, `ergoptia_${native}_amd64.deb`);
 				const field = success(run('dpkg-deb', ['--field', archive, 'Version']));
 				assert.equal(
 					field.stdout.trim(),
@@ -134,21 +134,21 @@ try {
 				archives++;
 			}
 			if (format === 'rpm') {
-				const spec = fs.readFileSync(path.join(BUILD, 'rpm/SPECS/ergopti.spec'), 'utf8');
+				const spec = fs.readFileSync(path.join(BUILD, 'rpm/SPECS/ergoptia.spec'), 'utf8');
 				assert.equal(spec.match(/^Version:\s+(\S+)$/m)?.[1], native);
 				const source = spec.match(/^Source0:\s+(\S+)$/m)?.[1];
 				assert.ok(source, 'the actual recipe must declare its owned source archive');
 				const archiveName = source
-					.replaceAll('%{name}', 'ergopti')
+					.replaceAll('%{name}', 'ergoptia')
 					.replaceAll('%{version}', native);
 				const sourceArchive = path.join(BUILD, 'rpm/SOURCES', archiveName);
-				const relocated = path.join(scratch, `rpm-${archives}/BUILD/ergopti-${native}-build`);
+				const relocated = path.join(scratch, `rpm-${archives}/BUILD/ergoptia-${native}-build`);
 				fs.mkdirSync(relocated, { recursive: true });
 				success(run('tar', ['-xzf', sourceArchive, '-C', relocated]));
 				const extracted = path.join(relocated, `ergopti-${native}/usr/lib/ergopti`);
 				assert.deepEqual(
 					inventory(path.join(relocated, `ergopti-${native}`)),
-					inventory(path.join(BUILD, `rpm/BUILD/ergopti-${native}`)),
+					inventory(path.join(BUILD, `rpm/BUILD/ergoptia-${native}`)),
 					'the declared RPM source archive must preserve the entire staged tree without checkout fallback'
 				);
 				assert.deepEqual(
@@ -214,7 +214,7 @@ try {
 				}
 				assert.ok(
 					fs.existsSync(
-						path.join(BUILD, `rpm/BUILD/ergopti-${native}/usr/lib/ergopti/_shared/build_stamp.txt`)
+						path.join(BUILD, `rpm/BUILD/ergoptia-${native}/usr/lib/ergopti/_shared/build_stamp.txt`)
 					)
 				);
 			}

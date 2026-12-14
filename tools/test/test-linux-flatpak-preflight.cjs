@@ -63,7 +63,7 @@ try {
 				FLATPAK_STATE_DIR: path.join(build, 'state'),
 				MANIFEST_FILE: path.join(build, 'manifest'),
 				FLATPAK_FILE: artifact,
-				APP_ID: 'org.ergopti.Ergopti',
+				APP_ID: 'fr.ergopti.Ergoptia',
 				BRANCH: 'stable'
 			}
 		}
@@ -92,7 +92,7 @@ try {
 				FLATPAK_STATE_DIR: path.join(build, 'state'),
 				MANIFEST_FILE: path.join(build, 'manifest'),
 				FLATPAK_FILE: artifact,
-				APP_ID: 'org.ergopti.Ergopti',
+				APP_ID: 'fr.ergopti.Ergoptia',
 				BRANCH: 'stable'
 			}
 		}

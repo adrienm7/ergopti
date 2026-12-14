@@ -33,7 +33,7 @@ assert(not uv.loop_alive(), "Actual updater preparation retained native timer de
 -- Keep them reachable through the original operation and native retirement.
 local prepared_transfer = require("updater.engine.archive_transfer")
 local Output = require("updater.engine.archive_output")
-local prepared_artifact = assert(Output.native_artifact("ergopti-plus-linux.tar.gz"),
+local prepared_artifact = assert(Output.native_artifact("ergoptia-linux.tar.gz"),
  "Actual native archive runtime preparation unavailable")
 local prepared_output = Output.native()
 local prepared_digest = require("core.network.engine.fd_sha256").native()

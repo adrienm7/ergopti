@@ -36,7 +36,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 // Canonical runtime layout every Linux packager must agree on.
 const SHARED_LUA_EXPR = '$DRIVER_ROOT/_shared'; // LUA_PATH shared root, relative to the driver root
 const SERVICE_UNIT = 'usr/lib/systemd/user/ergopti-hotstrings.service'; // systemd user unit path
-const SERVICE_EXEC = 'ExecStart=/usr/bin/ergopti'; // the unit must boot via the wrapper
+const SERVICE_EXEC = 'ExecStart=/usr/bin/ergoptia'; // the unit must boot via the wrapper
 
 // Pre-reorg prefix that must never reappear in a packager (mirror of the macOS guard).
 const LEGACY_PREFIXES = ['static/drivers'];
@@ -59,14 +59,14 @@ const PACKAGERS = [
 		label: '.deb',
 		rel: 'tools/build/build-linux-deb.sh',
 		root: '/usr/lib/ergopti',
-		wrapperBin: 'usr/bin/ergopti',
+		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: true
 	},
 	{
 		label: '.rpm',
 		rel: 'tools/build/build-linux-rpm.sh',
 		root: '/usr/lib/ergopti',
-		wrapperBin: 'usr/bin/ergopti',
+		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: true
 	},
 	{
@@ -75,7 +75,7 @@ const PACKAGERS = [
 		label: 'AppImage',
 		rel: 'tools/build/build-linux-appimage.sh',
 		root: '$HERE/usr/lib/ergopti',
-		wrapperBin: 'usr/bin/ergopti',
+		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: false
 	},
 	{
@@ -84,7 +84,7 @@ const PACKAGERS = [
 		label: 'Flatpak',
 		rel: 'tools/build/build-linux-flatpak.sh',
 		root: '/app/lib/ergopti',
-		wrapperBin: '/app/bin/ergopti',
+		wrapperBin: '/app/bin/ergoptia',
 		systemdUnit: false
 	}
 ];
@@ -774,7 +774,7 @@ if (!rpmArchMatch) {
 	if (!/^BuildArch:\s+\$ARCH$/m.test(rpmBuilderSrc)) {
 		errors.push(`${RPM_BUILDER}: the spec's BuildArch must be $ARCH, the asset's architecture.`);
 	}
-	const RPM_ASSET = `ErgoptiPlus-linux-${rpmArch}.rpm`;
+	const RPM_ASSET = `Ergoptia-linux-${rpmArch}.rpm`;
 	for (const [rel, minimum] of [
 		['.github/workflows/ci-linux.yml', 4],
 		['.github/workflows/ci-release.yml', 3]
@@ -787,7 +787,7 @@ if (!rpmArchMatch) {
 					'(staging, metadata log and upload; release check, table and notes).'
 			);
 		}
-		for (const asset of text.match(/ErgoptiPlus-[A-Za-z0-9_.-]+/g) ?? []) {
+		for (const asset of text.match(/(?:Ergoptia|ErgoptiPlus)-[A-Za-z0-9_.-]+/g) ?? []) {
 			if (/noarch/i.test(asset)) {
 				errors.push(`${rel}: Linux asset "${asset}" claims noarch; the packages are x86_64.`);
 			}

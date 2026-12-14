@@ -19,7 +19,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local ASSET = "ergopti-plus-linux.tar.gz"
+local ASSET = "ergoptia-linux.tar.gz"
 local DIGEST = string.rep("ab", 32)
 
 --- One release object of the GitHub API list.

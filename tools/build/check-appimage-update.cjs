@@ -35,10 +35,18 @@ const path = require('node:path');
 const { md4 } = require('../lib/md4.cjs');
 
 /** The release asset names, shared with the release assembly and the site. */
-const APPIMAGE_ASSET = 'ErgoptiPlus-x86_64.AppImage';
+const APPIMAGE_ASSET = require('../../static/ergopti_plus/_shared/updater/data/defaults.json')
+	.release_assets.linux_appimage;
 const ZSYNC_ASSET = `${APPIMAGE_ASSET}.zsync`;
 /** gh-releases-zsync|owner|repository|release|asset glob (the glob matches the .zsync asset). */
 const UPDATE_INFORMATION =
+	'gh-releases-zsync|adrienm7|ergopti|latest|Ergoptia-*x86_64.AppImage.zsync';
+/**
+ * What AppImages up to 1.1.x embed: AppImageUpdate looks for this glob in the
+ * latest release, so the release keeps a .zsync under the former name (made by
+ * linux-release-aliases.cjs) until the alias window closes.
+ */
+const FORMER_UPDATE_INFORMATION =
 	'gh-releases-zsync|adrienm7|ergopti|latest|ErgoptiPlus-*x86_64.AppImage.zsync';
 
 /** Name of the ELF section appimagetool writes the update information into. */
@@ -174,9 +182,15 @@ function zsyncBlockSums(image, blocksize, weakLength, strongLength) {
  * Verifies an AppImage and its .zsync against the published update contract.
  * @param {Buffer} image The AppImage.
  * @param {Buffer} zsync Its .zsync file.
+ * @param {{asset?: string, updateInformation?: string}} [published] The asset
+ *   name the .zsync is published under and the update information whose glob
+ *   must find it: the AppImage's own by default, the former name and the
+ *   former glob for an alias.
  * @returns {string[]} Problems; empty when the pair is valid.
  */
-function verify(image, zsync) {
+function verify(image, zsync, published = {}) {
+	const asset = published.asset ?? APPIMAGE_ASSET;
+	const finder = published.updateInformation ?? UPDATE_INFORMATION;
 	const problems = [];
 	if (image.length >= 20 && image.readUInt16LE(0x12) !== 62)
 		problems.push('the AppImage ELF architecture is not x86-64');
@@ -197,12 +211,12 @@ function verify(image, zsync) {
 		problems.push(error.message);
 		return problems;
 	}
-	if (header.get('Filename') !== APPIMAGE_ASSET) {
-		problems.push(`zsync Filename is "${header.get('Filename')}", expected ${APPIMAGE_ASSET}`);
+	if (header.get('Filename') !== asset) {
+		problems.push(`zsync Filename is "${header.get('Filename')}", expected ${asset}`);
 	}
-	if (header.get('URL') !== APPIMAGE_ASSET) {
+	if (header.get('URL') !== asset) {
 		problems.push(
-			`zsync URL is "${header.get('URL')}": it must be the released asset name ${APPIMAGE_ASSET}`
+			`zsync URL is "${header.get('URL')}": it must be the released asset name ${asset}`
 		);
 	}
 	if (header.get('Length') !== String(image.length)) {
@@ -258,8 +272,8 @@ function verify(image, zsync) {
 			}
 		}
 	}
-	if (!globMatches(parseUpdateInformation(UPDATE_INFORMATION).pattern, ZSYNC_ASSET)) {
-		problems.push(`the update pattern does not match the published asset ${ZSYNC_ASSET}`);
+	if (!globMatches(parseUpdateInformation(finder).pattern, `${asset}.zsync`)) {
+		problems.push(`the update pattern does not match the published asset ${asset}.zsync`);
 	}
 	return problems;
 }
@@ -295,6 +309,7 @@ module.exports = {
 	APPIMAGE_ASSET,
 	ZSYNC_ASSET,
 	UPDATE_INFORMATION,
+	FORMER_UPDATE_INFORMATION,
 	UPDATE_SECTION,
 	globMatches,
 	parseUpdateInformation,

@@ -1328,7 +1328,7 @@ function M.apply_rows(id, rows, on_done, deps)
 	local entry = base ~= nil and record.layouts[base] or nil
 	if entry == nil then
 		on_done(false, base == nil and M.FAILURE_NO_SOURCE or M.FAILURE_NOT_INSTALLED,
-			base == nil and "no ErgoptiPlus layout is installed or selected" or ("the layout '" .. base .. "' is not installed"), nil)
+			base == nil and "no Ergopti layout is installed or selected" or ("the layout '" .. base .. "' is not installed"), nil)
 		return false
 	end
 	if not acquire_slot(base, "apply_rows", on_done) then return false end

@@ -369,7 +369,7 @@ window and prove changes with `tests/hardware/core/run_atspi_focus.sh`.
 ### project-linux-gnome-focus-extension-state-is-asked
 
 The Ergopti GNOME Shell extension reports the focused window as soon as
-`org.ergopti.Focus` appears, so a GNOME worker that hears nothing is a fact
+`fr.ergopti.Focus` appears, so a GNOME worker that hears nothing is a fact
 about the Shell, not a quiet desktop. `org.gnome.Shell.Extensions
 GetExtensionInfo` answers an empty dictionary for an extension the running Shell
 has not scanned (a first install before a new login), and `state` as a double
@@ -1049,7 +1049,7 @@ A running GNOME Shell (checked on 46) keeps its input sources in memory: it
 ignores runtime writes of `current` and `mru-sources`, and a `sources` change
 makes it activate its first entry, so no gsettings sequence switches it
 reliably. The daemon therefore asks the `focus@ergopti.fr` extension
-(`org.ergopti.InputSource1.Activate` at `/org/ergopti/InputSource` on
+(`fr.ergopti.InputSource1.Activate` at `/fr/ergopti/InputSource` on
 `org.gnome.Shell`), which calls the source's `activate(true)` as the Shell's
 own switcher does. A GDBus `UnknownMethod`/`UnknownObject` answer means the
 extension is not running (Flatpak, turned off, or an updated copy not loaded

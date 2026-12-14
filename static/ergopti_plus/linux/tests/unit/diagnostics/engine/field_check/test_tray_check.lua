@@ -123,7 +123,7 @@ local function exporter(world)
 				if world.options.no_watcher then return nil, "exit" end
 				return { type = "as", data = { ":1.7/StatusNotifierItem", NAME .. ITEM } }
 			end
-			if args[5] == "Id" then return { type = "s", data = "ergopti-plus" } end
+			if args[5] == "Id" then return { type = "s", data = "ergoptia" } end
 			if args[5] == "Menu" then return { type = "o", data = MENU } end
 		end
 		local method = args[5]
@@ -179,7 +179,7 @@ local function ports(options)
 				return { id = id, base = base, label = hint and (base .. " (" .. hint .. ")") or base }
 			end
 			return {
-				indicator_id = "ergopti-plus",
+				indicator_id = "ergoptia",
 				suspend = script("suspend", "Suspend", "AltGr + Enter"), reload = script("reload", "Reload", "AltGr + ⌫"),
 				quit = script("quit", "Quit", "AltGr + Esc"),
 				checkable_groups = { "Hotstrings", "Shortcuts" },

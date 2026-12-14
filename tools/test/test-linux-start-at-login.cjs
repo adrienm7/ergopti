@@ -407,7 +407,7 @@ try {
 			const foreignReceipt = path.join(nativeRoot, '../.ergopti-owned-files');
 			fs.writeFileSync(foreignReceipt, 'foreign receipt\n');
 			const nativeFragment = path.join(sandbox, 'native-unit.service');
-			fs.writeFileSync(nativeFragment, '[Service]\nExecStart=/usr/bin/ergopti --service --tray\n');
+			fs.writeFileSync(nativeFragment, '[Service]\nExecStart=/usr/bin/ergoptia --service --tray\n');
 			const native = spawnSync(bashExecutable(), [posix(nativeScript), 'enable'], {
 				encoding: 'utf8',
 				timeout: 10000,
@@ -415,7 +415,55 @@ try {
 			});
 			assert.equal(native.status, 0, native.stderr);
 			assert.equal(fs.readFileSync(foreignReceipt, 'utf8'), 'foreign receipt\n');
-			assert.ok(fs.existsSync(path.join(config, 'autostart/ergopti.desktop')));
+			assert.ok(fs.existsSync(path.join(config, 'autostart/ergoptia.desktop')));
+			// 1.1.x -> 1.2.0: the package was ergopti, its user entry
+			// autostart/ergopti.desktop named /usr/bin/ergopti. migrate carries a
+			// disabled choice to the new entry and retires the former one; an
+			// entry the user wrote with another command stays untouched.
+			const current = path.join(config, 'autostart/ergoptia.desktop');
+			const former = path.join(config, 'autostart/ergopti.desktop');
+			const formerEntry = (hidden) =>
+				'[Desktop Entry]\nType=Application\nName=Ergopti\n' +
+				'Exec=/bin/bash "/usr/bin/ergopti" --session-start --tray\n' +
+				`Terminal=false\nHidden=${hidden}\nX-Ergopti-Startup=true\n`;
+			const migrate = () =>
+				spawnSync(bashExecutable(), [posix(nativeScript), 'migrate'], {
+					encoding: 'utf8',
+					timeout: 10000,
+					env: {
+						...env,
+						ERGOPTI_TEST_PACKAGE_ROOT: nativeRoot,
+						UNIT_FRAGMENT: posix(nativeFragment)
+					}
+				});
+			fs.rmSync(current);
+			fs.writeFileSync(former, formerEntry('true'));
+			let migrated = migrate();
+			assert.equal(migrated.status, 0, migrated.stderr);
+			assert.equal(fs.existsSync(former), false, 'the former package entry is retired');
+			assert.match(
+				fs.readFileSync(current, 'utf8'),
+				/^Hidden=true$/m,
+				'a disabled start at login stays disabled under the new name'
+			);
+			assert.match(fs.readFileSync(current, 'utf8'), /"\/usr\/bin\/ergoptia"/);
+			fs.rmSync(current);
+			fs.writeFileSync(former, formerEntry('false'));
+			migrated = migrate();
+			assert.equal(migrated.status, 0, migrated.stderr);
+			assert.equal(
+				fs.existsSync(former),
+				false,
+				'an enabled former entry only duplicated the package one'
+			);
+			assert.equal(fs.existsSync(current), false, 'the package autostart entry starts it');
+			const foreign =
+				'[Desktop Entry]\nType=Application\nName=Mine\nExec=/usr/bin/ergopti --mine\n';
+			fs.writeFileSync(former, foreign);
+			migrated = migrate();
+			assert.equal(migrated.status, 0, migrated.stderr);
+			assert.equal(fs.readFileSync(former, 'utf8'), foreign, "a foreign entry stays the user's");
+			fs.rmSync(former);
 		}
 		const manifest = path.resolve(installed, '../../.ergopti-owned-files');
 		const manifestArgument = path.dirname(installed) + '/../.ergopti-owned-files';

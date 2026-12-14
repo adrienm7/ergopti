@@ -213,16 +213,24 @@ jobs:
               _ErgoptiPlus.app.zip.sig \
               "appcast-${CHANNEL}.xml" \
               Ergopti_xkb.zip \
+              Ergoptia-linux-amd64.deb \
+              Ergoptia-linux-x86_64.rpm \
+              Ergoptia-x86_64.AppImage \
+              Ergoptia-x86_64.AppImage.sha256 \
+              Ergoptia-x86_64.AppImage.zsync \
+              Ergoptia-linux-x86_64.flatpak \
+              "$LINUX_BUNDLE_ASSET" \
+              "$LINUX_BUNDLE_ASSET.sha256" \
               ErgoptiPlus-linux-amd64.deb \
               ErgoptiPlus-linux-x86_64.rpm \
               ErgoptiPlus-x86_64.AppImage \
               ErgoptiPlus-x86_64.AppImage.sha256 \
               ErgoptiPlus-x86_64.AppImage.zsync \
               ErgoptiPlus-linux-x86_64.flatpak \
-              "$LINUX_BUNDLE_ASSET" \
-              "$LINUX_BUNDLE_ASSET.sha256" \
+              ergopti-plus-linux.tar.gz \
+              ergopti-plus-linux.tar.gz.sha256 \
               PKGBUILD \
-              ergopti.install; do
+              ergoptia.install; do
               if [ ! -s "release-assets/$asset" ]; then
                   echo "::error::release-assets/$asset is missing or empty: the lane that builds it did not upload it as an assets-* artifact."
                   missing=$((missing + 1))
@@ -233,7 +241,7 @@ jobs:
           # publish a release the updaters refuse or cannot check.
           signing=$(node tools/build/update-asset-signature.cjs expects-signatures)
           if [ "$signing" = "yes" ]; then
-              for asset in ErgoptiPlus.exe.sig "$LINUX_BUNDLE_ASSET.sig" ErgoptiPlus-x86_64.AppImage.sig; do
+              for asset in ErgoptiPlus.exe.sig "$LINUX_BUNDLE_ASSET.sig" Ergoptia-x86_64.AppImage.sig ergopti-plus-linux.tar.gz.sig ErgoptiPlus-x86_64.AppImage.sig; do
                   if [ ! -s "release-assets/$asset" ]; then
                       echo "::error::release-assets/$asset is missing or empty: the update signing policy expects signed assets."
                       missing=$((missing + 1))
@@ -653,33 +661,35 @@ jobs:
 
           ---
 
-          #### Linux — Ergopti Plus
+          #### Linux — Ergoptia
 
           | Asset | Description |
           |---|---|
-          | [ErgoptiPlus-linux-amd64.deb](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus-linux-amd64.deb) | Driver package for Debian, Ubuntu and Mint |
-          | [ErgoptiPlus-linux-x86_64.rpm](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus-linux-x86_64.rpm) | Driver package for Fedora, RHEL and openSUSE |
-          | [ErgoptiPlus-x86_64.AppImage](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus-x86_64.AppImage) | Portable driver — any distribution, no root required |
-          | [ErgoptiPlus-linux-x86_64.flatpak](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus-linux-x86_64.flatpak) | Sandboxed driver, for a distribution-agnostic install |
+          | [Ergoptia-linux-amd64.deb](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-linux-amd64.deb) | Driver package for Debian, Ubuntu and Mint |
+          | [Ergoptia-linux-x86_64.rpm](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-linux-x86_64.rpm) | Driver package for Fedora, RHEL and openSUSE |
+          | [Ergoptia-x86_64.AppImage](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-x86_64.AppImage) | Portable driver — any distribution, no root required |
+          | [Ergoptia-linux-x86_64.flatpak](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-linux-x86_64.flatpak) | Sandboxed driver, for a distribution-agnostic install |
           | [$LINUX_BUNDLE_ASSET](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$LINUX_BUNDLE_ASSET) | Driver bundle with \`install.sh\`, installs under your home directory |
 
           **Which file for your distribution:**
-          - Debian, Ubuntu, Mint, Pop!_OS, elementary → \`ErgoptiPlus-linux-amd64.deb\`
-          - Fedora, RHEL, CentOS, openSUSE, Mageia → \`ErgoptiPlus-linux-x86_64.rpm\`
-          - Arch, Manjaro, EndeavourOS → download \`PKGBUILD\` and \`ergopti.install\` from this release into one folder, then run \`makepkg -si\` there: it repacks \`$LINUX_BUNDLE_ASSET\`, pinned by its SHA-256
-          - Flatpak → \`ErgoptiPlus-linux-x86_64.flatpak\`, installed with \`flatpak install --bundle\`. It requests \`--device=all\`, which is the only permission that reaches \`/dev/input\` and \`/dev/uinput\`; the sandbox still cannot grant access your user does not have on the host, so the udev rule in step 2 is required either way
-          - Any other distribution, an immutable one, or no root access → \`ErgoptiPlus-x86_64.AppImage\` or \`$LINUX_BUNDLE_ASSET\`
+          - Debian, Ubuntu, Mint, Pop!_OS, elementary → \`Ergoptia-linux-amd64.deb\`
+          - Fedora, RHEL, CentOS, openSUSE, Mageia → \`Ergoptia-linux-x86_64.rpm\`
+          - Arch, Manjaro, EndeavourOS → download \`PKGBUILD\` and \`ergoptia.install\` from this release into one folder, then run \`makepkg -si\` there: it repacks \`$LINUX_BUNDLE_ASSET\`, pinned by its SHA-256
+          - Flatpak → \`Ergoptia-linux-x86_64.flatpak\`, installed with \`flatpak install --bundle\`. It requests \`--device=all\`, which is the only permission that reaches \`/dev/input\` and \`/dev/uinput\`; the sandbox still cannot grant access your user does not have on the host, so the udev rule in step 2 is required either way
+          - Any other distribution, an immutable one, or no root access → \`Ergoptia-x86_64.AppImage\` or \`$LINUX_BUNDLE_ASSET\`
+
+          **Coming from Ergopti+ (1.1.x):** the package is now \`ergoptia\` and its command \`ergoptia\`. The archive and AppImage update themselves as before. Installing the new .deb, .rpm or Arch package replaces the \`ergopti\` package and keeps your settings and your start-at-login choice. The Flatpak id is now \`fr.ergopti.Ergoptia\`: install the new bundle, copy your settings with \`cp -a ~/.var/app/org.ergopti.Ergopti/config/ergopti ~/.var/app/fr.ergopti.Ergoptia/config/\`, then run \`flatpak uninstall org.ergopti.Ergopti\`. On GNOME and KDE, log out and back in once so the desktop loads the updated focus extension. The Ergopti+ file names stay published as aliases for a transition period.
 
           > **Alpha.** CI exercises virtual input devices, display sessions and package launches. Physical keyboard behavior and desktop-shell integration still need validation on the target distribution.
 
           **Installation — app:**
           1. Open the downloaded package with your distribution's software installer and install it.
-          2. Open **Ergopti Plus** from the applications menu. Input permissions are prepared by the package; if additional authorization is needed, Ergopti opens a graphical administrator prompt.
+          2. Open **Ergoptia** from the applications menu. Input permissions are prepared by the package; if additional authorization is needed, Ergopti opens a graphical administrator prompt.
           3. Follow the first-use window. If group membership changed, sign out and back in when prompted.
           4. Choose **Global actions → Start at login** to enable or disable automatic startup.
           5. Your personal configuration is stored in \`~/.config/ergopti/\` (\`\$XDG_CONFIG_HOME/ergopti/\` when it is set).
 
-          **Removal:** choose **Global actions → Uninstall Ergopti**, or remove the package through your software manager. The standalone archive also includes an ownership-checked uninstall script. Personal settings are preserved.
+          **Removal:** choose **Global actions → Uninstall Ergoptia**, or remove the package through your software manager. The standalone archive also includes an ownership-checked uninstall script. Personal settings are preserved.
 
           <!-- /ergopti:section -->
           EOF

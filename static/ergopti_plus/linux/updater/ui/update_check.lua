@@ -36,6 +36,7 @@ local Json         = require("core.text.engine.json")
 local Logger       = require("core.logger.engine.shim")
 local CheckSession = require("updater.engine.check_session")
 local Installation = require("core.lifecycle.engine.installation")
+local Identifiers  = require("core.text.engine.identifiers")
 
 local LOG = "bridge.update_check"
 
@@ -253,7 +254,7 @@ function M.download_offered(updater, release, ctx)
 		return started == true
 	end
 	session_id = DownloadWindow.show({
-		kind = "app_update", label = "ErgoptiPlus " .. tag,
+		kind = "app_update", label = Identifiers.app.display_name .. " " .. tag,
 		is_current = current, can_retry = can_retry,
 		classify_failure = function() return owner.failed_download end,
 		on_retry = function() return dispatch(true) end,

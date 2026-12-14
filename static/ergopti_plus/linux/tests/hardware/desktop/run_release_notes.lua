@@ -18,7 +18,7 @@
 
 local WAIT_ATTEMPTS = 100
 local WAIT_SECONDS  = 0.05
-local BUNDLE        = "ergopti-plus-linux.tar.gz"
+local BUNDLE        = "ergoptia-linux.tar.gz"
 local REPO_LINK     = "https://github.com/adrienm7/ergopti/pull/101"
 local OUTSIDE_LINK  = "https://example.com/not-the-repository"
 

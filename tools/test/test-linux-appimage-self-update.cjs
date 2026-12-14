@@ -42,7 +42,7 @@ const defaults = JSON.parse(read(SHARED, 'updater', 'data', 'defaults.json'));
 const NAME = defaults.release_assets.linux_appimage;
 
 check('the AppImage asset name is declared once, in the shared updater defaults', () => {
-	assert.equal(NAME, 'ErgoptiPlus-x86_64.AppImage');
+	assert.equal(NAME, 'Ergoptia-x86_64.AppImage');
 	const manager = read(LINUX, 'updater', 'engine', 'manager.lua');
 	assert.match(
 		manager,
@@ -91,7 +91,7 @@ check(
 		assert.match(
 			release,
 			new RegExp(
-				`for asset in ${escapeRegExp(app.exe)}\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${escapeRegExp(NAME)}\\.sig; do`
+				`for asset in ${escapeRegExp(app.exe)}\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${escapeRegExp(NAME)}\\.sig[^;\\n]*; do`
 			),
 			'the signature is required whenever the signing policy expects signatures'
 		);

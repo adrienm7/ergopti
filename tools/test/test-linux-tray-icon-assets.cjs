@@ -85,8 +85,8 @@ try {
 			throw new Error(`${format} icon staging failed: ${result.error || result.stderr}`);
 		const icon =
 			format === 'appimage'
-				? path.join(stage, 'ergopti.png')
-				: path.join(stage, 'usr/share/icons/hicolor/512x512/apps/ergopti.png');
+				? path.join(stage, 'ergoptia.png')
+				: path.join(stage, 'usr/share/icons/hicolor/512x512/apps/ergoptia.png');
 		if (!fs.existsSync(icon) || !fs.readFileSync(icon).equals(logo)) {
 			failures.push(`${format} launcher must ship the real 512x512 Ergopti logo`);
 		}
