@@ -53,7 +53,11 @@ M.GROUPS = {
 	} },
 	{ name = "meta", prefixes = { "tests/meta/" } },
 	{ name = "core", prefixes = { "tests/unit/layouts/adapters/", "tests/unit/keyboard/", "tests/unit/platform/" } },
-	{ name = "infra", prefixes = { "tests/unit/updater/engine/", "tests/unit/diagnostics/engine/control/" } },
+	{ name = "infra", prefixes = {
+		"tests/unit/updater/engine/archive/",
+		"tests/unit/updater/engine/test_asset_signature.lua",
+		"tests/unit/diagnostics/engine/control/",
+	} },
 	{ name = "input", prefixes = {
 		"tests/unit/hotstrings/engine/",
 		"tests/unit/shortcuts/",

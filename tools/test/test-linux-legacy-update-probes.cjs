@@ -66,7 +66,7 @@ function packAndUnpack(scratch, withProbes) {
 	const build = path.join(scratch, 'build');
 	fs.mkdirSync(scripts);
 	for (const directory of [
-		'linux/infra',
+		'linux/updater/engine',
 		'_shared/core/i18n/data/locales',
 		'_shared/data',
 		'bin',
@@ -89,7 +89,7 @@ function packAndUnpack(scratch, withProbes) {
 		'#!/bin/bash\nmkdir -p -- "$2"\n'
 	);
 	fs.writeFileSync(path.join(build, 'linux/ergopti_hotstrings.lua'), '-- driver\n');
-	fs.writeFileSync(path.join(build, 'linux/infra/version.lua'), '-- version\n');
+	fs.writeFileSync(path.join(build, 'linux/updater/engine/version.lua'), '-- version\n');
 	fs.writeFileSync(path.join(build, 'bin/ergopti-hotstrings'), '#!/bin/sh\n');
 	fs.writeFileSync(path.join(build, 'install.sh'), 'installer\n');
 	fs.writeFileSync(
@@ -174,6 +174,11 @@ check('a pre-move updater admits the published tarball', (scratch) => {
 	const work = packAndUnpack(scratch, true);
 	assert.equal(legacyVerdict(work), null);
 	assert.equal(
+		fs.readFileSync(path.join(work, 'linux/infra/version.lua'), 'utf8'),
+		fs.readFileSync(path.join(work, 'linux/updater/engine/version.lua'), 'utf8'),
+		'the legacy version probe is copied from the moved file'
+	);
+	assert.equal(
 		fs.readFileSync(path.join(work, '_shared/data/locales/en.json'), 'utf8'),
 		fs.readFileSync(path.join(work, '_shared/core/i18n/data/locales/en.json'), 'utf8'),
 		'the legacy locale is generated from the moved one'
@@ -183,7 +188,7 @@ check('a pre-move updater admits the published tarball', (scratch) => {
 check('without the probe step the same updater refuses it', (scratch) => {
 	assert.equal(
 		legacyVerdict(packAndUnpack(scratch, false)),
-		'staged archive is missing the shared Lua tree'
+		'staged archive is missing linux/infra/version.lua'
 	);
 });
 
@@ -204,11 +209,12 @@ for (const release of Object.keys(FROZEN_SHA256)) {
 }
 
 check('the probe step refuses a layout that already holds a probe path', (scratch) => {
+	fs.mkdirSync(path.join(scratch, 'linux/updater/engine'), { recursive: true });
+	fs.writeFileSync(path.join(scratch, 'linux/updater/engine/version.lua'), '-- version\n');
 	fs.mkdirSync(path.join(scratch, 'linux/infra'), { recursive: true });
 	fs.writeFileSync(path.join(scratch, 'linux/infra/version.lua'), '-- version\n');
 	const shared = path.join(scratch, '_shared');
 	fs.mkdirSync(path.join(shared, 'core/i18n/data/locales'), { recursive: true });
-	fs.mkdirSync(path.join(shared, 'lua'));
 	fs.writeFileSync(path.join(shared, 'core/i18n/data/locales/en.json'), '{}\n');
 	const result = spawnSync('/bin/bash', [PROBES, scratch], { encoding: 'utf8' });
 	assert.notEqual(result.status, 0);
@@ -216,17 +222,20 @@ check('the probe step refuses a layout that already holds a probe path', (scratc
 });
 
 check('the probe step refuses a tree without the moved locale', (scratch) => {
-	fs.mkdirSync(path.join(scratch, 'linux/infra'), { recursive: true });
-	fs.writeFileSync(path.join(scratch, 'linux/infra/version.lua'), '-- version\n');
+	fs.mkdirSync(path.join(scratch, 'linux/updater/engine'), { recursive: true });
+	fs.writeFileSync(path.join(scratch, 'linux/updater/engine/version.lua'), '-- version\n');
 	const result = spawnSync('/bin/bash', [PROBES, scratch], { encoding: 'utf8' });
 	assert.notEqual(result.status, 0);
 	assert.match(result.stderr, /moved English locale is missing/);
 });
 
-check('the probe step fails a build that moved the driver version file', (scratch) => {
+check('the probe step refuses a tree without the moved driver version file', (scratch) => {
 	const result = spawnSync('/bin/bash', [PROBES, scratch], { encoding: 'utf8' });
 	assert.notEqual(result.status, 0);
-	assert.match(result.stderr, /require .*linux\/infra\/version\.lua/);
+	assert.match(
+		result.stderr,
+		/moved driver version file is missing: .*linux\/updater\/engine\/version\.lua/
+	);
 });
 
 assert.equal(checks, 9, 'legacy updater probe check floor changed');

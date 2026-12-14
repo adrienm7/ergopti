@@ -243,9 +243,9 @@ try {
 	// this miniature tree is empty, so a tracked file spelling one must be named.
 	const hexFixture = path.join(
 		FIXTURE_ROOT,
-		'static/ergopti_plus/macos/ui/_zzz_hex_outside_theme_fixture.lua'
+		'static/ergopti_plus/macos/menu/ui/_zzz_hex_outside_theme_fixture.lua'
 	);
-	fs.writeFileSync(hexFixture, '-- ui/_zzz_hex_outside_theme_fixture.lua\nreturn "#123456"\n');
+	fs.writeFileSync(hexFixture, '-- menu/ui/_zzz_hex_outside_theme_fixture.lua\nreturn "#123456"\n');
 	spawnSync('git', ['add', '-A'], { cwd: FIXTURE_ROOT, encoding: 'utf8' });
 	const hexResult = runLint([]);
 	test(

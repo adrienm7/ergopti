@@ -371,7 +371,7 @@ _LRPN_ChildSource() {
 		AssertTrue(Definition != "", "the actual built-in row dependency must exist: " . Name)
 		Extra .= Definition . "`n"
 	}
-	return _LRPN_RemapSource("builtin_number_row_owner_body.ahk", Extra)
+	return _LRPN_RemapSource("fixtures\builtin_number_row_owner_body.ahk", Extra)
 }
 
 for _LRPN_Scan in ["SC002", "SC029", "SC00C", "SC00D"]

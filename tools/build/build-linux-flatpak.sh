@@ -241,7 +241,7 @@ cat >> "$MANIFEST_FILE" << 'MANIFEST_EOF'
       # matching what build-linux-deb.sh installs under /usr/lib/ergopti.
       # The compiler and libc are the declared SDK's target, not the build host.
       - mkdir -p native-output
-      - bash tools/build/build-linux-native-output.sh --source-directory "$PWD/lib/ergopti/native/archive_output" --output-directory "$PWD/native-output"
+      - bash tools/build/build-linux-native-output.sh --source-directory "$PWD/lib/ergopti/updater/native" --output-directory "$PWD/native-output"
       - cp -r lib/ergopti/. /app/lib/ergopti/
       - install -Dm755 native-output/libergopti_archive_publication.so /app/lib/ergopti/bin/libergopti_archive_publication.so
       # The relay from the shipped Go sources, offline (standard library only),

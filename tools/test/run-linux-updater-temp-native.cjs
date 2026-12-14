@@ -451,7 +451,7 @@ async function run({
 		}
 		const driver = path.join(clone, 'static/ergopti_plus/linux');
 		const shared = path.join(clone, 'static/ergopti_plus/_shared');
-		const sourceDirectory = path.join(driver, 'native/archive_output');
+		const sourceDirectory = path.join(driver, 'updater/native');
 		const outputDirectory = path.join(driver, 'bin');
 		const generated = path.join(outputDirectory, 'libergopti_archive_publication.so');
 		if (fs.existsSync(generated)) refused();

@@ -141,8 +141,8 @@ check('every refusal key of the AppImage updater resolves in every locale', () =
 
 check('the unit manifest runs the AppImage suites', () => {
 	const manifest = read(LINUX, 'tests', 'test_manifest.lua');
-	for (const suite of ['install.test_appimage_update', 'check.test_updater_manager_appimage']) {
-		assert.ok(manifest.includes(`tests.unit.modules.updater.${suite}`), `${suite} is registered`);
+	for (const suite of ['install.test_appimage_update', 'check.test_manager_appimage']) {
+		assert.ok(manifest.includes(`tests.unit.updater.engine.${suite}`), `${suite} is registered`);
 	}
 });
 

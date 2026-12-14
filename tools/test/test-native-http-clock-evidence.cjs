@@ -1260,19 +1260,22 @@ try {
 	});
 	control('untracked support Python shadow loader refuses', () => {
 		const fixture = sourceFixture();
-		const cache = path.join(fixture.root, 'static/ergopti_plus/macos/tests/support/__pycache__');
+		const cache = path.join(
+			fixture.root,
+			'static/ergopti_plus/macos/tests/support/core/__pycache__'
+		);
 		fs.mkdirSync(cache);
 		const name = 'native_http_fixture_builder.cpython-313.pyc';
 		fs.writeFileSync(path.join(cache, name), 'independent bytecode bytes');
 		const received = evidence.sourceReceipt(fixture.root, fixture.epoch);
 		assert.equal(
 			received.identified_unused_default_cache[
-				'static/ergopti_plus/macos/tests/support/__pycache__/' + name
+				'static/ergopti_plus/macos/tests/support/core/__pycache__/' + name
 			],
 			hash(Buffer.from('independent bytecode bytes'))
 		);
 		fs.writeFileSync(
-			path.join(fixture.root, 'static/ergopti_plus/macos/tests/support/httpx.py'),
+			path.join(fixture.root, 'static/ergopti_plus/macos/tests/support/core/httpx.py'),
 			'# independent unbound loader'
 		);
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));

@@ -62,7 +62,7 @@ const PORTS = [
 		test: 'linux/tests/unit/updater/engine/vectors/test_update_schedule_vectors.lua',
 		wiring: {
 			file: 'linux/tests/test_manifest.lua',
-			needle: '"tests.unit.modules.updater.vectors.test_update_schedule_vectors"'
+			needle: '"tests.unit.updater.engine.vectors.test_update_schedule_vectors"'
 		}
 	},
 	{

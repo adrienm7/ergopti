@@ -44,7 +44,7 @@ function run(script) {
 }
 try {
 	const sourceDriver = path.join(scratch, 'model repository\n/static/ergopti_plus/linux');
-	const sourceDirectory = path.join(sourceDriver, 'native/archive_output');
+	const sourceDirectory = path.join(sourceDriver, 'updater/native');
 	const builderRelative = 'tools/build/build-linux-native-output.sh';
 	fs.mkdirSync(sourceDirectory, { recursive: true });
 	for (const file of ['archive_publication.c', 'archive_publication.h'])
@@ -215,7 +215,7 @@ ${acquisition}`;
 			else assert.equal(head.stdout.trim(), data.control_head);
 		}
 		const clonedDriver = path.join(clone, 'static/ergopti_plus/linux');
-		const actualSource = path.join(clonedDriver, 'native/archive_output');
+		const actualSource = path.join(clonedDriver, 'updater/native');
 		const compiler = run('command -v cc');
 		assert.equal(compiler.status, 0, 'receiving requires a genuine compiler');
 		const wrapper = path.join(scratch, 'native-compiler'),

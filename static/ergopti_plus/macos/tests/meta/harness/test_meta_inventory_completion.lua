@@ -89,7 +89,7 @@ local function replay(entry, failure)
 				if entry[2] == "discovered_modules" then
 					return helpers.driver_root() .. (facts.opens == 1 and "tests/meta/test_probe.lua" or "tests/unit/test_probe.lua")
 				end
-				return helpers.driver_root() .. (failure == "unmatched" and "infra/readme.txt" or "infra/test_source_probe.lua")
+				return helpers.driver_root() .. (failure == "unmatched" and "platform/readme.txt" or "platform/test_source_probe.lua")
 			end end,
 			close = function()
 				facts.closes = facts.closes + 1
@@ -107,7 +107,7 @@ local function replay(entry, failure)
 		elseif name == "collect" or name == "collect_lua_files" or name == "collect_test_files" then
 			scanner(helpers.driver_root(), accumulated)
 			result = accumulated
-		elseif name == "lua_files_under" then result = scanner("infra")
+		elseif name == "lua_files_under" then result = scanner("platform")
 		else result = scanner(helpers.driver_root()) end
 		return result
 	end))

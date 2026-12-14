@@ -29,7 +29,7 @@ REPO_ROOT="${REPO_ROOT%.}"
 # shellcheck source=../../static/ergopti_plus/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 DRIVER_ROOT="$REPO_ROOT/static/ergopti_plus/linux"
-NATIVE_SOURCE="$DRIVER_ROOT/native/archive_output"
+NATIVE_SOURCE="$DRIVER_ROOT/updater/native"
 NATIVE_LIBRARY="$DRIVER_ROOT/bin/libergopti_archive_publication.so"
 UNIT="ergopti-hotstrings.service"
 
