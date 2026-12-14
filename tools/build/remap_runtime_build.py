@@ -22,7 +22,7 @@ import uuid
 
 BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
 BASE_SHA256 = "bebd311d6299529a54f7fc414f1353074ad798ca07ee7494eeb14f2f8fbd9277"
-PROVIDER_SHA256 = "c29ceb96e73655cadea7763805b9468c32744033c2f177bae492e4ce9fe4100a"
+PROVIDER_SHA256 = "da698377a20a48666e3a4dd9e3a4ff597843a83ccd3041a8314c7368f981b07f"
 
 
 def _load(name, path, data):
@@ -1149,7 +1149,7 @@ def _current_build_inputs(source_snapshot, deadline, staged_image):
 
 # Artifact custody is opt-in and outside the original complete factory closure.
 ARTIFACT_RELATIVE = "tools/build/remap_runtime_artifact.py"
-ARTIFACT_SHA256 = "fdeeac8578cb6238b881fd5eff8372c3e47902a2fbcc9a6b536be4c4646eed9b"
+ARTIFACT_SHA256 = "8eab1546bd00f3cdca3c481ca06ec774b1739d6c3a2026619838f47a27f175e0"
 
 
 @dataclass(frozen=True, slots=True)
@@ -2004,7 +2004,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = "tools/build/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "ba69cd8ac40577e17ea380b629544dbf2e1f36c034f21e43a6b02a32310063c4"
+PRODUCTION_SHA256 = "54373f9f18df2a12ee61cd4b27c006341e8bdb34545a2ccd6a3a7ea91995bcc2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -2822,7 +2822,7 @@ _LIVE_OWNED_RECORD_PROFILE = object()
 _SDK_OWNED_RECORD_PROFILE = object()
 LIVE_OWNED_SOURCE_PROFILE = "owned_vhd_broker_source_v2"
 SDK_OWNED_SOURCE_PROFILE = "owned_installed_sdk_source_v1"
-SDK_SOURCE_SUPPLIER_SHA256 = "aeb2949e50e628ed6db88aaa9d4726c4d485a48d94adccb67ba1203563b1668f"
+SDK_SOURCE_SUPPLIER_SHA256 = "2a1d5c27ec0c65bad9053231cb4d70f80e9c36c4d5010ac051f3a00b71fdc89d"
 
 
 def validate_owned_record(record):
@@ -3153,7 +3153,7 @@ def observe_products(source, owner, *, repository=None):
     return validate_products(result)
 
 
-SOURCE_FACTORY_SHA256 = "29996761282e0a5fd3dff34613b74b74da8a3f89c25a5a7e5d3dc3eccd879c8a"
+SOURCE_FACTORY_SHA256 = "770a76de49b8bf9f5af4beb2fcc9241358a9f359ab4fa7e449d06661f0e56b30"
 _SOURCE_FACTORY = None
 
 
