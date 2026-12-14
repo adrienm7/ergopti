@@ -174,8 +174,8 @@ expect(Updater.get_channel() == "dev", "a prerelease build follows the prereleas
 
 local function check()
 	local done, result = false, nil
-	Updater.check_for_updates(nil, function(available, release, err)
-		done, result = true, { available = available, tag = release and release.tag, err = err }
+	Updater.check_for_updates(nil, function(available, release, err, outcome)
+		done, result = true, { available = available, tag = release and release.tag, err = err, outcome = outcome }
 	end)
 	run_until(function() return done end, 60)
 	return result or { available = false, err = "no answer" }
@@ -183,6 +183,22 @@ end
 
 local first = check()
 print("  check: " .. tostring(first.tag) .. " " .. tostring(first.err))
+-- A channel's newest release may carry no Linux bundle: v1.1.6-dev.1 and
+-- dev.2 (2026-12-14) were published by hand with the Windows executables only.
+-- The updater refuses such a release by design (no_asset): it names it and
+-- offers nothing to install. Until a release with the bundle supersedes it, the
+-- run proves that refusal and the untouched installation instead (exit 4).
+local outcome = first.outcome
+if not first.available and type(outcome) == "table"
+	and outcome.reason_key == require("updater.engine.check_result").REASONS.no_asset then
+	local latest = tostring(outcome.latest)
+	expect(latest:match("^v[%w.%-]+$") ~= nil and Updater.get_cached_release() == nil,
+		"the newest release " .. latest .. " lacks the Linux bundle and is refused, not offered")
+	local kept = read(HOME .. "/.local/lib/ergopti/_shared/build_stamp.txt") or ""
+	expect(kept:match("version=([^\n]+)") == "0.0.0-dev.1", "the refused release leaves the old build in place")
+	print("  (the install proof waits for the next release that carries the Linux bundle)")
+	finish(#failures == 0 and 4 or 1)
+end
 if not expect(first.available and first.tag ~= nil, "the newest release is found") then finish(1) end
 local second = check()
 expect(second.available and second.tag == first.tag, "a second check keeps it (" .. tostring(second.err) .. ")")
