@@ -5,6 +5,20 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Product names: Ergopti, Ergopti Studio, Ergopti FR (2026-12-14)
+
+Decided by the maintainer on 2026-12-14: one name per product. « Ergopti »
+names the application (formerly Ergopti+ / ErgoptiPlus), usable with any
+keyboard layout; « Ergopti Studio » names the layout editor and analyser;
+« Ergopti FR » names the keyboard layout, and its Ergopti+ variant becomes
+« Ergopti FR+ ». The rename covers technical identifiers too, under the
+reverse-DNS root `fr.ergopti`; site routes are product-named (`/ergopti/*` app,
+`/ergopti-fr/*` layout, `/studio/*`) with every old route redirected. Phase 0
+of `docs/plans/rename-ergopti-products.md` comes first: one source of truth for
+every product name and identifier, a test refusing stray literals, and a
+one-command rename, so a later rename is a one-line change. The other plan
+decisions (D2, D5 to D12) follow the plan's recommendations.
+
 ## One user folder name: « Ergopti » everywhere (2026-12-14)
 
 Decided by the maintainer on 2026-12-14 after his Mac showed both

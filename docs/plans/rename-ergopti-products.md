@@ -326,6 +326,17 @@ the source of truth still resolves.
 - **D12. Is the rename final?** The names are tentative: phase 0 is worth
   doing either way and should land before the names are settled.
 
+### 3.7 Decided by the maintainer (2026-12-14)
+
+- **D1:** `fr.ergopti` for every OS.
+- **D3:** « Ergopti FR+ », slug `ergopti_fr_plus`.
+- **D4:** product-named routes, not the recommended role names: `/ergopti/*`
+  for the app, `/ergopti-fr/*` for the layout, `/studio/*` for the editor.
+  Every old route redirects; because `/ergopti/*` changes meaning, the
+  redirect table maps each old layout route to `/ergopti-fr/*` explicitly and
+  a test asserts that no old layout URL lands on an app page.
+- **D2, D5 to D12:** the recommendations above, as written.
+
 ## 4. Execution phases
 
 Every phase is a series of atomic commits, each CI-green and releasable.
