@@ -333,6 +333,17 @@ global _TH_TapHoldScToKeyId := Map(
 ; Remember the latest wheel cancellation tick so we can expose the reason and
 ; keep a deterministic debug trail.
 global _TH_LastTapHoldWheelCancelTick := 0
+
+; On a layout whose AltGr adds a fake LCtrl (KS_AltGrAddsFakeLCtrl), Windows
+; sends that LCtrl right before every AltGr press (same timestamp) and its Up
+; right before the AltGr's. The tracker read the Up as another key struck
+; during AltGr and canceled AltGr's tap: AltGr tapped as Tab typed nothing on
+; AZERTY (v1.1.5). An LCtrl that went down at most this long before AltGr is
+; that fake one, unless the native ledger saw a real LCtrl press.
+global TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS := 20
+; Whether the native ledger holds a real (1), a system-made (0) or no (-1)
+; LCtrl press. A global holding a function so tests can stand in for it.
+global _TapHoldLCtrlPressIsReal := () => KS_RealPressState("SC01D")
 global _TH_LastTapHoldCancelReason := ""
 
 ; Register a key-down as "potential tap-hold candidate". The key is tracked with
@@ -352,6 +363,7 @@ TapHoldTrackKeyDownByScancode(vk, sc) {
 			"canceled_by_activity", false,
 			"canceled_by_scroll", false,
 			"cancel_reason", "",
+			"altgr_fake", false,
 			"last_vk", 0,
 			"last_sc", 0,
 			"last_seen", 0
@@ -369,10 +381,13 @@ TapHoldTrackKeyDownByScancode(vk, sc) {
 		state["canceled_by_activity"] := false
 		state["canceled_by_scroll"] := false
 		state["cancel_reason"] := ""
+		state["altgr_fake"] := false
 	}
 	state["last_vk"] := vk
 	state["last_sc"] := sc
 	state["last_seen"] := now
+	if (keyId == "alt_gr" and !wasAlreadyDown)
+		_TH_MarkAltGrFakeLCtrl(now)
 	if LoggerIsDebugEnabled() {
 		LoggerDebug("TapHoldTrack", "Key down tracked for tap-hold: key='{1}', vk=0x{2:X}, sc={3}, tick={4}, was_already_down={5}.",
 			keyId, vk, sc, now, wasAlreadyDown ? "true" : "false")
@@ -401,9 +416,28 @@ TapHoldTrackActivityCancel(ExceptKeyId := "", Reason := "other input") {
 ; A keyboard activity event cancels other held tap-holds, but never cancels the
 ; tap-hold key's own initial/repeated key-down event.
 TapHoldTrackOtherKeyActivityByScancode(vk, sc) {
-	global TAPHOLD_CANCEL_BY_OTHER_KEY
+	global TAPHOLD_CANCEL_BY_OTHER_KEY, _TH_TapHoldTrackState
 	keyId := TapHoldResolveKeyIdFromVkSc(vk, sc)
+	; AltGr's own fake LCtrl is part of the AltGr press, not another key.
+	if (keyId == "left_ctrl" and _TH_TapHoldTrackState.Has(keyId)
+			and _TH_TapHoldTrackState[keyId].Get("altgr_fake", false))
+		return
 	TapHoldTrackActivityCancel(keyId, TAPHOLD_CANCEL_BY_OTHER_KEY)
+}
+
+; Mark the held left_ctrl as AltGr's fake LCtrl when AltGr went down just
+; after it (TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS) on a layout that adds one.
+; @param Now {Integer} Tick of the AltGr press.
+_TH_MarkAltGrFakeLCtrl(Now) {
+	global _TH_TapHoldTrackState, _TapHoldLCtrlPressIsReal, TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS
+	if !KS_AltGrAddsFakeLCtrl() or !_TH_TapHoldTrackState.Has("left_ctrl")
+		return
+	LCtrl := _TH_TapHoldTrackState["left_ctrl"]
+	if !LCtrl["down"] or (Now - LCtrl["down_at"]) > TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS
+		return
+	if (_TapHoldLCtrlPressIsReal.Call() == 1)
+		return
+	LCtrl["altgr_fake"] := true
 }
 
 ; Clear the track flag on key release. State is kept until dispatch so

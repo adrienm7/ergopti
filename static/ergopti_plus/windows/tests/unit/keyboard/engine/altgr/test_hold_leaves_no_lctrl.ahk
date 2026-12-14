@@ -71,10 +71,10 @@ class _AHNL_World {
 ; Run Body(World) with the keyboard state and the synthetic ledger swapped
 ; for World's, on the given layout family.
 _AHNL_With(World, Kana, AltGrLevel, Body) {
-	global _AHK_SendInput, _TapHoldKeyIsDown, _TapHoldModifierIsHeld, TapHold
+	global _AHK_SendInput, _AHK_SendEvent, _TapHoldKeyIsDown, _TapHoldModifierIsHeld, TapHold
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _TH_SyntheticUserHeldKeys
 	global _TH_AltGrFoundLCtrlDown, _TH_TapHoldTrackState
-	Saved := { Send: _AHK_SendInput, KeyIsDown: _TapHoldKeyIsDown, Held: _TapHoldModifierIsHeld,
+	Saved := { Send: _AHK_SendInput, SendEvent: _AHK_SendEvent, KeyIsDown: _TapHoldKeyIsDown, Held: _TapHoldModifierIsHeld,
 		TapHold: TapHold, Synth: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys,
 		User: _TH_SyntheticUserHeldKeys, Found: _TH_AltGrFoundLCtrlDown, Track: _TH_TapHoldTrackState,
 		Family: _TestSetAltGrFamily(Kana, AltGrLevel) }
@@ -83,12 +83,14 @@ _AHNL_With(World, Kana, AltGrLevel, Body) {
 	TapHold := Map("keys", Map("left_alt", Map("enabled", true, "tap_action", "backspace",
 		"hold_modifier", "alt_gr", "hold_layer", "", "time_activation_seconds", 0.2)), "layers", Map())
 	_AHK_SendInput := (Keys) => World.OnSend(Keys)
+	_AHK_SendEvent := (Keys) => World.OnSend(Keys)
 	_TapHoldKeyIsDown := (Name, Mode) => (Mode == "P") ? World.Physical.Has(Name) : World.Logical.Has(Name)
 	_TapHoldModifierIsHeld := (Name) => World.Logical.Has(Name)
 	try
 		return Body.Call(World)
 	finally {
 		_AHK_SendInput := Saved.Send
+		_AHK_SendEvent := Saved.SendEvent
 		_TapHoldKeyIsDown := Saved.KeyIsDown
 		_TapHoldModifierIsHeld := Saved.Held
 		TapHold := Saved.TapHold

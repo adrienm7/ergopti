@@ -1503,6 +1503,19 @@ Action: a mouse hotkey under a criterion is registered Off and turned On only
 while its state holds (`NavLayerSyncPointerRows`); measure a mouse-path change
 with a hook installed after the driver that times `CallNextHookEx`.
 
+### project-ahk-altgr-ralt-needs-sendevent-on-fake-lctrl-layouts
+
+On a layout whose AltGr adds a fake LCtrl (AZERTY, bépo), AutoHotkey owns that
+LCtrl only when the RAlt goes out through `keybd_event` (SendEvent). From a
+SendInput array it reaches the hook as someone else's Ctrl, and AutoHotkey
+presses it again after its next Sends: LAlt held as AltGr then tapped typed
+Ctrl+Backspace and left Ctrl down (1.1.5). The fake LCtrl's Up also arrives
+just before the RAlt Up, which the tap-hold tracker read as another key during
+AltGr. The Kana Ergopti layout adds no LCtrl, so it never shows there.
+Action: reproduce AltGr bugs with `ActivateKeyboardLayout` on `0000040C` and a
+timing `WH_KEYBOARD_LL` probe installed after the driver; the RAlt edges go
+through `_TextSenderSustainedViaEvent`.
+
 ### project-ahk-hotkey-variant-precedence
 
 When several `HotIf` variants of one hotkey are eligible, AutoHotkey v2 fires the

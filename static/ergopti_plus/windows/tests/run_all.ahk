@@ -2305,6 +2305,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk
 #Include unit/keyboard/engine/altgr/test_lctrl_not_typed.ahk
 #Include unit/keyboard/engine/altgr/test_hold_leaves_no_lctrl.ahk
+#Include unit/keyboard/engine/altgr/test_azerty_fake_lctrl.ahk
 #Include meta/keyboard/keys/test_prior_key_guards_use_helper.ahk
 #Include meta/keyboard/keys/test_modifier_hotkeys_single_identity.ahk
 #Include meta/keyboard/key_combinations/test_scan_code_shadows_key_name.ahk

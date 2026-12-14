@@ -239,6 +239,21 @@ _TextSenderSustainedKey(Key, Direction) {
 	return "{" . Key . " " . Direction . "}"
 }
 
+; Whether a sustained edge of Key must go out with SendEvent: the RAlt of a
+; layout whose AltGr adds a fake LCtrl (AZERTY, bépo; KS_AltGrAddsFakeLCtrl).
+; Windows answers that RAlt with an LCtrl, which AutoHotkey recognizes as its
+; own only for a keybd_event Send: a SendInput puts its events in an array, so
+; keyboard_mouse.cpp leaves g_AltGrExtraInfo unset and the LCtrl reaches the
+; hook as a foreign press. AutoHotkey then counts it as a Ctrl held by someone
+; else and puts it back after its next Sends: the RAlt Up itself, then
+; LAlt's Backspace tap, typed Ctrl+Backspace and left Ctrl down (v1.1.5,
+; reproduced live on AZERTY; the Kana Ergopti layout adds no LCtrl).
+; @param Key {String} AHK key name.
+; @return {Boolean}
+_TextSenderSustainedViaEvent(Key) {
+	return Key == "RAlt" and IsSet(KS_AltGrAddsFakeLCtrl) and KS_AltGrAddsFakeLCtrl()
+}
+
 ; Splits a space-delimited modifier STRING (the AHK-style form that dozens of
 ; tap-hold / gesture call sites pass, e.g. "Shift", "Ctrl Shift", "Blind") into
 ; its modifier names. Without this parsing the modifiers were silently dropped
@@ -494,8 +509,9 @@ _TextSenderAtSendLevel(SendFn) {
 ; in a timer callback otherwise skips the completion callback and leaves the
 ; process-wide clipboard FIFO permanently busy; in a hold path it can also
 ; strand a partially applied modifier transaction.
-_TextSenderSendInput(Keys, Operation := "SendInput", LogFailure := true) {
-	global _AHK_SendInput
+; @param ViaEvent {Boolean} Send with SendEvent (_TextSenderSustainedViaEvent).
+_TextSenderSendInput(Keys, Operation := "SendInput", LogFailure := true, ViaEvent := false) {
+	global _AHK_SendInput, _AHK_SendEvent
 
 	; Every TextPressKey emission funnels through here at SendLevel 0, and the
 	; prefix watcher's InputHook is armed "V L0 I1" — so it filters these out by
@@ -528,7 +544,7 @@ _TextSenderSendInput(Keys, Operation := "SendInput", LogFailure := true) {
 			_TextSenderAtSendLevel(
 				() => HS_RunSyntheticInputTransaction(Keys, _AHK_SendInput.Bind(Keys)))
 		} else {
-			_TextSenderAtSendLevel(_AHK_SendInput.Bind(Keys))
+			_TextSenderAtSendLevel((ViaEvent ? _AHK_SendEvent : _AHK_SendInput).Bind(Keys))
 		}
 		return true
 	} catch as Err {
@@ -1011,7 +1027,8 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 				Payload := _TextSenderSustainedKey(ModKey, Modifiers)
 				if (Payload == "" and LogFailure)
 					LoggerError("TextSender", "TextPressKey: the layout's AltGr key has no virtual key to send; '{1}' {2} was not sent.", ModKey, Modifiers)
-				if (Payload == "" or !_TextSenderSendInput(Payload, "modifier " . Modifiers, LogFailure)) {
+				if (Payload == "" or !_TextSenderSendInput(Payload, "modifier " . Modifiers, LogFailure,
+						_TextSenderSustainedViaEvent(ModKey))) {
 					; A failed multi-key Down must not leave the keys already sent
 					; logically held by the driver.  Release them in reverse order;
 					; each release is guarded/logged independently because the
@@ -1020,7 +1037,8 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 						loop SentKeys.Length {
 							SentKey := SentKeys[SentKeys.Length - A_Index + 1]
 							Rollback := _TextSenderSustainedKey(SentKey, "Up")
-							if (Rollback == "" or !_TextSenderSendInput(Rollback, "modifier rollback", LogFailure))
+							if (Rollback == "" or !_TextSenderSendInput(Rollback, "modifier rollback", LogFailure,
+									_TextSenderSustainedViaEvent(SentKey)))
 								RollbackFailedKeys.Push(SentKey)
 						}
 					}
@@ -1050,7 +1068,8 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 				LoggerError("TextSender", "TextPressKey: the layout's AltGr key has no virtual key to send; '{1}' {2} was not sent.", Key, Modifiers)
 			return false
 		}
-		return _TextSenderSendInput(Payload, "sustained key " . Modifiers, LogFailure)
+		return _TextSenderSendInput(Payload, "sustained key " . Modifiers, LogFailure,
+			_TextSenderSustainedViaEvent(Key))
 	}
 	if (Modifiers is Array) {
 		Mods := []
