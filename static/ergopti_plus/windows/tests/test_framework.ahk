@@ -866,6 +866,8 @@ global TEST_MODULE_GROUPS := [
 	["keystats", "^unit/metrics/"],
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.
 	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
+	; Every feature under every class of OS keyboard layout (unit/layout_matrix).
+	["layout-matrix", "^unit/layout_matrix/"],
 	; Adapters, platform services, shared infrastructure and the test runner.
 	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts|metrics|shortcuts|tap_hold|updater)/"]
 ]
