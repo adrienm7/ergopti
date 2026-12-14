@@ -889,8 +889,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		version: '1.0.1'
 	};
 	const source = 'a'.repeat(40),
-		// Both exes ship under one receipt: each digest binds its own exe.
-		hash = Object.fromEntries(Signing.ARTIFACTS.map((name, i) => [name, String(i + 1).repeat(64)])),
+		// The one shipped exe is bound by its own digest.
+		hash = 'b'.repeat(64),
 		clock = new Date('2026-10-11T09:00:00Z');
 	// The shipped exception may be deleted: the fixture is its one admissible record.
 	const proposed = { ...Signing.EXCEPTION_RECORD };
@@ -931,22 +931,15 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 	);
 	const value = Signing.receipt(context, source, source, hash, clock, proposed);
 	Signing.validateReceipt(value, context, source, source, hash, clock, proposed);
-	assert.deepEqual(Object.keys(value.artifacts).sort(), [...Signing.ARTIFACTS].sort());
-	const [fullExe, aiOffExe] = Signing.ARTIFACTS;
-	for (const hashes of [
-		{ [fullExe]: hash[fullExe] },
-		{ ...hash, [aiOffExe]: 'B'.repeat(64) },
-		{ ...hash, 'foreign.exe': 'd'.repeat(64) }
-	])
-		assert.throws(() => Signing.receipt(context, source, source, hashes, clock, proposed));
+	assert.equal(value.artifact, 'ErgoptiPlus.exe');
+	assert.equal(value.sha256, hash);
+	for (const digest of ['B'.repeat(64), 'b'.repeat(63), '', undefined])
+		assert.throws(() => Signing.receipt(context, source, source, digest, clock, proposed));
 	for (const patch of [
 		{ signature: 'Valid' },
 		{ qualified: true },
 		{ tests: 'deferred' },
 		{ source_sha: 'c'.repeat(40) },
-		{ artifacts: { ...value.artifacts, [fullExe]: 'd'.repeat(64) } },
-		{ artifacts: { ...value.artifacts, [aiOffExe]: 'd'.repeat(64) } },
-		{ artifacts: { [fullExe]: value.artifacts[fullExe] } },
 		{ sha256: 'd'.repeat(64) },
 		{ tag: 'v1.0.2' },
 		{ artifact: 'foreign.exe' },
