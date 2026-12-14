@@ -137,7 +137,7 @@ def scripting_line(pid=42, getter="boolean", allowed="true", bridge="callable"):
     )
 
 
-INSTALLED_HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+INSTALLED_HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 
 def helper_line(path=INSTALLED_HELPER):
@@ -357,7 +357,7 @@ class VerdictTests(unittest.TestCase):
                 mock.patch.object(gate, "print_tails"),
                 contextlib.redirect_stdout(stdout),
             ):
-                status = gate.main(["/Applications/ErgoptiPlus.app", str(output), "clean"])
+                status = gate.main(["/Applications/Ergoptia.app", str(output), "clean"])
             self.assertEqual(status, 1, "annotating a cause must retain the negative verdict")
             self.assertEqual(
                 stdout.getvalue().splitlines(),
@@ -405,7 +405,7 @@ class VerdictTests(unittest.TestCase):
                 contextlib.redirect_stdout(stdout),
             ):
                 status = gate.main(
-                    ["/Applications/ErgoptiPlus.app", str(Path(root) / "evidence"), "clean"]
+                    ["/Applications/Ergoptia.app", str(Path(root) / "evidence"), "clean"]
                 )
         self.assertEqual(status, 0)
         self.assertIn("AppleEvent consent boundary qualified=false", stdout.getvalue())
@@ -793,8 +793,8 @@ class VerdictTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder)
             owners = (
-                Path("/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"),
-                timer_probe.executable_path(Path("/Applications/ErgoptiPlus.app")),
+                Path("/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"),
+                timer_probe.executable_path(Path("/Applications/Ergoptia.app")),
             )
             with (
                 mock.patch.object(gate, "processes", return_value=[]) as resolve,
@@ -920,15 +920,15 @@ class VerdictTests(unittest.TestCase):
     def test_quit_and_collection_failures_still_write_primary_report(self):
         with tempfile.TemporaryDirectory() as folder:
             home = Path(folder) / "home"
-            app = Path(folder) / "ErgoptiPlus.app"
+            app = Path(folder) / "Ergoptia.app"
             for executable in (
-                app / "Contents/MacOS/ErgoptiPlus",
+                app / "Contents/MacOS/Ergoptia",
                 timer_probe.executable_path(app),
             ):
                 executable.parent.mkdir(parents=True, exist_ok=True)
                 executable.write_text("owned fixture executable")
             with (app / "Contents/Info.plist").open("wb") as handle:
-                plistlib.dump({"CFBundleIdentifier": "com.ergoptiplus.app"}, handle)
+                plistlib.dump({"CFBundleIdentifier": "fr.ergopti.ergoptia"}, handle)
             live = {"started": False}
             killed = []
 
@@ -1145,7 +1145,7 @@ class VerdictTests(unittest.TestCase):
         self.assertTrue(any("survive" in failure for failure in failures))
 
     def test_plain_open_launches_like_a_double_click(self):
-        app = Path("/Applications/ErgoptiPlus.app")
+        app = Path("/Applications/Ergoptia.app")
         self.assertEqual(gate.launch_command("plain_open", app), ["open", str(app)])
         self.assertEqual(gate.launch_command("clean", app), ["open", "-n", str(app)])
         self.assertIn("plain_open", gate.SCENARIOS)
@@ -1339,7 +1339,7 @@ class ProfileTests(unittest.TestCase):
     def test_print_matrix_rejects_unknown_profiles_and_launch_arguments(self):
         for arguments in (
             ("--print-matrix", "nightly"),
-            ("--print-matrix", "ci", "/Applications/ErgoptiPlus.app"),
+            ("--print-matrix", "ci", "/Applications/Ergoptia.app"),
             (
                 "--print-matrix",
                 "release",
@@ -1352,7 +1352,7 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(result.stdout, "", arguments)
 
     def test_launch_mode_still_needs_all_its_arguments(self):
-        result = print_matrix("/Applications/ErgoptiPlus.app", "evidence")
+        result = print_matrix("/Applications/Ergoptia.app", "evidence")
         self.assertEqual(result.returncode, 2)
         self.assertIn("app, output and scenario", result.stderr)
 
@@ -1393,7 +1393,7 @@ class LauncherHelperTests(unittest.TestCase):
         failures = gate.evaluate(
             "symlinked_applications",
             observe(
-                driver_log=helper_line("/Volumes/Other/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus")
+                driver_log=helper_line("/Volumes/Other/Ergoptia.app/Contents/MacOS/Ergoptia")
                 + "[SUCCESS] [onboarding] Onboarding wizard opened.\n"
             ),
         )
@@ -1402,13 +1402,13 @@ class LauncherHelperTests(unittest.TestCase):
 
     def test_home_redacted_spelling_is_admitted(self):
         home = Path("/Users/runner")
-        helper = home / "gitcfg/Applications de L\u00e9a/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+        helper = home / "gitcfg/Applications de L\u00e9a/Ergoptia.app/Contents/MacOS/Ergoptia"
         spellings = gate.helper_spellings([helper], home)
         self.assertEqual(
             spellings,
             [
                 str(helper),
-                "~/gitcfg/Applications de L\u00e9a/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+                "~/gitcfg/Applications de L\u00e9a/Ergoptia.app/Contents/MacOS/Ergoptia",
             ],
         )
         logged = observe(
@@ -1421,21 +1421,21 @@ class LauncherHelperTests(unittest.TestCase):
     def test_decomposed_helper_spelling_is_admitted(self):
         # CI run 43923292049: the driver logged the macOS-reported NFD spelling.
         home = Path("/Users/runner")
-        helper = home / "gitcfg/Applications de L\u00e9a/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+        helper = home / "gitcfg/Applications de L\u00e9a/Ergoptia.app/Contents/MacOS/Ergoptia"
         logged = observe(
             launcher_helpers=gate.helper_spellings([helper], home),
             driver_log=helper_line(
-                "~/gitcfg/Applications de Le\u0301a/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+                "~/gitcfg/Applications de Le\u0301a/Ergoptia.app/Contents/MacOS/Ergoptia"
             )
             + "[SUCCESS] [onboarding] Onboarding wizard opened.\n",
         )
         self.assertEqual(gate.evaluate("spaced_accented_path", logged), [])
 
     def test_processes_match_the_decomposed_ps_spelling(self):
-        executable = Path("/Volumes/Shared/Applications de L\u00e9a/ErgoptiPlus.app/x")
+        executable = Path("/Volumes/Shared/Applications de L\u00e9a/Ergoptia.app/x")
         table = (
-            "  41 /Volumes/Shared/Applications de Le\u0301a/ErgoptiPlus.app/x\n"
-            "  42 /Volumes/Shared/Applications de Lea/ErgoptiPlus.app/x\n"
+            "  41 /Volumes/Shared/Applications de Le\u0301a/Ergoptia.app/x\n"
+            "  42 /Volumes/Shared/Applications de Lea/Ergoptia.app/x\n"
         )
         listing = subprocess.CompletedProcess(["ps"], 0, table, "")
         with mock.patch.object(gate.subprocess, "run", return_value=listing):
@@ -1474,9 +1474,9 @@ class RelocationTests(unittest.TestCase):
     """Each relocation opens the bundle elsewhere and leaves /Applications as it was."""
 
     def installed(self, root):
-        app = root / "Applications/ErgoptiPlus.app"
+        app = root / "Applications/Ergoptia.app"
         (app / "Contents/MacOS").mkdir(parents=True)
-        (app / "Contents/MacOS/ErgoptiPlus").write_text("launcher")
+        (app / "Contents/MacOS/Ergoptia").write_text("launcher")
         return app
 
     def test_symlinked_folder_opens_through_the_link(self):
@@ -1487,15 +1487,15 @@ class RelocationTests(unittest.TestCase):
             app, home = self.installed(root), root / "home"
             moved = relocation.Relocation("symlinked_applications", app, home)
             opened = moved.enter()
-            self.assertEqual(opened, home / "gitcfg/LinkedApplications/ErgoptiPlus.app")
+            self.assertEqual(opened, home / "gitcfg/LinkedApplications/Ergoptia.app")
             self.assertTrue((home / "gitcfg/LinkedApplications").is_symlink())
             self.assertFalse(app.exists())
             self.assertEqual(
                 moved.candidates(opened),
-                [opened, Path(os.path.realpath(home / "gitcfg/Applications/ErgoptiPlus.app"))],
+                [opened, Path(os.path.realpath(home / "gitcfg/Applications/Ergoptia.app"))],
             )
             moved.leave()
-            self.assertTrue((app / "Contents/MacOS/ErgoptiPlus").is_file())
+            self.assertTrue((app / "Contents/MacOS/Ergoptia").is_file())
             self.assertEqual(sorted(p.name for p in (home / "gitcfg").iterdir()), [])
 
     def test_spaced_accented_folder_keeps_its_precomposed_name(self):
@@ -1508,11 +1508,11 @@ class RelocationTests(unittest.TestCase):
             opened = moved.enter()
             self.assertEqual(opened.parent.name, "Applications de L\u00e9a")
             self.assertIn(" ", str(opened))
-            self.assertTrue((opened / "Contents/MacOS/ErgoptiPlus").is_file())
+            self.assertTrue((opened / "Contents/MacOS/Ergoptia").is_file())
             self.assertEqual(moved.candidates(opened), [opened])
             # macOS runs it under the decomposed spelling (CI run 43923292049).
             running = str(opened).replace("L\u00e9a", "Le\u0301a")
-            table = f"  9 {running}/Contents/MacOS/ErgoptiPlus\n"
+            table = f"  9 {running}/Contents/MacOS/Ergoptia\n"
             self.assertEqual(moved.find_running(opened, table), Path(running))
             moved.leave()
             self.assertTrue(app.is_dir())
@@ -1524,7 +1524,7 @@ class RelocationTests(unittest.TestCase):
             # only the link a scenario creates can differ from the opened path.
             root = Path(folder).resolve()
             app, home = self.installed(root), root / "home"
-            downloaded = home / "gitcfg/Downloads/ErgoptiPlus.app"
+            downloaded = home / "gitcfg/Downloads/Ergoptia.app"
             mount = (
                 "/private/var/folders/2s/x/T/AppTranslocation/B2C29E2B-930B-4797-9886-B09FB53589D4"
             )
@@ -1538,14 +1538,14 @@ class RelocationTests(unittest.TestCase):
             self.assertEqual(mounts.commands[0][:4], ["xattr", "-r", "-w", "com.apple.quarantine"])
             # The user-approved flags, not the pending 0083 that opens the Gatekeeper prompt.
             self.assertRegex(mounts.commands[0][4], r"^00c3;[0-9a-f]+;Safari;[0-9A-F-]{36}$")
-            running = f"{mount}/d/ErgoptiPlus.app"
+            running = f"{mount}/d/Ergoptia.app"
             table = (
-                f"  12 {running}/Contents/MacOS/ErgoptiPlus\n"
+                f"  12 {running}/Contents/MacOS/Ergoptia\n"
                 f"  13 {running}/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon\n"
             )
             self.assertEqual(moved.find_running(opened, table), Path(running))
             # The bundle as downloaded is not a translocation.
-            plain = f"  12 {downloaded}/Contents/MacOS/ErgoptiPlus\n"
+            plain = f"  12 {downloaded}/Contents/MacOS/Ergoptia\n"
             self.assertIsNone(moved.find_running(opened, plain))
             moved.leave()
             self.assertIn(["umount", mount], mounts.commands)
@@ -1563,8 +1563,8 @@ class RelocationTests(unittest.TestCase):
             app, home = self.installed(root), root / "home"
             moved = relocation.Relocation("symlinked_applications", app, home)
             opened = moved.enter()
-            resolved = Path(os.path.realpath(home / "gitcfg/Applications/ErgoptiPlus.app"))
-            table = f"  7 {resolved}/Contents/MacOS/ErgoptiPlus\n"
+            resolved = Path(os.path.realpath(home / "gitcfg/Applications/Ergoptia.app"))
+            table = f"  7 {resolved}/Contents/MacOS/Ergoptia\n"
             self.assertEqual(moved.find_running(opened, table), resolved)
             self.assertIsNone(moved.find_running(opened, "  7 /Applications/Other.app/x\n"))
             moved.leave()
@@ -1587,7 +1587,7 @@ class RelocationTests(unittest.TestCase):
             # only the link a scenario creates can differ from the opened path.
             root = Path(folder).resolve()
             app, home = self.installed(root), root / "home"
-            downloaded = home / "gitcfg/Downloads/ErgoptiPlus.app"
+            downloaded = home / "gitcfg/Downloads/Ergoptia.app"
             mounts = FakeMounts(
                 f"{downloaded} on /private/var/folders/T/AppTranslocation/1 (nullfs, local)\n",
                 umount_status=1,
@@ -1609,7 +1609,7 @@ class RelocationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
             app, home = self.installed(root), root / "home"
-            downloaded = home / "gitcfg/Downloads/ErgoptiPlus.app"
+            downloaded = home / "gitcfg/Downloads/Ergoptia.app"
             mounts = FakeMounts(
                 f"{downloaded} on /private/var/folders/T/AppTranslocation/1 (nullfs, local)\n",
                 umount_statuses=[1, 1, 0],
@@ -1628,7 +1628,7 @@ class RelocationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()
             app, home = self.installed(root), root / "home"
-            downloaded = home / "gitcfg/Downloads/ErgoptiPlus.app"
+            downloaded = home / "gitcfg/Downloads/Ergoptia.app"
             mounts = FakeMounts(
                 f"{downloaded} on /private/var/folders/T/AppTranslocation/1 (nullfs, local)\n",
                 umount_status=1,
@@ -1657,15 +1657,15 @@ class NativeQualificationRunTests(unittest.TestCase):
         events = []
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            home, app, output = root / "home", root / "ErgoptiPlus.app", root / "evidence"
+            home, app, output = root / "home", root / "Ergoptia.app", root / "evidence"
             output.mkdir()
-            launcher = app / "Contents/MacOS/ErgoptiPlus"
+            launcher = app / "Contents/MacOS/Ergoptia"
             child = app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
             for executable in (launcher, child):
                 executable.parent.mkdir(parents=True, exist_ok=True)
                 executable.write_text("inert exact executable")
             with (app / "Contents/Info.plist").open("wb") as handle:
-                plistlib.dump({"CFBundleIdentifier": "com.ergoptiplus.app"}, handle)
+                plistlib.dump({"CFBundleIdentifier": "fr.ergopti.ergoptia"}, handle)
             live = {"launcher": False, "child": False}
 
             def processes(executable):

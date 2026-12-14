@@ -87,7 +87,7 @@ local function new_world()
 	return world
 end
 
-local LAUNCHER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 --- Loads the port over the modelled world.
 --- @param tweak function|nil Receives the world before the port is built.
@@ -148,7 +148,7 @@ helpers.describe("installed source port: the closed task set", function()
 		package.loaded["layouts.adapters.installed_physical_source"] = nil
 		local Source = require("layouts.adapters.installed_physical_source")
 		helpers.assert_eq(Source.module_path(LAUNCHER),
-			"/Applications/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so")
+			"/Applications/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so")
 		helpers.assert_nil(Source.module_path("/usr/local/bin/ErgoptiPlus"))
 		helpers.assert_nil(Source.module_path(nil))
 	end)
@@ -168,7 +168,7 @@ helpers.describe("installed source port: the closed task set", function()
 		local port, world = load_port()
 		for _, case in ipairs({
 			{ "/bin/sh", { "-c", "true" } },
-			{ "/Library/Application Support/ErgoptiPlus/Runtime/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console", {} },
+			{ "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", {} },
 			{ LAUNCHER .. "x", { "--installed-physical-source" } },
 			{ LAUNCHER, {} },
 			{ LAUNCHER, { "--installed-physical-source", "extra" } },

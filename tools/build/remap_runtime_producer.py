@@ -648,7 +648,7 @@ def owned_idle_core_project(source):
     a build phase adds the custom key to the built Info.plist before signing
     (the 16.3.0-ergopti.3 helper refused every hosted install without it).
     """
-    if source.count("PRODUCT_BUNDLE_IDENTIFIER: com.ergoptiplus.remap.core") != 1:
+    if source.count("PRODUCT_BUNDLE_IDENTIFIER: fr.ergopti.remap.core") != 1:
         raise RuntimeError("Expected exact owned Core project identity")
     source = replace_once(
         source,

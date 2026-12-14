@@ -3,7 +3,7 @@
 #
 # Writes, or verifies, the build stamp of a macOS or Linux package.
 #
-# A packaged ErgoptiPlus.app or Linux package (.deb, .rpm, AppImage, Flatpak,
+# A packaged Ergoptia.app or Linux package (.deb, .rpm, AppImage, Flatpak,
 # tarball) ships no .git, so the drivers' diagnostics (healthcheck, boot
 # snapshot, crash report) could not say which commit they were built from and
 # printed "unknown". Every package build stamps the commit into the root of the

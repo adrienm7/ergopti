@@ -736,7 +736,7 @@
 		{
 			"id": "package-macos",
 			"metadata": {
-				"name": "Build (ErgoptiPlus.app, macOS 26)",
+				"name": "Build (Ergoptia.app, macOS 26)",
 				"permissions": {
 					"contents": "read",
 					"actions": "read"
@@ -874,7 +874,7 @@
 					"shell": "bash"
 				},
 				{
-					"name": "Build ErgoptiPlus.app",
+					"name": "Build Ergoptia.app",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}",
 					"shell": "bash"
 				},
@@ -889,7 +889,7 @@
 					"shell": "bash"
 				},
 				{
-					"name": "Smoke test built ErgoptiPlus.app (crash-on-launch guard)",
+					"name": "Smoke test built Ergoptia.app (crash-on-launch guard)",
 					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
 					"timeout-minutes": 3,
 					"shell": "bash"

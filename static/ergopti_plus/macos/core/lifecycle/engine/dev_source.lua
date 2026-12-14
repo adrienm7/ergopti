@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Developer Source Mode
 --- DESCRIPTION:
---- Answers whether this runtime belongs to a developer ErgoptiPlus.app that runs
+--- Answers whether this runtime belongs to a developer Ergoptia.app that runs
 --- the Lua of a repository clone (ERGOPTI_DEV_SOURCE=1 bash
 --- tools/build/build_macos_app.sh), and resolves the few things such a runtime
 --- still reads from its own application bundle.

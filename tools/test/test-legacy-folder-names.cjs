@@ -200,7 +200,7 @@ for (const planted of [
 	'~/Library/Logs/ergopti_plus/launcher.log',
 	'~/Library/Caches/ergopti_plus/metrics',
 	'~/Library/Application Support/ergopti_plus/control',
-	'~/Library/Application Support/ErgoptiPlus/paths.toml',
+	'~/Library/Application Support/Ergopti/paths.toml',
 	'%LOCALAPPDATA%\\ergopti_plus_ollama',
 	'%LOCALAPPDATA%\\Ergopti-ollama\\versions',
 	'%APPDATA%\\Ergopti\\paths.toml',
@@ -213,7 +213,7 @@ for (const planted of [
 	'${XDG_CONFIG_HOME:-$HOME/.config}/ErgoptiPlus/config.toml',
 	'~/Library/Logs/ergopti/launcher.log',
 	'$HOME/Library/Caches/ergopti/dev/db.sqlite',
-	'~/Library/Application Support/ErgoptiPlus/paths.toml',
+	'~/Library/Application Support/Ergopti/paths.toml',
 	'~/Library/Application Support/Ergopti/config/hotstrings',
 	'$HOME/Library/Application Support/Ergopti/config',
 	'~/.config/Ergopti/hammerspoon',
@@ -222,12 +222,12 @@ for (const planted of [
 	'C:\\Users\\me\\AppData\\Roaming\\ErgoptiPlus\\logs',
 	'%APPDATA%\\ErgoptiPlus\\config.ini',
 	'~/Library/Preferences/ErgoptiPlus/state',
-	'~/Library/Application Support/ErgoptiPlus/LeaseGuardian'
+	'~/Library/Application Support/Ergopti/LeaseGuardian'
 ])
 	assert(findings(planted, rows).length > 0, `the gate must catch: ${planted}`);
 for (const allowed of [
-	'/Library/Application Support/ErgoptiPlus/Runtime',
-	'~/Library/Application Support/ErgoptiPlus/karabiner/karabiner.json',
+	'/Library/Application Support/Ergopti/Runtime',
+	'~/Library/Application Support/Ergopti/karabiner/karabiner.json',
 	'~/.config/ergopti',
 	'~/.config/ergopti/hammerspoon/config.toml',
 	'~/Library/Application Support/Ergopti/paths.toml',

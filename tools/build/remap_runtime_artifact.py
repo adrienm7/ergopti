@@ -15,20 +15,20 @@ MAX_MEMBERS = 2048
 _PRODUCTS = (
     (
         "core",
-        "src/apps/CoreService/build/Release/ErgoptiPlus-Remap-Core.app",
-        "Runtime/ErgoptiPlus-Remap-Core.app",
-        "Contents/MacOS/ErgoptiPlus-Remap-Core",
+        "src/apps/CoreService/build/Release/Ergoptia-Remap-Core.app",
+        "Runtime/Ergoptia-Remap-Core.app",
+        "Contents/MacOS/Ergoptia-Remap-Core",
     ),
     (
         "console",
-        "src/apps/ConsoleUserServer/build/Release/ErgoptiPlus-Remap-Console.app",
-        "Runtime/ErgoptiPlus-Remap-Console.app",
-        "Contents/MacOS/ErgoptiPlus-Remap-Console",
+        "src/apps/ConsoleUserServer/build/Release/Ergoptia-Remap-Console.app",
+        "Runtime/Ergoptia-Remap-Console.app",
+        "Contents/MacOS/Ergoptia-Remap-Console",
     ),
     (
         "cli",
-        "src/bin/cli/build/Release/ergoptiplus_remap_cli",
-        "Runtime/bin/ergoptiplus_remap_cli",
+        "src/bin/cli/build/Release/ergoptia_remap_cli",
+        "Runtime/bin/ergoptia_remap_cli",
         ".",
     ),
 )

@@ -173,7 +173,7 @@ end
 local function bootstrap(fixture, extra)
 	return run("cd " .. sh_quote(fixture.root) .. " && FIXTURE_ROOT=" .. sh_quote(fixture.root)
 		.. " HOME=" .. sh_quote(fixture.home)
-		.. " ERGOPTI_CONFIG_DIR=/Applications/ErgoptiPlus.app/Contents/Resources/static "
+		.. " ERGOPTI_CONFIG_DIR=/Applications/Ergoptia.app/Contents/Resources/static "
 		-- The fixture supplies its own network inputs; inherited host lowercase
 		-- routes/CA variables cannot masquerade as the caller's explicit values.
 		.. "HTTPS_PROXY=http://fixture.invalid:3128 https_proxy= HTTP_PROXY= http_proxy= ALL_PROXY= all_proxy= "

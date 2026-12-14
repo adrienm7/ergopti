@@ -219,7 +219,7 @@ managed_bootstrap_json_string() {
 # missing Python never permits an uninspected executable from PATH instead.
 managed_bootstrap_launcher_available() {
 	local launcher="${ERGOPTI_LAUNCHER_EXECUTABLE:-}" identity
-	case "$launcher" in */Contents/MacOS/ErgoptiPlus) ;; *) return 1 ;; esac
+	case "$launcher" in */Contents/MacOS/Ergoptia) ;; *) return 1 ;; esac
 	[ -f "$launcher" ] && [ -x "$launcher" ] && [ ! -L "$launcher" ] || return 1
 	identity="$(/usr/bin/stat -f '%d:%i' "$launcher" 2>/dev/null)" || return 1
 	[ "$identity" = "${ERGOPTI_LAUNCHER_DEVICE:-}:${ERGOPTI_LAUNCHER_INODE:-}" ]

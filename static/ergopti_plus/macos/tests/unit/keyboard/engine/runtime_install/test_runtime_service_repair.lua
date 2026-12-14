@@ -15,7 +15,7 @@
 
 local helpers = require("tests.helpers")
 
-local LAUNCHER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 --- Builds an installer whose launcher role answers with `answer`.
 --- @param answer function fn() -> code, stdout.

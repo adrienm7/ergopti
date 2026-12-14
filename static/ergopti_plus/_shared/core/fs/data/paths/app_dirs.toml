@@ -241,14 +241,20 @@ managed_ollama_folder_name = "ollama"
 # The owned Karabiner runtime (ADR 011) is compiled with this folder name: the
 # root-owned /Library/Application Support/<name>/ tree and the per-user
 # configuration home its core service reads (<support>/<name>/karabiner) are
-# spelled in the patched C++ sources and in the published runtime artifact.
-# Renaming it needs a new runtime build and artifact pin, so it is kept until
-# that rebuild (docs/tooling/one-folder-name-handoff.md).
-folder_name = "ErgoptiPlus"
+# spelled in the patched C++ sources and in the published runtime artifact, so
+# a change needs a new runtime build and artifact pin. Since the runtime
+# 16.3.0-ergopti.8 rebuild (maintainer decision, 2026-12-14) it is the Ergopti
+# root, so the per-user home lives beside the other Ergopti support entries.
+folder_name = "Ergopti"
 # The per-user configuration home of that runtime, a child of
-# ~/Library/Application Support/<folder_name>. While folder_name is still the
-# old support folder, the macOS migration leaves this one entry where it is.
+# ~/Library/Application Support/<folder_name>.
 user_config_folder = "karabiner"
+# The folder the runtimes before 16.3.0-ergopti.8 were compiled with. The first
+# install of the rebuilt runtime boots out their jobs and removes the
+# root-owned /Library/Application Support/<former_folder_name> tree, with the
+# abandoned .runtime-installer-<UUID> stages, in its one administrator shell
+# (OwnedRuntimeUninstall.formerRuntimeProgram).
+former_folder_name = "ErgoptiPlus"
 
 # =====================================
 # =====================================
@@ -273,8 +279,8 @@ backup_folder = "before-folder-migration"
 # Every entry of ~/Library/Application Support/<legacy_support_folder> moves
 # to the same entry of the support root (maintainer decision, 2026-12-14: one
 # user folder, never Ergopti and ErgoptiPlus side by side), and the emptied old
-# folder is removed. The one exception is the owned runtime's
-# user_config_folder while [owned_runtime.macos] still names this folder.
+# folder is removed, the owned runtime's karabiner home included since the
+# runtime names the Ergopti root.
 legacy_support_folder = "ErgoptiPlus"
 # The old default configuration folder, relative to HOME.
 legacy_config = [".config", "ergopti_plus"]

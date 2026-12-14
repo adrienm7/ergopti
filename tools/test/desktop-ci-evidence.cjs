@@ -72,7 +72,7 @@ function verifyNativeTimer(summary) {
 			Object.keys(timerContract.deliveries).length,
 		preference_restored: true,
 		executable:
-			'/Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon'
+			'/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon'
 	}))
 		assert.equal(summary[key], expected, `Incomplete native delayed-timer evidence: ${key}`);
 	assert.match(summary.nonce, /^[0-9a-f]{32}$/, 'Invalid native timer nonce');
@@ -113,7 +113,7 @@ function verifyNativeKarabiner(summary) {
 	);
 	assert.equal(
 		summary.executable,
-		'/Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon'
+		'/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon'
 	);
 }
 

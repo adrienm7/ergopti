@@ -25,11 +25,11 @@ class NativeFixture:
     """Model external native boundaries while invoking the actual ownership code."""
 
     def __init__(self, root):
-        self.app = root / "ErgoptiPlus.app"
+        self.app = root / "Ergoptia.app"
         self.output = root / "evidence"
         self.output.mkdir()
         self.executable = probe.executable_path(self.app)
-        self.launcher = self.app / "Contents/MacOS/ErgoptiPlus"
+        self.launcher = self.app / "Contents/MacOS/Ergoptia"
         self.embedded = self.app / "Contents/Frameworks/Hammerspoon.app"
         self.executable.parent.mkdir(parents=True)
         self.executable.write_text("native boundary fixture; not a Darwin proof")

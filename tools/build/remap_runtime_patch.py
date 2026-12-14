@@ -30,9 +30,9 @@ PREIMAGES = (
     ("src/bin/cli/project.yml", "03182afff7f5d48c6c7d813a482e12c9e00d089c9cad0e8bc3e07107122d8c6b"),
 )
 OWNED_PRODUCT_IDENTIFIERS = (
-    ("core", "com.ergoptiplus.remap.core"),
-    ("console", "com.ergoptiplus.remap.console"),
-    ("cli", "com.ergoptiplus.remap.cli"),
+    ("core", "fr.ergopti.remap.core"),
+    ("console", "fr.ergopti.remap.console"),
+    ("cli", "fr.ergopti.remap.cli"),
 )
 OWNED_CORE_BUNDLE_IDENTIFIER = dict(OWNED_PRODUCT_IDENTIFIERS)["core"]
 OWNED_CONSOLE_BUNDLE_IDENTIFIER = dict(OWNED_PRODUCT_IDENTIFIERS)["console"]
@@ -121,12 +121,12 @@ def assemble_namespace(
     for old, new, count in (
         (
             "/Library/Application Support/org.pqrs/tmp",
-            "/Library/Application Support/ErgoptiPlus/RemapRuntime/tmp",
+            "/Library/Application Support/Ergopti/RemapRuntime/tmp",
             4,
         ),
         (
             "/Library/Application Support/org.pqrs/config",
-            "/Library/Application Support/ErgoptiPlus/RemapRuntime/config",
+            "/Library/Application Support/Ergopti/RemapRuntime/config",
             1,
         ),
         ("karabiner_core_service_daemon.sock", "core.sock", 2),
@@ -136,12 +136,12 @@ def assemble_namespace(
         ('"karabiner_app_icon.json"', '"app_icon.json"', 1),
         ('"karabiner.json"', '"core.json"', 2),
         ('"karabiner_environment"', '"runtime_environment"', 1),
-        ('directory /= "karabiner";', 'directory /= "ergoptiplus/remap-runtime";', 2),
-        ("length is 76.", "length is 67.", 1),
-        ("length is 89.", "length is 70.", 1),
+        ('directory /= "karabiner";', 'directory /= "ergopti/remap-runtime";', 2),
+        ("length is 76.", "length is 63.", 1),
+        ("length is 89.", "length is 66.", 1),
         (
             '/user/501/console.sock" length is 85.',
-            '/user/4294967295/console.sock" length is 86.',
+            '/user/4294967295/console.sock" length is 82.',
             1,
         ),
     ):
@@ -152,27 +152,27 @@ def assemble_namespace(
     output[path] = _replace(
         supplied[path].decode("utf-8"),
         '"/var/log/karabiner/core_service.log"',
-        '"/Library/Application Support/ErgoptiPlus/RemapRuntime/log/core.log"',
+        '"/Library/Application Support/Ergopti/RemapRuntime/log/core.log"',
     ).encode("utf-8")
     for path, old_product, product, old_identifier, identifier in (
         (
             "src/apps/CoreService/project.yml",
             "Karabiner-Core-Service",
-            "ErgoptiPlus-Remap-Core",
+            "Ergoptia-Remap-Core",
             "org.pqrs.Karabiner-Core-Service",
             OWNED_CORE_BUNDLE_IDENTIFIER,
         ),
         (
             "src/apps/ConsoleUserServer/project.yml",
             "Karabiner-Console-User-Server",
-            "ErgoptiPlus-Remap-Console",
+            "Ergoptia-Remap-Console",
             "org.pqrs.Karabiner-Console-User-Server",
             OWNED_CONSOLE_BUNDLE_IDENTIFIER,
         ),
         (
             "src/bin/cli/project.yml",
             "karabiner_cli",
-            "ergoptiplus_remap_cli",
+            "ergoptia_remap_cli",
             None,
             OWNED_CLI_BUNDLE_IDENTIFIER,
         ),
@@ -792,7 +792,7 @@ def assemble_parent_namespace(
     )
     replace(
         "src/share/constants.hpp",
-        '  [[nodiscard]] static constexpr std::string_view get_owned_core_service_bundle_identifier() noexcept {\n    return "com.ergoptiplus.remap.core";\n  }\n',
+        '  [[nodiscard]] static constexpr std::string_view get_owned_core_service_bundle_identifier() noexcept {\n    return "fr.ergopti.remap.core";\n  }\n',
         "  [[nodiscard]] static constexpr std::string_view get_owned_core_service_bundle_identifier() noexcept {\n    return ergoptiplus::remap::identity::identifier(ergoptiplus::remap::identity::role::core);\n  }\n  [[nodiscard]] static constexpr std::string_view get_owned_console_user_server_bundle_identifier() noexcept {\n    return ergoptiplus::remap::identity::identifier(ergoptiplus::remap::identity::role::console);\n  }\n  [[nodiscard]] static constexpr std::string_view get_owned_cli_bundle_identifier() noexcept {\n    return ergoptiplus::remap::identity::identifier(ergoptiplus::remap::identity::role::cli);\n  }\n",
     )
     replace(

@@ -30,10 +30,10 @@
 ---    grant, so nobody has to dismiss a dialog about a permission already given.
 --- 6. Names the app the user installed: a first install's grant to the
 ---    "Hammerspoon" entry macOS's own prompt adds did not start the driver; it
----    started once ErgoptiPlus.app itself was added with + and turned on
+---    started once Ergoptia.app itself was added with + and turned on
 ---    (field report 2026-11-23). The embedded runtime is launched by the
 ---    ErgoptiPlus launcher from inside its bundle, so the Accessibility steps
----    name ErgoptiPlus and quote the path of ErgoptiPlus.app, the bundle the
+---    name ErgoptiPlus and quote the path of Ergoptia.app, the bundle the
 ---    user selects after +, never the runtime nested in it. The Login Items
 ---    steps name "Allow in the Background", where macOS lists the remap
 ---    guardian under the app's name; that list has no + button, so they quote

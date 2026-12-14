@@ -18,8 +18,8 @@ def observe(application, output):
     """Register only the disposable runner's exact, previously absent helper job."""
     if sys.platform != "darwin" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise RuntimeError("Helper registration acceptance requires hosted macOS")
-    executable = Path(application).resolve(strict=True) / "Contents/MacOS/ErgoptiPlus"
-    label = "gui/" + str(os.getuid()) + "/com.ergoptiplus.remap-guardian"
+    executable = Path(application).resolve(strict=True) / "Contents/MacOS/Ergoptia"
+    label = "gui/" + str(os.getuid()) + "/fr.ergopti.remap-guardian"
 
     def inspect_job():
         return subprocess.run(

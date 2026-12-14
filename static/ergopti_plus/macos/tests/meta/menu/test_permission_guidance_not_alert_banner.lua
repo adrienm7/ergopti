@@ -62,10 +62,10 @@ helpers.describe("permission guidance is a dialog, not a banner (permission-dial
 		helpers.assert_eq(#offenders, 0, "hs.alert banner outside the allowlist:\n" .. table.concat(offenders, "\n"))
 	end)
 
-	helpers.it("the boot's Accessibility wait shows the steps that name ErgoptiPlus.app", function()
+	helpers.it("the boot's Accessibility wait shows the steps that name Ergoptia.app", function()
 		-- The 2026-11-05 report retired these steps in favour of macOS's prompt
 		-- alone. That prompt adds a "Hammerspoon" entry; turning it on did not
-		-- start a first install, and nothing said to add ErgoptiPlus.app with +
+		-- start a first install, and nothing said to add Ergoptia.app with +
 		-- or that no reload is needed (field report 2026-11-23). The steps are
 		-- back for every wait, and name the other copies when there are some.
 		local unit, err = helpers.read_driver_unit("AccessibilityWait.start({")

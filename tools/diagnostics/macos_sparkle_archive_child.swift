@@ -197,7 +197,7 @@ final class PrivateArchiveChild: NSObject, NSApplicationDelegate, SPUUserDriver,
 		guard let originText = Bundle.main.object(forInfoDictionaryKey: "FixtureArchiveOrigin") as? String,
 			let owner = Bundle.main.object(forInfoDictionaryKey: "FixtureGitHubOwner") as? String,
 			let repository = Bundle.main.object(forInfoDictionaryKey: "FixtureGitHubRepo") as? String,
-			originText == "https://github.com/" + owner + "/" + repository + "/releases/download/v2.0.0/ErgoptiPlus.app.tar.xz",
+			originText == "https://github.com/" + owner + "/" + repository + "/releases/download/v2.0.0/Ergoptia.app.tar.xz",
 			let origin = URL(string: originText), item.fileURL == origin, request.url == origin,
 			request.httpMethod == "GET", item.versionString == "2",
 			let transportText = Bundle.main.object(forInfoDictionaryKey: "FixtureArchiveTransport") as? String,
@@ -260,7 +260,7 @@ guard let rootPath = Bundle.main.object(forInfoDictionaryKey: "FixtureRoot") as?
 	nonce.count == 32, nonce.allSatisfy({ $0.isHexDigit && !$0.isUppercase }),
 	let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
 	["1", "2"].contains(version),
-	Bundle.main.bundleIdentifier == "org.ergoptiplus.archive-acceptance." + nonce else {
+	Bundle.main.bundleIdentifier == "fr.ergopti.archive-acceptance." + nonce else {
 	fputs("SPARKLE_CHILD_REFUSAL/1 configuration\n", stderr)
 	fputs("Private Sparkle child configuration refused.\n", stderr)
 	exit(78)
@@ -280,7 +280,7 @@ guard let nativeRoot = nativeDirectoryPath(rootPath), nativeRoot == rootPath els
 	fputs("Private Sparkle child target refused.\n", stderr)
 	exit(78)
 }
-guard nativeDirectoryPath(Bundle.main.bundleURL.path) == nativeRoot + "/installed/ErgoptiPlus.app" else {
+guard nativeDirectoryPath(Bundle.main.bundleURL.path) == nativeRoot + "/installed/Ergoptia.app" else {
 	fputs("SPARKLE_CHILD_REFUSAL/1 target-bundle\n", stderr)
 	fputs("Private Sparkle child target refused.\n", stderr)
 	exit(78)

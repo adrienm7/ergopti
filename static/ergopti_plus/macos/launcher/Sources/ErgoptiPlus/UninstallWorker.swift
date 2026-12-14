@@ -27,8 +27,8 @@ enum UninstallFailure: Error {
 /// user's own approval in System Settings.
 enum OwnedRuntimeUninstall {
 	/// The root-owned folder that holds the Runtime and the helper's transaction ledgers.
-	static let ownedFolder = "/Library/Application Support/ErgoptiPlus"
-	static let runtimeDirectory = "/Library/Application Support/ErgoptiPlus/Runtime"
+	static let ownedFolder = "/Library/Application Support/Ergopti"
+	static let runtimeDirectory = "/Library/Application Support/Ergopti/Runtime"
 	/// The ledgers a first install leaves when it stops half-way: the install journal
 	/// (OwnedRuntimeInstallJournal), which the next helper's exclusive create refuses to find, and the Core plist's
 	/// ledger (OwnedRuntimeCorePlistCustody.Job.core), which names a plist the stale step removes. The install
@@ -48,10 +48,42 @@ enum OwnedRuntimeUninstall {
 		(Identifiers.ServiceLabels.macosVirtualHid, "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosVirtualHid).plist"),
 	]
 
-	/// True when any owned runtime file is present, however partly.
+	/// The root-owned folder of the runtimes before 16.3.0-ergopti.8 (the builds before the Ergoptia rename):
+	/// its Runtime and RemapRuntime trees, its ledgers and any abandoned `.runtime-installer-<UUID>` stage.
+	static let formerFolder = "/Library/Application Support/" + kMacOSFormerOwnedRuntimeFolderName
+	/// The jobs those runtimes registered, under their former labels. Both must go before the rebuilt runtime's
+	/// jobs start: the former Core still holds the keyboards, and two VirtualHIDDevice jobs would race for pqrs'
+	/// daemon.
+	static let formerJobs: [(label: String, plist: String)] = [
+		(Identifiers.MacosFormer.coreLabel, "/Library/LaunchDaemons/\(Identifiers.MacosFormer.coreLabel).plist"),
+		(Identifiers.MacosFormer.virtualHidLabel, "/Library/LaunchDaemons/\(Identifiers.MacosFormer.virtualHidLabel).plist"),
+	]
+
+	/// True when any owned runtime file is present, however partly, the former runtime's included.
 	/// - Parameter exists: Path probe, injectable for tests.
 	static func installed(exists: (String) -> Bool) -> Bool {
-		return exists(runtimeDirectory) || jobs.contains(where: { exists($0.plist) })
+		return exists(runtimeDirectory) || jobs.contains(where: { exists($0.plist) }) || formerInstalled(exists: exists)
+	}
+
+	/// True when a runtime of the builds before the Ergoptia rename is still on disk.
+	/// - Parameter exists: Path probe, injectable for tests.
+	static func formerInstalled(exists: (String) -> Bool) -> Bool {
+		return exists(formerFolder) || formerJobs.contains(where: { exists($0.plist) })
+	}
+
+	/// Retires the runtime the builds before the Ergoptia rename installed (1.1.x to 1.2.0): each former job is
+	/// booted out by its label when loaded and its job file removed, then the whole former folder goes, a link in
+	/// its place refusing at `former_runtime`. It runs in the same administrator shell as the install, so the
+	/// user meets one prompt. Each step ends with `; ` for the program that follows.
+	static func formerRuntimeProgram() -> String {
+		var steps = ["task_step=former_runtime"]
+		for job in formerJobs {
+			steps.append("if /bin/launchctl print system/\(job.label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(job.label) || exit 77; fi")
+			steps.append("/bin/rm -f \(job.plist)")
+		}
+		steps.append("if [ -L '\(formerFolder)' ]; then exit 77; fi")
+		steps.append("/bin/rm -rf '\(formerFolder)'")
+		return steps.map { $0 + "; " }.joined()
 	}
 
 	/// Stops each job by its label, removes its job file, then removes the Runtime folder. It names only the
@@ -71,7 +103,7 @@ enum OwnedRuntimeUninstall {
 
 	/// The one fixed shell command run with administrator rights, which fails at the first error.
 	static func script() -> String {
-		return (["set -e"] + retirementSteps(jobs)).joined(separator: "; ")
+		return (["set -e"] + retirementSteps(jobs)).joined(separator: "; ") + "; " + formerRuntimeProgram()
 	}
 
 	/// Retires what an earlier install left at the Runtime path before the first install runs: the helper refuses
@@ -99,7 +131,7 @@ enum OwnedRuntimeUninstall {
 			+ "if [ -e \"$task_stage\" ] || [ -L \"$task_stage\" ]; then "
 			+ "[ -d \"$task_stage\" ] && [ ! -L \"$task_stage\" ] || exit 77; /bin/rm -rf \"$task_stage\"; fi; done; "
 		let ledgers = staleLedgers.map { "/bin/rm -f '\(ownedFolder)/\($0)'; " }.joined()
-		return "task_step=\(busyStep); " + busy
+		return formerRuntimeProgram() + "task_step=\(busyStep); " + busy
 			+ "task_step=stale_runtime; " + retirementSteps([coreJob]).map { $0 + "; " }.joined()
 			+ "task_step=stale_install; " + stages + ledgers
 	}
@@ -130,7 +162,7 @@ func validateUninstallBundle(
 	environment: [String: String],
 	expectedIdentity: (device: String, inode: String)?
 ) throws {
-	let executable = bundle.appendingPathComponent("Contents/MacOS/ErgoptiPlus").path
+	let executable = bundle.appendingPathComponent("Contents/MacOS/Ergoptia").path
 	var attributes = stat()
 	guard bundleIdentifier == kErgoptiBundleId,
 		bundle.pathExtension == "app",
@@ -220,7 +252,7 @@ enum UninstallWorker {
 	static func run(arguments: [String]) -> Int32 {
 		guard arguments.count == 4 else { return 64 }
 		let bundle = Bundle.main.bundleURL.standardizedFileURL
-		let executable = bundle.appendingPathComponent("Contents/MacOS/ErgoptiPlus").path
+		let executable = bundle.appendingPathComponent("Contents/MacOS/Ergoptia").path
 		let environment = ProcessInfo.processInfo.environment
 		let expectedIdentity = launcherExecutableFileIdentity(at: executable)
 		let observation = UninstallExitObservation()

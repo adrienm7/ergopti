@@ -9,7 +9,7 @@ class core_endpoint;
 namespace admission_detail {
 namespace publisher=ergoptiplus::installed_publisher;
 namespace capture=ergoptiplus::installed_capture::detail;
-inline constexpr const char* core_path="/Library/Application Support/ErgoptiPlus/Runtime/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core";
+inline constexpr const char* core_path="/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core";
 inline bool same_directory(const struct stat& a,const struct stat& b) {
   return S_ISDIR(a.st_mode) && S_ISDIR(b.st_mode) && a.st_dev==b.st_dev && a.st_ino==b.st_ino
       && a.st_mode==b.st_mode && a.st_uid==b.st_uid && a.st_gid==b.st_gid;
@@ -23,8 +23,8 @@ inline bool orientation(const detail::observation& fresh,bool client) {
   return getuid()==0 && geteuid()==0 && fresh.euid==0 && fresh.self_euid==0 && fresh.self_egid==getegid()
       && audit_token_to_pid(fresh.token)==fresh.pid && audit_token_to_euid(fresh.token)==fresh.euid
       && audit_token_to_egid(fresh.token)==fresh.egid
-      && fresh.self.identifier==(client?"com.ergoptiplus.app.runtime-installer":"com.ergoptiplus.remap.core")
-      && fresh.peer.identifier==(client?"com.ergoptiplus.remap.core":"com.ergoptiplus.app.runtime-installer");
+      && fresh.self.identifier==(client?"fr.ergopti.ergoptia.runtime-installer":"fr.ergopti.remap.core")
+      && fresh.peer.identifier==(client?"fr.ergopti.remap.core":"fr.ergopti.ergoptia.runtime-installer");
 }
 inline bool audit_image(const detail::observation& fresh,publisher::role role,const std::string& path,const std::vector<uint8_t>& expected) {
   capture::cf_owner<CFDataRef> token;
@@ -139,7 +139,7 @@ class staged_admission final : public std::enable_shared_from_this<staged_admiss
   }
   bool helper_current() {
     proc_bsdinfo before{},after{};
-    const auto leaf=detail::capture::live_leaf(helper_pid_,"com.ergoptiplus.app.runtime-installer",path_.c_str());
+    const auto leaf=detail::capture::live_leaf(helper_pid_,"fr.ergopti.ergoptia.runtime-installer",path_.c_str());
     return stage_ && stage_current() && detail::capture::process(helper_pid_,before)
         && detail::capture::same_birth(helper_,before) && leaf && *leaf==stage_->leaf()
         && detail::native_executable(helper_pid_)==std::optional<std::string>(path_)
@@ -151,7 +151,7 @@ class staged_admission final : public std::enable_shared_from_this<staged_admiss
       if (closed_ || refused_ || !stage_ || !admission_detail::orientation(fresh,client_)
           || !admission_detail::same_observation(initial_,fresh) || !stage_->publisher_->custody_current() || !helper_current()) return false;
       proc_bsdinfo core_before{},core_after{};
-      const auto core=detail::capture::live_leaf(core_pid_,"com.ergoptiplus.remap.core",admission_detail::core_path);
+      const auto core=detail::capture::live_leaf(core_pid_,"fr.ergopti.remap.core",admission_detail::core_path);
       const auto& approved=stage_->leaf();
       return detail::capture::process(core_pid_,core_before) && detail::capture::same_birth(core_,core_before)
           && core && *core==approved && fresh.self.leaf==approved && fresh.peer.leaf==approved

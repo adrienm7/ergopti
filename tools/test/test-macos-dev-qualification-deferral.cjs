@@ -605,8 +605,8 @@ function sourceProblems(pkg, mac, rootCaller) {
 	requireText(mac, 'node tools/test/desktop-ci-evidence.cjs verify macos', 'desktop-verdict');
 	for (const name of [
 		'Install Sparkle signing tool',
-		'Build ErgoptiPlus.app',
-		'Smoke test built ErgoptiPlus.app',
+		'Build Ergoptia.app',
+		'Smoke test built Ergoptia.app',
 		'Sign declared archives with Sparkle EdDSA key',
 		'Generate Sparkle appcast',
 		'Install, launch and judge every scenario of the lot'

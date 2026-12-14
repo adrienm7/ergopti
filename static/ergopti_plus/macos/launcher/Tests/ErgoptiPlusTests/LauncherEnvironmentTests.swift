@@ -164,7 +164,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 		let environment = launcherChildEnvironment(
 			base: [
 				"__CFBundleIdentifier": Identifiers.BundleIds.launcher,
-				"XPC_SERVICE_NAME": "application.com.ergoptiplus.app.123",
+				"XPC_SERVICE_NAME": "application.fr.ergopti.ergoptia.123",
 				"UNRELATED": "preserved",
 			],
 			launcherPid: 4242,

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Application Metadata Contract
  * DESCRIPTION:
- * Finder's Get Info and Quick Look showed ErgoptiPlus.app with its name,
+ * Finder's Get Info and Quick Look showed Ergoptia.app with its name,
  * version, size and date only, where Apple's own apps show their copyright;
  * the Linux packages named no website, issue tracker or developer and the
  * Debian package an invented maintainer address. Every package now writes its

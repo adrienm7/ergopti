@@ -450,7 +450,7 @@ const FULL_STEPS = [
 	[
 		'.github/workflows/ci-macos.yml',
 		'package-macos',
-		'Smoke test built ErgoptiPlus.app (crash-on-launch guard)',
+		'Smoke test built Ergoptia.app (crash-on-launch guard)',
 		"${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
 	],
 	[

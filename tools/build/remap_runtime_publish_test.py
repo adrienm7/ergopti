@@ -30,7 +30,7 @@ def make_tree(root, *, extra=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"\xcf\xfa\xed\xfe" + relative.encode())
         path.chmod(0o755)
-    plist = root / SUBJECT.PRODUCTS / "ErgoptiPlus-Remap-Core.app/Contents/Info.plist"
+    plist = root / SUBJECT.PRODUCTS / "Ergoptia-Remap-Core.app/Contents/Info.plist"
     plist.write_bytes(b"<plist/>")
     plist.chmod(0o644)
     for path in sorted(root.rglob("*")):
@@ -103,15 +103,15 @@ class PublishTests(unittest.TestCase):
         data = SUBJECT.archive_bytes(make_tree(self.base / "a", extra=sibling))
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
             names = archive.getnames()
-        self.assertEqual(SUBJECT.TOP, "ErgoptiPlus-Runtime-Installer.app")
+        self.assertEqual(SUBJECT.TOP, "Ergoptia-Runtime-Installer.app")
         self.assertTrue(all(n == SUBJECT.TOP or n.startswith(SUBJECT.TOP + "/") for n in names))
-        self.assertIn(SUBJECT.TOP + "/Contents/MacOS/ErgoptiPlus-Runtime-Installer", names)
+        self.assertIn(SUBJECT.TOP + "/Contents/MacOS/Ergoptia-Runtime-Installer", names)
         self.assertNotIn("installed_physical_source.so", names)
 
     def test_loose_runtime_tree_is_refused(self):
         loose = self.base / "a/Runtime/bin"
         loose.mkdir(parents=True)
-        with self.assertRaisesRegex(SUBJECT.PublishRefusal, "ErgoptiPlus-Runtime-Installer.app"):
+        with self.assertRaisesRegex(SUBJECT.PublishRefusal, "Ergoptia-Runtime-Installer.app"):
             SUBJECT.archive_bytes(self.base / "a")
 
     def test_member_outside_the_helper_is_refused(self):
@@ -124,7 +124,7 @@ class PublishTests(unittest.TestCase):
         ):
             for member in source.getmembers():
                 target.addfile(member, source.extractfile(member) if member.isreg() else None)
-            stray = tarfile.TarInfo("Runtime/bin/ergoptiplus_remap_cli")
+            stray = tarfile.TarInfo("Runtime/bin/ergoptia_remap_cli")
             stray.size = 0
             target.addfile(stray, io.BytesIO(b""))
         tampered = buffer.getvalue()

@@ -28,7 +28,7 @@ class TrustedGuardianControls(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.binary = self.root / "Native.app/Contents/MacOS/ErgoptiPlus"
+        self.binary = self.root / "Native.app/Contents/MacOS/Ergoptia"
         self.binary.parent.mkdir(parents=True)
         self.binary.write_bytes(b"independent executable bytes")
         self.binary.chmod(0o755)

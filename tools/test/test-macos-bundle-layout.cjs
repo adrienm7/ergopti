@@ -168,14 +168,14 @@ assert(
 
 const defaults = JSON.parse(fs.readFileSync(shared('updater/data/defaults.json'), 'utf8'));
 assert.deepEqual(Archives.resolveArchives(defaults), [
-	{ name: 'ErgoptiPlus.app.tar.xz', format: 'tar.xz' },
-	{ name: 'ErgoptiPlus.app.zip', format: 'zip' }
+	{ name: 'Ergoptia.app.tar.xz', format: 'tar.xz' },
+	{ name: 'Ergoptia.app.zip', format: 'zip' }
 ]);
 const declaredSingle = structuredClone(defaults);
 declaredSingle.release_install.macos_archives = [declaredSingle.release_install.macos_archives[1]];
 assert.deepEqual(
 	Archives.resolveArchives(declaredSingle),
-	[{ name: 'ErgoptiPlus.app.zip', format: 'zip' }],
+	[{ name: 'Ergoptia.app.zip', format: 'zip' }],
 	'The shared declaration owns production formats; native capability counts are not a second policy'
 );
 const sparse = structuredClone(defaults);
@@ -231,7 +231,7 @@ for (const mutate of [
 function verifyArchiveProducerContracts(fs, Archives) {
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ErgoptiNativeArchiveContracts-'));
 	try {
-		const app = path.join(scratch, 'ErgoptiPlus.app');
+		const app = path.join(scratch, 'Ergoptia.app');
 		const resources = path.join(app, 'Contents', 'Resources');
 		fs.mkdirSync(resources, { recursive: true });
 		fs.writeFileSync(path.join(resources, 'données.txt'), 'Independent Unicode bytes: café 😀\n');
@@ -280,7 +280,7 @@ function verifyArchiveProducerContracts(fs, Archives) {
 						['--options', 'xz:compression-level=9'],
 						'The actual native producer must request the maximum exposed Apple libarchive XZ preset'
 					);
-					assert.deepEqual(args.slice(4), ['-C', scratch, '--', 'ErgoptiPlus.app']);
+					assert.deepEqual(args.slice(4), ['-C', scratch, '--', 'Ergoptia.app']);
 				}
 				events.push(zip ? 'create-zip' : 'create-xz');
 				fs.writeFileSync(zip ? args[7] : args[1], zip ? 'owned ZIP bytes' : 'owned XZ bytes');
@@ -293,7 +293,7 @@ function verifyArchiveProducerContracts(fs, Archives) {
 				if (zip) assert.equal(args[1], '-k');
 				else assert.equal(args[2], '-C');
 				events.push(zip ? 'extract-zip' : 'extract-xz');
-				const restored = path.join(args[3], 'ErgoptiPlus.app');
+				const restored = path.join(args[3], 'Ergoptia.app');
 				fs.cpSync(app, restored, { recursive: true, verbatimSymlinks: true });
 				if (mutation.kind === 'bytes')
 					fs.appendFileSync(path.join(restored, 'Contents', 'Resources', 'données.txt'), 'foreign');
@@ -344,16 +344,13 @@ function verifyArchiveProducerContracts(fs, Archives) {
 			Archives.resolveArchives(defaults)
 		);
 		assert.equal(
-			fs.readFileSync(path.join(output, 'ErgoptiPlus.app.tar.xz'), 'utf8'),
+			fs.readFileSync(path.join(output, 'Ergoptia.app.tar.xz'), 'utf8'),
 			'owned XZ bytes'
 		);
-		assert.equal(
-			fs.readFileSync(path.join(output, 'ErgoptiPlus.app.zip'), 'utf8'),
-			'owned ZIP bytes'
-		);
+		assert.equal(fs.readFileSync(path.join(output, 'Ergoptia.app.zip'), 'utf8'), 'owned ZIP bytes');
 		assert.deepEqual(
 			fs.readdirSync(output).sort(),
-			['ErgoptiPlus.app.tar.xz', 'ErgoptiPlus.app.zip'],
+			['Ergoptia.app.tar.xz', 'Ergoptia.app.zip'],
 			'Successful producer retires only its own temporary directory'
 		);
 		// The native Mac display packet uses this exact commented prefix. Execute
@@ -423,8 +420,8 @@ function verifyArchiveProducerContracts(fs, Archives) {
 					name + ' preserves every native signature/archive/readback phase'
 				);
 				assert.deepEqual(fs.readdirSync(target).sort(), [
-					'ErgoptiPlus.app.tar.xz',
-					'ErgoptiPlus.app.zip'
+					'Ergoptia.app.tar.xz',
+					'Ergoptia.app.zip'
 				]);
 			} else {
 				assert.throws(invoke, /no unique designated requirement/, name);
@@ -478,7 +475,7 @@ function verifyArchiveProducerContracts(fs, Archives) {
 		for (const kind of ['dangling-link', 'directory']) {
 			const collision = path.join(scratch, 'collision-' + kind);
 			fs.mkdirSync(collision);
-			const held = path.join(collision, 'ErgoptiPlus.app.tar.xz');
+			const held = path.join(collision, 'Ergoptia.app.tar.xz');
 			if (kind === 'dangling-link') fs.symlinkSync('foreign-absent', held);
 			else fs.mkdirSync(held);
 			let started = false;
@@ -535,10 +532,7 @@ function verifyArchiveProducerContracts(fs, Archives) {
 					execute: (...args) => {
 						const result = runRace(...args);
 						if (raceEvents.filter((event) => event === 'verify-restored').length === 2)
-							fs.writeFileSync(
-								path.join(racedOutput, 'ErgoptiPlus.app.zip'),
-								'foreign publication'
-							);
+							fs.writeFileSync(path.join(racedOutput, 'Ergoptia.app.zip'), 'foreign publication');
 						return result;
 					}
 				}),
@@ -546,19 +540,19 @@ function verifyArchiveProducerContracts(fs, Archives) {
 			'Publication cannot replace a foreign file created after preflight'
 		);
 		assert.equal(
-			fs.readFileSync(path.join(racedOutput, 'ErgoptiPlus.app.zip'), 'utf8'),
+			fs.readFileSync(path.join(racedOutput, 'Ergoptia.app.zip'), 'utf8'),
 			'foreign publication'
 		);
 		assert.deepEqual(
 			fs.readdirSync(racedOutput),
-			['ErgoptiPlus.app.zip'],
+			['Ergoptia.app.zip'],
 			'(archive-publication-rollback) A failed publication retires its earlier archive links'
 		);
 		for (const replaced of [false, true]) {
 			const target = path.join(scratch, 'rollback-' + (replaced ? 'replacement' : 'refusal'));
 			fs.mkdirSync(target);
-			const preferred = path.join(target, 'ErgoptiPlus.app.tar.xz');
-			const historical = path.join(target, 'ErgoptiPlus.app.zip');
+			const preferred = path.join(target, 'Ergoptia.app.tar.xz');
+			const historical = path.join(target, 'Ergoptia.app.zip');
 			const originalLink = fs.linkSync;
 			const originalUnlink = fs.unlinkSync;
 			const seen = [];
@@ -603,12 +597,9 @@ function verifyArchiveProducerContracts(fs, Archives) {
 				fs.readFileSync(preferred, 'utf8'),
 				replaced ? 'foreign replacement' : 'owned XZ bytes'
 			);
-			assert.deepEqual(fs.readdirSync(target).sort(), [
-				'ErgoptiPlus.app.tar.xz',
-				'ErgoptiPlus.app.zip'
-			]);
+			assert.deepEqual(fs.readdirSync(target).sort(), ['Ergoptia.app.tar.xz', 'Ergoptia.app.zip']);
 		}
-		const preexisting = path.join(output, 'ErgoptiPlus.app.zip');
+		const preexisting = path.join(output, 'Ergoptia.app.zip');
 		const held = fs.readFileSync(preexisting);
 		assert.throws(
 			() =>

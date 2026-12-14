@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: One Headless Boot Of The Installed Application
 --- DESCRIPTION:
---- Runs the REAL init.lua of an installed ErgoptiPlus.app copy (staged by
+--- Runs the REAL init.lua of an installed Ergoptia.app copy (staged by
 --- boot_scenarios.lua) with only the operating-system edges replaced
 --- (tests/e2e/boot/world.lua), drives its timers for a virtual minute, then
 --- performs the scenario's action and prints what a user would have seen.
@@ -28,7 +28,7 @@ local REPO_DRIVER, APP_ROOT, MACHINE_ROOT, HOME, ACTION, ARCH, SETTINGS_FILE, MA
 assert(REPO_DRIVER and APP_ROOT and MACHINE_ROOT and HOME and ACTION and ARCH,
 	"usage: boot_child.lua <repo driver> <app root> <machine root> <home> <action> <arch>")
 
-local RESOURCES = APP_ROOT .. "/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus"
+local RESOURCES = APP_ROOT .. "/Ergoptia.app/Contents/Resources/static/ergopti_plus"
 local DRIVER = RESOURCES .. "/macos"
 local SHARED = RESOURCES .. "/_shared"
 

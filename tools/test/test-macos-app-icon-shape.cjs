@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS App Icon Shape
  * DESCRIPTION:
- * The build turned the full-bleed square logo into ErgoptiPlus.icns. macOS 26
+ * The build turned the full-bleed square logo into Ergoptia.icns. macOS 26
  * draws an app icon in its own rounded shape only when it stays inside the app
  * icon grid, so Finder and Quick Look showed the square logo shrunk onto a white
  * rounded plate (field report 2026-11-23, 1.0.10-dev.177).
@@ -137,9 +137,9 @@ expect(
 );
 expect(
 	buildIcon.includes(
-		'cp "$APP_PATH/Contents/Resources/ErgoptiPlus.icns" "$hs_app/Contents/Resources/ErgoptiPlus.icns"'
+		'cp "$APP_PATH/Contents/Resources/Ergoptia.icns" "$hs_app/Contents/Resources/Ergoptia.icns"'
 	),
-	'the embedded engine must carry the same ErgoptiPlus.icns'
+	'the embedded engine must carry the same Ergoptia.icns'
 );
 expect(
 	/<key>CFBundleIconFile<\/key>\s*<string>ErgoptiPlus<\/string>/.test(script),

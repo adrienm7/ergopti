@@ -84,7 +84,7 @@ class ProductionServeControls(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name)
         self.app = self.home / "Native.app"
-        self.launcher = self.app / "Contents/MacOS/ErgoptiPlus"
+        self.launcher = self.app / "Contents/MacOS/Ergoptia"
         self.launcher.parent.mkdir(parents=True)
         self.launcher.write_text("#!" + sys.executable + "\n" + PEER)
         self.launcher.chmod(0o755)

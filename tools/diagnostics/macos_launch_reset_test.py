@@ -72,7 +72,7 @@ class LaunchResetControls(unittest.TestCase):
             (self.home / folder).mkdir(parents=True)
         (self.home / ".config/gh").mkdir()
         (self.home / "Documents/notes.txt").write_text("user file\n", encoding="utf-8")
-        self.application = root / "Applications/ErgoptiPlus.app"
+        self.application = root / "Applications/Ergoptia.app"
         self.application.parent.mkdir()
         self.system = FakeSystem(self.application)
         self.record = root / "fresh.json"
@@ -94,19 +94,19 @@ class LaunchResetControls(unittest.TestCase):
     def leave_a_scenario_behind(self):
         """What one install, seeded state and launch leave on the runner."""
         (self.application / "Contents/MacOS").mkdir(parents=True)
-        (self.application / "Contents/MacOS/ErgoptiPlus").write_text("", encoding="utf-8")
+        (self.application / "Contents/MacOS/Ergoptia").write_text("", encoding="utf-8")
         (self.home / "gitcfg/ergopti_plus/hammerspoon").mkdir(parents=True)
         (self.home / CONFIG).parent.mkdir(parents=True, exist_ok=True)
         (self.home / CONFIG).symlink_to(self.home / "gitcfg/ergopti_plus", target_is_directory=True)
         (self.home / "Documents/GitHub/config").mkdir(parents=True)
         (self.home / LOGS).mkdir()
         (self.home / LOGS / app_dirs.LAUNCHER_LOG_NAME).write_text("x\n", encoding="utf-8")
-        (self.home / "Library/Preferences/com.ergoptiplus.app.plist").write_text(
+        (self.home / "Library/Preferences/fr.ergopti.ergoptia.plist").write_text(
             "", encoding="utf-8"
         )
-        self.system.domains |= {"com.ergoptiplus.app.hammerspoon", "com.ergoptiplus.app"}
-        self.system.labels.add("com.ergoptiplus.remap-guardian")
-        self.system.pids[4242] = f"{self.application}/Contents/MacOS/ErgoptiPlus --child"
+        self.system.domains |= {"fr.ergopti.ergoptia.hammerspoon", "fr.ergopti.ergoptia"}
+        self.system.labels.add("fr.ergopti.remap-guardian")
+        self.system.pids[4242] = f"{self.application}/Contents/MacOS/Ergoptia --child"
 
     def test_snapshot_records_the_fresh_runner_once(self):
         fresh = json.loads(self.record.read_text(encoding="utf-8"))
@@ -137,15 +137,15 @@ class LaunchResetControls(unittest.TestCase):
         self.assertTrue((self.home / "Documents/notes.txt").is_file())
         self.assertTrue((self.home / ".config/gh").is_dir())
         self.assertEqual(self.system.pids, {})
-        self.assertNotIn("com.ergoptiplus.app", self.system.domains)
-        self.assertNotIn("com.ergoptiplus.remap-guardian", self.system.labels)
-        self.assertIn("defaults:com.ergoptiplus.app.hammerspoon", report["removed"])
+        self.assertNotIn("fr.ergopti.ergoptia", self.system.domains)
+        self.assertNotIn("fr.ergopti.remap-guardian", self.system.labels)
+        self.assertIn("defaults:fr.ergopti.ergoptia.hammerspoon", report["removed"])
         # A symbolic link is removed, never followed into its target.
         self.assertEqual(report["foreign_unowned"], [])
 
     def test_preferences_leave_through_the_daemon_before_their_files(self):
         self.leave_a_scenario_behind()
-        plist = self.home / "Library/Preferences/com.ergoptiplus.app.plist"
+        plist = self.home / "Library/Preferences/fr.ergopti.ergoptia.plist"
         seen = []
         real = self.system.__call__
 
@@ -199,7 +199,7 @@ class LaunchResetControls(unittest.TestCase):
                 return ""
             return real(command)
 
-        with self.assertRaisesRegex(RuntimeError, "leftovers=.*com.ergoptiplus.app"):
+        with self.assertRaisesRegex(RuntimeError, "leftovers=.*fr.ergopti.ergoptia"):
             reset.restore(
                 self.record,
                 self.home,

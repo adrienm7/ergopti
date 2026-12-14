@@ -43,7 +43,7 @@ reuses for its own file.
   `tap_hold.toml` holds `[karabiner] runtime = "shared"`
   (`Config.RUNTIME_DEFAULT` is `owned`). `../adapters/karabiner/ke_paths.lua` selects the command line tool of
   the runtime once, `Generator.deploy_owned_config` writes the complete file
-  under `~/Library/Application Support/ErgoptiPlus/karabiner/`, and
+  under `~/Library/Application Support/Ergopti/karabiner/`, and
   `onboarding.health_check("owned")` checks the owned install. The real ports
   (`diagnostics/adapters/runtime_owner_ports.lua`) observe read-only, bind the consented
   closer of another Karabiner (`keyboard/adapters/karabiner/coexistence.lua`, Karabiner's
@@ -62,7 +62,7 @@ reuses for its own file.
   Core service and loads the VirtualHIDDevice job (installing pqrs' pinned
   package first when no driver is installed); a Tap-Holds row retries it. The
   artifact is the signed privileged
-  helper `ErgoptiPlus-Runtime-Installer.app` with the runtime products sealed in its
+  helper `Ergoptia-Runtime-Installer.app` with the runtime products sealed in its
   `Contents/Resources/OwnedRuntime/` (the `runtime-artifact` job runs
   `remap_runtime_build.py --package-owned`); the launcher's administrator install
   stages that helper from `<version>/payload/` once the receipt names the pinned digest. `../adapters/runtime/activation.lua` is the
@@ -70,7 +70,7 @@ reuses for its own file.
   the user's Karabiner, which a notification and a Tap-Holds row say; a pause
   or a quit stops ours and gives theirs back when Ergopti closed it. An owned boot also removes the rules
   an earlier shared-mode build merged into the user's `karabiner.json`. The Swift lease
-  worker and guardian accept the owned `ergoptiplus_remap_cli` next to the shared
+  worker and guardian accept the owned `ergoptia_remap_cli` next to the shared
   tool, and the guardian record names the runtime. When another
   VirtualHIDDevice version blocks the runtime (`virtual_hid_incompatible`), a
   Tap-Holds row offers the driver-only update: after an explicit confirmation

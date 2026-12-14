@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Keyboard Layout Bundle Packaging Guard
  * DESCRIPTION:
- * The packaged ErgoptiPlus.app must ship the Ergopti keyboard layout bundle at
+ * The packaged Ergoptia.app must ship the Ergopti keyboard layout bundle at
  * the path its "Keyboard layout" menu resolves.
  *
  * ROOT CAUSE ENCODED:

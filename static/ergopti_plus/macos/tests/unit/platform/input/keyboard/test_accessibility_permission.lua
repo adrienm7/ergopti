@@ -68,7 +68,7 @@ helpers.describe("accessibility permission adapter (accessibility-before-eventta
 	helpers.it("resets only this app's entry through tccutil (accessibility-wait-resumes)", function()
 		local saved = package.loaded["core.process.adapters.shell_runner"]
 		local saved_info = _G.hs.processInfo
-		_G.hs.processInfo = { bundleID = "com.ergoptiplus.app.hammerspoon" }
+		_G.hs.processInfo = { bundleID = "fr.ergopti.ergoptia.hammerspoon" }
 		local spawned = nil
 		package.loaded["core.process.adapters.shell_runner"] = {
 			spawn = function(executable, args, on_done)
@@ -79,11 +79,11 @@ helpers.describe("accessibility permission adapter (accessibility-before-eventta
 		local ok, err = pcall(function()
 			with_native(function() return false end, function(adapter)
 				local result = nil
-				helpers.assert_eq(adapter.reset_grant("com.ergoptiplus.app.hammerspoon",
+				helpers.assert_eq(adapter.reset_grant("fr.ergopti.ergoptia.hammerspoon",
 					function(done, detail) result = { done, detail } end), true)
 				helpers.assert_eq(spawned.executable, "/usr/bin/tccutil")
 				helpers.assert_eq(table.concat(spawned.args, " "),
-					"reset Accessibility com.ergoptiplus.app.hammerspoon")
+					"reset Accessibility fr.ergopti.ergoptia.hammerspoon")
 				spawned.on_done(1, "", "no such bundle")
 				helpers.assert_eq(result[1], false)
 				helpers.assert_contains(result[2], "no such bundle")

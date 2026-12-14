@@ -632,7 +632,7 @@ assert.equal(
 	'managed-ollama-inputs-*-${{ github.sha }}-${{ github.run_id }}'
 );
 assert.ok(
-	names.indexOf('Build ErgoptiPlus.app') > download,
+	names.indexOf('Build Ergoptia.app') > download,
 	'the application is built from the qualified inputs only'
 );
 controls += 4;

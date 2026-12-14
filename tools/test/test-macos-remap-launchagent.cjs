@@ -69,7 +69,7 @@ function readTree(directory, extension) {
 
 const SWIFT = readTree(SOURCE_ROOT, '.swift');
 const XCTEST = readTree(TEST_ROOT, '.swift');
-const PLIST_PATH = path.join(LAUNCHER_ROOT, 'com.ergoptiplus.remap-guardian.plist');
+const PLIST_PATH = path.join(LAUNCHER_ROOT, 'fr.ergopti.remap-guardian.plist');
 const PLIST = fs.existsSync(PLIST_PATH) ? fs.readFileSync(PLIST_PATH, 'utf8') : '';
 const failures = [];
 
@@ -159,11 +159,11 @@ check(
 	'the packaged LaunchAgent must have one complete plist document with no trailing payload'
 );
 check(
-	plistString('Label') === 'com.ergoptiplus.remap-guardian',
+	plistString('Label') === 'fr.ergopti.remap-guardian',
 	'the LaunchAgent must use the exact ErgoptiPlus-owned label'
 );
 check(
-	plistString('BundleProgram') === 'Contents/MacOS/ErgoptiPlus',
+	plistString('BundleProgram') === 'Contents/MacOS/Ergoptia',
 	'the modern LaunchAgent must resolve the exact signed-bundle executable'
 );
 check(

@@ -57,8 +57,8 @@ function M.cli_identity() return identity() end
 
 local function query_helper()
 	local ok, launcher = pcall(Helper.resolve)
-	if not ok or type(launcher) ~= "string" or launcher:sub(-12) ~= "/ErgoptiPlus" then return nil end
-	local helper = launcher:sub(1, -12) .. "ErgoptiAutomationQuery"
+	if not ok or type(launcher) ~= "string" or launcher:sub(-9) ~= "/Ergoptia" then return nil end
+	local helper = launcher:sub(1, -9) .. "ErgoptiAutomationQuery"
 	local captured = identity(helper)
 	return captured and helper or nil, captured
 end

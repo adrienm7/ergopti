@@ -29,7 +29,7 @@ local helpers = require("tests.helpers")
 -- =====================================
 
 local LAUNCHER_PID = 4242
-local LAUNCHER_BUNDLE_ID = "com.ergoptiplus.app"
+local LAUNCHER_BUNDLE_ID = "fr.ergopti.ergoptia"
 
 --- Builds an application object exposing the native identity methods used by
 --- the guard.

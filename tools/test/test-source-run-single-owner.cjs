@@ -215,7 +215,7 @@ expect(
 // ==========================================
 
 const luaComment = /^\s*--/;
-const BUNDLED_ID = 'com.ergoptiplus.app.hammerspoon';
+const BUNDLED_ID = 'fr.ergopti.ergoptia.hammerspoon';
 for (const file of sources('macos', '.lua')) {
 	if (file === path.join('modules', 'updater', 'init.lua')) continue;
 	expect(

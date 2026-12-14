@@ -34,7 +34,7 @@ helpers.describe("the Hammerspoon hammer stays out of the menu bar (hammerspoon-
 	helpers.it("gives the embedded engine ErgoptiPlus' icon instead of the hammer", function()
 		local build = assert(SourceFile.read(root .. "/../../../tools/build/build_macos_app.sh"))
 		local icon = assert(build:match("\nbuild_icon%(%) {(.-)\n}"), "the build's icon step")
-		helpers.assert_true(icon:find('cp "$APP_PATH/Contents/Resources/ErgoptiPlus.icns" "$hs_app/Contents/Resources/ErgoptiPlus.icns"', 1, true) ~= nil,
+		helpers.assert_true(icon:find('cp "$APP_PATH/Contents/Resources/Ergoptia.icns" "$hs_app/Contents/Resources/Ergoptia.icns"', 1, true) ~= nil,
 			"the engine's bundle must hold ErgoptiPlus' icon")
 		helpers.assert_true(icon:find('plutil -replace CFBundleIconFile -string "ErgoptiPlus" "$hs_plist"', 1, true) ~= nil,
 			"the engine's Info.plist must name ErgoptiPlus' icon")

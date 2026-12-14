@@ -49,7 +49,7 @@ helpers.describe("instance admission: the user's own Hammerspoon is never killed
 
 	helpers.it("names the process without any environment value", function()
 		local line = Admission.describe({ pid = 77, bundle_id = "org.example.runtime",
-			bundle_path = "/Applications/ErgoptiPlus.app/Contents/Frameworks/Hammerspoon.app",
+			bundle_path = "/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app",
 			launcher_running = true })
 		helpers.assert_contains(line, "pid 77")
 		helpers.assert_contains(line, "org.example.runtime")

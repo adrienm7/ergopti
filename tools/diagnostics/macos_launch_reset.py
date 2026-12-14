@@ -30,7 +30,7 @@ import subprocess
 import sys
 import time
 
-APPLICATION = Path("/Applications/ErgoptiPlus.app")
+APPLICATION = Path("/Applications/Ergoptia.app")
 # The folders whose direct entries are compared with the fresh record.
 WATCHED = (
     "",

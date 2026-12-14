@@ -39,7 +39,7 @@ helpers.describe("Karabiner isolation: folding cases", function()
 		local values = syntax.generated_swift_identifiers([[
 enum Identifiers {
 	enum ServiceLabels {
-		static let macosVirtualHid = "com.ergoptiplus.runtime.vhid"
+		static let macosVirtualHid = "fr.ergopti.runtime.vhid"
 		static let stockServer = "org.pqrs.karabiner.karabiner_console_user_server"
 	}
 }
@@ -61,7 +61,7 @@ enum OwnedRuntimeUninstall {
 		helpers.assert_true(#detector.find_offenders(owned) > 0,
 			"unfolded, the member name alone reads as a stock target")
 		local folded = syntax.fold_generated_identifiers(owned, values)
-		helpers.assert_true(folded:find('("com.ergoptiplus.runtime.vhid", "/Library/LaunchDaemons/com.ergoptiplus.runtime.vhid.plist")',
+		helpers.assert_true(folded:find('("fr.ergopti.runtime.vhid", "/Library/LaunchDaemons/fr.ergopti.runtime.vhid.plist")',
 			1, true) ~= nil, "a bare reference becomes a literal and an interpolated one its bare value")
 		helpers.assert_eq(#detector.find_offenders(folded), 0,
 			"the owned label's value is not a stock Karabiner target")

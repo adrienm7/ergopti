@@ -37,14 +37,14 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 CORE="$ERGOPTI_SERVICE_LABEL_MACOS_CORE"
 VHID="$ERGOPTI_SERVICE_LABEL_MACOS_VIRTUAL_HID"
-PARENT="/Library/Application Support/ErgoptiPlus"
+PARENT="/Library/Application Support/Ergopti"
 DAEMON="/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app"
 EXPECTED="OWNED_RUNTIME_INSTALL|1|files-published-services-observed-staging-retired"
 
 work="$(mktemp -d "${RUNNER_TEMP:-/tmp}/owned-install.XXXXXX")"
 tar -xzf "$archive" -C "$work"
-helper="$work/ErgoptiPlus-Runtime-Installer.app"
-[ -d "$helper" ] || fail "the archive holds no ErgoptiPlus-Runtime-Installer.app"
+helper="$work/Ergoptia-Runtime-Installer.app"
+[ -d "$helper" ] || fail "the archive holds no Ergoptia-Runtime-Installer.app"
 codesign --verify --strict --deep --verbose=2 "$helper"
 
 for label in "$CORE" "$VHID"; do
@@ -86,7 +86,7 @@ sudo /bin/sh -c '
 ' sh "$PARENT" "$stage_dir" "$helper" "$stage"
 
 status=0
-line="$(sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "$stage/Contents/MacOS/ErgoptiPlus-Runtime-Installer" --owned-install-first)" || status=$?
+line="$(sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "$stage/Contents/MacOS/Ergoptia-Runtime-Installer" --owned-install-first)" || status=$?
 log "helper exit $status, answer: $line"
 
 diagnose() {
@@ -97,8 +97,8 @@ diagnose() {
 }
 [ "$status" -eq 0 ] && [ "$line" = "$EXPECTED" ] || { diagnose; fail "the helper answered '$line' (exit $status), expected '$EXPECTED'"; }
 
-for path in "$PARENT/Runtime/ErgoptiPlus-Remap-Core.app" "$PARENT/Runtime/ErgoptiPlus-Remap-Console.app" \
-	"$PARENT/Runtime/bin/ergoptiplus_remap_cli" "/Library/LaunchDaemons/$CORE.plist" "/Library/LaunchDaemons/$VHID.plist" "$DAEMON"; do
+for path in "$PARENT/Runtime/Ergoptia-Remap-Core.app" "$PARENT/Runtime/Ergoptia-Remap-Console.app" \
+	"$PARENT/Runtime/bin/ergoptia_remap_cli" "/Library/LaunchDaemons/$CORE.plist" "/Library/LaunchDaemons/$VHID.plist" "$DAEMON"; do
 	sudo test -e "$path" || { diagnose; fail "missing after the install: $path"; }
 done
 for label in "$CORE" "$VHID"; do

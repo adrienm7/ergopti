@@ -1369,7 +1369,7 @@ try {
 		'a bundle with every required external output must pass, conditional ones left out'
 	);
 	// The v1.0.10 layout: every other output present, the capture module absent.
-	const app = path.join(outputs, 'ErgoptiPlus.app');
+	const app = path.join(outputs, 'Ergoptia.app');
 	const released = path.join(app, 'Contents', 'Resources', 'static');
 	fabricate(
 		released,
@@ -1405,7 +1405,7 @@ try {
 	);
 	const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8');
 	const receiptGuard =
-		'node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/ErgoptiPlus.app"\n' +
+		'node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"\n' +
 		'          node tools/build/macos-release-archives.cjs --ci-receipt';
 	check(
 		workflow.split(receiptGuard).length === 2,

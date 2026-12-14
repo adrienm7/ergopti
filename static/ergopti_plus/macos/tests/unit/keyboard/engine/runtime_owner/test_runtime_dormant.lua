@@ -55,9 +55,9 @@ helpers.describe("runtime-selected Karabiner paths", function()
 		local paths = fresh_paths()
 		helpers.assert_true(paths.select_runtime("owned"))
 		helpers.assert_eq(paths.CLI, paths.OWNED.CLI)
-		helpers.assert_eq(paths.CLI, "/Library/Application Support/ErgoptiPlus/Runtime/bin/ergoptiplus_remap_cli")
+		helpers.assert_eq(paths.CLI, "/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli")
 		helpers.assert_eq(paths.config_file_for("owned"),
-			"~/Library/Application Support/ErgoptiPlus/karabiner/karabiner.json")
+			"~/Library/Application Support/Ergopti/karabiner/karabiner.json")
 		helpers.assert_eq(paths.cli_for("shared"), SHARED_CLI)
 	end)
 

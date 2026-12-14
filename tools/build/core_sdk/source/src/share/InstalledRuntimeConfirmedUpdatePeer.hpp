@@ -196,7 +196,7 @@ class approval_hold final : public std::enable_shared_from_this<approval_hold> {
   bool anchor() {
     if (!enroll(open("/",O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC),0,"",true)) return false;
     size_t parent=0;
-    for (const char* name:{"Library","Application Support","ErgoptiPlus"}) {
+    for (const char* name:{"Library","Application Support","Ergopti"}) {
       if (!enroll(openat(nodes_[parent].fd,name,O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC),parent,name,true)) return false;
       parent=nodes_.size()-1;
     }
@@ -306,14 +306,14 @@ class approval_hold final : public std::enable_shared_from_this<approval_hold> {
         || static_cast<uint32_t>(nodes_[runtime_].identity.st_dev)!=r.number[13]
         || nodes_[runtime_].identity.st_ino!=r.number[14] || !invocation(fresh.pid,helper_)) return false;
     std::vector<uint8_t> new_leaf;
-    const auto core=capture::live_leaf(getpid(),"com.ergoptiplus.remap.core",
-        "/Library/Application Support/ErgoptiPlus/Runtime/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core");
+    const auto core=capture::live_leaf(getpid(),"fr.ergopti.remap.core",
+        "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
     if (!core || *core!=old_->observed_leaf() || *core!=fresh.self.leaf || leaf_hash(*core)!=r.text[11]
         || !guest(fresh,new_leaf) || leaf_hash(new_leaf)!=r.text[12]
         || !executable(helper_,publisher::role::installer,new_leaf)
-        || !executable(payload_+"/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",publisher::role::core,new_leaf)
-        || !executable(payload_+"/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",publisher::role::console,new_leaf)
-        || !executable(payload_+"/bin/ergoptiplus_remap_cli",publisher::role::cli,new_leaf)) return false;
+        || !executable(payload_+"/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",publisher::role::core,new_leaf)
+        || !executable(payload_+"/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",publisher::role::console,new_leaf)
+        || !executable(payload_+"/bin/ergoptia_remap_cli",publisher::role::cli,new_leaf)) return false;
     return capture::process(fresh.pid,helper_after) && capture::same_birth(helper_before,helper_after)
         && capture::process(getpid(),core_after) && capture::same_birth(core_before,core_after)
         && detail::native_executable(fresh.pid)==std::optional<std::string>(helper_) && invocation(fresh.pid,helper_)
@@ -336,7 +336,7 @@ inline bool remote_confirmed_update_matches(const detail::observation& fresh) no
   bool admitted=false;
   try {
     if (getuid()!=0 || geteuid()!=0 || fresh.euid!=0 || fresh.self_euid!=0 || fresh.self_egid!=getegid()
-        || fresh.self.identifier!="com.ergoptiplus.remap.core" || fresh.peer.identifier!="com.ergoptiplus.app.runtime-installer"
+        || fresh.self.identifier!="fr.ergopti.remap.core" || fresh.peer.identifier!="fr.ergopti.ergoptia.runtime-installer"
         || audit_token_to_pid(fresh.token)!=fresh.pid || audit_token_to_euid(fresh.token)!=fresh.euid
         || audit_token_to_egid(fresh.token)!=fresh.egid) return false;
     held=update_detail::approval_hold::acquire(fresh);
@@ -441,9 +441,9 @@ class confirmed_update_admission final : public std::enable_shared_from_this<con
         || before.pbi_uid!=0 || before.pbi_start_tvsec!=record.number[3] || before.pbi_start_tvusec!=record.number[4]
         || !update_detail::invocation(helper_pid_,hold.helper_) || !helper_signature(leaf)
         || !hold.executable(hold.helper_,detail::publisher::role::installer,leaf)
-        || !hold.executable(hold.payload_+"/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",detail::publisher::role::core,leaf)
-        || !hold.executable(hold.payload_+"/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",detail::publisher::role::console,leaf)
-        || !hold.executable(hold.payload_+"/bin/ergoptiplus_remap_cli",detail::publisher::role::cli,leaf)) return false;
+        || !hold.executable(hold.payload_+"/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",detail::publisher::role::core,leaf)
+        || !hold.executable(hold.payload_+"/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",detail::publisher::role::console,leaf)
+        || !hold.executable(hold.payload_+"/bin/ergoptia_remap_cli",detail::publisher::role::cli,leaf)) return false;
     if (!new_leaf_.empty() && leaf!=new_leaf_) return false;
     if (new_leaf_.empty()) new_leaf_=leaf;
     return detail::capture::process(helper_pid_,after) && detail::capture::same_birth(before,after)
@@ -457,7 +457,7 @@ class confirmed_update_admission final : public std::enable_shared_from_this<con
           || !admission_detail::same_observation(initial_,fresh) || !hold_->old_->custody_current() || !helper_current(false)) return false;
       const auto& record=*hold_->record_;const auto& old_leaf=hold_->old_->observed_leaf();
       proc_bsdinfo before{},after{};
-      const auto core=detail::capture::live_leaf(core_pid_,"com.ergoptiplus.remap.core",admission_detail::core_path);
+      const auto core=detail::capture::live_leaf(core_pid_,"fr.ergopti.remap.core",admission_detail::core_path);
       return core_pid_==record.number[8] && detail::capture::process(core_pid_,before)
           && detail::capture::same_birth(core_birth_,before) && before.pbi_uid==0
           && before.pbi_start_tvsec==record.number[9] && before.pbi_start_tvusec==record.number[10]

@@ -8,7 +8,7 @@
  * doubles, and runs create_macos_signing_identity.sh for real with openssl.
  *
  * ROOT CAUSE ENCODED:
- * ErgoptiPlus.app was signed ad hoc (`codesign --sign -`). An ad hoc
+ * Ergoptia.app was signed ad hoc (`codesign --sign -`). An ad hoc
  * designated requirement is the code hash, which every build changes, so
  * macOS dropped the Accessibility, Screen Recording, Automation and Login
  * Items grants at every update and users re-granted each one by hand. Signing
@@ -161,17 +161,17 @@ security() {
 }
 REPO_ROOT="$T/repo"
 LAUNCHER_DIR="$T/launcher"
-BUNDLE_ID="com.ergoptiplus.app"
-ERGOPTI_APP_BUNDLE="ErgoptiPlus.app"
+BUNDLE_ID="fr.ergopti.ergoptia"
+ERGOPTI_APP_BUNDLE="Ergoptia.app"
 ERGOPTI_VERSION=0.0.0-dev ERGOPTI_BUILD=1 ERGOPTI_CHANNEL=main
 HAMMERSPOON_VERSION=1.1.1
 ${installedSourceModule}
 ERGOPTI_SIGNING_ID_INSTALLED_PHYSICAL_SOURCE="${INSTALLED_SOURCE_ID}"
 BUILD_DIR="$T/build"
-APP_PATH="$BUILD_DIR/ErgoptiPlus.app"
-ZIP_PATH="$BUILD_DIR/ErgoptiPlus.app.zip"
+APP_PATH="$BUILD_DIR/Ergoptia.app"
+ZIP_PATH="$BUILD_DIR/Ergoptia.app.zip"
 mkdir -p "$LAUNCHER_DIR" "$T/tmp"
-: > "$LAUNCHER_DIR/ErgoptiPlus.entitlements"
+: > "$LAUNCHER_DIR/Ergoptia.entitlements"
 : > "$T/launcher.bin"
 export TMPDIR="$T/tmp"
 MACOS_SIGNING_CERTIFICATE_BASE64="$2"
@@ -189,7 +189,7 @@ download_hammerspoon() { record download; }
 build_launcher() { printf '%s\\n' "$T/launcher.bin"; }
 assemble_native_runtime() {
 	mkdir -p "$APP_PATH/Contents/MacOS" "$APP_PATH/Contents/Frameworks/Sparkle.framework"
-	: > "$APP_PATH/Contents/MacOS/ErgoptiPlus"
+	: > "$APP_PATH/Contents/MacOS/Ergoptia"
 	: > "$APP_PATH/Contents/MacOS/SystemSwitcherState"
 	: > "$APP_PATH/Contents/MacOS/ergopti-proxy-relay"
 	: > "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
@@ -268,7 +268,7 @@ ${options.entry === 'main' ? 'main' : 'build_native_helper'}
 }
 
 const INSTALLED_SOURCE_SUFFIX = '/adapters/native/installed_physical_source.so';
-const CERT_DR = `designated => identifier "com.ergoptiplus.app" and certificate leaf = H"${HASH.toLowerCase()}"`;
+const CERT_DR = `designated => identifier "fr.ergopti.ergoptia" and certificate leaf = H"${HASH.toLowerCase()}"`;
 const ADHOC_DR = 'designated => cdhash H"feedfacefeedfacefeedfacefeedfacefeedface"';
 const B64 = P12_BYTES.toString('base64');
 
@@ -387,8 +387,8 @@ const FULL_ORDER = [
 	INSTALLED_SOURCE_SUFFIX,
 	'/Contents/Frameworks/Hammerspoon.app',
 	'/Contents/Frameworks/Sparkle.framework',
-	'/Contents/MacOS/ErgoptiPlus',
-	'/ErgoptiPlus.app'
+	'/Contents/MacOS/Ergoptia',
+	'/Ergoptia.app'
 ];
 const HELPER_ORDER = FULL_ORDER.slice(3);
 
@@ -413,7 +413,7 @@ check(
 	verified.some(
 		(call) =>
 			['--strict', '--deep'].every((flag) => call.includes(flag)) &&
-			target(call).endsWith('/ErgoptiPlus.app')
+			target(call).endsWith('/Ergoptia.app')
 	),
 	'certificate build: the app must pass codesign --verify --strict --deep'
 );
@@ -767,7 +767,7 @@ check(
 );
 const checksumTargetWithdrawal = BUILD.replace(
 	'sha256_file_digest "$switcher"',
-	'sha256_file_digest "$APP_PATH/Contents/MacOS/ErgoptiPlus"'
+	'sha256_file_digest "$APP_PATH/Contents/MacOS/Ergoptia"'
 );
 check(checksumTargetWithdrawal !== BUILD, 'checksum target withdrawal must change the real source');
 const checksumRefused = replay(checksumTargetWithdrawal, {

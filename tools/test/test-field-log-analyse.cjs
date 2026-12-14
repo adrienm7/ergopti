@@ -451,7 +451,7 @@ function factsFolder() {
 	);
 	fs.writeFileSync(
 		path.join(folder, 'permissions.txt'),
-		fact('permission', 'name=ListenEvent', 'state=denied', 'subject=com.ergoptiplus.app') + '\n'
+		fact('permission', 'name=ListenEvent', 'state=denied', 'subject=fr.ergopti.ergoptia') + '\n'
 	);
 	fs.writeFileSync(
 		path.join(folder, 'environment.txt'),

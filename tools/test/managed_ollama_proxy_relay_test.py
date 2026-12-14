@@ -94,7 +94,7 @@ class DecisionTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.launcher = self.root / "ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+        self.launcher = self.root / "Ergoptia.app/Contents/MacOS/Ergoptia"
         self.launcher.parent.mkdir(parents=True)
         self.relay = self.launcher.parent / "ergopti-proxy-relay"
         self.relay.write_text("#!/bin/sh\n")

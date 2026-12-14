@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: macOS Headless Boot Stage Benchmark
 --- DESCRIPTION:
---- Boots the real init.lua of a staged ErgoptiPlus.app N times through the
+--- Boots the real init.lua of a staged Ergoptia.app N times through the
 --- installed-application scenario harness (tests/e2e/boot), with only the
 --- operating-system edges replaced, and prints each BootProfile stage's median
 --- CPU time. The world's clock is virtual, so wall times read 0 ms; the CPU

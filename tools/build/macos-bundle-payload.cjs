@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Bundle Payload
  * DESCRIPTION:
- * Resolves and stages the repository files ErgoptiPlus.app ships under
+ * Resolves and stages the repository files Ergoptia.app ships under
  * Contents/Resources/static, from the single manifest
  * tools/build/macos-bundle-manifest.json.
  *

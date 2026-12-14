@@ -37,7 +37,7 @@
 # The quiet window of the idle CPU step; the contract test shortens it.
 FIELD_IDLE_SECONDS="${FIELD_IDLE_SECONDS_OVERRIDE:-20}"
 # The owned runtime's install folder and the Karabiner-Elements locations.
-FIELD_OWNED_RUNTIME_DIR="/Library/Application Support/ErgoptiPlus/Runtime"
+FIELD_OWNED_RUNTIME_DIR="/Library/Application Support/Ergopti/Runtime"
 FIELD_KARABINER_APP="/Applications/Karabiner-Elements.app"
 FIELD_KARABINER_CLI="/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
 # Every process the instance facts follow (pgrep -f regex).

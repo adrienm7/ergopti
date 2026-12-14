@@ -18,7 +18,7 @@
 --- 2. macOS's own prompt, the Settings pane and the steps. macOS's prompt
 ---    adds an entry named "Hammerspoon", the runtime nested in the app; on a
 ---    first install, turning that entry on did not start the driver, and
----    nothing said that ErgoptiPlus.app itself had to be added with + (field
+---    nothing said that Ergoptia.app itself had to be added with + (field
 ---    report 2026-11-23). The steps (show_guide) therefore always name the app
 ---    and its install path, and say how to add it.
 --- 3. Other copies first: a copy signed differently (a local build beside

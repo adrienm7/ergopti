@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Developer Source Build Guard Tests
  * DESCRIPTION:
- * A developer ErgoptiPlus.app (ERGOPTI_DEV_SOURCE=1) runs the Lua of one clone.
+ * A developer Ergoptia.app (ERGOPTI_DEV_SOURCE=1) runs the Lua of one clone.
  * These checks run the real build script's admission, the real archive CLI and
  * the guard module against fixture bundles, so such an app can neither be
  * built as a release nor archived, receipted or installed by CI.
@@ -44,7 +44,7 @@ function check(name, body) {
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-dev-source-'));
 /** Writes a fixture bundle whose launcher plist carries the given dict body. */
 function bundle(name, plist) {
-	const app = path.join(scratch, name, 'ErgoptiPlus.app');
+	const app = path.join(scratch, name, 'Ergoptia.app');
 	fs.mkdirSync(path.join(app, 'Contents'), { recursive: true });
 	if (plist !== null) fs.writeFileSync(path.join(app, 'Contents', 'Info.plist'), plist);
 	return app;

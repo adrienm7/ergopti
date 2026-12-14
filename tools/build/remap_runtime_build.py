@@ -53,14 +53,14 @@ TARGETS = (
     (
         "core",
         "src/apps/CoreService",
-        "build/Release/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
+        "build/Release/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
     ),
     (
         "console",
         "src/apps/ConsoleUserServer",
-        "build/Release/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
+        "build/Release/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
     ),
-    ("cli", "src/bin/cli", "build/Release/ergoptiplus_remap_cli"),
+    ("cli", "src/bin/cli", "build/Release/ergoptia_remap_cli"),
 )
 BASELINE_PHASES = (
     "xcode_version",
@@ -1267,13 +1267,13 @@ class _PreparationSink:
 MACHO_RELATIVE = "tools/build/remap_runtime_macho.py"
 MACHO_SHA256 = "2a695acf4c239d0746357a531cef542f9be0db4315f0b8fbaeaac0e98b013122"
 _SIGNED_PRODUCTS = (
-    ("Runtime/ErgoptiPlus-Remap-Core.app", "com.ergoptiplus.remap.core", "ErgoptiPlus-Remap-Core"),
+    ("Runtime/Ergoptia-Remap-Core.app", "fr.ergopti.remap.core", "Ergoptia-Remap-Core"),
     (
-        "Runtime/ErgoptiPlus-Remap-Console.app",
-        "com.ergoptiplus.remap.console",
-        "ErgoptiPlus-Remap-Console",
+        "Runtime/Ergoptia-Remap-Console.app",
+        "fr.ergopti.remap.console",
+        "Ergoptia-Remap-Console",
     ),
-    ("Runtime/bin/ergoptiplus_remap_cli", "com.ergoptiplus.remap.cli", None),
+    ("Runtime/bin/ergoptia_remap_cli", "fr.ergopti.remap.cli", None),
 )
 
 

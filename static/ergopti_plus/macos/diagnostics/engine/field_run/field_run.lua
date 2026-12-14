@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Developer Field Run
 --- DESCRIPTION:
---- Lets tools/dev/collect-macos-field-report.sh ask a developer ErgoptiPlus.app
+--- Lets tools/dev/collect-macos-field-report.sh ask a developer Ergoptia.app
 --- to run, in one go, every Debug field check, the diagnostics collection and
 --- the AI download flows, and to write one JSON result per step. The contract
 --- (folder, file names, steps, verdicts, deadlines) is diagnostics/data/field_run.json.

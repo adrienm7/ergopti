@@ -119,7 +119,7 @@ macOS 26 draws a bundled app icon in its own rounded shape only when no pixel
 lies outside the app icon grid's body (1024 px canvas, 824 px continuous-corner
 body, transparent 100 px margin); otherwise Finder, the Dock and Quick Look
 shrink it onto a gray or white rounded plate. The full-bleed square logo did
-exactly that (field report 2026-11-23). `ErgoptiPlus.icns`, shared by the
+exactly that (field report 2026-11-23). `Ergoptia.icns`, shared by the
 launcher and the embedded Hammerspoon, is built from
 `static/img/logo/logo_macos_app_icon.png`, which
 `tools/codegen/codegen-macos-app-icon.cjs` renders from
@@ -904,7 +904,7 @@ Layer + Scroll shortcut, whose held F19 no generated rule emitted any more.
 ### project-hs-screen-capture-needs-own-grant
 
 `/usr/sbin/screencapture` launched by the packaged runtime is attributed to
-`com.ergoptiplus.app.hammerspoon`, so a Screen Recording grant held by a stock
+`fr.ergopti.ergoptia.hammerspoon`, so a Screen Recording grant held by a stock
 Hammerspoon never applies; macOS lists the runtime as "Hammerspoon" and applies
 a new grant only after a restart. Without it the selector still appears, then
 the capture fails or omits every window. Every capture entry point goes
@@ -933,7 +933,7 @@ prints before blaming the driver for a lost grant.
 The launcher opens the embedded runtime (`Contents/Frameworks/Hammerspoon.app`)
 through Launch Services from inside its own bundle. On a first install
 (2026-11-23) macOS's prompt offered a "Hammerspoon" entry; turning it on did
-not trust the driver, which started only once `ErgoptiPlus.app` itself was
+not trust the driver, which started only once `Ergoptia.app` itself was
 added with + and turned on, with "Hammerspoon" left on too. Whether the
 runtime entry is also needed is unproven: read TCC's attribution on a Mac
 (`tools/diagnostics/hs274_accessibility_diagnostics.py`) before narrowing it.
@@ -1050,7 +1050,7 @@ A Git checkout runs through the developer app (`tools/dev/run-macos-dev-app.sh`)
 never through ordinary Hammerspoon: `core/lifecycle/engine/reload/instance_admission.lua` admits only
 a runtime the launcher started with its logger authority, and tells a stock
 Hammerspoon pointed at the checkout why the driver did not start. Users of a
-checkout must still not need a published ErgoptiPlus.app to obtain the native
+checkout must still not need a published Ergoptia.app to obtain the native
 remapping dependencies. Developer-app and installed-app onboarding must install
 and select the same pinned owned runtime (`project-hs-owned-remap-runtime`),
 from the same root-owned location, whichever way Ergopti was started. An installed or running
@@ -1090,7 +1090,7 @@ launcher's `--installed-physical-source` role (ADR 011 decision 8), never by a
 Lua-spawned process: the Lua owner spawns nothing and is READY only when the
 capture admits its first stream, and a managed capture session is single-use
 per Lua VM (a restart takes a reload); root binaries run only from a root-owned
-`/Library/Application Support/ErgoptiPlus/…` copy (the one folder that keeps
+`/Library/Application Support/Ergopti/…` copy (the one folder that keeps
 the old name, `[owned_runtime.macos]` of `app_dirs.toml`, until the runtime is
 rebuilt), never from the
 user-writable app bundle; upstream `same_team_id` trusts every peer of an
@@ -2161,7 +2161,7 @@ capabilities are process-local, not a journal that survives a crash or VM exit.
 
 ### project-macos-embedded-runtime-starts-without-launcher
 
-macOS can start the embedded `com.ergoptiplus.app.hammerspoon` by itself,
+macOS can start the embedded `fr.ergopti.ergoptia.hammerspoon` by itself,
 without the launcher's environment, beside the launcher's own child: issue
 #99 (09:40:03, 1.0.4 update relaunch) and #100 (10:28:12, launcher PID 1051,
 right after a reboot) both show two "session opened" banners in the same
@@ -2181,7 +2181,7 @@ fatal dialog.
 
 ### project-macos-field-run-drives-the-developer-app
 
-`tools/dev/collect-macos-field-report.sh` asks a developer ErgoptiPlus.app to
+`tools/dev/collect-macos-field-report.sh` asks a developer Ergoptia.app to
 run every Debug field check, the diagnostics snapshot and the Ollama and MLX
 flows through `diagnostics/engine/field_run/field_run.lua`: a request file in the clone folder that
 `static/ergopti_plus/macos/diagnostics/data/field_run.json` names, one JSON result per
@@ -2414,7 +2414,7 @@ baseline` line (item 38).
   asset catalogue) and `engine_icns` present. Hammerspoon sets no icon at run
   time and `hs.dialog.blockAlert` gives its `NSAlert` none, so with all three
   passing a hammer still drawn in an engine dialog is a stale Launch Services
-  entry (`lsregister -f` on the embedded app). An engine outside ErgoptiPlus.app
+  entry (`lsregister -f` on the embedded app). An engine outside Ergoptia.app
   skips as `not_embedded`.
 - The guided steps (`kind = "guided"`, `diagnostics/engine/field_run/guided.lua`) run as
   one block before `field_owned_pause`: each publishes its gesture in

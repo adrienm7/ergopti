@@ -738,8 +738,8 @@ def architecture_check_command(path):
 # 0700 work directory keeps it unreadable to others. 0o600 was never
 # admitted and refused every daemon-report build (run 41257077872).
 REPORT_MODULE_MAP_MODE = 0o644
-INSTALLER_ID = "com.ergoptiplus.app.runtime-installer"
-MODULE_ID = "com.ergoptiplus.app.installed-physical-source"
+INSTALLER_ID = "fr.ergopti.ergoptia.runtime-installer"
+MODULE_ID = "fr.ergopti.ergoptia.installed-physical-source"
 CORE_IDLE_FACTORY_SHA256 = "d30b414066703652ed8d59cf668c0db4f6d8fed0aeebb1f9eb7ac5ed46f6fc22"
 CURRENT_SOURCE_FACTORY_SHA256 = "29996761282e0a5fd3dff34613b74b74da8a3f89c25a5a7e5d3dc3eccd879c8a"
 SDK_SOURCE_SUPPLIER_SHA256 = "aeb2949e50e628ed6db88aaa9d4726c4d485a48d94adccb67ba1203563b1668f"
@@ -1372,7 +1372,7 @@ def _package_live(
 
         stage = owner / "production_runtime_package"
         stage.mkdir(mode=0o700)
-        installer = stage / "ErgoptiPlus-Runtime-Installer.app"
+        installer = stage / "Ergoptia-Runtime-Installer.app"
         for name in (
             "Contents",
             "Contents/MacOS",
@@ -1403,7 +1403,7 @@ def _package_live(
             )
             current()
         write_exclusive(
-            installer / "Contents/MacOS/ErgoptiPlus-Runtime-Installer",
+            installer / "Contents/MacOS/Ergoptia-Runtime-Installer",
             compiled_bytes(work / "installer", compiled_snapshot[1]["installer"], deadline),
             0o755,
             deadline,
@@ -1412,7 +1412,7 @@ def _package_live(
             installer / "Contents/Info.plist",
             plistlib.dumps(
                 {
-                    "CFBundleExecutable": "ErgoptiPlus-Runtime-Installer",
+                    "CFBundleExecutable": "Ergoptia-Runtime-Installer",
                     "CFBundleIdentifier": INSTALLER_ID,
                     "CFBundlePackageType": "APPL",
                     "CFBundleVersion": "1",
@@ -1472,7 +1472,7 @@ def _package_live(
             )
         # Final app staging remains inside the original signed claim. No
         # detached path/report authorizes a later copy or validator execution.
-        app = Path(repository) / "build/macos/ErgoptiPlus.app"
+        app = Path(repository) / "build/macos/Ergoptia.app"
         helper_root = app / "Contents/Resources/OwnedRuntimeInstaller"
         module_root = app / "Contents/Resources/static/ergopti_plus/macos/adapters/native"
         for target in (app, helper_root.parent, module_root.parent):
@@ -1502,7 +1502,7 @@ def _package_live(
             and module_root.stat().st_uid == os.getuid(),
             "native module directory custody changed",
         )
-        final_helper = helper_root / "ErgoptiPlus-Runtime-Installer.app"
+        final_helper = helper_root / "Ergoptia-Runtime-Installer.app"
         final_module = module_root / "installed_physical_source.so"
         require(
             not final_module.exists() and not final_module.is_symlink(),

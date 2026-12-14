@@ -161,7 +161,7 @@ runs:
             required+=(Ergoptia.exe ErgoptiPlus.exe Ergopti_windows.exe Ergopti_windows_layout.zip)
         fi
         if has macos; then
-            required+=(ErgoptiPlus.app.zip Ergopti_macOS.zip _ErgoptiPlus.app.zip.sig "appcast-${CHANNEL}.xml")
+            required+=(Ergoptia.app.zip Ergopti_macOS.zip _Ergoptia.app.zip.sig "appcast-${CHANNEL}.xml")
         fi
         if has linux; then
             required+=(Ergopti_xkb.zip Ergoptia-linux-amd64.deb Ergoptia-linux-x86_64.rpm \
@@ -655,7 +655,7 @@ runs:
 
         | Asset | Description |
         |---|---|
-        | [ErgoptiPlus.app.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus.app.zip) | macOS application (Hammerspoon bundled; Karabiner-Elements installed on first run) |
+        | [Ergoptia.app.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia.app.zip) | macOS application (Hammerspoon bundled; Karabiner-Elements installed on first run) |
 
         **Installation with [Homebrew](https://brew.sh):**
         \`\`\`bash
@@ -665,10 +665,10 @@ runs:
         \`ergoptiplus\` installs the stable releases and \`ergoptiplus@dev\` the dev prereleases; this release is in \`${cask}\`. \`brew upgrade\` then updates it with your other casks, and the app still updates itself from its About menu.
 
         **Installation — app, by hand:**
-        1. Unzip \`ErgoptiPlus.app.zip\` and move \`ErgoptiPlus.app\` to \`/Applications\`.
+        1. Unzip \`Ergoptia.app.zip\` and move \`Ergoptia.app\` to \`/Applications\`.
         2. Remove the quarantine flag (the app is not yet Apple-notarised):
         \`\`\`bash
-        xattr -dr com.apple.quarantine /Applications/ErgoptiPlus.app
+        xattr -dr com.apple.quarantine /Applications/Ergoptia.app
         \`\`\`
         3. Launch the app. On first run, Karabiner-Elements will request a System Extension approval — required for key remapping.
         4. Your personal configuration is stored in \`~/.config/ergopti/\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.

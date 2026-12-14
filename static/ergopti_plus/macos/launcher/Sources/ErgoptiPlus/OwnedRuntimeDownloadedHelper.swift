@@ -3,7 +3,7 @@
 import Darwin
 import Foundation
 
-/// The signed `ErgoptiPlus-Runtime-Installer.app` the administrator install stages.
+/// The signed `Ergoptia-Runtime-Installer.app` the administrator install stages.
 ///
 /// `keyboard/adapters/runtime/artifact_fetch.lua` downloads the pinned artifact, checks its size,
 /// digest and closed member list, extracts it to
@@ -43,7 +43,7 @@ enum OwnedRuntimeDownloadedHelper {
 	}
 
 	/// The artifact's one top-level member (runtime_artifact_fetch.lua `HELPER`).
-	static let helperName = "ErgoptiPlus-Runtime-Installer.app"
+	static let helperName = "Ergoptia-Runtime-Installer.app"
 	/// `ke_paths.lua` `OWNED.ARTIFACT_HOME`, relative to the account's home folder.
 	static let artifactHomeRelative = kMacOSSupportHomeRelativePath + "/RemapRuntime"
 	/// The manifest the Lua fetch reads, relative to the driver folder.

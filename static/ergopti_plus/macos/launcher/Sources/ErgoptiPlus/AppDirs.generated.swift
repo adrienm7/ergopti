@@ -67,5 +67,8 @@ let kMacOSSupportHomeRelativePath = "Library/Application Support/Ergopti"
 /// The cache folder, relative to the home folder.
 let kMacOSCacheHomeRelativePath = "Library/Caches/Ergopti"
 
-/// Folder name the owned Karabiner runtime is compiled with, kept until its rebuild.
-let kMacOSOwnedRuntimeFolderName = "ErgoptiPlus"
+/// Folder name the owned Karabiner runtime is compiled with.
+let kMacOSOwnedRuntimeFolderName = "Ergopti"
+
+/// Folder name the runtimes before 16.3.0-ergopti.8 were compiled with, retired by the first install.
+let kMacOSFormerOwnedRuntimeFolderName = "ErgoptiPlus"

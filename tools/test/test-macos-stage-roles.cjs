@@ -1805,7 +1805,7 @@ function checkLaunchLotLoop(workflow) {
 	for (const command of [
 		'--ci-install "$RUNNER_TEMP/package" /Applications "$stamp"',
 		'--scope macos-launch-appleevents',
-		'python3 tools/diagnostics/macos_launch_gate.py /Applications/ErgoptiPlus.app',
+		'python3 tools/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app',
 		'node tools/test/desktop-ci-evidence.cjs record-macos'
 	])
 		assert.equal(run.split(command).length, 2, command + ' runs once per scenario');
@@ -1955,10 +1955,7 @@ check('macOS cells name their version from one host table and refuse another', (
 	);
 	const packaging = workflow.jobs['package-macos'];
 	assert.equal(packaging['runs-on'], build.runner);
-	assert.equal(
-		packaging.name,
-		'Build (ErgoptiPlus.app, ' + roles.macosName(build.architecture) + ')'
-	);
+	assert.equal(packaging.name, 'Build (Ergoptia.app, ' + roles.macosName(build.architecture) + ')');
 	const launcher = roles.plan('e2e', context).filter((cell) => cell.role === 'launcher-native');
 	assert.equal(launcher.length, 1);
 	assert.equal(launcher[0].runner, build.runner, 'the launcher cell runs on the build host');
@@ -2007,7 +2004,7 @@ const BUILD_TESTS = [
 	/\brun_native\.py\b|\brun_ci_probe\.py\b|\brun_probe\.py\b/,
 	/_native_test\.py\b|_receiving(?:_test)?\.py\b/
 ];
-const BUILD_RECEIVERS = new Set(['Smoke test built ErgoptiPlus.app (crash-on-launch guard)']);
+const BUILD_RECEIVERS = new Set(['Smoke test built Ergoptia.app (crash-on-launch guard)']);
 const LOT_COLD_RECEIVER = 'Receive actual isolated cold native MLX bootstrap on macOS 26';
 /**
  * Lists every Build step that runs a test instead of building, packaging or signing.
@@ -2084,7 +2081,7 @@ check('Build only builds, packages and signs; the launcher cell owns the build-h
 			(moved) =>
 				moved.jobs['package-macos'].steps.push({
 					name: 'Receive actual cold native MLX bootstrap',
-					run: 'python3 tools/diagnostics/macos_cold_bootstrap.py --app "$PWD/build/macos/ErgoptiPlus.app" --output "$RUNNER_TEMP/native-cold-bootstrap"'
+					run: 'python3 tools/diagnostics/macos_cold_bootstrap.py --app "$PWD/build/macos/Ergoptia.app" --output "$RUNNER_TEMP/native-cold-bootstrap"'
 				})
 		],
 		[

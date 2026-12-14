@@ -12,7 +12,7 @@ import hs_delayed_timer_probe as probe
 
 
 EXECUTABLE = probe.INSTALLED_EXECUTABLE
-DOMAIN = "com.ergoptiplus.app.hammerspoon"
+DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
 NONCE = "a" * 32
 
 
@@ -236,7 +236,7 @@ class DiagnosticPolicyTests(unittest.TestCase):
     def test_installed_executable_is_the_launcher_owned_runtime(self):
         self.assertEqual(
             probe.INSTALLED_EXECUTABLE,
-            str(probe.executable_path(Path("/Applications/ErgoptiPlus.app"))),
+            str(probe.executable_path(Path("/Applications/Ergoptia.app"))),
         )
         self.assertTrue(
             probe.INSTALLED_EXECUTABLE.replace("\\", "/").endswith(

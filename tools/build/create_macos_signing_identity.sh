@@ -5,7 +5,7 @@
 # MODULE: macOS stable code-signing identity
 # DESCRIPTION:
 # Creates, once, the self-signed code-signing certificate that
-# build_macos_app.sh signs ErgoptiPlus.app with, packed with its private key in
+# build_macos_app.sh signs Ergoptia.app with, packed with its private key in
 # a password-protected .p12, and prints the two GitHub repository secrets that
 # carry it to the release build.
 #

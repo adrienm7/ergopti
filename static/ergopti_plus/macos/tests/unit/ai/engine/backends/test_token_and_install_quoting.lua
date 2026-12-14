@@ -59,7 +59,7 @@ helpers.describe("layout_install: user installation is POSIX-quoted", function()
 	helpers.it("install_user quotes every interpolated path", function()
 		local saved_helper, saved_dir, saved_fs = package.loaded["keyboard.adapters.karabiner.lease_helper"],
 			package.loaded["core.fs.engine.dir"], package.loaded["core.fs.adapters.file_system"]
-		package.loaded["keyboard.adapters.karabiner.lease_helper"] = { resolve = function() return "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus" end }
+		package.loaded["keyboard.adapters.karabiner.lease_helper"] = { resolve = function() return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" end }
 		package.loaded["core.fs.engine.dir"] = { try_entries = function() return {}, true end }
 		package.loaded["core.fs.adapters.file_system"] = { classify_no_follow = function() return { mode = "directory" }, "ok" end }
 		local ok, err = xpcall(function()

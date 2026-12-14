@@ -42,7 +42,7 @@ enum OwnedRuntimeInstallMainOperation {
 	static let repairFlag = "--request-owned-runtime-repair"
 	/// The helper's two closed result values (OwnedRuntimeIdleServiceEntry.Result).
 	static let helperResults: Set<String> = ["files-published-services-observed-staging-retired", "files-published-service-cleanup-pending"]
-	private static let installerExecutable = "Contents/MacOS/ErgoptiPlus-Runtime-Installer"
+	private static let installerExecutable = "Contents/MacOS/Ergoptia-Runtime-Installer"
 	/// AppleScript's error number for a prompt the user closed.
 	private static let userCancelled = -128
 
@@ -207,7 +207,7 @@ enum OwnedRuntimeInstallMainOperation {
 				return refuse("helper_executable", "the downloaded installer helper links outside the system libraries")
 			}
 			try source.verify()
-			let stage = URL(fileURLWithPath: "/Library/Application Support/ErgoptiPlus/.runtime-installer-" + UUID().uuidString + "/Helper.app")
+			let stage = URL(fileURLWithPath: "/Library/Application Support/Ergopti/.runtime-installer-" + UUID().uuidString + "/Helper.app")
 			let requirement = stagedRequirement(leaf: publisher.leaf, slices: slices)
 			let directory = OwnedVirtualHIDDaemonReportMainOperation.quote(stage.deletingLastPathComponent().path)
 			program = OwnedVirtualHIDDaemonReportMainOperation.stagedHelperProgram(source: helper.path, stage: stage,

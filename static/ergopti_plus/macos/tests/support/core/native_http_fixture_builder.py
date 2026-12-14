@@ -145,7 +145,7 @@ class OwnedFixtureBuild:
         self.root_identity = self.root.lstat()
         self.app = self.root / "OwnedNativeHTTPFixture.app"
         self.resources = self.app / "Contents/Resources"
-        self.executable = self.app / "Contents/MacOS/ErgoptiPlus"
+        self.executable = self.app / "Contents/MacOS/Ergoptia"
         self.native = self.resources / "static/ergopti_plus/macos/core/network/adapters"
         self.receipt_path = self.root / "source-receipt.json"
         self.receipt_digest = None

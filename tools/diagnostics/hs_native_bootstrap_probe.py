@@ -265,7 +265,7 @@ class NativeStartupBootstrap:
         self.processes = processes
         self.runner = runner
         self.executable = executable_path(app)
-        self.launcher = app / "Contents/MacOS/ErgoptiPlus"
+        self.launcher = app / "Contents/MacOS/Ergoptia"
         self.embedded = app / "Contents/Frameworks/Hammerspoon.app"
         self.nonce = secrets.token_hex(16)
         self.preference = StartupPreference(domain, runner)

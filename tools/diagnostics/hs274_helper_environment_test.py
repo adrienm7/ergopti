@@ -16,7 +16,7 @@ class HelperArtifactTests(unittest.TestCase):
     def test_authentication_rejects_tampering_duplicate_artifacts_and_stale_sources(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            archive = root / "ErgoptiPlus.app.zip"
+            archive = root / "Ergoptia.app.zip"
             archive.write_bytes(b"verified helper archive")
             identity = {
                 "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),

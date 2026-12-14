@@ -65,7 +65,7 @@ local function owners(opts)
 			SWAP_WAIT_SECONDS = 120,
 			stage = function(_, done)
 				event("stage")
-				local result = opts.stage or { path = "/tmp/stage/app/ErgoptiPlus.app" }
+				local result = opts.stage or { path = "/tmp/stage/app/Ergoptia.app" }
 				done(result.path, result.stage, "detail")
 				return true
 			end,
@@ -201,7 +201,7 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			post({ action = "install_release", tag = "v0.0.0-dev.139", channel = "dev" })
 			helpers.assert_eq(table.concat(events, ","), table.concat({
 				"backup:pre_install:v0.0.0-dev.139", "asset:v0.0.0-dev.139", "stage",
-				"arm:/tmp/stage/app/ErgoptiPlus.app", "exit:release_install" }, ","))
+				"arm:/tmp/stage/app/Ergoptia.app", "exit:release_install" }, ","))
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing,restarting")
 			helpers.assert_true(last_install_message(state):find('"backup_path":"/cfg/backups/pre-install-x"', 1, true) ~= nil)
 		end)
@@ -214,7 +214,7 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			open_listed(changelog, state, post, deps)
 			post({ action = "install_release", tag = "v0.0.0-dev.139", channel = "dev" })
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing")
-			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/ErgoptiPlus.app")
+			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/Ergoptia.app")
 			helpers.assert_eq(type(options.arm_done), "function")
 			options.arm_done(true)
 			helpers.assert_eq(events[#events], "exit:release_install")
@@ -282,7 +282,7 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing")
 			options.arm_done(false, "log open refused")
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing,failed")
-			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/ErgoptiPlus.app")
+			helpers.assert_eq(events[#events], "arm:/tmp/stage/app/Ergoptia.app")
 			options.arm_done(true)
 			helpers.assert_eq(phases(state), "backing_up,downloading,installing,failed")
 		end)

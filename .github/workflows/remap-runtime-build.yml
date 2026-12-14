@@ -11,7 +11,7 @@
 # tests.cjs). The runtime-artifact job (WP5) builds, signs and packages the
 # owned runtime on a manual dispatch only, because it needs the stable signing
 # identity. The artifact is the signed privileged helper
-# ErgoptiPlus-Runtime-Installer.app with the runtime products sealed inside
+# Ergoptia-Runtime-Installer.app with the runtime products sealed inside
 # (remap_runtime_build.py --package-owned), because the launcher stages that
 # helper from the verified download for the administrator install. The job
 # uploads the artifact and its pin, and the maintainer publishes that exact
@@ -138,7 +138,7 @@ jobs:
           path: ergopti
 
       # --package-owned writes the signed helper into
-      # build/macos/ErgoptiPlus.app and compiles the native module against the
+      # build/macos/Ergoptia.app and compiles the native module against the
       # Lua headers of build/macos/luasocket-build, so it needs that app layout
       # first. This app is a build scaffold, never published: it is signed ad
       # hoc (no certificate secret reaches this step) and carries a throwaway
@@ -161,11 +161,11 @@ jobs:
           SPARKLE_PUBLIC_KEY="$(head -c 32 /dev/urandom | base64)"
           export SPARKLE_PUBLIC_KEY
           bash tools/build/build_macos_app.sh
-          test -d build/macos/ErgoptiPlus.app/Contents/Resources
+          test -d build/macos/Ergoptia.app/Contents/Resources
           test -f build/macos/luasocket-build/lua.tar.gz
           # The app build now ships its own installed source module; the
           # packaging stages the validated one there and refuses an existing file.
-          rm build/macos/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so
+          rm build/macos/Ergoptia.app/Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so
 
       # The runtime is signed with the stable self-signed identity the
       # application uses, so the capture requirement pinned in the manifest
@@ -246,9 +246,9 @@ jobs:
         run: |
           set -euo pipefail
           signed="$RUNTIME_OWNER/production_runtime_package"
-          helper="$signed/ErgoptiPlus-Runtime-Installer.app"
+          helper="$signed/Ergoptia-Runtime-Installer.app"
           sealed="$helper/Contents/Resources/OwnedRuntime"
-          for product in "$helper" "$sealed/ErgoptiPlus-Remap-Core.app" "$sealed/ErgoptiPlus-Remap-Console.app" "$sealed/bin/ergoptiplus_remap_cli"; do
+          for product in "$helper" "$sealed/Ergoptia-Remap-Core.app" "$sealed/Ergoptia-Remap-Console.app" "$sealed/bin/ergoptia_remap_cli"; do
             codesign --verify --strict --verbose=2 "$product"
             codesign -d -r- "$product" 2>&1 | sed -n 's/^designated => /designated => /p'
           done
@@ -326,6 +326,6 @@ jobs:
         working-directory: ergopti
         run: |
           set -euo pipefail
-          archive="$(find "$RUNNER_TEMP/runtime-artifact" -maxdepth 1 -name 'ErgoptiPlus-Remap-Runtime-*.tar.gz' -print)"
+          archive="$(find "$RUNNER_TEMP/runtime-artifact" -maxdepth 1 -name 'Ergoptia-Remap-Runtime-*.tar.gz' -print)"
           [ "$(printf '%s\n' "$archive" | grep -c .)" = 1 ] || { echo "::error::expected one artifact archive, got: $archive"; exit 1; }
           bash tools/build/owned_runtime_install_acceptance.sh "$archive"

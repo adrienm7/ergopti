@@ -122,7 +122,7 @@ class SealedCatalogues(unittest.TestCase):
 
     def archive(self, format, *, payload=None, records=1, link=False):
         payload = self.expected if payload is None else payload
-        path = self.root / ("ErgoptiPlus.app." + format)
+        path = self.root / ("Ergoptia.app." + format)
         if format == "zip":
             with zipfile.ZipFile(path, "w") as archive:
                 for _ in range(records):
@@ -253,12 +253,12 @@ class PublicationAdmission(unittest.TestCase):
     def seal(self):
         encoded = (json.dumps(self.catalogue, sort_keys=True) + "\n").encode()
         (self.assets / PUBLICATION.CATALOGUE).write_bytes(encoded)
-        with zipfile.ZipFile(self.assets / "ErgoptiPlus.app.zip", "w") as archive:
+        with zipfile.ZipFile(self.assets / "Ergoptia.app.zip", "w") as archive:
             info = zipfile.ZipInfo(PUBLICATION.BUNDLE_CATALOGUE)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, encoded)
-        with tarfile.open(self.assets / "ErgoptiPlus.app.tar.xz", "w:xz") as archive:
+        with tarfile.open(self.assets / "Ergoptia.app.tar.xz", "w:xz") as archive:
             info = tarfile.TarInfo(PUBLICATION.BUNDLE_CATALOGUE)
             info.size = len(encoded)
             archive.addfile(info, io.BytesIO(encoded))

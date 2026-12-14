@@ -25,9 +25,9 @@ local DIGEST = string.rep("ab", 32)
 local function pin()
 	return {
 		version = "16.3.0-ergopti.1",
-		file_name = "ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.1.tar.gz",
+		file_name = "Ergoptia-Remap-Runtime-16.3.0-ergopti.1.tar.gz",
 		source_url = "https://github.com/adrienm7/ergopti/releases/download/remap-runtime-v16.3.0-ergopti.1/"
-			.. "ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.1.tar.gz",
+			.. "Ergoptia-Remap-Runtime-16.3.0-ergopti.1.tar.gz",
 		sha256 = DIGEST,
 		size = 4096,
 	}
@@ -43,7 +43,7 @@ local function fake(overrides)
 	package.loaded["keyboard.adapters.runtime.artifact_fetch"] = nil
 	local Fetch = require("keyboard.adapters.runtime.artifact_fetch")
 	local world = { commands = {}, files = {} }
-	local helper = "ErgoptiPlus-Runtime-Installer.app/"
+	local helper = "Ergoptia-Runtime-Installer.app/"
 	local listing_names = table.concat({ helper, helper .. "Contents/", Fetch.PRODUCTS[1], Fetch.PRODUCTS[2],
 		Fetch.PRODUCTS[3], Fetch.PRODUCTS[4] }, "\n") .. "\n"
 	local listing_verbose = "drwxr-xr-x 0 0 0 0 Jan 1 1970 a/\ndrwxr-xr-x 0 0 0 0 Jan 1 1970 a/Contents/\n"
@@ -272,9 +272,9 @@ helpers.describe("owned runtime artifact fetch: named refusals", function()
 	helpers.it("refuses an archive holding a link before extracting it", function()
 		local fetcher, world = fake({ tar = function(args)
 			if args[1] == "-tvzf" then
-				return 0, "lrwxr-xr-x 0 0 0 0 Jan 1 1970 ErgoptiPlus-Runtime-Installer.app/x -> /etc\n"
+				return 0, "lrwxr-xr-x 0 0 0 0 Jan 1 1970 Ergoptia-Runtime-Installer.app/x -> /etc\n"
 			end
-			return 0, "ErgoptiPlus-Runtime-Installer.app/x\n"
+			return 0, "Ergoptia-Runtime-Installer.app/x\n"
 		end })
 		local result = ensure(fetcher, pin())
 		helpers.assert_eq(result.value, "artifact_members_refused")
@@ -369,12 +369,12 @@ helpers.describe("owned runtime artifact fetch: then always that one", function(
 
 	helpers.it("judges a listing closed only with every product under the helper bundle", function()
 		local _, _, Fetch = fake()
-		local helper = "ErgoptiPlus-Runtime-Installer.app/"
+		local helper = "Ergoptia-Runtime-Installer.app/"
 		helpers.assert_eq((Fetch.closed_listing("-x\n", "/etc/passwd\n")), false)
 		helpers.assert_eq((Fetch.closed_listing("-x\n", helper .. "../x\n")), false)
 		helpers.assert_eq((Fetch.closed_listing("dx\n", helper .. "\n")), false)
 		-- A sibling whose name only starts like the helper is outside it.
-		helpers.assert_eq((Fetch.closed_listing("-x\n", "ErgoptiPlus-Runtime-Installer.appx/y\n")), false)
+		helpers.assert_eq((Fetch.closed_listing("-x\n", "Ergoptia-Runtime-Installer.appx/y\n")), false)
 		local verbose, names = {}, { helper }
 		verbose[1] = "d"
 		for _, product in ipairs(Fetch.PRODUCTS) do
@@ -384,21 +384,21 @@ helpers.describe("owned runtime artifact fetch: then always that one", function(
 		helpers.assert_true((Fetch.closed_listing(table.concat(verbose, "\n"), table.concat(names, "\n"))))
 		-- The loose Runtime/ tree of the earlier artifact shape is not the runtime.
 		helpers.assert_eq((Fetch.closed_listing("d\n-\n-\n-\n", "Runtime/\n"
-			.. "Runtime/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core\n"
-			.. "Runtime/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console\n"
-			.. "Runtime/bin/ergoptiplus_remap_cli\n")), false)
+			.. "Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core\n"
+			.. "Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console\n"
+			.. "Runtime/bin/ergoptia_remap_cli\n")), false)
 	end)
 
 	helpers.it("names the helper executable and the products it seals", function()
 		local _, _, Fetch = fake()
-		helpers.assert_eq(Fetch.HELPER, "ErgoptiPlus-Runtime-Installer.app")
+		helpers.assert_eq(Fetch.HELPER, "Ergoptia-Runtime-Installer.app")
 		helpers.assert_eq(Fetch.PRODUCTS, {
-			"ErgoptiPlus-Runtime-Installer.app/Contents/MacOS/ErgoptiPlus-Runtime-Installer",
-			"ErgoptiPlus-Runtime-Installer.app/Contents/Resources/OwnedRuntime/ErgoptiPlus-Remap-Core.app/Contents/MacOS/"
-				.. "ErgoptiPlus-Remap-Core",
-			"ErgoptiPlus-Runtime-Installer.app/Contents/Resources/OwnedRuntime/ErgoptiPlus-Remap-Console.app/Contents/MacOS/"
-				.. "ErgoptiPlus-Remap-Console",
-			"ErgoptiPlus-Runtime-Installer.app/Contents/Resources/OwnedRuntime/bin/ergoptiplus_remap_cli",
+			"Ergoptia-Runtime-Installer.app/Contents/MacOS/Ergoptia-Runtime-Installer",
+			"Ergoptia-Runtime-Installer.app/Contents/Resources/OwnedRuntime/Ergoptia-Remap-Core.app/Contents/MacOS/"
+				.. "Ergoptia-Remap-Core",
+			"Ergoptia-Runtime-Installer.app/Contents/Resources/OwnedRuntime/Ergoptia-Remap-Console.app/Contents/MacOS/"
+				.. "Ergoptia-Remap-Console",
+			"Ergoptia-Runtime-Installer.app/Contents/Resources/OwnedRuntime/bin/ergoptia_remap_cli",
 		})
 	end)
 end)

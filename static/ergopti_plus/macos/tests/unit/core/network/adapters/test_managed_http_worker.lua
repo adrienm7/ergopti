@@ -14,7 +14,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local LAUNCHER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 local OUTPUT = "/tmp/lua_worker_output"
 
 local function frame(tag, payload)

@@ -7,7 +7,7 @@
 		"executable_sha256": "93eb7822bc742fa607bcbd74d8b3d5f0a4cadfac2b7cf18b7ce5dfde24ae2501",
 		"architectures": ["arm64"],
 		"sources": {
-			"static/ergopti_plus/macos/launcher/ErgoptiPlus.entitlements": "cf524985728773d68b86dbea451272d4b62f06feec23180680c8def77ba032d2",
+			"static/ergopti_plus/macos/launcher/Ergoptia.entitlements": "cf524985728773d68b86dbea451272d4b62f06feec23180680c8def77ba032d2",
 			"static/ergopti_plus/macos/launcher/Package.swift": "c7eaf90b391643010effe78d3fba40926631fcb6bcd5233f308429fa0afbf505",
 			"static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/CPOSIXCompatibility.c": "884d6ff39c5ff6ed70e4c0a724755aed88b6a46d3681b4f71f19c359b6fce381",
 			"static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h": "8bd1cc8845812d19892b90a0524b475f8717d328dbb778f3b1e397ff8fdfdad1",
@@ -21,7 +21,7 @@
 			"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift": "a2ed17826d7aea027d5fece27e5c58d45211d023fe74d0a70ac839a1e8c5e148",
 			"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift": "2edb3198c00517a10988d17161ac17d4e0e1c4aace655ae317cc1e85921fca1e",
 			"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift": "b2ceee5bc90800fb8b3efad9f2c2af60a4478fecb51d73ac2b530bab2396d559",
-			"static/ergopti_plus/macos/launcher/com.ergoptiplus.remap-guardian.plist": "873f8b310db98db7882629e1d5b616335f4d3445109e9b91e0dd1041f07e9962"
+			"static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist": "873f8b310db98db7882629e1d5b616335f4d3445109e9b91e0dd1041f07e9962"
 		},
 		"archive_sha256": "3468cb02bee2388e859750499d804eb64a63d977ed680dc62d3609212f06dc72",
 		"archive_bytes": 1245135,

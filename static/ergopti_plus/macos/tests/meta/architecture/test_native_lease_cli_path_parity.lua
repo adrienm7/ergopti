@@ -75,7 +75,7 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 		-- their own, so the Swift allowlist is the only second spelling.
 		local _, spawns = controller:gsub("KePaths%.CLI", "")
 		helpers.assert_eq(spawns, 2, "the worker and the revoker are the only lease CLI consumers")
-		helpers.assert_true(controller:find("ergoptiplus_remap_cli", 1, true) == nil)
+		helpers.assert_true(controller:find("ergoptia_remap_cli", 1, true) == nil)
 		helpers.assert_eq(paths.CLI, paths.OWNED.CLI)
 		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
 	end)

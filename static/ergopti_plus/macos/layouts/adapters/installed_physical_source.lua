@@ -68,7 +68,7 @@ M.ACQUIRE_REASONS = {
 	allocation = "the native owner's Lua handle could not be allocated",
 }
 
-local LAUNCHER_SUFFIX = "/Contents/MacOS/ErgoptiPlus"
+local LAUNCHER_SUFFIX = "/Contents/MacOS/Ergoptia"
 
 --- Every native owner a port of this Lua VM holds, for the VM's final shutdown.
 local live_owners = setmetatable({}, { __mode = "k" })
@@ -84,7 +84,7 @@ local live_owners = setmetatable({}, { __mode = "k" })
 -- =============================
 
 --- Derives the bundle's native module path from the bundle-bound launcher path.
---- @param launcher string Absolute launcher path ending in Contents/MacOS/ErgoptiPlus.
+--- @param launcher string Absolute launcher path ending in Contents/MacOS/Ergoptia.
 --- @return string|nil path Module path.
 --- @return string|nil reason Stable refusal text.
 function M.module_path(launcher)

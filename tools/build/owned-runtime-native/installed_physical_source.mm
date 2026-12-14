@@ -30,8 +30,8 @@ constexpr const char *generation_key = "ergopti.installed_source.vm_generation";
 // A capture child an earlier VM left has had SIGTERM and stdin EOF; past this
 // grace it ignored both and only its exact, identity-checked process is killed.
 constexpr uint64_t orphan_kill_grace_ns = 5ull * 1000ull * 1000ull * 1000ull;
-NSString *const app_identifier = @"com.ergoptiplus.app";
-NSString *const module_identifier = @"com.ergoptiplus.app.installed-physical-source";
+NSString *const app_identifier = @"fr.ergopti.ergoptia";
+NSString *const module_identifier = @"fr.ergopti.ergoptia.installed-physical-source";
 
 NSData *signed_leaf(SecStaticCodeRef code, NSString *identifier) {
   const auto role = ergoptiplus::installed_publisher::closed_role(identifier.UTF8String);
@@ -143,7 +143,7 @@ bool nonblocking(int descriptor) {
   auto publisher = ergoptiplus::installed_publisher::owner::acquire();
   if (!publisher) return nil;
   NSBundle *embedded = [NSBundle mainBundle];
-  if (![embedded.bundleIdentifier isEqualToString:@"com.ergoptiplus.app.hammerspoon"]) return nil;
+  if (![embedded.bundleIdentifier isEqualToString:@"fr.ergopti.ergoptia.hammerspoon"]) return nil;
   NSString *suffix = @"/Contents/Frameworks/Hammerspoon.app";
   NSString *embeddedPath = embedded.bundlePath;
   if (![embeddedPath hasSuffix:suffix]) return nil;

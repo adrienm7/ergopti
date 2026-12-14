@@ -45,14 +45,14 @@ PRODUCTS = (
     (
         "core",
         "src/apps/CoreService",
-        "build/Release/ErgoptiPlus-Remap-Core.app/Contents/MacOS/ErgoptiPlus-Remap-Core",
+        "build/Release/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
     ),
     (
         "console",
         "src/apps/ConsoleUserServer",
-        "build/Release/ErgoptiPlus-Remap-Console.app/Contents/MacOS/ErgoptiPlus-Remap-Console",
+        "build/Release/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
     ),
-    ("cli", "src/bin/cli", "build/Release/ergoptiplus_remap_cli"),
+    ("cli", "src/bin/cli", "build/Release/ergoptia_remap_cli"),
 )
 
 
@@ -279,8 +279,8 @@ class PreparationControls(unittest.TestCase):
 
         data = plistlib.dumps(
             {
-                "CFBundleIdentifier": "com.ergoptiplus.remap.console",
-                "CFBundleExecutable": "ErgoptiPlus-Remap-Console",
+                "CFBundleIdentifier": "fr.ergopti.remap.console",
+                "CFBundleExecutable": "Ergoptia-Remap-Console",
             }
         )
         SUBJECT.validate_plist(data, "console")
@@ -294,7 +294,7 @@ class PreparationControls(unittest.TestCase):
         data = plistlib.dumps(
             {
                 "CFBundleIdentifier": "org.pqrs.Karabiner-Core-Service",
-                "CFBundleExecutable": "ErgoptiPlus-Remap-Core",
+                "CFBundleExecutable": "Ergoptia-Remap-Core",
             }
         )
         self.refusal("product_identity", lambda: SUBJECT.validate_plist(data, "core"))

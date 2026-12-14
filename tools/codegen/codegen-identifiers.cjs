@@ -12,7 +12,7 @@
  * macOS, Linux and Windows collectors share (tools/dev/collect-*-field-report).
  *
  * WHY THIS EXISTS:
- * The parity audit (K4, K9) counted the `ErgoptiPlus.app` name 459 times, the
+ * The parity audit (K4, K9) counted the `Ergoptia.app` name 459 times, the
  * launcher bundle id 49 times and the Hugging Face host 388 times. A rename or
  * a mirror switch had no single place to start from. The generated file is
  * committed so no driver parses JSON for a constant.
@@ -50,6 +50,7 @@ const GROUPS = [
 	'field_report',
 	'bytecode_package',
 	'macos_notifications',
+	'macos_former',
 	'linux_stage',
 	'hotstring_template',
 	'linux_launchers',
@@ -87,8 +88,10 @@ const LUA_ONLY_GROUPS = new Set([
 	'locales'
 ]);
 // Groups the macOS launcher and its Lua runtime share reach Lua and Swift only:
-// the launcher's quit request to its embedded runtime (MLC-002).
-const MACOS_ONLY_GROUPS = new Set(['macos_notifications']);
+// the launcher's quit request to its embedded runtime (MLC-002), and the names
+// the builds before the Ergoptia rename (v1.2.0) installed, which the first
+// start renames and the first runtime install retires.
+const MACOS_ONLY_GROUPS = new Set(['macos_notifications', 'macos_former']);
 // The files the Windows build puts in windows/vendor and the AutoHotkey driver
 // runs from there (the layout editor's Lua export host) reach AutoHotkey only;
 // Node tools read this file directly.
@@ -251,7 +254,8 @@ const SWIFT_ENUM = {
 	hosts: 'Hosts',
 	dev_source: 'DevSource',
 	field_report: 'FieldReport',
-	macos_notifications: 'MacosNotifications'
+	macos_notifications: 'MacosNotifications',
+	macos_former: 'MacosFormer'
 };
 for (const group of SWIFT_GROUPS)
 	if (!SWIFT_ENUM[group]) fail(`group "${group}" has no Swift enum name.`);

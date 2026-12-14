@@ -734,23 +734,23 @@ end
 -- ============================================
 
 --- Builds the environment the Swift launcher exports to the embedded runtime.
---- @param app_root string Directory holding ErgoptiPlus.app.
+--- @param app_root string Directory holding Ergoptia.app.
 --- @param home string The private HOME.
 --- @return table env
 function M.launcher_environment(app_root, home)
-	local bundle = app_root .. "/ErgoptiPlus.app"
+	local bundle = app_root .. "/Ergoptia.app"
 	local AppDirs = require("core.fs.engine.app_dirs")
 	local logs = home .. "/" .. AppDirs.macos.relative
 	return {
 		ERGOPTI_KEYBOARD_GEOMETRY_V1 = require("tests.support.layouts.keyboard_geometry").launcher_value(),
 		ERGOPTI_LAUNCHER_PID = "4242",
-		ERGOPTI_LAUNCHER_BUNDLE_ID = "com.ergoptiplus.app",
+		ERGOPTI_LAUNCHER_BUNDLE_ID = "fr.ergopti.ergoptia",
 		ERGOPTI_LOG_PORT = "49321",
 		ERGOPTI_LOG_TOKEN = string.rep("e2e-token-", 5),
 		ERGOPTI_LAUNCHER_VERSION = "0.0.0-e2e",
 		ERGOPTI_CONFIG_DIR = bundle .. "/Contents/Resources/static/ergopti_plus/macos",
 		ERGOPTI_PATHS_FILE = home .. "/" .. AppDirs.config.macos_paths_file,
-		ERGOPTI_LAUNCHER_EXECUTABLE = bundle .. "/Contents/MacOS/ErgoptiPlus",
+		ERGOPTI_LAUNCHER_EXECUTABLE = bundle .. "/Contents/MacOS/Ergoptia",
 		ERGOPTI_REMAP_GUARDIAN_STATUS = "ready",
 		ERGOPTI_LAUNCHER_DEVICE = "16777233",
 		ERGOPTI_LAUNCHER_INODE = "424242",
@@ -1265,7 +1265,7 @@ end
 --- @param hs table The hs stub.
 --- @param options table { app_root, machine_root, shipped_optional }
 local function install_file_system(hs, options)
-	local bundle = options.app_root .. "/ErgoptiPlus.app"
+	local bundle = options.app_root .. "/Ergoptia.app"
 	local prefix = bundle .. "/"
 	local shipped_optional = options.shipped_optional or {}
 	local function inside(path)
@@ -1368,7 +1368,7 @@ function M.install(hs, options)
 	-- This headless world models an empty SQLite database, including the native
 	-- backup/revision protocol used by first-run aggregate recovery.
 	require("tests.e2e.boot.empty_sqlite").install(hs,
-		options.app_root .. "/ErgoptiPlus.app/Contents/Resources/static/ergopti_plus/_shared")
+		options.app_root .. "/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared")
 	hs.configdir = env.ERGOPTI_CONFIG_DIR
 	local real_exit = os.exit
 	os.exit = function(code)

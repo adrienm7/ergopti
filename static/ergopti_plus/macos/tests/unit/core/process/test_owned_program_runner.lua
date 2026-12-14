@@ -5,7 +5,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local DIGEST = string.rep("a", 64)
 local SOURCE = { source_path = "/private/config.toml", source_sha256 = DIGEST }
-local HELPER = "/Applications/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus"
+local HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 local function with_runner(body, options)
 	options = options or {}

@@ -152,7 +152,7 @@ helpers.describe("native task environment: launcher authority never reaches chil
 		local factory, state = make_task_factory(true)
 		local runner = helpers.load_with_stubs("core.process.adapters.shell_runner", { task = { new = factory } })
 		local environment = {
-			ERGOPTI_LAUNCHER_EXECUTABLE = "/cache/ErgoptiPlus.app/Contents/MacOS/ErgoptiPlus",
+			ERGOPTI_LAUNCHER_EXECUTABLE = "/cache/Ergoptia.app/Contents/MacOS/Ergoptia",
 			ERGOPTI_LAUNCHER_DEVICE = "17",
 			ERGOPTI_LAUNCHER_INODE = "9007199254740993",
 		}

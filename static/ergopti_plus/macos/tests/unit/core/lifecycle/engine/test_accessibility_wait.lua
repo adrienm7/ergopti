@@ -28,7 +28,7 @@ local function harness(overrides)
 	h.permission = {
 		is_trusted = function() return h.trusted end,
 		request_prompt = function() event("prompt"); return true end,
-		bundle_id = function() return "com.ergoptiplus.app.hammerspoon" end,
+		bundle_id = function() return "fr.ergopti.ergoptia.hammerspoon" end,
 		reset_grant = function(bundle_id, on_done)
 			event("reset:" .. bundle_id)
 			h.reset_done = on_done
@@ -119,7 +119,7 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		helpers.assert_eq(h.wait.start(h.opts), true)
 		helpers.assert_eq(h.index("prompt"), nil, "no prompt before the stale entry is cleared")
 		h.reset_done(true)
-		local reset_at = h.index("reset:com.ergoptiplus.app.hammerspoon")
+		local reset_at = h.index("reset:fr.ergopti.ergoptia.hammerspoon")
 		helpers.assert_true(reset_at ~= nil and reset_at < h.index("prompt")
 			and h.index("prompt") < h.index("settings"), table.concat(h.events, ","))
 		helpers.assert_eq(h.remembered, "0.0.0-dev.162:16777230:4242", "the reset is remembered by install")
@@ -270,11 +270,11 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		h.ticks()
 		helpers.assert_nil(h.index("trusted"), "the probe can still lead to a reset that revokes trust")
 		h.trusted = false
-		h.copies_done({ "/Applications/ErgoptiPlus.app", "/Users/me/build/macos/ErgoptiPlus.app" })
+		h.copies_done({ "/Applications/Ergoptia.app", "/Users/me/build/macos/Ergoptia.app" })
 		helpers.assert_eq(h.reset_done, nil, "resetting erased the switch the other copy holds, at every reload")
 		helpers.assert_eq(h.remembered, nil)
 		helpers.assert_true(h.index("prompt") ~= nil and h.index("settings") ~= nil, table.concat(h.events, ","))
-		helpers.assert_true(h.index("guide:/Applications/ErgoptiPlus.app,/Users/me/build/macos/ErgoptiPlus.app") ~= nil,
+		helpers.assert_true(h.index("guide:/Applications/Ergoptia.app,/Users/me/build/macos/Ergoptia.app") ~= nil,
 			table.concat(h.events, ","))
 		h.reopen()
 		helpers.assert_eq(count_prefix(h, "guide:/"), 2, "reopening ErgoptiPlus shows the copies again")
@@ -306,7 +306,7 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		h.copies_pending = true
 		h.opts.show_guide = function() error("WebKit unavailable") end
 		h.wait.start(h.opts)
-		h.copies_done({ "/Applications/ErgoptiPlus.app" })
+		h.copies_done({ "/Applications/Ergoptia.app" })
 		helpers.assert_true(h.index("prompt") ~= nil and h.index("settings") ~= nil)
 		h.trusted = true
 		h.ticks()
@@ -320,7 +320,7 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		h.wait.start(h.opts)
 		h.ticks()
 		helpers.assert_true(h.index("timeout:1") ~= nil, table.concat(h.events, ","))
-		h.copies_done({ "/Applications/ErgoptiPlus.app" })
+		h.copies_done({ "/Applications/Ergoptia.app" })
 		helpers.assert_nil(h.index("prompt"), "a finished wait prompts nothing")
 		helpers.assert_eq(h.reset_done, nil)
 	end)
