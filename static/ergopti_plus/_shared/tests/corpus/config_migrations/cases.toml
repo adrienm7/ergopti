@@ -44,6 +44,7 @@ cases = [
 	"invalid_version_refused",
 	"newer_version_refused",
 	"op_delete",
+	"op_delete_when",
 	"op_copy_if_absent",
 	"op_map_value",
 	"op_merge_into",

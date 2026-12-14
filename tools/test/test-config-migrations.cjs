@@ -256,6 +256,11 @@ function validateOp(op, where) {
 		!(typeof op.file === 'string' && COMPANION_FILE.test(op.file))
 	)
 		fail(where, 'import_companion names its file bare, as name.toml');
+	if (op.op === 'delete_when') {
+		if (!isScalar(op.when_value)) fail(where, 'delete_when compares a scalar when_value');
+		if (typeof op.when_key !== 'string' || !BARE.test(op.when_key) || op.when_key === op.key)
+			fail(where, 'delete_when needs a bare when_key other than its key');
+	}
 	if (op.op === 'set_if_absent') {
 		const value = op.value;
 		const ok = isScalar(value) || (Array.isArray(value) && value.every(isScalar));
@@ -712,6 +717,16 @@ function applyOp(model, op, context) {
 			}
 			break;
 		}
+		case 'delete_when': {
+			// A retired switch decides whether the value beside it survives.
+			const values = model.get(op.section);
+			if (!values || !values.has(op.key) || !values.has(op.when_key)) break;
+			const witness = values.get(op.when_key);
+			if (!isScalar(witness) || !sameValue(op.when_value, witness)) break;
+			values.delete(op.key);
+			dropIfEmpty(model, op.section);
+			break;
+		}
 		case 'import_companion': {
 			// Values the driver kept in another file of its folder are copied
 			// where config.toml holds none; the companion itself is not changed.
@@ -818,7 +833,13 @@ const migrationContext = { modifier_chords: modifierChords, assignable_actions: 
 // path: an inline table on the way to one becomes headers before the steps run
 // (_shared/settings/engine/migration/respell.lua, migrate_respell.ahk), as
 // flatten() reads it here.
-const RESPELLED_SOURCE_OPS = new Set(['rename', 'copy_if_absent', 'delete', 'map_value']);
+const RESPELLED_SOURCE_OPS = new Set([
+	'rename',
+	'copy_if_absent',
+	'delete',
+	'delete_when',
+	'map_value'
+]);
 
 // Inline tables remain opaque at a closed opcode source. Every unrelated inline
 // record keeps the guard.

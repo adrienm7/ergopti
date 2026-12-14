@@ -84,6 +84,10 @@
 #   { op = "delete", section, key? }
 #       Deletes one key, or without ``key`` a section and every section
 #       below it.
+#   { op = "delete_when", section, key, when_key, when_value }
+#       Deletes one key while the scalar when_key of the same section equals
+#       when_value (same type). An absent key or witness is a no-op, so a step
+#       that later deletes the witness replays as a no-op.
 #   { op = "set_if_absent", section, key, value }
 #       Writes a value only where the key is absent (freezes an old default
 #       before the default changes).
@@ -103,7 +107,7 @@
 # replaying a step on its own output changes nothing.
 #
 # Hand-edited spellings. Before the steps run, a table that rename,
-# copy_if_absent, delete, map_value or set_if_absent names (section or
+# copy_if_absent, delete, delete_when, map_value or set_if_absent names (section or
 # to_section) and that the file spells with dotted keys or quoted segments, or
 # as an inline table on the way to a section one of the first four reads, is
 # rewritten as plain headers, its values unchanged and the rewrite proven to

@@ -14,7 +14,7 @@
 ; 1. Data-only steps, read at runtime with the driver's own TOML reader. A
 ;    step is a list of ops from a closed set (rename, rename_prefix,
 ;    move_section, merge_into, map_value, wrap_value, encode_value, delete,
-;    set_if_absent, import_companion)
+;    delete_when, set_if_absent, import_companion)
 ;    and this file holds their only Windows semantics. The corpus under _shared/tests/corpus/config_migrations is
 ;    replayed here, by the Lua engine and by the JS reference, so the three
 ;    cannot drift; _shared/tests/corpus/config_migration_registries pins which
@@ -162,6 +162,12 @@ _ConfigMigrateValidateOp(Op, Where) {
 					|| !_ConfigMigrateIsScalar(Pair["from"]) || !_ConfigMigrateIsScalar(Pair["to"])
 				throw Error(Where . ": each map entry is { from, to } with scalar values")
 		}
+	}
+	if (Op["op"] == "delete_when") {
+		if !_ConfigMigrateIsScalar(Op["when_value"])
+			throw Error(Where . ": delete_when compares a scalar when_value")
+		if !_ConfigMigrateIsBareKey(Op["when_key"]) || Op["when_key"] == Op["key"]
+			throw Error(Where . ": delete_when needs a bare when_key other than its key")
 	}
 	; A companion is named bare: the driver resolves its path, never the registry.
 	if (Op["op"] == "import_companion") && !((Op["file"] is String) && RegExMatch(Op["file"], "^[A-Za-z0-9_-]+\.toml$"))
@@ -684,6 +690,15 @@ _ConfigMigrateApplyOp(Model, Op, Context := 0) {
 					Model[Section].Delete(Op["key"])
 				_ConfigMigrateDropIfEmpty(Model, Section)
 			}
+		case "delete_when":
+			; A retired switch decides whether the value beside it survives.
+			if !Model.Has(Section) || !Model[Section].Has(Op["key"]) || !Model[Section].Has(Op["when_key"])
+				return
+			Witness := Model[Section][Op["when_key"]]
+			if !_ConfigMigrateIsScalar(Witness) || !ConfigMigrateSameValue(Op["when_value"], Witness)
+				return
+			Model[Section].Delete(Op["key"])
+			_ConfigMigrateDropIfEmpty(Model, Section)
 		case "set_if_absent":
 			if !Model.Has(Section)
 				Model[Section] := Map()

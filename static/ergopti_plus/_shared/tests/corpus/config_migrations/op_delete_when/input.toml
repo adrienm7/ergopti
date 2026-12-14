@@ -1,0 +1,16 @@
+# _shared/tests/corpus/config_migrations/op_delete_when/input.toml
+
+[shortcuts.a_grave]
+letter = "v"
+
+[shortcuts.e_acute]
+enabled = false
+letter = "c"
+
+[shortcuts.e_circ]
+enabled = true
+letter = "x"
+
+[shortcuts.e_grave]
+enabled = 0
+letter = "z"
