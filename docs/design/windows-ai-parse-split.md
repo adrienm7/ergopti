@@ -172,68 +172,14 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    settles the selection 1.5 s after its tray is published and after every
    committed AI setting; the variant reloads into the full graph when the
    configuration or a stale snapshot no longer allows it.
-6. **The compiled variant.** `ErgoptiPlus.exe` keeps the full graph; a second
-   exe, `ErgoptiPlus_ai_off.exe` (`app.exe_ai_off`), compiles the entry with
-   `ai/graph_off.ahk`, and the launch picks one from the same two switches.
-   - **6a, done:** `tools/build/build-ai-off-entry.cjs` derives that entry
-     (`test-ai-off-entry.cjs` pins the one-line swap and parses it);
-     `ci-windows.yml` compiles both, checks both version resources and both
-     antivirus surfaces (same policy: same bundle, a subset of the script),
-     uploads the second exe in `assets-windows` and smokes it in the launch
-     job (receipt, clean exit, no error, the off port's boot line). It is not
-     a release asset yet.
-   - **6b, done:** `AiOffVariant_LaunchExe` names the exe of every
-     successor: the off exe when the configuration wants it, a snapshot
-     serves the start and `ErgoptiPlus_ai_off.exe` stands beside the full exe
-     with the same file version; the full exe otherwise. The reload
-     successor, the off exe's switches (a reload) and the login shortcut
-     (`StartAtLoginFollowSelection`, retargeted under its own name so Startup
-     Apps keeps its approval) run it. The compiled snapshot lives in the
-     LocalAppData cache and records the full exe's path, which a download may
-     have renamed. A compiled driver's hidden window is titled with its exe's
-     path, and `/restart` or `#SingleInstance` close only the instance titled
-     with their own exe (checked on 2.0.26 with two compiled copies): the off
-     exe carries the full exe's title from its boot, so starting the full exe
-     replaces it, and a reload into the other exe lends that exe's title just
-     before the launch, given back on a refusal. The updater replaces and
-     relaunches the full exe even from the off exe; a new version's first
-     start runs the full graph, since the off exe's version differs until 6c
-     ships both. The bundle sweep counts either image as a live owner (same
-     bundle folder and stamp). Workers re-run the running exe, which holds
-     their code. Left: the registry cache's identity hashes the running exe,
-     so it is rebuilt once at each switch between the exes.
-   - **6c, signing, release and uninstall: done** (`0ae8bee00e`, 2026-12-13).
-     The SignPath configuration (`ergoptiplus-exe`, to paste again in
-     SignPath: it now names both exes) and the PFX branch sign and verify
-     both; `release-sign` writes `ErgoptiPlus_ai_off.exe.sig`; the unsigned
-     stable receipt (schema 2) binds both digests. The release requires both
-     exes and both signatures and lists the AI-off exe in the notes. The
-     uninstaller names the other exe of the pair (`UninstallTwinExecutable`),
-     hashes it at confirmation, and the worker refuses a changed twin before
-     authorization, then recycles it with its login shortcuts after the
-     running exe.
-   - **6c, updater: done.** `_Updater_NewTwinPlan` finds
-     `Identifiers.App.EXE_AI_OFF` with `_Updater_FindAsset` and
-     `AssetSignature_AllowsInstall` like the full exe; the parent allocates it
-     as a third staged file (`NewTwin`, `STAGED_TWIN_ID`), and the staging
-     worker downloads and verifies it last, through a private capture. The swap
-     worker (`-TwinExe`, `-NewTwin`, `-TwinSha256`) checks its digest again,
-     replaces the twin with a `.bak` just after the full exe, and its rollback
-     restores the twin from that `.bak`. A twin that is missing from the
-     release, refused, or fails its download or digest never fails the update:
-     the stale twin is retired and the full exe runs alone. A feed release
-     skips the twin (it would need a second verifying download in the driver
-     thread). Left: a twin download still shares the transfer's absolute
-     deadline, so a deadline reached during it fails the whole update.
-   - **6d:** the field point `ai_off_exe_pair` (TODO-tests-windows.md) checks
-     a release's two exes by hand; the field run drives a source run and has
-     no compiled pair, and the launch job of `ci-windows.yml` boots the AI-off
-     exe on every run. The live check `ai-off-variant-switch-on-compiled`
-     compiles the private copy into the pair with the local Ahk2Exe (a session
-     started with `compiled`): the full exe records the snapshot with its path,
-     the AI-off exe boots the off graph (both checked on 2026-12-13 beside the
-     maintainer's driver), and its switch must reload into the full exe, which
-     needs a desktop with no other driver.
+6. **The compiled variant: dropped** (maintainer decision of 2026-12-14).
+   A second exe without the AI runtime was built, signed, released, updated
+   and uninstalled beside `ErgoptiPlus.exe` on 2026-12-13, then removed: the
+   release ships one exe, which always loads the full graph. Release users
+   keep the full parse; the off variant serves source runs. Reverted with it:
+   the AI-off entry builder, its CI build and smoke, the compiled launch
+   selection, the twin in the updater and uninstaller, its signing and
+   release assets, and the compiled live check.
 
 7. **Measure** live reloads with the AI off, before and after, interleaved.
    First figures, 2026-12-13, the maintainer's configuration on his PC
@@ -243,11 +189,10 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    paired median. The live driver's reloads (one full boot selects the
    variant, the next one loads it) are still to be timed.
 
-**Resume here:** run `ai-off-variant-switch-on-compiled` and its source twin
-with no other driver on the desktop
-(`node tools/maintainer/windows-live-checks.cjs --only ai-off-variant-switch-on,ai-off-variant-switch-on-compiled`),
-then the live reload timing of step 7: with the AI and the agent mode off on
-the installed driver, run
+**Resume here:** run `ai-off-variant-switch-on` with no other driver on
+the desktop (`node tools/maintainer/windows-live-checks.cjs --only ai-off-variant-switch-on`),
+then the live reload timing of step 7 on a source run: with the AI and the
+agent mode off, run
 `powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1 -NoPush`
 twice in a row (the first reload settles the variant, the second loads it)
 and compare the `driver_reload` durations with a run whose AI is on; for the
@@ -260,7 +205,8 @@ Settled by the maintainer on 2026-12-13
 (`docs/memory/maintainer-decisions.md`): the off variant ships, turning the AI
 on from it reloads (the action gate's "no reload" note changes with step 5),
 the off-state submenus come from the full driver's snapshot, and the release
-ships a second compiled variant.
+ships a second compiled variant. On 2026-12-14 the maintainer reversed the
+last point: the release ships one exe with the full graph (step 6).
 
 ## Next cuts after the AI
 

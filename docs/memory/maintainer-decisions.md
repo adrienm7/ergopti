@@ -17,9 +17,10 @@ Decided by the maintainer on 2026-12-13, from the parse split note
 - In that variant the IA and agent submenus keep their rows, greyed, as macOS
   shows them, rendered from a snapshot the full driver writes; the menu parity
   tests keep covering the full menus.
-- The compiled release ships a second compiled variant without the AI runtime,
-  chosen at launch, so release users get the gain too: the build, release,
-  updater, seal, signing and AV-surface ledgers carry both, on every path.
+- Superseded on 2026-12-14: the compiled release ships one `ErgoptiPlus.exe`,
+  which always holds the full AI graph. The second compiled variant (built,
+  signed, released, updated and uninstalled beside it on 2026-12-13) was
+  removed; the off variant stays for source runs only.
 
 ## A chosen layout without its copy emulates the shipped one; Ollama reasoning off by `think` alone (2026-12-12)
 
