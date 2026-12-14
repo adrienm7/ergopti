@@ -349,9 +349,6 @@ jobs:
       - name: Test shared Versions installation rendering
         run: npm run test:browser:changelog-install
 
-      - name: Test shared layout editor page
-        run: npm run test:browser:layout-editor
-
       - name: Test shared layout optimizer page
         run: npm run test:browser:layout-optimizer
 
@@ -403,9 +400,40 @@ jobs:
         id: site-plan
         run: node tools/ci/site-matrix.cjs plan
 
+  # The layout editor page's walk alone took 14.5 of the 29 minutes the shared
+  # UI job lasted (run 49261451964), the longest stage of the run's critical
+  # path. It runs in a job of its own in the same E2E column, beside the other
+  # shared UI tests, and Build waits for both.
+  common-e2e-studio:
+    name: 'E2E tests (Studio layout editor)'
+    needs: [common-integration]
+    # Pinned like the shared UI job: the locked Playwright (1.58.2) supports
+    # Ubuntu up to 24.04 (tools/test/test-ubuntu-ci-acquisition.cjs).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      # Usually under a minute. The browser download retries three times with
+      # a 10-minute deadline per attempt; this bound ends a run that never
+      # recovers.
+      - name: Install the layout editor browser
+        timeout-minutes: 30
+        run: node tools/ci/install-playwright.cjs chromium
+
+      - name: Test shared layout editor page
+        run: npm run test:browser:layout-editor
+
   common-build:
     name: 'Build'
-    needs: [common-e2e]
+    needs: [common-e2e, common-e2e-studio]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

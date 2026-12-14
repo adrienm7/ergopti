@@ -206,6 +206,8 @@ const LANE_JOB_NAMES = Object.freeze({
 	'shared-validation': ['unit', null],
 	'common-integration': ['integration', null],
 	'common-e2e': ['e2e', 'Shared UI rendering'],
+	// The layout editor walk, beside the other shared UI tests in the E2E column.
+	'common-e2e-studio': ['e2e', 'Studio layout editor'],
 	'common-build': ['build', null],
 	// The accessibility scan's shards of the received site (Install and launch).
 	'common-site-a11y': ['install', null],
@@ -1480,6 +1482,7 @@ const COMMON_MATRIX = '${{ fromJSON(inputs.common_plan).matrix }}';
 // follow ubuntu-latest.
 const COMMON_BROWSER_RUNNERS = new Map([
 	['common-e2e', 'ubuntu-24.04'],
+	['common-e2e-studio', 'ubuntu-24.04'],
 	['common-site-a11y', 'ubuntu-24.04'],
 	['common-testbuild', 'ubuntu-24.04']
 ]);
@@ -1645,7 +1648,11 @@ const LUA_TIMING_RETENTION = [
 ];
 
 /** The jobs of its own stage a lot consumer also needs, authored independently of the roles owner. */
-const SAME_STAGE_NEEDS = Object.freeze({ 'e2e-hs': Object.freeze(['e2e-ollama-build']) });
+const SAME_STAGE_NEEDS = Object.freeze({
+	'e2e-hs': Object.freeze(['e2e-ollama-build']),
+	// Build waits for both shared UI E2E jobs; the site plan comes from the first.
+	'common-build': Object.freeze(['common-e2e-studio'])
+});
 /** Admits only each matrix include and its exact authored stage-plan producer. */
 /** Bind every human-lot output read to its exact adjacent producer and closed field. */
 function lotTransport(source, rel) {
@@ -2481,12 +2488,13 @@ function commonSiteProblems(source) {
 		const build = doc.jobs['common-build'],
 			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'];
+		same(build.needs, ['common-e2e', 'common-e2e-studio'], 'Build after both shared UI E2E jobs');
 		for (const [job, previous, name, timeout] of [
 			[build, 'common-e2e', 'Build', 60],
 			[scan, 'common-build', 'Install and launch', 55],
 			[test, 'common-site-a11y', 'Install and launch', 55]
 		]) {
-			same(job.needs, [previous], 'adjacent production stage');
+			if (job !== build) same(job.needs, [previous], 'adjacent production stage');
 			same(job.name, name, 'actual API stage name');
 			same(
 				job['runs-on'],
@@ -3001,7 +3009,16 @@ function siteDeploymentProblems(source) {
 const SITE_BUILD_REFUSALS = [
 	['missing production build', '  common-build:\n', '  foreign-build:\n'],
 	['missing production testbuild', '  common-testbuild:\n', '  foreign-testbuild:\n'],
-	['crossed Build dependency', '    needs: [common-e2e]\n', '    needs: [common-verdict]\n'],
+	[
+		'crossed Build dependency',
+		'    needs: [common-e2e, common-e2e-studio]\n',
+		'    needs: [common-verdict]\n'
+	],
+	[
+		'Build beside the layout editor walk',
+		'    needs: [common-e2e, common-e2e-studio]\n',
+		'    needs: [common-e2e]\n'
+	],
 	['crossed accessibility dependency', '    needs: [common-build]\n', '    needs: [common-e2e]\n'],
 	[
 		'crossed Testbuild dependency',
@@ -3195,6 +3212,7 @@ function commonProblems(files) {
 	const verdict = byId.get('common-verdict');
 	const integration = byId.get('common-integration');
 	const browser = byId.get('common-e2e');
+	const studioBrowser = byId.get('common-e2e-studio');
 	if (!call || pipeline.field(call.body, 'uses') !== './.github/workflows/ci-common.yml')
 		problems.push('core must call the exact reusable Common workflow');
 	if (
@@ -3222,7 +3240,8 @@ function commonProblems(files) {
 		'common-verdict': ['common-testbuild'],
 		'common-integration': ['shared-validation'],
 		'common-e2e': ['common-integration'],
-		'common-build': ['common-e2e'],
+		'common-e2e-studio': ['common-integration'],
+		'common-build': ['common-e2e', 'common-e2e-studio'],
 		'common-site-a11y': ['common-build'],
 		'common-testbuild': ['common-site-a11y']
 	};
@@ -3390,7 +3409,6 @@ function commonProblems(files) {
 		['Install shared UI browsers', 'node tools/ci/install-playwright.cjs chromium webkit'],
 		['Test shared hotstring editor rendering', 'npm run test:browser:hotstring-editor'],
 		['Test shared Versions installation rendering', 'npm run test:browser:changelog-install'],
-		['Test shared layout editor page', 'npm run test:browser:layout-editor'],
 		['Test shared layout optimizer page', 'npm run test:browser:layout-optimizer'],
 		['Test the Studio keyboard walk', 'npm run test:browser:studio-keyboard'],
 		['Test the Studio undo and redo history', 'npm run test:browser:studio-history'],
@@ -3403,6 +3421,17 @@ function commonProblems(files) {
 		['Test the app windows zoom and reflow', 'npm run test:browser:app-zoom']
 	])
 		exactStep(browser, name, command);
+	// The layout editor walk runs in its own job of the E2E column, once.
+	for (const [name, command] of [
+		['Install the layout editor browser', 'node tools/ci/install-playwright.cjs chromium'],
+		['Test shared layout editor page', 'npm run test:browser:layout-editor']
+	])
+		exactStep(studioBrowser, name, command);
+	if (
+		browser &&
+		pipeline.steps(browser.body).some((step) => step.name === 'Test shared layout editor page')
+	)
+		problems.push('The layout editor walk must run once, in its own E2E job');
 	if (browser) {
 		const steps = pipeline.steps(browser.body);
 		const admission = steps.findIndex((step) => step.name === consumer.step);
@@ -3655,8 +3684,14 @@ for (const [what, file, from, to] of [
 	[
 		'Common E2E skips the integration lots',
 		COMMON_BOX,
-		'    needs: [common-integration]\n',
-		'    needs: [shared-validation]\n'
+		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [common-integration]\n",
+		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n"
+	],
+	[
+		'Common layout editor E2E skips the integration lots',
+		COMMON_BOX,
+		"    name: 'E2E tests (Studio layout editor)'\n    needs: [common-integration]\n",
+		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n"
 	],
 	[
 		'Common Integration drops its suite',

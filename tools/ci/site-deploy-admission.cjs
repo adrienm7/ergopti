@@ -193,7 +193,10 @@ const PRODUCER_CONCLUSIONS = Object.freeze({
 	dev: Object.freeze(['success', 'failure'])
 });
 /** The site tests every published run passed, beside the per-target Build and Install and launch rows. */
-const SITE_TEST_JOBS = Object.freeze(['Common / E2E tests (Shared UI rendering)']);
+const SITE_TEST_JOBS = Object.freeze([
+	'Common / E2E tests (Shared UI rendering)',
+	'Common / E2E tests (Studio layout editor)'
+]);
 
 /**
  * Whether a completed run of this branch may publish, by its whole-run conclusion.

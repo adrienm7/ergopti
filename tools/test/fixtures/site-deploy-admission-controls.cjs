@@ -47,16 +47,18 @@ function fixture(target = 'main') {
 		}))
 	);
 	// The site tests the admission requires besides the per-target rows; no writer marker.
-	jobs.push({
-		id: 250,
-		name: 'Common / E2E tests (Shared UI rendering)',
-		run_id: 123,
-		head_sha: source,
-		run_attempt: 1,
-		status: 'completed',
-		conclusion: 'success',
-		steps: [{ name: 'Set up job', number: 1, status: 'completed', conclusion: 'success' }]
-	});
+	jobs.push(
+		...['Shared UI rendering', 'Studio layout editor'].map((subject, i) => ({
+			id: 250 + i,
+			name: 'Common / E2E tests (' + subject + ')',
+			run_id: 123,
+			head_sha: source,
+			run_attempt: 1,
+			status: 'completed',
+			conclusion: 'success',
+			steps: [{ name: 'Set up job', number: 1, status: 'completed', conclusion: 'success' }]
+		}))
+	);
 	const artifacts = ['common-site-build-', 'common-site-testbuild-'].map((name, i) => ({
 		id: 301 + i,
 		name: name + target,
@@ -1060,6 +1062,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	assert.equal(admittedRed.target, 'dev');
 	assert.deepEqual(lines, [
 		'Site publication gated by run 123 (failure) on: Common / E2E tests (Shared UI rendering) #250, ' +
+			'Common / E2E tests (Studio layout editor) #251, ' +
 			'Common / Build (Stable site) #211, Common / Install and launch (Stable site) #212, ' +
 			'Common / Build (Development site) #201, Common / Install and launch (Development site) #202.'
 	]);
@@ -1077,6 +1080,16 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			/site test job is not successful/
 		],
 		['red dev run without site tests', (m) => m.jobs.splice(4, 1), /missing site test job/],
+		[
+			'red dev run with a failed layout editor walk',
+			(m) => (m.jobs[5].conclusion = 'failure'),
+			/site test job is not successful/
+		],
+		[
+			'red dev run without the layout editor walk',
+			(m) => m.jobs.splice(5, 1),
+			/missing site test job/
+		],
 		[
 			'red dev run with a failed dev Build',
 			(m) => (m.jobs[0].conclusion = 'failure'),
@@ -1113,7 +1126,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	controls++;
 	assert.equal(
 		controls,
-		165,
+		167,
 		'all original controls and both-target writer custody controls execute'
 	);
 	return {

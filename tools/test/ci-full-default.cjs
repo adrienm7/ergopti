@@ -23,6 +23,7 @@ const JOBS = [
 	['.github/workflows/ci-common.yml', 'common-integration', null],
 	['.github/workflows/ci-common.yml', 'common-verdict', 'always()'],
 	['.github/workflows/ci-common.yml', 'common-e2e', null],
+	['.github/workflows/ci-common.yml', 'common-e2e-studio', null],
 	['.github/workflows/ci-common.yml', 'common-build', null],
 	['.github/workflows/ci-common.yml', 'common-site-a11y', null],
 	['.github/workflows/ci-common.yml', 'common-testbuild', null],

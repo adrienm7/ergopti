@@ -478,6 +478,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'shared-validation',
 			'common-integration',
 			'common-e2e',
+			'common-e2e-studio',
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
@@ -593,8 +594,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs - 1, 34);
-	assert.equal(jobs, 35);
+	assert.equal(jobs - 1, 35);
+	assert.equal(jobs, 36);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');
