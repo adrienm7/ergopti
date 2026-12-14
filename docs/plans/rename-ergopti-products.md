@@ -328,18 +328,17 @@ the source of truth still resolves.
 
 ### 3.7 Decided by the maintainer (2026-12-14)
 
-Reopened the same day: the app and layout names are undecided again (option
-under review: layout keeps « Ergopti » / « Ergopti+ », app becomes
-« Ergopti Engine »). Phase 0 proceeds; phases 1 to 4 wait for the names.
+Final names, superseding the naming table in section 1 where they differ:
 
-- **D1:** `fr.ergopti` for every OS.
-- **D3:** « Ergopti FR+ », slug `ergopti_fr_plus`.
-- **D4:** product-named routes, not the recommended role names: `/ergopti/*`
-  for the app, `/ergopti-fr/*` for the layout, `/studio/*` for the editor.
-  Every old route redirects; because `/ergopti/*` changes meaning, the
-  redirect table maps each old layout route to `/ergopti-fr/*` explicitly and
-  a test asserts that no old layout URL lands on an app page.
-- **D2, D5 to D12:** the recommendations above, as written.
+- Layout: **Ergopti** and **Ergopti+**, unchanged. Phase 2 (layout rename)
+  and decisions D3 and D11 no longer apply.
+- Application: **Ergoptia** on every OS, replacing Ergopti+ / ErgoptiPlus.
+- Editor, analyser and installer: **Ergopti Lab**, one tool; URL `/lab`, site
+  menu label « Lab »; the `/studio` routes redirect to `/lab`.
+- D1: `fr.ergopti`. D4 follows from the names: the app pages move to
+  `/ergoptia/*`, the layout keeps its routes, every old app route redirects.
+- D2, D5 (`static/app/`; the layout folder keeps its name), D6 to D10, D12:
+  the recommendations above.
 
 ## 4. Execution phases
 

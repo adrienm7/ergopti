@@ -5,25 +5,24 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
-## Product names: Ergopti, Ergopti Studio, Ergopti FR (2026-12-14)
+## Product names: Ergopti, Ergoptia, Ergopti Lab (2026-12-14)
 
-Status: names reopened on 2026-12-14. A tester proposed keeping « Ergopti »
-(and « Ergopti+ ») for the layout and naming the app « Ergopti Engine », which
-avoids renaming the layout; the maintainer has not chosen yet. Do only phase 0
-(single source, literal ratchet, rename command) until he does; the
-identifier root `fr.ergopti` and « Ergopti Studio » stand either way.
+Decided by the maintainer on 2026-12-14, after a first choice the same day
+(app « Ergopti », layout « Ergopti FR », « Ergopti Studio ») was reopened:
 
-Decided by the maintainer on 2026-12-14: one name per product. « Ergopti »
-names the application (formerly Ergopti+ / ErgoptiPlus), usable with any
-keyboard layout; « Ergopti Studio » names the layout editor and analyser;
-« Ergopti FR » names the keyboard layout, and its Ergopti+ variant becomes
-« Ergopti FR+ ». The rename covers technical identifiers too, under the
-reverse-DNS root `fr.ergopti`; site routes are product-named (`/ergopti/*` app,
-`/ergopti-fr/*` layout, `/studio/*`) with every old route redirected. Phase 0
-of `docs/plans/rename-ergopti-products.md` comes first: one source of truth for
-every product name and identifier, a test refusing stray literals, and a
-one-command rename, so a later rename is a one-line change. The other plan
-decisions (D2, D5 to D12) follow the plan's recommendations.
+- **Ergopti** stays the keyboard layout, with its variant **Ergopti+**; the
+  layout is not renamed.
+- **Ergoptia** names the application on every OS (formerly Ergopti+ /
+  ErgoptiPlus): ergonomics, optimisation and IA in one word. One word, so
+  nobody has to guess a space or a hyphen.
+- **Ergopti Lab** names the layout editor, analyser and installer (formerly
+  Ergopti Studio), one tool for the three jobs. Its URL is `/lab` and its site
+  menu label is « Lab ».
+- Identifiers use the reverse-DNS root `fr.ergopti`; everything stays on
+  ergopti.fr and in the `ergopti` repository.
+- Phase 0 of `docs/plans/rename-ergopti-products.md` comes first: one source of
+  truth for every product name and identifier, a test refusing stray
+  literals, and a one-command rename, so a later rename is a one-line change.
 
 ## One user folder name: « Ergopti » everywhere (2026-12-14)
 
