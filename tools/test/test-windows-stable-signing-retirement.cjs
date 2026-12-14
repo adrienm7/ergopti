@@ -86,8 +86,7 @@ check('an absent exception file is the retired state; any other read failure ref
 check('a retired exception refuses every unsigned stable receipt', () => {
 	const env = stableEnv({
 		ERGOPTI_WINDOWS_AUTHENTICODE_STATUS: 'NotSigned',
-		ERGOPTI_UNSIGNED_ARTIFACT_SHA256: 'b'.repeat(64),
-		ERGOPTI_UNSIGNED_AI_OFF_ARTIFACT_SHA256: 'c'.repeat(64)
+		ERGOPTI_UNSIGNED_ARTIFACT_SHA256: 'b'.repeat(64)
 	});
 	assert.throws(() => run(['--receipt'], env, null), /retired: a stable release must be signed/);
 	const receipt = JSON.parse(run(['--receipt'], env, Signing.EXCEPTION_RECORD)[0]);
@@ -143,53 +142,13 @@ check('a retired exception refuses a receipt that the admitted record built', ()
 		version: '1.0.1'
 	};
 	const sha = 'a'.repeat(40);
-	const hash = { 'ErgoptiPlus.exe': 'b'.repeat(64), 'ErgoptiPlus_ai_off.exe': 'c'.repeat(64) };
+	const hash = 'b'.repeat(64);
 	const clock = new Date('2026-11-18T09:00:00Z');
 	const value = Signing.receipt(context, sha, sha, hash, clock, Signing.EXCEPTION_RECORD);
 	Signing.validateReceipt(value, context, sha, sha, hash, clock, Signing.EXCEPTION_RECORD);
 	assert.throws(
 		() => Signing.validateReceipt(value, context, sha, sha, hash, clock, null),
 		/retired/
-	);
-});
-
-check('the unsigned receipt binds both exes, the AI-off one included', () => {
-	const context = {
-		github_actions: 'true',
-		repository: 'adrienm7/ergopti',
-		event_name: 'push',
-		ref: 'refs/heads/main',
-		release: true,
-		prerelease: 'false',
-		channel: 'main',
-		tag: 'v1.0.1',
-		version: '1.0.1'
-	};
-	const sha = 'a'.repeat(40);
-	const clock = new Date('2026-11-18T09:00:00Z');
-	const hashes = { 'ErgoptiPlus.exe': 'b'.repeat(64), 'ErgoptiPlus_ai_off.exe': 'c'.repeat(64) };
-	const record = Signing.EXCEPTION_RECORD;
-	assert.deepEqual(Signing.ARTIFACTS, ['ErgoptiPlus.exe', 'ErgoptiPlus_ai_off.exe']);
-	assert.throws(
-		() => Signing.receipt(context, sha, sha, { 'ErgoptiPlus.exe': 'b'.repeat(64) }, clock, record),
-		/not admitted/,
-		'a receipt for the full exe alone would publish the AI-off exe unbound'
-	);
-	const value = Signing.receipt(context, sha, sha, hashes, clock, record);
-	assert.deepEqual(value.artifacts, hashes);
-	assert.throws(
-		() =>
-			Signing.validateReceipt(
-				value,
-				context,
-				sha,
-				sha,
-				{ ...hashes, 'ErgoptiPlus_ai_off.exe': 'd'.repeat(64) },
-				clock,
-				record
-			),
-		/not admitted/,
-		'a changed AI-off exe must not reuse the receipt'
 	);
 });
 

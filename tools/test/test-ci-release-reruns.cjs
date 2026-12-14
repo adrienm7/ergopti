@@ -1308,12 +1308,7 @@ function preflight(
 	// Once asset_signing.json names the update key, the preflight also requires
 	// each update asset's detached signature: the lanes sign them, so do these.
 	const signed = updateSigningExpected()
-		? [
-				`ErgoptiPlus.exe.sig`,
-				`ErgoptiPlus_ai_off.exe.sig`,
-				`${LINUX_BUNDLE}.sig`,
-				`ErgoptiPlus-x86_64.AppImage.sig`
-			]
+		? [`ErgoptiPlus.exe.sig`, `${LINUX_BUNDLE}.sig`, `ErgoptiPlus-x86_64.AppImage.sig`]
 		: [];
 	for (const name of [...requiredAssets(channel), ...signed]) {
 		if (name === missingAsset) continue;
@@ -2574,24 +2569,11 @@ check(
 		).environmentContext(env);
 		const assets = path.join(work, 'release-assets');
 		fs.mkdirSync(assets, { recursive: true });
-		// Both exes ship unsigned together; the receipt binds both digests.
-		const digest = (bytes) =>
-			require('node:crypto').createHash('sha256').update(bytes).digest('hex');
-		const hashes = {};
-		for (const name of signing.ARTIFACTS) {
-			const bytes = Buffer.from('owned unsigned publication fixture ' + name);
-			fs.writeFileSync(path.join(assets, name), bytes);
-			hashes[name] = digest(bytes);
-		}
+		const bytes = Buffer.from('owned unsigned publication fixture');
+		fs.writeFileSync(path.join(assets, 'ErgoptiPlus.exe'), bytes);
+		const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
 		// Built from the admissible record: the shipped exception may be retired.
-		const evidence = signing.receipt(
-			context,
-			sha,
-			sha,
-			hashes,
-			new Date(),
-			signing.EXCEPTION_RECORD
-		);
+		const evidence = signing.receipt(context, sha, sha, hash, new Date(), signing.EXCEPTION_RECORD);
 		fs.writeFileSync(
 			path.join(assets, 'windows-signing-qualification.json'),
 			JSON.stringify(evidence)
@@ -2627,15 +2609,11 @@ check(
 			false,
 			'signed preference refusal cannot reach publication'
 		);
-		for (const name of signing.ARTIFACTS) {
-			const original = fs.readFileSync(path.join(assets, name));
-			fs.writeFileSync(path.join(assets, name), 'tampered bytes');
-			const tampered = runScript(script, work, unsignedEnv);
-			assert.notEqual(tampered.status, 0, name + ' changed after its receipt');
-			assert.match(tampered.stderr, /not admitted/);
-			assert.equal(fs.existsSync(marker), false, 'digest refusal cannot reach publication');
-			fs.writeFileSync(path.join(assets, name), original);
-		}
+		fs.writeFileSync(path.join(assets, 'ErgoptiPlus.exe'), 'tampered bytes');
+		const tampered = runScript(script, work, unsignedEnv);
+		assert.notEqual(tampered.status, 0);
+		assert.match(tampered.stderr, /not admitted/);
+		assert.equal(fs.existsSync(marker), false, 'digest refusal cannot reach publication');
 	}
 );
 

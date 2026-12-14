@@ -127,32 +127,17 @@ function admit(context, source, checkout, now = new Date(), policy = POLICY) {
 	)
 		refuse();
 }
-// Both exes ship together, unsigned or signed together: the full one and the
-// one without the AI runtime (docs/design/windows-ai-parse-split.md, step 6c).
-const ARTIFACTS = Object.freeze([app.exe, app.exe_ai_off]);
-/**
- * The receipt's digest map, refused unless it names exactly both exes.
- * @param {object} hashes SHA-256 hex digest of each exe, keyed by file name.
- * @returns {object}
- */
-function artifactDigests(hashes) {
-	keys(hashes, ARTIFACTS);
-	const digests = {};
-	for (const name of ARTIFACTS) {
-		if (typeof hashes[name] !== 'string' || !/^[0-9a-f]{64}$/.test(hashes[name])) refuse();
-		digests[name] = hashes[name];
-	}
-	return digests;
-}
-function receipt(context, source, checkout, hashes, now = new Date(), policy = POLICY) {
+function receipt(context, source, checkout, sha256, now = new Date(), policy = POLICY) {
 	admit(context, source, checkout, now, policy);
+	if (!/^[0-9a-f]{64}$/.test(sha256)) refuse();
 	return {
-		schema: 2,
+		schema: 1,
 		scope: policy.id,
 		source_sha: source,
 		tag: context.tag,
 		version: context.version,
-		artifacts: artifactDigests(hashes),
+		artifact: app.exe,
+		sha256,
 		signature: 'NotSigned',
 		qualified: false,
 		tests: 'mandatory'
@@ -163,7 +148,7 @@ function validateReceipt(
 	context,
 	source,
 	checkout,
-	observedHashes,
+	observedHash,
 	now = new Date(),
 	policy = POLICY
 ) {
@@ -173,19 +158,14 @@ function validateReceipt(
 		'source_sha',
 		'tag',
 		'version',
-		'artifacts',
+		'artifact',
+		'sha256',
 		'signature',
 		'qualified',
 		'tests'
 	]);
-	const expected = receipt(context, source, checkout, observedHashes, now, policy);
-	for (const key of Object.keys(expected)) {
-		if (key === 'artifacts') {
-			keys(value.artifacts, ARTIFACTS);
-			for (const name of ARTIFACTS)
-				if (value.artifacts[name] !== expected.artifacts[name]) refuse();
-		} else if (value[key] !== expected[key]) refuse();
-	}
+	const expected = receipt(context, source, checkout, observedHash, now, policy);
+	for (const key of Object.keys(expected)) if (value[key] !== expected[key]) refuse();
 }
 function notice(source, tag) {
 	if (
@@ -199,9 +179,7 @@ function notice(source, tag) {
 		source +
 		'): ' +
 		app.exe +
-		' and ' +
-		app.exe_ai_off +
-		' have no Windows code-signing certificate for this ' +
+		' has no Windows code-signing certificate for this ' +
 		tag +
 		' release. ' +
 		'All tests, build, package, source and asset integrity, and installation checks remain mandatory. ' +
@@ -231,10 +209,7 @@ function main(args, env = process.env, policy = POLICY) {
 					context,
 					source,
 					checkout,
-					{
-						[app.exe]: env.ERGOPTI_UNSIGNED_ARTIFACT_SHA256 || '',
-						[app.exe_ai_off]: env.ERGOPTI_UNSIGNED_AI_OFF_ARTIFACT_SHA256 || ''
-					},
+					env.ERGOPTI_UNSIGNED_ARTIFACT_SHA256 || '',
 					new Date(),
 					policy
 				)
@@ -258,13 +233,16 @@ function main(args, env = process.env, policy = POLICY) {
 		if (env.ERGOPTI_WINDOWS_SIGNING_CONFIGURED === 'true') refuse();
 		requireFreshUnsigned(env.ERGOPTI_WINDOWS_CREATE_RELEASE);
 		const value = parseClosedJson(fs.readFileSync(filename, 'utf8'));
-		const observed = {};
-		for (const name of ARTIFACTS)
-			observed[name] = crypto
-				.createHash('sha256')
-				.update(fs.readFileSync(path.join(directory, name)))
-				.digest('hex');
-		validateReceipt(value, context, source, checkout, observed, new Date(), policy);
+		const image = fs.readFileSync(path.join(directory, app.exe));
+		validateReceipt(
+			value,
+			context,
+			source,
+			checkout,
+			crypto.createHash('sha256').update(image).digest('hex'),
+			new Date(),
+			policy
+		);
 		console.log('ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE=' + notice(source, context.tag));
 		return;
 	}
@@ -276,7 +254,6 @@ module.exports = {
 	main,
 	EXCEPTION_RECORD,
 	STABLE_CHANNEL,
-	ARTIFACTS,
 	admit,
 	receipt,
 	validateReceipt,

@@ -318,19 +318,6 @@ check(
 				name + ' does not read the secret'
 			);
 			assert.ok(workflow.includes(uploaded), name + ' does not upload the signature');
-			if (name === 'ci-windows.yml') {
-				// The updater verifies the AI-off exe it installs beside the full one.
-				assert.ok(
-					workflow.includes(
-						'release-sign ' + target + ' static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe'
-					),
-					'ci-windows.yml does not sign ErgoptiPlus_ai_off.exe through release-sign'
-				);
-				assert.ok(
-					workflow.includes('ErgoptiPlus_ai_off.exe.sig'),
-					'ci-windows.yml does not upload the AI-off signature'
-				);
-			}
 			// A called workflow sees only the secrets it declares and its caller passes:
 			// undeclared, the key reads as empty and a provisioned policy fails the lane.
 			const declared = workflow.slice(
