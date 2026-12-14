@@ -2312,6 +2312,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/layout_matrix/layout_matrix_support.ahk
 #Include unit/layout_matrix/test_layout_classes.ahk
 #Include unit/layout_matrix/test_live_matrix.ahk
+#Include unit/layout_matrix/test_live_features.ahk
 #Include meta/keyboard/keys/test_prior_key_guards_use_helper.ahk
 #Include meta/keyboard/keys/test_modifier_hotkeys_single_identity.ahk
 #Include meta/keyboard/key_combinations/test_scan_code_shadows_key_name.ahk
