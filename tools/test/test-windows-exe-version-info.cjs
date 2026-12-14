@@ -152,7 +152,10 @@ assert.equal(bundle[yearLine + 1], ';@Ahk2Exe-Let U_BundleBuildYear = %A_PriorLi
 assert.ok(!include.includes('__BUNDLE_BUILD_YEAR__'), 'the stamp step must not rewrite the needle');
 
 // 3. The build stage checks the compiled exe after compiling and before signing.
-const workflow = read('.github/workflows/ci-windows.yml');
+// The pipeline's view: the shared build action's steps sit in package-windows.
+const workflow = require('./ci-pipeline.cjs').file(
+	require('../lib/repo-paths.cjs').rel('github.workflows', 'ci-windows.yml')
+);
 const compile = workflow.indexOf('- name: Compile Ergoptia.ahk');
 const verify = workflow.indexOf('- name: Verify the Ergoptia.exe version resource');
 const sign = workflow.indexOf('- name: Sign and verify Ergoptia.exe');

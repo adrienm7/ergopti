@@ -594,6 +594,11 @@ function main() {
 		fs.cpSync(path.join(ROOT, '.github/workflows'), path.join(scratch, '.github/workflows'), {
 			recursive: true
 		});
+		// The pipeline loader inlines the composite actions the workflows run.
+		const actionsRel = require('../lib/repo-paths.cjs').rel('github', 'actions');
+		fs.cpSync(path.join(ROOT, actionsRel), path.join(scratch, actionsRel), {
+			recursive: true
+		});
 		validate(scratch);
 		const relative = '.github/workflows/ci-linux.yml';
 		const workflow = fs.readFileSync(path.join(scratch, relative), 'utf8');

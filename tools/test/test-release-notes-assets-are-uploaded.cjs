@@ -318,16 +318,21 @@ const UNLINKED_REQUIRED = [
 	`${linuxBundleAsset}.sha256`
 ];
 const preflight = expand(pipeline.step(release.body, PREFLIGHT));
-const assetLoop = /^\s*for asset in ([^\n;]*(?:\\\n[^\n;]*)*); do\n([\s\S]*?)\n\s*done$/m.exec(
+// The list is built per OS of the release (required+=(...) under `if has
+// <os>`); ci.yml passes the three, so the union of every group is required.
+const assetLoop = /^\s*for asset in "\$\{required\[@\]\}"; do\n([\s\S]*?)\n\s*done$/m.exec(
 	preflight
 );
-const required = assetLoop
-	? assetLoop[1]
-			.split(/\s+/)
-			.filter((token) => token !== '' && token !== '\\')
-			.map((token) => token.replace(/^"(.*)"$/, '$1'))
-	: [];
-if (!assetLoop || !/if \[ ! -s "release-assets\/\$asset" \]; then/.test(assetLoop[2])) {
+const required = [...preflight.matchAll(/^\s*required\+=\(([^)]*)\)/gm)].flatMap((group) =>
+	group[1]
+		.split(/\s+/)
+		.filter((token) => token !== '' && token !== '\\')
+		.map((token) => token.replace(/^"(.*)"$/, '$1'))
+);
+for (const os of ['windows', 'macos', 'linux'])
+	if (!new RegExp(`^\\s*if has ${os}; then\\n\\s*required\\+=\\(`, 'm').test(preflight))
+		errors.push(`"${PREFLIGHT}" no longer requires the ${os} assets under \`if has ${os}\``);
+if (!assetLoop || !/if \[ ! -s "release-assets\/\$asset" \]; then/.test(assetLoop[1])) {
 	errors.push(
 		`"${PREFLIGHT}" no longer loops over the required assets with [ ! -s "release-assets/$asset" ]`
 	);
@@ -494,7 +499,7 @@ for (const name of freshMacosFiles) {
 		errors.push(`the fresh macOS publication file ${name} has no assets-* upload owner`);
 }
 if (
-	!preflight.includes('if [ "$create_release" = true ]; then') ||
+	!preflight.includes('if [ "$create_release" = true ] && has macos; then') ||
 	!preflight.includes('node tools/build/macos-release-publication.cjs validate release-assets')
 )
 	errors.push(

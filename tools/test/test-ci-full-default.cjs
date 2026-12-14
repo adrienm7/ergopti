@@ -268,7 +268,14 @@ check('raw loader and full view retain every exact source byte', () => {
 	const view = Full.fromFiles(source);
 	assert.deepEqual(view.rawFiles(), source);
 	for (const entry of source) {
-		assert.equal(entry.text, fs.readFileSync(`${Raw.ROOT}/${entry.rel}`, 'utf8'));
+		// Every byte of the file, plus the steps of each local composite action
+		// it runs, inlined after the step that calls it.
+		const disk = fs.readFileSync(`${Raw.ROOT}/${entry.rel}`, 'utf8');
+		assert.equal(
+			entry.text,
+			Raw.inlineActions(disk, entry.rel, (rel) => fs.readFileSync(`${Raw.ROOT}/${rel}`, 'utf8'))
+		);
+		assert.equal(entry.text === disk, !/uses: \.\/\.github\/actions\//.test(disk));
 		assert.equal(view.file(entry.rel), Scoped.projectScopedSteps(entry.text, entry.rel));
 	}
 	assert.equal(

@@ -27,9 +27,9 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PACKAGER = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), 'utf8');
-const WORKFLOW = YAML.parse(
-	fs.readFileSync(path.join(ROOT, '.github/workflows/ci-linux.yml'), 'utf8')
-);
+// The pipeline's view, with the steps of the shared build action inlined in
+// the package-linux job that runs them.
+const WORKFLOW = YAML.parse(require('./ci-pipeline.cjs').file('.github/workflows/ci-linux.yml'));
 
 // The packager's own derivation, evaluated for the default build directory.
 const derivation = /^FLATPAK_STATE_DIR=.*$/m.exec(PACKAGER);

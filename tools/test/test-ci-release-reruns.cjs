@@ -258,6 +258,8 @@ function repository(name, branch) {
 	// The extracted workflow calls the real channel resolver and its registry.
 	for (const relative of [
 		'tools/build/release-channel.cjs',
+		// The plan's dev numbering rule, which it sources.
+		require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh'),
 		'tools/ci/dev-release-qualification.cjs',
 		'tools/ci/windows-stable-signing.cjs',
 		'.github/ci/dev_release_qualification_exceptions.json',
@@ -1037,12 +1039,17 @@ check('a tag outside the series, even one the glob matches, does not count as pu
 const releaseJob = pipeline.job('release');
 const preflightScript = scriptOf(pipeline.step(releaseJob, PREFLIGHT), PREFLIGHT);
 
-// Every file the preflight requires, read from its own loop.
-const assetLoop = /^for asset in ([^\n;]*(?:\\\n[^\n;]*)*); do$/m.exec(preflightScript);
-if (!assetLoop) throw new Error(`"${PREFLIGHT}" no longer loops over its required assets`);
+// Every file the preflight requires for a release of the three OSes: the
+// union of its per-OS required+=(...) groups, which its loop checks.
+const assetGroups = [...preflightScript.matchAll(/^\s*required\+=\(([^)]*)\)/gm)].map(
+	(group) => group[1]
+);
+if (assetGroups.length !== 3 || !/^for asset in "\$\{required\[@\]\}"; do$/m.test(preflightScript))
+	throw new Error(`"${PREFLIGHT}" no longer loops over its required assets`);
 /** Lists the files the preflight requires for `channel`. */
 function requiredAssets(channel) {
-	return assetLoop[1]
+	return assetGroups
+		.join(' ')
 		.split(/\s+/)
 		.filter((token) => token !== '' && token !== '\\')
 		.map((token) =>
@@ -1332,6 +1339,8 @@ function preflight(
 	copyManagedPublicationSources(cwd);
 	for (const relative of [
 		'tools/build/release-channel.cjs',
+		// The plan's dev numbering rule, which it sources.
+		require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh'),
 		'tools/ci/dev-release-qualification.cjs',
 		'tools/ci/windows-stable-signing.cjs',
 		'.github/ci/dev_release_qualification_exceptions.json',
@@ -1403,8 +1412,11 @@ function preflight(
 		{
 			TAG: tag,
 			CHANNEL: channel,
+			// ci-release.yml's release names the three OSes.
+			PLATFORMS: 'windows,macos,linux',
 			LINUX_BUNDLE_ASSET: LINUX_BUNDLE,
 			GITHUB_SHA: sha,
+			RELEASE_SHA: sha,
 			GITHUB_REPOSITORY: REPOSITORY,
 			RUNNER_TEMP: bashPath(scratch),
 			GH_TOKEN: 'stub-token',
@@ -1737,6 +1749,7 @@ function createRelease(
 			ERGOPTI_FAST_PRERELEASE: fastPrerelease,
 			TITLE: 'Ergopti v0.0.0-dev.30',
 			GITHUB_SHA: head,
+			RELEASE_SHA: head,
 			GITHUB_REPOSITORY: REPOSITORY,
 			GH_TOKEN: 'stub-token',
 			GH_STUB_LOG: bashPath(ghLog),
@@ -2144,6 +2157,7 @@ function publishFeed(
 			TAG: tag,
 			RESUMED: resumed ? 'true' : 'false',
 			GITHUB_SHA: head,
+			RELEASE_SHA: head,
 			GITHUB_REPOSITORY: REPOSITORY,
 			RUNNER_TEMP: bashPath(temp),
 			GH_TOKEN: 'stub-token',
@@ -2462,28 +2476,22 @@ check("each script's env carries the plan output or preflight decision it reads"
 		[
 			CREATE_RELEASE,
 			[
-				'          TAG: ${{ needs.publication-plan.outputs.tag }}',
-				'          PRERELEASE: ${{ needs.publication-plan.outputs.prerelease }}',
-				'          TITLE: ${{ needs.publication-plan.outputs.title }}',
+				'          TAG: ${{ inputs.tag }}',
+				'          PRERELEASE: ${{ inputs.prerelease }}',
+				'          TITLE: ${{ inputs.title }}',
 				'          GH_TOKEN: ${{ github.token }}'
 			]
 		],
 		[
 			PUBLISH_FEED,
 			[
-				'          ERGOPTI_CHANNEL: ${{ needs.publication-plan.outputs.channel }}',
-				'          TAG: ${{ needs.publication-plan.outputs.tag }}',
+				'          ERGOPTI_CHANNEL: ${{ inputs.channel }}',
+				'          TAG: ${{ inputs.tag }}',
 				"          RESUMED: ${{ steps.preflight.outputs.create_release == 'false' }}",
 				'          GH_TOKEN: ${{ github.token }}'
 			]
 		],
-		[
-			PREFLIGHT,
-			[
-				'          TAG: ${{ needs.publication-plan.outputs.tag }}',
-				'          CHANNEL: ${{ needs.publication-plan.outputs.channel }}'
-			]
-		]
+		[PREFLIGHT, ['          TAG: ${{ inputs.tag }}', '          CHANNEL: ${{ inputs.channel }}']]
 	]) {
 		for (const line of lines)
 			assert.ok(envOf(name).includes(line), `"${name}" must set ${line.trim()}`);
@@ -2492,7 +2500,28 @@ check("each script's env carries the plan output or preflight decision it reads"
 		pipeline.job('release'),
 		/^ {6}LINUX_BUNDLE_ASSET: \$\{\{ needs\.publication-plan\.outputs\.linux_bundle \}\}$/m,
 		'the release job must give the preflight and the notes the bundle name plan resolved'
-	);
+	); // The release job hands the plan to the shared publication action: the
+	// original plan's values, this run's commit, the three OSes and no fast
+	// notice. Every script that names the commit reads it from that input.
+	for (const line of [
+		'          tag: ${{ needs.publication-plan.outputs.tag }}',
+		'          version: ${{ needs.publication-plan.outputs.version }}',
+		'          title: ${{ needs.publication-plan.outputs.title }}',
+		'          prerelease: ${{ needs.publication-plan.outputs.prerelease }}',
+		'          channel: ${{ needs.publication-plan.outputs.channel }}',
+		'          source_sha: ${{ github.sha }}',
+		'          platforms: windows,macos,linux',
+		"          fast: 'false'"
+	])
+		assert.ok(
+			pipeline.job('release').split('\n').includes(line),
+			`the release job must pass ${line.trim()}`
+		);
+	for (const name of [PREFLIGHT, CREATE_TAG, CREATE_RELEASE, PUBLISH_FEED])
+		assert.ok(
+			envOf(name).includes('          RELEASE_SHA: ${{ inputs.source_sha }}'),
+			`"${name}" must read the commit from the source_sha input`
+		);
 });
 
 check(
@@ -2509,6 +2538,7 @@ check(
 			GITHUB_EVENT_NAME: 'push',
 			GITHUB_REF: 'refs/heads/main',
 			GITHUB_SHA: 'a'.repeat(40),
+			RELEASE_SHA: 'a'.repeat(40),
 			ERGOPTI_DEV_RELEASE_RELEASE: 'true',
 			ERGOPTI_DEV_RELEASE_PRERELEASE: 'false',
 			ERGOPTI_DEV_RELEASE_CHANNEL: 'main',
@@ -2550,6 +2580,7 @@ check(
 			GITHUB_EVENT_NAME: 'push',
 			GITHUB_REF: 'refs/heads/main',
 			GITHUB_SHA: sha,
+			RELEASE_SHA: sha,
 			ERGOPTI_DEV_RELEASE_RELEASE: 'true',
 			ERGOPTI_DEV_RELEASE_PRERELEASE: 'false',
 			ERGOPTI_DEV_RELEASE_CHANNEL: 'main',

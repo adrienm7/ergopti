@@ -295,7 +295,11 @@ check(
 check(
 	'release CI signs both update assets through release-sign and gates the release on them',
 	() => {
-		const read = (name) => fs.readFileSync(path.join(root, '.github', 'workflows', name), 'utf8');
+		// The pipeline's view: each lane with the steps of its shared build or
+		// publication action inlined where they run.
+		const pipeline = require('./ci-pipeline.cjs');
+		const read = (name) =>
+			pipeline.file(require('../lib/repo-paths.cjs').rel('github.workflows', name));
 		for (const [name, target, uploaded] of [
 			['ci-windows.yml', 'static/ergopti_plus/windows/Ergoptia.exe', 'Ergoptia.exe.sig'],
 			[
@@ -313,8 +317,11 @@ check(
 				!/update-asset-signature\.cjs sign /.test(workflow),
 				name + ' bypasses the release-sign decision'
 			);
+			// The lane hands the secret to its build action, whose signing steps
+			// read it from that input.
 			assert.ok(
-				workflow.includes('UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}'),
+				workflow.includes('update_signing_key: ${{ secrets.UPDATE_SIGNING_KEY }}') &&
+					workflow.includes('UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}'),
 				name + ' does not read the secret'
 			);
 			assert.ok(workflow.includes(uploaded), name + ' does not upload the signature');

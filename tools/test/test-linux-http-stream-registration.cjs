@@ -253,6 +253,11 @@ function main() {
 		fs.cpSync(path.join(ROOT, '.github/workflows'), path.join(fixture, '.github/workflows'), {
 			recursive: true
 		});
+		// The pipeline loader inlines the composite actions the workflows run.
+		const actionsRel = require('../lib/repo-paths.cjs').rel('github', 'actions');
+		fs.cpSync(path.join(ROOT, actionsRel), path.join(fixture, actionsRel), {
+			recursive: true
+		});
 		validate(fixture);
 		const mutations = [
 			[

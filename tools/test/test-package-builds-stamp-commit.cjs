@@ -85,7 +85,11 @@ const UNPACK_VERIFY = 'write_build_stamp.sh verify build/linux/_shared';
 const TARBALL_BUILDER_REL = 'tools/build/build-linux-bundle-archive.sh';
 const TARBALL_BUILDER = /\bbash\s+tools\/build\/build-linux-bundle-archive\.sh\b/;
 
-const COMMIT_ENV = /^ERGOPTI_BUILD_COMMIT:\s*\$\{\{\s*github\.sha\s*\}\}\s*$/;
+// A shared build action receives the commit as its source_sha input; every
+// pipeline call of one must pass github.sha (SOURCE_SHA_CALL below).
+const COMMIT_ENV =
+	/^ERGOPTI_BUILD_COMMIT:\s*\$\{\{\s*(?:github\.sha|inputs\.source_sha)\s*\}\}\s*$/;
+const SOURCE_SHA_CALL = /^ {10}source_sha:\s*\$\{\{\s*github\.sha\s*\}\}\s*$/m;
 const VERSION_ENV = /^ERGOPTI_BUILD_VERSION:\s*\$\{\{\s*inputs\.version\s*\}\}\s*$/;
 const MACOS_VERSION_ENV = /^ERGOPTI_VERSION:\s*\$\{\{\s*inputs\.version\s*\}\}\s*$/;
 const CALLER_VERSION = /^ {6}version:\s*\$\{\{\s*needs\.validate\.outputs\.version\s*\}\}\s*$/m;
@@ -577,7 +581,7 @@ if (!/BUNDLE_COMMIT := "__BUNDLE_COMMIT__"/.test(read(WINDOWS_BUNDLE_REL))) {
 	errors.push(`${WINDOWS_BUNDLE_REL} no longer declares the __BUNDLE_COMMIT__ placeholder`);
 }
 if (
-	!/Replace\("__BUNDLE_COMMIT__",\s*"\$\{\{ github\.sha \}\}"\)/.test(
+	!/Replace\("__BUNDLE_COMMIT__",\s*"\$\{\{ (?:github\.sha|inputs\.source_sha) \}\}"\)/.test(
 		pipeline.step(
 			pipeline.job('package-windows'),
 			'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL'
@@ -587,6 +591,15 @@ if (
 	errors.push(
 		`${WINDOWS_WORKFLOW_REL} no longer stamps BUNDLE_COMMIT with github.sha in the Windows build`
 	);
+}
+// The shared build actions stamp their source_sha input, so the pipeline's
+// package jobs must hand them the commit the run checked out.
+for (const id of ['package-windows', 'package-linux']) {
+	const call = pipeline
+		.steps(pipeline.job(id))
+		.find((step) => /^ {8}uses: \.\/\.github\/actions\//m.test(step.body));
+	if (!call || !SOURCE_SHA_CALL.test(call.body))
+		errors.push(`${id} must pass source_sha: \${{ github.sha }} to its shared build action`);
 }
 if (pipeline.locate('package-windows').file !== WINDOWS_WORKFLOW_REL) {
 	errors.push(`the Windows release build must live in ${WINDOWS_WORKFLOW_REL}`);

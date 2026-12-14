@@ -51,6 +51,10 @@ const VECTORS_PATH = path.join(SHARED, 'updater', 'data', 'channel_vectors.json'
 const MATCHER_PATH = path.join(SHARED, 'ui', 'update_channels.js');
 const LOCALES_DIR = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const WORKFLOW_PATH = path.join(ROOT, '.github', 'workflows', 'ci.yml');
+const DEV_SERIES_PATH = path.join(
+	ROOT,
+	require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh')
+);
 const RELEASE_CHANNEL_TOOL = path.join(ROOT, 'tools', 'build', 'release-channel.cjs');
 // The one expression every release step reads the published channel from.
 const pipeline = require('./ci-pipeline.cjs');
@@ -366,10 +370,13 @@ function workflowTagFamilies() {
 	const stable = /tag="v\$\{maj\}\.\$\{min\}\.\$\{pat\}"\s*\n\s*prerelease="(true|false)"/.exec(
 		text
 	);
-	const dev =
-		/tag="v\$\{maj\}\.\$\{min\}\.\$\(\(pat \+ 1\)\)-dev\.\$\{next_n\}"\s*\n\s*prerelease="(true|false)"/.exec(
-			text
-		);
+	// The dev template lives in the numbering rule ci.yml's dev branch sources;
+	// the branch then sets the prerelease flag.
+	const devTemplate = /tag="v\$\{maj\}\.\$\{min\}\.\$\(\(pat \+ 1\)\)-dev\.\$\{next_n\}"/.test(
+		fs.readFileSync(DEV_SERIES_PATH, 'utf8')
+	);
+	const devBranch = /\n\s*dev_release_series\n[^]*?\n\s*prerelease="(true|false)"/.exec(text);
+	const dev = devTemplate ? devBranch : null;
 	const families = [];
 	if (stable)
 		families.push({
@@ -388,6 +395,15 @@ function workflowTagFamilies() {
 }
 
 function checkWorkflowFamilies(channels) {
+	// A fast prerelease (the fast prerelease plan script) must stay outside
+	// every channel, so no updater offers an untested build.
+	for (const tag of ['v1.1.6-dev.2.fast.1', 'v1.1.7-dev.0.fast.3']) {
+		const owners = channels.ids.filter((id) => channels.matches(id, tag));
+		expect(
+			owners.length === 0,
+			`fast prerelease tag ${tag} must belong to no channel, got [${owners}]`
+		);
+	}
 	const families = workflowTagFamilies();
 	expect(
 		families.length === 2,
@@ -453,8 +469,11 @@ function checkWorkflowChannelSource() {
 		stamps.length === 2 && stamps.every((value) => value === '${{ inputs.channel }}'),
 		'the macOS bundle and appcast must stamp their input channel'
 	);
+	// The release job hands the plan's channel to the shared publication
+	// action, whose feed step reads that input.
 	expect(
-		feed.includes('ERGOPTI_CHANNEL: ' + RELEASE_CHANNEL_OUTPUT),
+		feed.includes('ERGOPTI_CHANNEL: ${{ inputs.channel }}') &&
+			pipeline.job('release').includes('channel: ' + RELEASE_CHANNEL_OUTPUT),
 		'the published feed must use the resolved channel'
 	);
 	expect(

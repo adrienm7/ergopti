@@ -521,7 +521,10 @@ assert.throws(
 );
 
 // 11. The build stage runs the gate on the compiled exe between compile and sign.
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci-windows.yml'), 'utf8');
+// The pipeline's view: the shared build action's steps sit in package-windows.
+const workflow = require('./ci-pipeline.cjs').file(
+	require('../lib/repo-paths.cjs').rel('github.workflows', 'ci-windows.yml')
+);
 const compile = workflow.indexOf('- name: Compile Ergoptia.ahk');
 const gate = workflow.indexOf('- name: Check the Ergoptia.exe antivirus surface');
 const sign = workflow.indexOf('- name: Sign and verify Ergoptia.exe');

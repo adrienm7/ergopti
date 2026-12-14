@@ -832,8 +832,12 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 }
 
 // Both fresh clock and artifact guards must immediately precede each external channel push.
+// The pushes live in the shared publication action ci-release.yml runs.
 {
-	const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-release.yml'), 'utf8');
+	const workflow = fs.readFileSync(
+		path.join(ROOT, '.github/actions/publish-release/action.yml'),
+		'utf8'
+	);
 	const guard = 'node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null';
 	const signatureGuard = 'node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null';
 	function requirePublicationGuard(source, push) {
@@ -854,16 +858,16 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		'git -C "$tap" push origin HEAD'
 	]) {
 		requirePublicationGuard(workflow, push);
-		const actual = guard + '\n              ' + signatureGuard + '\n              ' + push;
+		const actual = guard + '\n            ' + signatureGuard + '\n            ' + push;
 		assert.ok(workflow.includes(actual), 'the inverse must withdraw the exact executed guard');
 		assert.throws(
 			() => requirePublicationGuard(workflow.replace(actual, push), push),
 			/fresh qualification admission/
 		);
 		for (const replacement of [
-			guard + '\n              ' + push,
-			signatureGuard + '\n              ' + push,
-			signatureGuard + '\n              ' + guard + '\n              ' + push
+			guard + '\n            ' + push,
+			signatureGuard + '\n            ' + push,
+			signatureGuard + '\n            ' + guard + '\n            ' + push
 		]) {
 			assert.throws(
 				() => requirePublicationGuard(workflow.replace(actual, replacement), push),

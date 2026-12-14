@@ -89,7 +89,8 @@ if (process.platform !== 'win32') {
 			'github.repository_owner': 'audit',
 			'github.event.repository.name': 'ergopti',
 			'github.workspace': root,
-			'github.sha': sha
+			'github.sha': sha,
+			'inputs.source_sha': sha
 		};
 		const script = path.join(root, 'stamp.ps1');
 		fs.writeFileSync(

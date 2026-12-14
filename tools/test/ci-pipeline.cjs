@@ -37,6 +37,14 @@
  * 6. runOf() returns a step's script line by line, and scriptBlock() with
  *    blockExits() tell whether a brace-delimited block of it ends in a given
  *    exit, so a test can require that a failure branch still fails.
+ * 7. A step that runs a local composite action (a `uses:` of the repository's own
+ *    actions folder)
+ *    is followed, in the loaded text, by that action's steps, indented as job
+ *    steps: the build and publication steps moved into shared actions still
+ *    belong to the job that runs them, so every lookup above sees them there.
+ *    The call step itself is kept, and actions() lists every inlined file. A
+ *    missing action, one that is not composite, or a nested local action
+ *    throws.
  * ==============================================================================
  */
 
@@ -51,6 +59,9 @@ const ENTRY_REL = '.github/workflows/ci.yml';
 // A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
 // part of this repository's pipeline.
 const LOCAL_CALL = /^\s+uses:\s*['"]?\.\/(\.github\/workflows\/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$/gm;
+// A step running a local composite action, at the step-head or step-key column.
+const LOCAL_ACTION =
+	/^ {6}(?:- | {2})uses:\s*['"]?\.\/(\.github\/actions\/[A-Za-z0-9._-]+)\/?['"]?\s*$/;
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.
@@ -411,7 +422,72 @@ function blockExits(block, code) {
 
 // ======================================
 // ======================================
-// ======= 4/ Load A Pipeline ===========
+// ======= 4/ Inline Composite Actions ==
+// ======================================
+// ======================================
+
+/**
+ * Returns the steps of a composite action file, re-indented from the action's
+ * four-space step column to a job's six.
+ * @param {string} text Action YAML.
+ * @param {string} rel The path to report.
+ * @returns {string[]}
+ */
+function compositeSteps(text, rel) {
+	const lines = text.split('\n');
+	if (!/^ {2}using:\s*['"]?composite['"]?\s*$/m.test(text))
+		fail(`${rel} is not a composite action`);
+	const at = lines.findIndex((line) => /^ {2}steps:\s*$/.test(line));
+	if (at < 0) fail(`${rel} has no runs.steps block at two spaces`);
+	const body = [];
+	for (let index = at + 1; index < lines.length; index++) {
+		const line = lines[index];
+		const ind = indentOf(line);
+		if (ind !== -1 && ind <= 2 && !isComment(line)) break;
+		body.push(line);
+	}
+	const kept = trimTrailing(body, 2);
+	if (!kept.some((line) => /^ {4}- /.test(line))) fail(`${rel} declares no step`);
+	return kept.map((line) => (line.trim() === '' ? '' : `  ${line}`));
+}
+
+/**
+ * Follows every local composite action a workflow text runs, inserting the
+ * action's steps after the step that calls it.
+ * @param {string} text Workflow YAML.
+ * @param {string} rel The workflow path, for errors.
+ * @param {(actionRel: string, caller: string) => string} readAction Reads an action file.
+ * @returns {string}
+ */
+function inlineActions(text, rel, readAction) {
+	const lines = text.split('\n');
+	const out = [];
+	for (let index = 0; index < lines.length; index++) {
+		out.push(lines[index]);
+		const call = LOCAL_ACTION.exec(lines[index]);
+		if (!call) continue;
+		// The call step ends at the next step head or any line at or above it.
+		let end = index + 1;
+		while (end < lines.length) {
+			const ind = indentOf(lines[end]);
+			if (ind !== -1 && !isComment(lines[end]) && ind <= 6) break;
+			end++;
+		}
+		while (end > index + 1 && (indentOf(lines[end - 1]) === -1 || isComment(lines[end - 1]))) end--;
+		for (let copy = index + 1; copy < end; copy++) out.push(lines[copy]);
+		const actionRel = `${call[1]}/action.yml`;
+		const steps = compositeSteps(readAction(actionRel, rel), actionRel);
+		if (steps.some((line) => LOCAL_ACTION.test(line)))
+			fail(`${actionRel} runs another local action; the loader inlines one level only`);
+		out.push('', `      # ci-pipeline: steps of ${actionRel}`, ...steps);
+		index = end - 1;
+	}
+	return out.join('\n');
+}
+
+// ======================================
+// ======================================
+// ======= 5/ Load A Pipeline ===========
 // ======================================
 // ======================================
 
@@ -423,6 +499,19 @@ function blockExits(block, code) {
  */
 function open(root) {
 	let cache = null;
+	const actionFiles = new Map();
+
+	/** Reads one local composite action, refusing a missing or empty file. */
+	const readAction = (rel, caller) => {
+		if (!actionFiles.has(rel)) {
+			const abs = path.join(root, rel);
+			if (!fs.existsSync(abs)) fail(`${rel} (run from ${caller}) does not exist`);
+			const text = fs.readFileSync(abs, 'utf8');
+			if (text.trim() === '') fail(`${rel} (run from ${caller}) is empty`);
+			actionFiles.set(rel, text);
+		}
+		return actionFiles.get(rel);
+	};
 
 	/** Reads one workflow of the pipeline, refusing a missing or empty file. */
 	const readWorkflow = (rel, caller) => {
@@ -442,7 +531,7 @@ function open(root) {
 		const visit = (rel, caller) => {
 			if (seen.has(rel)) return;
 			seen.add(rel);
-			const text = readWorkflow(rel, caller);
+			const text = inlineActions(readWorkflow(rel, caller), rel, readAction);
 			loaded.push({ rel, text });
 			for (const match of text.matchAll(LOCAL_CALL)) visit(match[1], rel);
 		};
@@ -565,7 +654,16 @@ function open(root) {
 			.map((candidate) => ({ id: candidate.id, uses: field(candidate.body, 'uses') }))
 			.filter((candidate) => candidate.uses !== null);
 
-	return { files, file, text, jobs, locate, job, textWithout, findStep, calls };
+	/**
+	 * Returns every local composite action the pipeline runs, as read from disk.
+	 * @returns {Array<{rel: string, text: string}>}
+	 */
+	const actions = () => {
+		load();
+		return [...actionFiles].map(([rel, text]) => ({ rel, text }));
+	};
+
+	return { files, file, text, jobs, locate, job, textWithout, findStep, calls, actions };
 }
 
 module.exports = {
@@ -581,5 +679,6 @@ module.exports = {
 	runOf,
 	scriptBlock,
 	blockExits,
+	inlineActions,
 	...open(ROOT)
 };

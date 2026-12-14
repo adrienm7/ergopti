@@ -258,8 +258,15 @@ const LINUX_INTEGRATION_NATIVE_ROW = "matrix.group == 'native'";
 const LINUX_INTEGRATION_DRIVER_ROW = "matrix.group == 'driver'";
 // The Windows Integration lot that owns the native cohorts and real install files.
 const WINDOWS_NATIVE_LOT = "matrix.lot == 'Native cohorts and contracts'";
+// The package steps run in shared composite actions, whose inputs are strings
+// (release is compared with 'true') and which read vars through an input.
+// The Linux bundle contract script, shared by ci.yml and the fast prerelease.
+const LINUX_BUNDLE_SCRIPT = require('../lib/repo-paths.cjs').rel(
+	'tools.ci',
+	'linux-bundle-asset.sh'
+);
 const SIGNPATH_STABLE_RELEASE =
-	"inputs.release && inputs.prerelease != 'true' && vars.SIGNPATH_PROJECT_SLUG != ''";
+	"inputs.release == 'true' && inputs.prerelease != 'true' && inputs.signpath_project_slug != ''";
 // The manual official runtime acceptance is an E2E step of the network-ai row.
 const MANUAL_RUNTIME_IF =
 	"${{ github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() && matrix.shard == 'network-ai' }}";
@@ -853,7 +860,7 @@ const STEP_CONDITIONS = [
 		"steps.cache-ahk.outputs.cache-hit != 'true'"
 	],
 	[WINDOWS_BOX, 'e2e-ahk', 'Download E2E runtime', "steps.cache-ahk.outputs.cache-hit != 'true'"],
-	[WINDOWS_BOX, 'package-windows', 'Sign and verify Ergoptia.exe', 'inputs.release'],
+	[WINDOWS_BOX, 'package-windows', 'Sign and verify Ergoptia.exe', "inputs.release == 'true'"],
 	// The antivirus surface record is kept whenever the AV gate wrote one, failed
 	// gate included: that record is what explains the failure.
 	[
@@ -868,19 +875,19 @@ const STEP_CONDITIONS = [
 		WINDOWS_BOX,
 		'package-windows',
 		'Sign the update asset (detached signature)',
-		'${{ inputs.release }}'
+		"inputs.release == 'true'"
 	],
 	[
 		LINUX_BOX,
 		'package-linux',
 		'Sign the update asset (detached signature)',
-		'${{ inputs.release }}'
+		"inputs.release == 'true'"
 	],
 	[
 		LINUX_BOX,
 		'package-linux',
 		'Checksum and sign the AppImage (its own update asset)',
-		'${{ inputs.release }}'
+		"inputs.release == 'true'"
 	],
 	// SignPath runs only once the maintainer configures it, and never for a dev prerelease.
 	[
@@ -1336,7 +1343,7 @@ const RELEASE_ORDER = [
 const ASSET_RETENTION = new Map([
 	['assets-macos', '${{ inputs.release && 7 || 1 }}'],
 	['assets-windows', '7'],
-	['assets-linux', '${{ inputs.release && 7 || 1 }}']
+	['assets-linux', "${{ inputs.release == 'true' && 7 || 1 }}"]
 ]);
 
 const errors = [];
@@ -1479,6 +1486,11 @@ for (const [key, value] of planOutputs) {
 			key === 'native_qualification_profile' &&
 			pipeline.stepField(owner.body, 'run') ===
 				'node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"'
+		) &&
+		!(
+			source[1] === 'contract' &&
+			key === 'linux_bundle' &&
+			pipeline.stepField(owner.body, 'run') === `bash ${LINUX_BUNDLE_SCRIPT} >> "$GITHUB_OUTPUT"`
 		) &&
 		!new RegExp(`\\bemit ${key} |"${key}=`).test(codeOf(owner.body))
 	) {
@@ -2201,16 +2213,22 @@ for (const [what, from, to] of [
 
 // The Linux lane names its tarball with this output and release writes it into
 // the notes and a shell command, so an unsafe name must fail the plan.
-const contract = attempt(() =>
-	pipeline.runOf(pipeline.step(plan, 'Load the Linux release artifact contract'))
-);
+// The step runs the Linux bundle contract script, which the fast prerelease
+// plan shares; the refusal is read from that script.
+const contract = attempt(() => {
+	const run = pipeline.runOf(pipeline.step(plan, 'Load the Linux release artifact contract'));
+	if (run.join('\n') !== `bash ${LINUX_BUNDLE_SCRIPT} >> "$GITHUB_OUTPUT"`) return [];
+	return require('node:fs')
+		.readFileSync(require('node:path').join(pipeline.ROOT, LINUX_BUNDLE_SCRIPT), 'utf8')
+		.split('\n');
+});
 if (contract !== null) {
 	const at = (pattern) => contract.findIndex((line) => pattern.test(line.trim()));
 	const checkAt = at(
 		/^if \[\[ ! "\$asset_name" =~ \^\[A-Za-z0-9\._\+-\]\+\\\.tar\\\.gz\$ \]\]; then$/
 	);
 	const exitAt = at(/^exit 1$/);
-	const emitAt = at(/^echo "linux_bundle=\$asset_name" >> "\$GITHUB_OUTPUT"$/);
+	const emitAt = at(/^echo "linux_bundle=\$asset_name"$/);
 	if (checkAt < 0 || !(checkAt < exitAt && exitAt < emitAt)) {
 		errors.push(
 			'plan must refuse an unsafe Linux bundle name (exit 1) before it emits linux_bundle'
@@ -5830,7 +5848,7 @@ if (preflightAt >= 0) {
 		'_ErgoptiPlus.app.zip.sig',
 		'"appcast-${CHANNEL}.xml"',
 		'taken=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")',
-		'if [ "$tagged" = "$GITHUB_SHA" ]; then'
+		'if [ "$tagged" = "$RELEASE_SHA" ]; then'
 	]) {
 		if (!preflight.includes(token)) errors.push(`"${PREFLIGHT}" is missing ${token}`);
 	}

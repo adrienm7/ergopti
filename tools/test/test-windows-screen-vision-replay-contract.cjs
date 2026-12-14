@@ -24,7 +24,8 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
-const workflow = read('.github/workflows/ci-windows.yml');
+// The pipeline's view: the shared build action's steps sit in package-windows.
+const workflow = require('./ci-pipeline.cjs').file('.github/workflows/ci-windows.yml');
 const script = read('tools/test/test_screen_vision_matcher_replay.ps1');
 const corpus = JSON.parse(
 	read('static/ergopti_plus/_shared/tests/corpus/keep_awake/auto_click_match_vectors.json')

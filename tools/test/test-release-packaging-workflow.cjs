@@ -235,10 +235,15 @@ if (windowsOrder.some((at, index) => at < 0 || (index > 0 && at <= windowsOrder[
 	for (const file of ['ErgoptiPlus.exe', 'ErgoptiPlus.exe.sig', 'Ergoptia.exe', 'Ergoptia.exe.sig'])
 		if (windowsUpload !== null && !windowsUpload.includes(`static/ergopti_plus/windows/${file}\n`))
 			errors.push(`assets-windows must carry ${file}`);
-	const releaseYml = fs.readFileSync(path.join(root, '.github/workflows/ci-release.yml'), 'utf8');
-	if (!/\n {14}Ergoptia\.exe \\\n {14}ErgoptiPlus\.exe \\\n/.test(releaseYml))
+	// The preflight lives in the shared publication action, its assets
+	// required per OS of the release.
+	const releaseYml = pipeline.step(
+		pipeline.job('release'),
+		'Refuse to publish an incomplete or already-taken release'
+	);
+	if (!releaseYml.includes('required+=(Ergoptia.exe ErgoptiPlus.exe '))
 		errors.push('the release preflight must require Ergoptia.exe and its ErgoptiPlus.exe alias');
-	if (!releaseYml.includes('for asset in Ergoptia.exe.sig ErgoptiPlus.exe.sig '))
+	if (!releaseYml.includes('signed+=(Ergoptia.exe.sig ErgoptiPlus.exe.sig)'))
 		errors.push('the release preflight must require the signatures of both Windows names');
 }
 if (
@@ -979,15 +984,24 @@ function compileStepProblems(stepBody) {
 	let launchEnd = launchAt;
 	while (launchEnd + 1 < lines.length && lines[launchEnd].trimEnd().endsWith('`')) launchEnd++;
 	const launch = lines.slice(launchAt, launchEnd + 1).join('\n');
-	for (const flag of ['-Wait', '-PassThru']) {
-		if (!new RegExp(`\\s${flag}\\b`).test(launch)) {
-			problems.push(
-				`Start-Process must pass ${flag} so the step reads the compiler's real exit code`
-			);
-		}
+	if (!/\s-PassThru\b/.test(launch)) {
+		problems.push(
+			"Start-Process must pass -PassThru so the step reads the compiler's real exit code"
+		);
 	}
 	const proc = /\$(\w+)\s*=\s*Start-Process/.exec(launch)[1];
 	const after = lines.slice(launchEnd + 1).join('\n');
+	// The step must wait for the compiler: -Wait, or (in the composite build
+	// action, whose steps take no timeout-minutes) a wait bounded in
+	// milliseconds whose expiry exits the step non-zero.
+	const boundedWait = new RegExp(
+		`if\\s*\\(\\s*-not\\s+\\$${proc}\\.WaitForExit\\(\\d+\\)\\s*\\)\\s*\\{[^}]*\\bexit\\s+[1-9]`
+	);
+	if (!/\s-Wait\b/.test(launch) && !boundedWait.test(after)) {
+		problems.push(
+			"Start-Process must pass -Wait, or the step must bound its wait with WaitForExit(ms) and fail on expiry, so the step reads the compiler's real exit code"
+		);
+	}
 	const exitAt = after.search(
 		new RegExp(`if\\s*\\(\\s*\\$${proc}\\.ExitCode\\s+-ne\\s+0\\s*\\)\\s*\\{[^}]*\\bexit\\s+[1-9]`)
 	);
@@ -1028,7 +1042,12 @@ if (compileStep !== null) {
 	if (problems.length === 0) {
 		for (const [what, mutated] of [
 			['the pre-fix call-operator step', PRE_FIX_COMPILE_RUN],
-			['dropping -Wait', mutateCode(compileStep, /\s-Wait\b/, '')],
+			[
+				'dropping the wait',
+				compileStep.includes('.WaitForExit(')
+					? mutateCode(compileStep, /if \(-not \$proc\.WaitForExit\(\d+\)\)/, 'if ($false)')
+					: mutateCode(compileStep, /\s-Wait\b/, '')
+			],
 			['dropping -PassThru', mutateCode(compileStep, /\s-PassThru\b/, '')],
 			[
 				'dropping the exit-code check',

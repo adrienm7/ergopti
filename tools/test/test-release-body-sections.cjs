@@ -52,7 +52,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
 const CHANGELOG_UI = path.join(SHARED, 'ui', 'changelog');
 const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
-const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'ci-release.yml');
+// The release body is written by the shared publication action that
+// ci-release.yml and prerelease-fast.yml both run.
+const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'action.yml');
 const BODY_STEP = 'Write release body with platform sections';
 const qualification = require('../ci/dev-release-qualification.cjs');
 const signing = require('../ci/windows-stable-signing.cjs');
@@ -71,7 +73,11 @@ const CI_ENV = {
 	LINUX_BUNDLE_ASSET: JSON.parse(
 		fs.readFileSync(path.join(SHARED, 'updater', 'data', 'defaults.json'), 'utf8')
 	).release_assets.linux_bundle,
-	RUNNER_TEMP: '/tmp/runner'
+	RUNNER_TEMP: '/tmp/runner',
+	PLATFORMS: 'windows,macos,linux',
+	FAST: 'false',
+	NOTES: '',
+	RELEASE_SHA: 'a'.repeat(40)
 };
 
 const failures = [];
@@ -131,7 +137,7 @@ const CHANGELOG_MD = [
 function releaseBodyScript() {
 	const lines = fs.readFileSync(WORKFLOW, 'utf8').replace(/\r\n?/g, '\n').split('\n');
 	const nameAt = lines.findIndex((line) => line.trim() === `- name: ${BODY_STEP}`);
-	if (nameAt === -1) throw new Error(`ci-release.yml has no "${BODY_STEP}" step`);
+	if (nameAt === -1) throw new Error(`the publication action has no "${BODY_STEP}" step`);
 	const stepIndent = lines[nameAt].indexOf('-');
 	let runAt = -1;
 	for (let i = nameAt + 1; i < lines.length; i++) {
@@ -192,14 +198,60 @@ function buildCiBody(
 	const env = { ...inputs };
 	let body = '';
 	let inGroup = false;
-	let skipping = false;
+	// One entry per open `if`: whether its branch runs.
+	const conditions = [];
+	let firstSection = true;
+	const platforms = String(env.PLATFORMS ?? '').split(',');
 	for (let i = 0; i < script.length; i++) {
 		const line = script[i];
 		const trimmed = line.trim();
+		const skipping = conditions.includes(false);
 		if (trimmed === '' || trimmed.startsWith('#')) continue;
+		// A heredoc is consumed whole, written only when its branch runs.
+		const heredoc = /^(cat|plus_section) >> "\$body_file" << EOF$/.exec(trimmed);
+		if (heredoc) {
+			let text = '';
+			for (i++; i < script.length && script[i] !== 'EOF'; i++) {
+				text += expand(script[i], env, '$`\\') + '\n';
+			}
+			if (i >= script.length) throw new Error('unterminated heredoc in the release-body step');
+			if (skipping) continue;
+			if (heredoc[1] === 'plus_section') {
+				body += firstSection ? '\n' : '\n---\n\n';
+				firstSection = false;
+			}
+			body += text;
+			continue;
+		}
+		// The platform and fast helpers: one-line definition, the input guard,
+		// and the section separator function (modelled by plus_section above).
+		if (trimmed === 'has() { [[ ",$PLATFORMS," == *",$1,"* ]]; }') continue;
+		if (trimmed === 'case "$FAST" in') {
+			if (!['true', 'false'].includes(env.FAST)) throw new Error(`fast is '${env.FAST}'`);
+			for (i++; i < script.length && script[i].trim() !== 'esac'; i++);
+			continue;
+		}
+		if (trimmed === 'first_section=true') continue;
+		if (trimmed === 'plus_section() {') {
+			for (i++; i < script.length && script[i] !== '}'; i++);
+			if (i >= script.length) throw new Error('unterminated plus_section definition');
+			continue;
+		}
+		const platform = /^if has (windows|macos|linux); then$/.exec(trimmed);
+		if (platform) {
+			conditions.push(platforms.includes(platform[1]));
+			continue;
+		}
+		if (trimmed === 'if [ "$FAST" = true ]; then') {
+			conditions.push(env.FAST === 'true');
+			continue;
+		}
+		if (trimmed === 'if [ -n "$NOTES" ]; then') {
+			conditions.push(Boolean(env.NOTES));
+			continue;
+		}
 		if (trimmed === 'if [ -n "${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}" ]; then') {
-			if (skipping) throw new Error('nested qualification conditions are not modelled');
-			skipping = !env.ERGOPTI_NATIVE_QUALIFICATION_NOTE;
+			conditions.push(Boolean(env.ERGOPTI_NATIVE_QUALIFICATION_NOTE));
 			continue;
 		}
 		if (
@@ -254,8 +306,7 @@ function buildCiBody(
 			continue;
 		}
 		if (trimmed === 'if [ -n "${ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE:-}" ]; then') {
-			if (skipping) throw new Error('nested signing conditions are not modelled');
-			skipping = !env.ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE;
+			conditions.push(Boolean(env.ERGOPTI_WINDOWS_SIGNING_QUALIFICATION_NOTE));
 			continue;
 		}
 		if (
@@ -272,12 +323,12 @@ function buildCiBody(
 
 		// `[ -s file ]` is true for a non-empty changelog file only.
 		if (trimmed === 'if [ -s "$RUNNER_TEMP/changelog.md" ]; then') {
-			if (skipping) throw new Error('nested changelog conditions are not modelled');
-			skipping = changelog === '';
+			conditions.push(changelog !== '');
 			continue;
 		}
 		if (trimmed === 'fi') {
-			skipping = false;
+			if (conditions.length === 0) throw new Error('fi closes no condition');
+			conditions.pop();
 			continue;
 		}
 		if (skipping) continue;
@@ -304,11 +355,19 @@ function buildCiBody(
 			body += result.stdout;
 			continue;
 		}
-		if (/^cat >> "\$body_file" << EOF$/.test(trimmed)) {
-			for (i++; i < script.length && script[i] !== 'EOF'; i++) {
-				body += expand(script[i], env, '$`\\') + '\n';
-			}
-			if (i >= script.length) throw new Error('unterminated heredoc in the release-body step');
+		// printf with a literal format and quoted variables, inside the group.
+		const printf = /^printf '([^']*)'((?: "\$[A-Za-z_][A-Za-z0-9_]*")*)$/.exec(trimmed);
+		if (printf && inGroup) {
+			const args = [...printf[2].matchAll(/"\$([A-Za-z_][A-Za-z0-9_]*)"/g)].map((m) => {
+				if (!Object.hasOwn(env, m[1])) throw new Error(`unknown variable $${m[1]}`);
+				return env[m[1]];
+			});
+			const parts = printf[1].split('%s');
+			if (parts.length - 1 !== args.length) throw new Error(`printf arity: ${trimmed}`);
+			body += parts
+				.map((part, index) => part + (index < args.length ? args[index] : ''))
+				.join('')
+				.replace(/\\n/g, '\n');
 			continue;
 		}
 		if (trimmed === '{') {
@@ -351,6 +410,7 @@ function buildCiBody(
 		throw new Error(`unmodelled statement in the release-body step: ${trimmed}`);
 	}
 	if (inGroup) throw new Error('the body group never closes');
+	if (conditions.length !== 0) throw new Error('a condition never closes');
 	return body;
 }
 
@@ -1083,8 +1143,70 @@ function checkUnsignedQualificationBody(modules) {
 	);
 }
 
+/**
+ * A fast prerelease carries only the OS it built: its body opens with the
+ * notice and the maintainer's line, links no asset of another OS, and still
+ * splits into the sections the Versions page reads. A full release names the
+ * three OSes and never the notice.
+ */
+function checkFastBody(modules) {
+	// Asset names from the product manifest, never spelled here: the Windows
+	// and macOS assets still carry the former stem, the Linux ones the current.
+	const products = require('../lib/products.cjs');
+	const current = products.name('app', 'asset_stem');
+	const former = products.manifest.products.app.former[0].asset_stem;
+	const [exe, app, deb] = [`${former}.exe`, `${former}.app.zip`, `${current}-linux-amd64.deb`];
+	const full = buildCiBody(CI_ENV, CHANGELOG_MD);
+	expect(
+		!full.includes('Pré-version rapide'),
+		'a full release body must not carry the fast notice'
+	);
+	for (const asset of [exe, app, deb])
+		expect(full.includes('/' + asset + ')'), `the full body must link ${asset}`);
+	expect(
+		full.split('\n---\n\n####').length === 3,
+		'the full body keeps one rule between each two of its three install guides'
+	);
+	const fast = buildCiBody(
+		{
+			...CI_ENV,
+			TAG: 'v1.2.3-dev.4.fast.1',
+			VERSION: '1.2.3-dev.4.fast.1',
+			CHANNEL: 'dev',
+			PLATFORMS: 'windows',
+			FAST: 'true',
+			NOTES: 'Pré-version de test Windows'
+		},
+		CHANGELOG_MD
+	);
+	const parts = modules.splitReleaseBody(fast);
+	expect(
+		parts.format === 'marked',
+		`the fast body must keep its section markers (${parts.format})`
+	);
+	expect(
+		fast.includes(
+			'> **Pré-version rapide, non testée par la CI complète.** Built from commit `' +
+				CI_ENV.RELEASE_SHA +
+				'`'
+		) && fast.includes('>\n> Pré-version de test Windows\n'),
+		'the fast body must open with the notice, the commit and the maintainer line'
+	);
+	expect(
+		fast.indexOf('Pré-version rapide') < fast.indexOf('## Downloads'),
+		'the fast notice must precede the downloads'
+	);
+	for (const asset of [exe, 'Ergopti_windows.exe', 'Ergopti_windows_layout.zip'])
+		expect(fast.includes('/' + asset + ')'), `the Windows fast body must link ${asset}`);
+	for (const asset of [app, 'Ergopti_macOS.zip', 'Ergopti_xkb.zip', deb])
+		expect(!fast.includes(asset), `the Windows fast body must not mention ${asset}`);
+	expect(!fast.includes('\n---\n\n####'), 'a single install guide takes no rule');
+	assert.throws(() => buildCiBody({ ...CI_ENV, FAST: 'yes' }, CHANGELOG_MD), /fast is 'yes'/);
+}
+
 for (const [name, check] of [
 	['vectors', checkVectors],
+	['fast prerelease body', checkFastBody],
 	['CI body', checkCiBody],
 	['source-bound native qualification body', checkNativeQualificationBody],
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
