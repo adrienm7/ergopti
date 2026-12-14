@@ -63,7 +63,7 @@ IDS = {
 }
 
 PRODUCTS = {
-    "reverse_dns": "com.ergoptiplus",
+    "reverse_dns": "fr.ergopti",
     "layout.display": "Ergopti",
     "layout.display_plus": "Ergopti+",
     "layout.slug": "ergopti",

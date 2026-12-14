@@ -2,9 +2,9 @@
 	"_comment": "The one definition of every product name and identifier (docs/plans/rename-ergopti-products.md phase 0a, moved to manifest/ by restructure decision R5). current holds the names shipped today; target holds the names the maintainer settled on 2026-12-14 (section 3.7), applied by tools/maintainer/rename-product.cjs, which moves each replaced value to former. tools/codegen/codegen-repo-paths.cjs projects the current names into every language; tools/test/test-product-name-literals.cjs holds every other file to a shrinking baseline of typed copies.",
 	"schema": 1,
 	"reverse_dns": {
-		"current": "com.ergoptiplus",
+		"current": "fr.ergopti",
 		"target": "fr.ergopti",
-		"former": []
+		"former": ["com.ergoptiplus"]
 	},
 	"products": {
 		"layout": {

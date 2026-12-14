@@ -60,7 +60,7 @@ return {
 		["hotstrings_web"] = "packages/hotstrings-web",
 	},
 	products = {
-		["reverse_dns"] = "com.ergoptiplus",
+		["reverse_dns"] = "fr.ergopti",
 		["layout.display"] = "Ergopti",
 		["layout.display_plus"] = "Ergopti+",
 		["layout.slug"] = "ergopti",
