@@ -58,9 +58,10 @@ Test("key combinations: pair hotkeys are On only where a pair, a chord or a take
 ; The names the sync switches must be exactly the static declarations under
 ; the criterion, or a key would keep an enabled variant it cannot switch off.
 _PHS_NamesMatchTheDeclarations() {
-	Src := FileRead(A_ScriptDir . "\..\keyboard\engine\keys\combination_keys.ahk", "UTF-8")
+	; The whole driver, so a move of combination_keys.ahk does not break the read.
+	Src := _DriverSourceConcat()
 	Start := InStr(Src, "#HotIf " . KEY_COMBINATION_HOTKEY_CRITERION)
-	AssertTrue(Start > 0, "combination_keys.ahk declares its pair hotkeys under KEY_COMBINATION_HOTKEY_CRITERION")
+	AssertTrue(Start > 0, "the driver declares its pair hotkeys under KEY_COMBINATION_HOTKEY_CRITERION")
 	Block := SubStr(Src, Start, InStr(Src, "{", , Start) - Start)
 	Declared := Map()
 	Pos := 1
