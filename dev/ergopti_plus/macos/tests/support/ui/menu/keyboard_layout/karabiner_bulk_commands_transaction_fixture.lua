@@ -166,13 +166,13 @@ local function find_picker_action(built, case, action_label)
 	end
 	if action_id == nil then return nil end
 	return function()
-		local saved = package.loaded["ui.action_picker"]
+		local saved = package.loaded["shortcuts.ui.action_picker"]
 		local offered, confirm = nil, nil
-		package.loaded["ui.action_picker"] = {
+		package.loaded["shortcuts.ui.action_picker"] = {
 			open = function(opts, on_confirm) offered, confirm = opts, on_confirm; return true end,
 		}
 		local ok, opened = pcall(open)
-		package.loaded["ui.action_picker"] = saved
+		package.loaded["shortcuts.ui.action_picker"] = saved
 		if not ok then error(opened, 0) end
 		helpers.assert_true(opened, "the slot row opens the shared action picker")
 		helpers.assert_type(confirm, "function")
@@ -366,15 +366,15 @@ local function build_menu(mode, configure)
 		refreshes = 0,
 	}
 	local saved_logger = package.loaded["core.logger.engine.logger"]
-	local saved_controller = package.loaded["platform.remap.lease_controller"]
+	local saved_controller = package.loaded["keyboard.adapters.karabiner.lease_controller"]
 	local saved_manifest = package.loaded["menu.engine.manifest_menu"]
 	package.loaded["core.logger.engine.logger"] = recording_logger(observations)
-	package.loaded["platform.remap.lease_controller"] = {
+	package.loaded["keyboard.adapters.karabiner.lease_controller"] = {
 		status = function() return "active", { phase = "active" } end,
 		stop = function() return true end,
 	}
 	package.loaded["menu.engine.manifest_menu"] = nil
-	local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+	local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 	local remap = make_remap(observations, mode)
 	if type(configure) == "function" then configure(remap, observations) end
 	local ctx = {
@@ -390,7 +390,7 @@ local function build_menu(mode, configure)
 	-- group, not to the Tap-Holds first-row contract asserted below.
 	built.submenu[#built.submenu + 1] = { title = "menu.shortcuts.key_combinations", submenu = group }
 	package.loaded["core.logger.engine.logger"] = saved_logger
-	package.loaded["platform.remap.lease_controller"] = saved_controller
+	package.loaded["keyboard.adapters.karabiner.lease_controller"] = saved_controller
 	package.loaded["menu.engine.manifest_menu"] = saved_manifest
 	return built, observations, remap
 end

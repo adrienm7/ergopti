@@ -56,17 +56,17 @@ package.loaded["ai.engine.local_servers.warmup_controller"] = {
 	stop = function() return true end,
 	schedule_warmup_with_retry = function() return true end,
 }
-package.loaded["ui.wpm.wpm_menubar"] = {
+package.loaded["metrics.ui.wpm.menubar"] = {
 	is_running = function() return false end,
 	stop = function() return true end,
 	resume_after_pause = function() return true end,
 }
-package.loaded["ui.wpm.wpm_widget"] = {
+package.loaded["metrics.ui.wpm.widget"] = {
 	is_running = function() return false end,
 	stop = function() return true end,
 	resume_after_pause = function() return true end,
 }
-package.loaded["platform.remap.onboarding"] = { stop = function() return true end }
+package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
 
 -- Force a fresh adapters.key_state so it captures THIS file's hs stub (the F-CRIT-1
 -- sentinel guard delegates the live right-AltGr query to that adapter).
@@ -89,7 +89,7 @@ end
 -- ScriptControl's watchdog scheduler must capture the same fresh hs stub as
 -- ScriptControl itself; load_with_stubs deliberately reloads only its target.
 package.loaded["core.events.timer_scheduler"] = nil
-local SC = helpers.load_with_stubs("modules.shortcuts.script_control")
+local SC = helpers.load_with_stubs("shortcuts.engine.script_control")
 
 return {
 	SC = SC,

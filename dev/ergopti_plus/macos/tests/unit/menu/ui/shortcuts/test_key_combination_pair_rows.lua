@@ -92,11 +92,11 @@ end
 --- @return table picks Mutable list of the pickers opened: { suffix, current, choose }.
 local function build(remap)
 	local picks = {}
-	package.loaded["ui.action_picker"] = { open = function(spec, choose)
+	package.loaded["shortcuts.ui.action_picker"] = { open = function(spec, choose)
 		picks[#picks + 1] = { suffix = spec.presentation_suffix, current = spec.current, choose = choose }
 		return true
 	end }
-	local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+	local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 	menu._reset_picker_cache()
 	return menu.build_key_combinations({ karabiner = remap, updateMenu = function() end }), picks
 end
@@ -144,7 +144,7 @@ end)
 
 helpers.describe("macOS pair rows follow the Windows layout (kcd-8-pair-rows)", function()
 	helpers.it("groups the pairs in one submenu per key held first (kcd-8-pair-rows)", function()
-		helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "ui.action_picker" }, function()
+		helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "shortcuts.ui.action_picker" }, function()
 			local group = build(remap_double({}, false, {}))
 			local first = find(group, "key_name.left_shift")
 			helpers.assert_not_nil(first, "the key held first has its own row")
@@ -156,7 +156,7 @@ helpers.describe("macOS pair rows follow the Windows layout (kcd-8-pair-rows)", 
 	end)
 
 	helpers.it("orders each pair's slots tap, hold, chord and names the chord in the summary (kcd-8-pair-rows)", function()
-		helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "ui.action_picker" }, function()
+		helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "shortcuts.ui.action_picker" }, function()
 			local group = build(remap_double({ [FORWARD] = { tap = "copy", combo = "paste" } }, false, {}))
 			local pair = find(group, PAIR)
 			helpers.assert_eq(pair.title, PAIR .. "Copy / Paste", "assigned slots in tap, hold, chord order")
@@ -174,7 +174,7 @@ end)
 
 helpers.describe("symmetry lists every pair and shares only the chord (kcd-5-symmetric-pairs)", function()
 	helpers.it("lists the reverse order with its own tap and the owner's chord (kcd-5-symmetric-pairs)", function()
-		helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "ui.action_picker" }, function()
+		helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "shortcuts.ui.action_picker" }, function()
 			local slots = { [FORWARD] = { tap = "copy", combo = "paste" }, [REVERSE] = { hold = "ctrl" } }
 			local group = build(remap_double(slots, true, {}))
 			local reverse = find(group, REVERSE_PAIR)
@@ -186,7 +186,7 @@ helpers.describe("symmetry lists every pair and shares only the chord (kcd-5-sym
 	end)
 
 	helpers.it("writes a reverse pair's tap to itself and its chord to the owner (kcd-5-symmetric-pairs)", function()
-		helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "ui.action_picker" }, function()
+		helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "shortcuts.ui.action_picker" }, function()
 			local writes = {}
 			local group, picks = build(remap_double({}, true, writes))
 			local rows = slot_rows(find(group, REVERSE_PAIR))
@@ -203,7 +203,7 @@ helpers.describe("symmetry lists every pair and shares only the chord (kcd-5-sym
 	end)
 
 	helpers.it("keeps each order's chord apart without symmetry (kcd-5-symmetric-pairs)", function()
-		helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "ui.action_picker" }, function()
+		helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "shortcuts.ui.action_picker" }, function()
 			local writes = {}
 			local group, picks = build(remap_double({ [FORWARD] = { combo = "paste" } }, false, writes))
 			local reverse = find(group, REVERSE_PAIR)

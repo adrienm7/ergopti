@@ -135,7 +135,7 @@ _TestResultsBeginRun()
 ; WrapTextIfSelected, DeadKey, ToggleCapsLock, etc., which infra/ files
 ; reference at definition (Bind) time or at call time during tests.
 #Include test_stubs.ahk
-#Include ../modules/keystats/keystats_health.ahk
+#Include ../metrics/engine/system/health.ahk
 
 ; Install a very early error handler for top-level / #Include phase errors.
 ; When a newly added production module (LLM, gestures, keystats, prompt builder,
@@ -196,6 +196,7 @@ global _DefaultLogsDir := _LogsDir
 ; Boot stage profiler and the cross-driver diagnostic snapshot: definitions and
 ; two counters only, exercised by unit/diagnostics/ui/healthcheck/test_logging.ahk.
 #Include ../core/logger/engine/boot_profiler.ahk
+#Include ../core/lifecycle/engine/boot_hotkey_window.ahk
 #Include ../diagnostics/engine/field_run/startup_smoke.ahk
 #Include ../diagnostics/engine/reports/snapshot.ahk
 #Include ../diagnostics/engine/reports/issue_link.ahk
@@ -217,14 +218,14 @@ global _DefaultLogsDir := _LogsDir
 #Include ../core/text/engine/utils.ahk
 #Include ../hotstrings/engine/text_case.ahk
 #Include ../hotstrings/engine/template/expansion.ahk
-#Include ../infra/wrap_pair.ahk
-#Include ../infra/open_target.ahk
+#Include ../keyboard/engine/wrap_pair.ahk
+#Include ../shortcuts/engine/open_target.ahk
 #Include ../settings/engine/send_input_parameter.ahk
-#Include ../infra/tap_keys.ahk
-#Include ../infra/key_combinations.ahk
-#Include ../infra/nav_layer_helpers.ahk
+#Include ../keyboard/engine/tap_keys.ahk
+#Include ../keyboard/engine/keys/combinations.ahk
+#Include ../keyboard/engine/layers/nav_layer_helpers.ahk
 #Include ../hotstrings/engine/matcher/engine.ahk
-#Include ../infra/altgr_family.ahk
+#Include ../keyboard/engine/keys/altgr_family.ahk
 #Include ../hotstrings/engine/matcher/engine_main.ahk
 #Include ../hotstrings/engine/matcher/buffer_effects.ahk
 #Include ../hotstrings/engine/matcher/live_toggle.ahk
@@ -241,18 +242,18 @@ global _DefaultLogsDir := _LogsDir
 #Include ../core/text/engine/toml/config_loader.ahk
 #Include ../settings/engine/migration/migrate.ahk
 #Include ../../_shared/settings/data/outdated.ahk
-#Include ../platform/remap/tap_hold_loader.ahk
-#Include ../platform/remap/tap_hold_writer.ahk
+#Include ../tap_hold/engine/loader.ahk
+#Include ../tap_hold/engine/writer.ahk
 ; The layer-file loader reads _shared/layouts/data and the physical-key registry at run
 ; time; meta/corpus/test_corpus_keymap_layers.ahk replays the cross-driver corpus through it.
-#Include ../platform/remap/layers_loader.ahk
-#Include ../platform/remap/nav_layer_save.ahk
+#Include ../keyboard/engine/layers/loader.ahk
+#Include ../keyboard/engine/layers/nav_layer_save.ahk
 ; The navigation layer's hotkey table, built from layer files; registration is
-; injectable, so unit/platform/remap/layers/test_nav_layer_table.ahk drives it without a live hook.
-#Include ../platform/remap/nav_layer_table.ahk
-#Include ../modules/shortcuts/physical_slots.ahk
-#Include ../modules/shortcuts/physical_delivery.ahk
-#Include ../ui/menu/menu_taphold.ahk
+; injectable, so unit/keyboard/engine/layers/test_nav_layer_table.ahk drives it without a live hook.
+#Include ../keyboard/engine/layers/nav_layer_table.ahk
+#Include ../shortcuts/engine/physical_slots.ahk
+#Include ../shortcuts/engine/physical_delivery.ahk
+#Include ../tap_hold/ui/menu_taphold.ahk
 ; The hotstring gate and « all sections » rows, built over the live Features.
 #Include ../hotstrings/ui/menu/switches.ahk
 ; The whole tree's path collector and tick, which the bulk hotstring writer in
@@ -284,7 +285,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../core/lifecycle/engine/reload/successor.ahk
 #Include ../core/lifecycle/engine/dev_source.ahk
 #Include ../core/lifecycle/engine/reload/deferral.ahk
-#Include ../infra/suppressive_inputhook_ownership.ahk
+#Include ../keyboard/engine/suppressive_inputhook_ownership.ahk
 #Include ../core/lifecycle/engine/transition.ahk
 #Include ../settings/engine/migration/transition.ahk
 #Include ../settings/engine/migration/transition_runtime.ahk
@@ -310,34 +311,35 @@ global _DefaultLogsDir := _LogsDir
 ; side effects, so it loads headlessly. Included so the load/save data-loss
 ; guard (test_wrap_symbols_unreadable_blocks_save.ahk) can drive the real
 ; functions instead of scanning their source.
-#Include ../infra/wrap_symbols_config.ahk
-#Include ../modules/keymap/layout/layout_altgr.ahk
+#Include ../keyboard/engine/wrap_symbols_config.ahk
+#Include ../layouts/engine/registry/altgr.ahk
 ; Script AltGr chord dispatch: function definitions and two globals, no
 ; top-level hotkeys, so the chord debounce runs here instead of being scanned.
-#Include ../infra/script_altgr_hotkeys.ahk
-#Include ../modules/keymap/layout/layout_ergopti.ahk
-#Include ../modules/keymap/layout/accented_shortcuts.ahk
+#Include ../keyboard/engine/script_altgr_hotkeys.ahk
+#Include ../layouts/engine/registry/ergopti.ahk
+#Include ../layouts/engine/accented_shortcuts.ahk
 #Include ../../_shared/settings/data/features/number_row_policy.ahk
 #Include ../../_shared/settings/data/features/layout_rows_policy.ahk
 #Include ../../_shared/settings/data/features/caps_word_auto_off_policy.ahk
 #Include ../../_shared/settings/data/features/pause_switch_policy.ahk
-#Include ../modules/keymap/layout/layout_shift_caps.ahk
-#Include ../modules/keymap/layout/number_row_send.ahk
+#Include ../layouts/engine/registry/shift_caps.ahk
+#Include ../layouts/engine/registry/emulation_hotkeys.ahk
+#Include ../layouts/engine/emulation/number_row_send.ahk
 ; Registry layout emulation: definitions only (the hotkeys are registered by
 ; KeylayoutEmulation_Register, which the tests call with injected registrars).
-#Include ../modules/keymap/keylayout/keylayout_parser.ahk
-#Include ../modules/keymap/keylayout/keylayout_tables.ahk
-#Include ../modules/keymap/keylayout/keylayout_emulation.ahk
-#Include ../modules/keymap/keylayout/source_emulation.ahk
-#Include ../modules/keymap/keylayout/layout_registry.ahk
-#Include ../modules/keymap/keylayout/layout_catalogue.ahk
-#Include ../modules/keymap/keylayout/layout_extension.ahk
+#Include ../layouts/engine/keylayout/parser.ahk
+#Include ../layouts/engine/keylayout/tables.ahk
+#Include ../layouts/engine/keylayout/emulation.ahk
+#Include ../layouts/engine/keylayout/source_emulation.ahk
+#Include ../layouts/engine/keylayout/registry.ahk
+#Include ../layouts/engine/keylayout/catalogue.ahk
+#Include ../layouts/engine/keylayout/extension.ahk
 ; Pure layout-poll quiescence decision (no OS deps, no top-level hotkeys) —
-; exercised by meta/modules/keymap/test_layout_quiescence.ahk and consumed by ErgoptiPlus.ahk.
-#Include ../modules/keymap/layout_poll_helper.ahk
-#Include ../modules/keymap/layout_registry_watch.ahk
-#Include ../modules/keymap/pause_layout_switch.ahk
-#Include ../modules/keymap/system_layout_install.ahk
+; exercised by meta/layouts/test_quiescence.ahk and consumed by ErgoptiPlus.ahk.
+#Include ../layouts/engine/registry/poll_helper.ahk
+#Include ../layouts/engine/registry/watch.ahk
+#Include ../layouts/engine/emulation/pause_layout_switch.ahk
+#Include ../layouts/engine/system_layout_install.ahk
 ; The headless harness does not run UiStyle_LoadSharedConst: the tooltip rows'
 ; text colour is read from the constants it would read, before the tooltip
 ; module captures it.
@@ -347,7 +349,7 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../core/ui/adapters/tooltip_renderer.ahk
 #Include ../modules/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
-#Include ../infra/start_at_login.ahk
+#Include ../onboarding/engine/start_at_login.ahk
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
 #Include ../core/text/engine/json.ahk
@@ -355,10 +357,10 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 TestQualificationRegisterParser(JsonParse)
 #Include ../settings/engine/program_parameter.ahk
 #Include ../core/process/adapters/program_providers.ahk
-#Include ../ui/action_picker_webview.ahk
-#Include ../infra/program_actions.ahk
-#Include ../infra/user_actions.ahk
-#Include ../infra/sticky_modifiers.ahk
+#Include ../shortcuts/ui/action_picker_webview.ahk
+#Include ../shortcuts/engine/program_actions.ahk
+#Include ../shortcuts/engine/user_actions.ahk
+#Include ../keyboard/engine/layers/sticky_modifiers.ahk
 #Include ../../_shared/core/network/data/failure.ahk
 #Include ../core/network/adapters/failure_host.ahk
 #Include ../ui/download_window/session.ahk
@@ -395,30 +397,30 @@ InstallHotstringHooks()
 #Include ../platform/input/text_sender.ahk
 #Include ../core/network/adapters/http_client.ahk
 #Include ../platform/focus/secure_field_detector.ahk
-#Include ../modules/shortcuts/auto_click_matcher.ahk
-#Include ../modules/shortcuts/auto_click_policy.ahk
-#Include ../modules/shortcuts/text_target.ahk
-#Include ../modules/shortcuts/keep_awake_presets.ahk
-#Include ../modules/shortcuts/auto_click_session.ahk
-#Include ../modules/shortcuts/ocr_capture.ahk
-#Include ../modules/shortcuts/ocr_capture_action.ahk
-#Include ../modules/shortcuts/keep_awake_library_window.ahk
-#Include ../modules/shortcuts/auto_click.ahk
+#Include ../shortcuts/engine/auto_click_matcher.ahk
+#Include ../shortcuts/engine/auto_click_policy.ahk
+#Include ../shortcuts/engine/text_target.ahk
+#Include ../shortcuts/engine/keep_awake_presets.ahk
+#Include ../shortcuts/engine/auto_click_session.ahk
+#Include ../shortcuts/engine/ocr_capture.ahk
+#Include ../shortcuts/engine/ocr_capture_action.ahk
+#Include ../shortcuts/engine/keep_awake_library_window.ahk
+#Include ../shortcuts/engine/auto_click.ahk
 #Include ../platform/system/vision/screen_vision.ahk
 #Include ../platform/system/vision/region_select.ahk
-#Include ../modules/shortcuts/workflows/model.ahk
-#Include ../modules/shortcuts/workflows/interpreter.ahk
-#Include ../modules/shortcuts/workflows/runner.ahk
-#Include ../modules/shortcuts/workflows/screen.ahk
-#Include ../modules/shortcuts/workflows/effects.ahk
-#Include ../modules/shortcuts/workflows/editor_host.ahk
+#Include ../shortcuts/engine/workflows/model.ahk
+#Include ../shortcuts/engine/workflows/interpreter.ahk
+#Include ../shortcuts/engine/workflows/runner.ahk
+#Include ../shortcuts/engine/workflows/screen.ahk
+#Include ../shortcuts/engine/workflows/effects.ahk
+#Include ../shortcuts/engine/workflows/editor_host.ahk
 #Include ../clipboard/adapters/clipboard.ahk
 #Include ../diagnostics/engine/field_run/input_probe.ahk
 #Include ../core/fs/adapters/storage.ahk
 #Include ../core/process/adapters/lifecycle.ahk
 #Include ../platform/input/key_state.ahk
 #Include ../platform/input/keyboard_hook_guard.ahk
-#Include ../adapters/keyboard_layout_switch.ahk
+#Include ../layouts/adapters/keyboard_layout_switch.ahk
 #Include ../apps/adapters/launcher.ahk
 #Include ../core/crypto/crypto.ahk
 ; The bundled App Cloner and Encryptor: definitions only (their entry runs nothing at load).
@@ -430,14 +432,14 @@ InstallHotstringHooks()
 #Include ../core/network/adapters/info.ahk
 #Include ../platform/focus/window_manager.ahk
 #Include ../platform/system/control.ahk
-#Include ../adapters/mouse_control.ahk
+#Include ../shortcuts/adapters/mouse_control.ahk
 #Include ../core/ui/adapters/graphics_renderer.ahk
 #Include ../tray/adapters/notify_icon.ahk
 #Include ../tray/adapters/menu_font.ahk
 #Include ../core/ui/ui/spotlight/ownership.ahk
 #Include ../core/process/adapters/shell_runner.ahk
 #Include ../../_shared/shortcuts/data/actions/brightness.ahk
-#Include ../adapters/screen_brightness.ahk
+#Include ../shortcuts/adapters/screen_brightness.ahk
 #Include ../diagnostics/adapters/crash_report_worker.ahk
 #Include ../diagnostics/engine/reports/crash_reporter.ahk
 #Include ../diagnostics/engine/reports/error_net.ahk
@@ -453,8 +455,8 @@ SFD_ConfigureUiaWorker(
 #Include ../platform/input/hook_dispatcher.ahk
 ; CapsWord auto-off listeners: definitions only (capsword.ahk, with its
 ; hotkeys, stays out of the runner; the stubs stand in for DisableCapsWord).
-#Include ../modules/shortcuts/capsword_auto_off.ahk
-#Include ../infra/capsword_state.ahk
+#Include ../shortcuts/engine/capsword_auto_off.ahk
+#Include ../keyboard/engine/capsword_state.ahk
 #Include ../platform/input/keyboard_hook.ahk
 #Include ../core/ui/ui/editors.ahk
 
@@ -491,21 +493,21 @@ InstallSendNoOps()
 #Include unit/core/ui/windows/test_native_folder_orchestration.ahk
 #Include unit/core/ui/windows/test_native_file_filter_diagnostics.ahk
 #Include unit/diagnostics/adapters/test_console_window.ahk
-#Include unit/adapters/test_keyboard_layout_switch.ahk
+#Include unit/layouts/test_keyboard_layout_switch.ahk
 #Include unit/apps/test_launcher_native_targets.ahk
 #Include unit/core/ui/windows/test_spotlight_ownership.ahk
-#Include unit/modules/take_note/test_take_note_async_job.ahk
-#Include unit/modules/take_note/test_take_note_counted_nul.ahk
-#Include unit/modules/take_note/test_takenote_pause_lifecycle_owner.ahk
+#Include unit/shortcuts/engine/take_note/test_async_job.ahk
+#Include unit/shortcuts/engine/take_note/test_counted_nul.ahk
+#Include unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
 #Include unit/gestures/engine/test_system_action_lifecycle_timer.ahk
 #Include unit/gestures/engine/test_system_action_inflight_lifecycle.ahk
-#Include unit/modules/take_note/test_takenote_native_document_owner.ahk
-#Include unit/modules/take_note/test_takenote_native_probe_decisions.ahk
+#Include unit/shortcuts/engine/take_note/test_takenote_native_document_owner.ahk
+#Include unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk
 #Include unit/platform/input/test_text_sender_modifiers.ahk
 #Include unit/platform/input/dispatch/test_timer_scheduler.ahk
 #Include unit/platform/input/dispatch/test_timer_delay_ceiling.ahk
 #Include unit/menu/test_tray_pause_greys_features.ahk
-#Include unit/ui/menu/test_active_layout_rows.ahk
+#Include unit/layouts/test_active_layout_rows.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher.ahk
 #Include unit/platform/input/test_own_injection_is_not_activity.ahk
 #Include unit/core/logger/test_logger.ahk
@@ -579,6 +581,7 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_bootstrap_publication_transaction.ahk
 #Include unit/menu/test_tray_startup_click_waits_for_input.ahk
 #Include unit/menu/test_tray_primary_click_opens_menu.ahk
+#Include unit/core/lifecycle/engine/test_boot_hotkey_window.ahk
 #Include unit/core/lifecycle/engine/test_boot_menu_wait_clock.ahk
 #Include unit/ai/menu/test_build_coordinator.ahk
 #Include unit/hotstrings/engine/catalogue/test_count_policy.ahk
@@ -607,9 +610,10 @@ InstallSendNoOps()
 #Include unit/core/text/toml/test_helpers_roundtrip.ahk
 #Include support/hotstring_registry_scope.ahk
 #Include unit/hotstrings/engine/catalogue/test_cache.ahk
+#Include unit/hotstrings/engine/catalogue/test_autocorrection_deferred.ahk
 #Include unit/hotstrings/engine/catalogue/test_language_packs.ahk
 #Include unit/settings/test_menu_languages_and_global_separator.ahk
-#Include unit/ui/menu/test_caps_word_auto_off_submenu.ahk
+#Include unit/keyboard/test_caps_word_auto_off_submenu.ahk
 #Include unit/hotstrings/engine/test_dynamic_hotstrings_module.ahk
 #Include unit/hotstrings/engine/personal/test_user_hotstrings.ahk
 #Include unit/hotstrings/test_user_hotstrings_native.ahk
@@ -625,7 +629,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
 #Include unit/menu/test_helpers.ahk
-#Include unit/modules/shortcuts/test_physical_shortcut_delivery.ahk
+#Include unit/shortcuts/engine/test_physical_shortcut_delivery.ahk
 #Include unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
 #Include unit/menu/test_manifest_menu_declarations_are_read.ahk
 #Include unit/menu/test_manifest_menu_declared_groups.ahk
@@ -633,8 +637,8 @@ InstallSendNoOps()
 #Include unit/menu/test_manifest_menu_parent_groups.ahk
 #Include unit/core/i18n/test_language_deferred_declared_parent.ahk
 #Include unit/menu/test_manifest_menu_checked_when.ahk
-#Include unit/modules/keymap/test_layout_tables.ahk
-#Include unit/modules/shortcuts/test_uia_selection_worker_deadline.ahk
+#Include unit/layouts/engine/registry/test_tables.ahk
+#Include unit/shortcuts/adapters/test_uia_selection_worker_deadline.ahk
 #Include unit/platform/focus/uia/test_worker_cleanup_debt.ahk
 #Include unit/platform/focus/uia/test_worker_exit_reentry.ahk
 #Include unit/platform/focus/uia/test_secure_field_worker_context.ahk
@@ -643,19 +647,19 @@ InstallSendNoOps()
 
 #Include unit/settings/engine/persistence/test_config.ahk
 #Include unit/settings/engine/persistence/test_feature_state_boot.ahk
-#Include unit/ui/wpm/test_wpm_config_types.ahk
-#Include unit/ui/wpm/test_wpm_position_receiving.ahk
-#Include ../ui/wpm/wpm_gdiplus_ownership.ahk
-#Include ../ui/wpm/wpm_widget.ahk
-#Include ../ui/wpm/wpm_category_color.ahk
-#Include ../ui/wpm/wpm_produced_text.ahk
-#Include unit/ui/wpm/test_wpm_color_resolution.ahk
-#Include unit/ui/wpm/test_wpm_produced_text.ahk
-#Include unit/ui/wpm/test_wpm_gdiplus_ownership.ahk
-#Include unit/ui/wpm/test_wpm_drag_admission.ahk
-#Include unit/ui/wpm/test_wpm_region_target.ahk
-#Include unit/ui/wpm/test_wpm_canon.ahk
-#Include unit/ui/wpm/test_wpm_graph_native_reentry.ahk
+#Include unit/metrics/ui/test_wpm_config_types.ahk
+#Include unit/metrics/ui/test_wpm_position_receiving.ahk
+#Include ../metrics/ui/wpm/gdiplus_ownership.ahk
+#Include ../metrics/ui/wpm/widget.ahk
+#Include ../metrics/ui/wpm/category_color.ahk
+#Include ../metrics/ui/wpm/produced_text.ahk
+#Include unit/metrics/ui/test_wpm_color_resolution.ahk
+#Include unit/metrics/ui/test_wpm_produced_text.ahk
+#Include unit/metrics/ui/test_wpm_gdiplus_ownership.ahk
+#Include unit/metrics/ui/test_wpm_drag_admission.ahk
+#Include unit/metrics/ui/test_wpm_region_target.ahk
+#Include unit/metrics/ui/test_wpm_canon.ahk
+#Include unit/metrics/ui/test_wpm_graph_native_reentry.ahk
 #Include unit/settings/engine/persistence/test_features_manifest.ahk
 #Include unit/settings/engine/persistence/test_apply_config_toml.ahk
 #Include unit/settings/engine/persistence/test_semantic_snapshot.ahk
@@ -666,10 +670,11 @@ InstallSendNoOps()
 #Include unit/test_config_scope_manifest.ahk
 #Include unit/settings/engine/scope/test_menus.ahk
 #Include unit/settings/engine/scope/test_shortcuts.ahk
-#Include unit/modules/shortcuts/test_shortcuts_restore_row.ahk
+#Include unit/shortcuts/engine/test_restore_row.ahk
 #Include unit/menu/test_script_control_submenu.ahk
 #Include unit/menu/test_live_apply.ahk
 #Include unit/hotstrings/engine/personal/test_shortcut_neutral_seed.ahk
+#Include unit/hotstrings/engine/personal/test_shortcut_saved_switch.ahk
 #Include unit/settings/engine/scope/test_hotstrings_scope.ahk
 #Include unit/hotstrings/engine/personal/test_file_controls.ahk
 #Include unit/settings/engine/scope/test_hotstring_delimiter_scope_preservation.ahk
@@ -682,14 +687,14 @@ InstallSendNoOps()
 #Include unit/gestures/engine/test_clear_boot_marker.ahk
 #Include unit/settings/engine/scope/test_tap_hold_scope.ahk
 #Include unit/settings/engine/scope/test_restore_recommended_no_confirm.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_hand_sections.ahk
+#Include unit/keyboard/engine/tap_hold/test_hand_sections.ahk
 #Include unit/settings/engine/persistence/test_io_feature_section_resolution.ahk
 #Include unit/hotstrings/engine/catalogue/test_full.ahk
 #Include unit/hotstrings/engine/catalogue/test_handler.ahk
 #Include unit/hotstrings/engine/catalogue/test_end_to_end.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_loader.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_migration.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_overlay_and_modifiers.ahk
+#Include unit/keyboard/engine/tap_hold/test_loader.ahk
+#Include unit/keyboard/engine/tap_hold/test_migration.ahk
+#Include unit/keyboard/engine/tap_hold/test_overlay_and_modifiers.ahk
 #Include unit/core/i18n/test_i18n.ahk
 #Include unit/core/i18n/test_neutral_value.ahk
 #Include unit/core/i18n/test_probe_is_silent.ahk
@@ -700,18 +705,18 @@ InstallSendNoOps()
 #Include unit/settings/test_registry.ahk
 #Include unit/hotstrings/engine/personal/test_toml_io.ahk
 #Include unit/hotstrings/engine/personal/test_info_persistence_transaction.ahk
-#Include unit/platform/remap/layers/test_nav_layer_helpers.ahk
-#Include unit/platform/remap/layers/test_nav_layer_table.ahk
-#Include unit/modules/keymap/test_nav_layer_save.ahk
+#Include unit/keyboard/engine/layers/test_nav_layer_helpers.ahk
+#Include unit/keyboard/engine/layers/test_nav_layer_table.ahk
+#Include unit/keyboard/engine/layers/test_nav_layer_save.ahk
 #Include unit/hotstrings/engine/engine/test_synthetic_buffer_effects.ahk
 #Include unit/hotstrings/engine/prefix/test_finalizer_generation.ahk
 #Include unit/hotstrings/engine/prefix/test_deferred_pause.ahk
 #Include unit/hotstrings/engine/engine/test_synthetic_sends_declare_buffer_effect.ahk
-#Include unit/platform/remap/keys/test_capsword_taphold_unlatch.ahk
-#Include unit/modules/shortcuts/test_caps_word_auto_off_policy.ahk
-#Include unit/modules/shortcuts/test_capsword_auto_off.ahk
-#Include unit/modules/shortcuts/test_capsword_state.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_suspend_boundary.ahk
+#Include unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk
+#Include unit/shortcuts/engine/test_caps_word_auto_off_policy.ahk
+#Include unit/shortcuts/engine/test_capsword_auto_off.ahk
+#Include unit/shortcuts/engine/test_capsword_state.ahk
+#Include meta/keyboard/tap_hold/test_suspend_boundary.ahk
 #Include unit/test_updater.ahk
 #Include unit/modules/updater/test_updater_release_fetch.ahk
 #Include unit/modules/updater/test_updater_request_pause.ahk
@@ -748,6 +753,7 @@ InstallSendNoOps()
 #Include unit/modules/updater/test_updater_release_notes.ahk
 #Include unit/modules/updater/test_updater_staging_transport.ahk
 #Include unit/modules/updater/test_updater_swap_transaction.ahk
+#Include unit/modules/updater/test_updater_twin_plan.ahk
 #Include unit/modules/updater/test_updater_swap_receiving.ahk
 #Include unit/modules/updater/test_updater_swap_cancellation.ahk
 #Include unit/modules/updater/test_updater_swap_shutdown.ahk
@@ -756,18 +762,18 @@ InstallSendNoOps()
 #Include unit/gestures/engine/test_emit_actions.ahk
 #Include unit/gestures/engine/test_incremental_rule.ahk
 #Include unit/gestures/engine/test_incremental_direction_matrix.ahk
-#Include unit/modules/shortcuts/test_auto_click_matcher.ahk
-#Include unit/modules/shortcuts/test_text_target.ahk
-#Include unit/modules/shortcuts/test_keep_awake_presets.ahk
-#Include unit/modules/shortcuts/test_auto_click_session.ahk
-#Include unit/modules/shortcuts/test_ocr_capture.ahk
-#Include unit/modules/shortcuts/test_keep_awake_library_window.ahk
+#Include unit/shortcuts/engine/test_auto_click_matcher.ahk
+#Include unit/shortcuts/engine/test_text_target.ahk
+#Include unit/shortcuts/engine/test_keep_awake_presets.ahk
+#Include unit/shortcuts/engine/test_auto_click_session.ahk
+#Include unit/shortcuts/engine/test_ocr_capture.ahk
+#Include unit/shortcuts/engine/test_keep_awake_library_window.ahk
 #Include unit/platform/system/test_screen_vision.ahk
-#Include unit/modules/shortcuts/workflows/test_workflow_model.ahk
-#Include unit/modules/shortcuts/workflows/test_workflow_interpreter.ahk
-#Include unit/modules/shortcuts/workflows/test_workflow_runner.ahk
-#Include unit/modules/shortcuts/workflows/test_workflow_editor_host.ahk
-#Include unit/modules/shortcuts/workflows/test_workflow_screen.ahk
+#Include unit/shortcuts/engine/workflows/test_model.ahk
+#Include unit/shortcuts/engine/workflows/test_interpreter.ahk
+#Include unit/shortcuts/engine/workflows/test_runner.ahk
+#Include unit/shortcuts/engine/workflows/test_editor_host.ahk
+#Include unit/shortcuts/engine/workflows/test_screen.ahk
 #Include unit/gestures/adapters/test_touchpad_hid.ahk
 #Include unit/gestures/adapters/test_raw_touchpad_owner.ahk
 #Include unit/gestures/engine/test_swipe_slot_menu.ahk
@@ -778,13 +784,13 @@ InstallSendNoOps()
 ; Shortcuts modules — dispatcher logic is testable without real hotkeys firing;
 ; the module files are #Include'd from within test_shortcuts.ahk itself so the
 ; include paths are resolved relative to the tests/ directory.
-#Include unit/modules/shortcuts/test_shortcuts.ahk
-#Include unit/modules/shortcuts/test_open_target_vectors.ahk
-#Include unit/modules/shortcuts/test_keepawake_visible_cancellation.ahk
-#Include unit/modules/shortcuts/test_keepawake_end_notice.ahk
-#Include unit/modules/shortcuts/test_keepawake_pause_gate.ahk
-#Include unit/modules/shortcuts/test_keepawake_restored_on_resume.ahk
-#Include unit/modules/shortcuts/test_keepawake_session_parity.ahk
+#Include unit/shortcuts/engine/test_shortcuts.ahk
+#Include unit/shortcuts/engine/test_open_target_vectors.ahk
+#Include unit/shortcuts/engine/test_keepawake_visible_cancellation.ahk
+#Include unit/shortcuts/engine/test_keepawake_end_notice.ahk
+#Include unit/shortcuts/engine/test_keepawake_pause_gate.ahk
+#Include unit/shortcuts/engine/test_keepawake_restored_on_resume.ahk
+#Include unit/shortcuts/engine/test_keepawake_session_parity.ahk
 #Include unit/suite/test_runner_shard.ahk
 #Include unit/suite/test_child_receipt_read.ahk
 
@@ -792,19 +798,20 @@ InstallSendNoOps()
 ; chord syntax tests use the shared parser and registrar without binding hotkeys.
 #Include ../apps/engine/picker.ahk
 #Include ../settings/engine/shortcuts.ahk
-#Include ../infra/metrics/metrics_filters.ahk
-#Include ../infra/metrics/metrics_shortcuts.ahk
-#Include ../ui/menu/menu_metrics.ahk
-#Include ../ui/menu/menu_metrics_actions.ahk
-#Include unit/modules/keystats/metrics/test_metrics_shortcut_named_key.ahk
+#Include ../metrics/engine/filters.ahk
+#Include ../metrics/engine/shortcuts.ahk
+#Include ../metrics/ui/menu/metrics.ahk
+#Include ../metrics/ui/menu/actions.ahk
+#Include unit/metrics/engine/metrics/test_shortcut_named_key.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
-#Include unit/modules/keystats/metrics/test_metrics_preferences_global_barrier.ahk
+#Include unit/metrics/engine/metrics/test_preferences_global_barrier.ahk
+#Include unit/metrics/engine/metrics/test_master_live.ahk
 
 ; LLM modules — pure-logic subset (profiles, models, api_common, api_ollama,
 ; api_remote, prediction_engine) included here to test JSON parsing, profile
 ; lookup, payload building, response parsing, cancel helpers, and engine
 ; debounce / cache logic without any real network calls.
-; models.ahk defines LLM_GetSharedPath which profiles.ahk depends on.
+; defaults.ahk defines LLM_GetSharedPath, which models.ahk and profiles.ahk read.
 _LogBootProgress("loading LLM modules")
 #Include ../ai/engine/settings/models.ahk
 #Include ../ai/engine/defaults.ahk
@@ -870,18 +877,18 @@ _LLM_Deps_State := "ready"
 #Include unit/platform/system/test_filesystem_nul_paths.ahk
 #Include unit/core/process/test_lifecycle_app_events.ahk
 #Include unit/core/logger/test_native_write.ahk
-#Include unit/modules/keystats/test_keystats_sql_native_write.ahk
-#Include unit/modules/keystats/test_keystats_sql_write_compensation.ahk
-#Include unit/modules/keystats/test_keystats_journal_flush_retry.ahk
-#Include unit/modules/keystats/test_keystats_journal_owner.ahk
-#Include unit/modules/keystats/test_keystats_journal_owner_validation.ahk
-#Include unit/modules/keystats/test_keystats_journal_scope.ahk
-#Include unit/modules/keystats/test_keystats_journal_native_write.ahk
-#Include unit/modules/keystats/test_keystats_journal_encoding.ahk
-#Include unit/modules/keystats/test_keystats_journal_tail.ahk
-#Include unit/modules/keystats/test_keystats_journal_short_write.ahk
-#Include meta/modules/keystats/test_keystats_journal_lifecycle_owner.ahk
-#Include unit/modules/keystats/test_keystats_journal_repair_debt.ahk
+#Include unit/metrics/engine/journal/test_sql_native_write.ahk
+#Include unit/metrics/engine/journal/test_sql_write_compensation.ahk
+#Include unit/metrics/engine/journal/test_flush_retry.ahk
+#Include unit/metrics/engine/journal/test_owner.ahk
+#Include unit/metrics/engine/journal/test_owner_validation.ahk
+#Include unit/metrics/engine/journal/test_scope.ahk
+#Include unit/metrics/engine/journal/test_native_write.ahk
+#Include unit/metrics/engine/journal/test_encoding.ahk
+#Include unit/metrics/engine/journal/test_tail.ahk
+#Include unit/metrics/engine/journal/test_short_write.ahk
+#Include meta/metrics/engine/journal/test_lifecycle_owner.ahk
+#Include unit/metrics/engine/journal/test_repair_debt.ahk
 #Include unit/ai/api/test_aux_request_ownership.ahk
 #Include unit/ai/api/test_test_entry.ahk
 #Include unit/ai/api/test_entry_names.ahk
@@ -899,6 +906,8 @@ _LLM_Deps_State := "ready"
 #Include ../ai/engine/api/option_validation.ahk
 #Include ../ai/engine/prediction/rewrite.ahk
 #Include ../ai/engine/prediction/prompt_action.ahk
+; Which AI graph the next start parses, and its menu snapshot.
+#Include ../ai/off_variant.ahk
 #Include ../ai/engine/prediction/tone.ahk
 #Include ../ai/engine/prediction/tone_action.ahk
 #Include ../ai/engine/prediction/vision.ahk
@@ -934,55 +943,57 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/engine/test_idle_click_reset.ahk
 #Include unit/hotstrings/engine/engine/test_event_word_reset.ahk
 #Include unit/hotstrings/engine/engine/test_backspace_word_start.ahk
+#Include unit/hotstrings/engine/engine/test_inline_completion_erase.ahk
 #Include unit/ai/prediction/test_bridge_buffer_cap.ahk
 #Include unit/ai/prediction/test_output_wpm_privacy.ahk
 #Include unit/ai/navigation/test_pointer_watch_transaction.ahk
 #Include unit/ai/navigation/test_tab_accept_policy.ahk
 #Include unit/ai/navigation/test_accept_injects_exact_text.ahk
-#Include unit/modules/shortcuts/test_accented_shortcuts.ahk
-#Include unit/modules/keymap/test_keylayout_emulation.ahk
-#Include unit/modules/keymap/test_game_keys.ahk
+#Include unit/shortcuts/engine/test_accented_shortcuts.ahk
+#Include unit/layouts/engine/composer/test_keylayout_emulation.ahk
+#Include unit/layouts/engine/registry/test_emulation_hotkeys.ahk
+#Include unit/layouts/engine/test_game_keys.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_mode.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision_loop.ahk
-#Include unit/modules/keymap/test_keylayout_altgr_characterization.ahk
-#Include unit/modules/keymap/test_keylayout_canonical_source.ahk
+#Include unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk
+#Include unit/layouts/engine/composer/test_keylayout_canonical_source.ahk
 #Include unit/hotstrings/engine/magic_key/test_source_hotkeys.ahk
 #Include unit/hotstrings/test_magic_key_rules.ahk
-#Include unit/modules/keymap/test_layout_catalogue.ahk
-#Include unit/modules/keymap/test_layout_registry_download_custody.ahk
-#Include unit/modules/keymap/test_layout_registry_late_poll.ahk
-#Include unit/modules/keymap/test_layout_registry_inline_callback.ahk
-#Include unit/modules/keymap/test_layout_installed_record_corpora.ahk
-#Include unit/modules/keymap/test_layout_extension_runtime.ahk
-#Include unit/modules/keymap/test_layout_extension_menu.ahk
-#Include unit/modules/keymap/test_layout_extension_refresh.ahk
+#Include unit/layouts/engine/registry/test_catalogue.ahk
+#Include unit/layouts/engine/registry/test_download_custody.ahk
+#Include unit/layouts/engine/registry/test_late_poll.ahk
+#Include unit/layouts/engine/registry/test_inline_callback.ahk
+#Include unit/layouts/engine/registry/test_installed_record_corpora.ahk
+#Include unit/layouts/engine/registry/test_extension_runtime.ahk
+#Include unit/layouts/engine/registry/test_extension_menu.ahk
+#Include unit/layouts/engine/registry/test_extension_refresh.ahk
 #Include unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk
-#Include ../ui/layout_manager/init.ahk
-#Include ../ui/layout_manager/editor_window.ahk
-#Include ../ui/layout_manager/composer.ahk
-#Include ../ui/layout_manager/composer_check.ahk
-#Include ../ui/layout_manager/source_store.ahk
-#Include ../ui/layout_manager/kbd_register_core.ahk
+#Include ../layouts/ui/layout_manager/init.ahk
+#Include ../layouts/ui/layout_manager/editor_window.ahk
+#Include ../layouts/ui/layout_manager/composer.ahk
+#Include ../layouts/ui/layout_manager/composer_check.ahk
+#Include ../layouts/ui/layout_manager/source_store.ahk
+#Include ../layouts/ui/layout_manager/kbd_register_core.ahk
 #Include ../diagnostics/ui/field_check/network_check.ahk
 #Include ../core/ui/adapters/choice_question.ahk
 #Include ../diagnostics/ui/field_check/field_report.ahk
 #Include ../core/network/proxy_override.ahk
-#Include ../ui/menu/menu_layout.ahk
-#Include unit/modules/keymap/test_layout_manager_host.ahk
-#Include unit/modules/keymap/test_emulation_quick_picker.ahk
-#Include unit/modules/keymap/test_layout_composer_host.ahk
-#Include unit/modules/keymap/test_layout_composer_stage_ownership.ahk
-#Include unit/modules/keymap/test_layout_composer_check.ahk
-#Include unit/modules/keymap/test_layout_source_store.ahk
-#Include unit/modules/keymap/test_layout_composer_source.ahk
+#Include ../layouts/ui/menu/layout.ahk
+#Include unit/layouts/engine/registry/test_manager_host.ahk
+#Include unit/layouts/engine/emulation/test_quick_picker.ahk
+#Include unit/layouts/engine/registry/test_composer_host.ahk
+#Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
+#Include unit/layouts/engine/registry/test_composer_check.ahk
+#Include unit/layouts/engine/registry/test_source_store.ahk
+#Include unit/layouts/engine/registry/test_composer_source.ahk
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
-#Include unit/modules/keymap/test_layout_source_emulation.ahk
+#Include unit/layouts/engine/registry/test_source_emulation.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk
 #Include unit/diagnostics/ui/test_field_report.ahk
 #Include unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk
-#Include unit/modules/keymap/test_layout_supersession.ahk
+#Include unit/layouts/engine/registry/test_supersession.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
 ; which let a crash in its Levenshtein helper survive — include it + its tests.
 #Include ../ai/engine/api/parser.ahk
@@ -1032,6 +1043,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include ../ai/ui/menu/models/models.ahk
 #Include ../ai/ui/menu/profiles.ahk
 #Include ../ai/ui/menu/persist.ahk
+#Include ../ai/engine/settings/scope_reset.ahk
 #Include ../ai/ui/menu/transactions.ahk
 #Include ../ai/ui/menu/backend_lifecycle.ahk
 #Include ../ai/ui/menu/aux_ownership.ahk
@@ -1082,6 +1094,8 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/core/ui/windows/test_app_picker_generation.ahk
 #Include meta/core/ui/windows/test_app_picker_generation_wiring.ahk
 #Include unit/ai/menu/test_locale_bridge.ahk
+#Include unit/ai/menu/test_off_variant_snapshot_key.ahk
+#Include unit/ai/menu/test_off_variant_compiled_selection.ahk
 #Include meta/ai/menu/test_locale_source.ahk
 #Include unit/ai/servers/test_ollama_port_boundary.ahk
 #Include meta/ai/servers/test_ollama_port_owner.ahk
@@ -1100,7 +1114,7 @@ _LogBootProgress("menu_llm persist + tests included")
 ; registry, dispatch) is testable. The hotkeys it registers are harmless since
 ; RunTests() calls ExitApp immediately after completion.
 _LogBootProgress("loading gestures modules")
-#Include ../modules/take_note.ahk
+#Include ../shortcuts/engine/take_note.ahk
 #Include ../_generated/touchpad_registry.ahk
 #Include ../gestures/adapters/touchpad_registry.ahk
 #Include ../gestures/engine/init.ahk
@@ -1115,27 +1129,27 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk
 ; Load the definitions-only onboarding worker owner so its elevated-launch
 ; reservation can be exercised without constructing the wizard UI.
-#Include ../ui/onboarding/gesture_registration.ahk
+#Include ../onboarding/ui/gesture_registration.ahk
 ; The answers contract, the commit and the WebView host are definitions-only
 ; until _Onboarding_TryWeb is called. Include them so the finish payload is
 ; followed to the candidate config.toml without the persistence/reload boundary.
-#Include ../ui/onboarding/translate.ahk
-#Include ../ui/onboarding/answers.ahk
-#Include ../ui/onboarding/finish.ahk
-#Include ../ui/onboarding/webview.ahk
+#Include ../onboarding/ui/translate.ahk
+#Include ../onboarding/ui/answers.ahk
+#Include ../onboarding/ui/finish.ahk
+#Include ../onboarding/ui/webview.ahk
 #Include unit/diagnostics/adapters/crash_report/test_screenshot_worker_ownership.ahk
 #Include unit/diagnostics/adapters/crash_report/test_screenshot_layered_native.ahk
-#Include unit/ui/onboarding/test_onboarding_finish_payload.ahk
-#Include unit/ui/onboarding/test_onboarding_answers.ahk
-#Include unit/ui/onboarding/test_onboarding_metrics_path.ahk
+#Include unit/onboarding/test_finish_payload.ahk
+#Include unit/onboarding/test_answers.ahk
+#Include unit/onboarding/test_metrics_path.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_binding_identity.ahk
 #Include unit/gestures/engine/test_menu_status.ahk
 #Include unit/settings/engine/persistence/test_keyboard_binding_identity.ahk
 #Include unit/gestures/adapters/test_virtual_desktops.ahk
-#Include unit/modules/shortcuts/test_text_case_vectors.ahk
-#Include unit/modules/shortcuts/test_wrap_selection_action.ahk
-#Include unit/modules/shortcuts/test_uia_selection_native64_owner.ahk
+#Include unit/shortcuts/engine/test_text_case_vectors.ahk
+#Include unit/shortcuts/engine/test_wrap_selection_action.ahk
+#Include unit/shortcuts/adapters/test_uia_selection_native64_owner.ahk
 #Include unit/gestures/engine/test_system_actions.ahk
 #Include unit/gestures/engine/test_unblock_selected_root_reparse.ahk
 #Include unit/gestures/engine/test_unblock_selected_file_reparse.ahk
@@ -1143,7 +1157,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/gestures/engine/test_system_actions_query_pause.ahk
 #Include unit/gestures/engine/test_system_actions_process_lease.ahk
 #Include unit/gestures/engine/test_system_actions_receiving.ahk
-#Include unit/adapters/test_screen_brightness.ahk
+#Include unit/shortcuts/adapters/test_screen_brightness.ahk
 #Include unit/ai/actions/test_rewrite.ahk
 #Include unit/ai/actions/test_prompt_action.ahk
 #Include unit/ai/prediction/test_prompt_prediction.ahk
@@ -1162,13 +1176,13 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/prediction/test_live_mode.ahk
 #Include unit/ai/prediction/test_engine_transcripts.ahk
 #Include unit/ai/prediction/test_hotstring_tooltip_hold.ahk
-#Include unit/modules/shortcuts/test_send_input_actions.ahk
-#Include unit/platform/remap/keys/test_tap_keys.ahk
-#Include unit/platform/remap/keys/test_tap_keys_kana_native.ahk
-#Include unit/platform/remap/keys/test_ai_action_gate.ahk
-#Include unit/platform/remap/key_combinations/test_key_combinations.ahk
-#Include unit/platform/remap/key_combinations/test_key_combination_chord_policy.ahk
-#Include unit/platform/remap/key_combinations/test_key_combination_chord_engine.ahk
+#Include unit/shortcuts/engine/test_send_input_actions.ahk
+#Include unit/keyboard/engine/keys/test_tap_keys.ahk
+#Include unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk
+#Include unit/keyboard/engine/keys/test_ai_action_gate.ahk
+#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk
+#Include unit/keyboard/engine/key_combinations/test_chord_policy.ahk
+#Include unit/keyboard/engine/key_combinations/test_chord_engine.ahk
 #Include unit/gestures/engine/test_cycle_candidates.ahk
 #Include unit/gestures/engine/test_foreground_order_pause.ahk
 #Include unit/gestures/engine/test_recommended_actions.ahk
@@ -1183,10 +1197,10 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/lifecycle/engine/test_dev_source.ahk
 #Include unit/menu/test_tray_menu_separator_popup.ahk
 #Include unit/menu/test_deferred_children.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_hold_picker_options.ahk
+#Include unit/keyboard/engine/tap_hold/test_hold_picker_options.ahk
 #Include unit/menu/test_command_deferral.ahk
 #Include unit/menu/builder/test_reload_replay.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_roll.ahk
+#Include unit/keyboard/engine/tap_hold/test_roll.ahk
 #Include unit/settings/engine/persistence/test_recovery_transactions.ahk
 #Include unit/settings/engine/persistence/test_commit_gateway.ahk
 #Include unit/settings/engine/persistence/test_typed_updates.ahk
@@ -1217,15 +1231,16 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_incomplete_write.ahk
 #Include unit/core/text/toml/test_stage_cleanup.ahk
 #Include unit/settings/engine/persistence/test_typed_producers.ahk
-#Include unit/modules/keystats/metrics/test_metrics_delivery_owner.ahk
-#Include unit/modules/keystats/metrics/test_metrics_cached_ready.ahk
-#Include unit/modules/keystats/metrics/test_metrics_warm_sidecar.ahk
-#Include unit/modules/keystats/metrics/test_metrics_edge_sidecar.ahk
-#Include unit/modules/keystats/metrics/test_metrics_store_isolation.ahk
-#Include unit/modules/keystats/metrics/test_metrics_store_publication.ahk
-#Include unit/modules/keystats/metrics/test_metrics_reader_image_reset.ahk
-#Include unit/modules/keystats/metrics/test_metrics_store_edge.ahk
-#Include unit/modules/keystats/metrics/test_metrics_store_projection.ahk
+#Include unit/metrics/engine/metrics/test_delivery_owner.ahk
+#Include unit/metrics/engine/metrics/test_cached_ready.ahk
+#Include unit/metrics/adapters/test_live_restart_native.ahk
+#Include unit/metrics/engine/metrics/test_warm_sidecar.ahk
+#Include unit/metrics/engine/metrics/test_edge_sidecar.ahk
+#Include unit/metrics/engine/metrics/test_store_isolation.ahk
+#Include unit/metrics/engine/metrics/test_store_publication.ahk
+#Include unit/metrics/engine/metrics/test_reader_image_reset.ahk
+#Include unit/metrics/engine/metrics/test_store_edge.ahk
+#Include unit/metrics/engine/metrics/test_store_projection.ahk
 #Include unit/core/ui/webview/test_script_outcomes.ahk
 #Include unit/core/ui/webview/test_range_outcomes.ahk
 #Include unit/core/ui/webview/test_range_stage_owner.ahk
@@ -1239,10 +1254,10 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/ui/webview/test_model_browser_webview_only.ahk
 #Include unit/core/ui/webview/test_prompt_editor_webview_only.ahk
 #Include unit/core/ui/webview/test_hotstrings_config_webview_only.ahk
-#Include unit/modules/keystats/metrics/test_metrics_file_urls.ahk
+#Include unit/metrics/engine/metrics/test_file_urls.ahk
 #Include unit/core/text/toml/test_uridecode_literal_unicode.ahk
 #Include meta/core/ui/webview/test_script_observer.ahk
-#Include unit/modules/keystats/metrics/test_metrics_retry_outcomes.ahk
+#Include unit/metrics/engine/metrics/test_retry_outcomes.ahk
 #Include meta/settings/persistence/test_typed_foreign_producers.ahk
 #Include unit/settings/engine/transition/test_transition_core.ahk
 #Include unit/settings/engine/transition/test_quarantine.ahk
@@ -1261,7 +1276,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/persistence/test_feature_io_global_barrier.ahk
 #Include unit/settings/engine/persistence/test_editor_global_barrier_behavior.ahk
 #Include unit/core/lifecycle/engine/test_runtime_decision_generation.ahk
-#Include meta/ui/wpm/test_wpm_global_barrier_behavior.ahk
+#Include meta/metrics/ui/test_wpm_global_barrier_behavior.ahk
 #Include unit/gestures/engine/test_restart_result_zero_is_success.ahk
 #Include unit/gestures/engine/test_restart_worker_device_tree.ahk
 #Include unit/gestures/engine/test_worker_result_poll_pause.ahk
@@ -1280,83 +1295,83 @@ global _VendorDir := A_ScriptDir . "\..\vendor"
 global _ConfigDir := A_Temp . "\ergopti_test_config\"
 global _AhkSubDir := ""
 #Include ../core/fs/engine/sqlite3.ahk
-#Include ../modules/keystats/keystats_walker.ahk
-#Include ../modules/keystats/keystats_app_categories.ahk
-#Include ../modules/keystats/keystats_reader.ahk
+#Include ../metrics/engine/walker/walker.ahk
+#Include ../metrics/engine/apps/categories.ahk
+#Include ../metrics/engine/reader/reader.ahk
 ; ROI pruning is isolated from the hook-owning module so the exact production
 ; survivor and generation transactions can be exercised headlessly.
-#Include ../modules/keystats/keystats_roi_prune.ahk
+#Include ../metrics/engine/privacy/roi_prune.ahk
 ; Password-field classification is definitions-only. Load the real async cache
 ; writer so its fail-closed behaviour can be exercised with a fake UIA object.
-#Include ../modules/keystats/keystats_password.ahk
+#Include ../metrics/engine/capture/password.ahk
 ; Atomic completion journaling is definitions-only. Load the production module
 ; against the Keystats/Metrics stubs so privacy-epoch and RAM-commit ordering
 ; are verified without arming the full keystats lifecycle.
-#Include ../modules/keystats/keystats_llm_journal.ahk
+#Include ../metrics/engine/journal/llm_journal.ahk
 ; The prefetch worker contains no top-level I/O. Including it here enables a
 ; headless generation-fence test with a fake ShellRunner spawn handle.
-#Include ../modules/keystats/keystats_prefetch.ahk
+#Include ../metrics/engine/journal/prefetch.ahk
 ; Wi-Fi transition reduction is pure; the live timers are armed only by
 ; KL_Net_Start(), which the test runner never calls.
-#Include ../modules/keystats/keystats_network.ahk
+#Include ../metrics/engine/system/network.ahk
 ; Capture-state reduction is also definition-only. The process snapshot is
 ; invoked only by KL_AV_Start/KL_AV_ScanCapture, so tests can replace its seam
 ; without touching Win32 process enumeration.
-#Include ../modules/keystats/keystats_av_state.ahk
+#Include ../metrics/engine/capture/av_state.ahk
 ; keystats_webview.ahk is likewise definitions-only at top level. Loading the
 ; real module lets terminal/retry tests drive the production state machines;
 ; no Gui, COM object, timer, or WebView is created until an explicit function
 ; call, and those tests replace the push/timer boundaries with local seams.
-#Include ../modules/keystats/keystats_webview.ahk
+#Include ../metrics/engine/view/webview.ahk
 ; keystats_clipboard.ahk defines _KL_Clip_CharCountFromBuffer + KLClipConst,
 ; both exercised functionally by meta/platform/input/test_clipboard_ram_leak.ahk. It contains
 ; only class + function definitions at top level (the Hotkey()/OnClipboardChange
 ; calls live inside KL_Clip_Start), so it is headless-safe. Without this include
 ; the test's direct call to _KL_Clip_CharCountFromByteSize is a load-time
 ; "nonexistent function" error that hangs the headless runner with no output.
-#Include ../modules/keystats/keystats_clipboard.ahk
-#Include unit/modules/keystats/test_keystats_clipboard_provenance.ahk
+#Include ../metrics/engine/capture/clipboard.ahk
+#Include unit/metrics/engine/capture/test_clipboard_provenance.ahk
 ; keystats_json.ahk (KL_JsonEncode) and keystats_sql.ahk (KL_BuildInserts +
 ; the per-type KL_BuildInsertXxx builders) are pure definitions with no
 ; top-level hotkeys/OS hooks, so — like the walker sub-modules above — they
 ; are safe to load directly for unit coverage of the INSERT-statement
 ; builders (F19/F21: llm_*/av/network/clipboard/roi event types must not
 ; silently fall through KL_BuildInserts's switch).
-#Include ../modules/keystats/keystats_json.ahk
-#Include unit/modules/keystats/test_keystats_json_roundtrip.ahk
-#Include ../modules/keystats/keystats_journal.ahk
-#Include ../modules/keystats/keystats_shutdown.ahk
-#Include unit/modules/keystats/test_keystats_shutdown_timers.ahk
-#Include unit/modules/keystats/test_keystats_hook_tick_pause.ahk
+#Include ../metrics/engine/json.ahk
+#Include unit/metrics/engine/test_json_roundtrip.ahk
+#Include ../metrics/engine/journal/journal.ahk
+#Include ../metrics/engine/system/shutdown.ahk
+#Include unit/metrics/engine/system/test_shutdown_timers.ahk
+#Include unit/metrics/engine/capture/test_hook_tick_pause.ahk
 ; Event-ID recovery is a pure module extracted from keystats.ahk so its real
 ; tail parser can be exercised without loading the OS-hooking entry module.
-#Include ../modules/keystats/keystats_event_id.ahk
-#Include unit/modules/keystats/test_keystats_event_id.ahk
-#Include unit/modules/keystats/test_keystats_device_uuid.ahk
-#Include unit/modules/keystats/test_keystats_full_id_recovery.ahk
+#Include ../metrics/engine/journal/event_id.ahk
+#Include unit/metrics/engine/journal/test_event_id.ahk
+#Include unit/metrics/engine/capture/test_device_uuid.ahk
+#Include unit/metrics/engine/test_full_id_recovery.ahk
 ; keystats_text_cipher.ahk (KL_Enc_* at-rest encryption) is pure definitions
 ; with no top-level hotkeys, and keystats_sql.ahk now calls it, so it must load
 ; before the SQL builders.
-#Include ../modules/keystats/keystats_text_cipher.ahk
+#Include ../metrics/engine/privacy/text_cipher.ahk
 ; keystats_text_migration.ahk (the data.sql rewrite that converts rows stored
 ; before the setting changed) is likewise pure definitions: its only side effect
 ; is armed by a timer from KL_Init, which the runner never calls.
-#Include ../modules/keystats/keystats_text_migration.ahk
-#Include ../modules/keystats/keystats_sql.ahk
-#Include unit/modules/keystats/test_keystats_ingest_encryption_retry.ahk
-#Include unit/modules/keystats/test_keystats_rollover_recovery.ahk
-#Include unit/modules/keystats/test_keystats_torn_ledger_tail.ahk
+#Include ../metrics/engine/privacy/text_migration.ahk
+#Include ../metrics/engine/journal/sql.ahk
+#Include unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
+#Include unit/metrics/engine/journal/test_rollover_recovery.ahk
+#Include unit/metrics/engine/test_torn_ledger_tail.ahk
 ; keystats_hotstring_log.ahk holds KL_LogHotstring — the one persisted row that
 ; can carry the user's personal data. It was split out of keystats.ahk (which
 ; installs OS hooks at load and can never be included here) precisely so this
 ; runner can drive the REAL function against the recording KL_AppendLog /
 ; KL_Roi_OnHotstring / WPMWidget_Push stubs in test_stubs.ahk. Asserting on a
 ; test-built copy of the row would have passed against the leaking code.
-#Include ../modules/keystats/keystats_hotstring_log.ahk
+#Include ../metrics/engine/journal/hotstring_log.ahk
 ; keystats_watchers.ahk is definition-only. Include it so WTS subscription
 ; verdict/retry ownership is exercised through the real production functions.
-#Include ../modules/keystats/keystats_watchers.ahk
-#Include unit/modules/keystats/test_keystats_wts_registration.ahk
+#Include ../metrics/engine/system/watchers.ahk
+#Include unit/metrics/engine/test_wts_registration.ahk
 ; keystats_hook.ahk holds the OTHER sink that can carry the user's personal
 ; data: the per-keystroke typing buffer. The InputHook observes the driver's own
 ; auto-typed expansions, so an @iban★ fire reaches KL_Hook_OnChar character by
@@ -1365,135 +1380,135 @@ global _AhkSubDir := ""
 ; KL_Hook_Start, which the runner never calls), so the real callbacks can be
 ; driven headless and the buffer they fill read straight back — the previous
 ; test asserted only on KL_LogHotstring's row and missed this one entirely.
-#Include ../modules/keystats/keystats_hook.ahk
-#Include ../modules/keystats/keystats_mouse.ahk
-#Include ../modules/keystats/keystats_window_topology.ahk
+#Include ../metrics/engine/capture/hook.ahk
+#Include ../metrics/engine/capture/mouse.ahk
+#Include ../metrics/engine/system/window_topology.ahk
 #Include unit/core/ui/windows/test_bounded_focus_snapshot.ahk
 #Include unit/core/ui/windows/test_focus_handle_release_reentry.ahk
-#Include unit/modules/keystats/test_keystats_mouse_coordinates.ahk
-#Include unit/modules/keystats/test_keystats_window_topology.ahk
-#Include unit/modules/keystats/test_keystats_virtual_desktop.ahk
+#Include unit/metrics/engine/capture/test_mouse_coordinates.ahk
+#Include unit/metrics/engine/system/test_window_topology.ahk
+#Include unit/metrics/engine/system/test_virtual_desktop.ahk
 #Include unit/hotstrings/engine/engine/test_fire_log_privacy.ahk
-#Include unit/modules/keystats/ergonomics/test_synthetic_typing_row_privacy.ahk
+#Include unit/metrics/engine/ergonomics/test_synthetic_typing_row_privacy.ahk
 ; The near-miss row — the third persisted sink, and the one that had no privacy
 ; concept at all. _CheckNearMiss lives in hotstring_inputhook.ahk, which the
 ; prefix-watcher shim above already loads, so these drive the REAL function
 ; against the recording KL_AppendLog stub rather than a copy of its row.
-#Include unit/modules/keystats/ergonomics/test_near_miss_row_privacy.ahk
-#Include unit/modules/keystats/test_keystats_walker.ahk
-#Include unit/modules/keystats/test_keystats_token_encoding.ahk
-#Include unit/modules/keystats/ergonomics/test_walker_json_flush_merge.ahk
-#Include unit/modules/keystats/ergonomics/test_walker_histogram_partitions.ahk
-#Include unit/modules/keystats/test_keystats_sql.ahk
-#Include unit/modules/keystats/test_keystats_sql_literal_controls.ahk
-#Include unit/modules/keystats/test_keystats_text_cipher.ahk
-#Include unit/modules/keystats/test_keystats_journal_sealing.ahk
-#Include unit/modules/keystats/test_keystats_text_migration.ahk
+#Include unit/metrics/engine/ergonomics/test_near_miss_row_privacy.ahk
+#Include unit/metrics/engine/test_walker.ahk
+#Include unit/metrics/engine/privacy/test_token_encoding.ahk
+#Include unit/metrics/engine/ergonomics/test_walker_json_flush_merge.ahk
+#Include unit/metrics/engine/ergonomics/test_walker_histogram_partitions.ahk
+#Include unit/metrics/engine/journal/test_sql.ahk
+#Include unit/metrics/engine/journal/test_sql_literal_controls.ahk
+#Include unit/metrics/engine/privacy/test_text_cipher.ahk
+#Include unit/metrics/engine/journal/test_sealing.ahk
+#Include unit/metrics/engine/privacy/test_text_migration.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk
 #Include unit/settings/engine/migration/test_open_refusal.ahk
 #Include unit/settings/engine/migration/test_keystats_migration_read_refusal.ahk
 #Include unit/hotstrings/engine/engine/test_build_inserts_covers_emitted_types.ahk
-#Include unit/modules/keystats/metrics/test_metrics_and_locale_honesty.ahk
-#Include unit/modules/keystats/test_corpus_app_category_store.ahk
-#Include unit/modules/keystats/test_keystats_app_categories.ahk
-#Include unit/modules/keystats/test_keystats_app_category_deferred_pause.ahk
-#Include unit/modules/keystats/reader/test_keystats_reader.ahk
-#Include unit/modules/keystats/reader/test_keystats_reader_manifest_contract.ahk
-#Include unit/modules/keystats/test_context_nonempty_prepare_owner.ahk
-#Include unit/modules/keystats/test_context_roi_stale_owner.ahk
-#Include unit/modules/keystats/reader/test_keystats_query_catalogue.ahk
-#Include unit/modules/keystats/reader/test_klr_manifest_switches_to.ahk
-#Include unit/modules/keystats/test_keystats_llm_accepted_metrics.ahk
-#Include unit/modules/keystats/metrics/test_metrics_sqlite_fixture_cleanup.ahk
-#Include unit/modules/keystats/test_keystats_shortcut_projection.ahk
-#Include unit/modules/keystats/test_keystats_word_projection_contract.ahk
-#Include unit/modules/keystats/test_keystats_accuracy_projection_contract.ahk
-#Include unit/modules/keystats/test_keystats_unicode_projection_contract.ahk
-#Include unit/modules/keystats/test_keystats_case_projection_contract.ahk
-#Include unit/modules/keystats/test_keystats_app_pair_projection_contract.ahk
-#Include unit/modules/keystats/reader/test_keystats_reader_ngram_sources.ahk
-#Include unit/modules/keystats/ergonomics/test_roi_prune_bounded.ahk
-#Include unit/modules/keystats/reader/test_keystats_reader_sql_fail_loud.ahk
-#Include unit/modules/keystats/reader/test_klr_ledger_read_refusal.ahk
-#Include unit/modules/keystats/test_keystats_journal_read_progress.ahk
-#Include unit/modules/keystats/reader/test_klr_sql_operational_retry.ahk
+#Include unit/metrics/engine/metrics/test_and_locale_honesty.ahk
+#Include unit/metrics/engine/test_corpus_app_category_store.ahk
+#Include unit/metrics/engine/apps/test_categories.ahk
+#Include unit/metrics/engine/apps/test_category_deferred_pause.ahk
+#Include unit/metrics/engine/reader/test_reader.ahk
+#Include unit/metrics/engine/reader/test_manifest_contract.ahk
+#Include unit/metrics/engine/test_context_nonempty_prepare_owner.ahk
+#Include unit/metrics/engine/test_context_roi_stale_owner.ahk
+#Include unit/metrics/engine/reader/test_query_catalogue.ahk
+#Include unit/metrics/engine/reader/test_klr_manifest_switches_to.ahk
+#Include unit/metrics/engine/test_llm_accepted_metrics.ahk
+#Include unit/metrics/engine/metrics/test_sqlite_fixture_cleanup.ahk
+#Include unit/metrics/engine/test_shortcut_projection.ahk
+#Include unit/metrics/engine/test_word_projection_contract.ahk
+#Include unit/metrics/engine/test_accuracy_projection_contract.ahk
+#Include unit/metrics/engine/test_unicode_projection_contract.ahk
+#Include unit/metrics/engine/test_case_projection_contract.ahk
+#Include unit/metrics/engine/test_app_pair_projection_contract.ahk
+#Include unit/metrics/engine/reader/test_ngram_sources.ahk
+#Include unit/metrics/engine/ergonomics/test_roi_prune_bounded.ahk
+#Include unit/metrics/engine/reader/test_sql_fail_loud.ahk
+#Include unit/metrics/engine/reader/test_klr_ledger_read_refusal.ahk
+#Include unit/metrics/engine/journal/test_read_progress.ahk
+#Include unit/metrics/engine/reader/test_klr_sql_operational_retry.ahk
 #Include unit/core/fs/sqlite/test_read_dispatch.ahk
 #Include unit/core/fs/sqlite/test_exec_progress_cleanup.ahk
 #Include unit/core/fs/sqlite/test_module_owner.ahk
-#Include unit/modules/keystats/reader/test_klr_ledger_chunk_boundary.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_fixture.ahk
-#Include unit/modules/keystats/reader/test_klr_durable_cache.ahk
-#Include unit/modules/keystats/reader/test_klr_multi_ledger_retry.ahk
-#Include unit/modules/keystats/reader/test_klr_candidate_live_retry.ahk
-#Include unit/modules/keystats/metrics/test_metrics_cancel_retry.ahk
-#Include unit/modules/keystats/metrics/test_metrics_native_start_cancel.ahk
-#Include unit/modules/keystats/metrics/test_metrics_native_worker_exit.ahk
+#Include unit/metrics/engine/reader/test_klr_ledger_chunk_boundary.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_fixture.ahk
+#Include unit/metrics/engine/reader/test_klr_durable_cache.ahk
+#Include unit/metrics/engine/reader/test_klr_multi_ledger_retry.ahk
+#Include unit/metrics/engine/reader/test_klr_candidate_live_retry.ahk
+#Include unit/metrics/engine/metrics/test_cancel_retry.ahk
+#Include unit/metrics/engine/metrics/test_native_start_cancel.ahk
+#Include unit/metrics/engine/metrics/test_native_worker_exit.ahk
 #Include unit/ai/servers/test_orphan_cleanup_pid.ahk
 #Include unit/core/network/adapters/test_http_orphan_liveness.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_admission.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_offsets.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_admission.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_offsets.ahk
 #Include unit/hotstrings/engine/catalogue/test_count_units.ahk
-#Include unit/modules/keystats/context/test_system_missing_durations.ahk
-#Include unit/modules/keystats/context/test_system_duration_accounting.ahk
-#Include unit/modules/keystats/metrics/test_metrics_system_manifest.ahk
-#Include unit/modules/keystats/context/test_system_intervals.ahk
-#Include unit/modules/keystats/context/test_system_event_owner.ahk
-#Include unit/modules/keystats/context/test_system_watcher_intervals.ahk
-#Include unit/modules/keystats/reader/test_klr_cold_projection_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_date_scope.ahk
-#Include unit/modules/keystats/reader/test_klr_projection_paging.ahk
-#Include unit/modules/keystats/reader/test_klr_worker_memory_bound.ahk
-#Include unit/modules/keystats/reader/test_klr_overlay_refresh.ahk
-#Include unit/modules/keystats/reader/test_klr_replay_scope.ahk
-#Include unit/modules/keystats/reader/test_klr_projection_cursor_int64.ahk
-#Include unit/modules/keystats/reader/test_klr_projection_page_work.ahk
-#Include unit/modules/keystats/reader/test_klr_projection_sql_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_projection_late_page_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_publication_order.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_save_cadence.ahk
+#Include unit/metrics/engine/context/test_system_missing_durations.ahk
+#Include unit/metrics/engine/context/test_system_duration_accounting.ahk
+#Include unit/metrics/engine/metrics/test_system_manifest.ahk
+#Include unit/metrics/engine/context/test_system_intervals.ahk
+#Include unit/metrics/engine/context/test_system_event_owner.ahk
+#Include unit/metrics/engine/context/test_system_watcher_intervals.ahk
+#Include unit/metrics/engine/reader/test_klr_cold_projection_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_date_scope.ahk
+#Include unit/metrics/engine/reader/test_klr_projection_paging.ahk
+#Include unit/metrics/engine/reader/test_klr_worker_memory_bound.ahk
+#Include unit/metrics/engine/reader/test_klr_overlay_refresh.ahk
+#Include unit/metrics/engine/reader/test_klr_replay_scope.ahk
+#Include unit/metrics/engine/reader/test_klr_projection_cursor_int64.ahk
+#Include unit/metrics/engine/reader/test_klr_projection_page_work.ahk
+#Include unit/metrics/engine/reader/test_klr_projection_sql_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_projection_late_page_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_publication_order.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_save_cadence.ahk
 #Include unit/core/fs/sqlite/test_readonly_clone.ahk
 #Include unit/core/fs/sqlite/test_clone_page_size.ahk
-#Include unit/modules/keystats/reader/test_klr_resident_refresh.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_encryption.ahk
-#Include unit/modules/keystats/reader/test_klr_newest_first_rebuild.ahk
-#Include unit/modules/keystats/metrics/test_metrics_rebuild_snapshots.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_stages.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_open_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_utc_offset_migration.ahk
-#Include unit/modules/keystats/reader/test_klr_utc_offset_rows.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_rejection_identity.ahk
-#Include unit/modules/keystats/reader/test_klr_rebuild_publication.ahk
-#Include unit/modules/keystats/reader/test_klr_ledger_listing_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_copy_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_sql_read_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_timings.ahk
-#Include unit/modules/keystats/reader/test_klr_append_compensation.ahk
-#Include unit/modules/keystats/reader/test_klr_closed_comment_refresh.ahk
-#Include unit/modules/keystats/reader/test_klr_stream_writer_interleaving.ahk
-#Include unit/modules/keystats/metrics/test_metrics_full_retry_cadence.ahk
-#Include meta/modules/keystats/metrics/test_metrics_committed_ingest_signal.ahk
-#Include unit/modules/keystats/reader/test_klr_consumed_ledger_identity.ahk
-#Include unit/modules/keystats/reader/test_klr_clear_failure.ahk
-#Include unit/modules/keystats/reader/test_klr_live_drain_failure.ahk
-#Include unit/modules/keystats/metrics/test_metrics_prefetch_history_presence.ahk
-#Include unit/modules/keystats/metrics/test_metrics_historical_json.ahk
-#Include unit/modules/keystats/metrics/test_metrics_history_seed.ahk
-#Include unit/modules/keystats/metrics/test_metrics_terminal_exception_cleanup.ahk
-#Include unit/modules/keystats/metrics/test_metrics_range_date_types.ahk
-#Include unit/modules/keystats/metrics/test_metrics_range_json_equivalence.ahk
-#Include unit/modules/keystats/metrics/test_metrics_range_json_failure.ahk
-#Include unit/modules/keystats/metrics/test_metrics_seed_header.ahk
-#Include unit/modules/keystats/metrics/test_metrics_manifest_json.ahk
-#Include unit/modules/keystats/metrics/test_metrics_delta_lifecycle.ahk
-#Include unit/modules/keystats/metrics/test_metrics_delivery_sequence.ahk
-#Include unit/modules/keystats/metrics/test_metrics_delivery_midnight.ahk
-#Include unit/modules/keystats/metrics/test_metrics_prefetch_orphans.ahk
-#Include unit/modules/keystats/reader/test_klr_cache_failed_refresh.ahk
-#Include unit/modules/keystats/reader/test_klr_category_order.ahk
+#Include unit/metrics/engine/reader/test_klr_resident_refresh.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_encryption.ahk
+#Include unit/metrics/engine/reader/test_klr_newest_first_rebuild.ahk
+#Include unit/metrics/engine/metrics/test_rebuild_snapshots.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_stages.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_open_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_utc_offset_migration.ahk
+#Include unit/metrics/engine/reader/test_klr_utc_offset_rows.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_rejection_identity.ahk
+#Include unit/metrics/engine/reader/test_klr_rebuild_publication.ahk
+#Include unit/metrics/engine/reader/test_klr_ledger_listing_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_copy_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_sql_read_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_timings.ahk
+#Include unit/metrics/engine/reader/test_klr_append_compensation.ahk
+#Include unit/metrics/engine/reader/test_klr_closed_comment_refresh.ahk
+#Include unit/metrics/engine/reader/test_klr_stream_writer_interleaving.ahk
+#Include unit/metrics/engine/metrics/test_full_retry_cadence.ahk
+#Include meta/metrics/engine/metrics/test_committed_ingest_signal.ahk
+#Include unit/metrics/engine/reader/test_klr_consumed_ledger_identity.ahk
+#Include unit/metrics/engine/reader/test_klr_clear_failure.ahk
+#Include unit/metrics/engine/reader/test_klr_live_drain_failure.ahk
+#Include unit/metrics/engine/metrics/test_prefetch_history_presence.ahk
+#Include unit/metrics/engine/metrics/test_historical_json.ahk
+#Include unit/metrics/engine/metrics/test_history_seed.ahk
+#Include unit/metrics/engine/metrics/test_terminal_exception_cleanup.ahk
+#Include unit/metrics/engine/metrics/test_range_date_types.ahk
+#Include unit/metrics/engine/metrics/test_range_json_equivalence.ahk
+#Include unit/metrics/engine/metrics/test_range_json_failure.ahk
+#Include unit/metrics/engine/metrics/test_seed_header.ahk
+#Include unit/metrics/engine/metrics/test_manifest_json.ahk
+#Include unit/metrics/engine/metrics/test_delta_lifecycle.ahk
+#Include unit/metrics/engine/metrics/test_delivery_sequence.ahk
+#Include unit/metrics/engine/metrics/test_delivery_midnight.ahk
+#Include unit/metrics/engine/metrics/test_prefetch_orphans.ahk
+#Include unit/metrics/engine/reader/test_klr_cache_failed_refresh.ahk
+#Include unit/metrics/engine/reader/test_klr_category_order.ahk
 #Include unit/core/fs/sqlite/test_query_failure.ahk
-#Include unit/modules/keystats/reader/test_keystats_reader_encrypted_rebuild.ahk
-#Include unit/modules/keystats/test_keystats_app_category_projection.ahk
-#Include unit/modules/keystats/test_keystats_password_fail_closed.ahk
+#Include unit/metrics/engine/reader/test_encrypted_rebuild.ahk
+#Include unit/metrics/engine/apps/test_category_projection.ahk
+#Include unit/metrics/engine/capture/test_password_fail_closed.ahk
 #Include unit/core/lifecycle/test_single_instance_gate.ahk
 #Include unit/platform/system/test_worker_tray_icon_hidden.ahk
 #Include unit/platform/system/test_accessibility.ahk
@@ -1501,29 +1516,29 @@ global _AhkSubDir := ""
 #Include unit/tray/test_notify_icon.ahk
 #Include unit/tray/test_menu_font.ahk
 #Include unit/tray/test_menu_font_pixels.ahk
-#Include unit/modules/keystats/test_keystats_network_transitions.ahk
+#Include unit/metrics/engine/system/test_network_transitions.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
 #Include unit/menu/test_row_order.ahk
 ; KLW_GetMap and KLW_GetAppCtx must handle missing context keys without throwing.
-#Include unit/modules/keystats/ergonomics/test_walker_ctx_missing_key.ahk
+#Include unit/metrics/engine/ergonomics/test_walker_ctx_missing_key.ahk
 ; Shared timings (A3): tap_holds/constants.ahk defines the tap-hold timing
 ; globals + TapHoldsLoadTimings() and has NO top-level hotkeys, so it is safe to
 ; include here (unlike most modules/). test_timings_config exercises the shared
 ; registry reader plus the keystats-walker and tap-hold reassign-at-boot loaders.
-#Include ../platform/remap/constants.ahk
-#Include ../platform/remap/tap_hold_roll.ahk
-#Include ../platform/remap/altgr_criteria.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_activity_cancel.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_key_history.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_owned_press.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_prior_key.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_tap_keeps_held_modifiers.ahk
-#Include unit/platform/remap/tap_hold/test_tap_copy_check.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_lone_tap.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_one_shot_timeout.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_shared_file.ahk
-#Include unit/platform/remap/keys/test_timings_config.ahk
+#Include ../keyboard/engine/keys/constants.ahk
+#Include ../tap_hold/engine/roll.ahk
+#Include ../keyboard/engine/keys/altgr_criteria.ahk
+#Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
+#Include unit/keyboard/engine/tap_hold/test_key_history.ahk
+#Include unit/keyboard/engine/tap_hold/test_owned_press.ahk
+#Include unit/keyboard/engine/tap_hold/test_prior_key.ahk
+#Include unit/keyboard/engine/tap_hold/test_tap_keeps_held_modifiers.ahk
+#Include unit/keyboard/engine/tap_hold/test_tap_copy_check.ahk
+#Include unit/keyboard/engine/tap_hold/test_lone_tap.ahk
+#Include unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk
+#Include unit/keyboard/engine/tap_hold/test_shared_file.ahk
+#Include unit/keyboard/engine/keys/test_timings_config.ahk
 _LogBootProgress("keystats modules + tests included")
 
 ; ── Meta tests (codebase hygiene, no production includes needed) ──
@@ -1567,7 +1582,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/modules/updater/test_updater_artifact_winhttp.ahk
 #Include unit/core/network/adapters/test_managed_winhttp_proxy.ahk
 #Include meta/ai/servers/test_remote_connect_timeout_bounded.ahk
-#Include meta/modules/keystats/test_keystats_json_64bit_decode.ahk
+#Include meta/metrics/engine/test_json_64bit_decode.ahk
 #Include meta/diagnostics/adapters/test_crash_build_offthread.ahk
 #Include meta/suite/test_assertions_are_case_sensitive.ahk
 #Include meta/suite/test_adapter_contract_exception_delivery.ahk
@@ -1586,7 +1601,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/personal/test_section_label_disambiguation_wired.ahk
 #Include meta/suite/test_no_duplicate_defaults.ahk
 #Include meta/suite/test_require_state_pattern.ahk
-#Include meta/modules/keystats/test_keystats_pause_guard.ahk
+#Include meta/metrics/engine/test_pause_guard.ahk
 #Include meta/modules/updater/test_changelog_http_timeout.ahk
 #Include meta/platform/system/test_dpapi_decrypt_safe.ahk
 #Include meta/menu/test_dispatcher_critical.ahk
@@ -1594,20 +1609,20 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/api/test_setbackend_propagates_to_engine.ahk
 #Include meta/ai/menu/test_persistence_transactions.ahk
 #Include meta/ai/api/test_suspend_enter_cancels_warmup.ahk
-#Include meta/modules/keystats/ergonomics/test_halflife_tick_suspend_guard.ahk
-#Include meta/modules/keymap/test_layout_poll_suspend_guard.ahk
-#Include meta/modules/keymap/test_layout_poll_native_arming.ahk
-#Include meta/platform/remap/keys/test_lalt_rctrl_accept_suspend_guard.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_fire_action_suspend_guard.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_native_dispatch_guard.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_taps_use_held_modifier_emitter.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_hotkeys_admit_held_modifiers.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_owned_repeat_identities.ahk
-#Include meta/platform/remap/layers/test_nav_layer_admits_held_modifiers.ahk
-#Include meta/platform/remap/keys/test_lshift_lctrl_rshift_bounded_keywait.ahk
-#Include meta/modules/keymap/test_layout_poll_blacklist_guard.ahk
-#Include meta/modules/keymap/test_layout_quiescence.ahk
-#Include meta/platform/remap/keys/test_layer_key_under_another_holder.ahk
+#Include meta/metrics/engine/ergonomics/test_halflife_tick_suspend_guard.ahk
+#Include meta/layouts/test_poll_suspend_guard.ahk
+#Include meta/layouts/test_poll_native_arming.ahk
+#Include meta/keyboard/keys/test_lalt_rctrl_accept_suspend_guard.ahk
+#Include meta/keyboard/tap_hold/test_fire_action_suspend_guard.ahk
+#Include meta/keyboard/tap_hold/test_native_dispatch_guard.ahk
+#Include meta/keyboard/tap_hold/test_taps_use_held_modifier_emitter.ahk
+#Include meta/keyboard/tap_hold/test_hotkeys_admit_held_modifiers.ahk
+#Include meta/keyboard/tap_hold/test_owned_repeat_identities.ahk
+#Include meta/keyboard/layers/test_nav_layer_admits_held_modifiers.ahk
+#Include meta/keyboard/keys/test_lshift_lctrl_rshift_bounded_keywait.ahk
+#Include meta/layouts/test_poll_blacklist_guard.ahk
+#Include meta/layouts/test_quiescence.ahk
+#Include meta/keyboard/keys/test_layer_key_under_another_holder.ahk
 #Include unit/hotstrings/engine/expander/test_foreground_keyboard_layout.ahk
 #Include meta/hotstrings/engine/engine/test_hse_register_atomic.ahk
 #Include meta/hotstrings/engine/engine/test_hse_rebuild_guard.ahk
@@ -1627,19 +1642,19 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/platform/input/test_textsend_clipall.ahk
 #Include meta/platform/input/test_text_sender_clipboard_restore.ahk
 #Include meta/ai/navigation/test_autotype_hse_suppress.ahk
-#Include meta/modules/keystats/test_ingest_tick_guards.ahk
-#Include meta/modules/keystats/test_ingest_failure_requeues.ahk
+#Include meta/metrics/engine/journal/test_ingest_tick_guards.ahk
+#Include meta/metrics/engine/journal/test_ingest_failure_requeues.ahk
 #Include meta/gestures/test_keywatcher_suspend.ahk
 #Include meta/gestures/test_activitysim_collision.ahk
-#Include meta/modules/keystats/metrics/test_metrics_focus_cache_atomic.ahk
-#Include meta/modules/keystats/metrics/test_metrics_focus_ttl_leak.ahk
-#Include meta/modules/keystats/metrics/test_metrics_focus_off_thread.ahk
+#Include meta/metrics/engine/metrics/test_focus_cache_atomic.ahk
+#Include meta/metrics/engine/metrics/test_focus_ttl_leak.ahk
+#Include meta/metrics/engine/metrics/test_focus_off_thread.ahk
 #Include meta/platform/input/test_clipboard_ram_leak.ahk
-#Include meta/platform/remap/keys/test_space_tap_dispatch.ahk
+#Include meta/keyboard/keys/test_space_tap_dispatch.ahk
 #Include meta/platform/input/dispatch/test_verdict_consumed.ahk
 #Include meta/hotstrings/engine/engine/test_fire_log_never_synchronous.ahk
 #Include meta/hotstrings/engine/engine/test_deferred_hotstring_lifecycle_guards.ahk
-#Include meta/modules/keystats/ergonomics/test_roi_map_mutation_race.ahk
+#Include meta/metrics/engine/ergonomics/test_roi_map_mutation_race.ahk
 #Include meta/hotstrings/engine/catalogue/test_deferred_registration_live_rebuild_race.ahk
 #Include meta/core/ui/windows/test_spotlight_non_blocking.ahk
 #Include meta/core/ui/windows/test_spotlight_gdiplus_leak.ahk
@@ -1647,41 +1662,41 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/test_batchwrite_exact_subtree.ahk
 #Include meta/core/ui/webview/test_webview2_temp_leak.ahk
 #Include meta/core/ui/webview/test_no_native_webview_fallback.ahk
-#Include meta/modules/keystats/test_keystats_webview_fallback.ahk
+#Include meta/metrics/engine/view/test_webview_fallback.ahk
 #Include meta/core/ui/windows/test_graphics_renderer_createwindow_catch.ahk
 #Include meta/ai/servers/test_ollama_webview_executescript_deferred.ahk
 #Include meta/ai/servers/test_ollama_webview_callback_epoch.ahk
-#Include meta/modules/keystats/test_keystats_webview_executescript_deferred.ahk
+#Include meta/metrics/engine/view/test_webview_executescript_deferred.ahk
 #Include meta/platform/input/dispatch/test_hookdispatcher_swallow.ahk
 #Include meta/ai/api/test_json_parser_silent_fail.ahk
 #Include meta/core/text/test_json_unicode_escape.ahk
 #Include meta/diagnostics/ui/test_healthcheck_recordwarn_called.ahk
-#Include meta/modules/shortcuts/test_wrap_symbol_disabled_state.ahk
+#Include meta/shortcuts/engine/test_wrap_symbol_disabled_state.ahk
 #Include meta/gestures/test_screenshot_region_clipwait_clobber.ahk
-#Include meta/modules/keystats/context/test_av_mute_heuristic.ahk
-#Include meta/modules/keystats/ergonomics/test_ergo_roi_count_synth.ahk
+#Include meta/metrics/engine/context/test_av_mute_heuristic.ahk
+#Include meta/metrics/engine/ergonomics/test_ergo_roi_count_synth.ahk
 #Include meta/ai/profiles/test_delete_path.ahk
 #Include meta/ai/navigation/test_nav_val_modifiers_wired.ahk
 #Include meta/modules/updater/test_updater_sync_winhttp_blocks.ahk
 #Include meta/core/fs/test_sqlite_progress_yield.ahk
-#Include meta/modules/keystats/ergonomics/test_agg_app_day_llm_suggested.ahk
-#Include meta/modules/keystats/reader/test_reader_preserves_walker_aggregates.ahk
+#Include meta/metrics/engine/ergonomics/test_agg_app_day_llm_suggested.ahk
+#Include meta/metrics/engine/reader/test_preserves_walker_aggregates.ahk
 #Include meta/hotstrings/engine/catalogue/test_check_constraint_widened.ahk
-#Include meta/modules/keystats/test_keystats_deferred_write.ahk
-#Include meta/platform/remap/layers/test_deadkey_timeout.ahk
-#Include meta/modules/shortcuts/test_sendinstant_deferred_clipboard.ahk
-#Include meta/modules/shortcuts/test_keepawake_pause_gate.ahk
-#Include meta/modules/shortcuts/test_keepawake_stop_notify_gate.ahk
+#Include meta/metrics/engine/test_deferred_write.ahk
+#Include meta/keyboard/layers/test_deadkey_timeout.ahk
+#Include meta/shortcuts/engine/test_sendinstant_deferred_clipboard.ahk
+#Include meta/shortcuts/engine/test_keepawake_pause_gate.ahk
+#Include meta/shortcuts/engine/test_keepawake_stop_notify_gate.ahk
 #Include meta/gestures/test_mouse_hotkey_clobber.ahk
 #Include meta/gestures/test_mouse_suspend_guard.ahk
-#Include meta/modules/keystats/test_scroll_flush_fn_cleared_on_stop.ahk
-#Include unit/modules/keystats/test_keystats_session_privacy_transaction.ahk
-#Include unit/modules/keystats/test_keystats_session_close_retry.ahk
-#Include unit/modules/keystats/test_keystats_native64_clock.ahk
-#Include unit/modules/keystats/test_keystats_arrival_fifo.ahk
-#Include unit/modules/keystats/test_keystats_mouse_privacy_transaction.ahk
-#Include meta/modules/shortcuts/test_uia_selection_background_poll.ahk
-#Include meta/modules/shortcuts/test_uia_selection_snapshot.ahk
+#Include meta/metrics/engine/test_scroll_flush_fn_cleared_on_stop.ahk
+#Include unit/metrics/engine/test_session_privacy_transaction.ahk
+#Include unit/metrics/engine/test_session_close_retry.ahk
+#Include unit/metrics/engine/test_native64_clock.ahk
+#Include unit/metrics/engine/test_arrival_fifo.ahk
+#Include unit/metrics/engine/capture/test_mouse_privacy_transaction.ahk
+#Include meta/shortcuts/adapters/test_uia_selection_background_poll.ahk
+#Include meta/shortcuts/adapters/test_uia_selection_snapshot.ahk
 #Include meta/core/ui/tooltip/test_render_epoch.ahk
 #Include meta/core/ui/tooltip/test_position_cache_receipt_wiring.ahk
 #Include meta/ai/tooltip/test_render_epoch.ahk
@@ -1698,11 +1713,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_hotif_directive_lexical_boundaries.ahk
 #Include meta/core/logger/test_error_net_prelogger_safe.ahk
 #Include meta/core/lifecycle/engine/test_boot_paths_fail_soft.ahk
-#Include meta/ui/wpm/test_wpm_widget_native_render.ahk
-#Include meta/ui/wpm/test_wpm_widget_hidden_until_typed.ahk
-#Include meta/ui/wpm/test_wpm_boot_show_respects_disable.ahk
-#Include meta/ui/wpm/test_wpm_graph_upload_acknowledgement.ahk
-#Include meta/modules/shortcuts/test_wrap_remap_uses_saved_custom_pair.ahk
+#Include meta/metrics/ui/test_wpm_widget_native_render.ahk
+#Include meta/metrics/ui/test_wpm_widget_hidden_until_typed.ahk
+#Include meta/metrics/ui/test_wpm_boot_show_respects_disable.ahk
+#Include meta/metrics/ui/test_wpm_graph_upload_acknowledgement.ahk
+#Include meta/shortcuts/engine/test_wrap_remap_uses_saved_custom_pair.ahk
 #Include meta/platform/focus/uia/test_selection_withholds_capped_text.ahk
 #Include meta/hotstrings/engine/catalogue/test_text_expansion_critical_path.ahk
 #Include meta/platform/input/test_text_sender_clipboard_failure.ahk
@@ -1730,13 +1745,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_hse_endchar_index_bound.ahk
 #Include meta/hotstrings/engine/engine/test_hse_physical_input_provenance.ahk
 #Include meta/platform/focus/uia/test_wrap_suppress_latch.ahk
-#Include meta/modules/keystats/ergonomics/test_near_miss_scan_bounded.ahk
+#Include meta/metrics/engine/ergonomics/test_near_miss_scan_bounded.ahk
 #Include meta/gestures/test_cycle_winevent_fence.ahk
 #Include meta/gestures/test_cycling_flag_critical.ahk
 #Include meta/ai/api/test_app_filter_enforced.ahk
 #Include meta/ai/navigation/test_instant_word_end_trigger.ahk
 #Include meta/ai/tooltip/test_chunk_type_guard.ahk
-#Include meta/platform/remap/keys/test_space_hold_suspend_guard.ahk
+#Include meta/keyboard/keys/test_space_hold_suspend_guard.ahk
 #Include meta/ai/api/test_av_warmup_cancellable.ahk
 #Include meta/hotstrings/engine/catalogue/test_cle_emoji_gated.ahk
 #Include meta/hotstrings/engine/engine/test_hse_consumed_endchar_ring.ahk
@@ -1788,23 +1803,23 @@ _LogBootProgress("keystats modules + tests included")
 ; Regression: each hotstring « tout activer » / « tout désactiver » pair is one checkbox.
 #Include unit/hotstrings/engine/catalogue/test_bulk_checkboxes.ahk
 ; Regression: Shortcuts submenu block separator and screenshot key label.
-#Include unit/modules/shortcuts/test_shortcuts_menu_blocks.ahk
-#Include unit/modules/shortcuts/test_shortcuts_personal_data_frame.ahk
-#Include unit/modules/shortcuts/test_shortcuts_personal_data_native_port.ahk
-#Include unit/modules/shortcuts/test_shortcuts_extension_results.ahk
-#Include unit/modules/shortcuts/test_shortcuts_menu_groups_unique.ahk
-#Include unit/modules/shortcuts/test_keyboard_slot_group_scope.ahk
+#Include unit/shortcuts/engine/test_menu_blocks.ahk
+#Include unit/shortcuts/engine/test_personal_data_frame.ahk
+#Include unit/shortcuts/engine/test_personal_data_native_port.ahk
+#Include unit/shortcuts/engine/test_extension_results.ahk
+#Include unit/shortcuts/engine/test_menu_groups_unique.ahk
+#Include unit/shortcuts/engine/test_keyboard_slot_group_scope.ahk
 ; Contract gate: metrics_menu disabled_when predicate == AHK handler resolver calls (MG-1/MG-2).
 #Include meta/menu/test_list_providers_touch_no_menu.ahk
-#Include meta/modules/keystats/metrics/test_menu_metrics_disabled_when.ahk
-#Include unit/modules/keystats/metrics/test_metrics_widget_menu_parity.ahk
+#Include meta/metrics/engine/metrics/test_menu_metrics_disabled_when.ahk
+#Include unit/metrics/engine/metrics/test_widget_menu_parity.ahk
 #Include meta/platform/system/test_port_adapter_coverage.ahk
 #Include meta/suite/test_no_class_global_conflict.ahk
 #Include meta/core/i18n/test_json_valid.ahk
-#Include meta/modules/shortcuts/test_wrap_symbols_gate.ahk
-#Include meta/modules/shortcuts/test_wrap_symbols_catalogue.ahk
-#Include unit/modules/shortcuts/test_wrap_symbols_global_transaction.ahk
-#Include unit/modules/shortcuts/test_wrap_symbols_single_symbol.ahk
+#Include meta/shortcuts/engine/test_wrap_symbols_gate.ahk
+#Include meta/shortcuts/engine/test_wrap_symbols_catalogue.ahk
+#Include unit/shortcuts/engine/test_wrap_symbols_global_transaction.ahk
+#Include unit/shortcuts/engine/test_wrap_symbols_single_symbol.ahk
 ; ── Cross-driver corpus consumers ──
 #Include support/toml_corpus_values.ahk
 #Include meta/corpus/test_corpus_hotstrings.ahk
@@ -1818,6 +1833,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstrings_config_resolve.ahk
 #Include meta/corpus/test_corpus_hotstring_family_samples.ahk
 #Include meta/corpus/test_corpus_hotstring_backspace_steps.ahk
+#Include meta/corpus/test_corpus_inline_completion_erase.ahk
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
 #Include meta/corpus/test_corpus_tap_hold_decisions.ahk
@@ -1835,19 +1851,19 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_prompt_builder.ahk
 ; Chord notation corpus -- runs the shared _shared/keyboard/engine/chord/vectors.json against
 ; the AutoHotkey twin, plus the native-translation half that is supposed to differ.
-#Include ../infra/chord.ahk
+#Include ../keyboard/engine/layers/chord.ahk
 #Include ../platform/input/hotkey_registrar.ahk
 #Include ../../_shared/shortcuts/data/star_slot.ahk
-#Include ../infra/star_slot.ahk
-#Include meta/platform/remap/key_combinations/test_chord_notation.ahk
+#Include ../keyboard/engine/star_slot.ahk
+#Include meta/keyboard/key_combinations/test_chord_notation.ahk
 #Include unit/platform/input/test_hotkey_registrar_transactions.ahk
 #Include unit/platform/input/test_hotkey_registrar_aliases.ahk
 #Include unit/platform/input/test_hotkey_registrar_modifier_keys.ahk
 #Include unit/hotstrings/engine/magic_key/test_star_slot.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
-#Include unit/platform/remap/key_combinations/test_keyboard_slot_win_space.ahk
-#Include unit/platform/remap/key_combinations/test_keyboard_slot_neutral_roles.ahk
+#Include unit/keyboard/engine/key_combinations/test_slot_win_space.ahk
+#Include unit/keyboard/engine/key_combinations/test_slot_neutral_roles.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
@@ -1917,15 +1933,15 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/ui/windows/test_app_picker_t_variable_shadows_i18n.ahk
 #Include meta/core/ui/windows/test_list_view_headers_localized.ahk
 #Include meta/core/lifecycle/engine/test_appstate_orphaned_parallel_state.ahk
-#Include meta/modules/keystats/context/test_av_no_blocking_registry_walk.ahk
+#Include meta/metrics/engine/context/test_av_no_blocking_registry_walk.ahk
 #Include meta/core/ui/tooltip/test_border_gdi_cleanup_broken_nesting.ahk
 #Include meta/core/ui/tooltip/test_measure_gdi_ownership.ahk
-#Include meta/platform/remap/keys/test_capslock_led_single_owner.ahk
+#Include meta/keyboard/keys/test_capslock_led_single_owner.ahk
 #Include meta/settings/persistence/test_shortcuts_array_escape.ahk
 #Include meta/settings/persistence/test_window_republishes_baked_fields.ahk
 #Include meta/settings/persistence/test_window_no_delimiter_ui.ahk
 #Include meta/core/network/test_curl_payload_pii_temp_leak.ahk
-#Include meta/platform/remap/layers/test_deadkey_suspend_guard.ahk
+#Include meta/keyboard/layers/test_deadkey_suspend_guard.ahk
 #Include meta/menu/test_deferred_menu_critical_file_io.ahk
 #Include meta/platform/input/dispatch/test_dequeue_poll_no_suspend_guard.ahk
 #Include meta/platform/input/dispatch/test_dispatcher_map_never_cleared_stale_misfire.ahk
@@ -1941,7 +1957,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/diagnostics/adapters/test_error_handler_heavy_diagnostics.ahk
 #Include meta/hotstrings/engine/catalogue/test_ext_builder_fn_dynamic_call_swallow.ahk
 #Include meta/gestures/test_gesturepickcolor_clipboard_clobber.ahk
-#Include meta/modules/shortcuts/test_getselection_blocks_and_eats_keys.ahk
+#Include meta/shortcuts/engine/test_getselection_blocks_and_eats_keys.ahk
 #Include meta/diagnostics/adapters/test_global_error_handler_sendevent_storm.ahk
 #Include meta/hotstrings/engine/engine/test_output_host_resolver_single_owner.ahk
 #Include meta/gestures/test_modifier_release_class.ahk
@@ -1951,44 +1967,44 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_hse_disable_group_atomic.ahk
 #Include meta/menu/test_insert_id_discovery_label_collision.ahk
 #Include meta/settings/persistence/test_isrepeat_section_name_mismatch_latent_divergence.ahk
-#Include meta/platform/remap/keys/test_kh_intercept_dead_flag.ahk
-#Include meta/modules/keystats/test_kl_refresh_context_blocks_on_keystroke.ahk
-#Include meta/modules/keystats/test_kl_stop_dead_no_exit_flush.ahk
-#Include meta/modules/keystats/test_kl_switch_privacy_filter_outgoing.ahk
-#Include meta/modules/keystats/test_kl_window_switch_pre_flush.ahk
-#Include meta/modules/keystats/test_klpf_writeatomic_delete_window.ahk
-#Include meta/modules/keystats/reader/test_klr_builddatabase_debug_fileappend_hot.ahk
-#Include meta/modules/keystats/reader/test_klr_builddatabase_failure_logged.ahk
-#Include meta/modules/keystats/ergonomics/test_klw_ctx_unbounded_hist_growth.ahk
-#Include meta/platform/remap/keys/test_lalt_capslock_tap_min_duration.ahk
-#Include meta/platform/remap/keys/test_lalt_tab_requires_hold_layer.ahk
+#Include meta/keyboard/keys/test_kh_intercept_dead_flag.ahk
+#Include meta/metrics/engine/test_kl_refresh_context_blocks_on_keystroke.ahk
+#Include meta/metrics/engine/test_kl_stop_dead_no_exit_flush.ahk
+#Include meta/metrics/engine/test_kl_switch_privacy_filter_outgoing.ahk
+#Include meta/metrics/engine/test_kl_window_switch_pre_flush.ahk
+#Include meta/metrics/engine/test_klpf_writeatomic_delete_window.ahk
+#Include meta/metrics/engine/reader/test_klr_builddatabase_debug_fileappend_hot.ahk
+#Include meta/metrics/engine/reader/test_klr_builddatabase_failure_logged.ahk
+#Include meta/metrics/engine/ergonomics/test_klw_ctx_unbounded_hist_growth.ahk
+#Include meta/keyboard/keys/test_lalt_capslock_tap_min_duration.ahk
+#Include meta/keyboard/keys/test_lalt_tab_requires_hold_layer.ahk
 #Include meta/ai/navigation/test_accept_cleanup_in_finally.ahk
 #Include meta/ai/prediction/test_failure_callback_arity.ahk
 #Include meta/ai/navigation/test_inline_autotype_suspend_guard.ahk
 #Include meta/ai/navigation/test_pointer_watch_not_stopped_on_suspend.ahk
 #Include meta/core/text/test_loader_toml_injection_readfile_hotpath.ahk
 #Include meta/gestures/test_lock_workstation_named_helper.ahk
-#Include meta/modules/keystats/test_lost_tick_after_filtered_keystroke.ahk
+#Include meta/metrics/engine/test_lost_tick_after_filtered_keystroke.ahk
 #Include meta/menu/test_dispatch_callbacks_unbounded_growth.ahk
 ; Deep-liveness: the prune's tray walk reaches items at any depth (F07 deep-liveness).
 #Include meta/menu/test_dispatch_deep_liveness.ahk
 ; Prune collects live IDs once, not per tracked ID — O(tray+tracked) (menu-prune-quadratic-tray-walk).
 #Include meta/menu/test_prune_quadratic_tray_walk.ahk
-#Include meta/modules/keystats/context/test_ni_isvpnactive_missing_return.ahk
-#Include meta/modules/keystats/test_no_onexit_keystats_flush.ahk
-#Include meta/ui/onboarding/test_onboarding_no_appstate.ahk
-#Include meta/ui/onboarding/test_onboarding_toml_bool_reads.ahk
-#Include meta/ui/onboarding/test_onboarding_effective_config_dir.ahk
+#Include meta/metrics/engine/context/test_ni_isvpnactive_missing_return.ahk
+#Include meta/metrics/engine/test_no_onexit_keystats_flush.ahk
+#Include meta/onboarding/test_no_appstate.ahk
+#Include meta/onboarding/test_toml_bool_reads.ahk
+#Include meta/onboarding/test_effective_config_dir.ahk
 #Include meta/core/ui/windows/test_numeric_prompt_throws_on_nonnumeric.ahk
-#Include meta/platform/remap/keys/test_oneshotshift_lalt_lshift_stuck.ahk
-#Include meta/platform/remap/keys/test_oneshotshift_suspend_guard.ahk
-#Include meta/platform/remap/keys/test_hold_modifier_release_bounded.ahk
-#Include meta/platform/remap/altgr/test_altgr_rolls_precedence.ahk
-#Include meta/modules/keystats/test_keystats_session_watcher_synth.ahk
-#Include meta/modules/keystats/test_kl_stop_flush_survives_suspend.ahk
+#Include meta/keyboard/keys/test_oneshotshift_lalt_lshift_stuck.ahk
+#Include meta/keyboard/keys/test_oneshotshift_suspend_guard.ahk
+#Include meta/keyboard/keys/test_hold_modifier_release_bounded.ahk
+#Include meta/keyboard/altgr/test_rolls_precedence.ahk
+#Include meta/metrics/engine/test_session_watcher_synth.ahk
+#Include meta/metrics/engine/test_kl_stop_flush_survives_suspend.ahk
 #Include meta/ai/prediction/test_onkeydown_dead_llm_branch.ahk
 #Include meta/core/text/test_parser_ord_empty_token_crash.ahk
-#Include meta/modules/keystats/context/test_password_cache_torn_write.ahk
+#Include meta/metrics/engine/context/test_password_cache_torn_write.ahk
 #Include meta/gestures/test_paste_plain_nontext_clip_guard.ahk
 #Include meta/core/text/test_pathstoml_read_missing_utf8_encoding.ahk
 #Include meta/hotstrings/engine/personal/test_ext_scan_unbounded_recursion.ahk
@@ -1996,14 +2012,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/prefix/test_onkeydown_tab_llm_feed_gap.ahk
 #Include meta/platform/system/test_reg_keyexists_value_only.ahk
 #Include meta/hotstrings/adapters/test_registry_oserror_number_not_extra.ahk
-#Include meta/platform/remap/layers/test_remap_emit_critical_uneven.ahk
+#Include meta/keyboard/layers/test_emit_critical_uneven.ahk
 #Include meta/ai/servers/test_remote_api_validate_async.ahk
-#Include meta/modules/keystats/ergonomics/test_roi_current_word_unbounded_growth.ahk
-#Include meta/modules/keystats/ergonomics/test_roi_full_map_prune_scan_on_hot_path.ahk
-#Include meta/modules/shortcuts/test_sendinstant_reentrancy_guard.ahk
-#Include meta/modules/keystats/context/test_sensors_cpu_state_stale_across_reload.ahk
-#Include meta/platform/remap/tap_hold/test_space_altgr_double_raalt_down.ahk
-#Include meta/modules/keystats/context/test_ssid_utf8_misdecode_and_signal_offset.ahk
+#Include meta/metrics/engine/ergonomics/test_roi_current_word_unbounded_growth.ahk
+#Include meta/metrics/engine/ergonomics/test_roi_full_map_prune_scan_on_hot_path.ahk
+#Include meta/shortcuts/engine/test_sendinstant_reentrancy_guard.ahk
+#Include meta/metrics/engine/context/test_sensors_cpu_state_stale_across_reload.ahk
+#Include meta/keyboard/tap_hold/test_space_altgr_double_raalt_down.ahk
+#Include meta/metrics/engine/context/test_ssid_utf8_misdecode_and_signal_offset.ahk
 #Include meta/ai/api/test_stream_final_flush_sleep_blocks_thread.ahk
 #Include meta/core/text/test_strict_canon_does_not_drop_stale_keys.ahk
 #Include meta/core/lifecycle/engine/reload/test_suspend_watchdog_no_prefix_keywait.ahk
@@ -2018,10 +2034,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/ui/tooltip/test_hide_non_blocking.ahk
 #Include meta/core/ui/tooltip/test_teardown_on_keyboard_thread.ahk
 #Include meta/ai/prediction/test_bridge_deferred_hides.ahk
-#Include meta/modules/keystats/context/test_topo_checkvirtualdesktop_stale_prev_hwnd.ahk
+#Include meta/metrics/engine/context/test_topo_checkvirtualdesktop_stale_prev_hwnd.ahk
 #Include meta/menu/test_traymenu_separator_addstandard.ahk
 #Include meta/menu/test_traymenu_setmenu_raw_add.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_menu_register_dispatch.ahk
+#Include meta/keyboard/tap_hold/test_menu_register_dispatch.ahk
 #Include meta/menu/test_dispatch_error_propagation.ahk
 #Include meta/core/ui/windows/test_launch_error_msgbox_on_timer_thread.ahk
 #Include meta/platform/focus/uia/test_error_logged.ahk
@@ -2033,12 +2049,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/ui/webview/test_temp_dir_and_com_leak_on_reload.ahk
 #Include meta/hotstrings/engine/engine/test_win_l_lock_resets_context.ahk
 #Include meta/core/network/test_winhttp_no_abort_on_poll_timeout.ahk
-#Include meta/ui/wpm/test_wpm_push_unguarded_debug_arg_build.ahk
-#Include meta/ui/wpm/test_wpm_config_position_pair_validation.ahk
-#Include meta/ui/wpm/test_wpm_tray_readout_wiring.ahk
-#Include meta/ui/wpm/test_wpm_persistence_transaction.ahk
+#Include meta/metrics/ui/test_wpm_push_unguarded_debug_arg_build.ahk
+#Include meta/metrics/ui/test_wpm_config_position_pair_validation.ahk
+#Include meta/metrics/ui/test_wpm_tray_readout_wiring.ahk
+#Include meta/metrics/ui/test_wpm_persistence_transaction.ahk
 #Include meta/settings/persistence/test_full_save_generation_guard.ahk
-#Include meta/ui/wpm/test_wpm_ring_buffer_cross_thread_race.ahk
+#Include meta/metrics/ui/test_wpm_ring_buffer_cross_thread_race.ahk
 #Include unit/core/process/shell_runner/test_coalesced_job_callbacks_dropped.ahk
 #Include unit/hotstrings/engine/personal/test_count_regex_vs_entry_pattern_divergence.ahk
 #Include unit/core/text/toml/test_counttoml_overcounts_personal_meta_sections.ahk
@@ -2083,20 +2099,20 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/platform/input/dispatch/test_tickcount_lib_wrap.ahk
 #Include meta/ai/api/test_token_budget_min5.ahk
 #Include meta/ai/prediction/test_parser_nul_strip.ahk
-#Include meta/modules/keystats/ergonomics/test_ergo_pinky_modifier_skip.ahk
-#Include meta/modules/keystats/context/test_watchers_idle_end_ordering.ahk
+#Include meta/metrics/engine/ergonomics/test_ergo_pinky_modifier_skip.ahk
+#Include meta/metrics/engine/context/test_watchers_idle_end_ordering.ahk
 #Include meta/platform/input/dispatch/test_timer_scheduler_ms_guard.ahk
 #Include meta/core/network/test_http_cancel_aborts.ahk
 #Include meta/platform/input/test_keyboard_hook_vk_format.ahk
 #Include meta/core/text/test_toml_coerce_quoted_commas.ahk
 #Include meta/core/i18n/test_setlocale_resets_fallback.ahk
-#Include meta/modules/shortcuts/test_ws_save_atomic.ahk
-#Include meta/platform/remap/tap_hold/test_tapholdwriter_int_before_bool.ahk
+#Include meta/shortcuts/engine/test_ws_save_atomic.ahk
+#Include meta/keyboard/tap_hold/test_tapholdwriter_int_before_bool.ahk
 #Include meta/ai/menu/test_toggle_reentrancy.ahk
 #Include meta/ai/menu/test_tab_source_hwnd.ahk
-#Include meta/platform/remap/keys/test_space_taphold_configurable.ahk
+#Include meta/keyboard/keys/test_space_taphold_configurable.ahk
 #Include meta/hotstrings/engine/catalogue/test_terminators_requires_directive.ahk
-#Include meta/modules/keymap/test_layout_poll_pending_hkl.ahk
+#Include meta/layouts/test_poll_pending_hkl.ahk
 #Include meta/ai/api/test_llmbridge_stop_order.ahk
 #Include meta/ai/tooltip/test_render_clears_dequeue.ahk
 #Include meta/gestures/test_search_shortcut_run_path_existence_guard.ahk
@@ -2112,18 +2128,18 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/servers/test_deps_fail_restores_priority.ahk
 #Include meta/ai/navigation/test_tab_accept_invalidates_inflight.ahk
 #Include meta/ai/navigation/test_accept_suppress_balance.ahk
-#Include meta/platform/remap/altgr/test_altgr_latch_dispatch_aborts.ahk
+#Include meta/keyboard/altgr/test_latch_dispatch_aborts.ahk
 #Include meta/gestures/test_click_hold_released_on_suspend.ahk
 #Include meta/gestures/test_click_hold_transaction.ahk
-#Include meta/modules/keystats/ergonomics/test_walker_batch_drained_on_rollover_and_stop.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_none_sentinel.ahk
+#Include meta/metrics/engine/ergonomics/test_walker_batch_drained_on_rollover_and_stop.ahk
+#Include meta/keyboard/tap_hold/test_none_sentinel.ahk
 #Include meta/ai/servers/test_deps_check_epoch_guard.ahk
 #Include meta/modules/updater/test_updater_rebuild_resets_dispatcher.ahk
-#Include meta/platform/remap/keys/test_capsword_reset_on_suspend.ahk
-#Include meta/modules/shortcuts/test_capsword_auto_off_single_source.ahk
-#Include meta/platform/remap/keys/test_capsword_space_release_timeout.ahk
+#Include meta/keyboard/keys/test_capsword_reset_on_suspend.ahk
+#Include meta/shortcuts/engine/test_capsword_auto_off_single_source.ahk
+#Include meta/keyboard/keys/test_capsword_space_release_timeout.ahk
 #Include meta/gestures/test_toggle_ui_errors_logged.ahk
-#Include meta/ui/wpm/test_wpm_mousewatch_suspend_guard.ahk
+#Include meta/metrics/ui/test_wpm_mousewatch_suspend_guard.ahk
 #Include meta/core/ui/tooltip/test_resolve_pos_profiled.ahk
 #Include meta/core/logger/test_error_net_guarded_send.ahk
 #Include meta/core/logger/test_error_net_dedup_throttle.ahk
@@ -2131,53 +2147,53 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/logger/test_error_report_dedup_ownership.ahk
 #Include meta/core/logger/test_error_net_uia_orphan_suppress.ahk
 #Include meta/diagnostics/adapters/test_deferred_crash_report_catch.ahk
-#Include meta/modules/keystats/test_keystats_webview_bridge_and_i18n.ahk
-#Include meta/modules/keystats/test_keystats_webview_range_bridge.ahk
-#Include meta/modules/keystats/test_keystats_flush_atomic.ahk
-#Include meta/modules/keystats/test_keystats_tick_overflow.ahk
+#Include meta/metrics/engine/view/test_webview_bridge_and_i18n.ahk
+#Include meta/metrics/engine/view/test_webview_range_bridge.ahk
+#Include meta/metrics/engine/test_flush_atomic.ahk
+#Include meta/metrics/engine/test_tick_overflow.ahk
 #Include meta/ai/api/test_streaming_fixes.ahk
-#Include meta/platform/remap/layers/test_layout_deadkey_endkey.ahk
-#Include meta/platform/remap/keys/test_oneshotshift_endkeys.ahk
+#Include meta/keyboard/layers/test_layout_deadkey_endkey.ahk
+#Include meta/keyboard/keys/test_oneshotshift_endkeys.ahk
 #Include meta/hotstrings/engine/magic_key/test_capture.ahk
 #Include meta/gestures/test_restart_nonblocking.ahk
 #Include meta/gestures/test_open_url_run_guard.ahk
-#Include meta/modules/shortcuts/test_addshortcut_registration_guard.ahk
+#Include meta/shortcuts/engine/test_addshortcut_registration_guard.ahk
 #Include meta/ai/navigation/test_gpt_hotkey_run_guard.ahk
 #Include meta/menu/test_manifest_lifecycle_pair.ahk
 #Include meta/menu/test_init_popup_handlers_retired_at_exit.ahk
 #Include meta/settings/persistence/test_editor_persist_before_publish.ahk
-#Include meta/modules/keystats/test_keystats_webview_epoch.ahk
-#Include meta/modules/keystats/test_keystats_webview_callback_fail_safe.ahk
-#Include meta/modules/keystats/test_keystats_clipboard_registration_transaction.ahk
-#Include meta/modules/keystats/test_keystats_prefetch_worker.ahk
-#Include meta/modules/keystats/test_keystats_prefetch_recovery.ahk
-#Include meta/modules/shortcuts/test_sendinstant_clip_contention_guard.ahk
-#Include meta/modules/shortcuts/test_sendinstant_clipboard_sequence_ownership.ahk
+#Include meta/metrics/engine/view/test_webview_epoch.ahk
+#Include meta/metrics/engine/view/test_webview_callback_fail_safe.ahk
+#Include meta/metrics/engine/capture/test_clipboard_registration_transaction.ahk
+#Include meta/metrics/test_prefetch_worker.ahk
+#Include meta/metrics/engine/journal/test_prefetch_recovery.ahk
+#Include meta/shortcuts/engine/test_sendinstant_clip_contention_guard.ahk
+#Include meta/shortcuts/engine/test_sendinstant_clipboard_sequence_ownership.ahk
 #Include meta/gestures/test_plain_paste_clipboard_sequence_ownership.ahk
-#Include meta/ui/onboarding/test_onboarding_gesture_registration_async.ahk
+#Include meta/onboarding/test_gesture_registration_async.ahk
 #Include unit/platform/input/test_text_sender_completion_status.ahk
 #Include unit/core/ui/windows/test_native_editor_completion.ahk
 #Include unit/platform/input/test_text_sender_sendinput_failure.ahk
-#Include meta/platform/remap/layers/test_deadkey_unmapped_base_char.ahk
+#Include meta/keyboard/layers/test_deadkey_unmapped_base_char.ahk
 #Include meta/settings/persistence/test_savefullconfig_no_delete.ahk
-#Include meta/modules/keystats/test_keystats_scan_max_id_tail.ahk
+#Include meta/metrics/engine/test_scan_max_id_tail.ahk
 #Include meta/gestures/test_screenshot_no_tempfile.ahk
 #Include meta/platform/system/test_wmexists_is_not_a_handle.ahk
-#Include meta/platform/remap/tap_hold/test_taphold_scancodes_are_the_real_keys.ahk
+#Include meta/keyboard/tap_hold/test_taphold_scancodes_are_the_real_keys.ahk
 #Include unit/core/crypto/test_sha256_is_real.ahk
-#Include meta/platform/remap/keys/test_capslock_led_does_not_latch.ahk
+#Include meta/keyboard/keys/test_capslock_led_does_not_latch.ahk
 #Include meta/hotstrings/engine/engine/test_deadkey_uppercase_cleanup.ahk
 #Include meta/core/text/test_parser_splitblocks_cap.ahk
 #Include meta/ai/servers/test_ollama_trim_registry_min_id.ahk
 #Include meta/platform/input/test_clipwait_binary.ahk
 #Include meta/platform/input/dispatch/test_timer_scheduler_oneshot_suspend.ahk
 #Include meta/hotstrings/engine/catalogue/test_cache_atomic_write.ahk
-#Include meta/modules/keystats/test_keystats_hook_global_try.ahk
-#Include meta/modules/keystats/test_keystats_idle_defer_preserves_pending.ahk
-#Include meta/modules/keystats/test_keystats_rollover_force_ingest.ahk
-#Include meta/modules/keystats/test_keystats_rollover_transaction.ahk
-#Include meta/modules/keystats/test_klnet_starter_deref.ahk
-#Include meta/platform/remap/layers/test_nav_layer_hotkey_interval.ahk
+#Include meta/metrics/engine/capture/test_hook_global_try.ahk
+#Include meta/metrics/engine/test_idle_defer_preserves_pending.ahk
+#Include meta/metrics/engine/journal/test_rollover_force_ingest.ahk
+#Include meta/metrics/engine/journal/test_rollover_transaction.ahk
+#Include meta/metrics/engine/test_klnet_starter_deref.ahk
+#Include meta/keyboard/layers/test_nav_layer_hotkey_interval.ahk
 #Include unit/hotstrings/engine/engine/test_escape_braces.ahk
 #Include unit/hotstrings/engine/engine/test_send_failure_containment.ahk
 #Include unit/hotstrings/engine/engine/test_title_timeout_does_not_eat_expansion.ahk
@@ -2204,21 +2220,21 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_action_entry.ahk
 #Include unit/hotstrings/engine/engine/test_output_tokens.ahk
 #Include meta/hotstrings/engine/catalogue/test_combo_auto_escaping.ahk
-#Include meta/modules/keystats/ergonomics/test_ergo_flow_gap_end.ahk
+#Include meta/metrics/engine/ergonomics/test_ergo_flow_gap_end.ahk
 #Include meta/settings/persistence/test_window_patch_toml_meta_error.ahk
-#Include meta/platform/remap/keys/test_capsword_mouse_clobber.ahk
+#Include meta/keyboard/keys/test_capsword_mouse_clobber.ahk
 #Include unit/platform/input/dispatch/test_timer_scheduler_suspend.ahk
 #Include meta/hotstrings/engine/magic_key/test_probe_deadkey_safe.ahk
 #Include meta/menu/test_script_shortcut_labels_locale.ahk
-#Include meta/modules/keystats/ergonomics/test_roi_halflife_threshold_reachable.ahk
+#Include meta/metrics/engine/ergonomics/test_roi_halflife_threshold_reachable.ahk
 #Include meta/hotstrings/engine/engine/test_notepad_hotstring_atomic_burst.ahk
 #Include unit/ai/prediction/test_parser_dedup_stats.ahk
-#Include meta/modules/shortcuts/test_paste_without_formatting_restore.ahk
-#Include meta/platform/remap/keys/test_hold_layer_release_bounded.ahk
-#Include meta/platform/remap/keys/test_hold_layer_survives_long_press.ahk
+#Include meta/shortcuts/engine/test_paste_without_formatting_restore.ahk
+#Include meta/keyboard/keys/test_hold_layer_release_bounded.ahk
+#Include meta/keyboard/keys/test_hold_layer_survives_long_press.ahk
 #Include meta/core/text/test_toml_batchwrite_cache_coherence.ahk
-#Include meta/modules/keystats/context/test_topology_debounce_settled_geometry.ahk
-#Include meta/modules/keystats/context/test_topology_single_append.ahk
+#Include meta/metrics/engine/context/test_topology_debounce_settled_geometry.ahk
+#Include meta/metrics/engine/context/test_topology_single_append.ahk
 #Include meta/diagnostics/adapters/test_crash_report_unique_filename.ahk
 #Include meta/gestures/test_paste_plain_busy_guard.ahk
 #Include unit/ai/api/test_deadline_wrap.ahk
@@ -2228,6 +2244,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_hse_altgr_kana_sendinput.ahk
 #Include meta/platform/input/test_text_sender_clipboard_generation_recheck.ahk
 #Include meta/platform/input/test_text_sender_clipboard_suspend_guard.ahk
+#Include meta/platform/input/test_paste_chord_awaits_readers.ahk
 #Include meta/ai/prediction/test_output_physical_generation.ahk
 #Include meta/platform/input/test_text_sender_callback_on_bailout.ahk
 #Include meta/core/process/shell_runner/test_poll_suspend_guard.ahk
@@ -2242,21 +2259,21 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/lifecycle/engine/test_boot_dircreate_guarded.ahk
 #Include meta/core/text/test_toml_render_bool_sentinel.ahk
 #Include meta/ai/menu/test_loaded_gate.ahk
-#Include meta/platform/remap/altgr/test_altgr_dispatch_suspend_guard.ahk
+#Include meta/keyboard/altgr/test_dispatch_suspend_guard.ahk
 #Include meta/ai/prediction/test_inject_complete_callback.ahk
 #Include meta/ai/prediction/test_ngram_esrc_json_accumulate.ahk
 #Include meta/ai/prediction/test_ngram_tables_not_cleared_on_refresh.ahk
-#Include meta/platform/remap/keys/test_shift_digit_passthrough_not_shadowed.ahk
+#Include meta/keyboard/keys/test_shift_digit_passthrough_not_shadowed.ahk
 #Include meta/ai/servers/test_deps_installer_pid_captured.ahk
 #Include meta/ai/api/test_parse_billions_null_guard.ahk
-#Include meta/platform/remap/keys/test_toggle_capslock_calls_disable_capsword.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_writer_inherit_defaults.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_persist_before_publish.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_global_transaction.ahk
+#Include meta/keyboard/keys/test_toggle_capslock_calls_disable_capsword.ahk
+#Include meta/keyboard/tap_hold/test_writer_inherit_defaults.ahk
+#Include meta/keyboard/tap_hold/test_persist_before_publish.ahk
+#Include meta/keyboard/tap_hold/test_global_transaction.ahk
 #Include meta/ai/navigation/test_nav_loop_ten.ahk
 #Include meta/ai/api/test_entries_persist_error_logged.ahk
 #Include meta/modules/updater/test_updater_callback_suspend_guard.ahk
-#Include meta/platform/remap/altgr/test_altgr_dispatch_resume_aware.ahk
+#Include meta/keyboard/altgr/test_dispatch_resume_aware.ahk
 #Include meta/modules/updater/test_updater_self_update_bak_rollback.ahk
 #Include meta/modules/updater/test_updater_swap_failure_receipt.ahk
 #Include meta/core/lifecycle/engine/test_bundle_resolve_dir_local_appdata.ahk
@@ -2264,37 +2281,37 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/personal/test_shortcuts_generator_encoding.ahk
 #Include meta/hotstrings/engine/personal/test_shortcuts_reload_handoff.ahk
 #Include meta/hotstrings/engine/personal/test_shortcuts_atomic_bootstrap.ahk
-#Include meta/platform/remap/altgr/test_altgr_detect_hkl_fallback.ahk
-#Include unit/platform/remap/altgr/test_altgr_detection.ahk
-#Include unit/platform/remap/altgr/test_altgr_family_follows_layout.ahk
-#Include unit/platform/remap/altgr/test_altgr_chord_debounce.ahk
-#Include unit/platform/remap/altgr/test_altgr_probe_real_layouts.ahk
-#Include unit/modules/keymap/test_layout_digit_row_probe.ahk
-#Include unit/modules/keymap/test_number_row_symbols.ahk
-#Include unit/modules/keymap/test_layout_rows_policy.ahk
+#Include meta/keyboard/altgr/test_detect_hkl_fallback.ahk
+#Include unit/keyboard/engine/altgr/test_detection.ahk
+#Include unit/keyboard/engine/altgr/test_family_follows_layout.ahk
+#Include unit/keyboard/engine/altgr/test_chord_debounce.ahk
+#Include unit/keyboard/engine/altgr/test_probe_real_layouts.ahk
+#Include unit/layouts/engine/registry/test_digit_row_probe.ahk
+#Include unit/layouts/engine/emulation/test_number_row_symbols.ahk
+#Include unit/layouts/engine/registry/test_rows_policy.ahk
 #Include unit/hotstrings/engine/expander/test_pause_switch_policy.ahk
-#Include unit/modules/keymap/test_pause_layout_switch.ahk
-#Include unit/modules/keymap/test_layout_registry_watch.ahk
+#Include unit/layouts/engine/emulation/test_pause_layout_switch.ahk
+#Include unit/layouts/engine/registry/test_watch.ahk
 #Include unit/platform/input/test_keyboard_hook_guard.ahk
-#Include unit/modules/keymap/test_system_layout_install.ahk
-#Include unit/modules/keymap/test_number_row_native_hkl.ahk
-#Include meta/platform/remap/altgr/test_altgr_kana_taphold_entry.ahk
-#Include meta/platform/remap/altgr/test_altgr_prefix_arms_on_press.ahk
-#Include unit/platform/remap/altgr/test_altgr_owner_matrix.ahk
-#Include unit/platform/remap/altgr/test_altgr_combos_stand_down.ahk
-#Include unit/platform/remap/key_combinations/test_script_chords_follow_their_slot.ahk
-#Include unit/platform/remap/altgr/test_altgr_layer_shift_from_hold.ahk
-#Include unit/platform/remap/key_combinations/test_ctrl_alt_numpad_gate.ahk
-#Include unit/platform/remap/key_combinations/test_native_press_ledger_consumers.ahk
-#Include unit/platform/remap/keys/test_user_lctrl_held.ahk
-#Include unit/platform/remap/altgr/test_altgr_takes_its_lctrl.ahk
-#Include unit/platform/remap/altgr/test_altgr_lctrl_not_typed.ahk
-#Include unit/platform/remap/altgr/test_altgr_hold_leaves_no_lctrl.ahk
-#Include meta/platform/remap/keys/test_prior_key_guards_use_helper.ahk
-#Include meta/platform/remap/keys/test_modifier_hotkeys_single_identity.ahk
-#Include meta/platform/remap/key_combinations/test_scan_code_shadows_key_name.ahk
+#Include unit/layouts/engine/test_system_layout_install.ahk
+#Include unit/layouts/engine/emulation/test_number_row_native_hkl.ahk
+#Include meta/keyboard/altgr/test_kana_taphold_entry.ahk
+#Include meta/keyboard/altgr/test_prefix_arms_on_press.ahk
+#Include unit/keyboard/engine/altgr/test_owner_matrix.ahk
+#Include unit/keyboard/engine/altgr/test_combos_stand_down.ahk
+#Include unit/keyboard/engine/key_combinations/test_script_chords_follow_their_slot.ahk
+#Include unit/keyboard/engine/altgr/test_layer_shift_from_hold.ahk
+#Include unit/keyboard/engine/key_combinations/test_ctrl_alt_numpad_gate.ahk
+#Include unit/keyboard/engine/key_combinations/test_native_press_ledger_consumers.ahk
+#Include unit/keyboard/engine/keys/test_user_lctrl_held.ahk
+#Include unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk
+#Include unit/keyboard/engine/altgr/test_lctrl_not_typed.ahk
+#Include unit/keyboard/engine/altgr/test_hold_leaves_no_lctrl.ahk
+#Include meta/keyboard/keys/test_prior_key_guards_use_helper.ahk
+#Include meta/keyboard/keys/test_modifier_hotkeys_single_identity.ahk
+#Include meta/keyboard/key_combinations/test_scan_code_shadows_key_name.ahk
 #Include meta/core/ui/windows/test_spotlight_gdiplus_free_library.ahk
-#Include meta/modules/shortcuts/test_case_transform_synthetic_mark.ahk
+#Include meta/shortcuts/engine/test_case_transform_synthetic_mark.ahk
 #Include meta/gestures/test_color_picker_hotkey_nonblocking.ahk
 #Include meta/hotstrings/engine/magic_key/test_no_regex_inject.ahk
 #Include meta/diagnostics/adapters/test_crash_reporter_slash_precedence.ahk
@@ -2314,30 +2331,30 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/test_transition.ahk
 #Include meta/suite/test_dead_state_and_single_source.ahk
 #Include meta/settings/persistence/test_discarded_config_is_reported.ahk
-#Include meta/modules/keystats/test_sql_replay_is_idempotent.ahk
-#Include meta/platform/remap/key_combinations/test_keyboard_shortcut_slots_roundtrip.ahk
+#Include meta/metrics/engine/journal/test_sql_replay_is_idempotent.ahk
+#Include meta/keyboard/key_combinations/test_shortcut_slots_roundtrip.ahk
 #Include meta/settings/persistence/test_failures_are_surfaced.ahk
 #Include meta/diagnostics/adapters/test_crash_report_not_suppressed.ahk
 #Include meta/menu/test_submenu_survives_publish.ahk
-#Include meta/platform/remap/layers/test_keymap_hotpath_guards.ahk
-#Include meta/platform/remap/layers/test_keymap_deadkey_emit_serialized.ahk
-#Include meta/platform/remap/layers/test_deadkey_ring_push.ahk
-#Include meta/platform/remap/altgr/test_altgr_callbacks_serialized.ahk
+#Include meta/keyboard/layers/test_keymap_hotpath_guards.ahk
+#Include meta/keyboard/layers/test_keymap_deadkey_emit_serialized.ahk
+#Include meta/keyboard/layers/test_deadkey_ring_push.ahk
+#Include meta/keyboard/altgr/test_callbacks_serialized.ahk
 #Include meta/platform/input/dispatch/test_hook_dispatcher_critical_save_restore.ahk
 #Include meta/platform/input/dispatch/test_hook_dispatcher_err_cache_cap.ahk
-#Include meta/modules/keystats/ergonomics/test_walker_batch_critical.ahk
-#Include meta/modules/keystats/ergonomics/test_walker_pure_fns_match_shared_core.ahk
-#Include meta/modules/keystats/test_keystats_critical_restore.ahk
-#Include meta/modules/keystats/context/test_sensors_warmup_distinct_callback.ahk
-#Include meta/modules/keystats/context/test_kltopo_seen_hwnds_cap.ahk
-#Include meta/platform/remap/layers/test_remapped_list_unconditional.ahk
+#Include meta/metrics/engine/ergonomics/test_walker_batch_critical.ahk
+#Include meta/metrics/engine/ergonomics/test_walker_pure_fns_match_shared_core.ahk
+#Include meta/metrics/engine/test_critical_restore.ahk
+#Include meta/metrics/engine/context/test_sensors_warmup_distinct_callback.ahk
+#Include meta/metrics/engine/context/test_kltopo_seen_hwnds_cap.ahk
+#Include meta/keyboard/layers/test_remapped_list_unconditional.ahk
 #Include meta/gestures/test_screenshot_async_run.ahk
-#Include meta/platform/remap/keys/test_space_hold_empty_guard.ahk
+#Include meta/keyboard/keys/test_space_hold_empty_guard.ahk
 #Include meta/ai/navigation/test_profile_hotkey_stable_pred.ahk
 #Include meta/modules/updater/test_updater_download_timeout.ahk
 #Include meta/gestures/test_mouse_control_physical_cursor.ahk
 #Include meta/diagnostics/adapters/test_crash_prompt_blocking_msgbox.ahk
-#Include meta/platform/remap/key_combinations/test_keyboard_shortcut_groups_register_dispatch.ahk
+#Include meta/keyboard/key_combinations/test_shortcut_groups_register_dispatch.ahk
 #Include meta/modules/updater/test_changelog_fetch_async.ahk
 #Include meta/core/network/test_curl_response_size_bound.ahk
 #Include unit/core/network/adapters/test_curl_start_check.ahk
@@ -2346,8 +2363,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/updater/test_changelog_webview_bridge.ahk
 #Include meta/ai/menu/test_model_browser_webview_bridge.ahk
 #Include meta/hotstrings/engine/catalogue/test_deferred_ext_scan_critical_file_io.ahk
-#Include meta/ui/wpm/test_wpm_compact_color_validation.ahk
-#Include meta/platform/remap/keys/test_backspace_repeat_suspend_guard.ahk
+#Include meta/metrics/ui/test_wpm_compact_color_validation.ahk
+#Include meta/keyboard/keys/test_backspace_repeat_suspend_guard.ahk
 #Include meta/gestures/test_dispatch_logs_failure.ahk
 #Include meta/ai/servers/test_ollama_installer_sync_winhttp_blocks.ahk
 #Include meta/ai/servers/test_ollama_delete_model_async.ahk
@@ -2368,9 +2385,9 @@ _LogBootProgress("keystats modules + tests included")
 ;    comment tripping a substring guard), not real code regressions — fixed. --
 #Include meta/platform/input/dispatch/test_bypass_dispatch_arity.ahk
 #Include meta/diagnostics/ui/test_healthcheck_sysinfo_git_nonblocking.ahk
-#Include meta/modules/keystats/test_keystats_pause_metrics.ahk
+#Include meta/metrics/engine/test_pause_metrics.ahk
 #Include meta/core/process/test_processentry32w_size.ahk
-#Include meta/platform/remap/altgr/test_script_altgr_hotkeys.ahk
+#Include meta/keyboard/altgr/test_script_altgr_hotkeys.ahk
 #Include meta/ai/api/test_stream_handle_type.ahk
 ; These three were orphaned with their own (duplicate or pure-scan) includes;
 ; the duplicate test_framework.ahk includes were stripped so they integrate.
@@ -2389,9 +2406,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include ../diagnostics/ui/healthcheck/report.ahk
 #Include ../diagnostics/ui/healthcheck/actions.ahk
 #Include ../diagnostics/ui/healthcheck/configuration.ahk
-#Include unit/platform/remap/altgr/test_kana_altgr_readers.ahk
-#Include unit/platform/remap/altgr/test_kana_altgr_lift_respects_owner.ahk
-#Include unit/platform/remap/altgr/test_kana_altgr_ctrl_chords.ahk
+#Include unit/keyboard/engine/altgr/test_kana_altgr_readers.ahk
+#Include unit/keyboard/engine/altgr/test_kana_altgr_lift_respects_owner.ahk
+#Include unit/keyboard/engine/altgr/test_kana_altgr_ctrl_chords.ahk
 #Include ../diagnostics/ui/error_dialog.ahk
 #Include unit/core/ui/windows/test_error_dialog.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
@@ -2425,24 +2442,24 @@ _LogBootProgress("keystats modules + tests included")
 ; WMGetList/WIGetAll bare-try-no-catch fix (F33) — sibling of the
 ; GestureGetCyclableWindows TOCTOU guard (commit 7b701020d).
 #Include meta/platform/focus/test_window_adapters_catch.ahk
-#Include meta/ui/onboarding/test_onbweb_singleton_guard.ahk
+#Include meta/onboarding/test_onbweb_singleton_guard.ahk
 #Include meta/settings/persistence/test_reset_config_writes_meta_placeholder.ahk
 #Include meta/core/ui/webview/test_shared_env_reentrancy_guard.ahk
 #Include unit/core/ui/webview/test_host_pause.ahk
 ; AltTabMonitor bare-try-no-catch fix (F37) — sibling of the
 ; GestureGetCyclableWindows TOCTOU guard (commit 7b701020d).
 #Include meta/gestures/test_alt_tab_monitor_catch.ahk
-#Include meta/modules/keystats/metrics/test_metrics_shortcut_persist_guard.ahk
-#Include meta/modules/keystats/metrics/test_metrics_shortcut_transaction.ahk
-#Include meta/modules/keystats/metrics/test_metrics_app_time_accuracy.ahk
+#Include meta/metrics/engine/metrics/test_shortcut_persist_guard.ahk
+#Include meta/metrics/engine/metrics/test_shortcut_transaction.ahk
+#Include meta/metrics/engine/metrics/test_app_time_accuracy.ahk
 #Include meta/settings/persistence/test_toggle_category_all_features_atomic.ahk
 #Include meta/platform/system/test_adapter_callback_swallow_logged.ahk
 #Include meta/platform/system/test_notifier_single_owner.ahk
 #Include meta/ai/prediction/test_callbacks_never_swallowed.ahk
 #Include meta/ai/prediction/test_inflight_hygiene.ahk
 #Include meta/ai/api/test_semantic_config_class.ahk
-#Include meta/ui/wpm/test_wpm_widget_consistency.ahk
-#Include meta/modules/keystats/ergonomics/test_marker_and_heatmap_completeness.ahk
+#Include meta/metrics/ui/test_wpm_widget_consistency.ahk
+#Include meta/metrics/engine/ergonomics/test_marker_and_heatmap_completeness.ahk
 #Include meta/core/network/test_http_post_reentrancy_guard.ahk
 #Include meta/core/text/test_jsstr_cr_escaped.ahk
 #Include meta/core/text/test_json_string_literal_single_source.ahk
@@ -2458,52 +2475,52 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/personal/test_info_combo_generation.ahk
 #Include meta/hotstrings/engine/personal/test_combo_letters_guard.ahk
 #Include meta/suite/test_driver_pid_single_source.ahk
-#Include meta/platform/remap/tap_hold/test_taphold_timings_load_order.ahk
+#Include meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk
 #Include meta/hotstrings/engine/engine/test_suspend_resets_hse_context.ahk
-#Include meta/platform/remap/keys/test_capsword_parse_time_callback.ahk
+#Include meta/keyboard/keys/test_capsword_parse_time_callback.ahk
 #Include meta/settings/persistence/test_shortcuts_inline_comment.ahk
 #Include meta/settings/persistence/test_savefullconfig_llm_loaded_gate.ahk
 #Include meta/core/lifecycle/test_single_instance_mutex_first.ahk
 #Include meta/settings/persistence/test_master_gate_drifted_subgate_skip.ahk
-#Include meta/platform/remap/keys/test_rctrl_lalt_hotif_gated.ahk
+#Include meta/keyboard/keys/test_rctrl_lalt_hotif_gated.ahk
 #Include meta/hotstrings/engine/prefix/test_keydown_ctrl_backspace_reset.ahk
 #Include meta/hotstrings/engine/prefix/test_index_rebuild_resume_replay.ahk
 #Include meta/core/lifecycle/engine/reload/test_suspend_transition_serialized.ahk
-#Include meta/modules/shortcuts/test_wrap_selection_clip_fallback.ahk
-#Include meta/modules/shortcuts/test_uia_selection_poll_boot_gated.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_synthetic_up_suspend_guard.ahk
+#Include meta/shortcuts/engine/test_wrap_selection_clip_fallback.ahk
+#Include meta/shortcuts/adapters/test_uia_selection_poll_boot_gated.ahk
+#Include meta/keyboard/tap_hold/test_synthetic_up_suspend_guard.ahk
 #Include meta/hotstrings/engine/catalogue/test_menu_delay_prompt_rebuild.ahk
 #Include meta/gestures/test_edit_shortcuts_no_reload.ahk
 #Include meta/gestures/test_screenshot_instant_completion.ahk
 #Include meta/hotstrings/engine/catalogue/test_live_rebuild_no_critical_io.ahk
-#Include meta/modules/keystats/metrics/test_metrics_focus_refresh_suspend_guard.ahk
+#Include meta/metrics/engine/metrics/test_focus_refresh_suspend_guard.ahk
 #Include meta/ai/tooltip/test_loading_tooltip_no_safety_deadline.ahk
-#Include meta/ui/onboarding/test_onboarding_gesture_result_token.ahk
+#Include meta/onboarding/test_gesture_result_token.ahk
 #Include meta/core/lifecycle/engine/reload/test_suspend_prefix_drain_covers_all_combos.ahk
 #Include meta/hotstrings/engine/catalogue/test_case_sensitivity_mapping.ahk
 #Include meta/ai/profiles/test_prompt_editor_singleton_context.ahk
 #Include meta/core/ui/webview/test_deferred_host_actions.ahk
-#Include meta/modules/shortcuts/test_wrap_symbols_load_flush.ahk
-#Include unit/modules/shortcuts/test_wrap_symbols_unreadable_blocks_save.ahk
+#Include meta/shortcuts/engine/test_wrap_symbols_load_flush.ahk
+#Include unit/shortcuts/engine/test_wrap_symbols_unreadable_blocks_save.ahk
 #Include unit/settings/engine/persistence/test_unreadable_config_never_persisted.ahk
 #Include meta/core/ui/windows/test_app_picker_sort_safe_selection.ahk
 #Include meta/modules/updater/test_changelog_ready_not_stranded.ahk
 #Include meta/hotstrings/engine/catalogue/test_hcw_bulk_writers_republish.ahk
 #Include meta/hotstrings/engine/catalogue/test_hcw_patch_toml_meta_refuses_unread_file.ahk
 #Include meta/diagnostics/ui/test_healthcheck_singleton_destroys_window.ahk
-#Include meta/modules/keystats/test_ingest_offset_respects_batch_limit.ahk
-#Include meta/modules/keystats/test_kl_payload_privacy_filter.ahk
-#Include meta/modules/keystats/test_kl_stop_shutdown_ingest_forced.ahk
-#Include meta/modules/keystats/test_keystats_shutdown_timer_durability.ahk
+#Include meta/metrics/engine/journal/test_ingest_offset_respects_batch_limit.ahk
+#Include meta/metrics/engine/test_kl_payload_privacy_filter.ahk
+#Include meta/metrics/engine/test_kl_stop_shutdown_ingest_forced.ahk
+#Include meta/metrics/engine/test_shutdown_timer_durability.ahk
 #Include meta/ai/prediction/test_finalize_guard_before_yield.ahk
 #Include meta/ai/prediction/test_indexed_callbacks_never_swallowed.ahk
 #Include meta/ai/profiles/test_menu_unique_labels.ahk
 #Include meta/core/i18n/test_tsv_atomic_write.ahk
 #Include meta/menu/test_manifest_single_decode.ahk
 #Include meta/menu/test_prune_keeps_detached_registrations.ahk
-#Include meta/modules/keystats/metrics/test_metrics_filter_secure_field_fails_closed.ahk
-#Include meta/modules/keystats/context/test_network_info_single_wlan_roundtrip.ahk
-#Include meta/ui/onboarding/test_onboarding_unbraced_if_scope.ahk
+#Include meta/metrics/engine/metrics/test_filter_secure_field_fails_closed.ahk
+#Include meta/metrics/engine/context/test_network_info_single_wlan_roundtrip.ahk
+#Include meta/onboarding/test_unbraced_if_scope.ahk
 #Include meta/hotstrings/engine/personal/test_info_save_surfaces_failure.ahk
 #Include meta/ai/servers/test_remote_curl_forwards_usage_meta.ahk
 #Include meta/ai/servers/test_remote_token_not_on_argv.ahk
@@ -2511,7 +2528,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/platform/focus/uia/test_secure_field_probes_focused_element.ahk
 #Include meta/platform/focus/uia/test_secure_field_stale_verdict_fails_closed.ahk
 #Include meta/platform/focus/uia/test_secure_field_uia_probe_guards.ahk
-#Include meta/modules/keystats/ergonomics/test_today_bucket_slots_all_fed.ahk
+#Include meta/metrics/engine/ergonomics/test_today_bucket_slots_all_fed.ahk
 #Include meta/core/ui/tooltip/test_expiry_anchored_at_request.ahk
 #Include meta/core/ui/tooltip/test_expiry_timers_keep_preview.ahk
 #Include meta/core/ui/tooltip/test_uia_gate_reachable.ahk
@@ -2519,14 +2536,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/updater/test_updater_releases_list_cancellable.ahk
 #Include meta/modules/updater/test_updater_worker_terminated_on_exit.ahk
 #Include meta/core/ui/webview/test_reset_guard_class.ahk
-#Include meta/ui/wpm/test_wpm_graph_mode_draggable.ahk
-#Include meta/ui/wpm/test_wpm_rebuilt_surface_is_sized.ahk
+#Include meta/metrics/ui/test_wpm_graph_mode_draggable.ahk
+#Include meta/metrics/ui/test_wpm_rebuilt_surface_is_sized.ahk
 #Include unit/hotstrings/engine/catalogue/test_activate_hotstrings_commits_synchronously.ahk
 #Include unit/core/text/toml/test_cache_builder_strips_header_comment.ahk
 #Include unit/core/lifecycle/engine/test_bundle_skip_validation.ahk
 #Include unit/core/lifecycle/engine/test_bundle_workspace_sweep.ahk
 #Include unit/core/lifecycle/engine/test_startup_smoke_receipt.ahk
-#Include unit/modules/shortcuts/test_clipboard_history_paste.ahk
+#Include unit/shortcuts/engine/test_clipboard_history_paste.ahk
 #Include unit/modules/updater/test_changelog_request_epoch.ahk
 #Include unit/modules/updater/test_changelog_network_resilience.ahk
 #Include unit/settings/engine/persistence/test_toml_single_writer.ahk
@@ -2542,8 +2559,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/dispatch/test_hotpath_per_segment_threshold.ahk
 #Include unit/platform/input/dispatch/test_hotpath_span_lines.ahk
 #Include unit/platform/input/dispatch/test_hotpath_nesting_vectors.ahk
-#Include unit/modules/keymap/test_keylayout_canonical_form.ahk
-#Include unit/modules/keystats/test_keystats_today_fh_flush.ahk
+#Include unit/layouts/engine/composer/test_keylayout_canonical_form.ahk
+#Include unit/metrics/engine/test_today_fh_flush.ahk
 #Include unit/ai/prediction/test_cache_hit_logs_suggested.ahk
 #Include unit/ai/api/test_keep_alive_from_shared_defaults.ahk
 #Include unit/ai/prediction/test_parser_refuses_uninjectable_deletes.ahk
@@ -2556,10 +2573,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/personal/test_info_unreadable_never_persisted.ahk
 #Include unit/hotstrings/engine/personal/test_read_clears_unreadable_latch.ahk
 #Include unit/hotstrings/engine/personal/test_reload_bakes_resolved_delay.ahk
-#Include unit/modules/keystats/test_prefetch_apps_list_deduped.ahk
-#Include unit/modules/keystats/test_prefetch_dbg_write_level_gated.ahk
+#Include unit/metrics/engine/journal/test_prefetch_apps_list_deduped.ahk
+#Include unit/metrics/engine/journal/test_prefetch_dbg_write_level_gated.ahk
 #Include unit/core/process/shell_runner/test_worker_spawn_args_are_strings.ahk
-#Include unit/modules/keystats/test_keystats_prefetch_worker_failure.ahk
+#Include unit/metrics/engine/journal/test_prefetch_worker_failure.ahk
 #Include unit/hotstrings/engine/preview/test_picks_engine_winner.ahk
 #Include unit/hotstrings/engine/personal/test_priority_missing_defaults_to_common.ahk
 #Include unit/hotstrings/engine/preview/test_uses_by_trigger_index.ahk
@@ -2578,14 +2595,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_owned_only.ahk
 #Include unit/ai/prediction/test_request_plan.ahk
 #Include unit/ai/servers/test_ollama_managed_model_offer.ahk
-#Include unit/modules/shortcuts/test_run_program_actions.ahk
+#Include unit/shortcuts/engine/test_run_program_actions.ahk
 #Include unit/gestures/engine/test_user_actions.ahk
 #Include unit/gestures/engine/test_sticky_and_navigation_actions.ahk
 #Include unit/gestures/adapters/test_sticky_kana_native.ahk
 #Include unit/gestures/engine/test_display_mirror_toggle.ahk
 #Include unit/gestures/engine/test_display_mirror_query_pause.ahk
-#Include unit/modules/shortcuts/test_run_program_actions_custody.ahk
-#Include unit/modules/shortcuts/test_program_providers.ahk
+#Include unit/shortcuts/engine/test_run_program_actions_custody.ahk
+#Include unit/shortcuts/engine/test_program_providers.ahk
 #Include unit/core/process/shell_runner/test_launch_cleanup.ahk
 #Include unit/core/process/shell_runner/test_native_argv.ahk
 #Include unit/core/process/shell_runner/test_nul_arguments.ahk
@@ -2609,16 +2626,17 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_fixture_cleanup.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_attempt_ownership.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_synthetic_refcount_combo.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_synthetic_user_held.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_global_transaction.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_duration_transaction.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
+#Include unit/keyboard/engine/tap_hold/test_global_transaction.ahk
+#Include unit/keyboard/engine/tap_hold/test_duration_transaction.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
+#Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
 #Include meta/core/lifecycle/engine/test_boot_profile_retroactive_stamps.ahk
-#Include meta/modules/shortcuts/test_clipboard_history_paste_wiring.ahk
+#Include meta/shortcuts/engine/test_clipboard_history_paste_wiring.ahk
 #Include meta/suite/test_fast_timer_inventory.ahk
 #Include meta/gestures/test_bulk_actions_ahk_reachable.ahk
 #Include meta/gestures/test_constants_available_to_onboarding.ahk
@@ -2627,11 +2645,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/menu/test_manifest_one_decoder.ahk
 #Include meta/menu/test_reload_preserves_suspend.ahk
 #Include meta/core/lifecycle/engine/reload/test_pending_contract.ahk
-#Include meta/ui/menu/test_menu_shortcut_groups_spliced_once.ahk
-#Include meta/modules/keystats/metrics/test_metrics_private_title_memo.ahk
+#Include meta/shortcuts/test_menu_shortcut_groups_spliced_once.ahk
+#Include meta/metrics/engine/metrics/test_private_title_memo.ahk
 #Include meta/ai/servers/test_ollama_async_registry_is_curl_only.ahk
 #Include meta/hotstrings/engine/personal/test_save_rebuilds_preview_index.ahk
-#Include meta/platform/remap/tap_hold/test_taphold_hold_gate_arms_without_tap.ahk
+#Include meta/keyboard/tap_hold/test_taphold_hold_gate_arms_without_tap.ahk
 #Include meta/core/ui/tooltip/test_debounce_is_load_bearing.ahk
 #Include meta/core/ui/tooltip/test_present_subsegmented.ahk
 #Include meta/core/ui/tooltip/test_reveal_zorder.ahk
@@ -2644,8 +2662,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/platform/focus/uia/test_poll_segment_bounded.ahk
 #Include meta/hotstrings/engine/catalogue/test_hcw_reset_all_republishes.ahk
 #Include meta/ai/navigation/test_inline_autotype_staleness.ahk
-#Include meta/modules/keystats/ergonomics/test_walker_batch_has_an_inprocess_drain.ahk
-#Include unit/modules/keystats/ergonomics/test_walker_title_cap_enforced.ahk
+#Include meta/metrics/engine/ergonomics/test_walker_batch_has_an_inprocess_drain.ahk
+#Include unit/metrics/engine/ergonomics/test_walker_title_cap_enforced.ahk
 #Include meta/suite/test_suite_watchdog_manifest.ahk
 #Include meta/suite/test_suite_unique_includes.ahk
 

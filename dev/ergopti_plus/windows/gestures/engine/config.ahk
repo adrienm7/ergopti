@@ -346,7 +346,7 @@ GesturePromptActionParameter(BindingId, ActionName) {
 		if (Spec == "command")
 				return _GesturePickCommand(BindingId, ActionName, Title, Prompt, Existing)
 		if (Spec == "path")
-				return _GesturePickPath(BindingId, ActionName, Title, Prompt)
+				return _GesturePickPath(BindingId, ActionName, Title, Prompt, Existing)
 		if (Spec == "workflow")
 				return _GesturePickWorkflow(BindingId, ActionName, Title, Prompt, Existing)
 		loop {
@@ -426,17 +426,49 @@ _GesturePickWorkflow(BindingId, ActionName, Title, Prompt, Existing) {
 		return Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Picked)
 }
 
+; The steps of the native open_path prompt, replaced by recorders in the unit suite.
+global _GesturePathPromptPorts := 0
+
+; Where the open_path picker opens: on the stored path, as on macOS and Linux,
+; so editing a binding starts from the file or folder it opens today. A folder
+; picker is given its initial folder after the asterisk (a bare path would
+; become its navigation root); a stored file opens the folder picker on the
+; file's folder. A path that no longer exists opens the picker's own default.
+; @param {String} Existing The stored open_path value, possibly empty.
+; @param {Boolean} Folder True for the folder picker.
+; @returns {String} The picker's RootDir argument, "" for its default.
+_GesturePathPickerStart(Existing, Folder) {
+		Stored := UserActionParsePath(Existing)
+		if !(Stored is Map)
+				return ""
+		Path := Stored["path"]
+		Attributes := FileExist(Path)
+		if (Attributes == "")
+				return ""
+		if !Folder
+				return Path
+		if InStr(Attributes, "D")
+				return "*" . Path
+		SplitPath(Path, , &Parent)
+		return (Parent != "") ? "*" . Parent : ""
+}
+
 ; Asks for an open_path parameter in the native file or folder picker.
 ; @returns {Map|false} The parameter candidate, false when cancelled or refused.
-_GesturePickPath(BindingId, ActionName, Title, Prompt) {
+_GesturePickPath(BindingId, ActionName, Title, Prompt, Existing) {
+		global _GesturePathPromptPorts
 		static FILE_MUST_EXIST := 1 + 2, FOLDER_MUST_EXIST := 1
-		Kind := _GestureVisionPickBackend(Title, Prompt, [
+		Ports := (_GesturePathPromptPorts is Map) ? _GesturePathPromptPorts
+				: Map("pick", _GestureVisionPickBackend, "file", Ui_FileSelect, "folder", Ui_DirSelect,
+						"refuse", Ui_MsgBox)
+		Kind := Ports["pick"].Call(Title, Prompt, [
 				Map("value", "file", "label", t("dialog.gestures.param_path_kind_file")),
 				Map("value", "folder", "label", t("dialog.gestures.param_path_kind_folder"))], "")
 		if (Kind == "")
 				return false
-		Picked := (Kind == "file") ? Ui_FileSelect(FILE_MUST_EXIST, "", Prompt)
-				: Ui_DirSelect("", FOLDER_MUST_EXIST, Prompt, Title, 0)
+		Start := _GesturePathPickerStart(Existing, Kind == "folder")
+		Picked := (Kind == "file") ? Ports["file"].Call(FILE_MUST_EXIST, Start, Prompt)
+				: Ports["folder"].Call(Start, FOLDER_MUST_EXIST, Prompt, Title, 0)
 		if (Picked = "")
 				return false
 		ErrorText := ""
@@ -444,7 +476,7 @@ _GesturePickPath(BindingId, ActionName, Title, Prompt) {
 				return Map("has_value", true,
 						"key", GestureActionParameterKey(BindingId, ActionName),
 						"value", Picked)
-		Ui_MsgBox(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")
+		Ports["refuse"].Call(ErrorText, t("dialog.gestures.param_error_title"), "Icon!")
 		return false
 }
 

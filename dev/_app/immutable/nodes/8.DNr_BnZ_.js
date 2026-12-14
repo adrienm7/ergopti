@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/XKyaHtl9.js";import"../chunks/CFanQ2AK.js";import"../chunks/DrgYvoPP.js";import{t}from"../chunks/DESS__qI.js";var n=e({csr:()=>!1});function r(e){t(e,{from:`/editeur`})}export{r as component,n as universal};

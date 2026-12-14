@@ -22,7 +22,7 @@ local LAYERS = CONFIG_DIR .. "/layers.toml"
 --- @return table remap, table calls, table disk
 local function scoped_remap(fixture)
 	local remap, calls = fixture.load_enabled_remap()
-	local Config = package.loaded["platform.remap.config"]
+	local Config = package.loaded["keyboard.engine.runtime.config"]
 	local disk = { files = { ["/remap/tap_hold.toml"] = SOURCE }, expected = {}, regenerations = 0 }
 	local neutral_combo = { tap = "none", hold = "none", combo = "none" }
 	Config.build_default_state = function()
@@ -123,9 +123,9 @@ local function assert_layer_removal(disk)
 end
 
 local function with_wheel_owner(body)
-	helpers.with_fresh_modules({ "modules.shortcuts.layer_wheel" }, function()
+	helpers.with_fresh_modules({ "shortcuts.engine.layer_wheel" }, function()
 		local owner = { reconciles = 0 }
-		package.loaded["modules.shortcuts.layer_wheel"] = { reconcile = function()
+		package.loaded["shortcuts.engine.layer_wheel"] = { reconcile = function()
 			owner.reconciles = owner.reconciles + 1
 			return true
 		end }

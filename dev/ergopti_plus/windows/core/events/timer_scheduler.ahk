@@ -93,8 +93,11 @@ _TimerAdapterNextId() {
 	return _TIMER_ADAPTER_NEXT_ID
 }
 
-_TimerAdapterSetNative(BoundFn, IntervalMs) {
-	SetTimer(BoundFn, IntervalMs)
+_TimerAdapterSetNative(BoundFn, IntervalMs, Priority := 0) {
+	if Priority == 0
+		SetTimer(BoundFn, IntervalMs)
+	else
+		SetTimer(BoundFn, IntervalMs, Priority)
 }
 
 _TimerAdapterCancelNative(BoundFn) {
@@ -120,7 +123,11 @@ _TimerAdapterCommitNative(Handle, BoundFn, IntervalMs, NativeSetFn := 0) {
 	PreviousCritical := Critical("On")
 	try {
 		; Admission and publication cannot be interrupted by the newly armed timer.
-		NativeSetFn.Call(BoundFn, IntervalMs)
+		Priority := Handle.Get("Priority", 0)
+		if Priority == 0
+			NativeSetFn.Call(BoundFn, IntervalMs)
+		else
+			NativeSetFn.Call(BoundFn, IntervalMs, Priority)
 		_TIMER_ADAPTER_REGISTRY[Handle["Id"]] := Handle
 	} catch as Err {
 		Failure := Err
@@ -182,15 +189,23 @@ _TimerAdapterDurationMs(DurationSec, ParamName) {
 ;
 ; @param DelaySec   {Float}    Delay in seconds (fractional values accepted).
 ; @param Fn         {Callable} Zero-arity function to invoke.
+; @param Priority   {Integer}  AutoHotkey thread priority of the callback. A
+;                   negative value keeps it from interrupting a running thread
+;                   (a keyboard callback): it then runs only once that thread
+;                   has returned. Kept by TimerRestartAfter and the suspended
+;                   re-queue. AHK-only extension of the port's after().
 ; @return {Map}  Opaque cancellation handle.
-TimerAfter(DelaySec, Fn) {
+TimerAfter(DelaySec, Fn, Priority := 0) {
 	global _TIMER_ADAPTER_REGISTRY
 	Ms := _TimerAdapterDurationMs(DelaySec, "DelaySec")
 	if !HasMethod(Fn, "Call")
 		throw TypeError("TimerAfter requires a callable callback.")
+	if !IsInteger(Priority)
+		throw TypeError("TimerAfter priority must be an integer.")
 	Handle := Map("Fn", 0, "Interval", 0, "Fired", false,
 		"Id", _TimerAdapterNextId(), "Kind", "after", "UserCallback", Fn,
-		"WrapperEpoch", 1, "ArmEpoch", 1, "RequeueSerial", 0, "PrimaryArmed", true)
+		"WrapperEpoch", 1, "ArmEpoch", 1, "RequeueSerial", 0, "PrimaryArmed", true,
+		"Priority", Priority)
 	; Convert seconds to the negative milliseconds AHK uses for one-shot timers.
 	Ms := -Ms
 	; Wrap Fn in a closure that marks the handle fired and calls the user callback.
@@ -444,8 +459,14 @@ _TimerAdapterMakeOneShot(Handle, Fn, ChildSerial := 0) {
 				Serial := ++BoundHandle["RequeueSerial"]
 				requeued := _TimerAdapterMakeOneShot(BoundHandle, UserCallback, Serial)
 				BoundHandle["RequeuedFn"] := requeued
-				try SetTimer(requeued, -TimingsGet("ui", "suspended_timer_requeue_ms"))
-				catch as Err {
+				try {
+					; The re-queue keeps the priority its handle was armed with.
+					if BoundHandle.Get("Priority", 0) == 0
+						SetTimer(requeued, -TimingsGet("ui", "suspended_timer_requeue_ms"))
+					else
+						SetTimer(requeued, -TimingsGet("ui", "suspended_timer_requeue_ms"),
+							BoundHandle["Priority"])
+				} catch as Err {
 					Failure := Err
 					try _TimerAdapterCancelNative(requeued)
 					catch as CancelErr

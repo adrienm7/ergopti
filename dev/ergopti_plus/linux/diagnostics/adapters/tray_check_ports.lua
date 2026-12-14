@@ -86,7 +86,7 @@ local function expectations()
 	local Manifest = require("menu.engine.manifest_menu")
 	local TrayHints = require("menu.engine.tray_shortcut_hints")
 	local ShortcutHint = require("menu.ui.builder.shortcut_hint")
-	local ScriptChords = require("modules.shortcuts.script_chords")
+	local ScriptChords = require("shortcuts.engine.script_chords")
 	local ConfigKeys = require("settings.engine.keys")
 	local top = Manifest.get_array("top_level")
 	local function script_row(id)
@@ -178,7 +178,7 @@ function M.new(check)
 		end,
 		expect = expectations,
 		emulation_state = function()
-			local status = require("modules.keymap.layout_emulation").status()
+			local status = require("layouts.engine.registry.emulation").status()
 			return status.active == true and tostring(status.id) or "none"
 		end,
 		config_snapshot = config_snapshot,

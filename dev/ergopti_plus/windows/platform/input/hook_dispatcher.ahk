@@ -116,6 +116,10 @@ class HookDispatcherConst {
 class HookDispatcher {
 	; Map<event_type_string, Array<Func>> — populated by Register().
 	static _subscribers := Map()
+	; "<event>:<subscriber object address>" → the name its sampled cost is published under. A
+	; BoundFunc or a closure has no name of its own: every keyboard subscriber was
+	; counted under one blank name, which left the per-keystroke cost unattributed.
+	static _subscriber_names := Map()
 
 	; Live InputHook instance, or false when not yet started / after Stop().
 	; Using false (not unset) so `_ih is InputHook` never throws on first boot
@@ -168,7 +172,9 @@ class HookDispatcher {
 	; object will not be added twice for the same event type.
 	; @param event_type {String} One of the HookDispatcherConst.EVT_* values.
 	; @param callback_fn {Func} The function to call when the event fires.
-	static Register(event_type, callback_fn) {
+	; @param Name {String} The owner named in the sampled hook.sub_us counters;
+	;   "" keeps the callback's own name.
+	static Register(event_type, callback_fn, Name := "") {
 		local _prev_crit := Critical("On")
 		try {
 			if !HookDispatcher._subscribers.Has(event_type)
@@ -186,6 +192,8 @@ class HookDispatcher {
 					return
 			}
 			HookDispatcher._subscribers[event_type].Push(callback_fn)
+			if (Name != "")
+				HookDispatcher._subscriber_names[event_type . ":" . ObjPtr(callback_fn)] := Name
 			LoggerDebug("HookDispatcher", "Subscriber registered for '{1}' (total: {2}).",
 				event_type, HookDispatcher._subscribers[event_type].Length)
 		} finally {
@@ -209,6 +217,9 @@ class HookDispatcher {
 				; Identity compare — see Register(): .Ptr throws on a BoundFunc.
 				if (arr[idx] == callback_fn) {
 					arr.RemoveAt(idx)
+					NameKey := event_type . ":" . ObjPtr(callback_fn)
+					if HookDispatcher._subscriber_names.Has(NameKey)
+						HookDispatcher._subscriber_names.Delete(NameKey)
 					LoggerDebug("HookDispatcher", "Subscriber removed from '{1}'.", event_type)
 					break
 				}
@@ -275,8 +286,11 @@ class HookDispatcher {
 				}
 			}
 			if Sampled {
-				SubscriberName := "unnamed"
-				try SubscriberName := cb.Name
+				SubscriberName := HookDispatcher._subscriber_names.Get(event_type . ":" . ObjPtr(cb), "")
+				if (SubscriberName == "")
+					try SubscriberName := cb.Name
+				if (SubscriberName == "")
+					SubscriberName := "unnamed"
 				PerfCount("hook.sub_us." . event_type . "." . SubscriberName, PerfElapsedUs(SubscriberStart))
 				PerfCount("hook.sub_samples." . event_type . "." . SubscriberName)
 			}

@@ -20,14 +20,13 @@ _OHRSO_Count(Haystack, Needle) {
 
 _OHRSO_NoFunctionalMetricsReaders() {
 	AllSource := _DriverSourceNoComments()
-	Allowed := _StripFullLineComments(
-		_DriverDirConcat("modules/keystats") . "`n"
-		. _DriverDirConcat("infra/metrics"))
+	; One folder since the structure moves joined modules/keystats and infra/metrics.
+	Allowed := _StripFullLineComments(_DriverDirConcat("metrics/engine"))
 	AssertTrue(AllSource != "" && Allowed != "",
 		"the guard must read both the full source and its nonempty allowance")
 	AssertEqual(_OHRSO_Count(Allowed, "KLHook.prev_app"),
 		_OHRSO_Count(AllSource, "KLHook.prev_app"),
-		"KLHook.prev_app must have no functional readers outside metrics/keystats")
+		"KLHook.prev_app must have no functional readers outside metrics/engine")
 }
 Test("output host: metrics cache has no functional readers (ahk-002)",
 	_OHRSO_NoFunctionalMetricsReaders)

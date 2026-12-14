@@ -99,10 +99,10 @@ end)
 --- Uses the actual empty-source list, canonical binding and native row renderer.
 --- Native effect ports are controlled and expose their launch receipt.
 local function with_empty_source_preferences(callback, labels)
-	helpers.with_stub_scope({"ui.menu.menu_keyboard_layout", "menu.engine.manifest_menu", "core.i18n.engine.i18n",
-		"modules.keymap.input_sources", "modules.keymap.layout_install", "core.process.adapters.shell_runner"}, function()
-		local sources = helpers.load_with_stubs("modules.keymap.input_sources")
-		local installer = require("modules.keymap.layout_install")
+	helpers.with_stub_scope({"layouts.ui.menu.keyboard_layout", "menu.engine.manifest_menu", "core.i18n.engine.i18n",
+		"layouts.engine.input_sources", "layouts.engine.registry.install", "core.process.adapters.shell_runner"}, function()
+		local sources = helpers.load_with_stubs("layouts.engine.input_sources")
+		local installer = require("layouts.engine.registry.install")
 		local state = {records = {}, commands = {}, result = true, effects = 0}
 		sources.list_active_keyboard_layouts = function() return state.records end
 		sources.build_kl_name_to_tis_id = function() return {} end
@@ -123,8 +123,8 @@ local function with_empty_source_preferences(callback, labels)
 		if labels then translator.get = function(key) return labels[key] or key end end
 		package.loaded["menu.engine.manifest_menu"] = nil
 		local binding = require("menu.engine.manifest_menu")
-		package.loaded["ui.menu.menu_keyboard_layout"] = nil
-		local module = require("ui.menu.menu_keyboard_layout")
+		package.loaded["layouts.ui.menu.keyboard_layout"] = nil
+		local module = require("layouts.ui.menu.keyboard_layout")
 		callback(function() return module.build(make_ctx()).submenu end, state, binding)
 		helpers.assert_eq(state.effects, 0, "the preferences command never mutates native layout state")
 	end)
@@ -422,7 +422,7 @@ helpers.describe("the complete Layout family retains genuine native record and o
 	end)
 	helpers.it("actual materialized outer parent consumes the declared translated caption", function()
 		with_switch_frame(function(_, fixture, binding, ctx)
-			local module = require("ui.menu.menu_keyboard_layout")
+			local module = require("layouts.ui.menu.keyboard_layout")
 			local root = binding.get_root()
 			local old = root.layout_native_parent[1].i18n
 			root.layout_native_parent[1].i18n = "menu.layout.manage"

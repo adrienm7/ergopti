@@ -104,8 +104,10 @@ li:last-child {
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
 }
+/* Empty, the status takes no room but stays rendered: a region shown
+   together with its first text is not announced (NVDA, Orca). */
 #status:empty {
-	display: none;
+	margin: 0;
 }
 #status.removed {
 	color: var(--ok);

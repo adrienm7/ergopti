@@ -109,9 +109,31 @@ _TooltipCreateDetachedSurface(Row, Generation, Pos := 0) {
 		return Surface
 }
 
+; Give back a candidate row that will not be presented. A row built for this
+; render is disposed; a redraw of the visible window owns nothing; a hidden
+; window taken from the park goes back through disposal (parked again).
+_TooltipReleaseCandidateRow(Row, Generation) {
+		if !IsObject(Row)
+			return
+		if Row.HasOwnProp("ReuseFrom") {
+			if Row.HasOwnProp("Parked")
+				_TooltipQueueSurfaceDisposal(Row.ReuseFrom)
+			return
+		}
+		_TooltipQueueSurfaceDisposal(_TooltipCreateDetachedSurface(Row, Generation))
+}
+
 _TooltipQueueSurfaceDisposal(Surface) {
-		if IsObject(Surface)
-			SetTimer(_TooltipDisposeRetired.Bind(Surface), -1)
+		if !IsObject(Surface)
+			return
+		; A hidden preview window is kept for the next preview instead of being
+		; destroyed: a word ends, the next one starts a preview of the same shape.
+		if _TooltipParkSurface(Surface) {
+			if IsSet(LLM_NavEventOwner_ReleaseSurface)
+				LLM_NavEventOwner_ReleaseSurface(Surface)
+			return
+		}
+		SetTimer(_TooltipDisposeRetired.Bind(Surface), -1)
 }
 
 ; Pure selection used by the production commit and its re-entrance test. A
@@ -542,8 +564,29 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 		; the active surface even if a newer renderer interrupts it.
 		Breakdown := HotPath_BreakdownBegin()
 		_hpCandidate := HotPath_Now()
-		PreparedSurface := _TooltipCreateDetachedSurface(Row,
-			ExpectedGeneration, Pos)
+		; A reuse candidate owns no window until its commit: the windows it will
+		; redraw still belong to the visible surface, and a refused candidate is
+		; disposed without touching them.
+		; A parked window instead belongs to this render alone: the candidate owns
+		; it at once, so every refusal path hands it back to the disposal gateway.
+		Reuse := Row.HasOwnProp("ReuseFrom") ? Row.ReuseFrom : 0
+		Parked := IsObject(Reuse) && Row.HasOwnProp("Parked")
+		if Parked {
+			PreparedSurface := { Gui: Row.Gui, Rows: [Row], Border: Reuse.Border, Pos: Pos,
+				Anchor: 0, ContentHwnds: Reuse.ContentHwnds, BorderHwnds: Reuse.BorderHwnds,
+				Generation: ExpectedGeneration, LlmPresented: 0, DecisionItems: [] }
+			Reuse.Rows := []
+			Reuse.Border := 0
+			Reuse.ContentHwnds := []
+			Reuse.BorderHwnds := []
+			Row.DeleteProp("ReuseFrom")
+		} else if IsObject(Reuse)
+			PreparedSurface := { Gui: Row.Gui, Rows: [], Border: 0, Pos: Pos, Anchor: 0,
+				ContentHwnds: [], BorderHwnds: [], Generation: ExpectedGeneration,
+				LlmPresented: 0, DecisionItems: [] }
+		else
+			PreparedSurface := _TooltipCreateDetachedSurface(Row,
+				ExpectedGeneration, Pos)
 		HotPath_BreakdownMark("candidate", _hpCandidate, Breakdown)
 		try {
 			_hpClamp := HotPath_Now()
@@ -551,23 +594,24 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 			Pos := _TooltipPlaceOnScreen(Pos, Row.W, Row.H)
 			PreparedSurface.Pos := Pos
 			HotPath_BreakdownMark("clamp", _hpClamp, Breakdown)
+			if !IsObject(Reuse) {
+				_hpPrepare := HotPath_Now()
+				_TooltipPositionPreparedContent(Row, Pos.X, Pos.Y)
+				if (PreparedSurface.ContentHwnds.Length == 0)
+					PreparedSurface.ContentHwnds.Push(Row.Gui.Hwnd)
+				HotPath_BreakdownMark("prepare", _hpPrepare, Breakdown)
 
-			_hpPrepare := HotPath_Now()
-			_TooltipPositionPreparedContent(Row, Pos.X, Pos.Y)
-			if (PreparedSurface.ContentHwnds.Length == 0)
-				PreparedSurface.ContentHwnds.Push(Row.Gui.Hwnd)
-			HotPath_BreakdownMark("prepare", _hpPrepare, Breakdown)
+				_hpCorners := HotPath_Now()
+				_TooltipApplyStackedCorners(Row)
+				HotPath_BreakdownMark("corners", _hpCorners, Breakdown)
 
-			_hpCorners := HotPath_Now()
-			_TooltipApplyStackedCorners(Row)
-			HotPath_BreakdownMark("corners", _hpCorners, Breakdown)
-
-			_hpBorder := HotPath_Now()
-			PreparedSurface.Border := _TooltipBuildBorder(
-				Pos.X, Pos.Y, Row.W, Row.H)
-			if PreparedSurface.Border
-				PreparedSurface.BorderHwnds := [PreparedSurface.Border.Hwnd]
-			HotPath_BreakdownMark("border", _hpBorder, Breakdown)
+				_hpBorder := HotPath_Now()
+				PreparedSurface.Border := _TooltipBuildBorder(
+					Pos.X, Pos.Y, Row.W, Row.H)
+				if PreparedSurface.Border
+					PreparedSurface.BorderHwnds := [PreparedSurface.Border.Hwnd]
+				HotPath_BreakdownMark("border", _hpBorder, Breakdown)
+			}
 		} catch Error as Err {
 			SetTimer(_TooltipDisposeRetired.Bind(PreparedSurface), -1)
 			throw Err
@@ -597,6 +641,12 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 					_TooltipGeneration, _TooltipActiveSurface, PreparedSurface)
 			}
 			HotPath_BreakdownMark("owner", _hpOwner, Breakdown)
+			; A redraw of the visible window is valid only over the exact surface it
+			; was planned against; a parked window belongs to this render alone.
+			if (Selection.Committed && IsObject(Reuse) && !Parked
+					&& (!IsObject(Selection.Retired)
+						|| ObjPtr(Selection.Retired) != ObjPtr(Reuse)))
+				Selection.Committed := false
 			if Selection.Committed {
 				_hpDecision := HotPath_Now()
 				DecisionCurrent := _TooltipDecisionItemsStillCurrent(PublishItems)
@@ -656,8 +706,33 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 						}
 
 						_hpRetire := HotPath_Now()
-						_TooltipHideSurfaceObjects(RetiredSurface)
-						HotPath_BreakdownMark("retire", _hpRetire, Breakdown)
+						if IsObject(Reuse) && !Parked {
+							; Redraw the visible windows, then move their ownership to the
+							; candidate: the retired record keeps no window to hide or free.
+							_TooltipApplyPlanInPlace(Row, Reuse.Border, Pos.X, Pos.Y)
+							PreparedSurface.Rows := [Row]
+							PreparedSurface.Border := Reuse.Border
+							PreparedSurface.ContentHwnds := Reuse.ContentHwnds
+							PreparedSurface.BorderHwnds := Reuse.BorderHwnds
+							Row.DeleteProp("ReuseFrom")
+							Row.DeleteProp("Plan")
+							Reuse.Rows := []
+							Reuse.Border := 0
+							Reuse.ContentHwnds := []
+							Reuse.BorderHwnds := []
+							HotPath_BreakdownMark("in_place", _hpRetire, Breakdown)
+						} else {
+							if Parked {
+								; Draw the hidden window for this plan; the reveal shows it.
+								_TooltipApplyPlanInPlace(Row, PreparedSurface.Border, Pos.X, Pos.Y)
+								Row.DeleteProp("Plan")
+								Row.DeleteProp("Parked")
+								HotPath_BreakdownMark("in_place", _hpRetire, Breakdown)
+								_hpRetire := HotPath_Now()
+							}
+							_TooltipHideSurfaceObjects(RetiredSurface)
+							HotPath_BreakdownMark("retire", _hpRetire, Breakdown)
+						}
 
 						; The decision rows the surface shows travel with it: a prediction
 						; drawn under them (llm.trigger.while_hotstring_tooltip = "both")
@@ -1061,13 +1136,22 @@ _TooltipRowNeedsBand(BgHex, GuiBgHex) {
 ; Using one Gui eliminates all inter-window overlap — the only rendered surface
 ; is a single window with a single GDI region, exactly like the Hammerspoon canvas.
 _TooltipBuildGui(Items) {
-		global _TOOLTIP_FONT_NAME, _TOOLTIP_FONT_SIZE, _TOOLTIP_LABEL_FONT_SIZE, _TOOLTIP_LABEL_GAP
-		global _TOOLTIP_PADDING_X, _TOOLTIP_PADDING_Y, _TOOLTIP_TEXT_HEX, _TOOLTIP_DIM_COLOR_HEX, UI_HIGH_CONTRAST
+		return _TooltipBuildGuiFromPlan(_TooltipLayoutPlan(Items))
+}
 
-		G := 0
-		try {
-		; WinGetClientPos returns physical pixels — divide by DpiScale to get logical.
-		DpiScale := A_ScreenDPI / 96
+; The layout of a hotstring stack as data: window size, background and, in
+; creation order, every Text control with its font, style, geometry and text.
+; Pure apart from text measurement, so it is computed off the window. Its
+; Signature names everything a control cannot change in place (count, order,
+; fonts, styles); two plans with equal signatures differ only in sizes,
+; positions, texts and background, which _TooltipApplyPlanInPlace updates on
+; the live window instead of building a new one.
+; @param Items {Array} Tooltip rows.
+; @returns {Object} { W, H, BackColor, Controls, Signature }.
+_TooltipLayoutPlan(Items) {
+		global _TOOLTIP_FONT_NAME, _TOOLTIP_FONT_SIZE, _TOOLTIP_LABEL_FONT_SIZE, _TOOLTIP_LABEL_GAP
+		global _TOOLTIP_PADDING_X, _TOOLTIP_PADDING_Y, _TOOLTIP_TEXT_HEX, _TOOLTIP_DIM_COLOR_HEX
+		global _TOOLTIP_LABEL_COLOR_HEX, _TOOLTIP_SEP_COLOR_HEX, _TOOLTIP_GLYPH_BADGE_HEX
 
 		; ── Measure all text items ──────────────────────────────────────────────
 		; GDI GetTextExtentPoint32W — same path as the LLM renderer. Transient
@@ -1119,19 +1203,12 @@ _TooltipBuildGui(Items) {
 						TotalH += SEP_H
 		}
 
-		; ── Build the single unified Gui ────────────────────────────────────────
 		; Default background matches the first item's tint (the Gui BackColor covers
 		; any gap the compositor might paint before controls are drawn).
 		FirstColorHex := Items[1].HasOwnProp("ColorHex") ? Items[1].ColorHex : ""
 		; Resolved once and kept as the reference every row's band is elided against.
 		GuiBgHex := _TooltipMixTintHex(FirstColorHex)
-		; WS_EX_TOOLWINDOW (0x80) suppresses the DWM drop shadow and rounded-corner
-		; treatment that Windows 11 applies to all top-level windows; combined with
-		; SetWindowRgn this gives us full control over the visible shape.
-		G := Gui("+AlwaysOnTop -Caption +E0x20 +E0x80 +LastFound")
-		G.BackColor := GuiBgHex
-		G.MarginX := 0
-		G.MarginY := 0
+		Controls := []
 
 		for Idx, Item in Items {
 				ColorHex := Item.HasOwnProp("ColorHex") ? Item.ColorHex : ""
@@ -1146,18 +1223,22 @@ _TooltipBuildGui(Items) {
 				; Gui background already paints exactly that colour (see
 				; _TooltipRowNeedsBand). The 1 px separator below is a DIFFERENT colour
 				; and is never elided.
-				if _TooltipRowNeedsBand(BgHex, GuiBgHex) {
-						G.SetFont("norm s1", _TOOLTIP_FONT_NAME)
-						G.Add("Text", Format("Background{1} x0 y{2} w{3} h{4}", BgHex, RowY, TotalW, RowH), "")
-				}
+				if _TooltipRowNeedsBand(BgHex, GuiBgHex)
+						Controls.Push(_TooltipPlanControl("norm s1", "Background" . BgHex,
+								0, RowY, TotalW, RowH, ""))
 
 				; The category glyph badge, first cell of the row: framed so the glyph
 				; reads as an annotation, not as text the expansion will type.
+				; SS_CENTERIMAGE (0x200) centres the single line vertically; see
+				; _TooltipDrawGlyphBadge.
 				Glyph := _TooltipItemGlyph(Item)
 				if (Glyph != "")
-						_TooltipDrawGlyphBadge(G, Glyph, Badge, _TOOLTIP_PADDING_X,
-								RowY + _TOOLTIP_PADDING_Y + (Meta.ContentH - Badge.H) // 2, BgHex,
-								_TooltipAnnotationColorHex(_TOOLTIP_GLYPH_BADGE_HEX, IsDimmed))
+						Controls.Push(_TooltipPlanControl(_TooltipAnnotationFont(BgHex),
+								"Center +0x200 Background"
+										. _TooltipAnnotationColorHex(_TOOLTIP_GLYPH_BADGE_HEX, IsDimmed),
+								_TOOLTIP_PADDING_X,
+								RowY + _TOOLTIP_PADDING_Y + (Meta.ContentH - Badge.H) // 2,
+								Badge.W, Badge.H, Glyph))
 				TextY := RowY + _TOOLTIP_PADDING_Y + (Meta.ContentH - S.H) // 2
 
 				; Trigger label on the right.
@@ -1176,40 +1257,71 @@ _TooltipBuildGui(Items) {
 						LabelY := TextY + CenterOffset - DescenderFix + StarFix
 						; Dimmed rows get a darker label so the entire row reads as
 						; "disabled" — same visual treatment as the main text.
-						G.SetFont(_TooltipAnnotationFont(_TooltipAnnotationColorHex(_TOOLTIP_LABEL_COLOR_HEX, IsDimmed)),
-								_TOOLTIP_FONT_NAME)
-						G.Add("Text", Format("BackgroundTrans x{1} y{2} w{3} h{4}",
-								LabelX + RightFix, LabelY, MaxLabelW, LS.H), Label)
+						Controls.Push(_TooltipPlanControl(
+								_TooltipAnnotationFont(_TooltipAnnotationColorHex(_TOOLTIP_LABEL_COLOR_HEX, IsDimmed)),
+								"BackgroundTrans", LabelX + RightFix, LabelY, MaxLabelW, LS.H, Label))
 				}
 
 				; Main text overlay. Dimmed alternates (rows beyond the firing one of
 				; their group) get gray text + strikethrough so the user sees what is
 				; available without confusing it with the actual outcome. ``norm``
 				; resets any prior Strike/Bold/Italic before applying this row's style.
-				if IsDimmed {
-						G.SetFont("norm c" . _TOOLTIP_DIM_COLOR_HEX . " strike s" . _TOOLTIP_FONT_SIZE, _TOOLTIP_FONT_NAME)
-				} else if Item.HasOwnProp("TextColorHex") {
+				if IsDimmed
+						TextFont := "norm c" . _TOOLTIP_DIM_COLOR_HEX . " strike s" . _TOOLTIP_FONT_SIZE
+				else if Item.HasOwnProp("TextColorHex")
 						; The LLM loading panel: macOS draws its label italic in the
 						; shared loading_text colour.
-						G.SetFont("norm italic c" . Item.TextColorHex . " s" . _TOOLTIP_FONT_SIZE, _TOOLTIP_FONT_NAME)
-				} else {
-						G.SetFont("norm c" . _TOOLTIP_TEXT_HEX . " s" . _TOOLTIP_FONT_SIZE, _TOOLTIP_FONT_NAME)
-				}
-				G.Add("Text", Format("BackgroundTrans x{1} y{2} w{3} h{4}",
-						TextX, TextY, MaxW, S.H), Item.Text)
+						TextFont := "norm italic c" . Item.TextColorHex . " s" . _TOOLTIP_FONT_SIZE
+				else
+						TextFont := "norm c" . _TOOLTIP_TEXT_HEX . " s" . _TOOLTIP_FONT_SIZE
+				Controls.Push(_TooltipPlanControl(TextFont, "BackgroundTrans",
+						TextX, TextY, MaxW, S.H, Item.Text))
 
 				; 1 px separator — same opacity as the tooltip border (white alpha=0.25).
 				; Colors are pre-blended in UI_SEP_COLOR_HEX during UiStyle_LoadSharedConst.
-				if (Idx < Count) {
-						SepY := RowY + RowH
-						G.SetFont("s1", _TOOLTIP_FONT_NAME)
-						G.Add("Text", Format("Background{1} x0 y{2} w{3} h{4}", _TOOLTIP_SEP_COLOR_HEX, SepY, TotalW, SEP_H), "")
-				}
+				if (Idx < Count)
+						Controls.Push(_TooltipPlanControl("s1", "Background" . _TOOLTIP_SEP_COLOR_HEX,
+								0, RowY + RowH, TotalW, SEP_H, ""))
+		}
+
+		Signature := _TOOLTIP_FONT_NAME . "`n"
+		for , C in Controls
+				Signature .= C.Font . "|" . C.Style . "`n"
+		return { W: TotalW, H: TotalH, BackColor: GuiBgHex, Controls: Controls,
+				Signature: Signature }
+}
+
+; One Text control of a layout plan. Font is the SetFont option string applied
+; just before the control is added, Style its fixed Add options.
+_TooltipPlanControl(Font, Style, X, Y, W, H, Text) {
+		return { Font: Font, Style: Style, X: X, Y: Y, W: W, H: H, Text: Text }
+}
+
+; Create the hidden content window of a layout plan.
+; @param Plan {Object} As _TooltipLayoutPlan.
+; @returns {Object} A detached row { Gui, W, H, IsSep, Controls, Signature }.
+_TooltipBuildGuiFromPlan(Plan) {
+		global _TOOLTIP_FONT_NAME
+		G := 0
+		try {
+		; WS_EX_TOOLWINDOW (0x80) suppresses the DWM drop shadow and rounded-corner
+		; treatment that Windows 11 applies to all top-level windows; combined with
+		; SetWindowRgn this gives us full control over the visible shape.
+		G := Gui("+AlwaysOnTop -Caption +E0x20 +E0x80 +LastFound")
+		G.BackColor := Plan.BackColor
+		G.MarginX := 0
+		G.MarginY := 0
+		Ctls := []
+		for , C in Plan.Controls {
+				G.SetFont(C.Font, _TOOLTIP_FONT_NAME)
+				Ctls.Push(G.Add("Text", Format("{1} x{2} y{3} w{4} h{5}",
+						C.Style, C.X, C.Y, C.W, C.H), C.Text))
 		}
 
 		; Create and shape the native window while this candidate is still detached.
 		; Presentation then needs only a bounded SetWindowPos before the owner fence.
-		Row := { Gui: G, H: TotalH, W: TotalW, IsSep: false }
+		Row := { Gui: G, H: Plan.H, W: Plan.W, IsSep: false, Controls: Ctls,
+				Signature: Plan.Signature, BackColor: Plan.BackColor }
 		_TooltipPrepareContent(Row)
 		; Return a detached candidate. Nothing in the shared surface globals is
 		; touched until _TooltipPresentStack wins its final generation fence.
@@ -1229,6 +1341,140 @@ _TooltipBuildGui(Items) {
 			}
 			throw Err
 		}
+}
+
+; The visible hotstring surface a new preview can be drawn into, or 0. Only a
+; plain stack (no prediction, one content window, a border) qualifies; an LLM
+; surface, or none, is always replaced by a newly built window.
+; @param Surface {Object|Integer} The active surface.
+; @returns {Object|Integer}
+; The one hidden preview surface kept for the next preview, or 0. It is never
+; visible and never active; taking it transfers it to exactly one render.
+global _TooltipParkedSurface := 0
+
+; Keep a hidden, retired preview surface for the next preview when the park is
+; empty. Its windows were hidden by whoever retired it.
+; @returns {Boolean} Whether the surface was parked (and must not be destroyed).
+_TooltipParkSurface(Surface) {
+		global _TooltipParkedSurface
+		if !IsObject(_TooltipReusableSurface(Surface))
+				|| TooltipRWindowIsVisible(Surface.Rows[1].Gui.Hwnd)
+			return false
+		PreviousCritical := Critical("On")
+		try {
+			if IsObject(_TooltipParkedSurface)
+				return false
+			_TooltipParkedSurface := Surface
+			return true
+		} finally Critical(PreviousCritical)
+}
+
+; Take the parked surface when it has this layout signature. One of another
+; shape is destroyed: the surface being built replaces it in the park.
+; @returns {Object|Integer} The parked surface, or 0.
+_TooltipTakeParkedSurface(Signature) {
+		global _TooltipParkedSurface
+		PreviousCritical := Critical("On")
+		try {
+			Parked := _TooltipParkedSurface
+			_TooltipParkedSurface := 0
+		} finally Critical(PreviousCritical)
+		if !IsObject(Parked)
+			return 0
+		if IsObject(_TooltipReusableSurface(Parked)) && Parked.Rows[1].Signature == Signature
+			return Parked
+		_TooltipDisposeRetired(Parked)
+		return 0
+}
+
+_TooltipReusableSurface(Surface) {
+		if !IsObject(Surface) || !Surface.HasOwnProp("Rows") || !(Surface.Rows is Array)
+				|| Surface.Rows.Length != 1 || !Surface.Border
+			return 0
+		if IsSet(_LLM_TooltipPresentedFromSurface) && IsObject(_LLM_TooltipPresentedFromSurface(Surface))
+			return 0
+		Row := Surface.Rows[1]
+		if !Row.HasOwnProp("Controls") || !Row.HasOwnProp("Signature")
+			return 0
+		return _TooltipGuiHasWindow(Row.Gui) ? Surface : 0
+}
+
+; A candidate row that redraws the window of Surface instead of creating one.
+; Nothing is changed here: the pixels change only inside the presenter's commit,
+; once every owner check has passed (_TooltipApplyPlanInPlace).
+; @param Surface {Object} As _TooltipReusableSurface.
+; @param Plan {Object} As _TooltipLayoutPlan, with the surface's signature.
+; @returns {Object} A row carrying ReuseFrom and Plan.
+_TooltipReuseRow(Surface, Plan) {
+		Current := Surface.Rows[1]
+		return { Gui: Current.Gui, H: Plan.H, W: Plan.W, IsSep: false,
+				Controls: Current.Controls, Signature: Plan.Signature,
+				BackColor: Plan.BackColor, ContentPrepared: true, CornersApplied: true,
+				ReuseFrom: Surface, Plan: Plan }
+}
+
+; Redraw a visible content window and its border for a new plan with the same
+; signature: texts, control geometry, window size and position, region and
+; border ring. Every call is a non-pumping Win32 call, so it is safe inside the
+; presenter's Critical commit. Drawing is switched off for the whole update and
+; the window is painted once at its end: a text set or a resize on a visible
+; window otherwise repaints it on the spot, once per change.
+; @param Row {Object} As _TooltipReuseRow.
+; @param Border {Gui} The surface's layered border.
+; @param X {Integer} Physical screen X.
+; @param Y {Integer} Physical screen Y.
+_TooltipApplyPlanInPlace(Row, Border, X, Y) {
+		Plan := Row.Plan
+		Ctls := Row.Controls
+		if (Ctls.Length != Plan.Controls.Length)
+				throw Error("Tooltip reuse refused: the window has a different control set.")
+		G := Row.Gui
+		Geometry := _TooltipSurfaceGeometry(Plan.W, Plan.H, _TooltipDpiScale())
+		; WM_SETREDRAW TRUE makes a hidden window visible: a parked one is drawn
+		; only by its reveal, so it needs no switch. Nothing on a hidden window is
+		; composed, so it is always redrawn in full rather than compared.
+		Visible := TooltipRWindowIsVisible(G.Hwnd)
+		Resized := true
+		Changed := true
+		if Visible {
+				Previous := Row.ReuseFrom.Rows[1]
+				Resized := (Previous.W != Plan.W || Previous.H != Plan.H)
+				Changed := Resized || Previous.BackColor != Plan.BackColor
+				if !Changed {
+						for Idx, C in Plan.Controls {
+								if (Ctls[Idx].Text !== C.Text) {
+										Changed := true
+										break
+								}
+						}
+				}
+		}
+		if Changed {
+				if Visible
+					TooltipRWindowSetRedraw(G.Hwnd, false)
+				try {
+						if (!Visible || Previous.BackColor != Plan.BackColor)
+								G.BackColor := Plan.BackColor
+						for Idx, C in Plan.Controls {
+								Ctl := Ctls[Idx]
+								if (Ctl.Text !== C.Text)
+										Ctl.Text := C.Text
+								Ctl.Move(C.X, C.Y, C.W, C.H)
+						}
+						if Resized && !_TooltipApplyOwnedRegion(G.Hwnd, Geometry.W, Geometry.H, Geometry.Diam)
+								throw Error("Tooltip reuse could not reshape the content window.")
+				} finally {
+					if Visible
+						TooltipRWindowSetRedraw(G.Hwnd, true)
+				}
+		}
+		; NOACTIVATE | NOZORDER, plus NOSIZE when the size is unchanged.
+		Flags := 0x0014 | (Resized ? 0 : 0x0001)
+		if !TooltipRWindowPlace(G.Hwnd, X, Y, Geometry.W, Geometry.H, Flags)
+				throw OSError(A_LastError, "SetWindowPos (tooltip in-place update)")
+		if Changed && Visible
+				TooltipRWindowRedrawNow(G.Hwnd)
+		_TooltipBuildBorder(X, Y, Plan.W, Plan.H, Border)
 }
 
 ; Cache of measurement HFONTs keyed by family, device-pixel height and weight.
@@ -1552,7 +1798,13 @@ _TooltipRecycleBorder(Border) {
 ; Explicit owner cleanup for tests and terminal teardown. The active surface is
 ; never in this pool; only hidden, fully detached borders are destroyed here.
 TooltipReleaseRenderResources() {
-	global _TooltipBorderPool, _TooltipBorderPoolOrder
+	global _TooltipBorderPool, _TooltipBorderPoolOrder, _TooltipParkedSurface
+	PreviousCritical := Critical("On")
+	try {
+		Parked := _TooltipParkedSurface
+		_TooltipParkedSurface := 0
+	} finally Critical(PreviousCritical)
+	_TooltipDisposeRetired(Parked)
 	PreviousCritical := Critical("On")
 	try {
 		RetiredPool := _TooltipBorderPool
@@ -1579,11 +1831,28 @@ TooltipReleaseRenderResources() {
 ; pixel is rewritten to the desired opacity (0x40 = 25 %).  No DWM rounding can
 ; affect the result because the window has zero client area — it is just a
 ; bitmap handed to the compositor.
-_TooltipBuildBorder(X, Y, W, H) {
+; Target, when given, is the visible border of a surface redrawn in place: it
+; is moved, or repainted at the new size through the same pipeline, instead of
+; a pooled or new window being returned. A refusal then throws, so the caller's
+; commit fails closed rather than leaving a ring of the old size.
+_TooltipBuildBorder(X, Y, W, H, Target := 0) {
 		global _TooltipBorderGdiCleanupDebt
 
-		if !_TooltipBorderGdiTryBegin()
+		if IsObject(Target) {
+			Geometry := _TooltipSurfaceGeometry(W, H, _TooltipDpiScale())
+			PoolKey := _TooltipBorderPoolKey(Geometry.W, Geometry.H, Geometry.Diam,
+				Round(_TOOLTIP_BORDER_ALPHA * 255))
+			if (Target._TooltipPoolKey == PoolKey) {
+				if !TooltipRWindowPlace(Target.Hwnd, X, Y, 0, 0, 0x0015) ; NOACTIVATE | NOZORDER | NOSIZE
+					throw OSError(A_LastError, "SetWindowPos (tooltip border move)")
+				return Target
+			}
+		}
+		if !_TooltipBorderGdiTryBegin() {
+				if IsObject(Target)
+					throw Error("Tooltip border repaint refused: another border build is in progress.")
 				return
+		}
 		BorderGui := 0
 		GdiReceipt := _TooltipBorderNewGdiReceipt()
 		BuildSucceeded := false
@@ -1602,7 +1871,7 @@ _TooltipBuildBorder(X, Y, W, H) {
 		Diam := Geometry.Diam
 		AlphaByte := Round(_TOOLTIP_BORDER_ALPHA * 255)
 		PoolKey := _TooltipBorderPoolKey(Wp, Hp, Diam, AlphaByte)
-		PooledBorder := _TooltipTakePooledBorder(PoolKey, X, Y)
+		PooledBorder := IsObject(Target) ? 0 : _TooltipTakePooledBorder(PoolKey, X, Y)
 		if IsObject(PooledBorder)
 			return PooledBorder
 
@@ -1668,11 +1937,15 @@ _TooltipBuildBorder(X, Y, W, H) {
 		; WS_EX_TOOLWINDOW (0x80) suppresses DWM automatic corner rounding, same as
 		; the content Gui.  UpdateLayeredWindow is called BEFORE ShowWindow so the
 		; window is never visible in an unpainted state (no ghost flash).
-		BorderGui := Gui("+AlwaysOnTop -Caption +E0x80000 +E0x20 +E0x80 +LastFound")
-		BorderGui._TooltipPoolKey := PoolKey
-		TooltipBorderPoolStats.created += 1
-		Hwnd := BorderGui.Hwnd
-		_TooltipDisableDwmRounding(Hwnd)
+		if IsObject(Target) {
+			Hwnd := Target.Hwnd
+		} else {
+			BorderGui := Gui("+AlwaysOnTop -Caption +E0x80000 +E0x20 +E0x80 +LastFound")
+			BorderGui._TooltipPoolKey := PoolKey
+			TooltipBorderPoolStats.created += 1
+			Hwnd := BorderGui.Hwnd
+			_TooltipDisableDwmRounding(Hwnd)
+		}
 
 		; UpdateLayeredWindow expects screen physical pixels — same coordinate space as
 		; AHK v2 Gui.Show (AHK v2 is per-monitor DPI-aware, so Show("xX yY") already
@@ -1703,6 +1976,11 @@ _TooltipBuildBorder(X, Y, W, H) {
 				throw Error("UpdateLayeredWindow failed for the tooltip border (Win32 "
 						. A_LastError . ")")
 
+		if IsObject(Target) {
+			; Repainted in place: its pool bucket is now the one of its new size.
+			Target._TooltipPoolKey := PoolKey
+			return Target
+		}
 		; Detached and hidden. The final owner commit decides whether this exact
 		; object becomes global or is disposed as a stale candidate.
 		BuildSucceeded := true

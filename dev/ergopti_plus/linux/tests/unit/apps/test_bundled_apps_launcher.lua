@@ -21,6 +21,7 @@ local function fake_deps(overrides)
 		locales_dir = function() return "/opt/ergopti/_shared/core/i18n/data/locales" end,
 		locale = function() return "fr" end,
 		text = function(key) return "[" .. key .. "]" end,
+		icon = function(id) return "/icons/" .. id .. ".png" end,
 		getenv = function(name) return ({ ERGOPTI_RUNTIME_PREFIX = "/opt/runtime" })[name] end,
 		data_home = function() return "/home/u/.local/share" end,
 		spawn = function(executable, args, environment)
@@ -39,6 +40,26 @@ helpers.describe("Linux bundled apps launcher", function()
 		helpers.assert_eq(#rows, 2)
 		helpers.assert_eq(rows[1].label, "App Cloner — [menu.apps.clone_desc]")
 		helpers.assert_eq(rows[2].label, "Encryptor — [menu.apps.encrypt_desc]")
+	end)
+
+	-- The Linux Applications rows drew no icon while Windows and macOS show each
+	-- app's own (linux-menu-icons).
+	helpers.it("bundled apps: each row carries its app's icon", function()
+		local rows = Apps.rows(fake_deps())
+		helpers.assert_eq(rows[1].image, "/icons/app-cloner.png")
+		helpers.assert_eq(rows[2].image, "/icons/encryptor.png")
+	end)
+
+	helpers.it("bundled apps: every app id names a generated PNG icon", function()
+		local RowIcons = require("menu.engine.row_icons")
+		for _, app in ipairs(Apps.APPS) do
+			local path = RowIcons.app(app.id)
+			local handle = io.open(path or "", "rb")
+			helpers.assert_true(handle ~= nil, "no icon for " .. app.name .. " at " .. tostring(path))
+			local magic = handle:read(8)
+			handle:close()
+			helpers.assert_eq(magic, "\137PNG\r\n\26\n", app.name .. "'s icon is a PNG")
+		end
 	end)
 
 	helpers.it("bundled apps: runs the app with the daemon interpreter, locale and locales folder", function()

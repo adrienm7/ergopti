@@ -192,11 +192,11 @@ local function load_fixture()
 		OLLAMA_KEEP_ALIVE = "5m",
 		get_retry_policy = function() return 1, 0, 0 end,
 	}
-	package.loaded["modules.keystats"] = {
+	package.loaded["metrics.engine"] = {
 		resync_context = function() return true end,
 		log_shortcut = function() return true end,
 	}
-	package.loaded["modules.shortcuts.script_control"] = nil
+	package.loaded["shortcuts.engine.script_control"] = nil
 	package.loaded["ai.engine.api.ollama"] = nil
 	local hs_overrides = {
 		host = { uuid = function() return nonce:sub(1, 8) .. "-" .. nonce:sub(9, 12) .. "-"
@@ -245,11 +245,11 @@ local function load_fixture()
 			return true
 		end,
 	}
-	package.loaded["ui.wpm.wpm_menubar"] = { is_running = function() return false end }
-	package.loaded["ui.wpm.wpm_widget"] = { is_running = function() return false end }
-	package.loaded["platform.remap.onboarding"] = { stop = function() return true end }
+	package.loaded["metrics.ui.wpm.menubar"] = { is_running = function() return false end }
+	package.loaded["metrics.ui.wpm.widget"] = { is_running = function() return false end }
+	package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
 	package.loaded["core.ui.ui.tooltip"] = { hide_forced = function() return true end }
-	local script_control = helpers.load_with_stubs("modules.shortcuts.script_control", hs_overrides)
+	local script_control = helpers.load_with_stubs("shortcuts.engine.script_control", hs_overrides)
 	return {
 		api = api,
 		hooks = hooks,

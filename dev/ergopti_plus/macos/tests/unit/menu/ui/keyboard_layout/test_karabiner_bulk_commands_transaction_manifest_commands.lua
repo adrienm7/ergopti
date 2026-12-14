@@ -497,9 +497,9 @@ helpers.describe("the Tap-Hold submenu says when the remap guardian holds its ru
 	-- The steps open by themselves once per launch; the row is where they
 	-- stay afterwards (guardian-approval-steps).
 	helpers.it("reopens the Login Items steps while approval is missing (guardian-approval-steps)", function()
-		local saved_guide = package.loaded["ui.permission_dialog.login_items_guide"]
+		local saved_guide = package.loaded["onboarding.ui.permission_dialog.login_items_guide"]
 		local reopened = {}
-		package.loaded["ui.permission_dialog.login_items_guide"] = {
+		package.loaded["onboarding.ui.permission_dialog.login_items_guide"] = {
 			reopen = function(remap)
 				reopened[#reopened + 1] = remap
 				return true
@@ -520,7 +520,7 @@ helpers.describe("the Tap-Hold submenu says when the remap guardian holds its ru
 			helpers.assert_nil(find_descendant(unavailable, "menu.tapholds.show_login_items_steps"),
 				"the approval steps cannot register a missing helper")
 		end)
-		package.loaded["ui.permission_dialog.login_items_guide"] = saved_guide
+		package.loaded["onboarding.ui.permission_dialog.login_items_guide"] = saved_guide
 		if not ok then error(err, 0) end
 	end)
 
@@ -575,9 +575,9 @@ helpers.describe("the Tap-Hold submenu offers the legacy rules cleanup (karabine
 	end)
 
 	helpers.it("the row reopens the cleanup dialog (karabiner-legacy-cleanup)", function()
-		local saved_cleanup = package.loaded["ui.legacy_rules_cleanup"]
+		local saved_cleanup = package.loaded["keyboard.ui.legacy_rules_cleanup"]
 		local opened = {}
-		package.loaded["ui.legacy_rules_cleanup"] = {
+		package.loaded["keyboard.ui.legacy_rules_cleanup"] = {
 			open = function(remap)
 				opened[#opened + 1] = remap
 				return true
@@ -596,7 +596,7 @@ helpers.describe("the Tap-Hold submenu offers the legacy rules cleanup (karabine
 				"the dialog reads the same remap facade as the row")
 			helpers.assert_eq(count_logs(observations, "error"), 0)
 		end)
-		package.loaded["ui.legacy_rules_cleanup"] = saved_cleanup
+		package.loaded["keyboard.ui.legacy_rules_cleanup"] = saved_cleanup
 		if not ok then error(err, 0) end
 	end)
 end)

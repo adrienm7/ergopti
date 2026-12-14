@@ -475,8 +475,11 @@ WICaptureBoundedFocusSnapshot(TitleTimeoutMs := WI_FOCUS_TITLE_TIMEOUT_MS) {
 		ProcessId := 0
 		ThreadId := DllCall("User32\GetWindowThreadProcessId", "Ptr", HWND,
 			"UInt*", &ProcessId, "UInt")
+		; A window destroyed between the two calls (a closing popup, a menu)
+		; has no thread left; only a live window with an unreadable process
+		; is a process the driver cannot read.
 		if !ThreadId || !ProcessId
-			return _WIRejectedFocusSnapshot("process_unavailable")
+			return _WIRejectedFocusSnapshot("window_closed")
 
 		ProcessIdentity := _WIReadProcessIdentityCached(ProcessId)
 		if !IsObject(ProcessIdentity)
@@ -539,6 +542,15 @@ WIGetFocused() {
 WIGetForegroundHwnd() {
 	try return DllCall("User32\GetForegroundWindow", "Ptr")
 	return 0
+}
+
+; Reads a top-level window's caption as the system keeps it, without sending a
+; message to the window's process: cheap enough for a keystroke-time check.
+; @param Hwnd {Integer} Top-level window handle.
+; @return {Object} { ok, title, timed_out }; ok is false when it cannot be read.
+WIReadWindowTitle(Hwnd) {
+	try return _WIReadForegroundTitleLocal(Hwnd)
+	return { ok: false, title: "", timed_out: false }
 }
 
 ; Returns the executable name of a window's process.

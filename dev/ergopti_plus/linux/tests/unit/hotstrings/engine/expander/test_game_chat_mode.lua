@@ -4,7 +4,7 @@
 --- MODULE: Game Mode and Chat Mode (Linux)
 --- DESCRIPTION:
 --- Game mode and chat mode in a listed game (maintainer decision of
---- 2026-12-07), driven through modules/keymap/game_keys_focus.lua with a
+--- 2026-12-07), driven through layouts/engine/game_keys_focus.lua with a
 --- recorded switcher: game mode gives the session a QWERTY layout of the user's
 --- list and keeps Ergopti off, the game's chat key opens chat mode (the key
 --- itself still reaches the game), Enter, Escape, a focus change and the resync
@@ -132,7 +132,7 @@ helpers.describe("game mode and chat mode (Linux)", function()
 	end)
 
 	helpers.it("writes a game's chat keys from the menu prompt (game-chat-menu-prompt)", function()
-		local Menu = require("ui.menu.menu_layouts")
+		local Menu = require("layouts.ui.menu.layouts")
 		-- The tray root defines the caption lookup the menu parts share.
 		local original_i18n_safe = rawget(_G, "i18n_safe")
 		rawset(_G, "i18n_safe", function(key) return key end)

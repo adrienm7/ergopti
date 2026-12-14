@@ -1,5 +1,5 @@
 {
-	"_comment": "The layouts chosen last for the emulation (layout.emulated_layout_recents) and the quick choices of the « Layout to emulate » menu, replayed by macOS and Linux (_shared/layouts/engine/emulation/recents.lua) and Windows (windows/modules/keymap/keylayout/emulation_recents.ahk) so the three menus draw the same rows. Each case uses count 3, the shipped emulation.recent_count of _shared/layouts/data/defaults.json, which the count field pins. after: the list once choice is chosen. quick: the ids drawn under « None » while current is in force, offered naming the layouts the catalogue lists.",
+	"_comment": "The layouts chosen last for the emulation (layout.emulated_layout_recents) and the quick choices of the « Layout to emulate » menu, replayed by macOS and Linux (_shared/layouts/engine/emulation/recents.lua) and Windows (windows/layouts/engine/keylayout/emulation_recents.ahk) so the three menus draw the same rows. Each case uses count 3, the shipped emulation.recent_count of _shared/layouts/data/defaults.json, which the count field pins. after: the list once choice is chosen. quick: the ids drawn under « None » while current is in force, offered naming the layouts the catalogue lists.",
 	"count": 3,
 	"after": [
 		{

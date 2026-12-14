@@ -42,19 +42,19 @@ end
 local function permission_facts()
 	local eventtap = type(hs.eventtap) == "table" and hs.eventtap or {}
 	return {
-		accessibility = (require("adapters.accessibility_permission").is_trusted()),
+		accessibility = (require("onboarding.adapters.accessibility_permission").is_trusted()),
 		screen_recording = (require("platform.system.screen_capture").permission_state()),
 		-- Only some Hammerspoon builds can ask without prompting; nil otherwise
 		input_monitoring = optional_query(eventtap.checkKeyboardEventAccess, false),
 		secure_input = optional_query(eventtap.isSecureInputEnabled),
-		bundle_id = (require("adapters.accessibility_permission").bundle_id()),
+		bundle_id = (require("onboarding.adapters.accessibility_permission").bundle_id()),
 	}
 end
 
 --- The running application bundle, the one macOS files the grants under.
 --- @return string|nil path
 local function running_bundle_path()
-	return (require("adapters.accessibility_permission").bundle_path())
+	return (require("onboarding.adapters.accessibility_permission").bundle_path())
 end
 
 
@@ -78,7 +78,7 @@ end
 --- The main-thread holds counted since the last phase summary.
 --- @return table counts { over_250ms, over_1000ms }
 local function hold_counts()
-	local PhaseStats = require("infra.phase_stats")
+	local PhaseStats = require("metrics.engine.perf.phase_stats")
 	return {
 		over_250ms = PhaseStats.counter("runtime.timer_hold_over_250ms"),
 		over_1000ms = PhaseStats.counter("runtime.timer_hold_over_1000ms"),
@@ -102,7 +102,7 @@ local LAYOUT_DIRS = { "/Library/Keyboard Layouts" }
 --- The selected source and the enabled ones, as the text-input system holds them.
 --- @return table facts { current = id|nil, enabled_ids = { id }|nil }
 local function input_source_facts()
-	local Probe = require("adapters.keyboard_source_probe")
+	local Probe = require("layouts.adapters.keyboard_source_probe")
 	local layouts = Probe.enabled_layouts()
 	return { current = Probe.current_source_id(), enabled_ids = layouts and layouts.ids or nil }
 end
@@ -221,7 +221,7 @@ end
 --- The keystats database, when the keystats module resolved it.
 --- @return table database { path|nil, present }
 local function keystats_database()
-	local manager = package.loaded["modules.keystats.log_manager"]
+	local manager = package.loaded["metrics.engine.journal.log_manager"]
 	local path = type(manager) == "table" and type(manager.get_sqlite_path) == "function"
 		and manager.get_sqlite_path() or nil
 	if type(path) ~= "string" or path == "" then return { path = nil, present = false } end
@@ -253,7 +253,7 @@ local LOOPBACK_PORT_MIN, LOOPBACK_PORT_MAX = 49152, 65535
 --- The launcher this runtime resolves, with the environment it is run with.
 --- @return string|nil launcher, table|nil environment
 local function launcher()
-	local path, _, environment = require("platform.remap.lease_helper").resolve()
+	local path, _, environment = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	return path, environment
 end
 
@@ -650,8 +650,8 @@ local function menu_rebuild()
 	if type(menu) ~= "table" or type(menu.timed_rebuild) ~= "function" then return nil end
 	-- The rebuild is synchronous, so each layout phase's total grows by what
 	-- this rebuild spent in it: the slowest names the stage to fix.
-	local PhaseStats = require("infra.phase_stats")
-	local layout = package.loaded["ui.menu.menu_keyboard_layout"]
+	local PhaseStats = require("metrics.engine.perf.phase_stats")
+	local layout = package.loaded["layouts.ui.menu.keyboard_layout"]
 	local phases = type(layout) == "table" and type(layout.PHASES) == "table" and layout.PHASES or {}
 	local function totals()
 		local values = {}
@@ -681,7 +681,7 @@ end
 --- context tracker is loaded.
 --- @return table|nil counts { already_watched, failed }
 local function ax_value_watch_counts()
-	local tracker = package.loaded["modules.keystats.context_tracker"]
+	local tracker = package.loaded["metrics.engine.context_tracker"]
 	if type(tracker) ~= "table" or type(tracker.ax_value_watch_counts) ~= "function" then return nil end
 	return tracker.ax_value_watch_counts()
 end
@@ -971,9 +971,9 @@ end
 --- @return table|nil env
 --- @return string|nil error
 local function layout_rows_env()
-	local Build = require("modules.keymap.layout_rows_build")
-	local InputSources = require("modules.keymap.input_sources")
-	local shipped, shipped_err = require("modules.keymap.layout_registry").shipped_layout(ROWS_SOURCE_ID)
+	local Build = require("layouts.engine.registry.rows_build")
+	local InputSources = require("layouts.engine.input_sources")
+	local shipped, shipped_err = require("layouts.engine.registry.registry").shipped_layout(ROWS_SOURCE_ID)
 	if not shipped then return nil, shipped_err end
 	local deps = Build.default_deps({
 		file_prefix = ROWS_FILE_PREFIX,
@@ -1024,11 +1024,11 @@ function M.new()
 		watcher_owners = watcher_owners,
 		keystats_database = keystats_database,
 		hold_keystats_writes = function(seconds)
-			local manager = package.loaded["modules.keystats.log_manager"]
+			local manager = package.loaded["metrics.engine.journal.log_manager"]
 			return type(manager) == "table" and manager.hold_recovery(seconds) == true
 		end,
 		keystats_recovering = function()
-			local manager = package.loaded["modules.keystats.log_manager"]
+			local manager = package.loaded["metrics.engine.journal.log_manager"]
 			return type(manager) == "table" and manager.is_recovering() == true
 		end,
 		launcher = launcher,
@@ -1057,8 +1057,8 @@ function M.new()
 		end,
 		gesture_frame_counts = function() return require("gestures.engine.frame_evidence").counts() end,
 		capslock_chord_facts = function()
-			local Shortcuts = require("modules.shortcuts.keyboard_shortcuts")
-			local counts = require("infra.capslock_chord_evidence").counts()
+			local Shortcuts = require("shortcuts.engine.keyboard_shortcuts")
+			local counts = require("keyboard.engine.keys.capslock_chord_evidence").counts()
 			return {
 				action = Shortcuts.get_action("secondary_capslock"),
 				bound = Shortcuts.is_slot_bound("secondary_capslock"),
@@ -1085,13 +1085,13 @@ function M.new()
 				icon_name = info.CFBundleIconName, icns_present = icns == "file" }
 		end,
 		physical_shortcut_facts = function()
-			local Shortcuts = require("modules.shortcuts.keyboard_shortcuts")
+			local Shortcuts = require("shortcuts.engine.keyboard_shortcuts")
 			local bound = 0
 			for _, entry in ipairs(Shortcuts.physical_assignments()) do
 				if entry.action ~= nil and entry.action ~= "none" then bound = bound + 1 end
 			end
 			-- The hook module holds the process counts even before its first owner starts
-			local counts = require("adapters.physical_shortcut_hook").counts()
+			local counts = require("shortcuts.adapters.physical_shortcut_hook").counts()
 			return { available = Shortcuts.physical_delivery_available() == true, bound = bound,
 				suppressed = counts.suppressed, delivered = counts.delivered,
 				unacknowledged = counts.unacknowledged, dropped = counts.dropped }

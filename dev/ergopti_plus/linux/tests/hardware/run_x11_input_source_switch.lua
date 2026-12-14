@@ -38,7 +38,7 @@ local ok, err = xpcall(function()
 	assert(x.XkbLockGroup(display, 0x100, 1) ~= 0)
 	x.XSync(display, 0)
 	assert(state() == 1, "precondition requires the second group")
-	local Switch = require("adapters.input_source_switch")
+	local Switch = require("layouts.adapters.input_source_switch")
 	local port = Switch.native_port()
 	port.backend = function() return Switch.X11 end
 	local switcher = Switch.new(port)
@@ -62,7 +62,7 @@ local ok, err = xpcall(function()
 	assert(group == 1 and latched == 1, "latched-group precondition not established")
 	local done, result = false, nil
 	local operation = require("core.process.adapters.owned_process").start(uv.exepath(), {
-		"./adapters/input_source_group_worker.lua", tostring(uv.os_getpid()), require("_generated.native_runtime").x11,
+		"./layouts/adapters/input_source_group_worker.lua", tostring(uv.os_getpid()), require("_generated.native_runtime").x11,
 	}, { owner = "xkb-latched-regression", timeout_ms = 3000 }, function(value) done, result = true, value end)
 	assert(type(operation) == "table", "worker dispatch refused without an owner")
 	wait_for(function() return done end)
@@ -70,7 +70,7 @@ local ok, err = xpcall(function()
 	assert(state() == 1, "the test requires the effective group to remain nonzero")
 	done, result = false, nil
 	operation = require("core.process.adapters.owned_process").start(uv.exepath(), {
-		"./adapters/input_source_group_worker.lua", tostring(uv.os_getpid()), "../unexpected.so",
+		"./layouts/adapters/input_source_group_worker.lua", tostring(uv.os_getpid()), "../unexpected.so",
 	}, { owner = "xkb-invalid-soname-regression", timeout_ms = 3000 }, function(value) done, result = true, value end)
 	assert(type(operation) == "table", "invalid-soname worker dispatch refused without an owner")
 	wait_for(function() return done end)

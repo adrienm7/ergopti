@@ -7,7 +7,7 @@
 --- studio_hotstrings.lua) to this driver's own state: the expander's group and
 --- section gates, the personal files it loaded (personal_hotstrings.lua), the
 --- shared TOML reader it loads them with, its end characters and its cascade
---- bound. The layout editor window (ui/layout_manager/init.lua) answers the
+--- bound. The layout editor window (layouts/ui/layout_manager/init.lua) answers the
 --- page's studio_hotstrings with it.
 ---
 --- FEATURES & RATIONALE:

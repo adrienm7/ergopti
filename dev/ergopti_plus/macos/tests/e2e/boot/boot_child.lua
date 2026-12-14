@@ -152,7 +152,7 @@ elseif ACTION == "select_layout_natively" then
 	-- A missing identifier must complete with failure and leave that source intact.
 	local before_missing = hs.keycodes.currentSourceID()
 	local missing_refused = false
-	require("modules.keymap.input_sources").set_input_source_async(nil, "com.ergopti.e2e.missing", function(ok)
+	require("layouts.engine.input_sources").set_input_source_async(nil, "com.ergopti.e2e.missing", function(ok)
 		missing_refused = ok == false
 	end)
 	idle(1)
@@ -198,7 +198,7 @@ elseif ACTION == "type_for_wpm" then
 		idle(0.1)
 	end
 	idle(0.3)
-	local stats = require("modules.keystats").get_live_stats()
+	local stats = require("metrics.engine").get_live_stats()
 	World.record("FACT", "wpm_input_counted=" .. tostring(stats.wpm > 0))
 	local visible, recovered = 0, false
 	local config = require("core.text.engine.toml_codec").decode(require("tests.support.source_file").read(
@@ -223,7 +223,7 @@ end
 -- the boot's activation and started a second worker (layout-name-forms).
 local lease_ok, lease_phase = pcall(function()
 	-- A fresh install stops at the wizard, before the controller exists.
-	local controller = require("platform.remap.lease_controller")
+	local controller = require("keyboard.adapters.karabiner.lease_controller")
 	if controller.is_initialized() ~= true then return "uninitialized" end
 	return (controller.status())
 end)

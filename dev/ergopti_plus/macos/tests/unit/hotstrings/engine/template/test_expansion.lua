@@ -29,7 +29,7 @@ local OWNED = {
 local function world(options)
 	local fixture = Fixture.build(helpers, options)
 	package.loaded["core.ui.ui.tooltip"] = { hide = function() end, hide_forced = function() end }
-	package.loaded["modules.keystats"] = {
+	package.loaded["metrics.engine"] = {
 		notify_synthetic = function() end, set_buffer = function() end, log_hotstring = function() end,
 		log_private_hotstring = function(trigger, text)
 			fixture.private_logged = (fixture.private_logged or "") .. trigger .. "=" .. text .. ";"

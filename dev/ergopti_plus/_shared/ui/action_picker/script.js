@@ -21,7 +21,9 @@
  * table-of-contents button jumps to any heading. The search field is a
  * combobox: each run of actions under a heading is a list box of options, and
  * the field names the highlighted option as its active descendant, so a
- * screen reader announces the highlight as the arrows move it.
+ * screen reader announces the highlight as the arrows move it. The field
+ * names it only once the arrows or the search moved it, so a reader announces
+ * the field itself, by its name and role, when it takes the focus.
  *
  * An action whose `parameter` is text, key or shortcut is not confirmed at once:
  * the page opens its own editor (a text field, a key capture, a shortcut
@@ -77,6 +79,12 @@ const collapsed = new Set();
 // Visible (rendered + focusable) action rows in display order: {id, el}.
 let visible = [];
 let activeIndex = 0;
+// Whether the search field names the highlighted option: only once the arrows
+// or the search moved it. A field that took the focus already naming it was
+// read as that option (« Taper un texte, current action, 1 of 3 »), never as
+// the search field (NVDA, 2026-12-13). The attribute stays, empty, so the
+// field still drives the list boxes it controls.
+let fieldPoints = false;
 // Ids of the rendered list boxes and options, numbered afresh by each render.
 let listboxIds = [];
 let optionCount = 0;
@@ -120,10 +128,9 @@ function init(data) {
 	// the host's, the document's own title is what a screen reader names.
 	document.title = data.title || '';
 	el('subtitle').textContent = data.label || '';
+	// The field is named by its shown label (index.html); the placeholder
+	// only says what it searches.
 	el('search').placeholder = data.searchPlaceholder || '';
-	// A placeholder vanishes once the user types and is no label (WCAG 1.3.1,
-	// 4.1.2): the same text names the field for assistive technology.
-	if (data.searchPlaceholder) el('search').setAttribute('aria-label', data.searchPlaceholder);
 	if (typeof data.cancelLabel !== 'string' || data.cancelLabel === '')
 		throw new Error('action picker init needs the translated cancelLabel');
 	el('btn-cancel').textContent = data.cancelLabel;
@@ -457,7 +464,7 @@ function setActive(idx, instant) {
 	const row = visible[activeIndex].el;
 	row.classList.add('active');
 	row.setAttribute('aria-selected', 'true');
-	el('search').setAttribute('aria-activedescendant', row.id);
+	el('search').setAttribute('aria-activedescendant', fieldPoints ? row.id : '');
 	row.scrollIntoView({ block: 'nearest' });
 }
 
@@ -1211,7 +1218,13 @@ function onChoiceEditorKeydown(e) {
 
 document.addEventListener('DOMContentLoaded', function () {
 	el('search').addEventListener('input', function () {
+		fieldPoints = true;
 		render();
+	});
+	// Taking the focus, the field is read as itself, by its name and role.
+	el('search').addEventListener('focus', function () {
+		fieldPoints = false;
+		el('search').setAttribute('aria-activedescendant', '');
 	});
 	// One listener for every option: a click picks it, the pointer moves the
 	// highlight onto it, as the arrows do from the search field.
@@ -1255,9 +1268,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (onParamKeydown(e)) return;
 		if (e.key === 'ArrowDown') {
 			e.preventDefault();
+			if (e.target === el('search')) fieldPoints = true;
 			if (visible.length) setActive((activeIndex + 1) % visible.length);
 		} else if (e.key === 'ArrowUp') {
 			e.preventDefault();
+			if (e.target === el('search')) fieldPoints = true;
 			if (visible.length) setActive((activeIndex - 1 + visible.length) % visible.length);
 		} else if (e.key === 'Enter') {
 			e.preventDefault();

@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local PORTS = "platform.system.auto_click_ports"
 local TEXT_PORTS = "platform.system.screen_text_ports"
 local SECURE = "platform.focus.secure_field_detector"
-local CONTROL = "modules.shortcuts.script_control"
+local CONTROL = "shortcuts.engine.script_control"
 
 --- Loads the auto-click ports with stubbed collaborators and a recording click owner.
 local function with_ports(overrides, fn)

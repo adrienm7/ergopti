@@ -64,7 +64,7 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 	-- to nothing under gio. The registered editor is launched by its id instead.
 	helpers.it("linux-take-note: an empty note opens in the registered editor, never a content-sniffing opener", function()
 		fixture(function(path, launches, _, launch)
-			helpers.assert_true(require("modules.take_note").open(launch))
+			helpers.assert_true(require("shortcuts.engine.take_note").open(launch))
 			helpers.assert_eq(Files.read(path), "")
 			helpers.assert_eq(#launches, 1)
 			helpers.assert_eq(launches[1]:match("^xdg%-open ") or launches[1]:match("^gio open "), nil)
@@ -74,7 +74,7 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 
 	helpers.it("linux-take-note: absent text handler reports the reason without creating a file", function()
 		fixture(function(path, launches, notices, launch)
-			helpers.assert_eq(require("modules.take_note").open(launch), false)
+			helpers.assert_eq(require("shortcuts.engine.take_note").open(launch), false)
 			helpers.assert_eq(#launches, 0)
 			helpers.assert_eq(#notices, 1)
 			helpers.assert_eq(Files.exists(path), false)
@@ -85,14 +85,14 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 	-- log line, where Windows logs every refused note (TakeNote ReportError).
 	helpers.it("linux-take-note: every refused note is logged (snu-09)", function()
 		fixture(function(_, _, notices)
-			local saved_shim, saved_module = package.loaded["core.logger.engine.shim"], package.loaded["modules.take_note"]
+			local saved_shim, saved_module = package.loaded["core.logger.engine.shim"], package.loaded["shortcuts.engine.take_note"]
 			local errors = {}
 			local logger = helpers.make_logger_stub()
 			logger.error = function(_, message) errors[#errors + 1] = message end
 			package.loaded["core.logger.engine.shim"] = logger
-			package.loaded["modules.take_note"] = nil
+			package.loaded["shortcuts.engine.take_note"] = nil
 			local ok, failure = pcall(function()
-				local TakeNote = require("modules.take_note")
+				local TakeNote = require("shortcuts.engine.take_note")
 				local saved_append = Files.append
 				Files.append = function() return false end
 				local refused = TakeNote.open(function() return true end)
@@ -104,7 +104,7 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 				helpers.assert_true(errors[1]:find("could not be created", 1, true) ~= nil, errors[1])
 				helpers.assert_true(errors[2]:find("could not be launched", 1, true) ~= nil, errors[2])
 			end)
-			package.loaded["core.logger.engine.shim"], package.loaded["modules.take_note"] = saved_shim, saved_module
+			package.loaded["core.logger.engine.shim"], package.loaded["shortcuts.engine.take_note"] = saved_shim, saved_module
 			if not ok then error(failure, 0) end
 		end, "editor.desktop")
 	end)
@@ -126,7 +126,7 @@ helpers.describe("Linux daily notes (linux-take-note)", function()
 		fixture(function(path, launches, notices, launch)
 			local saved = Files.append
 			Files.append = function() return false end
-			local ok, result = pcall(require("modules.take_note").open, launch)
+			local ok, result = pcall(require("shortcuts.engine.take_note").open, launch)
 			Files.append = saved
 			helpers.assert_true(ok)
 			helpers.assert_eq(result, false)

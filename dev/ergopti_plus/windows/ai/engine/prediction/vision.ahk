@@ -127,6 +127,48 @@ LLM_Vision_ResolveModel(Parsed, Config) {
 	return (Model is String) ? Model : ""
 }
 
+/**
+ * The screen actions: capture kind per action id.
+ * @returns {Map} Action id -> "region" or "full".
+ */
+LLM_VisionActions() {
+	static Actions := Map(
+		"llm_screen_region", "region",
+		"llm_screen_full", "full",
+		"llm_screen_error", "region",
+	)
+	return Actions
+}
+
+/**
+ * The answer list of vision.json a screen action drafts: "Why this error?"
+ * explains then fixes, the other screen actions reply, translate and explain.
+ * @param {String} ActionId A key of LLM_VisionActions.
+ * @returns {String} "error_answers" or "answers".
+ */
+LLM_Vision_AnswersKey(ActionId) {
+	if !LLM_VisionActions().Has(ActionId)
+		throw ValueError("LLM_Vision_AnswersKey: unknown screen action " . String(ActionId) . ".")
+	return (ActionId == "llm_screen_error") ? "error_answers" : "answers"
+}
+
+/**
+ * The binding value of a picked backend and a typed model, as
+ * _shared/ai/engine/prediction/vision.lua compose_parameter: an empty model keeps the backend's
+ * default, and a backend with no default yields "<backend>|", which validation
+ * refuses so the user is told a model is required.
+ * @param {String} Backend The picked backend id.
+ * @param {String} Typed The typed model, trimmed here.
+ * @param {String} DefaultModel The backend's default model, "" for none.
+ * @returns {String}
+ */
+LLM_Vision_ComposeParameter(Backend, Typed, DefaultModel) {
+	Model := Trim(Typed)
+	if (Model != "")
+		return Backend . "|" . Model
+	return (DefaultModel != "") ? Backend : Backend . "|"
+}
+
 
 
 

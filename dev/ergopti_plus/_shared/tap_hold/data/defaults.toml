@@ -8,17 +8,17 @@
 # as a template that only affects fresh installs.
 #
 # The loaders read two namespaces, and Windows and Linux apply the same rules:
-#   - Windows  platform/remap/tap_hold_loader.ahk parses [tap_hold.*] here when
+#   - Windows  tap_hold/engine/loader.ahk parses [tap_hold.*] here when
 #              the user tap_hold.toml sets [tap_hold] inherit_defaults = true,
 #              then merges the user file on top PER KEY and per field.
-#   - Linux    platform/remap/tap_hold_loader.lua does the same: with
+#   - Linux    tap_hold/engine/loader.lua does the same: with
 #              inherit_defaults = true the user file is laid over these keys key
 #              by key and field by field; without it the file starts from no
 #              shipped key at all (an empty file is the keyboard's own behaviour).
 #              Both drivers read a left alias (lctrl, lshift) as the left key and
 #              a plain ctrl / shift on right_ctrl / right_shift as that key's own
 #              side.
-#   - macOS    platform/remap/defaults.lua reads [hs_timeouts], [hs_tap_hold]
+#   - macOS    keyboard/engine/runtime/defaults.lua reads [hs_timeouts], [hs_tap_hold]
 #              and [hs_combos] in its module body at require time. There is no
 #              user file for those sections (Karabiner owns the key rules), so an
 #              edit here always applies.
@@ -37,8 +37,8 @@
 # namespace is NOT a change to the other.
 #
 # Consumers of the generated per-driver file:
-#   - AHK : ``platform/remap.ahk`` arms the corresponding hotkeys.
-#   - HS  : ``platform/remap/generator.lua`` produces the Karabiner JSON.
+#   - AHK : ``keyboard/adapters/remap.ahk`` arms the corresponding hotkeys.
+#   - HS  : ``keyboard/engine/runtime/generator.lua`` produces the Karabiner JSON.
 
 
 
@@ -78,7 +78,7 @@
 # (depth-first, left to right — ctrl, ctrl+shift, ctrl+shift+alt, …), then one
 # entry per layer.
 #
-# It lived in windows/platform/remap/tap_hold_writer.ahk until 2026-08-08, as a
+# It lived in windows/tap_hold/engine/writer.ahk until 2026-08-08, as a
 # hardcoded array whose comment said it "mirrors _shared/menu/data/
 # menu_manifest.json hold_options" — a key that has never existed in that file.
 # So the canonical list was a copy pointing at nothing, and the two Lua drivers
@@ -231,9 +231,9 @@ hold_modifier = "alt"
 # the hand each belongs to. One entry is one physical key; its `id` is a key of
 # _shared/layouts/data/keycodes/key_names.json, which names it in every row on every
 # driver (« Ctrl gauche », « Maj droite »), never this file. A driver that has it names it by the id its own engine uses — `ahk` for
-# Windows (the keys platform/remap/*.ahk arm), `hs` for macOS
-# (platform/remap/data/tap_hold_keys.json), `linux` for Linux (KEY_CODES of
-# platform/remap/tap_hold_engine.lua) — and a driver without it has no id. The
+# Windows (the keys tap_hold/engine/*.ahk arm), `hs` for macOS
+# (keyboard/data/tap_hold_keys.json), `linux` for Linux (KEY_CODES of
+# tap_hold/engine/engine.lua) — and a driver without it has no id. The
 # Tap-Hold submenu lists a driver's keys in this order under two headers,
 # « Main gauche (tap / hold) » and « Main droite (tap / hold) », picked by `hand`.
 #
@@ -275,7 +275,7 @@ keys = [
 # ==================================================
 # ==================================================
 
-# Read by macos/platform/remap/defaults.lua via lib.toml_reader. These keep
+# Read by macos/keyboard/engine/runtime/defaults.lua via lib.toml_reader. These keep
 # the macOS-specific paradigm (Karabiner key codes, the N*N modifier-combo
 # matrix, a single global tap/hold timeout) that has no AutoHotkey analog, so
 # they live in their own [hs_*] sections rather than the AHK [tap_hold.*] ones
@@ -283,13 +283,13 @@ keys = [
 # reader ignores the dotted [tap_hold.*] headers — each driver reads only its
 # own sections from this single shared file.
 #
-# Values mirror the former platform/remap/defaults.lua exactly (generated and
+# Values mirror the former keyboard/engine/runtime/defaults.lua exactly (generated and
 # byte-verified against it). "Reset to defaults" on macOS restores these.
 
 # Slot encodings:
 #   [hs_tap_hold]  key = { tap = <action_id>, hold = <action_id> }
 #   [hs_combos]    id  = { combo = <action_id>, tap = <action_id>, hold = <action_id> }
-# Action ids reference macos/platform/remap/data/actions.json.
+# Action ids reference macos/keyboard/data/actions.json.
 
 [hs_timeouts]
 # There is no tap/hold threshold declared here (it was 250 ms, a second

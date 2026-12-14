@@ -9,7 +9,7 @@
 local helpers = require("tests.helpers")
 local M = {}
 local OWNERS = {
-	"modules.shortcuts.script_control",
+	"shortcuts.engine.script_control",
 	"core.logger.engine.logger",
 	"core.ui.engine.notifications",
 	"platform.input.keycodes",
@@ -21,11 +21,11 @@ local OWNERS = {
 	"ai.engine.api.mlx",
 	"ai.engine.api.ollama",
 	"ai.engine.api.remote",
-	"ui.wpm.wpm_menubar",
-	"ui.wpm.wpm_widget",
-	"platform.remap.onboarding",
+	"metrics.ui.wpm.menubar",
+	"metrics.ui.wpm.widget",
+	"keyboard.engine.runtime.onboarding",
 	"core.ui.ui.tooltip",
-	"modules.keystats",
+	"metrics.engine",
 	"diagnostics.adapters.event_provenance",
 	"core.events.timer_scheduler",
 }
@@ -176,21 +176,21 @@ local function load_context(options)
 	package.loaded["ai.engine.api.remote"] = {
 		stop_warmup = function() return true end,
 	}
-	package.loaded["ui.wpm.wpm_menubar"] = {
+	package.loaded["metrics.ui.wpm.menubar"] = {
 		is_running = function() return false end,
 		stop = function() return true end,
 		resume_after_pause = function() return true end,
 	}
-	package.loaded["ui.wpm.wpm_widget"] = {
+	package.loaded["metrics.ui.wpm.widget"] = {
 		is_running = function() return false end,
 		stop = function() return true end,
 		resume_after_pause = function() return true end,
 	}
-	package.loaded["platform.remap.onboarding"] = {
+	package.loaded["keyboard.engine.runtime.onboarding"] = {
 		stop = function() return true end,
 	}
 	package.loaded["core.ui.ui.tooltip"] = { hide_forced = record("tooltip_hide") }
-	package.loaded["modules.keystats"] = {
+	package.loaded["metrics.engine"] = {
 		resync_context = record("keystats_resync"),
 		log_shortcut = function() end,
 	}
@@ -228,7 +228,7 @@ local function load_context(options)
 		admission_open = function() return ctx.admission_fence == nil end,
 	}
 
-	local script_control = helpers.load_with_stubs("modules.shortcuts.script_control")
+	local script_control = helpers.load_with_stubs("shortcuts.engine.script_control")
 	local keymap = {
 		pause_processing = record("keymap_pause"),
 		resume_processing = inverse("keymap_resume"),

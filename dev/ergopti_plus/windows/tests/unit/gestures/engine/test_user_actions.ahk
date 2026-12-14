@@ -184,6 +184,57 @@ _UA_Registered() {
 }
 Test("user actions: both actions are registered on Windows (user-actions)", _UA_Registered)
 
+; Replays the open_path editor through its real entry with recording pickers.
+_UA_PathEditor(Kind, Seed) {
+	global _GesturePathPromptPorts, GestureActionParameters
+	Run := { File: [], Folder: [], Result: 0 }
+	Pick(Title, Label, Choices, Selected) => Kind
+	FilePick(Options, RootDir, Title) {
+		Run.File.Push(RootDir)
+		return ""
+	}
+	FolderPick(RootDir, Options, Prompt, Title, Owner) {
+		Run.Folder.Push(RootDir)
+		return ""
+	}
+	Refuse(Text, Title, Options) => 0
+	SavedPorts := _GesturePathPromptPorts, SavedParameters := GestureActionParameters
+	_GesturePathPromptPorts := Map("pick", Pick, "file", FilePick, "folder", FolderPick, "refuse", Refuse)
+	GestureActionParameters := (Seed == "") ? Map() : Map(GestureActionParameterKey("up", "open_path"), Seed)
+	try Run.Result := GesturePromptActionParameter("up", "open_path")
+	finally {
+		_GesturePathPromptPorts := SavedPorts
+		GestureActionParameters := SavedParameters
+	}
+	return Run
+}
+
+; Regression (UAE-01): Windows opened the open_path pickers on their default
+; folder, so editing a binding lost the file or folder it opens; macOS and
+; Linux open on the stored path.
+_UA_PathEditorStartsOnTheStoredPath() {
+	Folder := A_Temp . "\ergopti_ua_start_" . A_TickCount
+	DirCreate(Folder)
+	File := Folder . "\note.txt"
+	FileAppend("x", File, "UTF-8")
+	try {
+		Run := _UA_PathEditor("file", File)
+		AssertEqual(File, Run.File[1], "the file picker opens on the stored file")
+		Run := _UA_PathEditor("folder", Folder)
+		AssertEqual("*" . Folder, Run.Folder[1], "the folder picker selects the stored folder, never as its root")
+		Run := _UA_PathEditor("folder", File)
+		AssertEqual("*" . Folder, Run.Folder[1], "a stored file opens the folder picker on its folder")
+		Run := _UA_PathEditor("file", Folder . "\gone.txt")
+		AssertEqual("", Run.File[1], "a path that is gone opens the picker's default")
+		Run := _UA_PathEditor("file", "")
+		AssertEqual("", Run.File[1], "no stored path opens the picker's default")
+		AssertFalse(Run.Result, "a cancelled pick stores nothing")
+	} finally {
+		DirDelete(Folder, true)
+	}
+}
+Test("user actions: the open_path editor opens on the stored path (user-actions)", _UA_PathEditorStartsOnTheStoredPath)
+
 
 
 ; A separate strict scope leaves the historical helper untouched. No foreign

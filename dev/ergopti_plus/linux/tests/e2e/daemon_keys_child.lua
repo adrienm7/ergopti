@@ -182,7 +182,7 @@ local function code_for(c)
 	return code_of[c]
 end
 
-package.preload["adapters.keyboard_layout"] = function()
+package.preload["layouts.adapters.keyboard_layout"] = function()
 	-- The layout is controlled; opaque plan custody is actual KeyboardLayout logic.
 	return require("tests.support.layout_cohort_fixture").layout(code_for)
 end
@@ -329,7 +329,7 @@ for _, name in ipairs(MENU_ROWS_FILE and {} or { "core.ui.ui.tooltip.preview", "
 	"menu.ui.builder.builder", "modules.updater.manager",
 	"gestures.engine.manager", "platform.focus.window_info", "core.process.adapters.lifecycle",
 	"core.ui.ui.webview_manager",
-	"core.fs.engine.file_watchers", "ui.wpm.widget", "modules.keystats.system.system_metrics", "platform.system.notifier" }) do
+	"core.fs.engine.file_watchers", "metrics.ui.wpm.widget", "metrics.engine.system.metrics", "platform.system.notifier" }) do
 	package.preload[name] = function() error("disabled for the daemon key scenarios") end
 end
 if not MENU_ROWS_FILE and not WITH_LLM then
@@ -411,7 +411,7 @@ if TAP_WRAP ~= "none" then
 			end,
 		})
 	end
-	local TapKeys = require("modules.shortcuts.tap_keys")
+	local TapKeys = require("shortcuts.engine.tap_keys")
 	local initialize = TapKeys.init
 	TapKeys.init = function(options)
 		local defer = options.defer
@@ -429,7 +429,7 @@ end
 -- The action runner the daemon hands the tap-hold manager, kept so {TAP} can
 -- run a tap action through it exactly as a tap would.
 local tap_executor = nil
-local TapHold = require("platform.remap.tap_hold_manager")
+local TapHold = require("tap_hold.engine.manager")
 local real_tap_hold_init = TapHold.init
 TapHold.init = function(options)
 	tap_executor = options.execute_action
@@ -480,11 +480,11 @@ package.preload["core.events.loop"] = function()
 		-- A settled async observation is published by the next actual daemon tick.
 		loop.onPeriodic()
 		if TAP_WRAP ~= "none" then
-			local Shortcuts = require("modules.shortcuts.manager")
+			local Shortcuts = require("shortcuts.engine.manager")
 			assert(Shortcuts.set_enabled(true), "the real shortcut owner must acknowledge activation")
 			assert(Shortcuts.set_wrap_on_type_enabled(true), "the real wrap owner must acknowledge activation")
 			if TAP_WRAP ~= "unassigned" then
-				assert(require("modules.shortcuts.tap_keys").set_action("number_row_left", "send_text"),
+				assert(require("shortcuts.engine.tap_keys").set_action("number_row_left", "send_text"),
 					"the real tap-key owner must acknowledge the assignment")
 			end
 		end

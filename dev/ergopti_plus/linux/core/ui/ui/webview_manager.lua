@@ -356,10 +356,10 @@ end
 ---
 local BRIDGE_MODULES = {
 	config_cleanup        = "settings.ui.cleanup",
-	action_picker         = "ui.action_picker.bridge",
+	action_picker         = "shortcuts.ui.action_picker.bridge",
 	changelog             = "ui.changelog.bridge",
 	download_window       = "ui.download_window.bridge",
-	emulation_picker      = "ui.emulation_picker.bridge",
+	emulation_picker      = "layouts.ui.emulation_picker",
 	error_dialog          = "diagnostics.ui.error_dialog",
 	field_report          = "diagnostics.ui.field_check.field_report",
 	healthcheck           = "diagnostics.ui.healthcheck.bridge",
@@ -371,17 +371,17 @@ local BRIDGE_MODULES = {
 	-- the bridge behind it was perfectly healthy. A half-registered name is worse
 	-- than an unregistered one — it looks supported at the only place anyone checks.
 	hotstrings_config_window = "hotstrings.ui.hotstrings_config_window.bridge",
-	metrics_apps          = "ui.metrics_apps.bridge",
-	metrics_typing        = "ui.metrics_typing.bridge",
+	metrics_apps          = "metrics.ui.metrics_apps.bridge",
+	metrics_typing        = "metrics.ui.metrics_typing.bridge",
 	model_browser         = "ai.ui.model_browser.bridge",
-	onboarding            = "ui.onboarding.bridge",
-	layout_manager        = "ui.layout_manager.bridge",
-	layout_editor_window  = "ui.layout_manager.editor_bridge",
+	onboarding            = "onboarding.ui.bridge",
+	layout_manager        = "layouts.ui.layout_manager.bridge",
+	layout_editor_window  = "layouts.ui.layout_manager.editor_bridge",
 	paths_editor          = "settings.ui.paths_editor.bridge",
 	personal_info_editor  = "hotstrings.ui.personal_info_editor.bridge",
 	numeric_prompt        = "core.ui.ui.numeric_prompt",
 	prompt_editor         = "ai.ui.prompt_editor.bridge",
-	user_workflows        = "ui.user_workflows_bridge",
+	user_workflows        = "shortcuts.ui.user_workflows_bridge",
 	keep_awake_library    = "core.ui.ui.keep_awake_library_bridge",
 	update_check          = "ui.update_check.bridge",
 }

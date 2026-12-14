@@ -12,7 +12,7 @@
 
 _AHK021_MenuHasExactlyOneLocaleSource() {
 	BuildOpts := _DriverFuncBody("LLM_Menu_BuildOpts")
-	Restore := _DriverFuncBody("_LLM_Menu_RestoreSavedOptsOnce")
+	Restore := _DriverFuncBody("_LLM_Menu_RestoreSavedOpts")
 	Fire := _DriverFuncBody("LLM_Engine_FirePrediction")
 	Source := _DriverSourceNoComments()
 	Assert(BuildOpts != "" && Restore != "" && Fire != "" && Source != "",

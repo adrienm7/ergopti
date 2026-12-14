@@ -21,6 +21,10 @@
 ---    text shows each value token through field_check.value.<token>, so no raw
 ---    code follows a translated label (the Windows composer check renders the
 ---    same way in ComposerCheck_DisplayValue).
+--- 5. A step whose id a check builds at run time from its subject (host_github,
+---    tap_keyDown, menu_slowest_2) reads through its family's label, the
+---    subject in its {1}: it has no key of its own, and its raw id reached the
+---    report (TODO.md, field report follow-ups, 2026-12-12).
 --- ==============================================================================
 
 local LabelValue = require("core.i18n.engine.label_value")
@@ -205,6 +209,43 @@ local MARKS = {
 	[M.STATE_INFO] = "ℹ️", [M.STATE_SKIP] = "➖",
 }
 
+--- The locale key prefix of a step label (field_check.step.<id>).
+M.STEP_KEY_PREFIX = "field_check.step."
+
+--- The locale key prefix of a family of step ids built at run time.
+M.STEP_FAMILY_KEY_PREFIX = "field_check.step_family."
+
+-- Step ids a check builds from its subject: the pattern, the family key whose
+-- {1} receives the subject, and the literal steps that share the prefix and
+-- keep their own key (macOS tests/unit/diagnostics/engine/field_check/
+-- test_step_labels.lua fails on a literal step a family would shadow).
+M.STEP_FAMILIES = {
+	{ pattern = "^host_(.+)$", key = "host" },
+	{ pattern = "^server_(.+)$", key = "server" },
+	{ pattern = "^tap_(.+)$", key = "tap", literals = { running = true, watchdog = true } },
+	{ pattern = "^idle_timer_(%d+)$", key = "idle_timer" },
+	{ pattern = "^memory_region_(%d+)$", key = "memory_region" },
+	{ pattern = "^menu_slowest_(%d+)$", key = "menu_slowest" },
+	{ pattern = "^app_crash_(%d+)$", key = "app_crash" },
+}
+
+--- A step's label in the user's language.
+--- @param id string Step id.
+--- @param translate function key → localized text.
+--- @return string
+function M.step_label(id, translate)
+	-- A family first: its ids have no key, and asking for one would report a
+	-- missing translation
+	for _, family in ipairs(M.STEP_FAMILIES) do
+		local subject = id:match(family.pattern)
+		if subject and not (family.literals and family.literals[subject]) then
+			local template = lookup(translate, M.STEP_FAMILY_KEY_PREFIX .. family.key)
+			if template then return fill(template, subject) end
+		end
+	end
+	return translate(M.STEP_KEY_PREFIX .. id)
+end
+
 --- Renders a result for the window and the clipboard, one line per step.
 --- @param result table From report.result().
 --- @param translate function key → localized text.
@@ -215,7 +256,7 @@ function M.format_text(result, translate)
 		"",
 	}
 	for _, step in ipairs(result.steps) do
-		local line = MARKS[step.state] .. " " .. translate("field_check.step." .. step.id)
+		local line = MARKS[step.state] .. " " .. M.step_label(step.id, translate)
 		if step.value then line = LabelValue.compose(translate, line, M.display_value(step.value, translate)) end
 		lines[#lines + 1] = line
 	end

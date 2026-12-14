@@ -107,10 +107,10 @@ local function build_world()
 		package.loaded[name] = nil
 	end
 	package.loaded["hotstrings.engine.expander.utils"] = { is_ignored_window = function() return false end, window_mode_admits = function() return false end }
-	package.loaded["modules.shortcuts.script_control"] = {
+	package.loaded["shortcuts.engine.script_control"] = {
 		is_paused = function() return world.paused end,
 	}
-	package.loaded["modules.keystats"] = {
+	package.loaded["metrics.engine"] = {
 		get_live_stats = function() return { wpm_physical = 0 } end,
 		log_llm = function() end,
 		log_llm_failed = function() end,
@@ -670,8 +670,8 @@ local function with_live_boundary_owner(scenario)
 		if scheduler and not rawequal(scheduler, previous["core.events.timer_scheduler"]) then
 			helpers.assert_eq(scheduler.cancelAll(), true); helpers.assert_eq(scheduler.activeCount(), 0)
 		end
-		local bridge = package.loaded["modules.keystats.kc_bridge"]
-		if bridge and not rawequal(bridge, previous["modules.keystats.kc_bridge"]) then bridge.stop() end
+		local bridge = package.loaded["metrics.adapters.kc_bridge"]
+		if bridge and not rawequal(bridge, previous["metrics.adapters.kc_bridge"]) then bridge.stop() end
 	end)
 	for name in pairs(package.loaded) do if previous[name] == nil then package.loaded[name] = nil end end
 	for name, value in pairs(previous) do package.loaded[name] = value end

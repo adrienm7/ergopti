@@ -123,6 +123,16 @@ TrayMenuGetTooltip() {
 	return A_IconTip
 }
 
+/**
+ * Creates an empty native menu, for a submenu built outside the manifest
+ * builder (the AI-off port renders its recorded IA and agent submenus).
+ * This Windows-only helper is outside the cross-driver TrayMenu port contract.
+ * @returns {Menu} A new menu with no rows.
+ */
+TrayMenuNew() {
+	return Menu()
+}
+
 ; Returns how many rows a native menu holds, separators included.
 ; AHK v2 exposes no row count, so callers that walk a rendered menu read it here.
 ; @param TargetMenu {Menu} A rendered AHK menu.

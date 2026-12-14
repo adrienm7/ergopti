@@ -111,3 +111,21 @@ helpers.describe("MLX rewrite prompt classification (llm-prompt-prediction)", fu
 		helpers.assert_type(streamed.payload.prompt, "string", "streamed as a completion too")
 	end)
 end)
+
+-- The maintainer's AI-02 decision (2026-12-12): a reasoning model is switched
+-- off by the request's option alone, never by a /no_think prompt directive.
+-- The MLX chat template reads enable_thinking from chat_template_kwargs.
+helpers.describe("MLX switches reasoning off by the request option alone (ai-02)", function()
+	for _, streaming in ipairs({ false, true }) do
+		helpers.it((streaming and "a streamed" or "a") .. " chat request carries no /no_think directive", function()
+			local captured = capture(streaming, system_prompt("rewrite"))
+			helpers.assert_not_nil(captured, "the chat request must be built")
+			local content = captured.payload.messages[1].content
+			helpers.assert_nil(content:find("/no_think", 1, true), "no prompt directive")
+			helpers.assert_true(content:sub(-#'TAIL: "c ok pr dm1"') == 'TAIL: "c ok pr dm1"',
+				"the typed text stays last")
+			helpers.assert_eq(captured.payload.chat_template_kwargs.enable_thinking, false,
+				"the request option switches reasoning off")
+		end)
+	end
+end)

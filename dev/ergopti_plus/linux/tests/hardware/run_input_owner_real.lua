@@ -55,12 +55,12 @@ local Finder = require("hotstrings.engine.device_finder")
 local Reader = require("platform.input.evdev_reader")
 local Writer = require("platform.input.uinput_writer")
 local Broker = require("platform.input.modifier_broker")
-local Layout = require("adapters.keyboard_layout")
-local Capture = require("adapters.xkb_capture")
+local Layout = require("layouts.adapters.keyboard_layout")
+local Capture = require("layouts.adapters.xkb_capture")
 local Monotonic = require("core.logger.engine.monotonic")
-local Engine = require("platform.remap.tap_hold_engine")
-local Native = require("platform.remap.key_combination_engine")
-local Owner = require("modules.shortcuts.key_combinations")
+local Engine = require("tap_hold.engine.engine")
+local Native = require("keyboard.engine.keys.combination_engine")
+local Owner = require("shortcuts.engine.key_combinations")
 
 -- Same node-publication and event-observation bounds as run_modifier_custody.lua.
 -- The registered existing subreaper owns the unchanged 40-second process budget.

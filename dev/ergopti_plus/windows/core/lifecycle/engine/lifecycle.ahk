@@ -33,7 +33,7 @@ ActivateEdit(*) {
 ; test_suspend_prefix_drain_covers_all_combos.ahk DERIVES the real prefix set
 ; from driver source and fails when a newly introduced combination is missing.
 ; LAlt left the list with "SC038 & SC03A::": the key combinations are plain
-; hotkeys of their second key now (platform/remap/key_combination_keys.ahk).
+; hotkeys of their second key now (keyboard/engine/keys/combination_keys.ahk).
 ;   SC138 = AltGr/Kana   SC01D = LCtrl   SC02A = LShift   SC11D = RCtrl
 global SUSPEND_CUSTOM_COMBO_PREFIX_KEYS := ["SC138", "SC01D", "SC02A", "SC11D"]
 global _SuspendPending := false
@@ -68,6 +68,11 @@ global _SuspendWatchdogStarted := false
 ; budget below is a hard ceiling on "closed but still running"
 ; (lifecycle-shutdown-veto-unbounded).
 global LIFECYCLE_SHUTDOWN_VETO_MAX_ATTEMPTS := 5
+; Delay (ms) after boot before the deferred IA submenu is populated. Armed from
+; the boot tail (post-"ready") so it never interrupts the hotstring registration;
+; short so the dropdown is ready almost immediately for a user who opens it.
+; Declared here, by its one reader, whichever AI graph the boot loaded.
+global LLM_MENU_BUILD_DEFER_MS := 200
 global _LifecycleShutdownVetoAttempts := 0
 ; Reason of the OnExit call in progress. A veto of a "Reload" close request
 ; refuses the pending reload whose successor sent it.
@@ -111,7 +116,7 @@ global LIFECYCLE_USER_QUIT_POLL_MS := 250
 ; suspend hotkey cannot silently reintroduce the « AltGr/LAlt bloqué »
 ; regression by bypassing the wait. Safe no-op when entering from suspended
 ; state or when no prefix key is physically held. SC138 is waited for on every
-; layout: the always-eligible ~SC138 anchor in platform/remap/altgr.ahk arms it
+; layout: the always-eligible ~SC138 anchor in keyboard/engine/keys/altgr.ahk arms it
 ; on every AltGr press, not only on Kana-style layouts.
 _SuspendPrefixesAreClear() {
 		if A_IsSuspended
@@ -315,6 +320,11 @@ _ReloadAfterConfigWrite(*) {
 ; in-memory settings: the caller repairs its own state and tells the user, or,
 ; without a refusal callback, the generic notice does (ReloadRefusalDeliver).
 _ReloadPreservingSuspendRefused(CallerRefusedFn, Reason) {
+	; The title lent to a successor of the other exe comes back with the refusal.
+	if IsSet(AiOffVariant_RestoreTitle)
+		try AiOffVariant_RestoreTitle()
+		catch as Err
+			try LoggerError("Lifecycle", "The driver window title could not be restored after the refused reload: {1}.", Err.Message)
 	ReloadRefusalDeliver(CallerRefusedFn, Reason)
 }
 
@@ -327,10 +337,23 @@ _ReloadPreservingSuspendRefused(CallerRefusedFn, Reason) {
 ; @returns {Map} The successor's "pid" and owned process "handle".
 LifecycleLaunchSuccessor() {
 	LifecycleRetireWorkers()
+	; A compiled successor is the exe the AI-off selection names: /restart closes
+	; the instance titled with that exe, so this one takes its title first. The
+	; selection owner is absent from an isolated lifecycle fixture.
+	Target := IsSet(AiOffVariant_LaunchExe) ? AiOffVariant_LaunchExe() : A_ScriptFullPath
+	if Target != A_ScriptFullPath
+		try LoggerInfo("Lifecycle", "The reload successor runs '{1}'.", Target)
+	if IsSet(AiOffVariant_AdoptLaunchTitle)
+		AiOffVariant_AdoptLaunchTitle(Target)
 	; The successor judges the whole reload against its budget at boot completion
 	; (core/timing/engine/reload_timing.ahk).
-	return ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
-		A_AhkPath, A_ScriptFullPath), A_InitialWorkingDir))
+	try return ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
+		A_AhkPath, Target), A_InitialWorkingDir))
+	catch as Err {
+		if IsSet(AiOffVariant_RestoreTitle)
+			AiOffVariant_RestoreTitle()
+		throw Err
+	}
 }
 
 ; Stops the detached workers before a successor launches. A worker that re-runs
@@ -1815,6 +1838,10 @@ _TrayRootBuildBoot(PublishAuthorizeFn) {
 	; the user's menu-reading time is charged to construction.
 	_TrayRootBootDetailsPending := false
 	_DriverMenuReady := true
+	; The next start's AI graph follows the switches this tray shows. The
+	; selection owner is absent from an isolated lifecycle fixture.
+	if IsSet(AiOffVariant_ScheduleRefresh)
+		AiOffVariant_ScheduleRefresh()
 	try LoggerInfo("BootProfile", "Complete configured menu usable at {1} ms since process start; input initialization pending={2}.",
 		BootProfile_TotalBootMs(), InputPending ? "true" : "false")
 	; A click retained during boot waits for ready input too; the boot releases it

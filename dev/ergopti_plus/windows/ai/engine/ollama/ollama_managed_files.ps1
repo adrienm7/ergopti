@@ -52,7 +52,7 @@ function Initialize-OllamaManagedNative {
 		throw 'Managed Ollama files require native Windows.'
 	}
 	if ('Ergopti.Ollama.ManagedNative' -as [type]) { return }
-	# Built at build time from windows/native/script_assemblies (never compiled here).
+	# Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
 	[void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_ollama_managed_native.dll'))
 	# Loaded by strong name: the type compiler cmdlet counts toward the
 	# antivirus surface of the exe (tools/ci/windows-exe-av-surface.json).

@@ -17,7 +17,7 @@
 ---     `{"en", "fr"}` took over — so the language menu offered 2 locales out of
 ---     the 21 that ship. Nothing failed; the menu just quietly had two rows.
 ---
----   * modules/keystats/sqlite_writer.lua walked `../../../` for
+---   * metrics/engine/journal/sqlite_writer.lua walked `../../../` for
 ---     `_shared/metrics/data/db/schema.sql`. Two levels too high, with a bare relative
 ---     path as the fallback — which made schema loading depend on the process's
 ---     CURRENT DIRECTORY rather than on where the driver is installed.
@@ -239,7 +239,7 @@ function M.extension_roots()
 		roots[#roots + 1] = shared .. "/../extensions"
 	end
 	-- Resolve lazily: the layout registry itself imports Paths at module load.
-	local LayoutRegistry = require("modules.keymap.layout_registry")
+	local LayoutRegistry = require("layouts.engine.registry.registry")
 	-- The installed-layouts record may have been written by another build or
 	-- cut short by a crash or a sync tool. Its layouts' packs are then missing
 	-- from this load, reported, while the bundled and the user's packs still

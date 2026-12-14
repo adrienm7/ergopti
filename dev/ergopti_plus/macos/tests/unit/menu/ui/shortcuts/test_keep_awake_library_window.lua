@@ -25,8 +25,8 @@ local STUBBED = {
 	"core.ui.adapters.file_panel",
 	"core.fs.adapters.file_system",
 	"core.i18n.engine.i18n",
-	"modules.shortcuts.actions.auto_click",
-	"modules.shortcuts.actions.ocr_capture",
+	"shortcuts.engine.actions.auto_click",
+	"shortcuts.engine.actions.ocr_capture",
 	"platform.system.screen_text_ports",
 }
 
@@ -91,12 +91,12 @@ local function open_window()
 		problems = function() return {} end,
 		clicks = function() return 0 end,
 	})
-	package.loaded["modules.shortcuts.actions.auto_click"] = {
+	package.loaded["shortcuts.engine.actions.auto_click"] = {
 		library = function() return library end,
 		vision = function() error("the region capture needs no vision worker") end,
 	}
 	-- The fake region capture: screencapture -i wrote a PNG the user drew.
-	package.loaded["modules.shortcuts.actions.ocr_capture"] = {
+	package.loaded["shortcuts.engine.actions.ocr_capture"] = {
 		select_region = function(callback)
 			world.capture_count = world.capture_count + 1
 			local path = "/tmp/capture-" .. world.capture_count .. ".png"

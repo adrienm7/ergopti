@@ -213,19 +213,19 @@ function M.boot(opts)
 		is_pending = function() return fixture.terminal_pending == true end,
 	}
 	for _, module_name in ipairs({
-		"gestures.ui.menu.gestures", "ui.menu.menu_shortcuts", "ui.menu.menu_keyboard_layout",
-		"hotstrings.ui.menu.hotstrings", "ui.menu.menu_metrics", "ui.menu.menu_tap_holds",
+		"gestures.ui.menu.gestures", "shortcuts.ui.menu.shortcuts", "layouts.ui.menu.keyboard_layout",
+		"hotstrings.ui.menu.hotstrings", "metrics.ui.menu.metrics", "tap_hold.ui.menu_tap_holds",
 		"apps.ui.menu.apps", "ui.menu.menu_about",
 	}) do
 		package.loaded[module_name] = {}
 	end
 	package.loaded["ai.ui.menu"] = { create = function() return {} end }
-	package.loaded["infra.personal_shortcuts"] = { load = noop }
+	package.loaded["shortcuts.engine.personal_shortcuts"] = { load = noop }
 	package.loaded["hotstrings.engine.dynamic"] = {}
 	package.loaded["gestures.engine"] = {
 		SINGLE_SLOTS = { "swipe_left" }, DEFAULT_GESTURES = { swipe_left = "none" },
 	}
-	package.loaded["modules.keystats.text_cipher"] = { set_enabled = function() return true end }
+	package.loaded["metrics.engine.privacy.text_cipher"] = { set_enabled = function() return true end }
 
 	local identity = function() return true end
 	package.loaded["ai.engine"] = {
@@ -235,7 +235,7 @@ function M.boot(opts)
 		set_llm_model_ollama = identity,
 		set_llm_model_mlx = identity,
 	}
-	package.loaded["modules.keystats"] = {
+	package.loaded["metrics.engine"] = {
 		set_options = noop,
 		set_disabled_apps = noop,
 		is_running = function() return false end,
@@ -245,7 +245,7 @@ function M.boot(opts)
 		end,
 		stop = function() return true end,
 	}
-	package.loaded["modules.shortcuts"] = {
+	package.loaded["shortcuts.engine"] = {
 		DEFAULT_STATE = { script_control_shortcuts = clone(state.script_control_shortcuts) },
 		is_paused = function() return false end,
 		set_on_pause_change = noop,

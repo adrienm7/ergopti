@@ -837,6 +837,164 @@ helpers.describe("tray indicator: lazy submenus and in-place rows", function()
 	end)
 end)
 
+--- The indicator with a recording backend, a stand-in for libdbusmenu that
+--- exports a row once it is in a menu (parser.c), and a logger keeping errors.
+--- @param dbusmenu table|false|nil Replaces the stand-in: false is a machine
+---   without the library, nil leaves it to the module to load.
+--- @return table indicator, table log, table errors
+local function with_images(dbusmenu)
+	local errors = {}
+	local logger = helpers.make_logger_stub()
+	logger.error = function(_, format, ...) errors[#errors + 1] = string.format(format, ...) end
+	local ind = helpers.load_module_with_dependency("tray.adapters.appindicator", "core.logger.engine.shim", logger)
+	local binding, log = fake_binding()
+	if dbusmenu == nil then
+		binding.dbusmenu = {
+			gtk = { dbusmenu_gtk_parse_get_cached_item = function(widget)
+				if not widget.parent then return nil end
+				widget.exported = widget.exported or { properties = {} }
+				return widget.exported
+			end },
+			glib = {
+				dbusmenu_menuitem_property_set_byte_array = function(item, property, value, length)
+					item.properties[property] = value:sub(1, length)
+					return 1
+				end,
+				dbusmenu_menuitem_property_remove = function(item, property) item.properties[property] = nil end,
+			},
+		}
+	elseif dbusmenu ~= "load" then
+		binding.dbusmenu = dbusmenu
+	end
+	ind._set_binding_for_test(binding)
+	return ind, log, errors
+end
+
+--- Writes a small PNG-signed file and returns its path and bytes.
+--- @param tail string Distinguishes two images.
+--- @return string path, string bytes
+local function png_file(tail)
+	local path = os.tmpname()
+	local bytes = "\137PNG\r\n\26\n" .. tail
+	local handle = assert(io.open(path, "wb"))
+	handle:write(bytes)
+	handle:close()
+	return path, bytes
+end
+
+--- The icon-data a row's exported item carries, nil when none.
+--- @param log table
+--- @param label string
+--- @return string|nil
+local function icon_data(log, label)
+	local row = assert(widget_named(log, label), "no row " .. label)
+	return row.exported and row.exported.properties["icon-data"]
+end
+
+helpers.describe("tray indicator: row images (linux-menu-icons)", function()
+
+	helpers.it("draws a row's PNG as its dbusmenu icon-data, a check row keeping its tick", function()
+		-- The Applications rows and the language flags drew nothing on Linux:
+		-- the tray built label and check items only.
+		local ind, log = with_images()
+		local path, bytes = png_file("app")
+		ind.create("id", "icon", "title")
+		ind.set_menu({
+			{ title = "App", image = path, fn = function() end },
+			{ title = "Français (fr)", checked = true, image = path, fn = function() end },
+			{ title = "Plain", fn = function() end },
+		})
+		helpers.assert_eq(icon_data(log, "App"), bytes, "the PNG bytes are the row's icon-data")
+		helpers.assert_eq(icon_data(log, "Français (fr)"), bytes, "a check row carries its image")
+		helpers.assert_eq(widget_named(log, "Français (fr)").kind, "check", "and stays a check item")
+		helpers.assert_eq(widget_named(log, "Français (fr)").active, 1, "ticked")
+		helpers.assert_nil(icon_data(log, "Plain"), "a row without an image has none")
+		ind.destroy(); ind._set_binding_for_test(nil)
+		os.remove(path)
+	end)
+
+	helpers.it("gives a submenu row its image when the submenu is opened", function()
+		local ind, log = with_images()
+		local path, bytes = png_file("flag")
+		ind.create("id", "icon", "title")
+		ind.set_menu({ { title = "Language", menu = { { title = "English (en)", image = path, fn = function() end } } } })
+		helpers.assert_nil(widget_named(log, "English (en)"), "not built before it is opened")
+		open(log, "Language")
+		helpers.assert_eq(icon_data(log, "English (en)"), bytes)
+		ind.destroy(); ind._set_binding_for_test(nil)
+		os.remove(path)
+	end)
+
+	helpers.it("changes or removes an image in place, on the same row", function()
+		local ind, log = with_images()
+		local first, first_bytes = png_file("one")
+		local second, second_bytes = png_file("two")
+		ind.create("id", "icon", "title")
+		ind.set_menu({ { title = "Row", image = first, fn = function() end } })
+		local row = widget_named(log, "Row")
+		helpers.assert_eq(icon_data(log, "Row"), first_bytes)
+		ind.set_menu({ { title = "Row", image = second, fn = function() end } })
+		helpers.assert_true(widget_named(log, "Row") == row, "patched in place")
+		helpers.assert_eq(icon_data(log, "Row"), second_bytes)
+		ind.set_menu({ { title = "Row", fn = function() end } })
+		helpers.assert_nil(icon_data(log, "Row"), "an image taken away leaves the row without one")
+		ind.destroy(); ind._set_binding_for_test(nil)
+		os.remove(first); os.remove(second)
+	end)
+
+	helpers.it("logs an image that cannot be read once, and still shows its row", function()
+		local ind, log, errors = with_images()
+		local missing = os.tmpname()
+		os.remove(missing)
+		local not_png = os.tmpname()
+		local handle = assert(io.open(not_png, "wb")); handle:write("GIF89a"); handle:close()
+		ind.create("id", "icon", "title")
+		local function tree(suffix)
+			return {
+				{ title = "Missing" .. suffix, image = missing, fn = function() end },
+				{ title = "Not a PNG" .. suffix, image = not_png, fn = function() end },
+			}
+		end
+		ind.set_menu(tree(""))
+		ind.set_menu(tree(" again"))
+		for _, label in ipairs({ "Missing again", "Not a PNG again" }) do
+			helpers.assert_true(widget_named(log, label).shown, label .. " is still shown")
+			helpers.assert_nil(icon_data(log, label), label .. " has no image")
+		end
+		helpers.assert_eq(#errors, 2, "one line per unreadable file, not one per rebuild: " .. table.concat(errors, " | "))
+		helpers.assert_true(errors[1]:find(missing, 1, true) ~= nil, "the line names the file")
+		helpers.assert_true(errors[2]:find("not a PNG", 1, true) ~= nil, "and why")
+		ind.destroy(); ind._set_binding_for_test(nil)
+		os.remove(not_png)
+	end)
+
+	helpers.it("logs a machine without libdbusmenu once, and still shows the rows", function()
+		local ind, log, errors = with_images("load")
+		local binding = ind._set_binding_for_test(nil)
+		binding.ffi.cdef = function() end
+		binding.ffi.load = function(name) error("cannot open " .. name) end
+		ind._set_binding_for_test(binding)
+		local path = png_file("x")
+		ind.create("id", "icon", "title")
+		ind.set_menu({ { title = "A", image = path, fn = function() end }, { title = "B", image = path, fn = function() end } })
+		helpers.assert_true(widget_named(log, "A").shown and widget_named(log, "B").shown, "the rows are shown")
+		helpers.assert_eq(#errors, 1, "said once: " .. table.concat(errors, " | "))
+		helpers.assert_true(errors[1]:find("libdbusmenu", 1, true) ~= nil, "naming the library")
+		ind.destroy(); ind._set_binding_for_test(nil)
+		os.remove(path)
+	end)
+
+	helpers.it("logs an image that is not a path instead of dropping it silently", function()
+		local ind, log, errors = with_images()
+		ind.create("id", "icon", "title")
+		ind.set_menu({ { title = "Odd", image = { native = true }, fn = function() end } })
+		helpers.assert_true(widget_named(log, "Odd").shown)
+		helpers.assert_nil(icon_data(log, "Odd"))
+		helpers.assert_eq(#errors, 1)
+		ind.destroy(); ind._set_binding_for_test(nil)
+	end)
+end)
+
 helpers.describe("tray-disabled-admission: protocol activation", function()
 	for _, nested in ipairs({ false, true }) do
 		helpers.it("tray-disabled-admission: native activation cannot dispatch disabled scope nested=" .. tostring(nested), function()
@@ -1038,6 +1196,7 @@ helpers.describe("tray indicator: dbusmenu toggle export (tray-radio-export)", f
 			local data = EmulationRows.choice_rows({ t = function(key) return key end,
 				settings = { id = current ~= "none" and current or nil, recents = recents },
 				snapshot = { index = index },
+				fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared),
 				choose = function(choice)
 					current = choice
 					recents = require("layouts.engine.emulation.recents").after(recents, choice)

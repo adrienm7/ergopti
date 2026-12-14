@@ -238,7 +238,7 @@ global CapsWordEnabled := False
 global _HardwareCapsLockOn := KS_CapsLockToggleState()
 global LayerEnabled := False
 global TapHold := Map("keys", Map())
-; Read in FIRST position by a parse-time #HotIf (platform/remap/altgr.ahk), which
+; Read in FIRST position by a parse-time #HotIf (keyboard/engine/keys/altgr.ahk), which
 ; can be evaluated during Bundle_Init's message-pumping RunWait — long before
 ; hotstrings/engine/matcher/engine.ahk's include position. Seed it here so that #HotIf
 ; short-circuits to false instead of throwing; HotstringEngineInit() resolves the
@@ -337,7 +337,7 @@ BootProfile_Stamp("UIA include initialised")
 ; TakeNote to tell the Windows 11 Notepad tabs apart. If you want to trim boot
 ; time / memory, you can delete ``vendor\UIA.ahk``: WrapTextIfSelected falls
 ; back to a plain SendNewResult via ``isSet(UIA)`` at the call site (see
-; modules/keymap/layout.ahk), and TakeNote binds a note to a whole Notepad window.
+; layouts/engine/layout.ahk), and TakeNote binds a note to a whole Notepad window.
 ; AHK v2 resolves #Include at parse time, so there is no true runtime lazy-load.
 
 ; The global error net itself is armed far above, before Bundle_Init()'s
@@ -387,7 +387,7 @@ SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click 
 #Include diagnostics/engine/reports/issue_report.ahk
 #Include diagnostics/engine/reports/error_policy.ahk
 #Include diagnostics/engine/reports/error_report.ahk
-#Include infra/hotpath_profiler.ahk
+#Include metrics/engine/perf/hotpath_profiler.ahk
 #Include core/logger/engine/perf_budget.ahk
 #Include settings/engine/registry.ahk
 #Include core/lifecycle/engine/app_state.ahk
@@ -395,7 +395,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 
 ; The chord notation the HotkeyRegistrar adapter parses with, loaded before the
 ; adapters block that consumes it
-#Include infra/chord.ahk
+#Include keyboard/engine/layers/chord.ahk
 
 ; Port adapters — thin OS wrappers that isolate every DllCall, Send*, and
 ; WinGet* from the domain modules. Loaded before any infra/ or module/ file
@@ -412,10 +412,10 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include core/process/adapters/uia_worker.ahk
 #Include platform/input/hotkey_registrar.ahk
 #Include ../_shared/shortcuts/data/star_slot.ahk
-#Include infra/star_slot.ahk
+#Include keyboard/engine/star_slot.ahk
 #Include platform/system/notifier.ahk
 #Include platform/system/accessibility.ahk
-#Include modules/shortcuts/text_target.ahk
+#Include shortcuts/engine/text_target.ahk
 #Include platform/system/vision/screen_vision.ahk
 #Include platform/system/vision/region_select.ahk
 #Include core/ui/engine/font_scale.ahk
@@ -429,7 +429,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include core/process/adapters/lifecycle.ahk
 #Include platform/input/key_state.ahk
 #Include platform/input/keyboard_hook_guard.ahk
-#Include adapters/keyboard_layout_switch.ahk
+#Include layouts/adapters/keyboard_layout_switch.ahk
 #Include apps/adapters/launcher.ahk
 #Include core/network/adapters/info.ahk
 #Include platform/input/keyboard_hook.ahk
@@ -438,7 +438,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include core/ui/adapters/terminal_output_custody.ahk
 #Include core/ui/adapters/terminal_output_sendinput.ahk
 #Include ai/adapters/automation.ahk
-#Include adapters/mouse_control.ahk
+#Include shortcuts/adapters/mouse_control.ahk
 #Include platform/focus/window_manager.ahk
 #Include platform/system/control.ahk
 #Include core/ui/adapters/graphics_renderer.ahk
@@ -446,7 +446,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include core/ui/adapters/tooltip_renderer.ahk
 #Include core/process/adapters/shell_runner.ahk
 #Include ../_shared/shortcuts/data/actions/brightness.ahk
-#Include adapters/screen_brightness.ahk
+#Include shortcuts/adapters/screen_brightness.ahk
 #Include diagnostics/adapters/crash_report_worker.ahk
 #Include hotstrings/engine/expander/uia_selection_worker.ahk
 BootProfile_Stamp("Adapters initialised")
@@ -466,8 +466,8 @@ if UIASW_IsWorkerInvocation()
 ; ParseTomlFile (above); consumed by the reassign-at-boot loaders below.
 #Include core/timing/engine/config.ahk
 #Include core/timing/engine/reload_timing.ahk
-#Include modules/keymap/layout/layout_ergopti.ahk
-#Include modules/keymap/layout/accented_shortcuts.ahk
+#Include layouts/engine/registry/ergopti.ahk
+#Include layouts/engine/accented_shortcuts.ahk
 
 ; Active-app cache must come before hotstring_engine.ahk because both
 ; ``HotstringHandler`` and ``MicrosoftApps``.
@@ -475,12 +475,12 @@ if UIASW_IsWorkerInvocation()
 #Include core/network/engine/external_url_policy.ahk
 #Include core/text/engine/utils.ahk
 #Include hotstrings/engine/text_case.ahk
-#Include infra/wrap_pair.ahk
-#Include infra/open_target.ahk
+#Include keyboard/engine/wrap_pair.ahk
+#Include shortcuts/engine/open_target.ahk
 #Include settings/engine/send_input_parameter.ahk
 #Include core/ui/ui/spotlight/init.ahk
-#Include infra/nav_layer_helpers.ahk
-#Include infra/capsword_state.ahk
+#Include keyboard/engine/layers/nav_layer_helpers.ahk
+#Include keyboard/engine/capsword_state.ahk
 
 ; Core hotstring engine (send primitives, hotstring builders, text helpers)
 ; and TOML reader helpers (UnescapeTomlString, LoadHotstringsSection,
@@ -489,7 +489,7 @@ if UIASW_IsWorkerInvocation()
 #Include hotstrings/engine/matcher/engine.ahk
 ; The AltGr family HotstringEngineInit decides at boot and that then follows
 ; the foreground window's layout (AltGrFamilyStartFollowing, below).
-#Include infra/altgr_family.ahk
+#Include keyboard/engine/keys/altgr_family.ahk
 #Include hotstrings/engine/matcher/engine_main.ahk
 #Include hotstrings/engine/matcher/buffer_effects.ahk
 #Include hotstrings/engine/matcher/live_toggle.ahk
@@ -518,18 +518,18 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 ; Features / feature-IO functions are available before any #HotIf expression is
 ; evaluated. Re-listing them here would cause AHK to complain about the same
 ; script being included twice.
-#Include infra/first_boot.ahk
+#Include onboarding/engine/first_boot.ahk
 #Include ../_shared/settings/data/outdated.ahk
-#Include platform/remap/tap_hold_loader.ahk
-#Include platform/remap/tap_hold_writer.ahk
+#Include tap_hold/engine/loader.ahk
+#Include tap_hold/engine/writer.ahk
 ; Tap-hold timing constants must load HERE, before core/lifecycle/engine/boot.ahk calls
 ; TapHoldsLoadTimings(): AHK v2 executes a file's top-level `global X := sentinel`
 ; assignments at its #Include position, so if constants.ahk loaded at its natural
-; spot (inside platform/remap.ahk, far below boot.ahk) the sentinel 0s would
+; spot (inside keyboard/adapters/remap.ahk, far below boot.ahk) the sentinel 0s would
 ; re-clobber the registry values boot.ahk just loaded. #Include dedupes by path,
-; so the later include via platform/remap.ahk is a no-op (mirrors the
+; so the later include via keyboard/adapters/remap.ahk is a no-op (mirrors the
 ; DYN_HOTSTRINGS_DEFAULT_DELAY early-layer precedent).
-#Include platform/remap/constants.ahk
+#Include keyboard/engine/keys/constants.ahk
 #Include core/lifecycle/engine/master_gates.ahk
 #Include menu/engine/manifest_descriptions.ahk
 #Include menu/engine/dispatcher.ahk
@@ -539,7 +539,7 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include ai/engine/defaults.ahk
 #Include modules/updater.ahk
 #Include core/lifecycle/engine/shutdown/uninstall.ahk
-#Include infra/start_at_login.ahk
+#Include onboarding/engine/start_at_login.ahk
 #Include ui/changelog/init.ahk
 #Include diagnostics/ui/healthcheck/init.ahk
 #Include diagnostics/engine/field_run/input_probe.ahk
@@ -553,9 +553,9 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include tray/adapters/menu_font.ahk
 #Include settings/engine/program_parameter.ahk
 #Include core/process/adapters/program_providers.ahk
-#Include infra/program_actions.ahk
-#Include infra/user_actions.ahk
-#Include infra/sticky_modifiers.ahk
+#Include shortcuts/engine/program_actions.ahk
+#Include shortcuts/engine/user_actions.ahk
+#Include keyboard/engine/layers/sticky_modifiers.ahk
 ; i18n layer — must come after toml_loader.ahk (TOML_BatchWrite), logger.ahk, and json.ahk.
 ; locale.ahk (string loading + t()) precedes i18n.ahk (locale management), which calls into it.
 #Include core/i18n/engine/locale.ahk
@@ -563,13 +563,12 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include _generated/action_catalogue.ahk
 #Include _generated/locale_table.ahk
 #Include core/i18n/engine/i18n.ahk
-#Include ui/onboarding/init.ahk
+#Include onboarding/ui/init.ahk
 BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/config.ahk
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
-#Include ai/ui/prompt_editor/init.ahk
-#Include infra/wrap_symbols_config.ahk
+#Include keyboard/engine/wrap_symbols_config.ahk
 #Include _generated/window_titles.ahk
 #Include core/ui/engine/native_dialogs.ahk
 #Include core/ui/engine/style.ahk
@@ -583,29 +582,30 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/cache.ahk
 #Include hotstrings/ui/personal_toml_editor.ahk
 #Include hotstrings/ui/personal_toml_editor_webview.ahk
-#Include modules/keymap/layout/layout_altgr.ahk
+#Include layouts/engine/registry/altgr.ahk
 #Include ../_shared/settings/data/features/number_row_policy.ahk
 #Include ../_shared/settings/data/features/layout_rows_policy.ahk
 #Include ../_shared/settings/data/features/caps_word_auto_off_policy.ahk
 #Include ../_shared/settings/data/features/pause_switch_policy.ahk
-#Include modules/keymap/layout/layout_shift_caps.ahk
-#Include modules/keymap/layout/digit_row_bindings.ahk
-#Include modules/keymap/layout/number_row_send.ahk
+#Include layouts/engine/registry/shift_caps.ahk
+#Include layouts/engine/registry/emulation_hotkeys.ahk
+#Include layouts/engine/digit_row_bindings.ahk
+#Include layouts/engine/emulation/number_row_send.ahk
 ; .keylayout reading (registry layout emulation and the Ergopti tables):
 ; definitions only. The hotkeys are registered by KeylayoutEmulation_Boot below
-; and the Ergopti tables are read by modules/keymap/layout.ahk.
-#Include modules/keymap/keylayout/keylayout_parser.ahk
-#Include modules/keymap/keylayout/keylayout_tables.ahk
-#Include modules/keymap/keylayout/keylayout_emulation.ahk
-#Include modules/keymap/keylayout/source_emulation.ahk
-#Include modules/keymap/keylayout/layout_registry.ahk
-#Include modules/keymap/keylayout/layout_catalogue.ahk
-#Include modules/keymap/keylayout/layout_extension.ahk
+; and the Ergopti tables are read by layouts/engine/layout.ahk.
+#Include layouts/engine/keylayout/parser.ahk
+#Include layouts/engine/keylayout/tables.ahk
+#Include layouts/engine/keylayout/emulation.ahk
+#Include layouts/engine/keylayout/source_emulation.ahk
+#Include layouts/engine/keylayout/registry.ahk
+#Include layouts/engine/keylayout/catalogue.ahk
+#Include layouts/engine/keylayout/extension.ahk
 #Include apps/engine/picker.ahk
 #Include settings/engine/shortcuts.ahk
-#Include infra/metrics/metrics_shortcuts.ahk
-#Include infra/metrics/metrics_filters.ahk
-#Include ui/wpm/init.ahk
+#Include metrics/engine/shortcuts.ahk
+#Include metrics/engine/filters.ahk
+#Include metrics/ui/wpm/init.ahk
 #Include core/fs/engine/sqlite3.ahk
 #Include vendor/ComVar.ahk
 #Include vendor/Promise.ahk
@@ -616,21 +616,21 @@ BootProfile_Stamp("WebView and metrics UI state initialised")
 #Include ui/download_window/session.ahk
 #Include ui/download_window/init.ahk
 #Include diagnostics/ui/console_window.ahk
-#Include modules/keystats/keystats_app_categories.ahk
-#Include modules/keystats/keystats.ahk
-#Include modules/keystats/keystats_hotstring_log.ahk
-#Include modules/keystats/keystats_walker.ahk
-#Include modules/keystats/keystats_hook.ahk
-#Include modules/keystats/keystats_watchers.ahk
-#Include modules/keystats/keystats_mouse.ahk
-#Include modules/keystats/keystats_sensors.ahk
-#Include modules/keystats/keystats_ergonomics.ahk
-#Include modules/keystats/keystats_window_topology.ahk
-#Include modules/keystats/keystats_av_state.ahk
-#Include modules/keystats/keystats_network.ahk
-#Include modules/keystats/keystats_clipboard.ahk
-#Include modules/keystats/keystats_roi_prune.ahk
-#Include modules/keystats/keystats_trigger_roi.ahk
+#Include metrics/engine/apps/categories.ahk
+#Include metrics/engine/keystats.ahk
+#Include metrics/engine/journal/hotstring_log.ahk
+#Include metrics/engine/walker/walker.ahk
+#Include metrics/engine/capture/hook.ahk
+#Include metrics/engine/system/watchers.ahk
+#Include metrics/engine/capture/mouse.ahk
+#Include metrics/engine/capture/sensors.ahk
+#Include metrics/engine/ergonomics.ahk
+#Include metrics/engine/system/window_topology.ahk
+#Include metrics/engine/capture/av_state.ahk
+#Include metrics/engine/system/network.ahk
+#Include metrics/engine/capture/clipboard.ahk
+#Include metrics/engine/privacy/roi_prune.ahk
+#Include metrics/engine/privacy/trigger_roi.ahk
 
 ; Bundled extension shortcut menus — each defines BuildExtMenu_<id>().
 ; ``*i`` keeps the driver runnable if an extension is removed without
@@ -641,10 +641,10 @@ BootProfile_Stamp("WebView and metrics UI state initialised")
 ; BuildExtMenu_ergopti_demo() was never defined and the extensions submenu never
 ; rendered.
 #Include *i ..\extensions\ergopti-demo\shortcuts\menu.ahk
-#Include modules/keystats/keystats_reader.ahk
-#Include modules/keystats/keystats_prefetch.ahk
-#Include modules/keystats/keystats_webview.ahk
-#Include modules/keystats/keystats_ui.ahk
+#Include metrics/engine/reader/reader.ahk
+#Include metrics/engine/journal/prefetch.ahk
+#Include metrics/engine/view/webview.ahk
+#Include metrics/engine/view/ui.ahk
 BootProfile_Stamp("Keystats modules initialised")
 
 ; A detached prefetch worker shares these projection modules but must never run
@@ -664,58 +664,29 @@ if KLPF_IsWorkerInvocation()
 #Include apps/bundled_apps.ahk
 if BundledApp_IsInvocation()
 	BundledApp_Main(_SharedDir)
-; The elevated keyboard layout DLL registration (ui/layout_manager/kbd_register.ahk
+; The elevated keyboard layout DLL registration (layouts/ui/layout_manager/kbd_register.ahk
 ; in a source run) reuses this executable too, and exits from there.
-#Include ui/layout_manager/kbd_register_core.ahk
+#Include layouts/ui/layout_manager/kbd_register_core.ahk
 if KbdRegister_IsInvocation()
 	KbdRegister_Main()
 KLPF_InitializeCleanup()
 
-#Include _generated/prompt_builder.ahk
-#Include ai/engine/api/common.ahk
-#Include ai/engine/api/token_crypto.ahk
-#Include ai/engine/api/ollama.ahk
-#Include ai/engine/prediction/rewrite.ahk
-#Include ai/engine/api/parser.ahk
-#Include ai/engine/api/remote_formats.ahk
-#Include ..\_shared\ai\data\local_server_auth.ahk
-#Include ..\_shared\ai\data\api_url_template.ahk
-#Include ..\_shared\ai\data\model_capabilities.ahk
-#Include ..\_shared\ai\data\thinking_off.ahk
-#Include ..\_shared\ai\data\local_server_fingerprint.ahk
-#Include ..\_shared\ai\data\local_server_discovery.ahk
-#Include ..\_shared\ai\data\local_server_ports.ahk
-#Include ..\_shared\ai\data\local_server_menu.ahk
-#Include ai/engine/local_servers/models.ahk
-#Include ai/engine/local_servers/port_scan.ahk
-#Include ai/engine/local_servers/local_servers.ahk
-#Include ai/engine/api/remote.ahk
-#Include ai/engine/settings/models.ahk
-; LLM_GetSharedPath is now available — load the cross-platform defaults before
-; prediction_engine.ahk and menu_llm.ahk initialise their state maps.
-LLM_Defaults_Load()
-BootProfile_Stamp("LLM defaults loaded")
-#Include _generated/llm_profiles_data.ahk
-#Include ai/engine/settings/profiles.ahk
-#Include ai/engine/api/option_validation.ahk
-#Include ai/engine/prediction/prompt_action.ahk
-#Include ai/engine/prediction/tone.ahk
-#Include ai/engine/prediction/tone_action.ahk
-#Include ai/engine/prediction/vision.ahk
-#Include ai/engine/prediction/vision_action.ahk
-#Include ai/engine/prediction/translate.ahk
-#Include ai/engine/prediction/translate_action.ahk
-#Include ai/engine/agent/agent.ahk
-#Include ai/engine/agent/connectors.ahk
-#Include ai/engine/agent/action.ahk
-#Include ai/engine/prediction/engine.ahk
-#Include ai/engine/bridge.ahk
+; The download progress window the updater shares with the Ollama installer.
 #Include ai/engine/ollama/webview.ahk
-#Include ai/engine/ollama/install_files_port.ahk
-#Include ai/engine/ollama/deps_checker.ahk
-#Include core/ui/ui/tooltip/tooltip_llm.ahk
-#Include ai/ui/menu/_index.ahk
-#Include ai/ui/model_browser/init.ahk
+; The AI action catalogue the gestures and the picker read: ai/catalogue.ahk.
+#Include ai/catalogue.ahk
+; Which AI graph the next start parses, and the off variant's menu snapshot.
+#Include ai/off_variant.ahk
+; The AI runtime (providers, prediction, agent, IA menu): ai/graph.ahk, unless
+; the boot selected the variant without it (ai/off_variant.ahk): the directory
+; include then reads ai\graph.ahk from _generated\ai_off, a forwarder to
+; ai/graph_off.ahk. An absent folder is skipped. The compiled exe keeps the
+; full graph; its AI-off build is a second exe.
+;@Ahk2Exe-IgnoreBegin
+#Include *i %A_ScriptDir%\_generated\ai_off
+;@Ahk2Exe-IgnoreEnd
+#Include ai\graph.ahk
+#Include %A_ScriptDir%
 ; Closes the include graph: every module's top-level initialiser has now run.
 BootProfile_Stamp("Module includes initialised")
 
@@ -739,6 +710,7 @@ BootProfile_Stamp("Module includes initialised")
 #Include core/lifecycle/engine/dev_source.ahk
 #Include diagnostics/engine/field_run/field_run.ahk
 #Include core/lifecycle/engine/boot.ahk
+#Include core/lifecycle/engine/boot_hotkey_window.ahk
 BootProfile_Stamp("Paths and shared configuration loaded")
 #Include settings/engine/preferences/feature_state.ahk
 ; Settle parse-time personal includes before any process reveals the tray icon.
@@ -1237,6 +1209,9 @@ _PersonalShortcutsPublishFile(Path, Content, WriterFn := 0, ReplaceFn := 0,
 #Include *i %LocalAppData%\Ergopti\_generated\personal_shortcuts.ahk
 #Include %A_ScriptDir%
 #InputLevel 0
+; Every personal shortcut has registered by now: a saved switch no name claims
+; is unused from here on, for the configuration cleanup as for this boot.
+PersonalShortcutsInventorySeal(Features)
 ; Capture configuration intent once before deriving the effective runtime.
 BootProfile_StageBegin("feature gates")
 _GateCountsBefore := DiagSnapshot_CountFeatures(Features)
@@ -1248,7 +1223,7 @@ BootProfile_StageEnd("feature gates", Format("{1}/{2} feature switch(es) enabled
 	_GateCountsAfter["enabled"], _GateCountsAfter["total"],
 	_GateCountsBefore["enabled"] - _GateCountsAfter["enabled"]))
 
-#Include modules/take_note.ahk
+#Include shortcuts/engine/take_note.ahk
 ; The touchpad registry table and its one owner (backup, write, restore).
 ; Functions only: the first-run wizard above already calls them.
 #Include _generated/touchpad_registry.ahk
@@ -1291,9 +1266,9 @@ _LangMenuRef := ""
 _LangMenuBuildPending := false
 LANG_MENU_DEFER_MS := 120  ; short post-ready delay for the language-submenu populate
 MENU_BUILD_DEFER_MS := 16  ; offer optional configuration maintenance after ready
-#Include infra/tap_keys.ahk
+#Include keyboard/engine/tap_keys.ahk
 TapKeysReadConfig(_IniCache)
-#Include infra/key_combinations.ahk
+#Include keyboard/engine/keys/combinations.ahk
 KeyCombinationsReadConfig(_IniCache)
 TapHoldLoneTapReadConfig(_IniCache)
 TapHoldOneShotTimeoutReadConfig(_IniCache)
@@ -1367,24 +1342,8 @@ if MetricsShortcuts.enabled {
 			ExitApp(1)
 		}
 		; HookDispatcher is already started unconditionally above.
-		KL_Hook_Start()
-		BootProfile_Step("metrics", "keyboard capture")
-		KL_Watchers_Start()
-		BootProfile_Step("metrics", "session watchers")
-		KL_Mouse_Start()
-		BootProfile_Step("metrics", "mouse")
-		KL_Sensors_Start()
-		BootProfile_Step("metrics", "sensors")
-		KL_Topo_Start()
-		BootProfile_Step("metrics", "window topology")
-		KL_AV_Start()
-		BootProfile_Step("metrics", "audio and video")
-		KL_Net_Start()
-		BootProfile_Step("metrics", "network")
-		KL_Clip_Start()
-		BootProfile_Step("metrics", "clipboard")
-		KL_Roi_Start()
-		BootProfile_Step("metrics", "regions of interest")
+		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
+			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
 }
 
 BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
@@ -1402,27 +1361,31 @@ BootProfile_Mark("Metrics/keystats started")
 
 
 
-#Include ui/action_picker/init.ahk
-#Include ui/action_picker_webview.ahk
+#Include shortcuts/ui/action_picker/init.ahk
+#Include shortcuts/ui/action_picker_webview.ahk
 #Include settings/ui/paths_editor/init.ahk
-#Include ui/layout_manager/init.ahk
-#Include ui/layout_manager/editor_window.ahk
-#Include ui/layout_manager/composer.ahk
-#Include ui/layout_manager/composer_check.ahk
-#Include ui/layout_manager/source_store.ahk
+#Include layouts/ui/layout_manager/init.ahk
+#Include layouts/ui/layout_manager/editor_window.ahk
+#Include layouts/ui/layout_manager/composer.ahk
+#Include layouts/ui/layout_manager/composer_check.ahk
+#Include layouts/ui/layout_manager/source_store.ahk
 #Include diagnostics/ui/field_check/network_check.ahk
 #Include core/ui/adapters/choice_question.ahk
 #Include diagnostics/ui/field_check/field_report.ahk
 #Include core/network/proxy_override.ahk
 #Include hotstrings/ui/personal_info_editor/init.ahk
 ; The physical slots a user saved in config.toml, and their delivery. The editor window is removed.
-#Include modules/shortcuts/physical_slots.ahk
-#Include modules/shortcuts/physical_delivery.ahk
+#Include shortcuts/engine/physical_slots.ahk
+#Include shortcuts/engine/physical_delivery.ahk
 
-#Include infra/suppressive_inputhook_ownership.ahk
+#Include keyboard/engine/suppressive_inputhook_ownership.ahk
 
-#Include infra/script_altgr_hotkeys.ahk
+#Include keyboard/engine/script_altgr_hotkeys.ahk
 BootProfile_StageBegin("layout and remaps")
+; Every dynamic hotkey of the stage is created suspended and the suspension
+; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,
+; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
+BootHotkeyWindowOpen()
 _RegisterScriptAltGrHotkeys()
 ; Update the original static slots in place: creating runtime variants would
 ; move the direct digits behind the static typing tap-hold roll variants.
@@ -1430,10 +1393,10 @@ DigitRow_RegisterBindings()
 ; The release of every key the emulation holds (« Touches de jeu »), before any
 ; other release hotkey of those keys: each held down gets its up.
 GameKeys_RegisterReleases()
-; Game mode and chat mode in a listed game (modules/keymap/keylayout/game_chat_mode.ahk):
+; Game mode and chat mode in a listed game (layouts/engine/keylayout/game_chat_mode.ahk):
 ; its key observer joins the HookDispatcher, its resync chord registers here.
 GameChatMode_Init()
-; Before modules/keymap/layout.ahk: AHK fires the earliest-created hotkey variant
+; Before layouts/engine/layout.ahk: AHK fires the earliest-created hotkey variant
 ; whose criterion holds, so the registry layout emulation must register first to
 ; own its keys over every Ergopti layer. A no-op when no registry layout is chosen.
 KeylayoutEmulation_Boot(_ConfigDir)
@@ -1451,12 +1414,12 @@ BootProfile_Mark("LAYOUT: registry emulation registered")
 ; The number-row tap keys first: AutoHotkey fires the earliest-created eligible
 ; #HotIf variant of a hotkey, and the digit-row emulation below binds the same
 ; three scancodes. Their assignments are read before a press can reach them.
-#Include modules/shortcuts/tap_keys.ahk
+#Include shortcuts/engine/tap_keys.ahk
 ; The key combinations: their slots are read before the pair hotkeys of
-; platform/remap.ahk can answer a press.
-#Include modules/keymap/layout.ahk
+; keyboard/adapters/remap.ahk can answer a press.
+#Include layouts/engine/layout.ahk
 BootProfile_Mark("LAYOUT: Ergopti layout registered")
-#Include modules/shortcuts.ahk
+#Include shortcuts/shortcuts.ahk
 ; After the layout: a slot's letter is the key that types it under the emulation,
 ; which RemappedList only knows from here. Before StarSlotStart: a Win slot on
 ; a remapped key joins the physical broker, which acquires its keys once.
@@ -1464,10 +1427,14 @@ KeyboardShortcutsBindAll()
 ; [shortcuts.caps_word], read before the first activation arms its listeners.
 CapsWordAutoOffReadConfig(_IniCache)
 BootProfile_Mark("LAYOUT: shortcut modules registered")
-#Include platform/remap.ahk
+#Include keyboard/adapters/remap.ahk
 BootProfile_Mark("LAYOUT: tap-holds and navigation registered")
 #Include hotstrings/hotstrings.ahk
+; Inside the window too: each of the broker's 36 variants created enabled after
+; it re-manifested every hotkey. Its admission does not read the window's own
+; suspension as a pause (StarSlotPaused).
 StarSlotStart()
+BootHotkeyWindowClose()
 ; The module now only DEFINES RegisterAllHotstrings(); invoke it here so the
 ; registration runs at the same boot point (and A_InputLevel) as before the
 ; in-process refactor. A_InputLevel is still 2 from the #InputLevel 2 above.
@@ -1484,10 +1451,12 @@ BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; process stuck on the AltGr layer for the first keystrokes (transient
 ; « AltGr bloqué »). See _ReleasePhantomModifiers in core/lifecycle/engine/lifecycle.ahk.
 _ReleasePhantomModifiers()
-; Every trigger registers before ready except the emoji and symbol sections (about
-; 1,600 rows, 400 ms): their sequence block is reserved at their inline
-; position, so the collision tie-break is unchanged, and their rows register in
-; slices of a few tens of ms once ready (HSE_DeferredRegistrationStart below). An
+; Every trigger registers before ready except the autocorrection (0.3-0.6 s;
+; maintainer decision of 12 December 2026: about a second without it after each
+; load) and the emoji and symbol sections (about 1,600 rows): their sequence
+; blocks are reserved at their inline positions, so the collision tie-break is
+; unchanged, and their rows register in slices of at most about 20 ms once ready
+; (HSE_DeferredRegistrationStart below). An
 ; earlier deferral ran them as one 1.5 s-late block that stalled the first typing
 ; burst; a slice holds the keyboard for at most its budget. The preview catalogue
 ; is built from the cache, complete, before ready.
@@ -1560,7 +1529,7 @@ PerfCount("config_migrate.registry_deep_compares", ConfigMigrateRegistryDeepComp
 PerfCounters_Flush()
 LoggerSuccess("ErgoptiPlus", "Driver fully initialised — ready.")
 _DriverBootTailPending := false
-; The emoji and symbol rows the hotstring stage queued at their boot rank.
+; The autocorrection, emoji and symbol rows the hotstring stage queued at their boot rank.
 HSE_DeferredRegistrationStart()
 ; The prefix watcher's trigger index feeds near-miss analytics and catalogue
 ; diagnostics, never expansion or the preview row, so it is built once ready
@@ -1799,12 +1768,12 @@ global _PENDING_KEYBOARD_HKL := 0
 ; test suite can exercise it without #including this whole entry point (which
 ; registers every hotkey at load). Single source of truth — defined once there,
 ; consumed here and by tests/meta/test_layout_quiescence.ahk.
-#Include modules/keymap/layout_poll_helper.ahk
+#Include layouts/engine/registry/poll_helper.ahk
 ; Sees a keyboard-layout registry change at once and runs the poll's capture.
-#Include modules/keymap/layout_registry_watch.ahk
+#Include layouts/engine/registry/watch.ahk
 ; Layout on pause / resume: run by the lifecycle owner "keyboard-layout".
-#Include modules/keymap/pause_layout_switch.ahk
-#Include modules/keymap/system_layout_install.ahk
+#Include layouts/engine/emulation/pause_layout_switch.ahk
+#Include layouts/engine/system_layout_install.ahk
 
 ; The layout poll's seams onto the reload lifecycle (see LayoutPollTick). Its
 ; reload reports a refused stage without the "save failed" notice, and it asks
@@ -1848,7 +1817,8 @@ CheckKeyboardLayoutChange() {
 				inputBusy, LayoutPollPort())
 }
 AltGrFamilyStartFollowing()
-SetTimer(CheckKeyboardLayoutChange, _LAYOUT_POLL_INTERVAL_MS)
+; A stall span: a slow poll is named by the keyboard hook stall alarm.
+SetTimer(HotPath_TimerSpan("Layout.Poll", CheckKeyboardLayoutChange), _LAYOUT_POLL_INTERVAL_MS)
 ; The poll stays the backstop; the watch captures a registry change at once.
 LayoutRegistryWatch_Start(CheckKeyboardLayoutChange)
 ; Windows removes a slow low-level hook in silence: reinstall it while idle.

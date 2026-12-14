@@ -38,11 +38,11 @@ local M = {}
 
 --- F13 (keycode 105) — Karabiner sentinel for the "right-command + Return"
 --- script-control slot. Emitted by Karabiner when the user fires the chord
---- while KE is active; consumed by modules/shortcuts/script_control.lua.
+--- while KE is active; consumed by shortcuts/engine/script_control.lua.
 M.F13_KARABINER_RETURN = 105
 
 --- F14 (keycode 107) — Karabiner sentinel for the "right-command + Backspace"
---- script-control slot. Also reused by modules/shortcuts/actions/system.lua as
+--- script-control slot. Also reused by shortcuts/engine/actions/system.lua as
 --- a benign keystroke to wake the OS without touching the user's text.
 M.F14_KARABINER_BACKSPACE = 107
 
@@ -60,10 +60,10 @@ M.F15_KARABINER_ESCAPE = 113
 M.F16_LLM_CHAIN_SIGNAL = 106
 
 --- F17 (keycode 64) — Karabiner-emitted "cycle windows in app" hotkey.
---- Bound by platform/remap/watchers.lua so the shortcut is layout-independent.
+--- Bound by keyboard/engine/runtime/watchers.lua so the shortcut is layout-independent.
 M.F17_CYCLE_WINDOWS = 64
 
---- F18 (keycode 79) — two roles that never meet. modules/shortcuts/actions/
+--- F18 (keycode 79) — two roles that never meet. shortcuts/engine/actions/
 --- system.lua posts it itself as the keep-awake jiggler's OS-wake keystroke,
 --- with Ergopti's provenance, which every sentinel reader refuses; Karabiner
 --- emits it, tagged left_control + left_shift, as the sentinel of the right
@@ -76,7 +76,7 @@ M.F18_KARABINER_DELETE = 79
 --- F20: tapped by every action that turns the navigation layer off (the hold's
 --- release, an explicit layer off). Between F20 and F19 the macOS driver runs
 --- the layer's wheel bindings, which Karabiner cannot take
---- (modules/shortcuts/actions/system.lua bind_layer_wheel). Deleted like F20
+--- (shortcuts/engine/actions/system.lua bind_layer_wheel). Deleted like F20
 --- by hotstrings/engine/expander/control_sentinels.lua.
 M.F19_LAYER_NAV_EXITED = 80
 
@@ -112,7 +112,7 @@ M.CONTEXT_MENU_KARABINER_NAME = "application"
 --- event tap never sees Caps Lock held: macOS toggles the lock and reports only
 --- the flag change on a press. The macOS layout emulation takes this key's
 --- press and release as Caps Lock's and deletes both, so no application, lock
---- or light sees it (modules/keymap/layout_emulation.lua). F13 to F20 and the
+--- or light sees it (layouts/engine/registry/emulation.lua). F13 to F20 and the
 --- context-menu key are taken, F21 to F24 reach no application, and an untagged
 --- held key cannot carry a tag; keypad = is on no laptop or compact Apple
 --- keyboard and is absent from the physical-key registry, so no layout maps it.
@@ -124,8 +124,8 @@ M.KEYPAD_EQUAL_KARABINER_NAME = "keypad_equal_sign"
 
 --- The constant naming the sentinel Karabiner emits for each script chord slot
 --- (_shared/shortcuts/data/actions/script_chords.json): written by the rules of
---- platform/remap/script_chord_rules.lua and read by
---- modules/shortcuts/script_control.lua, each through its keycode registry.
+--- keyboard/engine/layers/script_chord_rules.lua and read by
+--- shortcuts/engine/script_control.lua, each through its keycode registry.
 M.SCRIPT_CHORD_SENTINELS = {
 	script_altgr_enter     = "F13_KARABINER_RETURN",
 	script_altgr_backspace = "F14_KARABINER_BACKSPACE",
@@ -147,7 +147,7 @@ M.SCRIPT_CHORD_SENTINELS = {
 -- =================================================
 
 --- Backspace (keycode 51) — used as the KE-paused fallback path in
---- modules/shortcuts/script_control.lua.
+--- shortcuts/engine/script_control.lua.
 M.BACKSPACE = 51
 
 --- Forward Delete (keycode 117) — consumes one-shot Shift without shifting.
@@ -170,7 +170,7 @@ M.ENTER = 76
 
 --- fn / globe (keycode 63, kVK_Function) — the key macOS reports in flagsChanged
 --- for fn. The physical-key stream resolves the Apple vendor fn/globe usage to
---- this keycode (modules/keystats/physical_key_identity.lua), so both sources
+--- this keycode (metrics/engine/capture/physical_key_identity.lua), so both sources
 --- give the key one identity, the one the heatmap draws at the fn position.
 M.FUNCTION = 63
 

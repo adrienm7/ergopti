@@ -19,14 +19,14 @@ local OWNERS = {
 	-- The record scanner memoizes one text's scans through this owner.
 	"core.text.engine.toml_codec.source_memo",
 	-- The real logger records its phase counters into this owner.
-	"infra.phase_stats",
+	"metrics.engine.perf.phase_stats",
 	-- The phase counters' bookkeeping, shared with the Linux driver.
 	"metrics.engine.perf.phase_stats_core",
 	-- The renderer configuration and the paths walk split paths through this pure owner.
 	"core.fs.engine.native_path",
 	-- The renderer asks it which applications answer Accessibility; it
 	-- captures hs at require time, so each scenario loads it afresh.
-	"adapters.accessibility_permission",
+	"onboarding.adapters.accessibility_permission",
 	-- The renderer reads the display settings and announces through VoiceOver.
 	"core.ui.adapters.system_accessibility",
 	"core.network.engine.vscode_bridge", "core.ui.engine.tooltip.layout", "core.ui.engine.tooltip.llm_line", "core.ui.engine.tooltip.tint", "core.ui.ui.tooltip.config",
@@ -57,7 +57,7 @@ function M.load()
 	package.loaded["core.ui.ui.tooltip.config"] = nil
 	package.loaded["core.text.engine.toml_codec.reader"] = nil
 	package.loaded["core.text.engine.toml.reader"] = nil
-	package.loaded["adapters.accessibility_permission"] = nil
+	package.loaded["onboarding.adapters.accessibility_permission"] = nil
 	-- The system settings and VoiceOver are tested on their own
 	-- (test_system_accessibility.lua); a renderer scenario draws as if all
 	-- were off and never loads the process runner they speak through.

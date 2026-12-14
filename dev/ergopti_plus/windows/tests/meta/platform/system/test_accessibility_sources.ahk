@@ -87,7 +87,7 @@ Test("a11y sources: native font sizes go through Gui_SetFont (a11y-text-scale-20
 ; (a11y-cvd-2026-11-18). The tooltips and the WPM pill paint their own
 ; surfaces and follow high contrast through the style globals.
 _A11yS_NativeTextKeepsTheSystemColour() {
-	static Exempt := ["/core/ui/ui/tooltip/", "/ui/wpm/"]
+	static Exempt := ["/core/ui/ui/tooltip/", "/metrics/ui/wpm/"]
 	Offenders := [], Scanned := 0
 	for Path in _DriverProductionSourceCensus().Paths {
 		Unix := StrReplace(Path, "\", "/")

@@ -408,7 +408,8 @@ _ApplyMenuLabelDynamicSubstitutions(Label, V2Path) {
 ; @param Label {String} The row's label for the notice; its manifest title when
 ;   a caller holds none.
 ; @param RebuildFn {Func} Replaces the tray rebuild of a live switch in tests.
-ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
+; @param EmulationFn {Func} Replaces LayoutEmulationFollow in tests.
+ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0, EmulationFn := 0) {
 	global Features
 	if (Label == "")
 		Label := GetMenuTitleByPath(V2Path)
@@ -431,7 +432,10 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 	CurrentState := ReadFeatureStateV2(V2Path)
 	CurrentEnabled := CurrentState.Has("enabled") and CurrentState["enabled"]
 	NewValue := !CurrentEnabled
-	Live := FeatureSwitchIsReadAtPress(V2Path)
+	; The Ergopti emulation's hotkeys exist whatever its switch; their owner
+	; turns them on or off with it (LayoutEmulationFollow).
+	Emulation := V2Path == ConfigKey.LAYOUT_ERGOPTI_BASE
+	Live := Emulation || FeatureSwitchIsReadAtPress(V2Path)
 	try LoggerInfo("Menu", "Feature '{1}' toggled to {2}; {3}.", V2Path,
 		NewValue ? "enabled" : "disabled", Live ? "applied live, without a reload" : "reloading to apply")
 
@@ -440,12 +444,16 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 		return ConfigReportPersistenceFailure("the feature toggle '" . V2Path . "'")
 	; Before a reload: its tray icon goes with the process.
 	NotifyFeature(Label, NewValue)
+	if Emulation && (HasMethod(EmulationFn, "Call") ? EmulationFn : LayoutEmulationFollow).Call() != true {
+		; The refusal is logged by the owner; the boot reads the switch just written.
+		try LoggerError("Menu", "Feature '{1}' could not follow live: reloading.", V2Path)
+		return ReloadPreservingSuspend()
+	}
 	if Live
 		return MenuFollowLiveChange("Menu", RebuildFn)
 	; Still a reload: a switch outside the live hotstring rebuild and outside
-	; FeatureSwitchIsReadAtPress (the Ergopti emulation, a reload-only hotstring
-	; section, a personal shortcut) is read by hotkeys the boot registers once
-	; from it.
+	; FeatureSwitchIsReadAtPress (a personal shortcut) is read by hotkeys the
+	; boot registers once from it.
 	return ReloadPreservingSuspend()
 }
 
@@ -455,7 +463,8 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 ; criteria; the emulated rows are asked by LayoutRowSwitches in every row
 ; criterion; the selection wrap is asked at each symbol and by its poll
 ; (census of 2026-12-09, menu-live-apply-2026-12-09). The Ergopti emulation
-; itself is not: its remaps are registered at start only when it is on.
+; itself is not: its hotkeys are turned on or off by their owner
+; (LayoutEmulationFollow, ToggleFeatureV2).
 ; @param V2Path {String} Canonical v2 path of the switch.
 ; @returns {Boolean}
 FeatureSwitchIsReadAtPress(V2Path) {
@@ -488,19 +497,14 @@ _HS_TryLiveToggleV2(V2Path) {
 		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is not a hotstring section → Reload.", V2Path)
 		return {handled: false, ok: true}
 	}
-	Group := _HS_DeriveLiveToggleGroup(V2Parts[2], V2Parts[3])
-	if _HS_IsReloadOnlyGroup(Group) {
-		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is reload-only → Reload.", Group)
-		return {handled: false, ok: true}
-	}
 	State := ReadFeatureStateV2(V2Path)
 	NewEnabled := !(State.Has("enabled") and State["enabled"])
 	; WriteFeatureV2 mutates the in-memory Features node AND persists to disk, so
 	; the rebuild below re-reads the new value with no Reload.
 	;
 	; A failed persist is handled here without rebuilding, then surfaced by the
-	; caller. Returning the same false used by the reload-only classifier used to
-	; trigger a second write and violate the abort-on-false transaction boundary.
+	; caller. Returning the "not handled" result instead used to trigger a second
+	; write and violate the abort-on-false transaction boundary.
 	if !_HS_WriteHotstringFamily(V2Path, NewEnabled) {
 		try LoggerError("Menu", "Live-toggle (v2) for '{1}' could not be persisted; the live state and registration remain unchanged.", V2Path)
 		return {handled: true, ok: false}

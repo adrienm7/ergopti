@@ -130,7 +130,7 @@ _AHK011_EffectiveStreamingOwnsEveryWindowsBoundary() {
 		["LLM_Engine_Init", "engine admission"],
 		["LLM_Engine_FirePrediction", "request dispatch"],
 		["_LLM_Menu_SyncToFeatures", "durable persistence"],
-		["_LLM_Menu_RestoreSavedOptsOnce", "saved-state restore"],
+		["_LLM_Menu_RestoreSavedOpts", "saved-state restore"],
 		["LLM_Menu_ToggleBool", "menu mutation"],
 		["_LLM_Menu_ApplyBackendCommitted", "backend transition"],
 		["LLM_Menu_BuildDisplayMenu", "visible menu state"]

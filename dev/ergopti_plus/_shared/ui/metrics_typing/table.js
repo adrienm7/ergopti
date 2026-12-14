@@ -1441,15 +1441,16 @@ function render_kc_heatmap(kc_data_arr) {
 	});
 
 	container.innerHTML =
-		`<figure style="display:inline-block;position:relative;margin:0;">` +
+		`<figure class="hm-figure">` +
 		`<figcaption id="kc_heatmap_caption" style="font-size:17px;font-weight:bold;color:var(--heatmap-keys-caption);margin-bottom:6px;text-align:start;">` +
 		`${_t('ui_typing.heatmap_keys_title')}</figcaption>` +
+		`<div class="hm-drawing">` +
 		`<svg width="${SVG_W}" height="${SVG_H}" role="group" aria-labelledby="kc_heatmap_caption" xmlns="http://www.w3.org/2000/svg" onkeydown="hm_key_navigation(event)" ` +
 		`style="background:${ThemeTokens.color('hue-12121e')};border-radius:10px;display:block;"` +
 		`onmousemove="hm_track_mouse(event)">` +
 		rects +
 		labels +
-		`</svg>` +
+		`</svg></div>` +
 		tooltips +
 		`</figure>`;
 }
@@ -1956,15 +1957,16 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 	});
 
 	container.innerHTML =
-		`<figure style="display:inline-block;position:relative;margin:0;">` +
+		`<figure class="hm-figure">` +
 		`<figcaption id="sfb_heatmap_caption" style="font-size:17px;font-weight:bold;color:var(--heatmap-sfb-caption);margin-bottom:6px;text-align:start;">` +
 		`${_t('ui_typing.heatmap_sfb_title')}</figcaption>` +
+		`<div class="hm-drawing">` +
 		`<svg width="${SVG_W}" height="${SVG_H}" role="group" aria-labelledby="sfb_heatmap_caption" xmlns="http://www.w3.org/2000/svg" onkeydown="hm_key_navigation(event)" ` +
 		`style="background:${ThemeTokens.color('hue-1e1608')};border-radius:10px;display:block;"` +
 		`onmousemove="hm_track_mouse(event)">` +
 		rects +
 		labels +
-		`</svg>` +
+		`</svg></div>` +
 		tooltips +
 		`</figure>`;
 }

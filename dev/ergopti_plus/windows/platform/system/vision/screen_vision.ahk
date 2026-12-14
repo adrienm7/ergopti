@@ -24,7 +24,7 @@
 ;    an answer Map, or 0 with a reason of the closed vocabulary. A request
 ;    past its deadline answers "ocr_timeout"; a dead worker answers
 ;    "capture_unavailable" to every pending call.
-; 4. Text targets are matched here, through modules/shortcuts/text_target.ahk,
+; 4. Text targets are matched here, through shortcuts/engine/text_target.ahk,
 ;    on the words the worker returns, as the Lua drivers do.
 ; ==============================================================================
 

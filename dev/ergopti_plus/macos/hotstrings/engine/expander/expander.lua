@@ -27,14 +27,14 @@ local text_utils = require("core.text.engine.utils")
 local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
-local ComposedText = require("infra.composed_text")
+local ComposedText = require("keyboard.engine.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
 local InjectionPlan = require("hotstrings.engine.matcher.injection_plan")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local km_utils   = require("hotstrings.engine.expander.utils")
 local Logger     = require("core.logger.engine.logger")
 local InitGuard = require("core.lifecycle.engine.init_guard")
-local HotPath    = require("infra.hotpath_profiler")
+local HotPath    = require("metrics.engine.perf.hotpath_profiler")
 local Timings    = require("core.timing.engine.timings")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local LlmContext = require("ai.engine.api.context")
@@ -44,7 +44,7 @@ local TooltipRenderer  = require("core.ui.adapters.tooltip_renderer")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local Terminators      = require("hotstrings.engine.expander.terminators")
-local CapsWordOutput   = require("infra.capsword_output")
+local CapsWordOutput   = require("keyboard.engine.capsword_output")
 local ConfigKeys = require("settings.engine.keys")
 -- What a Backspace right after an expansion gives back, and until when: the
 -- rule the Linux daemon and the AutoHotkey port replay from the same vectors.
@@ -54,7 +54,7 @@ local TimerScheduler   = require("core.events.timer_scheduler")
 local LOG        = "keymap.expander"
 
 -- Optional modules — loaded with pcall because they are not required for core expansion.
-local ok_kl, keystats = pcall(require, "modules.keystats")
+local ok_kl, keystats = pcall(require, "metrics.engine")
 if not ok_kl then keystats = nil end
 
 local _state    = nil  -- Shared CoreState injected via M.init().

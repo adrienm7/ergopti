@@ -198,9 +198,9 @@ _MLG_RowsFollowTheRequestedOrder() {
 	Debug := ", " . _MLG_Order("debug_menu") . ", "
 	Assert(InStr(Debug, ", header menu.debug.header_logs, detailed_log, show_error_dialog, ---, ") > 0,
 		"the two Logs switches must open the Logs section, before a separator: " . Debug)
-	; « Retours » first, « Diagnostic » closing the menu (maintainer, 2026-12-03)
+	; « Bugs et suggestions » first, « Diagnostic » closing the menu (maintainer, 2026-12-03)
 	Assert(InStr(Debug, ", header menu.debug.header_feedback, report_bug, suggest_feature, ---, ") > 0,
-		"the Feedback title heads reporting a bug and suggesting a feature: " . Debug)
+		"the Bugs and suggestions title heads reporting a bug and suggesting a feature: " . Debug)
 	Assert(InStr(Debug, ", ---, header menu.debug.header_diagnostics, healthcheck, field_report, debug_tests, ") > 0,
 		"the Diagnostic group closes Debug with the diagnostics, the field report and Tests: " . Debug)
 }
@@ -262,7 +262,7 @@ _MLG_DebugTestsCloseTheMenu() {
 			"the Diagnostic title heads the last group")
 		AssertEqual("", Labels[Last - 3], "one separator sets the Diagnostic group apart")
 		AssertEqual(MenuSectionTitle(t("menu.debug.header_feedback")), Labels[Report],
-			"the Feedback title heads reporting a bug")
+			"the Bugs and suggestions title heads reporting a bug")
 		Child := DllCall("GetSubMenu", "ptr", Built.Handle, "int", Last, "ptr")
 		AssertTrue(Child != 0, "Tests opens a submenu")
 		Tests := _MLG_NativeLabels(MenuFromHandle(Child))

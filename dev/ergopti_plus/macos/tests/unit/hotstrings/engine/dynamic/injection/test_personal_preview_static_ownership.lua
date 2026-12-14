@@ -10,6 +10,9 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The preview renders one throttle window after a keystroke: drained with the
+-- zero-delay work, while a row's own TTL timer stays armed.
+local PREVIEW_RENDER_SEC = require("core.timing.engine.timings").sec("tooltip", "preview_render_throttle_ms")
 
 local STAR = utf8.char(0x2605)
 local KEYCODE_LETTER = 0
@@ -47,7 +50,7 @@ local function install_collaborators(effects)
 		has_pending_work    = function() return false end,
 		is_visible = function() return false end,
 	}
-	package.loaded["modules.keystats"] = {
+	package.loaded["metrics.engine"] = {
 		log_hotstring_suggested = function() end,
 		log_hotstring_dismissed = function() end,
 		log_llm_accepted = function() end,
@@ -110,7 +113,7 @@ local function drain_immediate_timers(hs_stub)
 	for _ = 1, 32 do
 		local snapshot = {}
 		for _, timer in ipairs(hs_stub.timer.__timers) do
-			if timer.running and timer.delay == 0 then snapshot[#snapshot + 1] = timer end
+			if timer.running and (timer.delay == 0 or timer.delay == PREVIEW_RENDER_SEC) then snapshot[#snapshot + 1] = timer end
 		end
 		if #snapshot == 0 then return end
 		for _, timer in ipairs(snapshot) do

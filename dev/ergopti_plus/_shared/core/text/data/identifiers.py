@@ -10,6 +10,8 @@ APP = {
     "name": "ErgoptiPlus",
     "ahk": "ErgoptiPlus.ahk",
     "exe": "ErgoptiPlus.exe",
+    "ahk_ai_off": "ErgoptiPlus_ai_off.ahk",
+    "exe_ai_off": "ErgoptiPlus_ai_off.exe",
     "bundle": "ErgoptiPlus.app",
     "display_name": "Ergopti+",
 }

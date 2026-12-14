@@ -107,7 +107,7 @@ _TPS_BreakdownCapRetainsEveryMark() {
 		MarkCount += 1
 		Pos += 1
 	}
-	Infra := _DriverDirsConcat("infra", "hotstrings/engine", "diagnostics/engine/reports", "diagnostics/engine/field_run", "apps/engine", "ai/engine", "tray", "menu/engine", "settings/engine", "platform/input", "core/ui/engine", "core/timing/engine", "core/text/engine", "core/network/engine", "core/logger/engine", "core/lifecycle/engine", "core/i18n/engine", "core/fs/engine")
+	Infra := _DriverDirsConcat("shortcuts/engine", "metrics/engine", "keyboard/engine", "onboarding/engine", "hotstrings/engine", "diagnostics/engine/reports", "diagnostics/engine/field_run", "apps/engine", "ai/engine", "tray", "menu/engine", "settings/engine", "platform/input", "core/ui/engine", "core/timing/engine", "core/text/engine", "core/network/engine", "core/logger/engine", "core/lifecycle/engine", "core/i18n/engine", "core/fs/engine")
 	Assert(RegExMatch(Infra,
 		"global\s+_HOTPATH_BREAKDOWN_CAP\s*:=\s*(\d+)", &CapMatch) > 0,
 		"hot-path breakdown cap must remain a literal, auditable bound")
@@ -270,7 +270,7 @@ _TPS_DeferredRequestTupleHasOneOwner() {
 		and InStr(Show, "_TooltipPendingRequest := Request") > 0,
 		"TooltipShow must publish Items/Duration/ArmSafety/Origin/Serial as one immutable record")
 	ShowCritical := InStr(Show, 'Critical("On")')
-	CancelOld := InStr(Show, "SetTimer(OldRequest.TimerFn, 0)", true,
+	CancelOld := InStr(Show, "_TooltipDisarmRequest(OldRequest)", true,
 		ShowCritical)
 	Publish := InStr(Show, "_TooltipPendingRequest := Request", true,
 		ShowCritical)

@@ -15,7 +15,7 @@ local helpers = require("tests.helpers")
 
 require("tests.lua.hotstrings.magic_key_contract")(helpers, require("core.text.engine.json"), helpers.shared(""))
 
-local MODULES = { "hotstrings.engine.magic_key_display", "modules.keymap.layout_emulation" }
+local MODULES = { "hotstrings.engine.magic_key_display", "layouts.engine.registry.emulation" }
 
 --- Runs a case with an input source typing the given base levels by macOS keycode.
 --- @param base table keycode -> text
@@ -25,7 +25,7 @@ local function with_source(base, emulating, callback)
 	helpers.with_stub_scope(MODULES, function()
 		local saved = hs.keycodes.map
 		hs.keycodes.map = base
-		package.loaded["modules.keymap.layout_emulation"] = {
+		package.loaded["layouts.engine.registry.emulation"] = {
 			status = function() return { active = emulating == true } end,
 		}
 		local Rules = require("hotstrings.engine.magic_key_display")

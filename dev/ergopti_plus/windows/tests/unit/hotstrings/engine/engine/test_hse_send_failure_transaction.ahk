@@ -174,6 +174,10 @@ _AHK04_RunIsolated(Callback) {
 		Critical("Off")
 		Sleep(HSE_SUPPRESS_RELEASE_DELAY_MS + 20)
 		Critical("On")
+		; The preview render a retained cascade arms runs at priority -1, below this
+		; test thread, so the drain above can never fire it: retire it here rather
+		; than hand a live render timer to the next test.
+		_PrefixCancelRender()
 		_AHK04_RestoreState(State)
 		Critical(PreviousCritical ? PreviousCritical : "Off")
 	}
@@ -1268,8 +1272,12 @@ _HNP_RefusedCaptureDeclines() {
 	_HNP_Run(_Body)
 	_Body() {
 		global _HNP_Capture, _LLM_NavEventOwnerPort, HSE_Buffer, _PrefixWatcherSuppressed
-		global _HSE_TerminalOwner, _HSE_FireLogQueue
+		global _HSE_TerminalOwner, _HSE_FireLogQueue, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
 		_LLM_NavEventOwnerPort["begin_terminal"] := (Token) => 0
+		; An earlier test's open dedup streak would close on this test's first line
+		; and land in the sink as its own "[ERROR] ... identical line suppressed".
+		_LOGGER_DEDUP_KEY := ""
+		_LOGGER_DEDUP_COUNT := 0
 		Lines := []
 		LoggerSetTestSink((Line) => Lines.Push(Line))
 		try {

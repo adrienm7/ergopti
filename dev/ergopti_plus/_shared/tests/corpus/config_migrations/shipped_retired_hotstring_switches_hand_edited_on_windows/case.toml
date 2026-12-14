@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_switches_hand_edited_on_windows/case.toml
+
+[case]
+description = "v27 moves retired [hotstrings.<group>.<section>] choices a user typed by hand on Windows as dotted keys, an inline table or quoted header and key segments: enabled and the delay reach every successor and the retired sections are gone instead of the file being stamped 27 with them untouched."
+drivers = ["ahk"]
+outcome = "migrated"
+from_version = 26
+to_version = 27

@@ -94,9 +94,9 @@ KHStart(Opts) {
 		_KH_CB_KEY_DOWN := _KH_DispatchKey.Bind(true)
 	if _KH_CB_KEY_UP = 0
 		_KH_CB_KEY_UP := _KH_DispatchKey.Bind(false)
-	HookDispatcher.Register(HookDispatcherConst.EVT_KB_CHAR, _KH_CB_CHAR)
-	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, _KH_CB_KEY_DOWN)
-	HookDispatcher.Register(HookDispatcherConst.EVT_KB_UP, _KH_CB_KEY_UP)
+	HookDispatcher.Register(HookDispatcherConst.EVT_KB_CHAR, _KH_CB_CHAR, "KeyboardHook")
+	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, _KH_CB_KEY_DOWN, "KeyboardHook")
+	HookDispatcher.Register(HookDispatcherConst.EVT_KB_UP, _KH_CB_KEY_UP, "KeyboardHook")
 	_KH_RUNNING := true
 }
 
@@ -266,7 +266,7 @@ KHCapturePosition(Current, Receive) {
 	_KH_POSITION_PENDING := Record
 	if (_KH_POSITION_CB == 0)
 		_KH_POSITION_CB := _KH_ObservePosition.Bind()
-	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, _KH_POSITION_CB)
+	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, _KH_POSITION_CB, "KeyboardHookPosition")
 	return Token
 }
 

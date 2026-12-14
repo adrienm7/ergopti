@@ -1,1 +1,0 @@
-var e=new URL(`../assets/ErgoptiPlus.C_U3loog.ahk`,import.meta.url).href;export{e as default};

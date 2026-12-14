@@ -152,7 +152,7 @@ local function load_fixture(options)
 		end,
 	}
 	package.loaded["core.ui.ui.tooltip"] = tooltip
-	package.loaded["modules.keystats"] = {
+	package.loaded["metrics.engine"] = {
 		get_live_stats = function() return { wpm_physical = 0 } end,
 		log_llm = function() end,
 		log_llm_suggested = function()
@@ -160,7 +160,7 @@ local function load_fixture(options)
 		end,
 		log_llm_dismissed = function() end,
 	}
-	package.loaded["modules.shortcuts.script_control"] = nil
+	package.loaded["shortcuts.engine.script_control"] = nil
 
 	-- These internal modules must be real: the regression guards their transitive
 	-- callback contract, not a test-local reproduction of either half.

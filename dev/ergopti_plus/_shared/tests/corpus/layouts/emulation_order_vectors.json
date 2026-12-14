@@ -1,0 +1,42 @@
+{
+	"_comment": "The order of the registry layouts in « Layout to emulate › Others… » (EMU-01), replayed by macOS and Linux (_shared/layouts/engine/emulation/menu.lua through _shared/core/text/engine/fold_collation.lua) and Windows (windows/layouts/ui/menu/layout.ahk _LAY_SortByName, StrCompare(..., \"Locale\")), so the three pickers list the layouts alike. layouts: the catalogue's entries in its own order; expected: their ids as the picker lists them, case and accents ignored first, then the unaccented spelling before the accented one.",
+	"cases": [
+		{
+			"name": "the shipped registry lists bépo among the b",
+			"layouts": [
+				{ "id": "ergol", "name": "Ergo-L" },
+				{ "id": "ergopti_plus_ansi", "name": "Ergopti+ ANSI" },
+				{ "id": "bepo", "name": "bépo" },
+				{ "id": "ergopti_ansi", "name": "Ergopti ANSI" }
+			],
+			"expected": ["bepo", "ergol", "ergopti_ansi", "ergopti_plus_ansi"]
+		},
+		{
+			"name": "case is ignored",
+			"layouts": [
+				{ "id": "qwerty", "name": "QWERTY" },
+				{ "id": "dvorak", "name": "Dvorak" },
+				{ "id": "azerty", "name": "azerty" }
+			],
+			"expected": ["azerty", "dvorak", "qwerty"]
+		},
+		{
+			"name": "an accented capital sorts as its letter",
+			"layouts": [
+				{ "id": "fr", "name": "fr" },
+				{ "id": "ergo", "name": "Ergo" },
+				{ "id": "elephant", "name": "Éléphant" },
+				{ "id": "dvorak", "name": "Dvorak" }
+			],
+			"expected": ["dvorak", "elephant", "ergo", "fr"]
+		},
+		{
+			"name": "the unaccented spelling comes first",
+			"layouts": [
+				{ "id": "accented", "name": "bépo" },
+				{ "id": "plain", "name": "bepo" }
+			],
+			"expected": ["plain", "accented"]
+		}
+	]
+}

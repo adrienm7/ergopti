@@ -33,10 +33,12 @@ local LOG = "apps.ui.bundled_apps"
 
 local quote = TextUtils.shell_quote
 
---- The bundled apps, in the order macOS lists its bundles (alphabetical).
+--- The bundled apps, in the order macOS lists its bundles (alphabetical). The
+--- id is the bundle name in kebab case, the name of the app's row icon
+--- (menu/engine/row_icons.lua), as on Windows.
 M.APPS = {
-	{ name = "App Cloner", script = "apps/cloner.lua", description_key = "menu.apps.clone_desc" },
-	{ name = "Encryptor", script = "apps/encryptor.lua", description_key = "menu.apps.encrypt_desc",
+	{ id = "app-cloner", name = "App Cloner", script = "apps/cloner.lua", description_key = "menu.apps.clone_desc" },
+	{ id = "encryptor", name = "Encryptor", script = "apps/encryptor.lua", description_key = "menu.apps.encrypt_desc",
 		desktop_entry = "ergopti-encryptor" },
 }
 
@@ -48,6 +50,7 @@ local DEFAULT_DEPS = {
 	driver_root = function() return require("core.fs.engine.paths").driver_root() end,
 	locales_dir = function() return require("core.fs.engine.paths").shared("core/i18n/data/locales") end,
 	locale = function() return require("core.i18n.engine.i18n").get_locale() end,
+	icon = function(id) return require("menu.engine.row_icons").app(id) end,
 	text = function(key) return require("core.i18n.engine.i18n").get(key) end,
 	getenv = os.getenv,
 	data_home = function() return require("settings.engine.paths").data_home() end,
@@ -245,6 +248,8 @@ function M.rows(deps)
 	for _, app in ipairs(M.APPS) do
 		rows[#rows + 1] = {
 			label = app.name .. " — " .. deps.text(app.description_key),
+			-- Its own icon on the left, as on Windows and macOS.
+			image = deps.icon(app.id),
 			action = function() return M.launch(app, deps) end,
 		}
 	end

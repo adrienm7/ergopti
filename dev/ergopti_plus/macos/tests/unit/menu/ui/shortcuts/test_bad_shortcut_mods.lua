@@ -22,7 +22,7 @@ helpers.describe("M-13: no menu reads a stored shortcut's modifiers (source)", f
 	end)
 
 	helpers.it("menu_metrics.lua reads no stored shortcut modifiers", function()
-		local src = helpers.read_driver_source("\"dialog.metrics.security_warning_title\"") -- ui/menu/menu_metrics.lua
+		local src = helpers.read_driver_source("\"dialog.metrics.security_warning_title\"") -- metrics/ui/menu/metrics.lua
 		helpers.assert_true(src:find("%.mods") == nil,
 			"menu_metrics.lua draws no shortcut row, so it must not read a stored .mods")
 	end)

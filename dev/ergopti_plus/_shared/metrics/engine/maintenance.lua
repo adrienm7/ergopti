@@ -6,7 +6,7 @@
 --- The values the metrics dashboard's Export and Purge share on macOS and
 --- Linux: the tombstone row a Purge appends to the owning writer's ledger, the
 --- name of an Export copy, and the folder it lands in. Windows renders the same
---- values in modules/keystats/keystats_maintenance.ahk; both are checked against
+--- values in metrics/engine/journal/maintenance.ahk; both are checked against
 --- _shared/tests/corpus/keystats/metrics_maintenance_vectors.json.
 ---
 --- FEATURES & RATIONALE:

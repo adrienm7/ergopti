@@ -114,7 +114,7 @@ function M.capture_ports(save)
 			if not ok then Logger.error(LOG, "The chat capture hint could not be shown: %s", tostring(err)) end
 		end,
 		-- macOS's own region selection, as « Capture → texte » and « Ajouter un bouton… ».
-		select_region = function(callback) require("modules.shortcuts.actions.ocr_capture").select_region(callback) end,
+		select_region = function(callback) require("shortcuts.engine.actions.ocr_capture").select_region(callback) end,
 		capture_window = function(id, callback) service().capture_window(id, callback) end,
 		match = vision.match,
 		matcher_options = vision.matcher_options,
@@ -134,7 +134,7 @@ end
 --- @return table deps
 function M.ports(options)
 	assert(type(options) == "table" and type(options.read_config) == "function", "game chat ports need read_config")
-	local LayoutEmulation = require("modules.keymap.layout_emulation")
+	local LayoutEmulation = require("layouts.engine.registry.emulation")
 	return {
 		read_config = options.read_config,
 		default_for = require("menu.engine.manifest_reader").default_for,
@@ -156,15 +156,15 @@ function M.ports(options)
 			local raw = math.tointeger(e:rawFlags())
 			return right ~= nil and raw ~= nil and (raw & right) ~= 0
 		end,
-		current_source = function() return require("adapters.keyboard_source_probe").current_source_id() end,
+		current_source = function() return require("layouts.adapters.keyboard_source_probe").current_source_id() end,
 		enabled_sources = function()
-			local layouts, err = require("adapters.keyboard_source_probe").enabled_layouts()
+			local layouts, err = require("layouts.adapters.keyboard_source_probe").enabled_layouts()
 			if layouts == nil then Logger.error(LOG, "The enabled input sources could not be read: %s", tostring(err)) end
 			return layouts
 		end,
 		select_source = function(name, id)
 			return deferred("input source", function()
-				local accepted = require("modules.keymap.input_sources").set_input_source_async(name, id, function(ok, _, reason)
+				local accepted = require("layouts.engine.input_sources").set_input_source_async(name, id, function(ok, _, reason)
 					if ok ~= true then Logger.warn(LOG, "Input source %s not selected: %s.", tostring(id), tostring(reason)) end
 				end)
 				if accepted ~= true then Logger.warn(LOG, "Input source %s refused: another switch is running.", tostring(id)) end

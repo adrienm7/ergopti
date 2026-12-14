@@ -82,14 +82,14 @@ global TOOLTIP_POSITION_WARM_PERIOD_MS := 300
 ; debounce above is a COALESCING timer, not an idle gate: it decides when the
 ; deferred render happens, not whether the user is still mid-burst, and the work
 ; it defers still contends for one shared worker. Same reasoning as
-; UIA_SELECTION_IDLE_REQUIRED_MS in modules/keymap/layout.ahk.
+; UIA_SELECTION_IDLE_REQUIRED_MS in layouts/engine/layout.ahk.
 ;
 ; The visible surface retains its own idle refinement obligation. Showing early
 ; pixels therefore cannot make the UIA stage unreachable when typing stops.
 global TOOLTIP_UIA_IDLE_REQUIRED_MS := 200
 
 ; How long a process stays marked as not answering UIA usefully. Generous
-; re-probe window, mirroring _UIA_NO_TP_TTL_MS in modules/keymap/layout.ahk:
+; re-probe window, mirroring _UIA_NO_TP_TTL_MS in layouts/engine/layout.ahk:
 ; without it a UIA-hostile app pays a full timeout every cache expiry, forever.
 global TOOLTIP_UIA_HOSTILE_TTL_MS := 30000
 global _TooltipUiaHostileCache := Map()
@@ -527,11 +527,15 @@ global _TOOLTIP_SAFETY_SEC := 0
 ;
 ; The shortest DurationSec across all items drives the auto-hide timer
 ; (0 / omitted means "stay until TooltipHide()").
+; TimerPriority is the thread priority of the deferred render: the hotstring
+; preview passes PREVIEW_RENDER_TIMER_PRIORITY so its render never interrupts a
+; keyboard callback.
 ; ArmSafety=false opts this render out of the _TOOLTIP_SAFETY_SEC auto-hide
 ; deadline. Pass it as an argument — never by cancelling _TooltipTimerFn after
 ; this call returns: rendering is deferred by TOOLTIP_RENDER_DEBOUNCE_MS, so the
 ; timer does not exist yet at that point and the cancel silently does nothing.
-TooltipShow(Items, DurationSec := 0, ArmSafety := true, CommitFn := 0) {
+TooltipShow(Items, DurationSec := 0, ArmSafety := true, CommitFn := 0,
+		TimerPriority := 0) {
 	global _TooltipPendingRequest, _TooltipRequestSerial
 	global TOOLTIP_RENDER_DEBOUNCE_MS
 	OwnedPresentation := HasMethod(CommitFn, "Call")
@@ -578,18 +582,46 @@ TooltipShow(Items, DurationSec := 0, ArmSafety := true, CommitFn := 0) {
 			return false
 		OldRequest := _TooltipPendingRequest
 		_TooltipCancelPositionRefinement()
-		if (IsObject(OldRequest) and OldRequest.HasOwnProp("TimerFn")
-			and IsObject(OldRequest.TimerFn))
-			SetTimer(OldRequest.TimerFn, 0)
+		_TooltipDisarmRequest(OldRequest)
 		_TooltipRequestSerial += 1
 		Request.Serial := _TooltipRequestSerial
 		Request.TimerFn := _TooltipDeferredShowFn.Bind(Request.Serial)
 		_TooltipPendingRequest := Request
-		SetTimer(Request.TimerFn, -TOOLTIP_RENDER_DEBOUNCE_MS)
+		SetTimer(Request.TimerFn, -TOOLTIP_RENDER_DEBOUNCE_MS, TimerPriority)
 	} finally {
 		Critical(PreviousCritical)
 	}
 	return true
+}
+
+; Disarms the render timer of a queued request, if it holds one.
+; @param Request {Object|Integer} The request, or 0.
+_TooltipDisarmRequest(Request) {
+	if IsObject(Request) && Request.HasOwnProp("TimerFn") && IsObject(Request.TimerFn)
+		SetTimer(Request.TimerFn, 0)
+}
+
+; Drop a queued preview request without touching the visible surface: the prefix
+; moved on, and the watcher's next render replaces or hides the pixels. Bumping
+; the request serial also retires a render of the old text that has already
+; started, so it can neither commit nor hide. An owned request (an LLM
+; prediction or loading panel) is left alone.
+; @returns {Boolean} Whether a request was dropped.
+TooltipCancelPendingRequest() {
+	global _TooltipPendingRequest, _TooltipRequestSerial
+	PreviousCritical := Critical("On")
+	try {
+		Request := _TooltipPendingRequest
+		if !IsObject(Request) || HasMethod(Request.CommitFn, "Call")
+			return false
+		_TooltipDisarmRequest(Request)
+		_TooltipCancelPositionRefinement()
+		_TooltipPendingRequest := 0
+		_TooltipRequestSerial += 1
+		return true
+	} finally {
+		Critical(PreviousCritical)
+	}
 }
 
 ; Runs from the debounced timer, never directly from the prefix watcher.
@@ -602,7 +634,7 @@ TooltipShow(Items, DurationSec := 0, ArmSafety := true, CommitFn := 0) {
 ; back to present time; tick 0 is a valid request origin at counter rollover.
 _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
 		RequestSerial := -1, CommitFn := 0, PreparedAnchor := 0, PreparedContext := 0) {
-	global _TooltipGeneration
+	global _TooltipGeneration, _TooltipActiveSurface
 	EntryGeneration := _TooltipGeneration
 	OwnedPresentation := HasMethod(CommitFn, "Call")
 
@@ -707,9 +739,30 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
     ; surface after that point.
     _hpBuild := HotPath_Now()
     Row := 0
+    Parked := 0
     try {
-        Row := _TooltipBuildGui(Items)
+        ; A preview drawn over a visible preview of the same shape keeps its
+        ; window: the presenter redraws it in place at commit. Destroying and
+        ; rebuilding it on every character cost ~35 ms of main-thread time each.
+        Plan := _TooltipLayoutPlan(Items)
+        Reuse := OwnedPresentation ? 0 : _TooltipReusableSurface(_TooltipActiveSurface)
+        if IsObject(Reuse) && Reuse.Rows[1].Signature == Plan.Signature {
+            Row := _TooltipReuseRow(Reuse, Plan)
+        } else {
+            ; No visible preview to redraw: take the hidden one a previous
+            ; preview left, when it has this shape.
+            Parked := OwnedPresentation ? 0 : _TooltipTakeParkedSurface(Plan.Signature)
+            if IsObject(Parked) {
+                Row := _TooltipReuseRow(Parked, Plan)
+                Row.Parked := true
+            } else {
+                Row := _TooltipBuildGuiFromPlan(Plan)
+            }
+        }
     } catch {
+        ; A hidden window taken from the park must not be lost with the row.
+        if IsObject(Parked) && !IsObject(Row)
+            _TooltipQueueSurfaceDisposal(Parked)
         TooltipHide("BuildFail", true, RenderGeneration,
             unset, RequestSerial)
         return
@@ -718,9 +771,7 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
     if (RenderGeneration != _TooltipGeneration
         or !_TooltipRequestOwnerMatches(
             RequestSerial, _TooltipRequestSerial)) {
-        if IsObject(Row)
-            _TooltipQueueSurfaceDisposal(
-                _TooltipCreateDetachedSurface(Row, RenderGeneration))
+        _TooltipReleaseCandidateRow(Row, RenderGeneration)
         return
     }
 
@@ -739,8 +790,7 @@ _TooltipShowNow(Items, DurationSec := 0, ArmSafety := true, OriginMs?,
     if (RenderGeneration != _TooltipGeneration
         or !_TooltipRequestOwnerMatches(
             RequestSerial, _TooltipRequestSerial)) {
-        _TooltipQueueSurfaceDisposal(
-            _TooltipCreateDetachedSurface(Row, RenderGeneration))
+        _TooltipReleaseCandidateRow(Row, RenderGeneration)
         return
     }
     _hpPresent := HotPath_Now()
@@ -873,10 +923,7 @@ TooltipHide(DbgTag := "?", Force := false, ExpectedGeneration := unset,
                     _UiOracleReportError(
                         "Visible-decision clear failed: " . Err.Message)
             }
-            if (IsObject(_TooltipPendingRequest)
-                and _TooltipPendingRequest.HasOwnProp("TimerFn")
-                and IsObject(_TooltipPendingRequest.TimerFn))
-                SetTimer(_TooltipPendingRequest.TimerFn, 0)
+            _TooltipDisarmRequest(_TooltipPendingRequest)
             _TooltipPendingRequest := 0
 			_TooltipCancelPositionRefinement()
             _TooltipRequestSerial += 1

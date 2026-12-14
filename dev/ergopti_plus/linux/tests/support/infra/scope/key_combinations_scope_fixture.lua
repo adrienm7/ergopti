@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 
 local Codec = require("core.text.engine.toml_codec")
 
-local Scope = require("infra.key_combinations_scope")
+local Scope = require("keyboard.engine.keys.combinations_scope")
 
 local path, backup = "/controlled/config.toml", "/controlled/combination.bak"
 
@@ -37,8 +37,8 @@ local function with_owner(body, managed, public_chords)
 	local saved = {}; for name, value in pairs(package.loaded) do saved[name] = value end
 	local ok, err = pcall(function()
 		if public_chords~=true then require("tests.support.key_combination_declaration_fixture").install_unavailable() end
-		package.loaded["modules.shortcuts.key_combinations"] = nil
-		local PairOwner = require("modules.shortcuts.key_combinations")
+		package.loaded["shortcuts.engine.key_combinations"] = nil
+		local PairOwner = require("shortcuts.engine.key_combinations")
 		package.loaded["gestures.engine.manager"] = nil
 		local gestures = require("gestures.engine.manager")
 		local state = { bytes = { [path] = source }, paused = false, publications = 0, changes = 0 }
@@ -59,12 +59,12 @@ local function with_owner(body, managed, public_chords)
 			end,
 		}
 		if managed then
-			local Loader=require("platform.remap.tap_hold_loader")
+			local Loader=require("tap_hold.engine.loader")
 			local defaults=require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml")
 			local loaded=Loader.load_document(defaults,{ tap_hold = { inherit_defaults = true } }, nil, "/controlled/tap_hold.toml", nil, { tap_holds = { enabled = false } })
-			package.loaded["platform.remap.tap_hold_manager"]=nil
-			package.loaded["platform.remap.tap_hold_loader"]={GLOBAL_DEFAULT_SECONDS=Loader.GLOBAL_DEFAULT_SECONDS,load=function() return loaded end}
-			package.loaded["platform.remap.nav_layer"]={load=function() return {} end}
+			package.loaded["tap_hold.engine.manager"]=nil
+			package.loaded["tap_hold.engine.loader"]={GLOBAL_DEFAULT_SECONDS=Loader.GLOBAL_DEFAULT_SECONDS,load=function() return loaded end}
+			package.loaded["keyboard.engine.layers.nav_layer"]={load=function() return {} end}
 			package.loaded["core.fs.adapters.file_system"]=files
 			package.loaded["settings.engine.paths"]={config=function() return path end}
 			local hook={set_remapper=function(engine,callback)
@@ -76,10 +76,10 @@ local function with_owner(body, managed, public_chords)
 				state.native,state.on_tap=engine,callback;return true
 			end}
 			for _,name in ipairs({"key_text","held_modifiers","held_text_modifier_codes","held_shortcut_modifier_codes"}) do hook[name]=function() return {} end end
-			package.loaded["modules.shortcuts.key_combinations"]=nil
-			state.manager=require("platform.remap.tap_hold_manager")
+			package.loaded["shortcuts.engine.key_combinations"]=nil
+			state.manager=require("tap_hold.engine.manager")
 			helpers.assert_true(state.manager.init({keyboard_hook=hook,execute_action=function(action,slot) state.executed={action,slot} end,action_names=function() return {"open_url","copy"} end,on_text_injected=function() end,defaults_path=defaults,user_path="/controlled/tap_hold.toml",config_path="/controlled/config.toml"}))
-			state.pairs=require("modules.shortcuts.key_combinations")
+			state.pairs=require("shortcuts.engine.key_combinations")
 		else
 		local keys = { {id="caps_lock",key="caps_lock"}, {id="tab",key="tab"} }
 		if public_chords==true then
@@ -125,8 +125,8 @@ local function with_menu(body, public_chords)
 	with_owner(function(s)
 		package.loaded["core.fs.adapters.file_system"]=s.files
 		package.loaded["settings.engine.paths"]={config=function() return path end}
-		package.loaded["infra.key_combinations_scope"]=nil
-		package.loaded["ui.menu.key_combinations"]=nil
+		package.loaded["keyboard.engine.keys.combinations_scope"]=nil
+		package.loaded["keyboard.ui.menu_key_combinations"]=nil
 		local renderer=require("menu.engine.manifest_menu")
 		local i18n=require("core.i18n.engine.i18n")
 		local Holds=require("tap_hold.engine.hold_options")
@@ -137,7 +137,7 @@ local function with_menu(body, public_chords)
 			keys=require("tap_hold.engine.key_catalog").for_platform(defaults,"linux")
 		end
 		local holds=Holds.build({modifiers={"shift","alt"},layers={"nav"}})
-		local PairOwner=require("modules.shortcuts.key_combinations")
+		local PairOwner=require("shortcuts.engine.key_combinations")
 		s.pairs=PairOwner.new({keys=keys,hold_picker={modifiers={"shift","alt"},layers={"nav"}},files=s.files,
 			route=function() return path end,is_paused=function() return s.paused end,actions=s.gestures,changed=function() return true end})
 		helpers.assert_true(PairOwner.set_instance(s.pairs))
@@ -157,7 +157,7 @@ local function with_menu(body, public_chords)
 			open_picker=function(label,current,binding,confirm,items)
 				s.picker={label=label,current=current,binding=binding,confirm=confirm,items=items};return true
 			end}
-		s.build=function() return require("ui.menu.key_combinations").build(ctx,ui) end
+		s.build=function() return require("keyboard.ui.menu_key_combinations").build(ctx,ui) end
 		s.translate=i18n.get;s.context=ctx
 		body(s)
 	end,false,public_chords)

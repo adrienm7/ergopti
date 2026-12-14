@@ -26,7 +26,7 @@ function M.run(result, deps)
 	after(function()
 		local gestures = deps.gestures or require("gestures.engine.manager")
 		local ran, refusal = ActionEntry.dispatch(fields, {
-			run_workflow = function(parameter) return (deps.workflows or require("modules.shortcuts.workflows")).run(parameter) end,
+			run_workflow = function(parameter) return (deps.workflows or require("shortcuts.engine.workflows")).run(parameter) end,
 			execute = function(action) return gestures.execute_action(action, "hotstring") end,
 			parameter_spec = function(action) return gestures.get_action_parameter_spec(action) end,
 		})

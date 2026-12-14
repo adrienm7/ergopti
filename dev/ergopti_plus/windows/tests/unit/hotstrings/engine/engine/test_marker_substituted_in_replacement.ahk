@@ -134,7 +134,10 @@ _MSR_EveryTomlLoaderSubstitutesBothSides() {
 		&& InStr(Fallback, "GeneratedFn(FeatureConfig, ExtraOptions, ResolvedPriority)"),
 		"the legacy section loader must dispatch through its exact generated cache owner")
 	Ordered := _DriverFuncBody("LoadHotstringsCategory")
-	Assert(InStr(Ordered, "_HsCacheRegisterRows(Record[1], [Record[2]], Configs[Parts[2]], ExtraOptions, Priorities[Parts[2]])"),
+	Assert(InStr(Ordered, "Step := HotstringsCategoryCachedRows(CategoryName, Sections, ExtraOptions)")
+		&& InStr(_DriverFuncBody("HotstringsCategoryCachedRows"), "(Run) => _HsCacheRegisterSourceRecords(Run, Configs, Priorities, ExtraOptions)"),
+		"the ordered category registers through the source-ordered record owner, at boot as on a rebuild")
+	Assert(InStr(_DriverFuncBody("_HsCacheRegisterSourceRecords"), "_HsCacheRegisterRows(Record[1], [Record[2]], Configs[Parts[2]], ExtraOptions, Priorities[Parts[2]])"),
 		"the ordered category must reach that same marker-substituting row owner")
 	Assert(InStr(Ordered, "LoadHotstringsSection(CategoryName, Section, Config, ExtraOptions)"),
 		"the bound category fallback must still reach the separately inspected TOML registrar")

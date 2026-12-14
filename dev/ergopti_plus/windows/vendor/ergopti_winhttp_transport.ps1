@@ -23,7 +23,7 @@
 #   - Every native handle is closed and acknowledged before the result claims
 #     the request is retired (Retired), so the parent Job can trust the ack.
 if (-not ('ErgoptiWinHttpTransport' -as [type])) {
-# Built at build time from windows/native/script_assemblies (never compiled here).
+# Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
 [void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_winhttp_transport.dll'))
 }
 

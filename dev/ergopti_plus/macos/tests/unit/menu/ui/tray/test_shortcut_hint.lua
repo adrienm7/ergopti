@@ -64,7 +64,7 @@ end
 --- @return table control
 local function control(assignments, chords_on, holder)
 	local ScriptChords = require("keyboard.engine.layers.script_chords")
-	local catalogue = require("infra.script_chord_catalogue").get()
+	local catalogue = require("keyboard.engine.layers.script_chord_catalogue").get()
 	local double = {
 		toggle_script_control = function() return true end,
 		script_chord_hint_slot = function(action)
@@ -241,7 +241,7 @@ end)
 
 helpers.describe("macOS script chord key (script_control.chord_holder)", function()
 	helpers.it("is the right Option key only while the Karabiner rules are in force", function()
-		local script = require("modules.shortcuts.script_control")
+		local script = require("shortcuts.engine.script_control")
 		helpers.assert_eq(script.holder_for({ rules_in_force = function() return true end }),
 			script.CHORD_HOLDER.RIGHT_OPTION)
 		helpers.assert_eq(script.holder_for({ rules_in_force = function() return false end }),
@@ -253,7 +253,7 @@ helpers.describe("macOS script chord key (script_control.chord_holder)", functio
 	end)
 
 	helpers.it("names the shortcuts module's live key through script control", function()
-		local shortcuts = require("modules.shortcuts")
-		helpers.assert_true(rawequal(shortcuts.script_chord_holder, require("modules.shortcuts.script_control").chord_holder))
+		local shortcuts = require("shortcuts.engine")
+		helpers.assert_true(rawequal(shortcuts.script_chord_holder, require("shortcuts.engine.script_control").chord_holder))
 	end)
 end)

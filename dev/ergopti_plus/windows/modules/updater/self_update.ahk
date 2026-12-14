@@ -2262,6 +2262,11 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_signature", "Icon!", 0, InstallObserver)
 		return false
 	}
+	; The release asset is the full exe, also while its AI-off twin runs; the
+	; swap relaunches it, and the first start of a new version runs the full graph.
+	CurrentExe := AiOffVariant_FullExePath()
+	; Its signature fetch pumps messages, so the request is checked again below.
+	Twin := _Updater_NewTwinPlan(Release, AssetName, CurrentExe, FeedOnly, Request)
 
 	if HasSuspendOverride {
 		if !_Updater_RequestMayPublish(Request, IsSuspended, NotifyFn)
@@ -2283,7 +2288,8 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	StagingDir := AppFoldersRoot() . "updates"
 	NewExe := StagingDir . "\ErgoptiPlus_new.exe"
 	SwapScriptPath := StagingDir . "\swap_update.ps1"
-	CurrentExe := A_ScriptFullPath
+	if Twin.Url != ""
+		Twin.Staged := StagingDir . "\ErgoptiPlus_ai_off_new.exe"
 	; START precedes owner publication. A logger sink can pump Pause; that callback
 	; must see no transaction until START has returned and the reservation below
 	; atomically claims the exact request + epoch.
@@ -2311,13 +2317,13 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	StagingEpoch := Reservation.Epoch
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return false
-	if !_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath) {
+	if !_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath, Twin.Staged) {
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return false
 	}
 
 	_Updater_StartStagingWorker(AssetUrl, Asset.Digest, NewExe, SwapScriptPath,
-		CurrentExe, Release.Tag, StagingEpoch, Release, Request, InstallObserver, Asset.Size)
+		CurrentExe, Release.Tag, StagingEpoch, Release, Request, InstallObserver, Asset.Size, Twin)
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return false
 	if IsObject(RebuildFn)
@@ -2330,6 +2336,43 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	}
 }
 
+
+; The AI-off exe of a release travels with its full exe. It is optional: a
+; release without it, a feed release (its twin would need a second verifying
+; download in this thread) or a refused twin signature installs the full exe
+; alone, and the swap retires the stale twin, which the launch's version check
+; refuses anyway (AiOffVariant_ChooseExe).
+; @param {Func} AllowsFn - Replaces the signature gate (tests only).
+; @returns {Object} {Exe, Staged, Url, Digest, Size}; Url is "" when no twin
+;     installs, and the caller names Staged in its staging folder otherwise.
+_Updater_NewTwinPlan(Release, AssetName, CurrentExe, FeedOnly, Request, AllowsFn := AssetSignature_AllowsInstall) {
+	TwinName := Identifiers.App.EXE_AI_OFF
+	Plan := {Exe: AiOffVariant_OffExePath(CurrentExe), Staged: "", Url: "", Digest: "", Size: 0}
+	if FeedOnly || AssetName != Identifiers.App.EXE
+		return Plan
+	Asset := _Updater_FindAsset(Release.RawJson, TwinName, Release.Tag)
+	if !IsObject(Asset) {
+		try LoggerInfo("Updater", "Release '{1}' has no authenticated {2}; the full exe installs alone.", Release.Tag, TwinName)
+		return Plan
+	}
+	if !AllowsFn.Call(TwinName, Asset, Release, Request) {
+		try LoggerWarn("Updater", "{1} of '{2}' was refused; the full exe installs alone.", TwinName, Release.Tag)
+		return Plan
+	}
+	Plan.Url := Asset.Url, Plan.Digest := Asset.Digest, Plan.Size := Asset.Size
+	return Plan
+}
+
+; The swap worker's named twin arguments: the twin to replace or retire, and
+; the verified staged copy with its digest when one was planned.
+_Updater_SwapTwinArgs(Twin) {
+	if !IsObject(Twin)
+		return []
+	Args := ["-TwinExe", Twin.Exe]
+	if Twin.Staged != ""
+		Args.Push("-NewTwin", Twin.Staged, "-TwinSha256", Twin.Digest)
+	return Args
+}
 
 ; Starts an isolated PowerShell transaction. ShellRunner owns process polling,
 ; preventing a slow CDN, antivirus scan or file flush from entering AHK's hook
@@ -2362,7 +2405,7 @@ _Updater_SwapWorkerPath() {
 _Updater_BuildStagingTransport(WorkerPath, SwapSourcePath, AssetUrl, ExpectedSha256, NewExe,
 	SwapScriptPath, CurrentExe,
 	MinimumSize, TimeoutMs, DownloadModulePath := "", DeadlineMs := 0, StartedTick := 0,
-	ProxyPolicyPath := "", UpdaterDefaultsPath := "", AuthenticatedSize := 0) {
+	ProxyPolicyPath := "", UpdaterDefaultsPath := "", AuthenticatedSize := 0, Twin := 0) {
 	global _UpdaterStagingTransportCounter, UPDATER_STAGING_ENV_MAX_CHARS
 	if (Type(WorkerPath) != "String" or WorkerPath == "")
 		throw TypeError("Staging worker path must be a non-empty String")
@@ -2387,6 +2430,12 @@ _Updater_BuildStagingTransport(WorkerPath, SwapSourcePath, AssetUrl, ExpectedSha
 		{ Name: Prefix . "_UPDATER_DEFAULTS", Value: UpdaterDefaultsPath },
 		{ Name: Prefix . "_AUTHENTICATED_SIZE", Value: AuthenticatedSize }
 	]
+	if IsObject(Twin) && Twin.Staged != "" {
+		Environment.Push({ Name: Prefix . "_NEW_TWIN", Value: Twin.Staged },
+			{ Name: Prefix . "_TWIN_URL", Value: Twin.Url },
+			{ Name: Prefix . "_TWIN_DIGEST", Value: Twin.Digest },
+			{ Name: Prefix . "_TWIN_SIZE", Value: Twin.Size })
+	}
 	for Pair in Environment {
 		if StrLen(Pair.Value) > UPDATER_STAGING_ENV_MAX_CHARS
 			throw ValueError("Staging environment value exceeds the cmd.exe inheritance budget")
@@ -2445,7 +2494,7 @@ _Updater_ClearStagingTransport(Transport) {
 		try EnvSet(Pair.Name, "")
 }
 
-_Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, CurrentExe, Tag, StagingEpoch, Release := 0, Request := 0, InstallObserver := unset, AuthenticatedSize := 0) {
+_Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, CurrentExe, Tag, StagingEpoch, Release := 0, Request := 0, InstallObserver := unset, AuthenticatedSize := 0, Twin := 0) {
 	global _UpdaterDownloadWorker, UPDATER_HTTP_DOWNLOAD_RECEIVE_TIMEOUT_MS, UPDATER_MIN_EXE_SIZE_BYTES
 	global _VendorDir, _SharedDir, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS, _UpdaterDownloadStartedTick
 	global _UpdaterDownloadInProgress, _UpdaterSelfUpdateEpoch, _UpdaterDownloadArtifacts
@@ -2461,7 +2510,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		ExpectedSha256, StagingEpoch, Observation.Observer, Observation.Epoch)
 	_OnDone := (ExitCode, Stdout, Stderr) => _Updater_PollDownloadAsync(
 		ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, CurrentExe, Tag,
-		StagingEpoch, FailureOwner)
+		StagingEpoch, FailureOwner, , 0, Twin)
 	Transport := 0
 	Worker := 0
 	Started := false
@@ -2498,7 +2547,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 			_VendorDir . "\ergopti_updater_download.ps1", UPDATER_HTTP_DOWNLOAD_DEADLINE_MS,
 			_UpdaterDownloadStartedTick,
 			_SharedDir . "\core\network\data\proxy_policy.json",
-			_SharedDir . "\updater\data\defaults.json", AuthenticatedSize)
+			_SharedDir . "\updater\data\defaults.json", AuthenticatedSize, Twin)
 		_Updater_BindStagedArtifactTransport(Transport, Staged)
 		if IsObject(Capture)
 			_Updater_BindCurlCaptureTransport(Transport, Capture)
@@ -2675,7 +2724,7 @@ _Updater_SelfUpdateEpochIsCurrent(StagingEpoch) {
 	finally Critical(PreviousCritical)
 }
 
-_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath) {
+_Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath, NewTwin := "") {
 	global _UpdaterDownloadInProgress, _UpdaterSelfUpdateEpoch
 	global _UpdaterDownloadArtifacts
 	PreviousCritical := Critical("On")
@@ -2691,6 +2740,8 @@ _Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath) {
 			SwapScript: SwapScriptPath,
 			InstallObservation: Observation
 		}
+		if NewTwin != ""
+			_UpdaterDownloadArtifacts.NewTwin := NewTwin
 		return true
 	} finally {
 		Critical(PreviousCritical)
@@ -2903,7 +2954,7 @@ _Updater_ClearNotifiedTagForStaging(StagingEpoch) {
 ; The only staging completion callback running in AHK. The worker's READY
 ; token means it has already persisted and verified the executable plus the
 ; UTF-8 PowerShell swap worker.
-_Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch, FailureOwner := 0, CompletionTick := unset, DeadlineNotifyFn := 0) {
+_Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch, FailureOwner := 0, CompletionTick := unset, DeadlineNotifyFn := 0, Twin := 0) {
 	global _UpdaterDownloadWorker
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return
@@ -2958,7 +3009,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		return
 	_Updater_NotifyInstallPhase("installing", "", 0, Observation.Observer, Observation.Epoch)
 	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag,
-		StagingEpoch) {
+		StagingEpoch, Twin) {
 		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 			return
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_install", "Icon!", 0, Observation)
@@ -3291,7 +3342,9 @@ _Updater_CloseUnpublishedSwapHandles(Handles, TerminateChild := false) {
 ; receives an inheritable SYNCHRONIZE handle to this exact AHK process. A
 ; nonzero test handle is adopted at call entry and closed even when creation
 ; throws, so the caller must take-and-zero its own slot before invoking us.
-_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := 0) {
+; Twin {Exe, Staged, Digest} names the AI-off exe the worker replaces after the
+; full exe (_Updater_NewTwinPlan); 0 leaves it alone.
+_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := 0, Twin := 0) {
 	global UPDATER_SWAP_CREATE_SUSPENDED, UPDATER_SWAP_CREATE_NO_WINDOW
 	global UPDATER_SWAP_SYNCHRONIZE, UPDATER_SWAP_PROBATION_MS
 	global UPDATER_SWAP_BOOT_READY_TIMEOUT_MS
@@ -3326,6 +3379,8 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			CurrentExe, UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS,
 			UPDATER_SWAP_RESTORE_ATTEMPTS,
 			UPDATER_SWAP_RESTORE_RETRY_MS, SwapScriptPath . ".log")
+		for Arg in _Updater_SwapTwinArgs(Twin)
+			Args.Push(Arg)
 		CommandLine := ""
 		for Arg in Args
 			CommandLine .= (CommandLine == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)
@@ -3512,7 +3567,7 @@ _Updater_ArmSwapHandshakePoll(TransactionId) {
 		UPDATER_SWAP_HANDSHAKE_POLL_MS)
 }
 
-_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch) {
+_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch, Twin := 0) {
 	global _UpdaterSwapTransactionCounter
 	TransactionId := ++_UpdaterSwapTransactionCounter
 	Owner := _Updater_ReserveSwapOwner(TransactionId, StagingEpoch)
@@ -3522,7 +3577,7 @@ _Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEp
 	}
 	try {
 		_Updater_CreateSuspendedSwapOwner(
-			SwapScriptPath, NewExe, CurrentExe, TransactionId, 0, Owner)
+			SwapScriptPath, NewExe, CurrentExe, TransactionId, 0, Owner, 0, Twin)
 		Owner["Tag"] := Tag
 	} catch as Err {
 		Claimed := _Updater_ClaimSwapOwner(TransactionId)

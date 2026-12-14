@@ -16,10 +16,10 @@ global SubMenus := Map()
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
 #Include builder/engine.ahk
 #Include ../../gestures/ui/menu/gestures.ahk
-#Include ../../ui/menu/menu_metrics.ahk
-#Include ../../ui/menu/menu_layout.ahk
+#Include ../../metrics/ui/menu/metrics.ahk
+#Include ../../layouts/ui/menu/layout.ahk
 #Include ../../hotstrings/ui/menu/hotstrings.ahk
-#Include ../../ui/menu/menu_metrics_actions.ahk
+#Include ../../metrics/ui/menu/actions.ahk
 
 ; Runs the auto-configure — success is already indicated by the green status label in the UI,
 ; so only failures surface a blocking dialog (the user must know something went wrong).
@@ -109,8 +109,8 @@ global _DYNAMIC_HOTSTRINGS_ORDER := _MR_DynamicHotstringsOrder()
 #Include builder/language_rows.ahk
 #Include builder/hotstring_app_rows.ahk
 #Include ../../dictionary/menu_rows.ahk
-#Include ../../ui/menu/menu_shortcuts.ahk
-#Include ../../ui/menu/menu_taphold.ahk
+#Include ../../shortcuts/ui/menu/shortcuts.ahk
+#Include ../../tap_hold/ui/menu_taphold.ahk
 #Include ../../apps/ui/menu/apps.ahk
 #Include builder/menu_init.ahk
 #Include builder/actions.ahk

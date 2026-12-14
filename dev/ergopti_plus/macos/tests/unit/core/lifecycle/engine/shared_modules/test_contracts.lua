@@ -19,7 +19,7 @@ require("tests.lua.hotstrings.dynamic_hotstrings_user_scope_contract").register(
 require("tests.lua.core.text_migration_runner_contract").register(helpers)
 require("tests.lua.physical_conflicts_vectors_contract").register(helpers, helpers.shared("tests/corpus/shortcuts/physical_conflict_vectors.json"))
 require("tests.lua.metrics.studio_ngrams_snapshot_contract").register(helpers, helpers.shared("tests/corpus/metrics/studio_ngrams_snapshot_vectors.json"))
-require("tests.lua.hotstrings.caret_steps_contract").register(helpers, helpers.shared("tests/corpus/hotstrings/caret_steps_vectors.json"), require("infra.composed_text").count, "macOS")
+require("tests.lua.hotstrings.caret_steps_contract").register(helpers, helpers.shared("tests/corpus/hotstrings/caret_steps_vectors.json"), require("keyboard.engine.composed_text").count, "macOS")
 require("tests.lua.hotstrings.template_vectors_contract").register(helpers, helpers.shared("tests/corpus/hotstrings/template_vectors.json"), helpers.shared("hotstrings/data/template_variables.json"), "macOS")
 require("tests.lua.hotstrings.template_entry_contract").register(helpers, helpers.shared("hotstrings/data/template_variables.json"))
 require("tests.lua.core.text_migration_driver_contract").register(helpers)

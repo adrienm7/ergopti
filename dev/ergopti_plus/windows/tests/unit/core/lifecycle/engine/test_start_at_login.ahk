@@ -188,8 +188,7 @@ _TestStartupRequireCommandCall(Body, Pattern, Expected, Message) {
 _TestStartupCommandBinding(Body, Name) {
 	Assert(Body != "", Name . " must be defined")
 	Code := _DriverMaskNonCode(&Body)
-	Pattern := "i)\bCommand\s*:=\s*StartupLaunchCommand\s*\(\s*Updater_IsLocalSource\s*\(\s*\)"
-		. "\s*,\s*A_ScriptFullPath\s*,\s*A_AhkPath\s*\)"
+	Pattern := "i)\bCommand\s*:=\s*StartAtLoginCurrentCommand\s*\(\s*\)"
 	Position := RegExMatch(Code, Pattern, &Binding)
 	Assert(Position > 0, Name . " must resolve the complete runtime launch command")
 	Assert(!RegExMatch(Code, Pattern, , Position + Binding.Len), Name . " has one command resolution")
@@ -235,6 +234,15 @@ _TestStartupRuntimeBinding() {
 	_TestStartupCommandBinding(Getter, "StartAtLoginEnabled")
 	_TestStartupCommandBinding(Available, "StartAtLoginCommandAvailable")
 	_TestStartupCommandBinding(Toggle, "StartAtLoginToggle")
+	; The one command owner: a source run's script through its interpreter, a
+	; compiled run's exe as the AI-off selection names it (ai/off_variant.ahk).
+	OwnerBody := _DriverFuncBody("StartAtLoginCurrentCommand")
+	Assert(OwnerBody != "", "the startup command owner must exist")
+	Owner := _DriverMaskNonCode(&OwnerBody)
+	Assert(RegExMatch(Owner, "i)StartupLaunchCommand\s*\(\s*Updater_IsLocalSource\s*\(\s*\)\s*,\s*A_ScriptFullPath\s*,\s*A_AhkPath\s*\)"),
+		"a source run's command is its script through the interpreter")
+	Assert(RegExMatch(Owner, "i)StartupLaunchCommand\s*\(\s*false\s*,\s*AiOffVariant_LaunchExe\s*\(\s*\)"),
+		"a compiled run's command is the exe the selection names")
 	EntryBody := _DriverFuncBody("ToggleStartAtLogin")
 	Entry := _DriverMaskNonCode(&EntryBody)
 	Assert(RegExMatch(Entry, "i)\breturn\s+StartAtLoginToggle\s*\(\s*\)")
@@ -423,7 +431,7 @@ _TestStartupBindingRefused(Action) {
 _TestStartupBindingControls() {
 	Body := _DriverFuncBody("StartAtLoginEnabled")
 	Assert(Body != "", "actual getter is required for mutation controls")
-	Binding := "Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)"
+	Binding := "Command := StartAtLoginCurrentCommand()"
 	Assert(InStr(Body, Binding, true), "actual getter binding is the mutation subject")
 	_TestStartupCommandBinding(Body, "StartAtLoginEnabled")
 	_TestStartupBindingRefused(_TestStartupCommandBinding.Bind(StrReplace(Body, Binding, ""), "StartAtLoginEnabled"))

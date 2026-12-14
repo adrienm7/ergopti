@@ -24,11 +24,11 @@ local function pushed_payload(content)
 	local saved_writer = package.loaded["core.text.engine.toml_codec.writer"]
 	local saved_manager = package.loaded["core.ui.ui.webview_manager"]
 	local saved_gestures = package.loaded["gestures.engine.manager"]
-	local saved_workflows = package.loaded["modules.shortcuts.workflows"]
+	local saved_workflows = package.loaded["shortcuts.engine.workflows"]
 	package.loaded["gestures.engine.manager"] = { get_hotstring_action_choices = function()
 		return { { value = "select_all", label = "Select all" } }
 	end }
-	package.loaded["modules.shortcuts.workflows"] = { choices = function()
+	package.loaded["shortcuts.engine.workflows"] = { choices = function()
 		return { { value = "wf_1", label = "Morning" } }
 	end }
 	local real_writer = require("core.text.engine.toml_codec.writer")
@@ -53,7 +53,7 @@ local function pushed_payload(content)
 	package.loaded["core.text.engine.toml_codec.writer"] = saved_writer
 	package.loaded["core.ui.ui.webview_manager"] = saved_manager
 	package.loaded["gestures.engine.manager"] = saved_gestures
-	package.loaded["modules.shortcuts.workflows"] = saved_workflows
+	package.loaded["shortcuts.engine.workflows"] = saved_workflows
 	package.loaded["hotstrings.ui.hotstring_editor.bridge"] = nil
 	if not ok then error(err, 0) end
 	local encoded = type(pushed) == "string" and pushed:match("window%.initData%((.*)%)$") or nil

@@ -4,7 +4,7 @@
 ; MODULE: Tap-Hold Decision Corpus Replay (Windows)
 ; DESCRIPTION:
 ; Replays _shared/tests/corpus/tap_hold/decision_vectors.json through the
-; production owners of platform/remap (TapHoldOwnImmediateModifier,
+; production owners of tap_hold/engine (TapHoldOwnImmediateModifier,
 ; TapHoldOwnRoll, TapHoldRollOtherKey), the real activity tracker fed through
 ; HookDispatcher, the key history (A_PriorKey) of the events played, the real
 ; TapHoldDispatchTap, TapHoldEmitKeyTap and the synthetic-key ledger. What
@@ -71,7 +71,7 @@ _CTHD_ModifierTable() {
 _CTHD_GateSource(Key) {
 	global _DriverDir
 	if (Key == "caps_lock") {
-		Source := FileRead(_DriverDir . "\platform\remap\capslock.ahk", "UTF-8")
+		Source := FileRead(_DriverDir . "\keyboard\engine\keys\capslock.ahk", "UTF-8")
 		Start := InStr(Source, "#HotIf _CapsLockHasHoldModifier()", true)
 		Finish := InStr(Source, "`n#HotIf", true, Start + 1)
 		AssertTrue(Start > 0 && Finish > Start, "the CapsLock hold-modifier hotkey must exist")

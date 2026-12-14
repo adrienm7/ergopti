@@ -217,7 +217,7 @@ helpers.describe("layout manager bridge: the emulation follows a changed layout"
 		helpers.assert_true(instance.on_message({ action = "install", id = "ergol" }), "an install runs while paused")
 		helpers.assert_true(instance.on_message({ action = "uninstall", id = "ergol" }))
 		helpers.assert_eq(changed, { "ergol", "ergol" })
-		local host = assert(helpers.read_module_source("ui.layout_manager"))
+		local host = assert(helpers.read_module_source("layouts.ui.layout_manager"))
 		helpers.assert_nil(host:find("is_paused", 1, true), "the macOS host reads no pause")
 	end)
 
@@ -251,10 +251,10 @@ helpers.describe("layout manager bridge: the emulation follows a changed layout"
 
 	helpers.it("(lmh-001-002-emulation-reload) the macOS host reloads the emulated layout and the menu", function()
 		local menu = assert(helpers.read_module_source("menu.ui"))
-		helpers.assert_contains(menu, 'require("ui.layout_manager").set_layout_change_handler(function(id)')
+		helpers.assert_contains(menu, 'require("layouts.ui.layout_manager").set_layout_change_handler(function(id)')
 		helpers.assert_contains(menu, "if Emulation.status().id ~= id then return end")
-		local host = assert(helpers.read_module_source("ui.layout_manager"))
-		helpers.assert_contains(menu, 'require("ui.layout_manager").set_extension_reloader(function()')
+		local host = assert(helpers.read_module_source("layouts.ui.layout_manager"))
+		helpers.assert_contains(menu, 'require("layouts.ui.layout_manager").set_extension_reloader(function()')
 		helpers.assert_contains(host, "reload_extensions = function(id) return M._reload_extensions(id) end")
 		helpers.assert_contains(host, "return _extension_reloader ~= nil and _extension_reloader(id) == true")
 		helpers.assert_contains(host, "if _layout_change_handler then _layout_change_handler(id) end")
@@ -378,15 +378,15 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 				}
 			end,
 		}
-		local saved_sqlite, saved_reader = package.loaded["hs.sqlite3"], package.loaded["modules.keystats.sqlite_reader"]
+		local saved_sqlite, saved_reader = package.loaded["hs.sqlite3"], package.loaded["metrics.engine.reader.sqlite_reader"]
 		-- The reader requires hs.json too; a run of this file alone has no other module that loaded it.
 		local saved_json = package.loaded["hs.json"]
 		local SharedJson = require("core.text.engine.json")
 		package.loaded["hs.json"] = saved_json or { encode = SharedJson.encode, decode = SharedJson.decode }
 		package.loaded["hs.sqlite3"] = fake
-		package.loaded["modules.keystats.sqlite_reader"] = nil
+		package.loaded["metrics.engine.reader.sqlite_reader"] = nil
 		local ok, err = pcall(function()
-			local Reader = require("modules.keystats.sqlite_reader")
+			local Reader = require("metrics.engine.reader.sqlite_reader")
 			local dict, complete = Reader.read_studio_ngrams("/Users/u/.ergopti/db.sqlite")
 			helpers.assert_true(complete)
 			helpers.assert_eq(flags, fake.OPEN_READONLY, "the store is opened read only")
@@ -401,25 +401,25 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 			helpers.assert_eq(payload.final.total, 9)
 		end)
 		package.loaded["hs.sqlite3"] = saved_sqlite
-		package.loaded["modules.keystats.sqlite_reader"] = saved_reader
+		package.loaded["metrics.engine.reader.sqlite_reader"] = saved_reader
 		package.loaded["hs.json"] = saved_json
 		helpers.assert_true(ok, tostring(err))
 	end)
 
 	helpers.it("the macOS host reads keystats for the Studio window alone, deferred (studio-keystats-bridge)", function()
-		local host = assert(helpers.read_module_source("ui.layout_manager"))
+		local host = assert(helpers.read_module_source("layouts.ui.layout_manager"))
 		helpers.assert_contains(host, "read_keystats = spec.editor_window and function(on_done)")
-		helpers.assert_contains(host, 'read = require("modules.keystats.sqlite_reader").read_studio_ngrams,')
-		helpers.assert_contains(host, 'path = require("modules.keystats.log_manager").get_sqlite_path(),')
-		helpers.assert_contains(host, 'local rev = require("modules.keystats.export").get_db_rev()')
+		helpers.assert_contains(host, 'read = require("metrics.engine.reader.sqlite_reader").read_studio_ngrams,')
+		helpers.assert_contains(host, 'path = require("metrics.engine.journal.log_manager").get_sqlite_path(),')
+		helpers.assert_contains(host, 'local rev = require("metrics.engine.reader.export").get_db_rev()')
 		-- The saved read reaches the page first; the store is read on a later turn.
-		helpers.assert_contains(host, 'snapshot = require("modules.keystats.studio_snapshot").ports(),')
+		helpers.assert_contains(host, 'snapshot = require("metrics.engine.studio_snapshot").ports(),')
 		helpers.assert_contains(host, 'defer = function(work) DeferredWork.after(0, work, "layout_manager.read_keystats_fresh") end,')
 		helpers.assert_contains(host, "}, on_done)")
 	end)
 
 	helpers.it("the saved read goes through the atomic file port and is retired by name (studio-saved-read-first)", function()
-		local saved_fs, saved_snapshot = package.loaded["core.fs.adapters.file_system"], package.loaded["modules.keystats.studio_snapshot"]
+		local saved_fs, saved_snapshot = package.loaded["core.fs.adapters.file_system"], package.loaded["metrics.engine.studio_snapshot"]
 		local files, deleted = {}, {}
 		package.loaded["core.fs.adapters.file_system"] = {
 			read_with_status = function(path)
@@ -429,9 +429,9 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 			write = function(path, text) files[path] = text; return true end,
 			delete = function(path) deleted[#deleted + 1] = path; files[path] = nil; return true end,
 		}
-		package.loaded["modules.keystats.studio_snapshot"] = nil
+		package.loaded["metrics.engine.studio_snapshot"] = nil
 		local ok, err = pcall(function()
-			local Snapshot = require("modules.keystats.studio_snapshot")
+			local Snapshot = require("metrics.engine.studio_snapshot")
 			local StudioNgrams = require("metrics.engine.view.studio_ngrams")
 			local ports = Snapshot.ports()
 			local path = StudioNgrams.snapshot_path("/Users/u/Library/Caches/Ergopti/dev/db.sqlite")
@@ -445,28 +445,28 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 			helpers.assert_true(Snapshot.retire(nil), "no store, nothing saved")
 		end)
 		package.loaded["core.fs.adapters.file_system"] = saved_fs
-		package.loaded["modules.keystats.studio_snapshot"] = saved_snapshot
+		package.loaded["metrics.engine.studio_snapshot"] = saved_snapshot
 		helpers.assert_true(ok, tostring(err))
 	end)
 
 	helpers.it("the metrics purge, the dashboard reset and a rebuilt cache retire the saved read (studio-saved-read-purge)", function()
-		local manager = assert(helpers.read_module_source("modules.keystats.log_manager"))
+		local manager = assert(helpers.read_module_source("metrics.engine.journal.log_manager"))
 		local advance = manager:match("_advance_maintenance = function%(db, settled%)(.-)\nend\n")
 		helpers.assert_true(advance ~= nil, "_advance_maintenance must be found")
 		local found = advance:find("if found then", 1, true)
-		local retire = advance:find('require("modules.keystats.studio_snapshot").retire(_paths.sqlite_path)', 1, true)
+		local retire = advance:find('require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path)', 1, true)
 		local finish = advance:find("return _finish_maintenance(request, retired)", 1, true)
 		helpers.assert_true(found ~= nil and retire ~= nil and finish ~= nil and found < retire and retire < finish,
 			"a committed purge reports success only once the saved read is gone")
 		local fresh = manager:find("local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil", 1, true)
-		local rebuilt = manager:find('if cache_was_fresh and not require("modules.keystats.studio_snapshot").retire(_paths.sqlite_path) then', 1, true)
+		local rebuilt = manager:find('if cache_was_fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then', 1, true)
 		helpers.assert_true(fresh ~= nil and rebuilt ~= nil and fresh < rebuilt,
 			"a rebuilt cache, whose revision starts again, drops the previous saved read")
-		local dashboard = assert(helpers.read_module_source("ui.metrics_typing"))
+		local dashboard = assert(helpers.read_module_source("metrics.ui.metrics_typing"))
 		local reset = dashboard:match("local function reset_caches%(generation, webview%)(.-)\nend\n")
 		helpers.assert_true(reset ~= nil, "reset_caches must be found")
 		local removed = reset:find("local removed = Snapshot.remove()", 1, true)
-		local studio = reset:find('removed = require("modules.keystats.studio_snapshot").retire(_get_log_manager().get_sqlite_path())', 1, true)
+		local studio = reset:find('removed = require("metrics.engine.studio_snapshot").retire(_get_log_manager().get_sqlite_path())', 1, true)
 		helpers.assert_true(removed ~= nil and studio ~= nil and removed < studio,
 			"the dashboard reset retires the Studio's saved read with its own cache")
 	end)

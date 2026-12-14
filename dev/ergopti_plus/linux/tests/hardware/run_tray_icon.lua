@@ -135,6 +135,10 @@ local function clicked()
 		fh:close()
 	end
 end
+-- Row images reach the panel as dbusmenu icon-data: on a plain row, on a check
+-- row (a language row keeps its tick), on a row of a submenu built when it is
+-- opened, and not on a row whose file is missing, which is still shown.
+local row_image = require("core.fs.engine.paths").shared("menu/data/row_icons/flags/fr.png")
 local rows = {
 	{ title = "Ergopti+ tray probe" },
 	{ title = "-" },
@@ -142,7 +146,11 @@ local rows = {
 		{ title = "Child probe", menu = {
 			{ title = "Click probe", fn = clicked },
 		} },
+		{ title = "Child image probe", image = row_image, fn = function() end },
 	} },
+	{ title = "Image probe", image = row_image, fn = function() end },
+	{ title = "Image check probe", checked = true, image = row_image, fn = function() end },
+	{ title = "Missing image probe", image = "/nonexistent/ergopti-row-image.png", fn = function() end },
 	{ title = "Checked probe", checked = true, menu = {
 		{ title = "Checked child probe", fn = function() error("wrong nested callback") end },
 	} },

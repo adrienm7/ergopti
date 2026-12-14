@@ -260,7 +260,7 @@ end
 local function collect_system(facts, state, detailed)
 	-- The layout the session loaded; state.layout is only the physical family
 	-- (qwerty or azerty) the key mapping assumes.
-	local layout = require("adapters.keyboard_layout").layout_name()
+	local layout = require("layouts.adapters.keyboard_layout").layout_name()
 	local status = read_file("/proc/self/status")
 	return {
 		os              = facts.os_name,
@@ -305,7 +305,7 @@ local function collect_input(state)
 	else
 		input.remap_phase = "active"
 	end
-	input.keymap_resolved = require("adapters.keyboard_layout").is_ready() == true
+	input.keymap_resolved = require("layouts.adapters.keyboard_layout").is_ready() == true
 	-- Whether hotstrings may act in the focused window, and why not: every
 	-- withholding used to be silent (field report, KDE Plasma Wayland, 2026-11-25).
 	input.text_automation, input.text_automation_reason = require("platform.focus.text_automation_status").summary()
@@ -348,7 +348,7 @@ local function collect_features(state)
 	add("hotstrings", hotstrings_enabled(state.config))
 	add("shortcuts", module_enabled(state.shortcuts))
 	add("gestures", module_enabled(state.gestures))
-	add("tapholds", require("platform.remap.tap_hold_manager").feature_enabled())
+	add("tapholds", require("tap_hold.engine.manager").feature_enabled())
 	add("llm", module_enabled(state.llm))
 	add("metrics", module_enabled(state.keystats))
 	return { items = items }

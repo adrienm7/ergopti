@@ -237,7 +237,7 @@
 	</div>
 	<fieldset id="lo-custom" class="lo-field lo-custom" hidden>
 		<legend class="lo-sr-only" data-i18n="layout_optimizer.corpus.custom"></legend>
-		<textarea id="lo-text" rows="4" data-i18n-placeholder="layout_optimizer.corpus.paste_placeholder"></textarea>
+		<textarea id="lo-text" rows="4" data-i18n-placeholder="layout_optimizer.corpus.paste_placeholder" data-i18n-aria-label="layout_optimizer.corpus.paste_placeholder"></textarea>
 		<p class="lo-file"><label for="lo-file" data-i18n="layout_optimizer.corpus.file"></label>
 			<input id="lo-file" type="file" accept=".txt,.md,.csv,.tsv,.html,.htm,.json,.tex,.docx,.odt,.pdf" /></p>
 		<p id="lo-text-status" class="lo-muted" role="status" aria-live="polite"></p>
@@ -712,6 +712,10 @@
 				node.textContent = t(node.dataset.i18n);
 			for (const node of root.querySelectorAll('[data-i18n-placeholder]'))
 				node.placeholder = t(node.dataset.i18nPlaceholder);
+			// A field whose only words are its placeholder is named by them too:
+			// a placeholder is no name to every reader (WCAG 4.1.2, 3.3.2).
+			for (const node of root.querySelectorAll('[data-i18n-aria-label]'))
+				node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
 			for (const select of root.querySelectorAll('select[data-i18n-option-prefix]'))
 				for (const option of select.options)
 					option.textContent = t(`${select.dataset.i18nOptionPrefix}.${option.value}`);

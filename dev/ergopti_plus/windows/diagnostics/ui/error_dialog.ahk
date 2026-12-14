@@ -237,10 +237,18 @@ _ErrorDialog_PushFolded(Epoch) {
 ; The report of one error, from the diagnostics snapshot.
 ; @param Record {Map} { kind, module, message, time }
 ; @param SnapshotFn {Func} Snapshot collector; tests supply an inert producer.
+; @param CompleteFn {Func} Configuration collector (Snapshot, Schema); tests replace it.
 ; @returns {Map} { report, snapshot, paths, config, log_path, open_id }
-_ErrorDialog_BuildReport(Record, SnapshotFn := HealthCheck_Run) {
+_ErrorDialog_BuildReport(Record, SnapshotFn := HealthCheck_Run, CompleteFn := HealthCheck_CompleteConfiguration) {
 	Config := HealthCheck_Config()
 	Snapshot := SnapshotFn.Call(false)
+	; No page runs the deferred configuration probe behind this window: its
+	; report said "configuration: pending" and "unknown" changed settings
+	; (maintainer's report, 2026-12-12). Collected before the preview is built,
+	; so the copied report stays the one the window shows.
+	Probe := Snapshot.Get("probes", Map()).Get("configuration", 0)
+	if (Probe is Map) && Probe.Get("state", "") == "pending"
+		CompleteFn.Call(Snapshot, Config["schema"])
 	Sections := Snapshot["sections"]
 	Versions := Sections.Get("versions", Map())
 	System := Sections.Get("system", Map())

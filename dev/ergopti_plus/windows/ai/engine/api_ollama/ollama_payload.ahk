@@ -78,22 +78,18 @@ _LLM_Ollama_StopsJson(stop_sequences, line_mode, is_batch) {
  * server's prompt cache keeps the whole instruction block (a template with the
  * text in its middle was prefilled again after it at every trigger).
  */
-_LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text, model) {
+_LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text) {
 	messages := []
 	sys := system_prompt
 	user := full_text
-	tail := (tail_text != "") ? tail_text : full_text
 	if (InStr(sys, "PREFIX") and InStr(sys, "TAIL")) {
-		user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail)
+		user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail_text)
 	} else if InStr(sys, "{context}") {
 		sys := StrReplace(sys, "{context}", "")
 	}
-	; The reasoning switch-off goes with the instructions, so nothing follows
-	; the typed text.
-	if RegExMatch(model, "i)qwen3|deepseek|(?:^|:)r1|think|reasoning") {
-		if !InStr(sys, "/no_think")
-			sys := Trim(sys, " `t`r`n") != "" ? sys . "`n`n/no_think" : "/no_think"
-	}
+	; A reasoning model is switched off by the request's think field alone
+	; (LLM_OllamaThink), as macOS and Linux send it: no prompt suffix
+	; (maintainer decision of 2026-12-12, AI-02).
 	if Trim(sys, " `t`r`n") == ""
 		sys := ""
 	if (sys != "")
@@ -112,7 +108,7 @@ LLM_BuildOllamaPayload(model, system_prompt, full_text, temperature, streaming :
 	; ("") or out-of-range value resolves to PB_DEFAULT_MAX_TOKENS, the one shared
 	; constant codegen'd from the domain DEFAULT_MAX_TOKENS.
 	num_predict := (max_tokens is Number and max_tokens > 0) ? Integer(max_tokens) : PB_DEFAULT_MAX_TOKENS
-	msgs := _LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text, model)
+	msgs := _LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text)
 	msgs_json := ""
 	for _, m in msgs {
 		if (msgs_json != "")

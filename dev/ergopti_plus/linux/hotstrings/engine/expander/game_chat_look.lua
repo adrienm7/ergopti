@@ -6,7 +6,7 @@
 --- The chat detection of game mode and chat mode: while a listed game with a reference
 --- (layout.game_chat_vision) has the focus, looks every
 --- layout.game_chat_vision_interval_ms (paced by the shared tracker) at the region of its window
---- where its chat box opens and tells the owner (modules/keymap/game_keys_focus.lua)
+--- where its chat box opens and tells the owner (layouts/engine/game_keys_focus.lua)
 --- when the screen says the chat opened or closed. The policy (region,
 --- confirmations, grace, refusals, pace) is the shared
 --- layouts/engine/emulation/game_chat_vision.lua; this module only runs it.

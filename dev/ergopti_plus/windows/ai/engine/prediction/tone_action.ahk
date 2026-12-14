@@ -66,21 +66,6 @@ global _LLM_Tone_FocusProbe := 0
 ; ================================
 
 /**
- * The tone actions: direction x cycle, one entry per action id.
- * @returns {Map} Action id -> { Direction, Cycle }.
- */
-LLM_ToneActions() {
-	global LLM_TONE_MORE_FORMAL, LLM_TONE_MORE_FAMILIAR
-	static Actions := Map(
-		"llm_tone_more_formal", { Direction: LLM_TONE_MORE_FORMAL, Cycle: false },
-		"llm_tone_more_familiar", { Direction: LLM_TONE_MORE_FAMILIAR, Cycle: false },
-		"llm_tone_more_formal_cycle", { Direction: LLM_TONE_MORE_FORMAL, Cycle: true },
-		"llm_tone_more_familiar_cycle", { Direction: LLM_TONE_MORE_FAMILIAR, Cycle: true },
-	)
-	return Actions
-}
-
-/**
  * Runs one tone step on the selection. The selection arrives asynchronously;
  * this call only supersedes any step still waiting and starts the capture.
  * @param {Integer} Direction LLM_TONE_MORE_FORMAL or LLM_TONE_MORE_FAMILIAR.

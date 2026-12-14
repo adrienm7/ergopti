@@ -343,7 +343,7 @@ local function build_payload(state, open_mode, parsed, opening)
 		-- availability and shortcut modifiers depend on it).
 		platform         = "linux",
 		actions          = Json.array(require("gestures.engine.manager").get_hotstring_action_choices()),
-		workflows        = Json.array(require("modules.shortcuts.workflows").choices() or {}),
+		workflows        = Json.array(require("shortcuts.engine.workflows").choices() or {}),
 	}
 end
 

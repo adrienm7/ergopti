@@ -1,0 +1,1 @@
+var e=new URL(`../assets/ErgoptiPlus.ByGPjsVd.ahk`,import.meta.url).href;export{e as default};

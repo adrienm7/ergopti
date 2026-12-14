@@ -110,9 +110,11 @@ helpers.describe("Linux owned unknown-context reset boundaries", function()
 				for _, marker in ipairs({ "on_text_injected = function()", "reset_text = function()",
 					"on_block = function()", focus_marker }) do
 					local start = assert(source:find(marker, 1, true), "actual callback must exist") + #marker
-					local prefix = assert(source:sub(start):match("^(.-engine:reset%b())"), "callback reset must exist")
+					-- The rest of the reset's line closes a guard around it (the focus
+					-- change resets unless a retitle keeps the field).
+					local prefix = assert(source:sub(start):match("^(.-engine:reset%b()[^\n]*)"), "callback reset must exist")
 					local compile = loadstring or load
-					local callback = assert(compile("return function(engine, privacy_owners, wrap_on_type, moved, _navigation)\nlocal keystats = require(\"modules.keystats.keystats\")\nlocal _undoable, _last_offered, tooltip_preview, llm_overlay\n"
+					local callback = assert(compile("return function(engine, privacy_owners, wrap_on_type, moved, _navigation)\nlocal keystats = require(\"metrics.engine.keystats\")\nlocal _undoable, _last_offered, tooltip_preview, llm_overlay\n"
 						.. prefix .. "\nend", "@actual-unknown-reset-prefix"))()
 					local engine = Core.new()
 					helpers.assert_true(engine:load_mappings({ { trigger = "date", replacement = "owned-result", is_word = true } }))
@@ -181,7 +183,7 @@ helpers.describe("Linux reviewed unknown-context resets (unknown-context-resets)
 			helpers.assert_nil(source:find(marker, first + 1, true), "reviewed marker must be unique: " .. marker)
 			local prefix = assert(source:sub(first + #marker):match("^(.-engine:reset%b())"), "site must reset: " .. marker)
 			local callback = assert(compile("return function(engine, injector, Logger)\n"
-				.. "local keystats = require(\"modules.keystats.keystats\")\n"
+				.. "local keystats = require(\"metrics.engine.keystats\")\n"
 				.. "local _undoable, _last_offered, tooltip_preview, llm_overlay, prediction_engine\n"
 				.. "local LOG, undo, text, publication = \"fixture\", { trigger = \"adn\" }, \"owned\", {}\n"
 				-- The marker line itself is not part of the prefix: seed what it bound.
@@ -254,10 +256,10 @@ helpers.describe("Linux reviewed unknown-context resets (unknown-context-resets)
 				plain = plain + 1
 			else
 				-- A focus change is the one explicit word start (focus-word-start).
-				local context = source:sub(math.max(1, first - 1200), first)
+				local context = source:sub(math.max(1, first - 2400), first)
 				helpers.assert_true(inner == "false" or inner == "at_word_start"
 					or inner == 'at_word_start, nil, "navigation"'
-					or ((inner == "true" or inner == "moved == true or _navigation.last")
+					or ((inner == "true" or inner == 'focus_effect == "word_start"')
 						and context:find("process_lifecycle.onFocusChange(", 1, true) ~= nil),
 					"a reset argument must be false, the click setting or a focus change's word start, got " .. inner)
 				explicit = explicit + 1
@@ -316,6 +318,8 @@ helpers.describe("Linux builtin dynamic word-start owners", function()
 				.. "local opts = { dry_run = false }\n"
 				-- A key of an admitted field: the window mode feeds no prediction.
 				.. "local _metrics_admitted = true\n"
+				-- The field that admission proved, handed to the prediction.
+				.. "local secure_focus_guard = { admitted_text_identity = function() return 'atspi::1.10:/owned' end }\n"
 				.. slice .. "\nend", "@actual-dynamic-daemon-parent"))()
 			local engine = require("hotstrings.engine.matcher").new()
 			-- The daemon's engine wrapper also carries the AI context; this slice only

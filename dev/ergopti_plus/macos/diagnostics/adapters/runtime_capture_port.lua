@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Runtime Capture Port (Hammerspoon)
 --- DESCRIPTION:
---- The production capture owner behind platform/remap/runtime_owner.lua: it
+--- The production capture owner behind keyboard/adapters/runtime/owner.lua: it
 --- prepares the managed physical history session over the installed-source task
 --- port, starts it from the pinned capture declaration, reports its first
 --- admitted stream and its loss, and stops it with exact settlement. The
@@ -78,9 +78,9 @@ end
 --- @return table port { start, stop, status, on_lost, closed }.
 function M.new(dependencies)
 	dependencies = dependencies or {}
-	local Source = require("adapters.installed_physical_source")
+	local Source = require("layouts.adapters.installed_physical_source")
 	local source = dependencies.source or Source.new()
-	local history = dependencies.history or require("modules.keystats.physical_history_session")
+	local history = dependencies.history or require("metrics.engine.capture.physical_history_session")
 	local timer = dependencies.timer or require("core.events.timer_scheduler")
 	local manager, lost_observer, lost_reported, finalized = nil, nil, false, false
 	local stop_target, acquiring

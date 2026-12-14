@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_switches_dotted_on_lua/case.toml
+
+[case]
+description = "v27 moves retired [hotstrings.modules.<group>] switches a user typed as dotted keys under [hotstrings] (modules.autocorrection.technical_terms = false): the choices reach their successors and the retired keys are gone instead of the file being stamped 27 with them untouched."
+drivers = ["hs", "linux"]
+outcome = "migrated"
+from_version = 26
+to_version = 27

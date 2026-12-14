@@ -4,7 +4,7 @@
 --- MODULE: Script Chord Sequence In A Deployed Graph
 --- DESCRIPTION:
 --- A running script chord is right Option pressed, then its key, with no key
---- between (platform/remap/script_chord_rules.lua, apply_sequence): every
+--- between (keyboard/engine/layers/script_chord_rules.lua, apply_sequence): every
 --- deployed key manipulator lowers the sequence variable first at its
 --- key-down, and a last rule lowers it for the keys no earlier rule takes.
 --- Tests about another feature's manipulators read the graph without both.
@@ -12,8 +12,8 @@
 
 local M = {}
 
-local ScriptChordRules = require("platform.remap.script_chord_rules")
-local LeaseContract    = require("platform.remap.lease_contract")
+local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
+local LeaseContract    = require("keyboard.adapters.karabiner.lease_contract")
 
 -- The logical name of the sequence variable, before the lease scopes it.
 local SEQUENCE_LOGICAL = ScriptChordRules.sequence_var("ke_held_" .. ScriptChordRules.HOLDER_KEY)

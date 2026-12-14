@@ -23,10 +23,10 @@ end
 --- Uses genuine locale JSON and the genuine locale wrapper without reloading.
 --- @param callback function Receives the actual menu, locale wrapper and codec.
 local function with_menu(callback)
-	helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "menu.engine.manifest_menu",
+	helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "menu.engine.manifest_menu",
 		"core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core", "infra.storage",
-		"infra.timer_scheduler", "tap_hold.engine.combination_labels", "ui.action_picker" }, function()
-		local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+		"infra.timer_scheduler", "tap_hold.engine.combination_labels", "shortcuts.ui.action_picker" }, function()
+		local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 		local captured = package.loaded["core.i18n.engine.i18n"]
 		package.loaded["core.i18n.engine.i18n"] = nil
 		local real = require("core.i18n.engine.i18n")
@@ -133,7 +133,7 @@ end
 helpers.describe("canonical physical combination labels", function()
 	helpers.it("translates every native pair and family in all 21 locales without changing the matrix", function()
 		with_menu(function(menu, locale, codec)
-			local matrix_path = helpers.driver_root() .. "/platform/remap/data/mod_combos.json"
+			local matrix_path = helpers.driver_root() .. "/keyboard/data/mod_combos.json"
 			local original = read(matrix_path)
 			local definitions = codec.decode(original)
 			helpers.assert_eq(#definitions, 182, "the complete native matrix is covered")
@@ -162,7 +162,7 @@ helpers.describe("canonical physical combination labels", function()
 
 	helpers.it("invalidates the picker cache on a genuine locale switch while preserving stable-language reuse", function()
 		with_menu(function(menu, locale, codec)
-			local definitions = codec.decode(read(helpers.driver_root() .. "/platform/remap/data/mod_combos.json"))
+			local definitions = codec.decode(read(helpers.driver_root() .. "/keyboard/data/mod_combos.json"))
 			local facade = remap(definitions, { calls = {}, regenerations = 0, accepted = true })
 			locale.set_locale_no_reload("en")
 			local _, first = menu._build_picker_trees(facade, nil, true)
@@ -179,7 +179,7 @@ helpers.describe("canonical physical combination labels", function()
 	helpers.it("keeps the original three pair IDs and setter refusal boundaries for every slot", function()
 		with_menu(function(menu, locale, codec)
 			locale.set_locale_no_reload("en")
-			local all = codec.decode(read(helpers.driver_root() .. "/platform/remap/data/mod_combos.json"))
+			local all = codec.decode(read(helpers.driver_root() .. "/keyboard/data/mod_combos.json"))
 			local chosen = {}
 			local wanted = { ["right_option:left_option"] = true, ["right_option:caps_lock"] = true,
 				["left_option:caps_lock"] = true }
@@ -201,7 +201,7 @@ helpers.describe("canonical physical combination labels", function()
 					for slot_index, slot in ipairs({ "tap", "hold", "combo" }) do
 						-- The slot opens the shared action picker; a pick confirms there.
 						local offered, confirm = nil, nil
-						package.loaded["ui.action_picker"] = {
+						package.loaded["shortcuts.ui.action_picker"] = {
 							open = function(opts, on_confirm) offered, confirm = opts, on_confirm; return true end,
 						}
 						helpers.assert_true(pair.menu[slot_index + 2].fn())

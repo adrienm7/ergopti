@@ -84,7 +84,8 @@ let fieldCount = 0;
 /**
  * Ties each field's label to its control, and names the control after the
  * category or section it sets: every card repeats the same four labels, so a
- * screen reader hears which one it is in (WCAG 1.3.1, 2.4.6, 4.1.2).
+ * screen reader hears which one it is in (WCAG 1.3.1, 2.4.6, 4.1.2); the
+ * reset button beside it is named the same way.
  * @param {ParentNode} node - A rendered category head or section.
  * @param {Element} heading - The category's or section's heading.
  */
@@ -98,6 +99,13 @@ function labelFields(node, heading) {
 		label.htmlFor = control.id;
 		label.id = control.id + '-label';
 		control.setAttribute('aria-labelledby', label.id + ' ' + heading.id);
+		// The reset button shows a glyph (↺) a reader says by its own name: it is
+		// named by what it does, then the field and the category it resets.
+		const reset = field.querySelector('.ctrl .reset');
+		if (!reset) return;
+		reset.id = control.id + '-reset';
+		reset.setAttribute('aria-label', reset.title);
+		reset.setAttribute('aria-labelledby', reset.id + ' ' + label.id + ' ' + heading.id);
 	});
 }
 

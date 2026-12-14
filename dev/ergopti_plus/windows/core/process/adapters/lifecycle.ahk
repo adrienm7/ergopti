@@ -92,13 +92,16 @@ global PLC_WAIT_TIMEOUT      := 0x00000102
 
 _PLC_SetPollTimer(Enable) {
 	global PLC_TIMER_DRIVER, PLC_POLL_MS
+	; One closure for the life of the process, so the stop cancels what the
+	; start armed; a stall span names a slow poll in the stall alarm.
+	static Poll := HotPath_TimerSpan("Process.FocusPoll", PLC_Poll)
 	Period := Enable ? PLC_POLL_MS : 0
 	if HasMethod(PLC_TIMER_DRIVER, "Call")
 		return PLC_TIMER_DRIVER.Call(PLC_Poll, Period)
 	if Enable
-		SetTimer(PLC_Poll, PLC_POLL_MS)
+		SetTimer(Poll, PLC_POLL_MS)
 	else
-		SetTimer(PLC_Poll, 0)
+		SetTimer(Poll, 0)
 	return true
 }
 

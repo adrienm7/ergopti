@@ -25,7 +25,7 @@ function M.run(fields, deps)
 	timer.after(0, function()
 		local registry = deps.actions or require("gestures.engine.actions")
 		local done, why = ActionEntry.dispatch(fields, {
-			run_workflow = (deps.workflows or require("modules.shortcuts.workflows")).run,
+			run_workflow = (deps.workflows or require("shortcuts.engine.workflows")).run,
 			execute = function(action) return registry.execute_single(action, "hotstring") end,
 			parameter_spec = registry.get_action_parameter_spec,
 		})

@@ -13,6 +13,8 @@ global _LRPW_Emits := []
 
 Hotkey(*) => 0
 IsCategoryGated(*) => true
+; The built-in emulation's hotkeys are on (layouts/engine/registry/emulation_hotkeys.ahk).
+LayoutEmulationIsOn() => true
 SIHO_HasActive() => false
 _EmitReachedScreen() => true
 _RemapEmit(Keys, Character, *) {

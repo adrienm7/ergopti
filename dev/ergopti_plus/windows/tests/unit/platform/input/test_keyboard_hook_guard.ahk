@@ -24,8 +24,11 @@
 ; A port recording every native call: "idle" the physical idle time, "busy" a
 ; synthetic hold or an input transaction, "fail" a refused reinstall, "now" the
 ; watchdog clock in ms, "input_idle" the idle time of any input, "timeout" the
-; registry value and "culprit" the profiler's slow segment. "timers" maps each
-; scheduled callback to its period.
+; registry value, "culprit" the profiler's slow segment, "modal" the time a
+; native menu held since the last tick, "pump" the longest stretch the message
+; pump went without a pass, "pump_period" the heartbeat armed (0 when none) and
+; "work" the logger lifecycle to name. "timers" maps each scheduled callback to
+; its period.
 _KHGT_Port(State) {
 	Install() {
 		if State["fail"]
@@ -44,15 +47,33 @@ _KHGT_Port(State) {
 		State["culprit"] := 0
 		return Taken
 	}
+	Modal() {
+		Taken := State["modal"]
+		State["modal"] := 0
+		return Taken
+	}
+	PumpHold() {
+		Taken := State["pump"]
+		State["pump"] := 0
+		return Taken
+	}
+	Lifecycle(NowMs, WindowMs) {
+		Taken := State["work"]
+		State["work"] := 0
+		return Taken
+	}
 	return Map("idle", () => State["idle"], "busy", () => State["busy"],
 		"install", Install, "schedule", Schedule,
 		"now_ms", () => State["now"], "input_idle", () => State["input_idle"],
-		"hook_timeout", () => State["timeout"], "culprit", Culprit)
+		"hook_timeout", () => State["timeout"], "culprit", Culprit, "modal_ms", Modal,
+		"pump_arm", (PeriodMs) => (State["pump_period"] := PeriodMs, true), "pump_hold", PumpHold,
+		"lifecycle", Lifecycle)
 }
 
 _KHGT_State() {
 	return Map("idle", 60000, "busy", false, "fail", false, "installs", 0, "timers", Map(),
-		"now", 1000.0, "input_idle", 60000, "timeout", "", "culprit", 0)
+		"now", 1000.0, "input_idle", 60000, "timeout", "", "culprit", 0, "modal", 0,
+		"pump", 0, "pump_period", 0, "work", 0)
 }
 
 ; The running guard's reinstall tick.
@@ -143,6 +164,7 @@ _KHGT_Lifecycle() {
 		StaleWatch := _KHGT_Watch()
 		AssertTrue(KeyboardHookGuard_Stop())
 		AssertEqual(0, State["timers"].Count, "the stop cancels both timers")
+		AssertEqual(0, State["pump_period"], "the stop ends the message-pump heartbeat")
 		AssertFalse(KeyboardHookGuard_IsRunning())
 		StaleTick.Call()
 		State["now"] += 5000
@@ -221,6 +243,7 @@ _KHGT_StallPastTimeoutAlarmsAndReinstalls() {
 		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "an on-time tick reports nothing")
 		State["culprit"] := { Segment: "GameKeys.ForegroundDecide", OwnMs: 431.0, TotalMs: 433.5, Parent: "(none)" }
 		State["now"] += 500
+		State["pump"] := 500
 		State["input_idle"] := 120
 		Lines := _KHGT_Capture(Watch)
 		Line := _KHGT_FindLine(Lines, "Keyboard hook stall")
@@ -255,11 +278,14 @@ _KHGT_StallWithoutCulpritOrInput() {
 	try {
 		Watch := _KHGT_Watch()
 		State["now"] += 350
+		State["pump"] := 350
 		State["input_idle"] := 10
 		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
-		Assert(InStr(Line, "no [HotPath] segment: a #HotIf criterion") > 0, "an unmeasured hold is named so: " . Line)
+		Assert(InStr(Line, "no [HotPath] segment and no logged lifecycle: a #HotIf criterion") > 0,
+			"an unmeasured hold is named so: " . Line)
 		Assert(InStr(Line, "may have leaked") > 0, "a hold that may be under the timeout is a possible leak: " . Line)
 		State["now"] += 2000
+		State["pump"] := 2000
 		State["input_idle"] := 5000
 		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
 		Assert(InStr(Line, "no key leaked") > 0, "no input over the hold leaked nothing: " . Line)
@@ -282,6 +308,8 @@ _KHGT_RealSlowCallbackIsCaught() {
 	MsPerTick := 1000.0 / PerfClockFrequency()
 	Port["now_ms"] := () => PerfClockTicks() * MsPerTick
 	Port["culprit"] := HotPath_TakeStallCulprit
+	; No heartbeat is armed: the busy loop below is a stretch without a pass.
+	Port["pump_hold"] := KeyboardHookGuard_TakePumpHoldMs
 	KeyboardHookGuard_Start(Port)
 	try {
 		Captured := []
@@ -313,3 +341,247 @@ Test("keyboard hook guard: a stall past the hook timeout alarms with its culprit
 Test("keyboard hook guard: an unmeasured stall, a quiet stall and a system sleep",
 	_KHGT_StallWithoutCulpritOrInput)
 Test("keyboard hook guard: a real slow callback is caught by the stall watchdog", _KHGT_RealSlowCallbackIsCaught)
+
+; Field report #119: a 3.9 s tray menu, with the pointer moving over it, was
+; reported as a leaking stall and made a reinstall due. The menu's own loop
+; answers the hook's #HotIf requests and takes the keys: no key can leak.
+_KHGT_MenuIsNotAStall() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["idle"] := TimingsGet("adapters", "keyboard_hook_reinstall_idle_ms")
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		State["now"] += 3950
+		State["input_idle"] := 5
+		State["modal"] := 3850.0
+		Lines := _KHGT_Capture(Watch)
+		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "a gap the menu explains is no stall")
+		Assert(_KHGT_FindLine(Lines, "behind a native menu") != "", "it says the menu held the timers")
+		AssertEqual(0, State["installs"], "no reinstall is due after a menu")
+		State["now"] += 100
+		Watch.Call()
+		AssertEqual(0, State["installs"], "still none at the next idle tick")
+		State["now"] += 3950
+		State["modal"] := 1000.0
+		State["pump"] := 2950.0
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "past LowLevelHooksTimeout 300 ms") > 0,
+			"a hold the menu explains only in part is still a stall: " . Line)
+	} finally KeyboardHookGuard_Stop()
+}
+
+; The modal accounting: an open loop counts up to the take and goes on counting.
+_KHGT_ModalLoopAccounting() {
+	global _KeyboardHookGuardModal
+	Saved := _KeyboardHookGuardModal
+	_KeyboardHookGuardModal := { open_ms: 0, ms: 0.0 }
+	try {
+		AssertEqual(0, KeyboardHookGuard_TakeModalMs(50), "no menu, no time")
+		KeyboardHookGuard_NoteModalLoop(true, 100)
+		KeyboardHookGuard_NoteModalLoop(true, 150)
+		AssertEqual(300, KeyboardHookGuard_TakeModalMs(400), "an open menu counts up to the take, from its first open")
+		KeyboardHookGuard_NoteModalLoop(false, 450)
+		AssertEqual(50, KeyboardHookGuard_TakeModalMs(900), "then only the rest of it, up to its close")
+		AssertEqual(0, KeyboardHookGuard_TakeModalMs(1000), "a closed menu is counted once")
+	} finally _KeyboardHookGuardModal := Saved
+}
+
+; Field report #119 named no culprit: the hold came from no keystroke segment.
+; A repeating timer wrapped in a stall span is named, with the real profiler.
+_KHGT_SlowTimerSpanIsTheCulprit() {
+	_HotPathResetForTest()
+	State := _KHGT_State()
+	State["timeout"] := 40
+	State["input_idle"] := 0
+	Port := _KHGT_Port(State)
+	MsPerTick := 1000.0 / PerfClockFrequency()
+	Port["now_ms"] := () => PerfClockTicks() * MsPerTick
+	Port["culprit"] := HotPath_TakeStallCulprit
+	SlowTick() {
+		Deadline := PerfClockTicks() + 250 / MsPerTick
+		while (PerfClockTicks() < Deadline)
+			continue
+	}
+	Timer := HotPath_TimerSpan("KhgtSlowTimer", SlowTick)
+	Port["pump_hold"] := KeyboardHookGuard_TakePumpHoldMs
+	KeyboardHookGuard_Start(Port)
+	try {
+		Captured := []
+		LoggerSetTestSink((Line) => Captured.Push(Line))
+		try {
+			_KHGT_Watch().Call()
+			Timer.Call()
+			_KHGT_Watch().Call()
+		} finally LoggerClearTestSink()
+		Line := _KHGT_FindLine(Captured, "Keyboard hook stall")
+		Assert(InStr(Line, "KhgtSlowTimer (") > 0 && InStr(Line, "parent timer") > 0,
+			"the slow timer is the culprit: " . Line)
+		AssertEqual("", _KHGT_FindLine(Captured, "Slow KhgtSlowTimer"), "a span writes no slow line of its own")
+		; The watchdog interrupting a span still running names it so.
+		Inner() {
+			_KHGT_Watch().Call()
+		}
+		_HotPathResetForTest()
+		Captured := []
+		LoggerSetTestSink((Line) => Captured.Push(Line))
+		try {
+			Nested := HotPath_TimerSpan("KhgtRunningTimer", () => (SlowTick(), Inner()))
+			Nested.Call()
+		} finally LoggerClearTestSink()
+		Line := _KHGT_FindLine(Captured, "Keyboard hook stall")
+		Assert(InStr(Line, "KhgtRunningTimer (still running)") > 0, "a running span is named: " . Line)
+	} finally {
+		KeyboardHookGuard_Stop()
+		_HotPathResetForTest()
+	}
+}
+
+Test("keyboard hook guard: a native menu is not a hook stall (issue-119-menu)", _KHGT_MenuIsNotAStall)
+Test("keyboard hook guard: native menu time is counted once (issue-119-menu)", _KHGT_ModalLoopAccounting)
+Test("keyboard hook guard: a slow timer span is named as the stall culprit (issue-119-timer-span)",
+	_KHGT_SlowTimerSpanIsTheCulprit)
+
+; The reload of 2026-12-12 17:01:30 logged two leaking stalls with no culprit,
+; and neither held the hook. The start was interrupted between its clock stamp
+; and its schedule by the WebView warm-up and a window shown after it: the first
+; tick took those 550 ms as its gap. That report opened the error window inside
+; the tick, which held the watchdog's own timer for 900 ms: the second stall.
+_KHGT_StartAndReportAreNotGaps() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	Port := _KHGT_Port(State)
+	; A thread run inside the start, before the timers are scheduled.
+	Modal := Port["modal_ms"]
+	Port["modal_ms"] := () => (State["now"] += 550, Modal.Call())
+	KeyboardHookGuard_Start(Port)
+	try {
+		Port["modal_ms"] := Modal
+		Watch := _KHGT_Watch()
+		State["now"] += 100
+		State["input_idle"] := 0
+		Lines := _KHGT_Capture(Watch)
+		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "time spent inside the start is no gap")
+		AssertEqual("", _KHGT_FindLine(Lines, "Main thread busy"), "nor a wait")
+		; A stall whose report runs 900 ms (the error window it opens).
+		State["now"] += 400
+		State["pump"] := 400
+		Input := Port["input_idle"]
+		Port["input_idle"] := () => (State["now"] += 900, Input.Call())
+		Lines := _KHGT_Capture(Watch)
+		Port["input_idle"] := Input
+		Assert(_KHGT_FindLine(Lines, "Keyboard hook stall") != "", "the real stall is reported")
+		State["now"] += 100
+		Lines := _KHGT_Capture(Watch)
+		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "the tick's own report is no gap")
+		AssertEqual("", _KHGT_FindLine(Lines, "Main thread busy"), "nor a wait")
+	} finally KeyboardHookGuard_Stop()
+}
+
+; Timers late behind a thread that kept pumping (a Critical section, an await)
+; held no key: a wait naming the lifecycle that ran, no stall, no reinstall.
+_KHGT_PumpingThreadIsAWait() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["idle"] := TimingsGet("adapters", "keyboard_hook_reinstall_idle_ms")
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		AssertEqual(TimingsGet("adapters", "keyboard_hook_watchdog_interval_ms"), State["pump_period"],
+			"the start arms the heartbeat at the watchdog period")
+		State["now"] += 900
+		State["pump"] := 60
+		State["input_idle"] := 0
+		State["work"] := { Tag: "ErrorDialog", Msg: "Opening the error window…", Ms: 587.0, Running: false }
+		Lines := _KHGT_Capture(_KHGT_Watch())
+		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "a pumping thread is no stall")
+		Line := _KHGT_FindLine(Lines, "Main thread busy 900 ms")
+		Assert(InStr(Line, "within 60 ms") > 0 && InStr(Line, "no key leaked") > 0, "the wait is reported: " . Line)
+		Assert(InStr(Line, "[ErrorDialog] 'Opening the error window…' (587 ms)") > 0, "it names the lifecycle: " . Line)
+		State["now"] += 100
+		_KHGT_Watch().Call()
+		AssertEqual(0, State["installs"], "no reinstall is due after a wait")
+	} finally KeyboardHookGuard_Stop()
+}
+
+; The heartbeat's accounting: the longest stretch between passes, the open one
+; up to the take, and the take itself is a pass.
+_KHGT_PumpAccounting() {
+	global _KeyboardHookGuardPump
+	Saved := _KeyboardHookGuardPump
+	_KeyboardHookGuardPump := { last_ms: 0.0, max_ms: 0.0, callback: 0 }
+	try {
+		AssertEqual(0, KeyboardHookGuard_TakePumpHoldMs(50), "no pass yet, no hold")
+		KeyboardHookGuard_NotePumpBeat(100)
+		KeyboardHookGuard_NotePumpBeat(500)
+		KeyboardHookGuard_NotePumpBeat(560)
+		AssertEqual(400, KeyboardHookGuard_TakePumpHoldMs(610), "the longest stretch since the take")
+		AssertEqual(700, KeyboardHookGuard_TakePumpHoldMs(1310), "an open stretch counts up to the take")
+		KeyboardHookGuard_NotePumpBeat(1350)
+		AssertEqual(40, KeyboardHookGuard_TakePumpHoldMs(1360), "the take was a pass")
+	} finally _KeyboardHookGuardPump := Saved
+}
+
+; The real heartbeat: a Critical loop still pumps (the hook is answered), a
+; native call does not (the hook waits).
+_KHGT_RealHeartbeat() {
+	global _KeyboardHookGuardPump
+	Saved := _KeyboardHookGuardPump
+	_KeyboardHookGuardPump := { last_ms: 0.0, max_ms: 0.0, callback: 0 }
+	MsPerTick := 1000.0 / PerfClockFrequency()
+	_KeyboardHookGuardPumpArm(20)
+	try {
+		Sleep(100)
+		KeyboardHookGuard_TakePumpHoldMs()
+		PreviousCritical := Critical("On")
+		try {
+			Deadline := PerfClockTicks() + 400 / MsPerTick
+			while (PerfClockTicks() < Deadline)
+				continue
+		} finally Critical(PreviousCritical)
+		Sleep(50)
+		CriticalHold := KeyboardHookGuard_TakePumpHoldMs()
+		Assert(CriticalHold < 300, "a Critical loop keeps the pump answering: " . Round(CriticalHold) . " ms")
+		DllCall("Sleep", "UInt", 400)
+		Sleep(50)
+		NativeHold := KeyboardHookGuard_TakePumpHoldMs()
+		Assert(NativeHold >= 390, "a native call holds the pump: " . Round(NativeHold) . " ms")
+	} finally {
+		_KeyboardHookGuardPumpArm(0)
+		_KeyboardHookGuardPump := Saved
+	}
+}
+
+; The logger times its lifecycles for the culprit: the longest closed one since
+; the last take, or one still open that began within the window.
+_KHGT_LoggerLifecycles() {
+	MsPerTick := 1000.0 / PerfClockFrequency()
+	Captured := []
+	LoggerSetTestSink((Line) => Captured.Push(Line))
+	try {
+		LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick, 0)
+		LoggerStart("KhgtWork", "Doing the slow work…")
+		Deadline := PerfClockTicks() + 60 / MsPerTick
+		while (PerfClockTicks() < Deadline)
+			continue
+		LoggerSuccess("KhgtWork", "Slow work done.")
+		LoggerStart("KhgtQuick", "Doing the quick work…")
+		LoggerSuccess("KhgtQuick", "Quick work done.")
+		Work := LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick, 1000)
+		Assert(IsObject(Work) && Work.Tag == "KhgtWork" && Work.Ms >= 55 && !Work.Running,
+			"the longest closed lifecycle is named")
+		AssertEqual(0, LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick, 1000), "it is handed over once")
+		LoggerStart("KhgtOpen", "Still working…")
+		Work := LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick + 200, 1000)
+		Assert(IsObject(Work) && Work.Tag == "KhgtOpen" && Work.Running, "an open one within the window is named")
+		AssertEqual(0, LoggerTakeLongestLifecycle(PerfClockTicks() * MsPerTick + 5000, 1000),
+			"an open one older than the window is not this window's")
+		LoggerError("KhgtOpen", "Failed.")
+	} finally LoggerClearTestSink()
+}
+
+Test("keyboard hook guard: time inside the start or the tick's own report is no stall (reload 2026-12-12)",
+	_KHGT_StartAndReportAreNotGaps)
+Test("keyboard hook guard: timers late behind a pumping thread are a wait, not a stall", _KHGT_PumpingThreadIsAWait)
+Test("keyboard hook guard: the message-pump heartbeat accounting", _KHGT_PumpAccounting)
+Test("keyboard hook guard: a Critical loop pumps, a native call does not", _KHGT_RealHeartbeat)
+Test("keyboard hook guard: the logger times lifecycles for the culprit", _KHGT_LoggerLifecycles)

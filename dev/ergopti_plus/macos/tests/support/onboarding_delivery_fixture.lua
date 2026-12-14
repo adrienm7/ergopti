@@ -11,13 +11,13 @@ local with_window = require("tests.support.dashboard_window_fixture")
 
 local function with_delivery(callback, native_timers)
 	helpers.with_fresh_modules({ "settings.ui.menu.paths", "core.text.engine.toml.codec", "core.text.engine.toml.writer",
-		"core.fs.adapters.file_system", "settings.engine.paths", "platform.remap", "core.text.engine.json",
-		"modules.keymap.number_row_live", "hotstrings.engine.magic_key_display" }, function()
+		"core.fs.adapters.file_system", "settings.engine.paths", "keyboard.engine", "core.text.engine.json",
+		"layouts.engine.emulation.number_row_live", "hotstrings.engine.magic_key_display" }, function()
 		-- The page proposes the layout's magic key default; this fixture's reads
 		-- are all intercepted, so the layout reads as one without a family.
 		package.loaded["hotstrings.engine.magic_key_display"] = { layout_default = function() return "★" end }
 		-- No layout of ours types in the fixture: the number-row order is greyed.
-		package.loaded["modules.keymap.number_row_live"] = {
+		package.loaded["layouts.engine.emulation.number_row_live"] = {
 			available = function() return false, "no_source_layout" end,
 		}
 		-- Distinctive rule: a wizard that derived the path itself cannot match it.
@@ -31,7 +31,7 @@ local function with_delivery(callback, native_timers)
 		}
 		-- The remap owner reports the tap-hold keys beside each config.toml read:
 		-- none here, so the pages start from config.toml's values alone.
-		package.loaded["platform.remap"] = {
+		package.loaded["keyboard.engine"] = {
 			recommended_key_report = function() return { enabled = false, keys = {} } end,
 		}
 		local picker = {}
@@ -44,7 +44,7 @@ local function with_delivery(callback, native_timers)
 			end,
 		}
 		package.loaded["core.text.engine.toml.codec"] = { decode = function() return {} end }
-		with_window("ui.onboarding", function(onboarding, state)
+		with_window("onboarding.ui", function(onboarding, state)
 			require("tests.support.onboarding_shared_data").install()
 			local pending, errors, evaluations = {}, {}, {}
 			local i18n = package.loaded["core.i18n.engine.i18n"]
@@ -107,8 +107,8 @@ local function with_delivery(callback, native_timers)
 				scheduler = require("core.events.timer_scheduler")
 				package.loaded["core.timing.engine.deferred_work"] = nil
 				require("core.timing.engine.deferred_work")
-				package.loaded["ui.onboarding"] = nil
-				onboarding = require("ui.onboarding")
+				package.loaded["onboarding.ui"] = nil
+				onboarding = require("onboarding.ui")
 				state.focus_attempts = 0
 				package.loaded["core.ui.ui.builder"].force_focus = function(view, _, options)
 					state.focus_attempts = state.focus_attempts + 1

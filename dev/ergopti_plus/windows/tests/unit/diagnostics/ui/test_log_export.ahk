@@ -244,6 +244,36 @@ _LEX_TellsAnEmptyFolderBody() {
 	}
 }
 
+; A flush writes outside Critical, so a timer can queue a line while it
+; writes: after a native menu that blocked every timer for half a minute, the
+; export clicked in it refused with "today's log could not be flushed before
+; it is read" (maintainer's report, 2026-12-12).
+_LEX_LinesQueuedDuringTheFlush() {
+	_LEX_Isolated(_LEX_LinesQueuedDuringTheFlushBody)
+}
+
+_LEX_LinesQueuedDuringTheFlushBody() {
+	global LOGGER_LOG_PATH
+	Line := "2026-12-12 16:00:30:170 [DEBUG] [Timer] queued while the flush wrote"
+	State := { Calls: 0 }
+	Interrupted(Force) {
+		global _LOGGER_PENDING
+		State.Calls += 1
+		Done := _LoggerFlush(Force)
+		if State.Calls == 1
+			_LOGGER_PENDING.Push(Line)
+		return Done
+	}
+	AssertTrue(LoggerFlushForRead(Interrupted), "a line queued during the flush is drained, not refused")
+	AssertEqual(2, State.Calls, "one successor flush drains it")
+	AssertContains(FileRead(LOGGER_LOG_PATH, "UTF-8"), Line, "the file read holds the queued line")
+	Refused(Force) {
+		_LoggerFlush(Force)
+		return false
+	}
+	AssertFalse(LoggerFlushForRead(Refused), "a refused flush still refuses the read")
+}
+
 _LEX_RefusedTarLeavesNothing() {
 	_LEX_Isolated(_LEX_RefusedTarLeavesNothingBody)
 }
@@ -326,5 +356,7 @@ Test("log export: tar starts by its absolute path with quoted arguments", _LEX_T
 Test("log export: one scrubbed archive lands in Downloads, revealed and copied", _LEX_ExportsOneScrubbedArchive)
 Test("log export: an empty logs folder is told, never silent", _LEX_TellsAnEmptyFolder)
 Test("log export: a refused tar leaves no archive and is told", _LEX_RefusedTarLeavesNothing)
+Test("log export: lines queued while the log flushes do not refuse the export (log-export-flush-read)",
+	_LEX_LinesQueuedDuringTheFlush)
 Test("log export: an existing archive name is never replaced", _LEX_ExistingArchiveIsNotReplaced)
 Test("log export: the Debug row follows today's errors file", _LEX_DebugRowFollowsTheErrorsFile)

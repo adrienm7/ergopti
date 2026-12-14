@@ -10,7 +10,7 @@ The Windows implementation of ErgoptiPlus.
 > [`docs/ERGOPTI_PLUS.md`](../../../docs/ERGOPTI_PLUS.md) §2.1 to locate the
 > counterpart of a file — do not assume the same relative path.
 >
-> Two name collisions to know before navigating: `modules/keymap/` is the
+> Two name collisions to know before navigating: `layouts/engine/` is the
 > **physical layout remap** here and the **hotstring expansion engine** on macOS;
 > `settings/engine/registry.ahk` is a **Windows-registry** wrapper while
 > `macos/hotstrings/engine/expander/registry.lua` is the **hotstring registry**.
@@ -44,7 +44,7 @@ updater stays off. See `docs/design/developer-mode.md`.
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ErgoptiPlus.ahk`    | Thin entry: directives + include manifest + error net + boot.                                                                                                                                    |
 | `adapters/`          | OS-isolation layer — every `DllCall`, `Send*`, `WinGet*`, file/COM call lives here (one file per port of `_shared/core/ports/contracts.json`), so domain code stays OS-agnostic.                 |
-| `infra/`             | Infrastructure helpers (no UI windows): boot, configuration, logger, paths, registry. Foldered submodules (`hotstrings/engine/`, `infra/metrics/`, `core/timing/engine/`) for the large ones.    |
+| `infra/`             | Infrastructure helpers (no UI windows): boot, configuration, logger, paths, registry. Foldered submodules (`hotstrings/engine/`, `metrics/engine/`, `core/timing/engine/`) for the large ones.   |
 | `modules/<feature>/` | One folder per feature (`gestures/`, `keystats/`, `keymap/`, `llm/`, `tap_holds/`, `shortcuts/`, …).                                                                                             |
 | `ui/<window>/`       | One folder per UI window (`menu/`, `tooltip/`, `onboarding/`, `healthcheck/`, `changelog/`, `spotlight/`, `wpm/`, `model_browser/`, `hotstrings_config_window/`), each with an `init.ahk` index. |
 | `build/`             | Untracked build output (compiled bundle).                                                                                                                                                        |

@@ -124,9 +124,10 @@ _CRSB_EveryCurlTransportDeclaresTheCap() {
 	OllamaStreaming := FileRead(A_ScriptDir
 		. "\..\ai\engine\api_ollama\ollama_streaming.ahk", "UTF-8")
 	; The transport's C#, built into vendor/ergopti_winhttp_transport.dll at build time.
-	Transport := FileRead(A_ScriptDir . "\..\native\script_assemblies\ergopti_winhttp_transport.cs", "UTF-8")
-	Assert(RegExMatch(Http, '"max_response_bytes":.\s*\.\s*HTTP_CURL_MAX_RESPONSE_BYTES') > 0,
-		"CurlAsyncRequest must hand the shared response byte ceiling to the managed worker")
+	Transport := FileRead(A_ScriptDir . "\..\shortcuts\native\script_assemblies\ergopti_winhttp_transport.cs", "UTF-8")
+	Assert(RegExMatch(Http, '"max_response_bytes":.\s*\.\s*this\.MaxResponseBytes') > 0
+		and InStr(Http, "this.MaxResponseBytes := HTTP_CURL_MAX_RESPONSE_BYTES") > 0,
+		"CurlAsyncRequest must hand its response bound, the shared ceiling by default, to the managed worker")
 	Assert(InStr(Transport, "result.Delivered > spec.MaxResponseBytes") > 0
 		and InStr(Transport, "declaredBytes > spec.MaxResponseBytes") > 0,
 		"the WinHTTP transport must stop a declared and an undeclared oversize body")

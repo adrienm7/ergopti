@@ -689,8 +689,10 @@ _CMG_SemanticSourceAndCandidateProofs() {
 	AssertFalse(Plan.Has("candidate"))
 	AssertContains(Plan["detail"], "Duplicate TOML semantic assignment")
 
+	; move_section owns its source shape, so nothing respells this dotted
+	; parent first: only the candidate proof can refuse the new header.
 	Source := '[source]`nchoice="legitimate"`n[foo]`nbar.future=1`n'
-	Registry := _CMR_TargetRegistry("copy_if_absent")
+	Registry := _CMR_TargetRegistry("move_section")
 	Before := _ConfigMigrateParse(Source, "dotted parent before")
 	After := ConfigMigrateApplySteps(_ConfigMigrateClone(Before), Registry, "ahk", 1)
 	Updates := _ConfigMigrateWriterBatch(Before, After, &Drops)

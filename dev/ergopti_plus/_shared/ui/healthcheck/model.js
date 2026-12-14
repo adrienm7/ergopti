@@ -1337,6 +1337,9 @@
 			(specs[id].fields || []).forEach(function (field) {
 				var value = data[field.id];
 				if (value === undefined || value === null || typeof value === 'object') return;
+				// A field of another driver is not this report's: the projection's
+				// default would have Windows say "Remapping engine: unknown"
+				if (!appliesTo(field, safe.driver)) return;
 				lines.push(
 					label('healthcheck.field.' + field.id) + ': ' + shareFieldText(value, field.type, label)
 				);

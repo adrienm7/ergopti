@@ -51,7 +51,7 @@ function M.load_keystats()
 	}
 	package.loaded["core.ui.engine.dialog_util"] = { alert = function() end }
 
-	package.loaded["modules.keystats.log_manager"] = {
+	package.loaded["metrics.engine.journal.log_manager"] = {
 		init = function(core_state) state = core_state; return true end,
 		ensure_ingest_running = function() return true end,
 		-- The session rows (session_start, idle_start…) the engine queues.
@@ -78,7 +78,7 @@ function M.load_keystats()
 		end,
 		stop = function() return true end,
 	}
-	package.loaded["modules.keystats.context_tracker"] = {
+	package.loaded["metrics.engine.context_tracker"] = {
 		init = function(core_state, _log_manager, is_paused)
 			state = core_state
 			return type(core_state) == "table" and type(is_paused) == "function"
@@ -107,9 +107,9 @@ function M.load_keystats()
 		is_running = function() return kc_running end,
 		is_ke_managed_output_kc = function() return false end,
 	}
-	package.loaded["modules.keystats.kc_bridge"] = kc_bridge
+	package.loaded["metrics.adapters.kc_bridge"] = kc_bridge
 	local hardware_running = false
-	package.loaded["modules.keystats.watchers"] = {
+	package.loaded["metrics.engine.system.watchers"] = {
 		init = function(core_state, is_paused)
 			return type(core_state) == "table" and type(is_paused) == "function"
 		end,
@@ -137,14 +137,14 @@ function M.load_keystats()
 		stop = function() return true end,
 		isRunning = function() return true end,
 	}
-	package.loaded["adapters.input_source_broker"] = {
+	package.loaded["layouts.adapters.input_source_broker"] = {
 		subscribe = function(id, callback)
 			return type(id) == "string" and type(callback) == "function"
 		end,
 		unsubscribe = function() return true end,
 	}
 
-	local keystats = helpers.load_with_stubs("modules.keystats.init")
+	local keystats = helpers.load_with_stubs("metrics.engine.init")
 	state = find_upvalue(keystats.notify_synthetic, "CoreState")
 
 	local fixture = {

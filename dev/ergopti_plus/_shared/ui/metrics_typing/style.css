@@ -308,6 +308,21 @@ button.th-sort {
 	padding: 0 20px 20px 20px;
 }
 
+/* On a narrow window or at 400 % zoom (WCAG 1.4.10) the filters wrap onto
+   more rows than the window holds: the whole page scrolls, so none of them
+   sits out of reach under the fixed header. */
+@media (max-width: 640px) {
+	body {
+		height: auto;
+		min-height: 100vh;
+		overflow-y: auto;
+	}
+
+	.main-content {
+		overflow-y: visible;
+	}
+}
+
 .header {
 	align-items: center;
 	display: flex;
@@ -344,6 +359,7 @@ h1 {
 .filter-group-dates {
 	align-items: center;
 	display: flex;
+	flex-wrap: wrap;
 	gap: 10px;
 }
 
@@ -360,7 +376,7 @@ h1 {
 	margin-inline-end: 5px;
 }
 
-/* Date inputs and selects share --filter-h with .filter-btn for uniform height */
+/* Date inputs and selects share --filter-h; the theme's 44 px minimum lifts them */
 .filters-bar input[type='date'],
 .filters-bar select {
 	background: var(--bg-color);
@@ -383,7 +399,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	color: var(--text-color) !important;
 }
 
-/* --filter-h is the single source of truth; all filter controls share this height */
+/* No fixed height: the theme's 44 px minimum (WCAG 2.5.5) holds, and a label
+   that wraps at 400 % zoom grows the button instead of being cut. */
 .filter-btn {
 	background: var(--filter-bg);
 	border: 1px solid var(--border);
@@ -393,7 +410,6 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	cursor: pointer;
 	font-size: 13px;
 	font-weight: 500;
-	height: var(--filter-h);
 	padding: 0 12px;
 	transition: all 0.2s ease;
 }
@@ -888,6 +904,20 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	overflow-x: auto;
 }
 
+/* A heatmap keyboard is a drawing WCAG 1.4.10 lets scroll both ways, its
+   caption is not: the figure keeps to the row's width, so the caption wraps
+   there, and only the drawing scrolls sideways in its own box. */
+.hm-figure {
+	display: inline-block;
+	margin: 0;
+	max-width: 100%;
+	position: relative;
+}
+
+.hm-drawing {
+	overflow-x: auto;
+}
+
 /* ================================== */
 /* ================================== */
 /* ======= 6/ Chart Container ======= */
@@ -993,6 +1023,15 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	border: 1px solid var(--border);
 	border-radius: 8px;
 	overflow: visible;
+}
+
+/* A table wider than its panel (large text, the reading font, a narrow window
+   or a 400 % zoom, WCAG 1.4.10) scrolls sideways in the panel instead of being
+   cut by the page: every column stays reachable. Only then, since the panel's
+   scroll box holds the column titles that otherwise stick to the page's top
+   (main.js sets the class). */
+.table-container.table-container-scrolls {
+	overflow-x: auto;
 }
 
 /* The selected period's read state (MET-06): empty and flat until it says something */
@@ -1247,6 +1286,7 @@ tr:hover td {
 .th-seq-title-row {
 	align-items: center;
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	white-space: nowrap;
 }
@@ -1270,6 +1310,20 @@ tr:hover td {
 #search_input:focus {
 	border-color: var(--accent);
 	outline: none;
+}
+
+/* The search field and the pause list show their label (WCAG 3.3.2): it
+   stays when the placeholder is gone, at the size of the field it names. */
+.search-input-label {
+	color: var(--text-color);
+	font-size: 12px;
+	font-weight: normal;
+}
+
+.pause-threshold-label {
+	color: var(--text-color);
+	font-size: 11px;
+	margin-inline-end: 6px;
 }
 
 /* Repetition column: slightly narrower, centred, muted when no data */

@@ -78,6 +78,7 @@ local function writer_live(origin)
 		and rawequal(rawget(published, "preparation_admission"), preparation)
 end
 local LeafRows   = require("core.text.engine.toml_codec.leaf_rows")
+local Respell    = require("settings.engine.migration.respell")
 local Records
 local function records()
 	if Records == nil then Records = require("settings.engine.migration.unused_keys") end
@@ -93,7 +94,7 @@ local canonical_decode = assert(rawget(TomlCodec, "decode_with_shapes"))
 
 --- Whether a native file adapter sits where this module expects its driver.
 ---
---- A checkout keeps the driver beside the shared tree (<root>/linux/adapters,
+--- A checkout keeps the driver beside the shared tree (<root>/linux/shortcuts/adapters,
 --- <root>/_shared); every package (.deb, .rpm, AppImage, Flatpak) ships the
 --- shared tree inside the driver root (<root>/adapters, <root>/_shared).
 --- Accepting only the first refused the native configuration ports in every
@@ -1315,6 +1316,16 @@ function M.plan(source, registry, driver, context)
 	if not before then return { outcome = "failed", detail = scan } end
 	local outcome, version = M.classify(before, registry)
 	if outcome ~= "migrate" then return { outcome = outcome, version = version } end
+	-- A hand-edited spelling of an addressed table (dotted keys, an inline
+	-- table, quoted segments) is invisible to the flat model: without this the
+	-- file was stamped current with the values the steps move still in place.
+	local respelled, respell_err = Respell.respell(source, Respell.addressed(registry, driver, version))
+	if not respelled then return { outcome = "failed", version = version, detail = respell_err } end
+	if respelled ~= source then
+		source = respelled
+		before, scan = M.model_from_source(source)
+		if not before then return { outcome = "failed", version = version, detail = scan } end
+	end
 	local applied, after = pcall(function()
 		for _, step in ipairs(registry.steps) do
 			if step.from >= version and step.drivers[driver] then

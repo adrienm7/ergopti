@@ -93,7 +93,7 @@ local LOG            = "llm.api_remote"
 local _local_probe_clients = {}
 local _retiring_local_probe_clients = setmetatable({}, { __mode = "k" })
 
-local ok_kl, keystats = pcall(require, "modules.keystats")
+local ok_kl, keystats = pcall(require, "metrics.engine")
 if not ok_kl then keystats = nil end
 
 
@@ -521,7 +521,7 @@ local function cancel_availability_owner(reason)
 end
 
 local function read_script_pause_state()
-	local control = package.loaded["modules.shortcuts.script_control"]
+	local control = package.loaded["shortcuts.engine.script_control"]
 	if type(control) ~= "table" then return false, 0, true end
 	local epoch = 0
 	if type(control.get_pause_epoch) == "function" then

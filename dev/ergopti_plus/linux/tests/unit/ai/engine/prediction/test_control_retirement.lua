@@ -58,8 +58,8 @@ local function scenario(options, body)
 		for name in pairs(package.loaded) do
 			if helpers.in_module_family(name, "modules.llm", true) then package.loaded[name] = nil end
 		end
-		for _, name in ipairs({ "modules.keystats.focus_guard", "modules.keystats.keystats", "platform.focus.secure_field_detector",
-			"hotstrings.engine.word_reset", "hotstrings.engine.matcher.preferences", "adapters.keyboard_layout",
+		for _, name in ipairs({ "metrics.engine.focus_guard", "metrics.engine.keystats", "platform.focus.secure_field_detector",
+			"hotstrings.engine.word_reset", "hotstrings.engine.matcher.preferences", "layouts.adapters.keyboard_layout",
 			"hotstrings.engine.injector", "clipboard.adapters.clipboard" }) do package.loaded[name] = nil end
 		local state = { text = "", caret = 0, wire = {}, held = {}, requests = {}, submissions = {},
 			cancelled = 0, offers = {}, overlay_showing = false, controls = 0, moves = 0, outputs = 0 }
@@ -87,7 +87,7 @@ local function scenario(options, body)
 			cancel = function() state.cancelled = state.cancelled + 1; return true end,
 		}
 		prediction = require("ai.engine.prediction.engine")
-		local policy = require("modules.keystats.keystats")
+		local policy = require("metrics.engine.keystats")
 		local configuration = assert(policy.configuration_snapshot()); configuration.private_filter_enabled = false
 		assert(policy.apply_configuration(configuration))
 		local listener, snapshot
@@ -97,7 +97,7 @@ local function scenario(options, body)
 			end, snapshot = function() return snapshot end,
 			invalidate = function() snapshot = nil; listener(nil) end }
 		local scheduler = require("tests.fakes").timer_scheduler()
-		guard = require("modules.keystats.focus_guard").new({ watch = watch,
+		guard = require("metrics.engine.focus_guard").new({ watch = watch,
 			detector = require("platform.focus.secure_field_detector"), keystats = policy, prediction = prediction,
 			now_ms = function() return 1000 + scheduler.now * 1000 end,
 			capture_context = function() return { app_id = "owned-editor", title = "owned-field", native_identity = "owned-window" } end,
@@ -110,7 +110,7 @@ local function scenario(options, body)
 			-- The fixture's evdev A=30 and space=57 belong to this physical provider.
 			get_layout = function() return "qwerty" end,
 			emergency_stop = function() state.stopped = true end }
-		local layout = require("adapters.keyboard_layout")
+		local layout = require("layouts.adapters.keyboard_layout")
 		layout._set_table_for_test({ o = { keycode = 24, mods = {} }, k = { keycode = 37, mods = {} },
 			a = { keycode = 30, mods = {} }, b = { keycode = 48, mods = {} }, [" "] = { keycode = 57, mods = {} } })
 		local characters = { [24] = "o", [37] = "k", [30] = "a", [48] = "b", [57] = " " }
@@ -143,13 +143,13 @@ local function scenario(options, body)
 		if options.shortcut_resets_word ~= nil then settings.shortcut_resets_word = options.shortcut_resets_word end
 		assert(WordReset.restore_configuration(settings)); WordReset.forget_last_key()
 		local gate = require("platform.input.capture_gate").new()
-		local keyboard_identity = require("modules.shortcuts.keyboard_shortcuts").collision_identity
+		local keyboard_identity = require("shortcuts.engine.keyboard_shortcuts").collision_identity
 		local environment = setmetatable({ engine = matcher, engine_mod = require("hotstrings.engine.engine"),
 			TapHold = { observe_copy_activity = function() end },
 			prediction_engine = prediction, injector = injector, secure_focus_guard = guard,
 			shortcuts = options.restart_prediction and { is_enabled = function() return true end,
 				is_caps_word_active = function() return false end } or nil,
-			script_actions = require("modules.shortcuts.script_actions").new({ reset = function() end,
+			script_actions = require("shortcuts.engine.script_actions").new({ reset = function() end,
 				reload = function() end, quit = function() end }),
 			keystats = policy, WordReset = WordReset, InputEvent = require("platform.input.event"),
 			Monotonic = { now_ms = function() return 1000 + scheduler.now * 1000 end }, _cached_app_id = "owned-editor",
@@ -171,7 +171,7 @@ local function scenario(options, body)
 				end },
 		}, { __index = _G })
 		-- Main requires the emulation per key; a case may stand in for it.
-		if options.emulation then package.loaded["modules.keymap.layout_emulation"] = options.emulation end
+		if options.emulation then package.loaded["layouts.engine.registry.emulation"] = options.emulation end
 		local callbacks = main_callbacks(environment)
 		local overlay = { show = function(rows)
 			state.offers = rows; state.overlay_showing = #rows > 0; return true
@@ -656,15 +656,15 @@ do
 		local fixture_state, fixture_prediction
 		local ok, failure = xpcall(function()
 			for name in pairs(package.loaded) do
-				if helpers.in_module_family(name, "modules.llm", true) or name:match("^modules%.keystats%.")
-					or helpers.in_module_family(name, "modules.hotstrings", true) or name:match("^modules%.shortcuts%.") then package.loaded[name] = nil end
+				if helpers.in_module_family(name, "modules.llm", true) or helpers.in_module_family(name, "modules.keystats", true)
+					or helpers.in_module_family(name, "modules.hotstrings", true) or helpers.in_module_family(name, "modules.shortcuts", true) then package.loaded[name] = nil end
 			end
 			for _, name in ipairs({ "platform.input.keyboard_hook", "platform.input.evdev_reader", "platform.input.modifier_broker",
-				"adapters.keyboard_layout", "platform.focus.secure_field_detector", "clipboard.adapters.clipboard", "core.events.timer_scheduler",
-				"hotstrings.engine.matcher.preferences", "ai.engine.preferences", "infra.metrics_preferences", "core.logger.engine.monotonic",
+				"layouts.adapters.keyboard_layout", "platform.focus.secure_field_detector", "clipboard.adapters.clipboard", "core.events.timer_scheduler",
+				"hotstrings.engine.matcher.preferences", "ai.engine.preferences", "metrics.engine.preferences", "core.logger.engine.monotonic",
 				"settings.engine.paths", "settings.engine.migration.migrate", "core.text.engine.toml_codec.writer",
 				-- Main initialises these owners once; an earlier suite may have loaded them.
-				"modules.keymap.pause_layout_switch", "modules.keymap.layout_emulation" }) do package.loaded[name] = nil end
+				"layouts.engine.emulation.pause_layout_switch", "layouts.engine.registry.emulation" }) do package.loaded[name] = nil end
 			local root, key, phase, modifier = helpers.driver_root(), options.key or "u", options.phase or "late", options.modifier or "ctrl"
 			local app = options.app or "gnome-terminal"
 			local action_mode = options.mode or "none"
@@ -705,23 +705,23 @@ do
 			local config = { init = noop, migrate_legacy_delays = yes, set_magic_key = yes, load_all = function() return 0, true, nil, { complete = true } end,
 			  parse_error_count = function() return 0 end, get_categories = function() return {} end }
 			put("hotstrings.engine.catalogue.config", config)
-			put("platform.remap.tap_hold_manager", { init = yes, observe_copy_activity = function() end, user_path = function() return marker .. ".tap_hold.toml" end, config_path = function() return marker .. ".config.toml" end,
+			put("tap_hold.engine.manager", { init = yes, observe_copy_activity = function() end, user_path = function() return marker .. ".tap_hold.toml" end, config_path = function() return marker .. ".config.toml" end,
 			  reload = yes, is_tap_action = no, canonical_hold = function() return "none" end, is_active = no, keys = function() return {} end, set_paused = yes })
-			put("platform.remap.tap_hold_writer", { FILE_NAME = "tap_hold.toml", init = noop, migrate_file = noop })
+			put("tap_hold.engine.writer", { FILE_NAME = "tap_hold.toml", init = noop, migrate_file = noop })
 			-- Gesture/action sources have no configured bindings in this scope.
-			put("modules.shortcuts.star_key_source", { init = noop, on_key = no, cancel_capture = yes })
+			put("shortcuts.engine.star_key_source", { init = noop, on_key = no, cancel_capture = yes })
 			put("hotstrings.engine.repeat_key", { is_enabled = no })
-			put("modules.shortcuts.wrap_on_type", { new = function() return { on_key = no, end_selection_window = yes, on_pointer_down = noop } end })
+			put("shortcuts.engine.wrap_on_type", { new = function() return { on_key = no, end_selection_window = yes, on_pointer_down = noop } end })
 			put("clipboard.adapters.selection_transaction", { new = function() return { cancel = yes, stop = yes } end })
 			-- The boot arms the payload hint once (arm_transient_hint); no selection read is permitted.
 			put("clipboard.adapters.clipboard", { arm_transient_hint = noop,
 				read_primary = function() error("no selection read is permitted") end })
 			put("core.ui.engine.display_server", { is_x11 = yes, is_wayland = no, kind = function() return "x11" end })
-			local layout = put("adapters.keyboard_layout", require("tests.support.layout_cohort_fixture").layout(function() return 30 end))
+			local layout = put("layouts.adapters.keyboard_layout", require("tests.support.layout_cohort_fixture").layout(function() return 30 end))
 			layout.refresh, layout.is_ready, layout.publish_current_capture = yes, yes, yes
 			local injector = put("hotstrings.engine.injector", {
 			  _is_injecting = no, _queue_char = function() error("unexpected queued text") end,
-			  open_fast_channel = yes, close_fast_channel = yes, output_broker = function() return {} end, emit_key = yes, set_output_observer = yes, set_erase_pacing = yes,
+			  open_fast_channel = yes, close_fast_channel = yes, output_broker = function() return {} end, emit_key = yes, set_output_observer = yes, set_erase_pacing = yes, set_inline_completion = yes,
 			  inject = function(deletes, text, _, _, publication)
 			    assert(publication.current() and publication.cached(), "real Main must admit original field")
 			    state.output = state.output + 1
@@ -746,7 +746,7 @@ do
 			local overlay = { show = function(rows, meta) state.overlays = rows; state.visible = #rows > 0; state.loading = meta and meta.loading; return true end,
 			  hide = function() state.overlays = {}; state.visible = false; return true end, is_showing = function() return state.visible == true end,
 			  move = yes, active_index = function() return 1 end }
-			local policy = require("modules.keystats.keystats")
+			local policy = require("metrics.engine.keystats")
 			-- Metrics persistence is outside this semantic audit; privacy policy methods remain real.
 			for _, name in ipairs({ "init", "record_physical_key", "record_synthetic_output", "record_suggestion", "record_shortcut", "on_keydown", "on_hotstring", "record_correction", "cancel_hold_intervals" }) do policy[name] = noop end
 			local watch = require("tests.support.focus_watch_fixture").new()
@@ -762,7 +762,7 @@ do
 			    callback({ app_id = app, title = "owned ordinary field", native_identity = "owned-audit-frame" })
 			    return { cancel = yes, is_settled = yes }
 			  end }
-			local focus_module = require("modules.keystats.focus_guard")
+			local focus_module = require("metrics.engine.focus_guard")
 			local original_focus_new = focus_module.new
 			focus_module.new = function(options) state.guard = original_focus_new(options); return state.guard end
 			local engine_module = require("hotstrings.engine.engine")
@@ -793,7 +793,7 @@ do
 			  call = function(_, callback) return true, callback() end })
 			put("core.events.loop", { run = function() error("probe must remain before actual event-loop launch") end, stop = yes, defer = function(fn) state.deferred = state.deferred or {}; state.deferred[#state.deferred + 1] = fn; return true end })
 			-- Selected keyboard bindings are absent; the classifier itself is the production module.
-			local keyboard_shortcuts = require("modules.shortcuts.keyboard_shortcuts")
+			local keyboard_shortcuts = require("shortcuts.engine.keyboard_shortcuts")
 			local function start_successor(port)
 			  state.action_entry = { port = port, old_offer = prediction.has_suggestions(), cancellations = state.cancellations,
 			    predecessor_retired = phase == "visible" and not prediction.has_suggestions() or phase == "late" and state.cancellations > 0 }

@@ -1044,7 +1044,7 @@ helpers.describe("linux-logger-one-daily-log", function()
 	helpers.it("linux-logger-one-daily-log: a tagged line reaches the daily log and no topical file", function()
 		with_sink(private_dir("route"), function(_, Logger, dir)
 			Logger.info("hotstrings.engine.injector", "marker-hotstrings")
-			Logger.info("modules.keystats.keystats", "marker-keystats")
+			Logger.info("metrics.engine.keystats", "marker-keystats")
 			Logger.info("ai.engine.local_servers.inference", "marker-llm")
 			local main = read_file(dir .. "/ErgoptiPlus_" .. os.date("%Y-%m-%d") .. ".log")
 			for _, marker in ipairs({ "marker-hotstrings", "marker-keystats", "marker-llm" }) do

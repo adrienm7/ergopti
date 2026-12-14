@@ -23,7 +23,7 @@ local RESET_MODULES = {
 	"diagnostics.engine.hid_diagnostic_mailbox",
 	"platform.input.synthetic_input", "diagnostics.adapters.event_provenance",
 	"core.events.timer_scheduler",
-	"core.logger.engine.logger", "core.logger.engine.perf", "infra.hotpath_profiler",
+	"core.logger.engine.logger", "core.logger.engine.perf", "metrics.engine.perf.hotpath_profiler",
 	"menu.engine.manifest_reader", "platform.input.keycodes", "layouts.engine.layers.terminators",
 }
 
@@ -259,7 +259,7 @@ local function load_fixture(prepare_input)
 		pcall = function(_, fn, ...) return pcall(fn, ...) end,
 	})
 	package.loaded["core.logger.engine.perf"] = api({ is_enabled = function() return false end })
-	package.loaded["infra.hotpath_profiler"] = api({ now = function() return 0 end })
+	package.loaded["metrics.engine.perf.hotpath_profiler"] = api({ now = function() return 0 end })
 	package.loaded["menu.engine.manifest_reader"] = {
 		default_for = function(key)
 			if key == "hotstrings.expansion_delay" then return 0 end
@@ -792,8 +792,8 @@ end)
 -- Keep these input scenarios inside a separate fixture scope: the historical
 -- lifecycle scenarios above intentionally reuse their own construction helpers.
 local INPUT_MODULES = {
-	"hs", "tests.stubs.hs", "adapters.one_shot_shift",
-	"modules.keymap.one_shot_shift", "hotstrings.engine.expander.control_sentinels",
+	"hs", "tests.stubs.hs", "keyboard.adapters.one_shot_shift",
+	"tap_hold.engine.one_shot_shift", "hotstrings.engine.expander.control_sentinels",
 	"core.events.clock",
 	"core.logger.engine.key_event_health", "core.logger.engine.keystroke_integrity", "core.timing.engine.deferred_work",
 	"platform.input.text_sender", "platform.input.keyboard_geometry", "ai.engine.prediction.app_filter",
@@ -801,7 +801,7 @@ local INPUT_MODULES = {
 	"core.lifecycle.engine.compat.utf8", "platform.input.keycodes.core", "layouts.engine.layers.control_signals", "tap_hold.engine.one_shot_shift_core",
 	"core.text.engine.unicode_case", "core.text.engine.unicode_case.init", "core.text.engine.unicode_case.data", "diagnostics.engine.reports.error_description", "core.text.engine.number_policy",
 	"core.logger.engine.shim", "hotstrings.engine.catalogue.personal_files", "core.fs.engine.native_path", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.basic_string",
-	"platform.remap", "modules.shortcuts.keyboard_shortcuts",
+	"keyboard.engine", "shortcuts.engine.keyboard_shortcuts",
 }
 for _, name in ipairs(RESET_MODULES) do INPUT_MODULES[#INPUT_MODULES + 1] = name end
 
@@ -828,8 +828,8 @@ local function with_input_fixture(callback)
 			package.loaded["platform.input.text_sender"] = {}
 			package.loaded["ai.engine.prediction.app_filter"] = {}
 			package.loaded["platform.input.keyboard_geometry"] = {}
-			factory = require("adapters.one_shot_shift")
-			package.loaded["adapters.one_shot_shift"] = { new = function(deps)
+			factory = require("keyboard.adapters.one_shot_shift")
+			package.loaded["keyboard.adapters.one_shot_shift"] = { new = function(deps)
 				owner = factory.new({
 					data = ONE_SHOT_DATA, magic = deps.magic,
 					event = { rawFlagMasks = { shift = 2 } },
@@ -847,7 +847,7 @@ local function with_input_fixture(callback)
 				})
 				return owner
 			end }
-			package.loaded["platform.remap"] = { get_sticky_timeout = function() return 2000 end }
+			package.loaded["keyboard.engine"] = { get_sticky_timeout = function() return 2000 end }
 		end)
 		local clock = require("core.events.clock")
 		clock.reset()

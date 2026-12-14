@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Engine = require("platform.remap.tap_hold_engine")
+local Engine = require("tap_hold.engine.engine")
 
 local EV_KEY = 1
 
@@ -240,10 +240,12 @@ helpers.describe("keyboard hook + tap-hold engine: the pointer during a tap", fu
 			},
 			[pointer] = { InputEvent.encode(ev_type, code, value, nil, 2000) },
 		}
+		-- The hook and the reader loaded here bind the stand-ins below: they are
+		-- restored with them, or a later test would get the stand-in devices.
+		local restored = { "hotstrings.engine.device_finder", "layouts.adapters.xkb_capture",
+			"platform.input.evdev_reader", "platform.input.keyboard_hook" }
 		local saved = {}
-		for _, name in ipairs({ "hotstrings.engine.device_finder", "adapters.xkb_capture" }) do
-			saved[name] = package.loaded[name]
-		end
+		for _, name in ipairs(restored) do saved[name] = package.loaded[name] end
 		package.loaded["hotstrings.engine.device_finder"] = {
 			find_devices = function() return { keyboard }, { pointer } end,
 			is_key_device = function() return true, nil end,
@@ -251,7 +253,7 @@ helpers.describe("keyboard hook + tap-hold engine: the pointer during a tap", fu
 			is_interceptable_key_device = function() return true, nil end,
 			is_interceptable_event_mask = require("tests.support.evdev_capabilities_fixture").policy,
 		}
-		package.loaded["adapters.xkb_capture"] = {
+		package.loaded["layouts.adapters.xkb_capture"] = {
 			is_ready = function() return true end,
 			reset_state = function() return true end,
 			process = function() return nil, nil, nil end,
@@ -281,7 +283,8 @@ helpers.describe("keyboard hook + tap-hold engine: the pointer during a tap", fu
 		kh.set_remapper(nil)
 		kh.stop()
 		reader._reset_backend()
-		for name, module in pairs(saved) do package.loaded[name] = module end
+		-- By name: pairs() would skip a module that was not loaded before.
+		for _, name in ipairs(restored) do package.loaded[name] = saved[name] end
 		os.remove(keyboard)
 		os.remove(pointer)
 		assert(ok, err)
@@ -376,7 +379,7 @@ helpers.describe("keyboard hook + tap-hold engine: a modifier the XKB options mo
 	--- is `caps_sym`, with Tab set as shipped (tap alt_tab_monitor, hold alt)
 	--- and the engine told of the modifiers as the tap-hold manager tells it.
 	local function drive_live(caps_sym, events)
-		local Capture = helpers.load_module("adapters.xkb_capture")
+		local Capture = helpers.load_module("layouts.adapters.xkb_capture")
 		local syms = { [CAPS] = caps_sym, [29] = SYM.Control_L, [56] = SYM.Alt_L }
 		Capture._set_backend({
 			create = function() return { held = {} } end,
@@ -495,7 +498,7 @@ helpers.describe("keyboard hook + tap-hold engine: a hold taken past the thresho
 			nodes[name], queues[path] = path, {}
 		end
 		local clock_ms = 0
-		local stubbed = { "hotstrings.engine.device_finder", "adapters.xkb_capture", "core.logger.engine.monotonic" }
+		local stubbed = { "hotstrings.engine.device_finder", "layouts.adapters.xkb_capture", "core.logger.engine.monotonic" }
 		local saved = {}
 		for _, name in ipairs(stubbed) do saved[name] = package.loaded[name] end
 		package.loaded["hotstrings.engine.device_finder"] = {
@@ -505,7 +508,7 @@ helpers.describe("keyboard hook + tap-hold engine: a hold taken past the thresho
 			is_interceptable_key_device = function() return true, nil end,
 			is_interceptable_event_mask = require("tests.support.evdev_capabilities_fixture").policy,
 		}
-		package.loaded["adapters.xkb_capture"] = {
+		package.loaded["layouts.adapters.xkb_capture"] = {
 			is_ready = function() return true end,
 			reset_state = function() return true end,
 			process = function() return nil, nil, nil end,

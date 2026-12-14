@@ -113,7 +113,8 @@ local function load_dialog(controls)
 				templates = shared_document("diagnostics/data/issue_templates.json"), repository = shared_document("updater/data/defaults.json").github, schema = sharing_schema,
 			}
 		end,
-		run = function()
+		run = function(opts)
+			context.run_opts = opts
 			return {
 				driver = "macos",
 				generated_at = "2026-09-24T08:15:02Z",
@@ -371,7 +372,7 @@ helpers.describe("error window (macOS): policy and deferral (error-dialog-macos)
 
 	--- Installs a lease controller stub reporting a phase.
 	local function lease_phase(phase)
-		package.loaded["platform.remap.lease_controller"] = { status = function() return phase, { phase = phase } end }
+		package.loaded["keyboard.adapters.karabiner.lease_controller"] = { status = function() return phase, { phase = phase } end }
 	end
 
 	helpers.it("holds a Karabiner lease failure and opens nothing once the lease runs again (hold-recoverable-error)", function()
@@ -383,7 +384,7 @@ helpers.describe("error window (macOS): policy and deferral (error-dialog-macos)
 		lease_phase("active")
 		fire_timers(context)
 		fire_timers(context)
-		package.loaded["platform.remap.lease_controller"] = nil
+		package.loaded["keyboard.adapters.karabiner.lease_controller"] = nil
 		helpers.assert_eq(context.windows, nil, "a failure that recovered by itself never opens the window")
 	end)
 
@@ -395,7 +396,7 @@ helpers.describe("error window (macOS): policy and deferral (error-dialog-macos)
 		lease_phase("fenced")
 		fire_timers(context)
 		fire_timers(context)
-		package.loaded["platform.remap.lease_controller"] = nil
+		package.loaded["keyboard.adapters.karabiner.lease_controller"] = nil
 		helpers.assert_eq(context.windows, 1, "after the grace period the failure is decided like any error")
 	end)
 
@@ -442,6 +443,9 @@ helpers.describe("error window (macOS): page and actions (error-dialog-macos)", 
 		helpers.assert_eq(init.message, "Flush failed: ~/notes.txt", "the message must be redacted")
 		helpers.assert_eq(init.log_path, "~/" .. AppDirs.macos.relative .. "/ErgoptiPlus_errors_2026-09-24.log")
 		helpers.assert_true(init.text:find("# ErgoptiPlus diagnostics", 1, true) ~= nil, "the report must be sent")
+		-- A report copied from the window said "configuration: pending"
+		helpers.assert_true(type(context.run_opts) == "table" and context.run_opts.complete_local == true,
+			"the window's snapshot collects the configuration")
 		helpers.assert_true(init.text:find(HOME, 1, true) == nil, "the report must be redacted")
 		helpers.assert_true(init.text:find("Flush failed: disk full", 1, true) == nil,
 			"the sharing preview must not add the local error message")

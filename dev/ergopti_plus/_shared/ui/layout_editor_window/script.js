@@ -11,7 +11,7 @@
 //   source_open, source_save, source_pick, composer_open, composer_save,
 //   composer_emulate, nav_save
 // Each host checks them again before acting
-// (_shared/layouts/engine/manager_bridge.lua, windows/ui/layout_manager).
+// (_shared/layouts/engine/manager_bridge.lua, windows/layouts/ui/layout_manager).
 // Ergopti Studio reads the user's own typing with keystats_ngrams: the host
 // answers keystatsNgrams with the counts of the local keystats store
 // (_shared/metrics/engine/view/studio_ngrams.lua), read only and never sent

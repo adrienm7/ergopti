@@ -225,7 +225,7 @@ LLM_ParseProfileObject(obj) {
 	; Extract string fields
 	for key in ["id", "label", "system_single", "system_multi", "system_multi_template", "raw_prompt"] {
 		if RegExMatch(obj, '"' key '"\s*:\s*"((?:[^"\\]|\\.)*)"', &match)
-			m[key] := LLM_UnescapeJSON(match[1])
+			m[key] := JsonStringDecodeContents(match[1])
 		else
 			m[key] := ""
 	}
@@ -246,7 +246,7 @@ LLM_ParseProfileObject(obj) {
 		body := match[1]
 		pos := 1
 		while RegExMatch(body, '"((?:[^"\\]|\\.)*)"', &sm, pos) {
-			m["stop_sequences"].Push(LLM_UnescapeJSON(sm[1]))
+			m["stop_sequences"].Push(JsonStringDecodeContents(sm[1]))
 			pos := sm.Pos + sm.Len
 		}
 	}

@@ -33,6 +33,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\events\boot_clock.ahk
 
 
 
@@ -904,8 +905,26 @@ LoggerFlushSettled() {
 ; Opening a log is a read of the buffered sink. A completed flush can still
 ; have requeued refused writes, so neither an active owner nor retained debt
 ; may be presented as a current file (or as proof that nothing warned).
-LoggerFlushForRead() {
-	return _LoggerFlush(true) && LoggerFlushSettled() && !_LoggerHasPendingDebt()
+; A flush writes outside Critical, so a timer can queue lines while it writes:
+; after a native menu that blocked every timer for half a minute, the lines
+; they queued in the flush that followed made « Export the logs » refuse
+; (maintainer's report, 2026-12-12). Those lines are drained within the same
+; bound as at shutdown; an owner still writing, or a sink that refuses, still
+; refuses the read.
+; @param FlushFn {Func|Integer} Test seam replacing _LoggerFlush; zero uses it.
+; @returns {Boolean} True once the files hold every line queued so far.
+LoggerFlushForRead(FlushFn := 0) {
+	global LOGGER_SHUTDOWN_SUCCESSOR_FLUSHES
+	Flush := HasMethod(FlushFn, "Call") ? FlushFn : _LoggerFlush
+	if !Flush.Call(true)
+		return false
+	loop LOGGER_SHUTDOWN_SUCCESSOR_FLUSHES {
+		if !LoggerFlushSettled() || !_LoggerHasPendingDebt()
+			break
+		if !Flush.Call(true)
+			return false
+	}
+	return LoggerFlushSettled() && !_LoggerHasPendingDebt()
 }
 
 ; An owner under OnExit can only resume once OnExit returns, so such a refusal
@@ -1330,10 +1349,69 @@ LoggerEvidence(Tag, Msg, Args*) {
 		_LoggerEmitBody("INFO", Tag, Msg, _LoggerFormatBody(Msg, Args), true)
 }
 
+; The lifecycles timed for the keyboard hook guard's stall culprit: "open" maps
+; a tag to its running START { Msg, Start } (one per tag: a nested START of the
+; same tag replaces it), "longest" the longest closed since the last take.
+; Static ownership: a START can run before this file's initializers.
+_LoggerLifecycles() {
+	static Owner := _LoggerLifecyclesNew()
+	return Owner
+}
+
+_LoggerLifecyclesNew() {
+	return { Open: Map(), Longest: 0, MsPerTick: 1000.0 / PerfClockFrequency() }
+}
+
+; The performance counter in milliseconds, the timebase of the keyboard hook
+; guard, read through the measurement clock adapter the logger includes.
+_LoggerLifecycleNowMs(Owner) {
+	return PerfClockTicks() * Owner.MsPerTick
+}
+
+; Times a START, at any log level: the guard needs it when INFO is off too.
+_LoggerLifecycleOpen(Tag, Msg) {
+	Owner := _LoggerLifecycles()
+	Owner.Open[Tag] := { Msg: Msg, Start: _LoggerLifecycleNowMs(Owner) }
+}
+
+; Closes the tag's lifecycle (its SUCCESS or ERROR) and keeps it when longest.
+_LoggerLifecycleClose(Tag) {
+	Owner := _LoggerLifecycles()
+	if !Owner.Open.Has(Tag)
+		return
+	Open := Owner.Open[Tag]
+	Owner.Open.Delete(Tag)
+	Ms := _LoggerLifecycleNowMs(Owner) - Open.Start
+	if !IsObject(Owner.Longest) || (Ms > Owner.Longest.Ms)
+		Owner.Longest := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: false }
+}
+
+/**
+ * Hands over the longest lifecycle that overlapped the last WindowMs: closed
+ * since the last call, or still open and started within the window (an older
+ * open one is a START never closed, not this window's work), and forgets the
+ * closed one. The keyboard hook guard names it when no segment was slow.
+ * @param {Number} NowMs The performance counter in milliseconds.
+ * @param {Number} WindowMs The interval the caller measured.
+ * @returns {Object|Integer} { Tag, Msg (the template), Ms, Running }, or 0.
+ */
+LoggerTakeLongestLifecycle(NowMs, WindowMs) {
+	Owner := _LoggerLifecycles()
+	Best := Owner.Longest
+	Owner.Longest := 0
+	for Tag, Open in Owner.Open {
+		Ms := NowMs - Open.Start
+		if (Ms <= WindowMs) && (!IsObject(Best) || (Ms > Best.Ms))
+			Best := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: true }
+	}
+	return Best
+}
+
 ; Start of a significant action (init, HTTP request, user-triggered op).
 ; Pair with Success — a missing Success in the logs flags a silent failure.
 LoggerStart(Tag, Msg, Args*) {
 		global _LOGGER_INFO_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleOpen(Tag, Msg)
 		if !_LOGGER_INFO_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return
@@ -1344,6 +1422,7 @@ LoggerStart(Tag, Msg, Args*) {
 ; Successful completion of a significant action. Pair with Start.
 LoggerSuccess(Tag, Msg, Args*) {
 		global _LOGGER_INFO_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleClose(Tag)
 		if !_LOGGER_INFO_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return
@@ -1364,6 +1443,7 @@ LoggerWarn(Tag, Msg, Args*) {
 ; Unrecoverable failure; execution should stop or degrade gracefully.
 LoggerError(Tag, Msg, Args*) {
 		global _LOGGER_ERROR_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleClose(Tag)
 		if !_LOGGER_ERROR_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return

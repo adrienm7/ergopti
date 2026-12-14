@@ -112,7 +112,7 @@ local _wake_requested = false -- The next idle tick skips its wait; see M.wake()
 
 local Monotonic = require("core.logger.engine.monotonic")
 local Perf = require("core.logger.engine.perf_counters")
-local PhaseStats = require("infra.phase_stats")
+local PhaseStats = require("metrics.engine.perf.phase_stats")
 
 
 -- =========================================

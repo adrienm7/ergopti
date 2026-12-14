@@ -304,7 +304,8 @@ _Bundle_RetireWorkspace(Workspace, Committed := false) {
 }
 
 ; Whether a workspace owner is a running driver. Only a live process running
-; this executable (or the shipped driver image) keeps its workspace: a dead PID
+; this executable (or a shipped driver image, the full exe or its AI-off twin,
+; which share the bundle folder) keeps its workspace: a dead PID
 ; or a reused PID now naming another program cannot finish its transaction.
 ; An owner whose image cannot be read is kept, since keeping a dead workspace
 ; costs one more boot while deleting a live one breaks its extraction.
@@ -319,7 +320,8 @@ _Bundle_WorkspaceOwnerAlive(Pid) {
 	try SelfImage := ProcessGetName(PLC_CurrentProcessIdStrict())
 	catch
 		SelfImage := ""
-	return OwnerImage = Identifiers.App.EXE or (SelfImage != "" and OwnerImage = SelfImage)
+	return OwnerImage = Identifiers.App.EXE or OwnerImage = Identifiers.App.EXE_AI_OFF
+		or (SelfImage != "" and OwnerImage = SelfImage)
 }
 
 ; Removes the ``<BundleDir>.workspace-<pid>-<tick>`` siblings no running driver

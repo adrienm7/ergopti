@@ -16,7 +16,7 @@ local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local hs         = hs
 local Logger     = require("core.logger.engine.logger")
 local ParentSource = require("menu.engine.frames.parent_source")
-local PhaseStats = require("infra.phase_stats")
+local PhaseStats = require("metrics.engine.perf.phase_stats")
 local Paths      = require("core.fs.engine.paths")
 local LOG        = "builder"
 local i18n       = require("core.i18n.engine.i18n")
@@ -755,7 +755,7 @@ function M.generate(ctx, menu_mods, actions)
 			local command = require("settings.engine.keys").COMMAND.ERGOPTI_STUDIO
 			local row = ManifestMenu.command_row("top_level", command, {
 				-- Required on click: the window module is not loaded to draw the tray.
-				[command] = function() return require("ui.layout_manager").editor_menu_command()() end,
+				[command] = function() return require("layouts.ui.layout_manager").editor_menu_command()() end,
 			})
 			return row and { row } or {}
 		end,

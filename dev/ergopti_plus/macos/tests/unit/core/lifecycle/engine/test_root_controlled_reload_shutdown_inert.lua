@@ -27,8 +27,8 @@ local MODULE_NAMES = {
 	"core.events.timer_scheduler",
 	"platform.input.keyboard_geometry",
 	"platform.input.synthetic_input",
-	"platform.remap.ke_lifecycle",
-	"platform.remap.lease_controller",
+	"keyboard.adapters.karabiner.ke_lifecycle",
+	"keyboard.adapters.karabiner.lease_controller",
 	"core.logger.engine.boot_profiler",
 	"core.logger.adapters.boot_journal",
 	"core.i18n.engine.i18n",
@@ -47,15 +47,15 @@ local MODULE_NAMES = {
 	"hotstrings.engine.expander",
 	"menu.engine.manifest_reader",
 	"core.text.engine.toml_codec.writer",
-	"modules.shortcuts",
+	"shortcuts.engine",
 	"hotstrings.engine.dynamic",
 	"core.fs.adapters.toml_cache",
 	"core.text.engine.toml.reader",
 	"core.timing.engine.timings",
 	"core.lifecycle.engine.launcher_guard",
 	"core.fs.adapters.file_system",
-	"platform.remap",
-	"platform.remap.tap_hold_file",
+	"keyboard.engine",
+	"tap_hold.engine.file",
 	-- Initialized once per boot: a real reload starts a fresh Lua state.
 	"settings.engine.registry_cache",
 	"menu.ui",
@@ -66,7 +66,7 @@ local MODULE_NAMES = {
 	"core.ui.engine.notifications",
 	"diagnostics.ui.error_dialog",
 	"menu.engine.ui_restore",
-	"ui.onboarding",
+	"onboarding.ui",
 }
 
 -- The stubbed hs module has no source file; every other name is a real module
@@ -276,8 +276,8 @@ local function run_isolated(options, assertions)
 					return true
 				end,
 			},
-			["platform.remap.ke_lifecycle"] = { HS_BOOT_READY_SETTING_KEY = "test.boot.ready" },
-			["platform.remap.lease_controller"] = LeaseController,
+			["keyboard.adapters.karabiner.ke_lifecycle"] = { HS_BOOT_READY_SETTING_KEY = "test.boot.ready" },
+			["keyboard.adapters.karabiner.lease_controller"] = LeaseController,
 			["core.logger.engine.boot_profiler"] = {
 				begin = function() end,
 				trace_requires = function() end,
@@ -379,7 +379,7 @@ local function run_isolated(options, assertions)
 				end,
 				sparse_operation = function() error("no configuration write in shutdown fixture") end,
 			},
-			["modules.shortcuts"] = { stop = function() return true end },
+			["shortcuts.engine"] = { stop = function() return true end },
 			["hotstrings.engine.dynamic"] = {},
 			["core.fs.adapters.toml_cache"] = { init = function() return true end },
 			["core.text.engine.toml.reader"] = {
@@ -403,10 +403,10 @@ local function run_isolated(options, assertions)
 				stop = function() return true end,
 			},
 			["core.fs.adapters.file_system"] = {},
-			["platform.remap"] = Karabiner,
+			["keyboard.engine"] = Karabiner,
 			-- The boot carries an old config_karabiner.toml over before the config
 			-- migration; this fixture has no file system, hence no old file.
-			["platform.remap.tap_hold_file"] = {
+			["tap_hold.engine.file"] = {
 				config_toml_path_for = function() return "/virtual/ConfigTomlPath" end,
 				import_legacy = function() return true, "none" end,
 			},
@@ -427,7 +427,7 @@ local function run_isolated(options, assertions)
 				end,
 			},
 			["menu.engine.ui_restore"] = {},
-			["ui.onboarding"] = {
+			["onboarding.ui"] = {
 				should_run = function() return true end,
 				run = function()
 					state.onboarding_runs = state.onboarding_runs + 1

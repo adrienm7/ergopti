@@ -9,7 +9,7 @@
 --- where a layout's verified bytes come from (the copy shipped with the app when
 --- it is the very file the index describes, the registry otherwise). The
 --- Windows driver applies the same rules in
---- modules/keymap/keylayout/layout_catalogue.ahk; both replay the shared
+--- layouts/engine/keylayout/catalogue.ahk; both replay the shared
 --- vectors of _shared/tests/corpus/layouts/catalogue_vectors.json.
 ---
 --- FEATURES & RATIONALE:

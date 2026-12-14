@@ -951,6 +951,56 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 	end)
 end
 
+--- Replaces one TOML group's file and section sources against a single registry
+--- snapshot, the shared body of reload_toml and reroute_toml.
+--- @param op string Public operation name, for the log.
+--- @param name string Existing group identifier.
+--- @param path string Absolute TOML path.
+--- @param sources_of function Receives the group record, returns the section sources to load.
+--- @return boolean committed
+local function replace_toml(op, name, path, sources_of)
+	if not require_state(op) then return false end
+	if type(name) ~= "string" or name == "" then
+		Logger.error(LOG, "%s: name must be a non-empty string.", op)
+		return false
+	end
+	if type(path) ~= "string" or path == "" then
+		Logger.error(LOG, "%s: path must be a non-empty string.", op)
+		return false
+	end
+
+	return run_transaction(op .. ":" .. name, function()
+		local group = _state.groups[name]
+		if not group then
+			Logger.error(LOG, "%s: unknown group '%s'.", op, PrivateLabel.mask(name))
+			return false
+		end
+		local section_sources = sources_of(group)
+		if group.enabled ~= true then
+			if path ~= group.path then group.personal_source = nil end
+			group.path = path
+			group.section_sources = section_sources
+			group.kind = "toml"
+			return true
+		end
+		-- Each refusal names its step: an editor save once reported only that the
+		-- reload rolled back, with no registry line saying why (field log
+		-- 2026-10-30 11:37, twice).
+		if M.disable_group(name) ~= true then
+			Logger.error(LOG, "%s: group '%s' could not be disabled before its reload.", op,
+				PrivateLabel.mask(name))
+			return false
+		end
+		if M.load_toml(name, path, section_sources,
+				path == group.path and group.personal_source or nil) ~= true then
+			Logger.error(LOG, "%s: group '%s' did not load its saved file; the previous mappings stay live.", op,
+				PrivateLabel.mask(name))
+			return false
+		end
+		return true
+	end)
+end
+
 --- Replaces one enabled TOML group against a single registry snapshot.
 --- A failed parser/loader restores the exact previously-live corpus and every
 --- derived index. A group the user deliberately disabled stays disabled; its
@@ -959,44 +1009,24 @@ end
 --- @param path string Absolute TOML path.
 --- @return boolean committed
 function M.reload_toml(name, path)
-	if not require_state("reload_toml") then return false end
-	if type(name) ~= "string" or name == "" then
-		Logger.error(LOG, "reload_toml: name must be a non-empty string.")
-		return false
-	end
-	if type(path) ~= "string" or path == "" then
-		Logger.error(LOG, "reload_toml: path must be a non-empty string.")
-		return false
-	end
+	return replace_toml("reload_toml", name, path, function(group) return group.section_sources end)
+end
 
-	return run_transaction("reload_toml:" .. name, function()
-		local group = _state.groups[name]
-		if not group then
-			Logger.error(LOG, "reload_toml: unknown group '%s'.", PrivateLabel.mask(name))
-			return false
-		end
-		if group.enabled ~= true then
-			if path ~= group.path then group.personal_source = nil end
-			group.path = path
-			group.kind = "toml"
-			return true
-		end
-		-- Each refusal names its step: an editor save once reported only that the
-		-- reload rolled back, with no registry line saying why (field log
-		-- 2026-10-30 11:37, twice).
-		if M.disable_group(name) ~= true then
-			Logger.error(LOG, "reload_toml: group '%s' could not be disabled before its reload.",
-				PrivateLabel.mask(name))
-			return false
-		end
-		if M.load_toml(name, path, group.section_sources,
-				path == group.path and group.personal_source or nil) ~= true then
-			Logger.error(LOG, "reload_toml: group '%s' did not load its saved file; the previous mappings stay live.",
-				PrivateLabel.mask(name))
-			return false
-		end
-		return true
-	end)
+--- Moves one TOML group to another file and set of section sources: a layout
+--- extension installed or removed binds a bundled category, or some of its
+--- sections, to another file. Same snapshot, rollback and disabled-group rule as
+--- reload_toml; the group keeps its group_order, so its tie-break rank at equal
+--- priority and length does not change.
+--- @param name string Existing group identifier.
+--- @param path string Absolute TOML path.
+--- @param section_sources table|nil Sections other files supply, as { path, sections }.
+--- @return boolean committed
+function M.reroute_toml(name, path, section_sources)
+	if not valid_section_sources(section_sources) then
+		Logger.error(LOG, "reroute_toml: section sources must be a dense list of { path, sections }.")
+		return false
+	end
+	return replace_toml("reroute_toml", name, path, function() return section_sources end)
 end
 
 --- Stages an admitted personal source before its final conditional publication.
@@ -1096,6 +1126,28 @@ function M.disable_group(name)
 		replace_group_section_delays(name, nil)
 
 		Logger.debug(LOG, "Group '%s' disabled (%d mapping(s) remaining).", PrivateLabel.mask(name), #_state.mappings)
+		return true
+	end)
+end
+
+--- Removes a group whose source is gone (a removed layout extension): its
+--- mappings leave the live corpus and the group leaves the registry, so no later
+--- preference sync or enable_group can reload it from a file that no longer
+--- exists. Disabling alone would keep it listed, and enable_group would then fail
+--- the whole canonical preference transaction.
+--- @param name string Group identifier.
+--- @return boolean committed
+function M.unregister_group(name)
+	if not require_state("unregister_group") then return false end
+	if _state.groups[name] == nil then
+		Logger.error(LOG, "unregister_group: unknown group '%s'.", PrivateLabel.mask(tostring(name)))
+		return false
+	end
+	return run_transaction("unregister_group:" .. tostring(name), function()
+		if M.disable_group(name) ~= true then return false end
+		_state.groups[name] = nil
+		_state.group_post_load_hooks[name] = nil
+		Logger.debug(LOG, "Group '%s' unregistered.", PrivateLabel.mask(name))
 		return true
 	end)
 end

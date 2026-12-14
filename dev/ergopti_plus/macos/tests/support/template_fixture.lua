@@ -187,7 +187,7 @@ function M.build(helpers, options)
 			batches[#batches + 1] = tokens
 			return #tokens, "", "", options.fence or 0
 		end,
-		caret_steps = require("infra.composed_text").count,
+		caret_steps = require("keyboard.engine.composed_text").count,
 		desktop = desktop,
 		clock = { now = function() return M.NOW end, time = function() return M.TIMESTAMP end },
 		names = desktop.names,

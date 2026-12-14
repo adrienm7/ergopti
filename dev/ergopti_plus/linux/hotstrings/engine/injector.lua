@@ -38,9 +38,9 @@ local Errors = require("diagnostics.engine.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local Perf = require("core.logger.engine.perf_counters")
 local EvdevCodes = require("platform.input.evdev_codes")
-local KeyboardLayout = require("adapters.keyboard_layout")
+local KeyboardLayout = require("layouts.adapters.keyboard_layout")
 local layout_plan, layout_plan_current, layout_plan_view = KeyboardLayout.plan, KeyboardLayout.plan_current, KeyboardLayout.plan_view
-local XkbCapture = require("adapters.xkb_capture")
+local XkbCapture = require("layouts.adapters.xkb_capture")
 local Clipboard = require("clipboard.adapters.clipboard")
 local OutputTransaction = require("hotstrings.engine.output_transaction")
 local ModifierBroker = require("platform.input.modifier_broker")
@@ -84,6 +84,10 @@ local _mutation_observer = nil
 -- Answers whether the focused target needs the pause between an erase and the
 -- text (set_erase_pacing); nil until the daemon installs it, which pauses.
 local _erase_pacing = nil
+-- Answers how many characters the focused browser field holds selected
+-- (set_inline_completion); nil until the daemon installs it, which erases
+-- the exact count.
+local _inline_completion = nil
 
 
 -- =========================================
@@ -217,6 +221,10 @@ local require_publication
 --- @param paced boolean|nil True paces each stroke for a terminal (erase_paced).
 local function send_backspaces(tx, count, paced)
 	if count < 1 then return end
+	-- The single erase choke-point of every replacement (inject, inject_fields,
+	-- inject_tokens, inject_template): a browser's inline completion is
+	-- counted here, once per replacement, never per key.
+	count = M.erase_count_for_field(count)
 	-- A terminal or TUI prompt may judge every Backspace against one stale
 	-- render: Windows (IsTerminalApp) and macOS (prepare_collected_paced) wait
 	-- [debounce] terminal_hotstring_key_delay_ms after each one (HSE-001).
@@ -973,6 +981,50 @@ function M.set_erase_pacing(fn)
 	end
 	_erase_pacing = fn
 	Logger.debug(LOG, "Erase pacing: %s.", fn and "terminals only" or "every target")
+	return true
+end
+
+--- The Backspaces an erase of `erase` characters needs when the focused field
+--- holds `selected` characters selected after the caret. A browser's address
+--- bar completes « abc » to « abc|def.com » with the suffix selected; the first
+--- Backspace only clears that selection, so the trigger kept a character
+--- (maintainer, 2026-12-09). Replays inline_completion_erase_vectors.json.
+--- @param erase integer Characters of typed text to erase.
+--- @param selected integer Characters selected in the focused field.
+--- @return integer backspaces
+function M.inline_completion_backspaces(erase, selected)
+	if erase < 1 or selected < 1 then return erase end
+	return erase + 1
+end
+
+--- The Backspaces an erase of `count` characters needs in the focused field,
+--- asking the inline completion port only when there is something to erase.
+--- A failing port keeps the exact count: the erase of a plain field must not
+--- depend on a browser probe.
+--- @param count integer Characters of typed text to erase.
+--- @return integer backspaces
+function M.erase_count_for_field(count)
+	if count < 1 or not _inline_completion then return count end
+	local asked, selected = pcall(_inline_completion)
+	if not asked then
+		Logger.error(LOG, "The inline completion port failed: %s; erasing the exact count.", tostring(selected))
+		return count
+	end
+	if type(selected) ~= "number" or selected < 1 then return count end
+	Logger.debug(LOG, "An inline completion of %d character(s) is selected: one more Backspace clears it.", selected)
+	return M.inline_completion_backspaces(count, selected)
+end
+
+--- Installs the port answering how many characters the focused field holds
+--- selected after the caret (0 outside a browser); nil erases the exact count.
+--- @param fn function|nil fn() -> integer|nil.
+--- @return boolean accepted
+function M.set_inline_completion(fn)
+	if fn ~= nil and type(fn) ~= "function" then
+		Logger.error(LOG, "set_inline_completion(): a function or nil is required, got %s.", type(fn))
+		return false
+	end
+	_inline_completion = fn
 	return true
 end
 

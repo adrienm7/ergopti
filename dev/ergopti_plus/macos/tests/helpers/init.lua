@@ -386,15 +386,15 @@ function M.load_with_stubs(module_name, hs_overrides)
 	loaded[module_name] = nil
 	-- Foreign ledger readers retain the native hash API across ingest turns.
 	loaded["diagnostics.adapters.foreign_ledger_snapshot"] = nil
-	if module_name == "modules.keystats.export" or module_name == "diagnostics.adapters.foreign_ledger_snapshot" then
+	if module_name == "metrics.engine.reader.export" or module_name == "diagnostics.adapters.foreign_ledger_snapshot" then
 		loaded["core.timing.engine.paced_job"] = nil
 		loaded["core.events.timer_scheduler"] = nil
 	end
 	-- The keystats and its process-lifetime physical-source settlement port
 	-- form one ownership unit. A fresh fixture parent cannot inherit a child
 	-- bound to the preceding CoreState; the scoped proxy restores both caches.
-	if module_name == "modules.keystats" or module_name == "modules.keystats.init" then
-		loaded["modules.keystats.physical_accounting_mode"] = nil
+	if module_name == "metrics.engine" or module_name == "metrics.engine.init" then
+		loaded["metrics.engine.capture.physical_accounting_mode"] = nil
 	end
 	-- Expander and TerminatorReplay form one ownership unit: Expander.init now
 	-- consumes the replay module's exact commitment, and replay correctly refuses
@@ -407,26 +407,26 @@ function M.load_with_stubs(module_name, hs_overrides)
 	-- only the facade would retain their pause claims, exact native debt, and the
 	-- previous test's native contracts as an impossible fresh-parent/stale-child
 	-- composition.
-	if module_name == "modules.shortcuts.actions.system" then
-		loaded["modules.shortcuts.actions.system_pixel"] = nil
-		loaded["modules.shortcuts.actions.system_mouse"] = nil
-		loaded["modules.shortcuts.actions.screenshot_save"] = nil
+	if module_name == "shortcuts.engine.actions.system" then
+		loaded["shortcuts.engine.actions.system_pixel"] = nil
+		loaded["shortcuts.engine.actions.system_mouse"] = nil
+		loaded["shortcuts.engine.actions.screenshot_save"] = nil
 	end
 	-- The Shortcuts facade starts and stops the navigation layer's wheel owner:
 	-- a fresh facade must not inherit the previous fixture's bound scroll tap.
-	if module_name == "modules.shortcuts" or module_name == "modules.shortcuts.init" then
-		loaded["modules.shortcuts.layer_wheel"] = nil
+	if module_name == "shortcuts.engine" or module_name == "shortcuts.engine.init" then
+		loaded["shortcuts.engine.layer_wheel"] = nil
 	end
-	if module_name == "modules.shortcuts.actions.text" or module_name == "hotstrings.engine.expander.utils" then
+	if module_name == "shortcuts.engine.actions.text" or module_name == "hotstrings.engine.expander.utils" then
 		loaded["clipboard.adapters.clipboard"] = nil
 	end
 	-- Every screen-capture owner shares the flow's once-per-process permission
 	-- prompt. A fresh owner must not inherit the previous fixture's prompt.
-	if module_name == "modules.shortcuts.actions.system"
-		or module_name == "modules.shortcuts.actions.system_pixel"
-		or module_name == "modules.shortcuts.actions.screenshot_save"
+	if module_name == "shortcuts.engine.actions.system"
+		or module_name == "shortcuts.engine.actions.system_pixel"
+		or module_name == "shortcuts.engine.actions.screenshot_save"
 		or module_name == "gestures.engine.actions" then
-		loaded["modules.shortcuts.actions.screen_capture_flow"] = nil
+		loaded["shortcuts.engine.actions.screen_capture_flow"] = nil
 	end
 	-- Dependency checkers and their backend-local pause controller form one
 	-- stateful ownership unit. A fresh checker must never inherit the previous
@@ -505,18 +505,18 @@ function M.load_with_stubs(module_name, hs_overrides)
 	loaded["clipboard.borrowers"] = nil
 
 	-- Drop the keyboard-layout install / input-source modules (split out of
-	-- ui/menu/menu_keyboard_layout.lua in audit F4). They hold session caches and
+	-- layouts/ui/menu/keyboard_layout.lua in audit F4). They hold session caches and
 	-- capture `local hs` at require-time, so a test that stubs hs.task to drive the
 	-- async active-layout probe must get them reloaded under the fresh stub — not a
 	-- cached instance bound to a previous test's hs. Same rationale as text_utils.
-	loaded["modules.keymap.layout_install"] = nil
-	loaded["modules.keymap.input_sources"]  = nil
-	loaded["adapters.one_shot_shift"] = nil
+	loaded["layouts.engine.registry.install"] = nil
+	loaded["layouts.engine.input_sources"]  = nil
+	loaded["keyboard.adapters.one_shot_shift"] = nil
 	-- The console owner captures the native API and must follow the current stub.
 	loaded["diagnostics.ui.console_window"] = nil
 	-- The Accessibility adapter remembers which application left a read
 	-- unanswered and captures hs: each test starts with no cooldown.
-	loaded["adapters.accessibility_permission"] = nil
+	loaded["onboarding.adapters.accessibility_permission"] = nil
 
 	-- Drop every cached hotstrings.engine.expander.registry* sub-module (registry.lua was split
 	-- into registry_groups.lua + registry_index.lua). All three capture `local hs = hs`
@@ -790,7 +790,7 @@ end
 --- read_driver_source concatenates every matching file, which is right for
 --- "does this appear anywhere" and wrong for "does A appear before B": byte
 --- offsets across unrelated files answer a question nobody asked. The boot
---- guard compared `hs.shutdownCallback = function` against `"platform.remap"`
+--- guard compared `hs.shutdownCallback = function` against `"keyboard.engine"`
 --- that way; both live in init.lua, but two OTHER files carry the second marker
 --- alone, so whichever the scan reached first decided the verdict.
 ---
@@ -826,8 +826,8 @@ end
 --- The module name a driver-relative source path is required by: dots for
 --- slashes, `.lua` dropped, and a package's `init` dropped. Whole-tree scans key
 --- their allowlists by this name, as the code names the module, never by path.
---- @param rel string Path under the driver root, e.g. "modules/keystats/init.lua".
---- @return string module_name e.g. "modules.keystats".
+--- @param rel string Path under the driver root, e.g. "metrics/engine/init.lua".
+--- @return string module_name e.g. "metrics.engine".
 function M.module_name_of(rel)
 	local name = rel:gsub("\\", "/"):gsub("^%./", ""):gsub("%.lua$", ""):gsub("/", ".")
 	return (name:gsub("%.init$", ""))
@@ -1074,21 +1074,21 @@ function M.timing_failed() return _timing ~= nil and _timing.has_errors() end
 local MODULE_FAMILIES = {
 	["hotstrings.engine.expander"] = {
 		"hotstrings.engine.expander",
-		"modules.keymap.composer_check",
+		"layouts.engine.composer.check",
 		"hotstrings.engine.expander.control_sentinels",
 		"hotstrings.engine.expander.expander",
-		"modules.keymap.input_sources",
-		"modules.keymap.layout",
-		"modules.keymap.layout_emulation",
-		"modules.keymap.layout_install",
-		"modules.keymap.layout_registry",
-		"modules.keymap.layout_rows_build",
-		"modules.keymap.layout_sources_cache",
+		"layouts.engine.input_sources",
+		"layouts.engine.layout",
+		"layouts.engine.registry.emulation",
+		"layouts.engine.registry.install",
+		"layouts.engine.registry.registry",
+		"layouts.engine.registry.rows_build",
+		"layouts.engine.registry.sources_cache",
 		"ai.engine.bridge",
 		"ai.engine.api.context",
-		"modules.keymap.number_row_live",
-		"modules.keymap.one_shot_shift",
-		"modules.keymap.pending_layout_activation",
+		"layouts.engine.emulation.number_row_live",
+		"tap_hold.engine.one_shot_shift",
+		"layouts.engine.pending_layout_activation",
 		"hotstrings.engine.expander.registry",
 		"hotstrings.engine.expander.registry_groups",
 		"hotstrings.engine.expander.registry_index",
@@ -1187,6 +1187,48 @@ local MODULE_FAMILIES = {
 		"ai.ui.menu.panels.trigger_panel",
 		"ai.ui.menu.unreachable_backend_offer",
 		"ai.ui.menu.warmup_controller",
+	},
+	["metrics.engine"] = {
+		"metrics.engine",
+		"metrics.engine.aggregator.aggregator",
+		"metrics.engine.aggregator.core",
+		"metrics.engine.aggregator.events",
+		"metrics.engine.aggregator.physical",
+		"metrics.engine.aggregator.sql",
+		"metrics.engine.aggregator.state",
+		"metrics.adapters.clipboard_telemetry",
+		"metrics.engine.context_tracker",
+		"metrics.engine.reader.export",
+		"metrics.engine.capture.host_signature",
+		"metrics.engine.journal.ingest_trace",
+		"metrics.adapters.kc_bridge",
+		"metrics.engine.reader.ledger_replay",
+		"metrics.engine.journal.log_manager",
+		"metrics.adapters.network_watcher",
+		"metrics.engine.capture.physical_accounting_mode",
+		"metrics.engine.capture.physical_baseline",
+		"metrics.engine.capture.physical_capture",
+		"metrics.engine.capture.physical_clock",
+		"metrics.engine.capture.physical_context",
+		"metrics.engine.capture.physical_delivery",
+		"metrics.engine.capture.physical_history_session",
+		"metrics.engine.capture.physical_key_identity",
+		"metrics.engine.capture.physical_media_metrics",
+		"metrics.engine.capture.physical_protocol",
+		"metrics.engine.capture.physical_transport",
+		"metrics.engine.capture.physical_wire",
+		"metrics.engine.privacy.context",
+		"metrics.engine.reader.rebuild_snapshot",
+		"metrics.engine.journal.rotation",
+		"metrics.engine.session_machine",
+		"metrics.engine.reader.sqlite_reader",
+		"metrics.engine.journal.sqlite_writer",
+		"metrics.engine.studio_snapshot",
+		"metrics.engine.privacy.text_cipher",
+		"metrics.engine.privacy.text_migration",
+		"metrics.engine.journal.timestamp",
+		"metrics.adapters.topology_watcher",
+		"metrics.engine.system.watchers",
 	},
 }
 local _family_members = {}

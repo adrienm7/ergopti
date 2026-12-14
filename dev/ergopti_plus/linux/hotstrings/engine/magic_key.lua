@@ -100,7 +100,7 @@ end
 --- Latches the layout default from the session: the XKB keymap's base level,
 --- or the manifest default while the layout emulation types the base layer
 --- (no emulated layout is an AZERTY or a QWERTY). The caller loads the keymap
---- first (adapters/keyboard_layout.lua refresh).
+--- first (layouts/adapters/keyboard_layout.lua refresh).
 --- @return string magic_key
 --- @return string|nil family
 function M.resolve_session_default()
@@ -109,11 +109,11 @@ function M.resolve_session_default()
 		require("settings.engine.paths").config("config.toml"))
 	if status ~= "ok" and status ~= "absent" then error("magic_key: config.toml is unreadable: " .. tostring(detail), 2) end
 	local config = require("core.text.engine.toml_codec").decode(bytes or "")
-	local emulated = require("modules.keymap.layout_emulation").configured_base(config, ManifestReader.default_for)
+	local emulated = require("layouts.engine.registry.emulation").configured_base(config, ManifestReader.default_for)
 	local text = require("core.fs.adapters.file_system").read(Paths.shared("layouts/data/keycodes/physical_keys.json"))
 	if type(text) ~= "string" then error("magic_key: the physical key registry is unreadable", 2) end
 	local keys = require("core.text.engine.json").decode(text).keys
-	local KeyboardLayout = require("adapters.keyboard_layout")
+	local KeyboardLayout = require("layouts.adapters.keyboard_layout")
 	return M.resolve_layout_default(function(code)
 		if emulated then return nil end
 		local key = keys[code]

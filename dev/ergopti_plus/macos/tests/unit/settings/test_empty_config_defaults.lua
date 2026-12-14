@@ -1,12 +1,12 @@
 --- tests/unit/settings/test_empty_config_defaults.lua
 
 local helpers = require("tests.helpers")
-local MetricsState = require("infra.metrics_state_keys")
+local MetricsState = require("metrics.engine.state_keys")
 
 helpers.describe("empty configuration boot projection", function()
 	helpers.it("keeps the AI menu neutral and takes privacy parameters from the shared owner", function()
-		helpers.with_fresh_modules({ "modules.keystats.kc_bridge" }, function()
-		package.loaded["modules.keystats.kc_bridge"] = { init = function() return true end }
+		helpers.with_fresh_modules({ "metrics.adapters.kc_bridge" }, function()
+		package.loaded["metrics.adapters.kc_bridge"] = { init = function() return true end }
 		local menu = helpers.load_with_stubs("ai.ui.menu")
 		local manifest = require("menu.engine.manifest_reader")
 		helpers.assert_eq(menu.DEFAULT_STATE.llm_enabled, false)
@@ -21,10 +21,10 @@ helpers.describe("empty configuration boot projection", function()
 	end)
 
 	helpers.it("declares every metrics and input-source default in the shared manifest", function()
-		helpers.with_fresh_modules({ "modules.keystats.kc_bridge" }, function()
-		package.loaded["modules.keystats.kc_bridge"] = { init = function() return true end }
-		local metrics = helpers.load_with_stubs("ui.menu.menu_metrics").DEFAULT_STATE
-		local layout = helpers.load_with_stubs("ui.menu.menu_keyboard_layout").DEFAULT_STATE
+		helpers.with_fresh_modules({ "metrics.adapters.kc_bridge" }, function()
+		package.loaded["metrics.adapters.kc_bridge"] = { init = function() return true end }
+		local metrics = helpers.load_with_stubs("metrics.ui.menu.metrics").DEFAULT_STATE
+		local layout = helpers.load_with_stubs("layouts.ui.menu.keyboard_layout").DEFAULT_STATE
 		local manifest = require("menu.engine.manifest_reader")
 		-- The state keeps its historical in-memory names; the configuration keys are the shared ones.
 		local state_names = { wpm_menubar_visible = "menubar_wpm", wpm_menubar_colors = "menubar_colors",
@@ -44,11 +44,11 @@ helpers.describe("empty configuration boot projection", function()
 	end)
 
 	helpers.it("does not seed missing remap children or an absent master in an existing file", function()
-		helpers.with_fresh_modules({ "platform.remap.config", "core.fs.adapters.file_system" }, function()
+		helpers.with_fresh_modules({ "keyboard.engine.runtime.config", "core.fs.adapters.file_system" }, function()
 			package.loaded["core.fs.adapters.file_system"] = {
 				read_with_status = function() return "[tap_hold.keys]\n[mod_combos.config]\n", "ok" end,
 			}
-			local config = helpers.load_with_stubs("platform.remap.config")
+			local config = helpers.load_with_stubs("keyboard.engine.runtime.config")
 			local state, status = config.load_user_config({ { id = "left_shift" } },
 				{ { id = "lcmd_rcmd" } }, "/neutral/remap.toml")
 			helpers.assert_eq(status, "ok")
@@ -59,7 +59,7 @@ helpers.describe("empty configuration boot projection", function()
 	end)
 
 	helpers.it("keeps the real remap owner neutral without discarding its explicit recommended preset", function()
-		local config = helpers.load_with_stubs("platform.remap.config")
+		local config = helpers.load_with_stubs("keyboard.engine.runtime.config")
 		local state = config.build_default_state({ { id = "left_shift" } }, { { id = "lcmd_rcmd" } })
 		helpers.assert_eq(state.tap_holds_enabled, false)
 		helpers.assert_eq(state.tap_hold_config.left_shift.tap, "none")
@@ -71,14 +71,14 @@ helpers.describe("empty configuration boot projection", function()
 	end)
 
 	helpers.it("keeps every real input module neutral without importing its recommended children", function()
-		helpers.with_fresh_modules({ "modules.keystats.kc_bridge" }, function()
+		helpers.with_fresh_modules({ "metrics.adapters.kc_bridge" }, function()
 		-- The native bridge acquires producers at module load; this projection
 		-- fixture supplies only that boundary, never any feature/default values.
-		package.loaded["modules.keystats.kc_bridge"] = { init = function() return true end }
+		package.loaded["metrics.adapters.kc_bridge"] = { init = function() return true end }
 		local modules = {}
 		-- Literal module names, in load order, so each follows its file when it moves.
 		for _, entry in ipairs({ { "keymap", "hotstrings.engine.expander" }, { "dynamic_hotstrings", "hotstrings.engine.dynamic" },
-			{ "shortcuts", "modules.shortcuts" }, { "gestures", "gestures.engine" }, { "keystats", "modules.keystats" } }) do
+			{ "shortcuts", "shortcuts.engine" }, { "gestures", "gestures.engine" }, { "keystats", "metrics.engine" } }) do
 			modules[entry[1]] = helpers.load_with_stubs(entry[2])
 		end
 		local preferences = helpers.load_with_stubs("settings.engine.preferences.preferences")

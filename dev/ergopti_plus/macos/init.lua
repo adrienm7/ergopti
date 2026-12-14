@@ -195,8 +195,8 @@ if Storage.migrate_legacy_namespace() ~= true then
 	Logger.error("init", "Legacy settings namespace migration did not commit; only namespaced values will be used.")
 end
 local SyntheticInput     = require("platform.input.synthetic_input")
-local AccessibilityPermission = require("adapters.accessibility_permission")
-local AccessibilityWait       = require("infra.accessibility_wait")
+local AccessibilityPermission = require("onboarding.adapters.accessibility_permission")
+local AccessibilityWait       = require("onboarding.engine.accessibility_wait")
 local LOG                = "init"
 
 -- Single source of truth (F-LOW-11): ke_lifecycle.lua owns and exports this
@@ -204,13 +204,13 @@ local LOG                = "init"
 -- future rename in only one file used to silently desync the boot-readiness
 -- notification with no error — reading it here instead of re-declaring the
 -- literal makes that impossible.
-local HS_BOOT_READY_SETTING_KEY = require("platform.remap.ke_lifecycle").HS_BOOT_READY_SETTING_KEY
+local HS_BOOT_READY_SETTING_KEY = require("keyboard.adapters.karabiner.ke_lifecycle").HS_BOOT_READY_SETTING_KEY
 
 -- Loaded before any config-dependent Karabiner module so the early shutdown
 -- callback can revoke an already-prepared generation even if a later require
 -- aborts boot. Requiring the controller is side-effect free; init/start happen
 -- only inside platform.remap after its own validation.
-local ok_lease_controller, LeaseController = pcall(require, "platform.remap.lease_controller")
+local ok_lease_controller, LeaseController = pcall(require, "keyboard.adapters.karabiner.lease_controller")
 if not ok_lease_controller then
 	LeaseController = nil
 	Logger.error(LOG, "Exact Karabiner lease controller failed to load — remapping remains fail-closed.")
@@ -366,7 +366,7 @@ local function abort_pre_runtime_boot(stage, detail, alert_key, before_exit)
 	-- for as long as the dialog stays up.
 	local quiet_ok, quiet_err = pcall(function()
 		if TimerScheduler.cancelAll() ~= true then error("a native timer refused to stop") end
-		local kc_bridge = package.loaded["modules.keystats.kc_bridge"]
+		local kc_bridge = package.loaded["metrics.adapters.kc_bridge"]
 		if type(kc_bridge) == "table" and kc_bridge.stop() ~= true then
 			error("the KC ledger bridge did not stop")
 		end
@@ -436,7 +436,7 @@ end)
 -- keymap.perf_report_all() / perf_enable() / perf_reset() without
 -- having to type out require("hotstrings.engine.expander") each time.
 _G.keymap = keymap
-local shortcuts          = require("modules.shortcuts")
+local shortcuts          = require("shortcuts.engine")
 local dynamic_hotstrings = require("hotstrings.engine.dynamic")
 
 boot_note("Config dir resolved: %s (%s).", tostring(config_paths.get_config_dir()),
@@ -500,7 +500,7 @@ boot_note("Native logger handshake committed: the launcher worker owns %s.", Log
 -- that breaks the exact-path proof (a translocated or symlinked application
 -- folder) is named at the first launch instead of at the first lease.
 do
-	local helper_path, helper_error = require("platform.remap.lease_helper").resolve()
+	local helper_path, helper_error = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	if helper_path then
 		boot_note("Launcher helper resolved: %s.", helper_path)
 	else
@@ -715,7 +715,7 @@ local function request_exact_lease_revoke(reason, on_done)
 end
 
 -- The once-only quit step that applies the pause layout (ui.menu.quit_layout).
-local quit_layout_step = require("ui.menu.quit_layout").create({
+local quit_layout_step = require("layouts.ui.menu.quit_layout").create({
 	resolve_menu = function() return package.loaded["menu.ui"] end,
 	logger = Logger,
 })
@@ -735,7 +735,7 @@ local function settle_loaded_physical_owner(on_teardown_ready)
 	-- are still live. This port never loads or initializes the dormant module.
 	local physical = _local_teardown_state.physical
 	if physical == nil then
-		local owner = rawget(package.loaded, "modules.keystats.physical_history_session")
+		local owner = rawget(package.loaded, "metrics.engine.capture.physical_history_session")
 		if owner == nil then
 			physical = { settled = true }
 		else
@@ -754,7 +754,7 @@ local function settle_loaded_physical_owner(on_teardown_ready)
 		_local_teardown_state.physical = physical
 	end
 	local function current()
-		local owner = rawget(package.loaded, "modules.keystats.physical_history_session")
+		local owner = rawget(package.loaded, "metrics.engine.capture.physical_history_session")
 		if physical.owner == nil then return owner == nil end
 		return rawequal(owner, physical.owner)
 			and rawequal(rawget(physical.owner, "stop"), physical.stop)
@@ -997,7 +997,7 @@ local function teardown_all_resources(termination_kind, on_teardown_ready)
 		{
 			name = "keystats",
 			run = function()
-				local module = package.loaded["modules.keystats"]
+				local module = package.loaded["metrics.engine"]
 				if module == nil then return true end
 				if type(module) ~= "table" or type(module.shutdown) ~= "function" then
 					error("modules.keystats.shutdown is unavailable")
@@ -1138,7 +1138,7 @@ local function shutdown_all_resources()
 	-- ask for its final retirement on every exit path, controlled or not, so the
 	-- next VM's capture does not wait on it (field report 2026-12-09). A native
 	-- request that logs nothing, so it may run before the inert early return.
-	local installed_source = rawget(package.loaded, "adapters.installed_physical_source")
+	local installed_source = rawget(package.loaded, "layouts.adapters.installed_physical_source")
 	if type(installed_source) == "table" and type(installed_source.shutdown_all) == "function" then
 		pcall(installed_source.shutdown_all)
 	end
@@ -1284,15 +1284,15 @@ end
 -- the virtual keyboard form the bridge deploys does (registered below).
 require("platform.input.keyboard_geometry").initialize()
 local file_system        = require("core.fs.adapters.file_system")
--- Guarded: platform.remap reaches platform/remap/defaults.lua, whose
+-- Guarded: platform.remap reaches keyboard/engine/runtime/defaults.lua, whose
 -- top-level body calls load_sections() and require_section() and raises from both.
 -- This require sits above the menubar, the panic-button eventtap and every other
 -- line of boot, so a missing or truncated tap_hold defaults.toml used to cost the
 -- whole session rather than one feature.
 local ok_karabiner
-ok_karabiner, karabiner = pcall(require, "platform.remap")
+ok_karabiner, karabiner = pcall(require, "keyboard.engine")
 if not ok_karabiner then
-	Logger.error(LOG, "platform.remap failed to load: %s — the Karabiner bridge is "
+	Logger.error(LOG, "keyboard.engine failed to load: %s — the Karabiner bridge is "
 		.. "disabled for this session; everything else continues.", tostring(karabiner))
 	karabiner = nil
 else
@@ -1421,8 +1421,8 @@ do
 	-- carried over into tap_hold.toml first, so a 1.0.9 configuration moves in
 	-- this one boot (_shared/tap_hold/data/migrations.toml [legacy_imports.hs]).
 	local tap_hold_path = config_paths.get("TapHoldConfigPath")
-	-- platform/remap/config.lua reads the rows from the config.toml beside it.
-	local TapHoldFile = require("platform.remap.tap_hold_file")
+	-- keyboard/engine/runtime/config.lua reads the rows from the config.toml beside it.
+	local TapHoldFile = require("tap_hold.engine.file")
 	if TapHoldFile.config_toml_path_for(tap_hold_path) ~= config_paths.get("ConfigTomlPath") then
 		Logger.error(LOG, "tap_hold.toml '%s' is not beside config.toml '%s': the remap settings cannot find their rows.",
 			tap_hold_path, config_paths.get("ConfigTomlPath"))
@@ -1496,9 +1496,9 @@ end
 -- shortcuts are never armed during the wizard (they default enabled=true which
 -- would fire touch callbacks and synthetic keys before the user consented).
 do
-	local ok_ob, onboarding_mod = pcall(require, "ui.onboarding")
+	local ok_ob, onboarding_mod = pcall(require, "onboarding.ui")
 	if not ok_ob or type(onboarding_mod) ~= "table" then
-		Logger.error(LOG, "ui.onboarding failed to load (%s) — first-launch guard cannot run; aborting boot to avoid arming input modules without consent.", tostring(onboarding_mod))
+		Logger.error(LOG, "onboarding.ui failed to load (%s) — first-launch guard cannot run; aborting boot to avoid arming input modules without consent.", tostring(onboarding_mod))
 		emergency_exit_after_runtime_failure("onboarding", "module_load_failed")
 		return
 	end
@@ -1609,7 +1609,7 @@ if accessibility_trusted ~= true then
 		-- The steps name the app to add with + at its install path; another copy
 		-- signed differently can hold the one switch, so its paths are named too.
 		show_guide = function(copies)
-			return require("ui.permission_dialog").guide_accessibility(AccessibilityPermission, copies)
+			return require("onboarding.ui.permission_dialog").guide_accessibility(AccessibilityPermission, copies)
 		end,
 		install_identity = install_identity,
 		reset_memory = {
@@ -2228,13 +2228,17 @@ local carried_categories = {}
 -- choice catalogue is published only from a complete load.
 local bundled_complete = true
 local build_sections = {}
+-- Each category's own file (the driver's or the user's copy), before any
+-- extension route: a live extension change routes it again (extension_live).
+local bundled_sources = {}
 local slowest_common_ms, slowest_common_name = 0, "none"
 for _, fname in ipairs(toml_fnames) do
 	local name = fname:match("^(.-)%.toml$")
 	local own = hotstrings_dir .. fname
+	bundled_sources[name] = own
 	local path, section_sources = ExtensionPacks.route(name, own, is_user_hotstrings_copy(own))
 	Logger.debug(LOG, string.format("Loading TOML file: %s…", name))
-	local PhaseStats = require("infra.phase_stats")
+	local PhaseStats = require("metrics.engine.perf.phase_stats")
 	local load_started = PhaseStats.now()
 	local receipt = CommonHotstringsBoot.load(keymap, name, path, section_sources, hotfiles, hotfile_paths)
 	local load_ms = PhaseStats.stop("hotstring_load.common_file", load_started)
@@ -2255,6 +2259,7 @@ for _, pack in ipairs(language_packs) do
 	for _, stem in ipairs(pack.categories) do
 		local name = HotstringLanguages.group_id(pack.id, stem)
 		local own = language_pack_path(pack.id, stem)
+		bundled_sources[name] = own
 		local path, section_sources = ExtensionPacks.route(name, own, is_user_hotstrings_copy(own))
 		if path then
 			Logger.debug(LOG, string.format("Loading language TOML file: %s…", name))
@@ -2281,6 +2286,20 @@ for _, route in ipairs(ExtensionPacks.unbundled_routes(carried_categories)) do
 			route.category)
 	end
 end
+-- A layout extension installed or removed later is applied in place: the live
+-- applier replays these routes for the new generation against the same lists.
+require("hotstrings.engine.catalogue.extension_live").init({
+	keymap = keymap,
+	hotfiles = hotfiles,
+	hotfile_paths = hotfile_paths,
+	bundled_source = function(category)
+		local own = bundled_sources[category]
+		return own, is_user_hotstrings_copy(own)
+	end,
+	is_personal_group = require("hotstrings.engine.catalogue.personal_hotstrings").is_personal_group,
+	config = require("hotstrings.engine.catalogue.config"),
+	packs = ExtensionPacks,
+})
 -- The cleanup judges an explicit category or section choice against what this
 -- build shipped, once every bundled source loaded. A personal file, an extension
 -- pack or a dynamic group is never judged: its absence may be temporary.
@@ -2401,7 +2420,7 @@ end
 -- regeneration reads the emulation's state, and a reload that changes it asks
 -- for a new one while the integration is on.
 do
-	local LayoutEmulation = require("modules.keymap.layout_emulation")
+	local LayoutEmulation = require("layouts.engine.registry.emulation")
 	if karabiner.set_caps_lock_level_source(LayoutEmulation.caps_lock_level) ~= true then
 		error("karabiner.set_caps_lock_level_source did not commit")
 	end
@@ -2441,7 +2460,7 @@ end
 do
 	local presenter_ok, registered = xpcall(function()
 		return karabiner.set_approval_presenter(function()
-			return require("ui.permission_dialog.login_items_guide").offer(karabiner)
+			return require("onboarding.ui.permission_dialog.login_items_guide").offer(karabiner)
 		end)
 	end, debug.traceback)
 	if presenter_ok ~= true or registered ~= true then
@@ -2454,7 +2473,7 @@ end
 do
 	local presenter_ok, registered = xpcall(function()
 		return karabiner.set_legacy_cleanup_presenter(function()
-			return require("ui.legacy_rules_cleanup").offer(karabiner)
+			return require("keyboard.ui.legacy_rules_cleanup").offer(karabiner)
 		end)
 	end, debug.traceback)
 	if presenter_ok ~= true or registered ~= true then
@@ -2585,10 +2604,10 @@ end)
 -- next login (macOS 26): its record is owned from here, and once the boot
 -- settles each recorded layout is confirmed on (and selected when the user
 -- asked to use it) or logged as still off.
-local PendingLayoutActivation = require("modules.keymap.pending_layout_activation")
+local PendingLayoutActivation = require("layouts.engine.pending_layout_activation")
 PendingLayoutActivation.init(PendingLayoutActivation.production_deps())
 hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function()
-	local reported, report_err = xpcall(require("modules.keymap.layout_install").report_duplicate_bundles, debug.traceback)
+	local reported, report_err = xpcall(require("layouts.engine.registry.install").report_duplicate_bundles, debug.traceback)
 	if not reported then
 		Logger.error(LOG, "The duplicate keyboard-layout bundles could not be listed: %s", tostring(report_err))
 	end
@@ -2612,7 +2631,7 @@ if _reload_started_epoch_ms then
 end
 -- Permanent phase counters (hot path, menu, boot sub-stages, config parses,
 -- child processes): one summary line per family every interval, never at boot.
-require("infra.phase_stats").start()
+require("metrics.engine.perf.phase_stats").start()
 Logger.info(LOG, "════════════════════════════════════════════════════════════")
 Logger.info(LOG, "✅ Hammerspoon boot SUCCESSFUL.")
 Logger.info(LOG, "════════════════════════════════════════════════════════════")
@@ -2662,7 +2681,7 @@ pcall(function()
 	end
 end)
 pcall(function()
-	local ok_l, kl = pcall(require, "platform.remap.ke_lifecycle")
+	local ok_l, kl = pcall(require, "keyboard.adapters.karabiner.ke_lifecycle")
 	if ok_l and kl and type(kl.flush_pending_ready_notification) == "function" then
 		kl.flush_pending_ready_notification()
 	end

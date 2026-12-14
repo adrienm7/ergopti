@@ -76,7 +76,7 @@ _MetaNoClassGlobalConflict() {
 	ClassNames := Map()
 	GlobalDecls := []   ; array of {name, file} objects
 
-	for Sub in ["infra", "modules", "platform", "core", "settings", "menu", "tray", "ai", "apps", "diagnostics", "gestures", "hotstrings"] {
+	for Sub in ["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"] {
 		for AbsPath in _MetaListAhkFilesCC(StrReplace(DriverRoot . Sub, "/", "\")) {
 			try {
 				Body := FileRead(StrReplace(AbsPath, "/", "\"))

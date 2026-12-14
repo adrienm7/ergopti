@@ -86,7 +86,7 @@ local RecordList = require("core.text.engine.toml_codec.record_list")
 local LOG       = "preferences"
 local OperationReporter = require("diagnostics.engine.operation_reporter")
 local ConfigKeys = require("settings.engine.keys")
-local MetricsState = require("infra.metrics_state_keys")
+local MetricsState = require("metrics.engine.state_keys")
 
 
 --- Top-level TOML section names in the order they appear on disk.
@@ -209,7 +209,7 @@ local KEY_MAP = {
 	layout_number_row_mode               = { sec = "layout", key = ConfigKeys.LEAF.DIRECT_ACCESS_DIGITS, enum = true },
 	-- Declared for macOS like the ordering it extends: kept, never applied here.
 	layout_number_row_reorder_edges      = { sec = "layout", key = ConfigKeys.LEAF.NUMBER_ROW_REORDER_EDGES },
-	-- The layout emulation (modules/keymap/layout_emulation.lua): the layout it
+	-- The layout emulation (layouts/engine/registry/emulation.lua): the layout it
 	-- types, its two layers and its four rows, as on Windows and Linux.
 	layout_emulated_layout               = { sec = "layout", key = LEAF.EMULATED_LAYOUT          },
 	-- The layouts chosen last, most recent first (layouts/engine/emulation/recents.lua).
@@ -237,7 +237,7 @@ local KEY_MAP = {
 	layout_pause_switch_enabled          = { sec = "layout", key = ConfigKeys.LEAF.PAUSE_SWITCH_ENABLED    },
 	layout_on_pause                      = { sec = "layout", key = ConfigKeys.LEAF.ON_PAUSE                },
 	layout_on_resume                     = { sec = "layout", key = ConfigKeys.LEAF.ON_RESUME               },
-	-- The Karabiner virtual keyboard type (auto / iso / ansi): platform/remap deploys it.
+	-- The Karabiner virtual keyboard type (auto / iso / ansi): keyboard/engine deploys it.
 	layout_virtual_keyboard              = { sec = "layout", key = LEAF.VIRTUAL_KEYBOARD, enum = true },
 
 	-- ── Shortcuts ──────────────────────────────────────────────────────────
@@ -1258,7 +1258,7 @@ end
 local function set_roi_encryption_request(path, requested)
 	_roi_encryption_requests[path] = requested
 	if path == _active_source_path and requested ~= false then
-		local cipher = package.loaded["modules.keystats.text_cipher"]
+		local cipher = package.loaded["metrics.engine.privacy.text_cipher"]
 		if type(cipher) == "table" and type(cipher.prepare_roi_encryption) == "function" then
 			local called, settled = pcall(cipher.prepare_roi_encryption)
 			if not called or settled ~= true then
@@ -2079,7 +2079,7 @@ end
 --- Captures the already loaded script publisher without initializing its source.
 --- @return function admission Pure final native owner and catalogue fence.
 local function script_parameter_admission()
-	local namespace = "infra.script_chord_catalogue"
+	local namespace = "keyboard.engine.layers.script_chord_catalogue"
 	local owner = rawget(package.loaded, namespace)
 	local getter = type(owner) == "table" and rawget(owner, "published_binding_catalogue") or nil
 	local captured = BindingPublication.current("script", namespace, owner)

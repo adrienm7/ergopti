@@ -35,6 +35,7 @@
 #Requires AutoHotkey v2.0
 #Include ../../../_generated/config_migration_ops.ahk
 #Include migrate_records.ahk
+#Include migrate_respell.ahk
 
 #Include ../publication/registry_cache.ahk
 
@@ -875,6 +876,25 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 		Plan["outcome"] := Outcome
 		return Plan
 	}
+	; A hand-edited spelling of an addressed table (dotted keys, an inline
+	; table, quoted segments) is invisible to the flat model: without this the
+	; file was stamped current with the values the steps move still in place.
+	try Respelled := ConfigMigrateRespell(Source, ConfigMigrateRespellAddressed(Registry, Driver, Version))
+	catch as Err {
+		Plan["detail"] := "the hand-edited tables could not be respelled: " . Err.Message
+		return Plan
+	}
+	if !(Respelled == Source) {
+		Source := Respelled
+		try {
+			Before := _ConfigMigrateParse(Source, "config.toml")
+			Scan := _ConfigMigrateRecordScan(Source)
+			_ConfigMigrateRecordValidateModel(Scan, Before)
+		} catch as Err {
+			Plan["detail"] := "the respelled configuration refused: " . Err.Message
+			return Plan
+		}
+	}
 	; Current canonical metadata needs no physical rewrite. An older version
 	; still needs the existing operation owner to address that exact stamp.
 	ConfigMigrateClassify(Before, Registry, &LegacyVersion)
@@ -1138,6 +1158,10 @@ global ConfigMigrateRegistryChecks := 0
 
 ; Number of those checks that really compared the registry (diagnostics only).
 global ConfigMigrateRegistryDeepCompares := 0
+; Calls of ConfigMigrateBoot per request in this process (diagnostics only), so
+; a test bounds each comparison owner by the calls of the request it serves
+; instead of capping a whole save at a bare count.
+global ConfigMigrateBootRequestCalls := Map()
 ; Those comparisons per owner since the last interval publication, so the startup
 ; smoke names the owners a boot compares for instead of capping their count. An
 ; owner is the request ("!" for a fresh check) and the caller<parent frames of
@@ -1430,6 +1454,8 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			|| Request == "capture_read" || Request == "capture_write" || Request == "capture_noop" || Request == "capture_reconcile_noop" || Request == "capture_transition" || Request == "capture_recovery" || Request == "known" || Request == "check_write" || Request == "consume_read_failure" || Request == "read_only_status" || Request == "close_boot_reads")
 		throw ValueError("Unknown configuration journal request")
 	PerfCount("config_migrate.request." . Request)
+	global ConfigMigrateBootRequestCalls
+	ConfigMigrateBootRequestCalls[Request] := ConfigMigrateBootRequestCalls.Get(Request, 0) + 1
 	if !(FilePath is String) || FilePath == "" || !NativeLive()
 		return false
 	if Request == "prepare_owned" && (!IsSet(OwnerBundle)

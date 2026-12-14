@@ -1223,7 +1223,7 @@ _LLM_Bridge_RegisterDispatcherFallback(Port := 0) {
 		if !IsSet(HookDispatcher) or !IsSet(HookDispatcherConst)
 			throw Error("HookDispatcher is unavailable for the LLM keyboard fallback.")
 		Port := Map(
-			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback),
+			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback, "LLM"),
 			"unregister", (EventType, Callback) => HookDispatcher.Unregister(EventType, Callback))
 	}
 	for Name in ["register", "unregister"] {
@@ -2239,7 +2239,7 @@ _LLM_PointerWatch_Start(Port := 0) {
 	UseNativeTimer := !(Port is Map)
 	if UseNativeTimer {
 		Port := Map(
-			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback),
+			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback, "LLM"),
 			"unregister", (EventType, Callback) => HookDispatcher.Unregister(EventType, Callback),
 			"hotkey", (KeyName, Callback, Mode) => Hotkey(KeyName, Callback, Mode))
 	}

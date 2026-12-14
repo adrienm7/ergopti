@@ -7,7 +7,7 @@
 --- the same way: the registry location read from the shared defaults, its raw
 --- URLs, the layout's entry in index.json, and the refusal of a file that does
 --- not match that entry. The Windows driver applies the same rules in
---- modules/keymap/keylayout/layout_registry.ahk.
+--- layouts/engine/keylayout/registry.ahk.
 ---
 --- FEATURES & RATIONALE:
 --- 1. PURE Lua: no driver imports, no io/network/OS calls. The transport and

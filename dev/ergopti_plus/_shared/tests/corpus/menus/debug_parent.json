@@ -7,7 +7,7 @@
 		"hs": [
 			"Hammerspoon console",
 			"-",
-			"— Feedback —",
+			"— Bugs and suggestions —",
 			"Report a bug",
 			"Suggest a feature",
 			"-",
@@ -45,7 +45,7 @@
 			"Benchmark the AI runtimes"
 		],
 		"linux": [
-			"— Feedback —",
+			"— Bugs and suggestions —",
 			"Report a bug",
 			"Suggest a feature",
 			"-",
@@ -82,7 +82,7 @@
 		"hs": [
 			"Console Hammerspoon",
 			"-",
-			"— Retours —",
+			"— Bugs et suggestions —",
 			"Signaler un bug",
 			"Proposer une fonctionnalité",
 			"-",
@@ -120,7 +120,7 @@
 			"Comparer les moteurs IA"
 		],
 		"linux": [
-			"— Retours —",
+			"— Bugs et suggestions —",
 			"Signaler un bug",
 			"Proposer une fonctionnalité",
 			"-",

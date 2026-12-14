@@ -452,7 +452,14 @@ local function paint(cr, rows, metrics, style, size, background)
 			cr:set_source_rgba(background.red, background.green, background.blue, 1)
 			cr:move_to(style.layout.pad_x + math.floor((badge.w - m.glyph_w) / 2),
 				badge_y + style.layout.glyph_badge_pad_y)
-			g.PangoCairo.show_layout(cr, pango_layout)
+			-- Filled and outlined by a fraction of a pixel: DejaVu Sans draws ✎
+			-- with strokes thinner than a pixel at the hint size, so no pixel of it
+			-- reached the knocked-out colour and it read at 4.8:1 on its chip
+			-- (tests/hardware/run_preview_bubble_pixels.lua asks 7:1).
+			g.PangoCairo.layout_path(cr, pango_layout)
+			cr:fill_preserve()
+			cr:set_line_width(style.layout.glyph_outline)
+			cr:stroke()
 		end
 
 		local description = g.Pango.FontDescription.from_string(style.fonts.main)
@@ -656,6 +663,50 @@ end
 ---   anchor table|nil    { type, x, y, h } from the anchoring cascade.
 ---   screen table        { x, y, w, h } the frame to clamp within.
 --- @return boolean True when something was drawn.
+--- The style, size, row metrics and background a preview is drawn with, for
+--- the window and for an off-screen paint alike.
+--- @param g table The bound namespaces.
+--- @param rows table
+--- @param opts table { style, accent? }
+--- @return table desktop, table style, table size, table metrics, table background
+local function prepare(g, rows, opts)
+	local desktop = SystemA11y.settings()
+	local style = M.scaled_style(opts.style, desktop.text_scale)
+	local pango_layout = g.PangoCairo.create_layout(
+		g.cairo.Context.create(g.cairo.ImageSurface.create("ARGB32", 1, 1)))
+
+	local size, metrics = M.measure_rows(rows, style, pango_layout)
+
+	local background = Tint.mix(opts.accent, {
+		lightness  = style.tint.lightness,
+		saturation = style.tint.saturation,
+		alpha      = style.colors.bg_alpha,
+		neutral    = {
+			red = style.colors.bg.red, green = style.colors.bg.green,
+			blue = style.colors.bg.blue, alpha = style.colors.bg_alpha,
+		},
+	})
+
+	return desktop, style, size, metrics, M.contrast_background(background, desktop.high_contrast)
+end
+
+--- Paints a preview into an off-screen image exactly as its window draws it,
+--- so a test can read the drawn pixels (tests/hardware/run_preview_bubble_pixels.lua).
+--- @param rows table As for M.show.
+--- @param opts table { style, accent? }
+--- @return table|nil { image, size, metrics, style, background }, nil without lgi and GTK.
+function M.paint_offscreen(rows, opts)
+	local g = bind()
+	if not g then return nil end
+	if type(rows) ~= "table" or #rows == 0 then error("paint_offscreen needs rows", 2) end
+	local _, style, size, metrics, background = prepare(g, rows, opts)
+	local image = g.cairo.ImageSurface.create("ARGB32",
+		math.floor(size.w + 0.5), math.floor(size.h + 0.5))
+	paint(g.cairo.Context.create(image), rows, metrics, style, size, background)
+	image:flush()
+	return { image = image, size = size, metrics = metrics, style = style, background = background }
+end
+
 local function show_owned(rows, opts)
 	local g = bind()
 	if not g or type(rows) ~= "table" or #rows == 0 then return false end
@@ -663,25 +714,9 @@ local function show_owned(rows, opts)
 	local window = ensure_window()
 	if not window then return false end
 
-	local desktop = SystemA11y.settings()
-	_style = M.scaled_style(opts.style, desktop.text_scale)
-	local pango_layout = g.PangoCairo.create_layout(
-		g.cairo.Context.create(g.cairo.ImageSurface.create("ARGB32", 1, 1)))
-
-	local size, metrics = M.measure_rows(rows, _style, pango_layout)
+	local desktop, style, size, metrics, background = prepare(g, rows, opts)
+	_style = style
 	_size = size
-
-	local background = Tint.mix(opts.accent, {
-		lightness  = _style.tint.lightness,
-		saturation = _style.tint.saturation,
-		alpha      = _style.colors.bg_alpha,
-		neutral    = {
-			red = _style.colors.bg.red, green = _style.colors.bg.green,
-			blue = _style.colors.bg.blue, alpha = _style.colors.bg_alpha,
-		},
-	})
-
-	background = M.contrast_background(background, desktop.high_contrast)
 
 	_surface_rows = { rows = rows, metrics = metrics, background = background }
 

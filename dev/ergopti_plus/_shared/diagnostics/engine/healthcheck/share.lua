@@ -323,12 +323,21 @@ local function readable(safe, schema)
 		if fenced then out[#out + 1] = FENCE end
 		out[#out + 1] = ""
 	end
+	local function applies(field)
+		if type(field.platforms) ~= "table" then return true end
+		for _, platform in ipairs(field.platforms) do
+			if platform == safe.driver then return true end
+		end
+		return false
+	end
 	local function field_lines(id)
 		local lines, data = {}, sections[id]
 		if type(data) ~= "table" then return lines end
 		for _, field in ipairs(specs[id].fields or {}) do
 			local value = data[field.id]
-			if value ~= nil and type(value) ~= "table" then
+			-- A field of another driver is not this report's: the projection's
+			-- default would have Windows say "Remapping engine: unknown"
+			if value ~= nil and type(value) ~= "table" and applies(field) then
 				lines[#lines + 1] = label("healthcheck.field." .. field.id) .. ": " .. field_text(value, field.type, label)
 			end
 		end

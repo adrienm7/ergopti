@@ -759,7 +759,7 @@ helpers.describe("the keymap role of a held key", function()
 		Fixture.with_session({
 			before_hook = function()
 				-- RightCtrl (97) carries ISO_Level5_Shift, RightAlt (100) is Alt_R.
-				package.loaded["adapters.xkb_capture"].modifier_role = function(code)
+				package.loaded["layouts.adapters.xkb_capture"].modifier_role = function(code)
 					if code == 97 then return "altgr" end
 					if code == 100 then return "alt" end
 					return require("platform.input.evdev_codes").MODIFIER_OF[code]

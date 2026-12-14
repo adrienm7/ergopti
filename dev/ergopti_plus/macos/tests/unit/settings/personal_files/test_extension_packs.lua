@@ -54,10 +54,10 @@ end
 
 helpers.describe("Extension packs: discovery roots and scanning", function()
 	helpers.it("(layout-extension-macos) orders bundled, committed layout and user roots through their owners", function()
-		helpers.with_stub_scope({ "core.fs.engine.paths", "settings.engine.paths", "modules.keymap.layout_registry" }, function()
+		helpers.with_stub_scope({ "core.fs.engine.paths", "settings.engine.paths", "layouts.engine.registry.registry" }, function()
 			package.loaded["core.fs.engine.paths"] = { shared_root = function() return "/app/_shared" end }
 			package.loaded["settings.engine.paths"] = { get_config_dir = function() return "/user/" end }
-			package.loaded["modules.keymap.layout_registry"] = {
+			package.loaded["layouts.engine.registry.registry"] = {
 				extension_roots = function() return { "/installed/generation" } end,
 				shipped_extension_root = function() return { pack = "/app/layouts/registry/ergopti" } end,
 			}
@@ -67,10 +67,10 @@ helpers.describe("Extension packs: discovery roots and scanning", function()
 	end)
 
 	helpers.it("(layout-extension-macos) boots without installed layouts' packs when their record is unreadable", function()
-		helpers.with_stub_scope({ "core.fs.engine.paths", "settings.engine.paths", "modules.keymap.layout_registry" }, function()
+		helpers.with_stub_scope({ "core.fs.engine.paths", "settings.engine.paths", "layouts.engine.registry.registry" }, function()
 			package.loaded["core.fs.engine.paths"] = { shared_root = function() return "/app/_shared" end }
 			package.loaded["settings.engine.paths"] = { get_config_dir = function() return "/user/" end }
-			package.loaded["modules.keymap.layout_registry"] = {
+			package.loaded["layouts.engine.registry.registry"] = {
 				extension_roots = function() error("the installed-layouts record has schema version 99", 0) end,
 				-- No Ergopti extension shipped here: only the installed record is at stake.
 				shipped_extension_root = function() return nil end,
@@ -104,7 +104,7 @@ helpers.describe("Extension packs: discovery roots and scanning", function()
 	end)
 
 	helpers.it("(ergopti-hotstrings-ext) counts the shipped Ergopti as installed, and nothing when none shipped", function()
-		local LayoutRegistry = require("modules.keymap.layout_registry")
+		local LayoutRegistry = require("layouts.engine.registry.registry")
 		local settings = { ergopti_family = "ergopti" }
 		local files = { ["/app/registry/ergopti/manifest.toml"] = true }
 		local deps = { settings = settings, bundled_dir = "/app/registry/",
@@ -210,17 +210,32 @@ helpers.describe("Extension packs: one catalogue per boot", function()
 			read_file = function() return '[extension]\nname = "Demo"\n' end,
 		}
 		Packs.discover(roots, io_fns)
-		helpers.assert_eq(Packs.changed_since_boot(roots, io_fns), false, "the same packs need no reload")
-		helpers.assert_eq(Packs.changed_since_boot({ "/bundled", "/installed" }, io_fns), true,
-			"a layout bringing a new pack needs the reload that discovers it")
-		helpers.assert_eq(Packs.changed_since_boot({}, io_fns), true, "a dropped pack needs it too")
+		local committed = Packs.committed()
+		helpers.assert_eq(Packs.same(committed, Packs.rescan(roots, io_fns)), true, "the same packs change nothing")
+		local wider = Packs.rescan({ "/bundled", "/installed" }, io_fns)
+		helpers.assert_eq(Packs.same(committed, wider), false, "a layout bringing a new pack is a new generation")
+		helpers.assert_eq(Packs.same(committed, Packs.rescan({}, io_fns)), false, "a dropped pack is one too")
+		helpers.assert_eq(#Packs.catalogue(), 1, "a rescan alone never reaches a catalogue reader")
 		Packs._reset()
 	end)
 
-	helpers.it("(layout-install-in-place) the macOS host reloads the driver only for a changed pack catalogue", function()
-		local host = assert(helpers.read_module_source("ui.layout_manager"))
-		helpers.assert_contains(host, "reload_extensions = function(id) return M._reload_extensions(id) end")
-		helpers.assert_contains(host, "extension_packs\").changed_since_boot)")
+	helpers.it("(layout-extension-live) commits a rescanned generation and hands back the one it replaced", function()
+		Packs._reset()
+		helpers.assert_true(not pcall(Packs.rescan, {}, {}), "no generation is scanned before the boot discovery")
+		local io_fns = {
+			list_dirs = function(root) return root == "/installed" and { "/installed/acme" } or { "/bundled/demo" } end,
+			list_files = function(dir) return dir:match("/hotstrings$") and { dir .. "/phrases.toml" } or {} end,
+			read_file = function() return '[extension]\nname = "Demo"\n' end,
+		}
+		local boot = Packs.discover({ "/bundled" }, io_fns)
+		local next_generation = Packs.rescan({ "/installed" }, io_fns)
+		local previous = Packs.commit(next_generation)
+		helpers.assert_eq(previous.packs, boot)
+		helpers.assert_eq(Packs.catalogue()[1].id, "acme", "every catalogue reader sees the committed generation")
+		helpers.assert_eq(Packs.source("ext:acme:phrases"), "/installed/acme/hotstrings/phrases.toml")
+		helpers.assert_nil(Packs.source("ext:demo:phrases"), "the replaced generation's packs leave every reader")
+		helpers.assert_true(not pcall(Packs.commit, { packs = {} }), "a generation without routes is refused")
+		Packs._reset()
 	end)
 
 	helpers.it("(layout-extension-macos) leaves a broken pack out of the boot catalogue and reports it", function()

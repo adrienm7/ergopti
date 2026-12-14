@@ -17,6 +17,8 @@ class Identifiers {
 		static NAME := "ErgoptiPlus"
 		static AHK := "ErgoptiPlus.ahk"
 		static EXE := "ErgoptiPlus.exe"
+		static AHK_AI_OFF := "ErgoptiPlus_ai_off.ahk"
+		static EXE_AI_OFF := "ErgoptiPlus_ai_off.exe"
 		static BUNDLE := "ErgoptiPlus.app"
 		static DISPLAY_NAME := "Ergopti+"
 	}

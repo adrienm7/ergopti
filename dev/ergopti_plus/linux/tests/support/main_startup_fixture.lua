@@ -9,7 +9,7 @@ local M = {}
 local helpers = require("tests.helpers")
 local Coordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local Gate = require("platform.input.capture_gate")
-local Onboarding = require("ui.onboarding.startup")
+local Onboarding = require("onboarding.ui.startup")
 
 --- Runs actual Main startup statements through its first real idle callback.
 --- @param options table|nil Controlled refusal and synchronous native callback.
@@ -235,10 +235,10 @@ function M.run(options)
 			end, report_quit = function(reason)
 				observed.boot_quit_reason = reason; record("updater.boot_quit"); return false
 			end }
-		elseif name == "adapters.wpm_surface" then
+		elseif name == "metrics.adapters.wpm_surface" then
 			-- The floating WPM widget pumps its own window, tray or not.
 			return { pump = function() record("wpm.pump"); return 0 end }
-		elseif name == "infra.typed_input_withheld" then
+		elseif name == "metrics.engine.typed_input_withheld" then
 			-- The session's withheld-input summary is logged as the daemon exits; each
 			-- withheld character is told as it happens from ready until that exit.
 			return { summary = function() record("withheld.summary"); return "controlled withheld summary" end,
@@ -258,17 +258,17 @@ function M.run(options)
 		elseif name == "diagnostics.ui.field_check.field_report" then
 			-- An in-app field report the previous daemon died under is told after the field run starts.
 			return { show_interrupted_run = function() record("field_report.interrupted"); return false end }
-		elseif name == "modules.keystats.system.topology_metrics" then
+		elseif name == "metrics.engine.system.topology_metrics" then
 			-- Window topology binds its X11 source at startup and closes its capture interval at stop.
 			return { bind_topology_source = noop, daemon_tick = noop, daemon_stop = noop }
-		elseif name == "infra.personal_shortcuts" then
+		elseif name == "shortcuts.engine.personal_shortcuts" then
 			-- The user's personal source runs once, at the end of the services.
 			return { load = function() record("personal_shortcuts"); return true end }
 		elseif name == "gestures.adapters.workspace_switcher" then
 			-- No X11 desktop in the fixture: the Wayland workspace reader is asked,
 			-- and this session has none (its own cases: test_workspace_switcher).
 			return { current_workspace_source = function() record("workspace.source"); return nil, "unsupported" end }
-		elseif name == "modules.keystats.tap_click_sources" then
+		elseif name == "metrics.engine.tap_click_sources" then
 			-- The touchpad tap count binds its sources into keystats (its own
 			-- cases: test_keystats_pointer_metrics, test_tap_to_click_setting).
 			return { bind = noop }
@@ -294,7 +294,7 @@ function M.run(options)
 			-- The typing path's settings are read once before the hook starts,
 			-- not on the first key (its own case: tests/e2e first-key reads).
 			return { current = function() record("typing.settings"); return {} end }
-		elseif name == "ui.onboarding.startup" then
+		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end
 				return Onboarding.run(opts)

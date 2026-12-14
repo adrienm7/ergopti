@@ -292,7 +292,8 @@ function showConfirm(msg, fn, opts = {}) {
 	// A warning is the dialog's heading and names it; the question describes it.
 	const title = document.getElementById('confirm-title');
 	const dialog = title.closest('[role="alertdialog"]');
-	title.textContent = opts.isWarning ? _t('common.warning') : '';
+	// It always reads « Warning » (data-i18n): shown or not, it is never an
+	// empty heading (WCAG 1.3.1).
 	title.hidden = !opts.isWarning;
 	if (opts.isWarning) dialog.setAttribute('aria-labelledby', 'confirm-title');
 	else dialog.removeAttribute('aria-labelledby');
@@ -1694,17 +1695,20 @@ function delEntry(si, ei) {
 window.updateBulk = function () {
 	const cbs = document.querySelectorAll('.entry-cb:checked');
 	const bar = document.getElementById('bulk-bar');
+	const status = document.getElementById('bulk-status');
 	if (cbs.length > 0) {
 		const cnt = cbs.length;
-		document.getElementById('bulk-cnt').textContent =
+		const count =
 			cnt +
 			' ' +
 			(cnt > 1
 				? _t('editor.hotstrings.bulk_selected_other')
 				: _t('editor.hotstrings.bulk_selected_one'));
+		document.getElementById('bulk-cnt').textContent = count;
+		if (status.textContent !== count) status.textContent = count;
 		const sel = document.getElementById('bulk-sec-sel');
-		// The list's first option names it, and is replaced on every refresh.
-		sel.setAttribute('aria-label', _t('editor.hotstrings.bulk_move_placeholder'));
+		// The list is named by its shown label (index.html); its first option
+		// says the same and is replaced on every refresh.
 		sel.innerHTML =
 			'<option value="">' +
 			(_t('editor.hotstrings.bulk_move_placeholder') || 'Move to…') +
@@ -1716,6 +1720,7 @@ window.updateBulk = function () {
 		bar.style.display = 'flex';
 	} else {
 		bar.style.display = 'none';
+		status.textContent = '';
 	}
 };
 

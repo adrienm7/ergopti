@@ -263,30 +263,30 @@ end
 local ADAPTER_SPECS = {
 	-- Reachable interfaces only; native execution and consent are checked separately.
 	{
-		id       = "adapters.auto_click_native",
+		id       = "shortcuts.adapters.auto_click_native",
 		contract = { "frontmost", "session_properties", "mouse_position", "set_mouse_position",
 			"absolute_time_ns", "preferred_languages" },
 		-- The pure auto-click ports (platform/system/auto_click_ports.lua) are built when Ctrl+M starts the mode.
 		wired    = true,
 	},
 	{
-		id       = "adapters.screen_text_native",
+		id       = "shortcuts.adapters.screen_text_native",
 		contract = { "select_region", "pointer_screen_scale", "pasteboard_write", "pasteboard_read" },
 		-- The « Capture → texte » action (Ctrl+O), through platform/system/screen_text_ports.lua.
 		wired    = true,
 	},
 	{
-		id       = "adapters.apple_shortcuts",
+		id       = "shortcuts.adapters.apple_shortcuts",
 		contract = { "valid_identifier", "validate_reply", "new" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.apple_shortcuts_native",
+		id       = "shortcuts.adapters.apple_shortcuts_native",
 		contract = { "available", "create", "is_chosen_program", "revalidate_program", "cli_identity" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.apple_shortcuts_cli",
+		id       = "shortcuts.adapters.apple_shortcuts_cli",
 		contract = { "parse_list", "reply", "observed_rows", "bounded_list_command", "list_blocking", "ports" },
 		-- The run_apple_shortcut action and its editor list and run through it.
 		wired    = true,
@@ -322,51 +322,51 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.installed_physical_source",
+		id       = "layouts.adapters.installed_physical_source",
 		contract = { "new", "module_path" },
 		-- Built by the owned runtime's capture port and the owned runtime field check.
 		wired    = true,
 	},
 	{
-		id       = "adapters.karabiner_coexistence",
+		id       = "keyboard.adapters.karabiner.coexistence",
 		contract = { "new" },
 		-- Built by the owned runtime ports and the field check; acts only when consented.
 		wired    = true,
 	},
 	{
-		id       = "adapters.system_switcher_sampler",
+		id       = "keyboard.adapters.system_switcher_sampler",
 		contract = { "new" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.system_switcher_input",
+		id       = "keyboard.adapters.system_switcher_input",
 		contract = { "new" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.system_switcher_runtime",
+		id       = "keyboard.adapters.system_switcher_runtime",
 		contract = { "descriptor" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.physical_history_context",
+		id       = "shortcuts.adapters.physical_history_context",
 		contract = { "new" },
 		-- Explicit retained history uses this factory; loading never enables capture.
 		wired    = true,
 	},
 	{
-		id       = "adapters.physical_lifecycle_event",
+		id       = "shortcuts.adapters.physical_lifecycle_event",
 		contract = { "classify" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.physical_context_probe",
+		id       = "shortcuts.adapters.physical_context_probe",
 		contract = { "snapshot" },
 		-- Reached by the explicit fenced sampler; loading performs no native read.
 		wired    = true,
 	},
 	{
-		id       = "adapters.physical_observation_clock",
+		id       = "shortcuts.adapters.physical_observation_clock",
 		contract = { "now" },
 		-- Reached by explicit configuration binding; loading never samples time.
 		wired    = true,
@@ -404,7 +404,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.physical_shortcut_hook",
+		id       = "shortcuts.adapters.physical_shortcut_hook",
 		contract = { "new" },
 		-- Structural require reachability; runtime native delivery stays unavailable.
 		wired    = true,
@@ -425,12 +425,12 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.keyboard_source_probe",
+		id       = "layouts.adapters.keyboard_source_probe",
 		contract = { "current_source_id", "request" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.input_source_selector",
+		id       = "layouts.adapters.input_source_selector",
 		contract = { "command", "command_named", "upgrade" },
 		wired    = true,
 	},
@@ -440,7 +440,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.accessibility_permission",
+		id       = "onboarding.adapters.accessibility_permission",
 		contract = { "is_trusted", "request_prompt" },
 		wired    = true,
 	},
@@ -457,12 +457,12 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.privacy_settings",
+		id       = "onboarding.adapters.privacy_settings",
 		contract = { "url", "url_for", "os_major" },
 		wired    = true,
 	},
 	{
-		id       = "adapters.tcc_grant",
+		id       = "onboarding.adapters.tcc_grant",
 		contract = { "bundle_id", "reset" },
 		wired    = true,
 	},
@@ -504,7 +504,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.keyboard_layout_files",
+		id       = "layouts.adapters.keyboard_layout_files",
 		contract = { "write_new", "remove" },
 		wired    = true,
 	},
@@ -615,7 +615,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.mouse_control",
+		id       = "shortcuts.adapters.mouse_control",
 		contract = { "setPos", "getPos" },
 		wired    = true,
 	},
@@ -641,7 +641,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.input_source_broker",
+		id       = "layouts.adapters.input_source_broker",
 		contract = { "subscribe", "unsubscribe", "is_subscribed" },
 		wired    = true,
 	},
@@ -656,7 +656,7 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
-		id       = "adapters.one_shot_shift",
+		id       = "tap_hold.one_shot_shift",
 		contract = { "new" },
 		wired    = true,
 	},

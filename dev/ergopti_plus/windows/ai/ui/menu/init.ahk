@@ -68,6 +68,20 @@ _LLM_Menu_RestoreSavedOptsOnce(saved_opts) {
 	global _LLM_Menu, _LLM_Menu_Loaded
 	if _LLM_Menu_Loaded
 		return false
+	return _LLM_Menu_RestoreSavedOpts(_LLM_Menu, saved_opts)
+}
+
+/**
+ * Installs persisted options into a menu state: the boot's restore, and the
+ * AI restore that rebuilds its state from the rewritten configuration
+ * (_LLM_ScopeLiveState). An invalid value keeps the state's own.
+ * @param {Map} MenuState The menu state written in place.
+ * @param {Map} saved_opts The options LLM_Menu_BuildSavedOpts read.
+ * @returns {Boolean} True.
+ */
+_LLM_Menu_RestoreSavedOpts(MenuState, saved_opts) {
+	if !(MenuState is Map)
+		throw TypeError("The LLM menu state must be a Map.")
 	if !(saved_opts is Map)
 		throw TypeError("LLM saved options must be a Map.")
 	Groups := _LLM_Menu_PersistedFieldGroups()
@@ -76,22 +90,22 @@ _LLM_Menu_RestoreSavedOptsOnce(saved_opts) {
 		if !saved_opts.Has(key)
 			continue
 		if LLM_Option_TryNormalize(key, saved_opts[key], &Normalized)
-			_LLM_Menu[key] := Normalized
+			MenuState[key] := Normalized
 		else
 			try LoggerError("LLM",
 				"Ignoring persisted '{1}' because its scalar type is invalid.", key)
 	}
 	for key in [ConfigLeaf.NAV_MODIFIERS, ConfigLeaf.VAL_MODIFIERS] {
-		if !LLM_Menu_IsValidModifierString(_LLM_Menu[key]) {
-			LoggerError("LLM", "Ignoring invalid persisted {1} value: '{2}'.", key, _LLM_Menu[key])
-			_LLM_Menu[key] := LLM_Defaults_ModifierString("llm_" . key)
+		if !LLM_Menu_IsValidModifierString(MenuState[key]) {
+			LoggerError("LLM", "Ignoring invalid persisted {1} value: '{2}'.", key, MenuState[key])
+			MenuState[key] := LLM_Defaults_ModifierString("llm_" . key)
 		}
 	}
 	for key in _num_keys {
 		if !saved_opts.Has(key)
 			continue
 		if LLM_Option_TryNormalize(key, saved_opts[key], &Normalized)
-			_LLM_Menu[key] := Normalized
+			MenuState[key] := Normalized
 		else
 			try LoggerError("LLM",
 				"Ignoring persisted '{1}' because it is not an integer.", key)
@@ -100,18 +114,18 @@ _LLM_Menu_RestoreSavedOptsOnce(saved_opts) {
 		if !saved_opts.Has(key)
 			continue
 		if LLM_Option_TryNormalize(key, saved_opts[key], &Normalized)
-			_LLM_Menu[key] := Normalized
+			MenuState[key] := Normalized
 		else
 			try LoggerError("LLM",
 				"Ignoring persisted '{1}' because it is not a Boolean.", key)
 	}
-	_LLM_Menu["streaming"] := LLM_EffectiveStreaming(
-		_LLM_Menu["backend"], _LLM_Menu["streaming"])
+	MenuState["streaming"] := LLM_EffectiveStreaming(
+		MenuState["backend"], MenuState["streaming"])
 	for key in _arr_keys {
 		if !saved_opts.Has(key)
 			continue
 		if LLM_Option_TryNormalize(key, saved_opts[key], &Normalized)
-			_LLM_Menu[key] := Normalized
+			MenuState[key] := Normalized
 		else
 			try LoggerError("LLM",
 				"Ignoring persisted '{1}' because its array shape is invalid.", key)
@@ -120,7 +134,7 @@ _LLM_Menu_RestoreSavedOptsOnce(saved_opts) {
 		if !saved_opts.Has(Key)
 			continue
 		if LLM_Option_TryNormalize(Key, saved_opts[Key], &NormalizedOverrides)
-			_LLM_Menu[Key] := NormalizedOverrides
+			MenuState[Key] := NormalizedOverrides
 		else
 			try LoggerError("LLM", "Ignoring persisted '{1}' because its map shape is invalid.", Key)
 	}

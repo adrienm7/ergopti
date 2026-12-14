@@ -302,7 +302,7 @@ local function start_daemon(pointer, path_prefix)
 	-- off and is switched on as a user would, through the canonical preferences.
 	assert(Shell.run(environment .. " " .. Shell.quote(interpreter) .. " -e "
 		.. Shell.quote('require("tests.support.live_preferences").daemon(); '
-			.. 'assert(require("infra.metrics_preferences").set("metrics.enabled", true), '
+			.. 'assert(require("metrics.engine.preferences").set("metrics.enabled", true), '
 			.. '"metrics collection must be switched on")')),
 		"the live daemon configuration must be prepared before input starts")
 	os.execute(string.format("%s %s ergopti_hotstrings.lua --verbose --device %s --pointer %s"

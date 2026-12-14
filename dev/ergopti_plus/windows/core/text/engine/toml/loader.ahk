@@ -885,18 +885,30 @@ HotstringsSectionEntries(FilePath, FileContent, Section) {
 ; Register admitted sections together so physical TOML order survives boundaries.
 ; Callers own the admission map; unknown and disabled sections do not register.
 LoadHotstringsCategory(CategoryName, Sections, ExtraOptions := Map()) {
+	Step := HotstringsCategoryCachedRows(CategoryName, Sections, ExtraOptions)
+	if Step {
+		Step.Register.Call(Step.Rows)
+		return
+	}
+	; Bound sources keep their native section owner and its existing order policy.
+	for Section, Config in Sections {
+		if (Config is Map) && Config.Get("enabled", false)
+			LoadHotstringsSection(CategoryName, Section, Config, ExtraOptions)
+	}
+}
+
+; The cached rows of a category's enabled sections in the catalogue's source
+; order, with the registrar that registers any run of them exactly as
+; LoadHotstringsCategory does, so a deferred caller can register them in slices.
+; 0 when a layout extension binds the category: a missing bound file never grants
+; permission to use the bundled cache, and the caller loads it section by section.
+; @return {Object|Integer} { Rows: Array, Register: Func(Rows) } or 0.
+HotstringsCategoryCachedRows(CategoryName, Sections, ExtraOptions := Map()) {
 	global _HS_CACHE_ROWS
 	for Section, Config in Sections
 		HotstringsCommonRequireAdmission(CategoryName, (Config is Map) ? Config.Get("enabled", false) : false)
-	; Bound sources keep their native section owner and its existing order policy.
-	; A missing bound file never grants permission to use the bundled cache.
-	if HotstringsBoundTomlPath(CategoryName) != "" || HotstringsBoundSections(CategoryName).Count {
-		for Section, Config in Sections {
-			if (Config is Map) && Config.Get("enabled", false)
-				LoadHotstringsSection(CategoryName, Section, Config, ExtraOptions)
-		}
-		return
-	}
+	if HotstringsBoundTomlPath(CategoryName) != "" || HotstringsBoundSections(CategoryName).Count
+		return 0
 	HotstringsCacheEnsure()
 	Category := StrLower(CategoryName)
 	Configs := Map(), Priorities := Map()
@@ -909,10 +921,20 @@ LoadHotstringsCategory(CategoryName, Sections, ExtraOptions := Map()) {
 	}
 	if !_HS_CACHE_ROWS.HasOwnProp("SourceOrder")
 		throw Error("Hotstring source order is unavailable.")
+	Records := []
 	for Record in _HS_CACHE_ROWS.SourceOrder {
 		Parts := StrSplit(Record[1], ".",, 2)
 		if Parts[1] != Category || Parts.Length != 2 || !Configs.Has(Parts[2])
 			continue
+		Records.Push(Record)
+	}
+	return { Rows: Records, Register: (Run) => _HsCacheRegisterSourceRecords(Run, Configs, Priorities, ExtraOptions) }
+}
+
+; Registers source-ordered cache records, one [LoaderKey, Row] pair each.
+_HsCacheRegisterSourceRecords(Records, Configs, Priorities, ExtraOptions) {
+	for Record in Records {
+		Parts := StrSplit(Record[1], ".",, 2)
 		_HsCacheRegisterRows(Record[1], [Record[2]], Configs[Parts[2]], ExtraOptions, Priorities[Parts[2]])
 	}
 }

@@ -13,6 +13,8 @@ end
 --- Runs libatspi outside the input process. Focus notifications publish unknown
 --- before any potentially blocking traversal. The private pipe contains only
 --- role, native identity and monotonic lifecycle receipts, never accessible text.
+--- A selection request ("S<n>", sent only when a replacement fires in a browser)
+--- adds the focused field's selected length, a count read from offsets.
 --- ==============================================================================
 
 local M = {}
@@ -166,6 +168,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			message.active_scope = snapshot.active_scope == true
 			message.bus = snapshot.native_bus_name
 			message.path = snapshot.native_object_path
+			message.selected = snapshot.selected
 		end
 		local encoded = Json.encode(message) .. "\n"
 		assert(ffi.C.write(descriptor, encoded, #encoded) == #encoded, "private focus pipe write failed")
@@ -173,9 +176,20 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local handles = nil
 	local needs_scan = true
 	local focus_generation, publishing = 0, false
+	-- The request that asked the selected length too ("S<n>"), nil for none.
+	local selection_request = nil
+	--- Adds the selected length to the answer of a selection request only.
+	--- Read before the caller's generation check: the text interface may
+	--- deliver callbacks synchronously, as GetState does.
+	local function with_selection(snapshot, conclusive, owned, captured_request)
+		if conclusive == true and snapshot and selection_request == captured_request then
+			snapshot.selected = Focus._native_watch_selection_length(owned)
+		end
+	end
 	local function sample(generation, captured_request)
 		if handles then
 			local snapshot, conclusive = Focus._check_native_watch_focus(handles)
+			with_selection(snapshot, conclusive, handles, captured_request)
 			-- GetState/GetRole may synchronously deliver focus or request
 			-- callbacks. Their new authority cannot label this older query.
 			if generation ~= focus_generation or captured_request ~= request then
@@ -191,6 +205,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			return
 		end
 		local snapshot, conclusive, retained, absent = Focus._get_native_watch_snapshot()
+		with_selection(snapshot, conclusive, retained, captured_request)
 		if generation ~= focus_generation or captured_request ~= request then
 			Focus._release_native_watch_focus(retained)
 			needs_scan, dirty = true, true
@@ -275,9 +290,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				while true do
 					local newline = control_pending:find("\n", 1, true)
 					if not newline then break end
-					local next_request = tonumber(control_pending:sub(1, newline - 1):match("^R(%d+)$"))
+					local kind, number = control_pending:sub(1, newline - 1):match("^([RS])(%d+)$")
+					local next_request = tonumber(number)
 					assert(next_request and next_request > request, "native focus request sequence invalid")
 					request = next_request
+					selection_request = kind == "S" and next_request or nil
 					control_pending = control_pending:sub(newline + 1)
 				end
 				schedule()

@@ -162,7 +162,7 @@ end
 --- @return table asked Dialog messages shown.
 --- @return number refreshes Menu refreshes.
 local function run_tap_hold_row(id)
-	local names = { "core.ui.engine.dialog_util", "settings.engine.paths", "menu.engine.manifest_menu", "ui.menu.menu_tap_holds" }
+	local names = { "core.ui.engine.dialog_util", "settings.engine.paths", "menu.engine.manifest_menu", "tap_hold.ui.menu_tap_holds" }
 	return helpers.with_fresh_modules(names, function()
 		local asked, requests, refreshes, commands = {}, {}, 0, nil
 		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(_, message, no)
@@ -174,7 +174,7 @@ local function run_tap_hold_row(id)
 			if menu_key == "tap_holds_menu" then commands = context.commands end
 			return {}
 		end)
-		local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds")
+		local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds")
 		menu.build({ karabiner = remap_double(requests), updateMenu = function() refreshes = refreshes + 1 end })
 		helpers.assert_type(commands and commands[id], "function", "the Tap-Holds submenu registers " .. id)
 		return commands[id](), requests, asked, refreshes
@@ -259,8 +259,8 @@ end
 
 helpers.describe("restore-recommended-no-confirm: the menu's scope wiring (macOS)", function()
 	helpers.it("no restore or clear row asks, and no owner is handed a question port", function()
-		local owners = { "gestures.ui.menu.scope", "ui.menu.shortcuts_scope", "ai.ui.menu.scope",
-			"ui.menu.metrics_scope", "hotstrings.ui.menu.scope", "settings.ui.menu.scoped_preferences",
+		local owners = { "gestures.ui.menu.scope", "shortcuts.ui.menu.scope", "ai.ui.menu.scope",
+			"metrics.ui.menu.scope", "hotstrings.ui.menu.scope", "settings.ui.menu.scoped_preferences",
 			"menu.ui.transactions.global_scope" }
 		local names = { "core.ui.engine.dialog_util", "hotstrings.engine.catalogue.config" }
 		for _, name in ipairs(owners) do names[#names + 1] = name end
@@ -280,7 +280,7 @@ helpers.describe("restore-recommended-no-confirm: the menu's scope wiring (macOS
 			for _, name in ipairs(owners) do capture_owner(captured, applied, name) end
 			local ctx = fixture.ctx
 			-- The Shortcuts and AI owners need runtimes this boot does not start.
-			package.loaded["ui.menu.menu_shortcuts"].scope_idle = function() return true end
+			package.loaded["shortcuts.ui.menu.shortcuts"].scope_idle = function() return true end
 			ctx.llm_handler.scope_runtime = {}
 			for _, mode in ipairs({ "recommended", "clear" }) do
 				helpers.assert_eq(ctx.apply_gesture_scope(mode), true)

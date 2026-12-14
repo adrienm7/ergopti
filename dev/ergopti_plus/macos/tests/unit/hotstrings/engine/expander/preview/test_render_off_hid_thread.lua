@@ -46,9 +46,12 @@ helpers.describe("llm_bridge: the preview render leaves the keyboard callback", 
 		helpers.assert_true(at ~= nil, "the preview must still be rendered at some point")
 
 		local callback_at = code:sub(1, at):match(".*()local function render_preview%(")
-		local owner_at = code:find("local function schedule_prediction_deferred", 1, true)
-		local schedule_at = callback_at and code:find(
-			'schedule_prediction_deferred("hotstring preview render", render_preview)', at, true)
+		local owner_at = code:find("local function schedule_prediction_deferred_after", 1, true)
+		local throttle_at = code:find("local function schedule_preview_render", 1, true)
+		local schedule_at = callback_at and code:find("schedule_preview_render(render_preview)", at, true)
+		helpers.assert_true(owner_at ~= nil and throttle_at ~= nil and owner_at < throttle_at
+				and code:find("schedule_prediction_deferred_after(PREVIEW_RENDER_THROTTLE_SEC", throttle_at, true) ~= nil,
+			"the throttled render must arm the shared exact timer owner, so PAUSE can join it")
 		helpers.assert_true(callback_at ~= nil and schedule_at ~= nil,
 			"the render must cross the owned deferral boundary off the keyboard callback. "
 				.. "Resolving the tooltip anchor "
@@ -176,7 +179,7 @@ helpers.describe("llm_bridge: dismissals cancel a pending render", function()
 			"hotstrings.engine.expander.utils",
 			"ai.engine",
 			"ai.engine.prediction.engine",
-			"modules.keystats",
+			"metrics.engine",
 			"core.ui.ui.tooltip",
 			"ai.engine.bridge",
 		}
@@ -226,7 +229,7 @@ helpers.describe("llm_bridge: dismissals cancel a pending render", function()
 			get_llm_enabled = function() return false end,
 			reset = function() reset_count = reset_count + 1; return true end,
 		}
-		package.loaded["modules.keystats"] = {}
+		package.loaded["metrics.engine"] = {}
 		package.loaded["core.ui.ui.tooltip"] = {
 			set_runtime_guard = function() end,
 			set_accept_callback = function() end,

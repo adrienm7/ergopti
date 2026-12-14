@@ -40,7 +40,7 @@ global HSE_RepeatEnabled := true
 #Include ..\..\core\logger\engine\tick_count.ahk
 #Include ..\..\core\logger\engine\wall_clock.ahk
 #Include ..\..\core\logger\engine\logger.ahk
-#Include ..\..\infra\hotpath_profiler.ahk
+#Include ..\..\metrics\engine\perf\hotpath_profiler.ahk
 #Include ..\..\diagnostics\engine\reports\redact.ahk
 #Include ..\..\core\crypto\crypto.ahk
 #Include ..\..\core\fs\adapters\file_system.ahk
@@ -52,14 +52,14 @@ global HSE_RepeatEnabled := true
 #Include ..\..\settings\engine\preferences\feature_state.ahk
 ; A second ordinary include must not reset the already published data owner.
 TapKeyAssignments["feature_state_include_once_probe"] := "none"
-#Include ..\..\infra\tap_keys.ahk
+#Include ..\..\keyboard\engine\tap_keys.ahk
 #Include ..\..\settings\engine\io.ahk
 #Include ..\..\settings\engine\scope\scope.ahk
 ; Real journal dependencies; no test-only native issuer or READY metadata.
 #Include ..\..\settings\engine\migration\transition.ahk
 #Include ..\..\settings\engine\migration\transition_runtime.ahk
 #Include ..\..\settings\engine\migration\migrate.ahk
-#Include ..\..\infra\first_boot.ahk
+#Include ..\..\onboarding\engine\first_boot.ahk
 #Include ..\..\gestures\engine\config.ahk
 ; LoggerInit admits the real shared privacy policy through this native codec.
 #Include ..\..\core\text\engine\json.ahk

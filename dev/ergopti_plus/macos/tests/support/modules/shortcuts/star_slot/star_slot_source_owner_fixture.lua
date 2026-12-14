@@ -12,8 +12,8 @@ local helpers = require("tests.helpers")
 
 local OWNED_MODULES = {
 	"hs", "core.logger.engine.logger", "core.fs.engine.paths", "menu.engine.manifest_reader",
-	"core.fs.adapters.file_system", "adapters.input_source_broker", "adapters.keyboard_source_probe",
-	"platform.input.hotkey_registrar", "modules.shortcuts.star_slot",
+	"core.fs.adapters.file_system", "layouts.adapters.input_source_broker", "layouts.adapters.keyboard_source_probe",
+	"platform.input.hotkey_registrar", "shortcuts.engine.star_slot",
 	"platform.input.keyboard_geometry", "shortcuts.engine.star_slot_core",
 }
 
@@ -35,11 +35,11 @@ local function with_fixture(callback)
 			source_id = "source.first", paused = false, inhibited = false, current = true,
 			requests = {}, actions = {}, cancel_refuses = false, projections = {},
 		}
-		package.loaded["adapters.input_source_broker"] = {
+		package.loaded["layouts.adapters.input_source_broker"] = {
 			subscribe = function(_, observer) state.source_changed = observer; return true end,
 			unsubscribe = function() state.source_changed = nil; return true end,
 		}
-		package.loaded["adapters.keyboard_source_probe"] = {
+		package.loaded["layouts.adapters.keyboard_source_probe"] = {
 			current_source_id = function() return state.source_id end,
 			request = function(request, observer)
 				local retained = { request = request, observer = observer, settled = false }
@@ -62,7 +62,7 @@ local function with_fixture(callback)
 			return policy.resolve(options)
 		end }, { __index = policy })
 		local registrar = require("platform.input.hotkey_registrar")
-		local subject = require("modules.shortcuts.star_slot")
+		local subject = require("shortcuts.engine.star_slot")
 		local spec = {
 			configuration_generation = 1,
 			is_action = function(action)

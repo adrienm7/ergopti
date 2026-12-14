@@ -45,7 +45,7 @@ M.MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024
 
 
 -- Test seams.
-M._resolve = function() return require("platform.remap.lease_helper").resolve() end
+M._resolve = function() return require("keyboard.adapters.karabiner.lease_helper").resolve() end
 M._spawn = function(...) return require("core.process.adapters.shell_runner").spawn(...) end
 M._tmpname = os.tmpname
 M._read = function(path)

@@ -16,30 +16,30 @@
 local helpers = require("tests.helpers")
 
 local names = {
-	"ui.menu.menu_keyboard_slots", "ui.menu.menu_tap_keys", "ui.menu.menu_shortcuts",
-	"modules.shortcuts", "modules.shortcuts.tap_keys", "modules.shortcuts.bindings",
-	"modules.shortcuts.actions.text", "core.i18n.engine.i18n", "core.logger.engine.logger", "menu.engine.manifest_menu",
-	"core.timing.engine.deferred_work", "adapters.input_source_broker", "menu.ui.builder.utils",
-	"core.fs.engine.paths", "menu.engine.renderer", "infra.phase_stats",
+	"layouts.ui.menu.keyboard_slots", "tap_hold.ui.menu_tap_keys", "shortcuts.ui.menu.shortcuts",
+	"shortcuts.engine", "shortcuts.engine.tap_keys", "shortcuts.engine.bindings",
+	"shortcuts.engine.actions.text", "core.i18n.engine.i18n", "core.logger.engine.logger", "menu.engine.manifest_menu",
+	"core.timing.engine.deferred_work", "layouts.adapters.input_source_broker", "menu.ui.builder.utils",
+	"core.fs.engine.paths", "menu.engine.renderer", "metrics.engine.perf.phase_stats",
 }
 
 helpers.describe("menu_shortcuts: each provider records a named phase (menu-shortcuts-stage-phases)", function()
 	helpers.it("a build records one phase per provider, even a raising one (menu-shortcuts-stage-phases)", function()
 		helpers.with_fresh_modules(names, function()
 			local recorded = {}
-			package.loaded["infra.phase_stats"] = {
+			package.loaded["metrics.engine.perf.phase_stats"] = {
 				now = function() return 0 end,
 				stop = function(name) recorded[name] = (recorded[name] or 0) + 1 end,
 				count = function() end,
 			}
 			local shortcuts = { DEFAULT_STATE = { shortcuts = true } }
-			package.loaded["modules.shortcuts"] = shortcuts
-			package.loaded["modules.shortcuts.tap_keys"] = {}
-			package.loaded["modules.shortcuts.bindings"] = {}
-			package.loaded["modules.shortcuts.actions.text"] = {}
+			package.loaded["shortcuts.engine"] = shortcuts
+			package.loaded["shortcuts.engine.tap_keys"] = {}
+			package.loaded["shortcuts.engine.bindings"] = {}
+			package.loaded["shortcuts.engine.actions.text"] = {}
 			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 			package.loaded["core.timing.engine.deferred_work"] = {}
-			package.loaded["adapters.input_source_broker"] = { subscribe = function() return true end }
+			package.loaded["layouts.adapters.input_source_broker"] = { subscribe = function() return true end }
 			package.loaded["menu.ui.builder.utils"] = {}
 			package.loaded["core.fs.engine.paths"] = { shared = helpers.shared }
 			local actual_manifest = require("menu.engine.manifest_menu")
@@ -57,7 +57,7 @@ helpers.describe("menu_shortcuts: each provider records a named phase (menu-shor
 			}
 			local ctx = { gestures = {}, shortcuts = shortcuts, updateMenu = function() end,
 				state = { shortcuts = true } }
-			pcall(require("ui.menu.menu_shortcuts").build, ctx)
+			pcall(require("shortcuts.ui.menu.shortcuts").build, ctx)
 			helpers.assert_true(#invoked >= 5, "the stub invoked too few stages to prove anything")
 			for _, name in ipairs(invoked) do
 				helpers.assert_eq(recorded["menu_shortcuts." .. name], 1, "stage '" .. name .. "' recorded no phase")

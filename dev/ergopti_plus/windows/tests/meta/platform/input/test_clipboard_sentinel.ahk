@@ -17,10 +17,6 @@
 
 #Requires AutoHotkey v2.0
 
-_TCBS_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 _TCBS_StripLineComments(Src) {
 	Out := ""
 	for Line in StrSplit(Src, "`n", "`r") {
@@ -38,7 +34,7 @@ _TCBS_StripLineComments(Src) {
 ; ===========================================================
 
 _TCBS_SaveReturnsSentinel() {
-	Src := _TCBS_StripLineComments(_TCBS_ReadSource("clipboard.ahk"))
+	Src := _TCBS_StripLineComments(_DriverSymbolFileSource("CB_TryBeginPasteTransaction"))
 	Assert(Src != "", "clipboard/adapters/clipboard.ahk must be readable")
 
 	Body := _DriverFuncBody("CB_Save")
@@ -57,7 +53,7 @@ Test("clipboard: CB_Save returns __CB_SAVE_ERROR__ sentinel on clipboard-lock fa
 ; ===========================================================
 
 _TCBS_RestoreGuardsOnSentinel() {
-	Src := _TCBS_StripLineComments(_TCBS_ReadSource("clipboard.ahk"))
+	Src := _TCBS_StripLineComments(_DriverSymbolFileSource("CB_TryBeginPasteTransaction"))
 
 	Body := _DriverFuncBody("CB_Restore")
 	Assert(Body != "", "CB_Restore(Saved) must be defined in clipboard/adapters/clipboard.ahk")

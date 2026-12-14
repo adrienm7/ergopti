@@ -12,9 +12,9 @@
 
 local helpers = require("tests.helpers")
 local names = {
-	"ui.menu.menu_tap_keys", "modules.shortcuts.tap_keys", "core.logger.engine.logger",
-	"adapters.input_source_broker", "ui.menu.menu_keyboard_slots", "ui.menu.shortcut_utils",
-	"ui.action_picker", "modules.shortcuts.bindings", "core.timing.engine.deferred_work",
+	"tap_hold.ui.menu_tap_keys", "shortcuts.engine.tap_keys", "core.logger.engine.logger",
+	"layouts.adapters.input_source_broker", "layouts.ui.menu.keyboard_slots", "shortcuts.ui.menu.utils",
+	"shortcuts.ui.action_picker", "shortcuts.engine.bindings", "core.timing.engine.deferred_work",
 }
 
 helpers.describe("tap-key rows follow the input source", function()
@@ -24,10 +24,10 @@ helpers.describe("tap-key rows follow the input source", function()
 			local source_id, key_name = "com.apple.keyboardlayout.ergopti.plus", "1"
 			local original_source = hs.keycodes.currentSourceID
 			hs.keycodes.currentSourceID = function() return source_id end
-			package.loaded["adapters.input_source_broker"] = {
+			package.loaded["layouts.adapters.input_source_broker"] = {
 				subscribe = function(_, fn) callback = fn; return true end,
 			}
-			package.loaded["modules.shortcuts.tap_keys"] = {
+			package.loaded["shortcuts.engine.tap_keys"] = {
 				ensure_loaded = function() end, keys = function() return { { id = "number_row_left" } } end,
 				get_action = function() return "none" end, display_name = function() return key_name end,
 				binding_id = function(id) return "tap." .. id end,
@@ -39,7 +39,7 @@ helpers.describe("tap-key rows follow the input source", function()
 				updateMenu = function() rebuilds = rebuilds + 1 end,
 			}
 			local ok, err = pcall(function()
-				local TapKeysMenu = require("ui.menu.menu_tap_keys")
+				local TapKeysMenu = require("tap_hold.ui.menu_tap_keys")
 				helpers.assert_eq(#TapKeysMenu.provide_rows(ctx), 1)
 				helpers.assert_type(callback, "function", "the rows subscribe to input-source changes")
 				callback()

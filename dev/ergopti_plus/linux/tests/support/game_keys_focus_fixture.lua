@@ -30,8 +30,8 @@ local REGISTRY = { keys = {
 ---   "update:<app>:<state>", "key_changed", "settings_changed", "stop") }
 function M.build(apps, opts)
 	opts = opts or {}
-	package.loaded["modules.keymap.game_keys_focus"] = nil
-	local Focus = require("modules.keymap.game_keys_focus")
+	package.loaded["layouts.engine.game_keys_focus"] = nil
+	local Focus = require("layouts.engine.game_keys_focus")
 	local record = { selected = {}, refreshed = 0, select_ok = opts.select_ok ~= false, games = {}, shown = 0, hidden = 0,
 		held = opts.held or {}, looks = {}, refused = {} }
 	local choices = opts.choices or { { id = "fr", label = "French", active = true },

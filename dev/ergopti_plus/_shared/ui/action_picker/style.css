@@ -75,12 +75,13 @@ body {
 	min-width: 0;
 }
 
+/* The title and the headings wrap rather than end in an ellipsis: cut, they
+   lost their words at 400 % and their glyphs' tops in a taller reading font
+   (WCAG 1.4.10, 1.4.12). */
 #title {
 	font-size: 15px;
 	font-weight: 600;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 
 #subtitle {
@@ -142,6 +143,12 @@ body {
 	content: '⌕' / '';
 	flex-shrink: 0;
 	font-size: 16px;
+}
+
+.search-label {
+	color: var(--text);
+	flex-shrink: 0;
+	font-size: 13px;
 }
 
 #search {
@@ -222,9 +229,8 @@ body {
 }
 
 .heading-text {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .heading.lvl1 {
@@ -348,19 +354,19 @@ body {
 /* =============================== */
 /* =============================== */
 
+/* The drawer opens in the flow, between the header and the search field, and
+   the list gives it its height: laid over the list, it covered the rows'
+   names, at the default size with wide spacing too (WCAG 1.4.12; the zoom
+   and reading gates measured the overlap). */
 #toc {
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
-	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
-	max-height: 70%;
+	flex-shrink: 0;
+	margin: 0 20px 10px;
+	max-height: 40%;
 	overflow-y: auto;
 	padding: 8px;
-	position: absolute;
-	right: 16px;
-	top: 56px;
-	width: 260px;
-	z-index: 10;
 }
 #toc[hidden] {
 	display: none;
@@ -589,5 +595,10 @@ body {
 		height: auto;
 		min-height: 100%;
 		overflow: visible;
+	}
+
+	/* The document scrolls: the drawer shows every heading. */
+	#toc {
+		max-height: none;
 	}
 }

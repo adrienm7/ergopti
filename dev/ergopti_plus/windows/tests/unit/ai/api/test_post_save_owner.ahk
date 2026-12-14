@@ -12,37 +12,81 @@
 
 ; A save made 1,665 comparisons at 18 ms each, 30 s of the driver's only thread,
 ; until reading its journal back stopped comparing (llm-api-save-registry-compares).
-global _WAPO_MAX_REGISTRY_COMPARES_PER_SAVE := 400
+; Every owner of a save's comparisons is therefore named below with the unit it
+; repeats per, by the name ConfigMigrateDeepCompareOwnersTake gives it
+; ("request:caller<parent"; a closure has an empty name); an unnamed owner fails.
 
-; The owners of those comparisons that repeat per a traced unit, by the name
-; ConfigMigrateDeepCompareOwnersTake gives them ("request:caller<parent"; a
-; closure has an empty name), and the ConfigTransitionGuardCompareBudget request
-; that counts their unit. They are the anonymous guards of the guarded native
-; transition ports, the owners of that former journal re-read: each compares at
-; its admission, at its first unproven check and at the two checks of every
-; durable effect, never at a read (_ConfigTransitionGuardedProductionPort).
+; The anonymous guards of the guarded native transition ports, the owners of
+; that former journal re-read, and the ConfigTransitionGuardCompareBudget
+; request that counts their unit: each compares at its admission, at its first
+; unproven check and at the two checks of every durable effect, never at a read
+; (_ConfigTransitionGuardedProductionPort).
 global _WAPO_GUARD_COMPARE_OWNERS := Map(
 	"capture_transition:<Func.Prototype.Call", "capture_transition",
 	"capture_recovery:<Func.Prototype.Call", "capture_recovery")
 
-; Takes the comparison owners and guard budgets spent since the last call.
+; The owners that compare inside ConfigMigrateBoot itself, with the request whose
+; calls they repeat per (ConfigMigrateBootRequestCalls) and their most compares
+; per call on an existing journal row, read from its body. A read request is in
+; neither table: inside the boot's read stretch or a proof scope it reuses the
+; standing comparison. Measured per save on 2026-12-13 (the same compares in CI
+; run 49072900948, the two-save modes doubling calls and compares alike):
+; check_write 30 compares for 31 calls, settle_owned 5, 1 and 2 for 8 calls
+; (one reaches its final admission), every other owner its unit for one call.
+global _WAPO_CALL_COMPARE_OWNERS := Map(
+	; The opening check of a write admission; its closing check reuses the proof.
+	"check_write:ConfigMigrateBoot<ConfigSchemaCanPrepareWrite", ["check_write", 1],
+	"check_write:ConfigMigrateBoot<Func.Prototype.Call", ["check_write", 1],
+	; The row admission, then the re-check under Critical before taking ownership.
+	"prepare_owned:ConfigMigrateBoot<ConfigSchemaPrepareOwnedSource", ["prepare_owned", 2],
+	"prepare_owned:ClassifyImage<ConfigMigrateBoot", ["prepare_owned", 1],
+	; The row admission and, for a prepared or ready row, its unchanged re-check.
+	"settle_owned:ConfigMigrateBoot<ConfigSchemaSettleOwnedSource", ["settle_owned", 2],
+	"settle_owned:ClassifyImage<ConfigMigrateBoot", ["settle_owned", 1],
+	; The final admission compares before and after matching the settled image.
+	"settle_owned:FinalAdmission<Func.Prototype.Call", ["settle_owned", 2],
+	; The row admission, then the re-check under Critical before the new image.
+	"capture_transition:ConfigMigrateBoot<_ConfigTransitionGuardedProductionPort", ["capture_transition", 2],
+	; The current image and the candidate image.
+	"capture_transition:ClassifyImage<ConfigMigrateBoot", ["capture_transition", 2],
+	"capture_recovery:ConfigMigrateBoot<_ConfigTransitionGuardedProductionPort", ["capture_recovery", 1],
+	; The old and the new recovered images.
+	"capture_recovery:ClassifyImage<ConfigMigrateBoot", ["capture_recovery", 2])
+
+; Takes the comparison owners, guard budgets and journal calls spent since the
+; last call.
 _WAPO_TakeGuardCompares(Budgets) {
-	global ConfigTransitionGuardCompareBudget
+	global ConfigTransitionGuardCompareBudget, ConfigMigrateBootRequestCalls
 	Owners := ConfigMigrateDeepCompareOwnersTake()
 	Spent := Map()
 	for Request, Total in ConfigTransitionGuardCompareBudget {
 		Spent[Request] := Total - Budgets.Get(Request, 0)
 		Budgets[Request] := Total
 	}
-	return { owners: Owners, spent: Spent }
+	Calls := Map()
+	for Request, Total in ConfigMigrateBootRequestCalls {
+		Calls[Request] := Total - Budgets.Get("calls:" . Request, 0)
+		Budgets["calls:" . Request] := Total
+	}
+	return { owners: Owners, spent: Spent, calls: Calls }
 }
 
-; Every anonymous guard comparison of the save stays within the unit its owner
-; repeats per, and the transaction guards really compared.
+; Every comparison of the save has a named owner and stays within the unit that
+; owner repeats per, and the transaction guards really compared.
 _WAPO_AssertGuardCompares(Taken) {
-	; Every owner is printed, so a run measures those the table does not name yet.
-	for Owner, Compares in Taken.owners
+	; Every owner is printed, so a run shows each count beside its unit.
+	for Owner, Compares in Taken.owners {
 		_TestPrint("# api-save registry compares " . Owner . "=" . Compares)
+		AssertTrue(_WAPO_GUARD_COMPARE_OWNERS.Has(Owner) || _WAPO_CALL_COMPARE_OWNERS.Has(Owner),
+			"Every registry comparison of an API save needs a named owner and unit: " . Owner . "=" . Compares)
+	}
+	for Owner, Unit in _WAPO_CALL_COMPARE_OWNERS {
+		Compares := Taken.owners.Get(Owner, 0)
+		Calls := Taken.calls.Get(Unit[1], 0)
+		_TestPrint("# api-save call compares " . Owner . "=" . Compares . " calls=" . Calls . " per_call=" . Unit[2])
+		AssertTrue(Compares <= Unit[2] * Calls, "The " . Owner . " owner compares at most " . Unit[2]
+			. " time(s) per " . Unit[1] . " call: " . Compares . " compares for " . Calls . " call(s)")
+	}
 	for Owner, Request in _WAPO_GUARD_COMPARE_OWNERS {
 		Compares := Taken.owners.Get(Owner, 0)
 		Budget := Taken.spent[Request]
@@ -159,7 +203,7 @@ _WAPO_ActualSaveOffer(Mode) {
 
 _WAPO_ActualSaveOfferBody(Mode) {
 	global _LLM_Menu, _LLM_AuxGeneration, _LLM_AuxOwnerCounter, _LLM_AuxOwners
-	global _LLM_AuxCleanupDebt, _LLM_AuxCleanupDebtCounter, ConfigMigrateRegistryDeepCompares
+	global _LLM_AuxCleanupDebt, _LLM_AuxCleanupDebtCounter
 	Saved := { Generation: _LLM_AuxGeneration, Counter: _LLM_AuxOwnerCounter,
 		Owners: _LLM_AuxOwners, Debt: _LLM_AuxCleanupDebt, DebtCounter: _LLM_AuxCleanupDebtCounter,
 		Suspended: A_IsSuspended }
@@ -178,16 +222,10 @@ _WAPO_ActualSaveOfferBody(Mode) {
 		Form.Port["ask_test"] := _WAPO_Ask.Bind(State)
 		Form.Port["test_entry"] := _WAPO_Test.Bind(State)
 		Form.Port["ready"] := _WAPO_Ready.Bind(State)
-		ComparesBefore := ConfigMigrateRegistryDeepCompares
 		GuardBudgets := Map()
 		_WAPO_TakeGuardCompares(GuardBudgets)
 		AssertTrue(Form.Run(), "Optional stale post-save work cannot undo an acknowledged native save.")
 		_WAPO_AssertGuardCompares(_WAPO_TakeGuardCompares(GuardBudgets))
-		if !(Mode == "replace" || Mode == "delete" || Mode == "after-test-replace" || Mode == "late-transport") {
-			Compares := ConfigMigrateRegistryDeepCompares - ComparesBefore
-			AssertTrue(Compares > 0 && Compares <= _WAPO_MAX_REGISTRY_COMPARES_PER_SAVE,
-				"One API save must compare the registry at its durable effects, not at every journal read: " . Compares)
-		}
 		AssertEqual(4, Form.Inputs.Length)
 		AssertEqual(1, State.AskCalls, "The actual four-step form must reach its post-save offer.")
 		Retired := Mode == "replace" || Mode == "delete" || Mode == "off-on" || Mode == "after-test-replace"

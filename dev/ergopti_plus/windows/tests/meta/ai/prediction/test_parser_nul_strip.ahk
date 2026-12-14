@@ -19,10 +19,6 @@
 
 #Requires AutoHotkey v2.0
 
-_TLPNS_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 _TLPNS_StripLineComments(Src) {
 	Out := ""
 	for Line in StrSplit(Src, "`n", "`r") {
@@ -43,7 +39,7 @@ _TLPNS_StripLineComments(Src) {
 ; ====================================================================
 
 _TLPNS_ControlCharStrip() {
-	Src := _TLPNS_StripLineComments(_TLPNS_ReadSource("parser.ahk"))
+	Src := _TLPNS_StripLineComments(_DriverSymbolFileSource("LLM_Parser_StripThinking"))
 	Assert(Src != "", "ai/engine/api/parser.ahk must be readable")
 
 	Body := _DriverFuncBody("_LLM_Parser_CleanModelOutput")

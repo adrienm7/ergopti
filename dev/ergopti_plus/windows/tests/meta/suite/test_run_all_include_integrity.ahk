@@ -43,13 +43,17 @@ _RAI_TestSuiteIncludeIntegrity() {
 	RunAllSrc := FileRead(TestsDir . "\run_all.ahk", "UTF-8")
 	RunAllIncludes := _RAI_IncludeTargets(RunAllSrc)
 
-	; (2) keystats_clipboard.ahk must be in the graph so the clipboard test loads.
+	; (2) The keystats clipboard owner must be in the graph so the clipboard
+	; test loads. It is found by a function it defines, wherever it lives.
+	ClipOwner := _DriverProductionFileForSymbol("_KL_Clip_CharCountFromBuffer")
 	FoundClip := false
 	for Inc in RunAllIncludes {
-		if InStr(Inc, "keystats_clipboard.ahk")
-			FoundClip := true
+		Loop Files, TestsDir . "\" . StrReplace(Inc, "/", "\"), "F" {
+			if A_LoopFileFullPath = ClipOwner
+				FoundClip := true
+		}
 	}
-	Assert(FoundClip, "run_all.ahk must #Include keystats_clipboard.ahk so _KL_Clip_CharCountFromByteSize resolves (clipboard-ram-leak-test load-time hang)")
+	Assert(FoundClip, "run_all.ahk must #Include the keystats clipboard owner so _KL_Clip_CharCountFromBuffer resolves (clipboard-ram-leak-test load-time hang)")
 
 	; (1) No test file run_all pulls in may include the entry point or a phantom framework.
 	Checked := 0

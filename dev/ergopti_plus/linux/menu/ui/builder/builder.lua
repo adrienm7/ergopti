@@ -200,7 +200,7 @@ local function _row_is_for_linux(row)
 	return false
 end
 
-local _build_layouts = require("ui.menu.menu_layouts").build
+local _build_layouts = require("layouts.ui.menu.layouts").build
 
 local _build_ergopti_studio = require("menu.ui.ergopti_studio").build
 
@@ -210,11 +210,11 @@ local _build_llm = require("ai.ui.menu.llm").build
 
 local _build_agent = require("ai.ui.menu.agent").build
 
-local _build_metrics = require("ui.menu.menu_metrics").build
+local _build_metrics = require("metrics.ui.menu.metrics").build
 
-local _build_shortcuts = require("ui.menu.menu_shortcuts").build
+local _build_shortcuts = require("shortcuts.ui.menu.shortcuts").build
 
-local _build_tap_holds = require("ui.menu.menu_tap_holds").build
+local _build_tap_holds = require("tap_hold.ui.menu_tap_holds").build
 
 local _build_gestures = require("gestures.ui.menu.gestures").build
 
