@@ -3920,3 +3920,13 @@ folder, installed by the runtime upgrade (administrator prompt), which also remo
 its abandoned `.runtime-installer-<UUID>` stages. Every path constant and the installed-source identity proof name
 the new location from one source. Action: the path is compiled into the runtime products, so the move ships with the
 next runtime build and pin (TODO.md « Remaining code work », macOS); do not rename only the Lua side.
+
+## The WPM readout stays real time, never on the input path (2026-12-14)
+
+The maintainer keeps the notification-area / menubar WPM readout and its `metrics.wpm_menubar_visible` setting, updated
+in real time. What must change is where its update runs: on Windows the icon and tooltip go through
+Shell_NotifyIcon, a synchronous round trip to Explorer, from the script thread (one tick took 1277 ms in the
+maintainer's log and was named by a keyboard hook stall). Action: publish the icon from a separate thread or a
+non-blocking mechanism, coalesced to the latest value (no queue growth), with under about 250 ms of visible latency;
+prove that a deliberately slow Explorer reply no longer shows up as a `keyboard_hook_stall`. Do not remove the
+readout or retire its setting to fix latency.
