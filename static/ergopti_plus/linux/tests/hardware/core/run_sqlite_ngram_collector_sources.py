@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix="ngram-collector-") as owned:
     env = os.environ.copy()
     env["OWN_NGRAM_COLLECTOR_ROOT"] = str(Path(owned) / "producer")
     proc = subprocess.run(
-        [runtime, str(fixture / "run_sqlite_ngram_collector_sources.lua")],
+        [runtime, str(fixture / "core/run_sqlite_ngram_collector_sources.lua")],
         cwd=fixture.parent.parent,
         env=env,
         capture_output=True,

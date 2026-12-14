@@ -17,7 +17,7 @@ HARDWARE = Path(__file__).resolve().parent.parent
 ROOT = HARDWARE.parents[4]
 CASES = ["property-created", "property-modified", "property-deleted"]
 FAMILY_SHA = "dd865765ac403f7b1522b3ad7b2b54a92b3c2d243b86e50945c5c18038048562"
-FAMILY = HARDWARE / "../core/native_fixture_family.py"
+FAMILY = HARDWARE / "core/native_fixture_family.py"
 
 
 def digest(path):
@@ -141,11 +141,11 @@ def main():
         files = [
             HARDWARE / name
             for name in [
-                "xi2_property_cookie.c",
-                "xi2_property_types.h",
-                "xi2_property_display.py",
-                "run_xi2_property_cookies.py",
-                "../core/native_fixture_family.py",
+                "layouts/xi2_property_cookie.c",
+                "layouts/xi2_property_types.h",
+                "layouts/xi2_property_display.py",
+                "layouts/run_xi2_property_cookies.py",
+                "core/native_fixture_family.py",
             ]
         ]
         source_pins = {str(path.relative_to(ROOT)): digest(path) for path in files}
@@ -189,7 +189,7 @@ def main():
             "-Wall",
             "-Wextra",
             "-Werror",
-            str(HARDWARE / "xi2_property_cookie.c"),
+            str(HARDWARE / "layouts/xi2_property_cookie.c"),
             str(xi),
             str(x11),
             "-o",
@@ -218,7 +218,7 @@ def main():
             "native",
             [
                 sys.executable,
-                str(HARDWARE / "xi2_property_display.py"),
+                str(HARDWARE / "layouts/xi2_property_display.py"),
                 str(directory),
                 str(executable),
                 str(xvfb),

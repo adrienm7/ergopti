@@ -103,7 +103,7 @@ class OwnedOllamaContainer(unittest.TestCase):
         cls.root = cls.home / "tree"
         shutil.copytree(DRIVER, cls.root / "linux", ignore=ignore)
         shutil.copytree(SHARED, cls.root / "_shared", ignore=ignore)
-        cls.stand_in = cls.home / "core/fake_ollama_server.py"
+        cls.stand_in = cls.home / "fake_ollama_server.py"
         shutil.copy(STAND_IN, cls.stand_in)
         # A system Ollama: its executable first on PATH and its daemon on 11434.
         cls.system_bin = cls.home / "system-bin"

@@ -316,7 +316,7 @@ end
 print("--- ergopti (v2.2.1 plus) ---")
 do
 	local here = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("[^/]+$", "")
-	local repo_linux = here .. "../../../../../ergopti/linux/v2_2_1/"
+	local repo_linux = here .. "../../../../../../ergopti/linux/v2_2_1/"
 	local tmp = os.tmpname()
 	os.remove(tmp)
 	os.execute(string.format("mkdir -p '%s/symbols' '%s/types'", tmp, tmp))

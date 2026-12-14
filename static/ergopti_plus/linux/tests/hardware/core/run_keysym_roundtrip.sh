@@ -43,7 +43,7 @@
 
 set -uo pipefail
 
-DRIVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+DRIVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 LUA_BIN="$(command -v luajit || command -v lua5.4 || command -v lua || true)"
 export LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;"
 

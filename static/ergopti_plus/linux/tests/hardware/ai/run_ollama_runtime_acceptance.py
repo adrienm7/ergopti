@@ -326,7 +326,7 @@ def build_and_run(repository, hardware, command):
     byte-identical original producer output; no pathname is silently adopted.
     """
     assert len(command) == 4 and command[0] in ("luajit", "lua5.4")
-    assert command[1] == str(hardware / "run_ollama_runtime_acceptance.lua")
+    assert command[1] == str(hardware / "ai/run_ollama_runtime_acceptance.lua")
     assert command[2] == str(repository) and 0 < int(command[3]) < 65536
     _boundary_marker("build-admission")
     driver = repository / "static/ergopti_plus/linux"
@@ -337,7 +337,7 @@ def build_and_run(repository, hardware, command):
         source_directory / "archive_publication.c",
         source_directory / "archive_publication.h",
         Path(__file__).resolve(),
-        hardware / "../core/run_native_subreaper.py",
+        hardware / "core/run_native_subreaper.py",
         Path(command[1]),
     ]
     tools = [Path("/usr/bin/bash").resolve(strict=True), Path("/usr/bin/cc").resolve(strict=True)]
@@ -437,7 +437,7 @@ def build_and_run(repository, hardware, command):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[5])
+    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[6])
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--lua", choices=["luajit", "lua5.4"], default="luajit")
     parser.add_argument("--child-command", nargs=argparse.REMAINDER)
@@ -447,7 +447,7 @@ def main():
     hardware = repository / "static/ergopti_plus/linux/tests/hardware"
     if args.child_command is not None:
         spec = importlib.util.spec_from_file_location(
-            "owned_subreaper", hardware / "../core/run_native_subreaper.py"
+            "owned_subreaper", hardware / "core/run_native_subreaper.py"
         )
         owner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(owner)
@@ -550,7 +550,7 @@ def main():
         subjects.update(
             [
                 Path(__file__).resolve(),
-                hardware / "../core/run_native_subreaper.py",
+                hardware / "core/run_native_subreaper.py",
                 repository / "tools/build/build-linux-native-output.sh",
                 repository / "static/ergopti_plus/linux/updater/native/archive_publication.c",
                 repository / "static/ergopti_plus/linux/updater/native/archive_publication.h",
@@ -579,7 +579,7 @@ def main():
             str(evidence),
             "--build-and-run",
             args.lua,
-            str(hardware / "run_ollama_runtime_acceptance.lua"),
+            str(hardware / "ai/run_ollama_runtime_acceptance.lua"),
             str(repository),
             str(port),
         ]

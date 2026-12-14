@@ -491,11 +491,11 @@ async function run({
 		fs.chmodSync(key, 0o600);
 		phase = 'archive';
 		const hardware = path.join(clone, 'static/ergopti_plus/linux/tests/hardware');
-		const fixture = path.join(hardware, 'run_updater_archive_pipeline.py');
+		const fixture = path.join(hardware, 'updater/run_updater_archive_pipeline.py');
 		ordinary(fixture);
-		const lua = path.join(hardware, 'run_updater_archive_pipeline.lua');
+		const lua = path.join(hardware, 'updater/run_archive_pipeline.lua');
 		ordinary(lua);
-		const guardian = path.join(hardware, 'run_native_subreaper.py');
+		const guardian = path.join(hardware, 'core/run_native_subreaper.py');
 		ordinary(guardian);
 		const args = [
 			'-B',

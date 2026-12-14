@@ -226,11 +226,14 @@ function verify(subject) {
 }
 const subject = {
 	workflow: fs.readFileSync(path.join(ROOT, '.github/workflows/ci-linux.yml'), 'utf8'),
-	c: fs.readFileSync(path.join(ROOT, HARDWARE + 'xi2_property_cookie.c'), 'utf8'),
-	header: fs.readFileSync(path.join(ROOT, HARDWARE + 'xi2_property_types.h'), 'utf8'),
-	family: fs.readFileSync(path.join(ROOT, HARDWARE + 'native_fixture_family.py'), 'utf8'),
-	runner: fs.readFileSync(path.join(ROOT, HARDWARE + 'run_xi2_property_cookies.py'), 'utf8'),
-	display: fs.readFileSync(path.join(ROOT, HARDWARE + 'xi2_property_display.py'), 'utf8'),
+	c: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_property_cookie.c'), 'utf8'),
+	header: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_property_types.h'), 'utf8'),
+	family: fs.readFileSync(path.join(ROOT, HARDWARE + 'core/native_fixture_family.py'), 'utf8'),
+	runner: fs.readFileSync(
+		path.join(ROOT, HARDWARE + 'layouts/run_xi2_property_cookies.py'),
+		'utf8'
+	),
+	display: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_property_display.py'), 'utf8'),
 	suite: loadInventory(ROOT)
 };
 verify(subject);
@@ -465,9 +468,12 @@ function verifyLuaJitEnrollment(value) {
 }
 const luaJitSubject = {
 	workflow: subject.workflow,
-	luaRunner: fs.readFileSync(path.join(ROOT, HARDWARE + 'run_xi2_luajit_diagnostic.py'), 'utf8'),
-	receiver: fs.readFileSync(path.join(ROOT, HARDWARE + 'xi2_luajit_receiver.lua'), 'utf8'),
-	witness: fs.readFileSync(path.join(ROOT, HARDWARE + 'xi2_luajit_abi.c'), 'utf8')
+	luaRunner: fs.readFileSync(
+		path.join(ROOT, HARDWARE + 'layouts/run_xi2_luajit_diagnostic.py'),
+		'utf8'
+	),
+	receiver: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_luajit_receiver.lua'), 'utf8'),
+	witness: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_luajit_abi.c'), 'utf8')
 };
 verifyLuaJitEnrollment(luaJitSubject);
 const luaJitMutations = [
@@ -633,7 +639,7 @@ for (const [name, workflow] of [
 }
 const portable = spawnSync(
 	pythonExecutable(),
-	['-B', path.join(ROOT, HARDWARE + 'test_xi2_luajit_diagnostic_portable.py')],
+	['-B', path.join(ROOT, HARDWARE + 'layouts/test_xi2_luajit_diagnostic_portable.py')],
 	{
 		cwd: ROOT,
 		encoding: 'utf8',

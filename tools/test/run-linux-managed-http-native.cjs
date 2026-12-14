@@ -636,7 +636,7 @@ async function run({
 				'-Wall',
 				'-Wextra',
 				'-Werror',
-				path.join(hardware, 'managed_http_gio_error.c'),
+				path.join(hardware, 'core/managed_http_gio_error.c'),
 				'-o',
 				path.join(modules, 'libergopti-native-error.so'),
 				...argv
@@ -658,7 +658,7 @@ async function run({
 			'python3',
 			[
 				'-B',
-				path.join(hardware, 'run_native_subreaper.py'),
+				path.join(hardware, 'core/run_native_subreaper.py'),
 				'luajit',
 				path.join(hardware, 'run_http_output_target_native_entry.lua'),
 				driver
@@ -673,7 +673,7 @@ async function run({
 		phase = 'public30';
 		const args = [
 			'-B',
-			path.join(hardware, 'run_managed_http_native.py'),
+			path.join(hardware, 'core/run_managed_http_native.py'),
 			'--composition',
 			snapshot,
 			'--repository',
@@ -691,7 +691,7 @@ async function run({
 			'--expected-dependency-phase',
 			'working-tree-snapshot',
 			'--control',
-			path.join(hardware, 'run_managed_http_native.lua'),
+			path.join(hardware, 'core/run_managed_http_native.lua'),
 			'--error-module',
 			modules,
 			'--legacy-curl-path',

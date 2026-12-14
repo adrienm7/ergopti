@@ -23,7 +23,7 @@
 set -euo pipefail
 RECEIPTS="${1:?usage: run_phys_vm.sh <receipts_dir>}"
 IMAGE_URL="${ERGOPTI_PHYS_IMAGE:-https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img}"
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd -P)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd -P)"
 WORK="${ERGOPTI_PHYS_VM_DIR:-$(mktemp -d)}"
 SSH_PORT="${ERGOPTI_PHYS_SSH_PORT:-2222}"
 need() {

@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="metrics-unicode-") as owned:
     env = os.environ.copy()
     env["OWN_METRICS_UNICODE_ROOT"] = str(Path(owned) / "producer")
     proc = subprocess.run(
-        [runtime, str(p / "run_sqlite_unicode_metrics.lua")],
+        [runtime, str(p / "core/run_sqlite_unicode_metrics.lua")],
         cwd=p.parent.parent,
         env=env,
         capture_output=True,

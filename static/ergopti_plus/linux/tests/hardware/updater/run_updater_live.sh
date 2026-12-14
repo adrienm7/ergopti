@@ -49,7 +49,7 @@ finish() {
 	exit "${terminal}"
 }
 trap finish EXIT
-DRIVER="$(cd "$(dirname "$0")/../.." && pwd -P)" || exit 2
+DRIVER="$(cd "$(dirname "$0")/../../.." && pwd -P)" || exit 2
 REPO="$(cd "${DRIVER}/../../.." && pwd -P)" || exit 2
 for tool in luajit curl sha256sum; do
 	command -v "${tool}" >/dev/null 2>&1 || { CAUSE_STATUS=$?; echo "ENVIRONMENT: ${tool} is missing" >&2; exit 2; }

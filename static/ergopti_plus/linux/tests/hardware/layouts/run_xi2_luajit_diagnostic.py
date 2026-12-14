@@ -194,8 +194,8 @@ def execute(directory, root, candidate):
     # exact test sources in the tested Git tree before any compiler/server run.
     source_sha = os.environ["GITHUB_SHA"]
     inputs = [
-        HERE / "xi2_luajit_abi.c",
-        HERE / "xi2_luajit_receiver.lua",
+        HERE / "layouts/xi2_luajit_abi.c",
+        HERE / "layouts/xi2_luajit_receiver.lua",
         Path(__file__),
         candidate,
         root / "static/ergopti_plus/_shared/core/logger/engine/shim.lua",
@@ -220,7 +220,7 @@ def execute(directory, root, candidate):
         sys.argv = previous
     config = {
         "candidate": str(candidate),
-        "lua": str(HERE / "xi2_luajit_receiver.lua"),
+        "lua": str(HERE / "layouts/xi2_luajit_receiver.lua"),
         "logger": str(root / "static/ergopti_plus/_shared/core/logger/engine/shim.lua"),
         "runtime": str(root / "static/ergopti_plus/linux/_generated/native_runtime.lua"),
         "driver": str(root / "static/ergopti_plus/linux"),
@@ -279,7 +279,7 @@ def execute(directory, root, candidate):
             "-Werror",
             "-shared",
             "-fPIC",
-            str(HERE / "xi2_luajit_abi.c"),
+            str(HERE / "layouts/xi2_luajit_abi.c"),
             config["x11"],
             "-ldl",
             "-o",

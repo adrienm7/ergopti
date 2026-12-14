@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix="ngram-fail-audit-") as owned:
     env = os.environ.copy()
     env["OWN_NGRAM_FAIL_ROOT"] = str(Path(owned) / "producer")
     proc = subprocess.run(
-        [sys.argv[1], str(here / "run_sqlite_ngram_group_fail.lua")],
+        [sys.argv[1], str(here / "core/run_sqlite_ngram_group_fail.lua")],
         cwd=here.parent.parent,
         env=env,
         capture_output=True,

@@ -8,7 +8,9 @@ import unittest
 
 
 HERE = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location("diagnostic", HERE / "run_xi2_luajit_diagnostic.py")
+spec = importlib.util.spec_from_file_location(
+    "diagnostic", HERE / "layouts/run_xi2_luajit_diagnostic.py"
+)
 diagnostic = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(diagnostic)
 
@@ -83,7 +85,7 @@ class PortableControls(unittest.TestCase):
             diagnostic.validate_native(fact)
 
     def test_runtime_only_adds_private_xi(self):
-        text = (HERE / "xi2_luajit_receiver.lua").read_text()
+        text = (HERE / "layouts/xi2_luajit_receiver.lua").read_text()
         self.assertIn("for key, value in pairs(original_runtime) do runtime[key] = value end", text)
         self.assertIn("runtime.xi = xi_path", text)
         self.assertNotIn("runtime.x11 =", text)
@@ -97,7 +99,7 @@ class PortableControls(unittest.TestCase):
         self.assertIn("output_print(string.format(", text)
 
     def test_original_c3_and_full_family_preserved(self):
-        text = (HERE / "run_xi2_luajit_diagnostic.py").read_text()
+        text = (HERE / "layouts/run_xi2_luajit_diagnostic.py").read_text()
         self.assertIn(
             'assert original.main() == 0, "original three C cases remain mandatory"', text
         )
@@ -116,7 +118,7 @@ class PortableControls(unittest.TestCase):
         )
 
     def test_real_emission_original_candidate_and_retirement(self):
-        text = (HERE / "xi2_luajit_receiver.lua").read_text()
+        text = (HERE / "layouts/xi2_luajit_receiver.lua").read_text()
         for fragment in [
             "local Probe = assert(loadfile(candidate))()",
             "Xi.XIChangeProperty(",

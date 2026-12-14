@@ -13,7 +13,7 @@
 # Exit 0 = every check held; 1 = a failure; 2 = no environment.
 
 set -u
-cd "$(dirname "$0")/../.." || exit 2
+cd "$(dirname "$0")/../../.." || exit 2
 DRIVER="$(pwd -P)"
 need() {
 	command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }

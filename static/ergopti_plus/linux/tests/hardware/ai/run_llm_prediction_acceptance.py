@@ -75,7 +75,7 @@ def main():
             result = subprocess.run(
                 [
                     env.get("ERGOPTI_HTTP_TEST_LUA", "luajit"),
-                    str(proof / "prediction_acceptance.lua"),
+                    str(proof / "ai/prediction_acceptance.lua"),
                 ],
                 cwd=driver,
                 env=env,

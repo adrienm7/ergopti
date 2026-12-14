@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="source-label-regression-") as owned:
     env = os.environ.copy()
     env["OWN_SOURCE_ESCAPE_ROOT"] = str(Path(owned) / "producer")
     proc = subprocess.run(
-        [runtime, str(fixture / "run_sqlite_ngram_source_key_encoding.lua")],
+        [runtime, str(fixture / "core/run_sqlite_ngram_source_key_encoding.lua")],
         cwd=fixture.parent.parent,
         env=env,
         capture_output=True,

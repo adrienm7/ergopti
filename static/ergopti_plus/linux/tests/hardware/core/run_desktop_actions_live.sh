@@ -14,7 +14,7 @@ set -u
 # The inner session re-runs this script after the cd below: name it absolutely,
 # since the caller may have given a path relative to another directory.
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" || exit 2
-cd "$(dirname "$0")/../.." || exit 2
+cd "$(dirname "$0")/../../.." || exit 2
 need() {
 	command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }
 }

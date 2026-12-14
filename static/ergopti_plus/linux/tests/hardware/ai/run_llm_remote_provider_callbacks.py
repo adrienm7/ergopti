@@ -207,7 +207,7 @@ def main():
             result = subprocess.run(
                 [
                     env.get("ERGOPTI_HTTP_TEST_LUA", "luajit"),
-                    str(proof / "remote_provider_callbacks.lua"),
+                    str(proof / "ai/remote_provider_callbacks.lua"),
                 ],
                 env=env,
                 capture_output=True,

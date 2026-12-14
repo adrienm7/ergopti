@@ -246,7 +246,7 @@ def main():
             result = subprocess.run(
                 [
                     os.environ.get("ERGOPTI_HTTP_TEST_LUA", "luajit"),
-                    str(proof / "ipv6_endpoints.lua"),
+                    str(proof / "ai/ipv6_endpoints.lua"),
                 ],
                 env=env,
                 text=True,

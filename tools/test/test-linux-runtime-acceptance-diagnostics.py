@@ -78,7 +78,7 @@ class FailureMetadataTests(unittest.TestCase):
             "tests/hardware/ai/run_ollama_runtime_acceptance.lua:240: inference receipt\n"
             "stack traceback:\n"
             "\t[C]: in function 'assert'\n"
-            "\ttests/hardware/run_ollama_runtime_acceptance.lua:240: in function <x>\n"
+            "\ttests/hardware/ai/run_ollama_runtime_acceptance.lua:240: in function <x>\n"
             "\t[C]: in function 'xpcall'\n"
         )
         self.assertEqual(MODULE.failing_assertion_line(log), 240)
@@ -215,10 +215,11 @@ class MainDiagnosticTests(unittest.TestCase):
             repository = temporary / "repository"
             relative = Path("static/ergopti_plus/linux/tests/hardware")
             hardware = repository / relative
-            hardware.mkdir(parents=True)
-            source = hardware / "run_ollama_runtime_acceptance.py"
+            for feature in ("ai", "core"):
+                (hardware / feature).mkdir(parents=True)
+            source = hardware / "ai/run_ollama_runtime_acceptance.py"
             shutil.copyfile(SOURCE, source)
-            for name in ("run_native_subreaper.py", "run_ollama_runtime_acceptance.lua"):
+            for name in ("core/run_native_subreaper.py", "ai/run_ollama_runtime_acceptance.lua"):
                 shutil.copyfile(REPOSITORY / relative / name, hardware / name)
             shared = repository / "static/ergopti_plus/_shared/ai/data"
             shared.mkdir(parents=True)

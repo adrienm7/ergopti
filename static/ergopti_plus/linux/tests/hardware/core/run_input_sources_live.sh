@@ -32,7 +32,7 @@
 # ==============================================================================
 
 set -u
-cd "$(dirname "$0")/../.." || exit 2
+cd "$(dirname "$0")/../../.." || exit 2
 DESKTOP="${1:-}"
 # The script run inside the session (default: the input sources proof).
 case "${DESKTOP}" in gnome | gnome-no-extension | kde | kde-x11 | x11 | sway) ;; *)
@@ -248,7 +248,7 @@ sway)
 	;;
 esac
 
-SCRIPT="${2:-tests/hardware/run_input_sources_live.lua}"
+SCRIPT="${2:-tests/hardware/core/run_input_sources_live.lua}"
 luajit "${SCRIPT}"
 status=$?
 # Exit 3 asks for a new login (GNOME Shell reads the user registry only then):

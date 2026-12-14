@@ -19,7 +19,7 @@
 		},
 		"linux-window-receipts": {
 			"kind": "linux_fixture",
-			"path": "tests/hardware/run_window_switch_receipts.py",
+			"path": "tests/hardware/core/run_window_switch_receipts.py",
 			"args": ["--require-routing"],
 			"reason": "Owned X11 first-client visibility reached its existing five-second deadline; native window-switch receipts remain missing and cause is unresolved."
 		},

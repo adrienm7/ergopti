@@ -525,7 +525,13 @@ def main():
         session.prepare()
         python = sys.executable
         session.spawn(
-            [python, str(HARDWARE / "atspi_fixture_app.py"), "editor", "--lifetime-seconds", "3600"]
+            [
+                python,
+                str(HARDWARE / "core/atspi_fixture_app.py"),
+                "editor",
+                "--lifetime-seconds",
+                "3600",
+            ]
         )
         time.sleep(2)
 

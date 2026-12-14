@@ -22,7 +22,7 @@ local KeyboardSource = require("tests.hardware.layouts.keyboard_source_writer")
 
 -- Resolved as require resolves it, so the writer can move without this test pinning its path.
 local WRITER_PATH = assert(package.searchpath("platform.input.uinput_writer", package.path))
-local HARNESSES = { "run_modifier_custody.lua", "run_input_owner_real.lua", "run_simultaneous_configuration_real.lua",
+local HARNESSES = { "run_modifier_custody.lua", "core/run_input_owner_real.lua", "run_simultaneous_configuration_real.lua",
 	"run_hook_text_custody.lua", "run_daemon_live.lua" }
 
 --- Opens a writer copy on a recorder and returns the EV_* mask it registered.

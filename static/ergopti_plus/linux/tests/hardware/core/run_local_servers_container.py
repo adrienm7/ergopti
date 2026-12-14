@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent.parent
 DRIVER = HERE.parent.parent
 SHARED = DRIVER.parent / "_shared"
 CATALOGUE = json.loads((SHARED / "ai/data/local_servers.json").read_text())
-STAND_IN = HERE / "fake_local_server.py"
+STAND_IN = HERE / "core/fake_local_server.py"
 
 
 def free_port():
@@ -123,7 +123,7 @@ class LocalServersContainer(unittest.TestCase):
             + ";;",
         }
         completed = subprocess.run(
-            ["luajit", str(HERE / "run_local_servers_container.lua")],
+            ["luajit", str(HERE / "core/run_local_servers_container.lua")],
             env=env,
             cwd=str(self.home),
             capture_output=True,

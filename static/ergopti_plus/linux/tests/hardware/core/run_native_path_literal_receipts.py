@@ -63,15 +63,15 @@ def main():
             shared = install / "_shared" if layout == "sibling" else root / "_shared"
             engine = pathlib.Path("core", "fs", "engine")
             (root / engine).mkdir(parents=True)
-            (root / "modules" / "updater").mkdir(parents=True)
+            (root / "updater" / "engine").mkdir(parents=True)
             locales = pathlib.Path("core", "i18n", "data", "locales")
             (shared / locales).mkdir(parents=True)
             (prefix / "bin").mkdir()
             source = root / engine / "paths.lua"
-            manager = root / "modules" / "updater" / "manager.lua"
+            manager = root / "updater" / "engine" / "manager.lua"
             wrapper = prefix / "bin" / "ergopti-hotstrings"
             shutil.copyfile(driver / engine / "paths.lua", source)
-            shutil.copyfile(driver / "modules" / "updater" / "manager.lua", manager)
+            shutil.copyfile(driver / "updater" / "engine" / "manager.lua", manager)
             shutil.copyfile(
                 shared_source / locales / "en.json",
                 shared / locales / "en.json",

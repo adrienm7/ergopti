@@ -18,8 +18,8 @@ const NAMESPACE = 'tests/hardware/core/run_native_artifact_cleanup_retry.py';
 const CAPTURE = 'tests/hardware/core/run_native_artifact_capture_completion.c';
 const CRYPTO = 'tests/hardware/run_openssl_byte_input_native.lua';
 const FIXTURES = {
-	ownership: 'run_updater_temp_ownership_receipts.py',
-	allocation: 'run_updater_temp_allocation_receipts.py'
+	ownership: 'updater/run_updater_temp_ownership_receipts.py',
+	allocation: 'updater/run_updater_temp_allocation_receipts.py'
 };
 const LABELS = {
 	ownership: [

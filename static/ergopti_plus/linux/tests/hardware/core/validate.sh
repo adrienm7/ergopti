@@ -27,7 +27,7 @@
 
 set -uo pipefail
 
-DRIVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+DRIVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 REPORT="${ERGOPTI_HW_REPORT:-/tmp/ergopti-hardware-$(date +%Y%m%d-%H%M%S).log}"
 AUTO_ONLY=0
 [ "${1:-}" = "--auto-only" ] && AUTO_ONLY=1

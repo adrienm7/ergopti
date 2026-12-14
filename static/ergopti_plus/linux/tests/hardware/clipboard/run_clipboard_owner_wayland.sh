@@ -11,7 +11,7 @@
 # Exit 0 = every receipt held; 1 = a failure; 2 = no environment.
 
 set -u
-cd "$(dirname "$0")/../.." || exit 2
+cd "$(dirname "$0")/../../.." || exit 2
 need() {
 	command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }
 }

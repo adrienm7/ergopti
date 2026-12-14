@@ -106,8 +106,8 @@ class AtspiFocusHarnessTest(unittest.TestCase):
         # Both fixture windows read inactive after the second announced itself
         # ready: openbox's start took over windows mapped before it (dev run
         # 44897912820, desktop-webview).
-        script = (
-            pathlib.Path(__file__).with_name("core/run_atspi_focus.sh").read_text(encoding="utf-8")
+        script = (pathlib.Path(__file__).parent / "core/run_atspi_focus.sh").read_text(
+            encoding="utf-8"
         )
         start = script.index("\nopenbox ")
         wait = script.index("x11_window_manager.py ready")

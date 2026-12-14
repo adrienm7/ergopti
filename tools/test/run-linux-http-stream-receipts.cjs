@@ -39,7 +39,7 @@ function run({
 	let failed = 0;
 	// Separate native processes retain independent cleanup owners. Both mandatory
 	// proofs run even when one refuses; a failed child never becomes success.
-	for (const fixture of ['run_http_stream_receipts.lua', 'run_local_api_auth.lua']) {
+	for (const fixture of ['run_http_stream_receipts.lua', 'core/run_local_api_auth.lua']) {
 		const result = spawn('luajit', [`tests/hardware/${fixture}`], {
 			cwd: DRIVER,
 			stdio: 'inherit',

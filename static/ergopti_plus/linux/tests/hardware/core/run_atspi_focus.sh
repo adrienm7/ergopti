@@ -15,7 +15,7 @@
 # 2 = the environment cannot host the test.
 
 set -u
-cd "$(dirname "$0")/../.." || exit 2
+cd "$(dirname "$0")/../../.." || exit 2
 export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
 FIXTURE="tests/hardware/core/atspi_fixture_app.py"
 BUS_LAUNCHER=""
