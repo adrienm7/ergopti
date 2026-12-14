@@ -1184,9 +1184,9 @@ for (const [relative, minimum] of [
 	['.github/workflows/ci-linux.yml', 2],
 	['.github/workflows/ci-release.yml', 3],
 	['src/lib/js/getGitHubRelease.js', 1],
-	['src/routes/ergopti-plus/Hero.svelte', 0],
-	['src/routes/ergopti-plus/Platforms.svelte', 0],
-	['src/routes/ergopti-plus/StickyCta.svelte', 0],
+	['src/routes/ergoptia/Hero.svelte', 0],
+	['src/routes/ergoptia/Platforms.svelte', 0],
+	['src/routes/ergoptia/StickyCta.svelte', 0],
 	['tools/test/browser/site-artifact-smoke.playwright.cjs', 1],
 	['tools/test/test-site-github-release.cjs', 1],
 	['tools/build/build-linux-appimage.sh', 0],
@@ -1220,9 +1220,9 @@ assert.match(
 	/if \(!release\) return RELEASES_PAGE;\n\treturn release\.url\(name\) \?\? `\$\{RELEASES_PAGE\}\/tag\/\$\{encodeURIComponent\(release\.tag\)\}`;/
 );
 for (const relative of [
-	'src/routes/ergopti-plus/Hero.svelte',
-	'src/routes/ergopti-plus/Platforms.svelte',
-	'src/routes/ergopti-plus/StickyCta.svelte'
+	'src/routes/ergoptia/Hero.svelte',
+	'src/routes/ergoptia/Platforms.svelte',
+	'src/routes/ergoptia/StickyCta.svelte'
 ]) {
 	const text = read(relative);
 	assert.ok(text.includes('assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET)'), relative);

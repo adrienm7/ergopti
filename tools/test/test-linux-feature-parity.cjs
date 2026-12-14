@@ -36,7 +36,7 @@ const inventoryText = [
 	'✓ déclaré pour ce système',
 	'— entrée non déclarée pour ce système'
 ];
-const dictionaryUrl = pathToFileURL(path.join(ROOT, 'src/routes/ergopti-plus/locales/en.js')).href;
+const dictionaryUrl = pathToFileURL(path.join(ROOT, 'src/routes/ergoptia/locales/en.js')).href;
 const dictionaryResult = spawnSync(
 	process.execPath,
 	[
@@ -107,7 +107,7 @@ const beforeInventory = inventory.render(
 	inventoryMenu
 );
 // Hidden rows resolve their translation key through the registry, not reason_key.
-const hiddenProfileRow = JSON.parse(beforeInventory['src/routes/ergopti-plus/menu-gaps.json']).find(
+const hiddenProfileRow = JSON.parse(beforeInventory['src/routes/ergoptia/menu-gaps.json']).find(
 	(row) => row.path === 'llm_custom_profile_controls.llm_profile_shortcut'
 );
 assert.ok(hiddenProfileRow, 'the restricted profile shortcut row must be inventoried');
@@ -223,7 +223,7 @@ for (const file of Object.keys(beforeInventory).filter(
 const behaviorCatalogue = JSON.parse(fs.readFileSync(path.join(ROOT, CATALOGUE), 'utf8'));
 const behaviorRows = projectBehaviors(behaviorCatalogue, ROOT, inventoryLocales);
 const behaviorOutputs = [
-	'src/routes/ergopti-plus/behavior-inventory.json',
+	'src/routes/ergoptia/behavior-inventory.json',
 	'docs/behavior-inventory.md'
 ];
 for (const file of behaviorOutputs) assert.strictEqual(beforeInventory[file], afterInventory[file]);
@@ -265,8 +265,8 @@ const afterBehavior = inventory.render(
 for (const file of behaviorOutputs)
 	assert.notStrictEqual(beforeInventory[file], afterBehavior[file]);
 assert.strictEqual(
-	beforeInventory['src/routes/ergopti-plus/feature-inventory.json'],
-	afterBehavior['src/routes/ergopti-plus/feature-inventory.json']
+	beforeInventory['src/routes/ergoptia/feature-inventory.json'],
+	afterBehavior['src/routes/ergoptia/feature-inventory.json']
 );
 for (const [mutate, message] of [
 	[
@@ -418,7 +418,7 @@ const expandedInventory = inventory.render(
 	expandedActions,
 	inventoryMenu
 );
-for (const file of ['src/routes/ergopti-plus/action-inventory.json', 'docs/feature-inventory.md']) {
+for (const file of ['src/routes/ergoptia/action-inventory.json', 'docs/feature-inventory.md']) {
 	assert.notStrictEqual(
 		beforeInventory[file],
 		expandedInventory[file],
@@ -448,7 +448,7 @@ const expandedMenuInventory = inventory.render(
 	inventoryActions,
 	changedMenu
 );
-for (const file of ['src/routes/ergopti-plus/menu-gaps.json', 'docs/feature-inventory.md']) {
+for (const file of ['src/routes/ergoptia/menu-gaps.json', 'docs/feature-inventory.md']) {
 	assert.notStrictEqual(
 		beforeInventory[file],
 		expandedMenuInventory[file],
@@ -467,7 +467,7 @@ const hiddenMenuInventory = inventory.render(
 	inventoryActions,
 	hiddenMenu
 );
-for (const file of ['src/routes/ergopti-plus/menu-gaps.json', 'docs/feature-inventory.md']) {
+for (const file of ['src/routes/ergoptia/menu-gaps.json', 'docs/feature-inventory.md']) {
 	assert.notStrictEqual(
 		beforeInventory[file],
 		hiddenMenuInventory[file],
@@ -488,13 +488,13 @@ const withLayers = inventory.render(
 	inventoryMenu,
 	layerVocabulary
 );
-const layerRows = JSON.parse(withLayers['src/routes/ergopti-plus/action-inventory.json']).filter(
+const layerRows = JSON.parse(withLayers['src/routes/ergoptia/action-inventory.json']).filter(
 	(row) => row.path.startsWith('layers.')
 );
 assert.ok(layerRows.length >= 40, 'layer vocabulary must be projected');
 assert.ok(
 	JSON.parse(
-		fs.readFileSync(path.join(ROOT, 'src/routes/ergopti-plus/action-inventory.json'), 'utf8')
+		fs.readFileSync(path.join(ROOT, 'src/routes/ergoptia/action-inventory.json'), 'utf8')
 	).filter((row) => row.path.startsWith('layers.')).length >= 40,
 	'published inventory must contain the layer vocabulary'
 );
@@ -517,7 +517,7 @@ assert.throws(
 );
 
 const inputInventory = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'src/routes/ergopti-plus/input-inventory.json'), 'utf8')
+	fs.readFileSync(path.join(ROOT, 'src/routes/ergoptia/input-inventory.json'), 'utf8')
 );
 const tapDefaults = require('smol-toml').parse(
 	fs.readFileSync(

@@ -245,6 +245,6 @@
 		touche
 		<kbd>P</kbd>. Par conséquent, il est plutôt recommandé d'utiliser la version standard d'<Ergopti
 		></Ergopti> ou « Ergopti+ » (un seul +) avec le driver
-		<a href={resolve('/ergopti-plus')} class="link"><ErgoptiPlus /></a>.
+		<a href={resolve('/ergoptia')} class="link"><ErgoptiPlus /></a>.
 	</li>
 </ul>

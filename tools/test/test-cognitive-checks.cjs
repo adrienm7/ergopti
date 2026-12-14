@@ -49,7 +49,7 @@ function checkNavigation() {
 	const home = [
 		['/', 'Accueil'],
 		['/ergopti', 'Ergopti'],
-		['/ergopti-plus', 'Ergopti+']
+		['/ergoptia', 'Ergopti+']
 	];
 	assert.deepEqual(
 		cognitive.navigationProblems([page('/', home), page('/ergopti', home)]),
@@ -95,7 +95,7 @@ function checkNavigation() {
 	assert.deepEqual(
 		cognitive.navigationProblems([
 			statement('Déclaration d’accessibilité', 'fr'),
-			{ ...statement('Accessibility statement', 'en'), route: '/ergopti-plus' }
+			{ ...statement('Accessibility statement', 'en'), route: '/ergoptia' }
 		]),
 		[],
 		'A link written in another language on one page is not renamed'
@@ -103,7 +103,7 @@ function checkNavigation() {
 	assert.equal(
 		cognitive.navigationProblems([
 			statement('Déclaration d’accessibilité', 'fr'),
-			{ ...statement('Déclaration', 'fr'), route: '/ergopti-plus' }
+			{ ...statement('Déclaration', 'fr'), route: '/ergoptia' }
 		]).length,
 		1,
 		'A link renamed in the same language is still refused'

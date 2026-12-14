@@ -10,7 +10,7 @@ import { loadFont as loadSans } from '@remotion/google-fonts/NotoSans';
 
 import '../../src/lib/css/global.css';
 import '../../src/lib/css/ergopti_name.css';
-import '../../src/routes/ergopti-plus/ergopti-plus.css';
+import '../../src/routes/ergoptia/ergoptia.css';
 
 export const SANS = loadSans('normal', {
 	weights: ['400', '500', '600', '700', '800'],

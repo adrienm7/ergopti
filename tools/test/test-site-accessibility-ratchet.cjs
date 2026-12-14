@@ -393,14 +393,14 @@ function checkNoButtonInLink() {
  * starts it again, and the page translates its words.
  */
 function checkHeroPause() {
-	const hero = fs.readFileSync(path.join(ROOT, 'src/routes/ergopti-plus/Hero.svelte'), 'utf8');
+	const hero = fs.readFileSync(path.join(ROOT, 'src/routes/ergoptia/Hero.svelte'), 'utf8');
 	assert.match(
 		hero,
 		/class="demo-pause"[^>]*onclick=\{togglePause\}/,
 		'The hero has a pause button'
 	);
 	assert.match(hero, /if \(!cycles \|\| paused\) \{/, 'A pause stops the cycle');
-	const english = fs.readFileSync(path.join(ROOT, 'src/routes/ergopti-plus/locales/en.js'), 'utf8');
+	const english = fs.readFileSync(path.join(ROOT, 'src/routes/ergoptia/locales/en.js'), 'utf8');
 	for (const words of ['Mettre la démo en pause', 'Relancer la démo'])
 		assert.ok(english.includes(`'${words}'`), 'English for ' + words);
 }
@@ -716,8 +716,8 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const sources = {
-		'/ergopti-plus/faq': 'src/routes/ergopti-plus/Faq.svelte',
-		'/ergopti-plus/hotstrings': 'src/routes/ergopti-plus/TextReplacements.svelte'
+		'/ergoptia/faq': 'src/routes/ergoptia/Faq.svelte',
+		'/ergoptia/hotstrings': 'src/routes/ergoptia/TextReplacements.svelte'
 	};
 	assert.deepEqual(
 		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),

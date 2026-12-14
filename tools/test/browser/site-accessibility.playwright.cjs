@@ -68,14 +68,14 @@ const EXERCISE_LOCALE = 'en';
 // of the page (the text replacements' thousands of cells too, since the pixel
 // measure hit-tests only the texts in view, lib/htmlcs.cjs).
 const UNFOLDED_DISCLOSURES = Object.freeze({
-	'/ergopti-plus/faq': 'details.faq-item',
-	'/ergopti-plus/hotstrings': 'details.rep-group'
+	'/ergoptia/faq': 'details.faq-item',
+	'/ergoptia/hotstrings': 'details.rep-group'
 });
 // The pages whose scan alone takes minutes (the text replacements' thousands
 // of unfolded cells, each measured on its pixels): CI scans each of them in
 // its own shard per language and scheme (planShards), so no job outlasts
 // its time limit.
-const SLOW_ROUTES = Object.freeze(['/ergopti-plus/hotstrings']);
+const SLOW_ROUTES = Object.freeze(['/ergoptia/hotstrings']);
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
@@ -805,7 +805,7 @@ async function exerciseHeroPause(context, origin, basePath, inflight) {
 	const page = await context.newPage();
 	try {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto(origin + basePath + '/ergopti-plus', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + '/ergoptia', { waitUntil: 'networkidle' });
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 		// The page follows the browser's language, English on the runner, and
 		// the demo's labels are translated: the check reads the French page.

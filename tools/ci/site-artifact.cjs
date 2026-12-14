@@ -29,7 +29,7 @@ const LIMITS = Object.freeze({
 });
 
 // Real pages of the site, in browsing order; the former addresses (/editeur,
-// /benchmarks, /utilisation, /ergopti/utilisation, /informations, /ergopti-plus-old)
+// /benchmarks, /utilisation, /ergopti/utilisation, /informations, /ergopti-plus-old, /ergopti-plus/*, /studio/*)
 // are redirects that site-structure.playwright.cjs exercises.
 const SITE_ROUTES = Object.freeze([
 	'/',
@@ -38,14 +38,14 @@ const SITE_ROUTES = Object.freeze([
 	'/ergopti/installation',
 	'/ergopti/benchmarks',
 	'/ergopti/informations',
-	'/ergopti-plus',
-	'/ergopti-plus/presentation',
-	'/ergopti-plus/hotstrings',
-	'/ergopti-plus/ia',
-	'/ergopti-plus/fonctionnalites',
-	'/ergopti-plus/configuration',
-	'/ergopti-plus/installation',
-	'/ergopti-plus/faq',
+	'/ergoptia',
+	'/ergoptia/presentation',
+	'/ergoptia/hotstrings',
+	'/ergoptia/ia',
+	'/ergoptia/fonctionnalites',
+	'/ergoptia/configuration',
+	'/ergoptia/installation',
+	'/ergoptia/faq',
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer'

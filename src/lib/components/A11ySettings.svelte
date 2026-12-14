@@ -12,7 +12,7 @@ that colour-blind readers tell apart. The choices are owned by static/ergopti_pl
 them into the Ergopti Lab frames; this component only edits them. A browser
 that refuses storage still gets the look for the current page, and is told so.
 Its text reads in the Ergopti+ pages' language (t() of
-src/routes/ergopti-plus/i18n.svelte.js, maintainer decision of 2026-11-21) and
+src/routes/ergoptia/i18n.svelte.js, maintainer decision of 2026-11-21) and
 says so with its own lang attribute inside the French header.
 ==============================================================================
 -->
@@ -20,7 +20,7 @@ says so with its own lang attribute inside the French header.
 <script>
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { i18n, t } from '../../routes/ergopti-plus/i18n.svelte.js';
+	import { i18n, t } from '../../routes/ergoptia/i18n.svelte.js';
 
 	// $derived so the labels re-translate the instant the language toggles.
 	let fonts = $derived([

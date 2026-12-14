@@ -35,7 +35,7 @@
 					page associée :
 				</p>
 				<a
-					href={resolve('/ergopti-plus')}
+					href={resolve('/ergoptia')}
 					style="display:block; width: fit-content; text-decoration: none; margin: 0 auto; margin-bottom: 25px; background: rgba(0, 0, 0, 0.2); padding: 10px; padding-top: 6px; border-radius: 3px; border: 1px solid white;"
 					><ErgoptiPlus /></a
 				>

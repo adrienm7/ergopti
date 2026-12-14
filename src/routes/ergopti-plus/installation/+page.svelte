@@ -1,32 +1,9 @@
 <!-- src/routes/ergopti-plus/installation/+page.svelte -->
 
-<!--
-==============================================================================
-MODULE: Ergopti+ — Installation
-DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
-(language, version, local navigation, sticky download) is ../+layout.svelte.
-==============================================================================
--->
+<!-- Former address of an Ergoptia page, kept by the v1.2.0 rename. -->
 
 <script>
-	import { t } from '../i18n.svelte.js';
-	import Steps from '../Steps.svelte';
-	import Platforms from '../Platforms.svelte';
-
-	// Populated at build time by +page.server.js from the driver's data files.
-	let { data } = $props();
+	import LegacyRedirect from '#lib/components/LegacyRedirect.svelte';
 </script>
 
-<svelte:head>
-	<title>{t('Installation — Ergopti+')}</title>
-	<meta
-		name="description"
-		content={t('Démarrer avec Ergopti+ et le télécharger pour Windows, macOS ou Linux.')}
-	/>
-</svelte:head>
-
-<h1 class="ep-subpage-title">{t('Installation')}</h1>
-
-<Steps />
-<Platforms macosApps={data.macosApps} />
+<LegacyRedirect from="/ergopti-plus/installation" />

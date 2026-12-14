@@ -12,7 +12,7 @@
  * keeps a French-only section from coming back under the English page.
  *
  * WHAT IS CHECKED:
- * 1. Every component of src/routes/ergopti-plus translates its text: it
+ * 1. Every component of src/routes/ergoptia translates its text: it
  *    imports i18n.svelte.js, unless it shows no prose of its own (the list
  *    below says why for each). No root element says `lang="fr"`: a whole
  *    French section is what the translation removed.
@@ -35,7 +35,7 @@ const path = require('node:path');
 const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
-const DIR = path.join(ROOT, 'src', 'routes', 'ergopti-plus');
+const DIR = path.join(ROOT, 'src', 'routes', 'ergoptia');
 // Files outside the Ergopti+ pages that read in their language too.
 const OTHER_TRANSLATED = [
 	path.join(ROOT, 'src', 'routes', 'accessibilite', '+page.svelte'),

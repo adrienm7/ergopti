@@ -104,7 +104,7 @@ function isLink(path) {
  * @returns {Promise<object>}
  */
 async function loadSiteFacts() {
-	const loader = join(REPO_ROOT, 'src/routes/ergopti-plus/+page.server.js');
+	const loader = join(REPO_ROOT, 'src/routes/ergoptia/+page.server.js');
 	const previous = process.cwd();
 	process.chdir(REPO_ROOT);
 	try {
@@ -211,7 +211,7 @@ const hotstrings = Object.fromEntries(
 
 // Counted per driver exactly like the sales page's OS toggle does.
 const { isActionOnPlatform } = await import(
-	pathToFileURL(join(REPO_ROOT, 'src/routes/ergopti-plus/action-platforms.js')).href
+	pathToFileURL(join(REPO_ROOT, 'src/routes/ergoptia/action-platforms.js')).href
 );
 // Ids starting with "_" are catalogue placeholders, not actions a user picks.
 const allActions = site.actionGroups

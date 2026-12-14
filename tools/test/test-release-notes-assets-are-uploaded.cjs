@@ -22,7 +22,7 @@
  * It is worse than a dead link in the notes. The website resolves its download
  * buttons through a STRICT asset-name lookup (`release.assets[name] ?? null` in
  * `src/lib/js/getGitHubRelease.js`), and three components ask for that exact
- * name — `src/routes/ergopti-plus/Platforms.svelte`, `Hero.svelte` and
+ * name — `src/routes/ergoptia/Platforms.svelte`, `Hero.svelte` and
  * `StickyCta.svelte`. A missing asset does not degrade: the Linux download
  * button renders as `href="#"`.
  *

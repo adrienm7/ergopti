@@ -28,13 +28,13 @@ const smoke = require('./site-artifact-smoke.playwright.cjs');
 // Header menu: the three products, in the maintainer's order.
 const MENU = Object.freeze([
 	['disposition', 'Ergopti', '/ergopti'],
-	['ergopti-plus', 'Ergopti+', '/ergopti-plus'],
+	['ergoptia', 'Ergopti+', '/ergoptia'],
 	['lab', 'Lab', '/lab']
 ]);
 // Home page cards: the same products under their full names.
 const HOME_CARDS = Object.freeze([
 	['disposition', 'Disposition Ergopti', '/ergopti'],
-	['ergopti-plus', 'Ergopti+', '/ergopti-plus'],
+	['ergoptia', 'Ergopti+', '/ergoptia'],
 	['lab', 'Ergopti Lab', '/lab']
 ]);
 // Ergopti Studio tabs: the editor, the layout comparison, the layout optimizer
@@ -48,7 +48,7 @@ const STUDIO_TABS = Object.freeze([
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
 	present: ['/ergopti', '/ergopti/benchmarks'],
-	absent: ['/', '/ergopti-plus', '/ergopti-plus/hotstrings', '/lab']
+	absent: ['/', '/ergoptia', '/ergoptia/hotstrings', '/lab']
 });
 // The floating button that shows the Ergopti layout belongs to the layout
 // pages only (maintainer, 2026-11-14).
@@ -58,8 +58,8 @@ const REFERENCE_KEYBOARD = Object.freeze({
 	present: ['/ergopti', '/ergopti/presentation', '/ergopti/benchmarks', '/ergopti/informations'],
 	absent: [
 		'/',
-		'/ergopti-plus',
-		'/ergopti-plus/installation',
+		'/ergoptia',
+		'/ergoptia/installation',
 		'/lab',
 		'/lab/comparer',
 		'/lab/optimiser',
@@ -69,14 +69,14 @@ const REFERENCE_KEYBOARD = Object.freeze({
 // Each Ergopti+ page renders exactly these sections, so a page never pays
 // for another one's demos, frames and images.
 const ERGOPTI_PLUS_SECTIONS = Object.freeze({
-	'/ergopti-plus': ['ep-demo', 'ep-promesses'],
-	'/ergopti-plus/presentation': ['ep-pourqui', 'ep-ergopti', 'ep-comparatif'],
-	'/ergopti-plus/hotstrings': ['ep-hotstrings', 'ep-remplacements', 'ep-perso-hotstrings'],
-	'/ergopti-plus/ia': ['ep-ia'],
-	'/ergopti-plus/fonctionnalites': ['ep-tapholds', 'ep-raccourcis', 'ep-trackpad', 'ep-metriques'],
-	'/ergopti-plus/configuration': ['ep-personnalisation', 'ep-confidentialite'],
-	'/ergopti-plus/installation': ['ep-demarrer', 'ep-telecharger'],
-	'/ergopti-plus/faq': ['ep-faq']
+	'/ergoptia': ['ep-demo', 'ep-promesses'],
+	'/ergoptia/presentation': ['ep-pourqui', 'ep-ergopti', 'ep-comparatif'],
+	'/ergoptia/hotstrings': ['ep-hotstrings', 'ep-remplacements', 'ep-perso-hotstrings'],
+	'/ergoptia/ia': ['ep-ia'],
+	'/ergoptia/fonctionnalites': ['ep-tapholds', 'ep-raccourcis', 'ep-trackpad', 'ep-metriques'],
+	'/ergoptia/configuration': ['ep-personnalisation', 'ep-confidentialite'],
+	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger'],
+	'/ergoptia/faq': ['ep-faq']
 });
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
@@ -86,7 +86,7 @@ const REDIRECTS = Object.freeze([
 	['/studio/optimiser', '/lab/optimiser'],
 	['/studio/essayer?layout=ergopti', '/lab/essayer?layout=ergopti'],
 	['/studio/essayer?layout=ergopti#input-text', '/lab/essayer?layout=ergopti#input-text'],
-	['/ergopti-plus-old', '/ergopti-plus'],
+	['/ergopti-plus-old', '/ergoptia'],
 	['/benchmarks', '/ergopti/benchmarks'],
 	['/informations', '/ergopti/informations'],
 	['/informations#changelog', '/ergopti/informations#changelog'],
@@ -98,9 +98,21 @@ const REDIRECTS = Object.freeze([
 	['/ergopti/utilisation', '/lab/essayer?layout=ergopti'],
 	['/ergopti/utilisation#input-text', '/lab/essayer?layout=ergopti#input-text'],
 	['/#keyboard_frequences', '/ergopti/presentation#keyboard_frequences'],
-	['/ergopti-plus#ep-ia', '/ergopti-plus/ia#ep-ia'],
-	['/ergopti-plus#ep-telecharger', '/ergopti-plus/installation#ep-telecharger'],
-	['/ergopti-plus#ep-faq', '/ergopti-plus/faq#ep-faq']
+	// The app was renamed Ergoptia (v1.2.0): its overview, its sub-pages and
+	// the anchors of the former one-page site.
+	['/ergopti-plus', '/ergoptia'],
+	['/ergopti-plus/', '/ergoptia'],
+	['/ergopti-plus/presentation', '/ergoptia/presentation'],
+	['/ergopti-plus/hotstrings', '/ergoptia/hotstrings'],
+	['/ergopti-plus/ia', '/ergoptia/ia'],
+	['/ergopti-plus/fonctionnalites', '/ergoptia/fonctionnalites'],
+	['/ergopti-plus/configuration', '/ergoptia/configuration'],
+	['/ergopti-plus/installation#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
+	['/ergopti-plus/faq', '/ergoptia/faq'],
+	['/ergopti-plus#ep-ia', '/ergoptia/ia#ep-ia'],
+	['/ergopti-plus#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
+	['/ergopti-plus#ep-faq', '/ergoptia/faq#ep-faq'],
+	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
 // The hotstring catalogue the drivers load, which the Hotstrings page lists.
 const HOTSTRINGS_CATALOGUE = path.resolve(
@@ -307,14 +319,14 @@ async function exerciseSections(page, origin, basePath) {
 
 	for (const [route, ids] of Object.entries(ERGOPTI_PLUS_SECTIONS)) {
 		await visit(page, origin, basePath, route);
-		await expectMenu(page, 'ergopti-plus');
+		await expectMenu(page, 'ergoptia');
 		const shown = await page
 			.locator('section[id^="ep-"]')
 			.evaluateAll((sections) => sections.map((section) => section.id));
 		assert.deepEqual(shown, ids, 'Ergopti+ page renders only its own sections: ' + route);
 		assert.equal(await page.locator('nav.subnav a[aria-current="page"]').count(), 1);
 	}
-	await expectSingleFrameLoads(page, origin, basePath, '/ergopti-plus/hotstrings');
+	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/hotstrings');
 	// The Ergopti+ version (the release the page resolved) shows on its pages.
 	await page.locator('.ep-version', { hasText: /^Ergopti\+ v\d/ }).waitFor();
 
@@ -496,7 +508,7 @@ async function exercisePhone(page, origin, basePath) {
 		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-		for (const route of ['/ergopti/informations', '/ergopti-plus/faq']) {
+		for (const route of ['/ergopti/informations', '/ergoptia/faq']) {
 			await visit(page, origin, basePath, route);
 			const tab = page.locator('nav.subnav a[aria-current="page"]');
 			await tab.waitFor({ state: 'visible' });
@@ -793,7 +805,7 @@ function catalogueReplacements() {
 async function exerciseTextReplacements(page, origin, basePath) {
 	const expected = catalogueReplacements();
 	assert.ok(expected.length > 0 && expected.every((group) => group.rows.length > 0));
-	await visit(page, origin, basePath, '/ergopti-plus/hotstrings');
+	await visit(page, origin, basePath, '/ergoptia/hotstrings');
 	const region = page.locator('#ep-remplacements');
 	const read = () =>
 		region.locator('details.rep-group').evaluateAll((groups) =>

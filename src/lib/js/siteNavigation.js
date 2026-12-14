@@ -25,8 +25,8 @@ export const PRODUCTS = Object.freeze([
 			'La disposition clavier ergonomique qui rend la frappe plus fluide, plus rapide et plus confortable.'
 	}),
 	Object.freeze({
-		id: 'ergopti-plus',
-		route: '/ergopti-plus',
+		id: 'ergoptia',
+		route: '/ergoptia',
 		menuLabel: 'Ergopti+',
 		name: 'Ergopti+',
 		icon: 'img/logo/logo_simple.svg',
@@ -79,40 +79,40 @@ export const LAYOUT_PAGES = Object.freeze([
 ]);
 
 /** Sub-pages of the Ergopti+ section (French source labels, translated by its i18n). */
-export const ERGOPTI_PLUS_PAGES = Object.freeze([
-	Object.freeze({ route: '/ergopti-plus', label: 'Aperçu', summary: '' }),
+export const ERGOPTIA_PAGES = Object.freeze([
+	Object.freeze({ route: '/ergoptia', label: 'Aperçu', summary: '' }),
 	Object.freeze({
-		route: '/ergopti-plus/presentation',
+		route: '/ergoptia/presentation',
 		label: 'Présentation',
 		summary: 'Pour qui, ce qu’il ajoute à la disposition Ergopti et comment il se compare.'
 	}),
 	Object.freeze({
-		route: '/ergopti-plus/hotstrings',
+		route: '/ergoptia/hotstrings',
 		label: 'Hotstrings',
 		summary: 'Expansions, corrections et vos propres hotstrings.'
 	}),
 	Object.freeze({
-		route: '/ergopti-plus/ia',
+		route: '/ergoptia/ia',
 		label: 'IA',
 		summary: 'Prédictions par IA locale ou distante, modèles et profils.'
 	}),
 	Object.freeze({
-		route: '/ergopti-plus/fonctionnalites',
+		route: '/ergoptia/fonctionnalites',
 		label: 'Fonctionnalités',
 		summary: 'Tap-holds, raccourcis, gestes trackpad et métriques de frappe.'
 	}),
 	Object.freeze({
-		route: '/ergopti-plus/configuration',
+		route: '/ergoptia/configuration',
 		label: 'Configuration',
 		summary: 'Réglages, langues d’interface et vie privée.'
 	}),
 	Object.freeze({
-		route: '/ergopti-plus/installation',
+		route: '/ergoptia/installation',
 		label: 'Installation',
 		summary: 'Démarrer en quelques étapes et télécharger pour Windows, macOS ou Linux.'
 	}),
 	Object.freeze({
-		route: '/ergopti-plus/faq',
+		route: '/ergoptia/faq',
 		label: 'FAQ',
 		summary: 'Les réponses aux questions fréquentes.'
 	})
@@ -149,25 +149,25 @@ export const LAB_PAGES = Object.freeze([
 ]);
 
 /**
- * Former Ergopti+ anchors and the sub-page that now holds each of them. The
- * overview keeps #ep-demo and #ep-promesses.
+ * Anchors of the former one-page app site and the Ergoptia sub-page that
+ * now holds each of them. The overview keeps #ep-demo and #ep-promesses.
  */
-export const ERGOPTI_PLUS_ANCHORS = Object.freeze({
-	'ep-pourqui': '/ergopti-plus/presentation',
-	'ep-ergopti': '/ergopti-plus/presentation',
-	'ep-comparatif': '/ergopti-plus/presentation',
-	'ep-hotstrings': '/ergopti-plus/hotstrings',
-	'ep-perso-hotstrings': '/ergopti-plus/hotstrings',
-	'ep-ia': '/ergopti-plus/ia',
-	'ep-tapholds': '/ergopti-plus/fonctionnalites',
-	'ep-raccourcis': '/ergopti-plus/fonctionnalites',
-	'ep-trackpad': '/ergopti-plus/fonctionnalites',
-	'ep-metriques': '/ergopti-plus/fonctionnalites',
-	'ep-personnalisation': '/ergopti-plus/configuration',
-	'ep-confidentialite': '/ergopti-plus/configuration',
-	'ep-demarrer': '/ergopti-plus/installation',
-	'ep-telecharger': '/ergopti-plus/installation',
-	'ep-faq': '/ergopti-plus/faq'
+const ERGOPTI_PLUS_ANCHORS = Object.freeze({
+	'ep-pourqui': '/ergoptia/presentation',
+	'ep-ergopti': '/ergoptia/presentation',
+	'ep-comparatif': '/ergoptia/presentation',
+	'ep-hotstrings': '/ergoptia/hotstrings',
+	'ep-perso-hotstrings': '/ergoptia/hotstrings',
+	'ep-ia': '/ergoptia/ia',
+	'ep-tapholds': '/ergoptia/fonctionnalites',
+	'ep-raccourcis': '/ergoptia/fonctionnalites',
+	'ep-trackpad': '/ergoptia/fonctionnalites',
+	'ep-metriques': '/ergoptia/fonctionnalites',
+	'ep-personnalisation': '/ergoptia/configuration',
+	'ep-confidentialite': '/ergoptia/configuration',
+	'ep-demarrer': '/ergoptia/installation',
+	'ep-telecharger': '/ergoptia/installation',
+	'ep-faq': '/ergoptia/faq'
 });
 
 /**
@@ -177,7 +177,7 @@ export const ERGOPTI_PLUS_ANCHORS = Object.freeze({
 export const LEGACY_PAGES = Object.freeze({
 	'/benchmarks': Object.freeze({ target: '/ergopti/benchmarks', anchors: Object.freeze({}) }),
 	'/editeur': Object.freeze({ target: '/lab', anchors: Object.freeze({}) }),
-	'/ergopti-plus-old': Object.freeze({ target: '/ergopti-plus', anchors: Object.freeze({}) }),
+	'/ergopti-plus-old': Object.freeze({ target: '/ergoptia', anchors: Object.freeze({}) }),
 	'/informations': Object.freeze({ target: '/ergopti/informations', anchors: Object.freeze({}) }),
 	'/utilisation': Object.freeze({
 		target: '/ergopti/installation',
@@ -197,7 +197,17 @@ export const LEGACY_PAGES = Object.freeze({
 	'/studio': Object.freeze({ target: '/lab', anchors: Object.freeze({}) }),
 	'/studio/comparer': Object.freeze({ target: '/lab/comparer', anchors: Object.freeze({}) }),
 	'/studio/optimiser': Object.freeze({ target: '/lab/optimiser', anchors: Object.freeze({}) }),
-	'/studio/essayer': Object.freeze({ target: '/lab/essayer', anchors: Object.freeze({}) })
+	'/studio/essayer': Object.freeze({ target: '/lab/essayer', anchors: Object.freeze({}) }),
+	// The app was renamed Ergoptia for v1.2.0 (maintainer, 2026-12-14); the
+	// layout variant keeps its name. The overview's former address
+	// also sends the anchors of the one-page site to the sub-page holding them.
+	'/ergopti-plus': Object.freeze({ target: '/ergoptia', anchors: ERGOPTI_PLUS_ANCHORS }),
+	...Object.fromEntries(
+		ERGOPTIA_PAGES.slice(1).map((entry) => [
+			entry.route.replace(/^\/ergoptia\//, '/ergopti-plus/'),
+			Object.freeze({ target: entry.route, anchors: Object.freeze({}) })
+		])
+	)
 });
 
 /**

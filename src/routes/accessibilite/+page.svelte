@@ -23,8 +23,8 @@ FEATURES & RATIONALE:
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import PageWrapper from '#lib/components/PageWrapper.svelte';
 	import { discordLink } from '#lib/stores_infos.js';
-	import LangToggle from '../ergopti-plus/LangToggle.svelte';
-	import { i18n, t, restoreLang } from '../ergopti-plus/i18n.svelte.js';
+	import LangToggle from '../ergoptia/LangToggle.svelte';
+	import { i18n, t, restoreLang } from '../ergoptia/i18n.svelte.js';
 
 	onMount(() => {
 		restoreLang();

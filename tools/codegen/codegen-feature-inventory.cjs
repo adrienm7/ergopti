@@ -19,12 +19,12 @@ const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { loadBehaviors } = require('../lib/behavior-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OUT_JSON = 'src/routes/ergopti-plus/feature-inventory.json';
+const OUT_JSON = 'src/routes/ergoptia/feature-inventory.json';
 const OUT_MD = 'docs/feature-inventory.md';
-const OUT_ACTIONS = 'src/routes/ergopti-plus/action-inventory.json';
-const OUT_MENU = 'src/routes/ergopti-plus/menu-gaps.json';
-const OUT_INPUT = 'src/routes/ergopti-plus/input-inventory.json';
-const OUT_BEHAVIORS = 'src/routes/ergopti-plus/behavior-inventory.json';
+const OUT_ACTIONS = 'src/routes/ergoptia/action-inventory.json';
+const OUT_MENU = 'src/routes/ergoptia/menu-gaps.json';
+const OUT_INPUT = 'src/routes/ergoptia/input-inventory.json';
+const OUT_BEHAVIORS = 'src/routes/ergoptia/behavior-inventory.json';
 const OUT_BEHAVIOR_MD = 'docs/behavior-inventory.md';
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 

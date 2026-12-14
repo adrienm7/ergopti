@@ -21,7 +21,7 @@ const EMULATION_TARGET = EMULATION_ROUTE + '?layout=ergopti';
 const EMULATION_FRAME = 'main iframe.studio-frame';
 const NAVIGATION_LINK = 'nav.subnav a[href$="lab/essayer?layout=ergopti"]';
 const LAYOUT_DOWNLOADS_ROUTE = '/ergopti/installation';
-const PLUS_DOWNLOADS_ROUTE = '/ergopti-plus/installation';
+const PLUS_DOWNLOADS_ROUTE = '/ergoptia/installation';
 
 /** Whether a site route belongs to the Disposition Ergopti section. */
 function isLayoutRoute(route) {

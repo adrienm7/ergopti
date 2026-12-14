@@ -1,6 +1,6 @@
 <!-- src/routes/studio/comparer/+page.svelte -->
 
-<!-- Former address of an Ergopti Lab tab, when the tool was named Ergopti Studio (renamed for v1.2.0). -->
+<!-- Former address of an Ergopti Lab tab, kept by the v1.2.0 rename. -->
 
 <script>
 	import LegacyRedirect from '#lib/components/LegacyRedirect.svelte';

@@ -111,7 +111,7 @@ const PINNED_PASSAGES = Object.freeze([
 	['src/routes/ergopti/presentation/optimisation_roulements.svelte', 'ALL', 'en'],
 	['src/routes/ergopti/presentation/optimisation_roulements.svelte', 'MAN, ', 'en'],
 	['src/routes/ergopti/presentation/optimisation_roulements.svelte', '-OU', 'en'],
-	['src/routes/ergopti-plus/WindowChrome.svelte', '● live', 'en'],
+	['src/routes/ergoptia/WindowChrome.svelte', '● live', 'en'],
 	['src/routes/+layout.svelte', 'Aller au contenu', 'fr'],
 	['src/routes/+layout.svelte', 'VERSION DE DEV', 'fr'],
 	['src/routes/+layout.svelte', 'découvrez les nouveautés', 'fr'],
@@ -122,7 +122,7 @@ const PINNED_PASSAGES = Object.freeze([
 // Labels drawn from English data ({p.name}: the model catalog's provider
 // labels, « Other models » among them): the element itself says lang="en".
 const PINNED_ATTRIBUTES = Object.freeze([
-	['src/routes/ergopti-plus/AiSection.svelte', /<p class="provider-name" lang="en">\{p\.name\}/]
+	['src/routes/ergoptia/AiSection.svelte', /<p class="provider-name" lang="en">\{p\.name\}/]
 ]);
 
 /** A word list `word count` per line as a map of each word's share. */
@@ -300,7 +300,7 @@ assert.deepEqual(
 assert.deepEqual(frenchPassagesOf("<p>{t('Une phrase traduite')}</p><p>Window style</p>"), []);
 
 // 4/ No French passage in the files read in English.
-const ENGLISH_READY = svelteFiles(path.join(SRC, 'routes', 'ergopti-plus')).concat([
+const ENGLISH_READY = svelteFiles(path.join(SRC, 'routes', 'ergoptia')).concat([
 	'src/routes/accessibilite/+page.svelte',
 	'src/lib/components/A11ySettings.svelte'
 ]);

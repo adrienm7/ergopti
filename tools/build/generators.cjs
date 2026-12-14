@@ -588,11 +588,11 @@ const GENERATORS = [
 		script: 'codegen/codegen-feature-inventory.cjs',
 		outputs: [
 			'{docs}/feature-inventory.md',
-			'{site.routes}/ergopti-plus/feature-inventory.json',
-			'{site.routes}/ergopti-plus/action-inventory.json',
-			'{site.routes}/ergopti-plus/menu-gaps.json',
-			'{site.routes}/ergopti-plus/input-inventory.json',
-			'{site.routes}/ergopti-plus/behavior-inventory.json',
+			'{site.routes}/ergoptia/feature-inventory.json',
+			'{site.routes}/ergoptia/action-inventory.json',
+			'{site.routes}/ergoptia/menu-gaps.json',
+			'{site.routes}/ergoptia/input-inventory.json',
+			'{site.routes}/ergoptia/behavior-inventory.json',
 			'{docs}/behavior-inventory.md'
 		]
 	},

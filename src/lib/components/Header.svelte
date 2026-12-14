@@ -234,7 +234,7 @@
 				>
 					<img class="product-icon" src={asset(product.icon)} alt="" width="22" height="22" />
 					<span class="title">
-						{#if product.id === 'ergopti-plus'}
+						{#if product.id === 'ergoptia'}
 							Ergopti<span class="glow plus">+</span>
 						{:else}
 							{product.menuLabel}

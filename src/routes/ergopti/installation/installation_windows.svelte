@@ -102,7 +102,7 @@
 		<kbd>P</kbd>
 		cause des problèmes d'édition de la cellule. Tout ce qui est tapé avant disparaît et est remplacé
 		par un <samp class="kbd-output">+</samp>.<br />➜ Ce problème se résout en utilisant le driver
-		<a href={resolve('/ergopti-plus')} class="link"><ErgoptiPlus /></a>
+		<a href={resolve('/ergoptia')} class="link"><ErgoptiPlus /></a>
 		pour émuler la disposition. Il garantit que c'est bien un symbole
 		<samp class="kbd-output">+</samp> qui est envoyé, et non un raccourci interne d'Excel qui interfère.
 	</li>

@@ -1,7 +1,7 @@
 // src/lib/js/driverWindowHost.js
 //
 // Plays the native host's role for the driver's real webview windows when
-// they are embedded outside the driver: the website's /ergopti-plus page and
+// they are embedded outside the driver: the website's /ergoptia page and
 // the promo video under video/. Both import this module so the demo data and
 // the injection contracts exist once.
 //
