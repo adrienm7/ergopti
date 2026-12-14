@@ -457,7 +457,10 @@ application at Install and launch on purpose.
 
 `node tools/ci/run-timing.cjs <run-id>` ranks a finished run's lanes, jobs
 (with queue time) and steps; the report reporter prints the ten slowest AHK and
-Lua tests. Measured 2026-10-23: the Flatpak runtime download from Flathub took
+Lua tests. The account runs at most 20 jobs at once across every workflow,
+5 on macOS (measured 2026-12-14, [CI timing](../tooling/ci-timing.md)): split a
+job only where fewer than 20 run beside it, and shorten the Common lane first,
+which set the whole run's length. Measured 2026-10-23: the Flatpak runtime download from Flathub took
 34 to 45 minutes in three of five runs and under two otherwise, so the
 Flatpak build (now a step of `package-linux`, installed by the `flatpak` install lot) ended the Linux lane; the runtimes are now cached before
 the application is installed and the install step is bounded at 20 minutes.
