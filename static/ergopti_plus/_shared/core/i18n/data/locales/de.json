@@ -4445,6 +4445,7 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "Ergoptia benötigt die Bedienungshilfen-Berechtigung, um die Tastatur zu lesen. Öffnen Sie Ergoptia erneut: Es öffnet Systemeinstellungen > Datenschutz & Sicherheit > Bedienungshilfen und zeigt Schritt für Schritt, wie Sie Ergoptia mit der Taste + hinzufügen und aktivieren.",
 	"startup.curl_missing": "Das curl-Programm von Windows ({1}) fehlt oder kann nicht gelesen werden. Anfragen an die lokale KI werden abgelehnt, bis es wieder vorhanden ist: Reparieren oder aktualisieren Sie Windows; Ergoptia ersetzt es nie.",
+	"startup.former_identity_regrant": "Die App heißt jetzt Ergoptia. macOS behandelt sie als neue App und fragt daher erneut nach Bedienungshilfen und Eingabeüberwachung sowie nach Bildschirmaufnahme oder dem Anmeldeobjekt, falls Sie diese genutzt haben. Erlauben Sie Ergoptia unter Systemeinstellungen > Datenschutz & Sicherheit; die Einträge des alten Namens können entfernt werden.",
 	"startup.curl_title": "curl-Programm von Windows",
 	"startup.curl_too_old": "Das curl-Programm von Windows ({1}) hat Version {2}, Ergoptia benötigt {3} oder neuer. Anfragen an die lokale KI werden abgelehnt, bis Windows aktualisiert ist; Ergoptia ersetzt es nie.",
 	"permission_dialog.window_title": "Berechtigung erforderlich",

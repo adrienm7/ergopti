@@ -4445,6 +4445,7 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "Ergoptia가 키보드를 읽으려면 손쉬운 사용 권한이 필요합니다. Ergoptia를 다시 열면 시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용이 열리고, + 버튼으로 Ergoptia를 추가해 켜는 방법이 단계별로 표시됩니다.",
 	"startup.curl_missing": "Windows의 curl 프로그램({1})이 없거나 읽을 수 없습니다. 복구될 때까지 로컬 AI 요청이 거부됩니다. Windows를 복구하거나 업데이트하십시오. Ergoptia는 이를 대체하지 않습니다.",
+	"startup.former_identity_regrant": "앱 이름이 이제 Ergoptia입니다. macOS는 이를 새 앱으로 취급하므로 손쉬운 사용과 입력 모니터링, 사용했다면 화면 기록이나 로그인 항목 권한을 다시 요청합니다. 시스템 설정 > 개인정보 보호 및 보안에서 Ergoptia를 허용하세요. 이전 이름의 항목은 삭제해도 됩니다.",
 	"startup.curl_title": "Windows curl 프로그램",
 	"startup.curl_too_old": "Windows의 curl 프로그램({1}) 버전은 {2}이며 Ergoptia에는 {3} 이상이 필요합니다. Windows를 업데이트할 때까지 로컬 AI 요청이 거부됩니다. Ergoptia는 이를 대체하지 않습니다.",
 	"permission_dialog.window_title": "권한 필요",

@@ -4445,6 +4445,7 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "Ergoptia behöver behörigheten Hjälpmedel för att läsa tangentbordet. Öppna Ergoptia igen: det öppnar Systeminställningar > Integritet och säkerhet > Hjälpmedel och visar steg för steg hur du lägger till Ergoptia med knappen + och slår på det.",
 	"startup.curl_missing": "Windows curl-program ({1}) saknas eller kan inte läsas. Förfrågningar till lokal AI nekas tills det är tillbaka: reparera eller uppdatera Windows; Ergoptia ersätter det aldrig.",
+	"startup.former_identity_regrant": "Appen heter nu Ergoptia. macOS behandlar den som en ny app och frågar därför igen om Hjälpmedel och Indataövervakning, samt Skärminspelning eller inloggningsobjektet om du använde dem. Tillåt Ergoptia i Systeminställningar > Integritet och säkerhet; posterna med det gamla namnet kan tas bort.",
 	"startup.curl_title": "Windows-programmet curl",
 	"startup.curl_too_old": "Windows curl-program ({1}) har version {2}, och Ergoptia behöver {3} eller senare. Förfrågningar till lokal AI nekas tills Windows är uppdaterat; Ergoptia ersätter det aldrig.",
 	"permission_dialog.window_title": "Behörighet krävs",

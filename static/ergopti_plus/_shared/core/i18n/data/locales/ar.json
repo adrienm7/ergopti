@@ -4445,6 +4445,7 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "يحتاج Ergoptia إلى إذن تسهيلات الاستخدام لقراءة لوحة المفاتيح. افتح Ergoptia مرة أخرى: سيفتح إعدادات النظام > الخصوصية والأمن > تسهيلات الاستخدام ويعرض خطوة بخطوة كيفية إضافة Ergoptia بالزر + ثم تفعيله.",
 	"startup.curl_missing": "برنامج curl في Windows ‏({1}) مفقود أو تتعذّر قراءته. تُرفض طلبات الذكاء الاصطناعي المحلي إلى أن يعود: أصلح Windows أو حدّثه؛ لا يستبدله Ergoptia أبدًا.",
+	"startup.former_identity_regrant": "أصبح اسم التطبيق الآن Ergoptia. يعامله macOS كتطبيق جديد، لذا يطلب مجددًا إذن تسهيلات الاستخدام ومراقبة الإدخال، وكذلك تسجيل الشاشة أو عنصر تسجيل الدخول إن كنت تستخدمهما. اسمح لـ Ergoptia في إعدادات النظام > الخصوصية والأمن؛ ويمكن حذف إدخالات الاسم القديم.",
 	"startup.curl_title": "برنامج curl في Windows",
 	"startup.curl_too_old": "برنامج curl في Windows ‏({1}) بالإصدار {2}، ويحتاج Ergoptia إلى الإصدار {3} أو أحدث. تُرفض طلبات الذكاء الاصطناعي المحلي إلى أن يُحدَّث Windows؛ لا يستبدله Ergoptia أبدًا.",
 	"permission_dialog.window_title": "الإذن مطلوب",

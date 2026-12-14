@@ -4445,6 +4445,7 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "Ergoptia skal have tilladelsen Tilgængelighed for at læse tastaturet. Åbn Ergoptia igen: det åbner Systemindstillinger > Anonymitet og sikkerhed > Tilgængelighed og viser trin for trin, hvordan du tilføjer Ergoptia med knappen + og slår det til.",
 	"startup.curl_missing": "Windows' curl-program ({1}) mangler eller kan ikke læses. Anmodninger til lokal AI afvises, indtil det er tilbage: reparer eller opdater Windows; Ergoptia erstatter det aldrig.",
+	"startup.former_identity_regrant": "Appen hedder nu Ergoptia. macOS behandler den som en ny app og beder derfor igen om Tilgængelighed og Inputovervågning samt Skærmoptagelse eller loginemnet, hvis du brugte dem. Tillad Ergoptia i Systemindstillinger > Anonymitet & sikkerhed; posterne med det gamle navn kan fjernes.",
 	"startup.curl_title": "Windows-programmet curl",
 	"startup.curl_too_old": "Windows' curl-program ({1}) har version {2}, og Ergoptia kræver {3} eller nyere. Anmodninger til lokal AI afvises, indtil Windows er opdateret; Ergoptia erstatter det aldrig.",
 	"permission_dialog.window_title": "Tilladelse påkrævet",

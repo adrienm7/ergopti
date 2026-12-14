@@ -4445,6 +4445,7 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "Ergoptia 需要“辅助功能”权限才能读取键盘。请重新打开 Ergoptia：它会打开“系统设置 > 隐私与安全性 > 辅助功能”，并逐步说明如何用 + 按钮添加 Ergoptia 并将其打开。",
 	"startup.curl_missing": "Windows 的 curl 程序（{1}）缺失或无法读取。在其恢复之前，对本地 AI 的请求都会被拒绝：请修复或更新 Windows；Ergoptia 从不替换它。",
+	"startup.former_identity_regrant": "应用现在名为 Ergoptia。macOS 将其视为新应用，因此会再次请求辅助功能和输入监控权限，若您曾使用，还会请求屏幕录制或登录项。请在系统设置 > 隐私与安全性中允许 Ergoptia；旧名称的条目可以删除。",
 	"startup.curl_title": "Windows 的 curl 程序",
 	"startup.curl_too_old": "Windows 的 curl 程序（{1}）版本为 {2}，而 Ergoptia 需要 {3} 或更高版本。在 Windows 更新之前，对本地 AI 的请求都会被拒绝；Ergoptia 从不替换它。",
 	"permission_dialog.window_title": "需要权限",
