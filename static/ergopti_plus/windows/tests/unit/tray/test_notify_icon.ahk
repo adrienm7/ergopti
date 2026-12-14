@@ -5,9 +5,9 @@
 ; DESCRIPTION:
 ; The WPM readout's notification icon (tray/adapters/notify_icon.ahk) against the
 ; real shell and real GDI+: a painted number yields a usable icon handle at the
-; shell's small-icon size, and an icon added beside the script window is
-; reported by the shell until it is deleted, then can be added again, as after
-; an Explorer restart.
+; shell's small-icon size, and the native worker adds the icon beside the script
+; window, updates and hides it, counts what Explorer refuses and deletes it on
+; stop. Its behaviour against a slow Explorer is tray_icon_worker_test.c.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -66,30 +66,54 @@ _NIT_PaintsAtTheSmallIconSize() {
 Test("notify icon: a painted number yields an icon at the small-icon size (wpm-tray-readout)",
 	_NIT_PaintsAtTheSmallIconSize)
 
-_NIT_AddDeleteReAdd() {
-	global _NIT_ICON_ID
-	_NIT_StartGdip()
-	Size := SysGet(49)
-	HIcon := NotifyIcon_PaintNumber(Size, "42", 0xFF333344, 0xFFFFFF, Round(Size / 2), 1, 1, 2, 0.75)
-	try {
-		AssertFalse(_NIT_ShellHasIcon(_NIT_ICON_ID), "control: no icon before the add")
-		AssertTrue(NotifyIcon_Publish(A_ScriptHwnd, _NIT_ICON_ID, HIcon, "42 WPM", false, true), "the shell accepts the add")
-		AssertTrue(_NIT_ShellHasIcon(_NIT_ICON_ID), "the shell reports the added icon")
-		AssertTrue(NotifyIcon_Publish(A_ScriptHwnd, _NIT_ICON_ID, HIcon, "43 WPM", false), "an update modifies it in place")
-		AssertTrue(NotifyIcon_SetHidden(A_ScriptHwnd, _NIT_ICON_ID, true), "the icon can be hidden")
-		AssertTrue(NotifyIcon_SetHidden(A_ScriptHwnd, _NIT_ICON_ID, false), "and shown again")
-		AssertTrue(NotifyIcon_Delete(A_ScriptHwnd, _NIT_ICON_ID), "the shell accepts the delete")
-		AssertFalse(_NIT_ShellHasIcon(_NIT_ICON_ID), "a deleted icon is gone")
-		AssertFalse(NotifyIcon_Publish(A_ScriptHwnd, _NIT_ICON_ID, HIcon, "42 WPM", false), "a modify cannot resurrect it")
-		AssertTrue(NotifyIcon_Publish(A_ScriptHwnd, _NIT_ICON_ID, HIcon, "42 WPM", false, true),
-			"a fresh add works, as after TaskbarCreated")
-	} finally {
-		NotifyIcon_Delete(A_ScriptHwnd, _NIT_ICON_ID)
-		NotifyIcon_DestroyIcon(HIcon)
+; Waits until the worker has settled Count requests, published or refused.
+_NIT_WaitSettled(Count) {
+	Deadline := A_TickCount + 5000
+	loop {
+		Stats := NotifyIcon_WorkerStats()
+		if Stats.published + Stats.superseded + Stats.failures >= Count
+			return Stats
+		AssertTrue(A_TickCount < Deadline, "the worker settles " . Count . " request(s) within 5 s")
+		Sleep(10)
 	}
 }
-Test("notify icon: add, update, hide, delete and re-add against the real shell (wpm-tray-readout)",
-	_NIT_AddDeleteReAdd)
+
+_NIT_PaintTestIcon(Text) {
+	Size := SysGet(49)
+	return NotifyIcon_PaintNumber(Size, Text, 0xFF333344, 0xFFFFFF, Round(Size / 2), 1, 1, 2, 0.75)
+}
+
+_NIT_WorkerAddsHidesAndReAdds() {
+	global _NIT_ICON_ID
+	_NIT_StartGdip()
+	AssertFalse(_NIT_ShellHasIcon(_NIT_ICON_ID), "control: no icon before the add")
+	AssertEqual(NOTIFY_ICON_WORKER_OK, NotifyIcon_WorkerStart(A_ScriptHwnd, _NIT_ICON_ID), "the worker starts")
+	try {
+		AssertEqual(NOTIFY_ICON_WORKER_ALREADY_STARTED, NotifyIcon_WorkerStart(A_ScriptHwnd, _NIT_ICON_ID),
+			"one worker per process")
+		AssertTrue(NotifyIcon_WorkerShow(_NIT_PaintTestIcon("42"), "42 WPM"), "the worker takes the frame")
+		Stats := _NIT_WaitSettled(1)
+		AssertEqual(0, Stats.failures, "the shell accepts the add")
+		AssertTrue(_NIT_ShellHasIcon(_NIT_ICON_ID), "the shell reports the added icon")
+		AssertTrue(NotifyIcon_WorkerShow(_NIT_PaintTestIcon("43"), "43 WPM"), "an update is handed over")
+		AssertTrue(NotifyIcon_WorkerHide(), "the icon can be hidden")
+		Stats := _NIT_WaitSettled(3)
+		AssertEqual(0, Stats.failures, "the shell accepts the update and the hide")
+		; As after TaskbarCreated: Explorer forgot the icon, the next frame adds it.
+		AssertTrue(NotifyIcon_WorkerReset(), "the worker takes the Explorer restart")
+		AssertTrue(NotifyIcon_WorkerShow(_NIT_PaintTestIcon("44"), "44 WPM"), "a frame after the restart")
+		Stats := _NIT_WaitSettled(4)
+		; The icon still exists here, so the shell refuses the second NIM_ADD:
+		; the counter is what tells the readout to paint again.
+		AssertEqual(1, Stats.failures, "a re-add of a live icon is refused and counted")
+	} finally {
+		AssertEqual(NOTIFY_ICON_WORKER_OK, NotifyIcon_WorkerStop(5000), "the worker stops")
+	}
+	AssertFalse(_NIT_ShellHasIcon(_NIT_ICON_ID), "a stopped worker leaves no icon")
+	AssertFalse(NotifyIcon_WorkerShow(1, "x"), "a stopped worker refuses frames, the caller keeps the icon")
+}
+Test("notify icon: the worker adds, updates, hides, re-adds and deletes against the real shell (wpm-tray-readout)",
+	_NIT_WorkerAddsHidesAndReAdds)
 
 ; The white ink of a number painted with the canon's geometry at Size, drawn
 ; on the fill's own colour so only the digits count.

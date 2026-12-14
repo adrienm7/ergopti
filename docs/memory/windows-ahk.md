@@ -1829,6 +1829,16 @@ extra right and bottom pixel, hence the `W + 1, H + 1` in the region owner.
 Derive both surfaces from `_TooltipSurfaceGeometry`. The headless test harness
 never loads the TOML corner radius, so tests that need arcs set it themselves.
 
+### project-shell-notify-icon-runs-on-the-native-worker
+
+Shell_NotifyIconW waits for Explorer; on the script thread one WPM readout tick
+held the keyboard hook 1277 ms. The readout's icon is published only by the
+worker thread in `ergopti_nav_owner.dll` (`tray_icon_worker.c`): the script
+paints the HICON and hands it over, one pending slot keeps the newest frame, and
+refusals come back as counters the next tick reads. `tray_icon_worker_test.c`
+proves a 300 ms Explorer never delays the caller. Action: any other
+notification-area call goes through that worker, never a direct DllCall.
+
 ### project-windows-native-dll-has-one-generator
 
 The hardened x64 native DLL and its manifest change together and only through

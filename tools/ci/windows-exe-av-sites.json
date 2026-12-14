@@ -354,6 +354,10 @@
 				"reason": "The WPM overlay loads GDI+ to draw.",
 				"sites": ["LoadModule", "_WPMGdipAcquire"]
 			},
+			"tray/adapters/notify_icon.ahk": {
+				"reason": "The WPM readout loads the driver's own native DLL, whose worker thread publishes the notification icon off the input path.",
+				"sites": ["_NotifyIcon_WorkerExport"]
+			},
 			"vendor/UIA.ahk": {
 				"reason": "The vendored UI Automation library loads UIAutomationCore, OLE Automation and OLE.",
 				"sites": ["__New", "BSTR", "__New #2"]

@@ -62,6 +62,16 @@ const HOOK_ORDER = [
 	'ErgoptiNav_QueryKeyPress',
 	'ErgoptiNav_GetKeyLedgerHealth'
 ];
+// The notification icon worker shares the DLL but not the navigation loader:
+// tray/adapters/notify_icon.ahk resolves these itself.
+const TRAY_ICON = [
+	'ErgoptiTrayIcon_Start',
+	'ErgoptiTrayIcon_Show',
+	'ErgoptiTrayIcon_Hide',
+	'ErgoptiTrayIcon_Reset',
+	'ErgoptiTrayIcon_Stop',
+	'ErgoptiTrayIcon_GetStats'
+];
 const OWNED_CAPTURE = [
 	'ErgoptiNav_BeginTerminalCaptureOwned',
 	'ErgoptiNav_GetTerminalCaptureOwned',
@@ -339,7 +349,14 @@ function check(source) {
 	const exports = [...source.def.matchAll(/^\s*(Ergopti\w+)\s*$/gm)].map((match) => match[1]);
 	assert.deepEqual(
 		exports.sort(),
-		[...EXISTING, ...DIAGNOSTIC, ...SERIALIZATION, ...OWNED_CAPTURE, ...HOOK_ORDER].sort(),
+		[
+			...EXISTING,
+			...DIAGNOSTIC,
+			...SERIALIZATION,
+			...OWNED_CAPTURE,
+			...HOOK_ORDER,
+			...TRAY_ICON
+		].sort(),
 		'The 37 original exports must survive the diagnostic ABI.'
 	);
 	checkSerializationBinding(source);

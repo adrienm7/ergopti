@@ -53,3 +53,9 @@ EXPORTS
 	ErgoptiNav_QueryKeyPress
 	ErgoptiNav_GetKeyLedgerHealth
 	ErgoptiNav_TestDispatch
+	ErgoptiTrayIcon_Start
+	ErgoptiTrayIcon_Show
+	ErgoptiTrayIcon_Hide
+	ErgoptiTrayIcon_Reset
+	ErgoptiTrayIcon_Stop
+	ErgoptiTrayIcon_GetStats

@@ -22,6 +22,9 @@
 ;    fills while either readout is on; the readout adds no keyboard hook.
 ; 5. Windows decides whether a new icon sits in the visible area or in the
 ;    overflow; the user pins it from Settings > Personalisation > Taskbar.
+; 6. Off the input path: Explorer can take a second to answer, so the native
+;    worker (tray/adapters/notify_icon.ahk) makes every shell call and keeps
+;    only the newest frame; a tick paints and hands over, never waits.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -48,12 +51,16 @@ class WPMTrayReadout {
 	static running := false
 	static use_colors := false
 
-	; Native presentation.
+	; How long stopping waits for Explorer to delete the icon.
+	static STOP_TIMEOUT_MS := 1000
+
+	; Native presentation. The worker owns the published icon handle and
+	; whether Explorer has the icon; _shown is the last request handed to it.
 	static _timer := 0
-	static _added := false
+	static _worker := false
 	static _shown := false
-	static _hicon := 0
 	static _last_key := ""
+	static _failures := 0
 	static _taskbar_message := 0
 }
 
@@ -151,9 +158,34 @@ WPMTrayReadout_Start() {
 		else
 			LoggerWarn("WPMTrayReadout", "TaskbarCreated could not be registered; an Explorer restart drops the readout until the next toggle.")
 	}
+	if !_WPMTrayReadout_StartWorker()
+		return false
 	WPMTrayReadout._timer := TimerEvery(WPMWidgetConst.MENUBAR_TICK_MS / 1000,
 		HotPath_TimerSpan("WPM.TrayReadout", WPMTrayReadout_Tick))
 	LoggerInfo("WPMTrayReadout", "WPM notification-area readout started.")
+	return true
+}
+
+; Starts the native worker, once a stop that timed out on Explorer has ended.
+_WPMTrayReadout_StartWorker() {
+	if WPMTrayReadout._worker
+		return true
+	try {
+		Status := NotifyIcon_WorkerStart(A_ScriptHwnd, WPMTrayReadout.ICON_ID)
+		if Status = NOTIFY_ICON_WORKER_ALREADY_STARTED
+				&& NotifyIcon_WorkerStop(WPMTrayReadout.STOP_TIMEOUT_MS) = NOTIFY_ICON_WORKER_OK
+			Status := NotifyIcon_WorkerStart(A_ScriptHwnd, WPMTrayReadout.ICON_ID)
+		Failures := Status = NOTIFY_ICON_WORKER_OK ? NotifyIcon_WorkerStats().failures : 0
+	} catch as Err {
+		LoggerError("WPMTrayReadout", "The readout worker could not start: {1}.", Err.Message)
+		return false
+	}
+	if Status != NOTIFY_ICON_WORKER_OK {
+		LoggerError("WPMTrayReadout", "The readout worker refused to start (status {1}).", Status)
+		return false
+	}
+	WPMTrayReadout._worker := true
+	WPMTrayReadout._failures := Failures
 	return true
 }
 
@@ -190,19 +222,22 @@ WPMTrayReadout_Shutdown() {
 	return WPMTrayReadout_Stop()
 }
 
+; The worker deletes the icon and releases its handle; a timed-out stop
+; still finishes on the worker once Explorer answers.
 _WPMTrayReadout_Remove() {
-	if WPMTrayReadout._added {
-		if !NotifyIcon_Delete(A_ScriptHwnd, WPMTrayReadout.ICON_ID) {
-			LoggerError("WPMTrayReadout", "The shell refused to remove the readout icon.")
+	if WPMTrayReadout._worker {
+		Status := NotifyIcon_WorkerStop(WPMTrayReadout.STOP_TIMEOUT_MS)
+		if Status = NOTIFY_ICON_WORKER_STOP_TIMEOUT
+			LoggerWarn("WPMTrayReadout", "Explorer did not answer within {1} ms; the readout icon goes once it does.",
+				WPMTrayReadout.STOP_TIMEOUT_MS)
+		else if Status != NOTIFY_ICON_WORKER_OK {
+			LoggerError("WPMTrayReadout", "The readout worker refused to stop (status {1}).", Status)
 			return false
 		}
-		WPMTrayReadout._added := false
+		WPMTrayReadout._worker := false
 	}
 	WPMTrayReadout._shown := false
 	WPMTrayReadout._last_key := ""
-	if !NotifyIcon_DestroyIcon(WPMTrayReadout._hicon)
-		LoggerWarn("WPMTrayReadout", "The previous readout icon handle could not be released.")
-	WPMTrayReadout._hicon := 0
 	return true
 }
 
@@ -212,7 +247,7 @@ _WPMTrayReadout_Remove() {
 WPMTrayReadout_HideForPause() {
 	if !WPMTrayReadout._shown
 		return true
-	if !NotifyIcon_SetHidden(A_ScriptHwnd, WPMTrayReadout.ICON_ID, true)
+	if !NotifyIcon_WorkerHide()
 		return false
 	WPMTrayReadout._shown := false
 	WPMTrayReadout._last_key := ""
@@ -222,7 +257,8 @@ WPMTrayReadout_HideForPause() {
 ; Explorer rebuilt the notification area without our icon: add it again on
 ; the next frame.
 _WPMTrayReadout_OnTaskbarCreated(*) {
-	WPMTrayReadout._added := false
+	if WPMTrayReadout._worker && !NotifyIcon_WorkerReset()
+		LoggerError("WPMTrayReadout", "The readout worker refused the Explorer restart.")
 	WPMTrayReadout._shown := false
 	WPMTrayReadout._last_key := ""
 }
@@ -254,13 +290,22 @@ WPMTrayReadout_Frame() {
 
 ; The refresh: hides the icon while nothing is typed, the driver is paused or
 ; metrics are off, and repaints it only when the number or colour changed.
+; Explorer's answers arrive later as worker counters: a refused frame is
+; painted again on this tick.
 WPMTrayReadout_Tick() {
-	if !WPMTrayReadout.running
+	if !WPMTrayReadout.running || !WPMTrayReadout._worker
 		return
+	Stats := NotifyIcon_WorkerStats()
+	if Stats.failures != WPMTrayReadout._failures {
+		LoggerWarn("WPMTrayReadout", "Explorer refused {1} readout update(s) (Win32 {2}); repainting.",
+			Stats.failures - WPMTrayReadout._failures, Stats.lastOsError)
+		WPMTrayReadout._failures := Stats.failures
+		WPMTrayReadout._last_key := ""
+	}
 	Frame := (A_IsSuspended || !MetricsShortcuts.enabled) ? Map("visible", false) : WPMTrayReadout_Frame()
 	if !Frame["visible"] {
 		if WPMTrayReadout._shown {
-			if !NotifyIcon_SetHidden(A_ScriptHwnd, WPMTrayReadout.ICON_ID, true)
+			if !NotifyIcon_WorkerHide()
 				return
 			WPMTrayReadout._shown := false
 		}
@@ -284,16 +329,12 @@ WPMTrayReadout_Tick() {
 		return
 	}
 	Tip := Frame["number"] . " " . t("menu.metrics.wpm_unit")
-	if !NotifyIcon_Publish(A_ScriptHwnd, WPMTrayReadout.ICON_ID, HIcon, Tip, false, !WPMTrayReadout._added) {
-		NotifyIcon_DestroyIcon(HIcon)
-		; A refused NIM_ADD may mean Explorer is not up yet; a later tick retries.
+	if !NotifyIcon_WorkerShow(HIcon, Tip) {
+		LoggerError("WPMTrayReadout", "The readout worker is not running; the frame is dropped.")
+		if !NotifyIcon_DestroyIcon(HIcon)
+			LoggerWarn("WPMTrayReadout", "The dropped readout icon handle could not be released.")
 		return
 	}
-	Previous := WPMTrayReadout._hicon
-	WPMTrayReadout._hicon := HIcon
-	WPMTrayReadout._added := true
 	WPMTrayReadout._shown := true
 	WPMTrayReadout._last_key := Key
-	if !NotifyIcon_DestroyIcon(Previous)
-		LoggerWarn("WPMTrayReadout", "The previous readout icon handle could not be released.")
 }

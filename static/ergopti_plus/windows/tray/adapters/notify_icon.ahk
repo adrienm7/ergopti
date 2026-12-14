@@ -15,26 +15,23 @@
 ;    click; the Metrics menu is where it is switched off.
 ; 3. Shown and hidden through NIS_HIDDEN once added, so the icon keeps its place
 ;    in the notification area instead of being re-added on every burst.
-; 4. Explorer forgets every icon when it restarts and broadcasts the
+; 4. Shell_NotifyIconW waits for Explorer, so a worker thread in the driver's
+;    native DLL (platform/native/tray_icon_worker.c) makes every call; the
+;    script hands it the newest frame and never waits.
+; 5. Explorer forgets every icon when it restarts and broadcasts the
 ;    registered "TaskbarCreated" message; the owner re-adds its icon on it.
-; 5. The painter needs GDI+ already started by its caller (the WPM widget owns
-;    the process-lifetime token) and returns an HICON the caller destroys once
-;    the shell has taken a newer one.
+; 6. The painter needs GDI+ already started by its caller (the WPM widget owns
+;    the process-lifetime token) and returns an HICON the caller owns until
+;    the worker accepts it.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
-; Shell_NotifyIconW messages, flags and states.
-global NOTIFY_ICON_NIM_ADD := 0
-global NOTIFY_ICON_NIM_MODIFY := 1
-global NOTIFY_ICON_NIM_DELETE := 2
-global NOTIFY_ICON_NIF_ICON := 0x2
-global NOTIFY_ICON_NIF_TIP := 0x4
-global NOTIFY_ICON_NIF_STATE := 0x8
-global NOTIFY_ICON_NIF_SHOWTIP := 0x80
-global NOTIFY_ICON_NIS_HIDDEN := 0x1
-; szTip holds 128 UTF-16 units, terminator included.
-global NOTIFY_ICON_TIP_CHARS := 127
+; ErgoptiTrayIcon_* statuses (platform/native/tray_icon_worker.h).
+global NOTIFY_ICON_WORKER_OK := 1
+global NOTIFY_ICON_WORKER_ALREADY_STARTED := -3
+global NOTIFY_ICON_WORKER_STOP_TIMEOUT := -5
+global NOTIFY_ICON_WORKER_EXPORTS := ["Start", "Show", "Hide", "Reset", "Stop", "GetStats"]
 
 
 
@@ -52,53 +49,76 @@ NotifyIcon_TaskbarCreatedMessage() {
 	return DllCall("User32\RegisterWindowMessageW", "Str", "TaskbarCreated", "UInt")
 }
 
-; Builds a NOTIFYICONDATAW for (Hwnd, Id). Offsets follow the documented
-; layout for both pointer sizes: hIcon is pointer-aligned after four 32-bit
-; fields, szTip follows it, dwState and dwStateMask follow the 128-unit tip.
-_NotifyIcon_Data(Hwnd, Id, Flags) {
-	IconAt := A_PtrSize = 8 ? 32 : 20
-	TipAt := IconAt + A_PtrSize
-	Data := Buffer(A_PtrSize = 8 ? 976 : 956, 0)
-	NumPut("UInt", Data.Size, Data, 0)
-	NumPut("Ptr", Hwnd, Data, A_PtrSize = 8 ? 8 : 4)
-	NumPut("UInt", Id, Data, A_PtrSize = 8 ? 16 : 8)
-	NumPut("UInt", Flags, Data, A_PtrSize = 8 ? 20 : 12)
-	return {Data: Data, IconAt: IconAt, TipAt: TipAt, StateAt: TipAt + 256}
+; The worker's entry points in the driver's native DLL, resolved once. The DLL
+; stays loaded for the process lifetime: the worker thread runs its code.
+; @param Name {String} One of NOTIFY_ICON_WORKER_EXPORTS.
+; @returns {Integer} The export's address.
+; @throws {OSError|Error} When the DLL or one of its exports is missing.
+_NotifyIcon_WorkerExport(Name) {
+	global _VendorDir
+	static Exports := 0
+	if !Exports {
+		Module := DllCall("Kernel32\LoadLibraryW", "Str", _VendorDir . "\ergopti_nav_owner.dll", "Ptr")
+		if !Module
+			throw OSError(A_LastError, -1, "The notification icon worker DLL could not be loaded")
+		Found := Map()
+		for Export in NOTIFY_ICON_WORKER_EXPORTS {
+			Address := DllCall("Kernel32\GetProcAddress", "Ptr", Module, "AStr", "ErgoptiTrayIcon_" . Export, "Ptr")
+			if !Address
+				throw Error("The native DLL lacks ErgoptiTrayIcon_" . Export)
+			Found[Export] := Address
+		}
+		Exports := Found
+	}
+	return Exports[Name]
 }
 
-; Adds or updates the icon with its image, tooltip and visibility.
-; @param Hwnd {Integer} Owner window (the script's hidden main window).
-; @param Id {Integer} The icon's id beside that window.
-; @param HIcon {Integer} Icon handle; the shell copies it.
-; @param Tip {String} Hover text, cut to the shell's limit.
-; @param Hidden {Boolean} Whether the icon is hidden.
-; @param Add {Boolean} True for the first publication (or after Explorer restarts).
-; @returns {Boolean} Whether the shell accepted the call.
-NotifyIcon_Publish(Hwnd, Id, HIcon, Tip, Hidden, Add := false) {
-	Spec := _NotifyIcon_Data(Hwnd, Id, NOTIFY_ICON_NIF_ICON | NOTIFY_ICON_NIF_TIP
-		| NOTIFY_ICON_NIF_STATE | NOTIFY_ICON_NIF_SHOWTIP)
-	NumPut("Ptr", HIcon, Spec.Data, Spec.IconAt)
-	StrPut(SubStr(Tip, 1, NOTIFY_ICON_TIP_CHARS), Spec.Data.Ptr + Spec.TipAt, NOTIFY_ICON_TIP_CHARS + 1, "UTF-16")
-	NumPut("UInt", Hidden ? NOTIFY_ICON_NIS_HIDDEN : 0, Spec.Data, Spec.StateAt)
-	NumPut("UInt", NOTIFY_ICON_NIS_HIDDEN, Spec.Data, Spec.StateAt + 4)
-	return DllCall("Shell32\Shell_NotifyIconW", "UInt", Add ? NOTIFY_ICON_NIM_ADD : NOTIFY_ICON_NIM_MODIFY,
-		"Ptr", Spec.Data, "Int") != 0
+; Starts the thread that talks to Explorer for icon Id beside Hwnd.
+; Shell_NotifyIconW waits for Explorer (one readout tick took 1277 ms on the
+; script thread, stalling the keyboard hook): only the worker calls it.
+; @returns {Integer} An ErgoptiTrayIcon status, NOTIFY_ICON_WORKER_OK on success.
+NotifyIcon_WorkerStart(Hwnd, Id) {
+	return DllCall(_NotifyIcon_WorkerExport("Start"), "Ptr", Hwnd, "UInt", Id, "Int")
 }
 
-; Hides or shows the icon without touching its image.
-; @returns {Boolean} Whether the shell accepted the call.
-NotifyIcon_SetHidden(Hwnd, Id, Hidden) {
-	Spec := _NotifyIcon_Data(Hwnd, Id, NOTIFY_ICON_NIF_STATE)
-	NumPut("UInt", Hidden ? NOTIFY_ICON_NIS_HIDDEN : 0, Spec.Data, Spec.StateAt)
-	NumPut("UInt", NOTIFY_ICON_NIS_HIDDEN, Spec.Data, Spec.StateAt + 4)
-	return DllCall("Shell32\Shell_NotifyIconW", "UInt", NOTIFY_ICON_NIM_MODIFY, "Ptr", Spec.Data, "Int") != 0
+; Hands the worker the image and tip to show; returns without waiting. Only the
+; newest request is published, so a slow Explorer drops intermediate frames.
+; @param HIcon {Integer} On success the worker owns and releases it.
+; @param Tip {String} Hover text; the shell keeps 127 characters.
+; @returns {Boolean} False when the worker is not running: the caller keeps HIcon.
+NotifyIcon_WorkerShow(HIcon, Tip) {
+	return DllCall(_NotifyIcon_WorkerExport("Show"), "Ptr", HIcon, "WStr", Tip, "Int") = NOTIFY_ICON_WORKER_OK
 }
 
-; Removes the icon from the notification area.
-; @returns {Boolean} Whether the shell accepted the call.
-NotifyIcon_Delete(Hwnd, Id) {
-	Spec := _NotifyIcon_Data(Hwnd, Id, 0)
-	return DllCall("Shell32\Shell_NotifyIconW", "UInt", NOTIFY_ICON_NIM_DELETE, "Ptr", Spec.Data, "Int") != 0
+; Asks the worker to hide the icon, which keeps its place; returns without waiting.
+; @returns {Boolean} False when the worker is not running.
+NotifyIcon_WorkerHide() {
+	return DllCall(_NotifyIcon_WorkerExport("Hide"), "Int") = NOTIFY_ICON_WORKER_OK
+}
+
+; Explorer forgot every icon (TaskbarCreated): the next show adds it again.
+; @returns {Boolean} False when the worker is not running.
+NotifyIcon_WorkerReset() {
+	return DllCall(_NotifyIcon_WorkerExport("Reset"), "Int") = NOTIFY_ICON_WORKER_OK
+}
+
+; Deletes the icon and ends the worker, waiting at most TimeoutMs for Explorer.
+; @returns {Integer} NOTIFY_ICON_WORKER_OK, or NOTIFY_ICON_WORKER_STOP_TIMEOUT when
+;   the worker still waits for Explorer (it finishes on its own; a later stop waits again).
+NotifyIcon_WorkerStop(TimeoutMs) {
+	return DllCall(_NotifyIcon_WorkerExport("Stop"), "UInt", TimeoutMs, "Int")
+}
+
+; The worker's counters: what Explorer refused cannot be returned to a caller
+; that never waits, so the caller compares these between frames.
+; @returns {Object} { published, superseded, failures, lastOsError }
+NotifyIcon_WorkerStats() {
+	Stats := Buffer(16, 0)
+	Status := DllCall(_NotifyIcon_WorkerExport("GetStats"), "Ptr", Stats, "Int")
+	if Status != NOTIFY_ICON_WORKER_OK
+		throw Error("The notification icon worker refused its counters", -1, Status)
+	return { published: NumGet(Stats, 0, "UInt"), superseded: NumGet(Stats, 4, "UInt"),
+		failures: NumGet(Stats, 8, "UInt"), lastOsError: NumGet(Stats, 12, "UInt") }
 }
 
 ; Releases an icon handle the shell no longer shows.
