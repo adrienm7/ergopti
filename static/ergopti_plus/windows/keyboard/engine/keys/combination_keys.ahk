@@ -38,6 +38,10 @@
 ; ===================================
 ; ===================================
 
+; Whether the static pair hotkeys below exist: KeyCombinationSyncHotkeys
+; switches them, by the criterion text, only where they do.
+KeyCombinationHotkeysDeclared() => true
+
 ; Cold until Features is published after Bundle_Init: no pair exists before it,
 ; and a key pressed during the extraction must not reach the chord owners.
 #HotIf IsSet(Features) && KeyCombinationOwnsHotkey()

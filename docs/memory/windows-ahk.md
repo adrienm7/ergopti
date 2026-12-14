@@ -1501,7 +1501,11 @@ the driver: p90 0.2 ms without the variant, 7 ms and spikes to 65 ms with it).
 A disabled variant costs nothing, and a global `~*` variant never waits.
 Action: a mouse hotkey under a criterion is registered Off and turned On only
 while its state holds (`NavLayerSyncPointerRows`); measure a mouse-path change
-with a hook installed after the driver that times `CallNextHookEx`.
+with a hook installed after the driver that times `CallNextHookEx`. The same
+holds for typing keys: the key-combination pair hotkeys sat enabled on Space,
+Tab, Enter and Backspace for pairs that end on LAlt and CapsLock, and are now
+switched per key by `KeyCombinationSyncHotkeys` (a static `#HotIf` variant is
+selected with `HotIf` and its exact criterion text).
 
 ### project-ahk-altgr-ralt-needs-sendevent-on-fake-lctrl-layouts
 

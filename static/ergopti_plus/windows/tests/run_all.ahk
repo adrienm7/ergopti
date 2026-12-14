@@ -1181,6 +1181,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk
 #Include unit/keyboard/engine/key_combinations/test_chord_policy.ahk
 #Include unit/keyboard/engine/key_combinations/test_chord_engine.ahk
+#Include unit/keyboard/engine/key_combinations/test_pair_hotkeys_sync.ahk
 #Include unit/gestures/engine/test_cycle_candidates.ahk
 #Include unit/gestures/engine/test_foreground_order_pause.ahk
 #Include unit/gestures/engine/test_recommended_actions.ahk
