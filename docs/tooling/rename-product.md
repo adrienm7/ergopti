@@ -44,16 +44,20 @@ It commits nothing.
 
 ## Ratchet
 
-`tools/test/test-product-name-literals.cjs` counts, per file and kind, every
-current and former spelling of the application name (« Ergopti+ »,
-`ErgoptiPlus`, `ergoptiplus`, `ergopti-plus`, `ergopti_plus`,
+`tools/test/test-product-name-literals.cjs` counts, per file and product family
+(`app`, `reverse_dns`, `lab`), every current and former spelling of the
+application name (« Ergoptia », `ergoptia`, `ERGOPTIA` and the former
+« Ergopti+ », `ErgoptiPlus`, `ergoptiplus`, `ergopti-plus`, `ergopti_plus`,
 `ERGOPTI_PLUS`), the reverse-DNS root and the Lab's display name, against
 `tools/lint/product-name-literal-baseline.json`. A count may only go down;
 after removing literals, run it with `--shrink` and commit the lower baseline
-in the same commit. The bare « Ergopti » is also the brand and the layout, so
+in the same commit. A rename that changes the current names rebuilds the
+baseline once (`--init` after deleting it), since the counted spellings change. The bare « Ergopti » is also the brand and the layout, so
 it is not counted; « Ergopti+ » still names both the application and the
 layout variant until rename phase 0b tells them apart.
 
-Replacing one spelling with another of the same kind in a file (an old
-display name with the new one) keeps the count; adding a new literal fails
+A hit followed by a lowercase letter is a longer word (`ergoptialtgr`), not a
+spelling. Replacing one spelling with another of the same family in a file
+(`ErgoptiPlus.exe` with `Ergoptia.exe`) keeps the count, even when a rename
+gives several fields one literal; adding a new literal fails
 the gate: derive it from the manifest instead.

@@ -20,15 +20,15 @@
 		},
 		"app": {
 			"current": {
-				"display": "Ergopti+",
-				"slug": "ergoptiplus",
-				"file_stem": "ErgoptiPlus",
-				"asset_stem": "ErgoptiPlus",
-				"tarball_stem": "ergopti-plus",
-				"cask": "ergoptiplus",
-				"route": "ergopti-plus",
-				"folder": "ergopti_plus",
-				"env_prefix": "ERGOPTI_PLUS"
+				"display": "Ergoptia",
+				"slug": "ergoptia",
+				"file_stem": "Ergoptia",
+				"asset_stem": "Ergoptia",
+				"tarball_stem": "ergoptia",
+				"cask": "ergoptia",
+				"route": "ergoptia",
+				"folder": "ergoptia",
+				"env_prefix": "ERGOPTIA"
 			},
 			"target": {
 				"display": "Ergoptia",
@@ -41,7 +41,19 @@
 				"folder": "ergoptia",
 				"env_prefix": "ERGOPTIA"
 			},
-			"former": []
+			"former": [
+				{
+					"display": "Ergopti+",
+					"slug": "ergoptiplus",
+					"file_stem": "ErgoptiPlus",
+					"asset_stem": "ErgoptiPlus",
+					"tarball_stem": "ergopti-plus",
+					"cask": "ergoptiplus",
+					"route": "ergopti-plus",
+					"folder": "ergopti_plus",
+					"env_prefix": "ERGOPTI_PLUS"
+				}
+			]
 		},
 		"lab": {
 			"current": {

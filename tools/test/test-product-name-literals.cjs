@@ -35,14 +35,20 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Builds the counter for a list of spellings: one alternation, longest first,
- * so « com.ergoptiplus » is one reverse-DNS hit and not also a slug hit.
+ * so « com.ergoptiplus » is one reverse-DNS hit and not also a slug hit. A hit
+ * counts under its product family (app, reverse_dns, lab), not its field: a
+ * rename can give several fields one literal (« Ergoptia » is both the display
+ * name and the file stem), and replacing ErgoptiPlus by Ergoptia must keep the
+ * count instead of moving it to another kind.
  * @param {{kind: string, literal: string}[]} spellings
  * @returns {(rel: string, text: string) => Record<string, number>}
  */
 function makeCounter(spellings) {
 	const sorted = [...spellings].sort((a, b) => b.literal.length - a.literal.length);
-	const kindOf = new Map(sorted.map((s) => [s.literal, s.kind]));
-	const re = new RegExp(sorted.map((s) => esc(s.literal)).join('|'), 'g');
+	const kindOf = new Map(sorted.map((s) => [s.literal, s.kind.split('.')[0]]));
+	// A lowercase letter right after a hit means a longer word (« ergoptialtgr »
+	// is the AltGr emulation key, not the slug « ergoptia »).
+	const re = new RegExp(`(?:${sorted.map((s) => esc(s.literal)).join('|')})(?![a-z])`, 'g');
 	return (_rel, text) => {
 		const counts = {};
 		for (const m of text.matchAll(re)) {
@@ -65,14 +71,17 @@ function selfTest() {
 		`label = "${products.manifest.products.lab.current.display}"`
 	].join('\n');
 	const counts = count('tools/zz/planted.cjs', planted);
-	assert.deepEqual(
-		counts,
-		{ 'app.display': 1, 'app.file_stem': 1, reverse_dns: 1, 'app.slug': 1, 'lab.display': 1 },
-		JSON.stringify(counts)
-	);
-	assert.equal(compare({ 'tools/zz/planted.cjs': counts }, {}).rises.length, 5);
+	assert.deepEqual(counts, { app: 3, reverse_dns: 1, lab: 1 }, JSON.stringify(counts));
+	assert.equal(compare({ 'tools/zz/planted.cjs': counts }, {}).rises.length, 3);
+	// A former spelling replaced by the current one keeps the family count.
+	const former = products.manifest.products.app.former[0];
+	if (former)
+		assert.deepEqual(
+			count('x.cjs', `${former.file_stem}.exe`),
+			count('x.cjs', `${app.file_stem}.exe`)
+		);
 	// The brand and the layout alone are not spellings.
-	assert.deepEqual(count('x.md', 'Ergopti, the layout; ergopti.fr'), {});
+	assert.deepEqual(count('x.md', 'Ergopti, the layout; ergopti.fr; layout.ergoptialtgr'), {});
 }
 
 if (require.main === module)
