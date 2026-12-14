@@ -1,10 +1,8 @@
 # static/ergopti_plus/windows/vendor/ergopti_uninstall.ps1
 #
-# Removes only the confirmed portable executable, and the confirmed twin exe
-# beside it (the full one and ErgoptiPlus_ai_off.exe, the driver without its AI
-# runtime, ship together), after terminal authorization and the exact inherited
-# parent handle have both completed. Personal data and the shared runtime cache
-# are retained; no installation directory is removed.
+# Removes only the confirmed portable executable, after terminal authorization
+# and the exact inherited parent handle have both completed. Personal data and
+# the shared runtime cache are retained; no installation directory is removed.
 
 param(
 	[switch]$LibraryOnly,
@@ -13,8 +11,6 @@ param(
 	[string]$CommitName,
 	[string]$Executable,
 	[string]$ExpectedHash,
-	[string]$TwinExecutable,
-	[string]$TwinExpectedHash,
 	[string]$FailureTitle,
 	[string]$FailureText
 )
@@ -155,28 +151,6 @@ function Invoke-ErgoptiRemoval {
 	return $true
 }
 
-# The running exe, then its twin. The twin is checked before authorization, so a
-# changed twin refuses the whole removal before anything is recycled; it is not
-# running (one driver runs at a time), so it needs no exit of its own.
-function Invoke-ErgoptiPairRemoval {
-	param([string]$Path, [string]$Hash, [string]$TwinPath, [string]$TwinHash, [scriptblock]$Authorize,
-		[scriptblock]$WaitOwner, [scriptblock]$Recycle, [scriptblock]$Unregister = {}, [scriptblock]$Locate = {
-			param($Item, $Identity)
-			Find-ErgoptiRecycledIdentity (Get-ErgoptiRecycleBinFolder $Item) $Identity })
-	$hasTwin = -not [string]::IsNullOrEmpty($TwinPath)
-	if ($hasTwin) {
-		if ([IO.Path]::GetFullPath($TwinPath) -eq [IO.Path]::GetFullPath($Path)) {
-			throw 'The twin executable is the running executable.'
-		}
-		Assert-ErgoptiRemovalTarget $TwinPath $TwinHash
-	}
-	if (-not (Invoke-ErgoptiRemoval $Path $Hash $Authorize $WaitOwner $Recycle $Unregister $Locate)) { return $false }
-	if ($hasTwin) {
-		[void](Invoke-ErgoptiRemoval $TwinPath $TwinHash { $true } { $true } $Recycle $Unregister $Locate)
-	}
-	return $true
-}
-
 function Remove-ErgoptiStartupShortcut {
 	param([string]$ExecutablePath, [string]$ShortcutPath)
 	if (-not (Test-Path -LiteralPath $ShortcutPath)) { return }
@@ -251,8 +225,7 @@ try {
 		param($Path)
 		Remove-ErgoptiStartupShortcuts $Path ([Environment]::GetFolderPath('Startup'))
 	}
-	[void](Invoke-ErgoptiPairRemoval $Executable $ExpectedHash $TwinExecutable $TwinExpectedHash `
-		$authorize $waitOwner $recycle $unregister)
+	[void](Invoke-ErgoptiRemoval $Executable $ExpectedHash $authorize $waitOwner $recycle $unregister)
 } catch {
 	[Console]::Error.WriteLine($_.Exception.Message)
 	[void][Reflection.Assembly]::Load($FormsAssembly)

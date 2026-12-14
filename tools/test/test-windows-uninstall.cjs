@@ -176,37 +176,6 @@ if (-not (Invoke-ErgoptiRemoval $target $hash { $true } { $true } $readRecycle $
 if ($script:scriptRecycledText -ne 'original' -or (Test-Path -LiteralPath $moved)) {
  throw 'The unregister step could swap the confirmed image before its recycle'
 }
-# The twin exe (the full one or the AI-off one, whichever is not running) is
-# confirmed with the running one: a changed twin refuses before authorization,
-# and an accepted pair recycles both confirmed images, the running one first.
-$twin = Join-Path (Split-Path $target) 'application_ai_off.exe'
-[IO.File]::WriteAllText($target, 'original')
-[IO.File]::WriteAllText($twin, 'twin original')
-$twinHash = Get-ErgoptiExecutableHash $twin
-$script:pairRecycled = @()
-$pairRecycle = { param($Path) $script:pairRecycled += [IO.File]::ReadAllText($Path); & $binRecycle $Path }
-[IO.File]::WriteAllText($twin, 'twin replaced after confirmation')
-$failed = $false
-try { Invoke-ErgoptiPairRemoval $target $hash $twin $twinHash { throw 'Changed twin reached READY' } { $true } $pairRecycle {} $binLocate } catch {
- if ($_.Exception.Message -ne 'The executable changed after confirmation.') { throw }
- $failed = $true
-}
-if (-not $failed -or $script:pairRecycled.Count -ne 0 -or -not (Test-Path -LiteralPath $target)) { throw 'A changed twin was accepted' }
-[IO.File]::WriteAllText($twin, 'twin original')
-if (Invoke-ErgoptiPairRemoval $target $hash $twin $twinHash { $false } { throw 'No wait after refusal' } $pairRecycle {} $binLocate) { throw 'Pair refusal accepted' }
-if ($script:pairRecycled.Count -ne 0) { throw 'Unconfirmed pair removal' }
-if (-not (Invoke-ErgoptiPairRemoval $target $hash $twin $twinHash { $true } { $true } $pairRecycle {} $binLocate)) { throw 'Pair removal refused' }
-if (($script:pairRecycled -join '|') -ne 'original|twin original' -or (Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath $twin)) {
- throw 'The pair removal did not recycle both confirmed exes'
-}
-$script:pairRecycled = @()
-[IO.File]::WriteAllText($target, 'original')
-if (-not (Invoke-ErgoptiPairRemoval $target $hash '' '' { $true } { $true } $pairRecycle {} $binLocate)) { throw 'Removal without a twin refused' }
-if (($script:pairRecycled -join '|') -ne 'original') { throw 'Removal without a twin recycled something else' }
-$failed = $false
-[IO.File]::WriteAllText($target, 'original')
-try { Invoke-ErgoptiPairRemoval $target $hash $target $hash { $true } { $true } $pairRecycle {} $binLocate } catch { $failed = $true }
-if (-not $failed -or $script:pairRecycled.Count -ne 1) { throw 'The running exe was accepted as its own twin' }
 [IO.File]::WriteAllText($target, 'original')
 if (-not (Invoke-ErgoptiRemoval $target $hash { $true } { $true } $recycle {} $binLocate)) { throw 'Confirmed removal refused' }
 if ($script:recycled.Count -ne 1 -or $script:recycled[0] -notmatch $quarantineName) { throw 'Removal authority exceeded its exact target' }
