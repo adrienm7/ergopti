@@ -11,7 +11,7 @@
 --- call sites are read from its source.
 --- ==============================================================================
 
-local helpers = require("tests.support.logger_fixture").helpers({
+local helpers = require("tests.support.core.logger_fixture").helpers({
 	"ai.engine.prediction.display_budget", "core.logger.engine.perf_budget",
 })
 

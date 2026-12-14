@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local with_widget = require("tests.support.wpm_widget_fixture")
+local with_widget = require("tests.support.metrics.wpm_widget_fixture")
 
 helpers.describe("WPM widget for VoiceOver (a11y-macos-wpm)", function()
 	helpers.it("(a11y-macos-wpm) says the burst's last speed once, when the widget hides", function()

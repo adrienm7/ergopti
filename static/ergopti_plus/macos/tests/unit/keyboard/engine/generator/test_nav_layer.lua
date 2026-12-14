@@ -17,7 +17,7 @@
 --- ==============================================================================
 
 local helpers  = require("tests.helpers")
-local Sequence = require("tests.support.script_chord_sequence")
+local Sequence = require("tests.support.settings.script_chord_sequence")
 
 package.loaded["core.logger.engine.logger"] = nil
 local _ = helpers.load_with_stubs("core.logger.engine.logger")

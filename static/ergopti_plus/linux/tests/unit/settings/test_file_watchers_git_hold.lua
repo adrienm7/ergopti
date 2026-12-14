@@ -11,8 +11,8 @@
 --- .git holds index.lock, with an injected clock.
 --- ==============================================================================
 
-package.loaded["tests.support.infra.config.file_watchers_fixture"] = nil
-local Fixture = require("tests.support.infra.config.file_watchers_fixture")
+package.loaded["tests.support.settings.file_watchers_fixture"] = nil
+local Fixture = require("tests.support.settings.file_watchers_fixture")
 local helpers, CAN_STAT = Fixture.helpers, Fixture.CAN_STAT
 local Gate = require("core.lifecycle.engine.reload.gate")
 local Logger = require("core.logger.engine.shim")

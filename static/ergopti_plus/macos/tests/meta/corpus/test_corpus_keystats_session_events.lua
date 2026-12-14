@@ -23,7 +23,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local fixture_module = require("tests.support.keystats_provenance_fixture")
+local fixture_module = require("tests.support.metrics.provenance_fixture")
 local Timings = require("core.timing.engine.timings")
 
 local fh = assert(io.open(helpers.shared("tests/corpus/keystats/session_events_vectors.json"), "r"))

@@ -11,8 +11,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.onboarding_install_fixture")
-local Scenario = require("tests.support.onboarding_install_scenarios")
+local Fixture = require("tests.support.onboarding.install_fixture")
+local Scenario = require("tests.support.onboarding.install_scenarios")
 
 --- Runs a scenario with a recording download window and a growing partial file.
 local function with_window(run)

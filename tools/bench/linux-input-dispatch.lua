@@ -52,7 +52,7 @@ arg = { "--device", "/dev/null", "--config", "../_shared/hotstrings/data/catalog
 -- Output edges: a controlled layout and uinput writer, never a native device.
 local code_of, next_code = {}, 256
 package.preload["layouts.adapters.keyboard_layout"] = function()
-	return require("tests.support.layout_cohort_fixture").layout(function(char)
+	return require("tests.support.layouts.cohort_fixture").layout(function(char)
 		if not code_of[char] then code_of[char], next_code = next_code, next_code + 1 end
 		return code_of[char]
 	end)

@@ -1501,7 +1501,7 @@ The gestures native runtime (touch watchers, primer eventtap, discovery and
 preference sync does it. Before 2026-09, boot started it unconditionally and OFF
 only cleared a flag, so the taps and "Health-check tick" lines kept running with
 Gestures off; such a line now proves Gestures was ON. Test doubles:
-`tests/support/gesture_runtime_fixture.lua`.
+`tests/support/gestures/runtime_fixture.lua`.
 
 ### project-hs-two-fingers-are-a-scroll
 

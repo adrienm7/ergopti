@@ -3,7 +3,7 @@
 --- Actual source-owned remapping over the controlled native-transport fixture.
 --- These checks do not claim kernel or physical-device qualification.
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.input_owner_fixture")
+local Fixture = require("tests.support.core.input_owner_fixture")
 local function both(s)
 	s.edge("a", 58, 1, 0); s.edge("b", 58, 1, 10)
 	helpers.assert_eq(s.rows, { { 29, 1 } })

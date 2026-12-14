@@ -1018,7 +1018,7 @@ const RUNTIME_PREFIXES = [
 		names: ['api_ollama', 'api_remote']
 	},
 	{
-		file: 'macos/tests/support/llm_count_menu_fixture.lua',
+		file: 'macos/tests/support/ai/count_menu_fixture.lua',
 		old: 'ui.menu.menu_llm.',
 		names: ['temperature_panel', 'streaming_panel', 'trigger_panel']
 	},

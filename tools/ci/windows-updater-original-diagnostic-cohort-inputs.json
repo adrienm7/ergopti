@@ -59,7 +59,7 @@
 		"static/ergopti_plus/windows/updater/engine/release_install.ahk": "f50cb48c106989667485093b35365bfd878f20c5cb7299e1e26e90310e6512e8",
 		"static/ergopti_plus/windows/updater/engine/schedule.ahk": "e6a1591a824e17e81ce41d2f1b64a55ed6bc5b48c116b5dbdbc512d9d6aa2b67",
 		"static/ergopti_plus/windows/updater/engine/self_update.ahk": "7998d0340bf343531085995b2da1643b8d35030a4b1054f63e44bf8cfbf0a9b8",
-		"static/ergopti_plus/windows/tests/run_all.ahk": "e31b1e21d691f6f7bc141eddd5b8d243c8a7438b37d4e98f89f9fa201510c624",
+		"static/ergopti_plus/windows/tests/run_all.ahk": "fe8c286b3e9f3ee1dfbf6f1ab7443d59589fe05bc130fda1f4b5361a54b744d7",
 		"static/ergopti_plus/windows/tests/test_framework.ahk": "c513170ee410a4045ea7014a5031575636311d26cc1cac0dbdbb9d7f0a4d77bb",
 		"static/ergopti_plus/windows/tests/unit/test_config_scope_manifest.ahk": "f430f3eb8de371b81f9f871f0fac17040833b8cedf1519746fd852852007c023",
 		"static/ergopti_plus/windows/tests/unit/test_updater.ahk": "ff2ece90294432e91f01fb20bb026aac6f594ffe23f799df7084d0ab9b47841f",

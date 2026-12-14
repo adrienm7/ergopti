@@ -8,7 +8,7 @@
 
 local helpers = require("tests.helpers")
 local support = require("tests.support.generator_managed_lease_fixture")
-local Sequence = require("tests.support.script_chord_sequence")
+local Sequence = require("tests.support.settings.script_chord_sequence")
 local TOKEN = support.TOKEN
 local OLD_TOKEN_A = support.OLD_TOKEN_A
 local MODE_NAME = support.MODE_NAME

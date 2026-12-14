@@ -12,13 +12,13 @@
 --- editable meanwhile, applied when a touchpad is back; one line at the loss and
 --- one at the return.
 ---
---- The kernel is tests/support/touchpad_kernel_model.lua (unplugged: read(2)
+--- The kernel is tests/support/gestures/touchpad_kernel_model.lua (unplugged: read(2)
 --- fails with ENODEV); the reader, the manager and the decoder are the real ones,
 --- on a driven clock.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Kernel = require("tests.support.touchpad_kernel_model")
+local Kernel = require("tests.support.gestures.touchpad_kernel_model")
 
 local MANAGER, READER, FINDER = "gestures.engine.manager", "platform.input.evdev_reader", "gestures.adapters.touchpad_finder"
 local EMITTER, LOGGER = "gestures.engine.combo_emitter", "core.logger.engine.shim"

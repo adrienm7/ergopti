@@ -21,7 +21,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.text_owner_fixture")
+local Fixture = require("tests.support.core.text_owner_fixture")
 
 local STAR = "★"
 local BACKSPACE = "{BS}"

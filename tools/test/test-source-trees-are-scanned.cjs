@@ -164,7 +164,13 @@ const REQUIRES_PLATFORM = [
 	'clipboard',
 	'diagnostics',
 	'onboarding',
-	'tap_hold'
+	'tap_hold',
+	'gestures',
+	'hotstrings',
+	'metrics',
+	'shortcuts',
+	'updater',
+	'keyboard'
 ];
 
 const incomplete = [];

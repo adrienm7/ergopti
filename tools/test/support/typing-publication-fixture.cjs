@@ -25,7 +25,7 @@ local empty=${empty ? 'true' : 'false'}
 local application_name=${applicationName === undefined ? 'nil' : JSON.stringify(applicationName)}
 local now,rev=0,1
 local timers,evaluations,publications={},{},{}
-local dashboard,context=require('tests.support.metrics_typing_fixture')({
+local dashboard,context=require('tests.support.metrics.typing_fixture')({
  after=function(delay,fn)
   local handle={timer={}}
   timers[#timers+1]={at=now+delay,run=function()handle.timer=nil;fn()end}
@@ -108,7 +108,7 @@ package.path=package.path..';../_shared/?.lua;../_shared/?/init.lua;./?.lua;./?/
 local json=require('core.text.engine.json')
 local now=0
 local timers,evaluations,publications={},{},{}
-local dashboard,context=require('tests.support.metrics_typing_fixture')({
+local dashboard,context=require('tests.support.metrics.typing_fixture')({
  after=function(delay,fn)local h={timer={}};timers[#timers+1]={at=now+delay,run=function()h.timer=nil;fn()end};return h,true end,
  every=function()return {timer={}},true end,
  cancel=function(h)h.timer=nil;return true end})

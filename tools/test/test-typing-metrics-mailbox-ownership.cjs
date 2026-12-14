@@ -80,7 +80,7 @@ local json=require('core.text.engine.json')
 local poll
 -- Paced projection slices are queued on 10 ms timers and run after the callbacks
 local slices={}
-local dashboard,context=require('tests.support.metrics_typing_fixture')({
+local dashboard,context=require('tests.support.metrics.typing_fixture')({
  after=function(delay,fn)
   if delay==require('core.timing.engine.paced_job').DEFAULT_GAP_SEC then slices[#slices+1]=fn end
   return {timer={}},true

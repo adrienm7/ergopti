@@ -11,7 +11,7 @@
 --- the clock are controlled; the lines are the delivered log lines.
 --- ==============================================================================
 
-local helpers = require("tests.support.logger_fixture").helpers({
+local helpers = require("tests.support.core.logger_fixture").helpers({
 	"ai.engine.api.api_ollama", "core.network.adapters.http_client", "ai.engine.prediction.engine",
 	"core.logger.engine.monotonic", "core.logger.engine.perf_budget",
 })

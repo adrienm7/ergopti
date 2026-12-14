@@ -23,7 +23,7 @@
 local helpers        = require("tests.helpers")
 local KarabinerModel = require("tests.support.karabiner_model")
 local SourceFile     = require("tests.support.source_file")
-local Sequence       = require("tests.support.script_chord_sequence")
+local Sequence       = require("tests.support.settings.script_chord_sequence")
 
 local TOKEN    = "0123456789abcdef0123456789abcdef"
 local DATA_DIR = helpers.driver_root() .. "keyboard/data/"
