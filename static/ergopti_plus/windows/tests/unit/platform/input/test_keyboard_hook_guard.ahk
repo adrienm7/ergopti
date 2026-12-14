@@ -67,13 +67,16 @@ _KHGT_Port(State) {
 		"now_ms", () => State["now"], "input_idle", () => State["input_idle"],
 		"hook_timeout", () => State["timeout"], "culprit", Culprit, "modal_ms", Modal,
 		"pump_arm", (PeriodMs) => (State["pump_period"] := PeriodMs, true), "pump_hold", PumpHold,
-		"lifecycle", Lifecycle)
+		"lifecycle", Lifecycle, "counters", () => State["counters"].Clone(), "memory", () => State["memory"])
 }
 
 _KHGT_State() {
 	return Map("idle", 60000, "busy", false, "fail", false, "installs", 0, "timers", Map(),
 		"now", 1000.0, "input_idle", 60000, "timeout", "", "culprit", 0, "modal", 0,
-		"pump", 0, "pump_period", 0, "work", 0)
+		"pump", 0, "pump_period", 0, "work", 0,
+		; ProcessProbeCounters' shape: cycles, kernel and user 100 ns, page faults,
+		; reads, read bytes, other I/O.
+		"counters", [0, 0, 0, 0, 0, 0, 0], "memory", { load_pct: 50, avail_mb: 4096 })
 }
 
 ; The running guard's reinstall tick.
@@ -341,6 +344,44 @@ Test("keyboard hook guard: a stall past the hook timeout alarms with its culprit
 Test("keyboard hook guard: an unmeasured stall, a quiet stall and a system sleep",
 	_KHGT_StallWithoutCulpritOrInput)
 Test("keyboard hook guard: a real slow callback is caught by the stall watchdog", _KHGT_RealSlowCallbackIsCaught)
+
+; (stall-evidence) The 2.3 s and 3.7 s stalls of 2026-12-14 21:12 named no
+; segment on a PC out of memory, and nothing told a wait from a computation.
+; Every report now carries the main thread's CPU, the page faults, the reads
+; and the system's memory over the gap.
+_KHGT_StallCarriesItsEvidence() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["input_idle"] := 10
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		; A 2400 ms gap with 30 ms of CPU and 51234 faults: a wait.
+		State["now"] += 2400
+		State["pump"] := 2400
+		State["counters"] := [0, 100000, 200000, 51234, 812, 0, 0]
+		State["memory"] := { load_pct: 97, avail_mb: 180 }
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Main thread: 30 ms of CPU over the 2400 ms gap, 51234 page fault(s) and 812 read(s)") > 0,
+			"the stall states what the thread did over the gap: " . Line)
+		Assert(InStr(Line, "system memory 97% in use, 180 MB available") > 0, "and the memory left: " . Line)
+		Assert(InStr(Line, "mostly waited rather than computed") > 0, "little CPU is a wait: " . Line)
+		; The next gap starts from the counters of the previous tick: 400 ms of CPU over 450 ms computes.
+		State["now"] += 450
+		State["pump"] := 450
+		State["counters"] := [0, 1100000, 3200000, 51240, 812, 0, 0]
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Main thread: 400 ms of CPU over the 450 ms gap, 6 page fault(s) and 0 read(s)") > 0,
+			"the deltas are this gap's only: " . Line)
+		AssertEqual(0, InStr(Line, "mostly waited"), "a busy thread computed: " . Line)
+	} finally KeyboardHookGuard_Stop()
+	Status := _KeyboardHookGuardMemoryStatus()
+	Assert(Status.load_pct >= 0 && Status.load_pct <= 100 && Status.avail_mb > 0, "the live memory port reads the system")
+	Sample := ProcessProbeCounters()
+	AssertEqual(7, Sample.Length, "the live counters port has ProcessProbeCounters' shape")
+}
+Test("keyboard hook guard: a stall states the thread's CPU, page faults and memory over the gap (stall-evidence)",
+	_KHGT_StallCarriesItsEvidence)
 
 ; Field report #119: a 3.9 s tray menu, with the pointer moving over it, was
 ; reported as a leaking stall and made a reinstall due. The menu's own loop
