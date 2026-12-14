@@ -21,9 +21,9 @@
 ---    on a locked keyring exit 1 silently too (measured on gnome-keyring), so a
 ---    silent 1 is confirmed with `search`, which never prompts and still lists
 ---    a locked item: listed means locked, not absent, and not cleared.
---- 5. Items carry two attributes, the application name of
----    _shared/core/text/data/identifiers.json and "<entry id>#<revision>", so `secret-tool
----    search application ErgoptiPlus` lists every key this driver stored. Each
+--- 5. Items carry two attributes, the stable application value below and
+---    "<entry id>#<revision>", so `secret-tool search application
+---    ErgoptiPlus` lists every key this driver stored. Each
 ---    store is a new revision: a changed key never overwrites the one the file
 ---    still names until the file is published.
 --- 6. The background calls (store_async, clear_async, probe_lock_async) never
@@ -51,6 +51,10 @@ local TOOL = "secret-tool"
 -- The stand-in tool a test installed, or nil.
 local _tool_override = nil
 local APPLICATION_ATTRIBUTE = "application"
+-- The application value every stored item carries since the first release.
+-- It is a storage identity, not the product name: renaming it with the
+-- product (Ergopti+ to Ergoptia in 1.2.0) would orphan every stored key.
+local APPLICATION_VALUE = "ErgoptiPlus"
 local KEY_ATTRIBUTE = "api_key"
 -- secret-tool's stdin reader has an 8192-byte buffer and may exit successfully
 -- after storing only that prefix. Never publish a reference to truncated data.
@@ -175,7 +179,7 @@ function SECRET_TOOL.store(name, token)
 	if #token > SECRET_TOOL_INPUT_BYTES then return false, "API key exceeds secret-tool input capacity" end
 	local status, _, stderr = run_tool({
 		"store", "--label=" .. Identifiers.app.name .. " API key " .. name,
-		APPLICATION_ATTRIBUTE, Identifiers.app.name, KEY_ATTRIBUTE, name,
+		APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	}, token)
 	if status == 0 then return true end
 	return false, failure_reason(stderr, status)
@@ -186,7 +190,7 @@ end
 --- @return boolean|nil listed, string|nil reason
 local function listed(name)
 	local status, output, stderr = run_tool({
-		"search", APPLICATION_ATTRIBUTE, Identifiers.app.name, KEY_ATTRIBUTE, name,
+		"search", APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	})
 	if status ~= 0 then return nil, failure_reason(stderr, status) end
 	return output:find("^%[/") ~= nil or output:find("\n%[/") ~= nil
@@ -198,7 +202,7 @@ local LOCKED = "the keyring is locked, or its unlock prompt was dismissed"
 --- @return string|nil token, string|nil reason ("absent" when no item matches)
 function SECRET_TOOL.lookup(name)
 	local status, output, stderr = run_tool({
-		"lookup", APPLICATION_ATTRIBUTE, Identifiers.app.name, KEY_ATTRIBUTE, name,
+		"lookup", APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	})
 	if status == 0 and output ~= "" then return output end
 	if status == 1 and stderr == "" then
@@ -213,7 +217,7 @@ end
 --- @return boolean ok, string|nil reason
 function SECRET_TOOL.clear(name)
 	local status, _, stderr = run_tool({
-		"clear", APPLICATION_ATTRIBUTE, Identifiers.app.name, KEY_ATTRIBUTE, name,
+		"clear", APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	})
 	if status == 0 then return true end
 	if status == 1 and stderr == "" then
@@ -439,7 +443,7 @@ function M.store_async(entry_id, token, timeout_ms, callback)
 	return run_async("sh", {
 		"-c", FEED_SCRIPT, _tool_override or TOOL, "store",
 		"--label=" .. Identifiers.app.name .. " API key " .. name,
-		APPLICATION_ATTRIBUTE, Identifiers.app.name, KEY_ATTRIBUTE, name,
+		APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	}, env, timeout_ms, function(status, _, stderr, reason)
 		if status == 0 then
 			Logger.info(LOG, "API key stored in the secret service as '%s'.", name)
@@ -467,7 +471,7 @@ function M.clear_async(reference, timeout_ms, callback)
 		return
 	end
 	return run_async(_tool_override or TOOL, {
-		"clear", APPLICATION_ATTRIBUTE, Identifiers.app.name, KEY_ATTRIBUTE, name,
+		"clear", APPLICATION_ATTRIBUTE, APPLICATION_VALUE, KEY_ATTRIBUTE, name,
 	}, nil, timeout_ms, function(status, _, stderr, reason)
 		if status == 0 then
 			Logger.info(LOG, "API key '%s' deleted from the secret service.", name)
