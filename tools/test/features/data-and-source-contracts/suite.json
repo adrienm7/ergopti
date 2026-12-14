@@ -1058,6 +1058,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-structure-python-sibling-imports.cjs"],
 			"repro": "npm run test:structure-python-sibling-imports"
+		},
+		{
+			"id": "js-0557",
+			"ordinal": 777,
+			"name": "product-name literals only shrink (every product name derives from manifest/products.json)",
+			"cmd": "node",
+			"args": ["tools/test/test-product-name-literals.cjs"],
+			"repro": "node tools/test/test-product-name-literals.cjs"
+		},
+		{
+			"id": "js-0558",
+			"ordinal": 778,
+			"name": "rename-product moves replaced names to former and writes only the manifest and its projections",
+			"cmd": "node",
+			"args": ["tools/test/test-rename-product.cjs"],
+			"repro": "node tools/test/test-rename-product.cjs"
 		}
 	]
 }

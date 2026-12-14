@@ -1,0 +1,96 @@
+// tools/test/test-product-name-literals.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Product Name Literal Ratchet
+ * DESCRIPTION:
+ * Every product name and identifier is defined once, in manifest/products.json
+ * (rename plan phase 0c). This gate counts, per tracked file and kind, the
+ * literal spellings of the application's current and former names
+ * (« Ergopti+ », ErgoptiPlus, ergoptiplus, ergopti-plus, ergopti_plus,
+ * ERGOPTI_PLUS), the reverse-DNS root and the Lab's display name, and holds
+ * them to tools/lint/product-name-literal-baseline.json, which may only
+ * shrink. The bare « Ergopti » is also the project brand and the layout's name,
+ * so it is not counted; « Ergopti+ » still names both the app and the layout
+ * variant, which rename phase 0b tells apart by hand.
+ * Exempt: the manifests, generated outputs (tools/build/generators.cjs), the
+ * manifest's history globs, lockfiles and the Claude skill mirror.
+ *
+ * USAGE: node tools/test/test-product-name-literals.cjs [--shrink|--report|--self-test]
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
+const { allOutputs } = require('../build/generators.cjs');
+const { compare, runCli } = require('../lib/literal-ratchet.cjs');
+
+const BASELINE_REL = repoPaths.rel('tools.lint', 'product-name-literal-baseline.json');
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Builds the counter for a list of spellings: one alternation, longest first,
+ * so « com.ergoptiplus » is one reverse-DNS hit and not also a slug hit.
+ * @param {{kind: string, literal: string}[]} spellings
+ * @returns {(rel: string, text: string) => Record<string, number>}
+ */
+function makeCounter(spellings) {
+	const sorted = [...spellings].sort((a, b) => b.literal.length - a.literal.length);
+	const kindOf = new Map(sorted.map((s) => [s.literal, s.kind]));
+	const re = new RegExp(sorted.map((s) => esc(s.literal)).join('|'), 'g');
+	return (_rel, text) => {
+		const counts = {};
+		for (const m of text.matchAll(re)) {
+			const kind = kindOf.get(m[0]);
+			counts[kind] = (counts[kind] || 0) + 1;
+		}
+		return counts;
+	};
+}
+
+const count = makeCounter(products.spellings());
+
+function selfTest() {
+	const app = products.manifest.products.app.current;
+	const planted = [
+		`title = "${app.display}"`,
+		`exe = "${app.file_stem}.exe"`,
+		`id = "${products.manifest.reverse_dns.current}.app"`,
+		`cask = "${app.cask}"`,
+		`label = "${products.manifest.products.lab.current.display}"`
+	].join('\n');
+	const counts = count('tools/zz/planted.cjs', planted);
+	assert.deepEqual(
+		counts,
+		{ 'app.display': 1, 'app.file_stem': 1, reverse_dns: 1, 'app.slug': 1, 'lab.display': 1 },
+		JSON.stringify(counts)
+	);
+	assert.equal(compare({ 'tools/zz/planted.cjs': counts }, {}).rises.length, 5);
+	// The brand and the layout alone are not spellings.
+	assert.deepEqual(count('x.md', 'Ergopti, the layout; ergopti.fr'), {});
+}
+
+if (require.main === module)
+	runCli({
+		name: 'product-name literals',
+		baselineRel: BASELINE_REL,
+		comment:
+			'Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.',
+		exemptGlobs: [
+			`${path.posix.dirname(products.MANIFEST_REL)}/**`,
+			...repoPaths.manifest.history,
+			'**/package-lock.json',
+			'uv.lock',
+			'.claude/**'
+		],
+		exemptFiles: [BASELINE_REL, ...allOutputs()],
+		count,
+		selfTest
+	});
+
+module.exports = { makeCounter, count };
