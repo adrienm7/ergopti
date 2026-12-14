@@ -5332,24 +5332,22 @@ function M.update_virtual_hid_driver(on_done)
 	return true
 end
 
+--- Whether a lease refusal is an owned runtime block the user can act on
+--- (runtime owner USER_BLOCKS), so it is a warning, not an error window.
+--- @param reason any Lease refusal.
+--- @return boolean
+function M._owned_user_block(reason)
+	-- regenerate() prefixes the owner's reason with "owned-runtime-".
+	local owner_reason = type(reason) == "string" and reason:match("^owned%-runtime%-(.+)$") or nil
+	return owner_reason ~= nil and require("keyboard.adapters.runtime.owner").USER_BLOCKS[owner_reason] == true
+end
+
 --- The owner's reasons a first install resolves: no runtime files, no
 --- VirtualHIDDevice driver at all, or an installed runtime the capture's
 --- identity proof refused (an older or damaged install: the install's
 --- administrator shell retires it before publishing the pinned one, field
 --- report 2026-12-14). A published runtime whose job is not loaded is the
 --- service repair's (MRT-004).
---- The prefix of a lease refusal that carries the owned runtime owner's reason.
-M.OWNED_LEASE_PREFIX = "owned-runtime-"
-
---- Whether a lease refusal is an owned runtime block the user can act on
---- (runtime owner USER_BLOCKS), so it is a warning, not an error window.
---- @param reason any Lease refusal.
---- @return boolean
-function M._owned_user_block(reason)
-	if type(reason) ~= "string" or reason:sub(1, #M.OWNED_LEASE_PREFIX) ~= M.OWNED_LEASE_PREFIX then return false end
-	return require("keyboard.adapters.runtime.owner").USER_BLOCKS[reason:sub(#M.OWNED_LEASE_PREFIX + 1)] == true
-end
-
 M.OWNED_INSTALL_REASONS = {
 	runtime_not_installed = true,
 	virtual_hid_absent = true,
@@ -6708,7 +6706,7 @@ function M.regenerate(
 		start_lease = function(on_ready)
 			return M._owned.owner.ensure_peers(function(ready, why)
 				if ready ~= true then
-					on_ready(false, M.OWNED_LEASE_PREFIX .. tostring(why))
+					on_ready(false, "owned-runtime-" .. tostring(why))
 					return
 				end
 				if prepared_start(on_ready) ~= true then on_ready(false, "activation-request-rejected") end

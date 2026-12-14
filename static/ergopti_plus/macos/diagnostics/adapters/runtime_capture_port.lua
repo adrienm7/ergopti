@@ -194,7 +194,7 @@ function M.new(dependencies)
 	--- Prepares and starts the managed session from the pinned declaration.
 	--- @param pin table { requirement, batch_limit, frame_limit, history_capacity }.
 	--- @return boolean accepted
-	--- @return string|nil refusal The owner's CAPTURE_IDENTITY_REFUSED when the native identity proof refused.
+	--- @return string|nil refusal The owner's reason capture_identity_refused when the native identity proof refused.
 	function port.start(pin)
 		local valid, why = validate_pin(pin)
 		if not valid then
@@ -224,11 +224,13 @@ function M.new(dependencies)
 		local held, why, transient, code = source.acquire()
 		if held == true then return open_session(pin, launcher) end
 		if transient ~= true then
-			if code == Source.ACQUIRE_IDENTITY then
+			-- `identity`, a key of Source.ACQUIRE_REASONS: the native identity proof refused.
+			if code == "identity" then
 				-- A state the user can fix: the owner offers the runtime's reinstall.
 				Logger.warn(LOG, "Physical capture not started: %s; the remapping engine is offered for reinstallation.",
 					tostring(why))
-				return false, require("keyboard.adapters.runtime.owner").CAPTURE_IDENTITY_REFUSED
+				-- Named in the owner's own words: one of its USER_BLOCKS reasons.
+				return false, "capture_identity_refused"
 			end
 			Logger.error(LOG, "Physical capture not started: %s.", tostring(why))
 			return false

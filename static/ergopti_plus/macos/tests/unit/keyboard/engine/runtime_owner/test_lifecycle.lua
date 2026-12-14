@@ -157,7 +157,7 @@ helpers.describe("owned runtime owner: the capture request", function()
 	helpers.it("names an identity refusal as a user block the reinstall resolves", function()
 		local owner, world = admitted(function(w)
 			w.capture_accepts = false
-			w.capture_refusal = package.loaded["keyboard.adapters.runtime.owner"].CAPTURE_IDENTITY_REFUSED
+			w.capture_refusal = "capture_identity_refused"
 		end)
 		local record = start_peers(owner)
 		helpers.assert_eq(record.calls[1], { false, "capture_identity_refused" })
