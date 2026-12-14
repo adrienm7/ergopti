@@ -5,6 +5,21 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Every feature is tested under every class of OS layout (2026-12-14)
+
+Decided by the maintainer on 2026-12-14, after a tester on Windows AZERTY had
+LAlt held as AltGr leave Ctrl stuck and the AltGr Tab tap dead (fixed in
+0c75d1cd02) while the maintainer's Kana Ergopti layout hid both: every driver
+feature is tested under every class of OS keyboard layout, with as many tests
+as reasonable. The classes live in one data file,
+`_shared/tests/fixtures/layout_matrix/os_layout_classes.json` (AZERTY, QWERTY
+US, US-International, QWERTZ, BÉPO, Ergopti Kana and AltGr builds), one entry
+per class, with per-OS identifiers. Windows runs it as the `layout-matrix`
+unit category (`tests/unit/layout_matrix/`) with a feature x layout table in
+the job summary; the macOS and Linux plans are in TODO-tests-macos.md and
+TODO-tests-linux.md. Action: a new feature that depends on the layout adds a
+`LM_Register` case, a new layout adds one entry to the data file.
+
 ## Product names: Ergopti, Ergoptia, Ergopti Lab (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, after a first choice the same day

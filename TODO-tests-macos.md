@@ -455,3 +455,20 @@ Hands needed:
       dev build migrated the tab slots, press « Restaurer » in Gestes once; then in Safari a small and a long
       three-finger horizontal swipe each switch exactly one tab; field report: `guided_swipe_tabs` counts one dispatch
       per swipe.
+
+## Layout matrix plan (code work)
+
+Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their macOS
+input source ids are in `static/ergopti_plus/_shared/tests/fixtures/layout_matrix/os_layout_classes.json` (French, US,
+ABC Extended, the Ergopti keylayout; BÉPO and the Kana build have no macOS class). The Windows matrix
+(`static/ergopti_plus/windows/tests/unit/layout_matrix/`) is the model. On macOS AltGr is the right Option key, which
+adds no Control, so the AZERTY fake-LCtrl class of bug has no macOS twin; the risks are the Option level each layout
+types and dead keys. Still to build, none of it covered by the Lua suites yet:
+
+- A Lua test that reads the class list and, for each macOS class, selects its input source through the TIS fake and
+  runs the tap-hold owner with hold = right Option (AltGr): the AltGr sample of the class is typed and no modifier flag
+  stays set afterwards.
+- The same for accented-key shortcuts, all modifier-combination shortcuts, hotstrings with dead-key and Option-typed
+  triggers, the magic/repeat key, the navigation layer, key-combination taps and CapsWord, each per class.
+- On a hosted macOS runner, `TISSelectInputSource` on each class and real CGEvent input into a private text view,
+  the Windows matrix's "real OS after the owner" boundary.

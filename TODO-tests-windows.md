@@ -656,3 +656,18 @@ Account and tester actions (maintainer, from the PC):
 - [ ] <!-- field-point: screen_reader_previews_switch --> Screen-reader switch of the previews (2026-11-21): with Narrator and NVDA on, Hotstrings > Preview bubbles >
       « Read previews to the screen reader » ticked by default: a preview and a finished AI prediction are said;
       untick it: both still draw and nothing is said; tick it again: said again, without a restart.
+
+## Layout matrix: features still to add (code work)
+
+The Windows layout matrix (`static/ergopti_plus/windows/tests/unit/layout_matrix/`, maintainer decision of
+2026-12-14) covers AltGr tap-holds, the Left-Ctrl tap-hold, a layer hold, the navigation layer, TextPressKey
+modifiers, accented-key shortcuts, CapsWord, text sending, dead keys, hotstrings (plain, dead-key and AltGr-typed
+triggers) and the magic repeat key on every class. Still to add, each blocked by a module the suite does not load:
+
+- Built-in layout emulation on/off: `layouts/engine/layout.ahk` (`RemapKey`, `_RemapHeldEmit`) is not included in
+  `run_all.ahk`; the registry emulation (`_KLE_Emit`) could run per class once its `Features`/gate setup is shared.
+- One-shot Shift: `keyboard/engine/one_shot_shift.ahk` is stubbed in the suite; needs the child-script pattern of
+  `test_one_shot_rearm_admission.ahk` with an activated layout.
+- key_combination_taps: `KeyCombinationFire` with real `run_tap` ports per class (setup of `_KCT_With`).
+- The real physical press: AutoHotkey treats injected input as artificial, so the hotkeys themselves (the `~*$SC01D`
+  Left-Ctrl hotkey, the AltGr hotkeys) only run on a real keyboard; field check per class.

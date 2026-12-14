@@ -1520,6 +1520,19 @@ Action: reproduce AltGr bugs with `ActivateKeyboardLayout` on `0000040C` and a
 timing `WH_KEYBOARD_LL` probe installed after the driver; the RAlt edges go
 through `_TextSenderSustainedViaEvent`.
 
+### project-ahk-injected-keys-are-never-physical
+
+AutoHotkey counts any event with `LLKHF_INJECTED` as artificial
+(hook.cpp `KeybdEventIsPhysical`), so a key another process sends with
+SendInput never moves `GetKeyState(..., "P")` or `KeyWait`, and the native
+ledger ignores it too. Both escapes fail (measured 2026-12-14): a
+`KEY_PHYS_IGNORE` event is physical but ignored by every hotkey, and a later
+`WH_KEYBOARD_LL` that clears the flag edits only its own copy of the
+`KBDLLHOOKSTRUCT`. Action: test a layout-dependent owner as the layout
+matrix does (`tests/unit/layout_matrix/`): the press through the owner's
+ports, everything after it real (activated layout on a private foreground
+Edit, real SendInput/SendEvent, AutoHotkey's hook, the OS keyboard state).
+
 ### project-ahk-hotkey-variant-precedence
 
 When several `HotIf` variants of one hotkey are eligible, AutoHotkey v2 fires the

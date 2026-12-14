@@ -385,3 +385,22 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       installation's origin, the keyboard hook neither restarts nor stops in an emergency while typing accented text
       and ★ through the emulation, no clipboard restore is lost, lgi matches the daemon's Lua, the text automation mode
       and reason are named, a dispatch latency sample is logged and the notification server keeps a persistent notice.
+
+## Layout matrix plan (code work)
+
+Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their XKB
+names are in `static/ergopti_plus/_shared/tests/fixtures/layout_matrix/os_layout_classes.json` (fr, us, us intl, de,
+fr bepo, ergopti; ISO_Level3_Shift on right Alt except on us, where it is Alt_R). The evdev engine reads key codes
+below XKB and holds alt_gr as KEY_RIGHTALT, so no fake LCtrl exists; the layout class decides what the output keysyms
+type. Done: `tests/unit/keyboard/tap_hold/test_engine_layout_matrix.lua` reads the class list and, per Linux class,
+runs the tap-hold engine with the class's key text: LAlt held as AltGr (right Alt only, never Ctrl), LAlt tapped as
+one Backspace, a Left-Ctrl tap-hold with an AltGr hold, and the navigation layer hold, each ending with no key down.
+Still to build:
+
+- A Lua test that, for each Linux class, compiles its keymap (xkbcommon in the CI container) and checks the right
+  Alt keysym and the AltGr sample the class records.
+- Per class, through the uinput fake: the AltGr level actually selected, accented-key shortcuts, modifier
+  combinations, hotstrings with dead-key and AltGr-typed triggers, the magic/repeat key, key-combination taps and
+  CapsWord.
+- In the Wayland container session (`tests/hardware/container_session.py`), switch the session keymap to each class
+  and type through the real driver into a probe window, as `run_layout_typing_live.sh` does for one layout.
