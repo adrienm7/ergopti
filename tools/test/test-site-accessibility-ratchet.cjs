@@ -849,6 +849,26 @@ checkComparison();
 checkShards();
 checkUnfoldedDisclosures();
 checkLocales();
+/**
+ * The dev banner's white label sits alone in its element: its signs are
+ * decorative emoji of their own, hidden from assistive technology. A colour
+ * emoji keeps its paint under the probe's transparent fill, so inside the
+ * label the pixel check read its grey as the label's background (2.69:1).
+ */
+function checkBannerLabelHoldsNoEmoji() {
+	const layout = fs.readFileSync(path.join(ROOT, 'src/routes/+layout.svelte'), 'utf8');
+	const start = layout.indexOf('<aside class="banner"');
+	const banner = layout.slice(start, layout.indexOf('</aside>', start));
+	assert.ok(banner.includes('VERSION DE DEV'), 'the dev banner label is where this check reads it');
+	const visible = banner
+		.replace(/<!--[\s\S]*?-->/g, '')
+		.replace(/<span[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, '')
+		.replace(/<[^>]*>/g, ' ');
+	const emoji = visible.match(/\p{Extended_Pictographic}/gu) || [];
+	assert.deepEqual(emoji, [], 'the banner labels hold no emoji outside their own hidden spans');
+}
+
+checkBannerLabelHoldsNoEmoji();
 checkCognitive();
 checkTargetMinimum();
 checkBaseline();

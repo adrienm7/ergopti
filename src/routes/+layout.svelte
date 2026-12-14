@@ -207,7 +207,14 @@
 	{#if isDev}
 		<a href={stableHref(page.url.pathname)}>
 			<div class="dev-banner-content">
-				<span class="banner-line">🚧 VERSION DE DEV 🚧</span>
+				<!-- The signs are decoration, outside the label: a colour emoji keeps
+				     its own paint under any text colour, so inside the label it read
+				     as the background of the white text (2.69:1 on its grey). -->
+				<span class="banner-line"
+					><span class="banner-sign" aria-hidden="true">🚧</span>
+					<span class="banner-label">VERSION DE DEV</span>
+					<span class="banner-sign" aria-hidden="true">🚧</span></span
+				>
 				<span class="banner-line subtitle">
 					<span class="button-link">➜ aller sur la version stable</span>
 				</span>

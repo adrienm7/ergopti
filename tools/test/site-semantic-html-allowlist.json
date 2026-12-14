@@ -352,6 +352,20 @@
 		},
 		{
 			"file": "src/routes/+layout.svelte",
+			"element": "span.banner-sign",
+			"count": 2,
+			"kind": "decorative",
+			"reason": "A construction sign beside the development banner label, hidden from assistive technology; out of the label so its colour emoji paint is not read as the label background."
+		},
+		{
+			"file": "src/routes/+layout.svelte",
+			"element": "span.banner-label",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The development banner label alone in its element, apart from its decorative signs."
+		},
+		{
+			"file": "src/routes/+layout.svelte",
 			"element": "span.banner-line",
 			"count": 4,
 			"kind": "styling-hook",
