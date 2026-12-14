@@ -4443,6 +4443,7 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "Ergoptia necesita el permiso de Accesibilidad para leer el teclado. Vuelva a abrir Ergoptia: abre Ajustes del Sistema > Privacidad y seguridad > Accesibilidad y muestra paso a paso cómo añadir Ergoptia con el botón + y activarlo.",
 	"startup.curl_missing": "El programa curl de Windows ({1}) falta o no se puede leer. Las solicitudes a la IA local se rechazan hasta que vuelva: repara o actualiza Windows; Ergoptia nunca lo sustituye.",
+	"startup.former_identity_regrant": "La aplicación ahora se llama Ergoptia. macOS la trata como una aplicación nueva, así que vuelve a pedir Accesibilidad y Monitorización de entrada, y Grabación de pantalla o el elemento de inicio si los usabas. Permite Ergoptia en Ajustes del Sistema > Privacidad y seguridad; las entradas del nombre antiguo se pueden eliminar.",
 	"startup.curl_title": "Programa curl de Windows",
 	"startup.curl_too_old": "El programa curl de Windows ({1}) tiene la versión {2} y Ergoptia necesita la {3} o posterior. Las solicitudes a la IA local se rechazan hasta que se actualice Windows; Ergoptia nunca lo sustituye.",
 	"permission_dialog.window_title": "Permiso necesario",
