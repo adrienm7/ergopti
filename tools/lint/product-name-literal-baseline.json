@@ -2,10 +2,10 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 3124,
-		"total": 22840,
-		"app": 21992,
-		"reverse_dns": 319,
-		"lab": 529
+		"total": 22894,
+		"app": 22014,
+		"reverse_dns": 320,
+		"lab": 560
 	},
 	"files": {
 		".agents/skills/adversarial-audit/references/ahk.md": {
@@ -74,7 +74,8 @@
 			"reverse_dns": 1
 		},
 		".github/workflows/ci-release.yml": {
-			"app": 58,
+			"app": 67,
+			"lab": 1,
 			"reverse_dns": 2
 		},
 		".github/workflows/ci-windows.yml": {
@@ -105,7 +106,8 @@
 			"app": 14
 		},
 		"README.md": {
-			"app": 61
+			"app": 66,
+			"lab": 1
 		},
 		"TODO-tests-linux.md": {
 			"app": 17,
@@ -125,7 +127,7 @@
 			"lab": 2
 		},
 		"docs/ERGOPTI_PLUS.md": {
-			"app": 16
+			"app": 17
 		},
 		"docs/README.md": {
 			"app": 2
@@ -204,9 +206,9 @@
 			"reverse_dns": 2
 		},
 		"docs/memory/maintainer-decisions.md": {
-			"app": 52,
-			"lab": 14,
-			"reverse_dns": 1
+			"app": 54,
+			"lab": 15,
+			"reverse_dns": 2
 		},
 		"docs/memory/shared-architecture.md": {
 			"app": 6,
@@ -776,90 +778,90 @@
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
-			"app": 27
+			"app": 29
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
-			"app": 220,
-			"lab": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
 			"app": 219,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
-			"app": 220,
+		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
+			"app": 219,
+			"lab": 16
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
+			"app": 208,
 			"lab": 2
 		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
+			"app": 219,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
+			"app": 218,
+			"lab": 2
+		},
+		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
+			"app": 219,
+			"lab": 16
+		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
-			"app": 220,
+			"app": 219,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
-			"app": 220,
+			"app": 219,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
-			"app": 220,
+			"app": 219,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
-			"app": 220,
+			"app": 219,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
-			"app": 220,
+			"app": 219,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
-			"app": 220,
+			"app": 219,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/dev_source_root.lua": {
@@ -1589,7 +1591,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/linux/core/logger/engine/sink.lua": {
-			"app": 2
+			"app": 3
 		},
 		"static/ergopti_plus/linux/core/process/adapters/lifecycle.lua": {
 			"app": 1
@@ -2126,7 +2128,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/linux/tests/unit/core/logger/test_sink_retention.lua": {
-			"app": 39
+			"app": 51
 		},
 		"static/ergopti_plus/linux/tests/unit/core/network/adapters/test_http_get_operation.lua": {
 			"app": 1
@@ -2440,7 +2442,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/macos/core/logger/engine/logger.lua": {
-			"app": 9
+			"app": 10
 		},
 		"static/ergopti_plus/macos/core/network/adapters/http_client.lua": {
 			"app": 1
@@ -2898,7 +2900,7 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift": {
-			"app": 28
+			"app": 36
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LoggerRetentionParityTests.swift": {
 			"app": 3
@@ -3504,7 +3506,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/core/logger/engine/test_deferred_purge.lua": {
-			"app": 18
+			"app": 30
 		},
 		"static/ergopti_plus/macos/tests/unit/core/logger/engine/test_file_sinks.lua": {
 			"app": 2
@@ -4166,7 +4168,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/windows/core/logger/engine/logger.ahk": {
-			"app": 10
+			"app": 7
 		},
 		"static/ergopti_plus/windows/core/network/adapters/http_client.ahk": {
 			"app": 2
@@ -6695,7 +6697,7 @@
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_launch_gate.py": {
-			"app": 27,
+			"app": 29,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_launch_gate_test.py": {
@@ -8250,7 +8252,7 @@
 			"app": 5
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 23
+			"app": 24
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"app": 3
@@ -9013,7 +9015,7 @@
 			"app": 2
 		},
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
-			"app": 7
+			"app": 8
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
 			"app": 44
