@@ -288,7 +288,7 @@ runs:
         # flatpak could read the rest of the script as their input.
         script="$RUNNER_TEMP/install-flatpak-toolchain.sh"
         cat > "$script" << 'SCRIPT'
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y flatpak flatpak-builder
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y flatpak flatpak-builder libarchive-tools
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 ||
             echo "::notice::no apparmor_restrict_unprivileged_userns knob here — continuing"
         flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo

@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
+const { rel } = require('#paths');
+const pipeline = require('./ci-pipeline.cjs');
 const root = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-preflight-'));
 try {
@@ -16,9 +18,9 @@ try {
 	const missing = path.join(scratch, 'missing.sh');
 	fs.writeFileSync(
 		missing,
-		'command() { if [ "$1" = -v ] && [ "$2" = "$MISSING_PROGRAM" ]; then return 1; fi; if [ "$1" = -v ] && { [ "$2" = flatpak ] || [ "$2" = flatpak-builder ]; }; then return 0; fi; builtin command "$@"; }\n'
+		'command() { if [ "$1" = -v ] && [ "$2" = "$MISSING_PROGRAM" ]; then return 1; fi; if [ "$1" = -v ] && { [ "$2" = flatpak ] || [ "$2" = flatpak-builder ] || [ "$2" = bsdunzip ]; }; then return 0; fi; builtin command "$@"; }\n'
 	);
-	for (const program of ['flatpak-builder', 'flatpak']) {
+	for (const program of ['flatpak-builder', 'flatpak', 'bsdunzip']) {
 		const env = {
 			...process.env,
 			BASH_ENV: missing,
@@ -39,6 +41,14 @@ try {
 		assert.notEqual(stagingOnly.status, 69);
 		assert.match(stagingOnly.stdout, /Driver bundle not found/);
 	}
+	// flatpak-builder extracts the zip sources with bsdunzip, which its Ubuntu
+	// package does not pull in: the CI toolchain must install it explicitly.
+	const toolchain = pipeline.file(rel('github.workflows', 'ci-linux.yml'));
+	assert.match(
+		toolchain,
+		/ubuntu_apt\.py" -y flatpak flatpak-builder [^\n]*\blibarchive-tools\b/,
+		'the Flatpak toolchain installs bsdunzip (libarchive-tools)'
+	);
 	// Replay the real publication tail with a producer that fails after writing.
 	const script = fs.readFileSync(path.join(root, 'tools/build/build-linux-flatpak.sh'), 'utf8');
 	const start = script.indexOf('echo "Building the Flatpak..."');

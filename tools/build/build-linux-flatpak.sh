@@ -79,8 +79,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# flatpak-builder 1.4 extracts a zip source (the SQLite amalgamation) with
+# bsdunzip from libarchive, which its package does not depend on: without it
+# the build fails at that module after compiling every earlier one.
 if ! "$SKIP_FLATPAK"; then
-  for producer in flatpak-builder flatpak; do
+  for producer in flatpak-builder flatpak bsdunzip; do
     if ! command -v "$producer" >/dev/null 2>&1; then
       echo "[ERR] $producer is required to build a Flatpak; use --skip-flatpak for staging only." >&2
       exit 69
