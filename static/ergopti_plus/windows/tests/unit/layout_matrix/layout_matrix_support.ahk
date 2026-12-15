@@ -255,7 +255,11 @@ LM_RawKey(Sc, Up) {
 }
 
 ; Registers one case per layout class: "layout matrix [<id>] <Feature>: <What>".
+; The test files of the matrix call it at their top level; this support file
+; only defines it.
 LM_Register(Feature, What, Fn) {
-	for _, Class in LM_Classes()
-		Test("layout matrix [" . Class["id"] . "] " . Feature . ": " . What . " (layout-matrix)", Fn.Bind(Class))
+	for _, Class in LM_Classes() {
+		CaseName := "layout matrix [" . Class["id"] . "] " . Feature . ": " . What . " (layout-matrix)"
+		Test(CaseName, Fn.Bind(Class))
+	}
 }
