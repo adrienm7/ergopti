@@ -104,20 +104,39 @@ jobs inside an existing column.
 Expected Common lane: about 65 minutes instead of 98, close to macOS's 53 to
 60, so the run ends when its slowest OS lane does.
 
-## Proposals awaiting a maintainer decision
+## Changes (2026-12-15, approved by the maintainer)
 
-- Run the production site browser tests (smoke, structure, keyboard) beside
-  the accessibility shards and judge the shards in a short job after them,
-  still in the Install and launch column: about 9 more minutes. It changes the
-  receipts the site deployment admission reads, so it waits for approval.
-- Cancel a dev push's run as soon as a mandatory job fails, so the next push
-  starts at once. A red run never publishes, but the other lanes' results of
-  that commit would be lost.
-- Skip native lanes on dev pushes that touch only docs or the site; main and
-  release runs always run everything. Today every dev push runs every lane.
-- Hold the VoiceOver job until CI's macOS stages have their runners, or run it
-  only on main, to give CI back its fifth macOS runner.
+3. **Browser tests beside the accessibility shards.** "Install and launch"
+   (the browser tests of each received site) now needs Build only and runs
+   beside the shards; one job, "Install and launch (Site accessibility
+   judge)", judges every shard of both targets after both, and the Verdict
+   waits for it. The site deployment admission requires the judge's success
+   beside each target's receipts. Expected: about 9 more minutes off the
+   Common lane.
+4. **Native lanes left out of docs and site dev pushes.** A dev push that
+   publishes nothing and changes only `docs/`, `src/` or root Markdown files
+   runs Common alone (`tools/ci/ci-path-scope.cjs`, which reads its folders
+   from `manifest/paths.json`). The changes count from the last green dev
+   push, so a queued push that a newer one replaced still reaches the native
+   lanes; a file a native source reads in a quoted string keeps every lane.
+   main, pull requests, manual runs and every publishing run keep every
+   lane, and the Release preflight requires the left-out lanes skipped.
+5. **VoiceOver on main only.** The VoiceOver walk runs on main, pull
+   requests to main and manual runs; NVDA and Orca still walk every push.
+   CI gets its fifth macOS runner back on dev.
+6. **A running main run finishes.** A newer main push used to cancel the
+   running main run; main now waits like dev, and only the newest waiting
+   push survives.
+
+Not adopted: cancelling a dev run as soon as a mandatory job fails, since
+a running run must never be lost.
 
 ## After
 
-Recorded once the first run with both changes has finished.
+Not measured yet: every dev run since the changes landed (2026-12-15 01:00)
+failed in Unit tests on unrelated rename work, so none reached Build or
+Install and launch. Run 49434513165 confirmed the new plan step ("Native
+lanes run: .agents/skills/ahk-driver/SKILL.md is outside the docs and site
+sources."). Once a dev run is green, record it here with
+`node tools/ci/run-timing.cjs <run-id>`: the Common lane's end against the
+98 minutes of run 49261451964 and its E2E and Install and launch columns.
