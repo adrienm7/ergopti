@@ -160,7 +160,7 @@ local function load_log_manager_fixture(sink_failures, initialize)
 
 	local appended, attempts = {}, {}
 	local controls = {}
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init = function() end,
 		is_initialized = function() return true end,
 		append_log = function(entry)
@@ -177,7 +177,7 @@ local function load_log_manager_fixture(sink_failures, initialize)
 		get_date = function() return "2026-08-13" end,
 		set_offset = function() end,
 		rollover = function() return true end,
-	}
+	})
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init = function() end,
 		open_db = function()

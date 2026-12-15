@@ -20,12 +20,12 @@ package.loaded["core.timing.engine.timings"] = {
 	sec = function() return 1 end,
 }
 package.loaded["metrics.engine.journal.timestamp"] = { now_ts = function() return "2026-07-18 12:00:00.000" end }
-package.loaded["metrics.engine.journal.rotation"] = {
+package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 	init = function() end, is_initialized = function() return true end,
 	append_log = function() end, read_new_entries = function() return {}, 0 end,
 	get_offset = function() return 0 end, get_date = function() return "2026-07-18" end,
 	set_offset = function() end, rollover = function() end,
-}
+})
 package.loaded["metrics.engine.journal.sqlite_writer"] = {
 	init = function() end, open_db = function() return true end, close_db = function() end,
 	get_db = function() return nil end, build_inserts = function() return {} end,

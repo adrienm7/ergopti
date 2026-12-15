@@ -203,6 +203,20 @@ local _deferred_log_busy = false
 --- retries the queue, so a one-shot scheduling failure cannot strand it.
 local DEFERRED_LOG_RETRY_SEC = 0.1
 
+--- Delay between an accepted entry and the drain that writes it. The drain ran
+--- on the next run-loop turn, so typing cost about one today.log write per
+--- keystroke (a physical press and its release are two rows) on the thread
+--- that serves the event taps; with the configuration folder on a network
+--- share each write is a round trip. Entries accepted within this window share
+--- one drain and one write. Ordering is unchanged (one FIFO) and so is
+--- durability at stop and quit, which drain synchronously; only a crash can
+--- lose this window, as it could already lose the queue's unwritten entries.
+local DEFERRED_LOG_COALESCE_SEC = 1
+
+--- Most rows one journal write carries, so a long backlog after a refusal is
+--- still written in bounded slices.
+local DEFERRED_LOG_BATCH_MAX = 256
+
 
 
 
@@ -505,12 +519,12 @@ local function _queue_deferred_log(operation)
 end
 
 
---- Schedules the outbox drain on the next run-loop turn.
+--- Schedules the outbox drain after a delay; a drain already armed absorbs the call.
 --- The shared scheduler publishes the exact unstarted native candidate before
 --- activation. If start raises after activation and rollback refuses, that
 --- candidate remains the only owner and blocks every sibling drain timer until
 --- teardown can retry its cleanup.
---- @param delay number|nil Delay in seconds (zero for the initial drain).
+--- @param delay number|nil Delay in seconds (the coalescing window for new entries).
 --- @return boolean scheduled
 local function _schedule_deferred_log_drain(delay)
 	if not _has_deferred_logs() then return true end
@@ -698,23 +712,26 @@ end
 --- @return boolean settled Whether encryption may now publish its new posture.
 function M.retire_roi_text()
 	if _deferred_log_busy then return false end
-	local pending
+	local pending_roi = false
 	compact_deferred_logs(function(operation)
 		if not operation.roi_text then return true end
 		if operation.entry ~= nil and type(Rotation.has_pending_entry) == "function"
 			and Rotation.has_pending_entry(operation.entry) then
-			assert(pending == nil, "multiple ROI entries own one journal receipt")
-			pending = operation
+			pending_roi = true
 			return true
 		end
 		return false
 	end)
-	if pending == nil then return true end
+	if not pending_roi then return true end
+	-- The started receipt is a whole batch: settle it exactly, then drop its rows.
+	local entries = Rotation.pending_entries()
 	_deferred_log_busy = true
-	local called, accepted = pcall(Rotation.append_log, pending.entry)
+	local called, accepted = pcall(Rotation.append_batch, entries)
 	_deferred_log_busy = false
 	if not called or accepted ~= true then return false end
-	compact_deferred_logs(function(operation) return operation ~= pending end)
+	local settled = {}
+	for _, entry in ipairs(entries) do settled[entry] = true end
+	compact_deferred_logs(function(operation) return not (operation.entry ~= nil and settled[operation.entry]) end)
 	return true
 end
 
@@ -725,64 +742,107 @@ local function retire_deferred_roi(operation)
 			and Rotation.has_pending_entry(operation.entry))
 end
 
---- Drains queued operations in strict insertion order.
---- The head advances only after Rotation returns exact true, so either a thrown
---- or non-throwing filesystem refusal leaves the exact item available for retry.
+--- Prepares one operation's journal entry, building a deferred snapshot once.
+--- @param operation table FIFO operation.
+--- @return table|nil entry Nil after a logged builder failure.
+local function prepare_deferred_entry(operation)
+	local is_builder = operation.kind == "typing_builder"
+		or operation.kind == "entry_builder"
+	if is_builder and operation.prepared ~= true then
+		local build_ok, built_or_err = xpcall(operation.build, debug.traceback)
+		local valid_typing = operation.kind ~= "typing_builder"
+			or (type(built_or_err) == "table"
+				and type(built_or_err.buffer_events) == "table"
+				and type(built_or_err.rich_chunks) == "table")
+		if not build_ok or type(built_or_err) ~= "table" or not valid_typing then
+			Logger.error(LOG, "Cannot prepare deferred keystats entry: %s.",
+				tostring(build_ok and "builder returned an invalid snapshot" or built_or_err))
+			return nil
+		end
+		if operation.kind == "typing_builder" then
+			operation.value.buffer_events = built_or_err.buffer_events
+			operation.value.buffer_text = type(built_or_err.buffer_text) == "string"
+				and built_or_err.buffer_text or ""
+			operation.value.rich_chunks = built_or_err.rich_chunks
+		else
+			operation.value = built_or_err
+		end
+		operation.prepared = true
+		operation.build = nil
+	end
+	-- Rotation retains the first serialized receipt after a refused write.
+	-- Reuse this exact prepared entry, including detached typing snapshots.
+	if operation.entry == nil then
+		operation.entry = (operation.kind == "entry" or operation.kind == "entry_builder")
+			and operation.value or _typing_entry_from_snapshot(operation.value)
+	end
+	operation.roi_text = operation.roi_text or TriggerRoi.is_text_event(operation.entry)
+	return operation.entry
+end
+
+--- Drops the FIFO head.
+local function advance_deferred_head()
+	_deferred_log_queue[_deferred_log_head] = nil
+	_deferred_log_head = _deferred_log_head + 1
+end
+
+--- Collects the next batch from the FIFO head: the started receipt when one is
+--- pending, else consecutive prepared entries. Revoked ROI rows at the head are
+--- dropped; one later in the queue ends the batch.
+--- @return table|nil batch Ordered entries, nil after a builder failure.
+local function collect_deferred_batch()
+	local pending = Rotation.pending_entries()
+	if pending ~= nil then
+		for index, entry in ipairs(pending) do
+			local operation = _deferred_log_queue[_deferred_log_head + index - 1]
+			assert(operation ~= nil and operation.entry == entry,
+				"keystats journal receipt is not the FIFO head")
+		end
+		return pending
+	end
+	local batch = {}
+	local index = _deferred_log_head
+	while index <= _deferred_log_tail and #batch < DEFERRED_LOG_BATCH_MAX do
+		local operation = assert(_deferred_log_queue[index], "keystats deferred-log queue is sparse")
+		local retired = retire_deferred_roi(operation)
+		if not retired then
+			if prepare_deferred_entry(operation) == nil then
+				if #batch == 0 then return nil end
+				break
+			end
+			-- A builder may reenter the encryption boundary. Check the policy
+			-- again after construction, before any new receipt can start.
+			retired = retire_deferred_roi(operation)
+		end
+		if retired then
+			if #batch > 0 then break end
+			advance_deferred_head()
+		else
+			batch[#batch + 1] = operation.entry
+		end
+		index = index + 1
+	end
+	return batch
+end
+
+--- Drains queued operations in strict insertion order, one journal write per
+--- batch. The head advances only after Rotation returns exact true, so either a
+--- thrown or non-throwing filesystem refusal leaves the exact batch for retry.
 --- @return boolean drained Whether the queue is now empty.
 local function drain_deferred_operations()
 	while _has_deferred_logs() do
-		local operation = assert(_deferred_log_queue[_deferred_log_head],
-			"keystats deferred-log queue is sparse")
-		if retire_deferred_roi(operation) then
-			_deferred_log_queue[_deferred_log_head] = nil
-			_deferred_log_head = _deferred_log_head + 1
-		else
-			local is_builder = operation.kind == "typing_builder"
-				or operation.kind == "entry_builder"
-			if is_builder and operation.prepared ~= true then
-				local build_ok, built_or_err = xpcall(operation.build, debug.traceback)
-				local valid_typing = operation.kind ~= "typing_builder"
-					or (type(built_or_err) == "table"
-						and type(built_or_err.buffer_events) == "table"
-						and type(built_or_err.rich_chunks) == "table")
-				if not build_ok or type(built_or_err) ~= "table" or not valid_typing then
-					Logger.error(LOG, "Cannot prepare deferred keystats entry: %s.",
-						tostring(build_ok and "builder returned an invalid snapshot" or built_or_err))
-					return false
-				end
-				if operation.kind == "typing_builder" then
-					operation.value.buffer_events = built_or_err.buffer_events
-					operation.value.buffer_text = type(built_or_err.buffer_text) == "string"
-						and built_or_err.buffer_text or ""
-					operation.value.rich_chunks = built_or_err.rich_chunks
-				else
-					operation.value = built_or_err
-				end
-				operation.prepared = true
-				operation.build = nil
+		local batch = collect_deferred_batch()
+		if batch == nil then return false end
+		if #batch > 0 then
+			local ok, accepted_or_err = xpcall(function()
+				return Rotation.append_batch(batch)
+			end, debug.traceback)
+			if not ok or accepted_or_err ~= true then
+				Logger.error(LOG, "Cannot append deferred keystats entries: %s.",
+					tostring(accepted_or_err))
+				return false
 			end
-			-- Rotation retains the first serialized receipt after a refused write.
-			-- Reuse this exact prepared entry, including detached typing snapshots.
-			if operation.entry == nil then
-				operation.entry = (operation.kind == "entry" or operation.kind == "entry_builder")
-					and operation.value or _typing_entry_from_snapshot(operation.value)
-			end
-			local entry = operation.entry
-			operation.roi_text = operation.roi_text or TriggerRoi.is_text_event(entry)
-			-- A builder may reenter the encryption boundary. Check the policy
-			-- again after construction, before any new receipt can start.
-			if not retire_deferred_roi(operation) then
-				local ok, accepted_or_err = xpcall(function()
-					return Rotation.append_log(entry)
-				end, debug.traceback)
-				if not ok or accepted_or_err ~= true then
-					Logger.error(LOG, "Cannot append deferred keystats entry: %s.",
-						tostring(accepted_or_err))
-					return false
-				end
-			end
-			_deferred_log_queue[_deferred_log_head] = nil
-			_deferred_log_head = _deferred_log_head + 1
+			for _ = 1, #batch do advance_deferred_head() end
 		end
 	end
 	_deferred_log_head = 1
@@ -817,7 +877,7 @@ function M.append_log(entry)
 	-- caller because append_log is reached from keyboard and mouse eventtaps.
 	-- The ingest tick and stop path independently retry accepted work if timer
 	-- allocation is temporarily unavailable.
-	_schedule_deferred_log_drain(0)
+	_schedule_deferred_log_drain(DEFERRED_LOG_COALESCE_SEC)
 	return true
 end
 
@@ -838,7 +898,7 @@ function M.defer_entry_builder(builder, roi_text)
 		build = builder,
 		prepared = false,
 	})
-	_schedule_deferred_log_drain(0)
+	_schedule_deferred_log_drain(DEFERRED_LOG_COALESCE_SEC)
 	return true
 end
 
@@ -850,7 +910,7 @@ function M.flush_buffer()
 	local snapshot = _detach_buffer_snapshot()
 	if not snapshot then return end
 	_queue_deferred_log({ kind = "typing_snapshot", value = snapshot })
-	_schedule_deferred_log_drain(0)
+	_schedule_deferred_log_drain(DEFERRED_LOG_COALESCE_SEC)
 	return true
 end
 
@@ -872,7 +932,7 @@ function M.defer_typing_builder(builder)
 		build = builder,
 		prepared = false,
 	})
-	_schedule_deferred_log_drain(0)
+	_schedule_deferred_log_drain(DEFERRED_LOG_COALESCE_SEC)
 	return true
 end
 
@@ -890,7 +950,7 @@ function M.defer_flush_buffer()
 	-- The snapshot is already owned by the FIFO; reporting the scheduling result
 	-- as acceptance made the epoch listener retry the completed detach and abort
 	-- every later physical key when timer allocation stayed unavailable
-	_schedule_deferred_log_drain(0)
+	_schedule_deferred_log_drain(DEFERRED_LOG_COALESCE_SEC)
 	return true
 end
 

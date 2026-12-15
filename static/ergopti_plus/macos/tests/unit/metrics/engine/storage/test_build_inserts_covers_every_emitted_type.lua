@@ -67,7 +67,7 @@ local PRODUCER_ARGS = {
 local function load_real_keystats()
 	local captured_entries = {}
 
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init             = function() end,
 		is_initialized   = function() return true end,
 		append_log       = function(e) table.insert(captured_entries, e) end,
@@ -76,7 +76,7 @@ local function load_real_keystats()
 		get_date         = function() return os.date("%Y-%m-%d") end,
 		set_offset       = function() end,
 		rollover         = function() end,
-	}
+	})
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init                  = function() end,
 		open_db               = function() return true end,

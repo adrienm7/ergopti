@@ -350,7 +350,7 @@ function M.with_runtime(callback)
 					native_mono = native_mono + 1000000
 					local timers = {}; for index, timer in ipairs(hs.timer.__timers) do timers[index] = timer end
 					for _, timer in ipairs(timers) do
-						if timer.running and timer.delay <= 0.1 then timer:fire() end
+						if timer.running and timer.delay <= 1 then timer:fire() end
 					end
 				end
 				assert(predicate(), "The real pause/resume transaction did not reach its settled boundary")

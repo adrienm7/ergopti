@@ -95,7 +95,7 @@ local function load_timer_allocation_failure_fixture()
 
 	local appended = {}
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init = noop,
 		is_initialized = function() return true end,
 		append_log = function(entry)
@@ -107,7 +107,7 @@ local function load_timer_allocation_failure_fixture()
 		get_date = function() return os.date("%Y-%m-%d") end,
 		set_offset = noop,
 		rollover = noop,
-	}
+	})
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init = noop,
 		open_db = function() return true end,

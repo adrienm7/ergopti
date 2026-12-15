@@ -244,7 +244,7 @@ local function run_publication_case(failure)
 	package.loaded["metrics.engine.aggregator.aggregator"] = {
 		init = function() calls.aggregator_init = calls.aggregator_init + 1 end,
 	}
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init = function() calls.rotation_init = calls.rotation_init + 1 end,
 		is_initialized = function() return false end,
 		append_log = function()
@@ -252,7 +252,7 @@ local function run_publication_case(failure)
 			return true
 		end,
 		read_new_entries = function() return {}, 0, "eof" end,
-	}
+	})
 	package.loaded["metrics.engine.reader.export"] = {
 		init = function() calls.export_init = calls.export_init + 1 end,
 		get_device_short_id = function() return "" end,
