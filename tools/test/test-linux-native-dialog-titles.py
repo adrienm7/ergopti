@@ -249,8 +249,13 @@ try:
             )
         x.XFlush(d)
 
+    # The application's own caption carries its display name from the product
+    # manifest, so a rename cannot leave this expectation behind (2026-12-15).
+    app_display = json.loads((root / "manifest" / "products.json").read_text(encoding="utf-8"))[
+        "products"
+    ]["app"]["current"]["display"]
     policies = [
-        ({"prefix": "Ergoptia", "separator": " — "}, "Ergoptia — "),
+        ({"prefix": app_display, "separator": " — "}, app_display + " — "),
         ({"prefix": "", "separator": " — "}, ""),
         ({"prefix": "Future", "separator": " :: "}, "Future :: "),
         ({"prefix": 'Quoted "`', "separator": " / "}, 'Quoted "` / '),
@@ -378,9 +383,8 @@ try:
                                 )
                             raise
                         expected_title = (
-                            ["ErgoptiPlus", "", "Future", 'Quoted "`', "Future ; policy"][number]
-                            if mode == "empty_error"
-                            else expected_prefix + label
+                            # An empty caption leaves the bare policy prefix.
+                            policy["prefix"] if mode == "empty_error" else expected_prefix + label
                         )
                         assert receipt["title"] == expected_title, receipt
                         command_line = (
