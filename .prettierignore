@@ -40,6 +40,14 @@ static/ergopti_plus/_shared/ui/value_check.js
 static/ergopti_plus/macos/ai/engine/managed-python-downloads.json
 static/ergopti_plus/docs/architecture.md
 docs/design/owned-runtimes.md
+# Its marked table is owned by codegen-repo-paths.cjs.
+docs/tooling/repo-paths.md
+# Their on.*.paths blocks are owned by codegen-workflow-path-filters.cjs.
+.github/workflows/linux-layout.yml
+.github/workflows/ollama-release-pin.yml
+.github/workflows/publish-remap-runtime.yml
+.github/workflows/remap-runtime-build.yml
+.github/workflows/probe-macos-tis-cache.yml
 # Owned by codegen-feature-requirements.cjs since it joined the generator registry.
 docs/design/feature-requirements.md
 # Owned by codegen-platform-parity.cjs.
