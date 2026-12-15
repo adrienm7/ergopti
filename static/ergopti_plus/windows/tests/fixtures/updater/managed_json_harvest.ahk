@@ -52,7 +52,8 @@ _UGH_Case(Consumer, InvokeFn, ListResult, CacheExpected, Mode) {
 		_UpdaterListDiskEntry := 0
 		Request := CurlAsyncRequest(Map("spawn", _UGH_Spawn.Bind(State)))
 		State["request"] := Request
-		Prefix := '[{"tag_name":"v9.9.9","prerelease":false,"draft":false,'
+		Prefix := '[{"tag_name":"v9.9.9","prerelease":false,"draft":false,"assets":[{"name":"'
+			. _Updater_ReleaseAssetName() . '"}],'
 			. '"published_at":"2026-10-23T00:00:00Z","body":"'
 		Suffix := '"}]'
 		Expected := "Étude 😀"

@@ -410,8 +410,9 @@ _TUCD_OtherChannelsOnManualChecks() {
 }
 _TUCD_OtherChannelsCase() {
 	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_REQUEST_ORIGIN_MANUAL
-	List := '[{"tag_name":"v1.0.1-dev.150","published_at":"2026-09-03T00:00:00Z","prerelease":true},'
-		. '{"tag_name":"v1.0.0","published_at":"2026-09-02T00:00:00Z","prerelease":false}]'
+	Exe := '"assets":[{"name":"' . _Updater_ReleaseAssetName() . '"}]'
+	List := '[{"tag_name":"v1.0.1-dev.150","published_at":"2026-09-03T00:00:00Z","prerelease":true,' . Exe . '},'
+		. '{"tag_name":"v1.0.0","published_at":"2026-09-02T00:00:00Z","prerelease":false,' . Exe . '}]'
 	Manual := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false, "main")
 	Json := _Updater_InterpretResponse(200, List, "", "main", "https://example.invalid/releases", Manual)
 	AssertEqual("v1.0.0", Updater_ParseTagName(Json), "the checked channel's release is selected")

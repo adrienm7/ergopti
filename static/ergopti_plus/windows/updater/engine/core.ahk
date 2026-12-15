@@ -2791,20 +2791,67 @@ _Updater_RequestOtherChannels(Request) {
 ; Returns the JSON object of a channel's latest release in a releases array,
 ; chosen by the shared registry's tag rule and semver order (GitHub lists by
 ; publish date, so a later stable must not hide a higher dev build or the
-; reverse), or UPDATER_NO_CHANNEL_RELEASE when the list holds none.
+; reverse), or UPDATER_NO_CHANNEL_RELEASE when the list holds none. An API list
+; offers the newest release that carries the Windows executable
+; (UpdateChannels_PickLatestWith), the rule every driver shares: a release
+; published for another OS only is skipped and logged. A feed list names tags
+; only, so it keeps the channel's newest tag.
 ; @param Index {Array} The list's index when already decoded.
-_Updater_SelectChannelRelease(Json, Channel, Index := 0) {
+; @param FeedOnly {Boolean} The list comes from the public Atom feed.
+_Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
 	global UPDATER_NO_CHANNEL_RELEASE
 	Releases := IsObject(Index) ? Index : _Updater_ReleaseListIndex(Json)
 	Tags := []
 	for _, Span in Releases
 		Tags.Push(_Updater_ReleaseString(Span["members"], "tag_name"))
-	Best := UpdateChannels_PickLatest(Tags, Channel)
+	if FeedOnly {
+		Best := UpdateChannels_PickLatest(Tags, Channel)
+	} else {
+		AssetName := _Updater_ReleaseAssetName()
+		Carries := (Position) => _Updater_SpanCarriesAsset(Json, Releases[Position], AssetName)
+		Best := UpdateChannels_PickLatestWith(Tags, Channel, Carries, &Skipped)
+		for _, Position in Skipped
+			try LoggerInfo("Updater", "Release {1} of channel '{2}' carries no {3}; a newer release for another OS only is skipped.",
+				Tags[Position], Channel, AssetName)
+	}
 	if !Best {
 		try LoggerInfo("Updater", "No release of channel '{1}' among the {2} listed.", Channel, Releases.Length)
 		return UPDATER_NO_CHANNEL_RELEASE
 	}
 	return SubStr(Json, Releases[Best]["start"], Releases[Best]["length"])
+}
+
+; Reports whether one release object lists an asset of exactly this name. Only
+; its assets are decoded, and only for the candidates the channel pick asks
+; about; the asset's integrity is _Updater_FindAsset's to check at install.
+; @param ReleaseJson {String} One release object of the list.
+; @param AssetName {String}
+; @returns {Boolean}
+_Updater_ReleaseNamesAsset(ReleaseJson, AssetName) {
+	try Members := JsonObjectMembers(ReleaseJson, ["assets"])
+	catch
+		return false
+	Assets := Members.Get("assets", 0)
+	if !(Assets is Array)
+		return false
+	for _, Asset in Assets {
+		if (Asset is Map) && (Asset.Get("name", "") is String) && (Asset.Get("name", "") == AssetName)
+			return true
+	}
+	return false
+}
+
+; Whether one indexed release of a list lists the asset, remembered on its span:
+; a cached list keeps its index, so a 304 decodes nothing again.
+; @param Json {String} The release list.
+; @param Span {Map} The release's index entry ("start", "length", "members").
+; @param AssetName {String}
+; @returns {Boolean}
+_Updater_SpanCarriesAsset(Json, Span, AssetName) {
+	if !Span.Has("carries") || (Span["carries"]["name"] !== AssetName)
+		Span["carries"] := Map("name", AssetName,
+			"value", _Updater_ReleaseNamesAsset(SubStr(Json, Span["start"], Span["length"]), AssetName))
+	return Span["carries"]["value"]
 }
 
 ; Reports whether a fetch answered that its channel has no release yet.
@@ -2913,7 +2960,7 @@ _Updater_InterpretFeedResponse(Status, Body, Channel, Request) {
 	}
 	Index := _Updater_ReleaseListIndex(List)
 	_Updater_RecordOtherChannels(Request, List, Channel, Index)
-	return _Updater_SelectChannelRelease(List, Channel, Index)
+	return _Updater_SelectChannelRelease(List, Channel, Index, true)
 }
 
 ; Reads the public feed as the same completion path as an API check; OnJson gets

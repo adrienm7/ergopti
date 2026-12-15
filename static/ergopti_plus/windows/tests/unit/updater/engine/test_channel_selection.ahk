@@ -21,12 +21,13 @@
 _UpdChanSel_List() {
 	; GitHub lists by publish date: the newest dev build comes first, the only
 	; stable release is older, and a foreign family must be ignored.
+	Assets := _UpdChanSel_ExeAssets()
 	return '['
-		. '{"tag_name":"v1.2.1-dev.134","prerelease":true,"body":"dev 134"},'
-		. '{"tag_name":"v1.2.0","prerelease":false,"body":"stable 1.2.0"},'
-		. '{"tag_name":"v1.3.0-beta.1","prerelease":true,"body":"beta"},'
-		. '{"tag_name":"v1.2.1-dev.133","prerelease":true,"body":"dev 133"},'
-		. '{"tag_name":"v1.1.0","prerelease":false,"body":"stable 1.1.0"}'
+		. '{"tag_name":"v1.2.1-dev.134","prerelease":true,"body":"dev 134",' . Assets . '},'
+		. '{"tag_name":"v1.2.0","prerelease":false,"body":"stable 1.2.0",' . Assets . '},'
+		. '{"tag_name":"v1.3.0-beta.1","prerelease":true,"body":"beta",' . Assets . '},'
+		. '{"tag_name":"v1.2.1-dev.133","prerelease":true,"body":"dev 133",' . Assets . '},'
+		. '{"tag_name":"v1.1.0","prerelease":false,"body":"stable 1.1.0",' . Assets . '}'
 		. ']'
 }
 
@@ -39,7 +40,8 @@ _UpdChanSel_SelectsTheChannelsLatest() {
 		"the dev channel must keep its latest dev build")
 	; Field report 2026-11-26: the dev channel lists the stable release, which
 	; outranks every prerelease of its version.
-	StableAfterDev := '[{"tag_name":"v1.2.0","prerelease":false},{"tag_name":"v1.2.0-dev.130","prerelease":true}]'
+	StableAfterDev := '[{"tag_name":"v1.2.0","prerelease":false,' . _UpdChanSel_ExeAssets() . '},'
+		. '{"tag_name":"v1.2.0-dev.130","prerelease":true,' . _UpdChanSel_ExeAssets() . '}]'
 	AssertEqual("v1.2.0", Updater_ParseTagName(Select.Call(StableAfterDev, "dev")),
 		"the dev channel must offer the stable release over its own prereleases")
 	OnlyDev := '[{"tag_name":"v0.0.0-dev.134","prerelease":true},{"tag_name":"v0.0.0-dev.133","prerelease":true}]'
@@ -51,6 +53,43 @@ _UpdChanSel_SelectsTheChannelsLatest() {
 	AssertFalse(NoRelease.Call(""), "a failed fetch is not an empty channel")
 }
 Test("Updater channels: a channel keeps its latest release from the shared list", _UpdChanSel_SelectsTheChannelsLatest)
+
+; The "assets" member of a release that carries this build's executable.
+_UpdChanSel_ExeAssets() {
+	return '"assets":[{"name":"' . _Updater_ReleaseAssetName() . '"}]'
+}
+
+; v1.1.6-dev.1 to .3 were published by hand with the Windows executables only
+; (2026-12-14). Windows offers them as before; a release without the executable
+; (published for another OS only) is skipped the same way Linux and macOS skip
+; the Windows-only ones, through the shared pick_latest_with rule.
+_UpdChanSel_SkipsReleasesWithoutTheExecutable() {
+	Select := _UpdaterTest_ResolveFunction("_Updater_SelectChannelRelease")
+	NoRelease := _UpdaterTest_ResolveFunction("_Updater_JsonIsNoChannelRelease")
+	Foreign := '"assets":[{"name":"other-os.tar.gz"}]'
+	HandMade := '['
+		. '{"tag_name":"v1.1.6-dev.3","prerelease":true,' . _UpdChanSel_ExeAssets() . '},'
+		. '{"tag_name":"v1.1.6-dev.2","prerelease":true,' . _UpdChanSel_ExeAssets() . '},'
+		. '{"tag_name":"v1.1.5","prerelease":false,' . _UpdChanSel_ExeAssets() . '}'
+		. ']'
+	AssertEqual("v1.1.6-dev.3", Updater_ParseTagName(Select.Call(HandMade, "dev")),
+		"Windows keeps the newest dev release, which carries its executable")
+	OtherOs := '['
+		. '{"tag_name":"v1.1.7-dev.1","prerelease":true,' . Foreign . '},'
+		. '{"tag_name":"v1.1.6-dev.3","prerelease":true,' . _UpdChanSel_ExeAssets() . '},'
+		. '{"tag_name":"v1.1.6","prerelease":false,' . Foreign . '},'
+		. '{"tag_name":"v1.1.5","prerelease":false,' . _UpdChanSel_ExeAssets() . '}'
+		. ']'
+	AssertEqual("v1.1.6-dev.3", Updater_ParseTagName(Select.Call(OtherOs, "dev")),
+		"a newer dev release without the executable is skipped")
+	AssertEqual("v1.1.5", Updater_ParseTagName(Select.Call(OtherOs, "main")),
+		"a newer stable release without the executable is skipped")
+	AssertEqual("v1.1.7-dev.1", Updater_ParseTagName(Select.Call(OtherOs, "dev", 0, true)),
+		"a feed list names no assets: it keeps the channel's newest tag")
+	AssertTrue(NoRelease.Call(Select.Call('[{"tag_name":"v1.1.6","prerelease":false,' . Foreign . '}]', "main")),
+		"a list without a Windows release offers none")
+}
+Test("Updater channels: a release without the Windows executable is skipped", _UpdChanSel_SkipsReleasesWithoutTheExecutable)
 
 _UpdChanSel_InterpretsListResponses() {
 	global _UpdaterFetchCache

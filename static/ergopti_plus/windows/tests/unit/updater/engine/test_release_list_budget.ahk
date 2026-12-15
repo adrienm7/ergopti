@@ -46,7 +46,9 @@ _URLB_Release(Tag, Published, Assets) {
 	loop Assets {
 		Items .= (A_Index > 1 ? "," : "")
 			. '{"url":"https://api.github.com/repos/o/r/releases/assets/' . A_Index . '","id":' . (300000000 + A_Index)
-			. ',"node_id":"RA_kwDOIiPc","name":"ErgoptiPlus-' . A_Index . '.zip","label":"","uploader":'
+			. ',"node_id":"RA_kwDOIiPc","name":"'
+			. (A_Index == Assets ? _Updater_ReleaseAssetName() : "ErgoptiPlus-" . A_Index . ".zip")
+			. '","label":"","uploader":'
 			. _URLB_User(41898282) . ',"content_type":"application/zip","state":"uploaded","size":' . (1000 * A_Index)
 			. ',"digest":"sha256:0f3c","download_count":' . A_Index
 			. ',"created_at":"2026-10-21T04:38:53Z","updated_at":"2026-10-21T04:38:54Z",'
@@ -111,10 +113,13 @@ _URLB_CheckDecodesOnlyWhatItReads() {
 			200, List, '"budget-etag"', "main", "test://release-list-budget", Request))
 		AssertEqual("v1.0." . (Releases - 2), Updater_ParseTagName(Selected),
 			"the channel's latest release must still be selected")
-		AssertEqual(Releases, Fresh["containers"],
-			"a fresh list must build one members map per release and nothing nested")
-		AssertTrue(Fresh["string_units"] < Releases * 400,
-			"only the tag, the date and the release keys may be decoded, not "
+		; Besides the index, only the offered release's assets are decoded: the
+		; pick asks whether it carries the Windows executable (pick_latest_with)
+		Pick := _URLB_Tally(() => _Updater_ReleaseNamesAsset(Selected, _Updater_ReleaseAssetName()))
+		AssertEqual(Releases + Pick["containers"], Fresh["containers"],
+			"a fresh list must build one members map per release and only the offered release's assets")
+		AssertTrue(Fresh["string_units"] < Releases * 400 + Pick["string_units"],
+			"only the tag, the date, the release keys and one release's assets may be decoded, not "
 			. Fresh["string_units"] . " code units")
 		Fields := _URLB_Tally(() => (Updater_ParseTagName(Selected), Updater_ParseBody(Selected),
 			_Updater_ParsePublishedAt(Selected)))

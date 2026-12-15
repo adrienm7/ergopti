@@ -998,7 +998,7 @@ _CLW_FindFeedRelease(Tag, Channel, AvailableFn := 0) {
 			Listed := true
 	if !Listed
 		return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
-	Newest := _Updater_SelectChannelRelease(List, Channel, _Updater_ReleaseListIndex(List))
+	Newest := _Updater_SelectChannelRelease(List, Channel, _Updater_ReleaseListIndex(List), true)
 	NewestTag := (Newest is String && Newest != "") ? Updater_ParseTagName(Newest) : ""
 	if (NewestTag == "" || _Updater_NormalizeTag(NewestTag) != Wanted
 			|| !UpdateChannels_ShouldOffer(NewestTag, Updater_CurrentVersion(), Channel, _Updater_InstalledChannel()))

@@ -30,6 +30,13 @@
 ; ===== 2.1) Authenticated asset parser ========
 ; ====================================
 
+; The release asset this build updates from: the bundle's executable.
+; @returns {String}
+_Updater_ReleaseAssetName() {
+	global BUNDLE_RELEASE_ASSET
+	return IsSet(BUNDLE_RELEASE_ASSET) and BUNDLE_RELEASE_ASSET != "" ? BUNDLE_RELEASE_ASSET : Identifiers.App.EXE
+}
+
 ; Parses the release object and returns the exact repository asset URL plus the
 ; SHA-256 digest authenticated by GitHub's release API. Asset objects contain
 ; nested metadata, so a flat-object regex cannot identify their field boundary
@@ -2193,8 +2200,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 			InstallObserver.Observer, InstallObserver.Epoch)
 		return false
 	}
-	AssetName := IsSet(BUNDLE_RELEASE_ASSET) and BUNDLE_RELEASE_ASSET != ""
-		? BUNDLE_RELEASE_ASSET : Identifiers.App.EXE
+	AssetName := _Updater_ReleaseAssetName()
 	; A release the public feed names (the Versions window's newest feed row)
 	; carries no asset list: its asset has the conventional URL, and its size and
 	; digest come from its signature below, never from the feed.

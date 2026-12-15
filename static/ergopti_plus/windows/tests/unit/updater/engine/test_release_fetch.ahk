@@ -644,8 +644,9 @@ _UpdaterTest_ListCacheSurvivesRestart() {
 	SavedEntry := _UpdaterListDiskEntry
 	Dir := A_Temp . "\ergopti-list-cache-" . A_TickCount
 	Url := Updater_ReleaseApiUrl()
-	ListA := '[{"tag_name":"v1.2.0","prerelease":false,"body":"first"},{"tag_name":"v1.1.0","prerelease":false}]'
-	ListB := '[{"tag_name":"v1.3.0","prerelease":false,"body":"second"},{"tag_name":"v1.2.0","prerelease":false}]'
+	Exe := '"assets":[{"name":"' . _Updater_ReleaseAssetName() . '"}]'
+	ListA := '[{"tag_name":"v1.2.0","prerelease":false,"body":"first",' . Exe . '},{"tag_name":"v1.1.0","prerelease":false,' . Exe . '}]'
+	ListB := '[{"tag_name":"v1.3.0","prerelease":false,"body":"second",' . Exe . '},{"tag_name":"v1.2.0","prerelease":false,' . Exe . '}]'
 	try {
 		_UpdaterListCacheDir := Dir
 		_UpdaterTest_ListCacheRestart()

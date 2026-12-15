@@ -33,8 +33,9 @@ _UTLC_StageCustody(Collision) {
 	Stage := Path . "." . StageTick . ".tmp"
 	SeedStage := Path . ".1.tmp"
 	Url := Updater_ReleaseApiUrl()
-	ListA := '[{"tag_name":"v1.2.0","prerelease":false,"body":"prior release"}]'
-	ListB := '[{"tag_name":"v1.3.0","prerelease":false,"body":"current release é😀"}]'
+	Exe := '"assets":[{"name":"' . _Updater_ReleaseAssetName() . '"}]'
+	ListA := '[{"tag_name":"v1.2.0","prerelease":false,"body":"prior release",' . Exe . '}]'
+	ListB := '[{"tag_name":"v1.3.0","prerelease":false,"body":"current release é😀",' . Exe . '}]'
 	Foreign := "independent pending release-list bytes é😀`n"
 	Clock := {Calls: 0}
 	StageNow() {

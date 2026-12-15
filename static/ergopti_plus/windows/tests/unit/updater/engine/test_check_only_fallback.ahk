@@ -27,7 +27,7 @@ _TUCO_FeedVectors() {
 	Assert(Corpus["cases"].Length >= 4, "the corpus holds its cases")
 	for Vector in Corpus["cases"] {
 		Index := _Updater_ReleaseListIndex(List)
-		Selected := _Updater_SelectChannelRelease(List, Vector["channel"], Index)
+		Selected := _Updater_SelectChannelRelease(List, Vector["channel"], Index, true)
 		AssertEqual(Vector["latest"], Updater_ParseTagName(Selected), Vector["id"])
 		Offered := UpdateChannels_ShouldOffer(Vector["latest"], Vector["current"], Vector["channel"], Vector["installed"])
 		AssertEqual(Vector["state"], Offered ? "available" : "up_to_date", Vector["id"])
