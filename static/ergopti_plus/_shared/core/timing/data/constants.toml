@@ -344,6 +344,14 @@ ollama_webview_autoclose_ms = 1800
 # LX: core/events/input_activity.lua.
 config_folder_idle_ms = 3000
 
+# Linux: how long a failed read of config.toml by the tap keys, the script
+# chords or the keyboard shortcuts is held before the daemon's tick reads it
+# again, and only while the keyboard is quiet (config_folder_idle_ms): never
+# on a key, so an unreachable network share costs no round trip per press, and
+# a share that comes back brings the shortcuts back without a restart.
+# LX: shortcuts/engine/config_load.lua.
+config_read_retry_ms = 30000
+
 # Input-source (keyboard layout) change debounce.
 # HS: karabiner/watchers.lua INPUT_SOURCE_DEBOUNCE_SEC.
 input_source_ms = 250

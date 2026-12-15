@@ -901,6 +901,7 @@ return {
 	"tests.unit.shortcuts.text_actions.test_llm_language_parameter_vectors",
 	"tests.unit.shortcuts.text_actions.test_send_input_parameter_vectors",
 	"tests.unit.shortcuts.text_actions.test_tap_keys",
+	"tests.unit.shortcuts.test_config_read_failure_cached",
 	"tests.unit.shortcuts.text_actions.test_dry_run_action_dispatch",
 	"tests.unit.shortcuts.text_actions.test_dry_run_remap_dispatch",
 	"tests.unit.shortcuts.keyboard.test_script_chords",

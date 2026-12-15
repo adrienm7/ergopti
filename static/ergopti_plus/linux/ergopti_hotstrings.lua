@@ -3934,6 +3934,15 @@ local function main()
 		-- The per-device ledger follows the committed store one bounded slice
 		-- at a time, so the other drivers can import this device's metrics.
 		RuntimeGuard.call("keystats ledger pump", keystats.pump_ledger)
+		-- A shortcut owner whose config.toml read failed reads it again here,
+		-- when due and while the keyboard is quiet, never on a key.
+		RuntimeGuard.call("shortcut configuration retry", function()
+			for _, name in ipairs({ "shortcuts.engine.tap_keys", "shortcuts.engine.script_chords",
+				"shortcuts.engine.keyboard_shortcuts" }) do
+				local owner = package.loaded[name]
+				if type(owner) == "table" then owner.retry_failed_load() end
+			end
+		end)
 
 		-- Persist. Until now the ONLY two flush() call sites were the SIGTERM
 		-- handler and the clean exit after the loop returns — so a SIGKILL, an OOM
