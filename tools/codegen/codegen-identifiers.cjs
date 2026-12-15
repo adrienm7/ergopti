@@ -131,6 +131,11 @@ const GROUP_SHAPE = {
 	linux_launchers: ABSOLUTE_PATH_SHAPE
 };
 
+// Values stored outside the application that must never follow a rename:
+// the Linux secret-service items carry their application attribute since
+// the first release, and a renamed value would orphan every stored key.
+const FROZEN_IDENTITIES = new Set(['linux_desktop.secret_service_application']);
+
 /** Stops generation with one exact reason. */
 function fail(message) {
 	console.error(`[ERROR] identifiers.json: ${message}`);
@@ -147,8 +152,11 @@ for (const group of GROUPS) {
 		if (!/^[a-z][a-z0-9_]*$/.test(key)) fail(`${group}.${key}: key must be snake_case.`);
 		if (typeof value !== 'string' || !(GROUP_SHAPE[group] ?? VALUE_SHAPE).test(value))
 			fail(`${group}.${key}: ${JSON.stringify(value)} is not a plain identifier, host or path.`);
-		// Two keys with one value are two names for one thing: keep one.
-		if (group !== 'app' && seen.has(value))
+		// Two keys with one value are two names for one thing: keep one. A
+		// frozen storage identity may equal a product name of today: it keeps
+		// its value when the product is renamed.
+		const frozen = FROZEN_IDENTITIES.has(`${group}.${key}`) && seen.get(value)?.startsWith('app.');
+		if (group !== 'app' && seen.has(value) && !frozen)
 			fail(`${group}.${key} repeats ${seen.get(value)} (${value}).`);
 		seen.set(value, `${group}.${key}`);
 	}

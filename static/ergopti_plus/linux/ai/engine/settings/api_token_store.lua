@@ -21,9 +21,10 @@
 ---    on a locked keyring exit 1 silently too (measured on gnome-keyring), so a
 ---    silent 1 is confirmed with `search`, which never prompts and still lists
 ---    a locked item: listed means locked, not absent, and not cleared.
---- 5. Items carry two attributes, the stable application value below and
----    "<entry id>#<revision>", so `secret-tool search application
----    ErgoptiPlus` lists every key this driver stored. Each
+--- 5. Items carry two attributes, the stable application value of
+---    identifiers.json (linux_desktop.secret_service_application) and
+---    "<entry id>#<revision>", so a `secret-tool search application` on it
+---    lists every key this driver stored. Each
 ---    store is a new revision: a changed key never overwrites the one the file
 ---    still names until the file is published.
 --- 6. The background calls (store_async, clear_async, probe_lock_async) never
@@ -53,8 +54,8 @@ local _tool_override = nil
 local APPLICATION_ATTRIBUTE = "application"
 -- The application value every stored item carries since the first release.
 -- It is a storage identity, not the product name: renaming it with the
--- product (Ergopti+ to Ergoptia in 1.2.0) would orphan every stored key.
-local APPLICATION_VALUE = "ErgoptiPlus"
+-- product (1.2.0) would orphan every stored key.
+local APPLICATION_VALUE = Identifiers.linux_desktop.secret_service_application
 local KEY_ATTRIBUTE = "api_key"
 -- secret-tool's stdin reader has an 8192-byte buffer and may exit successfully
 -- after storing only that prefix. Never publish a reference to truncated data.

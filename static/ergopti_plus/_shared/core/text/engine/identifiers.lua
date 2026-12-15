@@ -75,6 +75,7 @@ return {
 	},
 	linux_desktop = {
 		gnome_extension_uuid = "focus@ergopti.fr",
+		secret_service_application = "ErgoptiPlus",
 		gnome_switch_path = "/fr/ergopti/InputSource",
 		gnome_switch_interface = "fr.ergopti.InputSource1",
 		gnome_extension_missing = "gnome_extension_missing",
