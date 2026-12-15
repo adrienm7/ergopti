@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "فشل تنزيل حزمة التحديث. تحقّق من اتصالك بالإنترنت وأعد المحاولة.",
 	"updater.download_cancelled": "تم إلغاء تنزيل التحديث",
 	"updater.install_error_no_asset": "لا تتضمّن هذه النسخة ملفاً تنفيذياً لنظام Windows. افتح صفحة النسخة لتنزيلها يدوياً.",
+	"updater.install_error_no_macos_archive": "لا تحتوي النسخة المقترحة على أي ملف تثبيت لنظام macOS: لم يُثبَّت أي شيء.\n\nالإصدار الحالي: {1}",
 	"updater.install_local_source": "يتم التشغيل من مصدر محلي — التثبيت التلقائي متاح فقط لإصدارات الـ release.",
 	"updater.local_source": "يتم التشغيل من مصدر محلي — التحقق من التحديثات متاح فقط لإصدارات الإطلاق.",
 	"updater.no_connection": "تعذر الاتصال بـ GitHub. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.",

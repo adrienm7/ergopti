@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Güncelleme paketi indirilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.",
 	"updater.download_cancelled": "Güncelleme indirmesi iptal edildi",
 	"updater.install_error_no_asset": "Bu sürüm bir Windows yürütülebilir dosyası içermiyor. Manuel olarak indirmek için sürüm sayfasını açın.",
+	"updater.install_error_no_macos_archive": "Önerilen sürüm macOS için bir kurulum dosyası içermiyor: hiçbir şey kurulmadı.\n\nGeçerli sürüm: {1}",
 	"updater.install_local_source": "Yerel kaynaktan çalıştırılıyor — otomatik yükleme yalnızca release derlemeleri için kullanılabilir.",
 	"updater.local_source": "Yerel kaynaktan çalışıyor — güncelleme denetimi yalnızca yayın sürümlerinde kullanılabilir.",
 	"updater.no_connection": "GitHub’a ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",

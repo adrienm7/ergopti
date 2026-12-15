@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Download del pacchetto di aggiornamento non riuscito. Verifica la connessione a Internet e riprova.",
 	"updater.download_cancelled": "Download dell’aggiornamento annullato",
 	"updater.install_error_no_asset": "Questa release non include un eseguibile Windows. Apri la pagina della release per scaricarlo manualmente.",
+	"updater.install_error_no_macos_archive": "La release proposta non contiene alcun file di installazione per macOS: non è stato installato nulla.\n\nVersione corrente: {1}",
 	"updater.install_local_source": "Esecuzione da sorgente locale — l'installazione automatica è disponibile solo per le build di release.",
 	"updater.local_source": "Esecuzione da sorgente locale — la verifica degli aggiornamenti è disponibile solo per le build di release.",
 	"updater.no_connection": "Impossibile raggiungere GitHub. Controllare la connessione internet e riprovare.",

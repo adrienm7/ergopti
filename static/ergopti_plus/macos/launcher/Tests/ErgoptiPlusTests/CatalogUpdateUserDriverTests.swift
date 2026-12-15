@@ -186,11 +186,36 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		driver.showUpdateNotFoundWithError(NSError(domain: SUSparkleErrorDomain, code: Int(SUError.noUpdateError.rawValue))) {
 			acknowledgements += 1
 		}
-		XCTAssertEqual(presenter.prompts[0].prompt.message, catalog.text("updater.up_to_date", ["0.0.0-dev.7"]))
+		XCTAssertEqual(presenter.prompts[0].prompt.message,
+			catalog.text("updater.install_error_no_macos_archive", ["0.0.0-dev.7"]))
 		XCTAssertEqual(acknowledgements, 0,
 			"acknowledging ends Sparkle's session, which would close the notice at once")
 		presenter.choiceHandlers[0](nil)
 		XCTAssertEqual(acknowledgements, 1)
+	}
+
+	/// v1.1.5 offered v1.1.6-dev.3, published with Windows files only; Install
+	/// handed it to Sparkle, whose feed held nothing newer, and the user read
+	/// the up-to-date notice (no-platform-file-install).
+	func testAnInstallSparkleCannotFindIsAnErrorNotUpToDate() throws {
+		let presenter = RecordingPresenter()
+		let catalog = try Self.localization("fr")
+		var lines: [String] = []
+		let driver = CatalogUpdateUserDriver(
+			textsProvider: { UpdatePromptTexts(localization: catalog) },
+			presenter: presenter,
+			currentVersion: { "1.1.5" },
+			log: { lines.append($0) })
+		// Reason 1 is SPUNoUpdateFoundReasonOnLatestVersion: the feed's newest item is the installed one
+		let error = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.noUpdateError.rawValue),
+			userInfo: [SPUNoUpdateFoundReasonKey: NSNumber(value: 1)])
+		driver.showUpdateNotFoundWithError(error) {}
+		let shown = try XCTUnwrap(presenter.prompts.first).prompt
+		XCTAssertEqual(shown.message, catalog.text("updater.install_error_no_macos_archive", ["1.1.5"]))
+		XCTAssertNotEqual(shown.message, catalog.text("updater.up_to_date", ["1.1.5"]),
+			"an install that found no macOS archive must never read as up to date")
+		XCTAssertTrue(lines.contains { $0.hasPrefix("ERROR:") && $0.contains("no macOS archive") && $0.contains("reason 1") },
+			"the refused install is logged as an error")
 	}
 
 	func testErrorsNeverShowSparkleText() throws {

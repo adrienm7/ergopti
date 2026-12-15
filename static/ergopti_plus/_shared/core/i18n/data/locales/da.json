@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Det lykkedes ikke at hente opdateringspakken. Tjek din internetforbindelse, og prøv igen.",
 	"updater.download_cancelled": "Download af opdateringen annulleret",
 	"updater.install_error_no_asset": "Denne udgivelse indeholder ikke en Windows-eksekverbar fil. Åbn udgivelsessiden for at hente den manuelt.",
+	"updater.install_error_no_macos_archive": "Den tilbudte udgivelse indeholder ingen installationsfil til macOS: intet blev installeret.\n\nNuværende version: {1}",
 	"updater.install_local_source": "Kører fra lokal kilde — automatisk installation er kun tilgængelig for release-builds.",
 	"updater.local_source": "Kører fra lokal kilde — kontrol af opdateringer er kun tilgængelig for udgivelsesbuilds.",
 	"updater.no_connection": "Kunne ikke nå GitHub. Tjek din internetforbindelse, og prøv igen.",

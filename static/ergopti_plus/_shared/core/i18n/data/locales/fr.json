@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Le téléchargement de la mise à jour a échoué. Vérifiez votre connexion Internet et réessayez.",
 	"updater.download_cancelled": "Téléchargement de la mise à jour annulé",
 	"updater.install_error_no_asset": "Cette version ne contient pas d’exécutable Windows à installer. Ouvrez la page de la version pour télécharger manuellement.",
+	"updater.install_error_no_macos_archive": "La version proposée ne contient aucun fichier d’installation pour macOS : rien n’a été installé.\n\nVersion actuelle : {1}",
 	"updater.install_local_source": "Exécution depuis une source locale — l’installation automatique n’est disponible que pour les versions de release.",
 	"updater.local_source": "Exécution depuis une source locale — la vérification des mises à jour n’est disponible que pour les versions de release.",
 	"updater.no_connection": "Impossible de joindre GitHub. Vérifiez votre connexion Internet et réessayez.",

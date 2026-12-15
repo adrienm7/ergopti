@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "הורדת חבילת העדכון נכשלה. בדוק את חיבור האינטרנט שלך ונסה שוב.",
 	"updater.download_cancelled": "הורדת העדכון בוטלה",
 	"updater.install_error_no_asset": "גרסה זו אינה כוללת קובץ הפעלה ל-Windows. פתח את עמוד הגרסה להורדה ידנית.",
+	"updater.install_error_no_macos_archive": "הגרסה המוצעת אינה כוללת קובץ התקנה ל-macOS: דבר לא הותקן.\n\nגרסה נוכחית: {1}",
 	"updater.install_local_source": "פועל ממקור מקומי — התקנה אוטומטית זמינה רק לבניות release.",
 	"updater.local_source": "פועל ממקור מקומי — בדיקת עדכונים זמינה רק לבניות הפצה.",
 	"updater.no_connection": "לא ניתן להתחבר ל-GitHub. בדוק את חיבור האינטרנט ונסה שוב.",

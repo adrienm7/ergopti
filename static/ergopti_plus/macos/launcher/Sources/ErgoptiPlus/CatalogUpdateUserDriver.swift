@@ -52,7 +52,7 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 	///   - textsProvider: Resolves the catalog for each window, so a language
 	///     change applies to the next prompt; nil when the catalog is unreadable.
 	///   - presenter: Owns the windows.
-	///   - currentVersion: Version shown by the up-to-date notice.
+	///   - currentVersion: Version shown when the offered release has no macOS archive.
 	///   - log: Launcher log sink.
 	init(
 		textsProvider: @escaping () -> UpdatePromptTexts?,
@@ -158,9 +158,20 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 		log("update release notes unavailable: \(nsError.domain) \(nsError.code)")
 	}
 
+	/// Every Sparkle check is the Lua driver's handoff of a release it offered
+	/// (the update window's Install, the About row, the notification), never a
+	/// plain check: Lua answers "up to date" itself. A feed that holds no newer
+	/// item for this Mac therefore means the offered release has no macOS
+	/// archive, and saying "up to date" hid that failure behind a success
+	/// (field report 2026-12-15, v1.1.5 offered v1.1.6-dev.3 with Windows files
+	/// only).
 	func showUpdateNotFoundWithError(_ error: any Error,
 									 acknowledgement: @escaping () -> Void) {
 		cancellation = nil
+		let nsError = error as NSError
+		let reason = (nsError.userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)?.intValue ?? -1
+		log("ERROR: update install refused: the feed holds no macOS archive of the offered release "
+			+ "(\(nsError.domain) \(nsError.code), reason \(reason), installed \(currentVersion()))")
 		guard let texts = resolveTexts() else {
 			acknowledgement()
 			return
@@ -168,7 +179,7 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 		// Acknowledging ends Sparkle's session, which dismisses the installation
 		// UI: answer only once the user closed the notice.
 		pendingAcknowledgement = acknowledgement
-		presenter.present(texts.upToDate(currentVersion: currentVersion()), activate: true) { [weak self] _ in
+		presenter.present(texts.noMacArchive(currentVersion: currentVersion()), activate: true) { [weak self] _ in
 			self?.acknowledge()
 		}
 	}

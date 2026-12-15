@@ -48,7 +48,7 @@ struct UpdatePromptTexts {
 		"updater.ready_to_install_body",
 		"updater.install_and_restart",
 		"updater.install_on_quit",
-		"updater.up_to_date",
+		"updater.install_error_no_macos_archive",
 		"updater.no_connection",
 		"updater.install_error",
 		"updater.install_error_signature",
@@ -131,11 +131,12 @@ struct UpdatePromptTexts {
 			choices: [.install, .dismiss])
 	}
 
-	/// A user-initiated check found nothing newer.
-	func upToDate(currentVersion: String) -> UpdatePrompt {
+	/// The release the driver offered is not in the feed for this Mac: it has
+	/// no macOS archive, and nothing was installed.
+	func noMacArchive(currentVersion: String) -> UpdatePrompt {
 		return UpdatePrompt(
 			title: text("updater.window_title"),
-			message: text("updater.up_to_date", [currentVersion]),
+			message: text("updater.install_error_no_macos_archive", [currentVersion]),
 			buttons: [text("updater.close")])
 	}
 

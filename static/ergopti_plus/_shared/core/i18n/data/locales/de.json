@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Das Update-Paket konnte nicht heruntergeladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
 	"updater.download_cancelled": "Download des Updates abgebrochen",
 	"updater.install_error_no_asset": "Diese Version enthält keine Windows-Executable. Öffnen Sie die Release-Seite zum manuellen Download.",
+	"updater.install_error_no_macos_archive": "Die angebotene Version enthält keine Installationsdatei für macOS: Es wurde nichts installiert.\n\nAktuelle Version: {1}",
 	"updater.install_local_source": "Ausführung aus lokaler Quelle — die automatische Installation ist nur für Release-Builds verfügbar.",
 	"updater.local_source": "Ausführung aus lokaler Quelle — die Aktualisierungsprüfung ist nur für Release-Builds verfügbar.",
 	"updater.no_connection": "GitHub konnte nicht erreicht werden. Bitte Internetverbindung prüfen und erneut versuchen.",

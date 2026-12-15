@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "アップデートパッケージのダウンロードに失敗しました。インターネット接続を確認して再試行してください。",
 	"updater.download_cancelled": "アップデートのダウンロードをキャンセルしました",
 	"updater.install_error_no_asset": "このリリースには Windows 用実行ファイルが含まれていません。リリースページを開いて手動でダウンロードしてください。",
+	"updater.install_error_no_macos_archive": "提案されたリリースには macOS 用のインストールファイルが含まれていません。何もインストールされていません。\n\n現在のバージョン: {1}",
 	"updater.install_local_source": "ローカルソースから実行中 — 自動インストールは release ビルドでのみ利用可能です。",
 	"updater.local_source": "ローカルソースから実行中です — アップデートの確認はリリースビルドでのみ利用できます。",
 	"updater.no_connection": "GitHub に接続できませんでした。インターネット接続を確認してもう一度お試しください。",

@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Falha ao transferir o pacote de atualização. Verifique a sua ligação à Internet e tente novamente.",
 	"updater.download_cancelled": "Transferência da atualização cancelada",
 	"updater.install_error_no_asset": "Esta versão não inclui um executável para Windows. Abra a página da versão para transferir manualmente.",
+	"updater.install_error_no_macos_archive": "A versão proposta não contém nenhum ficheiro de instalação para macOS: nada foi instalado.\n\nVersão atual: {1}",
 	"updater.install_local_source": "A executar a partir de fonte local — a instalação automática só está disponível para builds de release.",
 	"updater.local_source": "A executar a partir de uma origem local — a verificação de atualizações só está disponível para builds de release.",
 	"updater.no_connection": "Não foi possível contactar o GitHub. Verifique a sua ligação à Internet e tente novamente.",

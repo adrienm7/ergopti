@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Het downloaden van het updatepakket is mislukt. Controleer uw internetverbinding en probeer het opnieuw.",
 	"updater.download_cancelled": "Downloaden van de update geannuleerd",
 	"updater.install_error_no_asset": "Deze release bevat geen Windows-uitvoerbaar bestand. Open de releasepagina om handmatig te downloaden.",
+	"updater.install_error_no_macos_archive": "De aangeboden release bevat geen installatiebestand voor macOS: er is niets geïnstalleerd.\n\nHuidige versie: {1}",
 	"updater.install_local_source": "Uitgevoerd vanaf lokale bron — automatische installatie is alleen beschikbaar voor release-builds.",
 	"updater.local_source": "Wordt uitgevoerd vanaf lokale bron — controleren op updates is alleen beschikbaar voor release-builds.",
 	"updater.no_connection": "Kan GitHub niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",

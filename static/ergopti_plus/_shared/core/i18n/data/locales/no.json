@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "Nedlasting av oppdateringspakken mislyktes. Sjekk internettforbindelsen og prøv igjen.",
 	"updater.download_cancelled": "Nedlasting av oppdateringen avbrutt",
 	"updater.install_error_no_asset": "Denne utgivelsen inneholder ingen Windows-kjørbar fil. Åpne utgivelsessiden for å laste ned manuelt.",
+	"updater.install_error_no_macos_archive": "Den tilbudte utgivelsen inneholder ingen installasjonsfil for macOS: ingenting ble installert.\n\nNåværende versjon: {1}",
 	"updater.install_local_source": "Kjører fra lokal kilde — automatisk installasjon er kun tilgjengelig for release-bygg.",
 	"updater.local_source": "Kjører fra lokal kilde — oppdateringssjekk er bare tilgjengelig for utgivelsesbygg.",
 	"updater.no_connection": "Kunne ikke nå GitHub. Sjekk internettforbindelsen og prøv igjen.",

@@ -5394,6 +5394,7 @@
 	"updater.install_error_download": "업데이트 패키지를 다운로드하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하십시오.",
 	"updater.download_cancelled": "업데이트 다운로드가 취소되었습니다",
 	"updater.install_error_no_asset": "이 릴리스에는 Windows 실행 파일이 포함되어 있지 않습니다. 릴리스 페이지를 열어 수동으로 다운로드하십시오.",
+	"updater.install_error_no_macos_archive": "제안된 릴리스에는 macOS용 설치 파일이 없습니다. 아무것도 설치되지 않았습니다.\n\n현재 버전: {1}",
 	"updater.install_local_source": "로컬 소스에서 실행 중 — 자동 설치는 릴리스 빌드에서만 가능합니다.",
 	"updater.local_source": "로컬 소스에서 실행 중 — 업데이트 확인은 릴리스 빌드에서만 사용할 수 있습니다.",
 	"updater.no_connection": "GitHub에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
