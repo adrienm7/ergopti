@@ -1547,6 +1547,7 @@ passed++;
 // manifest's name, under the variable each script binds it to.
 {
 	const { spawnSync } = require('node:child_process');
+	const { bashExecutable } = require('../lib/git-bash.cjs');
 	const display = require('#products').name('app', 'display');
 	const { rel } = require('#paths');
 	const identifiers = read(
@@ -1560,7 +1561,7 @@ passed++;
 	]) {
 		const match = /status_window="\$\(xwininfo [^|]*\|\s*(awk [^\n]*?)\)"/.exec(read(script));
 		assert.ok(match, `${script} still finds the status window with awk`);
-		const found = spawnSync('sh', ['-c', `printf '%s' "$WINDOWS" | ${match[1]}`], {
+		const found = spawnSync(bashExecutable(), ['-c', `printf '%s' "$WINDOWS" | ${match[1]}`], {
 			encoding: 'utf8',
 			env: { ...process.env, WINDOWS: windows, [variable]: display }
 		});
