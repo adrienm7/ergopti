@@ -629,7 +629,9 @@ Test("personal DATA frame: actual full Build intercepts before separator flush o
 ; not a pure comparison, so a mutation made by such code is still refused.
 _SMB_FramePendingWalkCounts() {
 	Counts := _PerfCountersOwner().Counts
-	return [Counts.Get("menu.frame_pending_walk", 0), Counts.Get("menu.frame_pending_skip", 0)]
+	; A source check reused whole (frame-guard-memo) skips its pending walk too.
+	return [Counts.Get("menu.frame_pending_walk", 0),
+		Counts.Get("menu.frame_pending_skip", 0) + Counts.Get("menu.frame_source_skip", 0)]
 }
 
 _SMB_FramePendingWalksFollowForeignCalls() {
@@ -673,6 +675,43 @@ _SMB_FramePendingWalksFollowForeignCalls() {
 }
 Test("personal DATA frame: pending receipts are walked after foreign calls only and mutations stay refused (frame-pending-walk)",
 	_SMB_FramePendingWalksFollowForeignCalls)
+
+; (frame-guard-memo) The owner and source checks ran in full at every native step of
+; the publication: 165 ms of the 215 ms a five-row personal frame took (profile of
+; 2026-12-15). They run in full again only after a foreign call, and a change such a
+; call makes is still refused.
+_SMB_FrameGuardChecksFollowForeignCalls() {
+	Native := Menu()
+	Action := (*) => 0
+	Data := [Map("label", "Frame one", "action", Action), Map("label", "Frame two", "action", Action)]
+	Binding := Map("manifest_key", "personal_shortcuts_frame", "children_id", "personal_shortcuts_registered",
+		"provider", () => Data)
+	Counts := _PerfCountersOwner().Counts
+	Read := () => [Counts.Get("menu.frame_owner_check", 0), Counts.Get("menu.frame_owner_skip", 0),
+		Counts.Get("menu.frame_source_check", 0), Counts.Get("menu.frame_source_skip", 0)]
+	try {
+		Before := Read()
+		AssertEqual(1, MenuRenderer_AppendFrameData(Native, "shortcuts_menu", "personal_shortcuts", Binding))
+		After := Read()
+		OwnerChecks := After[1] - Before[1], OwnerSkips := After[2] - Before[2]
+		SourceChecks := After[3] - Before[3], SourceSkips := After[4] - Before[4]
+		Assert(OwnerSkips > OwnerChecks, "repeated owner checks reuse the last one (checks=" . OwnerChecks
+			. ", skips=" . OwnerSkips . ")")
+		Assert(SourceSkips > SourceChecks, "repeated source checks reuse the last one (checks=" . SourceChecks
+			. ", skips=" . SourceSkips . ")")
+		Assert(SourceChecks >= 2 && SourceChecks <= 14, "full source checks follow the foreign calls (checks="
+			. SourceChecks . ")")
+		_CTC_ReleaseMenu(Native)
+		Native := Menu()
+		; The provider is a foreign call: a binding it withdraws is still refused.
+		Binding["provider"] := () => (Binding.Delete("children_id"), Binding["children_id_moved"] := 1, Data)
+		AssertEqual(0, MenuRenderer_AppendFrameData(Native, "shortcuts_menu", "personal_shortcuts", Binding, , , &Admitted),
+			"a binding changed by the provider is refused")
+		AssertFalse(Admitted)
+	} finally _CTC_ReleaseMenu(Native)
+}
+Test("personal DATA frame: owner and source checks run in full after foreign calls only (frame-guard-memo)",
+	_SMB_FrameGuardChecksFollowForeignCalls)
 
 ; Earlier pending leaves keep their rows sealed, so the receipts hold none of them:
 ; with the rows in the receipts, capturing and walking them for the empty personal
