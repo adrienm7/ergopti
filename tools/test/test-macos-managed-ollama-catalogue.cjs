@@ -70,7 +70,11 @@ const script = pipeline
 	.filter((line) => !line.trimStart().startsWith('#'))
 	.join('\n');
 function publicationHook(script) {
-	const block = script.match(/if \[ "\$create_release" = true \]; then\n([\s\S]*?)^fi$/m);
+	// A fresh publication that carries macOS assets: a single-OS prerelease
+	// without them publishes no feed and has no macOS set to admit.
+	const block = script.match(
+		/if \[ "\$create_release" = true \] && has macos; then\n([\s\S]*?)^fi$/m
+	);
 	return Boolean(
 		block &&
 			/python3 tools\/build\/verify-macos-managed-ollama-publication\.py \\\n\s+--assets release-assets --tag "\$TAG" \\\n\s+--version "\$\{TAG#v\}" --channel "\$CHANNEL"/.test(
