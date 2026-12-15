@@ -103,6 +103,15 @@ local _on_reload = nil
 -- derived from it never lines up with real elapsed time.
 local _now_ms = Monotonic.now_ms
 
+-- Whether the keyboard is quiet. The identity check, the coverage retry and the
+-- mtime poll stat the configuration folder from the daemon's tick, which shares
+-- its thread with the keyboard: on a network share each stat held the next key
+-- for a round trip. They wait for a pause; a reload already due still runs.
+local function _default_input_quiet()
+	return require("core.events.input_activity").config_folder_quiet()
+end
+local _input_quiet = _default_input_quiet
+
 -- Debounce deadline: monotonic wall-clock time (ms) after which the reload
 -- fires. Set by _schedule_reload(); cleared after the callback fires.
 local _reload_deadline = nil
@@ -944,6 +953,8 @@ end
 ---   .source_dirs     table|nil   Developer run only: source trees watched recursively for .lua.
 ---   .on_source_change function|nil Called instead of on_reload when a settled change holds one of their .lua files.
 ---   .now_ms          function() → number  Optional wall-clock source (ms) for tests.
+---   .input_quiet     function() → boolean  Optional keyboard-quiet predicate for tests
+---                    (core/events/input_activity.lua by default).
 function M.start(opts)
 	opts = type(opts) == "table" and opts or {}
 	local hotstrings_dir = opts.hotstrings_dir
@@ -953,6 +964,10 @@ function M.start(opts)
 	_on_reload           = opts.on_reload
 	_base_dir            = base_dir
 	if type(opts.now_ms) == "function" then _now_ms = opts.now_ms end
+	if opts.input_quiet ~= nil then
+		assert(type(opts.input_quiet) == "function", "file_watchers.start: input_quiet must be a function")
+		_input_quiet = opts.input_quiet
+	end
 
 	if not hotstrings_dir and not base_dir and personal_dir == "" then
 		Logger.warn(LOG, "start() called with no directories to watch — no-op.")
@@ -1097,6 +1112,7 @@ function M.pump()
 	_retry_personal_retirement()
 	-- Always check the debounce deadline (both backends).
 	_check_deadline()
+	if not _input_quiet() then return end
 	_retry_personal_coverage()
 	_verify_personal_file()
 
@@ -1140,6 +1156,7 @@ function M.stop()
 	_source_dirs, _on_source_change = {}, nil
 
 	_on_reload = nil
+	_input_quiet = _default_input_quiet
 	local retired = next(_personal_retiring) == nil and next(_legacy_retiring) == nil
 	Logger.debug(LOG, retired and "All file watchers stopped." or "File watchers deactivated; native retirement remains owned.")
 	return retired

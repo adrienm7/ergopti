@@ -448,6 +448,7 @@ return {
 	"tests.unit.settings.test_file_watchers_debounce_clock_source",
 	"tests.unit.settings.test_file_watchers_personal_topology",
 	"tests.unit.settings.test_file_watchers_single_selected_toml",
+	"tests.unit.settings.test_file_watchers_typing_quiet",
 	"tests.unit.gestures.engine.config.test_manager_config",
 	"tests.unit.gestures.engine.config.test_manager_gesture_parameter_binding",
 	"tests.meta.harness.test_helper_assertions",
