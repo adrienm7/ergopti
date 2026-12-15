@@ -6746,6 +6746,24 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		);
 		assert.equal(typing.toTyped('mais', reg).typed, 'm★');
 		assert.equal(typing.expand('m★', reg), 'mais');
+		assert.equal(typing.toTyped('mais', reg).report.saved, 2);
+	});
+
+	test('counts the swallowed end character among the keys a replacement costs', () => {
+		const reg = build(
+			[
+				['estu', 'es-tu'],
+				['ab', 'abcd']
+			],
+			{ terminators: [{ chars: ['★'], consume: true }] }
+		);
+		// « estu★ » is five keys for five characters: no saving, so typed as written
+		// (shortcut_typing_vectors end_character_kept_or_magic_key_typed).
+		assert.equal(typing.toTyped('es-tu-là', reg).typed, 'es-tu-là');
+		assert.equal(typing.toTyped('es-tu-là', reg).report.saved, 0);
+		// « ab★ » is three keys for four characters: one saved.
+		assert.equal(typing.toTyped('abcd', reg).typed, 'ab★');
+		assert.equal(typing.toTyped('abcd', reg).report.saved, 1);
 	});
 
 	test('treats a final entry that rewrites the typed text as no edit', () => {

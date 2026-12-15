@@ -700,7 +700,9 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 				reach += 1;
 			} else if (registry.consumeChar !== null) typed = v.tcps.concat([registry.consumeChar]);
 			else continue;
-			yield { variant: v, typed, reach, saving: n - v.tcps.length };
+			// The keys pressed against the characters they stand for: a swallowed
+			// end character is a key the text does not have, so it costs one.
+			yield { variant: v, typed, reach, saving: reach - i - typed.length };
 		}
 	}
 
