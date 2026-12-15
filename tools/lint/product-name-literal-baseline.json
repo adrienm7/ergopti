@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3147,
-		"total": 23104,
-		"app": 22216,
+		"files": 3146,
+		"total": 23102,
+		"app": 22214,
 		"reverse_dns": 320,
 		"lab": 568
 	},
@@ -5811,9 +5811,6 @@
 		},
 		"static/layouts/registry/index.json": {
 			"app": 24
-		},
-		"stryker.config.mjs": {
-			"app": 2
 		},
 		"tools/audit/census-log-vocabulary.cjs": {
 			"app": 1

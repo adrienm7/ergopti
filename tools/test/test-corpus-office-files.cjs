@@ -5,7 +5,7 @@
  * MODULE: Corpus Office Files Test
  * DESCRIPTION:
  * Reads a written .docx and a written .odt end to end through
- * static/ergopti_plus/_shared/ui/layout_analysis/corpus_files.js, the module
+ * the shared tree's ui/layout_analysis/corpus_files.js, the module
  * the Comparer and the editor's analysis panel pick a file with: a real
  * archive on disk, the page's reader, the paragraphs of the office XML part.
  *
@@ -37,17 +37,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const { REPO_ROOT } = require('../lib/paths.cjs');
+const { shared } = require('../lib/paths.cjs');
 
-const SOURCE = path.join(
-	REPO_ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ui',
-	'layout_analysis',
-	'corpus_files.js'
-);
+const SOURCE = shared('ui', 'layout_analysis', 'corpus_files.js');
 const LOCAL_SIGNATURE = 0x04034b50;
 const CENTRAL_SIGNATURE = 0x02014b50;
 const EOCD_SIGNATURE = 0x06054b50;

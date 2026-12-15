@@ -86,6 +86,7 @@
 'use strict';
 
 const { sharedRel } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const assert = require('assert/strict');
 const fs = require('fs');
@@ -185,11 +186,13 @@ function load_config(rel_path) {
 	const abs = path.resolve(__dirname, '../..', rel_path);
 	const src = fs
 		.readFileSync(abs, 'utf8')
-		.replace(/^export default (\w+);?\s*$/m, 'module.exports = $1;');
+		.replace(/^export default (\w+);?\s*$/m, 'module.exports = $1;')
+		// A default import of a CommonJS module is its exports, resolved from the config.
+		.replace(/^import (\w+) from ('[^']+');$/gm, 'const $1 = require($2);');
 	const mod = { exports: {} };
 	// eslint-disable-next-line no-eval
 	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
-	fn(mod, mod.exports, require, abs, path.dirname(abs));
+	fn(mod, mod.exports, require('module').createRequire(abs), abs, path.dirname(abs));
 	return mod.exports;
 }
 
@@ -8564,7 +8567,7 @@ suite('27/ PDF Text Reader', () => {
 suite('28/ Corpus Files (a picked file to text, and the Studio hand-offs)', () => {
 	const zlib = require('zlib');
 	const source = path.resolve(__dirname, '../..', sharedRel('ui/layout_analysis/corpus_files.js'));
-	const SITE = 'https://example.test/static/ergopti_plus/_shared/ui/layout_analysis/';
+	const SITE = `https://example.test/${sharedRel('ui/layout_analysis')}/`;
 
 	/** A document node, as the picker and the script loader build on it. */
 	const element = (tagName) => ({
@@ -9475,15 +9478,16 @@ suite('28/ Corpus Files (a picked file to text, and the Studio hand-offs)', () =
 				}
 			}
 		});
-		const corpus = { id: 'fr', text: { path: 'static/corpus/fr.txt', format: 'lines' } };
+		const corpus = { id: 'fr', text: { path: 'texts/fr.txt', format: 'lines' } };
 		assert.equal(await api.builtinText(corpus), 'lu Texte brut');
 		assert.deepEqual(fetched, [
-			new URL('../../../../static/corpus/fr.txt', `${SITE}corpus_files.js`).href
+			// SITE_ROOT climbs from this folder to the folder the site serves.
+			`https://example.test/${repoPaths.rel('site_static')}/texts/fr.txt`
 		]);
 		assert.deepEqual(same(calls), [
 			{
 				text: 'Texte brut',
-				options: { id: 'fr', path: 'static/corpus/fr.txt', format: 'lines' }
+				options: { id: 'fr', path: 'texts/fr.txt', format: 'lines' }
 			}
 		]);
 		assert.equal(await rejected(api.builtinText({ id: 'words' })), 'corpus_has_no_text');
@@ -9545,14 +9549,14 @@ suite('28/ Corpus Files (a picked file to text, and the Studio hand-offs)', () =
 				}
 			}
 		});
-		const corpus = { id: 'fr', text: { path: 'static/corpus/fr.txt', format: 'lines' } };
+		const corpus = { id: 'fr', text: { path: 'texts/fr.txt', format: 'lines' } };
 		assert.equal(await api.builtinText(corpus), 'lu Texte de l’hôte');
 		assert.deepEqual(asked, ['fr']);
 		// The host's text is read as the tables were counted, under the corpus id.
 		assert.deepEqual(same(calls), [
 			{
 				text: 'Texte de l’hôte',
-				options: { id: 'fr', path: 'static/corpus/fr.txt', format: 'lines' }
+				options: { id: 'fr', path: 'texts/fr.txt', format: 'lines' }
 			}
 		]);
 		// A failed download is the same refusal as a failed fetch.
@@ -9719,35 +9723,34 @@ suite('29/ Stryker Configuration', () => {
 	// Every target, in the order the config lists them: adding or dropping one is a
 	// review decision, not a silent change to what the score is computed over.
 	const TARGETS = [
-		'static/ergopti_plus/_shared/core/text/data/domain/Registry.spec.js',
-		'static/ergopti_plus/_shared/core/text/data/domain/HotstringMatcher.spec.js',
-		'static/ergopti_plus/_shared/updater/data/version.js',
-		'static/ergopti_plus/_shared/updater/data/schedule.js',
-		'static/ergopti_plus/_shared/ui/update_channels.js',
-		'static/ergopti_plus/_shared/ui/version_order.js',
-		'static/ergopti_plus/_shared/ui/metrics_freshness.js',
-		'static/ergopti_plus/_shared/ui/key_shape.js',
-		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
-		'static/ergopti_plus/_shared/ui/metrics_calendar.js',
-		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js',
-		'static/ergopti_plus/_shared/ui/program_parameter.js',
-		'static/ergopti_plus/_shared/core/ui/data/tooltip/dequeue.js',
-		'static/ergopti_plus/_shared/core/ui/data/tooltip/layout.js',
-		'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js',
-		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js',
-		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
-		'static/ergopti_plus/_shared/ui/layout_analysis/pdf_text.js',
-		'static/ergopti_plus/_shared/ui/layout_analysis/corpus_files.js'
+		sharedRel('core/text/data/domain/Registry.spec.js'),
+		sharedRel('core/text/data/domain/HotstringMatcher.spec.js'),
+		sharedRel('updater/data/version.js'),
+		sharedRel('updater/data/schedule.js'),
+		sharedRel('ui/update_channels.js'),
+		sharedRel('ui/version_order.js'),
+		sharedRel('ui/metrics_freshness.js'),
+		sharedRel('ui/key_shape.js'),
+		sharedRel('ui/metrics_chart_values.js'),
+		sharedRel('ui/metrics_calendar.js'),
+		sharedRel('ui/metrics_rebuild_banner.js'),
+		sharedRel('ui/program_parameter.js'),
+		sharedRel('core/ui/data/tooltip/dequeue.js'),
+		sharedRel('core/ui/data/tooltip/layout.js'),
+		sharedRel('core/ui/data/tooltip/lifecycle.js'),
+		sharedRel('settings/data/value_schema/value_check.js'),
+		sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js'),
+		sharedRel('ui/layout_analysis/pdf_text.js'),
+		sharedRel('ui/layout_analysis/corpus_files.js')
 	];
 
 	test('runs this harness as its only test command', () => {
 		assert.equal(config.testRunner, 'command');
-		assert.deepEqual(config.commandRunner, {
-			command: 'node tools/test/test-mutation-targets.cjs'
-		});
-		// The command above has to be this file, or the checks below would be
-		// guarding someone else's harness.
-		assert.equal(path.resolve(root, 'tools/test/test-mutation-targets.cjs'), __filename);
+		// The command has to run this file, or the checks below would be guarding
+		// someone else's harness.
+		const harness = repoPaths.rel('tools.test', path.basename(__filename));
+		assert.deepEqual(config.commandRunner, { command: `node ${harness}` });
+		assert.equal(path.resolve(root, harness), __filename);
 	});
 
 	test('mutates every target once, and only the target list', () => {

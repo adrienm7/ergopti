@@ -5,10 +5,10 @@
  * own (Ergopti's shared hotstring corpus and its demo extension).
  *
  * The package normally sits at `<repository>/packages/hotstrings-web`, so a
- * fixed `../../../` reaches the root. Mutation testing copies the package into
- * `.stryker-tmp/sandbox-*`, where that fixed depth is wrong; the sandbox still
- * lives inside the repository, so walking up to a repository marker finds the
- * same fixtures there.
+ * fixed climb of three folders reaches the root. Mutation testing copies the
+ * package into `.stryker-tmp/sandbox-*`, where that fixed depth is wrong; the
+ * sandbox still lives inside the repository, so walking up to a repository
+ * marker finds the same fixtures there.
  */
 
 import { existsSync } from 'node:fs';
@@ -16,15 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** A file every checkout of the repository holds, used to recognise its root. */
-const MARKER = join(
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'tests',
-	'corpus',
-	'hotstrings',
-	'vectors.json'
-);
+const MARKER = join('manifest', 'paths.json');
 
 /**
  * The repository root as a directory URL, usable as a base with `new URL()`.

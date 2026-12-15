@@ -19,6 +19,11 @@
  * ==============================================================================
  */
 
+// The targets live in the shared tree, whose location the paths manifest owns.
+import paths from './tools/lib/paths.cjs';
+
+const { sharedRel } = paths;
+
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
@@ -34,61 +39,61 @@ const config = {
 		// measuring anything real. Registry and HotstringMatcher contain
 		// the canonical algorithmic code (bucketing, sorting, matching) that the
 		// harness actually exercises — those are the meaningful mutation targets.
-		'static/ergopti_plus/_shared/core/text/data/domain/Registry.spec.js',
-		'static/ergopti_plus/_shared/core/text/data/domain/HotstringMatcher.spec.js',
+		sharedRel('core/text/data/domain/Registry.spec.js'),
+		sharedRel('core/text/data/domain/HotstringMatcher.spec.js'),
 		// The canonical semver ordering the three updaters replay. It is pure
 		// logic with a shared vector table, so every mutant is killable.
-		'static/ergopti_plus/_shared/updater/data/version.js',
+		sharedRel('updater/data/version.js'),
 		// The canonical update-check schedule the three updaters replay. Same
 		// shape: pure arithmetic over a shared vector table, every mutant killable.
-		'static/ergopti_plus/_shared/updater/data/schedule.js',
+		sharedRel('updater/data/schedule.js'),
 		// The update-channel registry interpreter the Versions page, the Lua port
 		// and the AHK port share: a pure data interpreter with one vector table.
-		'static/ergopti_plus/_shared/ui/update_channels.js',
+		sharedRel('ui/update_channels.js'),
 		// The semver order the Versions page loads as a plain script, replayed
 		// against the same shared vector table version.js is pinned to.
-		'static/ergopti_plus/_shared/ui/version_order.js',
+		sharedRel('ui/version_order.js'),
 		// The freshness banner both metrics dashboards load: a pure core plus the
 		// one banner it paints, driven through a page fixture.
-		'static/ergopti_plus/_shared/ui/metrics_freshness.js',
+		sharedRel('ui/metrics_freshness.js'),
 		// The one ISO-Enter outline every board draws: pure key geometry, every
 		// branch reachable from a rectangle that is not an L.
-		'static/ergopti_plus/_shared/ui/key_shape.js',
+		sharedRel('ui/key_shape.js'),
 		// The chart disclosure plugin both metrics dashboards load: tooltip words,
 		// one disclosure per canvas, and the reading font and spacing.
-		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
+		sharedRel('ui/metrics_chart_values.js'),
 		// The day identity both metrics dashboards load: the date keys they store
 		// and read, the day and month arithmetic, and the hour window they chart.
-		'static/ergopti_plus/_shared/ui/metrics_calendar.js',
+		sharedRel('ui/metrics_calendar.js'),
 		// The rebuild banner both dashboards load: the host's percentage and
 		// remaining time, the partial-data notice and the status region it paints.
-		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js',
+		sharedRel('ui/metrics_rebuild_banner.js'),
 		// The program parameter both hosts serialise for the action picker: the
 		// version, the executable in the host's syntax and the literal arguments,
 		// read back and refused field by field.
-		'static/ergopti_plus/_shared/ui/program_parameter.js',
+		sharedRel('ui/program_parameter.js'),
 		// The stacked-row expiry engine the AHK and Hammerspoon tooltips both
 		// replay: one shared corpus, every deadline branch reachable from rows.
-		'static/ergopti_plus/_shared/core/ui/data/tooltip/dequeue.js',
+		sharedRel('core/ui/data/tooltip/dequeue.js'),
 		// The layout engine the same two tooltips share: the anchor cascade, the
 		// screen clamp and both canvas geometries, driven by the layout corpus.
-		'static/ergopti_plus/_shared/core/ui/data/tooltip/layout.js',
+		sharedRel('core/ui/data/tooltip/layout.js'),
 		// The ordered phases and the invariants both tooltips follow while they
 		// are hidden, so no driver can show a surface before it is painted.
-		'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js',
+		sharedRel('core/ui/data/tooltip/lifecycle.js'),
 		// The one value rule the three drivers and the web pages share: the
 		// schema, the stored and typed vectors, and the refusal sentences.
-		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js',
-		// The « typed with the Ergopti+ shortcuts » engine the Studio pages and
+		sharedRel('settings/data/value_schema/value_check.js'),
+		// The shortcut typing engine (« typed with the shortcuts ») the Studio pages and
 		// the worker share: the case rules, the registration variants, the
 		// end-character and cascade selection, and the planner that types only
 		// the replacement it can prove a driver would type back.
-		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
+		sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js'),
 		// The PDF text reader the Comparer reads a .pdf through: its lexer, its
 		// dictionaries and fonts, and the pen that follows the text operators,
 		// each a published stage the harness pins on its own input.
-		'static/ergopti_plus/_shared/ui/layout_analysis/pdf_text.js',
-		'static/ergopti_plus/_shared/ui/layout_analysis/corpus_files.js',
+		sharedRel('ui/layout_analysis/pdf_text.js'),
+		sharedRel('ui/layout_analysis/corpus_files.js'),
 		'!**/node_modules/**'
 	],
 
