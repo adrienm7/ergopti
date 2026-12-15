@@ -333,7 +333,7 @@ _KAB_FreshRegistryRead() {
 }
 
 _KAB_InjectedRegistration() {
-	global KLE_Registered, KLE_DEAD_RESET_KEYS, _KLE_ResetObserverRegistering
+	global KLE_Registered, KLE_DEAD_RESET_KEYS, KLE_SHORTCUT_PREFIXES, _KLE_ResetObserverRegistering
 	global _KLE_ResetObserverCohort, _KLE_ResetObserverCapture, _KLE_ResetObserverGeneration
 	ProbeSaved := [KLE_Registered, _KLE_ResetObserverRegistering, _KLE_ResetObserverCohort,
 		_KLE_ResetObserverCapture, _KLE_ResetObserverGeneration]
@@ -346,7 +346,9 @@ _KAB_InjectedRegistration() {
 			(ProbeName, *) => (ProbeRows.Push(ProbeName), AssertEqual(0, KeylayoutEmulation_AltGrBindingSource())),
 			(ProbeArgs*) => ProbeContexts.Push(ProbeArgs.Length), 0,
 			(ProbeScan, *) => ProbeRows.Push("#" . ProbeScan))
-		ProbeExpected := ProbeTable["keys"].Length * 3 + (ProbeTable["keys"].Length - 1) * 6 + KLE_DEAD_RESET_KEYS.Length
+		; One chord per shortcut prefix on every key but the space bar, whose chords stay native.
+		ProbeExpected := ProbeTable["keys"].Length * 3
+			+ (ProbeTable["keys"].Length - 1) * KLE_SHORTCUT_PREFIXES.Length + KLE_DEAD_RESET_KEYS.Length
 		AssertEqual(ProbeExpected, ProbeCount)
 		AssertEqual(ProbeExpected, ProbeRows.Length)
 		AssertEqual(0, ProbeContexts[ProbeContexts.Length], "the original process-wide criterion is released")
