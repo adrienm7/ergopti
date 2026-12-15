@@ -35,12 +35,7 @@ local LAUNCHER_SERVICE = {
 	screen_recording = "screen_capture",
 }
 
---- Seconds of one adapter deadline of the timing registry.
---- @param key string Key of the [adapters] section.
---- @return number seconds
-local function adapter_seconds(key)
-	return require("core.timing.engine.timings").sec("adapters", key)
-end
+local function timings() return require("core.timing.engine.timings") end
 
 
 
@@ -139,9 +134,9 @@ function M.read(id, callback)
 		local trusted = require("onboarding.adapters.accessibility_permission").is_trusted()
 		callback(trusted == true and "granted" or trusted == false and "missing" or "unknown")
 	elseif LAUNCHER_SERVICE[id] then
-		launcher_role("status", LAUNCHER_SERVICE[id], adapter_seconds("privacy_access_read_timeout_ms"), callback)
+		launcher_role("status", LAUNCHER_SERVICE[id], timings().sec("adapters", "privacy_access_read_timeout_ms"), callback)
 	elseif id == "driver_extension" then
-		exec("/usr/bin/systemextensionsctl", { "list" }, adapter_seconds("privacy_access_read_timeout_ms"), function(code, output)
+		exec("/usr/bin/systemextensionsctl", { "list" }, timings().sec("adapters", "privacy_access_read_timeout_ms"), function(code, output)
 			local version = require("diagnostics.adapters.runtime_owner_ports").virtual_hid_extension_version()
 			callback(M.driver_status(code == 0 and output or nil, version))
 		end)
@@ -160,7 +155,7 @@ function M.request(id)
 	end
 	local service = LAUNCHER_SERVICE[id]
 	if not service then return false, "macOS has no prompt for " .. tostring(id) end
-	local started = launcher_role("request", service, adapter_seconds("privacy_access_request_timeout_ms"), function(status)
+	local started = launcher_role("request", service, timings().sec("adapters", "privacy_access_request_timeout_ms"), function(status)
 		Logger.info(LOG, "macOS's %s prompt answered %s.", id, status)
 	end)
 	return started, not started and "the launcher is unavailable" or nil
@@ -191,7 +186,7 @@ end
 --- @return table argv
 function M.relaunch_argv(app_path, launcher_pid)
 	-- The shell looks every fifth of a second, so the wait is that many looks.
-	local steps = math.ceil(adapter_seconds("permissions_relaunch_wait_ms") * 5)
+	local steps = math.ceil(timings().sec("adapters", "permissions_relaunch_wait_ms") * 5)
 	local wait = launcher_pid and string.format(
 		"i=0; while kill -0 %s 2>/dev/null && [ $i -lt %d ]; do sleep 0.2; i=$((i+1)); done; ",
 		launcher_pid, steps) or "sleep 3; "
