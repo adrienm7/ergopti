@@ -47,13 +47,21 @@ function check(name, fn) {
 	}
 }
 
+// Registered generator outputs project the manifests (the repository paths
+// table names the registry folder because the paths manifest defines it).
+const GENERATED = new Set(
+	require('../build/generators.cjs')
+		.allOutputs()
+		.map((rel) => path.join(require('#paths').REPO_ROOT, rel))
+);
+
 /** Lists driver sources, skipping tests, vendored code and generated output. */
 function driverSources(dir, extensions, out = []) {
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 		if (['tests', 'vendor', 'node_modules', '_generated', 'build'].includes(entry.name)) continue;
 		const full = path.join(dir, entry.name);
 		if (entry.isDirectory()) driverSources(full, extensions, out);
-		else if (extensions.includes(path.extname(entry.name))) out.push(full);
+		else if (extensions.includes(path.extname(entry.name)) && !GENERATED.has(full)) out.push(full);
 	}
 	return out;
 }
