@@ -690,7 +690,9 @@ helpers.describe("release_installer: declared archive preference and historical 
 
 	helpers.it("preserves other platform assets and requires declared format-key bindings", function()
 		local defaults = require("core.text.engine.json").decode(assert(read(helpers.shared("updater/data/defaults.json"))))
-		helpers.assert_eq(defaults.release_assets.linux_bundle, "ergopti-plus-linux.tar.gz")
+		-- The Linux bundle keeps the tarball stem of the current app name.
+		local stem = require("core.text.engine.repo_paths").products["app.tarball_stem"]
+		helpers.assert_eq(defaults.release_assets.linux_bundle, stem .. "-linux.tar.gz")
 		helpers.assert_eq(defaults.release_assets.macos_bundle, "ErgoptiPlus.app.zip", "current producers retain ZIP")
 		local identity = assert(Archives.resolve(defaults))
 		helpers.assert_eq(identity.archives, {
