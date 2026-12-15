@@ -256,7 +256,8 @@ local function load_log_manager_fixture(sink_failures, initialize)
 	package.loaded["hs.json"] = hs_stub.json
 	package.loaded["hs.sqlite3"] = hs_stub.sqlite3
 	package.loaded["core.timing.engine.timings"] = {
-		sec = function() return 5 end,
+		-- Five seconds is the ingest loop; the journal drain keeps its own window.
+		sec = function(_, key) if key == "journal_coalesce_ms" then return 0.5 end return 5 end,
 		ms = function() return 2000 end,
 		count = function() return 65536 end,
 	}
