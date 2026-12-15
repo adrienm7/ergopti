@@ -182,7 +182,8 @@ function writeBaseline(file, comment, counts) {
 
 /**
  * Runs a ratchet from the command line: check (default), `--shrink`, `--init`
- * (only when no baseline exists), `--report`, `--self-test`.
+ * (only when no baseline exists), `--report`, `--self-test`, and `--totals`
+ * (per-kind totals only, for a copy whose files moved: the CI rename drill).
  * @param {{name: string, baselineRel: string, comment: string,
  *   exemptGlobs: string[], exemptFiles: string[],
  *   count: (rel: string, text: string) => Record<string, number>,
@@ -209,6 +210,19 @@ function runCli(ratchet) {
 	const baseline = JSON.parse(fs.readFileSync(baselineAbs, 'utf8')).files;
 	if (args.has('--report')) {
 		console.log(JSON.stringify({ baseline: totals(baseline), current: totals(current) }, null, 2));
+		return;
+	}
+	if (args.has('--totals')) {
+		const cur = totals(current);
+		const base = totals(baseline);
+		const over = Object.keys(cur).filter((k) => k !== 'files' && (cur[k] || 0) > (base[k] || 0));
+		if (over.length) {
+			console.error(`${ratchet.name}: totals rose for ${over.join(', ')}`, {
+				baseline: base,
+				current: cur
+			});
+			process.exitCode = 1;
+		} else console.log(`${ratchet.name}: totals ok`, cur);
 		return;
 	}
 	const { rises, falls } = compare(current, baseline);

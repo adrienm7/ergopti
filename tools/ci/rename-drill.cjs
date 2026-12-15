@@ -33,8 +33,9 @@ const { allOutputs } = require('../build/generators.cjs');
 
 /** The Node gates run in the moved copy: fast, and each reads the manifest. */
 const FAST_SUBSET = [
-	['tools.test', 'test-repo-path-literals.cjs'],
-	['tools.test', 'test-product-name-literals.cjs'],
+	// Moved files change their baseline keys, so the ratchets compare totals.
+	['tools.test', 'test-repo-path-literals.cjs', '--totals'],
+	['tools.test', 'test-product-name-literals.cjs', '--totals'],
 	['tools.test', 'test-move-folder.cjs'],
 	['tools.test', 'test-rename-product.cjs'],
 	['tools.test', 'test-generators-registered.cjs'],
@@ -147,8 +148,8 @@ function main() {
 	fs.writeFileSync(planFile, JSON.stringify(plan));
 	const mover = path.join(scratch, repoPaths.rel('tools.maintainer', 'move-folder.cjs'));
 	run(scratch, process.execPath, [mover, '--plan', planFile, '--apply', '--allow-remote-break']);
-	for (const [id, file] of FAST_SUBSET)
-		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file))]);
+	for (const [id, file, ...args] of FAST_SUBSET)
+		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
 	// A root the site serves keeps its URL only through the public map of
 	// restructure batch M2; until then a moved served root would 404 at
 	// prerender, so the build proves only moves of unserved roots.
