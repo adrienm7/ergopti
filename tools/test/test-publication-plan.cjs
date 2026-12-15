@@ -418,6 +418,9 @@ for (const [what, input] of [
 	for (const id of Object.keys(manifest.roots)) {
 		const root = rel(id);
 		if (free.includes(root)) continue;
+		// The site's own media, documents and demo roots live inside the site
+		// folder (batch M2): a change there is site content, native-free by design.
+		if (id.startsWith('site_') && root.startsWith(`${rel('site')}/`)) continue;
 		assert.ok(
 			!free.some((folder) => root.startsWith(`${folder}/`)),
 			`the ${id} root (${root}) sits inside a native-free folder`
