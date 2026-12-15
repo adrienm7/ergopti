@@ -50,6 +50,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const os = require('node:os');
@@ -102,6 +103,7 @@ const MANAGED_PUBLICATION_SOURCES = [
 	// shared identifiers and the repository through the updater defaults.
 	'tools/lib/identifiers.cjs',
 	'tools/lib/paths.cjs',
+	...MANIFEST_DEPENDENCIES,
 	'static/ergopti_plus/_shared/core/text/data/identifiers.json',
 	'static/ergopti_plus/_shared/updater/data/defaults.json',
 	'tools/build/verify-macos-managed-ollama-publication.py',
@@ -271,6 +273,7 @@ function repository(name, branch) {
 		'tools/build/macos-release-archives.cjs',
 		'tools/lib/owned-descriptor-read.cjs',
 		'tools/lib/paths.cjs',
+		...MANIFEST_DEPENDENCIES,
 		'static/ergopti_plus/_shared/updater/data/defaults.json',
 		'static/ergopti_plus/_shared/updater/data/channels.json',
 		'static/ergopti_plus/_shared/updater/data/version.js',

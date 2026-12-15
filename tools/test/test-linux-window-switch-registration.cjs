@@ -12,6 +12,7 @@
 
 'use strict';
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
+const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
@@ -622,6 +623,7 @@ async function main() {
 			'package.json',
 			'.github/linux-ci-coverage.json',
 			'tools/test/verify-change.cjs',
+			...MANIFEST_DEPENDENCIES,
 			'tools/test/lib/host-toolchain.cjs',
 			'tools/test/validate-ahk-suite-manifest.cjs',
 			'tools/test/validate-ahk-e2e-manifest.cjs',

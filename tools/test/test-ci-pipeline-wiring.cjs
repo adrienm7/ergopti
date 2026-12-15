@@ -694,6 +694,13 @@ const STEP_CONDITIONS = [
 		'Verify native cross-driver histogram multiplicity',
 		COMMON_HISTOGRAM_LOT
 	],
+	// The rename drill moves the derived roots once, in the same generators lot.
+	[
+		COMMON_BOX,
+		'common-integration',
+		'Rename drill (move every derived root, build the site)',
+		COMMON_HISTOGRAM_LOT
+	],
 	[
 		LINUX_BOX,
 		'e2e-linux',

@@ -15,6 +15,7 @@
 'use strict';
 
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
+const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -105,6 +106,7 @@ function reset() {
 	for (const owner of [
 		'tools/lib/menu-source.cjs',
 		'tools/lib/paths.cjs',
+		...MANIFEST_DEPENDENCIES,
 		'docs/design/structure-plan/move-map.tsv'
 	])
 		write(owner, fs.readFileSync(path.join(ROOT, owner)));

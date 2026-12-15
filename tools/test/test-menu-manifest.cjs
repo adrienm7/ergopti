@@ -27,6 +27,7 @@
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 const { existsSync, readFileSync, readdirSync } = require('fs');
+const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
@@ -346,6 +347,7 @@ function checkChoiceProjection() {
 				(code) => `static/ergopti_plus/_shared/core/i18n/data/locales/${code}.json`
 			),
 			'tools/lib/paths.cjs',
+			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
 			'tools/lib/menu-row-availability.cjs',
 			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json',
@@ -9458,6 +9460,7 @@ console.log(
 			'static/ergopti_plus/_shared/updater/data/defaults.json',
 			'static/ergopti_plus/_shared/ui/update_channels.js',
 			'tools/lib/paths.cjs',
+			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
 			'static/ergopti_plus/_shared/updater/data/schedule.js',
 			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'

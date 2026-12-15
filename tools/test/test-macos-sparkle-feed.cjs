@@ -12,6 +12,7 @@
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('node:fs');
+const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -2294,6 +2295,7 @@ try {
 			'CNAME',
 			'tools/lib/app-metadata.cjs',
 			'tools/lib/paths.cjs',
+			...MANIFEST_DEPENDENCIES,
 			'static/ergopti_plus/_shared/core/text/data/app_metadata.json',
 			'static/ergopti_plus/_shared/core/text/data/identifiers.json'
 		]) {
