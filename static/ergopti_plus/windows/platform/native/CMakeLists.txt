@@ -20,7 +20,7 @@ add_library(ergopti_nav_owner SHARED
 	terminal_output_plan.c
 	hook_trace.c
 	editor_replace.c
-	tray_icon_worker.c
+	tray_icon/tray_icon_worker.c
 	nav_event_owner.def
 )
 
@@ -69,8 +69,8 @@ add_executable(ergopti_terminal_output_plan_test
 target_compile_features(ergopti_terminal_output_plan_test PRIVATE c_std_11)
 
 add_executable(ergopti_tray_icon_worker_test
-	tray_icon_worker.c
-	tray_icon_worker_test.c
+	tray_icon/tray_icon_worker.c
+	tray_icon/tray_icon_worker_test.c
 )
 target_compile_features(ergopti_tray_icon_worker_test PRIVATE c_std_11)
 target_compile_definitions(ergopti_tray_icon_worker_test PRIVATE

@@ -971,10 +971,20 @@ const DERIVED_PINS = [
 			const dir = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
 			if (!dir) return null;
 			const sourceDir = dir[1].split('\\').join('/');
+			// Recursive, as the builder's Get-ChildItem -Recurse: a component folder
+			// (tray_icon/) is a build input like the rest.
 			const files = fs
-				.readdirSync(path.join(root, sourceDir), { withFileTypes: true })
+				.readdirSync(path.join(root, sourceDir), { withFileTypes: true, recursive: true })
 				.filter((d) => d.isFile() && (/\.(c|h|def)$/.test(d.name) || d.name === 'CMakeLists.txt'))
-				.map((d) => `${sourceDir}/${d.name}`)
+				.map((d) =>
+					path.posix.join(
+						sourceDir,
+						path
+							.relative(path.join(root, sourceDir), path.join(d.parentPath, d.name))
+							.split(path.sep)
+							.join('/')
+					)
+				)
 				.concat(own)
 				.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 			const manifest = JSON.parse(holder);

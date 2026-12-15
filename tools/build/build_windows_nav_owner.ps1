@@ -692,8 +692,10 @@ $editorSourcePath = Join-Path $sourceDir "editor_replace.c"
 $replaySourcePath = Join-Path $sourceDir "replay_route_core.c"
 $outputSourcePath = Join-Path $sourceDir "terminal_output_plan.c"
 $traceSourcePath = Join-Path $sourceDir "hook_trace.c"
-$traySourcePath = Join-Path $sourceDir "tray_icon_worker.c"
-$trayTestSourcePath = Join-Path $sourceDir "tray_icon_worker_test.c"
+# The notification icon worker is its own component folder (Rule B folder bounds).
+$traySourceDir = Join-Path $sourceDir "tray_icon"
+$traySourcePath = Join-Path $traySourceDir "tray_icon_worker.c"
+$trayTestSourcePath = Join-Path $traySourceDir "tray_icon_worker_test.c"
 $traceTestSourcePath = Join-Path $sourceDir "hook_trace_test.c"
 $outputTestSourcePath = Join-Path $sourceDir "terminal_output_plan_test.c"
 $replayTestSourcePath = Join-Path $sourceDir "replay_route_core_test.c"
@@ -725,7 +727,8 @@ foreach ($requiredSource in @($sourcePath, $editorSourcePath, $traceSourcePath, 
 	}
 }
 [string[]]$fingerprintFiles = @(
-	Get-ChildItem -LiteralPath $sourceDir -File |
+	# Recursive: a component folder (tray_icon/) is a build input like the rest.
+	Get-ChildItem -LiteralPath $sourceDir -File -Recurse |
 		Where-Object {
 			$_.Extension -cin @(".c", ".h", ".def") -or
 			$_.Name -ceq "CMakeLists.txt"
@@ -768,7 +771,7 @@ $dllRecipeArguments = $commonCompilerRecipeFlags + @(
 	"{source_dir}\replay_route_core.c",
 	"{source_dir}\terminal_output_plan.c",
 	"{source_dir}\hook_trace.c",
-	"{source_dir}\tray_icon_worker.c",
+	"{source_dir}\tray_icon\tray_icon_worker.c",
 	"/link",
 	"/DEF:{source_dir}\nav_event_owner.def",
 	"/OUT:{build_dir}\ergopti_nav_owner.dll",
