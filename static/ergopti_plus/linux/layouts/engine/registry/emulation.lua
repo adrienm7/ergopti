@@ -55,6 +55,7 @@
 ---    installed is left to that layout (layouts/engine/game_keys_focus.lua).
 --- ==============================================================================
 
+local ConfigKeys = require("settings.engine.keys")
 local Emulation = require("layouts.engine.composer.keylayout_emulation")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local SourceEmulation = require("layouts.engine.composer.source_emulation")
@@ -153,7 +154,7 @@ function M.reload()
 			local ergopti = source.family ~= nil and source.family == _deps.ergopti_family()
 			local choices = Accented.resolve(config)
 			local master = type(config) == "table" and type(config.shortcuts) == "table" and config.shortcuts.enabled
-			if type(master) ~= "boolean" then master = _deps.default_for("shortcuts.enabled") end
+			if type(master) ~= "boolean" then master = _deps.default_for(ConfigKeys.KEY.SHORTCUTS_ENABLED) end
 			if master ~= true then
 				for id in pairs(choices) do choices[id] = {} end
 			end

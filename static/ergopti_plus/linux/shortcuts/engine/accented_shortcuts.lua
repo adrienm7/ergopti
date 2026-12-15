@@ -50,8 +50,6 @@ local LOG = "shortcuts.engine.accented_shortcuts"
 M.IDS = { "e_grave", "e_circ", "e_acute", "a_grave", "star" }
 M.LETTERS = { e_grave = "è", e_circ = "ê", e_acute = "é", a_grave = "à", star = "★" }
 
-local LAYOUT_LETTERS_FILE = "layouts/data/ergopti_shortcut_letters.json"
-
 local ID_OF_LETTER = {}
 for id, letter in pairs(M.LETTERS) do ID_OF_LETTER[letter] = id end
 
@@ -112,12 +110,14 @@ function M.layout_letters()
 	local read = require("core.fs.engine.shared_json").strict(LOG,
 		function(rel) return require("core.fs.engine.paths").shared(rel) end,
 		function(path) return require("core.fs.adapters.file_system").read(path) end)
-	local root = read(LAYOUT_LETTERS_FILE, false)
+	-- The shared file the Windows emulation reads too, named from the shared root.
+	local file = "layouts/data/ergopti_shortcut_letters.json"
+	local root = read(file, false)
 	local letters = {}
 	for _, id in ipairs(M.IDS) do
 		local letter = type(root) == "table" and type(root.letters) == "table" and root.letters[id] or nil
 		if not M.valid_letter(letter) then
-			error("accented_shortcuts: " .. LAYOUT_LETTERS_FILE .. " gives " .. id .. " no letter from a to z")
+			error("accented_shortcuts: " .. file .. " gives " .. id .. " no letter from a to z")
 		end
 		letters[id] = letter
 	end

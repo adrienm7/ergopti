@@ -421,7 +421,7 @@ const PATHS = [
 		'linux',
 		'engine',
 		'linux/layouts/engine/registry/emulation.lua',
-		'options.accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS,'
+		'options.accented = Emulation.accented_choices(choices, Accented.LETTERS,'
 	],
 	[
 		'tune',
