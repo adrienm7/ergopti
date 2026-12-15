@@ -7,8 +7,9 @@
 ; generated as UpdateChannelRegistryData() in _generated/update_channels.ahk):
 ; which channel a release tag belongs to, how a persisted value maps to a
 ; channel, which releases a channel's Versions view lists, whether an update
-; check offers a candidate, which release is a channel's latest, and which
-; other channels published a newer release than the installed build.
+; check offers a candidate, which release is a channel's latest (optionally
+; among the releases that carry this platform's files), and which other
+; channels published a newer release than the installed build.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Port of the canonical JavaScript matcher (_shared/ui/update_channels.js).
@@ -206,10 +207,13 @@ UpdateChannels_ShouldOffer(Latest, Current, Selected, Installed) {
 
 ; Returns the position (1-based) of the semver-highest tag of an Array that the
 ; view of channel ViewId lists (OwnOnly: that channel's own tags only), with
-; the first occurrence kept on a tie, or 0.
-_UpdateChannels_PickHighest(Tags, ViewId, OwnOnly) {
+; the first occurrence kept on a tie, or 0. Refused (a Map of positions) leaves
+; those positions out.
+_UpdateChannels_PickHighest(Tags, ViewId, OwnOnly, Refused := 0) {
 	Best := 0
 	for Index, Tag in Tags {
+		if (Refused is Map) && Refused.Has(Index)
+			continue
 		Admitted := OwnOnly ? UpdateChannels_Matches(ViewId, Tag) : UpdateChannels_VisibleIn(ViewId, Tag)
 		if !Admitted
 			continue
@@ -227,6 +231,35 @@ UpdateChannels_PickLatest(Tags, Id) {
 	if !(Tags is Array) || !UpdateChannels_IsKnown(Id)
 		return 0
 	return _UpdateChannels_PickHighest(Tags, Id, false)
+}
+
+; Returns the position (1-based) of a channel's latest release that carries
+; this platform's files, or 0: UpdateChannels_PickLatest's rule restricted to
+; the releases Carries(Index) accepts. Port of pick_latest_with in
+; _shared/updater/engine/channels.lua; both replay
+; _shared/tests/corpus/updater/platform_pick_vectors.json. A release published
+; by hand for one OS only is skipped. Carries is asked newest first and only
+; until one answers true, so the caller may read a release's assets lazily.
+; When every release carries the files the pick is exactly PickLatest's.
+; @param Tags {Array} The release tags in list order.
+; @param Id {String} The channel id.
+; @param Carries {Func} Called as (Index), true when that release holds the platform's files.
+; @param Skipped {VarRef} Receives the positions of the newer releases skipped, newest first.
+; @returns {Integer}
+UpdateChannels_PickLatestWith(Tags, Id, Carries, &Skipped := "") {
+	if !HasMethod(Carries)
+		throw ValueError("UpdateChannels_PickLatestWith needs a Carries predicate")
+	Skipped := []
+	if !(Tags is Array) || !UpdateChannels_IsKnown(Id)
+		return 0
+	Refused := Map()
+	loop {
+		Best := _UpdateChannels_PickHighest(Tags, Id, false, Refused)
+		if (Best == 0) || (Carries(Best) == true)
+			return Best
+		Refused[Best] := true
+		Skipped.Push(Best)
+	}
 }
 
 ; Reports whether a publish time is exactly as GitHub writes it (UTC, whole

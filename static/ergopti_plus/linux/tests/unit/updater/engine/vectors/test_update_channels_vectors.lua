@@ -3,7 +3,8 @@
 --- ==============================================================================
 --- MODULE: Update Channel Registry Vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/updater/data/channel_vectors.json through the shared Lua
+--- Replays _shared/updater/data/channel_vectors.json and
+--- _shared/tests/corpus/updater/platform_pick_vectors.json through the shared Lua
 --- port (updater.channels) loaded with the real channels.json, decoded by the
 --- decoder this driver uses in production. The JavaScript matcher and the AHK
 --- port replay the same file, so the three interpreters of the registry cannot
@@ -14,6 +15,8 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 local SHARED = helpers.driver_root() .. "/../_shared/updater/data/"
+
+local PLATFORM_VECTORS = helpers.driver_root() .. "/../_shared/tests/corpus/updater/platform_pick_vectors.json"
 
 local function read_json(name)
 	local handle = assert(io.open(SHARED .. name, "rb"))
@@ -84,6 +87,31 @@ helpers.describe("updater.engine.channels — shared vectors (Linux)", function(
 		for _, v in ipairs(vectors.pick) do
 			local index = registry.pick_latest(v.tags, v.channel)
 			helpers.assert_eq(index and v.tags[index] or nil, none(v.expect), "pick vector " .. v.id)
+		end
+	end)
+
+	helpers.it("picks the latest release that carries this platform's files", function()
+		local handle = assert(io.open(PLATFORM_VECTORS, "rb"))
+		local platform = assert(Json.decode(handle:read("*a")), "platform_pick_vectors.json must decode")
+		handle:close()
+		helpers.assert_true(#platform.vectors >= 8, "the platform pick vectors must be present")
+		for _, v in ipairs(platform.vectors) do
+			local tags, asked = {}, {}
+			for position, release in ipairs(v.releases) do tags[position] = release.tag end
+			local index, skipped = registry.pick_latest_with(tags, v.channel, function(position)
+				asked[#asked + 1] = position
+				return v.releases[position].carries
+			end)
+			helpers.assert_eq(index or 0, v.expect_index, "platform pick vector " .. v.id)
+			local skipped_tags = {}
+			for position, skipped_index in ipairs(skipped) do skipped_tags[position] = tags[skipped_index] end
+			helpers.assert_eq(skipped_tags, v.skipped, "platform pick vector " .. v.id .. " skips")
+			-- Asked newest first and only until one carries: a driver may read assets lazily
+			helpers.assert_eq(#asked, #v.skipped + (v.expect_index > 0 and 1 or 0),
+				"platform pick vector " .. v.id .. " asks only the candidates")
+			-- A list where every release carries the files picks exactly as pick_latest
+			helpers.assert_eq(registry.pick_latest_with(tags, v.channel, function() return true end),
+				registry.pick_latest(tags, v.channel), "platform pick vector " .. v.id .. " all carrying")
 		end
 	end)
 

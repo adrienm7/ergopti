@@ -3,7 +3,8 @@
 ; ==============================================================================
 ; MODULE: Update Channel Registry Tests
 ; DESCRIPTION:
-; Replays the shared _shared/updater/data/channel_vectors.json through the
+; Replays the shared _shared/updater/data/channel_vectors.json (and
+; _shared/tests/corpus/updater/platform_pick_vectors.json) through the
 ; AHK port (updater/engine/channels.ahk) over the generated registry data. The
 ; JavaScript matcher and the Lua port replay the same file, so the three
 ; interpreters cannot disagree on which channel owns a release tag, which
@@ -79,6 +80,38 @@ _UpdChanTest_PickVectors() {
 	}
 }
 Test("Update channels: a channel's latest release is picked by semver (shared vectors)", _UpdChanTest_PickVectors)
+
+_UpdChanTest_PlatformPickVectors() {
+	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\updater\platform_pick_vectors.json"
+	AssertTrue(FileExist(Path) != "", "platform pick vectors must exist at: " . Path)
+	Vectors := JsonParse(FileRead(Path, "UTF-8"))["vectors"]
+	AssertTrue(Vectors.Length >= 8, "platform pick vectors: >=8 expected")
+	for _, V in Vectors {
+		Tags := []
+		for _, Release in V["releases"]
+			Tags.Push(Release["tag"])
+		Releases := V["releases"]
+		Asked := []
+		Carries := (Position) => (Asked.Push(Position), Releases[Position]["carries"] ? true : false)
+		Index := UpdateChannels_PickLatestWith(Tags, V["channel"], Carries, &Skipped)
+		AssertEqual(V["expect_index"], Index, "platform pick vector " . V["id"])
+		SkippedTags := ""
+		for _, Position in Skipped
+			SkippedTags .= Tags[Position] . "|"
+		Expected := ""
+		for _, Tag in V["skipped"]
+			Expected .= Tag . "|"
+		AssertEqual(Expected, SkippedTags, "platform pick vector " . V["id"] . " skips")
+		; Asked newest first and only until one carries: the caller may read assets lazily
+		AssertEqual(V["skipped"].Length + (V["expect_index"] > 0 ? 1 : 0), Asked.Length,
+			"platform pick vector " . V["id"] . " asks only the candidates")
+		; A list where every release carries the files picks exactly as PickLatest
+		AssertEqual(UpdateChannels_PickLatest(Tags, V["channel"]),
+			UpdateChannels_PickLatestWith(Tags, V["channel"], (Position) => true),
+			"platform pick vector " . V["id"] . " all carrying")
+	}
+}
+Test("Update channels: the latest release carrying this platform's files is picked (shared vectors)", _UpdChanTest_PlatformPickVectors)
 
 _UpdChanTest_NewerElsewhereVectors() {
 	Vectors := _UpdChanTest_Vectors()["newer_elsewhere"]
