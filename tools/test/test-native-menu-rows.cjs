@@ -41,6 +41,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const products = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'static', 'ergopti_plus');
@@ -506,7 +507,14 @@ const CURRENT_SOURCE_RENAMES = Object.freeze([
 	Object.freeze({
 		from: /^windows\/shortcuts\/engine\/magic_editor\.ahk$/,
 		to: 'windows/keyboard/engine/star_slot.ahk'
-	})
+	}),
+	// The v1.2.0 rename gave the Windows entry script the app's new file stem.
+	...products.manifest.products.app.former.map((former) =>
+		Object.freeze({
+			from: new RegExp(`^windows/${former.file_stem}\\.ahk$`),
+			to: `windows/${products.name('app', 'file_stem')}.ahk`
+		})
+	)
 ]);
 
 // The structure plan's committed move map follows each oracle path a folder
