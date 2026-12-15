@@ -1361,6 +1361,7 @@ global _AhkSubDir := ""
 #Include ../metrics/engine/privacy/text_migration.ahk
 #Include ../metrics/engine/journal/sql.ahk
 #Include unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
+#Include unit/metrics/engine/journal/test_ingest_network_quiet.ahk
 #Include unit/metrics/engine/journal/test_rollover_recovery.ahk
 #Include unit/metrics/engine/test_torn_ledger_tail.ahk
 ; keystats_hotstring_log.ahk holds KL_LogHotstring — the one persisted row that

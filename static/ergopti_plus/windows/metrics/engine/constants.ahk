@@ -14,8 +14,16 @@ class KeystatsConst {
     ; Min keyboard-idle window before the heavy SQL conversion and FileAppend
     ; to data.sql is allowed to run. A typing burst within this window defers
     ; the ingest to the next tick so the main thread never blocks while the
-    ; user is typing.
-    static INGEST_IDLE_MS           := 500
+    ; user is typing. It is a thinking pause (THINK_PAUSE_MS), not the gap
+    ; between two words: the commit flushes three files and renames state.json,
+    ; about ten server round trips on a network configuration folder, and a
+    ; keystroke arriving meanwhile waits for all of them.
+    static INGEST_IDLE_MS           := KeystatsConst.THINK_PAUSE_MS
+    ; Longest wait between two durable handoffs of a typing burst to today.log.
+    ; Each handoff ends in FlushFileBuffers, a server round trip when the
+    ; configuration folder is a network share; sustained typing pays it once
+    ; per interval instead of on every ingest tick.
+    static TYPING_JOURNAL_INTERVAL_MS := 30000
     ; Upper bound of forced ingest passes a dashboard Export or Purge runs to
     ; read today.log to its end before acting (INGEST_BATCH_LINES per pass).
     static MAINTENANCE_INGEST_PASSES := 64

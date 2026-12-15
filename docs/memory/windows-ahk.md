@@ -75,6 +75,20 @@ followed. Action: never hook a high-rate object event system-wide; read the
 state at the moment it matters (the caption is compared at read time) or scope
 the hook to one process.
 
+### project-config-folder-io-is-on-the-hook-path
+
+The configuration folder can be a network share (`ConfigDirPath`), and the
+metrics journal (`<config>\metrics`) lives in it. Every timer runs on the
+script thread that answers the hook's `#HotIf` requests, so each file call a
+timer makes there (open, flush, rename, folder listing) holds keystrokes for a
+server round trip. Measured on loopback SMB (`\\localhost\D$`, 2026-12-15):
+the real ingest commit took 40 ms median, 131 ms max, against 8.5 ms locally,
+and an idle re-read of `today.log` 11.6 ms, 102 ms max; over Wi-Fi each round
+trip costs several times more (field report, Clem). Action: a recurring timer
+touches a file only when it has new work, debounces flushes during typing
+(`TYPING_JOURNAL_INTERVAL_MS`), and commits in a thinking pause
+(`INGEST_IDLE_MS`); `ConfigVolumeWarnIfRemote` tells the user at boot.
+
 ### project-ahk-tickcount-is-native64
 
 AutoHotkey v2.0.26 implements `BIV_TickCount` with `GetTickCount64()` in

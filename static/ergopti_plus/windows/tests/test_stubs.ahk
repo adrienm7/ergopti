@@ -983,6 +983,8 @@ class Keystats {
     static next_event_id  := 1
 	static lifecycle_generation := 0
     static _pending_entries := []
+	static _ingest_drained_mark := ""
+	static _journal_handoff_tick := 0
 	static health_events_session := 0
 	static health_privacy_hits := 0
 	static _retry_snapshots := []
