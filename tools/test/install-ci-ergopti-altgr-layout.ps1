@@ -4,7 +4,7 @@
 MODULE: CI Ergopti AltGr Layout Installation (layout matrix)
 DESCRIPTION:
 Builds the repository's AltGr-based Ergopti keyboard layout DLL (codegen from
-the registry .keylayout, tools/build/build_windows_keyboard_layout.ps1) and
+the registry .keylayout, build_windows_keyboard_layout.ps1) and
 installs it on an ephemeral GitHub Actions runner through the installer the
 release package starts, then records its KLID in ERGOPTI_TEST_ERGOPTI_ALTGR_KLID
 for the layout matrix (class ergopti_altgr of
@@ -24,8 +24,11 @@ if ($env:GITHUB_ACTIONS -cne "true" -or -not $env:RUNNER_TEMP -or -not $env:GITH
 }
 
 Import-Module (Join-Path $PSScriptRoot "..\lib\RepoPaths.psm1") -Force
-$SpecPath = Get-RepoPath -Id "ergoptia.shared" -Child "layouts", "data", "windows_system_layout.json"
-$VendorDirectory = Get-RepoPath -Id "ergoptia.windows" -Child "vendor", "keyboard_layout"
+# The application's path ids are named after its slug (manifest/products.json).
+$AppId = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Get-RepoRoot) "manifest\products.json") |
+	ConvertFrom-Json).products.app.current.slug
+$SpecPath = Get-RepoPath -Id "$AppId.shared" -Child "layouts", "data", "windows_system_layout.json"
+$VendorDirectory = Get-RepoPath -Id "$AppId.windows" -Child "vendor", "keyboard_layout"
 $BuildScript = Get-RepoPath -Id "tools.build" -Child "build_windows_keyboard_layout.ps1"
 $ResultPath = Join-Path $env:RUNNER_TEMP "ergopti-altgr-layout-install.json"
 

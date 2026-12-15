@@ -20,6 +20,8 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"lint": "prettier --check . && node ./tools/lint/lint-conventions.js --fail-on-violations",
+		"ci:install-ergopti-altgr-layout": "pwsh -NoProfile -File ./tools/test/install-ci-ergopti-altgr-layout.ps1",
+		"ci:layout-matrix-summary": "node ./tools/test/layout-matrix-summary.cjs",
 		"format": "node ./tools/lint/format.cjs --write",
 		"format:check": "node ./tools/lint/format.cjs --check",
 		"prepare": "husky install",

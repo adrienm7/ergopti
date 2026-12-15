@@ -10,7 +10,7 @@
  * (_shared/tests/fixtures/layout_matrix/os_layout_classes.json), rows the
  * matrix cases "layout matrix [<class>] <feature>: <what>".
  *
- *   node tools/test/layout-matrix-summary.cjs --input <test_results.txt>
+ *   npm run --silent ci:layout-matrix-summary -- --input <test_results.txt>
  *
  * FEATURES & RATIONALE:
  * 1. A cell is pass, FAIL or n/e (not executed, with the runner's reason);
@@ -23,15 +23,9 @@
 'use strict';
 
 const fs = require('fs');
-const repoPaths = require('#paths');
+const { shared } = require('../lib/paths.cjs');
 
-const CLASSES = repoPaths.abs(
-	'ergoptia.shared',
-	'tests',
-	'fixtures',
-	'layout_matrix',
-	'os_layout_classes.json'
-);
+const CLASSES = shared('tests', 'fixtures', 'layout_matrix', 'os_layout_classes.json');
 const CASE = /^(ok|not ok) \d+ - layout matrix \[([^\]]+)\] ([^:]+): (.*?) \(layout-matrix\)(.*)$/;
 
 /**

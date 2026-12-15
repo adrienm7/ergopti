@@ -309,7 +309,7 @@ jobs:
         if: matrix.module == 'layout-matrix'
         shell: pwsh
         timeout-minutes: 10
-        run: ./tools/test/install-ci-ergopti-altgr-layout.ps1
+        run: npm run ci:install-ergopti-altgr-layout
 
       - name: Run AHK test suite
         shell: pwsh
@@ -409,7 +409,7 @@ jobs:
         if: ${{ always() && matrix.module == 'layout-matrix' }}
         shell: pwsh
         run: |
-          node tools/test/layout-matrix-summary.cjs --input "$env:TEMP\ergopti_test_results.txt" >> $env:GITHUB_STEP_SUMMARY
+          npm run --silent ci:layout-matrix-summary -- --input "$env:TEMP\ergopti_test_results.txt" >> $env:GITHUB_STEP_SUMMARY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The isolated LLM suites. They cannot join run_all.ahk: each installs
