@@ -1525,6 +1525,9 @@ Boot.mark("First-launch guard (onboarding check)")
 
 local ACCESSIBILITY_RESET_STORAGE_KEY = "accessibility_reset_install_v1"
 
+-- The install whose missing permissions already opened the assistant once.
+local PERMISSIONS_OFFER_STORAGE_KEY = "permissions_assistant_offered_install_v1"
+
 --- The install the Accessibility wait remembers its one stale-entry reset by:
 --- the launcher's version and the device and inode of its executable, which a
 --- reinstall or rebuild changes and a reload or relaunch keeps.
@@ -1572,13 +1575,17 @@ end
 -- exists for the entire remainder of a slow boot, instead of only after MLX
 -- cleanup, LLM bootstrap, TOML loading and the keymap engine startup have all
 -- completed (F-MED-19).
+-- Set when the renamed app's notice showed in this launch: the permissions
+-- assistant then opens as soon as the process is trusted, whatever it read before.
+local permissions_assistant_forced = false
 local function finish_boot_after_onboarding()
 -- The first start after the rename to Ergoptia (1.1.x to 1.2.0) explains, once,
 -- why macOS asks for the permissions again before the wait below asks for them.
 do
 	local Notice = require("onboarding.engine.former_identity_notice")
-	local noticed, notice_err = xpcall(Notice.run, debug.traceback, Notice.production_deps())
-	if not noticed then Logger.error(LOG, "The renamed app's permission notice failed: %s", tostring(notice_err)) end
+	local noticed, notice_result = xpcall(Notice.run, debug.traceback, Notice.production_deps())
+	if not noticed then Logger.error(LOG, "The renamed app's permission notice failed: %s", tostring(notice_result))
+	elseif notice_result == true then permissions_assistant_forced = true end
 end
 -- stage_once: when the wait below grants trust, this function runs again from
 -- inside this very stage, which must resume rather than open twice.
@@ -1615,7 +1622,19 @@ if accessibility_trusted ~= true then
 		watch_reopen = watch_launcher_reopen,
 		-- The steps name the app to add with + at its install path; another copy
 		-- signed differently can hold the one switch, so its paths are named too.
+		-- A lone copy gets the permissions assistant, floating and unfocused, whose
+		-- panel holds the app icon to drag into the list; it stays open after the
+		-- grant to walk the next permissions. Other copies keep the steps naming them.
 		show_guide = function(copies)
+			if #copies == 0 then
+				local Assistant = require("onboarding.ui.permission_dialog.assistant")
+				if Assistant.open({ focus = "accessibility", start = "guide", floating = true }) then
+					return function()
+						if AccessibilityPermission.is_trusted() ~= true then Assistant.close() end
+					end
+				end
+				Logger.error(LOG, "The permissions assistant did not open; showing the Accessibility steps instead.")
+			end
 			return require("onboarding.ui.permission_dialog").guide_accessibility(AccessibilityPermission, copies)
 		end,
 		install_identity = install_identity,
@@ -1655,6 +1674,21 @@ if ax_bounded ~= true then
 		tostring(ax_bound_err))
 end
 Boot.mark("Accessibility permission")
+-- A required permission still missing (a first install, the renamed app, a grant
+-- macOS dropped) opens the permissions assistant once per install, instead of a
+-- feature failing later with a pointer to the documentation.
+do
+	local identity = accessibility_install_identity()
+	local offered, offer_err = xpcall(require("onboarding.ui.permission_dialog.assistant").offer_once, debug.traceback, {
+		install_identity = identity,
+		force = permissions_assistant_forced,
+		memory = {
+			get = function() return Storage.get(PERMISSIONS_OFFER_STORAGE_KEY) end,
+			set = function(value) return Storage.set(PERMISSIONS_OFFER_STORAGE_KEY, value) end,
+		},
+	})
+	if not offered then Logger.error(LOG, "The permissions check could not run: %s", tostring(offer_err)) end
+end
 Boot.stage("Shortcuts pre-start")
 
 local prestart_committed = StartupTransaction.run({

@@ -80,6 +80,18 @@ helpers.describe("permission guidance is a dialog, not a banner (permission-dial
 			"the steps quote the app the user installed, not the runtime nested in it")
 	end)
 
+	helpers.it("a lone copy's wait opens the drag assistant, the steps only as its fallback (permissions-assistant-drag)",
+		function()
+			local unit, err = helpers.read_driver_unit("AccessibilityWait.start({")
+			helpers.assert_true(unit ~= nil, tostring(err))
+			local body = table.concat(code_lines(unit), "\n")
+			local opened = body:find('Assistant.open({ focus = "accessibility", start = "guide", floating = true })', 1, true)
+			local fallback = body:find("guide_accessibility(AccessibilityPermission, copies)", 1, true)
+			helpers.assert_true(opened ~= nil, "the lone copy must get the assistant and its drag panel")
+			helpers.assert_true(fallback ~= nil and opened < fallback, "the steps stay the fallback and the copies' dialog")
+			helpers.assert_true(body:find("#copies == 0", 1, true) ~= nil, "other copies keep the steps naming them")
+		end)
+
 	helpers.it("reopening ErgoptiPlus during the wait asks for the prompt again", function()
 		local unit, err = helpers.read_driver_unit("local function watch_launcher_reopen(on_reopen)")
 		helpers.assert_true(unit ~= nil, tostring(err))

@@ -95,12 +95,24 @@ end
 -- ===================================
 -- ===================================
 
---- Opens the Screen Recording pane, from the gate or from a clicked notice.
+--- Shows the permissions assistant on Screen Recording: its panel holds the
+--- app icon the user drags into the list the pane just opened.
+local function open_assistant()
+	local ok, shown = pcall(function()
+		return require("onboarding.ui.permission_dialog.assistant").open({ focus = "screen_recording", start = "guide" })
+	end)
+	if not ok or shown ~= true then
+		logger().warn(LOG, "The permissions assistant did not open for Screen Recording: %s.", tostring(shown))
+	end
+end
+
+--- Opens the Screen Recording pane and the assistant, from the gate or from a clicked notice.
 local function open_settings()
 	local opened, open_err = capture_adapter().open_permission_settings()
 	if not opened then
 		logger().error(LOG, "Screen Recording settings could not be opened: %s.", tostring(open_err))
 	end
+	open_assistant()
 end
 
 --- Explains the refusal; a click on the notice opens the Screen Recording pane.
