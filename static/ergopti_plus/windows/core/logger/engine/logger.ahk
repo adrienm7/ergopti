@@ -1977,49 +1977,33 @@ _LoggerPurgeOldLogs(LogDir, MaxAgeDays) {
 				return
 		}
 		_LoggerDeleteRetiredTopicalLogs(LogDir)
-		_LoggerDeleteRetiredDatedLogs(LogDir)
 		Now := A_Now
 		; Supports both the unified daily log (<prefix>YYYY-MM-DD.log) and the
 		; dedicated errors file (<errors prefix>YYYY-MM-DD.log); \Q..\E keeps the
 		; generated names literal inside the pattern.
 		Dated := "^(?:\Q" . AppDirsLogErrorsPrefix() . "\E|\Q" . AppDirsLogUnifiedPrefix()
 				. "\E)(\d{4})-(\d{2})-(\d{2})\Q" . AppDirsLogExtension() . "\E$"
-		try {
-				loop files, LogDir . AppDirsLogUnifiedPrefix() . "*" . AppDirsLogExtension() {
-						if RegExMatch(A_LoopFileName, Dated, &Match) {
-								if _LoggerDatedLogExpired(Match[1] . Match[2] . Match[3], Now, MaxAgeDays) {
-										try FileDelete(A_LoopFileFullPath)
-								}
-						}
-				}
-		}
-}
-
-; Deletes the daily logs an earlier app name wrote (Ergoptia_ until 1.2.0,
-; maintainer decision D9): <retired prefix>YYYY-MM-DD.log, whatever its date,
-; and only a regular file directly in LogDir. Nothing writes these names any
-; more, so the first sweep after the rename removes them.
-; @param LogDir {String} Logs folder with its trailing backslash.
-; @returns {Integer} How many retired dated logs were deleted.
-_LoggerDeleteRetiredDatedLogs(LogDir) {
-		Deleted := 0
+		; The daily logs of the application's former name (decision D9) go
+		; whatever their date: nothing writes them any more, so the first sweep
+		; after the rename removes them. A reparse point is never followed.
+		Globs := [AppDirsLogUnifiedPrefix()]
+		Retired := ""
 		for Prefix in AppDirsRetiredLogPrefixes() {
-				Dated := "^\Q" . Prefix . "\E\d{4}-\d{2}-\d{2}\Q" . AppDirsLogExtension() . "\E$"
-				loop files, LogDir . Prefix . "*" . AppDirsLogExtension() {
-						if !RegExMatch(A_LoopFileName, Dated) || InStr(A_LoopFileAttrib, "L")
-								continue
-						try {
-								FileDelete(A_LoopFileFullPath)
-								Deleted += 1
-						} catch as Err {
-								LoggerWarn("Logger", "Retired daily log {1} could not be deleted ({2}) — the next sweep retries.",
-										A_LoopFileName, Err.Message)
+				Globs.Push(Prefix)
+				Retired .= (Retired == "" ? "" : "|") . "\Q" . Prefix . "\E"
+		}
+		RetiredDated := "^(?:" . Retired . ")\d{4}-\d{2}-\d{2}\Q" . AppDirsLogExtension() . "\E$"
+		try {
+				for Glob in Globs {
+						loop files, LogDir . Glob . "*" . AppDirsLogExtension() {
+								Doomed := RegExMatch(A_LoopFileName, RetiredDated) && !InStr(A_LoopFileAttrib, "L")
+								if (!Doomed && RegExMatch(A_LoopFileName, Dated, &Match))
+										Doomed := _LoggerDatedLogExpired(Match[1] . Match[2] . Match[3], Now, MaxAgeDays)
+								if Doomed
+										try FileDelete(A_LoopFileFullPath)
 						}
 				}
 		}
-		if (Deleted > 0)
-				LoggerInfo("Logger", "Deleted {1} daily log file(s) of the former app name.", Deleted)
-		return Deleted
 }
 
 ; Deletes the topical sub-files the logger used to fan lines out to beside the

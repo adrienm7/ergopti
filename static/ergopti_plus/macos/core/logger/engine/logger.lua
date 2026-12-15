@@ -695,7 +695,7 @@ end
 ---      FILENAME (not mtime) so moved or copied files still age correctly.
 ---   2. The retired topical sub-files (app_dirs files.retired_topical_logs), by
 ---      exact name, and the daily logs of an earlier app name (files.retired_prefixes,
----      Ergoptia_ until 1.2.0), only as regular files: nothing writes them any
+---      the former name until 1.2.0), only as regular files: nothing writes them any
 ---      more, so the first purge after the update removes them whatever their age.
 ---
 --- Spawns zero subprocesses. The previous implementation shelled out through the
