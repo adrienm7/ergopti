@@ -141,8 +141,15 @@ try {
 		assert.throws(() => Aliases.makeAliases(scratch, [assets[0]]), /already exists/);
 	});
 
-	const ciLinux = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-linux.yml'), 'utf8');
-	const ciRelease = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-release.yml'), 'utf8');
+	// The Linux lane and the release publish through shared actions (c05264e217).
+	const ciLinux = fs.readFileSync(
+		path.join(ROOT, '.github/actions/build-linux/action.yml'),
+		'utf8'
+	);
+	const ciRelease = fs.readFileSync(
+		path.join(ROOT, '.github/actions/publish-release/action.yml'),
+		'utf8'
+	);
 	check('the Linux lane makes, signs and uploads every alias', () => {
 		assert.match(ciLinux, /linux-release-aliases\.cjs make build\/linux /);
 		assert.match(ciLinux, /release-sign build\/linux\/ergopti-plus-linux\.tar\.gz$/m);
@@ -157,7 +164,7 @@ try {
 	});
 	check('the publication preflight requires every alias and its signature', () => {
 		const preflight = ciRelease.slice(
-			ciRelease.indexOf('missing=0'),
+			ciRelease.indexOf('required=('),
 			ciRelease.indexOf('if [ "$missing" -gt 0 ]')
 		);
 		for (const file of Aliases.aliasFiles(assets))

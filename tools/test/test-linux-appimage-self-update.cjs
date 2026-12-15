@@ -52,17 +52,24 @@ check('the AppImage asset name is declared once, in the shared updater defaults'
 	assert.ok(!manager.includes(`"${NAME}"`), 'the manager does not spell the name');
 });
 
+// The Linux build and the release publication run in shared actions
+// (c05264e217): the Linux lane calls build-linux, the release publish-release.
+const action = (name) => read(ROOT, '.github', 'actions', name, 'action.yml');
+
 check('the AppImage packager produces exactly the declared name', () => {
-	const ci = read(ROOT, '.github', 'workflows', 'ci-linux.yml');
-	assert.ok(ci.includes(`build/linux/${NAME}`), 'ci-linux builds the declared AppImage');
+	const ci = action('build-linux');
+	assert.ok(
+		ci.includes(`build/linux/${NAME}`),
+		'the Linux build action builds the declared AppImage'
+	);
 });
 
-check('ci-linux checksums and signs the AppImage on a release run, and uploads both', () => {
-	const ci = read(ROOT, '.github', 'workflows', 'ci-linux.yml');
+check('the Linux build checksums and signs the AppImage on a release run, and uploads both', () => {
+	const ci = action('build-linux');
 	const start = ci.indexOf('Checksum and sign the AppImage');
 	assert.ok(start > 0, 'the checksum and signing step exists');
-	const step = ci.slice(start, ci.indexOf('\n      - name:', start + 1));
-	assert.match(step, /if: \$\{\{ inputs\.release \}\}/);
+	const step = ci.slice(start, ci.indexOf('\n    - name:', start + 1));
+	assert.match(step, /if: inputs\.release == 'true'/);
 	assert.ok(
 		step.includes(`sha256sum -- ${NAME} > ${NAME}.sha256`),
 		'the checksum is written beside the asset'
@@ -71,10 +78,11 @@ check('ci-linux checksums and signs the AppImage on a release run, and uploads b
 		step.includes(`update-asset-signature.cjs release-sign build/linux/${NAME}`),
 		'the signature goes through the one signing owner'
 	);
-	assert.ok(step.includes('UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}'));
+	assert.ok(step.includes('UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}'));
 	for (const file of [`${NAME}.sha256`, `${NAME}.sig`]) {
-		assert.ok(
-			ci.includes(`            build/linux/${file}\n`),
+		assert.match(
+			ci,
+			new RegExp(`\\n\\s+build/linux/${escapeRegExp(file)}\\n`),
 			`${file} is uploaded in assets-linux`
 		);
 	}
@@ -83,17 +91,23 @@ check('ci-linux checksums and signs the AppImage on a release run, and uploads b
 check(
 	'the release preflight requires the checksum, and the signature once signing is expected',
 	() => {
-		const release = read(ROOT, '.github', 'workflows', 'ci-release.yml');
+		const release = action('publish-release');
+		const required = release.slice(release.indexOf('if has linux; then\n            required+=('));
 		assert.ok(
-			release.includes(`              ${NAME}.sha256 \\\n`),
+			required.slice(0, required.indexOf('\n        fi')).includes(` ${NAME}.sha256 `),
 			'the checksum is a required asset'
 		);
 		assert.match(
 			release,
 			new RegExp(
-				`for asset in ${escapeRegExp(app.exe)}\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${escapeRegExp(NAME)}\\.sig[^;\\n]*; do`
+				`if has linux; then signed\\+=\\("\\$LINUX_BUNDLE_ASSET\\.sig" ${escapeRegExp(NAME)}\\.sig[^;\\n]*\\); fi`
 			),
 			'the signature is required whenever the signing policy expects signatures'
+		);
+		assert.match(
+			release,
+			new RegExp(`if has windows; then signed\\+=\\(${escapeRegExp(app.exe)}\\.sig[^;\\n]*\\); fi`),
+			'the Windows executable signature stays required beside it'
 		);
 	}
 );

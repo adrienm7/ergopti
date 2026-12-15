@@ -477,10 +477,8 @@ assert.ok(
 );
 assert.ok(container.includes('runuser -u "$SMOKE_USER"'), 'launched outside the input group');
 const workflow = read('.github/workflows/ci-linux.yml');
-const packageJob = workflow.slice(
-	workflow.indexOf('\n  package-linux:\n'),
-	workflow.indexOf('\n  install-linux:\n')
-);
+// The package job builds through the shared Linux build action (c05264e217).
+const packageJob = read('.github/actions/build-linux/action.yml');
 const containerBuild = packageJob.indexOf('run: bash tools/build/appimage-oldest-lts.sh build\n');
 assert.ok(containerBuild > packageJob.indexOf('run: bash tools/build/build-linux-driver.sh\n'));
 assert.ok(
@@ -491,7 +489,7 @@ assert.ok(
 	'every package is made from the bundle after its native backend is rebuilt'
 );
 assert.ok(
-	!packageJob.includes('\n          bash tools/build/build-linux-appimage.sh\n'),
+	!/\n\s+bash tools\/build\/build-linux-appimage\.sh\n/.test(packageJob),
 	'the AppImage is never built on the runner itself'
 );
 const installJob = workflow.slice(workflow.indexOf('\n  install-linux:\n'));
@@ -1181,8 +1179,9 @@ passed++;
 // rejected for v1.0.1. The other Linux assets (.deb, .rpm, .flatpak) keep their
 // "linux-" prefix; only the AppImage must stay without it.
 for (const [relative, minimum] of [
-	['.github/workflows/ci-linux.yml', 2],
-	['.github/workflows/ci-release.yml', 3],
+	// The Linux build and the release publication run in shared actions.
+	['.github/actions/build-linux/action.yml', 2],
+	['.github/actions/publish-release/action.yml', 3],
 	['src/site/lib/js/getGitHubRelease.js', 1],
 	['src/site/routes/ergoptia/Hero.svelte', 0],
 	['src/site/routes/ergoptia/Platforms.svelte', 0],
@@ -1457,17 +1456,22 @@ assert.ok(
 	'the AppImage keeps the release name from the start'
 );
 const ZSYNC = `${APPIMAGE_ASSET}.zsync`;
-const linuxWorkflow = read('.github/workflows/ci-linux.yml');
+// The Linux build and the release publication run in shared actions.
+const linuxWorkflow = read('.github/actions/build-linux/action.yml');
 assert.ok(
-	linuxWorkflow.includes(`            build/linux/${ZSYNC}\n`),
+	new RegExp(`\\n\\s+build/linux/${ZSYNC.replace(/\./g, '\\.')}\\n`).test(linuxWorkflow),
 	'the assets-linux artifact uploads the .zsync'
 );
 assert.ok(
 	linuxWorkflow.includes(`build/linux/${ZSYNC}; do`),
 	'the packaging step demands the .zsync'
 );
+const linuxRequired = read('.github/actions/publish-release/action.yml');
 assert.ok(
-	read('.github/workflows/ci-release.yml').includes(`              ${ZSYNC} \\\n`),
+	linuxRequired
+		.slice(linuxRequired.indexOf('if has linux; then\n            required+=('))
+		.split('\n        fi')[0]
+		.includes(` ${ZSYNC} `),
 	'the release refuses to publish without the .zsync'
 );
 passed++;
