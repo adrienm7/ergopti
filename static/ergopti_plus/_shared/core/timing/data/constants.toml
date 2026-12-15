@@ -817,6 +817,12 @@ hook_context_ttl_ms = 1000
 # HS: kc_bridge.lua POLL_FALLBACK_SEC.
 kc_bridge_poll_ms = 500
 
+# Keystats journal coalescing window: rows accepted within it share one drain
+# and one today.log write, instead of one write per keystroke row on the thread
+# that serves the event taps (one network round trip each on a shared folder).
+# HS: journal/log_manager.lua DEFERRED_LOG_COALESCE_SEC.
+journal_coalesce_ms = 500
+
 # Window topology tick interval.
 # AHK: keystats_window_topology.ahk TOPO_TICK_MS (drift-gated to this value).
 topo_tick_ms = 1500

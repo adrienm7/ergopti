@@ -74,6 +74,7 @@ helpers.describe("journal batch append (journal-coalesce)", function()
 			helpers.assert_eq(journal.writes, 1, "ten rows, one write")
 			local seen = {}
 			for line in journal.bytes():gmatch("[^\n]+") do seen[#seen + 1] = hs.json.decode(line).n end
+			helpers.assert_eq(#seen, 10, "every row is one journal line")
 			helpers.assert_eq(table.concat(seen, ","), "1,2,3,4,5,6,7,8,9,10")
 		end)
 	end)

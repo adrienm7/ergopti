@@ -160,6 +160,9 @@ local function timer_new(delay, fn)
 	function t:fire() assert(self.live); return self.callback() end
 	timers[#timers+1]=t; return t
 end
+-- Next-turn work and the keystats journal drain, which waits for its sub-second
+-- coalescing window; the session retry timers (1, 2 and 4 s) stay pending.
+local function fires_now(t) return t.delay < 1 end
 local function find(fn, key)
 	for i=1,100 do local n,v=debug.getupvalue(fn,i); if n==key then return v end; if n==nil then break end end
 	error("Missing actual writer upvalue: "..key)
@@ -228,7 +231,7 @@ shell.run(function(capture, observed, native)
 	watchers=require("metrics.engine.system.watchers")
 	state=find(keystats.notify_synthetic,"CoreState")
 	assert(keystats.start(control),table.concat(logs,"\n"))
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	-- Start first: binding must observe an actual running engine, never assign enabled.
 	session=assert(require("metrics.engine.capture.physical_history_session").init(4096,function(reason) refused[#refused+1]=reason end,{managed=true}))
 	assert(session.start(native.options))
@@ -243,7 +246,7 @@ shell.run(function(capture, observed, native)
 	send(true,sample());send(false,sample())
 	assert(not (read(by_device.."/today.log") or ""):find("physical_press",1,true),"Unknown startup must not persist a physical press")
 	for _,event in ipairs({1,2,3}) do observations.caffeinate(event) end
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	tracker.app_watcher_cb("Original",1,app)
 	local first=clock_ns+100000000
 	local last=first+800000000
@@ -257,15 +260,15 @@ shell.run(function(capture, observed, native)
 	-- An actual pause writer crosses this hold; resume cannot restore its duration.
 	local pause_first=sample();send(true,pause_first)
 	clock_ns=clock_ns+100000000
-	assert(control.pause_all());for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end;assert(control.is_paused(),table.concat(logs,"\n"))
+	assert(control.pause_all());for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end;assert(control.is_paused(),table.concat(logs,"\n"))
 	clock_ns=clock_ns+100000000
-	assert(control.resume_all());for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end;assert(not control.is_paused(),table.concat(logs,"\n"))
+	assert(control.resume_all());for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end;assert(not control.is_paused(),table.concat(logs,"\n"))
 	tracker.app_watcher_cb("Latest",1,app)
 	clock_ns=pause_first+800000000;send(false,clock_ns)
 	-- Settle actual resumed writers and native observed posture before the next hold.
 	assert(keystats.start(control));assert(watchers.init_hardware_watchers())
 	for _,event in ipairs({1,2,3}) do observations.caffeinate(event) end
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	-- Real private-title classification, no direct state assignment or ALLOW receipt.
 	tracker.app_watcher_cb("Latest",1,app)
 	local private_first=sample();send(true,private_first)
@@ -288,7 +291,7 @@ shell.run(function(capture, observed, native)
 	-- Genuine normalized lost input terminates a hold without a release credit.
 	assert(keystats.start(control));assert(watchers.init_hardware_watchers())
 	for _,event in ipairs({1,2,3}) do observations.caffeinate(event) end
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	tracker.app_watcher_cb("Latest",1,app)
 	local gap_first=sample();send(true,gap_first)
 	native.frames.lost={version=1,kind="lost",coverage="complete",incarnation="production-fixture",lease="7",reason="overflow"}
@@ -307,7 +310,7 @@ shell.run(function(capture, observed, native)
 	assert(session.retired()==false,"Loss native task still owns actual retirement debt")
 	local function settle_and_continue()
 		for _,task in ipairs(observed.tasks) do if not task.settled then task.settle() end end
-		for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+		for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	end
 	settle_and_continue()
 	local retry_delays={}
@@ -336,7 +339,7 @@ shell.run(function(capture, observed, native)
 	end
 	local receipt={kind="done",status=session.status(),errors=logs,refused=refused,body=body,holds=holds,retry_delays=retry_delays,stop_facts=stop_facts}
 	session.stop();for _,task in ipairs(observed.tasks) do if not task.settled then task.settle() end end
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	receipt.retired=session.retired()
 	assert(manager.stop({process_exit=true}))
 	local function snapshot()
@@ -514,6 +517,9 @@ local function timer_new(delay, fn)
 	function t:fire() assert(self.live); return self.callback() end
 	timers[#timers+1]=t; return t
 end
+-- Next-turn work and the keystats journal drain, which waits for its sub-second
+-- coalescing window; the session retry timers (1, 2 and 4 s) stay pending.
+local function fires_now(t) return t.delay < 1 end
 local function find(fn, key)
 	for i=1,100 do local n,v=debug.getupvalue(fn,i); if n==key then return v end; if n==nil then break end end
 	error("Missing actual writer upvalue: "..key)
@@ -582,7 +588,7 @@ shell.run(function(capture, observed, native)
 	watchers=require("metrics.engine.system.watchers")
 	state=find(keystats.notify_synthetic,"CoreState")
 	assert(keystats.start(control),table.concat(logs,"\n"))
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	-- Start first: binding must observe an actual running engine, never assign enabled.
 
 	local History = require("metrics.engine.capture.physical_history_session")
@@ -594,7 +600,7 @@ shell.run(function(capture, observed, native)
 	for key, value in pairs(baseline) do value.coverage="complete"; native.frames[key]=value end
 	assert(session.start(native.options)); native.verified(); native.clocked(); native.open()
 	for _, event in ipairs({1,2,3}) do observations.caffeinate(event) end
-	for _, t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _, t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	tracker.app_watcher_cb("Original",1,app)
 	local sequence = 0
 	local function send(page, usage, down, ticks)
@@ -632,12 +638,12 @@ shell.run(function(capture, observed, native)
 	manager.ingest_once();manager.ingest_once()
 	-- Original source pause/privacy writers cancel entire held media intervals.
 	local pause_first=sample();send(12,205,true,pause_first)
-	assert(control.pause_all());for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	assert(control.pause_all());for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	clock_ns=clock_ns+100000000
-	assert(control.resume_all());for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	assert(control.resume_all());for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	assert(keystats.start(control));assert(watchers.init_hardware_watchers())
 	for _,event in ipairs({1,2,3}) do observations.caffeinate(event) end
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	tracker.app_watcher_cb("Original",1,app)
 	clock_ns=clock_ns+300000000;send(12,205,false,clock_ns)
 	local private_first=sample();send(12,181,true,private_first)
@@ -647,7 +653,7 @@ shell.run(function(capture, observed, native)
 	manager.ingest_once()
 	assert(session.stop())
 	for _,task in ipairs(observed.tasks) do if not task.settled then task.settle() end end
-	for _,t in ipairs(timers) do if t.delay==0 and t.live then t:fire() end end
+	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	assert(session.retired())
 	local function snapshot()
 		local database=require("metrics.engine.journal.sqlite_writer").get_db()

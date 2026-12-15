@@ -211,11 +211,7 @@ local DEFERRED_LOG_RETRY_SEC = 0.1
 --- one drain and one write. Ordering is unchanged (one FIFO) and so is
 --- durability at stop and quit, which drain synchronously; only a crash can
 --- lose this window, as it could already lose the queue's unwritten entries.
-local DEFERRED_LOG_COALESCE_SEC = 1
-
---- Most rows one journal write carries, so a long backlog after a refusal is
---- still written in bounded slices.
-local DEFERRED_LOG_BATCH_MAX = 256
+local DEFERRED_LOG_COALESCE_SEC = Timings.sec("keystats", "journal_coalesce_ms")
 
 
 
@@ -802,7 +798,7 @@ local function collect_deferred_batch()
 	end
 	local batch = {}
 	local index = _deferred_log_head
-	while index <= _deferred_log_tail and #batch < DEFERRED_LOG_BATCH_MAX do
+	while index <= _deferred_log_tail do
 		local operation = assert(_deferred_log_queue[index], "keystats deferred-log queue is sparse")
 		local retired = retire_deferred_roi(operation)
 		if not retired then
