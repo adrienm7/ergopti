@@ -1637,6 +1637,22 @@ Event-tap callbacks perform only bounded in-memory work. `doAfter(0)` leaves the
 callback but is not a thread hop; shell, filesystem, and log sinks need an owned
 asynchronous worker and completion protocol.
 
+### project-hs-config-folder-may-be-a-network-share
+
+Users put the configuration folder on SMB/NFS shares (field report 2026-12:
+typing lag over Wi-Fi). Every file call there is a network round trip (1 ms
+loopback SMB, 5-30 ms Wi-Fi) on the thread that serves the taps, so nothing
+on a keystroke or a short timer may touch the folder. Mechanisms in place:
+`ConfigPaths.get` answers from memory after the first resolution; the
+physical-shortcut admission reads `Preferences.capture_disk_agreement_guard`,
+a disk proof revised by the config.toml watcher (`file_watchers`
+`config_source`), never the file; the keystats journal coalesces rows for
+`keystats.journal_coalesce_ms` and writes one batch per drain
+(`Rotation.append_batch`). A fixture that fires only `delay == 0` timers does
+not drain the journal: fire the coalescing window too. Startup warns when the
+folder is on a non-local volume (`config_folder_locality`). Still on a timer:
+the 500 ms `karabiner_kc.log` poll and the 5 s foreign-device sync.
+
 ### project-hs-quit-never-blocks
 
 Controlled quit/reload teardown runs on the Hammerspoon main thread, so a
