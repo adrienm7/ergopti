@@ -1149,4 +1149,13 @@ helpers.describe("updater.auto_check (macOS): a release for another OS only is s
 		local answers = check_now(ctx, "main")
 		helpers.assert_eq(answers[1].latest, "v1.0.1")
 	end)
+
+	-- The window's other-channel list named dev's v1.1.6-dev.3, Windows files
+	-- only, as a release to switch to (newer-elsewhere-platform)
+	helpers.it("the other channels name their newest release with a macOS archive (newer-elsewhere-platform)", function()
+		local ctx = build({ now = T0, record = { seed = SEED },
+			responses = { { ok = true, status = 200, body = HAND_MADE, headers = {} } } })
+		local answers = check_now(ctx, "main")
+		helpers.assert_eq(answers[1].others, { { channel = "dev", tag = "v1.1.6-dev.1" } })
+	end)
 end)

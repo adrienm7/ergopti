@@ -2762,12 +2762,16 @@ _Updater_ReleaseListIndex(Json) {
 }
 
 ; Keeps on a manual request the other channels whose latest release in the list
-; was published after the installed build (UpdateChannels_NewerElsewhere).
+; was published after the installed build (UpdateChannels_NewerElsewhere). An
+; API list names each release's assets, so a channel's latest release is its
+; newest one carrying the Windows executable, as the checked channel's offer
+; (_Updater_SelectChannelRelease); a feed list names tags only.
 ; @param Request {Object} The request context; only a manual one is annotated.
 ; @param Json {String} The release list.
 ; @param Channel {String} The checked channel.
 ; @param Index {Array} The list's index when already decoded.
-_Updater_RecordOtherChannels(Request, Json, Channel, Index := 0) {
+; @param FeedOnly {Boolean} The list comes from the public Atom feed.
+_Updater_RecordOtherChannels(Request, Json, Channel, Index := 0, FeedOnly := false) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	if (Type(Request) != "Object") || !Request.HasProp("Origin")
 		|| (Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
@@ -2778,7 +2782,12 @@ _Updater_RecordOtherChannels(Request, Json, Channel, Index := 0) {
 	for _, Span in Index
 		Releases.Push(Map("tag", _Updater_ReleaseString(Span["members"], "tag_name"),
 			"published_at", _Updater_ReleaseString(Span["members"], "published_at")))
-	Request.OtherChannels := UpdateChannels_NewerElsewhere(Releases, Channel, Updater_CurrentVersion())
+	Carries := 0
+	if !FeedOnly {
+		AssetName := _Updater_ReleaseAssetName()
+		Carries := (Position) => _Updater_SpanCarriesAsset(Json, Index[Position], AssetName)
+	}
+	Request.OtherChannels := UpdateChannels_NewerElsewhere(Releases, Channel, Updater_CurrentVersion(), Carries)
 }
 
 ; The other channels a manual check found with a newer release, or none.
@@ -2959,7 +2968,7 @@ _Updater_InterpretFeedResponse(Status, Body, Channel, Request) {
 		return ""
 	}
 	Index := _Updater_ReleaseListIndex(List)
-	_Updater_RecordOtherChannels(Request, List, Channel, Index)
+	_Updater_RecordOtherChannels(Request, List, Channel, Index, true)
 	return _Updater_SelectChannelRelease(List, Channel, Index, true)
 }
 

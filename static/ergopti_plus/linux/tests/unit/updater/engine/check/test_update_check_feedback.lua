@@ -116,6 +116,19 @@ helpers.describe("updater: a manual check answers the update-check window (Linux
 		helpers.assert_eq(told[2] and told[2].tag, "v1.1.6-dev.1")
 	end)
 
+	-- The other-channel list named dev's v1.1.6-dev.3, Windows files only, as a
+	-- release to switch to (newer-elsewhere-platform)
+	helpers.it("lists another channel by its newest release with the Linux bundle (newer-elsewhere-platform)", function()
+		local list = "[" .. release("v1.1.6-dev.3", "2026-12-14T12:00:00Z", false) .. ","
+			.. release("v1.1.6-dev.2", "2026-12-14T11:00:00Z", false) .. ","
+			.. release("v1.1.6-dev.1", "2026-12-14T10:00:00Z", true) .. ","
+			.. release("v1.1.5", "2026-12-13T00:00:00Z", true) .. "]"
+		helpers.assert_eq(check(list, "main", "1.1.5")[4].others, { { channel = "dev", tag = "v1.1.6-dev.1" } })
+		local foreign = "[" .. release("v1.1.6-dev.3", "2026-12-14T12:00:00Z", false) .. ","
+			.. release("v1.1.5", "2026-12-13T00:00:00Z", true) .. "]"
+		helpers.assert_eq(check(foreign, "main", "1.1.5")[4].others, {}, "no dev release carries the bundle")
+	end)
+
 	helpers.it("says the channel has no Linux release when none carries the bundle", function()
 		local list = "[" .. release("v0.0.0-dev.150", "2026-09-02T00:00:00Z", false) .. "]"
 		local told = check(list, "dev", "0.0.0-dev.140")

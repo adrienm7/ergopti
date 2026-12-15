@@ -90,8 +90,9 @@ end
 ---   carries(chunk) says whether a release object holds the driver's own
 ---   platform files: an API list then offers the newest release that does
 ---   (registry.pick_latest_with), the same one the driver's updater offers, and
----   on_skipped(tags) receives the newer tags passed over, newest first. A
----   feed list names no assets, so it ignores carries.
+---   on_skipped(tags) receives the newer tags passed over, newest first. The
+---   other channels are listed by the same predicate. A feed list names no
+---   assets, so it ignores carries.
 --- @return table result { state, channel, current, latest?, release?, others, check_only? }
 ---   where release is the JSON object of the offered or latest release.
 function M.classify(body, opts)
@@ -101,17 +102,19 @@ function M.classify(body, opts)
 	local chunks, releases = Parser.index_releases(body)
 	local tags = {}
 	for index, release in ipairs(releases) do tags[index] = release.tag end
+	-- An API list names each release's assets: the other channels are listed
+	-- by the releases this platform can install, as the checked one is offered
+	local filtered = type(opts.carries) == "function" and opts.check_only ~= true
+	local function carries(index) return opts.carries(chunks[index]) == true end
 	local result = {
 		channel = opts.channel,
 		current = opts.current,
-		others  = registry.newer_elsewhere(releases, opts.channel, opts.current),
+		others  = registry.newer_elsewhere(releases, opts.channel, opts.current, filtered and carries or nil),
 	}
 	local best
-	if type(opts.carries) == "function" and opts.check_only ~= true then
+	if filtered then
 		local skipped
-		best, skipped = registry.pick_latest_with(tags, opts.channel, function(index)
-			return opts.carries(chunks[index]) == true
-		end)
+		best, skipped = registry.pick_latest_with(tags, opts.channel, carries)
 		if #skipped > 0 and type(opts.on_skipped) == "function" then
 			local names = {}
 			for position, index in ipairs(skipped) do names[position] = tags[index] end
