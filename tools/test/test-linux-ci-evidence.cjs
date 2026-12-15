@@ -1173,8 +1173,9 @@ exit "$UPDATER_TEST_STATUS"
 		{ phase: 'complete', status: 0, child: 0 },
 		// The newest release predates the structure move: its refusal proved.
 		{ phase: 'transition', status: 0, child: 3 },
-		// The newest release carries no Linux bundle: its no_asset refusal proved.
-		{ phase: 'no_linux_bundle', status: 0, child: 4 },
+		// The retired no_asset phase (exit 4) is a failure now: a release for
+		// another OS only is skipped, never refused.
+		{ phase: 'updater', status: 1, child: 4 },
 		{ phase: 'build', status: 1, child: 0, build: 19 },
 		{ phase: 'install', status: 1, child: 0, install: 20 },
 		{ phase: 'environment', status: 2, child: 0, environment: 8 },

@@ -11,9 +11,9 @@
 # Needs network access to GitHub, luajit, lua-luv, tar, sha256sum and curl.
 # Run from anywhere. Exit 0 = updated and restarted, or, while the newest
 # release predates the structure move, its designed refusal proved
-# (phase=transition), or, while the newest release carries no Linux bundle,
-# its no_asset refusal proved (phase=no_linux_bundle); 1 = a failure; 2 = no
-# environment.
+# (phase=transition); 1 = a failure; 2 = no environment. A newer release that
+# carries no Linux bundle is skipped by the updater, which installs the newest
+# one that does.
 
 set -u
 WORK=""
@@ -104,11 +104,6 @@ wait "${STDERR_PID}" || echo "Updater stderr evidence could not be copied." >&2
 if [ "${STATUS}" -eq 3 ]; then
 	PHASE=transition
 	echo "  ok   the newest release predates the structure move: its refusal is proved, not an install"
-	exit 0
-fi
-if [ "${STATUS}" -eq 4 ]; then
-	PHASE=no_linux_bundle
-	echo "  ok   the newest release carries no Linux bundle: its refusal is proved, not an install"
 	exit 0
 fi
 [ "${STATUS}" -eq 0 ] || exit 1

@@ -946,18 +946,56 @@ end
 
 M._fetch_feed = _fetch_feed
 
+--- Whether one release object carries a Linux artifact: the canonical bundle
+--- or the AppImage. A release published for another OS only (the hand-made
+--- v1.1.6-dev prereleases held the Windows executables alone) is not Linux's
+--- to offer; a Linux artifact without its checksum still reaches the no_asset
+--- refusal, since that release is Linux's and broken.
+--- @param chunk string Raw release object JSON.
+--- @return boolean
+local function _release_carries_linux(chunk)
+	return type(chunk) == "string" and (Parser.parse_asset_url(chunk, LINUX_ASSET_NAME) ~= ""
+		or Parser.parse_asset_url(chunk, LINUX_APPIMAGE_NAME) ~= "")
+end
+
+M._release_carries_linux = _release_carries_linux
+
+--- Logs, at info level, the newer releases of a channel a check passed over
+--- because they carry no Linux artifact.
+--- @param tags table Skipped tags, newest first.
+--- @param channel string Registry channel id.
+local function log_skipped_releases(tags, channel)
+	for _, tag in ipairs(tags) do
+		Logger.info(LOG, "Release %s of channel '%s' carries no Linux artifact (%s or %s); a newer release "
+			.. "for another OS only is skipped.", tag, channel, LINUX_ASSET_NAME, LINUX_APPIMAGE_NAME)
+	end
+end
+
 --- Returns the JSON object of a channel's latest release in the release list,
 --- chosen by the registry's tag rule and semver order (GitHub lists by publish
 --- date, so a later stable must not hide a higher dev build or the reverse).
+--- An API list offers the newest release that carries a Linux artifact
+--- (CHANNELS.pick_latest_with); a feed list names tags only, so it keeps the
+--- channel's newest tag, announced and never installed.
 --- @param body string Raw releases array JSON.
 --- @param channel string Registry channel id.
+--- @param check_only boolean|nil The list comes from the public Atom feed.
 --- @return string|nil release Release object JSON, or nil when the list holds none.
-local function _select_channel_release(body, channel)
+local function _select_channel_release(body, channel, check_only)
 	if not body:match("^%s*%[") then return nil end
 	local chunks = Parser.split_releases_array(body)
 	local tags = {}
 	for index, chunk in ipairs(chunks) do tags[index] = Parser.parse_tag(chunk) end
-	local best = CHANNELS.pick_latest(tags, channel)
+	if check_only == true then
+		local best = CHANNELS.pick_latest(tags, channel)
+		return best and chunks[best] or nil
+	end
+	local best, skipped = CHANNELS.pick_latest_with(tags, channel, function(index)
+		return _release_carries_linux(chunks[index])
+	end)
+	local skipped_tags = {}
+	for position, index in ipairs(skipped) do skipped_tags[position] = tags[index] end
+	log_skipped_releases(skipped_tags, channel)
 	return best and chunks[best] or nil
 end
 
@@ -1152,9 +1190,9 @@ end
 --- @return string|nil refusal "no_asset" when the offered release lacks the
 ---   canonical Linux bundle or its checksum.
 local function _process_release_response(body, channel, check_only)
-	local release = _select_channel_release(body, channel)
+	local release = _select_channel_release(body, channel, check_only)
 	if not release then
-		Logger.info(LOG, "Update check result: no release on channel '%s' yet.", channel)
+		Logger.info(LOG, "Update check result: no release with a Linux artifact on channel '%s' yet.", channel)
 		_cached_release = nil
 		_state = "idle"
 		return false
@@ -1324,9 +1362,12 @@ function M.check_for_updates(channel, callback)
 	local function publish_list(body, check_only)
 		_cached_release = nil
 		local available, refusal = M._process_release_response(body, channel, check_only)
+		-- The same platform filter as the offer above, so the window's latest
+		-- release is the one offered; the skips were logged by that selection.
 		local result = CheckResult.classify(body, {
 			registry = CHANNELS, channel = channel, check_only = check_only,
 			current = base.current, installed = M.installed_channel(),
+			carries = _release_carries_linux,
 		})
 		if available then
 			-- A source checkout is offered the channel's latest release too.

@@ -8,7 +8,8 @@
 --- now hands the update-check window a structured answer, and the About row
 --- opens that window:
 --- 1. up to date, a release to offer, no release on the channel, a release
----    without the Linux bundle, and a failed request each have their phase,
+---    whose Linux bundle lacks its checksum, and a failed request each have their
+---    phase (a newer release for another OS only is skipped),
 ---    with every other channel whose latest release is newer than the build;
 --- 2. a failure names the reason the window translates;
 --- 3. the check row opens the window over the updater and the menu's hooks,
@@ -19,13 +20,16 @@ local helpers = require("tests.helpers")
 
 local BUNDLE = "ergoptia-linux.tar.gz"
 
---- One release object of the GitHub list, with or without the Linux bundle.
+--- One release object of the GitHub list, with or without the Linux bundle;
+--- "no_checksum" publishes the bundle without its checksum.
 local function release(tag, published_at, with_bundle)
 	local assets = ""
 	if with_bundle then
 		local base = "https://github.com/adrienm7/ergopti/releases/download/" .. tag .. "/" .. BUNDLE
-		assets = '{"name":"' .. BUNDLE .. '","browser_download_url":"' .. base .. '"},'
-			.. '{"name":"' .. BUNDLE .. '.sha256","browser_download_url":"' .. base .. '.sha256"}'
+		assets = '{"name":"' .. BUNDLE .. '","browser_download_url":"' .. base .. '"}'
+		if with_bundle ~= "no_checksum" then
+			assets = assets .. ',{"name":"' .. BUNDLE .. '.sha256","browser_download_url":"' .. base .. '.sha256"}'
+		end
 	end
 	return '{"tag_name":"' .. tag .. '","prerelease":' .. tostring(tag:find("-dev", 1, true) ~= nil)
 		.. ',"published_at":"' .. published_at .. '","assets":[' .. assets .. ']}'
@@ -98,8 +102,29 @@ helpers.describe("updater: a manual check answers the update-check window (Linux
 		helpers.assert_eq(result.channel, "main")
 	end)
 
-	helpers.it("shows a release without the Linux bundle as a failure naming it", function()
+	-- v1.1.6-dev.1 to .3 were published by hand with the Windows executables
+	-- only: every Linux check failed with no_asset on the newest dev tag.
+	helpers.it("offers the newest release with the Linux bundle, past newer releases for another OS", function()
+		local list = "[" .. release("v1.1.6-dev.3", "2026-12-14T12:00:00Z", false) .. ","
+			.. release("v1.1.6-dev.2", "2026-12-14T11:00:00Z", false) .. ","
+			.. release("v1.1.6-dev.1", "2026-12-14T10:00:00Z", true) .. ","
+			.. release("v1.1.5", "2026-12-13T00:00:00Z", true) .. "]"
+		local told = check(list, "dev", "1.1.5")
+		helpers.assert_eq(told[1], true, "the Linux release is available")
+		helpers.assert_eq(told[4].state, "available")
+		helpers.assert_eq(told[4].latest, "v1.1.6-dev.1", "the window names the release offered")
+		helpers.assert_eq(told[2] and told[2].tag, "v1.1.6-dev.1")
+	end)
+
+	helpers.it("says the channel has no Linux release when none carries the bundle", function()
 		local list = "[" .. release("v0.0.0-dev.150", "2026-09-02T00:00:00Z", false) .. "]"
+		local told = check(list, "dev", "0.0.0-dev.140")
+		helpers.assert_eq(told[1], false, "nothing is installable")
+		helpers.assert_eq(told[4].state, "no_release", "a release for another OS is skipped, not a failure")
+	end)
+
+	helpers.it("shows a release with the bundle but no checksum as a failure naming it", function()
+		local list = "[" .. release("v0.0.0-dev.150", "2026-09-02T00:00:00Z", "no_checksum") .. "]"
 		local told = check(list, "dev", "0.0.0-dev.140")
 		helpers.assert_eq(told[1], false, "nothing is installable")
 		helpers.assert_eq(told[4].state, "error")
@@ -235,8 +260,8 @@ helpers.describe("updater: the fallback notification words the check's answer (c
 	end
 	local function label(id) return "label:" .. id end
 
-	helpers.it("names a release without the Linux bundle, not an up-to-date build (check-notice-wording)", function()
-		local list = "[" .. release("v0.0.0-dev.150", "2026-09-02T00:00:00Z", false) .. "]"
+	helpers.it("names a release without the Linux checksum, not an up-to-date build (check-notice-wording)", function()
+		local list = "[" .. release("v0.0.0-dev.150", "2026-09-02T00:00:00Z", "no_checksum") .. "]"
 		local told = check(list, "dev", "0.0.0-dev.140")
 		helpers.assert_eq(told[1], false, "nothing to install")
 		helpers.assert_eq(Notice.body(told[4], get, label),

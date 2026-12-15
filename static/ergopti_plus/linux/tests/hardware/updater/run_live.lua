@@ -183,21 +183,16 @@ end
 
 local first = check()
 print("  check: " .. tostring(first.tag) .. " " .. tostring(first.err))
--- A channel's newest release may carry no Linux bundle: v1.1.6-dev.1 and
--- dev.2 (2026-12-14) were published by hand with the Windows executables only.
--- The updater refuses such a release by design (no_asset): it names it and
--- offers nothing to install. Until a release with the bundle supersedes it, the
--- run proves that refusal and the untouched installation instead (exit 4).
-local outcome = first.outcome
-if not first.available and type(outcome) == "table"
-	and outcome.reason_key == require("updater.engine.check_result").REASONS.no_asset then
-	local latest = tostring(outcome.latest)
-	expect(latest:match("^v[%w.%-]+$") ~= nil and Updater.get_cached_release() == nil,
-		"the newest release " .. latest .. " lacks the Linux bundle and is refused, not offered")
-	local kept = read(HOME .. "/.local/lib/ergopti/_shared/build_stamp.txt") or ""
-	expect(kept:match("version=([^\n]+)") == "0.0.0-dev.1", "the refused release leaves the old build in place")
-	print("  (the install proof waits for the next release that carries the Linux bundle)")
-	finish(#failures == 0 and 4 or 1)
+-- A channel's newest release may carry no Linux bundle: v1.1.6-dev.1 to .3
+-- (2026-12-14) were published by hand with the Windows executables only. The
+-- updater skips such a release (logged at info level) and offers the newest
+-- one with the Linux bundle, so the run below installs that release. A
+-- no_asset refusal now means a Linux release without its checksum: a failure.
+if type(first.outcome) == "table" and first.outcome.reason_key
+	== require("updater.engine.check_result").REASONS.no_asset then
+	expect(false, "the newest release " .. tostring(first.outcome.latest) .. " carries the Linux bundle without "
+		.. "its checksum: refused with no_asset")
+	finish(1)
 end
 if not expect(first.available and first.tag ~= nil, "the newest release is found") then finish(1) end
 local second = check()

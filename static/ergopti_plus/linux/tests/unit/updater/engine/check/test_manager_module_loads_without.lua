@@ -236,6 +236,64 @@ helpers.describe("updater.engine.manager", function()
 			"an API error object is no release list")
 	end)
 
+	-- v1.1.6-dev.1 to .3 were published by hand with the Windows executables
+	-- only (2026-12-14): the updater picked the newest dev tag and failed with
+	-- no_asset on every check. It now offers the newest release with a Linux
+	-- artifact and logs each skipped one at info level.
+	local function foreign_release(tag)
+		return string.format('{"tag_name":"%s","prerelease":true,"assets":[{"name":"windows-only.bin",'
+			.. '"browser_download_url":"https://github.com/adrienm7/ergopti/releases/download/%s/windows-only.bin"}]}',
+			tag, tag)
+	end
+
+	helpers.it("skips a newer release that carries no Linux artifact", function()
+		local list = "[" .. table.concat({
+			foreign_release("v1.1.6-dev.3"), release("v1.1.6-dev.2", true), release("v1.1.5", false),
+		}, ",") .. "]"
+		local Parser = require("updater.engine.release_parser")
+		local Logger = require("core.logger.engine.shim")
+		local real_info, real_warn, real_error = Logger.info, Logger.warn, Logger.error
+		local infos, alarms = {}, 0
+		Logger.info = function(_, fmt, ...) infos[#infos + 1] = string.format(fmt, ...) end
+		Logger.warn = function() alarms = alarms + 1 end
+		Logger.error = function() alarms = alarms + 1 end
+		local ok, picked = pcall(M._select_channel_release, list, "dev")
+		Logger.info, Logger.warn, Logger.error = real_info, real_warn, real_error
+		helpers.assert_true(ok, tostring(picked))
+		helpers.assert_eq(Parser.parse_tag(picked), "v1.1.6-dev.2",
+			"the dev channel offers the newest release that holds the Linux bundle")
+		helpers.assert_eq(alarms, 0, "a skip is no warning and no error")
+		local named = false
+		for _, line in ipairs(infos) do
+			if line:find("v1.1.6-dev.3", 1, true) and line:find("skipped", 1, true) then named = true end
+		end
+		helpers.assert_true(named, "the skipped release is logged at info level")
+		helpers.assert_eq(Parser.parse_tag(M._select_channel_release(list, "main")), "v1.1.5",
+			"the stable channel is unaffected")
+		helpers.assert_eq(Parser.parse_tag(M._select_channel_release(list, "dev", true)), "v1.1.6-dev.3",
+			"a feed list names no assets: it keeps the channel's newest tag")
+		helpers.assert_nil(M._select_channel_release("[" .. foreign_release("v1.1.6-dev.3") .. "]", "dev"),
+			"a list without any Linux release offers none")
+	end)
+
+	helpers.it("offers the older Linux release instead of refusing the newest with no_asset", function()
+		local real_current_version = M.current_version
+		M.current_version = function() return "1.1.5" end
+		M.clear_cached_release()
+		local ok, available, refusal = pcall(M._process_release_response, "[" .. table.concat({
+			foreign_release("v1.1.6-dev.3"), foreign_release("v1.1.6-dev.2"), release("v1.1.6-dev.1", true),
+			release("v1.1.5", false),
+		}, ",") .. "]", "dev")
+		local cached = M.get_cached_release()
+		M.current_version = real_current_version
+		M.clear_cached_release()
+		helpers.assert_true(ok, tostring(available))
+		helpers.assert_eq(available, true)
+		helpers.assert_nil(refusal, "no no_asset refusal")
+		helpers.assert_eq(cached and cached.tag, "v1.1.6-dev.1")
+		helpers.assert_true(cached and cached.download_url ~= "", "the offered release is installable")
+	end)
+
 	helpers.it("a switch to dev offers the dev build over an installed stable", function()
 		local real_current_version = M.current_version
 		M.current_version = function() return "1.2.0" end

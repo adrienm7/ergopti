@@ -354,10 +354,18 @@ end)
 
 
 helpers.describe("updater bounded pagination", function()
+	-- The canonical Linux bundle, from the shared defaults the manager reads
+	local defaults_file = assert(io.open(helpers.driver_root() .. "/../_shared/updater/data/defaults.json", "rb"))
+	local BUNDLE = Json.decode(defaults_file:read("*a")).release_assets.linux_bundle
+	defaults_file:close()
+
 	local function page(first, count)
 		local entries = {}
 		for i = first, first + count - 1 do
-			entries[#entries + 1] = { tag_name = i == 99 and "v9.9.9" or "v9.9.10-dev." .. i, assets = {}, body = string.rep("x", 25000) }
+			-- Each release carries the Linux bundle: the selection offers only those
+			entries[#entries + 1] = { tag_name = i == 99 and "v9.9.9" or "v9.9.10-dev." .. i,
+				assets = { { name = BUNDLE, browser_download_url = "https://example.invalid/" .. i } },
+				body = string.rep("x", 25000) }
 		end
 		return Json.encode(entries)
 	end
