@@ -29,11 +29,16 @@ const products = require('../lib/products.cjs');
 const BANNER_SOURCE = `${paths.MANIFEST_REL} and ${products.MANIFEST_REL}`;
 const REFRESH = 'run `node tools/codegen/codegen-repo-paths.cjs` to refresh.';
 
+// The Lua output sits in the shared tree; its header names it from the
+// driver-tree root above that folder (convention 3).
+const LUA_SHARED = paths.rel('ergoptia.shared');
+const LUA_IN_SHARED = ['core', 'text', 'engine', 'repo_paths.lua'];
+
 /** Output ids to repository-relative paths, derived from the manifest itself. */
 const OUTPUTS = {
 	python: paths.rel('tools.lib', '_generated', 'repo_paths.py'),
 	shell: paths.rel('tools.lib', '_generated', 'paths.env'),
-	lua: paths.rel('ergoptia.shared', 'core', 'text', 'engine', 'repo_paths.lua'),
+	lua: path.posix.join(LUA_SHARED, ...LUA_IN_SHARED),
 	ahk: paths.rel('ergoptia.windows', '_generated', 'repo_paths.ahk'),
 	docs: paths.rel('docs.tooling', 'repo-paths.md')
 };
@@ -142,7 +147,7 @@ function renderLua(ids, names) {
 		Object.entries(table)
 			.map(([k, v]) => `\t\t[${quote(k)}] = ${quote(v)},`)
 			.join('\n');
-	return `--- ${OUTPUTS.lua}
+	return `--- ${path.posix.join(path.posix.basename(LUA_SHARED), ...LUA_IN_SHARED)}
 --- AUTO-GENERATED from ${BANNER_SOURCE}.
 --- DO NOT EDIT BY HAND — ${REFRESH}
 

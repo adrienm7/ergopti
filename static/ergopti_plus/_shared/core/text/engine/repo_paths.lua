@@ -1,4 +1,4 @@
---- static/ergopti_plus/_shared/core/text/engine/repo_paths.lua
+--- _shared/core/text/engine/repo_paths.lua
 --- AUTO-GENERATED from manifest/paths.json and manifest/products.json.
 --- DO NOT EDIT BY HAND — run `node tools/codegen/codegen-repo-paths.cjs` to refresh.
 
