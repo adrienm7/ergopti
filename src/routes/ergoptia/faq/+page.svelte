@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ — FAQ
+MODULE: Ergoptia — FAQ
 DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
+Sub-page of the Ergoptia section; it loads only its own sections. The shell
 (language, version, local navigation, sticky download) is ../+layout.svelte.
 ==============================================================================
 -->
@@ -35,11 +35,11 @@ Sub-page of the Ergopti+ section; it loads only its own sections. The shell
 </script>
 
 <svelte:head>
-	<title>{t('FAQ — Ergopti+')}</title>
+	<title>{t('FAQ — Ergoptia')}</title>
 	<meta
 		name="description"
 		content={t(
-			'Les questions fréquentes sur Ergopti+ : vie privée, compatibilité, IA, installation.'
+			'Les questions fréquentes sur Ergoptia : vie privée, compatibilité, IA, installation.'
 		)}
 	/>
 	{@html jsonLd}

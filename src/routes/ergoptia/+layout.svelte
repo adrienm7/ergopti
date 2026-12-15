@@ -2,10 +2,10 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Section Layout
+MODULE: Ergoptia Section Layout
 DESCRIPTION:
-Shell shared by the Ergopti+ overview and its sub-pages: language selector,
-the Ergopti+ version, the local navigation between sub-pages and the sticky
+Shell shared by the Ergoptia overview and its sub-pages: language selector,
+the Ergoptia version, the local navigation between sub-pages and the sticky
 download button. It bootstraps the shared page state once (language, OS
 chrome style, GitHub release and repository signals), so moving between
 sub-pages does not refetch them. Each sub-page renders only its own sections.
@@ -75,7 +75,7 @@ sub-pages does not refetch them. Each sub-page renders only its own sections.
 
 <!--
   The site-wide layout scans #main-content for heading ids, and tocbot looks
-  for #page-toc; the Ergopti+ pages have no table of contents, so hidden
+  for #page-toc; the Ergoptia pages have no table of contents, so hidden
   stubs keep those owners satisfied.
 -->
 <div id="main-content" class="ep-shell">
@@ -88,10 +88,10 @@ sub-pages does not refetch them. Each sub-page renders only its own sections.
 			<header class="ep-topbar">
 				<LangToggle />
 				<p class="ep-version" aria-live="polite">
-					{#if ui.release}Ergopti+ {ui.release.tag}{/if}
+					{#if ui.release}Ergoptia {ui.release.tag}{/if}
 				</p>
 			</header>
-			<SubNav label={t('Pages d’Ergopti+')} {items} />
+			<SubNav label={t('Pages d’Ergoptia')} {items} />
 
 			{@render children()}
 

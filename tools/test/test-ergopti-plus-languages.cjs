@@ -2,13 +2,13 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page Languages Gate
+ * MODULE: Ergoptia Page Languages Gate
  * DESCRIPTION:
- * The Ergopti+ pages can be read in English: the layout then sets
+ * The Ergoptia pages can be read in English: the layout then sets
  * `lang="en"` on the document (WCAG 3.1.1). Their sections used to be written
  * in French only and said so with `lang="fr"`; the maintainer decided on
  * 2026-11-21 to translate them, together with the accessibility statement
- * and its settings dialog, through the Ergopti+ `t()` dictionary. This gate
+ * and its settings dialog, through the Ergoptia `t()` dictionary. This gate
  * keeps a French-only section from coming back under the English page.
  *
  * WHAT IS CHECKED:
@@ -36,7 +36,7 @@ const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DIR = path.join(ROOT, 'src', 'routes', 'ergoptia');
-// Files outside the Ergopti+ pages that read in their language too.
+// Files outside the Ergoptia pages that read in their language too.
 const OTHER_TRANSLATED = [
 	path.join(ROOT, 'src', 'routes', 'accessibilite', '+page.svelte'),
 	path.join(ROOT, 'src', 'lib', 'components', 'A11ySettings.svelte')
@@ -167,9 +167,9 @@ assert.deepEqual(
 	['Sample.svelte: Fermer la fenêtre']
 );
 
-// 1/ Every Ergopti+ component translates.
+// 1/ Every Ergoptia component translates.
 const components = fs.readdirSync(DIR).filter((name) => name.endsWith('.svelte'));
-assert.ok(components.length > 15, 'The Ergopti+ components are found');
+assert.ok(components.length > 15, 'The Ergoptia components are found');
 const sources = components.map((name) => [name, fs.readFileSync(path.join(DIR, name), 'utf8')]);
 assert.deepEqual(
 	frenchOnlyComponents(sources),
@@ -182,7 +182,7 @@ for (const file of OTHER_TRANSLATED)
 	assert.match(
 		fs.readFileSync(file, 'utf8'),
 		I18N_IMPORT,
-		path.relative(ROOT, file).split(path.sep).join('/') + ' must translate through the Ergopti+ t()'
+		path.relative(ROOT, file).split(path.sep).join('/') + ' must translate through the Ergoptia t()'
 	);
 
 // 2/ No French text outside t() in a translated file.

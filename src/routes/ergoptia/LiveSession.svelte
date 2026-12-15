@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Live Session Demo
+MODULE: Ergoptia Page — Live Session Demo
 DESCRIPTION:
 Animated "real sentence" block: a full paragraph is typed with several
 expansions firing along the way, each previewed by the driver-style tooltip

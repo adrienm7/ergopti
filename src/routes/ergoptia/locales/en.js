@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — English dictionary
+ * MODULE: Ergoptia Page — English dictionary
  * DESCRIPTION:
  * Maps each French source string (the key used in `t('…')` calls) to its
  * English translation. A key that is absent here falls back to French, so this
@@ -33,10 +33,10 @@ export default {
 	// ── Top bar ────────────────────────────────────────────────────────────
 
 	// ── <head> ─────────────────────────────────────────────────────────────
-	'Ergopti+ — la frappe augmentée, gratuite et locale':
-		'Ergopti+ — augmented typing, free and local',
-	'Ergopti+ transforme votre frappe en temps réel : {n} expansions et corrections, prédictions IA 100 % locales ({m} modèles), tap-holds, gestes trackpad, métriques de frappe. Gratuit et open-source, sur Windows et macOS (Linux en alpha).':
-		'Ergopti+ transforms your typing in real time: {n} expansions and corrections, 100% local AI predictions ({m} models), tap-holds, trackpad gestures, typing metrics. Free and open-source, on Windows and macOS (Linux in alpha).',
+	'Ergoptia — la frappe augmentée, gratuite et locale':
+		'Ergoptia — augmented typing, free and local',
+	'Ergoptia transforme votre frappe en temps réel : {n} expansions et corrections, prédictions IA 100 % locales ({m} modèles), tap-holds, gestes trackpad, métriques de frappe. Gratuit et open-source, sur Windows et macOS (Linux en alpha).':
+		'Ergoptia transforms your typing in real time: {n} expansions and corrections, 100% local AI predictions ({m} models), tap-holds, trackpad gestures, typing metrics. Free and open-source, on Windows and macOS (Linux in alpha).',
 
 	// ── Navigation ───────────────────────────────────────────────────────────
 	'Pour qui ?': 'Who for?',
@@ -93,8 +93,8 @@ export default {
 
 	// ── Personas ─────────────────────────────────────────────────────────────
 	'Chacun y gagne, à sa façon.': 'Everyone gains, their own way.',
-	'Ergopti+ n’impose pas une manière de travailler — il accélère la vôtre. Quelques exemples.':
-		'Ergopti+ doesn’t impose a way of working — it accelerates yours. A few examples.',
+	'Ergoptia n’impose pas une manière de travailler — il accélère la vôtre. Quelques exemples.':
+		'Ergoptia doesn’t impose a way of working — it accelerates yours. A few examples.',
 	Développeur: 'Developer',
 	'Symboles de code en roulements (<code>=></code>, <code>!=</code>), modèles de code tout prêts, ouverture de chemins de fichiers, et une IA locale qui complète sans jamais envoyer votre code ailleurs.':
 		'Code symbols as rolls (<code>=></code>, <code>!=</code>), ready-made code templates, opening file paths, and a local AI that completes without ever sending your code anywhere.',
@@ -125,8 +125,8 @@ export default {
 
 	// ── Privacy ──────────────────────────────────────────────────────────────
 	'Puissant parce que local. Pas malgré ça.': 'Powerful because it’s local. Not in spite of it.',
-	'Le pari d’Ergopti+ : tout ce qui rend la frappe plus intelligente tourne chez vous. Aucune donnée n’a besoin d’en sortir — et aucune n’en sort.':
-		'Ergopti+’s bet: everything that makes typing smarter runs on your machine. No data needs to leave it — and none does.',
+	'Le pari d’Ergoptia : tout ce qui rend la frappe plus intelligente tourne chez vous. Aucune donnée n’a besoin d’en sortir — et aucune n’en sort.':
+		'Ergoptia’s bet: everything that makes typing smarter runs on your machine. No data needs to leave it — and none does.',
 	'Frappe, hotstrings, prédictions, métriques : tout est calculé et stocké sur votre machine. Aucun serveur, aucun cloud par défaut.':
 		'Keystrokes, hotstrings, predictions, metrics: everything is computed and stored on your machine. No server, no cloud by default.',
 	'Aucune télémétrie': 'No telemetry',
@@ -155,10 +155,10 @@ export default {
 	'Est-ce que ça ralentit ma frappe ?': 'Does it slow my typing down?',
 	'Non perceptiblement. Les expansions sont synchrones et instantanées ; les prédictions IA sont asynchrones et n’interrompent jamais la frappe — une suggestion s’affiche quand elle est prête, et vous l’ignorez ou l’acceptez d’une touche.':
 		'Not perceptibly. Expansions are synchronous and instantaneous; AI predictions are asynchronous and never interrupt typing — a suggestion appears when ready, and you ignore it or accept it with one key.',
-	'Quelle différence entre Ergopti et Ergopti+ ?':
-		'What’s the difference between Ergopti and Ergopti+?',
-	'<strong>Ergopti</strong> est la disposition clavier — l’agencement des lettres. <strong>Ergopti+</strong> est le logiciel compagnon : hotstrings, IA, tap-holds, gestes, métriques, qui fonctionne sur n’importe quelle disposition. Utilisez l’un sans l’autre, ou les deux ensemble pour le gain maximal.':
-		'<strong>Ergopti</strong> is the keyboard layout — the arrangement of the letters. <strong>Ergopti+</strong> is the companion software: hotstrings, AI, tap-holds, gestures, metrics, working on any layout. Use either without the other, or both together for the maximum gain.',
+	'Quelle différence entre Ergopti et Ergoptia ?':
+		'What’s the difference between Ergopti and Ergoptia?',
+	'<strong>Ergopti</strong> est la disposition clavier — l’agencement des lettres. <strong>Ergoptia</strong> est le logiciel compagnon : hotstrings, IA, tap-holds, gestes, métriques, qui fonctionne sur n’importe quelle disposition. Utilisez l’un sans l’autre, ou les deux ensemble pour le gain maximal.':
+		'<strong>Ergopti</strong> is the keyboard layout — the arrangement of the letters. <strong>Ergoptia</strong> is the companion software: hotstrings, AI, tap-holds, gestures, metrics, working on any layout. Use either without the other, or both together for the maximum gain.',
 	'Ça marche dans toutes mes applications ?': 'Does it work in all my applications?',
 	'Oui, le driver agit au niveau du système : navigateur, éditeur de code, messagerie, traitement de texte… Les champs de mot de passe sont volontairement <strong>ignorés</strong>. Quelques applications très verrouillées (certains jeux anti-triche) peuvent bloquer l’injection de touches.':
 		'Yes — the driver acts at the system level: browser, code editor, mail, word processing… Password fields are deliberately <strong>ignored</strong>. A few heavily locked-down applications (some anti-cheat games) may block key injection.',
@@ -205,33 +205,33 @@ export default {
 	'Vous tapez déjà en Ergopti&nbsp;? Installez la disposition pour le combo complet →':
 		'Already typing in Ergopti? Install the layout for the full combo →',
 
-	// Section pages of the split Ergopti+ site (2026-11-14).
-	'Pages d’Ergopti+': 'Ergopti+ pages',
-	'Tout Ergopti+, page par page': 'All of Ergopti+, page by page',
+	// Section pages of the split Ergoptia site (2026-11-14).
+	'Pages d’Ergoptia': 'Ergoptia pages',
+	'Tout Ergoptia, page par page': 'All of Ergoptia, page by page',
 	Aperçu: 'Overview',
 	Présentation: 'Introduction',
 	Fonctionnalités: 'Features',
-	'Configuration — Ergopti+': 'Configuration — Ergopti+',
-	'Les réglages d’Ergopti+, ses langues d’interface et le respect de votre vie privée.':
-		'Ergopti+ settings, interface languages and respect for your privacy.',
-	'FAQ — Ergopti+': 'FAQ — Ergopti+',
-	'Les questions fréquentes sur Ergopti+ : vie privée, compatibilité, IA, installation.':
-		'Frequently asked questions about Ergopti+: privacy, compatibility, AI, installation.',
-	'Fonctionnalités — Ergopti+': 'Features — Ergopti+',
-	'Les tap-holds, raccourcis, gestes trackpad et métriques de frappe d’Ergopti+.':
-		'Ergopti+ tap-holds, shortcuts, trackpad gestures and typing metrics.',
-	'Hotstrings — Ergopti+': 'Hotstrings — Ergopti+',
-	'Les hotstrings d’Ergopti+ : expansions, corrections et vos propres hotstrings.':
-		'Ergopti+ hotstrings: expansions, corrections and your own hotstrings.',
-	'IA — Ergopti+': 'AI — Ergopti+',
-	'Les prédictions par IA d’Ergopti+ : modèles locaux ou distants, profils et réglages.':
-		'Ergopti+ AI predictions: local or remote models, profiles and settings.',
-	'Installation — Ergopti+': 'Installation — Ergopti+',
-	'Démarrer avec Ergopti+ et le télécharger pour Windows, macOS ou Linux.':
-		'Get started with Ergopti+ and download it for Windows, macOS or Linux.',
-	'Présentation — Ergopti+': 'Introduction — Ergopti+',
-	'Pour qui est Ergopti+, ce qu’il ajoute à la disposition Ergopti et comment il se compare aux autres outils.':
-		'Who Ergopti+ is for, what it adds to the Ergopti layout and how it compares with other tools.',
+	'Configuration — Ergoptia': 'Configuration — Ergoptia',
+	'Les réglages d’Ergoptia, ses langues d’interface et le respect de votre vie privée.':
+		'Ergoptia settings, interface languages and respect for your privacy.',
+	'FAQ — Ergoptia': 'FAQ — Ergoptia',
+	'Les questions fréquentes sur Ergoptia : vie privée, compatibilité, IA, installation.':
+		'Frequently asked questions about Ergoptia: privacy, compatibility, AI, installation.',
+	'Fonctionnalités — Ergoptia': 'Features — Ergoptia',
+	'Les tap-holds, raccourcis, gestes trackpad et métriques de frappe d’Ergoptia.':
+		'Ergoptia tap-holds, shortcuts, trackpad gestures and typing metrics.',
+	'Hotstrings — Ergoptia': 'Hotstrings — Ergoptia',
+	'Les hotstrings d’Ergoptia : expansions, corrections et vos propres hotstrings.':
+		'Ergoptia hotstrings: expansions, corrections and your own hotstrings.',
+	'IA — Ergoptia': 'AI — Ergoptia',
+	'Les prédictions par IA d’Ergoptia : modèles locaux ou distants, profils et réglages.':
+		'Ergoptia AI predictions: local or remote models, profiles and settings.',
+	'Installation — Ergoptia': 'Installation — Ergoptia',
+	'Démarrer avec Ergoptia et le télécharger pour Windows, macOS ou Linux.':
+		'Get started with Ergoptia and download it for Windows, macOS or Linux.',
+	'Présentation — Ergoptia': 'Introduction — Ergoptia',
+	'Pour qui est Ergoptia, ce qu’il ajoute à la disposition Ergopti et comment il se compare aux autres outils.':
+		'Who Ergoptia is for, what it adds to the Ergopti layout and how it compares with other tools.',
 	'Pour qui, ce qu’il ajoute à la disposition Ergopti et comment il se compare.':
 		'Who it is for, what it adds to the Ergopti layout and how it compares.',
 	'Expansions, corrections et vos propres hotstrings.':
@@ -397,8 +397,8 @@ export default {
 	'fonctionne sur n’importe quelle disposition': 'works on any layout',
 	'— AZERTY, QWERTY, Bépo… Tout ce qui précède marche sans rien changer à votre clavier. Les fonctionnalités ci-dessous, elles, exploitent les positions exactes des touches de la disposition':
 		'— AZERTY, QWERTY, Bépo… Everything above works without changing anything on your keyboard. The features below, however, rely on the exact key positions of the',
-	' : adoptez la disposition et Ergopti+ les active automatiquement.':
-		' layout: adopt it and Ergopti+ turns them on automatically.',
+	' : adoptez la disposition et Ergoptia les active automatiquement.':
+		' layout: adopt it and Ergoptia turns them on automatically.',
 	'La disposition Ergopti et ses couches — explorez la couche AltGr, la touche magique et les symboles de programmation.':
 		'The Ergopti layout and its layers — explore the AltGr layer, the magic key and the programming symbols.',
 	Autocorrection: 'Autocorrection',
@@ -553,7 +553,7 @@ export default {
 	'Combien de frappe déléguez-vous ?': 'How much typing do you delegate?',
 	'À la main': 'By hand',
 	'100 frappes': '100 keystrokes',
-	'Avec Ergopti+': 'With Ergopti+',
+	'Avec Ergoptia': 'With Ergoptia',
 	'60 tapées': '60 typed',
 	'40 déléguées': '40 delegated',
 	'Hotstrings et IA écrivent le reste — pour le même texte, bien moins de frappes. Proportions illustratives ; les vôtres sont dans le tableau de bord.':
@@ -632,8 +632,8 @@ export default {
 	'Moteur complet sur <strong>macOS</strong> (36 slots + 3 axes, valeurs par défaut ci-dessus) ; <strong>Windows</strong> expose 10 emplacements assignables (taps et swipes 3-4 doigts). Chaque geste est réassignable depuis le menu, ou désactivable.':
 		'Full engine on <strong>macOS</strong> (36 slots + 3 axes, defaults above); <strong>Windows</strong> exposes 10 assignable slots (3- and 4-finger taps and swipes). Every gesture can be reassigned from the menu, or turned off.',
 	'Déclaration d’accessibilité — Ergopti': 'Accessibility statement — Ergopti',
-	'Accessibilité du site Ergopti, d’Ergopti Lab et d’Ergopti+ : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact':
-		'Accessibility of the Ergopti website, Ergopti Lab and Ergopti+: WCAG 2.2 AAA target, available settings, known gaps and contact',
+	'Accessibilité du site Ergopti, d’Ergopti Lab et d’Ergoptia : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact':
+		'Accessibility of the Ergopti website, Ergopti Lab and Ergoptia: WCAG 2.2 AAA target, available settings, known gaps and contact',
 	'Déclaration d’accessibilité': 'Accessibility statement',
 	Objectif: 'Goal',
 	'Le site': 'The',

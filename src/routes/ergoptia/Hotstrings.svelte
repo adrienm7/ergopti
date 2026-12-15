@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Hotstrings Tour
+MODULE: Ergoptia Page — Hotstrings Tour
 DESCRIPTION:
 The core value proposition: the shipped hotstring families with their REAL
 entry counts (measured at build time from the driver's TOML files), real

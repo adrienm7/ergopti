@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ — Hotstrings
+MODULE: Ergoptia — Hotstrings
 DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
+Sub-page of the Ergoptia section; it loads only its own sections. The shell
 (language, version, local navigation, sticky download) is ../+layout.svelte.
 ==============================================================================
 -->
@@ -23,10 +23,10 @@ Sub-page of the Ergopti+ section; it loads only its own sections. The shell
 </script>
 
 <svelte:head>
-	<title>{t('Hotstrings — Ergopti+')}</title>
+	<title>{t('Hotstrings — Ergoptia')}</title>
 	<meta
 		name="description"
-		content={t('Les hotstrings d’Ergopti+ : expansions, corrections et vos propres hotstrings.')}
+		content={t('Les hotstrings d’Ergoptia : expansions, corrections et vos propres hotstrings.')}
 	/>
 </svelte:head>
 

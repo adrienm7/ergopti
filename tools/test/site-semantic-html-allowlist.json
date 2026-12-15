@@ -8,6 +8,20 @@
 			"reason": "The flex row of the Reset and Close buttons of the settings dialog."
 		},
 		{
+			"file": "src/lib/components/Ergoptia.svelte",
+			"element": "span.name-ergopti",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "Keeps the Ergoptia app name on one line in running text (ergopti_name.css); no phrasing element means a name."
+		},
+		{
+			"file": "src/lib/components/Ergoptia.svelte",
+			"element": "span.namecolor",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "Colours the Ergoptia app name in the brand gradient wherever it sits in running text."
+		},
+		{
 			"file": "src/lib/components/Ergopti.svelte",
 			"element": "span.namecolor",
 			"count": 1,
@@ -132,13 +146,6 @@
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The product name inside a menu link, which takes the gradient on hover."
-		},
-		{
-			"file": "src/lib/components/Header.svelte",
-			"element": "span.glow",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "Colours the « + » of the Ergopti+ name; no phrasing element means a coloured character."
 		},
 		{
 			"file": "src/lib/components/Header.svelte",
@@ -432,14 +439,14 @@
 			"element": "div.ep-root",
 			"count": 1,
 			"kind": "layout",
-			"reason": "Scope of the Ergopti+ page design tokens and resets inside main."
+			"reason": "Scope of the Ergoptia page design tokens and resets inside main."
 		},
 		{
 			"file": "src/routes/ergoptia/+layout.svelte",
 			"element": "div.ep-endspace",
 			"count": 1,
 			"kind": "decorative",
-			"reason": "Empty spacer at the end of the Ergopti+ pages."
+			"reason": "Empty spacer at the end of the Ergoptia pages."
 		},
 		{
 			"file": "src/routes/ergoptia/+page.svelte",

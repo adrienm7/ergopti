@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Privacy & Trust
+MODULE: Ergoptia Page — Privacy & Trust
 DESCRIPTION:
 Privacy is the core differentiator, but it was scattered across the AI and
 metrics sections. This dedicated block states it plainly: everything is local,
@@ -68,7 +68,7 @@ nothing is collected, and the whole thing is auditable.
 			<h2>{t('Puissant parce que local. Pas malgré ça.')}</h2>
 			<p class="lead">
 				{t(
-					'Le pari d’Ergopti+ : tout ce qui rend la frappe plus intelligente tourne chez vous. Aucune donnée n’a besoin d’en sortir — et aucune n’en sort.'
+					'Le pari d’Ergoptia : tout ce qui rend la frappe plus intelligente tourne chez vous. Aucune donnée n’a besoin d’en sortir — et aucune n’en sort.'
 				)}
 			</p>
 		</header>

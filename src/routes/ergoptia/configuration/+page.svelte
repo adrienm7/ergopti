@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ — Configuration
+MODULE: Ergoptia — Configuration
 DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
+Sub-page of the Ergoptia section; it loads only its own sections. The shell
 (language, version, local navigation, sticky download) is ../+layout.svelte.
 ==============================================================================
 -->
@@ -22,11 +22,11 @@ Sub-page of the Ergopti+ section; it loads only its own sections. The shell
 </script>
 
 <svelte:head>
-	<title>{t('Configuration — Ergopti+')}</title>
+	<title>{t('Configuration — Ergoptia')}</title>
 	<meta
 		name="description"
 		content={t(
-			'Les réglages d’Ergopti+, ses langues d’interface et le respect de votre vie privée.'
+			'Les réglages d’Ergoptia, ses langues d’interface et le respect de votre vie privée.'
 		)}
 	/>
 </svelte:head>

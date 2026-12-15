@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Embedded Driver Window
+MODULE: Ergoptia Page — Embedded Driver Window
 DESCRIPTION:
 One real driver webview embedded where the page talks about it: the same
 HTML/JS/CSS bundle the drivers open natively, served as-is from static/ and

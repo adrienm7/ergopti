@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — Scroll Reveal Action
+ * MODULE: Ergoptia Page — Scroll Reveal Action
  * DESCRIPTION:
  * Minimal IntersectionObserver-based reveal for the marketing page. The
  * layout stamps AOS (mirror mode) on every h2/h3 site-wide, which fights a

@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — Action Platform Filter
+ * MODULE: Ergoptia Page — Action Platform Filter
  * DESCRIPTION:
  * Decides whether a catalogue action is listed for the page's OS toggle. The
  * shared actions.toml `platform` field is "all" or a comma-separated list of

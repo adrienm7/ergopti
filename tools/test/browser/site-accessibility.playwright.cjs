@@ -28,7 +28,7 @@
  * counted per page, scheme, frame and code in a third ratchet
  * (site-htmlcs-baseline.json); its warnings and notices only go to the report.
  * The pages and the reading checks are scanned in both languages of the site,
- * English and French (SCAN_LOCALES): the Ergopti+ pages and the Studio frames
+ * English and French (SCAN_LOCALES): the Ergoptia pages and the Studio frames
  * follow the browser's language, so each language has its own three
  * baselines (BASELINE_FILES) and neither can regress unseen.
  * ==============================================================================
@@ -57,7 +57,7 @@ const AUDITED_ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser', '/access
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 // The site's languages, each scanned with its own baselines: the browser
-// language of the context (withContext) that the Ergopti+ pages and the
+// language of the context (withContext) that the Ergoptia pages and the
 // Studio frames follow.
 const SCAN_LOCALES = Object.freeze({ en: 'en-US', fr: 'fr-FR' });
 // The language of the behaviour checks (the exercises), which read their
@@ -115,7 +115,7 @@ const PREFERENCES_KEY = 'ergopti-a11y-preferences';
 const FRAME_QUIET_MS = 500;
 // Longest a frame may stay busy (aria-busy="true") before the scan fails.
 const BUSY_TIMEOUT_MS = 60000;
-// Longer than one demo of the Ergopti+ hero (typing, preview, result: about 3.5 s).
+// Longer than one demo of the Ergoptia hero (typing, preview, result: about 3.5 s).
 const HERO_CYCLE_MS = 4500;
 
 /**
@@ -798,7 +798,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 }
 
 /**
- * The Ergopti+ hero demo, with motion allowed, cycles on its own; its pause
+ * The Ergoptia hero demo, with motion allowed, cycles on its own; its pause
  * button stops it on the shown result (WCAG 2.2.2) and starts it again.
  */
 async function exerciseHeroPause(context, origin, basePath, inflight) {
@@ -834,7 +834,7 @@ async function exerciseHeroPause(context, origin, basePath, inflight) {
  * Open a browser context on the served site, with the same inert fixtures as
  * the structure gate (the scan never depends on the network), and track its
  * requests so a page can wait for its network to settle. The browser reads
- * the given language (SCAN_LOCALES), which the Ergopti+ pages and the Studio
+ * the given language (SCAN_LOCALES), which the Ergoptia pages and the Studio
  * frames follow: each language measures its own text, so its own rows.
  * @param {object} browser
  * @param {string} origin

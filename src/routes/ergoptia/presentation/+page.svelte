@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ — Présentation
+MODULE: Ergoptia — Présentation
 DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
+Sub-page of the Ergoptia section; it loads only its own sections. The shell
 (language, version, local navigation, sticky download) is ../+layout.svelte.
 ==============================================================================
 -->
@@ -17,11 +17,11 @@ Sub-page of the Ergopti+ section; it loads only its own sections. The shell
 </script>
 
 <svelte:head>
-	<title>{t('Présentation — Ergopti+')}</title>
+	<title>{t('Présentation — Ergoptia')}</title>
 	<meta
 		name="description"
 		content={t(
-			'Pour qui est Ergopti+, ce qu’il ajoute à la disposition Ergopti et comment il se compare aux autres outils.'
+			'Pour qui est Ergoptia, ce qu’il ajoute à la disposition Ergopti et comment il se compare aux autres outils.'
 		)}
 	/>
 </svelte:head>

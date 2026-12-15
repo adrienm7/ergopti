@@ -1,6 +1,7 @@
 <script>
 	import Ergopti from '#lib/components/Ergopti.svelte';
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
 	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
@@ -63,7 +64,7 @@
 		peuvent aller sous les pouces.
 	</p>
 	<p>
-		<ErgoptiPlus /> donne toutefois un moyen de contourner les limites de la version ISO grâce à un
+		<Ergoptia /> donne toutefois un moyen de contourner les limites de la version ISO grâce à un
 		<strong>mécanisme de tap-hold</strong>. L’idée du tap-hold est qu’il est possible d’assigner
 		deux actions à une même touche : une au tap (appui bref) et une au hold (maintenir pressé).
 		Ainsi, presser puis relâcher un modificateur envoie un raccourci, mais le maintenir avec une
@@ -74,7 +75,6 @@
 		<kbd>LShift</kbd>, <kbd>LCtrl</kbd> et <kbd>Alt</kbd>. En outre, un layer de navigation ainsi
 		que les touches
 		<kbd>Backspace</kbd>
-		et <kbd>Entrée</kbd> sont également disponibles à gauche du clavier avec <ErgoptiPlus
-		></ErgoptiPlus>.
+		et <kbd>Entrée</kbd> sont également disponibles à gauche du clavier avec <Ergoptia />.
 	</p>
 </section>

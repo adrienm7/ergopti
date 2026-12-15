@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import Ergopti from '#lib/components/Ergopti.svelte';
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import { branchForInstall } from '#lib/js/isDev.js';
 
 	const branch = branchForInstall();
@@ -245,6 +246,6 @@
 		touche
 		<kbd>P</kbd>. Par conséquent, il est plutôt recommandé d'utiliser la version standard d'<Ergopti
 		></Ergopti> ou « Ergopti+ » (un seul +) avec le driver
-		<a href={resolve('/ergoptia')} class="link"><ErgoptiPlus /></a>.
+		<a href={resolve('/ergoptia')} class="link"><Ergoptia /></a>.
 	</li>
 </ul>

@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Ergopti-Layout Exclusives
+MODULE: Ergoptia Page — Ergopti-Layout Exclusives
 DESCRIPTION:
 Everything that only makes sense ON the Ergopti layout: bigram rolls, SFB
 reduction, the comma super-key, à-suffixes and programming symbol rolls.
@@ -18,7 +18,7 @@ FEATURES & RATIONALE:
 -->
 
 <script>
-	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
 	import KeyboardControls from '#lib/keyboard/controls/KeyboardControls.svelte';
 	import { reveal } from './reveal.js';
@@ -113,14 +113,12 @@ FEATURES & RATIONALE:
 			<p class="kicker">{t('⚡ Bonus disposition Ergopti')}</p>
 			<h2>{t('L’autre moitié du gain.')}</h2>
 			<p class="lead">
-				<strong
-					><ErgoptiPlus></ErgoptiPlus> {t('fonctionne sur n’importe quelle disposition')}</strong
-				>
+				<strong><Ergoptia /> {t('fonctionne sur n’importe quelle disposition')}</strong>
 				{t(
 					'— AZERTY, QWERTY, Bépo… Tout ce qui précède marche sans rien changer à votre clavier. Les fonctionnalités ci-dessous, elles, exploitent les positions exactes des touches de la disposition'
 				)}
 				<a href="./" class="ergo-link">Ergopti</a>{t(
-					' : adoptez la disposition et Ergopti+ les active automatiquement.'
+					' : adoptez la disposition et Ergoptia les active automatiquement.'
 				)}
 			</p>
 		</header>

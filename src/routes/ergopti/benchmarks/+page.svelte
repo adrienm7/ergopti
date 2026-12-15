@@ -1,6 +1,7 @@
 <script>
 	import Ergopti from '#lib/components/Ergopti.svelte';
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
 	import { version } from '#lib/stores_infos.js';
@@ -105,10 +106,10 @@
 			class="link"
 			href={resolve('/lab/comparer')}>Comparer</a
 		>
-		d’Ergopti Lab et que le Lab d’<ErgoptiPlus></ErgoptiPlus>. Choisissez le corpus (français,
-		anglais, code…), le clavier (ISO, Ergodox, Corne…) et les dispositions comparées. Chaque mesure
-		est expliquée par son bouton « i », et les colonnes des autres analyseurs (KLAnext, Ergo‑L,
-		Oxeylyzer…) donnent le score que chacun de ces outils calculerait.
+		d’Ergopti Lab et que le Lab d’<Ergoptia />. Choisissez le corpus (français, anglais, code…), le
+		clavier (ISO, Ergodox, Corne…) et les dispositions comparées. Chaque mesure est expliquée par
+		son bouton « i », et les colonnes des autres analyseurs (KLAnext, Ergo‑L, Oxeylyzer…) donnent le
+		score que chacun de ces outils calculerait.
 	</p>
 	<p>
 		La note de chaque disposition est un indice sur QWERTY, mesuré sur le même corpus et avec les

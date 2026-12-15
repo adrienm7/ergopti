@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — KPI Strip
+MODULE: Ergoptia Page — KPI Strip
 DESCRIPTION:
 Animated counters for the headline numbers. Every value is measured at build
 time from the driver's own data files (hotstring TOMLs, models.json,

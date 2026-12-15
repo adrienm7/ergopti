@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Sticky Download CTA
+MODULE: Ergoptia Page — Sticky Download CTA
 DESCRIPTION:
 A discreet download pill that slides in once the visitor has scrolled past the
 hero and hides again as the real download section or the footer comes into view, so it

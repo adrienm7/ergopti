@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Hero
+MODULE: Ergoptia Page — Hero
 DESCRIPTION:
 Above-the-fold section: OS chrome toggle, headline, live typing demo (real
 expansions from the shipped TOMLs, with the tooltip preview the driver shows)
@@ -20,7 +20,7 @@ FEATURES & RATIONALE:
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { resolve } from '$app/paths';
-	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import WindowChrome from './WindowChrome.svelte';
 	import { assetUrlOrPage, LINUX_APPIMAGE_ASSET } from '#lib/js/getGitHubRelease.js';
 	import { ui, setOS } from './state.svelte.js';
@@ -188,7 +188,7 @@ FEATURES & RATIONALE:
 			{t('Tapez moins.')}<br /><span class="grad">{t('Écrivez plus.')}</span>
 		</h1>
 		<p class="hero-sub">
-			<ErgoptiPlus></ErgoptiPlus>
+			<Ergoptia />
 			{@html t(
 				'transforme votre frappe en temps réel : expansions de texte, autocorrection, prédictions IA locales, touches à double fonction (tap-holds), gestes trackpad. Pensé pour le français, l’anglais et le code — <strong>gratuit et open-source</strong>.'
 			)}

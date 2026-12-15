@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — AI Predictions
+MODULE: Ergoptia Page — AI Predictions
 DESCRIPTION:
 The LLM story, entirely data-driven: local backends, the nine remote API
 providers, the model catalog and the prompt profiles all come from the same

@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Customization, Comfort & Trust
+MODULE: Ergoptia Page — Customization, Comfort & Trust
 DESCRIPTION:
 Everything is configurable (335 toggles from the shared manifest), the app
 speaks the visitor's language (locale chips discovered at build time),

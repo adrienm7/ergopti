@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Use Cases / Personas
+MODULE: Ergoptia Page — Use Cases / Personas
 DESCRIPTION:
 Makes the abstract feature list concrete by showing who benefits and how.
 Placed early so a visitor recognises themselves before diving into details.
@@ -53,7 +53,7 @@ Placed early so a visitor recognises themselves before diving into details.
 			<h2>{t('Chacun y gagne, à sa façon.')}</h2>
 			<p class="lead">
 				{t(
-					'Ergopti+ n’impose pas une manière de travailler — il accélère la vôtre. Quelques exemples.'
+					'Ergoptia n’impose pas une manière de travailler — il accélère la vôtre. Quelques exemples.'
 				)}
 			</p>
 		</header>

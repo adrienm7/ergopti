@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Overview Page
+MODULE: Ergoptia Overview Page
 DESCRIPTION:
-Entry page of the Ergopti+ section: the hero with its demo and download
+Entry page of the Ergoptia section: the hero with its demo and download
 button, the key figures, the promises and the sub-pages that hold the
 details. It only loads its own sections; the shell (language, version, local
 navigation, sticky download) is +layout.svelte. The anchors of the former
@@ -42,12 +42,12 @@ one-page version reach their sub-page through the /ergopti-plus redirect.
 			JSON.stringify({
 				'@context': 'https://schema.org',
 				'@type': 'SoftwareApplication',
-				name: 'Ergopti+',
+				name: 'Ergoptia',
 				operatingSystem: 'Windows, macOS, Linux',
 				applicationCategory: 'UtilitiesApplication',
 				offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
 				url: 'https://ergopti.fr/ergoptia',
-				description: `Ergopti+ transforme votre frappe en temps réel : ${data.hotstringTotal} expansions et corrections, prédictions IA 100 % locales, tap-holds, gestes trackpad, métriques de frappe. Gratuit et open-source.`
+				description: `Ergoptia transforme votre frappe en temps réel : ${data.hotstringTotal} expansions et corrections, prédictions IA 100 % locales, tap-holds, gestes trackpad, métriques de frappe. Gratuit et open-source.`
 			}) +
 			'</scr' +
 			'ipt>'
@@ -55,11 +55,11 @@ one-page version reach their sub-page through the /ergopti-plus redirect.
 </script>
 
 <svelte:head>
-	<title>{t('Ergopti+ — la frappe augmentée, gratuite et locale')}</title>
+	<title>{t('Ergoptia — la frappe augmentée, gratuite et locale')}</title>
 	<meta
 		name="description"
 		content={t(
-			'Ergopti+ transforme votre frappe en temps réel : {n} expansions et corrections, prédictions IA 100 % locales ({m} modèles), tap-holds, gestes trackpad, métriques de frappe. Gratuit et open-source, sur Windows et macOS (Linux en alpha).',
+			'Ergoptia transforme votre frappe en temps réel : {n} expansions et corrections, prédictions IA 100 % locales ({m} modèles), tap-holds, gestes trackpad, métriques de frappe. Gratuit et open-source, sur Windows et macOS (Linux en alpha).',
 			{ n: data.hotstringTotal, m: data.aiTotalModels }
 		)}
 	/>
@@ -72,7 +72,7 @@ one-page version reach their sub-page through the /ergopti-plus redirect.
 
 <section class="ep-pages" aria-labelledby="ep-pages-title">
 	<div class="ep-wrap">
-		<h2 id="ep-pages-title" class="ep-pages-title">{t('Tout Ergopti+, page par page')}</h2>
+		<h2 id="ep-pages-title" class="ep-pages-title">{t('Tout Ergoptia, page par page')}</h2>
 		<ul class="ep-pages-list">
 			{#each ERGOPTIA_PAGES.slice(1) as entry (entry.route)}
 				<li>

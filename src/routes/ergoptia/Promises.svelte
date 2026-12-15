@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Three Promises
+MODULE: Ergoptia Page — Three Promises
 DESCRIPTION:
 Reassurance section placed right after the hero to defuse the fear of
 complexity: instant value, progressive adoption, works on every layout.

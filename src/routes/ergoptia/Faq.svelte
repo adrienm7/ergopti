@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — FAQ
+MODULE: Ergoptia Page — FAQ
 DESCRIPTION:
 Answers the objections that actually block a download: privacy, typing
 latency, app compatibility, uninstall, cost. Built on native <details> so it

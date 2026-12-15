@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Window Chrome
+MODULE: Ergoptia Page — Window Chrome
 DESCRIPTION:
 Title bar of the mock windows, rendered in the style selected by the page's
 OS toggle: macOS traffic lights, Windows caption buttons, or a GNOME-style

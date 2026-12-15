@@ -2,9 +2,9 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — Shared Reactive State
+ * MODULE: Ergoptia Page — Shared Reactive State
  * DESCRIPTION:
- * Cross-component reactive state for the Ergopti+ marketing page, shared by
+ * Cross-component reactive state for the Ergoptia marketing page, shared by
  * the hero, the demo windows, the platform section and the final CTA.
  *
  * FEATURES & RATIONALE:

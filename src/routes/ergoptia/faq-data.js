@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — FAQ Data
+ * MODULE: Ergoptia Page — FAQ Data
  * DESCRIPTION:
  * The FAQ question/answer list, extracted from the component so the page head
  * can also serialize it as schema.org FAQPage structured data (rich results in
@@ -22,8 +22,8 @@ export const FAQ_DATA = [
 		a: 'Non perceptiblement. Les expansions sont synchrones et instantanées ; les prédictions IA sont asynchrones et n’interrompent jamais la frappe — une suggestion s’affiche quand elle est prête, et vous l’ignorez ou l’acceptez d’une touche.'
 	},
 	{
-		q: 'Quelle différence entre Ergopti et Ergopti+ ?',
-		a: '<strong>Ergopti</strong> est la disposition clavier — l’agencement des lettres. <strong>Ergopti+</strong> est le logiciel compagnon : hotstrings, IA, tap-holds, gestes, métriques, qui fonctionne sur n’importe quelle disposition. Utilisez l’un sans l’autre, ou les deux ensemble pour le gain maximal.'
+		q: 'Quelle différence entre Ergopti et Ergoptia ?',
+		a: '<strong>Ergopti</strong> est la disposition clavier — l’agencement des lettres. <strong>Ergoptia</strong> est le logiciel compagnon : hotstrings, IA, tap-holds, gestes, métriques, qui fonctionne sur n’importe quelle disposition. Utilisez l’un sans l’autre, ou les deux ensemble pour le gain maximal.'
 	},
 	{
 		q: 'Ça marche dans toutes mes applications ?',

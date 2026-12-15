@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import Ergopti from '#lib/components/Ergopti.svelte';
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import { getRelease } from '#lib/js/getGitHubRelease.js';
 
 	/** @type {Awaited<ReturnType<typeof getRelease>>} */
@@ -35,7 +36,7 @@
 </div>
 
 <p class="space-before-tiny">
-	Le driver <a href={resolve('/ergoptia')} class="link"><ErgoptiPlus /></a> s'installe aussi avec
+	Le driver <a href={resolve('/ergoptia')} class="link"><Ergoptia /></a> s'installe aussi avec
 	<a href="https://brew.sh" class="link" target="_blank" rel="noopener">Homebrew</a>, en choisissant
 	son canal de mises à jour :
 </p>
@@ -133,7 +134,7 @@ brew install --cask ergoptiplus@dev   # versions de développement</code
 	l'écran de verrouillage, ce qui peut carrément empêcher la saisie de son mot de passe. Enfin, la
 	fermeture automatique des parenthèses ne fonctionne pas dans les éditeurs de code. Pour toutes ces
 	raisons, il est donc conseillé de plutôt utiliser <strong>Ergopti+</strong> avec le driver
-	<a href={resolve('/ergoptia')} class="link"><ErgoptiPlus /></a> pour y définir ces roulements.
+	<a href={resolve('/ergoptia')} class="link"><Ergoptia /></a> pour y définir ces roulements.
 </p>
 <p>
 	Des <strong>variantes ANSI</strong> de ces dispositions sont également disponibles. En effet, sur
@@ -160,7 +161,7 @@ brew install --cask ergoptiplus@dev   # versions de développement</code
 		Les touches mortes suivies d'<kbd>Entrée</kbd> nécessitent un double appui sur
 		<kbd>Entrée</kbd>. En effet, il faut un premier appui pour valider la touche morte, puis un
 		second appui pour envoyer <kbd>Entrée</kbd>. Ce problème peut se résoudre avec le driver
-		<a href={resolve('/ergoptia')} class="link"><ErgoptiPlus /></a>.
+		<a href={resolve('/ergoptia')} class="link"><Ergoptia /></a>.
 	</li>
 	<li>
 		Les touches mortes ne fonctionnent pas sur l'écran de verrouillage, ni les touches envoyant plus

@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import Ergopti from '#lib/components/Ergopti.svelte';
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import { getRelease } from '#lib/js/getGitHubRelease.js';
 
 	/** @type {Awaited<ReturnType<typeof getRelease>>} */
@@ -102,7 +103,7 @@
 		<kbd>P</kbd>
 		cause des problèmes d'édition de la cellule. Tout ce qui est tapé avant disparaît et est remplacé
 		par un <samp class="kbd-output">+</samp>.<br />➜ Ce problème se résout en utilisant le driver
-		<a href={resolve('/ergoptia')} class="link"><ErgoptiPlus /></a>
+		<a href={resolve('/ergoptia')} class="link"><Ergoptia /></a>
 		pour émuler la disposition. Il garantit que c'est bien un symbole
 		<samp class="kbd-output">+</samp> qui est envoyé, et non un raccourci interne d'Excel qui interfère.
 	</li>

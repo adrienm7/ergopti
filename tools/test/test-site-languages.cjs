@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The site is French; a screen reader reads an English quote, term or example
  * word in it with French rules unless an element around it says lang="en"
- * (WCAG 3.1.2). The Ergopti+ pages can also be read in English, which sets
+ * (WCAG 3.1.2). The Ergoptia pages can also be read in English, which sets
  * lang="en" on the document, so the site's French chrome around them says
  * lang="fr" (TODO « Full accessibility », « Languages »).
  *
@@ -25,7 +25,7 @@
  *    pinned text sits inside an element of the stated language.
  * 3. The detector itself finds an English sentence, ignores French and
  *    accepted terms, and is silenced by lang="en".
- * 4. The files read in English with the Ergopti+ pages (their components,
+ * 4. The files read in English with the Ergoptia pages (their components,
  *    the accessibility statement and its settings dialog, translated on
  *    2026-11-21) hold no French passage in their markup, with or without
  *    lang="fr": their text goes through t(). A word at least ENGLISH_RATIO
@@ -311,7 +311,7 @@ for (const file of ENGLISH_READY)
 assert.deepEqual(
 	frenchLeft,
 	[],
-	'A French passage is back under the English Ergopti+ page: write it through t() with its English entry'
+	'A French passage is back under the English Ergoptia page: write it through t() with its English entry'
 );
 
 // 1/ No new English passage without lang.

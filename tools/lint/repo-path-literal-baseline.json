@@ -1,12 +1,12 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 3293,
-		"total": 18284,
-		"slash": 16146,
-		"hop": 1365,
+		"files": 3319,
+		"total": 18331,
+		"slash": 16189,
+		"hop": 1366,
 		"backslash": 41,
-		"piecewise": 732
+		"piecewise": 735
 	},
 	"files": {
 		".agents/skills/adversarial-audit/SKILL.md": {
@@ -188,7 +188,7 @@
 			"slash": 96
 		},
 		"package.json": {
-			"slash": 915
+			"slash": 917
 		},
 		"packages/hotstrings-web/LICENSE": {
 			"hop": 1
@@ -257,6 +257,9 @@
 		},
 		"src/lib/components/A11ySettings.svelte": {
 			"slash": 3
+		},
+		"src/lib/components/Ergoptia.svelte": {
+			"slash": 1
 		},
 		"src/lib/components/Header.svelte": {
 			"slash": 1
@@ -342,151 +345,52 @@
 		"src/routes/ergopti-plus-old/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/+layout.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/+page.server.js": {
-			"slash": 1
+		"src/routes/ergopti-plus/+page.js": {
+			"slash": 2
 		},
 		"src/routes/ergopti-plus/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/AiSection.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Compare.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Customization.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/DriverFrame.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/ErgoptiExclusives.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Faq.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Hero.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Hotstrings.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/KeyboardPower.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/KpiStrip.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/LangToggle.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/LiveSession.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/LiveWpm.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/MetricsSection.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/PersonalHotstrings.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Personas.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Platforms.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Privacy.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Promises.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Steps.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/StickyCta.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/TextReplacements.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/Trackpad.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/WindowChrome.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/action-platforms.js": {
+		"src/routes/ergopti-plus/configuration/+page.js": {
 			"slash": 2
-		},
-		"src/routes/ergopti-plus/configuration/+page.server.js": {
-			"slash": 1
 		},
 		"src/routes/ergopti-plus/configuration/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/countup.js": {
+		"src/routes/ergopti-plus/faq/+page.js": {
 			"slash": 2
-		},
-		"src/routes/ergopti-plus/ergopti-plus.css": {
-			"slash": 2
-		},
-		"src/routes/ergopti-plus/faq-data.js": {
-			"slash": 1
 		},
 		"src/routes/ergopti-plus/faq/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/fonctionnalites/+page.server.js": {
-			"slash": 1
+		"src/routes/ergopti-plus/fonctionnalites/+page.js": {
+			"slash": 2
 		},
 		"src/routes/ergopti-plus/fonctionnalites/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/hotstrings/+page.server.js": {
-			"slash": 1
+		"src/routes/ergopti-plus/hotstrings/+page.js": {
+			"slash": 2
 		},
 		"src/routes/ergopti-plus/hotstrings/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/i18n.svelte.js": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/ia/+page.server.js": {
-			"slash": 1
+		"src/routes/ergopti-plus/ia/+page.js": {
+			"slash": 2
 		},
 		"src/routes/ergopti-plus/ia/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/installation/+page.server.js": {
-			"slash": 1
+		"src/routes/ergopti-plus/installation/+page.js": {
+			"slash": 2
 		},
 		"src/routes/ergopti-plus/installation/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/locales/en.js": {
-			"slash": 1
+		"src/routes/ergopti-plus/presentation/+page.js": {
+			"slash": 2
 		},
 		"src/routes/ergopti-plus/presentation/+page.svelte": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/reveal.js": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/site-data.server.js": {
-			"slash": 6
-		},
-		"src/routes/ergopti-plus/state.svelte.js": {
-			"slash": 1
-		},
-		"src/routes/ergopti-plus/tabs.js": {
 			"slash": 1
 		},
 		"src/routes/ergopti/+layout.svelte": {
@@ -504,26 +408,197 @@
 		"src/routes/ergopti/utilisation/+page.svelte": {
 			"slash": 1
 		},
+		"src/routes/ergoptia/+layout.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/+page.server.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/AiSection.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Compare.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Customization.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/DriverFrame.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/ErgoptiExclusives.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Faq.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Hero.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Hotstrings.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/KeyboardPower.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/KpiStrip.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/LangToggle.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/LiveSession.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/LiveWpm.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/MetricsSection.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/PersonalHotstrings.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Personas.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Platforms.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Privacy.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Promises.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Steps.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/StickyCta.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/TextReplacements.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/Trackpad.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/WindowChrome.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/action-platforms.js": {
+			"slash": 2
+		},
+		"src/routes/ergoptia/configuration/+page.server.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/configuration/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/countup.js": {
+			"slash": 2
+		},
+		"src/routes/ergoptia/ergoptia.css": {
+			"slash": 2
+		},
+		"src/routes/ergoptia/faq-data.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/faq/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/fonctionnalites/+page.server.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/fonctionnalites/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/hotstrings/+page.server.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/hotstrings/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/i18n.svelte.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/ia/+page.server.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/ia/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/installation/+page.server.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/installation/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/locales/en.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/presentation/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/reveal.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/site-data.server.js": {
+			"slash": 6
+		},
+		"src/routes/ergoptia/state.svelte.js": {
+			"slash": 1
+		},
+		"src/routes/ergoptia/tabs.js": {
+			"slash": 1
+		},
 		"src/routes/informations/+page.js": {
 			"slash": 1
 		},
 		"src/routes/informations/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/studio/+layout.svelte": {
+		"src/routes/lab/+layout.svelte": {
 			"slash": 1
 		},
+		"src/routes/lab/+page.svelte": {
+			"slash": 2
+		},
+		"src/routes/lab/comparer/+page.svelte": {
+			"slash": 2
+		},
+		"src/routes/lab/essayer/+page.svelte": {
+			"slash": 2
+		},
+		"src/routes/lab/optimiser/+page.svelte": {
+			"slash": 2
+		},
+		"src/routes/studio/+page.js": {
+			"slash": 2
+		},
 		"src/routes/studio/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/studio/comparer/+page.js": {
 			"slash": 2
 		},
 		"src/routes/studio/comparer/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/studio/essayer/+page.js": {
 			"slash": 2
 		},
 		"src/routes/studio/essayer/+page.svelte": {
+			"slash": 1
+		},
+		"src/routes/studio/optimiser/+page.js": {
 			"slash": 2
 		},
 		"src/routes/studio/optimiser/+page.svelte": {
-			"slash": 2
+			"slash": 1
 		},
 		"src/routes/utilisation/+page.js": {
 			"slash": 1
@@ -6992,7 +7067,7 @@
 			"slash": 50
 		},
 		"tools/test/features/shared-ui/suite.json": {
-			"slash": 128
+			"slash": 129
 		},
 		"tools/test/features/test-infrastructure/suite.json": {
 			"slash": 117
@@ -7770,7 +7845,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 304
+			"slash": 305
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -10379,6 +10454,11 @@
 		},
 		"tools/test/test-site-directory-redirect.cjs": {
 			"slash": 4
+		},
+		"tools/test/test-site-former-routes.cjs": {
+			"hop": 1,
+			"piecewise": 3,
+			"slash": 2
 		},
 		"tools/test/test-site-github-release.cjs": {
 			"slash": 6

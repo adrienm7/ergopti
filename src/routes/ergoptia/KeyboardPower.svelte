@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Augmented Keyboard (Tap-Holds & Layers)
+MODULE: Ergoptia Page — Augmented Keyboard (Tap-Holds & Layers)
 DESCRIPTION:
 The physical-key superpowers: the 7 real tap-hold keys from the shared
 defaults TOML, the real HJKL navigation layer, and the small power moves

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tab List Keys
  * DESCRIPTION:
- * The keyboard of the ARIA tabs pattern, shared by the Ergopti+ page's tab
+ * The keyboard of the ARIA tabs pattern, shared by the Ergoptia page's tab
  * lists (the AI tooltip modes, the metrics dashboards): the arrows move the
  * selection and the focus and wrap around, Home and End jump to the ends.
  * Only the selected tab is in the Tab order (tabindex 0, the others -1).

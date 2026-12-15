@@ -8,7 +8,7 @@
  * viewports, against the structure the maintainer set on 2026-11-14: a short
  * home page presenting the three products, a three-entry header menu with an
  * icon each, the layout version selector only on the Disposition Ergopti
- * pages, the local navigation of each section, Ergopti+ sub-pages that render
+ * pages, the local navigation of each section, Ergoptia sub-pages that render
  * only their own sections, and every former address (with its anchors)
  * forwarded by a prerendered redirect. Page errors, local HTTP failures and
  * unexpected remote requests fail the gate. CI runs it on the received
@@ -28,13 +28,13 @@ const smoke = require('./site-artifact-smoke.playwright.cjs');
 // Header menu: the three products, in the maintainer's order.
 const MENU = Object.freeze([
 	['disposition', 'Ergopti', '/ergopti'],
-	['ergoptia', 'Ergopti+', '/ergoptia'],
+	['ergoptia', 'Ergoptia', '/ergoptia'],
 	['lab', 'Lab', '/lab']
 ]);
 // Home page cards: the same products under their full names.
 const HOME_CARDS = Object.freeze([
 	['disposition', 'Disposition Ergopti', '/ergopti'],
-	['ergoptia', 'Ergopti+', '/ergoptia'],
+	['ergoptia', 'Ergoptia', '/ergoptia'],
 	['lab', 'Ergopti Lab', '/lab']
 ]);
 // Ergopti Studio tabs: the editor, the layout comparison, the layout optimizer
@@ -66,7 +66,7 @@ const REFERENCE_KEYBOARD = Object.freeze({
 		'/lab/essayer'
 	]
 });
-// Each Ergopti+ page renders exactly these sections, so a page never pays
+// Each Ergoptia page renders exactly these sections, so a page never pays
 // for another one's demos, frames and images.
 const ERGOPTI_PLUS_SECTIONS = Object.freeze({
 	'/ergoptia': ['ep-demo', 'ep-promesses'],
@@ -177,7 +177,7 @@ async function exerciseHome(page, origin, basePath) {
 	await visit(page, origin, basePath, '/');
 	assert.equal(await page.locator('h1').first().textContent(), 'Ergopti');
 	const naming = await page.locator('.accueil-naming').textContent();
-	for (const name of ['Ergopti', 'Disposition Ergopti', 'Ergopti+', 'Ergopti Lab'])
+	for (const name of ['Ergopti', 'Disposition Ergopti', 'Ergoptia', 'Ergopti Lab'])
 		assert.ok(naming.includes(name), 'Home naming line names ' + name);
 	assert.equal(await page.locator('#keyboard_presentation').count(), 0, 'No layout on home');
 	await expectMenu(page, undefined);
@@ -323,12 +323,12 @@ async function exerciseSections(page, origin, basePath) {
 		const shown = await page
 			.locator('section[id^="ep-"]')
 			.evaluateAll((sections) => sections.map((section) => section.id));
-		assert.deepEqual(shown, ids, 'Ergopti+ page renders only its own sections: ' + route);
+		assert.deepEqual(shown, ids, 'Ergoptia page renders only its own sections: ' + route);
 		assert.equal(await page.locator('nav.subnav a[aria-current="page"]').count(), 1);
 	}
 	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/hotstrings');
-	// The Ergopti+ version (the release the page resolved) shows on its pages.
-	await page.locator('.ep-version', { hasText: /^Ergopti\+ v\d/ }).waitFor();
+	// The Ergoptia version (the release the page resolved) shows on its pages.
+	await page.locator('.ep-version', { hasText: /^Ergoptia v\d/ }).waitFor();
 
 	await visit(page, origin, basePath, '/lab');
 	await expectMenu(page, 'lab');

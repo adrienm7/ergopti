@@ -11,7 +11,7 @@ that colour-blind readers tell apart. The choices are owned by static/ergopti_pl
 (loaded by app.html before the page), which stores them per visitor and carries
 them into the Ergopti Lab frames; this component only edits them. A browser
 that refuses storage still gets the look for the current page, and is told so.
-Its text reads in the Ergopti+ pages' language (t() of
+Its text reads in the Ergoptia pages' language (t() of
 src/routes/ergoptia/i18n.svelte.js, maintainer decision of 2026-11-21) and
 says so with its own lang attribute inside the French header.
 ==============================================================================

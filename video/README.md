@@ -21,7 +21,7 @@ driver or the site shows up at the next render with no synchronisation step:
 | Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `src/data/`            |
 | Tap-holds, action labels, gesture count       | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest |
 | Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                       |
-| Colours, gradients, radii, fonts              | The site's CSS (`global.css`, `ergopti_name.css`, `ergopti-plus.css`), imported     |
+| Colours, gradients, radii, fonts              | The site's CSS (`global.css`, `ergopti_name.css`, `ergoptia.css`), imported         |
 | Music and interface sounds                    | Synthesised by `scripts/make-audio.mjs`; no licensed asset                          |
 
 `scripts/prepare.mjs` runs before every studio session and render. It fails

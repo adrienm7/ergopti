@@ -2,10 +2,10 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Comparison vs Alternatives
+MODULE: Ergoptia Page — Comparison vs Alternatives
 DESCRIPTION:
-An honest, non-disparaging comparison. Ergopti+ is built ON AutoHotkey and
-Hammerspoon, so the point is not "they are bad" but "Ergopti+ bundles the
+An honest, non-disparaging comparison. Ergoptia is built ON AutoHotkey and
+Hammerspoon, so the point is not "they are bad" but "Ergoptia bundles the
 whole experience — free, local, unified across OSes — with no scripting."
 ==============================================================================
 -->
@@ -13,10 +13,10 @@ whole experience — free, local, unified across OSes — with no scripting."
 <script>
 	import { reveal } from './reveal.js';
 	import { t } from './i18n.svelte.js';
-	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 
 	// $derived so labels re-translate the instant the language toggles.
-	let cols = $derived(['Ergopti+', 'Espanso', 'AutoHotkey', 'TextExpander', t('Autocorr. native')]);
+	let cols = $derived(['Ergoptia', 'Espanso', 'AutoHotkey', 'TextExpander', t('Autocorr. native')]);
 
 	// status: 'yes' | 'no' | text nuance
 	let rows = $derived([
@@ -52,7 +52,7 @@ whole experience — free, local, unified across OSes — with no scripting."
 			<h2>{t('Tout au même endroit, gratuitement.')}</h2>
 			<p class="lead">
 				{t('Les outils ci-dessous sont excellents —')}
-				<ErgoptiPlus></ErgoptiPlus>
+				<Ergoptia />
 				{@html t(
 					's’appuie d’ailleurs sur AutoHotkey et Hammerspoon. La différence : une <strong>suite complète, locale et unifiée</strong> sur les trois OS, sans rien scripter.'
 				)}
@@ -129,7 +129,7 @@ whole experience — free, local, unified across OSes — with no scripting."
 		color: var(--ink-soft);
 	}
 
-	/* The Ergopti+ column is highlighted — it is the reference. */
+	/* The Ergoptia column is highlighted — it is the reference. */
 	.hero-col {
 		background: rgba(245, 158, 11, 0.08);
 	}

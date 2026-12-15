@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Getting Started in 3 Steps
+MODULE: Ergoptia Page — Getting Started in 3 Steps
 DESCRIPTION:
 A short, reassuring onboarding narrative right before the download CTA:
 install, launch, type. Removes the "what happens after I download?" friction.

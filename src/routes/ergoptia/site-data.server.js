@@ -2,10 +2,10 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Pages — Build-Time Data Loader
+ * MODULE: Ergoptia Pages — Build-Time Data Loader
  * DESCRIPTION:
  * Parses the REAL driver data files under static/ergopti_plus/_shared/ at build
- * time and exposes compact summaries to the Ergopti+ pages; each sub-page's
+ * time and exposes compact summaries to the Ergoptia pages; each sub-page's
  * +page.server.js takes only the summaries its sections show. Nothing on the page is
  * hand-maintained: add a model, a provider, a profile or a hotstring to the
  * driver and the page refreshes itself on the next deploy.

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Single source of the site's structure: Ergopti is the project and its three
  * products each own a section of the site. The header menu, the home page
- * cards, the local navigation of the Disposition Ergopti and Ergopti+ pages
+ * cards, the local navigation of the Disposition Ergopti and Ergoptia pages
  * and the redirects of the former addresses all read this map, so a page
  * moves in one place.
  * ==============================================================================
@@ -27,8 +27,8 @@ export const PRODUCTS = Object.freeze([
 	Object.freeze({
 		id: 'ergoptia',
 		route: '/ergoptia',
-		menuLabel: 'Ergopti+',
-		name: 'Ergopti+',
+		menuLabel: 'Ergoptia',
+		name: 'Ergoptia',
 		icon: 'img/logo/logo_simple.svg',
 		summary:
 			'Le logiciel qui accélère votre frappe : expansions de texte, touches à double fonction, raccourcis, statistiques de frappe et IA locale.'
@@ -78,7 +78,7 @@ export const LAYOUT_PAGES = Object.freeze([
 	})
 ]);
 
-/** Sub-pages of the Ergopti+ section (French source labels, translated by its i18n). */
+/** Sub-pages of the Ergoptia section (French source labels, translated by its i18n). */
 export const ERGOPTIA_PAGES = Object.freeze([
 	Object.freeze({ route: '/ergoptia', label: 'Aperçu', summary: '' }),
 	Object.freeze({

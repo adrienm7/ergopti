@@ -151,7 +151,7 @@
 
 <!--
   The site's own chrome (this link, the header, the footer and the banner) is
-  French on every page, while the Ergopti+ pages read in English set
+  French on every page, while the Ergoptia pages read in English set
   lang="en" on the document: each part says lang="fr" so a screen reader
   reads it as French there too (WCAG 3.1.2, tools/test/test-site-languages.cjs).
 -->

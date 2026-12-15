@@ -234,11 +234,7 @@
 				>
 					<img class="product-icon" src={asset(product.icon)} alt="" width="22" height="22" />
 					<span class="title">
-						{#if product.id === 'ergoptia'}
-							Ergopti<span class="glow plus">+</span>
-						{:else}
-							{product.menuLabel}
-						{/if}
+						{product.menuLabel}
 					</span>
 				</a>
 			{/each}
@@ -467,11 +463,6 @@
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
 		color: transparent;
-	}
-
-	/* Correct problem of the "+" of Ergopti+ title being too low */
-	.title .glow {
-		top: -0.125em;
 	}
 
 	/* Menu mobile */

@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ — IA
+MODULE: Ergoptia — IA
 DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
+Sub-page of the Ergoptia section; it loads only its own sections. The shell
 (language, version, local navigation, sticky download) is ../+layout.svelte.
 ==============================================================================
 -->
@@ -21,11 +21,11 @@ Sub-page of the Ergopti+ section; it loads only its own sections. The shell
 </script>
 
 <svelte:head>
-	<title>{t('IA — Ergopti+')}</title>
+	<title>{t('IA — Ergoptia')}</title>
 	<meta
 		name="description"
 		content={t(
-			'Les prédictions par IA d’Ergopti+ : modèles locaux ou distants, profils et réglages.'
+			'Les prédictions par IA d’Ergoptia : modèles locaux ou distants, profils et réglages.'
 		)}
 	/>
 </svelte:head>

@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — ★ Text Replacements
+MODULE: Ergoptia Page — ★ Text Replacements
 DESCRIPTION:
 Every text replacement of the magic key catalogue, listed by section, with a
 search across all of them. The list comes from the TOML files the drivers

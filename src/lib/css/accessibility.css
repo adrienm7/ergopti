@@ -341,7 +341,7 @@
 	--key-color-luminosity: calc(85% - 50% * var(--frequency_normalized));
 }
 
-/* The Ergopti+ AI tooltip demo tells a correction (green) from a prediction
+/* The Ergoptia AI tooltip demo tells a correction (green) from a prediction
    (orange), which deuteranopia merges: blue and orange stay apart. The legend
    under the demo names each colour as well. */
 :root[data-a11y-colors='cvd'] :is(.tt-corr, .lg-green) {

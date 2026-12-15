@@ -5,7 +5,7 @@
 MODULE: Section Sub-Navigation
 DESCRIPTION:
 Local navigation between the sub-pages of one product section (Disposition
-Ergopti, Ergopti+). Tabs wrap on wide screens and scroll sideways on a phone,
+Ergopti, Ergoptia). Tabs wrap on wide screens and scroll sideways on a phone,
 where the current tab is brought into view.
 ==============================================================================
 -->

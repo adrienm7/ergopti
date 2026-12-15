@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Typing Metrics & App Stats
+MODULE: Ergoptia Page — Typing Metrics & App Stats
 DESCRIPTION:
 Dedicated showcase of the analytics pipeline: the live WPM widget, the
 typing-metrics dashboard (WPM over time, hotstring/AI delegation, n-grams,
@@ -236,7 +236,7 @@ FEATURES & RATIONALE:
 					</dd>
 				</div>
 				<div class="dc-row">
-					<dt class="dc-label">{t('Avec Ergopti+')}</dt>
+					<dt class="dc-label">{t('Avec Ergoptia')}</dt>
 					<dd class="dc-track">
 						<span class="dc-seg dc-seg--typed" style="--w: 60%;">{t('60 tapées')}</span>
 						<span class="dc-seg dc-seg--deleg" style="--w: 40%;">{t('40 déléguées')}</span>

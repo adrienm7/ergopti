@@ -4,13 +4,13 @@
 ==============================================================================
 MODULE: Accessibility Statement
 DESCRIPTION:
-The public accessibility statement of the site, Ergopti Lab and Ergopti+:
+The public accessibility statement of the site, Ergopti Lab and Ergoptia:
 the conformance target, how it is checked, the settings the site offers, the
 known gaps and how to report a barrier. The gaps listed here follow the audit
 in docs/audits/accessibility/; update both together.
 
 FEATURES & RATIONALE:
-1. Language: the statement reads in the Ergopti+ pages' language (the
+1. Language: the statement reads in the Ergoptia pages' language (the
    maintainer decided on 2026-11-21 to translate it into English through the
    same t() dictionary). Its content says its own language (WCAG 3.1.2): the
    site's chrome around it stays French.
@@ -20,7 +20,7 @@ FEATURES & RATIONALE:
 <script>
 	import { onMount } from 'svelte';
 	import Ergopti from '#lib/components/Ergopti.svelte';
-	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import PageWrapper from '#lib/components/PageWrapper.svelte';
 	import { discordLink } from '#lib/stores_infos.js';
 	import LangToggle from '../ergoptia/LangToggle.svelte';
@@ -41,7 +41,7 @@ FEATURES & RATIONALE:
 	<meta
 		name="description"
 		content={t(
-			'Accessibilité du site Ergopti, d’Ergopti Lab et d’Ergopti+ : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact'
+			'Accessibilité du site Ergopti, d’Ergopti Lab et d’Ergoptia : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact'
 		)}
 	/>
 </svelte:head>
@@ -62,7 +62,7 @@ FEATURES & RATIONALE:
 		<p>
 			{t('Le site')}
 			<Ergopti></Ergopti>{t(', Ergopti Lab et')}
-			<ErgoptiPlus></ErgoptiPlus>
+			<Ergoptia />
 			{t(
 				'doivent pouvoir être utilisés par tout le monde. Ils doivent fonctionner au clavier seul, avec un lecteur d’écran, avec un zoom important, sans animations ou avec une police adaptée. L’objectif est la conformité au niveau'
 			)}
@@ -145,13 +145,13 @@ FEATURES & RATIONALE:
 				)}
 			</li>
 			<li>
-				{t('La démonstration animée de la page d’')}<ErgoptiPlus></ErgoptiPlus>
+				{t('La démonstration animée de la page d’')}<Ergoptia />
 				{t(
 					'défile seule et n’a pas encore de bouton pause ; le réglage « réduire les animations » l’arrête.'
 				)}
 			</li>
 			<li>
-				{t('Les fenêtres d’')}<ErgoptiPlus></ErgoptiPlus>
+				{t('Les fenêtres d’')}<Ergoptia />
 				{t(
 					'(menus, réglages, info-bulles) n’ont pas encore été vérifiées avec les lecteurs d’écran de Windows, macOS et Linux.'
 				)}
@@ -170,7 +170,7 @@ FEATURES & RATIONALE:
 	<section lang={i18n.lang}>
 		<h2>{t('Signaler un problème')}</h2>
 		<p>
-			{t('Si une partie du site, d’Ergopti Lab ou d’')}<ErgoptiPlus></ErgoptiPlus>
+			{t('Si une partie du site, d’Ergopti Lab ou d’')}<Ergoptia />
 			{t(
 				'vous est difficile ou impossible à utiliser, merci de le signaler : c’est ce qui permet de le corriger. Décrivez la page, ce que vous cherchiez à faire et, si possible, votre navigateur et votre outil d’assistance.'
 			)}

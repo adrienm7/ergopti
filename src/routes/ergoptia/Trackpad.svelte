@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Trackpad Gestures
+MODULE: Ergoptia Page — Trackpad Gestures
 DESCRIPTION:
 The multi-touch gesture engine: 36 assignable slots + 3 continuous axes
 (measured from the shared gestures/actions.toml), with the flagship

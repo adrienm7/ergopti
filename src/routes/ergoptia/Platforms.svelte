@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Platforms & Download
+MODULE: Ergoptia Page — Platforms & Download
 DESCRIPTION:
 The three-driver story, a configuration inventory projected from the shared
 manifest, the Linux alpha disclaimer, and the download call-to-action.
@@ -14,7 +14,7 @@ under another configuration path.
 
 <script>
 	import { resolve } from '$app/paths';
-	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
+	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import { assetUrlOrPage, LINUX_APPIMAGE_ASSET } from '#lib/js/getGitHubRelease.js';
 	import { ui } from './state.svelte.js';
 	import { reveal } from './reveal.js';
@@ -369,7 +369,7 @@ under another configuration path.
 			<h2 class="cta-title">{t('Vos doigts vous diront merci.')}</h2>
 			<p class="cta-sub">
 				{t('Installez')}
-				<ErgoptiPlus></ErgoptiPlus>{@html t(
+				<Ergoptia />{@html t(
 					', lancez-le, tapez <code>ct★</code> — et regardez <samp class="cta-demo" lang="fr">c’était</samp> s’écrire tout seul. Le reste suivra.'
 				)}
 			</p>

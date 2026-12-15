@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — Count-Up Action
+ * MODULE: Ergoptia Page — Count-Up Action
  * DESCRIPTION:
  * Svelte action that animates a headline number from 0 to its value the first
  * time it scrolls into view — the same keynote effect as the KPI strip, made

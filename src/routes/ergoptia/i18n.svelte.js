@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — Extensible gettext-style i18n
+ * MODULE: Ergoptia Page — Extensible gettext-style i18n
  * DESCRIPTION:
  * A tiny, reactive translation layer designed so that adding languages later is
  * trivial and so that changing the (French) source text can never leave a stale
@@ -49,7 +49,7 @@ export const AVAILABLE_LANGS = [
 	{ code: 'en', label: 'EN' }
 ];
 
-/** Reactive UI language for the whole Ergopti+ page. */
+/** Reactive UI language for the whole Ergoptia page. */
 export const i18n = $state({
 	/** @type {string} A code present in AVAILABLE_LANGS. */
 	lang: 'fr'

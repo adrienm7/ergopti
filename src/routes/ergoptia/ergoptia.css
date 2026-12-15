@@ -2,10 +2,10 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti+ Page — Design System
+ * MODULE: Ergoptia Page — Design System
  * DESCRIPTION:
  * Shared tokens, global-leak resets and cross-section primitives for the
- * Ergopti+ marketing page. Every selector is namespaced under .ep-root (or
+ * Ergoptia marketing page. Every selector is namespaced under .ep-root (or
  * .ep-shell) so nothing leaks to the rest of the site.
  *
  * FEATURES & RATIONALE:

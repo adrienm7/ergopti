@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Live MPM Widget Demo
+MODULE: Ergoptia Page — Live MPM Widget Demo
 DESCRIPTION:
 A faithful, animated reproduction of the driver's native floating MPM widget
 (kept native on the drivers for performance — this is a web-only demo). A

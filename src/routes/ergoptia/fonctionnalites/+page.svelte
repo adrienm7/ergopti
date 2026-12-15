@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ — Fonctionnalités
+MODULE: Ergoptia — Fonctionnalités
 DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
+Sub-page of the Ergoptia section; it loads only its own sections. The shell
 (language, version, local navigation, sticky download) is ../+layout.svelte.
 ==============================================================================
 -->
@@ -23,10 +23,10 @@ Sub-page of the Ergopti+ section; it loads only its own sections. The shell
 </script>
 
 <svelte:head>
-	<title>{t('Fonctionnalités — Ergopti+')}</title>
+	<title>{t('Fonctionnalités — Ergoptia')}</title>
 	<meta
 		name="description"
-		content={t('Les tap-holds, raccourcis, gestes trackpad et métriques de frappe d’Ergopti+.')}
+		content={t('Les tap-holds, raccourcis, gestes trackpad et métriques de frappe d’Ergoptia.')}
 	/>
 </svelte:head>
 

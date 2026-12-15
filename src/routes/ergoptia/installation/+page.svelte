@@ -2,9 +2,9 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ — Installation
+MODULE: Ergoptia — Installation
 DESCRIPTION:
-Sub-page of the Ergopti+ section; it loads only its own sections. The shell
+Sub-page of the Ergoptia section; it loads only its own sections. The shell
 (language, version, local navigation, sticky download) is ../+layout.svelte.
 ==============================================================================
 -->
@@ -19,10 +19,10 @@ Sub-page of the Ergopti+ section; it loads only its own sections. The shell
 </script>
 
 <svelte:head>
-	<title>{t('Installation — Ergopti+')}</title>
+	<title>{t('Installation — Ergoptia')}</title>
 	<meta
 		name="description"
-		content={t('Démarrer avec Ergopti+ et le télécharger pour Windows, macOS ou Linux.')}
+		content={t('Démarrer avec Ergoptia et le télécharger pour Windows, macOS ou Linux.')}
 	/>
 </svelte:head>
 

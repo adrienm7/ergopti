@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Personal & Dynamic Hotstrings
+MODULE: Ergoptia Page — Personal & Dynamic Hotstrings
 DESCRIPTION:
 The "your own shortcuts" story: TOML-backed personal hotstrings added in one
 click from the menu, and @-prefixed dynamic hotstrings computed at fire time

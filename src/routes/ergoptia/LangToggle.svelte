@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergopti+ Page — Language Selector
+MODULE: Ergoptia Page — Language Selector
 DESCRIPTION:
 A compact language switch with a sliding highlight, mirroring the OS toggle's
 look. It renders one button per entry in AVAILABLE_LANGS, so exposing a new
