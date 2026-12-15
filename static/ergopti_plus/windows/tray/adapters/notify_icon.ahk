@@ -30,7 +30,7 @@
 ; ErgoptiTrayIcon_* statuses (platform/native/tray_icon_worker.h).
 global NOTIFY_ICON_WORKER_OK := 1
 global NOTIFY_ICON_WORKER_ALREADY_STARTED := -3
-global NOTIFY_ICON_WORKER_STOP_TIMEOUT := -5
+global NOTIFY_ICON_WORKER_STOP_TIMED_OUT := -5
 global NOTIFY_ICON_WORKER_EXPORTS := ["Start", "Show", "Hide", "Reset", "Stop", "GetStats"]
 
 
@@ -103,7 +103,7 @@ NotifyIcon_WorkerReset() {
 }
 
 ; Deletes the icon and ends the worker, waiting at most TimeoutMs for Explorer.
-; @returns {Integer} NOTIFY_ICON_WORKER_OK, or NOTIFY_ICON_WORKER_STOP_TIMEOUT when
+; @returns {Integer} NOTIFY_ICON_WORKER_OK, or NOTIFY_ICON_WORKER_STOP_TIMED_OUT when
 ;   the worker still waits for Explorer (it finishes on its own; a later stop waits again).
 NotifyIcon_WorkerStop(TimeoutMs) {
 	return DllCall(_NotifyIcon_WorkerExport("Stop"), "UInt", TimeoutMs, "Int")

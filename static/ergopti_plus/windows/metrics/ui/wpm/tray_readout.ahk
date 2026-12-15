@@ -51,9 +51,6 @@ class WPMTrayReadout {
 	static running := false
 	static use_colors := false
 
-	; How long stopping waits for Explorer to delete the icon.
-	static STOP_TIMEOUT_MS := 1000
-
 	; Native presentation. The worker owns the published icon handle and
 	; whether Explorer has the icon; _shown is the last request handed to it.
 	static _timer := 0
@@ -173,7 +170,7 @@ _WPMTrayReadout_StartWorker() {
 	try {
 		Status := NotifyIcon_WorkerStart(A_ScriptHwnd, WPMTrayReadout.ICON_ID)
 		if Status = NOTIFY_ICON_WORKER_ALREADY_STARTED
-				&& NotifyIcon_WorkerStop(WPMTrayReadout.STOP_TIMEOUT_MS) = NOTIFY_ICON_WORKER_OK
+				&& NotifyIcon_WorkerStop(TimingsGet("ui", "wpm_tray_readout_stop_timeout_ms")) = NOTIFY_ICON_WORKER_OK
 			Status := NotifyIcon_WorkerStart(A_ScriptHwnd, WPMTrayReadout.ICON_ID)
 		Failures := Status = NOTIFY_ICON_WORKER_OK ? NotifyIcon_WorkerStats().failures : 0
 	} catch as Err {
@@ -226,10 +223,10 @@ WPMTrayReadout_Shutdown() {
 ; still finishes on the worker once Explorer answers.
 _WPMTrayReadout_Remove() {
 	if WPMTrayReadout._worker {
-		Status := NotifyIcon_WorkerStop(WPMTrayReadout.STOP_TIMEOUT_MS)
-		if Status = NOTIFY_ICON_WORKER_STOP_TIMEOUT
+		Status := NotifyIcon_WorkerStop(TimingsGet("ui", "wpm_tray_readout_stop_timeout_ms"))
+		if Status = NOTIFY_ICON_WORKER_STOP_TIMED_OUT
 			LoggerWarn("WPMTrayReadout", "Explorer did not answer within {1} ms; the readout icon goes once it does.",
-				WPMTrayReadout.STOP_TIMEOUT_MS)
+				TimingsGet("ui", "wpm_tray_readout_stop_timeout_ms"))
 		else if Status != NOTIFY_ICON_WORKER_OK {
 			LoggerError("WPMTrayReadout", "The readout worker refused to stop (status {1}).", Status)
 			return false

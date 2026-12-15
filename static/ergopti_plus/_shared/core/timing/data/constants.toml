@@ -1266,6 +1266,11 @@ ui_restore_poll_ms = 1000
 # HS: metrics/ui/wpm/widget.lua timer. Linux: metrics/ui/wpm/widget.lua. AHK: wpm_display.ahk tick.
 wpm_widget_update_ms = 200
 
+# How long stopping the WPM tray readout waits for Explorer to delete its
+# icon; a stop that times out still finishes on the worker once Explorer answers.
+# AHK: metrics/ui/wpm/tray_readout.ahk.
+wpm_tray_readout_stop_timeout_ms = 1000
+
 # Inactivity duration before the WPM widget hides itself.
 # AHK: metrics/ui/wpm/config.ahk. HS: metrics/ui/wpm/widget.lua. Linux: metrics/ui/wpm/widget.lua.
 wpm_widget_idle_hide_ms = 3000
