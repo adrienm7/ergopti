@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3125,
-		"total": 22848,
-		"app": 22000,
+		"files": 3124,
+		"total": 22840,
+		"app": 21992,
 		"reverse_dns": 319,
 		"lab": 529
 	},
@@ -82,15 +82,6 @@
 		},
 		".github/workflows/ci.yml": {
 			"app": 2
-		},
-		".github/workflows/linux-layout.yml": {
-			"app": 3
-		},
-		".github/workflows/ollama-release-pin.yml": {
-			"app": 3
-		},
-		".github/workflows/remap-runtime-build.yml": {
-			"app": 11
 		},
 		".github/workflows/windows-test-replay.yml": {
 			"app": 5
@@ -6281,6 +6272,9 @@
 		"tools/ci/windows-updater-sdk-auth.cjs": {
 			"app": 1
 		},
+		"tools/ci/workflow-path-filters.json": {
+			"app": 2
+		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"app": 6
 		},
@@ -9029,6 +9023,9 @@
 		},
 		"tools/test/test-remap-runtime-manifest.cjs": {
 			"app": 4
+		},
+		"tools/test/test-repo-path-literals.cjs": {
+			"app": 7
 		},
 		"tools/test/test-repo-url-single-source.cjs": {
 			"app": 32

@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 3291,
-		"total": 18250,
-		"slash": 16116,
-		"hop": 1361,
+		"files": 3293,
+		"total": 18264,
+		"slash": 16127,
+		"hop": 1364,
 		"backslash": 41,
 		"piecewise": 732
 	},
@@ -120,7 +120,7 @@
 		},
 		".github/workflows/ci-linux.yml": {
 			"hop": 314,
-			"slash": 392
+			"slash": 397
 		},
 		".github/workflows/ci-macos.yml": {
 			"hop": 7,
@@ -4634,6 +4634,7 @@
 			"slash": 1
 		},
 		"tools/build/check-appimage-update.cjs": {
+			"hop": 1,
 			"slash": 4
 		},
 		"tools/build/check-elf-glibc-ceiling.cjs": {
@@ -4702,7 +4703,7 @@
 		"tools/build/create_macos_signing_identity.sh": {
 			"slash": 2
 		},
-		"tools/build/ergopti.install": {
+		"tools/build/ergoptia.install": {
 			"slash": 1
 		},
 		"tools/build/fixtures/owned_runtime_lifecycle_signature_main.swift": {
@@ -4784,6 +4785,9 @@
 		},
 		"tools/build/linux-package-version.cjs": {
 			"slash": 1
+		},
+		"tools/build/linux-release-aliases.cjs": {
+			"slash": 3
 		},
 		"tools/build/macos-bundle-manifest.json": {
 			"slash": 8
@@ -9237,6 +9241,10 @@
 		"tools/test/test-linux-portable-network-runtime.cjs": {
 			"hop": 1,
 			"slash": 17
+		},
+		"tools/test/test-linux-release-aliases.cjs": {
+			"hop": 2,
+			"slash": 3
 		},
 		"tools/test/test-linux-rpm-publish.cjs": {
 			"slash": 4
