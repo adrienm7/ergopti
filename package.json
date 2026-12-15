@@ -213,6 +213,7 @@
 		"test:shared-literal-inventory": "node ./tools/test/test-shared-literal-inventory.cjs",
 		"test:product-name-literals": "node ./tools/test/test-product-name-literals.cjs",
 		"test:rename-product": "node ./tools/test/test-rename-product.cjs",
+		"test:remote-mirrors": "node ./tools/test/test-remote-mirrors.cjs",
 		"test:repo-path-literals": "node ./tools/test/test-repo-path-literals.cjs",
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
 		"test:stub-interception": "node ./tools/test/test-stubs-intercept-something.cjs",

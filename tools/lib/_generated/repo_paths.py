@@ -60,6 +60,7 @@ IDS = {
     "docs.tooling": "docs/tooling",
     "github.workflows": ".github/workflows",
     "hotstrings_web": "packages/hotstrings-web",
+    "ergopti.linux": "static/ergopti/linux",
 }
 
 PRODUCTS = {

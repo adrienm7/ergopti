@@ -41,6 +41,7 @@
 
 const { expand } = require('../lib/repo-paths.cjs');
 const workflowPathFilters = require('../codegen/codegen-workflow-path-filters.cjs');
+const remoteMirrors = require('./build-remote-mirrors.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
@@ -57,6 +58,11 @@ const GENERATORS = [
 			'{docs.tooling}/repo-paths.md'
 		]
 	},
+	// Copies of moved remote contracts at the paths installed clients fetch,
+	// registered once a contract's folder has moved (until then it writes nothing).
+	...(remoteMirrors.mirrorOutputs().length
+		? [{ script: 'build/build-remote-mirrors.cjs', outputs: remoteMirrors.mirrorOutputs() }]
+		: []),
 	{
 		// Rewrites only the marked on.*.paths blocks of these workflows.
 		script: 'codegen/codegen-workflow-path-filters.cjs',

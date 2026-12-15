@@ -18,7 +18,7 @@
  *   --contents          move the folder's children into a target inside it (src -> src/site)
  *   --rewrite-literals  also rewrite the old path in every tracked text file outside
  *                       history (for roots whose consumers are not all derived yet)
- *   --allow-remote-break  move a remote contract without a mirror (scratch copies only:
+ *   --allow-remote-break  skip the mirrors of moved remote contracts (scratch copies only:
  *                       the CI rename drill)
  *   --no-gen            skip `npm run gen`
  * docs/tooling/move-folder.md documents it.
@@ -107,11 +107,6 @@ function planMoves(manifest, moves, options = {}) {
 			path.posix.isAbsolute(to)
 		)
 			throw new Error(`"${id}": the target must be a repository-relative POSIX path.`);
-		if (Object.hasOwn(manifest.remote_contracts || {}, id) && !options.allowRemoteBreak)
-			throw new Error(
-				`"${id}" is a remote contract (installed apps fetch it from GitHub); keep a generated mirror of ` +
-					`${manifest.remote_contracts[id].frozen.join(', ')} before moving it, or pass --allow-remote-break in a scratch copy.`
-			);
 		table[id] = to;
 		next.former[id] = [...new Set([...(next.former[id] || []), before[id]])];
 	}
@@ -330,6 +325,21 @@ function main() {
 		stdio: 'inherit'
 	});
 	const staged = [repoPaths.MANIFEST_REL, ...rewrites.map((r) => r.file)];
+	// A moved remote contract keeps a copy at every path installed clients fetch.
+	if (!opts.allowRemoteBreak) {
+		const mirrors = spawnSync(
+			process.execPath,
+			[repoPaths.abs('tools.build', 'build-remote-mirrors.cjs')],
+			{
+				cwd: ROOT,
+				stdio: 'inherit'
+			}
+		);
+		if (mirrors.status !== 0) throw new Error('The remote contract mirrors could not be written.');
+		for (const id of renames.map((r) => r.id))
+			for (const frozen of (manifest.remote_contracts[id] || { frozen: [] }).frozen)
+				staged.push(frozen);
+	}
 	if (opts.gen) {
 		// Children read the new manifest, so the generators write the new paths.
 		const gen = spawnSync(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')], {

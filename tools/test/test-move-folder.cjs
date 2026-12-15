@@ -5,9 +5,10 @@
  * MODULE: Folder Mover Test
  * DESCRIPTION:
  * tools/maintainer/move-folder.cjs must record every old path in `former`,
- * keep templated anchors under their moved root, refuse a remote contract
- * without a mirror and a literal anchor stranded inside a moved root, rewrite
- * paths only at path boundaries, and write nothing in a dry run.
+ * keep templated anchors under their moved root, let a remote contract move
+ * (build-remote-mirrors.cjs keeps its frozen copy), refuse a literal anchor
+ * stranded inside a moved root, rewrite paths only at path boundaries,
+ * re-point ../ chains across a move, and write nothing in a dry run.
  * ==============================================================================
  */
 
@@ -47,9 +48,13 @@ assert.equal(
 assert.deepEqual(renames, [{ id: 'app', from: 'old/app', to: 'src/app' }]);
 assert.equal(fake.roots.app, 'old/app', 'the plan must not mutate its input');
 
-assert.throws(() => planMoves(fake, [{ id: 'data.reg', to: 'src/registry' }]), /remote contract/);
+// A remote contract moves too: build-remote-mirrors.cjs keeps its frozen copy.
+assert.equal(
+	planMoves(fake, [{ id: 'data.reg', to: 'zz/registry' }]).next.anchors['data.reg'],
+	'zz/registry'
+);
 assert.doesNotThrow(() =>
-	planMoves(fake, [{ id: 'data.reg', to: 'src/registry' }], { allowRemoteBreak: true })
+	planMoves(fake, [{ id: 'data.reg', to: 'zz/registry' }], { allowRemoteBreak: true })
 );
 assert.throws(() => planMoves(fake, [{ id: 'nope', to: 'x' }]), /Unknown path id/);
 assert.throws(() => planMoves(fake, [{ id: 'app', to: 'old/app' }]), /already/);

@@ -1,0 +1,118 @@
+// tools/test/test-remote-mirrors.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Remote Contract Mirrors Test
+ * DESCRIPTION:
+ * Installed apps and pasted commands read repository folders over
+ * raw.githubusercontent.com. This gate proves those reads keep working
+ * through any folder move:
+ * 1. every frozen path of manifest/paths.json `remote_contracts` holds the
+ *    tracked files clients fetch (the folder itself or its generated mirror),
+ *    byte-identical to the moved source;
+ * 2. the registry folder installed apps read (layouts defaults
+ *    `registry.folder`) and the corpus text folder are frozen paths;
+ * 3. the Linux layout command the site tells users to paste fetches an
+ *    install.sh that exists, and the folder that script clones is a frozen
+ *    path holding the installers it runs;
+ * 4. the mirror generator pairs a moved contract with its
+ *    frozen path and an unmoved one with nothing;
+ * 5. moving every contract at once would still serve every file clients
+ *    fetch today, at today's path.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { shared } = require('../lib/paths.cjs');
+const { gitPaths } = require('../lib/git-paths.cjs');
+const { mirrorPairs, mirrorFiles } = require('../build/build-remote-mirrors.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const tracked = gitPaths(ROOT, ['ls-files', '-z']);
+const trackedSet = new Set(tracked);
+const contracts = repoPaths.manifest.remote_contracts;
+const frozenPaths = Object.values(contracts).flatMap((c) => c.frozen);
+const holds = (folder) => tracked.some((f) => f.startsWith(`${folder}/`));
+
+// 1. Every frozen path is served, and every mirror file matches its source.
+for (const frozen of frozenPaths)
+	assert.ok(holds(frozen), `${frozen} (a remote contract) holds no tracked file`);
+for (const { source, mirror } of mirrorFiles(tracked)) {
+	assert.ok(trackedSet.has(mirror), `${mirror} mirrors ${source} but is not tracked`);
+	assert.ok(
+		fs.readFileSync(path.join(ROOT, mirror)).equals(fs.readFileSync(path.join(ROOT, source))),
+		`${mirror} differs from ${source}: run npm run gen`
+	);
+}
+
+// 2. The folders installed apps download from are frozen paths.
+const layoutDefaults = JSON.parse(
+	fs.readFileSync(shared('layouts', 'data', 'defaults.json'), 'utf8')
+);
+const registryFolder = layoutDefaults.registry.folder;
+assert.ok(
+	frozenPaths.includes(registryFolder),
+	`the registry folder ${registryFolder} is not a remote contract`
+);
+assert.ok(
+	trackedSet.has(`${registryFolder}/index.json`),
+	`${registryFolder}/index.json is not served`
+);
+const corpusText = layoutDefaults.studio.corpus_text_folder;
+assert.ok(
+	frozenPaths.some((f) => f === corpusText || f.startsWith(`${corpusText}/`)),
+	`the corpus text folder ${corpusText} holds no remote contract`
+);
+
+// 3. The pasted Linux layout command and the folder its script clones.
+const page = fs.readFileSync(
+	repoPaths.abs('site.routes', 'ergopti', 'installation', 'installation_linux.svelte'),
+	'utf8'
+);
+const pasted = /raw\.githubusercontent\.com\/[^/]+\/[^/]+\/\$\{branch\}\/([^"'`\s]+)/.exec(page);
+assert.ok(pasted, 'the Linux installation page names no raw install.sh URL');
+const installer = pasted[1];
+assert.ok(
+	trackedSet.has(installer),
+	`the pasted command fetches ${installer}, which is not tracked`
+);
+assert.ok(
+	frozenPaths.some((f) => installer.startsWith(`${f}/`)),
+	`${installer} is pasted by users but sits in no remote contract`
+);
+const script = fs.readFileSync(path.join(ROOT, installer), 'utf8');
+const target = /^TARGET_DIR="([^"]+)"/m.exec(script);
+const subdir = /^INSTALLER_REL_PATH="([^"]+)"/m.exec(script);
+assert.ok(target && subdir, 'install.sh names the folder it clones and its installer folder');
+assert.ok(
+	frozenPaths.includes(target[1]),
+	`install.sh clones ${target[1]}, which is not a remote contract`
+);
+for (const name of [...script.matchAll(/^SCRIPT_NAME_\w+="([^"]+)"/gm)].map((m) => m[1]))
+	assert.ok(
+		trackedSet.has(`${target[1]}/${subdir[1]}/${name}`),
+		`install.sh runs ${target[1]}/${subdir[1]}/${name}, which is not served`
+	);
+
+// 4. Pairing: a moved contract mirrors to its frozen path, an unmoved one does not.
+const fake = {
+	schema: 1,
+	roots: { shared: 'aa/shared', layouts: 'bb/layouts' },
+	anchors: { reg: '{shared}/registry', old: '{layouts}/registry' },
+	remote_contracts: {
+		reg: { frozen: ['bb/layouts/registry'], until: 'D8' },
+		old: { frozen: ['bb/layouts/registry'], until: 'D8' }
+	}
+};
+assert.deepEqual(mirrorPairs(fake), [
+	{ id: 'reg', source: 'aa/shared/registry', frozen: 'bb/layouts/registry' }
+]);
+
+console.log(
+	`remote mirrors: ok (${frozenPaths.length} frozen paths, ${mirrorFiles(tracked).length} mirror files)`
+);

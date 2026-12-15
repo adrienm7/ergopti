@@ -1,5 +1,5 @@
 {
-	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates.",
+	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates. remote_contracts are folders installed apps or pasted commands fetch from GitHub on a branch: once one moves, tools/build/build-remote-mirrors.cjs keeps a generated copy at each frozen path until the D8 window closes.",
 	"schema": 1,
 	"roots": {
 		"site": "src/site",
@@ -48,7 +48,8 @@
 		"docs.plans": "{docs}/plans",
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
-		"hotstrings_web": "{packages}/hotstrings-web"
+		"hotstrings_web": "{packages}/hotstrings-web",
+		"ergopti.linux": "{ergopti}/linux"
 	},
 	"movable": [
 		"site",
@@ -70,6 +71,10 @@
 		},
 		"corpus": {
 			"frozen": ["static/corpus"],
+			"until": "D8"
+		},
+		"ergopti.linux": {
+			"frozen": ["static/ergopti/linux"],
 			"until": "D8"
 		}
 	},

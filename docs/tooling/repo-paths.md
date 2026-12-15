@@ -116,5 +116,6 @@ baseline shrinks.
 | `docs.tooling`                  | `docs/tooling`                                          | `{docs}/tooling`                              |
 | `github.workflows`              | `.github/workflows`                                     | `{github}/workflows`                          |
 | `hotstrings_web`                | `packages/hotstrings-web`                               | `{packages}/hotstrings-web`                   |
+| `ergopti.linux`                 | `static/ergopti/linux`                                  | `{ergopti}/linux`                             |
 
 <!-- END GENERATED: repo-paths table -->

@@ -59,7 +59,8 @@ class RepoPaths {
 		"docs.plans", "docs/plans",
 		"docs.tooling", "docs/tooling",
 		"github.workflows", ".github/workflows",
-		"hotstrings_web", "packages/hotstrings-web"
+		"hotstrings_web", "packages/hotstrings-web",
+		"ergopti.linux", "static/ergopti/linux"
 	)
 
 	static Products := Map(
