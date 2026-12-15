@@ -10,9 +10,9 @@
 		"corpus": "static/corpus",
 		"benchmarks": "static/benchmarks",
 		"site_img": "static/img",
-		"site_media": "static/media",
-		"site_documents": "static/documents",
-		"site_demo": "static/demo",
+		"site_media": "{site.assets}/media",
+		"site_documents": "{site.assets}/documents",
+		"site_demo": "{site.assets}/demo",
 		"tools": "tools",
 		"docs": "docs",
 		"github": ".github",
@@ -49,7 +49,8 @@
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/hotstrings-web",
-		"ergopti.linux": "{ergopti}/linux"
+		"ergopti.linux": "{ergopti}/linux",
+		"site.assets": "{site}/static"
 	},
 	"public_tree": ".site-static",
 	"public": [
@@ -57,6 +58,10 @@
 			"url": "",
 			"from": "site_static",
 			"generated": ["version.json"]
+		},
+		{
+			"url": "",
+			"from": "site.assets"
 		}
 	],
 	"movable": [
@@ -96,6 +101,9 @@
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {
-		"site": ["src"]
+		"site": ["src"],
+		"site_media": ["static/media"],
+		"site_documents": ["static/documents"],
+		"site_demo": ["static/demo"]
 	}
 }

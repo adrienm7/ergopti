@@ -79,9 +79,10 @@ baseline shrinks.
 | `corpus`                        | `static/corpus`                                         | root                                          |
 | `benchmarks`                    | `static/benchmarks`                                     | root                                          |
 | `site_img`                      | `static/img`                                            | root                                          |
-| `site_media`                    | `static/media`                                          | root                                          |
-| `site_documents`                | `static/documents`                                      | root                                          |
-| `site_demo`                     | `static/demo`                                           | root                                          |
+| `site.assets`                   | `src/site/static`                                       | `{site}/static`                               |
+| `site_media`                    | `src/site/static/media`                                 | root                                          |
+| `site_documents`                | `src/site/static/documents`                             | root                                          |
+| `site_demo`                     | `src/site/static/demo`                                  | root                                          |
 | `tools`                         | `tools`                                                 | root                                          |
 | `docs`                          | `docs`                                                  | root                                          |
 | `github`                        | `.github`                                               | root                                          |

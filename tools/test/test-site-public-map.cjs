@@ -27,13 +27,28 @@ const servedRoot = repoPaths.rel('site_static');
 const today = tracked
 	.filter((f) => f.startsWith(`${servedRoot}/`))
 	.map((f) => f.slice(servedRoot.length + 1));
-const generated = repoPaths.manifest.public.flatMap((e) => e.generated || []);
 
-// 1. Today's URLs, exactly.
-const urls = publicFiles(tracked).map((f) => f.url);
-assert.deepEqual(urls, [...today, ...generated].sort(), 'the public map changes a published URL');
+// 1. Every entry publishes each tracked file of its folder under its prefix,
+// nothing else is published, and the root files and every served folder keep
+// a URL (the site build's file list is the end-to-end proof).
+const files = publicFiles(tracked);
+const urls = files.map((f) => f.url);
+const expected = [];
+for (const entry of repoPaths.manifest.public) {
+	const from = repoPaths.rel(entry.from);
+	const prefix = entry.url ? entry.url.replace(/\/?$/, '/') : '';
+	for (const file of tracked)
+		if (file.startsWith(`${from}/`)) expected.push(prefix + file.slice(from.length + 1));
+	for (const name of entry.generated || []) expected.push(prefix + name);
+}
+assert.deepEqual(urls, expected.sort(), 'the public map publishes a file outside its entries');
 for (const url of ['CNAME', 'favicon.ico'])
 	assert.ok(urls.includes(url), `${url} is not published at the root`);
+for (const id of ['site_img', 'site_media', 'site_documents', 'site_demo', 'layouts', 'corpus'])
+	assert.ok(
+		urls.some((u) => u.startsWith(`${repoPaths.rel(id).split('/').pop()}/`)),
+		`the ${id} folder lost its URLs`
+	);
 
 // 2. A moved folder with its map entry keeps its URLs.
 const moved = structuredClone(repoPaths.manifest);
