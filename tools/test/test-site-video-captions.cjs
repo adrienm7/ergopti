@@ -32,15 +32,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SRC = path.join(ROOT, 'src');
-const STATIC = path.join(ROOT, 'static');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const SRC = path.join(ROOT, repoPaths.rel('site'));
+// The site serves both static folders at its root: its own assets first.
+const STATIC_ROOTS = [repoPaths.rel('site.assets'), repoPaths.rel('site_static')].map((rel) =>
+	path.join(ROOT, rel)
+);
 // Hosts whose <iframe> is a video player.
 const VIDEO_HOSTS = /(youtube(-nocookie)?\.com|youtu\.be|vimeo\.com|dailymotion\.com|peertube)/i;
 
 /** Every Svelte file under src/, and the page shell. */
 function sourceFiles() {
-	const files = [path.join(SRC, 'app.html')];
+	const files = [path.join(ROOT, repoPaths.rel('site.app_html'))];
 	const walk = (directory) => {
 		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
 			const full = path.join(directory, entry.name);
@@ -167,8 +172,8 @@ function checkSelf() {
 function main() {
 	checkSelf();
 	const readStatic = (file) => {
-		const full = path.join(STATIC, file);
-		return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
+		const full = STATIC_ROOTS.map((root) => path.join(root, file)).find((p) => fs.existsSync(p));
+		return full ? fs.readFileSync(full, 'utf8') : null;
 	};
 	let videos = 0;
 	const problems = [];
