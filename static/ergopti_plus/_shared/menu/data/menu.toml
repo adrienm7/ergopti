@@ -1089,15 +1089,15 @@ i18n = "menu.global.setup_wizard"
 
 # The permissions assistant (macOS): each privacy grant with its live status, an
 # Allow button that opens the exact System Settings pane and a panel whose app
-# icon is dragged into the list. Windows has no per-app privacy lists to fill;
-# the Linux launcher sets up its input and uinput groups with one pkexec prompt.
+# icon is dragged into the list. Hidden elsewhere (hidden_row_reasons.json):
+# Windows has no per-app privacy lists to fill, and the Linux launcher sets up
+# its input and uinput groups with one pkexec prompt.
 [[menu.configuration_menu]]
 type = "command"
 id = "permissions_assistant"
 i18n = "menu.global.permissions_assistant"
 platforms = ["hs"]
-unavailable = "grey"
-reason_key = "platform_reason.privacy_permission_lists_are_macos"
+unavailable = "hide"
 
 # The proxy override (Issue #101 point 2): automatic (the system settings, a
 # company PAC included), direct, or one relay every managed download uses. Its

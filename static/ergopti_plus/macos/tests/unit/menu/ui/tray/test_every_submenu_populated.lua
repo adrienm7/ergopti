@@ -403,6 +403,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 			i18n.get("menu.global.clean_unused_keys"),
 			CONFIG_FOLDER,
 			i18n.get("menu.global.setup_wizard"),
+			i18n.get("menu.global.permissions_assistant"),
 			"-",
 			header("menu.configuration.header_network"),
 			i18n.get("menu.debug.proxy_override"),

@@ -60,16 +60,27 @@ function M.register(helpers, fixture, corpus, platform)
 					local labels = {}; for _, row in ipairs(parent.menu) do labels[#labels + 1] = row.title end
 					-- The Linux tray cannot draw its menus in the reading font, so its
 					-- row names the windows alone (corpus linux_children).
+					-- A macOS-only row (the permissions assistant) is hidden on Linux.
+					local hidden = {}
+					for _, label in ipairs(platform == "linux" and expected.macos_only or {}) do hidden[label] = true end
 					local children = {}
-					for index, label in ipairs(expected.children) do
-						children[index] = platform == "linux" and expected.linux_children[label] or label
+					for _, label in ipairs(expected.children) do
+						if not hidden[label] then
+							children[#children + 1] = platform == "linux" and expected.linux_children[label] or label
+						end
 					end
 					helpers.assert_eq(labels, children, "complete hand-authored native child image")
 					helpers.assert_eq(observed.effects, {}, "constructing Configuration invokes no action")
 					local expected_result
 					if platform == "hs" then expected_result = false end
 					-- Each group sits under its « — Title — » header (2026-11-24)
-					for _, header in ipairs({ 1, 5, 10, 13, 17 }) do
+					-- Read from the image, so a platform-only row does not shift them.
+					local headers = {}
+					for index, label in ipairs(children) do
+						if label:sub(1, #"— ") == "— " then headers[#headers + 1] = index end
+					end
+					helpers.assert_eq(#headers, 5, "five section headers")
+					for _, header in ipairs(headers) do
 						helpers.assert_true(parent.menu[header].disabled == true, "the section header is inert: " .. header)
 						helpers.assert_nil(parent.menu[header].fn, "the section header has no action: " .. header)
 					end

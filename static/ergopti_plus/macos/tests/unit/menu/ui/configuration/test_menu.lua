@@ -33,6 +33,7 @@ local EXPECTED = {
 	"menu.global.clean_unused_keys",
 	"menu.global.config_folder",
 	"menu.global.setup_wizard",
+	"menu.global.permissions_assistant",
 	"-",
 	"— menu.configuration.header_network —",
 	"menu.debug.proxy_override",

@@ -1267,8 +1267,7 @@
 			"platforms": [
 				"hs"
 			],
-			"unavailable": "grey",
-			"reason_key": "platform_reason.privacy_permission_lists_are_macos"
+			"unavailable": "hide"
 		},
 		{
 			"type": "---"

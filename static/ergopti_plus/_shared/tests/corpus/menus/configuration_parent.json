@@ -11,6 +11,7 @@
 			"Clean config.toml",
 			"Paths (configuration & logs)…",
 			"Setup wizard…",
+			"macOS permissions…",
 			"-",
 			"— Network —",
 			"Proxy for downloads…",
@@ -22,6 +23,7 @@
 			"— Sleep —",
 			"Keep awake"
 		],
+		"macos_only": ["macOS permissions…"],
 		"linux_children": {
 			"Font of the windows and menus: Default": "Font of the windows (menus follow the desktop theme): Default"
 		}
@@ -38,6 +40,7 @@
 			"Nettoyer config.toml",
 			"Chemins (configuration & logs)…",
 			"Assistant de configuration…",
+			"Autorisations macOS…",
 			"-",
 			"— Réseau —",
 			"Proxy des téléchargements…",
@@ -49,6 +52,7 @@
 			"— Mise en veille —",
 			"Anti-veille"
 		],
+		"macos_only": ["Autorisations macOS…"],
 		"linux_children": {
 			"Police des fenêtres et menus : Par défaut": "Police des fenêtres (les menus suivent le thème du bureau) : Par défaut"
 		}

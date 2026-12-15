@@ -174,7 +174,7 @@
 	},
 	{
 		"path": "configuration_menu.permissions_assistant",
-		"visibility": "grey",
+		"visibility": "hide",
 		"labels": { "fr": "Autorisations macOS…", "en": "macOS permissions…" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {

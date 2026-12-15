@@ -6815,6 +6815,8 @@ function languageParentSource(source, driver) {
 			locale['menu.global.clean_unused_keys'],
 			locale['menu.global.config_folder'],
 			locale['menu.global.setup_wizard'],
+			// The permissions assistant, macOS only: hidden on Linux by the contract.
+			locale['menu.global.permissions_assistant'],
 			'-',
 			title('header_network'),
 			locale['menu.debug.proxy_override'],
@@ -6831,6 +6833,7 @@ function languageParentSource(source, driver) {
 			title('header_sleep'),
 			locale['menu.keep_awake.title']
 		]);
+		assert.deepEqual(hand[code].macos_only, [locale['menu.global.permissions_assistant']]);
 		// Linux draws its tray in the desktop theme's font: its row names the windows alone.
 		const readingFont = (key) =>
 			locale['common.label_value']
