@@ -44,17 +44,17 @@ end
 --- Classifies the configuration folder and warns when it is on the network.
 --- @param dir string Absolute configuration folder.
 --- @param ports table|nil { volumes, resolve, text, notify } for tests.
---- @return string locality VolumeLocality.LOCAL, NETWORK or UNKNOWN.
+--- @return string locality "local", "network" or "unknown".
 function M.check(dir, ports)
 	ports = ports or default_ports()
 	local volumes, detail = ports.volumes()
 	if volumes == nil then
 		Logger.warn(LOG, "Mounted volumes could not be read; the configuration folder's volume is unknown (%s).",
 			tostring(detail))
-		return VolumeLocality.UNKNOWN
+		return "unknown"
 	end
 	local locality, mount = VolumeLocality.classify(dir, volumes, ports.resolve)
-	if locality ~= VolumeLocality.NETWORK then
+	if locality ~= "network" then
 		Logger.debug(LOG, "Configuration folder '%s' volume: %s.", tostring(dir), locality)
 		return locality
 	end

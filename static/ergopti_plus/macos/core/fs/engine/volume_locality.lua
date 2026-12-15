@@ -21,10 +21,6 @@
 
 local M = {}
 
-M.LOCAL   = "local"
-M.NETWORK = "network"
-M.UNKNOWN = "unknown"
-
 --- Removes trailing separators, keeping the root.
 --- @param path string
 --- @return string
@@ -38,11 +34,11 @@ end
 --- @param path string Absolute folder path.
 --- @param volumes table|nil { [mount_point] = { NSURLVolumeIsLocalKey = boolean, ... } }.
 --- @param resolve function|nil Returns the symlink-free absolute path, or nil.
---- @return string locality M.LOCAL, M.NETWORK or M.UNKNOWN.
+--- @return string locality "local", "network" or "unknown".
 --- @return string|nil mount The mount point of the matching volume.
 function M.classify(path, volumes, resolve)
 	if type(path) ~= "string" or path:sub(1, 1) ~= "/" or type(volumes) ~= "table" then
-		return M.UNKNOWN
+		return "unknown"
 	end
 	local target = path
 	if type(resolve) == "function" then
@@ -60,11 +56,11 @@ function M.classify(path, volumes, resolve)
 			end
 		end
 	end
-	if type(best) ~= "table" then return M.UNKNOWN end
+	if type(best) ~= "table" then return "unknown" end
 	local is_local = best.NSURLVolumeIsLocalKey
-	if is_local == false then return M.NETWORK, best_mount end
-	if is_local == true then return M.LOCAL, best_mount end
-	return M.UNKNOWN, best_mount
+	if is_local == false then return "network", best_mount end
+	if is_local == true then return "local", best_mount end
+	return "unknown", best_mount
 end
 
 return M

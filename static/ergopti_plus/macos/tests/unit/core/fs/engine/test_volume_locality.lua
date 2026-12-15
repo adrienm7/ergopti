@@ -26,22 +26,22 @@ end
 
 helpers.describe("volume locality (config-folder-network)", function()
 	helpers.it("keeps a folder on the local APFS volume local", function()
-		helpers.assert_eq(VolumeLocality.classify("/Users/me/.config/ergopti/", volumes()), VolumeLocality.LOCAL)
-		helpers.assert_eq(VolumeLocality.classify("/Volumes/USB/cfg", volumes()), VolumeLocality.LOCAL)
+		helpers.assert_eq(VolumeLocality.classify("/Users/me/.config/ergopti/", volumes()), "local")
+		helpers.assert_eq(VolumeLocality.classify("/Volumes/USB/cfg", volumes()), "local")
 	end)
 
 	helpers.it("reports SMB, NFS, AFP and WebDAV mounts as network", function()
 		for _, mount in ipairs({ "share", "nfs", "afp", "dav" }) do
 			local locality, matched = VolumeLocality.classify("/Volumes/" .. mount .. "/ergopti/", volumes())
-			helpers.assert_eq(locality, VolumeLocality.NETWORK, mount)
+			helpers.assert_eq(locality, "network", mount)
 			helpers.assert_eq(matched, "/Volumes/" .. mount)
 		end
 	end)
 
 	helpers.it("matches the longest mount point, not a shared name prefix", function()
-		helpers.assert_eq(VolumeLocality.classify("/Volumes/shared-local/cfg", volumes()), VolumeLocality.LOCAL,
+		helpers.assert_eq(VolumeLocality.classify("/Volumes/shared-local/cfg", volumes()), "local",
 			"/Volumes/shared-local is not inside /Volumes/share")
-		helpers.assert_eq(VolumeLocality.classify("/Volumes/share", volumes()), VolumeLocality.NETWORK,
+		helpers.assert_eq(VolumeLocality.classify("/Volumes/share", volumes()), "network",
 			"the mount point itself is on the share")
 	end)
 
@@ -51,18 +51,18 @@ helpers.describe("volume locality (config-folder-network)", function()
 			return path
 		end
 		helpers.assert_eq(VolumeLocality.classify("/Users/me/share/ergopti/", volumes(), resolve),
-			VolumeLocality.NETWORK)
+			"network")
 	end)
 
 	helpers.it("does not guess: cloud folders are local, a missing key or table is unknown", function()
 		helpers.assert_eq(VolumeLocality.classify(
-			"/Users/me/Library/Mobile Documents/com~apple~CloudDocs/ergopti/", volumes()), VolumeLocality.LOCAL)
-		helpers.assert_eq(VolumeLocality.classify("/Users/me/Dropbox/ergopti/", volumes()), VolumeLocality.LOCAL)
-		helpers.assert_eq(VolumeLocality.classify("/Volumes/odd/cfg", volumes()), VolumeLocality.UNKNOWN)
-		helpers.assert_eq(VolumeLocality.classify("/x", nil), VolumeLocality.UNKNOWN)
-		helpers.assert_eq(VolumeLocality.classify("relative/cfg", volumes()), VolumeLocality.UNKNOWN)
+			"/Users/me/Library/Mobile Documents/com~apple~CloudDocs/ergopti/", volumes()), "local")
+		helpers.assert_eq(VolumeLocality.classify("/Users/me/Dropbox/ergopti/", volumes()), "local")
+		helpers.assert_eq(VolumeLocality.classify("/Volumes/odd/cfg", volumes()), "unknown")
+		helpers.assert_eq(VolumeLocality.classify("/x", nil), "unknown")
+		helpers.assert_eq(VolumeLocality.classify("relative/cfg", volumes()), "unknown")
 		helpers.assert_eq(VolumeLocality.classify("/x", { ["/Volumes/share"] = { NSURLVolumeIsLocalKey = false } }),
-			VolumeLocality.UNKNOWN, "a folder no volume covers")
+			"unknown", "a folder no volume covers")
 	end)
 end)
 
