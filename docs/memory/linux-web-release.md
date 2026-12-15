@@ -938,7 +938,7 @@ inside a comment. Avoid spelling that token literally in script comments.
 ### project-site-accessibility-scan-traps
 
 The axe ratchet (`tools/test/browser/site-accessibility.playwright.cjs`) serves
-the build on 127.0.0.1, where `src/lib/js/isDev.js` shows the dev banner and
+the build on 127.0.0.1, where `src/site/lib/js/isDev.js` shows the dev banner and
 probes absent `version.json` files: the scan therefore ignores server misses
 (the smoke gates own them) and sees the same banner in both CI lots. It
 emulates reduced motion, or AOS leaves headings at opacity 0 and axe skips
@@ -1383,7 +1383,7 @@ until SignPath signing is integrated.
 ### project-site-structure-and-nested-routes
 
 Since 2026-11-14 the site is the project home plus one section per product
-(`/ergopti/*`, `/ergopti-plus/*`, `/studio`); `src/lib/js/siteNavigation.js`
+(`/ergopti/*`, `/ergopti-plus/*`, `/studio`); `src/site/lib/js/siteNavigation.js`
 is the single map read by the header, the home cards, the section tabs and
 the redirects. Pages now nest two levels deep, so a literal relative `href` or
 `src` (`"img/…"`, `"documents/…"`, `"ergopti-plus"`) points under the current

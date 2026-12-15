@@ -656,14 +656,14 @@ schema change if they cannot fit the declared records.
 
 ## The site's keyboard drawings
 
-The keyboards of ergopti.fr (`src/lib/keyboard/Keyboard.js`) read
+The keyboards of ergopti.fr (`src/site/lib/keyboard/Keyboard.js`) read
 `static/layouts/visualisation/ergopti_v2.2.json`, which
 `tools/codegen/codegen-site-keyboard.cjs` (`npm run codegen:site-keyboard`)
 writes from `static/layouts/sources/ergopti.toml` through this model: the base,
 Shift, AltGr (the Kana level) and Shift AltGr cells, the dead keys on their
 terminator, and what each dead key gives after every base and Shift character.
 What the source cannot say stays in the display patch
-`src/lib/keyboard/data/ergopti_display_patch.json`: the ISO and ErgoDox
+`src/site/lib/keyboard/data/ergopti_display_patch.json`: the ISO and ErgoDox
 drawings, the keys the source does not own, the Ctrl shortcuts beyond letters
 and digits, the Ergopti+ levels and the space bar's « ␣ ». The generator
 refuses a patch value that would hide a source cell and a source dead key the

@@ -15,7 +15,7 @@ class RepoPaths {
 	static MANIFEST_REL := "manifest/paths.json"
 
 	static Ids := Map(
-		"site", "src",
+		"site", "src/site",
 		"site_static", "static",
 		"ergopti", "static/ergopti",
 		"ergoptia", "static/ergopti_plus",
@@ -42,9 +42,9 @@ class RepoPaths {
 		"ergoptia.hotstrings_catalogue", "static/ergopti_plus/_shared/hotstrings/data/catalogue",
 		"lab.ui", "static/ergopti_plus/_shared/ui",
 		"layouts.registry", "static/layouts/registry",
-		"site.routes", "src/routes",
-		"site.lib", "src/lib",
-		"site.app_html", "src/app.html",
+		"site.routes", "src/site/routes",
+		"site.lib", "src/site/lib",
+		"site.app_html", "src/site/app.html",
 		"site.cname", "static/CNAME",
 		"site.favicon", "static/favicon.ico",
 		"tools.test", "tools/test",

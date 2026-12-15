@@ -409,6 +409,27 @@ for (const [what, input] of [
 	assert.equal(scope.selectScope(input).native, true, what);
 	checks++;
 }
+// The site and docs folders come from the manifest's own roots, never a bare
+// parent: once the products share the site's parent folder, a change under
+// any other root (the app folder first) must never count as site-only.
+{
+	const { manifest } = require('#paths');
+	const free = [rel('site'), rel('docs')];
+	for (const id of Object.keys(manifest.roots)) {
+		const root = rel(id);
+		if (free.includes(root)) continue;
+		assert.ok(
+			!free.some((folder) => root.startsWith(`${folder}/`)),
+			`the ${id} root (${root}) sits inside a native-free folder`
+		);
+		assert.equal(
+			scope.selectScope({ ...devPush, changed: [`${root}/any/file.lua`] }).native,
+			true,
+			`a change under the ${id} root counts as site-only`
+		);
+	}
+	checks++;
+}
 // The top folder alone is too common a word to count as a read of it.
 assert.deepEqual(scope.namesOf(`${FIELD_REPORTS}/a.md`), [`${FIELD_REPORTS}/a.md`, FIELD_REPORTS]);
 assert.deepEqual(scope.namesOf('README.md'), ['README.md']);

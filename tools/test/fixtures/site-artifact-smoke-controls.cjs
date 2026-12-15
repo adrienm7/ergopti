@@ -699,7 +699,7 @@ async function run() {
 		assert.deepEqual(options, { serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
 		const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
 		const header = fs.readFileSync(
-			path.join(sourceRoot, 'src/lib/components/Header.svelte'),
+			path.join(sourceRoot, 'src/site/lib/components/Header.svelte'),
 			'utf8'
 		);
 		assert.match(header, /@media\s*\(max-width:\s*1280px\)/);
@@ -720,7 +720,7 @@ async function run() {
 			const sourceFile = path.join(__dirname, '../browser/site-artifact-smoke.playwright.cjs');
 			const source = fs.readFileSync(sourceFile, 'utf8');
 			const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
-			const html = fs.readFileSync(path.join(sourceRoot, 'src/app.html'), 'utf8');
+			const html = fs.readFileSync(path.join(sourceRoot, 'src/site/app.html'), 'utf8');
 			const resources = [
 				[
 					'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@100..900&display=swap',

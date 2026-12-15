@@ -8,7 +8,7 @@
  * manifest/products.json needs at run time: the two manifests and their two
  * resolvers. A test that copies production modules into a scratch tree spreads
  * MANIFEST_DEPENDENCIES into its copy list, so a module that starts reading the
- * manifests (`require('#paths')`, tools/lib/paths.cjs) cannot break the fixture,
+ * manifests (`require('#paths')` or the shared-tree helper) cannot break the fixture,
  * and a resolver that gains a dependency is added here once.
  * ==============================================================================
  */

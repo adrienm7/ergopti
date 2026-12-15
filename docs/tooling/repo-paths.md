@@ -71,7 +71,7 @@ baseline shrinks.
 
 | Id                              | Path today                                              | Defined as                                    |
 | ------------------------------- | ------------------------------------------------------- | --------------------------------------------- |
-| `site`                          | `src`                                                   | root                                          |
+| `site`                          | `src/site`                                              | root                                          |
 | `site_static`                   | `static`                                                | root                                          |
 | `ergopti`                       | `static/ergopti`                                        | root                                          |
 | `ergoptia`                      | `static/ergopti_plus`                                   | root                                          |
@@ -98,9 +98,9 @@ baseline shrinks.
 | `ergoptia.hotstrings_catalogue` | `static/ergopti_plus/_shared/hotstrings/data/catalogue` | `{ergoptia.shared}/hotstrings/data/catalogue` |
 | `lab.ui`                        | `static/ergopti_plus/_shared/ui`                        | `{ergoptia.shared}/ui`                        |
 | `layouts.registry`              | `static/layouts/registry`                               | `{layouts}/registry`                          |
-| `site.routes`                   | `src/routes`                                            | `{site}/routes`                               |
-| `site.lib`                      | `src/lib`                                               | `{site}/lib`                                  |
-| `site.app_html`                 | `src/app.html`                                          | `{site}/app.html`                             |
+| `site.routes`                   | `src/site/routes`                                       | `{site}/routes`                               |
+| `site.lib`                      | `src/site/lib`                                          | `{site}/lib`                                  |
+| `site.app_html`                 | `src/site/app.html`                                     | `{site}/app.html`                             |
 | `site.cname`                    | `static/CNAME`                                          | `{site_static}/CNAME`                         |
 | `site.favicon`                  | `static/favicon.ico`                                    | `{site_static}/favicon.ico`                   |
 | `tools.test`                    | `tools/test`                                            | `{tools}/test`                                |

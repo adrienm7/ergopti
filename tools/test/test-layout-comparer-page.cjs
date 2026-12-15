@@ -277,21 +277,21 @@ for (const file of locales) {
 	check(format(1234.5, 1) === '1,234.5', 'format: a later language of the strings is followed');
 }
 
-// The site sizes its frame from this message (contract with src/routes/lab).
+// The site sizes its frame from this message (contract with src/site/routes/lab).
 check(
 	page.includes("'ergopti-layout-analysis:height'") && page.includes('postMessage'),
 	'the page no longer posts its height to the framing site'
 );
 
 // A shared comparison is the framing site page's address: the site hands on
-// exactly the parameters the page reads (src/lib/js/comparerLink.js).
+// exactly the parameters the page reads (src/site/lib/js/comparerLink.js).
 {
 	const listOf = (text, name) => {
 		const m = text.match(new RegExp(`${name}\\s*=\\s*(?:Object\\.freeze\\()?\\[([^\\]]*)\\]`));
 		return m ? Array.from(m[1].matchAll(/'([a-z]+)'/g), (x) => x[1]) : null;
 	};
 	const site = fs.readFileSync(
-		path.join(__dirname, '..', '..', 'src', 'lib', 'js', 'comparerLink.js'),
+		path.join(__dirname, '..', '..', 'src', 'site', 'lib', 'js', 'comparerLink.js'),
 		'utf8'
 	);
 	const pageParams = listOf(page, 'LINK_PARAMS');
@@ -304,7 +304,7 @@ check(
 		check(
 			fs
 				.readFileSync(
-					path.join(__dirname, '..', '..', 'src', 'routes', ...route.split('/')),
+					path.join(__dirname, '..', '..', 'src', 'site', 'routes', ...route.split('/')),
 					'utf8'
 				)
 				.includes('#lib/js/comparerLink.js'),
@@ -621,7 +621,7 @@ check(
 	send({ type: 'ergopti-theme', theme: 'system' });
 	check(!('theme' in dataset), "'system' gives the page back to the system");
 	const site = fs.readFileSync(
-		path.join(__dirname, '..', '..', 'src', 'lib', 'js', 'frameTheme.js'),
+		path.join(__dirname, '..', '..', 'src', 'site', 'lib', 'js', 'frameTheme.js'),
 		'utf8'
 	);
 	check(
@@ -632,7 +632,7 @@ check(
 	check(
 		fs
 			.readFileSync(
-				path.join(__dirname, '..', '..', 'src', 'routes', 'lab', '+layout.svelte'),
+				path.join(__dirname, '..', '..', 'src', 'site', 'routes', 'lab', '+layout.svelte'),
 				'utf8'
 			)
 			.includes('#lib/js/frameTheme.js'),
@@ -1379,7 +1379,7 @@ check(
 		(m) => m[1]
 	);
 	const shell = fs.readFileSync(
-		path.join(REPO_ROOT, 'src', 'routes', 'lab', '+layout.svelte'),
+		path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', '+layout.svelte'),
 		'utf8'
 	);
 	check(sent.length > 0, 'shell messages: corpus_files.js posts none');

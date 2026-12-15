@@ -19,11 +19,11 @@ yarn.lock
 # Feature inventory projections are owned by codegen-feature-inventory.cjs.
 docs/feature-inventory.md
 docs/behavior-inventory.md
-src/routes/ergoptia/behavior-inventory.json
-src/routes/ergoptia/feature-inventory.json
-src/routes/ergoptia/action-inventory.json
-src/routes/ergoptia/menu-gaps.json
-src/routes/ergoptia/input-inventory.json
+src/site/routes/ergoptia/behavior-inventory.json
+src/site/routes/ergoptia/feature-inventory.json
+src/site/routes/ergoptia/action-inventory.json
+src/site/routes/ergoptia/menu-gaps.json
+src/site/routes/ergoptia/input-inventory.json
 static/ergopti_plus/_shared/core/ports/contracts.json
 static/ergopti_plus/_shared/metrics/data/metrics_general_category_aliases.json
 static/ergopti_plus/_shared/tests/corpus/keystats/roi_lowercase_vectors.json
@@ -53,10 +53,10 @@ docs/design/feature-requirements.md
 # Owned by codegen-platform-parity.cjs.
 docs/platform-parity-table.md
 docs/feature-inventory.md
-src/routes/ergoptia/action-inventory.json
-src/routes/ergoptia/feature-inventory.json
-src/routes/ergoptia/input-inventory.json
-src/routes/ergoptia/menu-gaps.json
+src/site/routes/ergoptia/action-inventory.json
+src/site/routes/ergoptia/feature-inventory.json
+src/site/routes/ergoptia/input-inventory.json
+src/site/routes/ergoptia/menu-gaps.json
 static/ergopti_plus/_shared/shortcuts/data/actions/README.md
 static/layouts/registry/index.json
 static/layouts/visualisation/bepo.json

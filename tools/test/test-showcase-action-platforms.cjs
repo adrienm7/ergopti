@@ -27,8 +27,8 @@ const { pathToFileURL } = require('url');
 const { parse: parseToml } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HELPER = path.join(ROOT, 'src/routes/ergoptia/action-platforms.js');
-const PAGE = path.join(ROOT, 'src/routes/ergoptia/KeyboardPower.svelte');
+const HELPER = path.join(ROOT, 'src/site/routes/ergoptia/action-platforms.js');
+const PAGE = path.join(ROOT, 'src/site/routes/ergoptia/KeyboardPower.svelte');
 const CATALOGUE = path.join(
 	ROOT,
 	'static/ergopti_plus/_shared/shortcuts/data/actions/actions.toml'
@@ -79,7 +79,7 @@ const DRIVERS = ['ahk', 'hs', 'linux'];
 	// Execute the actual server loader against the physical shared catalogue.
 	// Picker structure is not dispatchable and must not become a marketed action.
 	const loader = fs.readFileSync(
-		path.join(ROOT, 'src/routes/ergoptia/site-data.server.js'),
+		path.join(ROOT, 'src/site/routes/ergoptia/site-data.server.js'),
 		'utf8'
 	);
 	const first = loader.indexOf('function loadActionGroups() {');

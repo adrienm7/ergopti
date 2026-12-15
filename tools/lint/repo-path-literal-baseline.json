@@ -212,118 +212,118 @@
 		"pyproject.toml": {
 			"slash": 4
 		},
-		"src/lib/components/A11ySettings.svelte": {
+		"src/site/lib/components/A11ySettings.svelte": {
 			"slash": 2
 		},
-		"src/lib/components/Header.svelte": {
+		"src/site/lib/components/Header.svelte": {
 			"slash": 1
 		},
-		"src/lib/css/accessibility.css": {
+		"src/site/lib/css/accessibility.css": {
 			"slash": 6
 		},
-		"src/lib/css/spacing.css": {
+		"src/site/lib/css/spacing.css": {
 			"slash": 1
 		},
-		"src/lib/css/titles.css": {
+		"src/site/lib/css/titles.css": {
 			"slash": 1
 		},
-		"src/lib/css/typography.css": {
+		"src/site/lib/css/typography.css": {
 			"slash": 1
 		},
-		"src/lib/js/comparerLink.js": {
+		"src/site/lib/js/comparerLink.js": {
 			"slash": 1
 		},
-		"src/lib/js/driverWindowHost.js": {
+		"src/site/lib/js/driverWindowHost.js": {
 			"slash": 3
 		},
-		"src/lib/js/getGitHubRelease.js": {
+		"src/site/lib/js/getGitHubRelease.js": {
 			"slash": 2
 		},
-		"src/lib/js/tryLink.js": {
+		"src/site/lib/js/tryLink.js": {
 			"slash": 1
 		},
-		"src/lib/keyboard/Keyboard.css": {
+		"src/site/lib/keyboard/Keyboard.css": {
 			"slash": 1
 		},
-		"src/lib/keyboard/Keyboard.js": {
+		"src/site/lib/keyboard/Keyboard.js": {
 			"slash": 1
 		},
-		"src/lib/keyboard/data/ergopti_display_patch.json": {
+		"src/site/lib/keyboard/data/ergopti_display_patch.json": {
 			"slash": 3
 		},
-		"src/lib/keyboard/keyLegend.js": {
+		"src/site/lib/keyboard/keyLegend.js": {
 			"slash": 1
 		},
-		"src/lib/stores_infos.js": {
+		"src/site/lib/stores_infos.js": {
 			"slash": 2
 		},
-		"src/routes/+layout.svelte": {
+		"src/site/routes/+layout.svelte": {
 			"slash": 3
 		},
-		"src/routes/accessibilite/+page.svelte": {
+		"src/site/routes/accessibilite/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/+page.js": {
+		"src/site/routes/ergopti-plus/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/configuration/+page.js": {
+		"src/site/routes/ergopti-plus/configuration/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/faq/+page.js": {
+		"src/site/routes/ergopti-plus/faq/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/fonctionnalites/+page.js": {
+		"src/site/routes/ergopti-plus/fonctionnalites/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/hotstrings/+page.js": {
+		"src/site/routes/ergopti-plus/hotstrings/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/ia/+page.js": {
+		"src/site/routes/ergopti-plus/ia/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/installation/+page.js": {
+		"src/site/routes/ergopti-plus/installation/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti-plus/presentation/+page.js": {
+		"src/site/routes/ergopti-plus/presentation/+page.js": {
 			"slash": 1
 		},
-		"src/routes/ergopti/benchmarks/+page.svelte": {
+		"src/site/routes/ergopti/benchmarks/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/ergoptia/action-platforms.js": {
+		"src/site/routes/ergoptia/action-platforms.js": {
 			"slash": 1
 		},
-		"src/routes/ergoptia/countup.js": {
+		"src/site/routes/ergoptia/countup.js": {
 			"slash": 1
 		},
-		"src/routes/ergoptia/ergoptia.css": {
+		"src/site/routes/ergoptia/ergoptia.css": {
 			"slash": 2
 		},
-		"src/routes/ergoptia/site-data.server.js": {
+		"src/site/routes/ergoptia/site-data.server.js": {
 			"slash": 5
 		},
-		"src/routes/lab/+page.svelte": {
+		"src/site/routes/lab/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/lab/comparer/+page.svelte": {
+		"src/site/routes/lab/comparer/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/lab/essayer/+page.svelte": {
+		"src/site/routes/lab/essayer/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/lab/optimiser/+page.svelte": {
+		"src/site/routes/lab/optimiser/+page.svelte": {
 			"slash": 1
 		},
-		"src/routes/studio/+page.js": {
+		"src/site/routes/studio/+page.js": {
 			"slash": 1
 		},
-		"src/routes/studio/comparer/+page.js": {
+		"src/site/routes/studio/comparer/+page.js": {
 			"slash": 1
 		},
-		"src/routes/studio/essayer/+page.js": {
+		"src/site/routes/studio/essayer/+page.js": {
 			"slash": 1
 		},
-		"src/routes/studio/optimiser/+page.js": {
+		"src/site/routes/studio/optimiser/+page.js": {
 			"slash": 1
 		},
 		"static/corpus/conversion_corpus.py": {

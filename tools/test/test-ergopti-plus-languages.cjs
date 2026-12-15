@@ -12,7 +12,7 @@
  * keeps a French-only section from coming back under the English page.
  *
  * WHAT IS CHECKED:
- * 1. Every component of src/routes/ergoptia translates its text: it
+ * 1. Every component of src/site/routes/ergoptia translates its text: it
  *    imports i18n.svelte.js, unless it shows no prose of its own (the list
  *    below says why for each). No root element says `lang="fr"`: a whole
  *    French section is what the translation removed.
@@ -35,11 +35,11 @@ const path = require('node:path');
 const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
-const DIR = path.join(ROOT, 'src', 'routes', 'ergoptia');
+const DIR = path.join(ROOT, 'src', 'site', 'routes', 'ergoptia');
 // Files outside the Ergoptia pages that read in their language too.
 const OTHER_TRANSLATED = [
-	path.join(ROOT, 'src', 'routes', 'accessibilite', '+page.svelte'),
-	path.join(ROOT, 'src', 'lib', 'components', 'A11ySettings.svelte')
+	path.join(ROOT, 'src', 'site', 'routes', 'accessibilite', '+page.svelte'),
+	path.join(ROOT, 'src', 'site', 'lib', 'components', 'A11ySettings.svelte')
 ];
 // Components that show no prose of their own, so need no translation.
 const NO_PROSE = {

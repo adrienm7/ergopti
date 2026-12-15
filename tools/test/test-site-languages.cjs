@@ -45,6 +45,8 @@ const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SRC = path.join(ROOT, 'src');
+// The app's showcase pages, wherever the manifest puts the site's routes.
+const SITE_ROUTES = require('#paths').abs('site.routes');
 const BASELINE_PATH = path.join(__dirname, 'site-foreign-passages-baseline.json');
 const FREQUENCIES = path.join(ROOT, 'static', 'corpus', 'frequency', 'opensubtitles_2018');
 // A word is English when its share of English subtitles is this many times
@@ -100,29 +102,29 @@ const FRENCH_HOMOGRAPHS = new Set(['natives', 'office', 'relatives', 'replace'])
 // The lang attributes added on 2026-11-19: file, a text run inside the
 // marked element, and its language.
 const PINNED_PASSAGES = Object.freeze([
-	['src/lib/components/SFB.svelte', 'Same Finger Bigram', 'en'],
-	['src/routes/ergopti/informations/autocritiques.svelte', '1u Distance From Home', 'en'],
-	['src/routes/ergopti/informations/autocritiques.svelte', 'people, does', 'en'],
-	['src/routes/ergopti/informations/changelog.svelte', 'features', 'en'],
-	['src/routes/ergopti/presentation/distance_doigts_touches.svelte', 'TYPEWRITER', 'en'],
-	['src/routes/ergopti/presentation/minimisation_sfbs.svelte', 'Same Finger Bigrams', 'en'],
-	['src/routes/ergopti/presentation/optimisation_roulements.svelte', 'rolls', 'en'],
-	['src/routes/ergopti/presentation/optimisation_roulements.svelte', ', COU', 'en'],
-	['src/routes/ergopti/presentation/optimisation_roulements.svelte', 'ALL', 'en'],
-	['src/routes/ergopti/presentation/optimisation_roulements.svelte', 'MAN, ', 'en'],
-	['src/routes/ergopti/presentation/optimisation_roulements.svelte', '-OU', 'en'],
-	['src/routes/ergoptia/WindowChrome.svelte', '● live', 'en'],
-	['src/routes/+layout.svelte', 'Aller au contenu', 'fr'],
-	['src/routes/+layout.svelte', 'VERSION DE DEV', 'fr'],
-	['src/routes/+layout.svelte', 'découvrez les nouveautés', 'fr'],
-	['src/lib/components/Header.svelte', 'Optimisation de l’ergonomie clavier', 'fr'],
-	['src/lib/components/Header.svelte', 'Contenu de la page', 'fr'],
-	['src/lib/components/Footer.svelte', 'Repo GitHub', 'fr']
+	['src/site/lib/components/SFB.svelte', 'Same Finger Bigram', 'en'],
+	['src/site/routes/ergopti/informations/autocritiques.svelte', '1u Distance From Home', 'en'],
+	['src/site/routes/ergopti/informations/autocritiques.svelte', 'people, does', 'en'],
+	['src/site/routes/ergopti/informations/changelog.svelte', 'features', 'en'],
+	['src/site/routes/ergopti/presentation/distance_doigts_touches.svelte', 'TYPEWRITER', 'en'],
+	['src/site/routes/ergopti/presentation/minimisation_sfbs.svelte', 'Same Finger Bigrams', 'en'],
+	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', 'rolls', 'en'],
+	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', ', COU', 'en'],
+	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', 'ALL', 'en'],
+	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', 'MAN, ', 'en'],
+	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', '-OU', 'en'],
+	['src/site/routes/ergoptia/WindowChrome.svelte', '● live', 'en'],
+	['src/site/routes/+layout.svelte', 'Aller au contenu', 'fr'],
+	['src/site/routes/+layout.svelte', 'VERSION DE DEV', 'fr'],
+	['src/site/routes/+layout.svelte', 'découvrez les nouveautés', 'fr'],
+	['src/site/lib/components/Header.svelte', 'Optimisation de l’ergonomie clavier', 'fr'],
+	['src/site/lib/components/Header.svelte', 'Contenu de la page', 'fr'],
+	['src/site/lib/components/Footer.svelte', 'Repo GitHub', 'fr']
 ]);
 // Labels drawn from English data ({p.name}: the model catalog's provider
 // labels, « Other models » among them): the element itself says lang="en".
 const PINNED_ATTRIBUTES = Object.freeze([
-	['src/routes/ergoptia/AiSection.svelte', /<p class="provider-name" lang="en">\{p\.name\}/]
+	['src/site/routes/ergoptia/AiSection.svelte', /<p class="provider-name" lang="en">\{p\.name\}/]
 ]);
 
 /** A word list `word count` per line as a map of each word's share. */
@@ -300,9 +302,9 @@ assert.deepEqual(
 assert.deepEqual(frenchPassagesOf("<p>{t('Une phrase traduite')}</p><p>Window style</p>"), []);
 
 // 4/ No French passage in the files read in English.
-const ENGLISH_READY = svelteFiles(path.join(SRC, 'routes', 'ergoptia')).concat([
-	'src/routes/accessibilite/+page.svelte',
-	'src/lib/components/A11ySettings.svelte'
+const ENGLISH_READY = svelteFiles(path.join(SITE_ROUTES, 'ergoptia')).concat([
+	'src/site/routes/accessibilite/+page.svelte',
+	'src/site/lib/components/A11ySettings.svelte'
 ]);
 const frenchLeft = [];
 for (const file of ENGLISH_READY)

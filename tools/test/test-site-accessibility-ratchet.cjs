@@ -176,7 +176,7 @@ function checkHtmlcs() {
  */
 function checkStatementTarget() {
 	const statement = fs.readFileSync(
-		path.join(ROOT, 'src/routes/accessibilite/+page.svelte'),
+		path.join(ROOT, 'src/site/routes/accessibilite/+page.svelte'),
 		'utf8'
 	);
 	assert.match(statement, /<strong>AAA<\/strong>/, 'The statement names AAA as the target');
@@ -190,9 +190,9 @@ function checkStatementTarget() {
 	if (small) assert.match(statement, /44 pixels/, 'The known gaps name the small targets');
 }
 
-/** Every page of src/routes is audited, except the former addresses that redirect. */
+/** Every page of src/site/routes is audited, except the former addresses that redirect. */
 function checkRouteCoverage() {
-	const routesRoot = path.join(ROOT, 'src/routes');
+	const routesRoot = path.join(ROOT, 'src/site/routes');
 	const pages = [];
 	const walk = (directory) => {
 		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -365,7 +365,7 @@ function checkPreferences() {
  * No button inside a link anywhere on the site: two focus stops for one
  * action and an invalid tree for assistive technology (axe does not flag a
  * button in a link). A download or a page reached from a button look is a
- * link styled as one (src/lib/css/buttons.css, .button-link).
+ * link styled as one (src/site/lib/css/buttons.css, .button-link).
  */
 function checkNoButtonInLink() {
 	const offenders = [];
@@ -393,14 +393,17 @@ function checkNoButtonInLink() {
  * starts it again, and the page translates its words.
  */
 function checkHeroPause() {
-	const hero = fs.readFileSync(path.join(ROOT, 'src/routes/ergoptia/Hero.svelte'), 'utf8');
+	const hero = fs.readFileSync(path.join(ROOT, 'src/site/routes/ergoptia/Hero.svelte'), 'utf8');
 	assert.match(
 		hero,
 		/class="demo-pause"[^>]*onclick=\{togglePause\}/,
 		'The hero has a pause button'
 	);
 	assert.match(hero, /if \(!cycles \|\| paused\) \{/, 'A pause stops the cycle');
-	const english = fs.readFileSync(path.join(ROOT, 'src/routes/ergoptia/locales/en.js'), 'utf8');
+	const english = fs.readFileSync(
+		path.join(ROOT, 'src/site/routes/ergoptia/locales/en.js'),
+		'utf8'
+	);
 	for (const words of ['Mettre la démo en pause', 'Relancer la démo'])
 		assert.ok(english.includes(`'${words}'`), 'English for ' + words);
 }
@@ -592,10 +595,10 @@ function checkHeaderOffset() {
 	walk(path.join(ROOT, 'src'));
 	assert.deepEqual(
 		users.sort(),
-		['src/lib/components/Header.svelte', ...HEADER_HEIGHT_PENDING].sort(),
+		['src/site/lib/components/Header.svelte', ...HEADER_HEIGHT_PENDING].sort(),
 		'Offset by var(--header-offset), the header measured height, not its minimum'
 	);
-	const header = fs.readFileSync(path.join(ROOT, 'src/lib/components/Header.svelte'), 'utf8');
+	const header = fs.readFileSync(path.join(ROOT, 'src/site/lib/components/Header.svelte'), 'utf8');
 	assert.match(header, /new ResizeObserver/, 'The header measures itself');
 	assert.match(header, /setProperty\('--header-offset'/, 'The header publishes its height');
 }
@@ -605,7 +608,7 @@ function checkHeaderOffset() {
  * its 44 px, as theme.css does in the Studio frames it holds.
  */
 function checkTargetMinimum() {
-	const css = fs.readFileSync(path.join(ROOT, 'src/lib/css/accessibility.css'), 'utf8');
+	const css = fs.readFileSync(path.join(ROOT, 'src/site/lib/css/accessibility.css'), 'utf8');
 	assert.deepEqual(targetSize.stylesheetTargetProblems(css, '--site-target-min'), []);
 }
 
@@ -716,8 +719,8 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const sources = {
-		'/ergoptia/faq': 'src/routes/ergoptia/Faq.svelte',
-		'/ergoptia/hotstrings': 'src/routes/ergoptia/TextReplacements.svelte'
+		'/ergoptia/faq': 'src/site/routes/ergoptia/Faq.svelte',
+		'/ergoptia/hotstrings': 'src/site/routes/ergoptia/TextReplacements.svelte'
 	};
 	assert.deepEqual(
 		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),
@@ -871,7 +874,7 @@ checkLocales();
  * label the pixel check read its grey as the label's background (2.69:1).
  */
 function checkBannerLabelHoldsNoEmoji() {
-	const layout = fs.readFileSync(path.join(ROOT, 'src/routes/+layout.svelte'), 'utf8');
+	const layout = fs.readFileSync(path.join(ROOT, 'src/site/routes/+layout.svelte'), 'utf8');
 	const start = layout.indexOf('<aside class="banner"');
 	const banner = layout.slice(start, layout.indexOf('</aside>', start));
 	assert.ok(banner.includes('VERSION DE DEV'), 'the dev banner label is where this check reads it');

@@ -153,7 +153,7 @@ Partial sources already exist and phase 0 builds on them, not beside them:
   summary, descriptions) via `tools/lib/app-metadata.cjs`.
 - `static/ergopti_plus/_shared/updater/data/defaults.json` `release_assets`
   (Linux tarball and AppImage, macOS archives).
-- `src/lib/js/siteNavigation.js` `PRODUCTS` (site names, routes, legacy
+- `src/site/lib/js/siteNavigation.js` `PRODUCTS` (site names, routes, legacy
   redirects through `LegacyRedirect.svelte`).
 - Ratchets: `tools/test/test-repo-url-single-source.cjs` with
   `tools/lint/identifier-literal-baseline.json` (18 files, 56 typed copies

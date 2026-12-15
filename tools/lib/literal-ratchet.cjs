@@ -252,6 +252,7 @@ function runCli(ratchet) {
 }
 
 module.exports = {
+	BASELINES,
 	globToRegExp,
 	scannedFiles,
 	readText,

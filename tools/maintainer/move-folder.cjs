@@ -31,7 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
+const { BASELINES, globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -200,7 +200,7 @@ function rewritePaths(text, moves) {
 	);
 	const map = new Map(sorted.map((r) => [r.from, r.to]));
 	let out = text.replace(re, (m) => map.get(m));
-	// Piecewise spellings: path.join(ROOT, 'src', 'lib') keeps its quote style.
+	// Piecewise spellings: path.join(ROOT, 'src', 'site', 'lib') keeps its quote style.
 	for (const r of sorted) {
 		const from = r.from.split('/');
 		if (from.length < 2) continue;
@@ -277,7 +277,6 @@ function main() {
 	const exists = (p) => known.has(p);
 	const holders = manifest.literal_holders.map((g) => globToRegExp(repoPaths.expand(g)));
 	const history = manifest.history.map((g) => globToRegExp(repoPaths.expand(g)));
-	const independent = manifest.independent_projects;
 
 	console.log(opts.apply ? 'Moving:' : 'Dry run (add --apply to act):');
 	for (const r of renames)
@@ -285,7 +284,6 @@ function main() {
 	const rewrites = [];
 	for (const f of tracked) {
 		if (f === repoPaths.MANIFEST_REL || history.some((re) => re.test(f))) continue;
-		if (independent.some((p) => f.startsWith(`${p}/`))) continue;
 		const text = readText(f);
 		if (text === null) continue;
 		const newFile = mapPath(f, moves);
@@ -312,6 +310,20 @@ function main() {
 	}
 	fs.writeFileSync(MANIFEST_ABS, `${JSON.stringify(next, null, '\t')}\n`);
 	for (const r of rewrites) fs.writeFileSync(path.join(ROOT, r.file), r.text);
+	// The ratchets key their counts by file: a moved file keeps its counts.
+	for (const rel of BASELINES) {
+		const abs = path.join(ROOT, rel);
+		if (!fs.existsSync(abs)) continue;
+		const body = JSON.parse(fs.readFileSync(abs, 'utf8'));
+		const files = {};
+		for (const key of Object.keys(body.files).sort((a, b) =>
+			mapPath(a, moves) < mapPath(b, moves) ? -1 : 1
+		))
+			files[mapPath(key, moves)] = body.files[key];
+		body.files = files;
+		fs.writeFileSync(abs, `${JSON.stringify(body, null, '\t')}\n`);
+		rewrites.push({ file: rel });
+	}
 	const prettier = require.resolve('prettier/bin/prettier.cjs');
 	spawnSync(process.execPath, [prettier, '--write', repoPaths.MANIFEST_REL], {
 		cwd: ROOT,
@@ -336,11 +348,7 @@ function main() {
 		);
 		if (outputs.status === 0) staged.push(...JSON.parse(outputs.stdout));
 	}
-	git(
-		['add', '-A', '--', ...new Set([...moves.flatMap((m) => [m.from, m.to]), ...staged])].filter(
-			(f) => f
-		)
-	);
+	git(['add', '-A', '--', ...new Set([...moves.map((m) => m.to), ...staged])].filter((f) => f));
 	console.log(
 		'Staged the moves, the manifest, the rewritten files and the generated outputs; commit nothing yet.'
 	);

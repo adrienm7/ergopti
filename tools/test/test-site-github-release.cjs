@@ -18,7 +18,7 @@ const path = require('node:path');
 const { prependObjectMember } = require('./lib/json-text-mutations.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const source = fs.readFileSync(path.join(ROOT, 'src/lib/js/getGitHubRelease.js'), 'utf8');
+const source = fs.readFileSync(path.join(ROOT, 'src/site/lib/js/getGitHubRelease.js'), 'utf8');
 const importLine = "import { branchForInstall } from '#lib/js/isDev.js';";
 assert.equal(source.split(importLine).length - 1, 1, 'the canonical branch port must be explicit');
 assert.equal((source.match(/^import /gm) || []).length, 1, 'unknown dependencies must refuse');
@@ -390,7 +390,7 @@ async function main() {
 		}
 	);
 	await check('only the exact public dev path selects prereleases', async () => {
-		const branchSource = fs.readFileSync(path.join(ROOT, 'src/lib/js/isDev.js'), 'utf8');
+		const branchSource = fs.readFileSync(path.join(ROOT, 'src/site/lib/js/isDev.js'), 'utf8');
 		const body = branchSource.replace(/^export default .*;$/gm, '').replace(/^export /gm, '');
 		for (const [pathname, expected] of [
 			['/', 'main'],

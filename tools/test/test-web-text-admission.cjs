@@ -28,7 +28,7 @@ function staticAsset(base) {
 }
 async function checkLayoutDataRoutes() {
 	const source = fs.readFileSync(
-		path.join(root, 'src/lib/keyboard/data/getKeyboardData.js'),
+		path.join(root, 'src/site/lib/keyboard/data/getKeyboardData.js'),
 		'utf8'
 	);
 	const owner = parse(source, { ecmaVersion: 'latest', sourceType: 'module' }).body.find(
@@ -54,7 +54,7 @@ async function checkLayoutDataRoutes() {
 }
 
 function checkKeyboardLifecycle() {
-	const source = fs.readFileSync(path.join(root, 'src/lib/keyboard/Keyboard.js'), 'utf8');
+	const source = fs.readFileSync(path.join(root, 'src/site/lib/keyboard/Keyboard.js'), 'utf8');
 	const owner = parse(source, { ecmaVersion: 'latest', sourceType: 'module' }).body.find(
 		(node) => node.type === 'ExportNamedDeclaration' && node.declaration?.id?.name === 'Keyboard'
 	);
@@ -126,7 +126,10 @@ function checkLiteralDemo() {
 		}
 	};
 	const ligatures = [];
-	const demo = fs.readFileSync(path.join(root, 'src/lib/icons/icomoon/demo-files/demo.js'), 'utf8');
+	const demo = fs.readFileSync(
+		path.join(root, 'src/site/lib/icons/icomoon/demo-files/demo.js'),
+		'utf8'
+	);
 	vm.runInNewContext(demo, {
 		document: {
 			body: { style: { boxShadow: '' }, addEventListener() {} },

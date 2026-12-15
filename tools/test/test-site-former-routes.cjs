@@ -28,7 +28,7 @@ const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const ROUTES = path.join(REPO_ROOT, 'src', 'routes');
+const ROUTES = path.join(REPO_ROOT, 'src', 'site', 'routes');
 const SCRIPT_OPEN = '<scr' + 'ipt>';
 const SCRIPT_CLOSE = '</scr' + 'ipt>';
 
@@ -74,7 +74,9 @@ function isRealPage(route) {
 
 /** Runs LegacyRedirect's inline script on a visited address; returns where it goes. */
 function forwarder(nav) {
-	const component = read(path.join(REPO_ROOT, 'src', 'lib', 'components', 'LegacyRedirect.svelte'));
+	const component = read(
+		path.join(REPO_ROOT, 'src', 'site', 'lib', 'components', 'LegacyRedirect.svelte')
+	);
 	const expression = component.match(/let forward = \$derived\(([\s\S]*?)\n\t\);/);
 	assert.ok(expression, 'the inline redirect script of LegacyRedirect.svelte');
 	return (from, href) => {
@@ -99,7 +101,7 @@ function forwarder(nav) {
 
 async function main() {
 	const nav = await import(
-		pathToFileURL(path.join(REPO_ROOT, 'src', 'lib', 'js', 'siteNavigation.js')).href
+		pathToFileURL(path.join(REPO_ROOT, 'src', 'site', 'lib', 'js', 'siteNavigation.js')).href
 	);
 
 	// 1. Every former address resolves.
@@ -165,7 +167,7 @@ async function main() {
 		if (legacyDirs.some((dir) => path.dirname(native) === dir)) continue;
 		let source = read(path.join(REPO_ROOT, file));
 		// The redirect map is the one place that names the former addresses.
-		if (file === 'src/lib/js/siteNavigation.js')
+		if (file === 'src/site/lib/js/siteNavigation.js')
 			source = source.replace(/export const LEGACY_PAGES = [\s\S]*?\n\}\);\n/, '');
 		source.split('\n').forEach((line, index) => {
 			if (OLD_LINK.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim()}`);

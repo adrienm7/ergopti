@@ -21,8 +21,8 @@
  *
  * It is worse than a dead link in the notes. The website resolves its download
  * buttons through a STRICT asset-name lookup (`release.assets[name] ?? null` in
- * `src/lib/js/getGitHubRelease.js`), and three components ask for that exact
- * name — `src/routes/ergoptia/Platforms.svelte`, `Hero.svelte` and
+ * `src/site/lib/js/getGitHubRelease.js`), and three components ask for that exact
+ * name — `src/site/routes/ergoptia/Platforms.svelte`, `Hero.svelte` and
  * `StickyCta.svelte`. A missing asset does not degrade: the Linux download
  * button renders as `href="#"`.
  *
@@ -294,7 +294,7 @@ for (const [name, where] of linked) {
 			`        2. the \`path:\` list of the assets-* \`actions/upload-artifact\` step in the box that builds it:\n` +
 			`        ${inventory}\n` +
 			`      Either attach the file or drop the row. Left as is, every published release carries a ` +
-			`dead link, and the site is worse off still: src/lib/js/getGitHubRelease.js looks assets up by ` +
+			`dead link, and the site is worse off still: src/site/lib/js/getGitHubRelease.js looks assets up by ` +
 			`exact name, so Platforms.svelte, Hero.svelte and StickyCta.svelte fall back to href="#".`
 	);
 }

@@ -2,7 +2,7 @@
 	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates.",
 	"schema": 1,
 	"roots": {
-		"site": "src",
+		"site": "src/site",
 		"site_static": "static",
 		"ergopti": "static/ergopti",
 		"ergoptia": "static/ergopti_plus",
@@ -82,5 +82,7 @@
 		"{tools.test}/features/*/suite.json"
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
-	"former": {}
+	"former": {
+		"site": ["src"]
+	}
 }

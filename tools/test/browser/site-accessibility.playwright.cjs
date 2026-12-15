@@ -1102,7 +1102,7 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 	const sources = { axe: axeSource, htmlcs: htmlcs.htmlcsSource() };
 	// Resource integrity is the artifact smoke and structure gates' job; this
 	// scan only answers. The loopback host also makes isDev.js probe absent
-	// version.json files (src/lib/js/isDev.js), which must not fail the scan.
+	// version.json files (src/site/lib/js/isDev.js), which must not fail the scan.
 	const server = http.createServer((request, response) =>
 		smoke.serveRequest(site, basePath, request, response, [])
 	);

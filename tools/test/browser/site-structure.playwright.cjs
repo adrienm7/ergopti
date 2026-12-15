@@ -529,7 +529,7 @@ async function exercisePhone(page, origin, basePath) {
 
 /**
  * (dead-key-legend) The site's keyboard shows a dead key as its bare accent
- * with the shared marker class (src/lib/keyboard/keyLegend.js), never as a
+ * with the shared marker class (src/site/lib/keyboard/keyLegend.js), never as a
  * combining mark on a dotted circle; its data-content keeps the data's
  * spelling, which the emulation reads.
  */

@@ -15,9 +15,9 @@ driver or the site shows up at the next render with no synchronisation step:
 | On screen                                     | Comes from                                                                          |
 | --------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Hotstring editor, model catalogue, dashboards | The driver's real windows (`static/ergopti_plus/_shared/ui/`), rendered live        |
-| Data those windows show                       | `src/lib/js/driverWindowHost.js`, the host module the website uses too              |
+| Data those windows show                       | `src/site/lib/js/driverWindowHost.js`, the host module the website uses too         |
 | Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                    |
-| Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `src/routes/ergoptia/+page.server.js`           |
+| Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `src/site/routes/ergoptia/+page.server.js`      |
 | Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `src/data/`            |
 | Tap-holds, action labels, gesture count       | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest |
 | Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                       |
@@ -84,7 +84,7 @@ therefore, before any capture:
   scripted change (scroll, tab switch), then for the window to paint;
 - turns off CSS and Chart.js animations and stops the window's clock at one
   instant shared by every tab;
-- calls `settleDriverWindow()` (`src/lib/js/driverWindowHost.js`), which
+- calls `settleDriverWindow()` (`src/site/lib/js/driverWindowHost.js`), which
   redraws the window once it is idle, so charts drawn early on canvas (raw
   legend keys, half-height) reach the same final state in every tab.
 

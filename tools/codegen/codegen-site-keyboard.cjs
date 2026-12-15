@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: Site Keyboard Data Codegen
  * DESCRIPTION:
- * Writes the data the site's keyboard drawings (src/lib/keyboard/Keyboard.js)
+ * Writes the data the site's keyboard drawings (src/site/lib/keyboard/Keyboard.js)
  * and its emulation read, one file of static/layouts/visualisation per entry
  * of LAYOUTS, from a layout source of static/layouts/sources (read by the
  * Studio's own model) and a display patch: Ergopti's own
- * (src/lib/keyboard/data/ergopti_display_patch.json), or for a layout without
+ * (src/site/lib/keyboard/data/ergopti_display_patch.json), or for a layout without
  * Ergopti+ levels the default patch made from Ergopti's drawings. The site
  * therefore always shows each layout's current levels and dead keys; nobody
  * edits a generated file.
@@ -19,7 +19,7 @@
  *    its terminator), what it gives after the key's base and Shift
  *    characters, a dead key on a dead key included. A dead key's cell shows
  *    its terminator, an accent spelled on a dotted circle as the site's
- *    legend formatter expects (src/lib/keyboard/keyLegend.js), and carries
+ *    legend formatter expects (src/site/lib/keyboard/keyLegend.js), and carries
  *    the `deadkey` style the drawing marks and names.
  * 2. From the patch: what the layout source cannot say. The physical
  *    drawings (ISO and ErgoDox geometry, hands, fingers), the keys the
@@ -53,7 +53,15 @@ const ROOT = path.resolve(__dirname, '../..');
 const SOURCES_DIR = path.join(ROOT, 'static', 'layouts', 'sources');
 const OUT_DIR = path.join(ROOT, 'static', 'layouts', 'visualisation');
 const SOURCE_PATH = path.join(SOURCES_DIR, 'ergopti.toml');
-const PATCH_PATH = path.join(ROOT, 'src', 'lib', 'keyboard', 'data', 'ergopti_display_patch.json');
+const PATCH_PATH = path.join(
+	ROOT,
+	'src',
+	'site',
+	'lib',
+	'keyboard',
+	'data',
+	'ergopti_display_patch.json'
+);
 const OUT_PATH = path.join(OUT_DIR, 'ergopti_v2.2.json');
 // Every drawn layout: its source, its output and either its own display
 // patch or, for the default patch, the source layer of each text level.

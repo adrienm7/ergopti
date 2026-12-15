@@ -10,7 +10,7 @@ const http = require('node:http');
 const artifact = require('../../ci/site-artifact.cjs');
 const { SITE_ROUTES } = artifact;
 
-// Site structure (src/lib/js/siteNavigation.js): the Disposition Ergopti pages
+// Site structure (src/site/lib/js/siteNavigation.js): the Disposition Ergopti pages
 // carry the reference keyboard; their « Essayer » link opens Ergopti Studio's
 // « Essayer » tab on Ergopti, whose frame carries the emulator (maintainer,
 // 2026-11-21); each product's installation page carries its downloads.
