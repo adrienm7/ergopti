@@ -6181,7 +6181,7 @@ function concurrencyProblems(files) {
 	const problems = [];
 	const expected =
 		"group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}\n" +
-		"  cancel-in-progress: ${{ github.ref != 'refs/heads/dev' || github.event_name != 'push' }}";
+		"  cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') }}";
 	for (const entry of files) {
 		const text = codeOf(entry.text);
 		// Top-level keys and job fields have fixed columns. Text inside run: |
@@ -6192,7 +6192,7 @@ function concurrencyProblems(files) {
 			const blocks = [...header.matchAll(/^concurrency:\n((?: {2}[^\n]*\n|[ \t]*\n)*)/gm)];
 			if (roots.length !== 1 || blocks.length !== 1 || blocks[0][1].trim() !== expected)
 				problems.push(
-					'manual CI must have one unique run group; dev pushes must finish while other automatic runs supersede'
+					'manual CI must have one unique run group; dev and main pushes must finish while other automatic runs supersede'
 				);
 		} else if (roots.length !== 0) {
 			problems.push(`${entry.rel}: a called workflow must not add its own concurrency group`);
@@ -6295,12 +6295,17 @@ for (const [what, from, to] of [
 	['automatic runs never supersede', "|| 'automatic'", '|| github.run_id'],
 	[
 		'dev release starvation restored',
-		"cancel-in-progress: ${{ github.ref != 'refs/heads/dev' || github.event_name != 'push' }}",
+		"cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') }}",
 		'cancel-in-progress: true'
 	],
 	[
+		'main release cancellation restored',
+		"(github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main')",
+		"github.ref != 'refs/heads/dev'"
+	],
+	[
 		'other automatic cancellation disabled',
-		"cancel-in-progress: ${{ github.ref != 'refs/heads/dev' || github.event_name != 'push' }}",
+		"cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') }}",
 		'cancel-in-progress: false'
 	]
 ]) {
@@ -6319,7 +6324,8 @@ function cancellationFor(value, github) {
 }
 for (const [ref, event_name, expected] of [
 	['refs/heads/dev', 'push', false],
-	['refs/heads/main', 'push', true],
+	['refs/heads/main', 'push', false],
+	['refs/heads/feature', 'push', true],
 	['refs/pull/18/merge', 'pull_request', true],
 	['refs/heads/dev', 'pull_request', true],
 	['refs/heads/dev', 'workflow_dispatch', true],

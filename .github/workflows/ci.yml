@@ -44,10 +44,11 @@ permissions:
 
 concurrency:
   # Manual validations retain their own group when one CI branch advances.
-  # Dev pushes finish their release; newer work waits instead of starving it.
+  # Dev and main pushes finish their run, so a run near its release is never
+  # lost; newer work waits, and only the newest waiting push survives.
   # Pull requests and other automatic branches still supersede older runs.
   group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/dev' || github.event_name != 'push' }}
+  cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') }}
 
 # ========================================================
 # ========================================================
