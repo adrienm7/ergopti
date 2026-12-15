@@ -251,13 +251,17 @@ _LegacyRenameApprovalPorts() {
 }
 
 ; Starts the successor with the inherited hand-over values, then clears them so
-; no later child of this copy inherits them.
+; no later child of this copy inherits them. The reload's successor launch
+; starts it: it throws when Windows refuses, so this copy never exits without
+; a successor, and the handle it owns is released at once.
 _LegacyRenameLaunch(NewExe, Environment) {
 	SplitPath(NewExe, , &Directory)
 	try {
 		for Name, Value in Environment
 			EnvSet(Name, Value)
-		Run('"' . NewExe . '"', Directory)
+		Successor := ReloadSuccessorLaunch('"' . NewExe . '"', Directory)
+		if !ReloadSuccessorClose(Successor)
+			LoggerWarn("Rename", "The handle of '{1}' could not be released.", NewExe)
 	} finally {
 		for Name in Environment
 			EnvSet(Name, "")
