@@ -347,9 +347,20 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
+        # The wrapper is the command the generated manifest launches, read from
+        # it, so a rename cannot leave this list checking a stale file name.
+        manifests=(build/linux/flatpak/*.yml)
+        if [ "${#manifests[@]}" -ne 1 ] || [ ! -f "${manifests[0]}" ]; then
+            echo "::error::the Flatpak staging holds no single manifest: ${manifests[*]}"
+            exit 1
+        fi
+        command=$(sed -n 's/^command: *//p' "${manifests[0]}")
+        if [ -z "$command" ]; then
+            echo "::error::${manifests[0]} names no command"
+            exit 1
+        fi
         fail=0
-        for f in build/linux/flatpak/fr.ergopti.Ergoptia.yml \
-                 build/linux/flatpak/payload/bin/ergopti \
+        for f in "build/linux/flatpak/payload/bin/$command" \
                  build/linux/flatpak/payload/lib/ergopti/ergopti_hotstrings.lua \
                  build/linux/flatpak/payload/lib/ergopti/core/fs/engine/paths.lua \
                  build/linux/flatpak/payload/lib/ergopti/_shared/core/logger/engine/shim.lua \

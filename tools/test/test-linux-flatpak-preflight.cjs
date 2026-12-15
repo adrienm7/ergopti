@@ -8,6 +8,7 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 const { rel } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
 const root = path.resolve(__dirname, '../..');
+const PACKAGER = path.join(root, 'tools/build/build-linux-flatpak.sh');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-preflight-'));
 try {
 	const build = path.join(scratch, 'build');
@@ -28,11 +29,7 @@ try {
 			ERGOPTI_LINUX_BUILD_DIR: build
 		};
 		const launch = (args) =>
-			spawnSync(
-				bashExecutable(),
-				[path.join(root, 'tools/build/build-linux-flatpak.sh'), ...args],
-				{ encoding: 'utf8', timeout: 10000, env }
-			);
+			spawnSync(bashExecutable(), [PACKAGER, ...args], { encoding: 'utf8', timeout: 10000, env });
 		const refused = launch([]);
 		assert.equal(refused.status, 69, refused.stderr);
 		assert.match(refused.stderr, new RegExp(program));
@@ -49,8 +46,42 @@ try {
 		/ubuntu_apt\.py" -y flatpak flatpak-builder [^\n]*\blibarchive-tools\b/,
 		'the Flatpak toolchain installs bsdunzip (libarchive-tools)'
 	);
+	// The CI payload check must find the files the packager writes: stage the
+	// manifest (with the command the packager declares) and the wrapper under the
+	// packager's own names, then run the real step, which a stale product name in
+	// its list would fail.
+	{
+		const packager = fs.readFileSync(PACKAGER, 'utf8');
+		const manifestName = /^MANIFEST_FILE="\$FLATPAK_DIR\/([^"/]+)"$/m.exec(packager);
+		const commandName = /^command: (\S+)$/m.exec(packager);
+		const wrapperName = /^cat > "\$PAYLOAD_DIR\/bin\/([^"/]+)"/m.exec(packager);
+		assert.ok(
+			manifestName && commandName && wrapperName,
+			'the packager still names its manifest, command and wrapper'
+		);
+		assert.equal(commandName[1], wrapperName[1], 'the manifest launches the wrapper it ships');
+		const payloadStep = pipeline.findStep(
+			'The staged payload carries the driver and the shared data tree'
+		);
+		const stepScript = pipeline.runOf(payloadStep.body).join('\n');
+		const flatpakDir = path.join(scratch, 'payload-root', 'build', 'linux', 'flatpak');
+		const stage = (parts, text) => {
+			fs.mkdirSync(path.dirname(path.join(flatpakDir, ...parts)), { recursive: true });
+			fs.writeFileSync(path.join(flatpakDir, ...parts), text);
+		};
+		stage([manifestName[1]], `command: ${commandName[1]}\n`);
+		stage(['payload', 'bin', wrapperName[1]], '');
+		for (const m of stepScript.matchAll(/build\/linux\/flatpak\/payload\/(lib\/[^\s";\\]+)/g))
+			stage(['payload', ...m[1].split('/')], '');
+		const checked = spawnSync(bashExecutable(), ['-c', stepScript], {
+			cwd: path.join(scratch, 'payload-root'),
+			encoding: 'utf8',
+			timeout: 10000
+		});
+		assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`);
+	}
 	// Replay the real publication tail with a producer that fails after writing.
-	const script = fs.readFileSync(path.join(root, 'tools/build/build-linux-flatpak.sh'), 'utf8');
+	const script = fs.readFileSync(PACKAGER, 'utf8');
 	const start = script.indexOf('echo "Building the Flatpak..."');
 	const end = script.indexOf('\nbundle_size=', start);
 	assert.ok(start >= 0 && end > start);
