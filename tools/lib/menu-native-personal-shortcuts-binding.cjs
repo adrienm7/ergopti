@@ -319,7 +319,20 @@ function personalOwnerGuard(unit, receiver) {
 			throw Error('One genuine retained callable capture required');
 	}
 	const ownerAt = unit.unique('OwnersLive() {', receiver, 1),
-		open = ownerAt + 3;
+		memoOpen = ownerAt + 3;
+	// The owner check is reused only while Guard.Foreign has not moved: the
+	// receiver runs under Critical and bumps Foreign after every call out to
+	// code that is not a pure comparison, so a reused check covers exactly the
+	// stretch in which nothing could have changed (frame-guard-memo).
+	const memo = reader(unit.tokens.slice(memoOpen + 1, unit.pairs.get(memoOpen)));
+	memo.take(
+		'if Guard.OwnersAt == Guard.Foreign { PerfCount("menu.frame_owner_skip") return true } PerfCount("menu.frame_owner_check") if !OwnersLiveCheck() return false Guard.OwnersAt := Guard.Foreign return true'
+	);
+	if (!memo.done()) throw Error('Actual owner check reuse rule required');
+	const checkAt = unit.pairs.get(memoOpen) + 1;
+	if (unit.unique('OwnersLiveCheck() {', receiver, 1) !== checkAt)
+		throw Error('The owner check must follow its reuse rule');
+	const open = checkAt + 3;
 	const r = reader(unit.tokens.slice(open + 1, unit.pairs.get(open)));
 	r.take('Pairs := [');
 	const seen = new Set();
@@ -412,7 +425,7 @@ function personalOwnerGuard(unit, receiver) {
 		'Admitted := false Child := false, ChildHandle := 0, LeafCallbacks := [], Published := false, Population := false, Pending := false, PendingEntry := false PrimaryError := false'
 	);
 	// The pending-leaf walk memo: a plain counter record the receiver owns.
-	prefix.take('Guard := { Foreign: 0, PendingKey: "" }');
+	prefix.take('Guard := { Foreign: 0, PendingKey: "", OwnersAt: -1, SourceKey: "" }');
 	prefix.take(
 		'RegistryOwners := [_MenuDispatchCallbacks, _MenuDispatchTokens, _MenuDispatchOwnerHandles, _MenuDispatchLastFire, _MenuDispatchClickSequences] DispatcherEpoch := _MenuDispatcherEpoch OriginalCritical := Critical("On")'
 	);
@@ -590,7 +603,21 @@ function personalCentral(unit) {
 		2
 	);
 	const sourceAt = unit.unique('SourceLive() {', main, 2),
-		sourceOpen = sourceAt + 3;
+		sourceMemoOpen = sourceAt + 3;
+	// The source check is reused only for the same Foreign count, staged child
+	// and pending entry (frame-guard-memo).
+	const sourceMemo = reader(unit.tokens.slice(sourceMemoOpen + 1, unit.pairs.get(sourceMemoOpen)));
+	sourceMemo.take(
+		'SourceKey := Guard.Foreign . ":" . (Child is Menu ? ObjPtr(Child) : 0) . ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)'
+	);
+	sourceMemo.take(
+		'if SourceKey == Guard.SourceKey { PerfCount("menu.frame_source_skip") return true } PerfCount("menu.frame_source_check") if !SourceLiveCheck() return false Guard.SourceKey := SourceKey return true'
+	);
+	if (!sourceMemo.done()) throw Error('Actual source check reuse rule required');
+	const sourceCheckAt = unit.pairs.get(sourceMemoOpen) + 1;
+	if (unit.unique('SourceLiveCheck() {', main, 2) !== sourceCheckAt)
+		throw Error('The source check must follow its reuse rule');
+	const sourceOpen = sourceCheckAt + 3;
 	const live = { first: sourceOpen + 1, end: unit.pairs.get(sourceOpen) };
 	const admitted = reader(unit.tokens.slice(main.first, sourceAt));
 	admitted.take(
@@ -1064,7 +1091,14 @@ function personalAuthority(unit) {
 		if (writes !== 1) throw Error('One actual held Build registration binding required');
 	}
 	// Source guards are lexical owners, not replaceable lambda/member definitions.
-	for (const role of ['SourceLive', 'DestinationLive', 'OwnersLive', 'PublicationLive']) {
+	for (const role of [
+		'SourceLive',
+		'SourceLiveCheck',
+		'DestinationLive',
+		'OwnersLive',
+		'OwnersLiveCheck',
+		'PublicationLive'
+	]) {
 		let owners = 0;
 		for (let at = receiver.first; at < receiver.end; at++) {
 			if (!unit.id(at, role)) continue;
@@ -1075,6 +1109,31 @@ function personalAuthority(unit) {
 		}
 		if (owners !== 1) throw Error('One actual current source guard required');
 	}
+	// The reuse keys have one writer each, and Foreign only ever counts up by one
+	// after a foreign call: a reused check can never outlive a foreign call.
+	const guardWrites = { OwnersAt: 0, SourceKey: 0, PendingKey: 0, Foreign: 0 };
+	// The tokenizer splits compound operators: « += » is « + », « = ».
+	const compound = (at) =>
+		['+', '-', '*', '/', '.'].includes(unit.tokens[at]?.value) &&
+		unit.sym(at, unit.tokens[at].value) &&
+		(unit.sym(at + 1, '=') || unit.sym(at + 1, unit.tokens[at].value));
+	for (let at = receiver.first; at < receiver.end; at++) {
+		if (!unit.id(at, 'Guard') || !unit.sym(at + 1, '.')) continue;
+		const field = unit.tokens[at + 2]?.value;
+		const assigned = unit.sym(at + 3, ':=');
+		const prefixed = ['+', '-'].some((op) => unit.sym(at - 1, op) && unit.sym(at - 2, op));
+		if (!assigned && !compound(at + 3) && !prefixed) continue;
+		if (!Object.hasOwn(guardWrites, field)) throw Error('Unknown guard field write');
+		if (
+			field === 'Foreign' &&
+			!(unit.sym(at + 3, '+') && unit.sym(at + 4, '=') && unit.tokens[at + 5]?.value === '1')
+		)
+			throw Error('Guard.Foreign only counts up by one');
+		if (field !== 'Foreign' && !assigned) throw Error('Guard keys are only assigned');
+		guardWrites[field]++;
+	}
+	if (guardWrites.OwnersAt !== 1 || guardWrites.SourceKey !== 1 || guardWrites.PendingKey !== 2)
+		throw Error('One writer per guard reuse key required');
 }
 
 /** Dedicated opt-in proof; generic template publication never gains this mode. */

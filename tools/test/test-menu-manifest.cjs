@@ -6420,6 +6420,36 @@ console.log(
 			'!(Row[1] == Expected[Index][1]) || Row[4] != 0',
 			'Row[1] != Expected[Index][1] || Row[4] != 0',
 			'staged captions retain exact case under the actual native image admission'
+		],
+		[
+			'if Guard.OwnersAt == Guard.Foreign {',
+			'if Guard.OwnersAt != -2 {',
+			'frame-guard-memo: the owner check is reused only for the same foreign count'
+		],
+		[
+			'\t\tGuard.OwnersAt := Guard.Foreign\n',
+			'\t\tGuard.OwnersAt := Guard.Foreign + 1\n',
+			'frame-guard-memo: the owner check is recorded at the foreign count it passed at'
+		],
+		[
+			'\t\t\tSourceKey := Guard.Foreign . ":" .',
+			'\t\t\tSourceKey := "0" . ":" .',
+			'frame-guard-memo: the source check is keyed on the foreign count'
+		],
+		[
+			'\t\tPublished := true, Admitted := true',
+			'\t\tGuard.Foreign -= 1\n\t\tPublished := true, Admitted := true',
+			'frame-guard-memo: the foreign count never walks back'
+		],
+		[
+			'\t\t\t\t\tGuard.PendingKey := PendingKey\n',
+			'\t\t\t\t\tGuard.PendingKey := PendingKey\n\t\t\t\t\tGuard.OwnersAt := Guard.Foreign\n',
+			'frame-guard-memo: the owner reuse key has one writer'
+		],
+		[
+			'\t\tif !OwnersLiveCheck()\n',
+			'\t\tif false && !OwnersLiveCheck()\n',
+			'frame-guard-memo: a missed reuse runs the whole owner check'
 		]
 	])
 		actualFrameMutation(before, after, reason);
@@ -6554,6 +6584,10 @@ console.log(
 			path.join(fixture, 'tools/build/build-menu-manifest.js')
 		);
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
+			recursive: true
+		});
+		// tools/lib/repo-paths.cjs finds the repository by its path manifest.
+		fs.cpSync(path.join(REPO_ROOT, 'manifest'), path.join(fixture, 'manifest'), {
 			recursive: true
 		});
 		fs.mkdirSync(path.join(fixture, 'node_modules'), { recursive: true });
@@ -7031,6 +7065,10 @@ console.log(
 			path.join(fixture, 'tools/build/build-menu-manifest.js')
 		);
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
+			recursive: true
+		});
+		// tools/lib/repo-paths.cjs finds the repository by its path manifest.
+		fs.cpSync(path.join(REPO_ROOT, 'manifest'), path.join(fixture, 'manifest'), {
 			recursive: true
 		});
 		fs.mkdirSync(path.join(fixture, 'node_modules'), { recursive: true });
