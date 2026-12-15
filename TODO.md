@@ -458,13 +458,17 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   more than LowLevelHooksTimeout logs `[HotPath] Keyboard hook stall` with the culprit segment and reinstalls the hook
   at the first idle moment. Left: the tester's logs after the fix.
 - **Tray submenu builds of 474 to 668 ms (maintainer's logs, 2026-12-14).** Every slow `Menu.deferred_build` of the
-  day was a `navigation` build, inside the open tray menu's loop, at the first open of a submenu after a rebuild.
-  The probe names the cost: `shortcuts_menu` takes about 650 ms of pure CPU, 380 ms of them in its
-  `personal_shortcuts` declared frame and 108 ms in `keyboard_slots`. A yield in that build (Sleep(-1) inside
-  WM_INITMENUPOPUP) would pump the menu loop's own key messages from a nested loop, and a background prebuild runs
-  one indivisible 650 ms builder while the person types. Left: profile `_PersonalShortcutRows` and its frame
-  renderer per row, cut the cost, then split the builder into rows a budgeted background prewarm can stop between
-  when input is pending (GetQueueStatus) before giving the build a time budget.
+  day was a `navigation` build at the first open of a submenu after a rebuild. Done 2026-12-15 on the maintainer's
+  configuration (startup-smoke profile): `keyboard_slots` 186 → 8 ms (an absent action parameter no longer rebuilds
+  the slot catalogue) and the `personal_shortcuts` frame 215 → about 90 ms (owner and source checks reused between
+  foreign calls). `shortcuts_menu` still takes about 390 ms: the frame's remaining full checks after each of its ~8
+  foreign calls (deep receipts of the whole menu definition, under Critical), `key_combination_rows_left/right` and
+  their render (about 160 ms), `extensions_shortcuts` (28 ms) and 54 smaller rows (about 150 ms). Left, toward no
+  build over about 50 ms: make `MenuRenderer_Build` resumable per manifest row (a builder object whose `Step()`
+  renders one row), prewarm the deferred submenus with it in the background after each rebuild and stop between
+  rows while input is pending (GetQueueStatus), so navigation finds them built; defer the key-combination group
+  like the other leaf pickers. A yield inside WM_INITMENUPOPUP itself stays excluded: it would pump the menu
+  loop's own key messages from a nested loop.
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
