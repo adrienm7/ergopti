@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Ничего не скопировано: копия не попала в буфер обмена даже со второй попытки. Выделите текст и скопируйте снова.",
 	"notify.karabiner.user_closed": "Ваш Karabiner-Elements закрыт, пока работает Ergopti; он снова откроется, когда Ergopti будет приостановлен или закрыт",
 	"notify.karabiner.owned_blocked": "Tap-hold отключены: откройте меню Tap-hold, чтобы узнать причину",
+	"notify.config_folder_network.title": "Папка конфигурации на сетевом диске",
+	"notify.config_folder_network.body": "Ваша папка конфигурации ({1}) находится на сетевом диске. Чтение и запись по сети могут замедлять ввод. Выберите папку на этом компьютере с помощью пункта меню «{2}».",
 	"notify.open_downloads_failed": "Не удалось открыть папку «Загрузки».",
 	"notify.open_gpt_failed": "Не удалось открыть настроенную ссылку GPT.",
 	"notify.open_url_failed": "Не удалось открыть настроенный URL.",

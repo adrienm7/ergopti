@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Hiçbir şey kopyalanmadı: kopya ikinci denemede bile panoya ulaşmadı. Metni seçip yeniden kopyalayın.",
 	"notify.karabiner.user_closed": "Karabiner-Elements, Ergopti çalışırken kapalıdır; Ergopti duraklatıldığında veya kapatıldığında yeniden açılır",
 	"notify.karabiner.owned_blocked": "Tap-hold kapalı: nedenini görmek için Tap-hold menüsünü açın",
+	"notify.config_folder_network.title": "Ağ sürücüsündeki yapılandırma klasörü",
+	"notify.config_folder_network.body": "Yapılandırma klasörünüz ({1}) bir ağ sürücüsünde. Ağ üzerinden okunup yazılması yazmanızı yavaşlatabilir. “{2}” menü öğesiyle bu bilgisayarda bir klasör seçin.",
 	"notify.open_downloads_failed": "İndirilenler klasörü açılamadı.",
 	"notify.open_gpt_failed": "Yapılandırılan GPT bağlantısı açılamadı.",
 	"notify.open_url_failed": "Yapılandırılan URL açılamadı.",

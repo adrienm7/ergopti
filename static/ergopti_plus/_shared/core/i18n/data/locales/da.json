@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Intet blev kopieret: kopien nåede ikke udklipsholderen, heller ikke ved andet forsøg. Markér teksten, og kopiér igen.",
 	"notify.karabiner.user_closed": "Dit Karabiner-Elements er lukket, mens Ergopti kører; det åbner igen, når Ergopti sættes på pause eller afsluttes",
 	"notify.karabiner.owned_blocked": "Tap-holds er slået fra: åbn menuen Tap-holds for at se hvorfor",
+	"notify.config_folder_network.title": "Konfigurationsmappe på et netværksdrev",
+	"notify.config_folder_network.body": "Din konfigurationsmappe ({1}) ligger på et netværksdrev. Læsning og skrivning over netværket kan gøre din indtastning langsommere. Vælg en mappe på denne computer med menupunktet “{2}”.",
 	"notify.open_downloads_failed": "Kunne ikke åbne Downloads.",
 	"notify.open_gpt_failed": "Kunne ikke åbne det konfigurerede GPT-link.",
 	"notify.open_url_failed": "Kunne ikke åbne den konfigurerede URL.",

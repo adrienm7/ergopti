@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Nothing was copied: the copy did not reach the clipboard, even on a second try. Select the text and copy again.",
 	"notify.karabiner.user_closed": "Your Karabiner-Elements is closed while Ergopti runs; it reopens when Ergopti pauses or quits",
 	"notify.karabiner.owned_blocked": "Tap-holds are off: open the Tap-holds menu to see why",
+	"notify.config_folder_network.title": "Configuration folder on a network drive",
+	"notify.config_folder_network.body": "Your configuration folder ({1}) is on a network drive. Reading and writing it over the network can slow down your typing. Choose a folder on this computer with the “{2}” menu item.",
 	"notify.open_downloads_failed": "Could not open Downloads.",
 	"notify.open_gpt_failed": "Could not open the configured GPT link.",
 	"notify.open_url_failed": "Could not open the configured URL.",

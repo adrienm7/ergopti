@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Non è stato copiato nulla: la copia non è arrivata negli appunti, nemmeno al secondo tentativo. Selezioni il testo e copi di nuovo.",
 	"notify.karabiner.user_closed": "Il tuo Karabiner-Elements è chiuso mentre Ergopti è attivo; si riapre quando Ergopti è in pausa o viene chiuso",
 	"notify.karabiner.owned_blocked": "I tap-hold sono disattivati: apri il menu Tap-hold per vedere perché",
+	"notify.config_folder_network.title": "Cartella di configurazione su un’unità di rete",
+	"notify.config_folder_network.body": "La cartella di configurazione ({1}) si trova su un’unità di rete. Leggerla e scriverla attraverso la rete può rallentare la digitazione. Scegli una cartella su questo computer con la voce di menu «{2}».",
 	"notify.open_downloads_failed": "Impossibile aprire Download.",
 	"notify.open_gpt_failed": "Impossibile aprire il link GPT configurato.",
 	"notify.open_url_failed": "Impossibile aprire l'URL configurato.",

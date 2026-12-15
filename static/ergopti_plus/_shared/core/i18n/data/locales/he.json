@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "דבר לא הועתק: ההעתקה לא הגיעה ללוח גם בניסיון השני. סמנו את הטקסט והעתיקו שוב.",
 	"notify.karabiner.user_closed": "Karabiner-Elements שלך סגור כל עוד Ergopti פועל; הוא ייפתח שוב כש-Ergopti מושהה או נסגר",
 	"notify.karabiner.owned_blocked": "Tap-holds כבויים: פתחו את תפריט Tap-holds כדי לראות מדוע",
+	"notify.config_folder_network.title": "תיקיית התצורה בכונן רשת",
+	"notify.config_folder_network.body": "תיקיית התצורה שלך ({1}) נמצאת בכונן רשת. קריאה וכתיבה שלה דרך הרשת עלולות להאט את ההקלדה. בחר תיקייה במחשב זה באמצעות פריט התפריט „{2}”.",
 	"notify.open_downloads_failed": "לא ניתן היה לפתוח את התיקייה הורדות.",
 	"notify.open_gpt_failed": "לא ניתן היה לפתוח את קישור ה-GPT שהוגדר.",
 	"notify.open_url_failed": "לא ניתן היה לפתוח את כתובת ה-URL שהוגדרה.",

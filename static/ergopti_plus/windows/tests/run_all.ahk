@@ -1207,6 +1207,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/persistence/test_typed_updates.ahk
 #Include unit/settings/engine/persistence/test_typed_transactions.ahk
 #Include unit/settings/engine/persistence/test_unused_keys.ahk
+#Include unit/settings/engine/test_config_volume.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_entries.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_root.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_bindings.ahk

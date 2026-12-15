@@ -1748,6 +1748,8 @@ if _DriverStartupSmokeDir == ""
 ; Obsolete configuration keys are a maintenance task, not a runtime error.
 ; Offer the existing backed-up cleanup only after the driver is ready.
 SetTimer(ConfigUnusedKeysOffer.Bind(ConfigurationFile), -MENU_BUILD_DEFER_MS)
+; A configuration folder behind the network delays keystrokes; say so once.
+SetTimer(ConfigVolumeWarnIfRemote.Bind(_ConfigDir), -MENU_BUILD_DEFER_MS)
 if _LangMenuBuildPending
 	SetTimer(BuildLanguageMenuDeferred, -LANG_MENU_DEFER_MS)
 ; The deferred boot worker owns the OFF-state IA population. It arms that

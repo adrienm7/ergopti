@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Nic nie zostało skopiowane: kopia nie trafiła do schowka, nawet przy drugiej próbie. Zaznacz tekst i skopiuj ponownie.",
 	"notify.karabiner.user_closed": "Twój Karabiner-Elements jest zamknięty, gdy działa Ergopti; otworzy się ponownie po wstrzymaniu lub zamknięciu Ergopti",
 	"notify.karabiner.owned_blocked": "Tap-holdy są wyłączone: otwórz menu Tap-holdy, aby zobaczyć dlaczego",
+	"notify.config_folder_network.title": "Folder konfiguracji na dysku sieciowym",
+	"notify.config_folder_network.body": "Twój folder konfiguracji ({1}) znajduje się na dysku sieciowym. Odczyt i zapis przez sieć może spowalniać pisanie. Wybierz folder na tym komputerze za pomocą pozycji menu „{2}”.",
 	"notify.open_downloads_failed": "Nie udało się otworzyć folderu Pobrane.",
 	"notify.open_gpt_failed": "Nie udało się otworzyć skonfigurowanego łącza GPT.",
 	"notify.open_url_failed": "Nie udało się otworzyć skonfigurowanego adresu URL.",

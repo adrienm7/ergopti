@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "لم يُنسخ شيء: لم يصل النسخ إلى الحافظة حتى في المحاولة الثانية. حدّد النص وانسخه مرة أخرى.",
 	"notify.karabiner.user_closed": "تطبيق Karabiner-Elements مغلق أثناء تشغيل Ergopti؛ ويُعاد فتحه عند إيقاف Ergopti مؤقتًا أو إنهائه",
 	"notify.karabiner.owned_blocked": "النقر المطوّل متوقف: افتح قائمة النقر المطوّل لمعرفة السبب",
+	"notify.config_folder_network.title": "مجلد الإعدادات على محرك أقراص شبكي",
+	"notify.config_folder_network.body": "مجلد الإعدادات ({1}) موجود على محرك أقراص شبكي. قد تؤدي قراءته وكتابته عبر الشبكة إلى إبطاء الكتابة. اختر مجلدًا على هذا الحاسوب من عنصر القائمة «{2}».",
 	"notify.open_downloads_failed": "تعذّر فتح مجلد التنزيلات.",
 	"notify.open_gpt_failed": "تعذّر فتح رابط GPT المُعدّ.",
 	"notify.open_url_failed": "تعذّر فتح الرابط المُعدّ.",

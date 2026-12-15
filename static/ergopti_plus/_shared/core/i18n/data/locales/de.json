@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Nichts wurde kopiert: Die Kopie ist auch beim zweiten Versuch nicht in der Zwischenablage angekommen. Markieren Sie den Text und kopieren Sie erneut.",
 	"notify.karabiner.user_closed": "Dein Karabiner-Elements ist geschlossen, solange Ergopti läuft; es öffnet sich wieder, wenn Ergopti pausiert oder beendet wird",
 	"notify.karabiner.owned_blocked": "Tap-Holds sind aus: öffne das Menü Tap-Holds, um den Grund zu sehen",
+	"notify.config_folder_network.title": "Konfigurationsordner auf einem Netzlaufwerk",
+	"notify.config_folder_network.body": "Ihr Konfigurationsordner ({1}) liegt auf einem Netzlaufwerk. Das Lesen und Schreiben über das Netzwerk kann Ihre Eingabe verlangsamen. Wählen Sie mit dem Menüpunkt „{2}“ einen Ordner auf diesem Computer.",
 	"notify.open_downloads_failed": "Downloads konnte nicht geöffnet werden.",
 	"notify.open_gpt_failed": "Der konfigurierte GPT-Link konnte nicht geöffnet werden.",
 	"notify.open_url_failed": "Die konfigurierte URL konnte nicht geöffnet werden.",

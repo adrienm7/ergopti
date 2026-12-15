@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "कुछ भी कॉपी नहीं हुआ: दूसरी कोशिश में भी कॉपी क्लिपबोर्ड तक नहीं पहुँची। टेक्स्ट चुनें और फिर से कॉपी करें।",
 	"notify.karabiner.user_closed": "Ergopti चलने तक आपका Karabiner-Elements बंद रहता है; Ergopti रुकने या बंद होने पर यह फिर खुलता है",
 	"notify.karabiner.owned_blocked": "टैप-होल्ड बंद हैं: कारण देखने के लिए टैप-होल्ड मेनू खोलें",
+	"notify.config_folder_network.title": "नेटवर्क ड्राइव पर कॉन्फ़िगरेशन फ़ोल्डर",
+	"notify.config_folder_network.body": "आपका कॉन्फ़िगरेशन फ़ोल्डर ({1}) नेटवर्क ड्राइव पर है। नेटवर्क पर इसे पढ़ने और लिखने से आपकी टाइपिंग धीमी हो सकती है। “{2}” मेनू आइटम से इस कंप्यूटर पर कोई फ़ोल्डर चुनें।",
 	"notify.open_downloads_failed": "डाउनलोड फ़ोल्डर नहीं खोला जा सका।",
 	"notify.open_gpt_failed": "कॉन्फ़िगर किया गया GPT लिंक नहीं खोला जा सका।",
 	"notify.open_url_failed": "कॉन्फ़िगर किया गया URL नहीं खोला जा सका।",

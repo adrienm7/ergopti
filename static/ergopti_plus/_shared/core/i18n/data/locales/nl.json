@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Er is niets gekopieerd: de kopie is ook bij de tweede poging niet op het klembord aangekomen. Selecteer de tekst en kopieer opnieuw.",
 	"notify.karabiner.user_closed": "Je Karabiner-Elements is gesloten zolang Ergopti draait; het opent weer wanneer Ergopti pauzeert of stopt",
 	"notify.karabiner.owned_blocked": "Tap-holds staan uit: open het menu Tap-holds om te zien waarom",
+	"notify.config_folder_network.title": "Configuratiemap op een netwerkstation",
+	"notify.config_folder_network.body": "Je configuratiemap ({1}) staat op een netwerkstation. Lezen en schrijven via het netwerk kan je typen vertragen. Kies een map op deze computer met het menu-item “{2}”.",
 	"notify.open_downloads_failed": "Downloads kon niet worden geopend.",
 	"notify.open_gpt_failed": "De geconfigureerde GPT-link kon niet worden geopend.",
 	"notify.open_url_failed": "De geconfigureerde URL kon niet worden geopend.",

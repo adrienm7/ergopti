@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "何もコピーされませんでした。2 回目の試行でもコピーがクリップボードに届きませんでした。テキストを選択して、もう一度コピーしてください。",
 	"notify.karabiner.user_closed": "Ergopti の実行中は Karabiner-Elements を閉じています。Ergopti を一時停止または終了すると再び開きます",
 	"notify.karabiner.owned_blocked": "タップホールドはオフです：理由はタップホールドのメニューで確認できます",
+	"notify.config_folder_network.title": "ネットワークドライブ上の設定フォルダー",
+	"notify.config_folder_network.body": "設定フォルダー（{1}）はネットワークドライブ上にあります。ネットワーク経由の読み書きにより入力が遅くなることがあります。「{2}」メニュー項目で、このコンピューター上のフォルダーを選択してください。",
 	"notify.open_downloads_failed": "ダウンロードフォルダーを開けませんでした。",
 	"notify.open_gpt_failed": "設定された GPT のリンクを開けませんでした。",
 	"notify.open_url_failed": "設定された URL を開けませんでした。",

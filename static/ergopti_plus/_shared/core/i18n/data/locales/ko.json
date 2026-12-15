@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "아무것도 복사되지 않았습니다. 두 번째 시도에서도 복사 내용이 클립보드에 도달하지 않았습니다. 텍스트를 선택한 후 다시 복사하세요.",
 	"notify.karabiner.user_closed": "Ergopti가 실행되는 동안 Karabiner-Elements는 닫혀 있으며, Ergopti를 일시 중지하거나 종료하면 다시 열립니다",
 	"notify.karabiner.owned_blocked": "탭-홀드 꺼짐: 탭-홀드 메뉴를 열어 이유를 확인하세요",
+	"notify.config_folder_network.title": "네트워크 드라이브의 구성 폴더",
+	"notify.config_folder_network.body": "구성 폴더({1})가 네트워크 드라이브에 있습니다. 네트워크를 통한 읽기와 쓰기로 입력이 느려질 수 있습니다. “{2}” 메뉴 항목에서 이 컴퓨터의 폴더를 선택하세요.",
 	"notify.open_downloads_failed": "다운로드 폴더를 열 수 없습니다.",
 	"notify.open_gpt_failed": "설정된 GPT 링크를 열 수 없습니다.",
 	"notify.open_url_failed": "설정된 URL을 열 수 없습니다.",

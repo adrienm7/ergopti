@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Rien n’a été copié : la copie n’est pas arrivée dans le presse-papiers, même au second essai. Sélectionnez le texte et copiez à nouveau.",
 	"notify.karabiner.user_closed": "Votre Karabiner-Elements est fermé tant qu’Ergopti tourne ; il se rouvre quand Ergopti est en pause ou quitté",
 	"notify.karabiner.owned_blocked": "Les tap-holds sont en pause : ouvrez le menu Tap-holds pour savoir pourquoi",
+	"notify.config_folder_network.title": "Dossier de configuration sur un lecteur réseau",
+	"notify.config_folder_network.body": "Votre dossier de configuration ({1}) se trouve sur un lecteur réseau. Le lire et l’écrire à travers le réseau peut ralentir votre frappe. Choisissez un dossier sur cet ordinateur avec l’élément de menu « {2} ».",
 	"notify.open_downloads_failed": "Impossible d'ouvrir Téléchargements.",
 	"notify.open_gpt_failed": "Impossible d'ouvrir le lien GPT configuré.",
 	"notify.open_url_failed": "Impossible d'ouvrir l'URL configurée.",

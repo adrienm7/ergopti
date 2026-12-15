@@ -3856,6 +3856,8 @@
 	"notify.tap_hold.copy_failed": "Nic nebylo zkopírováno: kopie se nedostala do schránky ani při druhém pokusu. Vyberte text a zkopírujte jej znovu.",
 	"notify.karabiner.user_closed": "Váš Karabiner-Elements je zavřený, dokud běží Ergopti; znovu se otevře, když se Ergopti pozastaví nebo ukončí",
 	"notify.karabiner.owned_blocked": "Tap-holdy jsou vypnuté: otevřete nabídku Tap-holdy a zjistěte proč",
+	"notify.config_folder_network.title": "Složka konfigurace na síťové jednotce",
+	"notify.config_folder_network.body": "Vaše složka konfigurace ({1}) je na síťové jednotce. Čtení a zápis přes síť může zpomalit psaní. Vyberte složku na tomto počítači pomocí položky nabídky „{2}“.",
 	"notify.open_downloads_failed": "Složku Stažené soubory se nepodařilo otevřít.",
 	"notify.open_gpt_failed": "Nastavený odkaz GPT se nepodařilo otevřít.",
 	"notify.open_url_failed": "Nastavenou adresu URL se nepodařilo otevřít.",
