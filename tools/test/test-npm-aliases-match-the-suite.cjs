@@ -52,6 +52,9 @@ const PKG = path.join(ROOT, 'package.json');
 const NOT_SUITE_ENTRIES = new Set([
 	'tools/test/run-js-suite.cjs', // the suite itself
 	'tools/test/verify-change.cjs', // derives which gates a change needs
+	// The Windows layout-matrix shard's summary table: the CI step runs it after
+	// the AHK matrix, it reports results and checks nothing on its own.
+	'tools/test/layout-matrix-summary.cjs',
 	'tools/test/test-properties.cjs', // property + mutation pass, run under --full
 	// Python suites: verify-change's xkb-python gate and linux-layout.yml run
 	// them; the JS suite stays free of a Python dependency.

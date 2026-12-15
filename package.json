@@ -4,6 +4,7 @@
 	"private": true,
 	"scripts": {
 		"test:publication-plan": "node ./tools/test/test-publication-plan.cjs",
+		"test:prerelease-fast-workflow": "node ./tools/test/test-prerelease-fast-workflow.cjs",
 		"test:ci-stage-status": "node ./tools/test/test-ci-stage-status.cjs",
 		"test:macos-swiftpm-cache-scope": "node ./tools/test/test-macos-swiftpm-cache-scope.cjs",
 		"test:macos-stage-roles": "node ./tools/test/test-macos-stage-roles.cjs",
