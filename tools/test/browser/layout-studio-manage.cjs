@@ -613,10 +613,12 @@ async function exercisePresets(browser, origin) {
 		buffer: Buffer.from(JSON.stringify(old))
 	});
 	// The file is read asynchronously: wait for its refusal.
-	await page.waitForFunction(() =>
-		/version 2; this Studio reads version 3/.test(
-			document.getElementById('la-config-status').textContent
-		)
+	const tooOld = EN['layout_analysis.error.config_version']
+		.replace('{found}', '2')
+		.replace('{expected}', '3');
+	await page.waitForFunction(
+		(text) => document.getElementById('la-config-status').textContent.includes(text),
+		tooOld
 	);
 	// Save the settings as a preset, then reload.
 	await page.fill('#la-preset-name', 'Floor test');
