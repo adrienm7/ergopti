@@ -14,7 +14,12 @@ _LERFixtureRoot() {
 	DirCreate(Root . "\install")
 	DirCreate(Root . "\startup")
 	DirCreate(Root . "\sendto")
-	return Root
+	; A_Temp can be an 8.3 path (C:\Users\RUNNER~1): the Shell reads shortcut
+	; targets back in long form, so the fixture works in long form too.
+	Long := Buffer(32768 * 2)
+	if !DllCall("kernel32\GetLongPathNameW", "Str", Root, "Ptr", Long, "UInt", 32768, "UInt")
+		throw OSError(A_LastError, "GetLongPathNameW")
+	return StrGet(Long)
 }
 
 _LERApprovalFake(Values) {
