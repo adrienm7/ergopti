@@ -1,4 +1,4 @@
---- tests/unit/onboarding/test_onboarding_permissions.lua
+--- tests/unit/onboarding/test_permissions.lua
 
 --- ==============================================================================
 --- MODULE: Permissions assistant flow (permissions-assistant-drag)
@@ -18,8 +18,8 @@ local helpers = require("tests.helpers")
 --- @return table harness
 local function harness(overrides)
 	overrides = overrides or {}
-	package.loaded["onboarding.engine.onboarding_permissions"] = nil
-	local Flow = require("onboarding.engine.onboarding_permissions")
+	package.loaded["onboarding.engine.permissions"] = nil
+	local Flow = require("onboarding.engine.permissions")
 	local h = { Flow = Flow, events = {}, reads = {}, views = {}, applies = overrides.applies or {
 		accessibility = true, input_monitoring = true, screen_recording = true,
 		driver_extension = false, remap_input_monitoring = false,

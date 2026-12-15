@@ -2245,7 +2245,7 @@ Only `--privacy-access request`, reached from the Allow button, may prompt.
 Its drag panel is the launcher role `--permission-drag-panel`: Hammerspoon has
 no drag source and a web page drags a URL string, not the bundle's file URL the
 privacy lists accept. Action: add a new guided grant to the catalogue in
-`onboarding/engine/onboarding_permissions.lua`, never a second flow.
+`onboarding/engine/permissions.lua`, never a second flow.
 
 ### project-macos-field-run-step-details
 

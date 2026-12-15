@@ -1,4 +1,4 @@
---- onboarding/engine/onboarding_permissions.lua
+--- onboarding/engine/permissions.lua
 
 --- ==============================================================================
 --- MODULE: Permissions Assistant Flow
@@ -36,22 +36,22 @@ local Logger = require("core.logger.engine.logger")
 local LOG = "onboarding.permissions"
 
 --- Seconds between two reads of every grant while the assistant guides.
-M.POLL_SECONDS = 1
+--- @return number seconds
+local function poll_seconds()
+	return require("core.timing.engine.timings").sec("ui", "permissions_assistant_poll_ms")
+end
 
 --- Seconds the "everything is allowed" state stays on screen before closing.
-M.DONE_CLOSE_SECONDS = 2
+--- @return number seconds
+local function done_close_seconds()
+	return require("core.timing.engine.timings").sec("ui", "permissions_assistant_done_close_ms")
+end
 
 --- Statuses a read answers.
-M.GRANTED = "granted"
-M.MISSING = "missing"
-M.UNKNOWN = "unknown"
-M.CHECKING = "checking"
+M.status = { granted = "granted", missing = "missing", unknown = "unknown", checking = "checking" }
 
 --- Phases of the flow.
-M.CLOSED = "closed"
-M.GUIDING = "guiding"
-M.DONE = "done"
-M.RESTART = "restart"
+M.phase_name = { closed = "closed", guiding = "guiding", done = "done", restart = "restart" }
 
 --- The grants the assistant guides, in the order it walks them.
 --- pane: privacy_settings pane id, or "driver_extensions";
@@ -97,7 +97,7 @@ local STARTS = { show = true, guide = true, grant = true }
 --- @return table def
 function M.definition(id)
 	local def = BY_ID[id]
-	if def == nil then error("onboarding_permissions: unknown permission " .. tostring(id), 2) end
+	if def == nil then error("onboarding.engine.permissions: unknown permission " .. tostring(id), 2) end
 	return def
 end
 
@@ -105,8 +105,8 @@ end
 --- @param status any Read answer.
 --- @return string status
 local function closed_status(status)
-	if status == M.GRANTED or status == M.MISSING then return status end
-	return M.UNKNOWN
+	if status == M.status.granted or status == M.status.missing then return status end
+	return M.status.unknown
 end
 
 --- Calls one port, logging a raise as an error.
@@ -142,15 +142,15 @@ end
 --- @param ports table The ports above.
 --- @return table flow
 function M.new(ports)
-	if type(ports) ~= "table" then error("onboarding_permissions.new: ports must be a table", 2) end
+	if type(ports) ~= "table" then error("onboarding.engine.permissions.new: ports must be a table", 2) end
 	for _, name in ipairs(PORTS) do
 		if type(ports[name]) ~= "function" then
-			error("onboarding_permissions.new: missing port " .. name, 2)
+			error("onboarding.engine.permissions.new: missing port " .. name, 2)
 		end
 	end
 	local flow = {}
 	local s = {
-		phase = M.CLOSED, statuses = {}, wanted = {}, inflight = {}, granted_now = {},
+		phase = M.phase_name.closed, statuses = {}, wanted = {}, inflight = {}, granted_now = {},
 		drag_failed = {}, focus = nil, engaged = false, restart_needed = false,
 		timer = nil, close_timer = nil, applicable = {},
 	}
@@ -164,12 +164,12 @@ function M.new(ports)
 		end
 	end
 
-	local function is_open() return s.phase ~= M.CLOSED end
+	local function is_open() return s.phase ~= M.phase_name.closed end
 
 	--- The first wanted, readable grant that is still missing.
 	local function next_missing()
 		for _, def in ipairs(M.PERMISSIONS) do
-			if s.applicable[def.id] and def.checkable and s.wanted[def.id] and s.statuses[def.id] ~= M.GRANTED then
+			if s.applicable[def.id] and def.checkable and s.wanted[def.id] and s.statuses[def.id] ~= M.status.granted then
 				return def.id
 			end
 		end
@@ -179,7 +179,7 @@ function M.new(ports)
 	--- Whether every wanted, readable grant reads granted.
 	local function complete()
 		for _, def in ipairs(M.PERMISSIONS) do
-			if s.applicable[def.id] and def.checkable and s.wanted[def.id] and s.statuses[def.id] ~= M.GRANTED then
+			if s.applicable[def.id] and def.checkable and s.wanted[def.id] and s.statuses[def.id] ~= M.status.granted then
 				return false
 			end
 		end
@@ -194,7 +194,7 @@ function M.new(ports)
 			if s.applicable[def.id] then
 				rows[#rows + 1] = {
 					id = def.id,
-					status = def.checkable and (s.statuses[def.id] or M.CHECKING) or M.UNKNOWN,
+					status = def.checkable and (s.statuses[def.id] or M.status.checking) or M.status.unknown,
 					required = def.required,
 					focused = s.focus == def.id,
 					drag_failed = s.drag_failed[def.id] == true,
@@ -223,7 +223,7 @@ function M.new(ports)
 
 	local function start_poll()
 		if s.timer ~= nil then return true end
-		local ok, handle, committed = call(ports, "every", M.POLL_SECONDS, function() poll() end)
+		local ok, handle, committed = call(ports, "every", poll_seconds(), function() poll() end)
 		if not ok or committed ~= true then
 			Logger.error(LOG, "The permissions poll could not be armed; statuses stay as last read.")
 			return false
@@ -234,23 +234,23 @@ function M.new(ports)
 
 	--- Ends the guiding phase once every wanted grant is there.
 	local function settle_if_complete()
-		if s.phase ~= M.GUIDING or not complete() then return end
+		if s.phase ~= M.phase_name.guiding or not complete() then return end
 		stop_poll()
 		hide_drag()
 		s.focus = nil
 		if s.restart_needed then
-			s.phase = M.RESTART
+			s.phase = M.phase_name.restart
 			Logger.info(LOG, "Every wanted permission is granted; macOS applies some only after a restart.")
 			render()
 			return
 		end
-		s.phase = M.DONE
+		s.phase = M.phase_name.done
 		Logger.success(LOG, "Every wanted permission is granted.")
 		render()
 		if next(s.granted_now) ~= nil then
-			local ok, handle, committed = call(ports, "after", M.DONE_CLOSE_SECONDS, function()
+			local ok, handle, committed = call(ports, "after", done_close_seconds(), function()
 				s.close_timer = nil
-				if s.phase == M.DONE then flow.close("done") end
+				if s.phase == M.phase_name.done then flow.close("done") end
 			end)
 			if ok and committed == true then s.close_timer = handle
 			else Logger.warn(LOG, "The assistant could not schedule its own close; it stays open.") end
@@ -267,12 +267,12 @@ function M.new(ports)
 		s.engaged = true
 		s.wanted[id] = true
 		s.focus = id
-		if s.phase ~= M.GUIDING then
-			s.phase = M.GUIDING
+		if s.phase ~= M.phase_name.guiding then
+			s.phase = M.phase_name.guiding
 			if s.close_timer ~= nil then call(ports, "cancel", s.close_timer); s.close_timer = nil end
 			start_poll()
 		end
-		if def.prompt and s.statuses[id] ~= M.GRANTED then
+		if def.prompt and s.statuses[id] ~= M.status.granted then
 			local ok, requested, detail = call(ports, "request", id)
 			if ok and requested ~= true then
 				Logger.warn(LOG, "macOS's %s prompt could not be requested: %s.", id, tostring(detail))
@@ -305,15 +305,15 @@ function M.new(ports)
 		if before == now then return end
 		s.statuses[id] = now
 		Logger.info(LOG, "The %s permission reads %s.", id, now)
-		if before == M.MISSING and now == M.GRANTED then
+		if before == M.status.missing and now == M.status.granted then
 			s.granted_now[id] = true
 			if def.restart then s.restart_needed = true end
 		end
-		if s.focus == id and now == M.GRANTED then
+		if s.focus == id and now == M.status.granted then
 			hide_drag()
 			s.focus = nil
 			local following = next_missing()
-			if following ~= nil and s.engaged and s.phase == M.GUIDING then
+			if following ~= nil and s.engaged and s.phase == M.phase_name.guiding then
 				flow.grant(following)
 				return
 			end
@@ -345,7 +345,7 @@ function M.new(ports)
 		opts = opts or {}
 		if opts.focus ~= nil then M.definition(opts.focus) end
 		local start = opts.start or "show"
-		if not STARTS[start] then error("onboarding_permissions.open: unknown start " .. tostring(start), 2) end
+		if not STARTS[start] then error("onboarding.engine.permissions.open: unknown start " .. tostring(start), 2) end
 		if not is_open() then
 			refresh_applicable()
 			s.statuses, s.inflight, s.granted_now, s.drag_failed = {}, {}, {}, {}
@@ -353,10 +353,10 @@ function M.new(ports)
 			for _, def in ipairs(M.PERMISSIONS) do
 				if def.required then s.wanted[def.id] = true end
 			end
-			s.phase = M.GUIDING
+			s.phase = M.phase_name.guiding
 			local ok, shown = call(ports, "show_window", flow.view(), opts.floating == true)
 			if not ok or shown ~= true then
-				s.phase = M.CLOSED
+				s.phase = M.phase_name.closed
 				Logger.error(LOG, "The permissions assistant window could not open.")
 				return false
 			end
@@ -405,7 +405,7 @@ function M.new(ports)
 	--- @param window_gone boolean|nil The user already closed the window.
 	function flow.close(reason, window_gone)
 		if not is_open() then return end
-		s.phase = M.CLOSED
+		s.phase = M.phase_name.closed
 		stop_poll()
 		if s.close_timer ~= nil then call(ports, "cancel", s.close_timer); s.close_timer = nil end
 		hide_drag()
@@ -436,7 +436,7 @@ function M.check_required(ports, callback)
 		finished = true
 		local missing = {}
 		for _, id in ipairs(order) do
-			if answers[id] == M.MISSING then missing[#missing + 1] = id end
+			if answers[id] == M.status.missing then missing[#missing + 1] = id end
 		end
 		callback(missing)
 	end

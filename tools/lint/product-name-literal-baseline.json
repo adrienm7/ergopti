@@ -2843,6 +2843,12 @@
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/POSIXCompatibility.swift": {
 			"app": 1
 		},
+		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/PermissionDragPanel.swift": {
+			"app": 1
+		},
+		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/PrivacyAccessWorker.swift": {
+			"app": 1
+		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ReleaseRenameWorker.swift": {
 			"app": 1
 		},
@@ -3131,6 +3137,9 @@
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/POSIXCompatibilityTests.swift": {
 			"app": 5
+		},
+		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/PermissionAssistantNativeTests.swift": {
+			"app": 2
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift": {
 			"app": 5
@@ -9398,7 +9407,7 @@
 			"app": 1
 		},
 		"tools/test/test-ui-focus-fix.cjs": {
-			"app": 12
+			"app": 13
 		},
 		"tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs": {
 			"app": 8

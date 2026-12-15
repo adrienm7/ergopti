@@ -189,8 +189,8 @@ return {
 			["metrics/ui/metrics_typing/init.lua"] = 5,
 			["onboarding/ui/init.lua"] = 5,
 			["onboarding/ui/permission_dialog/init.lua"] = 3,
-			-- The assistant's script bridge and its screen frame, as the dialog beside it.
-			["onboarding/ui/permission_dialog/assistant.lua"] = 2,
+			-- The assistant's script bridge, as the dialog beside it.
+			["onboarding/ui/permission_dialog/assistant.lua"] = 1,
 			["updater/ui/update_check.lua"] = 2,
 			["keyboard/ui/virtual_hid_update.lua"] = 1,
 			["metrics/ui/wpm/shared.lua"] = 1,

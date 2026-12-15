@@ -305,7 +305,8 @@ function M.render(content, bundle_path, icon_url)
 	})
 end
 
---- Places the dialog on the left of the main screen, vertically centered.
+--- Places the dialog on the left of the main screen, vertically centered;
+--- the permissions assistant opens at the same place.
 --- @param geometry table Manifest geometry { width, height }.
 --- @return table frame { x, y, w, h }
 local function dialog_frame(geometry)
@@ -366,6 +367,8 @@ end
 -- ==============================
 -- ======= 2/ Public API ========
 -- ==============================
+
+M.frame_beside_settings = dialog_frame
 
 --- Shows the dialog of one permission, or raises it when it is already open.
 --- Never blocks: the call returns as soon as the window is on screen.

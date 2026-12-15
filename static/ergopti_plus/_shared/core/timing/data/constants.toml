@@ -1121,6 +1121,16 @@ hesitation_cooldown_ms = 10000
 # ──────────────────────────────────────────────────────────────────────
 
 [ui]
+# macOS: how often the permissions assistant reads every privacy grant while it
+# guides one; each read of Input Monitoring and Screen Recording is a launcher
+# process, so a second keeps the poll light and the status live.
+# HS: onboarding/engine/permissions.lua.
+permissions_assistant_poll_ms = 1000
+
+# macOS: how long « Everything is allowed » stays on screen before the assistant
+# closes by itself. HS: onboarding/engine/permissions.lua.
+permissions_assistant_done_close_ms = 2000
+
 # Windows: the poll that awaits a pending suspend. AHK: core/lifecycle/engine/lifecycle.ahk.
 suspend_pending_poll_ms = 25
 
@@ -1659,6 +1669,20 @@ prediction_display_ms = 2000
 # ──────────────────────────────────────────────────────────────────────
 
 [adapters]
+# macOS: deadline of one launcher read of a privacy grant (--privacy-access
+# status), retired past it. HS: onboarding/adapters/privacy_settings_probe.lua.
+privacy_access_read_timeout_ms = 5000
+
+# macOS: deadline of a launcher request of a privacy grant (--privacy-access
+# request): macOS's prompt can stay open while the user reads it.
+# HS: onboarding/adapters/privacy_settings_probe.lua.
+privacy_access_request_timeout_ms = 120000
+
+# macOS: how long the restart for a new privacy grant waits for the launcher
+# to exit before it opens the app again.
+# HS: onboarding/adapters/privacy_settings_probe.lua relaunch_argv.
+permissions_relaunch_wait_ms = 60000
+
 # Windows: how often the native navigation owner's receipts are drained when
 # its wake message is delayed or lost. AHK: ai/adapters/nav_event_owner.ahk.
 nav_event_owner_service_poll_ms = 100

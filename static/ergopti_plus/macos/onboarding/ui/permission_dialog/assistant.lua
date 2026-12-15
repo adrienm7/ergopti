@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The window of the permissions assistant: one row per macOS privacy grant
 --- with its live status, why the app needs it and an Allow button, and the
---- one owner of the assistant flow (onboarding/engine/onboarding_permissions.lua).
+--- one owner of the assistant flow (onboarding/engine/permissions.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Nothing to read elsewhere: Allow asks macOS for its prompt, opens the
@@ -30,7 +30,7 @@ local Logger     = require("core.logger.engine.logger")
 local i18n       = require("core.i18n.engine.i18n")
 local Json       = require("core.text.engine.json")
 local ui_builder = require("core.ui.ui.builder")
-local Flow       = require("onboarding.engine.onboarding_permissions")
+local Flow       = require("onboarding.engine.permissions")
 local ControllerPool = require("core.ui.ui.webview_controller_pool").new(function(name)
 	return hs.webview.usercontent.new(name)
 end, Logger)
@@ -38,14 +38,7 @@ end, Logger)
 local LOG = "permission_assistant"
 
 -- Script message handler the page posts its actions to.
-M.BRIDGE = "permission_assistant_bridge"
-
--- The geometry entry the window shares with the permission dialog.
-local GEOMETRY_ID = "permission_dialog"
-
--- Gap between the window and the left edge of the screen, leaving System
--- Settings, centred, and the drag panel at its right uncovered.
-local SCREEN_MARGIN = 40
+M.bridge_name = "permission_assistant_bridge"
 
 -- The window: { webview, usercontent, controller_lease }, or nil.
 local _window = nil
@@ -64,13 +57,13 @@ local _flow = nil
 -- The label of each status, spelled out so every key is visible to the
 -- translation audit.
 local STATUS_KEYS = {
-	[Flow.GRANTED]  = "permission_assistant.status.granted",
-	[Flow.MISSING]  = "permission_assistant.status.missing",
-	[Flow.UNKNOWN]  = "permission_assistant.status.unknown",
-	[Flow.CHECKING] = "permission_assistant.status.checking",
+	[Flow.status.granted] = "permission_assistant.status.granted",
+	[Flow.status.missing] = "permission_assistant.status.missing",
+	[Flow.status.unknown] = "permission_assistant.status.unknown",
+	[Flow.status.checking] = "permission_assistant.status.checking",
 }
 
--- The name and the reason of each grant of the catalogue (onboarding_permissions.PERMISSIONS).
+-- The name and the reason of each grant of the catalogue (onboarding.engine.permissions.PERMISSIONS).
 local ROW_KEYS = {
 	accessibility = { name = "permission_assistant.accessibility.name", why = "permission_assistant.accessibility.why" },
 	input_monitoring = { name = "permission_assistant.input_monitoring.name",
@@ -162,7 +155,7 @@ local STYLE = table.concat({
 
 -- The page script: draws the rows of a view and posts the user's actions.
 local SCRIPT = table.concat({
-	"function send(m){try{window.webkit.messageHandlers.", M.BRIDGE, ".postMessage(m);}catch(e){}}",
+	"function send(m){try{window.webkit.messageHandlers.", M.bridge_name, ".postMessage(m);}catch(e){}}",
 	"var GLYPHS={granted:'\\u2713',missing:'\\u25CB',unknown:'?',checking:'\\u2026'};",
 	"function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}",
 	"function render(v){var S=STRINGS,list=document.getElementById('rows');list.textContent='';",
@@ -214,18 +207,6 @@ end
 -- ===============================
 -- ===============================
 
---- Places the window on the left of the main screen, vertically centred.
---- @param geometry table Manifest geometry.
---- @return table frame
-local function window_frame(geometry)
-	local frame = ui_builder.get_centered_frame(geometry.width, geometry.height)
-	local ok, screen_frame = pcall(function() return hs.screen.mainScreen():frame() end)
-	if ok and type(screen_frame) == "table" and type(screen_frame.x) == "number" then
-		frame.x = screen_frame.x + SCREEN_MARGIN
-	end
-	return frame
-end
-
 --- Releases the window's script bridge once the window is gone.
 --- @param window table The window record.
 local function release(window)
@@ -258,7 +239,9 @@ end
 --- @return boolean shown
 local function show_window(view, floating)
 	if _window ~= nil then return true end
-	local geometry = ui_builder.get_app_geometry(GEOMETRY_ID)
+	-- The window shares the permission dialog's geometry and place, on the left
+	-- of the screen, leaving System Settings and the drag panel uncovered.
+	local geometry = ui_builder.get_app_geometry("permission_dialog")
 	if geometry == nil then return false end
 	local app_path = require("onboarding.adapters.accessibility_permission").grant_app_path()
 	local app_name = require("onboarding.ui.permission_dialog").app_name(app_path) or ""
@@ -275,7 +258,7 @@ local function show_window(view, floating)
 		end)
 		if not bound then error("bridge binding did not commit: " .. tostring(detail)) end
 		return ui_builder.show_webview({
-			frame = window_frame(geometry),
+			frame = require("onboarding.ui.permission_dialog").frame_beside_settings(geometry),
 			title = i18n.get("permission_assistant.window_title"),
 			usercontent = usercontent,
 			html_string = M.render(M.strings(app_name), with_fallbacks(view)),
@@ -379,7 +362,7 @@ end
 -- =============================
 
 --- Opens the assistant, or raises it and moves its focus.
---- @param opts table|nil See onboarding_permissions flow.open.
+--- @param opts table|nil See onboarding.engine.permissions flow.open.
 --- @return boolean shown
 function M.open(opts)
 	local ok, shown = xpcall(function()
@@ -393,12 +376,23 @@ function M.open(opts)
 	return shown == true
 end
 
+--- The install whose missing permissions already opened the assistant once.
+--- @return table memory { get() -> identity|nil, set(identity) -> ok }
+local function offer_memory()
+	local Storage = require("core.fs.adapters.storage")
+	local key = "permissions_assistant_offered_install_v1"
+	return {
+		get = function() return Storage.get(key) end,
+		set = function(identity) return Storage.set(key, identity) end,
+	}
+end
+
 --- Opens the assistant once per install when a required grant reads
 --- missing, or at once when the caller forces it (the renamed app's notice).
 --- @param opts table { install_identity = string|nil, force = boolean,
----        memory = { get() -> identity|nil, set(identity) -> ok } }.
+---        memory = { get(), set(identity) }|nil (the stored install by default) }.
 function M.offer_once(opts)
-	local identity, memory = opts.install_identity, opts.memory
+	local identity, memory = opts.install_identity, opts.memory or offer_memory()
 	local function remember()
 		if identity ~= nil and memory.set(identity) ~= true then
 			Logger.warn(LOG, "The permissions offer of install %s could not be remembered.", identity)

@@ -1525,9 +1525,6 @@ Boot.mark("First-launch guard (onboarding check)")
 
 local ACCESSIBILITY_RESET_STORAGE_KEY = "accessibility_reset_install_v1"
 
--- The install whose missing permissions already opened the assistant once.
-local PERMISSIONS_OFFER_STORAGE_KEY = "permissions_assistant_offered_install_v1"
-
 --- The install the Accessibility wait remembers its one stale-entry reset by:
 --- the launcher's version and the device and inode of its executable, which a
 --- reinstall or rebuild changes and a reload or relaunch keeps.
@@ -1682,10 +1679,6 @@ do
 	local offered, offer_err = xpcall(require("onboarding.ui.permission_dialog.assistant").offer_once, debug.traceback, {
 		install_identity = identity,
 		force = permissions_assistant_forced,
-		memory = {
-			get = function() return Storage.get(PERMISSIONS_OFFER_STORAGE_KEY) end,
-			set = function(value) return Storage.set(PERMISSIONS_OFFER_STORAGE_KEY, value) end,
-		},
 	})
 	if not offered then Logger.error(LOG, "The permissions check could not run: %s", tostring(offer_err)) end
 end

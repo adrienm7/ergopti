@@ -4,7 +4,7 @@
 --- MODULE: Privacy Settings Probe
 --- DESCRIPTION:
 --- Reads, requests and opens each macOS privacy grant the permissions
---- assistant guides (onboarding/engine/onboarding_permissions.lua), and
+--- assistant guides (onboarding/engine/permissions.lua), and
 --- restarts the app when a grant macOS applies at launch has arrived.
 ---
 --- FEATURES & RATIONALE:
@@ -29,20 +29,18 @@ local Logger = require("core.logger.engine.logger")
 
 local LOG = "onboarding.adapters.privacy_settings_probe"
 
--- Seconds a launcher read may take before it is retired.
-local READ_TIMEOUT_SEC = 5
-
--- Seconds a request may take: macOS's prompt can stay open while the user reads it.
-local REQUEST_TIMEOUT_SEC = 120
-
 -- The launcher's service name of each grant it reads.
 local LAUNCHER_SERVICE = {
 	input_monitoring = "listen_event",
 	screen_recording = "screen_capture",
 }
 
--- Iterations of 0.2 s the relaunch shell waits for the launcher to exit.
-local RELAUNCH_WAIT_STEPS = 300
+--- Seconds of one adapter deadline of the timing registry.
+--- @param key string Key of the [adapters] section.
+--- @return number seconds
+local function adapter_seconds(key)
+	return require("core.timing.engine.timings").sec("adapters", key)
+end
 
 
 
@@ -141,9 +139,9 @@ function M.read(id, callback)
 		local trusted = require("onboarding.adapters.accessibility_permission").is_trusted()
 		callback(trusted == true and "granted" or trusted == false and "missing" or "unknown")
 	elseif LAUNCHER_SERVICE[id] then
-		launcher_role("status", LAUNCHER_SERVICE[id], READ_TIMEOUT_SEC, callback)
+		launcher_role("status", LAUNCHER_SERVICE[id], adapter_seconds("privacy_access_read_timeout_ms"), callback)
 	elseif id == "driver_extension" then
-		exec("/usr/bin/systemextensionsctl", { "list" }, READ_TIMEOUT_SEC, function(code, output)
+		exec("/usr/bin/systemextensionsctl", { "list" }, adapter_seconds("privacy_access_read_timeout_ms"), function(code, output)
 			local version = require("diagnostics.adapters.runtime_owner_ports").virtual_hid_extension_version()
 			callback(M.driver_status(code == 0 and output or nil, version))
 		end)
@@ -162,7 +160,7 @@ function M.request(id)
 	end
 	local service = LAUNCHER_SERVICE[id]
 	if not service then return false, "macOS has no prompt for " .. tostring(id) end
-	local started = launcher_role("request", service, REQUEST_TIMEOUT_SEC, function(status)
+	local started = launcher_role("request", service, adapter_seconds("privacy_access_request_timeout_ms"), function(status)
 		Logger.info(LOG, "macOS's %s prompt answered %s.", id, status)
 	end)
 	return started, not started and "the launcher is unavailable" or nil
@@ -192,9 +190,11 @@ end
 --- @param launcher_pid string|nil Launcher process id.
 --- @return table argv
 function M.relaunch_argv(app_path, launcher_pid)
+	-- The shell looks every fifth of a second, so the wait is that many looks.
+	local steps = math.ceil(adapter_seconds("permissions_relaunch_wait_ms") * 5)
 	local wait = launcher_pid and string.format(
 		"i=0; while kill -0 %s 2>/dev/null && [ $i -lt %d ]; do sleep 0.2; i=$((i+1)); done; ",
-		launcher_pid, RELAUNCH_WAIT_STEPS) or "sleep 3; "
+		launcher_pid, steps) or "sleep 3; "
 	-- The inner shell is backgrounded with its outputs closed, so it outlives
 	-- this short-lived child and the runtime that started it.
 	local inner = wait .. 'exec /usr/bin/open "$0"'
