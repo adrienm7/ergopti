@@ -19,11 +19,6 @@ class KeystatsConst {
     ; about ten server round trips on a network configuration folder, and a
     ; keystroke arriving meanwhile waits for all of them.
     static INGEST_IDLE_MS           := KeystatsConst.THINK_PAUSE_MS
-    ; Longest wait between two durable handoffs of a typing burst to today.log.
-    ; Each handoff ends in FlushFileBuffers, a server round trip when the
-    ; configuration folder is a network share; sustained typing pays it once
-    ; per interval instead of on every ingest tick.
-    static TYPING_JOURNAL_INTERVAL_MS := 30000
     ; Upper bound of forced ingest passes a dashboard Export or Purge runs to
     ; read today.log to its end before acting (INGEST_BATCH_LINES per pass).
     static MAINTENANCE_INGEST_PASSES := 64

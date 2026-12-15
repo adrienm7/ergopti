@@ -108,7 +108,7 @@ _TINQ_IdleTickTouchesNoFile(Mode, Root) {
 	Idle := KL_IngestOnce(false, true)
 	AssertTrue(Idle["ok"], "an idle tick over a drained journal succeeds without reading it ("
 		. Idle.Get("reason", "") . ")")
-	AssertEqual("drained", Idle.Get("reason", ""), "the idle tick names why it did nothing")
+	AssertEqual("already_current", Idle.Get("reason", ""), "the idle tick names why it did nothing")
 	AssertEqual(Committed, Keystats.today_log_offset, "the idle tick commits nothing")
 	AssertEqual(SqlAfterFirst, FileRead(Keystats.data_sql_path, "UTF-8"), "the idle tick appends nothing")
 	FileMove(Root . "\today.moved", Keystats.today_log_path)
@@ -150,7 +150,7 @@ Test("Keystats ingestion: a drained mark never covers another journal day (confi
 _TINQ_TypingHandoffIsDebounced() {
 	Saved := Keystats._journal_handoff_tick
 	try {
-		Interval := KeystatsConst.TYPING_JOURNAL_INTERVAL_MS
+		Interval := TimingsGet("keystats", "typing_journal_interval_ms")
 		AssertTrue(Interval >= 10000, "a burst flushes at most every ten seconds")
 		Keystats._journal_handoff_tick := 0
 		AssertTrue(_KL_TypingJournalDue(5000), "the first burst journals at once")

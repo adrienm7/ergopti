@@ -693,6 +693,12 @@ ingest_tick_ms = 5000
 # AHK: keystats.ahk KL_Init and the deferred ingest start.
 initial_ingest_delay_ms = 250
 
+# Windows: the longest wait between two durable handoffs of a typing burst to
+# today.log. Each handoff ends in FlushFileBuffers, a server round trip when
+# the configuration folder is a network share, so sustained typing pays it
+# once per interval instead of on every ingest tick. AHK: journal/ingest.ahk.
+typing_journal_interval_ms = 30000
+
 # Hard deadline for one private SQLite child, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
 # separate owned phases; no new phase starts before physical cleanup ACK.

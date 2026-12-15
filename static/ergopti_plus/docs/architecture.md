@@ -190,6 +190,7 @@ graph TD
         WINDOWS_control["Control.ahk"]
         WINDOWS_crash_report_worker["CrashReportWorker.ahk"]
         WINDOWS_curl_capture["CurlCapture.ahk"]
+        WINDOWS_drive_type["DriveType.ahk"]
         WINDOWS_editor_replace["EditorReplace.ahk"]
         WINDOWS_failure_host["FailureHost.ahk"]
         WINDOWS_file_publication["FilePublication.ahk"]

@@ -86,7 +86,7 @@ the real ingest commit took 40 ms median, 131 ms max, against 8.5 ms locally,
 and an idle re-read of `today.log` 11.6 ms, 102 ms max; over Wi-Fi each round
 trip costs several times more (field report, Clem). Action: a recurring timer
 touches a file only when it has new work, debounces flushes during typing
-(`TYPING_JOURNAL_INTERVAL_MS`), and commits in a thinking pause
+(`[keystats] typing_journal_interval_ms`), and commits in a thinking pause
 (`INGEST_IDLE_MS`); `ConfigVolumeWarnIfRemote` tells the user at boot.
 
 ### project-ahk-tickcount-is-native64

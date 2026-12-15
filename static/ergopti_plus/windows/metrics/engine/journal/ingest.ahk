@@ -130,7 +130,7 @@ KL_ReadNewTodayLog(Token := 0) {
 }
 
 ; Whether a typing burst's durable handoff to today.log is due. The first burst
-; journals at once; later ones wait TYPING_JOURNAL_INTERVAL_MS after the last
+; journals at once; later ones wait typing_journal_interval_ms after the last
 ; handoff or committed ingest, which bounds the RAM-only window of sustained
 ; typing without a flush round trip on every ingest tick.
 ; @param NowTick {Integer} A_TickCount of the tick asking.
@@ -138,7 +138,7 @@ KL_ReadNewTodayLog(Token := 0) {
 _KL_TypingJournalDue(NowTick) {
 	Last := Keystats._journal_handoff_tick
 	return Last = 0
-		|| ((NowTick - Last) & 0xFFFFFFFF) >= KeystatsConst.TYPING_JOURNAL_INTERVAL_MS
+		|| ((NowTick - Last) & 0xFFFFFFFF) >= TimingsGet("keystats", "typing_journal_interval_ms")
 }
 
 ; Records whether the last committed pass read today.log to its end, keyed by
@@ -215,7 +215,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 			; The durable handoff ends in FlushFileBuffers, a round trip to the
 			; server when the configuration folder is a network share, and it ran
 			; on every tick of a typing burst. Debounced, sustained typing still
-			; reaches today.log within TYPING_JOURNAL_INTERVAL_MS.
+			; reaches today.log within typing_journal_interval_ms.
 			if !_KL_TypingJournalDue(A_TickCount)
 				return Map("ok", true, "eof", false, "reason", "typing_debounced",
 					"journaled", 0)
@@ -231,7 +231,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 		; flushed, opened or read. The idle tick used to do all three every five
 		; seconds, each one a network round trip on a remote configuration folder.
 		if (!force && !Keystats._shutting_down && _KL_IngestJournalDrained())
-			return Map("ok", true, "eof", true, "reason", "drained",
+			return Map("ok", true, "eof", true, "reason", "already_current",
 				"committed_offset", Keystats.today_log_offset)
 	    ; Prefer the in-RAM queue when available — it sidesteps KL_JsonDecode
 	    ; entirely (COM ScriptControl is x86-only and silently empties Maps
