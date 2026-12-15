@@ -746,6 +746,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-script-assemblies.cjs"],
 			"repro": "npm run test:windows-script-assemblies"
+		},
+		{
+			"id": "linux-release-aliases",
+			"ordinal": 782,
+			"name": "Linux release aliases: every Linux asset is also published under its former name with a checksum record, signature and .zsync a 1.1.x updater accepts",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-release-aliases.cjs"],
+			"repro": "npm run test:linux-release-aliases"
 		}
 	]
 }
