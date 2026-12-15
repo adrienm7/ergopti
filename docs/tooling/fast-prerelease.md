@@ -13,6 +13,16 @@ gh workflow run prerelease-fast.yml --ref dev \
 gh run watch "$(gh run list --workflow prerelease-fast.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
 ```
 
+GitHub dispatches only a workflow its default branch (`main`) holds. Until
+`prerelease-fast.yml` reaches `main` with a release, dispatch it by its
+workflow id: `gh workflow list --all` shows it once it has run. It was
+registered on 2026-12-15 by a throwaway `push` trigger on a deleted
+`tmp/ci-validate-*` ref (id 454467955):
+
+```bash
+gh workflow run 454467955 --ref dev -f ref=dev -f os=windows -f notes="…"
+```
+
 | Input                  | Default   | Meaning                                                                                                     |
 | ---------------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
 | `ref`                  | `dev`     | Branch, tag or full SHA to build. Resolved once to one commit, which must be on `origin/dev`.               |
