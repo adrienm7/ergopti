@@ -8,7 +8,7 @@ import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import secrets
 import signal
@@ -35,6 +35,9 @@ PINS = (
     "tools/diagnostics/native_notification_constructors/run_native.py",
     "tools/diagnostics/native_notification_constructors/receipt.py",
 )
+# The fixture reads the expected application caption from the generated product
+# names, in the shared tree that holds the notifier core (PINS[1]).
+PINS = PINS + (str(PurePosixPath(PINS[1]).parents[2] / "core/text/engine/repo_paths.lua"),)
 NOTIFY_SOURCE = "e1559c20e0b695dfd185807575e4ecb9accce0dabdfd7a0bff87066bf10f34d1"
 
 

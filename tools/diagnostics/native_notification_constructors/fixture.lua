@@ -82,6 +82,8 @@ end
 package.path = input.source_root .. "/static/ergopti_plus/macos/?.lua;"
     .. input.source_root .. "/static/ergopti_plus/_shared/?.lua;" .. package.path
 local callback_note, nil_note, default_note
+-- The application caption: the current app name of the products manifest.
+local APP = require("core.text.engine.repo_paths").products["app.display"]
 local callback = function() callback_invocations = callback_invocations + 1 end
 owned_callbacks[callback] = true
 case("authenticated_native_notify_runtime", function()
@@ -102,7 +104,7 @@ case("native_callback_caption_body_options", function()
         title = "通知 e\204\129", subTitle = "⚠️ Warning", informativeText = "Body 日本\n%PATH% ' ` $(literal)",
         autoWithdraw = false, alwaysPresent = false, withdrawAfter = 0,
     })
-    check(callback_note:title() == "ErgoptiPlus — 通知 e\204\129")
+    check(callback_note:title() == APP .. " — 通知 e\204\129")
     check(callback_note:subTitle() == "⚠️ Warning")
     check(callback_note:informativeText() == "Body 日本\n%PATH% ' ` $(literal)")
     check(callback_note:autoWithdraw() == false and callback_note:alwaysPresent() == false)
@@ -110,13 +112,13 @@ case("native_callback_caption_body_options", function()
 end)
 case("native_nil_callback_empty_label", function()
     nil_note = construct(nil, { title = "", informativeText = "", autoWithdraw = true, alwaysPresent = true, withdrawAfter = 11 })
-    check(nil_note:title() == "ErgoptiPlus" and nil_note:informativeText() == "")
+    check(nil_note:title() == APP and nil_note:informativeText() == "")
     check(nil_note:autoWithdraw() == true and nil_note:alwaysPresent() == true and nil_note:withdrawAfter() == 11)
     check(nil_note:getFunctionTag() ~= callback_note:getFunctionTag())
 end)
 case("native_default_label_and_payload", function()
     default_note = construct(nil, { informativeText = "Independent body", subTitle = "Independent subtitle" })
-    check(default_note:title() == "ErgoptiPlus")
+    check(default_note:title() == APP)
     check(default_note:informativeText() == "Independent body" and default_note:subTitle() == "Independent subtitle")
     check(default_note:autoWithdraw() == true and default_note:alwaysPresent() == true and default_note:withdrawAfter() == 5)
 end)
