@@ -42,6 +42,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { scriptTokens } = require('../lib/script-source.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
+const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
@@ -51,6 +52,10 @@ const DRIVER_REL = 'static/ergopti_plus/windows';
 const ENTRY_REL = `${DRIVER_REL}/Ergoptia.ahk`;
 const VENDOR_REL = `${DRIVER_REL}/vendor`;
 const LAYOUT_DEFAULTS_REL = `${SHARED_REL}/layouts/data/defaults.json`;
+// The generated repository path table mirrors every id of the paths manifest,
+// site files included, so its literals name repository paths rather than files
+// the exe reads; a caller that resolves an id is scanned where it reads.
+const REPO_PATH_TABLE_REL = REPO_PATHS_OUTPUTS.ahk;
 
 // python3 first (ubuntu CI), then the Windows launcher and python.
 const PY_CANDIDATES = [
@@ -568,6 +573,10 @@ function ahkPathTokens(source) {
  */
 function ahkReferences() {
 	const files = runtimeAhkFiles();
+	assert.ok(
+		files.includes(REPO_PATH_TABLE_REL),
+		`the repository path table whose literals are skipped is still ${REPO_PATH_TABLE_REL}`
+	);
 	const sources = files.map((rel) => ({ rel, text: read(rel) }));
 	const tokenised = sources.map(({ rel, text }) => ({
 		rel,
@@ -649,7 +658,7 @@ function ahkReferences() {
 			}
 		}
 		for (const token of tokens) {
-			if (token.kind !== 'string') continue;
+			if (token.kind !== 'string' || rel === REPO_PATH_TABLE_REL) continue;
 			// A literal with whitespace is a message that mentions a file; one
 			// without is a path or a path fragment.
 			const prose = /\s/.test(token.value);
