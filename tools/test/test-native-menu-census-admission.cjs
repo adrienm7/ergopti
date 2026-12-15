@@ -16,6 +16,10 @@
 
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
+const products = require('../lib/products.cjs');
+const FORMER_ENTRY = new RegExp(
+	`^windows/(?:${products.manifest.products.app.former.map((f) => f.file_stem).join('|')})\\.ahk$`
+);
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -57,7 +61,9 @@ const currentName = (rel) =>
 		.replace(
 			/^windows\/shortcuts\/engine\/magic_editor\.ahk$/,
 			'windows/keyboard/engine/star_slot.ahk'
-		);
+		)
+		// The v1.2.0 rename gave the Windows entry script the app's new file stem.
+		.replace(FORMER_ENTRY, `windows/${products.name('app', 'file_stem')}.ahk`);
 const currentTree = JSON.parse(JSON.stringify(legacy).replace(/keylogger/g, 'keystats'));
 for (const driver of DRIVERS)
 	currentTree.drivers[driver].sourceFiles =
