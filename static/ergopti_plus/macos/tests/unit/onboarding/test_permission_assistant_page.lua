@@ -64,7 +64,7 @@ helpers.describe("permissions assistant page (permissions-assistant-drag)", func
 	helpers.it("the embedded data cannot close its script element", function()
 		with_page(function(Assistant)
 			local strings = Assistant.strings("</script><b>")
-			local html = Assistant.render(strings, { phase = "guiding", rows = {
+			local html = Assistant.render(strings, { state = "guiding", rows = {
 				{ id = "accessibility", status = "missing", required = true, focused = true, fallback = "</script>" },
 			} })
 			local _, closes = html:gsub("</script>", "")

@@ -96,11 +96,16 @@ end
 -- ===================================
 
 --- Shows the permissions assistant on Screen Recording: its panel holds the
---- app icon the user drags into the list the pane just opened.
+--- app icon the user drags into the list the pane just opened. The boot loads
+--- the assistant (init.lua, before any input owner); this gate only uses it,
+--- so a capture never loads a window module of its own.
 local function open_assistant()
-	local ok, shown = pcall(function()
-		return require("onboarding.ui.permission_dialog.assistant").open({ focus = "screen_recording", start = "guide" })
-	end)
+	local Assistant = package.loaded["onboarding.ui.permission_dialog.assistant"]
+	if type(Assistant) ~= "table" or type(Assistant.open) ~= "function" then
+		logger().warn(LOG, "The permissions assistant is not loaded; only the Screen Recording pane opened.")
+		return
+	end
+	local ok, shown = pcall(Assistant.open, { focus = "screen_recording", start = "guide" })
 	if not ok or shown ~= true then
 		logger().warn(LOG, "The permissions assistant did not open for Screen Recording: %s.", tostring(shown))
 	end

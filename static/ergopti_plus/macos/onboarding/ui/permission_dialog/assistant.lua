@@ -157,10 +157,10 @@ local SCRIPT = table.concat({
 	"b.onclick=function(){send({action:'grant',id:r.id});};row.appendChild(b);}",
 	"list.appendChild(row);});",
 	"var f=document.getElementById('footer');f.textContent='';",
-	"if(v.phase==='restart'){f.appendChild(el('p','',S.restart_body));var b=el('button','default',S.restart);",
+	"if(v.state==='restart'){f.appendChild(el('p','',S.restart_body));var b=el('button','default',S.restart);",
 	"b.onclick=function(){send({action:'relaunch'});};f.appendChild(b);}",
-	"else if(v.phase==='done'){f.appendChild(el('p','',S.done));}",
-	"var c=el('button',v.phase==='done'?'default':'',S.close);c.onclick=function(){send({action:'close'});};",
+	"else if(v.state==='done'){f.appendChild(el('p','',S.done));}",
+	"var c=el('button',v.state==='done'?'default':'',S.close);c.onclick=function(){send({action:'close'});};",
 	"f.appendChild(c);}",
 	"document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();send({action:'close'});}});",
 }, "")

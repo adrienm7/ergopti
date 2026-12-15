@@ -201,7 +201,7 @@ function M.new(ports)
 				}
 			end
 		end
-		return { phase = s.phase, focus = s.focus, rows = rows, restart_needed = s.restart_needed }
+		return { state = s.phase, focus = s.focus, rows = rows, restart_needed = s.restart_needed }
 	end
 
 	local function render()
