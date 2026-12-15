@@ -1028,14 +1028,6 @@
 			"repro": "npm run test:reload-gate-single-source"
 		},
 		{
-			"id": "ergopti-shortcut-letters",
-			"ordinal": 777,
-			"name": "the emulated Ergopti accented-key shortcut letters have one source the drivers and the .keylayout Command level agree with",
-			"cmd": "node",
-			"args": ["tools/test/test-ergopti-shortcut-letters.cjs"],
-			"repro": "npm run test:ergopti-shortcut-letters"
-		},
-		{
 			"id": "layout-capability-contract",
 			"ordinal": 706,
 			"name": "layout install, removal, switch, emulation and tuning paths on Windows, macOS and Linux, from the menu and Studio",
@@ -1068,8 +1060,16 @@
 			"repro": "npm run test:structure-python-sibling-imports"
 		},
 		{
-			"id": "js-0557",
+			"id": "ergopti-shortcut-letters",
 			"ordinal": 777,
+			"name": "the emulated Ergopti accented-key shortcut letters have one source the drivers and the .keylayout Command level agree with",
+			"cmd": "node",
+			"args": ["tools/test/test-ergopti-shortcut-letters.cjs"],
+			"repro": "npm run test:ergopti-shortcut-letters"
+		},
+		{
+			"id": "js-0557",
+			"ordinal": 778,
 			"name": "product-name literals only shrink (every product name derives from manifest/products.json)",
 			"cmd": "node",
 			"args": ["tools/test/test-product-name-literals.cjs"],
@@ -1077,7 +1077,7 @@
 		},
 		{
 			"id": "js-0558",
-			"ordinal": 778,
+			"ordinal": 779,
 			"name": "rename-product moves replaced names to former and writes only the manifest and its projections",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-product.cjs"],
@@ -1085,7 +1085,7 @@
 		},
 		{
 			"id": "js-0559",
-			"ordinal": 779,
+			"ordinal": 780,
 			"name": "repository-path literals only shrink (every repository path derives from manifest/paths.json)",
 			"cmd": "node",
 			"args": ["tools/test/test-repo-path-literals.cjs"],
@@ -1093,7 +1093,7 @@
 		},
 		{
 			"id": "js-0560",
-			"ordinal": 780,
+			"ordinal": 781,
 			"name": "move-folder records former paths, refuses remote contracts and re-points ../ chains across a move",
 			"cmd": "node",
 			"args": ["tools/test/test-move-folder.cjs"],

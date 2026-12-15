@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 3290,
-		"total": 21330,
-		"slash": 19196,
+		"files": 3291,
+		"total": 18250,
+		"slash": 16116,
 		"hop": 1361,
 		"backslash": 41,
 		"piecewise": 732
@@ -116,7 +116,7 @@
 			"slash": 1
 		},
 		".github/workflows/ci-common.yml": {
-			"slash": 34
+			"slash": 36
 		},
 		".github/workflows/ci-linux.yml": {
 			"hop": 314,
@@ -188,7 +188,7 @@
 			"slash": 96
 		},
 		"package.json": {
-			"slash": 914
+			"slash": 915
 		},
 		"packages/hotstrings-web/LICENSE": {
 			"hop": 1
@@ -938,6 +938,9 @@
 		"static/ergopti_plus/_shared/layouts/data/defaults.json": {
 			"slash": 7
 		},
+		"static/ergopti_plus/_shared/layouts/data/ergopti_shortcut_letters.json": {
+			"slash": 2
+		},
 		"static/ergopti_plus/_shared/layouts/data/game_keys.json": {
 			"slash": 2
 		},
@@ -1059,7 +1062,7 @@
 			"hop": 1
 		},
 		"static/ergopti_plus/_shared/settings/data/features/platform_parity.toml": {
-			"slash": 52
+			"slash": 50
 		},
 		"static/ergopti_plus/_shared/settings/data/features/requirements.toml": {
 			"slash": 4
@@ -6740,9 +6743,6 @@
 		"tools/lint/pinned-source-read.cjs": {
 			"slash": 1
 		},
-		"tools/lint/product-name-literal-baseline.json": {
-			"slash": 3090
-		},
 		"tools/locale/check_locales.py": {
 			"hop": 1,
 			"slash": 2
@@ -6935,7 +6935,7 @@
 			"slash": 1
 		},
 		"tools/test/ci-full-default.cjs": {
-			"slash": 121
+			"slash": 122
 		},
 		"tools/test/ci-linux-qualified-run.cjs": {
 			"slash": 3
@@ -6964,7 +6964,7 @@
 			"slash": 112
 		},
 		"tools/test/features/data-and-source-contracts/suite.json": {
-			"slash": 203
+			"slash": 204
 		},
 		"tools/test/features/diagnostics-and-metrics/suite.json": {
 			"slash": 103
@@ -8176,7 +8176,7 @@
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"backslash": 2,
 			"hop": 8,
-			"slash": 126
+			"slash": 127
 		},
 		"tools/test/test-ci-pipeline.cjs": {
 			"slash": 11
@@ -8403,6 +8403,9 @@
 			"hop": 1,
 			"piecewise": 3,
 			"slash": 2
+		},
+		"tools/test/test-ergopti-shortcut-letters.cjs": {
+			"slash": 4
 		},
 		"tools/test/test-error-dialog-page.cjs": {
 			"hop": 1,

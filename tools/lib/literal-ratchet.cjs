@@ -28,6 +28,15 @@ const path = require('node:path');
 const { gitPaths } = require('./git-paths.cjs');
 const repoPaths = require('./repo-paths.cjs');
 
+/**
+ * Both ratchets' baselines: each lists every file it counts, so neither may
+ * count the other's keys as literals.
+ */
+const BASELINES = [
+	repoPaths.rel('tools.lint', 'repo-path-literal-baseline.json'),
+	repoPaths.rel('tools.lint', 'product-name-literal-baseline.json')
+];
+
 /** Extensions never scanned: binary or opaque payloads. */
 const BINARY_EXTENSIONS = new Set(
 	(
@@ -63,7 +72,7 @@ function globToRegExp(glob) {
  */
 function scannedFiles({ exemptGlobs, exemptFiles }) {
 	const globs = exemptGlobs.map((g) => globToRegExp(repoPaths.expand(g)));
-	const files = new Set(exemptFiles.map((f) => repoPaths.expand(f)));
+	const files = new Set([...BASELINES, ...exemptFiles.map((f) => repoPaths.expand(f))]);
 	return gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z'])
 		.filter((f) => !files.has(f))
 		.filter((f) => !BINARY_EXTENSIONS.has(path.extname(f).toLowerCase()))
