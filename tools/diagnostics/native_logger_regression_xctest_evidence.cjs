@@ -32,6 +32,7 @@ const METHODS = Object.freeze({
 		'testDrainReceiveLoopBoundsZeroLengthDatagrams',
 		'testBoundLoopbackWorkerAcknowledgesPersistedRecord',
 		'testConfigurePurgesExpiredDailyAndRetiredTopicalFiles',
+		'testConfigurePurgesTheDailyLogsOfTheFormerAppName',
 		'testFirstRecordOnNewWallClockDayRearmsRetentionWithoutReconfigure',
 		'testSinkReusesADescriptorAcrossAppendsAndReopensAfterUnlink',
 		'testSlowDatagramIsReportedWithItsCostBreakdown',

@@ -38,6 +38,7 @@ module.exports = function run({
 			'testDrainReceiveLoopBoundsZeroLengthDatagrams',
 			'testBoundLoopbackWorkerAcknowledgesPersistedRecord',
 			'testConfigurePurgesExpiredDailyAndRetiredTopicalFiles',
+			'testConfigurePurgesTheDailyLogsOfTheFormerAppName',
 			'testFirstRecordOnNewWallClockDayRearmsRetentionWithoutReconfigure',
 			'testSinkReusesADescriptorAcrossAppendsAndReopensAfterUnlink',
 			'testSlowDatagramIsReportedWithItsCostBreakdown',

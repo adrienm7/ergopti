@@ -1258,7 +1258,7 @@ else echo "users input uinput"; fi`
 		if (scenario === 'busy' || scenario === 'direct-busy') {
 			assert.match(
 				launched.stderr,
-				/Ergopti\+ is already running in this session \(.*ergopti\.lock is held\); this launch was refused\./,
+				/Ergoptia is already running in this session \(.*ergopti\.lock is held\); this launch was refused\./,
 				`${scenario}: a refused launch must say why`
 			);
 		}

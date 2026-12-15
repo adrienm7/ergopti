@@ -50,8 +50,8 @@ const RECOVERY = [
 		'layout_editor.error.studio_write_failed',
 		' Check that the folder is writable and has free space, then try again.'
 	],
-	['dialog.fatal_error.toml_key_missing', ' Reinstall Ergopti+ to restore it.'],
-	['dialog.fatal_error.toml_not_found', ' Reinstall Ergopti+ to restore it.'],
+	['dialog.fatal_error.toml_key_missing', ' Reinstall Ergoptia to restore it.'],
+	['dialog.fatal_error.toml_not_found', ' Reinstall Ergoptia to restore it.'],
 	[
 		'dialog.unused_keys.reason.unreadable',
 		' Close any program that has the file open, then try again.'
@@ -209,7 +209,7 @@ const RECOVERY = [
 	],
 	['layout_editor.error.source_keylayout', ' Open it in Ukelele, save it again, then import it.'],
 	['layout_editor.error.source_format', ' Choose a layout file the editor saved.'],
-	['layout_editor.error.source_version', ' Update Ergopti+, then import the file again.'],
+	['layout_editor.error.source_version', ' Update Ergoptia, then import the file again.'],
 	// The host refusals the Studio words since LTP-05 (0af969360c).
 	[
 		'layout_editor.error.invalid',
