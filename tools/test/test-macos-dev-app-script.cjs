@@ -194,7 +194,7 @@ try {
 		assert.match(log, /^osascript -e tell application id "fr\.ergopti\.ergoptia" to quit$/m);
 		assert.match(log, /^launchctl bootout gui\/\d+\/fr\.ergopti\.remap-guardian$/m);
 		assert(log.indexOf('launchctl bootout') < log.indexOf('build '), 'stop before building');
-		assert.match(result.stdout, /No ErgoptiPlus process is left/);
+		assert.match(result.stdout, /No Ergoptia process is left/);
 	});
 
 	check('fails naming the survivors when a process outlives quit, SIGTERM and SIGKILL', () => {

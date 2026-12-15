@@ -142,8 +142,8 @@ expect(
 	'the embedded engine must carry the same Ergoptia.icns'
 );
 expect(
-	/<key>CFBundleIconFile<\/key>\s*<string>ErgoptiPlus<\/string>/.test(script),
-	'the launcher Info.plist must name ErgoptiPlus as its icon file'
+	/<key>CFBundleIconFile<\/key>\s*<string>Ergoptia<\/string>/.test(script),
+	'the launcher Info.plist must name Ergoptia as its icon file'
 );
 
 // ==========================================
