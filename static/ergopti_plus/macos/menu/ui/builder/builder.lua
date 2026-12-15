@@ -779,6 +779,10 @@ function M.generate(ctx, menu_mods, actions)
 				[require("settings.engine.keys").COMMAND.CLEAN_UNUSED_KEYS]   = clean,
 				[require("settings.engine.keys").COMMAND.CONFIG_FOLDER]       = actions.open_paths,
 				[require("settings.engine.keys").COMMAND.SETUP_WIZARD]        = actions.show_setup_wizard,
+				-- Each macOS privacy grant with its live status and the drag panel.
+				[require("settings.engine.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
+					return require("onboarding.ui.permission_dialog.assistant").open({ start = "show" })
+				end,
 				-- Self-contained: the shared edit flow reads and writes its own setting.
 				[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE]      = function() require("core.network.proxy_override").run() end,
 			}

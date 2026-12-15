@@ -1261,6 +1261,16 @@
 			"i18n": "menu.global.setup_wizard"
 		},
 		{
+			"type": "command",
+			"id": "permissions_assistant",
+			"i18n": "menu.global.permissions_assistant",
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "grey",
+			"reason_key": "platform_reason.privacy_permission_lists_are_macos"
+		},
+		{
 			"type": "---"
 		},
 		{

@@ -2236,6 +2236,17 @@ calls `IOHIDCheckAccess` (reads TCC only) and never `IOHIDRequestAccess` (the
 call that asks). Action: add any further privacy read the same way, through a
 non-prompting native query in a launcher role.
 
+The permissions assistant (`onboarding/ui/permission_dialog/assistant.lua`)
+polls Input Monitoring and Screen Recording through `--privacy-access status`
+(`PrivacyAccessWorker.swift`): a fresh process each poll, because
+`CGPreflightScreenCaptureAccess` stays cached for a process's life, so the
+runtime reads a grant only after a restart (the assistant then offers one).
+Only `--privacy-access request`, reached from the Allow button, may prompt.
+Its drag panel is the launcher role `--permission-drag-panel`: Hammerspoon has
+no drag source and a web page drags a URL string, not the bundle's file URL the
+privacy lists accept. Action: add a new guided grant to the catalogue in
+`onboarding/engine/onboarding_permissions.lua`, never a second flow.
+
 ### project-macos-field-run-step-details
 
 Each step's `proves` line in `field_run.json` says what a pass shows; this

@@ -173,6 +173,22 @@
 		}
 	},
 	{
+		"path": "configuration_menu.permissions_assistant",
+		"visibility": "grey",
+		"labels": { "fr": "Autorisations macOS…", "en": "macOS permissions…" },
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "Only on macOS: Windows and Linux have no per-app privacy lists to fill in. On Linux, the first start sets up keyboard access with one password prompt.",
+				"fr": "Uniquement sur macOS : Windows et Linux n’ont pas de listes de confidentialité par app à remplir. Sur Linux, le premier démarrage configure l’accès au clavier avec une seule demande de mot de passe."
+			},
+			"linux": {
+				"en": "Only on macOS: Windows and Linux have no per-app privacy lists to fill in. On Linux, the first start sets up keyboard access with one password prompt.",
+				"fr": "Uniquement sur macOS : Windows et Linux n’ont pas de listes de confidentialité par app à remplir. Sur Linux, le premier démarrage configure l’accès au clavier avec une seule demande de mot de passe."
+			}
+		}
+	},
+	{
 		"path": "configuration_menu.reading_font",
 		"visibility": "hide",
 		"labels": { "fr": "Police des fenêtres et menus", "en": "Font of the windows and menus" },

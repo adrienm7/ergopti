@@ -150,6 +150,8 @@ graph TD
         MACOS_physical_shortcut_hook["PhysicalShortcutHook.lua"]
         MACOS_prediction_tooltip_port["PredictionTooltipPort.lua"]
         MACOS_privacy_settings["PrivacySettings.lua"]
+        MACOS_privacy_settings_drag_panel["PrivacySettingsDragPanel.lua"]
+        MACOS_privacy_settings_probe["PrivacySettingsProbe.lua"]
         MACOS_program_providers["ProgramProviders.lua"]
         MACOS_progress_banner["ProgressBanner.lua"]
         MACOS_python_interpreter["PythonInterpreter.lua"]

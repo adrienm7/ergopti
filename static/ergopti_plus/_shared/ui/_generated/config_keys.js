@@ -570,6 +570,7 @@
 			OPEN_LOGS: "open_logs",
 			OPEN_TODAY_LOG: "open_today_log",
 			OPEN_USER_HOTSTRING_SOURCE: "open_user_hotstring_source",
+			PERMISSIONS_ASSISTANT: "permissions_assistant",
 			PERSONAL_CLOSE_ON_ADD: "personal_close_on_add",
 			PERSONAL_DEFAULT_NONE: "personal_default_none",
 			PERSONAL_DEFAULT_SECTION: "personal_default_section",

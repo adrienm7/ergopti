@@ -560,6 +560,7 @@ class MenuCommand {
 	static OPEN_LOGS := "open_logs"
 	static OPEN_TODAY_LOG := "open_today_log"
 	static OPEN_USER_HOTSTRING_SOURCE := "open_user_hotstring_source"
+	static PERMISSIONS_ASSISTANT := "permissions_assistant"
 	static PERSONAL_CLOSE_ON_ADD := "personal_close_on_add"
 	static PERSONAL_DEFAULT_NONE := "personal_default_none"
 	static PERSONAL_DEFAULT_SECTION := "personal_default_section"

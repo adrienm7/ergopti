@@ -219,6 +219,10 @@ technical = "Windows and the Linux notification daemons let no application dismi
 kind = "not_yet"
 technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (tools/bench/ai-keystroke measures it from a checkout)."
 
+[reasons."platform_reason.privacy_permission_lists_are_macos"]
+kind = "os_concept"
+technical = "macOS keeps one TCC list per privacy service (Accessibility, Input Monitoring, Screen Recording) that the user fills app by app in System Settings; the macOS assistant (macos/onboarding/ui/permission_dialog/assistant.lua) walks them. Windows grants a desktop app its input hooks without a list, and the Linux launcher adds the user to the input and uinput groups with one pkexec prompt (linux/install/launch.sh)."
+
 [reasons."platform_reason.input_probe_is_autohotkey_specific"]
 kind = "os_concept"
 technical = "These checks measure AutoHotkey's synthetic key sending and its low-level keyboard hook, which only the Windows driver runs."
