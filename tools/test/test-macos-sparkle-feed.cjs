@@ -269,11 +269,13 @@ if (!macosJob.includes('OUTPUT_PATH: build/macos/appcast-${{ inputs.channel }}.x
 if (!pipeline.step(macosJob, 'Upload the package').includes('build/macos/appcast-*.xml')) {
 	errors.push('the macOS artifact must preserve the exact appcast-{channel}.xml basename');
 }
-const feedPublishStep = pipeline.step(pipeline.job('release'), 'Publish channel feed for Sparkle');
+// The release job calls the shared publication action with the plan's channel,
+// and the action's feed step publishes exactly that input (c05264e217).
+const releaseJob = pipeline.job('release');
+const feedPublishStep = pipeline.step(releaseJob, 'Publish channel feed for Sparkle');
 if (
-	!/^\s+ERGOPTI_CHANNEL:\s*\$\{\{\s*needs\.publication-plan\.outputs\.channel\s*\}\}\s*$/m.test(
-		feedPublishStep
-	)
+	!/^\s+ERGOPTI_CHANNEL:\s*\$\{\{\s*inputs\.channel\s*\}\}\s*$/m.test(feedPublishStep) ||
+	!/^\s+channel:\s*\$\{\{\s*needs\.publication-plan\.outputs\.channel\s*\}\}\s*$/m.test(releaseJob)
 ) {
 	errors.push('the published feed must be the channel the plan resolved');
 }

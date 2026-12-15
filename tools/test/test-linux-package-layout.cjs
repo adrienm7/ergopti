@@ -29,6 +29,9 @@
 const fs = require('fs');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+// The shared build and publication actions the Linux lane and the release call.
+const ACTION = (name) => `${repoPaths.rel('github')}/actions/${name}/action.yml`;
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -775,9 +778,11 @@ if (!rpmArchMatch) {
 		errors.push(`${RPM_BUILDER}: the spec's BuildArch must be $ARCH, the asset's architecture.`);
 	}
 	const RPM_ASSET = `Ergoptia-linux-${rpmArch}.rpm`;
+	// The Linux build and the release publication moved into shared actions
+	// (c05264e217): they stage, log, upload, check and list the asset now.
 	for (const [rel, minimum] of [
-		['.github/workflows/ci-linux.yml', 4],
-		['.github/workflows/ci-release.yml', 3]
+		[ACTION('build-linux'), 4],
+		[ACTION('publish-release'), 3]
 	]) {
 		const text = read(rel);
 		const count = text.split(RPM_ASSET).length - 1;
@@ -805,6 +810,8 @@ const INSTALLED_FILE = /lib\/ergopti\/([A-Za-z0-9_./-]+\.(?:lua|json))/g;
 const PATH_NAMERS = [
 	'.github/workflows/ci-linux.yml',
 	'.github/workflows/ci-release.yml',
+	ACTION('build-linux'),
+	ACTION('publish-release'),
 	'tools/build/build-linux-flatpak.sh',
 	'tools/build/build-linux-deb.sh',
 	'tools/build/build-linux-rpm.sh',

@@ -45,7 +45,18 @@ const BUILD_SCRIPT = require(
 	fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8')
 );
 // Release (tag, feed, cask and notes) runs in ci-release.yml.
-const WORKFLOW = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci-release.yml'), 'utf8');
+// The release publishes through the shared publication action (c05264e217),
+// which renders the cask and writes the release notes.
+const WORKFLOW = fs.readFileSync(
+	path.join(
+		ROOT,
+		require('../lib/repo-paths.cjs').rel('github'),
+		'actions',
+		'publish-release',
+		'action.yml'
+	),
+	'utf8'
+);
 const MACOS_README = fs.readFileSync(
 	path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'README.md'),
 	'utf8'
@@ -192,7 +203,7 @@ check(
 		const tap = WORKFLOW.match(
 			/TAP_REPOSITORY: \$\{\{ github\.repository_owner \}\}\/(homebrew-[a-z-]+)/
 		);
-		assert.ok(tap, 'ci-release.yml names no tap repository');
+		assert.ok(tap, 'the publication action names no tap repository');
 		const owner = Cask.SOURCE_REPOSITORY.split('/')[0];
 		const shortTap = `${owner}/${tap[1].replace(/^homebrew-/, '')}`;
 		assert.ok(
