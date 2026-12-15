@@ -194,7 +194,7 @@ final class PermissionDragPanelController {
 		self.parent = parent
 		let size = PermissionDragPanel.panelSize
 		panel = NSPanel(contentRect: NSRect(origin: .zero, size: size),
-			styleMask: [.nonactivatingPanel, .titled, .closable, .fullSizeContentView, .utilityWindow],
+			styleMask: [.nonactivatingPanel, .titled, .closable, .fullSizeContentView],
 			backing: .buffered, defer: false)
 		panel.titlebarAppearsTransparent = true
 		panel.titleVisibility = .hidden

@@ -147,6 +147,13 @@ const ALLOWLIST = [
 			'never activates the app (focus is unavailable while untrusted) and closes itself on grant'
 	},
 	{
+		file: 'macos/launcher/Sources/ErgoptiPlus/PermissionDragPanel.swift',
+		kinds: { 'mac.level': 1 },
+		reason:
+			'permissions drag panel: a non-activating panel beside System Settings holding the app icon ' +
+			'to drag into a privacy list; it never takes focus and exits with the assistant'
+	},
+	{
 		file: 'macos/shortcuts/engine/actions/system_mouse.lua',
 		kinds: { 'mac.level': 1 },
 		reason: 'mouse spotlight: a transient locator overlay dismissed on mouse move'
