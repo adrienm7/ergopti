@@ -659,7 +659,7 @@ Account and tester actions (maintainer, from the PC):
 
 ## Layout matrix: features still to add (code work)
 
-The Windows layout matrix (`static/ergopti_plus/windows/tests/unit/layout_matrix/`, maintainer decision of
+The Windows layout matrix (`windows/tests/unit/layout_matrix/`, maintainer decision of
 2026-12-14) covers AltGr tap-holds, the Left-Ctrl tap-hold, a layer hold, the navigation layer, TextPressKey
 modifiers, accented-key shortcuts, CapsWord, text sending, dead keys, hotstrings (plain, dead-key and AltGr-typed
 triggers) and the magic repeat key on every class. Still to add, each blocked by a module the suite does not load:

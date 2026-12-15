@@ -23,14 +23,10 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
+const repoPaths = require('#paths');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CLASSES = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
+const CLASSES = repoPaths.abs(
+	'ergoptia.shared',
 	'tests',
 	'fixtures',
 	'layout_matrix',

@@ -389,7 +389,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 ## Layout matrix plan (code work)
 
 Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their XKB
-names are in `static/ergopti_plus/_shared/tests/fixtures/layout_matrix/os_layout_classes.json` (fr, us, us intl, de,
+names are in `_shared/tests/fixtures/layout_matrix/os_layout_classes.json` (fr, us, us intl, de,
 fr bepo, ergopti; ISO_Level3_Shift on right Alt except on us, where it is Alt_R). The evdev engine reads key codes
 below XKB and holds alt_gr as KEY_RIGHTALT, so no fake LCtrl exists; the layout class decides what the output keysyms
 type. Done: `tests/unit/keyboard/tap_hold/test_engine_layout_matrix.lua` reads the class list and, per Linux class,

@@ -23,12 +23,13 @@ if ($env:GITHUB_ACTIONS -cne "true" -or -not $env:RUNNER_TEMP -or -not $env:GITH
 	throw "The Ergopti layout install writes System32 and HKLM: it only runs on an ephemeral GitHub Actions runner."
 }
 
-$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$SpecPath = Join-Path $RepoRoot "static\ergopti_plus\_shared\layouts\data\windows_system_layout.json"
-$VendorDirectory = Join-Path $RepoRoot "static\ergopti_plus\windows\vendor\keyboard_layout"
+Import-Module (Join-Path $PSScriptRoot "..\lib\RepoPaths.psm1") -Force
+$SpecPath = Get-RepoPath -Id "ergoptia.shared" -Child "layouts", "data", "windows_system_layout.json"
+$VendorDirectory = Get-RepoPath -Id "ergoptia.windows" -Child "vendor", "keyboard_layout"
+$BuildScript = Get-RepoPath -Id "tools.build" -Child "build_windows_keyboard_layout.ps1"
 $ResultPath = Join-Path $env:RUNNER_TEMP "ergopti-altgr-layout-install.json"
 
-& (Join-Path $RepoRoot "tools\build\build_windows_keyboard_layout.ps1")
+& $BuildScript
 if (-not $?) { throw "The Ergopti layout DLL build failed." }
 
 Remove-Item -LiteralPath $ResultPath -Force -ErrorAction Ignore
