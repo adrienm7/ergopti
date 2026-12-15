@@ -76,6 +76,9 @@ if ci then
 	ci_release_path = release_request_path(Updater.release_api_url())
 	assert(ci_release_path ~= nil, "CI updater release owner is invalid")
 end
+-- Every release-list page the checks received, for the rename-window proof.
+-- Matched by its path shape: the release owner is read once, for CI only.
+local list_bodies = {}
 
 --- Bounds independently redacted response text without cutting a UTF-8 character.
 --- Request headers and URLs are never collected by this observational probe.
@@ -144,6 +147,10 @@ Updater._http_client.get = function(url, headers, options, callback)
 		sent_options.etag_affinity = nil
 	end
 	return transport_get(url, sent_headers, sent_options, function(result, ...)
+		if release_request_path(url) ~= nil and type(result) == "table"
+			and result.ok == true and type(result.body) == "string" then
+			list_bodies[#list_bodies + 1] = result.body
+		end
 		local captured = pcall(observe_response, result)
 		if not captured then io.stderr:write("HTTP refusal evidence could not be captured.\n") end
 		return callback(result, ...)
@@ -193,6 +200,61 @@ if type(first.outcome) == "table" and first.outcome.reason_key
 	expect(false, "the newest release " .. tostring(first.outcome.latest) .. " carries the Linux bundle without "
 		.. "its checksum: refused with no_asset")
 	finish(1)
+end
+--- Proves the rename window, or returns its refusal reason. The application
+--- was renamed on 2026-12-15: this build fetches its Linux bundle
+--- under the product manifest's current tarball stem, while every published
+--- release up to 1.1.x carries it under a former stem only. Until the first
+--- release carrying the current name is published, no release of the channel
+--- is Linux's to offer under this build's name, so the check rightly finds
+--- none. The proof needs the exact list the check read: no release visible in
+--- the channel carries this build's Linux artifact, and at least one carries
+--- the same bundle under another stem.
+--- @return boolean proved
+--- @return string detail
+local function rename_window_proof()
+	local stem = require("core.text.engine.repo_paths").products["app.tarball_stem"]
+	local bundle = Updater.LINUX_ASSET_NAME
+	if type(stem) ~= "string" or bundle:sub(1, #stem) ~= stem then
+		return false, "the Linux bundle " .. tostring(bundle) .. " is not named after the product stem"
+	end
+	local suffix = bundle:sub(#stem + 1)
+	if #list_bodies == 0 then return false, "no release list was received" end
+	local Parser = require("updater.engine.release_parser")
+	local channel = Updater.get_channel()
+	local former = nil
+	for _, body in ipairs(list_bodies) do
+		for _, chunk in ipairs(Parser.split_releases_array(body)) do
+			local tag = Parser.parse_tag(chunk)
+			if Updater.CHANNELS.visible_in(channel, tag) then
+				if Updater._release_carries_linux(chunk) then
+					return false, tag .. " carries " .. bundle .. " yet was not offered"
+				end
+				local release = Json.decode(chunk)
+				for _, asset in ipairs(type(release) == "table" and type(release.assets) == "table"
+					and release.assets or {}) do
+					local name = type(asset) == "table" and asset.name or nil
+					if former == nil and type(name) == "string" and name ~= bundle
+						and #name > #suffix and name:sub(-#suffix) == suffix then
+						former = tag .. " (" .. name .. ")"
+					end
+				end
+			end
+		end
+	end
+	if former == nil then return false, "no release of channel '" .. channel .. "' carries a Linux bundle" end
+	return true, former
+end
+
+if not first.available and first.tag == nil and first.err == nil then
+	local proved, detail = rename_window_proof()
+	if proved then
+		expect(true, "no release carries " .. Updater.LINUX_ASSET_NAME .. " yet; the newest Linux bundle is "
+			.. detail .. " under the former name")
+		print("  (the install proof waits for the first release published under the current name)")
+		finish(#failures == 0 and 3 or 1)
+	end
+	print("  rename window not proved: " .. detail)
 end
 if not expect(first.available and first.tag ~= nil, "the newest release is found") then finish(1) end
 local second = check()

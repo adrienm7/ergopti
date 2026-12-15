@@ -1171,7 +1171,7 @@ exit "$UPDATER_TEST_STATUS"
 	for (const fixture of [
 		{ phase: 'updater', status: 1, child: 7 },
 		{ phase: 'complete', status: 0, child: 0 },
-		// The newest release predates the structure move: its refusal proved.
+		// The newest release predates the structure move or the rename: proved.
 		{ phase: 'transition', status: 0, child: 3 },
 		// The retired no_asset phase (exit 4) is a failure now: a release for
 		// another OS only is skipped, never refused.

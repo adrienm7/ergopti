@@ -10,8 +10,10 @@
 #
 # Needs network access to GitHub, luajit, lua-luv, tar, sha256sum and curl.
 # Run from anywhere. Exit 0 = updated and restarted, or, while the newest
-# release predates the structure move, its designed refusal proved
-# (phase=transition); 1 = a failure; 2 = no environment. A newer release that
+# release predates the structure move, its designed refusal proved, or, while
+# no release carries the Linux bundle under the current product name, that
+# rename window proved from the release list (phase=transition); 1 = a
+# failure; 2 = no environment. A newer release that
 # carries no Linux bundle is skipped by the updater, which installs the newest
 # one that does.
 
@@ -103,7 +105,7 @@ wait "${STDOUT_PID}" || echo "Updater stdout evidence could not be copied." >&2
 wait "${STDERR_PID}" || echo "Updater stderr evidence could not be copied." >&2
 if [ "${STATUS}" -eq 3 ]; then
 	PHASE=transition
-	echo "  ok   the newest release predates the structure move: its refusal is proved, not an install"
+	echo "  ok   the newest release predates this build (structure move or rename): proved, not installed"
 	exit 0
 fi
 [ "${STATUS}" -eq 0 ] || exit 1
