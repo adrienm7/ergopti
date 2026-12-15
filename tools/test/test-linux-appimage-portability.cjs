@@ -455,8 +455,8 @@ assert.ok(
 	'the smoke clicks the icon as the catalogue does'
 );
 assert.ok(
-	container.includes('/"Ergopti\\+": \\(/') && container.includes('Map State: IsViewable'),
-	'the no-keyboard status window the catalogue screenshots is on screen'
+	container.includes('Map State: IsViewable'),
+	'the no-keyboard status window the catalogue screenshots is on screen (its title match runs below)'
 );
 assert.ok(
 	/for button in 1 3; do\n\t\txdotool mousemove [^\n]* click "\$button"\n\t\tif ! wait_for_menu_popups 1; then/.test(
@@ -1540,5 +1540,33 @@ if (process.platform === 'linux') {
 	}
 }
 passed++;
+
+// The catalogue checks find the status window by the application's display
+// name: a literal title went stale at the rename and the oldest-LTS smoke then
+// saw no window. Run each script's own match on a window list titled with the
+// manifest's name, under the variable each script binds it to.
+{
+	const { spawnSync } = require('node:child_process');
+	const display = require('#products').name('app', 'display');
+	const { rel } = require('#paths');
+	const identifiers = read(
+		require('../lib/paths.cjs').sharedRel('core', 'text', 'data', 'identifiers.sh')
+	);
+	assert.match(identifiers, new RegExp(`^ERGOPTI_APP_DISPLAY_NAME="${display}"$`, 'm'));
+	const windows = `  0x1 (has no name): ()\n     0x2a00003 "${display}": ("luajit" "Luajit")  400x200+0+0\n`;
+	for (const [script, variable] of [
+		[rel('tools.build', 'appimage-oldest-lts.sh'), 'ERGOPTI_APP_DISPLAY_NAME'],
+		[rel('tools.build', 'appimage-distro-check.sh'), 'STATUS_TITLE']
+	]) {
+		const match = /status_window="\$\(xwininfo [^|]*\|\s*(awk [^\n]*?)\)"/.exec(read(script));
+		assert.ok(match, `${script} still finds the status window with awk`);
+		const found = spawnSync('sh', ['-c', `printf '%s' "$WINDOWS" | ${match[1]}`], {
+			encoding: 'utf8',
+			env: { ...process.env, WINDOWS: windows, [variable]: display }
+		});
+		assert.equal(found.stdout.trim(), '0x2a00003', `${script} finds the window titled ${display}`);
+	}
+	passed++;
+}
 
 console.log(`Linux AppImage portability: ${passed} checks passed.`);

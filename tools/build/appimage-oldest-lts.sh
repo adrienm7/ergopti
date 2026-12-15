@@ -251,7 +251,9 @@ xembed_smoke() {
 	# keyboard the app opens its status window, a direct child of the root here
 	# since no window manager runs.
 	local status_window
-	status_window="$(xwininfo -root -children 2>/dev/null | awk '/"Ergopti\+": \(/ { print $1; exit }')"
+	# The window is titled with the application's display name.
+	status_window="$(xwininfo -root -children 2>/dev/null |
+		awk -v title="\"$ERGOPTI_APP_DISPLAY_NAME\": (" 'index($0, title) { print $1; exit }')"
 	if [ -z "$status_window" ] || ! xwininfo -id "$status_window" | grep -q 'Map State: IsViewable'; then
 		kill "$app" 2>/dev/null || true
 		echo "[ERR] No status window: the catalogue would screenshot the bare tray icon." >&2

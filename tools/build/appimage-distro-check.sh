@@ -16,13 +16,16 @@
 # state the AppImage catalogue also sees.
 #
 # Usage (from appimage-distro-sweep.sh only):
-#   sh appimage-distro-check.sh <AppImage> <glibc ceiling> <refusal exit status>
+#   sh appimage-distro-check.sh <AppImage> <glibc ceiling> <refusal exit status> <status window title>
 
 set -eu
 
 APPIMAGE="$1"
 CEILING="$2"
 REFUSAL_EXIT="$3"
+# The status window's title: the application's display name, which the caller
+# reads from the repository (this script runs alone inside each image).
+STATUS_TITLE="$4"
 LOG_DIR="$(mktemp -d)"
 
 fail() {
@@ -203,7 +206,8 @@ status_window=""
 for _ in $(seq 1 40); do
 	sleep 1
 	kill -0 "$app" 2> /dev/null || stop "The AppImage exited before its status window appeared."
-	status_window="$(xwininfo -root -tree 2> /dev/null | awk '/"Ergopti\+": \(/ { print $1; exit }')"
+	status_window="$(xwininfo -root -tree 2> /dev/null |
+		awk -v title="\"$STATUS_TITLE\": (" 'index($0, title) { print $1; exit }')"
 	[ -n "$status_window" ] && break
 done
 [ -n "$status_window" ] || stop "No status window within 40 s."
