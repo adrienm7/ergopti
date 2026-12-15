@@ -13,7 +13,7 @@ baselines that only shrink.
 | Consumer                 | Mechanism                                                                                                                                               |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Node tools, gates, build | `const { rel, abs, expand } = require('#paths')`; `require('#products').name('app', 'file_stem')`. `#paths` is a package.json subpath import.           |
-| Site (SvelteKit)         | `vite.config.js` reads `kit.files.src` and `kit.files.assets` from the manifest.                                                                        |
+| Site (SvelteKit) | `vite.config.js` reads `kit.files.src` from the manifest; `kit.files.assets` is `.site-static/`, which `tools/build/build-site-static.cjs` (predev, prebuild) assembles from the manifest's `public` map, so URLs survive a folder move. |
 | Python                   | `tools/lib/_generated/repo_paths.py` (`IDS`, `PRODUCTS`, `repo_root()`, `rel()`); `tools/lib/paths.py` derives from it.                                 |
 | Lua                      | `_shared/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                          |
 | AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                                 |

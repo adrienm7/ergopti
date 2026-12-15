@@ -51,6 +51,14 @@
 		"hotstrings_web": "{packages}/hotstrings-web",
 		"ergopti.linux": "{ergopti}/linux"
 	},
+	"public_tree": ".site-static",
+	"public": [
+		{
+			"url": "",
+			"from": "site_static",
+			"generated": ["version.json"]
+		}
+	],
 	"movable": [
 		"site",
 		"ergopti",

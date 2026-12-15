@@ -21,7 +21,9 @@ const config = {
 			// folder move (tools/maintainer/move-folder.cjs) needs no edit here.
 			files: {
 				src: repoPaths.rel('site'),
-				assets: repoPaths.rel('site_static')
+				// The public tree predev and prebuild assemble from the manifest's
+				// public map, so a folder move keeps every URL.
+				assets: repoPaths.manifest.public_tree
 			},
 			// Nothing on the site reads updated.current, so keep the SvelteKit 2
 			// behaviour of never polling _app/version.json.

@@ -1106,6 +1106,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-remote-mirrors.cjs"],
 			"repro": "npm run test:remote-mirrors"
+		},
+		{
+			"id": "site-public-map",
+			"ordinal": 788,
+			"name": "the site public map keeps every published URL through a folder move",
+			"cmd": "node",
+			"args": ["tools/test/test-site-public-map.cjs"],
+			"repro": "npm run test:site-public-map"
 		}
 	]
 }

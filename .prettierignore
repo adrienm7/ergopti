@@ -74,3 +74,6 @@ tools/test/fixtures/layout-formats/third-party/
 # rewrite the originals through the links) and out/ holds renders.
 /video/public
 /video/out
+
+# The site's public tree (manifest/paths.json public_tree), assembled at build.
+/.site-static/

@@ -16,10 +16,13 @@
  *    `git worktree remove` follows and empties.
  * 2. Tracked files only: build output, caches and untracked scratch files
  *    never reach the published site.
- * 3. Fail fast: two entries publishing the same URL, an unknown id or an
- *    entry with no file stop the build.
+ * 3. Fail fast: two entries publishing the same URL, an unknown id, an
+ *    entry with no file or a missing build-time file stop the build.
+ * 4. Build-time files: an entry's `generated` list names the untracked files a
+ *    build step writes into its folder first (the branch writer of predev and
+ *    prebuild writes version.json), copied when present and refused when absent.
  *
- * USAGE:  node tools/build/build-site-static.cjs   (run by predev and prebuild)
+ * USAGE:  npm run build (predev and prebuild run this file)
  * ==============================================================================
  */
 
@@ -31,8 +34,10 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 
-/** The generated public tree, ignored by Git. */
-const OUTPUT_REL = '.site-static';
+/** The generated public tree, ignored by Git (manifest/paths.json public_tree). */
+const OUTPUT_REL = repoPaths.manifest.public_tree;
+if (typeof OUTPUT_REL !== 'string' || !OUTPUT_REL.startsWith('.'))
+	throw new Error('manifest/paths.json public_tree must name a hidden, ignored folder.');
 
 /**
  * Every published file: its URL path and its tracked source.
@@ -63,6 +68,11 @@ function publicFiles(tracked, manifest = repoPaths.manifest) {
 			byUrl.set(url, file);
 			count++;
 		}
+		for (const name of entry.generated || []) {
+			const url = prefix + name;
+			if (byUrl.has(url)) throw new Error(`public: ${url} is both tracked and generated.`);
+			byUrl.set(url, `${from}/${name}`);
+		}
 		if (!count) throw new Error(`public: "${entry.from}" publishes no file.`);
 	}
 	return [...byUrl]
@@ -79,6 +89,8 @@ function main() {
 	for (const { url, source } of files) {
 		const target = path.join(out, url);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
+		if (!fs.existsSync(path.join(root, source)))
+			throw new Error(`build-site-static: ${source} is missing; run its build step first.`);
 		fs.copyFileSync(path.join(root, source), target);
 	}
 	console.log(`build-site-static: ${files.length} files in ${OUTPUT_REL}/`);
