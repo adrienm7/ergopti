@@ -138,15 +138,18 @@ function namedByNativeSource(name) {
 	}
 }
 
-/** The head of the newest successful CI run of a dev push, or null when there is none. */
+/**
+ * The head of the newest successful CI run of a dev push, or null when there is none.
+ * @param {string} repository owner/name.
+ * @param {(endpoint: string) => object} readApi Parsed GitHub API read (readGitHubApi).
+ * @returns {string|null}
+ */
 function lastGreenDevSha(repository, readApi) {
 	if (!REPOSITORY_PATTERN.test(repository)) throw new Error('Invalid repository: ' + repository);
-	const listing = JSON.parse(
-		readApi(
-			'/repos/' +
-				repository +
-				'/actions/workflows/ci.yml/runs?branch=dev&event=push&status=success&per_page=1'
-		)
+	const listing = readApi(
+		'/repos/' +
+			repository +
+			'/actions/workflows/ci.yml/runs?branch=dev&event=push&status=success&per_page=1'
 	);
 	if (!listing || !Array.isArray(listing.workflow_runs))
 		throw new Error('The CI run listing is malformed.');

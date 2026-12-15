@@ -423,7 +423,9 @@ assert.ok(!quotedRead.test('see `docs/field-reports` for the format'));
 assert.ok(!new RegExp(scope.quotedReadPattern('a.md')).test('"aXmd"'));
 checks++;
 // The baseline is the newest green dev push, read from the run listing.
-const listing = (runs) => () => JSON.stringify({ total_count: runs.length, workflow_runs: runs });
+// readGitHubApi returns the parsed listing; run 49433463014 failed its plan on a
+// string read (« "[object Object]" is not valid JSON »).
+const listing = (runs) => () => ({ total_count: runs.length, workflow_runs: runs });
 assert.equal(
 	scope.lastGreenDevSha('adrienm7/ergopti', listing([{ head_sha: 'c'.repeat(40) }])),
 	'c'.repeat(40)
@@ -431,7 +433,8 @@ assert.equal(
 assert.equal(scope.lastGreenDevSha('adrienm7/ergopti', listing([])), null);
 checks++;
 refuses(() => scope.lastGreenDevSha('adrienm7/ergopti', listing([{ head_sha: 'HEAD' }])));
-refuses(() => scope.lastGreenDevSha('adrienm7/ergopti', () => '{}'));
+refuses(() => scope.lastGreenDevSha('adrienm7/ergopti', () => ({})));
+refuses(() => scope.lastGreenDevSha('adrienm7/ergopti', () => '{"workflow_runs":[]}'));
 refuses(() => scope.lastGreenDevSha('../foreign', listing([])));
 // A run that is not a non-publishing dev push keeps its selected lanes, without reading the API.
 const lines = [];
