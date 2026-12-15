@@ -212,6 +212,8 @@ const LANE_JOB_NAMES = Object.freeze({
 	// The accessibility scan's shards of the received site (Install and launch).
 	'common-site-a11y': ['install', null],
 	'common-testbuild': ['install', null],
+	// One job judges every accessibility shard of both targets, once.
+	'common-site-judge': ['install', 'Site accessibility judge'],
 	'common-verdict': ['verdict', 'All mandatory results'],
 	'test-ahk': ['unit', null],
 	'integration-ahk': ['integration', null],
@@ -1464,7 +1466,7 @@ for (const [key, value] of planOutputs) {
 	if (!owner) {
 		errors.push(`${ROOT} output ${key} reads step '${source[1]}', which ${ROOT} does not have`);
 	} else if (
-		!(source[1] === 'lanes' && ['lane_windows', 'lane_macos', 'lane_linux'].includes(key)) &&
+		!(source[1] === 'scope' && ['lane_windows', 'lane_macos', 'lane_linux'].includes(key)) &&
 		!(
 			source[1] === 'qualification' &&
 			key === 'native_qualification_profile' &&
@@ -1713,7 +1715,7 @@ function lotTransport(source, rel) {
 								'node tools/ci/site-matrix.cjs admit'
 							],
 							[
-								'common-site-a11y',
+								'common-build',
 								'common-testbuild',
 								'site-plan',
 								'site_matrix',
@@ -2018,10 +2020,11 @@ function rootProblems(files) {
 		DEEPEN_STEP,
 		...PLAN_STEPS,
 		'Select the proposed one-candidate native qualification',
+		'Leave the native lanes out of a docs or site dev push',
 		'Persist the exact validated publication plan',
 		'Retain the plan for failed-job reruns'
 	];
-	const qualifier = after.at(-3);
+	const qualifier = after.at(-4);
 	if (
 		pipeline.stepField(qualifier?.body ?? '', 'run') !==
 		'node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"'
@@ -2078,9 +2081,9 @@ function rootProblems(files) {
 		channel: 'meta',
 		linux_bundle: 'contract',
 		native_qualification_profile: 'qualification',
-		lane_windows: 'lanes',
-		lane_macos: 'lanes',
-		lane_linux: 'lanes'
+		lane_windows: 'scope',
+		lane_macos: 'scope',
+		lane_linux: 'scope'
 	}))
 		if (
 			bound.env['CI_PLAN_' + key.toUpperCase()] !==
@@ -2414,12 +2417,12 @@ function commonVerdictProblems(source) {
 		const job = YAML.parse(source, { uniqueKeys: true }).jobs['common-verdict'];
 		assert.deepEqual(job, {
 			name: 'Verdict (All mandatory results)',
-			needs: ['common-testbuild'],
+			needs: ['common-site-judge'],
 			if: 'always()',
 			'runs-on': 'ubuntu-latest',
 			permissions: { contents: 'read', actions: 'read' },
 			env: {
-				SITE_PREDECESSOR_RESULT: '${{ needs.common-testbuild.result }}',
+				SITE_PREDECESSOR_RESULT: '${{ needs.common-site-judge.result }}',
 				GH_TOKEN: '${{ github.token }}'
 			},
 			steps: [
@@ -2487,12 +2490,14 @@ function commonSiteProblems(source) {
 		};
 		const build = doc.jobs['common-build'],
 			scan = doc.jobs['common-site-a11y'],
-			test = doc.jobs['common-testbuild'];
+			test = doc.jobs['common-testbuild'],
+			judge = doc.jobs['common-site-judge'];
 		same(build.needs, ['common-e2e', 'common-e2e-studio'], 'Build after both shared UI E2E jobs');
 		for (const [job, previous, name, timeout] of [
 			[build, 'common-e2e', 'Build', 60],
 			[scan, 'common-build', 'Install and launch', 55],
-			[test, 'common-site-a11y', 'Install and launch', 55]
+			// The browser tests run beside the accessibility shards.
+			[test, 'common-build', 'Install and launch', 55]
 		]) {
 			if (job !== build) same(job.needs, [previous], 'adjacent production stage');
 			same(job.name, name, 'actual API stage name');
@@ -2541,13 +2546,8 @@ function commonSiteProblems(source) {
 							site_metadata: '${{ steps.site-plan.outputs.metadata }}',
 							site_a11y_matrix: '${{ steps.site-plan.outputs.a11y_matrix }}'
 						}
-					: job === scan
-						? {
-								site_matrix: '${{ steps.site-plan.outputs.matrix }}',
-								site_metadata: '${{ steps.site-plan.outputs.metadata }}'
-							}
-						: undefined,
-				'whole map forwarding only from Build and the accessibility shards'
+					: undefined,
+				'whole map forwarding only from Build'
 			);
 			same(
 				job.steps[3],
@@ -2636,7 +2636,7 @@ function commonSiteProblems(source) {
 			},
 			'retain each shard result'
 		);
-		same(test.steps.length, 9, 'closed production receiving steps');
+		same(test.steps.length, 8, 'closed production receiving steps');
 		same(
 			test.steps[4],
 			{
@@ -2658,26 +2658,13 @@ function commonSiteProblems(source) {
 			},
 			'receive the actual target build'
 		);
-		same(
-			test.steps[6],
-			{
-				name: 'Receive every accessibility shard',
-				uses: 'actions/download-artifact@v4',
-				with: {
-					pattern: 'common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-*',
-					path: '${{ runner.temp }}/site-a11y',
-					'merge-multiple': true
-				}
-			},
-			'receive every shard of the target'
-		);
 		command(
 			test,
 			'Test received production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nnode tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y" "$BASE_PATH"\nnode tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n'
+			'set -euo pipefail\nnode tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n'
 		);
 		same(
-			test.steps[8],
+			test.steps[7],
 			{
 				name: 'Retain production browser proof',
 				uses: 'actions/upload-artifact@v4',
@@ -2689,6 +2676,45 @@ function commonSiteProblems(source) {
 				}
 			},
 			'retain actual production proof'
+		);
+		// One judge of every shard of both targets, after the shards and the
+		// browser tests; the deployment admission requires its success.
+		same(
+			judge,
+			{
+				name: 'Install and launch (Site accessibility judge)',
+				needs: ['common-site-a11y', 'common-testbuild'],
+				'runs-on': 'ubuntu-latest',
+				'timeout-minutes': 15,
+				steps: [
+					{ uses: 'actions/checkout@v4' },
+					{
+						uses: 'actions/setup-node@v4',
+						with: { 'node-version-file': '.node-version', cache: 'npm' }
+					},
+					{ run: 'npm ci' },
+					...['main', 'dev'].map((target) => ({
+						name:
+							'Receive every ' +
+							(target === 'main' ? 'stable' : 'development') +
+							' site accessibility shard',
+						uses: 'actions/download-artifact@v4',
+						with: {
+							pattern: 'common-site-a11y-' + target + '-*',
+							path: '${{ runner.temp }}/site-a11y/' + target,
+							'merge-multiple': true
+						}
+					})),
+					{
+						name: 'Judge every accessibility shard of both sites',
+						run:
+							'set -euo pipefail\n' +
+							'node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" \'\'\n' +
+							'node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev\n'
+					}
+				]
+			},
+			'one exact judge of every accessibility shard'
 		);
 	} catch (error) {
 		errors.push(error.message);
@@ -3019,20 +3045,40 @@ const SITE_BUILD_REFUSALS = [
 		'    needs: [common-e2e, common-e2e-studio]\n',
 		'    needs: [common-e2e]\n'
 	],
-	['crossed accessibility dependency', '    needs: [common-build]\n', '    needs: [common-e2e]\n'],
 	[
-		'crossed Testbuild dependency',
-		'    needs: [common-site-a11y]\n',
-		'    needs: [common-build]\n'
+		'crossed accessibility dependency',
+		"  common-site-a11y:\n    name: 'Install and launch'\n    needs: [common-build]\n",
+		"  common-site-a11y:\n    name: 'Install and launch'\n    needs: [common-e2e]\n"
+	],
+	[
+		'Testbuild after the accessibility shards again',
+		"  common-testbuild:\n    name: 'Install and launch'\n    needs: [common-build]\n",
+		"  common-testbuild:\n    name: 'Install and launch'\n    needs: [common-site-a11y]\n"
+	],
+	['missing accessibility judge', '  common-site-judge:\n', '  foreign-judge:\n'],
+	[
+		'judge before the browser tests',
+		'    needs: [common-site-a11y, common-testbuild]\n',
+		'    needs: [common-site-a11y]\n'
+	],
+	[
+		'skipped accessibility judge',
+		'      - name: Judge every accessibility shard of both sites\n',
+		'      - name: Judge every accessibility shard of both sites\n        if: false\n'
 	],
 	[
 		'unjudged accessibility shards',
-		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y" "$BASE_PATH"\n',
-		'site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --only=/\n'
+		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" \'\'\n',
+		'site-accessibility.playwright.cjs "$RUNNER_TEMP/site-a11y/main" \'\' --only=/\n'
+	],
+	[
+		'development shards judged as the stable site',
+		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev\n',
+		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" \'\'\n'
 	],
 	[
 		'foreign accessibility shards',
-		'          pattern: common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-*\n',
+		'          pattern: common-site-a11y-main-*\n',
 		'          pattern: common-site-a11y-*\n'
 	],
 	[
@@ -3078,8 +3124,8 @@ const SITE_BUILD_REFUSALS = [
 	],
 	[
 		'wrong downloaded target',
-		'          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}\n          path: ${{ runner.temp }}/received-site\n\n      - name: Receive every',
-		'          name: common-site-build-main\n          path: ${{ runner.temp }}/received-site\n\n      - name: Receive every'
+		'          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}\n          path: ${{ runner.temp }}/received-site\n\n      - name: Test received',
+		'          name: common-site-build-main\n          path: ${{ runner.temp }}/received-site\n\n      - name: Test received'
 	],
 	[
 		'missing browser proof',
@@ -3237,13 +3283,14 @@ function commonProblems(files) {
 		problems.push('Common caller must forward exactly the five canonical plan inputs');
 	const dependencies = {
 		'shared-validation': [],
-		'common-verdict': ['common-testbuild'],
+		'common-verdict': ['common-site-judge'],
 		'common-integration': ['shared-validation'],
 		'common-e2e': ['common-integration'],
 		'common-e2e-studio': ['common-integration'],
 		'common-build': ['common-e2e', 'common-e2e-studio'],
 		'common-site-a11y': ['common-build'],
-		'common-testbuild': ['common-site-a11y']
+		'common-testbuild': ['common-build'],
+		'common-site-judge': ['common-site-a11y', 'common-testbuild']
 	};
 	if (
 		JSON.stringify(children.map((job) => job.id).sort()) !==
@@ -3469,10 +3516,14 @@ for (const [label, from, to] of [
 
 for (const [label, from, to] of [
 	['missing site Verdict', '  common-verdict:\n', '  missing-verdict:\n'],
-	['Verdict wrong predecessor', '    needs: [common-testbuild]\n', '    needs: [common-build]\n'],
+	[
+		'Verdict wrong predecessor',
+		'    needs: [common-site-judge]\n',
+		'    needs: [common-testbuild]\n'
+	],
 	[
 		'Verdict forged aggregate',
-		'      SITE_PREDECESSOR_RESULT: ${{ needs.common-testbuild.result }}\n',
+		'      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n',
 		'      SITE_PREDECESSOR_RESULT: success\n'
 	],
 	[
@@ -4411,6 +4462,8 @@ function permissionProblems(files) {
 	const problems = [];
 	const evidenceReaders = new Set([
 		`${ENTRY}:core`,
+		// The path scope reads the last green dev run from the CI run listing.
+		`${ENTRY}:validate`,
 		`${COMMON_BOX}:common-e2e`,
 		`${COMMON_BOX}:common-verdict`,
 		`${ENTRY}:macos`,
@@ -4612,7 +4665,6 @@ for (const [rel, id] of [
 		mustCatch(id + ' ' + label, rel, body, body.replace(grant, replacement), permissionProblems);
 }
 for (const [rel, id] of [
-	[ENTRY, 'validate'],
 	[ENTRY, 'prepare-common'],
 	[ENTRY, 'windows'],
 	[ENTRY, 'macos'],
@@ -5847,7 +5899,7 @@ function assertLotTransportControls() {
 		[COMMON_BOX, null, 'common-integration', 'integration_matrix', 'metadata'],
 		[COMMON_BOX, 'common-e2e', 'common-build', 'site_matrix', 'site_metadata'],
 		[COMMON_BOX, 'common-build', 'common-site-a11y', 'site_a11y_matrix', 'site_metadata'],
-		[COMMON_BOX, 'common-site-a11y', 'common-testbuild', 'site_matrix', 'site_metadata'],
+		[COMMON_BOX, 'common-build', 'common-testbuild', 'site_matrix', 'site_metadata'],
 		[MACOS_BOX, 'integration-hs', 'e2e-hs', 'e2e_matrix', 'e2e_metadata'],
 		[MACOS_BOX, 'package-macos', 'launch', 'testbuild_matrix', 'testbuild_metadata'],
 		[LINUX_BOX, 'package-linux', 'install-linux', 'install_matrix', 'install_metadata']
@@ -6279,6 +6331,34 @@ for (const [ref, event_name, expected] of [
 }
 if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === false) {
 	errors.push('the original unconditional cancellation must fail the dev-release control');
+}
+
+// The VoiceOver walk holds one of the account's five macOS runners for most of
+// an hour: it walks main's candidates and manual runs, never a dev push, while
+// NVDA and Orca walk every push.
+{
+	const readers = YAML.parse(
+		fs.readFileSync(path.join(__dirname, '../../.github/workflows/accessibility.yml'), 'utf8'),
+		{ uniqueKeys: true }
+	).jobs;
+	const MAIN_ONLY =
+		"github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch'";
+	if (readers.voiceover?.if !== MAIN_ONLY)
+		errors.push('the VoiceOver walk must run on main, pull requests to main and manual runs only');
+	for (const id of ['dry', 'nvda', 'orca'])
+		if (!readers[id] || readers[id].if !== undefined)
+			errors.push(`the ${id} screen reader walk must run on every push`);
+	const voiceOverRuns = (github) =>
+		require('node:vm').runInNewContext(readers.voiceover.if, { github }, { timeout: 100 });
+	for (const [github, expected] of [
+		[{ ref: 'refs/heads/main', base_ref: '', event_name: 'push' }, true],
+		[{ ref: 'refs/pull/7/merge', base_ref: 'main', event_name: 'pull_request' }, true],
+		[{ ref: 'refs/heads/dev', base_ref: '', event_name: 'workflow_dispatch' }, true],
+		[{ ref: 'refs/heads/dev', base_ref: '', event_name: 'push' }, false],
+		[{ ref: 'refs/pull/8/merge', base_ref: 'dev', event_name: 'pull_request' }, false]
+	])
+		if (voiceOverRuns(github) !== expected)
+			errors.push(`the VoiceOver walk condition is wrong for ${github.event_name} ${github.ref}`);
 }
 
 /** Requires real reporter subprocess regressions on each native host before product units. */
@@ -6848,10 +6928,35 @@ function manualLaneProblems(files) {
 			'selection must run after the checked-out Node setup and before the existing checks'
 		);
 	}
+	// The path scope narrows the manual selection of a docs or site dev push,
+	// once the release plan is known, and owns the forwarded lanes.
+	const scopes = steps.filter((step) => pipeline.stepField(step.body, 'id') === 'scope');
+	const scopeEnv = [
+		'GH_TOKEN: ${{ github.token }}',
+		'CI_EVENT: ${{ github.event_name }}',
+		'CI_REF: ${{ github.ref }}',
+		'CI_RELEASE: ${{ steps.meta.outputs.release }}',
+		...['windows', 'macos', 'linux'].map(
+			(os) => `CI_LANE_${os.toUpperCase()}: \${{ steps.lanes.outputs.lane_${os} }}`
+		)
+	].join(' ');
+	const scopeAt = steps.findIndex((step) => pipeline.stepField(step.body, 'id') === 'scope');
+	const metaAt = steps.findIndex((step) => pipeline.stepField(step.body, 'id') === 'meta');
+	if (
+		scopes.length !== 1 ||
+		pipeline.stepField(scopes[0].body, 'run') !==
+			'node tools/ci/ci-path-scope.cjs >> "$GITHUB_OUTPUT"' ||
+		pipeline.stepField(scopes[0].body, 'env') !== scopeEnv ||
+		pipeline.stepField(scopes[0].body, 'if') !== null ||
+		!(metaAt >= 0 && scopeAt > metaAt)
+	)
+		problems.push(
+			'the plan must narrow the selection through the path scope after the release plan'
+		);
 	for (const os of ['windows', 'macos', 'linux']) {
 		if (
 			!root ||
-			!root.body.includes('      lane_' + os + ': ${{ steps.lanes.outputs.lane_' + os + ' }}\n')
+			!root.body.includes('      lane_' + os + ': ${{ steps.scope.outputs.lane_' + os + ' }}\n')
 		) {
 			problems.push(`the plan must forward the actual ${os} selection output`);
 		}
@@ -6894,6 +6999,12 @@ for (const [from, to] of [
 	['        default: all\n', '        default: linux\n'],
 	['          - windows+linux\n', '          - windows+macos+linux\n'],
 	['node tools/ci/manual-ci-lanes.cjs select', 'echo lane_windows=true'],
+	['node tools/ci/ci-path-scope.cjs >> "$GITHUB_OUTPUT"', 'echo lane_windows=false'],
+	['CI_RELEASE: ${{ steps.meta.outputs.release }}', "CI_RELEASE: 'false'"],
+	[
+		'      lane_linux: ${{ steps.scope.outputs.lane_linux }}\n',
+		'      lane_linux: ${{ steps.lanes.outputs.lane_linux }}\n'
+	],
 	['CI_EVENT: ${{ github.event_name }}', 'CI_EVENT: workflow_dispatch'],
 	['lane_results: ${{ toJSON(needs) }}', 'lane_results: {}'],
 	[`    if: ${MANUAL_VERDICT_IF}\n`, '    if: always()\n'],

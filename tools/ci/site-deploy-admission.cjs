@@ -192,10 +192,15 @@ const PRODUCER_CONCLUSIONS = Object.freeze({
 	main: Object.freeze(['success']),
 	dev: Object.freeze(['success', 'failure'])
 });
-/** The site tests every published run passed, beside the per-target Build and Install and launch rows. */
+/**
+ * The site tests every published run passed, beside the per-target Build and Install and launch
+ * rows. The accessibility judge runs apart from the browser tests that write each target's
+ * receipt, so its own success is required here.
+ */
 const SITE_TEST_JOBS = Object.freeze([
 	'Common / E2E tests (Shared UI rendering)',
-	'Common / E2E tests (Studio layout editor)'
+	'Common / E2E tests (Studio layout editor)',
+	'Common / Install and launch (Site accessibility judge)'
 ]);
 
 /**

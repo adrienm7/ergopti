@@ -34,6 +34,20 @@ const CONTEXT = Object.freeze([
 	'selection'
 ]);
 
+/**
+ * Whether the plan left every native lane out of a dev push that publishes
+ * nothing (tools/ci/ci-path-scope.cjs); every other plan selects its lanes
+ * from the event and the manual choice alone.
+ */
+function nativeLanesLeftOut(c, p) {
+	return (
+		c.event === 'push' &&
+		c.ref === 'refs/heads/dev' &&
+		p.release === 'false' &&
+		['windows', 'macos', 'linux'].every((os) => p['lane_' + os] === 'false')
+	);
+}
+
 /** Requires a closed JSON object before trusting any of its fields. */
 function exactKeys(value, keys) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
@@ -95,7 +109,9 @@ function validate(record) {
 	assert.match(p.linux_bundle, /^[A-Za-z0-9._+-]+\.tar\.gz$/);
 	assert.match(p.native_qualification_profile, /^[A-Za-z0-9_.-]*$/);
 	const lanes = selectLanes(c.event, c.selection);
-	for (const [os, enabled] of Object.entries(lanes)) assert.equal(p[`lane_${os}`], String(enabled));
+	if (!nativeLanesLeftOut(c, p))
+		for (const [os, enabled] of Object.entries(lanes))
+			assert.equal(p[`lane_${os}`], String(enabled));
 	if (p.release === 'true') {
 		assert.equal(c.event, 'push');
 		assert.ok(['refs/heads/main', 'refs/heads/dev'].includes(c.ref));
@@ -149,8 +165,11 @@ function receive(record, env, jobs) {
 			validate: { result: 'success', outputs }
 		});
 	} else {
-		for (const job of Object.values(jobs))
-			assert.equal(job?.result, 'success', 'A publication lane did not succeed.');
+		const leftOut = nativeLanesLeftOut(record.context, record.plan);
+		for (const [name, job] of Object.entries(jobs))
+			if (leftOut && name !== 'core')
+				assert.equal(job?.result, 'skipped', 'A native lane the plan left out ran.');
+			else assert.equal(job?.result, 'success', 'A publication lane did not succeed.');
 	}
 	return record.plan;
 }

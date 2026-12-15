@@ -1,9 +1,10 @@
 # .github/workflows/accessibility.yml
 #
 # Real screen readers, one per desktop OS, read what a blind user reaches:
-# NVDA on Windows, VoiceOver on macOS, Orca on Linux, each driven by
-# Guidepup beside a headed browser (tools/test/screen-reader/run.cjs). Each
-# walks the Studio pages, every WebView window of Ergopti+ (fake host and
+# NVDA on Windows, VoiceOver on macOS (main and manual runs), Orca on Linux,
+# each driven by Guidepup beside a headed browser
+# (tools/test/screen-reader/run.cjs). Each walks the Studio pages, every
+# WebView window of Ergopti+ (fake host and
 # fixture data) and every page of the built site, and asserts what the
 # reader said: headings with their level, landmarks with their name, the
 # first Tab stops with their name, role and state, and each live region a
@@ -154,6 +155,12 @@ jobs:
   voiceover:
     name: 'VoiceOver (macOS)'
     needs: [dry]
+    # The account runs 5 macOS jobs at once, and this walk held one for 43 to
+    # 50 minutes of every dev push while CI's macOS E2E and Install and launch
+    # cells queued up to 10 minutes for a runner (docs/tooling/ci-timing.md).
+    # It walks every stable release candidate: pushes and pull requests to main,
+    # and a manual run on any branch. NVDA and Orca still walk every dev push.
+    if: github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     # VoiceOver is heard by polling its last phrase over AppleScript: its walk
     # of the 45 targets passed 85 minutes, and the 90 minute limit cut it.

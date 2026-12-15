@@ -495,8 +495,8 @@ jobs:
   # (planShards in tools/test/browser/site-accessibility.playwright.cjs): the
   # text replacements page, scanned with its tables unfolded, takes minutes per
   # language and scheme, and the whole scan in one job outlasted its 55
-  # minutes (run 49052405140). Each shard keeps its raw results; Install and
-  # launch requires every shard's and judges them together.
+  # minutes (run 49052405140). Each shard keeps its raw results; the
+  # accessibility judge requires every shard's and judges them together.
   common-site-a11y:
     name: 'Install and launch'
     needs: [common-build]
@@ -506,9 +506,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.common-build.outputs.site_a11y_matrix) }}
-    outputs:
-      site_matrix: ${{ steps.site-plan.outputs.matrix }}
-      site_metadata: ${{ steps.site-plan.outputs.metadata }}
     env:
       SITE_LOT: ${{ matrix.lot }}
       SITE_METADATA: ${{ needs.common-build.outputs.site_metadata }}
@@ -554,9 +551,11 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # The browser tests of the received site run beside the accessibility shards:
+  # after them, they ended the Common lane 11 minutes later (run 49261451964).
   common-testbuild:
     name: 'Install and launch'
-    needs: [common-site-a11y]
+    needs: [common-build]
     # Pinned: the locked Playwright (1.58.2) supports Ubuntu up to 24.04, and
     # ubuntu-latest moved to 26.04 (2026-11), where its browser install refuses
     # the host. Return to ubuntu-latest with the Playwright upgrade that supports
@@ -572,12 +571,12 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.common-site-a11y.outputs.site_matrix) }}
+      matrix: ${{ fromJSON(needs.common-build.outputs.site_matrix) }}
     env:
       SITE_LOT: ${{ matrix.lot }}
-      SITE_METADATA: ${{ needs.common-site-a11y.outputs.site_metadata }}
-      ERGOPTI_SITE_TARGET: ${{ fromJSON(needs.common-site-a11y.outputs.site_metadata)[matrix.lot].target }}
-      BASE_PATH: ${{ fromJSON(needs.common-site-a11y.outputs.site_metadata)[matrix.lot].base_path }}
+      SITE_METADATA: ${{ needs.common-build.outputs.site_metadata }}
+      ERGOPTI_SITE_TARGET: ${{ fromJSON(needs.common-build.outputs.site_metadata)[matrix.lot].target }}
+      BASE_PATH: ${{ fromJSON(needs.common-build.outputs.site_metadata)[matrix.lot].base_path }}
       ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
@@ -603,19 +602,11 @@ jobs:
           name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}
           path: ${{ runner.temp }}/received-site
 
-      - name: Receive every accessibility shard
-        uses: actions/download-artifact@v4
-        with:
-          pattern: common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-*
-          path: ${{ runner.temp }}/site-a11y
-          merge-multiple: true
-
       - name: Test received production site — ${{ matrix.lot }}
         run: |
           set -euo pipefail
           node tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"
           node tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
-          node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y" "$BASE_PATH"
           node tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
           mkdir "$RUNNER_TEMP/site-proof"
           cp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"
@@ -629,16 +620,55 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # Judges every accessibility shard of both targets together, once the shards
+  # and the browser tests have passed; the site deployment admission requires
+  # it beside each target's receipts. The judge reads the shards' raw results
+  # only, so it needs no browser.
+  common-site-judge:
+    name: 'Install and launch (Site accessibility judge)'
+    needs: [common-site-a11y, common-testbuild]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Receive every stable site accessibility shard
+        uses: actions/download-artifact@v4
+        with:
+          pattern: common-site-a11y-main-*
+          path: ${{ runner.temp }}/site-a11y/main
+          merge-multiple: true
+
+      - name: Receive every development site accessibility shard
+        uses: actions/download-artifact@v4
+        with:
+          pattern: common-site-a11y-dev-*
+          path: ${{ runner.temp }}/site-a11y/dev
+          merge-multiple: true
+
+      - name: Judge every accessibility shard of both sites
+        run: |
+          set -euo pipefail
+          node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" ''
+          node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev
+
   common-verdict:
     name: 'Verdict (All mandatory results)'
-    needs: [common-testbuild]
+    needs: [common-site-judge]
     if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     env:
-      SITE_PREDECESSOR_RESULT: ${{ needs.common-testbuild.result }}
+      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
