@@ -757,8 +757,13 @@ function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx, quick }) {
 	};
 	// Whether a fixed or sticky layer other than the target's own lies at a
 	// point: its shadow may darken text it does not cover (a banner, a bar).
+	// A point past the viewport's edge is read at that edge: elementFromPoint
+	// answers null there, which let a text along the bottom of a shot pass
+	// under the corner of a rotated fixed banner (the dev site's ribbon).
 	const overlayAt = (element, x, y) => {
-		for (let node = document.elementFromPoint(x, y); node; node = node.parentElement) {
+		const inX = Math.min(Math.max(x, 0), window.innerWidth - 1);
+		const inY = Math.min(Math.max(y, 0), window.innerHeight - 1);
+		for (let node = document.elementFromPoint(inX, inY); node; node = node.parentElement) {
 			const position = getComputedStyle(node).position;
 			if (position === 'fixed' || position === 'sticky') return !node.contains(element);
 		}
@@ -1758,10 +1763,15 @@ function pixelCheckPage() {
 		'header { position: sticky; top: 0; height: 60px; background: #000; }' +
 		'.faint { color: #5a6b7c; }' +
 		'.split { background: linear-gradient(90deg, transparent 75%, #ddd 75%); }' +
+		// A fixed bar along the bottom whose light glow reaches past the
+		// viewport's edge: a row cut by that edge must wait for a later shot,
+		// not be read against the glow (the dev site's ribbon, 2026-12-15).
+		'footer { position: fixed; bottom: 0; left: 0; right: 0; height: 2px; background: #fff; box-shadow: 0 0 6px 10px #fff; }' +
+		'main { padding-bottom: 40px; }' +
 		'</style></head><body><header>Pixel check</header><main><table><caption>Rows</caption>' +
 		'<tbody>' +
 		rows.join('') +
-		'</tbody></table></main></body></html>'
+		'</tbody></table></main><footer></footer></body></html>'
 	);
 }
 
