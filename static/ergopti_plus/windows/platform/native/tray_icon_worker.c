@@ -1,4 +1,4 @@
-// static/ergopti_plus/windows/platform/native/tray_icon_worker.c
+// platform/native/tray_icon_worker.c
 /**
  * @file tray_icon_worker.c
  * @brief Publishes one notification-area icon from a dedicated thread.

@@ -1,4 +1,4 @@
-// static/ergopti_plus/windows/platform/native/tray_icon_worker_test.c
+// platform/native/tray_icon_worker_test.c
 /**
  * @file tray_icon_worker_test.c
  * @brief The notification icon worker against a deliberately slow Explorer.

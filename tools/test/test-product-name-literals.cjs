@@ -13,7 +13,8 @@
  * shrink. The bare « Ergopti » is also the project brand and the layout's name,
  * so it is not counted; « Ergopti+ » still names both the app and the layout
  * variant, which rename phase 0b tells apart by hand.
- * Exempt: the manifests, generated outputs (tools/build/generators.cjs), the
+ * Exempt: the manifests, generated outputs (tools/build/generators.cjs and the
+ * native DLL's provenance manifest its builder writes), the
  * manifest's history globs, lockfiles and the Claude skill mirror.
  *
  * USAGE: node tools/test/test-product-name-literals.cjs [--shrink|--report|--self-test]
@@ -30,6 +31,10 @@ const { allOutputs } = require('../build/generators.cjs');
 const { compare, runCli } = require('../lib/literal-ratchet.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'product-name-literal-baseline.json');
+// The Windows driver's anchor, found by its role so its product name stays out.
+const WINDOWS_DRIVER_ID = Object.keys(repoPaths.manifest.anchors).find((id) =>
+	id.endsWith('.windows')
+);
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -97,7 +102,14 @@ if (require.main === module)
 			'uv.lock',
 			'.claude/**'
 		],
-		exemptFiles: [BASELINE_REL, ...allOutputs()],
+		// The native DLL's provenance manifest is written by its builder
+		// (build_windows_nav_owner.ps1 -UpdateTracked), which lists
+		// every source by repository path: a generated output like those above.
+		exemptFiles: [
+			BASELINE_REL,
+			...allOutputs(),
+			repoPaths.rel(WINDOWS_DRIVER_ID, 'vendor', 'ergopti_nav_owner.manifest.json')
+		],
 		count,
 		selfTest
 	});
