@@ -11,7 +11,7 @@
  * siteNavigation.js. This gate holds that contract:
  * 1. Every former address, older ones included, is in LEGACY_PAGES, has its
  *    route files (LegacyRedirect, no client app) and forwards to a real page,
- *    its query and anchor kept, an anchor of the former one-page app
+ *    its query and anchor kept, with or without a trailing slash, an anchor of the former one-page app
  *    site sent to the sub-page that holds it.
  * 2. No page, component or navigation entry links to a former app or Lab
  *    address: only the redirect map and the redirect pages spell them.
@@ -121,7 +121,14 @@ async function main() {
 			read(path.join(dir, '+page.svelte')).includes(`<LegacyRedirect from="${from}" />`),
 			`${from} renders the redirect`
 		);
-		assert.match(read(path.join(dir, '+page.js')), /^export const csr = false;$/m);
+		const config = read(path.join(dir, '+page.js'));
+		assert.match(config, /^export const csr = false;$/m, `${from} boots no client app`);
+		// Written as a folder, so a static host also serves the address with its trailing slash.
+		assert.match(
+			config,
+			/^export const trailingSlash = 'always';$/m,
+			`${from} answers with a slash too`
+		);
 		for (const base of ['', '/dev'])
 			assert.equal(forward(from, `https://x${base}${from}/`), base + target, `${base}${from}`);
 	}

@@ -82,6 +82,8 @@ const ERGOPTI_PLUS_SECTIONS = Object.freeze({
 const REDIRECTS = Object.freeze([
 	['/editeur', '/lab'],
 	['/studio', '/lab'],
+	['/studio/', '/lab'],
+	['/editeur/', '/lab'],
 	['/studio/comparer', '/lab/comparer'],
 	['/studio/optimiser', '/lab/optimiser'],
 	['/studio/essayer?layout=ergopti', '/lab/essayer?layout=ergopti'],
