@@ -54,7 +54,7 @@ const LOCALE_DIR = path.join(SHARED, 'core/i18n/data/locales');
 const TAP_HOLD_DEFAULTS = TOML.parse(
 	fs.readFileSync(path.join(SHARED, 'tap_hold/data/defaults.toml'), 'utf8')
 );
-const PRODUCT = 'ErgoptiPlus';
+const PRODUCT = require('#products').name('app', 'display');
 
 // The approved first-run order: the Tap-Holds, Shortcuts, Gestures, keyboard
 // layout, Hotstrings, AI and Metrics submenus.
