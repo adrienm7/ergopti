@@ -34,7 +34,7 @@ const FIXTURE_ASSETS = Object.freeze([
 	'Ergopti_macOS.zip',
 	'Ergoptia.exe',
 	'ErgoptiPlus.app.zip',
-	'ErgoptiPlus-x86_64.AppImage'
+	'Ergoptia-x86_64.AppImage'
 ]);
 function fixtureDownload(name) {
 	assert.ok(FIXTURE_ASSETS.includes(name), 'Unknown fixture download');

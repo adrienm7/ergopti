@@ -193,7 +193,7 @@ async function main() {
 		const release = await client.getRelease();
 		const page = 'https://github.com/adrienm7/ergopti/releases';
 		assert.equal(client.RELEASES_PAGE, page);
-		assert.equal(client.LINUX_APPIMAGE_ASSET, 'ErgoptiPlus-x86_64.AppImage');
+		assert.equal(client.LINUX_APPIMAGE_ASSET, 'Ergoptia-x86_64.AppImage');
 		assert.equal(client.assetUrlOrPage(release, client.LINUX_APPIMAGE_ASSET), page + '/tag/v1.0.0');
 		assert.equal(
 			client.assetUrlOrPage(release, 'Ergoptia.exe'),

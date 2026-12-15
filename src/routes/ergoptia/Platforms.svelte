@@ -32,7 +32,7 @@ under another configuration path.
 	// while its panel is open, so the page does not build them up front.
 	let tablesOpen = $state([false, false, false, false, false]);
 
-	let urlWindows = $derived(ui.release?.url('ErgoptiPlus.exe') ?? '#');
+	let urlWindows = $derived(ui.release?.url('Ergoptia.exe') ?? '#');
 	let urlMacos = $derived(ui.release?.url('ErgoptiPlus.app.zip') ?? '#');
 	let urlLinux = $derived(assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET));
 </script>

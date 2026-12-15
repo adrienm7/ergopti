@@ -22,7 +22,7 @@ never competes with the final call-to-action nor covers the footer's links. OS-a
 			? (ui.release?.url('ErgoptiPlus.app.zip') ?? '#')
 			: ui.osStyle === 'linux'
 				? assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET)
-				: (ui.release?.url('ErgoptiPlus.exe') ?? '#')
+				: (ui.release?.url('Ergoptia.exe') ?? '#')
 	);
 	let label = $derived(
 		ui.osStyle === 'macos' ? 'macOS' : ui.osStyle === 'linux' ? 'Linux' : 'Windows'

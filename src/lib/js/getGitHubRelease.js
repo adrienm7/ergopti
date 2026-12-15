@@ -3,7 +3,7 @@
 // Resolves download URLs from GitHub Releases, routing to the latest
 // stable release on production and to the latest pre-release on dev.
 //
-// All release assets (keyboard layout installers, ErgoptiPlus binaries,
+// All release assets (keyboard layout installers, Ergoptia binaries,
 // installation scripts) are fetched from here rather than served from static/.
 
 import { branchForInstall } from '#lib/js/isDev.js';
@@ -85,7 +85,7 @@ async function fetchRelease(channel) {
 }
 
 /** The Linux download. No "linux" in it: the AppImage catalogue warns on one. */
-export const LINUX_APPIMAGE_ASSET = 'ErgoptiPlus-x86_64.AppImage';
+export const LINUX_APPIMAGE_ASSET = 'Ergoptia-x86_64.AppImage';
 
 /** The releases page, which lists every published asset of every release. */
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases`;
