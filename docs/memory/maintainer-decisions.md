@@ -28,17 +28,17 @@ Decided by the maintainer on 2026-12-14, after a first choice the same day
 
 Decided by the maintainer on 2026-12-14 with the names above (plan
 `docs/plans/rename-ergopti-products.md` section 3.7): 1.2.0 renames the
-application to « Ergoptia » and the tool to « Ergopti Lab » in one release;
-the layout keeps « Ergopti » and « Ergopti+ » (`layout.ergopti_variant =
-"ergopti_plus"`, the « disposition Ergopti+ », the ★ key), so a text naming
-the layout variant keeps « Ergopti+ ». Identifiers move to `fr.ergopti`. Each
-release asset is also published under its 1.1.x name until two stable
-releases after 1.2.0 have shipped and 2027-02-12 has passed (D7, D8), so a
-1.1.x updater still finds, authenticates and installs it, and the new build
-renames itself at first start. Old `ErgoptiPlus_*.log` files are deleted by
-the retention sweep (`[logs.files] retired_prefixes`, D9). No user
-configuration key or value names the application, so no config migration
-step exists for the rename (D6 applies to nothing).
+application to « Ergoptia » and the tool to « Ergopti Lab » in one release.
+The layout and its variant keep their names, so a text naming the layout
+variant (its configuration value, its ★ key, its hotstring typing) keeps the
+variant's name; only a text naming the application moves. Identifiers move to
+`fr.ergopti`. Each release asset is also published under its 1.1.x name until
+two stable releases after 1.2.0 have shipped and 2027-02-12 has passed (D7,
+D8), so a 1.1.x updater still finds, authenticates and installs it, and the
+new build renames itself at first start. The daily logs of the former name are
+deleted by the retention sweep (`[logs.files] retired_prefixes`, D9). No user
+configuration key or value names the application, so no config migration step
+exists for the rename (D6 applies to nothing).
 
 ## One user folder name: « Ergopti » everywhere (2026-12-14)
 

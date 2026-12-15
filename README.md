@@ -71,10 +71,9 @@ most common shortcuts (<kbd>Ctrl</kbd>+<kbd>A/C/V/X/Z</kbd>) stay on the left ha
 
 ## The Ergoptia suite
 
-> **Ergopti+ is now Ergoptia.** Since 1.2.0 the application is named
-> Ergoptia (and Ergopti Studio is Ergopti Lab); an installed Ergopti+
-> updates itself to Ergoptia and keeps its settings. The keyboard layout keeps
-> its names, Ergopti and Ergopti+.
+> **Ergopti+ is now Ergoptia.** Since 1.2.0 the application has its new name
+> and its layout editor is Ergopti Lab; an installed copy updates itself to
+> Ergoptia and keeps its settings. The keyboard layouts keep their names.
 
 Ergoptia is the companion software — a complete typing-automation layer that runs
 on **any** layout (AZERTY, QWERTY, Bépo, …). The Ergopti layout unlocks extra

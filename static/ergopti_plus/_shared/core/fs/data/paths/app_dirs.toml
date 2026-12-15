@@ -86,7 +86,7 @@ unified_prefix = "Ergoptia_"
 errors_prefix = "Ergoptia_errors_"
 extension = ".log"
 # The prefixes the daily logs carried under an earlier application name
-# (ErgoptiPlus until 1.2.0, maintainer decision D9 of 2026-12-14). Each
+# (until 1.2.0, maintainer decision D9 of 2026-12-14). Each
 # driver's retention sweep deletes <retired prefix>YYYY-MM-DD<extension>
 # whatever its date, as it deletes the retired topical files below: the first
 # sweep after the rename removes them and finds nothing afterwards. A retired

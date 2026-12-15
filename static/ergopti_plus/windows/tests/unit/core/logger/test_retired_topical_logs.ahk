@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; One daily log is the only log (maintainer decision, 2026-11-25): testers had
 ; to send dozens of files, and every line of the topical sub-files
-; (ErgoptiPlus_hotstrings.log, ErgoptiPlus_menu.log...) was also in the daily
+; (<prefix>hotstrings.log, <prefix>menu.log...) was also in the daily
 ; log. The logger no longer writes them, and its retention sweep deletes the
 ; old ones by their exact generated names (AppDirsRetiredTopicalLogs).
 ;
@@ -15,8 +15,8 @@
 ;    merely starts with the prefix, not a folder that carries a retired name.
 ; 2. A routed tag no longer produces a topical file: a "[Hotstring]" line
 ;    reaches the daily log alone, and no fan-out call is left in the logger.
-; 3. The app was ErgoptiPlus until 1.2.0 (decision D9): its daily logs,
-;    ErgoptiPlus_<date>.log and ErgoptiPlus_errors_<date>.log, no longer match
+; 3. The app had another name until 1.2.0 (decision D9): its daily logs,
+;    <former prefix><date>.log and its errors mirror, no longer match
 ;    the current prefixes, so without AppDirsRetiredLogPrefixes they would
 ;    outlive every sweep. Even today's go; the current daily log stays.
 ; ==============================================================================
@@ -116,20 +116,21 @@ _LRTL_SweepDeletesTheFormerAppDailyLogsBody() {
 	AssertContains(Listed . "|", "|ErgoptiPlus_errors_|", "the 1.1.x errors prefix must stay retired")
 	Dir := _LRTL_Folder()
 	Today := FormatTime(, "yyyy-MM-dd")
-	Old := ["ErgoptiPlus_" . Today . ".log", "ErgoptiPlus_errors_" . Today . ".log", "ErgoptiPlus_2026-01-02.log"]
+	Former := Prefixes[Prefixes.Length]
+	Old := [Former . Today . ".log", Former . "errors_" . Today . ".log", Former . "2026-01-02.log"]
 	try {
 		for Name in Old
 			FileAppend("former app line`n", Dir . Name, "UTF-8")
-		FileAppend("a note the user keeps here`n", Dir . "ErgoptiPlus_notes.log", "UTF-8")
-		DirCreate(Dir . "ErgoptiPlus_2026-01-03.log")
+		FileAppend("a note the user keeps here`n", Dir . Former . "notes.log", "UTF-8")
+		DirCreate(Dir . Former . "2026-01-03.log")
 		FileAppend("today`n", Dir . _LRTL_Today(), "UTF-8")
 
 		_LoggerPurgeOldLogs(Dir, 14)
 
 		for Name in Old
 			AssertEqual("", FileExist(Dir . Name), Name . " must be deleted by the first sweep")
-		AssertTrue(FileExist(Dir . "ErgoptiPlus_notes.log") != "", "an undated former-prefix file must be kept")
-		AssertTrue(InStr(FileExist(Dir . "ErgoptiPlus_2026-01-03.log"), "D") > 0, "a folder must be kept")
+		AssertTrue(FileExist(Dir . Former . "notes.log") != "", "an undated former-prefix file must be kept")
+		AssertTrue(InStr(FileExist(Dir . Former . "2026-01-03.log"), "D") > 0, "a folder must be kept")
 		AssertTrue(FileExist(Dir . _LRTL_Today()) != "", "today's daily log must be kept")
 	} finally {
 		try DirDelete(Dir, true)

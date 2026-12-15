@@ -600,7 +600,7 @@ jobs:
 
           **Ergoptia — advanced typing tools:** the companion application adds remapping, shortcuts and text expansion.
 
-          > **Ergopti+ is now Ergoptia.** From 1.2.0 the application is named Ergoptia and Ergopti Studio is Ergopti Lab. An installed Ergopti+ updates itself to Ergoptia and keeps its settings; the files below are also published under their former ErgoptiPlus names for the 1.1.x updaters. The keyboard layout keeps its names, Ergopti and Ergopti+.
+          > **Ergopti+ is now Ergoptia.** From 1.2.0 the application has its new name and its layout editor is Ergopti Lab. An installed copy updates itself to Ergoptia and keeps its settings; the files below are also published under their former names for the 1.1.x updaters. The keyboard layouts keep their names.
 
           <!-- /ergopti:section -->
           EOF
