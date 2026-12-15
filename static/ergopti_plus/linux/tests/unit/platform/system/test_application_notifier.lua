@@ -113,7 +113,8 @@ helpers.describe("owned application notifications", function()
 			native.timers[1].expired()
 			native.timers[1].expired()
 			helpers.assert_eq(#c.commands, 1)
-			helpers.assert_eq(c.commands[1], "notify-send --app-name=Ergopti+ --urgency=normal --expire-time="
+			helpers.assert_eq(c.commands[1], "notify-send --app-name=" .. require("core.text.engine.identifiers").app.display_name
+				.. " --urgency=normal --expire-time="
 				.. string.format("%d", ttl)
 				.. " -- Ergoptia — ✖ Refusal heading Owned refusal body % ' 😀")
 			helpers.assert_eq(#native.effects, 0)
