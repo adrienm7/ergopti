@@ -86,9 +86,9 @@ module.exports = function run({
 	}
 	rows.push(
 		"Test Suite 'ErgoptiPlusPackageTests.xctest' passed at fixed",
-		summary(35),
+		summary(36),
 		"Test Suite 'Selected tests' passed at fixed",
-		summary(35)
+		summary(36)
 	);
 	const valid = rows.join('\n') + '\n';
 	// Constructed foreign SDK49 summary: exclusion witness only, never SDK credit.
@@ -116,11 +116,11 @@ module.exports = function run({
 		["Test Suite 'Selected tests'", "Test Suite 'All tests'"],
 		['LoggerDatagramWorkerTests', 'OwnedSuspendedImageTests'],
 		['OwnedLogDirectoryTests', 'SuspendedImageLogCaptureTests'],
-		['Executed 22 tests', 'Executed 49 tests'],
+		['Executed 23 tests', 'Executed 49 tests'],
 		['Executed 13 tests', 'Executed 7 tests'],
-		['Executed 35 tests', 'Executed 49 tests'],
-		['Executed 35 tests', 'Executed 7 tests'],
-		['Executed 35 tests', 'Executed 0 tests'],
+		['Executed 36 tests', 'Executed 49 tests'],
+		['Executed 36 tests', 'Executed 7 tests'],
+		['Executed 36 tests', 'Executed 0 tests'],
 		['testAcceptedRecordFansOutOnceAndDuplicateOnlyAcknowledges', 'testForeignLoggerCase'],
 		['passed (0.001 seconds).', 'skipped (0.001 seconds).'],
 		['passed (0.001 seconds).', 'failed (0.001 seconds).'],
@@ -149,7 +149,7 @@ module.exports = function run({
 		valid + foreign49,
 		foreign49 + valid,
 		'',
-		valid.replace(summary(22) + '\n', ''),
+		valid.replace(summary(23) + '\n', ''),
 		valid.replace(
 			"Test Suite 'OwnedLogDirectoryTests' started at fixed",
 			"Test Suite 'ForeignTests' started at fixed"
