@@ -79,16 +79,22 @@ GestureActionParameterKey(BindingId, ActionName) {
 GestureGetActionParameter(BindingId, ActionName) {
 		global GestureActionParameters, ConfigurationFile
 		Key := GestureActionParameterKey(BindingId, ActionName)
+		; Nothing stored reads "" whether or not the binding is retired, and only a
+		; stored value is reported: the retirement judgement (a slot catalogue
+		; rebuilt per call, about 4 ms) is asked only when it can change the answer.
+		; Each keyboard row of the Shortcuts menu reads here (2026-12-15: 20 rows,
+		; 180 ms of its build).
+		if !GestureActionParameters.Has(Key)
+				return ""
 		if Type(BindingId) == "String"
 				&& (SubStr(BindingId, 1, 9) == "tap_key__" || SubStr(BindingId, 1, 8) == "script__"
 					|| SubStr(BindingId, 1, 10) == "keyboard__")
 				&& TomlConfigParameterBindingStatus(BindingId) == "retired" {
-				if GestureActionParameters.Has(Key) && IsSet(ConfigurationFile)
-						&& Type(ConfigurationFile) == "String" && ConfigurationFile != ""
+				if IsSet(ConfigurationFile) && Type(ConfigurationFile) == "String" && ConfigurationFile != ""
 						TomlConfigReportRetiredGestureParameter(ConfigurationFile, Key)
 				return ""
 		}
-		return GestureActionParameters.Has(Key) ? GestureActionParameters[Key] : ""
+		return GestureActionParameters[Key]
 }
 
 ; Detached parameter snapshots keep exact TOML identities even when an older

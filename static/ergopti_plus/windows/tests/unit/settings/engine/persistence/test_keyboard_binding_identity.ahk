@@ -190,3 +190,29 @@ TestConfigKeyboardBindingIdentity_ParametersFollowThePublication() {
 }
 Test("Config binding identity: keyboard parameters are judged against the published slot domain (keyboard-slot-publication)",
 	TestConfigKeyboardBindingIdentity_ParametersFollowThePublication)
+
+; (keyboard-slot-row-cost) Every keyboard row of the Shortcuts menu reads its action's
+; parameter, and each read rebuilt the slot catalogue to judge retirement, about 4 ms,
+; even with nothing stored: 180 ms of one menu build (2026-12-15). An absent parameter
+; now reads "" at once; a stored one on a retired binding still reads neutral.
+TestConfigKeyboardBindingIdentity_AbsentParameterSkipsTheJudgement() {
+	global GestureActionParameters
+	Saved := GestureActionParameters
+	try {
+		GestureActionParameters := Map()
+		GestureActionParameters.CaseSense := "On"
+		Binding := GestureBindingId("keyboard", _CKBI_CurrentSlots()[1])
+		AssertEqual("current", TomlConfigParameterBindingStatus(Binding), "control: a published binding")
+		Started := PerfClockTicks()
+		loop 100
+			AssertEqual("", GestureGetActionParameter(Binding, "open_url"))
+		ElapsedMs := (PerfClockTicks() - Started) * 1000 / PerfClockFrequency()
+		Assert(ElapsedMs < 50, "100 absent parameters read without judging the binding (" . Round(ElapsedMs) . " ms)")
+		GestureActionParameters["keyboard__primary_f1__open_url"] := "https://example.invalid/"
+		AssertEqual("", GestureGetActionParameter("keyboard__primary_f1", "open_url"), "a retired binding still reads neutral")
+		GestureActionParameters[Binding . "__open_url"] := "https://example.invalid/"
+		AssertEqual("https://example.invalid/", GestureGetActionParameter(Binding, "open_url"), "a current one reads its value")
+	} finally GestureActionParameters := Saved
+}
+Test("Config binding identity: an absent keyboard parameter reads empty without judging its binding (keyboard-slot-row-cost)",
+	TestConfigKeyboardBindingIdentity_AbsentParameterSkipsTheJudgement)
