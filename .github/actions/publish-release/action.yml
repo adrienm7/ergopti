@@ -161,7 +161,7 @@ runs:
             required+=(Ergoptia.exe ErgoptiPlus.exe Ergopti_windows.exe Ergopti_windows_layout.zip)
         fi
         if has macos; then
-            required+=(Ergoptia.app.zip Ergoptia.app.tar.xz ErgoptiPlus.app.zip ErgoptiPlus.app.tar.xz Ergopti_macOS.zip \
+            required+=(Ergoptia.app.zip ErgoptiPlus.app.zip ErgoptiPlus.app.tar.xz Ergopti_macOS.zip \
                 _Ergoptia.app.zip.sig _ErgoptiPlus.app.zip.sig _ErgoptiPlus.app.tar.xz.sig "appcast-${CHANNEL}.xml")
         fi
         if has linux; then

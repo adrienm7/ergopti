@@ -25,9 +25,9 @@ local function deps_with(flag, notify)
 end
 
 helpers.describe("former identity notice (rename-ergoptia-macos-regrant)", function()
-	helpers.it("names the launcher's flag and the locale key", function()
-		helpers.assert_eq(Notice.SETTING_KEY, "ergopti_former_identity_notice")
-		helpers.assert_eq(Notice.MESSAGE_KEY, "startup.former_identity_regrant")
+	helpers.it("reads the launcher's flag name from the shared identifiers", function()
+		local Identifiers = require("core.text.engine.identifiers")
+		helpers.assert_eq(Notice.SETTING_KEY, Identifiers.macos_notifications.former_identity_notice_setting)
 	end)
 
 	helpers.it("shows the notice once when the launcher set the flag", function()

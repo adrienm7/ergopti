@@ -20,12 +20,11 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local Identifiers = require("core.text.engine.identifiers")
 local LOG = "onboarding.former_identity_notice"
 
 --- The hs.settings key the launcher sets (FormerIdentityMigration.noticeSettingKey).
-M.SETTING_KEY = "ergopti_former_identity_notice"
---- The locale key of the notice.
-M.MESSAGE_KEY = "startup.former_identity_regrant"
+M.SETTING_KEY = Identifiers.macos_notifications.former_identity_notice_setting
 
 
 
@@ -44,7 +43,7 @@ function M.run(deps)
 	if deps.get(M.SETTING_KEY) ~= true then return false end
 	-- Cleared first: a notice that throws must not come back at every boot.
 	deps.clear(M.SETTING_KEY)
-	local ok, sent, err = pcall(deps.notify, deps.text(M.MESSAGE_KEY), nil, "info")
+	local ok, sent, err = pcall(deps.notify, deps.text("startup.former_identity_regrant"), nil, "info")
 	if not ok or sent ~= true then
 		Logger.error(LOG, "The renamed app's permission notice could not be shown: %s.", tostring(ok and err or sent))
 		return false

@@ -344,7 +344,9 @@ end
 -- and Python runtimes, Karabiner), by the lowercase start of the report name.
 local CRASH_WINDOW_SECONDS = 24 * 3600
 local OWNED_CRASH_PROCESSES = {
-	{ "^ergoptiplus", "ergoptiplus" }, { "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
+	-- The launcher executable is Ergoptia since the rename; reports of the builds
+	-- before it keep their former name for the day they stay recent.
+	{ "^ergoptiplus", "ergoptiplus" }, { "^ergoptia", "ergoptia" }, { "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
 	{ "^python", "python" }, { "^karabiner", "karabiner" },
 }
 
@@ -1069,7 +1071,7 @@ function M.new()
 		-- The icon the running engine's bundle declares (engine dialogs show it)
 		engine_icon_facts = function()
 			local bundle = tostring(hs.processInfo.bundlePath or "")
-			if not bundle:match("/ErgoptiPlus%.app/Contents/Frameworks/Hammerspoon%.app$") then
+			if not bundle:match("/Ergoptia%.app/Contents/Frameworks/Hammerspoon%.app$") then
 				return { embedded = false }
 			end
 			local ok, info = pcall(hs.plist.read, bundle .. "/Contents/Info.plist")

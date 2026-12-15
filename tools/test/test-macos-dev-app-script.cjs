@@ -191,8 +191,8 @@ try {
 		const result = run(paths);
 		assert.equal(result.status, 0, result.stderr);
 		const log = calls(paths);
-		assert.match(log, /^osascript -e tell application id "com\.ergoptiplus\.app" to quit$/m);
-		assert.match(log, /^launchctl bootout gui\/\d+\/com\.ergoptiplus\.remap-guardian$/m);
+		assert.match(log, /^osascript -e tell application id "fr\.ergopti\.ergoptia" to quit$/m);
+		assert.match(log, /^launchctl bootout gui\/\d+\/fr\.ergopti\.remap-guardian$/m);
 		assert(log.indexOf('launchctl bootout') < log.indexOf('build '), 'stop before building');
 		assert.match(result.stdout, /No ErgoptiPlus process is left/);
 	});

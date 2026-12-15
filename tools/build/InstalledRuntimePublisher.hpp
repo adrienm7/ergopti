@@ -237,7 +237,7 @@ public:
   // Installed-image admission is distinct from a generic signature/tree observation.
   bool permits_installed_images() const noexcept {
     try {
-      if (!current() || nodes_.size() < 5 || nodes_[3].name != "ErgoptiPlus") return false;
+      if (!current() || nodes_.size() < 5 || nodes_[3].name != "Ergopti") return false;
       const int parent = nodes_[3].fd;
       for (const char* name : {".runtime-install-journal", ".runtime-service-journal",
           ".runtime-bootstrap-journal", ".runtime-maintenance-journal"}) {

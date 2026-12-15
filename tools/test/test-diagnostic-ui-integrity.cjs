@@ -243,7 +243,7 @@ function rowPattern(label, value) {
 			html.includes('/Volumes/Fixture/alice/Chosen/Ergopti') &&
 			rowPattern(
 				t('healthcheck.field.app_dir'),
-				'/Applications/ErgoptiPlus\\.app/Contents/Resources/static/ergopti_plus/macos'
+				'/Applications/Ergoptia\\.app/Contents/Resources/static/ergopti_plus/macos'
 			).test(html),
 		'a commit, config or app folder row is missing'
 	);
