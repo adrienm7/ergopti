@@ -19,7 +19,7 @@ never competes with the final call-to-action nor covers the footer's links. OS-a
 	// Same OS → asset mapping as the hero's primary button.
 	let url = $derived(
 		ui.osStyle === 'macos'
-			? (ui.release?.url('ErgoptiPlus.app.zip') ?? '#')
+			? (ui.release?.url('Ergoptia.app.zip') ?? '#')
 			: ui.osStyle === 'linux'
 				? assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET)
 				: (ui.release?.url('Ergoptia.exe') ?? '#')

@@ -2810,6 +2810,11 @@ jobs:
           trap 'rm -f /tmp/sparkle_priv.key' EXIT
           node tools/build/macos-release-publication.cjs sign \
               build/macos "$SIGN_UPDATE" /tmp/sparkle_priv.key
+          # The same signed app under the former bundle and asset names
+          # (ErgoptiPlus.app.*), which an installed 1.1.x finds and Sparkle
+          # accepts across the identifier change (macos-release-aliases.cjs).
+          node tools/build/macos-release-aliases.cjs archive build/macos/Ergoptia.app build/macos/aliases
+          node tools/build/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
           echo "Declared Sparkle archive signatures and exact publication receipt written."
 
       - name: Generate Sparkle appcast
@@ -2819,11 +2824,14 @@ jobs:
           ERGOPTI_VERSION: ${{ inputs.version }}
           ERGOPTI_BUILD: ${{ github.run_number }}
           ERGOPTI_CHANNEL: ${{ inputs.channel }}
-          ARCHIVE_DIR: build/macos
+          ARCHIVE_DIR: build/macos/aliases
           GH_OWNER: ${{ github.repository_owner }}
           GH_REPO: ${{ github.event.repository.name }}
           OUTPUT_PATH: build/macos/appcast-${{ inputs.channel }}.xml
-        run: bash tools/build/generate_appcast.sh
+        # The feed names the former-name alias while the alias window is open:
+        # Sparkle in 1.1.x only finds a bundle named like its host, and the
+        # renamed host finds the same bundle by its identifier.
+        run: node tools/build/macos-release-aliases.cjs appcast
 
       - name: Package latest keylayout bundle
         if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
@@ -2871,6 +2879,9 @@ jobs:
           path: |
             build/macos/Ergoptia.app.zip
             build/macos/Ergoptia.app.tar.xz
+            build/macos/aliases/ErgoptiPlus.app.zip
+            build/macos/aliases/ErgoptiPlus.app.tar.xz
+            build/macos/aliases/_*.sig
             build/macos/Ergopti_macOS.zip
             build/macos/_*.sig
             build/macos/macos-publication.json

@@ -8,8 +8,8 @@
  * release workflow runs, and pins every name it repeats to its owner.
  *
  * FEATURES & RATIONALE:
- * 1. Channel from the registry: a dev tag renders ergoptiplus@dev, a semver
- *    tag ergoptiplus, each conflicting with the other, so installing one
+ * 1. Channel from the registry: a dev tag renders <cask>@dev, a semver
+ *    tag <cask> (manifest/products.json app.cask), each conflicting with the other, so installing one
  *    channel's cask replaces the other's app instead of adding a second one.
  * 2. brew upgrade updates the app with the user's other casks: no cask
  *    declares auto_updates, brew quits the launcher, then any orphaned
@@ -38,6 +38,11 @@ const macRole = require('./fixtures/macos-stage-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const Cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'));
+// The documents name the settled cask (manifest target) before the rename flip
+// reaches the generated names, and the current one after it.
+const appNames = require('#products').manifest.products.app;
+const DOCUMENTED_BASE = appNames.target.cask ?? Cask.TOKEN_BASE;
+const documentedToken = (entry) => entry.token.replace(Cask.TOKEN_BASE, DOCUMENTED_BASE);
 
 const BUILD_SCRIPT = require(
 	path.join(ROOT, 'tools', 'lib', 'shell-identifiers.cjs')
@@ -91,12 +96,46 @@ const dev = Cask.renderCask('v0.0.0-dev.142', SHA);
 const stable = Cask.renderCask('v1.2.3', SHA);
 
 check('a dev tag renders the dev cask, a semver tag the stable one', () => {
-	assert.strictEqual(dev.token, 'ergoptiplus@dev');
-	assert.strictEqual(dev.file, path.join('Casks', 'ergoptiplus@dev.rb'));
-	assert.match(dev.text, /^cask "ergoptiplus@dev" do$/m);
+	const base = require('#products').name('app', 'cask');
+	assert.strictEqual(Cask.TOKEN_BASE, base);
+	assert.strictEqual(dev.token, `${base}@dev`);
+	assert.strictEqual(dev.file, path.join('Casks', `${base}@dev.rb`));
+	assert.ok(dev.text.split('\n').includes(`cask "${base}@dev" do`));
 	assert.match(dev.text, /^  version "0\.0\.0-dev\.142"$/m);
-	assert.strictEqual(stable.token, 'ergoptiplus');
+	assert.strictEqual(stable.token, base);
 	assert.match(stable.text, /^  version "1\.2\.3"$/m);
+});
+
+// The 1.1.x to 1.2.0 rename: brew upgrade must move an installed old cask to
+// the new token of the same channel, through the tap's cask_renames.json.
+check('a renamed cask maps every channel of the former token to the current one', () => {
+	const base = Cask.TOKEN_BASE;
+	const renames = Cask.caskRenames({ unrelated: 'kept' }, ['former-app']);
+	assert.deepStrictEqual(renames, {
+		'former-app': base,
+		'former-app@dev': `${base}@dev`,
+		unrelated: 'kept'
+	});
+	assert.throws(() => Cask.caskRenames({ [base]: 'elsewhere' }, []), /renames the current cask/);
+	assert.throws(() => Cask.caskRenames([], []), /not a JSON object/);
+	assert.ok(!Cask.FORMER_TOKEN_BASES.includes(base));
+	const tap = fs.mkdtempSync(path.join(os.tmpdir(), 'cask-renames-'));
+	try {
+		const written = Cask.writeCaskRenames(tap);
+		if (Cask.FORMER_TOKEN_BASES.length === 0) assert.strictEqual(written, null);
+		else {
+			assert.strictEqual(written, Cask.CASK_RENAMES_FILE);
+			const content = JSON.parse(fs.readFileSync(path.join(tap, written), 'utf8'));
+			for (const former of Cask.FORMER_TOKEN_BASES) assert.strictEqual(content[former], base);
+		}
+	} finally {
+		fs.rmSync(tap, { recursive: true, force: true });
+	}
+});
+
+check('the release workflow writes the cask renames into the tap it publishes', () => {
+	assert.ok(WORKFLOW.includes('renames=$(node tools/build/homebrew-cask.cjs --renames "$tap")'));
+	assert.ok(WORKFLOW.includes('git -C "$tap" add -- "$cask" ${renames:+"$renames"}'));
 });
 
 check('every released cask declares the minimum macOS as an unquoted symbol', () => {
@@ -212,8 +251,8 @@ check(
 		);
 		for (const entry of Cask.caskChannels()) {
 			assert.ok(
-				MACOS_README.includes(`brew install --cask ${entry.token}`),
-				`the macOS README does not install ${entry.token}`
+				MACOS_README.includes(`brew install --cask ${documentedToken(entry)}`),
+				`the macOS README does not install ${documentedToken(entry)}`
 			);
 		}
 	}
@@ -226,8 +265,8 @@ check('the release notes name the released channel cask and every channel token'
 	for (const entry of Cask.caskChannels()) {
 		assert.strictEqual(Cask.tokenForChannel(entry.id), entry.token);
 		assert.ok(
-			WORKFLOW.includes(`\\\`${entry.token}\\\``),
-			`the release notes do not name ${entry.token}`
+			WORKFLOW.includes(`\\\`${documentedToken(entry)}\\\``),
+			`the release notes do not name ${documentedToken(entry)}`
 		);
 	}
 	assert.throws(() => Cask.tokenForChannel('nightly'), /not a registry channel/);

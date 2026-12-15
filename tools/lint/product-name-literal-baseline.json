@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3145,
-		"total": 23063,
-		"app": 22175,
-		"reverse_dns": 320,
+		"files": 3146,
+		"total": 23202,
+		"app": 22297,
+		"reverse_dns": 337,
 		"lab": 568
 	},
 	"files": {
@@ -58,7 +58,7 @@
 			"app": 72
 		},
 		".github/actions/publish-release/action.yml": {
-			"app": 76,
+			"app": 89,
 			"lab": 1,
 			"reverse_dns": 2
 		},
@@ -82,7 +82,7 @@
 			"reverse_dns": 2
 		},
 		".github/workflows/ci-macos.yml": {
-			"app": 95,
+			"app": 99,
 			"reverse_dns": 1
 		},
 		".github/workflows/ci-windows.yml": {
@@ -121,17 +121,18 @@
 			"lab": 5
 		},
 		"TODO-tests-macos.md": {
-			"app": 31,
+			"app": 37,
 			"lab": 6,
-			"reverse_dns": 1
+			"reverse_dns": 2
 		},
 		"TODO-tests-windows.md": {
 			"app": 19,
 			"lab": 9
 		},
 		"TODO.md": {
-			"app": 15,
-			"lab": 2
+			"app": 17,
+			"lab": 2,
+			"reverse_dns": 1
 		},
 		"docs/ERGOPTI_PLUS.md": {
 			"app": 17
@@ -209,7 +210,7 @@
 			"reverse_dns": 2
 		},
 		"docs/memory/macos-hammerspoon.md": {
-			"app": 21,
+			"app": 22,
 			"reverse_dns": 2
 		},
 		"docs/memory/maintainer-decisions.md": {
@@ -257,7 +258,7 @@
 			"reverse_dns": 1
 		},
 		"docs/tooling/one-folder-name-handoff.md": {
-			"app": 27,
+			"app": 25,
 			"reverse_dns": 1
 		},
 		"docs/tooling/rename-product.md": {
@@ -848,87 +849,87 @@
 			"app": 29
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 16
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
-			"app": 208,
+			"app": 210,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
-			"app": 218,
+			"app": 220,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 16
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
-			"app": 219,
+			"app": 221,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/dev_source_root.lua": {
@@ -989,8 +990,8 @@
 			"app": 6
 		},
 		"static/ergopti_plus/_shared/core/text/data/identifiers.json": {
-			"app": 9,
-			"reverse_dns": 12
+			"app": 16,
+			"reverse_dns": 17
 		},
 		"static/ergopti_plus/_shared/core/text/engine/utils_core.lua": {
 			"app": 1
@@ -2391,7 +2392,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/README.md": {
-			"app": 9
+			"app": 14
 		},
 		"static/ergopti_plus/macos/ai/engine/api/common.lua": {
 			"app": 2
@@ -2557,11 +2558,8 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json": {
-			"app": 1,
+			"app": 3,
 			"lab": 1
-		},
-		"static/ergopti_plus/macos/diagnostics/engine/field_check/checks.lua": {
-			"app": 1
 		},
 		"static/ergopti_plus/macos/diagnostics/engine/field_check/engine_icon.lua": {
 			"app": 3
@@ -2591,7 +2589,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/init.lua": {
-			"app": 10
+			"app": 11
 		},
 		"static/ergopti_plus/macos/keyboard/adapters/karabiner/ke_paths.lua": {
 			"app": 5
@@ -2618,7 +2616,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/keyboard/engine/README.md": {
-			"app": 20
+			"app": 19
 		},
 		"static/ergopti_plus/macos/keyboard/engine/init.lua": {
 			"app": 10
@@ -2648,7 +2646,7 @@
 			"app": 14
 		},
 		"static/ergopti_plus/macos/launcher/README.md": {
-			"app": 14,
+			"app": 17,
 			"reverse_dns": 3
 		},
 		"static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp": {
@@ -2667,7 +2665,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/FormerIdentityMigration.swift": {
-			"app.file_stem": 1
+			"app": 4
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/InputMonitoringAccessWorker.swift": {
 			"app": 1
@@ -2753,7 +2751,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift": {
-			"app": 2,
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreExitObservation.swift": {
@@ -2763,21 +2761,21 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift": {
-			"app": 3,
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift": {
-			"app": 6
+			"app": 4
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift": {
-			"app": 4,
+			"app": 3,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeDownloadedHelper.swift": {
 			"app": 3
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeFirstInstallOwner.swift": {
-			"app": 2,
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeIdleServiceEntry.swift": {
@@ -2785,26 +2783,26 @@
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift": {
-			"app": 2
+			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift": {
-			"app": 4
+			"app": 3
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift": {
-			"app": 12
+			"app": 11
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallWorker.swift": {
 			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstalledPeerOwner.swift": {
-			"app": 9
+			"app": 8
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift": {
-			"app": 5,
+			"app": 7,
 			"reverse_dns": 7
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeServiceLifecycleLock.swift": {
-			"app": 2,
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeServiceRepairEntry.swift": {
@@ -2825,7 +2823,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift": {
-			"app": 7
+			"app": 5
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportObserver.swift": {
 			"app": 1
@@ -2853,7 +2851,7 @@
 			"app": 9
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift": {
-			"app": 4
+			"app": 3
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ScreenVisionCaptureKit.swift": {
 			"app": 1
@@ -2868,7 +2866,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UninstallWorker.swift": {
-			"app": 5
+			"app": 6
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift": {
 			"app": 2
@@ -2911,7 +2909,8 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/FormerIdentityMigrationTests.swift": {
-			"app.file_stem": 2
+			"app": 4,
+			"reverse_dns": 3
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/GuardianRegistrationTests.swift": {
 			"app": 3
@@ -2954,7 +2953,7 @@
 			"app": 11
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
-			"app": 8,
+			"app": 9,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LauncherInstanceOwnershipTests.swift": {
@@ -3012,7 +3011,8 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedPTYWorkerTests.swift": {
-			"app": 14
+			"app": 13,
+			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedProxyRouteWorkerTests.swift": {
 			"app": 4
@@ -3073,7 +3073,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
-			"app": 4,
+			"app": 3,
 			"reverse_dns": 8
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeDownloadedHelperTests.swift": {
@@ -3138,19 +3138,21 @@
 			"app": 5
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ReleaseRenameWorkerTests.swift": {
-			"app": 9
+			"app": 8,
+			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift": {
-			"app": 55
+			"app": 52
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ScreenVisionMatcherTests.swift": {
 			"app": 2
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift": {
-			"app": 9
+			"app": 7,
+			"reverse_dns": 2
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UninstallWorkerTests.swift": {
-			"app": 5
+			"app": 8
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UpdateChannelFeedTests.swift": {
 			"app": 3
@@ -3167,7 +3169,7 @@
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift": {
 			"app": 8
 		},
-		"static/ergopti_plus/macos/launcher/com.ergoptiplus.remap-guardian.plist": {
+		"static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist": {
 			"app": 2,
 			"reverse_dns": 1
 		},
@@ -3224,11 +3226,14 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/onboarding/adapters/accessibility_permission.lua": {
-			"app": 3,
+			"app": 4,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/onboarding/engine/accessibility_wait.lua": {
 			"app": 5
+		},
+		"static/ergopti_plus/macos/onboarding/engine/former_identity_notice.lua": {
+			"app": 1
 		},
 		"static/ergopti_plus/macos/onboarding/ui/permission_dialog/init.lua": {
 			"app": 5
@@ -3258,6 +3263,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/platform/system/screen_capture.lua": {
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/platform/system/vision/screen_vision.lua": {
@@ -3301,7 +3307,7 @@
 			"app": 25
 		},
 		"static/ergopti_plus/macos/tests/e2e/boot/world.lua": {
-			"app": 9,
+			"app": 10,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/fixtures/core/contextual_picker_original_prefixes.json": {
@@ -3434,9 +3440,6 @@
 		"static/ergopti_plus/macos/tests/support/generator_managed_lease_fixture.lua": {
 			"app": 2
 		},
-		"static/ergopti_plus/macos/tests/support/keyboard/runtime_owner_fixture.lua": {
-			"app": 1
-		},
 		"static/ergopti_plus/macos/tests/support/keystats/absent_ledger_file_system.lua": {
 			"lab": 3
 		},
@@ -3540,14 +3543,14 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_accessibility_wait.lua": {
-			"app": 9,
+			"app": 11,
 			"reverse_dns": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_application_notifier.lua": {
 			"app": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_dev_source.lua": {
-			"app": 8,
+			"app": 10,
 			"reverse_dns": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_git_status.lua": {
@@ -3557,7 +3560,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_launcher_guard.lua": {
-			"app": 8,
+			"app": 9,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/core/lifecycle/engine/test_notifications.lua": {
@@ -3627,7 +3630,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/core/ui/dialogs/test_permission_dialog.lua": {
-			"app": 21,
+			"app": 23,
 			"reverse_dns": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/core/ui/editors/test_keyboard_slot_declared_presentation.lua": {
@@ -3665,17 +3668,17 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/adapters/test_runtime_capture_port.lua": {
-			"app": 2,
+			"app": 3,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/adapters/test_runtime_owner_ports.lua": {
+			"app": 1,
 			"reverse_dns": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/engine/field_check/test_app_health.lua": {
 			"app": 7
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/engine/field_check/test_checks.lua": {
-			"app": 2,
 			"reverse_dns": 6
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/engine/field_check/test_engine_icon.lua": {
@@ -3694,11 +3697,11 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/engine/field_check/test_login_items.lua": {
-			"app": 16,
+			"app": 23,
 			"reverse_dns": 12
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/engine/field_check/test_permissions.lua": {
-			"app": 2,
+			"app": 7,
 			"reverse_dns": 5
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/engine/field_check/test_tap_hold_thresholds.lua": {
@@ -3708,7 +3711,7 @@
 			"app": 4
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/ui/healthcheck/test_build_commit_and_config_dir.lua": {
-			"app": 5,
+			"app": 6,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/diagnostics/ui/healthcheck/test_error_dialog.lua": {
@@ -3736,6 +3739,7 @@
 			"app": 14
 		},
 		"static/ergopti_plus/macos/tests/unit/gestures/engine/actions/test_confirm.lua": {
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/gestures/engine/actions/test_confirmation_lifecycle.lua": {
@@ -3751,6 +3755,7 @@
 			"app": 6
 		},
 		"static/ergopti_plus/macos/tests/unit/gestures/engine/actions/test_system_actions.lua": {
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/hotstrings/engine/expander/registry/test_regressions.lua": {
@@ -3838,17 +3843,14 @@
 			"app": 1,
 			"reverse_dns": 1
 		},
-		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_owner/test_lifecycle.lua": {
-			"app": 1
-		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_owner/test_runtime_dormant.lua": {
-			"app": 3
+			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/test_nav_layer_save.lua": {
 			"lab": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/test_runtime_manifest.lua": {
-			"app": 10,
+			"app": 13,
 			"reverse_dns": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/layouts/engine/registry/test_catalogue.lua": {
@@ -3874,7 +3876,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/layouts/test_installed_physical_source.lua": {
-			"app": 8
+			"app": 7
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/about/test_log_level_emojis.lua": {
 			"app": 1
@@ -4056,6 +4058,9 @@
 		"static/ergopti_plus/macos/tests/unit/onboarding/test_config_dir_write_failure_propagation.lua": {
 			"app": 1
 		},
+		"static/ergopti_plus/macos/tests/unit/onboarding/test_former_identity_notice.lua": {
+			"app": 1
+		},
 		"static/ergopti_plus/macos/tests/unit/onboarding/test_legacy_rules_cleanup.lua": {
 			"app": 1
 		},
@@ -4063,6 +4068,7 @@
 			"app": 6
 		},
 		"static/ergopti_plus/macos/tests/unit/platform/input/keyboard/test_accessibility_permission.lua": {
+			"app": 3,
 			"reverse_dns": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/platform/input/keyboard/test_capslock_set_contract.lua": {
@@ -4081,7 +4087,7 @@
 			"app": 12
 		},
 		"static/ergopti_plus/macos/tests/unit/platform/system/test_accessibility_copies.lua": {
-			"app": 8,
+			"app": 14,
 			"reverse_dns": 6
 		},
 		"static/ergopti_plus/macos/tests/unit/platform/system/test_apple_shortcuts_native.lua": {
@@ -4091,6 +4097,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/platform/system/test_screen_capture_adapter.lua": {
+			"app": 8,
 			"reverse_dns": 8
 		},
 		"static/ergopti_plus/macos/tests/unit/platform/system/test_tray_menu_native_failures.lua": {
@@ -4112,6 +4119,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/shortcuts/engine/system_actions/test_screen_recording_stale_reset.lua": {
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/shortcuts/ui/test_native_private_observer.lua": {
@@ -4124,14 +4132,15 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/updater/engine/test_packaged_identity.lua": {
-			"app": 1,
+			"app": 3,
 			"reverse_dns": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/updater/engine/test_release_installer.lua": {
-			"app": 35,
+			"app": 36,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/updater/engine/test_update_channel_owner.lua": {
+			"app": 1,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/updater/engine/test_update_check_session.lua": {
@@ -4162,7 +4171,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/vendor/remap-runtime/manifest.json": {
-			"app": 2,
+			"app": 3,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/windows/Ergoptia.ahk": {
@@ -5887,7 +5896,7 @@
 			"reverse_dns": 7
 		},
 		"tools/build/InstalledUserConfiguration.hpp": {
-			"app": 8
+			"app": 6
 		},
 		"tools/build/appimage-distro-check.sh": {
 			"app": 9
@@ -6000,32 +6009,32 @@
 			"reverse_dns": 3
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeConfirmedUpdatePeer.hpp": {
-			"app": 20,
+			"app": 19,
 			"reverse_dns": 4
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenanceAdmission.hpp": {
-			"app": 7,
+			"app": 9,
 			"reverse_dns": 6
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenanceObservation.hpp": {
 			"app": 2
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenancePeer.hpp": {
-			"app": 11,
+			"app": 10,
 			"reverse_dns": 3
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeProcessIdentity.hpp": {
-			"app": 5
+			"app": 4
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimePublisher.hpp": {
 			"app": 12,
 			"reverse_dns": 7
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeUpdateApprovalCodec.hpp": {
-			"app": 4
+			"app": 3
 		},
 		"tools/build/core_sdk/source/src/share/InstalledUserConfiguration.hpp": {
-			"app": 8
+			"app": 6
 		},
 		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceCoreEndpoint.hpp": {
 			"app": 2
@@ -6038,16 +6047,13 @@
 			"app": 2
 		},
 		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceLineage.hpp": {
-			"app": 12,
+			"app": 18,
 			"reverse_dns": 7
 		},
 		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceNativeSocket.hpp": {
-			"app": 5
+			"app": 3
 		},
 		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceResponseBoundary.hpp": {
-			"app": 1
-		},
-		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceWire.h": {
 			"app": 1
 		},
 		"tools/build/core_sdk/source/src/share/core_configuration/core_configuration.hpp": {
@@ -6069,7 +6075,7 @@
 			"app": 10
 		},
 		"tools/build/core_sdk/source/src/share/remap_runtime_installed_capture.hpp": {
-			"app": 58,
+			"app": 50,
 			"reverse_dns": 19
 		},
 		"tools/build/core_sdk/source/src/share/remap_runtime_installed_configuration.hpp": {
@@ -6124,7 +6130,7 @@
 			"app": 239
 		},
 		"tools/build/homebrew-cask.cjs": {
-			"app": 7
+			"app": 5
 		},
 		"tools/build/import-kalamine-layouts.cjs": {
 			"app": 2
@@ -6150,15 +6156,19 @@
 		"tools/build/macos-dev-source-guard.cjs": {
 			"app": 2
 		},
-		"tools/build/owned-runtime-native/installed_physical_source.mm": {
+		"tools/build/macos-release-aliases.cjs": {
 			"app": 5,
+			"reverse_dns": 1
+		},
+		"tools/build/owned-runtime-native/installed_physical_source.mm": {
+			"app": 8,
 			"reverse_dns": 3
 		},
 		"tools/build/owned_runtime_install_acceptance.sh": {
-			"app": 10
+			"app": 9
 		},
 		"tools/build/owned_runtime_product_build.py": {
-			"app": 8,
+			"app": 10,
 			"reverse_dns": 2
 		},
 		"tools/build/owned_runtime_product_build_test.py": {
@@ -6213,7 +6223,7 @@
 			"app": 2
 		},
 		"tools/build/remap_runtime_patch.py": {
-			"app": 33,
+			"app": 29,
 			"reverse_dns": 4
 		},
 		"tools/build/remap_runtime_producer.py": {
@@ -6221,7 +6231,8 @@
 			"reverse_dns": 1
 		},
 		"tools/build/remap_runtime_publish.py": {
-			"app": 13
+			"app": 15,
+			"reverse_dns": 1
 		},
 		"tools/build/remap_runtime_publish_test.py": {
 			"app": 5
@@ -6390,7 +6401,7 @@
 			"app": 1
 		},
 		"tools/codegen/codegen-identifiers.cjs": {
-			"app": 4
+			"app": 5
 		},
 		"tools/codegen/codegen-keycode-data-js.cjs": {
 			"app": 1
@@ -6532,7 +6543,7 @@
 			"app": 8
 		},
 		"tools/dev/collect-macos-field-report.sh": {
-			"app": 20
+			"app": 17
 		},
 		"tools/dev/collect-windows-field-report.ps1": {
 			"app": 7
@@ -6574,7 +6585,7 @@
 			"app": 1
 		},
 		"tools/dev/macos-field-diagnostics.sh": {
-			"app": 7,
+			"app": 6,
 			"reverse_dns": 1
 		},
 		"tools/dev/macos-field-shell-checks.sh": {
@@ -6593,7 +6604,7 @@
 			"app": 1
 		},
 		"tools/dev/reset-macos-owned-runtime.sh": {
-			"app": 4
+			"app": 2
 		},
 		"tools/dev/run-linux-dev.sh": {
 			"app": 6
@@ -6696,14 +6707,14 @@
 			"app": 1
 		},
 		"tools/diagnostics/hs_delayed_timer_probe_test.py": {
-			"app": 1,
+			"app": 2,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/hs_karabiner_config_probe.py": {
 			"app": 3
 		},
 		"tools/diagnostics/hs_karabiner_config_probe_test.py": {
-			"app": 3,
+			"app": 4,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/hs_native_bootstrap.lua": {
@@ -6746,7 +6757,7 @@
 			"app": 1
 		},
 		"tools/diagnostics/macos_brew_archive_acceptance.py": {
-			"app": 6,
+			"app": 8,
 			"reverse_dns": 2
 		},
 		"tools/diagnostics/macos_brew_archive_acceptance_test.py": {
@@ -6764,18 +6775,18 @@
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_launch_gate.py": {
-			"app": 29,
+			"app": 30,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_launch_gate_test.py": {
-			"app": 52,
+			"app": 54,
 			"reverse_dns": 2
 		},
 		"tools/diagnostics/macos_launch_reset.py": {
 			"app": 1
 		},
 		"tools/diagnostics/macos_launch_reset_test.py": {
-			"app": 5,
+			"app": 12,
 			"reverse_dns": 9
 		},
 		"tools/diagnostics/macos_layout_manager_pool.py": {
@@ -6852,14 +6863,15 @@
 			"app": 1
 		},
 		"tools/diagnostics/macos_release_stage_route_test.py": {
-			"app": 6,
+			"app": 7,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_source_alias_owner_test.py": {
 			"app": 1
 		},
 		"tools/diagnostics/macos_sparkle_archive_child.swift": {
-			"app": 3
+			"app": 2,
+			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_suspended_image_owner_test.py": {
 			"app": 3
@@ -7805,7 +7817,7 @@
 			"app": 3
 		},
 		"tools/test/test-automation-query-ci-publisher.cjs": {
-			"app": 5,
+			"app": 6,
 			"reverse_dns": 1
 		},
 		"tools/test/test-bash-resolution.cjs": {
@@ -8011,7 +8023,7 @@
 			"app": 2
 		},
 		"tools/test/test-field-log-analyse.cjs": {
-			"app": 15,
+			"app": 16,
 			"reverse_dns": 1
 		},
 		"tools/test/test-field-log-scrub.cjs": {
@@ -8085,7 +8097,7 @@
 			"lab": 1
 		},
 		"tools/test/test-homebrew-cask.cjs": {
-			"app": 23
+			"app": 17
 		},
 		"tools/test/test-host-context-menu.cjs": {
 			"app": 1
@@ -8313,7 +8325,7 @@
 			"app": 9
 		},
 		"tools/test/test-legacy-folder-names.cjs": {
-			"app": 39
+			"app": 34
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"app": 5
@@ -8618,7 +8630,7 @@
 			"app": 4
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
-			"app": 30,
+			"app": 31,
 			"reverse_dns": 1
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {
@@ -8672,14 +8684,14 @@
 			"reverse_dns": 2
 		},
 		"tools/test/test-macos-sparkle-disarmed-bundles.cjs": {
-			"app": 1,
+			"app": 3,
 			"reverse_dns": 2
 		},
 		"tools/test/test-macos-sparkle-feed.cjs": {
 			"app": 61
 		},
 		"tools/test/test-macos-stable-signing-identity.cjs": {
-			"app": 19,
+			"app": 21,
 			"reverse_dns": 2
 		},
 		"tools/test/test-macos-stage-roles.cjs": {
@@ -9201,7 +9213,7 @@
 			"app": 1
 		},
 		"tools/test/test-source-run-single-owner.cjs": {
-			"app": 2,
+			"app": 3,
 			"reverse_dns": 1
 		},
 		"tools/test/test-source-trees-are-scanned.cjs": {
