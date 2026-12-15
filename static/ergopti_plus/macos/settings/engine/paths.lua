@@ -129,6 +129,19 @@ local _initialized = false
 -- a directory that exists from the first boot onwards.
 local _ensured_dirs = {}
 
+-- Paths get() resolved for the current configuration directory, by key. Every
+-- answer used to cost a stat of its folder (ensure_dir rechecks a memoised
+-- directory) and PersonalTomlPath re-read personal_hotstrings.toml, on callers
+-- that run per keystroke (the physical-shortcut admission resolves
+-- ConfigTomlPath on each key). On a configuration folder over a network share
+-- each of those calls is one round trip on the thread that serves the event
+-- taps. A path is kept only once its folder is proved to exist; a moved
+-- configuration directory starts an empty table. A folder deleted by hand
+-- during the session is not recreated by get(): the next write through it
+-- fails and logs, and the next start recreates it.
+local _resolved_dir = nil
+local _resolved = {}
+
 
 
 
@@ -525,18 +538,20 @@ end
 --- is auto-created on first call so callers need not guard ENOENT.
 --- @param filename string Bare filename inside the hammerspoon/ folder.
 --- @return string
+--- @return boolean ensured Whether the subfolder exists after the call.
 local function file_in_driver_subdir(filename)
 	local sub = NativePath.with_trailing_separator(config_dir()) .. "hammerspoon/"
-	ensure_dir(sub)
-	return sub .. filename
+	local ensured = ensure_dir(sub)
+	return sub .. filename, ensured
 end
 
 --- Absolute path to the user's personal hotstrings folder, auto-created on first
 --- access so callers need not guard ENOENT.
 --- @return string Absolute path with trailing slash.
+--- @return boolean settled Whether the folder and its baseline file both exist.
 local function personal_hotstrings_dir()
 	local p = NativePath.with_trailing_separator(config_dir()) .. AppDirs.config.hotstrings_dir .. "/"
-	ensure_dir(p)
+	local settled = ensure_dir(p)
 	-- Bootstrap an empty personal_hotstrings.toml on first use so the user always
 	-- has a file to open rather than a confusing ENOENT.
 	local toml_path = p .. AppDirs.config.personal_hotstrings_file
@@ -544,13 +559,31 @@ local function personal_hotstrings_dir()
 	if read_status == "absent" then
 		local _, create_status = FileSystem.create_if_absent(toml_path, "")
 		if create_status ~= "created" and create_status ~= "exists" then
+			settled = false
 			Logger.error(LOG, "Personal hotstrings baseline did not commit.")
 		end
 	elseif read_status ~= "ok" then
+		settled = false
 		Logger.error(LOG, "Personal hotstrings path could not be read; baseline creation refused "
 			.. "(failure content withheld).")
 	end
-	return p
+	return p, settled
+end
+
+--- Answers one get() key from the table of the current configuration
+--- directory, resolving it on first use. An unsettled resolution (a folder not
+--- created yet, an unreadable baseline) is retried at the next call.
+--- @param key string get() key.
+--- @param resolve function Returns the path and whether it is settled.
+--- @return string path
+local function resolve_cached(key, resolve)
+	local dir = config_dir()
+	if _resolved_dir ~= dir then _resolved_dir, _resolved = dir, {} end
+	local cached = _resolved[key]
+	if cached ~= nil then return cached end
+	local path, settled = resolve()
+	if settled == true then _resolved[key] = path end
+	return path
 end
 
 
@@ -678,6 +711,14 @@ function M.is_initialized()
 	return _initialized
 end
 
+-- The Hammerspoon-specific files under <config_dir>/hammerspoon/, by get() key.
+local DRIVER_SUBDIR_FILES = {
+	ConfigTomlPath           = "config.toml",
+	TapHoldConfigPath        = "tap_hold.toml",
+	MlxActiveModelPath       = "mlx_active_model.txt",
+	PersonalShortcutsLuaPath = "personal_shortcuts.lua",
+}
+
 --- Resolves a well-known personal file by name.
 --- @param key string One of: "PersonalTomlPath", "PersonalInfoTomlPath",
 ---   "HotstringsDirPath", "PersonalHotstringsDir", "ConfigTomlPath",
@@ -685,15 +726,15 @@ end
 --- @return string The resolved absolute path, or "" for an unknown key.
 function M.get(key)
 	-- Shared at the root of config_dir (both drivers may read these):
-	if key == "PersonalTomlPath"      then return personal_hotstrings_dir() .. AppDirs.config.personal_hotstrings_file end
+	if key == "PersonalTomlPath"      then return M.get("PersonalHotstringsDir") .. AppDirs.config.personal_hotstrings_file end
 	if key == "PersonalInfoTomlPath"  then return file_in_config("personal_info.toml")                    end
 	if key == "HotstringsDirPath"     then return config_dir()                                            end
-	if key == "PersonalHotstringsDir" then return personal_hotstrings_dir()                               end
+	if key == "PersonalHotstringsDir" then return resolve_cached(key, personal_hotstrings_dir)            end
 	-- Hammerspoon-specific (under <config_dir>/hammerspoon/):
-	if key == "ConfigTomlPath"           then return file_in_driver_subdir("config.toml")               end
-	if key == "TapHoldConfigPath"        then return file_in_driver_subdir("tap_hold.toml")             end
-	if key == "MlxActiveModelPath"       then return file_in_driver_subdir("mlx_active_model.txt")      end
-	if key == "PersonalShortcutsLuaPath" then return file_in_driver_subdir("personal_shortcuts.lua")   end
+	local filename = DRIVER_SUBDIR_FILES[key]
+	if filename then
+		return resolve_cached(key, function() return file_in_driver_subdir(filename) end)
+	end
 	return ""
 end
 
