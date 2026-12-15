@@ -61,6 +61,28 @@ local _flow = nil
 -- ===============================
 -- ===============================
 
+-- The label of each status, spelled out so every key is visible to the
+-- translation audit.
+local STATUS_KEYS = {
+	[Flow.GRANTED]  = "permission_assistant.status.granted",
+	[Flow.MISSING]  = "permission_assistant.status.missing",
+	[Flow.UNKNOWN]  = "permission_assistant.status.unknown",
+	[Flow.CHECKING] = "permission_assistant.status.checking",
+}
+
+-- The name and the reason of each grant of the catalogue (onboarding_permissions.PERMISSIONS).
+local ROW_KEYS = {
+	accessibility = { name = "permission_assistant.accessibility.name", why = "permission_assistant.accessibility.why" },
+	input_monitoring = { name = "permission_assistant.input_monitoring.name",
+		why = "permission_assistant.input_monitoring.why" },
+	screen_recording = { name = "permission_assistant.screen_recording.name",
+		why = "permission_assistant.screen_recording.why" },
+	driver_extension = { name = "permission_assistant.driver_extension.name",
+		why = "permission_assistant.driver_extension.why" },
+	remap_input_monitoring = { name = "permission_assistant.remap_input_monitoring.name",
+		why = "permission_assistant.remap_input_monitoring.why" },
+}
+
 --- Every translated string the page draws.
 --- @param app_name string Name of the app the user allows.
 --- @return table strings
@@ -78,14 +100,11 @@ function M.strings(app_name)
 		status = {},
 		rows = {},
 	}
-	for _, status in ipairs({ Flow.GRANTED, Flow.MISSING, Flow.UNKNOWN, Flow.CHECKING }) do
-		strings.status[status] = i18n.get("permission_assistant.status." .. status)
-	end
+	for status, key in pairs(STATUS_KEYS) do strings.status[status] = i18n.get(key) end
 	for _, def in ipairs(Flow.PERMISSIONS) do
-		strings.rows[def.id] = {
-			name = i18n.get("permission_assistant." .. def.id .. ".name"),
-			why = i18n.get("permission_assistant." .. def.id .. ".why"),
-		}
+		local keys = ROW_KEYS[def.id]
+		if keys == nil then error("permission_assistant: no strings for permission " .. def.id, 2) end
+		strings.rows[def.id] = { name = i18n.get(keys.name), why = i18n.get(keys.why) }
 	end
 	return strings
 end

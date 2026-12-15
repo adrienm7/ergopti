@@ -4475,7 +4475,7 @@
 	"permission_assistant.status.unknown": "macOS lässt die App dies nicht prüfen",
 	"permission_assistant.status.checking": "Wird geprüft …",
 	"permission_assistant.allow": "Erlauben …",
-	"permission_assistant.optional": "optional",
+	"permission_assistant.optional": "nicht erforderlich",
 	"permission_assistant.drag_hint": "Ziehe dieses Symbol in die Liste und schalte es dann ein.",
 	"permission_assistant.drag_unavailable": "Kein Symbolfenster erschienen: Klicke auf + unter der Liste und wähle {1}.",
 	"permission_assistant.done": "Alles ist erlaubt.",

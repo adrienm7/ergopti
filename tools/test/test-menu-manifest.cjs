@@ -8705,6 +8705,8 @@ console.log(
 			locale['menu.global.clean_unused_keys'],
 			locale['menu.global.config_folder'],
 			locale['menu.global.setup_wizard'],
+			// The permissions assistant, macOS only: hidden on Linux by the contract.
+			locale['menu.global.permissions_assistant'],
 			'-',
 			title('header_network'),
 			locale['menu.debug.proxy_override'],
