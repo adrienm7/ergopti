@@ -31,6 +31,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const Paths = require('../lib/repo-paths.cjs');
 const LINT_SCRIPT = path.join(REPO_ROOT, 'tools/lint/lint-conventions.js');
 // The fixer must only see an owned miniature tree; a gate must never rewrite
 // unrelated source files in the checkout it is validating.
@@ -49,13 +50,20 @@ function prepareLintFixture() {
 	for (const relative of [
 		'tools/lint/lint-conventions.js',
 		'tools/lint/hex-colours.cjs',
-		'tools/lib/paths.cjs'
+		'tools/lib/paths.cjs',
+		// The manifest and its reader, which the lint's '#paths' import loads.
+		path.relative(REPO_ROOT, require.resolve('../lib/repo-paths.cjs')),
+		Paths.MANIFEST_REL
 	]) {
 		const target = path.join(FIXTURE_ROOT, relative);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.copyFileSync(path.join(REPO_ROOT, relative), target);
 	}
-	fs.writeFileSync(path.join(FIXTURE_ROOT, 'package.json'), '{"type":"module"}\n');
+	// The lint reads its scan roots from the paths manifest through '#paths'.
+	fs.writeFileSync(
+		path.join(FIXTURE_ROOT, 'package.json'),
+		JSON.stringify({ type: 'module', imports: { '#paths': './tools/lib/repo-paths.cjs' } }) + '\n'
+	);
 	// The hex-colour rule lists the tracked sources of the tree it lints, so the
 	// miniature tree is a repository with an empty baseline.
 	fs.writeFileSync(path.join(FIXTURE_ROOT, 'tools/lint/hex-literal-baseline.json'), '{}\n');
@@ -64,11 +72,11 @@ function prepareLintFixture() {
 	// plan added to the lint's scan.
 	const lint = fs.readFileSync(path.join(REPO_ROOT, 'tools/lint/lint-conventions.js'), 'utf8');
 	const scanned = [
-		...lint.matchAll(/join\(REPO_ROOT, 'static\/ergopti_plus\/(macos|linux)\/([\w/]+)'\)/g)
+		...lint.matchAll(/join\(REPO_ROOT, repoExpand\('\{ergoptia\}\/(macos|linux)\/([\w/]+)'\)\)/g)
 	];
 	assert.ok(scanned.length >= 2, 'the lint names the Lua folders of the drivers it scans');
 	for (const [, driver, directory] of scanned) {
-		const target = path.join(FIXTURE_ROOT, 'static/ergopti_plus', driver, directory, 'fixture.lua');
+		const target = path.join(FIXTURE_ROOT, Paths.rel('ergoptia'), driver, directory, 'fixture.lua');
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, `-- ${directory}/fixture.lua\nreturn {}\n`);
 	}
