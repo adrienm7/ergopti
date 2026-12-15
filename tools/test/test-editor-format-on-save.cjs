@@ -5,6 +5,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const readJson = (relativePath) =>
@@ -148,7 +149,7 @@ assert.ok(
 // ESLint is not installed: the lint runs Prettier, then the repository convention linter.
 assert.strictEqual(
 	pkg.scripts.lint,
-	'prettier --check . && node ./tools/lint/lint-conventions.js --fail-on-violations'
+	`prettier --check . && node ./${repoPaths.rel('tools.lint')}/lint-conventions.js --fail-on-violations`
 );
 assert.strictEqual(pkg.scripts.format, 'node ./tools/lint/format.cjs --write');
 assert.strictEqual(pkg.scripts['format:check'], 'node ./tools/lint/format.cjs --check');
