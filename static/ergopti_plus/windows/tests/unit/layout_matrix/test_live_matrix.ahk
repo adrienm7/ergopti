@@ -92,6 +92,8 @@ LM_Register("tap-hold altgr", "output sent during a synthetic AltGr hold is unmo
 ; Windows generates for it (a fake LCtrl first on an AltGr layout), must keep
 ; the tap (the AltGr key tapped as Tab typed nothing on AZERTY).
 _LML_AltGrTapKeepsItsTap(Class) {
+	if (Class["family"] == "plain")
+		TestNotExecuted(Class["label"] . " has no AltGr key: its right Alt is a plain Alt, whose lone tap opens a menu")
 	LM_Live(Class, _LML_AltGrTapBody)
 }
 _LML_AltGrTapBody(Probe) {

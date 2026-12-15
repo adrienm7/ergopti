@@ -167,13 +167,11 @@ LM_Live(Class, Body, InitialText := "") {
 		Synth: _TH_SyntheticHeldKeys, Pending: _TH_SyntheticReleasePendingKeys, User: _TH_SyntheticUserHeldKeys,
 		Found: _TH_AltGrFoundLCtrlDown, Track: _TH_TapHoldTrackState, Level: A_SendLevel}
 	Previous := DllCall("GetKeyboardLayout", "UInt", 0, "Ptr")
-	Window := Gui()
+	; No system menu: a lone plain-Alt release (right Alt on QWERTY) would open
+	; its modal menu loop on this very thread and hang the run.
+	Window := Gui("-SysMenu")
 	Receiver := Window.AddEdit("w400 h60", InitialText)
 	PreviousCritical := Critical("Off")
-	; A case stuck in a modal loop (a lone Alt release puts the window in menu
-	; mode) is escaped so it fails on its assertions instead of hanging the job.
-	Watchdog := (*) => SendEvent("{Esc}{Esc}")
-	SetTimer(Watchdog, -15000)
 	try {
 		Window.Show()
 		Receiver.Focus()
@@ -196,7 +194,6 @@ LM_Live(Class, Body, InitialText := "") {
 		LM_AssertNoModifierDown(Class)
 		return Result
 	} finally {
-		SetTimer(Watchdog, 0)
 		LM_ReleaseEveryModifier()
 		_AHK_SendInput := Saved.Send
 		_AHK_SendEvent := Saved.SendEvent
