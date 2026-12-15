@@ -899,7 +899,7 @@ def collect(output, state, home, executables):
     unified_logs = collect_unified_logs(
         output,
         (
-            ("unified.log", 'process == "ErgoptiPlus" OR process == "Hammerspoon"'),
+            ("unified.log", 'process == "Ergoptia" OR process == "Hammerspoon"'),
             (
                 "appleevents-system.log",
                 'process == "tccd" OR process == "appleeventsd" '
@@ -913,9 +913,7 @@ def collect(output, state, home, executables):
     ):
         if folder.is_dir():
             for report in folder.iterdir():
-                if report.is_file() and (
-                    "Hammerspoon" in report.name or "ErgoptiPlus" in report.name
-                ):
+                if report.is_file() and ("Hammerspoon" in report.name or "Ergoptia" in report.name):
                     (output / "crash-reports").mkdir(exist_ok=True)
                     shutil.copyfile(report, output / "crash-reports" / report.name)
     return {"errors": errors, "windows": windows, "unified_logs": unified_logs}

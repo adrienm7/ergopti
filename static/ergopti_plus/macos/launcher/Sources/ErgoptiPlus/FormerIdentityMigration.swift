@@ -39,7 +39,7 @@ enum FormerIdentityMigration {
 	}
 
 	/// The hs.settings key (embedded Hammerspoon domain) that asks the Lua runtime for the one-time notice.
-	static let noticeSettingKey = "ergopti_former_identity_notice"
+	static let noticeSettingKey = Identifiers.MacosNotifications.formerIdentityNoticeSetting
 	/// The launcher domain key recording that the former preferences were copied, so the copy runs once.
 	static let migratedKey = "ergopti_former_identity_migrated"
 	/// Keys never copied: the launcher writes them itself for the bundle that runs now.

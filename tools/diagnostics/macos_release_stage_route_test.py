@@ -284,7 +284,7 @@ if name=='stat':
 elif name=='plutil':
     d=json.loads(Path(a[-1]).read_bytes()); v=d[a[1]]
     print('true' if v is True else 'false' if v is False else v)
-elif name=='ErgoptiPlus':
+elif name=='Ergoptia':
     raw=sys.stdin.buffer.read()
     expected={'version':1,'url':c['url'],'sha256':c['digest'],'output':c['archive'],'timeout_ms':1200000,'idle_timeout_ms':600000}
     record('native', argv=a, stdin_hex=raw.hex(), stdin_eof=True, pid=os.getpid())
@@ -344,7 +344,7 @@ def main():
             tools = root / "tools"
             tools.mkdir()
             running = root / "Running.app"
-            launcher = running / "Contents" / "MacOS" / "ErgoptiPlus"
+            launcher = running / "Contents" / "MacOS" / "Ergoptia"
             launcher.parent.mkdir(parents=True)
             toolbody = "#!" + sys.executable + "\n" + TOOL
             launcher.write_text(toolbody)

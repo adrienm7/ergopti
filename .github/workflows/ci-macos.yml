@@ -2815,6 +2815,8 @@ jobs:
           # accepts across the identifier change (macos-release-aliases.cjs).
           node tools/build/macos-release-aliases.cjs archive build/macos/Ergoptia.app build/macos/aliases
           node tools/build/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
+          # The alias signatures publish beside the primary ones (one _*.sig upload path).
+          cp build/macos/aliases/_ErgoptiPlus.app.zip.sig build/macos/aliases/_ErgoptiPlus.app.tar.xz.sig build/macos/
           echo "Declared Sparkle archive signatures and exact publication receipt written."
 
       - name: Generate Sparkle appcast
@@ -2881,7 +2883,6 @@ jobs:
             build/macos/Ergoptia.app.tar.xz
             build/macos/aliases/ErgoptiPlus.app.zip
             build/macos/aliases/ErgoptiPlus.app.tar.xz
-            build/macos/aliases/_*.sig
             build/macos/Ergopti_macOS.zip
             build/macos/_*.sig
             build/macos/macos-publication.json

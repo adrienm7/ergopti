@@ -19,7 +19,7 @@ local Checks = require("diagnostics.engine.field_check.checks")
 --- Runs the check over canned facts.
 local function run(facts)
 	local report, finished = Report.new_report("engine_icon"), 0
-	local defaults = { embedded = true, readable = true, icon_file = "ErgoptiPlus", app_icon_file = "ErgoptiPlus",
+	local defaults = { embedded = true, readable = true, icon_file = "Ergoptia", app_icon_file = "Ergoptia",
 		icns_present = true }
 	for key, value in pairs(facts or {}) do defaults[key] = value end
 	Check.engine_icon({ engine_icon_facts = function() return defaults end }, report,
@@ -49,7 +49,7 @@ helpers.describe("field_engine_icon: the icon the embedded engine declares", fun
 	helpers.it("passes on the plist the build writes", function()
 		local steps = run({ icon_file = "Ergoptia.icns" })
 		helpers.assert_eq(steps.engine_icon_file.state, Report.STATE_PASS)
-		helpers.assert_eq(steps.engine_icon_file.value, "ErgoptiPlus")
+		helpers.assert_eq(steps.engine_icon_file.value, "Ergoptia")
 		helpers.assert_eq(steps.engine_icon_name.state, Report.STATE_PASS)
 		helpers.assert_eq(steps.engine_icns.state, Report.STATE_PASS)
 	end)

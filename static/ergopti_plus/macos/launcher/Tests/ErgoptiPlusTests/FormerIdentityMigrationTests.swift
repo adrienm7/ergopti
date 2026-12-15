@@ -18,8 +18,7 @@ final class FormerIdentityMigrationTests: XCTestCase {
 
 	func testTheFormerAndNewNamesDiffer() {
 		XCTAssertNotEqual(Identifiers.MacosFormer.bundle, Identifiers.App.bundle)
-		XCTAssertEqual(Identifiers.App.bundle, "Ergoptia.app")
-		XCTAssertEqual(kErgoptiBundleId, "fr.ergopti.ergoptia")
+		XCTAssertEqual(kErgoptiBundleId, Identifiers.BundleIds.launcher)
 		XCTAssertNotEqual(Identifiers.MacosFormer.launcherBundleId, kErgoptiBundleId)
 	}
 
@@ -68,8 +67,8 @@ final class FormerIdentityMigrationTests: XCTestCase {
 	}
 
 	func testPreferencesAreCopiedWithoutReplacingNewerValues() {
-		let formerDomain = "fr.ergopti.tests.former-" + UUID().uuidString
-		let currentDomain = "fr.ergopti.tests.current-" + UUID().uuidString
+		let formerDomain = "FormerIdentityMigrationTests.former-" + UUID().uuidString
+		let currentDomain = "FormerIdentityMigrationTests.current-" + UUID().uuidString
 		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost
 		defer {
 			for domain in [formerDomain, currentDomain] {

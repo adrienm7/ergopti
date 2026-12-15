@@ -33,7 +33,7 @@ helpers.describe("field run crash report port", function()
 		assert(lfs.mkdir(home .. "/Library/Logs"))
 		local reports = home .. "/Library/Logs/DiagnosticReports"
 		assert(lfs.mkdir(reports))
-		write(reports .. "/ErgoptiPlus-2026-10-30-205212.ips", '{"app_name":"ErgoptiPlus","bug_type":"309"}\n'
+		write(reports .. "/Ergoptia-2026-10-30-205212.ips", '{"app_name":"Ergoptia","bug_type":"309"}\n'
 			.. '{"procPath":"/Users/someone/x","exception":{"type":"EXC_CRASH","signal":"SIGKILL"},'
 			.. '"termination":{"namespace":"CODESIGNING"}}')
 		write(reports .. "/ollama-2026-10-30.hang", "hang\n")
@@ -75,7 +75,7 @@ helpers.describe("field run crash report port", function()
 		helpers.assert_eq(counts.driver_earlier, 0)
 		local kinds = {}
 		for _, entry in ipairs(counts.owned) do kinds[entry.process] = entry.kind end
-		helpers.assert_eq(kinds.ergoptiplus, "crash:exc_crash:sigkill:codesigning")
+		helpers.assert_eq(kinds.ergoptia, "crash:exc_crash:sigkill:codesigning")
 		helpers.assert_eq(kinds.ollama, "hang")
 		for _, name in ipairs(entries) do os.remove(reports .. "/" .. name) end
 		lfs.rmdir(reports); lfs.rmdir(home .. "/Library/Logs"); lfs.rmdir(home .. "/Library"); lfs.rmdir(home)

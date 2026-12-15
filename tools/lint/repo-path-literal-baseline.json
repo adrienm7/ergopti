@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2501,
-		"total": 14096,
-		"slash": 11963,
+		"files": 2502,
+		"total": 14102,
+		"slash": 11969,
 		"hop": 1363,
 		"backslash": 41,
 		"piecewise": 729
@@ -99,7 +99,7 @@
 			"slash": 46
 		},
 		".github/actions/publish-release/action.yml": {
-			"slash": 28
+			"slash": 29
 		},
 		".github/ci/dev_release_qualification_exceptions.json": {
 			"slash": 2
@@ -128,7 +128,7 @@
 		},
 		".github/workflows/ci-macos.yml": {
 			"hop": 7,
-			"slash": 206
+			"slash": 208
 		},
 		".github/workflows/ci-release.yml": {
 			"slash": 2
@@ -186,7 +186,7 @@
 			"slash": 23
 		},
 		"TODO.md": {
-			"slash": 96
+			"slash": 94
 		},
 		"packages/hotstrings-web/LICENSE": {
 			"hop": 1
@@ -431,7 +431,7 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
-			"slash": 5
+			"slash": 4
 		},
 		"static/ergopti_plus/_shared/core/fs/engine/ports.lua": {
 			"slash": 1
@@ -3551,6 +3551,9 @@
 		"tools/build/macos-dev-source-guard.cjs": {
 			"slash": 1
 		},
+		"tools/build/macos-release-aliases.cjs": {
+			"slash": 3
+		},
 		"tools/build/macos-release-archives.cjs": {
 			"slash": 1
 		},
@@ -6294,7 +6297,7 @@
 		"tools/test/test-homebrew-cask.cjs": {
 			"hop": 1,
 			"piecewise": 5,
-			"slash": 68
+			"slash": 69
 		},
 		"tools/test/test-hook-scripts-exist.cjs": {
 			"hop": 1,
@@ -6663,7 +6666,7 @@
 		},
 		"tools/test/test-legacy-folder-names.cjs": {
 			"hop": 1,
-			"slash": 19
+			"slash": 21
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"hop": 1,

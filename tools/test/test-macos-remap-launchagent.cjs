@@ -168,7 +168,7 @@ check(
 );
 check(
 	JSON.stringify(plistArray('ProgramArguments')) ===
-		JSON.stringify(['ErgoptiPlus', '--karabiner-lease-guardian']),
+		JSON.stringify(['Ergoptia', '--karabiner-lease-guardian']),
 	'the LaunchAgent argv must contain only the dedicated headless guardian role'
 );
 check(plistBoolean('RunAtLoad'), 'the guardian must start when launchd loads the job');

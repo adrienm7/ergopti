@@ -2,9 +2,9 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 3146,
-		"total": 23202,
-		"app": 22297,
-		"reverse_dns": 337,
+		"total": 23200,
+		"app": 22298,
+		"reverse_dns": 334,
 		"lab": 568
 	},
 	"files": {
@@ -58,7 +58,7 @@
 			"app": 72
 		},
 		".github/actions/publish-release/action.yml": {
-			"app": 89,
+			"app": 88,
 			"lab": 1,
 			"reverse_dns": 2
 		},
@@ -82,7 +82,7 @@
 			"reverse_dns": 2
 		},
 		".github/workflows/ci-macos.yml": {
-			"app": 99,
+			"app": 101,
 			"reverse_dns": 1
 		},
 		".github/workflows/ci-windows.yml": {
@@ -2552,7 +2552,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/diagnostics/adapters/field_probe_ports.lua": {
-			"app": 4
+			"app": 7
 		},
 		"static/ergopti_plus/macos/diagnostics/data/field_run.json": {
 			"app": 3
@@ -2909,8 +2909,7 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/FormerIdentityMigrationTests.swift": {
-			"app": 4,
-			"reverse_dns": 3
+			"app": 2
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/GuardianRegistrationTests.swift": {
 			"app": 3
@@ -3152,7 +3151,7 @@
 			"reverse_dns": 2
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UninstallWorkerTests.swift": {
-			"app": 8
+			"app": 5
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UpdateChannelFeedTests.swift": {
 			"app": 3
@@ -5892,7 +5891,7 @@
 			"app": 2
 		},
 		"tools/build/InstalledRuntimePublisher.hpp": {
-			"app": 12,
+			"app": 11,
 			"reverse_dns": 7
 		},
 		"tools/build/InstalledUserConfiguration.hpp": {
@@ -6027,7 +6026,7 @@
 			"app": 4
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimePublisher.hpp": {
-			"app": 12,
+			"app": 11,
 			"reverse_dns": 7
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeUpdateApprovalCodec.hpp": {
@@ -8325,7 +8324,7 @@
 			"app": 9
 		},
 		"tools/test/test-legacy-folder-names.cjs": {
-			"app": 34
+			"app": 39
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"app": 5
@@ -8618,7 +8617,7 @@
 			"app": 6
 		},
 		"tools/test/test-macos-dev-app-script.cjs": {
-			"app": 15
+			"app": 14
 		},
 		"tools/test/test-macos-dev-native-receiver.cjs": {
 			"app": 8

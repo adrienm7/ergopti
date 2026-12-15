@@ -891,7 +891,7 @@ function reportFolder(paths) {
 				],
 				environment: { HOME: reportHome }
 			});
-			fs.writeFileSync(path.join(dir, 'ErgoptiPlus-2026-10-30-210130.ips'), `${header}\n${body}`);
+			fs.writeFileSync(path.join(dir, 'Ergoptia-2026-10-30-210130.ips'), `${header}\n${body}`);
 			fs.writeFileSync(path.join(dir, 'Safari-2026-10-30.ips'), `${header}\n${body}`);
 			const old = path.join(dir, 'ollama-2026-10-01.ips');
 			fs.writeFileSync(old, `${header}\n${body}`);
@@ -910,7 +910,7 @@ function reportFolder(paths) {
 			assert.match(result.stdout, /^ {2}termination\.namespace: CODESIGNING$/m);
 			assert.match(result.stdout, /^ {2}procRole: Background$/m);
 			assert.match(result.stdout, /^ {2}parentProc: launchd$/m);
-			assert.match(result.stdout, /^ {2}codeSigningID: com\.ergoptiplus\.app$/m);
+			assert.match(result.stdout, /^ {2}codeSigningID: fr\.ergopti\.ergoptia$/m);
 			assert.match(
 				result.stdout,
 				/^ {2}codeSigningTeamID: none$/m,

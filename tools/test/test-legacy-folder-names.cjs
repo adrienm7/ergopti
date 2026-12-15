@@ -62,6 +62,10 @@ const OWNERS = new Set([
 	'static/ergopti_plus/windows/settings/engine/migration/legacy_folder_migration.ahk',
 	'static/ergopti_plus/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk',
 	'docs/tooling/one-folder-name-handoff.md',
+	// The decision and the rename plan name the former owned runtime folder
+	// they retired (dated records, never rewritten).
+	'docs/memory/maintainer-decisions.md',
+	'docs/plans/rename-ergopti-products.md',
 	'TODO.md',
 	'TODO-tests-linux.md',
 	'TODO-tests-macos.md',
@@ -200,7 +204,7 @@ for (const planted of [
 	'~/Library/Logs/ergopti_plus/launcher.log',
 	'~/Library/Caches/ergopti_plus/metrics',
 	'~/Library/Application Support/ergopti_plus/control',
-	'~/Library/Application Support/Ergopti/paths.toml',
+	'~/Library/Application Support/ErgoptiPlus/paths.toml',
 	'%LOCALAPPDATA%\\ergopti_plus_ollama',
 	'%LOCALAPPDATA%\\Ergopti-ollama\\versions',
 	'%APPDATA%\\Ergopti\\paths.toml',
@@ -213,7 +217,7 @@ for (const planted of [
 	'${XDG_CONFIG_HOME:-$HOME/.config}/ErgoptiPlus/config.toml',
 	'~/Library/Logs/ergopti/launcher.log',
 	'$HOME/Library/Caches/ergopti/dev/db.sqlite',
-	'~/Library/Application Support/Ergopti/paths.toml',
+	'~/Library/Application Support/ErgoptiPlus/paths.toml',
 	'~/Library/Application Support/Ergopti/config/hotstrings',
 	'$HOME/Library/Application Support/Ergopti/config',
 	'~/.config/Ergopti/hammerspoon',
@@ -222,7 +226,11 @@ for (const planted of [
 	'C:\\Users\\me\\AppData\\Roaming\\ErgoptiPlus\\logs',
 	'%APPDATA%\\ErgoptiPlus\\config.ini',
 	'~/Library/Preferences/ErgoptiPlus/state',
-	'~/Library/Application Support/Ergopti/LeaseGuardian'
+	'~/Library/Application Support/ErgoptiPlus/LeaseGuardian',
+	// Since the runtime 16.3.0-ergopti.8 names the Ergopti root, its former
+	// system tree and per-user home are old spellings too.
+	'/Library/Application Support/ErgoptiPlus/Runtime',
+	'~/Library/Application Support/ErgoptiPlus/karabiner/karabiner.json'
 ])
 	assert(findings(planted, rows).length > 0, `the gate must catch: ${planted}`);
 for (const allowed of [
