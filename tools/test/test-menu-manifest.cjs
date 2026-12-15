@@ -6586,7 +6586,7 @@ console.log(
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
 			recursive: true
 		});
-		// tools/lib/repo-paths.cjs finds the repository by its path manifest.
+		// The #paths module finds the repository by its path manifest folder.
 		fs.cpSync(path.join(REPO_ROOT, 'manifest'), path.join(fixture, 'manifest'), {
 			recursive: true
 		});
@@ -7067,7 +7067,7 @@ console.log(
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
 			recursive: true
 		});
-		// tools/lib/repo-paths.cjs finds the repository by its path manifest.
+		// The #paths module finds the repository by its path manifest folder.
 		fs.cpSync(path.join(REPO_ROOT, 'manifest'), path.join(fixture, 'manifest'), {
 			recursive: true
 		});
