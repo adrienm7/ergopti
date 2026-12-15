@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3143,
-		"total": 23071,
-		"app": 22183,
+		"files": 3145,
+		"total": 23070,
+		"app": 22182,
 		"reverse_dns": 320,
 		"lab": 568
 	},
@@ -50,6 +50,18 @@
 		".github/ISSUE_TEMPLATE/feature_request.yml": {
 			"app": 4
 		},
+		".github/actions/build-linux/action.yml": {
+			"app": 44,
+			"reverse_dns": 1
+		},
+		".github/actions/build-windows/action.yml": {
+			"app": 72
+		},
+		".github/actions/publish-release/action.yml": {
+			"app": 76,
+			"lab": 1,
+			"reverse_dns": 2
+		},
 		".github/ci/dev_release_qualification_exceptions.json": {
 			"app": 2
 		},
@@ -66,23 +78,18 @@
 			"app": 2
 		},
 		".github/workflows/ci-linux.yml": {
-			"app": 259,
-			"reverse_dns": 3
+			"app": 215,
+			"reverse_dns": 2
 		},
 		".github/workflows/ci-macos.yml": {
 			"app": 95,
 			"reverse_dns": 1
 		},
-		".github/workflows/ci-release.yml": {
-			"app": 76,
-			"lab": 1,
-			"reverse_dns": 2
-		},
 		".github/workflows/ci-windows.yml": {
-			"app": 130
+			"app": 58
 		},
 		".github/workflows/ci.yml": {
-			"app": 2
+			"app": 1
 		},
 		".github/workflows/windows-test-replay.yml": {
 			"app": 5

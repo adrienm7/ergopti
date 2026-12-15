@@ -14,8 +14,12 @@
  *              that climbs above the root folder holding the file
  * and holds them to tools/lint/repo-path-literal-baseline.json, which may only
  * shrink. Exempt: the manifest, generated outputs (tools/build/generators.cjs),
- * the manifest's literal_holders and history globs, lockfiles and the Claude
- * skill mirror.
+ * the manifest's literal_holders and history globs, lockfiles, the Claude
+ * skill mirror and the test suite registries (a path list by nature). Two
+ * structurally required lines are not counted: a file's first-line header
+ * naming its own path (after a shebang), which the convention lint demands,
+ * and a workflow or action step's `uses: ./…`, which GitHub reads only as a
+ * literal path.
  *
  * USAGE: node tools/test/test-repo-path-literals.cjs [--shrink|--report|--self-test]
  * ==============================================================================
@@ -104,6 +108,7 @@ function makeCounter(values, roots, independent) {
 	};
 
 	return (rel, text) => {
+		text = blankRequiredLines(rel, text);
 		const counts = {};
 		const add = (kind, n = 1) => {
 			if (n > 0) counts[kind] = (counts[kind] || 0) + n;
@@ -137,6 +142,29 @@ function makeCounter(values, roots, independent) {
 		}
 		return counts;
 	};
+}
+
+/** A comment line that names the file itself, as the convention lint's header does. */
+const HEADER = /^\s*(?:#|\/\/|--|;|<!--)\s*(\S+?)\s*(?:-->)?\s*$/;
+/** A step's local action or reusable workflow, which GitHub reads only as a literal. */
+const LOCAL_USES = /^\s*(?:-\s+)?uses:\s*['"]?\.\/\S+?['"]?\s*$/;
+
+/**
+ * Blanks the structurally required path lines: the first-line header naming
+ * the file's own path (the line after a shebang), and in workflow and action
+ * YAML every `uses: ./…` step line. Blanking keeps every other offset.
+ * @param {string} rel Repository-relative path of the file.
+ * @param {string} text File text.
+ * @returns {string}
+ */
+function blankRequiredLines(rel, text) {
+	const lines = text.split('\n');
+	const first = lines[0]?.startsWith('#!') ? 1 : 0;
+	const header = HEADER.exec(lines[first] ?? '');
+	if (header && header[1] === rel) lines[first] = '';
+	if (/^\.github\/.*\.ya?ml$/.test(rel))
+		for (let i = 0; i < lines.length; i++) if (LOCAL_USES.test(lines[i])) lines[i] = '';
+	return lines.join('\n');
 }
 
 /** Every path value the manifest defines or used to define. */
@@ -176,6 +204,24 @@ function selfTest() {
 		'see https://github.com/owner/repo/tree/dev/docs/x'
 	].join('\n');
 	assert.deepEqual(count('static/ergopti_plus/windows/a/b/c.ahk', clean), {});
+	// The first-line header naming the file itself is required, after a shebang
+	// too; a header naming another file, or the same line further down, counts.
+	// The planted paths are built from the manifest, so this file holds none.
+	const ci = (name) => repoPaths.rel('tools.ci', name);
+	const test = (name) => repoPaths.rel('tools.test', name);
+	assert.deepEqual(count(ci('zz.sh'), `#!/usr/bin/env bash\n# ${ci('zz.sh')}\n`), {});
+	assert.deepEqual(count(test('zz.cjs'), `// ${test('zz.cjs')}\n`), {});
+	assert.deepEqual(count(test('zz.cjs'), `// ${test('other.cjs')}\n`), { slash: 1 });
+	assert.deepEqual(count(test('zz.cjs'), `'use strict';\n// ${test('zz.cjs')}\n`), { slash: 1 });
+	// A workflow or action step's local `uses:` is GitHub's literal; anywhere
+	// else, or as a run line, it counts.
+	const action = repoPaths.rel('github', 'actions', 'zz');
+	const workflow = repoPaths.rel('github.workflows', 'zz.yml');
+	const uses = `      - uses: ./${action}\n        uses: ./${workflow}\n`;
+	assert.deepEqual(count(workflow, uses), {});
+	assert.deepEqual(count(`${action}/action.yml`, uses), {});
+	assert.deepEqual(count(test('zz.cjs'), uses), { slash: 2 });
+	assert.deepEqual(count(workflow, `        run: node ${ci('zz.cjs')}\n`), { slash: 1 });
 }
 
 if (require.main === module)
@@ -190,6 +236,8 @@ if (require.main === module)
 			...manifest.history,
 			'**/package-lock.json',
 			'uv.lock',
+			// The JS suite registry lists each test by its path: a sanctioned consumer.
+			`${repoPaths.rel('tools.test')}/features/*/suite.json`,
 			'.claude/**'
 		],
 		exemptFiles: [BASELINE_REL, ...allOutputs()],
