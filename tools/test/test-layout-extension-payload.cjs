@@ -26,6 +26,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/python.cjs');
+const { rel } = require('#paths');
+const pipeline = require('./ci-pipeline.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CHECKER = path.join(ROOT, 'tools', 'build', 'check_layout_extension_payload.py');
@@ -241,10 +243,9 @@ check('a bound file stored as a symlink in the Windows bundle archive is refused
 check(
 	'the Windows packaging verifies the bundle archive the exe embeds, right after building it',
 	() => {
-		const workflow = fs.readFileSync(
-			path.join(ROOT, '.github', 'workflows', 'ci-windows.yml'),
-			'utf8'
-		);
+		// The package job builds through the build-windows composite action, so
+		// read the pipeline's view, which inlines its steps into the job.
+		const workflow = pipeline.file(rel('github.workflows', 'ci-windows.yml'));
 		const build = workflow.indexOf('run: python tools/build/build_static_bundle.py\n');
 		const verify = workflow.indexOf(
 			'run: python tools/build/check_layout_extension_payload.py static/layouts/registry ' +
