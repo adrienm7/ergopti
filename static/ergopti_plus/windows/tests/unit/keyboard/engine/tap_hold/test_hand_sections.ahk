@@ -117,6 +117,24 @@ _THHS_MenuSeparatesTheHands() {
 Test("tap-holds: the submenu separates the left-hand keys from the right-hand keys (tap-hold-hand-sections)",
 	_THHS_MenuSeparatesTheHands)
 
+; The Copilot key sends Win+Shift+F23 and cannot be a tap-hold source; the
+; submenu says so right after the right-hand keys, where a tester looked for it
+; (field report 2026-12-15: « the Copilot key replaces Right Ctrl »).
+_THHS_MenuExplainsTheCopilotKey() {
+	_THHS_WithNativeFixture(_THHS_CopilotRowsBody)
+}
+_THHS_CopilotRowsBody(*) {
+	Rows := _TH_KeyRows("right")
+	Last := Rows[Rows.Length]
+	AssertEqual(t("menu.tapholds.copilot_key_hint"), Last["label"], "the right hand ends with the Copilot reason")
+	Assert(_MR_Get(Last, "disabled", false), "the reason is an inert row")
+	AssertEqual(TapHoldKeyDefsOfHand("right").Length + 1, Rows.Length, "after every right-hand key")
+	for _, Row in _TH_KeyRows("left")
+		Assert(Row["label"] != Last["label"], "the left hand has no such row")
+}
+Test("tap-holds: the submenu says why the Copilot key is no tap-hold (copilot-key-reason)",
+	_THHS_MenuExplainsTheCopilotKey)
+
 ; Actual provider rows must read their caption from the shared declaration.
 _THHS_WithNativeFixture(TestFn) {
 	Owner := MasterGateState()
@@ -414,8 +432,9 @@ _THHS_KeyDelayProviderContract(TargetPath) {
 	PreviousCaption := Definition["i18n"]
 	PreviousCommand := Definition["id"]
 	try {
+		; The right hand ends with the Copilot key's reason row (copilot-key-reason).
 		for Hand in ["left", "right"]
-			AssertEqual(TapHoldKeyDefsOfHand(Hand).Length, _TH_KeyRows(Hand).Length,
+			AssertEqual(TapHoldKeyDefsOfHand(Hand).Length + (Hand == "right"), _TH_KeyRows(Hand).Length,
 				"the actual provider renders every declared physical key without a construction exception")
 		Definition["i18n"] := "menu.tapholds.simultaneous_title"
 		Rows := _THHS_KeyChildren("caps_lock")

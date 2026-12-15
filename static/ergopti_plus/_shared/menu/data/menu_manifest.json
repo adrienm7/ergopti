@@ -1790,6 +1790,18 @@
 			"unavailable": "hide"
 		}
 	],
+	"tap_hold_copilot_rows": [
+		{
+			"type": "label",
+			"id": "tap_hold_copilot_key_hint",
+			"i18n": "menu.tapholds.copilot_key_hint",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		}
+	],
 	"tap_hold_karabiner_off_rows": [
 		{
 			"type": "label",

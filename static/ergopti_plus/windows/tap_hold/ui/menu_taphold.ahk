@@ -268,6 +268,15 @@ _TH_KeyRows(Hand) {
 			"checked", IsConfigured,
 			"items",   KeyRows))
 	}
+	; The right hand ends with why the Copilot key is no tap-hold key: it sends
+	; Win+Shift+F23, three keys of their own (tap_hold_copilot_rows).
+	if (Hand == "right") {
+		Hint := MenuRenderer_TemplateRows("tap_hold_copilot_rows", Map(), Map(), Map())
+		if !(Hint is Array)
+			throw Error("The Copilot key reason rows are not declared.")
+		for _, Row in Hint
+			Rows.Push(Row)
+	}
 	return Rows
 }
 

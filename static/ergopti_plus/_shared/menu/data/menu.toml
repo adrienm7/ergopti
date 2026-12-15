@@ -1688,6 +1688,18 @@ id = "extensions_shortcuts"
 # persists it as [mod_combos] enabled in tap_hold.toml, Windows as
 # [category_enabled] key_combinations; absent, it is on.
 # Complete per-key menus reuse the head and expose the existing native timing owner.
+# The Copilot key of recent PC keyboards is no key of its own: it sends
+# Win+Shift+F23, three keys the Win and Left Shift tap-holds already own, and
+# keyboards differ on whether it can be held at all. It cannot be a tap-hold
+# source, so the right-hand key list ends with the reason, where a tester
+# looked for it. macOS has no Copilot key.
+[[menu.tap_hold_copilot_rows]]
+type = "label"
+id = "tap_hold_copilot_key_hint"
+i18n = "menu.tapholds.copilot_key_hint"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
 [[menu.tap_hold_karabiner_off_rows]]
 type = "label"
 id = "tap_hold_karabiner_off"

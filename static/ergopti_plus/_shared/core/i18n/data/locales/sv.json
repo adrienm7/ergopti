@@ -3603,6 +3603,7 @@
 	"menu.tapholds.nothing_combo": "Ingen åtgärd (combo, tapp och håll)",
 	"menu.tapholds.nothing_tap_hold": "Ingen åtgärd (tapp och håll)",
 	"menu.tapholds.right_hand_tap_hold": "Höger hand (tap / hold)",
+	"menu.tapholds.copilot_key_hint": "Copilot-tangenten kan inte vara en tap-hold: den skickar Win+Skift+F23, inte en egen tangent",
 	"menu.tapholds.simultaneous_dialog_prompt": "Maximal fördröjning (millisekunder) mellan den 1:a\noch 2:a tangenten för en genväg för att utlösa \"Combo\"-sloten\n(ackordstyp: tangenter trycks nästan samtidigt).\n\n(standard: %d ms)",
 	"menu.tapholds.simultaneous_dialog_title": "Combo-aktiverings-fördröjning",
 	"menu.tapholds.simultaneous_title": "Combo-aktiverings-fördröjning: %s",

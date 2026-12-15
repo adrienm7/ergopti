@@ -3603,6 +3603,7 @@
 	"menu.tapholds.nothing_combo": "لا إجراء (مزيج، نقر وضغط)",
 	"menu.tapholds.nothing_tap_hold": "لا إجراء (نقر وضغط)",
 	"menu.tapholds.right_hand_tap_hold": "اليد اليمنى (نقر / ضغط)",
+	"menu.tapholds.copilot_key_hint": "لا يمكن أن يكون مفتاح Copilot نقرًا/ضغطًا: فهو يرسل Win+Shift+F23 وليس مفتاحًا خاصًا به",
 	"menu.tapholds.simultaneous_dialog_prompt": "الحد الأقصى للتأخير (ميلي ثانية) بين المفتاح الأول\nوالثاني لاختصار لتشغيل خانة \"المزيج\"\n(وتر: المفاتيح مضغوطة شبه متزامنة).\n\n(الافتراضي: %d ms)",
 	"menu.tapholds.simultaneous_dialog_title": "تأخير تفعيل المزيج",
 	"menu.tapholds.simultaneous_title": "تأخير تفعيل المزيج: %s",

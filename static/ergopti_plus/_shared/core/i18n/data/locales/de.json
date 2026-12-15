@@ -3603,6 +3603,7 @@
 	"menu.tapholds.nothing_combo": "Keine Aktion (Kombo, Tap und Hold)",
 	"menu.tapholds.nothing_tap_hold": "Keine Aktion (Tap und Hold)",
 	"menu.tapholds.right_hand_tap_hold": "Rechte Hand (Tap / Hold)",
+	"menu.tapholds.copilot_key_hint": "Die Copilot-Taste kann kein Tap-Hold sein: Sie sendet Win+Umschalt+F23, keine eigene Taste",
 	"menu.tapholds.simultaneous_dialog_prompt": "Maximale Verzögerung (Millisekunden) zwischen der 1. und 2. Taste eines Shortcuts zum Auslösen des \"Combo\"-Slots (Akkord-Aktivierung).\n\n(Standard: %d ms)",
 	"menu.tapholds.simultaneous_dialog_title": "Combo-Aktivierungsverzögerung",
 	"menu.tapholds.simultaneous_title": "Combo-Aktivierungsverzögerung: %s",

@@ -3603,6 +3603,7 @@
 	"menu.tapholds.nothing_combo": "Eylem yok (kombo, dokunma ve basılı tutma)",
 	"menu.tapholds.nothing_tap_hold": "Eylem yok (dokunma ve basılı tutma)",
 	"menu.tapholds.right_hand_tap_hold": "Sağ el (dokunma / basılı tutma)",
+	"menu.tapholds.copilot_key_hint": "Copilot tuşu bir tap-hold olamaz: kendi tuşunu değil Win+Shift+F23 gönderir",
 	"menu.tapholds.simultaneous_dialog_prompt": "\"Kombo\" yuvasını tetiklemek için kısayolun 1. ve 2. tuşu arasındaki maksimum gecikme (milisaniye)\n(akor tarzı: tuşlara neredeyse eş zamanlı basılır).\n\n(varsayılan: %d ms)",
 	"menu.tapholds.simultaneous_dialog_title": "Kombo etkinleştirme gecikmesi",
 	"menu.tapholds.simultaneous_title": "Kombo etkinleştirme gecikmesi: %s",

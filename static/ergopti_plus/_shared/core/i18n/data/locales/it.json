@@ -3603,6 +3603,7 @@
 	"menu.tapholds.nothing_combo": "Nessuna azione (combo, tap e hold)",
 	"menu.tapholds.nothing_tap_hold": "Nessuna azione (tap e hold)",
 	"menu.tapholds.right_hand_tap_hold": "Mano destra (tap / hold)",
+	"menu.tapholds.copilot_key_hint": "Il tasto Copilot non può essere un tap-hold: invia Win+Maiusc+F23, non un tasto proprio",
 	"menu.tapholds.simultaneous_dialog_prompt": "Ritardo massimo (millisecondi) tra il 1° e il 2° tasto\ndi una scorciatoia per attivare lo slot \"Combo\"\n(stile accordo: tasti premuti quasi simultaneamente).\n\n(predefinito: %d ms)",
 	"menu.tapholds.simultaneous_dialog_title": "Ritardo attivazione combo",
 	"menu.tapholds.simultaneous_title": "Ritardo attivazione combo: %s",

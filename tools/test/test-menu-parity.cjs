@@ -662,6 +662,16 @@ const OPENS_SUBMENU = {
 	},
 	tap_holds: [
 		'tap_holds_menu',
+		// The right-hand key list ends with why the Copilot key is no tap-hold key.
+		{
+			menu: 'tap_hold_copilot_rows',
+			platforms: ['ahk', 'linux'],
+			kind: 'compose',
+			native_sources: {
+				ahk: 'windows/tap_hold/ui/menu_taphold.ahk',
+				linux: 'linux/tap_hold/ui/menu_tap_holds.lua'
+			}
+		},
 		{
 			menu: 'tap_hold_karabiner_off_rows',
 			platforms: ['hs'],

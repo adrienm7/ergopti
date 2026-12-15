@@ -307,6 +307,11 @@ helpers.describe("Linux Tap-Holds menu", function()
 				"a separator follows the last left-hand key")
 			helpers.assert_eq(key_index("key_name.alt_gr"), right + 1, "AltGr is the first right-hand key")
 			helpers.assert_true(key_index("key_name.enter") > right, "Enter is a right-hand key")
+			-- The right hand ends with why the Copilot key is no tap-hold key
+			-- (copilot-key-reason): it sends Meta+Shift+F23, three keys of their own.
+			local hint = index_of(i18n.get("menu.tapholds.copilot_key_hint"))
+			helpers.assert_not_nil(hint, "the Copilot key reason is listed")
+			helpers.assert_true(hint > key_index("key_name.delete"), "after the last right-hand key")
 		end)
 		restore(Manager)
 		if not ok then error(err, 0) end

@@ -3603,6 +3603,7 @@
 	"menu.tapholds.nothing_combo": "ללא פעולה (combo, tap and hold)",
 	"menu.tapholds.nothing_tap_hold": "ללא פעולה (tap and hold)",
 	"menu.tapholds.right_hand_tap_hold": "יד ימין (tap / hold)",
+	"menu.tapholds.copilot_key_hint": "מקש Copilot לא יכול להיות tap-hold: הוא שולח Win+Shift+F23 ולא מקש משלו",
 	"menu.tapholds.simultaneous_dialog_prompt": "השהיה מקסימלית (מילישניות) בין המקש ה-1\nוה-2 של קיצור כדי להפעיל את חריץ ה-\"Combo\"\n(סגנון chord: מקשים נלחצים כמעט בו-זמנית).\n\n(ברירת מחדל: %d ms)",
 	"menu.tapholds.simultaneous_dialog_title": "השהיית הפעלת Combo",
 	"menu.tapholds.simultaneous_title": "השהיית הפעלת Combo: %s",
