@@ -869,6 +869,15 @@ const STEP_CONDITIONS = [
 		'Keep the Ergoptia.exe antivirus surface record',
 		"${{ always() && hashFiles('ergoptia-av-surface.json') != '' }}"
 	],
+	// The ErgoptiPlus.exe update alias of releases up to 1.1.x is copied from
+	// the signed exe and signed below, so it exists on release runs only,
+	// every channel included: a 1.1.x dev install reads the dev releases.
+	[
+		WINDOWS_BOX,
+		'package-windows',
+		'Copy the signed exe to the 1.1.x update name',
+		"inputs.release == 'true'"
+	],
 	// The detached update-asset signatures (_shared/updater/data/asset_signing.json)
 	// are made on release runs only, like the Authenticode signature above.
 	[
