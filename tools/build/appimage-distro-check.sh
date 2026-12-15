@@ -16,7 +16,7 @@
 # state the AppImage catalogue also sees.
 #
 # Usage (from appimage-distro-sweep.sh only):
-#   sh appimage-distro-check.sh <AppImage> <glibc ceiling> <refusal exit status> <status window title>
+#   sh appimage-distro-check.sh <AppImage> <glibc ceiling> <refusal exit status> <status window title> <icon class>
 
 set -eu
 
@@ -26,6 +26,8 @@ REFUSAL_EXIT="$3"
 # The status window's title: the application's display name, which the caller
 # reads from the repository (this script runs alone inside each image).
 STATUS_TITLE="$4"
+# The tray icon's X class: the indicator id, which is the application slug.
+ICON_CLASS="$5"
 LOG_DIR="$(mktemp -d)"
 
 fail() {
@@ -216,7 +218,7 @@ echo "[OK] The status window is on screen."
 
 icon=""
 for _ in $(seq 1 20); do
-	icon="$(xwininfo -tree -id "$tray_window" | grep -E '^ +0x' | grep '("ergopti-plus" ' | tail -n 1 || true)"
+	icon="$(xwininfo -tree -id "$tray_window" | grep -E '^ +0x' | grep -F "(\"$ICON_CLASS\" " | tail -n 1 || true)"
 	[ -n "$icon" ] && break
 	sleep 0.5
 done

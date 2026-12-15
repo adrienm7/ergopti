@@ -929,7 +929,7 @@ assert.deepEqual(Preflight.MESSAGE_KEYS, {
 });
 // The distribution matrix keeps a musl image, an image below the ceiling and
 // the catalogue's LTS, and takes its expectations from the same two sources.
-const matrix = read('tools/build/appimage-distro-sweep.sh');
+const matrix = read(require('#paths').rel('tools.build', 'appimage-distro-sweep.sh'));
 const matrixImages = matrix.slice(matrix.indexOf('DEFAULT_IMAGES=('), matrix.indexOf('\n)\n'));
 // Arch has the newest GLib and GTK the image meets: the bundled GIO modules
 // crashed luajit there, so it stays in the sweep.
@@ -1486,10 +1486,31 @@ assert.ok(
 	'no unconditional stalonetray install'
 );
 assert.ok(distroCheck.includes('"$tray" xdotool'), 'the chosen tray is the one installed');
-assert.ok(
-	distroCheck.includes(`grep '("ergopti-plus" ' | tail -n 1`),
-	'the docked icon is found by its WM class'
-);
+// The docked icon is found by its WM class, the indicator id the tray creates
+// with (menu.lua's INDICATOR_ID, the application slug): run the check's own
+// filter on a tray tree under the class the sweep passes, so a stale literal
+// class cannot pass.
+{
+	const { spawnSync } = require('node:child_process');
+	const { bashExecutable } = require('../lib/git-bash.cjs');
+	const slug = require('#products').name('app', 'slug');
+	const filter = /icon="\$\(xwininfo -tree -id "\$tray_window" \| (grep [^\n]*?) \|\| true\)"/.exec(
+		distroCheck
+	);
+	assert.ok(filter, 'the docked icon is found by a filter on the tray tree');
+	assert.ok(
+		read(require('#paths').rel('tools.build', 'appimage-distro-sweep.sh')).includes(
+			`"$STATUS_TITLE" "$ICON_CLASS"; then`
+		),
+		'the sweep passes the icon class'
+	);
+	const tree = `  0x1 "stalonetray": ("stalonetray" "stalonetray")  24x24+0+0\n     0x1a00003 "x": ("${slug}" "Luajit")  24x24+0+0\n`;
+	const found = spawnSync(bashExecutable(), ['-c', `printf '%s' "$TREE" | ${filter[1]}`], {
+		encoding: 'utf8',
+		env: { ...process.env, TREE: tree, ICON_CLASS: slug }
+	});
+	assert.match(found.stdout, /^ +0x1a00003 /, 'the docked icon is found by its WM class');
+}
 assert.ok(!distroCheck.includes("grep -v ' 1x1+' | tail -n 1"), 'not by its size');
 // The sweep proves the windows' binding where the field report failed: on Arch,
 // with the host's GTK 3 and WebKitGTK 4.1 and no lua51-lgi, the start check of
@@ -1506,7 +1527,10 @@ assert.ok(!distroCheck.includes("grep -v ' 1x1+' | tail -n 1"), 'not by its size
 		'the Arch branch runs before the exit of an image with neither apt nor pacman'
 	);
 	assert.ok(distroCheck.includes('fail "The bundled lgi does not load beside the host\'s GLib."'));
-	assert.match(read('tools/build/appimage-distro-sweep.sh'), /archlinux:latest/);
+	assert.match(
+		read(require('#paths').rel('tools.build', 'appimage-distro-sweep.sh')),
+		/archlinux:latest/
+	);
 }
 if (process.platform === 'linux') {
 	const { spawnSync } = require('node:child_process');

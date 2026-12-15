@@ -30,6 +30,8 @@ CEILING="$(node -p "require('$SCRIPT_DIR/check-elf-glibc-ceiling.cjs').GLIBC_CEI
 REFUSAL_EXIT="$(node -p "require('$SCRIPT_DIR/render-appimage-libc-preflight.cjs').REFUSAL_EXIT")"
 # The status window carries the application's display name, from the manifest.
 STATUS_TITLE="$(cd "$SCRIPT_DIR" && node -p "require('#products').name('app', 'display')")"
+# The tray icon is classed by the indicator id, the application slug.
+ICON_CLASS="$(cd "$SCRIPT_DIR" && node -p "require('#products').name('app', 'slug')")"
 
 if [ $# -lt 1 ] || [ ! -f "$1" ]; then
 	echo "Usage: $0 <AppImage> [image...]" >&2
@@ -46,7 +48,7 @@ for image in "${images[@]}"; do
 	echo "=== $image ==="
 	if docker run --rm "${docker_args[@]}" \
 		-v "$appimage:/tmp/matrix.AppImage:ro" -v "$SCRIPT_DIR/appimage-distro-check.sh:/tmp/check.sh:ro" \
-		"$image" sh /tmp/check.sh /tmp/matrix.AppImage "$CEILING" "$REFUSAL_EXIT" "$STATUS_TITLE"; then
+		"$image" sh /tmp/check.sh /tmp/matrix.AppImage "$CEILING" "$REFUSAL_EXIT" "$STATUS_TITLE" "$ICON_CLASS"; then
 		echo "[OK] $image"
 	else
 		echo "[ERR] $image" >&2

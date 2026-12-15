@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 3144,
-		"total": 23054,
-		"app": 22167,
+		"total": 23052,
+		"app": 22165,
 		"lab": 568,
 		"reverse_dns": 319
 	},
@@ -5883,7 +5883,7 @@
 			"app": 8
 		},
 		"tools/build/appimage-distro-check.sh": {
-			"app": 9
+			"app": 8
 		},
 		"tools/build/appimage-oldest-lts.sh": {
 			"app": 9
@@ -8312,7 +8312,7 @@
 			"app": 5
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 24
+			"app": 23
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"app": 3
