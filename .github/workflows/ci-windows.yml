@@ -304,7 +304,7 @@ jobs:
         run: ./tools/test/install-ci-kana-layout.ps1
 
       # The layout matrix also runs the repository's AltGr-based Ergopti build
-      # (class ergopti_altgr of _shared/tests/fixtures/layout_matrix).
+      # (class ergopti_altgr of _shared/tests/fixtures/os_layout_classes.json).
       - name: Build and install the Ergopti AltGr layout for the layout matrix
         if: matrix.module == 'layout-matrix'
         shell: pwsh

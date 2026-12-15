@@ -127,6 +127,7 @@
 	"tests:unit/harness": "macos",
 	"tests:unit/hotstrings": "linux+macos+windows",
 	"tests:unit/keyboard": "linux+macos+windows",
+	"tests:unit/layout_matrix": "windows",
 	"tests:unit/layouts": "linux+macos+windows",
 	"tests:unit/menu": "linux+macos+windows",
 	"tests:unit/metrics": "linux+macos+windows",

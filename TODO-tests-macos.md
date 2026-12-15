@@ -459,7 +459,7 @@ Hands needed:
 ## Layout matrix plan (code work)
 
 Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their macOS
-input source ids are in `_shared/tests/fixtures/layout_matrix/os_layout_classes.json` (French, US,
+input source ids are in `_shared/tests/fixtures/os_layout_classes.json` (French, US,
 ABC Extended, the Ergopti keylayout; BÉPO and the Kana build have no macOS class). The Windows matrix
 (`windows/tests/unit/layout_matrix/`) is the model. On macOS AltGr is the right Option key, which
 adds no Control, so the AZERTY fake-LCtrl class of bug has no macOS twin; the risks are the Option level each layout

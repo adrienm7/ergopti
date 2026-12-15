@@ -8,7 +8,7 @@ the registry .keylayout, build_windows_keyboard_layout.ps1) and
 installs it on an ephemeral GitHub Actions runner through the installer the
 release package starts, then records its KLID in ERGOPTI_TEST_ERGOPTI_ALTGR_KLID
 for the layout matrix (class ergopti_altgr of
-_shared/tests/fixtures/layout_matrix/os_layout_classes.json). The layout is
+_shared/tests/fixtures/os_layout_classes.json). The layout is
 never added to the session's languages: the matrix activates it only on its
 own receiving window.
 ==============================================================================

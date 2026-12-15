@@ -7,7 +7,7 @@
  * Turns the TAP results of the Windows layout matrix (run_all.ahk
  * --module=layout-matrix) into a feature x layout table in Markdown, for the
  * job summary. Columns follow the shared class list
- * (_shared/tests/fixtures/layout_matrix/os_layout_classes.json), rows the
+ * (_shared/tests/fixtures/os_layout_classes.json), rows the
  * matrix cases "layout matrix [<class>] <feature>: <what>".
  *
  *   npm run --silent ci:layout-matrix-summary -- --input <test_results.txt>
@@ -25,7 +25,7 @@
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
 
-const CLASSES = shared('tests', 'fixtures', 'layout_matrix', 'os_layout_classes.json');
+const CLASSES = shared('tests', 'fixtures', 'os_layout_classes.json');
 const CASE = /^(ok|not ok) \d+ - layout matrix \[([^\]]+)\] ([^:]+): (.*?) \(layout-matrix\)(.*)$/;
 
 /**

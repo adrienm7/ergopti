@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Every driver feature is tested under every class of OS keyboard layout
 --- (maintainer decision of 2026-12-14). The classes come from the shared list
---- _shared/tests/fixtures/layout_matrix/os_layout_classes.json; for each class
+--- _shared/tests/fixtures/os_layout_classes.json; for each class
 --- with a Linux layout, the engine reads the keys through the class's own
 --- key_text (Windows scan codes are the evdev codes of the main block) and
 --- holds alt_gr, Ctrl and a layer. The evdev engine works below XKB, so no
@@ -24,7 +24,7 @@ local ALTGR, BACKSPACE = 100, 14
 --- The shared layout classes that name a Linux layout.
 --- @return table classes
 local function linux_classes()
-	local path = helpers.driver_root() .. "/../_shared/tests/fixtures/layout_matrix/os_layout_classes.json"
+	local path = helpers.driver_root() .. "/../_shared/tests/fixtures/os_layout_classes.json"
 	local fh = assert(io.open(path, "r"), "cannot open " .. path)
 	local raw = fh:read("*a")
 	fh:close()

@@ -12,7 +12,7 @@ LAlt held as AltGr leave Ctrl stuck and the AltGr Tab tap dead (fixed in
 0c75d1cd02) while the maintainer's Kana Ergopti layout hid both: every driver
 feature is tested under every class of OS keyboard layout, with as many tests
 as reasonable. The classes live in one data file,
-`_shared/tests/fixtures/layout_matrix/os_layout_classes.json` (AZERTY, QWERTY
+`_shared/tests/fixtures/os_layout_classes.json` (AZERTY, QWERTY
 US, US-International, QWERTZ, BÉPO, Ergopti Kana and AltGr builds), one entry
 per class, with per-OS identifiers. Windows runs it as the `layout-matrix`
 unit category (`tests/unit/layout_matrix/`) with a feature x layout table in

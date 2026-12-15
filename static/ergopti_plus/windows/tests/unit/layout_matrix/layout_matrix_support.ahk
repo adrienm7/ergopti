@@ -6,7 +6,7 @@
 ; Every driver feature is tested under every class of OS keyboard layout
 ; (maintainer decision of 2026-12-14): a tester on AZERTY had LAlt held as AltGr
 ; leave Ctrl stuck while the maintainer's Kana layout hid it. The classes come
-; from _shared/tests/fixtures/layout_matrix/os_layout_classes.json; each test
+; from _shared/tests/fixtures/os_layout_classes.json; each test
 ; file registers one case per class and feature, named
 ; "layout matrix [<class>] <feature>: ...", which the CI summary reads.
 ;
@@ -43,7 +43,7 @@ LM_Classes() {
 	static Classes := 0
 	if IsObject(Classes)
 		return Classes
-	Path := _SharedDir . "\tests\fixtures\layout_matrix\os_layout_classes.json"
+	Path := _SharedDir . "\tests\fixtures\os_layout_classes.json"
 	Classes := JsonParse(FileRead(Path, "UTF-8"))["classes"]
 	if !(Classes is Array) || Classes.Length == 0
 		throw Error("The layout matrix lists no class: " . Path)
