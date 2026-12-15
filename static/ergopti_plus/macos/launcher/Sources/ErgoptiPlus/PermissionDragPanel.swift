@@ -140,7 +140,6 @@ enum PermissionDragPanel {
 	}
 
 	/// The Settings window's frame in Cocoa coordinates, or nil when none is on screen.
-	@MainActor
 	static func settingsFrame() -> CGRect? {
 		let pids = Set(NSRunningApplication.runningApplications(withBundleIdentifier: systemSettingsBundle)
 			.map { $0.processIdentifier })
@@ -162,7 +161,6 @@ enum PermissionDragPanel {
 	}
 
 	/// Shows the panel and runs until the parent lets go; never returns.
-	@MainActor
 	static func run(arguments: [String]) -> Int32 {
 		guard let request = PermissionDragPanelRequest.parse(arguments) else { return 64 }
 		guard FileManager.default.fileExists(atPath: request.appPath) else { return 66 }
@@ -181,17 +179,17 @@ enum PermissionDragPanel {
 }
 
 /// The one panel of the role and its follow loop.
-@MainActor
 final class PermissionDragPanelController {
 	private let request: PermissionDragPanelRequest
 	private let parent: pid_t
 	private let panel: NSPanel
-	private let arrow = NSImageView(frame: NSRect(x: 104, y: 12, width: 28, height: 22))
+	private let arrow: NSImageView
 	private var pointingLeft: Bool?
 
 	init(request: PermissionDragPanelRequest, parent: pid_t) {
 		self.request = request
 		self.parent = parent
+		arrow = NSImageView(frame: NSRect(x: 104, y: 12, width: 28, height: 22))
 		let size = PermissionDragPanel.panelSize
 		panel = NSPanel(contentRect: NSRect(origin: .zero, size: size),
 			styleMask: [.nonactivatingPanel, .titled, .closable, .fullSizeContentView],

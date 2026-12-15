@@ -67,7 +67,6 @@ final class PermissionAssistantNativeTests: XCTestCase {
 		XCTAssertEqual(parsed, PermissionDragPanelRequest(appPath: "/Applications/Example.app", hint: "Drag me", name: "Example"))
 	}
 
-	@MainActor
 	func testDragPanelRefusesWhatIsNotAnAbsoluteAppBundle() {
 		let bad: [[String]] = [
 			["launcher", "--permission-drag-panel", "--app", "Example.app", "--hint", "h", "--name", "n"],
