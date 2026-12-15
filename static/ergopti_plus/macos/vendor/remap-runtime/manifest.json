@@ -3,11 +3,11 @@
   "runtime": {
     "upstream_repository": "pqrs-org/Karabiner-Elements",
     "upstream_revision": "9312593e1a3bf72b94c63c524ebabe2637442e8a",
-    "version": "16.3.0-ergopti.7",
-    "file_name": "ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.7.tar.gz",
-    "source_url": "https://github.com/adrienm7/ergopti/releases/download/remap-runtime-v16.3.0-ergopti.7/ErgoptiPlus-Remap-Runtime-16.3.0-ergopti.7.tar.gz",
-    "sha256": "a5933fb503f7f2639956bdcbe9245b4f922bc69dd6895d4afb24f2295a822ef2",
-    "size": 12409097
+    "version": "16.3.0-ergopti.8",
+    "file_name": "Ergoptia-Remap-Runtime-16.3.0-ergopti.8.tar.gz",
+    "source_url": "https://github.com/adrienm7/ergopti/releases/download/remap-runtime-v16.3.0-ergopti.8/Ergoptia-Remap-Runtime-16.3.0-ergopti.8.tar.gz",
+    "sha256": "c858829df211454cfb8f138d264c97f5e6d980d214de504b8a1522e85d61a2ac",
+    "size": 12411297
   },
   "virtual_hid_device": {
     "version": "8.5.0",
