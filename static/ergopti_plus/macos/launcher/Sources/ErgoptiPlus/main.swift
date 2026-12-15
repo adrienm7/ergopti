@@ -1568,6 +1568,16 @@ if InputMonitoringAccessWorker.handles(arguments: CommandLine.arguments) {
 	Darwin.exit(InputMonitoringAccessWorker.run(arguments: CommandLine.arguments))
 }
 
+if PrivacyAccessWorker.handles(arguments: CommandLine.arguments) {
+	Darwin.exit(PrivacyAccessWorker.run(arguments: CommandLine.arguments))
+}
+
+// The permissions assistant's drag panel: an accessory process holding one
+// floating panel beside System Settings until its parent lets go.
+if PermissionDragPanel.handles(arguments: CommandLine.arguments) {
+	Darwin.exit(PermissionDragPanel.run(arguments: CommandLine.arguments))
+}
+
 if UninstallWorker.handles(arguments: CommandLine.arguments) {
 	Darwin.exit(UninstallWorker.run(arguments: CommandLine.arguments))
 }
