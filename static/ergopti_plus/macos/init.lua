@@ -1573,6 +1573,13 @@ end
 -- cleanup, LLM bootstrap, TOML loading and the keymap engine startup have all
 -- completed (F-MED-19).
 local function finish_boot_after_onboarding()
+-- The first start after the rename to Ergoptia (1.1.x to 1.2.0) explains, once,
+-- why macOS asks for the permissions again before the wait below asks for them.
+do
+	local Notice = require("onboarding.engine.former_identity_notice")
+	local noticed, notice_err = xpcall(Notice.run, debug.traceback, Notice.production_deps())
+	if not noticed then Logger.error(LOG, "The renamed app's permission notice failed: %s", tostring(notice_err)) end
+end
 -- stage_once: when the wait below grants trust, this function runs again from
 -- inside this very stage, which must resume rather than open twice.
 Boot.stage_once("Accessibility permission")

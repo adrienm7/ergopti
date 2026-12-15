@@ -737,6 +737,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
 		LauncherLog.write("launcher startup started — version \(bundleVersionString())")
+		// A 1.1.x copy updated by Sparkle still carries the former bundle name: rename it and start the
+		// renamed copy before anything is owned (FormerIdentityMigration).
+		if FormerIdentityMigration.renameAndRelaunchIfNeeded() { return }
 		acquireSoleLauncherOwnership(attempt: 0) { [weak self] in
 			self?.finishLaunchingAsSoleLauncher()
 		}
@@ -809,6 +812,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		case .packaged:
 			break
 		}
+		// The former identity's preferences move once, before the runtime reads them.
+		FormerIdentityMigration.migratePreferencesOnce()
 		// Tell the embedded Hammerspoon where to read its Lua config from, before
 		// anything (Sparkle included) can fail: only the lock holder writes it.
 		seedHammerspoonConfig()

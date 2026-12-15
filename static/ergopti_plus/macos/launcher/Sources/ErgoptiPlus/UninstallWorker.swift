@@ -78,7 +78,7 @@ enum OwnedRuntimeUninstall {
 	static func formerRuntimeProgram() -> String {
 		var steps = ["task_step=former_runtime"]
 		for job in formerJobs {
-			steps.append("if /bin/launchctl print system/\(job.label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(job.label) || exit 77; fi")
+			steps.append("if /bin/launchctl print system/\(job.label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(job.label); fi")
 			steps.append("/bin/rm -f \(job.plist)")
 		}
 		steps.append("if [ -L '\(formerFolder)' ]; then exit 77; fi")

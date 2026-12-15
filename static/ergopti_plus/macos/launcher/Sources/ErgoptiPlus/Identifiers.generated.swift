@@ -5,7 +5,7 @@
 /// bare names: build a URL as "https://\(Identifiers.Hosts.github)/...".
 enum Identifiers {
 	enum App {
-		static let name = "ErgoptiPlus"
+		static let name = "Ergoptia"
 		static let ahk = "Ergoptia.ahk"
 		static let exe = "Ergoptia.exe"
 		static let bundle = "Ergoptia.app"

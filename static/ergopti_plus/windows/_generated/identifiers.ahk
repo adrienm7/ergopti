@@ -14,7 +14,7 @@
 
 class Identifiers {
 	class App {
-		static NAME := "ErgoptiPlus"
+		static NAME := "Ergoptia"
 		static AHK := "Ergoptia.ahk"
 		static EXE := "Ergoptia.exe"
 		static BUNDLE := "Ergoptia.app"

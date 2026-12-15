@@ -62,7 +62,8 @@ every maintainer request here.
 - **Push.** `dev` only, linear: `git fetch origin dev && git rebase origin/dev`, then
   `git push origin HEAD:refs/heads/dev`. Never force-push, never a merge commit (rebase branches, do not merge `dev`
   into them), never `main`, a tag, a release or a `Dev-Prerelease: yes` trailer. Do not touch
-  `remap-runtime-v16.3.0-ergopti.6`, `vendor/remap-runtime/manifest.json` or the ci-seed tags.
+  `remap-runtime-v16.3.0-ergopti.6` or the ci-seed tags. `vendor/remap-runtime/manifest.json` moves only with a
+  published runtime build (the maintainer authorised the 16.3.0-ergopti.8 pin of the Ergoptia rename on 2026-12-14).
 - **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, reseal, push), then
   delete its worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation`
   (never touch `mutation`). Helper tools go in the repository; nothing large on C: (WSL Debian lives in
@@ -431,18 +432,15 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
-- **System runtime folder named « Ergopti » (maintainer decision, 2026-12-14).** The owned runtime moves from
-  `/Library/Application Support/ErgoptiPlus/{Runtime,RemapRuntime,…}` to `/Library/Application Support/Ergopti/`
-  (one Runtime folder). The path is compiled into the runtime products (`tools/build/core_sdk/source/src/share/`),
-  the installed-source module's identity proof (`tools/build/InstalledRuntimePublisher.hpp`), the launcher
-  (`launcher/Sources/ErgoptiPlus/`, `UninstallWorker.swift` among them) and `keyboard/adapters/karabiner/ke_paths.lua`,
-  so it needs a new runtime build and a new pin of `vendor/remap-runtime/manifest.json` (maintainer-owned, see « Resume
-  here »). The upgrade's administrator shell must retire the old `ErgoptiPlus` folder with its abandoned
-  `.runtime-installer-<UUID>` stages (a field Mac kept four from 2026-11-05 to 11-08). The same rebuild sets
-  `[owned_runtime.macos] folder_name = "Ergopti"` in `app_dirs.toml` and changes the per-user path in
-  `InstalledUserConfiguration.hpp` (both copies) and `OwnedInstalledConfiguration.cpp`: the user-folder migration
-  (05b9db0624) keeps `~/Library/Application Support/ErgoptiPlus/karabiner` only because the runtime compiles that path;
-  the migration and the cask zap then drop it and `test-legacy-folder-names.cjs` refuses the old spelling.
+- **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
+  authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
+  runtime under `/Library/Application Support/Ergopti` with its per-user `karabiner` home in the Ergopti support
+  folder (runtime 16.3.0-ergopti.8), the first-start rename of a Sparkle-updated `ErgoptiPlus.app`, the copy of the
+  former preferences, the one-time re-grant notice, the retirement of the former runtime in the first install's
+  administrator shell, the `ErgoptiPlus.app.*` asset aliases feeding Sparkle, and the Homebrew `cask_renames.json`.
+  Left: field check of the 1.1.x to 1.2.0 path on a real Mac (TODO-tests-macos.md); retire the aliases, switch the
+  appcast to `Ergoptia.app.tar.xz` and drop `macos_former` once two stable releases after 1.2.0 have shipped and
+  2027-02-12 has passed.
 
 ### Windows
 

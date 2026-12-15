@@ -2665,6 +2665,9 @@
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift": {
 			"app": 1
 		},
+		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/FormerIdentityMigration.swift": {
+			"app.file_stem": 1
+		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/InputMonitoringAccessWorker.swift": {
 			"app": 1
 		},
@@ -2905,6 +2908,9 @@
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/FieldRunRootTests.swift": {
 			"app": 3
+		},
+		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/FormerIdentityMigrationTests.swift": {
+			"app.file_stem": 2
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/GuardianRegistrationTests.swift": {
 			"app": 3

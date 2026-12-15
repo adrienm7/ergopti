@@ -202,6 +202,30 @@ final class UninstallWorkerTests: XCTestCase {
 		)
 	}
 
+	/// 1.1.x to 1.2.0: the first install of the rebuilt runtime must retire the runtime the builds before the
+	/// Ergoptia rename installed, under its former labels and folder, before the helper publishes the new one.
+	func testTheFirstInstallRetiresTheFormerRuntimeBeforeTheHelper() {
+		let former = OwnedRuntimeUninstall.formerRuntimeProgram()
+		XCTAssertEqual(OwnedRuntimeUninstall.formerFolder, "/Library/Application Support/ErgoptiPlus")
+		for label in [Identifiers.MacosFormer.coreLabel, Identifiers.MacosFormer.virtualHidLabel] {
+			XCTAssertTrue(former.contains("if /bin/launchctl print system/\(label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(label); fi; "), label)
+			XCTAssertTrue(former.contains("/bin/rm -f /Library/LaunchDaemons/\(label).plist; "), label)
+		}
+		XCTAssertTrue(former.contains("if [ -L '/Library/Application Support/ErgoptiPlus' ]; then exit 77; fi; "))
+		XCTAssertTrue(former.contains("/bin/rm -rf '/Library/Application Support/ErgoptiPlus'; "))
+		let stale = OwnedRuntimeUninstall.staleRuntimeProgram()
+		XCTAssertTrue(stale.hasPrefix(former), "the former runtime goes first, in the same administrator shell")
+		XCTAssertTrue(OwnedRuntimeUninstall.script().hasSuffix(former), "the uninstall retires it too")
+		XCTAssertNotEqual(OwnedRuntimeUninstall.formerFolder, OwnedRuntimeUninstall.ownedFolder)
+	}
+
+	func testAFormerRuntimeAloneCountsAsInstalled() {
+		let former = OwnedRuntimeUninstall.formerJobs[0].plist
+		XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == former }))
+		XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == OwnedRuntimeUninstall.formerFolder }))
+		XCTAssertFalse(OwnedRuntimeUninstall.installed(exists: { _ in false }))
+	}
+
 	func testEveryBootoutIsGuardedByALoadedCheck() {
 		for job in OwnedRuntimeUninstall.jobs {
 			let print = "if /bin/launchctl print system/\(job.label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(job.label); fi"

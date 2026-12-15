@@ -6,7 +6,7 @@
 # Application names, bundle ids, service labels, external hosts and the field
 # report names, for the shell tools and installers that source this file. Hosts
 # are bare names: build a URL as "https://${ERGOPTI_HOST_GITHUB}/...".
-ERGOPTI_APP_NAME="ErgoptiPlus"
+ERGOPTI_APP_NAME="Ergoptia"
 ERGOPTI_APP_AHK="Ergoptia.ahk"
 ERGOPTI_APP_EXE="Ergoptia.exe"
 ERGOPTI_APP_BUNDLE="Ergoptia.app"
