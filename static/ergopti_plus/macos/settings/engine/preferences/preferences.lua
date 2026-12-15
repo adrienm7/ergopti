@@ -1268,11 +1268,56 @@ local function set_roi_encryption_request(path, requested)
 	end
 end
 
+-- Whether config.toml on disk still holds the acknowledged source, per path.
+-- The physical-shortcut admission used to read config.toml on every keystroke
+-- to prove it; on a folder over a network share that cost one round trip per
+-- key on the thread that serves the event taps. The proof is now kept here and
+-- revised off the keystroke: a source this owner read or committed is proved
+-- at once, any other source and every change event the config watcher reports
+-- (note_source_event) revoke it until a read on a later run-loop turn finds
+-- the same bytes. A fresh record per revision lets a receipt detect a change
+-- that happened after it was captured.
+local _disk_agreements = {}
+local _disk_verifications = {}
+local _disk_drift_reported = {}
+local verify_disk_agreement
+
+--- Revises the disk proof of one path, scheduling a read when it is unproved.
+--- @param path string Configuration path.
+--- @param source table|nil Acknowledged source.
+--- @param proved boolean Whether the caller just read or committed these bytes.
+local function revise_disk_agreement(path, source, proved)
+	if source == nil then
+		_disk_agreements[path] = nil
+		return
+	end
+	_disk_agreements[path] = { source = source, verified = proved == true }
+	if proved == true then
+		_disk_drift_reported[path] = nil
+		return
+	end
+	if _disk_verifications[path] then return end
+	_disk_verifications[path] = true
+	local _, committed = require("core.events.timer_scheduler").after(0, function()
+		_disk_verifications[path] = nil
+		verify_disk_agreement(path)
+	end)
+	if committed ~= true then
+		_disk_verifications[path] = nil
+		Logger.error(LOG, "The config.toml agreement check could not be scheduled; physical shortcuts stay refused.")
+	end
+end
+
 --- Publishes source and its ROI admission together, outside input callbacks.
 --- Existing source adoption, publication and rollback keep their own authority.
-local function set_source_snapshot(path, source)
+--- @param path string Configuration path.
+--- @param source table|nil Classified source.
+--- @param proved boolean|nil True when the caller just read or committed these
+---   exact bytes; any other source is checked against the disk on a later turn.
+local function set_source_snapshot(path, source, proved)
 	_source_snapshots[path] = source
 	set_roi_encryption_request(path, roi_encryption_request(source))
+	revise_disk_agreement(path, source, proved)
 end
 
 --- Returns the adopted source's cached scalar; this getter performs no I/O or parsing.
@@ -1315,6 +1360,26 @@ local function same_source(left, right)
 		and type(right) == "table"
 		and left.status == right.status
 		and (left.status ~= "ok" or left.content == right.content)
+end
+
+--- Reads config.toml once, outside input callbacks, and proves the current
+--- record when the disk holds the acknowledged bytes.
+--- @param path string Configuration path.
+verify_disk_agreement = function(path)
+	local record = _disk_agreements[path]
+	if record == nil or record.verified then return end
+	local current = classify_source(path)
+	if _disk_agreements[path] ~= record or _source_snapshots[path] ~= record.source then return end
+	if current ~= nil and same_source(current, record.source) then
+		record.verified = true
+		_disk_drift_reported[path] = nil
+		return
+	end
+	if not _disk_drift_reported[path] then
+		_disk_drift_reported[path] = true
+		Logger.warn(LOG, "config.toml no longer holds the loaded settings; physical shortcuts are refused "
+			.. "until the settings are reloaded or saved.")
+	end
 end
 
 --- The top-level tables and values of the current file that Preferences does
@@ -1367,7 +1432,7 @@ local function adopt_changed_source(prefs_file, expected_source, on_error)
 		local decode_ok, decoded = pcall(TomlCodec.decode, current_source.content)
 		if not decode_ok or type(decoded) ~= "table" then return false end
 	end
-	set_source_snapshot(prefs_file, current_source)
+	set_source_snapshot(prefs_file, current_source, true)
 	return true
 end
 
@@ -1410,7 +1475,7 @@ function M.load(prefs_file)
 	end
 	if read_status ~= "ok" then
 		if read_status == "absent" then
-			set_source_snapshot(prefs_file, { status = "absent" })
+			set_source_snapshot(prefs_file, { status = "absent" }, true)
 			return {}, "absent"
 		end
 		set_source_snapshot(prefs_file, nil)
@@ -1446,7 +1511,7 @@ function M.load(prefs_file)
 		Logger.error(LOG, "config.toml reader admission changed during hydration; keeping its source untouched.")
 		return {}, "corrupt"
 	end
-	set_source_snapshot(prefs_file, { status = "ok", content = content })
+	set_source_snapshot(prefs_file, { status = "ok", content = content }, true)
 	_load_outdated[prefs_file] = outdated
 	return values, "ok"
 end
@@ -1556,7 +1621,7 @@ function M.adopt_cleanup(prefs_file, previous, content)
 		or type(content) ~= "string" then
 		return false
 	end
-	set_source_snapshot(prefs_file, { status = "ok", content = content })
+	set_source_snapshot(prefs_file, { status = "ok", content = content }, true)
 	return true
 end
 
@@ -1571,6 +1636,29 @@ function M.capture_source_delivery_guard(path)
 		return _source_snapshots[path] == source and source ~= nil
 			and source.status == status and source.content == content
 	end
+end
+
+--- Captures whether config.toml on disk was last proved to hold the
+--- acknowledged source. Reads no file: the proof is revised outside input
+--- callbacks by load, publication and note_source_event.
+--- @param path string Configuration path.
+--- @return function current True while that exact proof still stands.
+function M.capture_disk_agreement_guard(path)
+	local record = _disk_agreements[path]
+	return function()
+		return record ~= nil and record.verified == true and _disk_agreements[path] == record
+	end
+end
+
+--- Revokes the disk proof of one path after its watcher reported a change and
+--- checks the disk again on a later run-loop turn.
+--- @param path string Configuration path.
+--- @return boolean revised False when this owner holds no source for the path.
+function M.note_source_event(path)
+	local source = _source_snapshots[path]
+	if source == nil then return false end
+	revise_disk_agreement(path, source, false)
+	return true
 end
 
 function M.source_snapshot(path)
@@ -1852,7 +1940,7 @@ local function handoff_native_publication(path, expected, candidate, native, on_
 			or native.matches_source() ~= true then return false end
 		local baseline = _source_snapshots[path]
 		if baseline and not same_source(baseline, expected) and not same_source(baseline, source) then return false end
-		set_source_snapshot(path, { status = source.status, content = source.content })
+		set_source_snapshot(path, { status = source.status, content = source.content }, true)
 		return true
 	end
 	-- Deliver the capability even when a foreign source currently prevents its
@@ -1912,7 +2000,7 @@ function M.publish_owned(path, updates, source, on_error, publication_observer)
 		report("publication", "error", "Owned preferences were not published: %s.", tostring(called and detail or committed))
 		return false
 	end
-	set_source_snapshot(path, { status = "ok", content = encoded })
+	set_source_snapshot(path, { status = "ok", content = encoded }, true)
 	return true
 end
 
@@ -2179,7 +2267,7 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 				tostring(prefs_file))
 			return false
 		end
-		set_source_snapshot(prefs_file, expected_source)
+		set_source_snapshot(prefs_file, expected_source, true)
 	end
 
 	-- A value load() judged outdated is left for the cleanup: the state holds
@@ -2289,7 +2377,7 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 		end
 	end
 	if model_operation then RecordList.acknowledge(model_operation, encoded) end
-	set_source_snapshot(prefs_file, { status = "ok", content = encoded })
+	set_source_snapshot(prefs_file, { status = "ok", content = encoded }, true)
 	if type(encoded) == "string" then
 		local prior = _save_receipts[prefs_file]
 		_save_receipts[prefs_file] = { id = (prior and prior.id or 0) + 1, source = { status = "ok", content = encoded } }

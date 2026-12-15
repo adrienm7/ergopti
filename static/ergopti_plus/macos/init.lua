@@ -2548,6 +2548,14 @@ local file_watchers_committed = require("core.fs.engine.file_watchers").start({
 		config_paths.get("ConfigTomlPath"),
 		config_paths.get("TapHoldConfigPath"),
 	},
+	-- config.toml change events revise the preferences owner's disk proof, which
+	-- the physical-shortcut admission reads instead of the file on every key.
+	config_source           = {
+		path      = config_paths.get("ConfigTomlPath"),
+		on_change = function()
+			require("settings.engine.preferences.preferences").note_source_event(config_paths.get("ConfigTomlPath"))
+		end,
+	},
 	-- Runtime store, not source: the TOML snapshot cache writes .lua files, so
 	-- wherever a watched tree contains it every cache refresh would trigger a
 	-- full reload — and the reload re-warms the cache.

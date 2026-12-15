@@ -508,13 +508,20 @@ local function physical_admission(previous)
 		receipt.source_guard = Preferences.capture_source_delivery_guard(path)
 		if not physical_receipt_current(receipt) then return false end
 	end
+	-- The disk side of the custody is a proof the preferences owner revises off
+	-- the keystroke (config watcher events, load, publication): reading
+	-- config.toml here cost one round trip per key on a network share.
+	if receipt.disk_guard == nil then
+		if type(Preferences.capture_disk_agreement_guard) ~= "function" then return false end
+		receipt.disk_guard = Preferences.capture_disk_agreement_guard(path)
+	end
 	local source = Preferences.source_snapshot(path)
 	if not physical_receipt_current(receipt) or type(source) ~= "table" or source.status ~= "ok"
 		or type(source.content) ~= "string" then return false end
 	local expected = source.content
 	if receipt.source ~= nil and receipt.source ~= expected then return false end
-	local content, status = FileSystem.read_with_status(path)
-	if not physical_receipt_current(receipt) or status ~= "ok" or content ~= expected then return false end
+	local agreed, agreement = pcall(receipt.disk_guard)
+	if not agreed or agreement ~= true or not physical_receipt_current(receipt) then return false end
 	if _star_context ~= nil then
 		local context = _star_context
 		if context.paused() ~= false or not physical_receipt_current(receipt) or _star_context ~= context then return false end

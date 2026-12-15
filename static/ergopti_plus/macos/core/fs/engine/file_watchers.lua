@@ -678,6 +678,39 @@ function M.start(ctx)
 		end
 	end
 
+	-- config.toml is self-written, so no watcher above reloads on it. Its change
+	-- events still matter to the preferences owner: the physical-shortcut
+	-- admission trusts an in-memory proof that the disk holds the loaded
+	-- settings instead of reading the file on every key, and each event here
+	-- revokes that proof until it is checked again off the keystroke. The
+	-- folder is watched, not the file: an atomic save replaces the file.
+	local config_source = ctx.config_source
+	if config_source ~= nil then
+		if type(config_source) ~= "table" or type(config_source.path) ~= "string" or config_source.path == ""
+			or type(config_source.on_change) ~= "function" then
+			Logger.error(LOG, "Config source watcher context is malformed; startup refused.")
+			return rollback_startup()
+		end
+		local config_key = canonical_path(config_source.path)
+		local function config_source_changed(paths)
+			if not lifecycle_active then return end
+			local identities = {}
+			for _, path in ipairs(paths) do
+				if config_key == nil or canonical_path(path, identities) == config_key then
+					local delivered, err = xpcall(config_source.on_change, debug.traceback)
+					if not delivered then
+						Logger.error(LOG, "Config source change callback failed: %s.", tostring(err))
+					end
+					return
+				end
+			end
+		end
+		if not acquire_watcher(NativePath.dirname(config_source.path) or config_source.path,
+			config_source_changed, "Config source watcher", false) then
+			return rollback_startup()
+		end
+	end
+
 	-- HTML/CSS/JS are webview assets loaded at open-time — only .lua changes
 	-- drive Hammerspoon runtime behavior and warrant a reload
 	Logger.debug(LOG, "Configuring file watchers for auto-reloading…")
@@ -716,6 +749,14 @@ function M.start(ctx)
 	publish_owner()
 	lifecycle_active = true
 	for _, admission in ipairs(callback_admissions) do admission.active = true end
+	-- A change between the settings load and this arming produced no event:
+	-- check the disk once now that every later change will be reported.
+	if config_source ~= nil then
+		local delivered, err = xpcall(config_source.on_change, debug.traceback)
+		if not delivered then
+			Logger.error(LOG, "Config source arming check failed: %s.", tostring(err))
+		end
+	end
 	return true
 end
 
