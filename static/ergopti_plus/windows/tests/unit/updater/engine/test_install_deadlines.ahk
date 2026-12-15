@@ -35,7 +35,8 @@ _UpdaterTest_ExplicitChannelTransitionUsesReleasePolicy() {
 	global UPDATER_LATEST_RELEASE, UPDATER_REQUEST_ORIGIN_MANUAL
 	ShouldOffer := _UpdaterTest_ResolveFunction("UpdateChannels_ShouldOffer")
 	Publish := _UpdaterTest_ResolveFunction("_Updater_PublishOneClickRelease")
-	Workflow := FileRead(A_ScriptDir . "\..\..\..\..\.github\workflows\ci.yml", "UTF-8")
+	; The dev release series script the CI release plan runs builds the tag.
+	Workflow := FileRead(A_ScriptDir . "\..\..\..\..\tools\ci\dev-release-series.sh", "UTF-8")
 	; Since 2026-11-08 a dev tag is a prerelease of the patch after the last
 	; stable tag: the template is instantiated after a 1.0.0 stable tag.
 	TagTemplate := 'tag="v${maj}.${min}.$((pat + 1))-dev.${next_n}"'
