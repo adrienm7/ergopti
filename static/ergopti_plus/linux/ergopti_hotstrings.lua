@@ -2233,7 +2233,11 @@ local function main()
 		-- Game mode and chat mode follow every physical press and release, a
 		-- capture's included: the chat opens whatever the gate admits.
 		local guarded_physical = on_physical
+		-- Every press, a capture's included, delays the tick's work in the
+		-- configuration folder until the keyboard is quiet again.
+		local InputActivity = require("core.events.input_activity")
 		on_physical = function(scancode, key_name, char, value, source)
+			if value ~= InputEvent.VALUE_UP then InputActivity.note_press() end
 			require("layouts.engine.game_keys_focus").on_physical(scancode, value)
 			return guarded_physical(scancode, key_name, char, value, source)
 		end

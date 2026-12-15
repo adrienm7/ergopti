@@ -335,6 +335,15 @@ ollama_webview_autoclose_ms = 1800
 
 [debounce]
 
+# Linux: how long the keyboard must stay quiet before the daemon's periodic
+# tick touches the configuration folder (the metrics ledger export and import,
+# the summary written while SQLite is unavailable, the personal file's identity
+# check). The tick shares the one LuaJIT thread with the keyboard pump, so on a
+# network share each file call delayed the next key by one round trip (field
+# report: the typing lag went away once the folder left a Wi-Fi share).
+# LX: core/events/input_activity.lua.
+config_folder_idle_ms = 3000
+
 # Input-source (keyboard layout) change debounce.
 # HS: karabiner/watchers.lua INPUT_SOURCE_DEBOUNCE_SEC.
 input_source_ms = 250
@@ -687,6 +696,15 @@ studio_stage_poll_ms = 250
 # Background ingest tick — how often buffered events are flushed to disk.
 # AHK: keystats.ahk INGEST_TICK_MS. HS: log_manager.lua INGEST_TICK_SEC.
 ingest_tick_ms = 5000
+
+# Linux: how often the daemon looks again for the other devices' metrics
+# ledgers (<config>/metrics/by_device) once every device is caught up. A scan
+# lists the folder and reads each device's data.sql on the daemon's only
+# thread, so on a network share every call costs a round trip that delays the
+# keyboard; foreign metrics are a dashboard view, not a live one, and a scan
+# runs only while the keyboard is quiet ([debounce] config_folder_idle_ms).
+# LX: metrics/engine/keystats.lua pump_import.
+ledger_import_interval_ms = 60000
 
 # Windows: the first ingest after the ingest timers arm, so a fresh start or a
 # deferred boot shows today's keys without waiting a whole ingest tick.

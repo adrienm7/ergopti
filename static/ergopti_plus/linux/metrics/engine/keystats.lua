@@ -33,6 +33,8 @@ local Calendar = require("metrics.engine.calendar")
 
 local Logger   = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
+-- Whether the keyboard is quiet: the tick touches <config> only then.
+local InputActivity = require("core.events.input_activity")
 local Perf = require("core.logger.engine.perf_counters")
 local Timings   = require("core.timing.engine.timings")
 local EvdevCodes = require("platform.input.evdev_codes")
@@ -2751,10 +2753,17 @@ end
 --- Driven from the daemon's periodic tick, between flushes: the export reads
 --- only committed rows and must not race the flush owner's transaction. A
 --- finished at-rest migration rewrote stored text, so it regenerates the file.
+--- The ledger lives in <config>/metrics and the tick shares the daemon's one
+--- thread with the keyboard, so nothing runs while keys arrive: on a network
+--- share each file call held the next key for a round trip. The store stays
+--- the authority, so a later export loses nothing and the cursor keeps the order.
 function M.pump_ledger()
 	if not _ledger.exporter or M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
 	local migrating = TextMigration.is_running()
 	if migrating then _ledger.saw_migration = true; return end
+	-- After the migration check, so a migration that ends while keys arrive
+	-- still requests its rebuild at the first quiet tick.
+	if not InputActivity.config_folder_quiet() then return end
 	if _ledger.saw_migration then
 		_ledger.saw_migration = false
 		_ledger.exporter:request_rebuild()
@@ -2775,15 +2784,16 @@ function M.pump_ledger()
 end
 
 --- Imports the next bounded slice of the other devices' ledgers. Runs only
---- once this device's own export is idle; while every device is caught up it
---- rescans at the ingest cadence, the one macOS syncs foreign ledgers at.
+--- from pump_ledger, so only while the keyboard is quiet and once this
+--- device's own export is idle; while every device is caught up it rescans
+--- every ledger_import_interval_ms (a scan lists and stats <config>/metrics).
 function M.pump_import()
 	if not _ledger.importer or M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
 	if TextMigration.is_running() then return end
 	local now = Monotonic.now_ms()
 	if now < _ledger.import_after then return end
 	local status = _ledger.importer:step()
-	_ledger.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ingest_tick_ms")
+	_ledger.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ledger_import_interval_ms")
 end
 
 --- The ledger's state, for diagnostics.
@@ -3633,7 +3643,10 @@ local function flush_dispatch(close_session)
 	end
 	if sqlite_available() then return dispatch_flush(close_session) end
 	_last_flush_committed = false
-	flush_json()
+	-- The summary lives in <config>/logs: written while the keyboard is quiet,
+	-- and at stop(), never between two keys (it holds session totals, so a
+	-- skipped tick loses nothing).
+	if InputActivity.config_folder_quiet() then flush_json() end
 	return false
 end
 

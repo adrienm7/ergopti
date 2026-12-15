@@ -14,6 +14,7 @@ return {
 	"tests.unit.apps.test_encryptor_core",
 	"tests.unit.metrics.engine.storage.test_ledger",
 	"tests.unit.metrics.engine.storage.test_ledger_import",
+	"tests.unit.metrics.engine.storage.test_config_folder_quiet",
 	"tests.unit.metrics.engine.core.test_network_metrics",
 	"tests.unit.metrics.engine.core.test_clipboard_events",
 	"tests.unit.metrics.engine.core.test_topology_metrics",
