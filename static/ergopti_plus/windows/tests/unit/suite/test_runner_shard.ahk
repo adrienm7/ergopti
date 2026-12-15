@@ -192,7 +192,8 @@ _RSH_DefaultPlanOwner() {
 	Expected := "core`t" . File . "`tfirst`ncore`t" . File . "`tsecond`n"
 	AssertEqual(Expected, _TestBuildPlan(Rows), "the default plan preserves canonical unit classification and order")
 	AssertEqual(Expected, _TestBuildPlan(Rows, 0), "only the declared Integer zero chooses the same canonical owner")
-	AssertEqual(14, TEST_MODULE_GROUPS.Length, "the E2E owner must not create an empty unit shard")
+	; Fifteen unit shards since the layout matrix took its own (7fee3f4bf1).
+	AssertEqual(15, TEST_MODULE_GROUPS.Length, "the E2E owner must not create an empty unit shard")
 	for Unowned in ["unit\new_area\test_x.ahk", "e2e\run_e2e.ahk"] {
 		AssertThrows(_TestModuleOf.Bind("C:\repo\static\ergopti_plus\windows\tests\" . Unowned))
 		AssertThrows(_TestBuildPlan.Bind([{file: "C:\repo\static\ergopti_plus\windows\tests\" . Unowned, name: "unknown"}]))
