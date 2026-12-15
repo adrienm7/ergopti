@@ -152,6 +152,15 @@ local function header_value(headers, wanted)
 	return nil
 end
 
+--- Logs, at info level, one newer release a check passed over because it
+--- carries no macOS archive: a release for another OS only is no error.
+--- @param tag string Skipped release tag.
+--- @param channel string Registry channel id.
+local function log_skipped(tag, channel)
+	Logger.info(LOG, "Release %s of channel '%s' carries no macOS archive; a newer release for another OS "
+		.. "only is skipped.", tostring(tag), tostring(channel))
+end
+
 --- An HTTP entity-tag is a quoted opaque value, optionally prefixed by W/.
 local function valid_etag(value)
 	if type(value) ~= "string" then return false end
@@ -227,6 +236,8 @@ end
 ---     (core.network.engine.failure) that classifies that receipt.
 ---   now function(): number Wall clock in epoch seconds.
 ---   current_version function(): string|nil, installed_channel function(): string|nil
+---   carries function(chunk): boolean|nil Whether a release object holds a macOS
+---     archive (default: updater.engine release_carries_platform).
 --- @return table owner
 function M.new(opts)
 	if type(opts) ~= "table" or type(opts.state) ~= "table" or type(opts.save) ~= "function"
@@ -249,6 +260,10 @@ function M.new(opts)
 	local timing = config.timing
 	local current_version = opts.current_version or Updater.current_version
 	local installed_channel = opts.installed_channel or Updater.installed_channel
+	local carries = opts.carries or Updater.release_carries_platform
+	if type(carries) ~= "function" then
+		error("the automatic update-check owner needs the platform release predicate", 2)
+	end
 	local owner = {}
 
 	local timer_handle = nil
@@ -325,7 +340,8 @@ function M.new(opts)
 	end
 	list_cache = load_list_cache()
 
-	--- Keeps the fields the check reads from a validated list, with its ETag.
+	--- Keeps the fields the check reads from a validated list (the macOS
+	--- archives among its assets included), with its ETag.
 	--- A refused write leaves this session's copy; the next start sends a full request.
 	--- @param decoded table The decoded release array.
 	--- @param etag string|nil The response's validator.
@@ -342,6 +358,17 @@ function M.new(opts)
 		for index, entry in ipairs(decoded) do
 			kept[index] = { tag_name = entry.tag_name, published_at = entry.published_at,
 				prerelease = entry.prerelease, draft = entry.draft }
+			-- The macOS archives only, so a 304 answered from this copy still
+			-- skips a release published for another OS (read_list's predicate)
+			local archives = {}
+			for _, asset in ipairs(type(entry.assets) == "table" and entry.assets or {}) do
+				if type(asset) == "table" and type(asset.name) == "string" then
+					local named = { name = asset.name, browser_download_url = asset.browser_download_url }
+					local encoded = JsonCodec.encode({ assets = { named } })
+					if type(encoded) == "string" and carries(encoded) == true then archives[#archives + 1] = named end
+				end
+			end
+			if #archives > 0 then kept[index].assets = archives end
 		end
 		local body, encode_error = JsonCodec.encode(kept)
 		if type(body) ~= "string" then
@@ -435,13 +462,29 @@ function M.new(opts)
 		save_record(notified)
 	end
 
-	--- Interprets one release list for the subscribed channel.
-	local function read_list(body, channel)
+	--- Interprets one release list for the subscribed channel. An API list
+	--- offers the newest release that carries a macOS archive: a release
+	--- published for another OS only (the hand-made v1.1.6-dev prereleases held
+	--- the Windows executables alone) is skipped and logged. A feed list names
+	--- tags only, so it keeps the channel's newest tag.
+	--- @param body string Release list JSON.
+	--- @param channel string Registry channel id.
+	--- @param from_feed boolean|nil The list comes from the public Atom feed.
+	local function read_list(body, channel, from_feed)
 		local registry = Updater.channels()
 		local chunks = Parser.split_releases_array(body)
 		local tags = {}
 		for index, chunk in ipairs(chunks) do tags[index] = Parser.parse_tag(chunk) end
-		local best = registry.pick_latest(tags, channel)
+		local best
+		if from_feed == true then
+			best = registry.pick_latest(tags, channel)
+		else
+			local skipped
+			best, skipped = registry.pick_latest_with(tags, channel, function(index)
+				return carries(chunks[index]) == true
+			end)
+			for _, index in ipairs(skipped) do log_skipped(tags[index], channel) end
+		end
 		if not best then
 			Logger.info(LOG, "Background check result: no release on channel '%s' yet.", channel)
 			return nil
@@ -577,7 +620,7 @@ function M.new(opts)
 						complete(false, nil, request_sequence)
 						return
 					end
-					complete(true, read_list(feed_body, channel), request_sequence)
+					complete(true, read_list(feed_body, channel, true), request_sequence)
 				end)
 				return
 			end
@@ -687,10 +730,15 @@ function M.new(opts)
 		request_sequence = check_sequence
 		--- Answers the window from one release list, the API's or the feed's.
 		--- @param body string Release list JSON.
-		local function answer_from(body)
+		--- @param from_feed boolean|nil The feed's list names no assets: no platform filter.
+		local function answer_from(body, from_feed)
 			local result = CheckResult.classify(body, {
 				registry = Updater.channels(), channel = channel,
 				current = base.current, installed = installed_channel(),
+				carries = from_feed ~= true and carries or nil,
+				on_skipped = function(tags)
+					for _, tag in ipairs(tags) do log_skipped(tag, channel) end
+				end,
 			})
 			if request_sequence < published_sequence then
 				answer(result)
@@ -728,7 +776,7 @@ function M.new(opts)
 			read_feed(opts.manual_http, detail, function(feed_body, feed_detail)
 				if answered or request_generation ~= manual_generation then return end
 				if not feed_body then return fail("no_connection", feed_detail, evidence) end
-				answer_from(feed_body)
+				answer_from(feed_body, true)
 			end)
 		end)
 		if (not ok_dispatch or sent ~= true) and not api_completed then

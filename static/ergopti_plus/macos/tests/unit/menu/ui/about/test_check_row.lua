@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local MAC_ASSETS = require("tests.support.updater.macos_release_assets").member()
 
 --- Builds the About submenu of a packaged build and returns its check row with
 --- the recorded window opens and Sparkle requests.
@@ -341,7 +342,7 @@ local function public_owner_retirement(mutation)
 			local AutoCheck = require("updater.engine.auto_check")
 			local get = function(url, headers, callback)
 				callback({ ok = true, status = 200, headers = {}, body =
-					'[{"tag_name":"' .. tag .. '","prerelease":true,"published_at":"2026-09-02T00:00:00Z","assets":[]}]' })
+					'[{"tag_name":"' .. tag .. '","prerelease":true,"published_at":"2026-09-02T00:00:00Z",' .. MAC_ASSETS .. '}]' })
 				return true
 			end
 			local checks = AutoCheck.new({

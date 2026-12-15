@@ -4,8 +4,9 @@
 --- MODULE: Packaged Update Identity
 --- DESCRIPTION:
 --- Exposes the installed build's channel, the launcher version, the build
---- identity (kind, version and commit), the releases page and the shared
---- update-channel registry used by the About menu. The automatic checks are
+--- identity (kind, version and commit), the releases page, the shared
+--- update-channel registry used by the About menu, and whether a release
+--- carries the macOS archives (the update checks skip one that does not). The automatic checks are
 --- updater/engine/auto_check.lua's; the outer launcher's Sparkle controller
 --- owns download progress, signature verification, installation, and
 --- relaunch. This identity facade performs no update I/O.
@@ -20,6 +21,8 @@ local Paths      = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
 local JsonCodec  = require("core.fs.adapters.json_codec")
 local Channels   = require("updater.engine.channels")
+local Archives   = require("updater.engine.release_assets")
+local Parser     = require("updater.engine.release_parser")
 local VersionLabel = require("updater.engine.version_label")
 local Snapshot   = require("diagnostics.engine.snapshot")
 local DevSource  = require("core.lifecycle.engine.dev_source")
@@ -28,23 +31,28 @@ local LOG = "updater"
 local BUNDLED_ID = Identifiers.bundle_ids.hammerspoon
 local DEFAULT_GITHUB = { owner = "adrienm7", repo = "ergopti" }
 
+--- Reads the shared updater defaults once.
+--- @return table|nil defaults The decoded defaults, or nil when unreadable.
+local function load_defaults()
+	local defaults_path = Paths.shared("updater/data/defaults.json")
+	if type(defaults_path) ~= "string" or defaults_path == "" then return nil end
+	local raw = FileSystem.read(defaults_path)
+	if not raw then return nil end
+	local ok, parsed = pcall(JsonCodec.decode, raw)
+	return ok and type(parsed) == "table" and parsed or nil
+end
+
 --- Loads the shared repository identity without introducing a second update
 --- engine. Missing or invalid generated data remains visible in the log.
+--- @param defaults table|nil The decoded shared updater defaults.
 --- @return table github Repository owner and name.
-local function load_github_identity()
-	local defaults_path = Paths.shared("updater/data/defaults.json")
-	if type(defaults_path) == "string" and defaults_path ~= "" then
-		local raw = FileSystem.read(defaults_path)
-		if raw then
-			local ok, parsed = pcall(JsonCodec.decode, raw)
-			if ok and type(parsed) == "table" and type(parsed.github) == "table" then
-				local owner = parsed.github.owner
-				local repo = parsed.github.repo
-				if type(owner) == "string" and owner ~= ""
-					and type(repo) == "string" and repo ~= "" then
-					return { owner = owner, repo = repo }
-				end
-			end
+local function load_github_identity(defaults)
+	if type(defaults) == "table" and type(defaults.github) == "table" then
+		local owner = defaults.github.owner
+		local repo = defaults.github.repo
+		if type(owner) == "string" and owner ~= ""
+			and type(repo) == "string" and repo ~= "" then
+			return { owner = owner, repo = repo }
 		end
 	end
 	Logger.warn(LOG, "Updater repository defaults unavailable; using the packaged identity.")
@@ -58,7 +66,8 @@ local function load_channel_registry()
 	return Channels.load_shared(Paths.shared("updater/data/channels.json"), FileSystem.read, JsonCodec.decode)
 end
 
-local github = load_github_identity()
+local defaults = load_defaults()
+local github = load_github_identity(defaults)
 local channels = load_channel_registry()
 local launcher_version = (function()
 	local ok, value = pcall(os.getenv, "ERGOPTI_LAUNCHER_VERSION")
@@ -96,6 +105,32 @@ end
 --- @return table registry
 function M.channels()
 	return channels
+end
+
+-- The macOS archive names a release must carry, resolved on first use from the
+-- shared archive policy (release_install.macos_archives).
+local archive_names = nil
+
+--- Whether one release object of the API list carries a macOS archive (the
+--- tar.xz or zip bundle the installer and the appcast install from). A release
+--- published by hand for another OS only carries none: the update checks skip
+--- it and offer the newest release macOS can install. Raises when the shared
+--- archive policy is refused: without it no release could be judged.
+--- @param chunk string Raw release object JSON.
+--- @return boolean
+function M.release_carries_platform(chunk)
+	if archive_names == nil then
+		local identity, reason = Archives.resolve(defaults)
+		if not identity then error("the shared release archive policy refused: " .. tostring(reason), 0) end
+		local names = {}
+		for index, archive in ipairs(identity.archives) do names[index] = archive.name end
+		archive_names = names
+	end
+	if type(chunk) ~= "string" then return false end
+	for _, name in ipairs(archive_names) do
+		if Parser.parse_asset_url(chunk, name) ~= "" then return true end
+	end
+	return false
 end
 
 --- Returns the channel of the running build: the registry channel that owns

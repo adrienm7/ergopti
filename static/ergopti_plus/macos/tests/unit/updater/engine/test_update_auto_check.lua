@@ -16,6 +16,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
+local MAC_ASSETS = require("tests.support.updater.macos_release_assets").member()
 local SEED = "7f3a9c21e5b04d68"
 local T0 = 1700000000
 local URL = "https://api.github.com/repos/adrienm7/ergopti/releases?per_page=100"
@@ -33,8 +34,8 @@ local function load_module()
 	return require("updater.engine.auto_check")
 end
 
-local LIST = '[{"tag_name":"v1.0.1-dev.150","prerelease":true,"published_at":"2026-09-02T00:00:00Z","assets":[]},'
-	.. '{"tag_name":"v1.0.1-dev.149","prerelease":true,"published_at":"2026-09-01T00:00:00Z","assets":[]}]'
+local LIST = '[{"tag_name":"v1.0.1-dev.150","prerelease":true,"published_at":"2026-09-02T00:00:00Z",' .. MAC_ASSETS .. '},'
+	.. '{"tag_name":"v1.0.1-dev.149","prerelease":true,"published_at":"2026-09-01T00:00:00Z",' .. MAC_ASSETS .. '}]'
 
 --- Builds an owner over recording ports. ctx: owner, timers, requests,
 --- storage (values), clock, announced, state, saves.
@@ -542,12 +543,12 @@ end)
 
 -- A list where the installed dev.140 is listed, dev.150 is newer on its own
 -- channel and a stable release was published after the installed build.
-local MIXED = '[{"tag_name":"v1.0.0","prerelease":false,"published_at":"2026-09-03T00:00:00Z","assets":[]},'
-	.. '{"tag_name":"v1.0.1-dev.150","prerelease":true,"published_at":"2026-09-02T00:00:00Z","assets":[]},'
-	.. '{"tag_name":"v1.0.1-dev.140","prerelease":true,"published_at":"2026-08-01T00:00:00Z","assets":[]}]'
+local MIXED = '[{"tag_name":"v1.0.0","prerelease":false,"published_at":"2026-09-03T00:00:00Z",' .. MAC_ASSETS .. '},'
+	.. '{"tag_name":"v1.0.1-dev.150","prerelease":true,"published_at":"2026-09-02T00:00:00Z",' .. MAC_ASSETS .. '},'
+	.. '{"tag_name":"v1.0.1-dev.140","prerelease":true,"published_at":"2026-08-01T00:00:00Z",' .. MAC_ASSETS .. '}]'
 
-local UP_TO_DATE = '[{"tag_name":"v1.0.1-dev.140","prerelease":true,"published_at":"2026-08-01T00:00:00Z","assets":[]},'
-	.. '{"tag_name":"v1.0.1-dev.139","prerelease":true,"published_at":"2026-07-31T00:00:00Z","assets":[]}]'
+local UP_TO_DATE = '[{"tag_name":"v1.0.1-dev.140","prerelease":true,"published_at":"2026-08-01T00:00:00Z",' .. MAC_ASSETS .. '},'
+	.. '{"tag_name":"v1.0.1-dev.139","prerelease":true,"published_at":"2026-07-31T00:00:00Z",' .. MAC_ASSETS .. '}]'
 
 --- Runs one manual check and returns its answers.
 local function check_now(ctx, channel)
@@ -773,7 +774,7 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 	-- Field report 2026-11-26: on dev, v1.0.10-dev.179 was offered and v1.0.10
 	-- only as a switch to the main channel.
 	helpers.it("offers on dev a stable release newer than every prerelease, without a switch", function()
-		local list = '[{"tag_name":"v1.0.1","prerelease":false,"published_at":"2026-09-04T00:00:00Z","assets":[]},'
+		local list = '[{"tag_name":"v1.0.1","prerelease":false,"published_at":"2026-09-04T00:00:00Z",' .. MAC_ASSETS .. '},'
 			.. MIXED:sub(2)
 		local ctx = build({ now = T0, record = { seed = SEED },
 			responses = { { ok = true, status = 200, body = list, headers = {} } } })
@@ -787,7 +788,7 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 
 	helpers.it("says up to date and suggests no more stable channel", function()
 		local list = UP_TO_DATE:gsub("^%[", '[{"tag_name":"v1.0.0","prerelease":false,'
-			.. '"published_at":"2026-08-05T00:00:00Z","assets":[]},')
+			.. '"published_at":"2026-08-05T00:00:00Z",' .. MAC_ASSETS .. '},')
 		local ctx = build({ now = T0, record = { seed = SEED },
 			responses = { { ok = true, status = 200, body = list, headers = {} } } })
 		local answers = check_now(ctx, "dev")
@@ -829,7 +830,10 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 		helpers.assert_eq(kept[1].tag_name, "v1.0.1-dev.150")
 		helpers.assert_eq(kept[1].published_at, "2026-09-02T00:00:00Z")
 		helpers.assert_eq(kept[1].prerelease, true)
-		helpers.assert_nil(kept[1].assets, "asset lists and notes are not kept")
+		local archive = require("tests.support.updater.macos_release_assets").archive_name()
+		helpers.assert_eq(#kept[1].assets, 1, "only the macOS archive of the asset list is kept")
+		helpers.assert_eq(kept[1].assets[1].name, archive)
+		helpers.assert_nil(kept[1].body, "notes are not kept")
 	end)
 
 	helpers.it("a restarted owner revalidates the stored copy and reads a 304 from it", function()
@@ -1060,5 +1064,89 @@ helpers.describe("updater.auto_check (macOS): the Atom feed answers when the API
 		helpers.assert_eq(ctx.announced, { "v1.0.1-dev.150" })
 		helpers.assert_eq(ctx.values[ctx.state_key].failures, 0)
 		helpers.assert_true(ctx.owner.stop())
+	end)
+end)
+
+-- v1.1.6-dev.1 to .3 were published by hand with the Windows executables only
+-- (2026-12-14): the checks offered the newest dev tag, which Sparkle could not
+-- install. They now offer the newest release that carries a macOS archive.
+local FOREIGN = '"assets":[{"name":"windows-only.bin","browser_download_url":"https://example.invalid/windows-only.bin"}]'
+local HAND_MADE = '[{"tag_name":"v1.1.6-dev.3","prerelease":true,"published_at":"2026-12-14T12:00:00Z",' .. FOREIGN .. '},'
+	.. '{"tag_name":"v1.1.6-dev.2","prerelease":true,"published_at":"2026-12-14T11:00:00Z",' .. FOREIGN .. '},'
+	.. '{"tag_name":"v1.1.6-dev.1","prerelease":true,"published_at":"2026-12-14T10:00:00Z",' .. MAC_ASSETS .. '},'
+	.. '{"tag_name":"v1.0.1","prerelease":false,"published_at":"2026-12-01T00:00:00Z",' .. MAC_ASSETS .. '}]'
+
+--- Records the logger's lines by level while one callback runs.
+local function with_logs(callback)
+	local Logger = require("core.logger.engine.logger")
+	local saved = { info = Logger.info, warn = Logger.warn, error = Logger.error }
+	local lines = { info = {}, warn = {}, error = {} }
+	for level in pairs(saved) do
+		Logger[level] = function(_, fmt, ...) lines[level][#lines[level] + 1] = string.format(fmt, ...) end
+	end
+	local ok, err = pcall(callback)
+	for level, fn in pairs(saved) do Logger[level] = fn end
+	if not ok then error(err, 0) end
+	return lines
+end
+
+local function names_skip(lines, tag)
+	for _, line in ipairs(lines) do
+		if line:find(tag, 1, true) and line:find("skipped", 1, true) then return true end
+	end
+	return false
+end
+
+helpers.describe("updater.auto_check (macOS): a release for another OS only is skipped", function()
+	helpers.it("the real predicate knows the macOS archive from the shared defaults", function()
+		local Updater = require("updater.engine")
+		helpers.assert_true(Updater.release_carries_platform('{"tag_name":"v1.1.6-dev.1",' .. MAC_ASSETS .. '}'))
+		helpers.assert_eq(Updater.release_carries_platform('{"tag_name":"v1.1.6-dev.3",' .. FOREIGN .. '}'), false)
+		helpers.assert_eq(Updater.release_carries_platform('{"tag_name":"v1.1.6-dev.3","assets":[]}'), false)
+	end)
+
+	helpers.it("a background check announces the newest release with a macOS archive", function()
+		local ctx = build({ now = T0, record = { seed = SEED },
+			responses = { { ok = true, status = 200, body = HAND_MADE, headers = {} } } })
+		local lines = with_logs(function()
+			helpers.assert_true(ctx.owner.start())
+			ctx.clock.now = ctx.clock.now + ctx.timing.boot_check_delay_sec
+			fire(ctx)
+		end)
+		helpers.assert_eq(ctx.announced, { "v1.1.6-dev.1" }, "the Windows-only releases are skipped")
+		helpers.assert_true(names_skip(lines.info, "v1.1.6-dev.3") and names_skip(lines.info, "v1.1.6-dev.2"),
+			"each skip is logged at info level")
+		helpers.assert_eq(#lines.warn + #lines.error, 0, "a skip is no warning and no error")
+		helpers.assert_true(ctx.owner.stop())
+	end)
+
+	helpers.it("a manual check names the release it offers, not the newest tag", function()
+		local ctx = build({ now = T0, record = { seed = SEED },
+			responses = { { ok = true, status = 200, body = HAND_MADE, headers = {} } } })
+		local answers
+		local lines = with_logs(function() answers = check_now(ctx, "dev") end)
+		helpers.assert_eq(answers[1].state, "available")
+		helpers.assert_eq(answers[1].latest, "v1.1.6-dev.1")
+		helpers.assert_eq(ctx.owner.latest().tag, "v1.1.6-dev.1", "the About row names it too")
+		helpers.assert_true(names_skip(lines.info, "v1.1.6-dev.3"), "the skip is logged at info level")
+		helpers.assert_eq(#lines.warn + #lines.error, 0, "a skip is no warning and no error")
+	end)
+
+	helpers.it("a 304 answered from a restarted owner's stored copy still skips them", function()
+		local first = build({ now = T0, record = { seed = SEED },
+			responses = { { ok = true, status = 200, body = HAND_MADE, headers = { etag = '"hand"' } } } })
+		check_now(first, "dev")
+		local ctx = build({ now = T0, record = { seed = SEED }, list_copy = first.values[first.list_key],
+			responses = { { ok = false, status = 304, headers = {} } } })
+		local answers = check_now(ctx, "dev")
+		helpers.assert_eq(ctx.requests[1].headers["If-None-Match"], '"hand"')
+		helpers.assert_eq(answers[1].latest, "v1.1.6-dev.1", "the copy keeps which releases carry the archive")
+	end)
+
+	helpers.it("the stable channel is unaffected by dev releases without a macOS archive", function()
+		local ctx = build({ now = T0, record = { seed = SEED },
+			responses = { { ok = true, status = 200, body = HAND_MADE, headers = {} } } })
+		local answers = check_now(ctx, "main")
+		helpers.assert_eq(answers[1].latest, "v1.0.1")
 	end)
 end)
