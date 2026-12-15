@@ -268,6 +268,26 @@ _NPL_WaitMissedRelease() {
 }
 Test("press ledger: a missed release never stalls a wait (item5-keywait-missed)", _NPL_WaitMissedRelease)
 
+; A press another program injected (a Copilot key remapped to Ctrl) is never
+; physical for AutoHotkey, so KeyWait answered at once and the press was a
+; zero-length bounce: its tap never ran. The system's state is watched instead,
+; until the remapper's release, within the same bound.
+_NPL_WaitForeignPress() {
+	Now := 1000, Down := true
+	Ports := Map("key_wait", (*) => Assert(false, "an injected press is not AutoHotkey's to wait for"),
+		"tick", () => Now, "sleep", (Ms) => (Now += Ms, Down := Now < 1150),
+		"foreign_held", (Name) => (AssertEqual("SC11D", Name), Down))
+	AssertTrue(KS_WaitReleased("SC11D", 2, Ports), "the remapper's release ends the wait")
+	AssertEqual(1150, Now, "the wait lasts as long as the system holds the key, a tap-length press")
+	Now := 1000, Down := true
+	NeverPorts := Map("key_wait", (*) => Assert(false, "no KeyWait"), "tick", () => Now,
+		"sleep", (Ms) => (Now += Ms), "foreign_held", (*) => true)
+	AssertFalse(KS_WaitReleased("SC11D", 0.2, NeverPorts), "a lost release costs the bound")
+	AssertEqual(1200, Now)
+}
+Test("press ledger: a press another program injected is timed on the system state (remapped-copilot-tap)",
+	_NPL_WaitForeignPress)
+
 ; Every release wait of the driver goes through the one bounded owner.
 _NPL_NoBareKeyWaitLeft() {
 	Source := _DriverSourceNoComments()

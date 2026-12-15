@@ -1546,6 +1546,16 @@ ledger ignores it too. Both escapes fail (measured 2026-12-14): a
 matrix does (`tests/unit/layout_matrix/`): the press through the owner's
 ports, everything after it real (activated layout on a private foreground
 Edit, real SendInput/SendEvent, AutoHotkey's hook, the OS keyboard state).
+A remapper's key (PowerToys turning the Copilot key, Win+Shift+F23, into
+Ctrl) is such a key: `KeyWait` answered at once, so a tap-hold measured a
+0 ms press and dropped its tap while the passed-through hold worked. The
+system's `GetAsyncKeyState` does hold it, and AutoHotkey's logical state
+does too here (it read up inside a `~` hotkey thread in one probe), so it
+cannot tell such a press from the driver's own hold. Action: release waits go
+through `KS_WaitReleased`, which polls the system state only for a key
+`KS_ForeignPressHeld` names (not physical, held by Windows, held by no
+`_TH_SyntheticHeldKeys` entry). A press the driver suppresses never reaches
+Windows, so a remapper's key on a suppressing variant still cannot be timed.
 
 ### project-ahk-hotkey-variant-precedence
 

@@ -123,6 +123,39 @@ _LML_AltGrTapBody(Probe) {
 }
 LM_Register("tap-hold altgr", "the AltGr key's own real events keep its tap", _LML_AltGrTapKeepsItsTap)
 
+; A key another program injects, as a remapper does when it turns the Copilot
+; key (Win+Shift+F23) into Ctrl: AutoHotkey never sees it physically, so the
+; release wait answered at once and a tap-hold's press was a zero-length bounce
+; whose tap never ran. The wait must last as long as the system holds the key.
+; F23 is the Copilot key's own code and no driver binds it.
+_LML_InjectedPressIsTimed(Class) {
+	LM_Live(Class, _LML_InjectedPressBody)
+}
+_LML_InjectedPressBody(Probe) {
+	global _TH_SyntheticHeldKeys
+	Release := () => LM_RawKey(0x6E, true)
+	LM_RawKey(0x6E, false)
+	; The driver's own synthetic hold of the key is no injected press: a
+	; physical press released before its thread ran would wait for that hold.
+	_TH_SyntheticHeldKeys := Map("F23", 1)
+	AssertFalse(KS_ForeignPressHeld("SC06E"), Probe.Class["label"] . ": the driver's own hold is not foreign")
+	_TH_SyntheticHeldKeys := Map()
+	AssertTrue(KS_ForeignPressHeld("SC06E"), Probe.Class["label"] . ": the system holds the injected key")
+	SetTimer(Release, -150)
+	Started := A_TickCount
+	try {
+		AssertTrue(KS_WaitReleased("SC06E", 2), "the injected release ends the wait")
+		Elapsed := A_TickCount - Started
+		Assert(Elapsed >= 100, Probe.Class["label"] . ": an injected press lasts until its release, not 0 ms (" . Elapsed . " ms)")
+		AssertFalse(KS_ForeignPressHeld("SC06E"), "a released key is not held")
+	} finally {
+		SetTimer(Release, 0)
+		if (DllCall("GetAsyncKeyState", "Int", 0x86, "Short") & 0x8000)
+			LM_RawKey(0x6E, true)
+	}
+}
+LM_Register("tap-hold injected", "a key another program injects is held until its release", _LML_InjectedPressIsTimed)
+
 ; Text output through each send primitive reaches the Edit exactly on every
 ; layout, accented and non-Latin-1 characters included.
 _LML_TextSending(Class) {
