@@ -855,14 +855,6 @@
 			"repro": "npm run test:screen-reader-transcript"
 		},
 		{
-			"id": "site-former-routes",
-			"ordinal": 782,
-			"name": "every former site address (the app and Lab ones renamed in v1.2.0 and the older ones) forwards to a real page with its query and anchor, and no site page links to a former app or Lab address",
-			"cmd": "node",
-			"args": ["tools/test/test-site-former-routes.cjs"],
-			"repro": "npm run test:site-former-routes"
-		},
-		{
 			"id": "corpus-office-files",
 			"ordinal": 783,
 			"name": "a .docx and a .odt written on disk read end to end as their paragraphs, a deflated part whose central directory records two different sizes, and a document whose text part the archive lacks is refused",
@@ -877,6 +869,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-layout-optimizer-search.cjs"],
 			"repro": "npm run test:layout-optimizer-search"
+		},
+		{
+			"id": "site-former-routes",
+			"ordinal": 785,
+			"name": "every former site address (the app and Lab ones renamed in v1.2.0 and the older ones) forwards to a real page with its query and anchor, and no site page links to a former app or Lab address",
+			"cmd": "node",
+			"args": ["tools/test/test-site-former-routes.cjs"],
+			"repro": "npm run test:site-former-routes"
 		}
 	]
 }
