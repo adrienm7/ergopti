@@ -4219,6 +4219,15 @@ local function main()
 			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
 		end
 	end)
+	-- A configuration folder on a network share makes every file access wait
+	-- for the network: say so at each start, which also follows a folder
+	-- change (the paths editor and the onboarding restart the daemon).
+	event_loop.defer(function()
+		RuntimeGuard.call("configuration folder volume check", function()
+			require("settings.engine.folder_volume").check(require("settings.engine.paths").get_config_dir(),
+				{ notifier = notifier })
+		end)
+	end)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
 	-- them (docs/design/dictionary-autocorrect.md). A refusal leaves it off.

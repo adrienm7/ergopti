@@ -539,6 +539,11 @@ local function finish_owned(state, answers)
 			if type(state.notify_restart_required) == "function" then
 				pcall(state.notify_restart_required)
 			end
+			-- No restart follows to check the new folder at its start.
+			local volume = dependency(state, "folder_volume", "settings.engine.folder_volume")
+			if volume then
+				volume.check(target_dir, { notifier = dependency(state, "notifier", "platform.focus.application_notifier") })
+			end
 		end
 		return { done = true, restarted = restarted }
 	end
