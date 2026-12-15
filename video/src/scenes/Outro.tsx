@@ -52,7 +52,7 @@ export const Outro: React.FC = () => {
 					...rise(progress(frame, 70, 16), 20)
 				}}
 			>
-				ergopti.fr/ergopti-plus
+				ergopti.fr/ergoptia
 			</div>
 			<Sfx name="chime" at={30} volume={0.35} />
 		</AbsoluteFill>
