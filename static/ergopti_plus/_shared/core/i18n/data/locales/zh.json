@@ -5900,7 +5900,7 @@
 	"platform_reason.wrap_symbols_store_is_not_windows": "以此名称仅限 macOS 和 Linux：它们在此部分保存包裹符号的选择。Windows 将自己的选择保存在 wrap_symbols.toml 中。",
 	"platform_reason.ai_menu_bookkeeping_is_windows": "仅限 Windows：Windows AI 菜单的内部记录标志，不是需要你选择的设置。macOS 和 Linux 的 AI 菜单没有这样的记录。",
 	"platform_reason.arrow_navigation_is_macos": "仅限 macOS：macOS AI 菜单中用方向键在预测之间移动的偏好设置。Windows 和 Linux 通过导航修饰键设置来选择导航键。",
-	"platform_reason.accented_shortcuts_need_a_layout_file_on_macos": "不适用于 macOS：macOS 布局文件自带 Command 和 Control 层，因此 Cmd+é 已经按该文件指定的快捷键工作。macOS 上的布局模拟同样从该层取得快捷键（Ergopti 的层把 Cmd+è、ê、é、à 设为 Cmd+Z、X、C、V）。macOS 也没有用来选择其他字母的菜单。在 Windows 和 Linux 上，直接输入带重音字母的按键，除输入层外的所有修饰键组合都跟随布局，直到在此选择一个字母：模拟的 Ergopti 布局发送它定义的字母（Ctrl+é 相当于 Ctrl+C），系统布局保留该键自身的组合，而在此选择的字母在两种情况下都生效。",
+	"platform_reason.accented_shortcuts_need_a_layout_file_on_macos": "不适用于 macOS：macOS 布局文件自带 Command 和 Control 层，因此 Cmd+é 已经按该文件指定的快捷键工作。macOS 上的布局模拟同样从该层取得快捷键（Ergopti 的层把 Cmd+è、ê、é、à 设为 Cmd+Z、X、C、V）。macOS 也没有用来选择其他字母的菜单。在 Windows 和 Linux 上，直接输入带重音字母的按键，除输入层外的所有修饰键组合都跟随布局，直到在此选择一个字母。模拟的 Ergopti 布局发送它定义的字母（Ctrl+é 相当于 Ctrl+C），系统布局保留该键自身的组合。在此选择的字母在两种情况下都生效。",
 	"platform_reason.windows_touchpad_slots_are_three_and_four_fingers": "不适用于 Windows：Windows 设置只允许为三指和四指轻点，以及四个直线方向的滑动指定快捷键。它也不会把触摸数据传给 Ergopti。因此那里没有双指或五指槽位、斜向槽位或水平滑动槽位。",
 	"platform_reason.category_master_is_a_gate_on_windows": "Windows 上不使用此名称：Windows 将此总开关作为 category_enabled 中该类别的开关保存。macOS 和 Linux 将其保存在该类别自己的部分中，名为 enabled。",
 	"platform_reason.key_combinations_are_karabiner_settings_on_macos": "macOS 上不使用此名称：在 macOS 上由 Karabiner-Elements 执行组合键，因此 macOS 将每对组合键的各个槽位与其 Karabiner 设置一起保存，即 config.toml 中的 mod_combos。",
