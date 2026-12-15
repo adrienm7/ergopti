@@ -10,6 +10,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const { create, receive, read, main, FIELDS } = require('../ci/publication-plan.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+// A docs folder no native source reads, named from the manifest's docs root.
+const FIELD_REPORTS = repoPaths.rel('docs', 'field-reports');
 
 const env = {
 	GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -122,7 +125,7 @@ assert.equal(receive(create(manual), manual, subset).release, 'false');
 checks++;
 refuses(() => receive(create(manual), manual, jobs));
 // A dev push that publishes nothing may leave all three native lanes out
-// (tools/ci/ci-path-scope.cjs); they must then be skipped, never run.
+// (ci-path-scope.cjs); they must then be skipped, never run.
 const docsOnly = {
 	...env,
 	CI_PLAN_RELEASE: 'false',
@@ -398,8 +401,8 @@ for (const [what, input] of [
 		'folder a native source reads',
 		{
 			...devPush,
-			changed: ['docs/field-reports/2026-12-01.md'],
-			named: (name) => name === 'docs/field-reports'
+			changed: [`${FIELD_REPORTS}/2026-12-01.md`],
+			named: (name) => name === FIELD_REPORTS
 		}
 	]
 ]) {
@@ -407,19 +410,16 @@ for (const [what, input] of [
 	checks++;
 }
 // The top folder alone is too common a word to count as a read of it.
-assert.deepEqual(scope.namesOf('docs/field-reports/a.md'), [
-	'docs/field-reports/a.md',
-	'docs/field-reports'
-]);
+assert.deepEqual(scope.namesOf(`${FIELD_REPORTS}/a.md`), [`${FIELD_REPORTS}/a.md`, FIELD_REPORTS]);
 assert.deepEqual(scope.namesOf('README.md'), ['README.md']);
 checks++;
 // A read is a string literal naming the path or a path under the folder; prose is not.
-const quotedRead = new RegExp(scope.quotedReadPattern('docs/field-reports'));
-assert.ok(quotedRead.test('local DIR = "docs/field-reports"'));
-assert.ok(quotedRead.test("open('docs/field-reports/latest.md')"));
-assert.ok(!quotedRead.test('-- see docs/field-reports for the format'));
-assert.ok(!quotedRead.test('"docs/field-reportsX"'));
-assert.ok(!quotedRead.test('see `docs/field-reports` for the format'));
+const quotedRead = new RegExp(scope.quotedReadPattern(FIELD_REPORTS));
+assert.ok(quotedRead.test(`local DIR = "${FIELD_REPORTS}"`));
+assert.ok(quotedRead.test(`open('${FIELD_REPORTS}/latest.md')`));
+assert.ok(!quotedRead.test(`-- see ${FIELD_REPORTS} for the format`));
+assert.ok(!quotedRead.test(`"${FIELD_REPORTS}X"`));
+assert.ok(!quotedRead.test(`see \`${FIELD_REPORTS}\` for the format`));
 assert.ok(!new RegExp(scope.quotedReadPattern('a.md')).test('"aXmd"'));
 checks++;
 // The baseline is the newest green dev push, read from the run listing.

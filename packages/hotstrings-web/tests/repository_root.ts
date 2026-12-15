@@ -11,7 +11,7 @@
  * marker finds the same fixtures there.
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -32,4 +32,33 @@ export function repositoryRoot(): URL {
 		}
 		directory = parent;
 	}
+}
+
+/** The manifest ids of the repository folders, resolved to repository-relative paths. */
+function manifestPaths(): Record<string, string> {
+	const manifest = JSON.parse(readFileSync(new URL(MARKER, repositoryRoot()), 'utf8')) as {
+		roots: Record<string, string>;
+		anchors: Record<string, string>;
+	};
+	const raw: Record<string, string> = { ...manifest.roots, ...manifest.anchors };
+	const resolve = (id: string, chain: string[]): string => {
+		const value = raw[id];
+		if (value === undefined) throw new Error(`unknown repository path id "${id}"`);
+		if (chain.includes(id)) throw new Error(`repository path cycle at "${id}"`);
+		return value.replace(/\{([\w.]+)\}/g, (_, ref: string) => resolve(ref, [...chain, id]));
+	};
+	return Object.fromEntries(Object.keys(raw).map((id) => [id, resolve(id, [])]));
+}
+
+/**
+ * A repository file or folder as a URL, located from its manifest/paths.json id
+ * so a moved folder needs no edit here.
+ * @param id A root or anchor id of the paths manifest, such as "docs".
+ * @param rest The path below that folder; end it with "/" for a folder base.
+ * @throws When the id is unknown.
+ */
+export function repositoryPath(id: string, rest: string): URL {
+	const folder = manifestPaths()[id];
+	if (folder === undefined) throw new Error(`unknown repository path id "${id}"`);
+	return new URL(`${folder}/${rest}`, repositoryRoot());
 }

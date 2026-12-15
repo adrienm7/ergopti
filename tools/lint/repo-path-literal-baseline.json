@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 3318,
-		"total": 18307,
-		"slash": 16167,
+		"files": 3305,
+		"total": 16218,
+		"slash": 14078,
 		"hop": 1364,
 		"backslash": 41,
 		"piecewise": 735
@@ -110,7 +110,7 @@
 			"slash": 2
 		},
 		".github/workflows/accessibility.yml": {
-			"slash": 10
+			"slash": 9
 		},
 		".github/workflows/bench.yml": {
 			"slash": 1
@@ -153,9 +153,6 @@
 		".luacheckrc": {
 			"slash": 2
 		},
-		".prettierignore": {
-			"slash": 37
-		},
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
@@ -186,9 +183,6 @@
 		},
 		"TODO.md": {
 			"slash": 96
-		},
-		"package.json": {
-			"slash": 917
 		},
 		"packages/hotstrings-web/LICENSE": {
 			"hop": 1
@@ -7009,7 +7003,7 @@
 			"slash": 1
 		},
 		"tools/test/ci-full-default.cjs": {
-			"slash": 122
+			"slash": 114
 		},
 		"tools/test/ci-linux-qualified-run.cjs": {
 			"slash": 3
@@ -7033,39 +7027,6 @@
 		},
 		"tools/test/fake-network.cjs": {
 			"slash": 1
-		},
-		"tools/test/features/ai-and-network/suite.json": {
-			"slash": 112
-		},
-		"tools/test/features/data-and-source-contracts/suite.json": {
-			"slash": 204
-		},
-		"tools/test/features/diagnostics-and-metrics/suite.json": {
-			"slash": 103
-		},
-		"tools/test/features/distribution-and-updates/suite.json": {
-			"slash": 122
-		},
-		"tools/test/features/input-and-actions/suite.json": {
-			"slash": 164
-		},
-		"tools/test/features/integration-generators-and-parity/suite.json": {
-			"slash": 17
-		},
-		"tools/test/features/integration-packaging-and-boot/suite.json": {
-			"slash": 43
-		},
-		"tools/test/features/menus/suite.json": {
-			"slash": 65
-		},
-		"tools/test/features/release-ci/suite.json": {
-			"slash": 50
-		},
-		"tools/test/features/shared-ui/suite.json": {
-			"slash": 129
-		},
-		"tools/test/features/test-infrastructure/suite.json": {
-			"slash": 117
 		},
 		"tools/test/fetch-real-ollama.cjs": {
 			"slash": 2

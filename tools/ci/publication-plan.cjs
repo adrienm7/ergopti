@@ -36,7 +36,7 @@ const CONTEXT = Object.freeze([
 
 /**
  * Whether the plan left every native lane out of a dev push that publishes
- * nothing (tools/ci/ci-path-scope.cjs); every other plan selects its lanes
+ * nothing (ci-path-scope.cjs); every other plan selects its lanes
  * from the event and the manual choice alone.
  */
 function nativeLanesLeftOut(c, p) {

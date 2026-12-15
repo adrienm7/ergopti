@@ -10,9 +10,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ExpansionUndo, HotstringMatcher, lowerCase, type Hotstring } from '../src/index.js';
-import { repositoryRoot } from './repository_root.js';
+import { repositoryPath } from './repository_root.js';
 
-const CORPUS = new URL('static/ergopti_plus/_shared/tests/corpus/hotstrings/', repositoryRoot());
+const CORPUS = repositoryPath('ergoptia.shared', 'tests/corpus/hotstrings/');
 
 function corpus(name: string): Record<string, unknown[]> {
 	return JSON.parse(readFileSync(new URL(name, CORPUS), 'utf8'));

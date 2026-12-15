@@ -8,6 +8,9 @@
  * All workflow predicates and unrelated scripts remain unchanged.
  */
 const raw = require('./ci-pipeline.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+// The shared lane's workflow, named from the manifest like every other path.
+const CI_COMMON = `${repoPaths.rel('github.workflows')}/ci-common.yml`;
 const assert = require('node:assert/strict');
 const YAML = require('yaml');
 const macRole = require('./fixtures/macos-stage-source.cjs');
@@ -19,15 +22,15 @@ const JOBS = [
 	['.github/workflows/ci.yml', 'validate', null],
 	['.github/workflows/ci.yml', 'core', null],
 	['.github/workflows/ci.yml', 'prepare-common', null],
-	['.github/workflows/ci-common.yml', 'shared-validation', null],
-	['.github/workflows/ci-common.yml', 'common-integration', null],
-	['.github/workflows/ci-common.yml', 'common-verdict', 'always()'],
-	['.github/workflows/ci-common.yml', 'common-e2e', null],
-	['.github/workflows/ci-common.yml', 'common-e2e-studio', null],
-	['.github/workflows/ci-common.yml', 'common-build', null],
-	['.github/workflows/ci-common.yml', 'common-site-a11y', null],
-	['.github/workflows/ci-common.yml', 'common-testbuild', null],
-	['.github/workflows/ci-common.yml', 'common-site-judge', null],
+	[CI_COMMON, 'shared-validation', null],
+	[CI_COMMON, 'common-integration', null],
+	[CI_COMMON, 'common-verdict', 'always()'],
+	[CI_COMMON, 'common-e2e', null],
+	[CI_COMMON, 'common-e2e-studio', null],
+	[CI_COMMON, 'common-build', null],
+	[CI_COMMON, 'common-site-a11y', null],
+	[CI_COMMON, 'common-testbuild', null],
+	[CI_COMMON, 'common-site-judge', null],
 	['.github/workflows/ci.yml', 'macos', "needs.validate.outputs.lane_macos == 'true'"],
 	['.github/workflows/ci.yml', 'windows', "needs.validate.outputs.lane_windows == 'true'"],
 	['.github/workflows/ci.yml', 'linux', "needs.validate.outputs.lane_linux == 'true'"],

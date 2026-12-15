@@ -9,7 +9,7 @@ import {
 	serializeHotstrings,
 	type Hotstring
 } from '../src/index.js';
-import { repositoryRoot } from './repository_root.js';
+import { repositoryPath } from './repository_root.js';
 
 const full: Hotstring = {
 	trigger: 'sig',
@@ -306,10 +306,7 @@ describe('parseHotstrings v1 (personal_hotstrings.toml)', () => {
 	});
 
 	it('reads the demo extension file Ergopti ships', () => {
-		const url = new URL(
-			'static/ergopti_plus/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
-			repositoryRoot()
-		);
+		const url = repositoryPath('ergoptia.extensions', 'ergopti-demo/hotstrings/demo-phrases.toml');
 		const parsed = parseHotstrings(readFileSync(url, 'utf8'));
 		expect(parsed.version).toBe(1);
 		expect(parsed.errors).toEqual([]);

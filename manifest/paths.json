@@ -76,7 +76,10 @@
 	"literal_holders": [
 		"{docs}/**/*.md",
 		"{tools.ci}/windows-key-combination-cohort-original-inputs.json",
-		"{ergoptia.windows}/vendor/ergopti_nav_owner.manifest.json"
+		"{ergoptia.windows}/vendor/ergopti_nav_owner.manifest.json",
+		"package.json",
+		".prettierignore",
+		"{tools.test}/features/*/suite.json"
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {}

@@ -492,7 +492,7 @@ jobs:
           overwrite: true
 
   # The accessibility scan of the received site, split into shards
-  # (planShards in tools/test/browser/site-accessibility.playwright.cjs): the
+  # (planShards in site-accessibility.playwright.cjs): the
   # text replacements page, scanned with its tables unfolded, takes minutes per
   # language and scheme, and the whole scan in one job outlasted its 55
   # minutes (run 49052405140). Each shard keeps its raw results; the

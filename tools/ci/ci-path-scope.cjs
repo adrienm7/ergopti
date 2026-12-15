@@ -108,7 +108,7 @@ function git(args) {
 /**
  * The extended pattern of a quoted read of a path: the path alone, or the start
  * of a longer one, inside a quoted string. A comment that mentions a folder in
- * prose (docs/memory), or a Markdown code span, reads nothing.
+ * prose (project memory), or a Markdown code span, reads nothing.
  * @param {string} name Repository-relative path or folder.
  * @returns {string}
  */
