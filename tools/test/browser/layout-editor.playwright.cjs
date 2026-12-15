@@ -2040,10 +2040,10 @@ async function exerciseStudioBar(browser, origin) {
 			};
 		});
 		assert.equal(bar.spans, 0, 'the bar has no div or span');
-		assert.equal(bar.brand, 'Ergopti Studio', 'the bar names the Studio');
+		assert.equal(bar.brand, products.name('lab', 'display'), 'the bar names the Studio');
 		assert.equal(bar.logo, 'true', 'its mark is decorative');
 		assert.ok(bar.brandLeft, 'the name sits left of the tabs');
-		assert.equal(bar.listName, 'Ergopti Studio', 'the tab list is named');
+		assert.equal(bar.listName, products.name('lab', 'display'), 'the tab list is named');
 		assert.deepEqual(
 			bar.tabs.map((tab) => [tab.id, tab.name, tab.hidden, tab.controls]),
 			[
