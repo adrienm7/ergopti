@@ -694,6 +694,19 @@ checkpoint (`dev` run 48154770855 on dd5cec9f19: 112 jobs, Linux updater E2E and
 Windows CI reds of 2026-12-01 (« Unit tests (core) », « Driver startup », « Native cohorts and contracts », same run)
 and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link.ahk`, in the same run's Windows units).
 
+- [ ] **Restructure batches after v1.2.0** (maintainer, 2026-12-15; restructure plan section 6; folders named
+      by their `manifest/paths.json` ids). Done on 2026-12-15: M1 (`site` into the site folder, a1e9c51538), the
+      remote-contract mirrors (6000f5be26), the site public map (ecb17734d9) and M2 for `site_media`,
+      `site_documents` and `site_demo` (b53168ecb2). Left, each one move-folder run with its own green commit:
+      M2 rest: `site_img`, `site.cname` and `site.favicon` — the drivers read the images at run time (macOS
+      menubar logo, Windows flags, Linux row icons), the deploy tools and `deploy-site.yml` byte-check the CNAME,
+      the Windows bundle manifest names the favicon. M3: `layouts.registry` into the shared folder; the 2026-12-15
+      dry run rewrites 97 files, many in the app (`kbdergop.c/.h/.rc`, so a reseal; the Linux install scripts; the
+      AHK registry; the `build-windows` action); its mirror is 600 KB. `corpus` (44 MB) needs a decision first: a
+      mirror doubles it in every clone; the alternative is serving the corpus texts from ergopti.fr through the
+      public map before moving it. M4: `ergopti` (24 MB), with the 1.3 MB mirror of `ergopti.linux`, the folder
+      the pasted install.sh clones. M5: split the Lab UI (`lab.ui`) out of the app. M6: the app root once the rename
+      has landed (reseal in the same commit). M7: remove the empty `site_static` folder.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done when every root in `manifest/paths.json` `movable` is in it (the path baseline at zero outside
