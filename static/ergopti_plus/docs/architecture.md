@@ -176,6 +176,7 @@ graph TD
         MACOS_topology_watcher["TopologyWatcher.lua"]
         MACOS_unicode_carrier["UnicodeCarrier.lua"]
         MACOS_update_launcher["UpdateLauncher.lua"]
+        MACOS_volumes["Volumes.lua"]
         MACOS_webview_channel["WebviewChannel.lua"]
         MACOS_webview_result["WebviewResult.lua"]
         MACOS_write_lock_path["WriteLockPath.lua"]
