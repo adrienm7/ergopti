@@ -27,6 +27,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { shared } = require('../../lib/paths.cjs');
+const products = require('../../lib/products.cjs');
 // The UX study's cases (docs/audits/layout-analysers/ux-study.md).
 const studioUx = require('./layout-editor-studio-ux.cjs');
 // The Comparer's Pareto and Trace tabs and their links.
@@ -2685,7 +2686,11 @@ async function exerciseManager(browser, origin) {
 	await page.evaluate(() =>
 		window.sourceResult({ ok: true, detail: '/c/my_layout.toml', filename: 'my_layout.toml' })
 	);
-	assert.match(await page.textContent('#le-message'), /Ergopti\+/);
+	// The save notice names the application's layouts folder.
+	assert.ok(
+		(await page.textContent('#le-message')).includes(products.name('app', 'display')),
+		'the save notice names the application'
+	);
 
 	// Fill sources come from the composer host's own list.
 	await tool(page, 'fill');
@@ -3247,7 +3252,10 @@ async function exerciseShortcuts(browser, origin) {
 	// The export tab names the targets that cannot hold them.
 	await tool(page, 'export');
 	assert.match(await page.textContent('#le-export-shortcuts'), /\(4\)/);
-	assert.match(await page.textContent('#le-export-shortcuts'), /Ergopti\+/);
+	assert.ok(
+		(await page.textContent('#le-export-shortcuts')).includes(products.name('app', 'display')),
+		'the export note names the application that emulates the overrides'
+	);
 	// Save and reload: both overrides come back from the TOML.
 	const saved = await downloaded(page, () => page.click('#le-save'));
 	const sorted = (list) => list.slice().sort();
