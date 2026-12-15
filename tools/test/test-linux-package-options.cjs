@@ -15,6 +15,10 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { stageAppDir } = require('./lib/linux-private-runtime-fixture.cjs');
+const products = require('../lib/products.cjs');
+
+// The system package is named after the application (manifest/products.json).
+const PKG = products.name('app', 'slug');
 
 const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-package-recipe-'));
@@ -128,7 +132,7 @@ for (const format of ['deb', 'rpm']) {
 		'a valid explicit staging request must still rebuild its owned tree'
 	);
 	if (format === 'deb') {
-		const oldOutput = path.join(BUILD, 'ergopti_1.0.3_amd64.deb');
+		const oldOutput = path.join(BUILD, `${PKG}_1.0.3_amd64.deb`);
 		fs.writeFileSync(oldOutput, 'previous package\n');
 		const silentProducer = path.join(scratch, 'silent-dpkg-deb.sh');
 		fs.writeFileSync(silentProducer, 'dpkg-deb() { return 0; }\n');
@@ -208,14 +212,14 @@ try {
 						'-bb',
 						path.join(root, 'SPECS/ergoptia.spec')
 					]
-				: ['--root-owner-group', '--build', root, path.join(BUILD, 'ergopti_1.0.3_amd64.deb')]
+				: ['--root-owner-group', '--build', root, path.join(BUILD, `${PKG}_1.0.3_amd64.deb`)]
 		);
 		if (format === 'rpm') {
 			assert.deepEqual(fs.readFileSync(publicationReceipt, 'utf8').split('\0').slice(0, -1), [
 				path.join(root, 'publish-linux-rpm.cjs'),
 				path.join(root, 'native-rpms'),
 				path.join(root, 'RPMS'),
-				'ergoptia',
+				PKG,
 				'1.0.3',
 				'x86_64'
 			]);

@@ -12,6 +12,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const products = require('../lib/products.cjs');
+
+// The system package is named after the application (manifest/products.json).
+const PKG = products.name('app', 'slug');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { bashExecutable } = require('../lib/git-bash.cjs');
@@ -119,11 +123,11 @@ try {
 			);
 			const expected = format === 'flatpak' ? release || native : native;
 			assert.ok(
-				result.stdout.includes(`Package: ergopti ${expected}${format === 'rpm' ? '-1' : ''} (`),
+				result.stdout.includes(`Package: ${PKG} ${expected}${format === 'rpm' ? '-1' : ''} (`),
 				result.stdout
 			);
 			if (format === 'deb') {
-				const archive = path.join(BUILD, `ergoptia_${native}_amd64.deb`);
+				const archive = path.join(BUILD, `${PKG}_${native}_amd64.deb`);
 				const field = success(run('dpkg-deb', ['--field', archive, 'Version']));
 				assert.equal(
 					field.stdout.trim(),
@@ -134,21 +138,19 @@ try {
 				archives++;
 			}
 			if (format === 'rpm') {
-				const spec = fs.readFileSync(path.join(BUILD, 'rpm/SPECS/ergoptia.spec'), 'utf8');
+				const spec = fs.readFileSync(path.join(BUILD, `rpm/SPECS/${PKG}.spec`), 'utf8');
 				assert.equal(spec.match(/^Version:\s+(\S+)$/m)?.[1], native);
 				const source = spec.match(/^Source0:\s+(\S+)$/m)?.[1];
 				assert.ok(source, 'the actual recipe must declare its owned source archive');
-				const archiveName = source
-					.replaceAll('%{name}', 'ergoptia')
-					.replaceAll('%{version}', native);
+				const archiveName = source.replaceAll('%{name}', PKG).replaceAll('%{version}', native);
 				const sourceArchive = path.join(BUILD, 'rpm/SOURCES', archiveName);
-				const relocated = path.join(scratch, `rpm-${archives}/BUILD/ergoptia-${native}-build`);
+				const relocated = path.join(scratch, `rpm-${archives}/BUILD/${PKG}-${native}-build`);
 				fs.mkdirSync(relocated, { recursive: true });
 				success(run('tar', ['-xzf', sourceArchive, '-C', relocated]));
-				const extracted = path.join(relocated, `ergopti-${native}/usr/lib/ergopti`);
+				const extracted = path.join(relocated, `${PKG}-${native}/usr/lib/ergopti`);
 				assert.deepEqual(
-					inventory(path.join(relocated, `ergopti-${native}`)),
-					inventory(path.join(BUILD, `rpm/BUILD/ergoptia-${native}`)),
+					inventory(path.join(relocated, `${PKG}-${native}`)),
+					inventory(path.join(BUILD, `rpm/BUILD/${PKG}-${native}`)),
 					'the declared RPM source archive must preserve the entire staged tree without checkout fallback'
 				);
 				assert.deepEqual(
@@ -174,7 +176,7 @@ try {
 					'unknown RPM install macros need an explicit replay owner'
 				);
 				const installed = spawnSync(bashExecutable(), ['-euc', expanded], {
-					cwd: path.join(relocated, `ergopti-${native}`),
+					cwd: path.join(relocated, `${PKG}-${native}`),
 					env: { ...env, RPM_BUILD_ROOT: installRoot },
 					encoding: 'utf8',
 					timeout: 120000,
@@ -188,7 +190,7 @@ try {
 				success(installed);
 				assert.deepEqual(
 					inventory(installRoot),
-					inventory(path.join(relocated, `ergopti-${native}`)),
+					inventory(path.join(relocated, `${PKG}-${native}`)),
 					'the real RPM install body must preserve every staged payload byte at a literal root'
 				);
 				rpmInstallReplays++;
@@ -198,7 +200,7 @@ try {
 					delete invalidEnv.RPM_BUILD_ROOT;
 					if (absent !== undefined) invalidEnv.RPM_BUILD_ROOT = absent;
 					const missingRoot = spawnSync(bashExecutable(), ['-euc', expanded], {
-						cwd: path.join(relocated, `ergopti-${native}`),
+						cwd: path.join(relocated, `${PKG}-${native}`),
 						env: invalidEnv,
 						encoding: 'utf8',
 						timeout: 15000
@@ -214,11 +216,11 @@ try {
 				}
 				assert.ok(
 					fs.existsSync(
-						path.join(BUILD, `rpm/BUILD/ergoptia-${native}/usr/lib/ergopti/_shared/build_stamp.txt`)
+						path.join(BUILD, `rpm/BUILD/${PKG}-${native}/usr/lib/ergopti/_shared/build_stamp.txt`)
 					)
 				);
 			}
-			if (format === 'flatpak') assert.ok(result.stdout.includes(`ergopti-${expected}.flatpak`));
+			if (format === 'flatpak') assert.ok(result.stdout.includes(`${PKG}-${expected}.flatpak`));
 		}
 		console.log(`PASS package-version-native-and-staging-${release || 'source-validation'}`);
 	}
