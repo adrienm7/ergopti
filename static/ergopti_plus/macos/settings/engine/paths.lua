@@ -857,7 +857,7 @@ function M.set_paths(new_config_dir, new_logs_dir)
 	follow_config_dir_in_logs()
 	if config_dir() ~= old_dir then
 		-- A folder on a network share slows typing: say so as soon as it is chosen.
-		require("settings.engine.config_folder_locality").check(config_dir())
+		require("settings.engine.folder_locality").check(config_dir())
 	end
 	if logs_dir() ~= old_logs then
 		Logger.info(LOG, "Logs folder set to '%s'; it takes effect at the next reload.", logs_dir())

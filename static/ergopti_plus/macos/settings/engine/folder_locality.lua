@@ -1,4 +1,4 @@
---- settings/engine/config_folder_locality.lua
+--- settings/engine/folder_locality.lua
 
 --- ==============================================================================
 --- MODULE: Config Folder Locality Warning
@@ -25,7 +25,7 @@ local M = {}
 local Logger         = require("core.logger.engine.logger")
 local VolumeLocality = require("core.fs.engine.volume_locality")
 
-local LOG = "config_folder_locality"
+local LOG = "folder_locality"
 
 --- The production ports: native volume reads, translations and notifications.
 --- @return table ports

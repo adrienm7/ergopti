@@ -2590,7 +2590,7 @@ Boot.mark("File watchers armed")
 -- on a later turn so the volume read never delays the boot that arms input.
 do
 	local _, armed = TimerScheduler.after(0, function()
-		require("settings.engine.config_folder_locality").check(config_paths.get_config_dir())
+		require("settings.engine.folder_locality").check(config_paths.get_config_dir())
 	end)
 	if armed ~= true then
 		Logger.error(LOG, "The configuration folder volume check could not be scheduled.")

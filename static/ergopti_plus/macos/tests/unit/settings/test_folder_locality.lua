@@ -1,4 +1,4 @@
---- tests/unit/settings/test_config_folder_locality.lua
+--- tests/unit/settings/test_folder_locality.lua
 
 --- ==============================================================================
 --- MODULE: Config Folder On A Network Volume
@@ -25,8 +25,8 @@ local function load(volumes)
 	local logger = helpers.make_logger_stub()
 	logger.warn = function() seen.warnings = seen.warnings + 1 end
 	package.loaded["core.logger.engine.logger"] = logger
-	package.loaded["settings.engine.config_folder_locality"] = nil
-	local checker = require("settings.engine.config_folder_locality")
+	package.loaded["settings.engine.folder_locality"] = nil
+	local checker = require("settings.engine.folder_locality")
 	local ports = {
 		volumes = function() return volumes, "refused" end,
 		resolve = function(path) return path end,
@@ -65,7 +65,7 @@ helpers.describe("config folder network warning (config-folder-network)", functi
 
 	helpers.it("is checked when set_paths moves the folder, and only then", function()
 		local checked = {}
-		package.loaded["settings.engine.config_folder_locality"] = {
+		package.loaded["settings.engine.folder_locality"] = {
 			check = function(dir) checked[#checked + 1] = dir end,
 		}
 		local paths = helpers.load_with_stubs("settings.engine.paths", {
@@ -85,7 +85,7 @@ helpers.describe("config folder network warning (config-folder-network)", functi
 			helpers.assert_eq(#checked, 1, "an unchanged folder is not checked again")
 		end)
 		FileSystem.read_with_status, FileSystem.create_if_absent, FileSystem.write_if_unchanged = table.unpack(saved)
-		package.loaded["settings.engine.config_folder_locality"] = nil
+		package.loaded["settings.engine.folder_locality"] = nil
 		if not ok then error(err, 0) end
 	end)
 end)
