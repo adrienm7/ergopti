@@ -708,7 +708,7 @@
 		},
 		{
 			"driver": "windows",
-			"source": "static/ergopti_plus/windows/ErgoptiPlus.ahk",
+			"source": "static/ergopti_plus/windows/Ergoptia.ahk",
 			"template": "Boot complete in {1} ms (since process start).",
 			"line": "2026-10-30 10:00:00:123 [INFO] [BootProfile] Boot complete in 2410 ms (since process start).",
 			"expect": {
@@ -724,7 +724,7 @@
 		},
 		{
 			"driver": "windows",
-			"source": "static/ergopti_plus/windows/ErgoptiPlus.ahk",
+			"source": "static/ergopti_plus/windows/Ergoptia.ahk",
 			"template": "Boot CPU: {1} ms of process CPU over {2} ms of boot.",
 			"line": "2026-10-30 10:00:00:123 [INFO] [BootProfile] Boot CPU: 1450 ms of process CPU over 2410 ms of boot.",
 			"expect": {
