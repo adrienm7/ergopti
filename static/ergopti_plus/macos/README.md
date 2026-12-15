@@ -22,14 +22,14 @@ one cask per update channel of
 
 ```bash
 brew tap adrienm7/ergopti
-brew install --cask ergoptiplus        # main (stable) channel
-brew install --cask ergoptiplus@dev   # dev channel: every X.Y.Z-dev.N prerelease
+brew install --cask ergoptia           # main (stable) channel
+brew install --cask ergoptia@dev      # dev channel: every X.Y.Z-dev.N prerelease
 ```
 
 - **Channel.** The cask installs that channel's newest build, and a build
   follows its own channel until another one is picked in the app's About menu.
-  The two casks conflict: to switch, `brew uninstall --cask ergoptiplus@dev`
-  then `brew install --cask ergoptiplus` (or the reverse); the settings in
+  The two casks conflict: to switch, `brew uninstall --cask ergoptia@dev`
+  then `brew install --cask ergoptia` (or the reverse); the settings in
   `~/.config/ergopti/` stay. A channel chosen in
   the About menu is kept in `config.toml` and wins over the installed build's
   channel. The stable cask
@@ -42,12 +42,15 @@ brew install --cask ergoptiplus@dev   # dev channel: every X.Y.Z-dev.N prereleas
   since brew only knows the version it installed itself.
 - **Gatekeeper.** The app is not notarised; the cask clears its quarantine
   flag after installing, as the manual `xattr` step does.
-- **Uninstall.** `brew uninstall --cask ergoptiplus` removes the app;
+- **Rename (1.2.0).** The casks were `ergoptiplus` and `ergoptiplus@dev` before
+  the app became Ergoptia. The release job writes `cask_renames.json` to the tap,
+  so `brew upgrade` moves an installed old cask to `ergoptia` or `ergoptia@dev`.
+- **Uninstall.** `brew uninstall --cask ergoptia` removes the app;
   `--zap` also removes the Ergopti folders
   (`~/Library/Application Support/Ergopti/`, `~/.config/ergopti/`,
-  `~/Library/Logs/Ergopti/`, `~/Library/Caches/Ergopti/`), the owned Karabiner
-  runtime's per-user folder while it keeps its compiled name, and the
-  launcher's preferences and caches.
+  `~/Library/Logs/Ergopti/`, `~/Library/Caches/Ergopti/`, which also holds the
+  owned Karabiner runtime's per-user `karabiner` folder), and the launcher's
+  preferences and caches.
 
 The release job (`Publish Homebrew cask` in
 [`ci-release.yml`](../../../.github/workflows/ci-release.yml)) renders the released channel's

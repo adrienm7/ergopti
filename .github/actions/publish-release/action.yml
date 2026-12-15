@@ -161,7 +161,8 @@ runs:
             required+=(Ergoptia.exe ErgoptiPlus.exe Ergopti_windows.exe Ergopti_windows_layout.zip)
         fi
         if has macos; then
-            required+=(Ergoptia.app.zip Ergopti_macOS.zip _Ergoptia.app.zip.sig "appcast-${CHANNEL}.xml")
+            required+=(Ergoptia.app.zip Ergoptia.app.tar.xz ErgoptiPlus.app.zip ErgoptiPlus.app.tar.xz Ergopti_macOS.zip \
+                _Ergoptia.app.zip.sig _ErgoptiPlus.app.zip.sig _ErgoptiPlus.app.tar.xz.sig "appcast-${CHANNEL}.xml")
         fi
         if has linux; then
             required+=(Ergopti_xkb.zip Ergoptia-linux-amd64.deb Ergoptia-linux-x86_64.rpm \
@@ -495,9 +496,12 @@ runs:
         tap="$RUNNER_TEMP/homebrew-tap"
         git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/${TAP_REPOSITORY}.git" "$tap"
         cask=$(node tools/build/homebrew-cask.cjs "$TAG" "$sha" "$tap" "$archive")
+        # The tokens a product rename replaced move to the current ones on
+        # brew upgrade (cask_renames.json, empty output when there is none).
+        renames=$(node tools/build/homebrew-cask.cjs --renames "$tap")
         git -C "$tap" config user.name "github-actions[bot]"
         git -C "$tap" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git -C "$tap" add -- "$cask"
+        git -C "$tap" add -- "$cask" ${renames:+"$renames"}
         if git -C "$tap" diff --cached --quiet; then
             echo "$cask already names $TAG."
         else
@@ -656,13 +660,16 @@ runs:
         | Asset | Description |
         |---|---|
         | [Ergoptia.app.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia.app.zip) | macOS application (Hammerspoon bundled; Karabiner-Elements installed on first run) |
+        | [ErgoptiPlus.app.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus.app.zip) | The same application under its former name, for the updater of the versions before the rename; download \`Ergoptia.app.zip\` instead |
+
+        **Coming from version 1.1.x:** the automatic update installs Ergoptia and the app renames itself to \`Ergoptia.app\` on its first start. macOS sees a new app, so it asks again for Accessibility and Input Monitoring (and Screen Recording or the login item if you used them), and Ergoptia asks once for your administrator password to replace its keyboard service. A Homebrew install moves to the new cask on the next \`brew upgrade\`.
 
         **Installation with [Homebrew](https://brew.sh):**
         \`\`\`bash
         brew tap ${GITHUB_REPOSITORY_OWNER}/ergopti
         brew install --cask ${cask}
         \`\`\`
-        \`ergoptiplus\` installs the stable releases and \`ergoptiplus@dev\` the dev prereleases; this release is in \`${cask}\`. \`brew upgrade\` then updates it with your other casks, and the app still updates itself from its About menu.
+        \`ergoptia\` installs the stable releases and \`ergoptia@dev\` the dev prereleases; this release is in \`${cask}\`. An installed \`ergoptiplus\` or \`ergoptiplus@dev\` cask moves to the new one on \`brew upgrade\`. \`brew upgrade\` then updates it with your other casks, and the app still updates itself from its About menu.
 
         **Installation — app, by hand:**
         1. Unzip \`Ergoptia.app.zip\` and move \`Ergoptia.app\` to \`/Applications\`.

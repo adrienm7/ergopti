@@ -50,6 +50,7 @@ const fs = require('fs');
 const path = require('path');
 
 const identifiers = require('../lib/identifiers.cjs');
+const products = require('#products');
 const { bindings } = require('./macos-release-publication.cjs');
 const { loadChannels, REGISTRY_PATH } = require('./release-channel.cjs');
 
@@ -68,7 +69,19 @@ const APP_NAME = identifiers.app.bundle;
 const BUNDLE_ID = identifiers.bundle_ids.launcher;
 
 // Base cask token; channels other than the most stable one add @<id>
-const TOKEN_BASE = 'ergoptiplus';
+const TOKEN_BASE = products.name('app', 'cask');
+// The cask tokens a product rename replaced (manifest/products.json former):
+// the tap's cask_renames.json maps each of them, per channel, to the current
+// token, so brew upgrade moves an installed old cask to the new one.
+const FORMER_TOKEN_BASES = [
+	...new Set(
+		products.manifest.products.app.former
+			.map((values) => values.cask)
+			.filter((token) => typeof token === 'string' && token !== TOKEN_BASE)
+	)
+];
+// The tap file Homebrew reads cask renames from (docs.brew.sh, Rename A Cask).
+const CASK_RENAMES_FILE = 'cask_renames.json';
 
 // The launcher's folder constants, generated from app_dirs.toml. The release
 // job runs this script without node_modules, so it reads the generated file
@@ -180,7 +193,7 @@ function renderCask(tag, sha256, assetName = ASSET_NAME) {
 		`  sha256 "${sha256}"`,
 		'',
 		`  url "https://${identifiers.hosts.github}/${SOURCE_REPOSITORY}/releases/download/v#{version}/${assetName}"`,
-		`  name "Ergopti+${suffix}"`,
+		`  name "${products.name('app', 'display')}${suffix}"`,
 		'  desc "Ergopti keyboard layout companion: hotstrings, tap-holds, gestures and AI"',
 		'  homepage "https://ergopti.fr/"',
 		'',
@@ -224,14 +237,59 @@ function renderCask(tag, sha256, assetName = ASSET_NAME) {
 	};
 }
 
+/**
+ * Returns the tap's cask renames: every former token of every channel mapped to
+ * the current token of the same channel, merged over the renames already there.
+ * @param {object} existing The tap's current cask_renames.json content.
+ * @param {string[]} formerBases The former base tokens (the manifest's by default).
+ * @return {object} The merged map, keys sorted.
+ */
+function caskRenames(existing = {}, formerBases = FORMER_TOKEN_BASES) {
+	if (existing === null || typeof existing !== 'object' || Array.isArray(existing))
+		throw new Error(`homebrew-cask: ${CASK_RENAMES_FILE} is not a JSON object.`);
+	const merged = { ...existing };
+	const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
+	for (const former of formerBases)
+		registry.channels.forEach((channel, index) => {
+			const suffix = index === 0 ? '' : `@${channel.id}`;
+			merged[`${former}${suffix}`] = `${TOKEN_BASE}${suffix}`;
+		});
+	// A current token is never renamed away: that would hide the published cask.
+	for (const channel of caskChannels())
+		if (Object.hasOwn(merged, channel.token))
+			throw new Error(
+				`homebrew-cask: ${CASK_RENAMES_FILE} renames the current cask ${channel.token}.`
+			);
+	return Object.fromEntries(Object.entries(merged).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/**
+ * Writes the merged cask renames into a tap checkout.
+ * @param {string} tapDir The tap checkout.
+ * @return {string|null} The file written, relative to tapDir, or null when there is no rename.
+ */
+function writeCaskRenames(tapDir) {
+	const target = path.join(tapDir, CASK_RENAMES_FILE);
+	const existing = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : {};
+	const merged = caskRenames(existing);
+	if (Object.keys(merged).length === 0) return null;
+	fs.writeFileSync(target, JSON.stringify(merged, null, 2) + '\n');
+	return CASK_RENAMES_FILE;
+}
+
 function main(args) {
+	if (args.length === 2 && args[0] === '--renames') {
+		const written = writeCaskRenames(args[1]);
+		if (written) process.stdout.write(`${written}\n`);
+		return 0;
+	}
 	if (args.length === 2 && args[0] === '--token') {
 		process.stdout.write(`${tokenForChannel(args[1])}\n`);
 		return 0;
 	}
 	if (![3, 4].includes(args.length) || args.some((arg) => arg === '')) {
 		console.error(
-			'usage: node tools/build/homebrew-cask.cjs <tag> <sha256> <tap-dir> [declared-asset] | --token <channel>'
+			'usage: node tools/build/homebrew-cask.cjs <tag> <sha256> <tap-dir> [declared-asset] | --token <channel> | --renames <tap-dir>'
 		);
 		return 1;
 	}
@@ -251,6 +309,10 @@ if (require.main === module) {
 module.exports = {
 	renderCask,
 	caskChannels,
+	caskRenames,
+	writeCaskRenames,
+	CASK_RENAMES_FILE,
+	FORMER_TOKEN_BASES,
 	tokenForChannel,
 	TOKEN_BASE,
 	SOURCE_REPOSITORY,

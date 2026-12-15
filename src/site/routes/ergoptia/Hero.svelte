@@ -129,7 +129,7 @@ FEATURES & RATIONALE:
 	let osIndex = $derived(ui.osStyle === 'windows' ? 0 : ui.osStyle === 'macos' ? 1 : 2);
 
 	let urlWindows = $derived(ui.release?.url('Ergoptia.exe') ?? '#');
-	let urlMacos = $derived(ui.release?.url('ErgoptiPlus.app.zip') ?? '#');
+	let urlMacos = $derived(ui.release?.url('Ergoptia.app.zip') ?? '#');
 	let urlLinux = $derived(assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET));
 
 	// A single download button, driven by the OS toggle. The previous layout

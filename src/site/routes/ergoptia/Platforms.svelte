@@ -33,7 +33,7 @@ under another configuration path.
 	let tablesOpen = $state([false, false, false, false, false]);
 
 	let urlWindows = $derived(ui.release?.url('Ergoptia.exe') ?? '#');
-	let urlMacos = $derived(ui.release?.url('ErgoptiPlus.app.zip') ?? '#');
+	let urlMacos = $derived(ui.release?.url('Ergoptia.app.zip') ?? '#');
 	let urlLinux = $derived(assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET));
 </script>
 
@@ -398,7 +398,7 @@ under another configuration path.
 			</div>
 			<p class="cta-brew">
 				{t('Sur macOS, aussi avec Homebrew :')}
-				<code>brew install --cask adrienm7/ergopti/ergoptiplus</code>
+				<code>brew install --cask adrienm7/ergopti/ergoptia</code>
 			</p>
 			<p class="cta-meta">
 				{#if ui.release}<span class="cta-version">{ui.release.tag}</span>{/if}
