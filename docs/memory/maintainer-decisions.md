@@ -5,6 +5,23 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Updaters offer the newest release that carries their own files (2026-12-15)
+
+Decided by the maintainer on 2026-12-15, after v1.1.6-dev.1 to .3 were
+published by hand with the Windows executables only: fast single-OS
+prereleases are a feature. Each updater offers the newest release of its
+channel that holds its own platform's files and skips the newer ones, logged
+at info level, never as a warning or error. The rule is
+`pick_latest_with(tags, id, carries)` in `_shared/updater/engine/channels.lua`
+and `UpdateChannels_PickLatestWith` in `windows/updater/engine/channels.ahk`,
+both replaying `_shared/tests/corpus/updater/platform_pick_vectors.json`.
+Linux's predicate is the bundle or the AppImage by name, macOS's the archives
+of `release_install.macos_archives`, Windows's the bundle executable. A feed
+list names no assets, so it keeps the channel's newest tag. A release that
+carries the file but not its checksum is still a `no_asset` failure. Action:
+never make a missing-platform release an error again; give a new artifact
+kind to its driver's predicate.
+
 ## Every feature is tested under every class of OS layout (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, after a tester on Windows AZERTY had
