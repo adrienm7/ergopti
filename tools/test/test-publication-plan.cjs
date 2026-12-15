@@ -370,8 +370,9 @@ for (const lane of ['core', 'windows', 'macos', 'linux'])
 
 // The path scope that may leave the native lanes out of a docs or site dev push.
 const scope = require('../ci/ci-path-scope.cjs');
+const { rel } = require('#paths');
 const devPush = { event: 'push', ref: 'refs/heads/dev', release: 'false', named: () => false };
-const docs = ['docs/memory/README.md', 'src/routes/index.svelte', 'TODO.md'];
+const docs = [rel('docs.memory', 'README.md'), rel('site.routes', 'index.svelte'), 'TODO.md'];
 assert.equal(scope.selectScope({ ...devPush, changed: docs }).native, false);
 checks++;
 for (const [what, input] of [
@@ -381,10 +382,10 @@ for (const [what, input] of [
 	['publishing dev push', { ...devPush, release: 'true', changed: docs }],
 	['no green baseline', { ...devPush, changed: null }],
 	['no change', { ...devPush, changed: [] }],
-	['driver change', { ...devPush, changed: [...docs, 'static/ergopti_plus/linux/init.lua'] }],
-	['tool change', { ...devPush, changed: ['tools/ci/ci-path-scope.cjs'] }],
-	['workflow change', { ...devPush, changed: ['.github/workflows/ci.yml'] }],
-	['nested Markdown', { ...devPush, changed: ['static/ergopti_plus/macos/tests/README.md'] }],
+	['driver change', { ...devPush, changed: [...docs, rel('ergoptia.linux', 'init.lua')] }],
+	['tool change', { ...devPush, changed: [rel('tools.ci', 'ci-path-scope.cjs')] }],
+	['workflow change', { ...devPush, changed: [rel('github.workflows', 'ci.yml')] }],
+	['nested Markdown', { ...devPush, changed: [rel('ergoptia.macos', 'tests', 'README.md')] }],
 	[
 		'file a native test reads',
 		{

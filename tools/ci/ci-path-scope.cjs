@@ -25,18 +25,17 @@
 'use strict';
 
 const { execFileSync } = require('node:child_process');
+const { rel } = require('#paths');
 
-/** Directories whose files no native lane builds, packages or tests by default. */
-const NATIVE_FREE_DIRECTORIES = Object.freeze(['docs/', 'src/']);
+/** Folders whose files no native lane builds, packages or tests by default. */
+const NATIVE_FREE_DIRECTORIES = Object.freeze([rel('docs') + '/', rel('site') + '/']);
 /** Markdown files at the repository root (README, TODO lists, contributor notes). */
 const NATIVE_FREE_ROOT_FILE = /^[^/]+\.md$/;
-/** The native lanes' own sources: a native-free path they name keeps every lane. */
+/** The native lanes' own sources: a native-free path they read keeps every lane. */
 const NATIVE_SOURCE_ROOTS = Object.freeze([
-	'static/ergopti_plus',
-	'packages',
-	'.github/workflows/ci-windows.yml',
-	'.github/workflows/ci-macos.yml',
-	'.github/workflows/ci-linux.yml'
+	rel('ergoptia'),
+	rel('packages'),
+	...['windows', 'macos', 'linux'].map((os) => rel('github.workflows', 'ci-' + os + '.yml'))
 ]);
 const REPOSITORY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 const SHA_PATTERN = /^[a-f0-9]{40}$/;
