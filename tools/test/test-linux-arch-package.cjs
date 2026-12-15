@@ -604,6 +604,52 @@ try {
 		const install = step('Install the package with pacman (pkgbuild)');
 		assert.match(install, /pacman -U --noconfirm "\$\{packages\[0\]\}"/);
 	});
+
+	check('ci-arch-smoke-finds-the-package-and-command-the-recipe-names', () => {
+		// The install and launch steps read the package name from the recipe, so
+		// a renamed product cannot leave them looking for the former package.
+		const pipeline = require('./ci-pipeline.cjs');
+		const { rel } = require('#paths');
+		const workflow = pipeline.file(rel('github.workflows', 'ci-linux.yml'));
+		const script = (name) => {
+			const found = pipeline.steps(
+				pipeline
+					.jobsOfText(workflow, 'ci-linux.yml')
+					.find((job) => pipeline.steps(job.body).some((candidate) => candidate.name === name)).body
+			);
+			return pipeline.runOf(found.find((candidate) => candidate.name === name).body).join('\n');
+		};
+		const recipeText = fs.readFileSync(path.join(ROOT, rel('tools.build', 'PKGBUILD')), 'utf8');
+		const pkgname = /^pkgname=(\S+)$/m.exec(recipeText)[1];
+		const runner = path.join(scratch, 'smoke-runner');
+		const recipe = path.join(runner, 'arch-recipe');
+		const bin = path.join(runner, 'bin');
+		fs.mkdirSync(recipe, { recursive: true });
+		fs.mkdirSync(bin, { recursive: true });
+		fs.writeFileSync(path.join(recipe, 'PKGBUILD'), recipeText);
+		fs.writeFileSync(path.join(recipe, `${pkgname}-1.2.0-1-x86_64.pkg.tar.zst`), '');
+		fs.writeFileSync(path.join(bin, 'pacman'), '#!/bin/sh\nprintf "pacman %s\\n" "$*"\n', {
+			mode: 0o755
+		});
+		fs.writeFileSync(path.join(bin, pkgname), '#!/bin/sh\nprintf "ran %s\\n" "$*"\n', {
+			mode: 0o755
+		});
+		const env = { ...process.env, RUNNER_TEMP: runner, PATH: `${bin}:${process.env.PATH}` };
+		const installed = spawnSync(
+			bashExecutable(),
+			['-c', script('Install the package with pacman (pkgbuild)')],
+			{ encoding: 'utf8', env }
+		);
+		assert.equal(installed.status, 0, installed.stderr);
+		assert.match(installed.stdout, new RegExp(`pacman -U --noconfirm \\S*/${pkgname}-1\\.2\\.0-1`));
+		const launched = spawnSync(
+			bashExecutable(),
+			['-c', script('Launch what the package installed (pkgbuild)')],
+			{ encoding: 'utf8', env }
+		);
+		assert.equal(launched.status, 0, launched.stderr);
+		assert.equal(launched.stdout, 'ran --help\n');
+	});
 } finally {
 	fs.rmSync(scratch, { recursive: true, force: true });
 }

@@ -5475,7 +5475,8 @@ jobs:
               exit 1
           fi
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends "./$deb"
-          dpkg -s ergopti
+          # The name comes from the archive, so the check follows a rename.
+          dpkg -s "$(dpkg-deb -f "$deb" Package)"
 
       - name: The package installed the files the daemon reads (deb)
         if: env.INSTALL_KIND == 'deb'
@@ -5576,7 +5577,8 @@ jobs:
               exit 1
           fi
           dnf install -y "./$rpm"
-          rpm -q ergopti
+          # The name comes from the archive, so the check follows a rename.
+          rpm -q "$(rpm -qp --qf '%{NAME}' "./$rpm")"
 
       - name: Launch the installed binary (rpm)
         if: env.INSTALL_KIND == 'rpm'
@@ -5875,8 +5877,10 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          packages=("$RUNNER_TEMP"/arch-recipe/ergopti-[0-9]*.pkg.tar.zst)
-          [ "${#packages[@]}" -eq 1 ] || { echo "::error::makepkg built ${#packages[@]} ergopti package(s), expected one."; exit 1; }
+          recipe="$RUNNER_TEMP/arch-recipe"
+          pkgname="$(bash -c 'source "$1"; printf %s "$pkgname"' recipe "$recipe/PKGBUILD")"
+          packages=("$recipe/$pkgname"-[0-9]*.pkg.tar.zst)
+          [ "${#packages[@]}" -eq 1 ] || { echo "::error::makepkg built ${#packages[@]} $pkgname package(s), expected one."; exit 1; }
           pacman -U --noconfirm "${packages[0]}"
 
       - name: Launch what the package installed (pkgbuild)
@@ -5884,7 +5888,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ergopti --help
+          # The command the package installs is named after the package.
+          "$(bash -c 'source "$1"; printf %s "$pkgname"' recipe "$RUNNER_TEMP/arch-recipe/PKGBUILD")" --help
 
       - name: The installed shared data tree resolves and opens (pkgbuild)
         if: env.INSTALL_KIND == 'pkgbuild'
