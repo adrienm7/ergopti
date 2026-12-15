@@ -23,7 +23,7 @@ local Logger = require("core.logger.engine.logger")
 local Identifiers = require("core.text.engine.identifiers")
 local LOG = "onboarding.former_identity_notice"
 
---- The hs.settings key the launcher sets (FormerIdentityMigration.noticeSettingKey).
+--- The Storage key the launcher sets (FormerIdentityMigration.noticeSettingKey, in Storage's namespace).
 M.SETTING_KEY = Identifiers.macos_notifications.former_identity_notice_setting
 
 
@@ -57,8 +57,8 @@ end
 function M.production_deps()
 	local i18n = require("core.i18n.engine.i18n")
 	return {
-		get = function(key) return hs.settings.get(key) end,
-		clear = function(key) hs.settings.clear(key) end,
+		get = function(key) return require("core.fs.adapters.storage").get(key) end,
+		clear = function(key) require("core.fs.adapters.storage").delete(key) end,
 		notify = function(title, body, kind) return require("core.ui.engine.notifications").notify(title, body, kind) end,
 		text = function(key) return i18n.get(key) end,
 	}

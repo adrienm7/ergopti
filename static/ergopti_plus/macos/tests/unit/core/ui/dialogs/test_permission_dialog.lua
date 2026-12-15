@@ -249,7 +249,7 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 				"Later must say how to get the steps back")
 			-- The switch can be the other copy's: the dialog names every one of them.
 			helpers.assert_contains(html, "Quittez ces autres copies et placez-les dans la corbeille : " .. COPIES[1])
-			helpers.assert_contains(html, "Activez « ErgoptiPlus » dans la liste.")
+			helpers.assert_contains(html, "Activez « Ergoptia » dans la liste.")
 			local _, items = html:gsub("<li>", "")
 			helpers.assert_eq(items, 4, "opened, other copies, this copy's path, then the toggle")
 			helpers.assert_contains(html, '<html lang="fr" dir="auto">')
@@ -278,10 +278,10 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			helpers.assert_contains(html, "rien à redémarrer ni à recharger",
 				"the user must not look for a reload they do not know about")
 			helpers.assert_contains(html, "(sinon, cliquez sur « Ouvrir les Réglages »)")
-			helpers.assert_contains(html, "Si ErgoptiPlus n’est pas dans la liste, cliquez sur le bouton + sous "
+			helpers.assert_contains(html, "Si Ergoptia n’est pas dans la liste, cliquez sur le bouton + sous "
 				.. "la liste, appuyez sur ⌘⇧G, collez <code dir=\"ltr\">" .. BUNDLE_PATH .. "</code>, appuyez sur "
 				.. "Entrée, puis cliquez sur Ouvrir.", "the + step quotes the app the user installed")
-			helpers.assert_contains(html, "Activez l’interrupteur à côté de ErgoptiPlus.")
+			helpers.assert_contains(html, "Activez l’interrupteur à côté de Ergoptia.")
 			helpers.assert_true(html:find(RUNTIME_PATH, 1, true) == nil,
 				"the runtime nested in the app is not what the user adds")
 			local _, items = html:gsub("<li>", "")
@@ -312,12 +312,12 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 					local content = h.dialog.content(kind, BUNDLE_PATH, COPIES)
 					local add, toggle = content.steps[#content.steps - 1], content.steps[#content.steps]
 					helpers.assert_contains(add, BUNDLE_PATH, code .. " " .. kind .. ": the + step quotes the app")
-					helpers.assert_contains(add, "ErgoptiPlus", code .. " " .. kind .. ": the + step names the app")
+					helpers.assert_contains(add, "Ergoptia", code .. " " .. kind .. ": the + step names the app")
 					helpers.assert_true(add:find("Hammerspoon", 1, true) == nil,
 						code .. " " .. kind .. ": the + step must not send the user to the runtime entry")
 					helpers.assert_true(add:find("+", 1, true) ~= nil and add:find("⌘⇧G", 1, true) ~= nil,
 						code .. " " .. kind .. ": the + step says how to reach the path")
-					helpers.assert_contains(toggle, "ErgoptiPlus", code .. " " .. kind .. ": the switch is ErgoptiPlus's")
+					helpers.assert_contains(toggle, "Ergoptia", code .. " " .. kind .. ": the switch is ErgoptiPlus's")
 					helpers.assert_true(content.body:find("Hammerspoon", 1, true) == nil,
 						code .. " " .. kind .. ": the body names no runtime the user did not install")
 					helpers.assert_true(not (add .. toggle .. content.body):find("{%d}"),

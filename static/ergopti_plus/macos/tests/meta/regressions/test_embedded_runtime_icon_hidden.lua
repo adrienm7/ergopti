@@ -31,13 +31,13 @@ helpers.describe("the Hammerspoon hammer stays out of the menu bar (hammerspoon-
 		helpers.assert_true(main:find("OnLaunch\"", 1, true) == nil, "no key Hammerspoon never reads")
 	end)
 
-	helpers.it("gives the embedded engine ErgoptiPlus' icon instead of the hammer", function()
+	helpers.it("gives the embedded engine Ergoptia's icon instead of the hammer", function()
 		local build = assert(SourceFile.read(root .. "/../../../tools/build/build_macos_app.sh"))
 		local icon = assert(build:match("\nbuild_icon%(%) {(.-)\n}"), "the build's icon step")
 		helpers.assert_true(icon:find('cp "$APP_PATH/Contents/Resources/Ergoptia.icns" "$hs_app/Contents/Resources/Ergoptia.icns"', 1, true) ~= nil,
-			"the engine's bundle must hold ErgoptiPlus' icon")
-		helpers.assert_true(icon:find('plutil -replace CFBundleIconFile -string "ErgoptiPlus" "$hs_plist"', 1, true) ~= nil,
-			"the engine's Info.plist must name ErgoptiPlus' icon")
+			"the engine's bundle must hold Ergoptia's icon")
+		helpers.assert_true(icon:find('plutil -replace CFBundleIconFile -string "Ergoptia" "$hs_plist"', 1, true) ~= nil,
+			"the engine's Info.plist must name Ergoptia's icon")
 		helpers.assert_true(icon:find('plutil -remove CFBundleIconName "$hs_plist"', 1, true) ~= nil,
 			"Hammerspoon's asset catalogue icon must not win over it")
 		local main = assert(build:match("\nmain%(%) {(.-)\n}"), "the build's main")

@@ -128,12 +128,13 @@ helpers.describe("macOS legacy folder migration", function()
 		helpers.assert_true(after:find(NEW .. "/RemapRuntime/16.3.0/core.tar", 1, true) ~= nil, "runtime moved")
 		helpers.assert_true(after:find(CONFIG .. "/hammerspoon/config.toml", 1, true) ~= nil,
 			"the configuration folder moved to the default")
-		helpers.assert_true(after:find(OLD .. "/karabiner/karabiner.json", 1, true) ~= nil,
-			"the owned runtime's configuration home keeps its compiled folder")
+		-- Since the runtime 16.3.0-ergopti.8 the owned runtime's home is the Ergopti root's karabiner entry.
+		helpers.assert_true(after:find(NEW .. "/karabiner/karabiner.json", 1, true) ~= nil,
+			"the owned runtime's configuration home moves with the rest")
 		helpers.assert_true(after:find(NEW .. "/launcher.lock", 1, true) ~= nil,
 			"stale runtime state leaves the old support folder too")
-		helpers.assert_true(after:find(OLD .. "/launcher.lock", 1, true) == nil, "nothing but karabiner stays")
-		helpers.assert_eq(#report.moved, 4)
+		helpers.assert_true(after:find(OLD, 1, true) == nil, "nothing stays in the old support folder")
+		helpers.assert_eq(#report.moved, 5, "the karabiner home is the fifth move since the runtime names the Ergopti root")
 		helpers.assert_eq(#report.backed_up, 0)
 		helpers.assert_eq(report.paths_file, "unchanged", "an empty ConfigDirPath needs no rewrite")
 		helpers.assert_true(#logged >= 3, "every move is logged")

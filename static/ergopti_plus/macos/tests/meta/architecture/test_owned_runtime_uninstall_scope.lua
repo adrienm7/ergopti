@@ -40,7 +40,14 @@ helpers.describe("owned runtime uninstall: scope", function()
 		helpers.assert_true(block:find("org.pqrs", 1, true) == nil)
 		helpers.assert_true(block:find("Karabiner", 1, true) == nil)
 		local _, recursive = block:gsub("/bin/rm %-rf", "")
-		helpers.assert_eq(recursive, 2, "exactly two recursive removals: the runtime directory and the install stages")
+		helpers.assert_eq(recursive, 3,
+			"exactly three recursive removals: the runtime directory, the install stages and the former runtime folder")
+		-- 1.1.x to 1.2.0: the former runtime folder is the generated constant of the builds before the rename,
+		-- refused when a link stands in its place.
+		helpers.assert_true(block:find('formerFolder = "/Library/Application Support/" + kMacOSFormerOwnedRuntimeFolderName',
+			1, true) ~= nil, "the former folder is the generated constant, never a computed path")
+		helpers.assert_true(block:find("if [ -L '\\(formerFolder)' ]; then exit 77; fi", 1, true) ~= nil
+			and block:find("/bin/rm -rf '\\(formerFolder)'", 1, true) ~= nil, "the former folder goes only when it is no link")
 		helpers.assert_true(block:find("/bin/rm -rf '\\(runtimeDirectory)'", 1, true) ~= nil,
 			"the recursive removal names the constant, never a computed path")
 		-- The install's stale step (field report 2026-11-24) removes only the helper's copy stages: a loop
