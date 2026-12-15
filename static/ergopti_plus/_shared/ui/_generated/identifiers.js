@@ -6,7 +6,7 @@
 // 'https://' + ERGOPTI_IDENTIFIERS.hosts.github + '/...'.
 const ERGOPTI_IDENTIFIERS = Object.freeze({
 	app: Object.freeze({
-		name: 'ErgoptiPlus',
+		name: 'Ergoptia',
 		ahk: 'Ergoptia.ahk',
 		exe: 'Ergoptia.exe',
 		bundle: 'Ergoptia.app',

@@ -7,7 +7,7 @@ Hosts are bare names: build a URL as f"https://{HOSTS['github']}/...".
 """
 
 APP = {
-    "name": "ErgoptiPlus",
+    "name": "Ergoptia",
     "ahk": "Ergoptia.ahk",
     "exe": "Ergoptia.exe",
     "bundle": "Ergoptia.app",
