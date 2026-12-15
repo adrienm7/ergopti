@@ -1253,6 +1253,7 @@ ReadScriptShortcutsConfig()
 ReadKeyboardShortcutsConfig()
 
 #Include settings/engine/io.ahk
+#Include settings/engine/volume.ahk
 #Include settings/engine/scope/scope.ahk
 #Include ../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include hotstrings/engine/catalogue/scope.ahk

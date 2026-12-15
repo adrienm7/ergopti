@@ -418,16 +418,6 @@ FSExists(Path) {
 	return FileExist(Path) != "" ? true : false
 }
 
-; Drive type of a drive root (GetDriveTypeW). It reads the local mount table
-; only, so asking about a network drive never waits for the network.
-; @param Root {String} A drive root such as "D:\".
-; @returns {Integer} The DRIVE_* constant; 4 is DRIVE_REMOTE.
-FSDriveType(Root) {
-	if !FSPathIsAdmissible(Root)
-		throw ValueError("A drive type query requires a non-empty root without NUL.")
-	return DllCall("Kernel32\GetDriveTypeW", "Str", Root, "UInt")
-}
-
 ; Strict file existence for recovery protocols. Only the two Windows
 ; not-found statuses mean absence; access, device, or filesystem errors throw
 ; so recovery never mistakes "could not inspect" for "does not exist".

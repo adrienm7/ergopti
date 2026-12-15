@@ -296,6 +296,7 @@ global _DefaultLogsDir := _LogsDir
 ; boot-only globals), so including this file is safe — only function
 ; definitions at top level.
 #Include ../settings/engine/io.ahk
+#Include ../settings/engine/volume.ahk
 #Include ../settings/engine/scope/scope.ahk
 #Include ../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include ../hotstrings/engine/catalogue/scope.ahk
@@ -1207,7 +1208,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/persistence/test_typed_updates.ahk
 #Include unit/settings/engine/persistence/test_typed_transactions.ahk
 #Include unit/settings/engine/persistence/test_unused_keys.ahk
-#Include unit/settings/engine/test_config_volume.ahk
+#Include unit/settings/engine/persistence/test_volume.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_entries.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_root.ahk
 #Include unit/settings/engine/persistence/test_cleanup_retired_bindings.ahk

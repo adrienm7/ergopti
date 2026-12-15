@@ -1,4 +1,4 @@
-﻿; settings/engine/config_volume.ahk
+﻿; settings/engine/volume.ahk
 
 ; ==============================================================================
 ; MODULE: Configuration Folder Volume Check
@@ -22,6 +22,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\core\fs\adapters\drive_type.ahk
 
 
 
