@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "截图已保存",
 	"notify.screenshot_saved_path": "已保存：%s",
 	"notify.screenshot_start_failed": "无法开始截图。",
+	"notify.tap_hold_unknown_hold_modifier": "点按/按住 {1}：“{2}”不是修饰键，该键保留点按且不按住任何键。请在 tap_hold.toml 中写 ctrl、shift、alt、alt_gr 或 win。",
 	"notify.screenshot_title": "截图",
 	"notify.script_control": "脚本控制",
 	"notify.keep_awake_failed": "无法保持会话唤醒。请确认已安装 systemd-inhibit，且您的会话允许阻止空闲。",

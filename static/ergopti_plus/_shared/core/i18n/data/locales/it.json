@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Screenshot salvato",
 	"notify.screenshot_saved_path": "Salvato: %s",
 	"notify.screenshot_start_failed": "Impossibile avviare lo screenshot.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: «{2}» non è un modificatore, il tasto mantiene il tocco e non tiene nulla. In tap_hold.toml scrivi ctrl, shift, alt, alt_gr o win.",
 	"notify.screenshot_title": "Screenshot",
 	"notify.script_control": "Controllo script",
 	"notify.keep_awake_failed": "Impossibile mantenere attiva la sessione. Verifica che systemd-inhibit sia installato e che la sessione consenta di impedire l’inattività.",

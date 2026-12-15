@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "スクリーンショットを保存しました",
 	"notify.screenshot_saved_path": "保存先: %s",
 	"notify.screenshot_start_failed": "スクリーンショットを開始できませんでした。",
+	"notify.tap_hold_unknown_hold_modifier": "タップホールド {1}: 「{2}」は修飾キーではないため、キーはタップを保ち、何も押し続けません。tap_hold.toml には ctrl、shift、alt、alt_gr、win のいずれかを書いてください。",
 	"notify.screenshot_title": "スクリーンショット",
 	"notify.script_control": "スクリプト制御",
 	"notify.keep_awake_failed": "セッションのスリープを防止できませんでした。systemd-inhibit がインストールされ、セッションでアイドル抑制が許可されていることを確認してください。",

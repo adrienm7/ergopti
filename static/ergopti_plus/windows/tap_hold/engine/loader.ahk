@@ -357,6 +357,7 @@ _TapHold_ParseFileInto(FilePath, Result, MigrateWith := "", CapturedSource := un
 				try LoggerError("TapHoldLoader",
 					"Unknown hold_modifier '{1}' for tap-hold key '{2}' in [tap_hold.keys.{2}]; its hold is dropped and its tap kept (expected ctrl, shift, alt, alt_gr or win, or an alias of the hold picker).",
 					Value, KeyId)
+				_TapHoldReportUnknownHold(KeyId, Value)
 				Value := ""
 			}
 			Result["keys"][KeyId][Key] := Value
@@ -703,6 +704,30 @@ _TapHoldHoldModifierParts(ModifierValue, &Invalid) {
 		}
 	}
 	return Parts
+}
+
+; Tells the user, once per key and value, that a hold_modifier names no
+; modifier. The log alone hid it: a tester who wrote the menu's French label
+; ("Maj") for AltGr's hold saw the hold do nothing and no reason anywhere. A
+; global holding a function so tests can stand in for the notifier.
+global _TapHoldUnknownHoldNotify := (Text) => NotifierSend(Text, Map("level", "warning"))
+
+; @param KeyId {String} Tap-hold key id, e.g. "alt_gr".
+; @param Value {String} The refused hold_modifier value, as written.
+; @returns {Boolean} True when the notice was sent now, false when already told.
+_TapHoldReportUnknownHold(KeyId, Value) {
+	global _TapHoldUnknownHoldNotify
+	static Told := Map()
+	Id := KeyId . "|" . Value
+	if Told.Has(Id)
+		return false
+	Told[Id] := true
+	KeyLabel := KeyId
+	try KeyLabel := KeyNameLabel(KeyId)
+	try _TapHoldUnknownHoldNotify.Call(Format(t("notify.tap_hold_unknown_hold_modifier"), KeyLabel, Value))
+	catch as Err
+		try LoggerError("TapHoldLoader", "The unknown hold notice for '{1}' could not be shown: {2}.", KeyId, Err.Message)
+	return true
 }
 
 ; Whether a hold_modifier value names at least one modifier and nothing else.

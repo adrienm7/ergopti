@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "스크린샷 저장됨",
 	"notify.screenshot_saved_path": "저장됨: %s",
 	"notify.screenshot_start_failed": "스크린샷을 시작할 수 없습니다.",
+	"notify.tap_hold_unknown_hold_modifier": "탭-홀드 {1}: “{2}”은(는) 수정자 키가 아니므로 키는 탭을 유지하고 아무것도 누르지 않습니다. tap_hold.toml에 ctrl, shift, alt, alt_gr 또는 win을 쓰세요.",
 	"notify.screenshot_title": "스크린샷",
 	"notify.script_control": "스크립트 제어",
 	"notify.keep_awake_failed": "세션을 깨어 있게 유지할 수 없습니다. systemd-inhibit가 설치되어 있고 세션에서 유휴 방지를 허용하는지 확인하세요.",

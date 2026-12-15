@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Screenshot gespeichert",
 	"notify.screenshot_saved_path": "Gespeichert: %s",
 	"notify.screenshot_start_failed": "Der Screenshot konnte nicht gestartet werden.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-Hold {1}: „{2}“ ist kein Modifikator, die Taste behält ihren Tap und hält nichts. Schreiben Sie in tap_hold.toml ctrl, shift, alt, alt_gr oder win.",
 	"notify.screenshot_title": "Screenshot",
 	"notify.script_control": "Skriptsteuerung",
 	"notify.keep_awake_failed": "Die Sitzung konnte nicht wach gehalten werden. Prüfen Sie, ob systemd-inhibit installiert ist und die Sitzung das Verhindern des Leerlaufs erlaubt.",

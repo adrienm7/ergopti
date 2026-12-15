@@ -174,6 +174,29 @@ local function snapshot(model, is_table)
 	return out
 end
 
+--- Tells the user that a hold_modifier of the file names no modifier: the
+--- outdated-entry warning reached only the log, and a tester who wrote the
+--- menu's French label (« Maj ») saw the hold do nothing and no reason anywhere
+--- (field report 2026-12-15). Windows and Linux tell the same notice.
+--- Replaced in tests.
+--- @param key_id string Shared key id, e.g. "alt_gr".
+--- @param value string The refused value, as written.
+function M.notify_unknown_hold(key_id, value)
+	local i18n = require("core.i18n.engine.i18n")
+	local ok_label, label = pcall(require("platform.input.keycodes.key_names").label, key_id, "macos", i18n.get)
+	if not ok_label or type(label) ~= "string" then label = key_id end
+	local message = i18n.get("notify.tap_hold_unknown_hold_modifier")
+		:gsub("{1}", function() return label end)
+		:gsub("{2}", function() return value end)
+	local ok, Notifier = pcall(require, "platform.system.notifier")
+	if not ok or type(Notifier.send) ~= "function" or Notifier.send(message, { kind = "warn" }) ~= true then
+		Logger.warn(LOG, "The unknown hold notice for '%s' was not shown.", key_id)
+	end
+end
+
+-- The key and value pairs already told, so a reload does not tell them again.
+local told_unknown_holds = {}
+
 --- Translates a decoded tap_hold.toml for the Karabiner model.
 --- @param document table Decoded shared file, migrated in place.
 --- @param shapes table|nil Its shape receipt.
@@ -195,6 +218,11 @@ function M.read(document, shapes, path)
 		local segments = {}
 		for segment in note.path:gmatch("[^%.]+") do segments[#segments + 1] = segment end
 		Outdated.report_in_file(path, segments, note.detail, Logger)
+		local key_id = note.unknown_hold and note.path:match("%.keys%.([^%.]+)%.hold_modifier$")
+		if key_id and not told_unknown_holds[key_id .. "|" .. note.unknown_hold] then
+			told_unknown_holds[key_id .. "|" .. note.unknown_hold] = true
+			M.notify_unknown_hold(key_id, note.unknown_hold)
+		end
 	end
 	local model_shapes = shapes and { arrays = shapes.arrays, numbers = {}, strings = {}, document = model } or nil
 	return { document = document, shapes = shapes, model = model, model_shapes = model_shapes,

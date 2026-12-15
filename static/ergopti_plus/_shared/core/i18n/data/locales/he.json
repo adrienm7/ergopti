@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "צילום מסך נשמר",
 	"notify.screenshot_saved_path": "נשמר: %s",
 	"notify.screenshot_start_failed": "לא ניתן היה להתחיל את צילום המסך.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: ‏”{2}” אינו מקש שינוי, לכן המקש שומר על ההקשה ואינו מחזיק דבר. כתבו ב-tap_hold.toml: ctrl, shift, alt, alt_gr או win.",
 	"notify.screenshot_title": "צילום מסך",
 	"notify.script_control": "בקרת סקריפט",
 	"notify.keep_awake_failed": "לא ניתן להשאיר את ההפעלה ערה. יש לבדוק ש־systemd-inhibit מותקן ושההפעלה מתירה מניעת מצב סרק.",

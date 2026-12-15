@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Skjermbilde lagret",
 	"notify.screenshot_saved_path": "Lagret: %s",
 	"notify.screenshot_start_failed": "Skjermbildet kunne ikke startes.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: «{2}» er ikke en modifikator, så tasten beholder tappet og holder ingenting. Skriv ctrl, shift, alt, alt_gr eller win i tap_hold.toml.",
 	"notify.screenshot_title": "Skjermbilde",
 	"notify.script_control": "Skriptkontroll",
 	"notify.keep_awake_failed": "Økten kunne ikke holdes våken. Kontroller at systemd-inhibit er installert, og at økten tillater blokkering av inaktivitet.",

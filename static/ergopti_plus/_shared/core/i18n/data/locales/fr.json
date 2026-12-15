@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Capture sauvegardée",
 	"notify.screenshot_saved_path": "Sauvegardé : %s",
 	"notify.screenshot_start_failed": "La capture d'écran n'a pas pu démarrer.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1} : « {2} » n’est pas un modificateur, la touche garde son tap et ne maintient rien. Dans tap_hold.toml, écrivez ctrl, shift, alt, alt_gr ou win.",
 	"notify.screenshot_title": "Capture d'écran",
 	"notify.script_control": "Contrôle du script",
 	"notify.keep_awake_failed": "Impossible de maintenir la session éveillée. Vérifiez que systemd-inhibit est installé et que votre session autorise le blocage de la mise en veille.",

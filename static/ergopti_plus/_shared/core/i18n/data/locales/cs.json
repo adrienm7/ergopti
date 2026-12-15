@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Snímek uložen",
 	"notify.screenshot_saved_path": "Uloženo: %s",
 	"notify.screenshot_start_failed": "Snímek obrazovky se nepodařilo spustit.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: „{2}“ není modifikátor, klávesa si ponechá klepnutí a nic nedrží. Do tap_hold.toml napište ctrl, shift, alt, alt_gr nebo win.",
 	"notify.screenshot_title": "Snímek obrazovky",
 	"notify.script_control": "Správa skriptu",
 	"notify.keep_awake_failed": "Relaci nelze udržet vzhůru. Ověřte instalaci systemd-inhibit a oprávnění relace bránit nečinnosti.",

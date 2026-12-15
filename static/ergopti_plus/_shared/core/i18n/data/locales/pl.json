@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Zrzut ekranu zapisany",
 	"notify.screenshot_saved_path": "Zapisano: %s",
 	"notify.screenshot_start_failed": "Nie udało się rozpocząć zrzutu ekranu.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: „{2}” nie jest modyfikatorem, więc klawisz zachowuje stuknięcie i niczego nie przytrzymuje. W tap_hold.toml wpisz ctrl, shift, alt, alt_gr lub win.",
 	"notify.screenshot_title": "Zrzut ekranu",
 	"notify.script_control": "Kontrola skryptu",
 	"notify.keep_awake_failed": "Nie udało się zapobiec uśpieniu sesji. Sprawdź, czy systemd-inhibit jest zainstalowany i czy sesja pozwala blokować bezczynność.",

@@ -325,8 +325,12 @@ local function key_to_model(entry, ctx, where, notes)
 		local canonical = M.canonical_modifier(ctx.spec, entry.hold_modifier, ctx.aliases)
 		model.hold = canonical and ctx.action_of_modifier[canonical]
 		if not model.hold then
+			-- unknown_hold marks a value that names no modifier on any driver (the
+			-- menu's French « Maj »), which the reader tells the user; a modifier
+			-- only another driver holds stays a note for the log.
 			notes[#notes + 1] = { path = where .. ".hold_modifier",
-				detail = "macOS has no hold for '" .. entry.hold_modifier .. "'; the key holds nothing" }
+				detail = "macOS has no hold for '" .. entry.hold_modifier .. "'; the key holds nothing",
+				unknown_hold = canonical == nil and entry.hold_modifier or nil }
 		end
 	end
 	if entry.time_activation_seconds ~= nil then model.timeout_ms = to_ms(entry.time_activation_seconds) end

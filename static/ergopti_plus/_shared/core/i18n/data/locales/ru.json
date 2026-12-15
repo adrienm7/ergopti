@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Скриншот сохранён",
 	"notify.screenshot_saved_path": "Сохранено: %s",
 	"notify.screenshot_start_failed": "Не удалось запустить снимок экрана.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: «{2}» — не модификатор, клавиша сохраняет нажатие и ничего не удерживает. В tap_hold.toml укажите ctrl, shift, alt, alt_gr или win.",
 	"notify.screenshot_title": "Скриншот",
 	"notify.script_control": "Управление скриптом",
 	"notify.keep_awake_failed": "Не удалось предотвратить сон сеанса. Проверьте, установлен ли systemd-inhibit и разрешено ли сеансу блокировать бездействие.",

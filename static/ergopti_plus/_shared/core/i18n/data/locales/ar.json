@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "تم حفظ لقطة الشاشة",
 	"notify.screenshot_saved_path": "محفوظ: %s",
 	"notify.screenshot_start_failed": "تعذّر بدء التقاط الشاشة.",
+	"notify.tap_hold_unknown_hold_modifier": "نقر/ضغط {1}: «{2}» ليس مفتاح تعديل، لذا يحتفظ المفتاح بنقرته ولا يضغط شيئًا. اكتب في tap_hold.toml: ctrl أو shift أو alt أو alt_gr أو win.",
 	"notify.screenshot_title": "لقطة شاشة",
 	"notify.script_control": "التحكم بالنص البرمجي",
 	"notify.keep_awake_failed": "تعذّر إبقاء الجلسة مستيقظة. تأكد من تثبيت systemd-inhibit ومن سماح جلستك بمنع الخمول.",

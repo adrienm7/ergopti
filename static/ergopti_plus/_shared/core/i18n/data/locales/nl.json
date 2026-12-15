@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Schermafbeelding opgeslagen",
 	"notify.screenshot_saved_path": "Opgeslagen: %s",
 	"notify.screenshot_start_failed": "Screenshot kon niet worden gestart.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: ‘{2}’ is geen modifier, dus de toets houdt zijn tik en houdt niets vast. Schrijf in tap_hold.toml ctrl, shift, alt, alt_gr of win.",
 	"notify.screenshot_title": "Schermafbeelding",
 	"notify.script_control": "Scriptbeheer",
 	"notify.keep_awake_failed": "De sessie kon niet wakker worden gehouden. Controleer of systemd-inhibit is geïnstalleerd en of de sessie het blokkeren van inactiviteit toestaat.",

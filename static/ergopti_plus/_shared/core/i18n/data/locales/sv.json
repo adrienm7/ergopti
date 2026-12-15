@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Skärmbild sparad",
 	"notify.screenshot_saved_path": "Sparad: %s",
 	"notify.screenshot_start_failed": "Skärmbilden kunde inte startas.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: ”{2}” är ingen modifierare, så tangenten behåller sitt tryck och håller ingenting. Skriv ctrl, shift, alt, alt_gr eller win i tap_hold.toml.",
 	"notify.screenshot_title": "Skärmbild",
 	"notify.script_control": "Skriptkontroll",
 	"notify.keep_awake_failed": "Sessionen kunde inte hållas vaken. Kontrollera att systemd-inhibit är installerat och att sessionen tillåter blockering av inaktivitet.",

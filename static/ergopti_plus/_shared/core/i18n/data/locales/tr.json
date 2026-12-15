@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Ekran görüntüsü kaydedildi",
 	"notify.screenshot_saved_path": "Kaydedildi: %s",
 	"notify.screenshot_start_failed": "Ekran görüntüsü başlatılamadı.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: “{2}” bir değiştirici değil, tuş dokunuşunu korur ve hiçbir şey basılı tutmaz. tap_hold.toml dosyasına ctrl, shift, alt, alt_gr veya win yazın.",
 	"notify.screenshot_title": "Ekran görüntüsü",
 	"notify.script_control": "Betik kontrolü",
 	"notify.keep_awake_failed": "Oturum uyanık tutulamadı. systemd-inhibit kurulu olduğundan ve oturumunuzun boşta kalmayı engellemeye izin verdiğinden emin olun.",

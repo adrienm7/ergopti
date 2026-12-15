@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Screenshot saved",
 	"notify.screenshot_saved_path": "Saved: %s",
 	"notify.screenshot_start_failed": "Screenshot could not start.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: “{2}” is not a modifier, so the key keeps its tap and holds nothing. In tap_hold.toml, write ctrl, shift, alt, alt_gr or win.",
 	"notify.screenshot_title": "Screenshot",
 	"notify.script_control": "Script control",
 	"notify.keep_awake_failed": "Could not keep the session awake. Check that systemd-inhibit is installed and your session permits idle inhibition.",

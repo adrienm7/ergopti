@@ -124,6 +124,52 @@ local function shared_file_spec()
 	return shared_spec
 end
 
+--- Tells the user that a hold_modifier of their file names no modifier. The
+--- outdated-entry warning reached only the log: a tester who wrote the menu's
+--- French label ("Maj") for AltGr's hold saw it do nothing and no reason
+--- anywhere (field report 2026-12-15). The Windows loader tells the same notice
+--- (_TapHoldReportUnknownHold). Replaced in tests.
+--- @param key_id string Tap-hold key id, e.g. "alt_gr".
+--- @param value string The refused value, as written.
+function M.notify_unknown_hold(key_id, value)
+	local i18n = require("core.i18n.engine.i18n")
+	local ok_label, label = pcall(require("platform.input.keycodes.key_names").label, key_id, "linux", i18n.get)
+	if not ok_label or type(label) ~= "string" then label = key_id end
+	local message = i18n.get("notify.tap_hold_unknown_hold_modifier")
+		:gsub("{1}", function() return label end)
+		:gsub("{2}", function() return value end)
+	local ok, Notifier = pcall(require, "platform.system.notifier")
+	if not ok or type(Notifier.send) ~= "function" or Notifier.send(message, { level = "warning" }) ~= true then
+		Logger.warn(LOG, "The unknown hold notice for '%s' was not shown.", key_id)
+	end
+end
+
+-- The key and value pairs already told, so a reload does not tell them again.
+local told_unknown_holds = {}
+
+--- Whether a refused hold_modifier holds a macOS modifier (cmd, fn): a file
+--- carried from a Mac is right, this keyboard has no such key, and the
+--- outdated-entry warning is enough, as the Windows loader decides
+--- (_TapHoldHoldModifierIsMacOnly).
+--- @param value string
+--- @param hold_picker table|nil The shared `[tap_hold.hold_picker]` catalogue.
+--- @return boolean
+local function holds_mac_modifier(value, hold_picker)
+	local aliases = {}
+	for _, field in ipairs({ "modifier_aliases", "left_modifier_aliases" }) do
+		local table_of = type(hold_picker) == "table" and hold_picker[field] or nil
+		if type(table_of) == "table" then
+			for alias, id in pairs(table_of) do aliases[alias:lower()] = id end
+		end
+	end
+	local canonical = require("tap_hold.engine.shared_file").canonical_modifier(shared_file_spec(), value, aliases)
+	if not canonical then return false end
+	for part in canonical:gmatch("[^+]+") do
+		if part == "cmd" or part == "fn" then return true end
+	end
+	return false
+end
+
 --- Reads and decodes one TOML file.
 --- @param path string
 --- @return table|nil parsed, string|nil err ("absent" when the file does not exist)
@@ -194,6 +240,13 @@ local function validated(key_id, fields, hold_picker, origin, global_seconds)
 				-- (_TapHold_ParseFileInto): the key keeps its tap, so a
 				-- CapsLock with a mistyped hold still types Enter.
 				outdated(field, string.format("'%s': %s; the key keeps its tap and holds nothing", key[field], err))
+				local _, from_user = origin(field)
+				local told = key_id .. "|" .. key[field]
+				if field == "hold_modifier" and from_user and not told_unknown_holds[told]
+						and not holds_mac_modifier(key[field], hold_picker) then
+					told_unknown_holds[told] = true
+					M.notify_unknown_hold(key_id, key[field])
+				end
 				key[field] = nil
 			end
 		end

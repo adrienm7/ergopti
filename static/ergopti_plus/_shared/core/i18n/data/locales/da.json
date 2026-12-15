@@ -3870,6 +3870,7 @@
 	"notify.screenshot_saved": "Skærmbillede gemt",
 	"notify.screenshot_saved_path": "Gemt: %s",
 	"notify.screenshot_start_failed": "Skærmbilledet kunne ikke startes.",
+	"notify.tap_hold_unknown_hold_modifier": "Tap-hold {1}: “{2}” er ikke en modifikator, så tasten beholder sit tap og holder intet. Skriv ctrl, shift, alt, alt_gr eller win i tap_hold.toml.",
 	"notify.screenshot_title": "Skærmbillede",
 	"notify.script_control": "Scriptforbrug",
 	"notify.keep_awake_failed": "Sessionen kunne ikke holdes vågen. Kontrollér, at systemd-inhibit er installeret, og at sessionen tillader blokering af inaktivitet.",

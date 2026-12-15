@@ -367,6 +367,26 @@ helpers.describe("The shared tap_hold.toml on macOS (tap-hold-shared-file)", fun
 		end)
 	end)
 
+	-- A hold written as the menu's label (« Maj », the French Shift) names no
+	-- modifier on any driver: the user is told once, not the log alone (field
+	-- report 2026-12-15). A modifier only another driver holds stays a log note.
+	helpers.it("tells the user a hold that names no modifier (tap-hold-unknown-hold-notice)", function()
+		with_folder(function(f)
+			local TapHoldFile = require("tap_hold.engine.file")
+			local real, told = TapHoldFile.notify_unknown_hold, {}
+			TapHoldFile.notify_unknown_hold = function(key_id, value) told[#told + 1] = key_id .. "=" .. value end
+			write(f.path, '[tap_hold.keys.caps_lock]\ntap_action = "copy"\nhold_modifier = "Maj"\n'
+				.. '[tap_hold.keys.left_shift]\nhold_modifier = "win"\n')
+			local ok, err = pcall(function()
+				f.load()
+				f.load()
+			end)
+			TapHoldFile.notify_unknown_hold = real
+			assert(ok, tostring(err))
+			helpers.assert_eq(told, { "caps_lock=Maj" }, "told once, and only for the value no driver knows")
+		end)
+	end)
+
 	helpers.it("an old config_karabiner.toml is carried over once (tap-hold-shared-file)", function()
 		with_folder(function(f)
 			local legacy = f.dir .. "/config_karabiner.toml"
