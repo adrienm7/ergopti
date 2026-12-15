@@ -71,9 +71,12 @@ _LMF_LeftCtrlBody(Probe) {
 	Label := Probe.Class["label"]
 	ModKey := ResolveHoldModifierKey("ctrl", "left_ctrl")
 	Clock := 1000
+	; Pressed alone a modifier taps up to the lone tap window, so the chord is
+	; what makes this press a hold: production reads it from the key history.
 	Hold := TapHoldOwnImmediateModifier("left_ctrl", "SC01D", ModKey, 0.2,
-		(*) => (SendEvent("{Blind}{End}{Left}"), true), (*) => false, (*) => (Clock += 400), , , (*) => "")
-	AssertFalse(Hold["tap"], "a 400 ms press is a hold")
+		(*) => (SendEvent("{Blind}{End}{Left}"), true), (*) => false, (*) => (Clock += 400), , ,
+		(*) => "other key")
+	AssertFalse(Hold["tap"], "a press with a chord under it is a hold")
 	SendInput("{Text}|")
 	AssertEqual("abc |def", LM_EditSettles(Probe.Edit, "abc |def"), Label . ": Left under the Ctrl hold moves by word")
 	Tap := TapHoldOwnImmediateModifier("left_ctrl", "SC01D", ModKey, 0.2,
@@ -302,7 +305,7 @@ _LMF_MagicRepeatBody(Probe) {
 	AssertEqual("poo", LM_EditSettles(Probe.Edit, "poo"), Probe.Class["label"] . ": the magic key repeats the letter")
 }
 _LMF_MagicRepeatFire() {
-	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_RepeatEnabled
+	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_RepeatEnabled, LastSentCharacterKeyTime, LastSentCharacterKeyComplex
 	SavedRepeat := HSE_RepeatEnabled
 	try {
 		HSE_RepeatEnabled := true
@@ -310,6 +313,10 @@ _LMF_MagicRepeatFire() {
 		HSE_StartIsWordBoundary := true
 		Spec := HSE_TryRepeatKey("★")
 		AssertTrue(IsObject(Spec), "po★ is a repeat")
+		; The letter was typed just now, inside the magic key's window (the
+		; isolation restores both maps afterwards).
+		LastSentCharacterKeyComplex := Map()
+		LastSentCharacterKeyTime := Map(Spec.PrevCharKey, A_TickCount)
 		AssertTrue(HSE_DispatchMatch(Spec, ""), "the repeat fires")
 	} finally HSE_RepeatEnabled := SavedRepeat
 }
