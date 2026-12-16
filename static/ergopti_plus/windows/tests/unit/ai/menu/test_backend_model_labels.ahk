@@ -318,10 +318,25 @@ Test("model-selector-progress: a menu pull's percentage reaches the page row of 
 class _LBMD_MenuWindowProbe extends OllamaManagedBootstrap {
 	__New() {
 		this.Seen := []
+		this.Port := 0, this.UiShown := false, this.Ready := true
+		this.PullTask := 0, this.MenuPull := 0, this.Plan := Map("pull_deadline_ms", 60000)
 	}
 
 	_MenuPullWindow(Action, Operation, Value := "") {
 		this.Seen.Push(Action . (Value == "" ? "" : ":" . Value))
+		return true
+	}
+
+	_Current() => true
+	RuntimeIdentityReady() => true
+	_Now() => 1
+	_Consent(*) => true
+	_MenuPullCurrent(Operation) => this.MenuPull == Operation && !Operation["failed"]
+	_Ui(*) => 0
+	Cancel(*) => 0
+
+	_MenuPullDispatch(Operation) {
+		this.Seen.Push("dispatch")
 		return true
 	}
 }
@@ -350,14 +365,22 @@ _LBMD_MenuPullWindow() {
 		AssertEqual("open,progress:12,progress:40", _LBMD_Join(Probe.Seen), "the window's bar follows the pull")
 		Probe.MenuPull := 0
 	} finally LLM_PULL_PERCENT_LISTENER := Saved
-	Source := _DriverSourceNoComments()
-	Start := InStr(Source, "PullModel(Model, OnDone := 0, CurrentFn := 0, Repair := false) {")
-	Open := InStr(Source, "this._MenuPullWindowOpen(Operation)", true, Max(Start, 1))
-	Dispatch := InStr(Source, "return this._MenuPullDispatch(Operation)", true, Max(Start, 1))
-	AssertTrue(Start > 0 && Open > Start && Open < Dispatch, "the window opens before the menu pull starts")
-	AssertEqual(1, _LBMD_Count(Source, "this._MenuPullWindowOpen(Operation)"), "one menu pull start opens it")
-	AssertEqual(1, _LBMD_Count(Source, 'this._MenuPullWindow("done", Operation)'), "the window shows the success")
-	AssertEqual(1, _LBMD_Count(Source, 'this._MenuPullWindow("fail", Operation, '), "the window shows the failure")
+	; Driven end to end: the window opens before the pull starts, and its end shows.
+	LLM_PULL_PERCENT_LISTENER := 0
+	try {
+		Started := _LBMD_MenuWindowProbe()
+		AssertTrue(Started.PullModel("qwen3:4b"), "the menu pull starts")
+		AssertEqual("open,dispatch", _LBMD_Join(Started.Seen), "the window opens before the pull starts")
+		Heard := Map("done", false)
+		Started.MenuPull["callback"] := (*) => Heard["done"] := true
+		Started._MenuPullModels(Started.MenuPull, Map("ok", true, "names", Map("qwen3:4b", true)))
+		AssertEqual("open,dispatch,done", _LBMD_Join(Started.Seen), "the window shows the success")
+		AssertTrue(Heard["done"], "the caller still hears the success")
+		Failing := _LBMD_MenuWindowProbe()
+		Failing.PullModel("qwen3:4b")
+		Failing._MenuPullFail(Failing.MenuPull)
+		AssertEqual("fail:", SubStr(Failing.Seen[Failing.Seen.Length], 1, 5), "the window shows the failure")
+	} finally LLM_PULL_PERCENT_LISTENER := Saved
 }
 Test("menu-pull-window: a pull with the model page closed shows its progress and its end",
 	_LBMD_MenuPullWindow)
