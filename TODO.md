@@ -565,7 +565,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       mirror, the old URLs kept by the public map) on 2026-12-16. Left, each one move-folder run with its own green
       commit: M4: `ergopti` (24 MB), with the 1.3 MB mirror of `ergopti.linux`, the
       folder the pasted install.sh clones. M5: split the Lab UI (`lab.ui`) out of the app. M6: the app root once
-      the rename has landed (reseal in the same commit). M7: remove the empty `site_static` folder.
+      the rename has landed (reseal in the same commit). M7: remove the empty `site_static` folder, once M4 and
+      M6 have emptied it and the D8 window has retired the registry mirror at `static/layouts/registry`.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
