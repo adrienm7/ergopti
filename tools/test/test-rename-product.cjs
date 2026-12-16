@@ -19,7 +19,13 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
-const { parseArgs, planRename } = require('../maintainer/rename-product.cjs');
+const {
+	parseArgs,
+	planRename,
+	literalPairs,
+	rewriteLiterals,
+	literalHolders
+} = require('../maintainer/rename-product.cjs');
 const { makeCounter } = require('./test-product-name-literals.cjs');
 
 const SCRIPT = repoPaths.abs('tools.maintainer', 'rename-product.cjs');
@@ -80,6 +86,54 @@ assert.equal(dry.status, 0, dry.stderr);
 assert.deepEqual(fs.readFileSync(MANIFEST), before);
 const written = /Files written: (.*)/.exec(dry.stdout)[1].split(', ');
 const { OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
-assert.deepEqual(written, [products.MANIFEST_REL, ...Object.values(OUTPUTS)]);
+assert.deepEqual(written.slice(0, 1 + Object.keys(OUTPUTS).length), [
+	products.MANIFEST_REL,
+	...Object.values(OUTPUTS)
+]);
+assert(
+	written.some((rel) => rel.endsWith('app_dirs.lua')),
+	'the application folders are regenerated'
+);
+
+// The literal holders follow a rename (maintainer decision, 2026-12-16).
+const folderRename = planRename(
+	products.manifest,
+	parseArgs(['--product', 'app', '--set', 'file_stem=Zorblax', '--set', 'folder=zorblax'])
+);
+const pairs = literalPairs(products.manifest, folderRename.next, 'app');
+assert.deepEqual(
+	pairs.map((pair) => pair.to).sort(),
+	['Zorblax', 'zorblax'].filter((to) => pairs.some((pair) => pair.to === to)).sort()
+);
+const stem = oldApp.file_stem;
+assert.equal(
+	rewriteLiterals(`~/Library/Logs/${stem}/x ${stem}_2026.log layout.${oldApp.folder}altgr`, pairs),
+	`~/Library/Logs/Zorblax/x Zorblax_2026.log layout.${oldApp.folder}altgr`,
+	'a hit is rewritten, a longer word is not'
+);
+// Two fields sharing one value cannot be renamed apart in a literal holder.
+if (oldApp.display === oldApp.file_stem)
+	assert.throws(
+		() =>
+			literalPairs(
+				products.manifest,
+				planRename(
+					products.manifest,
+					parseArgs(['--product', 'app', '--set', 'display=Aaa', '--set', 'file_stem=Bbb'])
+				).next,
+				'app'
+			),
+		/renamed to both/
+	);
+const holders = literalHolders(products.manifest);
+assert(
+	holders.some((rel) => rel.endsWith('.md')),
+	'Markdown is a literal holder'
+);
+const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const history = repoPaths.manifest.history.map((glob) => globToRegExp(repoPaths.expand(glob)));
+assert(!holders.some((rel) => history.some((re) => re.test(rel))), 'history is not rewritten');
+// The renamed manifest names the replaced folders as former ones.
+assert.equal(products.formerFolders(folderRename.next)[0].file_stem, stem);
 
 console.log('rename-product: ok');

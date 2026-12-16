@@ -7,8 +7,12 @@
 # and macOS jobs run what only their OS can run in it: on Windows the
 # PowerShell builds of the native helpers and the AutoHotkey suite's load gate
 # and meta group, on macOS the Lua meta group and the native launcher's
-# `swift build`. Nightly on dev, and on every dev push that changes the paths
-# manifest, the mover or the drill itself.
+# `swift build`. The product rename drill (`--product`, maintainer decision
+# 2026-12-16) renames the application to a dummy name the same way: the Linux
+# job renames, runs the product gates and the Linux folder-migration tests and
+# keeps the renamed tree, and the Windows and macOS jobs run their
+# folder-migration tests in it. Nightly on dev, and on every dev push that
+# changes the manifests, the maintainer tools or the drill itself.
 
 name: Rename drill
 
@@ -58,7 +62,7 @@ jobs:
 
       - name: Install the generators' native tools
         timeout-minutes: 10
-        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
+        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 nsis
 
       - name: Move every ready root and keep the moved tree
         run: node tools/ci/rename-drill.cjs --skip-build --emit "$RUNNER_TEMP/moved.tar"
@@ -67,6 +71,16 @@ jobs:
         with:
           name: rename-drill-moved-tree
           path: ${{ runner.temp }}/moved.tar
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Rename the application to a dummy name, run the product and Linux migration gates
+        run: node tools/ci/rename-drill.cjs --product Zorblax --platform linux --scratch "$RUNNER_TEMP/renamed" --emit "$RUNNER_TEMP/renamed.tar"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rename-drill-renamed-tree
+          path: ${{ runner.temp }}/renamed.tar
           retention-days: 1
           if-no-files-found: error
 
@@ -120,6 +134,15 @@ jobs:
         shell: pwsh
         run: node tools/ci/rename-drill.cjs --moved "$env:RUNNER_TEMP\moved\moved.tar" --platform windows
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: rename-drill-renamed-tree
+          path: ${{ runner.temp }}/renamed
+
+      - name: Windows folder migration in the renamed tree
+        shell: pwsh
+        run: node tools/ci/rename-drill.cjs --product Zorblax --moved "$env:RUNNER_TEMP\renamed\renamed.tar" --platform windows --scratch "$env:RUNNER_TEMP\renamed-tree"
+
   macos:
     name: 'Rename drill (macOS)'
     needs: move
@@ -162,3 +185,11 @@ jobs:
         run: |
           lua5.4 -e 'require("lfs"); require("luv")'
           node tools/ci/rename-drill.cjs --moved "$RUNNER_TEMP/moved/moved.tar" --platform macos
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rename-drill-renamed-tree
+          path: ${{ runner.temp }}/renamed
+
+      - name: macOS folder migration in the renamed tree
+        run: node tools/ci/rename-drill.cjs --product Zorblax --moved "$RUNNER_TEMP/renamed/renamed.tar" --platform macos --scratch "$RUNNER_TEMP/renamed-tree"

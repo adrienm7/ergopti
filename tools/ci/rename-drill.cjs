@@ -26,7 +26,16 @@
  * run their gates in it with `--moved <tar>`: a move that only Windows or
  * macOS code notices fails too.
  *
+ * PRODUCT RENAME (`--product <Name>`, maintainer decision 2026-12-16): the
+ * same scratch copy, but the application is renamed instead of a folder:
+ * the product rename tool sets its display name, file stem and
+ * folder to the dummy name and regenerates, then the product gates run (the
+ * ratchets, the folder and log-name gates, the rename tool's own test) and,
+ * per OS, the folder-migration tests, which must move the folders of the
+ * replaced name with no other edit.
+ *
  * USAGE: node tools/ci/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
+ *                                       [--product <Name>]
  *                                       [--platform windows|macos] [--emit <tar>]
  *        (the same script) --moved <tar> --platform windows|macos
  * ==============================================================================
@@ -88,22 +97,81 @@ const PLATFORM_GATES = {
 	]
 };
 
+/**
+ * The anchor id of the Linux driver: the .linux anchor beside the Windows
+ * driver (the layout has a .linux anchor of its own).
+ * @returns {string}
+ */
+function linuxDriverId() {
+	const parent = path.posix.dirname(repoPaths.rel(driverId('windows')));
+	const found = Object.keys(repoPaths.manifest.anchors).filter(
+		(id) => id.endsWith('.linux') && repoPaths.rel(id) === `${parent}/linux`
+	);
+	if (found.length !== 1)
+		throw new Error(`Expected one Linux driver anchor, found ${found.length}.`);
+	return found[0];
+}
+
+/** The Node gates run after a product rename: each reads the renamed manifest. */
+const PRODUCT_FAST_SUBSET = [
+	['tools.test', 'test-product-name-literals.cjs', '--totals'],
+	['tools.test', 'test-rename-product.cjs'],
+	['tools.test', 'test-legacy-folder-names.cjs'],
+	['tools.test', 'test-log-file-names-single-source.cjs'],
+	['tools.test', 'test-generator-output-ownership.cjs']
+];
+
+/**
+ * The folder-migration tests of each OS after a product rename, as
+ * [cwd id, command, args]; they derive every name, so they must pass with the
+ * dummy name and move the folders of the replaced one.
+ */
+const PRODUCT_PLATFORM_GATES = {
+	linux: [[linuxDriverId(), 'luajit', ['tests/run.lua', '--only', 'legacy-folder-migration']]],
+	macos: [[driverId('macos'), 'lua5.4', ['tests/run.lua', '--only', 'legacy-folder-migration']]],
+	windows: [
+		[driverId('windows'), '{ahk}', ['/ErrorStdOut', 'tests/run_all.ahk', '--only', 'legacy folder']]
+	]
+};
+
 function parseArgs(argv) {
-	const opts = { scratch: null, build: true, list: false, platform: null, emit: null, moved: null };
+	const opts = {
+		scratch: null,
+		build: true,
+		list: false,
+		platform: null,
+		emit: null,
+		moved: null,
+		product: null
+	};
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === '--scratch') opts.scratch = path.resolve(argv[++i]);
 		else if (argv[i] === '--skip-build') opts.build = false;
 		else if (argv[i] === '--list') opts.list = true;
 		else if (argv[i] === '--emit') opts.emit = path.resolve(argv[++i]);
 		else if (argv[i] === '--moved') opts.moved = path.resolve(argv[++i]);
-		else if (argv[i] === '--platform') {
+		else if (argv[i] === '--product') {
+			opts.product = argv[++i];
+			if (!/^[A-Z][a-z]{3,}$/.test(opts.product || ''))
+				throw new Error('--product needs a capitalised dummy name, such as Zorblax.');
+		} else if (argv[i] === '--platform') {
 			opts.platform = argv[++i];
-			if (!Object.hasOwn(PLATFORM_GATES, opts.platform))
-				throw new Error(`--platform must be one of ${Object.keys(PLATFORM_GATES).join(', ')}.`);
+			if (
+				!Object.hasOwn(PLATFORM_GATES, opts.platform) &&
+				!Object.hasOwn(PRODUCT_PLATFORM_GATES, opts.platform)
+			)
+				throw new Error(
+					`--platform must be one of ${[...new Set([...Object.keys(PLATFORM_GATES), ...Object.keys(PRODUCT_PLATFORM_GATES)])].join(', ')}.`
+				);
 		} else throw new Error(`Unknown argument ${argv[i]}.`);
 	}
 	if (opts.moved && !opts.platform) throw new Error('--moved needs --platform.');
 	if (opts.moved && opts.emit) throw new Error('--moved and --emit exclude each other.');
+	const gates = opts.product ? PRODUCT_PLATFORM_GATES : PLATFORM_GATES;
+	if (opts.platform && !Object.hasOwn(gates, opts.platform))
+		throw new Error(
+			`--platform ${opts.platform} has no ${opts.product ? 'product' : 'folder'} gates.`
+		);
 	return opts;
 }
 
@@ -113,10 +181,10 @@ function parseArgs(argv) {
  * @param {string} scratch Absolute path of the moved copy.
  * @param {string} platform A key of PLATFORM_GATES.
  */
-function runPlatformGates(scratch, platform) {
+function runPlatformGates(scratch, platform, gates = PLATFORM_GATES) {
 	const manifest = JSON.parse(fs.readFileSync(path.join(scratch, repoPaths.MANIFEST_REL), 'utf8'));
 	const moved = repoPaths.resolveIds(manifest);
-	for (const [id, command, args] of PLATFORM_GATES[platform]) {
+	for (const [id, command, args] of gates[platform]) {
 		let cmd = command;
 		if (cmd === '{ahk}') {
 			cmd = process.env.AHK;
@@ -256,8 +324,16 @@ function main() {
 		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill moved']);
 		run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
 		linkPackages(scratch);
-		runPlatformGates(scratch, opts.platform);
+		runPlatformGates(
+			scratch,
+			opts.platform,
+			opts.product ? PRODUCT_PLATFORM_GATES : PLATFORM_GATES
+		);
 		console.log(`Rename drill passed the ${opts.platform} gates in the moved tree.`);
+		return;
+	}
+	if (opts.product) {
+		productDrill(opts);
 		return;
 	}
 	const { ready, blocked } = readyRoots();
@@ -313,6 +389,48 @@ function main() {
 	console.log(`Rename drill passed: ${plan.map((m) => `${m.id} -> ${m.to}`).join(', ')}`);
 }
 
+/**
+ * Renames the application to a dummy name in a scratch copy of HEAD and runs
+ * the product gates there (feature PRODUCT RENAME).
+ * @param {ReturnType<typeof parseArgs>} opts
+ */
+function productDrill(opts) {
+	const scratch = emptyScratch(opts.scratch);
+	const root = repoPaths.REPO_ROOT;
+	const archive = path.join(path.dirname(scratch), `rename-drill-head-${process.pid}.tar`);
+	run(root, 'git', ['archive', '--format=tar', '-o', archive, 'HEAD']);
+	extractInto(archive, scratch);
+	fs.rmSync(archive);
+	run(scratch, 'git', ['init', '-q']);
+	run(scratch, 'git', ['add', '-A']);
+	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill base']);
+	run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
+	linkPackages(scratch);
+	const name = opts.product;
+	const renamer = path.join(scratch, repoPaths.rel('tools.maintainer', 'rename-product.cjs'));
+	run(scratch, process.execPath, [
+		renamer,
+		'--product',
+		'app',
+		'--set',
+		`display=${name}`,
+		'--set',
+		`file_stem=${name}`,
+		'--set',
+		`folder=${name.toLowerCase()}`,
+		'--apply'
+	]);
+	for (const [id, file, ...args] of PRODUCT_FAST_SUBSET)
+		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
+	if (opts.platform) runPlatformGates(scratch, opts.platform, PRODUCT_PLATFORM_GATES);
+	if (opts.emit) {
+		run(scratch, 'git', ['add', '-A', '--', '.', ':(exclude)node_modules']);
+		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill renamed']);
+		run(scratch, 'git', ['archive', '--format=tar', '-o', opts.emit, 'HEAD']);
+	}
+	console.log(`Product rename drill passed: the application is now ${name} in the scratch copy.`);
+}
+
 if (require.main === module) main();
 
-module.exports = { readyRoots, drillTarget, parseArgs, PLATFORM_GATES };
+module.exports = { readyRoots, drillTarget, parseArgs, PLATFORM_GATES, PRODUCT_PLATFORM_GATES };

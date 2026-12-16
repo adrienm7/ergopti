@@ -7,8 +7,13 @@
  * Renames a product in one command (rename plan phase 0e): edits
  * manifest/products.json, moving every replaced value to the product's
  * `former` list (so the product-name ratchet keeps refusing it), regenerates
- * the projections, runs the ratchet, stages exactly the files it wrote and
- * prints the manual checklist (`manual_actions`). Dry run by default.
+ * the projections (the repository paths and the application folders), rewrites
+ * every replaced value in the declared literal holders (`literal_holders`:
+ * Markdown, shipped helpers and corpora that must spell the name), runs the
+ * ratchet, stages exactly the files it wrote and prints the manual checklist
+ * (`manual_actions`). Dry run by default. The folder migration of each driver
+ * reads `former`, so the folders of the replaced name move at the next start
+ * with no other edit (maintainer decisions, 2026-12-16).
  *
  * USAGE:
  *   node tools/maintainer/rename-product.cjs --product app --to-target [--apply]
@@ -27,7 +32,11 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 const { OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
 
+const { execFileSync } = require('node:child_process');
+const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const { GENERATORS } = require('../build/generators.cjs');
 const CODEGEN = repoPaths.rel('tools.codegen', 'codegen-repo-paths.cjs');
+const APP_DIRS_CODEGEN = repoPaths.rel('tools.codegen', 'codegen-app-dirs.cjs');
 const RATCHET = repoPaths.rel('tools.test', 'test-product-name-literals.cjs');
 
 /**
@@ -109,6 +118,78 @@ function planRename(manifest, opts) {
 	return { next, changes };
 }
 
+/**
+ * The literal replacements of a rename: each replaced current value of the
+ * product becomes its new value, longest first. One old value given two new
+ * values (two fields that shared it renamed apart) is refused, since a literal
+ * holder cannot tell which field it spells.
+ * @param {object} manifest The current products manifest.
+ * @param {object} next The renamed manifest.
+ * @param {string|null} product The renamed product id.
+ * @returns {{from: string, to: string}[]}
+ */
+function literalPairs(manifest, next, product) {
+	if (!product) return [];
+	const pairs = new Map();
+	const before = manifest.products[product].current;
+	const after = next.products[product].current;
+	for (const [field, value] of Object.entries(before)) {
+		if (after[field] === value) continue;
+		if (pairs.has(value) && pairs.get(value) !== after[field])
+			throw new Error(`"${value}" is renamed to both "${pairs.get(value)}" and "${after[field]}".`);
+		pairs.set(value, after[field]);
+	}
+	return [...pairs]
+		.map(([from, to]) => ({ from, to }))
+		.sort((a, b) => b.from.length - a.from.length);
+}
+
+/**
+ * Rewrites the replaced values in one text: a hit is the old value not glued
+ * to a letter before it nor to a lower case letter after it, as the
+ * product-name ratchet counts it.
+ * @param {string} text
+ * @param {{from: string, to: string}[]} pairs
+ * @returns {string}
+ */
+function rewriteLiterals(text, pairs) {
+	if (!pairs.length) return text;
+	const esc = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const to = new Map(pairs.map((pair) => [pair.from, pair.to]));
+	const re = new RegExp(
+		`(?<![A-Za-z])(?:${pairs.map((pair) => esc(pair.from)).join('|')})(?![a-z])`,
+		'g'
+	);
+	return text.replace(re, (hit) => to.get(hit));
+}
+
+/**
+ * The tracked files the manifest declares as literal holders, history excluded.
+ * @param {object} manifest The products manifest.
+ * @returns {string[]} Repository-relative paths.
+ */
+function literalHolders(manifest) {
+	const holders = manifest.literal_holders;
+	if (!holders || !Array.isArray(holders.include) || !Array.isArray(holders.exclude))
+		throw new Error(`${products.MANIFEST_REL}: literal_holders needs include and exclude lists.`);
+	const include = holders.include.map(globToRegExp);
+	const exclude = [...holders.exclude, ...repoPaths.manifest.history.map(repoPaths.expand)].map(
+		globToRegExp
+	);
+	return execFileSync('git', ['ls-files', '-z'], { cwd: repoPaths.REPO_ROOT, maxBuffer: 1 << 28 })
+		.toString()
+		.split('\0')
+		.filter(Boolean)
+		.filter((rel) => include.some((re) => re.test(rel)) && !exclude.some((re) => re.test(rel)));
+}
+
+/** The outputs of the application folders generator. */
+function appDirsOutputs() {
+	const entry = GENERATORS.find((generator) => generator.script === 'codegen/codegen-app-dirs.cjs');
+	if (!entry) throw new Error('The application folders generator is not registered.');
+	return entry.outputs.map(repoPaths.expand);
+}
+
 /** Runs a command at the repository root and throws on failure. */
 function run(cmd, args) {
 	const result = spawnSync(cmd, args, {
@@ -133,11 +214,22 @@ function refuseDirty(files) {
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
 	const { next, changes } = planRename(products.manifest, opts);
-	const touched = [products.MANIFEST_REL, ...Object.values(OUTPUTS)];
+	const pairs = literalPairs(products.manifest, next, opts.product);
+	const holders = literalHolders(products.manifest).filter((rel) => {
+		const text = fs.readFileSync(path.join(repoPaths.REPO_ROOT, rel), 'utf8');
+		return rewriteLiterals(text, pairs) !== text;
+	});
+	const touched = [
+		products.MANIFEST_REL,
+		...Object.values(OUTPUTS),
+		...appDirsOutputs(),
+		...holders
+	];
 	console.log(opts.apply ? 'Renaming:' : 'Dry run (add --apply to act):');
 	for (const line of changes) console.log(`  ${line}`);
 	console.log(`Files written: ${touched.join(', ')}`);
-	console.log(`Then: node ${CODEGEN}; node ${RATCHET}`);
+	console.log(`Literal holders rewritten: ${holders.length}`);
+	console.log(`Then: node ${CODEGEN}; node ${APP_DIRS_CODEGEN}; node ${RATCHET}`);
 	if (opts.apply) {
 		refuseDirty(touched);
 		fs.writeFileSync(
@@ -153,7 +245,13 @@ function main() {
 			]) !== 0
 		)
 			throw new Error('Formatting failed.');
+		for (const rel of holders) {
+			const file = path.join(repoPaths.REPO_ROOT, rel);
+			fs.writeFileSync(file, rewriteLiterals(fs.readFileSync(file, 'utf8'), pairs));
+		}
 		if (run(process.execPath, [CODEGEN]) !== 0) throw new Error('Regeneration failed.');
+		if (run(process.execPath, [APP_DIRS_CODEGEN]) !== 0)
+			throw new Error('Application folders regeneration failed.');
 		if (run('git', ['add', '--', ...touched]) !== 0) throw new Error('Staging failed.');
 		const ratchet = run(process.execPath, [RATCHET]);
 		console.log(
@@ -174,4 +272,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { parseArgs, planRename };
+module.exports = { parseArgs, planRename, literalPairs, rewriteLiterals, literalHolders };

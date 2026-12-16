@@ -31,6 +31,24 @@ checklist from `manual_actions` (SignPath, Homebrew cask renames, Flatpak
 end-of-life, AUR, macOS TCC notice, release asset aliases, external listings).
 It commits nothing.
 
+## Literal holders, folders and the drill
+
+A few files must spell the application's name: Markdown read by users, helpers
+shipped without the generated files, shared corpora and the Windows `#Include`
+resolved at load time. `manifest/products.json` lists them as
+`literal_holders` (history excluded), and `--apply` rewrites every replaced
+value in them, then regenerates the repository paths and the application
+folders (`tools/codegen/codegen-app-dirs.cjs`). Every replaced value goes to
+`former`, and each driver's folder migration moves the folders of every former
+name at the next start (maintainer decisions, 2026-12-16).
+
+`node tools/ci/rename-drill.cjs --product Zorblax [--platform linux|macos|windows]`
+renames the application to a dummy name in a scratch copy of HEAD and runs the
+product gates and the folder-migration tests there; the Rename drill workflow
+runs it on the three OS. It must pass with no other edit: a failure is a file
+that spells the name instead of deriving it, or a literal holder missing from
+the list.
+
 ## Reading the names
 
 | Consumer   | Read                                                                 |
