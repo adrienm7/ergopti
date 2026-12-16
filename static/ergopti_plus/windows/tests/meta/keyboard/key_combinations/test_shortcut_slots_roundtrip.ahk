@@ -1,7 +1,7 @@
 ﻿; tests/meta/keyboard/key_combinations/test_shortcut_slots_roundtrip.ahk
 
 ; ==============================================================================
-; MODULE: Keyboard Shortcut Slot Round-Trip Meta Test
+; MODULE: Keyboard Shortcut Slot Round-Trip
 ; DESCRIPTION:
 ; A keyboard shortcut the user adds must survive the reload that saves it.
 ;
@@ -22,7 +22,8 @@
 ; (The clear-path twin this file once pinned is gone, and so is the global
 ; « tout désactiver » row whose bulk flip it guarded.)
 ;
-; SCOPE: source introspection of settings/engine/io.ahk.
+; SCOPE: the real reader, over a persisted section holding a slot the
+; shipped defaults do not name.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -38,26 +39,33 @@
 ; ==================================================
 
 _KSSR_ReadCoversPersistedSlots() {
-	Body := _DriverFuncBody("ReadKeyboardShortcutsConfig")
-	Assert(Body != "", "ReadKeyboardShortcutsConfig() must exist in settings/engine/io.ahk")
-
-	Assert(InStr(Body, "_IniCache") > 0,
-		"ReadKeyboardShortcutsConfig must consult the persisted config section — reading only KEYBOARD_SHORTCUT_DEFAULTS silently drops every slot the user added, on the very reload that was meant to save it")
-	Assert(InStr(Body, '"shortcuts.keyboard"') > 0,
-		"the read must enumerate the persisted ahk.shortcuts.keyboard section")
-
-	; The defaults must still seed the Map, or a slot the user never touched
-	; loses its shipped action.
-	Assert(InStr(Body, "KEYBOARD_SHORTCUT_DEFAULTS") > 0,
-		"the shipped defaults must still seed KeyboardShortcutAssignments")
-
-	; Enumerating the persisted section only inside the defaults loop would look
-	; right and fix nothing, so require the union to be built before iterating.
-	UnionPos := InStr(Body, "SlotsToRead")
-	Assert(UnionPos > 0,
-		"the read must iterate the UNION of shipped and persisted slots — iterating the defaults and merely consulting the cache inside that loop leaves added slots unreachable")
+	global KeyboardShortcutAssignments, KEYBOARD_SHORTCUT_DEFAULTS, _IniCache, GESTURE_ACTIONS
+	OldAssignments := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
+	OldDefaults := IsSet(KEYBOARD_SHORTCUT_DEFAULTS) ? KEYBOARD_SHORTCUT_DEFAULTS : unset
+	OldCache := IsSet(_IniCache) ? _IniCache : unset
+	OldActions := GESTURE_ACTIONS
+	try {
+		GESTURE_ACTIONS := GESTURE_ACTIONS.Clone()
+		GESTURE_ACTIONS["copy"] := { Fn: (*) => 0 }
+		GESTURE_ACTIONS["paste"] := { Fn: (*) => 0 }
+		KEYBOARD_SHORTCUT_DEFAULTS := Map("meta_d", "paste", "meta_e", "paste")
+		KeyboardShortcutAssignments := Map()
+		; meta_b is a slot the user added; meta_d overrides a shipped default and
+		; meta_e is left to its shipped action.
+		_IniCache := Map(ConfigKey.SHORTCUTS_KEYBOARD, Map("meta_b", "copy", "meta_d", "copy"))
+		ReadKeyboardShortcutsConfig()
+		AssertEqual("copy", KeyboardShortcutAssignments.Get("meta_b", ""),
+			"a slot the user added must be read back — reading only KEYBOARD_SHORTCUT_DEFAULTS silently drops it on the very reload that was meant to save it")
+		AssertEqual("copy", KeyboardShortcutAssignments.Get("meta_d", ""),
+			"a persisted value must override its shipped default")
+		AssertEqual("paste", KeyboardShortcutAssignments.Get("meta_e", ""),
+			"the shipped defaults must still seed a slot the user never touched")
+	} finally {
+		KeyboardShortcutAssignments := IsSet(OldAssignments) ? OldAssignments : unset
+		KEYBOARD_SHORTCUT_DEFAULTS := IsSet(OldDefaults) ? OldDefaults : unset
+		_IniCache := IsSet(OldCache) ? OldCache : unset
+		GESTURE_ACTIONS := OldActions
+	}
 }
-
-
 Test("meta shortcuts: the keyboard read covers persisted slots, not just defaults",
 	_KSSR_ReadCoversPersistedSlots)

@@ -92,43 +92,95 @@ _TRF_SuccessfulReadIsStillCached() {
 ; =============================================================
 ; =============================================================
 
+_TRF_ClearReadFlags(Path) {
+	global _TomlReadFailures, _TomlUnreadableFiles, _ParseTomlCache
+	for Cache in [_TomlReadFailures, _TomlUnreadableFiles, _ParseTomlCache]
+		if Cache.Has(Path)
+			Cache.Delete(Path)
+}
+
 ; The dangerous step is not the failed read, it is the write that follows it.
 ; TOML_BatchWrite seeds its rewrite from ParseTomlFile and then moves the result
 ; over the original, so it must be able to tell "empty" from "unreadable" and
 ; refuse in the second case.
+;
+; The read is the writer's own: the failed image (a non-string, as
+; FSReadUtf8Exact returns it) is handed to the shared implementation while the
+; file itself stays readable and replaceable, so only the writer's refusal
+; keeps the user's settings. A file lock cannot stage this: the same lock also
+; stops the atomic replace, and the test would pass with every guard removed.
+; Three checks refuse this write — the unread image itself and the source
+; comparisons before and at publication — and the test fails once all three
+; are gone, which is the "unread means empty" bug this file encodes.
 _TRF_BatchWriteRefusesToRewriteAnUnreadFile() {
-	Body := _DriverFuncBody("_TOML_BatchWriteImpl")
-	Assert(Body != "", "_TOML_BatchWriteImpl() must exist")
-	Assert(InStr(Body, "ReadFailed") > 0,
-		"TOML_BatchWrite must ask whether the seed parse actually read the file — it serializes only what that parse returned and then moves the result over the original, so an unreadable config would be rewritten as a one-key file")
-
-	FailPos := InStr(Body, "ReadFailed")
-	MovePos := InStr(Body, "FileMove")
-	Assert(MovePos == 0 or FailPos < MovePos,
-		"the refusal must come BEFORE the file is replaced")
+	Path := A_Temp . "\ergopti_test_toml_unread_" . A_TickCount . ".toml"
+	Original := "[a]`nx = 1`n[b]`ny = 2`n"
+	try FileDelete(Path)
+	FileAppend(Original, Path, "UTF-8-RAW")
+	_TRF_ClearReadFlags(Path)
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try {
+		Written := _TOML_BatchWriteImpl(Path, [{ Section: "a", Key: "x", Value: 2 }], [], "write", false, 1)
+		AssertFalse(Written, "a write seeded from an unread file must be refused")
+	} finally
+		LoggerClearTestSink()
+	try {
+		AssertEqual(Original, FileRead(Path, "UTF-8-RAW"),
+			"the file must be left as it was — a rewrite from the failed read would keep only the updated key and discard [b]")
+		Refused := false
+		for Line in Lines
+			Refused := Refused || (InStr(Line, "[ERROR]") && InStr(Line, Path))
+		AssertTrue(Refused, "the refusal must be logged at ERROR")
+	} finally {
+		_TRF_ClearReadFlags(Path)
+		try FileDelete(Path)
+	}
 }
 
 ; ParseTomlFile must stay non-throwing: the fuzz corpus asserts it never raises,
-; so the failure has to be signalled out of band rather than by an exception.
+; so the failure has to be signalled out of band rather than by an exception —
+; an ERROR line and the read-failure flag writers consult.
 _TRF_ParseStaysNonThrowing() {
-	Body := _DriverFuncBody("_ParseTomlFileImpl")
-	Assert(Body != "", "_ParseTomlFileImpl() must exist")
-	Assert(InStr(Body, "catch") > 0,
-		"the FileRead must be caught explicitly rather than swallowed by a bare try — a bare try discards the OSError with no log and no signal")
-	Assert(InStr(Body, "LoggerError") > 0,
-		"a failed read must be logged at ERROR — it was previously indistinguishable from an empty file at every level")
-
-	Path := A_Temp . "\ergopti_test_toml_missing_" . A_TickCount . ".toml"
+	Path := A_Temp . "\ergopti_test_toml_locked_" . A_TickCount . ".toml"
 	try FileDelete(Path)
-	Threw := false
-	try ParseTomlFile(Path)
-	catch
-		Threw := true
-	Assert(!Threw,
-		"ParseTomlFile must not throw on an unreadable or missing path — tests/meta/corpus/test_corpus_toml_fuzz.ahk requires this, so the read failure has to be reported out of band")
+	FileAppend("[s]`nk = 1`n", Path, "UTF-8")
+	_TRF_ClearReadFlags(Path)
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	Lock := FileOpen(Path, "r-rwd")
+	Assert(IsObject(Lock), "the exclusive lock must be taken — without it this case proves nothing")
+	try {
+		Threw := false
+		try ParseTomlFile(Path)
+		catch
+			Threw := true
+		Assert(!Threw,
+			"ParseTomlFile must not throw on an unreadable path — tests/meta/corpus/test_corpus_toml_fuzz.ahk requires this")
+		AssertTrue(TOML_ReadFailed(Path), "the failed read must be reported out of band, so writers refuse to rebuild from it")
+	} finally {
+		Lock.Close()
+		LoggerClearTestSink()
+	}
+	try {
+		for L in Lines
+			_TestPrint("# P " . L)
+		Logged := false
+		for Line in Lines
+			Logged := Logged || (InStr(Line, "[ERROR]") && InStr(Line, Path))
+		AssertTrue(Logged, "a failed read must be logged at ERROR — it was previously indistinguishable from an empty file at every level")
+		MissingPath := A_Temp . "\ergopti_test_toml_missing_" . A_TickCount . ".toml"
+		try FileDelete(MissingPath)
+		Threw := false
+		try ParseTomlFile(MissingPath)
+		catch
+			Threw := true
+		Assert(!Threw, "ParseTomlFile must not throw on a missing path either")
+	} finally {
+		_TRF_ClearReadFlags(Path)
+		try FileDelete(Path)
+	}
 }
-
-
 Test("meta toml: a failed read is not memoised", _TRF_FailedReadIsNotCached)
 Test("meta toml: a successful read is still memoised", _TRF_SuccessfulReadIsStillCached)
 Test("meta toml: a write refuses to rebuild from an unread file", _TRF_BatchWriteRefusesToRewriteAnUnreadFile)
