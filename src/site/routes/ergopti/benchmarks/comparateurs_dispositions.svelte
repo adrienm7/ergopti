@@ -83,11 +83,9 @@
 
 	<h3>Ergo‑L</h3>
 	<div>
-		<select
-			bind:value={variante_kalamine}
-			style="height: 2rem"
-			aria-label="Variante Ergo‑L à télécharger"
-		>
+		<!-- The list shows its label, its name (WCAG 3.3.2, 2.5.3). -->
+		<label for="variante-ergol-selection">Variante Ergo‑L à télécharger :</label>
+		<select id="variante-ergol-selection" bind:value={variante_kalamine} style="height: 2rem">
 			<option value="1dk" selected>1DFH</option>
 			<option value="standard">Standard — Analyse</option>
 		</select>

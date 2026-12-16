@@ -88,10 +88,12 @@
 		class="keyboard-control-rolls"
 		style="width: 100%; margin: 0 auto; display: inline-block; text-align: center"
 	>
+		<!-- The list shows its label, its name (WCAG 3.3.2, 2.5.3). -->
+		<label for="roulement-selection">Roulement à montrer sur le clavier :</label>
 		<select
+			id="roulement-selection"
 			bind:value={texte}
 			onchange={() => keyboard.typeText(texte, 250, false)}
-			aria-label="Roulement à montrer sur le clavier"
 		>
 			<option selected disabled hidden>Sélectionner le roulement</option>
 			<option disabled>— Roulements voyelles —</option>

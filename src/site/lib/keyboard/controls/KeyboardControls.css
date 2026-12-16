@@ -74,6 +74,17 @@
 ======================
 */
 
+/* The list's visible label, drawn as a segment of the bar before it. */
+.keyboard-controls .keyboard-control-layer-label {
+	align-items: center;
+	background-color: rgba(0, 14, 26, 0.7);
+	border: 2px solid white;
+	border-right: 0;
+	color: white;
+	display: flex;
+	padding: 0 10px;
+}
+
 .keyboard-control-layer {
 	min-height: 3em;
 	position: relative;

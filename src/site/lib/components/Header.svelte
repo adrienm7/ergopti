@@ -161,6 +161,10 @@
 				</a>
 				<span class="min-width-400">
 					{#if onLayoutPages}
+						<!-- Each list shows its label: a name read by screen readers
+						     only left speech and sighted users without one (WCAG
+						     3.3.2, 2.5.3); each name starts with it. -->
+						<label class="selection-label" for="layout-selection">Disposition</label>
 						<select
 							id="layout-selection"
 							bind:value={$layout}
@@ -170,6 +174,7 @@
 								<option value={l.id}>{l.label}</option>
 							{/each}
 						</select>
+						<label class="selection-label" for="version-selection">Version</label>
 						<select
 							id="version-selection"
 							disabled={$layout !== 'ergopti'}
@@ -368,6 +373,12 @@
 		.min-width-400 {
 			display: inline;
 		}
+	}
+
+	.selection-label {
+		font-size: 0.7em;
+		font-weight: normal;
+		margin-left: 0.3em;
 	}
 
 	#layout-selection,

@@ -44,6 +44,9 @@
 	}
 </script>
 
+<!-- The list shows its label, the start of its name: a name read by screen
+     readers only left speech and sighted users without one (WCAG 3.3.2, 2.5.3). -->
+<label class="keyboard-control-layer-label" for={'keyboard-layer-' + id}>Couche</label>
 <div class="keyboard-control-layer">
 	<select
 		id={'keyboard-layer-' + id}
