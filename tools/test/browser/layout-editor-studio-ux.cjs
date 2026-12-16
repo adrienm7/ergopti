@@ -20,7 +20,15 @@ const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const KEYLAYOUT = path.join(ROOT, 'static', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout');
+const KEYLAYOUT = path.join(
+	ROOT,
+	'src',
+	'shared',
+	'layouts',
+	'registry',
+	'ergopti',
+	'ergopti.keylayout'
+);
 const EN = JSON.parse(
 	fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 );

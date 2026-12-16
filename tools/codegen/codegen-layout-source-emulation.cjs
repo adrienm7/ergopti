@@ -61,7 +61,7 @@ function renderErgopti(source) {
 		)
 	};
 	for (const [id, convention] of ERGOPTI_REGISTRY) {
-		const file = `static/layouts/registry/${id}/${id}.keylayout`;
+		const file = `src/shared/layouts/registry/${id}/${id}.keylayout`;
 		const imported = source.importStructured(
 			fs.readFileSync(path.join(ROOT, file), 'utf8'),
 			id,

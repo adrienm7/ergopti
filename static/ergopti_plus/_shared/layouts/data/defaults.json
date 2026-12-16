@@ -4,7 +4,7 @@
 		"recent_count": 3
 	},
 	"registry": {
-		"folder": "static/layouts/registry",
+		"folder": "src/shared/layouts/registry",
 		"index_file": "index.json",
 		"branch": "main",
 		"raw_url_template": "https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{folder}/{path}",

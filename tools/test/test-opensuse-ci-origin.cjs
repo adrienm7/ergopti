@@ -312,7 +312,7 @@ try {
 		'static/ergopti_plus/linux/updater/native/archive_publication.c',
 		'static/ergopti_plus/linux/updater/native/archive_publication.h',
 		'static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json',
-		'static/layouts/registry/index.json',
+		'src/shared/layouts/registry/index.json',
 		'package.json',
 		helperRelative
 	];

@@ -60,7 +60,7 @@ def hotstring_files() -> list[Path]:
         for path in _CATALOGUE.rglob("*.toml")
         if not (path.parent == _CATALOGUE and path.name in _CATALOGUE_NON_RULE_FILES)
     ]
-    files += (_REPO_ROOT / "static/layouts/registry").glob("*/hotstrings/*.toml")
+    files += (_REPO_ROOT / "src/shared/layouts/registry").glob("*/hotstrings/*.toml")
     return sorted(files)
 
 

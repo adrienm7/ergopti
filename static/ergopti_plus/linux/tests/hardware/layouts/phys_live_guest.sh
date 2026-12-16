@@ -106,9 +106,11 @@ user_systemctl "stop ergopti-hotstrings.service" 2>/dev/null || true
 rm -rf "${PHYS_HOME}/.local/lib/ergopti" "${PHYS_HOME}/.local/lib/ergopti.old" "${PHYS_HOME}/.local/bin/ergopti-hotstrings" \
 	"${PHYS_HOME}/.config/systemd/user/ergopti-hotstrings.service.d"
 rm -rf "${PHYS_HOME}/ergopti"
-mkdir -p "${PHYS_HOME}/ergopti/static/layouts" "${PHYS_HOME}/ergopti/tools/build"
+# shellcheck source=/dev/null
+. "${SRC}/tools/lib/_generated/paths.env"
+mkdir -p "${PHYS_HOME}/ergopti/static" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
 cp -r "${SRC}/static/ergopti_plus" "${PHYS_HOME}/ergopti/static/"
-cp -r "${SRC}/static/layouts/registry" "${PHYS_HOME}/ergopti/static/layouts/"
+cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${PHYS_HOME}/ergopti/"
 cp "${SRC}/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"

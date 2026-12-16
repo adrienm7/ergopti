@@ -39,8 +39,8 @@
 		setTimeout(() => URL.revokeObjectURL(url), 0);
 	}
 
-	// The registry folder the site serves beside the drivers (static/layouts/registry).
-	const REGISTRY = new URL('../../../../layouts/registry/', location.href);
+	// The registry folder the site serves beside the drivers (src/shared/layouts/registry).
+	const REGISTRY = new URL('../../../../../src/shared/layouts/registry/', location.href);
 
 	/** The registry layouts a layer can be filled from, as the drivers' composer host lists them. */
 	async function registrySources() {

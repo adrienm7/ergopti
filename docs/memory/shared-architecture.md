@@ -132,7 +132,12 @@ They must not reach through a global with the same conceptual name.
 ### project-a-path-resolver-must-know-every-layout-that-ships
 
 Path resolution is a product contract. Test packaged, source-tree, installed,
-and test-harness layouts rather than assuming one directory depth.
+and test-harness layouts rather than assuming one directory depth. The layout
+registry is found at the manifest's `layouts.registry` path below a root that
+mirrors the repository: the checkout, the Windows bundle directory,
+`Contents/Resources` of the macOS app (a `"root": "resources"` external of
+`macos-bundle-manifest.json`) and the Linux driver root (`linux/<path>` in the
+packages). Action: when it moves, move every one of those copies with it.
 
 ### project-the-app-reads-site-images-through-one-owner-per-driver
 

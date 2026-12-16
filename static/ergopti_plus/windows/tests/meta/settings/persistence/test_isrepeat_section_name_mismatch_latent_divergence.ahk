@@ -91,7 +91,7 @@ Test("toml loader: LoadHotstringsSection omits IsRepeat, matching the cache (isr
 _ISRMM_RealHeaderHasUnderscore() {
 	; The repeat corrections moved into the Ergopti layout extension, which binds
 	; them to the magic key category under this same section name.
-	Toml := _ISRMM_ReadSharedSource("../../layouts/registry/ergopti/hotstrings/repeatcorrections.toml")
+	Toml := _ISRMM_ReadSharedSource("../../../" . RepoPaths.Ids["layouts.registry"] . "/ergopti/hotstrings/repeatcorrections.toml")
 	; The real section header carries the underscore the old cache literal lacked.
 	Assert(InStr(Toml, "[[repeat_corrections]]") > 0,
 		"repeatcorrections.toml must declare the [[repeat_corrections]] header - proving the old 'repeatcorrections' literal could never have matched")

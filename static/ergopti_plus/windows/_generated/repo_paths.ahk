@@ -42,7 +42,7 @@ class RepoPaths {
 		"ergoptia.old", "static/ergopti_plus/old",
 		"ergoptia.hotstrings_catalogue", "static/ergopti_plus/_shared/hotstrings/data/catalogue",
 		"lab.ui", "static/ergopti_plus/_shared/ui",
-		"layouts.registry", "static/layouts/registry",
+		"layouts.registry", "src/shared/layouts/registry",
 		"site.routes", "src/site/routes",
 		"site.lib", "src/site/lib",
 		"site.app_html", "src/site/app.html",

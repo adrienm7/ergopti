@@ -34,7 +34,7 @@ const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE_DIR = shared('hotstrings', 'data', 'catalogue');
-const EXTENSION_DIR = path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'ergopti');
+const EXTENSION_DIR = path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', 'ergopti');
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 const MAGIC_KEY_PATH = shared('hotstrings', 'data', 'magic_key.json');
 const PRIORITY_PATH = shared('hotstrings', 'data', 'catalogue', 'priority.json');
@@ -307,7 +307,7 @@ function buildSource(catalogue) {
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		`// Source: ${sharedRel('hotstrings/data/catalogue')}, static/layouts/registry/ergopti/hotstrings,`,
+		`// Source: ${sharedRel('hotstrings/data/catalogue')}, src/shared/layouts/registry/ergopti/hotstrings,`,
 		`// ${sharedRel('settings/data/features/manifest.toml')}`,
 		'// Run: npm run codegen:hotstring-catalogue:js',
 		'// ==========================================',

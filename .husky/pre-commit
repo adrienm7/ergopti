@@ -11,7 +11,7 @@
 # hotstrings/ folder, without the catalogue's index and defaults, which hold no
 # rules. The root-only pattern used here before never formatted a language pack.
 STAGED=$(git diff --cached --name-only --diff-filter=ACM \
-    | grep -E '^(static/ergopti_plus/_shared/hotstrings/data/catalogue/(.+/)?[^/]+|static/layouts/registry/[^/]+/hotstrings/[^/]+)\.toml$' \
+    | grep -E '^(static/ergopti_plus/_shared/hotstrings/data/catalogue/(.+/)?[^/]+|src/shared/layouts/registry/[^/]+/hotstrings/[^/]+)\.toml$' \
     | grep -v -E '^static/ergopti_plus/_shared/hotstrings/data/catalogue/(_index|defaults)\.toml$' || true)
 
 if [ -n "$STAGED" ]; then

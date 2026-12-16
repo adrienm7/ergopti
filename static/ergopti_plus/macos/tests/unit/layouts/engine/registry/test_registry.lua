@@ -19,13 +19,13 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local REGISTRY_DIR = helpers.driver_root() .. "/../../layouts/registry/"
+local REGISTRY_DIR = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
 local CHANNEL = require("updater.engine").installed_channel()
-local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/index.json"
-local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/ergol/ergol.keylayout"
+local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/src/shared/layouts/registry/index.json"
+local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/src/shared/layouts/registry/ergol/ergol.keylayout"
 local LOCAL_DIR = "/cfg/layouts/"
 local LAYOUTS_DIR = "/home/Library/Keyboard Layouts/"
-local SHIPPED_DIR = "/app/static/layouts/registry/"
+local SHIPPED_DIR = "/app/src/shared/layouts/registry/"
 
 --- Reads a file of the repository registry byte for byte.
 --- @param rel string

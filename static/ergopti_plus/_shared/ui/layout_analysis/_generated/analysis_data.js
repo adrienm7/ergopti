@@ -15,7 +15,7 @@
 // Source: static/ergopti_plus/_shared/ui/layout_analysis/analyser_scores.js (textTables, referenceTables)
 // Source: static/ergopti_plus/_shared/layouts/data/keycodes/physical_keys.json
 // Source: static/ergopti_plus/_shared/layouts/data/keycodes/keyboard_forms.json
-// Source: ../../layouts/registry (through layout_composer)
+// Source: static/ergopti_plus/_shared/the layout registry (through layout_composer)
 // Run: npm run codegen:layout-analysis-data:js
 // ==========================================
 

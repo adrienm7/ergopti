@@ -3,7 +3,7 @@
 # The Ergopti Windows keyboard layout
 
 Windows installs Ergopti as a system layout from a keyboard DLL generated from the
-same `.keylayout` macOS and Linux install (`static/layouts/registry/ergopti/`). The
+same `.keylayout` macOS and Linux install (`src/shared/layouts/registry/ergopti/`). The
 layout becomes the C tables of a keyboard DLL, written from the Windows SDK's
 `kbd.h` structures and compiled with MSVC; MSKLC is not used. Kalamine showed the
 idea (maintainer rule: read it for ideas, never copy its code or templates).

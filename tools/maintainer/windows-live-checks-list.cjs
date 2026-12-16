@@ -2092,7 +2092,10 @@ const CHECKS = [
 				locale['onboarding.layout.emulated_ergopti_plus']
 			];
 			const { layouts } = JSON.parse(
-				fs.readFileSync(path.join(live.ROOT, 'static', 'layouts', 'registry', 'index.json'), 'utf8')
+				fs.readFileSync(
+					path.join(live.ROOT, 'src', 'shared', 'layouts', 'registry', 'index.json'),
+					'utf8'
+				)
 			);
 			const registry = layouts
 				.filter((layout) => layout.id !== 'ergopti' && layout.id !== 'ergopti_plus')

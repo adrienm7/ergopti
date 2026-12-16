@@ -144,9 +144,9 @@ assert.deepEqual(
 const FROM_LAYOUT_TREE = ['linux/xkb_generation', 'linux/xkb_installation'];
 
 // The layout registry ships below the driver at its repository path
-// (linux/static/layouts/registry): a path there exists at static/... of the
+// (linux/<layouts.registry>): a path there exists at that path of the
 // repository.
-const FROM_REPOSITORY_STATIC = 'linux/static/';
+const FROM_REPOSITORY_STATIC = `linux/${require('../lib/repo-paths.cjs').rel('layouts.registry')}`;
 
 const errors = [];
 
@@ -402,7 +402,8 @@ for (const name of scripts) {
 			const layoutTree =
 				/(?:^|[^A-Za-z0-9_])ergopti\/$/.test(line.slice(0, start)) ||
 				FROM_LAYOUT_TREE.some((folder) => rel === folder || rel.startsWith(folder + '/'));
-			const repositoryStatic = rel.startsWith(FROM_REPOSITORY_STATIC);
+			const repositoryStatic =
+				rel === FROM_REPOSITORY_STATIC || rel.startsWith(`${FROM_REPOSITORY_STATIC}/`);
 			const base = repositoryStatic ? ROOT : layoutTree ? LAYOUT_ROOT : SP;
 			const source = repositoryStatic ? rel.slice('linux/'.length) : rel;
 			if (!fs.existsSync(path.join(base, source))) {

@@ -508,7 +508,7 @@ ignores the disabled list.
 ### project-layout-extension-bound-hotstrings
 
 Distance reduction, SFB reduction, rolls and the magic key's `repeat_corrections` section live in
-the Ergopti layout extension (`static/layouts/registry/ergopti/hotstrings/`),
+the Ergopti layout extension (`src/shared/layouts/registry/ergopti/hotstrings/`),
 bound by `[extension.hotstring_bindings.<stem>]` to their historical category,
 feature section and common tier, so preference ids never change. Binding
 `source = "common"` identifies the historical priority, not the directory.
@@ -519,7 +519,7 @@ file through the bound-source owner (`HotstringsBoundTomlPath`, macOS
 the Windows TSV cache must not compile them. "Installed" is discovery: the
 manager's committed generations plus the shipped Ergopti `{ pack = dir }` root,
 placed after them so a stale generation cannot hide the bindings. Every install
-shape must therefore carry `static/layouts/registry/` below the driver root: a
+shape must therefore carry `src/shared/layouts/registry/` below the driver root: a
 Linux checkout install copies it through `install/layout_registry.sh` and the
 Nix flake copies it too; any new packager needs the same step. A binding
 replaces only the driver's own file: the user's same-stem copy (Linux user

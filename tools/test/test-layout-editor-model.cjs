@@ -88,7 +88,10 @@ function loadEditor() {
 const { IO, M, Zip, W, LayerModel, LayoutComposer, DATA, COMPOSER, STUB } = loadEditor();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const registry = (id) =>
-	fs.readFileSync(path.join(ROOT, 'static', 'layouts', 'registry', id, `${id}.keylayout`), 'utf8');
+	fs.readFileSync(
+		path.join(ROOT, 'src', 'shared', 'layouts', 'registry', id, `${id}.keylayout`),
+		'utf8'
+	);
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 const refuses = (fn, code) =>

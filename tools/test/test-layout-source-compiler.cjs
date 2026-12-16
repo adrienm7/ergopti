@@ -28,7 +28,7 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();
 const Composer = Source.composer;
-const registry = path.join(REPO_ROOT, 'static', 'layouts', 'registry');
+const registry = path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry');
 const corpus = shared('tests', 'corpus', 'layouts', 'source');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const registryXml = (id) => read(path.join(registry, id, `${id}.keylayout`));

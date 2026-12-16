@@ -339,20 +339,27 @@ _install_payload_links_clear() {
 		fi
 	done
 }
+# The layout registry's folder below a driver root (LAYOUT_REGISTRY_FOLDER) and
+# its resolvers, read by the payload check below and the file installation.
+# shellcheck source=install/layout_registry.sh
+source "${SRC_DRIVER}/install/layout_registry.sh"
 if ! $SETUP_PERMS_ONLY; then
 	_install_payload_links_clear "${LIB_DIR}/linux" "$SRC_DRIVER" || exit 1
 	_install_payload_links_clear "$DEST_SHARED" "$SRC_SHARED" cp || exit 1
 	# A checkout adds this registry from outside the driver source. Its parent
 	# directories and every supplied child are part of the same copy plan.
-	checkout_registry="${DRIVERS_ROOT}/../layouts/registry"
-	if [ ! -f "$SRC_DRIVER/static/layouts/registry/index.json" ] && [ -f "$checkout_registry/index.json" ]; then
-		for registry_parent in "${LIB_DIR}/linux/static" "${LIB_DIR}/linux/static/layouts"; do
+	checkout_registry="${DRIVERS_ROOT}/../../${LAYOUT_REGISTRY_FOLDER}"
+	if [ ! -f "$SRC_DRIVER/${LAYOUT_REGISTRY_FOLDER}/index.json" ] && [ -f "$checkout_registry/index.json" ]; then
+		registry_parent="${LIB_DIR}/linux"
+		IFS=/ read -r -a registry_parts <<< "${LAYOUT_REGISTRY_FOLDER%/*}"
+		for registry_part in "${registry_parts[@]}"; do
+			registry_parent="${registry_parent}/${registry_part}"
 			if [ -L "$registry_parent" ]; then
 				printf '[install] code=linked-payload path=%q\n' "$registry_parent" >&2
 				exit 1
 			fi
 		done
-		_install_payload_links_clear "${LIB_DIR}/linux/static/layouts/registry" "$checkout_registry" cp || exit 1
+		_install_payload_links_clear "${LIB_DIR}/linux/${LAYOUT_REGISTRY_FOLDER}" "$checkout_registry" cp || exit 1
 	fi
 	# These files and parents are always generated, even when absent from the
 	# source tree; conditional luv publication is admitted at its actual branch.
@@ -1093,8 +1100,6 @@ _section install.section_files
 # The layout registry travels below the installed driver. Resolved before the
 # first copy: a source without it must stop here, not after replacing an
 # installation whose Ergopti hotstrings it would then drop.
-# shellcheck source=install/layout_registry.sh
-source "${SRC_DRIVER}/install/layout_registry.sh"
 SRC_REGISTRY="$(layout_registry_source "${SRC_DRIVER}" "${DRIVERS_ROOT}")"
 # The layout manager's XKB helpers (conversion data, user XKB installer) travel
 # below the installed driver too, resolved before the first copy for the same

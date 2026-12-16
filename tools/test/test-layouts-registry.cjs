@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard-Layout Registry Gate
  * DESCRIPTION:
- * Guards the layout registry folder (static/layouts/registry): one
+ * Guards the layout registry folder (src/shared/layouts/registry): one
  * <id>/<id>.keylayout per layout, its meta.toml, and the committed index.json
  * that the drivers download to discover layouts and verify what they fetch.
  *
@@ -285,7 +285,7 @@ check('a .keylayout-only change selects the registry and XKB conversion gates', 
 	const { selectGates, GATE_COMMANDS } = require('./verify-change.cjs');
 	assert.ok(GATE_COMMANDS['xkb-python'], 'the XKB Python gate has no command');
 	for (const entry of entries) {
-		const gates = selectGates([`static/layouts/registry/${entry.file}`]);
+		const gates = selectGates([`src/shared/layouts/registry/${entry.file}`]);
 		assert.ok(gates.has('js'), `editing ${entry.file} would not run the registry checksum gate`);
 		assert.ok(gates.has('xkb-python'), `editing ${entry.file} would not re-run its XKB conversion`);
 	}

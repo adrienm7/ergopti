@@ -1570,7 +1570,7 @@ most recently defined variant wins is wrong; do not reason from it.
 ### project-ergopti-tables-come-from-the-keylayout
 
 The Ergopti emulation has no hand-written character table: `layout_ergopti.ahk`
-reads the shipped `static/layouts/registry` Ergopti `.keylayout` files at boot
+reads the shipped `src/shared/layouts/registry` Ergopti `.keylayout` files at boot
 and every layer table is derived from that data. To change what a key types,
 change the `.keylayout` (through its macOS bundle), never AHK source.
 Windows-only behaviour lives in the overlays and the two deviation tables of

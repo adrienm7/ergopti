@@ -1,4 +1,4 @@
-# static/layouts/registry/ergopti/meta.toml
+# src/shared/layouts/registry/ergopti/meta.toml
 # Ergopti for ISO keyboards.
 # ergopti.keylayout is a byte copy of Ergopti_v2_2_2.keylayout
 # from the latest macOS bundle (static/ergopti/macos/bundles); the registry

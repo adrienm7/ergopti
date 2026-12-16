@@ -53,7 +53,7 @@ const MANIFEST_REL = 'tools/build/macos-bundle-manifest.json';
 // Keys each manifest level may carry; anything else is a typo that would be ignored
 const MANIFEST_KEYS = new Set(['description', 'trees', 'external', 'exclude']);
 const TREE_KEYS = new Set(['source', 'target', 'reason', 'only']);
-const EXTERNAL_KEYS = new Set(['target', 'owner', 'reason', 'condition']);
+const EXTERNAL_KEYS = new Set(['target', 'owner', 'reason', 'condition', 'root']);
 const EXCLUDE_KEYS = new Set(['group', 'reason', 'patterns', 'except']);
 
 // ===========================================
@@ -178,6 +178,9 @@ function parseManifest(text) {
 			(typeof entry.condition !== 'string' || entry.condition === '')
 		) {
 			throw new Error(`${label}.condition must say when the owner leaves the file out`);
+		}
+		if (entry.root !== undefined && entry.root !== 'resources') {
+			throw new Error(`${label}.root must be "resources" when given`);
 		}
 	});
 	const groups = new Set();
@@ -436,8 +439,20 @@ function stage(root, staticRoot) {
 function missingExternals(manifest, staticRoot) {
 	return manifest.external
 		.filter((entry) => entry.condition === undefined)
-		.map((entry) => entry.target)
-		.filter((target) => !fs.existsSync(path.join(staticRoot, ...target.split('/'))));
+		.filter((entry) => !fs.existsSync(path.join(staticRoot, ...externalPath(entry).split('/'))))
+		.map((entry) => entry.target);
+}
+
+/**
+ * The path of an external output relative to the static root. An entry with
+ * `"root": "resources"` names a path below Contents/Resources, the parent of
+ * the static root, which mirrors the repository root (the layout registry
+ * keeps its repository path there).
+ * @param {{target: string, root?: string}} entry Validated external entry.
+ * @return {string} Static-root-relative POSIX path.
+ */
+function externalPath(entry) {
+	return entry.root === 'resources' ? `../${entry.target}` : entry.target;
 }
 
 /**
@@ -502,5 +517,6 @@ module.exports = {
 	resolvePayload,
 	stage,
 	missingExternals,
+	externalPath,
 	requireExternals
 };

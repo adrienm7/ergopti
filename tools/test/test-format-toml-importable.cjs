@@ -347,7 +347,7 @@ try {
 		}
 	};
 	walk(catalogue);
-	const registry = path.join(ROOT, 'static/layouts/registry');
+	const registry = path.join(ROOT, 'src/shared/layouts/registry');
 	for (const layout of fs.readdirSync(registry, { withFileTypes: true })) {
 		const folder = path.join(registry, layout.name, 'hotstrings');
 		if (!layout.isDirectory() || !fs.existsSync(folder)) continue;

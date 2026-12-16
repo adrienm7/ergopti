@@ -29,7 +29,7 @@ const HOTSTRINGS_ROOT = resolve(SHARED_ROOT, 'hotstrings/data/catalogue');
 // The Ergopti layout extension carries the hotstrings written for its key
 // positions (SFB reduction, rolls, repeat corrections), bound to their
 // historical categories by its manifest; every driver ships it installed.
-const ERGOPTI_EXTENSION_ROOT = resolve(process.cwd(), 'static/layouts/registry/ergopti');
+const ERGOPTI_EXTENSION_ROOT = resolve(process.cwd(), 'src/shared/layouts/registry/ergopti');
 const UI_ROOT = resolve(SHARED_ROOT, 'ui');
 const LOCALES_ROOT = resolve(SHARED_ROOT, 'core/i18n/data/locales');
 // Canonical language display order — single source shared with the drivers.

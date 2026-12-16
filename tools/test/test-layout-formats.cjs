@@ -224,7 +224,15 @@ check(
 	'Kalamine .keylayout: no reasoned refusal'
 );
 // A registry .keylayout reads to the library's own entry.
-const bepoFile = path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'bepo', 'bepo.keylayout');
+const bepoFile = path.join(
+	REPO_ROOT,
+	'src',
+	'shared',
+	'layouts',
+	'registry',
+	'bepo',
+	'bepo.keylayout'
+);
 const bepo = F.fromKeylayout(fs.readFileSync(bepoFile, 'utf8'), 'bepo', 'iso', keylayoutTools);
 const library = E.libraryLayouts().find((layout) => layout.id === 'bepo');
 check(
@@ -689,7 +697,7 @@ for (const [name, result] of [
 // ===================================================
 
 const kbeFiles = [
-	path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'bepo', 'kbdedit'),
+	path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', 'bepo', 'kbdedit'),
 	path.join(REPO_ROOT, 'static', 'ergopti', 'windows'),
 	path.join(REPO_ROOT, 'static', 'ergopti', 'windows', '0_old')
 ].flatMap((dir) =>

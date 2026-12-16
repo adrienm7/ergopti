@@ -31,7 +31,7 @@ const pipeline = require('./ci-pipeline.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CHECKER = path.join(ROOT, 'tools', 'build', 'check_layout_extension_payload.py');
-const REGISTRY = path.join(ROOT, 'static', 'layouts', 'registry');
+const REGISTRY = path.join(ROOT, 'src', 'shared', 'layouts', 'registry');
 const PYTHON = pythonExecutable();
 
 let failures = 0;
@@ -142,7 +142,7 @@ check('the macOS build verifies the registry it packages, right after copying it
 	const fn = /^verify_layout_extension_payload\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(fn, 'build_macos_app.sh defines no verify_layout_extension_payload()');
 	assert.match(fn[0], /check_layout_extension_payload\.py"/);
-	assert.match(fn[0], /"\$static_root\/layouts\/registry"/);
+	assert.match(fn[0], /"\$static_root\/\.\.\/\$P_LAYOUTS_REGISTRY"/);
 	const assemble = /^assemble_app\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(assemble, 'build_macos_app.sh defines no assemble_app()');
 	assert.match(
@@ -160,13 +160,13 @@ check('the Linux build verifies its packaged registry before the missing-file ve
 	const verdict = script.indexOf('if [ $MISSING -gt 0 ]; then');
 	assert.ok(call > 0 && verdict > call, 'the check must run before the MISSING verdict');
 	assert.ok(
-		script.includes('"${BUILD_DIR}/linux/static/layouts/registry"'),
+		script.includes('"${BUILD_DIR}/linux/src/shared/layouts/registry"'),
 		'the check must read the packaged Linux registry'
 	);
 });
 
 // The Windows static bundle is a ZIP: the registry is a folder inside it.
-const ARCHIVE_FOLDER = 'static/layouts/registry';
+const ARCHIVE_FOLDER = 'src/shared/layouts/registry';
 
 /**
  * Run the checker on a ZIP holding a copy of the real registry under
@@ -248,8 +248,8 @@ check(
 		const workflow = pipeline.file(rel('github.workflows', 'ci-windows.yml'));
 		const build = workflow.indexOf('run: python tools/build/build_static_bundle.py\n');
 		const verify = workflow.indexOf(
-			'run: python tools/build/check_layout_extension_payload.py static/layouts/registry ' +
-				'"static/ergopti_plus/windows/build/static_bundle.zip::static/layouts/registry"'
+			'run: python tools/build/check_layout_extension_payload.py src/shared/layouts/registry ' +
+				'"static/ergopti_plus/windows/build/static_bundle.zip::src/shared/layouts/registry"'
 		);
 		assert.ok(build > 0, 'ci-windows.yml builds no static bundle');
 		assert.ok(verify > build, 'the payload check must run on the built bundle archive');

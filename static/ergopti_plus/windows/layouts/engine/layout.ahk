@@ -22,7 +22,7 @@
 ; ================================
 
 ; Every character below comes from the Ergopti .keylayout the driver ships
-; (static/layouts/registry), read once here, before any layer registers and
+; (the layout registry folder), read once here, before any layer registers and
 ; before the hotstrings use the circumflex table (registry/ergopti.ahk).
 ErgoptiLayout_Init(LayoutRegistry_BundledDir())
 

@@ -295,7 +295,17 @@ assert.throws(
 	() =>
 		Source.compileEmulation(
 			Source.importKeylayout(
-				read(path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout')),
+				read(
+					path.join(
+						REPO_ROOT,
+						'src',
+						'shared',
+						'layouts',
+						'registry',
+						'ergopti',
+						'ergopti.keylayout'
+					)
+				),
 				'ergopti',
 				'iso'
 			)

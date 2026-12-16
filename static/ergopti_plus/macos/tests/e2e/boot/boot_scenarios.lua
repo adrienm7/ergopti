@@ -113,15 +113,19 @@ end
 --- @param root string Scenario root.
 local function stage_app(repo, root)
 	local static = root .. "/Ergoptia.app/Contents/Resources/static"
+	-- The registry keeps its manifest path below Contents/Resources, which
+	-- mirrors the repository root (layouts/engine/registry/registry.lua).
+	local registry = require("core.text.engine.repo_paths").ids["layouts.registry"]
+	local registry_parent = static .. "/../" .. registry:match("^(.*)/[^/]+$")
 	run("mkdir -p " .. q(static .. "/ergopti_plus") .. " "
-		.. q(static .. "/layouts") .. " " .. q(static .. "/ergopti/macos/bundles") .. " "
+		.. q(registry_parent) .. " " .. q(static .. "/ergopti/macos/bundles") .. " "
 		.. q(root .. "/Ergoptia.app/Contents/MacOS"))
 	run("cp -R " .. q(repo .. "/static/ergopti_plus/macos") .. " " .. q(repo .. "/static/ergopti_plus/_shared")
 		.. " " .. q(static .. "/ergopti_plus/"))
 	run("rm -rf " .. q(static .. "/ergopti_plus/macos/tests") .. " " .. q(static .. "/ergopti_plus/macos/launcher")
 		.. " " .. q(static .. "/ergopti_plus/_shared/tests") .. " " .. q(static .. "/ergopti_plus/_shared/tests/lua"))
 	run("find " .. q(static .. "/ergopti_plus") .. " -name '*.md' -type f -exec rm -f {} +")
-	run("cp -R " .. q(repo .. "/static/layouts/registry") .. " " .. q(static .. "/layouts/"))
+	run("cp -R " .. q(repo .. "/" .. registry) .. " " .. q(registry_parent .. "/"))
 	local newest = nil
 	local listing = io.popen("ls " .. q(repo .. "/static/ergopti/macos/bundles"))
 	for name in listing:lines() do

@@ -65,7 +65,7 @@ const SHARED_ROOT = 'ergopti_plus/_shared';
 
 // Static-root entries the packaged app may contain: the staged trees plus the
 // directories the keyboard-layout and registry functions own
-const ALLOWED_TOP_LEVEL = new Set(['ergopti_plus', 'ergopti', 'layouts']);
+const ALLOWED_TOP_LEVEL = new Set(['ergopti_plus', 'ergopti']);
 
 // Reads that no path literal of the reader shows. `reader` is a staged target
 // or, for the launcher, a repository path; every `needle` must still be in it.
@@ -1179,7 +1179,11 @@ try {
 		target.startsWith('repo:')
 			? fs.readFileSync(path.join(ROOT, target.slice('repo:'.length)), 'utf8')
 			: fs.readFileSync(path.join(staticRoot, target), 'utf8');
-	const externals = manifest.external.map((entry) => entry.target);
+	// Outputs below Contents/Resources rather than the static root hold no
+	// static-root reference.
+	const externals = manifest.external
+		.filter((entry) => entry.root === undefined)
+		.map((entry) => entry.target);
 	const verdict = audit({ staged, unfiltered: resolved.unfiltered, externals, read });
 	errors.push(...verdict.problems);
 	checkedReferences = verdict.checked;
@@ -1362,7 +1366,7 @@ try {
 	const complete = path.join(outputs, 'complete');
 	fabricate(
 		complete,
-		required.map((entry) => entry.target)
+		required.map((entry) => payload.externalPath(entry))
 	);
 	check(
 		payload.missingExternals(manifest, complete).length === 0,
@@ -1373,7 +1377,7 @@ try {
 	const released = path.join(app, 'Contents', 'Resources', 'static');
 	fabricate(
 		released,
-		required.map((entry) => entry.target).filter((target) => target !== moduleExternal?.target)
+		required.filter((entry) => entry !== moduleExternal).map((entry) => payload.externalPath(entry))
 	);
 	check(
 		JSON.stringify(payload.missingExternals(manifest, released)) ===

@@ -980,8 +980,11 @@ function audit(shipped, refs) {
 		for (const [label, test] of NEVER_SHIPPED) {
 			if (test(arc)) problems.push(`${arc} ships but is a ${label}`);
 		}
-		if (!/^(?:static|vendor)\//.test(arc) && !arc.startsWith(`${IMG_REL}/`))
-			problems.push(`${arc} ships outside static/, vendor/ and ${IMG_REL}/`);
+		if (
+			!/^(?:static|vendor)\//.test(arc) &&
+			![IMG_REL, registryFolder].some((folder) => arc.startsWith(`${folder}/`))
+		)
+			problems.push(`${arc} ships outside static/, vendor/, ${IMG_REL}/ and ${registryFolder}/`);
 	}
 	return problems;
 }
@@ -1071,7 +1074,7 @@ if (selection && refs) {
 		['drop', 'vendor/ergopti_user_hotstrings.ahk', 'the separately executed user callback worker'],
 		[
 			'drop',
-			'static/layouts/registry/ergopti/hotstrings/suffixes_a.toml',
+			'src/shared/layouts/registry/ergopti/hotstrings/suffixes_a.toml',
 			'the shipped French suffix pack'
 		],
 		['drop', `${SHARED_REL}/core/i18n/data/locales/fr.json`, 'a dynamic locale path'],

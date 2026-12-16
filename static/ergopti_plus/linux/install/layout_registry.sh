@@ -12,7 +12,7 @@
 # The registry folder below a driver root: the "folder" of the registry settings
 # in _shared/layouts/data/defaults.json, which
 # tools/test/test-linux-install-layout-registry.cjs keeps equal to this value.
-LAYOUT_REGISTRY_FOLDER="static/layouts/registry"
+LAYOUT_REGISTRY_FOLDER="src/shared/layouts/registry"
 LAYOUT_REGISTRY_INDEX="index.json"
 
 # The sentences this script prints, in the user's language (install/messages.sh).
@@ -26,7 +26,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/messages.sh"
 layout_registry_source() {
 	local driver_source="$1"
 	local drivers_root="$2"
-	local checkout_registry="${drivers_root}/../layouts/registry"
+	local checkout_registry="${drivers_root}/../../${LAYOUT_REGISTRY_FOLDER}"
 
 	if [ -f "${driver_source}/${LAYOUT_REGISTRY_FOLDER}/${LAYOUT_REGISTRY_INDEX}" ]; then
 		return 0

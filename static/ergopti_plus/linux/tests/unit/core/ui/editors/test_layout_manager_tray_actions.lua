@@ -333,7 +333,7 @@ helpers.describe("layout manager tray rows (Linux)", function()
 		local defaults = Json.decode(fh:read("*a"))
 		fh:close()
 		helpers.assert_eq(defaults.registry.ergopti_layout_id, ERGOPTI)
-		local index_fh = assert(io.open(helpers.driver_root() .. "/../../layouts/registry/index.json", "rb"))
+		local index_fh = assert(io.open(helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json", "rb"))
 		local index = Json.decode(index_fh:read("*a"))
 		index_fh:close()
 		local published = false

@@ -51,7 +51,15 @@ const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const KEYLAYOUT = path.join(ROOT, 'static', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout');
+const KEYLAYOUT = path.join(
+	ROOT,
+	'src',
+	'shared',
+	'layouts',
+	'registry',
+	'ergopti',
+	'ergopti.keylayout'
+);
 // The page's former name for its Ergopti start copy (before 2026-11-19).
 const RETIRED_NAME = 'Mon Ergopti';
 const TYPES = {

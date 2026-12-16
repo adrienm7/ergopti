@@ -1432,7 +1432,7 @@ thumb's first key as the space bar; Hands Down's ortho files are on it, and
 the thumb letter of Alt-ex, -nx and -tx reads to the left thumb key.
 
 KbdEdit .kbe, reverse-engineered from the committed exports
-(`static/layouts/registry/bepo/kbdedit`, `static/ergopti/windows`): a UInt16
+(`src/shared/layouts/registry/bepo/kbdedit`, `static/ergopti/windows`): a UInt16
 length and the ASCII signature « KbdEdit export file », a UInt32 version (5),
 a UInt32 field (0x40, 0x7c or 0x7f), a UInt16 length of the rest of the file,
 then the body. The body has the byte statistics of random data (7.96 bits per

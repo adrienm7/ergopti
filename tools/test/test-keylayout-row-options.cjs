@@ -38,7 +38,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const CONVERT = path.join(__dirname, 'fixtures', 'keylayout-xkb-convert.lua');
 const APPLY = path.join(__dirname, 'fixtures', 'keylayout-rows-apply.lua');
 const DATA = path.join(ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data');
-const REGISTRY = path.join(ROOT, 'static', 'layouts', 'registry');
+const REGISTRY = path.join(ROOT, 'src', 'shared', 'layouts', 'registry');
 const TABLE_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const CASES = JSON.parse(
 	fs.readFileSync(shared('tests', 'corpus', 'layouts', 'row_options_vectors.json'), 'utf8')

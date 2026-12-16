@@ -46,9 +46,11 @@ as_user() {
 }
 install_from() { # tree log
 	rm -rf "${PHYS_HOME}/ergopti"
-	mkdir -p "${PHYS_HOME}/ergopti/static/layouts" "${PHYS_HOME}/ergopti/tools/build"
+	# shellcheck source=/dev/null
+	. "$1/tools/lib/_generated/paths.env"
+	mkdir -p "${PHYS_HOME}/ergopti/static" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
 	cp -r "$1/static/ergopti_plus" "${PHYS_HOME}/ergopti/static/"
-	cp -r "$1/static/layouts/registry" "${PHYS_HOME}/ergopti/static/layouts/"
+	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
 	cp "$1/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 	chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"

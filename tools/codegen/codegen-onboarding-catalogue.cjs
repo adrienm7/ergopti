@@ -58,7 +58,14 @@ const HOTSTRINGS_DIR = shared('hotstrings', 'data', 'catalogue');
 // The Ergopti layout extension every driver ships and counts as installed. Its
 // manifest binds the Ergopti-only hotstring files (SFB reduction, rolls, the
 // magic key's repeat corrections) to their historical categories and sections.
-const ERGOPTI_EXTENSION_DIR = path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'ergopti');
+const ERGOPTI_EXTENSION_DIR = path.join(
+	REPO_ROOT,
+	'src',
+	'shared',
+	'layouts',
+	'registry',
+	'ergopti'
+);
 const TAP_HOLD_DEFAULTS_PATH = shared('tap_hold', 'data', 'defaults.toml');
 const ACTIONS_PATH = shared('shortcuts', 'data', 'actions', 'actions.toml');
 const MACOS_REMAP_ACTIONS_PATH = path.join(

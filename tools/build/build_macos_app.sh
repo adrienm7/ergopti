@@ -511,15 +511,18 @@ bundle_keyboard_layout() {
 # The layout manager installs the Ergopti layouts offline from the keyboard-layout
 # registry shipped with the app (layouts/engine/registry/registry.lua), which it
 # resolves at the repository path mirrored under Resources: the folder of
-# _shared/layouts/data/defaults.json below the static tree. A build without it
-# would need the network to install the very layouts it ships, so it fails.
+# _shared/layouts/data/defaults.json (the manifest's layouts.registry) below
+# Resources, the parent of the static tree. A build without it would need the
+# network to install the very layouts it ships, so it fails.
 bundle_layout_registry() {
 	local static_root="$1"
-	local src_dir="$REPO_ROOT/static/layouts/registry"
+	# shellcheck source=../lib/_generated/paths.env
+	. "$REPO_ROOT/tools/lib/_generated/paths.env"
+	local src_dir="$REPO_ROOT/$P_LAYOUTS_REGISTRY"
 	[ -f "$src_dir/index.json" ] || fail "Keyboard-layout registry index missing: $src_dir/index.json"
-	local dest_dir="$static_root/layouts/registry"
+	local dest_dir="$static_root/../$P_LAYOUTS_REGISTRY"
 	log "Bundling the keyboard-layout registry"
-	mkdir -p "$static_root/layouts"
+	mkdir -p "${dest_dir%/*}"
 	rm -rf "$dest_dir"
 	cp -R "$src_dir" "$dest_dir"
 	[ -f "$dest_dir/index.json" ] || fail "Keyboard-layout registry was not packaged at $dest_dir"
@@ -533,8 +536,10 @@ bundle_layout_registry() {
 verify_layout_extension_payload() {
 	local static_root="$1"
 	log "Verifying the layout extension hotstring payload"
+	# shellcheck source=../lib/_generated/paths.env
+	. "$REPO_ROOT/tools/lib/_generated/paths.env"
 	python3 "$REPO_ROOT/tools/build/check_layout_extension_payload.py" \
-		"$REPO_ROOT/static/layouts/registry" "$static_root/layouts/registry" \
+		"$REPO_ROOT/$P_LAYOUTS_REGISTRY" "$static_root/../$P_LAYOUTS_REGISTRY" \
 		|| fail "The packaged layout registry lacks a bound extension hotstring file"
 }
 

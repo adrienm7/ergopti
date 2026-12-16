@@ -1,4 +1,4 @@
-# static/layouts/registry/bepo/meta.toml
+# src/shared/layouts/registry/bepo/meta.toml
 # bépo 1.1rc2 by the bépo community (bepo.fr), vendored unmodified from the
 # upstream macOS disk image: bepo.keylayout is byte-identical to
 # "bepo 1.1.bundle/Contents/Resources/bepo.keylayout" of source_url, and

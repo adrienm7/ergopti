@@ -71,7 +71,7 @@ broke at each structure step (S36, S37).
 	},
 	"public": [{ "url": "ergopti_plus/_shared/ui/", "from": "lab.ui", "exclude": ["**/tests/**"] }],
 	"remote_contracts": {
-		"layouts.registry": { "frozen": ["static/layouts/registry"], "until": "D8" }
+		"layouts.registry": { "frozen": ["src/shared/layouts/registry"], "until": "D8" }
 	},
 	"literal_holders": [
 		"docs/**/*.md",
@@ -187,7 +187,7 @@ What the numbers say:
 Published clients read three repository paths over
 `raw.githubusercontent.com` on a branch:
 
-- `static/layouts/registry/` (`index.json`, each `<id>.keylayout`), from
+- `src/shared/layouts/registry/` (`index.json`, each `<id>.keylayout`), from
   `_shared/layouts/data/defaults.json` `registry.folder`, on every OS;
 - `static/` as `corpus_text_folder` (built-in corpus texts for the Lab
   window of the app);
@@ -362,7 +362,7 @@ with the site build file list compared with the previous one:
 | ----- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | M1    | `src/{routes,lib,app.html}` to `src/site/`; `kit.files.src`; `#lib/*` import                                                    | `enhanced:img` relative sources, the benchmark glob root                 |
 | M2    | Site-only assets (`img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico`) to `src/site/static/`; generated `.site-static/` | Deploy CNAME check                                                       |
-| M3    | `static/layouts/registry`, `static/corpus` to `src/shared/`; remote mirrors                                                     | Installed clients (mirror), source-run registry detection                |
+| M3    | `src/shared/layouts/registry`, `static/corpus` to `src/shared/`; remote mirrors                                                 | Installed clients (mirror), source-run registry detection                |
 | M4    | `static/ergopti`, layout parts of `static/layouts`, `static/benchmarks`, `static/ergopti_plus/old` to `src/ergopti/`            | `linux-layout.yml` filters, the XKB and keylayout generators             |
 | M5    | Lab UI and its engine from `_shared/ui/layout_*` to `src/lab/`                                                                  | Cross-imports with app UI helpers (`a11y_prefs.js`, i18n), packaging     |
 | M6    | `static/ergopti_plus` to `src/ergoptia/`                                                                                        | Updater seals and source pins (reseal in the same commit), signing paths |

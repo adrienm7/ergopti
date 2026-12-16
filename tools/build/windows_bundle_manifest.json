@@ -13,8 +13,8 @@
 			"why": "Extension packs enumerated through _ExtensionsDir: manifest.toml, hotstring TOMLs and the shortcuts/menu.ahk whose presence adds the pack's tray submenu."
 		},
 		{
-			"source": "static/layouts/registry",
-			"dest": "static/layouts/registry",
+			"source": "src/shared/layouts/registry",
+			"dest": "src/shared/layouts/registry",
 			"why": "Layout registry read through LayoutRegistry_BundledDir; the Ergopti emulation builds its tables from these .keylayout files."
 		},
 		{
@@ -316,40 +316,40 @@
 			"why": "A shipped script C# source, compiled at build time (static/ergopti_plus/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "static/layouts/registry/index.json",
-			"dest": "static/layouts/registry/index.json"
+			"source": "src/shared/layouts/registry/index.json",
+			"dest": "src/shared/layouts/registry/index.json"
 		},
 		{
-			"source": "static/layouts/registry/ergopti/ergopti.keylayout",
-			"dest": "static/layouts/registry/ergopti/ergopti.keylayout"
+			"source": "src/shared/layouts/registry/ergopti/ergopti.keylayout",
+			"dest": "src/shared/layouts/registry/ergopti/ergopti.keylayout"
 		},
 		{
-			"source": "static/layouts/registry/ergopti_plus/ergopti_plus.keylayout",
-			"dest": "static/layouts/registry/ergopti_plus/ergopti_plus.keylayout"
+			"source": "src/shared/layouts/registry/ergopti_plus/ergopti_plus.keylayout",
+			"dest": "src/shared/layouts/registry/ergopti_plus/ergopti_plus.keylayout"
 		},
 		{
-			"source": "static/layouts/registry/ergopti/manifest.toml",
-			"dest": "static/layouts/registry/ergopti/manifest.toml"
+			"source": "src/shared/layouts/registry/ergopti/manifest.toml",
+			"dest": "src/shared/layouts/registry/ergopti/manifest.toml"
 		},
 		{
-			"source": "static/layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
-			"dest": "static/layouts/registry/ergopti/hotstrings/sfbsreduction.toml"
+			"source": "src/shared/layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
+			"dest": "src/shared/layouts/registry/ergopti/hotstrings/sfbsreduction.toml"
 		},
 		{
-			"source": "static/layouts/registry/ergopti/hotstrings/rolls.toml",
-			"dest": "static/layouts/registry/ergopti/hotstrings/rolls.toml"
+			"source": "src/shared/layouts/registry/ergopti/hotstrings/rolls.toml",
+			"dest": "src/shared/layouts/registry/ergopti/hotstrings/rolls.toml"
 		},
 		{
-			"source": "static/layouts/registry/ergopti/hotstrings/repeatcorrections.toml",
-			"dest": "static/layouts/registry/ergopti/hotstrings/repeatcorrections.toml"
+			"source": "src/shared/layouts/registry/ergopti/hotstrings/repeatcorrections.toml",
+			"dest": "src/shared/layouts/registry/ergopti/hotstrings/repeatcorrections.toml"
 		},
 		{
 			"source": "static/ergopti_plus/windows/vendor/ergopti_user_hotstrings.ahk",
 			"dest": "vendor/ergopti_user_hotstrings.ahk"
 		},
 		{
-			"source": "static/layouts/registry/ergopti/hotstrings/suffixes_a.toml",
-			"dest": "static/layouts/registry/ergopti/hotstrings/suffixes_a.toml"
+			"source": "src/shared/layouts/registry/ergopti/hotstrings/suffixes_a.toml",
+			"dest": "src/shared/layouts/registry/ergopti/hotstrings/suffixes_a.toml"
 		},
 		{
 			"source": "static/ergopti_plus/windows/vendor/ergopti_network_pac.ps1",

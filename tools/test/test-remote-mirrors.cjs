@@ -50,13 +50,16 @@ for (const { source, mirror } of mirrorFiles(tracked)) {
 	);
 }
 
-// 2. The folders installed apps download from are frozen paths.
+// 2. The folders installed apps download from are remote contracts: a frozen
+// path, or the current path of a contract that moved (older apps then read
+// its mirror at the frozen path).
+const contractPaths = [...frozenPaths, ...Object.keys(contracts).map((id) => repoPaths.rel(id))];
 const layoutDefaults = JSON.parse(
 	fs.readFileSync(shared('layouts', 'data', 'defaults.json'), 'utf8')
 );
 const registryFolder = layoutDefaults.registry.folder;
 assert.ok(
-	frozenPaths.includes(registryFolder),
+	contractPaths.includes(registryFolder),
 	`the registry folder ${registryFolder} is not a remote contract`
 );
 assert.ok(

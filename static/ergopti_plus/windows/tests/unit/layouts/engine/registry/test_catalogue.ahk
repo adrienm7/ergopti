@@ -214,7 +214,7 @@ Test("layout catalogue: a refresh caches the index with its ETag and sends it ba
 	_LCT_RefreshCase)
 
 Test("layout catalogue: a source checkout refreshes locally without HTTP or cache writes (layout-catalogue-local)",
-	_LCT_WithRegistryChanges.Bind(" M static/layouts/registry/index.json", "", _LCT_LocalRefreshCase))
+	_LCT_WithRegistryChanges.Bind(" M src/shared/layouts/registry/index.json", "", _LCT_LocalRefreshCase))
 Test("layout catalogue: a git that cannot answer shows the clone's folder and says so",
 	_LCT_WithRegistryChanges.Bind("", "git status exited with 128", _LCT_GitFailureCase))
 Test("layout catalogue: an unmodified clone makes the release's one index request",

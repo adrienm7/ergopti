@@ -292,7 +292,7 @@ if (!read(NIX_FLAKE).includes('cp -r static/ergopti_plus/_shared/. $out/lib/ergo
 // repeat corrections: a Nix build without it drops those hotstrings.
 if (
 	!read(NIX_FLAKE).includes(
-		'cp -r static/layouts/registry/. $out/lib/ergopti/static/layouts/registry/'
+		'cp -r src/shared/layouts/registry/. $out/lib/ergopti/src/shared/layouts/registry/'
 	)
 ) {
 	errors.push(

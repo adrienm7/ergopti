@@ -169,11 +169,13 @@ E2E_HOME="$(getent passwd "${E2E_USER}" | cut -d: -f6)"
 # registry it installs beside the driver and the version source. The whole
 # repository would drag node_modules along.
 rm -rf "${E2E_HOME}/ergopti"
-mkdir -p "${E2E_HOME}/ergopti/static/layouts" "${E2E_HOME}/ergopti/static/ergopti/linux"
+# shellcheck source=/dev/null
+. "${SRC}/tools/lib/_generated/paths.env"
+mkdir -p "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${E2E_HOME}/ergopti/static/ergopti/linux"
 cp -r "${SRC}/static/ergopti_plus" "${E2E_HOME}/ergopti/static/"
 cp -r "${SRC}/static/ergopti/linux/xkb_generation" "${SRC}/static/ergopti/linux/xkb_installation" \
 	"${E2E_HOME}/ergopti/static/ergopti/linux/"
-cp -r "${SRC}/static/layouts/registry" "${E2E_HOME}/ergopti/static/layouts/"
+cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${E2E_HOME}/ergopti/"
 # Source installs require the reviewed canonical builder, not a host binary.
 # Its explicit source/output arguments need no other tools-tree files.

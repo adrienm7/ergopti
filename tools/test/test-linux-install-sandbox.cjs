@@ -772,7 +772,9 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		// test-linux-install-layout-registry.cjs; every ownership digest is verified above.
 		const extension = path.join(
 			run.home,
-			...'.local/lib/ergopti/linux/static/layouts/registry/ergopti/hotstrings/rolls.toml'.split('/')
+			...'.local/lib/ergopti/linux/src/shared/layouts/registry/ergopti/hotstrings/rolls.toml'.split(
+				'/'
+			)
 		);
 		if (!fs.existsSync(extension)) {
 			errors.push('a checkout install does not ship the Ergopti extension of the layout registry');

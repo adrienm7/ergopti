@@ -146,7 +146,7 @@ const SOURCES = [
 	'ui/layout_analysis/analyser_scores.js (textTables, referenceTables)',
 	'layouts/data/keycodes/physical_keys.json',
 	'layouts/data/keycodes/keyboard_forms.json',
-	'../../layouts/registry (through layout_composer)'
+	'the layout registry (through layout_composer)'
 ];
 
 // The Shift character of an unshifted US symbol, the convention of the

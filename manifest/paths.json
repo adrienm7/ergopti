@@ -30,7 +30,7 @@
 		"ergoptia.old": "{ergoptia}/old",
 		"ergoptia.hotstrings_catalogue": "{ergoptia.shared}/hotstrings/data/catalogue",
 		"lab.ui": "{ergoptia.shared}/ui",
-		"layouts.registry": "{layouts}/registry",
+		"layouts.registry": "src/shared/layouts/registry",
 		"site.routes": "{site}/routes",
 		"site.lib": "{site}/lib",
 		"site.app_html": "{site}/app.html",
@@ -110,6 +110,7 @@
 		"site_demo": ["static/demo"],
 		"site_img": ["static/img"],
 		"site.cname": ["static/CNAME"],
-		"site.favicon": ["static/favicon.ico"]
+		"site.favicon": ["static/favicon.ico"],
+		"layouts.registry": ["static/layouts/registry"]
 	}
 }

@@ -29,7 +29,7 @@
 local helpers = require("tests.helpers")
 
 -- The packs the Ergopti layout extension carries since they moved out of the
--- shared folder (static/layouts/registry/ergopti/manifest.toml).
+-- shared folder (src/shared/layouts/registry/ergopti/manifest.toml).
 local ERGOPTI_PACKS = { ["rolls.toml"] = true, ["sfbsreduction.toml"] = true }
 
 --- The absolute path of a shipped hotstring pack.
@@ -38,7 +38,7 @@ local ERGOPTI_PACKS = { ["rolls.toml"] = true, ["sfbsreduction.toml"] = true }
 local function pack(name)
 	local Paths = require("core.fs.engine.paths")
 	if ERGOPTI_PACKS[name] then
-		return Paths.shared_root() .. "/../../layouts/registry/ergopti/hotstrings/" .. name
+		return Paths.shared_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergopti/hotstrings/" .. name
 	end
 	return Paths.shared("hotstrings/data/catalogue/" .. name)
 end

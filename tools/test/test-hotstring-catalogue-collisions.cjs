@@ -39,7 +39,7 @@ const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
 const CATALOGUE = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const ALLOWLIST = path.join(CATALOGUE, 'collision_allowlist.json');
 const CORPUS = path.join(SHARED, 'tests', 'corpus', 'hotstrings', 'collision_report_vectors.json');
-const EXTENSION = path.join(ROOT, 'static', 'layouts', 'registry', 'ergopti');
+const EXTENSION = path.join(ROOT, 'src', 'shared', 'layouts', 'registry', 'ergopti');
 const LIMIT = 3;
 
 // ==============================

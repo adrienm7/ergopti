@@ -11,7 +11,7 @@ layer can be tuned by hand, up to the user's own complete `.keylayout`.
 ## Decision: the composer's only output is a `.keylayout`
 
 The registry holds one `.keylayout` per layout and nothing derived from it
-(`static/layouts/registry/README.md`). The composer keeps that rule: a
+(`src/shared/layouts/registry/README.md`). The composer keeps that rule: a
 composition is **compiled by one shared pure model into one complete
 `.keylayout`**, and the three drivers then consume that file through the
 channels they already have. There is no second layout format, no per-OS

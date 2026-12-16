@@ -320,6 +320,33 @@
 		"packages/hotstrings-web/tests/vectors.test.ts": {
 			"app": 6
 		},
+		"src/shared/layouts/registry/README.md": {
+			"app": 3
+		},
+		"src/shared/layouts/registry/bepo/LICENSE": {
+			"app": 1
+		},
+		"src/shared/layouts/registry/bepo/NOTICE": {
+			"app": 2
+		},
+		"src/shared/layouts/registry/ergopti/manifest.toml": {
+			"app": 1
+		},
+		"src/shared/layouts/registry/ergopti/meta.toml": {
+			"app": 2
+		},
+		"src/shared/layouts/registry/ergopti_ansi/meta.toml": {
+			"app": 2
+		},
+		"src/shared/layouts/registry/ergopti_plus/meta.toml": {
+			"app": 5
+		},
+		"src/shared/layouts/registry/ergopti_plus_ansi/meta.toml": {
+			"app": 5
+		},
+		"src/shared/layouts/registry/index.json": {
+			"app": 24
+		},
 		"src/site/app.html": {
 			"app": 2,
 			"lab": 1
@@ -5804,33 +5831,6 @@
 		},
 		"static/ergopti_plus/windows/vendor/keyboard_layout/install_keyboard_layout.ps1": {
 			"app": 1
-		},
-		"static/layouts/registry/README.md": {
-			"app": 3
-		},
-		"static/layouts/registry/bepo/LICENSE": {
-			"app": 1
-		},
-		"static/layouts/registry/bepo/NOTICE": {
-			"app": 2
-		},
-		"static/layouts/registry/ergopti/manifest.toml": {
-			"app": 1
-		},
-		"static/layouts/registry/ergopti/meta.toml": {
-			"app": 2
-		},
-		"static/layouts/registry/ergopti_ansi/meta.toml": {
-			"app": 2
-		},
-		"static/layouts/registry/ergopti_plus/meta.toml": {
-			"app": 5
-		},
-		"static/layouts/registry/ergopti_plus_ansi/meta.toml": {
-			"app": 5
-		},
-		"static/layouts/registry/index.json": {
-			"app": 24
 		},
 		"tools/audit/census-log-vocabulary.cjs": {
 			"app": 1

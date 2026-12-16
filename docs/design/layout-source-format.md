@@ -420,7 +420,7 @@ maintainer:
 | Windows KLC           | The Kana bit (shift states 8 and 9) when `windows.kana_key` has a plain scan code, else the AltGr columns.             | Move Kana to Right Alt (an E0 key): the keyboard DLL generator (`docs/design/layout-windows-dll.md`) does. |
 | Emulation and preview | A native layer: no driver reports Kana, so the engines know the id and never select it; the preview types it with Alt. | Emulate a Kana level the target left out.                                                                  |
 
-No collision with Ergopti's own Option on macOS: Ergopti's macOS layout (`static/layouts/registry/ergopti/ergopti.keylayout`)
+No collision with Ergopti's own Option on macOS: Ergopti's macOS layout (`src/shared/layouts/registry/ergopti/ergopti.keylayout`)
 already types this level with Option (keyMaps `anyOption caps?` and `anyOption anyShift caps?`), and ErgoptiPlus's
 Karabiner rules make the right Command key a right Option, the AltGr the maintainer types this level with; the
 Kana level of `ergopti.toml` on Option equals that layout's Option level on every character key, with and without

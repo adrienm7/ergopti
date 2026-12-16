@@ -111,7 +111,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(compiled.omitted)), [], 'nothing is l
 // No collision with Ergopti's own Option: its macOS layout already types this level
 // with Option, key for key (and ê sits on the ISO key, $ left of 1, as there).
 const registry = Composer.parseModel(
-	read(path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout'))
+	read(path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout'))
 );
 for (const level of [0, 2, 5, 6])
 	for (let code = 0; code < 51; code++)
@@ -241,7 +241,7 @@ assert.equal(
 // Bépo 1.1rc2 (the official macOS layout): its chained dead keys, up to three deep,
 // compile back on macOS and reach the Windows tables wherever kbd.h can hold them.
 const bepoMacXml = read(
-	path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'bepo', 'bepo.keylayout')
+	path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', 'bepo', 'bepo.keylayout')
 );
 const bepo11 = Source.read(read(path.join(SOURCES, 'bepo_1_1rc2.toml')));
 const chained = bepo11.dead_keys.flatMap((dead) =>

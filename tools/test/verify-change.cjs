@@ -431,7 +431,7 @@ const RULES = [
 				f.includes('_shared/') ||
 				f.startsWith(repoExpand('{ergoptia}/macos/launcher/')) ||
 				// A .keylayout edit alone changes the registry checksums the drivers verify.
-				f.startsWith(repoExpand('{layouts}/registry/')) ||
+				f.startsWith(repoExpand('{layouts.registry}/')) ||
 				f.startsWith(repoExpand('{tools}/')) ||
 				f.includes('/locales/') ||
 				f.endsWith('.json') ||
@@ -466,7 +466,7 @@ const RULES = [
 		why: 'the .keylayout to XKB converter, the Linux installers, the layout registry or the shared keycode table changed',
 		match: (f) =>
 			f.startsWith(repoExpand('{ergopti}/linux/')) ||
-			f.startsWith(repoExpand('{layouts}/registry/')) ||
+			f.startsWith(repoExpand('{layouts.registry}/')) ||
 			f.startsWith(repoExpand('{ergoptia}/_shared/layouts/data/'))
 	},
 	{

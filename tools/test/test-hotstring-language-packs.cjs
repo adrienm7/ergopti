@@ -59,7 +59,7 @@ const neutralFiles = new Map(
 );
 // A layout-specific neutral category retains its title and language siblings
 // when its whole-file binding moves its source into a registry extension.
-const registry = path.join(ROOT, 'static/layouts/registry');
+const registry = path.join(ROOT, 'src/shared/layouts/registry');
 for (const folder of fs
 	.readdirSync(registry, { withFileTypes: true })
 	.filter((entry) => entry.isDirectory())) {

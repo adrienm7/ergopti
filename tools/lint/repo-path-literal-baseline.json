@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2405,
-		"total": 13228,
-		"slash": 11143,
-		"hop": 1332,
-		"piecewise": 714,
+		"total": 13222,
+		"slash": 11139,
+		"hop": 1331,
+		"piecewise": 713,
 		"backslash": 39
 	},
 	"files": {
@@ -104,6 +104,27 @@
 		},
 		"pyproject.toml": {
 			"slash": 4
+		},
+		"src/shared/layouts/registry/bepo/LICENSE": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/bepo/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/ergopti/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/ergopti_ansi/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/ergopti_plus/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/ergopti_plus_ansi/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/index.json": {
+			"slash": 1
 		},
 		"src/site/lib/components/A11ySettings.svelte": {
 			"slash": 2
@@ -2525,7 +2546,7 @@
 			"slash": 4
 		},
 		"static/ergopti_plus/windows/layouts/engine/layout.ahk": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/windows/layouts/engine/registry/emulation_hotkeys.ahk": {
 			"slash": 1
@@ -2935,27 +2956,6 @@
 			"slash": 2
 		},
 		"static/ergopti_plus/windows/vendor/keyboard_layout/install_keyboard_layout.ps1": {
-			"slash": 1
-		},
-		"static/layouts/registry/bepo/LICENSE": {
-			"slash": 1
-		},
-		"static/layouts/registry/bepo/meta.toml": {
-			"slash": 1
-		},
-		"static/layouts/registry/ergopti/meta.toml": {
-			"slash": 1
-		},
-		"static/layouts/registry/ergopti_ansi/meta.toml": {
-			"slash": 1
-		},
-		"static/layouts/registry/ergopti_plus/meta.toml": {
-			"slash": 1
-		},
-		"static/layouts/registry/ergopti_plus_ansi/meta.toml": {
-			"slash": 1
-		},
-		"static/layouts/registry/index.json": {
 			"slash": 1
 		},
 		"static/layouts/sources/bepo.toml": {
@@ -3659,7 +3659,6 @@
 			"slash": 1
 		},
 		"tools/codegen/codegen-layout-analysis-data-js.cjs": {
-			"hop": 1,
 			"piecewise": 2,
 			"slash": 10
 		},
@@ -6280,7 +6279,6 @@
 			"slash": 1
 		},
 		"tools/test/test-layout-analysis-engine.cjs": {
-			"piecewise": 1,
 			"slash": 8
 		},
 		"tools/test/test-layout-analysis-views.cjs": {
@@ -7281,7 +7279,7 @@
 		"tools/test/test-packaging-paths-exist.cjs": {
 			"hop": 1,
 			"piecewise": 3,
-			"slash": 10
+			"slash": 9
 		},
 		"tools/test/test-page-direction.cjs": {
 			"hop": 2
