@@ -98,6 +98,7 @@
 		"test:model-hw-calc": "uv run python static/ergopti_plus/macos/ai/data/test_generate_models_calc.py",
 		"test:ahk-native-settle-bound": "node ./tools/test/test-ahk-native-settle-bound.cjs",
 		"test:ahk-encoding": "node ./tools/test/test-ahk-encoding.cjs",
+		"test:ahk-source-read-ratchet": "node ./tools/test/test-ahk-source-read-ratchet.cjs",
 		"test:ahk-parse": "node ./tools/test/test-ahk-parse-coverage.cjs",
 		"test:ahk-ai-runtime-boundary": "node ./tools/test/test-ahk-ai-runtime-boundary.cjs",
 		"test:ahk-startup-contract": "node ./tools/test/test-ahk-startup-contract.cjs",
