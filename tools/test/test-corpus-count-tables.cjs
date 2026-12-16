@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Corpus Count Tables Test
  * DESCRIPTION:
- * Pins the count-table format of static/corpus/frequency (ergopti-count-table)
+ * Pins the count-table format of the corpus frequency folder (ergopti-count-table)
  * and its importer, tools/build/import-count-tables.cjs: every committed table
  * passes the codegen's strict reader, has its pinned source and its register
  * entry with the same URL; the importer's rules give hand-written counts on
@@ -29,10 +29,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const Analysis = require('../codegen/codegen-layout-analysis-data-js.cjs');
 const Import = require('../build/import-count-tables.cjs');
 
-const CORPUS = path.join(REPO_ROOT, 'static', 'corpus');
+const CORPUS = repoPaths.abs('corpus');
 const plain = (value) => JSON.parse(JSON.stringify(value));
 // The engine's tables of a text without its break tables: a count table keeps
 // the main tables only (the analysers that type Enter fall back on its runs).

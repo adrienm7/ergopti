@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Count Table Import
  * DESCRIPTION:
- * Builds the count tables of static/corpus/frequency (format ergopti-count-table)
- * from the pinned sources of static/corpus/count_table_sources.json: a large
+ * Builds the count tables of the corpus frequency folder (format ergopti-count-table)
+ * from the pinned sources of the corpus count_table_sources.json: a large
  * corpus ships its character, bigram and trigram counts and its most frequent
  * words, never its text. The layout analysis codegen reads the tables
  * (corpora.json format count_table).
@@ -27,7 +27,7 @@
  *    differs by at most PRUNE_TOLERANCE, or the table is refused; the table
  *    records the largest difference (prune_check).
  * 4. Deterministic output: entries sorted by count, then by n-gram.
- * 5. The register (static/corpus/register.json) owns licences: a table is
+ * 5. The register (the corpus register.json) owns licences: a table is
  *    written only for a source the register already lists by its URL.
  * 6. One word rule: the words of the same sentences or list, counted by the
  *    engine's countWords and bounded by its wordTable (WORD_TABLE_SIZE, the
@@ -57,13 +57,15 @@ const zlib = require('node:zlib');
 const readline = require('node:readline');
 const { spawn, spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
 const Analysis = require('../codegen/codegen-layout-analysis-data-js.cjs');
 
 // A CoMeRe anonymisation block: its content is no text of the post.
 const ANONYMISATION = /^<fs\s+type="anonymisation"\s*>$/;
 
-const CORPUS_DIR = path.join(REPO_ROOT, 'static', 'corpus');
+const CORPUS_DIR = repoPaths.abs('corpus');
+const REGISTER_REL = repoPaths.rel('corpus', 'register.json');
 const SOURCES_PATH = path.join(CORPUS_DIR, 'count_table_sources.json');
 const ANALYSIS_DATA_PATH = shared('ui', 'layout_analysis', '_generated', 'analysis_data.js');
 const REGISTER_PATH = path.join(CORPUS_DIR, 'register.json');
@@ -819,7 +821,7 @@ async function main() {
 			if (only && source.output !== only) continue;
 			const entry = register[source.output];
 			if (!entry || entry.url !== source.url)
-				fail(`${source.output}: static/corpus/register.json must list it with url ${source.url}`);
+				fail(`${source.output}: ${REGISTER_REL} must list it with url ${source.url}`);
 			if (!KINDS.includes(source.kind)) fail(`${source.output}: kind ${source.kind}`);
 			const counts =
 				source.kind === 'google_books_1grams'

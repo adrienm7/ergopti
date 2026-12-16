@@ -19,6 +19,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
+const repoPaths = require('../lib/repo-paths.cjs');
 const SHARED = path.join(ROOT, 'static/ergopti_plus/_shared');
 const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/shortcut_typing.js');
 const CATALOGUE = path.join(SHARED, 'ui/layout_analysis/_generated/hotstring_catalogue.js');
@@ -162,10 +163,10 @@ check(`${SLICE_CORPUS} slice round trip, every section`, () => {
 	const spec = JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.find(
 		(c) => c.id === SLICE_CORPUS
 	);
-	const text = T.sourceText(fs.readFileSync(path.join(ROOT, spec.file), 'utf8'), spec).slice(
-		0,
-		SLICE_CHARS
-	);
+	const text = T.sourceText(
+		fs.readFileSync(path.join(ROOT, repoPaths.expand(spec.file)), 'utf8'),
+		spec
+	).slice(0, SLICE_CHARS);
 	const reg = registry(
 		C.sections.map((s) => s.id),
 		[]
@@ -303,7 +304,7 @@ check('a built-in word list types every word to its text back', () => {
 		(c) => c.id === 'fr_subtitles_words'
 	);
 	const entries = T.parseWordList(
-		T.sourceText(fs.readFileSync(path.join(ROOT, spec.file), 'utf8'), spec)
+		T.sourceText(fs.readFileSync(path.join(ROOT, repoPaths.expand(spec.file)), 'utf8'), spec)
 	).slice(0, 3000);
 	const reg = registry(
 		C.sections.map((s) => s.id),

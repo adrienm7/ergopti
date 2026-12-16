@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Corpus Text Sources Test
  * DESCRIPTION:
- * Pins the Project Gutenberg and Wikisource texts of static/corpus/original and
+ * Pins the Project Gutenberg and Wikisource texts of the corpus original folder and
  * their importer, tools/build/import-corpus-texts.cjs: every register entry
  * sourced from a Project Gutenberg ebook page has a pinned source (or is one
  * of the recorded exceptions), each source traces to its register entry and a
@@ -22,9 +22,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const Import = require('../build/import-corpus-texts.cjs');
 
-const CORPUS = path.join(REPO_ROOT, 'static', 'corpus');
+const CORPUS = repoPaths.abs('corpus');
 const CORPORA = path.join(
 	REPO_ROOT,
 	'static',
@@ -45,7 +46,9 @@ let checks = 0;
 	const sources = JSON.parse(fs.readFileSync(path.join(CORPUS, 'text_sources.json'), 'utf8'));
 	const register = JSON.parse(fs.readFileSync(path.join(CORPUS, 'register.json'), 'utf8')).files;
 	const shipped = new Set(
-		JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.map((corpus) => corpus.file)
+		JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.map((corpus) =>
+			repoPaths.expand(corpus.file)
+		)
 	);
 	const outputs = new Set();
 	for (const source of sources.texts) {
@@ -61,7 +64,7 @@ let checks = 0;
 			`${source.output}: register URL`
 		);
 		assert.equal(entry.status, 'ship', `${source.output} ships`);
-		assert(shipped.has(`static/corpus/${source.output}`), `${source.output} is a corpus`);
+		assert(shipped.has(repoPaths.rel('corpus', source.output)), `${source.output} is a corpus`);
 		const text = fs.readFileSync(path.join(CORPUS, source.output), 'utf8');
 		assert(
 			!/Project Gutenberg|\*\*\* (?:START|END) OF/i.test(text),
@@ -94,7 +97,9 @@ let checks = 0;
 	const sources = JSON.parse(fs.readFileSync(path.join(CORPUS, 'text_sources.json'), 'utf8'));
 	const register = JSON.parse(fs.readFileSync(path.join(CORPUS, 'register.json'), 'utf8')).files;
 	const shipped = new Set(
-		JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.map((corpus) => corpus.file)
+		JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.map((corpus) =>
+			repoPaths.expand(corpus.file)
+		)
 	);
 	assert(sources.wikisource_texts.length >= 3, 'the Wikisource works are imported');
 	const gutenberg = new Set(sources.texts.map((source) => source.output));
@@ -109,7 +114,7 @@ let checks = 0;
 		assert(entry, `${source.output} has a register entry`);
 		assert.equal(Import.wikisourceRefusal(source, entry), '', `${source.output} may ship`);
 		assert.equal(entry.status, 'ship', `${source.output} ships`);
-		assert(shipped.has(`static/corpus/${source.output}`), `${source.output} is a corpus`);
+		assert(shipped.has(repoPaths.rel('corpus', source.output)), `${source.output} is a corpus`);
 		const text = fs.readFileSync(path.join(CORPUS, source.output));
 		assert.equal(
 			crypto.createHash('sha256').update(text).digest('hex'),

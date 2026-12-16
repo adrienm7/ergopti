@@ -1,5 +1,5 @@
 {
-	"_description": "Built-in corpora of the layout analysis: each names a text of static/corpus whose entry in static/corpus/register.json has status « ship »; its licence, attribution and source are read from that register (one source). The codegen (tools/codegen/codegen-layout-analysis-data-js.cjs) ships their n-gram tables, never the text, in _shared/ui/layout_analysis/_generated/corpus_<id>.js, with the licence in each file's header. « restore_dead_key_pairs » turns the two-character spellings the old KLA conversion wrote (^e, ¨i) back into the accented letter; it stays off for code, where ^ is an operator. « strip_sentence_numbers » removes the « number<TAB> » prefix of each line of a Leipzig sentence file. « format »: « text » (the default) counts the text; « word_frequencies » reads « word count » lines and counts each word with a space on either side, so its n-grams stay inside words and at word boundaries; « tsv » counts the column « tsv_text_column » (0-based) of each tab-separated line, one sentence per line. « count_table » reads a static/corpus/frequency count table (format ergopti-count-table, written by tools/build/import-count-tables.cjs from static/corpus/count_table_sources.json): a large corpus's character, bigram and trigram counts, without its text. « kind » says what sort of text it is; the Comparer's corpus picker groups by it: « literature » (books and essays), « encyclopedia », « news », « sentences » (everyday sentences), « words » (a word list or word frequencies) or « code » (source code, whose « language » is « code »).",
+	"_description": "Built-in corpora of the layout analysis: each names a text of the corpus folder whose entry in the corpus register (register.json) has status « ship »; its licence, attribution and source are read from that register (one source). The codegen (tools/codegen/codegen-layout-analysis-data-js.cjs) ships their n-gram tables, never the text, in _shared/ui/layout_analysis/_generated/corpus_<id>.js, with the licence in each file's header. « restore_dead_key_pairs » turns the two-character spellings the old KLA conversion wrote (^e, ¨i) back into the accented letter; it stays off for code, where ^ is an operator. « strip_sentence_numbers » removes the « number<TAB> » prefix of each line of a Leipzig sentence file. « format »: « text » (the default) counts the text; « word_frequencies » reads « word count » lines and counts each word with a space on either side, so its n-grams stay inside words and at word boundaries; « tsv » counts the column « tsv_text_column » (0-based) of each tab-separated line, one sentence per line. « count_table » reads a the corpus frequency folder count table (format ergopti-count-table, written by tools/build/import-count-tables.cjs from the corpus count_table_sources.json): a large corpus's character, bigram and trigram counts, without its text. « kind » says what sort of text it is; the Comparer's corpus picker groups by it: « literature » (books and essays), « encyclopedia », « news », « sentences » (everyday sentences), « words » (a word list or word frequencies) or « code » (source code, whose « language » is « code »).",
 	"schema_version": 1,
 	"corpora": [
 		{
@@ -7,7 +7,7 @@
 			"title": "L'ingénieux chevalier Don Quichotte de la Manche (Cervantes, trad. Charles Furne)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/don_quichotte.txt",
+			"file": "{corpus}/original/fr/don_quichotte.txt",
 			"restore_dead_key_pairs": true
 		},
 		{
@@ -15,7 +15,7 @@
 			"title": "Du côté de chez Swann (Marcel Proust, 1913)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/corpus_johnix_swann10.txt",
+			"file": "{corpus}/original/fr/corpus_johnix_swann10.txt",
 			"restore_dead_key_pairs": true
 		},
 		{
@@ -23,7 +23,7 @@
 			"title": "Don Quixote (Cervantes, translated by John Ormsby, 1885)",
 			"language": "en",
 			"kind": "literature",
-			"file": "static/corpus/original/en/don_quixote_ormsby.txt",
+			"file": "{corpus}/original/en/don_quixote_ormsby.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -31,7 +31,7 @@
 			"title": "Balzac, Baudelaire, Lautréamont, Maupassant, Nerval, Roussel",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/corpus_nemolivier.txt",
+			"file": "{corpus}/original/fr/corpus_nemolivier.txt",
 			"restore_dead_key_pairs": true
 		},
 		{
@@ -39,7 +39,7 @@
 			"title": "Autonomie, la liberté de pensée (J.-M. Smith, trad. collective)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/corpus_johnix_autonomy.txt",
+			"file": "{corpus}/original/fr/corpus_johnix_autonomy.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -47,7 +47,7 @@
 			"title": "Leipzig — French news 2023 (10,000 sentences)",
 			"language": "fr",
 			"kind": "news",
-			"file": "static/corpus/original/fr/leipzig_fra_news_2023_10K-sentences.txt",
+			"file": "{corpus}/original/fr/leipzig_fra_news_2023_10K-sentences.txt",
 			"restore_dead_key_pairs": false,
 			"strip_sentence_numbers": true
 		},
@@ -56,7 +56,7 @@
 			"title": "Leipzig — French Wikipedia 2021 (10,000 sentences)",
 			"language": "fr",
 			"kind": "encyclopedia",
-			"file": "static/corpus/original/fr/leipzig_fra_wikipedia_2021_10K-sentences.txt",
+			"file": "{corpus}/original/fr/leipzig_fra_wikipedia_2021_10K-sentences.txt",
 			"restore_dead_key_pairs": false,
 			"strip_sentence_numbers": true
 		},
@@ -65,7 +65,7 @@
 			"title": "Français — sous-titres (fréquences de mots)",
 			"language": "fr",
 			"kind": "words",
-			"file": "static/corpus/frequency/opensubtitles_2018/fr_50k.txt",
+			"file": "{corpus}/frequency/opensubtitles_2018/fr_50k.txt",
 			"format": "word_frequencies",
 			"restore_dead_key_pairs": false
 		},
@@ -74,7 +74,7 @@
 			"title": "English — subtitles (word frequencies)",
 			"language": "en",
 			"kind": "words",
-			"file": "static/corpus/frequency/opensubtitles_2018/en_50k.txt",
+			"file": "{corpus}/frequency/opensubtitles_2018/en_50k.txt",
 			"format": "word_frequencies",
 			"restore_dead_key_pairs": false
 		},
@@ -83,7 +83,7 @@
 			"title": "Deutsch — Untertitel (Worthäufigkeiten)",
 			"language": "de",
 			"kind": "words",
-			"file": "static/corpus/frequency/opensubtitles_2018/de_50k.txt",
+			"file": "{corpus}/frequency/opensubtitles_2018/de_50k.txt",
 			"format": "word_frequencies",
 			"restore_dead_key_pairs": false
 		},
@@ -92,7 +92,7 @@
 			"title": "Español — subtítulos (frecuencias de palabras)",
 			"language": "es",
 			"kind": "words",
-			"file": "static/corpus/frequency/opensubtitles_2018/es_50k.txt",
+			"file": "{corpus}/frequency/opensubtitles_2018/es_50k.txt",
 			"format": "word_frequencies",
 			"restore_dead_key_pairs": false
 		},
@@ -101,7 +101,7 @@
 			"title": "Italiano — sottotitoli (frequenze di parole)",
 			"language": "it",
 			"kind": "words",
-			"file": "static/corpus/frequency/opensubtitles_2018/it_50k.txt",
+			"file": "{corpus}/frequency/opensubtitles_2018/it_50k.txt",
 			"format": "word_frequencies",
 			"restore_dead_key_pairs": false
 		},
@@ -110,7 +110,7 @@
 			"title": "JavaScript (lodash)",
 			"language": "code",
 			"kind": "code",
-			"file": "static/corpus/original/code/lodash_4.17.21.js.txt",
+			"file": "{corpus}/original/code/lodash_4.17.21.js.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -118,7 +118,7 @@
 			"title": "Python (rich)",
 			"language": "code",
 			"kind": "code",
-			"file": "static/corpus/original/code/rich_13.7.1.py.txt",
+			"file": "{corpus}/original/code/rich_13.7.1.py.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -126,7 +126,7 @@
 			"title": "Rust (ripgrep)",
 			"language": "code",
 			"kind": "code",
-			"file": "static/corpus/original/code/ripgrep_14.1.0.rs.txt",
+			"file": "{corpus}/original/code/ripgrep_14.1.0.rs.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -134,7 +134,7 @@
 			"title": "Les Misérables, tome I (Victor Hugo)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/hugo_les_miserables_1.txt",
+			"file": "{corpus}/original/fr/hugo_les_miserables_1.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -142,7 +142,7 @@
 			"title": "Germinal (Émile Zola)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/zola_germinal.txt",
+			"file": "{corpus}/original/fr/zola_germinal.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -150,7 +150,7 @@
 			"title": "Effi Briest (Theodor Fontane)",
 			"language": "de",
 			"kind": "literature",
-			"file": "static/corpus/original/de/fontane_effi_briest.txt",
+			"file": "{corpus}/original/de/fontane_effi_briest.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -158,7 +158,7 @@
 			"title": "Die Verwandlung (Franz Kafka)",
 			"language": "de",
 			"kind": "literature",
-			"file": "static/corpus/original/de/kafka_die_verwandlung.txt",
+			"file": "{corpus}/original/de/kafka_die_verwandlung.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -166,7 +166,7 @@
 			"title": "Don Quijote de la Mancha (Miguel de Cervantes)",
 			"language": "es",
 			"kind": "literature",
-			"file": "static/corpus/original/es/cervantes_don_quijote.txt",
+			"file": "{corpus}/original/es/cervantes_don_quijote.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -174,7 +174,7 @@
 			"title": "Marianela (Benito Pérez Galdós)",
 			"language": "es",
 			"kind": "literature",
-			"file": "static/corpus/original/es/galdos_marianela.txt",
+			"file": "{corpus}/original/es/galdos_marianela.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -182,7 +182,7 @@
 			"title": "Le avventure di Pinocchio (Carlo Collodi)",
 			"language": "it",
 			"kind": "literature",
-			"file": "static/corpus/original/it/collodi_pinocchio.txt",
+			"file": "{corpus}/original/it/collodi_pinocchio.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -190,7 +190,7 @@
 			"title": "Ricordi d'infanzia e di scuola (Edmondo De Amicis)",
 			"language": "it",
 			"kind": "literature",
-			"file": "static/corpus/original/it/de_amicis_ricordi_d_infanzia.txt",
+			"file": "{corpus}/original/it/de_amicis_ricordi_d_infanzia.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -198,7 +198,7 @@
 			"title": "Le Tour du monde en quatre-vingts jours (Jules Verne)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/verne_tour_du_monde.txt",
+			"file": "{corpus}/original/fr/verne_tour_du_monde.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -206,7 +206,7 @@
 			"title": "Madame Bovary (Gustave Flaubert)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/flaubert_madame_bovary.txt",
+			"file": "{corpus}/original/fr/flaubert_madame_bovary.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -214,7 +214,7 @@
 			"title": "Maria Chapdelaine (Louis Hémon)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/hemon_maria_chapdelaine.txt",
+			"file": "{corpus}/original/fr/hemon_maria_chapdelaine.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -222,7 +222,7 @@
 			"title": "Poil de Carotte (Jules Renard)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/renard_poil_de_carotte.txt",
+			"file": "{corpus}/original/fr/renard_poil_de_carotte.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -230,7 +230,7 @@
 			"title": "Bubu de Montparnasse (Charles-Louis Philippe)",
 			"language": "fr",
 			"kind": "literature",
-			"file": "static/corpus/original/fr/philippe_bubu_de_montparnasse.txt",
+			"file": "{corpus}/original/fr/philippe_bubu_de_montparnasse.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -238,7 +238,7 @@
 			"title": "Pride and Prejudice (Jane Austen)",
 			"language": "en",
 			"kind": "literature",
-			"file": "static/corpus/original/en/austen_pride_and_prejudice.txt",
+			"file": "{corpus}/original/en/austen_pride_and_prejudice.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -246,7 +246,7 @@
 			"title": "Alice's Adventures in Wonderland (Lewis Carroll)",
 			"language": "en",
 			"kind": "literature",
-			"file": "static/corpus/original/en/carroll_alice_in_wonderland.txt",
+			"file": "{corpus}/original/en/carroll_alice_in_wonderland.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -254,7 +254,7 @@
 			"title": "The Adventures of Sherlock Holmes (Arthur Conan Doyle)",
 			"language": "en",
 			"kind": "literature",
-			"file": "static/corpus/original/en/doyle_adventures_of_sherlock_holmes.txt",
+			"file": "{corpus}/original/en/doyle_adventures_of_sherlock_holmes.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -262,7 +262,7 @@
 			"title": "Tatoeba — phrases du quotidien en français",
 			"language": "fr",
 			"kind": "sentences",
-			"file": "static/corpus/original/fr/tatoeba_fra_30k.tsv",
+			"file": "{corpus}/original/fr/tatoeba_fra_30k.tsv",
 			"restore_dead_key_pairs": false,
 			"format": "tsv",
 			"tsv_text_column": 1
@@ -272,7 +272,7 @@
 			"title": "Tatoeba — everyday English sentences",
 			"language": "en",
 			"kind": "sentences",
-			"file": "static/corpus/original/en/tatoeba_eng_30k.tsv",
+			"file": "{corpus}/original/en/tatoeba_eng_30k.tsv",
 			"restore_dead_key_pairs": false,
 			"format": "tsv",
 			"tsv_text_column": 1
@@ -282,7 +282,7 @@
 			"title": "Wikipédia — 20 articles",
 			"language": "fr",
 			"kind": "encyclopedia",
-			"file": "static/corpus/original/fr/wikipedia_fr_20_articles.txt",
+			"file": "{corpus}/original/fr/wikipedia_fr_20_articles.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -290,7 +290,7 @@
 			"title": "Wikipedia — 20 articles",
 			"language": "en",
 			"kind": "encyclopedia",
-			"file": "static/corpus/original/en/wikipedia_en_20_articles.txt",
+			"file": "{corpus}/original/en/wikipedia_en_20_articles.txt",
 			"restore_dead_key_pairs": false
 		},
 		{
@@ -298,7 +298,7 @@
 			"title": "Wikipedia — 1,000,000 sentences (counts)",
 			"language": "fr",
 			"kind": "encyclopedia",
-			"file": "static/corpus/frequency/leipzig/fr_wikipedia_2021_1M.json",
+			"file": "{corpus}/frequency/leipzig/fr_wikipedia_2021_1M.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.fr_wikipedia_1m"
 		},
@@ -307,7 +307,7 @@
 			"title": "News — 1,000,000 sentences (counts)",
 			"language": "fr",
 			"kind": "news",
-			"file": "static/corpus/frequency/leipzig/fr_news_2024_1M.json",
+			"file": "{corpus}/frequency/leipzig/fr_news_2024_1M.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.fr_news_1m"
 		},
@@ -316,7 +316,7 @@
 			"title": "Lexique 4.10 — word forms (counts)",
 			"language": "fr",
 			"kind": "words",
-			"file": "static/corpus/frequency/lexique/fr_lexique_4_10.json",
+			"file": "{corpus}/frequency/lexique/fr_lexique_4_10.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.fr_lexique_words"
 		},
@@ -325,7 +325,7 @@
 			"title": "Wikipedia — 1,000,000 sentences (counts)",
 			"language": "en",
 			"kind": "encyclopedia",
-			"file": "static/corpus/frequency/leipzig/en_wikipedia_2016_1M.json",
+			"file": "{corpus}/frequency/leipzig/en_wikipedia_2016_1M.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.en_wikipedia_1m"
 		},
@@ -335,7 +335,7 @@
 			"title_key": "layout_analysis.corpus.name.de_wikipedia_1m",
 			"language": "de",
 			"kind": "encyclopedia",
-			"file": "static/corpus/frequency/leipzig/de_wikipedia_2021_1M.json",
+			"file": "{corpus}/frequency/leipzig/de_wikipedia_2021_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -344,7 +344,7 @@
 			"title_key": "layout_analysis.corpus.name.es_wikipedia_1m",
 			"language": "es",
 			"kind": "encyclopedia",
-			"file": "static/corpus/frequency/leipzig/es_wikipedia_2021_1M.json",
+			"file": "{corpus}/frequency/leipzig/es_wikipedia_2021_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -353,7 +353,7 @@
 			"title_key": "layout_analysis.corpus.name.it_wikipedia_1m",
 			"language": "it",
 			"kind": "encyclopedia",
-			"file": "static/corpus/frequency/leipzig/it_wikipedia_2021_1M.json",
+			"file": "{corpus}/frequency/leipzig/it_wikipedia_2021_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -362,7 +362,7 @@
 			"title_key": "layout_analysis.corpus.name.pt_wikipedia_1m",
 			"language": "pt",
 			"kind": "encyclopedia",
-			"file": "static/corpus/frequency/leipzig/pt_wikipedia_2021_1M.json",
+			"file": "{corpus}/frequency/leipzig/pt_wikipedia_2021_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -371,7 +371,7 @@
 			"title_key": "layout_analysis.corpus.name.nl_wikipedia_1m",
 			"language": "nl",
 			"kind": "encyclopedia",
-			"file": "static/corpus/frequency/leipzig/nl_wikipedia_2021_1M.json",
+			"file": "{corpus}/frequency/leipzig/nl_wikipedia_2021_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -380,7 +380,7 @@
 			"title_key": "layout_analysis.corpus.name.de_news_1m",
 			"language": "de",
 			"kind": "news",
-			"file": "static/corpus/frequency/leipzig/de_news_2024_1M.json",
+			"file": "{corpus}/frequency/leipzig/de_news_2024_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -389,7 +389,7 @@
 			"title_key": "layout_analysis.corpus.name.es_news_1m",
 			"language": "es",
 			"kind": "news",
-			"file": "static/corpus/frequency/leipzig/es_news_2024_1M.json",
+			"file": "{corpus}/frequency/leipzig/es_news_2024_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -398,7 +398,7 @@
 			"title_key": "layout_analysis.corpus.name.it_news_1m",
 			"language": "it",
 			"kind": "news",
-			"file": "static/corpus/frequency/leipzig/it_news_2024_1M.json",
+			"file": "{corpus}/frequency/leipzig/it_news_2024_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -407,7 +407,7 @@
 			"title_key": "layout_analysis.corpus.name.en_news_1m",
 			"language": "en",
 			"kind": "news",
-			"file": "static/corpus/frequency/leipzig/en_news_2024_1M.json",
+			"file": "{corpus}/frequency/leipzig/en_news_2024_1M.json",
 			"format": "count_table"
 		},
 		{
@@ -415,7 +415,7 @@
 			"title": "Google Books 1950-2019 — French words (counts)",
 			"language": "fr",
 			"kind": "words",
-			"file": "static/corpus/frequency/google_books/fr_1grams_2020.json",
+			"file": "{corpus}/frequency/google_books/fr_1grams_2020.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.fr_books_words"
 		},
@@ -424,7 +424,7 @@
 			"title": "Google Books 1950-2019 — English words (counts)",
 			"language": "en",
 			"kind": "words",
-			"file": "static/corpus/frequency/google_books/en_1grams_2020.json",
+			"file": "{corpus}/frequency/google_books/en_1grams_2020.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.en_books_words"
 		},
@@ -433,7 +433,7 @@
 			"title": "Google Books 1950-2019 — German words (counts)",
 			"language": "de",
 			"kind": "words",
-			"file": "static/corpus/frequency/google_books/de_1grams_2020.json",
+			"file": "{corpus}/frequency/google_books/de_1grams_2020.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.de_books_words"
 		},
@@ -442,7 +442,7 @@
 			"title": "Google Books 1950-2019 — Spanish words (counts)",
 			"language": "es",
 			"kind": "words",
-			"file": "static/corpus/frequency/google_books/es_1grams_2020.json",
+			"file": "{corpus}/frequency/google_books/es_1grams_2020.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.es_books_words"
 		},
@@ -451,7 +451,7 @@
 			"title": "Google Books 1950-2019 — Italian words (counts)",
 			"language": "it",
 			"kind": "words",
-			"file": "static/corpus/frequency/google_books/it_1grams_2020.json",
+			"file": "{corpus}/frequency/google_books/it_1grams_2020.json",
 			"format": "count_table",
 			"title_key": "layout_analysis.corpus.name.it_books_words"
 		},
@@ -461,7 +461,7 @@
 			"title_key": "layout_analysis.corpus.name.fr_tatoeba_all",
 			"language": "fr",
 			"kind": "sentences",
-			"file": "static/corpus/frequency/tatoeba/fr_sentences_2026_11_21.json",
+			"file": "{corpus}/frequency/tatoeba/fr_sentences_2026_11_21.json",
 			"format": "count_table"
 		},
 		{
@@ -470,7 +470,7 @@
 			"title_key": "layout_analysis.corpus.name.en_tatoeba_all",
 			"language": "en",
 			"kind": "sentences",
-			"file": "static/corpus/frequency/tatoeba/en_sentences_2026_11_21.json",
+			"file": "{corpus}/frequency/tatoeba/en_sentences_2026_11_21.json",
 			"format": "count_table"
 		},
 		{
@@ -479,7 +479,7 @@
 			"title_key": "layout_analysis.corpus.name.de_tatoeba_all",
 			"language": "de",
 			"kind": "sentences",
-			"file": "static/corpus/frequency/tatoeba/de_sentences_2026_11_21.json",
+			"file": "{corpus}/frequency/tatoeba/de_sentences_2026_11_21.json",
 			"format": "count_table"
 		},
 		{
@@ -488,7 +488,7 @@
 			"title_key": "layout_analysis.corpus.name.es_tatoeba_all",
 			"language": "es",
 			"kind": "sentences",
-			"file": "static/corpus/frequency/tatoeba/es_sentences_2026_11_21.json",
+			"file": "{corpus}/frequency/tatoeba/es_sentences_2026_11_21.json",
 			"format": "count_table"
 		},
 		{
@@ -497,7 +497,7 @@
 			"title_key": "layout_analysis.corpus.name.it_tatoeba_all",
 			"language": "it",
 			"kind": "sentences",
-			"file": "static/corpus/frequency/tatoeba/it_sentences_2026_11_21.json",
+			"file": "{corpus}/frequency/tatoeba/it_sentences_2026_11_21.json",
 			"format": "count_table"
 		},
 		{
@@ -506,7 +506,7 @@
 			"title_key": "layout_analysis.corpus.name.en_norvig_words",
 			"language": "en",
 			"kind": "words",
-			"file": "static/corpus/frequency/norvig/en_count_1w.json",
+			"file": "{corpus}/frequency/norvig/en_count_1w.json",
 			"format": "count_table"
 		},
 		{
@@ -515,7 +515,7 @@
 			"title_key": "layout_analysis.corpus.name.en_taskmaster_chat",
 			"language": "en",
 			"kind": "sentences",
-			"file": "static/corpus/frequency/taskmaster/en_tm1_self_dialogs.json",
+			"file": "{corpus}/frequency/taskmaster/en_tm1_self_dialogs.json",
 			"format": "count_table"
 		},
 		{
@@ -524,7 +524,7 @@
 			"title_key": "layout_analysis.corpus.name.fr_88milsms_chat",
 			"language": "fr",
 			"kind": "sentences",
-			"file": "static/corpus/frequency/comere/fr_88milsms.json",
+			"file": "{corpus}/frequency/comere/fr_88milsms.json",
 			"format": "count_table"
 		}
 	]

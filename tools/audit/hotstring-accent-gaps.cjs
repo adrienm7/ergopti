@@ -7,7 +7,7 @@
  * Lists the frequent French words with â, ê, î, ô, û, ï, ë, ü, ÿ or œ that
  * the shipped neutral and French autocorrection rules leave uncorrected when
  * typed without the accent, from the OpenSubtitles 2018 frequency lists under
- * static/corpus/frequency. Each word is typed key by key through the engine of
+ * the corpus frequency folder. Each word is typed key by key through the engine of
  * packages/hotstrings-web with every rule of both files loaded, as the
  * catalogue regression test does. A word whose unaccented spelling is a French
  * or common English word too is listed as skipped, with the reason, and never
@@ -27,6 +27,7 @@ const { pathToFileURL } = require('node:url');
 const { parse } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const repoPaths = require('../lib/repo-paths.cjs');
 const CATALOGUE = path.join(
 	ROOT,
 	'static',
@@ -36,7 +37,7 @@ const CATALOGUE = path.join(
 	'data',
 	'catalogue'
 );
-const FREQUENCY = path.join(ROOT, 'static', 'corpus', 'frequency', 'opensubtitles_2018');
+const FREQUENCY = repoPaths.abs('corpus', 'frequency', 'opensubtitles_2018');
 const MATCHER = path.join(ROOT, 'packages', 'hotstrings-web', 'src', 'matcher.ts');
 const RULE_FILES = ['autocorrection.toml', path.join('french', 'autocorrection.toml')];
 

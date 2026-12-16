@@ -11,7 +11,9 @@
  *    and favicon at the root included, and nothing else is published;
  * 2. a folder moved with its map entry keeps the same URLs;
  * 3. two entries publishing one URL, an unknown id or an empty entry are
- *    refused, so a broken map fails the build instead of dropping pages.
+ *    refused, so a broken map fails the build instead of dropping pages;
+ * 4. publicUrl, which the generators use to name a served file's URL, agrees
+ *    with the published list and refuses a file the map does not serve.
  * ==============================================================================
  */
 
@@ -20,7 +22,7 @@
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
-const { publicFiles } = require('../build/build-site-static.cjs');
+const { publicFiles, publicUrl } = require('../build/build-site-static.cjs');
 
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
 const servedRoot = repoPaths.rel('site_static');
@@ -80,5 +82,11 @@ assert.throws(
 	/unknown path id/
 );
 assert.throws(() => publicFiles([], moved), /publishes no file/);
+
+// 4. publicUrl names the URL the list publishes, and nothing for an unserved file.
+for (const { url, source } of files.filter((f) => tracked.includes(f.source)).slice(0, 200))
+	assert.equal(publicUrl(source), url, `${source} is served at another URL`);
+assert.equal(publicUrl('zz/public/CNAME', moved), 'CNAME');
+assert.throws(() => publicUrl('zz_unserved/x.txt'), /not published by the public map/);
 
 console.log(`site public map: ok (${urls.length} URLs)`);

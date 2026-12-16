@@ -117,6 +117,7 @@ const path = require('path');
 const vm = require('vm');
 const { spawnSync } = require('child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { relativeSpeed, tableWalk } = require('./lib/table-walk-speed.cjs');
 const { reportMeasured } = require('./lib/bound-measurements.cjs');
 
@@ -134,14 +135,7 @@ const DON_QUICHOTTE_PATH = shared(
 );
 const UPDATE_GOLDEN = process.argv.includes('--update-golden');
 const REGISTRY_INDEX = path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'index.json');
-const SPEED_CORPUS = path.join(
-	REPO_ROOT,
-	'static',
-	'corpus',
-	'original',
-	'fr',
-	'corpus_nemolivier.txt'
-);
+const SPEED_CORPUS = repoPaths.abs('corpus', 'original', 'fr', 'corpus_nemolivier.txt');
 
 // Floors: an empty library or vector file must not read as a pass.
 const MIN_VECTORS = 20;

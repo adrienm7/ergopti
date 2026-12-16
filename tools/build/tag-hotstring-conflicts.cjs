@@ -42,7 +42,9 @@ const path = require('path');
 const { parse } = require('smol-toml');
 const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
 const CATALOGUE = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const REGISTRY = path.join(ROOT, 'static', 'layouts', 'registry');
@@ -85,7 +87,8 @@ function fold(text) {
  * @returns {{words: Set<string>, sorted: string[], reversed: string[], joined: string}} Lookups.
  */
 function readWordList(source) {
-	const bytes = fs.readFileSync(path.join(ROOT, source.path));
+	// A list names its file as a template of the paths manifest ({corpus}/...).
+	const bytes = fs.readFileSync(path.join(ROOT, repoPaths.expand(source.path)));
 	const digest = crypto.createHash('sha256').update(bytes).digest('hex');
 	if (digest !== source.sha256) {
 		throw new Error(`${source.path}: SHA-256 ${digest} differs from sources.json`);

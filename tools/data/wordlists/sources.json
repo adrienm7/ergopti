@@ -14,47 +14,47 @@
 		},
 		{
 			"language": "de",
-			"path": "static/corpus/frequency/opensubtitles_2018/de_50k.txt",
+			"path": "{corpus}/frequency/opensubtitles_2018/de_50k.txt",
 			"format": "counted",
 			"title": "German word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/de/de_50k.txt",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
 			"sha256": "d9e50546fd7e8b6fe6542a2b33c51d1331092b2a3916ec09f80d97856068705b",
-			"note": "Already shipped as a corpus (static/corpus/register.json)."
+			"note": "Already shipped as a corpus (the corpus register (register.json))."
 		},
 		{
 			"language": "es",
-			"path": "static/corpus/frequency/opensubtitles_2018/es_50k.txt",
+			"path": "{corpus}/frequency/opensubtitles_2018/es_50k.txt",
 			"format": "counted",
 			"title": "Spanish word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
 			"sha256": "dcff3ad4316192f4dc4ff7d26e637c6ff314ef1ca0f3f720c5649018a71056c0",
-			"note": "Already shipped as a corpus (static/corpus/register.json)."
+			"note": "Already shipped as a corpus (the corpus register (register.json))."
 		},
 		{
 			"language": "fr",
-			"path": "static/corpus/frequency/opensubtitles_2018/fr_50k.txt",
+			"path": "{corpus}/frequency/opensubtitles_2018/fr_50k.txt",
 			"format": "counted",
 			"title": "French word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/fr/fr_50k.txt",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
 			"sha256": "f81f7c570b6433764da99aa30f4dfb08d81c5926301377b709af23a13b1f9596",
-			"note": "Already shipped as a corpus (static/corpus/register.json). Never applied to the French pack itself, which is written for French."
+			"note": "Already shipped as a corpus (the corpus register (register.json)). Never applied to the French pack itself, which is written for French."
 		},
 		{
 			"language": "it",
-			"path": "static/corpus/frequency/opensubtitles_2018/it_50k.txt",
+			"path": "{corpus}/frequency/opensubtitles_2018/it_50k.txt",
 			"format": "counted",
 			"title": "Italian word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/it/it_50k.txt",
 			"licence": "CC BY-SA 4.0",
 			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
 			"sha256": "bb96cdcb56d28342c1e909db6b2525448b7767136b7e86a2ccc649a1be66fc19",
-			"note": "Already shipped as a corpus (static/corpus/register.json)."
+			"note": "Already shipped as a corpus (the corpus register (register.json))."
 		}
 	]
 }

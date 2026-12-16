@@ -122,8 +122,8 @@ static/ergopti_plus/windows/lib/hotstrings/hotstrings_generated.ahk
 # by tools/dev/{sync-private-ahk,watch-ahk}.js; never tracked.
 static/ergopti_plus/windows/.local_ahk_path
 
-# Corpus working copy produced by build scripts
-static/corpus/modifie/
+# Corpus working copy conversion_corpus.py writes beside itself
+modifie/
 
 # Test files
 test_results.txt

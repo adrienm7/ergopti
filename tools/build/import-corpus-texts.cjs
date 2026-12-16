@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Corpus Text Import
  * DESCRIPTION:
- * Writes the Project Gutenberg and Wikisource texts of static/corpus/original
- * from the pinned sources of static/corpus/text_sources.json: an ebook between
+ * Writes the Project Gutenberg and Wikisource texts of the corpus original folder
+ * from the pinned sources of the corpus text_sources.json: an ebook between
  * its START and END markers, without the Project Gutenberg header, licence
  * footer or name; a Wikisource work as the paragraphs of its listed page
  * revisions. The layout analysis codegen counts them like any built-in text.
@@ -20,7 +20,7 @@
  *    included: line ends become LF, blank lines around the text and a closing
  *    « End of (the) Project Gutenberg… » line go, trailing spaces go, and the
  *    indentation of each line is kept.
- * 3. The register (static/corpus/register.json) owns licences: a text is
+ * 3. The register (the corpus register.json) owns licences: a text is
  *    written only for an ebook or work the register already lists by its
  *    page URL.
  * 4. Wikisource works (wikisource_texts) are read page revision by page
@@ -51,9 +51,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
 
-const CORPUS_DIR = path.join(REPO_ROOT, 'static', 'corpus');
+const CORPUS_DIR = repoPaths.abs('corpus');
+const REGISTER_REL = repoPaths.rel('corpus', 'register.json');
 const SOURCES_PATH = path.join(CORPUS_DIR, 'text_sources.json');
 const REGISTER_PATH = path.join(CORPUS_DIR, 'register.json');
 const START_MARKER = '*** START OF';
@@ -232,12 +234,12 @@ const pageCitation = (page) => `${page.title} (revision ${page.revid})`;
  * Why a Wikisource work may not ship, or '' when it may: the maintainer's rule
  * of feature 6, checked on its text_sources.json entry and register entry.
  * @param {object} source - Its wikisource_texts entry.
- * @param {object|undefined} entry - Its static/corpus/register.json entry.
+ * @param {object|undefined} entry - Its corpus register.json entry.
  * @returns {string} The first refusal, or ''.
  */
 function wikisourceRefusal(source, entry) {
 	if (!entry || entry.url !== workPage(source.work))
-		return `static/corpus/register.json must list it with url ${workPage(source.work)}`;
+		return `${REGISTER_REL} must list it with url ${workPage(source.work)}`;
 	if (entry.licence !== WIKISOURCE_LICENCE) return `its licence must be ${WIKISOURCE_LICENCE}`;
 	if (!String(entry.attribution || '').includes(WIKISOURCE_CREDIT))
 		return `its attribution must credit « ${WIKISOURCE_CREDIT} »`;
@@ -297,7 +299,7 @@ function main() {
 			const entry = register[source.output];
 			if (!entry || entry.url !== ebookPage(source.gutenberg_id))
 				fail(
-					`${source.output}: static/corpus/register.json must list it with url ${ebookPage(source.gutenberg_id)}`
+					`${source.output}: ${REGISTER_REL} must list it with url ${ebookPage(source.gutenberg_id)}`
 				);
 			const text = gutenbergText(ebookOf(source, archiveDir, scratch));
 			const target = path.join(CORPUS_DIR, source.output);

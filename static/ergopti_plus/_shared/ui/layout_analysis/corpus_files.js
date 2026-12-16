@@ -335,7 +335,7 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		return tables;
 	}
 
-	// From this folder to the site's root, where static/corpus is served.
+	// From this folder to the site's root, where the corpus texts are served.
 	const SITE_ROOT = '../../../../';
 
 	/**

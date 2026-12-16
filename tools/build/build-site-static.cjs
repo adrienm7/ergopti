@@ -80,6 +80,25 @@ function publicFiles(tracked, manifest = repoPaths.manifest) {
 		.sort((a, b) => (a.url < b.url ? -1 : 1));
 }
 
+/**
+ * The URL path the site serves a repository file at, through the public map.
+ * @param {string} file Repository-relative POSIX path.
+ * @param {object} [manifest] A paths manifest (defaults to the committed one).
+ * @returns {string} URL path without a leading slash.
+ * @throws {Error} When no public entry publishes the file.
+ */
+function publicUrl(file, manifest = repoPaths.manifest) {
+	const ids = repoPaths.resolveIds(manifest);
+	for (const entry of manifest.public) {
+		const from = ids[entry.from];
+		if (!file.startsWith(`${from}/`)) continue;
+		const inner = file.slice(from.length + 1);
+		if ((entry.exclude || []).map(globToRegExp).some((re) => re.test(inner))) continue;
+		return (entry.url ? entry.url.replace(/\/?$/, '/') : '') + inner;
+	}
+	throw new Error(`public: ${file} is not published by the public map.`);
+}
+
 function main() {
 	const root = repoPaths.REPO_ROOT;
 	const tracked = gitPaths(root, ['ls-files', '-z']);
@@ -98,4 +117,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { OUTPUT_REL, publicFiles };
+module.exports = { OUTPUT_REL, publicFiles, publicUrl };

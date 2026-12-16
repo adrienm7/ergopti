@@ -12,7 +12,7 @@
  *   - _shared/layouts/data/analysis/layout_library.json (alphabetic blocks
  *     and whole layouts);
  *   - _shared/layouts/data/analysis/sources.json (the « i » references);
- *   - _shared/layouts/data/analysis/corpora.json and static/corpus/register.json
+ *   - _shared/layouts/data/analysis/corpora.json and the corpus register.json
  *     (the built-in corpora and the licence of every corpus text);
  *   - _shared/layouts/data/analysis/analyser_models.json (the constants of the
  *     scorers that reproduce other analysers, analyser_scores.js);
@@ -42,6 +42,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { publicUrl } = require('../build/build-site-static.cjs');
 const KeyboardForms = require('../lib/keyboard-forms.cjs');
 const { loadComposer, REGISTRY_DIR } = require('../lib/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
@@ -51,12 +53,13 @@ const MODEL_PATH = shared('layouts', 'data', 'analysis', 'analysis_model.json');
 const WEIGHTS_PATH = shared('layouts', 'data', 'analysis', 'score_weights.json');
 const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json');
 const CORPORA_PATH = shared('layouts', 'data', 'analysis', 'corpora.json');
-// The licence register of every text under static/corpus/original.
-const CORPUS_DIR = path.join(REPO_ROOT, 'static', 'corpus');
+// The licence register of every text of the corpus folder (manifest/paths.json corpus).
+const CORPUS_DIR = repoPaths.abs('corpus');
+const CORPUS_REGISTER_REL = repoPaths.rel('corpus', 'register.json');
 const CORPUS_REGISTER_PATH = path.join(CORPUS_DIR, 'register.json');
 const SHIP_STATUS = 'ship';
 const REGISTER_STATUSES = ['ship', 'hold', 'refused'];
-// The folders of static/corpus the register covers: texts, and word frequency lists.
+// The folders of the corpus the register covers: texts, and word frequency lists.
 const CORPUS_FOLDERS = ['original', 'frequency'];
 const CORPUS_FORMATS = ['text', 'word_frequencies', 'tsv', 'count_table'];
 // What sort of text a corpus is (corpora.json kind): the Comparer's corpus
@@ -66,7 +69,7 @@ const CORPUS_KINDS = ['literature', 'encyclopedia', 'news', 'sentences', 'words'
 const CODE_LANGUAGE = 'code';
 // How a count table was counted: as running text, or by the word-list rule.
 const COUNTED_AS = ['text', 'word_list'];
-// The count-table file (static/corpus/frequency/<source>/<id>.json) a large corpus
+// The count-table file (frequency/<source>/<id>.json of the corpus) a large corpus
 // ships instead of its text: tools/build/import-count-tables.cjs writes it.
 const COUNT_TABLE_FORMAT = 'ergopti-count-table';
 // Version 2 adds the word table (words): its most frequent words.
@@ -137,7 +140,7 @@ const SOURCES = [
 	'layouts/data/analysis/layout_credits.json',
 	'layouts/data/analysis/sources.json',
 	'layouts/data/analysis/board_geometries.json',
-	'static/corpus/register.json',
+	CORPUS_REGISTER_REL,
 	'layouts/data/analysis/analyser_models.json',
 	'layouts/data/analysis/keycraft_reference.json',
 	'ui/layout_analysis/analyser_scores.js (textTables, referenceTables)',
@@ -674,16 +677,15 @@ function corpusRegister() {
 	for (const file of onDisk)
 		if (!register[file])
 			throw new Error(
-				`static/corpus/register.json: no entry for ${file} (record its source and licence)`
+				`${CORPUS_REGISTER_REL}: no entry for ${file} (record its source and licence)`
 			);
 	for (const [file, entry] of Object.entries(register)) {
-		if (!onDisk.includes(file))
-			throw new Error(`static/corpus/register.json: ${file} does not exist`);
+		if (!onDisk.includes(file)) throw new Error(`${CORPUS_REGISTER_REL}: ${file} does not exist`);
 		if (!REGISTER_STATUSES.includes(entry.status))
-			throw new Error(`static/corpus/register.json: ${file} has status ${entry.status}`);
+			throw new Error(`${CORPUS_REGISTER_REL}: ${file} has status ${entry.status}`);
 		if (entry.status === SHIP_STATUS && (!entry.licence || !entry.attribution || !entry.source))
 			throw new Error(
-				`static/corpus/register.json: ${file} ships without licence, attribution or source`
+				`${CORPUS_REGISTER_REL}: ${file} ships without licence, attribution or source`
 			);
 	}
 	return register;
@@ -858,7 +860,7 @@ function corpusText(corpus) {
 	if (!CORPUS_FORMATS.includes(format))
 		throw new Error(`corpora.json: ${corpus.id} has format ${format}`);
 	return loadShortcutTyping().sourceText(
-		fs.readFileSync(path.join(REPO_ROOT, corpus.file), 'utf8'),
+		fs.readFileSync(path.join(REPO_ROOT, repoPaths.expand(corpus.file)), 'utf8'),
 		corpus
 	);
 }
@@ -875,10 +877,12 @@ function buildCorpora(engine, scores) {
 	const catalogue = [];
 	const tables = {};
 	for (const corpus of manifest.corpora) {
-		const entry = register[path.posix.relative('static/corpus', corpus.file)];
+		// corpora.json names each file as a {corpus} template of the paths manifest.
+		const file = repoPaths.expand(corpus.file);
+		const entry = register[path.posix.relative(repoPaths.rel('corpus'), file)];
 		if (!entry || entry.status !== SHIP_STATUS)
 			throw new Error(
-				`corpora.json: ${corpus.id} is not cleared to ship in static/corpus/register.json`
+				`corpora.json: ${corpus.id} is not cleared to ship in ${CORPUS_REGISTER_REL}`
 			);
 		const text = corpusText(corpus);
 		const format = corpus.format || 'text';
@@ -972,10 +976,10 @@ function buildCorpora(engine, scores) {
 			...(format === 'text' || format === 'tsv' || format === 'word_frequencies'
 				? {
 						text: {
-							path: path.posix.relative('static', corpus.file),
+							path: publicUrl(file),
 							// The app downloads the text from the site and checks it
 							// against these (LAYOUT_ANALYSIS_HOST.loadCorpusText).
-							...fileDigest(path.join(REPO_ROOT, corpus.file)),
+							...fileDigest(path.join(REPO_ROOT, file)),
 							format,
 							restore_dead_key_pairs: corpus.restore_dead_key_pairs === true,
 							strip_sentence_numbers: corpus.strip_sentence_numbers === true,
@@ -1578,7 +1582,7 @@ function buildSource(data) {
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
 		...SOURCES.map(
-			(s) => `// Source: ${s.startsWith('..') || s.startsWith('static/') ? s : sharedRel(s)}`
+			(s) => `// Source: ${s.startsWith('..') || s === CORPUS_REGISTER_REL ? s : sharedRel(s)}`
 		),
 		'// Run: npm run codegen:layout-analysis-data:js',
 		'// ==========================================',

@@ -400,7 +400,7 @@ check(refusedLine, 'word list counts: a line without a count must be refused');
 		`corpus source: escaped keys read back unchanged: ${JSON.stringify(sandbox.scan_probe?.words)}`
 	);
 }
-// Each shipped corpus shows the licence and attribution static/corpus/register.json records.
+// Each shipped corpus shows the licence and attribution the corpus register.json records.
 for (const corpus of DATA.corpora)
 	check(
 		corpus.licence && corpus.attribution && corpus.source,

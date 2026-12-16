@@ -14,7 +14,7 @@
  * 1. A detector lists, in the markup of every Svelte file under src/, the
  *    French text runs that hold English words: words at least
  *    ENGLISH_RATIO times more frequent in English than in French subtitles
- *    (static/corpus/frequency/opensubtitles_2018, tracked in the repository),
+ *    (frequency/opensubtitles_2018 of the corpus, tracked in the repository),
  *    outside an element that declares a language. The technical terms,
  *    key names and proper names that WCAG 3.1.2 exempts are listed in
  *    ACCEPTED_TERMS, reviewed by hand. What is left is ratcheted per file and
@@ -44,11 +44,12 @@ const path = require('node:path');
 const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const repoPaths = require('../lib/repo-paths.cjs');
 const SRC = path.join(ROOT, 'src');
 // The app's showcase pages, wherever the manifest puts the site's routes.
 const SITE_ROUTES = require('#paths').abs('site.routes');
 const BASELINE_PATH = path.join(__dirname, 'site-foreign-passages-baseline.json');
-const FREQUENCIES = path.join(ROOT, 'static', 'corpus', 'frequency', 'opensubtitles_2018');
+const FREQUENCIES = repoPaths.abs('corpus', 'frequency', 'opensubtitles_2018');
 // A word is English when its share of English subtitles is this many times
 // its share of French ones, and it is common enough in English to judge.
 const ENGLISH_RATIO = 20;

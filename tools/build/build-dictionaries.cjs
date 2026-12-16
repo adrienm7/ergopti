@@ -39,7 +39,9 @@ const fs = require('fs');
 const path = require('path');
 const { parse } = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
 const DATA = path.join(SHARED, 'dictionary', 'data');
 const OUT_DIR = path.join(DATA, 'dictionaries');
@@ -400,13 +402,14 @@ function main(argv) {
 			}
 		} else if (source.language === 'en') {
 			for (const input of source.inputs) {
-				const digest = sha256(fs.readFileSync(path.join(ROOT, input.path)));
+				// An input names its file as a template of the paths manifest ({corpus}/...).
+				const digest = sha256(fs.readFileSync(path.join(ROOT, repoPaths.expand(input.path))));
 				if (digest !== input.sha256)
 					problems.push(`en: ${input.path} has SHA-256 ${digest}, pinned ${input.sha256}`);
 			}
 			words = englishWords(
-				path.join(ROOT, source.inputs[0].path),
-				path.join(ROOT, source.inputs[1].path),
+				path.join(ROOT, repoPaths.expand(source.inputs[0].path)),
+				path.join(ROOT, repoPaths.expand(source.inputs[1].path)),
 				charset
 			);
 		} else {
