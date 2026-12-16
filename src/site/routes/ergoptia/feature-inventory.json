@@ -2638,8 +2638,8 @@
 		},
 		"reason_key": "platform_reason.take_note_settings_are_windows",
 		"reason": {
-			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier de votre choix, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergopti (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
-			"en": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergopti’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead."
+			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier de votre choix, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergoptia (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
+			"en": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead."
 		}
 	},
 	{
@@ -2656,8 +2656,8 @@
 		},
 		"reason_key": "platform_reason.take_note_settings_are_windows",
 		"reason": {
-			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier de votre choix, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergopti (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
-			"en": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergopti’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead."
+			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier de votre choix, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergoptia (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
+			"en": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead."
 		}
 	},
 	{
@@ -3754,8 +3754,8 @@
 		},
 		"reason_key": "platform_reason.caps_word_gestures_stay_with_windows",
 		"reason": {
-			"fr": "Pas sous Windows : le système garde les gestes du pavé tactile pour lui et ne transmet aucun contact à Ergopti. Le défilement à deux doigts compte toujours comme un défilement.",
-			"en": "Not on Windows: the system keeps touchpad gestures to itself and passes no touch on to Ergopti. Two-finger scrolling still counts as scrolling."
+			"fr": "Pas sous Windows : le système garde les gestes du pavé tactile pour lui et ne transmet aucun contact à Ergoptia. Le défilement à deux doigts compte toujours comme un défilement.",
+			"en": "Not on Windows: the system keeps touchpad gestures to itself and passes no touch on to Ergoptia. Two-finger scrolling still counts as scrolling."
 		}
 	},
 	{
@@ -4012,8 +4012,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4030,8 +4030,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4048,8 +4048,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4066,8 +4066,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4084,8 +4084,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4102,8 +4102,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4120,8 +4120,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4138,8 +4138,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4156,8 +4156,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4174,8 +4174,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4192,8 +4192,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4210,8 +4210,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4228,8 +4228,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4246,8 +4246,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4264,8 +4264,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4282,8 +4282,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4300,8 +4300,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4318,8 +4318,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4336,8 +4336,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4354,8 +4354,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4372,8 +4372,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4390,8 +4390,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4408,8 +4408,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4426,8 +4426,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4444,8 +4444,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4462,8 +4462,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4480,8 +4480,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4498,8 +4498,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4516,8 +4516,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4534,8 +4534,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4552,8 +4552,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4570,8 +4570,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4588,8 +4588,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4606,8 +4606,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4624,8 +4624,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4642,8 +4642,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4660,8 +4660,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4738,8 +4738,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4756,8 +4756,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4774,8 +4774,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4792,8 +4792,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4870,8 +4870,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4888,8 +4888,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4906,8 +4906,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4924,8 +4924,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4942,8 +4942,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4960,8 +4960,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4978,8 +4978,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -4996,8 +4996,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5014,8 +5014,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5032,8 +5032,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5050,8 +5050,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5068,8 +5068,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5086,8 +5086,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5104,8 +5104,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5122,8 +5122,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5140,8 +5140,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5158,8 +5158,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5176,8 +5176,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5194,8 +5194,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5212,8 +5212,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5290,8 +5290,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5308,8 +5308,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5326,8 +5326,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5344,8 +5344,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5422,8 +5422,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5440,8 +5440,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5458,8 +5458,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5476,8 +5476,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5494,8 +5494,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5512,8 +5512,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5530,8 +5530,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5548,8 +5548,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5566,8 +5566,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5584,8 +5584,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5602,8 +5602,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5620,8 +5620,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5638,8 +5638,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5656,8 +5656,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5674,8 +5674,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5692,8 +5692,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5710,8 +5710,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5728,8 +5728,8 @@
 		},
 		"reason_key": "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 		"reason": {
-			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergopti. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
-			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergopti. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
+			"fr": "Pas sous Windows : les paramètres de Windows n’attribuent un raccourci qu’aux touchers à trois et quatre doigts et aux balayages dans les quatre directions droites, et ne transmettent aucune donnée tactile à Ergoptia. Il n’y a donc ni emplacement à deux ou cinq doigts, ni diagonale, ni emplacement de balayage horizontal.",
+			"en": "Not on Windows: Windows Settings lets you assign a shortcut only to three- and four-finger taps and to swipes in the four straight directions, and passes no touch data to Ergoptia. There are no two- or five-finger slots, diagonals or horizontal-swipe slots there."
 		}
 	},
 	{
@@ -5776,8 +5776,8 @@
 		},
 		"reason_key": "platform_reason.virtual_keyboard_is_karabiner",
 		"reason": {
-			"fr": "macOS uniquement : Karabiner-Elements, qu'Ergopti utilise sur macOS pour remapper les touches, a un clavier virtuel dont le type décide des codes de touche atteints par les deux touches propres au format ISO. Windows et Linux nomment ces touches par leur position et n'ont pas de clavier virtuel.",
-			"en": "macOS only: Karabiner-Elements, which Ergopti uses on macOS to remap keys, has a virtual keyboard whose type decides which keycodes the two ISO-only keys reach. Windows and Linux name these keys by position and have no virtual keyboard."
+			"fr": "macOS uniquement : Karabiner-Elements, qu'Ergoptia utilise sur macOS pour remapper les touches, a un clavier virtuel dont le type décide des codes de touche atteints par les deux touches propres au format ISO. Windows et Linux nomment ces touches par leur position et n'ont pas de clavier virtuel.",
+			"en": "macOS only: Karabiner-Elements, which Ergoptia uses on macOS to remap keys, has a virtual keyboard whose type decides which keycodes the two ISO-only keys reach. Windows and Linux name these keys by position and have no virtual keyboard."
 		}
 	},
 	{

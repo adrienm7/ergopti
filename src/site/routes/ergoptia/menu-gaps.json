@@ -389,8 +389,8 @@
 		"path": "debug_tests_menu.field_check_login_items",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Afficher ce qui lance Ergopti à l’ouverture de session",
-			"en": "Show what starts Ergopti at login"
+			"fr": "Afficher ce qui lance Ergoptia à l’ouverture de session",
+			"en": "Show what starts Ergoptia at login"
 		},
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
@@ -557,8 +557,8 @@
 		"path": "tap_hold_close_other_karabiner_rows.tap_hold_close_other_karabiner",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Fermer les autres Karabiner tant qu’Ergopti tourne (rouverts en pause ou à la fermeture)",
-			"en": "Close other Karabiner apps while Ergopti is running (restored when paused or quit)"
+			"fr": "Fermer les autres Karabiner tant qu’Ergoptia tourne (rouverts en pause ou à la fermeture)",
+			"en": "Close other Karabiner apps while Ergoptia is running (restored when paused or quit)"
 		},
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
@@ -576,8 +576,8 @@
 		"path": "tap_hold_vhid_update_rows.tap_hold_vhid_update",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Mettre à jour le pilote Karabiner pour Ergopti…",
-			"en": "Update the Karabiner driver for Ergopti…"
+			"fr": "Mettre à jour le pilote Karabiner pour Ergoptia…",
+			"en": "Update the Karabiner driver for Ergoptia…"
 		},
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
@@ -595,8 +595,8 @@
 		"path": "tap_hold_owned_install_rows.tap_hold_owned_install",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Réessayer l’installation du moteur de remappage d’Ergopti…",
-			"en": "Retry installing Ergopti’s remapping engine…"
+			"fr": "Réessayer l’installation du moteur de remappage d’Ergoptia…",
+			"en": "Retry installing Ergoptia’s remapping engine…"
 		},
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
@@ -779,12 +779,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "macOS only: Karabiner-Elements, which Ergopti uses on macOS to remap keys, has a virtual keyboard whose type decides which keycodes the two ISO-only keys reach. Windows and Linux name these keys by position and have no virtual keyboard.",
-				"fr": "macOS uniquement : Karabiner-Elements, qu'Ergopti utilise sur macOS pour remapper les touches, a un clavier virtuel dont le type décide des codes de touche atteints par les deux touches propres au format ISO. Windows et Linux nomment ces touches par leur position et n'ont pas de clavier virtuel."
+				"en": "macOS only: Karabiner-Elements, which Ergoptia uses on macOS to remap keys, has a virtual keyboard whose type decides which keycodes the two ISO-only keys reach. Windows and Linux name these keys by position and have no virtual keyboard.",
+				"fr": "macOS uniquement : Karabiner-Elements, qu'Ergoptia utilise sur macOS pour remapper les touches, a un clavier virtuel dont le type décide des codes de touche atteints par les deux touches propres au format ISO. Windows et Linux nomment ces touches par leur position et n'ont pas de clavier virtuel."
 			},
 			"linux": {
-				"en": "macOS only: Karabiner-Elements, which Ergopti uses on macOS to remap keys, has a virtual keyboard whose type decides which keycodes the two ISO-only keys reach. Windows and Linux name these keys by position and have no virtual keyboard.",
-				"fr": "macOS uniquement : Karabiner-Elements, qu'Ergopti utilise sur macOS pour remapper les touches, a un clavier virtuel dont le type décide des codes de touche atteints par les deux touches propres au format ISO. Windows et Linux nomment ces touches par leur position et n'ont pas de clavier virtuel."
+				"en": "macOS only: Karabiner-Elements, which Ergoptia uses on macOS to remap keys, has a virtual keyboard whose type decides which keycodes the two ISO-only keys reach. Windows and Linux name these keys by position and have no virtual keyboard.",
+				"fr": "macOS uniquement : Karabiner-Elements, qu'Ergoptia utilise sur macOS pour remapper les touches, a un clavier virtuel dont le type décide des codes de touche atteints par les deux touches propres au format ISO. Windows et Linux nomment ces touches par leur position et n'ont pas de clavier virtuel."
 			}
 		}
 	},
@@ -871,12 +871,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "macOS only: macOS can switch off the event taps through which Ergopti reads the keyboard, for instance when its Accessibility or Input Monitoring permission is withdrawn, and this row then says why the hotstrings stopped. Windows and Linux read the keyboard through the driver’s own hook or daemon, which has no such switch for this row to report.",
-				"fr": "macOS uniquement : macOS peut couper les interceptions d’événements par lesquelles Ergopti lit le clavier, par exemple quand son autorisation Accessibilité ou Surveillance de l’entrée est retirée ; cette ligne dit alors pourquoi les hotstrings sont à l’arrêt. Windows et Linux lisent le clavier par le hook ou le démon du pilote lui-même, qui n’a pas d’interrupteur de ce genre à signaler."
+				"en": "macOS only: macOS can switch off the event taps through which Ergoptia reads the keyboard, for instance when its Accessibility or Input Monitoring permission is withdrawn, and this row then says why the hotstrings stopped. Windows and Linux read the keyboard through the driver’s own hook or daemon, which has no such switch for this row to report.",
+				"fr": "macOS uniquement : macOS peut couper les interceptions d’événements par lesquelles Ergoptia lit le clavier, par exemple quand son autorisation Accessibilité ou Surveillance de l’entrée est retirée ; cette ligne dit alors pourquoi les hotstrings sont à l’arrêt. Windows et Linux lisent le clavier par le hook ou le démon du pilote lui-même, qui n’a pas d’interrupteur de ce genre à signaler."
 			},
 			"linux": {
-				"en": "macOS only: macOS can switch off the event taps through which Ergopti reads the keyboard, for instance when its Accessibility or Input Monitoring permission is withdrawn, and this row then says why the hotstrings stopped. Windows and Linux read the keyboard through the driver’s own hook or daemon, which has no such switch for this row to report.",
-				"fr": "macOS uniquement : macOS peut couper les interceptions d’événements par lesquelles Ergopti lit le clavier, par exemple quand son autorisation Accessibilité ou Surveillance de l’entrée est retirée ; cette ligne dit alors pourquoi les hotstrings sont à l’arrêt. Windows et Linux lisent le clavier par le hook ou le démon du pilote lui-même, qui n’a pas d’interrupteur de ce genre à signaler."
+				"en": "macOS only: macOS can switch off the event taps through which Ergoptia reads the keyboard, for instance when its Accessibility or Input Monitoring permission is withdrawn, and this row then says why the hotstrings stopped. Windows and Linux read the keyboard through the driver’s own hook or daemon, which has no such switch for this row to report.",
+				"fr": "macOS uniquement : macOS peut couper les interceptions d’événements par lesquelles Ergoptia lit le clavier, par exemple quand son autorisation Accessibilité ou Surveillance de l’entrée est retirée ; cette ligne dit alors pourquoi les hotstrings sont à l’arrêt. Windows et Linux lisent le clavier par le hook ou le démon du pilote lui-même, qui n’a pas d’interrupteur de ce genre à signaler."
 			}
 		}
 	},

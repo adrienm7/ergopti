@@ -67,7 +67,7 @@
 			"changelog": "الإصدارات",
 			"releases_page": "الإصدارات — GitHub",
 			"startup": "التشغيل عند تسجيل الدخول",
-			"uninstall": "إلغاء تثبيت Ergopti…"
+			"uninstall": "إلغاء تثبيت Ergoptia…"
 		},
 		"cs": {
 			"about_parent": "Verze / Aktualizace",
@@ -75,7 +75,7 @@
 			"changelog": "Verze",
 			"releases_page": "Verze — GitHub",
 			"startup": "Spustit při přihlášení",
-			"uninstall": "Odinstalovat Ergopti…"
+			"uninstall": "Odinstalovat Ergoptia…"
 		},
 		"da": {
 			"about_parent": "Versioner / Opdateringer",
@@ -83,7 +83,7 @@
 			"changelog": "Versioner",
 			"releases_page": "Versioner — GitHub",
 			"startup": "Start ved login",
-			"uninstall": "Afinstaller Ergopti…"
+			"uninstall": "Afinstaller Ergoptia…"
 		},
 		"de": {
 			"about_parent": "Versionen / Aktualisierungen",
@@ -91,7 +91,7 @@
 			"changelog": "Versionen",
 			"releases_page": "Versionen — GitHub",
 			"startup": "Bei der Anmeldung starten",
-			"uninstall": "Ergopti deinstallieren…"
+			"uninstall": "Ergoptia deinstallieren…"
 		},
 		"en": {
 			"about_parent": "Versions / Updates",
@@ -99,7 +99,7 @@
 			"changelog": "Releases",
 			"releases_page": "Releases — GitHub",
 			"startup": "Start at login",
-			"uninstall": "Uninstall Ergopti…"
+			"uninstall": "Uninstall Ergoptia…"
 		},
 		"es": {
 			"about_parent": "Versiones / Actualizaciones",
@@ -107,7 +107,7 @@
 			"changelog": "Versiones",
 			"releases_page": "Versiones — GitHub",
 			"startup": "Iniciar al abrir sesión",
-			"uninstall": "Desinstalar Ergopti…"
+			"uninstall": "Desinstalar Ergoptia…"
 		},
 		"fr": {
 			"about_parent": "Versions / Mises à jour",
@@ -115,7 +115,7 @@
 			"changelog": "Versions",
 			"releases_page": "Versions — GitHub",
 			"startup": "Démarrer à l’ouverture de session",
-			"uninstall": "Désinstaller Ergopti…"
+			"uninstall": "Désinstaller Ergoptia…"
 		},
 		"he": {
 			"about_parent": "גרסאות / עדכונים",
@@ -123,7 +123,7 @@
 			"changelog": "גרסאות",
 			"releases_page": "גרסאות — GitHub",
 			"startup": "הפעלה בעת הכניסה למערכת",
-			"uninstall": "הסרת Ergopti…"
+			"uninstall": "הסרת Ergoptia…"
 		},
 		"hi": {
 			"about_parent": "संस्करण / अपडेट",
@@ -131,7 +131,7 @@
 			"changelog": "रिलीज़",
 			"releases_page": "रिलीज़ — GitHub",
 			"startup": "लॉगिन पर शुरू करें",
-			"uninstall": "Ergopti अनइंस्टॉल करें…"
+			"uninstall": "Ergoptia अनइंस्टॉल करें…"
 		},
 		"it": {
 			"about_parent": "Versioni / Aggiornamenti",
@@ -139,7 +139,7 @@
 			"changelog": "Versioni",
 			"releases_page": "Versioni — GitHub",
 			"startup": "Avvia all’accesso",
-			"uninstall": "Disinstalla Ergopti…"
+			"uninstall": "Disinstalla Ergoptia…"
 		},
 		"ja": {
 			"about_parent": "バージョン / アップデート",
@@ -147,7 +147,7 @@
 			"changelog": "リリース",
 			"releases_page": "リリース — GitHub",
 			"startup": "ログイン時に起動",
-			"uninstall": "Ergopti をアンインストール…"
+			"uninstall": "Ergoptia をアンインストール…"
 		},
 		"ko": {
 			"about_parent": "버전 / 업데이트",
@@ -155,7 +155,7 @@
 			"changelog": "릴리스",
 			"releases_page": "릴리스 — GitHub",
 			"startup": "로그인 시 시작",
-			"uninstall": "Ergopti 제거…"
+			"uninstall": "Ergoptia 제거…"
 		},
 		"nl": {
 			"about_parent": "Versies / Updates",
@@ -163,7 +163,7 @@
 			"changelog": "Versies",
 			"releases_page": "Versies — GitHub",
 			"startup": "Starten bij aanmelden",
-			"uninstall": "Ergopti verwijderen…"
+			"uninstall": "Ergoptia verwijderen…"
 		},
 		"no": {
 			"about_parent": "Versjoner / Oppdateringer",
@@ -171,7 +171,7 @@
 			"changelog": "Versjoner",
 			"releases_page": "Versjoner — GitHub",
 			"startup": "Start ved innlogging",
-			"uninstall": "Avinstaller Ergopti…"
+			"uninstall": "Avinstaller Ergoptia…"
 		},
 		"pl": {
 			"about_parent": "Wersje / Aktualizacje",
@@ -179,7 +179,7 @@
 			"changelog": "Wersje",
 			"releases_page": "Wersje — GitHub",
 			"startup": "Uruchamiaj po zalogowaniu",
-			"uninstall": "Odinstaluj Ergopti…"
+			"uninstall": "Odinstaluj Ergoptia…"
 		},
 		"pt": {
 			"about_parent": "Versões / Atualizações",
@@ -187,7 +187,7 @@
 			"changelog": "Versões",
 			"releases_page": "Versões — GitHub",
 			"startup": "Iniciar ao entrar na sessão",
-			"uninstall": "Desinstalar Ergopti…"
+			"uninstall": "Desinstalar Ergoptia…"
 		},
 		"ru": {
 			"about_parent": "Версии / Обновления",
@@ -195,7 +195,7 @@
 			"changelog": "Версии",
 			"releases_page": "Версии — GitHub",
 			"startup": "Запускать при входе в систему",
-			"uninstall": "Удалить Ergopti…"
+			"uninstall": "Удалить Ergoptia…"
 		},
 		"sv": {
 			"about_parent": "Versioner / Uppdateringar",
@@ -203,7 +203,7 @@
 			"changelog": "Versioner",
 			"releases_page": "Versioner — GitHub",
 			"startup": "Starta vid inloggning",
-			"uninstall": "Avinstallera Ergopti…"
+			"uninstall": "Avinstallera Ergoptia…"
 		},
 		"tr": {
 			"about_parent": "Sürümler / Güncellemeler",
@@ -211,7 +211,7 @@
 			"changelog": "Sürümler",
 			"releases_page": "Sürümler — GitHub",
 			"startup": "Oturum açıldığında başlat",
-			"uninstall": "Ergopti’yi kaldır…"
+			"uninstall": "Ergoptia’yi kaldır…"
 		},
 		"uk": {
 			"about_parent": "Версії / Оновлення",
@@ -219,7 +219,7 @@
 			"changelog": "Версії",
 			"releases_page": "Версії — GitHub",
 			"startup": "Запускати під час входу в систему",
-			"uninstall": "Видалити Ergopti…"
+			"uninstall": "Видалити Ergoptia…"
 		},
 		"zh": {
 			"about_parent": "版本 / 更新",
@@ -227,7 +227,7 @@
 			"changelog": "版本",
 			"releases_page": "版本 — GitHub",
 			"startup": "登录时启动",
-			"uninstall": "卸载 Ergopti…"
+			"uninstall": "卸载 Ergoptia…"
 		}
 	}
 }

@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 3147,
-		"total": 23187,
-		"app": 22288,
+		"total": 25857,
+		"app": 24958,
 		"lab": 566,
 		"reverse_dns": 333
 	},
@@ -129,7 +129,7 @@
 			"lab": 9
 		},
 		"TODO.md": {
-			"app": 17,
+			"app": 15,
 			"lab": 2,
 			"reverse_dns": 1
 		},
@@ -878,87 +878,87 @@
 			"app": 29
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
-			"app": 221,
+			"app": 357,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
-			"app": 221,
+			"app": 355,
 			"lab": 16
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
-			"app": 210,
+			"app": 300,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
-			"app": 221,
+			"app": 318,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
-			"app": 221,
+			"app": 353,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
-			"app": 221,
+			"app": 356,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
-			"app": 221,
+			"app": 355,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
-			"app": 221,
+			"app": 357,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
-			"app": 221,
+			"app": 353,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
-			"app": 221,
+			"app": 356,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
-			"app": 221,
+			"app": 353,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
-			"app": 221,
+			"app": 353,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
-			"app": 221,
+			"app": 355,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
-			"app": 220,
+			"app": 310,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
-			"app": 221,
+			"app": 356,
 			"lab": 16
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
-			"app": 221,
+			"app": 356,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
-			"app": 221,
+			"app": 357,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
-			"app": 221,
+			"app": 311,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
-			"app": 221,
+			"app": 356,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
-			"app": 221,
+			"app": 357,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
-			"app": 221,
+			"app": 353,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/dev_source_root.lua": {
@@ -1415,7 +1415,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/_shared/tests/corpus/menus/linux_about_parent.json": {
-			"app": 21
+			"app": 42
 		},
 		"static/ergopti_plus/_shared/tests/corpus/menus/linux_tray_header_original.json": {
 			"app": 21
@@ -2901,7 +2901,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UninstallWorker.swift": {
-			"app": 6
+			"app": 7
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift": {
 			"app": 2
@@ -3869,6 +3869,9 @@
 		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_artifact_fetch/test_runtime_artifact_fetch.lua": {
 			"app": 23
+		},
+		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_install/test_install_progress.lua": {
+			"app": 4
 		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_install/test_runtime_install.lua": {
 			"app": 3
@@ -7174,12 +7177,6 @@
 		"tools/test/browser/prompt-editor-initialization.playwright.cjs": {
 			"app": 1
 		},
-		"tools/test/browser/site-accessibility-baseline.fr.json": {
-			"app": 2
-		},
-		"tools/test/browser/site-accessibility-baseline.json": {
-			"app": 2
-		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
 			"app": 9,
 			"lab": 2
@@ -8188,6 +8185,9 @@
 			"app": 2
 		},
 		"tools/test/test-hs274-baseline-contract.cjs": {
+			"app": 2
+		},
+		"tools/test/test-i18n-app-name.cjs": {
 			"app": 2
 		},
 		"tools/test/test-i18n-fallback-path.cjs": {

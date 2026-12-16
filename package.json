@@ -216,6 +216,7 @@
 		"test:structure-optional-includes": "node ./tools/test/test-structure-optional-includes.cjs",
 		"test:shared-literal-inventory": "node ./tools/test/test-shared-literal-inventory.cjs",
 		"test:product-name-literals": "node ./tools/test/test-product-name-literals.cjs",
+		"test:i18n-app-name": "node ./tools/test/test-i18n-app-name.cjs",
 		"test:rename-product": "node ./tools/test/test-rename-product.cjs",
 		"test:site-public-map": "node ./tools/test/test-site-public-map.cjs",
 		"test:remote-mirrors": "node ./tools/test/test-remote-mirrors.cjs",

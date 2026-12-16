@@ -1122,6 +1122,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-rename-drill.cjs"],
 			"repro": "node tools/test/test-rename-drill.cjs"
+		},
+		{
+			"id": "i18n-app-name",
+			"ordinal": 794,
+			"name": "application texts name the application, never the layout, in every locale",
+			"cmd": "node",
+			"args": ["tools/test/test-i18n-app-name.cjs"],
+			"repro": "npm run test:i18n-app-name"
 		}
 	]
 }
