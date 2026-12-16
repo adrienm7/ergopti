@@ -839,10 +839,6 @@ hook_flush_period_ms = 200
 # AHK: keystats_hook.ahk CONTEXT_TTL_MS (drift-gated to this value).
 hook_context_ttl_ms = 1000
 
-# Keystats bridge poll fallback interval (HS kc_bridge without inotify).
-# HS: kc_bridge.lua POLL_FALLBACK_SEC.
-kc_bridge_poll_ms = 500
-
 # Keystats journal coalescing window: rows accepted within it share one drain
 # and one today.log write, instead of one write per keystroke row on the thread
 # that serves the event taps (one network round trip each on a shared folder).

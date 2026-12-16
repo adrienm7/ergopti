@@ -69,7 +69,7 @@ local hs_overrides = {
 			return watcher
 		end,
 	},
-	-- timer stub for the fallback poll
+	-- timer stub for the scheduler's one-shot drain continuation
 	timer = {
 		new = function(_interval, _cb)
 			local timer = { active = false }
@@ -364,18 +364,18 @@ package.loaded["core.events.timer_scheduler"] = nil
 
 helpers.describe("kc_bridge — stop/start lifecycle (e2e-async-lifecycle-1)", function()
 
-	helpers.it("watcher and timer are running after init", function()
+	helpers.it("only the watcher is running after init", function()
 		lc_watcher_running = false
 		lc_timer_running   = false
 		local kc = helpers.load_with_stubs("metrics.adapters.kc_bridge", hs_lifecycle_overrides)
 		kc.init({ ok = true }, nil, {}, {}, function() return false end)
 		helpers.assert_true(lc_watcher_running,
 			"path watcher must be running after init")
-		helpers.assert_true(lc_timer_running,
-			"poll timer must be running after init")
+		helpers.assert_eq(lc_timer_running, false,
+			"no timer may be armed while idle: the watcher reports each append")
 	end)
 
-	helpers.it("stop() halts both watcher and timer", function()
+	helpers.it("stop() halts the watcher", function()
 		lc_watcher_running = false
 		lc_timer_running   = false
 		local kc = helpers.load_with_stubs("metrics.adapters.kc_bridge", hs_lifecycle_overrides)
@@ -384,10 +384,10 @@ helpers.describe("kc_bridge — stop/start lifecycle (e2e-async-lifecycle-1)", f
 		helpers.assert_eq(lc_watcher_running, false,
 			"path watcher must be stopped after stop()")
 		helpers.assert_eq(lc_timer_running, false,
-			"poll timer must be stopped after stop()")
+			"no timer may survive stop()")
 	end)
 
-	helpers.it("start() re-arms watcher and timer after stop (regression)", function()
+	helpers.it("start() re-arms the watcher after stop (regression)", function()
 		-- Pre-fix: no M.start() existed — the bridge stayed dead after stop().
 		-- Post-fix: M.start() calls _arm_watchers() which re-creates nil handles.
 		lc_watcher_running = false
@@ -413,8 +413,8 @@ helpers.describe("kc_bridge — stop/start lifecycle (e2e-async-lifecycle-1)", f
 			"restart must commit after the disabled-period EOF is proven")
 		helpers.assert_true(lc_watcher_running,
 			"path watcher must be re-armed by start() after stop()")
-		helpers.assert_true(lc_timer_running,
-			"poll timer must be re-armed by start() after stop()")
+		helpers.assert_eq(lc_timer_running, false,
+			"start() must not arm a periodic poll beside the watcher")
 	end)
 
 	helpers.it("start() before init arms nothing", function()
@@ -425,7 +425,7 @@ helpers.describe("kc_bridge — stop/start lifecycle (e2e-async-lifecycle-1)", f
 		helpers.assert_eq(lc_watcher_running, false,
 			"an uninitialised start must not arm the path watcher — it would poll a log path "
 				.. "that has not been resolved yet")
-		helpers.assert_eq(lc_timer_running, false, "nor the poll timer")
+		helpers.assert_eq(lc_timer_running, false, "nor any timer")
 	end)
 end)
 

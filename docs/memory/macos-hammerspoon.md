@@ -1650,8 +1650,11 @@ a disk proof revised by the config.toml watcher (`file_watchers`
 `keystats.journal_coalesce_ms` and writes one batch per drain
 (`Rotation.append_batch`). A fixture that fires only `delay == 0` timers does
 not drain the journal: fire the coalescing window too. Startup warns when the
-folder is on a non-local volume (`settings/engine/folder_locality.lua`). Still on a timer:
-the 500 ms `karabiner_kc.log` poll and the 5 s foreign-device sync.
+folder is on a non-local volume (`settings/engine/folder_locality.lua`). The
+`karabiner_kc.log` ledger drains only on its FSEvents path watcher (each drain reads to
+EOF, so a coalesced or dropped-event callback loses nothing) and a capped drain
+continues by a one-shot timer; do not bring back a periodic reread. Still on a timer:
+the 5 s foreign-device sync.
 
 ### project-hs-quit-never-blocks
 
