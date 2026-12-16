@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS App Icon Master Generator
  * DESCRIPTION:
- * Renders static/img/logo/logo_macos_app_icon.png, the 1024 x 1024 master the
+ * Renders logo/logo_macos_app_icon.png of the site images, the 1024 x 1024 master the
  * macOS build turns into Ergoptia.icns for the launcher and the embedded
  * engine. The square logo (logo_simple_square.svg) is clipped to the macOS app
  * icon shape: an 824 x 824 continuous-corner rounded rectangle centred on the
@@ -33,9 +33,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LOGO_SVG = path.join(ROOT, 'static', 'img', 'logo', 'logo_simple_square.svg');
-const OUTPUT = path.join(ROOT, 'static', 'img', 'logo', 'logo_macos_app_icon.png');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const LOGO_SVG = repoPaths.abs('site_img', 'logo', 'logo_simple_square.svg');
+const OUTPUT = repoPaths.abs('site_img', 'logo', 'logo_macos_app_icon.png');
 
 // ==========================================
 // ==========================================

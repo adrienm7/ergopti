@@ -352,7 +352,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- once from the listener and once from the menu refresh that follows.
 		-- The icon depends on exactly two inputs; when neither moved there is
 		-- nothing to redraw.
-		-- The shared logo directory lives at static/img/logo (two levels up from
+		-- The shared logo directory is logo/ of the site images (two levels up from
 		-- static/ergopti_plus/macos, where base_dir points). Each state draws its
 		-- own file: a missing one is never drawn as the other state (TRAY-05).
 		local logo_path, missing_logo = MenubarLogo.choose(base_dir .. "../../img/logo/", variant, paused,

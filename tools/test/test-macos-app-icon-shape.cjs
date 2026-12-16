@@ -29,7 +29,11 @@ const { GRID, MARGIN } = require('../codegen/codegen-macos-app-icon.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'build_macos_app.sh');
-const MASTER_REL = 'static/img/logo/logo_macos_app_icon.png';
+const MASTER_REL = require('../lib/repo-paths.cjs').rel(
+	'site_img',
+	'logo',
+	'logo_macos_app_icon.png'
+);
 
 const failures = [];
 let checks = 0;

@@ -13,8 +13,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
-const root = path.resolve(__dirname, '../..');
-const flags = path.join(root, 'static/img/flags');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const root = repoPaths.REPO_ROOT;
+const flags = repoPaths.abs('site_img', 'flags');
 
 function pngPixels(data) {
 	assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');

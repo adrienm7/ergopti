@@ -5,7 +5,7 @@
  * MODULE: Windows Bundled App Icon Generator
  * DESCRIPTION:
  * Renders each bundled app's own icon (the AppIcon.svg its macOS bundle ships
- * in Contents/Resources) into static/img/apps/<id>.ico, the icon the Windows
+ * in Contents/Resources) into apps/<id>.ico of the site images, the icon the Windows
  * tray draws on the left of the app's row in the Applications submenu.
  *
  * WHY THE SVG OF THE macOS BUNDLE:
@@ -32,9 +32,11 @@
 const fs = require('fs');
 const path = require('path');
 
+const repoPaths = require('../lib/repo-paths.cjs');
+
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUNDLES_DIR = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'apps');
-const OUTPUT_DIR = path.join(ROOT, 'static', 'img', 'apps');
+const OUTPUT_DIR = repoPaths.abs('site_img', 'apps');
 
 /** Small-icon sizes of the display scales from 100 % to 300 %. */
 const SIZES = Object.freeze([16, 20, 24, 32, 40, 48]);

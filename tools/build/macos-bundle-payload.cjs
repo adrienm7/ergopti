@@ -10,7 +10,7 @@
  *
  * WHY THIS EXISTS:
  * The app builder used to copy whole trees (rsync of the driver, cp -R of the
- * shared tree, of static/img, and a second copy of the locales, hotstrings and
+ * shared tree, of the site images, and a second copy of the locales, hotstrings and
  * menu manifest at the static root that nothing read). Every file the runtime
  * never opens was download weight for every user and every update. The payload
  * is now one declared set: build_macos_app.sh stages it through this module,

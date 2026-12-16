@@ -14,6 +14,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../../lib/repo-paths.cjs');
+
+// The Windows driver's anchor, found by its role so its product name stays out.
+const WINDOWS_ID = Object.keys(repoPaths.manifest.anchors).find((id) => id.endsWith('.windows'));
+// Its shared tree: the sibling anchor of the same product.
+const SHARED_ID = WINDOWS_ID.replace(/\.windows$/, '.shared');
 
 /**
  * Bounds the removal of a fixture tree. The booted driver has exited, but a
@@ -30,7 +36,7 @@ const STARTUP_SCRATCH_REMOVAL = Object.freeze({
 
 /** Copies executable source while sharing read-only bundle dependencies. */
 function createStartupCodeFixture(container, sourceWindows) {
-	const windows = path.join(container, 'static/ergopti_plus/windows');
+	const windows = path.join(container, repoPaths.rel(WINDOWS_ID));
 	fs.cpSync(sourceWindows, windows, {
 		recursive: true,
 		filter: (file) => {
@@ -38,14 +44,12 @@ function createStartupCodeFixture(container, sourceWindows) {
 			return !/^tests([\\/]|$)/.test(relative) && !/^\.ergopti_/.test(relative);
 		}
 	});
-	const links = [
-		[
-			path.join(container, 'static/ergopti_plus/_shared'),
-			path.resolve(sourceWindows, '../_shared')
-		],
-		[path.join(container, 'static/layouts'), path.resolve(sourceWindows, '../../layouts')],
-		[path.join(container, 'static/img'), path.resolve(sourceWindows, '../../img')]
-	];
+	// The container keeps the repository layout of the manifest, so each tree
+	// the driver reads sits where it sits beside the source driver.
+	const links = [SHARED_ID, 'layouts', 'site_img'].map((id) => [
+		path.join(container, repoPaths.rel(id)),
+		path.resolve(sourceWindows, path.posix.relative(repoPaths.rel(WINDOWS_ID), repoPaths.rel(id)))
+	]);
 	const installed = [];
 	try {
 		for (const [destination, source] of links) {

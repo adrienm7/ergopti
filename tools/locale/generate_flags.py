@@ -5,7 +5,7 @@
 ==============================================================================
 MODULE: Flag Icon Generator
 DESCRIPTION:
-Regenerates every language-picker flag (static/img/flags/{locale}.png) from
+Regenerates every language-picker flag (flags/{locale}.png of the site images) from
 geometric primitives so they share the same size, color depth, and visual
 quality. The previous bitmaps were inconsistent and a few (notably Sweden)
 were visibly wrong.
@@ -26,6 +26,7 @@ import argparse
 import math
 import os
 import struct
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -42,8 +43,12 @@ from PIL import Image, ImageDraw
 WIDTH = 32
 HEIGHT = 24
 
-# Output directory — relative to the repo root.
-OUT_DIR = Path(__file__).resolve().parents[2] / "static" / "img" / "flags"
+# The repository path resolver, in the lib folder beside this tool's folder.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+from paths import repo  # noqa: E402
+
+# Output directory: flags/ of the site images (manifest/paths.json site_img).
+OUT_DIR = repo("site_img", "flags")
 
 # National color palette. Sourced from each country's official flag
 # specification when one exists; otherwise from Wikipedia's reference SVGs.

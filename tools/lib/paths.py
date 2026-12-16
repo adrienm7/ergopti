@@ -44,6 +44,19 @@ SHARED_REL: str = _REPO_PATHS.rel("ergoptia.shared")
 SHARED_DIR: Path = REPO_ROOT / SHARED_REL
 
 
+def repo(path_id: str, *parts: str) -> Path:
+    """Resolves an absolute path below a root or anchor of the paths manifest.
+
+    Args:
+            path_id: Root or anchor id, e.g. "site_img".
+            *parts: Path segments below it.
+
+    Returns:
+            Absolute filesystem path.
+    """
+    return REPO_ROOT / _REPO_PATHS.rel(path_id, *parts)
+
+
 def shared(*parts: str) -> Path:
     """Resolves an absolute path inside the _shared/ tree.
 

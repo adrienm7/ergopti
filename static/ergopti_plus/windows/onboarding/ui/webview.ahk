@@ -729,7 +729,7 @@ _OnbWeb_LocalesJson() {
 	return "[" . out . "]"
 }
 
-; Returns a file:// URL to the locale's PNG flag (static/img/flags/<code>.png),
+; Returns a file:// URL to the locale's PNG flag (flags/<code>.png of the site images),
 ; or "" when the asset is missing. Windows has no flag-emoji font, so the
 ; WebView2 frontend renders these PNGs as <img> instead of the emoji glyph the
 ; macOS WKWebView path displays from [_meta].flag.

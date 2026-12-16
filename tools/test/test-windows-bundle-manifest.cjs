@@ -42,6 +42,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { scriptTokens } = require('../lib/script-source.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -480,7 +481,7 @@ const UNIVERSE_PREFIXES = [
 	SHARED_REL,
 	'static/ergopti_plus/extensions',
 	registryFolder,
-	'static/img',
+	repoPaths.rel('site_img'),
 	'static/favicon.ico',
 	VENDOR_REL,
 	`${DRIVER_REL}/ai/engine/ollama/ollama_managed_files.ps1`,
@@ -1069,9 +1070,9 @@ if (selection && refs) {
 			'the shipped French suffix pack'
 		],
 		['drop', `${SHARED_REL}/core/i18n/data/locales/fr.json`, 'a dynamic locale path'],
-		['drop', 'static/img/flags/de.png', 'a dynamic flag path'],
-		['drop', 'static/img/flags/de.bmp', 'a native language flag path'],
-		['drop', 'static/img/apps/encryptor.ico', 'a bundled app menu icon'],
+		['drop', repoPaths.rel('site_img', 'flags', 'de.png'), 'a dynamic flag path'],
+		['drop', repoPaths.rel('site_img', 'flags', 'de.bmp'), 'a native language flag path'],
+		['drop', repoPaths.rel('site_img', 'apps', 'encryptor.ico'), 'a bundled app menu icon'],
 		[
 			'drop',
 			`${SHARED_REL}/hotstrings/data/catalogue/french/magickey.toml`,

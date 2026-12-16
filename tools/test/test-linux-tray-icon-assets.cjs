@@ -5,9 +5,9 @@
  * MODULE: Linux Tray Icon Assets Guard
  * DESCRIPTION:
  * The Linux tray shows _shared/assets/ergopti_tray{,_paused}.png. They are byte
- * copies of static/img/logo/logo_simple{,_disabled}.png — the logo the macOS
+ * copies of the site image logo/logo_simple{,_disabled}.png — the logo the macOS
  * menu bar and the Windows tray draw — kept in _shared because every Linux
- * package format ships that tree and none ships static/img.
+ * package format ships that tree and none ships the site images.
  *
  * ROOT CAUSE ENCODED:
  * The tray resolved its icon from an assets directory that did not exist, so
@@ -24,13 +24,18 @@ const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { SHARED_REL } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const PAIRS = [
-	['static/ergopti_plus/_shared/tray/data/ergopti_tray.png', 'static/img/logo/logo_simple.png'],
 	[
-		'static/ergopti_plus/_shared/tray/data/ergopti_tray_paused.png',
-		'static/img/logo/logo_simple_disabled.png'
+		`${SHARED_REL}/tray/data/ergopti_tray.png`,
+		repoPaths.rel('site_img', 'logo', 'logo_simple.png')
+	],
+	[
+		`${SHARED_REL}/tray/data/ergopti_tray_paused.png`,
+		repoPaths.rel('site_img', 'logo', 'logo_simple_disabled.png')
 	]
 ];
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);

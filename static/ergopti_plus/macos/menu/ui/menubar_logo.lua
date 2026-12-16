@@ -22,7 +22,7 @@ local M = {}
 --- tooltip carries the translated explanation.
 M.MISSING_TITLE = "⚠︎"
 
--- The logo of each [ui] menubar_icon variant, by pause state, under static/img/logo.
+-- The logo of each [ui] menubar_icon variant, by pause state, under logo/ of the site images.
 local FILES = {
 	v1 = { active = "logo_simple.png", paused = "logo_simple_disabled.png" },
 	v2 = { active = "logo_white.png",  paused = "logo_black.png" },

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Writes the images the Linux tray draws on the left of a menu row, under
  * static/ergopti_plus/_shared/menu/data/row_icons/:
- *   flags/<code>.png  byte copies of static/img/flags/<code>.png, the flag the
+ *   flags/<code>.png  byte copies of the site image flags/<code>.png, the flag the
  *                     Windows language rows draw (from its .bmp sidecar) and
  *                     the website shows;
  *   apps/<id>.png     each bundled app's icon, rendered from the AppIcon.svg its
@@ -14,7 +14,7 @@
  *                     from (codegen-windows-app-icons.cjs, which owns the ids).
  *
  * WHY COPIES IN _shared:
- * Every Linux package format ships the _shared tree and none ships static/img
+ * Every Linux package format ships the _shared tree and none ships the site images
  * (the tray logo is copied there for the same reason, see
  * tools/test/test-linux-tray-icon-assets.cjs). The copies are generated, so they
  * cannot drift from their one source.
@@ -37,8 +37,10 @@ const fs = require('fs');
 const path = require('path');
 const { appIcons } = require('./codegen-windows-app-icons.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const FLAGS_SOURCE = path.join(ROOT, 'static', 'img', 'flags');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const FLAGS_SOURCE = repoPaths.abs('site_img', 'flags');
 const LOCALES_DIR = path.join(
 	ROOT,
 	'static',

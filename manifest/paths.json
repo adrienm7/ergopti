@@ -97,7 +97,10 @@
 		"{ergoptia.windows}/vendor/ergopti_nav_owner.manifest.json",
 		"package.json",
 		".prettierignore",
-		"{tools.test}/features/*/suite.json"
+		"{tools.test}/features/*/suite.json",
+		"{tools.build}/windows_bundle_manifest.json",
+		"{tools.build}/macos-bundle-manifest.json",
+		"{tools.test}/fixtures/badge-root-predecessor/**"
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {

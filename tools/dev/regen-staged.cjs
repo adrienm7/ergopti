@@ -29,6 +29,7 @@
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { GENERATORS, allOutputs } = require('../build/generators.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -36,7 +37,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE_ROOTS = [
 	'static/ergopti_plus/_shared/',
 	'static/corpus/',
-	'static/img/logo/',
+	`${repoPaths.rel('site_img', 'logo')}/`,
 	'tools/codegen/',
 	'tools/build/',
 	'tools/lib/'

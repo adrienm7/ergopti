@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2418,
-		"total": 13587,
-		"slash": 11478,
-		"hop": 1342,
-		"piecewise": 728,
+		"files": 2408,
+		"total": 13364,
+		"slash": 11264,
+		"hop": 1338,
+		"piecewise": 723,
 		"backslash": 39
 	},
 	"files": {
@@ -993,7 +993,7 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/tray/protocol.lua": {
-			"slash": 3
+			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/a11y_prefs.js": {
 			"slash": 1
@@ -1105,9 +1105,6 @@
 		"static/ergopti_plus/_shared/ui/layout_editor/unicode_names.js": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_editor_window/index.html": {
-			"slash": 1
-		},
 		"static/ergopti_plus/_shared/ui/layout_editor_window/strings.json": {
 			"slash": 1
 		},
@@ -1142,7 +1139,7 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/theme.css": {
-			"slash": 5
+			"slash": 4
 		},
 		"static/ergopti_plus/_shared/ui/vendor/smol-toml.js": {
 			"slash": 9
@@ -1973,9 +1970,6 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/menu/ui/init.lua": {
-			"slash": 2
-		},
-		"static/ergopti_plus/macos/menu/ui/menubar_logo.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/menu/ui/transactions/global_scope.lua": {
@@ -2387,9 +2381,6 @@
 		"static/ergopti_plus/windows/apps/encryptor_core.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/apps/ui/menu/apps.ahk": {
-			"slash": 2
-		},
 		"static/ergopti_plus/windows/core/crypto/crypto.ahk": {
 			"slash": 2
 		},
@@ -2598,9 +2589,6 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/windows/metrics/engine/view/ui.ahk": {
-			"slash": 1
-		},
-		"static/ergopti_plus/windows/onboarding/ui/webview.ahk": {
 			"slash": 1
 		},
 		"static/ergopti_plus/windows/platform/focus/window_info.ahk": {
@@ -3325,11 +3313,8 @@
 		"tools/build/linux-release-aliases.cjs": {
 			"slash": 2
 		},
-		"tools/build/macos-bundle-manifest.json": {
-			"slash": 8
-		},
 		"tools/build/macos-bundle-payload.cjs": {
-			"slash": 5
+			"slash": 4
 		},
 		"tools/build/macos-dev-source-guard.cjs": {
 			"slash": 1
@@ -3448,9 +3433,6 @@
 		"tools/build/verify-macos-managed-ollama-publication.py": {
 			"hop": 2,
 			"slash": 2
-		},
-		"tools/build/windows_bundle_manifest.json": {
-			"slash": 170
 		},
 		"tools/build/windows_keyboard_layout_package/install.cmd": {
 			"slash": 1
@@ -3715,9 +3697,8 @@
 			"slash": 4
 		},
 		"tools/codegen/codegen-linux-menu-icons.cjs": {
-			"hop": 1,
-			"piecewise": 3,
-			"slash": 6
+			"piecewise": 2,
+			"slash": 4
 		},
 		"tools/codegen/codegen-linux-native-runtime.cjs": {
 			"slash": 13
@@ -3741,9 +3722,7 @@
 			"slash": 1
 		},
 		"tools/codegen/codegen-macos-app-icon.cjs": {
-			"hop": 1,
-			"piecewise": 2,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/codegen/codegen-managed-bootstrap.cjs": {
 			"slash": 4
@@ -3843,8 +3822,8 @@
 		},
 		"tools/codegen/codegen-windows-app-icons.cjs": {
 			"hop": 1,
-			"piecewise": 2,
-			"slash": 3
+			"piecewise": 1,
+			"slash": 2
 		},
 		"tools/codegen/codegen-windows-keyboard-layout.cjs": {
 			"piecewise": 2,
@@ -3995,7 +3974,7 @@
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 8
+			"slash": 7
 		},
 		"tools/dev/remove_ahk_personal_configuration.js": {
 			"slash": 1
@@ -4606,9 +4585,7 @@
 			"slash": 1
 		},
 		"tools/locale/generate_flags.py": {
-			"hop": 2,
-			"piecewise": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/locale/report-identical-to-english.cjs": {
 			"hop": 1,
@@ -4765,15 +4742,6 @@
 			"piecewise": 1,
 			"slash": 1
 		},
-		"tools/test/fixtures/badge-root-predecessor/macos_menu_ui_builder_builder.lua.txt": {
-			"slash": 1
-		},
-		"tools/test/fixtures/badge-root-predecessor/macos_menu_ui_init.lua.txt": {
-			"slash": 2
-		},
-		"tools/test/fixtures/badge-root-predecessor/menu_manifest.json": {
-			"slash": 1
-		},
 		"tools/test/fixtures/ci-scoped-full-branches.json": {
 			"hop": 10,
 			"slash": 280
@@ -4901,9 +4869,6 @@
 		},
 		"tools/test/lib/ahk-local-same-as-global.cjs": {
 			"slash": 3
-		},
-		"tools/test/lib/ahk-startup-fixture.cjs": {
-			"slash": 4
 		},
 		"tools/test/lib/app-cloner-worker-completion-probe.py": {
 			"slash": 2
@@ -6644,8 +6609,7 @@
 			"slash": 14
 		},
 		"tools/test/test-linux-tray-icon-assets.cjs": {
-			"hop": 1,
-			"slash": 7
+			"slash": 1
 		},
 		"tools/test/test-linux-typing-consumer-closure.cjs": {
 			"hop": 1,
@@ -6799,8 +6763,7 @@
 		},
 		"tools/test/test-macos-app-icon-shape.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-macos-build-scripts-bash32.cjs": {
 			"hop": 1,
@@ -7216,7 +7179,7 @@
 			"slash": 17
 		},
 		"tools/test/test-native-menu-flags.cjs": {
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-native-menu-rows.cjs": {
 			"hop": 1,
@@ -8007,7 +7970,7 @@
 		"tools/test/test-windows-bundle-manifest.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 28
+			"slash": 24
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"hop": 1,
