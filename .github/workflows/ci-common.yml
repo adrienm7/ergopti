@@ -48,7 +48,9 @@ jobs:
     name: 'Unit tests'
     runs-on: ubuntu-latest
     # A lot takes 1 to 5 minutes; a hang fails here instead of after six hours.
-    timeout-minutes: 30
+    # The main-only mutation lot reruns the harness for each of its ~5,700
+    # mutants and needs about an hour.
+    timeout-minutes: ${{ matrix.lot == 'Mutation tests' && 90 || 30 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(inputs.common_plan).matrix }}

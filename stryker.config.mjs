@@ -20,6 +20,8 @@
  */
 
 // The targets live in the shared tree, whose location the paths manifest owns.
+import os from 'node:os';
+
 import paths from './tools/lib/paths.cjs';
 
 const { sharedRel } = paths;
@@ -109,7 +111,9 @@ const config = {
 	},
 
 	timeoutMS: 30000,
-	concurrency: 2,
+	// Every mutant reruns the whole harness, so the run scales with the cores:
+	// at two workers the 5,700 mutants outlast the CI lot's time budget.
+	concurrency: os.availableParallelism(),
 	tempDirName: '.stryker-tmp',
 	cleanTempDir: true,
 
