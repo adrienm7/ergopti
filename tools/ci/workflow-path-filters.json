@@ -33,5 +33,13 @@
 			"{tools}/diagnostics/macos_tis_cache_probe.swift",
 			"{github.workflows}/probe-macos-tis-cache.yml"
 		]
+	},
+	"rename-drill.yml": {
+		"rename-drill": [
+			"manifest/**",
+			"{tools.maintainer}/**",
+			"{tools.ci}/rename-drill.cjs",
+			"{github.workflows}/rename-drill.yml"
+		]
 	}
 }

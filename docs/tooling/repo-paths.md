@@ -63,7 +63,12 @@ regenerates, runs the product-name ratchet and prints the manual checklist of
 every movable root whose baseline count is zero to a throwaway name with the
 mover, then builds the site and runs a fast subset. It runs in the Common
 integration lot `integration-generators-and-parity`. Its reach grows as the
-baseline shrinks.
+baseline shrinks. `.github/workflows/rename-drill.yml` runs it nightly on
+Windows (`--platform windows`: the PowerShell builds of the native helpers,
+then the AutoHotkey suite's load gate and meta group in the moved copy) and on
+macOS (`--platform macos`: the Lua meta group and `swift build` of the native
+launcher), and on every `dev` push that changes `manifest/`, the mover or the
+drill.
 
 ## Path table
 

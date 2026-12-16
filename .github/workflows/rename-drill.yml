@@ -1,0 +1,116 @@
+# .github/workflows/rename-drill.yml
+#
+# The rename drill (tools/ci/rename-drill.cjs) on Windows and macOS. The Common
+# lane runs it on Linux with the Node gates and the site build; these jobs move
+# the same roots in a scratch copy, then run what only their OS can run there:
+# on Windows the PowerShell builds of the native helpers and the AutoHotkey
+# suite's load gate and meta group, on macOS the Lua meta group and the native
+# launcher's `swift build`. Nightly on dev, and on every dev push that changes
+# the paths manifest, the mover or the drill itself.
+
+name: Rename drill
+
+on:
+  schedule:
+    # 02:40 UTC, 03:40 or 04:40 in Paris.
+    - cron: '40 2 * * *'
+  push:
+    branches: [dev]
+    paths:
+      # BEGIN GENERATED path filter: rename-drill
+      - 'manifest/**'
+      - 'tools/maintainer/**'
+      - 'tools/ci/rename-drill.cjs'
+      - '.github/workflows/rename-drill.yml'
+      # END GENERATED path filter: rename-drill
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rename-drill-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: 'Rename drill (Windows)'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      # A scheduled run starts from the default branch's workflow; it drills dev.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - run: npm ci
+        shell: pwsh
+
+      - name: Export the manifest paths
+        shell: pwsh
+        run: node tools/ci/paths-env.cjs >> $env:GITHUB_ENV
+
+      - name: Install the AutoHotkey runtime of the release contract
+        shell: pwsh
+        run: |
+          $contract = Get-Content -LiteralPath "$env:P_ERGOPTIA_SHARED/updater/data/windows_release_toolchain.json" -Raw | ConvertFrom-Json
+          Invoke-WebRequest -Uri $contract.runtime.url -OutFile "$env:RUNNER_TEMP\AHK.zip" -UseBasicParsing
+          $actual = (Get-FileHash -LiteralPath "$env:RUNNER_TEMP\AHK.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne $contract.runtime.sha256) {
+              throw "AutoHotkey v$($contract.runtime.version) archive digest mismatch: $actual"
+          }
+          Expand-Archive -Path "$env:RUNNER_TEMP\AHK.zip" -DestinationPath "$env:RUNNER_TEMP\AutoHotkey" -Force
+          $ahk = Get-ChildItem "$env:RUNNER_TEMP\AutoHotkey" -Filter AutoHotkey64.exe -Recurse |
+              Select-Object -First 1 -ExpandProperty FullName
+          if (-not $ahk) { throw 'AutoHotkey64.exe not found in the runtime archive.' }
+          "AHK=$ahk" >> $env:GITHUB_ENV
+
+      - name: Rename drill with the Windows gates
+        shell: pwsh
+        run: node tools/ci/rename-drill.cjs --skip-build --platform windows
+
+  macos:
+    name: 'Rename drill (macOS)'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      # The runner needs LuaFileSystem and luv, as on the Linux unit lots.
+      - name: Install Lua 5.4, LuaFileSystem and luv
+        run: |
+          set -euo pipefail
+          brew install lua@5.4 luarocks
+          prefix="$(brew --prefix lua@5.4)"
+          shim="$RUNNER_TEMP/lua-bin"
+          mkdir -p "$shim"
+          ln -sf "$prefix/bin/lua" "$shim/lua5.4"
+          echo "$shim" >> "$GITHUB_PATH"
+          rocks=(luarocks --lua-version 5.4 --lua-dir "$prefix" --tree "$RUNNER_TEMP/rocks")
+          "${rocks[@]}" install luafilesystem
+          "${rocks[@]}" install luv
+          echo "LUA_PATH=$("${rocks[@]}" path --lr-path);;" >> "$GITHUB_ENV"
+          echo "LUA_CPATH=$("${rocks[@]}" path --lr-cpath);;" >> "$GITHUB_ENV"
+
+      - name: Rename drill with the macOS gates
+        run: |
+          lua5.4 -e 'require("lfs"); require("luv")'
+          node tools/ci/rename-drill.cjs --skip-build --platform macos

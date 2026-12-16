@@ -16,7 +16,15 @@
  * the path ratchet already tracks those. The drill's reach grows as the
  * baseline shrinks, and phase 1 is done when every movable root is in it.
  *
+ * PLATFORM GATES:
+ * `--platform windows` also builds the native helpers with the PowerShell
+ * build scripts and loads and runs the AutoHotkey suite's fast subset in the
+ * moved copy; `--platform macos` runs the Lua meta group and `swift build` of
+ * the native launcher there. The nightly rename-drill workflow runs both on
+ * their own OS, so a move that only Windows or macOS code notices fails too.
+ *
  * USAGE: node tools/ci/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
+ *                                       [--platform windows|macos]
  * ==============================================================================
  */
 
@@ -42,15 +50,72 @@ const FAST_SUBSET = [
 	['tools.test', 'test-generator-output-ownership.cjs']
 ];
 
+/**
+ * The anchor id of one OS driver, found by its role so the product name stays
+ * out of this file.
+ * @param {string} os windows or macos.
+ * @returns {string}
+ */
+function driverId(os) {
+	const found = Object.keys(repoPaths.manifest.anchors).filter((id) => id.endsWith(`.${os}`));
+	if (found.length !== 1)
+		throw new Error(`Expected one .${os} driver anchor, found ${found.length}.`);
+	return found[0];
+}
+
+/**
+ * The gates each platform runs in the moved copy, as [cwd id, command, args]
+ * with ids resolved against the moved copy's manifest. `{ahk}` is the
+ * AutoHotkey interpreter of the AHK environment variable.
+ */
+const PLATFORM_GATES = {
+	windows: [
+		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_nav_owner.ps1']],
+		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_screen_vision.ps1']],
+		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_script_assemblies.ps1']],
+		['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_network_pac.ps1', '-Publish']],
+		// Every #Include resolves and every test registers, then the source-scanning group runs.
+		[driverId('windows'), '{ahk}', ['/ErrorStdOut', 'tests/run_all.ahk', '--dry-run']],
+		[driverId('windows'), '{ahk}', ['/ErrorStdOut', 'tests/run_all.ahk', '--module=meta']]
+	],
+	macos: [
+		[driverId('macos'), 'lua5.4', ['tests/run.lua', '--module=meta']],
+		[driverId('macos'), 'swift', ['build', '--package-path', 'launcher']]
+	]
+};
+
 function parseArgs(argv) {
-	const opts = { scratch: null, build: true, list: false };
+	const opts = { scratch: null, build: true, list: false, platform: null };
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === '--scratch') opts.scratch = path.resolve(argv[++i]);
 		else if (argv[i] === '--skip-build') opts.build = false;
 		else if (argv[i] === '--list') opts.list = true;
-		else throw new Error(`Unknown argument ${argv[i]}.`);
+		else if (argv[i] === '--platform') {
+			opts.platform = argv[++i];
+			if (!Object.hasOwn(PLATFORM_GATES, opts.platform))
+				throw new Error(`--platform must be one of ${Object.keys(PLATFORM_GATES).join(', ')}.`);
+		} else throw new Error(`Unknown argument ${argv[i]}.`);
 	}
 	return opts;
+}
+
+/**
+ * Runs the platform gates in the moved copy, each from the folder its id now
+ * names there.
+ * @param {string} scratch Absolute path of the moved copy.
+ * @param {string} platform A key of PLATFORM_GATES.
+ */
+function runPlatformGates(scratch, platform) {
+	const manifest = JSON.parse(fs.readFileSync(path.join(scratch, repoPaths.MANIFEST_REL), 'utf8'));
+	const moved = repoPaths.resolveIds(manifest);
+	for (const [id, command, args] of PLATFORM_GATES[platform]) {
+		let cmd = command;
+		if (cmd === '{ahk}') {
+			cmd = process.env.AHK;
+			if (!cmd) throw new Error('Set AHK to the AutoHotkey64.exe path for the Windows gates.');
+		}
+		run(path.join(scratch, moved[id]), cmd, args, { LUA: 'lua5.4' });
+	}
 }
 
 /**
@@ -150,6 +215,7 @@ function main() {
 	run(scratch, process.execPath, [mover, '--plan', planFile, '--apply', '--allow-remote-break']);
 	for (const [id, file, ...args] of FAST_SUBSET)
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
+	if (opts.platform) runPlatformGates(scratch, opts.platform);
 	// A root the site serves keeps its URL only through the public map of
 	// restructure batch M2; until then a moved served root would 404 at
 	// prerender, so the build proves only moves of unserved roots.
@@ -165,4 +231,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { readyRoots };
+module.exports = { readyRoots, PLATFORM_GATES };
