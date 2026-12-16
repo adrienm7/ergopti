@@ -20,7 +20,7 @@
 ; The fix: change the guard to `if (s == "" or IsObject(s) or s == "N/A")`
 ; so any object (including JSON_NULL) returns 0.0 immediately.
 ;
-; SCOPE: source introspection of ai/engine/settings/models.ahk.
+; SCOPE: behavioural: the parser is called with null, object, text and sizes.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -30,56 +30,34 @@
 
 ; =================================================
 ; =================================================
-; ======= 1/ Source scan helpers ==================
+; ======= 1/ Parser answers =======================
 ; =================================================
 ; =================================================
-
-_LPBN_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Test implementations ===================
-; ===================================================
-; ===================================================
 
 _LPBN_CheckGuardRejectsObjects() {
-	Src := _DriverResolveConstants(FileRead(_DriverProductionFileForSymbol("LLM_GetModelPresets"), "UTF-8"))
-	Assert(Src != "", "ai/engine/settings/models.ahk must be readable")
-
-	Body := _DriverFuncBody("_LLM_ParseBillions")
-	Assert(Body != "", "_LLM_ParseBillions must be present in models.ahk")
-
-	; Old broken guard — must not exist
-	Assert(!InStr(Body, "not IsObject(s) and s =="),
-		"_LLM_ParseBillions must not use 'not IsObject(s) and s ==' — that form is false for JSON_NULL objects and lets them reach RegExMatch")
-
-	; Correct guard — must be present
-	Assert(InStr(Body, "IsObject(s)"),
-		"_LLM_ParseBillions must reject objects (IsObject guard) before calling RegExMatch")
+	global JSON_NULL
+	Threw := false
+	try Parsed := _LLM_ParseBillions(JSON_NULL)
+	catch
+		Threw := true
+	AssertFalse(Threw, "a JSON null size must never reach RegExMatch and throw")
+	AssertEqual(0.0, Parsed, "a JSON null size parses as unknown")
+	AssertEqual(0.0, _LLM_ParseBillions(Map()), "any object parses as unknown")
+	AssertEqual(0.0, _LLM_ParseBillions(""), "an empty size parses as unknown")
+	AssertEqual(0.0, _LLM_ParseBillions("N/A"), "N/A parses as unknown")
+	AssertEqual(0.0, _LLM_ParseBillions("about"), "text without a number parses as unknown")
 }
 
 _LPBN_CheckGuardComesBeforeRegExMatch() {
-	Src := _DriverResolveConstants(FileRead(_DriverProductionFileForSymbol("LLM_GetModelPresets"), "UTF-8"))
-	Assert(Src != "", "ai/engine/settings/models.ahk must be readable")
-
-	Body := _DriverFuncBody("_LLM_ParseBillions")
-	Assert(Body != "", "_LLM_ParseBillions must be present in models.ahk")
-
-	GuardPos    := InStr(Body, "IsObject(s)")
-	RegExPos    := InStr(Body, "RegExMatch(s")
-
-	Assert(GuardPos > 0, "_LLM_ParseBillions must have an IsObject guard")
-	Assert(RegExPos > 0, "_LLM_ParseBillions must call RegExMatch")
-	Assert(GuardPos < RegExPos,
-		"IsObject guard must precede the RegExMatch call in _LLM_ParseBillions")
+	AssertEqual(7, _LLM_ParseBillions("7B"), "billions keep their value")
+	AssertEqual(1.5, _LLM_ParseBillions("1.5 b"), "a decimal size and a spaced unit parse")
+	AssertEqual(0.5, _LLM_ParseBillions("500M"), "millions convert to billions")
+	AssertEqual(3, _LLM_ParseBillions("3"), "a bare number is billions")
 }
 
 
 Test("meta llm-parse-billions: _LLM_ParseBillions uses correct guard to reject JSON_NULL objects",
 	_LPBN_CheckGuardRejectsObjects)
 
-Test("meta llm-parse-billions: IsObject guard appears before RegExMatch in _LLM_ParseBillions",
+Test("meta llm-parse-billions: _LLM_ParseBillions reads billions, decimals and millions",
 	_LPBN_CheckGuardComesBeforeRegExMatch)
