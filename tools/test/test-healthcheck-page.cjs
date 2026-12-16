@@ -1199,8 +1199,8 @@ for (const [driver, collects] of [
 	const en = JSON.parse(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	);
-	if (!/Ergopti cannot remove it/.test(en['healthcheck.day_log.upload_notice']))
-		fail('the upload notice must say Ergopti cannot remove the attachment');
+	if (!/Ergoptia cannot remove it/.test(en['healthcheck.day_log.upload_notice']))
+		fail('the upload notice must say Ergoptia cannot remove the attachment');
 }
 
 // The deep-test output sits in the fixed toolbar: it must scroll in a bounded box

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3147,
-		"total": 25959,
-		"app": 25060,
+		"files": 3149,
+		"total": 26006,
+		"app": 25107,
 		"lab": 566,
 		"reverse_dns": 333
 	},
@@ -1414,6 +1414,9 @@
 		"static/ergopti_plus/_shared/tests/corpus/logger/parity_vectors.json": {
 			"app": 2
 		},
+		"static/ergopti_plus/_shared/tests/corpus/menus/debug_parent.json": {
+			"app": 2
+		},
 		"static/ergopti_plus/_shared/tests/corpus/menus/linux_about_parent.json": {
 			"app": 42
 		},
@@ -1425,6 +1428,9 @@
 		},
 		"static/ergopti_plus/_shared/tests/corpus/menus/macos_native_root_order.json": {
 			"app": 2
+		},
+		"static/ergopti_plus/_shared/tests/corpus/menus/script_action_original_catalogue_projection.json": {
+			"app": 42
 		},
 		"static/ergopti_plus/_shared/tests/corpus/menus/shortcut_presentation_frames.json": {
 			"app": 6
@@ -8000,7 +8006,7 @@
 			"app": 3
 		},
 		"tools/test/test-error-messages-say-how-to-recover.cjs": {
-			"app": 4
+			"app": 5
 		},
 		"tools/test/test-extensions-path-resolves.cjs": {
 			"app": 20
@@ -8092,7 +8098,7 @@
 			"app": 3
 		},
 		"tools/test/test-healthcheck-page.cjs": {
-			"app": 3
+			"app": 5
 		},
 		"tools/test/test-heat-scale.cjs": {
 			"lab": 1

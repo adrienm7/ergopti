@@ -39,7 +39,7 @@
 			"-",
 			"— System and third-party tools —",
 			"Test third-party tools (Shortcuts, Homebrew, timer)",
-			"Show what starts Ergopti at login",
+			"Show what starts Ergoptia at login",
 			"-",
 			"— Artificial intelligence —",
 			"Benchmark the AI runtimes"
@@ -114,7 +114,7 @@
 			"-",
 			"— Système et outils tiers —",
 			"Tester les outils tiers (Raccourcis, Homebrew, minuterie)",
-			"Afficher ce qui lance Ergopti à l’ouverture de session",
+			"Afficher ce qui lance Ergoptia à l’ouverture de session",
 			"-",
 			"— Intelligence artificielle —",
 			"Comparer les moteurs IA"

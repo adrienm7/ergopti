@@ -100,7 +100,7 @@ const RECOVERY = [
 		' Leave the private window or allow site storage, then try again.'
 	],
 	// Second pass: bundled apps, gestures, layout manager, model browser, editor codes.
-	['apps.cloner.error_unknown', ' Open App Cloner again from the Ergopti menu, then try again.'],
+	['apps.cloner.error_unknown', ' Open App Cloner again from the Ergoptia menu, then try again.'],
 	[
 		'apps.cloner.err_path_missing',
 		' Check its spelling, or leave the field empty to simply start the application.'
