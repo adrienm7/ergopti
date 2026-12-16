@@ -37,14 +37,8 @@ M.STEPS = { "download", "verify", "install", "activate", "approval" }
 M.STEP_INDEX = {}
 for index, step in ipairs(M.STEPS) do M.STEP_INDEX[step] = index end
 
---- The kinds of event observers receive.
-M.EVENT = {
-	STEP = "step",
-	DONE = "done",
-	FAILED = "failed",
-	CANCELLED = "cancelled",
-	RELEASED = "released",
-}
+--- The kinds of event observers receive, held once in _shared.
+M.EVENT = require("keyboard.engine.runtime_install_names").EVENT
 
 local _session = nil
 local _observers = {}

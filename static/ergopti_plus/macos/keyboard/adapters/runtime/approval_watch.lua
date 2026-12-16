@@ -33,8 +33,9 @@ M.APPROVAL_POLL_SEC = 3
 M.APPROVAL_TIMEOUT_SEC = 900
 
 --- The progress reasons of a watch that ended without the approval.
-M.REASON_TIMEOUT = "approval_timeout"
-M.REASON_STOPPED = "approval_watch_stopped"
+local Reasons = require("keyboard.engine.runtime_install_names").APPROVAL_REASON
+M.REASON_TIMEOUT = Reasons.TIMEOUT
+M.REASON_STOPPED = Reasons.STOPPED
 
 --- Creates a watch bound to its ports.
 --- Port contracts:

@@ -55,10 +55,6 @@ local MAX_DRAIN_LINES = 200
 -- The physical ledger remains append-only while this reader is active. A
 -- consumer cannot safely compact a file that Karabiner appends independently.
 
--- A capped drain continues on the next main-loop turn rather than waiting for
--- another append: release timestamps are taken at drain time, so a burst's
--- remainder must not wait for the next key press.
-local CONTINUATION_DELAY_SEC = 0
 
 local _state      = nil   -- injected by M.init()
 local _log_manager = nil  -- injected by M.init()
@@ -515,7 +511,11 @@ drain_for_generation = function(generation, source)
 		return
 	end
 	if more ~= true or _continuation_timer then return end
-	local handle, committed = TimerScheduler.after(CONTINUATION_DELAY_SEC, function()
+	-- A capped drain continues on the next main-loop turn (a zero delay, no
+	-- tunable duration) rather than waiting for another append: release
+	-- timestamps are taken at drain time, so a burst's remainder must not wait
+	-- for the next key press.
+	local handle, committed = TimerScheduler.after(0, function()
 		_continuation_timer = nil
 		drain_for_generation(generation, "continuation")
 	end)
