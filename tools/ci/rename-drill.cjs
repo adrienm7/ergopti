@@ -197,6 +197,16 @@ function run(cwd, cmd, args, env = {}) {
 		throw new Error(`${cmd} ${args.join(' ')} failed with status ${result.status}.`);
 }
 
+/** The committer of the scratch repositories, without the checkout's hooks. */
+const DRILL_IDENT = [
+	'-c',
+	'user.name=Rename drill',
+	'-c',
+	'user.email=drill@invalid',
+	'-c',
+	'core.hooksPath=/dev/null'
+];
+
 /**
  * An empty scratch folder: the one given, or a fresh temporary one.
  * @param {string|null} given --scratch value.
@@ -239,6 +249,12 @@ function main() {
 		// The tree a Linux drill moved and regenerated: only this OS's gates run.
 		const scratch = emptyScratch(opts.scratch);
 		extractInto(opts.moved, scratch);
+		// The gates read Git as in a checkout: one commit, with origin/dev on it,
+		// so the history checks see no new commit instead of no repository.
+		run(scratch, 'git', ['init', '-q']);
+		run(scratch, 'git', ['add', '-A']);
+		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill moved']);
+		run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
 		linkPackages(scratch);
 		runPlatformGates(scratch, opts.platform);
 		console.log(`Rename drill passed the ${opts.platform} gates in the moved tree.`);
@@ -261,17 +277,9 @@ function main() {
 	run(root, 'git', ['archive', '--format=tar', '-o', archive, 'HEAD']);
 	extractInto(archive, scratch);
 	fs.rmSync(archive);
-	const ident = [
-		'-c',
-		'user.name=Rename drill',
-		'-c',
-		'user.email=drill@invalid',
-		'-c',
-		'core.hooksPath=/dev/null'
-	];
 	run(scratch, 'git', ['init', '-q']);
 	run(scratch, 'git', ['add', '-A']);
-	run(scratch, 'git', [...ident, 'commit', '-q', '-m', 'drill base']);
+	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill base']);
 	// The site build and the gates need the installed packages, not a second npm ci.
 	linkPackages(scratch);
 
@@ -289,7 +297,7 @@ function main() {
 		// packages link is a symlink, which the ignore rule node_modules/ (a
 		// folder pattern) does not match, so it is left out by name.
 		run(scratch, 'git', ['add', '-A', '--', '.', ':(exclude)node_modules']);
-		run(scratch, 'git', [...ident, 'commit', '-q', '-m', 'drill moved']);
+		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill moved']);
 		run(scratch, 'git', ['archive', '--format=tar', '-o', opts.emit, 'HEAD']);
 	}
 	// A root the site serves keeps its URL only through the public map of
