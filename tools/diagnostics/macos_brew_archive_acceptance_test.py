@@ -1300,7 +1300,7 @@ class NativeFixtureNameControls(unittest.TestCase):
                         f"^Installed executable mode changed: installed={installed:#o}, "
                         f"source={original:#o}, expected=0o755$",
                     ):
-                        probe.verify_installed(children, "71.36.1", source)
+                        probe.verify_installed(children, "71.36.1", source, "fixture-cask")
             children.run.assert_not_called()
 
 

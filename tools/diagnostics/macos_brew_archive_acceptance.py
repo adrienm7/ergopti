@@ -2470,7 +2470,7 @@ def render_cask(children, repository, tap, version, archive, checksum=None):
     return file
 
 
-def verify_installed(children, version, source):
+def verify_installed(children, version, source, cask):
     """Read native installed state independently of producer/cask rendering."""
     app = children.root / "apps" / BUNDLE
     require(app.is_dir() and not app.is_symlink(), "Actual Brew did not install an owned bundle")
@@ -2497,7 +2497,7 @@ def verify_installed(children, version, source):
         "Native Brew changed signed source bytes or modes",
     )
     children.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)], confined=True)
-    caskroom = children.root / "prefix/Caskroom/ergoptiplus"
+    caskroom = children.root / "prefix/Caskroom" / cask
     require((caskroom / version).is_dir(), "Actual Brew Caskroom lacks expected version")
     require(installed_caskfiles(caskroom, version), "Actual Brew Caskroom receipt is absent")
     return {"version": version, "bundle": tree_receipt(app), "caskroom": tree_receipt(caskroom)}
@@ -2637,19 +2637,21 @@ def _observe(
         xz_archive = produced[b] / (BUNDLE + ".tar.xz")
         server.add(a, zip_archive)
         server.add(b, xz_archive)
-        token = "ergopti/acceptance/ergoptiplus"
+        # The generator names the cask from the product manifest: a token typed
+        # here stayed "ergoptiplus" when the Ergoptia rename moved it.
+        cask = render_cask(children, repository, tap, a, zip_archive).stem
+        token = "ergopti/acceptance/" + cask
         command = [str(brew), "install", "--cask", "--appdir=" + str(root / "apps"), token]
-        render_cask(children, repository, tap, a, zip_archive)
         evidence.record("zip-install.begin")
         invoke_brew(children, command)
-        verify_installed(children, a, apps[a])
+        verify_installed(children, a, apps[a], cask)
         receipt["cases"]["zip_install"] = True
         evidence.record("zip-install", status="accepted", cases=receipt["cases"])
         render_cask(children, repository, tap, b, xz_archive)
         upgrade = [str(brew), "upgrade", "--cask", "--appdir=" + str(root / "apps"), token]
         evidence.record("xz-upgrade.begin")
         invoke_brew(children, upgrade)
-        installed = verify_installed(children, b, apps[b])
+        installed = verify_installed(children, b, apps[b], cask)
         receipt["cases"]["xz_upgrade"] = True
         evidence.record("xz-upgrade", status="accepted", cases=receipt["cases"])
         # Keep the legitimate expected checksum; corrupt only the served bytes.
@@ -2705,14 +2707,14 @@ def _observe(
             + " missing",
         )
         require(
-            verify_installed(children, b, apps[b]) == installed,
+            verify_installed(children, b, apps[b], cask) == installed,
             "Checksum refusal changed installed state",
         )
         receipt["cases"]["checksum_refusal_preserved"] = True
         evidence.record("checksum-refusal-preserved", status="accepted", cases=receipt["cases"])
         server.paths[path_c] = good_c
         invoke_brew(children, upgrade)
-        installed = verify_installed(children, c, apps[c])
+        installed = verify_installed(children, c, apps[c], cask)
         receipt["cases"]["checksum_retry"] = True
         evidence.record("checksum-retry", status="accepted", cases=receipt["cases"])
         # A real signed producer archive renamed under the declared URL has a
@@ -2744,7 +2746,7 @@ def _observe(
             "Actual Brew did not refuse missing declared artifact",
         )
         require(
-            verify_installed(children, c, apps[c]) == installed,
+            verify_installed(children, c, apps[c], cask) == installed,
             "Artifact refusal changed installed state",
         )
         receipt["cases"]["artifact_refusal_preserved"] = True
@@ -2753,7 +2755,7 @@ def _observe(
         server.paths[path_d] = good_d
         render_cask(children, repository, tap, d, good_d)
         invoke_brew(children, upgrade)
-        verify_installed(children, d, apps[d])
+        verify_installed(children, d, apps[d], cask)
         receipt["cases"]["artifact_retry"] = True
         evidence.record("artifact-retry", status="accepted", cases=receipt["cases"])
         require(not server.failures, "Owned TLS transport received undeclared origins")
