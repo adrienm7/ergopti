@@ -581,7 +581,7 @@ lose its tick. The exported item exists only once the widget is in a menu
 already handed to `app_indicator_set_menu`; set the image after the append.
 The XEmbed fallback pops the GtkMenu itself and draws no image. The PNGs are
 generated into `_shared/menu/data/row_icons/` (every package ships `_shared`,
-none ships `static/img`). Action: a new row image goes through the provider
+none ships `src/site/static/img`). Action: a new row image goes through the provider
 row's `image` and `menu/engine/row_icons.lua`; prove it with
 `sni_host.py --expect-icon-data`.
 
@@ -1397,7 +1397,7 @@ anchor map instead of deleting its route, and let
 
 ### project-site-cname-is-a-tracked-file
 
-The ergopti.fr custom domain lives in `static/CNAME` and is verified before each
+The ergopti.fr custom domain lives in `src/site/static/CNAME` and is verified before each
 Pages deployment, because a deployed artifact without it would drop the custom
 domain.
 

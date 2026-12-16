@@ -69,7 +69,12 @@ twice.public = [
 	{ url: '', from: 'zz_public' },
 	{ url: '', from: 'site_static' }
 ];
-assert.throws(() => publicFiles([...relocated, `${servedRoot}/CNAME`], twice), /published by both/);
+// One relocated file also left at its old place: two entries publish its URL.
+const clash = relocated.find((f) => f.startsWith('zz/public/')).slice('zz/public/'.length);
+assert.throws(
+	() => publicFiles([...relocated, `${servedRoot}/${clash}`], twice),
+	/published by both/
+);
 assert.throws(
 	() => publicFiles(tracked, { ...moved, public: [{ url: '', from: 'nope' }] }),
 	/unknown path id/

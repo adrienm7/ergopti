@@ -406,7 +406,7 @@ _RunTrayMenuContractVectors() {
 	; The setIcon vectors read A_IconFile, the icon AutoHotkey draws: the earlier
 	; spec's setIcon('active') passed because the adapter ignored the string, so
 	; nothing a setIcon did could fail (TRAY-04).
-	Logo := A_ScriptDir . "\..\..\..\img\logo\logo_simple.ico"
+	Logo := _ImgDir . "\logo\logo_simple.ico"
 	_Result_set_icon_draws_the_image() {
 		try {
 			Assert(FileExist(Logo) != "", "the fixture logo must exist: " . Logo)

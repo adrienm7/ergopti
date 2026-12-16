@@ -317,7 +317,7 @@ I18n_LocaleRows() {
 ; the site's authoritative PNG per row; every language row (the selector and
 ; the hotstring language packs) takes its flag from here.
 I18nFlagIconPath(Code) {
-	global _StaticDir, _I18nFlagExistsCache
+	global _ImgDir, _I18nFlagExistsCache
 
 	try {
 		if !IsSet(_I18nFlagExistsCache) || !(_I18nFlagExistsCache is Map)
@@ -326,7 +326,7 @@ I18nFlagIconPath(Code) {
 		_I18nFlagExistsCache := Map()
 	}
 
-	Path := _StaticDir . "\img\flags\" . Code . ".bmp"
+	Path := _ImgDir . "\flags\" . Code . ".bmp"
 	HasFlag := false
 	try {
 		if _I18nFlagExistsCache.Has(Code) {

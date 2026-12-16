@@ -179,7 +179,7 @@ jobs:
               *) exit 1 ;;
           esac
           SITE="$RUNNER_TEMP/received-site/site"
-          cmp -- static/CNAME "$SITE/CNAME"
+          cmp -- src/site/static/CNAME "$SITE/CNAME"
           if [[ "$SITE_TARGET" == main ]]; then
               test ! -e "$SITE/dev"
           fi
@@ -204,7 +204,7 @@ jobs:
               mkdir -p "$GHP/$DEPLOY_DIR"
               cp -r "$SITE"/. "$GHP/$DEPLOY_DIR/"
           fi
-          cmp -- static/CNAME "$GHP/$DEPLOY_DIR/CNAME"
+          cmp -- src/site/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"
           touch "$GHP/.nojekyll"
           git -C "$GHP" add -A
           if git -C "$GHP" diff --cached --quiet; then

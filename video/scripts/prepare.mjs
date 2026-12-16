@@ -28,6 +28,24 @@ import { parse as parseToml } from 'smol-toml';
 
 const VIDEO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(VIDEO_ROOT, '..');
+const PATH_IDS = (() => {
+	const manifest = JSON.parse(readFileSync(join(REPO_ROOT, 'manifest/paths.json'), 'utf-8'));
+	return { ...manifest.roots, ...manifest.anchors };
+})();
+
+/**
+ * The absolute folder of a root or anchor of the repository paths manifest,
+ * which the folder mover keeps current.
+ * @param {string} id
+ * @returns {string}
+ */
+function repoFolder(id) {
+	const expand = (key) => {
+		if (!Object.hasOwn(PATH_IDS, key)) throw new Error(`manifest/paths.json has no id ${key}`);
+		return PATH_IDS[key].replace(/\{([\w.]+)\}/g, (_, inner) => expand(inner));
+	};
+	return join(REPO_ROOT, expand(id));
+}
 const STATIC_ROOT = join(REPO_ROOT, 'static');
 const HOTSTRINGS_ROOT = join(STATIC_ROOT, 'ergopti_plus/_shared/hotstrings/data/catalogue');
 const ERGOPTI_EXTENSION_ROOT = join(STATIC_ROOT, 'layouts/registry/ergopti');
@@ -38,8 +56,8 @@ const PUBLIC_ROOT = join(VIDEO_ROOT, 'public');
 /** Published path under public/ → mirrored folder. */
 const PUBLIC_MIRRORS = {
 	'ergopti_plus/_shared': join(STATIC_ROOT, 'ergopti_plus/_shared'),
-	demo: join(STATIC_ROOT, 'demo'),
-	img: join(STATIC_ROOT, 'img'),
+	demo: repoFolder('site_demo'),
+	img: repoFolder('site_img'),
 	// Unedited recordings of the installed driver (scripts/record-screen.ps1).
 	real: join(VIDEO_ROOT, 'assets/real')
 };

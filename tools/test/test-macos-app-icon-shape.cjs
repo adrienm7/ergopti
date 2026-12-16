@@ -127,7 +127,8 @@ const end = script.indexOf('\n}\n', start);
 expect(start !== -1 && end !== -1, 'build_macos_app.sh has no build_icon function');
 const buildIcon = script.slice(start, end);
 expect(
-	buildIcon.includes(`local src="$REPO_ROOT/${MASTER_REL}"`),
+	buildIcon.includes('local src="$REPO_ROOT/$P_SITE_IMG/logo/logo_macos_app_icon.png"') &&
+		buildIcon.includes('. "$REPO_ROOT/tools/lib/_generated/paths.env"'),
 	`build_icon must make the .icns from the shaped master ${MASTER_REL}`
 );
 expect(

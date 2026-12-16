@@ -22,10 +22,12 @@ local M = {}
 --- tooltip carries the translated explanation.
 M.MISSING_TITLE = "⚠︎"
 
--- The logo of each [ui] menubar_icon variant, by pause state, under logo/ of the site images.
+-- The logo of each [ui] menubar_icon variant, by pause state, under the shared
+-- tray/data folder: byte copies of the site's logo_simple, logo_simple_disabled,
+-- logo_white and logo_black, pinned by the tray icon assets test.
 local FILES = {
-	v1 = { active = "logo_simple.png", paused = "logo_simple_disabled.png" },
-	v2 = { active = "logo_white.png",  paused = "logo_black.png" },
+	v1 = { active = "ergopti_tray.png",       paused = "ergopti_tray_paused.png" },
+	v2 = { active = "ergopti_tray_white.png", paused = "ergopti_tray_black.png" },
 }
 
 

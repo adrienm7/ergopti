@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2408,
-		"total": 13364,
-		"slash": 11264,
-		"hop": 1338,
+		"files": 2406,
+		"total": 13358,
+		"slash": 11261,
+		"hop": 1335,
 		"piecewise": 723,
 		"backslash": 39
 	},
@@ -1319,7 +1319,7 @@
 			"slash": 4
 		},
 		"static/ergopti_plus/linux/menu/engine/row_icons.lua": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/linux/menu/ui/builder/builder.lua": {
 			"slash": 2
@@ -1776,9 +1776,6 @@
 		"static/ergopti_plus/macos/core/ui/adapters/tooltip_renderer.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/core/ui/engine/notifications.lua": {
-			"hop": 1
-		},
 		"static/ergopti_plus/macos/core/ui/ui/builder.lua": {
 			"slash": 1
 		},
@@ -1967,9 +1964,6 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/menu/ui/builder/builder.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/menu/ui/init.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/menu/ui/transactions/global_scope.lua": {
@@ -6775,7 +6769,7 @@
 			"slash": 19
 		},
 		"tools/test/test-macos-bundle-payload.cjs": {
-			"hop": 7,
+			"hop": 5,
 			"slash": 21
 		},
 		"tools/test/test-macos-config-folder.cjs": {
@@ -7970,7 +7964,7 @@
 		"tools/test/test-windows-bundle-manifest.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 24
+			"slash": 23
 		},
 		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"hop": 1,

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="static/img/logo/logo_simple.svg" alt="Ergopti logo" width="90" />
+<img src="src/site/static/img/logo/logo_simple.svg" alt="Ergopti logo" width="90" />
 
 # Ergopti
 
@@ -49,7 +49,7 @@ An open-source keyboard layout designed to minimise finger travel and same-finge
 bigrams while remaining immediately usable — numbers stay on the top row, and the
 most common shortcuts (<kbd>Ctrl</kbd>+<kbd>A/C/V/X/Z</kbd>) stay on the left hand.
 
-![Base layer](static/img/ergopti_visuel.jpg)
+![Base layer](src/site/static/img/ergopti_visuel.jpg)
 
 |                        |                                                                              |
 | ---------------------- | ---------------------------------------------------------------------------- |
@@ -61,11 +61,11 @@ most common shortcuts (<kbd>Ctrl</kbd>+<kbd>A/C/V/X/Z</kbd>) stay on the left ha
 
 **AltGr layer** — programming symbols grouped for memorability:
 
-![AltGr layer](static/img/ergopti_altgr.jpg)
+![AltGr layer](src/site/static/img/ergopti_altgr.jpg)
 
 **Ctrl layer** — standard shortcuts preserved on the left side:
 
-![Ctrl layer](static/img/ergopti_ctrl.jpg)
+![Ctrl layer](src/site/static/img/ergopti_ctrl.jpg)
 
 ---
 
@@ -81,7 +81,7 @@ bonuses, but is entirely optional. Everything is **free, open-source and
 local-first, with no account and no telemetry**: typing data never leaves the
 machine, and the AI runs locally or through the API you choose.
 
-![Base layer +](static/img/ergopti_plus.jpg)
+![Base layer +](src/site/static/img/ergopti_plus.jpg)
 
 | Feature                  |                                                                                                                                             |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |

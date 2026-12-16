@@ -36,6 +36,7 @@ local WrapMutation  = require("menu.engine.wrap_mutation")
 local MenuWatchers  = require("menu.ui.builder.watchers")
 local TrayMenu      = require("tray.adapters.menu")
 local MenubarLogo   = require("menu.ui.menubar_logo")
+local Paths         = require("core.fs.engine.paths")
 local Storage      = require("core.fs.adapters.storage")
 local TimerScheduler = require("core.events.timer_scheduler")
 local DeferredWork = require("core.timing.engine.deferred_work")
@@ -352,10 +353,11 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- once from the listener and once from the menu refresh that follows.
 		-- The icon depends on exactly two inputs; when neither moved there is
 		-- nothing to redraw.
-		-- The shared logo directory is logo/ of the site images (two levels up from
-		-- static/ergopti_plus/macos, where base_dir points). Each state draws its
-		-- own file: a missing one is never drawn as the other state (TRAY-05).
-		local logo_path, missing_logo = MenubarLogo.choose(base_dir .. "../../img/logo/", variant, paused,
+		-- The logos live in the shared tree's tray/data folder, which the app
+		-- ships. Each state draws its own file: a missing one is never drawn
+		-- as the other state (TRAY-05), and an unreachable shared tree reports
+		-- the bare file name as missing.
+		local logo_path, missing_logo = MenubarLogo.choose(Paths.shared("tray/data/") or "", variant, paused,
 			MenubarLogo.file_exists)
 
 		-- The tooltip names the item for VoiceOver, paused or not, and says

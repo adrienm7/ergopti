@@ -50,6 +50,12 @@ function createStartupCodeFixture(container, sourceWindows) {
 		path.join(container, repoPaths.rel(id)),
 		path.resolve(sourceWindows, path.posix.relative(repoPaths.rel(WINDOWS_ID), repoPaths.rel(id)))
 	]);
+	// A source run finds the image folder from the checkout root, which the
+	// paths manifest marks (RepoPaths.RepoRoot in the entry point).
+	const manifest = path.join(container, repoPaths.MANIFEST_REL);
+	fs.mkdirSync(path.dirname(manifest), { recursive: true });
+	fs.copyFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.MANIFEST_REL), manifest);
+	for (const [destination] of links) fs.mkdirSync(path.dirname(destination), { recursive: true });
 	const installed = [];
 	try {
 		for (const [destination, source] of links) {

@@ -106,13 +106,14 @@ end
 --- Stages Ergoptia.app under `root` from the repository, once for every
 --- scenario (a boot must leave it as it found it), with the layout
 --- tools/build/macos-bundle-manifest.json declares: the driver and the shared
---- tree without tests, launcher sources or documentation, the menu logos, the
---- newest keyboard-layout bundle, the layout registry and a build stamp.
+--- tree without tests, launcher sources or documentation (the menu logos are
+--- in its tray/data folder), the newest keyboard-layout bundle, the layout
+--- registry and a build stamp.
 --- @param repo string Repository root.
 --- @param root string Scenario root.
 local function stage_app(repo, root)
 	local static = root .. "/Ergoptia.app/Contents/Resources/static"
-	run("mkdir -p " .. q(static .. "/ergopti_plus") .. " " .. q(static .. "/img/logo") .. " "
+	run("mkdir -p " .. q(static .. "/ergopti_plus") .. " "
 		.. q(static .. "/layouts") .. " " .. q(static .. "/ergopti/macos/bundles") .. " "
 		.. q(root .. "/Ergoptia.app/Contents/MacOS"))
 	run("cp -R " .. q(repo .. "/static/ergopti_plus/macos") .. " " .. q(repo .. "/static/ergopti_plus/_shared")
@@ -120,9 +121,6 @@ local function stage_app(repo, root)
 	run("rm -rf " .. q(static .. "/ergopti_plus/macos/tests") .. " " .. q(static .. "/ergopti_plus/macos/launcher")
 		.. " " .. q(static .. "/ergopti_plus/_shared/tests") .. " " .. q(static .. "/ergopti_plus/_shared/tests/lua"))
 	run("find " .. q(static .. "/ergopti_plus") .. " -name '*.md' -type f -exec rm -f {} +")
-	for _, logo in ipairs({ "logo_black.png", "logo_simple.png", "logo_simple_disabled.png", "logo_white.png" }) do
-		run("cp " .. q(repo .. "/static/img/logo/" .. logo) .. " " .. q(static .. "/img/logo/"))
-	end
 	run("cp -R " .. q(repo .. "/static/layouts/registry") .. " " .. q(static .. "/layouts/"))
 	local newest = nil
 	local listing = io.popen("ls " .. q(repo .. "/static/ergopti/macos/bundles"))

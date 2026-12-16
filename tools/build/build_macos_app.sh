@@ -653,7 +653,9 @@ build_installed_source_module() {
 # rounded plate in Finder and Quick Look (field report 2026-11-23).
 build_icon() {
 	log "Generating Ergoptia.icns from logo_macos_app_icon.png"
-	local src="$REPO_ROOT/static/img/logo/logo_macos_app_icon.png"
+	# shellcheck source=../lib/_generated/paths.env
+	. "$REPO_ROOT/tools/lib/_generated/paths.env"
+	local src="$REPO_ROOT/$P_SITE_IMG/logo/logo_macos_app_icon.png"
 	[ -f "$src" ] || fail "icon source missing: $src"
 	local iconset="$BUILD_DIR/Ergoptia.iconset"
 	rm -rf "$iconset"

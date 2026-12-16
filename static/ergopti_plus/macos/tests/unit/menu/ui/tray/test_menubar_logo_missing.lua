@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Regression — a missing menu-bar logo is said, not swapped (TRAY-05)
 --- DESCRIPTION:
---- update_icon drew logo_simple.png when logo_simple_disabled.png was missing,
+--- update_icon drew ergopti_tray.png when ergopti_tray_paused.png was missing,
 --- so a paused driver looked running, and drew the title « 🔧 » when the logo
 --- itself was missing, with nothing in the log. Each state now draws its own
 --- file; a missing one is logged once, the warning sign is drawn, and the
@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 package.loaded["menu.ui.menubar_logo"] = nil
 local MenubarLogo = require("menu.ui.menubar_logo")
 
-local DIR = "/Applications/Ergopti/img/logo/"
+local DIR = "/Applications/Ergopti/tray/data/"
 
 --- A file probe answering from a set of present paths.
 --- @param present table Paths that exist.
@@ -35,22 +35,22 @@ end
 helpers.describe("menu-bar logo: each state draws its own file (tray-05)", function()
 
 	helpers.it("draws the disabled logo while paused when it exists", function()
-		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "logo_simple_disabled.png"] = true }))
-		helpers.assert_eq(path, DIR .. "logo_simple_disabled.png")
+		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "ergopti_tray_paused.png"] = true }))
+		helpers.assert_eq(path, DIR .. "ergopti_tray_paused.png")
 		helpers.assert_eq(missing, nil)
 	end)
 
 	helpers.it("never draws the running logo for a missing disabled one", function()
-		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "logo_simple.png"] = true }))
+		local path, missing = MenubarLogo.choose(DIR, "v1", true, probe({ [DIR .. "ergopti_tray.png"] = true }))
 		helpers.assert_eq(path, nil, "a paused driver drawn with the running logo looks running")
-		helpers.assert_eq(missing, DIR .. "logo_simple_disabled.png", "the missing file is named for the log")
+		helpers.assert_eq(missing, DIR .. "ergopti_tray_paused.png", "the missing file is named for the log")
 	end)
 
 	helpers.it("reports a missing logo of either variant", function()
 		local _, missing_v1 = MenubarLogo.choose(DIR, "v1", false, probe({}))
-		helpers.assert_eq(missing_v1, DIR .. "logo_simple.png")
-		local _, missing_v2 = MenubarLogo.choose(DIR, "v2", true, probe({ [DIR .. "logo_white.png"] = true }))
-		helpers.assert_eq(missing_v2, DIR .. "logo_black.png")
+		helpers.assert_eq(missing_v1, DIR .. "ergopti_tray.png")
+		local _, missing_v2 = MenubarLogo.choose(DIR, "v2", true, probe({ [DIR .. "ergopti_tray_white.png"] = true }))
+		helpers.assert_eq(missing_v2, DIR .. "ergopti_tray_black.png")
 	end)
 
 	helpers.it("refuses an unknown variant instead of drawing one", function()
@@ -96,7 +96,7 @@ helpers.describe("menu-bar logo: update_icon draws through the choice (tray-05)"
 		helpers.assert_true(body:find("Logger.error(LOG, \"Menu-bar logo '%s' is missing", 1, true) ~= nil,
 			"a missing logo is logged")
 		helpers.assert_true(body:find("MenubarLogo.MISSING_TITLE", 1, true) ~= nil, "the warning sign is drawn")
-		helpers.assert_true(body:find("logo_simple", 1, true) == nil,
+		helpers.assert_true(body:find("ergopti_tray", 1, true) == nil,
 			"no file name is chosen outside the choice, where it fell back to the running logo")
 		helpers.assert_true(body:find("🔧", 1, true) == nil, "the wrench said nothing about a missing file")
 	end)

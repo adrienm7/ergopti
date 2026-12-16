@@ -319,16 +319,24 @@ BootProfile_Stamp("Bundle extracted")
 ; (resolved by Bundle_Init above). In dev mode _StaticDir walks up two levels
 ; from the script location (static/ergopti_plus/windows → static) and _VendorDir
 ; is the vendor/ sibling of the entry script.
+; _ImgDir is the site's image folder (the manifest's site_img id), which holds
+; the tray logos, the language flags and the app icons: the bundle keeps its
+; repository-relative path under _BundleDir, a source run finds it from the
+; checkout root.
+#Include _generated/repo_paths.ahk
 if A_IsCompiled {
 		_StaticDir := _BundleDir . "\static"
 		_VendorDir := _BundleDir . "\vendor"
+		_ImgDir := _BundleDir . "\" . StrReplace(RepoPaths.Ids["site_img"], "/", "\")
 } else {
 		SplitPath(A_ScriptDir, , &_DriversDir_early)    ; static/ergopti_plus
 		SplitPath(_DriversDir_early, , &_StaticDir)     ; static
 		_VendorDir := A_ScriptDir . "\vendor"
+		_ImgDir := RepoPaths.Abs("site_img", A_ScriptDir)
 }
 global _StaticDir
 global _VendorDir
+global _ImgDir
 ; Sub-roots derived from _StaticDir — declared here so every #Include below can use them.
 global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
 global _DriverDir := _StaticDir . "\ergopti_plus\windows"

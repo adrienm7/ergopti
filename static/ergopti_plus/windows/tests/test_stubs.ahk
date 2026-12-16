@@ -322,6 +322,10 @@ global _DriverDir := _StaticDir . "\ergopti_plus\windows"
 ; in Ergoptia.ahk must be mirrored here or the first read from a unit test
 ; raises "global variable has not been assigned a value".
 global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
+; The site's image folder (logos, flags, app icons), found as the entry point
+; finds it in a source run.
+#Include %A_LineFile%\..\..\_generated\repo_paths.ahk
+global _ImgDir := RepoPaths.Abs("site_img", A_LineFile)
 
 ; Hotstring engine globals normally maintained by layouts/engine/layout.ahk.
 ; The LastSentCharacters ring buffer is defined in infra/hotstring_engine.ahk;

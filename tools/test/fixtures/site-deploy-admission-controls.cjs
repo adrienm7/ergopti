@@ -691,7 +691,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			fs.mkdirSync(siteDirectory, { recursive: true });
 			fs.writeFileSync(path.join(sourceRoot, 'package-lock.json'), '{}\n');
 			const cname = Buffer.from('fixture.example\n');
-			fs.writeFileSync(path.join(sourceRoot, 'static/CNAME'), cname);
+			fs.writeFileSync(path.join(sourceRoot, 'src/site/static/CNAME'), cname);
 			const admitted = await owner.admitProducer(
 				fixture(target).selection,
 				reader(fixture(target)).readApi
@@ -842,7 +842,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			assert.throws(() => owner.verifyDownloaded(admitted, files, ports), /foreign lock_sha256/);
 			controls++;
 			fs.writeFileSync(path.join(sourceRoot, 'package-lock.json'), '{}\n');
-			fs.writeFileSync(path.join(sourceRoot, 'static/CNAME'), 'foreign.example\n');
+			fs.writeFileSync(path.join(sourceRoot, 'src/site/static/CNAME'), 'foreign.example\n');
 			assert.throws(() => owner.verifyDownloaded(admitted, files, ports), /CNAME/);
 			controls++;
 		}

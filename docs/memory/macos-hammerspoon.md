@@ -121,7 +121,7 @@ body, transparent 100 px margin); otherwise Finder, the Dock and Quick Look
 shrink it onto a gray or white rounded plate. The full-bleed square logo did
 exactly that (field report 2026-11-23). `Ergoptia.icns`, shared by the
 launcher and the embedded Hammerspoon, is built from
-`static/img/logo/logo_macos_app_icon.png`, which
+`src/site/static/img/logo/logo_macos_app_icon.png`, which
 `tools/codegen/codegen-macos-app-icon.cjs` renders from
 `logo_simple_square.svg`; change the logo there and regenerate, never feed
 `build_icon` a square image. The body must stay opaque: a translucent seam or a

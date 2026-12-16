@@ -26,7 +26,7 @@ function setup(artifact, { event = 'push', source = 'a'.repeat(40) } = {}) {
 	const lock = Buffer.from('{"fixture":true}\n'),
 		cname = Buffer.from('fixture.invalid\n');
 	fs.writeFileSync(path.join(files.sourceRoot, 'package-lock.json'), lock);
-	fs.writeFileSync(path.join(files.sourceRoot, 'static/CNAME'), cname);
+	fs.writeFileSync(path.join(files.sourceRoot, 'src/site/static/CNAME'), cname);
 	const env = {
 		GITHUB_ACTIONS: 'true',
 		GITHUB_REPOSITORY: admission.REPOSITORY,

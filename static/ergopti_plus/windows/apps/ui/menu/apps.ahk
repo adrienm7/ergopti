@@ -119,8 +119,8 @@ BundledApps_Launch(App, Env := 0, StartFn := 0, ShortcutFn := 0) {
  * @returns {String}
  */
 BundledApps_IconPath(App) {
-	global _StaticDir
-	return _StaticDir . "\img\apps\" . App["id"] . ".ico"
+	global _ImgDir
+	return _ImgDir . "\apps\" . App["id"] . ".ico"
 }
 
 /**

@@ -90,7 +90,7 @@ film's order.
 | Driver window captures | `static/ergopti_plus/_shared/ui/*`        | `npm run capture:ui`     |
 | Dashboard demo data    | `tools/dev/gen-demo-metrics.cjs`          | regenerate, then capture |
 | Real screen recordings | the installed driver on a Windows machine | `npm run capture:screen` |
-| Logo                   | `static/img/logo/`                        | copied by `capture:ui`   |
+| Logo                   | `src/site/static/img/logo/`               | copied by `capture:ui`   |
 
 Feature counts shown on screen (2,994 hotstrings, 110 models, 173 actions,
 335 settings, 21 languages) are the figures the sales page measures at build

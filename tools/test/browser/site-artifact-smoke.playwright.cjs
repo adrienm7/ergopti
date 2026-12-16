@@ -435,7 +435,7 @@ async function main(args = process.argv.slice(2)) {
 	);
 	const context = artifact.ciContext(process.env, process.cwd());
 	const build = artifact.readReceipt(buildFile);
-	const cname = artifact.fileHash(path.resolve('static/CNAME'), {
+	const cname = artifact.fileHash(path.resolve('src/site/static/CNAME'), {
 		maximumBytes: 4096,
 		capture: true
 	}).content;

@@ -50,6 +50,7 @@ const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
 const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
 const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
 const DRIVER_REL = 'static/ergopti_plus/windows';
+const IMG_REL = repoPaths.rel('site_img');
 const ENTRY_REL = `${DRIVER_REL}/Ergoptia.ahk`;
 const VENDOR_REL = `${DRIVER_REL}/vendor`;
 const LAYOUT_DEFAULTS_REL = `${SHARED_REL}/layouts/data/defaults.json`;
@@ -463,6 +464,11 @@ function arcnameOf(rel) {
 const entry = read(ENTRY_REL);
 for (const [label, pattern] of [
 	['compiled _StaticDir', /_StaticDir := _BundleDir \. "\\static"/],
+	[
+		'compiled _ImgDir',
+		/_ImgDir := _BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["site_img"\], "\/", "\\"\)/
+	],
+	['source-run _ImgDir', /_ImgDir := RepoPaths\.Abs\("site_img", A_ScriptDir\)/],
 	['compiled _VendorDir', /_VendorDir := _BundleDir \. "\\vendor"/],
 	['source-run _VendorDir', /_VendorDir := A_ScriptDir \. "\\vendor"/]
 ]) {
@@ -472,8 +478,7 @@ for (const [label, pattern] of [
 }
 
 // Every tree a runtime root global reaches: _SharedDir, _ExtensionsDir, the
-// registry folder, _StaticDir's img/ (tray icons, flags, the onboarding assets
-// host) and favicon.ico, _VendorDir, and _DriverDir's PowerShell workers, field
+// registry folder, _ImgDir (tray icons, flags, the onboarding assets host), _VendorDir, and _DriverDir's PowerShell workers, field
 // run steps, field report coverage and generated files. Chains that reach anywhere else are reported
 // below instead of passing silently.
 const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
@@ -481,8 +486,7 @@ const UNIVERSE_PREFIXES = [
 	SHARED_REL,
 	'static/ergopti_plus/extensions',
 	registryFolder,
-	repoPaths.rel('site_img'),
-	'static/favicon.ico',
+	IMG_REL,
 	VENDOR_REL,
 	`${DRIVER_REL}/ai/engine/ollama/ollama_managed_files.ps1`,
 	`${DRIVER_REL}/ai/engine/ollama/ollama_managed_acquisition.ps1`,
@@ -607,6 +611,7 @@ function ahkReferences() {
 	const roots = new Map([
 		['_BundleDir', ''],
 		['_StaticDir', 'static'],
+		['_ImgDir', IMG_REL],
 		['_VendorDir', 'vendor']
 	]);
 	for (let grew = true; grew; ) {
@@ -975,8 +980,8 @@ function audit(shipped, refs) {
 		for (const [label, test] of NEVER_SHIPPED) {
 			if (test(arc)) problems.push(`${arc} ships but is a ${label}`);
 		}
-		if (!/^(?:static|vendor)\//.test(arc))
-			problems.push(`${arc} ships outside static/ and vendor/`);
+		if (!/^(?:static|vendor)\//.test(arc) && !arc.startsWith(`${IMG_REL}/`))
+			problems.push(`${arc} ships outside static/, vendor/ and ${IMG_REL}/`);
 	}
 	return problems;
 }

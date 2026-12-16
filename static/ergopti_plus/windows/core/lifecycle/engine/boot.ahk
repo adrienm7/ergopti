@@ -150,7 +150,7 @@ TooltipDequeueInit()
 
 ; _LogoDir: fully-normalized absolute path avoids any '..' traversal that
 ; TraySetIcon may refuse to resolve on some Windows configurations.
-global _LogoDir := _StaticDir . "\img\logo"
+global _LogoDir := _ImgDir . "\logo"
 
 ; Tray icon paths are deliberately NOT part of ScriptInformation so that
 ; ReadScriptConfig() cannot override them from a user's [Script] section in

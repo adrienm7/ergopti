@@ -10,17 +10,6 @@
 			"source": "static/ergopti_plus/_shared",
 			"target": "ergopti_plus/_shared",
 			"reason": "Shared Lua modules, WebView applications, locales, hotstrings, database schema and defaults, resolved through core/fs/engine/paths.lua (Paths.shared)."
-		},
-		{
-			"source": "static/img",
-			"target": "img",
-			"reason": "Only the images the driver opens: the menu bar and notification logos (menu/ui/init.lua, core/ui/engine/notifications.lua). The other images belong to the website and the Windows onboarding flags.",
-			"only": [
-				"logo/logo_black.png",
-				"logo/logo_simple.png",
-				"logo/logo_simple_disabled.png",
-				"logo/logo_white.png"
-			]
 		}
 	],
 	"external": [

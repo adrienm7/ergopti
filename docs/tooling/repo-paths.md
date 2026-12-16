@@ -83,8 +83,8 @@ drill.
 | `layouts`                       | `static/layouts`                                        | root                                          |
 | `corpus`                        | `static/corpus`                                         | root                                          |
 | `benchmarks`                    | `static/benchmarks`                                     | root                                          |
-| `site_img`                      | `static/img`                                            | root                                          |
 | `site.assets`                   | `src/site/static`                                       | `{site}/static`                               |
+| `site_img`                      | `src/site/static/img`                                   | root                                          |
 | `site_media`                    | `src/site/static/media`                                 | root                                          |
 | `site_documents`                | `src/site/static/documents`                             | root                                          |
 | `site_demo`                     | `src/site/static/demo`                                  | root                                          |
@@ -107,8 +107,8 @@ drill.
 | `site.routes`                   | `src/site/routes`                                       | `{site}/routes`                               |
 | `site.lib`                      | `src/site/lib`                                          | `{site}/lib`                                  |
 | `site.app_html`                 | `src/site/app.html`                                     | `{site}/app.html`                             |
-| `site.cname`                    | `static/CNAME`                                          | `{site_static}/CNAME`                         |
-| `site.favicon`                  | `static/favicon.ico`                                    | `{site_static}/favicon.ico`                   |
+| `site.cname`                    | `src/site/static/CNAME`                                 | `{site.assets}/CNAME`                         |
+| `site.favicon`                  | `src/site/static/favicon.ico`                           | `{site.assets}/favicon.ico`                   |
 | `tools.test`                    | `tools/test`                                            | `{tools}/test`                                |
 | `tools.build`                   | `tools/build`                                           | `{tools}/build`                               |
 | `tools.codegen`                 | `tools/codegen`                                         | `{tools}/codegen`                             |

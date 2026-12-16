@@ -40,7 +40,7 @@ global ONBOARDING_APP_ID := "onboarding"
 ; packaged local web UI. Mappings are per-CoreWebView2 instance, so this does not
 ; affect the model_browser host that shares the same environment.
 global ONBOARDING_VHOST        := "ergopti.onboarding"   ; -> _SharedDir\ui\onboarding
-global ONBOARDING_VHOST_ASSETS := "ergopti.assets"       ; -> _StaticDir (language flags)
+global ONBOARDING_VHOST_ASSETS := "ergopti.assets"       ; -> _ImgDir (language flags)
 ; COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW — let the page load these mapped
 ; resources, including cross-origin from the assets host.
 global WEBVIEW_HOST_ACCESS_ALLOW := 1
@@ -225,13 +225,13 @@ _Onboarding_TryWeb() {
 	; Map virtual hosts BEFORE navigating so the document and every relative
 	; asset resolve through a real origin (see ONBOARDING_VHOST comment for why
 	; file:// is avoided). The frontend folder serves index.html/script.js/style.css;
-	; the static folder serves the flag PNGs injected as absolute URLs.
+	; the image folder serves the flag PNGs injected as absolute URLs.
 	; Map the SHARED-UI parent folder (not just onboarding/) so relative paths
 	; like ../host_bridge.js resolve correctly inside the mapped origin. WebView2
 	; blocks any path that escapes the VHOST root — mapping the parent keeps
 	; every shared ui/ asset reachable without duplicating host_bridge.js.
 	try _OnbWeb_WebView.SetVirtualHostNameToFolderMapping(ONBOARDING_VHOST, _SharedDir . "\ui", WEBVIEW_HOST_ACCESS_ALLOW)
-	try _OnbWeb_WebView.SetVirtualHostNameToFolderMapping(ONBOARDING_VHOST_ASSETS, _StaticDir, WEBVIEW_HOST_ACCESS_ALLOW)
+	try _OnbWeb_WebView.SetVirtualHostNameToFolderMapping(ONBOARDING_VHOST_ASSETS, _ImgDir, WEBVIEW_HOST_ACCESS_ALLOW)
 
 	ReadingPrefs_Track(_OnbWeb_WebView)
 	_OnbWeb_WebView.AddScriptToExecuteOnDocumentCreated(_OnbWeb_SeedScript(_ob_locale))
@@ -734,11 +734,11 @@ _OnbWeb_LocalesJson() {
 ; WebView2 frontend renders these PNGs as <img> instead of the emoji glyph the
 ; macOS WKWebView path displays from [_meta].flag.
 _OnbWeb_FlagUrl(Code) {
-	global _StaticDir, ONBOARDING_VHOST_ASSETS
-	path := _StaticDir . "\img\flags\" . Code . ".png"
+	global _ImgDir, ONBOARDING_VHOST_ASSETS
+	path := _ImgDir . "\flags\" . Code . ".png"
 	if !FileExist(path)
 		return ""
-	return "https://" . ONBOARDING_VHOST_ASSETS . "/img/flags/" . Code . ".png"
+	return "https://" . ONBOARDING_VHOST_ASSETS . "/flags/" . Code . ".png"
 }
 
 ; Reads the [_meta].flag glyph for a locale from its JSON file. Returns "" when

@@ -248,21 +248,21 @@ nightly and on any change to `manifest/` or the mover.
 
 ## 2. Current map
 
-| Path                                                               | Files | What it is                                                                                                  |
-| ------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------- |
-| `src/site/routes`, `src/site/lib`, `src/site/app.html`             | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
-| `static/ergopti_plus/{windows,macos,linux}`                        | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
-| `static/ergopti_plus/_shared`                                      | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
-| `static/ergopti_plus/old`, `docs`, `extensions`                    | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
-| `static/ergopti`                                                   | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
-| `static/layouts`                                                   | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
-| `static/corpus`, `static/benchmarks`                               | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
-| `static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
-| `packages/hotstrings-web`                                          | 24    | Hotstring editor package used by the site                                                                   |
-| `video/`                                                           | 58    | Remotion promotional video project                                                                          |
-| `tools/`                                                           | 2,062 | Gates (1,215 in `tools/test`), builds, codegen, diagnostics                                                 |
-| `docs/`                                                            | 4,685 | Audits (4,604), design, memory, plans, tooling                                                              |
-| `_generated/` folders                                              | 155   | Committed generator outputs beside their consumers                                                          |
+| Path                                                                        | Files | What it is                                                                                                  |
+| --------------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `src/site/routes`, `src/site/lib`, `src/site/app.html`                      | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
+| `static/ergopti_plus/{windows,macos,linux}`                                 | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
+| `static/ergopti_plus/_shared`                                               | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
+| `static/ergopti_plus/old`, `docs`, `extensions`                             | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
+| `static/ergopti`                                                            | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
+| `static/layouts`                                                            | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
+| `static/corpus`, `static/benchmarks`                                        | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
+| `src/site/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
+| `packages/hotstrings-web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
+| `video/`                                                                    | 58    | Remotion promotional video project                                                                          |
+| `tools/`                                                                    | 2,062 | Gates (1,215 in `tools/test`), builds, codegen, diagnostics                                                 |
+| `docs/`                                                                     | 4,685 | Audits (4,604), design, memory, plans, tooling                                                              |
+| `_generated/` folders                                                       | 155   | Committed generator outputs beside their consumers                                                          |
 
 ## 3. Target tree
 

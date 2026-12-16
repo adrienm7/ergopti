@@ -411,7 +411,7 @@ function main(argv = process.argv.slice(2), env = process.env, cwd = process.cwd
 		'receipt must be outside the site tree.'
 	);
 	const identity = ciContext(env, cwd);
-	const sourceCname = path.join(cwd, 'static/CNAME');
+	const sourceCname = path.join(cwd, 'src/site/static/CNAME');
 	const expectedCname = fileHash(sourceCname, { maximumBytes: 4096, capture: true }).content;
 	if (command === 'seal') {
 		const receipt = seal(directory, identity, expectedCname);

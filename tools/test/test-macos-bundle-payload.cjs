@@ -65,7 +65,7 @@ const SHARED_ROOT = 'ergopti_plus/_shared';
 
 // Static-root entries the packaged app may contain: the staged trees plus the
 // directories the keyboard-layout and registry functions own
-const ALLOWED_TOP_LEVEL = new Set(['ergopti_plus', 'img', 'ergopti', 'layouts']);
+const ALLOWED_TOP_LEVEL = new Set(['ergopti_plus', 'ergopti', 'layouts']);
 
 // Reads that no path literal of the reader shows. `reader` is a staged target
 // or, for the launcher, a repository path; every `needle` must still be in it.
@@ -87,36 +87,36 @@ const CURATED_READS = [
 	},
 	{
 		reader: 'ergopti_plus/macos/menu/ui/init.lua',
-		needles: ['MenubarLogo.choose(base_dir .. "../../img/logo/"'],
+		needles: ['MenubarLogo.choose(Paths.shared("tray/data/")'],
 		targets: [
-			'img/logo/logo_simple.png',
-			'img/logo/logo_simple_disabled.png',
-			'img/logo/logo_black.png',
-			'img/logo/logo_white.png'
+			`${SHARED_ROOT}/tray/data/ergopti_tray.png`,
+			`${SHARED_ROOT}/tray/data/ergopti_tray_paused.png`,
+			`${SHARED_ROOT}/tray/data/ergopti_tray_black.png`,
+			`${SHARED_ROOT}/tray/data/ergopti_tray_white.png`
 		],
 		why: 'the menu bar icon passes the logo folder to the logo chooser'
 	},
 	{
 		reader: 'ergopti_plus/macos/menu/ui/menubar_logo.lua',
 		needles: [
-			'"logo_simple.png"',
-			'"logo_simple_disabled.png"',
-			'"logo_black.png"',
-			'"logo_white.png"',
+			'"ergopti_tray.png"',
+			'"ergopti_tray_paused.png"',
+			'"ergopti_tray_black.png"',
+			'"ergopti_tray_white.png"',
 			'logo_dir .. (paused and files.paused or files.active)'
 		],
 		targets: [
-			'img/logo/logo_simple.png',
-			'img/logo/logo_simple_disabled.png',
-			'img/logo/logo_black.png',
-			'img/logo/logo_white.png'
+			`${SHARED_ROOT}/tray/data/ergopti_tray.png`,
+			`${SHARED_ROOT}/tray/data/ergopti_tray_paused.png`,
+			`${SHARED_ROOT}/tray/data/ergopti_tray_black.png`,
+			`${SHARED_ROOT}/tray/data/ergopti_tray_white.png`
 		],
 		why: 'the logo chooser joins one of four logo names to the logo folder'
 	},
 	{
 		reader: 'ergopti_plus/macos/core/ui/engine/notifications.lua',
-		needles: ['_base .. "../../../../../img/logo/logo_simple.png"'],
-		targets: ['img/logo/logo_simple.png'],
+		needles: ['require("core.fs.engine.paths").shared("tray/data/ergopti_tray.png")'],
+		targets: [`${SHARED_ROOT}/tray/data/ergopti_tray.png`],
 		why: 'notifications carry the logo'
 	},
 	{
@@ -944,7 +944,7 @@ const bypasses = [
 		'a tree copied with rsync',
 		BUILD.replace(
 			stageLine,
-			`${stageLine}\trsync -a "$REPO_ROOT/static/img/" "$static_root/img/"\n`
+			`${stageLine}\trsync -a "$REPO_ROOT/$P_SITE_IMG/" "$static_root/img/"\n`
 		)
 	],
 	[
@@ -1200,7 +1200,7 @@ try {
 		['ergopti_plus/macos/ai/engine/network-retry.sh', 'a file a bootstrap script sources'],
 		['ergopti_plus/_shared/ui/host_bridge.js', 'a script a WebView page loads'],
 		['ergopti_plus/_shared/hotstrings/data/catalogue/defaults.toml', 'a shared data file'],
-		['img/logo/logo_white.png', 'a curated image read'],
+		[`${SHARED_ROOT}/tray/data/ergopti_tray_white.png`, 'a curated image read'],
 		['ergopti_plus/macos/uv.lock', 'the committed MLX lock file'],
 		['ergopti_plus/_shared/ui/vendor/LICENSES.md', 'the vendored code license notice']
 	];

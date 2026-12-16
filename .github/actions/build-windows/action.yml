@@ -258,7 +258,8 @@ runs:
         $runtime = "$env:TEMP\AutoHotkey\AutoHotkey64.exe"
         $in   = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.ahk"
         $out  = "${{ github.workspace }}\static\ergopti_plus\windows\Ergoptia.exe"
-        $icon = "${{ github.workspace }}\static\favicon.ico"
+        Import-Module "${{ github.workspace }}\tools\lib\RepoPaths.psm1"
+        $icon = Get-RepoPath -Id site.favicon -Start "${{ github.workspace }}"
         $stdout = "$env:RUNNER_TEMP\ahk2exe_stdout.txt"
         $stderr = "$env:RUNNER_TEMP\ahk2exe_stderr.txt"
         # /silent suppresses any Ahk2Exe GUI dialogs that would block

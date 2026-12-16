@@ -93,7 +93,7 @@ async function verifyBundles(files, env, ports = {}) {
 	const bundleNames = targets.map((row) => row.target);
 	const rootBefore = directory(files.bundleRoot, bundleNames);
 	const lockFile = path.join(files.sourceRoot, 'package-lock.json');
-	const cnameFile = path.join(files.sourceRoot, 'static/CNAME');
+	const cnameFile = path.join(files.sourceRoot, 'src/site/static/CNAME');
 	const lock = artifact.fileHash(lockFile).sha256;
 	const sourceCname = artifact.fileHash(cnameFile, { maximumBytes: 4096, capture: true });
 	refuse(sourceCname.content.length > 0, 'canonical CNAME bytes are required.');
