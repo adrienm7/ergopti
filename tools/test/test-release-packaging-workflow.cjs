@@ -37,6 +37,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const YAML = require('yaml');
 const pipeline = require('./ci-full-default.cjs');
 const Mac = require('./fixtures/macos-stage-source.cjs');
 // The macOS launch job installs, launches and records every scenario of its lot in one step.
@@ -1176,7 +1177,6 @@ const macosSmokeStep = releaseStep(
 );
 if (macosSmokeStep !== null) {
 	for (const token of [
-		'python3 tools/diagnostics/macos_release_launch_test.py',
 		'node tools/build/macos-release-archives.cjs --ci-install',
 		'python3 tools/diagnostics/macos-release-launch.py /Applications/Ergoptia.app'
 	]) {
@@ -1185,6 +1185,65 @@ if (macosSmokeStep !== null) {
 		}
 	}
 }
+
+// A step that runs only on a release, or only on main, never holds a unit
+// test: dev never reaches it, so on 2026-12-16 the launch observer's fixture
+// broke on main alone. Such a test runs in a step of every build instead.
+const UNIT_TEST_FILE = /(?:^|[\s/])(?:[\w-]+_test\.py|test-[\w.-]+\.cjs)\b/m;
+/**
+ * Lists the steps of `workflows` that hold a unit test behind a release or main gate.
+ * @param {Record<string, string>} workflows Workflow text by file name.
+ * @returns {string[]} One "file job: step" entry per offending step.
+ */
+function releaseOnlyUnitTests(workflows) {
+	const found = [];
+	for (const [file, text] of Object.entries(workflows)) {
+		for (const [job, body] of Object.entries(YAML.parse(text).jobs || {})) {
+			for (const step of body.steps || []) {
+				const gate = `${body.if || ''} ${step.if || ''}`;
+				const gated = /(?<!!\s*)\binputs\.release\b|refs\/heads\/main/.test(gate);
+				if (gated && typeof step.run === 'string' && UNIT_TEST_FILE.test(step.run))
+					found.push(`${file} ${job}: ${step.name}`);
+			}
+		}
+	}
+	return found;
+}
+const WORKFLOW_DIR = require('../lib/repo-paths.cjs').abs('github.workflows');
+const workflowTexts = Object.fromEntries(
+	fs
+		.readdirSync(WORKFLOW_DIR)
+		.filter((name) => /\.ya?ml$/.test(name))
+		.map((name) => [name, fs.readFileSync(path.join(WORKFLOW_DIR, name), 'utf8')])
+);
+for (const offending of releaseOnlyUnitTests(workflowTexts))
+	errors.push(`a release-only step runs a unit test dev never reaches: ${offending}`);
+const launchObserver = pipeline.findStep('Unit test the release launch observer');
+if (
+	launchObserver.file !== MACOS_BOX ||
+	launchObserver.job !== PACKAGE_JOB[MACOS_BOX] ||
+	!/python3 \S+\/macos_release_launch_test\.py$/m.test(launchObserver.body)
+)
+	errors.push('package-macos must unit test the release launch observer on every build');
+// The ratchet itself: the 2026-12-16 smoke step, unit test included, is refused.
+const gatedControl = [
+	'jobs:',
+	'  package-macos:',
+	'    steps:',
+	'      - name: Smoke',
+	"        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
+	'        run: |',
+	'          python3 macos_release_launch_test.py',
+	''
+].join('\n');
+if (releaseOnlyUnitTests({ 'control.yml': gatedControl }).length !== 1)
+	errors.push('the release-only unit test control was not refused');
+if (
+	releaseOnlyUnitTests({
+		'control.yml': gatedControl.replace('(inputs.release)', '(!inputs.release)')
+	}).length !== 0
+)
+	errors.push('a step skipped on a release was read as release-only');
 
 // NATIVE_SPARKLE_FIXTURE_BEGIN
 // The launcher cell of E2E installs the keyless tool its archive fixture signs with.

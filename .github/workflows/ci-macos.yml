@@ -2767,6 +2767,15 @@ jobs:
           node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
           node tools/build/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
 
+      # The launch observer's unit tests run on every build, not only on a
+      # release: on 2026-12-16 their fixture broke on main alone, twice,
+      # because dev never reached the release-only smoke step below.
+      - name: Unit test the release launch observer
+        if: ${{ steps.stage-admission.outcome == 'success' }}
+        shell: bash
+        timeout-minutes: 3
+        run: python3 tools/diagnostics/macos_release_launch_test.py
+
       # The one test Build keeps: a release archive that crashes on launch is
       # never signed. The cold MLX bootstrap of the build host runs in the
       # macOS 26 lot of Install and launch, from an application that lot builds.
@@ -2777,7 +2786,6 @@ jobs:
         shell: bash
         timeout-minutes: 3
         run: |
-          python3 tools/diagnostics/macos_release_launch_test.py
           test ! -e /Applications/Ergoptia.app
           node tools/build/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
               > "$RUNNER_TEMP/release-install.json"

@@ -889,6 +889,12 @@
 					"shell": "bash"
 				},
 				{
+					"name": "Unit test the release launch observer",
+					"if": "${{ steps.stage-admission.outcome == 'success' }}",
+					"timeout-minutes": 3,
+					"shell": "bash"
+				},
+				{
 					"name": "Smoke test built Ergoptia.app (crash-on-launch guard)",
 					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
 					"timeout-minutes": 3,

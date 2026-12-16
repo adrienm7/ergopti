@@ -7414,7 +7414,7 @@
 		"tools/test/test-release-packaging-workflow.cjs": {
 			"hop": 2,
 			"piecewise": 2,
-			"slash": 28
+			"slash": 27
 		},
 		"tools/test/test-reload-gate-single-source.cjs": {
 			"hop": 1,
