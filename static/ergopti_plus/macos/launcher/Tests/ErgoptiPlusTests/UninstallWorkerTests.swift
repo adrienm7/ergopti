@@ -215,7 +215,15 @@ final class UninstallWorkerTests: XCTestCase {
 		XCTAssertTrue(former.contains("if [ -L '\(folder)' ]; then exit 77; fi; "))
 		XCTAssertTrue(former.contains("/bin/rm -rf '\(folder)'; "))
 		let stale = OwnedRuntimeUninstall.staleRuntimeProgram()
-		XCTAssertTrue(stale.hasPrefix(former), "the former runtime goes first, in the same administrator shell")
+		// The busy check stays first (OwnedRuntimeServiceRepairTests): a live install refuses before anything,
+		// the former runtime included, is stopped. The former runtime goes next, before the current one.
+		guard let busy = stale.range(of: "/usr/sbin/lsof"), let formerStep = stale.range(of: former),
+			let current = stale.range(of: "task_step=stale_runtime; ") else {
+			return XCTFail(stale)
+		}
+		XCTAssertTrue(stale.hasPrefix("task_step=" + OwnedRuntimeUninstall.busyStep + "; "), stale)
+		XCTAssertLessThan(busy.lowerBound, formerStep.lowerBound, "the busy check comes before the former runtime")
+		XCTAssertLessThan(formerStep.lowerBound, current.lowerBound, "the former runtime goes in the same administrator shell")
 		XCTAssertTrue(OwnedRuntimeUninstall.script().hasSuffix(former), "the uninstall retires it too")
 		XCTAssertNotEqual(OwnedRuntimeUninstall.formerFolder, OwnedRuntimeUninstall.ownedFolder)
 	}

@@ -120,7 +120,9 @@ enum OwnedRuntimeUninstall {
 	/// stuck. Removing it is safe only when no helper holds it: a live helper keeps it open for its whole
 	/// transaction, so the shell first asks `lsof`, before it stops anything, and refuses (status 77) at
 	/// `install_busy` unless lsof answers 1 (no process has it open), so a missing lsof refuses too, and when a
-	/// ledger is not a plain file; a stage that is not a plain folder refuses at `stale_install`.
+	/// ledger is not a plain file; a stage that is not a plain folder refuses at `stale_install`. The runtime of the
+	/// builds before the Ergoptia rename (former_runtime) is retired right after that check, so a busy install
+	/// refuses before anything, the former runtime included, is stopped.
 	static func staleRuntimeProgram() -> String {
 		let busy = staleLedgers.map { ledger in
 			"task_debt='\(ownedFolder)/\(ledger)'; if [ -e \"$task_debt\" ] || [ -L \"$task_debt\" ]; then "
@@ -131,7 +133,7 @@ enum OwnedRuntimeUninstall {
 			+ "if [ -e \"$task_stage\" ] || [ -L \"$task_stage\" ]; then "
 			+ "[ -d \"$task_stage\" ] && [ ! -L \"$task_stage\" ] || exit 77; /bin/rm -rf \"$task_stage\"; fi; done; "
 		let ledgers = staleLedgers.map { "/bin/rm -f '\(ownedFolder)/\($0)'; " }.joined()
-		return formerRuntimeProgram() + "task_step=\(busyStep); " + busy
+		return "task_step=\(busyStep); " + busy + formerRuntimeProgram()
 			+ "task_step=stale_runtime; " + retirementSteps([coreJob]).map { $0 + "; " }.joined()
 			+ "task_step=stale_install; " + stages + ledgers
 	}
