@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Personal-Hotstring New-Section Live-Toggle Seed Meta Test
 ; DESCRIPTION:
-; Static source guard for finding F4 (personal-hotstring-live-toggle-seed).
+; Behaviour guard for finding F4 (personal-hotstring-live-toggle-seed).
 ;
 ; A personal-hotstring section created live via the editor's "Nouvelle section"
 ; button was never seeded into Features["hotstrings"]["personal"] — only the
@@ -28,11 +28,28 @@
 
 
 
+; Builds a row for a live section the Features Map does not hold, then for one
+; it does, and records the WARNING the skip must leave.
 _PHNS_AssertMenuRowWithLabelGuarded() {
-	Body := _DriverFuncBody("MenuRowWithLabel")
-	Assert(Body != "", "MenuRowWithLabel() declaration must exist in menu/ui/builder/engine.ahk")
-	Assert(InStr(Body, "FeatureLocateV2(Features, V2Path) == false") > 0,
-		"MenuRowWithLabel must skip an item whose feature does not resolve, mirroring MenuRowFromManifest's guard (personal-hotstring-live-toggle-seed)")
+	global Features
+	Saved := Features
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try {
+		Features := Map("hotstrings", Map("personal", Map("seeded", Map("enabled", true))))
+		AssertEqual("", MenuRowWithLabel("hotstrings.personal.unseeded", "Unseeded", "Personal"),
+			"an unresolved v2 path must yield no row rather than a toggle that silently no-ops")
+		Warned := false
+		for Line in Lines
+			Warned := Warned || (InStr(Line, "[WARNING]") && InStr(Line, "hotstrings.personal.unseeded"))
+		AssertTrue(Warned, "the skipped row must be logged at WARNING")
+		Row := MenuRowWithLabel("hotstrings.personal.seeded", "Seeded", "Personal")
+		AssertTrue(Row is Map, "a seeded section still gets its row, so the refusal above is not vacuous")
+		AssertTrue(Row["checked"], "and the row reflects the seeded state")
+	} finally {
+		LoggerClearTestSink()
+		Features := Saved
+	}
 }
 Test("menu: MenuRowWithLabel skips an unresolved v2 path instead of wiring a dead toggle (personal-hotstring-live-toggle-seed)",
 	_PHNS_AssertMenuRowWithLabelGuarded)
