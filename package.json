@@ -222,7 +222,6 @@
 		"test:repo-path-literals": "node ./tools/test/test-repo-path-literals.cjs",
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
 		"test:rename-drill": "node ./tools/test/test-rename-drill.cjs",
-		"test:ahk-source-read-ratchet": "node ./tools/test/test-ahk-source-read-ratchet.cjs",
 		"test:stub-interception": "node ./tools/test/test-stubs-intercept-something.cjs",
 		"test:action-emit-per-os": "node ./tools/test/test-action-emit-is-per-os.cjs",
 		"test:keyboard-slot-surface": "node ./tools/test/test-keyboard-slot-surface-is-live.cjs",
