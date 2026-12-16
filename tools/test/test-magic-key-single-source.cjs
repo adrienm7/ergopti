@@ -135,6 +135,61 @@ for (const driver of ['windows', 'macos', 'linux']) {
 	}
 }
 
+// ===== 3) No Windows trigger may type the magic key's glyph =====
+//
+// F41 (audit 2026-07-20): two SFB triggers of the Windows distances catalogue
+// typed the default glyph instead of composing ScriptInformation["MagicKey"],
+// so with a custom trigger_char those expansions never fired. A trigger reaches
+// the glyph only through the setting (the key lives in one place).
+
+const TRIGGER_CALL = /\bCreate(?:CaseSensitive)?Hotstrings?\(\s*"[^"]*"\s*,\s*"([^"]*)"/g;
+
+/**
+ * Lists the literal triggers of a source that spell the magic glyph.
+ * @param {string} src AutoHotkey source.
+ * @returns {string[]} The offending trigger literals.
+ */
+function glyphTriggers(src) {
+	const code = src
+		.split(/\r?\n/)
+		.filter((line) => !/^\s*;/.test(line))
+		.join('\n');
+	const found = [];
+	TRIGGER_CALL.lastIndex = 0;
+	let m;
+	while ((m = TRIGGER_CALL.exec(code)) !== null)
+		if (MAGIC && m[1].includes(MAGIC)) found.push(m[1]);
+	return found;
+}
+
+if (MAGIC) {
+	// The detector must see the shape it forbids, and pass the composed form.
+	if (
+		glyphTriggers(`CreateCaseSensitiveHotstrings("*", "mà${MAGIC}", "mettre à jour")`).length !== 1
+	)
+		errors.push('the magic-glyph trigger detector no longer sees a typed glyph');
+	if (
+		glyphTriggers('CreateCaseSensitiveHotstrings("*", "mà" . ScriptInformation["MagicKey"], "x")')
+			.length
+	)
+		errors.push('the magic-glyph trigger detector refuses a composed magic key');
+	let triggerCalls = 0;
+	for (const { rel, src } of driverSources('windows')) {
+		if (!rel.endsWith('.ahk')) continue;
+		TRIGGER_CALL.lastIndex = 0;
+		triggerCalls += (src.match(TRIGGER_CALL) || []).length;
+		for (const trigger of glyphTriggers(src))
+			errors.push(
+				`${rel}: the trigger "${trigger}" types the magic key; compose it from ` +
+					'ScriptInformation["MagicKey"] so a custom trigger_char still fires.'
+			);
+	}
+	if (triggerCalls < 20)
+		errors.push(
+			`saw only ${triggerCalls} Windows trigger registration(s) — the scan is broken, not clean`
+		);
+}
+
 if (scanned < 200) {
 	errors.push(`walked only ${scanned} driver source file(s) — the scan is broken, not clean`);
 }
