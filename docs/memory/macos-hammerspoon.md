@@ -1138,6 +1138,17 @@ that ledger; the fix reaches the Mac only with the next owned runtime build,
 because the helper is compiled into the signed runtime. Action: a new durable ledger the first install writes goes into
 `staleLedgers` or gets its own recovery owner, in the launcher, which ships
 without a runtime rebuild.
+The first-install helper also refuses a VirtualHIDDevice job launchd already
+runs, after it has published the files and started the Core, so the stale step
+retires both owned jobs, not only the Core (field log 2026-12-16: every
+reinstall over a complete install ended `install_cleanup_pending`).
+`do shell script` returns only stdout for a shell that succeeded, and the
+helper exits 0 with its half-finished result, so its stderr trail must be
+printed on stdout to reach the log. `python3 -I` ignores every `PYTHON*`
+variable, the launcher's PYTHONDONTWRITEBYTECODE included: a bundled script
+that imports siblings must also pass `-B`, or its `__pycache__` breaks the app
+seal that the capture's identity proof validates. Action: route new helper
+notes through the trail, and run bundled Python with `-IB`.
 
 ### project-hs-karabiner-switch-precedes-lease-and-guardian
 

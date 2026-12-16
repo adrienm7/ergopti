@@ -8,6 +8,12 @@
 	},
 	"points": [
 		{
+			"id": "owned_runtime_reinstall_upgrade",
+			"title": "Owned runtime reinstall over a complete install",
+			"checks": [],
+			"not_testable": "Needs a Mac whose installed runtime the identity proof refuses and the administrator prompt answered by hand, which no run drives: follow the steps; the stale step's job retirement, the relayed helper trail, the named proof and the localized reasons are unit-tested (OwnedRuntimeServiceRepairTests, test_runtime_install, test_installed_physical_source)."
+		},
+		{
 			"id": "rename_ergoptia_upgrade",
 			"title": "Upgrade of an installed 1.1.x to the renamed Ergoptia 1.2.0",
 			"checks": [],

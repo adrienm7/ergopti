@@ -294,6 +294,23 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   failure offers « Réessayer » with the log path. Windows: a managed Ollama model pull from the missing-model offer
   or a repair now shows the progress window when the model page is closed. Left: the real-Mac check
   `remap_install_progress` (TODO-tests-macos.md).
+- **Owned runtime reinstall over a complete install (field log 2026-12-16, 1.2.0).** Fixed: the install's stale step
+  now retires the VirtualHIDDevice job, its plist and its ledger too (the first-install helper refused a loaded job
+  after publishing, so every reinstall ended `install_cleanup_pending`); the shell relays the helper's trail after a
+  half-finished result, so the log names the step; the identity refusal names the failed proof (`runtime`,
+  `app_signature`, `embedded_signature`, `module_signature`, `process_signature`, `launcher_image`...); the managed
+  Ollama pull no longer writes `__pycache__` into the app bundle (`-I` ignored PYTHONDONTWRITEBYTECODE); the install
+  dialogs and the progress window show a localized sentence per reason. Left: (1) once a field log names the failed proof, offer the runtime
+  reinstall only for `runtime` and name an app reinstall for the bundle proofs (today every identity refusal offers
+  the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build; (3) other
+  dialogs still embed an English technical reason after a localized sentence (`dialog.reset_defaults.failed`,
+  `dialog.unused_keys.failed`, `user_actions.command_failed*`, `layouts.linux_ergopti_*_failed`,
+  `keepawake.library.refused`, `llm.test_prediction.failed`, `apps.cloner.python_offer.failed`): give each reason a
+  localized sentence, all three OS; (4) a config migration op that quotes the bare bundle identifiers 1.1.3 and
+  earlier wrote in `hotstrings.typed_languages_apps` (and the game maps), instead of the warning that asks to choose
+  them again; it needs a new op in the shared migration registry and its Windows and JS twins; (5) an i18n
+  placeholder for the application name, derived from `manifest/products.json`, so no locale text spells it
+  (tools/test/test-i18n-app-name.cjs guards the application-only keys meanwhile).
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergopti` with its per-user `karabiner` home in the Ergopti support
