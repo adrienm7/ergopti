@@ -26,57 +26,9 @@
 ; =================================================
 ; =================================================
 
-_UCSG_CoreOwnsImmutableRequestPolicy() {
-	Builder := _DriverFuncBody("_Updater_NewRequestContext")
-	Validator := _DriverFuncBody("_Updater_RequestContextValid")
-	Policy := _DriverFuncBody("_Updater_RequestPolicy")
-	Publisher := _DriverFuncBody("_Updater_RequestMayPublish")
-	BridgeReader := _DriverFuncBody("_Updater_ReadManualBridgeMessage")
-	Resume := _DriverFuncBody("Updater_OnSuspendResume")
-	Assert(Builder != "" and Validator != "" and Policy != ""
-		and Publisher != "" and BridgeReader != "" and Resume != "",
-		"AHK-14 request provenance helpers must all remain defined")
-
-	Assert(InStr(Builder, "RequestId:") > 0
-		and InStr(Builder, "PauseTerminalState:") > 0
-		and InStr(Builder, "Origin:") > 0
-		and InStr(Builder, "BornSuspended:") > 0
-		and InStr(Builder, "Generation:") > 0
-		and InStr(Builder, "Channel:") > 0
-		and InStr(Builder, "ChannelEpoch:") > 0,
-		"request creation must capture immutable identity/provenance plus one request-scoped terminal claim")
-	ObjectGate := InStr(Validator, 'Type(Request) != "Object"')
-	IdentityGate := InStr(Validator, 'HasProp("RequestId")')
-	OriginGate := InStr(Validator, 'HasProp("Origin")')
-	BornGate := InStr(Validator, 'HasProp("BornSuspended")')
-	GenerationGate := InStr(Validator, 'HasProp("Generation")')
-	ChannelGate := InStr(Validator, 'HasProp("Channel")')
-	ChannelEpochGate := InStr(Validator, 'HasProp("ChannelEpoch")')
-	FirstRead := InStr(Validator, "Origin := Request.Origin")
-	Assert(ObjectGate > 0 and IdentityGate > ObjectGate and OriginGate > IdentityGate and BornGate > OriginGate
-		and GenerationGate > BornGate and ChannelGate > GenerationGate
-		and ChannelEpochGate > ChannelGate and FirstRead > ChannelEpochGate,
-		"malformed callback provenance must fail closed before any property read")
-
-	ValidateAt := InStr(Policy, "_Updater_RequestContextValid(Request)")
-	BornAt := InStr(Policy, "Request.BornSuspended", , ValidateAt)
-	BackgroundAt := InStr(Policy, "UPDATER_REQUEST_ORIGIN_BACKGROUND", , ValidateAt)
-	Assert(ValidateAt > 0 and BornAt > ValidateAt and BackgroundAt > ValidateAt,
-		"the shared policy must validate first and silently drop background work born or caught paused (a manual request runs whatever the pause, UPD-2)")
-	Assert(InStr(Policy, "Request.ChannelEpoch != _UpdaterChannelEpoch", , ValidateAt) > 0,
-		"request publication policy must reject stale channel epochs even after A-B-A")
-	Assert(InStr(Publisher, "_Updater_QueueManualPauseNotice(Request)") > 0,
-		"interrupted manual work must retain one visible terminal instead of becoming a silent no-op")
-	Assert(InStr(Resume, "_UpdaterPendingManualPauseNoticeIds") > 0,
-		"resume must drain the exact deduplicated request identities")
-	ReadAt := InStr(BridgeReader, "ReadFn.Call()")
-	CatchAt := ReadAt > 0 ? InStr(BridgeReader, "catch as Err", , ReadAt) : 0
-	LogAt := CatchAt > 0 ? InStr(BridgeReader, "LoggerError(", , CatchAt) : 0
-	Assert(ReadAt > 0 and CatchAt > ReadAt and LogAt > CatchAt,
-		"a yielding bridge read failure must stay fail-closed and reach the file logger")
-}
-Test("meta updater AHK-14: core owns immutable visible pause policy",
-	_UCSG_CoreOwnsImmutableRequestPolicy)
+; The request provenance and its shared policy are driven by
+; unit/updater/engine/test_request_pause.ahk; this file keeps the producer and
+; consumer ordering no single call can observe.
 
 _UCSG_DurableUpdaterSettingsFinishPublication() {
 	Channel := _DriverFuncBody("Updater_SetChannel")

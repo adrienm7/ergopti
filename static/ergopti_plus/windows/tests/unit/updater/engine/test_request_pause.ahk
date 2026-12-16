@@ -476,3 +476,54 @@ _UpdaterTest_InstallPolicyKeepsPauseContract() {
 }
 Test("Updater UPD-2: installs keep the pause contract while checks answer (upd-2-manual-check-while-paused)",
 	_UpdaterTest_InstallPolicyKeepsPauseContract)
+
+_UpdaterTest_ThrowBridgeRead() {
+	throw Error("bridge gone")
+}
+
+; AHK-14: a request carries its immutable provenance, and the shared policy
+; drops a stale channel epoch even when the channel String matches again (A-B-A),
+; and background work born or caught paused. A bridge read failure stays closed
+; and reaches the logger.
+_UpdaterTest_RequestProvenancePolicy() {
+	global UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_REQUEST_ORIGIN_BACKGROUND, _UpdaterChannelEpoch
+	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_DROP
+	Saved := _UpdaterTest_SaveRequestState()
+	try {
+		_UpdaterTest_ResetRequestState()
+		First := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
+		Second := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_BACKGROUND, false)
+		AssertTrue(_Updater_RequestContextValid(First), "a fresh request is valid")
+		AssertEqual(First.RequestId + 1, Second.RequestId, "each request has its own identity")
+		AssertEqual("main", First.Channel, "the request captures the channel")
+		AssertFalse(First.PauseTerminalState.Claimed, "no terminal is claimed at birth")
+		AssertThrows(() => _Updater_NewRequestContext("elsewhere"), "an unknown origin is refused")
+		AssertEqual(UPDATER_REQUEST_POLICY_ALLOW, _Updater_RequestPolicy(Second, false),
+			"background work born and kept running publishes")
+		AssertEqual(UPDATER_REQUEST_POLICY_DROP, _Updater_RequestPolicy(Second, true),
+			"background work caught paused drops")
+		BornPaused := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_BACKGROUND, true)
+		AssertEqual(UPDATER_REQUEST_POLICY_DROP, _Updater_RequestPolicy(BornPaused, false),
+			"background work born paused drops after the resume")
+		_UpdaterChannelEpoch += 1
+		AssertEqual(UPDATER_REQUEST_POLICY_DROP, _Updater_RequestPolicy(First, false),
+			"a request from an older channel epoch drops although its channel name matches")
+		Lines := []
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		try Envelope := _Updater_ReadManualBridgeMessage(_UpdaterTest_ThrowBridgeRead)
+		finally LoggerClearTestSink()
+		AssertFalse(Envelope.Ok, "a failed bridge read stays closed")
+		AssertEqual(UPDATER_REQUEST_ORIGIN_MANUAL, Envelope.Request.Origin,
+			"the provenance is captured before the yielding read")
+		Logged := false
+		for Line in Lines
+			Logged := Logged || InStr(Line, "Could not read changelog bridge message")
+		AssertTrue(Logged, "the read failure reaches the logger")
+		Read := _Updater_ReadManualBridgeMessage(() => "open")
+		AssertTrue(Read.Ok && Read.Message == "open", "a readable bridge message is returned")
+	} finally {
+		_UpdaterTest_RestoreRequestState(Saved)
+	}
+}
+Test("Updater AHK-14: requests carry provenance and the policy drops stale and paused background work",
+	_UpdaterTest_RequestProvenancePolicy)
