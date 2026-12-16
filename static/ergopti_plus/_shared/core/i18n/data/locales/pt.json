@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "A IA permanece desligada até o Ollama estar instalado. Clique para o transferir.",
 	"ollama.switch_declined_body": "O Ollama não foi instalado, por isso o backend de IA atual continua ativo. Selecione novamente o backend Ollama para o transferir, ou instale-o a partir de ollama.com.",
 	"ollama.downloading": "A baixar modelo Ollama…",
+	"ollama.model_pull_done": "O modelo %s está instalado.",
 	"ollama.fail_title": "Falha no Ollama",
 	"ollama.install_subtitle": "Preparando servidor Ollama local…",
 	"ollama.install_title": "Instalando motor de IA (Ollama)",

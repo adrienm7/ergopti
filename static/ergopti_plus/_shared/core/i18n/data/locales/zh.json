@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "在安装 Ollama 之前，AI 保持关闭。点击下载。",
 	"ollama.switch_declined_body": "未安装 Ollama，当前的 AI 后端保持启用。请再次选择 Ollama 后端进行下载，或从 ollama.com 安装。",
 	"ollama.downloading": "正在下载 Ollama 模型…",
+	"ollama.model_pull_done": "模型 %s 已安装。",
 	"ollama.fail_title": "Ollama 错误",
 	"ollama.install_subtitle": "正在准备本地 Ollama 服务器…",
 	"ollama.install_title": "正在安装 AI 引擎 (Ollama)",

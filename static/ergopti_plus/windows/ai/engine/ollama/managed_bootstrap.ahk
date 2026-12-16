@@ -943,11 +943,58 @@ class OllamaManagedBootstrap {
 			}
 			if !this._MenuPullCurrent(Operation)
 				return false
+			this._MenuPullWindowOpen(Operation)
 			return this._MenuPullDispatch(Operation)
 		} catch as Err {
 			this._MenuPullFail(Operation)
 			throw Err
 		}
+	}
+
+	/**
+	 * Shows a menu or repair pull in the progress window when the model page is
+	 * not open to show it: from the missing-model offer or a repair, the pull of
+	 * a model of several gigabytes otherwise ran with nothing on screen until it
+	 * ended (field report 2026-12-16, the class of the silent macOS engine install).
+	 * @param {Map} Operation The menu pull.
+	 * @returns {Boolean} True when the window shows this pull.
+	 */
+	_MenuPullWindowOpen(Operation) {
+		global LLM_PULL_PERCENT_LISTENER
+		if HasMethod(LLM_PULL_PERCENT_LISTENER, "Call")
+			return false
+		Operation["window"] := this._True(this._MenuPullWindow("open", Operation))
+		LoggerInfo("LLM.managed", "Managed menu model download shown in the progress window: {1}.",
+			Operation["window"] ? "yes" : "no")
+		return Operation["window"]
+	}
+
+	/**
+	 * The one window effect of a menu pull, apart so a test observes it.
+	 * @param {String} Action open, progress, done or fail.
+	 * @param {Map} Operation The menu pull.
+	 * @param {Any} Value The percentage or the failure message.
+	 * @returns {Boolean} True when the effect was applied.
+	 */
+	_MenuPullWindow(Action, Operation, Value := "") {
+		if this.Port is Map
+			return false
+		switch Action {
+			case "open":
+				; Cancel only hides the window: the pull goes on and its end is still reported.
+				OllamaWV_Show("ollama_install", t("ollama.download_subtitle"), (*) => OllamaWV_Close())
+				OllamaWV_SetStep(t("ollama.downloading"))
+				OllamaWV_SetDetail(Operation["tag"])
+			case "progress":
+				OllamaWV_SetProgress(Value)
+			case "done":
+				OllamaWV_Done(true, this._Message("ollama.model_pull_done", Operation["tag"]))
+			case "fail":
+				OllamaWV_SetError(Value)
+			default:
+				throw ValueError("Unknown menu pull window action: " . Action)
+		}
+		return true
 	}
 
 	/** Starts the operation's pull, its first or its retry, and observes its percentage. */
@@ -984,11 +1031,14 @@ class OllamaManagedBootstrap {
 		Percent := ""
 		try Percent := LLM_OllamaPullPercent(PullOwner["task"].outputTail(LLM_PULL_PERCENT_TAIL_BYTES))
 		; Paused, the page is told nothing; the pull itself keeps running.
-		if (!A_IsSuspended && Percent != "" && Percent > Told && HasMethod(Listener, "Call")) {
+		if (!A_IsSuspended && Percent != "" && Percent > Told) {
 			Told := Percent
-			try Listener.Call(Operation["tag"], Percent)
-			catch as Err
-				LoggerWarn("LLM.managed", "Pull percentage observer raised: {1}.", Err.Message)
+			if HasMethod(Listener, "Call")
+				try Listener.Call(Operation["tag"], Percent)
+				catch as Err
+					LoggerWarn("LLM.managed", "Pull percentage observer raised: {1}.", Err.Message)
+			if Operation.Get("window", false)
+				this._MenuPullWindow("progress", Operation, Percent)
 		}
 		this._RearmPercentPoll(TimingsGet("llm", "pull_progress_poll_ms"), "_PollMenuPullPercent", Operation, PullOwner, Told)
 		return true
@@ -1047,6 +1097,8 @@ class OllamaManagedBootstrap {
 			this._Ui(MessageKey, Operation["tag"])
 			if !(this.Port is Map) && this.UiShown && !A_IsSuspended
 				OllamaWV_SetError(this._Message(MessageKey, Operation["tag"]))
+			else if Operation.Get("window", false)
+				this._MenuPullWindow("fail", Operation, this._Message(MessageKey, Operation["tag"]))
 		} finally this.Cancel()
 		return false
 	}
@@ -1088,6 +1140,8 @@ class OllamaManagedBootstrap {
 			return this._MenuPullFail(Operation)
 		if Receipt["names"].Has(LLM_LocalModelNormalize(Operation["tag"])) {
 			OnDone := Operation["callback"]
+			if Operation.Get("window", false)
+				this._MenuPullWindow("done", Operation)
 			this._MenuPullRetire(Operation)
 			if HasMethod(OnDone, "Call")
 				OnDone.Call()

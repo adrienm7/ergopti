@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "Ollama इंस्टॉल होने तक AI बंद रहता है। डाउनलोड करने के लिए क्लिक करें।",
 	"ollama.switch_declined_body": "Ollama इंस्टॉल नहीं हुआ, इसलिए मौजूदा AI बैकएंड सक्रिय रहता है। इसे डाउनलोड करने के लिए Ollama बैकएंड फिर से चुनें, या ollama.com से इंस्टॉल करें।",
 	"ollama.downloading": "Ollama मॉडल डाउनलोड हो रहा है…",
+	"ollama.model_pull_done": "मॉडल %s स्थापित हो गया है।",
 	"ollama.fail_title": "Ollama विफलता",
 	"ollama.install_subtitle": "स्थानीय Ollama सर्वर तैयार किया जा रहा है…",
 	"ollama.install_title": "AI इंजन स्थापित किया जा रहा है (Ollama)",

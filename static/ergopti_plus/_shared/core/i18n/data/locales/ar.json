@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "يبقى الذكاء الاصطناعي متوقفًا حتى يتم تثبيت Ollama. انقر لتنزيله.",
 	"ollama.switch_declined_body": "لم يتم تثبيت Ollama، لذا تبقى الواجهة الخلفية الحالية للذكاء الاصطناعي نشطة. اختر واجهة Ollama الخلفية مرة أخرى لتنزيله، أو ثبّته من ollama.com.",
 	"ollama.downloading": "جارٍ تنزيل نموذج Ollama…",
+	"ollama.model_pull_done": "تم تثبيت النموذج %s.",
 	"ollama.fail_title": "خطأ في Ollama",
 	"ollama.install_subtitle": "جارٍ تحضير خادم Ollama المحلي…",
 	"ollama.install_title": "جارٍ تثبيت محرك الذكاء الاصطناعي (Ollama)",

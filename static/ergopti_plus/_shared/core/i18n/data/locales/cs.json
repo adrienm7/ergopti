@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "AI zůstane vypnutá, dokud nebude Ollama nainstalována. Kliknutím ji stáhnete.",
 	"ollama.switch_declined_body": "Ollama nebyla nainstalována, takže aktuální backend AI zůstává aktivní. Vyberte znovu backend Ollama a stáhněte ji, nebo ji nainstalujte z ollama.com.",
 	"ollama.downloading": "Stahování modelu Ollama…",
+	"ollama.model_pull_done": "Model %s je nainstalován.",
 	"ollama.fail_title": "Chyba Ollama",
 	"ollama.install_subtitle": "Příprava lokálního serveru Ollama…",
 	"ollama.install_title": "Instalace AI enginu (Ollama)",

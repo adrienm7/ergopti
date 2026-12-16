@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "ИИ остаётся выключенным, пока Ollama не установлена. Нажмите, чтобы загрузить.",
 	"ollama.switch_declined_body": "Ollama не установлена, поэтому текущий бэкенд ИИ остаётся активным. Выберите бэкенд Ollama снова, чтобы загрузить её, или установите её с ollama.com.",
 	"ollama.downloading": "Загрузка модели Ollama…",
+	"ollama.model_pull_done": "Модель %s установлена.",
 	"ollama.fail_title": "Ошибка Ollama",
 	"ollama.install_subtitle": "Подготовка локального сервера Ollama…",
 	"ollama.install_title": "Установка движка ИИ (Ollama)",

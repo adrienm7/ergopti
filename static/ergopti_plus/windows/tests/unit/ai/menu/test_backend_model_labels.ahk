@@ -312,6 +312,56 @@ _LBMD_PullPercentWiring() {
 Test("model-selector-progress: a menu pull's percentage reaches the page row of its tag",
 	_LBMD_PullPercentWiring)
 
+; Field report 2026-12-16: a pull from the missing-model offer or a repair ran
+; with nothing on screen when the model page was closed, since only that page
+; heard the percentage. The progress window now shows it, and its end.
+class _LBMD_MenuWindowProbe extends OllamaManagedBootstrap {
+	__New() {
+		this.Seen := []
+	}
+
+	_MenuPullWindow(Action, Operation, Value := "") {
+		this.Seen.Push(Action . (Value == "" ? "" : ":" . Value))
+		return true
+	}
+}
+
+_LBMD_MenuPullWindow() {
+	global LLM_PULL_PERCENT_LISTENER
+	Saved := LLM_PULL_PERCENT_LISTENER
+	try {
+		Probe := _LBMD_MenuWindowProbe()
+		LLM_PULL_PERCENT_LISTENER := (Tag, Percent) => 0
+		Shown := Map("tag", "qwen3:4b")
+		AssertFalse(Probe._MenuPullWindowOpen(Shown), "the open page shows the pull itself")
+		AssertEqual(0, Probe.Seen.Length)
+		LLM_PULL_PERCENT_LISTENER := 0
+		Operation := Map("tag", "qwen3:4b")
+		AssertTrue(Probe._MenuPullWindowOpen(Operation), "with the page closed the window shows the pull")
+		Frames := ["pulling 6a07:  12% x", "pulling 6a07:  40% x", "pulling 966d:   0% x"]
+		Task := { outputTail: (Self, MaxBytes) => Frames.RemoveAt(1) }
+		PullOwner := Map("task", Task)
+		Probe.MenuPull := Operation, Probe.PullTask := PullOwner
+		Last := -1
+		loop 3 {
+			Probe._PollMenuPullPercent(Operation, PullOwner, Last)
+			Last := InStr(Probe.Seen[Probe.Seen.Length], "progress:") ? Integer(SubStr(Probe.Seen[Probe.Seen.Length], 10)) : Last
+		}
+		AssertEqual("open,progress:12,progress:40", _LBMD_Join(Probe.Seen), "the window's bar follows the pull")
+		Probe.MenuPull := 0
+	} finally LLM_PULL_PERCENT_LISTENER := Saved
+	Source := _DriverSourceNoComments()
+	Start := InStr(Source, "PullModel(Model, OnDone := 0, CurrentFn := 0, Repair := false) {")
+	Open := InStr(Source, "this._MenuPullWindowOpen(Operation)", true, Max(Start, 1))
+	Dispatch := InStr(Source, "return this._MenuPullDispatch(Operation)", true, Max(Start, 1))
+	AssertTrue(Start > 0 && Open > Start && Open < Dispatch, "the window opens before the menu pull starts")
+	AssertEqual(1, _LBMD_Count(Source, "this._MenuPullWindowOpen(Operation)"), "one menu pull start opens it")
+	AssertEqual(1, _LBMD_Count(Source, 'this._MenuPullWindow("done", Operation)'), "the window shows the success")
+	AssertEqual(1, _LBMD_Count(Source, 'this._MenuPullWindow("fail", Operation, '), "the window shows the failure")
+}
+Test("menu-pull-window: a pull with the model page closed shows its progress and its end",
+	_LBMD_MenuPullWindow)
+
 ; The first-use pull runs under the bootstrap window, whose bar stayed empty for
 ; the whole download: only a menu pull read the percentage, for the page alone.
 class _LBMD_BootstrapPullProbe extends OllamaManagedBootstrap {

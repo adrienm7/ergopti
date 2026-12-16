@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "הבינה המלאכותית נשארת כבויה עד להתקנת Ollama. לחצו כדי להוריד אותו.",
 	"ollama.switch_declined_body": "Ollama לא הותקן, ולכן מנוע הבינה המלאכותית הנוכחי נשאר פעיל. בחרו שוב במנוע Ollama כדי להוריד אותו, או התקינו אותו מ-ollama.com.",
 	"ollama.downloading": "מוריד מודל Ollama…",
+	"ollama.model_pull_done": "המודל %s הותקן.",
 	"ollama.fail_title": "כשל Ollama",
 	"ollama.install_subtitle": "מכין שרת Ollama מקומי…",
 	"ollama.install_title": "מתקין מנוע AI (Ollama)",

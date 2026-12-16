@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "The AI stays off until Ollama is installed. Click to download it.",
 	"ollama.switch_declined_body": "Ollama was not installed, so the current AI backend stays active. Select the Ollama backend again to download it, or install it from ollama.com.",
 	"ollama.downloading": "Downloading Ollama model…",
+	"ollama.model_pull_done": "The model %s is installed.",
 	"ollama.fail_title": "Ollama failure",
 	"ollama.install_subtitle": "Preparing local Ollama server…",
 	"ollama.install_title": "Installing AI engine (Ollama)",

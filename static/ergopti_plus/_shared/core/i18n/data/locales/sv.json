@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "AI:n förblir avstängd tills Ollama är installerat. Klicka för att ladda ned det.",
 	"ollama.switch_declined_body": "Ollama installerades inte, så den nuvarande AI-backenden förblir aktiv. Välj Ollama-backend igen för att ladda ned det, eller installera det från ollama.com.",
 	"ollama.downloading": "Laddar ned Ollama-modell…",
+	"ollama.model_pull_done": "Modellen %s är installerad.",
 	"ollama.fail_title": "Ollama-fel",
 	"ollama.install_subtitle": "Förbereder lokal Ollama-server…",
 	"ollama.install_title": "Installerar AI-motor (Ollama)",

@@ -3941,6 +3941,7 @@
 	"ollama.runtime_missing_click": "Die KI bleibt aus, bis Ollama installiert ist. Zum Herunterladen klicken.",
 	"ollama.switch_declined_body": "Ollama wurde nicht installiert, daher bleibt das aktuelle KI-Backend aktiv. Wählen Sie das Ollama-Backend erneut, um es herunterzuladen, oder installieren Sie es von ollama.com.",
 	"ollama.downloading": "Ollama-Modell wird heruntergeladen…",
+	"ollama.model_pull_done": "Das Modell %s ist installiert.",
 	"ollama.fail_title": "Ollama-Fehler",
 	"ollama.install_subtitle": "Lokaler Ollama-Server wird vorbereitet…",
 	"ollama.install_title": "KI-Engine wird installiert (Ollama)",
