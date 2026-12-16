@@ -91,23 +91,19 @@ assert(
 	lua.includes(`macos_paths_file = "Library/Application Support/${APP}/paths.toml"`),
 	'paths.toml stays in the support root'
 );
+// The old folders are every former name of the products manifest, newest
+// first, generated for the migrations (maintainer decision, 2026-12-16).
+const former = products.formerFolders();
+assert(former.length > 0, 'the products manifest names former folders');
 assert(
-	lua.includes('previous_config_relative = "Library/Application Support/Ergopti/config"'),
-	'the migration source is the previous default'
+	lua.includes(`former_macos = { "${former[0].file_stem}"`),
+	'the migration moves the newest former folder first'
 );
 assert(
-	lua.includes(`config_moved_marker = "${data.migration.macos.config_moved_marker}"`),
+	lua.includes(`macos_config_moved_marker = "${data.migration.macos.config_moved_marker}"`),
 	'the marker name is generated'
 );
-assert.deepEqual(data.migration.macos.previous_config, [
-	'Library',
-	'Application Support',
-	'Ergopti',
-	'config'
-]);
 assert.match(data.migration.macos.config_moved_marker, /^[A-Za-z0-9._-]+\.txt$/);
-// The older ~/.config/ergopti_plus default is still declared: it moves too.
-assert.deepEqual(data.migration.macos.legacy_config, ['.config', 'ergopti_plus']);
 
 // 4. The launcher only names the default configuration folder for the cask zap.
 const swift = fs.readFileSync(GENERATED_SWIFT, 'utf8');

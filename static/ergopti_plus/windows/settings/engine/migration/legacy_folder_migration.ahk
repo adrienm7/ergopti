@@ -709,7 +709,8 @@ LegacyFolderMigrationStopOnFailure(Report, Show := "") {
 				Show.Call(Title, Body)
 				return true
 		}
-		MsgBox(Body, Title, "Iconx")
+		; The shared caption owner names the application; the fatal title leads the body.
+		Ui_MsgBox(Title . "`n`n" . Body, "", "Iconx")
 		ExitApp(1)
 }
 

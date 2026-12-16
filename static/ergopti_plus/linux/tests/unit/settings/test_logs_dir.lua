@@ -70,8 +70,9 @@ helpers.describe("logs folder resolution (logs-dir-resolver)", function()
 		with_paths({ XDG_STATE_HOME = "/state" }, {}, function(paths, _, values)
 			for _, root in ipairs({ "/", "///" }) do
 				helpers.assert_true(paths.set_logs_dir(root))
-				helpers.assert_eq(values["paths.logs_dir"], "/ergopti")
-				helpers.assert_eq(paths.get_logs_dir(), "/ergopti")
+				local app = "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+				helpers.assert_eq(values["paths.logs_dir"], app)
+				helpers.assert_eq(paths.get_logs_dir(), app)
 			end
 		end)
 	end)

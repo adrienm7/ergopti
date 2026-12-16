@@ -748,7 +748,11 @@ if (windowsSmokeStep !== null) {
 		const expected = {
 			base: catalog.logs.windows.base,
 			segments: catalog.logs.windows.segments.map((value) =>
-				value.replaceAll('{app}', catalog.app.folder_name)
+				// [app] names the products manifest field of the folder (2026-12-16).
+				value.replaceAll(
+					'{app}',
+					require('../lib/products.cjs').name('app', catalog.app.folder_name_field)
+				)
 			),
 			prefix: catalog.logs.files.unified_prefix,
 			extension: catalog.logs.files.extension

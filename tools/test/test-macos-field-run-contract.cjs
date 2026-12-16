@@ -153,6 +153,8 @@ function fixture(name, { onDev = false } = {}) {
 		BUNDLED_SAMPLE,
 		FIELD_PATHS,
 		APP_DIRS,
+		// The folder name is the products manifest's (2026-12-16).
+		'manifest/products.json',
 		ACCESSIBILITY_WAIT,
 		ANALYSER,
 		STEPS_LIB,
@@ -723,10 +725,11 @@ function reportFolder(paths) {
 			assert.match(collector, /do not reload or quit Ergopti/);
 			assert.match(collector, /printf '%-28s LogsDirPath\\n' "log_folder"/);
 			// The driver appends its folder to a LogsDirPath that does not end with it
+			// or with a former name of it (2026-12-16)
 			const paths = fs.readFileSync(path.join(ROOT, 'tools/dev/field-report-paths.py'), 'utf8');
 			assert.match(
 				paths,
-				/os\.path\.basename\(log_dir\) != app:\n\s+log_dir = os\.path\.join\(log_dir, app\)/
+				/os\.path\.basename\(log_dir\) not in \{app, \*former\}:\n\s+log_dir = os\.path\.join\(log_dir, app\)/
 			);
 		});
 

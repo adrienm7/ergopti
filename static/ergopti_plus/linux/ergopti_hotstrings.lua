@@ -259,7 +259,6 @@ end
 -- the logger sink opens its folder and before the bootstrap storage is read.
 local LegacyFolderMigration = require("settings.engine.migration.legacy_folder_migration")
 local legacy_folder_report = LegacyFolderMigration.run()
-local LOG_BOOT_MIGRATION = "settings.engine.migration.legacy_folder_migration"
 
 
 -- =========================================
@@ -298,8 +297,7 @@ LegacyFolderMigration.log(Logger, legacy_folder_report)
 -- A refused move stops the daemon with a message in the user's language: it
 -- must never start on the new, empty folders (fail fast, 2026-12-16).
 if #(legacy_folder_report.failures or {}) > 0 then
-	Logger.error(LOG_BOOT_MIGRATION, "Daemon not started: a legacy folder could not be moved; the next start retries.")
-	LegacyFolderMigration.stop_on_failure(legacy_folder_report)
+	LegacyFolderMigration.stop_on_failure(legacy_folder_report, nil, Logger)
 	os.exit(1)
 end
 

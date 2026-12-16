@@ -73,5 +73,6 @@ return {
 		former_macos = { "Ergopti", "ergopti", "ErgoptiPlus", "ergopti_plus" },
 		former_linux = { "ergopti", "ergopti_plus" },
 		macos_config_moved_marker = "config-moved-to-dot-config.txt",
+		macos_previous_config_entry = "config",
 	},
 }

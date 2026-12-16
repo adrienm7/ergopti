@@ -45,7 +45,7 @@ local OLD_CONFIG_RELATIVE = XDG_PARENT .. "/" .. OLDEST
 local OLD_CONFIG = HOME .. "/" .. OLD_CONFIG_RELATIVE
 -- The default configuration folder before 2026-12-01 (an old support folder's
 -- config entry), and the one that replaced it.
-local PREVIOUS_RELATIVE = renamed(AppDirs.macos.support_relative, NEWEST) .. "/" .. Migration.CONFIG_ENTRY
+local PREVIOUS_RELATIVE = renamed(AppDirs.macos.support_relative, NEWEST) .. "/" .. AppDirs.migration.macos_previous_config_entry
 local PREVIOUS = HOME .. "/" .. PREVIOUS_RELATIVE
 local CONFIG = HOME .. "/" .. AppDirs.config.macos_relative
 local MARKER_NAME = AppDirs.migration.macos_config_moved_marker

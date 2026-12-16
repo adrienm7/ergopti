@@ -89,6 +89,7 @@
 			"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_*.py",
 			"static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_*.go",
 			"static/ergopti_plus/_shared/core/logger/data/diagnostic_snapshot.json",
+			"static/ergopti_plus/_shared/diagnostics/data/field_run_protocol.json",
 			"static/ergopti_plus/_shared/tests/corpus/diagnostics/day_log_vectors.json",
 			"static/ergopti_plus/_shared/tests/corpus/diagnostics/redaction_vectors.json",
 			"static/ergopti_plus/_shared/tests/corpus/shortcuts/open_target_vectors.json",

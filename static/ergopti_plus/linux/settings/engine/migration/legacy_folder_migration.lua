@@ -199,9 +199,13 @@ end
 --- goes to stderr. Every refusal is already logged; the next start retries.
 --- @param report table Report returned by run().
 --- @param show function|nil Test seam: show(title, body); defaults to the dialog host.
+--- @param logger table|nil Started logger that records why the daemon stops.
 --- @return boolean stopped True when the daemon must not start.
-function M.stop_on_failure(report, show)
+function M.stop_on_failure(report, show, logger)
 	if type(report) ~= "table" or #(report.failures or {}) == 0 then return false end
+	if logger then
+		logger.error(LOG, "Daemon not started: a legacy folder could not be moved; the next start retries.")
+	end
 	local first = report.failures[1]
 	local i18n = require("core.i18n.engine.i18n")
 	pcall(i18n.init)

@@ -351,7 +351,8 @@ const migration = {
 	backupFolder: requireString(migrationTable, 'backup_folder', 'migration'),
 	formerFolders,
 	macos: {
-		configMovedMarker: requireString(migrationMacos, 'config_moved_marker', 'migration.macos')
+		configMovedMarker: requireString(migrationMacos, 'config_moved_marker', 'migration.macos'),
+		previousConfigEntry: requireString(migrationMacos, 'previous_config_entry', 'migration.macos')
 	},
 	windows: {
 		legacyPathsFileBase: requireString(
@@ -514,6 +515,7 @@ function emitLua() {
 		`\t\tformer_macos = { ${formerByOs.macos.map(luaStr).join(', ')} },\n` +
 		`\t\tformer_linux = { ${formerByOs.linux.map(luaStr).join(', ')} },\n` +
 		`\t\tmacos_config_moved_marker = ${luaStr(migration.macos.configMovedMarker)},\n` +
+		`\t\tmacos_previous_config_entry = ${luaStr(migration.macos.previousConfigEntry)},\n` +
 		'\t},\n' +
 		'}\n'
 	);

@@ -295,6 +295,9 @@ backup_folder = "before-folder-migration"
 # ~/Library/Application Support/<old name>/config; they move only for a user
 # who kept the default (no ConfigDirPath, or one naming the new default).
 config_moved_marker = "config-moved-to-dot-config.txt"
+# The entry of an old support folder that held the configuration before
+# 2026-12-01: it moves with the configuration folders, never with the root.
+previous_config_entry = "config"
 
 [migration.windows]
 # The first builds kept paths.toml in Roaming AppData: <base>\<old name>\paths.toml.

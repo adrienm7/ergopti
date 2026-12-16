@@ -171,14 +171,10 @@ function M.config_sources()
 	local xdg_parent = NativePath.dirname(AppDirs.config.macos_relative)
 	for _, name in ipairs(AppDirs.migration.former_macos) do
 		out[#out + 1] = xdg_parent .. "/" .. name
-		out[#out + 1] = renamed(AppDirs.macos.support_relative, name) .. "/" .. M.CONFIG_ENTRY
+		out[#out + 1] = renamed(AppDirs.macos.support_relative, name) .. "/" .. AppDirs.migration.macos_previous_config_entry
 	end
 	return out
 end
-
---- The entry of an old support folder that held the configuration before
---- 2026-12-01: it moves with the configuration folders, never with the root.
-M.CONFIG_ENTRY = "config"
 
 --- The moves of one home folder. An old entry whose destination is taken goes
 --- to <support>/<backup folder>/<its path below the home folder>. Every former
@@ -208,7 +204,7 @@ function M.plan(home, move_config)
 		for _, name in ipairs(AppDirs.migration.former_macos) do
 			-- An old support folder keeps its config entry: it moved above for a
 			-- user who kept the default, and it is that user's custom folder otherwise.
-			local left = target == AppDirs.macos.support_relative and { M.CONFIG_ENTRY } or nil
+			local left = target == AppDirs.macos.support_relative and { AppDirs.migration.macos_previous_config_entry } or nil
 			plan[#plan + 1] = merge(renamed(target, name), target, left)
 		end
 	end

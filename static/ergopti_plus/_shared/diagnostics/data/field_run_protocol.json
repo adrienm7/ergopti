@@ -34,10 +34,10 @@
 		"clone": "build/field-run",
 		"macos": {
 			"base": "HOME",
-			"segments": ["Library", "Application Support", "Ergopti", "field-run"]
+			"segments": ["Library", "Application Support", "Ergoptia", "field-run"]
 		},
-		"linux": { "base": "XDG_RUNTIME_DIR", "segments": ["ergopti", "field-run"] },
-		"windows": { "base": "LOCALAPPDATA", "segments": ["Ergopti", "field-run"] }
+		"linux": { "base": "XDG_RUNTIME_DIR", "segments": ["ergoptia", "field-run"] },
+		"windows": { "base": "LOCALAPPDATA", "segments": ["Ergoptia", "field-run"] }
 	},
 	"steps_file": {
 		"macos": "static/ergopti_plus/macos/diagnostics/data/field_run.json",

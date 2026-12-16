@@ -364,6 +364,9 @@ h.describe("native caption consumer inventory", function()
 			-- The bundled apps' entry, question, message and file dialogs compose
 			-- their caption; test_bundled_apps_launcher proves each one.
 			["apps.dialogs"] = 4,
+			-- The folder migration's blocking error names its refused move;
+			-- legacy-folder-migration-linux-fail-fast proves the message.
+			["settings.engine.migration.legacy_folder_migration"] = 1,
 		}
 		local observed = {}
 		local root = h.driver_root()

@@ -277,6 +277,8 @@ REQUIRED_FILES=(
 	"_shared/layouts/engine/layers/terminators_catalogue.lua"
 	# The logs folder and log names: the logger sink cannot start without it.
 	"_shared/core/fs/engine/app_dirs.lua"
+	# Whether a logs folder name is the application's, current or former.
+	"_shared/core/fs/engine/app_folder_name.lua"
 	# Application and bundle names, service labels and external hosts.
 	"_shared/core/text/engine/identifiers.lua"
 	# Their shell copy: install.sh and the Ollama installer source it.

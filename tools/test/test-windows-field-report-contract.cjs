@@ -77,7 +77,8 @@ const LOG = {
 	main: tomlValue('unified_prefix'),
 	extension: tomlValue('extension'),
 	bootstrap: tomlValue('bootstrap_log'),
-	folder: tomlValue('folder_name')
+	// The folder is the products manifest's field [app] names (2026-12-16).
+	folder: require('../lib/products.cjs').name('app', tomlValue('folder_name_field'))
 };
 let checks = 0;
 
@@ -486,6 +487,8 @@ function fixture(name, start = 'dev') {
 	for (const relative of [
 		IDENTIFIERS,
 		APP_DIRS,
+		// The collector reads the folder name from the products manifest.
+		'manifest/products.json',
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,
