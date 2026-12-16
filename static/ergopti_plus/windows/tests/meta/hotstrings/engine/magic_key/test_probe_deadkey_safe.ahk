@@ -26,13 +26,6 @@
 ; ====================================================
 ; ====================================================
 
-; Reads a windows/-relative source file. A_ScriptDir is tests/ when included
-; by run_all.ahk; SplitPath steps up one level to the driver root.
-_MKPDS_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
 
 ; Strips full-line ; comments so patterns are not matched inside comment text.
 _MKPDS_StripLineComments(Src) {

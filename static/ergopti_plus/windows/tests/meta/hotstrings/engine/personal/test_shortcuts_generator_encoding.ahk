@@ -19,7 +19,6 @@ _PSGE_Body(Name) {
 
 _PSGE_UsesBomAndLf() {
     EnsureBody := _PSGE_Body("EnsurePersonalShortcutsFile")
-    ActionsSrc := _DriverSourceConcat()
     Q := Chr(34)
 
     Assert(!RegExMatch(EnsureBody, "FileAppend\([^\r\n]*" . Q . "UTF-8-RAW" . Q . "\)"),

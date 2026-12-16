@@ -56,11 +56,6 @@ Test("api_ollama: _LLM_Ollama_TempDir returns a per-instance dir, not shared A_T
 ; ====================================================
 ; ====================================================
 
-_OCTPP_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
 
 _OCTPP_DispatchUsesHardenedDir() {
 	Seg := _DriverFuncBody("_LLM_Ollama_DispatchAsync")

@@ -30,25 +30,11 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helpers ====================
-; ===================================================
-; ===================================================
-
-_CPTL_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Orphan-reaper assertions ===============
+; ======= 1/ Orphan-reaper assertions ===============
 ; ===================================================
 ; ===================================================
 
 _CPTL_DispatchSweepsOrphans() {
-	Src := _CPTL_ReadSource("ollama.ahk")
 	Seg := _DriverFuncBody("_LLM_Ollama_DispatchAsync")
 	Assert(Seg != "", "_LLM_Ollama_DispatchAsync must exist in api_ollama.ahk")
 	; The PII-writing hot path must TRIGGER the reaper -- but off-thread via the

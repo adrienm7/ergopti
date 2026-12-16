@@ -30,27 +30,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_KLRDBG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Hot-path FileAppend guard =============
+; ======= 1/ Hot-path FileAppend guard =============
 ; ==================================================
 ; ==================================================
 
 _KLRDBG_BuildHasNoRawFileAppend() {
-	Src := _KLRDBG_ReadSource("reader.ahk")
 	Seg := _DriverFuncBody("KLR_BuildDatabase")
 	Assert(Seg != "", "KLR_BuildDatabase(metrics_dir) declaration must exist in keystats_reader.ahk")
 	Assert(!InStr(Seg, "FileAppend"),
@@ -59,7 +43,6 @@ _KLRDBG_BuildHasNoRawFileAppend() {
 Test("keystats_reader: KLR_BuildDatabase has no ungated FileAppend (klr-builddatabase-debug-fileappend-hot)", _KLRDBG_BuildHasNoRawFileAppend)
 
 _KLRDBG_IncrementalHasNoRawFileAppend() {
-	Src := _KLRDBG_ReadSource("reader.ahk")
 	Seg := _DriverFuncBody("KLR_ApplyIncremental")
 	Assert(Seg != "", "KLR_ApplyIncremental(db, md, logPath) declaration must exist in keystats_reader.ahk")
 	Assert(!InStr(Seg, "FileAppend"),

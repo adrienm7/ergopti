@@ -10,10 +10,6 @@
 
 #Requires AutoHotkey v2.0
 
-_GHG_ReadSource(RelPath) {
-    SplitPath(A_ScriptDir, , &WindowsDir)
-    return FileRead(WindowsDir . "\\" . StrReplace(RelPath, "/", "\\"))
-}
 
 _GHG_ConfiguredUrlLaunchIsGuarded() {
     Body := _DriverFuncBody("GestureOpenChatGpt")

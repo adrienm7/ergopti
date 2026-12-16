@@ -88,7 +88,6 @@ Test("layout: UIA selection is polled in background (uia-selection-blocks-keyboa
 ; paused (« pause = tout éteint ») and skip the COM work when its only consumer
 ; (WrapTextIfSelected, gated on wrap_text_if_selected) is disabled.
 _USBP_PollTickSuspendAndFeatureGated() {
-	Src := _USBP_ReadSource("layouts/engine/layout.ahk")
 	TickBody := _DriverFuncBody("_UIA_SelectionPollTick")
 	Assert(TickBody != "", "_UIA_SelectionPollTick must exist in layouts/engine/layout.ahk")
 	Assert(InStr(TickBody, "A_IsSuspended") > 0,

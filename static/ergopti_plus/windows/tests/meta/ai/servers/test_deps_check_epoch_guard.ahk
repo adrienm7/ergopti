@@ -62,8 +62,6 @@ Test("deps_checker: _LLM_Deps_Epoch global is declared (deps-check-epoch-guard)"
 
 
 _DCEG_CheckBumpsEpoch() {
-	Src := _DCEG_ReadSource()
-	Assert(Src != "", "ai/engine/ source must be readable")
 
 	Body := _DriverFuncBody("LLM_Deps_CheckAndInstall")
 	Assert(Body != "", "LLM_Deps_CheckAndInstall must be defined in ollama_deps_checker.ahk")
@@ -94,8 +92,6 @@ Test("deps_checker: async callback discards result on epoch mismatch (deps-check
 
 
 _DCEG_CancelAlsoBumpsEpoch() {
-	Src := _DCEG_ReadSource()
-	Assert(Src != "", "ai/engine/ source must be readable")
 
 	Body := _DriverFuncBody("LLM_Deps_Cancel")
 	Assert(Body != "", "LLM_Deps_Cancel must be defined in ollama_deps_checker.ahk")

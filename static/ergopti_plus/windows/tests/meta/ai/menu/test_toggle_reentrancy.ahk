@@ -21,20 +21,7 @@
 
 #Requires AutoHotkey v2.0
 
-_TLTTR_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path, "UTF-8")
-}
 
-_TLTTR_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 ; ==============================================================
@@ -44,8 +31,6 @@ _TLTTR_StripLineComments(Src) {
 ; ==============================================================
 
 _TLTTR_ReentrancyGuard() {
-	Src := _TLTTR_StripLineComments(_TLTTR_ReadSource("ai/ui/menu/actions.ahk"))
-	Assert(Src != "", "ai/ui/menu/actions.ahk must be readable")
 
 	Body := _DriverFuncBody("LLM_Menu_OnToggle")
 	Assert(Body != "", "LLM_Menu_OnToggle must be defined in ai/ui/menu/actions.ahk")

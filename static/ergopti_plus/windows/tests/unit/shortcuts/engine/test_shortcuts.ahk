@@ -318,8 +318,6 @@ TestShortcuts_ToggleSuspendDrainsAltGrPrefixFirst() {
 	; can latch across Suspend(1)/Suspend(0) if the physical release happens while
 	; the custom-combination prefix layer is disarmed. The fix drains the prefix
 	; BEFORE Suspend(-1) toggles state, in ToggleSuspend (core/lifecycle/engine/lifecycle.ahk).
-	Src := _DriverDirsConcat("shortcuts/engine", "metrics/engine", "keyboard/engine", "onboarding/engine", "hotstrings/engine", "diagnostics/engine/reports", "diagnostics/engine/field_run", "apps/engine", "ai/engine", "tray", "menu/engine", "settings/engine", "platform/input", "core/ui/engine", "core/timing/engine", "core/text/engine", "core/network/engine", "core/logger/engine", "core/lifecycle/engine", "core/i18n/engine", "core/fs/engine")
-	Assert(Src != "", "lib must be readable")
 	Body := _DriverFuncBody("ToggleSuspend")
 	Assert(Body != "", "ToggleSuspend must exist in core/lifecycle/engine/lifecycle.ahk")
 
@@ -335,8 +333,6 @@ TestShortcuts_MenuItemsUseRegisterMenuItem() {
 	; the menu_dispatcher WM_COMMAND retry path and silently drops ~1 click in 3
 	; under AHK 2.0. All actionable shortcut menu items must go through
 	; RegisterMenuItem instead.
-	Src := _DriverDirsConcat("tap_hold/ui", "shortcuts/ui/menu", "metrics/ui/menu", "layouts/ui/menu", "hotstrings/ui/menu", "gestures/ui/menu", "apps/ui/menu", "ai/ui/menu", "menu/ui/builder")
-	Assert(Src != "", "tap_hold/ui must be readable")
 	MenuShortcutsSrc := FileRead(A_ScriptDir . "\..\shortcuts\ui\menu\shortcuts.ahk", "UTF-8")
 	; TWO ways to be on the retry path, and the file must be on one of them. It
 	; used to call RegisterMenuItem directly; since 2026-08-08 its last actionable

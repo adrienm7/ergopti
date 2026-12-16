@@ -30,28 +30,12 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_KWDW_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Atomic-rename assertions ==============
+; ======= 1/ Atomic-rename assertions ==============
 ; ==================================================
 ; ==================================================
 
 ; The function must no longer delete the destination before moving onto it.
 _KWDW_NoDeleteThenMove() {
-	Src := _KWDW_ReadSource("prefetch.ahk")
 	Seg := _DriverFuncBody("KLPF_WriteAtomic")
 	Assert(Seg != "", "KLPF_WriteAtomic(path, content) declaration must exist in keystats_prefetch.ahk")
 	; The destination publish must be a true atomic swap, never FileDelete(path)

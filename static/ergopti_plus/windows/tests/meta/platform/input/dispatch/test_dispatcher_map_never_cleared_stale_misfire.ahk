@@ -29,29 +29,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_DMNCSM_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Reset helper assertions ===============
+; ======= 1/ Reset helper assertions ===============
 ; ==================================================
 ; ==================================================
 
 _DMNCSM_ResetHelperClearsBothMaps() {
-	Src := _DMNCSM_ReadSource("menu/engine/dispatcher.ahk")
 	Seg := _DriverFuncBody("MenuDispatcher_Reset")
 	Assert(Seg != "", "MenuDispatcher_Reset() must be defined in menu_dispatcher.ahk")
 	; Whitespace-tolerant: the assignments are alignment-padded in the source
@@ -69,12 +51,11 @@ Test("menu_dispatcher: MenuDispatcher_Reset clears both dispatch Maps (dispatche
 
 ; ==================================================
 ; ==================================================
-; ======= 3/ Rebuild call-site assertions ==========
+; ======= 2/ Rebuild call-site assertions ==========
 ; ==================================================
 ; ==================================================
 
 _DMNCSM_StagedPublicationRetiresOldIdsAfterAttach() {
-	Src := _DMNCSM_ReadSource("menu/ui/tray_menu.ahk")
 	Seg := _DriverFuncBody("TrayMenuStage_Publish")
 	Assert(Seg != "", "TrayMenuStage_Publish() must exist in menu/ui/tray_menu.ahk")
 	EpochPos := InStr(Seg, "MenuDispatcher_BeginReplacement()")

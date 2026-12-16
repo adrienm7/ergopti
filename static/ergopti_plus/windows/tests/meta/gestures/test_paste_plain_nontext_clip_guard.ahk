@@ -25,27 +25,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_PPNC_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Guard assertions ======================
+; ======= 1/ Guard assertions ======================
 ; ==================================================
 ; ==================================================
 
 _PPNC_GesturePastePlainHasTextGuard() {
-	Src := _DriverDirsConcat("gestures/engine", "gestures/adapters")
 	Seg := _DriverFuncBody("GesturePastePlain")
 	Assert(Seg != "", "GesturePastePlain() declaration must exist in modules/gestures.ahk")
 	StripIdx := InStr(Seg, "CB_WritePlainSnapshot(Captured, PlainText, &OwnedSequence)")

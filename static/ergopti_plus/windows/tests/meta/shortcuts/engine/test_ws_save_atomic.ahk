@@ -17,18 +17,7 @@
 
 #Requires AutoHotkey v2.0
 
-_TWSA_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_TWSA_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 
@@ -41,8 +30,6 @@ _TWSA_StripLineComments(Src) {
 ; =====================================================================
 
 _TWSA_AtomicWrite() {
-	Src := _TWSA_StripLineComments(_TWSA_ReadSource("wrap_symbols_config.ahk"))
-	Assert(Src != "", "keyboard/engine/wrap_symbols_config.ahk must be readable")
 
 	Body := _DriverFuncBody("_WS_Save")
 	Assert(Body != "", "_WS_Save must be defined in keyboard/engine/wrap_symbols_config.ahk")

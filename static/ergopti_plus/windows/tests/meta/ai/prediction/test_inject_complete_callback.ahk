@@ -38,26 +38,13 @@
 
 
 
-; =================================================
-; =================================================
-; ======= 1/ Source scan helpers ==================
-; =================================================
-; =================================================
-
-_LICC_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
 _LICC_CheckCallbackWired() {
-	Src := _LICC_ReadSource("bridge.ahk")
-	Assert(Src != "", "ai/engine/bridge.ahk must be readable")
 
 	Body := _DriverFuncBody("LLM_Bridge_OnAccept")
 	Assert(Body != "", "LLM_Bridge_OnAccept must be present in llm_bridge.ahk")
@@ -72,8 +59,6 @@ _LICC_CheckCallbackWired() {
 }
 
 _LICC_CheckCompleteFnExists() {
-	Src := _LICC_ReadSource("bridge.ahk")
-	Assert(Src != "", "ai/engine/bridge.ahk must be readable")
 
 	Body := _DriverFuncBody("_LLM_Bridge_OnInjectComplete")
 	Commit := _DriverFuncBody("_LLM_Bridge_CommitInjectedText")
@@ -90,8 +75,6 @@ _LICC_CheckCompleteFnExists() {
 }
 
 _LICC_CheckNoFixedTimerForClear() {
-	Src := _LICC_ReadSource("bridge.ahk")
-	Assert(Src != "", "ai/engine/bridge.ahk must be readable")
 
 	Body := _DriverFuncBody("LLM_Bridge_OnAccept")
 	Assert(Body != "", "LLM_Bridge_OnAccept must be present in llm_bridge.ahk")

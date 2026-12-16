@@ -20,25 +20,11 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helper =====================
-; ===================================================
-; ===================================================
-
-_LPBG_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Guard assertion ========================
+; ======= 1/ Guard assertion ========================
 ; ===================================================
 ; ===================================================
 
 _LPBG_LayoutPollHasBlacklistGuard() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("CheckKeyboardLayoutChange")
 	Assert(Seg != "", "CheckKeyboardLayoutChange must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "MF_ShouldFilter") > 0,

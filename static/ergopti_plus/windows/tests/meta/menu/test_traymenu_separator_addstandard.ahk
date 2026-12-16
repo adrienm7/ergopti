@@ -27,25 +27,11 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helpers ====================
-; ===================================================
-; ===================================================
-
-_TMSAS_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Separator-API assertions ===============
+; ======= 1/ Separator-API assertions ===============
 ; ===================================================
 ; ===================================================
 
 _TMSAS_SeparatorUsesBareAdd() {
-	Src := _TMSAS_ReadSource("tray/adapters/menu.ahk")
 	Seg := _DriverFuncBody("TrayMenuSetMenu")
 	Assert(Seg != "", "TrayMenuSetMenu(Items) must exist in tray/adapters/menu.ahk")
 	Assert(InStr(Seg, "A_TrayMenu.Add()") > 0,
@@ -54,7 +40,6 @@ _TMSAS_SeparatorUsesBareAdd() {
 Test("tray_menu: separator uses A_TrayMenu.Add() not AddStandard() (traymenu-separator-addstandard)", _TMSAS_SeparatorUsesBareAdd)
 
 _TMSAS_NoAddStandard() {
-	Src := _TMSAS_ReadSource("tray/adapters/menu.ahk")
 	Seg := _DriverFuncBody("TrayMenuSetMenu")
 	; Match the real call form A_TrayMenu.AddStandard so the explanatory
 	; source comment (which names the bare AddStandard API) is not a false hit.

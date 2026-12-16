@@ -28,19 +28,7 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helpers ====================
-; ===================================================
-; ===================================================
-
-_BRDL_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
@@ -76,8 +64,6 @@ _BRDL_CheckResolveLocalAppDataDirMatchesEnv() {
 }
 
 _BRDL_CheckNoDoubleDot() {
-	Src := _BRDL_ReadSource("bundle.ahk")
-	Assert(Src != "", "core/lifecycle/engine/bundle.ahk must be readable")
 
 	Body := _DriverFuncBody("_Bundle_ResolveDir")
 	Assert(Body != "", "_Bundle_ResolveDir must be present in core/lifecycle/engine/bundle.ahk")
@@ -90,8 +76,6 @@ _BRDL_CheckNoDoubleDot() {
 ; must delegate to the shared, EnvGet-based resolver rather than referencing
 ; the nonexistent A_LocalAppData built-in directly.
 _BRDL_CheckUsesSharedResolver() {
-	Src := _BRDL_ReadSource("bundle.ahk")
-	Assert(Src != "", "core/lifecycle/engine/bundle.ahk must be readable")
 
 	Body := _DriverFuncBody("_Bundle_ResolveDir")
 	Assert(Body != "", "_Bundle_ResolveDir must be present in core/lifecycle/engine/bundle.ahk")

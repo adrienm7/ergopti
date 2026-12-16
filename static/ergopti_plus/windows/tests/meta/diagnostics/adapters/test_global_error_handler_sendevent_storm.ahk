@@ -30,27 +30,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-_GEHSS_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Guard assertions ======================
+; ======= 1/ Guard assertions ======================
 ; ==================================================
 ; ==================================================
 
 _GEHSS_HandlerUsesReleaseGuard() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("ErgoptiGlobalErrorHandler")
 	Assert(Seg != "", "ErgoptiGlobalErrorHandler(Exc, Mode) must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "_ShouldReleaseModifier(") > 0,
@@ -59,7 +43,6 @@ _GEHSS_HandlerUsesReleaseGuard() {
 Test("ErgoptiPlus: error handler gates modifier release via _ShouldReleaseModifier (global-error-handler-sendevent-storm)", _GEHSS_HandlerUsesReleaseGuard)
 
 _GEHSS_ReleaseGuardChecksPhysicalState() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("_ShouldReleaseModifier")
 	Assert(Seg != "", "_ShouldReleaseModifier(ModKey) must exist in Ergoptia.ahk")
 	; Q is the ASCII double-quote (the linter bans the backtick-quote escape).
@@ -70,7 +53,6 @@ _GEHSS_ReleaseGuardChecksPhysicalState() {
 Test("ErgoptiPlus: _ShouldReleaseModifier spares physically-held keys (global-error-handler-sendevent-storm)", _GEHSS_ReleaseGuardChecksPhysicalState)
 
 _GEHSS_HandlerSurfaceIsNonBlocking() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("ErgoptiGlobalErrorHandler")
 	Assert(InStr(Seg, 'LoggerError("ErgoptiPlus", _ErrorNet_UncaughtTemplate(Exc)') > 0,
 		"ErgoptiGlobalErrorHandler must surface the recoverable error through the ERROR it logs, which opens the non-modal error window")

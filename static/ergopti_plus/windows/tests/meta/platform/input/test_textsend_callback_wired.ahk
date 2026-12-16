@@ -67,7 +67,6 @@ Test("text_sender: Callback is forwarded into _TextSendClipboard (fires after pa
 ; ================================================================
 
 _TTCW_CallbackAfterPaste() {
-	Src := _TTCW_StripLineComments(_TTCW_ReadSource("text_sender.ahk"))
 
 	Body := _DriverFuncBody("_TextSendClipboard")
 	Assert(Body != "", "_TextSendClipboard must accept a Callback parameter")

@@ -66,8 +66,6 @@ _LTLG_CheckModuleLevelFlag() {
 }
 
 _LTLG_CheckInitSetsFlag() {
-	Src := _LTLG_ReadSource("ai/ui/menu/init.ahk")
-	Assert(Src != "", "ai/ui/menu/init.ahk must be readable")
 
 	Body := _DriverFuncBody("LLM_Menu_Init")
 	Assert(Body != "", "LLM_Menu_Init must be present in ai/ui/menu/init.ahk")
@@ -95,8 +93,6 @@ _LTLG_CheckInitSetsFlag() {
 }
 
 _LTLG_CheckSaveConfigGated() {
-	Src := _DriverSourceConcat()
-	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	Body := _DriverFuncBody("_ConfigCollectFullSaveUpdates")
 	Assert(Body != "", "the full-save collector must be present in the driver source")

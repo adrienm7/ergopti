@@ -23,10 +23,6 @@
 
 
 
-; Read the keystats source relative to the tests/meta directory.
-_KLRD_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 
 

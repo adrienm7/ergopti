@@ -88,7 +88,6 @@ Test("hs_config: delay serializer rejects values outside the tick domain",
 ; "delay" field to the shared helper rather than re-implement its own Format,
 ; otherwise the two paths could silently re-diverge.
 _DENI_WindowDelegatesToHelper() {
-	Src := _DriverDirConcat("hotstrings/ui/hotstrings_config_window")
 	Seg := _DriverFuncBody("_HCW_TomlValue")
 	Assert(Seg != "", "_HCW_TomlValue must exist in hotstrings_config_window.ahk")
 	Assert(InStr(Seg, "HotstringsSerialiseDelay") > 0,

@@ -42,28 +42,13 @@
 
 
 
-; ======================================
-; ======================================
-; ======= 1/ Source scan helpers =======
-; ======================================
-; ======================================
-
-_MMSG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-
 ; ====================================================
 ; ====================================================
-; ======= 2/ Suspend-guard ordering assertions =======
+; ======= 1/ Suspend-guard ordering assertions =======
 ; ====================================================
 ; ====================================================
 
 _MMSG_LUpGuardBeforeBump() {
-	Src := _MMSG_ReadSource("mouse.ahk")
 	Body := _DriverFuncBody("KL_Mouse_OnLUp")
 	Assert(Body != "", "KL_Mouse_OnLUp must exist in keystats_mouse.ahk")
 	PosGuard := InStr(Body, "KL_CaptureHeld()")
@@ -79,7 +64,6 @@ Test("mouse: KL_Mouse_OnLUp has a capture-hold guard before KL_BumpMouseClick", 
 
 
 _MMSG_RUpGuardBeforeBump() {
-	Src := _MMSG_ReadSource("mouse.ahk")
 	Body := _DriverFuncBody("KL_Mouse_OnRUp")
 	Assert(Body != "", "KL_Mouse_OnRUp must exist in keystats_mouse.ahk")
 	PosGuard := InStr(Body, "KL_CaptureHeld()")
@@ -95,7 +79,6 @@ Test("mouse: KL_Mouse_OnRUp has a capture-hold guard before KL_BumpMouseClick", 
 
 
 _MMSG_StopClearsScrollFlushFn() {
-	Src := _MMSG_ReadSource("mouse.ahk")
 	Body := _DriverFuncBody("KL_Mouse_Stop")
 	Assert(Body != "", "KL_Mouse_Stop must exist in keystats_mouse.ahk")
 	Assert(InStr(Body, "scroll_flush_fn := unset") > 0,

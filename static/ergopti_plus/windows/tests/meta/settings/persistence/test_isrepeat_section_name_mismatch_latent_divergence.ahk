@@ -42,11 +42,6 @@
 ; ==================================================
 ; ==================================================
 
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_ISRMM_ReadWindowsSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 ; Reads a _shared/-relative source file (the TOML tree lives beside windows/).
 _ISRMM_ReadSharedSource(RelPath) {

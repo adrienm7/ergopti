@@ -21,28 +21,13 @@
 
 
 
-; ============================================
-; ============================================
-; ======= 1/ Source inspection helpers =======
-; ============================================
-; ============================================
-
-_KSD_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Per-starter deref pattern checks =======
+; ======= 1/ Per-starter deref pattern checks =======
 ; ===================================================
 ; ===================================================
 
 _KSD_WifiStarterDerefsBeforeCall() {
-	Src  := _KSD_ReadSource("network.ahk")
 	Body := _DriverFuncBody("KL_Net_WifiStarter")
 	Assert(Body != "", "KL_Net_WifiStarter must exist in keystats_network.ahk")
 	Assert(InStr(Body, "fn := KLNet.wifi_fn") > 0,
@@ -53,7 +38,6 @@ _KSD_WifiStarterDerefsBeforeCall() {
 Test("keystats_network: KL_Net_WifiStarter dereferences BoundFunc before call (klnet-starter-deref)", _KSD_WifiStarterDerefsBeforeCall)
 
 _KSD_ReachStarterDerefsBeforeCall() {
-	Src  := _KSD_ReadSource("network.ahk")
 	Body := _DriverFuncBody("KL_Net_ReachStarter")
 	Assert(Body != "", "KL_Net_ReachStarter must exist in keystats_network.ahk")
 	Assert(InStr(Body, "fn := KLNet.reach_fn") > 0,
@@ -64,7 +48,6 @@ _KSD_ReachStarterDerefsBeforeCall() {
 Test("keystats_network: KL_Net_ReachStarter dereferences BoundFunc before call (klnet-starter-deref)", _KSD_ReachStarterDerefsBeforeCall)
 
 _KSD_VpnStarterDerefsBeforeCall() {
-	Src  := _KSD_ReadSource("network.ahk")
 	Body := _DriverFuncBody("KL_Net_VpnStarter")
 	Assert(Body != "", "KL_Net_VpnStarter must exist in keystats_network.ahk")
 	Assert(InStr(Body, "fn := KLNet.vpn_fn") > 0,

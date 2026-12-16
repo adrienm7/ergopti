@@ -20,18 +20,7 @@
 
 #Requires AutoHotkey v2.0
 
-_TISLRF_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_TISLRF_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 
@@ -44,8 +33,6 @@ _TISLRF_StripLineComments(Src) {
 ; =============================================================================
 
 _TISLRF_FallbackWarmReset() {
-	Src := _TISLRF_StripLineComments(_TISLRF_ReadSource("i18n.ahk"))
-	Assert(Src != "", "core/i18n/engine/i18n.ahk must be readable")
 
 	Body := _DriverFuncBody("I18nSetLocale")
 	Assert(Body != "", "I18nSetLocale must be defined in core/i18n/engine/i18n.ahk")

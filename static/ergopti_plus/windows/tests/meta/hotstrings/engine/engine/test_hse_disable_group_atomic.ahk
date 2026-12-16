@@ -34,23 +34,11 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helpers ====================
-; ===================================================
-; ===================================================
-
-_HDGA_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Atomicity assertion ====================
+; ======= 1/ Atomicity assertion ====================
 ; ===================================================
 ; ===================================================
 
 _HDGA_DisableGroupRebuildIsAtomic() {
-	Src := _HDGA_ReadSource("engine_main.ahk")
 	Body := _DriverFuncBody("HSE_DisableGroup")
 	Assert(Body != "", "HSE_DisableGroup(Group) declaration must exist in hotstring_engine_main.ahk")
 

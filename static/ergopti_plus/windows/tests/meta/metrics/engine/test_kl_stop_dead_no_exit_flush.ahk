@@ -62,7 +62,6 @@ _KLSD_HardeningHelpersExist() {
 Test("keystats: id-collision hardening helpers exist (kl-stop-dead-no-exit-flush)", _KLSD_HardeningHelpersExist)
 
 _KLSD_InitWiresHardening() {
-	Src := _KLSD_ReadSource("metrics/engine/keystats.ahk")
 	Seg := _DriverFuncBody("KL_Init")
 	Assert(Seg != "", "KL_Init(metrics_dir) declaration must exist in keystats.ahk")
 	Assert(InStr(Seg, "KL_ResolveStartId(") > 0,

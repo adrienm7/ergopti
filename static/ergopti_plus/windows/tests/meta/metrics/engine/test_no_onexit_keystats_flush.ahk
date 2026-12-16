@@ -28,29 +28,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_OEKF_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Guard assertions ======================
+; ======= 1/ Guard assertions ======================
 ; ==================================================
 ; ==================================================
 
 _OEKF_ShutdownHandlerExists() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("Ergopti_OnShutdown")
 	Assert(Seg != "", "Ergopti_OnShutdown(reason, code) must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "KL_Stop()") > 0,

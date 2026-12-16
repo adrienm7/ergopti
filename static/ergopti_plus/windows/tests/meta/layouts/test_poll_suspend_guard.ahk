@@ -23,25 +23,11 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helper =====================
-; ===================================================
-; ===================================================
-
-_LPSG_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
-
-
-; ===================================================
-; ===================================================
-; ======= 2/ Guard assertion ========================
+; ======= 1/ Guard assertion ========================
 ; ===================================================
 ; ===================================================
 
 _LPSG_LayoutPollHasSuspendGuard() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("CheckKeyboardLayoutChange")
 	Assert(Seg != "", "CheckKeyboardLayoutChange must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "A_IsSuspended") > 0,

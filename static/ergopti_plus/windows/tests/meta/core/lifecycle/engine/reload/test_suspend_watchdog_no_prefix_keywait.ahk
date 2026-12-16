@@ -38,11 +38,6 @@
 ; ==================================================
 ; ==================================================
 
-_SWNPK_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
 
 ; Counts non-overlapping occurrences of Needle in Hay.
 _SWNPK_CountOccurrences(Hay, Needle) {
@@ -104,7 +99,6 @@ Test("suspend-watchdog meta-test: an explanatory comment must not inflate the Su
 
 ; Invariant 2: ToggleSuspend drains the prefix before flipping Suspend.
 _SWNPK_ToggleDrainsBeforeSuspend() {
-	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("ToggleSuspend")
 	Assert(Seg != "", "ToggleSuspend(*) must exist in Ergoptia.ahk")
 	ClearPos := InStr(Seg, "_SuspendPrefixesAreClear()")

@@ -34,9 +34,6 @@
 ; ================================================
 ; ================================================
 
-_KLWSP_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
 ; Extracts the title-change block — the if-block that starts with
 ; `if (NewTitle != KLHook.prev_title)` — from an already-extracted

@@ -27,27 +27,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-; Reads a windows/-relative source file. A_ScriptDir is the runner dir (tests/);
-; its parent is the windows/ driver root.
-_KHIDF_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Intercept-warning assertions ==========
+; ======= 1/ Intercept-warning assertions ==========
 ; ==================================================
 ; ==================================================
 
 _KHIDF_KHStartWarnsOnIntercept() {
-	Src := _KHIDF_ReadSource("keyboard_hook.ahk")
 	Seg := _DriverFuncBody("KHStart")
 	Assert(Seg != "", "KHStart(Opts) declaration must exist in keyboard_hook.ahk")
 	Assert(InStr(Seg, "intercept") > 0,

@@ -29,25 +29,11 @@
 
 ; ==================================================
 ; ==================================================
-; ======= 1/ Source scan helpers ===================
-; ==================================================
-; ==================================================
-
-_KSW_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ Guard assertion =======================
+; ======= 1/ Guard assertion =======================
 ; ==================================================
 ; ==================================================
 
 _KSW_WatcherGatedBySynth() {
-	Src := _KSW_ReadSource("hook.ahk")
 	Body := _DriverFuncBody("KL_Hook_NoteActivity")
 	Assert(Body != "", "KL_Hook_NoteActivity() must exist in keystats_hook.ahk")
 	Assert(InStr(Body, "KL_Watchers_OnKeystroke") > 0,

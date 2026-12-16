@@ -28,11 +28,6 @@
 ; ====================================================
 ; ====================================================
 
-_SSSL_ReadSource(RelPath) {
-	SplitPath(A_ScriptDir, , &Root)
-	Path := StrReplace(Root, "\", "/") . "/" . RelPath
-	return FileRead(Path)
-}
 
 _SSSL_StripLineComments(Src) {
 	Out := ""
@@ -82,8 +77,6 @@ Test("F29: SCRIPT_SHORTCUT_LABELS stores raw i18n keys, not t() calls", _SSSL_As
 ; ======================================================================
 
 _SSSL_AssertMenuResolvesViaT() {
-	Src := _SSSL_StripLineComments(_DriverSourceConcat())
-	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	; Locate ScriptShortcutRows body (column-0 definition, not a call site)
 	Body := _DriverFuncBody("ScriptShortcutRows")

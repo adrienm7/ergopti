@@ -140,8 +140,6 @@ _NCR_BoundaryPromiseMatchesTheContract() {
 ; The contract this test is derived from must keep saying so, or the next reader
 ; has no way to know which keys belong in the cluster at all.
 _NCR_EngineContractStillNamesTheCluster() {
-	Src := _StripFullLineComments(_DriverSourceConcat())
-	Assert(Src != "", "the driver source must be readable")
 	Doc := _DriverFuncBody("KS_IsContextResetKey")
 	Assert(Doc != "", "the canonical context-reset owner must exist")
 	for Needle in ["Home", "End", "PgUp", "PgDn", "Insert", "Delete"]

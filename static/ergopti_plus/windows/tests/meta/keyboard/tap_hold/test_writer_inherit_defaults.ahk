@@ -27,26 +27,13 @@
 
 
 
-; =================================================
-; =================================================
-; ======= 1/ Source scan helpers ==================
-; =================================================
-; =================================================
-
-_TWHID_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
 _TWHID_CheckWriterEmitsInheritDefaults() {
-	Src := _TWHID_ReadSource("writer.ahk")
-	Assert(Src != "", "tap_hold/engine/writer.ahk must be readable")
 
 	Body := _DriverFuncBody("_TH_WriteTapHoldToml")
 	Assert(Body != "", "_TH_WriteTapHoldToml must be present in tap_hold_writer.ahk")
@@ -56,8 +43,6 @@ _TWHID_CheckWriterEmitsInheritDefaults() {
 }
 
 _TWHID_CheckWriterEmitsRootSection() {
-	Src := _TWHID_ReadSource("writer.ahk")
-	Assert(Src != "", "tap_hold/engine/writer.ahk must be readable")
 
 	Body := _DriverFuncBody("_TH_WriteTapHoldToml")
 	Assert(Body != "", "_TH_WriteTapHoldToml must be present in tap_hold_writer.ahk")

@@ -19,18 +19,7 @@
 
 #Requires AutoHotkey v2.0
 
-_TLPPH_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_TLPPH_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 ; ========================================================================
@@ -40,8 +29,6 @@ _TLPPH_StripLineComments(Src) {
 ; ========================================================================
 
 _TLPPH_ZeroHklPreservesPending() {
-	Src := _TLPPH_StripLineComments(_TLPPH_ReadSource("poll_helper.ahk"))
-	Assert(Src != "", "layouts/engine/registry/poll_helper.ahk must be readable")
 
 	Body := _DriverFuncBody("_ShouldReloadForHkl")
 	Assert(Body != "", "_ShouldReloadForHkl must be defined in layouts/engine/registry/poll_helper.ahk")

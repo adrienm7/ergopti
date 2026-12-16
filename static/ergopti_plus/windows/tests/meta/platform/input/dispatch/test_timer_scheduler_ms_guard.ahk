@@ -17,18 +17,7 @@
 
 #Requires AutoHotkey v2.0
 
-_TTSMG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
 
-_TTSMG_StripLineComments(Src) {
-	Out := ""
-	for Line in StrSplit(Src, "`n", "`r") {
-		if !RegExMatch(Line, "^\s*;")
-			Out .= Line . "`n"
-	}
-	return Out
-}
 
 
 ; ==============================================================
@@ -38,8 +27,6 @@ _TTSMG_StripLineComments(Src) {
 ; ==============================================================
 
 _TTSMG_MsZeroGuard() {
-	Src := _TTSMG_StripLineComments(_TTSMG_ReadSource("timer_scheduler.ahk"))
-	Assert(Src != "", "core/events/timer_scheduler.ahk must be readable")
 
 	Body := _DriverFuncBody("TimerEvery")
 	Assert(Body != "", "TimerEvery must be defined in core/events/timer_scheduler.ahk")

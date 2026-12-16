@@ -26,26 +26,13 @@
 
 
 
-; =================================================
-; =================================================
-; ======= 1/ Source scan helpers ==================
-; =================================================
-; =================================================
-
-_ADSG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
-
 ; ===================================================
 ; ===================================================
-; ======= 2/ Test implementations ===================
+; ======= 1/ Test implementations ===================
 ; ===================================================
 ; ===================================================
 
 _ADSG_CheckActionAlwaysRuns() {
-	Src := _ADSG_ReadSource("script_altgr_hotkeys.ahk")
-	Assert(Src != "", "keyboard/engine/script_altgr_hotkeys.ahk must be readable")
 
 	Body := _DriverFuncBody("_ScriptAltGrDispatch")
 	Assert(Body != "", "_ScriptAltGrDispatch must be present in keyboard/engine/script_altgr_hotkeys.ahk")
