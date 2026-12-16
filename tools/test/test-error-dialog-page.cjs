@@ -28,6 +28,9 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('./lib/app-dirs.cjs');
+const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -140,7 +143,7 @@ const ERROR = {
 	kind: 'error',
 	module: 'keystats',
 	message: 'Flush failed: disk full\nstack traceback:\n\tkeystats.lua:12',
-	log_path: '~/.local/state/ergopti/logs/Ergoptia_errors_2026-09-24.log',
+	log_path: `~/.local/state/${XDG_FOLDER}/logs/Ergoptia_errors_2026-09-24.log`,
 	text: REPORT,
 	more: 0
 };

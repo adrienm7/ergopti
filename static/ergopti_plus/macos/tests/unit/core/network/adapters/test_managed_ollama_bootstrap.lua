@@ -1,8 +1,10 @@
 --- tests/unit/core/network/adapters/test_managed_ollama_bootstrap.lua
 --- Actual shared choices and the production adapter; native ports are modeled.
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
-local TARGET = "/owned/home/Library/Application Support/Ergopti/ollama-native-http"
+local TARGET = "/owned/home/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http"
 local SOURCE = "/Applications/Ollama.app/Contents/Resources/ollama"
 local BUDGET = 1800000
 
@@ -140,7 +142,7 @@ helpers.describe("consented native managed Ollama bootstrap port", function()
 	helpers.it("never accepts the legacy managed target or a caller-selected directory", function()
 		receiving(function(adapter, choice, state)
 			local decision = state.accept()
-			for _, target in ipairs({ "/owned/home/Library/Application Support/Ergopti/ollama", "/foreign/runtime" }) do
+			for _, target in ipairs({ "/owned/home/Library/Application Support/" .. APP_FOLDER .. "/ollama", "/foreign/runtime" }) do
 				helpers.assert_eq(select(2, adapter.prepare(decision, SOURCE, "app", target, nil, BUDGET)), false)
 			end
 			helpers.assert_eq(#state.calls, 0)
@@ -295,7 +297,7 @@ exit 78
 		write(root .. "/home/service-sentinel", "existing foreign service remains untouched")
 		local delegate = [[native_bootstrap_python() {
 [ -z "${ERGOPTI_BOOTSTRAP_PYTHON+x}" ] || return 96
-[ "$1" = "$HOME/Library/Application Support/Ergopti/native-bootstrap" ] || return 97
+[ "$1" = "$HOME/Library/Application Support/]] .. APP_FOLDER .. [[/native-bootstrap" ] || return 97
 printf bootstrap > "$FIXTURE_ROOT/bootstrap-called"
 ]]
 		if refused then

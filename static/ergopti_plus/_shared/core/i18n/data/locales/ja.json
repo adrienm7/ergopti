@@ -4477,6 +4477,7 @@
 	"startup.curl_missing": "Windows の curl プログラム（{1}）が見つからないか、読み取れません。元に戻るまで、ローカル AI への要求は拒否されます。Windows を修復またはアップデートしてください。Ergoptia がこれを置き換えることはありません。",
 	"startup.former_identity_regrant": "アプリの名前は Ergoptia になりました。macOS は新しいアプリとして扱うため、アクセシビリティと入力監視、使用していた場合は画面収録やログイン項目の許可を再度求めます。システム設定 > プライバシーとセキュリティで Ergoptia を許可してください。旧名の項目は削除できます。",
 	"startup.curl_title": "Windows の curl プログラム",
+	"startup.folder_migration_failed": "フォルダー {1} を {2} に移動できませんでした（{3}）。設定とデータは古いフォルダーに残っており、何も削除されていません。このフォルダーを使っているプログラムを閉じてから、アプリケーションを再起動してください。",
 	"startup.curl_too_old": "Windows の curl プログラム（{1}）のバージョンは {2} で、Ergoptia には {3} 以降が必要です。Windows をアップデートするまで、ローカル AI への要求は拒否されます。Ergoptia がこれを置き換えることはありません。",
 	"permission_dialog.window_title": "許可が必要です",
 	"permission_dialog.open_settings": "設定を開く",

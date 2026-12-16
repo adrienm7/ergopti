@@ -43,7 +43,7 @@ reuses for its own file.
   `tap_hold.toml` holds `[karabiner] runtime = "shared"`
   (`Config.RUNTIME_DEFAULT` is `owned`). `../adapters/karabiner/ke_paths.lua` selects the command line tool of
   the runtime once, `Generator.deploy_owned_config` writes the complete file
-  under `~/Library/Application Support/Ergopti/karabiner/`, and
+  under `~/Library/Application Support/Ergoptia/karabiner/`, and
   `onboarding.health_check("owned")` checks the owned install. The real ports
   (`diagnostics/adapters/runtime_owner_ports.lua`) observe read-only, bind the consented
   closer of another Karabiner (`keyboard/adapters/karabiner/coexistence.lua`, Karabiner's
@@ -55,7 +55,7 @@ reuses for its own file.
   `remap-runtime-v16.3.0-ergopti.6` and written by the `apply` command of
   `tools/build/remap_runtime_publish.py`; `../adapters/runtime/artifact_fetch.lua`
   downloads and verifies it into
-  `~/Library/Application Support/Ergopti/RemapRuntime/` on the first
+  `~/Library/Application Support/Ergoptia/RemapRuntime/` on the first
   admission and reuses it after. A missing runtime is offered once by itself:
   the launcher's install role (`keyboard/adapters/runtime/install.lua`) runs that
   helper behind one administrator prompt, which publishes the files, starts the

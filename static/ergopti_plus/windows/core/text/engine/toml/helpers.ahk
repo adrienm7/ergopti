@@ -1430,7 +1430,7 @@ ReadPathsToml(FilePath) {
 
 		if !FileExist(FilePath) {
 				; Ensure the parent directory exists — in compiled mode FilePath lives in
-				; %LOCALAPPDATA%\Ergopti\ which may not exist yet on a fresh install.
+				; %LOCALAPPDATA%\<app folder>\ which may not exist yet on a fresh install.
 				try DirCreate(SubStr(FilePath, 1, InStr(FilePath, "\", , -1) - 1))
 
 				if !FileExist(FilePath) {

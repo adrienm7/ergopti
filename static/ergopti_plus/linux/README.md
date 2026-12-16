@@ -99,7 +99,7 @@ luajit ergopti_hotstrings.lua
 
 # Explicit options
 luajit ergopti_hotstrings.lua --device /dev/input/event3 \
-                              --config ~/.config/ergopti/hotstrings/ \
+                              --config ~/.config/ergoptia/hotstrings/ \
                               --layout azerty
 
 # Dry-run (log matches without injecting)

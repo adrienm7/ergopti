@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Log Folders
 --- DESCRIPTION:
---- The one formula of the macOS default logs folder, ~/Library/Logs/Ergopti/,
+--- The one formula of the macOS default logs folder, ~/Library/Logs/<app folder>/,
 --- built on the generated application-folders data. Pure and dependency-free:
 --- the logger (early-boot fallback) and the paths.toml resolver both need it,
 --- and the logger is loaded before anything else can be.

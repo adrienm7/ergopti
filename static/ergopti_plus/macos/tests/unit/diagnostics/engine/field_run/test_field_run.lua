@@ -25,6 +25,8 @@
 ---    reload once the run is closed (23:55 run, restored_ConfigTomlPath).
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
@@ -1420,10 +1422,10 @@ helpers.describe("field run: in-app run (field-report-in-app)", function()
 			local FieldRun = engine()
 			FieldRun._reset()
 			local state = world()
-			state.ports.installed_folder = function() return "/Users/u/Library/Application Support/Ergopti/field-run" end
+			state.ports.installed_folder = function() return "/Users/u/Library/Application Support/" .. APP_FOLDER .. "/field-run" end
 			local session = FieldRun.start_in_app({ pid = 4242, ports = state.ports })
 			helpers.assert_not_nil(session)
-			helpers.assert_eq(session.folder, "/Users/u/Library/Application Support/Ergopti/field-run")
+			helpers.assert_eq(session.folder, "/Users/u/Library/Application Support/" .. APP_FOLDER .. "/field-run")
 			helpers.assert_true(rawequal(FieldRun.start_in_app({ pid = 4242, ports = state.ports }), session))
 			helpers.assert_true(rawequal(FieldRun.current(), session))
 			FieldRun.stop()

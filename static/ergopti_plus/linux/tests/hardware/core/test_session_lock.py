@@ -1,6 +1,7 @@
 """Exercise the real launcher and daemon bootstrap with live flock ownership."""
 
 import fcntl
+import json
 import os
 import pathlib
 import shlex
@@ -11,6 +12,19 @@ import subprocess
 import tempfile
 import time
 import unittest
+
+
+# The session folder is the application's XDG folder of manifest/products.json.
+APP_FOLDER = json.loads(
+    (
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"]["folder"]
 
 
 class SessionLockTests(unittest.TestCase):
@@ -105,7 +119,7 @@ class SessionLockTests(unittest.TestCase):
         self.assertIsNotNone(runtime, "This native regression requires Linux LuaJIT")
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
-            folder = root / "runtime" / "ergopti"
+            folder = root / "runtime" / APP_FOLDER
             folder.mkdir(parents=True)
             lock = folder / "ergopti.lock"
             other = root / "unrelated"
@@ -153,7 +167,7 @@ class SessionLockTests(unittest.TestCase):
                     tempfile.TemporaryDirectory() as temporary,
                 ):
                     root = pathlib.Path(temporary)
-                    folder = root / "runtime" / "ergopti"
+                    folder = root / "runtime" / APP_FOLDER
                     folder.mkdir(parents=True)
                     lock = folder / "ergopti.lock"
                     reader = None
@@ -343,7 +357,7 @@ class SessionLockTests(unittest.TestCase):
                         time.sleep(0.01)
                     self.assertTrue(ready.exists(), log.read_text())
                     child = int(child_pid.read_text())
-                    lock = root / "runtime/ergopti/ergopti.lock"
+                    lock = root / "runtime" / APP_FOLDER / "ergopti.lock"
                     busy = subprocess.run(["flock", "-n", str(lock), "true"], check=False)
                     self.assertEqual(busy.returncode, 1, "The living daemon must retain its lock")
                     daemon.send_signal(termination)

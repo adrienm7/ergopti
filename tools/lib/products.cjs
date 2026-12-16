@@ -70,7 +70,8 @@ function spellings(source = manifest) {
 		out.push({ kind, literal, caseSensitive });
 	};
 	const app = source.products.app;
-	for (const values of [app.current, ...app.former]) {
+	// A folder_only entry names folders of the layout's name, not the app.
+	for (const values of [app.current, ...app.former.filter((entry) => !entry.folder_only)]) {
 		add('app.display', values.display);
 		add('app.file_stem', values.file_stem);
 		add('app.slug', values.slug);
@@ -85,8 +86,39 @@ function spellings(source = manifest) {
 	return out;
 }
 
+/**
+ * The folder names the application used before its current one, newest first,
+ * from every `former` entry of the app (a rename appends the replaced values,
+ * so the last entry is the newest): the folder migration of each driver moves
+ * each of them into the current folder, with no list of its own.
+ * @param {object} [source] A products manifest (defaults to the committed one).
+ * @returns {{file_stem: string, folder: string}[]} Entries with both names.
+ */
+function formerFolders(source = manifest) {
+	const app = source.products.app;
+	const out = [];
+	let fileStem = app.current.file_stem;
+	let folder = app.current.folder;
+	// Each former entry holds only the fields that changed: a missing field kept
+	// the value of the entry after it.
+	for (const entry of [...app.former].reverse()) {
+		fileStem = entry.file_stem || fileStem;
+		folder = entry.folder || folder;
+		if (typeof fileStem !== 'string' || typeof folder !== 'string')
+			throw new Error(`${MANIFEST_REL}: a former app entry has no folder name.`);
+		if (!out.some((seen) => seen.file_stem === fileStem && seen.folder === folder))
+			out.push({ file_stem: fileStem, folder });
+	}
+	return out.filter(
+		(entry) =>
+			entry.file_stem.toLowerCase() !== app.current.file_stem.toLowerCase() ||
+			entry.folder.toLowerCase() !== app.current.folder.toLowerCase()
+	);
+}
+
 module.exports = Object.freeze({
 	MANIFEST_REL,
+	formerFolders,
 	manifest: Object.freeze(manifest),
 	name,
 	spellings

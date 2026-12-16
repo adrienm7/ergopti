@@ -19,6 +19,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 -- The displayed editor model carries explicit matching flags for every entry.
 local function editor_entry(trigger, output)
@@ -166,7 +167,7 @@ helpers.describe("bridge handler TOML persistence", function()
 	-- shared settings window has never sent that action, so it asserted a write
 	-- path nothing could reach. Writing hotstrings is the editor's job, below.
 	helpers.it("hotstring_editor_bridge.save writes the personal file, named by its stem", function()
-		local state = { config = { get_config_dir = function() return "/home/user/.config/ergopti/hotstrings" end } }
+		local state = { config = { get_config_dir = function() return "/home/user/.config/" .. APP_FOLDER .. "/hotstrings" end } }
 		local captured = with_writer_spy(
 			"hotstrings.ui.hotstring_editor.bridge",
 			function(handler)
@@ -187,7 +188,7 @@ helpers.describe("bridge handler TOML persistence", function()
 		-- filename decides which category these entries join; writing english.toml
 		-- would invent a category the menu, the priority table and the settings
 		-- window all know nothing about.
-		helpers.assert_eq(captured.path, "/home/user/.config/ergopti/hotstrings/personal.toml")
+		helpers.assert_eq(captured.path, "/home/user/.config/" .. APP_FOLDER .. "/hotstrings/personal.toml")
 		helpers.assert_eq(captured.data.sections_order, { "english" })
 		local entry = captured.data.sections.english.entries[1]
     helpers.assert_eq(entry.trigger, "btw")

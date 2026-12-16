@@ -14,6 +14,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('../../lib/app-dirs.cjs');
+const APP_FOLDER = folderName('windows');
 
 /** Waits until the page's locale strings have landed, as a host's late calls do. */
 function stringsLoaded(page) {
@@ -88,9 +91,9 @@ module.exports = [
 			const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
 			window.initData({
 				configDir: 'D:\\Ergopti\\config\\',
-				defaultConfigDir: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\',
-				logsDir: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\logs\\',
-				defaultLogsDir: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\logs\\',
+				defaultConfigDir: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\`,
+				logsDir: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\logs\\`,
+				defaultLogsDir: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\logs\\`,
 				strings
 			});
 		},

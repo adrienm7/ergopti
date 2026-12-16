@@ -156,7 +156,7 @@ function M.run(ports)
 		source = source, source_path = source_path, name = name, open_item = open_item, icon = icon,
 		catalogue = ports.catalogue, data_home = ports.data_home, home = ports.home, has_marker = ports.has_marker,
 		taken = function(id)
-			return ports.exists(ports.data_home .. "/ergopti/" .. ports.catalogue.profile_folder .. "/" .. id)
+			return ports.exists(ports.data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/" .. ports.catalogue.profile_folder .. "/" .. id)
 				or ports.exists(ports.data_home .. "/applications/" .. ports.catalogue.window_class_prefix .. id .. ".desktop")
 		end,
 	})

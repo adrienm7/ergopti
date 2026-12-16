@@ -710,7 +710,7 @@ end
 
 --- Opens (or creates) the SQLite database at the given path and bootstraps the
 --- canonical schema on first open.
---- @param db_path string Absolute path to the .sqlite file (e.g. ~/.local/share/ergopti/metrics.sqlite).
+--- @param db_path string Absolute path to the .sqlite file (e.g. ~/.local/share/<app folder>/metrics.sqlite).
 --- @param opts table|nil `{ persistent_child = boolean }`: run the synchronous
 ---   statements on one long-lived sqlite3 (LuaJIT only; the daemon asks for it).
 --- @return boolean True on success.

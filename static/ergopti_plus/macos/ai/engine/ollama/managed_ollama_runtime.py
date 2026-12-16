@@ -421,7 +421,7 @@ def owned_directory():
     home = os.environ.get("HOME", "")
     if not home.startswith("/"):
         raise POLICY.RuntimeRefusal("runtime")
-    return Path(home) / "Library/Application Support/Ergopti/ollama-native-http"
+    return Path(home) / "Library/Application Support/Ergoptia/ollama-native-http"
 
 
 def native_verify(

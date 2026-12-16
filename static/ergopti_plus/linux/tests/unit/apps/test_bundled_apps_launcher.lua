@@ -12,6 +12,7 @@
 local helpers = require("tests.helpers")
 local Apps = require("apps.ui.bundled_apps")
 local quote = require("core.text.engine.utils_core").shell_quote
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local function fake_deps(overrides)
 	local state = { spawned = {}, files = {} }
@@ -83,7 +84,7 @@ helpers.describe("Linux bundled apps launcher", function()
 		helpers.assert_eq(environment.LUA_PATH, package.path)
 		helpers.assert_eq(environment.LUA_CPATH, package.cpath)
 		helpers.assert_eq(environment.ERGOPTI_RUNTIME_PREFIX, "/opt/runtime")
-		local launcher = state.files["/home/u/.local/share/ergopti/apps/ergopti-encryptor.sh"]
+		local launcher = state.files["/home/u/.local/share/" .. APP_FOLDER .. "/apps/ergopti-encryptor.sh"]
 		helpers.assert_contains(launcher, "export LUA_PATH=" .. quote(package.path) .. "\n")
 	end)
 
@@ -128,9 +129,9 @@ helpers.describe("Linux bundled apps launcher", function()
 		local deps, state = fake_deps()
 		helpers.assert_true(Apps.launch(Apps.APPS[2], deps))
 		local entry = state.files["/home/u/.local/share/applications/ergopti-encryptor.desktop"]
-		helpers.assert_contains(entry, 'Exec="/bin/sh" "/home/u/.local/share/ergopti/apps/ergopti-encryptor.sh" %F\n')
+		helpers.assert_contains(entry, 'Exec="/bin/sh" "/home/u/.local/share/' .. APP_FOLDER .. '/apps/ergopti-encryptor.sh" %F\n')
 		helpers.assert_contains(entry, "Comment=[menu.apps.encrypt_desc]\n")
-		local launcher = state.files["/home/u/.local/share/ergopti/apps/ergopti-encryptor.sh"]
+		local launcher = state.files["/home/u/.local/share/" .. APP_FOLDER .. "/apps/ergopti-encryptor.sh"]
 		helpers.assert_contains(launcher, "export ERGOPTI_RUNTIME_PREFIX='/opt/runtime'\n")
 		helpers.assert_contains(launcher, "exec '/opt/runtime/bin/luajit' '/opt/ergopti/linux/apps/encryptor.lua'"
 			.. " '--locales-dir' '/opt/ergopti/_shared/core/i18n/data/locales' '--locale' 'fr' -- \"$@\"\n")

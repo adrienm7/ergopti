@@ -8,7 +8,7 @@
 --- ROOT CAUSE ENCODED:
 --- The loader derived a mapping's category from its PARENT DIRECTORY. The five
 --- shared packs live flat beside each other in _shared/hotstrings/data/catalogue/, and
---- install.sh copies them flat into ~/.config/ergopti/hotstrings/ — so every
+--- install.sh copies them flat into ~/.config/<app folder>/hotstrings/ — so every
 --- entry in magickey.toml, autocorrection.toml, rolls.toml, sfbsreduction.toml
 --- and distancesreduction.toml reported the same group, literally named after
 --- the folder. Nothing could match the manifest's category ids, so the menu

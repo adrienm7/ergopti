@@ -695,7 +695,10 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		);
 		if (!fs.existsSync(backup) || fs.readFileSync(backup, 'utf8') !== legacyPack)
 			errors.push('XDG config migration did not retain the old canonical bytes');
-		for (const relative of ['.config/systemd/user', '.config/ergopti/hotstrings']) {
+		for (const relative of [
+			'.config/systemd/user',
+			`.config/${require('../lib/products.cjs').name('app', 'folder')}/hotstrings`
+		]) {
 			if (fs.existsSync(path.join(run.home, relative)))
 				errors.push(`XDG config install wrote to the unused default root: ${relative}`);
 		}

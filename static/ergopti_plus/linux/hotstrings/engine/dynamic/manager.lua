@@ -8,7 +8,7 @@
 --- on_char hook for the daemon to match and inject dynamic expansions.
 ---
 --- FEATURES & RATIONALE:
---- 1. TOML-driven: reads personal_info.toml from ~/.config/ergopti/ (or falls
+--- 1. TOML-driven: reads personal_info.toml from ~/.config/<app folder>/ (or falls
 ---    back to shared defaults), parses [info] fields and [letters] mappings,
 ---    and registers one rule per letter shortcut (e.g. "@p" → first_name).
 --- 2. Date rules: td → 2026_07_08, dt → 08/07/2026, date → long French.

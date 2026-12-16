@@ -4,6 +4,8 @@ local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/managed_ollama_pull_adapter_test%.lua$"))
 package.path = root .. "/static/ergopti_plus/macos/?.lua;"
 	.. root .. "/static/ergopti_plus/_shared/?.lua;" .. package.path
+-- The application folder, from the generated app_dirs table.
+local APP = require("core.fs.engine.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
 local NONCE = "12345678-abcd-4321-abcd-123456789abc"
 local raw, removed, inode = "", false, 2
@@ -86,12 +88,12 @@ for _, bad in ipairs({ "CURL_CONNECT_TIMEOUT_SEC=0\nCURL_STALL_SEC=60\nCURL_MAX_
 	local _, ready = Adapter.prepare("owned/model:tiny", 11434, "/native/python")
 	check(ready, false)
 end
-check(Adapter.handles((os.getenv("HOME") or "") .. "/Library/Application Support/Ergopti/ollama-native-http/ollama"), true)
+check(Adapter.handles((os.getenv("HOME") or "") .. "/Library/Application Support/" .. APP .. "/ollama-native-http/ollama"), true)
 check(Adapter.handles("/external/ollama"), false)
 -- A directory basename is not managed ownership; only the exact HOME path
 -- enters the separate Python admission route, which still verifies its source.
 check(Adapter.handles("/opt/independent/ollama-native-http/ollama"), false)
-check(Adapter.handles((os.getenv("HOME") or "") .. ".independent/Library/Application Support/Ergopti/ollama-native-http/ollama"), false)
-check(Adapter.handles((os.getenv("HOME") or "") .. "/Library/Application Support/Ergopti/ollama-native-http/ollama.foreign"), false)
+check(Adapter.handles((os.getenv("HOME") or "") .. ".independent/Library/Application Support/" .. APP .. "/ollama-native-http/ollama"), false)
+check(Adapter.handles((os.getenv("HOME") or "") .. "/Library/Application Support/" .. APP .. "/ollama-native-http/ollama.foreign"), false)
 check(Adapter.handles(nil), false)
 print("Managed Ollama injected adapter controls passed: " .. assertions)

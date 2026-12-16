@@ -11,6 +11,8 @@
 --- It now opens with OPEN_READONLY, so an absent source is a refusal.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local XDG_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local helpers = require("tests.helpers")
 
 local OPEN_READONLY, OPEN_READWRITE, OPEN_CREATE = 0x1, 0x2, 0x4
@@ -53,7 +55,7 @@ helpers.describe("sqlite_reader opens the cache read-only (sqlite-reader-readonl
 	}) do
 		helpers.it(call[1] .. " never creates an absent database", function()
 			local reader, state = load_reader({})
-			pcall(call[2], reader, "/Users/test/.cache/ergopti/db.sqlite")
+			pcall(call[2], reader, "/Users/test/.cache/" .. XDG_FOLDER .. "/db.sqlite")
 			helpers.assert_eq(#state.created, 0, "a reader must not create the cache it reads")
 			for _, flags in ipairs(state.opens) do
 				helpers.assert_eq(flags, OPEN_READONLY, "every reader open must be read-only")

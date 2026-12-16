@@ -14,12 +14,14 @@
 --- 2026-11-25), and nothing kept their typed text out of them.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local Export = helpers.load_with_stubs("diagnostics.ui.log_export")
 local Files = require("diagnostics.adapters.log_export_files")
 
-local LOGS = "/Users/tester/Library/Logs/Ergopti/"
+local LOGS = "/Users/tester/Library/Logs/" .. APP_FOLDER .. "/"
 local STAMP = { year = 2026, month = 11, day = 25, hour = 9, min = 30, sec = 5 }
 
 --- Names stored in a ZIP archive, read from its central directory.

@@ -4,8 +4,8 @@
 		{
 			"id": "mac_home_everywhere_in_free_text",
 			"context": { "home": "/Users/jdoe", "user": "jdoe", "case_insensitive": false },
-			"input": "config_dir: /Users/jdoe/.config/ergopti\nlog: /Users/jdoe/Library/Logs/Ergopti/Ergoptia_errors_2026-09-23.log",
-			"expected": "config_dir: ~/.config/ergopti\nlog: ~/Library/Logs/Ergopti/Ergoptia_errors_2026-09-23.log"
+			"input": "config_dir: /Users/jdoe/.config/ergoptia\nlog: /Users/jdoe/Library/Logs/Ergoptia/Ergoptia_errors_2026-09-23.log",
+			"expected": "config_dir: ~/.config/ergoptia\nlog: ~/Library/Logs/Ergoptia/Ergoptia_errors_2026-09-23.log"
 		},
 		{
 			"id": "home_alone_and_trailing_slash_in_context",
@@ -22,8 +22,8 @@
 		{
 			"id": "windows_home_both_slashes_any_case",
 			"context": { "home": "C:\\Users\\JDoe", "user": "JDoe", "case_insensitive": true },
-			"input": "C:\\Users\\JDoe\\AppData\\Local\\Ergopti\\logs and c:/users/jdoe/Documents and C:\\USERS\\JDOE",
-			"expected": "~\\AppData\\Local\\Ergopti\\logs and ~/Documents and ~"
+			"input": "C:\\Users\\JDoe\\AppData\\Local\\Ergoptia\\logs and c:/users/jdoe/Documents and C:\\USERS\\JDOE",
+			"expected": "~\\AppData\\Local\\Ergoptia\\logs and ~/Documents and ~"
 		},
 		{
 			"id": "account_name_outside_the_home",
@@ -166,8 +166,8 @@
 		{
 			"id": "log_line_other_profile_in_a_crash_path",
 			"context": { "home": "C:\\Users\\Jane", "user": "Jane", "case_insensitive": true },
-			"input": "[ERROR] [Updater] Cannot open C:\\Users\\svc-install\\AppData\\Local\\Ergopti\\bundle\\a.zip (copied from /home/jane-old/dl)",
-			"expected": "[ERROR] [Updater] Cannot open C:\\Users\\<user>\\AppData\\Local\\Ergopti\\bundle\\a.zip (copied from /home/<user>/dl)"
+			"input": "[ERROR] [Updater] Cannot open C:\\Users\\svc-install\\AppData\\Local\\Ergoptia\\bundle\\a.zip (copied from /home/jane-old/dl)",
+			"expected": "[ERROR] [Updater] Cannot open C:\\Users\\<user>\\AppData\\Local\\Ergoptia\\bundle\\a.zip (copied from /home/<user>/dl)"
 		},
 		{
 			"id": "config_dir_masks_pack_and_file_names_after_a_quote",
@@ -218,11 +218,11 @@
 			"context": {
 				"home": "/home/jdoe",
 				"user": "jdoe",
-				"config_dir": "/home/jdoe/.config/ergopti",
+				"config_dir": "/home/jdoe/.config/ergoptia",
 				"case_insensitive": false
 			},
-			"input": "Opened /home/jdoe/.config/ergopti/hotstrings/perso/a.toml and (older line) ~/.config/ergopti/hotstrings/perso/b.toml and ~/.config/ergopti2/x",
-			"expected": "Opened <config>/hotstrings/<name>/<name> and (older line) <config>/hotstrings/<name>/<name> and ~/.config/ergopti2/x"
+			"input": "Opened /home/jdoe/.config/ergoptia/hotstrings/perso/a.toml and (older line) ~/.config/ergoptia/hotstrings/perso/b.toml and ~/.config/ergoptia2/x",
+			"expected": "Opened <config>/hotstrings/<name>/<name> and (older line) <config>/hotstrings/<name>/<name> and ~/.config/ergoptia2/x"
 		},
 		{
 			"id": "config_dir_compares_like_the_file_system",

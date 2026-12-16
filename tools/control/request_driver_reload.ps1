@@ -28,11 +28,14 @@ if ([IntPtr]::Size -ne 8) { throw 'The driver control requires the Windows x64 h
 $shared = Join-Path $PSScriptRoot '..\..\static\ergopti_plus\_shared'
 $spec = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $shared 'diagnostics\data\control\driver_control.json') | ConvertFrom-Json
 $appDirs = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $shared 'core\fs\data\paths\app_dirs.toml')
-# The [app] folder name: another table ([owned_runtime.macos]) also declares one.
-if ($appDirs -notmatch '(?m)^\[app\]\r?\n(?:(?!\[)[^\n]*\n)*?folder_name = "([^"]+)"') {
-	throw 'The application folder name is not declared.'
+# The [app] table names the manifest/products.json field holding the folder.
+if ($appDirs -notmatch '(?m)^\[app\]\r?\n(?:(?!\[)[^\n]*\n)*?folder_name_field = "([^"]+)"') {
+	throw 'The application folder name field is not declared.'
 }
-$appFolder = $Matches[1]
+$folderField = $Matches[1]
+$products = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot '..\..\manifest\products.json') | ConvertFrom-Json
+$appFolder = $products.products.app.current.$folderField
+if (-not $appFolder) { throw "manifest/products.json names no app.$folderField." }
 $base = [Environment]::GetEnvironmentVariable($spec.folders.windows.base)
 if (-not $base) { throw "$($spec.folders.windows.base) is not set." }
 $folder = $base.TrimEnd('\', '/')

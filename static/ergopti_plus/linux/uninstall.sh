@@ -495,7 +495,8 @@ fi
 # never unlinked and a new session cannot start midway through removal.
 lock_root="${XDG_RUNTIME_DIR:-${HOME:+$HOME/.cache}}"
 case "$lock_root" in /*) ;; *) uninstall_record invalid-source lock "$lock_root"; exit 1 ;; esac
-lock_root="$lock_root/ergopti"
+# The application's XDG folder, as install/launch.sh names it.
+lock_root="$lock_root/ergoptia"
 install -d -m 700 "$lock_root"
 exec 9<>"$lock_root/ergopti.lock"
 if [ ! -f /proc/self/fd/9 ]; then

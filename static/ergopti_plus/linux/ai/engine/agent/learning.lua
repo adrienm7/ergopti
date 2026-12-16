@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Runtime state, not configuration: the map lives in the XDG state folder
----    (${XDG_STATE_HOME:-~/.local/state}/ergopti/agent_learning.json),
+---    (${XDG_STATE_HOME:-~/.local/state}/<app folder>/agent_learning.json),
 ---    never in config.toml.
 --- 2. Loaded at start, saved on change after a short debounce, and written
 ---    through a temporary file then a rename, so a crash never leaves half a

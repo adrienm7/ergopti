@@ -2,6 +2,7 @@
 
 """Exercise real installed uninstall rollback without touching a user prefix."""
 
+import json
 import errno
 import fcntl
 import hashlib
@@ -17,11 +18,15 @@ import unittest
 ROOT = Path(sys.argv.pop(1)).resolve()
 DRIVER = ROOT / "static/ergopti_plus/linux"
 # The application folder under XDG_CONFIG_HOME, read from the one declaration.
-FOLDER = tomllib.loads(
+_APP_DIRS = tomllib.loads(
     (ROOT / "static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml").read_text(
         encoding="utf-8"
     )
-)["app"]["linux_folder_name"]
+)
+# The folder is the application name of manifest/products.json, the field [app] names.
+FOLDER = json.loads((ROOT / "manifest/products.json").read_text(encoding="utf-8"))["products"][
+    "app"
+]["current"][_APP_DIRS["app"]["xdg_folder_name_field"]]
 FAULT_TOOLS = r"""#!/bin/bash
 set -eu
 program="${0##*/}"
@@ -141,7 +146,7 @@ class UninstallTransactionTests(unittest.TestCase):
         self.unknown.write_bytes(b"unlisted personal bytes\n")
         # An existing session lock remains in place across successful and
         # rolled-back removals; unlinking it could split singleton ownership.
-        lock = self.home / ".cache/ergopti/ergopti.lock"
+        lock = self.home / ".cache" / FOLDER / "ergopti.lock"
         lock.parent.mkdir(parents=True)
         lock.touch(mode=0o600)
         self.tools = self.root / "fault-tools"
@@ -509,7 +514,7 @@ if [ "$2" = disable ]; then
 fi
 """)
         program.chmod(0o755)
-        lock = self.home / ".cache/ergopti/ergopti.lock"
+        lock = self.home / ".cache" / FOLDER / "ergopti.lock"
         enabled = self.root / "enabled-state"
         active = self.root / "active-state"
         enabled.write_text("enabled")

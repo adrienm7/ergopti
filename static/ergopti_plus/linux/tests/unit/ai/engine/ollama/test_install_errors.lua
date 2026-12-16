@@ -15,6 +15,7 @@ local InstallErrors = require("ai.engine.ollama.install_errors")
 local Messages = require("ai.engine.ollama.install_error_messages")
 local Files = require("ai.engine.ollama.install_files")
 local retained_fixture = require("tests.support.ai.ollama_retained_fixture")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local function corpus()
 	local path = assert(require("core.fs.engine.paths").shared("tests/corpus/llm/ollama_install_error_vectors.json"))
@@ -130,15 +131,15 @@ helpers.describe("Managed Ollama install errors (Linux)", function()
 			end,
 			fs_statfs = function(path) asked = path; return { bavail = 25, bsize = 4096 } end,
 		}
-		helpers.assert_eq(Files.free_bytes(fs, "/home/user/.local/share/ergopti"), 25 * 4096)
+		helpers.assert_eq(Files.free_bytes(fs, "/home/user/.local/share/" .. APP_FOLDER), 25 * 4096)
 		helpers.assert_eq(asked, "/home/user/.local")
 		stats["/home/user/.local"] = { type = "file" }
-		local free, reason = Files.free_bytes(fs, "/home/user/.local/share/ergopti")
+		local free, reason = Files.free_bytes(fs, "/home/user/.local/share/" .. APP_FOLDER)
 		helpers.assert_eq(free, nil)
 		helpers.assert_eq(reason, "install_parent_not_directory")
 		stats["/home/user/.local"] = { type = "directory" }
 		fs.fs_statfs = function() return nil, "EIO" end
-		free, reason = Files.free_bytes(fs, "/home/user/.local/share/ergopti")
+		free, reason = Files.free_bytes(fs, "/home/user/.local/share/" .. APP_FOLDER)
 		helpers.assert_eq(free, nil)
 		helpers.assert_eq(reason, "native_statfs_refused")
 		free, reason = Files.free_bytes({ fs_lstat = fs.fs_lstat }, "/home/user")

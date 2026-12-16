@@ -169,7 +169,7 @@ local function install_desktop_entry(app, executable, words, deps)
 	local Core = require("apps.cloner_core")
 	local format = require("apps.encryptor_core").load_format()
 	local data_home = deps.data_home()
-	local launcher = data_home .. "/ergopti/apps/" .. app.desktop_entry .. ".sh"
+	local launcher = data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/apps/" .. app.desktop_entry .. ".sh"
 	local function entry(mime_type, hidden)
 		local lines = {
 			"[Desktop Entry]",

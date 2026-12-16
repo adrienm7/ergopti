@@ -191,7 +191,9 @@ if "$DAEMON_LAUNCH"; then
 		ergopti_msg launch.session_lock_invalid >&2
 		exit 78
 	fi
-	lock_root="$lock_base/ergopti"
+	# The application's XDG folder (app_dirs; this launcher cannot read the
+	# generated Lua table before the lock is held).
+	lock_root="$lock_base/ergoptia"
 	install -d -m 700 "$lock_root"
 	# Read/write open never waits for a peer on a foreign FIFO. Inspect the
 	# resulting descriptor, not the path, before accepting flock ownership.

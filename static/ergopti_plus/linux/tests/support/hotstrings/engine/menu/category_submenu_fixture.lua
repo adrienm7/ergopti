@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 --- A config module standing in for hotstrings_config, recording what it is asked.
 --- @param opts table { enabled = boolean, sections_enabled = table, hotstrings_enabled = boolean }
@@ -43,7 +44,7 @@ local function fake_config(opts)
 			if id ~= "rolls" then return nil end
 			return {
 				id = "rolls",
-				path = "/home/u/.config/ergopti/hotstrings/rolls.toml",
+				path = "/home/u/.config/" .. APP_FOLDER .. "/hotstrings/rolls.toml",
 				description = { en = "Rolls", fr = "Roulements" },
 				sections_order = { "hc", "sx" },
 				sections = { hc = { count = 12, description = "hc" }, sx = { count = 3, description = "sx" } },

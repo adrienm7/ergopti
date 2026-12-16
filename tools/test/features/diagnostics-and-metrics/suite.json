@@ -430,7 +430,7 @@
 		{
 			"id": "macos-config-folder",
 			"ordinal": 739,
-			"name": "macOS default configuration folder (~/.config/ergopti declared once, generated outputs current, Windows and Linux unchanged)",
+			"name": "macOS default configuration folder (the lower-case application folder under ~/.config declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-config-folder.cjs"],
 			"repro": "npm run test:macos-config-folder"

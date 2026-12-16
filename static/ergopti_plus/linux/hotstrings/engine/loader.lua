@@ -14,7 +14,7 @@
 --- 2. The category is the FILE STEM, not the parent directory. This is the fix
 ---    for a defect that made the whole category menu wrong: the five shared packs
 ---    live flat in _shared/hotstrings/data/catalogue/ and install.sh copies them flat
----    into ~/.config/ergopti/hotstrings/, so deriving the group from the
+---    into ~/.config/<app folder>/hotstrings/, so deriving the group from the
 ---    directory collapsed magickey, autocorrection, rolls, sfbsreduction and
 ---    distancesreduction into ONE group literally named "hotstrings". Nothing
 ---    could match the manifest's category ids, so the menu rendered three
@@ -484,7 +484,7 @@ local function report_unlistable(path, message, code)
 end
 
 --- Scans a directory tree and returns every hotstring pack in it.
---- Useful for pointing the loader at ~/.config/ergopti/hotstrings/.
+--- Useful for pointing the loader at ~/.config/<app folder>/hotstrings/.
 ---
 --- The walk is `find <dir> [-maxdepth N] -type f -name '*.toml'`, kept to the
 --- byte and the order (core/fs/engine/native_directory.lua), run in this process: a

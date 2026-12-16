@@ -8,7 +8,7 @@
 --- to provide a single config surface for the daemon and the menu.
 ---
 --- WHAT CHANGED AND WHY:
---- The two sources used to be mutually exclusive: if ~/.config/ergopti/hotstrings
+--- The two sources used to be mutually exclusive: if ~/.config/<app folder>/hotstrings
 --- existed, the bundled packs were never read at all — so creating a single
 --- personal file HID all five shared categories. They are merged now, with the
 --- user's copy of a category replacing the bundled one by file stem, which is

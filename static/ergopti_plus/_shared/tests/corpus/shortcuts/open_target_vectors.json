@@ -560,11 +560,11 @@
 		},
 		{
 			"id": "environment_variable_path",
-			"text": "%LOCALAPPDATA%\\Ergopti",
-			"windows": { "kind": "path", "target": "C:\\Users\\ada\\AppData\\Local\\Ergopti" },
+			"text": "%LOCALAPPDATA%\\Ergoptia",
+			"windows": { "kind": "path", "target": "C:\\Users\\ada\\AppData\\Local\\Ergoptia" },
 			"posix": {
 				"kind": "unsupported",
-				"target": "%LOCALAPPDATA%\\Ergopti",
+				"target": "%LOCALAPPDATA%\\Ergoptia",
 				"reason": "windows_only"
 			}
 		},
@@ -616,9 +616,9 @@
 		},
 		{
 			"id": "posix_braced_variable_path",
-			"text": "${XDG_CONFIG_HOME}/ergopti",
-			"windows": { "kind": "search", "target": "${XDG_CONFIG_HOME}/ergopti" },
-			"posix": { "kind": "path", "target": "/home/ada/.config/ergopti" }
+			"text": "${XDG_CONFIG_HOME}/ergoptia",
+			"windows": { "kind": "search", "target": "${XDG_CONFIG_HOME}/ergoptia" },
+			"posix": { "kind": "path", "target": "/home/ada/.config/ergoptia" }
 		},
 		{
 			"id": "file_uri_posix",

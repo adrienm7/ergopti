@@ -17,7 +17,7 @@
 ; the menu manifest, tray icons, language flags, gestures shared TOML, the
 ; ``_shared`` driver tree (WebView HTML/CSS/JS, LLM defaults, DB schema) and
 ; the native DLLs that DllCall expects. The bootstrapper extracts this zip
-; into %LOCALAPPDATA%\Ergopti\bundle-<version>\ on first launch, then exposes
+; into %LOCALAPPDATA%\<app folder>\bundle-<version>\ on first launch, then exposes
 ; the resolved path via the global ``_BundleDir`` so the rest of the driver
 ; can read assets without caring whether it runs from source or from a
 ; compiled binary.

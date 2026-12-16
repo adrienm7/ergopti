@@ -282,7 +282,7 @@ function M.state_home()
 		or child_directory(M.home(), AppDirs.linux.base_fallback)
 end
 
---- The default logs folder, ${XDG_STATE_HOME:-~/.local/state}/ergopti/logs.
+--- The default logs folder, ${XDG_STATE_HOME:-~/.local/state}/<app folder>/logs.
 --- @return string Absolute path, no trailing slash.
 function M.default_logs_dir()
 	return child_directory(M.state_home(), AppDirs.linux.relative)
@@ -303,10 +303,23 @@ function M.normalize_logs_dir(path)
 	if normalized:sub(1, 1) ~= "/" then
 		return nil, "the logs folder must be an absolute path"
 	end
-	if normalized ~= M.default_logs_dir() and NativePath.basename(normalized) ~= AppDirs.linux.folder_name then
+	if normalized ~= M.default_logs_dir() and not M.is_app_folder_name(NativePath.basename(normalized)) then
 		normalized = child_directory(normalized, AppDirs.linux.folder_name)
 	end
 	return normalized
+end
+
+--- Whether a folder name is the application's, current or former: a logs
+--- folder the user chose under such a name is used as it is, never given a
+--- second application folder inside it (decided by the agent, 2026-12-16).
+--- @param name string|nil Last component of a folder.
+--- @return boolean
+function M.is_app_folder_name(name)
+	if name == AppDirs.linux.folder_name then return true end
+	for _, former in ipairs(AppDirs.migration.former_linux) do
+		if name == former then return true end
+	end
+	return false
 end
 
 --- The effective logs folder: the LogsDirPath override from bootstrap storage,

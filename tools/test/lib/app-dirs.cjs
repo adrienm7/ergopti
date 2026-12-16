@@ -35,15 +35,25 @@ const APP_DIRS = path.join(
 	'app_dirs.toml'
 );
 
-/** The parsed app_dirs.toml. */
+/**
+ * The parsed app_dirs.toml, its [app] folder names resolved from
+ * manifest/products.json (the fields [app] names), so callers read
+ * `data.app.folder_name` and `data.app.linux_folder_name` as the generated
+ * driver tables do.
+ */
 function loadAppDirs() {
-	return parse(fs.readFileSync(APP_DIRS, 'utf8'));
+	const parsed = parse(fs.readFileSync(APP_DIRS, 'utf8'));
+	const products = require('../../lib/products.cjs');
+	parsed.app.folder_name = products.name('app', parsed.app.folder_name_field);
+	parsed.app.linux_folder_name = products.name('app', parsed.app.xdg_folder_name_field);
+	return parsed;
 }
 
 const data = loadAppDirs();
 
 /**
- * The folder name of one OS: `Ergopti` on macOS and Windows, `ergopti` on Linux.
+ * The folder name of one OS: the application's file stem on macOS and Windows,
+ * its lower case folder on Linux.
  * @param {'macos'|'windows'|'linux'} osName
  * @returns {string}
  */

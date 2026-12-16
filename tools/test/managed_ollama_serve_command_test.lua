@@ -5,10 +5,12 @@ local production = assert(arg[2])
 package.path = root .. "/static/ergopti_plus/macos/?.lua;" .. root .. "/static/ergopti_plus/_shared/?.lua;"
 	.. production .. "/static/ergopti_plus/macos/?.lua;" .. production .. "/static/ergopti_plus/_shared/?.lua;"
 	.. production .. "/static/ergopti_plus/_shared/?/init.lua;" .. package.path
+-- The application folder, from the generated app_dirs table.
+local APP = require("core.fs.engine.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
 local Hint = assert(loadfile(root .. "/tools/test/fixtures/managed_ollama_runtime_hint.lua"))()
 local home = "/private/Owned O'Brien/$home"
-local native = home .. "/Library/Application Support/Ergopti/ollama-native-http/ollama"
+local native = home .. "/Library/Application Support/" .. APP .. "/ollama-native-http/ollama"
 local contract = { schema_version = 1, version = "0.24.0", source_commit = string.rep("a", 40),
 	capability = "ERGOPTI_OLLAMA_NATIVE_HTTP_V1", native_http_capability = 1, binary_path = "ollama" }
 local cd, rd = string.rep("b", 64), string.rep("c", 64)
@@ -116,7 +118,7 @@ case(function()
 	check(command:find("while IFS=", 1, true), nil); check(command:find("STATIC-PRELUDE", 1, true), nil)
 	check(network_calls, 0); check(command:find("OLLAMA_MODELS", 1, true), nil)
 	-- The sign-in relay inputs (docs/design/proxy-auth-relay.md, "macOS managed daemon")
-	check(command:find(" --proxy-relay-receipt '/private/Owned O'\\''Brien/$home/Library/Caches/Ergopti/proxy_relay_refusal'", 1, true) ~= nil, true)
+	check(command:find(" --proxy-relay-receipt '/private/Owned O'\\''Brien/$home/Library/Caches/" .. APP .. "/proxy_relay_refusal'", 1, true) ~= nil, true)
 	check(command:find(" --proxy-relay-authority 'registry.ollama.ai:443' --proxy-relay-dial-ms 10000"
 		.. " --proxy-relay-handshake-ms 15000 --proxy-relay-idle-ms 300000 --proxy-relay-probe-ms 30000", 1, true) ~= nil, true)
 	if arg[3] == "emit" then print(command) end

@@ -7,7 +7,7 @@
 --- which one predictions use.
 ---
 --- FEATURES & RATIONALE:
---- 1. One private file, ~/.config/ergopti/api_keys.json, created with mode
+--- 1. One private file, ~/.config/<app folder>/api_keys.json, created with mode
 ---    0600 like ~/.netrc: the key is readable by its owner and nobody else. It
 ---    lives beside storage.json rather than in the configuration folder, which
 ---    users may point at a synced or shared directory.

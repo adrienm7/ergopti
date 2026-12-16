@@ -122,7 +122,7 @@ Portal: https://www.microsoft.com/wdsi/filesubmission, signed in with a Microsof
 > telemetry. Its network requests are update checks against the GitHub API (turn-off available),
 > layout files from the same repository, and, only if the user enables the optional AI features,
 > downloads of the local Ollama runtime and models from their official sources. On first launch it
-> extracts its own resources to bundle-<version> under %LOCALAPPDATA%\Ergopti with the system
+> extracts its own resources to bundle-<version> under %LOCALAPPDATA%\Ergoptia with the system
 > tar.exe. Source and privacy statement: README, sections "Code signing policy" and "Privacy".
 > Please review the file and remove the detection.
 

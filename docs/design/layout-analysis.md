@@ -2082,8 +2082,8 @@ downloads a text on demand:
 - The host accepts a path `corpus/….txt` or `.tsv` (no `..`, no `//`), a lower
   case SHA-256 and a whole size within the bound, and keeps the text in its cache
   folder as `studio.corpus_text_cache_folder/<sha256>.<ext>` (Windows
-  `%LOCALAPPDATA%\Ergopti\cache\`, macOS `~/Library/Caches/Ergopti/`, Linux
-  `$XDG_CACHE_HOME/ergopti/`). Without `refresh` a cached file of the right size
+  `%LOCALAPPDATA%\Ergoptia\cache\`, macOS `~/Library/Caches/Ergoptia/`, Linux
+  `$XDG_CACHE_HOME/ergoptia/`). Without `refresh` a cached file of the right size
   is read as it is. Otherwise it downloads the text at its public URL
   `corpus/<file>` below the parent of the paths manifest's `corpus` folder
   (`src/shared`) of the repository through `registry.raw_url_template`, on the branch the host resolves for the layout

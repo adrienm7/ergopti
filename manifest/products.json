@@ -52,6 +52,12 @@
 					"route": "ergopti-plus",
 					"folder": "ergopti_plus",
 					"env_prefix": "ERGOPTI_PLUS"
+				},
+				{
+					"_comment": "The folders of the builds from 2026-11-03 to 1.2.0 carried the layout's name, never an application name: folder_only keeps it out of the product-name spellings, and the folder migration moves these folders like every other former one (maintainer decision, 2026-12-16).",
+					"folder_only": true,
+					"file_stem": "Ergopti",
+					"folder": "ergopti"
 				}
 			]
 		},

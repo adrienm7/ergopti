@@ -26,6 +26,7 @@
 
 package.loaded["tests.support.hotstrings.engine.menu.category_submenu_fixture"] = nil
 local Fixture = require("tests.support.hotstrings.engine.menu.category_submenu_fixture")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local helpers, fake_config, rolls_row, with_file_command =
 	Fixture.helpers, Fixture.fake_config, Fixture.rolls_row, Fixture.with_file_command
 
@@ -142,7 +143,7 @@ helpers.describe("category submenu: its rows", function()
 			if type(item.title) == "string" and item.title:lower():find("open") then item.fn() end
 			if type(item.title) == "string" and item.title:lower():find("ouvrir") then item.fn() end
 		end
-		helpers.assert_eq(opened, { "/home/u/.config/ergopti/hotstrings/rolls.toml" },
+		helpers.assert_eq(opened, { "/home/u/.config/" .. APP_FOLDER .. "/hotstrings/rolls.toml" },
 			"finding a pack by hand means knowing whether it came from the bundle or "
 				.. "the user's own directory, which is exactly what the loader resolved")
 	end)

@@ -21,7 +21,7 @@
 ---    module (sqlite3 CLI wrapper). The shared metrics dashboard reads the same
 ---    schema across macOS, Windows, and Linux.
 --- 5. Graceful degradation: when the sqlite3 binary is absent, flush() writes a
----    JSON log file instead (~/.config/ergopti/logs/keystrokes_YYYY-MM-DD.json).
+---    JSON log file instead (~/.config/<app folder>/logs/keystrokes_YYYY-MM-DD.json).
 --- ==============================================================================
 
 local M = {}

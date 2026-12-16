@@ -121,6 +121,10 @@ set +e
 field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report-paths.py" "${REPO_ROOT}/static/ergopti_plus/_shared")" \
 	|| { printf '[field-report] ERROR: cannot resolve the driver folders.\n' >&2; exit 1; }
 eval "${field_paths}"
+# The application folder name, the last name of the default logs folder; the
+# support root carries the same name. Exported for the steps' child shells.
+APP_FOLDER="$(basename "${LOG_DEFAULT_DIR}")"
+export APP_FOLDER
 BUNDLED_HOTSTRINGS="static/ergopti_plus/_shared/hotstrings/data/catalogue"
 FIELD_RUN_SPEC="static/ergopti_plus/macos/diagnostics/data/field_run.json"
 # How long the collector keeps waiting for done after the request's own
@@ -451,7 +455,7 @@ step owned_runtime sh -c '
 		[ -e "$path" ] && echo "present: $path" || echo "absent: $path"
 	done
 	systemextensionsctl list 2>&1 | grep -i "Karabiner-DriverKit-VirtualHIDDevice" || echo "no pqrs driver extension listed"
-	ls "${HOME}/Library/Application Support/Ergopti/RemapRuntime"/*/receipt 2>/dev/null | sed "s#${HOME}#~#" || echo "no verified runtime download"
+	ls "${HOME}/Library/Application Support/${APP_FOLDER}/RemapRuntime"/*/receipt 2>/dev/null | sed "s#${HOME}#~#" || echo "no verified runtime download"
 	codesign -dv --verbose=2 "/Applications/$3" 2>&1 | grep -E "^(Authority|TeamIdentifier|Signature)=" || echo "no installed $3"
 	# The Console is the launcher'"'"'s child (never disclaimed), so macOS files its
 	# Input Monitoring under the app: its parent must be the launcher.
@@ -934,7 +938,7 @@ printf '%-28s exit=%s\n' "field_run" "${field_run_status}" >> "${steps}"
 # The owned Ollama install of the 22:32 run of 2026-10-27 ended with exit 137
 # (SIGKILL) and no output. These show which binaries it left, whether macOS
 # accepts their signatures, and any kernel or code-signing kill around the run.
-native_root="${HOME}/Library/Application Support/Ergopti"
+native_root="${HOME}/Library/Application Support/${APP_FOLDER}"
 step native_runtime sh -c '
 	root="$1"
 	for dir in "$root/native-bootstrap/bin" "$root/native-bootstrap/python-bin" "$root/ollama-native-http"; do

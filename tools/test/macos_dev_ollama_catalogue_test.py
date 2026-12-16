@@ -31,6 +31,11 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+# The macOS support root of the application, from its one declaration.
+sys.path.insert(0, str(ROOT / "tools/diagnostics"))
+from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
+
+sys.path.pop(0)
 STAGER = ROOT / "tools/dev/stage-macos-dev-ollama-catalogue.py"
 SHARED = "static/ergopti_plus/_shared"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
@@ -205,7 +210,7 @@ class DevManagedOllamaTests(unittest.TestCase):
         renameatx_np is modeled for RENAME_EXCL and RENAME_SWAP; signatures
         lists codesign exit codes in call order (all valid when None).
         """
-        target = self.home / "Library/Application Support/Ergopti/ollama-native-http"
+        target = self.home / SUPPORT_RELATIVE / "ollama-native-http"
         self.renames = []
 
         def rename_at(_, source, __, destination, flags):
@@ -370,7 +375,7 @@ class DevManagedOllamaTests(unittest.TestCase):
 
     def test_a_folder_without_an_ergopti_receipt_is_never_displaced(self):
         self.assertEqual(self.stage()[0], 0)
-        target = self.home / "Library/Application Support/Ergopti/ollama-native-http"
+        target = self.home / SUPPORT_RELATIVE / "ollama-native-http"
         target.mkdir(parents=True)
         (target / "ollama").write_bytes(BINARY)
         code, stderr, _ = self.install()

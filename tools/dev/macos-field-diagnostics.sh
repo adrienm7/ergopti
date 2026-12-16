@@ -325,8 +325,10 @@ field_mac_services() {
 # Prints the owner, mode and size of Ergopti's folders (no content).
 field_mac_app_folders() {
 	local dir
-	for dir in "/Applications/${ERGOPTI_APP_BUNDLE}" "${HOME}/Library/Application Support/Ergopti" \
-		"${HOME}/Library/Logs/Ergopti" "/Library/Application Support/Ergoptia" "${HOME}/.config/karabiner"; do
+	# The application folders carry the bundle's name (its file stem).
+	local app_folder="${ERGOPTI_APP_BUNDLE%.app}"
+	for dir in "/Applications/${ERGOPTI_APP_BUNDLE}" "${HOME}/Library/Application Support/${app_folder}" \
+		"${HOME}/Library/Logs/${app_folder}" "/Library/Application Support/${app_folder}" "${HOME}/.config/karabiner"; do
 		if [ -e "${dir}" ]; then
 			printf '%s  %s\n' "$(ls -ld "${dir}" 2>&1)" "$(du -sh "${dir}" 2>/dev/null | cut -f1)"
 		else

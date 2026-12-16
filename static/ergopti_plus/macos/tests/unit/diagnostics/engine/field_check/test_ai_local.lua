@@ -13,11 +13,13 @@
 --- 4. the MLX runtime and its installed catalogue models are information.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local MODULES = { "core.logger.engine.logger", "diagnostics.engine.field_check.field_check", "diagnostics.engine.field_check.checks", "diagnostics.engine.field_check.probes" }
 
-local OLLAMA = "/Users/someone/Library/Application Support/Ergopti/ollama-native-http/ollama"
+local OLLAMA = "/Users/someone/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http/ollama"
 
 --- Builds scripted ports; `world` records every call.
 --- @return table ports, table world

@@ -28,6 +28,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('./lib/app-dirs.cjs');
+const APP_FOLDER = folderName('macos');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LLM = path.join(ROOT, 'static/ergopti_plus/macos/ai/engine');
@@ -185,7 +188,7 @@ check('verified wheels are installed offline without dependencies, then imported
 	const fix = fixture();
 	const result = run(fix);
 	assert.equal(result.status, 0, result.stderr);
-	const prefix = path.join(fix.home, 'Library/Application Support/Ergopti/native-bootstrap');
+	const prefix = path.join(fix.home, `Library/Application Support/${APP_FOLDER}/native-bootstrap`);
 	const managed = path.join(prefix, 'python/bin/python3');
 	const link = path.join(prefix, 'app-cloner/python3');
 	assert.equal(result.stdout, `PYOBJC_READY\t${link}\n`, 'the stable link is what clones exec');
@@ -214,7 +217,7 @@ check('verified wheels are installed offline without dependencies, then imported
 
 check('a later run points the stable link at the interpreter it installed into', () => {
 	const fix = fixture();
-	const prefix = path.join(fix.home, 'Library/Application Support/Ergopti/native-bootstrap');
+	const prefix = path.join(fix.home, `Library/Application Support/${APP_FOLDER}/native-bootstrap`);
 	fs.mkdirSync(path.join(prefix, 'app-cloner'), { recursive: true });
 	fs.symlinkSync(
 		'/nonexistent/cpython-3.11.15/bin/python3.11',

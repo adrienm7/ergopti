@@ -313,7 +313,7 @@ runtime (pinned with Ahk2Exe 1.1.37.02a2 and SHA-256 in
 - **Port.** Use a dedicated port (the MLX server already uses 3460, an
   uncommon IANA-registered port) and refuse to talk to a server that answers on 11434.
 - **Model store.** Keep the managed store in Ergopti's own folder (macOS
-  `~/Library/Application Support/Ergopti/ollama`, `ollama_binary.lua:38`);
+  `~/Library/Application Support/Ergoptia/ollama`, `ollama_binary.lua:38`);
   never read or write `~/.ollama`.
 - **User's copy.** Do not detect, adopt, migrate from, stop, or upgrade it. The
   "migration" machinery that classifies the user's copy as `foreign`

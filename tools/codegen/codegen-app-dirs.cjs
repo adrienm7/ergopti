@@ -34,7 +34,7 @@ const SOURCE = path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml');
 
 const APP_PLACEHOLDER = '{app}';
 // The lower case folder of the XDG convention: the macOS configuration folder
-// (~/.config/ergopti) is named like the Linux one.
+// (~/.config/<the XDG folder>) is named like the Linux one.
 const XDG_APP_PLACEHOLDER = '{xdg_app}';
 
 /** Stops generation with one exact reason. */
@@ -65,14 +65,20 @@ function requireSegments(table, key, where) {
 }
 
 const parsed = toml.parse(fs.readFileSync(SOURCE, 'utf8'));
-const folderName = requireString(parsed.app, 'folder_name', 'app');
-if (/[\\/]/.test(folderName)) fail('app.folder_name must be one path component.');
-const linuxFolderName = requireString(parsed.app, 'linux_folder_name', 'app');
-if (/[\\/]/.test(linuxFolderName)) fail('app.linux_folder_name must be one path component.');
-if (linuxFolderName !== linuxFolderName.toLowerCase())
-	fail('app.linux_folder_name must be lower case, as XDG folder names are.');
+// The folder names are the application's own (maintainer decision,
+// 2026-12-16): [app] names the manifest/products.json fields, never a literal.
+const products = require('../lib/products.cjs');
+const folderName = products.name('app', requireString(parsed.app, 'folder_name_field', 'app'));
+if (/[\\/]/.test(folderName)) fail('the application folder name must be one path component.');
+const linuxFolderName = products.name(
+	'app',
+	requireString(parsed.app, 'xdg_folder_name_field', 'app')
+);
+if (/[\\/]/.test(linuxFolderName)) fail('the XDG folder name must be one path component.');
 if (linuxFolderName !== folderName.toLowerCase())
-	fail('app.linux_folder_name must be app.folder_name in lower case: one name on every OS.');
+	fail(
+		'the XDG folder name must be the application folder name in lower case: one name on every OS.'
+	);
 
 // The folder name "{app}" stands for in each OS's segments.
 const FOLDER_BY_OS = { macos: folderName, windows: folderName, linux: linuxFolderName };
@@ -315,7 +321,7 @@ const xdg = {
 };
 // The owned runtime's folders are the application's own name (maintainer
 // decisions of 2026-12-16), read from the products manifest.
-const ownedRuntimeFolder = require('../lib/products.cjs').name('app', 'file_stem');
+const ownedRuntimeFolder = products.name('app', 'file_stem');
 const ownedRuntimeUserConfigFolder = requireString(
 	requireTable('owned_runtime.macos'),
 	'user_config_folder',
@@ -337,35 +343,15 @@ const ownedRuntimeFormerSystemFolders = requireSegments(
 const migrationTable = requireTable('migration');
 const migrationMacos = requireTable('migration.macos');
 const migrationWindows = requireTable('migration.windows');
-const migrationLinux = requireTable('migration.linux');
+// Every former folder name, newest first, from the products manifest: the
+// migrations move each of them, so a rename needs no list here.
+const formerFolders = products.formerFolders();
 const migration = {
 	backupSuffix: requireString(migrationTable, 'backup_suffix', 'migration'),
 	backupFolder: requireString(migrationTable, 'backup_folder', 'migration'),
+	formerFolders,
 	macos: {
-		legacySupportRelative: support.macos.relative.replace(
-			new RegExp(`${folderName}$`),
-			requireString(migrationMacos, 'legacy_support_folder', 'migration.macos')
-		),
-		legacyConfigRelative: requireSegments(migrationMacos, 'legacy_config', 'migration.macos').join(
-			'/'
-		),
-		previousConfigRelative: resolveSegments(
-			migrationMacos,
-			'previous_config',
-			'migration.macos',
-			'macos',
-			'/'
-		),
-		configMovedMarker: requireString(migrationMacos, 'config_moved_marker', 'migration.macos'),
-		legacyLogsRelative: requireSegments(migrationMacos, 'legacy_logs', 'migration.macos').join('/'),
-		legacyCacheRelative: requireSegments(migrationMacos, 'legacy_cache', 'migration.macos').join(
-			'/'
-		),
-		legacyControlRelative: requireSegments(
-			migrationMacos,
-			'legacy_control',
-			'migration.macos'
-		).join('/')
+		configMovedMarker: requireString(migrationMacos, 'config_moved_marker', 'migration.macos')
 	},
 	windows: {
 		legacyPathsFileBase: requireString(
@@ -373,25 +359,45 @@ const migration = {
 			'legacy_paths_file_base',
 			'migration.windows'
 		),
-		legacyPathsFile: requireSegments(
-			migrationWindows,
-			'legacy_paths_file',
-			'migration.windows'
-		).join('\\'),
 		legacyConfigBase: requireString(migrationWindows, 'legacy_config_base', 'migration.windows'),
-		legacyConfig: requireSegments(migrationWindows, 'legacy_config', 'migration.windows').join(
-			'\\'
+		legacyConfigParent: requireString(
+			migrationWindows,
+			'legacy_config_parent',
+			'migration.windows'
 		),
-		legacyLocalFolder: requireString(migrationWindows, 'legacy_local_folder', 'migration.windows'),
 		legacyOllamaFolders: requireSegments(
 			migrationWindows,
 			'legacy_ollama_folders',
 			'migration.windows'
 		)
-	},
-	linux: {
-		legacyFolder: requireString(migrationLinux, 'legacy_folder', 'migration.linux')
 	}
+};
+/**
+ * The former names of one OS, newest first: both spellings on macOS and
+ * Windows (each build used one of them for some folders), the XDG folder on
+ * Linux; a name the case-insensitive file systems would confuse with the
+ * current folder is refused.
+ * @param {'macos'|'windows'|'linux'} osName
+ * @returns {string[]}
+ */
+function formerNames(osName) {
+	const names = [];
+	for (const entry of formerFolders) {
+		const spellings = osName === 'linux' ? [entry.folder] : [entry.file_stem, entry.folder];
+		for (const name of spellings) {
+			if (/[\\/]/.test(name) || name === '' || name === '.' || name === '..')
+				fail(`the former folder name ${JSON.stringify(name)} must be one path component.`);
+			if (name.toLowerCase() === FOLDER_BY_OS[osName].toLowerCase())
+				fail(`the former folder name "${name}" must differ from the current folder name.`);
+			if (!names.includes(name)) names.push(name);
+		}
+	}
+	return names;
+}
+const formerByOs = {
+	macos: formerNames('macos'),
+	windows: formerNames('windows'),
+	linux: formerNames('linux')
 };
 if (!support.macos.relative.endsWith(folderName))
 	fail('support.macos.segments must end with the application folder.');
@@ -407,18 +413,11 @@ for (const [name, base] of [
 ]) {
 	if (base !== macos.base) fail(`${name}.base must be ${macos.base}, as logs.macos.base is.`);
 }
-for (const legacy of [
-	migration.macos.legacySupportRelative.split('/').pop(),
-	migration.windows.legacyLocalFolder,
-	...migration.windows.legacyOllamaFolders,
-	migration.linux.legacyFolder
-]) {
-	if (legacy === folderName || legacy === linuxFolderName)
-		fail(`the legacy folder "${legacy}" must differ from the current folder name.`);
-}
 for (const legacy of migration.windows.legacyOllamaFolders) {
 	if (legacy.toLowerCase() === managedOllamaFolder.toLowerCase())
 		fail(`the legacy Ollama folder "${legacy}" must differ from the managed runtime folder.`);
+	if (legacy.toLowerCase() === folderName.toLowerCase())
+		fail(`the legacy Ollama folder "${legacy}" must differ from the current folder name.`);
 }
 
 /** A Lua double-quoted string literal. */
@@ -511,18 +510,10 @@ function emitLua() {
 		'\tmigration = {\n' +
 		`\t\tbackup_suffix = ${luaStr(migration.backupSuffix)},\n` +
 		`\t\tbackup_folder = ${luaStr(migration.backupFolder)},\n` +
-		'\t\tmacos = {\n' +
-		`\t\t\tlegacy_support_relative = ${luaStr(migration.macos.legacySupportRelative)},\n` +
-		`\t\t\tlegacy_config_relative = ${luaStr(migration.macos.legacyConfigRelative)},\n` +
-		`\t\t\tprevious_config_relative = ${luaStr(migration.macos.previousConfigRelative)},\n` +
-		`\t\t\tconfig_moved_marker = ${luaStr(migration.macos.configMovedMarker)},\n` +
-		`\t\t\tlegacy_logs_relative = ${luaStr(migration.macos.legacyLogsRelative)},\n` +
-		`\t\t\tlegacy_cache_relative = ${luaStr(migration.macos.legacyCacheRelative)},\n` +
-		`\t\t\tlegacy_control_relative = ${luaStr(migration.macos.legacyControlRelative)},\n` +
-		'\t\t},\n' +
-		'\t\tlinux = {\n' +
-		`\t\t\tlegacy_folder = ${luaStr(migration.linux.legacyFolder)},\n` +
-		'\t\t},\n' +
+		'\t\t-- Every former folder name of each OS, newest first (products.json app.former).\n' +
+		`\t\tformer_macos = { ${formerByOs.macos.map(luaStr).join(', ')} },\n` +
+		`\t\tformer_linux = { ${formerByOs.linux.map(luaStr).join(', ')} },\n` +
+		`\t\tmacos_config_moved_marker = ${luaStr(migration.macos.configMovedMarker)},\n` +
 		'\t},\n' +
 		'}\n'
 	);
@@ -558,7 +549,7 @@ function emitAhk() {
 		fn(
 			'AppDirsWindowsManagedOllamaFolderName',
 			managedOllamaFolder,
-			'Protected managed Windows runtime folder inside the Ergopti root.'
+			'Protected managed Windows runtime folder inside the application root.'
 		) +
 		'\n' +
 		fn(
@@ -618,13 +609,13 @@ function emitAhk() {
 		fn(
 			'AppDirsWindowsSupportBaseEnv',
 			support.windows.base,
-			'Environment variable holding the Ergopti root.'
+			'Environment variable holding the application root.'
 		) +
 		'\n' +
 		fn(
 			'AppDirsWindowsSupportRelative',
 			support.windows.relative,
-			'The Ergopti root, relative to that variable.'
+			'The application root, relative to that variable.'
 		) +
 		'\n' +
 		fn(
@@ -672,32 +663,26 @@ function emitAhk() {
 		fn(
 			'AppDirsMigrationWindowsLegacyPathsFileBaseEnv',
 			migration.windows.legacyPathsFileBase,
-			'Environment variable holding the paths.toml of the builds before the single folder.'
-		) +
-		'\n' +
-		fn(
-			'AppDirsMigrationWindowsLegacyPathsFileRelative',
-			migration.windows.legacyPathsFile,
-			'That legacy paths.toml, relative to its variable.'
+			'Environment variable holding the Roaming <old name>\\paths.toml of the first builds.'
 		) +
 		'\n' +
 		fn(
 			'AppDirsMigrationWindowsLegacyConfigBaseEnv',
 			migration.windows.legacyConfigBase,
-			'Environment variable holding the legacy default configuration folder.'
+			'Environment variable holding the <parent>\\<old folder> configuration of the first builds.'
 		) +
 		'\n' +
 		fn(
-			'AppDirsMigrationWindowsLegacyConfigRelative',
-			migration.windows.legacyConfig,
-			'That legacy configuration folder, relative to its variable.'
+			'AppDirsMigrationWindowsLegacyConfigParent',
+			migration.windows.legacyConfigParent,
+			'Folder of that variable holding the old configuration folders.'
 		) +
 		'\n' +
-		fn(
-			'AppDirsMigrationWindowsLegacyLocalFolder',
-			migration.windows.legacyLocalFolder,
-			'Legacy LocalApplicationData folder whose entries move into the root.'
-		) +
+		'; Every former folder name, newest first (products.json app.former): each\n' +
+		'; LocalApplicationData folder of that name merges into the root.\n' +
+		'AppDirsMigrationFormerFolderNames() {\n' +
+		`\treturn [${formerByOs.windows.map(ahkStr).join(', ')}]\n` +
+		'}\n' +
 		'\n' +
 		'; Legacy managed Ollama folders, LocalApplicationData children moved in order\n' +
 		'; into the managed runtime folder.\n' +
@@ -788,7 +773,7 @@ function emitSwift() {
 		constant(
 			'kMacOSSupportHomeRelativePath',
 			support.macos.relative,
-			'The Ergopti root (managed runtimes, locks, control), relative to the home folder.'
+			'The application root (managed runtimes, locks, control), relative to the home folder.'
 		) +
 		'\n' +
 		constant(
@@ -814,6 +799,9 @@ function emitSwift() {
 			ownedRuntimeFormerFolder,
 			'Folder name the runtimes before 16.3.0-ergopti.8 were compiled with, retired by the first install.'
 		) +
+		'\n' +
+		'/// Folder names the application used before (products.json app.former), newest first.\n' +
+		`let kMacOSFormerAppFolderNames: [String] = [${formerByOs.macos.map(swiftStr).join(', ')}]\n` +
 		'\n' +
 		`/// System folders of the runtimes before the application-named one, retired by the first install.\n` +
 		`let kMacOSFormerOwnedRuntimeSystemFolderNames = [${ownedRuntimeFormerSystemFolders.map(swiftStr).join(', ')}]\n`

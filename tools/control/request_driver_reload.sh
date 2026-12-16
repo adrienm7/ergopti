@@ -12,8 +12,8 @@
 # reload that stays "requested" past the timeout has an unknown outcome. The
 # declaration is static/ergopti_plus/_shared/diagnostics/data/control/driver_control.json;
 # the folders and file names below must match it, with {app} spelled as the
-# folder name of _shared/core/fs/data/paths/app_dirs.toml for that OS ("Ergopti" on
-# macOS, "ergopti" under XDG on Linux). POSIX sh reads neither JSON nor TOML,
+# application folder name for that OS (manifest/products.json app.file_stem on
+# macOS, its lower case app.folder under XDG on Linux). POSIX sh reads neither JSON nor TOML,
 # so the Linux suite checks these spellings against both declarations.
 #
 # Usage: sh tools/control/request_driver_reload.sh [timeout_seconds]
@@ -51,10 +51,10 @@ fi
 
 linux_control=no
 case "$(uname -s)" in
-	Darwin) folder="$HOME/Library/Application Support/Ergopti/control" ;;
+	Darwin) folder="$HOME/Library/Application Support/Ergoptia/control" ;;
 	Linux)
 		if [ -z "${XDG_RUNTIME_DIR:-}" ]; then echo "XDG_RUNTIME_DIR is not set" >&2; exit 3; fi
-		folder="$XDG_RUNTIME_DIR/ergopti/control"
+		folder="$XDG_RUNTIME_DIR/ergoptia/control"
 		linux_control=yes
 		;;
 	*) echo "unsupported system: $(uname -s)" >&2; exit 64 ;;

@@ -5,8 +5,8 @@
  * MODULE: macOS Default Configuration Folder
  * DESCRIPTION:
  * Pins the data owner's side of the 2026-12-01 maintainer decision: the macOS
- * default configuration folder is ~/.config/ergopti (lower case, like the Linux
- * XDG one) instead of ~/Library/Application Support/Ergopti/config, while
+ * default configuration folder is ~/.config/<app folder> (lower case, like the Linux
+ * XDG one) instead of ~/Library/Application Support/<app>/config, while
  * paths.toml, the logs and the caches stay where macOS puts them and Windows
  * and Linux do not move.
  *
@@ -33,6 +33,11 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { data, segments } = require('./lib/app-dirs.cjs');
+const products = require('../lib/products.cjs');
+
+// The application's folder names (maintainer decision, 2026-12-16).
+const APP = products.name('app', 'file_stem');
+const XDG = products.name('app', 'folder');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -56,34 +61,34 @@ const GENERATED_AHK = path.join(
 	'app_dirs.ahk'
 );
 
-// 1. The macOS default configuration folder: ~/.config/ergopti.
-assert.deepEqual(segments('config.macos', 'macos'), ['.config', 'ergopti']);
+// 1. The macOS default configuration folder: the lower case application folder under ~/.config.
+assert.deepEqual(segments('config.macos', 'macos'), ['.config', XDG]);
 assert.equal(data.config.macos.base, 'HOME');
 assert.deepEqual(segments('config.macos', 'macos', 'paths_file'), [
 	'Library',
 	'Application Support',
-	'Ergopti',
+	APP,
 	'paths.toml'
 ]);
-assert.deepEqual(segments('support.macos', 'macos'), ['Library', 'Application Support', 'Ergopti']);
-assert.deepEqual(segments('logs.macos', 'macos'), ['Library', 'Logs', 'Ergopti']);
-assert.deepEqual(segments('cache.macos', 'macos'), ['Library', 'Caches', 'Ergopti']);
+assert.deepEqual(segments('support.macos', 'macos'), ['Library', 'Application Support', APP]);
+assert.deepEqual(segments('logs.macos', 'macos'), ['Library', 'Logs', APP]);
+assert.deepEqual(segments('cache.macos', 'macos'), ['Library', 'Caches', APP]);
 
 // 2. Windows and Linux keep their folders.
-assert.deepEqual(segments('config.windows', 'windows'), ['Ergopti', 'config']);
-assert.deepEqual(segments('config.windows', 'windows', 'paths_file'), ['Ergopti', 'paths.toml']);
-assert.deepEqual(segments('support.windows', 'windows'), ['Ergopti']);
-assert.deepEqual(segments('logs.windows', 'windows'), ['Ergopti', 'logs']);
-assert.deepEqual(segments('logs.linux', 'linux'), ['ergopti', 'logs']);
+assert.deepEqual(segments('config.windows', 'windows'), [APP, 'config']);
+assert.deepEqual(segments('config.windows', 'windows', 'paths_file'), [APP, 'paths.toml']);
+assert.deepEqual(segments('support.windows', 'windows'), [APP]);
+assert.deepEqual(segments('logs.windows', 'windows'), [APP, 'logs']);
+assert.deepEqual(segments('logs.linux', 'linux'), [XDG, 'logs']);
 assert.equal(data.xdg.linux.config_base, 'XDG_CONFIG_HOME');
 assert.deepEqual(data.xdg.linux.config_fallback, ['.config']);
-assert.equal(data.app.linux_folder_name, 'ergopti');
+assert.equal(data.app.linux_folder_name, XDG);
 
 // 3. What the generated Lua exposes to the drivers, and where the old default went.
 const lua = fs.readFileSync(GENERATED_LUA, 'utf8');
-assert(lua.includes('macos_relative = ".config/ergopti"'), 'generated Lua names the new default');
+assert(lua.includes(`macos_relative = ".config/${XDG}"`), 'generated Lua names the new default');
 assert(
-	lua.includes('macos_paths_file = "Library/Application Support/Ergopti/paths.toml"'),
+	lua.includes(`macos_paths_file = "Library/Application Support/${APP}/paths.toml"`),
 	'paths.toml stays in the support root'
 );
 assert(
@@ -97,7 +102,7 @@ assert(
 assert.deepEqual(data.migration.macos.previous_config, [
 	'Library',
 	'Application Support',
-	'{app}',
+	'Ergopti',
 	'config'
 ]);
 assert.match(data.migration.macos.config_moved_marker, /^[A-Za-z0-9._-]+\.txt$/);
@@ -112,14 +117,14 @@ assert(
 	),
 	'the Homebrew zap removes the default configuration folder'
 );
-assert(swift.includes('kMacOSConfigHomeRelativePath = ".config/ergopti"'), 'the zap constant');
+assert(swift.includes(`kMacOSConfigHomeRelativePath = ".config/${XDG}"`), 'the zap constant');
 assert(
 	swift.includes(
-		'kMacOSPathsFileHomeRelativePath = "Library/Application Support/Ergopti/paths.toml"'
+		`kMacOSPathsFileHomeRelativePath = "Library/Application Support/${APP}/paths.toml"`
 	)
 );
-assert(swift.includes('kMacOSSupportHomeRelativePath = "Library/Application Support/Ergopti"'));
-assert(!fs.readFileSync(GENERATED_AHK, 'utf8').includes('.config/ergopti'), 'Windows is unchanged');
+assert(swift.includes(`kMacOSSupportHomeRelativePath = "Library/Application Support/${APP}"`));
+assert(!fs.readFileSync(GENERATED_AHK, 'utf8').includes(`.config/${XDG}`), 'Windows is unchanged');
 
 // 5. Generated outputs are current: a regeneration changes nothing.
 const before = [GENERATED_LUA, GENERATED_SWIFT, GENERATED_AHK].map((file) =>
@@ -149,7 +154,7 @@ for (const [script, expression] of [
 	])
 		.toString()
 		.trim();
-	assert.equal(out, '.config/ergopti', 'macos_app_dirs.py resolves the new default');
+	assert.equal(out, `.config/${XDG}`, 'macos_app_dirs.py resolves the new default');
 }
 
 // 7. The codegen refuses a macOS configuration inside the support root and a Windows one outside it.
@@ -165,6 +170,10 @@ function codegenRefuses(mutated, needle) {
 		// The copy writes below its own scratch root, never into the repository.
 		const script = fs
 			.readFileSync(path.join(ROOT, 'tools', 'codegen', 'codegen-app-dirs.cjs'), 'utf8')
+			.replace(
+				"require('../lib/products.cjs')",
+				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'products.cjs'))})`
+			)
 			.replace(
 				"const ROOT = path.resolve(__dirname, '..', '..');",
 				`const ROOT = ${JSON.stringify(scratch)};`
@@ -206,5 +215,5 @@ assert.notEqual(inside, toml, 'the planted TOML differs');
 codegenRefuses(inside, 'must live outside support.macos');
 
 console.log(
-	'[OK] macOS default configuration folder: ~/.config/ergopti, paths.toml and logs unchanged, Windows and Linux unchanged, generated outputs current.'
+	`[OK] macOS default configuration folder: ~/.config/${XDG}, paths.toml and logs unchanged, Windows and Linux unchanged, generated outputs current.`
 );

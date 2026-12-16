@@ -14,7 +14,7 @@
 ---    so the menu, the boot wizard, and the status indicator never disagree
 ---    about what is or isn't operational.
 --- 2. Download-on-demand from the official pqrs-org GitHub release: the DMG
----    is fetched on first launch into ~/Library/Caches/Ergopti/karabiner-elements/,
+---    is fetched on first launch into ~/Library/Caches/<app folder>/karabiner-elements/,
 ---    SHA-256 verified against the version pinned in vendor/karabiner-elements/
 ---    manifest.lua, then auto-installed via the macOS admin-prompt pipeline.
 ---    Repo stays light, version is reproducible, and the cache makes future

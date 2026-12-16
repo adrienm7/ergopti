@@ -158,7 +158,7 @@ A compiled AutoHotkey v2 executable; the AHK runtime is embedded, nothing else t
 install.
 
 1. Download `Ergoptia.exe` and double-click it.
-2. On first launch, resources are extracted to `%LOCALAPPDATA%\Ergopti` with
+2. On first launch, resources are extracted to `%LOCALAPPDATA%\Ergoptia` with
    the `tar.exe` that Windows 10 (version 1803 or later) and Windows 11 ship.
 
 **macOS — `Ergoptia.app.zip`**
@@ -352,12 +352,12 @@ luajit ergopti_hotstrings.lua --tray       # the real thing, with a tray icon
 ```
 
 `install/ergopti-hotstrings` does the same after exporting `LUA_PATH`, always from
-the tree it lives in, even when a package is installed. With no `~/.config/ergopti/hotstrings/`, the daemon
+the tree it lives in, even when a package is installed. With no `~/.config/ergoptia/hotstrings/`, the daemon
 falls back to the TOML definitions bundled in `_shared/hotstrings/data/catalogue/`.
 
 | Flag                      | Effect                                                                                            |
 | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `--config <path>`         | TOML file or directory (default `~/.config/ergopti/hotstrings/`)                                  |
+| `--config <path>`         | TOML file or directory (default `~/.config/ergoptia/hotstrings/`)                                 |
 | `--device <path>`         | evdev device to listen on; auto-detected when omitted                                             |
 | `--layout qwerty\|azerty` | INPUT layout, keycode → character (default: `$XKBLAYOUT`)                                         |
 | `--keymap <path>`         | OUTPUT keymap dump, for a session whose layout cannot be probed                                   |

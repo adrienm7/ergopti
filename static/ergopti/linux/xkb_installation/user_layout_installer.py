@@ -15,7 +15,7 @@ The ErgoptiPlus daemon runs this module to install what it converted, in Lua
 (``layouts/xkb_converter.lua``), from a registry ``.keylayout``:
 
     user_layout_installer.py install --layout-id ergol --display-name "Ergo-L" \
-        --source-dir ~/.config/ergopti/layouts/ergol
+        --source-dir ~/.config/<app folder>/layouts/ergol
     user_layout_installer.py uninstall --layout-id ergol
     user_layout_installer.py activate --layout-id ergol
 

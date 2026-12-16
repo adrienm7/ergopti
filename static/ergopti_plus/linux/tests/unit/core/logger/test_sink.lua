@@ -32,6 +32,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local DRIVER_ROOT = helpers.driver_root()
 
@@ -190,7 +191,7 @@ local function with_write_receipts(channel, refusal, body)
 	local original_stdout, original_stderr = io.stdout, io.stderr
 	local previous_paths = package.loaded["settings.engine.paths"]
 	package.loaded["settings.engine.paths"] = { get_logs_dir = function() return dir end,
-		get_config_dir = function() return "/home/fixture-user/.config/ergopti" end }
+		get_config_dir = function() return "/home/fixture-user/.config/" .. APP_FOLDER end }
 	os.execute = function() return 0 end
 	io.stdout = { write = function(_, line) state.console[#state.console + 1] = line; return true end,
 		flush = function() return true end }
@@ -342,7 +343,7 @@ local function with_repoint_receipts(case, body)
 	local logger = { set_sink = function(callback) state.emit = callback end,
 		enable_repeat_collapsing = function() end, disable_repeat_collapsing = function() end }
 	package.loaded["settings.engine.paths"] = { get_logs_dir = function() return state.target end,
-		get_config_dir = function() return "/home/fixture-user/.config/ergopti" end }
+		get_config_dir = function() return "/home/fixture-user/.config/" .. APP_FOLDER end }
 	os.execute = function()
 		if state.phase ~= "initial" and case.mode == "mkdir" then return false end
 		return 0
@@ -727,7 +728,7 @@ helpers.describe("logger sink — quoting parity with shell_runner", function()
 		local Shell = helpers.load_module("core.process.adapters.shell_runner")
 
 		local cases = {
-			"/home/user/.local/share/ergopti/logs",
+			"/home/user/.local/share/" .. APP_FOLDER .. "/logs",
 			"/tmp/it's here",
 			"/tmp/a b c",
 			"/tmp/$(whoami)",
@@ -771,7 +772,7 @@ local function with_private_log_sink(options, body)
 	}
 	package.loaded["settings.engine.paths"] = {
 		get_logs_dir = function() return "/home/PrivateUser/logs" end,
-		get_config_dir = function() return "/home/PrivateUser/.config/ergopti" end,
+		get_config_dir = function() return "/home/PrivateUser/.config/" .. APP_FOLDER end,
 		account_home = function()
 			state.home_resolutions = state.home_resolutions + 1
 			return options.resolved_home or DirectoryResolver.account_home()

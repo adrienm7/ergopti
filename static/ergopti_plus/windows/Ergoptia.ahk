@@ -1228,7 +1228,7 @@ _PersonalShortcutsPublishFile(Path, Content, WriterFn := 0, ReplaceFn := 0,
 
 #InputLevel 2
 #Include *i _generated/personal_shortcuts.ahk
-#Include *i %LocalAppData%\Ergopti\_generated\personal_shortcuts.ahk
+#Include *i %LocalAppData%\Ergoptia\_generated\personal_shortcuts.ahk
 #Include %A_ScriptDir%
 #InputLevel 0
 ; Every personal shortcut has registered by now: a saved switch no name claims

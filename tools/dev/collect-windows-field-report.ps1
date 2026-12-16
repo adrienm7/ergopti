@@ -37,8 +37,8 @@
 # the ones tools/dev/field-report-git.sh runs for the two shell collectors. The
 # logs folder and file names, the installed paths.toml and the default
 # configuration folder come from _shared/core/fs/data/paths/app_dirs.toml
-# ([logs.windows]: %LOCALAPPDATA%\Ergopti\logs, [config.windows]:
-# %LOCALAPPDATA%\Ergopti\paths.toml and %LOCALAPPDATA%\Ergopti\config).
+# ([logs.windows]: %LOCALAPPDATA%\<app folder>\logs, [config.windows]:
+# %LOCALAPPDATA%\<app folder>\paths.toml and %LOCALAPPDATA%\<app folder>\config).
 #
 # The machine facts: every Ergopti instance (the compiled driver, an
 # interpreter running an Ergoptia.ahk, any other AutoHotkey script) at the
@@ -345,7 +345,11 @@ $Logs = Read-TomlSection 'logs'
 $Files = Read-TomlSection 'logs.files'
 $Windows = Read-TomlSection 'logs.windows'
 $ConfigWindows = Read-TomlSection 'config.windows'
-$FolderName = Get-AppDir $App 'app' 'folder_name'
+# [app] names the manifest/products.json field that holds the folder name.
+$FolderField = Get-AppDir $App 'app' 'folder_name_field'
+$Products = Get-Content -Raw -Encoding UTF8 -LiteralPath ([IO.Path]::Combine($RepoRoot, 'manifest', 'products.json')) | ConvertFrom-Json
+$FolderName = $Products.products.app.current.$FolderField
+if (-not $FolderName) { Fail "manifest/products.json names no app.$FolderField." }
 $MainPrefix = Get-AppDir $Files 'logs.files' 'unified_prefix'
 $ErrorsPrefix = Get-AppDir $Files 'logs.files' 'errors_prefix'
 $Extension = Get-AppDir $Files 'logs.files' 'extension'

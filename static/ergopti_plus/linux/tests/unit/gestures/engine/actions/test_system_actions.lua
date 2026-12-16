@@ -133,7 +133,8 @@ local function backgrounded(Gestures, action, answer)
 end
 
 -- The read-modify-write toggles queue on one session lock (toggle-serialized-lds-002).
-local SERIAL = "flock \"${XDG_RUNTIME_DIR:-$HOME/.cache}/ergopti/system-toggle.lock\" sh -c "
+local SERIAL = "flock \"${XDG_RUNTIME_DIR:-$HOME/.cache}/" .. require("core.fs.engine.app_dirs").linux.folder_name
+	.. "/system-toggle.lock\" sh -c "
 
 local EXPECTED = {
 	show_desktop = "{ " .. SERIAL .. "'desktop=$(wmctrl -m 2>/dev/null) && case \"$desktop\" in"

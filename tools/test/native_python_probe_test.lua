@@ -5,6 +5,8 @@ local root = assert(source:match("^(.*)/tools/test/native_python_probe_test%.lua
 local repository = arg[1] or root
 -- The provider names its folders through the generated app_dirs table.
 package.path = root .. "/static/ergopti_plus/_shared/?.lua;" .. package.path
+-- The application folder, from the generated app_dirs table.
+local APP = require("core.fs.engine.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
 local Parser = assert(loadfile(repository .. "/static/ergopti_plus/macos/ai/adapters/python_interpreter.lua"))()
 local locator = assert(loadfile(root .. "/static/ergopti_plus/_shared/core/lifecycle/engine/core/managed_python_locator.lua"))()
@@ -20,7 +22,7 @@ local function with_case(options, callback)
 	local fixture = { clock = 1, tasks = {}, timers = {}, system = nil, inode = 2,
 		header = options.header or ARM, stop = options.timer_stop ~= false, path = nil }
 	local prefix = assert(os.getenv("HOME")):gsub("/+$", "")
-		.. "/Library/Application Support/Ergopti/native-bootstrap/python/"
+		.. "/Library/Application Support/" .. APP .. "/native-bootstrap/python/"
 	fixture.expected = prefix .. "cpython-3.11.16-macos-aarch64-none/bin/python3.11"
 	package.loaded["ai.adapters.python_interpreter"] = { parse_header = Parser.parse_header,
 		resolve = function()

@@ -190,7 +190,7 @@ OnError(_FatalErrorHandler)
 #Include ../settings/engine/migration/legacy_folder_migration.ahk
 #Include ../core/logger/engine/logger.ahk
 ; The logs folder every logger test writes to: a private temp folder, never the
-; user's real %LOCALAPPDATA%\Ergopti\logs\ (boot.ahk sets it in the driver). It
+; user's real %LOCALAPPDATA%\<app folder>\logs\ (boot.ahk sets it in the driver). It
 ; ends in the application folder name, as a resolved LogsDirPath always does.
 global _LogsDir := A_Temp . "\ergopti_test_logs\" . AppDirsFolderName() . "\"
 global _DefaultLogsDir := _LogsDir

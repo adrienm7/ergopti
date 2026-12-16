@@ -6,7 +6,7 @@
 --- Linux implementation of the Storage port contract defined in
 --- static/ergopti_plus/_shared/core/ports/Storage.spec.js. Provides a key-value
 --- persistent store backed by a JSON file under XDG_CONFIG_HOME
---- (~/.config/ergopti/storage.json) so settings survive daemon restarts
+--- (~/.config/<app folder>/storage.json) so settings survive daemon restarts
 --- and reboots without depending on D-Bus or gconf.
 ---
 --- FEATURES & RATIONALE:

@@ -277,7 +277,7 @@ AppCloner_Run(Ports) {
 	Plan := AppCloner_Plan(Map("program", Program, "arguments", Arguments, "name", Name, "open_item", OpenItem,
 		"icon", Icon, "catalogue", Catalogue, "data_home", Ports["data_home"], "roaming", Ports["roaming"],
 		"home", Ports["home"], "programs", Ports["programs"], "has_marker", Ports["has_marker"],
-		"taken", (Id, Shortcut) => Ports["exists"].Call(Ports["data_home"] . "\Ergopti\" . Catalogue["profile_folder"] . "\" . Id)
+		"taken", (Id, Shortcut) => Ports["exists"].Call(Ports["data_home"] . "\" . AppDirsFolderName() . "\" . Catalogue["profile_folder"] . "\" . Id)
 			|| Ports["exists"].Call(Shortcut)))
 	; Each line is the locale's own label/value pattern (French spaces its colon).
 	Summary := AppText("common.label_value", AppText("apps.cloner.summary_source"), Program) . "`n"

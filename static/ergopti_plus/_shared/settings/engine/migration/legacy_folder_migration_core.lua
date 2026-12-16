@@ -614,6 +614,33 @@ local PATHS_FILE_REFUSALS = {
 	write_refused = "its new text could not be written (the backup beside it holds the previous text)",
 }
 
+--- The kept reasons that are a refused move rather than a clash: the old entry
+--- is still where it was because the system refused to move it (or to store
+--- the setting naming it), so the application would start on the new, empty
+--- folder while the user's data sits in the old one. A taken backup slot
+--- (backup_exists) and an emptied folder left behind (remove_failed) keep no
+--- data away from the new folder and stay warnings.
+local FAILED_MOVES = {
+	rename_failed = true,
+	parent_unavailable = true,
+	list_failed = true,
+	restore_failed = true,
+	refused = true,
+}
+
+--- The rows of a report whose move failed, for the driver's blocking message
+--- (maintainer decision, 2026-12-16: fail fast, never start on an empty folder).
+--- @param report table Report from apply (and publish_paths_file).
+--- @return table failures Array of the kept rows { from, to, reason, detail }.
+function M.failures(report)
+	assert(type(report) == "table" and type(report.kept) == "table", "legacy folder migration needs a report")
+	local out = {}
+	for _, entry in ipairs(report.kept) do
+		if FAILED_MOVES[entry.reason] then out[#out + 1] = entry end
+	end
+	return out
+end
+
 --- Logs a migration report through the driver's logger.
 --- @param logger table Logger with info and warn.
 --- @param log string Logger module name.

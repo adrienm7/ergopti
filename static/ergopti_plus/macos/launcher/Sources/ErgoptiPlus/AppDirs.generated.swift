@@ -12,7 +12,7 @@
 // ==============================================================================
 
 /// Folder named after the application on macOS (and Windows).
-let kAppFolderName = "Ergopti"
+let kAppFolderName = "Ergoptia"
 
 /// Daily unified log: <prefix>yyyy-MM-dd<extension>.
 let kLogUnifiedPrefix = "Ergoptia_"
@@ -47,7 +47,7 @@ let kRetiredLogPrefixes: [String] = [
 ]
 
 /// Default logs folder, relative to the home folder.
-let kMacOSLogsHomeRelativePath = "Library/Logs/Ergopti"
+let kMacOSLogsHomeRelativePath = "Library/Logs/Ergoptia"
 
 /// Launcher diagnostic log, always in the default logs folder.
 let kLauncherLogFileName = "launcher.log"
@@ -56,16 +56,16 @@ let kLauncherLogFileName = "launcher.log"
 let kFatalReportFileName = "hammerspoon-fatal.txt"
 
 /// The paths.toml that may move the configuration folder, relative to the home folder.
-let kMacOSPathsFileHomeRelativePath = "Library/Application Support/Ergopti/paths.toml"
+let kMacOSPathsFileHomeRelativePath = "Library/Application Support/Ergoptia/paths.toml"
 
 /// The default configuration folder, relative to the home folder (the cask zap removes it).
-let kMacOSConfigHomeRelativePath = ".config/ergopti"
+let kMacOSConfigHomeRelativePath = ".config/ergoptia"
 
-/// The Ergopti root (managed runtimes, locks, control), relative to the home folder.
-let kMacOSSupportHomeRelativePath = "Library/Application Support/Ergopti"
+/// The application root (managed runtimes, locks, control), relative to the home folder.
+let kMacOSSupportHomeRelativePath = "Library/Application Support/Ergoptia"
 
 /// The cache folder, relative to the home folder.
-let kMacOSCacheHomeRelativePath = "Library/Caches/Ergopti"
+let kMacOSCacheHomeRelativePath = "Library/Caches/Ergoptia"
 
 /// Folder of the owned Karabiner runtime's per-user configuration home, the application's own name.
 let kMacOSOwnedRuntimeFolderName = "Ergoptia"
@@ -75,6 +75,9 @@ let kMacOSOwnedRuntimeSystemFolderName = "Ergoptia"
 
 /// Folder name the runtimes before 16.3.0-ergopti.8 were compiled with, retired by the first install.
 let kMacOSFormerOwnedRuntimeFolderName = "ErgoptiPlus"
+
+/// Folder names the application used before (products.json app.former), newest first.
+let kMacOSFormerAppFolderNames: [String] = ["Ergopti", "ergopti", "ErgoptiPlus", "ergopti_plus"]
 
 /// System folders of the runtimes before the application-named one, retired by the first install.
 let kMacOSFormerOwnedRuntimeSystemFolderNames = ["ErgoptiPlus", "Ergopti"]

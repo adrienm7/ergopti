@@ -6,6 +6,7 @@
 # the exclusive-open boundary. Kernel RLIMIT_FSIZE generates real buffered and
 # partial-write failures, with no file/process adapter mocks. TOML is untouched.
 
+import json
 import os
 import pathlib
 import resource
@@ -17,7 +18,18 @@ import tomllib
 
 # The application folder under every XDG base, read from the one declaration.
 APP_DIRS = pathlib.Path(__file__).resolve().parents[3] / "_shared/core/fs/data/paths/app_dirs.toml"
-FOLDER = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))["app"]["linux_folder_name"]
+_APP_DIRS = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))
+# The folder is the application name of manifest/products.json, the field [app] names.
+FOLDER = json.loads(
+    (
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"][_APP_DIRS["app"]["xdg_folder_name_field"]]
 
 
 # The store stages under this process's own name (pid and kernel start tick,

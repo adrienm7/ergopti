@@ -12,6 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('../../lib/app-dirs.cjs');
+const APP_FOLDER = folderName('windows');
 
 /**
  * Presses one tab button and checks that it alone reads as pressed: the shown
@@ -392,7 +395,7 @@ module.exports = [
 		bridge: 'hsOnboarding',
 		host: async function (message) {
 			if (!message || typeof message !== 'object') return;
-			const root = 'C:\\Users\\me\\AppData\\Local\\Ergopti\\';
+			const root = `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\`;
 			if (message.action === 'ready') {
 				const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
 				window.initData({

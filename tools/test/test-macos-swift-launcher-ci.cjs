@@ -25,7 +25,7 @@
  * macOS 26 then moved out of the package job into its own E2E cell on the
  * build host (role launcher-native), so Build only builds, packages and signs
  * and packages nothing until it passed. The tests append to the real
- * ~/Library/Logs/Ergopti/launcher.log, which the release smoke refuses to
+ * ~/Library/Logs/<app folder>/launcher.log, which the release smoke refuses to
  * launch over: on a runner of their own that log never reaches the build host.
  *
  * FEATURES & RATIONALE:
@@ -190,7 +190,7 @@ check(
 );
 
 // The launcher build precedes the app build, which precedes its smoke test.
-// LauncherLogTests append to the real ~/Library/Logs/Ergopti/launcher.log,
+// LauncherLogTests append to the real ~/Library/Logs/<app folder>/launcher.log,
 // and the release smoke refuses a launcher log it did not start fresh: the
 // tests run on the launcher cell's own runner, so the build host never has one.
 const PACKAGE_ORDER = [

@@ -14,9 +14,11 @@
 --- ready on an exit code alone, and never install without being asked.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
-local LINK = "/Users/test/Library/Application Support/Ergopti/native-bootstrap/app-cloner/python3"
+local LINK = "/Users/test/Library/Application Support/" .. APP_FOLDER .. "/native-bootstrap/app-cloner/python3"
 
 --- Builds an owner over fake ports.
 --- @param options table|nil { prepared, bind, start, exists }.

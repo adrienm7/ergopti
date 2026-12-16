@@ -352,8 +352,8 @@ function assertManagedWindowsRuntimeContract() {
 		'LPT².txt',
 		'CONIN$',
 		'conout$.txt',
-		declared.app.folder_name,
-		declared.app.folder_name.toUpperCase()
+		require('../lib/products.cjs').name('app', declared.app.folder_name_field),
+		require('../lib/products.cjs').name('app', declared.app.folder_name_field).toUpperCase()
 	];
 	for (const value of invalid) {
 		const candidate = toml.parse(source);

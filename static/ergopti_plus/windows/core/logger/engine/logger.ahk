@@ -6,7 +6,7 @@
 ; Lightweight central logger for ErgoptiPlus, matching the 8-variant taxonomy
 ; in _shared/core/logger/data/SPEC.md (debug / trace / done / info / start / success /
 ; warn / error). Writes structured lines to the daily log in the logs folder
-; (LoggerLogsDir: LogsDirPath, or %LOCALAPPDATA%\Ergopti\logs\) and keeps
+; (LoggerLogsDir: LogsDirPath, or %LOCALAPPDATA%\<app folder>\logs\) and keeps
 ; a small in-memory ring buffer that the tray menu can dump for live debugging
 ; without re-reading the file.
 ;
@@ -261,7 +261,7 @@ global _LOGGER_STAMP_FN := 0
 ; =============================
 ; =============================
 
-; The OS-default logs folder, %LOCALAPPDATA%\Ergopti\logs\ (from
+; The OS-default logs folder, %LOCALAPPDATA%\<app folder>\logs\ (from
 ; _generated/app_dirs.ahk). Local, not Roaming: logs are machine state.
 ; @returns {String} Absolute folder with a trailing backslash.
 LoggerDefaultLogsDir() {
@@ -283,7 +283,7 @@ LoggerIsAbsoluteFolder(Dir) {
 
 ; Resolves the LogsDirPath override read from paths.toml. Empty means the OS
 ; default. The default folder, or one whose last component is the application
-; folder name, is used as is; anything else gets that subfolder appended, so
+; folder name or a former one, is used as is; anything else gets that subfolder appended, so
 ; retention never deletes in a folder the user merely picked. An override that
 ; is not an absolute path is refused visibly and the default is used, exactly
 ; like an unreadable paths.toml.
@@ -305,7 +305,14 @@ LoggerResolveLogsDir(Override, DefaultDir) {
 		if (Dir . "\" = DefaultDir)
 				return DefaultDir
 		SplitPath(Dir, &Leaf)
-		if (Leaf != AppDirsFolderName())
+		; A folder named after the application, or after one of its former names,
+		; is used as it is: a LogsDirPath saved as <chosen>\<former name> stays the
+		; user's folder and never gains a nested one (decided by the agent,
+		; 2026-12-16). Windows names ignore case.
+		Named := (Leaf = AppDirsFolderName())
+		for Former in AppDirsMigrationFormerFolderNames()
+				Named := Named || (Leaf = Former)
+		if !Named
 				Dir .= "\" . AppDirsFolderName()
 		return Dir . "\"
 }

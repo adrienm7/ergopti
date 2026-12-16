@@ -7,7 +7,7 @@
 # Runs the Linux daemon from this clone (static/ergopti_plus/linux) through the
 # same entry point the packages start, install/launch.sh, with the tray: the
 # same input-permission request, session lock, native archive backend, luv,
-# config folder (~/.config/ergopti, paths.toml) and AI runtimes. A saved .lua of
+# config folder (~/.config/<app folder>, paths.toml) and AI runtimes. A saved .lua of
 # the driver or of _shared restarts the daemon (core/lifecycle/engine/dev_source.lua); the
 # tray's Reload does it on demand. The updater is off: a checkout is a source
 # run (core/lifecycle/engine/installation.lua).

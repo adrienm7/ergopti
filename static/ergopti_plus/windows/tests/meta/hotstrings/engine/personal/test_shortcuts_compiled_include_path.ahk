@@ -12,7 +12,7 @@
 ; variable — the actual variable is named ``LOCALAPPDATA``). The substitution
 ; silently resolved to an empty/garbage prefix, so the ``*i`` (include-if-
 ; exists) flag never found the stub that ``EnsurePersonalShortcutsFile()``
-; writes to ``%LOCALAPPDATA%\Ergopti\_generated\personal_shortcuts.ahk`` —
+; writes to ``%LOCALAPPDATA%\<app folder>\_generated\personal_shortcuts.ahk`` —
 ; the compiled .exe's personal shortcuts were silently never loaded, with no
 ; error anywhere. #Include directives are resolved at load time (regardless
 ; of their textual position relative to runtime statements), so this could
@@ -41,7 +41,7 @@ _PSCIP_CheckCompiledIncludeUsesRealEnvVar() {
 		. "it is not a recognised #Include substitution token nor a real environment "
 		. "variable, so the personal-shortcuts stub silently never loads in the compiled exe")
 
-	Assert(InStr(Src, "#Include *i %LocalAppData%\Ergopti\_generated\personal_shortcuts.ahk"),
+	Assert(InStr(Src, "#Include *i %LocalAppData%\" . AppDirsFolderName() . "\_generated\personal_shortcuts.ahk"),
 		"Ergoptia.ahk must #Include the compiled-mode personal-shortcuts stub via "
 		. "%LocalAppData% — matching the path EnsurePersonalShortcutsFile() actually writes to")
 }

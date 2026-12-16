@@ -5,6 +5,7 @@
 # from this process. Files, inodes, processes and recovery are native; only the
 # syscall timing is controlled. No filesystem or process adapter is mocked.
 
+import json
 import os
 import pathlib
 import subprocess
@@ -14,7 +15,18 @@ import time
 
 # The application folder under every XDG base, read from the one declaration.
 APP_DIRS = pathlib.Path(__file__).resolve().parents[3] / "_shared/core/fs/data/paths/app_dirs.toml"
-FOLDER = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))["app"]["linux_folder_name"]
+_APP_DIRS = tomllib.loads(APP_DIRS.read_text(encoding="utf-8"))
+# The folder is the application name of manifest/products.json, the field [app] names.
+FOLDER = json.loads(
+    (
+        next(
+            p
+            for p in pathlib.Path(__file__).resolve().parents
+            if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"][_APP_DIRS["app"]["xdg_folder_name_field"]]
 
 
 WORKER = r"""

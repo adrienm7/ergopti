@@ -397,9 +397,13 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - [ ] **Field report follow-ups (2026-11-03).** Decide from the next report which half of the 230 ms cold
       `karabiner.layout_actions` phase to reduce (`karabiner_layout_actions` in TODO-tests-macos.md; the
       regeneration itself stays synchronous, see the rejected proposals).
-- [ ] **One folder name for Ergopti on the three OS.** Remove the boot migration only once the maintainer's
-      machines pass the checks of the TODO-tests files
+- [ ] **App-named folders on the three OS (1.2.1).** Every app-owned folder takes the application's name, moved at
+      first start from every `app.former` folder name; the field checks are in the TODO-tests files
       ([handoff](docs/tooling/one-folder-name-handoff.md)).
+- [ ] **Instant application rename.** One `manifest/products.json` value renames the application: code derives it,
+      `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
+      Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
+      place in `literal_holders` before every surface follows a rename.
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](static/ergopti_plus/docs/adr/011-owned-karabiner-runtime.md),
       [handoff](docs/tooling/next-release-handoff.md)). After the maintainer's WP9 pass (`owned_runtime_wp9` in
       TODO-tests-macos.md), delete the shared mode and set the three macOS `follow_up` rows of
@@ -471,7 +475,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       from the file manager; one administrator prompt is expected: accept it. (b) If the tray then shows « Accès au
       clavier indisponible », log out and back in (group membership applies to new sessions), then relaunch. (c)
       Check that `adn ` typed in a text editor gives `ADN`, that Réglages and Statistiques open and that the tray has
-      no 🔴 row; if one remains, click it and copy its text. (d) Send the logs folder `~/.local/state/ergopti/logs/`
+      no 🔴 row; if one remains, click it and copy its text. (d) Send the logs folder `~/.local/state/ergoptia/logs/`
       as a zip (each `[diagnosis] code=` line names a problem), the output of `id`, `ls -l /dev/uinput`,
       `lsmod | grep uinput` and `ls /etc/udev/rules.d/`, and the field report: tray « Débogage » › « Lancer le field
       report (tous les tests) », then « Copier » in its window. Its files are in `$XDG_RUNTIME_DIR/ergopti/field-run/`

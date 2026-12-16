@@ -257,7 +257,7 @@ function M.plan(request)
 		id = base .. "-" .. suffix
 		name = request.name .. " (" .. suffix .. ")"
 	end
-	local root = request.data_home .. "/ergopti/" .. catalogue.profile_folder .. "/" .. id
+	local root = request.data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/" .. catalogue.profile_folder .. "/" .. id
 	local profile = root .. "/profile"
 	local window_class = catalogue.window_class_prefix .. id
 	local plan = {

@@ -8,6 +8,12 @@
 	},
 	"points": [
 		{
+			"id": "one_folder_name",
+			"title": "App-named folders: the old folders moved at the first start of 1.2.1",
+			"checks": [],
+			"not_testable": "The migration moves the person's own old folders, which a field run cannot recreate without touching the real profile: a person checks the folders listed in the handoff."
+		},
+		{
 			"id": "live_tray_tap_holds",
 			"title": "Tap-hold, gesture and Win slot tray commands without a reload",
 			"checks": [],

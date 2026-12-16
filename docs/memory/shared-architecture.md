@@ -1041,21 +1041,23 @@ layout.
 data folder: `codegen-app-dirs.cjs` generates `_shared/core/fs/engine/app_dirs.lua`,
 `windows/_generated/app_dirs.ahk` and the launcher's `AppDirs.generated.swift`
 from it, and Node tools read it through `tools/test/lib/app-dirs.cjs`. It owns
-the folder name (`Ergopti` on macOS and Windows, `ergopti` under every XDG base
-on Linux, never "Plus"), each OS root and its purpose folders, each OS default
+the folder name (the application's: `manifest/products.json` app.file_stem on
+macOS and Windows, its lower case app.folder under every XDG base on Linux,
+maintainer decision 2026-12-16), each OS root and its purpose folders, each OS default
 logs folder, the LogsDirPath key, every log file-name prefix and the old
-folder names of the one-time boot migration. One root per OS, named once:
-macOS `~/Library/Application Support/Ergopti/` (beside `~/Library/Logs/Ergopti/`
-and `~/Library/Caches/Ergopti/`; the default configuration folder is the one
-exception, `~/.config/ergopti` named `{xdg_app}` in the TOML, maintainer decision
-2026-12-01, moved at boot from `Application Support/Ergopti/config` by the macOS
+folder names come from `app.former`, so a rename moves the old folders with no
+other edit. One root per OS, named once:
+macOS `~/Library/Application Support/Ergoptia/` (beside `~/Library/Logs/Ergoptia/`
+and `~/Library/Caches/Ergoptia/`; the default configuration folder is the one
+exception, `~/.config/ergoptia` named `{xdg_app}` in the TOML, maintainer decision
+2026-12-01, moved at boot from an old support folder's `config` by the macOS
 legacy folder migration only when `ConfigDirPath` is absent or resolves to the
 new default: a custom path sees nothing happen, see
-`docs/tooling/one-folder-name-handoff.md`), Windows `%LOCALAPPDATA%\Ergopti\` (the managed
+`docs/tooling/one-folder-name-handoff.md`), Windows `%LOCALAPPDATA%\Ergoptia\` (the managed
 Ollama runtime is `ollama\` inside it, with its own protected DACL;
 `Open-OllamaManagedRoot` admits it only below a direct LocalAppData child that
 grants no write, delete or re-permission right to another principal, held open
-without DELETE sharing), Linux one `ergopti` folder per XDG base.
+without DELETE sharing), Linux one `ergoptia` folder per XDG base.
 A new data folder is a purpose folder under that root declared in the TOML,
 never a new spelling; `test-legacy-folder-names.cjs` reads every tracked text
 file and rejects an old spelling outside the migration tables, and a root

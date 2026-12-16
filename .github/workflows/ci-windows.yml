@@ -1132,7 +1132,7 @@ jobs:
           $env:ERGOPTI_STARTUP_SMOKE_NONCE = [guid]::NewGuid().ToString('N')
           New-Item -ItemType Directory -Path $env:LOCALAPPDATA, $env:ERGOPTI_STARTUP_SMOKE_DIR -Force | Out-Null
           $receiptFile = Join-Path $env:ERGOPTI_STARTUP_SMOKE_DIR 'ready.json'
-          $ergoptiDir = "$env:LOCALAPPDATA\Ergopti"
+          $ergoptiDir = "$env:LOCALAPPDATA\Ergoptia"
           $bundleDir = "$ergoptiDir\bundle"
           $markerFile = "$bundleDir\.bundle-version"
           $stdout = Join-Path $launchRoot 'stdout.txt'
@@ -1336,7 +1336,7 @@ jobs:
               Write-Host "---- native startup log bytes; bounded tails never prove readiness ----"
               try {
                   # Resolve the same shared catalogue as the production logger.
-                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",c["app"]["folder_name"]) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\static\ergopti_plus\_shared\core\fs\data\paths\app_dirs.toml"
+                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))["products"]["app"]["current"][c["app"]["folder_name_field"]]; w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",a) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\static\ergopti_plus\_shared\core\fs\data\paths\app_dirs.toml" "$env:GITHUB_WORKSPACE\manifest\products.json"
                   if ($LASTEXITCODE -ne 0) { throw "The native log catalogue could not be read (python exit $LASTEXITCODE)." }
                   $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
                   $logsDir = if (-not [string]::IsNullOrEmpty($env:ERGOPTI_STARTUP_SMOKE_DIR)) {

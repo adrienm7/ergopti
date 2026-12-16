@@ -5,6 +5,7 @@
 --- fresh config-module initialization.
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 helpers.describe("hotstring priority overrides", function()
 	helpers.it("change an exact-trigger winner immediately and after restart", function()
@@ -18,7 +19,7 @@ helpers.describe("hotstring priority overrides", function()
 		local previous_open = io.open
 		local previous_rename = os.rename
 		local previous_remove = os.remove
-		local override_path = "/virtual-home/.config/ergopti/hotstrings_overrides.toml"
+		local override_path = "/virtual-home/.config/" .. APP_FOLDER .. "/hotstrings_overrides.toml"
 		local temporary_path = helpers.stage_path(override_path)
 		local persisted = nil
 		local staged = nil
@@ -98,13 +99,13 @@ helpers.describe("hotstring priority overrides", function()
 		local ok, failure = xpcall(function()
 			package.loaded["core.fs.adapters.storage"] = require("tests.fakes").storage()
 			package.loaded["settings.engine.paths"] = {
-				config = function() return "/virtual-home/.config/ergopti" end,
+				config = function() return "/virtual-home/.config/" .. APP_FOLDER end,
 			}
 			package.loaded["core.process.adapters.shell_runner"] = {
 				quote = function(value) return "'" .. value .. "'" end,
 				run = function(command)
 					created_config_dir = command
-						== "mkdir -p '/virtual-home/.config/ergopti' 2>/dev/null"
+						== "mkdir -p '/virtual-home/.config/" .. APP_FOLDER .. "' 2>/dev/null"
 					return created_config_dir
 				end,
 			}

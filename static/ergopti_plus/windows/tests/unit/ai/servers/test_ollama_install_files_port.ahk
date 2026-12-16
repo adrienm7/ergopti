@@ -510,7 +510,7 @@ _AP70_ManagedUnicodeReceipt(Unicode) {
 	Failure := 0, ManagedRoot := "", RootParent := "", Birth := 0, Nonce := ""
 	try {
 		; The managed owner deliberately requires one root folder inside a direct
-		; LocalApplicationData child, as %LOCALAPPDATA%\Ergopti\ollama: the
+		; LocalApplicationData child, as %LOCALAPPDATA%\<app folder>\ollama: the
 		; nonce names the child. Resolve the input before launch to avoid the
 		; former 8.3 oracle.
 		Base := FSResolveDirectoryPath(EnvGet("LOCALAPPDATA"))

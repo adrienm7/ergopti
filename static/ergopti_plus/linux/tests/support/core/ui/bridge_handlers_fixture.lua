@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 -- Real private source publication exercises the displayed model's consent boundary.
 local OPENING_SOURCE = '[_meta]\nsections_order = ["english"]\n[english]\n"old" = { output = "original", is_word = true, final_result = false }\n'
@@ -126,7 +127,7 @@ local function build_mock_state()
       reload         = function() return 10 end,
       mapping_count  = function() return 50 end,
       parse_error_count = function() return 2 end,
-      get_config_dir = function() return "/home/user/.config/ergopti/hotstrings" end,
+      get_config_dir = function() return "/home/user/.config/" .. APP_FOLDER .. "/hotstrings" end,
     },
     llm = {
       is_enabled        = function() return true end,

@@ -149,7 +149,7 @@ Options :
   --help            Affiche ce message d'aide
 
 Variables d'environnement :
-  ERGOPTI_CONFIG    Répertoire de configuration (défaut : ~/.config/ergopti)
+  ERGOPTI_CONFIG    Répertoire de configuration (défaut : ~/.config/ergoptia)
 HELP
 		exit 0
 		;;

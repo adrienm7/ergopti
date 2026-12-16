@@ -27,6 +27,9 @@ const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
 const { chromium } = require('playwright');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('../lib/app-dirs.cjs');
+const APP_FOLDER = folderName('macos');
 
 const ROOT = path.resolve(__dirname, '../../../static/ergopti_plus/_shared');
 const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'core/i18n/data/locales/en.json'), 'utf8'));
@@ -139,7 +142,7 @@ async function main() {
 				passed: false,
 				interrupted: false,
 				counts: { pass: 1, fail: 1 },
-				folder: '~/Library/Application Support/Ergopti/field-run/results/app-1'
+				folder: `~/Library/Application Support/${APP_FOLDER}/field-run/results/app-1`
 			})
 		);
 		assert.equal(await page.locator('#summary').isHidden(), false);
@@ -147,7 +150,7 @@ async function main() {
 		assert.equal(await page.locator('#counts li').count(), 2);
 		assert.match(
 			await page.locator('#folder').innerText(),
-			/Application Support\/Ergopti\/field-run\/results\/app-1$/
+			new RegExp(`Application Support/${APP_FOLDER}/field-run/results/app-1$`)
 		);
 		assert.ok(await page.locator('#btn-cancel').isHidden(), 'Stop is gone once the run ended');
 		for (const id of ['btn-open', 'btn-copy', 'btn-issue'])

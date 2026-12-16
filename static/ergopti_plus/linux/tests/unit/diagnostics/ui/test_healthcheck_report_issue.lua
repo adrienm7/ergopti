@@ -370,7 +370,7 @@ helpers.describe("healthcheck debug menu reports (linux)", function()
 			.. " field_network=pass field_composer=fail"
 		local ok, result = pcall(function()
 			local outcome
-			Report.report_field_run(line, "Field report\nSaved in: " .. HOME .. "/.cache/ergopti/field-run", overrides,
+			Report.report_field_run(line, "Field report\nSaved in: " .. HOME .. "/.cache/" .. FOLDER .. "/field-run", overrides,
 				function(value) outcome = value end)
 			local refused = pcall(Report.report_field_run, "Saved in " .. HOME, "x", overrides, function() end)
 			return { outcome = outcome, refused = not refused }
@@ -820,7 +820,7 @@ end)
 helpers.describe("redaction context carries the configuration directory (config-dir-masking)", function()
 	helpers.it("a hotstring pack name under the configuration directory never reaches a report (config-dir-masking)", function()
 		local Report = helpers.load_module("diagnostics.ui.healthcheck.report")
-		local dir = HOME .. "/.config/ergopti"
+		local dir = HOME .. "/.config/" .. FOLDER
 		local overrides = recording({})
 		overrides.identity = function() return { home = HOME, user = "jdoe", config_dir = dir } end
 		local context = Report.redaction_context(overrides)

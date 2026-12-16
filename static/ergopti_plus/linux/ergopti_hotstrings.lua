@@ -15,7 +15,7 @@
 ---
 ---   --config  <path>   Path to a TOML config file or directory containing
 ---                       TOML hotstring files. Defaults to
----                       ~/.config/ergopti/hotstrings/ if that directory exists.
+---                       ~/.config/<app folder>/hotstrings/ if that directory exists.
 ---   --device  <path>   Evdev device to listen on (e.g. /dev/input/event3).
 ---                       When omitted, device_finder auto-selects the keyboard.
 ---   --pointer <path>   Evdev pointer to watch even when it is virtual (a
@@ -259,6 +259,7 @@ end
 -- the logger sink opens its folder and before the bootstrap storage is read.
 local LegacyFolderMigration = require("settings.engine.migration.legacy_folder_migration")
 local legacy_folder_report = LegacyFolderMigration.run()
+local LOG_BOOT_MIGRATION = "settings.engine.migration.legacy_folder_migration"
 
 
 -- =========================================
@@ -294,6 +295,13 @@ if not privacy_admitted or privacy_refusal then
 	os.exit(1)
 end
 LegacyFolderMigration.log(Logger, legacy_folder_report)
+-- A refused move stops the daemon with a message in the user's language: it
+-- must never start on the new, empty folders (fail fast, 2026-12-16).
+if #(legacy_folder_report.failures or {}) > 0 then
+	Logger.error(LOG_BOOT_MIGRATION, "Daemon not started: a legacy folder could not be moved; the next start retries.")
+	LegacyFolderMigration.stop_on_failure(legacy_folder_report)
+	os.exit(1)
+end
 
 -- Single source of the driver version (never a re-typed literal).
 local Version = require("updater.engine.version")

@@ -22,10 +22,12 @@
 ---    its cause and retries with the repair button.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local HOME = "/Users/fixture"
-local APP_SUPPORT = HOME .. "/Library/Application Support/Ergopti"
+local APP_SUPPORT = HOME .. "/Library/Application Support/" .. APP_FOLDER
 local MLX_VENV = APP_SUPPORT .. "/mlx-venv"
 local LAUNCHER_ENV = {
 	HOME = HOME,
@@ -1088,7 +1090,7 @@ helpers.describe("A network failure names its class and its fixes (mlx-bootstrap
 			} },
 			{ "network_unknown", { "curl: (56) CONNECT tunnel failed, response 407", "HTTP/1.1 407 Proxy Authentication Required" } },
 			{ "network_unknown", { "curl: (6) Could not resolve host: files.pythonhosted.org" } },
-			{ "permission", { "error: failed to create directory `/Users/u/Library/Application Support/Ergopti/mlx-venv`: Operation not permitted (os error 1)" } },
+			{ "permission", { "error: failed to create directory `/Users/u/Library/Application Support/" .. APP_FOLDER .. "/mlx-venv`: Operation not permitted (os error 1)" } },
 		}
 		for _, case in ipairs(cases) do
 			local cause = Diagnosis.classify(case[2], 1)

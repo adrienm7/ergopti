@@ -13,6 +13,7 @@ topical sub-files were retired on 2026-11-25.
 """
 
 import argparse
+import json
 import os
 import pathlib
 import shlex
@@ -81,7 +82,14 @@ def main():
     parser.add_argument("shared", type=pathlib.Path, help="the _shared folder of the clone")
     arguments = parser.parse_args()
     dirs = load(arguments.shared / "core/fs/data/paths/app_dirs.toml")
-    app = dirs["app"]["folder_name"]
+    # The folder is the application's file stem in manifest/products.json, the
+    # repository root being three folders above _shared.
+    products = json.loads(
+        (arguments.shared.resolve().parents[2] / "manifest/products.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    app = products["products"]["app"]["current"][dirs["app"]["folder_name_field"]]
     logs = dirs["logs"]
     files = logs["files"]
     config = dirs["config"]
@@ -95,7 +103,15 @@ def main():
     # The driver appends the app folder to a LogsDirPath whose last folder is
     # not it (normalize_logs_dir_override in settings/engine/paths.lua); reading
     # the override as is copied yesterday's logs (field report 2026-11-05).
-    if log_dir is not None and os.path.basename(log_dir) != app:
+    # A folder already named after the app, or after a former name of it
+    # (products.json app.former), is used as it is.
+    former = {
+        entry[field]
+        for entry in products["products"]["app"]["former"]
+        for field in ("file_stem", "folder")
+        if field in entry
+    }
+    if log_dir is not None and os.path.basename(log_dir) not in {app, *former}:
         log_dir = os.path.join(log_dir, app)
     log_dir = log_dir or default_log_dir
     values = {

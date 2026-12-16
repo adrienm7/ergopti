@@ -21,6 +21,7 @@ local assert_true = helpers.assert_true
 local json     = require("core.text.engine.json")
 local Paths    = require("core.fs.engine.paths")
 local Snapshot = require("diagnostics.engine.snapshot")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 
 
@@ -62,7 +63,7 @@ describe("Diagnostic snapshot: shared contract", function()
 	end)
 
 	it("renders a path under the home directory relative to ~", function()
-		assert_eq("~/.config/ergopti", Snapshot.redact_home("/home/alice/.config/ergopti", "/home/alice"))
+		assert_eq("~/.config/" .. APP_FOLDER, Snapshot.redact_home("/home/alice/.config/" .. APP_FOLDER, "/home/alice"))
 		assert_eq("/home/alicex/cfg", Snapshot.redact_home("/home/alicex/cfg", "/home/alice"),
 			"a sibling account sharing a prefix is not the home directory")
 	end)

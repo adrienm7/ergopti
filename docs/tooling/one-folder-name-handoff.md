@@ -2,6 +2,23 @@
 
 # One folder name: handoff
 
+## Since 2026-12-16: the application's name, from `app.former`
+
+Every app-owned folder now takes the application's name (`Ergoptia` on macOS
+and Windows, `ergoptia` under every XDG base), resolved from
+`manifest/products.json`; the sections below describe the earlier single name
+and stay as its record. Each driver's migration moves every former folder name
+(`app.former`, newest first: the single-name `Ergopti`/`ergopti` folders, then
+the `ErgoptiPlus`/`ergopti_plus` ones) in every place the application keeps a
+folder; the custom-logs rename is retired (a custom `LogsDirPath` is the
+user's), and a refused move stops the start with
+`startup.folder_migration_failed`. The checks below apply with the new name:
+after the first start of 1.2.1, `~/Library/Application Support/Ergoptia`,
+`~/Library/Logs/Ergoptia`, `~/.config/ergoptia` (macOS),
+`%LOCALAPPDATA%\Ergoptia` (Windows) and `~/.config/ergoptia`,
+`~/.local/state/ergoptia`, `~/.local/share/ergoptia` (Linux) hold the data, the
+`Ergopti` and `ergopti` folders are gone, and the log lists each move.
+
 TODO item "One folder name for Ergopti on the three OS", maintainer decision of
 2026-11-03: `Ergopti` on macOS and Windows, `ergopti` under every XDG base on
 Linux, no "Plus" in folder names, each driver's data under one root named once,

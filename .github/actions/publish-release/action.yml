@@ -648,8 +648,8 @@ runs:
 
         **Installation — app:**
         1. Download \`Ergoptia.exe\`.
-        2. Double-click to run. On first launch, resources are extracted to \`%LOCALAPPDATA%\Ergopti\`.
-        3. Your personal configuration is stored in \`%LOCALAPPDATA%\Ergopti\config\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.
+        2. Double-click to run. On first launch, resources are extracted to \`%LOCALAPPDATA%\Ergoptia\`.
+        3. Your personal configuration is stored in \`%LOCALAPPDATA%\Ergoptia\config\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.
         4. An installed Ergopti+ updates itself to Ergoptia: it moves to \`Ergoptia.exe\` in the same folder, its login and Send To shortcuts follow, and its configuration stays where it is.
         EOF
         fi
@@ -678,7 +678,7 @@ runs:
         xattr -dr com.apple.quarantine /Applications/Ergoptia.app
         \`\`\`
         3. Launch the app. On first run, Karabiner-Elements will request a System Extension approval — required for key remapping.
-        4. Your personal configuration is stored in \`~/.config/ergopti/\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.
+        4. Your personal configuration is stored in \`~/.config/ergoptia/\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.
         EOF
         fi
         if has linux; then
@@ -709,7 +709,7 @@ runs:
         2. Open **Ergoptia** from the applications menu. Input permissions are prepared by the package; if additional authorization is needed, Ergopti opens a graphical administrator prompt.
         3. Follow the first-use window. If group membership changed, sign out and back in when prompted.
         4. Choose **Global actions → Start at login** to enable or disable automatic startup.
-        5. Your personal configuration is stored in \`~/.config/ergopti/\` (\`\$XDG_CONFIG_HOME/ergopti/\` when it is set).
+        5. Your personal configuration is stored in \`~/.config/ergoptia/\` (\`\$XDG_CONFIG_HOME/ergoptia/\` when it is set).
 
         **Removal:** choose **Global actions → Uninstall Ergoptia**, or remove the package through your software manager. The standalone archive also includes an ownership-checked uninstall script. Personal settings are preserved.
         EOF

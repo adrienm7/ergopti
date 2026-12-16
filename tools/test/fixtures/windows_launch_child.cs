@@ -193,7 +193,7 @@ public static class WindowsLaunchChild
         var root = Environment.GetEnvironmentVariable("ERGOPTI_STARTUP_SMOKE_DIR");
         var nonce = Environment.GetEnvironmentVariable("ERGOPTI_STARTUP_SMOKE_NONCE");
         var commit = Environment.GetEnvironmentVariable("GITHUB_SHA");
-        var bundle = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "Ergopti", "bundle");
+        var bundle = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "Ergoptia", "bundle");
         Directory.CreateDirectory(bundle);
         File.WriteAllText(Path.Combine(bundle, ".bundle-version"), "0.0.0-dev\n" + commit);
         if (scenario == "marker-only") {

@@ -153,7 +153,8 @@ M.TARGETS = {
 --- flock in the session lock folder install/launch.sh creates (`flock` is a
 --- launcher dependency), so the second reads what the first wrote.
 M.SERIALIZED = { show_desktop = true, toggle_dark_mode = true }
-local SERIAL_LOCK = '"${XDG_RUNTIME_DIR:-$HOME/.cache}/ergopti/system-toggle.lock"'
+local SERIAL_LOCK = '"${XDG_RUNTIME_DIR:-$HOME/.cache}/'
+	.. require("core.fs.engine.app_dirs").linux.folder_name .. '/system-toggle.lock"'
 
 --- The notification daemons whose client can dismiss every notification.
 --- GNOME Shell and KDE Plasma expose no such command.

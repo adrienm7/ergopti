@@ -13,6 +13,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('../../lib/app-dirs.cjs');
+const APP_FOLDER = folderName('windows');
 
 /** Waits until the page's locale strings have landed, as a host's late calls do. */
 function stringsLoaded(page) {
@@ -196,8 +199,8 @@ async function diagnostics(page) {
 				detailed: true,
 				sections: {
 					paths: {
-						logs_dir: home + '\\AppData\\Local\\Ergopti\\logs',
-						diagnostics_dir: home + '\\AppData\\Local\\Ergopti\\diagnostics'
+						logs_dir: home + `\\AppData\\Local\\${APP_FOLDER}\\logs`,
+						diagnostics_dir: home + `\\AppData\\Local\\${APP_FOLDER}\\diagnostics`
 					},
 					versions: { ergopti_version: '2.2.0', commit: 'ff83b6f04 (git)' },
 					system: { os: 'Windows 11 Famille 24H2', uptime: 86400, elevated: false },
@@ -269,7 +272,7 @@ module.exports = [
 				kind: 'error',
 				module: 'keystats',
 				message: 'Flush failed: disk full\nstack traceback:\n\tkeystats.lua:12',
-				log_path: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\logs\\errors.log',
+				log_path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\logs\\errors.log`,
 				text: '# ErgoptiPlus diagnostics\n\n```text\nerror:\n  module: keystats\n```\n',
 				more: 2
 			});
@@ -310,8 +313,7 @@ module.exports = [
 							passed: false,
 							interrupted: false,
 							counts: { pass: 1, fail: 1, timeout: 1 },
-							folder:
-								'C:\\Users\\me\\AppData\\Local\\Ergopti\\field-run\\results\\app-20261124T120000Z'
+							folder: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\field-run\\results\\app-20261124T120000Z`
 						});
 					})
 			}
@@ -325,7 +327,7 @@ module.exports = [
 			window.receiveConfigCleanup({
 				session: 'c0ffee',
 				status: 'ready',
-				path: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\config.ini',
+				path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\config.ini`,
 				keys: [
 					{ section: 'Hotstrings', key: 'old_autocorrect', value: 'true' },
 					{ section: 'Shortcuts', key: 'legacy_capslock_mode', value: 'toggle' },
@@ -343,9 +345,9 @@ module.exports = [
 						window.receiveConfigCleanup({
 							session: 'c0ffee',
 							status: 'removed',
-							path: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\config.ini',
+							path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\config.ini`,
 							removed: 4,
-							backup: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\config.ini.bak',
+							backup: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\config.ini.bak`,
 							keys: []
 						})
 					)
@@ -427,7 +429,7 @@ module.exports = [
 				enter: updateState({
 					state: 'error',
 					reason_key: 'updater.no_connection',
-					log_path: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\logs\\updater.log'
+					log_path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\logs\\updater.log`
 				})
 			}
 		]
@@ -488,7 +490,7 @@ module.exports = [
 							tag: 'v0.0.0-dev.150',
 							phase: 'failed',
 							reason_key: 'changelog_window.install_error_verify',
-							backup_path: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\backups\\pre-install'
+							backup_path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\backups\\pre-install`
 						})
 					);
 				}

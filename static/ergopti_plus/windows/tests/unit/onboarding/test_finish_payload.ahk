@@ -48,8 +48,8 @@ _TOFP_EmptyFolderInitDestination(Custom) {
 	DirCreate(Directory)
 	try {
 		_ob_locale := "en"
-		_DefaultConfigDir := "C:\Users\fixture\AppData\Local\Ergopti\config\"
-		_ConfigDir := Custom ? "E:\Custom-B\" : "C:\Users\fixture\AppData\Local\Ergopti\config\"
+		_DefaultConfigDir := "C:\Users\fixture\AppData\Local\" . AppDirsFolderName() . "\config\"
+		_ConfigDir := Custom ? "E:\Custom-B\" : "C:\Users\fixture\AppData\Local\" . AppDirsFolderName() . "\config\"
 		ConfigurationFile := Directory . "\config.toml"
 		_OnbWeb_Ready := false, _OnbWeb_Queue := [], _OnboardingCatalogue := ""
 		_OnbWeb_InjectInitData()
@@ -58,10 +58,10 @@ _TOFP_EmptyFolderInitDestination(Custom) {
 		Script := _OnbWeb_Queue[1]
 		Assert(InStr(Script, "window.initData({") == 1, "the observed publication must initialize the wizard")
 		AssertEqual(_TOFP_InitDataStringField(Script, "empty_config_dir"),
-			"C:\Users\fixture\AppData\Local\Ergopti\config\",
+			"C:\Users\fixture\AppData\Local\" . AppDirsFolderName() . "\config\",
 			"clearing the Windows field selects the OS default even from a custom boot folder")
 		AssertEqual(_TOFP_InitDataStringField(Script, "default_config_dir"),
-			"C:\Users\fixture\AppData\Local\Ergopti\config\")
+			"C:\Users\fixture\AppData\Local\" . AppDirsFolderName() . "\config\")
 		AssertEqual(_TOFP_InitDataStringField(Script, "config_dir"), Custom ? "E:\Custom-B\" : "",
 			"the original custom-choice payload is preserved")
 		; The page proposes the layout default the driver applies to an absent

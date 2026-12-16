@@ -12,6 +12,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local INDEX = { layouts = { { id = "ergol", name = "Ergo-L", homepage = "https://ergol.org" } } }
 
@@ -648,7 +649,7 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 		daemon_state.layout_registry.source_open = function(on_done) on_done({ filename = "mine.toml", text = "x" }) end
 		daemon_state.layout_registry.source_save = function() end
 		local read_paths = {}
-		daemon_state.config_paths = { metrics_path = function() return "/home/u/.config/ergopti/metrics.sqlite" end }
+		daemon_state.config_paths = { metrics_path = function() return "/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite" end }
 		local revision = 7
 		daemon_state.keystats_writer = { get_revision = function() return revision end }
 		daemon_state.keystats_reader = {
@@ -674,7 +675,7 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 		local ok, err = pcall(function()
 			local FileSystem = require("core.fs.adapters.file_system")
 			local native_exists = FileSystem.exists
-			FileSystem.exists = function(path) return path == "/home/u/.config/ergopti/metrics.sqlite" end
+			FileSystem.exists = function(path) return path == "/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite" end
 			local Editor = Bridge.editor
 			Editor._reset()
 			local done, inner = pcall(function()
@@ -686,11 +687,11 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 				helpers.assert_contains(last.js, "window.keystatsNgrams(")
 				helpers.assert_contains(last.js, '"ok":true')
 				helpers.assert_contains(last.js, '"chars":{"e":7}')
-				helpers.assert_eq(read_paths, { "/home/u/.config/ergopti/metrics.sqlite" })
+				helpers.assert_eq(read_paths, { "/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite" })
 				helpers.assert_true(Editor.on_message({ action = "keystats_ngrams" }, daemon_state).handled)
 				helpers.assert_contains(state.pushes[#state.pushes].js, '"chars":{"e":7}')
 				helpers.assert_eq(#read_paths, 1, "an unchanged revision answers from the cache")
-				local saved_path = StudioNgrams.snapshot_path("/home/u/.config/ergopti/metrics.sqlite")
+				local saved_path = StudioNgrams.snapshot_path("/home/u/.config/" .. APP_FOLDER .. "/metrics.sqlite")
 				helpers.assert_eq(StudioNgrams.decode_snapshot(saved_files[saved_path]).stamp, "7",
 					"the read is saved beside the store with its revision (studio-saved-read-first)")
 				revision = 8

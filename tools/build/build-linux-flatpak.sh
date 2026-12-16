@@ -57,7 +57,7 @@
 #     the icon and menu stay absent until that library is added as a module too.
 #   - Flatpak points XDG_CONFIG_HOME and XDG_DATA_HOME at ~/.var/app/<app-id>/,
 #     and settings/engine/paths.lua honours both. The Flatpak therefore keeps its
-#     own config and data there and does NOT read an existing ~/.config/ergopti
+#     own config and data there and does NOT read an existing ~/.config/<app folder>
 #     left by a .deb, .rpm or install.sh install.
 #   - Autostart is not the desktop entry's job here: a Flatpak autostarts via
 #     the Background portal or a user-created ~/.config/autostart entry.

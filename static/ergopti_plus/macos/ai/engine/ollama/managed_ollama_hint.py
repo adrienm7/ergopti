@@ -70,7 +70,7 @@ def receive(
         raise POLICY.RuntimeRefusal("metadata")
     if type(home) is not str or not home.startswith("/") or "\0" in home:
         raise POLICY.RuntimeRefusal("metadata")
-    directory = Path(home) / "Library/Application Support/Ergopti/ollama-native-http"
+    directory = Path(home) / "Library/Application Support/Ergoptia/ollama-native-http"
     binary = HINT.candidate(
         POLICY,
         read(shared / "managed_ollama_runtime.json"),

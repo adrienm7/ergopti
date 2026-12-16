@@ -132,7 +132,7 @@ func TestBootstrapRealPrivateFDAndNamespaceRefusals(t *testing.T) {
 	bytes, session, payload, store := bootstrapLiteral()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	dir := filepath.Join(home, "Library/Application Support/Ergopti/ollama-native-sessions")
+	dir := filepath.Join(home, "Library/Application Support/Ergoptia/ollama-native-sessions")
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		t.Fatal(err)
 	}

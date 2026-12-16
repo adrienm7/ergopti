@@ -30,7 +30,7 @@ brew install --cask ergoptia@dev      # dev channel: every X.Y.Z-dev.N prereleas
   follows its own channel until another one is picked in the app's About menu.
   The two casks conflict: to switch, `brew uninstall --cask ergoptia@dev`
   then `brew install --cask ergoptia` (or the reverse); the settings in
-  `~/.config/ergopti/` stay. A channel chosen in
+  `~/.config/ergoptia/` stay. A channel chosen in
   the About menu is kept in `config.toml` and wins over the installed build's
   channel. The stable cask
   exists once the first stable release is published.
@@ -47,8 +47,8 @@ brew install --cask ergoptia@dev      # dev channel: every X.Y.Z-dev.N prereleas
   so `brew upgrade` moves an installed old cask to `ergoptia` or `ergoptia@dev`.
 - **Uninstall.** `brew uninstall --cask ergoptia` removes the app;
   `--zap` also removes the Ergopti folders
-  (`~/Library/Application Support/Ergopti/`, `~/.config/ergopti/`,
-  `~/Library/Logs/Ergopti/`, `~/Library/Caches/Ergopti/`, which also holds the
+  (`~/Library/Application Support/Ergoptia/`, `~/.config/ergoptia/`,
+  `~/Library/Logs/Ergoptia/`, `~/Library/Caches/Ergoptia/`, which also holds the
   owned Karabiner runtime's per-user `karabiner` folder), and the launcher's
   preferences and caches.
 

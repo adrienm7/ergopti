@@ -4477,6 +4477,7 @@
 	"startup.curl_missing": "Windows' curl-program ({1}) mangler eller kan ikke læses. Anmodninger til lokal AI afvises, indtil det er tilbage: reparer eller opdater Windows; Ergoptia erstatter det aldrig.",
 	"startup.former_identity_regrant": "Appen hedder nu Ergoptia. macOS behandler den som en ny app og beder derfor igen om Tilgængelighed og Inputovervågning samt Skærmoptagelse eller loginemnet, hvis du brugte dem. Tillad Ergoptia i Systemindstillinger > Anonymitet & sikkerhed; posterne med det gamle navn kan fjernes.",
 	"startup.curl_title": "Windows-programmet curl",
+	"startup.folder_migration_failed": "Mappen {1} kunne ikke flyttes til {2} ({3}). Dine indstillinger og data ligger stadig i den gamle mappe, og intet er slettet. Luk de programmer, der bruger mappen, og start derefter programmet igen.",
 	"startup.curl_too_old": "Windows' curl-program ({1}) har version {2}, og Ergoptia kræver {3} eller nyere. Anmodninger til lokal AI afvises, indtil Windows er opdateret; Ergoptia erstatter det aldrig.",
 	"permission_dialog.window_title": "Tilladelse påkrævet",
 	"permission_dialog.open_settings": "Åbn indstillinger",

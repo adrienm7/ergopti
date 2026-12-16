@@ -55,6 +55,9 @@ const TAP_HOLD_DEFAULTS = TOML.parse(
 	fs.readFileSync(path.join(SHARED, 'tap_hold/data/defaults.toml'), 'utf8')
 );
 const PRODUCT = require('#products').name('app', 'display');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('./lib/app-dirs.cjs');
+const XDG_FOLDER = folderName('linux');
 
 // The approved first-run order: the Tap-Holds, Shortcuts, Gestures, keyboard
 // layout, Hotstrings, AI and Metrics submenus.
@@ -349,15 +352,15 @@ function openWizard(extra, prepare) {
 			{
 				locale: 'en',
 				strings: locale('en'),
-				default_config_dir: '/Volumes/Fixture/me/.config/ergopti/',
-				empty_config_dir: '/Volumes/Fixture/me/.config/ergopti/',
+				default_config_dir: `/Volumes/Fixture/me/.config/${XDG_FOLDER}/`,
+				empty_config_dir: `/Volumes/Fixture/me/.config/${XDG_FOLDER}/`,
 				locales: [
 					{ code: 'en', flag: '', name: 'English' },
 					{ code: 'fr', flag: '', name: 'Français' }
 				],
 				config_dir: '',
 				current: {},
-				metrics_path: '/Volumes/Fixture/me/.config/ergopti/metrics',
+				metrics_path: `/Volumes/Fixture/me/.config/${XDG_FOLDER}/metrics`,
 				platform: 'macos',
 				capabilities: HOST_CAPABILITIES[(extra && extra.platform) || 'macos']
 			},
@@ -2095,7 +2098,7 @@ function assertSeparated(row, where) {
 	page.click('btn-next');
 	const input = page.el('config-input');
 	assert.equal(input.value, '', 'the field starts empty over the default');
-	assert.equal(input.placeholder, '/Volumes/Fixture/me/.config/ergopti/');
+	assert.equal(input.placeholder, `/Volumes/Fixture/me/.config/${XDG_FOLDER}/`);
 	page.messages.splice(0);
 
 	page.click('config-browse');
@@ -2164,7 +2167,7 @@ function advanceToMetrics(page) {
 	page.click('btn-next');
 	advanceToMetrics(page);
 	const warning = page.el('page-consent').textContent;
-	assert.ok(warning.includes('/Volumes/Fixture/me/.config/ergopti/metrics'), warning);
+	assert.ok(warning.includes(`/Volumes/Fixture/me/.config/${XDG_FOLDER}/metrics`), warning);
 	assert.ok(!warning.includes('{1}'), 'the placeholder is filled');
 })();
 
@@ -2186,7 +2189,7 @@ function advanceToMetrics(page) {
 	const warning = page.el('page-consent').textContent;
 	assert.ok(warning.includes('/Volumes/Data/Ergopti/metrics'), warning);
 	assert.ok(
-		!warning.includes('/Volumes/Fixture/me/.config/ergopti/metrics'),
+		!warning.includes(`/Volumes/Fixture/me/.config/${XDG_FOLDER}/metrics`),
 		'the default store is no longer named'
 	);
 })();

@@ -56,9 +56,9 @@ _THPA_Effects(Calls, Options := 0) {
 ; The snapshot's paths section of the fixture.
 _THPA_Paths() {
 	return Map(
-		"logs_dir",        "C:\Users\JDoe\AppData\Local\Ergopti\logs",
-		"diagnostics_dir", "C:\Users\JDoe\AppData\Local\Ergopti\logs\diagnostics",
-		"errors_today",    "C:\Users\JDoe\AppData\Local\Ergopti\logs\Ergoptia_errors_2026-09-24.log")
+		"logs_dir",        "C:\Users\JDoe\AppData\Local\" . AppDirsFolderName() . "\logs",
+		"diagnostics_dir", "C:\Users\JDoe\AppData\Local\" . AppDirsFolderName() . "\logs\diagnostics",
+		"errors_today",    "C:\Users\JDoe\AppData\Local\" . AppDirsFolderName() . "\logs\Ergoptia_errors_2026-09-24.log")
 }
 
 ; Joins the recorded calls for a readable assertion.
@@ -357,7 +357,7 @@ _THPA_FieldReportIssue() {
 	Calls := []
 	Line := "check=field_report verdict=fail request=app-20261124T120000Z pass=1 fail=1 not_run=1"
 		. " field_network=pass field_composer=fail"
-	AssertTrue(HealthCheck_ReportFieldRun(Line, "Field report`nSaved in: C:\Users\JDoe\AppData\Local\Ergopti",
+	AssertTrue(HealthCheck_ReportFieldRun(Line, "Field report`nSaved in: C:\Users\JDoe\AppData\Local\" . AppDirsFolderName(),
 		_THPA_Effects(Calls)))
 	AssertEqual(2, Calls.Length, _THPA_Join(Calls))
 	AssertEqual(1, InStr(Calls[1], "copy:"), "the report is on the clipboard before the form opens")
@@ -641,7 +641,7 @@ _THPA_DayLog() {
 		if (SubStr(Call, 1, 5) == "save:")
 			Saves.Push(Call)
 	AssertEqual(2, Saves.Length)
-	AssertEqual("save:C:\Users\JDoe\AppData\Local\Ergopti\logs\diagnostics\ergopti-day-log-windows-2026-09-24T10_00_00Z.log:" . Redacted, Saves[1])
+	AssertEqual("save:C:\Users\JDoe\AppData\Local\" . AppDirsFolderName() . "\logs\diagnostics\ergopti-day-log-windows-2026-09-24T10_00_00Z.log:" . Redacted, Saves[1])
 	AssertContains(Saves[2], With["name"])
 
 	; Copy never carries the log

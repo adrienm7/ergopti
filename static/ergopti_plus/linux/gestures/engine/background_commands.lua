@@ -65,8 +65,9 @@ local function result_folder()
 		root = home .. "/.cache"
 	end
 	local uv = require("luv")
-	local folder = root .. "/ergopti/actions"
-	for _, path in ipairs({ root, root .. "/ergopti", folder }) do
+	local session = root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+	local folder = session .. "/actions"
+	for _, path in ipairs({ root, session, folder }) do
 		local made, err, code = uv.fs_mkdir(path, 448)
 		if not made and code ~= "EEXIST" then return nil, tostring(err) end
 	end

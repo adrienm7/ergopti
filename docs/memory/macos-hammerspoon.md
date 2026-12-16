@@ -6,7 +6,7 @@
 
 The launcher alert `Embedded Hammerspoon stopped unexpectedly with exit code 0`
 can hide a Lua startup failure; inspect the managed Lua error log as well as
-`~/Library/Logs/Ergopti/launcher.log`. The published v0.0.0-dev.126 archive
+`~/Library/Logs/Ergoptia/launcher.log`. The published v0.0.0-dev.126 archive
 reproduced this on macOS in run `34865561172`: `log_transport` required LuaSocket,
 but Hammerspoon 1.1.1 does not ship it. Injecting `bootstrap_socket_factory` in
 unit fixtures cannot verify that distribution dependency. Test the extracted
@@ -35,7 +35,7 @@ refuses a macOS 26 lot holding `clean` or `karabiner_config`, whose deferrable
 AppleEvent receipts name only the two macOS 15 runners. Either
 way a failed launch fails the macOS lane, and `Release` needs that lane.
 The launcher XCTest appends to the real
-`~/Library/Logs/Ergopti/launcher.log`, while `macos-release-launch.py`
+`~/Library/Logs/Ergoptia/launcher.log`, while `macos-release-launch.py`
 refuses to judge a launch over an existing launcher log. It therefore runs in
 the E2E cell `Launcher XCTest and native probes (macOS 26)` (role
 `launcher-native` of `tools/ci/macos-stage-roles.cjs`) on a runner of its own,
@@ -63,7 +63,7 @@ a modal alert. `configured_symlink` now requires that named refusal, and
 stay untouched, `symlink_logs_dir` points LogsDirPath through a link and checks
 the picked folder keeps its permissions, and `dangling_logs` is a LogsDirPath
 link to nothing that must be refused by name. To see where a boot stopped, read
-`~/Library/Logs/Ergopti/boot_journal.log` (`[logs.macos] boot_journal`, the default logs folder, beside
+`~/Library/Logs/Ergoptia/boot_journal.log` (`[logs.macos] boot_journal`, the default logs folder, beside
 launcher.log; it was the shared `/tmp` root until 2026-09 and `ErgoptiPlus_boot.log` until the topical
 sub-files were retired on 2026-11-25, a name the retention sweep now deletes): every `Boot.stage`/`Boot.mark` pair is appended
 there synchronously by `core/logger/adapters/boot_journal.lua` (and to launcher.log until
@@ -254,7 +254,7 @@ After those sources change and rebuild, an intact runtime an earlier build
 installed is exchanged for the new one, since its own receipt proves what
 Ergopti put there (`earlier_owned_install`, `managed_ollama_runtime.py`); a
 folder that receipt does not vouch for is refused, never displaced: remove
-`~/Library/Application Support/Ergopti/ollama-native-http` to reinstall.
+`~/Library/Application Support/Ergoptia/ollama-native-http` to reinstall.
 Windows and Linux pin the official Ollama in the
 committed `ollama_release.json`, so their source modes never lack a catalogue.
 
@@ -266,7 +266,7 @@ Symantec, Trellix on the maintainer's work Mac) kill fileless script execution:
 started, before any output, while the same script ran from a path (field report
 2026-10-27 23:55, `fileless_bash_probe.txt`). The native PTY guardian
 (`ManagedPTYWorker.swift`) therefore runs its installer from a linked copy:
-`~/Library/Application Support/Ergopti/pty-sources/op.<guardian pid>.XXXXXX/<name>`,
+`~/Library/Application Support/Ergoptia/pty-sources/op.<guardian pid>.XXXXXX/<name>`,
 folders 0700 and owned by the user, file created O_EXCL at 0400, its identity
 (inode, size, mode, mtime, ctime) and SHA-256 proved through the retained
 read-only descriptor after the copy and again right before bash is activated, and
@@ -523,7 +523,7 @@ both returns instead of treating nil as proof of a directory.
 `core/fs/adapters/file_system.lua` takes a stable advisory-lock inode for every
 publication and conditional removal. It cannot unlink that inode after use (a
 waiter would lock the orphan while a newcomer locks a new file), so the lock
-lives in `~/Library/Application Support/Ergopti/write-locks/` under an
+lives in `~/Library/Application Support/Ergoptia/write-locks/` under an
 FNV-1a digest of the canonical destination (`core/fs/adapters/write_lock_path.lua`).
 Beside its destination it stayed next to every field-run result and inside
 private folders whose exact census then refused retirement (the Ollama pull
@@ -1120,7 +1120,7 @@ resume with `FieldRun.after_run`. Action: never tie the owned runtime to a menu
 switch, route pause and resume through `M._owned.reconcile`, and never call the
 closer's `restore` without the marker. The pinned artifact is fetched
 by `keyboard/adapters/runtime/artifact_fetch.lua` into
-`~/Library/Application Support/Ergopti/RemapRuntime/<version>/` (size, then
+`~/Library/Application Support/Ergoptia/RemapRuntime/<version>/` (size, then
 SHA-256, then a closed member list, receipt last); the privileged installer
 still reads only the payload sealed in its own signed bundle, so a downloaded
 `Runtime/` tree cannot be installed without changing the artifact to the
@@ -1246,7 +1246,7 @@ native poller and the one path that deploys the retained regeneration on
 ### project-macos-launcher-log-stays-in-the-default-folder
 
 `launcher.log` and `hammerspoon-fatal.txt` are written by the native launcher
-before any configuration is read, so they stay in `~/Library/Logs/Ergopti`
+before any configuration is read, so they stay in `~/Library/Logs/Ergoptia`
 whatever `LogsDirPath` says; only the daily logs and errors mirrors move. The macOS
 field-report collector looked for them in the moved folder and skipped them
 without a trace, so no 2026-10-30 report carried `launcher.log` and the reload
@@ -2289,7 +2289,7 @@ pins and needs Go, the Xcode Command Line Tools and python3 3.11.4 or newer.
   files are `config.toml`, `tap_hold.toml`, personal hotstrings and
   personal info, with the driver's TOML reader. The logs probe file is removed
   at once. `keystats_cache_place` is `caches`, `legacy_left` or
-  `outside_caches` (cache under `~/Library/Caches/Ergopti/metrics`, no
+  `outside_caches` (cache under `~/Library/Caches/Ergoptia/metrics`, no
   `<TMPDIR>/ergopti_metrics/<device>/db.sqlite` left).
 - `field_launcher_roles`: any exit other than 64 to malformed
   `--managed-http-worker` arguments, or a timeout, means the role did not
@@ -2622,7 +2622,7 @@ because it pins `mlx==0.32.2` while the MLX backend runs mlx 0.31.2. It reuses
 the pinned uv the MLX install placed, so the page offers "Install MTPLX" only
 once MLX is installed (`model_browser.reason_mtplx_needs_mlx`; the script exits
 3 with `UV_MISSING` otherwise). Packs are pulled into
-`Application Support/Ergopti/mtplx-models` (`--cache-dir`), never the MTPLX
+`Application Support/Ergoptia/mtplx-models` (`--cache-dir`), never the MTPLX
 app's `~/.mtplx/models`. Selecting an MTPLX row starts Ergopti's server and
 hands it to the local-server discovery (`local_servers.json` row `mtplx`:
 command line `mtplx.server.openai`, `--port`, fingerprint `owned_by` "mtplx"),

@@ -40,8 +40,8 @@ global OneShotShiftEnabled := False
 
 ; Read path overrides from paths.toml — same file format as Hammerspoon.
 ; Auto-generated with defaults if absent.
-; In compiled mode the file lives in %LOCALAPPDATA%\Ergopti\ — a stable location
-; that persists across updates. The bundle dir (LocalAppData\Ergopti\bundle\) is wiped
+; In compiled mode the file lives in %LOCALAPPDATA%\<app folder>\ — a stable location
+; that persists across updates. The bundle dir (LocalAppData\<app folder>\bundle\) is wiped
 ; and re-extracted on every version change, so storing paths.toml there caused
 ; ConfigDirPath overrides to be lost on every update, which triggered the
 ; onboarding wizard again even for existing users. A developer run
@@ -52,18 +52,24 @@ global _PathsFile := (_DriverStartupSmokeDir != "")
 		: (DevSource_UsesInstalledPaths()
 				? AppFoldersPathsFile()
 				: (A_ScriptDir . "\_generated\paths.toml"))
-; The OS-default logs folder, %LOCALAPPDATA%\Ergopti\logs\. Named before
+; The OS-default logs folder, %LOCALAPPDATA%\<app folder>\logs\. Named before
 ; the transition recovery below: a refusal it writes to bootstrap.log lands
 ; here, which under the startup smoke keeps it inside the isolated tree.
 global _DefaultLogsDir := (_DriverStartupSmokeDir != "")
 		? (_DriverStartupSmokeDir . "\" . AppDirsWindowsLogsRelative() . "\")
 		: LoggerDefaultLogsDir()
 ; The builds before the single folder name kept paths.toml in Roaming AppData
-; and the configuration under %USERPROFILE%\.config; they move into the Ergopti
+; and the configuration under %USERPROFILE%\.config, and every later build used
+; a folder named after a former name; they move into the application
 ; root once, before anything reads paths.toml. Never under the startup smoke,
 ; which must not touch the real user folders.
+; A refused move stops the boot with a localized message (fail fast, maintainer
+; decision of 2026-12-16): starting would select the new, empty folders while
+; the user's data sits in the old ones. The message is shown here, before
+; i18n is initialised from the configuration, because the configuration may be
+; one of the folders that did not move: it uses the Windows UI language.
 if (_DriverStartupSmokeDir == "")
-		LegacyFolderMigrationRun(_PathsFile)
+		LegacyFolderMigrationStopOnFailure(LegacyFolderMigrationRun(_PathsFile))
 ; A valid transition chooses one complete old/new image before the locator is
 ; read. Quarantine is visible and fatal: continuing would let a mixed image
 ; select the wrong config directory and later be persisted as coherent state.
@@ -71,7 +77,7 @@ ConfigTransitionRecoverAtBootOrThrow(_PathsFile)
 global _PathsOverrides := ReadPathsToml(_PathsFile)
 
 ; ConfigDirPath is the single relocatable folder that holds all personal files.
-; Defaults to %LOCALAPPDATA%\Ergopti\config\ (apps/engine/folders.ahk); must end
+; Defaults to %LOCALAPPDATA%\<app folder>\config\ (apps/engine/folders.ahk); must end
 ; with a backslash.
 global _DefaultConfigDir := (_DriverStartupSmokeDir != "")
 		? (_DriverStartupSmokeDir . "\config\")

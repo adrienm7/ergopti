@@ -5,7 +5,7 @@ This folder describes the target user-configuration schema after the Scope C ref
 ## Overview
 
 ```
-<config dir>/                        # Windows/macOS: the user config folder; Linux: $XDG_CONFIG_HOME/ergopti
+<config dir>/                        # Windows/macOS: the user config folder; Linux: $XDG_CONFIG_HOME/ergoptia
 ├── personal_info.toml               # Universal, read by all three drivers
 ├── hotstrings_config.toml           # Universal, delay/colour overrides per group
 ├── autohotkey/                      # Windows only

@@ -12,6 +12,7 @@
 
 local helpers = require("tests.helpers")
 local Volume = require("core.fs.engine.network_volume")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local MOUNTINFO = table.concat({
 	"22 1 8:2 / / rw,relatime shared:1 - ext4 /dev/sda2 rw",
@@ -107,9 +108,9 @@ helpers.describe("configuration folder network warning", function()
 	helpers.it("config-folder-network: a local or undecided folder posts nothing", function()
 		local sent = 0
 		local notifier = { send = function() sent = sent + 1 end }
-		helpers.assert_eq(Check.check("/home/u/.config/ergopti", { i18n = i18n, notifier = notifier,
+		helpers.assert_eq(Check.check("/home/u/.config/" .. APP_FOLDER, { i18n = i18n, notifier = notifier,
 			inspect = function() return { network = false } end }), false)
-		helpers.assert_nil(Check.check("/home/u/.config/ergopti", { i18n = i18n, notifier = notifier,
+		helpers.assert_nil(Check.check("/home/u/.config/" .. APP_FOLDER, { i18n = i18n, notifier = notifier,
 			inspect = function() return nil, "statfs refused" end }))
 		helpers.assert_eq(sent, 0)
 	end)

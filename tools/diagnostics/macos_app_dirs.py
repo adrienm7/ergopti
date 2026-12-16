@@ -9,6 +9,7 @@ one comes from _shared/core/fs/data/paths/app_dirs.toml, like the drivers'
 generated files and tools/dev/field-report-paths.py.
 """
 
+import json
 from pathlib import Path
 import tomllib
 
@@ -20,10 +21,14 @@ APP_DIRS = (
 with APP_DIRS.open("rb") as _handle:
     DATA = tomllib.load(_handle)
 
+# The application's names, from manifest/products.json: [app] names the fields.
+_APP = json.loads(
+    (Path(__file__).resolve().parents[2] / "manifest/products.json").read_text(encoding="utf-8")
+)["products"]["app"]["current"]
 # The folder named after the application on macOS.
-FOLDER_NAME = DATA["app"]["folder_name"]
+FOLDER_NAME = _APP[DATA["app"]["folder_name_field"]]
 # The lower case folder the macOS configuration shares with the XDG convention.
-XDG_FOLDER_NAME = DATA["app"]["linux_folder_name"]
+XDG_FOLDER_NAME = _APP[DATA["app"]["xdg_folder_name_field"]]
 
 
 def home_relative(segments):

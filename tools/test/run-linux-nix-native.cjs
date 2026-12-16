@@ -99,7 +99,8 @@ if (sha(bytes(path.join(ROOT, NODE_OWNER))) !== capturedNodeOwner) refuse();
 const HELP =
 	'Usage: luajit ergopti_hotstrings.lua [OPTIONS]\n\n' +
 	'  --config <path>     TOML file or directory of definitions.\n' +
-	'                      Default: ~/.config/ergopti/hotstrings/\n' +
+	// The default names the application's XDG folder (manifest/products.json).
+	`                      Default: ~/.config/${require('../lib/products.cjs').name('app', 'folder')}/hotstrings/\n` +
 	'  --device <path>     evdev device (e.g. /dev/input/event3).\n' +
 	'                      Default: auto-detected.\n' +
 	'  --pointer <path>    Also watch this evdev pointer, even a virtual one.\n' +

@@ -7,7 +7,7 @@ import Foundation
 ///
 /// `keyboard/adapters/runtime/artifact_fetch.lua` downloads the pinned artifact, checks its size,
 /// digest and closed member list, extracts it to
-/// `~/Library/Application Support/Ergopti/RemapRuntime/<version>/payload/` and writes the
+/// `~/Library/Application Support/<app folder>/RemapRuntime/<version>/payload/` and writes the
 /// `receipt`, which names the pinned SHA-256, last. The helper comes from that payload only, and
 /// only while the receipt names the digest the manifest pins: an absent download or a receipt of
 /// another artifact is a named refusal, never the copy inside the application bundle. The checks

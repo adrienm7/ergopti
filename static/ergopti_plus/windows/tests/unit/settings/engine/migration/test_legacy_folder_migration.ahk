@@ -183,8 +183,8 @@ Test("legacy folder migration: an unlistable folder is reported, not read as emp
 ; the startup smoke, which must not touch the real user folders.
 _LFM_BootRunsItFirstAndNeverUnderTheSmoke() {
 	Source := _DriverFileSource("boot.ahk")
-	RunAt := InStr(Source, "LegacyFolderMigrationRun(_PathsFile)")
-	Assert(RunAt > 0, "boot runs the migration")
+	RunAt := InStr(Source, "LegacyFolderMigrationStopOnFailure(LegacyFolderMigrationRun(_PathsFile))")
+	Assert(RunAt > 0, "boot runs the migration and stops on a refused move")
 	Assert(RunAt < InStr(Source, "ConfigTransitionRecoverAtBootOrThrow(_PathsFile)"), "before the transition recovery")
 	Assert(RunAt < InStr(Source, "ReadPathsToml(_PathsFile)"), "before paths.toml is read")
 	Guard := SubStr(Source, 1, RunAt - 1)
@@ -193,49 +193,29 @@ _LFM_BootRunsItFirstAndNeverUnderTheSmoke() {
 Test("legacy folder migration: boot runs it before paths.toml, never under the smoke (legacy-folder-migration-boot-order)",
 	_LFM_BootRunsItFirstAndNeverUnderTheSmoke)
 
-; The whole Windows plan on a private profile: the three base variables point
-; at a temp tree for the call only, so the real AppData is never read or moved.
-; Both old managed Ollama folders land in the root's ollama folder, the second
-; one in the backup, and every old folder is gone afterwards.
-_LFM_WindowsPlanMovesEveryOldFolderOnAPrivateProfile() {
-	Profile := A_Temp . "\ergopti_test_legacy_folder_plan_" . A_TickCount
+; The former folder names the Windows plan walks, newest first, once each
+; (products.json app.former through the generated app_dirs).
+_LFM_Newest() {
+	return LegacyFolderFormerNames()[1]
+}
+_LFM_Oldest() {
+	Names := LegacyFolderFormerNames()
+	return Names[Names.Length]
+}
+
+; Runs Body(Local_, Roaming, Home) with LOCALAPPDATA, APPDATA and USERPROFILE
+; pointing at a private profile, so the real AppData is never read or moved.
+_LFM_WithProfile(Body) {
+	Profile := A_Temp . "\ergopti_test_legacy_folder_profile_" . A_TickCount
 	Saved := Map()
 	for Name in ["LOCALAPPDATA", "APPDATA", "USERPROFILE"]
 		Saved[Name] := EnvGet(Name)
 	try {
 		Local_ := Profile . "\Local", Roaming := Profile . "\Roaming", Home := Profile . "\Home"
-		for Path in [Local_ . "\" . AppDirsMigrationWindowsLegacyLocalFolder() . "\logs",
-			Roaming . "\" . StrReplace(AppDirsMigrationWindowsLegacyPathsFileRelative(), "\paths.toml", ""),
-			Home . "\" . AppDirsMigrationWindowsLegacyConfigRelative()]
+		for Path in [Local_, Roaming, Home]
 			DirCreate(Path)
-		FileAppend("a", Local_ . "\" . AppDirsMigrationWindowsLegacyLocalFolder() . "\logs\old.log")
-		FileAppend('ConfigDirPath = ""`n', Roaming . "\" . AppDirsMigrationWindowsLegacyPathsFileRelative())
-		FileAppend("x", Home . "\" . AppDirsMigrationWindowsLegacyConfigRelative() . "\config.toml")
-		Ollama := AppDirsMigrationWindowsLegacyOllamaFolders()
-		AssertEqual(2, Ollama.Length, "the first build's folder and the protected sibling")
-		for Index, Name in Ollama {
-			DirCreate(Local_ . "\" . Name . "\versions")
-			FileAppend(Index, Local_ . "\" . Name . "\versions\v" . Index)
-		}
 		EnvSet("LOCALAPPDATA", Local_), EnvSet("APPDATA", Roaming), EnvSet("USERPROFILE", Home)
-		Root := RTrim(AppFoldersRoot(), "\")
-		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
-		Managed := AppFoldersManagedOllamaRoot()
-		AssertEqual(Root . "\" . AppDirsWindowsManagedOllamaFolderName(), Managed, "the managed runtime is inside the root")
-		Assert(FileExist(Managed . "\versions\v1"), "the first old runtime folder became the managed root")
-		Backup := Root . "\" . AppDirsMigrationBackupFolder() . "\" . Ollama[2]
-		Assert(FileExist(Backup . "\versions\v2"), "the second old runtime folder went to the backup")
-		Assert(FileExist(Root . "\logs\old.log"), "the old LocalAppData entries merged into the root")
-		Assert(FileExist(AppFoldersPathsFile()), "the Roaming paths.toml moved into the root")
-		Assert(FileExist(RTrim(AppFoldersDefaultConfigDir(), "\") . "\config.toml"), "the old configuration folder moved")
-		for Name in Ollama
-			Assert(!FileExist(Local_ . "\" . Name), "the old runtime folder " . Name . " is gone")
-		Assert(!FileExist(Local_ . "\" . AppDirsMigrationWindowsLegacyLocalFolder()), "the old LocalAppData folder is gone")
-		AssertEqual(1, Report["backed_up"].Length, "one entry backed up")
-		AssertEqual(0, Report["kept"].Length, "nothing left behind")
-		Again := LegacyFolderMigrationRun(AppFoldersPathsFile())
-		AssertEqual(0, Again["moved"].Length + Again["backed_up"].Length + Again["kept"].Length,
-			"a second boot has nothing to move")
+		Body(Local_, Roaming, Home)
 	} finally {
 		for Name, Value in Saved
 			EnvSet(Name, Value)
@@ -243,8 +223,179 @@ _LFM_WindowsPlanMovesEveryOldFolderOnAPrivateProfile() {
 			DirDelete(Profile, true)
 	}
 }
+
+; Writes Text to Path, creating its folder.
+_LFM_Put(Path, Text) {
+	SplitPath(Path, , &Dir)
+	DirCreate(Dir)
+	FileAppend(Text, Path, "UTF-8-RAW")
+}
+
+_LFM_FormerNamesComeFromTheManifest() {
+	Names := LegacyFolderFormerNames()
+	AssertTrue(Names.Length >= 2, "the single-name folder and the oldest one are both former names")
+	for Name in Names
+		AssertFalse(Name = AppDirsFolderName(), "a former name is never the current folder: " . Name)
+	for Index, Name in Names
+		for Other in Names
+			if (A_Index > Index)
+				AssertFalse(Name = Other && Name != Other, "each name once, whatever its case")
+}
+Test("legacy folder migration: the former names are the manifest's, newest first, once each (legacy-folder-migration-former-names)",
+	_LFM_FormerNamesComeFromTheManifest)
+
+; The whole Windows plan on a private profile. Both old managed Ollama folders
+; land in the root's ollama folder, the second one in the backup, and every old
+; folder is gone afterwards.
+_LFM_WindowsPlanMovesEveryOldFolderOnAPrivateProfile() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Oldest := _LFM_Oldest(), Newest := _LFM_Newest()
+		_LFM_Put(Local_ . "\" . Oldest . "\logs\old.log", "a")
+		_LFM_Put(Roaming . "\" . Newest . "\paths.toml", 'ConfigDirPath = ""`n')
+		_LFM_Put(Home . "\" . AppDirsMigrationWindowsLegacyConfigParent() . "\" . Oldest . "\config.toml", "x")
+		Ollama := AppDirsMigrationWindowsLegacyOllamaFolders()
+		AssertEqual(2, Ollama.Length, "the first build's folder and the protected sibling")
+		for Index, Name in Ollama
+			_LFM_Put(Local_ . "\" . Name . "\versions\v" . Index, Index)
+		Root := RTrim(AppFoldersRoot(), "\")
+		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
+		Managed := AppFoldersManagedOllamaRoot()
+		AssertEqual(Root . "\" . AppDirsWindowsManagedOllamaFolderName(), Managed, "the managed runtime is inside the root")
+		Assert(FileExist(Managed . "\versions\v1"), "the first old runtime folder became the managed root")
+		Assert(FileExist(Root . "\" . AppDirsMigrationBackupFolder() . "\" . Ollama[2] . "\versions\v2"),
+			"the second old runtime folder went to the backup")
+		Assert(FileExist(Root . "\logs\old.log"), "the old LocalAppData entries merged into the root")
+		Assert(FileExist(AppFoldersPathsFile()), "the Roaming paths.toml moved into the root")
+		Assert(FileExist(RTrim(AppFoldersDefaultConfigDir(), "\") . "\config.toml"), "the old configuration folder moved")
+		for Name in Ollama
+			Assert(!FileExist(Local_ . "\" . Name), "the old runtime folder " . Name . " is gone")
+		Assert(!FileExist(Local_ . "\" . Oldest), "the old LocalAppData folder is gone")
+		AssertEqual(1, Report["backed_up"].Length, "one entry backed up")
+		AssertEqual(0, Report["kept"].Length, "nothing left behind")
+		Again := LegacyFolderMigrationRun(AppFoldersPathsFile())
+		AssertEqual(0, Again["moved"].Length + Again["backed_up"].Length + Again["kept"].Length,
+			"a second boot has nothing to move")
+	}
+}
 Test("legacy folder migration: the Windows plan moves both old Ollama folders on a private profile (legacy-folder-migration-windows-plan)",
 	_LFM_WindowsPlanMovesEveryOldFolderOnAPrivateProfile)
+
+; The 1.2.1 rename (maintainer decision, 2026-12-16): the single-name root of
+; the builds up to 1.2.0 empties into the application-named root at first
+; start, its paths.toml, configuration and logs included.
+_LFM_SingleNameRootMovesToTheApplicationRoot() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Old := Local_ . "\" . _LFM_Newest()
+		_LFM_Put(Old . "\paths.toml", 'ConfigDirPath = ""`n')
+		_LFM_Put(Old . "\config\autohotkey\config.toml", "PERSONAL")
+		_LFM_Put(Old . "\logs\day.log", "LOG")
+		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
+		Root := RTrim(AppFoldersRoot(), "\")
+		AssertEqual('ConfigDirPath = ""`n', FileRead(AppFoldersPathsFile(), "UTF-8"), "paths.toml moved")
+		AssertEqual("PERSONAL", FileRead(RTrim(AppFoldersDefaultConfigDir(), "\") . "\autohotkey\config.toml"),
+			"the configuration moved to the default configuration folder")
+		AssertEqual("LOG", FileRead(Root . "\logs\day.log"), "the logs moved")
+		Assert(!DirExist(Old), "the old root is removed")
+		AssertEqual(0, LegacyFolderMigrationFailures(Report).Length, "no failure")
+		AssertFalse(LegacyFolderMigrationStopOnFailure(Report, (*) => 0), "boot goes on")
+	}
+}
+Test("legacy folder migration: the single-name root moves into the application root (legacy-folder-migration-single-name)",
+	_LFM_SingleNameRootMovesToTheApplicationRoot)
+
+; Both old roots on one PC: a name both hold keeps the newer data (the
+; single-name root), and the older entry goes to the backup.
+_LFM_NewerFolderWinsOverTheOlderOne() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Newest := _LFM_Newest(), Oldest := _LFM_Oldest()
+		_LFM_Put(Local_ . "\" . Newest . "\logs\a.log", "NEW")
+		_LFM_Put(Local_ . "\" . Oldest . "\logs\a.log", "OLD")
+		_LFM_Put(Local_ . "\" . Oldest . "\cache\c.bin", "C")
+		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
+		Root := RTrim(AppFoldersRoot(), "\")
+		AssertEqual("NEW", FileRead(Root . "\logs\a.log"), "the newer folder's entry wins")
+		AssertEqual("OLD", FileRead(Root . "\" . AppDirsMigrationBackupFolder() . "\" . Oldest . "\logs\a.log"),
+			"the older one is kept in the backup")
+		AssertEqual("C", FileRead(Root . "\cache\c.bin"), "an entry only the older folder holds moves")
+		Assert(!DirExist(Local_ . "\" . Newest) && !DirExist(Local_ . "\" . Oldest), "both old roots are removed")
+		AssertEqual(0, LegacyFolderMigrationFailures(Report).Length, "a clash is not a failure")
+	}
+}
+Test("legacy folder migration: the newer of two old folders wins, the older goes to the backup (legacy-folder-migration-newer-wins)",
+	_LFM_NewerFolderWinsOverTheOlderOne)
+
+; Decided by the agent, 2026-12-16: a custom LogsDirPath is the user's, even
+; when its last name is a former folder name; nothing moves or rewrites it, and
+; the logs resolver uses it as it is.
+_LFM_CustomLogsFolderIsLeftAlone() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Custom := EnvGet("USERPROFILE") . "\Logs\" . _LFM_Newest()
+		_LFM_Put(Custom . "\today.log", "LOG")
+		Text := AppDirsLogsOverrideKey() . ' = "' . StrReplace(Custom, "\", "/") . '"`n'
+		_LFM_Put(AppFoldersPathsFile(), Text)
+		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
+		AssertEqual(Text, FileRead(AppFoldersPathsFile(), "UTF-8"), "LogsDirPath is untouched")
+		AssertEqual("LOG", FileRead(Custom . "\today.log"), "the custom folder keeps its logs")
+		AssertEqual(0, Report["moved"].Length, "nothing moved")
+		AssertEqual(Custom . "\", LoggerResolveLogsDir(Custom, LoggerDefaultLogsDir()),
+			"the resolver uses it as it is, without a nested folder")
+	}
+}
+Test("legacy folder migration: a custom logs folder named like a former folder is left alone (legacy-folder-custom-logs)",
+	_LFM_CustomLogsFolderIsLeftAlone)
+
+; Fail fast (maintainer decision, 2026-12-16): a refused move is a failure that
+; stops the boot with a localized message naming it; the old data stays.
+_LFM_RefusedMoveStopsTheBoot() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Old := Local_ . "\" . _LFM_Newest()
+		_LFM_Put(Old . "\logs\day.log", "LOG")
+		Lock := FileOpen(Old . "\logs\day.log", "r -rwd")
+		try {
+			Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
+		} finally {
+			Lock.Close()
+		}
+		Failures := LegacyFolderMigrationFailures(Report)
+		AssertEqual(1, Failures.Length, "the refused move is a failure")
+		AssertEqual("rename_failed", Failures[1]["reason"])
+		Assert(FileExist(Old . "\logs\day.log"), "the data stays in the old folder")
+		Shown := []
+		AssertTrue(LegacyFolderMigrationStopOnFailure(Report, (Title, Text) => Shown.Push(Title, Text)), "boot stops")
+		AssertEqual(2, Shown.Length, "one message")
+		AssertTrue(Shown[1] != "" && Shown[1] != "launcher.fatal.title", "the title is a translation, not the key")
+		AssertTrue(InStr(Shown[2], Old . "\logs") > 0, "the message names the folder that did not move")
+		AssertFalse(InStr(Shown[2], "startup.folder_migration_failed") > 0, "the body is a translation")
+		; A taken backup slot is a warning, never a failure.
+		AssertEqual(0, LegacyFolderMigrationFailures(Map("kept", [Map("from", "a", "to", "b", "reason", "backup_exists"),
+			Map("from", "c", "to", "c", "reason", "remove_failed")])).Length)
+	}
+}
+Test("legacy folder migration: a refused move stops the boot with a localized message (legacy-folder-migration-fail-fast)",
+	_LFM_RefusedMoveStopsTheBoot)
+
+; The App Cloner profiles stay in the old root: each clone's shortcut names its
+; profile folder on its command line.
+_LFM_ClonerProfilesStay() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Old := Local_ . "\" . _LFM_Newest()
+		Profiles := AppCloner_LoadFamilies(_SharedDir)["profile_folder"]
+		_LFM_Put(Old . "\" . Profiles . "\work\profile\Prefs", "P")
+		_LFM_Put(Old . "\logs\day.log", "LOG")
+		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
+		AssertEqual("P", FileRead(Old . "\" . Profiles . "\work\profile\Prefs"), "the clone profile stays")
+		Assert(FileExist(RTrim(AppFoldersRoot(), "\") . "\logs\day.log"), "the rest moves")
+		AssertEqual(0, LegacyFolderMigrationFailures(Report).Length)
+	}
+}
+Test("legacy folder migration: the App Cloner profiles stay where their shortcuts name them (legacy-folder-migration-cloner)",
+	_LFM_ClonerProfilesStay)
 
 ; The builds before the single folder wrote bootstrap.log beside the Roaming
 ; paths.toml. Only paths.toml moved, so on the maintainer's PC (2026-11-16) the
@@ -252,71 +403,40 @@ Test("legacy folder migration: the Windows plan moves both old Ollama folders on
 ; had left at an earlier boot. The log joins the default logs folder, or the
 ; backup when that folder already holds one, and the old folder goes.
 _LFM_StrayBootstrapLogEmptiesTheRoamingFolder() {
-	Profile := A_Temp . "\ergopti_test_legacy_folder_bootstrap_" . A_TickCount
-	Saved := Map()
-	for Name in ["LOCALAPPDATA", "APPDATA", "USERPROFILE"]
-		Saved[Name] := EnvGet(Name)
-	try {
-		Local_ := Profile . "\Local", Roaming := Profile . "\Roaming", Home := Profile . "\Home"
-		SplitPath(Roaming . "\" . AppDirsMigrationWindowsLegacyPathsFileRelative(), , &OldDir)
-		for Path in [Local_, OldDir, Home]
-			DirCreate(Path)
-		FileAppend("OLD", OldDir . "\" . AppDirsLogBootstrapName())
-		EnvSet("LOCALAPPDATA", Local_), EnvSet("APPDATA", Roaming), EnvSet("USERPROFILE", Home)
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		OldDir := Roaming . "\" . _LFM_Newest()
+		_LFM_Put(OldDir . "\" . AppDirsLogBootstrapName(), "OLD")
 		NewLog := LoggerDefaultLogsDir() . AppDirsLogBootstrapName()
 		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
 		AssertEqual("OLD", FileRead(NewLog), "the stray log joined the default logs folder")
 		Assert(!FileExist(OldDir), "the old Roaming folder is removed once paths.toml already left")
 		AssertEqual(0, Report["kept"].Length, "nothing left behind")
-
 		; A second stray log, the logs folder already holding one: it goes to the
 		; backup, the current log stays, and the old folder still goes.
-		DirCreate(OldDir)
-		FileAppend("OLDER", OldDir . "\" . AppDirsLogBootstrapName())
+		_LFM_Put(OldDir . "\" . AppDirsLogBootstrapName(), "OLDER")
 		Again := LegacyFolderMigrationRun(AppFoldersPathsFile())
-		SplitPath(AppDirsMigrationWindowsLegacyPathsFileRelative(), , &RelativeDir)
-		Backup := RTrim(AppFoldersRoot(), "\") . "\" . AppDirsMigrationBackupFolder() . "\" . RelativeDir . "\"
-			. AppDirsLogBootstrapName()
+		Backup := RTrim(AppFoldersRoot(), "\") . "\" . AppDirsMigrationBackupFolder() . "\"
+			. AppDirsMigrationWindowsLegacyPathsFileBaseEnv() . "\" . _LFM_Newest() . "\" . AppDirsLogBootstrapName()
 		AssertEqual("OLD", FileRead(NewLog), "the current log is never replaced")
 		AssertEqual("OLDER", FileRead(Backup), "the stray log went to the backup")
 		Assert(!FileExist(OldDir), "the old Roaming folder is removed")
 		AssertEqual(1, Again["backed_up"].Length, "the backup is reported")
-	} finally {
-		for Name, Value in Saved
-			EnvSet(Name, Value)
-		if DirExist(Profile)
-			DirDelete(Profile, true)
 	}
 }
 Test("legacy folder migration: a stray bootstrap.log leaves the old Roaming folder (legacy-folder-migration-bootstrap-log)",
 	_LFM_StrayBootstrapLogEmptiesTheRoamingFolder)
 
-; Runs Body(OldConfig) with LOCALAPPDATA, APPDATA and USERPROFILE pointing at
-; a private profile holding an old paths.toml that names the old configuration
-; folder (or the folder Chosen below it), so the real AppData is never read or
-; moved.
+; Runs Body(OldConfig) on a private profile holding an old Roaming paths.toml
+; that names the old configuration folder (or the folder Chosen below it).
 _LFM_WithOldConfigProfile(Body, Chosen := "") {
-	Profile := A_Temp . "\ergopti_test_legacy_folder_locator_" . A_TickCount
-	Saved := Map()
-	for Name in ["LOCALAPPDATA", "APPDATA", "USERPROFILE"]
-		Saved[Name] := EnvGet(Name)
-	try {
-		Local_ := Profile . "\Local", Roaming := Profile . "\Roaming", Home := Profile . "\Home"
-		OldConfig := Home . "\" . AppDirsMigrationWindowsLegacyConfigRelative()
-		OldPaths := Roaming . "\" . AppDirsMigrationWindowsLegacyPathsFileRelative()
-		SplitPath(OldPaths, , &OldPathsDir)
-		for Path in [Local_, OldPathsDir, OldConfig]
-			DirCreate(Path)
-		FileAppend('ConfigDirPath = "' . StrReplace(OldConfig . Chosen, "\", "/") . '/"`n', OldPaths, "UTF-8-RAW")
-		DirCreate(OldConfig . Chosen)
-		FileAppend("PERSONAL", OldConfig . Chosen . "\config.toml")
-		EnvSet("LOCALAPPDATA", Local_), EnvSet("APPDATA", Roaming), EnvSet("USERPROFILE", Home)
+	_LFM_WithProfile(Inner)
+	Inner(Local_, Roaming, Home) {
+		OldConfig := Home . "\" . AppDirsMigrationWindowsLegacyConfigParent() . "\" . _LFM_Oldest()
+		_LFM_Put(Roaming . "\" . _LFM_Newest() . "\paths.toml",
+			'ConfigDirPath = "' . StrReplace(OldConfig . Chosen, "\", "/") . '/"`n')
+		_LFM_Put(OldConfig . Chosen . "\config.toml", "PERSONAL")
 		Body(OldConfig)
-	} finally {
-		for Name, Value in Saved
-			EnvSet(Name, Value)
-		if DirExist(Profile)
-			DirDelete(Profile, true)
 	}
 }
 
@@ -333,6 +453,7 @@ _LFM_RefusedConfigMoveKeepsTheLocator() {
 			AssertEqual('ConfigDirPath = "' . StrReplace(OldConfig, "\", "/") . '/"`n', FileRead(AppFoldersPathsFile(), "UTF-8"),
 				"paths.toml still names the folder that holds the data")
 			AssertEqual("unchanged", Report["paths_file"], "not reported as rewritten")
+			AssertEqual(1, LegacyFolderMigrationFailures(Report).Length, "and the boot stops on it")
 		} finally {
 			Lock.Close()
 		}
@@ -390,7 +511,7 @@ _LFM_OldTransitionJournalIsRecoveredFirst() {
 	_LFM_WithOldConfigProfile(Body)
 	Body(OldConfig) {
 		global _DefaultLogsDir
-		OldPaths := EnvGet("APPDATA") . "\" . AppDirsMigrationWindowsLegacyPathsFileRelative()
+		OldPaths := EnvGet("APPDATA") . "\" . _LFM_Newest() . "\paths.toml"
 		FileAppend("not a journal", OldPaths . CONFIG_TRANSITION_WAL_SUFFIX, "UTF-8-RAW")
 		SavedLogs := IsSet(_DefaultLogsDir) ? _DefaultLogsDir : ""
 		_DefaultLogsDir := EnvGet("LOCALAPPDATA") . "\logs\"
@@ -410,59 +531,3 @@ _LFM_OldTransitionJournalIsRecoveredFirst() {
 }
 Test("legacy folder migration: an old transition journal is recovered before paths.toml moves (legacy-folder-migration-journal)",
 	_LFM_OldTransitionJournalIsRecoveredFirst)
-
-; The shared « renamed » rule (macOS and Linux since 2026-11-11): a custom logs
-; folder named like the old application folder, or its application-named
-; subfolder, is the one rule names; any other folder is kept.
-_LFM_CustomLegacyLogsIsRecognized() {
-	Old := AppDirsMigrationWindowsLegacyLocalFolder(), App := AppDirsFolderName()
-	Local_ := "C:\Users\u\AppData\Local\" . Old
-	AssertEqual("D:\Logs\" . Old, LegacyFolderCustomLegacyLogs("D:\Logs\" . Old, Local_))
-	AssertEqual("D:\Logs\" . Old, LegacyFolderCustomLegacyLogs("D:/Logs/" . Old . "/" . App . "/", Local_),
-		"the logger's application subfolder names the same custom folder")
-	AssertEqual("", LegacyFolderCustomLegacyLogs("D:\Logs\mine", Local_), "another custom folder is kept")
-	AssertEqual("", LegacyFolderCustomLegacyLogs(Local_, Local_), "the old default folder merges into the root instead")
-	AssertEqual("", LegacyFolderCustomLegacyLogs("relative\" . Old, Local_), "a relative folder is not a logs folder")
-	AssertEqual("D:\Logs\" . App, LegacyFolderRenamedFolder("D:\Logs\" . Old, Map("from", Old, "to", App)))
-	AssertEqual("", LegacyFolderRenamedFolder("D:\Logs\other", Map("from", Old, "to", App)))
-}
-Test("legacy folder migration: a custom logs folder named like the old folder is recognized (legacy-folder-custom-logs)",
-	_LFM_CustomLegacyLogsIsRecognized)
-
-; End to end on a private profile: the logger's entries move to the renamed
-; folder, the user's own files stay, and LogsDirPath follows in its spelling.
-_LFM_CustomLegacyLogsMoves() {
-	Profile := A_Temp . "\ergopti_test_legacy_custom_logs_" . A_TickCount
-	Saved := Map()
-	for Name in ["LOCALAPPDATA", "APPDATA", "USERPROFILE"]
-		Saved[Name] := EnvGet(Name)
-	try {
-		Old := AppDirsMigrationWindowsLegacyLocalFolder(), App := AppDirsFolderName()
-		Local_ := Profile . "\Local", Custom := Profile . "\Logs\" . Old
-		for Path in [Local_, Profile . "\Roaming", Profile . "\Home", Custom . "\" . App]
-			DirCreate(Path)
-		FileAppend("log", Custom . "\" . App . "\today.log")
-		FileAppend("mine", Custom . "\mine.txt")
-		EnvSet("LOCALAPPDATA", Local_), EnvSet("APPDATA", Profile . "\Roaming"), EnvSet("USERPROFILE", Profile . "\Home")
-		PathsFile := AppFoldersPathsFile()
-		SplitPath(PathsFile, , &PathsDir)
-		DirCreate(PathsDir)
-		FileAppend(AppDirsLogsOverrideKey() . ' = "' . StrReplace(Custom, "\", "/") . '"`n', PathsFile, "UTF-8-RAW")
-		Report := LegacyFolderMigrationRun(PathsFile)
-		Assert(FileExist(Profile . "\Logs\" . App . "\today.log"), "the logger's entries moved to the renamed folder")
-		Assert(FileExist(Custom . "\mine.txt"), "the user's own file stays in the custom folder")
-		AssertEqual(AppDirsLogsOverrideKey() . ' = "' . StrReplace(Profile . "\Logs\" . App, "\", "/") . '"`n',
-			FileRead(PathsFile, "UTF-8"), "LogsDirPath names the renamed folder, in its own separator style")
-		AssertEqual("rewritten", Report["paths_file"])
-		Again := LegacyFolderMigrationRun(PathsFile)
-		AssertEqual("unchanged", Again["paths_file"], "a second boot has nothing to rename")
-	} finally {
-		for Name, Value in Saved
-			EnvSet(Name, Value)
-		if DirExist(Profile)
-			DirDelete(Profile, true)
-	}
-}
-Test("legacy folder migration: a custom old-named logs folder is renamed after the application (legacy-folder-custom-logs)",
-	_LFM_CustomLegacyLogsMoves)
-

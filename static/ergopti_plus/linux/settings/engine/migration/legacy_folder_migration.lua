@@ -3,25 +3,33 @@
 --- ==============================================================================
 --- MODULE: Linux Legacy Folder Migration
 --- DESCRIPTION:
---- Moves, once at boot, the folders the builds before the single folder name
---- kept under each XDG base ($XDG_CONFIG_HOME, $XDG_STATE_HOME and
---- $XDG_DATA_HOME, named by app_dirs migration.linux.legacy_folder) into the
---- `ergopti` folder of the same base, then creates the cache folder the updater
---- writes its ETags to.
+--- Moves, once at boot, every folder the application kept under a former name
+--- (app_dirs migration.former_linux: every folder of products.json app.former,
+--- newest first) under each XDG base ($XDG_CONFIG_HOME, $XDG_STATE_HOME,
+--- $XDG_DATA_HOME and $XDG_CACHE_HOME) into the application-named folder of
+--- the same base, then creates the cache folder the updater writes its ETags to.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Before Everything: the daemon runs this before the logger sink opens the
 ---    logs folder and before the bootstrap storage is read, because both live in
 ---    folders it moves. Its report is logged once the logger is ready.
 --- 2. Shared Rules: what moves and what is refused is _shared/
----    legacy_folder_migration.lua; this module only resolves the folders and
+---    legacy_folder_migration_core.lua; this module only resolves the folders and
 ---    owns the native effects (POSIX test, libuv scandir, mkdir, rmdir) and the
 ---    no-replace rename of infra/no_replace_move.
---- 3. Published Old Folders: the stable v1.0.9 still writes the old folders,
----    so a user who runs it after a newer build holds both. The migration stays
----    until no supported stable release writes them, and runs at every boot:
----    an old entry whose destination is taken goes whole to the backup folder
----    (docs/tooling/one-folder-name-handoff.md).
+--- 3. Data-Driven Names (maintainer decisions, 2026-12-16): no old name is
+---    spelled here, so a product rename moves the folders of the replaced name
+---    with no other edit. Newest first: a name two old folders hold keeps the
+---    newer data and the older entry goes whole to the backup folder.
+--- 4. Fail Fast: a refused move stops the daemon with a message in the user's
+---    language (failures, read by ergopti_hotstrings.lua); a taken backup slot
+---    stays a warning.
+--- 5. Custom Logs Stay: a logs setting that is not inside an old folder is the
+---    user's, even when its last name is an old folder name (decided by the
+---    agent, 2026-12-16); the logs resolver uses it as it is.
+--- 6. Published Old Folders: the stable v1.0.9 still writes the oldest folders,
+---    so a user who runs it after a newer build holds both. The migration runs
+---    at every boot and finds nothing when nothing old is left.
 --- ==============================================================================
 
 local M = {}
@@ -102,19 +110,34 @@ end
 -- ================================
 -- ================================
 
---- The merge steps of every XDG base that held a legacy folder. An old entry
---- whose destination is taken goes to <base>/ergopti/<backup folder>/<old
---- folder>/, on the volume of that base.
+--- The App Cloner's profile folder, from its catalogue (families.json).
+--- @return string name
+function M.cloner_profile_folder()
+	local folder = require("apps.cloner_core").load_families().profile_folder
+	assert(type(folder) == "string" and folder ~= "", "the App Cloner catalogue names no profile folder")
+	return folder
+end
+
+--- The merge steps of every XDG base, one per former folder name, newest
+--- first. An old entry whose destination is taken goes to
+--- <base>/<app folder>/<backup folder>/<old folder>/, on the volume of that base.
 --- @param config_paths table infra/config_paths (or a test double with the same bases).
 --- @return table plan
 function M.plan(config_paths)
-	local legacy = AppDirs.migration.linux.legacy_folder
 	local name = AppDirs.linux.folder_name
 	local plan = {}
-	for _, base in ipairs({ config_paths.config_home(), config_paths.state_home(), config_paths.data_home() }) do
+	local data_home = config_paths.data_home()
+	for _, base in ipairs({ config_paths.config_home(), config_paths.state_home(), data_home,
+			config_paths.cache_home() }) do
 		local root = base .. "/" .. name
-		plan[#plan + 1] = { from_dir = base .. "/" .. legacy, to_dir = root,
-			backup_dir = root .. "/" .. AppDirs.migration.backup_folder .. "/" .. legacy }
+		-- Each App Cloner clone's desktop entry names its profile folder: moving
+		-- it would break every existing clone, so it stays in the old data folder
+		-- (as on Windows); new clones go to the application folder.
+		local left = base == data_home and { M.cloner_profile_folder() } or nil
+		for _, legacy in ipairs(AppDirs.migration.former_linux) do
+			plan[#plan + 1] = { from_dir = base .. "/" .. legacy, to_dir = root,
+				backup_dir = root .. "/" .. AppDirs.migration.backup_folder .. "/" .. legacy, left = left }
+		end
 	end
 	return plan
 end
@@ -153,50 +176,6 @@ local function follow_locators(report, storage, ports)
 	end
 end
 
---- The custom logs folder named like the old folder: a logs setting whose
---- last name is exactly the old one, or that folder's ergopti subfolder as
---- config_paths stores it. Any other custom folder is not the migration's
---- (decided by the coordinator on 2026-11-11 overnight, to review by the
---- maintainer; the macOS LogsDirPath follows the same rule).
---- @param value any The logs setting.
---- @return string|nil folder The old-named folder, without a trailing slash.
-function M.custom_legacy_logs(value)
-	if type(value) ~= "string" or value:sub(1, 1) ~= "/" then return nil end
-	local folder = value:gsub("/+$", "")
-	if NativePath.basename(folder) == AppDirs.linux.folder_name then folder = NativePath.dirname(folder) or "" end
-	if NativePath.basename(folder) ~= AppDirs.migration.linux.legacy_folder then return nil end
-	if not NativePath.dirname(folder) then return nil end
-	return folder
-end
-
---- Renames a custom logs folder named like the old folder: the setting names
---- its parent's ergopti folder first, then the logs the logger wrote into the
---- old folder's ergopti subfolder move there. The user's own entries of the old
---- folder stay. A refused setting moves nothing.
---- @param report table Core report; receives relocated, moved and kept rows.
---- @param store table adapters.storage (get, set).
---- @param ports table Native effects.
-local function rename_custom_logs(report, store, ports)
-	local key = AppDirs.linux_storage_key
-	local value = store.get(key, nil)
-	local custom = M.custom_legacy_logs(value)
-	if not custom then return end
-	local name = AppDirs.linux.folder_name
-	local renamed = NativePath.dirname(custom) .. "/" .. name
-	if not store.set(key, renamed) then
-		report.kept[#report.kept + 1] = { from = custom, to = renamed, reason = "refused" }
-		return
-	end
-	report.relocated[#report.relocated + 1] = { key = key, from = value, to = renamed }
-	local step = { from_dir = custom .. "/" .. name, to_dir = renamed,
-		backup_dir = renamed .. "/" .. AppDirs.migration.backup_folder .. "/" .. AppDirs.migration.linux.legacy_folder }
-	if not ports.exists(step.from_dir) then return end
-	local moved = Core.apply({ step }, ports)
-	for kind, rows in pairs(moved) do
-		for _, row in ipairs(rows) do report[kind][#report[kind] + 1] = row end
-	end
-end
-
 --- Runs the migration and prepares the cache folder.
 --- @param options table|nil { config_paths, ports, storage } test seams; defaults are the real ones.
 --- @return table report The shared core report, logged later by log().
@@ -206,11 +185,41 @@ function M.run(options)
 	local ports = options.ports or M.native_ports()
 	local report = Core.apply(M.plan(config_paths), ports)
 	follow_locators(report, options.storage, ports)
-	rename_custom_logs(report, options.storage or require("core.fs.adapters.storage"), ports)
+	report.failures = Core.failures(report)
 	-- The updater sends a conditional request only when its cache folder exists
 	-- and never creates it from the event loop, so boot creates it here.
 	report.cache_ready = ports.make_dir(config_paths.cache())
 	return report
+end
+
+--- Stops the daemon when a move failed (maintainer decision, 2026-12-16): it
+--- would start on the new, empty folders while the user's data sits in the
+--- old ones. A blocking error dialog in the user's language (the owned GTK
+--- dialog host) names the first refused move; without a display the same text
+--- goes to stderr. Every refusal is already logged; the next start retries.
+--- @param report table Report returned by run().
+--- @param show function|nil Test seam: show(title, body); defaults to the dialog host.
+--- @return boolean stopped True when the daemon must not start.
+function M.stop_on_failure(report, show)
+	if type(report) ~= "table" or #(report.failures or {}) == 0 then return false end
+	local first = report.failures[1]
+	local i18n = require("core.i18n.engine.i18n")
+	pcall(i18n.init)
+	local function say(key) local ok, value = pcall(i18n.get, key) return ok and value or key end
+	local title = say("launcher.fatal.title")
+	local values = { first.from, first.to, tostring(first.detail or first.reason) }
+	local body = (say("startup.folder_migration_failed"):gsub("{([1-3])}", function(index)
+		return values[tonumber(index)]
+	end))
+	if show then
+		show(title, body)
+	else
+		local NativeDialog = require("core.ui.ui.native_dialog")
+		local shown = NativeDialog.exit_code(os.execute(NativeDialog.command() .. " --error --title=" .. quote(title)
+			.. " --text=" .. quote(NativeDialog.plain_markup(body)) .. " >/dev/null 2>&1"))
+		if shown ~= 0 then io.stderr:write(title .. ": " .. body .. "\n") end
+	end
+	return true
 end
 
 --- Logs a report through the started logger.

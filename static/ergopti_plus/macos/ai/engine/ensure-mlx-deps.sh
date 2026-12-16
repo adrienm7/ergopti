@@ -242,12 +242,12 @@ locate_uv() {
 
 # When the Swift launcher starts Ergopti.app it exports ERGOPTI_CONFIG_DIR.
 # The .app bundle is read-only, so the venv cannot be created inside it.
-# We redirect VENV_DIR to ~/Library/Application Support/Ergopti/mlx-venv
+# We redirect VENV_DIR to ~/Library/Application Support/Ergoptia/mlx-venv
 # and set UV_SYNC_FROZEN_FLAG to "--frozen" so uv never tries to rewrite
 # uv.lock (the lock file is already committed inside the read-only bundle
 # and must not be mutated).
 if [ -n "${ERGOPTI_CONFIG_DIR:-}" ]; then
-	APP_SUPPORT_DIR="$HOME/Library/Application Support/Ergopti"
+	APP_SUPPORT_DIR="$HOME/Library/Application Support/Ergoptia"
 	mkdir -p "$APP_SUPPORT_DIR"
 	VENV_DIR="$APP_SUPPORT_DIR/mlx-venv"
 	UV_SYNC_FROZEN_FLAG="--frozen"

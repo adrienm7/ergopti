@@ -160,7 +160,7 @@ emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 1 MiB, an `MZ` header, and `dll_name` matching `^[a-z][a-z0-9]{0,7}$` (the model's DLL name rule) and equal to the source's `exports.windows.dll_name`.
 
 1. **Staging (unprivileged, `composer.ahk`).** Decode the four images into
-   `%LOCALAPPDATA%\Ergopti\layout_composer\dll\<dll>\<arch>\<dll>.dll`, and write `request.json` there:
+   `%LOCALAPPDATA%\Ergoptia\layout_composer\dll\<dll>\<arch>\<dll>.dll`, and write `request.json` there:
    `{action: "install", dll, text, lcid, company}`. The text, the LCID and the company come from the stored source's
    `exports.windows`, the same fields `tools/lib/kbd-dll/source.cjs` reads.
 2. **Elevation.** `RunWait('*RunAs "' A_AhkPath '" "' A_ScriptDir '\ui\layout_manager\kbd_register.ahk" "' Staging

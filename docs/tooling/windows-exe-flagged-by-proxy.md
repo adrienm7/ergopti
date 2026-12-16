@@ -194,7 +194,7 @@ Submit as "Software developer", product "Microsoft Defender Antivirus", file v1.
 > https://github.com/adrienm7/ergopti/releases/tag/v1.0.5. Corporate proxies and antivirus
 > engines block its download. Like every text expander it installs a low-level keyboard hook; its
 > optional typing statistics are off by default, stored locally only, and never uploaded. On
-> first launch it extracts its own resources to `%LOCALAPPDATA%\Ergopti`. It contacts only the GitHub
+> first launch it extracts its own resources to `%LOCALAPPDATA%\Ergoptia`. It contacts only the GitHub
 > API for update checks. Please review the detection and clear this file. Earlier hash for the
 > same product: a4ed8e50de44c4ec4116bdefeb7cb71c7feb54913cebfc837a9b433ce230ad13 (v1.0.4).
 

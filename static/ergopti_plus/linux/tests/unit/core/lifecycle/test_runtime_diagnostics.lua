@@ -21,6 +21,7 @@ local assert_true = helpers.assert_true
 
 local Logger     = require("core.logger.engine.shim")
 local RuntimeLog = require("diagnostics.engine.runtime_log")
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 --- Runs body with the real shared logger at DEBUG and a capturing sink.
 --- @param body function
@@ -129,7 +130,7 @@ describe("Runtime log: external processes and reloads", function()
 
 	it("names the files behind a reload by base name", function()
 		assert_eq("2 file(s): a.toml, b.toml",
-			RuntimeLog.describe_paths({ ["/home/u/.config/ergopti/b.toml"] = true, ["/x/a.toml"] = true }))
+			RuntimeLog.describe_paths({ ["/home/u/.config/" .. APP_FOLDER .. "/b.toml"] = true, ["/x/a.toml"] = true }))
 		assert_eq("no file recorded", RuntimeLog.describe_paths({}))
 	end)
 end)
@@ -215,7 +216,7 @@ describe("Log privacy: a fired hotstring leaves no typed text in the log", funct
 
 	it("the diagnostic snapshot redacts the home directory", function()
 		local Snapshot = require("diagnostics.engine.snapshot")
-		local line = Snapshot.format({ config_dir = Snapshot.redact_home("/home/alice/.config/ergopti", "/home/alice") })
+		local line = Snapshot.format({ config_dir = Snapshot.redact_home("/home/alice/.config/" .. APP_FOLDER, "/home/alice") })
 		assert_eq(nil, line:find("alice", 1, true), line)
 	end)
 end)

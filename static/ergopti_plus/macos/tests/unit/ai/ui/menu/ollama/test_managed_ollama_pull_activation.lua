@@ -7,6 +7,8 @@
 --- ownership through controlled ports. This is not native source or SDK evidence.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local with_fixture = require("tests.support.ai.ollama_pull_fixture").with_fixture
 local OWNED = "/fixture/owned-runtime"
@@ -326,7 +328,7 @@ helpers.describe("Managed Ollama original pull activation", function()
 	end)
 
 	helpers.it("keeps the canonical pathname on the stock route without its installed native hint kind", function()
-		local canonical = os.getenv("HOME") .. "/Library/Application Support/Ergopti/ollama-native-http/ollama"
+		local canonical = os.getenv("HOME") .. "/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http/ollama"
 		with_activation({ owned_path = canonical, binary_source = "path" }, function(f)
 			helpers.assert_true(f.start())
 			helpers.assert_eq(f.calls.prepare, 0)

@@ -4,6 +4,8 @@ local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/managed_native_python_test%.lua$"))
 local repository = arg[1] or root
 package.path = repository .. "/static/ergopti_plus/_shared/?.lua;" .. package.path
+-- The application folder, from the generated app_dirs table.
+local APP = require("core.fs.engine.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
 local Interpreter = assert(loadfile(repository .. "/static/ergopti_plus/macos/ai/adapters/python_interpreter.lua"))()
 local system = nil
@@ -74,7 +76,7 @@ function Provider.resolve()
 end
 local checks = 0
 local function check(value, expected) assert(value == expected); checks = checks + 1 end
-local prefix = assert(os.getenv("HOME")):gsub("/+$", "") .. "/Library/Application Support/Ergopti/native-bootstrap/python/"
+local prefix = assert(os.getenv("HOME")):gsub("/+$", "") .. "/Library/Application Support/" .. APP .. "/native-bootstrap/python/"
 check(Provider.resolve(), prefix .. "cpython-3.11.16-macos-aarch64-none/bin/python3.11")
 hs.processInfo.arch = "x86_64"
 header = string.char(0xcf, 0xfa, 0xed, 0xfe, 7, 0, 0, 1)

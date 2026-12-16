@@ -33,6 +33,13 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### Live tray commands (2026-12-09)
 
+- [ ] <!-- field-point: one_folder_name --> **App-named folders (1.2.1, maintainer decision 2026-12-16)**
+      ([handoff](docs/tooling/one-folder-name-handoff.md)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
+      the configuration, logs, cache and `ollama` are in `%LOCALAPPDATA%\Ergoptia`, `%LOCALAPPDATA%\Ergopti` is gone
+      (or holds only `app_cloner`, the clones' profiles, whose shortcuts still open), a name an older `ergopti_plus`
+      folder also held keeps the `Ergopti` copy (the other is under `Ergoptia\before-folder-migration\`), and the log
+      lists each move; a custom `LogsDirPath` ending in `Ergopti` is used as it is. With a file of the old folder held
+      open by another program, the start stops with a message naming both folders; close it and start again.
 - [ ] <!-- field-point: live_tray_tap_holds --> **Tray commands without a reload:** with the driver running, change a tap-hold key's tap, hold and delay, the
       lone tap window, the one-shot Shift timeout, « Désactiver » on one key and on all, the Gestures switch and the
       TapHolds category switch: no « Rechargement… » notice, the tray shows the change at once and the key or
@@ -93,7 +100,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       the day logs and errors files of the last three days, `bootstrap.log` and `crash_reports\*.json` when they exist
       and nothing else, and no expanded hotstring text (search the extracted files for `Auto-expand: '` and
       `KL_LogHotstring: trigger='`: no match). The old `ErgoptiPlus_<topic>.log` files are gone from
-      `%LOCALAPPDATA%\Ergopti\logs` after the first start.
+      `%LOCALAPPDATA%\Ergoptia\logs` after the first start.
 
 ### Typing latency and window switches (field report, 2026-12-09)
 
@@ -238,10 +245,10 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       variant, not `*`.
 - [ ] <!-- field-point: bundle_workspace_leak --> **Bundle workspace leak** (82b927faa7, b8653f8b73, 4c611d370c): on the reporter's PC after v1.1.3, the ~1,900
       `bundle.workspace-*` folders (79 GB) are swept and no new one appears per launch.
-- [ ] <!-- field-point: disk_growth_112 --> **Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` kept
+- [ ] <!-- field-point: disk_growth_112 --> **Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergoptia\cache\vision\<pid>\` kept
       every `capture-N.png`; it is bounded now (`[screen_vision] capture_keep_requests`, dead-process queues swept at
       start, the queue folder deleted at stop). Confirm with the reporter which subfolder weighed 16 GB, and that no
-      other file in `%LOCALAPPDATA%\Ergopti` grows without bound.
+      other file in `%LOCALAPPDATA%\Ergoptia` grows without bound.
 
 ### Typing, hotstrings and shortcuts
 
@@ -485,7 +492,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 - [ ] <!-- field-point: vision_worker_first_run --> **PowerShell vision worker, first live run:** `vendor/ergopti_screen_vision_worker.ps1` never runs in CI (the C#
       assembly builds and replays the matcher corpus there, run 47759100333). Start Ergopti, open « Anti-veille ›
-      Bibliothèque… »: the log names the worker started under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` and its
+      Bibliothèque… »: the log names the worker started under `%LOCALAPPDATA%\Ergoptia\cache\vision\<pid>\` and its
       ready answer (capture and OCR ok); quit Ergopti: no `powershell.exe` of the worker remains
       (`Get-Process powershell`), and the queue folder holds at most `[screen_vision] capture_keep_requests` captures.
 - [ ] <!-- field-point: anti_sleep_library --> **Anti-sleep library window:** « Anti-veille › Bibliothèque… »: create, duplicate, rename, delete and make
@@ -615,7 +622,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       (`run-windows-updater-original-diagnostic-cohort.cjs --local`) refused with « source pin changed » on
       2026-11-16: reseal its inputs, then rerun it.
 - [ ] <!-- field-point: updater_install --> Updater: install a build with 5d6beccf83, update: the exe restarts, the three scripts are in
-      `%LOCALAPPDATA%\Ergopti\vendor\`, the command line shows `-File`, no `-EncodedCommand`.
+      `%LOCALAPPDATA%\Ergoptia\vendor\`, the command line shows `-File`, no `-EncodedCommand`.
 - [ ] <!-- field-point: github_api_blocked --> api.github.com blocked: the update check's Atom fallback reports the version.
 - [ ] <!-- field-point: exe_details --> Exe details (2026-11-24): right-click a CI-built `ErgoptiPlus.exe` > Properties > Details: « Copyright »
       reads « Copyright © 2024–<year of the build> Adrien MOYAUX. MIT License. » with the © and the dash intact,

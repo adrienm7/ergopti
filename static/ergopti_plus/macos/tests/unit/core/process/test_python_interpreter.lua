@@ -11,6 +11,8 @@
 --- chosen, and with only Intel ones it returns nil and a named state.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local CPU = { x86_64 = 0x01000007, arm64 = 0x0100000C }
@@ -169,7 +171,7 @@ helpers.describe("hardening-h-python-resolver", function()
 	end)
 
 	helpers.it("inspects a venv interpreter through its link: an Intel base is not native", function()
-		local venv_python = "/Users/u/Library/Application Support/Ergopti/mlx-venv/bin/python"
+		local venv_python = "/Users/u/Library/Application Support/" .. APP_FOLDER .. "/mlx-venv/bin/python"
 		local resolver = load({ [venv_python] = macho({ "x86_64" }) })
 		local ok, detail = resolver.inspect(venv_python)
 		helpers.assert_true(not ok)

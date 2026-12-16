@@ -189,7 +189,15 @@ end
 -- configuration folder elsewhere; they move once, here: after the instance
 -- admission, so a refused process leaves every folder as it found it, and
 -- before the breadcrumb, the logs and config_paths read them.
-require("core.fs.adapters.legacy_folder_migration").run(Logger)
+-- A refused move stops the boot with a message in the user's language: the
+-- driver must never start on the new, empty folders (fail fast, 2026-12-16).
+do
+	local LegacyFolderMigration = require("core.fs.adapters.legacy_folder_migration")
+	if LegacyFolderMigration.stop_on_failure(LegacyFolderMigration.run(Logger)) then
+		Logger.error("init", "Boot stopped: a legacy folder could not be moved; the next start retries.")
+		return
+	end
+end
 local TimerScheduler     = require("core.events.timer_scheduler")
 if Storage.migrate_legacy_namespace() ~= true then
 	Logger.error("init", "Legacy settings namespace migration did not commit; only namespaced values will be used.")
@@ -445,7 +453,7 @@ Boot.mark("Path: config dir + paths.toml (config_paths.init)")
 Boot.stage("Path: log file open (retention purge deferred)")
 
 -- Re-point the logger to the logs folder (LogsDirPath, or
--- ~/Library/Logs/Ergopti/) now that paths.toml is read. Earlier boot lines
+-- ~/Library/Logs/<app folder>/) now that paths.toml is read. Earlier boot lines
 -- went to the fallback file in the default folder.
 -- (The old-log retention purge is scheduled off the boot path inside this call.)
 do

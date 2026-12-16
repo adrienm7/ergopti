@@ -167,7 +167,7 @@ ScreenVisionStop() {
 	ScreenVisionOwner.handle := 0
 	ScreenVisionOwner.ready := 0
 	; The queue holds every capture of the session; without this it stayed on disk
-	; for good (issue #112: 16 GB under %LOCALAPPDATA%\Ergopti). The worker may
+	; for good (issue #112: 16 GB under %LOCALAPPDATA%\<app folder>). The worker may
 	; still hold a file for a moment, so a refusal is not fatal: the next start
 	; sweeps the folder of every process that is gone.
 	if Queue != ""

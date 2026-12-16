@@ -41,6 +41,9 @@
 const fs = require('fs');
 const path = require('path');
 const { runPage } = require('./support/changelog-page-dom.cjs');
+// The application's folder names (manifest/products.json via app_dirs).
+const { folderName } = require('./lib/app-dirs.cjs');
+const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -236,12 +239,12 @@ function checkProgressFailureAndRetry() {
 		tag: 'v1.4.1-dev.139',
 		phase: 'failed',
 		reason_key: 'changelog_window.install_error_no_asset',
-		backup_path: '~/.config/ergopti/backups/pre-install-x'
+		backup_path: `~/.config/${XDG_FOLDER}/backups/pre-install-x`
 	});
 	const text = page.el('install-text').textContent;
 	expect(
 		text.includes(fill('changelog_window.install_error_no_asset', { tag: 'v1.4.1-dev.139' })) &&
-			text.includes('~/.config/ergopti/backups/pre-install-x'),
+			text.includes(`~/.config/${XDG_FOLDER}/backups/pre-install-x`),
 		`a refusal must name its reason and the backup it kept (got ${text})`
 	);
 	expect(page.el('install-panel').className === 'failed', 'the failure is styled as one');

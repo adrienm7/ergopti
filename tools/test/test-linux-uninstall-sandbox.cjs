@@ -287,7 +287,8 @@ try {
 	assert.ok(fs.existsSync(wrapper), 'empty receipt refusal preserves the launcher');
 	fs.writeFileSync(ownershipPath, validOwnership);
 	if (process.platform === 'linux') {
-		const lockDir = path.join(home, '.cache/ergopti');
+		// The session lock folder is the application's XDG folder name.
+		const lockDir = path.join(home, '.cache', require('../lib/products.cjs').name('app', 'folder'));
 		fs.mkdirSync(lockDir, { recursive: true });
 		const lockedRemoval = spawnSync(
 			pythonExecutable(),

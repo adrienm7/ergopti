@@ -12,6 +12,8 @@
 --- fails here rather than reading 0 on the Mac.
 --- ==============================================================================
 
+-- The application folder names, from the generated app_dirs table.
+local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local Report = require("diagnostics.engine.field_check.report")
 local Telemetry = require("diagnostics.engine.field_check.raw_telemetry")
@@ -36,7 +38,7 @@ local function run(database, code, output)
 	return steps_of(report), call
 end
 
-local DATABASE = { path = "/Users/x/Library/Caches/Ergopti/metrics/dev/db.sqlite", present = true }
+local DATABASE = { path = "/Users/x/Library/Caches/" .. APP_FOLDER .. "/metrics/dev/db.sqlite", present = true }
 
 --- Reads a whole file.
 local function read(path)
