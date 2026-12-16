@@ -285,8 +285,10 @@ function main() {
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
 	if (opts.platform) runPlatformGates(scratch, opts.platform);
 	if (opts.emit) {
-		// The moved and regenerated tree, for the Windows and macOS gates.
-		run(scratch, 'git', ['add', '-A']);
+		// The moved and regenerated tree, for the Windows and macOS gates. The
+		// packages link is a symlink, which the ignore rule node_modules/ (a
+		// folder pattern) does not match, so it is left out by name.
+		run(scratch, 'git', ['add', '-A', '--', '.', ':(exclude)node_modules']);
 		run(scratch, 'git', [...ident, 'commit', '-q', '-m', 'drill moved']);
 		run(scratch, 'git', ['archive', '--format=tar', '-o', opts.emit, 'HEAD']);
 	}
