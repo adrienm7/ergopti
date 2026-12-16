@@ -518,7 +518,7 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 		const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-registry-pack-'));
 		const source = path.join(fixture, 'repo', ...registry.folder.split('/'));
 		// The build reads the registry's manifest path from the generated paths.env.
-		const pathsEnv = path.join('tools', 'lib', '_generated', 'paths.env');
+		const pathsEnv = require('../lib/repo-paths.cjs').rel('tools.lib', '_generated', 'paths.env');
 		fs.mkdirSync(path.join(fixture, 'repo', path.dirname(pathsEnv)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, pathsEnv), path.join(fixture, 'repo', pathsEnv));
 		fs.mkdirSync(path.join(source, 'ergol'), { recursive: true });

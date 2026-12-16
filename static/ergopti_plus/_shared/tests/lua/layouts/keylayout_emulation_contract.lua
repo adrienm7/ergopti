@@ -32,8 +32,8 @@ function M.register(helpers, shared)
 	local registry = Json.decode_lossless(read_all(shared("layouts/data/keycodes/physical_keys.json")))
 	-- The registry folder sits at its manifest path below the checkout root,
 	-- three levels above the shared tree.
-	local registry = "../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
-	local index = Json.decode(read_all(shared(registry .. "index.json")))
+	local registry_dir = "../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+	local index = Json.decode(read_all(shared(registry_dir .. "index.json")))
 	local rows = Emulation.row_map(registry, Json.is_null)
 	local by_scan = {}
 	for code, key in pairs(registry.keys) do
@@ -52,7 +52,7 @@ function M.register(helpers, shared)
 		if models[id] then return models[id] end
 		for _, entry in ipairs(index.layouts) do
 			if entry.id == id then
-				models[id] = Emulation.load(read_all(shared(registry .. entry.file)),
+				models[id] = Emulation.load(read_all(shared(registry_dir .. entry.file)),
 					keycodes, entry.keycode_convention)
 				return models[id]
 			end

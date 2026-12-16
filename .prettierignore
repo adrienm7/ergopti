@@ -62,6 +62,7 @@ static/ergopti_plus/_shared/shortcuts/data/actions/README.md
 src/shared/layouts/registry/index.json
 # Its remote-contract mirror (tools/build/build-remote-mirrors.cjs), byte for byte.
 static/layouts/registry/index.json
+static/layouts/registry/README.md
 static/layouts/visualisation/bepo.json
 static/layouts/visualisation/ergopti_v2.2.json
 
