@@ -188,11 +188,13 @@ function main() {
 	fs.mkdirSync(scratch, { recursive: true });
 	if (fs.readdirSync(scratch).length) throw new Error(`${scratch} is not empty.`);
 	const root = repoPaths.REPO_ROOT;
-	// git archive writes exactly the tracked tree of HEAD.
-	const archive = path.join(os.tmpdir(), `rename-drill-${process.pid}.tar`);
-	run(root, 'git', ['archive', '--format=tar', '-o', archive, 'HEAD']);
-	run(scratch, 'tar', ['-xf', archive]);
-	fs.rmSync(archive);
+	// git archive writes exactly the tracked tree of HEAD. tar reads it by a
+	// bare name from the scratch folder: GNU tar, first on PATH under Git for
+	// Windows, takes the "C:" of an absolute Windows path for a remote host.
+	const archiveName = `rename-drill-${process.pid}.tar`;
+	run(root, 'git', ['archive', '--format=tar', '-o', path.join(scratch, archiveName), 'HEAD']);
+	run(scratch, 'tar', ['-xf', archiveName]);
+	fs.rmSync(path.join(scratch, archiveName));
 	const ident = [
 		'-c',
 		'user.name=Rename drill',
