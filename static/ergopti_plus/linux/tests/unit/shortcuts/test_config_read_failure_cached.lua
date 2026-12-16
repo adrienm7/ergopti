@@ -24,7 +24,10 @@ local PRESSES = 20
 --- @param module_name string
 --- @param run function Receives (module, counter).
 local function unreadable(module_name, run)
-	local names = { "settings.engine.paths", "gestures.engine.manager", module_name }
+	-- The failure owner is loaded fresh too: it binds the logger shim when it
+	-- loads, and an earlier test that swaps the shim leaves a kept copy logging
+	-- to a table this test does not watch (the recovery then reads as unlogged).
+	local names = { "settings.engine.paths", "gestures.engine.manager", "shortcuts.engine.config_load", module_name }
 	local restore = helpers.keep_loaded(names)
 	local Writer = require("core.text.engine.toml_codec.writer")
 	local original = Writer.read_classified
@@ -50,6 +53,7 @@ local function unreadable(module_name, run)
 		is_assignable = function(id) return id == "screen_capture" end,
 		execute_action = function() end,
 	}
+	package.loaded["shortcuts.engine.config_load"] = nil
 	package.loaded[module_name] = nil
 	local ok, failure = pcall(function() run(require(module_name), counter) end)
 	Writer.read_classified = original
