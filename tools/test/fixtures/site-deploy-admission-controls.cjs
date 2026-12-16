@@ -687,7 +687,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		for (const target of ['main', 'dev']) {
 			const sourceRoot = path.join(temporary, target, 'source'),
 				siteDirectory = path.join(temporary, target, 'site');
-			fs.mkdirSync(path.join(sourceRoot, 'static'), { recursive: true });
+			fs.mkdirSync(path.join(sourceRoot, 'src/site/static'), { recursive: true });
 			fs.mkdirSync(siteDirectory, { recursive: true });
 			fs.writeFileSync(path.join(sourceRoot, 'package-lock.json'), '{}\n');
 			const cname = Buffer.from('fixture.example\n');

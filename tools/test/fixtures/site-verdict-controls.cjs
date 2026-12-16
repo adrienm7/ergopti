@@ -21,7 +21,7 @@ function setup(artifact, { event = 'push', source = 'a'.repeat(40) } = {}) {
 	const parent = fs.realpathSync(os.tmpdir());
 	const root = fs.mkdtempSync(path.join(parent, 'ergopti-site-verdict-'));
 	const files = { sourceRoot: path.join(root, 'source'), bundleRoot: path.join(root, 'proofs') };
-	fs.mkdirSync(path.join(files.sourceRoot, 'static'), { recursive: true });
+	fs.mkdirSync(path.join(files.sourceRoot, 'src/site/static'), { recursive: true });
 	fs.mkdirSync(files.bundleRoot);
 	const lock = Buffer.from('{"fixture":true}\n'),
 		cname = Buffer.from('fixture.invalid\n');
