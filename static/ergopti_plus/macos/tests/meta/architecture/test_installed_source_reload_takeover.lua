@@ -55,7 +55,10 @@ helpers.describe("installed source module: owner takeover across reloads", funct
 		local acquire = body(native_source(), "int acquire(lua_State *state)")
 		helpers.assert_true(acquire:find("active_owner.generation == generation", 1, true) ~= nil)
 		helpers.assert_true(acquire:find("[active_owner reclaim]", 1, true) ~= nil)
-		helpers.assert_true(acquire:find('refuse(state, "identity")', 1, true) ~= nil)
+		helpers.assert_true(acquire:find('lua_pushstring(state, "identity");', 1, true) ~= nil)
+		-- Field report 2026-12-16: the identity refusal names the proof that failed, as a third value.
+		helpers.assert_true(acquire:find("acquireRefusing:&check", 1, true) ~= nil)
+		helpers.assert_true(acquire:find("lua_pushstring(state, check);", 1, true) ~= nil)
 		helpers.assert_true(acquire:find("lua_pushnil(state); return 1;", 1, true) == nil,
 			"every refusal names its reason")
 	end)

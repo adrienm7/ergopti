@@ -124,7 +124,7 @@ bool nonblocking(int descriptor) {
 @property(nonatomic) BOOL orphaned;
 @property(nonatomic) uint64_t orphanedAt;
 @property(nonatomic) BOOL killSent;
-+ (instancetype)acquire;
++ (instancetype)acquireRefusing:(const char **)refusal;
 - (BOOL)current;
 - (BOOL)streamCurrent;
 - (BOOL)start;
@@ -138,29 +138,33 @@ bool nonblocking(int descriptor) {
 @end
 
 @implementation ErgoptiInstalledSourceOwner
-+ (instancetype)acquire {
-  if (getuid() == 0 || getuid() != geteuid()) return nil;
++ (instancetype)acquireRefusing:(const char **)refusal {
+  // Each refusal names the proof that failed (field reports 2026-12-14 and 2026-12-16: « identity » alone could
+  // not tell a stale runtime, which the reinstall replaces, from an app bundle whose seal broke, which it never does).
+  const auto refuse_with = [refusal](const char *check) -> ErgoptiInstalledSourceOwner * { *refusal = check; return nil; };
+  if (getuid() == 0 || getuid() != geteuid()) return refuse_with("principal");
   auto publisher = ergoptiplus::installed_publisher::owner::acquire();
-  if (!publisher) return nil;
+  if (!publisher) return refuse_with("runtime");
   NSBundle *embedded = [NSBundle mainBundle];
-  if (![embedded.bundleIdentifier isEqualToString:@"fr.ergopti.ergoptia.hammerspoon"]) return nil;
+  if (![embedded.bundleIdentifier isEqualToString:@"fr.ergopti.ergoptia.hammerspoon"]) return refuse_with("embedded_identifier");
   NSString *suffix = @"/Contents/Frameworks/Hammerspoon.app";
   NSString *embeddedPath = embedded.bundlePath;
-  if (![embeddedPath hasSuffix:suffix]) return nil;
+  if (![embeddedPath hasSuffix:suffix]) return refuse_with("embedded_path");
   NSString *outerPath = [embeddedPath substringToIndex:embeddedPath.length - suffix.length];
   NSBundle *outer = [NSBundle bundleWithPath:outerPath];
-  if (![outer.bundleIdentifier isEqualToString:app_identifier]) return nil;
+  if (![outer.bundleIdentifier isEqualToString:app_identifier]) return refuse_with("app_identifier");
   Dl_info moduleInformation{};
-  if (dladdr((const void *)&luaopen_ergopti_installed_source_native, &moduleInformation) == 0 || !moduleInformation.dli_fname) return nil;
+  if (dladdr((const void *)&luaopen_ergopti_installed_source_native, &moduleInformation) == 0 || !moduleInformation.dli_fname) return refuse_with("module_path");
   NSString *module = [NSString stringWithUTF8String:moduleInformation.dli_fname];
   NSString *expectedModule = [outerPath stringByAppendingPathComponent:@"Contents/Resources/static/ergopti_plus/macos/adapters/native/installed_physical_source.so"];
-  if (![module isEqualToString:expectedModule]) return nil;
+  if (![module isEqualToString:expectedModule]) return refuse_with("module_path");
   const auto& approved = publisher->observed_leaf();
   NSData *leaf = [NSData dataWithBytes:approved.data() length:approved.size()];
-  if (!leaf || ![path_leaf(outerPath, app_identifier) isEqualToData:leaf]
-      || ![path_leaf(embeddedPath, embedded.bundleIdentifier) isEqualToData:leaf]
-      || ![path_leaf(module, module_identifier) isEqualToData:leaf]
-      || ![live_leaf(getpid(), embedded.bundleIdentifier, embedded.executablePath) isEqualToData:leaf]) return nil;
+  if (!leaf) return refuse_with("runtime");
+  if (![path_leaf(outerPath, app_identifier) isEqualToData:leaf]) return refuse_with("app_signature");
+  if (![path_leaf(embeddedPath, embedded.bundleIdentifier) isEqualToData:leaf]) return refuse_with("embedded_signature");
+  if (![path_leaf(module, module_identifier) isEqualToData:leaf]) return refuse_with("module_signature");
+  if (![live_leaf(getpid(), embedded.bundleIdentifier, embedded.executablePath) isEqualToData:leaf]) return refuse_with("process_signature");
   ErgoptiInstalledSourceOwner *owner = [[self alloc] init];
   owner.image = -1;
   owner->_publisher = std::move(publisher);
@@ -169,7 +173,8 @@ bool nonblocking(int descriptor) {
   owner.module = module; owner.leaf = leaf;
   owner.image = open(owner.launcher.fileSystemRepresentation, O_RDONLY | O_NOFOLLOW_ANY | O_CLOEXEC | O_NONBLOCK);
   if (owner.image < 0 || fstat(owner.image, &owner->_imageIdentity) != 0
-      || !S_ISREG(owner->_imageIdentity.st_mode) || owner->_imageIdentity.st_nlink != 1 || ![owner current]) return nil;
+      || !S_ISREG(owner->_imageIdentity.st_mode) || owner->_imageIdentity.st_nlink != 1) return refuse_with("launcher_image");
+  if (![owner current]) return refuse_with("changed");
   return owner;
 }
 
@@ -381,7 +386,8 @@ lua_Integer vm_generation(lua_State *state) {
 // A refusal is nil plus a stable reason: `held` (this VM already holds the
 // owner), `retiring` (the capture child of an earlier VM has not ended yet),
 // `reclaim_refused` (closing what an earlier VM left was refused), `identity`
-// (the signed bundle, runtime or running process failed its proof) or
+// (the signed bundle, runtime or running process failed its proof; a third
+// value names the proof, from ErgoptiInstalledSourceOwner acquireRefusing:) or
 // `allocation` (the Lua handle could not be made).
 int refuse(lua_State *state, const char *reason) {
   lua_pushnil(state);
@@ -403,8 +409,14 @@ int acquire(lua_State *state) {
   active_owner = nil;
   ErgoptiInstalledSourceOwner *owner = nil;
   try {
-    owner = [ErgoptiInstalledSourceOwner acquire];
-    if (!owner) return refuse(state, "identity");
+    const char *check = "unnamed";
+    owner = [ErgoptiInstalledSourceOwner acquireRefusing:&check];
+    if (!owner) {
+      lua_pushnil(state);
+      lua_pushstring(state, "identity");
+      lua_pushstring(state, check);
+      return 3;
+    }
     owner.generation = generation;
     // Retain native custody before allocation can refuse the public registry entry.
     active_owner = owner;

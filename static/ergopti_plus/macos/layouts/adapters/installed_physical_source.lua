@@ -422,11 +422,15 @@ function M.new(dependencies)
 		if owner then return owner end
 		local value, reason = resolution()
 		if not value then return nil, reason, false, nil end
-		local candidate, code = value.native.acquire()
+		local candidate, code, check = value.native.acquire()
 		if candidate == nil then
 			local text = M.ACQUIRE_REASONS[code]
 			if text == nil then
 				text = code == nil and M.ACQUIRE_REFUSED or (M.ACQUIRE_REFUSED .. " (" .. tostring(code) .. ")")
+			elseif code == "identity" and type(check) == "string" and check:match("^[%l_]+$") then
+				-- The module names the proof that failed (field report 2026-12-16), so the log tells a stale
+				-- runtime (`runtime`) apart from an app bundle whose seal broke (`app_signature` and the like).
+				text = text .. " (failed proof: " .. check .. ")"
 			end
 			return nil, text, code == "retiring", code
 		end

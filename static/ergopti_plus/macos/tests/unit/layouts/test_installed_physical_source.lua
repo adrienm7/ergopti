@@ -81,7 +81,7 @@ local function new_world()
 	world.owner = owner
 	world.native = { acquire = function()
 		world.acquisitions = world.acquisitions + 1
-		if world.refuse_acquire then return nil, world.refuse_code end
+		if world.refuse_acquire then return nil, world.refuse_code, world.refuse_check end
 		return owner
 	end }
 	return world
@@ -248,6 +248,14 @@ helpers.describe("installed source port: the closed task set", function()
 			helpers.assert_eq(why, Source.ACQUIRE_REASONS[code])
 			helpers.assert_eq(transient, false, code .. " is not retried")
 		end
+		-- Field report 2026-12-16: « identity » alone could not tell a stale runtime from a broken app seal.
+		world.refuse_code, world.refuse_check = "identity", "app_signature"
+		held, why, transient = port.acquire()
+		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity .. " (failed proof: app_signature)")
+		world.refuse_check = "not a token"
+		held, why = port.acquire()
+		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity)
+		world.refuse_check = nil
 		world.refuse_code = "unknown"
 		held, why, transient = port.acquire()
 		helpers.assert_eq(why, Source.ACQUIRE_REFUSED .. " (unknown)")
