@@ -95,6 +95,8 @@
 			"static/ergopti_plus/linux/install/ergopti-hotstrings",
 			"static/ergopti_plus/linux/install/launch.sh",
 			"static/ergopti_plus/linux/uninstall.sh",
+			"static/ergopti_plus/linux/install.sh",
+			"static/ergopti_plus/linux/tests/fixtures/reload_cli_*.sh",
 			"static/ergopti_plus/windows/Ergoptia.ahk",
 			"tools/control/request_driver_reload.sh",
 			"tools/diagnostics/macos_tis_register_probe.swift",

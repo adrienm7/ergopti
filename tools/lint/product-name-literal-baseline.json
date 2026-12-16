@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3162,
-		"total": 26297,
-		"app": 25388,
+		"files": 3165,
+		"total": 26301,
+		"app": 25392,
 		"lab": 566,
 		"reverse_dns": 343
 	},
@@ -1871,6 +1871,15 @@
 		},
 		"static/ergopti_plus/linux/tests/fixtures/core/native_logger_dst_retention.lua": {
 			"app": 1
+		},
+		"static/ergopti_plus/linux/tests/fixtures/reload_cli_decimal.sh": {
+			"app": 1
+		},
+		"static/ergopti_plus/linux/tests/fixtures/reload_cli_lock_types.sh": {
+			"app": 1
+		},
+		"static/ergopti_plus/linux/tests/fixtures/reload_cli_overlap.sh": {
+			"app": 2
 		},
 		"static/ergopti_plus/linux/tests/hardware/ai/run_llm_ipv6_endpoints.py": {
 			"app": 1

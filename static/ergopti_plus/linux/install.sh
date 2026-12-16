@@ -202,7 +202,7 @@ LIB_DIR="${PREFIX}/lib/ergopti"
 BIN_DIR="${PREFIX}/bin"
 source "${SRC_DRIVER}/install/config_home.sh"
 ergopti_resolve_config_home CONFIG_ROOT
-CONFIG_DIR="${CONFIG_ROOT}/ergopti/hotstrings"
+CONFIG_DIR="${CONFIG_ROOT}/ergoptia/hotstrings"
 SYSTEMD_DIR="${CONFIG_ROOT}/systemd/user"
 
 # The installed tree and launcher must stay under the physical prefix that the
