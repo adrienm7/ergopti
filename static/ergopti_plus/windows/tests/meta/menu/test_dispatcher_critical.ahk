@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: MenuDispatcher Critical-Section Guard Meta Test
 ; DESCRIPTION:
-; Static source guard for the "Critical held across callback starves keyboard
+; Regression guard for the "Critical held across callback starves keyboard
 ; hook" finding (bypass-dispatch-critical-starves-keyboard-hook).
 ;
 ; menu/engine/dispatcher.ahk _DispatchIfMissed() previously opened Critical
@@ -16,7 +16,7 @@
 ;
 ; The fix: Critical "Off" is released immediately after the atomic state check
 ; (gate / LastFire stamp) and before Callback.Call(). These tests assert the
-; old naked Critical (without Off) no longer spans the callback call site.
+; command runs with Critical off: they drive the bypass on a real menu row.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -26,13 +26,36 @@
 
 ; ===================================================
 ; ===================================================
-; ======= 1/ Source scan helpers ====================
+; ======= 1/ Bypass fixture =========================
 ; ===================================================
 ; ===================================================
 
-_MDC_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
+; A row whose command takes the three menu-callback parameters exactly: a
+; bypass that passed fewer would raise instead of running it.
+_MDC_BypassedCommand(State, ItemName, ItemPos, MenuObj) {
+	State.Runs += 1
+	State.Critical := A_IsCritical
+	State.Arity := [ItemName, ItemPos, MenuObj].Length
 }
+
+; Registers that row and runs the bypass the dispatcher fires when
+; AutoHotkey's own delivery of a click is late.
+_MDC_RunBypass(State) {
+	global _MenuDispatchTokens, _MenuDispatchClickSequences, _MenuDispatchLastFire, _MenuDispatcherEpoch
+	RowMenu := Menu()
+	try {
+		AssertEqual(1, RegisterMenuItem(RowMenu, "bypass", _MDC_BypassedCommand.Bind(State)), "a plain command row")
+		ItemId := _MenuItemIdAtPosition(RowMenu, 0)
+		_MenuDispatchClickSequences[ItemId] := 1
+		LastFire := _MenuDispatchLastFire.Has(ItemId) ? _MenuDispatchLastFire[ItemId] : 0
+		_DispatchIfMissed(ItemId, LastFire, _MenuDispatcherEpoch, _MenuDispatchTokens[ItemId], 1)
+	} finally {
+		RowMenu.Delete()
+		MenuDispatcher_PruneMenu(RowMenu)
+	}
+}
+
+
 
 
 ; ===================================================
@@ -41,32 +64,15 @@ _MDC_ReadSource(FileName) {
 ; ===================================================
 ; ===================================================
 
+; The command observes the thread's Critical state while it runs: the bypass
+; releases it before the command, so the hook thread is never starved.
 _MDC_CriticalReleasedBeforeCallback() {
-	Src := _MDC_ReadSource("dispatcher.ahk")
-	Seg := _DriverFuncBody("_DispatchIfMissed")
-	Assert(Seg != "", "_DispatchIfMissed must exist in menu_dispatcher.ahk")
-	; Verify Critical Off appears in the function body (released before Call).
-	; Use single-quoted string so the linter does not flag escaped double quotes.
-	Assert(InStr(Seg, 'Critical "Off"') > 0,
-		"_DispatchIfMissed must release Critical before Callback.Call() to prevent keyboard-hook starvation")
+	State := { Runs: 0, Critical: -1, Arity: 0 }
+	PreviousCritical := Critical("Off")
+	try _MDC_RunBypass(State)
+	finally Critical(PreviousCritical)
+	AssertEqual(1, State.Runs, "the bypass runs the late click once")
+	AssertEqual(0, State.Critical, "_DispatchIfMissed must release Critical before the command runs")
+	AssertEqual(0, A_IsCritical, "the bypass leaves no Critical behind")
 }
 Test("menu_dispatcher: _DispatchIfMissed releases Critical before Callback.Call()", _MDC_CriticalReleasedBeforeCallback)
-
-_MDC_CriticalOffBeforeCallbackCall() {
-	Seg := _DriverFuncBody("_DispatchIfMissed")
-	Assert(Seg != "", "_DispatchIfMissed declaration must exist")
-	; The callback reference is extracted and its dispatch timestamp committed
-	; while Critical is on. The release associated with that commit, not an
-	; earlier stale-retry return, must occur before the real callback invocation.
-	CommitPos := InStr(Seg, "_MenuDispatchLastFire[ItemId] := A_TickCount")
-	; The invocation is MenuCommandRun, which runs the command now or once a
-	; configuration write has ended, and never raises Critical itself.
-	CallPos := InStr(Seg, "MenuCommandRun(Callback,")
-	OffPos := InStr(Seg, 'Critical "Off"', , CommitPos)
-	Assert(CommitPos > 0 and OffPos > CommitPos and CallPos > OffPos,
-		"Critical Off must precede the callback invocation in _DispatchIfMissed so the hook thread is never starved")
-	Assert(!InStr(Seg, "Callback.Call("), "_DispatchIfMissed must not call the command around MenuCommandRun")
-	Run := _DriverFuncBody("MenuCommandRun")
-	Assert(!InStr(Run, "Critical"), "MenuCommandRun must not hold Critical across a menu command")
-}
-Test("menu_dispatcher: Critical Off appears before Callback.Call() in source order", _MDC_CriticalOffBeforeCallbackCall)
