@@ -112,6 +112,8 @@ function reset() {
 	for (const owner of [
 		'tools/lib/menu-source.cjs',
 		'tools/lib/paths.cjs',
+		// The tool escapes literals through the shared helper (text-escape).
+		'tools/lib/text-escape.cjs',
 		...MANIFEST_DEPENDENCIES,
 		'docs/design/structure-plan/move-map.tsv'
 	])
