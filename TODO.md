@@ -706,10 +706,16 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       the rename has landed (reseal in the same commit). M7: remove the empty `site_static` folder.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
-      Done when every root in `manifest/paths.json` `movable` is in it (the path baseline at zero outside
-      `literal_holders`), then add a nightly Windows job (AutoHotkey fast subset, PowerShell build scripts) and a
-      nightly macOS job (Lua runner, `swift build` of the native helpers), also triggered by changes to `manifest/`
-      or `tools/maintainer/`.
+      Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
+      `site_img` and `corpus` joined `benchmarks`, `site_documents` and `site_demo` (a served root moves inside the
+      folder that serves it, and the corpus URLs come from the public map); `.github/workflows/rename-drill.yml`
+      moves on Linux nightly and on `dev` pushes that touch `manifest/`, `tools/maintainer/` or the drill, then
+      runs the Windows gates (PowerShell native builds, AutoHotkey load gate and meta group) and the macOS gates
+      (Lua meta group, launcher `swift build`) in the moved tree. Left: `ergopti` (68 literals: the release
+      actions, `pyproject.toml`, the XKB Python tests that climb out of the root, `install.sh`), `layouts` (~185:
+      `layout_library.json`, the codegens and tests), `site` (~444, 305 of them in
+      `site-semantic-html-allowlist.json`) and the app root (~5,070); `--list` gives the current counts. Runtime
+      lookups relative to a base folder (the macOS `base_dir .. "../../img/logo/"`) are invisible to the counter.
 - [ ] **[RELEASE] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own
       source; item 31's lane runs once its runtime build is green; item 40, the eight Karabiner
       default/recommended/switch variants, runs on a Developer ID signed build (the ad hoc signed receipt passed in
