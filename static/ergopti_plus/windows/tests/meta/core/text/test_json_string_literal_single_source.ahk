@@ -29,20 +29,32 @@ _JSLSS_EveryWebViewHelperDelegates() {
 	; means the discovery broke.
 	Assert(Names.Count >= 11,
 		"the discovery must find every JsStr/JSStr helper, including generic and Ollama variants")
+	; Several WebView helpers live in modules the headless runner does not load,
+	; so their delegation is read from source.
 	for Name, _ in Names {
 		Body := _DriverFuncBody(Name)
 		Assert(InStr(Body, "JsonStringLiteral(") > 0,
 			Name . " must delegate to the complete shared JSON string encoder")
 	}
-
+	; The payload serializers are called with every C0 control but NUL and the
+	; JavaScript line separators: only the complete shared encoder round-trips them.
+	Text := _JSLSS_EveryControl()
 	for Name in ["_LLMRemoteJsonEscape", "_LLM_MenuApiJsonEscape", "KLR__JsonEscape"] {
-		Body := _DriverFuncBody(Name)
-		Assert(Body != "" && InStr(Body, "JsonStringContents(") > 0,
-			Name . " must delegate to the shared unquoted JSON-string encoder")
+		Encode := %Name%
+		AssertEqual(Text, JsonParse('"' . Encode(Text) . '"'),
+			Name . " must escape every control through the shared unquoted JSON-string encoder")
 	}
-	Body := _DriverFuncBody("KL_JsonEncodeString")
-	Assert(Body != "" && InStr(Body, "JsonStringLiteral(") > 0,
-		"KL_JsonEncodeString must delegate to the shared quoted JSON-string encoder")
+	AssertEqual(Text, JsonParse(KL_JsonEncodeString(Text)),
+		"KL_JsonEncodeString must escape every control through the shared quoted JSON-string encoder")
+}
+
+; AutoHotkey strings cannot retain an embedded NUL: every other C0 character
+; plus the JavaScript-only line separators.
+_JSLSS_EveryControl() {
+	Text := "prefix"
+	Loop 31
+		Text .= Chr(A_Index)
+	return Text . Chr(0x2028) . Chr(0x2029) . '"\suffix'
 }
 Test("JSON strings: every WebView and payload serializer uses one complete encoder (json-string-literal-single-source)",
 	_JSLSS_EveryWebViewHelperDelegates)
