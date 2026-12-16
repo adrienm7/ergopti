@@ -29,8 +29,8 @@
 ; The doubling is a FALLBACK. It must never win a buffer where a registered
 ; expansion is previewable — that is the invariant this file exists to hold.
 ;
-; SCOPE: behavioural against the real matcher, plus the structural invariant
-; that no second boundary definition can reappear.
+; SCOPE: behavioural against the real matcher, including the class-wide
+; invariant that both branches of the gate answer from one boundary set.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -157,12 +157,20 @@ _PME_QuotesBoundNotTerminate() {
 ; directions on purpose; reading two different sets is what made a single
 ; character satisfy both at once.
 _PME_GateReadsOneSetInBothBranches() {
-	Body := _DriverFuncBody("_HSE_WordBoundaryAllows")
-	Assert(Body != "", "_HSE_WordBoundaryAllows() must exist")
-	Assert(InStr(Body, "HSE_WORD_TERMINATORS") == 0,
-		"the word-boundary gate must not read the TERMINATOR set — that narrower set is what refused expansions the preview had already offered")
-	Assert(InStr(Body, "Boundaries") > 0,
-		"both branches must resolve the boundary set once and share it")
+	Boundaries := _HSE_WordBoundarySet()
+	Assert(Boundaries != "", "the boundary set must not be empty, or the loop below proves nothing")
+	Repeat := { InWord: true, IsRepeat: true, Length: 2 }
+	Expansion := { InWord: false, Length: 2 }
+	Checked := 0
+	for Before in StrSplit(Boundaries . "ab") {
+		Buffer := Before . "c" . Chr(0x2605)
+		RepeatAllowed := _HSE_WordBoundaryAllows(Buffer, Repeat)
+		ExpansionAllowed := _HSE_WordBoundaryAllows(Buffer, Expansion)
+		Assert(RepeatAllowed != ExpansionAllowed,
+			"after « " . Before . " » exactly one of the repeat and the expansion may pass the gate — both passing is a set read in one branch and not the other")
+		Checked += 1
+	}
+	Assert(Checked > 2, "the loop must reach the boundary characters")
 }
 
 
