@@ -266,6 +266,9 @@ function assertManagedWindowsRuntimeContract() {
 						if (name === 'fs') return filesystem;
 						if (name === 'path') return path;
 						if (name === 'smol-toml') return toml;
+						// The generator names the runtime folders from the product manifest,
+						// read only, never written.
+						if (name === '../lib/products.cjs') return require('../lib/products.cjs');
 						throw new Error(`Unowned generator dependency ${name}.`);
 					},
 					console: {

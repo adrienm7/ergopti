@@ -235,7 +235,14 @@ for (const message of judge(manifest, paths, true)) check(false, message);
 // 2b. The runtime pin follows the packager's naming: one version names the
 // file and the release tag the driver downloads it from.
 const publisher = fs.readFileSync(PUBLISHER, 'utf8');
-const prefix = /^FILE_PREFIX = "([^"]+)"$/m.exec(publisher);
+// The prefix starts with the application's file stem, read by the publisher
+// from the product manifest (_PRODUCTS["app.file_stem"]); it is resolved the
+// same way here instead of being typed.
+const prefixSource = /^FILE_PREFIX = _PRODUCTS\["app\.file_stem"\] \+ "([^"]+)"$/m.exec(publisher);
+const prefix = prefixSource && [
+	prefixSource[0],
+	require('../lib/products.cjs').name('app', 'file_stem') + prefixSource[1]
+];
 const suffix = /^FILE_SUFFIX = "([^"]+)"$/m.exec(publisher);
 const tagPrefix = /^RELEASE_TAG_PREFIX = "([^"]+)"$/m.exec(publisher);
 check(

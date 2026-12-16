@@ -23,6 +23,19 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
+const GUARDIAN_LABEL = JSON.parse(
+	fs.readFileSync(
+		require('../lib/repo-paths.cjs').abs(
+			'ergoptia.shared',
+			'core',
+			'text',
+			'data',
+			'identifiers.json'
+		),
+		'utf8'
+	)
+).service_labels.macos_remap_guardian;
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-macos-dev-app.sh';
@@ -192,7 +205,12 @@ try {
 		assert.equal(result.status, 0, result.stderr);
 		const log = calls(paths);
 		assert.match(log, /^osascript -e tell application id "fr\.ergopti\.ergoptia" to quit$/m);
-		assert.match(log, /^launchctl bootout gui\/\d+\/fr\.ergopti\.remap-guardian$/m);
+		// The guardian's label comes from its single source, not a typed copy:
+		// the runtime rename moved it under the application's identifier.
+		assert.match(
+			log,
+			new RegExp(`^launchctl bootout gui/\\d+/${escapeRegExp(GUARDIAN_LABEL)}$`, 'm')
+		);
 		assert(log.indexOf('launchctl bootout') < log.indexOf('build '), 'stop before building');
 		assert.match(result.stdout, /No Ergoptia process is left/);
 	});
