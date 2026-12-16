@@ -120,174 +120,22 @@ benchmarks) on the site and inside the app, and Ergopti+ itself (menus, windows,
 Windows, macOS and Linux. Target WCAG 2.2 level AAA everywhere (maintainer, 2026-11-23: the latest WCAG, AAA on the
 site, Ergopti+ and every app window); every new page or window is held to it from now on.
 
-- [ ] **[CODE] AAA findings down to zero (maintainer, 2026-11-23).** axe-core's AAA rules (`wcag2aaa`,
-      `wcag21aaa`, `wcag22aaa`, one list in `tools/test/lib/wcag-tags.cjs`) run in the site, Studio and app-window
-      gates: any new finding fails CI. `color-contrast-enhanced` is at zero in both baselines since 2026-11-24
-      (thirteenth pass of the [audit](docs/audits/accessibility/README.md)), the 44 px targets of 2.5.5
-      (`target-size-enhanced`, measured by both gates themselves in `tools/test/lib/target-size.cjs`) since
-      2026-11-25 (sixteenth pass, one 44 px rule in `theme.css` and the site's `accessibility.css`). The tool survey
-      and every AAA criterion no tool measures, with its check, are in
-      [aaa-criteria.md](docs/audits/accessibility/aaa-criteria.md); those checks
-      belong to the manual audit below. HTML_CodeSniffer's AAA errors (its own ratchet, fifteenth pass of the audit)
-      now measure what axe skipped: the contrast it read as « NaN:1 » is measured through the browser's colours, and
-      the real failures it then found (one-letter key chips, the typing dashboard's errors, chips and badges, the
-      diagnostics' « checking ») hold 7:1. Since 2026-12-07 (nineteenth pass) the tool's limits are gone: release
-      bodies build their headings as the tags they are read at (G141), the model browser's groups are headings in
-      data cells (H43), and the contrast it could not compute (text over a gradient or an image, translucent layers
-      over one, glyphs painted by a gradient) is measured on the pixels (`.Pixels`); the app windows' baseline is
-      empty. The site texts that then failed on their pixels, all from the site's palette (1,132 in English and 1,140
-      in French on the Linux runner), read at 7:1 locally since 2026-12-09 with the palette the maintainer approved
-      (twentieth pass, docs/memory/maintainer-decisions.md). Since 2026-12-12 both locales' baselines hold the counts the
-      CI run of 2026-12-10 measured (`c5e6306327`, both site lots agreeing): the errors outside the unrendered rows fell from 1,132 to 4 per
-      locale (9,742 errors to 8,602), the Studio’s 49 clipped texts at 400 % went with them, and only their unrendered rows are left.
-      Since 2026-12-12 (twenty-first pass) the last pixel error is fixed: the Ergopti+ version line read 7.08:1 at
-      0.7 white and fell under 7:1 on the runner on a page per locale (it now uses the page's faint ink); the FAQ
-      is scanned with its answers open (`UNFOLDED_DISCLOSURES`, all measured at 7:1); and the Studio frames' and
-      app pages' hidden controls are named (file inputs, the info popover's « Close », the pasted-text fields, the
-      fieldsets' legends, the hidden headings and install button of the Versions page, the hotstring editor's
-      move list and warning heading). Since 2026-12-13 (twenty-second pass) the hotstrings page's 4,269 cells of
-      the folded text-replacement tables (`TextReplacements.svelte`) are scanned open too: the pixel measure,
-      sped up with no visual change (maintainer's choice), took 34 minutes for that page in one scheme and one
-      locale on the maintainer's PC and now takes under 4; every cell holds 7:1 and both HTML_CodeSniffer
-      baselines are empty. Left: the first CI run's confirmation of the removed rows (and its time for the
-      page).
-- [x] **[CODE] Visible labels in the metrics window (2026-12-08).** The typing metrics window's period list, pause
-      threshold list and word search showed no visible label (`visible-label`, WCAG 3.3.2 and 2.5.3). Since
-      2026-12-12 each shows one, in the 21 locales, and the app windows gate measures none left in any of its eight
-      states (its baseline rows are gone, so they cannot come back). The site scan measured its
-      `/ergopti-plus/fonctionnalites` frame rows at 0 in both languages (CI run 49099859554): they are gone. The window's rows of the zoom and
-      reading baselines are gone since the twenty-third pass (« Dyslexia and reading » below).
+Every automated part is a gate at zero since the [twenty-seventh
+pass](docs/audits/accessibility/README.md#twenty-seventh-pass-every-baseline-at-zero-2026-12-16-paris-time): axe-core
+(A to AAA), HTML_CodeSniffer's AAA, the 44 px targets, reading, zoom, reflow, plain language, cognitive checks and the
+keyboard walks hold empty baselines on the site, the Studio and the app windows; NVDA, Orca and VoiceOver walk them in
+`.github/workflows/accessibility.yml` against `tools/test/screen-reader/baseline.json`. A new finding fails CI. What
+only a person can check is in the TODO-tests files (`accessibility_voiceover`, `tray_reading_font`, `screen_readers`,
+the Orca rows of TODO-tests-linux.md).
 
-The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/site-accessibility.playwright.cjs,
-ratchet baseline beside it, findings in [docs/audits/accessibility/](docs/audits/accessibility/README.md)); lower the
-baseline as violations go.
-
-- [ ] **[CI] Manual audit, automated (maintainer, 2026-12-07).** The hand checks are gates since the [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time):
-      NVDA, VoiceOver and Orca read the site, the Studio and the 24 app windows through Guidepup in
-      `.github/workflows/accessibility.yml` (headings, landmarks, Tab stops with name, role and state, live regions,
-      and NVDA hears the Windows preview notice), against `tools/test/screen-reader/baseline.json`; 400 % zoom and
-      320 px reflow on every page, Studio frame and app window; the Windows native windows read through UI
-      Automation and MSAA (JAWS's view; JAWS cannot run in CI). State on 2026-12-13 ([twenty-fourth
-      pass](docs/audits/accessibility/README.md#twenty-fourth-pass-the-reader-walks-say-the-same-thing-twice-2026-12-13-paris-time)):
-      two NVDA runs of one commit report the same 20 rows, two Orca runs the same rows but for two live states
-      Orca could not reach on one run each (now reached again); both baselines are seeded from those runs (NVDA
-      19 rows, Orca 356, down from 481). Since 2026-12-13 ([twenty-fifth
-      pass](docs/audits/accessibility/README.md#twenty-fifth-pass-live-regions-that-exist-before-their-text-2026-12-13-paris-time))
-      the polite regions NVDA did not say (download window, config cleanup, install failure, metrics banners,
-      hotstring editor « 1 selected ») stay rendered while empty, and the tree walk fails on a region shown with
-      its text; the action picker's search field is read as itself; VoiceOver is heard through the same polled
-      transcript. Two runs of each reader confirmed it: NVDA 19 rows to 9, Orca 356 to 345, and
-      VoiceOver's baseline is seeded (40 rows; its two walks differ by one). Since the [twenty-sixth pass](docs/audits/accessibility/README.md#twenty-sixth-pass-what-the-readers-transcripts-can-hear-2026-12-13-paris-time),
-      each walk calibrates its reader on a served status and alert: VoiceOver's last phrase never holds a
-      live-region announcement (a 20 ms capture of a polite region, a status, an alert and an assertive region,
-      in Chromium and WebKit, heard none), so its live states are reported as not measured instead of 23 rows
-      (two walks agree: 40 rows to 17), and NVDA or Orca deaf to the calibration fails the run; the typing
-      dashboard's period status is written once the page has left the app filter's inert state, and the tree
-      walk fails on a region given its text as it leaves one. Orca says the heading role with the first
-      heading only: its web speech generator chooses that from its own context, which no markup changes. Left:
-      VoiceOver's live regions, which only a person can hear; then only
-      the person-only checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on
-      the running drivers' menus and previews).
-- [x] **Colour vision.** The onboarding, download window and hotstring palette review is done (fourth pass,
-      [audit](docs/audits/accessibility/README.md#colour-vision-review)). The preview rows now carry a glyph per
-      category beside the trigger label on the three drivers (✓ autocorrection, ✦ magic key, ✎ personal, • other;
-      the maintainer's decision of 2026-11-19 in docs/memory/maintainer-decisions.md), read by the screen-reader
-      notice and hidden by `hotstrings.preview_category_glyphs`. The Windows bubble is measured on its pixels
-      (`test_preview_bubble_pixels.ahk`: each glyph inked, not a missing-glyph box, 7:1 on its chip; the shared chip
-      grey went to 0.82 for the three drivers, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Since 2026-12-13 the Linux
-      (cairo) bubble is measured on its pixels too (`tests/hardware/run_preview_bubble_pixels.lua`, Linux E2E
-      desktop-webview row: the window's own paint off screen, the plain panel and a tint every 30°): its ✎ read
-      4.8:1 to 6.9:1, DejaVu Sans drawing it thinner than a pixel, and the chip's glyph is now outlined by 0.6 px
-      (7.36:1 or more, twenty-third pass). Since 2026-12-13 the macOS (hs.canvas) glyph is filled and outlined
-      the same way, from one shared constant (`[layout] glyph_outline`), and measured on its pixels in the macOS
-      « Tooltip canvas » job ([twenty-sixth pass](docs/audits/accessibility/README.md#twenty-sixth-pass-what-the-readers-transcripts-can-hear-2026-12-13-paris-time)): the probe draws the production preview with
-      each glyph on the plain panel and every 30° tint, and the observer asks 7:1 on each chip. It found the
-      yellow to cyan tints under 7:1 (✓ 5.82:1), hs.canvas showing the sRGB tint lighter; the glyph is now inked
-      in the colour that shows as the sRGB tint, 7.66:1 or more.
-- [ ] **Dyslexia and reading, what is left.** Every site page and every Studio frame it holds (the Comparer, the
-      editor, the Optimiser, the model browser and the release notes) is measured at 200 % zoom with the WCAG 1.4.12
-      spacing and at the site's 200 % text with wide spacing (`tools/test/browser/site-reading.cjs`, in the site
-      accessibility gate, ratchet `site-reading-baseline.json` per page, mode, frame and check, empty): no clipped,
-      overlapping or justified text, no prose line over 80 characters, nothing slid under the sticky header, no
-      sideways scroll on a 320 or 375 px phone, and no sentence of 30 words or more in a page's running text
-      (`long-sentence`, WCAG 3.1.5; the 64 left on the other pages were cut)
-      ([eleventh pass](docs/audits/accessibility/README.md#eleventh-pass-reading-in-the-frames-plain-language-and-help-text-2026-11-20-paris-time)).
-      The app's windows take the reader's font and spacing from the Configuration menu on the three OS
-      (`script.reading_font`, `script.reading_spacing`): Windows seeds them beside each locale seed and loads the
-      font from `_shared/ui/fonts/`, macOS and Linux inline it (`_shared/core/ui/engine/webview/reading_preferences.lua`);
-      proof `test-reading-preferences-seed.cjs`, `reading_preferences_contract.lua` on both Lua runners and
-      `test_reading_preferences.ahk`. Field report of 2026-11-24 (macOS, dev.178): with OpenDyslexic every window
-      read « M é t r i q u e s » and the metrics toolbar wrapped, and a change reached only the windows opened after
-      it. The OpenDyslexic faces carry side bearings and a space far wider than the system font's: theme.css and the
-      site's accessibility.css now give back the page's spacing with « Par défaut » and add the WCAG 1.4.12
-      increments on top of it with « Aéré » (now labelled « Aéré (lignes, lettres et mots plus espacés) » in the 21
-      locales, paragraph spacing 2 em included); a saved choice is pushed into every open window on the three OS
-      (`a11y_prefs.js` `receiveHost`: macOS `builder.push_reading_preferences`, Linux
-      `webview_manager.push_reading_preferences`, Windows `ReadingPrefs_Track` and `ReadingPrefs_PushToOpen`); the
-      setup wizard offers both lists above the languages from its first screen and saves through the menu's writer.
-      Proof `tools/test/browser/app-windows-reading.playwright.cjs` (computed font, spacing, toolbar rows, live push
-      and the wizard, as the Windows and the inline hosts deliver them). The tray menus take the reading font too (maintainer decision
-      2026-11-24): macOS restyles the titles in faces the launcher registers for the session, Windows owner-draws
-      the rows, Linux cannot (dbusmenu carries no font) and its row says so; proof `test_reading_font_titles.lua`,
-      `MenuFontRegistrationTests`, `test_menu_font.ahk`, `test-menu-font-faces.cjs`. Every app window and state
-      is now drawn in OpenDyslexic with the wide spacing and measured (face really drawn, 1.4.12 increments,
-      clipping ratcheted, screenshots kept as the CI artifact `app-windows-reading-shots`), and the Windows tray rows
-      in the reading fonts are painted and measured on their pixels (`test_menu_font_pixels.ahk`), [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time).
-      Since 2026-12-13 (twenty-third pass) the two metrics dashboards, the anti-sleep library, the workflow editor
-      and the hotstring editor's template list and bulk bar reflow at 320 px and 400 %: the reading baseline holds
-      60 elements instead of 468 and the zoom baseline 38 instead of 2 059; since the twenty-fifth pass the
-      action picker's title and headings wrap, the prompt editor's help no longer covers its prompt and the
-      health check and the model browser reflow, the hotstring editor's saved notice has its own line, and the
-      overlap measure sees the dialog that an inert page lies under: the reading baseline holds 11 elements and
-      the zoom baseline 1. Since the twenty-sixth pass the action picker's contents drawer opens in the flow
-      instead of over the list, and the field report's and model browser's rows, at 0 in CI (run 49072900948)
-      and locally, are gone: both baselines are empty. Left: the macOS menu-bar menu in the
-      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`). The Studio's own strings are measured
-      now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
-      locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
-      boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Japanese and Chinese, which a word count
-      cannot measure, are measured in units calibrated on the English (2.60 and 1.59 per word) over their whole
-      catalogue, sentences and clauses, since 2026-12-07; the 63 strings it found were rewritten and the earlier cuts
-      spot-checked (two mended), [eighteenth pass](docs/audits/accessibility/README.md#eighteenth-pass-japanese-and-chinese-plain-language-2026-12-07-paris-time).
-      Left: a native speaker's read of the Japanese and Chinese catalogue as a whole.
-- [ ] **Blind and low-vision users.** The Optimiser's result boards have a table view of their own (each key's
-      place, what it types on both layouts, whether it changed). Heading order and landmarks are a gate
-      (`tools/test/lib/heading-landmarks.cjs`: one h1, no skipped level, one main, every other landmark named): the
-      three Studio pages in the Studio keyboard walk, which they pass, and the 21 app windows in their scan's
-      ratchet, which they all pass since the apps dashboard's tabs became tab panels with their own headings
-      ([tenth pass](docs/audits/accessibility/README.md#tenth-pass-semantic-markup-and-keyboard-operability-of-the-app-windows-2026-11-19-paris-time)).
-      Screen-reader runs are automated (« Manual audit, automated » above). Left: their first green run, which
-      waits for the walks to repeat their findings (« Manual audit, automated », state on 2026-12-13).
-- [ ] **Keyboard and motor.** The Studio, the 24 app WebView windows, the Windows driver's 9 native windows and,
-      since 2026-11-25, the Linux driver's owned GTK dialogs (`tests/hardware/run_dialog_keyboard_walk.lua`, real
-      Tab, Shift+Tab and Escape on Xvfb) are walked in CI; none traps the keyboard
-      ([audit](docs/audits/accessibility/README.md#keyboard-walk-of-the-native-windows-linux-2026-11-25-paris-time)).
-      Left: macOS, whose one native window of its own is the Swift update panel (the others are AppKit's and
-      Hammerspoon's system dialogs): it closes with Escape as its close button does (« no choice », no download;
-      `testEscapeClosesThePromptAsItsCloseButtonDoes`, proved by the macOS launcher XCTest CI cell), and its walk
-      with Full Keyboard Access and its accessibility tree are an XCTest too
-      (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
-- [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
-      (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates); since 2026-12-13 (twenty-third
-      pass) every app window field shows its label and the app windows' baseline is empty; the site's
-      `visible-label` rows are ratcheted, to bring down (16 per language since the frames of the metrics window,
-      the hotstring editor and the model browser measured 0 in CI run 49099859554; the rest are the site's own
-      pages). Every metric and setting has its help text. Error messages: the
-      about 60 shown on Windows or in the shared pages without a next step now say one, 63 of them pinned by
-      `tools/test/test-error-messages-say-how-to-recover.cjs`
-      ([audit](docs/audits/accessibility/README.md#error-messages-wcag-333)); the `layout_editor.error.*` codes
-      are done too: 8 more end with their step and the 32 others are classified, each with its reason, so a new
-      code fails the test until it has one or the other. Every card of the typing dashboard says what it counts
-      behind its « i » (the AI and hotstring cards had `title` attributes only;
-      `npm run test:metrics-cards-explained`), and the Studio's 37 metrics all have their definition. The tray
-      settings were reviewed on 2026-11-25: each of the 87 setting rows of menu.toml is classified in
-      `docs/audits/accessibility/tray-settings-help-review.json` (`npm run test:menu-settings-help-review` refuses an unreviewed
-      row); 70 say their effect in their label, 17 needed a help text. Since 2026-11-25 each of the 17 says its
-      effect in its own label in the 21 locales (« Words per minute (WPM) in menu bar », « Type AI suggestions
-      automatically (no key to accept them) »…), the same on the three trays, and the review records the old
-      label per locale: the test refuses a row whose label still reads as before in any locale. Left: the
-      maintainer's review of that choice (« Where a tray setting shows its help », « Maintainer decisions
-      pending »).
+- [ ] **Japanese and Chinese plain language, a native speaker's read.** The Studio catalogue is measured in units
+      calibrated on the English (`npm run test:studio-plain-language`, [eighteenth
+      pass](docs/audits/accessibility/README.md#eighteenth-pass-japanese-and-chinese-plain-language-2026-12-07-paris-time));
+      a count cannot tell whether the rewritten sentences read naturally. Left: a native speaker's read of the
+      Japanese and Chinese catalogue as a whole.
+- [ ] **Where a tray setting shows its help.** Each of the 17 tray settings that needed a help text now says its
+      effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
+      `npm run test:menu-settings-help-review`). Left: the maintainer's review of that choice.
 
 ## Ergopti Studio
 

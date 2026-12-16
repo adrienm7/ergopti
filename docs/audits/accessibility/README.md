@@ -2246,6 +2246,32 @@ text`); it reported the six states before the fix. It also stops
   The glyph is now inked in the colour that shows as the row's sRGB
   tint: every glyph on every tint reads 7.66:1 or more (run 49128525632).
 
+## Twenty-seventh pass, every baseline at zero (2026-12-16, Paris time)
+
+- **The last visible labels.** Sixteen controls per language showed no
+  label of their own: a name read by screen readers only, through
+  `aria-label`, left speech and sighted users without one (WCAG 3.3.2,
+  2.5.3). The header's layout and version lists (on every layout page),
+  the keyboards' layer list, the roll list of the presentation page, the
+  Ergo‑L variant list of the benchmarks page, the Studio editor's
+  « Essayer » field and the fingering editor's finger list now show it,
+  and each name starts with it: the editor's field is named by its
+  section's title and described by the bar whose drawn placeholder says
+  what to do. Both site baselines are empty, so none can come back.
+- **CI confirmed the earlier passes.** CI run 49727490410 (2026-12-16)
+  held every site baseline with the removed rows, the text replacement
+  page scanned in about 3 minutes per language and scheme; its « Launcher
+  XCTest and native probes » cell ran `UpdatePromptAccessibilityTests`
+  green, the macOS update panel's Full Keyboard Access walk. The
+  accessibility workflow of the same commit on `main` (run 49759306969)
+  was green with the four readers: NVDA, Orca, VoiceOver and the tree walk.
+- **Orca's period status.** Orca missed the typing dashboard's period
+  status in both walks of run 49759306416, after five runs that heard it:
+  the app-filter state reopened the filter at once, and the dialog's focus
+  speech cut the polite status off. A reader's live action is now given
+  `settle()`, and the state waits for the status, then for the reader,
+  before it reopens the filter.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

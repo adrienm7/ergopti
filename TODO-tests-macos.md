@@ -305,7 +305,10 @@ Hands needed:
       « Ergopti+ ⏸ » (its tooltip); every row runs from the keyboard. 2. Studio, metrics, hotstring settings, onboarding and the
       update panel: VO reads the window title, the focus starts in the page, Tab and VO keys walk every control;
       VO announces each new step of the update panel (its names, buttons and Full Keyboard Access walk are
-      the XCTest's). 3. With VoiceOver on and VoiceOver Utility > General > « Allow VoiceOver to be controlled with
+      the XCTest's). The web windows' live regions are this check's alone: CI's VoiceOver walk hears VoiceOver's
+      last phrase, which never holds a live-region announcement, so it reports them as not measured. VO says,
+      with no focus move, the download window's progress and failure, the configuration cleanup's result, the
+      metrics banners (« Rebuilding statistics… », « Update failed… ») and the hotstring editor's « 1 selected ». 3. With VoiceOver on and VoiceOver Utility > General > « Allow VoiceOver to be controlled with
       AppleScript » checked: a hotstring preview and an AI prediction are spoken once each in VO's voice (the
       struck-through alternatives are not), nothing is spoken with VoiceOver off, and with the box unchecked a
       single warning reaches the log. 4. Same VoiceOver set-up: the mouse spotlight shortcut (and a screen
