@@ -1141,7 +1141,7 @@
 		},
 		{
 			"id": "i18n-no-raw-reasons",
-			"ordinal": 795,
+			"ordinal": 796,
 			"name": "no English failure detail is interpolated into localized text",
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-no-raw-reasons.cjs"],
