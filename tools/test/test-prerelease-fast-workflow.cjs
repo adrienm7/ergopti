@@ -464,6 +464,21 @@ try {
 		assert.notEqual(first.status, 0, 'the dev head itself lacks the actions here');
 	});
 
+	check('after a minor stable release the fast number starts on the new core', () => {
+		// The 1.2.0 release of 2026-12-16 followed v1.1.6-dev.3 and its fast
+		// build: a fast build after it must order after 1.2.0, so it takes the
+		// new core's counter 0, never v1.1.6-dev.3.fast.2.
+		const minor = repository('minor', ['v1.1.5', 'v1.1.6-dev.3', 'v1.1.6-dev.3.fast.1', 'v1.2.0']);
+		assert.equal(nextDevTag(minor), 'v1.2.1-dev.1');
+		const fast = plan(minor, {});
+		assert.equal(fast.status, 0, fast.stderr);
+		assert.equal(fast.outputs.tag, 'v1.2.1-dev.0.fast.1');
+		// Its core, 1.2.1, is what semver orders after 1.2.0.
+		assert.equal(fast.outputs.version, '1.2.1-dev.0.fast.1');
+		const offered = plan(minor, { FAST_OFFER: 'true', FAST_OS: 'windows+linux' });
+		assert.equal(offered.outputs.tag, 'v1.2.1-dev.1');
+	});
+
 	check('a taken tag is refused, never reused', () => {
 		const taken = repository('taken', ['v1.1.5', 'v1.1.6-dev.1']);
 		const head2 = git(taken, 'rev-parse', 'HEAD');

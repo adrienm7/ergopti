@@ -767,6 +767,27 @@ check('dev: a dev tag is a prerelease of the patch after the last stable tag', (
 	releases(plan(next, commit(next, 'fix: five' + REQUEST), 'refs/heads/dev'), 'v1.0.11-dev.3');
 });
 
+check('dev: a minor stable release restarts the counter on the core after it', () => {
+	// The 1.2.0 release of 2026-12-16: main jumped from 1.1.5 to 1.2.0 through
+	// a Release-As line while dev had published v1.1.6-dev.3 and a fast build.
+	const minor = repository('minor-release', 'dev');
+	git(minor, 'tag', 'v1.1.5', commit(minor, 'fix: the 1.1.5 release'));
+	git(minor, 'tag', 'v1.1.6-dev.3', commit(minor, 'feat: a feature' + REQUEST));
+	git(minor, 'tag', 'v1.1.6-dev.3.fast.1', commit(minor, 'fix: a fast build'));
+	git(minor, 'tag', 'v1.2.0', commit(minor, 'chore(release): publish\n\nRelease-As: 1.2.0'));
+	// Before any request dev publishes nothing; the Release-As line stays
+	// main's and never renames the dev tag.
+	noRelease(plan(minor, commit(minor, 'fix: after the release'), 'refs/heads/dev'));
+	const first = plan(minor, commit(minor, 'fix: first request' + REQUEST), 'refs/heads/dev');
+	releases(first, 'v1.2.1-dev.1');
+	assert.equal(first.outputs.channel, 'dev');
+	git(minor, 'tag', 'v1.2.1-dev.1', 'HEAD');
+	releases(
+		plan(minor, commit(minor, 'fix: second request' + REQUEST), 'refs/heads/dev'),
+		'v1.2.1-dev.2'
+	);
+});
+
 const main = repository('main', 'main');
 const m1 = commit(main, 'chore: init');
 const m2 = commit(main, 'fix: a bug');
