@@ -65,6 +65,10 @@ skills and durable technical knowledge in routed memory.
   duplicate initialization. Use the central logger and pair lifecycle messages.
 - Fix root causes and add a regression test that can fail for the original bug.
   Use `verify-change` to select proportional gates before each commit.
+- Before every push, fix every red of
+  `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD`; the pre-push
+  hook refuses a push it fails. Never bypass the hook or use its
+  maintainer-only escape.
 - Change generated artifacts through their owner and regenerate them; do not
   hand-edit generated output.
 - Keep local commits atomic and use English Conventional Commit subjects.

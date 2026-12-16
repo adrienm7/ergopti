@@ -79,6 +79,8 @@ every maintainer request here.
   CI); in a fresh container set the repository's local `user.name` and `user.email` first.
 - **Gates** before each commit: `node tools/lint/format.cjs --check` (Ruff 0.15.8 on `PATH`),
   `node tools/lint/lint-conventions.js --fail-on-violations` and the tests of the change; never bypass the hook.
+  Before each push: `node tools/test/verify-change.cjs --range=origin/dev..HEAD` (the `pre-push` hook runs it and
+  refuses a red; `VERIFY_CHANGE_MAINTAINER_SKIP=1` is the maintainer's escape only).
 - **Done** means local gates pass and CI on the three OS (ci.yml, `os_lanes=all`) shows no new red. Each push cancels
   the previous dev run: space the pushes so a full run completes, then read its reds by name.
 - **Landing someone else's branch:**
@@ -560,6 +562,14 @@ checkpoint (`dev` run 48154770855 on dd5cec9f19: 112 jobs, Linux updater E2E and
 Windows CI reds of 2026-12-01 (« Unit tests (core) », « Driver startup », « Native cohorts and contracts », same run)
 and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link.ahk`, in the same run's Windows units).
 
+- [ ] **Local gates catch what CI catches (maintainer, 2026-12-16: « c'est pas normal qu'à chaque fois on se rende
+      compte des problèmes que quand on lance la CI »).** Done: the pre-push hook runs verify-change over the pushed
+      range; 14 `"always": true` checks run for every change; a feature folder change runs the three driver suites
+      and the feature's JS checks; Windows sources select the exe antivirus surface. Left: (a) the Windows
+      driver-startup smoke and the macOS-only Swift/Brew lanes have no local gate (CI only); (b) a feature change runs
+      the whole driver suites — give `run_all.ahk` and both `tests/run.lua` a file-list selector so only the
+      feature's tests run; (c) the full `test:js` the js gate needs takes too long on this PC to be run before each
+      push — shard it by the changed files' consumers.
 - [ ] **Restructure batches after v1.2.0** (maintainer, 2026-12-15; restructure plan section 6; folders named
       by their `manifest/paths.json` ids). Done on 2026-12-15: M1 (`site` into the site folder, a1e9c51538), the
       remote-contract mirrors (6000f5be26), the site public map (ecb17734d9) and M2 for `site_media`,

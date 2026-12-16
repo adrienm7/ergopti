@@ -22,6 +22,25 @@ It reads the working tree (or a range), maps each file to the gates that can
 catch a regression in it, prints that reasoning, then runs them and exits
 non-zero on failure. Prefer it over remembering the table below.
 
+Two selections are added to the file rules:
+
+- **Always-run cross-cutting checks** (`cross-cutting`, `npm run test:js:always`):
+  every check marked `"always": true` in `tools/test/features/*/suite.json` —
+  path and product-name ratchets, npm alias parity, i18n key resolution, shared
+  literals, the architecture diagram, the format gate. They run for every
+  change because a change anywhere can move them; keep each one fast, and mark
+  a new repository-wide ratchet `"always": true` in its manifest entry.
+- **Feature tests on every OS**: a source under a feature folder (a folder such
+  as `tap_hold/` present in at least two of `_shared/`, `windows/`, `macos/`,
+  `linux/`), its shared corpus, or a `menu/data/` line naming the feature,
+  selects the three driver suites (`ahk-suite`, `hs`, `linux`) and the
+  feature's JS checks (`feature-js`, the checks whose test file name names the
+  feature). `test-verify-change-features.cjs` fails when a test belongs to no
+  gate or a feature folder maps to no test.
+
+Before every push run it over the pushed range
+(`--range=origin/dev..HEAD`); the `.husky/pre-push` hook enforces it.
+
 The default change-scoped run is the commit gate. `--all` is an explicit audit;
 it can expose unrelated historical debt. `--all --diagnose` classifies a red as
 a candidate regression when the current diff selects that gate, baseline/history

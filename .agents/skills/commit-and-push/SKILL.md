@@ -100,8 +100,17 @@ explicitly authorizes that exact squash in the current conversation.
 
 ## Before pushing (once authorized)
 
-Run the full local gate first — see the `ship-fix` skill for the four commands.
-A push that turns CI red costs far more than the two minutes the gate takes.
+Run the gates of everything you are about to push, from the rebased branch:
+
+```bash
+node ./tools/test/verify-change.cjs --range=origin/dev..HEAD
+```
+
+The `.husky/pre-push` hook runs the same command over the pushed range and
+refuses the push when a gate fails; run it yourself first so the hook only
+confirms. Never bypass the hook (`--no-verify`) or set its maintainer-only
+escape `VERIFY_CHANGE_MAINTAINER_SKIP=1`: an agent fixes the red instead. A push
+that turns CI red costs far more than the minutes the gates take.
 
 ## Monitoring CI after a push
 

@@ -31,7 +31,8 @@ while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
 	fi
 	[ "$BASE" = "$LOCAL_SHA" ] && continue
 	echo "pre-push: verify-change --range=$BASE..$LOCAL_SHA for $REMOTE_REF" >&2
-	npm run --silent verify -- "--range=$BASE..$LOCAL_SHA" || STATUS=1
+	# stdin stays the ref list for the next iteration.
+	npm run --silent verify -- "--range=$BASE..$LOCAL_SHA" </dev/null || STATUS=1
 done
 
 if [ "$STATUS" -ne 0 ]; then
