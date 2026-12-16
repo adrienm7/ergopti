@@ -92,6 +92,65 @@ and `tools/test/test-legacy-folder-names.cjs` starts refusing every user-level
 old spelling. The system folder `/Library/Application Support/<owned folder>`
 is renamed separately with that runtime rebuild.
 
+## Every app-owned folder takes the application's name (2026-12-16)
+
+Decided by the maintainer on 2026-12-16, replacing the folder name of « One
+user folder name » above (shipped in 1.2.1 with the macOS application and
+runtime rename): every folder the application owns is named after the
+application on the three OS, never after the layout. The layout's files and
+ids keep the layout's name. Mechanism: `app_dirs.toml` holds no folder
+literal; `[app]` names the `manifest/products.json` fields (`file_stem` on
+macOS and Windows, `folder` under every XDG base on Linux) that
+`tools/codegen/codegen-app-dirs.cjs` and every reader resolve. The
+single-name folders of the builds up to 1.2.0 are one `folder_only` entry of
+`app.former` (kept out of the product-name spellings). Action: never spell an
+app folder; read the generated helpers.
+
+## The folder migration follows `app.former`; a refused move stops the start (2026-12-16)
+
+Decided by the maintainer on 2026-12-16 with the entry above: each driver's
+legacy folder migration moves every former folder name
+(`tools/lib/products.cjs` `formerFolders`, generated as
+`migration.former_macos`, `former_linux` and `AppDirsMigrationFormerFolderNames`),
+newest first, in every place the application keeps a folder, so a name two
+old folders hold keeps the newer data and the older entry goes to
+`before-folder-migration/`. Only folders at their defaults move; a custom
+`ConfigDirPath` stays. A refused move (`rename_failed`,
+`parent_unavailable`, `list_failed`, `restore_failed`, `refused`: the shared
+core's `failures`) stops the start with the localized
+`startup.folder_migration_failed` message; a taken backup slot stays a logged
+warning (decided by the agent, to review: the coordinator's choice under the
+maintainer's carte blanche). Action: a new old location is a new `{app}`
+segment of `app_dirs.toml`, never a list of old names.
+
+## A custom logs folder named after an old folder is the user's (2026-12-16)
+
+Decided by the agent, to review (coordinator, under the maintainer's carte
+blanche): a `LogsDirPath` whose last name is a current or former application
+folder name is used as it is, never given a second application folder inside
+it and never renamed by the migration (the custom-logs rename of 2026-11-11 is
+retired). Mechanism: `is_app_folder_name` of the macOS and Linux path owners,
+`LoggerResolveLogsDir` on Windows, `isApplicationFolder` of the macOS
+launcher, all reading the former names.
+
+## A rename of the application is one manifest change (2026-12-16)
+
+Decided by the maintainer on 2026-12-16: if the application's name changes
+again, it changes everywhere from one value of `manifest/products.json`.
+Mechanism: code and tests derive the name from the generated helpers of each
+language; the few files that must spell it (Markdown, helpers shipped without
+the generated files, shared corpora, the Windows `#Include` resolved at load
+time) are the manifest's `literal_holders`, which
+`tools/maintainer/rename-product.cjs` rewrites and then regenerates; old names
+go to `former`, which the folder migration reads. The product rename drill
+(`tools/ci/rename-drill.cjs --product Zorblax`, the Rename drill workflow)
+renames the application to a dummy name in a scratch copy and runs the
+product gates and the folder-migration tests of the three OS there; it must
+pass with no other edit. Markdown and the shipped helpers kept the real name
+« literal » (decided by the agent, to review: users read those files), with
+their product-name baseline raised once in that change. Action: a file that
+must spell the name joins `literal_holders`; every other file derives it.
+
 ## Degraded but working hotstrings draw no status dot (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, replacing for this case the red dot
