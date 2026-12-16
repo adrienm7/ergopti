@@ -271,6 +271,8 @@ function repository(name, branch) {
 			'.github/ci/stable_windows_signing_exception.json'
 		].filter((file) => fs.existsSync(path.join(ROOT, file))),
 		'tools/build/publish-verified-release.cjs',
+		// The publication gate reads the release listings through it.
+		require('../lib/repo-paths.cjs').rel('tools.ci', 'github-api-read.cjs'),
 		'tools/build/macos-release-publication.cjs',
 		'tools/build/macos-release-archives.cjs',
 		'tools/lib/owned-descriptor-read.cjs',

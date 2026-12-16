@@ -422,17 +422,9 @@ function selectQualified(jobs, artifacts, context) {
 	return waiting.length > 0 ? { state: 'wait', waiting } : { state: 'ready', names };
 }
 
-async function api(route) {
-	const response = await fetch(process.env.GITHUB_API_URL + route, {
-		headers: {
-			Accept: 'application/vnd.github+json',
-			Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,
-			'X-GitHub-Api-Version': '2022-11-28'
-		}
-	});
-	if (!response.ok) throw new Error('GitHub API ' + route + ' answered ' + response.status);
-	return response.json();
-}
+// One 502 on the run's job listing failed the macOS build: the shared reader
+// repeats a server error or a dropped connection with a bounded backoff.
+const api = (route) => require('./github-api-read.cjs').fetchGitHubApi(route);
 
 /**
  * Lists every record of one run listing, one page of API_PAGE_SIZE at a time.

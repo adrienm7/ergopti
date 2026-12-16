@@ -346,6 +346,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-rehearsal.cjs"],
 			"repro": "node tools/test/test-mutation-rehearsal.cjs"
+		},
+		{
+			"id": "js-github-api-read",
+			"ordinal": 792,
+			"name": "CI reads of the GitHub API repeat a 5xx or a dropped connection with a bounded backoff",
+			"cmd": "node",
+			"args": ["tools/test/test-github-api-read.cjs"],
+			"repro": "node tools/test/test-github-api-read.cjs"
 		}
 	]
 }

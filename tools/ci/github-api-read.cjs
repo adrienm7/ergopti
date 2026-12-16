@@ -4,7 +4,9 @@
  * One authenticated GitHub API read for the CI scripts, repeated only after a
  * server error. The dev run of 2026-11-23 (45271461283) passed every test lane
  * and lost its verdict, and so its prerelease, to one HTTP 502 on a job listing
- * page: a 5xx is transient, any other refusal is final.
+ * page: a 5xx is transient, any other refusal is final. The macOS build's
+ * managed Ollama handoff read its run's job listing through fetch and failed
+ * the same way, so the fetch reads repeat through the same delays.
  */
 'use strict';
 
@@ -34,6 +36,46 @@ function readWithServerRetry(read, delays = SERVER_RETRY_DELAYS_MS) {
 }
 
 /**
+ * Fetches one GitHub API route, repeating it only after a server error or a
+ * dropped connection (fetch rejects without a status).
+ * @param {string} route API route, appended to GITHUB_API_URL.
+ * @param {object} [ports] Seams for the tests.
+ * @param {typeof fetch} [ports.fetch] The fetch to call.
+ * @param {number[]} [ports.delays] Pauses before each repeat, in milliseconds.
+ * @param {(ms: number) => Promise<void>} [ports.sleep] The pause.
+ * @returns {Promise<object>} The parsed answer.
+ */
+async function fetchGitHubApi(route, ports = {}) {
+	const read = ports.fetch || fetch;
+	const delays = ports.delays || SERVER_RETRY_DELAYS_MS;
+	const sleep = ports.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+	for (let attempt = 0; ; attempt += 1) {
+		let response;
+		let detail;
+		try {
+			response = await read(process.env.GITHUB_API_URL + route, {
+				headers: {
+					Accept: 'application/vnd.github+json',
+					Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,
+					'X-GitHub-Api-Version': '2022-11-28'
+				}
+			});
+		} catch (error) {
+			detail = 'connection failed: ' + error.message;
+		}
+		if (response && response.ok) return response.json();
+		if (response && response.status < 500)
+			throw new Error('GitHub API ' + route + ' answered ' + response.status);
+		detail = detail || 'answered ' + response.status;
+		if (attempt >= delays.length) throw new Error('GitHub API ' + route + ' ' + detail);
+		console.error(
+			`GitHub server error, read repeated in ${delays[attempt] / 1000} s: ${route} ${detail}`
+		);
+		await sleep(delays[attempt]);
+	}
+}
+
+/**
  * Reads one GitHub API endpoint through the authenticated `gh`.
  * @param {string} endpoint API path.
  * @param {number} maxBuffer Largest accepted answer, in bytes.
@@ -51,4 +93,4 @@ function readGitHubApi(endpoint, maxBuffer = 4 * 1024 * 1024) {
 	);
 }
 
-module.exports = { readWithServerRetry, readGitHubApi };
+module.exports = { readWithServerRetry, readGitHubApi, fetchGitHubApi };

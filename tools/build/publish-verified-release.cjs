@@ -16,6 +16,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
+// A 5xx on a release listing is transient; the shared reader repeats it.
+const { readWithServerRetry } = require('../ci/github-api-read.cjs');
 
 // The newest releases the GraphQL fallback reads; the draft being published is
 // the newest one, so one page is enough.
@@ -141,16 +143,18 @@ function publishVerifiedRelease(tag, repository, files, run = github) {
 	const [owner, name] = repository.split('/');
 	const draftsFromGraphql = () => {
 		const body = JSON.parse(
-			run([
-				'api',
-				'graphql',
-				'-f',
-				`query=query($owner:String!,$name:String!){repository(owner:$owner,name:$name){releases(first:${GRAPHQL_RELEASE_WINDOW},orderBy:{field:CREATED_AT,direction:DESC}){nodes{databaseId tagName isDraft}}}}`,
-				'-F',
-				`owner=${owner}`,
-				'-F',
-				`name=${name}`
-			])
+			readWithServerRetry(() =>
+				run([
+					'api',
+					'graphql',
+					'-f',
+					`query=query($owner:String!,$name:String!){repository(owner:$owner,name:$name){releases(first:${GRAPHQL_RELEASE_WINDOW},orderBy:{field:CREATED_AT,direction:DESC}){nodes{databaseId tagName isDraft}}}}`,
+					'-F',
+					`owner=${owner}`,
+					'-F',
+					`name=${name}`
+				])
+			)
 		);
 		const nodes = body?.data?.repository?.releases?.nodes;
 		if (!Array.isArray(nodes) || nodes.length > GRAPHQL_RELEASE_WINDOW)
@@ -163,7 +167,9 @@ function publishVerifiedRelease(tag, repository, files, run = github) {
 		const matches = [];
 		for (let page = 1; page <= 1000; page++) {
 			const rows = JSON.parse(
-				run(['api', `repos/${repository}/releases?per_page=100&page=${page}`])
+				readWithServerRetry(() =>
+					run(['api', `repos/${repository}/releases?per_page=100&page=${page}`])
+				)
 			);
 			if (!Array.isArray(rows) || rows.length > 100)
 				throw new Error('GitHub returned an invalid paginated release list.');
@@ -188,7 +194,12 @@ function publishVerifiedRelease(tag, repository, files, run = github) {
 		const assets = [];
 		for (let page = 1; page <= 1000; page++) {
 			const rows = JSON.parse(
-				run(['api', `repos/${repository}/releases/${release.id}/assets?per_page=100&page=${page}`])
+				readWithServerRetry(() =>
+					run([
+						'api',
+						`repos/${repository}/releases/${release.id}/assets?per_page=100&page=${page}`
+					])
+				)
 			);
 			if (!Array.isArray(rows) || rows.length > 100)
 				throw new Error('GitHub returned an invalid paginated asset inventory.');
