@@ -268,9 +268,36 @@ helpers.describe("owned runtime first install", function()
 			helpers.assert_eq(alerts[2].body:sub(1, #case[2]), case[2], case[1])
 			helpers.assert_true(alerts[2].body:find("karabiner.install_progress.log_hint", 1, true) ~= nil
 				or alerts[2].body:find(".log", 1, true) ~= nil, "the failure names the log: " .. alerts[2].body)
+			helpers.assert_nil(alerts[2].body:find("detail", 1, true), "the technical detail stays in the log")
 			package.loaded["core.ui.engine.dialog_util"] = nil
 			package.loaded["core.timing.engine.deferred_work"] = nil
 			package.loaded["ai.ui.owned_runtime_install"] = nil
 		end
+	end)
+
+	-- Field report 2026-12-16: the French dialog embedded the English technical reason.
+	helpers.it("gives every refusal a localized sentence and keeps the detail out of the dialog", function()
+		local Install = require("keyboard.adapters.runtime.install")
+		package.loaded["ai.ui.owned_runtime_install"] = nil
+		local Dialog = require("ai.ui.owned_runtime_install")
+		local own = { [Install.REASON.CANCELLED] = true, [Install.REASON.CLEANUP_PENDING] = true, [Install.REASON.BUSY] = true }
+		local locale = assert(require("tests.support.source_file").read(helpers.driver_root()
+			.. "../_shared/core/i18n/data/locales/en.json"))
+		for name, reason in pairs(Install.REASON) do
+			if not own[reason] then
+				local key = Dialog.REASON_TEXT[reason]
+				helpers.assert_true(type(key) == "string", name .. " needs a localized sentence")
+				helpers.assert_true(locale:find('"' .. key .. '"', 1, true) ~= nil, key .. " must be in en.json")
+			end
+		end
+		-- The progress window's other parts read their own sentences, never their token.
+		for _, reason in ipairs({ "artifact_download_failed", "vhid_update_signature_refused", "approval_watch_stopped",
+			"install_failed", "something_new" }) do
+			local sentence = Dialog.reason_sentence(reason)
+			helpers.assert_true(type(sentence) == "string" and sentence ~= "", reason)
+			helpers.assert_nil(sentence:find(reason, 1, true), reason .. " must not be shown")
+		end
+		helpers.assert_true(Dialog.reason_sentence("artifact_digest_mismatch") ~= Dialog.reason_sentence("something_new"))
+		package.loaded["ai.ui.owned_runtime_install"] = nil
 	end)
 end)

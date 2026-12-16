@@ -44,6 +44,7 @@ const APP = products.app.current.display;
 // Key prefixes whose texts can only mean the application.
 const APPLICATION_PREFIXES = [
 	'karabiner.owned_',
+	'karabiner.install_progress.',
 	'karabiner.vhid_update.',
 	'menu.tapholds.owned_',
 	'menu.llm.ollama_runtime.',

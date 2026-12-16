@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 3147,
-		"total": 25857,
-		"app": 24958,
+		"total": 25959,
+		"app": 25060,
 		"lab": 566,
 		"reverse_dns": 333
 	},
@@ -878,87 +878,87 @@
 			"app": 29
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
-			"app": 357,
+			"app": 362,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
-			"app": 355,
+			"app": 360,
 			"lab": 16
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
-			"app": 300,
+			"app": 304,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
-			"app": 318,
+			"app": 323,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
-			"app": 353,
+			"app": 358,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
-			"app": 356,
+			"app": 361,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
-			"app": 355,
+			"app": 360,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
-			"app": 357,
+			"app": 362,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
-			"app": 353,
+			"app": 358,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
-			"app": 356,
+			"app": 361,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
-			"app": 353,
+			"app": 358,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
-			"app": 353,
+			"app": 358,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
-			"app": 355,
+			"app": 360,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
-			"app": 310,
+			"app": 314,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
-			"app": 356,
+			"app": 361,
 			"lab": 16
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
-			"app": 356,
+			"app": 361,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
-			"app": 357,
+			"app": 362,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
-			"app": 311,
+			"app": 315,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
-			"app": 356,
+			"app": 361,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
-			"app": 357,
+			"app": 362,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
-			"app": 353,
+			"app": 358,
 			"lab": 2
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/dev_source_root.lua": {

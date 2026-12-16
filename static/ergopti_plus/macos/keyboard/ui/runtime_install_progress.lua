@@ -149,8 +149,10 @@ end
 --- @param event table A failed event with a retry.
 local function offer_retry(event)
 	local retry_label = i18n.get("karabiner.install_progress.retry")
+	-- The reason is a stable token, never shown: the user reads its sentence (field report 2026-12-16).
 	local body = i18n.format("karabiner.install_progress.failed_body", step_label(event.step),
-		tostring(event.reason)) .. "\n\n" .. i18n.format("karabiner.install_progress.log_hint", tostring(_deps.log_path()))
+		require("ai.ui.owned_runtime_install").reason_sentence(event.reason))
+		.. "\n\n" .. i18n.format("karabiner.install_progress.log_hint", tostring(_deps.log_path()))
 	if event.origin == "approval" then
 		body = i18n.get("karabiner.install_progress.approval_timeout") .. "\n\n"
 			.. i18n.format("karabiner.install_progress.log_hint", tostring(_deps.log_path()))
