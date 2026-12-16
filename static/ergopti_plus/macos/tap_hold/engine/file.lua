@@ -182,16 +182,7 @@ end
 --- @param key_id string Shared key id, e.g. "alt_gr".
 --- @param value string The refused value, as written.
 function M.notify_unknown_hold(key_id, value)
-	local i18n = require("core.i18n.engine.i18n")
-	local ok_label, label = pcall(require("platform.input.keycodes.key_names").label, key_id, "macos", i18n.get)
-	if not ok_label or type(label) ~= "string" then label = key_id end
-	local message = i18n.get("notify.tap_hold_unknown_hold_modifier")
-		:gsub("{1}", function() return label end)
-		:gsub("{2}", function() return value end)
-	local ok, Notifier = pcall(require, "platform.system.notifier")
-	if not ok or type(Notifier.send) ~= "function" or Notifier.send(message, { kind = "warn" }) ~= true then
-		Logger.warn(LOG, "The unknown hold notice for '%s' was not shown.", key_id)
-	end
+	require("tap_hold.engine.unknown_hold_notice").notify(key_id, value, "macos", { kind = "warn" }, Logger, LOG)
 end
 
 -- The key and value pairs already told, so a reload does not tell them again.
