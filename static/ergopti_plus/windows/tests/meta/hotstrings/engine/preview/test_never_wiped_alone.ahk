@@ -28,9 +28,9 @@
 ; rather than derived from the engine. Every one of these is the same mistake —
 ; deciding what the preview should hold without asking what the engine holds.
 ;
-; SCOPE: behavioural for the recovery helper (the engine is in the runner's
-; include graph); source-level for the three call sites, which live on
-; InputHook callbacks and timers that cannot be driven headlessly.
+; SCOPE: behavioural for the recovery helper and the Backspace path, driven
+; through the live key callback; source-level for the timer, raw-callback and
+; lock sites.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -123,26 +123,24 @@ _PNW_LockWorkstationResetIsPhysical() {
 ; And the recovery must actually be wired into the backspace path, not merely
 ; available.
 _PNW_BackspaceRecoveryIsWired() {
-	Wrapper := _DriverFuncBody("_PrefixFeedBackspace")
-	Commit := _DriverFuncBody("_PrefixCommitBackspace")
-	Finish := _DriverFuncBody("_PrefixFinishBackspace")
-	Assert(Wrapper != "", "_PrefixFeedBackspace() must exist in the driver source")
-	Assert(Commit != "", "_PrefixCommitBackspace() must own the paired buffer mutation")
-	Assert(Finish != "", "_PrefixFinishBackspace() must own the deferred tooltip work")
-
-	CommitCall := InStr(Wrapper, "Commit := _PrefixCommitBackspace()")
-	FinishCall := InStr(Wrapper, "_PrefixFinishBackspace(Commit)")
-	Assert(CommitCall > 0 and FinishCall > CommitCall,
-		"the physical backspace path must commit both buffers before finishing the tooltip update")
-
-	EngineBackspace := InStr(Commit, "HSE_FeedBackspace(true, true)")
-	EmptyPreviewGate := InStr(Commit, '_PrefixBuffer == ""', true, EngineBackspace)
-	Recovery := InStr(Commit, "_PrefixWordTailFromEngine()", true, EmptyPreviewGate)
-	Publish := InStr(Commit, "_PrefixSetBuffer(NextPrefixBuffer)", true, Recovery)
-	Assert(EngineBackspace > 0 and EmptyPreviewGate > EngineBackspace
-		and Recovery > EmptyPreviewGate and Publish > Recovery,
-		"when the preview is empty, the committed backspace must first decrement the engine, "
-		. "recover its newly exposed word tail, then publish that value through the canonical writer")
+	global _PrefixModifierIsDown, HSE_Buffer, _PrefixBuffer
+	SavedEngine := HSE_Buffer, SavedPreview := _PrefixBuffer
+	SavedModifier := _PrefixModifierIsDown
+	try {
+		; "bonjour " then Backspace: the engine re-exposes the word the
+		; terminator had reset in the preview.
+		HSE_Buffer := "bonjour ", _PrefixBuffer := ""
+		_PrefixModifierIsDown := (*) => false
+		_OnPrefixKeyDown(0, 0x08, 0x0E)
+		AssertEqual("bonjour", HSE_Buffer, "the physical Backspace decrements the engine once")
+		AssertEqual("bonjour", _PrefixBuffer,
+			"with the preview empty, the committed Backspace recovers the engine's newly exposed word tail")
+	} finally {
+		HSE_Buffer := SavedEngine, _PrefixBuffer := SavedPreview
+		_PrefixModifierIsDown := SavedModifier
+		; The key scheduled a preview render, which would still be armed for the next test.
+		_PrefixCancelRender()
+	}
 }
 
 
