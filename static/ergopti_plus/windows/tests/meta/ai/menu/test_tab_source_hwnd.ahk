@@ -45,17 +45,11 @@ _TLTSH_Count(Haystack, Needle) {
 
 _TLTSH_CanonicalPrimitiveOwnsWholePolicy() {
 	AcceptBody := _DriverFuncBody("LLM_Tooltip_TryAcceptTab")
-	PolicyBody := _DriverFuncBody("_LLM_Accept_IsAllowed")
 	; The claim and the single injection call live in one helper shared by the
 	; Tab and validation-chord primitives, so the two cannot drift apart
 	; (llm-val-chord-inserts).
 	ClaimBody := _DriverFuncBody("_LLM_Accept_ClaimAndDispatch")
-	FocusBody := _DriverFuncBody("_LLM_Accept_FocusMatchesSource")
 	SlotBody := _DriverFuncBody("LLM_Tooltip_TryAcceptSlot")
-	; Each policy has one implementation, the refusal that names its failing
-	; gate; the predicates only compare it with "" (llm-accept-inserts).
-	SlotPolicyBody := _DriverFuncBody("_LLM_Accept_SlotRefusal")
-	BarePolicyBody := _DriverFuncBody("_LLM_Accept_BareTabRefusal")
 	ProbeBody := _DriverFuncBody("_LLM_Accept_ReadInputSnapshot")
 
 	Assert(InStr(AcceptBody, "LLM_Tooltip_GetAcceptSnapshot()") > 0
@@ -76,41 +70,11 @@ _TLTSH_CanonicalPrimitiveOwnsWholePolicy() {
 	Assert(InStr(SlotBody, "_LLM_Accept_SlotIsAllowed(") > 0
 		and InStr(SlotBody, "_LLM_Accept_ClaimAndDispatch(Presented") > 0,
 		"the validation-chord primitive must apply its own policy, then the shared claim")
-	Assert(InStr(_DriverFuncBody("_LLM_Accept_SlotIsAllowed"),
-			"_LLM_Accept_SlotRefusal(") > 0
-		and InStr(_DriverFuncBody("_LLM_Accept_IsBareUserTabEvent"),
-			"_LLM_Accept_BareTabRefusal(") > 0,
-		"each policy predicate must delegate to its single refusal implementation")
-	; The chord names the offer by its lifecycle: its own jump repaint replaces
-	; the exact record and surface before the modifiers are released
-	; (val-chord-survives-own-repaint).
-	Assert(InStr(_DriverFuncBody("_LLM_Accept_SameOffer"),
-		"ObjPtr(Presented.Lifecycle) == ObjPtr(ExpectedRecord.Lifecycle)") > 0,
-		"the validation-chord offer check must compare the shared lifecycle")
-	for Needle in ["!_LLM_Accept_SameOffer(Presented, ExpectedRecord)",
-			"Presented.ActiveIdx != SlotIdx",
-			"_LLM_Accept_AnyModifierDown(InputSnapshot)",
-			"_LLM_Accept_FocusMatchesSource(InputSnapshot, Presented.AcceptSource)"] {
-		Assert(InStr(SlotPolicyBody, Needle) > 0,
-			"validation-chord policy is missing required term: " . Needle)
-	}
+	; The policies themselves are driven in _TLTSH_PolicyDecisions below.
 	Assert(InStr(AcceptBody, "if _LLM_AcceptInProgress") > 0
 		and InStr(AcceptBody, "_LLM_Accept_IsBareUserTabEvent(") > 0,
 		"HotIf/InputHook callbacks may share a claim only after repeating bare user-Tab validation")
 
-	; The user's Tab is the physical Tab while it is down, or a tap-hold's Tab
-	; tap while the dispatcher still runs that very tap (llm-accept-inserts).
-	for Needle in ["TabProvenance", "ctrl_down", "alt_down", "shift_down",
-			"win_down", "tab_down", "TapHoldTapInDispatch() != TapKey"] {
-		Assert(InStr(BarePolicyBody, Needle) > 0,
-			"canonical bare-Tab event policy is missing required term: " . Needle)
-	}
-	Assert(InStr(PolicyBody, "_LLM_Accept_FocusMatchesSource(") > 0,
-		"the Tab policy must use the shared rendered-focus predicate")
-	for Needle in ["SourceHwnd == CurrentHwnd", "SourceControl == CurrentControl"] {
-		Assert(InStr(FocusBody, Needle) > 0,
-			"canonical rendered-focus policy is missing required term: " . Needle)
-	}
 	for Needle in ['GetKeyState("Tab", "P")', 'GetKeyState("Ctrl", "P")',
 			'GetKeyState("Alt", "P")', 'GetKeyState("Shift", "P")',
 			'GetKeyState("LWin", "P")', 'GetKeyState("RWin", "P")',
@@ -124,6 +88,76 @@ _TLTSH_CanonicalPrimitiveOwnsWholePolicy() {
 
 Test("LLM accept meta: canonical primitive owns bare-Tab and rendered-focus policy (AHK-05)",
 	_TLTSH_CanonicalPrimitiveOwnsWholePolicy)
+
+; A verified snapshot of the keys and focus at the accepting moment.
+_TLTSH_Snapshot(Overrides := 0) {
+	Snapshot := Map("known", true, "tab_down", true, "ctrl_down", false, "alt_down", false,
+		"shift_down", false, "win_down", false, "current_hwnd", 101, "current_control", 202)
+	if Overrides is Map
+		for Key, Value in Overrides
+			Snapshot[Key] := Value
+	return Snapshot
+}
+
+; The user's Tab is the physical Tab while it is down, or a tap-hold's Tab tap
+; while the dispatcher still runs that very tap, with no modifier held and the
+; focus on the control the prediction was rendered for (llm-accept-inserts).
+; Each predicate answers exactly what its single refusal names.
+_TLTSH_PolicyDecisions() {
+	global _TapHoldTapInDispatch
+	Source := Map("hwnd", 101, "control", 202)
+	Tap := Map("kind", "tap_hold_tap", "key_id", "tab_key")
+	Rows := [
+		["physical bare Tab", true, "", _TLTSH_Snapshot(), true],
+		["synthetic Tab", false, "", _TLTSH_Snapshot(), false],
+		["declared modifiers", true, "ctrl", _TLTSH_Snapshot(), false],
+		["Tab not physically down", true, "", _TLTSH_Snapshot(Map("tab_down", false)), false],
+		["Ctrl held", true, "", _TLTSH_Snapshot(Map("ctrl_down", true)), false],
+		["Alt held", true, "", _TLTSH_Snapshot(Map("alt_down", true)), false],
+		["Shift held", true, "", _TLTSH_Snapshot(Map("shift_down", true)), false],
+		["Win held", true, "", _TLTSH_Snapshot(Map("win_down", true)), false],
+		["unverified focus", true, "", _TLTSH_Snapshot(Map("known", false)), false],
+		["incomplete snapshot", true, "", Map("known", true), false],
+		["another window", true, "", _TLTSH_Snapshot(Map("current_hwnd", 999)), false],
+		["another control", true, "", _TLTSH_Snapshot(Map("current_control", 999)), false]
+	]
+	for Row in Rows {
+		AssertEqual(Row[5], _LLM_Accept_IsAllowed(Row[2], Row[3], Row[4], Source), Row[1])
+		AssertEqual(_LLM_Accept_BareTabRefusal(Row[2], Row[3], Row[4]) == "",
+			_LLM_Accept_IsBareUserTabEvent(Row[2], Row[3], Row[4]), Row[1] . ": one refusal implementation")
+	}
+	AssertFalse(_LLM_Accept_IsAllowed(true, "", _TLTSH_Snapshot(), Map()), "a render without a source never accepts")
+	Saved := IsSet(_TapHoldTapInDispatch) ? _TapHoldTapInDispatch : unset
+	try {
+		Released := _TLTSH_Snapshot(Map("tab_down", false))
+		_TapHoldTapInDispatch := "tab_key"
+		AssertTrue(_LLM_Accept_IsAllowed(Tap, "", Released, Source), "a tap-hold's tap accepts while it is dispatched")
+		_TapHoldTapInDispatch := "other_key"
+		AssertFalse(_LLM_Accept_IsAllowed(Tap, "", Released, Source), "another key's tap never accepts")
+		_TapHoldTapInDispatch := ""
+		AssertFalse(_LLM_Accept_IsAllowed(Tap, "", Released, Source), "a tap no longer dispatched never accepts")
+	} finally _TapHoldTapInDispatch := IsSet(Saved) ? Saved : unset
+	; The validation chord: the active slot of the same offer, no modifier
+	; held, the focus on the rendered control. Its own jump repaint publishes a
+	; successor record of the same lifecycle (val-chord-survives-own-repaint).
+	Lifecycle := {}
+	Presented := { Lifecycle: Lifecycle, Slots: ["a", "b"], ActiveIdx: 2, AcceptSource: Source }
+	Expected := { Lifecycle: Lifecycle }
+	Surface := {}
+	Chord := _TLTSH_Snapshot(Map("tab_down", false))
+	AssertEqual("", _LLM_Accept_SlotRefusal(Presented, Expected, Surface, 2, Chord), "the chord inserts its active slot")
+	AssertTrue(_LLM_Accept_SlotIsAllowed(Presented, Expected, Surface, 2, Chord), "and its predicate agrees")
+	AssertTrue(_LLM_Accept_SlotRefusal(Presented, { Lifecycle: {} }, Surface, 2, Chord) != "",
+		"another offer's lifecycle is refused")
+	AssertTrue(_LLM_Accept_SlotRefusal(Presented, Expected, Surface, 1, Chord) != "", "an inactive slot is refused")
+	AssertTrue(_LLM_Accept_SlotRefusal(Presented, Expected, Surface, 2, _TLTSH_Snapshot(Map("tab_down", false,
+		"alt_down", true))) != "", "a held modifier is refused")
+	AssertTrue(_LLM_Accept_SlotRefusal(Presented, Expected, Surface, 2, _TLTSH_Snapshot(Map("tab_down", false,
+		"current_control", 999))) != "", "another control is refused")
+	AssertFalse(_LLM_Accept_SlotIsAllowed(Presented, Expected, Surface, 3, Chord), "a slot past the offer is refused")
+}
+Test("LLM accept meta: the Tab and chord policies refuse every unverified acceptance (AHK-05)",
+	_TLTSH_PolicyDecisions)
 
 
 
