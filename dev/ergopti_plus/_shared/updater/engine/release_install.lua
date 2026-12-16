@@ -9,7 +9,7 @@
 --- install it through the driver's update path and restart. Each phase is
 --- reported to the page; a refusal or a failure ends the sequence visibly and
 --- keeps the backup. The macOS and Linux Versions hosts run it with their own
---- ports; Windows mirrors the same order in windows/modules/updater/release_install.ahk.
+--- ports; Windows mirrors the same order in windows/updater/engine/release_install.ahk.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Only a click starts it: install() is the bridge handler's, and nothing in
@@ -50,7 +50,7 @@ M.REASON = {
 	-- The armed replacement waited for a quit that never came, so nothing was replaced.
 	restart_expired = "changelog_window.install_error_restart_expired",
 	-- A feed-only list names no files and no digests. The macOS window hands the
-	-- channel's newest release to Sparkle instead (ui/changelog/init.lua);
+	-- channel's newest release to Sparkle instead (updater/ui/changelog/init.lua);
 	-- Windows and Linux install that release only once its downloaded asset
 	-- matches a detached signature of the pinned key (asset_signing.json), so
 	-- without a provisioned key every feed row keeps this refusal.

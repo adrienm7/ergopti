@@ -318,55 +318,106 @@ local _UNSEAL_PORTS = {
 	is_envelope = function(value) return TextCrypto.unwrap(value) ~= nil end,
 }
 
---- Reports whether this exact entry owns a previously started append receipt.
+--- Reports whether this exact entry belongs to a previously started append receipt.
 --- @param entry table|nil
 --- @return boolean
 function M.has_pending_entry(entry)
-	return entry ~= nil and _pending_append ~= nil and _pending_append.entry == entry
+	if entry == nil or _pending_append == nil then return false end
+	for _, owned in ipairs(_pending_append.entries) do
+		if owned == entry then return true end
+	end
+	return false
 end
 
---- Append one event, retaining its exact serialized receipt after any refusal.
---- Hot-path success performs one write and no position query or body read.
---- @param entry table The exact event retained by the deferred FIFO operation.
---- @return boolean True only after the complete row is acknowledged.
-function M.append_log(entry)
-	if not _require_init("append_log") or _pending_rollover or _append_active or _missing_path then return false end
-	if type(entry) ~= "table" or type(entry.type) ~= "string" then
-		Logger.warn(LOG, "append_log: invalid entry — skipping")
+--- The exact entries of the started append receipt, in order, or nil.
+--- A refused batch must be retried with exactly these entries.
+--- @return table|nil entries A copy of the pending batch.
+function M.pending_entries()
+	if _pending_append == nil then return nil end
+	local copy = {}
+	for index, entry in ipairs(_pending_append.entries) do copy[index] = entry end
+	return copy
+end
+
+--- Whether a requested batch is exactly the started receipt.
+--- @param entries table Requested entries.
+--- @return boolean
+local function _same_batch(entries)
+	local owned = _pending_append.entries
+	if #entries ~= #owned then return false end
+	for index, entry in ipairs(entries) do
+		if owned[index] ~= entry then return false end
+	end
+	return true
+end
+
+--- Serializes one entry into its journal line.
+--- @param entry table Event entry.
+--- @return string|nil line Complete line without framing, or nil after a logged refusal.
+local function _encode_line(entry)
+	entry.timestamp = entry.timestamp or _now_ts()
+	-- Under at-rest encryption the journal must not keep the readable
+	-- copy of what the SQL columns seal; a failed seal writes nothing.
+	local journal_entry, unsealed_field = JournalSeal.seal(entry, _seal_ports(entry))
+	if journal_entry == nil then
+		Logger.error(LOG, "At-rest encryption could not seal journal field '%s'; entry kept for retry.",
+			tostring(unsealed_field))
+		return nil
+	end
+	local encoded, str = pcall(json.encode, journal_entry)
+	if not encoded or type(str) ~= "string" then
+		Logger.error(LOG, "JSON encode failed for journal entry type '%s'.", tostring(entry.type))
+		return nil
+	end
+	return (str:gsub("\n", "")) .. "\n"
+end
+
+--- Append several events in order as ONE write, retaining the exact serialized
+--- receipt of the whole batch after any refusal. With the configuration folder
+--- on a network share every write is a round trip on the thread that serves
+--- the event taps, so a drain of N keystroke rows pays one, not N.
+--- @param entries table Ordered event entries retained by the deferred FIFO.
+--- @return boolean True only after every row of the batch is acknowledged.
+function M.append_batch(entries)
+	if not _require_init("append_batch") or _pending_rollover or _append_active or _missing_path then return false end
+	if type(entries) ~= "table" or #entries == 0 then
+		Logger.warn(LOG, "append_batch: empty batch — skipping")
 		return false
 	end
-	if _pending_append and _pending_append.entry ~= entry then
-		Logger.error(LOG, "Cannot append another entry while the original journal append remains pending.")
+	for _, entry in ipairs(entries) do
+		if type(entry) ~= "table" or type(entry.type) ~= "string" then
+			Logger.warn(LOG, "append_batch: invalid entry — skipping")
+			return false
+		end
+	end
+	if _pending_append and not _same_batch(entries) then
+		Logger.error(LOG, "Cannot append another batch while the original journal append remains pending.")
 		return false
 	end
 	-- A receipt started before an encryption request must settle exactly while
 	-- the cipher is still off; a new textual row has no such authority.
-	if TriggerRoi.is_text_event(entry) then
-		local allowed = type(TextCipher.roi_text_enabled) == "function" and TextCipher.roi_text_enabled() == true
-		if not allowed and (not M.has_pending_entry(entry) or TextCipher.is_enabled() ~= false) then
-			return false
+	for _, entry in ipairs(entries) do
+		if TriggerRoi.is_text_event(entry) then
+			local allowed = type(TextCipher.roi_text_enabled) == "function" and TextCipher.roi_text_enabled() == true
+			if not allowed and (not M.has_pending_entry(entry) or TextCipher.is_enabled() ~= false) then
+				return false
+			end
 		end
 	end
 	_append_active = true
 	local attempted, accepted = pcall(function()
 		if not _pending_append then
-			entry.timestamp = entry.timestamp or _now_ts()
-			-- Under at-rest encryption the journal must not keep the readable
-			-- copy of what the SQL columns seal; a failed seal writes nothing.
-			local journal_entry, unsealed_field = JournalSeal.seal(entry, _seal_ports(entry))
-			if journal_entry == nil then
-				Logger.error(LOG, "At-rest encryption could not seal journal field '%s'; entry kept for retry.",
-					tostring(unsealed_field))
-				return false
-			end
-			local encoded, str = pcall(json.encode, journal_entry)
-			if not encoded or type(str) ~= "string" then
-				Logger.error(LOG, "JSON encode failed for journal entry type '%s'.", tostring(entry.type))
-				return false
+			local lines = {}
+			for index, entry in ipairs(entries) do
+				local line = _encode_line(entry)
+				if line == nil then return false end
+				lines[index] = line
 			end
 			if not _log_handle and not _open_append_handle() then return false end
-			_pending_append = { handle = _log_handle, entry = entry, anchor = _append_end,
-				bytes = (_append_boundary_required and "\n" or "") .. str:gsub("\n", "") .. "\n",
+			local owned = {}
+			for index, entry in ipairs(entries) do owned[index] = entry end
+			_pending_append = { handle = _log_handle, entries = owned, anchor = _append_end,
+				bytes = (_append_boundary_required and "\n" or "") .. table.concat(lines),
 				verified = 0, failed = false }
 		end
 		return _resume_append()
@@ -377,6 +428,17 @@ function M.append_log(entry)
 		return false
 	end
 	return accepted
+end
+
+--- Append one event, retaining its exact serialized receipt after any refusal.
+--- @param entry table The exact event retained by the deferred FIFO operation.
+--- @return boolean True only after the complete row is acknowledged.
+function M.append_log(entry)
+	if type(entry) ~= "table" or type(entry.type) ~= "string" then
+		Logger.warn(LOG, "append_log: invalid entry — skipping")
+		return false
+	end
+	return M.append_batch({ entry })
 end
 
 

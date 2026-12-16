@@ -20,8 +20,8 @@
 
 _AGHF_EntrySource() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk", "UTF-8")
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Src := FileRead(WindowsDir . "\Ergoptia.ahk", "UTF-8")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 	return _StripFullLineComments(Src)
 }
 

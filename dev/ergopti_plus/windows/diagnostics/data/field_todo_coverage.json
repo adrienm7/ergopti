@@ -450,12 +450,6 @@
 			"not_testable": "Needs a person at the PC: an installed driver's tray menu read by eye."
 		},
 		{
-			"id": "ai_off_exe_pair",
-			"title": "The full and AI-off release exes side by side",
-			"checks": [],
-			"not_testable": "Needs a person at the PC with a release's two compiled exes: the field run drives a driver started from the clone, which has no compiled pair. The launch job of ci-windows.yml boots the AI-off exe on every run."
-		},
-		{
 			"id": "remote_authentication",
 			"title": "Remote authentication with IBM and Google",
 			"checks": [],
@@ -745,7 +739,7 @@
 		},
 		{
 			"id": "exe_details",
-			"title": "Exe details of a CI-built ErgoptiPlus.exe",
+			"title": "Exe details of a CI-built Ergoptia.exe",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
 		},

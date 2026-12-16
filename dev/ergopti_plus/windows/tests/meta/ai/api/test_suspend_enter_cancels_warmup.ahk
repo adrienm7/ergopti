@@ -9,7 +9,7 @@
 ; succeed (warmup-retry-bypasses-suspend). The tick's and the scheduler's own
 ; pause refusals are called under a real Suspend in
 ; tests/unit/ai/api/test_ollama_warmup_pause.ahk. This step stays a source scan:
-; the pause entry lives in ErgoptiPlus.ahk, which the headless runner cannot
+; the pause entry lives in Ergoptia.ahk, which the headless runner cannot
 ; include.
 ; ==============================================================================
 
@@ -29,7 +29,7 @@ _WRS_SuspendEnterCancelsWarmupRetry() {
 	Src := _DriverSourceConcat()
 	; Search from the declaration of Ergopti_OnSuspendEnter in the tail.
 	FuncPos := InStr(Src, "Ergopti_OnSuspendEnter() {")
-	Assert(FuncPos > 0, "Ergopti_OnSuspendEnter must exist in ErgoptiPlus.ahk")
+	Assert(FuncPos > 0, "Ergopti_OnSuspendEnter must exist in Ergoptia.ahk")
 	Tail := SubStr(Src, FuncPos)
 	; The cancel call must appear before the next function definition.
 	NextFunc := InStr(Tail, "`nErgopti_On")

@@ -183,7 +183,7 @@ _TMF_HandlerOrder() {
 		"every published rebuild re-appends the handler after the population's")
 	; The entry point by name, wherever it lives: the census helper throws on a
 	; rename, where a pinned path would read the wrong file or none.
-	Boot := _DriverFileSource("ErgoptiPlus.ahk")
+	Boot := _DriverFileSource("Ergoptia.ahk")
 	AssertTrue(InStr(Boot, "`nTrayMenuFont_Init()") > InStr(Boot, "`nReadingPrefs_Init(_IniCache)"),
 		"the boot prepares the tray font once the reading choices are read")
 }

@@ -11,15 +11,15 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.onboarding_install_fixture")
-local Scenario = require("tests.support.onboarding_install_scenarios")
+local Fixture = require("tests.support.onboarding.install_fixture")
+local Scenario = require("tests.support.onboarding.install_scenarios")
 
 --- Runs a scenario with a recording download window and a growing partial file.
 local function with_window(run)
-	local saved = { window = package.loaded["ui.download_window"], timings = package.loaded["core.timing.engine.timings"] }
+	local saved = { window = package.loaded["updater.ui.download_window"], timings = package.loaded["core.timing.engine.timings"] }
 	local window = { events = {} }
 	local function record(...) window.events[#window.events + 1] = table.concat({ ... }, " ") end
-	package.loaded["ui.download_window"] = {
+	package.loaded["updater.ui.download_window"] = {
 		show = function(opts) record("show", opts.kind); return true end,
 		session_id = function() return 1 end,
 		transfer = function(done, total) record("bytes", done, total) end,
@@ -37,7 +37,7 @@ local function with_window(run)
 		hs.fs.symlinkAttributes = function() return { mode = "file", size = size } end
 		run(onboarding, calls, window, function(bytes) size = bytes end)
 	end)
-	package.loaded["ui.download_window"] = saved.window
+	package.loaded["updater.ui.download_window"] = saved.window
 	package.loaded["core.timing.engine.timings"] = saved.timings
 	if not ok then error(err, 0) end
 end

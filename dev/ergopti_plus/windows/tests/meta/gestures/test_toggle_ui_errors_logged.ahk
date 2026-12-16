@@ -8,7 +8,7 @@
 ; When either callback threw (e.g. KLUI_ToggleApps hitting a WebView2
 ; cold-start failure, or OpenPersonalEditor finding a missing file), the
 ; exception was silently discarded. The action appeared as a missed gesture
-; and nothing was written to ErgoptiPlus_errors_*.log.
+; and nothing was written to Ergoptia_errors_*.log.
 ;
 ; Fix (AHK-31): both `try open_fn.Call()` and `try close_fn.Call()` are
 ; replaced with try/catch blocks that call LoggerError so failures reach
@@ -39,7 +39,7 @@ _TGTUEL_CheckToggleUIErrorsLogged() {
 
 	; (a) catch must be present for both dispatch sites
 	Assert(InStr(Body, "catch"),
-		"AHK-31: GestureGenericToggleUI must have catch blocks for open_fn and close_fn dispatch — bare try silently swallows callback failures and produces no diagnostic trace in ErgoptiPlus_errors_*.log")
+		"AHK-31: GestureGenericToggleUI must have catch blocks for open_fn and close_fn dispatch — bare try silently swallows callback failures and produces no diagnostic trace in Ergoptia_errors_*.log")
 
 	; (b) LoggerError must be present so the error reaches the errors-only log sink
 	Assert(InStr(Body, "LoggerError"),

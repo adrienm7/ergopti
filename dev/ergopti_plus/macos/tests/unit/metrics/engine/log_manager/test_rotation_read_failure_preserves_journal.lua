@@ -168,7 +168,9 @@ local function run_rollover_case(failure_mode, exercise_resume)
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.events.timer_scheduler"] = {
 			after = function(delay, callback)
-				assert(delay == 0 and type(callback) == "function" and scheduled == nil)
+				-- The journal drain is armed for its coalescing window.
+				assert(delay == require("core.timing.engine.timings").sec("keystats", "journal_coalesce_ms")
+					and type(callback) == "function" and scheduled == nil)
 				scheduled = { timer = {}, committed = true, callback = callback }
 				return scheduled, true
 			end,

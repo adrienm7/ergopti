@@ -51,18 +51,21 @@ for tag in releases_json:gmatch('"tag_name"%s*:%s*"([^"]+)"') do
 	if tag:match("^v%d+%.%d+%.%d+") then ergopti_tags[#ergopti_tags + 1] = tag end
 end
 if #ergopti_tags == 0 then abort("GitHub's release API is unreachable or lists no Ergopti release.") end
---- The first release the channel's view lists, in GitHub's order.
+--- The first release the channel's view lists, in GitHub's order, by the
+--- shared channel registry's own tag rule: a tag no channel owns (a hand-made
+--- or experimental tag) is listed by no view, as the page lists it.
 --- @param channel string "dev" or "main".
 --- @return string|nil tag
 local function head_for(channel)
+	local registry = require("updater.engine.manager").CHANNELS
 	for _, tag in ipairs(ergopti_tags) do
-		if channel == "dev" or tag:match("^v%d+%.%d+%.%d+$") then return tag end
+		if registry.visible_in(channel, tag) then return tag end
 	end
 end
 print("  newest published Ergopti release: " .. ergopti_tags[1])
 
 local Manager = require("core.ui.ui.webview_manager")
-local Updater = require("modules.updater.manager")
+local Updater = require("updater.engine.manager")
 -- Actual script-control pause state, with lifecycle callbacks scoped to the
 -- one native changelog window owned by this fixture.
 local script_actions = require("shortcuts.engine.script_actions").new({

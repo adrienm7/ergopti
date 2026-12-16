@@ -26,7 +26,8 @@ const KEY_SHAPE = (function () {
 	function isTwoRowL(geometry) {
 		return (
 			Boolean(geometry) &&
-			(geometry.height || 1) > 1 &&
+			// A key row is one key unit tall, so more than that is more than one row.
+			geometry.height > 1 &&
 			typeof geometry.bottom_col === 'number' &&
 			typeof geometry.bottom_width === 'number'
 		);

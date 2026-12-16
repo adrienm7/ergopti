@@ -75,14 +75,14 @@ Test("boot error net: startup faults clean up and exit instead of becoming half-
 _BEBFR_ErrorNetArmedBeforeFirstPump() {
     SplitPath(A_ScriptDir, , &WindowsDir)
     Src := ""
-    try Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-    Assert(Src != "", "ErgoptiPlus.ahk must be readable for the first-pump meta-test")
+    try Src := FileRead(WindowsDir . "\Ergoptia.ahk")
+    Assert(Src != "", "Ergoptia.ahk must be readable for the first-pump meta-test")
     Code := _StripFullLineComments(Src)
 
     OnErrPos := InStr(Code, "OnError(ErgoptiGlobalErrorHandler)")
     BundlePos := InStr(Code, "Bundle_Init()")
     KanaPos := InStr(Code, "_ALTGR_KANA_FIXUP := False")
-    Assert(OnErrPos > 0 && BundlePos > 0, "ErgoptiPlus.ahk must arm OnError and call Bundle_Init()")
+    Assert(OnErrPos > 0 && BundlePos > 0, "Ergoptia.ahk must arm OnError and call Bundle_Init()")
     Assert(OnErrPos < BundlePos,
         "the global error net must be armed BEFORE Bundle_Init's message-pumping RunWait, or a keypress during the extraction throws with no net at all")
     Assert(KanaPos > 0 && KanaPos < BundlePos,
@@ -100,8 +100,8 @@ Test("boot error net: armed before the first message pump, with #HotIf globals s
 _BEBFR_EmitRegistryPrecedesPersonalHotkeys() {
     SplitPath(A_ScriptDir, , &WindowsDir)
     Src := ""
-    try Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-    Assert(Src != "", "ErgoptiPlus.ahk must be readable for the personal-hotkey boot-order guard")
+    try Src := FileRead(WindowsDir . "\Ergoptia.ahk")
+    Assert(Src != "", "Ergoptia.ahk must be readable for the personal-hotkey boot-order guard")
     Code := _StripFullLineComments(Src)
 
     RegistryPos := InStr(Code, "_EMIT_SUPPRESSING_HOOKS := [")

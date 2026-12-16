@@ -1223,6 +1223,8 @@ end
 --- runtime (keyboard/engine/init.lua M._owned.reconcile).
 -- Literal template names, so the menu parity gate sees each publication.
 local NOT_INSTALLED = function() return ManifestMenu.template_rows("tap_hold_owned_not_installed_rows", {}) end
+-- An installed runtime the capture's identity proof refused: the install retires and replaces it.
+local IDENTITY_REFUSED = function() return ManifestMenu.template_rows("tap_hold_owned_identity_refused_rows", {}) end
 local SERVICE_STOPPED = function() return ManifestMenu.template_rows("tap_hold_owned_service_stopped_rows", {}) end
 local CLOSE_FAILED = function() return ManifestMenu.template_rows("tap_hold_owned_close_failed_rows", {}) end
 local BLOCK_ROWS = {
@@ -1237,6 +1239,7 @@ local BLOCK_ROWS = {
 	other_karabiner_still_running = CLOSE_FAILED,
 	artifact_fetch_failed = function() return ManifestMenu.template_rows("tap_hold_owned_fetch_failed_rows", {}) end,
 	capture_start_refused = function() return ManifestMenu.template_rows("tap_hold_owned_capture_refused_rows", {}) end,
+	capture_identity_refused = IDENTITY_REFUSED,
 }
 
 --- The reasons this menu explains, so a test can hold them to the owner's
@@ -1282,7 +1285,7 @@ local function owned_runtime_block_rows(karabiner)
 			end,
 		}) or {}) do rows[#rows + 1] = row end
 	end
-	if rows_fn == NOT_INSTALLED and type(karabiner.install_owned_runtime) == "function" then
+	if (rows_fn == NOT_INSTALLED or rows_fn == IDENTITY_REFUSED) and type(karabiner.install_owned_runtime) == "function" then
 		-- WP8's first install: the row opens a confirmation, never the install itself.
 		for _, row in ipairs(ManifestMenu.template_rows("tap_hold_owned_install_rows", {
 			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_INSTALL] = function()

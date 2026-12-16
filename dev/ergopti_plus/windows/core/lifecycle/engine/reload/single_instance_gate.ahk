@@ -4,7 +4,7 @@
 ; MODULE: Single-Instance Gate Decision
 ; DESCRIPTION:
 ; Pure classification for the entry point's named-mutex acquisition. Native
-; calls remain in ErgoptiPlus.ahk because the gate runs before normal adapter
+; calls remain in Ergoptia.ahk because the gate runs before normal adapter
 ; bootstrap; this module makes every native result deterministic and testable.
 ; ==============================================================================
 

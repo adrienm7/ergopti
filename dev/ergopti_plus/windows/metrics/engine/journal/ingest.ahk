@@ -129,6 +129,42 @@ KL_ReadNewTodayLog(Token := 0) {
 	}
 }
 
+; Whether a typing burst's durable handoff to today.log is due. The first burst
+; journals at once; later ones wait typing_journal_interval_ms after the last
+; handoff or committed ingest, which bounds the RAM-only window of sustained
+; typing without a flush round trip on every ingest tick.
+; @param NowTick {Integer} A_TickCount of the tick asking.
+; @returns {Boolean} True when the pending entries must be journaled now.
+_KL_TypingJournalDue(NowTick) {
+	Last := Keystats._journal_handoff_tick
+	return Last = 0
+		|| ((NowTick - Last) & 0xFFFFFFFF) >= TimingsGet("keystats", "typing_journal_interval_ms")
+}
+
+; Records whether the last committed pass read today.log to its end, keyed by
+; the journal date so a rollover's fresh file is never taken as drained.
+; @param SourceEof {Boolean} Whether the reader reached the end of today.log.
+_KL_IngestNoteDrained(SourceEof) {
+	Keystats._ingest_drained_mark := SourceEof
+		? Keystats.today_log_date . "@" . Keystats.today_log_offset : ""
+}
+
+; Whether today.log holds nothing the last pass did not commit. This process is
+; the file's only writer: with no pending entry, no line appended since (the
+; append handle still sits at the committed offset) and the same journal date,
+; reading it again can only find what was already ingested.
+; @returns {Boolean} True when an idle tick has no file work to do.
+_KL_IngestJournalDrained() {
+	if Keystats._pending_entries.Length
+		return false
+	if (Keystats._ingest_drained_mark == ""
+		|| Keystats._ingest_drained_mark != Keystats.today_log_date . "@" . Keystats.today_log_offset)
+		return false
+	if Keystats.HasOwnProp("_today_fh") && IsObject(Keystats._today_fh)
+		return Keystats._today_fh.Pos = Keystats.today_log_offset
+	return true
+}
+
 KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	; Admission can repair disk state, so paused or inactive timers refuse first.
 	; Recheck inside the scope because repair itself is interruptible.
@@ -176,13 +212,27 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	    ; used to throw away the whole closing batch (session_end, idle_end, the
 	    ; final roi_snapshot), leaving events_session with an unpaired session_start.
 	    if (!force and !Keystats._shutting_down and IsSet(KLHook) and KLHook.last_tick != 0 and (A_TickCount - KLHook.last_tick) & 0xFFFFFFFF < KeystatsConst.INGEST_IDLE_MS) {
+			; The durable handoff ends in FlushFileBuffers, a round trip to the
+			; server when the configuration folder is a network share, and it ran
+			; on every tick of a typing burst. Debounced, sustained typing still
+			; reaches today.log within typing_journal_interval_ms.
+			if !_KL_TypingJournalDue(A_TickCount)
+				return Map("ok", true, "eof", false, "reason", "typing_debounced",
+					"journaled", 0)
 			JournalResult := _KL_JournalPendingEntries(0, Scope.Token)
 			if !JournalResult["ok"]
 				return Map("ok", false, "eof", false,
 					"reason", JournalResult["reason"])
+			Keystats._journal_handoff_tick := A_TickCount
 			return Map("ok", true, "eof", false, "reason", "typing",
 				"journaled", JournalResult["journaled"])
 		}
+		; Nothing new since the last pass reached the end of today.log: no file is
+		; flushed, opened or read. The idle tick used to do all three every five
+		; seconds, each one a network round trip on a remote configuration folder.
+		if (!force && !Keystats._shutting_down && _KL_IngestJournalDrained())
+			return Map("ok", true, "eof", true, "reason", "already_current",
+				"committed_offset", Keystats.today_log_offset)
 	    ; Prefer the in-RAM queue when available — it sidesteps KL_JsonDecode
 	    ; entirely (COM ScriptControl is x86-only and silently empties Maps
 	    ; on 64-bit hosts). The JSONL pass is still used to drain anything
@@ -321,6 +371,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 					return Map("ok", false, "eof", false, "reason", "state_failed")
 				}
 			}
+			_KL_IngestNoteDrained(source_eof)
 			return Map("ok", true, "eof", source_eof,
 				"committed_offset", Keystats.today_log_offset)
 		}
@@ -357,6 +408,7 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	            Keystats.today_log_offset := old_offset
 	            return Map("ok", false, "eof", false, "reason", "state_failed")
 	        }
+	        _KL_IngestNoteDrained(source_eof)
 	        return Map("ok", true, "eof", source_eof,
 	            "committed_offset", Keystats.today_log_offset)
 	    }
@@ -427,6 +479,8 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	    catch as err
 	        try LoggerError("Keystats", "Metrics sidecar warm-up could not be re-armed: {1}.", err.Message)
 
+	    Keystats._journal_handoff_tick := A_TickCount
+	    _KL_IngestNoteDrained(source_eof)
 	    return Map("ok", true, "eof", source_eof,
 	        "committed_offset", Keystats.today_log_offset)
 	} finally {

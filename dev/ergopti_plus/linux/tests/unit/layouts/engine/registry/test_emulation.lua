@@ -176,9 +176,10 @@ helpers.describe("layout emulation (Linux consumption)", function()
 		helpers.assert_true(not press(M, KEY_F1, { ctrl = true }), "a key outside the layout passes")
 	end)
 
-	-- The Windows built-in base reads the four accented-letter choices; the
-	-- shared emulation took every chord from the Command level, so Ctrl+è stayed
-	-- Ctrl+Z whatever letter the user chose, or with the shortcut off.
+	-- The Windows built-in base reads the picked letters; the shared emulation
+	-- took every chord from the Command level, so Ctrl+è stayed Ctrl+Z whatever
+	-- letter the user chose. With none picked, the Ergopti layout's own letters
+	-- (maintainer decision of 2026-12-14), ★'s s included.
 	helpers.it("sends the letter chosen for an accented key of an Ergopti layout (accented-emulated)", function()
 		local function family_source(id)
 			for _, entry in ipairs(INDEX.layouts) do
@@ -190,26 +191,36 @@ helpers.describe("layout emulation (Linux consumption)", function()
 			return nil, "not shipped"
 		end
 		local config = { layout = { emulated_layout = "ergopti", ergopti_base = true },
-			shortcuts = { e_grave = { enabled = true, letter = "k" } } }
+			shortcuts = { enabled = true, e_grave = { letter = "k" } } }
 		local M, record = fixture({}, { source = family_source, read_config = function() return config end })
 		helpers.assert_true(M.reload())
 		helpers.assert_true(press(M, KEY_Q, { ctrl = true }), "Ctrl+è is replaced")
 		helpers.assert_eq(record.shortcuts, { "k" }, "the letter chosen for è, not the Command level's z")
+		-- The Shortcuts master gates the picked letter, as on Windows; the layout's stays.
+		config.shortcuts.enabled = false
+		helpers.assert_true(M.reload())
+		helpers.assert_eq(M.chord_key({ code = KEY_Q, mods = { ctrl = true } }), "z",
+			"with the Shortcuts master off the layout's own letter is sent")
+		config.shortcuts.enabled = true
+		helpers.assert_true(M.reload())
 		helpers.assert_eq(M.chord_key({ code = KEY_Q, mods = { ctrl = true } }), "k", "the shortcut slots match it too")
 		helpers.assert_true(M.owns_chord({ code = KEY_Q, mods = { ctrl = true } }),
 			"the OS-layout accented shortcuts leave the key to the emulation")
-		-- Switched off, the chord keeps the accented letter, as « Désactivé » on Windows.
-		config.shortcuts.e_grave = { enabled = false, letter = "k" }
+		-- Unset: the layout's own letter, as Windows' « Par défaut (disposition) ».
+		config.shortcuts.e_grave = {}
 		helpers.assert_true(M.reload())
-		helpers.assert_true(press(M, KEY_Q, { ctrl = true }))
-		helpers.assert_eq(record.shortcuts, { "k", "è" })
-		-- Another family keeps its own Command level.
+		helpers.assert_true(press(M, KEY_Q, { ctrl = true, alt = true, meta = true, shift = true }))
+		helpers.assert_eq(record.shortcuts, { "k", "z" }, "every non-typing chord sends the layout's z")
+		helpers.assert_eq(M.accented_layout_letter("e_grave"), "z", "the menu's default row names it")
+		-- Ergopti+ types ★ where Ergopti has j: its chords send s, not the Command level's j.
+		config.layout.emulated_layout = "ergopti_plus"
+		helpers.assert_true(M.reload())
+		helpers.assert_eq(M.accented_layout_letter("star"), "s")
+		-- Another family keeps its own Command level while nothing is picked.
 		config.layout.emulated_layout = "ergol"
-		config.shortcuts.e_grave = { enabled = true, letter = "k" }
 		helpers.assert_true(M.reload())
 		helpers.assert_eq(M.status().id, "ergol")
-		helpers.assert_true(M.chord_key({ code = KEY_Q, mods = { ctrl = true } }) ~= "k",
-			"ergol's chord comes from its Command level, not the choice")
+		helpers.assert_eq(M.accented_layout_letter("e_grave"), nil, "ergol defines no accented letter")
 	end)
 
 	helpers.it("leaves the chords of a key it does not emulate to the OS layout (accented-emulated)", function()

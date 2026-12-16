@@ -488,6 +488,29 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		os.execute("rm -rf '" .. dir .. "'")
 	end)
 
+	helpers.it("keeps the stored items' application value across a product rename (linux-api-key-secret-service)", function()
+		-- 1.2.0 renamed the product (Ergopti+ to Ergoptia): items stored before
+		-- carry application=ErgoptiPlus and must stay found after the rename.
+		local Identifiers = require("core.text.engine.identifiers")
+		local product = Identifiers.app.name
+		Identifiers.app.name = "Ergoptia"
+		local tool, dir = stand_in("exit 0")
+		local ok, err = pcall(function()
+			local Store = helpers.load_module("ai.engine.settings.api_token_store")
+			Store._set_backend_for_test(nil)
+			Store._set_tool_for_test(tool)
+			local reference = Store.store("cerebras-1", "csk-renamed\n")
+			helpers.assert_true(reference ~= nil, "the store succeeds")
+			local args = recorded(dir, "args")
+			helpers.assert_true(args:find("application\nErgoptiPlus\napi_key\n", 1, true) ~= nil, args)
+			Store._set_tool_for_test(nil)
+		end)
+		Identifiers.app.name = product
+		Fake.uninstall()
+		os.execute("rm -rf '" .. dir .. "'")
+		assert(ok, err)
+	end)
+
 	helpers.it("reports the service's message when it refuses, and reads an absent key as absent (linux-api-key-secret-service)", function()
 		local tool, dir = stand_in("echo 'secret-tool: Cannot autolaunch D-Bus' >&2; exit 1")
 		local Store = helpers.load_module("ai.engine.settings.api_token_store")
@@ -533,7 +556,7 @@ assert(reasons["secret-service:fixture#1"] ~= "absent", "unreadable diagnostics 
 		Fake.uninstall()
 	end)
 
-	-- Measured on a real gnome-keyring (tests/hardware/run_keyring_receipts.sh):
+	-- Measured on a real gnome-keyring (tests/hardware/core/run_keyring_receipts.sh):
 	-- a lookup whose unlock prompt is dismissed and a clear on a locked keyring
 	-- both exit 1 with nothing on stderr, as an absent item does, and the clear
 	-- removes nothing. `search` without --unlock prompts for nothing and still

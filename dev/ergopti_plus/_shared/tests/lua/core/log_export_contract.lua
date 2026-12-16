@@ -82,7 +82,7 @@ return function(helpers, json, shared_root)
 		end)
 
 		helpers.it("writes stored entries a reader walks back from the central directory", function()
-			local entries = { { name = "ErgoptiPlus_2026-11-25.log", data = "one\n" },
+			local entries = { { name = "Ergoptia_2026-11-25.log", data = "one\n" },
 				{ name = "crash_reports/a.json", data = "{}" } }
 			local bytes = Zip.build(entries, { year = 2026, month = 11, day = 25, hour = 10, min = 0, sec = 0 })
 			local eocd = #bytes - 21

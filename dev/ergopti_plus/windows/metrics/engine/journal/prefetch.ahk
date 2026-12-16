@@ -908,7 +908,7 @@ KLPF_SettleStudioWorker(generation, exit_code, stdout := "", stderr := "") {
 		KLPFWorker.settling.Delete(generation)
 		if exit_code = 0
 				return true
-		try LoggerWarn("KLReader", "The Ergopti Studio worker failed after its read was delivered; the reader image was not saved (exit={1}): {2}", exit_code, KLPF_WorkerDiagnostic(stdout, stderr))
+		try LoggerWarn("KLReader", "The Ergopti Studio worker failed after its read was delivered; the reader image was not saved (exit={1}): {2}", KLPF_WorkerExitText(exit_code), KLPF_WorkerDiagnostic(stdout, stderr))
 		return false
 }
 
@@ -1092,7 +1092,7 @@ KLPF_OnWorkerDone(which, generation, exit_code, stdout, stderr) {
 		if exit_code = KLPFWorker.INCOMPLETE_EXIT_CODE && !A_IsSuspended && FSExists(stage)
 				status := "incomplete"
 		if (status = "failed")
-				try LoggerWarn("KLReader", "Background metrics projection failed for '{1}' (exit={2}): {3}", which, exit_code, KLPF_WorkerDiagnostic(stdout, stderr))
+				try LoggerWarn("KLReader", "Background metrics projection failed for '{1}' (exit={2}): {3}", which, KLPF_WorkerExitText(exit_code), KLPF_WorkerDiagnostic(stdout, stderr))
 		if (status = "ok" || status = "incomplete")
 				KLPF_NoteReadCompleteness(which . ":" . job.Get("mode", "range"), status = "ok",
 						KLPF_WorkerDiagnostic(stdout, stderr))
@@ -1137,6 +1137,25 @@ KLPF_WorkerDiagnostic(stdout := "", stderr := "") {
 		captured := Trim(RegExReplace(captured, "[\r\n]+", " "))
 		return StrLen(captured) > MAX_CHARS
 				? SubStr(captured, -MAX_CHARS) : captured
+}
+
+; Name a worker exit code. A Windows crash ends the process with an NTSTATUS
+; and no output: exit=3221226525 (0xC000041D) said nothing on 2026-12-14 21:12,
+; when the same night's next failure was the worker's MemoryError.
+; @param exit_code {Integer} The worker's exit code.
+; @returns {String} The decimal code, with its hex NTSTATUS and name for a crash.
+KLPF_WorkerExitText(exit_code) {
+		static CRASHES := Map(
+				0xC0000005, "access violation",
+				0xC0000017, "out of memory",
+				0xC00000FD, "stack overflow",
+				0xC000012D, "commit limit reached: out of memory and page file",
+				0xC0000409, "fail-fast exception",
+				0xC000041D, "unhandled exception inside a Windows callback, such as a failed allocation")
+		if !(exit_code is Integer) || exit_code < 0xC0000000 || exit_code > 0xFFFFFFFF
+				return String(exit_code)
+		return Format("{1} = 0x{2:08X}, a crash: {3}", exit_code, exit_code,
+				CRASHES.Get(exit_code, "unnamed NTSTATUS"))
 }
 
 ; Refuse a malformed worker invocation with exit code 2, after writing the

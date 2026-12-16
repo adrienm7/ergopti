@@ -41,8 +41,8 @@
 ; ``to_section``. The other ops own their source shapes (chord tables, variant
 ; witnesses, companions, prefixes) and keep them byte for byte.
 _ConfigMigrateRespelledOps() {
-	static Ops := Map("rename", true, "copy_if_absent", true, "delete", true, "map_value", true,
-		"set_if_absent", true)
+	static Ops := Map("rename", true, "copy_if_absent", true, "delete", true, "delete_when", true,
+		"map_value", true, "set_if_absent", true)
 	return Ops
 }
 

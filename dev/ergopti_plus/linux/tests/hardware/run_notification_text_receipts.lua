@@ -230,7 +230,7 @@ local ok, err = xpcall(function()
 			end, 800), "admitted notification never reached the actual native wire")
 			assert(#notifications == prior_notifications + 1, "one send must create exactly one native wire notification")
 			local wire = notifications[#notifications]
-			assert(wire[1] == "Ergopti+" and wire[4] == (case.prefix or "") .. (case.title or "Ergopti+")
+			assert(wire[1] == "Ergoptia" and wire[4] == (case.prefix or "") .. (case.title or "Ergoptia")
 				and wire[5] == case.body and wire[8] == 5000, "native notification wire bytes or fixed options changed")
 			local wire_urgency = URGENCY_NAMES[wire[7].urgency]
 			assert(wire_urgency == (case.urgency or "LOW"), "caller text changed the native wire urgency")
@@ -238,9 +238,9 @@ local ok, err = xpcall(function()
 			-- Dunst 1.9 omits urgency from history. The actual typed Notify hint
 			-- supplies this receipt field only when native history has no value.
 			if note.urgency == nil then note.urgency = wire_urgency end
-			assert(note.summary == (case.prefix or "") .. (case.title or "Ergopti+"), "native summary bytes changed")
+			assert(note.summary == (case.prefix or "") .. (case.title or "Ergoptia"), "native summary bytes changed")
 			assert(note.body == case.body, "native body bytes changed")
-			assert(note.appname == "Ergopti+", "caller text changed the native application identity")
+			assert(note.appname == "Ergoptia", "caller text changed the native application identity")
 			assert_native_urgency(note, case.urgency or "LOW")
 			assert(note.timeout == 5000000, "caller text changed the native timeout")
 		end)
@@ -265,14 +265,14 @@ local ok, err = xpcall(function()
 		end, 800), "negative-control notification did not reach the actual native wire")
 		assert(#notifications == prior_notifications + 1)
 		local wire = notifications[#notifications]
-		assert(wire[1] == "Ergopti+" and wire[4] == "Owned urgency-negative control"
+		assert(wire[1] == "Ergoptia" and wire[4] == "Owned urgency-negative control"
 			and wire[5] == "Owned negative-control body" and wire[8] == 5000)
 		assert(wire[7].urgency == 0, "the native negative control must actually send LOW")
 		local note = history[1]
 		if note.urgency == nil then note.urgency = URGENCY_NAMES[wire[7].urgency] end
 		assert(note.summary == "Owned urgency-negative control")
 		assert(note.body == "Owned negative-control body")
-		assert(note.appname == "Ergopti+")
+		assert(note.appname == "Ergoptia")
 		assert(note.timeout == 5000000)
 		assert(note.category == "ergopti-fixture-normal", "the deliberate wrong native rule must actually run")
 		local accepted = pcall(assert_native_urgency, note, "LOW")

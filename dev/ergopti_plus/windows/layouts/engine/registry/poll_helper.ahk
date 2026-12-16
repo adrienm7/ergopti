@@ -4,7 +4,7 @@
 ; MODULE: Layout Poll Helper
 ; DESCRIPTION:
 ; Pure decision helper for the foreground keyboard-layout poll. The 1 s timer in
-; ErgoptiPlus.ahk used to Reload() the moment the HKL differed, which discarded
+; Ergoptia.ahk used to Reload() the moment the HKL differed, which discarded
 ; any in-flight typing on a transient flicker (layout-poll-blind-reload).
 ;
 ; _ShouldReloadForHkl isolates the "should we reload now?" logic so it is exercised

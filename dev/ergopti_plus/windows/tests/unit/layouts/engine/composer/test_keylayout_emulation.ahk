@@ -518,7 +518,7 @@ Test("transport: a request can write its body to a file, byte for byte (layout-r
 	_KLT_OutputFileCase)
 
 ; The bytes themselves are proven against real WinHTTP by
-; tests/fixtures/winhttp_transport_controls.ps1; this guards the request surface.
+; tests/fixtures/core/winhttp_transport_controls.ps1; this guards the request surface.
 _KLT_OutputFileCase() {
 	Target := A_Temp . "\ergopti_keylayout_output_" . A_TickCount . ".test"
 	Req := CurlAsyncRequest()
@@ -803,9 +803,10 @@ _KLT_RegistrationCase() {
 			(Args*) => HotIfCalls.Push(Args.Length), 0,
 			(Scan, Callback, Criterion) => (Names.Push("#" . Scan),
 				BrokerRows.Push(Map("scan", Scan, "callback", Callback, "criterion", Criterion))))
-		; plain + Shift per key, six chords per key but the space bar, one AltGr
-		; combination per key, one passthrough per dead-key reset key.
-		Expected := Keys * 2 + (Keys - 1) * 6 + Keys + KLE_DEAD_RESET_KEYS.Length
+		; plain + Shift per key, fourteen chords per key but the space bar (every
+		; non-typing modifier combination), one AltGr combination per key, one
+		; passthrough per dead-key reset key.
+		Expected := Keys * 2 + (Keys - 1) * 14 + Keys + KLE_DEAD_RESET_KEYS.Length
 		AssertEqual(Expected, Count)
 		AssertEqual(Expected, Names.Length)
 		AssertEqual(Keys - 1, BrokerRows.Length, "every Win typing chord joins the physical broker exactly once")
@@ -816,11 +817,12 @@ _KLT_RegistrationCase() {
 		_LRPR_AssertBrokerRows(BrokerRows)
 		Joined := " " . _KLT_Join(Names, " ") . " "
 		for Name in ["SC010", "+SC010", "^SC010", "#SC010", "!+SC056", "#+SC029", "SC138 & SC010", "SC039", "+SC039",
-			"SC138 & SC039", "~SC00E"]
+			"SC138 & SC039", "~SC00E", "^#SC010", "!#+SC010", "<^<!SC010", "<^<!#+SC010"]
 			Assert(InStr(Joined, " " . Name . " "), Name . " must be registered")
 		for Name in ["^SC039", "#SC039", "!SC039"]
 			AssertEqual(0, InStr(Joined, " " . Name . " "), Name . " is a system shortcut and must stay native")
-		AssertEqual(0, InStr(Joined, "^!"), "Ctrl+Alt is AltGr and must stay untouched")
+		AssertEqual(0, InStr(Joined, " ^!"), "AltGr's Ctrl+Alt must stay untouched")
+		AssertEqual(0, InStr(Joined, ">!"), "AltGr's right Alt is never a chord")
 		AssertEqual(0, HotIfCalls[HotIfCalls.Length], "the HotIf context must be reset after registration")
 		AssertThrows(() => KeylayoutEmulation_Register(Table, (*) => 0, (*) => 0),
 			"a second registration must be refused")
@@ -883,16 +885,18 @@ _KLT_ReadNothing(Id, LocalDir) {
 	throw Error("The layout '" . Id . "' is not downloaded in " . LocalDir)
 }
 
-Test("keylayout emulation: an emulated Ergopti layout sends the letters chosen for its accented keys (accented-emulated)",
+Test("keylayout emulation: an emulated layout sends the letters picked for its accented keys (accented-emulated)",
 	() => _KLT_WithEmulation(_KLT_AccentedCase))
 
-; The built-in base reads the four choices (ErgoptiBaseMapping); an Ergopti
-; layout emulated from the registry took the Command level's z for Ctrl+è.
+; The built-in base reads the picked letters (ErgoptiBaseMapping); an Ergopti
+; layout emulated from the registry took the Command level's z for Ctrl+è. With
+; none picked, an Ergopti layout sends its own letter and another family its
+; Command level (maintainer decision of 2026-12-14).
 _KLT_AccentedCase() {
 	global Features, KLE_Ergopti
 	Had := Features.Has("shortcuts")
 	SavedShortcuts := Had ? Features["shortcuts"] : 0
-	Features["shortcuts"] := Map("e_grave", Map("enabled", true, "letter", "k"))
+	Features["shortcuts"] := Map("e_grave", Map("letter", "k"))
 	try {
 		Boot(Id) {
 			KeylayoutEmulation_Unload()
@@ -900,15 +904,18 @@ _KLT_AccentedCase() {
 				AssertTrue(KeylayoutEmulation_Boot("C:\cfg\", _KLT_BootDeps([], _KLT_ReadRepoLocal, (*) => 0))))
 		}
 		Boot("ergopti")
-		AssertTrue(KLE_Ergopti, "the Ergopti family reads the choices")
+		AssertTrue(KLE_Ergopti, "the Ergopti family defines its letters")
 		AssertEqual("k", KeylayoutEmulation_ShortcutChar("SC010", "^"), "Ctrl+è sends the letter chosen for è")
 		AssertEqual("k", KeylayoutEmulation_ShortcutChar("SC010", "#"))
-		Features["shortcuts"]["e_grave"]["enabled"] := false
-		AssertEqual("è", KeylayoutEmulation_ShortcutChar("SC010", "^"), "switched off, the chord keeps è")
-		Features["shortcuts"]["e_grave"]["enabled"] := true
+		for Prefix in KLE_SHORTCUT_PREFIXES
+			AssertEqual("k", KeylayoutEmulation_ShortcutChar("SC010", Prefix), Prefix . "è sends the letter chosen for è")
+		Features["shortcuts"]["e_grave"]["letter"] := ""
+		AssertEqual("z", KeylayoutEmulation_ShortcutChar("SC010", "^"), "unset, the chord sends the layout's z")
+		Features["shortcuts"]["e_grave"]["letter"] := "k"
 		Boot("ergol")
 		AssertFalse(KLE_Ergopti)
-		AssertFalse(KeylayoutEmulation_ShortcutChar("SC010", "^") == "k", "another family keeps its Command level")
+		Features["shortcuts"]["e_grave"]["letter"] := ""
+		AssertFalse(KeylayoutEmulation_ShortcutChar("SC010", "^") == "k", "unset, another family keeps its Command level")
 		_KLT_Load("ergopti")
 		AssertFalse(KLE_Ergopti, "a load without the boot's entry reads no choice")
 	} finally {

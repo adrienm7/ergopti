@@ -18,12 +18,12 @@
 			"today": "2026-11-25",
 			"days": 3,
 			"logs": [
-				"ErgoptiPlus_2026-11-25.log",
-				"ErgoptiPlus_2026-11-24.log",
-				"ErgoptiPlus_2026-11-23.log",
-				"ErgoptiPlus_2026-11-22.log",
-				"ErgoptiPlus_errors_2026-11-25.log",
-				"ErgoptiPlus_errors_2026-11-21.log",
+				"Ergoptia_2026-11-25.log",
+				"Ergoptia_2026-11-24.log",
+				"Ergoptia_2026-11-23.log",
+				"Ergoptia_2026-11-22.log",
+				"Ergoptia_errors_2026-11-25.log",
+				"Ergoptia_errors_2026-11-21.log",
 				"ErgoptiPlus_hotstrings.log",
 				"notes.txt",
 				".ergopti-log-probe-abc"
@@ -33,23 +33,23 @@
 			"expected": [
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_2026-11-23.log",
-					"archive": "ErgoptiPlus_2026-11-23.log"
+					"name": "Ergoptia_2026-11-23.log",
+					"archive": "Ergoptia_2026-11-23.log"
 				},
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_2026-11-24.log",
-					"archive": "ErgoptiPlus_2026-11-24.log"
+					"name": "Ergoptia_2026-11-24.log",
+					"archive": "Ergoptia_2026-11-24.log"
 				},
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_2026-11-25.log",
-					"archive": "ErgoptiPlus_2026-11-25.log"
+					"name": "Ergoptia_2026-11-25.log",
+					"archive": "Ergoptia_2026-11-25.log"
 				},
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_errors_2026-11-25.log",
-					"archive": "ErgoptiPlus_errors_2026-11-25.log"
+					"name": "Ergoptia_errors_2026-11-25.log",
+					"archive": "Ergoptia_errors_2026-11-25.log"
 				},
 				{
 					"folder": "default",
@@ -69,9 +69,9 @@
 			"today": "2026-03-01",
 			"days": 2,
 			"logs": [
-				"ErgoptiPlus_2026-03-01.log",
-				"ErgoptiPlus_2026-02-28.log",
-				"ErgoptiPlus_2026-02-27.log",
+				"Ergoptia_2026-03-01.log",
+				"Ergoptia_2026-02-28.log",
+				"Ergoptia_2026-02-27.log",
 				"ErgoptiPlus_karabiner.log"
 			],
 			"default": [
@@ -79,19 +79,19 @@
 				"launcher.log",
 				"hammerspoon-fatal.txt",
 				"reload_breadcrumb.txt",
-				"ErgoptiPlus_2026-03-01.log"
+				"Ergoptia_2026-03-01.log"
 			],
 			"crash_reports": [],
 			"expected": [
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_2026-02-28.log",
-					"archive": "ErgoptiPlus_2026-02-28.log"
+					"name": "Ergoptia_2026-02-28.log",
+					"archive": "Ergoptia_2026-02-28.log"
 				},
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_2026-03-01.log",
-					"archive": "ErgoptiPlus_2026-03-01.log"
+					"name": "Ergoptia_2026-03-01.log",
+					"archive": "Ergoptia_2026-03-01.log"
 				},
 				{
 					"folder": "default",
@@ -121,22 +121,22 @@
 			"today": "2027-01-01",
 			"days": 3,
 			"logs": [
-				"ErgoptiPlus_2026-12-30.log",
-				"ErgoptiPlus_2026-12-29.log",
-				"ErgoptiPlus_errors_2026-12-31.log"
+				"Ergoptia_2026-12-30.log",
+				"Ergoptia_2026-12-29.log",
+				"Ergoptia_errors_2026-12-31.log"
 			],
 			"default": ["bootstrap.log", "launcher.log"],
 			"crash_reports": ["a.json"],
 			"expected": [
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_2026-12-30.log",
-					"archive": "ErgoptiPlus_2026-12-30.log"
+					"name": "Ergoptia_2026-12-30.log",
+					"archive": "Ergoptia_2026-12-30.log"
 				},
 				{
 					"folder": "logs",
-					"name": "ErgoptiPlus_errors_2026-12-31.log",
-					"archive": "ErgoptiPlus_errors_2026-12-31.log"
+					"name": "Ergoptia_errors_2026-12-31.log",
+					"archive": "Ergoptia_errors_2026-12-31.log"
 				},
 				{
 					"folder": "default",

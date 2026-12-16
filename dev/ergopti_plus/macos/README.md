@@ -44,8 +44,10 @@ brew install --cask ergoptiplus@dev   # dev channel: every X.Y.Z-dev.N prereleas
   flag after installing, as the manual `xattr` step does.
 - **Uninstall.** `brew uninstall --cask ergoptiplus` removes the app;
   `--zap` also removes the Ergopti folders
-  (`~/Library/Application Support/Ergopti/`, `~/Library/Logs/Ergopti/`,
-  `~/Library/Caches/Ergopti/`) and the launcher's preferences and caches.
+  (`~/Library/Application Support/Ergopti/`, `~/.config/ergopti/`,
+  `~/Library/Logs/Ergopti/`, `~/Library/Caches/Ergopti/`), the owned Karabiner
+  runtime's per-user folder while it keeps its compiled name, and the
+  launcher's preferences and caches.
 
 The release job (`Publish Homebrew cask` in
 [`ci-release.yml`](../../../.github/workflows/ci-release.yml)) renders the released channel's

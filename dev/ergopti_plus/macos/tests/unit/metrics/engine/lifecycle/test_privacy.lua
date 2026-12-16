@@ -98,7 +98,7 @@ local function start_real_keystats()
 	local context_capture_count = 0
 	local pause_boundaries      = {}
 
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init             = function() return true end,
 		is_initialized   = function() return true end,
 		append_log       = function(e)
@@ -110,7 +110,7 @@ local function start_real_keystats()
 		get_date         = function() return os.date("%Y-%m-%d") end,
 		set_offset       = function() end,
 		rollover         = function() end,
-	}
+	})
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init                  = function() return true end,
 		open_db               = function() return true end,

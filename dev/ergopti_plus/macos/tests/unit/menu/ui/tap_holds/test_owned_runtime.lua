@@ -170,6 +170,8 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 			{ "unavailable", "artifact_fetch_failed", "menu.tapholds.owned_fetch_failed" },
 			-- v1.0.10 shipped without the capture module: red with no row (capture-refused-row-2026-11-26).
 			{ "failed", "capture_start_refused", "menu.tapholds.owned_capture_refused" },
+			-- Field report 2026-12-14: a runtime an earlier build installed failed the identity proof.
+			{ "failed", "capture_identity_refused", "menu.tapholds.owned_identity_refused" },
 		}
 		for _, case in ipairs(expected) do
 			local rows = rows_for({ state = case[1], reason = case[2] })
@@ -306,6 +308,8 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		{ reason = "runtime_not_installed", explanation = "menu.tapholds.owned_not_installed",
 			fix = "menu.tapholds.owned_install", facade = "install_owned_runtime" },
 		{ reason = "virtual_hid_absent", explanation = "menu.tapholds.owned_not_installed",
+			fix = "menu.tapholds.owned_install", facade = "install_owned_runtime" },
+		{ reason = "capture_identity_refused", explanation = "menu.tapholds.owned_identity_refused",
 			fix = "menu.tapholds.owned_install", facade = "install_owned_runtime" },
 		{ reason = "runtime_job_not_loaded", explanation = "menu.tapholds.owned_service_stopped",
 			fix = "menu.tapholds.owned_repair", facade = "repair_owned_runtime" },

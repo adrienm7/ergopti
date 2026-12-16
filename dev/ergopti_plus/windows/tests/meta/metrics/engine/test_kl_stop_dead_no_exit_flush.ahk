@@ -78,7 +78,7 @@ Test("keystats: KL_Init resolves next_event_id against data.sql (kl-stop-dead-no
 _KLSD_LifecycleFailsClosedAndLogsCentrally() {
 	InitBody := _DriverFuncBody("KL_Init")
 	StopBody := _DriverFuncBody("KL_Stop")
-	Main := _KLSD_ReadSource("ErgoptiPlus.ahk")
+	Main := _KLSD_ReadSource("Ergoptia.ahk")
 	Lifecycle := _KLSD_ReadSource("core/lifecycle/engine/lifecycle.ahk")
 	Module := _KLSD_ReadSource("metrics/engine/keystats.ahk")
 	BootstrapAt := InStr(InitBody, "KL_BootstrapDataSql()")

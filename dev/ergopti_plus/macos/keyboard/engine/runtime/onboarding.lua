@@ -1030,7 +1030,7 @@ end
 --- @param owner table Installer lifecycle owner; a stopped install closes the window.
 --- @return table progress { downloaded(), finished(ok, message) }
 function M.open_download_progress(manifest, partial_path, owner)
-	local DownloadWindow = require("ui.download_window")
+	local DownloadWindow = require("updater.ui.download_window")
 	local idle = { downloaded = function() end, finished = function() end }
 	local shown_ok, shown = pcall(DownloadWindow.show, { kind = "karabiner_install" })
 	if not shown_ok or shown ~= true then

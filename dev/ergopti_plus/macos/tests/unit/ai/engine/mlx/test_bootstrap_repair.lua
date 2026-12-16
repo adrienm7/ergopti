@@ -36,7 +36,7 @@ local OWNED = {
 	"core.logger.engine.logger", "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core",
 	"core.ui.engine.dialog_util", "core.ui.engine.notifications", "core.timing.engine.deferred_work",
 	"core.process.adapters.shell_runner", "core.process.adapters.task_lifecycle", "core.events.timer_scheduler",
-	"ui.download_window", "ai.engine.bootstrap.pty_process_group", "ai.engine.ollama.binary",
+	"updater.ui.download_window", "ai.engine.bootstrap.pty_process_group", "ai.engine.ollama.binary",
 	"ai.engine.ollama.deps_checker", "ai.engine.api.backend_detector",
 	"ai.engine.local_servers.mlx_bootstrap_diagnosis", "ai.engine.local_servers.mlx_deps_checker",
 	"ai.ui.menu.runtime_install_offer", "ai.ui.menu.models.mlx_repair_offer",
@@ -210,7 +210,7 @@ local function load_world(world)
 	local network_path = assert(package.searchpath("ai.engine.api.network_env", package.path))
 	network_path = network_path:gsub("\\", "/")
 	package.loaded["ai.engine.api.network_env"] = assert(loadfile(network_path))()
-	package.loaded["ui.download_window"] = {
+	package.loaded["updater.ui.download_window"] = {
 		is_active = function() return world.window_sessions > 0 end,
 		session_id = function() return world.window_sessions end,
 		show = function() world.window_sessions = world.window_sessions + 1; return true end,
@@ -535,7 +535,7 @@ helpers.describe("A permission failure names its path and its repair (mlx-bootst
 		local message = checker.get_failure_message()
 		helpers.assert_true(message:find("macOS a refusé l’accès à /Users/fixture/.cache/uv.", 1, true) ~= nil,
 			message)
-		helpers.assert_true(message:find("« Réparer l’installation MLX » supprime l’environnement MLX d’ErgoptiPlus ("
+		helpers.assert_true(message:find("« Réparer l’installation MLX » supprime l’environnement MLX d’Ergoptia ("
 			.. MLX_VENV .. ") puis le réinstalle.", 1, true) ~= nil, message)
 	end))
 
@@ -749,7 +749,7 @@ helpers.describe("The MLX repair only removes the venv Ergopti owns (mlx-bootstr
 		helpers.assert_eq(results, { false })
 		helpers.assert_eq(#world.tasks, 0, "nothing may run against a folder Ergopti does not own")
 		helpers.assert_eq(checker.get_failure_cause().kind, "foreign_path")
-		helpers.assert_true(checker.get_failure_message():find(MLX_VENV .. " n’est pas un dossier créé par ErgoptiPlus",
+		helpers.assert_true(checker.get_failure_message():find(MLX_VENV .. " n’est pas un dossier créé par Ergoptia",
 			1, true) ~= nil, checker.get_failure_message())
 	end))
 
@@ -901,7 +901,7 @@ helpers.describe("A missing MLX runtime is announced with its install button (ml
 		helpers.assert_eq(dialog.title, "Le moteur MLX n’est pas installé")
 		helpers.assert_eq(dialog.primary, "Installer le moteur MLX")
 		helpers.assert_eq(dialog.secondary, "Plus tard")
-		helpers.assert_true(dialog.body:find("« Installer le moteur MLX » télécharge et installe l’environnement MLX d’ErgoptiPlus ("
+		helpers.assert_true(dialog.body:find("« Installer le moteur MLX » télécharge et installe l’environnement MLX d’Ergoptia ("
 			.. MLX_VENV .. ").", 1, true) ~= nil, dialog.body)
 		helpers.assert_true(dialog.body:find("Sélectionnez", 1, true) == nil, dialog.body)
 

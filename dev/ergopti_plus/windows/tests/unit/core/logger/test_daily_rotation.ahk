@@ -6,7 +6,7 @@
 ; Regression guard for the "daily-rotating" log file that only ever rotated on
 ; restart. LOGGER_LOG_PATH was built from FormatTime once inside LoggerInit, so
 ; a driver left running across midnight kept appending to the file named for its
-; START date. Field evidence: ErgoptiPlus_2026-07-11.log held entries dated
+; START date. Field evidence: Ergoptia_2026-07-11.log held entries dated
 ; 07-11 through 07-14.
 ;
 ; FEATURES & RATIONALE:
@@ -87,8 +87,8 @@ _LDR_AssertRotation() {
 	; point at that day's files, exactly as they did after a real overnight run.
 	StaleDate := "2000-01-01"
 	_LOGGER_PATH_DATE := StaleDate
-	LOGGER_LOG_PATH := A_Temp . "\ergopti_logrotate_test\autohotkey\logs\ErgoptiPlus_" . StaleDate . ".log"
-	LOGGER_ERRORS_LOG_PATH := A_Temp . "\ergopti_logrotate_test\autohotkey\logs\ErgoptiPlus_errors_" . StaleDate . ".log"
+	LOGGER_LOG_PATH := A_Temp . "\ergopti_logrotate_test\autohotkey\logs\Ergoptia_" . StaleDate . ".log"
+	LOGGER_ERRORS_LOG_PATH := A_Temp . "\ergopti_logrotate_test\autohotkey\logs\Ergoptia_errors_" . StaleDate . ".log"
 
 	_LoggerFlush(false)
 
@@ -174,18 +174,18 @@ _LDR_PreMidnightBatchKeepsItsEmissionDate() {
 		_LogsDir := LogDir
 		DirCreate(LogDir)
 		_LOGGER_PATH_DATE := Yesterday
-		LOGGER_LOG_PATH := LogDir . "ErgoptiPlus_" . Yesterday . ".log"
-		LOGGER_ERRORS_LOG_PATH := LogDir . "ErgoptiPlus_errors_" . Yesterday . ".log"
+		LOGGER_LOG_PATH := LogDir . "Ergoptia_" . Yesterday . ".log"
+		LOGGER_ERRORS_LOG_PATH := LogDir . "Ergoptia_errors_" . Yesterday . ".log"
 		_LOGGER_PENDING := [OldLine]
 		_LOGGER_PENDING_ERRORS := [OldLine]
 
 		_LoggerFlush(false)
 
-		OldText := FileExist(LogDir . "ErgoptiPlus_" . Yesterday . ".log")
-			? FileRead(LogDir . "ErgoptiPlus_" . Yesterday . ".log", "UTF-8") : ""
+		OldText := FileExist(LogDir . "Ergoptia_" . Yesterday . ".log")
+			? FileRead(LogDir . "Ergoptia_" . Yesterday . ".log", "UTF-8") : ""
 		TodayText := FileExist(LOGGER_LOG_PATH)
 			? FileRead(LOGGER_LOG_PATH, "UTF-8") : ""
-		OldErrorsPath := LogDir . "ErgoptiPlus_errors_" . Yesterday . ".log"
+		OldErrorsPath := LogDir . "Ergoptia_errors_" . Yesterday . ".log"
 		OldErrorsText := FileExist(OldErrorsPath) ? FileRead(OldErrorsPath, "UTF-8") : ""
 		TodayErrorsText := FileExist(LOGGER_ERRORS_LOG_PATH)
 			? FileRead(LOGGER_ERRORS_LOG_PATH, "UTF-8") : ""

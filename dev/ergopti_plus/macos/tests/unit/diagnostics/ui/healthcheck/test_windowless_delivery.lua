@@ -21,7 +21,7 @@ local Share = require("diagnostics.engine.healthcheck.share")
 
 local HOME = "/Users/jdoe"
 local LOGS = HOME .. "/" .. AppDirs.macos.relative
-local LOG_TODAY = LOGS .. "/ErgoptiPlus_2026-11-25.log"
+local LOG_TODAY = LOGS .. "/Ergoptia_2026-11-25.log"
 
 
 
@@ -138,7 +138,7 @@ local function with_refused_window(controls, body)
 			build_injected_html = function() return "<html></html>" end,
 			window_chrome_steps = function() return {} end,
 			get_app_geometry = function() return { width = 860, height = 720 } end,
-			window_title = function(title) return "ErgoptiPlus — " .. tostring(title) end,
+			window_title = function(title) return "Ergoptia — " .. tostring(title) end,
 			force_focus = function() return true end,
 		}
 		package.loaded["diagnostics.ui.healthcheck.report"] = {

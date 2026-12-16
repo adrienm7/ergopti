@@ -149,7 +149,7 @@ SIHO_StopAll() {
 ; Remap and digit-row hotkeys are registered when the script is loaded, so they
 ; fire while the auto-execute thread is still above this module's include
 ; position — and _EmitReachedScreen asks this question on every emitted
-; character. ErgoptiPlus.ahk seeds _EMIT_SUPPRESSING_HOOKS in its pre-pump block
+; character. Ergoptia.ahk seeds _EMIT_SUPPRESSING_HOOKS in its pre-pump block
 ; for exactly that reason, but the SIHO registry it also reads is created here,
 ; roughly a thousand lines later. The bare read therefore raised UnsetError
 ; inside a hotkey thread, and before the driver publishes "ready" the global

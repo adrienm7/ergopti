@@ -1010,9 +1010,9 @@ function M.make_logger_stub()
 		-- turn a production call into a nil-call the test never meant to probe.
 		FALLBACK_LOG_DIR = "/tmp/ergopti_plus_test_logs/",
 		logs_dir = function() return "/tmp/ergopti_plus_test_logs/" end,
-		today_log_path = function() return "/tmp/ergopti_plus_test_logs/ErgoptiPlus_" .. os.date("%Y-%m-%d") .. ".log" end,
+		today_log_path = function() return "/tmp/ergopti_plus_test_logs/Ergoptia_" .. os.date("%Y-%m-%d") .. ".log" end,
 		today_errors_path = function()
-			return "/tmp/ergopti_plus_test_logs/ErgoptiPlus_errors_" .. os.date("%Y-%m-%d") .. ".log"
+			return "/tmp/ergopti_plus_test_logs/Ergoptia_errors_" .. os.date("%Y-%m-%d") .. ".log"
 		end,
 		crash_reports_dir = function() return "/tmp/ergopti_plus_test_logs/crash_reports/" end,
 		start_async_sink = function() return true end,

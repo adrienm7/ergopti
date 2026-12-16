@@ -170,6 +170,11 @@ class Keystats {
     ; is x86-only and silently returns empty Maps on 64-bit AHK) which
     ; would otherwise leave data.sql empty even when today.log fills.
     static _pending_entries := []
+	; "<journal date>@<offset>" of the last pass that read today.log to its end,
+	; "" when unknown: an idle tick then skips the file entirely.
+	static _ingest_drained_mark := ""
+	; A_TickCount of the last durable handoff or committed ingest; 0 before any.
+	static _journal_handoff_tick := 0
 	; Privacy-safe session counters exposed only through KL_HealthSnapshot().
 	static health_events_session := 0
 	static health_privacy_hits := 0
@@ -345,7 +350,14 @@ KL_WriteAtomic(path, content) {
     ; OS-call purity ratchet (tests/meta/suite/test_ahk_os_purity_ratchet.ahk) counts
     ; direct OS calls outside adapters/, and this needs none.
     tmp := path . "." . A_ScriptHwnd . "-" . WriteSeq . ".tmp"
-    _KL_ReapStaleTemps(path, StaleTempAgeMs())
+    ; Debris comes only from a run killed mid-write, so one sweep per target and
+    ; process finds all of it. Sweeping on every save listed the folder each
+    ; ingest commit: a server round trip on a network configuration folder.
+    static Reaped := Map()
+    if !Reaped.Has(path) {
+        Reaped[path] := true
+        _KL_ReapStaleTemps(path, StaleTempAgeMs())
+    }
     ; A rename only makes the stage atomic; it cannot tell whether an out-of-
     ; space write produced every byte. Publish only a flushed, byte-exact stage
     ; so state.json/device.json can never be atomically replaced with valid-

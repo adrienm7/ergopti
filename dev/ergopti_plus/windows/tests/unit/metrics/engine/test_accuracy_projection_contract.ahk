@@ -45,7 +45,7 @@ _KLRAccuracy_Contract(Fixture, Spec) {
 	}
 }
 
-_KLRAccuracy_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics_accuracy_projection.json", "UTF-8"))
+_KLRAccuracy_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics\metrics_accuracy_projection.json", "UTF-8"))
 AssertEqual(9, _KLRAccuracy_Fixture["cases"].Length, "native accuracy fixture has nine histories")
 for _KLRAccuracy_Spec in _KLRAccuracy_Fixture["cases"]
 	Test("Keystats: original token accuracy " . _KLRAccuracy_Spec["id"] . " (accuracy-storage-contract)",

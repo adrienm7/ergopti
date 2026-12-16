@@ -4,87 +4,87 @@
 	"expected": {
 		"ar": {
 			"commands": ["⏸︎ تعليق", "🔄 إعادة تحميل", "⏹ إنهاء"],
-			"inert": "ErgoptiPlus — جارٍ بدء التشغيل…"
+			"inert": "Ergoptia — جارٍ بدء التشغيل…"
 		},
 		"cs": {
 			"commands": ["⏸︎ Pozastavit", "🔄 Znovu načíst", "⏹ Ukončit"],
-			"inert": "ErgoptiPlus — Spouštění…"
+			"inert": "Ergoptia — Spouštění…"
 		},
 		"da": {
 			"commands": ["⏸︎ Suspendér", "🔄 Genindlæs", "⏹ Afslut"],
-			"inert": "ErgoptiPlus — Starter…"
+			"inert": "Ergoptia — Starter…"
 		},
 		"de": {
 			"commands": ["⏸︎ Pausieren", "🔄 Neu laden", "⏹ Beenden"],
-			"inert": "ErgoptiPlus — Wird gestartet…"
+			"inert": "Ergoptia — Wird gestartet…"
 		},
 		"en": {
 			"commands": ["⏸︎ Suspend", "🔄 Reload", "⏹ Quit"],
-			"inert": "ErgoptiPlus — Starting…"
+			"inert": "Ergoptia — Starting…"
 		},
 		"es": {
 			"commands": ["⏸︎ Suspender", "🔄 Recargar", "⏹ Salir"],
-			"inert": "ErgoptiPlus — Iniciando…"
+			"inert": "Ergoptia — Iniciando…"
 		},
 		"fr": {
 			"commands": ["⏸︎ Suspendre", "🔄 Recharger", "⏹ Quitter"],
-			"inert": "ErgoptiPlus — Démarrage…"
+			"inert": "Ergoptia — Démarrage…"
 		},
 		"he": {
 			"commands": ["⏸︎ השהה", "🔄 טען מחדש", "⏹ צא"],
-			"inert": "ErgoptiPlus — מתחיל…"
+			"inert": "Ergoptia — מתחיל…"
 		},
 		"hi": {
 			"commands": ["⏸︎ निलंबित करें", "🔄 पुनः लोड करें", "⏹ बंद करें"],
-			"inert": "ErgoptiPlus — शुरू हो रहा है…"
+			"inert": "Ergoptia — शुरू हो रहा है…"
 		},
 		"it": {
 			"commands": ["⏸︎ Sospendi", "🔄 Ricarica", "⏹ Esci"],
-			"inert": "ErgoptiPlus — Avvio…"
+			"inert": "Ergoptia — Avvio…"
 		},
 		"ja": {
 			"commands": ["⏸︎ 一時停止", "🔄 リロード", "⏹ 終了"],
-			"inert": "ErgoptiPlus — 起動中…"
+			"inert": "Ergoptia — 起動中…"
 		},
 		"ko": {
 			"commands": ["⏸︎ 일시 정지", "🔄 다시 로드", "⏹ 종료"],
-			"inert": "ErgoptiPlus — 시작 중…"
+			"inert": "Ergoptia — 시작 중…"
 		},
 		"nl": {
 			"commands": ["⏸︎ Onderbreken", "🔄 Herladen", "⏹ Afsluiten"],
-			"inert": "ErgoptiPlus — Opstarten…"
+			"inert": "Ergoptia — Opstarten…"
 		},
 		"no": {
 			"commands": ["⏸︎ Pause", "🔄 Oppdater", "⏹ Avslutt"],
-			"inert": "ErgoptiPlus — Starter…"
+			"inert": "Ergoptia — Starter…"
 		},
 		"pl": {
 			"commands": ["⏸︎ Wstrzymaj", "🔄 Przeładuj", "⏹ Zakończ"],
-			"inert": "ErgoptiPlus — Uruchamianie…"
+			"inert": "Ergoptia — Uruchamianie…"
 		},
 		"pt": {
 			"commands": ["⏸︎ Suspender", "🔄 Recarregar", "⏹ Sair"],
-			"inert": "ErgoptiPlus — A iniciar…"
+			"inert": "Ergoptia — A iniciar…"
 		},
 		"ru": {
 			"commands": ["⏸︎ Приостановить", "🔄 Перезагрузить", "⏹ Выйти"],
-			"inert": "ErgoptiPlus — Запуск…"
+			"inert": "Ergoptia — Запуск…"
 		},
 		"sv": {
 			"commands": ["⏸︎ Pausa", "🔄 Läs in på nytt", "⏹ Avsluta"],
-			"inert": "ErgoptiPlus — Startar…"
+			"inert": "Ergoptia — Startar…"
 		},
 		"tr": {
 			"commands": ["⏸︎ Askıya al", "🔄 Yeniden yükle", "⏹ Çıkış"],
-			"inert": "ErgoptiPlus — Başlatılıyor…"
+			"inert": "Ergoptia — Başlatılıyor…"
 		},
 		"uk": {
 			"commands": ["⏸︎ Призупинити", "🔄 Перезавантажити", "⏹ Вийти"],
-			"inert": "ErgoptiPlus — Запуск…"
+			"inert": "Ergoptia — Запуск…"
 		},
 		"zh": {
 			"commands": ["⏸︎ 暂停", "🔄 重新加载", "⏹ 退出"],
-			"inert": "ErgoptiPlus — 正在启动…"
+			"inert": "Ergoptia — 正在启动…"
 		}
 	},
 	"old_locale_source_sha256": {

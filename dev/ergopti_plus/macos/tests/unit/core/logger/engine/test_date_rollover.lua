@@ -96,7 +96,7 @@ helpers.describe("Logger date rollover — the daily files advance on midnight",
 		os.date = real_os_date
 		hs_ref.timer.doAfter = saved_doAfter
 
-		helpers.assert_true(any_contains(opened, "ErgoptiPlus_2099-01-01.log"),
+		helpers.assert_true(any_contains(opened, "Ergoptia_2099-01-01.log"),
 			"the write crossing midnight must open the new day's unified file")
 		helpers.assert_true(resolved:find("2099-01-01", 1, true) ~= nil,
 			"the resolver must name the new day's file")
@@ -115,7 +115,7 @@ helpers.describe("Logger date rollover — the daily files advance on midnight",
 
 		os.date = real_os_date
 
-		helpers.assert_true(any_contains(opened, "ErgoptiPlus_errors_2099-02-02.log"),
+		helpers.assert_true(any_contains(opened, "Ergoptia_errors_2099-02-02.log"),
 			"the errors mirror must also move to the new date on midnight rollover")
 	end)
 end)

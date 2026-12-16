@@ -38,7 +38,7 @@
 
 local helpers = require("tests.helpers")
 
-local Record = helpers.load_module("tests.support.touchpad_record")
+local Record = helpers.load_module("tests.support.gestures.touchpad_record")
 
 local MANAGER, READER, FINDER = "gestures.engine.manager", "platform.input.evdev_reader", "gestures.adapters.touchpad_finder"
 local EMITTER, LOGGER = "gestures.engine.combo_emitter", "core.logger.engine.shim"
@@ -47,7 +47,7 @@ local EMITTER, LOGGER = "gestures.engine.combo_emitter", "core.logger.engine.shi
 --- @param name string
 --- @return table trace
 local function trace_of(name)
-	local file = assert(io.open(helpers.driver_root() .. "/tests/fixtures/" .. name, "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "/tests/fixtures/gestures/" .. name, "rb"))
 	local trace = assert(Record.decode(file:read("*a")))
 	file:close()
 	return trace

@@ -274,7 +274,7 @@ local function load_real_day_rollover(stall, ingest_error)
 	local reset_db = recording_reset_db(observed)
 	observed.enable_db = function() active_db = reset_db end
 	local offset = 0
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init = function() end,
 		is_initialized = function() return true end,
 		append_log = function() end,
@@ -309,7 +309,7 @@ local function load_real_day_rollover(stall, ingest_error)
 			table.insert(observed.timeline, "rotation:true")
 			return true
 		end,
-	}
+	})
 
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init                  = function(args) observed.paths = args.paths end,

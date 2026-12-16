@@ -12,14 +12,14 @@ source "$DRIVER_ROOT/install/desktop_entry.sh"
 source "$DRIVER_ROOT/install/config_home.sh"
 ergopti_resolve_config_home CONFIG_ROOT
 ACTION="${1:-status}"
-case "$ACTION" in status|enable|disable) ;; *) exit 64 ;; esac
+case "$ACTION" in status|enable|disable|migrate) ;; *) exit 64 ;; esac
 
 # The arguments the entry passes its launcher; empty is the installed form.
 LAUNCH_ARGUMENTS=
 if [ -n "${ERGOPTI_APPIMAGE_FILE:-}" ]; then
 	# An AppImage runs from a /tmp/.mount_* squashfs that disappears with the
 	# process that mounted it: its entry starts the .AppImage file the user
-	# keeps, which the daemon names (modules/updater/installer.resolve) only
+	# keeps, which the daemon names (updater/engine/installer.resolve) only
 	# when it runs from inside that AppImage's AppDir.
 	case "$ERGOPTI_APPIMAGE_FILE" in /*) ;; *) ergopti_msg startup.requires_installed >&2; exit 78 ;; esac
 	if [ ! -f "$ERGOPTI_APPIMAGE_FILE" ] || [ -z "${ERGOPTI_APPIMAGE_DIR:-}" ] \
@@ -33,8 +33,12 @@ if [ -n "${ERGOPTI_APPIMAGE_FILE:-}" ]; then
 	ERGOPTI_DESKTOP_DIRECT_EXEC=true
 	receipt_allowed=false
 elif [ "$DRIVER_ROOT" = /usr/lib/ergopti ]; then
-	DESKTOP_NAME=ergopti.desktop
-	LAUNCHER=/usr/bin/ergopti
+	DESKTOP_NAME=ergoptia.desktop
+	LAUNCHER=/usr/bin/ergoptia
+	# Up to 1.1.x the package was named ergopti: its entry carries the user's
+	# choice until migrate moves it to the new name.
+	FORMER_DESKTOP_NAME=ergopti.desktop
+	FORMER_LAUNCHER=/usr/bin/ergopti
 	receipt_allowed=false
 elif [[ "$DRIVER_ROOT" = */lib/ergopti/linux ]]; then
 	DESKTOP_NAME=ergopti-hotstrings.desktop
@@ -55,6 +59,24 @@ else
 	exit 78
 fi
 DESKTOP_FILE="$CONFIG_ROOT/autostart/$DESKTOP_NAME"
+
+# The package renamed in 1.2.0 (ergopti to ergoptia) left the user's entry
+# under the former name, naming a launcher that no longer exists. A disabled
+# one masked the package's own autostart entry, so the choice is carried to
+# the new name before the former entry goes; an enabled one only duplicated
+# the package's entry. An entry this menu did not write stays the user's.
+if [ "$ACTION" = migrate ]; then
+	[ -n "${FORMER_DESKTOP_NAME:-}" ] || exit 0
+	former="$CONFIG_ROOT/autostart/$FORMER_DESKTOP_NAME"
+	[ -f "$former" ] && [ ! -L "$former" ] || exit 0
+	ergopti_desktop_entry_owned "$former" "$FORMER_LAUNCHER" || exit 0
+	if ergopti_desktop_entry_disabled "$former"; then
+		bash "${BASH_SOURCE[0]}" disable || exit
+	fi
+	rm -f -- "$former"
+	printf '[startup] code=migrated path=%q\n' "$former" >&2
+	exit 0
+fi
 USER_UNIT="$CONFIG_ROOT/systemd/user/ergopti-hotstrings.service"
 
 # systemd expands %h from the account database, not from an arbitrary HOME in
@@ -268,7 +290,7 @@ else
 	cat > "$desktop_tmp" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Ergopti
+Name=Ergoptia
 $desktop_exec
 Terminal=false
 Hidden=$hidden

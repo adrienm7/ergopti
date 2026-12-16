@@ -256,7 +256,8 @@ function M.automatic_observer(notify)
 		or require("core.lifecycle.engine.dev_source").is_active()
 	return function(state, reason)
 		if field_run then return notice(state, reason) end
-		if state == "unavailable" and not offered
+		-- A refused identity settles as failed, after the capture was requested.
+		if (state == "unavailable" or state == "failed") and not offered
 			and require("keyboard.engine").OWNED_INSTALL_REASONS[reason] == true then
 			offered = true
 			local committed = require("core.timing.engine.deferred_work").after(0, function()

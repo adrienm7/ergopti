@@ -419,7 +419,7 @@ _BAT_ParsesArguments() {
 Test("(bundled-apps-entry) reads the app, the locale and the files of its command line", _BAT_ParsesArguments)
 
 _BAT_TrayLaunch() {
-	Env := Map("compiled", false, "script_path", "C:\E\ErgoptiPlus.ahk", "ahk_path", "C:\AHK\AutoHotkey64.exe",
+	Env := Map("compiled", false, "script_path", "C:\E\Ergoptia.ahk", "ahk_path", "C:\AHK\AutoHotkey64.exe",
 		"entry", "C:\E\bundled_app_entry.ahk", "locales_dir", "C:\S\data\locales", "locale", "fr")
 	Started := [], Shortcuts := []
 	AssertTrue(BundledApps_Launch(BUNDLED_APPS[2], Env, (Exe, Args) => Started.Push([Exe, Args]),
@@ -432,7 +432,7 @@ _BAT_TrayLaunch() {
 		Shortcuts[1][2]["arguments"])
 	Env["compiled"] := true
 	Command := BundledApps_Command(BUNDLED_APPS[1], Env)
-	AssertEqual("C:\E\ErgoptiPlus.ahk", Command["executable"])
+	AssertEqual("C:\E\Ergoptia.ahk", Command["executable"])
 	AssertEqual("/force --bundled-app app-cloner --locales-dir C:\S\data\locales --locale fr",
 		BundledAppsNative_CommandLine(Command["args"]))
 	Rows := BundledApps_Rows()

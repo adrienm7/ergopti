@@ -958,7 +958,7 @@ helpers.describe("shutdown coordinator: signal output ownership", function()
 		})
 		local env = setmetatable({ shutdown = coordinator, privacy_owners = {}, require = function(name)
 			-- A TERM tells a waiting update watcher before the shutdown starts.
-			if name == "infra.updater_boot_ready" then
+			if name == "updater.engine.boot_ready" then
 				return { report_quit = function(reason)
 					state.quit_reports = (state.quit_reports or 0) + 1
 					helpers.assert_true(not coordinator.is_requested(), "the report precedes the shutdown")
@@ -1437,7 +1437,7 @@ helpers.describe("native signal regression child", function()
 		local uv = require("luv")
 		local executable = assert(uv.exepath(), "native interpreter identity must be available")
 		local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end
-		local result = os.execute(quote(executable) .. " " .. quote(helpers.driver_root() .. "/tests/fixtures/native_signal_shutdown.lua"))
+		local result = os.execute(quote(executable) .. " " .. quote(helpers.driver_root() .. "/tests/fixtures/core/native_signal_shutdown.lua"))
 		helpers.assert_true(result == true or result == 0, "native signal ownership child must pass")
 	end)
 end)
@@ -1637,7 +1637,7 @@ helpers.describe("actual Main retains WebView shutdown acknowledgments", functio
 		local function record(event) state.events[#state.events + 1] = event end
 		local noop = function() end
 		local modules = {}
-		for _, name in ipairs({ "infra.version", "hotstrings.engine.engine", "hotstrings.engine.catalogue.config",
+		for _, name in ipairs({ "updater.engine.version", "hotstrings.engine.engine", "hotstrings.engine.catalogue.config",
 			"hotstrings.engine.injector", "layouts.adapters.keyboard_layout", "hotstrings.engine.magic_key",
 			"shortcuts.engine.star_key_source", "hotstrings.engine.repeat_key", "shortcuts.engine.keyboard_shortcuts",
 			"hotstrings.engine.device_finder", "platform.input.event", "core.logger.engine.monotonic", "menu.engine.manifest_reader",

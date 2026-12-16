@@ -6,8 +6,8 @@
 --- Pure Lua — no GTK/WebKit2GTK required.
 --- ==============================================================================
 
-package.loaded["tests.support.ui.editors.ui_bridge_handlers_fixture"] = nil
-local Fixture = require("tests.support.ui.editors.ui_bridge_handlers_fixture")
+package.loaded["tests.support.core.ui.bridge_handlers_fixture"] = nil
+local Fixture = require("tests.support.core.ui.bridge_handlers_fixture")
 local helpers =
 	Fixture.helpers
 
@@ -465,10 +465,10 @@ helpers.describe("ui.bridge_handlers", function()
 		helpers.it("(onboarding-window-title) the product name appears once in the window title", function()
 			local manager = helpers.load_module("core.ui.ui.webview_manager")
 			local title = manager.window_title("Setup")
-			helpers.assert_eq(title, "ErgoptiPlus — Setup")
-			local _, count = title:gsub("ErgoptiPlus", "")
+			helpers.assert_eq(title, "Ergoptia — Setup")
+			local _, count = title:gsub("Ergoptia", "")
 			helpers.assert_eq(count, 1)
-			helpers.assert_eq(manager.window_title(""), "ErgoptiPlus")
+			helpers.assert_eq(manager.window_title(""), "Ergoptia")
 			helpers.assert_eq(manager.set_title("onboarding", "Setup"), false,
 				"retitling a window that is not open must report failure")
 		end)

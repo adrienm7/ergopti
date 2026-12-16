@@ -20,7 +20,7 @@
 ; 1. NumberOfRepetitions, ActivitySimulation, OneShotShiftEnabled,
 ;    RemappedList, LastSentCharacterKeyTime and the pruning thresholds
 ;    LAST_SENT_KEY_TIME_MAX_AGE_MS / LAST_SENT_KEY_TIME_PRUNE_AT are declared
-;    once in ErgoptiPlus.ahk (Variables initialization).
+;    once in Ergoptia.ahk (Variables initialization).
 ; 2. The repetition counter is mutated only through SetNumberOfRepetitions /
 ;    ResetNumberOfRepetitions in keyboard/engine/layers/nav_layer_helpers.ahk.
 ; 3. last_sent_key_time tracking (write + size-bounded pruning) lives only in

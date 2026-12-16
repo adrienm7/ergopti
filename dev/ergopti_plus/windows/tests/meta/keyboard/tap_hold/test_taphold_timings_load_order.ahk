@@ -10,7 +10,7 @@
 ; then loads the real registry values via TapHoldsLoadTimings(). If constants.ahk
 ; is included AFTER core/lifecycle/engine/boot.ahk, its sentinel 0s re-zero the loaded values on every
 ; boot -- disabling the 50 ms anti-misfire floor and turning the key-repeat delays
-; into a Sleep(0) tight loop. ErgoptiPlus.ahk must therefore include the constants
+; into a Sleep(0) tight loop. Ergoptia.ahk must therefore include the constants
 ; in the early manifest, before core/lifecycle/engine/boot.ahk. (F12, audit 2026-07-20.)
 ; ==============================================================================
 
@@ -18,7 +18,7 @@
 
 _TTLO_ConstantsIncludedBeforeBoot() {
 	; Move-resilient: both #Include directives below exist in exactly ONE file
-	; (ErgoptiPlus.ahk), and a file's content is contiguous inside the concatenation,
+	; (Ergoptia.ahk), and a file's content is contiguous inside the concatenation,
 	; so their relative order is preserved without pinning the entry file's path.
 	Src := _DriverSourceConcat()
 	Assert(Src != "", "driver source must be readable for the tap-hold timings load-order meta-test")
@@ -26,9 +26,9 @@ _TTLO_ConstantsIncludedBeforeBoot() {
 	ConstPos := InStr(Src, "#Include keyboard/engine/keys/constants.ahk")
 	BootPos := InStr(Src, "#Include core/lifecycle/engine/boot.ahk")
 	Assert(ConstPos > 0,
-		"ErgoptiPlus.ahk must include keyboard/engine/keys/constants.ahk in the early manifest (sentinel layer)")
+		"Ergoptia.ahk must include keyboard/engine/keys/constants.ahk in the early manifest (sentinel layer)")
 	Assert(BootPos > 0,
-		"ErgoptiPlus.ahk must include core/lifecycle/engine/boot.ahk (which calls TapHoldsLoadTimings)")
+		"Ergoptia.ahk must include core/lifecycle/engine/boot.ahk (which calls TapHoldsLoadTimings)")
 	Assert(ConstPos < BootPos,
 		"tap-hold constants must be included BEFORE core/lifecycle/engine/boot.ahk so their include-position sentinel 0s cannot re-zero the values TapHoldsLoadTimings() loads")
 }
@@ -51,7 +51,7 @@ _TTLO_EverySentinelFilePrecedesBoot() {
 	Assert(Src != "", "driver source must be readable")
 
 	BootPos := InStr(Src, "#Include core/lifecycle/engine/boot.ahk")
-	Assert(BootPos > 0, "ErgoptiPlus.ahk must include core/lifecycle/engine/boot.ahk")
+	Assert(BootPos > 0, "Ergoptia.ahk must include core/lifecycle/engine/boot.ahk")
 
 	; file -> the loader whose values its include-position sentinels would clobber
 	Pairs := Map(
@@ -72,7 +72,7 @@ _TTLO_EverySentinelFilePrecedesBoot() {
 		if Pos = 0 && SubStr(RelPath, 1, 3) = "ai/" && InStr(Src, "`n#Include " . SubStr(RelPath, 4))
 			Pos := GraphPos
 		Assert(Pos > 0,
-			"ErgoptiPlus.ahk must include " . RelPath . " — if the file moved, update this table rather than dropping it from the invariant")
+			"Ergoptia.ahk must include " . RelPath . " — if the file moved, update this table rather than dropping it from the invariant")
 		Assert(Pos < BootPos,
 			RelPath . " must be included BEFORE core/lifecycle/engine/boot.ahk: its include-position sentinel assignments would otherwise re-zero the values " . Loader . "() loads, silently and with no error — and a 0 ms timing sentinel is a CPU-spin hazard, not just a wrong value")
 	}

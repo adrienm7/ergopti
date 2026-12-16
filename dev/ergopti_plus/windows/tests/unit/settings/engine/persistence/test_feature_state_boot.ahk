@@ -83,7 +83,7 @@ Test("feature-state startup: category gates preserve schema booleans (AHK-099)",
 	TestFeatureStateBootRejectsInvalidCategoryGates)
 
 TestFeatureStateBootSourceWiring() {
-    SourcePath := A_ScriptDir . "\..\ErgoptiPlus.ahk"
+    SourcePath := A_ScriptDir . "\..\Ergoptia.ahk"
     Source := FileRead(SourcePath, "UTF-8")
     HelpersPos := InStr(Source, "#Include core/text/engine/toml/helpers.ahk")
     StatePos := InStr(Source, "#Include settings/engine/preferences/feature_state.ahk")
@@ -142,7 +142,7 @@ Test("feature-state startup: actual compiled tap declarations publish before con
 	TestFeatureStateBootTapBindingPublication)
 
 TestFeatureStateBootTapBindingSourceWiring() {
-	Source := FileRead(A_ScriptDir . "\..\ErgoptiPlus.ahk", "UTF-8")
+	Source := FileRead(A_ScriptDir . "\..\Ergoptia.ahk", "UTF-8")
 	State := FileRead(A_ScriptDir . "\..\settings\engine\preferences\feature_state.ahk", "UTF-8")
 	KeyStatePos := InStr(Source, "#Include platform/input/key_state.ahk")
 	StatePos := InStr(Source, "#Include settings/engine/preferences/feature_state.ahk")

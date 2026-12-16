@@ -138,11 +138,11 @@ _NDF_AssertRefused(Action, Needle) {
 /** Preserves exact root, explanatory body, options and resource-release receipts. */
 _NDF_ActualOrchestration() {
 	Port := _NDF_Port()
-	Selected := _Ui_FolderSelect("C:\root * C:\initial ", 3, "ErgoptiPlus — preserved body", "Independent caption", 0, Port)
+	Selected := _Ui_FolderSelect("C:\root * C:\initial ", 3, "Ergoptia — preserved body", "Independent caption", 0, Port)
 	AssertEqual("C:\owned\selected", Selected, "the exact native filesystem projection is returned")
 	AssertEqual("C:\root", Port.SeenRoot, "one pre-asterisk separator is removed from the native root")
 	AssertEqual(" C:\initial ", Port.SeenInitial, "literal initial-folder whitespace remains unchanged")
-	AssertEqual("ErgoptiPlus — preserved body", Port.SeenPrompt, "branding never rewrites explanatory body text")
+	AssertEqual("Ergoptia — preserved body", Port.SeenPrompt, "branding never rewrites explanatory body text")
 	AssertEqual("Independent caption", Port.SeenCaption, "the native caption receives its independent composed value")
 	AssertEqual(0, Port.SeenOwner, "current unowned application dialogs preserve the explicit null owner")
 	AssertEqual(0x50, Port.SeenFlags, "option3 keeps creation, edit box and the new dialog style")

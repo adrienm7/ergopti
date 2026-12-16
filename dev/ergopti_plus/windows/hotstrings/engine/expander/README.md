@@ -23,7 +23,7 @@ Defines the full physical key remapping for the Ergopti layout: base layer, Shif
 ## Init pattern
 
 ```ahk
-; Included by ErgoptiPlus.ahk — order matters
+; Included by Ergoptia.ahk — order matters
 #Include layouts/engine/layout.ahk
 ```
 

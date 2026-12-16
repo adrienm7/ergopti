@@ -6,9 +6,9 @@
 enum WindowTitles {
 	/// Composes a native caption from an already-translated, brandless label.
 	static func compose(_ label: String? = nil) -> String {
-		let prefix = "ErgoptiPlus"
+		let prefix = "Ergoptia"
 		let separator = " — "
-		let productNames: Set<String> = ["Ergopti Studio"]
+		let productNames: Set<String> = ["Ergopti Lab"]
 		guard let label, !label.isEmpty else { return prefix }
 		if productNames.contains(label) { return label }
 		guard !prefix.isEmpty else { return label }

@@ -9,10 +9,10 @@
  * @returns {string} The shared-policy caption.
  */
 WindowTitle(Label := "") {
-	Prefix := "ErgoptiPlus"
+	Prefix := "Ergoptia"
 	Separator := " — "
 	; Whole window titles shown without the prefix.
-	ProductNames := Map("Ergopti Studio", true)
+	ProductNames := Map("Ergopti Lab", true)
 	if Label == ""
 		return Prefix
 	if ProductNames.Has(Label)

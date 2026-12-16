@@ -4,7 +4,7 @@
 ; MODULE: HsEdWeb Reset Idempotency Meta Test
 ; DESCRIPTION:
 ; Regression guard for a real production crash from live logs
-; (ErgoptiPlus_2026-06-25.log): "Uncaught error: Invalid memory read/write. |
+; (Ergoptia_2026-06-25.log): "Uncaught error: Invalid memory read/write. |
 ; vendor/WebView2.ahk (676) : [ComCall] ... remove_WebMessageReceived |
 ; hotstrings/ui/personal_toml_editor_webview.ahk (430) : [_HsEdWeb_Reset]
 ; _HsEdWeb_MsgSub := unset".
@@ -61,7 +61,7 @@ _HSEDRI_TryOpenBody() {
 ; ===================================================
 
 _HSEDRI_GlobalFlagDeclared() {
-	Src := _DriverDirsConcat("ui", "tap_hold/ui", "shortcuts/ui", "metrics/ui/menu", "metrics/ui/wpm", "layouts/ui", "onboarding/ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
+	Src := _DriverDirsConcat("updater/ui", "tap_hold/ui", "shortcuts/ui", "metrics/ui/menu", "metrics/ui/wpm", "layouts/ui", "onboarding/ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
 	Assert(Src != "", "ui/ source must be readable")
 
 	Assert(InStr(Src, "_HsEdWeb_ResetDone") > 0,
@@ -119,7 +119,7 @@ _HSEDRI_DoubleCloseReachesReset() {
 	; both the JS bridge and the native Gui Close event route through the SAME
 	; _HsEdWeb_Close() -> _HsEdWeb_Reset() call, so the guard is load-bearing
 	; rather than protecting a path that can no longer be re-entered.
-	Src := _DriverDirsConcat("ui", "tap_hold/ui", "shortcuts/ui", "metrics/ui/menu", "metrics/ui/wpm", "layouts/ui", "onboarding/ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
+	Src := _DriverDirsConcat("updater/ui", "tap_hold/ui", "shortcuts/ui", "metrics/ui/menu", "metrics/ui/wpm", "layouts/ui", "onboarding/ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
 	Assert(InStr(Src, '_HsEdWeb_Close()') > 0,
 		'_HsEdWeb_Close must still exist as the shared teardown entry point for both the JS "close" message and the native Gui Close event (hsedweb-reset-idempotent)')
 

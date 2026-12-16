@@ -29,7 +29,7 @@
 ;   - 4 finger swipe right: Ctrl + Win + Shift + F10
 ; ==============================================================================
 
-; #InputLevel 2 is intentionally NOT set here — ErgoptiPlus.ahk already sets
+; #InputLevel 2 is intentionally NOT set here — Ergoptia.ahk already sets
 ; it before including this module, so the hotkeys below fire at the correct
 ; level in production. Omitting it here lets the test runner include this file
 ; without forcing the keyboard hook installation on a headless CI runner, which
@@ -96,7 +96,7 @@ global GESTURE_REG_MASTER_ENABLES := TouchpadRegistryData()["family_enables"]
 
 ; Slot names — mirrors Hammerspoon's slot identifiers. The data itself lives in
 ; constants.ahk behind a function so consumers that run BEFORE this file's
-; top-level statements (Onboarding_Run, ~300 lines earlier in ErgoptiPlus.ahk)
+; top-level statements (Onboarding_Run, ~300 lines earlier in Ergoptia.ahk)
 ; can still read it; this global is the convenience alias every later reader
 ; already uses.
 global GESTURE_SLOTS := GestureSlotIds()
@@ -299,7 +299,7 @@ GestureRunSlotAction(slot) {
 ; Use the "Configurer automatiquement" button in the menu to set them via
 ; the registry, or assign them manually.
 
-; No '$' prefix here — ErgoptiPlus.ahk sets #InputLevel 2 before including
+; No '$' prefix here — Ergoptia.ahk sets #InputLevel 2 before including
 ; this module, which installs the low-level keyboard hook at the production
 ; level. Adding '$' here would also force the hook in the headless test runner
 ; (which includes this module without #InputLevel 2), causing a hang because

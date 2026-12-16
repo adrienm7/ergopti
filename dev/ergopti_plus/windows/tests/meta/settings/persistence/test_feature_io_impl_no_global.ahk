@@ -81,7 +81,7 @@ _FIONG_NoBareCallShapesRemain() {
 	; MenuAddItemFromManifest is a two-line wrapper that no longer touches Features.
 	; The invariant is unchanged — whoever resolves the feature declares the global.
 	for _, FuncName in ["MenuRowFromManifest", "MenuRowWithLabel", "MenuAddLetterPicker",
-		"SetFeatureLetter", "SetFeatureLetterOff", "ToggleFeatureV2", "_HS_TryLiveToggleV2"] {
+		"SetFeatureLetter", "SetFeatureLetterDefault", "ToggleFeatureV2", "_HS_TryLiveToggleV2"] {
 		Body := _DriverFuncBody(FuncName)
 		Assert(Body != "", FuncName . " must exist in menu/ui/builder/engine.ahk")
 		Assert(InStr(Body, "global Features") > 0,

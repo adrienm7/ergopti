@@ -2,13 +2,13 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: src/lib/keyboard/keyLegend.js
+// Source: src/site/lib/keyboard/keyLegend.js
 // Run: npm run codegen:key-legend:js
 // ==========================================
 
 // The site's key legend formatter, for the layout editor and the Comparer.
 var KEY_LEGEND = (function () {
-// src/lib/keyboard/keyLegend.js
+// src/site/lib/keyboard/keyLegend.js
 
 /**
  * ==============================================================================

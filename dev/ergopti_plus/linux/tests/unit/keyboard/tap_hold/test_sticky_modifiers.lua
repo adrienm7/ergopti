@@ -9,8 +9,8 @@
 --- on macOS. The arm lasts the one-shot timeout; 0 is no time limit.
 --- ==============================================================================
 
-package.loaded["tests.support.platform.remap.tap_hold.tap_hold_engine_fixture"] = nil
-local Fixture = require("tests.support.platform.remap.tap_hold.tap_hold_engine_fixture")
+package.loaded["tests.support.keyboard.engine.tap_hold_engine_fixture"] = nil
+local Fixture = require("tests.support.keyboard.engine.tap_hold_engine_fixture")
 local helpers, Engine, DOWN, UP, REPEAT, KEY_A, KEY_J, trail =
 	Fixture.helpers, Fixture.Engine, Fixture.DOWN, Fixture.UP, Fixture.REPEAT, Fixture.KEY_A, Fixture.KEY_J, Fixture.trail
 local CODES = Engine.STICKY_MODIFIER_CODES

@@ -144,7 +144,7 @@ local function installer_current()
 	return ok and allowed == true
 end
 
-local Output = require("infra.archive_output")
+local Output = require("updater.engine.archive_output")
 local Target = require("core.network.engine.http_output_target")
 local Http = require("core.network.adapters.http_client")
 local EventLoop = require("core.events.loop")

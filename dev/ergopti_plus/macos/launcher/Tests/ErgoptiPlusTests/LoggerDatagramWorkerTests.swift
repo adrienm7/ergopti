@@ -71,12 +71,12 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		XCTAssertEqual(firstAck["session"] as? String, "session-a")
 
 		let expected = "14h00min00s000ms [WARN] [llm.api] failed once\n"
-		for name in ["ErgoptiPlus_2026-08-14.log", "ErgoptiPlus_errors_2026-08-14.log"] {
+		for name in ["Ergoptia_2026-08-14.log", "Ergoptia_errors_2026-08-14.log"] {
 			XCTAssertEqual(try String(contentsOf: directory.appendingPathComponent(name)), expected)
 		}
 		XCTAssertEqual(
 			try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted(),
-			["ErgoptiPlus_2026-08-14.log", "ErgoptiPlus_errors_2026-08-14.log"],
+			["Ergoptia_2026-08-14.log", "Ergoptia_errors_2026-08-14.log"],
 			"an [llm] line goes to the daily log and the errors mirror only"
 		)
 	}
@@ -102,7 +102,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		XCTAssertEqual(rejected["kind"] as? String, "nack")
 		XCTAssertEqual(rejected["reason"] as? String, "batch_rejected")
 		XCTAssertEqual(rejected["expected"] as? Int, 1)
-		let unified = directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log")
+		let unified = directory.appendingPathComponent("Ergoptia_2026-08-14.log")
 		XCTAssertFalse(FileManager.default.fileExists(atPath: unified.path),
 			"a malformed suffix must reject the complete batch before its valid prefix writes")
 
@@ -144,7 +144,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		let refused = response(processor.handle(packet, sourceIsLoopback: true))
 		XCTAssertEqual(refused["kind"] as? String, "nack")
 		XCTAssertEqual(refused["expected"] as? Int, 2)
-		let unified = directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log")
+		let unified = directory.appendingPathComponent("Ergoptia_2026-08-14.log")
 		XCTAssertEqual(try String(contentsOf: unified), "first\n")
 
 		let retried = response(processor.handle(packet, sourceIsLoopback: true))
@@ -174,7 +174,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 			XCTAssertEqual(refusal["expected"] as? Int, 1)
 		}
 		XCTAssertFalse(FileManager.default.fileExists(
-			atPath: directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log").path
+			atPath: directory.appendingPathComponent("Ergoptia_2026-08-14.log").path
 		))
 	}
 
@@ -195,7 +195,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		XCTAssertEqual(gap["reason"] as? String, "sequence_gap")
 		XCTAssertEqual(gap["expected"] as? Int, 1)
 		XCTAssertFalse(FileManager.default.fileExists(
-			atPath: directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log").path
+			atPath: directory.appendingPathComponent("Ergoptia_2026-08-14.log").path
 		))
 
 		XCTAssertEqual(response(processor.handle(
@@ -224,7 +224,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		))
 		XCTAssertEqual(stale["reason"] as? String, "stale_session")
 		let unified = try String(contentsOf: directory.appendingPathComponent(
-			"ErgoptiPlus_2026-08-14.log"
+			"Ergoptia_2026-08-14.log"
 		))
 		XCTAssertEqual(unified, "first\nsecond\nafter-reload\n")
 	}
@@ -376,7 +376,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		XCTAssertEqual(followingAck["ack"] as? Int, 2)
 		XCTAssertEqual(
 			try String(contentsOf: directory.appendingPathComponent(
-				"ErgoptiPlus_2026-08-14.log"
+				"Ergoptia_2026-08-14.log"
 			)),
 			"before\\0after\nfollowing\n"
 		)
@@ -389,7 +389,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		XCTAssertTrue(sink.configure(directoryPath: directory.path, retentionDays: 14))
 		sink.performDeferredMaintenance()
 
-		let errorsPath = directory.appendingPathComponent("ErgoptiPlus_errors_2026-08-14.log")
+		let errorsPath = directory.appendingPathComponent("Ergoptia_errors_2026-08-14.log")
 		try FileManager.default.createSymbolicLink(
 			at: errorsPath,
 			withDestinationURL: directory.appendingPathComponent("redirected.log")
@@ -410,15 +410,15 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 			operationId: "session-a:1"
 		))
 
-		for name in ["ErgoptiPlus_2026-08-14.log", "ErgoptiPlus_errors_2026-08-14.log"] {
+		for name in ["Ergoptia_2026-08-14.log", "Ergoptia_errors_2026-08-14.log"] {
 			XCTAssertEqual(try String(contentsOf: directory.appendingPathComponent(name)), "retry-me\n")
 		}
 	}
 
 	func testShortWriteRollbackLeavesOneRecordInEverySink() throws {
 		let targetNames = [
-			"ErgoptiPlus_2026-08-14.log",
-			"ErgoptiPlus_errors_2026-08-14.log",
+			"Ergoptia_2026-08-14.log",
+			"Ergoptia_errors_2026-08-14.log",
 		]
 		let now = try fixedDate(year: 2026, month: 8, day: 14)
 		for failureTarget in targetNames {
@@ -530,7 +530,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		}
 		XCTAssertFalse(append())
 		let writesAfterFailure = writeCalls
-		let unified = directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log")
+		let unified = directory.appendingPathComponent("Ergoptia_2026-08-14.log")
 		let retainedPrefix = try String(contentsOf: unified)
 		XCTAssertFalse(retainedPrefix.isEmpty)
 
@@ -589,7 +589,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		}
 		XCTAssertFalse(append())
 		let writesAfterFailure = writeCalls
-		let unified = directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log")
+		let unified = directory.appendingPathComponent("Ergoptia_2026-08-14.log")
 		XCTAssertEqual(try String(contentsOf: unified), "",
 			"ftruncate removed the prefix even though its durability barrier failed")
 
@@ -664,7 +664,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		)
 		XCTAssertEqual(response(recordAck)["ack"] as? Int, 1)
 
-		let unified = directory.appendingPathComponent("ErgoptiPlus_\(calendarDate).log")
+		let unified = directory.appendingPathComponent("Ergoptia_\(calendarDate).log")
 		XCTAssertEqual(try String(contentsOf: unified), "udp-record\n")
 	}
 
@@ -680,10 +680,10 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 
 	func testConfigurePurgesExpiredDailyAndRetiredTopicalFiles() throws {
 		let directory = try makeLogDirectory()
-		let oldDaily = directory.appendingPathComponent("ErgoptiPlus_2026-07-01.log")
-		let oldErrors = directory.appendingPathComponent("ErgoptiPlus_errors_2026-07-01.log")
-		let currentDaily = directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log")
-		let userFile = directory.appendingPathComponent("ErgoptiPlus_notes.txt")
+		let oldDaily = directory.appendingPathComponent("Ergoptia_2026-07-01.log")
+		let oldErrors = directory.appendingPathComponent("Ergoptia_errors_2026-07-01.log")
+		let currentDaily = directory.appendingPathComponent("Ergoptia_2026-08-14.log")
+		let userFile = directory.appendingPathComponent("Ergoptia_notes.txt")
 		let retired = kRetiredTopicalLogNames.sorted().map { directory.appendingPathComponent($0) }
 		XCTAssertEqual(retired.count, 13)
 		for file in [oldDaily, oldErrors, currentDaily, userFile] + retired.dropFirst() {
@@ -710,9 +710,36 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 		XCTAssertTrue(FileManager.default.fileExists(atPath: userFile.path))
 	}
 
+	/// The app was ErgoptiPlus until 1.2.0 (decision D9): its daily logs match
+	/// neither current prefix, so without kRetiredLogPrefixes no purge would ever
+	/// reach them. The first purge removes them whatever their date.
+	func testConfigurePurgesTheDailyLogsOfTheFormerAppName() throws {
+		XCTAssertTrue(kRetiredLogPrefixes.contains("ErgoptiPlus_"))
+		XCTAssertTrue(kRetiredLogPrefixes.contains("ErgoptiPlus_errors_"))
+		let directory = try makeLogDirectory()
+		let former = ["ErgoptiPlus_2026-08-14.log", "ErgoptiPlus_errors_2026-08-14.log", "ErgoptiPlus_2026-01-02.log"]
+			.map { directory.appendingPathComponent($0) }
+		let undated = directory.appendingPathComponent("ErgoptiPlus_notes.log")
+		let currentDaily = directory.appendingPathComponent("Ergoptia_2026-08-14.log")
+		for file in former + [undated, currentDaily] {
+			try Data("existing\n".utf8).write(to: file)
+		}
+
+		let now = try fixedDate(year: 2026, month: 8, day: 14)
+		let sink = LoggerRecordSink(now: { now })
+		XCTAssertTrue(sink.configure(directoryPath: directory.path, retentionDays: 14))
+		sink.performDeferredMaintenance()
+
+		for file in former {
+			XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), file.lastPathComponent)
+		}
+		XCTAssertTrue(FileManager.default.fileExists(atPath: undated.path))
+		XCTAssertTrue(FileManager.default.fileExists(atPath: currentDaily.path))
+	}
+
 	func testFirstRecordOnNewWallClockDayRearmsRetentionWithoutReconfigure() throws {
 		let directory = try makeLogDirectory()
-		let expiringDaily = directory.appendingPathComponent("ErgoptiPlus_2026-07-31.log")
+		let expiringDaily = directory.appendingPathComponent("Ergoptia_2026-07-31.log")
 		try Data("expires-tomorrow\n".utf8).write(to: expiringDaily)
 
 		var currentNow = try fixedDate(year: 2026, month: 8, day: 14)
@@ -762,7 +789,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 			}
 		)
 		XCTAssertTrue(sink.configure(directoryPath: directory.path, retentionDays: 14))
-		let unifiedName = "ErgoptiPlus_2026-08-14.log"
+		let unifiedName = "Ergoptia_2026-08-14.log"
 		let unified = directory.appendingPathComponent(unifiedName)
 
 		for sequence in 1...3 {
@@ -809,7 +836,7 @@ final class LoggerDatagramWorkerTests: XCTestCase {
 			calendarDate: "2026-08-15",
 			operationId: "session-a:6"
 		))
-		XCTAssertEqual(opened.last, "ErgoptiPlus_2026-08-15.log")
+		XCTAssertEqual(opened.last, "Ergoptia_2026-08-15.log")
 	}
 
 	/// A slow datagram is what the Lua transport sees as a stall; its cause must

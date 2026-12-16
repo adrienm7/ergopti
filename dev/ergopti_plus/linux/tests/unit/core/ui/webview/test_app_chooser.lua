@@ -41,7 +41,7 @@ helpers.describe("open_app application chooser (Linux)", function()
 		helpers.assert_eq(err, nil)
 		helpers.assert_eq(id, "org.gnome.Nautilus")
 		helpers.assert_eq(commands[1], require("core.ui.ui.native_dialog").command()
-			.. " --file-selection --title='ErgoptiPlus — Open an application'"
+			.. " --file-selection --title='Ergoptia — Open an application'"
 			.. " --filename='/usr/share/applications/' --file-filter='*.desktop' 2>/dev/null")
 	end)
 
@@ -79,7 +79,7 @@ helpers.describe("open_app application chooser (Linux)", function()
 		helpers.assert_nil(selected)
 		helpers.assert_eq(#commands, 2)
 		helpers.assert_true(commands[2]:find(" --error --no-markup ", 1, true) ~= nil)
-		helpers.assert_true(commands[2]:find(" --title='ErgoptiPlus — Applications'", 1, true) ~= nil)
+		helpers.assert_true(commands[2]:find(" --title='Ergoptia — Applications'", 1, true) ~= nil)
 		helpers.assert_true(commands[2]:find(require("core.i18n.engine.i18n").get("dialog.app_picker.selection_unverified"), 1, true) ~= nil)
 	end)
 

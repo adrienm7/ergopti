@@ -32,7 +32,7 @@ Maps user-configurable gesture slots (3-finger tap, 4-finger tap, left/right/up/
 ## Init pattern
 
 ```ahk
-; Included by ErgoptiPlus.ahk
+; Included by Ergoptia.ahk
 #Include gestures/engine/init.ahk
 ```
 

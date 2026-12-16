@@ -19,7 +19,7 @@
 ; the handler must call _ShouldReleaseModifier (no bare GetKeyState(...,"P")
 ; release loop), and the RECOVERABLE (post-ready) path must NOT surface the error
 ; via MsgBox. A pre-ready fatal-exit MsgBox before ExitApp(1) IS allowed (no input
-; pipeline is owned yet, F05). Meta-static because ErgoptiPlus.ahk registers every
+; pipeline is owned yet, F05). Meta-static because Ergoptia.ahk registers every
 ; hotkey at load and cannot be #Included headless.
 ; ==============================================================================
 
@@ -52,7 +52,7 @@ _GEHSS_ReadSource(RelPath) {
 _GEHSS_HandlerUsesReleaseGuard() {
 	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("ErgoptiGlobalErrorHandler")
-	Assert(Seg != "", "ErgoptiGlobalErrorHandler(Exc, Mode) must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "ErgoptiGlobalErrorHandler(Exc, Mode) must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "_ShouldReleaseModifier(") > 0,
 		"ErgoptiGlobalErrorHandler must route the modifier-release decision through _ShouldReleaseModifier — releasing a modifier the user is physically holding desyncs the modifier state and breaks capitalisation")
 }
@@ -61,7 +61,7 @@ Test("ErgoptiPlus: error handler gates modifier release via _ShouldReleaseModifi
 _GEHSS_ReleaseGuardChecksPhysicalState() {
 	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("_ShouldReleaseModifier")
-	Assert(Seg != "", "_ShouldReleaseModifier(ModKey) must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "_ShouldReleaseModifier(ModKey) must exist in Ergoptia.ahk")
 	; Q is the ASCII double-quote (the linter bans the backtick-quote escape).
 	Q := Chr(34)
 	Assert(InStr(Seg, "!GetKeyState(ModKey, " . Q . "P" . Q . ")") > 0,

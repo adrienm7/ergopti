@@ -54,11 +54,11 @@ _SSSL_StripLineComments(Src) {
 
 _SSSL_AssertLabelsAreKeys() {
 	Src := _SSSL_StripLineComments(_DriverSourceConcat())
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	; Locate the SCRIPT_SHORTCUT_LABELS Map assignment block
 	Idx := InStr(Src, "SCRIPT_SHORTCUT_LABELS := Map(")
-	Assert(Idx > 0, "SCRIPT_SHORTCUT_LABELS := Map(...) must exist in ErgoptiPlus.ahk")
+	Assert(Idx > 0, "SCRIPT_SHORTCUT_LABELS := Map(...) must exist in Ergoptia.ahk")
 
 	; Extract the Map literal (up to the closing paren)
 	Rest := SubStr(Src, Idx)
@@ -83,7 +83,7 @@ Test("F29: SCRIPT_SHORTCUT_LABELS stores raw i18n keys, not t() calls", _SSSL_As
 
 _SSSL_AssertMenuResolvesViaT() {
 	Src := _SSSL_StripLineComments(_DriverSourceConcat())
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	; Locate ScriptShortcutRows body (column-0 definition, not a call site)
 	Body := _DriverFuncBody("ScriptShortcutRows")

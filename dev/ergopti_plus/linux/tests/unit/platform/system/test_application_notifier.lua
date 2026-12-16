@@ -24,7 +24,7 @@ helpers.describe("application notification captions", function()
 		local Paths = require("core.fs.engine.paths")
 		local fixture = assert(loadfile(Paths.shared("tests/fixtures/application_notification_titles.lua")))()
 		fixture.run(helpers.assert_eq, "linux", require("core.ui.engine.window_titles").compose, {
-			default = "ErgoptiPlus", named = "ErgoptiPlus — Bare label", decorated = "ErgoptiPlus — ⚠ Bare label",
+			default = "Ergoptia", named = "Ergoptia — Bare label", decorated = "Ergoptia — ⚠ Bare label",
 		})
 	end)
 end)
@@ -113,9 +113,10 @@ helpers.describe("owned application notifications", function()
 			native.timers[1].expired()
 			native.timers[1].expired()
 			helpers.assert_eq(#c.commands, 1)
-			helpers.assert_eq(c.commands[1], "notify-send --app-name=Ergopti+ --urgency=normal --expire-time="
+			helpers.assert_eq(c.commands[1], "notify-send --app-name=" .. require("core.text.engine.identifiers").app.display_name
+				.. " --urgency=normal --expire-time="
 				.. string.format("%d", ttl)
-				.. " -- ErgoptiPlus — ✖ Refusal heading Owned refusal body % ' 😀")
+				.. " -- Ergoptia — ✖ Refusal heading Owned refusal body % ' 😀")
 			helpers.assert_eq(#native.effects, 0)
 		end)
 	end)
@@ -149,7 +150,7 @@ helpers.describe("owned application notifications", function()
 				return true
 			end), true)
 			helpers.assert_eq(admitted, 1)
-			helpers.assert_eq(c.argv[1][5], "ErgoptiPlus — ✖ Bare label")
+			helpers.assert_eq(c.argv[1][5], "Ergoptia — ✖ Bare label")
 			helpers.assert_eq(c.argv[1][6], "Owned body")
 			helpers.assert_eq(opts.title, "Bare label")
 			helpers.assert_eq(opts.level, "error")
@@ -185,7 +186,7 @@ helpers.describe("owned application notifications", function()
 		local names = { "platform.focus.application_notifier", "platform.system.notifier", "platform.focus.application_notifier_core",
 			"core.ui.engine.window_titles", "core.process.adapters.shell_runner", "core.logger.engine.shim", "core.i18n.engine.i18n", "core.i18n.engine.locale",
 			"lgi", "core.logger.engine.monotonic", "core.timing.engine.timings", "core.network.engine.managed_http_deadline", "core.events.loop",
-			"core.ui.ui.webkit_host", "core.ui.ui.webview_manager", "ui.changelog.bridge" }
+			"core.ui.ui.webkit_host", "core.ui.ui.webview_manager", "updater.ui.changelog.bridge" }
 		local previous = {}
 		for _, name in ipairs(names) do previous[name] = { value = package.loaded[name] } end
 		local marker = {}

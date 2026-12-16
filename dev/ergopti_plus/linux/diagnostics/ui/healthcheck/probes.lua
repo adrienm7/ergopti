@@ -36,7 +36,7 @@ local Logger = require("core.logger.engine.shim")
 local LOG = "healthcheck.probes"
 
 -- The User-Agent GitHub requires on every API request
-local USER_AGENT = "ErgoptiPlus-Diagnostics"
+local USER_AGENT = "Ergoptia-Diagnostics"
 
 -- The HTTP client owners of the two network probes, so they never cancel a
 -- request of the updater or the AI engine

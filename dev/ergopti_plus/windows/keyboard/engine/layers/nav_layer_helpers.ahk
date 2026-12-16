@@ -39,6 +39,55 @@
 ; every hold cycle.
 global NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL := 1000
 global _TH_LayerOwner := 0
+; The layer's pointer hotkeys (wheel, mouse buttons), their criterion, the
+; Hotkey and HotIf ports that registered them, and whether they are On
+; (NavLayerSyncPointerRows).
+global _NavLayerPointerLabels := []
+global _NavLayerPointerCriterion := 0
+global _NavLayerPointerHotkeyFn := 0
+global _NavLayerPointerHotIfFn := 0
+global _NavLayerPointerRowsOn := false
+
+; Takes the pointer rows nav_layer_table.ahk registered Off, once per process.
+; @param Labels {Array} Hotkey labels, registered Off under Criterion.
+; @param Criterion {Func} Their HotIf callback.
+; @param HotkeyFn {Func} The Hotkey port that registered them.
+; @param HotIfFn {Func} The HotIf port that registered them.
+NavLayerAdoptPointerRows(Labels, Criterion, HotkeyFn, HotIfFn) {
+	global _NavLayerPointerLabels, _NavLayerPointerCriterion, _NavLayerPointerRowsOn
+	global _NavLayerPointerHotkeyFn, _NavLayerPointerHotIfFn
+	if (_NavLayerPointerLabels.Length > 0)
+		throw Error("The navigation layer's pointer rows were already adopted.", -1)
+	_NavLayerPointerLabels := Labels.Clone()
+	_NavLayerPointerCriterion := Criterion
+	_NavLayerPointerHotkeyFn := HotkeyFn
+	_NavLayerPointerHotIfFn := HotIfFn
+	_NavLayerPointerRowsOn := false
+}
+
+; Turns the layer's pointer hotkeys On while the layer is active and Off
+; otherwise. While one of them is enabled, AutoHotkey's hook thread evaluates
+; its criterion on the script thread for every wheel notch and click and waits
+; for the answer, so scrolling lagged in every application whenever the script
+; was busy. Their criterion still decides while they are On (a combination
+; lifts the layer without passing here).
+NavLayerSyncPointerRows() {
+	global LayerEnabled, _NavLayerPointerLabels, _NavLayerPointerCriterion, _NavLayerPointerRowsOn
+	global _NavLayerPointerHotkeyFn, _NavLayerPointerHotIfFn
+	Wanted := (IsSet(LayerEnabled) && LayerEnabled) ? true : false
+	if (_NavLayerPointerLabels.Length == 0 || Wanted == _NavLayerPointerRowsOn)
+		return
+	PreviousCritical := Critical("On")
+	try {
+		; HotIf is process-wide: reset it even when a toggle throws.
+		_NavLayerPointerHotIfFn.Call(_NavLayerPointerCriterion)
+		try {
+			for Label in _NavLayerPointerLabels
+				_NavLayerPointerHotkeyFn.Call(Label, Wanted ? "On" : "Off")
+		} finally _NavLayerPointerHotIfFn.Call()
+		_NavLayerPointerRowsOn := Wanted
+	} finally Critical(PreviousCritical)
+}
 
 ActivateLayer(Owner := 0) {
 	global LayerEnabled, _TH_LayerOwner
@@ -53,6 +102,7 @@ ActivateLayer(Owner := 0) {
 		A_MaxHotkeysPerInterval := NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL
 		ResetNumberOfRepetitions()
 	} finally Critical(PreviousCritical)
+	NavLayerSyncPointerRows()
 	UpdateCapsLockLED()
 	return LayerEnabled && !A_IsSuspended
 		&& (!IsObject(Owner) || (TapHoldOwnerCurrent(Owner) && _TH_LayerOwner == Owner))
@@ -75,6 +125,7 @@ DisableLayer(Owner := 0) {
 		_TH_LayerOwner := 0
 		A_MaxHotkeysPerInterval := NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL
 	} finally Critical(PreviousCritical)
+	NavLayerSyncPointerRows()
 	UpdateCapsLockLED()
 	return true
 }

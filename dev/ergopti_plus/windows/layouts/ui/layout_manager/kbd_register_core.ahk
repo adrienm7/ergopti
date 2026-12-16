@@ -23,7 +23,7 @@
 ;    SHA-256 against the request the driver wrote, and writes those bytes: a
 ;    file swapped in the staging folder after the check is never copied.
 ; 4. No global is read at the top level: the compiled driver dispatches here
-;    before its own include of this file has run (ErgoptiPlus.ahk).
+;    before its own include of this file has run (Ergoptia.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

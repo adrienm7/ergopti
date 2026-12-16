@@ -71,7 +71,7 @@ helpers.describe("meta: require_state pattern", function()
 	local new_violations = 0
 	local known_count    = 0
 
-	for _, abs in ipairs(list_lua_files(DRIVER_ROOT .. "modules")) do
+	for _, abs in ipairs(list_lua_files(DRIVER_ROOT .. "updater")) do
 		local body = SourceFile.read(abs)
 		-- Looks stateful when it declares `local _state` or `_state = nil` at module scope
 		local stateful = body:match("\nlocal%s+_state%s*=") or body:match("^local%s+_state%s*=")

@@ -18,21 +18,12 @@
 ;    finds it stale, removes the forwarder and reloads into the full graph.
 ; 3. The forwarder folder is written under a temporary name and moved in one
 ;    rename: a successor parsing meanwhile sees the whole folder or none.
-; 4. The compiled exe keeps the full graph here (the entry's directory include
-;    is outside the compiled build): the selection names the exe a reload, the
-;    login shortcut and the off exe's switches launch. The off exe runs only
-;    beside a full exe of the same version, and its snapshot lives in the
-;    LocalAppData cache, never in the user's download folder.
-; 5. A compiled driver's hidden main window is titled with its exe's path, and
-;    /restart or #SingleInstance close the instance whose title names their
-;    own exe (checked on 2.0.26). The off exe carries the full exe's title, so
-;    launching the full exe replaces it, and a reload into the other exe takes
-;    that exe's title just before the launch.
+; 4. The compiled exe always keeps the full graph (the entry's directory
+;    include is outside the compiled build): Windows ships one exe, and the
+;    selection settles nothing in a compiled run.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-
-#Include %A_LineFile%\..\..\_generated\identifiers.ahk
 
 ; GetMenuState flags the snapshot keeps (winuser.h).
 global AI_OFF_MF_GRAYED := 0x3
@@ -54,11 +45,8 @@ AiOffVariant_Dir() {
 	return A_ScriptDir . "\_generated\ai_off"
 }
 
-; A compiled run's script folder is the user's download folder: the snapshot
-; goes to the LocalAppData cache instead.
 AiOffVariant_SnapshotPath() {
-	return A_IsCompiled ? AppFoldersCacheDir() . "ai_off_menus.txt"
-		: A_ScriptDir . "\_generated\ai_off_menus.txt"
+	return A_ScriptDir . "\_generated\ai_off_menus.txt"
 }
 
 /**
@@ -134,22 +122,16 @@ _AiOffVariant_RefreshTimer(*) {
  * @returns {Boolean} True when the selection holds without a reload.
  */
 AiOffVariant_Refresh(*) {
+	if A_IsCompiled
+		return true
 	Wanted := AiOffVariant_Wanted()
 	if AiGraph_IsOff() {
 		if Wanted && (AiOffVariant_ReadSnapshot() is Map)
 			return true
-		if !A_IsCompiled
-			AiOffVariant_Clear()
+		AiOffVariant_Clear()
 		LoggerInfo("AiOffVariant", "The AI-off variant no longer serves this configuration; reloading into the full graph.")
 		ReloadPreservingSuspend()
 		return false
-	}
-	if A_IsCompiled {
-		; The launch reads the selection; the login shortcut follows it now.
-		Settled := !Wanted || AiOffVariant_WriteSnapshot()
-		if IsSet(StartAtLoginFollowSelection)
-			StartAtLoginFollowSelection()
-		return Settled
 	}
 	if !Wanted {
 		AiOffVariant_Clear()
@@ -167,112 +149,9 @@ AiOffVariant_Refresh(*) {
 
 
 
-; =======================================
-; =======================================
-; ======= 2/ Compiled Executables =======
-; =======================================
-; =======================================
-
-/**
- * The full driver of this run: the running script or exe, or for the off exe
- * the full exe its snapshot recorded (a download may have renamed it), else
- * the canonical one beside it.
- * @returns {String} Absolute path.
- */
-AiOffVariant_FullExePath() {
-	if !A_IsCompiled || !AiGraph_IsOff()
-		return A_ScriptFullPath
-	Recorded := _AiOffVariant_RecordedFullExe()
-	return Recorded != "" ? Recorded : A_ScriptDir . "\" . Identifiers.App.EXE
-}
-
-/**
- * The off exe that serves a full exe: its canonical name, in the same folder.
- * @param {String} FullExe Absolute path of the full exe.
- * @returns {String}
- */
-AiOffVariant_OffExePath(FullExe) {
-	SplitPath(FullExe, , &Directory)
-	return Directory . "\" . Identifiers.App.EXE_AI_OFF
-}
-
-/**
- * The exe the next compiled start runs.
- * @param {String} FullExe The full exe.
- * @param {Boolean} Wanted The AI switch and the agent mode are both off.
- * @param {Boolean} SnapshotServes A snapshot for this start exists.
- * @param {Func} VersionFn (Path) => the file version of its version resource.
- * @returns {String} The off exe when it is wanted, served by a snapshot and of
- *     the full exe's version; the full exe otherwise.
- */
-AiOffVariant_ChooseExe(FullExe, Wanted, SnapshotServes, VersionFn := FileGetVersion) {
-	Off := AiOffVariant_OffExePath(FullExe)
-	if !Wanted || !SnapshotServes || !FSExists(Off)
-		return FullExe
-	return VersionFn.Call(Off) == VersionFn.Call(FullExe) ? Off : FullExe
-}
-
-/**
- * The script or exe a successor of this driver runs: the reload, the login
- * shortcut and the off exe's switches all launch it.
- * @returns {String} Absolute path.
- */
-AiOffVariant_LaunchExe() {
-	if !A_IsCompiled
-		return A_ScriptFullPath
-	FullExe := AiOffVariant_FullExePath()
-	try return AiOffVariant_ChooseExe(FullExe, AiOffVariant_Wanted(), AiOffVariant_ReadSnapshot() is Map)
-	catch as Err {
-		; The full exe serves every configuration: only the parse saving is lost.
-		LoggerError("AiOffVariant", "The AI-off exe could not be judged; the next start runs the full exe: {1}.", Err.Message)
-		return FullExe
-	}
-}
-
-/**
- * Titles this driver's hidden main window after Exe, so that Exe started with
- * /restart closes this instance. Nothing to do for a source run, whose
- * successor runs the same script.
- * @param {String} Exe Absolute path of the exe about to start.
- */
-AiOffVariant_AdoptLaunchTitle(Exe) {
-	if A_IsCompiled
-		WinSetTitle(Exe, A_ScriptHwnd)
-}
-
-/**
- * Gives the off exe the full exe's title at boot, so that starting the full
- * exe replaces it as it replaces a running full exe.
- */
-AiOffVariant_AdoptBootTitle() {
-	if A_IsCompiled && AiGraph_IsOff()
-		AiOffVariant_RestoreTitle()
-}
-
-/** Gives this driver back the full exe's title, after a refused reload or at boot. */
-AiOffVariant_RestoreTitle() {
-	if A_IsCompiled
-		AiOffVariant_AdoptLaunchTitle(AiOffVariant_FullExePath())
-}
-
-; The full exe the snapshot recorded, whatever start it serves.
-_AiOffVariant_RecordedFullExe() {
-	Path := AiOffVariant_SnapshotPath()
-	if !FSExists(Path)
-		return ""
-	for Line in StrSplit(FSReadStrict(Path), "`n", "`r")
-		if InStr(Line, "full_exe|") == 1
-			return SubStr(Line, 10)
-	return ""
-}
-
-
-
-
-
 ; ================================
 ; ================================
-; ======= 3/ Menu Snapshot =======
+; ======= 2/ Menu Snapshot =======
 ; ================================
 ; ================================
 
@@ -292,15 +171,12 @@ AiOffVariant_WriteSnapshot() {
 	Agent := _AiOffVariant_TrayChild(t("menu.agent.title"))
 	Text := "key|" . AiOffVariant_SnapshotKey() . "`n"
 		. "n_predictions|" . _LLM_Menu["n_predictions"] . "`n"
-		. (A_IsCompiled ? "full_exe|" . A_ScriptFullPath . "`n" : "")
 	for Choice in LLM_Menu_PromptChoices()
 		Text .= "prompt|" . Choice["value"] . "|" . Choice["label"] . "`n"
 	for Choice in LLM_Vision_BackendChoices()
 		Text .= "vision|" . Choice["value"] . "|" . Choice["defaultModel"] . "|" . Choice["label"] . "`n"
 	Text .= _AiOffVariant_Dump("llm", Ia, 0) . (Agent ? _AiOffVariant_Dump("agent", Agent, 0) : "")
 	Path := AiOffVariant_SnapshotPath()
-	SplitPath(Path, , &Directory)
-	FSEnsureDirectoryStrict(Directory)
 	if !FSWrite(Path . ".tmp", Text) || !FSAtomicMoveReplace(Path . ".tmp", Path)
 		throw OSError("the AI-off menu snapshot could not be written to " . Path)
 	return true
@@ -362,8 +238,6 @@ AiOffVariant_ReadSnapshot() {
 					return false
 			case "n_predictions":
 				Snapshot["n_predictions"] := Integer(Fields[2])
-			case "full_exe":
-				Snapshot["full_exe"] := _AiOffVariant_Rest(Fields, 2)
 			case "prompt":
 				Snapshot["prompt"].Push(Map("value", Fields[2], "label", _AiOffVariant_Rest(Fields, 3)))
 			case "vision":
@@ -395,7 +269,7 @@ _AiOffVariant_Rest(Fields, From) {
 
 ; =====================================
 ; =====================================
-; ======= 4/ Greyed Menu Render =======
+; ======= 3/ Greyed Menu Render =======
 ; =====================================
 ; =====================================
 

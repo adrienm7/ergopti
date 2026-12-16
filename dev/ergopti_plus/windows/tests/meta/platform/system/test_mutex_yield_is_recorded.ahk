@@ -24,7 +24,7 @@
 ;    cannot work there) and calling LoggerInit (whose retention purge would
 ;    make a yielding instance DELETE files in the live owner's logs folder).
 ;
-; SCOPE: source introspection of ErgoptiPlus.ahk's mutex gate and of the
+; SCOPE: source introspection of Ergoptia.ahk's mutex gate and of the
 ; pre-logger sink it calls.
 ; ==============================================================================
 

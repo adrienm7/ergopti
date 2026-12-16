@@ -20,7 +20,7 @@
 
 local helpers = require("tests.helpers")
 local BindingsFixture = require("tests.support.shortcut_bindings_fixture")
-local with_pause_context = require("tests.support.pause_transaction_fixture").with_context
+local with_pause_context = require("tests.support.settings.pause_transaction_fixture").with_context
 
 local VOLUME_UP = { code = "WheelUp", strokes = { { system = "SOUND_UP" } } }
 

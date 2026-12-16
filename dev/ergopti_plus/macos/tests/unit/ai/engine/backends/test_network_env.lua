@@ -141,7 +141,7 @@ helpers.describe("managed-network-children", function()
 	helpers.it("starts the Ollama service with the system network settings", function()
 		package.loaded["ai.engine.ollama.server_command"] = nil
 		local Builder = require("ai.engine.ollama.server_command")
-		local command = assert(Builder.build("/fixture/ollama", "/tmp/logs/ErgoptiPlus_2099-01-01.log", 11434))
+		local command = assert(Builder.build("/fixture/ollama", "/tmp/logs/Ergoptia_2099-01-01.log", 11434))
 		local prelude = assert(require("ai.engine.api.network_env").prelude("OLLAMA-SERVER", Builder.NETWORK_OPTIONS))
 		helpers.assert_true(not prelude:find("apply_system_network opaque", 1, true), "cached local serving requires no outgoing admission")
 		helpers.assert_eq(command:sub(1, #prelude), prelude,

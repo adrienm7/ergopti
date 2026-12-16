@@ -48,10 +48,6 @@ local DRIVER_ROOT = helpers.driver_root()  -- trailing slash, e.g. ".../macos/"
 -- resolved through helpers.shared so the folder name lives in one place.
 local ENTRY_POINT = DRIVER_ROOT .. "init.lua"
 local SOURCE_ROOTS = {
-	DRIVER_ROOT .. "ui",
-	DRIVER_ROOT .. "modules",
-	DRIVER_ROOT .. "infra",
-	DRIVER_ROOT .. "adapters",
 	DRIVER_ROOT .. "core",
 	DRIVER_ROOT .. "platform",
 	DRIVER_ROOT .. "settings",
@@ -69,6 +65,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "metrics",
 	DRIVER_ROOT .. "shortcuts",
 	DRIVER_ROOT .. "tap_hold",
+	DRIVER_ROOT .. "updater",
 	helpers.shared(""),
 }
 

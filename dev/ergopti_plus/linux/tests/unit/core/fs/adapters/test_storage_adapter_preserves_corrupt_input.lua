@@ -19,8 +19,8 @@
 --- fields come back nil) against the bespoke codec and passes against core/text/engine/json.lua.
 --- ==============================================================================
 
-package.loaded["tests.support.adapters.storage.storage_adapter_fixture"] = nil
-local Fixture = require("tests.support.adapters.storage.storage_adapter_fixture")
+package.loaded["tests.support.core.fs.storage_adapter_fixture"] = nil
+local Fixture = require("tests.support.core.fs.storage_adapter_fixture")
 
 -- The application folder under every XDG base, from the shared registry.
 local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
@@ -41,7 +41,7 @@ helpers.describe("storage adapter preserves corrupt input for recovery", functio
 		if not pcall(require, "luv") or package.config:sub(1, 1) ~= "/" then return end
 		local root = make_temp_config_root()
 		local Shell = require("core.process.adapters.shell_runner")
-		local fixture = helpers.driver_root() .. "/tests/fixtures/native_storage_recovery_fifo_race.lua"
+		local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_storage_recovery_fifo_race.lua"
 		local command = "timeout 4 " .. Shell.quote(assert(arg and arg[-1])) .. " " .. Shell.quote(fixture)
 			.. " " .. Shell.quote(root)
 		local result = os.execute(command)

@@ -2,7 +2,7 @@
 # static/ergopti_plus/linux/tests/hardware/run_gtk_fields_live.sh
 #
 # A desktop for the flows that act inside real GTK text fields
-# (run_shortcut_transforms_live.lua, run_hotstring_fields_live.lua): an X server,
+# (run_shortcut_transforms_live.lua, hotstrings/run_fields_live.lua): an X server,
 # openbox (waited for until it announces _NET_ACTIVE_WINDOW, tests/hardware/
 # x11_window_manager.py), a private session bus whose accessibility bus the
 # privacy owner reads, a throwaway HOME, and the flow, which opens its own

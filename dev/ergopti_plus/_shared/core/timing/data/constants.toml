@@ -321,7 +321,7 @@ hotstring_min_ttl_ms = 50
 success_banner_autohide_ms = 1500
 
 # Auto-dismiss delay for error dialogs in the download window.
-# HS: ui/download_window/init.lua set_error.
+# HS: updater/ui/download_window/init.lua set_error.
 error_dialog_autodismiss_ms = 8000
 
 # Webview auto-close delay after a successful Ollama operation.
@@ -693,6 +693,12 @@ ingest_tick_ms = 5000
 # AHK: keystats.ahk KL_Init and the deferred ingest start.
 initial_ingest_delay_ms = 250
 
+# Windows: the longest wait between two durable handoffs of a typing burst to
+# today.log. Each handoff ends in FlushFileBuffers, a server round trip when
+# the configuration folder is a network share, so sustained typing pays it
+# once per interval instead of on every ingest tick. AHK: journal/ingest.ahk.
+typing_journal_interval_ms = 30000
+
 # Hard deadline for one private SQLite child, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
 # separate owned phases; no new phase starts before physical cleanup ACK.
@@ -810,6 +816,12 @@ hook_context_ttl_ms = 1000
 # Keystats bridge poll fallback interval (HS kc_bridge without inotify).
 # HS: kc_bridge.lua POLL_FALLBACK_SEC.
 kc_bridge_poll_ms = 500
+
+# Keystats journal coalescing window: rows accepted within it share one drain
+# and one today.log write, instead of one write per keystroke row on the thread
+# that serves the event taps (one network round trip each on a shared folder).
+# HS: journal/log_manager.lua DEFERRED_LOG_COALESCE_SEC.
+journal_coalesce_ms = 500
 
 # Window topology tick interval.
 # AHK: keystats_window_topology.ahk TOPO_TICK_MS (drift-gated to this value).
@@ -955,6 +967,13 @@ copy_verify_ms = 300
 # HS: tap_hold/ui/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
 # (menu/ui/title_status.lua).
 title_status_watch_ms = 1000
+
+# On a layout whose AltGr adds a fake LCtrl (AZERTY, bepo), Windows sends that
+# LCtrl in the same instant as the AltGr press and its Up just before AltGr's.
+# An LCtrl that went down at most this long before AltGr is that fake one, not
+# another key struck during AltGr. AHK only: keyboard/engine/keys/constants.ahk
+# _TH_MarkAltGrFakeLCtrl. macOS and Linux have no fake LCtrl.
+altgr_fake_lctrl_window_ms = 20
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -1185,7 +1204,7 @@ script_control_tap_watchdog_interval_ms = 2000
 # native dialog or WebView callback that triggered it has returned and released its
 # window first (the layout manager, the personal information editor, the shortcut
 # and gesture parameter prompts, the model selector).
-# HS: ui/menu/*.lua, layouts/ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
+# HS: updater/ui/*.lua, layouts/ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
 ui_handoff_ms = 50
 
 # macOS: how often a timed Debug test redraws its « About 26 s left » banner
@@ -1258,6 +1277,11 @@ ui_restore_poll_ms = 1000
 # WPM widget update interval, and the graph's sample period.
 # HS: metrics/ui/wpm/widget.lua timer. Linux: metrics/ui/wpm/widget.lua. AHK: wpm_display.ahk tick.
 wpm_widget_update_ms = 200
+
+# How long stopping the WPM tray readout waits for Explorer to delete its
+# icon; a stop that times out still finishes on the worker once Explorer answers.
+# AHK: metrics/ui/wpm/tray_readout.ahk.
+wpm_tray_readout_stop_timeout_ms = 1000
 
 # Inactivity duration before the WPM widget hides itself.
 # AHK: metrics/ui/wpm/config.ahk. HS: metrics/ui/wpm/widget.lua. Linux: metrics/ui/wpm/widget.lua.
@@ -1370,7 +1394,7 @@ webview_navigation_flush_delay_ms = 150
 webview_ready_safety_flush_ms = 1500
 
 # Windows: the same safety flush of the Ollama, changelog and model browser pages.
-# AHK: ai/engine/ollama/webview.ahk, ui/changelog/init.ahk, ai/ui/model_browser/init.ahk.
+# AHK: ai/engine/ollama/webview.ahk, updater/ui/changelog/init.ahk, ai/ui/model_browser/init.ahk.
 webview_page_safety_flush_ms = 2000
 
 # Windows: the same safety flush of the shared webview host and of onboarding.
@@ -1390,9 +1414,9 @@ download_window_hide_delay_ms = 4000
 # Linux and macOS: the least time between two frames a download sends its
 # progress page, so a fast transfer does not flood the page with one call per
 # received chunk while its bar and speed stay live.
-# LX: ui/update_check/bridge.lua, layouts/engine/registry/registry.lua,
+# LX: updater/ui/update_check.lua, layouts/engine/registry/registry.lua,
 # ai/engine/local_servers/runtime_composition.lua.
-# HS: keyboard/engine/runtime/onboarding.lua, modules/updater/release_installer.lua.
+# HS: keyboard/engine/runtime/onboarding.lua, updater/engine/release_installer.lua.
 download_progress_frame_ms = 250
 
 # macOS: how long the warm-up webview is held so WebKit fully initialises.
@@ -1564,7 +1588,7 @@ hotpath_statistics_interval_ms = 60000
 # Accessibility grant. 2500 ms is 1.5 times the median. Windows and Linux count
 # from the process creation (Linux adds the load phase /proc gives to its
 # stages); macOS from its Lua VM's first lines, since Hammerspoon outlives a reload.
-# HS: core/logger/engine/boot_profiler.lua. LX: core/logger/engine/boot_profiler.lua. AHK: ErgoptiPlus.ahk.
+# HS: core/logger/engine/boot_profiler.lua. LX: core/logger/engine/boot_profiler.lua. AHK: Ergoptia.ahk.
 boot_total_ms = 2500
 
 # One driver reload, from its request to the next boot's completion. Measured
@@ -1636,7 +1660,7 @@ input_probe_hook_estimate_ms = 5000
 # Windows: an updater completion run off the current thread.
 updater_callback_defer_ms = 50
 # Linux: how often the size of the AppImage being downloaded is read for the
-# progress shown (curl exposes no byte count). LX: modules/updater/appimage_update.lua.
+# progress shown (curl exposes no byte count). LX: updater/engine/appimage_update.lua.
 appimage_update_progress_poll_ms = 500
 # Linux: the gap between two reads of the screenshot portal's answer, and how
 # long the step waits for it in all (the user may take as long to draw a region
@@ -1741,7 +1765,7 @@ unresponsive_ax_backoff_ms = 30000
 # LX: layouts/engine/registry/registry.lua (managed_python.lua).
 managed_python_download_timeout_ms = 600000
 
-# Linux: how long the GNOME focus worker waits, once it owns org.ergopti.Focus,
+# Linux: how long the GNOME focus worker waits, once it owns fr.ergopti.Focus,
 # for the Shell extension's first report before it asks GNOME Shell again for the
 # extension's state. An enabled extension reports as soon as the name appears,
 # within one bus round trip; a silence this long means the Shell runs no copy
@@ -1830,7 +1854,7 @@ declaration_file_bytes = 65536
 
 # Largest changelog feed the Linux changelog window downloads (ten releases'
 # rendered notes, about 0.5 MB today).
-# LX: ui/changelog/bridge.lua.
+# LX: updater/ui/changelog/bridge.lua.
 changelog_source_bytes = 4194304
 
 # Refused metrics-journal bytes the macOS driver re-verifies in one deferred
@@ -1849,7 +1873,7 @@ layer_file_bytes = 65536
 number_row_level_text_bytes = 1024
 
 # Largest release-list response the update check reads, and so the largest
-# stored copy it reuses. LX: modules/updater/manager.lua (transport cap).
+# stored copy it reuses. LX: updater/engine/manager.lua (transport cap).
 # Lua: _shared/updater/engine/list_cache.lua (stored copy bound).
 # A page of 20 releases weighed 2.4 MB on 2026-11-04 (about 120 KB each: notes
 # and some 40 assets), over the former 2 MiB, and the Linux update check failed;
@@ -1876,11 +1900,11 @@ ollama_install_free_space_margin_bytes = 1073741824
 ollama_install_errors_file_bytes = 65536
 
 # Largest release asset the Linux updater downloads (the AppImage or archive and
-# its signature) before it refuses the transfer. LX: modules/updater/manager.lua.
+# its signature) before it refuses the transfer. LX: updater/engine/manager.lua.
 update_asset_download_bytes = 268435456
 
 # Bytes read at the start of a file to tell it is an AppImage: the ELF magic and
-# the type 2 marker at offset 8 (11 bytes in all). LX: modules/updater/appimage_update.lua.
+# the type 2 marker at offset 8 (11 bytes in all). LX: updater/engine/appimage_update.lua.
 appimage_header_bytes = 11
 
 # Largest managed Ollama runtime seal the Linux driver reads (one SHA-256 per

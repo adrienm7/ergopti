@@ -386,11 +386,14 @@ Test("AHK-15-persistence: live writer false cannot fall through to a second writ
 _CPC_RelatedFeatureFieldsUseOneBatch() {
 	LetterBody := _StripFullLineComments(_DriverFuncBody("SetFeatureLetter"))
 	ToggleBody := _StripFullLineComments(_DriverFuncBody("ToggleFeatureV2"))
-	AssertEqual(1, _CPC_CountOccurrences(LetterBody, "WriteFeatureBatchV2("),
-		"enabling a letter feature and choosing its letter must share one feature batch")
-	Assert(InStr(LetterBody, '"prop", "letter"') > 0
-		and InStr(LetterBody, '"value", true') > 0,
-		"the shared letter batch must contain both related fields")
+	; A letter feature has no enabled switch any more (config v28): the pick is
+	; its letter alone, one field in one write, never a batch beside a switch.
+	AssertEqual(1, _CPC_CountOccurrences(LetterBody, "WriteFeatureV2("),
+		"choosing a feature letter must write its one field once")
+	AssertEqual(0, _CPC_CountOccurrences(LetterBody, "WriteFeatureBatchV2("),
+		"a letter pick has no related field left to batch with")
+	Assert(InStr(LetterBody, 'V2Path . ".letter"') > 0,
+		"the single write must target the letter field")
 	AssertEqual(1, _CPC_CountOccurrences(ToggleBody, "WriteFeatureBatchV2("),
 		"a reload-path feature toggle must write one feature batch")
 	; The two slots of a key combination, its tap and its hold, are emptied

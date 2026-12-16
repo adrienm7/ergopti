@@ -119,3 +119,15 @@ _KLPFWF_RefusalPreservesPrivacy(Field) {
 for Field in ["dashboard", "mode"]
 	Test("keystats prefetch worker: private " . Field . " refusal (klpf-worker-refusal-privacy)",
 		_KLRDC_CheckTeardown.Bind(_KLPFWF_RefusalPreservesPrivacy.Bind(Field)))
+
+; (klpf-worker-crash-code) exit=3221226525 named a number and nothing else on
+; 2026-12-14 21:12; a Windows crash code is now named, other codes stay plain.
+_KLPFWF_CrashCodeIsNamed() {
+	AssertEqual("3221226525 = 0xC000041D, a crash: unhandled exception inside a Windows callback, such as a failed allocation",
+		KLPF_WorkerExitText(3221226525))
+	AssertEqual("3221225477 = 0xC0000005, a crash: access violation", KLPF_WorkerExitText(0xC0000005))
+	AssertEqual("3221225473 = 0xC0000001, a crash: unnamed NTSTATUS", KLPF_WorkerExitText(0xC0000001))
+	AssertEqual("1", KLPF_WorkerExitText(1), "an ordinary refusal keeps its number")
+	AssertEqual("2", KLPF_WorkerExitText(2))
+}
+Test("keystats prefetch worker: a Windows crash exit code is named (klpf-worker-crash-code)", _KLPFWF_CrashCodeIsNamed)

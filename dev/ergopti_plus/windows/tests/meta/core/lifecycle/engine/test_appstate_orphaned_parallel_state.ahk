@@ -11,7 +11,7 @@
 ; driver's mutable cross-module state. The cut-over never happened: every
 ; consumer kept reading and writing the plain top-level globals
 ; (NumberOfRepetitions, LastSentCharacterKeyTime, ...) declared in
-; ErgoptiPlus.ahk, with the write/prune logic living in nav_layer_helpers.ahk
+; Ergoptia.ahk, with the write/prune logic living in nav_layer_helpers.ahk
 ; and layouts/engine/layout.ahk. The Map was therefore a parallel UNUSED copy of the
 ; live state - a single-source-of-truth trap: wiring one caller to the Map
 ; while another stays on the global yields two diverging counters with no
@@ -74,17 +74,17 @@ Test("app_state: dead AppState_* accessors are removed (appstate-orphaned-parall
 _AOPS_ThresholdsSingleSource() {
 	StateSrc := _AOPS_ReadSource("app_state.ahk")
 	Assert(InStr(StateSrc, "global LAST_SENT_KEY_TIME_PRUNE_AT :=") == 0,
-		"LAST_SENT_KEY_TIME_PRUNE_AT must be declared once in ErgoptiPlus.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
+		"LAST_SENT_KEY_TIME_PRUNE_AT must be declared once in Ergoptia.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
 	Assert(InStr(StateSrc, "global LAST_SENT_KEY_TIME_MAX_AGE_MS :=") == 0,
-		"LAST_SENT_KEY_TIME_MAX_AGE_MS must be declared once in ErgoptiPlus.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
+		"LAST_SENT_KEY_TIME_MAX_AGE_MS must be declared once in Ergoptia.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
 
 	EntrySrc := _DriverSourceConcat()
 	Assert(InStr(EntrySrc, "global LAST_SENT_KEY_TIME_PRUNE_AT :=") > 0,
-		"ErgoptiPlus.ahk must remain the single source for LAST_SENT_KEY_TIME_PRUNE_AT (appstate-orphaned-parallel-state)")
+		"Ergoptia.ahk must remain the single source for LAST_SENT_KEY_TIME_PRUNE_AT (appstate-orphaned-parallel-state)")
 }
-Test("app_state: prune thresholds have a single source in ErgoptiPlus.ahk (appstate-orphaned-parallel-state)", _AOPS_ThresholdsSingleSource)
+Test("app_state: prune thresholds have a single source in Ergoptia.ahk (appstate-orphaned-parallel-state)", _AOPS_ThresholdsSingleSource)
 
-; RemappedList is the canonical global for remap tracking (declared in ErgoptiPlus.ahk).
+; RemappedList is the canonical global for remap tracking (declared in Ergoptia.ahk).
 ; layout.ahk and shortcuts/utils.ahk previously referenced the removed AppState Map via
 ; AppState["remapped_list"], which caused an UnsetError crash on boot (AppState is unset).
 _AOPS_NoRemappedListViaAppState() {

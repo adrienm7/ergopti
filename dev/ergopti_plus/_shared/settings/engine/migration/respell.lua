@@ -37,7 +37,8 @@ local math_type = math.type
 --- The ops that address a plain table path through ``section`` and
 --- ``to_section``. The other ops own their source shapes (chord tables,
 --- variant witnesses, companions, prefixes) and keep them byte for byte.
-M.RESPELLED_OPS = { rename = true, copy_if_absent = true, delete = true, map_value = true, set_if_absent = true }
+M.RESPELLED_OPS = { rename = true, copy_if_absent = true, delete = true, delete_when = true, map_value = true,
+	set_if_absent = true }
 
 
 

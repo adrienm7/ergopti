@@ -3,11 +3,12 @@
 ; ==============================================================================
 ; MODULE: Accented-letter shortcuts on any keyboard layout
 ; DESCRIPTION:
-; Lets Ctrl/Alt/Win (+ Shift) on a key that types an accented letter directly
-; act as the same chord on a configured Latin letter: Ctrl+é → Ctrl+C on an
-; AZERTY, BÉPO or OS-installed Ergopti layout, whose accented keys would
-; otherwise send shortcuts no application binds. The key that types ★ directly
-; joins them (maintainer's decision of 2026-11-21): with « s », Ctrl+★ saves.
+; Lets every modifier combination but the typing layers (base, Shift, AltGr,
+; Shift+AltGr) on a key that types an accented letter directly act as the same
+; chord on the Latin letter the user picked: Ctrl+é → Ctrl+C on an AZERTY,
+; BÉPO or OS-installed Ergopti layout, whose accented keys would otherwise send
+; shortcuts no application binds. The key that types ★ directly joins them
+; (maintainer's decision of 2026-11-21): with « s », Ctrl+★ saves.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Layout-driven, not position-driven: the Ergopti emulation remaps fixed
@@ -24,6 +25,12 @@
 ;    already remaps its own accented keys (layout.ahk). The chords are
 ;    registered whatever its switch and stand down while its hotkeys are on
 ;    (LayoutEmulationIsOn), so the switch applies live.
+; 5. No letter by default (maintainer decision of 2026-12-14): an unset
+;    [shortcuts.<id>] letter leaves the chord to the layout. The emulated
+;    Ergopti layout defines its own letters (AccentedShortcutLayoutLetter, from
+;    _shared/layouts/data/ergopti_shortcut_letters.json); an OS layout defines
+;    none, so its chord stays the accented key's. A picked letter overrides
+;    both.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -38,11 +45,33 @@ global ACCENTED_SHORTCUT_LETTERS := Map(
 	"star", "★"
 )
 
-; Every modifier chord remapped, AltGr (^!) deliberately excluded. The left-side
-; Ctrl+Alt chords (<^<!, never AltGr's LCtrl+RAlt) send Ctrl+Alt and the logical
-; key, as every chord of two modifiers does on Linux (SCD-2, decided by the
-; maintainer on 2026-11-11): Ctrl+Alt+é sends Ctrl+Alt+C.
-global ACCENTED_SHORTCUT_PREFIXES := ["^", "^+", "!", "!+", "#", "#+", "<^<!", "<^<!+"]
+; Every modifier chord remapped: each non-empty set of Ctrl, Alt and Win, with
+; or without Shift (maintainer decision of 2026-12-14). AltGr (^!) is
+; deliberately excluded: Ctrl with Alt is the left pair (<^<!, never AltGr's
+; LCtrl+RAlt), so dead keys such as AltGr+é keep working, and sends Ctrl+Alt
+; and the logical key as every chord of two modifiers does on Linux (SCD-2,
+; decided by the maintainer on 2026-11-11): Ctrl+Alt+é sends Ctrl+Alt+C.
+global ACCENTED_SHORTCUT_PREFIXES := AccentedShortcutChordPrefixes()
+
+/**
+ * Every AHK hotkey prefix of a non-typing modifier combination, derived from the
+ * modifier sets rather than listed: the four typing layers (none, Shift, AltGr,
+ * Shift+AltGr) are the only combinations left out.
+ * @returns {Array} 14 prefixes, "^" to "<^<!#+".
+ */
+AccentedShortcutChordPrefixes() {
+	Prefixes := []
+	for Ctrl in [false, true]
+		for Alt in [false, true]
+			for Win in [false, true] {
+				if !(Ctrl || Alt || Win)
+					continue
+				Prefix := (Ctrl && Alt) ? "<^<!" : (Ctrl ? "^" : "") . (Alt ? "!" : "")
+				Prefix .= Win ? "#" : ""
+				Prefixes.Push(Prefix, Prefix . "+")
+			}
+	return Prefixes
+}
 
 ; Layout handle and effective digit-access policy → Map(scancode → feature id).
 global _AccentedShortcutLayoutCache := Map()
@@ -135,20 +164,70 @@ _AccentedShortcutForegroundLayout() {
 ; =============================================
 ; =============================================
 
-; Returns the configured target letter of an enabled accented shortcut, or ""
-; when the user disabled it or left it without a letter.
-; @param Id {String} Feature id, e.g. "e_acute".
-; @returns {String}
+/**
+ * The letter the user picked for an accented key, or "" while it is unset and
+ * the layout decides. Anything but one letter a-z reads as unset.
+ * @param Id {String} Feature id, e.g. "e_acute".
+ * @returns {String}
+ */
 AccentedShortcutTargetLetter(Id) {
 	global Features
 	if !IsSet(Features) || !Features.Has("shortcuts")
 			|| !Features["shortcuts"].Has(Id)
 		return ""
 	Entry := Features["shortcuts"][Id]
-	if !(Entry is Map) || !Entry.Get("enabled", false)
-		return ""
-	Letter := Entry.Get("letter", "")
-	return (Letter is String) ? Letter : ""
+	Letter := (Entry is Map) ? Entry.Get("letter", "") : ""
+	return (Letter is String) && RegExMatch(Letter, "^[a-z]$") ? Letter : ""
+}
+
+/**
+ * The letter the emulated Ergopti layout gives an accented key's chords, the
+ * one source of the Windows and Linux emulations.
+ * @param Id {String} Feature id.
+ * @returns {String} One letter a-z.
+ * @throws {Error} When the shared table lacks the id.
+ */
+AccentedShortcutLayoutLetter(Id) {
+	Letters := _AccentedShortcutLayoutLetters()
+	if !Letters.Has(Id)
+		throw Error("The Ergopti shortcut letters lack " . Id . ".")
+	return Letters[Id]
+}
+
+/**
+ * The letter an emulated Ergopti layout gives an accented key right now, for
+ * the menu's default row: "" on an OS layout, which defines none, and for a
+ * key the emulated variant lacks (★ outside Ergopti+).
+ * @param Id {String} Feature id.
+ * @returns {String}
+ */
+AccentedShortcutEmulatedLayoutLetter(Id) {
+	global KLE_Ergopti
+	if LayoutEmulationIsOn() && ErgoptiShortcutKeyIsEmulated(Id)
+		return AccentedShortcutLayoutLetter(Id)
+	if IsSet(KLE_Ergopti) && KLE_Ergopti && KeylayoutEmulation_IsActive()
+		return AccentedShortcutLayoutLetter(Id)
+	return ""
+}
+
+_AccentedShortcutLayoutLetters() {
+	global _SharedDir, ACCENTED_SHORTCUT_LETTERS
+	static Letters := 0
+	if IsObject(Letters)
+		return Letters
+	Path := _SharedDir . "\layouts\data\ergopti_shortcut_letters.json"
+	Root := JsonParse(FSReadStrict(Path))
+	if !(Root is Map) || !Root.Has("letters") || !(Root["letters"] is Map)
+		throw Error("The Ergopti shortcut letters are malformed: " . Path)
+	Read := Map()
+	for Id in ACCENTED_SHORTCUT_LETTERS {
+		Letter := Root["letters"].Get(Id, "")
+		if !(Letter is String) || !RegExMatch(Letter, "^[a-z]$")
+			throw Error("The Ergopti shortcut letter of " . Id . " is not one letter a-z: " . Path)
+		Read[Id] := Letter
+	}
+	Letters := Read
+	return Letters
 }
 
 ; Resolves a fired hotkey name ("^+SC003") against a layout's direct keys.

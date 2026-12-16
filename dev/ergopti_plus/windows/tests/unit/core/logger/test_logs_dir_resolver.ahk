@@ -68,8 +68,8 @@ _LDIR_EveryArtifactFollowsTheFolder() {
 	try {
 		Today := FormatTime(, "yyyy-MM-dd")
 		AssertEqual(_LogsDir, LoggerLogsDir())
-		AssertEqual(_LogsDir . "ErgoptiPlus_" . Today . ".log", LoggerTodayLogPath())
-		AssertEqual(_LogsDir . "ErgoptiPlus_errors_" . Today . ".log", LoggerTodayErrorsPath())
+		AssertEqual(_LogsDir . "Ergoptia_" . Today . ".log", LoggerTodayLogPath())
+		AssertEqual(_LogsDir . "Ergoptia_errors_" . Today . ".log", LoggerTodayErrorsPath())
 		AssertEqual(_LogsDir . "crash_reports\", LoggerCrashReportsDir())
 		LogDir := _LoggerResolveDatedPaths()
 		AssertEqual(_LogsDir, LogDir, "the sink writes into the resolved folder")

@@ -12,8 +12,8 @@
 --- typing key by key as the daemon does.
 --- ==============================================================================
 
-package.loaded["tests.support.modules.hotstrings.catalogue.ergopti_extension_hotstrings_fixture"] = nil
-local Fixture = require("tests.support.modules.hotstrings.catalogue.ergopti_extension_hotstrings_fixture")
+package.loaded["tests.support.hotstrings.engine.ergopti_extension_hotstrings_fixture"] = nil
+local Fixture = require("tests.support.hotstrings.engine.ergopti_extension_hotstrings_fixture")
 local helpers, load = Fixture.helpers, Fixture.load
 local SharedEngine = require("hotstrings.engine.matcher")
 local text_utils = require("core.text.engine.utils_core")

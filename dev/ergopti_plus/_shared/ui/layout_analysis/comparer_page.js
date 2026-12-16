@@ -204,7 +204,7 @@
 	const SPACE_CODE = 'Space';
 	// Where a shared link opens when the page has no web address of its own
 	// (the app's Studio window): the site's Comparer.
-	const SITE_COMPARER_URL = 'https://ergopti.fr/studio/comparer';
+	const SITE_COMPARER_URL = 'https://ergopti.fr/lab/comparer';
 	// The link parameters this page reads; the others of the address are dropped.
 	// tab: the tab shown; px, py: the Pareto tab's two values; text: the trace's text.
 	const LINK_PARAMS = [

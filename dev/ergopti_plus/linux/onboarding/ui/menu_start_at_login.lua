@@ -19,8 +19,8 @@ local LOG = "onboarding.ui.menu_start_at_login"
 --- resolution names them. Every other origin passes nothing.
 --- @return string prefix Shell assignments ending in a space, or "".
 local function appimage_environment()
-	local context = require("modules.updater.installer").resolve(
-		Paths.driver_root() .. "/modules/updater/manager.lua")
+	local context = require("updater.engine.installer").resolve(
+		Paths.driver_root() .. "/updater/engine/manager.lua")
 	if type(context) ~= "table" or context.kind ~= "appimage" then return "" end
 	if type(context.appimage) ~= "string" then
 		Logger.warn(LOG, "This AppImage names no file a login entry could start: %s.",

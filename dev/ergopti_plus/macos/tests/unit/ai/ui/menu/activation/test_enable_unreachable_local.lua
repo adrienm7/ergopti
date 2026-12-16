@@ -18,13 +18,13 @@
 ---    "Network request failed"; a missing Ollama was offered only a download,
 ---    never the local server that already answers.
 ---
---- These cases drive the real AI switch (llm_activation_fixture), the real
+--- These cases drive the real AI switch (ai/activation_fixture), the real
 --- startup controller and the real models manager router. The dialog, the
 --- notifications and the local-server sweep are faked at their modules.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local with_activation = require("tests.support.llm_activation_fixture")
+local with_activation = require("tests.support.ai.activation_fixture")
 
 local OLLAMA_URL = "http://127.0.0.1:11435"
 

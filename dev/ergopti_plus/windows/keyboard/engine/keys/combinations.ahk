@@ -232,7 +232,77 @@ _KeyCombinationPublishSlots(Taps, Holds) {
 	KeyCombinationTaps := Taps
 	KeyCombinationHolds := Holds
 	_KeyCombinationFirstKeys := Index
+	KeyCombinationSyncHotkeys()
 	return true
+}
+
+; The #HotIf of the static pair hotkeys (combination_keys.ahk), as HotIf names it.
+global KEY_COMBINATION_HOTKEY_CRITERION := "IsSet(Features) && KeyCombinationOwnsHotkey()"
+; The chords of Ctrl, Alt, Shift and Win under which combination_keys.ahk
+; declares each typing key besides its bare and * variants.
+global KEY_COMBINATION_TYPING_CHORDS := ["^", "!", "^!", "+", "^+", "!+", "^!+",
+	"#", "^#", "!#", "^!#", "+#", "^+#", "!+#", "^!+#"]
+; The typing keys of combination_keys.ahk: Escape, Tab, Space, Enter, Backspace, Delete.
+global KEY_COMBINATION_TYPING_SCAN_NAMES := Map("SC001", true, "SC00F", true, "SC039", true,
+	"SC01C", true, "SC00E", true, "SC153", true)
+; Scan name -> whether its pair hotkeys are On, as last switched.
+global _KeyCombinationHotkeysOn := Map()
+
+; The names of the static pair hotkeys of one key.
+; @param ScanName {String} "SC039".
+; @returns {Array}
+KeyCombinationHotkeyNames(ScanName) {
+	global KEY_COMBINATION_TYPING_CHORDS, KEY_COMBINATION_TYPING_SCAN_NAMES
+	Names := ["*" . ScanName, ScanName]
+	if KEY_COMBINATION_TYPING_SCAN_NAMES.Has(ScanName)
+		for _, Chord in KEY_COMBINATION_TYPING_CHORDS
+			Names.Push(Chord . ScanName)
+	return Names
+}
+
+; Turns each key's pair hotkeys On only while a pair ends on it, a chord can
+; claim it, or its press is taken. An enabled #HotIf variant makes AutoHotkey's
+; hook wait for the script thread on every press of its key: Space, Tab, Enter
+; and Backspace waited on every keystroke for the three recommended pairs,
+; which end on LAlt and CapsLock, and typing lagged whenever the thread was busy
+; (Shortcuts on, 1.1.5). A disabled variant costs nothing.
+; @param HotkeyFn {Func} Hotkey registrar; injectable for tests.
+; @param HotIfFn {Func} HotIf selector; injectable for tests.
+; @returns {Integer} The number of keys whose hotkeys were switched.
+KeyCombinationSyncHotkeys(HotkeyFn := Hotkey, HotIfFn := HotIf) {
+	global _KeyCombinationHotkeysOn, _KeyCombinationKeysByScanName, _KeyCombinationFirstKeys
+	global _KeyCombinationTaken, KeyCombinationChords, KEY_COMBINATION_HOTKEY_CRITERION
+	; The suites that load this logic without combination_keys.ahk have no
+	; pair hotkeys to switch; KeyCombinationHotkeysDeclared lives there.
+	if (HotkeyFn == Hotkey) && !IsSet(KeyCombinationHotkeysDeclared)
+		return 0
+	if !(_KeyCombinationHotkeysOn is Map)
+		_KeyCombinationHotkeysOn := Map()
+	AllOn := IsSet(KeyCombinationChords) && (KeyCombinationChords is Map) && KeyCombinationChords.Count > 0
+	Switched := 0
+	PreviousCritical := Critical("On")
+	try {
+		HotIfFn.Call(KEY_COMBINATION_HOTKEY_CRITERION)
+		try {
+			for ScanName, KeyId in _KeyCombinationKeysByScanName {
+				Want := AllOn || _KeyCombinationFirstKeys.Has(KeyId) || _KeyCombinationTaken.Has(KeyId)
+				if _KeyCombinationHotkeysOn.Has(ScanName) && _KeyCombinationHotkeysOn[ScanName] == Want
+					continue
+				for _, Name in KeyCombinationHotkeyNames(ScanName)
+					HotkeyFn.Call(Name, Want ? "On" : "Off")
+				_KeyCombinationHotkeysOn[ScanName] := Want
+				Switched += 1
+			}
+		} finally HotIfFn.Call()
+	} finally Critical(PreviousCritical)
+	if Switched && LoggerIsDebugEnabled() {
+		OnCount := 0
+		for _, IsOn in _KeyCombinationHotkeysOn
+			OnCount += IsOn ? 1 : 0
+		LoggerDebug("KeyCombinations", "Pair hotkeys switched on {1} key(s): {2} on, {3} off.",
+			Switched, OnCount, _KeyCombinationHotkeysOn.Count - OnCount)
+	}
+	return Switched
 }
 
 ; A slot table with one pair set, or emptied by "none".
@@ -1390,6 +1460,7 @@ _KeyCombinationChordsSwap(State) {
 	KeyCombinationChordConfig := State["config"]
 	_KeyCombinationChordPolicy := State["policy"]
 	_KeyCombinationChordFirsts := State["firsts"]
+	KeyCombinationSyncHotkeys()
 	return true
 }
 

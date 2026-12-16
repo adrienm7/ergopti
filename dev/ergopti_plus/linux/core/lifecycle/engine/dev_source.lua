@@ -83,7 +83,7 @@ end
 -- ======================================
 
 --- The installation context a Reload relays in a developer run, shaped as
---- modules/updater/installer.resolve() answers for a standalone installation.
+--- updater/engine/installer.resolve() answers for a standalone installation.
 --- @param root string|nil Clone root; the running one when nil.
 --- @return table|nil context { kind = "standalone", wrapper, launcher }, nil outside a developer run.
 function M.restart_context(root)

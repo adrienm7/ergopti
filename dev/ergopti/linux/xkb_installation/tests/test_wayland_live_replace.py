@@ -61,7 +61,7 @@ else:
     sys.exit(1)
 """
 
-# gdbus call ... --method org.ergopti.InputSource1.Activate 'xkb:<id>': the
+# gdbus call ... --method fr.ergopti.InputSource1.Activate 'xkb:<id>': the
 # extension activates a source the Shell lists (store/gnome-sources), or the
 # Shell has no such object when store/no-extension exists.
 FAKE_GDBUS = """#!/usr/bin/env python3
@@ -69,7 +69,7 @@ import ast, os, pathlib, sys
 store = pathlib.Path(os.environ["FAKE_DESKTOP_STORE"])
 if (store / "no-extension").exists():
     sys.stderr.write("Error: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: "
-                     "Object does not exist at path '/org/ergopti/InputSource'\\n")
+                     "Object does not exist at path '/fr/ergopti/InputSource'\\n")
     sys.exit(1)
 source = ast.literal_eval(sys.argv[-1])
 listed = (store / "gnome-sources").read_text() if (store / "gnome-sources").exists() else ""

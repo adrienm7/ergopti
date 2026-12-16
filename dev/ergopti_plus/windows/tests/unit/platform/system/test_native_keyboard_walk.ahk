@@ -12,7 +12,7 @@
 ; the walk refuses a trap and a control Tab skips.
 ;
 ; The same walk reads each window through a screen reader's eyes
-; (tests/support/native_a11y_tree.ahk, a11y-tree-2026-12-07): the window's
+; (tests/support/core/native_a11y_tree.ahk, a11y-tree-2026-12-07): the window's
 ; name is its title, every control has a name in UI Automation (Narrator) and
 ; MSAA (NVDA, and JAWS, which no CI runner can run), the name holds the
 ; visible label (an edit's is its caption), the type and the checked,

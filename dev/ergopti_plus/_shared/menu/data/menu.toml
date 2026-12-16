@@ -1820,6 +1820,16 @@ i18n = "menu.tapholds.owned_capture_refused"
 platforms = ["hs"]
 unavailable = "hide"
 
+# An installed runtime the capture's identity proof refused (an older or
+# damaged install): the install row follows, and its administrator shell
+# retires the old runtime before publishing the pinned one.
+[[menu.tap_hold_owned_identity_refused_rows]]
+type = "label"
+id = "tap_hold_owned_identity_refused"
+i18n = "menu.tapholds.owned_identity_refused"
+platforms = ["hs"]
+unavailable = "hide"
+
 [[menu.tap_hold_key_rows]]
 type = "include"
 section = "tap_hold_key_head"
@@ -2584,7 +2594,9 @@ id = "layout_game_keys"
 
 # Works on every layout since 2026-09-21: the chords follow the key that types
 # the accented letter (or ★, since 2026-11-21) directly in the user's own
-# layout, not Ergopti's positions.
+# layout, not Ergopti's positions. Unset by default since 2026-12-14: the
+# layout decides (the emulated Ergopti layout's letters, nothing on an OS
+# layout) until the user picks a letter.
 # Linux follows Windows (shortcuts/engine/accented_shortcuts.lua); a macOS
 # layout file carries its own Command and Control layer.
 [[menu.layout_menu]]
@@ -2663,7 +2675,8 @@ platforms = ["ahk", "linux"]
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
 
 # The key that types ★ at its base level, when the layout has one (maintainer's
-# decision of 2026-11-21): Ctrl+★ can act as Ctrl+S once the user picks « s ».
+# decision of 2026-11-21): the emulated Ergopti+ layout gives Ctrl+★ the « s »
+# of Ctrl+S (2026-12-14).
 [[menu.accented_letters_group]]
 type = "letter_picker"
 id = "star"
@@ -5429,14 +5442,15 @@ type = "list"
 id = "layout_picker_choices"
 
 # One accented-letter shortcut's picker (Linux; Windows draws its own letter
-# picker): off, then the 26 target letters the driver lists.
+# picker): « Par défaut (disposition) », with the emulated layout's letter
+# when it defines one, then the 26 letters that override it (maintainer
+# decision of 2026-12-14). The driver lists both, the first row's caption
+# being live.
 [[menu.accented_letter_picker_frame]]
-type = "check"
-id = "accented_letter_off"
+type = "list"
+id = "accented_letter_default"
 platforms = ["linux"]
 reason_key = "platform_reason.menu_container_rows_are_built_per_driver"
-i18n = "common.disabled"
-checked_when = ["accented_letter_off_checked"]
 
 [[menu.accented_letter_picker_frame]]
 type = "---"
@@ -5808,8 +5822,10 @@ unavailable = "hide"
 # left without the password-field check (one row per text_automation_status
 # NOTICES reason, labelled by its mode). A transient notification was the only surface and KDE
 # Plasma 6 dropped it from its history (field report, Arch Linux, 2026-11-25).
-# The label names the problem after the llm entry's unreachable health dot; the
-# click shows the problem's title and explanation in the tray's status window.
+# The label names the problem after the llm entry's unreachable health dot, or
+# alone for a degraded problem whose feature still works (hotstrings without the
+# password-field check, maintainer 2026-12-14); the click shows the problem's
+# title and explanation in the tray's status window.
 [[menu.linux_component_problems]]
 type = "command"
 id = "component_problem_windows_lgi"

@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Regression guard for AHK-21: the AHK stock tray menu (Pause/Suspend/Reload/
 ; Exit/Edit Script) remained live throughout the first-run onboarding wizard
-; because A_TrayMenu.Delete() was called at ErgoptiPlus.ahk:615, well after
+; because A_TrayMenu.Delete() was called at Ergoptia.ahk:615, well after
 ; Onboarding_Run() at line 272. On a fresh install (no config.toml)
 ; Onboarding_Run blocks in a message-pump loop until the wizard commits or is
 ; dismissed — meaning the stock AHK items were available for the entire wizard
@@ -18,7 +18,7 @@
 ; the first-run wizard. On a normal (non-first-run) boot Onboarding_Run() is a
 ; no-op, so the same publication is safe for all paths.
 ;
-; This test asserts (source introspection on the full ErgoptiPlus.ahk concat):
+; This test asserts (source introspection on the full Ergoptia.ahk concat):
 ;   _InstallSafeBootstrapTray() must appear at a LOWER source offset than
 ;   Onboarding_Run(), and that helper must itself own Delete + Add + Disable.
 ;   Looking for an arbitrary Delete() in the entrypoint is a false green: the

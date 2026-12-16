@@ -53,7 +53,7 @@ global _HGBS_HOTIF_PARENTS := Map()
 _HGBS_EntrySource() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
 	Src := ""
-	try Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
+	try Src := FileRead(WindowsDir . "\Ergoptia.ahk")
 	return Src
 }
 

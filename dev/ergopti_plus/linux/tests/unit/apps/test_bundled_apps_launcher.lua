@@ -168,11 +168,11 @@ helpers.describe("Linux bundled apps launcher", function()
 		helpers.assert_true(dialogs.message("info", "M", "text"))
 		helpers.assert_eq(dialogs.file("Pick", { filter = "*.desktop" }), "answer")
 		for _, command in ipairs(commands) do
-			local _, brands = command:gsub("ErgoptiPlus", "")
+			local _, brands = command:gsub("Ergoptia", "")
 			helpers.assert_eq(brands, 1, command)
 			helpers.assert_contains(command, " 2>/dev/null")
 		end
-		helpers.assert_contains(commands[1], "'--title=ErgoptiPlus — Encrypt File'")
+		helpers.assert_contains(commands[1], "'--title=Ergoptia — Encrypt File'")
 		helpers.assert_contains(commands[1], "'--hide-text'")
 		status = 1
 		helpers.assert_nil(dialogs.entry("T", "x"))

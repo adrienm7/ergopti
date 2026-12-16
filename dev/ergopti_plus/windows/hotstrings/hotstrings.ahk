@@ -4,7 +4,7 @@
 ; MODULE: Hotstrings (orchestrator shim)
 ; DESCRIPTION:
 ; Entry-point for the hotstring registration subsystem. Declares
-; RegisterAllHotstrings(), the single function called by ErgoptiPlus.ahk at boot
+; RegisterAllHotstrings(), the single function called by Ergoptia.ahk at boot
 ; and on every live menu toggle, which orchestrates all category sub-registrars.
 ; The actual registration logic lives in the sub-modules below:
 ;   engine/catalogue/distances.ahk    — distances + SFBs + rolls.
@@ -39,7 +39,7 @@
 
 ; Registers every hotstring category into the engine. Wrapped in a function so
 ; the whole registration can be re-run in-process (live menu toggles) instead of
-; restarting the script via Reload. Called once at boot from ErgoptiPlus.ahk
+; restarting the script via Reload. Called once at boot from Ergoptia.ahk
 ; right after the #Include, and again on every live hotstring toggle.
 ;
 ; ``DeferHeavy`` is the boot's: the autocorrection sections (_HS_DeferAutocorrection)
@@ -68,7 +68,7 @@ RegisterAllHotstrings(DeferHeavy := false, ColdBoot := false) {
 	; toggle of distances_reduction.space_around_symbols re-bakes the rolls operator
 	; replacements (":=", "->", …) with the new spacing — a cross-dependency that
 	; would otherwise need a Reload. At boot this reproduces the exact value
-	; ErgoptiPlus.ahk computed just before the #Include.
+	; Ergoptia.ahk computed just before the #Include.
 	_SpaceNode := (Features.Has("hotstrings")
 		and Features["hotstrings"].Has(ConfigLeaf.DISTANCES_REDUCTION)
 		and Features["hotstrings"][ConfigLeaf.DISTANCES_REDUCTION].Has("space_around_symbols"))

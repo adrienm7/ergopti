@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: WPM Tray Readout (Linux)
 --- DESCRIPTION:
---- The live typing speed in the panel, beside the Ergopti+ icon: the Linux
+--- The live typing speed in the panel, beside the Ergoptia icon: the Linux
 --- counterpart of the macOS menu bar readout. A second tray item that appears
 --- while the user types, shows the number on the source's colour, and leaves
 --- the panel when typing stops.
@@ -41,7 +41,7 @@ local PREF_PATHS = {
 }
 
 
-local ITEM_ID = "ergopti-plus-wpm"
+local ITEM_ID = "ergoptia-wpm"
 local UPDATE_S = Timings.sec("ui", "wpm_menubar_update_ms")
 
 -- The icon's side in pixels: twice a 22 px panel slot, so it stays sharp on a

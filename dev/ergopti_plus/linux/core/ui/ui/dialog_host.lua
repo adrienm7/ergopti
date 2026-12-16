@@ -317,7 +317,7 @@ function M.window_title(request)
 	if type(title) == "string" then return title end
 	-- The product's name, a brand spelled the same in every locale (this
 	-- child loads no catalogue), as the tray's own title.
-	return "Ergopti+"
+	return "Ergoptia"
 end
 
 --- A button label: the caller's, else GTK's own translated stock word.

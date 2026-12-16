@@ -5332,13 +5332,26 @@ function M.update_virtual_hid_driver(on_done)
 	return true
 end
 
---- The owner's reasons a first install resolves: no runtime files, or no
---- VirtualHIDDevice driver at all. A published runtime whose job is not
---- loaded is the service repair's (MRT-004): the first install refuses an
---- existing runtime by design.
+--- Whether a lease refusal is an owned runtime block the user can act on
+--- (runtime owner USER_BLOCKS), so it is a warning, not an error window.
+--- @param reason any Lease refusal.
+--- @return boolean
+function M._owned_user_block(reason)
+	-- regenerate() prefixes the owner's reason with "owned-runtime-".
+	local owner_reason = type(reason) == "string" and reason:match("^owned%-runtime%-(.+)$") or nil
+	return owner_reason ~= nil and require("keyboard.adapters.runtime.owner").USER_BLOCKS[owner_reason] == true
+end
+
+--- The owner's reasons a first install resolves: no runtime files, no
+--- VirtualHIDDevice driver at all, or an installed runtime the capture's
+--- identity proof refused (an older or damaged install: the install's
+--- administrator shell retires it before publishing the pinned one, field
+--- report 2026-12-14). A published runtime whose job is not loaded is the
+--- service repair's (MRT-004).
 M.OWNED_INSTALL_REASONS = {
 	runtime_not_installed = true,
 	virtual_hid_absent = true,
+	capture_identity_refused = true,
 }
 
 --- The owner's reasons the service repair resolves (MRT-004).
@@ -6727,6 +6740,9 @@ function M.regenerate(
 				-- The Stop's requester logged why it fenced this generation before READY.
 				Logger.info(LOG, "Ergopti Karabiner lease preparation superseded by its exact stop: %s.",
 					tostring(reason))
+			elseif M._owned_user_block(reason) then
+				-- The owner names the fix in the Tap-Holds menu and its notice.
+				Logger.warn(LOG, "Ergopti Karabiner lease waits on the user: %s.", tostring(reason))
 			else
 				Logger.error(LOG, "Ergopti Karabiner lease preparation failed: %s.", tostring(reason))
 			end

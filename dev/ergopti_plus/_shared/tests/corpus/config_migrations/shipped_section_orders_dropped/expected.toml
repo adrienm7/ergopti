@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_section_orders_dropped/expected.toml
 
 [_meta]
-schema_version = 27
+schema_version = 28
 
 [hotstrings]
 cascade_max_arrows = 3

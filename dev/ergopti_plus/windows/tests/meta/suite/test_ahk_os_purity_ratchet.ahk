@@ -240,7 +240,7 @@ _AOPR_AssertTree(Label, Files, LedgerName) {
 	Differences := _AOPR_LedgerDifferences(LedgerName, Files, (One) => _AOPR_Total(_AOPR_CountFiles(One)))
 	Assert(Differences == "",
 		"Direct OS calls in " . Label . " (outside adapters/) differ from os_purity_ledger.txt "
-		. LedgerName . " — route new OS access through windows/adapters/; lower a line that fell, "
+		. LedgerName . " — route new OS access through an adapters/ folder; lower a line that fell, "
 		. "never raise one:" . Differences)
 }
 
@@ -290,7 +290,7 @@ _AOPR_AssertTree(Label, Files, LedgerName) {
 ; apps\engine holds the app picker and folders the structure plan took out of
 ; infra\; the bundled apps beside it were never part of this tree's count.
 _AOPR_RatchetCore() {
-	_AOPR_AssertTree("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "calls:core")
+	_AOPR_AssertTree("windows/modules + windows/lib", _AOPR_FilesIn(["platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater"]), "calls:core")
 }
 Test("meta: windows/ OS-call purity ratchet — modules + lib", _AOPR_RatchetCore)
 
@@ -305,9 +305,9 @@ Test("meta: windows/ OS-call purity ratchet — ui", _AOPR_RatchetUi)
 ; The entry point is a single file, but it is the one file every deployment
 ; runs, and nothing was watching what it calls directly.
 _AOPR_RatchetEntry() {
-	Entry := _AOPR_DriverRoot() . "\ErgoptiPlus.ahk"
+	Entry := _AOPR_DriverRoot() . "\Ergoptia.ahk"
 	Assert(FileExist(Entry), "OS-purity ratchet: entry point not found at " . Entry)
-	_AOPR_AssertTree("windows/ErgoptiPlus.ahk", [Entry], "calls:entry")
+	_AOPR_AssertTree("windows/Ergoptia.ahk", [Entry], "calls:entry")
 }
 Test("meta: windows/ OS-call purity ratchet — entry point", _AOPR_RatchetEntry)
 
@@ -426,7 +426,7 @@ _AOPR_AssertFamilies(Label, Files, LedgerName) {
 ; 2026-11-22: the totals became the per-file ledger os_purity_ledger.txt.
 
 _AOPR_FamilyRatchetCore() {
-	_AOPR_AssertFamilies("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "families:core")
+	_AOPR_AssertFamilies("windows/modules + windows/lib", _AOPR_FilesIn(["platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater"]), "families:core")
 }
 Test("meta: windows/ platform-API family ratchet — modules + lib", _AOPR_FamilyRatchetCore)
 
@@ -436,9 +436,9 @@ _AOPR_FamilyRatchetUi() {
 Test("meta: windows/ platform-API family ratchet — ui", _AOPR_FamilyRatchetUi)
 
 _AOPR_FamilyRatchetEntry() {
-	Entry := _AOPR_DriverRoot() . "\ErgoptiPlus.ahk"
+	Entry := _AOPR_DriverRoot() . "\Ergoptia.ahk"
 	Assert(FileExist(Entry), "family ratchet: entry point not found at " . Entry)
-	_AOPR_AssertFamilies("windows/ErgoptiPlus.ahk", [Entry], "families:entry")
+	_AOPR_AssertFamilies("windows/Ergoptia.ahk", [Entry], "families:entry")
 }
 Test("meta: windows/ platform-API family ratchet — entry point", _AOPR_FamilyRatchetEntry)
 

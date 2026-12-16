@@ -213,17 +213,15 @@ Test("configuration snapshot: unknown scalars survive and writer admission stays
 _FMS_RepeatedFeatureValuesAreDetached(Path) {
 	ParseConfigTomlFile(Path)
 	Target := ManifestBuildFeaturesMap()
-	AssertEqual(2, ApplyConfigToml(Target, Path))
-	Target["shortcuts"]["a_grave"]["enabled"] := false
+	AssertEqual(1, ApplyConfigToml(Target, Path))
 	Target["shortcuts"]["a_grave"]["letter"] := "changed by the first consumer"
 	Second := ManifestBuildFeaturesMap()
-	AssertEqual(2, ApplyConfigToml(Second, Path))
-	AssertTrue(Second["shortcuts"]["a_grave"]["enabled"])
+	AssertEqual(1, ApplyConfigToml(Second, Path))
 	AssertEqual("owned", Second["shortcuts"]["a_grave"]["letter"],
 		"a feature consumer cannot rewrite the retained admitted source row")
 }
 _FMS_RepeatedFeatureReadUsesOriginalSource() {
-	_FMS_WithSource("detached", '[shortcuts]`na_grave = { enabled = true, letter = "owned" }`n',
+	_FMS_WithSource("detached", '[shortcuts]`na_grave = { letter = "owned" }`n',
 		_FMS_RepeatedFeatureValuesAreDetached)
 }
 Test("configuration snapshot: repeated feature reads detach their retained source values (config-semantic-snapshot)",
@@ -400,7 +398,7 @@ _FMS_FullSavePreservesOutdatedAndUnknown(Path) {
 	}
 }
 _FMS_FullSaveUsesSemanticReadWithoutCleanup() {
-	_FMS_WithSource("fullsave", '_meta.schema_version = 27`nhotstrings.trigger_char = "@"`n[layout]`nnumber_row_reorder_edges = 2 # outdated, retained`n[future]`nold = "retain" # user data`n',
+	_FMS_WithSource("fullsave", '_meta.schema_version = ' . ConfigMigrateCurrentVersion() . '`nhotstrings.trigger_char = "@"`n[layout]`nnumber_row_reorder_edges = 2 # outdated, retained`n[future]`nold = "retain" # user data`n',
 		_FMS_FullSavePreservesOutdatedAndUnknown)
 }
 Test("configuration snapshot: actual full save retains outdated and unknown scalar records (config-semantic-snapshot)",

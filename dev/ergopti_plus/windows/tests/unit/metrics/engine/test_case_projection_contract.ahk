@@ -52,7 +52,7 @@ _KLRCase_StorageContract(Fixture, Spec) {
 	}
 }
 
-_KLRCase_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics_case_projection.json", "UTF-8"))
+_KLRCase_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics\metrics_case_projection.json", "UTF-8"))
 AssertEqual(5, _KLRCase_Fixture["cases"].Length, "the native case contract has five distinct histories")
 for _KLRCase_Spec in _KLRCase_Fixture["cases"]
 	Test("Keystats: case projection " . _KLRCase_Spec["id"] . " (case-storage-contract)",

@@ -519,7 +519,7 @@ _MRR_WiringBody() {
 		"no refusal may follow the hand-off")
 
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Entry := _StripFullLineComments(FileRead(WindowsDir . "\ErgoptiPlus.ahk", "UTF-8"))
+	Entry := _StripFullLineComments(FileRead(WindowsDir . "\Ergoptia.ahk", "UTF-8"))
 	Assert(InStr(Entry, "MenuStartupCommands_Begin(() => _DriverReady && _LLM_Menu_RuntimeActivated, MenuReloadReplay_Consume())", true) > 0,
 		"the successor consumes the hand-off when its startup owner begins")
 

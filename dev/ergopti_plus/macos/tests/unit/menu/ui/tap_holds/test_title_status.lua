@@ -119,6 +119,9 @@ helpers.describe("Tap-Holds title status: mapping", function()
 		for value in pairs(Status.OWNED_STATES) do helpers.assert_true(states[value], value .. " is no owner state") end
 		local reasons = {}
 		for _, value in pairs(Owner.REASON) do reasons[value] = true end
+		-- A user block is an owner reason too: capture_identity_refused is named
+		-- there only, as the capture port's refusal the owner adopts.
+		for value in pairs(Owner.USER_BLOCKS) do reasons[value] = true end
 		for name, value in pairs(Vhid) do
 			if type(name) == "string" and name:find("^REASON_") then reasons[value] = true end
 		end

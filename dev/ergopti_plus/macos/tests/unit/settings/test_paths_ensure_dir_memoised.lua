@@ -146,9 +146,57 @@ end)
 
 
 
+-- =======================================================
+-- =======================================================
+-- ======= 3/ A Resolved Path Costs No File Access =======
+-- =======================================================
+-- =======================================================
+
+helpers.describe("config_paths answers a resolved key from memory", function()
+	-- The physical-shortcut admission resolves ConfigTomlPath on every key. With
+	-- the configuration folder on a network share, the stat that ensure_dir
+	-- repeated for a memoised folder and the personal_hotstrings.toml read cost
+	-- one round trip each, on the thread that serves the event taps.
+	helpers.it("(paths-get-no-io) makes zero file-system calls after the first resolution", function()
+		local calls = 0
+		local fs_stub = {
+			attributes = function() calls = calls + 1; return { mode = "directory" } end,
+			mkdir      = function() calls = calls + 1; return true end,
+			dir        = function() return function() return nil end end,
+		}
+		local config_paths = helpers.load_with_stubs("settings.engine.paths", {
+			fs = fs_stub,
+			execute = function() calls = calls + 1; return "", true end,
+		})
+		local FileSystem = require("core.fs.adapters.file_system")
+		local read, create = FileSystem.read_with_status, FileSystem.create_if_absent
+		FileSystem.read_with_status = function() calls = calls + 1; return "", "ok" end
+		FileSystem.create_if_absent = function() calls = calls + 1; return true, "created" end
+		local ok, err = pcall(function()
+			local keys = { DRIVER_SUBDIR_KEY, "TapHoldConfigPath", "PersonalTomlPath", "PersonalHotstringsDir" }
+			local first = {}
+			for _, key in ipairs(keys) do first[key] = config_paths.get(key) end
+			helpers.assert_true(calls > 0, "the first resolution proves its folders exist")
+			calls = 0
+			for _ = 1, RESOLUTION_COUNT do
+				for _, key in ipairs(keys) do
+					helpers.assert_eq(config_paths.get(key), first[key], key .. " must stay stable")
+				end
+			end
+			helpers.assert_eq(calls, 0, "a resolved key must not touch the file system again")
+		end)
+		FileSystem.read_with_status, FileSystem.create_if_absent = read, create
+		if not ok then error(err, 0) end
+	end)
+end)
+
+
+
+
+
 -- ==================================================
 -- ==================================================
--- ======= 3/ The Shell Fallback Still Exists =======
+-- ======= 4/ The Shell Fallback Still Exists =======
 -- ==================================================
 -- ==================================================
 
@@ -185,7 +233,7 @@ end)
 
 -- =====================================================
 -- =====================================================
--- ======= 4/ A Refused Create Is Never Memoised =======
+-- ======= 5/ A Refused Create Is Never Memoised =======
 -- =====================================================
 -- =====================================================
 

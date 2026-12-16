@@ -60,7 +60,7 @@ _CTUR_Decisions() {
 		return Decisions
 	Output := A_Temp . "\ergopti_redirect_decisions_" . DllCall("GetCurrentProcessId", "UInt") . ".txt"
 	Args := [_Updater_PowerShellPath(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-		"-File", A_ScriptDir . "\fixtures\updater_redirect_decisions.ps1",
+		"-File", A_ScriptDir . "\fixtures\updater\updater_redirect_decisions.ps1",
 		"-Module", _VendorDir . "\ergopti_updater_download.ps1", "-Corpus", _CTUR_CorpusPath(), "-Output", Output]
 	Command := ""
 	for Arg in Args

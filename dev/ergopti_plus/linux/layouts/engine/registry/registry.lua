@@ -241,7 +241,7 @@ function M.settings()
 	if not updater then return nil, updater_err end
 	-- The daemon runs without the updater (Main loads it optionally), so its
 	-- absence is this function's refusal, not a raise that ends the daemon.
-	local loaded, Updater = pcall(require, "modules.updater.manager")
+	local loaded, Updater = pcall(require, "updater.engine.manager")
 	if not loaded or type(Updater) ~= "table" or type(Updater.installed_channel) ~= "function" then
 		return nil, "the updater cannot name the installed channel: " .. tostring(loaded and "no installed_channel" or Updater)
 	end
@@ -346,7 +346,7 @@ local PYTHON_FAILURE_KEYS = {
 --- @return table|nil port { transfer, step, finished } of ../managed_python.lua.
 local function python_install_window()
 	local Pin = require("_generated.native_runtime").managed_python
-	local window = require("ui.download_window.install_progress").open("python_install",
+	local window = require("updater.ui.download_window.install_progress").open("python_install",
 		"Python " .. tostring(Pin.version), "menu.about.update_downloading")
 	if not window then return nil end
 	local steps = { download = "menu.about.update_downloading", verify = "download_window.preparing",
@@ -567,7 +567,7 @@ local function default_deps(settings)
 end
 
 --- The production managed Python for probes only: the live hardware probe
---- (tests/hardware/run_managed_python_live.lua) injects its consent; nil keeps
+--- (tests/hardware/core/run_managed_python_live.lua) injects its consent; nil keeps
 --- the owned consent dialog (the native caption inventory).
 --- @param confirm function|nil confirm(bytes) -> boolean
 --- @return function python(callback)
@@ -1328,7 +1328,7 @@ function M.apply_rows(id, rows, on_done, deps)
 	local entry = base ~= nil and record.layouts[base] or nil
 	if entry == nil then
 		on_done(false, base == nil and M.FAILURE_NO_SOURCE or M.FAILURE_NOT_INSTALLED,
-			base == nil and "no ErgoptiPlus layout is installed or selected" or ("the layout '" .. base .. "' is not installed"), nil)
+			base == nil and "no Ergopti layout is installed or selected" or ("the layout '" .. base .. "' is not installed"), nil)
 		return false
 	end
 	if not acquire_slot(base, "apply_rows", on_done) then return false end

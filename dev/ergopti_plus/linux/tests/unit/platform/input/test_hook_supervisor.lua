@@ -118,7 +118,7 @@ end)
 
 helpers.describe("hook supervisor: the real hook after a silent retirement", function()
 	helpers.it("hook-supervisor: names the cause and starts capture again with a fresh output channel", function()
-		require("tests.support.input_owner_fixture").with_session({
+		require("tests.support.core.input_owner_fixture").with_session({
 			on_capture_reacquired = function() return true end }, function(s)
 			-- A dialog whose restoration cannot read the key state (this fixture
 			-- answers no EVIOCGKEY) retires capture and its output, as the field
@@ -164,7 +164,7 @@ helpers.describe("hook supervisor: the real hook after a silent retirement", fun
 	end)
 
 	helpers.it("hook-supervisor: restarts capture after an emergency stop instead of ending the daemon", function()
-		require("tests.support.input_owner_fixture").with_session({
+		require("tests.support.core.input_owner_fixture").with_session({
 			on_capture_reacquired = function() return true end }, function(s)
 			-- Field crash report 2026-11-25 01:41:56: a failed clipboard
 			-- restoration stopped the hook, and the idle tick shut the daemon down.
@@ -192,7 +192,7 @@ helpers.describe("hook supervisor: the real hook after a silent retirement", fun
 	end)
 
 	helpers.it("hook-supervisor: keeps a stop requested by its owner deliberate", function()
-		require("tests.support.input_owner_fixture").with_session({ on_capture_reacquired = function() return true end }, function(s)
+		require("tests.support.core.input_owner_fixture").with_session({ on_capture_reacquired = function() return true end }, function(s)
 			assert(s.hook.stop() ~= false)
 			local stop = s.hook.last_stop()
 			helpers.assert_true(stop ~= nil and stop.deliberate == true)
@@ -202,7 +202,7 @@ end)
 
 helpers.describe("hook supervisor: a refused window never stops capture", function()
 	helpers.it("hook-supervisor: keeps the hook running and starts no shutdown when native acquisition is refused", function()
-		require("tests.support.input_owner_fixture").with_session({ position_bits = true,
+		require("tests.support.core.input_owner_fixture").with_session({ position_bits = true,
 			on_capture_reacquired = function() return true end }, function(s)
 			local manager = helpers.load_module_with_dependency("core.ui.ui.webview_manager", "lgi", false)
 			manager.build_page_html = function() return "owned page fixture" end

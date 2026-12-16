@@ -26,7 +26,7 @@ _TestUninstallBinaryIdentity() {
 Test("Uninstall: executable identity hashes raw bytes (menu-uninstall)", _TestUninstallBinaryIdentity)
 
 _TestUninstallCommitEvent() {
-	Name := "Local\ErgoptiPlus.Uninstall.Test." . PLC_CurrentProcessId() . "." . A_TickCount
+	Name := "Local\Ergoptia.Uninstall.Test." . PLC_CurrentProcessId() . "." . A_TickCount
 	Event := PLC_CreateNamedManualResetEvent(Name)
 	Observer := DllCall("Kernel32\OpenEventW", "UInt", 0x100000, "Int", false, "Str", Name, "Ptr")
 	AssertTrue(Observer != 0)
@@ -148,7 +148,7 @@ _R7UR_RevokedReadyReturn() {
 	PreviousCritical := Critical("On")
 	Event := 0, Owner := 0, Observed := 0, WaitReturned := false, Result := false, Caught := 0
 	try {
-		Name := "Local\ErgoptiPlus.Uninstall.ReadyRetirement." . PLC_CurrentProcessId() . "." . A_TickCount
+		Name := "Local\Ergoptia.Uninstall.ReadyRetirement." . PLC_CurrentProcessId() . "." . A_TickCount
 		Event := PLC_CreateNamedManualResetEvent(Name)
 		AssertTrue(PLC_SetEventHandle(Event), "the actual private kernel READY event must be signaled")
 		Info := Buffer(A_PtrSize * 2 + 8, 0)
@@ -318,19 +318,3 @@ _R7UA_WorkerInPlace() {
 	AssertFalse(InStr(Body, "A_Temp") || InStr(Body, "FileCopy"), "the preparation stages nothing in a temporary folder")
 }
 Test("Uninstall worker: runs the shipped worker in place, never a %TEMP% copy (uninstall-worker-in-place)", _R7UA_WorkerInPlace)
-
-_TestUninstallTwinExecutable() {
-	Full := "C:\Apps\ErgoptiPlus (1).exe"
-	Off := "C:\Apps\ErgoptiPlus_ai_off.exe"
-	Present := (Path) => true
-	Absent := (Path) => false
-	AssertEqual(Off, UninstallTwinExecutable(Full, Full, Off, Present), "the full exe removes the AI-off exe beside it")
-	AssertEqual(Full, UninstallTwinExecutable(Off, Full, Off, Present), "the AI-off exe removes the full exe it serves")
-	AssertEqual("", UninstallTwinExecutable(Full, Full, Off, Absent), "a missing twin is not named")
-	Caught := ""
-	try UninstallTwinExecutable(Off, Off, Off, Present)
-	catch ValueError as Err
-		Caught := Err.Message
-	AssertTrue(InStr(Caught, "twin exe is the running exe"), "the running exe is never its own twin")
-}
-Test("Uninstall: the twin exe of the pair is removed with the running one (menu-uninstall)", _TestUninstallTwinExecutable)

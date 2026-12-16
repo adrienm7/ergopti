@@ -320,7 +320,7 @@ LLM_Menu_Init(saved_opts := Map(), ActivateRuntime := true) {
 
 	; Reset to the driver baseline at every boot so a fresh script never
 	; inherits a stale boost. MUST use the shared constant, not a hardcoded
-	; "Normal" literal — this call runs ~16 ms after ErgoptiPlus.ahk's boot
+	; "Normal" literal — this call runs ~16 ms after Ergoptia.ahk's boot
 	; boost, and a literal here silently reverted it every session
 	; (driver-baseline-priority-reverted-to-normal).
 	try ProcessSetPriority(DRIVER_BASELINE_PRIORITY_CLASS)

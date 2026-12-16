@@ -19,7 +19,7 @@
 local helpers = require("tests.helpers")
 local AppDirs = require("core.fs.engine.app_dirs")
 
-local Fixture = require("tests.support.logger_async_sink_fixture")
+local Fixture = require("tests.support.core.logger_async_sink_fixture")
 
 local FOLDER = "/tmp/ergopti_logs_dir_resolver/" .. AppDirs.macos.folder_name .. "/"
 
@@ -43,8 +43,8 @@ helpers.describe("logger: logs-folder resolver", function()
 			Logger.init_log_path(FOLDER, 14)
 			local day = os.date("%Y-%m-%d")
 			helpers.assert_eq(Logger.logs_dir(), FOLDER)
-			helpers.assert_eq(Logger.today_log_path(), FOLDER .. "ErgoptiPlus_" .. day .. ".log")
-			helpers.assert_eq(Logger.today_errors_path(), FOLDER .. "ErgoptiPlus_errors_" .. day .. ".log")
+			helpers.assert_eq(Logger.today_log_path(), FOLDER .. "Ergoptia_" .. day .. ".log")
+			helpers.assert_eq(Logger.today_errors_path(), FOLDER .. "Ergoptia_errors_" .. day .. ".log")
 			helpers.assert_eq(Logger.crash_reports_dir(), FOLDER .. "crash_reports/")
 		end)
 	end)
@@ -71,8 +71,8 @@ helpers.describe("logger: logs-folder resolver", function()
 			local Logger = fixture.Logger
 			local folder = "/tmp/ergopti_async_logger_handoff/"
 			on_day("2099-01-02", function()
-				helpers.assert_eq(Logger.today_log_path(), folder .. "ErgoptiPlus_2099-01-02.log")
-				helpers.assert_eq(Logger.today_errors_path(), folder .. "ErgoptiPlus_errors_2099-01-02.log")
+				helpers.assert_eq(Logger.today_log_path(), folder .. "Ergoptia_2099-01-02.log")
+				helpers.assert_eq(Logger.today_errors_path(), folder .. "Ergoptia_errors_2099-01-02.log")
 			end)
 		end)
 	end)

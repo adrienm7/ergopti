@@ -13,7 +13,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Data-only steps. A step is a list of ops from a closed set (rename,
 ---    rename_prefix, move_section, merge_into, map_value, wrap_value, encode_value,
----    delete, set_if_absent, import_companion). The engine
+---    delete, delete_when, set_if_absent, import_companion). The engine
 ---    holds the only op semantics on this side; the corpus under
 ---    _shared/tests/corpus/config_migrations pins them to the Windows
 ---    interpreter and to the JS reference, and the registry defects under
@@ -172,6 +172,7 @@ local OPS = {
 	wrap_value    = { required = { "section", "key", "to_key" }, optional = {} },
 	encode_value  = { required = { "section", "key", "to_section", "to_key", "encoding" }, optional = {} },
 	delete        = { required = { "section" }, optional = { "key" } },
+	delete_when   = { required = { "section", "key", "when_key", "when_value" }, optional = {} },
 	set_if_absent = { required = { "section", "key", "value" }, optional = {} },
 	import_companion = { required = { "file", "section", "to_section" }, optional = { "key" } },
 }
@@ -518,6 +519,12 @@ local function validate_op(op)
 					return false, "each map entry is { from, to } with scalar values"
 				end
 			end
+		end
+	end
+	if op.op == "delete_when" then
+		if not is_scalar(op.when_value) then return false, "delete_when compares a scalar when_value" end
+		if not is_bare_key(op.when_key) or op.when_key == op.key then
+			return false, "delete_when needs a bare when_key other than its key"
 		end
 	end
 	if op.op == "set_if_absent" and not is_scalar(op.value) then
@@ -1038,6 +1045,17 @@ function APPLY.delete(sections, op)
 		sections[op.section][op.key] = nil
 		drop_if_empty(sections, op.section)
 	end
+end
+
+--- Deletes a key while its section's witness holds one value: a retired switch
+--- decides whether the value beside it survives.
+function APPLY.delete_when(sections, op)
+	local entries = sections[op.section]
+	local witness = entries and entries[op.when_key]
+	if entries == nil or entries[op.key] == nil or witness == nil then return end
+	if not is_scalar(witness.value) or not same_value(op.when_value, witness.value) then return end
+	entries[op.key] = nil
+	drop_if_empty(sections, op.section)
 end
 
 function APPLY.set_if_absent(sections, op)

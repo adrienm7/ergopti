@@ -32,7 +32,7 @@ _KLLR_Source(Root) {
 		AssertTrue(Owner != "" && _DriverIsProductionSource(Owner), "The capture graph must exist: " . Name)
 		Code .= "#Include " . Owner . "`n"
 	}
-	return Code . FSReadStrict(_DriverDir . "\tests\fixtures\keystats_live_restart_body.ahk")
+	return Code . FSReadStrict(_DriverDir . "\tests\fixtures\metrics\live_restart_body.ahk")
 }
 
 _KLLR_Case() {

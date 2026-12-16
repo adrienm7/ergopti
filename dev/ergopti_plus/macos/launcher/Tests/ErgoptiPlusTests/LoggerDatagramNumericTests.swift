@@ -99,7 +99,7 @@ final class LoggerDatagramNumericTests: XCTestCase {
 		let accepted = try response(processor.handle(
 			try JSONSerialization.data(withJSONObject: valid), sourceIsLoopback: true))
 		XCTAssertEqual(accepted["ack"] as? Int, 1, "Malformed numbers must not advance sequence ownership")
-		XCTAssertEqual(try String(contentsOf: directory.appendingPathComponent("ErgoptiPlus_2026-08-14.log")),
+		XCTAssertEqual(try String(contentsOf: directory.appendingPathComponent("Ergoptia_2026-08-14.log")),
 			"must-write-only-after-refusals\n")
 	}
 }

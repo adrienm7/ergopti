@@ -6,7 +6,7 @@
 ; Minimal stubs for the runtime globals and helper functions that the
 ; production infra/ files reference. Tests need to load those lib files to
 ; exercise the pure helpers, but the lib files happen to also reference
-; functions / Maps initialised by ErgoptiPlus.ahk top-level code (Features,
+; functions / Maps initialised by Ergoptia.ahk top-level code (Features,
 ; ScriptInformation, SendNewResult, …). This file declares dummy versions
 ; so the tests can ``#Include`` the libs without registering hotkeys or
 ; touching the file system.
@@ -72,7 +72,7 @@ ResetHotstringRecorders() {
 ; =====================================
 ; =====================================
 
-; Mimics the user-configurable script identity from ErgoptiPlus.ahk.
+; Mimics the user-configurable script identity from Ergoptia.ahk.
 global ScriptInformation := Map(
     "MagicKey", "★",
     "MagicKeyDefault", "★",
@@ -81,7 +81,7 @@ global ScriptInformation := Map(
     "LogLevel", "INFO",
 )
 
-; Mirrors the process identity initialized by ErgoptiPlus.ahk before the driver
+; Mirrors the process identity initialized by Ergoptia.ahk before the driver
 ; include graph starts. Production code must never read the nonexistent A_Pid.
 global DriverPid := DllCall("GetCurrentProcessId", "UInt")
 
@@ -118,10 +118,10 @@ global Features := Map(
         ),
         ; Letter pickers (phase 11) — accented base-layer keys, configurable
         ; target latin letter consumed by ErgoptiBaseMapping.
-        "e_grave",  Map("enabled", true, "letter", "z"),
-        "e_circ",   Map("enabled", true, "letter", "x"),
-        "e_acute",  Map("enabled", true, "letter", "c"),
-        "a_grave",  Map("enabled", true, "letter", "v"),
+        "e_grave",  Map("letter", ""),
+        "e_circ",   Map("letter", ""),
+        "e_acute",  Map("letter", ""),
+        "a_grave",  Map("letter", ""),
         "star",     Map("enabled", false, "letter", "s"),
         ; The number-row tap keys: an action id per key, "none" when unassigned.
         "tap_keys", Map(
@@ -273,7 +273,7 @@ global Features := Map(
 global TapHold := Map("keys", Map())
 
 ; Master category gating state. Production initialises this in
-; ErgoptiPlus.ahk and reloads it from the [category_enabled] TOML
+; Ergoptia.ahk and reloads it from the [category_enabled] TOML
 ; section; tests don't toggle masters but the global must exist so
 ; ``IsCategoryGated`` calls return true.
 global CategoryEnabled := Map(
@@ -297,7 +297,7 @@ global ConfigurationFile := A_ScriptDir . "\test_config.ini"
 global _PathsFile := A_Temp . "\ergopti_test_paths_" . A_ScriptHwnd . ".toml"
 global SpaceAroundSymbols := ""
 
-; ``_StaticDir`` is normally computed by ErgoptiPlus.ahk and read by
+; ``_StaticDir`` is normally computed by Ergoptia.ahk and read by
 ; core/i18n/engine/i18n.ahk to build the path to the locale JSON files. Without this stub,
 ; the very first t() call (e.g. from modules/gestures.ahk's top-level
 ; GESTURE_SLOT_LABELS builder) raised "global variable has not been assigned a
@@ -319,7 +319,7 @@ global _StaticDir := A_ScriptDir . "\..\..\.."
 global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
 global _DriverDir := _StaticDir . "\ergopti_plus\windows"
 ; Mirrors the entry point's sub-root for extension packs. Any new pre-pump global
-; in ErgoptiPlus.ahk must be mirrored here or the first read from a unit test
+; in Ergoptia.ahk must be mirrored here or the first read from a unit test
 ; raises "global variable has not been assigned a value".
 global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
 
@@ -338,10 +338,10 @@ global InDeadKeySequence := false
 global LayerEnabled := false
 global CapsWordEnabled := false
 global _HardwareCapsLockOn := false
-; Mirrors the ErgoptiPlus.ahk pre-pump block, which owns the seed for every global a
+; Mirrors the Ergoptia.ahk pre-pump block, which owns the seed for every global a
 ; parse-time #HotIf reads (see LayerEnabled/CapsWordEnabled/TapHold above). It lives
 ; there rather than in hotstring_engine.ahk because that file's include position sits
-; below the first message pump; the headless harness never loads ErgoptiPlus.ahk, so
+; below the first message pump; the headless harness never loads Ergoptia.ahk, so
 ; it must seed the same sentinel here.
 global _ALTGR_KANA_FIXUP := false
 
@@ -983,6 +983,8 @@ class Keystats {
     static next_event_id  := 1
 	static lifecycle_generation := 0
     static _pending_entries := []
+	static _ingest_drained_mark := ""
+	static _journal_handoff_tick := 0
 	static health_events_session := 0
 	static health_privacy_hits := 0
 	static _retry_snapshots := []

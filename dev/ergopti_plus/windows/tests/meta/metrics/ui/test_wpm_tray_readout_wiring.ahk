@@ -33,11 +33,15 @@ _WTRW_FrameFollowsTheSharedModel() {
 			"WPMWidgetConst.MENUBAR_NEUTRAL_BG", "WPMWidgetConst.MENUBAR_ALPHA", "WPMWidget_ResolveBgColor("]
 		AssertContains(Frame, Needle, "the frame follows Model.menubar_frame / menubar_visible: " . Needle)
 	Tick := _WTRW_Body("WPMTrayReadout_Tick")
-	for Needle in ["NotifyIcon_SetHidden(", "NotifyIcon_Publish(", "!WPMTrayReadout._added",
+	for Needle in ["NotifyIcon_WorkerHide(", "NotifyIcon_WorkerShow(", "NotifyIcon_WorkerStats()",
 			"NotifyIcon_PaintNumber(", "WPMWidgetConst.MENUBAR_TEXT", "MetricsShortcuts.enabled",
 			"WPMWidgetConst.ICON_FONT_RATIO", "WPMWidgetConst.ICON_MIN_WIDTH_SCALE",
 			"WPMWidgetConst.ICON_DIGIT_GAP_RATIO"]
-		AssertContains(Tick, Needle, "the tick hides, adds once and repaints: " . Needle)
+		AssertContains(Tick, Needle, "the tick hides, hands frames to the worker and repaints: " . Needle)
+	; Shell_NotifyIconW waits for Explorer: no readout path may call it itself.
+	for Name in ["WPMTrayReadout_Tick", "WPMTrayReadout_HideForPause", "_WPMTrayReadout_Remove",
+			"_WPMTrayReadout_OnTaskbarCreated"]
+		AssertEqual(0, InStr(_WTRW_Body(Name), "Shell_NotifyIcon"), Name . " leaves the shell call to the worker")
 	Config := _WTRW_Body("WPMWidget_LoadSharedConst")
 	for Key in ['"menubar", "background_alpha"', '"menubar", "text_color"', '"menubar", "neutral_background"',
 			'"menubar", "icon_font_ratio"', '"menubar", "icon_inset_ratio"', '"menubar", "icon_radius_ratio"',
@@ -61,11 +65,12 @@ _WTRW_LifecycleOwners() {
 	Start := _WTRW_Body("WPMTrayReadout_Start")
 	AssertContains(Start, "NotifyIcon_TaskbarCreatedMessage()", "an Explorer restart is observed")
 	AssertContains(Start, "OnMessage(", "and handled")
-	AssertContains(_WTRW_Body("_WPMTrayReadout_OnTaskbarCreated"), "WPMTrayReadout._added := false",
+	AssertContains(_WTRW_Body("_WPMTrayReadout_OnTaskbarCreated"), "NotifyIcon_WorkerReset()",
 		"TaskbarCreated re-adds the icon on the next frame")
 	; Stop delegates the native removal to the one owner that also frees the icon.
 	AssertContains(_WTRW_Body("WPMTrayReadout_Stop"), "_WPMTrayReadout_Remove()", "stopping removes the icon")
-	AssertContains(_WTRW_Body("_WPMTrayReadout_Remove"), "NotifyIcon_Delete(", "stopping removes the icon")
+	AssertContains(_WTRW_Body("_WPMTrayReadout_Remove"), "NotifyIcon_WorkerStop(", "stopping removes the icon")
+	AssertContains(Start, "_WPMTrayReadout_StartWorker()", "starting starts the worker")
 }
 Test("wpm tray readout: pause, exit and Explorer restart owners (wpm-tray-readout)", _WTRW_LifecycleOwners)
 

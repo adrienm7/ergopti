@@ -31,7 +31,7 @@ _TED_NativeWindowTitle() {
 			Label := Strings["common.error_title"]
 			_I18nCache := Map("common.error_title", Label), _I18nCacheLoaded := true
 			Window := _ErrorDialog_NewWindow()
-			try AssertEqual("ErgoptiPlus — " . Label, Window.Title, Locale . " native error title")
+			try AssertEqual("Ergoptia — " . Label, Window.Title, Locale . " native error title")
 			finally Window.Destroy()
 		}
 	} finally {
@@ -378,7 +378,7 @@ _TED_NoWindowKeepsTheErrorOnScreen() {
 	Shown := [], Logs := []
 	PreviousSink := _LOGGER_TEST_SINK
 	Record := Map("kind", "error", "module", "synthetic", "message", "Flush failed: disk full", "time", "local")
-	Fields := Map("log_path", "C:\synthetic-owner\logs\ErgoptiPlus_errors_2026-11-25.log")
+	Fields := Map("log_path", "C:\synthetic-owner\logs\Ergoptia_errors_2026-11-25.log")
 	try {
 		TestMsgBoxResponder((Text, Title, Options) => (Shown.Push(Map("text", Text, "title", Title, "options", Options)), "OK"))
 		LoggerSetTestSink((Line) => Logs.Push(Line))

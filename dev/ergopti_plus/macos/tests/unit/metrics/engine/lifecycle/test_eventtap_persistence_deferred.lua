@@ -116,7 +116,7 @@ local function load_fixture(options)
 	local appended = {}
 
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init = function() return true end,
 		is_initialized = function() return true end,
 		append_log = function(entry)
@@ -142,7 +142,7 @@ local function load_fixture(options)
 		get_date = function() return "2026-08-20" end,
 		set_offset = function() end,
 		rollover = function() return true end,
-	}
+	})
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init = function() return true end,
 		open_db = function() return true end,
@@ -378,7 +378,7 @@ local function load_fixture(options)
 	end
 	function fixture.fire_next_deferred()
 		for _, timer in ipairs(timers) do
-			if timer:running() and timer.delay <= 0.1 then return timer:fire() end
+			if timer:running() and timer.delay <= 1 then return timer:fire() end
 		end
 		return false
 	end

@@ -49,12 +49,12 @@ function M.new(engine, profiles)
 	local controller = require("ai.engine.local_servers.runtime_composition").new({
 		source = source, resolver = resolver, installed = installed,
 		file_factory = require("ai.engine.ollama.install_files"),
-		archive_factory = require("infra.archive_output"),
+		archive_factory = require("updater.engine.archive_output"),
 		admission = require("ai.engine.ollama.install_admission"),
 		install_phase = require("ai.engine.ollama.install_phase"), process = process,
 		-- The shared page's ollama_install kind: bytes, then the outcome's class.
 		install_window = function(asset)
-			local window = require("ui.download_window.install_progress").open("ollama_install",
+			local window = require("updater.ui.download_window.install_progress").open("ollama_install",
 				"Ollama " .. tostring(asset.version), "ollama.install_subtitle")
 			if not window then return nil end
 			return {

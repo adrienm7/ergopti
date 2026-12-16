@@ -15,7 +15,7 @@
 ;
 ; This test encodes the invariants that prevent it from recurring:
 ;   1. No test file pulled in by run_all.ahk may #Include the production entry
-;      point ErgoptiPlus.ahk (it registers every hotkey at load) nor the
+;      point Ergoptia.ahk (it registers every hotkey at load) nor the
 ;      nonexistent infra/testing.ahk — test files rely on test_framework.ahk, which
 ;      run_all.ahk includes once up front.
 ;   2. run_all.ahk must include keystats_clipboard.ahk so the clipboard test's
@@ -69,7 +69,7 @@ _RAI_TestSuiteIncludeIntegrity() {
 
 		TestSrc := FileRead(TestPath, "UTF-8")
 		for SubInc in _RAI_IncludeTargets(TestSrc) {
-			Assert(!InStr(SubInc, "ErgoptiPlus.ahk"), "Test file " . Inc . " must not #Include the production entry point ErgoptiPlus.ahk (registers every hotkey, hangs the headless runner)")
+			Assert(!InStr(SubInc, "Ergoptia.ahk"), "Test file " . Inc . " must not #Include the production entry point Ergoptia.ahk (registers every hotkey, hangs the headless runner)")
 			Assert(!InStr(SubInc, "infra/testing.ahk") && !InStr(SubInc, "infra\testing.ahk"), "Test file " . Inc . " #Includes the nonexistent infra/testing.ahk — use test_framework.ahk via run_all instead")
 		}
 		Checked += 1

@@ -1,0 +1,21 @@
+# _shared/tests/corpus/config_migrations/op_delete_when/migrations.toml
+
+[registry]
+current_version = 2
+unstamped_version = 1
+
+[steps.v1_to_v2]
+from = 1
+to = 2
+drivers = ["ahk", "hs", "linux"]
+reason = "Corpus: a retired switch decides whether the value beside it survives."
+ops = [
+	{ op = "delete_when", section = "shortcuts.a_grave", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete_when", section = "shortcuts.e_acute", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete_when", section = "shortcuts.e_circ", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete_when", section = "shortcuts.e_grave", key = "letter", when_key = "enabled", when_value = false },
+	{ op = "delete", section = "shortcuts.a_grave", key = "enabled" },
+	{ op = "delete", section = "shortcuts.e_acute", key = "enabled" },
+	{ op = "delete", section = "shortcuts.e_circ", key = "enabled" },
+	{ op = "delete", section = "shortcuts.e_grave", key = "enabled" },
+]

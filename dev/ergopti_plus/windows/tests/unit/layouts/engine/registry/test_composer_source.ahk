@@ -623,13 +623,13 @@ _LCS_StudioRowCase() {
 	AssertFalse(IsObject(_TrayMenuStage), "the stage is released")
 }
 
-Test("layout editor host: the Studio window title is exactly « Ergopti Studio » (window-title-product-name)",
+Test("layout editor host: the Studio window title is exactly « Ergopti Lab » (window-title-product-name)",
 	_LCS_StudioTitleCase)
 
 _LCS_StudioTitleCase() {
-	AssertEqual("Ergopti Studio", WindowTitle(t("layout_editor.title")), "the whole title is the product name")
-	AssertEqual("ErgoptiPlus — Paths", WindowTitle("Paths"), "every other window keeps the brand")
-	AssertEqual("ErgoptiPlus — Ergopti Studio 2", WindowTitle("Ergopti Studio 2"))
+	AssertEqual("Ergopti Lab", WindowTitle(t("layout_editor.title")), "the whole title is the product name")
+	AssertEqual("Ergoptia — Paths", WindowTitle("Paths"), "every other window keeps the brand")
+	AssertEqual("Ergoptia — Ergopti Lab 2", WindowTitle("Ergopti Lab 2"))
 	; Both entry points (the plain opener and the navigation-layer one) open
 	; through the one host opener, which owns the caption.
 	for Opener in ["LayoutEditorWindow_Open", "LayoutEditorWindow_OpenOnNav", "LayoutEditorWindow_OpenOnEdit"] {

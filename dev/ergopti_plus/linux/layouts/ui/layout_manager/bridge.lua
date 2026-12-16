@@ -275,7 +275,7 @@ local function new_handler(spec)
 					if current() then done(result) end
 				end)
 			end or nil,
-			-- « Typed with the Ergopti+ shortcuts » types with the user's own
+			-- « Typed with the Ergoptia shortcuts » types with the user's own
 			-- hotstrings: the daemon's gates and the personal files it loaded
 			-- (hotstrings/engine/catalogue/studio_ports.lua).
 			read_hotstrings = spec.editor_window and studio_hotstrings and function(sections, done)

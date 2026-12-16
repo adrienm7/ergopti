@@ -3219,12 +3219,28 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 	; and capturing then walking 46 entries costs what 46 entries need. With the rows
 	; in the receipts, the empty personal frame cost about 310 million cycles (150 ms)
 	; of every Shortcuts menu build (startup smoke, 2026-11-22).
-	Guard := { Foreign: 0, PendingKey: "" }
+	; The same reasoning bounds the owner and source checks: this whole function runs
+	; under Critical, so between two foreign calls nothing but pure comparisons runs,
+	; and a check passed at one Foreign count stays passed until the next. Repeated
+	; at every native step of the publication, they cost 165 ms of the 215 ms the
+	; five-row personal frame took (profile of 2026-12-15).
+	Guard := { Foreign: 0, PendingKey: "", OwnersAt: -1, SourceKey: "" }
 	RegistryOwners := [_MenuDispatchCallbacks, _MenuDispatchTokens, _MenuDispatchOwnerHandles,
 		_MenuDispatchLastFire, _MenuDispatchClickSequences]
 	DispatcherEpoch := _MenuDispatcherEpoch
 	OriginalCritical := Critical("On")
 	OwnersLive() {
+		if Guard.OwnersAt == Guard.Foreign {
+			PerfCount("menu.frame_owner_skip")
+			return true
+		}
+		PerfCount("menu.frame_owner_check")
+		if !OwnersLiveCheck()
+			return false
+		Guard.OwnersAt := Guard.Foreign
+		return true
+	}
+	OwnersLiveCheck() {
 		Pairs := [[EntryOwner, MenuRenderer_AppendFrameData], [RootOwner, _MR_GetManifestRoot],
 			[SharedRootOwner, _MM_GetManifestRoot], [DefinitionOwner, _MR_GetMenuDef], [SnapshotOwner, _MR_ReasonedGroupSnapshot],
 			[CurrentOwner, _MR_ReasonedGroupCurrent], [TemplateOwner, MenuRenderer_TemplateRows],
@@ -3347,6 +3363,19 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 		} else if Type(Population) != "Integer" || Population != 0
 			return 0
 		SourceLive() {
+			SourceKey := Guard.Foreign . ":" . (Child is Menu ? ObjPtr(Child) : 0)
+				. ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)
+			if SourceKey == Guard.SourceKey {
+				PerfCount("menu.frame_source_skip")
+				return true
+			}
+			PerfCount("menu.frame_source_check")
+			if !SourceLiveCheck()
+				return false
+			Guard.SourceKey := SourceKey
+			return true
+		}
+		SourceLiveCheck() {
 			if Type(Child) != "Integer" || Child != 0 {
 				if !(Child is Menu) || ObjGetBase(Child) != Menu.Prototype
 					return false

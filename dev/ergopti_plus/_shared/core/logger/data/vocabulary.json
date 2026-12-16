@@ -395,6 +395,7 @@
 		"tray_quit",
 		"typed_language_without_dictionary",
 		"typing",
+		"typing_debounced",
 		"unaddressable-section",
 		"unadmitted-source",
 		"unauthenticated",

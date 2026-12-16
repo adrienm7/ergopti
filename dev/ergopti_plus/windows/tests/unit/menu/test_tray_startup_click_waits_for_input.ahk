@@ -45,7 +45,7 @@ Test("tray startup: a click during boot opens only once input is ready (tray-cli
 ; The production order the two tests above rely on: the boot builds the root
 ; after the keyboard, and releases the queued click only once input is ready.
 _TSCW_BootWiresTheOrder() {
-	Source := FSReadUtf8Exact(A_ScriptDir . "\..\ErgoptiPlus.ahk")
+	Source := FSReadUtf8Exact(A_ScriptDir . "\..\Ergoptia.ahk")
 	AssertTrue(Source is String && Source != "", "the driver entry must be readable")
 	Ready := InStr(Source, "TrayStartupClick(`n`tTrayStartupClickReadyNow,")
 	Watcher := InStr(Source, 'BootProfile_Mark("Prefix watcher started")')

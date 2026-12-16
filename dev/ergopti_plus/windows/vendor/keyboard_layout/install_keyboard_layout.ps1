@@ -8,7 +8,7 @@ layout: the DLL builds into System32 (and the 32-bit build into SysWOW64 of a
 64-bit Windows) and its entry under
 HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layouts. It must run elevated:
 the release package's install.cmd (Ergopti_windows_layout.zip) starts it
-through UAC; ErgoptiPlus.exe never ships nor starts it, its tray row opens that
+through UAC; Ergoptia.exe never ships nor starts it, its tray row opens that
 package's download. Adding the layout to a user's language list is not done
 here: an elevated process may be another account, so the package adds it for
 its own user once this succeeds.

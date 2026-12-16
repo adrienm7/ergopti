@@ -40,7 +40,7 @@ local function load_log_manager()
 		errmsg = function() return "" end,
 	}
 
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init = function() end, is_initialized = function() return true end,
 		append_log = function() end,
 		read_new_entries = function()
@@ -49,7 +49,7 @@ local function load_log_manager()
 		end,
 		get_offset = function() return 0 end, set_offset = function() end,
 		get_date = function() return "2099-07-01" end, rollover = function() end,
-	}
+	})
 
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init    = function() end,

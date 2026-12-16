@@ -16,7 +16,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local with_finish = require("tests.support.onboarding_finish_fixture").with_finish
+local with_finish = require("tests.support.onboarding.finish_fixture").with_finish
 
 -- The handwritten configuration images carry the registry's current version:
 -- stamped below it, the Finish handler would upgrade them first, and a new

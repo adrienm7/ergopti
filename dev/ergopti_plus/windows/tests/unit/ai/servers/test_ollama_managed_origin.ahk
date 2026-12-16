@@ -185,7 +185,7 @@ _G4B_NativeListenerIdentity() {
 	DirCreate(Root)
 	Observed := Map("terminal", false, "exit", -1, "stderr", "")
 	PowerShell := A_WinDir . "\System32\WindowsPowerShell\v1.0\powershell.exe"
-	Fixture := A_ScriptDir . "\fixtures\ollama_live_identity_listener.ps1"
+	Fixture := A_ScriptDir . "\fixtures\ai\ollama_live_identity_listener.ps1"
 	Task := ShellRunner_SpawnTreeOwned(PowerShell, ["-NoLogo", "-NoProfile", "-NonInteractive",
 		"-ExecutionPolicy", "Bypass", "-File", Fixture, "-Directory", Root],
 		Observe, , , 4096, true, true)

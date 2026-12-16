@@ -371,7 +371,7 @@ _WMPW_GeneratedTitlePoliciesExecuteNatively() {
 	AssertFalse(DirExist(Root), "the native title-policy fixture must be privately owned")
 	DirCreate(Root)
 	Cases := [
-		{Prefix: "ErgoptiPlus", Separator: " — ", Expected: "ErgoptiPlus — Navigation layer"},
+		{Prefix: "Ergoptia", Separator: " — ", Expected: "Ergoptia — Navigation layer"},
 		{Prefix: "", Separator: " — ", Expected: "Navigation layer"},
 		{Prefix: "Other product", Separator: ": ", Expected: "Other product: Navigation layer"},
 		{Prefix: 'Quoted "product" ``name``', Separator: "", Expected: 'Quoted "product" ``name``Navigation layer'},

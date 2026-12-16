@@ -4,8 +4,8 @@
 --- MODULE: Legacy Folder Migration (macOS)
 --- DESCRIPTION:
 --- Replays the shared migration contract, then runs the macOS plan over an
---- in-memory home: paths.toml and the remap runtime leave the old support
---- folder, the old default configuration folders become ~/.config/ergopti for a
+--- in-memory home: every entry of the old support folder leaves it and the
+--- emptied folder is removed, the old default configuration folders become ~/.config/ergopti for a
 --- user who kept the default (and nothing moves for a custom path), the old
 --- logs, cache and control folders merge (a clash goes to the backup folder),
 --- the owned runtime's karabiner folder stays, and paths.toml is rewritten
@@ -19,6 +19,7 @@ local Contract = require("tests.lua.settings.legacy_folder_migration_contract")
 local Migration = require("core.fs.adapters.legacy_folder_migration")
 local Core = require("settings.engine.migration.legacy_folder_migration_core")
 local AppDirs = require("core.fs.engine.app_dirs")
+local NativePath = require("core.fs.engine.native_path")
 
 Contract.run(helpers, helpers.shared(""))
 
@@ -129,8 +130,10 @@ helpers.describe("macOS legacy folder migration", function()
 			"the configuration folder moved to the default")
 		helpers.assert_true(after:find(OLD .. "/karabiner/karabiner.json", 1, true) ~= nil,
 			"the owned runtime's configuration home keeps its compiled folder")
-		helpers.assert_true(after:find(OLD .. "/launcher.lock", 1, true) ~= nil, "runtime state is not moved")
-		helpers.assert_eq(#report.moved, 3)
+		helpers.assert_true(after:find(NEW .. "/launcher.lock", 1, true) ~= nil,
+			"stale runtime state leaves the old support folder too")
+		helpers.assert_true(after:find(OLD .. "/launcher.lock", 1, true) == nil, "nothing but karabiner stays")
+		helpers.assert_eq(#report.moved, 4)
 		helpers.assert_eq(#report.backed_up, 0)
 		helpers.assert_eq(report.paths_file, "unchanged", "an empty ConfigDirPath needs no rewrite")
 		helpers.assert_true(#logged >= 3, "every move is logged")
@@ -369,7 +372,7 @@ helpers.describe("macOS legacy folder migration", function()
 			OLD_LOGS .. "/",
 			OLD_CACHE .. "/",
 			OLD_CONTROL .. "/",
-			OLD_LOGS .. "/ErgoptiPlus_2026-11-01.log",
+			OLD_LOGS .. "/Ergoptia_2026-11-01.log",
 			OLD_LOGS .. "/" .. AppDirs.macos.launcher_log,
 			LOGS .. "/" .. AppDirs.macos.launcher_log,
 			OLD_CACHE .. "/metrics/day.bin",
@@ -382,7 +385,7 @@ helpers.describe("macOS legacy folder migration", function()
 		}
 		local report = Migration.run(logger, { home = HOME, ports = ports })
 		local after = " " .. table.concat(snapshot(), " ") .. " "
-		helpers.assert_true(after:find(LOGS .. "/ErgoptiPlus_2026-11-01.log ", 1, true) ~= nil, "an old log moved")
+		helpers.assert_true(after:find(LOGS .. "/Ergoptia_2026-11-01.log ", 1, true) ~= nil, "an old log moved")
 		helpers.assert_true(after:find(BACKUP .. "/" .. AppDirs.migration.macos.legacy_logs_relative .. "/"
 			.. AppDirs.macos.launcher_log .. " ", 1, true) ~= nil, "the clashing launcher log went to the backup")
 		helpers.assert_true(after:find(HOME .. "/" .. AppDirs.macos.cache_relative .. "/metrics/day.bin ", 1, true) ~= nil,
@@ -414,7 +417,7 @@ helpers.describe("macOS legacy folder migration", function()
 			local files = { [NEW .. "/paths.toml"] = text }
 			local ports, snapshot = ports_with_files({
 				NEW .. "/paths.toml",
-				custom .. "/" .. app .. "/ErgoptiPlus_2026-11-05.log",
+				custom .. "/" .. app .. "/Ergoptia_2026-11-05.log",
 				custom .. "/notes.txt",
 			}, files)
 			local logger = { info = function() end, warn = function() end }
@@ -425,7 +428,7 @@ helpers.describe("macOS legacy folder migration", function()
 				.. (spelling:sub(-1) == "/" and "/" or "")
 			helpers.assert_eq(files[NEW .. "/paths.toml"], 'ConfigDirPath = ""\nLogsDirPath = "' .. renamed .. '"\n')
 			helpers.assert_eq(files[NEW .. "/paths.toml" .. AppDirs.migration.backup_suffix], text)
-			helpers.assert_true(after:find(" " .. parent .. "/" .. app .. "/ErgoptiPlus_2026-11-05.log ", 1, true) ~= nil,
+			helpers.assert_true(after:find(" " .. parent .. "/" .. app .. "/Ergoptia_2026-11-05.log ", 1, true) ~= nil,
 				"the logs follow the renamed folder: " .. after)
 			helpers.assert_true(after:find(" " .. custom .. "/notes.txt ", 1, true) ~= nil,
 				"the user's own files in the old-named folder stay")
@@ -532,6 +535,46 @@ helpers.describe("macOS legacy folder migration", function()
 		end)
 		drop(dir)
 		assert(ok, err)
+	end)
+
+	-- Maintainer decision 2026-12-14: ~/Library/Application Support never holds
+	-- Ergopti and ErgoptiPlus side by side.
+	helpers.it("empties and removes the old support folder, clashes to the backup (legacy-folder-migration-macos-one-support)",
+			function()
+		local saved = AppDirs.owned_runtime.macos_folder_name
+		-- The rebuilt runtime names the Ergopti root: its karabiner home follows.
+		AppDirs.owned_runtime.macos_folder_name = AppDirs.macos.folder_name
+		local ok, err = pcall(function()
+			helpers.assert_eq(Migration.support_entries_left(), nil, "nothing stays once the runtime is renamed")
+			local ports, snapshot = ports_with_files({
+				OLD .. "/karabiner/karabiner.json",
+				OLD .. "/LeaseGuardian/state",
+				OLD .. "/write-locks/a.lock",
+				OLD .. "/pty-sources/1",
+				NEW .. "/write-locks/b.lock",
+				NEW .. "/ollama-native-http/ollama",
+			}, {})
+			local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
+			local after = table.concat(snapshot(), " ")
+			helpers.assert_true(after:find(OLD, 1, true) == nil, "the old support folder is gone")
+			helpers.assert_true(after:find(NEW .. "/karabiner/karabiner.json", 1, true) ~= nil, "karabiner moved")
+			helpers.assert_true(after:find(NEW .. "/LeaseGuardian/state", 1, true) ~= nil, "guardian moved")
+			helpers.assert_true(after:find(NEW .. "/write-locks/b.lock", 1, true) ~= nil, "a taken entry is never replaced")
+			helpers.assert_true(after:find(NEW .. "/" .. AppDirs.migration.backup_folder .. "/"
+				.. AppDirs.migration.macos.legacy_support_relative .. "/write-locks/a.lock", 1, true) ~= nil,
+				"the clashing old entry goes to the backup folder, never kept as a second copy")
+			helpers.assert_eq(#report.backed_up, 1)
+			helpers.assert_eq(#report.kept, 0, "nothing stays in the old support folder")
+		end)
+		AppDirs.owned_runtime.macos_folder_name = saved
+		assert(ok, err)
+	end)
+
+	helpers.it("leaves only the owned runtime's karabiner home while it keeps the old folder (legacy-folder-migration-macos-owned-left)",
+			function()
+		if AppDirs.owned_runtime.macos_folder_name ~= NativePath.basename(OLD) then return end
+		helpers.assert_eq(Migration.support_entries_left()[1], AppDirs.owned_runtime.macos_user_config_folder)
+		helpers.assert_eq(#Migration.support_entries_left(), 1, "one entry and no other stays")
 	end)
 
 	helpers.it("names the owned runtime folder apart from the Ergopti root", function()

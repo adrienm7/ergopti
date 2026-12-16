@@ -35,7 +35,7 @@ global NAV_LAYER_ID := "nav"
 ; Stands for the repeat count in a Send template ("{Up N}").
 global NAV_LAYER_COUNT_PLACEHOLDER := "N"
 ; The input level the layer's hotkeys had as static hotkeys below
-; ErgoptiPlus.ahk's #InputLevel 2: the driver's own lower-level sends never
+; Ergoptia.ahk's #InputLevel 2: the driver's own lower-level sends never
 ; trigger them. Hotkey() does not inherit #InputLevel, so it is explicit.
 global NAV_LAYER_HOTKEY_OPTIONS := "I2"
 ; Row criteria, and the HotIf callbacks they stand for (section 3).
@@ -51,6 +51,10 @@ global NAV_LAYER_MODIFIER_CHORD_NAMES := Map("ctrl", "ctrl", "alt", "alt", "shif
 global NAV_LAYER_CALL_HANDLERS := Map("maximize_window", _NavLayer_MaximizeWindow,
 	"brightness_up", (*) => ScreenBrightnessRequest("brightness_up"),
 	"brightness_down", (*) => ScreenBrightnessRequest("brightness_down"))
+
+; Physical-key kinds (physical_keys.json) whose rows stay Off outside the layer
+; (NavLayerSyncPointerRows): the mouse buttons and the wheel.
+global NAV_LAYER_POINTER_KINDS := Map("mouse_button", true, "wheel", true)
 
 global _NavLayerRegistered := false
 global _NavLayerRegistrationAttempted := false
@@ -70,7 +74,8 @@ global _NavLayerRegistrationAttempted := false
  * @param {Map} Bindings - Key code -> resolution, as KeymapLayers_Load resolves them for Windows.
  * @param {Map} Ctx - The loader context (physical-key registry).
  * @returns {Array} Rows: Maps of code, hotkey, criterion, action, send_open,
- *          counted, count, handler and kana_guard.
+ *          counted, count, handler, kana_guard and pointer (a mouse button or
+ *          wheel, registered Off until the layer is active).
  */
 NavLayer_BuildTable(Bindings, Ctx) {
 	global NAV_LAYER_ALTGR_CODE, NAV_LAYER_ALTGR_LABELS, NAV_LAYER_CRITERION_LAYER
@@ -87,7 +92,9 @@ NavLayer_BuildTable(Bindings, Ctx) {
 			continue
 		}
 		Label := "*" . KeyEntry["ahk"]
-		Rows.Push(_NavLayer_Row(KeyCode, Label, NAV_LAYER_CRITERION_LAYER, Resolution, Ctx, false))
+		Row := _NavLayer_Row(KeyCode, Label, NAV_LAYER_CRITERION_LAYER, Resolution, Ctx, false)
+		Row["pointer"] := NAV_LAYER_POINTER_KINDS.Has(KeyEntry["kind"])
+		Rows.Push(Row)
 	}
 	return Rows
 }
@@ -96,7 +103,7 @@ NavLayer_BuildTable(Bindings, Ctx) {
 _NavLayer_Row(Code, Label, Criterion, Resolution, Ctx, KanaGuard) {
 	global NAV_LAYER_CALL_HANDLERS, NAV_LAYER_COUNT_PLACEHOLDER
 	Row := Map("code", Code, "hotkey", Label, "criterion", Criterion, "kana_guard", KanaGuard,
-		"send_open", "", "counted", false, "count", 0, "handler", "")
+		"send_open", "", "counted", false, "count", 0, "handler", "", "pointer", false)
 	ResolutionKind := Resolution["kind"]
 	if (ResolutionKind == "keystroke") {
 		Row["send_open"] := _NavLayer_SendOpen(Resolution["chords"], Ctx)
@@ -240,7 +247,13 @@ _NavLayer_LayerActive(*) {
 }
 
 /**
- * Registers the rows as hotkeys under their criteria. Once per process.
+ * Registers the rows as hotkeys under their criteria. Once per process. A
+ * pointer row is registered Off and handed to NavLayerSyncPointerRows, which
+ * turns it On only while the layer is active: an enabled variant under a
+ * criterion makes AutoHotkey's hook thread wait for the script thread to
+ * evaluate that criterion on every wheel notch and click, so a busy script
+ * thread delayed every scroll in every application (measured: p90 7 ms and
+ * spikes to tens of ms with the variant enabled, 0.2 ms with it Off).
  * @param {Array} Rows - From NavLayer_BuildTable.
  * @param {Func} HotkeyFn - Hotkey registrar; injectable for tests.
  * @param {Func} HotIfFn - HotIf selector; injectable for tests.
@@ -264,12 +277,18 @@ NavLayer_Register(Rows, HotkeyFn := Hotkey, HotIfFn := HotIf) {
 	; A second attempt cannot publish them accidentally alongside a new table.
 	_NavLayerRegistrationAttempted := true
 	; HotIf is process-wide: reset it even when a registration throws.
+	PointerLabels := []
 	try {
 		for RowIndex, Row in Rows {
 			HotIfFn.Call(Criteria[Row["criterion"]])
 			HotkeyFn.Call(Row["hotkey"], Callbacks[RowIndex], NAV_LAYER_HOTKEY_OPTIONS)
+			if Row["pointer"] {
+				HotkeyFn.Call(Row["hotkey"], "Off")
+				PointerLabels.Push(Row["hotkey"])
+			}
 		}
 	} finally HotIfFn.Call()
+	NavLayerAdoptPointerRows(PointerLabels, Criteria[NAV_LAYER_CRITERION_LAYER], HotkeyFn, HotIfFn)
 	_NavLayerRegistered := true
 	return Rows.Length
 }

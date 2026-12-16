@@ -84,13 +84,13 @@ helpers.describe("log export: one archive of the logs (macOS)", function()
 	helpers.it("archives exactly the selected files, scrubbed, and hands its path over", function()
 		local typed = "2026-11-25 09:00:00:000 [DEBUG] [hotstrings] Auto-expand: 'secret' → 'Secret'.\n"
 		local logs = {
-			["ErgoptiPlus_2026-11-25.log"] = typed .. "2026-11-25 09:00:01:000 [INFO] [init] Ready.\n",
-			["ErgoptiPlus_2026-11-24.log"] = "day before\n",
-			["ErgoptiPlus_2026-11-23.log"] = "two days before\n",
-			["ErgoptiPlus_2026-11-22.log"] = "too old\n",
-			["ErgoptiPlus_2026-11-21.log"] = "too old\n",
-			["ErgoptiPlus_errors_2026-11-25.log"] = "warning\n",
-			["ErgoptiPlus_errors_2026-11-20.log"] = "too old\n",
+			["Ergoptia_2026-11-25.log"] = typed .. "2026-11-25 09:00:01:000 [INFO] [init] Ready.\n",
+			["Ergoptia_2026-11-24.log"] = "day before\n",
+			["Ergoptia_2026-11-23.log"] = "two days before\n",
+			["Ergoptia_2026-11-22.log"] = "too old\n",
+			["Ergoptia_2026-11-21.log"] = "too old\n",
+			["Ergoptia_errors_2026-11-25.log"] = "warning\n",
+			["Ergoptia_errors_2026-11-20.log"] = "too old\n",
 			["ErgoptiPlus_karabiner.log"] = "retired topical file\n",
 			["notes.txt"] = "user file\n",
 			["launcher.log"] = "launcher\n",
@@ -104,8 +104,8 @@ helpers.describe("log export: one archive of the logs (macOS)", function()
 		local bytes = written[path]
 		helpers.assert_true(type(bytes) == "string", "the archive must be written")
 		helpers.assert_eq(table.concat(archive_names(bytes), ","), table.concat({
-			"ErgoptiPlus_2026-11-23.log", "ErgoptiPlus_2026-11-24.log", "ErgoptiPlus_2026-11-25.log",
-			"ErgoptiPlus_errors_2026-11-25.log", "boot_journal.log", "crash_reports/crash_1.json", "launcher.log",
+			"Ergoptia_2026-11-23.log", "Ergoptia_2026-11-24.log", "Ergoptia_2026-11-25.log",
+			"Ergoptia_errors_2026-11-25.log", "boot_journal.log", "crash_reports/crash_1.json", "launcher.log",
 		}, ","))
 		helpers.assert_true(not bytes:find("secret", 1, true) and not bytes:find("Secret", 1, true),
 			"no typed text may leave the machine")
@@ -139,7 +139,7 @@ helpers.describe("log export: one archive of the logs (macOS)", function()
 			return (fake.get(key):gsub("{(%d)}", function(index) return tostring(args[tonumber(index)]) end))
 		end
 		package.loaded["core.i18n.engine.i18n"] = fake
-		local ok, path, _, seen = pcall(run, { [LOGS] = { ["ErgoptiPlus_2026-11-25.log"] = "line\n" } })
+		local ok, path, _, seen = pcall(run, { [LOGS] = { ["Ergoptia_2026-11-25.log"] = "line\n" } })
 		package.loaded["core.i18n.engine.i18n"] = real
 		helpers.assert_true(ok, tostring(path))
 		helpers.assert_true(english["log_export.done"]:find("%s", 1, true) ~= nil, "the shared text holds %s")
@@ -149,7 +149,7 @@ helpers.describe("log export: one archive of the logs (macOS)", function()
 	end)
 
 	helpers.it("notifies a refused write and hands over no path", function()
-		local path, written, seen = run({ [LOGS] = { ["ErgoptiPlus_2026-11-25.log"] = "line\n" } },
+		local path, written, seen = run({ [LOGS] = { ["Ergoptia_2026-11-25.log"] = "line\n" } },
 			"Permission denied")
 		helpers.assert_nil(path)
 		helpers.assert_eq(next(written), nil)

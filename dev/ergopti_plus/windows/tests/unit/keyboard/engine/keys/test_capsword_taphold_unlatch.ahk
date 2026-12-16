@@ -131,8 +131,8 @@ _CTU_NonTerminatorTapKeepsCapsWord() {
 _CTU_TapHoldsAreIncludedAfterShortcuts() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
 	Src := ""
-	try Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	try Src := FileRead(WindowsDir . "\Ergoptia.ahk")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 	Code := _StripFullLineComments(Src)
 
 	ShortcutsPos := InStr(Code, "#Include shortcuts/shortcuts.ahk")

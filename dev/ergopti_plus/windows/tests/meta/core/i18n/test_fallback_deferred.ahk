@@ -20,7 +20,7 @@
 ;   about 110 million cycles and 1000 page faults, 2026-11-21). Every shipped
 ;   catalogue carries en.json's keys, so a re-armed warmer is caught here too.
 ;
-; SCOPE: source introspection of core/i18n/engine/i18n.ahk + ErgoptiPlus.ahk (not loaded by
+; SCOPE: source introspection of core/i18n/engine/i18n.ahk + Ergoptia.ahk (not loaded by
 ;   the headless runner).
 ; ==============================================================================
 
@@ -55,10 +55,10 @@ _MetaCheckI18nFallbackDeferred() {
 
 	; No boot path may load the fallbacks before a key misses.
 	Boot := ""
-	try Boot := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-	Assert(Boot != "", "ErgoptiPlus.ahk must be readable")
+	try Boot := FileRead(WindowsDir . "\Ergoptia.ahk")
+	Assert(Boot != "", "Ergoptia.ahk must be readable")
 	Assert(!InStr(Boot, "Fallbacks", true) && !InStr(Boot, "_I18nEnsureLoaded(", true),
-		"ErgoptiPlus.ahk must not load the fallback catalogues: a complete active catalogue never reads them")
+		"Ergoptia.ahk must not load the fallback catalogues: a complete active catalogue never reads them")
 }
 
 Test("meta i18n: fallback locales deferred off the boot path",

@@ -360,7 +360,7 @@ Test("meta keystats: every hotstring fire path forwards the privacy flag to the 
 
 ; This one needs no user action at all. HotPath_LogIfSlow logs at WARNING, which
 ; is ABOVE the default INFO level, so its detail reaches
-; <ConfigDir>/autohotkey/logs/ErgoptiPlus_<date>.log — fourteen-day retention —
+; <ConfigDir>/autohotkey/logs/Ergoptia_<date>.log — fourteen-day retention —
 ; on any slow dispatch, unlike the DEBUG sites which at least need the level
 ; switched on. The guard added by the first fix sat eighteen lines BELOW it.
 _STRP_SlowDispatchWarningWithholdsTheTrigger() {

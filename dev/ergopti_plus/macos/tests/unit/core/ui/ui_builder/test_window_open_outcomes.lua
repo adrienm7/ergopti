@@ -21,7 +21,7 @@ end
 
 local function with_download_window(controls, callback)
 	helpers.with_fresh_modules({
-		"ui.download_window", "core.ui.ui.builder", "core.logger.engine.logger", "core.timing.engine.deferred_work",
+		"updater.ui.download_window", "core.ui.ui.builder", "core.logger.engine.logger", "core.timing.engine.deferred_work",
 		"core.fs.engine.paths", "core.i18n.engine.i18n", "core.text.engine.utils", "hs", "tests.stubs.hs",
 	}, function()
 		local hs_stub = fresh_hs()
@@ -45,7 +45,7 @@ local function with_download_window(controls, callback)
 		hs_stub.webview.usercontent.new = function()
 			return { setCallback = function() end }
 		end
-		callback(require("ui.download_window"), state)
+		callback(require("updater.ui.download_window"), state)
 	end)
 end
 
@@ -123,7 +123,7 @@ local function with_onboarding(controls, callback)
 			return bridge
 		end
 		local onboarding = require("onboarding.ui")
-		require("tests.support.onboarding_shared_data").install()
+		require("tests.support.onboarding.shared_data").install()
 		callback(onboarding, state)
 	end)
 end
@@ -159,7 +159,7 @@ local function with_healthcheck(controls, callback)
 			build_injected_html = function() return "<html></html>" end,
 			window_chrome_steps = function() return {} end,
 			get_app_geometry = function() return { width = 860, height = 720 } end,
-			window_title = function(title) return "ErgoptiPlus — " .. tostring(title) end,
+			window_title = function(title) return "Ergoptia — " .. tostring(title) end,
 			force_focus = function() state.focus_calls = state.focus_calls + 1; return true end,
 		}
 

@@ -760,7 +760,7 @@ _TFR_InterruptedNotice() {
 	AssertEqual("C:\fr\app-1", Box.Opened[1], "the partial report's folder")
 	Deps["interrupted"] := () => 0
 	AssertFalse(FieldReport_ShowInterruptedRun(Deps), "nothing to tell, no notice")
-	AssertTrue(InStr(FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8"), "try FieldReport_ShowInterruptedRun()") > 0,
+	AssertTrue(InStr(FileRead(_DriverDir . "\Ergoptia.ahk", "UTF-8"), "try FieldReport_ShowInterruptedRun()") > 0,
 		"the boot tells it")
 	AssertTrue(InStr(_DriverFuncBody("Ergopti_OnShutdown"), "FieldRun_Stop(FieldRun_ShutdownCause(reason))") > 0,
 		"the teardown names its cause")

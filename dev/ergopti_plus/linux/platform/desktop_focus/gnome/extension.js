@@ -14,7 +14,7 @@
  *    round trip per poll would cost the Shell a wakeup each time. The Shell
  *    calls the daemon on focus, title and class changes only.
  * 2. Unicast to the current owner: the call goes to the unique name that owns
- *    org.ergopti.Focus when it appeared, not to a broadcast signal, so no
+ *    fr.ergopti.Focus when it appeared, not to a broadcast signal, so no
  *    other session client is told the titles. (AT-SPI already exposes window
  *    titles to every same-user client; this adds no wider audience.)
  * 3. The daemon starting after the Shell still gets the current window: the
@@ -37,15 +37,15 @@ import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 
 // Pinned by tests/unit/platform/focus/compositor_focus/test_assets.lua
 // against platform/focus/compositor_focus.lua, which owns them.
-const BUS_NAME = 'org.ergopti.Focus';
-const OBJECT_PATH = '/org/ergopti/Focus';
-const INTERFACE = 'org.ergopti.Focus1';
+const BUS_NAME = 'fr.ergopti.Focus';
+const OBJECT_PATH = '/fr/ergopti/Focus';
+const INTERFACE = 'fr.ergopti.Focus1';
 // How long the shell waits for the worker to take one report; the worker's own
 // bus calls have their bound in platform/focus/compositor_focus.lua.
 const REPORT_TIMEOUT_MS = 1000;
 // Pinned by the same test against layouts/adapters/input_source_switch.lua, which calls them.
-const INPUT_SOURCE_PATH = '/org/ergopti/InputSource';
-const INPUT_SOURCE_INTERFACE = 'org.ergopti.InputSource1';
+const INPUT_SOURCE_PATH = '/fr/ergopti/InputSource';
+const INPUT_SOURCE_INTERFACE = 'fr.ergopti.InputSource1';
 const INPUT_SOURCE_XML = `<node>
 	<interface name="${INPUT_SOURCE_INTERFACE}">
 		<method name="Activate">

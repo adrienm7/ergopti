@@ -3,7 +3,7 @@
 
 """Check the window-manager waits without an X server.
 
-run_secure_focus_watch.py started openbox and mapped its GTK window at once; the
+core/run_secure_focus_watch.py started openbox and mapped its GTK window at once; the
 window mapped before openbox announced EWMH support, and xdotool windowactivate
 aborted (desktop-webview job 133797159970). The harness now waits for the facts
 openbox publishes: these cases pin what counts as ready and as managed.
@@ -100,13 +100,15 @@ class WaitTest(unittest.TestCase):
 
 
 class AtspiFocusHarnessTest(unittest.TestCase):
-    """run_atspi_focus.sh opens its windows only once openbox owns the screen."""
+    """core/run_atspi_focus.sh opens its windows only once openbox owns the screen."""
 
     def test_the_first_fixture_opens_after_the_window_manager_is_ready(self):
         # Both fixture windows read inactive after the second announced itself
         # ready: openbox's start took over windows mapped before it (dev run
         # 44897912820, desktop-webview).
-        script = pathlib.Path(__file__).with_name("run_atspi_focus.sh").read_text(encoding="utf-8")
+        script = (pathlib.Path(__file__).parent / "core/run_atspi_focus.sh").read_text(
+            encoding="utf-8"
+        )
         start = script.index("\nopenbox ")
         wait = script.index("x11_window_manager.py ready")
         first_window = script.index("\nopen_fixture editor")

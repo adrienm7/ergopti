@@ -527,9 +527,9 @@ final class SuspendedImageLogCaptureTests: XCTestCase {
 		XCTAssertTrue(capture.settleAfterRetirement())
 		XCTAssertTrue(capture.settleAfterRetirement(), "tail publication is exactly once")
 		XCTAssertEqual(capture.writeError, 0)
-		XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("ErgoptiPlus_2026-10-10.log"), encoding: .utf8),
+		XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("Ergoptia_2026-10-10.log"), encoding: .utf8),
 			"23:59:58 [OLLAMA-SERVER] before\n")
-		XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("ErgoptiPlus_2026-10-11.log"), encoding: .utf8),
+		XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("Ergoptia_2026-10-11.log"), encoding: .utf8),
 			"00:00:01 [OLLAMA-SERVER] split continuation\n00:00:01 [OLLAMA-SERVER] stderr tail\n")
 		for descriptor in descriptors { errno = 0; XCTAssertEqual(fcntl(descriptor, F_GETFD), -1); XCTAssertEqual(errno, EBADF) }
 	}
@@ -657,7 +657,7 @@ final class SuspendedImageLogCaptureTests: XCTestCase {
 		XCTAssertFalse(names.isEmpty)
 		var records: [String] = []
 		for name in names {
-			XCTAssertTrue(allowedDays.contains(where: { name == "ErgoptiPlus_\($0).log" }))
+			XCTAssertTrue(allowedDays.contains(where: { name == "Ergoptia_\($0).log" }))
 			let bytes = try Data(contentsOf: logs.appendingPathComponent(name))
 			XCTAssertEqual(bytes.last, 10)
 			let text = try XCTUnwrap(String(data: bytes, encoding: .utf8))

@@ -84,7 +84,7 @@ global _SendHook := 0
 ; here: a parse-time #HotIf (keyboard/engine/keys/altgr.ahk) reads it in FIRST
 ; position, and this file's include position is far below the first message pump,
 ; so the global would still be unset when that #HotIf is evaluated. It is seeded in
-; the pre-pump block of ErgoptiPlus.ahk instead (single source, §5.2);
+; the pre-pump block of Ergoptia.ahk instead (single source, §5.2);
 ; HotstringEngineInit() resolves the real value later.
 
 ; Returns the HKL the user is typing with in the foreground window, or 0 when
@@ -95,7 +95,7 @@ global _SendHook := 0
 ; app's own thread, so the frame's layout was read and the AltGr family could be
 ; decided from the wrong layout. The top-level thread's layout is kept when the
 ; thread reports no focused control. Used by the boot layout probe and the
-; layout-change watcher in ErgoptiPlus.ahk so both observe the same value.
+; layout-change watcher in Ergoptia.ahk so both observe the same value.
 ; @param Port {Map} Test seam: "foreground", "thread_of", "focus_of" and
 ;        "layout_of" callables; production uses _ForegroundLayoutPort().
 ; @return {Integer} The HKL, or 0.

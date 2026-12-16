@@ -103,9 +103,9 @@ helpers.describe("logs folder resolution (logs-dir-resolver)", function()
 			function(ConfigPaths, Sink)
 				helpers.assert_eq(ConfigPaths.get_logs_dir(), "/sync/logs/" .. FOLDER)
 				local day = os.date("%Y-%m-%d")
-				helpers.assert_eq(Sink.main_log_path(), "/sync/logs/" .. FOLDER .. "/ErgoptiPlus_" .. day .. ".log")
+				helpers.assert_eq(Sink.main_log_path(), "/sync/logs/" .. FOLDER .. "/Ergoptia_" .. day .. ".log")
 				helpers.assert_eq(Sink.errors_log_path(),
-					"/sync/logs/" .. FOLDER .. "/ErgoptiPlus_errors_" .. day .. ".log")
+					"/sync/logs/" .. FOLDER .. "/Ergoptia_errors_" .. day .. ".log")
 				helpers.assert_eq(Sink.crash_reports_dir(), "/sync/logs/" .. FOLDER .. "/crash_reports")
 			end)
 	end)
@@ -147,8 +147,8 @@ helpers.describe("logs folder resolution (logs-dir-resolver)", function()
 		local second = base .. "_moved/" .. FOLDER
 		local day = os.date("%Y-%m-%d")
 		local function remove_day_files(dir)
-			os.remove(dir .. "/ErgoptiPlus_" .. day .. ".log")
-			os.remove(dir .. "/ErgoptiPlus_errors_" .. day .. ".log")
+			os.remove(dir .. "/Ergoptia_" .. day .. ".log")
+			os.remove(dir .. "/Ergoptia_errors_" .. day .. ".log")
 		end
 		local function read(path)
 			local handle = io.open(path, "r")
@@ -173,16 +173,16 @@ helpers.describe("logs folder resolution (logs-dir-resolver)", function()
 				values["paths.logs_dir"] = second
 				helpers.assert_eq(Sink.log_dir(), first,
 					"a saved override the sink has not moved to yet must not be named")
-				helpers.assert_eq(Sink.main_log_path(), first .. "/ErgoptiPlus_" .. day .. ".log")
+				helpers.assert_eq(Sink.main_log_path(), first .. "/Ergoptia_" .. day .. ".log")
 				helpers.assert_eq(Sink.crash_reports_dir(), first .. "/crash_reports")
 
 				local moved, move_err = Sink.repoint()
 				helpers.assert_true(moved == true, "the sink moves to the saved folder: " .. tostring(move_err))
 				helpers.assert_eq(Sink.log_dir(), second)
 				emit("[INFO] [logs_dir_test] marker-after-repoint", "info")
-				helpers.assert_contains(read(second .. "/ErgoptiPlus_" .. day .. ".log") or "",
+				helpers.assert_contains(read(second .. "/Ergoptia_" .. day .. ".log") or "",
 					"marker-after-repoint", "the next line reaches the new folder")
-				helpers.assert_true(not (read(first .. "/ErgoptiPlus_" .. day .. ".log") or ""):find("marker%-after%-repoint"),
+				helpers.assert_true(not (read(first .. "/Ergoptia_" .. day .. ".log") or ""):find("marker%-after%-repoint"),
 					"the old folder receives nothing after the move")
 			end)
 			Sink.uninstall(Logger)

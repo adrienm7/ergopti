@@ -13,7 +13,7 @@
 ; ROOT CAUSE ENCODED: #Include executes a file's top-level statements at the
 ; include POSITION. GESTURE_SLOTS and GESTURE_SHORTCUT_LABELS were top-level
 ; assignments in gestures/engine/init.ahk, included ~300 lines AFTER
-; ErgoptiPlus.ahk calls the blocking Onboarding_Run(). Both were therefore
+; Ergoptia.ahk calls the blocking Onboarding_Run(). Both were therefore
 ; declared-but-unassigned for the whole wizard, and an IsSet() guard around the
 ; row loop turned that load-order bug into a silently empty list instead of a
 ; loud failure. Function definitions have no include position — the whole script
@@ -41,8 +41,8 @@
 _GCAO_WizardStillRunsBeforeTheGesturesModule() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
 	Src := ""
-	try Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	try Src := FileRead(WindowsDir . "\Ergoptia.ahk")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 	Code := _StripFullLineComments(Src)
 
 	WizardPos := InStr(Code, "Onboarding_Run()")

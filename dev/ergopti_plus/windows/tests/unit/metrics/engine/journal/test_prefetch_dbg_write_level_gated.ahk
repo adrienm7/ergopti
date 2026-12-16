@@ -7,7 +7,7 @@
 ; projection is spawned on every ingest tick while a metrics dashboard is open
 ; (~4 300/day), and the file it writes -- <ConfigDir>\autohotkey\logs\
 ; prefetch_debug.log -- does not match _LoggerPurgeOldLogs' dated
-; ErgoptiPlus_*.log pattern, so nothing rotates it and nothing ages it out. It
+; Ergoptia_*.log pattern, so nothing rotates it and nothing ages it out. It
 ; grows for the lifetime of the install, paying an open+write+close NTFS/AV tax
 ; per line, and the bare try around the FileAppend hides any failure.
 ;

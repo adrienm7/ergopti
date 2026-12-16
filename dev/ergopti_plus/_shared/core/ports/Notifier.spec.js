@@ -42,7 +42,7 @@ const portContract = {
 	 * send(message, opts) — Display a system notification.
 	 *   @param {string} message           Body text of the notification.
 	 *   @param {object} [opts]
-	 *   @param {string} [opts.title]      Notification title. Defaults to "Ergopti+".
+	 *   @param {string} [opts.title]      Notification title. Defaults to "Ergoptia".
 	 *   @param {string} [opts.level]      Severity: "info"|"success"|"warning"|"error".
 	 *          Default: "info".
 	 *   @param {boolean} [opts.sound]     Plays the system sound. Default: false,
@@ -60,7 +60,7 @@ const portContract = {
 	LEVELS: ['info', 'success', 'warning', 'error'],
 
 	/** Default notification title used when opts.title is omitted. */
-	DEFAULT_TITLE: 'Ergopti+'
+	DEFAULT_TITLE: 'Ergoptia'
 };
 
 // ==================================================
@@ -131,7 +131,7 @@ function contractTestVectors() {
 			id: 'default_title_applied',
 			description: 'When opts.title is omitted, the adapter uses DEFAULT_TITLE.',
 			input: { message: 'Hello.', opts: {} },
-			assert: { title_sent: 'Ergopti+' }
+			assert: { title_sent: 'Ergoptia' }
 		},
 		{
 			id: 'custom_title_applied',

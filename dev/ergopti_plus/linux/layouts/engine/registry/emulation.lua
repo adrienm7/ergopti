@@ -22,10 +22,11 @@
 ---    characters, and says so in the log.
 --- 3. A shortcut chord keeps the modifiers the user holds and presses, instead
 ---    of the physical key, the key the session layout types the emulated
----    layout's Command-level character with (Ctrl+Z where Ergopti has z). On a
----    layout of the Ergopti family, the keys typing è, ê, é and à send the
----    letters chosen for them ([shortcuts], shortcuts/engine/accented_shortcuts.lua),
----    as the Windows built-in base does.
+---    layout's Command-level character with (Ctrl+Z where Ergopti has z). The
+---    keys typing è, ê, é, à and ★ send the letter the user picked for them
+---    ([shortcuts], shortcuts/engine/accented_shortcuts.lua) on any layout; with
+---    none picked, a layout of the Ergopti family sends the letters it defines
+---    (Ctrl+é is Ctrl+C), as the Windows built-in base does.
 --- 4. Off the key path: the settings, the .keylayout parse and the number-row
 ---    analysis run at start and on every [layout] change (M.reload). A layout
 ---    that cannot be read or compiled turns the emulation off with an ERROR,
@@ -54,6 +55,7 @@
 ---    installed is left to that layout (layouts/engine/game_keys_focus.lua).
 --- ==============================================================================
 
+local ConfigKeys = require("settings.engine.keys")
 local Emulation = require("layouts.engine.composer.keylayout_emulation")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local SourceEmulation = require("layouts.engine.composer.source_emulation")
@@ -142,12 +144,22 @@ function M.reload()
 	if _extras ~= nil then M.reset() end
 	_extras = nil
 	local ok, state = require("layouts.engine.emulation.reload").build(_deps, settings, {
-		-- Ergopti's own layouts read the four accented-letter choices, as Windows.
+		-- Every layout reads the picked accented-letter shortcuts; Ergopti's own
+		-- also define a letter for each key, as Windows (maintainer decision of
+		-- 2026-12-14).
+		-- A picked letter is a shortcut: the Shortcuts master gates it, as on
+		-- Windows, and the layout's own letters stay.
 		configure = function(options, source)
-			if source.family ~= nil and source.family == _deps.ergopti_family() then
-				local Accented = require("shortcuts.engine.accented_shortcuts")
-				options.accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS)
+			local Accented = require("shortcuts.engine.accented_shortcuts")
+			local ergopti = source.family ~= nil and source.family == _deps.ergopti_family()
+			local choices = Accented.resolve(config)
+			local master = type(config) == "table" and type(config.shortcuts) == "table" and config.shortcuts.enabled
+			if type(master) ~= "boolean" then master = _deps.default_for(ConfigKeys.KEY.SHORTCUTS_ENABLED) end
+			if master ~= true then
+				for id in pairs(choices) do choices[id] = {} end
 			end
+			options.accented = Emulation.accented_choices(choices, Accented.LETTERS,
+				ergopti and Accented.layout_letters() or nil)
 		end,
 		-- Whether the installed Ergopti layout types what this emulation types
 		-- (layouts/engine/game_keys_focus.lua): a layout of the Ergopti family.
@@ -212,6 +224,23 @@ end
 function M.status()
 	return { active = _status.active, id = _status.id, error = _status.error, ergopti = _status.ergopti == true,
 		number_row = _status.active == true and Emulation.orders_number_row(_session) }
+end
+
+--- The letter the running emulation gives an accented key's chords while the
+--- user picks none, for the menu's default row: nil when no layout of the
+--- Ergopti family is emulated (an OS layout defines none) or when the emulated
+--- variant types no such key (★ outside Ergopti+).
+--- @param id string Accented shortcut id (shortcuts/engine/accented_shortcuts.lua).
+--- @return string|nil letter
+function M.accented_layout_letter(id)
+	if not _status.active or _status.ergopti ~= true or _session == nil or _evdev_to_code == nil then return nil end
+	local Accented = require("shortcuts.engine.accented_shortcuts")
+	local char = Accented.LETTERS[id]
+	if char == nil then error("layout_emulation: unknown accented shortcut " .. tostring(id), 2) end
+	for _, code in pairs(_evdev_to_code) do
+		if Emulation.legend(_session, code) == char then return Accented.layout_letters()[id] end
+	end
+	return nil
 end
 
 --- Drops the running layout (a reload: a pending dead key does not survive, nor

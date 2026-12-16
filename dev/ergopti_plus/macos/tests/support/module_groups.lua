@@ -57,7 +57,7 @@ M.GROUPS = {
 		"tests/unit/diagnostics/engine/test_driver_control.lua",
 	} },
 	{ name = "modules", prefixes = {
-		"tests/unit/modules/",
+		"tests/unit/updater/engine/",
 		"tests/unit/ai/engine/",
 		"tests/unit/ai/adapters/",
 		"tests/unit/diagnostics/engine/reports/",
@@ -72,7 +72,7 @@ M.GROUPS = {
 		"tests/unit/menu/ui/shortcuts_and_gestures/",
 		"tests/unit/menu/ui/keyboard_layout/",
 	} },
-	{ name = "ui", prefixes = { "tests/unit/ui/", "tests/unit/menu/", "tests/unit/diagnostics/ui/", "tests/unit/hotstrings/ui/", "tests/unit/onboarding/" } },
+	{ name = "ui", prefixes = { "tests/unit/updater/ui/", "tests/unit/menu/", "tests/unit/diagnostics/ui/", "tests/unit/hotstrings/ui/", "tests/unit/onboarding/" } },
 	{ name = "other", prefixes = {} },
 }
 

@@ -195,7 +195,7 @@ helpers.describe("A macOS save edits tap_hold.toml line by line (tcl-007-keep-co
 			state.tap_hold_config.escape = { tap = "paste", hold = "none" }
 			helpers.assert_true(f.config.save_user_config(state, f.path))
 			local text = read(f.path)
-			helpers.assert_contains(text, "# tap_hold.toml — written by the Ergopti+ tray menu.")
+			helpers.assert_contains(text, "# tap_hold.toml — written by the Ergoptia tray menu.")
 			helpers.assert_contains(text, "# My own note about the next key.")
 			helpers.assert_eq(decode(text).tap_hold.keys.escape.tap_action, "paste")
 			for _, line in ipairs(f.warnings) do

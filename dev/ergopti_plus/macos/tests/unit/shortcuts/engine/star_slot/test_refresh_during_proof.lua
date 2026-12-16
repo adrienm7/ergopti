@@ -14,8 +14,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-package.loaded["tests.support.modules.shortcuts.star_slot.star_slot_source_owner_fixture"] = nil
-local Fixture = require("tests.support.modules.shortcuts.star_slot.star_slot_source_owner_fixture")
+package.loaded["tests.support.shortcuts.star_slot_source_owner_fixture"] = nil
+local Fixture = require("tests.support.shortcuts.star_slot_source_owner_fixture")
 
 helpers.describe("★ key slot: a retarget during a running source proof", function()
 	helpers.it("accepts, waits for the running proof, then proves the source once more", function()

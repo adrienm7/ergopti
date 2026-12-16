@@ -1646,7 +1646,7 @@ function M.on_pause_change(paused)
 	local retired = not paused or stop_runtime_app()
 	_enable_generation = _enable_generation + 1
 	if _enable_admission then _enable_admission.cancel() end
-	if paused then M.stop_live("Ergopti+ paused", false)
+	if paused then M.stop_live("Ergoptia paused", false)
 	else require("ai.engine.local_servers.warmup").schedule("resume") end
 	return retired
 end
@@ -2861,7 +2861,7 @@ local function finish_agent(epoch, meta, config, tools, full_text, err)
 		show_notice(key, reason)
 	end
 	if _is_paused() then
-		Logger.info(LOG, "Agent answer dropped: Ergopti+ was paused while it ran.")
+		Logger.info(LOG, "Agent answer dropped: Ergoptia was paused while it ran.")
 		clear_offer()
 		return
 	end

@@ -44,8 +44,10 @@
 	}
 
 	function format_day(day, locale) {
-		const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ''));
-		if (!match) return String(day || '');
+		// Only describe_partial reaches this, with the oldest day it just verified.
+		const text = String(day);
+		const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+		if (!match) return text;
 		const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 		try {
 			return date.toLocaleDateString(locale || undefined, {
@@ -54,7 +56,7 @@
 				year: 'numeric'
 			});
 		} catch (_) {
-			return String(day);
+			return text;
 		}
 	}
 
@@ -202,10 +204,9 @@
 		render();
 	};
 
-	// Windows injects the locale after the first publication: reword then.
-	document.addEventListener('i18n:applied', function () {
-		if (root) render();
-	});
+	// Windows injects the locale after the first publication: reword then. The
+	// region is drawn below, before any event can reach this listener.
+	document.addEventListener('i18n:applied', render);
 	// Loaded at the end of the body: the region is there before its first text.
 	render();
 	window.metrics_rebuild = api;

@@ -13,7 +13,7 @@
 ; given the historical Unregister bug, un-removable) subscribers and double-fired
 ; every event.
 ;
-; The fix (a) registers OnExit((*) => HookDispatcher.Stop()) in ErgoptiPlus.ahk
+; The fix (a) registers OnExit((*) => HookDispatcher.Stop()) in Ergoptia.ahk
 ; right after HookDispatcher.Start(), and (b) makes Stop() reset
 ; _subscribers := Map(). This is a meta-static test because Start()/Stop() create
 ; a real InputHook and register real OS Hotkeys, which is unsafe in the headless
@@ -64,7 +64,7 @@ _DSW_OnExitWiresStop() {
 	; The startup section must register Stop() as the process OnExit handler so a
 	; plain ExitApp releases the InputHook explicitly, not just via OS teardown.
 	Assert(InStr(Src, "OnExit") > 0 && InStr(Src, "HookDispatcher.Stop") > 0,
-		"ErgoptiPlus.ahk must register an OnExit handler referencing HookDispatcher.Stop - the docstring promises Stop() runs on exit; without the wiring the InputHook leaks across a non-Reload exit")
+		"Ergoptia.ahk must register an OnExit handler referencing HookDispatcher.Stop - the docstring promises Stop() runs on exit; without the wiring the InputHook leaks across a non-Reload exit")
 }
 Test("ErgoptiPlus: OnExit wires HookDispatcher.Stop (dispatcher-stop-not-wired-and-leaks)", _DSW_OnExitWiresStop)
 

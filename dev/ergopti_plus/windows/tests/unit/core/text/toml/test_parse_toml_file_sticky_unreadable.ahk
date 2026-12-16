@@ -153,7 +153,7 @@ _PTS_BatchWriteRefusesWhileUnreadable() {
 ; ============================================================
 ; ============================================================
 
-; ErgoptiPlus.ahk is not loaded by the headless harness, so the wiring of the
+; Ergoptia.ahk is not loaded by the headless harness, so the wiring of the
 ; widest-blast-radius reader of config.toml is asserted against the source.
 _PTS_BootSnapshotLatchesTheSessionSentinel() {
 	Src := _DriverSourceNoComments()

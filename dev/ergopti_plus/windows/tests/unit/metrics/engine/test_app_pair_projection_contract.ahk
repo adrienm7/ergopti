@@ -79,7 +79,7 @@ _KLRPair_StorageContract(Fixture, Spec) {
 	}
 }
 
-_KLRPair_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics_app_pairs_projection.json", "UTF-8"))
+_KLRPair_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics\metrics_app_pairs_projection.json", "UTF-8"))
 AssertEqual(2, _KLRPair_Fixture["snapshots"].Length, "the app pair contract has one-day and multi-day histories")
 for _KLRPair_Spec in _KLRPair_Fixture["snapshots"]
 	Test("Keystats: structured app pair storage " . _KLRPair_Spec["days"] . " days (app-pair-storage-contract)",

@@ -421,14 +421,14 @@ function M.new(dependencies)
 	local function native_owner()
 		if owner then return owner end
 		local value, reason = resolution()
-		if not value then return nil, reason, false end
+		if not value then return nil, reason, false, nil end
 		local candidate, code = value.native.acquire()
 		if candidate == nil then
 			local text = M.ACQUIRE_REASONS[code]
 			if text == nil then
 				text = code == nil and M.ACQUIRE_REFUSED or (M.ACQUIRE_REFUSED .. " (" .. tostring(code) .. ")")
 			end
-			return nil, text, code == "retiring"
+			return nil, text, code == "retiring", code
 		end
 		owner = candidate
 		live_owners[owner] = true
@@ -450,10 +450,11 @@ function M.new(dependencies)
 	--- @return boolean acquired True once this port holds the native owner.
 	--- @return string|nil reason Why it is not held, from `M.ACQUIRE_REASONS` or the resolution.
 	--- @return boolean transient True only for `M.ACQUIRE_RETIRING`, which a later attempt may pass.
+	--- @return string|nil code The native refusal token (a key of `M.ACQUIRE_REASONS`), nil otherwise.
 	function port.acquire()
-		local source, why, transient = native_owner()
+		local source, why, transient, code = native_owner()
 		if source ~= nil then return true end
-		return false, why, transient == true
+		return false, why, transient == true, code
 	end
 
 	--- The `spawn` port physical_capture expects.

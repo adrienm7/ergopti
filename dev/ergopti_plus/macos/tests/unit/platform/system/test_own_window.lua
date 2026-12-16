@@ -80,9 +80,9 @@ end
 
 helpers.describe("own window lookup never scans every window (webview-window-no-global-scan)", function()
 	helpers.it("finds the webview window among this process's windows only", function()
-		local target = window_double(31, "ErgoptiPlus — Error")
+		local target = window_double(31, "Ergoptia — Error")
 		with_native({
-			own = { window_double(30, "ErgoptiPlus — Error"), target },
+			own = { window_double(30, "Ergoptia — Error"), target },
 			foreign = { window_double(31, "Foreign"), window_double(9, "Mail") },
 		}, function(native, counts)
 			local original = native.window.windowForID

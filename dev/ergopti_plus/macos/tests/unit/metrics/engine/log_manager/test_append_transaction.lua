@@ -160,7 +160,7 @@ local function load_log_manager_fixture(sink_failures, initialize)
 
 	local appended, attempts = {}, {}
 	local controls = {}
-	package.loaded["metrics.engine.journal.rotation"] = {
+	package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 		init = function() end,
 		is_initialized = function() return true end,
 		append_log = function(entry)
@@ -177,7 +177,7 @@ local function load_log_manager_fixture(sink_failures, initialize)
 		get_date = function() return "2026-08-13" end,
 		set_offset = function() end,
 		rollover = function() return true end,
-	}
+	})
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		init = function() end,
 		open_db = function()
@@ -256,7 +256,8 @@ local function load_log_manager_fixture(sink_failures, initialize)
 	package.loaded["hs.json"] = hs_stub.json
 	package.loaded["hs.sqlite3"] = hs_stub.sqlite3
 	package.loaded["core.timing.engine.timings"] = {
-		sec = function() return 5 end,
+		-- Five seconds is the ingest loop; the journal drain keeps its own window.
+		sec = function(_, key) if key == "journal_coalesce_ms" then return 0.5 end return 5 end,
 		ms = function() return 2000 end,
 		count = function() return 65536 end,
 	}
@@ -391,7 +392,7 @@ helpers.describe("log_manager append transaction ownership", function()
 			local Delivery = require("metrics.engine.capture.physical_delivery")
 			local Clock = require("metrics.engine.capture.physical_clock")
 			local Context = require("metrics.engine.capture.physical_context")
-			local Frames = require("tests.support.physical_stream_frames")
+			local Frames = require("tests.support.layouts.physical_stream_frames")
 			local convert = Clock.new({ version = 1, domain = "mach_absolute_time", numer = 125, denom = 3 })
 			local history = Context.new(4, function() return "2026-10-04 23:59:59.500" end)
 			history.observe(0, { allowed = true, app = "Original", epoch = 1000 })
@@ -494,7 +495,7 @@ helpers.describe("log_manager append transaction ownership", function()
 			history.observe(2000000000, { allowed = false })
 			local convert = require("metrics.engine.capture.physical_clock").new({
 				version = 1, domain = "mach_absolute_time", numer = 1, denom = 1 })
-			local Frames = require("tests.support.physical_stream_frames")
+			local Frames = require("tests.support.layouts.physical_stream_frames")
 			local receiver = require("metrics.engine.capture.physical_delivery").new({ batch_limit = 2,
 				admit = function() return "sink-test" end,
 				context = function(ticks) return history.resolve(convert(ticks)) end,
@@ -616,7 +617,7 @@ helpers.describe("log_manager append transaction ownership", function()
 		with_fixture(function()
 			return load_log_manager_fixture(0, false)
 		end, function(fixture)
-			local Frames = require("tests.support.physical_stream_frames")
+			local Frames = require("tests.support.layouts.physical_stream_frames")
 			local receiver = require("metrics.engine.capture.physical_delivery").new({
 				batch_limit = 2,
 				admit = function() return "sink-test" end,

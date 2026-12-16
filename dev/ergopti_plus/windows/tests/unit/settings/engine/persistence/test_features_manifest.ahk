@@ -322,10 +322,10 @@ TestFMv2_ShortcutsAccentedAGrave() {
 	AssertTrue(Built["shortcuts"].Has("a_grave"))
 	Entry := Built["shortcuts"]["a_grave"]
 	AssertEqual("Map", Type(Entry))
-	AssertEqual(false, Entry["enabled"])
-	AssertEqual("v", Entry["letter"])
+	AssertFalse(Entry.Has("enabled"), "a set letter is the switch since config schema v28")
+	AssertEqual("", Entry["letter"], "unset: the layout decides")
 }
-Test("ManifestBuildFeaturesMap: accented shortcuts carry enabled + letter sub-keys",
+Test("ManifestBuildFeaturesMap: accented shortcuts carry one letter, unset by default",
 	TestFMv2_ShortcutsAccentedAGrave)
 
 TestFMv2_ShortcutsTakeNote() {

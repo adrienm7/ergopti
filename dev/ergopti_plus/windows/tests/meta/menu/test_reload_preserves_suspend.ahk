@@ -28,14 +28,14 @@
 ; scan covered tap_hold/ui ONLY — the directory the fix touched — while the guarantee
 ; is transitive: ANY path reachable while paused that reloads must carry the
 ; pause. Twenty-one bare Reload sites existed; fourteen were outside tap_hold/ui, in
-; settings/engine/io.ahk (ten), core/i18n/engine/i18n.ahk, modules/updater/core.ahk, core/ui/ui/editors.ahk
+; settings/engine/io.ahk (ten), core/i18n/engine/i18n.ahk, updater/engine/core.ahk, core/ui/ui/editors.ahk
 ; (three), shortcuts/ui/action_picker, settings/ui/paths_editor, hotstrings/ui/personal_info_editor,
 ; onboarding/ui (two) and gestures/engine/actions.ahk. Changing the interface
 ; language while paused, or saving from any editor, silently brought the driver
 ; back ARMED. A test scoped to the directory of the fix cannot see that, which is
 ; the failure shape recorded as project-ahk-invariant-incomplete-application.
 ;
-; ONE SITE IS DELIBERATELY OUT OF SCOPE: ErgoptiPlus.ahk's personal-shortcuts
+; ONE SITE IS DELIBERATELY OUT OF SCOPE: Ergoptia.ahk's personal-shortcuts
 ; chain reload. It runs in the boot auto-execute thread and exits at once
 ; (ExitApp), before the marker restore timer has fired, so the process cannot be
 ; suspended yet; before OnExit(Ergopti_OnShutdown) is registered, so no gate can
@@ -96,7 +96,7 @@ _MRS_NoBareReloadAnywhereReachable() {
 	; directory, so scanning by directory excludes it structurally rather than by
 	; a name this test would have to keep in step.
 	Src := ""
-	for Dir in ["ui", "modules", "platform", "adapters", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]
+	for Dir in ["platform", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater"]
 		Src .= "`n" . _StripFullLineComments(_DriverDirConcat(Dir))
 	Assert(StrLen(Src) > 200000,
 		"the driver source trees must be readable for this scan to mean anything (read " . StrLen(Src) . " chars)")
@@ -148,7 +148,7 @@ Test("menu: no reachable action calls a bare Reload (reload-drops-suspend-outsid
 ; the OnExit registration; the layout poll reloads through the hand-off.
 _MRS_EntryFileKeepsOnlyTheBootReload() {
 	SplitPath(A_ScriptDir, , &Root)
-	Src := _StripFullLineComments(FileRead(Root . "\ErgoptiPlus.ahk", "UTF-8"))
+	Src := _StripFullLineComments(FileRead(Root . "\Ergoptia.ahk", "UTF-8"))
 	Assert(StrLen(Src) > 20000, "the entry file must be readable")
 	Offenders := ""
 	AssertEqual(1, _MRS_CountBareReload(Src, &Offenders),

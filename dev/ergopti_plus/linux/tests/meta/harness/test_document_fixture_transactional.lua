@@ -42,7 +42,7 @@ end
 helpers.describe("document fixture: transactional construction", function()
 	helpers.it("restores every double when the manager refuses the window", function()
 		-- An empty application name passes every swap, then Manager.show refuses it.
-		local before = snapshot({ "ui..bridge" })
+		local before = snapshot({})
 		local ok, detail = pcall(DocumentFixture.new, "", { bridge_name = "fixture" }, nil)
 		helpers.assert_eq(ok, false, "the refused window must fail the construction")
 		helpers.assert_true(tostring(detail):find("controlled native window", 1, true) ~= nil,

@@ -37,7 +37,7 @@ local function load_fixture(options)
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	package.loaded["core.events.timer_scheduler"] = nil
 
-	local appended = {}
+	local appended, batches = {}, {}
 	local sink_failures = options.sink_failures or 0
 	package.loaded["metrics.engine.journal.rotation"] = {
 		init = function() end,
@@ -50,6 +50,18 @@ local function load_fixture(options)
 			appended[#appended + 1] = entry
 			return true
 		end,
+		-- One write per batch, all or nothing, as the real journal.
+		append_batch = function(entries)
+			if sink_failures > 0 then
+				sink_failures = sink_failures - 1
+				error("transient JSONL failure")
+			end
+			batches[#batches + 1] = #entries
+			for _, entry in ipairs(entries) do appended[#appended + 1] = entry end
+			return true
+		end,
+		pending_entries = function() return nil end,
+		has_pending_entry = function() return false end,
 		read_new_entries = function() return {}, 0 end,
 		get_offset = function() return 0 end,
 		get_date = function() return os.date("%Y-%m-%d") end,
@@ -134,7 +146,8 @@ local function load_fixture(options)
 			return now_ns
 		end,
 		new = function(delay, callback)
-			local is_deferred = delay <= 0.1
+			-- The drain waits for the coalescing window (1 s); the ingest tick is 5 s.
+			local is_deferred = delay <= 1
 			if is_deferred and failed_allocations > 0 then
 				failed_allocations = failed_allocations - 1
 				return nil
@@ -197,6 +210,7 @@ local function load_fixture(options)
 		log_manager = log_manager,
 		state = state,
 		appended = appended,
+		batches = batches,
 		wpm_calls = function() return wpm_calls end,
 		deferred_timer_count = function() return #delayed end,
 		deferred_stop_calls = function() return deferred_stop_calls end,
@@ -209,6 +223,30 @@ local function load_fixture(options)
 	}
 end
 
+
+helpers.describe("log_manager coalesces keystroke rows into one journal write (journal-coalesce)", function()
+	-- A physical press and its release are two rows per keystroke. Each used to
+	-- arm a drain on the next run-loop turn and write today.log once per row:
+	-- with the configuration folder on a network share every write is a round
+	-- trip on the thread that serves the event taps.
+	helpers.it("writes a burst of accepted rows once, in order, after the coalescing window", function()
+		local fixture = load_fixture()
+		fixture.state.buffer_events, fixture.state.buffer_text, fixture.state.rich_chunks = {}, "", {}
+		local before = fixture.deferred_timer_count()
+		for index = 1, 20 do
+			helpers.assert_true(fixture.log_manager.append_log({ type = "system_event", action = "physical_press", n = index }))
+		end
+		helpers.assert_eq(#fixture.appended, 0, "accepting a row writes nothing")
+		helpers.assert_eq(fixture.deferred_timer_count() - before, 1, "the whole burst shares one drain")
+		helpers.assert_true(fixture.fire_next())
+		helpers.assert_eq(#fixture.batches, 1, "one journal write for the burst")
+		helpers.assert_eq(fixture.batches[1], 20)
+		for index = 1, 20 do
+			helpers.assert_eq(fixture.appended[index].n, index, "FIFO order is kept")
+		end
+		fixture.log_manager.stop()
+	end)
+end)
 
 helpers.describe("log_manager deferred action boundaries", function()
 	helpers.it("detaches without a sink call and preserves order with later appends", function()

@@ -27,7 +27,7 @@ _UCLC_Source() {
 	}
 	; The child does not load the test framework: it reads the same settle bound.
 	return Source . "global TEST_NATIVE_SETTLE_TIMEOUT_MS := " . TEST_NATIVE_SETTLE_TIMEOUT_MS . "`n"
-		. "#Include " . _DriverDir . "\tests\fixtures\user_command_lifecycle_owner_body.ahk`n"
+		. "#Include " . _DriverDir . "\tests\fixtures\hotstrings\user_command_lifecycle_owner_body.ahk`n"
 }
 
 _UCLC_Case(Mode) {

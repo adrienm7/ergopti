@@ -856,7 +856,7 @@ global TEST_MODULE_GROUPS := [
 	; Per-feature configuration scope: hotstrings, tap-hold, personal files.
 	["config-scope-features", "^unit/settings/engine/scope/"],
 	; Configuration storage, TOML and the updater.
-	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/modules/updater/|^unit/updater/|^unit/test_updater\.ahk$"],
+	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/updater/engine/|^unit/updater/|^unit/test_updater\.ahk$"],
 	; Hotstrings (with their keyboard layout expander), dynamic hotstrings, the
 	; dictionary layer and shortcuts.
 	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|shortcuts/engine(?!/take_note/))/"],
@@ -866,8 +866,10 @@ global TEST_MODULE_GROUPS := [
 	["keystats", "^unit/metrics/"],
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.
 	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
+	; Every feature under every class of OS keyboard layout (unit/layout_matrix).
+	["layout-matrix", "^unit/layout_matrix/"],
 	; Adapters, platform services, shared infrastructure and the test runner.
-	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts|metrics|shortcuts|tap_hold)/"]
+	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts|metrics|shortcuts|tap_hold|updater)/"]
 ]
 
 ; The test category of a registering test file; a file no category declares is refused.

@@ -241,6 +241,12 @@ if "$DAEMON_LAUNCH"; then
 	# script are installed (first run) or refreshed (update) for this user.
 	# Never fatal: without them per-application rules are only inactive.
 	bash "$DRIVER_ROOT/install/compositor_focus.sh" install "$DRIVER_ROOT" 9>&- || true
+	# A package upgraded from ergopti (1.1.x) carries the user's start-at-login
+	# choice to the renamed entry. A refusal leaves the former entry in place
+	# and is reported by the script; the daemon starts either way.
+	if [ "$DRIVER_ROOT" = /usr/lib/ergopti ]; then
+		bash "$DRIVER_ROOT/install/start_at_login.sh" migrate 9>&- || true
+	fi
 fi
 
 # A package's private runtime (network-runtime-env.sh, sourced by its wrapper)

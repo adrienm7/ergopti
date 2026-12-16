@@ -152,11 +152,24 @@ helpers.describe("shell_quote: the broken spelling exists nowhere in the tree", 
 
 		-- Directories that ship shell-invoking code for this driver.
 		local roots = {
-			driver_root .. "/adapters",
-			driver_root .. "/infra",
 			driver_root .. "/platform",
-			driver_root .. "/modules",
-			driver_root .. "/ui",
+			driver_root .. "/core",
+			driver_root .. "/settings",
+			driver_root .. "/menu",
+			driver_root .. "/tray",
+			driver_root .. "/ai",
+			driver_root .. "/apps",
+			driver_root .. "/clipboard",
+			driver_root .. "/diagnostics",
+			driver_root .. "/gestures",
+			driver_root .. "/hotstrings",
+			driver_root .. "/onboarding",
+			driver_root .. "/keyboard",
+			driver_root .. "/layouts",
+			driver_root .. "/metrics",
+			driver_root .. "/shortcuts",
+			driver_root .. "/tap_hold",
+			driver_root .. "/updater",
 			shared_root,
 		}
 

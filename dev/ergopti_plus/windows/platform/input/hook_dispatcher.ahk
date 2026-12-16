@@ -33,7 +33,7 @@
 ; LIFECYCLE:
 ; - HookDispatcher.Register(event_type, callback_fn) — called at module init
 ;   time, before or after Start().
-; - HookDispatcher.Start() — called once from ErgoptiPlus.ahk in the startup
+; - HookDispatcher.Start() — called once from Ergoptia.ahk in the startup
 ;   section. Idempotent.
 ; - HookDispatcher.Stop() — releases the InputHook and all mouse Hotkeys.
 ;   Called by the script's OnExit handler if cleanup is needed.
@@ -540,7 +540,7 @@ class HookDispatcher {
 	; ==========================================
 
 	; Starts the unified InputHook and mouse Hotkeys.
-	; Must be called exactly once from ErgoptiPlus.ahk after all modules
+	; Must be called exactly once from Ergoptia.ahk after all modules
 	; have registered their subscribers. Idempotent — a second call is a no-op.
 	static Start() {
 		if HookDispatcher._started {
@@ -562,7 +562,7 @@ class HookDispatcher {
 			; safe-hotkey-wrapper pattern used for the mouse hotkeys below. Contested
 			; low-level hook creation (RDP, another AHK/accessibility tool,
 			; transient OS resource exhaustion) can throw here; the bare call from
-			; ErgoptiPlus.ahk would otherwise only be caught by the global error
+			; Ergoptia.ahk would otherwise only be caught by the global error
 			; handler, leaving every hook-dependent feature (remap, hotstrings,
 			; keystats, CapsWord cancel, gestures, LLM dismiss-on-click) silently
 			; dead for the rest of the session with no dispatcher-specific signal.
@@ -671,7 +671,7 @@ class HookDispatcher {
 
 	; Releases the InputHook and disables all mouse Hotkeys.
 	; Safe to call when not started. Registered as the process OnExit handler from
-	; ErgoptiPlus.ahk so the InputHook is released explicitly on a plain ExitApp,
+	; Ergoptia.ahk so the InputHook is released explicitly on a plain ExitApp,
 	; not just when Reload() tears the process down.
 	static Stop() {
 		; A failed or interrupted Start can own an InputHook before it publishes

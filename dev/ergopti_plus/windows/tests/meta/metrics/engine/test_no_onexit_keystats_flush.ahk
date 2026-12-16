@@ -17,7 +17,7 @@
 ; The fix defines Ergopti_OnShutdown(reason, code) (which calls the idempotent
 ; KL_Stop that flushes + ingests + saves) and registers it via OnExit(...). This
 ; test encodes the ROOT CAUSE — the missing OnExit wiring — so removing either the
-; handler or its registration fails CI. It is meta-static because ErgoptiPlus.ahk
+; handler or its registration fails CI. It is meta-static because Ergoptia.ahk
 ; registers every hotkey at load and cannot be #Included by the headless runner.
 ; ==============================================================================
 
@@ -52,7 +52,7 @@ _OEKF_ReadSource(RelPath) {
 _OEKF_ShutdownHandlerExists() {
 	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("Ergopti_OnShutdown")
-	Assert(Seg != "", "Ergopti_OnShutdown(reason, code) must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "Ergopti_OnShutdown(reason, code) must exist in Ergoptia.ahk")
 	Assert(InStr(Seg, "KL_Stop()") > 0,
 		"Ergopti_OnShutdown must call KL_Stop() to flush the RAM-buffered keystats metrics before the process tears down on Reload/exit")
 }
@@ -61,6 +61,6 @@ Test("ErgoptiPlus: Ergopti_OnShutdown flushes keystats via KL_Stop (no-onexit-ke
 _OEKF_OnExitRegistered() {
 	Src := _DriverSourceConcat()
 	Assert(InStr(Src, "OnExit(Ergopti_OnShutdown, -1)") > 0,
-		"ErgoptiPlus.ahk must register OnExit(Ergopti_OnShutdown) — Reload/ExitApp run ONLY OnExit callbacks, so this is the single seam that flushes buffered metrics; removing it silently loses typing data on every restart")
+		"Ergoptia.ahk must register OnExit(Ergopti_OnShutdown) — Reload/ExitApp run ONLY OnExit callbacks, so this is the single seam that flushes buffered metrics; removing it silently loses typing data on every restart")
 }
 Test("ErgoptiPlus: OnExit(Ergopti_OnShutdown) is registered (no-onexit-keystats-flush)", _OEKF_OnExitRegistered)

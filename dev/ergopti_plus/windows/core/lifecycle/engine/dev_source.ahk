@@ -4,7 +4,7 @@
 ; MODULE: Developer Source Mode (Windows)
 ; DESCRIPTION:
 ; Answers whether this process is a developer run of a repository clone
-; (tools/dev/run-windows-dev.ps1, or ErgoptiPlus.ahk double-clicked in a
+; (tools/dev/run-windows-dev.ps1, or Ergoptia.ahk double-clicked in a
 ; clone), and, in that run only, reloads the driver when a saved .ahk of the
 ; clone settles, as the macOS developer app reloads on a saved .lua.
 ;
@@ -18,7 +18,7 @@
 ; 3. Double-click: without the variable, a source run derives the root from
 ;    its own folder and accepts it only when that root is a Git checkout of this
 ;    repository (.git and the shared identifiers), so a double-clicked
-;    ErgoptiPlus.ahk in a clone is the same developer run; a source tree outside
+;    Ergoptia.ahk in a clone is the same developer run; a source tree outside
 ;    a clone stays a plain source run.
 ; 4. Poll, not ReadDirectoryChangesW: a one-second timer compares the modified
 ;    time and size of every driver .ahk. It runs only in a developer run and

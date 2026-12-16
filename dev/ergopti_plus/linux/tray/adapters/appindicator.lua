@@ -853,7 +853,7 @@ end
 --- Replaces the icon.
 --- @param icon_name string
 --- @param description string|nil The icon's accessible description, what a
----   screen reader says for the item (« Ergopti+ (paused) »); "" when absent.
+---   screen reader says for the item (« Ergoptia (paused) »); "" when absent.
 --- @return boolean
 function M.set_icon(icon_name, description)
 	local lib = bind()

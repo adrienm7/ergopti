@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local with_delivery = require("tests.support.typing_delivery_fixture")
-local EmptyStore = require("tests.support.ui.metrics.typing.empty_store")
+local EmptyStore = require("tests.support.metrics.ui.empty_store")
 
 helpers.describe("typing metrics cache reset", function()
 	helpers.it("(ui-windows-b-3) resets cached state and prevents old-query replay", function()

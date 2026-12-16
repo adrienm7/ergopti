@@ -33,7 +33,7 @@
 	"locales": {
 		"da": {
 			"original_hf_native_label": "HuggingFace-login",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace-login",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace-login",
 			"original_page_document_title": "HuggingFace-login",
 			"original_page_heading": "🔐 HuggingFace-login",
 			"original_input_label": "HuggingFace-token:",
@@ -41,7 +41,7 @@
 		},
 		"de": {
 			"original_hf_native_label": "HuggingFace-Anmeldung",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace-Anmeldung",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace-Anmeldung",
 			"original_page_document_title": "HuggingFace-Anmeldung",
 			"original_page_heading": "🔐 HuggingFace-Anmeldung",
 			"original_input_label": "HuggingFace-Token:",
@@ -49,7 +49,7 @@
 		},
 		"en": {
 			"original_hf_native_label": "HuggingFace Login",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace Login",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace Login",
 			"original_page_document_title": "HuggingFace Login",
 			"original_page_heading": "🔐 HuggingFace Login",
 			"original_input_label": "HuggingFace Token:",
@@ -57,7 +57,7 @@
 		},
 		"es": {
 			"original_hf_native_label": "Inicio de sesión en HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Inicio de sesión en HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Inicio de sesión en HuggingFace",
 			"original_page_document_title": "Inicio de sesión HuggingFace",
 			"original_page_heading": "🔐 Inicio de sesión HuggingFace",
 			"original_input_label": "Token HuggingFace:",
@@ -65,7 +65,7 @@
 		},
 		"fr": {
 			"original_hf_native_label": "Connexion HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Connexion HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Connexion HuggingFace",
 			"original_page_document_title": "Connexion HuggingFace",
 			"original_page_heading": "🔐 Connexion HuggingFace",
 			"original_input_label": "Token HuggingFace :",
@@ -73,7 +73,7 @@
 		},
 		"it": {
 			"original_hf_native_label": "Accesso HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Accesso HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Accesso HuggingFace",
 			"original_page_document_title": "Accesso HuggingFace",
 			"original_page_heading": "🔐 Accesso HuggingFace",
 			"original_input_label": "Token HuggingFace:",
@@ -81,7 +81,7 @@
 		},
 		"nl": {
 			"original_hf_native_label": "HuggingFace-aanmelding",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace-aanmelding",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace-aanmelding",
 			"original_page_document_title": "HuggingFace-aanmelding",
 			"original_page_heading": "🔐 HuggingFace-aanmelding",
 			"original_input_label": "HuggingFace-token:",
@@ -89,7 +89,7 @@
 		},
 		"no": {
 			"original_hf_native_label": "HuggingFace-pålogging",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace-pålogging",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace-pålogging",
 			"original_page_document_title": "HuggingFace-pålogging",
 			"original_page_heading": "🔐 HuggingFace-pålogging",
 			"original_input_label": "HuggingFace-token:",
@@ -97,7 +97,7 @@
 		},
 		"pl": {
 			"original_hf_native_label": "Logowanie HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Logowanie HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Logowanie HuggingFace",
 			"original_page_document_title": "Logowanie HuggingFace",
 			"original_page_heading": "🔐 Logowanie HuggingFace",
 			"original_input_label": "Token HuggingFace:",
@@ -105,7 +105,7 @@
 		},
 		"pt": {
 			"original_hf_native_label": "Login HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Login HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Login HuggingFace",
 			"original_page_document_title": "Login HuggingFace",
 			"original_page_heading": "🔐 Login HuggingFace",
 			"original_input_label": "Token HuggingFace:",
@@ -113,7 +113,7 @@
 		},
 		"sv": {
 			"original_hf_native_label": "HuggingFace-inloggning",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace-inloggning",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace-inloggning",
 			"original_page_document_title": "HuggingFace-inloggning",
 			"original_page_heading": "🔐 HuggingFace-inloggning",
 			"original_input_label": "HuggingFace-token:",
@@ -121,7 +121,7 @@
 		},
 		"tr": {
 			"original_hf_native_label": "HuggingFace Girişi",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace Girişi",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace Girişi",
 			"original_page_document_title": "HuggingFace Girişi",
 			"original_page_heading": "🔐 HuggingFace Girişi",
 			"original_input_label": "HuggingFace Token'ı:",
@@ -129,7 +129,7 @@
 		},
 		"cs": {
 			"original_hf_native_label": "Přihlášení HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Přihlášení HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Přihlášení HuggingFace",
 			"original_page_document_title": "Přihlášení HuggingFace",
 			"original_page_heading": "🔐 Přihlášení HuggingFace",
 			"original_input_label": "Token HuggingFace:",
@@ -137,7 +137,7 @@
 		},
 		"ru": {
 			"original_hf_native_label": "Вход в HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Вход в HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Вход в HuggingFace",
 			"original_page_document_title": "Вход в HuggingFace",
 			"original_page_heading": "🔐 Вход в HuggingFace",
 			"original_input_label": "Токен HuggingFace:",
@@ -145,7 +145,7 @@
 		},
 		"uk": {
 			"original_hf_native_label": "Вхід у HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — Вхід у HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — Вхід у HuggingFace",
 			"original_page_document_title": "Вхід у HuggingFace",
 			"original_page_heading": "🔐 Вхід у HuggingFace",
 			"original_input_label": "Токен HuggingFace:",
@@ -153,7 +153,7 @@
 		},
 		"he": {
 			"original_hf_native_label": "התחברות ל-HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — התחברות ל-HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — התחברות ל-HuggingFace",
 			"original_page_document_title": "התחברות ל-HuggingFace",
 			"original_page_heading": "🔐 התחברות ל-HuggingFace",
 			"original_input_label": "אסימון HuggingFace:",
@@ -161,7 +161,7 @@
 		},
 		"ar": {
 			"original_hf_native_label": "تسجيل الدخول إلى HuggingFace",
-			"original_native_caption_source_projection": "ErgoptiPlus — تسجيل الدخول إلى HuggingFace",
+			"original_native_caption_source_projection": "Ergoptia — تسجيل الدخول إلى HuggingFace",
 			"original_page_document_title": "تسجيل الدخول إلى HuggingFace",
 			"original_page_heading": "🔐 تسجيل الدخول إلى HuggingFace",
 			"original_input_label": "رمز HuggingFace:",
@@ -169,7 +169,7 @@
 		},
 		"hi": {
 			"original_hf_native_label": "HuggingFace लॉगिन",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace लॉगिन",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace लॉगिन",
 			"original_page_document_title": "HuggingFace लॉगिन",
 			"original_page_heading": "🔐 HuggingFace लॉगिन",
 			"original_input_label": "HuggingFace टोकन:",
@@ -177,7 +177,7 @@
 		},
 		"zh": {
 			"original_hf_native_label": "HuggingFace 登录",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace 登录",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace 登录",
 			"original_page_document_title": "HuggingFace 登录",
 			"original_page_heading": "🔐 HuggingFace 登录",
 			"original_input_label": "HuggingFace 令牌：",
@@ -185,7 +185,7 @@
 		},
 		"ja": {
 			"original_hf_native_label": "HuggingFaceログイン",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFaceログイン",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFaceログイン",
 			"original_page_document_title": "HuggingFaceログイン",
 			"original_page_heading": "🔐 HuggingFaceログイン",
 			"original_input_label": "HuggingFaceトークン:",
@@ -193,7 +193,7 @@
 		},
 		"ko": {
 			"original_hf_native_label": "HuggingFace 로그인",
-			"original_native_caption_source_projection": "ErgoptiPlus — HuggingFace 로그인",
+			"original_native_caption_source_projection": "Ergoptia — HuggingFace 로그인",
 			"original_page_document_title": "HuggingFace 로그인",
 			"original_page_heading": "🔐 HuggingFace 로그인",
 			"original_input_label": "HuggingFace 토큰:",

@@ -25,7 +25,7 @@ helpers.describe("guardian approval is announced, not buried in a menu", functio
 			helpers.assert_eq(#calls.notices, 1, "the first approval observation must notify the user")
 			local notice = calls.notices[1]
 			helpers.assert_eq(notice.kind, "warning")
-			helpers.assert_true(type(notice.message) == "string" and notice.message:find("ErgoptiPlus", 1, true),
+			helpers.assert_true(type(notice.message) == "string" and notice.message:find("Ergoptia", 1, true),
 				"the notice names the product, never the engine: " .. tostring(notice.message))
 			helpers.assert_nil(notice.message:lower():find("karabiner", 1, true))
 			helpers.assert_type(notice.on_click, "function")

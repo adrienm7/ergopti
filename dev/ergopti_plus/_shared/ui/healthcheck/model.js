@@ -874,7 +874,7 @@
 		var shown = snapshot.detailed ? snapshot : withoutOptIn(snapshot, schema);
 		var info = reportInfo(shown);
 		var lines = [
-			'# ErgoptiPlus — ' + t('menu.debug.healthcheck'),
+			'# Ergoptia — ' + t('menu.debug.healthcheck'),
 			'',
 			'| | |',
 			'| --- | --- |',

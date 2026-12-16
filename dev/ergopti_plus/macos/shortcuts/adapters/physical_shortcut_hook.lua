@@ -150,11 +150,18 @@ function M.new(model)
 		local fence_events = called and fence and fence.events or nil
 		if called and fence and fence.consume_original == true then return true, fence_events end
 		if not called or provenance ~= nil or status ~= Provenance.STATUS_FOREIGN or current == nil then return false, fence_events end
-		local allowed, receipt = admitted(current, epoch)
-		if not allowed then return false, fence_events end
 		local readable, code, flags = pcall(function() return event:getKeyCode(), event:getFlags() end)
 		if not readable or not live(current, epoch) or type(code) ~= "number" or code % 1 ~= 0
 			or type(flags) ~= "table" or flags.fn then return false, fence_events end
+		-- Only a key at an assigned position pays for the admission receipt; every
+		-- other keystroke passes through untouched.
+		local assigned = false
+		for _, native in pairs(native_entries) do
+			if native == code then assigned = true; break end
+		end
+		if not assigned then return false, fence_events end
+		local allowed, receipt = admitted(current, epoch)
+		if not allowed or not live(current, epoch) then return false, fence_events end
 		for _, name in ipairs({ "ctrl", "alt", "shift", "cmd" }) do
 			if flags[name] ~= nil and type(flags[name]) ~= "boolean" then return false, fence_events end
 		end

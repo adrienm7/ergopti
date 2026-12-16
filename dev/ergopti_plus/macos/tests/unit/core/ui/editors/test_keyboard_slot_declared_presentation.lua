@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local corpus = assert(Json.decode(assert(helpers.read_fixture("keyboard_slot_selection_original_presentation.json"))))
+local corpus = assert(Json.decode(assert(helpers.read_fixture("layouts/keyboard_slot_selection_original_presentation.json"))))
 
 local function fixture(callback, cleanup_failures)
 	cleanup_failures = cleanup_failures or {}
@@ -523,7 +523,7 @@ helpers.describe("explicit native window-title contexts", function()
 end)
 
 
-local contextual_original = assert(Json.decode(assert(helpers.read_fixture("contextual_picker_original_prefixes.json"))))
+local contextual_original = assert(Json.decode(assert(helpers.read_fixture("core/contextual_picker_original_prefixes.json"))))
 helpers.describe("declared keyboard action contextual title receiving", function()
 	for code, expected in pairs(contextual_original.locales) do
 		for _, suffix in ipairs(contextual_original.suffix_cases) do
@@ -533,7 +533,7 @@ helpers.describe("declared keyboard action contextual title receiving", function
 					helpers.assert_true(open({ presentation_id = "keyboard_slot_action", presentation_suffix = suffix,
 						items = {}, current = "none" }))
 					helpers.assert_eq(state.creates, 1)
-					helpers.assert_eq(state.views[1].captions[1], "ErgoptiPlus — " .. expected.mac_prefix .. suffix)
+					helpers.assert_eq(state.views[1].captions[1], "Ergoptia — " .. expected.mac_prefix .. suffix)
 					ready()
 					local payload = state.payloads[#state.payloads]
 					helpers.assert_eq(payload.title, expected.mac_prefix .. suffix)

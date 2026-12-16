@@ -50,7 +50,7 @@ package.loaded["core.fs.adapters.file_system"] = {
 
 -- Sub-module stubs so log_manager never tries to open real files.
 local _appended_entries = {}
-package.loaded["metrics.engine.journal.rotation"] = {
+package.loaded["metrics.engine.journal.rotation"] = require("tests.support.keystats.journal_batch_stub").complete({
 	init           = function() end,
 	-- Mirrors the real module: log_manager asks the flag, never an accessor's existence
 	is_initialized = function() return true end,
@@ -63,7 +63,7 @@ package.loaded["metrics.engine.journal.rotation"] = {
 	get_date       = function() return os.date("%Y-%m-%d") end,
 	set_offset     = function() end,
 	rollover       = function() end,
-}
+})
 
 package.loaded["metrics.engine.journal.sqlite_writer"] = {
 	init              = function() end,

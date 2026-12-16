@@ -11,14 +11,14 @@
 --- WHAT IS STILL MISSING:
 --- No trace from a physical touchpad is in the tree yet: that needs a Linux
 --- machine (HARDWARE.md, "Record a touchpad trace"). The kernel round trip
---- (tests/hardware/run_gesture_roundtrip.lua) replays its own capture through
+--- (tests/hardware/gestures/run_roundtrip.lua) replays its own capture through
 --- this reader, so the format is checked against what a kernel delivers.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
 local Decoder = helpers.load_module("gestures.engine.mt_decoder")
-local Record = helpers.load_module("tests.support.touchpad_record")
+local Record = helpers.load_module("tests.support.gestures.touchpad_record")
 
 local EV_SYN, EV_KEY, EV_ABS = Decoder.EV_SYN, Decoder.EV_KEY, Decoder.EV_ABS
 local TOOL = { [1] = 0x145, [2] = 0x14d, [3] = 0x14e, [4] = 0x14f, [5] = 0x148 }

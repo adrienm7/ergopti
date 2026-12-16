@@ -134,6 +134,23 @@ helpers.describe("component_status: a problem stays visible", function()
 		end
 	end)
 
+	helpers.it("(hotstrings-degraded-no-dot) a degraded problem draws no dot, a broken one stays red", function()
+		-- Maintainer, 2026-12-14: hotstrings that still expand without the
+		-- password-field check must not read as broken.
+		local Status = helpers.load_module("core.ui.engine.component_status")
+		local I18n = require("core.i18n.engine.i18n")
+		Status.report({ code = "text_automation_no_accessible_window", title = "t", body = "b", degraded = true }, {})
+		Status.report({ code = "text_automation_no_detector", title = "t", body = "b", degraded = false }, {})
+		local rows = problem_rows(Status)
+		helpers.assert_eq(#rows, 3)
+		helpers.assert_eq(rows[1].label, I18n.get("startup.linux_text_unchecked_label"),
+			"the degraded row is its label alone: " .. tostring(rows[1].label))
+		helpers.assert_eq(rows[2].label, "🔴 " .. I18n.get("startup.linux_text_closed_label"),
+			"the withheld row keeps the red dot: " .. tostring(rows[2].label))
+		helpers.assert_true(not pcall(Status.report, { code = "x_bad", title = "t", body = "b", degraded = "yes" }),
+			"degraded is a boolean")
+	end)
+
 	helpers.it("leaves the tray once a recoverable problem recovers", function()
 		local Status = helpers.load_module("core.ui.engine.component_status")
 		local unresolved = true

@@ -6,8 +6,8 @@
 --- Pure Lua — no GTK/WebKit2GTK required.
 --- ==============================================================================
 
-package.loaded["tests.support.ui.editors.ui_bridge_handlers_fixture"] = nil
-local Fixture = require("tests.support.ui.editors.ui_bridge_handlers_fixture")
+package.loaded["tests.support.core.ui.bridge_handlers_fixture"] = nil
+local Fixture = require("tests.support.core.ui.bridge_handlers_fixture")
 
 -- The application folder under every XDG base, from the shared registry.
 local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
@@ -176,7 +176,7 @@ helpers.describe("ui.bridge_handlers", function()
 			helpers.assert_eq(result.data.defaultConfigDir, "/tmp/ergopti-default")
 			helpers.assert_eq(result.data.logsDir, "/tmp/ergopti-logs")
 			helpers.assert_eq(result.data.defaultLogsDir, "/tmp/ergopti-default-logs")
-			helpers.assert_eq(result.data.version, require("infra.version").VERSION)
+			helpers.assert_eq(result.data.version, require("updater.engine.version").VERSION)
 			helpers.assert_eq(result.data.strings["paths_editor.heading"],
 				"translated:paths_editor.heading")
 			helpers.assert_eq(captured.pushes[1].app, "paths_editor")

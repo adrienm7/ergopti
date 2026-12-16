@@ -11,7 +11,7 @@ _TestStartupShortcutOwnership(Alias := false) {
 	Directory := A_Temp . "\ergopti-startup-test-" . DllCall("GetCurrentProcessId") . "-" . A_TickCount
 	DirCreate(Directory)
 	Target := Directory . (Alias ? "\.\" : "\") . "application.exe"
-	Link := Directory . "\ErgoptiPlus.lnk"
+	Link := Directory . "\Ergoptia.lnk"
 	FileAppend("fixture", Target)
 	try {
 		AssertFalse(StartupShortcutOwned(Link, Target))
@@ -90,7 +90,7 @@ _TestStartupSourceCommand(Scenario) {
 		Script := ScriptDirectory . "\owned-script.ahk"
 		OtherScript := ScriptDirectory . "\Other.ahk"
 		Interpreter := InterpreterDirectory . "\AutoHotkey64.exe"
-		Link := Directory . "\ErgoptiPlus.lnk"
+		Link := Directory . "\Ergoptia.lnk"
 		FileAppend("inert script fixture", Script)
 		FileAppend("inert other fixture", OtherScript)
 		FileAppend("inert interpreter fixture", Interpreter)
@@ -188,7 +188,8 @@ _TestStartupRequireCommandCall(Body, Pattern, Expected, Message) {
 _TestStartupCommandBinding(Body, Name) {
 	Assert(Body != "", Name . " must be defined")
 	Code := _DriverMaskNonCode(&Body)
-	Pattern := "i)\bCommand\s*:=\s*StartAtLoginCurrentCommand\s*\(\s*\)"
+	Pattern := "i)\bCommand\s*:=\s*StartupLaunchCommand\s*\(\s*Updater_IsLocalSource\s*\(\s*\)"
+		. "\s*,\s*A_ScriptFullPath\s*,\s*A_AhkPath\s*\)"
 	Position := RegExMatch(Code, Pattern, &Binding)
 	Assert(Position > 0, Name . " must resolve the complete runtime launch command")
 	Assert(!RegExMatch(Code, Pattern, , Position + Binding.Len), Name . " has one command resolution")
@@ -234,15 +235,6 @@ _TestStartupRuntimeBinding() {
 	_TestStartupCommandBinding(Getter, "StartAtLoginEnabled")
 	_TestStartupCommandBinding(Available, "StartAtLoginCommandAvailable")
 	_TestStartupCommandBinding(Toggle, "StartAtLoginToggle")
-	; The one command owner: a source run's script through its interpreter, a
-	; compiled run's exe as the AI-off selection names it (ai/off_variant.ahk).
-	OwnerBody := _DriverFuncBody("StartAtLoginCurrentCommand")
-	Assert(OwnerBody != "", "the startup command owner must exist")
-	Owner := _DriverMaskNonCode(&OwnerBody)
-	Assert(RegExMatch(Owner, "i)StartupLaunchCommand\s*\(\s*Updater_IsLocalSource\s*\(\s*\)\s*,\s*A_ScriptFullPath\s*,\s*A_AhkPath\s*\)"),
-		"a source run's command is its script through the interpreter")
-	Assert(RegExMatch(Owner, "i)StartupLaunchCommand\s*\(\s*false\s*,\s*AiOffVariant_LaunchExe\s*\(\s*\)"),
-		"a compiled run's command is the exe the selection names")
 	EntryBody := _DriverFuncBody("ToggleStartAtLogin")
 	Entry := _DriverMaskNonCode(&EntryBody)
 	Assert(RegExMatch(Entry, "i)\breturn\s+StartAtLoginToggle\s*\(\s*\)")
@@ -272,9 +264,9 @@ _TestStartupManualFolder(Scenario) {
 		FileAppend("inert foreign application", Foreign)
 		FileAppend("retained non-link content", Directory . "\unrelated.txt")
 		Command := StartupLaunchCommand(true, Script, Interpreter)
-		Manual := Directory . "\ErgoptiPlus.ahk.lnk"
+		Manual := Directory . "\Ergoptia.ahk.lnk"
 		Second := Directory . "\Other manual name.lnk"
-		Canonical := Directory . "\ErgoptiPlus.lnk"
+		Canonical := Directory . "\Ergoptia.lnk"
 		ForeignLink := Directory . "\Foreign application.lnk"
 		FileCreateShortcut(Foreign, ForeignLink, Directory, "--foreign")
 		Values := Map()
@@ -286,7 +278,7 @@ _TestStartupManualFolder(Scenario) {
 			FileAppend("another script with the same basename", OtherDirectory . "\owned-script.ahk")
 			FileCreateShortcut(Command["target"], Manual, OtherDirectory, "owned-script.ahk")
 			SetWorkingDir(ScriptDirectory)
-			Values["ErgoptiPlus.ahk.lnk"] := "020000000000000000000000"
+			Values["Ergoptia.ahk.lnk"] := "020000000000000000000000"
 			AssertEqual(0, StartupOwnedShortcuts(Directory, Command).Length,
 				"relative arguments cannot acquire the running script's command identity")
 			AssertFalse(StartupFolderEnabled(Directory, Command, ApprovalFn),
@@ -305,7 +297,7 @@ _TestStartupManualFolder(Scenario) {
 			AssertFalse(StartupFolderEnabled(Directory, Command, ApprovalFn))
 			AssertEqual(0, Seen.Length, "foreign interpreter commands have no approval authority")
 			AssertTrue(SetStartupFolder(true, Directory, Command))
-			Values["ErgoptiPlus.lnk"] := "020000000000000000000000"
+			Values["Ergoptia.lnk"] := "020000000000000000000000"
 			AssertTrue(StartupFolderEnabled(Directory, Command, ApprovalFn))
 			AssertEqual(1, StartupOwnedShortcuts(Directory, Command).Length)
 			AssertTrue(SetStartupFolder(false, Directory, Command))
@@ -331,9 +323,9 @@ _TestStartupManualFolder(Scenario) {
 		if Scenario == "create" {
 			AssertFalse(StartupFolderEnabled(Directory, Command, ApprovalFn))
 			AssertTrue(SetStartupFolder(true, Directory, Command))
-			Values["ErgoptiPlus.lnk"] := ""
+			Values["Ergoptia.lnk"] := ""
 			AssertTrue(StartupFolderEnabled(Directory, Command, ApprovalFn))
-			AssertEqual("ErgoptiPlus.lnk", Seen[1])
+			AssertEqual("Ergoptia.lnk", Seen[1])
 			AssertTrue(SetStartupFolder(false, Directory, Command))
 			AssertFalse(FileExist(Canonical))
 			AssertTrue(FileExist(ForeignLink) != "")
@@ -354,12 +346,12 @@ _TestStartupManualFolder(Scenario) {
 			FileGetShortcut(Manual, , &EmptyDirectory)
 			AssertEqual("", EmptyDirectory, "blank manual working directory is the actual fixture")
 		}
-		Values["ErgoptiPlus.ahk.lnk"] := Scenario == "disabled" ? "030000000000000000000000" : ""
+		Values["Ergoptia.ahk.lnk"] := Scenario == "disabled" ? "030000000000000000000000" : ""
 		if Scenario == "duplicates" || Scenario == "mixed-approval" {
 			FileCreateShortcut(Command["target"], Second, Command["directory"], Command["arguments"])
 			Values["Other manual name.lnk"] := "030000000000000000000000"
 			if Scenario == "mixed-approval"
-				Values["ErgoptiPlus.ahk.lnk"] := "020000000000000000000000"
+				Values["Ergoptia.ahk.lnk"] := "020000000000000000000000"
 		}
 		if Scenario == "foreign-canonical"
 			FileCreateShortcut(Foreign, Canonical, Directory, "--foreign")
@@ -431,7 +423,7 @@ _TestStartupBindingRefused(Action) {
 _TestStartupBindingControls() {
 	Body := _DriverFuncBody("StartAtLoginEnabled")
 	Assert(Body != "", "actual getter is required for mutation controls")
-	Binding := "Command := StartAtLoginCurrentCommand()"
+	Binding := "Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)"
 	Assert(InStr(Body, Binding, true), "actual getter binding is the mutation subject")
 	_TestStartupCommandBinding(Body, "StartAtLoginEnabled")
 	_TestStartupBindingRefused(_TestStartupCommandBinding.Bind(StrReplace(Body, Binding, ""), "StartAtLoginEnabled"))
@@ -527,7 +519,7 @@ _TestStartupIsolatedProfile() {
 		Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
 		Owned := StartupOwnedShortcuts(Private, Command)
 		AssertEqual(1, Owned.Length, "its shortcut is in the private folder")
-		AssertEqual("ErgoptiPlus.lnk", Owned[1]["name"], "under the canonical name")
+		AssertEqual("Ergoptia.lnk", Owned[1]["name"], "under the canonical name")
 		AssertEqual(RealBefore, _TestStartupFolderReceipt(A_Startup), "the user's Startup folder is untouched")
 
 		AssertTrue(StartAtLoginToggle(Rebuild, Notice), "an isolated toggle turns login startup off")

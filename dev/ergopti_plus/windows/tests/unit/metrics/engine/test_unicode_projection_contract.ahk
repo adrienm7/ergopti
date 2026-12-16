@@ -52,7 +52,7 @@ _KLRUnicode_StorageContract(Fixture, Spec) {
 	}
 }
 
-_KLRUnicode_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics_unicode_projection.json", "UTF-8"))
+_KLRUnicode_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics\metrics_unicode_projection.json", "UTF-8"))
 AssertEqual(5, _KLRUnicode_Fixture["cases"].Length, "the native Unicode contract has five histories")
 for _KLRUnicode_Spec in _KLRUnicode_Fixture["cases"]
 	Test("Keystats: Unicode projection " . _KLRUnicode_Spec["id"] . " (unicode-storage-contract)",

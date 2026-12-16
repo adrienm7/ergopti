@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local M = {}
+-- The product name notify-send carries as its application name.
+local APP = require("core.text.engine.identifiers").app.display_name
 
 
 
@@ -103,14 +105,14 @@ function M.run(assert_eq, driver, compose, expected, bypass)
 			assert_eq(application.send("Bare label", options), false)
 		else
 			assert_eq(generic.send("Literal body", { title = "Literal title", level = "warning" }), true)
-			assert_eq(commands[#commands], "notify-send --app-name=Ergopti+ --urgency=normal --expire-time=5000 -- '⚠ Literal title' 'Literal body'")
+			assert_eq(commands[#commands], "notify-send --app-name=" .. APP .. " --urgency=normal --expire-time=5000 -- '⚠ Literal title' 'Literal body'")
 			assert_eq(generic.send("Literal body"), true)
-			assert_eq(commands[#commands], "notify-send --app-name=Ergopti+ --urgency=low --expire-time=5000 -- 'Ergopti+' 'Literal body'")
+			assert_eq(commands[#commands], "notify-send --app-name=" .. APP .. " --urgency=low --expire-time=5000 -- '" .. APP .. "' 'Literal body'")
 			assert_eq(application.send("Native body"), true)
-			assert_eq(commands[#commands], "notify-send --app-name=Ergopti+ --urgency=low --expire-time=5000 -- '" .. expected.default .. "' 'Native body'")
+			assert_eq(commands[#commands], "notify-send --app-name=" .. APP .. " --urgency=low --expire-time=5000 -- '" .. expected.default .. "' 'Native body'")
 			local options = { title = "Bare label", level = "warning", onClick = function() end }
 			assert_eq(application.send("Native body", options), true)
-			assert_eq(commands[#commands], "notify-send --app-name=Ergopti+ --urgency=normal --expire-time=5000 -- '" .. expected.decorated .. "' 'Native body'")
+			assert_eq(commands[#commands], "notify-send --app-name=" .. APP .. " --urgency=normal --expire-time=5000 -- '" .. expected.decorated .. "' 'Native body'")
 			assert_eq(options.title, "Bare label")
 			assert_eq(options.level, "warning")
 			native_mode = "refuse"

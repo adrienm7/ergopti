@@ -76,7 +76,7 @@ _OllamaNativeEnable_Body(Status, Counter, CancelDuringDebt, State) {
 	try {
 		DirCreate(Directory)
 		SplitPath(A_LineFile, , &TestDirectory)
-		PeerScript := TestDirectory . "\..\..\..\fixtures\ollama_stream_http_peer.ahk"
+		PeerScript := TestDirectory . "\..\..\..\fixtures\ai\ollama_stream_http_peer.ahk"
 		AssertTrue(FileExist(PeerScript), "the genuine loopback service source must exist")
 		Command := _SR_BuildDirectCommandLine(A_AhkPath,
 			["/ErrorStdOut", PeerScript, ReadyPath, TranscriptPath, String(Status), "ping"])

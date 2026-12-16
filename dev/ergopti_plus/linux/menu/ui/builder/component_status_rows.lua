@@ -8,7 +8,9 @@
 --- none when nothing is wrong. Each row is menu.toml's
 --- linux_component_problems command for that problem's code, drawn by the
 --- shared renderer with the llm entry's unreachable health dot, and its click
---- shows the problem's title and explanation in the tray's status window.
+--- shows the problem's title and explanation in the tray's status window. A
+--- degraded problem (the feature still works, with less) draws no dot: a red
+--- dot reads as « this is broken » (maintainer, 2026-12-14).
 --- ==============================================================================
 
 local M = {}
@@ -80,7 +82,9 @@ function M.build(deps)
 					Logger.error(LOG, "Status window for '%s' could not open; the explanation is in the log.", problem.code)
 				end
 			end,
-		}, { ["linux_component_health_dot"] = function() return dot or "" end }) or nil
+		}, { ["linux_component_health_dot"] = function() return problem.degraded and "" or dot or "" end }) or nil
+		-- The suffix layout joins an empty dot with a space: drop it
+		if row and type(row.label) == "string" then row.label = row.label:gsub("^%s+", "") end
 		if row then
 			rows[#rows + 1] = row
 		else

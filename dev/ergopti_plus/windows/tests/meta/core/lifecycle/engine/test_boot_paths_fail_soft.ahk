@@ -205,7 +205,7 @@ _BPF_PathsTomlSemanticDirectory(Shape, Key) {
 			case "unicode-escape": Source := Key . ' = "' . StrReplace(Forward, "é", "\u00e9") . '"`n'
 			case "escaped-backslashes": Source := Key . " = " . TOML_RenderString(Desired) . "`n"
 			case "literal-string":
-				Template := FileRead(A_ScriptDir . "\fixtures\paths_literal_string.toml.template", "UTF-8")
+				Template := FileRead(A_ScriptDir . "\fixtures\settings\paths_literal_string.toml.template", "UTF-8")
 				Source := StrReplace(StrReplace(Template, "__key__", Key), "__path__", Forward)
 			case "quoted-key": Source := '"' . Key . '" = "' . Forward . '"`n'
 			default: throw ValueError("Unknown bootstrap TOML shape")
@@ -242,7 +242,7 @@ _BPF_PathsTomlEarlyOwner(Mode) {
 		Source .= "[unterminated`n"
 	try {
 		FileAppend(Source, Locator, "UTF-8-RAW")
-		Fixture := A_ScriptDir . "\fixtures\paths_toml_early_owner.ahk"
+		Fixture := A_ScriptDir . "\fixtures\settings\paths_toml_early_owner.ahk"
 		AssertTrue(FileExist(Fixture) != "", "the actual early-owner child must exist")
 		Command := '"' . A_AhkPath . '" /ErrorStdOut "' . Fixture . '" "' . Locator . '" "' . Receipt . '"'
 		ExitCode := RunWait(Command, A_ScriptDir, "Hide")

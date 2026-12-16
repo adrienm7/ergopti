@@ -144,7 +144,7 @@ _WTIH_WorkerShowsNoTrayIcon() {
 	_WTIH_ControlProbeSeesAnOrdinaryIcon()
 
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Entry := WindowsDir . "\ErgoptiPlus.ahk"
+	Entry := WindowsDir . "\Ergoptia.ahk"
 	Assert(FileExist(Entry), "the driver entry point must exist beside the tests folder")
 
 	ReadyFrom := 0
@@ -210,7 +210,7 @@ Test("boot: a detached worker re-running the entry shows no tray icon (worker-tr
 _WTIH_ShortWorkerNeverShowsDriverIdentity() {
 	_WTIH_ControlProbeSeesAnOrdinaryIcon()
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Entry := WindowsDir . "\ErgoptiPlus.ahk"
+	Entry := WindowsDir . "\Ergoptia.ahk"
 	Pid := 0, Probe := 0, Failure := 0
 	IconSightings := 0
 	RaisedPriority := false

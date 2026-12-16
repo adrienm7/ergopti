@@ -597,9 +597,23 @@ final class LoggerRecordSink {
 			return Self.datedLogExpired(fileDay: Self.calendarDate(fileDate), now: now, retentionDays: retentionDays)
 		}
 		// The retired topical sub-files hold only copies of daily-log lines and
-		// nothing writes them any more; purgeOldLogs still unlinks only a regular,
-		// owned, single-link file directly in the folder.
-		return kRetiredTopicalLogNames.contains(name)
+		// nothing writes them any more, nor the daily logs of an earlier app name;
+		// purgeOldLogs still unlinks only a regular, owned, single-link file
+		// directly in the folder.
+		return kRetiredTopicalLogNames.contains(name) || Self.isRetiredDatedLog(name)
+	}
+
+	/// Whether `name` is a daily log of an earlier app name (kRetiredLogPrefixes),
+	/// which the purge deletes whatever its date.
+	/// - Parameter name: The basename.
+	/// - Returns: True for <retired prefix>YYYY-MM-DD<extension>.
+	static func isRetiredDatedLog(_ name: String) -> Bool {
+		kRetiredLogPrefixes.contains { prefix in
+			guard name.hasPrefix(prefix), name.hasSuffix(kLogFileExtension) else { return false }
+			let dateText = name.dropFirst(prefix.count).dropLast(kLogFileExtension.count)
+			return dateText.count == 10 && dateText.split(separator: "-").map(\.count) == [4, 2, 2]
+				&& dateText.allSatisfy { $0 == "-" || ($0.isASCII && $0.isNumber) }
+		}
 	}
 
 	/// Whether a dated archive of `fileDay` (YYYY-MM-DD) is past retention on the

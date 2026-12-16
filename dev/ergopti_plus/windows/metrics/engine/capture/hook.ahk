@@ -42,7 +42,7 @@
 ;    on its own 5 s cadence.
 ;
 ; LIFECYCLE:
-; - KL_Hook_Start() is called from ErgoptiPlus.ahk right after
+; - KL_Hook_Start() is called from Ergoptia.ahk right after
 ;   KL_Init() when the keystats feature is on.
 ; - KL_Hook_Stop() releases the hook + cancels the flush timer.
 ;   Called by KL_Stop() and by the explicit metrics OFF toggle.

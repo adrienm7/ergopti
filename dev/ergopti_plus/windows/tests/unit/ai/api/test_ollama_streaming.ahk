@@ -638,7 +638,7 @@ _OllamaStream_NativeExitStatus(ExitCode, Queryable := true) {
 	try {
 		DirCreate(Directory)
 		SplitPath(A_LineFile, , &TestDirectory)
-		FixtureScript := TestDirectory . "\..\..\..\fixtures\ollama_stream_exit_child.ahk"
+		FixtureScript := TestDirectory . "\..\..\..\fixtures\ai\ollama_stream_exit_child.ahk"
 		AssertTrue(FileExist(FixtureScript), "the standalone native child source must exist")
 		FileCopy(FixtureScript, Script)
 		Output := Directory . "\response.jsonl"
@@ -823,7 +823,7 @@ _OllamaStream_HttpStatus(Status, ExpectedSuccess, BodyKind) {
 	try {
 		DirCreate(Directory)
 		SplitPath(A_LineFile, , &TestDirectory)
-		Peer := TestDirectory . "\..\..\..\fixtures\ollama_stream_http_peer.ahk"
+		Peer := TestDirectory . "\..\..\..\fixtures\ai\ollama_stream_http_peer.ahk"
 		AssertTrue(FileExist(Peer), "the actual loopback peer fixture must exist")
 		Command := _SR_BuildDirectCommandLine(A_AhkPath,
 			["/ErrorStdOut", Peer, PortPath, RecordPath, String(Status), BodyKind])

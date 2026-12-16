@@ -7,7 +7,7 @@
 ; consequential bug in AUDIT_AHK_2026-07-01.md): core/process/adapters/shell_runner.ahk had
 ; NO dedicated tests despite shipping a fat-arrow multi-statement body that
 ; aborted the ENTIRE driver's boot (AHK v2 tokenises the whole compilation unit
-; before running anything, and ErgoptiPlus.ahk #Includes this adapter).
+; before running anything, and Ergoptia.ahk #Includes this adapter).
 ;
 ; Six distinct sub-bugs were bundled in that one fix; each gets its own
 ; assertion here so none of them can silently regress:

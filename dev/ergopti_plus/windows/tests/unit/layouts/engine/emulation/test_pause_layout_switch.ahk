@@ -67,7 +67,7 @@ _PLS_Startup() {
 		_PLS_WithSettings(true, "0000040C", "A000040C", () => (
 			AssertThrows(() => PauseLayoutSwitch_ApplyStartup("paused", Select), "a start state is a boolean")))
 	} finally PauseLayoutSwitchState.event_applied := Saved
-	Entry := FSReadUtf8Exact(A_ScriptDir . "\..\ErgoptiPlus.ahk")
+	Entry := FSReadUtf8Exact(A_ScriptDir . "\..\Ergoptia.ahk")
 	Ready := InStr(Entry, '`n_DriverBootPhase := "ready"`n')
 	Start := InStr(Entry, "PauseLayoutSwitch_ApplyStartup(A_IsSuspended ? 1 : 0)")
 	Assert(Ready > 0 && Start > Ready, "the boot applies the start layout once ready")

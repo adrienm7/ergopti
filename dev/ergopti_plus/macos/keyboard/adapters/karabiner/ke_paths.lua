@@ -77,6 +77,7 @@ M.RUNTIME_OWNED = "owned"
 local OWNED_FOLDER = AppDirs.owned_runtime.macos_folder_name
 local OWNED_RUNTIME_DIR = "/Library/Application Support/" .. OWNED_FOLDER .. "/Runtime"
 local OWNED_CONFIG_HOME = "~/Library/Application Support/" .. OWNED_FOLDER
+local OWNED_CONFIG_DIR = OWNED_CONFIG_HOME .. "/" .. AppDirs.owned_runtime.macos_user_config_folder
 local SUPPORT_HOME = "~/" .. AppDirs.macos.support_relative
 
 --- Everything the owned runtime puts on disk. The runtime directory and the
@@ -95,13 +96,13 @@ M.OWNED = {
 	CORE_LABEL = Identifiers.service_labels.macos_core,
 	VIRTUAL_HID_LABEL = Identifiers.service_labels.macos_virtual_hid,
 	CONFIG_HOME = OWNED_CONFIG_HOME,
-	CONFIG_FILE = OWNED_CONFIG_HOME .. "/karabiner/karabiner.json",
+	CONFIG_FILE = OWNED_CONFIG_DIR .. "/karabiner.json",
 	-- The downloaded, verified runtime artifact, one folder per pinned version
 	-- (keyboard/adapters/runtime/artifact_fetch.lua). Never /Applications.
 	ARTIFACT_HOME = SUPPORT_HOME .. "/RemapRuntime",
 	-- Written when Ergopti closed the user's own Karabiner, cleared once it was
 	-- given back (keyboard/adapters/runtime/activation.lua).
-	CLOSED_OTHER_MARKER = OWNED_CONFIG_HOME .. "/karabiner/closed-other-karabiner",
+	CLOSED_OTHER_MARKER = OWNED_CONFIG_DIR .. "/closed-other-karabiner",
 }
 
 --- The System Settings pane where macOS asks to allow a driver extension

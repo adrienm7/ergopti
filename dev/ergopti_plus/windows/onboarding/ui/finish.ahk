@@ -107,7 +107,7 @@ _Onboarding_CommitUpdates(Locale, Rows) {
 ; reload so ErgoptiPlus boots with a fully-configured environment.
 ; Persist the chosen config dir to paths.toml. Same format produced by
 ; the FilePathsEditor dialog (infra/onboarding-independent helper in
-; ErgoptiPlus.ahk) so a wizard pass and a later edit-via-tray produce
+; Ergoptia.ahk) so a wizard pass and a later edit-via-tray produce
 ; structurally identical files.
 ; The Tap-Holds page's checked keys are imported by the tap-hold writer into
 ; the tap_hold.toml beside the candidate config.toml, in the same transition,

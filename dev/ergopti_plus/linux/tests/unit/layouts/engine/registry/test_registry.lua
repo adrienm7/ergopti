@@ -19,7 +19,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 local REGISTRY_DIR = helpers.driver_root() .. "/../../layouts/registry/"
-local CHANNEL = require("modules.updater.manager").installed_channel()
+local CHANNEL = require("updater.engine.manager").installed_channel()
 local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/index.json"
 local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/static/layouts/registry/ergol/ergol.keylayout"
 local PYTHON_MESSAGE = "translated: layouts.linux_needs_python"
@@ -271,7 +271,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		-- Main loads the updater optionally; the daemon key scenarios run without
 		-- it, and the registry's raise once ended the daemon at the first layout.
 		local LayoutRegistry = helpers.load_module("layouts.engine.registry.registry")
-		local name = "modules.updater.manager"
+		local name = "updater.engine.manager"
 		local saved_loaded, saved_preload = package.loaded[name], package.preload[name]
 		package.loaded[name] = nil
 		package.preload[name] = function() error("controlled unavailable updater") end
@@ -1319,7 +1319,7 @@ helpers.describe("native installed-layout record publication", function()
 					environment[#environment + 1] = pair[1] .. "=" .. Shell.quote(folder .. "/" .. pair[2])
 				end
 				assert(Shell.run("mkdir -m 700 -- " .. table.concat(directories, " ")))
-				local fixture = helpers.driver_root() .. "/tests/fixtures/native_layout_registry_record.lua"
+				local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_layout_registry_record.lua"
 				helpers.assert_true(Shell.run(table.concat(environment, " ") .. " timeout --kill-after=2 10 "
 					.. Shell.quote(assert(arg[-1])) .. " " .. Shell.quote(fixture) .. " " .. Shell.quote(folder) .. " " .. Shell.quote(kind)),
 					"the actual public uninstall must retain other installed layouts across native failures")

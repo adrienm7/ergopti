@@ -4,7 +4,7 @@
 ; MODULE: Live Driver Checks
 ; DESCRIPTION:
 ; The commands the maintainer's Windows checks run against a real, isolated
-; ErgoptiPlus.ahk (see live_harness.ahk). Each acts on the live process, the
+; Ergoptia.ahk (see live_harness.ahk). Each acts on the live process, the
 ; way the maintainer would, and reports one line the orchestrator judges.
 ; ==============================================================================
 

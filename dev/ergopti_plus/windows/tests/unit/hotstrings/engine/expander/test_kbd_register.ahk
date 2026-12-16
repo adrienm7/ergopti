@@ -275,7 +275,7 @@ _KBR_CommandCase() {
 		"executable", "C:\AHK\AutoHotkey64.exe", "entry", "C:\E\ui\layout_manager\kbd_register.ahk"))
 	AssertEqual("C:\AHK\AutoHotkey64.exe", Source["executable"])
 	AssertEqual('/force C:\E\ui\layout_manager\kbd_register.ahk install "C:\Users\me\App Data\stage"', Source["arguments"])
-	Compiled := KbdRegister_Command(["uninstall", "kbdmine"], Map("compiled", true, "executable", "C:\E\ErgoptiPlus.exe",
+	Compiled := KbdRegister_Command(["uninstall", "kbdmine"], Map("compiled", true, "executable", "C:\E\Ergoptia.exe",
 		"entry", ""))
 	AssertEqual("/force --kbd-register uninstall kbdmine", Compiled["arguments"])
 	AssertTrue(KbdRegister_IsInvocation(["--kbd-register", "install", "x"]))

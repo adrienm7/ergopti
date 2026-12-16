@@ -8,10 +8,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local load_dashboard = require("tests.support.metrics_typing_fixture")
-local Scope = require("tests.support.metrics_typing_scope")
+local load_dashboard = require("tests.support.metrics.typing_fixture")
+local Scope = require("tests.support.metrics.typing_scope")
 local safe_read = require("tests.support.file_system_write_stub").read_with_status
-local EmptyStore = require("tests.support.ui.metrics.typing.empty_store")
+local EmptyStore = require("tests.support.metrics.ui.empty_store")
 
 local PAYLOAD = '{"manifest":{},"app_icons":{},"initial_data":null,"kc_layout":{}}'
 local VALID = "ERGOPTI_TYPING_METRICS_SNAPSHOT 3 1700000000 " .. #PAYLOAD .. "\n" .. PAYLOAD

@@ -19,7 +19,7 @@
 local helpers = require("tests.helpers")
 local Fakes = require("tests.fakes")
 local Json = require("core.text.engine.json")
-local ProfilesFixture = require("tests.support.llm_profiles_fixture")
+local ProfilesFixture = require("tests.support.ai.profiles_fixture")
 
 local ORIGIN = "http://127.0.0.1:11434"
 local CANDIDATE_OWNER = "ollama_prediction_candidate_"
@@ -86,7 +86,7 @@ local function scenario(stored, body)
 		["llm.trigger.min_request_interval_ms"] = 0,
 	}
 	for key, value in pairs(stored or {}) do preferences[key] = value end
-	package.loaded["ai.engine.preferences"] = require("tests.support.llm_preferences_fixture").new({ initial = preferences })
+	package.loaded["ai.engine.preferences"] = require("tests.support.ai.preferences_fixture").new({ initial = preferences })
 	local scheduler = Fakes.timer_scheduler()
 	local engine = require("ai.engine.prediction.engine")
 	engine.init({

@@ -110,7 +110,7 @@ class _TakeNoteNative {
 	;   classic Notepad window without tabs, or 0 while the tab is unknown.
 	static SelectedTab(Hwnd) {
 		; Without the optional vendored UIA library no tab can be read, which
-		; leaves the classic window-level binding (see ErgoptiPlus.ahk).
+		; leaves the classic window-level binding (see Ergoptia.ahk).
 		if !IsSet(UIA)
 			return ""
 		try Root := UIA.ElementFromHandle(Hwnd, , false)

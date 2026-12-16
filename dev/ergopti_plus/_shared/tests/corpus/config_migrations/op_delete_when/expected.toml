@@ -1,0 +1,13 @@
+# _shared/tests/corpus/config_migrations/op_delete_when/expected.toml
+
+[_meta]
+schema_version = 2
+
+[shortcuts.a_grave]
+letter = "v"
+
+[shortcuts.e_circ]
+letter = "x"
+
+[shortcuts.e_grave]
+letter = "z"
