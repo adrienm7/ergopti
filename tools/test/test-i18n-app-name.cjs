@@ -24,20 +24,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
-const products = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'manifest', 'products.json'), 'utf8')
-).products;
+const repoPaths = require('../lib/repo-paths.cjs');
+const LOCALES = repoPaths.abs('ergoptia.shared', 'core', 'i18n', 'data', 'locales');
+const products = require('../lib/products.cjs').manifest.products;
 const LAYOUT = products.layout.current.display;
 const APP = products.app.current.display;
 

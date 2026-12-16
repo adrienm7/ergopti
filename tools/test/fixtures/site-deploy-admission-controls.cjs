@@ -3,6 +3,7 @@
 /** Recording API controls for exact completed-CI admission; no hosted or native actors. */
 'use strict';
 const { API_PAGE_SIZE } = require('../../ci/github-api-page.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const assert = require('node:assert/strict');
 const subject = require('../../ci/site-deploy-admission.cjs');
@@ -687,11 +688,13 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		for (const target of ['main', 'dev']) {
 			const sourceRoot = path.join(temporary, target, 'source'),
 				siteDirectory = path.join(temporary, target, 'site');
-			fs.mkdirSync(path.join(sourceRoot, 'src/site/static'), { recursive: true });
+			fs.mkdirSync(path.dirname(path.join(sourceRoot, repoPaths.rel('site.cname'))), {
+				recursive: true
+			});
 			fs.mkdirSync(siteDirectory, { recursive: true });
 			fs.writeFileSync(path.join(sourceRoot, 'package-lock.json'), '{}\n');
 			const cname = Buffer.from('fixture.example\n');
-			fs.writeFileSync(path.join(sourceRoot, 'src/site/static/CNAME'), cname);
+			fs.writeFileSync(path.join(sourceRoot, repoPaths.rel('site.cname')), cname);
 			const admitted = await owner.admitProducer(
 				fixture(target).selection,
 				reader(fixture(target)).readApi
@@ -842,7 +845,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			assert.throws(() => owner.verifyDownloaded(admitted, files, ports), /foreign lock_sha256/);
 			controls++;
 			fs.writeFileSync(path.join(sourceRoot, 'package-lock.json'), '{}\n');
-			fs.writeFileSync(path.join(sourceRoot, 'src/site/static/CNAME'), 'foreign.example\n');
+			fs.writeFileSync(path.join(sourceRoot, repoPaths.rel('site.cname')), 'foreign.example\n');
 			assert.throws(() => owner.verifyDownloaded(admitted, files, ports), /CNAME/);
 			controls++;
 		}

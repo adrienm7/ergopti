@@ -17,6 +17,7 @@
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const products = require('../lib/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const FORMER_ENTRY = new RegExp(
 	`^windows/(?:${products.manifest.products.app.former.map((f) => f.file_stem).join('|')})\\.ahk$`
 );
@@ -113,7 +114,7 @@ function reset() {
 		'tools/lib/menu-source.cjs',
 		'tools/lib/paths.cjs',
 		// The tool escapes literals through the shared helper (text-escape).
-		'tools/lib/text-escape.cjs',
+		repoPaths.rel('tools.lib', 'text-escape.cjs'),
 		...MANIFEST_DEPENDENCIES,
 		'docs/design/structure-plan/move-map.tsv'
 	])

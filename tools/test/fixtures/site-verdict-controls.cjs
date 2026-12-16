@@ -12,6 +12,7 @@ const subject = require('../../ci/site-verdict.cjs');
 const admission = require('../../ci/site-deploy-admission.cjs');
 const { fixture, reader } = require('./site-deploy-admission-controls.cjs');
 const { siteLots } = require('../../dev/site-context.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 function digest(bytes) {
 	return crypto.createHash('sha256').update(bytes).digest('hex');
@@ -21,12 +22,14 @@ function setup(artifact, { event = 'push', source = 'a'.repeat(40) } = {}) {
 	const parent = fs.realpathSync(os.tmpdir());
 	const root = fs.mkdtempSync(path.join(parent, 'ergopti-site-verdict-'));
 	const files = { sourceRoot: path.join(root, 'source'), bundleRoot: path.join(root, 'proofs') };
-	fs.mkdirSync(path.join(files.sourceRoot, 'src/site/static'), { recursive: true });
+	fs.mkdirSync(path.dirname(path.join(files.sourceRoot, repoPaths.rel('site.cname'))), {
+		recursive: true
+	});
 	fs.mkdirSync(files.bundleRoot);
 	const lock = Buffer.from('{"fixture":true}\n'),
 		cname = Buffer.from('fixture.invalid\n');
 	fs.writeFileSync(path.join(files.sourceRoot, 'package-lock.json'), lock);
-	fs.writeFileSync(path.join(files.sourceRoot, 'src/site/static/CNAME'), cname);
+	fs.writeFileSync(path.join(files.sourceRoot, repoPaths.rel('site.cname')), cname);
 	const env = {
 		GITHUB_ACTIONS: 'true',
 		GITHUB_REPOSITORY: admission.REPOSITORY,
