@@ -595,6 +595,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-source-read-ratchet.cjs"],
 			"repro": "node tools/test/test-ahk-source-read-ratchet.cjs"
+		},
+		{
+			"id": "js-python-tls-floor",
+			"ordinal": 790,
+			"name": "every Python TLS context refuses TLS 1.0 and 1.1 (CodeQL py/insecure-protocol)",
+			"cmd": "node",
+			"args": ["tools/test/test-python-tls-floor.cjs"],
+			"repro": "node tools/test/test-python-tls-floor.cjs"
 		}
 	]
 }

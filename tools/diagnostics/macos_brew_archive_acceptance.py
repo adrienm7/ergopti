@@ -1262,6 +1262,7 @@ class Assets:
                 """Never expose HTTP headers, environment or TLS key payloads."""
 
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(root / "tls.pem", root / "tls.key")
 
         class BoundedTLSServer(HTTPServer):

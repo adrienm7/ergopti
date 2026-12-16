@@ -1045,6 +1045,7 @@ class PerHopControls(unittest.TestCase):
             if actual.returncode != 0:
                 raise RuntimeError("Controlled native TLS certificate creation refused")
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
             context.load_cert_chain(cls.ca, cls.key)
             cls.tls.context = context  # Handshake happens only on a bounded accepted owner.
             cls.relay_a.tls_origin = cls.tls

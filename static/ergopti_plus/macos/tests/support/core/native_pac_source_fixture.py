@@ -124,6 +124,7 @@ class SourceFixture:
     def _listeners(self):
         owner = self
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(self.root / "server.pem", self.root / "server.key")
 
         class Server(http.server.ThreadingHTTPServer):

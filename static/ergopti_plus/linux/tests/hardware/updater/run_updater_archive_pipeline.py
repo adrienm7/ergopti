@@ -486,6 +486,7 @@ def main() -> int:
     try:
         server = Origin(("127.0.0.1", 0), Handler)
         server.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server.context.minimum_version = ssl.TLSVersion.TLSv1_2
         server.context.load_cert_chain(args.certificate, args.key)
         server.archive, server.digest, server.observed = (
             archive,

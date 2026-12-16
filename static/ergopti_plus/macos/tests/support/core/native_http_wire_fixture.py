@@ -477,6 +477,7 @@ class WireFixture:
             ]
         )
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.context.minimum_version = ssl.TLSVersion.TLSv1_2
         self.context.load_cert_chain(self.root / "server.pem", self.root / "server.key")
 
     def _track(self, connection, enabled):
