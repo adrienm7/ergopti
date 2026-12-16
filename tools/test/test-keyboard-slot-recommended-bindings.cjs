@@ -150,8 +150,12 @@ function validate(input) {
 		const source = stripComments(raw, '.lua');
 		const body =
 			(source.match(/^local function manifest_defaults\(\)([\s\S]*?)^end/m) || [])[1] || '';
+		// Linux reads the file in read_assignments since config_load owns the
+		// load and its retry; load_assignments only asks that owner.
+		const loaderName = platform === 'linux' ? 'read_assignments' : 'load_assignments';
 		const loader =
-			(source.match(/^local function load_assignments\([^)]*\)([\s\S]*?)^end/m) || [])[1] || '';
+			(source.match(new RegExp(`^local function ${loaderName}\\([^)]*\\)([\\s\\S]*?)^end`, 'm')) ||
+				[])[1] || '';
 		// Both owners publish one candidate map. macOS seeds it directly; Linux
 		// projects assignable non-neutral rows into it. A dead defaults helper or
 		// an unrelated loop elsewhere cannot satisfy the publication boundary.
