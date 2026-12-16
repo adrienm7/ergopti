@@ -367,7 +367,7 @@ const ownedLgi = container.slice(
 	container.indexOf('build_owned_lgi() {'),
 	container.indexOf('container_build() {')
 );
-assert.match(ownedLgi, /read-native-source-pin\.py lgi revision/, 'the lgi pin is the shared one');
+assert.match(ownedLgi, /native_pin lgi revision/, 'the lgi pin is the shared one');
 assert.match(ownedLgi, /rev-parse HEAD\)" = "\$commit"/, 'the checked-out lgi is the pinned one');
 assert.match(
 	ownedLgi,
@@ -381,6 +381,32 @@ assert.ok(
 assert.match(
 	JSON.parse(read('tools/build/native-source-pins.json')).lgi.revision,
 	/^[0-9a-f]{40}$/
+);
+// The release's lua-luv 1.36.0-0 keyed a directory handle by its address: a
+// closed handle collected after the next fs_opendir reused that address freed
+// the live directory twice (glibc abort at boot, CI run 47882699395). The
+// private runtime carries the pinned luv 1.44.2 instead, and the stager refuses
+// any luv that still aborts on that reuse.
+assert.ok(
+	containerBuildBody.includes('\tbuild_owned_luaposix\n\tbuild_owned_luv\n\tbuild_owned_lgi\n'),
+	'the build compiles the pinned luv after luaposix, which resets LUA_CPATH'
+);
+const ownedLuv = container.slice(
+	container.indexOf('build_owned_luv() {'),
+	container.indexOf('build_owned_lgi() {')
+);
+assert.match(ownedLuv, /native_pin luv revision/, 'the luv pin is the shared one');
+assert.match(ownedLuv, /rev-parse HEAD\)" = "\$commit"/, 'the checked-out luv is the pinned one');
+assert.match(ownedLuv, /-DWITH_LUA_ENGINE=LuaJIT/, 'luv is built for the LuaJIT ABI');
+assert.match(ownedLuv, /export LUA_CPATH="\$prefix\/lib\/lua\/5\.1\/\?\.so;\$LUA_CPATH"/);
+assert.ok(
+	!/apt_install[^\n]*(\\\n[^\n]*)*\blua-luv\b/.test(containerBuildBody),
+	"the release's lua-luv 1.36.0-0 is never staged"
+);
+assert.match(stager, /run\(\[luajit, "-e", LUV_DIRECTORY_REUSE_PROBE\]\)/, 'the stager probes luv');
+assert.match(
+	stager,
+	/uv\.fs_closedir\(first\)[\s\S]*collectgarbage\(\)[\s\S]*uv\.fs_closedir\(second\)/
 );
 assert.match(
 	stager,

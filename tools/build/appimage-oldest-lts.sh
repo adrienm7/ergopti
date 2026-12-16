@@ -76,6 +76,40 @@ print(source["url"]); print(source["commit"])' static/ergopti_plus/_shared/core/
 	export LUA_CPATH="$prefix/lib/lua/5.1/?.so;;"
 }
 
+# Reads one field of a native source pin (repository or revision).
+native_pin() {
+	python3 tools/build/read-native-source-pin.py "$1" "$2"
+}
+
+# Builds luv from the commit the native source pins name (luv 1.44.2), the binding the distro test lanes already build, against this
+# release's libuv, into a private prefix ahead of LuaJIT's search paths. This
+# release's lua-luv 1.36.0-0 keys a directory handle by its address: closing it
+# frees the address, the next fs_opendir often gets the same one, and when the
+# closed handle is collected later its finaliser closes the live directory,
+# whose own closedir then frees it again. That was the intermittent glibc
+# "free(): double free detected in tcache 2" at boot (CI run 47882699395);
+# luv 1.44.2 keeps the state on the handle itself.
+build_owned_luv() {
+	local prefix="/opt/ergopti-luv" work url commit include_dir
+	url="$(native_pin luv repository)"
+	commit="$(native_pin luv revision)"
+	work="$(mktemp -d)"
+	git -c advice.detachedHead=false clone -q "$url" "$work/luv"
+	git -C "$work/luv" -c advice.detachedHead=false checkout -q "$commit"
+	[ "$(git -C "$work/luv" rev-parse HEAD)" = "$commit" ] || { echo "luv pin not checked out" >&2; exit 1; }
+	git -C "$work/luv" submodule update --init --depth=1 -- deps/lua-compat-5.3
+	include_dir="$(pkg-config --variable=includedir luajit)"
+	test -f "$include_dir/lua.h"
+	cmake -S "$work/luv" -B "$work/luv-build" \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+		-DWITH_LUA_ENGINE=LuaJIT -DLUA_BUILD_TYPE=System \
+		-DLUAJIT_INCLUDE_DIR="$include_dir" -DWITH_SHARED_LIBUV=ON \
+		-DBUILD_MODULE=ON -DBUILD_STATIC_LIBS=OFF -DBUILD_SHARED_LIBS=OFF
+	cmake --build "$work/luv-build" --parallel 2
+	install -D -m 0644 "$work/luv-build/luv.so" "$prefix/lib/lua/5.1/luv.so"
+	export LUA_CPATH="$prefix/lib/lua/5.1/?.so;$LUA_CPATH"
+}
+
 # Builds lgi, the GObject Introspection binding every window is drawn through,
 # from the commit tools/build/native-source-pins.json pins, for LuaJIT's Lua 5.1
 # ABI, into a private prefix the stager finds through LuaJIT's search paths.
@@ -86,8 +120,8 @@ print(source["url"]); print(source["commit"])' static/ergopti_plus/_shared/core/
 # so the binding is built from the upstream commit instead.
 build_owned_lgi() {
 	local prefix="/opt/ergopti-lgi" work url commit
-	url="$(python3 tools/build/read-native-source-pin.py lgi repository)"
-	commit="$(python3 tools/build/read-native-source-pin.py lgi revision)"
+	url="$(native_pin lgi repository)"
+	commit="$(native_pin lgi revision)"
 	work="$(mktemp -d)"
 	git -c advice.detachedHead=false clone -q "$url" "$work/lgi"
 	git -C "$work/lgi" -c advice.detachedHead=false checkout -q "$commit"
@@ -104,14 +138,16 @@ build_owned_lgi() {
 container_build() {
 	# The programs and Lua modules of the private runtime every package carries
 	# are this release's packages (stage-linux-network-runtime.py), except
-	# luaposix, built from its pin (build_owned_luaposix). glib-networking, dconf and the schemas are here only for
-	# the stager's admission: the image carries none of them.
+	# luaposix, luv and lgi, built from their pins (build_owned_*).
+	# glib-networking, dconf and the schemas are here only for the stager's
+	# admission: the image carries none of them.
 	apt_install bash ca-certificates curl binutils file gcc libc6-dev patchelf pkg-config python3 git \
-		luajit libluajit-5.1-dev lua-luv lua-filesystem sqlite3 openssl zstd \
+		luajit libluajit-5.1-dev cmake libuv1-dev lua-filesystem sqlite3 openssl zstd \
 		libssl-dev libglib2.0-dev libglib2.0-bin glib-networking \
 		dconf-gsettings-backend gsettings-desktop-schemas libayatana-appindicator3-1 \
 		make libgirepository1.0-dev libffi-dev gir1.2-glib-2.0 gir1.2-freedesktop
 	build_owned_luaposix
+	build_owned_luv
 	build_owned_lgi
 	# The runner's Node executable alone, mounted read-only: the release's own is
 	# too old for the build scripts, and Node itself ships nothing into the image.

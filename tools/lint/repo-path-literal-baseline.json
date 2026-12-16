@@ -3076,7 +3076,7 @@
 		},
 		"tools/build/appimage-oldest-lts.sh": {
 			"hop": 1,
-			"slash": 11
+			"slash": 10
 		},
 		"tools/build/automation_query_ci_publisher.py": {
 			"slash": 7

@@ -877,6 +877,26 @@ def lua_search(luajit, name, path):
     return found
 
 
+# A luv before 1.44.2 keys a directory handle by its address: a closed handle
+# collected once the next fs_opendir reused that address closes the live
+# directory, and its own closedir then frees it a second time (glibc aborts
+# with "double free detected in tcache 2"; CI run 47882699395). glibc's tcache
+# hands the freed uv_dir_t back to the next opendir, so such a luv aborts here.
+LUV_DIRECTORY_REUSE_PROBE = """
+local uv = require("luv")
+for _ = 1, 64 do
+    local first = assert(uv.fs_opendir("/", nil, 4))
+    assert(uv.fs_closedir(first))
+    local second = assert(uv.fs_opendir("/", nil, 4))
+    first = nil
+    collectgarbage()
+    collectgarbage()
+    assert(uv.fs_readdir(second))
+    assert(uv.fs_closedir(second))
+end
+"""
+
+
 def stage_lua_modules(luajit, prefix, owners):
     """Stage luv, lfs and luaposix as the build host's LuaJIT loads them.
 
@@ -885,6 +905,7 @@ def stage_lua_modules(luajit, prefix, owners):
     lazily, so a partial copy fails only on the first signal or stat.
     """
     run([luajit, "-e", 'local uv=require("luv"); assert(type(uv.spawn)=="function")'])
+    run([luajit, "-e", LUV_DIRECTORY_REUSE_PROBE])
     run([luajit, "-e", 'local l=require("lfs"); assert(type(l.attributes)=="function")'])
     run([luajit, "-e", 'local s=require("posix.sys.stat"); assert(type(s.stat)=="function")'])
     sources = []
