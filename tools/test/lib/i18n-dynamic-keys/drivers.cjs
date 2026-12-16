@@ -58,6 +58,8 @@ const MACOS_KEYBOARD_SHORTCUTS = ROOT + 'macos/shortcuts/engine/keyboard_shortcu
 const MACOS_STAR_SLOT = ROOT + 'macos/shortcuts/engine/star_slot.lua';
 const MACOS_TAP_KEYS = ROOT + 'macos/shortcuts/engine/tap_keys.lua';
 const MACOS_REMAP = ROOT + 'macos/keyboard/engine/runtime/config.lua';
+const MACOS_INSTALL_PROGRESS = ROOT + 'macos/keyboard/engine/runtime/install_progress.lua';
+const MACOS_INSTALL_PROGRESS_UI = ROOT + 'macos/keyboard/ui/runtime_install_progress.lua';
 const MACOS_REMAP_ACTIONS = ROOT + 'macos/keyboard/data/actions.json';
 
 const WIN_GESTURE_CONFIG = ROOT + 'windows/gestures/engine/config.ahk';
@@ -570,6 +572,13 @@ module.exports = [
 				'shortcuts.',
 				ctx.literal(LINUX_ACCENTED, 'M.IDS').map((id) => id.replace(/_/g, ''))
 			)
+	},
+	{
+		prefix: 'karabiner.install_progress.step.',
+		files: [MACOS_INSTALL_PROGRESS_UI],
+		source: 'the steps of keyboard/engine/runtime/install_progress.lua M.STEPS',
+		keys: () =>
+			ctx.keysOf('karabiner.install_progress.step.', ctx.literal(MACOS_INSTALL_PROGRESS, 'M.STEPS'))
 	},
 	{
 		prefix: 'tap_hold.hold.',
