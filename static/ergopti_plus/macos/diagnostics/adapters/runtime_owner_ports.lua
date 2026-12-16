@@ -146,7 +146,10 @@ function M.fetch_artifact(callback)
 		read = FileSystem.read,
 		write = function(path, content) return FileSystem.write(path, content) == true end,
 		expand = FileSystem.expand_path,
-		progress = reporter("artifact_fetch", true),
+		-- The first-start fetch runs by itself at launch: an offline Mac must
+		-- still start without a modal dialog (the boot contract the E2E boot
+		-- holds). The progress window and the Tap-Holds menu name the failure.
+		progress = reporter("artifact_fetch", false),
 	})
 	fetcher.ensure(manifest.runtime, callback)
 end

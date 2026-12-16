@@ -187,7 +187,10 @@ function M.finish(origin, outcome, reason, detail)
 		Logger.warn(LOG, "Remap engine install (%s) cancelled by the user at step %s.", origin, _session.step)
 		close(M.EVENT.CANCELLED)
 	elseif outcome == M.EVENT.FAILED then
-		Logger.error(LOG, "Remap engine install (%s) failed at step %s (%s): %s", origin, _session.step,
+		-- The part that failed logs its own failure at its own level (the owned
+		-- runtime reports an offline first-start fetch as unavailable, a warning);
+		-- an ERROR here turned an offline launch into a failed boot.
+		Logger.warn(LOG, "Remap engine install (%s) failed at step %s (%s): %s", origin, _session.step,
 			tostring(reason), tostring(detail))
 		close(M.EVENT.FAILED, { reason = reason, detail = detail })
 	else
