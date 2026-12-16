@@ -30,7 +30,8 @@
 ; ===========================================
 
 _RKVO_KeyExistsEnumeratesValues() {
-	Path := "HKCU\Software\ErgoptiPlus_Test_ValueOnly_" . A_TickCount . "_" . Random(1000, 999999)
+	; A disposable key no product owns, so no product name is typed.
+	Path := "HKCU\Software\RegKeyExistsTest_ValueOnly_" . A_TickCount . "_" . Random(1000, 999999)
 	AssertFalse(Reg_KeyExists(Path), "the fresh test key must not exist before it is created")
 	try {
 		RegWrite("kept", "REG_SZ", Path, "named_value")
