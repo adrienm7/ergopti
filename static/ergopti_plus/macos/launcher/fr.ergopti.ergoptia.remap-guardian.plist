@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>fr.ergopti.remap-guardian</string>
+	<string>fr.ergopti.ergoptia.remap-guardian</string>
 	<key>BundleProgram</key>
 	<string>Contents/MacOS/Ergoptia</string>
 	<key>ProgramArguments</key>

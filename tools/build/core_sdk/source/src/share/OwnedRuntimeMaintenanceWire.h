@@ -7,7 +7,7 @@
 /* The original Core receiver owns the actual endpoint and its console-user
  * socket permissions. Every accepted stream is separately authenticated from
  * its kernel audit token, live signed image and native process incarnation. */
-#define ERGOPTI_OWNED_MAINTENANCE_SOCKET "/Library/Application Support/Ergopti/.runtime-maintenance.sock"
+#define ERGOPTI_OWNED_MAINTENANCE_SOCKET "/Library/Application Support/Ergoptia/.runtime-maintenance.sock"
 #define ERGOPTI_OWNED_MAINTENANCE_WIRE_SIZE 64
 
 /* Exactly 64 bytes, with no native struct layout or host-endian integers:

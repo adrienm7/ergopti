@@ -196,7 +196,7 @@ class approval_hold final : public std::enable_shared_from_this<approval_hold> {
   bool anchor() {
     if (!enroll(open("/",O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC),0,"",true)) return false;
     size_t parent=0;
-    for (const char* name:{"Library","Application Support","Ergopti"}) {
+    for (const char* name:{"Library","Application Support","Ergoptia"}) {
       if (!enroll(openat(nodes_[parent].fd,name,O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC),parent,name,true)) return false;
       parent=nodes_.size()-1;
     }
@@ -306,8 +306,8 @@ class approval_hold final : public std::enable_shared_from_this<approval_hold> {
         || static_cast<uint32_t>(nodes_[runtime_].identity.st_dev)!=r.number[13]
         || nodes_[runtime_].identity.st_ino!=r.number[14] || !invocation(fresh.pid,helper_)) return false;
     std::vector<uint8_t> new_leaf;
-    const auto core=capture::live_leaf(getpid(),"fr.ergopti.remap.core",
-        "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
+    const auto core=capture::live_leaf(getpid(),"fr.ergopti.ergoptia.remap.core",
+        "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
     if (!core || *core!=old_->observed_leaf() || *core!=fresh.self.leaf || leaf_hash(*core)!=r.text[11]
         || !guest(fresh,new_leaf) || leaf_hash(new_leaf)!=r.text[12]
         || !executable(helper_,publisher::role::installer,new_leaf)
@@ -336,7 +336,7 @@ inline bool remote_confirmed_update_matches(const detail::observation& fresh) no
   bool admitted=false;
   try {
     if (getuid()!=0 || geteuid()!=0 || fresh.euid!=0 || fresh.self_euid!=0 || fresh.self_egid!=getegid()
-        || fresh.self.identifier!="fr.ergopti.remap.core" || fresh.peer.identifier!="fr.ergopti.ergoptia.runtime-installer"
+        || fresh.self.identifier!="fr.ergopti.ergoptia.remap.core" || fresh.peer.identifier!="fr.ergopti.ergoptia.runtime-installer"
         || audit_token_to_pid(fresh.token)!=fresh.pid || audit_token_to_euid(fresh.token)!=fresh.euid
         || audit_token_to_egid(fresh.token)!=fresh.egid) return false;
     held=update_detail::approval_hold::acquire(fresh);
@@ -457,7 +457,7 @@ class confirmed_update_admission final : public std::enable_shared_from_this<con
           || !admission_detail::same_observation(initial_,fresh) || !hold_->old_->custody_current() || !helper_current(false)) return false;
       const auto& record=*hold_->record_;const auto& old_leaf=hold_->old_->observed_leaf();
       proc_bsdinfo before{},after{};
-      const auto core=detail::capture::live_leaf(core_pid_,"fr.ergopti.remap.core",admission_detail::core_path);
+      const auto core=detail::capture::live_leaf(core_pid_,"fr.ergopti.ergoptia.remap.core",admission_detail::core_path);
       return core_pid_==record.number[8] && detail::capture::process(core_pid_,before)
           && detail::capture::same_birth(core_birth_,before) && before.pbi_uid==0
           && before.pbi_start_tvsec==record.number[9] && before.pbi_start_tvusec==record.number[10]

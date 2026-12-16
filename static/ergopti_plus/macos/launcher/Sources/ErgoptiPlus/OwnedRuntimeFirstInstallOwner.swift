@@ -7,7 +7,7 @@ import Security
 final class OwnedRuntimeFirstInstallOwner {
 	enum State { case held, filesPublished, refused, cleanupPending }
 	private static let identifier = Identifiers.SigningIds.runtimeInstaller
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/Ergopti", isDirectory: true)
+	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let lock = NSLock()
 	private let publisher: OwnedRuntimePublisherIdentity
 	private let principal: SecCode, leaf: Data, payloadURL: URL, helper: OwnedRuntimeInstallTree, source: OwnedRuntimeInstallTree
@@ -125,7 +125,7 @@ enum OwnedRuntimeInstallerEntry {
 		guard let owner = OwnedRuntimeFirstInstallOwner.acquire() else { return .refused }
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .cleanupPending
-		DispatchQueue(label: "fr.ergopti.runtime.first-install", qos: .userInitiated).async {
+		DispatchQueue(label: "fr.ergopti.ergoptia.runtime.first-install", qos: .userInitiated).async {
 			defer { done.signal() }
 			do {
 				try owner.publishFirstInstallation()

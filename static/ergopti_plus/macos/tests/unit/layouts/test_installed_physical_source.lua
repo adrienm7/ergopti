@@ -168,7 +168,7 @@ helpers.describe("installed source port: the closed task set", function()
 		local port, world = load_port()
 		for _, case in ipairs({
 			{ "/bin/sh", { "-c", "true" } },
-			{ "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", {} },
+			{ "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", {} },
 			{ LAUNCHER .. "x", { "--installed-physical-source" } },
 			{ LAUNCHER, {} },
 			{ LAUNCHER, { "--installed-physical-source", "extra" } },

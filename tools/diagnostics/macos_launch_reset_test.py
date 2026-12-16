@@ -105,7 +105,7 @@ class LaunchResetControls(unittest.TestCase):
             "", encoding="utf-8"
         )
         self.system.domains |= {"fr.ergopti.ergoptia.hammerspoon", "fr.ergopti.ergoptia"}
-        self.system.labels.add("fr.ergopti.remap-guardian")
+        self.system.labels.add("fr.ergopti.ergoptia.remap-guardian")
         self.system.pids[4242] = f"{self.application}/Contents/MacOS/Ergoptia --child"
 
     def test_snapshot_records_the_fresh_runner_once(self):
@@ -138,7 +138,7 @@ class LaunchResetControls(unittest.TestCase):
         self.assertTrue((self.home / ".config/gh").is_dir())
         self.assertEqual(self.system.pids, {})
         self.assertNotIn("fr.ergopti.ergoptia", self.system.domains)
-        self.assertNotIn("fr.ergopti.remap-guardian", self.system.labels)
+        self.assertNotIn("fr.ergopti.ergoptia.remap-guardian", self.system.labels)
         self.assertIn("defaults:fr.ergopti.ergoptia.hammerspoon", report["removed"])
         # A symbolic link is removed, never followed into its target.
         self.assertEqual(report["foreign_unowned"], [])

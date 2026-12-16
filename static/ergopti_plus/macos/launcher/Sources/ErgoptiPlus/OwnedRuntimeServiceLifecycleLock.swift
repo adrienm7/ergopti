@@ -16,7 +16,7 @@ final class OwnedRuntimeServiceLifecycleLock {
 	private static func retained(_ owner: OwnedRuntimeServiceLifecycleLock) -> OwnedRuntimeServiceLifecycleLock {
 		rootLock.lock(); active[ObjectIdentifier(owner)] = owner; rootLock.unlock(); return owner
 	}
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/Ergopti", isDirectory: true)
+	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private static let name = ".runtime-service-lifecycle-lock"
 	private let lock = NSLock()
 	private let parent: OwnedRuntimeInstallTree, parentDescriptor: Int32, descriptor: Int32

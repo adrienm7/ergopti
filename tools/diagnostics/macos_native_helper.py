@@ -25,7 +25,7 @@ def source_identity():
         for name in (
             "Package.swift",
             "Ergoptia.entitlements",
-            "fr.ergopti.remap-guardian.plist",
+            "fr.ergopti.ergoptia.remap-guardian.plist",
         )
     ]
     selected = subprocess.check_output(

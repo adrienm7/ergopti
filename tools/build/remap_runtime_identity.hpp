@@ -10,9 +10,9 @@ enum class role : std::uint8_t { unavailable, core, console, cli };
 
 [[nodiscard]] constexpr std::string_view identifier(role value) noexcept {
   switch (value) {
-    case role::core: return "fr.ergopti.remap.core";
-    case role::console: return "fr.ergopti.remap.console";
-    case role::cli: return "fr.ergopti.remap.cli";
+    case role::core: return "fr.ergopti.ergoptia.remap.core";
+    case role::console: return "fr.ergopti.ergoptia.remap.console";
+    case role::cli: return "fr.ergopti.ergoptia.remap.cli";
     default: return {};
   }
 }

@@ -27,9 +27,9 @@ enum OwnedRuntimePublisherSignature {
 		case launcher = "fr.ergopti.ergoptia"
 		case hammerspoon = "fr.ergopti.ergoptia.hammerspoon"
 		case installer = "fr.ergopti.ergoptia.runtime-installer"
-		case core = "fr.ergopti.remap.core"
-		case console = "fr.ergopti.remap.console"
-		case cli = "fr.ergopti.remap.cli"
+		case core = "fr.ergopti.ergoptia.remap.core"
+		case console = "fr.ergopti.ergoptia.remap.console"
+		case cli = "fr.ergopti.ergoptia.remap.cli"
 		case installedSource = "fr.ergopti.ergoptia.installed-physical-source"
 	}
 	static let strict = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode)
@@ -76,7 +76,7 @@ enum OwnedRuntimePublisherSignature {
 /// Only the actual executing fixed launcher or its explicitly administrator-staged helper can create this owner.
 /// Self-signed CMS is supported for owned code; the official Apple/pqrs dependency has a separate trust policy.
 final class OwnedRuntimePublisherIdentity {
-	private static let stageParent = URL(fileURLWithPath: "/Library/Application Support/Ergopti", isDirectory: true)
+	private static let stageParent = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let principal: SecCode, role: OwnedRuntimePublisherSignature.Role, tree: OwnedRuntimeInstallTree
 	private let executable: URL, descriptor: Int32, identity: stat, bundle: URL
 	private let creator = getpid(), originalUID: uid_t
@@ -163,7 +163,7 @@ final class OwnedRuntimePublisherIdentity {
 /// Installed publisher observation derives only from the fixed actual protected Core image and its original tree.
 /// It is not a process, shared namespace lease, capture owner, dependency approval or READY acknowledgement.
 final class OwnedRuntimeInstalledPublisher {
-	private static let runtime = URL(fileURLWithPath: "/Library/Application Support/Ergopti/Runtime", isDirectory: true)
+	private static let runtime = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
 	private static let coreRelative = "Ergoptia-Remap-Core.app"
 	private let tree: OwnedRuntimeInstallTree, code: SecStaticCode
 	let leaf: Data

@@ -22,6 +22,13 @@ final class FormerIdentityMigrationTests: XCTestCase {
 		XCTAssertNotEqual(Identifiers.MacosFormer.launcherBundleId, kErgoptiBundleId)
 	}
 
+	/// The installer helper derives the runtime's system folder from the bundle name; the launcher's generated folder
+	/// table must name the same folder, or the helper and the launcher would look in two places.
+	func testTheRuntimeSystemFolderIsTheApplicationName() {
+		XCTAssertEqual(kOwnedRuntimeSystemFolderName, kMacOSOwnedRuntimeSystemFolderName)
+		XCTAssertFalse(kMacOSFormerOwnedRuntimeSystemFolderNames.contains(kOwnedRuntimeSystemFolderName))
+	}
+
 	func testASparkleUpdatedFormerBundleIsRenamedBesideItself() {
 		let plan = FormerIdentityMigration.bundlePlan(bundlePath: former, bundleIdentifier: kErgoptiBundleId) { _ in false }
 		XCTAssertEqual(plan, .rename(from: former, to: renamed))

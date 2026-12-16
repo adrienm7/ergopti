@@ -313,11 +313,9 @@ const xdg = {
 	cacheFallback: requireSegments(xdgTable, 'cache_fallback', 'xdg.linux').join('/'),
 	runtimeBase: requireString(xdgTable, 'runtime_base', 'xdg.linux')
 };
-const ownedRuntimeFolder = requireString(
-	requireTable('owned_runtime.macos'),
-	'folder_name',
-	'owned_runtime.macos'
-);
+// The owned runtime's folders are the application's own name (maintainer
+// decisions of 2026-12-16), read from the products manifest.
+const ownedRuntimeFolder = require('../lib/products.cjs').name('app', 'file_stem');
 const ownedRuntimeUserConfigFolder = requireString(
 	requireTable('owned_runtime.macos'),
 	'user_config_folder',
@@ -326,6 +324,13 @@ const ownedRuntimeUserConfigFolder = requireString(
 const ownedRuntimeFormerFolder = requireString(
 	requireTable('owned_runtime.macos'),
 	'former_folder_name',
+	'owned_runtime.macos'
+);
+const ownedRuntimeSystemFolder = ownedRuntimeFolder;
+// The system trees of the runtimes before it: 1.1.x's, then the 16.3.0-ergopti.8 dev runtime's.
+const ownedRuntimeFormerSystemFolders = requireSegments(
+	requireTable('owned_runtime.macos'),
+	'former_system_folder_names',
 	'owned_runtime.macos'
 );
 
@@ -501,6 +506,7 @@ function emitLua() {
 		`\t\tmacos_folder_name = ${luaStr(ownedRuntimeFolder)},\n` +
 		`\t\tmacos_user_config_folder = ${luaStr(ownedRuntimeUserConfigFolder)},\n` +
 		`\t\tmacos_former_folder_name = ${luaStr(ownedRuntimeFormerFolder)},\n` +
+		`\t\tmacos_system_folder_name = ${luaStr(ownedRuntimeSystemFolder)},\n` +
 		'\t},\n' +
 		'\tmigration = {\n' +
 		`\t\tbackup_suffix = ${luaStr(migration.backupSuffix)},\n` +
@@ -794,14 +800,23 @@ function emitSwift() {
 		constant(
 			'kMacOSOwnedRuntimeFolderName',
 			ownedRuntimeFolder,
-			'Folder name the owned Karabiner runtime is compiled with.'
+			"Folder of the owned Karabiner runtime's per-user configuration home, the application's own name."
+		) +
+		'\n' +
+		constant(
+			'kMacOSOwnedRuntimeSystemFolderName',
+			ownedRuntimeSystemFolder,
+			"Root-owned system folder of the owned Karabiner runtime (/Library/Application Support/<name>), the application's own name."
 		) +
 		'\n' +
 		constant(
 			'kMacOSFormerOwnedRuntimeFolderName',
 			ownedRuntimeFormerFolder,
 			'Folder name the runtimes before 16.3.0-ergopti.8 were compiled with, retired by the first install.'
-		)
+		) +
+		'\n' +
+		`/// System folders of the runtimes before the application-named one, retired by the first install.\n` +
+		`let kMacOSFormerOwnedRuntimeSystemFolderNames = [${ownedRuntimeFormerSystemFolders.map(swiftStr).join(', ')}]\n`
 	);
 }
 

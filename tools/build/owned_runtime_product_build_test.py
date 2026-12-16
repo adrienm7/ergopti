@@ -264,7 +264,7 @@ class DaemonReportBuildControls(unittest.TestCase):
 
     def test_live_helper_enrolls_the_idle_core_service_and_default_does_not(self):
         # WP6 install half: before this, the live helper published files only
-        # and nothing wrote or started fr.ergopti.runtime.core.
+        # and nothing wrote or started fr.ergopti.ergoptia.runtime.core.
         expected = tuple(
             product.SWIFT + "OwnedRuntime" + name + ".swift"
             for name in (

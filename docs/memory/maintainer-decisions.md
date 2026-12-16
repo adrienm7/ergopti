@@ -4063,3 +4063,17 @@ Action: the Windows OS-layout chords come from `AccentedShortcutChordPrefixes()`
 `<^<!` so AltGr dead keys keep working); never list them by hand. The menu's
 first row is « Par défaut (disposition) », with the emulated letter when there
 is one.
+
+## The owned runtime is named after the application (2026-12-16)
+
+This supersedes « System folders are named Ergopti » (2026-12-14) for the owned runtime. The maintainer decided that the macOS owned Karabiner runtime belongs to the application, not to the brand: its
+root-owned system folder is `/Library/Application Support/Ergoptia/` (manifest/products.json `app.file_stem`, derived by
+`tools/codegen/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
+(`tools/build/remap_runtime_publish.py` reads the slug from the products manifest) and its identifiers sit in the
+application's namespace: `fr.ergopti.ergoptia.remap.{core,console,cli}`, `fr.ergopti.ergoptia.runtime.{core,vhid}` and
+`fr.ergopti.ergoptia.remap-guardian`. The reverse-DNS root stays `fr.ergopti` (the owned domain ergopti.fr) and the
+layout-owned ids (`fr.ergopti.Focus*`, `fr.ergopti.InputSource*`) do not move; the per-user configuration home is the
+application's folder too (`~/Library/Application Support/Ergoptia/karabiner`). Action: the first install's administrator
+shell retires every former runtime (the 1.1.x `com.ergoptiplus` jobs and `ErgoptiPlus` folder, the dev
+`fr.ergopti.runtime.*` jobs and `Ergopti` folder) so the user meets one administrator prompt and one grant session with
+the application rename; never spell the runtime's folder or version suffix by hand.

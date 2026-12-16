@@ -182,8 +182,8 @@ private:
       if (name.empty() || name == "." || name == "..") { result->release(); return nullptr; }
       components.push_back(std::move(name)); first = last + 1;
     }
-    components.insert(components.end(), {"Library", "Application Support", "Ergopti", "karabiner"});
-    result->root_ = home + "/Library/Application Support/Ergopti";
+    components.insert(components.end(), {"Library", "Application Support", "Ergoptia", "karabiner"});
+    result->root_ = home + "/Library/Application Support/Ergoptia";
     result->destination_ = result->root_ + "/karabiner/karabiner.json";
     result->nodes_.resize(components.size() + 1);
     for (std::size_t i = 0; i < components.size(); ++i) {

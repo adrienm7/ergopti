@@ -193,7 +193,7 @@ private:
   std::shared_ptr<native_socket> custody_;
 
   bool anchor_parent() {
-    constexpr std::array<const char*, 4> names{{"/", "Library", "Application Support", "Ergopti"}};
+    constexpr std::array<const char*, 4> names{{"/", "Library", "Application Support", "Ergoptia"}};
     for (std::size_t index = 0; index < names.size(); ++index) {
       parent_[index] = index == 0 ? ::open(names[index], O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
           : ::openat(parent_[index - 1], names[index], O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
@@ -206,7 +206,7 @@ private:
     return parent_current();
   }
   bool parent_current() const {
-    constexpr std::array<const char*, 4> names{{"/", "Library", "Application Support", "Ergopti"}};
+    constexpr std::array<const char*, 4> names{{"/", "Library", "Application Support", "Ergoptia"}};
     if (parent_count_ != names.size()) return false;
     for (std::size_t index = 0; index < names.size(); ++index) {
       struct stat held{}, named{};

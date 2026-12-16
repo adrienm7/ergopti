@@ -245,7 +245,9 @@ for (const owner of [pipeline.job('package-macos'), launcherJob]) {
 const plistLintLine =
 	launcherJob.split(/\r?\n/).find((line) => /\brun:\s*plutil\s+-lint\b/.test(line)) || '';
 check(
-	plistLintLine.includes('static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist'),
+	plistLintLine.includes(
+		'static/ergopti_plus/macos/launcher/fr.ergopti.ergoptia.remap-guardian.plist'
+	),
 	'the launcher cell must plutil-lint the exact bundled guardian LaunchAgent'
 );
 check(

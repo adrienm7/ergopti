@@ -27,8 +27,8 @@ enum UninstallFailure: Error {
 /// user's own approval in System Settings.
 enum OwnedRuntimeUninstall {
 	/// The root-owned folder that holds the Runtime and the helper's transaction ledgers.
-	static let ownedFolder = "/Library/Application Support/Ergopti"
-	static let runtimeDirectory = "/Library/Application Support/Ergopti/Runtime"
+	static let ownedFolder = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)"
+	static let runtimeDirectory = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime"
 	/// The ledgers a first install leaves when it stops half-way: the install journal
 	/// (OwnedRuntimeInstallJournal), which the next helper's exclusive create refuses to find, and the two plist
 	/// ledgers (OwnedRuntimeCorePlistCustody.Job.core and .virtualHID), which name the plists the stale step removes,
@@ -49,16 +49,17 @@ enum OwnedRuntimeUninstall {
 		(Identifiers.ServiceLabels.macosVirtualHid, "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosVirtualHid).plist"),
 	]
 
-	/// The root-owned folder of the runtimes before 16.3.0-ergopti.8 (the builds before the Ergoptia rename):
-	/// its Runtime and RemapRuntime trees, its ledgers and any abandoned `.runtime-installer-<UUID>` stage.
-	static let formerFolder = "/Library/Application Support/" + kMacOSFormerOwnedRuntimeFolderName
-	/// The jobs those runtimes registered, under their former labels. Both must go before the rebuilt runtime's
-	/// jobs start: the former Core still holds the keyboards, and two VirtualHIDDevice jobs would race for pqrs'
+	/// The root-owned folders of the runtimes before the application-named one: 1.1.x's (ErgoptiPlus) and the
+	/// 16.3.0-ergopti.8 dev runtime's (Ergopti), each with its Runtime and RemapRuntime trees, its ledgers and any
+	/// abandoned `.runtime-installer-<UUID>` stage.
+	static let formerFolders = kMacOSFormerOwnedRuntimeSystemFolderNames.map { "/Library/Application Support/" + $0 }
+	/// The jobs those runtimes registered, under their former labels. All must go before the rebuilt runtime's
+	/// jobs start: a former Core still holds the keyboards, and two VirtualHIDDevice jobs would race for pqrs'
 	/// daemon.
 	static let formerJobs: [(label: String, plist: String)] = [
-		(Identifiers.MacosFormer.coreLabel, "/Library/LaunchDaemons/\(Identifiers.MacosFormer.coreLabel).plist"),
-		(Identifiers.MacosFormer.virtualHidLabel, "/Library/LaunchDaemons/\(Identifiers.MacosFormer.virtualHidLabel).plist"),
-	]
+		Identifiers.MacosFormer.coreLabel, Identifiers.MacosFormer.virtualHidLabel,
+		Identifiers.MacosFormer.interimCoreLabel, Identifiers.MacosFormer.interimVirtualHidLabel,
+	].map { ($0, "/Library/LaunchDaemons/\($0).plist") }
 
 	/// True when any owned runtime file is present, however partly, the former runtime's included.
 	/// - Parameter exists: Path probe, injectable for tests.
@@ -69,7 +70,7 @@ enum OwnedRuntimeUninstall {
 	/// True when a runtime of the builds before the Ergoptia rename is still on disk.
 	/// - Parameter exists: Path probe, injectable for tests.
 	static func formerInstalled(exists: (String) -> Bool) -> Bool {
-		return exists(formerFolder) || formerJobs.contains(where: { exists($0.plist) })
+		return formerFolders.contains(where: exists) || formerJobs.contains(where: { exists($0.plist) })
 	}
 
 	/// Retires the runtime the builds before the Ergoptia rename installed (1.1.x to 1.2.0): each former job is
@@ -82,8 +83,10 @@ enum OwnedRuntimeUninstall {
 			steps.append("if /bin/launchctl print system/\(job.label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(job.label); fi")
 			steps.append("/bin/rm -f \(job.plist)")
 		}
-		steps.append("if [ -L '\(formerFolder)' ]; then exit 77; fi")
-		steps.append("/bin/rm -rf '\(formerFolder)'")
+		for folder in formerFolders {
+			steps.append("if [ -L '\(folder)' ]; then exit 77; fi")
+			steps.append("/bin/rm -rf '\(folder)'")
+		}
 		return steps.map { $0 + "; " }.joined()
 	}
 

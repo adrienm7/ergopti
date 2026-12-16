@@ -28,6 +28,9 @@ import stat
 import sys
 import tarfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import PRODUCTS as _PRODUCTS  # noqa: E402  (the generated products projection)
+
 # The version of the owned runtime artifact. It names the upstream release the
 # fork re-anchors on (16.3.0) and the Ergopti revision of that fork; bump the
 # last number whenever the signed products or the artifact shape change (.2:
@@ -38,9 +41,13 @@ import tarfile
 # rebuilt after the history purge, whose deleted .5 tag name cannot be reused;
 # .7: the « Réparer le service » role, the stale runtime retirement before an
 # install, `refused-<case>:<file>:<line>` trail notes and the ErgoptiPlus folder; .8: the Ergoptia rename,
-# fr.ergopti identifiers, Ergoptia-* products and the /Library/Application Support/Ergopti folder).
-RUNTIME_VERSION = "16.3.0-ergopti.8"
-FILE_PREFIX = "Ergoptia-Remap-Runtime-"
+# fr.ergopti identifiers, Ergoptia-* products and the Ergopti system folder). From .9 the
+# revision names the application the runtime belongs to (maintainer decision of 2026-12-16):
+# 16.3.0-<app slug>.N, with its identifiers under the application's namespace and its system
+# folder named after the application; the slug and file stem come from manifest/products.json.
+RUNTIME_REVISION = 9
+RUNTIME_VERSION = "16.3.0-" + _PRODUCTS["app.slug"] + "." + str(RUNTIME_REVISION)
+FILE_PREFIX = _PRODUCTS["app.file_stem"] + "-Remap-Runtime-"
 FILE_SUFFIX = ".tar.gz"
 RELEASE_TAG_PREFIX = "remap-runtime-v"
 # The GitHub owner and repository have one declaration, the updater defaults.

@@ -6,7 +6,7 @@ import Foundation
 import Security
 
 final class OwnedRuntimeBootstrapStageOwner {
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/Ergopti", isDirectory: true)
+	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let publication: OwnedRuntimeFirstInstallOwner
 	private let creator = getpid()
 	private let plan: OwnedRuntimeBootstrapStagePlan

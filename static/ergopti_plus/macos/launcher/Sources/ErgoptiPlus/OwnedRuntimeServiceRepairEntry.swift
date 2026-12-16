@@ -21,7 +21,7 @@ enum OwnedRuntimeServiceRepairEntry {
 	static func run() -> Result {
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .refused
-		DispatchQueue(label: "fr.ergopti.runtime.service-repair", qos: .userInitiated).async {
+		DispatchQueue(label: "fr.ergopti.ergoptia.runtime.service-repair", qos: .userInitiated).async {
 			defer { done.signal() }
 			var step = "core-provision-acquire"
 			guard let provision = OwnedRuntimeCoreProvisionOwner.acquire() else {

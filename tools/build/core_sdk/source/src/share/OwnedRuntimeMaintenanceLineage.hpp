@@ -73,7 +73,7 @@ class issuer_lineage final {
     if (!normal_main || *normal_main != *headless_path || !embedded_main || *embedded_main != *hs_path) return nullptr;
     // The unchanged original peer predicate owns the closed CLI route.
     // Join its actual native executable; do not invent a second bundle route.
-    const auto cli_leaf = native::live_leaf(original.pid, "fr.ergopti.remap.cli", cli_path->c_str());
+    const auto cli_leaf = native::live_leaf(original.pid, "fr.ergopti.ergoptia.remap.cli", cli_path->c_str());
     const auto headless_leaf = native::live_leaf(static_cast<pid_t>(headless.pbi_pid), "fr.ergopti.ergoptia", headless_path->c_str());
     const auto hs_leaf = native::live_leaf(static_cast<pid_t>(hs.pbi_pid), "fr.ergopti.ergoptia.hammerspoon", hs_path->c_str());
     const auto module_leaf = publisher::detail::path_leaf(module.c_str(), publisher::role::module);

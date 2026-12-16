@@ -27,9 +27,9 @@ inline const char* identifier(role value) {
     case role::launcher: return "fr.ergopti.ergoptia";
     case role::hammerspoon: return "fr.ergopti.ergoptia.hammerspoon";
     case role::module: return "fr.ergopti.ergoptia.installed-physical-source";
-    case role::core: return "fr.ergopti.remap.core";
-    case role::console: return "fr.ergopti.remap.console";
-    case role::cli: return "fr.ergopti.remap.cli";
+    case role::core: return "fr.ergopti.ergoptia.remap.core";
+    case role::console: return "fr.ergopti.ergoptia.remap.console";
+    case role::cli: return "fr.ergopti.ergoptia.remap.cli";
     case role::installer: return "fr.ergopti.ergoptia.runtime-installer";
   }
   return nullptr;
@@ -237,7 +237,7 @@ public:
   // Installed-image admission is distinct from a generic signature/tree observation.
   bool permits_installed_images() const noexcept {
     try {
-      if (!current() || nodes_.size() < 5 || nodes_[3].name != "Ergopti") return false;
+      if (!current() || nodes_.size() < 5 || nodes_[3].name != "Ergoptia") return false;
       const int parent = nodes_[3].fd;
       for (const char* name : {".runtime-install-journal", ".runtime-service-journal",
           ".runtime-bootstrap-journal", ".runtime-maintenance-journal"}) {
@@ -282,9 +282,9 @@ private:
     int refused_descriptor=-1;
   };
   owner() = default;
-  static constexpr const char* core = "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app";
-  static constexpr const char* console = "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Console.app";
-  static constexpr const char* cli = "/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli";
+  static constexpr const char* core = "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app";
+  static constexpr const char* console = "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Console.app";
+  static constexpr const char* cli = "/Library/Application Support/Ergoptia/Runtime/bin/ergoptia_remap_cli";
   bool tree_current() const {
     for (std::size_t i = 0; i < nodes_.size(); ++i) {
       const auto& node = nodes_[i];
@@ -351,7 +351,7 @@ private:
   bool anchor() {
     if (!enroll(open("/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC), 0, "", true)) return false;
     std::size_t parent = 0;
-    for (const char* name : {"Library", "Application Support", "Ergopti", "Runtime"}) {
+    for (const char* name : {"Library", "Application Support", "Ergoptia", "Runtime"}) {
       if (!enroll(openat(nodes_[parent].fd, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC), parent, name, true)) return false;
       parent = nodes_.size() - 1;
     }
