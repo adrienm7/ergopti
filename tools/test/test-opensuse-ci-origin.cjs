@@ -347,12 +347,6 @@ try {
 		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), destination);
 	}
-	// The copy reads the registry's manifest path from the source checkout's
-	// generated paths.env; the first-install copy does not carry it, so it
-	// stays out of the inputs whose bytes the copy must preserve.
-	const pathsEnv = require('../lib/repo-paths.cjs').rel('tools.lib', '_generated', 'paths.env');
-	fs.mkdirSync(path.dirname(path.join(sourceRoot, pathsEnv)), { recursive: true });
-	fs.copyFileSync(path.join(ROOT, pathsEnv), path.join(sourceRoot, pathsEnv));
 	fs.mkdirSync(home);
 	const copyScript = path.join(layout, 'copy.sh');
 	const guardScript = path.join(layout, 'guard.sh');
