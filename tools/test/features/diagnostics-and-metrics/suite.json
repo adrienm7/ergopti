@@ -212,6 +212,7 @@
 		},
 		{
 			"id": "js-0233",
+			"always": true,
 			"ordinal": 246,
 			"name": "logger scalars single-source (retention/ring/dedup/flush vs the timing registry) and closed reason/phase/tag/evidence-field enums",
 			"cmd": "node",

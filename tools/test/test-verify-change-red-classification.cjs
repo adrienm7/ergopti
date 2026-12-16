@@ -112,10 +112,10 @@ assert.equal(
 assert.match(cli.output, /hs: baseline-or-history/);
 cli = reportCli('lint:conventions:strict', false);
 assert.equal(cli.exitCode, 1, 'standalone report lint failure must propagate to the CLI exit');
-assert.deepEqual(cli.commands, ['format:check', 'lint:conventions:strict']);
+assert.deepEqual(cli.commands, ['format:check', 'lint:conventions:strict', 'test:js:always']);
 cli = reportCli('format:check', false);
 assert.equal(cli.exitCode, 1, 'an actual formatting refusal must fail scoped verification');
-assert.deepEqual(cli.commands, ['format:check', 'lint:conventions:strict']);
+assert.deepEqual(cli.commands, ['format:check', 'lint:conventions:strict', 'test:js:always']);
 console.log(
 	'verify-change report coverage: standalone, covering and unrelated failures classified correctly.'
 );
@@ -123,7 +123,7 @@ console.log(
 const ahkTest = 'static/ergopti_plus/windows/tests/unit/ai/menu/test_regressions.ahk';
 cli = reportCli('test:ahk-loop-capture', false, [ahkTest]);
 assert.equal(cli.exitCode, 1, 'a static loop-capture refusal must block an AHK-only change');
-assert.deepEqual(cli.commands, ['test:ahk-encoding', 'test:ahk-loop-capture']);
+assert.deepEqual(cli.commands, ['test:ahk-encoding', 'test:ahk-loop-capture', 'test:js:always']);
 assert.match(cli.output, /ahk-loop-capture CANDIDATE-REGRESSION/);
 cli = reportCli('test:js', false, [ahkTest, 'tools/test/probe.cjs']);
 assert.equal(cli.exitCode, 1, 'the covering JS refusal must still block a mixed AHK change');

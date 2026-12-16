@@ -244,6 +244,7 @@
 		},
 		{
 			"id": "js-0278",
+			"always": true,
 			"ordinal": 294,
 			"name": "manifest menu labels (no driver-namespaced description_key; untranslated-label ratchet)",
 			"cmd": "node",

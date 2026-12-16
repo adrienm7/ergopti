@@ -18,6 +18,10 @@
  *    so the baseline always states what is left to migrate.
  * 3. Pure check: `compare()` takes counts and a baseline, so each test's
  *    self-test runs the same comparison on planted literals.
+ * 4. Change scope: verify-change names the changed files in the file that
+ *    VERIFY_CHANGE_SCOPE points to (NUL-separated), and the check then counts
+ *    and compares those files only. A file outside the change cannot rise or
+ *    fall, so the scoped verdict equals the full one; CI never sets it.
  * ==============================================================================
  */
 
@@ -70,14 +74,38 @@ function globToRegExp(glob) {
  * @param {{exemptGlobs: string[], exemptFiles: string[]}} options Templates are expanded.
  * @returns {string[]} Repository-relative paths.
  */
-function scannedFiles({ exemptGlobs, exemptFiles }) {
+function scannedFiles({ exemptGlobs, exemptFiles }, scope = null) {
 	const globs = exemptGlobs.map((g) => globToRegExp(repoPaths.expand(g)));
 	const files = new Set([...BASELINES, ...exemptFiles.map((f) => repoPaths.expand(f))]);
-	return gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z'])
+	const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
+	return (scope ? tracked.filter((f) => scope.has(f)) : tracked)
 		.filter((f) => !files.has(f))
 		.filter((f) => !BINARY_EXTENSIONS.has(path.extname(f).toLowerCase()))
 		.filter((f) => !globs.some((re) => re.test(f)))
 		.sort();
+}
+
+/**
+ * Reads the change scope verify-change wrote, or null for a full scan.
+ * @returns {Set<string>|null} Changed repository-relative paths.
+ */
+function changeScope() {
+	const file = process.env.VERIFY_CHANGE_SCOPE;
+	if (!file) return null;
+	const text = fs.readFileSync(file, 'utf8');
+	if (!text.endsWith('\0')) throw new Error(`${file} is not a NUL-terminated path list`);
+	return new Set(text.slice(0, -1).split('\0'));
+}
+
+/**
+ * Restricts a baseline to the scoped files.
+ * @param {Record<string, Record<string, number>>} baseline Full baseline.
+ * @param {Set<string>|null} scope Changed paths, or null.
+ * @returns {Record<string, Record<string, number>>} The comparable baseline.
+ */
+function scopeBaseline(baseline, scope) {
+	if (!scope) return baseline;
+	return Object.fromEntries(Object.entries(baseline).filter(([file]) => scope.has(file)));
 }
 
 /**
@@ -199,7 +227,12 @@ function runCli(ratchet) {
 	// Every check also runs the self-test, so the gate cannot pass while blind.
 	ratchet.selfTest();
 	const baselineAbs = path.join(repoPaths.REPO_ROOT, ratchet.baselineRel);
-	const files = scannedFiles(ratchet);
+	// --init, --shrink, --report and --totals describe the whole tree.
+	const scope = ['--init', '--shrink', '--report', '--totals'].some((flag) => args.has(flag))
+		? null
+		: changeScope();
+	if (scope) console.log(`${ratchet.name}: scoped to the ${scope.size} changed file(s).`);
+	const files = scannedFiles(ratchet, scope);
 	const current = countAll(files, ratchet.count);
 	if (args.has('--init')) {
 		if (fs.existsSync(baselineAbs)) throw new Error(`${ratchet.baselineRel} exists; use --shrink.`);
@@ -207,7 +240,7 @@ function runCli(ratchet) {
 		console.log(`${ratchet.name}: wrote ${ratchet.baselineRel}`, totals(current));
 		return;
 	}
-	const baseline = JSON.parse(fs.readFileSync(baselineAbs, 'utf8')).files;
+	const baseline = scopeBaseline(JSON.parse(fs.readFileSync(baselineAbs, 'utf8')).files, scope);
 	if (args.has('--report')) {
 		console.log(JSON.stringify({ baseline: totals(baseline), current: totals(current) }, null, 2));
 		return;

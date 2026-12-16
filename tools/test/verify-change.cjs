@@ -35,6 +35,7 @@ const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs'
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
+const Features = require('./lib/change-features.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS_TESTS = path.join(REPO_ROOT, repoRel('ergoptia'), 'windows', 'tests');
@@ -414,6 +415,17 @@ const RULES = [
 			((f.startsWith(repoExpand('{ergoptia}/windows/')) && f.endsWith('.ahk')) ||
 				isSharedAhkSource(f)) &&
 			!f.includes('/tests/')
+	},
+	{
+		gate: 'windows-exe-surface',
+		// f5a46db32f changed key_state.ahk alone, selected only the AHK gates, and
+		// turned this check red in CI: it scans the Windows sources the compiled
+		// executable embeds, and the JS suite was not run.
+		why: 'the compiled Windows executable embeds these sources; its antivirus surface is held at ceilings',
+		match: (f) =>
+			f.startsWith(`${Features.APP_ROOT}/windows/`) &&
+			!f.includes('/tests/') &&
+			/\.(ahk|ps1)$/.test(f)
 	},
 	{
 		gate: 'report-style',
@@ -1002,13 +1014,107 @@ const RULES = [
 	}
 ];
 
-function selectGates(files) {
+// The driver unit suites a feature change re-runs on every OS: a tap-hold edit
+// on one driver can break the parity the other two drivers' tests pin.
+const FEATURE_DRIVER_GATES = ['ahk-suite', 'hs', 'linux'];
+
+let featureContext = null;
+/**
+ * Loads the feature domains and the JS inventory once per process.
+ * @returns {{domains: string[], inventory: object}} Shared feature context.
+ */
+function loadFeatureContext() {
+	if (featureContext === null)
+		featureContext = {
+			domains: Features.featureDomains(REPO_ROOT),
+			inventory: Features.loadInventory(REPO_ROOT)
+		};
+	return featureContext;
+}
+
+/**
+ * Names the feature domains a change touches. Shared AutoHotkey and shared Lua
+ * are executed by their own language's drivers only, which their file rules
+ * already select; the feature's JS checks still run through feature-js only
+ * when a driver-tree source or shared data names the feature.
+ * @param {string[]} files Changed repo-relative paths.
+ * @param {(file: string) => string|null} changedText Changed lines of a file, when known.
+ * @returns {string[]} Sorted feature domains.
+ */
+function changedFeatures(files, changedText) {
+	const { domains } = loadFeatureContext();
+	const found = new Set();
+	for (const file of files) {
+		if (isSharedAhkSource(file) || isSharedLuaSource(file)) continue;
+		for (const domain of Features.domainsOfFile(file, domains)) found.add(domain);
+		if (Features.isMultiFeatureData(file) && changedText) {
+			const text = changedText(file);
+			if (text) for (const domain of Features.domainsInText(text, domains)) found.add(domain);
+		}
+	}
+	return [...found].sort();
+}
+
+/**
+ * Selects the gates a change needs: the file rules, the always-run cross-cutting
+ * checks, and the tests of every feature the change touches on all three OS.
+ * @param {string[]} files Changed repo-relative paths.
+ * @param {{changedText?: (file: string) => string|null}} [options] Diff access.
+ * @returns {Map<string, object>} Selected gates and their explanations.
+ */
+function selectGates(files, options = {}) {
 	const selected = new Map();
 	for (const rule of RULES) {
 		const hits = files.filter(rule.match);
 		if (hits.length > 0) selected.set(rule.gate, { why: rule.why, sample: hits.slice(0, 3) });
 	}
+	if (files.length === 0) return omitCoveredGates(selected);
+	const { inventory } = loadFeatureContext();
+	const always = Features.alwaysCheckIds(inventory);
+	selected.set('cross-cutting', {
+		why: 'ratchets, alias parity, i18n keys, structure plan, generated drift and other repository-wide checks run for every change, because a change anywhere can move them',
+		sample: [`${always.length} "always" checks of the JS feature inventory`]
+	});
+	const features = changedFeatures(files, options.changedText);
+	if (features.length > 0) {
+		const why = `feature ${features.join(', ')} changed; its tests run on every OS`;
+		for (const gate of FEATURE_DRIVER_GATES)
+			if (!selected.has(gate)) selected.set(gate, { why, sample: features });
+		const ids = new Set();
+		for (const domain of features)
+			for (const check of Features.featureJsChecks(inventory, domain))
+				if (check.always !== true) ids.add(check.id);
+		if (ids.size > 0)
+			selected.set('feature-js', {
+				why: `the JS checks of feature ${features.join(', ')}`,
+				sample: [...ids].slice(0, 3),
+				checks: [...ids]
+			});
+	}
 	return omitCoveredGates(selected);
+}
+
+/**
+ * Reads the changed lines of one file, for multi-feature data files.
+ * @param {string|null} range Git range, or null for the working tree.
+ * @returns {(file: string) => string} Reader of added and removed lines.
+ */
+function diffTextReader(range) {
+	return (file) => {
+		const args = range
+			? ['diff', '-U0', '--no-color', '--end-of-options', range, '--', file]
+			: ['diff', '-U0', '--no-color', 'HEAD', '--', file];
+		const out = execFileSync('git', args, {
+			cwd: REPO_ROOT,
+			encoding: 'utf8',
+			maxBuffer: 1 << 26,
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
+		return out
+			.split('\n')
+			.filter((line) => /^[+-]/.test(line) && !/^(\+\+\+|---) /.test(line))
+			.join('\n');
+	};
 }
 
 /**
@@ -1040,8 +1146,8 @@ function findAhk() {
  * start and reports a null status, which reads as "the gate failed" even though
  * the gate never ran — a false red is as damaging here as a false green.
  */
-function runNpm(script) {
-	return spawnSync('npm', ['run', script], {
+function runNpm(script, extra = []) {
+	return spawnSync('npm', ['run', script, ...(extra.length > 0 ? ['--', ...extra] : [])], {
 		cwd: REPO_ROOT,
 		stdio: 'inherit',
 		shell: true
@@ -1059,6 +1165,7 @@ const GATE_COMMANDS = {
 	'ahk-encoding': { npm: 'test:ahk-encoding' },
 	'ahk-loop-capture': { npm: 'test:ahk-loop-capture', coveredBy: 'js' },
 	'report-style': { npm: 'lint:conventions:strict', coveredBy: 'js' },
+	'windows-exe-surface': { npm: 'test:windows-exe-av-surface', coveredBy: 'js' },
 	js: { npm: 'test:js' },
 	'macos-tooltip-canvas': { npm: 'test:macos-tooltip-canvas' },
 	'swift-launcher': { npm: 'test:macos-swift-launcher' },
@@ -1085,11 +1192,14 @@ const GATE_COMMANDS = {
 	'linux-portable-network-native': { npm: 'test:linux:portable-network-native' },
 	'linux-fd-sha256-native': { npm: 'test:linux:fd-sha256-native' },
 	'ahk-parse': { npm: 'test:ahk-parse' },
+	// Both run a subset of test:js, so a selected js gate makes them duplicates.
+	'cross-cutting': { npm: 'test:js:always', coveredBy: 'js' },
+	'feature-js': { npm: 'test:js', checks: true, coveredBy: 'js' },
 	'ahk-suite': { ahk: 'run_all.ahk' },
 	'ahk-e2e': { ahk: 'e2e/run_e2e.ahk' }
 };
 
-function runGate(gate) {
+function runGate(gate, info = {}) {
 	const spec = GATE_COMMANDS[gate];
 	// Fail loudly instead of reporting a pass for a gate nobody wired up.
 	if (!spec) {
@@ -1101,6 +1211,11 @@ function runGate(gate) {
 		return {
 			skipped: `${gate} requires ${spec.platform}; mandatory native CI remains unexecuted here`
 		};
+	if (spec.checks) {
+		if (!Array.isArray(info.checks) || info.checks.length === 0)
+			return { error: new Error(`gate "${gate}" was selected without its checks`) };
+		return runNpm(spec.npm, [`--checks=${info.checks.join(',')}`]);
+	}
 	if (spec.npm) return runNpm(spec.npm);
 	const ahk = findAhk();
 	if (!ahk) return { skipped: 'AutoHotkey v2 not installed on this machine' };
@@ -1229,7 +1344,7 @@ function main() {
 		console.log('verify-change: silent-failure pre-checks passed.');
 	}
 
-	const changeGates = selectGates(files);
+	const changeGates = selectGates(files, { changedText: diffTextReader(range) });
 	const gates = all
 		? omitCoveredGates(new Map(Object.keys(GATE_COMMANDS).map((gate) => [gate, {}])))
 		: changeGates;
@@ -1247,12 +1362,42 @@ function main() {
 	console.log('');
 	if (planOnly) return 0;
 
+	// The literal ratchets count the changed files only; a full audit counts all.
+	const scopeFile = all ? null : writeChangeScope(files);
+	try {
+		return runGates(gates, changeGates, diagnose);
+	} finally {
+		if (scopeFile) fs.rmSync(scopeFile, { force: true });
+	}
+}
+
+/**
+ * Writes the changed paths for the literal ratchet engine
+ * and names the file in VERIFY_CHANGE_SCOPE for every gate this run spawns.
+ * @param {string[]} files Changed repo-relative paths.
+ * @returns {string} The scope file path.
+ */
+function writeChangeScope(files) {
+	const scopeFile = path.join(os.tmpdir(), `verify_change_scope_${process.pid}_${Date.now()}.txt`);
+	fs.writeFileSync(scopeFile, files.map((file) => `${file}\0`).join(''), 'utf8');
+	process.env.VERIFY_CHANGE_SCOPE = scopeFile;
+	return scopeFile;
+}
+
+/**
+ * Runs the selected gates and reports their verdict.
+ * @param {Map<string, object>} gates Gates to run.
+ * @param {Map<string, object>} changeGates Gates the change itself selected.
+ * @param {boolean} diagnose Whether to classify full-audit reds.
+ * @returns {number} Process exit status.
+ */
+function runGates(gates, changeGates, diagnose) {
 	let failed = 0;
 	let diagnosticBlockers = 0;
 	const classifications = [];
-	for (const [gate] of gates) {
+	for (const [gate, info] of gates) {
 		console.log(`\n=== ${gate} ===`);
-		const res = runGate(gate);
+		const res = runGate(gate, info);
 		// A full audit may run a selected standalone check through its parent
 		// suite. Its failure still covers this change and cannot be exonerated.
 		const coversChange =
@@ -1313,6 +1458,8 @@ module.exports = {
 	parseChangedPaths,
 	classifyGateResult,
 	selectGates,
+	changedFeatures,
+	FEATURE_DRIVER_GATES,
 	hasAhkFunctionDefinition,
 	checkTestsAreRegistered
 };

@@ -90,7 +90,11 @@ function loadInventory(root) {
 		);
 		let previousOrdinal = 0;
 		for (const check of manifest.checks) {
-			closedKeys(check, ['id', 'ordinal', 'name', 'cmd', 'args', 'repro'], ['platforms']);
+			closedKeys(check, ['id', 'ordinal', 'name', 'cmd', 'args', 'repro'], ['platforms', 'always']);
+			// "always" marks a fast cross-cutting check that verify-change runs for
+			// every change, whatever files it touches.
+			if (Object.hasOwn(check, 'always'))
+				requireInventory(check.always === true, 'always must be true when present');
 			requireInventory(
 				text(check.id) && /^[a-z][a-z0-9-]*$/.test(check.id) && !ids.has(check.id),
 				'duplicate or invalid check identity'
@@ -179,4 +183,31 @@ function selectFeature(inventory, feature, platform = process.platform) {
 	}));
 }
 
-module.exports = { loadInventory, selectFeature };
+/**
+ * Select an exact set of checks by identity, in original global order, for one
+ * execution platform. An unknown identity is refused rather than skipped: a
+ * caller that names a renamed check would otherwise run less than it believes.
+ * @param {object} inventory Loaded inventory.
+ * @param {string[]} ids Requested check identities.
+ * @param {string} platform Execution platform.
+ * @returns {object[]} Fresh check records.
+ */
+function selectChecks(inventory, ids, platform = process.platform) {
+	requireInventory(['linux', 'win32', 'darwin'].includes(platform), 'unknown execution platform');
+	requireInventory(Array.isArray(ids) && ids.length > 0 && ids.every(text), 'empty check selector');
+	const wanted = new Set(ids);
+	const known = new Set(inventory.checks.map((check) => check.id));
+	const unknown = [...wanted].filter((id) => !known.has(id));
+	requireInventory(unknown.length === 0, `unknown check identity ${unknown.join(', ')}`);
+	return inventory.checks
+		.filter(
+			(check) => wanted.has(check.id) && (!check.platforms || check.platforms.includes(platform))
+		)
+		.map((check) => ({
+			...check,
+			args: [...check.args],
+			...(check.platforms ? { platforms: [...check.platforms] } : {})
+		}));
+}
+
+module.exports = { loadInventory, selectFeature, selectChecks };

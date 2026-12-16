@@ -1,0 +1,207 @@
+// tools/test/lib/change-features.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Change Feature Map
+ * DESCRIPTION:
+ * Derives, from the repository's own structure, which product feature a changed
+ * file belongs to and which tests cover that feature on every OS. verify-change
+ * uses it so that a tap-hold edit on one driver re-runs the tap-hold tests of
+ * all three drivers and of the JS gate, and so that a fixed set of fast
+ * cross-cutting checks runs for every change.
+ *
+ * FEATURES & RATIONALE:
+ * 1. No hand-kept list: a feature is a domain folder that exists under at least
+ *    two of the shared tree and the three driver trees. A new domain folder is
+ *    picked up without editing this file, and the self-test refuses a domain
+ *    whose folder has no test anywhere.
+ * 2. JS checks join a feature by the tokens of their test file name, read from
+ *    the literal suite.json inventory of the JS gate.
+ * 3. The always-run set is the inventory's "always": true checks, so a check
+ *    moves in or out of it in its own manifest entry.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { manifest, rel: repoRel } = require('#paths');
+const { loadInventory } = require('./js-feature-inventory.cjs');
+
+// The application root, found by the role of its shared anchor so that its
+// product name stays in the paths manifest.
+const APP_ROOT = repoRel(
+	Object.keys(manifest.anchors)
+		.find((id) => id.endsWith('.shared'))
+		.split('.')[0]
+);
+// The shared tree first, then each driver tree: a domain is a feature when it
+// exists in at least two of them.
+const FEATURE_ROOTS = ['_shared', 'windows', 'macos', 'linux'];
+// Infrastructure folders present in every tree that are not product features.
+const NON_FEATURE_FOLDERS = new Set(['_generated', 'tests', 'vendor']);
+// Shared data files listing rows of many features; their changed lines name the
+// features they touch (a tap-hold row in menu.toml selects the tap-hold tests).
+const MULTI_FEATURE_DATA = [`${APP_ROOT}/_shared/menu/data/`];
+
+// ==================================================
+// ==================================================
+// ======= 1/ Feature domains =======================
+// ==================================================
+// ==================================================
+
+/**
+ * Splits a path or name into lowercase alphanumeric tokens.
+ * @param {string} value Path, file name or domain name.
+ * @returns {string[]} Tokens in order.
+ */
+function tokens(value) {
+	return value
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter(Boolean);
+}
+
+/**
+ * Whether the tokens of a domain appear consecutively in a text's tokens.
+ * @param {string[]} haystack Tokens of the text.
+ * @param {string} domain Domain folder name.
+ * @returns {boolean} Whether the text names the domain.
+ */
+function namesDomain(haystack, domain) {
+	const wanted = tokens(domain);
+	for (let start = 0; start + wanted.length <= haystack.length; start += 1)
+		if (wanted.every((token, offset) => haystack[start + offset] === token)) return true;
+	return false;
+}
+
+/**
+ * Lists the feature domains of the application tree.
+ * @param {string} repoRoot Checkout root.
+ * @returns {string[]} Sorted domain folder names.
+ */
+function featureDomains(repoRoot) {
+	const seen = new Map();
+	for (const root of FEATURE_ROOTS) {
+		const directory = path.join(repoRoot, APP_ROOT, root);
+		if (!fs.existsSync(directory)) throw new Error(`feature root ${directory} is missing`);
+		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+			if (!entry.isDirectory() || NON_FEATURE_FOLDERS.has(entry.name)) continue;
+			seen.set(entry.name, (seen.get(entry.name) || 0) + 1);
+		}
+	}
+	return [...seen]
+		.filter(([, count]) => count >= 2)
+		.map(([name]) => name)
+		.sort();
+}
+
+/**
+ * Names the feature domains a changed source file belongs to. Test files and
+ * Markdown are not sources: a test edit re-runs its own suite through the
+ * driver rules, and prose cannot break a suite.
+ * @param {string} file Repo-relative POSIX path.
+ * @param {string[]} domains Known feature domains.
+ * @returns {string[]} Domains the file belongs to.
+ */
+function domainsOfFile(file, domains) {
+	if (file.endsWith('.md')) return [];
+	for (const root of FEATURE_ROOTS) {
+		const prefix = `${APP_ROOT}/${root}/`;
+		if (!file.startsWith(prefix)) continue;
+		const rest = file.slice(prefix.length).split('/');
+		// A shared corpus folder is the cross-driver contract of its feature.
+		if (root === '_shared' && rest[0] === 'tests' && rest[1] === 'corpus' && rest.length > 3)
+			return domains.filter((domain) => namesDomain(tokens(rest[2]), domain));
+		if (rest.length < 2 || !domains.includes(rest[0])) return [];
+		return [rest[0]];
+	}
+	return [];
+}
+
+/**
+ * Whether a changed file lists rows of several features, so its changed lines
+ * must be read to know which features it touches.
+ * @param {string} file Repo-relative POSIX path.
+ * @returns {boolean} Whether the file is a multi-feature data file.
+ */
+function isMultiFeatureData(file) {
+	return MULTI_FEATURE_DATA.some((prefix) => file.startsWith(prefix));
+}
+
+/**
+ * Names the feature domains that changed lines mention.
+ * @param {string} text Changed lines of a multi-feature data file.
+ * @param {string[]} domains Known feature domains.
+ * @returns {string[]} Domains named by the lines.
+ */
+function domainsInText(text, domains) {
+	const found = new Set();
+	for (const line of text.split('\n')) {
+		const lineTokens = tokens(line);
+		for (const domain of domains) if (namesDomain(lineTokens, domain)) found.add(domain);
+	}
+	return [...found].sort();
+}
+
+// ==================================================
+// ==================================================
+// ======= 2/ Tests of a feature ====================
+// ==================================================
+// ==================================================
+
+/**
+ * Lists the JS checks of one feature: those whose test file name names it.
+ * @param {object} inventory Loaded JS inventory.
+ * @param {string} domain Feature domain.
+ * @returns {object[]} Matching checks.
+ */
+function featureJsChecks(inventory, domain) {
+	return inventory.checks.filter((check) =>
+		check.args.some((argument) => namesDomain(tokens(path.posix.basename(argument)), domain))
+	);
+}
+
+/**
+ * Lists the driver test files of one feature: those under a driver's tests
+ * folder whose path below it names the feature.
+ * @param {string[]} trackedFiles Tracked repo-relative paths.
+ * @param {string} domain Feature domain.
+ * @returns {Map<string, string[]>} Test files keyed by tree.
+ */
+function featureDriverTests(trackedFiles, domain) {
+	const byRoot = new Map(FEATURE_ROOTS.map((root) => [root, []]));
+	for (const root of FEATURE_ROOTS) {
+		const prefix = `${APP_ROOT}/${root}/tests/`;
+		for (const file of trackedFiles) {
+			if (!file.startsWith(prefix) || !/\.(lua|ahk|py)$/.test(file)) continue;
+			if (namesDomain(tokens(file.slice(prefix.length)), domain)) byRoot.get(root).push(file);
+		}
+	}
+	return byRoot;
+}
+
+/**
+ * Loads the always-run cross-cutting check identities.
+ * @param {object} inventory Loaded JS inventory.
+ * @returns {string[]} Check ids in global order.
+ */
+function alwaysCheckIds(inventory) {
+	return inventory.checks.filter((check) => check.always === true).map((check) => check.id);
+}
+
+module.exports = {
+	APP_ROOT,
+	FEATURE_ROOTS,
+	alwaysCheckIds,
+	domainsInText,
+	domainsOfFile,
+	featureDomains,
+	featureDriverTests,
+	featureJsChecks,
+	isMultiFeatureData,
+	loadInventory,
+	namesDomain,
+	tokens
+};

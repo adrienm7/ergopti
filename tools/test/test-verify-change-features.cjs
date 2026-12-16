@@ -1,0 +1,227 @@
+// tools/test/test-verify-change-features.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: verify-change Feature Map Self-Test
+ * DESCRIPTION:
+ * Proves that the change selector cannot leave a test or a feature unreached,
+ * and replays the changes whose CI reds of 2026-12-16 were first seen in CI.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Every tracked driver test file selects the gate that runs it, so no test
+ *    belongs to nothing.
+ * 2. Every feature folder of every driver maps to at least one test of that
+ *    driver or of the JS gate, so no source folder maps to no tests.
+ * 3. A feature change on one driver selects the three driver suites and the
+ *    feature's JS checks: a tap-hold edit runs every tap-hold test on every OS.
+ * 4. The always-run cross-cutting checks are selected for every change and
+ *    contain each check whose red reached dev on 2026-12-16 without a local
+ *    selection.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { expand: repoExpand } = require('#paths');
+const Features = require('./lib/change-features.cjs');
+
+const APP = Features.APP_ROOT;
+const { GATE_COMMANDS, FEATURE_DRIVER_GATES, selectGates } = require('./verify-change.cjs');
+
+const ROOT = require('#paths').REPO_ROOT;
+const failures = [];
+
+/**
+ * Records a failed assertion and continues, so one run lists every gap.
+ * @param {boolean} condition Expected truth.
+ * @param {string} message Failure description.
+ */
+function check(condition, message) {
+	if (!condition) failures.push(message);
+}
+
+const tracked = execFileSync('git', ['ls-files', '-z'], {
+	cwd: ROOT,
+	encoding: 'utf8',
+	maxBuffer: 1 << 28
+})
+	.split('\0')
+	.filter(Boolean);
+const inventory = Features.loadInventory(ROOT);
+const domains = Features.featureDomains(ROOT);
+assert(domains.length >= 10, `feature discovery found only ${domains.length} domains`);
+assert(domains.includes('tap_hold'), 'tap_hold must be a feature domain');
+
+// ==================================================
+// ==================================================
+// ======= 1/ Every test belongs to a gate ==========
+// ==================================================
+// ==================================================
+
+const DRIVER_GATE = { windows: 'ahk-suite', macos: 'hs', linux: 'linux' };
+let driverTests = 0;
+for (const [driver, gate] of Object.entries(DRIVER_GATE)) {
+	const prefix = `${APP}/${driver}/tests/`;
+	const extension = driver === 'windows' ? '.ahk' : '.lua';
+	for (const file of tracked) {
+		if (!file.startsWith(prefix) || !file.endsWith(extension)) continue;
+		driverTests += 1;
+		check(selectGates([file]).has(gate), `${file} belongs to no gate: ${gate} is not selected`);
+	}
+}
+assert(driverTests > 1000, `driver test discovery found only ${driverTests} files`);
+const TOOLS_TEST = repoExpand('{tools.test}');
+for (const testFile of tracked.filter(
+	(file) =>
+		path.posix.dirname(file) === TOOLS_TEST && /^test-.+\.cjs$/.test(path.posix.basename(file))
+)) {
+	const gates = selectGates([testFile]);
+	check(gates.has('js'), `${testFile} belongs to no gate: js is not selected`);
+}
+
+// ==================================================
+// ==================================================
+// ======= 2/ Every feature folder has tests ========
+// ==================================================
+// ==================================================
+
+for (const domain of domains) {
+	const driverTestsOf = Features.featureDriverTests(tracked, domain);
+	const jsChecks = Features.featureJsChecks(inventory, domain);
+	for (const root of Features.FEATURE_ROOTS) {
+		const folder = path.join(ROOT, `${APP}/${root}/${domain}`);
+		if (!fs.existsSync(folder)) continue;
+		// A shared folder is consumed by the drivers, so their tests cover it.
+		const own = root === '_shared' ? [...driverTestsOf.values()].flat() : driverTestsOf.get(root);
+		const shared = driverTestsOf.get('_shared');
+		check(
+			own.length + shared.length + jsChecks.length > 0,
+			`${root}/${domain} maps to no tests: name a test of this feature after it`
+		);
+		if (root !== '_shared')
+			check(
+				own.length > 0,
+				`${root}/${domain} has no ${root} test naming the feature; its OS would run none of it`
+			);
+	}
+}
+
+// ==================================================
+// ==================================================
+// ======= 3/ Feature changes reach every OS ========
+// ==================================================
+// ==================================================
+
+const tapHoldSources = [
+	'windows/tap_hold/engine/tap_hold.ahk',
+	'macos/tap_hold/engine/tap_hold.lua',
+	'linux/tap_hold/engine/tap_hold.lua',
+	'_shared/tap_hold/data/defaults.toml',
+	'_shared/tests/corpus/tap_hold/vectors.json'
+].map((file) => `${APP}/${file}`);
+const tapHoldJs = Features.featureJsChecks(inventory, 'tap_hold')
+	.filter((entry) => entry.always !== true)
+	.map((entry) => entry.id);
+assert(tapHoldJs.length >= 3, 'the tap-hold JS checks must be discovered by name');
+for (const file of tapHoldSources) {
+	const gates = selectGates([file]);
+	for (const gate of FEATURE_DRIVER_GATES)
+		check(gates.has(gate), `${file}: a tap-hold change must run ${gate}`);
+	// A JSON or TOML change selects the whole JS gate, which covers feature-js.
+	if (!gates.has('js'))
+		check(
+			tapHoldJs.every((id) => gates.get('feature-js')?.checks.includes(id)),
+			`${file}: a tap-hold change must run every tap-hold JS check`
+		);
+}
+const menuRow = `${APP}/_shared/menu/data/menu.toml`;
+const menuGates = selectGates([menuRow], {
+	changedText: () => '+[[rows]]\n+id = "tap_hold_key_delay"'
+});
+for (const gate of FEATURE_DRIVER_GATES)
+	check(menuGates.has(gate), `a tap-hold row in menu.toml must run ${gate}`);
+check(
+	!selectGates([`${APP}/macos/tests/unit/test_probe.lua`]).has('ahk-suite'),
+	'a test edit re-runs its own suite only'
+);
+check(
+	!selectGates([`${APP}/windows/tap_hold/README.md`]).has('hs'),
+	'prose under a feature folder runs no driver suite'
+);
+
+// ==================================================
+// ==================================================
+// ======= 4/ Cross-cutting checks always run =======
+// ==================================================
+// ==================================================
+
+const always = Features.alwaysCheckIds(inventory);
+assert.equal(GATE_COMMANDS['cross-cutting'].npm, 'test:js:always');
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+assert.match(pkg.scripts['test:js:always'], /run-js-suite\.cjs --always --jobs=\d$/);
+for (const file of [
+	`${APP}/macos/keyboard/engine/probe.lua`,
+	`${APP}/windows/menu/engine/probe.ahk`,
+	`${APP}/linux/platform/probe.lua`,
+	repoExpand('{docs}/audits/performance/ahk/report.md')
+])
+	check(selectGates([file]).has('cross-cutting'), `${file}: cross-cutting checks must run`);
+check(!selectGates([]).has('cross-cutting'), 'an empty change runs nothing');
+
+// The repository-wide checks whose reds reached dev on 2026-12-16. The selector
+// named the js gate for most of them, but the whole JS suite was not run
+// before the push; these now run for every change, test edit or driver edit.
+const MISSED_ON_2026_12_16 = {
+	'js-0557': 'product-name literals only shrink',
+	'js-0559': 'repository-path literals only shrink',
+	'js-0251': 'npm alias parity',
+	'js-0545': 'every referenced translation key resolves',
+	'js-0508': 'shared literal inventory (Rule A)',
+	'js-0507': 'structure folder bounds (Rule B)',
+	'js-0233': 'logger closed vocabulary',
+	'js-0039': 'architecture diagram in sync',
+	'js-0556': 'Python sibling imports resolve after a move',
+	'js-0296': 'formatting gate (Prettier ignore of a new workflow)'
+};
+for (const [id, label] of Object.entries(MISSED_ON_2026_12_16))
+	check(always.includes(id), `${id} (${label}) must run for every change`);
+
+// The introducing changes of that day, replayed by their driver files alone:
+// each must select the gate that turned red in CI.
+const REPLAYS = [
+	// f5a46db32f: an AHK-only tap-hold timing fix broke the exe AV surface check.
+	[
+		['windows/platform/input/key_state.ahk'],
+		['cross-cutting', 'windows-exe-surface', 'ahk-suite', 'hs', 'linux']
+	],
+	// 5c4f26d5fc: a macOS permissions page broke the logger vocabulary and Rule A.
+	[
+		['macos/onboarding/ui/permission_dialog/assistant.lua'],
+		['cross-cutting', 'hs', 'ahk-suite', 'linux']
+	],
+	// 3fa4d8a6df: a menu row drawn on macOS only changed the Windows row count.
+	[
+		['_shared/menu/data/menu.toml', 'macos/menu/engine/probe.lua'],
+		['ahk-suite', 'hs', 'linux', 'js']
+	],
+	// 0478b5622c: a Linux config read fix broke a Linux tap-hold test run in order.
+	[['linux/settings/engine/config_reader.lua'], ['cross-cutting', 'linux', 'hs', 'ahk-suite']]
+];
+for (const [files, expected] of REPLAYS) {
+	const gates = selectGates(files.map((file) => `${APP}/${file}`));
+	for (const gate of expected)
+		check(gates.has(gate), `${files.join(', ')}: the 2026-12-16 replay must select ${gate}`);
+}
+
+if (failures.length > 0) {
+	console.error(`verify-change feature map: ${failures.length} problem(s):`);
+	for (const failure of failures.slice(0, 50)) console.error(`  - ${failure}`);
+	process.exit(1);
+}
+console.log(
+	`[OK] verify-change feature map (${domains.length} features, ${driverTests} driver tests, ${always.length} always-run checks).`
+);

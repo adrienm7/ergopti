@@ -4,6 +4,7 @@
 	"checks": [
 		{
 			"id": "js-0033",
+			"always": true,
 			"ordinal": 45,
 			"name": "translation key consistency audit",
 			"cmd": "node",
@@ -28,6 +29,7 @@
 		},
 		{
 			"id": "js-0039",
+			"always": true,
 			"ordinal": 51,
 			"name": "architecture diagram (ports resolve + architecture.md in sync)",
 			"cmd": "node",
@@ -460,6 +462,7 @@
 		},
 		{
 			"id": "js-0545",
+			"always": true,
 			"ordinal": 441,
 			"name": "every referenced translation key resolves (prefixed accessors and run-time families enumerated from their data)",
 			"cmd": "node",
@@ -668,6 +671,7 @@
 		},
 		{
 			"id": "js-0507",
+			"always": true,
 			"ordinal": 618,
 			"name": "structure folder bounds (Rule B: 2..20 entries per folder, mismatched driver folders, ratcheted)",
 			"cmd": "node",
@@ -676,6 +680,7 @@
 		},
 		{
 			"id": "js-0508",
+			"always": true,
 			"ordinal": 619,
 			"name": "shared literal inventory (Rule A: hand-typed driver values that belong in _shared, ratcheted)",
 			"cmd": "node",
@@ -1053,6 +1058,7 @@
 		},
 		{
 			"id": "js-0556",
+			"always": true,
 			"ordinal": 776,
 			"name": "every Linux hardware script resolves the repository modules it imports after a structure move",
 			"cmd": "node",
@@ -1069,6 +1075,7 @@
 		},
 		{
 			"id": "js-0557",
+			"always": true,
 			"ordinal": 778,
 			"name": "product-name literals only shrink (every product name derives from manifest/products.json)",
 			"cmd": "node",
@@ -1085,6 +1092,7 @@
 		},
 		{
 			"id": "js-0559",
+			"always": true,
 			"ordinal": 780,
 			"name": "repository-path literals only shrink (every repository path derives from manifest/paths.json)",
 			"cmd": "node",
