@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: LLM Profile Menu Label-Uniqueness Guard Meta Test
 ; DESCRIPTION:
-; Static source guard for duplicate-user-profile-label-menu-collapse.
+; Regression guard for duplicate-user-profile-label-menu-collapse.
 ;
 ; AHK v2's Menu.Add with an already-present label MODIFIES that item in place
 ; instead of appending: two Adds of the same text leave GetMenuItemCount at 1 and
@@ -30,9 +30,9 @@
 ; exactly like _HS_BuildDisambiguatedSectionLabels already does for personal
 ; hotstring sections.
 ;
-; Source-level: ai/ui/menu/profiles.ahk registers Ctrl+<n> hotkeys and
-; pulls in the whole LLM tray module graph, so the headless runner cannot
-; #Include it.
+; The frame tests below build the real profile rows and the Win32 menu from
+; them: a builtin and three free-text duplicates beyond the hotkey hints stay
+; four rows with their own callbacks and checkmark, through one shared counter.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -40,110 +40,6 @@
 
 
 
-
-; ========================================================
-; ========================================================
-; ======= 1/ The disambiguator does what it claims =======
-; ========================================================
-; ========================================================
-
-_LPUL_DisambiguatorSuffixesRepeats() {
-	Body := _DriverFuncBody("_LLM_Menu_UniqueMenuLabel")
-	Assert(Body != "", "_LLM_Menu_UniqueMenuLabel must be defined next to the profile menu builder")
-	Assert(InStr(Body, "Seen.Has(Label)") > 0,
-		"_LLM_Menu_UniqueMenuLabel must count occurrences per menu - without the counter it cannot "
-		. "tell a first use from a repeat")
-	Assert(InStr(Body, '" #"') > 0,
-		"_LLM_Menu_UniqueMenuLabel must suffix repeats with a bare ' #N' - a digit needs no i18n "
-		. "string and leaves the common unique case rendering exactly as before")
-}
-Test("menu_profiles: the row-label disambiguator suffixes repeats (duplicate-user-profile-label-menu-collapse)",
-	_LPUL_DisambiguatorSuffixesRepeats)
-
-
-
-
-
-; ==========================================================
-; ==========================================================
-; ======= 2/ Every profile row label goes through it =======
-; ==========================================================
-; ==========================================================
-
-; The rows became provider DATA on 2026-08-07, so the subject is the function
-; that builds them - the renderer's Add collapses two identical labels exactly
-; as a hand-written one did, which is why the guard follows the rows rather than
-; the Menu calls.
-_LPUL_ProfileRowsUseUniqueLabels() {
-	Frame := _DriverFuncBody("_LLM_Menu_ProfileRows")
-	Assert(Frame != "", "_LLM_Menu_ProfileRows must be defined in menu_profiles.ahk")
-	Builtin := _DriverFuncBody("_LLM_Menu_ProfileBuiltinRows")
-	Custom := _DriverFuncBody("_LLM_Menu_ProfileCustomRows")
-	Assert(Builtin != "" && Custom != "", "both actual frame providers must exist")
-	AssertTrue(_LPUL_FrameSharesLabelCounter(Frame), "both declared native providers bind the same per-menu counter")
-	Body := Builtin . "`n" . Custom
-
-	Second := InStr(Body, "_LLM_Menu_UniqueMenuLabel(", , 1, 2)
-	Assert(Second > 0,
-		"BOTH actual frame provider row loops - built-ins and user profiles - must take their "
-		. "label from the disambiguator. The counter is shared across the whole menu, so a user "
-		. "profile whose label matches a built-in row is covered too")
-
-	; The user-profile row is the reachable case: its label is free user text.
-	; The disambiguated string must be what the row CARRIES, so the checkmark and
-	; the click handler cannot end up on a different label than the one drawn.
-	HandlerPos := InStr(Body, "_LLM_Menu_MakeUserProfileClickHandler(")
-	Assert(HandlerPos > Second,
-		"the user-profile label must be made unique inside the same row as its handler - an identical "
-		. "label silently overwrites the earlier profile's row, orphaning it and painting the checkmark "
-		. "on the wrong profile (duplicate-user-profile-label-menu-collapse)")
-	Assert(!RegExMatch(Body, 'i)"label"\s*,\s*plabel\b'),
-		"the raw user label must never reach the row - it has to go through the disambiguator first "
-		. "(duplicate-user-profile-label-menu-collapse)")
-}
-Test("menu_profiles: two profiles sharing a label render as two rows (duplicate-user-profile-label-menu-collapse)",
-	_LPUL_ProfileRowsUseUniqueLabels)
-
-
-_LPUL_FrameSharesLabelCounter(Frame) {
-	Patterns := [
-		'm)^[ \t]*seen_labels := Map\(\)',
-		; The frame's rows pass through the newer-configuration row guard.
-		'm)^[ \t]*return _LLM_Menu_GuardConfigRows\(MenuRenderer_TemplateRows\("llm_profile_windows_frame", Map\(',
-		'm)^[ \t]*"llm_profile_builtin_rows", _LLM_Menu_ProfileBuiltinRows\.Bind\(seen_labels\),',
-		'm)^[ \t]*"llm_profile_custom_rows", _LLM_Menu_ProfileCustomRows\.Bind\(seen_labels, FrameState\),'
-	]
-	Tokens := ["seen_labels", "return", "_LLM_Menu_ProfileBuiltinRows.Bind", "_LLM_Menu_ProfileCustomRows.Bind"]
-	Code := _DriverMaskNonCode(&Frame)
-	Cursor := 1
-	for Index, Pattern in Patterns {
-		Position := RegExMatch(Frame, Pattern, &Matched, Cursor)
-		if !Position
-			return false
-		; Slot keys are literal Map data. Authenticate the exact provider/Bind
-		; token at its matched offset, not the quoted slot key at line start.
-		Offset := InStr(Matched[0], Tokens[Index], true)
-		if !Offset || SubStr(Code, Position + Offset - 1, StrLen(Tokens[Index])) != Tokens[Index]
-			return false
-		Cursor := Position + 1
-	}
-	return true
-}
-_LPUL_FrameCounterRejectsDetachedProviders() {
-	Frame := _StripFullLineComments(_DriverFuncBody("_LLM_Menu_ProfileRows"))
-	AssertTrue(_LPUL_FrameSharesLabelCounter(Frame), "the genuine frame shares one counter")
-	for Mutation in [
-		['seen_labels := Map()', 'Unrelatedseen_labels := Map()'],
-		['_LLM_Menu_ProfileBuiltinRows.Bind(seen_labels)', '_LLM_Menu_ProfileBuiltinRows.Bind(Map())'],
-		['_LLM_Menu_ProfileCustomRows.Bind(seen_labels, FrameState)', '_LLM_Menu_ProfileCustomRows.Bind(Map(), FrameState)'],
-		['"llm_profile_custom_rows", _LLM_Menu_ProfileCustomRows', '"unrelated_rows", _LLM_Menu_ProfileCustomRows']] {
-		Changed := StrReplace(Frame, Mutation[1], Mutation[2], true)
-		AssertFalse(Changed == Frame, "the decoy must mutate the actual registered provider binding")
-		AssertFalse(_LPUL_FrameSharesLabelCounter(Changed), "separate counters and foreign provider slots must refuse")
-	}
-}
-Test("menu_profiles: declared frame binds one counter to both real profile providers",
-	_LPUL_FrameCounterRejectsDetachedProviders)
 
 ; Exercise actual provider data and Win32 row addition beyond the hotkey range.
 _LPUL_ActualFrameKeepsDuplicateBuiltinAndUserRows() {
@@ -238,24 +134,6 @@ _LPUL_ActualFrameKeepsDuplicateBuiltinAndUserRows() {
 }
 Test("menu_profiles: actual Win32 frame preserves builtin and repeated user labels beyond hotkey hints",
 	_LPUL_ActualFrameKeepsDuplicateBuiltinAndUserRows)
-
-
-_LPUL_FrameRejectsQuotedProviderAuthority() {
-	Frame := _StripFullLineComments(_DriverFuncBody("_LLM_Menu_ProfileRows"))
-	AssertTrue(_LPUL_FrameSharesLabelCounter(Frame), "the actual executable frame remains the positive control")
-	Start := InStr(Frame, "seen_labels := Map()", true)
-	Assert(Start > 0, "the counterfeit must move the actual current counter and provider bindings")
-	Block := SubStr(Frame, Start, StrLen(Frame) - Start)
-	Quoted := "AuditText := " . Chr(39) . "`n(`n" . Block . "`n)" . Chr(39) . "`nreturn []`n"
-	Changed := SubStr(Frame, 1, Start - 1) . Quoted . "}"
-	AssertFalse(_LPUL_FrameSharesLabelCounter(Changed),
-		"quoted continuation data cannot certify an empty unbound profile frame")
-	Commented := SubStr(Frame, 1, Start - 1) . "/*`n" . Block . "`n*/`nreturn []`n}"
-	AssertFalse(_LPUL_FrameSharesLabelCounter(Commented),
-		"commented native bindings cannot supply the frame's executable label counter")
-}
-Test("menu_profiles: copied quoted and commented bindings cannot certify the native frame",
-	_LPUL_FrameRejectsQuotedProviderAuthority)
 
 
 ; Read only the genuine executable module constants through the canonical
