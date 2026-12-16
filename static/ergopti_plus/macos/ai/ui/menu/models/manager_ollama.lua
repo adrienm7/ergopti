@@ -2559,7 +2559,10 @@ function M.new(deps, presets, ram_getter)
 					Logger.info(LOG, string.format("Ollama model %s deleted successfully.", model_name))
 					return true
 				end
-				pcall(notifications.notify, i18n.get("ollama.delete_fail_title"), string.format(i18n.get("ollama.delete_error"), model_name, tostring(stdout)), "error")
+				-- Ollama's own output is English detail: the log keeps it.
+				Logger.error(LOG, "Ollama could not delete %s (exit %s): %s", model_name, tostring(code), tostring(stdout))
+				pcall(notifications.notify, i18n.get("ollama.delete_fail_title"), string.format(i18n.get("ollama.delete_error"), model_name,
+					i18n.get("ollama.delete_reason_failed")), "error")
 				return false
 			end
 			task = TaskLifecycle.native("Ollama model delete", bin, function(code, stdout)
@@ -2687,10 +2690,12 @@ function M.new(deps, presets, ram_getter)
 		end, function(reason)
 			local authorized = operation.is_authorized() == true
 			operation.finish(nil, "Ollama model deletion readiness refusal")
+			-- The readiness code is English detail: the log keeps it.
+			Logger.error(LOG, "Ollama was not ready to delete %s: %s.", model_name, tostring(reason))
 			if authorized then
 				pcall(notifications.notify, i18n.get("ollama.delete_fail_title"),
 					string.format(i18n.get("ollama.delete_error"), model_name,
-						tostring(reason or i18n.get("ollama.delete_reason_readiness"))), "error")
+						i18n.get("ollama.delete_reason_readiness")), "error")
 			end
 			return true
 		end, {

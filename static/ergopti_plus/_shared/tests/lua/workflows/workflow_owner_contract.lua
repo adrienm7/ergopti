@@ -128,8 +128,12 @@ function M.register(helpers, shared_path)
 			helpers.assert_true(world.notices[1]:find("<workflows.notice.missing>gone", 1, true) ~= nil, world.notices[1])
 			world.files["/cfg/workflows.json"] = '{"schema_version":1,"workflows":[{"id":"a"}]}'
 			helpers.assert_eq(owner.run({ id = "a" }), false)
-			helpers.assert_true(world.notices[2]:find("<workflows.notice.file_invalid>missing_field|/workflows/0/name", 1, true) ~= nil,
+			-- The refusal code reaches the user in their language, never as the code
+			-- itself (workflow-refusal-localized-2026-12-16).
+			helpers.assert_true(world.notices[2]:find("<workflows.notice.file_invalid><workflows.refusal.missing_field>", 1, true) ~= nil,
 				world.notices[2])
+			helpers.assert_true(world.notices[2]:find("|/workflows/0/name", 1, true) ~= nil, world.notices[2])
+			helpers.assert_nil(world.notices[2]:find(">missing_field|", 1, true), world.notices[2])
 			helpers.assert_eq(owner.run(nil), false)
 			helpers.assert_eq(owner.choices(), nil)
 		end)

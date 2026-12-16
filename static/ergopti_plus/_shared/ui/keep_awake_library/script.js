@@ -309,12 +309,19 @@ function render() {
 // ========================================
 
 /**
- * The refusal text of a reason, or the generic one.
+ * The refusal text of a reason: the host's codes and the page's own errors
+ * are English identifiers, so the user reads the sentence of a known code and
+ * the generic one otherwise; the code itself goes to the console only.
  * @param {string} reason
  * @returns {string}
  */
 function refusal(reason) {
-	return _fill(_t('keepawake.library.refused'), [reason || '']);
+	const key = 'keepawake.library.reason.' + reason;
+	if (!Object.prototype.hasOwnProperty.call(_strings, key)) {
+		console.error('keep-awake library refusal without a sentence: ' + reason);
+		return _fill(_t('keepawake.library.refused'), [_t('keepawake.library.reason.other')]);
+	}
+	return _fill(_t('keepawake.library.refused'), [_t(key)]);
 }
 
 /**

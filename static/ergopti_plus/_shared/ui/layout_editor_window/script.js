@@ -655,11 +655,10 @@ window.keystatsNgrams = function (result) {
 		LAYOUT_ANALYSIS.prepareNgrams(tables);
 		if (tables.final !== undefined) LAYOUT_ANALYSIS.prepareNgrams(tables.final);
 	} catch (error) {
-		// Refused like an unreadable store: the tables already shown stay.
-		announceKeystats(
-			'failed',
-			tr(KEYSTATS_REFUSALS.keystats_unreadable) + ' (' + error.message + ')'
-		);
+		// Refused like an unreadable store: the tables already shown stay. The
+		// error is English detail: the console keeps it.
+		console.error(error);
+		announceKeystats('failed', tr(KEYSTATS_REFUSALS.keystats_unreadable));
 		return;
 	}
 	_keystatsNgrams = tables;

@@ -173,7 +173,7 @@ local function finish_hidden(result, fields, max_typed)
 	if result.overflow then return Parameter.report_output_overflow(Logger, LOG, M.notify, M.MAX_OUTPUT_BYTES) end
 	if result.code ~= 0 then
 		Logger.error(LOG, "The command of a run_command binding exited with code %s.", tostring(result.code))
-		return Parameter.notify_command_failed(M.notify, tostring(result.code), result.stderr)
+		return Parameter.notify_command_failed(M.notify, result.code, result.stderr)
 	end
 	Logger.success(LOG, "The command of a run_command binding exited with code 0.")
 	M.deliver_output(result.stdout, fields.output, max_typed, "The command of a run_command binding")

@@ -226,6 +226,24 @@ helpers.describe("run_command runs the user's line hidden or in a terminal (Linu
 		end)
 	end)
 
+	-- A command that never ran has an English internal reason, not an exit
+	-- code: the log keeps it and the notice is a sentence in the user's
+	-- language (i18n-raw-reason-2026-12-16).
+	helpers.it("tells a command that never ran without its English reason (i18n-raw-reason-2026-12-16)", function()
+		with_world(function(User, world)
+			package.loaded["core.process.adapters.shell_runner"].run_async = function()
+				return nil, "pipe activation failed"
+			end
+			helpers.assert_eq(User.run_command({ command = "date", mode = "hidden", output = "none" }, 500), false)
+			helpers.assert_eq(world.notices, { "user_actions.command_not_started" })
+		end)
+		with_world(function(User, world)
+			User.run_command({ command = "date", mode = "hidden", output = "none" }, 500)
+			world.async[1].callback({ ok = false, error = "process_stdin_feed_failed", stderr = "" })
+			helpers.assert_eq(world.notices, { "user_actions.command_not_started" })
+		end)
+	end)
+
 	helpers.it("opens the session's terminal detached, the line as an argument (user-actions)", function()
 		with_world(function(User, world)
 			world.installed = { ["x-terminal-emulator"] = true, konsole = true }

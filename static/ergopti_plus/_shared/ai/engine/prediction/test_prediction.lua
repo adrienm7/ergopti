@@ -110,7 +110,10 @@ function M.new(ports)
 		if not current(id) then return end
 		local reason = reason_of(failure)
 		ports.warn("Test prediction #%d failed: %s.", id, reason)
-		ports.show(fill(ports.text("llm.test_prediction.failed"), reason))
+		-- The reason is a backend's English detail or code: it stays in the log,
+		-- and the user reads a sentence in their language.
+		ports.show(ports.text(reason == M.EMPTY_ANSWER_REASON and "llm.test_prediction.empty"
+			or "llm.test_prediction.failed"))
 	end
 
 	local function on_text(id, started, answer)

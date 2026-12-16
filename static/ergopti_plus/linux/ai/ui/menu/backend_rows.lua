@@ -66,7 +66,10 @@ end
 local function save_failed(dialogs, entries, title)
 	local called, refusal = pcall(entries.store_refusal)
 	if called and type(refusal) == "string" then
-		dialogs.error(fill(tr("menu.llm.api_key_no_secret_store"), { refusal }), title)
+		-- The refusal is secret-tool's English detail: the log keeps it.
+		Logger.error(LOG, "The secret service refused the API key: %s.", refusal)
+		local missing = refusal == require("ai.engine.settings.api_token_store").TOOL_MISSING
+		dialogs.error(tr(missing and "menu.llm.api_key_secret_tool_missing" or "menu.llm.api_key_no_secret_store"), title)
 	else
 		SaveFailure.present(tr, function(message) dialogs.error(message, title) end)
 	end
@@ -110,7 +113,10 @@ local function report_test(dialogs, name, ok, detail, elapsed_ms)
 	local text = tostring(detail or "")
 	local kind = (text:match("^HTTP 401") or text:match("^HTTP 403")) and "api_key_refused_" or "api_unreachable_"
 	local body = (tr("menu.llm." .. kind .. "body"):gsub("%%s", function() return name end))
-	dialogs.error(body .. "\n" .. text, tr("menu.llm." .. kind .. "title"))
+	-- The detail is the transport's or the server's English text: the log keeps
+	-- it, as on Windows and macOS, and the dialog says it in the user's language.
+	Logger.warn(LOG, "API test of '%s' failed: %s.", name, text)
+	dialogs.error(body, tr("menu.llm." .. kind .. "title"))
 end
 
 --- Whether the exact entry that started a test is still present.

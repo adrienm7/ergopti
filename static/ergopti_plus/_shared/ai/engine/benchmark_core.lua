@@ -404,11 +404,14 @@ end
 --- @param run table As report_markdown.
 --- @param t function Locale lookup.
 --- @param words number The continuation length to quote.
+--- @param reason_text function Localized sentence of a runner reason: the
+---   reason itself is a code or a runtime's English detail, never user text.
 --- @return string summary
-function M.summary(run, t, words)
+function M.summary(run, t, words, reason_text)
+	assert(type(reason_text) == "function", "the benchmark summary needs the localized reason sentences")
 	local lines = {}
 	for _, pair in ipairs(run.pairs) do
-		local text = t(STATUS_KEYS[pair.status]) .. (pair.reason and (" (" .. pair.reason .. ")") or "")
+		local text = t(STATUS_KEYS[pair.status]) .. (pair.reason and (" (" .. reason_text(pair.reason) .. ")") or "")
 		for _, cell in ipairs(pair.cells or {}) do
 			if cell.words == words and cell.strategy == "sequential" then
 				local s = M.cell_stats(cell)

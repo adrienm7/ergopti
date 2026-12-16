@@ -307,18 +307,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build; (3) an i18n
   placeholder for the application name, derived from `manifest/products.json`, so no locale text spells it
   (tools/test/test-i18n-app-name.cjs guards the application-only keys meanwhile).
-- **English technical reasons inside localized dialogs, all three OS (maintainer request, 2026-12-16).** The
-  maintainer saw « Le moteur de remappage n’a pas pu être installé jusqu’au bout (the runtime files were published but
-  a service step did not finish) ». Every dialog, notification and menu text that interpolates an English reason,
-  error message or log string (`dialog.reset_defaults.failed`, `dialog.unused_keys.failed`,
-  `user_actions.command_failed*`, `layouts.linux_ergopti_*_failed`, `keepawake.library.refused`,
-  `llm.test_prediction.failed`, `apps.cloner.python_offer.failed`...) gets a localized sentence per reason code in all
-  21 locales, the technical detail stays in the log, and a gate refuses raw reasons in localized text.
-- **`hotstrings.typed_languages_apps` migration (maintainer request, 2026-12-16).** Config files written by 1.1.3
-  and earlier saved bundle ids bare, read back as nested tables, so the driver warns « Outdated configuration entry …
-  ignored » and asks to pick each app's languages again. Add a shared migration registry op with its AHK, JS and Lua
-  twins that rebuilds the app → languages map from the nested-table path, with shared vectors; an unrecoverable shape
-  keeps the localized warning.
+- **Localized-reason leftovers (2026-12-16).** The sweep moved every raw reason it found into the log
+  (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: the AI benchmark's progress banner still
+  shows English labels (`%dw sequential`, `start`, `stop`, \_shared/ai/engine/benchmark_runner.lua); a
+  `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
+  cannot tell from the bundle identifier) and keeps its outdated-entry warning.
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support

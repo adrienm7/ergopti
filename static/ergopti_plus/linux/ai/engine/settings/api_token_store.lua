@@ -161,6 +161,10 @@ local function failure_reason(stderr, status)
 	return message
 end
 
+--- The refusal of a desktop without secret-tool: the API dialogs tell it in
+--- the user's language with the package to install.
+M.TOOL_MISSING = "secret-tool is not installed (package libsecret-tools or libsecret)"
+
 --- The secret-tool backend, run with the keyboard handed to the desktop.
 local SECRET_TOOL = {}
 
@@ -168,7 +172,7 @@ local SECRET_TOOL = {}
 --- @return string|nil
 function SECRET_TOOL.unavailable()
 	if not ShellRunner.has_command(_tool_override or TOOL, true) then
-		return "secret-tool is not installed (package libsecret-tools or libsecret)"
+		return M.TOOL_MISSING
 	end
 	return nil
 end

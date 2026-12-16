@@ -122,8 +122,12 @@ _TWFR_MissingAndInvalidAreTold() {
 	AssertContains(H.World.Notices[1], "<workflows.notice.missing>gone", "a missing workflow is told")
 	H.World.Files["C:\cfg\workflows.json"] := '{"schema_version":1,"workflows":[{"id":"a"}]}'
 	AssertFalse(H.Owner.RunAction(Map("id", "a")), "an invalid file runs nothing")
-	AssertContains(H.World.Notices[2], "<workflows.notice.file_invalid>missing_field|/workflows/0/name",
-		"an invalid file is told with its reason and pointer")
+	; The refusal code reaches the user in their language, never as the code
+	; itself (workflow-refusal-localized-2026-12-16).
+	AssertContains(H.World.Notices[2], "<workflows.notice.file_invalid><workflows.refusal.missing_field>",
+		"an invalid file is told with its translated reason")
+	AssertContains(H.World.Notices[2], "|/workflows/0/name", "an invalid file is told with its pointer")
+	AssertFalse(InStr(H.World.Notices[2], ">missing_field|"), "the raw refusal code is not shown")
 	AssertFalse(H.Owner.RunAction(0), "a binding with no value runs nothing")
 	AssertEqual(0, H.Owner.Choices(), "an invalid file offers no choice")
 }

@@ -1140,7 +1140,10 @@ _LLM_Menu_OnTestPredictionFailure(Generation, Failure := "") {
 		return
 	Reason := _LLM_Vision_FailureReason(Failure)
 	LoggerWarn("LLM", "Test prediction #{1} failed: {2}.", Generation, Reason)
-	_LLM_Menu_ShowNotice(StrReplace(t("llm.test_prediction.failed"), "{1}", Reason))
+	; The reason is a backend's English detail or code: it stays in the log, and
+	; the user reads a sentence in their language.
+	_LLM_Menu_ShowNotice(t(Reason == LLM_TEST_PREDICTION_EMPTY_ANSWER
+		? "llm.test_prediction.empty" : "llm.test_prediction.failed"))
 }
 
 ; Marks the prediction request just fired as one the user asked for: the AI

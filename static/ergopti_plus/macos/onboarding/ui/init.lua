@@ -916,7 +916,8 @@ local function commit_owned(answers, publication)
 	})
 	if not committed then
 		Logger.error(LOG, "commit: the configuration batch failed — %s.", tostring(err))
-		fail_published("onboarding.error.title", i18n.get("onboarding.error.write_failed") .. "\n\n" .. tostring(err))
+		-- The batch's refusal is English detail: the log line above keeps it.
+		fail_published("onboarding.error.title", i18n.get("onboarding.error.write_failed"))
 		return
 	end
 

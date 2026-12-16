@@ -367,8 +367,10 @@ var LAYOUT_BOARD_IMAGE = (function () {
 						? t('layout_analysis.image.saved_at', { path: saved.path })
 						: t('layout_analysis.image.saved', { name: saved.name });
 				} catch (error) {
+					// The error is English detail: the console keeps it.
+					console.error(error);
 					status.textContent = t('layout_analysis.image.failed', {
-						reason: (error && (error.code || error.message)) || 'error'
+						reason: t('common.reason.unexpected')
 					});
 				} finally {
 					button.disabled = false;

@@ -279,6 +279,11 @@ final class OwnedLogDirectoryTests: XCTestCase {
 					"\(locale) lacks \(refusal.localizationKey)")
 				XCTAssertTrue(text.contains("/Users/u/logs"), text)
 				XCTAssertFalse(text.contains("{1}") || text.contains("{2}"), text)
+				// strerror is English detail: the launcher log keeps it, never the
+				// localized alert (i18n-raw-reason-2026-12-16).
+				for code in [EPERM, EROFS, EIO] {
+					XCTAssertFalse(text.contains(String(cString: strerror(code))), text)
+				}
 			}
 		}
 	}

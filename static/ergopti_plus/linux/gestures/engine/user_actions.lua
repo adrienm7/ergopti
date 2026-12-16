@@ -233,7 +233,7 @@ local function finish_hidden(answer, fields, max_typed, publication)
 	if answer.overflow then return Parameter.report_output_overflow(Logger, LOG, M.notify, M.MAX_OUTPUT_BYTES) end
 	if answer.ok ~= true then
 		Logger.error(LOG, "The command of a run_command binding failed (%s).", tostring(answer.code or answer.error))
-		return Parameter.notify_command_failed(M.notify, tostring(answer.code or answer.error), answer.stderr)
+		return Parameter.notify_command_failed(M.notify, answer.code, answer.stderr)
 	end
 	Logger.info(LOG, "The command of a run_command binding exited with code 0.")
 	M.deliver_output(answer.stdout, fields.output, max_typed, publication)
@@ -289,7 +289,7 @@ function M.run_command(fields, max_typed)
 			pcall(cleanup.on_settled, function() _handles[token] = nil; publish_settled() end)
 		end
 		Logger.error(LOG, "The command of a run_command binding could not start: %s.", tostring(refusal))
-		M.notify("user_actions.command_failed", tostring(refusal))
+		M.notify("user_actions.command_not_started")
 		return false
 	end
 	-- A child that settled during admission has already reported itself

@@ -65,7 +65,8 @@ _LLM_Menu_OnWarningInstallClick(ItemName := "", ItemPos := 0, MenuObj := 0) {
 		LLM_Menu_BootstrapOllama(true)
 	} catch as err {
 		LoggerError("LLM", "Bootstrap raised: " err.Message ".")
-		try NotifierSend(t("common.error_prefix") . err.Message, Map("title", t("llm.deps.tray_title"), "level", "error", "sound", true))
+		; The exception is English detail: the log above keeps it.
+		try NotifierSend(t("llm.deps.install_failed"), Map("title", t("llm.deps.tray_title"), "level", "error", "sound", true))
 	}
 }
 

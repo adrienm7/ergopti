@@ -77,15 +77,18 @@ _LTP_Failure() {
 		global _LLM_Menu
 		Calls := []
 		Send := (Args*) => Calls.Push(Args)
-		Failed(Reason) => StrReplace(t("llm.test_prediction.failed"), "{1}", Reason)
+		; The backend's reason is English detail: it goes to the log, never into
+		; the localized notice (i18n-raw-reason-2026-12-16).
+		Failed := t("llm.test_prediction.failed")
+		AssertFalse(InStr(Failed, "{1}"), "the failure sentence takes no reason")
 		LLM_Menu_TestPrediction(Send)
 		Calls[1][3].Call(Map("reason", "quota exceeded"))
-		AssertEqual(Failed("quota exceeded"), _LPP_PendingNotice(), "the backend's reason is shown")
+		AssertEqual(Failed, _LPP_PendingNotice(), "the failure is told in the user's language")
 		LLM_Menu_TestPrediction(Send)
 		Calls[2][2].Call("   ")
-		AssertEqual(Failed("the backend returned an empty answer"), _LPP_PendingNotice(), "a blank answer is a failure")
+		AssertEqual(t("llm.test_prediction.empty"), _LPP_PendingNotice(), "a blank answer is its own sentence")
 		AssertFalse(LLM_Menu_TestPrediction((*) => _AAG_Throw()), "a refused dispatch reports")
-		AssertEqual(Failed("Controlled native refusal."), _LPP_PendingNotice(), "its cause")
+		AssertEqual(Failed, _LPP_PendingNotice(), "a refused dispatch too")
 		; The switch-off withdraws a test in flight.
 		LLM_Menu_TestPrediction(Send)
 		Before := _LPP_PendingNotice()
@@ -94,7 +97,7 @@ _LTP_Failure() {
 		AssertEqual(Before, _LPP_PendingNotice(), "no result after the switch-off")
 	}
 }
-Test("AI menu test prediction: a failure says why, the switch-off withdraws it (ai-test-prediction)", _LTP_Failure)
+Test("AI menu test prediction: a failure is told in the user's language, the switch-off withdraws it (ai-test-prediction)", _LTP_Failure)
 
 ; The active backend's own seams receive the request.
 _LTP_ActiveBackend() {

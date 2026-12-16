@@ -132,20 +132,28 @@ helpers.describe("API menu selection persistence errors", function()
 		end)
 	end)
 
-	helpers.it("(api-selection-errors) names the secret service's refusal instead of a generic failure (linux-api-key-secret-service)", function()
-		isolated(function(state)
-			local Fake = require("tests.support.secret_service_fake")
-			Fake.install().unavailable_reason = "secret-tool is not installed"
-			local action = state.select()
-			helpers.assert_eq(action(), false)
-			helpers.assert_eq(state.read(state.api_path), state.original, "no key is written in plaintext")
-			helpers.assert_eq(state.entries.active().id, "before")
-			helpers.assert_eq(#state.seen.errors, 1)
-			local template = require("core.i18n.engine.i18n").get("menu.llm.api_key_no_secret_store")
-			helpers.assert_true(template:find("{1}", 1, true) ~= nil, "the message carries the reason")
-			helpers.assert_eq(state.seen.errors[1].text, (template:gsub("{1}", "secret-tool is not installed")))
-			Fake.uninstall()
-		end)
+	-- The secret service's refusal is English detail: the dialog tells the
+	-- missing secret-tool and any other refusal in the user's language, the
+	-- log keeps the detail (i18n-raw-reason-2026-12-16).
+	helpers.it("(api-selection-errors) tells the secret service's refusal in the user's language (linux-api-key-secret-service)", function()
+		local I18n = require("core.i18n.engine.i18n")
+		for _, case in ipairs({
+			{ reason = require("ai.engine.settings.api_token_store").TOOL_MISSING, key = "menu.llm.api_key_secret_tool_missing" },
+			{ reason = "the keyring is locked", key = "menu.llm.api_key_no_secret_store" },
+		}) do
+			isolated(function(state)
+				local Fake = require("tests.support.secret_service_fake")
+				Fake.install().unavailable_reason = case.reason
+				local action = state.select()
+				helpers.assert_eq(action(), false)
+				helpers.assert_eq(state.read(state.api_path), state.original, "no key is written in plaintext")
+				helpers.assert_eq(state.entries.active().id, "before")
+				helpers.assert_eq(#state.seen.errors, 1)
+				helpers.assert_eq(state.seen.errors[1].text, I18n.get(case.key))
+				helpers.assert_nil(state.seen.errors[1].text:find(case.reason, 1, true), "no English reason in the dialog")
+				Fake.uninstall()
+			end)
+		end
 	end)
 
 	helpers.it("(api-selection-errors) publishes one successful real selection without an error dialog", function()

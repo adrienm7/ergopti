@@ -320,10 +320,10 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				try {
 					layout = layoutFromEditorDoc(state.doc);
 				} catch (error) {
+					// The error is English detail: the console keeps it.
+					console.error(error);
 					showError(
-						t('layout_analysis.panel.unavailable', {
-							reason: (error && (error.code || error.message)) || 'error'
-						})
+						t('layout_analysis.panel.unavailable', { reason: t('common.reason.unexpected') })
 					);
 					return;
 				}
@@ -742,10 +742,10 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			try {
 				layout = layoutFromEditorDoc(state.doc);
 			} catch (error) {
+				// The error is English detail: the console keeps it.
+				console.error(error);
 				showError(
-					t('layout_analysis.panel.unavailable', {
-						reason: (error && (error.code || error.message)) || 'error'
-					})
+					t('layout_analysis.panel.unavailable', { reason: t('common.reason.unexpected') })
 				);
 				return;
 			}

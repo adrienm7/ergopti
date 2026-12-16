@@ -1993,10 +1993,10 @@
 			state.library = null;
 			if (scan) scan.runner.end();
 			$('lo-library-progress').hidden = true;
+			// The error is English detail: the console keeps it.
+			console.error(error);
 			setLibraryStatus(
-				t(`${PREFIX}library.failed`, {
-					message: error && error.message ? error.message : String(error)
-				}),
+				t(`${PREFIX}library.failed`, { message: t('common.reason.unexpected') }),
 				true
 			);
 		}

@@ -7279,9 +7279,9 @@
 
 		/** A reason a host or a browser gave for a failed save, for the status line. */
 		function failure(error) {
-			return t('layout_analysis.mine.failed', {
-				reason: (error && (error.code || error.message)) || String(error)
-			});
+			// The error is English detail: the console keeps it.
+			console.error(error);
+			return t('layout_analysis.mine.failed', { reason: t('common.reason.unexpected') });
 		}
 
 		/**
@@ -8562,7 +8562,7 @@
 			$('la-user-metrics-all').addEventListener('click', () =>
 				measureUserMetrics().catch((error) => {
 					$('la-user-metrics-status').textContent = t('layout_analysis.movement.rank_failed', {
-						reason: error && error.message ? error.message : String(error)
+						reason: t('common.reason.unexpected')
 					});
 					throw error;
 				})
@@ -8571,7 +8571,7 @@
 			$('la-movement-rank').addEventListener('click', () =>
 				placeMovementAmongLibrary().catch((error) => {
 					$('la-movement-rank-status').textContent = t('layout_analysis.movement.rank_failed', {
-						reason: error && error.message ? error.message : String(error)
+						reason: t('common.reason.unexpected')
 					});
 					throw error;
 				})

@@ -887,7 +887,9 @@ local function _build_llm(ctx)
 				{ title = caption, level = "success" })
 		else
 			local caption = i18n_safe("ollama.delete_fail_title")
-			delivered = Notifier.send(string.format(i18n_safe("ollama.delete_error"), tag, tostring(reason)),
+			-- The reason is the transport's English detail: the log keeps it.
+			Logger.error(LOG, "The model '%s' was not deleted: %s.", tag, tostring(reason))
+			delivered = Notifier.send(string.format(i18n_safe("ollama.delete_error"), tag, i18n_safe("ollama.delete_reason_failed")),
 				{ title = caption, level = "error" })
 		end
 		if delivered ~= true then Logger.warn(LOG, "The model-deletion notice for '%s' was not delivered.", tag) end

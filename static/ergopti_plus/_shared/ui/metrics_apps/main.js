@@ -1207,10 +1207,11 @@ function renderDashboard() {
 			banner.setAttribute('role', 'alert');
 			document.body.appendChild(banner);
 		}
-		// The reader gets the cause; the stack goes to the log above.
+		// The cause is English detail: the log above keeps it, the reader gets a
+		// sentence in their language.
 		banner.textContent = _t('ui_apps.render_error').replace(
 			'{detail}',
-			err instanceof Error ? err.message : String(err)
+			_t('common.reason.unexpected')
 		);
 	} finally {
 		// A good render, the empty period's included, retires the alert an

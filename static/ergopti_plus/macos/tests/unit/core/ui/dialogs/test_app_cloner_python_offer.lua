@@ -105,7 +105,9 @@ helpers.describe("App Cloner Python offer", function()
 		Offer.open(owner(false, { false, "pyobjc_install_failed" }), function(environment)
 			order[#order + 1] = { "launch", #environment }
 		end)
-		helpers.assert_eq(world.alerts[2].body, "apps.cloner.python_offer.failed|pyobjc_install_failed")
+		-- The refusal code stays in the log, never in the localized dialog
+		-- (i18n-raw-reason-2026-12-16).
+		helpers.assert_eq(world.alerts[2].body, "apps.cloner.python_offer.failed")
 		helpers.assert_eq(order, { { "launch", 0 } })
 		restore()
 	end)

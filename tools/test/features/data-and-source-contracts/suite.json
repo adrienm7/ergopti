@@ -1138,6 +1138,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-app-name.cjs"],
 			"repro": "npm run test:i18n-app-name"
+		},
+		{
+			"id": "i18n-no-raw-reasons",
+			"ordinal": 795,
+			"name": "no English failure detail is interpolated into localized text",
+			"cmd": "node",
+			"args": ["tools/test/test-i18n-no-raw-reasons.cjs"],
+			"repro": "npm run test:i18n-no-raw-reasons"
 		}
 	]
 }
