@@ -1221,10 +1221,14 @@ for (const offending of releaseOnlyUnitTests(workflowTexts))
 const launchObserver = pipeline.findStep('Unit test the release launch observer');
 if (
 	launchObserver.file !== MACOS_BOX ||
-	launchObserver.job !== PACKAGE_JOB[MACOS_BOX] ||
+	launchObserver.job !== 'e2e-hs' ||
+	!/env\.MACOS_STAGE_ROLE == 'launcher-native'/.test(launchObserver.body) ||
+	/inputs\.release|refs\/heads\/main/.test(launchObserver.body) ||
 	!/python3 \S+\/macos_release_launch_test\.py$/m.test(launchObserver.body)
 )
-	errors.push('package-macos must unit test the release launch observer on every build');
+	// Build only builds, packages and signs (test-macos-stage-roles): the cell
+	// that owns the build-host tests runs it on every build.
+	errors.push('the launcher cell must unit test the release launch observer on every build');
 // The ratchet itself: the 2026-12-16 smoke step, unit test included, is refused.
 const gatedControl = [
 	'jobs:',

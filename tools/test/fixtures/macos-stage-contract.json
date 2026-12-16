@@ -719,6 +719,12 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 				},
 				{
+					"name": "Unit test the release launch observer",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}",
+					"timeout-minutes": 3,
+					"shell": "bash"
+				},
+				{
 					"name": "Validate the Karabiner-Elements pin onboarding downloads",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 				},
@@ -886,12 +892,6 @@
 				{
 					"name": "Record signed CI archive source",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}",
-					"shell": "bash"
-				},
-				{
-					"name": "Unit test the release launch observer",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
-					"timeout-minutes": 3,
 					"shell": "bash"
 				},
 				{
