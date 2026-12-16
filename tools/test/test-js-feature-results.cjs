@@ -146,7 +146,11 @@ for (const ref of [
 		matrix.filter((row) => row.suite === 'mutation').length,
 		ref === 'refs/heads/main' ? 1 : 0
 	);
-	assert.equal(matrix.length, inventory.features.length + (ref === 'refs/heads/main' ? 3 : 2));
+	assert.equal(
+		matrix.filter((row) => row.suite === 'mutation-rehearsal').length,
+		ref === 'refs/heads/main' ? 0 : 1
+	);
+	assert.equal(matrix.length, inventory.features.length + 3);
 }
 assert.throws(() => createMatrix(inventory, 'main'), /full GitHub ref/);
 assert.throws(() => createMatrix(inventory, 'refs/heads/'), /full GitHub ref/);
@@ -154,7 +158,7 @@ assert.throws(() => createMatrix(inventory, 'refs/heads/main\n'), /full GitHub r
 assert.throws(() => createMatrix({ features: [] }, 'refs/heads/main'), /empty/);
 assert.throws(() => createMatrix({ features: ['menus', 'menus'] }, 'refs/heads/main'), /unique/);
 assert.throws(() => createMatrix({ features: ['menus;echo'] }, 'refs/heads/main'), /slugs/);
-for (const feature of ['properties', 'mutation', 'hotstrings-format'])
+for (const feature of ['properties', 'mutation', 'mutation-rehearsal', 'hotstrings-format'])
 	assert.throws(
 		() => createMatrix({ features: [feature] }, 'refs/heads/main'),
 		/unique literal slugs/
@@ -172,7 +176,7 @@ for (const ref of ['refs/heads/main', 'refs/heads/dev', 'refs/pull/42/merge']) {
 		'Input',
 		'Property tests',
 		'Hotstring TOML formatting',
-		...(ref === 'refs/heads/main' ? ['Mutation tests'] : [])
+		ref === 'refs/heads/main' ? 'Mutation tests' : 'Mutation rehearsal'
 	]);
 	assert.deepEqual(
 		[...displayed.matrix.lot, ...displayed.integration_matrix.lot].sort(),

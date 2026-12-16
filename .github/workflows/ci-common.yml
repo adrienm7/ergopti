@@ -49,7 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     # A lot takes 1 to 5 minutes; a hang fails here instead of after six hours.
     # The main-only mutation lot reruns the harness for each of its ~5,700
-    # mutants and needs about an hour.
+    # mutants and needs about an hour; the rehearsal of every other ref is
+    # one dry run and keeps the 30 minutes.
     timeout-minutes: ${{ matrix.lot == 'Mutation tests' && 90 || 30 }}
     strategy:
       fail-fast: false
@@ -109,6 +110,7 @@ jobs:
                   js) npm run test:js -- --feature "$FEATURE" ;;
                   properties) npm run test:properties ;;
                   mutation) npm run test:mutation ;;
+                  mutation-rehearsal) npm run test:mutation-rehearsal ;;
                   hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;
                   *) exit 1 ;;
               esac

@@ -462,6 +462,7 @@
 		"codegen:onboarding-catalogue": "node ./tools/codegen/codegen-onboarding-catalogue.cjs",
 		"codegen:windows-keyboard-layout": "node ./tools/codegen/codegen-windows-keyboard-layout.cjs",
 		"test:mutation": "stryker run",
+		"test:mutation-rehearsal": "node ./tools/ci/mutation-rehearsal.cjs",
 		"fix:pinned-reads": "node ./tools/lint/fix-pinned-source-reads.cjs --fix",
 		"lint:pinned-reads": "node ./tools/lint/fix-pinned-source-reads.cjs --all",
 		"test:lint-banner-marker-safety": "node ./tools/test/test-lint-banner-marker-safety.cjs",

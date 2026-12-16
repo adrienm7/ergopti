@@ -859,7 +859,9 @@ function checkCore(
 			...inventory.features.map((feature) => ({ suite: 'js', feature })),
 			{ suite: 'properties', feature: 'properties' },
 			{ suite: 'hotstrings-format', feature: 'hotstrings-format' },
-			...(ref === 'refs/heads/main' ? [{ suite: 'mutation', feature: 'mutation' }] : [])
+			ref === 'refs/heads/main'
+				? { suite: 'mutation', feature: 'mutation' }
+				: { suite: 'mutation-rehearsal', feature: 'mutation-rehearsal' }
 		]);
 	}
 	const steps = pipeline.steps(body);
@@ -901,6 +903,7 @@ function checkCore(
 		'    js) npm run test:js -- --feature "$FEATURE" ;;',
 		'    properties) npm run test:properties ;;',
 		'    mutation) npm run test:mutation ;;',
+		'    mutation-rehearsal) npm run test:mutation-rehearsal ;;',
 		'    hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;',
 		'    *) exit 1 ;;',
 		'esac'
@@ -971,7 +974,7 @@ for (const [from, to] of [
 	assert.notEqual(changed, coreCaller, from + ' must mutate the actual Common caller');
 	assert.throws(() => checkCore(changed, core, corePrepare, coreBrowser), from);
 }
-for (const drop of ['mutation', 'properties', 'hotstrings-format']) {
+for (const drop of ['mutation', 'mutation-rehearsal', 'properties', 'hotstrings-format']) {
 	assert.throws(
 		() =>
 			checkCore(coreCaller, core, corePrepare, coreBrowser, (inventory, ref) => {

@@ -2450,6 +2450,7 @@ const COMMON_DISPATCH = [
 	'    js) npm run test:js -- --feature "$FEATURE" ;;',
 	'    properties) npm run test:properties ;;',
 	'    mutation) npm run test:mutation ;;',
+	'    mutation-rehearsal) npm run test:mutation-rehearsal ;;',
 	'    hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;',
 	'    *) exit 1 ;;',
 	'esac'
@@ -3813,6 +3814,12 @@ for (const [what, file, from, to] of [
 		COMMON_BOX,
 		'    mutation) npm run test:mutation ;;',
 		'    mutation) echo skipped ;;'
+	],
+	[
+		'Common omits mutation rehearsal dispatch',
+		COMMON_BOX,
+		'    mutation-rehearsal) npm run test:mutation-rehearsal ;;',
+		'    mutation-rehearsal) echo skipped ;;'
 	],
 	[
 		'Common omits qualified union consumer',

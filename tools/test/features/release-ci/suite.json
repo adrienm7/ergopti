@@ -338,6 +338,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-prerelease-fast-workflow.cjs"],
 			"repro": "node tools/test/test-prerelease-fast-workflow.cjs"
+		},
+		{
+			"id": "js-mutation-rehearsal",
+			"ordinal": 791,
+			"name": "every ref but main rehearses the mutation lot and refuses one that cannot fit its budget",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-rehearsal.cjs"],
+			"repro": "node tools/test/test-mutation-rehearsal.cjs"
 		}
 	]
 }

@@ -27,7 +27,7 @@ function createMatrix(inventory, ref) {
 		if (
 			typeof feature !== 'string' ||
 			!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(feature) ||
-			['properties', 'mutation', 'hotstrings-format'].includes(feature) ||
+			['properties', 'mutation', 'mutation-rehearsal', 'hotstrings-format'].includes(feature) ||
 			seen.has(feature)
 		)
 			throw new Error('Common feature ids must be unique literal slugs');
@@ -36,7 +36,12 @@ function createMatrix(inventory, ref) {
 	});
 	include.push({ suite: 'properties', feature: 'properties' });
 	include.push({ suite: 'hotstrings-format', feature: 'hotstrings-format' });
+	// The full mutation lot runs on main only (about an hour). Every other ref
+	// rehearses it: the instrumented dry run catches a broken sandbox or
+	// configuration, and its projected duration a lot that would outgrow its
+	// budget, before a release meets either (2026-12-16, three main reds).
 	if (ref === 'refs/heads/main') include.push({ suite: 'mutation', feature: 'mutation' });
+	else include.push({ suite: 'mutation-rehearsal', feature: 'mutation-rehearsal' });
 	return { include };
 }
 
@@ -56,6 +61,7 @@ function displayPlan(inventory, ref) {
 					: {
 							properties: 'Property tests',
 							mutation: 'Mutation tests',
+							'mutation-rehearsal': 'Mutation rehearsal',
 							'hotstrings-format': 'Hotstring TOML formatting'
 						}[row.suite];
 			return [lot, row];

@@ -95,7 +95,7 @@ async function run() {
 			.map(stageJob('Integration tests', 'Run shared integration suite'))
 			.map((job, index) => ({ ...job, id: 50 + index }))
 	];
-	assert.equal(Object.keys(selectUnitJobs(plan, jobs, identity)).length, 5);
+	assert.equal(Object.keys(selectUnitJobs(plan, jobs, identity)).length, 6);
 	controls++;
 	// An Integration lot runs only as an Integration job, with its own writer.
 	{
@@ -204,7 +204,7 @@ async function run() {
 		conclusion: 'skipped',
 		steps: []
 	};
-	assert.equal(Object.keys(selectUnitJobs(plan, [...jobs, unexpanded], identity)).length, 5);
+	assert.equal(Object.keys(selectUnitJobs(plan, [...jobs, unexpanded], identity)).length, 6);
 	for (const ran of [
 		{ ...unexpanded, conclusion: 'success' },
 		{ ...unexpanded, steps: [{ name: 'Run shared integration suite', status: 'completed' }] },
@@ -432,7 +432,7 @@ async function run() {
 	};
 	const admitted = await receiveUnit(inventory, actualEnv, reader(model()).readApi, null);
 	assert.equal(admitted.result, null);
-	assert.equal(Object.keys(admitted.selected).length, 5);
+	assert.equal(Object.keys(admitted.selected).length, 6);
 	controls++;
 	// A completed lot whose writer step record still reads "pending" is re-read,
 	// not refused, and stays refused when the record never completes (run 39785389458).
@@ -456,7 +456,7 @@ async function run() {
 		pauses.push(ms);
 	};
 	const caughtUp = await receiveUnit(inventory, actualEnv, laggingReader(2), null, recordPause);
-	assert.equal(Object.keys(caughtUp.selected).length, 5);
+	assert.equal(Object.keys(caughtUp.selected).length, 6);
 	assert.deepEqual(pauses, [10000, 10000], 'each lagging observation waits once before a re-read');
 	controls++;
 	pauses.length = 0;
