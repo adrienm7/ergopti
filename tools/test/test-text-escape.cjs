@@ -14,6 +14,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 const {
 	escapeRegExp,
@@ -90,6 +93,29 @@ assert.equal(
 	'a backslash before no pipe is kept'
 );
 assert.equal(escapeTableCell('one\r\ntwo\nthree'), 'one two three', 'line breaks fold to spaces');
+
+// ==========================================
+// ===== 4/ No hand-rolled dot escapes ======
+// ==========================================
+
+// Escaping only the dots of a value spliced into a RegExp leaves its other
+// metacharacters and its backslashes live (CodeQL js/incomplete-sanitization,
+// alert 181): such a splice goes through escapeRegExp.
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const DOT_ONLY = /\.replace\(\/\\\.\/g, '\\\\\.'\)/;
+assert.ok(DOT_ONLY.test("x.replace(/\\./g, '\\\\.')"), 'the scan recognises a dot-only escape');
+const handRolled = execFileSync('git', ['ls-files', '-z', '--', '*.cjs', '*.js', '*.mjs'], {
+	cwd: ROOT,
+	encoding: 'utf8'
+})
+	.split('\0')
+	.filter(Boolean)
+	.filter((file) => DOT_ONLY.test(fs.readFileSync(path.join(ROOT, file), 'utf8')));
+assert.deepEqual(
+	handRolled,
+	[],
+	'splice a literal into a RegExp with escapeRegExp, not a dot-only escape'
+);
 
 console.log(
 	'[OK] text escapes: regular expressions, regex literals, quoted strings and table cells.'

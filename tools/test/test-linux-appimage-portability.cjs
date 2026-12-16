@@ -1459,7 +1459,7 @@ const ZSYNC = `${APPIMAGE_ASSET}.zsync`;
 // The Linux build and the release publication run in shared actions.
 const linuxWorkflow = read('.github/actions/build-linux/action.yml');
 assert.ok(
-	new RegExp(`\\n\\s+build/linux/${ZSYNC.replace(/\./g, '\\.')}\\n`).test(linuxWorkflow),
+	new RegExp(`\\n\\s+build/linux/${escapeRegExp(ZSYNC)}\\n`).test(linuxWorkflow),
 	'the assets-linux artifact uploads the .zsync'
 );
 assert.ok(

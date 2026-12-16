@@ -28,6 +28,7 @@
 
 'use strict';
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const assert = require('assert');
 const fs = require('fs');
@@ -174,7 +175,7 @@ check('the generated Windows manifest ships every declaration', () => {
 	const generated = fs.readFileSync(GENERATED_AHK, 'utf8');
 	for (const d of declared) {
 		const entry = new RegExp(
-			`Map\\("path", "${d.section}\\.${d.id}",[^\\n]*"superseded_reason_key", "${d.reason.replace(/\./g, '\\.')}"`
+			`Map\\("path", "${d.section}\\.${d.id}",[^\\n]*"superseded_reason_key", "${escapeRegExp(d.reason)}"`
 		);
 		assert.ok(
 			entry.test(generated),

@@ -42,6 +42,7 @@ const path = require('path');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const products = require('../lib/products.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'static', 'ergopti_plus');
@@ -219,7 +220,7 @@ function admittedSourceRetirements(driver, traversed) {
 	);
 	for (const symbol of symbols)
 		assert.ok(
-			!new RegExp('\\b' + symbol.replace(/\./g, '\\.') + '\\b').test(activeToml),
+			!new RegExp('\\b' + escapeRegExp(symbol) + '\\b').test(activeToml),
 			`retired live-menu declaration reappeared: ${symbol}`
 		);
 	const checkManifest = (value) => {
