@@ -340,49 +340,38 @@ _CBRF_SaveDeclinesWhileFlagged(FailAfterRefusal := false) {
 }
 
 
-; Positional guard: the refusal is only worth anything if it happens BEFORE the
-; file is replaced. A guard that drifts below the write (or below the Updates
-; collection that feeds it) still returns false and still passes the assertions
-; above while the config is already gone.
-_CBRF_GuardPrecedesTheWrite() {
-	Body := _DriverFuncBody("SaveFullConfig")
-	Assert(Body != "", "SaveFullConfig() must exist in the driver source")
-
-	GuardPos := InStr(Body, "ConfigFullStateCanPersist()")
-	GuardBody := _DriverFuncBody("ConfigFullStateCanPersist")
-	Assert(GuardBody != "", "the shared full-state admission guard must exist")
-	Assert(InStr(GuardBody, "_ConfigBootReadFailed") > 0,
-		"shared admission must retain unreadable-boot protection")
-	WritePos := _CBRF_CapturedPublisherPosition(Body)
-	Assert(GuardPos > 0,
-		"SaveFullConfig must consult _ConfigBootReadFailed — without it a boot that could not read config.toml persists manifest defaults over the user's settings")
-	Assert(WritePos > 0, "SaveFullConfig must still reach its actual semantic publisher on the nominal path")
-	Assert(GuardPos < WritePos,
-		"the _ConfigBootReadFailed guard must come BEFORE its actual semantic publisher — after it, the user's config has already been replaced")
-	Assert(_CBRF_SemanticGuardAndStrictAck(Body),
-		"the current publisher remains after admission and before its strict Integer-1 ACK")
-	Publisher := _StripFullLineComments(_DriverFuncBody("TOML_ConfigBatchWrite"))
-	Assert(_CBRF_SourceStatementPosition(Publisher,
-		'm)^[ \t]*try return _TOML_BatchWriteImpl\(Path, Updates, ExactSectionPrefixes, "write",[ \t]*\n[ \t]*ProvidedContent\?, ProvidedPresence\?, true, NativeAdmission\)[ \t]*$', "try") > 0,
-		"the current gateway returns the semantic native writer result unchanged")
-	Assert(_CBRF_SourceStatementPosition(Publisher,
-		'm)^[ \t]*NativeAdmission := \(\) => _ConfigWriteLeaseOwns\(Owner, Path\) && _FSNativeAdmissionAccepted\(AdmissionFn\)[ \t]*$', "NativeAdmission") > 0,
-		"optional captured images retain the exact native lease and original caller admission")
-	NativePublisher := _StripFullLineComments(_DriverFuncBody("_TOML_BatchWriteImpl"))
-	SourceBuilder := _StripFullLineComments(_DriverFuncBody("TOML_BuildConfigUpdatedContent"))
-	SourceReceipt := _StripFullLineComments(_DriverFuncBody("_TOML_FinalizeBuildResult"))
-	Assert(NativePublisher != "" && SourceBuilder != "" && SourceReceipt != "",
-		"the private semantic publisher and its exact-source receipt owners must exist")
-	Assert(InStr(NativePublisher, "TOML_BuildConfigDocumentCandidate(") > 0,
-		"the current private publisher still builds the actual complete typed configuration")
-	Assert(InStr(SourceBuilder, 'SourcePresent := FileExist(Path) ? 1 : 0') > 0
-		&& InStr(SourceBuilder, 'SourceBytes := SourcePresent ? FSReadUtf8Exact(Path) : ""') > 0
-		&& InStr(SourceBuilder, 'return _TOML_FinalizeBuildResult(Result, SourcePresent, SourceBytes)') > 0
-		&& InStr(SourceReceipt, 'Result["source_present"] := SourcePresent') > 0
-		&& InStr(SourceReceipt, 'Result["source_content"] := SourceBytes') > 0,
-		"captured presence and physical bytes must come from the real source receipt before classification or collection")
-	Assert(_CBRF_SourceReceiptOwnersAreExecutable(SourceBuilder, SourceReceipt, NativePublisher),
-		"quoted receipt text cannot lend absent source capture, fields or native semantic publication")
+; The order "latch before collection before publication" is driven by
+; _CBRF_LatchBlocksOnlyCollection below: the refused save never reaches its
+; collector or the disk, and the same request publishes once only the latch
+; changes. This test drives the source receipt the publisher is bound to: the
+; candidate carries the physical bytes and presence it was built from, and a
+; refused native admission leaves the file untouched.
+_CBRF_SourceReceiptAndAdmission() {
+	Path := A_Temp . "\ergopti_test_cbrf_receipt_" . A_TickCount . ".toml"
+	try FileDelete(Path)
+	try {
+		Source := _CMJFixtureCurrentSource("[layout]`nenabled = false`n")
+		FileAppend(Source, Path, "UTF-8")
+		_CBRF_PrepareCurrentSource(Path)
+		Before := FSReadUtf8Exact(Path)
+		Updates := [{ Section: "layout", Key: "enabled", Value: TOML_Bool(true) }]
+		Built := TOML_BuildConfigUpdatedContent(Path, Updates)
+		AssertEqual("ok", Built["status"])
+		AssertEqual(1, Built["source_present"], "the receipt records the source it read")
+		AssertEqual(Before, Built["source_content"], "the receipt carries the exact physical bytes")
+		AssertTrue(InStr(Built["content"], "enabled = true") > 0, "the candidate holds the update")
+		AssertFalse(TOML_ConfigBatchWrite(Path, Updates, [], () => false) == 1,
+			"a refused native admission is never acknowledged")
+		AssertEqual(Before, FSReadUtf8Exact(Path), "a refused admission leaves the user's file untouched")
+		AssertTrue(TOML_ConfigBatchWrite(Path, Updates) == 1, "the gateway returns the native ACK unchanged")
+		AssertTrue(InStr(FSReadUtf8Exact(Path), "enabled = true") > 0, "an admitted write publishes")
+		FileDelete(Path)
+		Absent := TOML_BuildConfigUpdatedContent(Path, Updates)
+		AssertEqual(0, Absent["source_present"], "a missing source is recorded as absent")
+		AssertEqual("", Absent["source_content"])
+	} finally {
+		try FileDelete(Path)
+	}
 }
 
 
@@ -394,130 +383,8 @@ Test("meta config-boot-read-failed: a readable config still applies",
 	_CBRF_ApplyStillWorksWhenReadable)
 Test("meta config-boot-read-failed: the persist declines while the sentinel is raised",
 	_CBRF_SaveDeclinesWhileFlagged)
-Test("meta config-boot-read-failed: the persist guard precedes the write",
-	_CBRF_GuardPrecedesTheWrite)
-
-; These mutations consume the same actual body as the positional guard.
-_CBRF_CapturedPublisherPosition(Body) {
-	Position := RegExMatch(Body, 'm)^[ \t]*Written := _TOML_BatchWriteImpl\(BoundPath, Updates, \[\], "write",[ \t]*\n[ \t]*SourceImage\["source_content"\], SourceImage\["source_present"\], true\)[ \t]*$', &Matched)
-	Code := _DriverMaskNonCode(&Body)
-	return Position && SubStr(Code, Position + InStr(Matched[0], "Written", true) - 1, 7) == "Written" ? Position : 0
-}
-
-_CBRF_SemanticGuardAndStrictAck(Body) {
-	GuardPos := RegExMatch(Body, "m)^[ `t]*if !PublicationDebt && !ConfigFullStateCanPersist\(\) \{[ `t]*$")
-	CapturePos := RegExMatch(Body, 'm)^[ \t]*SourceImage := TOML_BuildConfigUpdatedContent\(BoundPath, \[\]\)')
-	ClassifyPos := RegExMatch(Body, 'm)^[ \t]*ObsoleteSource := ConfigFullSnapshotCaptureObsoleteSource\(SourceImage\["source_content"\]\)')
-	CollectPos := RegExMatch(Body, 'm)^[ \t]*Updates := HasMethod\(CollectFn, "Call"\)')
-	WritePos := _CBRF_CapturedPublisherPosition(Body)
-	if !GuardPos || !CapturePos || !ClassifyPos || !CollectPos || !WritePos
-		return false
-	Code := _DriverMaskNonCode(&Body)
-	for Binding in [{ position: GuardPos, token: "if" }, { position: CapturePos, token: "SourceImage" },
-			{ position: ClassifyPos, token: "ObsoleteSource" }, { position: CollectPos, token: "Updates" }] {
-		Offset := InStr(SubStr(Body, Binding.position), Binding.token, true)
-		if SubStr(Code, Binding.position + Offset - 1, StrLen(Binding.token)) != Binding.token
-			return false
-	}
-	AckPos := RegExMatch(Body, "m)^[ `t]*if \(\(Written is Integer\) && Written == 1\)[ `t]*$",, WritePos)
-	AckOffset := AckPos ? InStr(SubStr(Body, AckPos), "if", true) : 0
-	return GuardPos < CapturePos && CapturePos < ClassifyPos && ClassifyPos < CollectPos
-		&& CollectPos < WritePos && AckPos > WritePos
-		&& AckOffset && SubStr(Code, AckPos + AckOffset - 1, 2) == "if"
-}
-
-_CBRF_CurrentPublisherGuardMutations() {
-	Body := _StripFullLineComments(_DriverFuncBody("SaveFullConfig"))
-	Call := 'Written := _TOML_BatchWriteImpl(BoundPath, Updates, [], "write",`n'
-		. '`t`t`t`t`t`tSourceImage["source_content"], SourceImage["source_present"], true)'
-	Assert(InStr(Body, Call, true) > 0, "mutations must own the actual captured-source publisher")
-	AssertTrue(_CBRF_SemanticGuardAndStrictAck(Body), "the actual nominal path remains admitted")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body,
-		Call, StrReplace(Call, "Written :=", "UnrelatedWritten :=", true))),
-		"a suffix-sharing assignment cannot lend an unresolved Written result binding")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body,
-		"if !PublicationDebt && !ConfigFullStateCanPersist()", "if true")), "removing boot admission cannot pass")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(Call . "`n" . Body),
-		"publishing before boot admission cannot pass")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body,
-		"if ((Written is Integer) && Written == 1)", "if Written")), "truthy malformed receipts cannot pass")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body,
-		'SourceImage["source_content"], SourceImage["source_present"], true)',
-		'SourceImage["content"], SourceImage["source_present"], true)')), "candidate bytes cannot replace captured source authority")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body,
-		'SourceImage["source_content"], SourceImage["source_present"], true)',
-		'SourceImage["source_content"], true, true)')), "presence must remain bound to the exact admitted source")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body,
-		"SourceImage := TOML_BuildConfigUpdatedContent(", "UnrelatedSourceImage := TOML_BuildConfigUpdatedContent(")), "unrelated captures cannot lend their source authority")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body,
-		"ConfigFullSnapshotCaptureObsoleteSource(", "UnrelatedSourceClassifier(")), "collection must follow fresh source classification")
-	Quoted := "AuditText := " . Chr(39) . "`n(`n" . Call . "`n)" . Chr(39)
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body, Call, Quoted, true)), "quoted writer data cannot authorize publication")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body, Call, "/*`n" . Call . "`n*/", true)), "commented writer data cannot authorize publication")
-	Ack := "if ((Written is Integer) && Written == 1)"
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body, Ack, "/*`n" . Ack . "`n*/", true)),
-		"commented strict-ACK text cannot authorize a generation")
-	AssertFalse(_CBRF_SemanticGuardAndStrictAck(StrReplace(Body, Ack,
-		"AuditText := " . Chr(39) . "`n(`n" . Ack . "`n)" . Chr(39), true)),
-		"quoted strict-ACK text cannot authorize a generation")
-}
-Test("meta config-boot-read-failed: actual semantic publisher retains causal guard and strict-ACK controls",
-	_CBRF_CurrentPublisherGuardMutations)
-
-; These statements remain owned by the actual reader, finalizer and semantic
-; publisher. A copied source fragment is data, not proof of executable receipt.
-_CBRF_SourceStatementPosition(Body, Pattern, Token) {
-	Position := RegExMatch(Body, Pattern, &Matched)
-	if !Position
-		return 0
-	Offset := InStr(Matched[0], Token, true)
-	Code := _DriverMaskNonCode(&Body)
-	return Offset && SubStr(Code, Position + Offset - 1, StrLen(Token)) == Token ? Position : 0
-}
-
-_CBRF_SourceReceiptOwnersAreExecutable(Builder, Receipt, Publisher) {
-	Presence := _CBRF_SourceStatementPosition(Builder, 'm)^[ \t]*SourcePresent := FileExist\(Path\) \? 1 : 0[ \t]*$', "SourcePresent")
-	Content := _CBRF_SourceStatementPosition(Builder, 'm)^[ \t]*SourceBytes := SourcePresent \? FSReadUtf8Exact\(Path\) : ""[ \t]*$', "SourceBytes")
-	Finalize := _CBRF_SourceStatementPosition(Builder, 'm)^[ \t]*return _TOML_FinalizeBuildResult\(Result, SourcePresent, SourceBytes\)[ \t]*$', "return")
-	PresenceField := _CBRF_SourceStatementPosition(Receipt, 'm)^[ \t]*Result\["source_present"\] := SourcePresent[ \t]*$', "Result")
-	ContentField := _CBRF_SourceStatementPosition(Receipt, 'm)^[ \t]*Result\["source_content"\] := SourceBytes[ \t]*$', "Result")
-	Typed := _CBRF_SourceStatementPosition(Publisher, 'm)^[ \t]*try Admitted := TOML_BuildConfigDocumentCandidate\(SourceBytes, CandidateUpdates, ExactSectionPrefixes\)[ \t]*$', "try")
-	return Presence > 0 && Content > Presence && Finalize > Content
-		&& PresenceField > 0 && ContentField > PresenceField && Typed > 0
-}
-
-_CBRF_SourceReceiptMutation(Builder, Receipt, Publisher, Owner, Statement) {
-	Body := Owner == "builder" ? Builder : Owner == "receipt" ? Receipt : Publisher
-	Assert(InStr(Body, Statement, true) > 0, "each receipt mutation must replace the actual executable native statement")
-	for Replacement in ["AuditText := " . Chr(39) . "`n(`n" . Statement . "`n)" . Chr(39),
-			"/*`n" . Statement . "`n*/"] {
-		Changed := StrReplace(Body, Statement, Replacement, true)
-		AssertFalse(Changed == Body, "receipt quote/comment controls must change the real owner body")
-		AssertFalse(_CBRF_SourceReceiptOwnersAreExecutable(
-			Owner == "builder" ? Changed : Builder,
-			Owner == "receipt" ? Changed : Receipt,
-			Owner == "publisher" ? Changed : Publisher), "quoted or commented statements cannot lend captured-source receipt authority")
-	}
-}
-
-_CBRF_CurrentSourceReceiptGuardMutations() {
-	Builder := _StripFullLineComments(_DriverFuncBody("TOML_BuildConfigUpdatedContent"))
-	Receipt := _StripFullLineComments(_DriverFuncBody("_TOML_FinalizeBuildResult"))
-	Publisher := _StripFullLineComments(_DriverFuncBody("_TOML_BatchWriteImpl"))
-	Assert(Builder != "" && Receipt != "" && Publisher != "", "the native source receipt owners must exist before mutation")
-	AssertTrue(_CBRF_SourceReceiptOwnersAreExecutable(Builder, Receipt, Publisher), "the real source receipt remains admitted")
-	for Spec in [
-		{ owner: "builder", statement: 'SourcePresent := FileExist(Path) ? 1 : 0' },
-		{ owner: "builder", statement: 'SourceBytes := SourcePresent ? FSReadUtf8Exact(Path) : ""' },
-		{ owner: "builder", statement: 'return _TOML_FinalizeBuildResult(Result, SourcePresent, SourceBytes)' },
-		{ owner: "receipt", statement: 'Result["source_present"] := SourcePresent' },
-		{ owner: "receipt", statement: 'Result["source_content"] := SourceBytes' },
-		{ owner: "publisher", statement: 'try Admitted := TOML_BuildConfigDocumentCandidate(SourceBytes, CandidateUpdates, ExactSectionPrefixes)' }
-	]
-		_CBRF_SourceReceiptMutation(Builder, Receipt, Publisher, Spec.owner, Spec.statement)
-}
-Test("meta config-boot-read-failed: actual captured-source receipt rejects nonexecutable authority",
-	_CBRF_CurrentSourceReceiptGuardMutations)
+Test("meta config-boot-read-failed: the persist binds the exact source receipt and refused admissions write nothing",
+	_CBRF_SourceReceiptAndAdmission)
 
 ; Preserve an existing caller obligation through both successful assertions and
 ; a deliberately thrown assertion-path error after the same real refusal.
