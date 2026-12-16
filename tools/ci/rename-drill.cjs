@@ -28,7 +28,7 @@
  *
  * USAGE: node tools/ci/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
  *                                       [--platform windows|macos] [--emit <tar>]
- *        node tools/ci/rename-drill.cjs --moved <tar> --platform windows|macos
+ *        (the same script) --moved <tar> --platform windows|macos
  * ==============================================================================
  */
 
