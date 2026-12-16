@@ -211,6 +211,36 @@ export const LEGACY_PAGES = Object.freeze({
 });
 
 /**
+ * The inline script a former address's page forwards with. It replaces the
+ * location before anything renders, carries the visited query and anchor
+ * along, and sends an anchor that moved to another sub-page to that sub-page.
+ * The base path ('' or '/dev') is read from the address itself, so the script
+ * does not depend on how the page was reached (with or without a trailing
+ * slash, which a relative URL would not survive). It sets
+ * window.__ergoptiLegacyRedirect so the component's mount fallback stays idle.
+ * @param {string} from - LEGACY_PAGES key, the former address.
+ * @returns {string} One inline script element.
+ */
+export function legacyForwardScript(from) {
+	const legacy = LEGACY_PAGES[from];
+	if (!legacy) throw new Error('legacyForwardScript: unknown former page ' + from);
+	return (
+		'<scr' +
+		'ipt>(function(){var p=' +
+		JSON.stringify(from) +
+		',t=' +
+		JSON.stringify(legacy.target) +
+		',a=' +
+		JSON.stringify(legacy.anchors) +
+		',l=location,b=l.pathname.replace(/\\/+$/,"");b=b.slice(0,b.length-p.length);' +
+		'var h=l.hash.slice(1),k=h;try{k=decodeURIComponent(h)}catch(e){}' +
+		'var d=h&&a[k]?a[k]:t,q=l.search;if(q&&d.indexOf("?")>=0)q="&"+q.slice(1);' +
+		'window.__ergoptiLegacyRedirect=true;l.replace(b+d+q+l.hash)})();</scr' +
+		'ipt>'
+	);
+}
+
+/**
  * A site address with its query: the route resolved (base path), the query kept.
  * @param {string} target - A route, with or without a query (« /lab/essayer?layout=ergopti »).
  * @param {function(string): string} resolveRoute - $app/paths resolve.

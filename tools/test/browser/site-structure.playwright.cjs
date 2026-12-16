@@ -435,6 +435,80 @@ async function expectStudioWorkspace(page, origin, basePath, route) {
 	assert.equal(bar.tabRadius, '0px', 'Studio tabs are text links, not pills, on ' + route);
 }
 
+/**
+ * The engine a page runs in, so a failure names it (both engines run the walk).
+ * @param {import('playwright').Page} page Any page of the walk.
+ * @returns {string} "chromium" or "webkit".
+ */
+function browserName(page) {
+	return page.context().browser().browserType().name();
+}
+
+/**
+ * Record each hop of a page's navigations and every request it has not
+ * finished, so a former address that never lands says where it stopped:
+ * the server's slash redirect, the inline replacement, or a resource the
+ * parser waited on before reaching it.
+ * @param {import('playwright').Page} page Fresh page, before its first navigation.
+ * @returns {{report: function(): string}} Readable trace, pending requests last.
+ */
+function traceHops(page) {
+	const start = Date.now();
+	const lines = [];
+	const pending = new Set();
+	const note = (text) => lines.push('  +' + (Date.now() - start) + ' ms ' + text);
+	page.on('request', (request) => {
+		pending.add(request);
+		if (request.isNavigationRequest()) note('navigation request ' + request.url());
+	});
+	page.on('response', (response) => {
+		if (response.request().isNavigationRequest())
+			note('navigation response ' + response.status() + ' ' + response.url());
+	});
+	page.on('requestfinished', (request) => pending.delete(request));
+	page.on('requestfailed', (request) => {
+		pending.delete(request);
+		note('failed ' + request.url() + ' ' + request.failure().errorText);
+	});
+	page.on('framenavigated', (frame) => {
+		if (frame === page.mainFrame()) note('committed ' + frame.url());
+	});
+	return {
+		report: () =>
+			lines.concat([...pending].map((request) => '  still pending ' + request.url())).join('\n')
+	};
+}
+
+/**
+ * Hold every resource a former address's page asks for until the page has
+ * forwarded. A former page must leave before any download: its forward once
+ * came after the template's parser-blocking script, and a runner slow to serve
+ * that script kept WebKit or Chromium on /studio/ for the whole wait. Holding
+ * the downloads turns that timing into a certain failure.
+ * @param {import('playwright').Page} page Fresh page, before its first navigation.
+ * @param {string} formerPath Former address under the base path, without query or anchor.
+ */
+async function holdUntilForwarded(page, formerPath) {
+	const former = formerPath.replace(/\/$/, '');
+	const held = [];
+	let forwarded = false;
+	await page.route('**/*', async (route) => {
+		const request = route.request();
+		if (forwarded) return route.fallback();
+		if (!request.isNavigationRequest()) {
+			held.push(route);
+			return undefined;
+		}
+		// The slash redirect (/studio to /studio/) is still the former address.
+		if (new URL(request.url()).pathname.replace(/\/$/, '') !== former) {
+			forwarded = true;
+			// The former document is gone: its downloads may be cancelled already.
+			for (const pending of held.splice(0)) await pending.fallback().catch(() => {});
+		}
+		return route.fallback();
+	});
+}
+
 /** Every former address lands on its new page, anchors included. */
 async function exerciseRedirects(page, origin, basePath) {
 	for (const [from, to] of REDIRECTS) {
@@ -463,7 +537,10 @@ async function exerciseRedirects(page, origin, basePath) {
 		// loading; a long-lived page then sometimes never settled its next
 		// navigation, so each former address opens in a page of its own.
 		const fresh = await page.context().newPage();
+		const hops = traceHops(fresh);
 		try {
+			if (html.includes('__ergoptiLegacyRedirect'))
+				await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
 			await fresh.goto(origin + basePath + from, { waitUntil: 'commit' });
 			// WebKit can lose the events of the replaced navigation: its load,
 			// and once on the runner the commit waitForURL waited 15 s for. The
@@ -476,7 +553,11 @@ async function exerciseRedirects(page, origin, basePath) {
 				landed = await fresh.evaluate(() => location.href).catch(() => landed);
 				if (landed !== target) await new Promise((resolve) => setTimeout(resolve, 100));
 			}
-			assert.equal(landed, target, 'Former address ' + from);
+			assert.equal(
+				landed,
+				target,
+				'Former address ' + from + ' in ' + browserName(page) + ', hops:\n' + hops.report()
+			);
 			await fresh.locator('#menu-pages').waitFor({ state: 'attached' });
 		} finally {
 			await fresh.close();
@@ -1019,7 +1100,11 @@ async function main(args = process.argv.slice(2)) {
 	const [site, basePath] = [path.resolve(args[0]), args[1]];
 	assert.ok(basePath === '' || basePath === '/dev', 'Unknown site base path');
 	const playwright = require('playwright');
-	for (const name of ['chromium', 'webkit']) await runEngine(playwright[name], site, basePath);
+	for (const name of ['chromium', 'webkit']) {
+		// Every failure of the walk names its engine, not only the redirects'.
+		console.log('Site structure: ' + name + ' under "' + basePath + '"');
+		await runEngine(playwright[name], site, basePath);
+	}
 	console.log(
 		'Site structure: home, menu, version selector, section pages and former addresses PASS on desktop and phone in Chromium and WebKit.'
 	);

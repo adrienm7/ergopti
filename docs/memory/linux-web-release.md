@@ -1404,7 +1404,12 @@ section and 404s: use `resolve('/route')` and `asset('file')`, also in
 `app.html` (`%sveltekit.assets%`). A former address stays as a prerendered
 `LegacyRedirect` page that forwards in an inline script (a meta refresh cannot
 carry the anchor), and is written as `name/index.html` so that `/name/` also
-resolves on GitHub Pages. Action: add a moved page to `LEGACY_PAGES` or an
+resolves on GitHub Pages. The forwarding script is written by
+`src/site/hooks.server.js` right after the charset, ahead of `app.html`'s
+parser-blocking `a11y_prefs.js`: through `svelte:head` it came after that
+download, and a runner slow to serve it kept the CI site test on `/studio/`
+(2026-12-16); `site-structure.playwright.cjs` now holds every download of a
+former page until it forwards. Action: add a moved page to `LEGACY_PAGES` or an
 anchor map instead of deleting its route, and let
 `site-structure.playwright.cjs` cover it.
 

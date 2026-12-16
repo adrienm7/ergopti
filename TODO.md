@@ -590,11 +590,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       toplevel fake (45119239568), the Windows `config` group and the `run_llm_model_browser` watchdog (43347126427)
       never failed again, so they are closed. Fixed: the GitHub API 502 inside CI scripts (the macOS build's managed
       Ollama handoff on `actions/runs/<id>/jobs`) now goes through `tools/ci/github-api-read.cjs`, which repeats a
-      5xx or a dropped connection after 5, 15 and 30 s (`test-github-api-read.cjs`). Left, each needing the run id of
-      a failure before any change:
-  - the site redirect: « Install and launch (Stable site) » of run 49759306371 (main, 2026-12-16) stayed on
-    `/studio/` (the test server's trailing-slash redirect) for the whole wait instead of reaching `/lab`
-    (`site-structure.playwright.cjs` `exerciseRedirects`); the log does not name the engine, so first print it;
+      5xx or a dropped connection after 5, 15 and 30 s (`test-github-api-read.cjs`). Also fixed: the site redirect
+      of run 49759306371 (main, 2026-12-16, « Install and launch (Stable site) » stayed on `/studio/`): the former
+      pages' forwarding script came after `app.html`'s parser-blocking `a11y_prefs.js`, so a slow download held
+      the visitor there; holding that download reproduced it on both engines. `src/site/hooks.server.js` now
+      writes the forward first in the head, and the structure walk holds every download of a former page until
+      it forwards and names the engine and each hop on failure. Left, needing the run id of a failure first:
   - the Windows UIA flake and the artifact download timeouts: no occurrence among those 44 failed runs.
 
 ## Maintainer decisions pending

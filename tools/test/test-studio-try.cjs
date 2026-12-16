@@ -219,14 +219,8 @@ test('the site lists the tab, frames the page and redirects the former page ther
 		'/dev/lab'
 	);
 	// The inline redirect, run on the former address with an anchor and a query.
-	const component = read(
-		path.join(REPO_ROOT, 'src', 'site', 'lib', 'components', 'LegacyRedirect.svelte')
-	);
-	const expression = component.match(/let forward = \$derived\(([\s\S]*?)\n\t\);/);
-	assert.ok(expression, 'the inline redirect script');
 	const forward = (from, href) => {
-		const legacy = nav.LEGACY_PAGES[from];
-		const tag = vm.runInNewContext(expression[1], { JSON, from, legacy });
+		const tag = nav.legacyForwardScript(from);
 		assert.ok(
 			tag.startsWith(SCRIPT_OPEN) && tag.endsWith(SCRIPT_CLOSE),
 			`the redirect is one inline script: ${tag}`

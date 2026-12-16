@@ -72,15 +72,10 @@ function isRealPage(route) {
 	return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
 }
 
-/** Runs LegacyRedirect's inline script on a visited address; returns where it goes. */
+/** Runs a former page's inline forwarding script on a visited address; returns where it goes. */
 function forwarder(nav) {
-	const component = read(
-		path.join(REPO_ROOT, 'src', 'site', 'lib', 'components', 'LegacyRedirect.svelte')
-	);
-	const expression = component.match(/let forward = \$derived\(([\s\S]*?)\n\t\);/);
-	assert.ok(expression, 'the inline redirect script of LegacyRedirect.svelte');
 	return (from, href) => {
-		const tag = vm.runInNewContext(expression[1], { JSON, from, legacy: nav.LEGACY_PAGES[from] });
+		const tag = nav.legacyForwardScript(from);
 		assert.ok(tag.startsWith(SCRIPT_OPEN) && tag.endsWith(SCRIPT_CLOSE), 'one inline script');
 		const url = new URL(href);
 		let replaced = null;
@@ -97,6 +92,45 @@ function forwarder(nav) {
 		});
 		return replaced;
 	};
+}
+
+/**
+ * The prerender hook writes each former page's forward right after the
+ * template's charset, ahead of every script and stylesheet of the template,
+ * and leaves the other pages alone.
+ * @param {object} nav siteNavigation.js module.
+ */
+async function checkForwardLeadsHead(nav) {
+	const hooks = await import(
+		pathToFileURL(path.join(REPO_ROOT, 'src', 'site', 'hooks.server.js')).href
+	);
+	const template = read(path.join(REPO_ROOT, 'src', 'site', 'app.html'));
+	const render = async (id, html) =>
+		hooks.handle({
+			event: { route: { id } },
+			resolve: (_event, options) =>
+				options && options.transformPageChunk
+					? options.transformPageChunk({ html, done: true })
+					: html
+		});
+	for (const from of Object.keys(nav.LEGACY_PAGES)) {
+		const page = await render(from, template);
+		const forward = page.indexOf(nav.legacyForwardScript(from));
+		assert.ok(forward > 0, `${from} carries its forward`);
+		const firstBlocking = page.search(
+			/<script\b(?!>\(function\(\)\{var p=)|<link\b[^>]*stylesheet/
+		);
+		assert.ok(
+			firstBlocking > forward,
+			`${from} forwards before any script or stylesheet of the template`
+		);
+	}
+	assert.equal(await render('/lab', template), template, 'a live page is left alone');
+	await assert.rejects(
+		render('/studio', '<head></head>'),
+		/no <meta charset/,
+		'no charset, no page'
+	);
 }
 
 async function main() {
@@ -153,6 +187,11 @@ async function main() {
 			`the one-page anchor #${anchor}`
 		);
 	assert.equal(forward(OLD_APP, `https://x${OLD_APP}#ep-demo`), '/ergoptia#ep-demo');
+
+	// The forward leads the head: after it in svelte:head, it waited for the
+	// template's parser-blocking script, and a slow download kept the visitor
+	// on the former address (the CI site test stayed on /studio/, 2026-12-16).
+	await checkForwardLeadsHead(nav);
 
 	// 2. Nothing links to a former address but the redirects themselves.
 	const legacyDirs = Object.keys(FORMER).map((route) => path.relative(REPO_ROOT, routeDir(route)));
