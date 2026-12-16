@@ -13,6 +13,7 @@
 'use strict';
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
+const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
@@ -572,6 +573,7 @@ function main() {
 			'package.json',
 			'tools/test/verify-change.cjs',
 			...MANIFEST_DEPENDENCIES,
+			...PLANNER_DEPENDENCIES,
 			'tools/test/lib/host-toolchain.cjs',
 			'tools/test/validate-ahk-suite-manifest.cjs',
 			'tools/test/validate-ahk-e2e-manifest.cjs',
@@ -588,6 +590,7 @@ function main() {
 			fs.copyFileSync(path.join(ROOT, name), target);
 		}
 
+		seedFeatureFolders(scratch);
 		fs.cpSync(path.join(ROOT, 'tools/test/features'), path.join(scratch, 'tools/test/features'), {
 			recursive: true
 		});

@@ -1146,11 +1146,15 @@ function findAhk() {
  * start and reports a null status, which reads as "the gate failed" even though
  * the gate never ran — a false red is as damaging here as a false green.
  */
+// The change scope file of this run, passed to every npm gate it spawns.
+let changeScopeFile = null;
+
 function runNpm(script, extra = []) {
 	return spawnSync('npm', ['run', script, ...(extra.length > 0 ? ['--', ...extra] : [])], {
 		cwd: REPO_ROOT,
 		stdio: 'inherit',
-		shell: true
+		shell: true,
+		...(changeScopeFile ? { env: { ...process.env, VERIFY_CHANGE_SCOPE: changeScopeFile } } : {})
 	});
 }
 
@@ -1367,20 +1371,23 @@ function main() {
 	try {
 		return runGates(gates, changeGates, diagnose);
 	} finally {
-		if (scopeFile) fs.rmSync(scopeFile, { force: true });
+		if (scopeFile) {
+			fs.rmSync(scopeFile, { force: true });
+			changeScopeFile = null;
+		}
 	}
 }
 
 /**
  * Writes the changed paths for the literal ratchet engine
- * and names the file in VERIFY_CHANGE_SCOPE for every gate this run spawns.
+ * for VERIFY_CHANGE_SCOPE, which every npm gate this run spawns receives.
  * @param {string[]} files Changed repo-relative paths.
  * @returns {string} The scope file path.
  */
 function writeChangeScope(files) {
 	const scopeFile = path.join(os.tmpdir(), `verify_change_scope_${process.pid}_${Date.now()}.txt`);
 	fs.writeFileSync(scopeFile, files.map((file) => `${file}\0`).join(''), 'utf8');
-	process.env.VERIFY_CHANGE_SCOPE = scopeFile;
+	changeScopeFile = scopeFile;
 	return scopeFile;
 }
 

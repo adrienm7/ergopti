@@ -1,0 +1,41 @@
+// tools/test/lib/planner-fixture.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Planner Fixture Dependencies
+ * DESCRIPTION:
+ * What a scratch copy of verify-change needs beside the files it copies: the
+ * feature map module, and the feature folders it reads to know which domains
+ * exist. A test that copies the planner spreads PLANNER_DEPENDENCIES into its
+ * copy list and calls seedFeatureFolders, so a planner that gains a dependency
+ * is fixed here once.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { APP_ROOT, FEATURE_ROOTS } = require('./change-features.cjs');
+
+/** Repository-relative files the planner requires beside the ones it names. */
+const PLANNER_DEPENDENCIES = Object.freeze([
+	repoPaths.rel('tools.test', 'lib/change-features.cjs'),
+	repoPaths.rel('tools.test', 'lib/js-feature-inventory.cjs')
+]);
+
+/**
+ * Creates, empty, every feature-root folder of the checkout in a scratch tree.
+ * @param {string} scratch Scratch checkout root.
+ */
+function seedFeatureFolders(scratch) {
+	for (const root of FEATURE_ROOTS) {
+		const source = path.join(repoPaths.REPO_ROOT, APP_ROOT, root);
+		for (const entry of fs.readdirSync(source, { withFileTypes: true }))
+			if (entry.isDirectory())
+				fs.mkdirSync(path.join(scratch, APP_ROOT, root, entry.name), { recursive: true });
+	}
+}
+
+module.exports = { PLANNER_DEPENDENCIES, seedFeatureFolders };
