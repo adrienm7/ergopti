@@ -313,8 +313,6 @@ try {
 		'static/ergopti_plus/linux/updater/native/archive_publication.h',
 		'static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json',
 		'src/shared/layouts/registry/index.json',
-		// The copy reads the registry's manifest path from the generated paths.env.
-		require('../lib/repo-paths.cjs').rel('tools.lib', '_generated', 'paths.env'),
 		'package.json',
 		helperRelative
 	];
@@ -341,7 +339,10 @@ try {
 	for (const file of fs.readdirSync(path.join(ROOT, shellMessages))) {
 		inputs.push(`${shellMessages}/${file}`);
 	}
-	for (const relative of inputs) {
+	// The copy reads the registry's manifest path from the generated paths.env,
+	// which it does not carry into the checkout.
+	const pathsEnv = require('../lib/repo-paths.cjs').rel('tools.lib', '_generated', 'paths.env');
+	for (const relative of [...inputs, pathsEnv]) {
 		const destination = path.join(sourceRoot, relative);
 		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), destination);
