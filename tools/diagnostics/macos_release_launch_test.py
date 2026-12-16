@@ -329,6 +329,25 @@ class PublishedArchiveTests(unittest.TestCase):
             observer.published_archive_bindings(execute)
         self.assertEqual(len(calls), 1)
 
+    @staticmethod
+    def manifest_dependencies(original_root):
+        """Read the files a manifest reader needs from their one Node owner."""
+        listed = subprocess.run(
+            [
+                "node",
+                "-e",
+                "const paths = require('#paths');"
+                "const owner = paths.rel('tools.test', 'lib', 'manifest-fixture.cjs');"
+                "process.stdout.write(JSON.stringify("
+                "require('./' + owner).MANIFEST_DEPENDENCIES));",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+            cwd=original_root,
+        )
+        return json.loads(listed.stdout)
+
     @contextmanager
     def policy_fixture(self):
         """Give the actual Node owner an independent classified data fixture."""
@@ -339,9 +358,8 @@ class PublishedArchiveTests(unittest.TestCase):
                 "tools/build/macos-release-archives.cjs",
                 "tools/lib/owned-descriptor-read.cjs",
                 "tools/lib/paths.cjs",
-                "tools/lib/repo-paths.cjs",
-                "manifest/paths.json",
                 "static/ergopti_plus/_shared/updater/data/defaults.json",
+                *self.manifest_dependencies(original_root),
             ):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
