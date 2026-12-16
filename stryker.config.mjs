@@ -110,10 +110,13 @@ const config = {
 		high: 100
 	},
 
-	timeoutMS: 30000,
-	// Every mutant reruns the whole harness, so the run scales with the cores:
-	// at two workers the 5,700 mutants outlast the CI lot's time budget.
-	concurrency: os.availableParallelism(),
+	// The whole harness runs in about a second, so a mutant still running after
+	// five more is an infinite loop; a longer grace only lets it eat the
+	// runner's memory, which once got the CI runner shut down.
+	timeoutMS: 5000,
+	// Every mutant reruns the whole harness, so the run scales with the cores,
+	// one kept free for Stryker and the runner itself.
+	concurrency: Math.max(1, os.availableParallelism() - 1),
 	tempDirName: '.stryker-tmp',
 	cleanTempDir: true,
 
