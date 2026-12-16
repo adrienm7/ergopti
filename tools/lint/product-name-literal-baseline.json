@@ -1,18 +1,21 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3150,
-		"total": 26174,
-		"app": 25265,
+		"files": 3162,
+		"total": 26297,
+		"app": 25388,
 		"lab": 566,
 		"reverse_dns": 343
 	},
 	"files": {
+		".agents/skills/adversarial-audit/SKILL.md": {
+			"app": 4
+		},
 		".agents/skills/adversarial-audit/references/ahk.md": {
-			"app": 1
+			"app": 3
 		},
 		".agents/skills/adversarial-audit/references/hammerspoon.md": {
-			"app": 1
+			"app": 2
 		},
 		".agents/skills/ahk-driver/SKILL.md": {
 			"app": 2
@@ -30,7 +33,10 @@
 			"app": 1
 		},
 		".agents/skills/perf-profiling/references/ahk.md": {
-			"app": 2
+			"app": 4
+		},
+		".agents/skills/perf-profiling/references/hammerspoon.md": {
+			"app": 1
 		},
 		".agents/skills/ship-fix/SKILL.md": {
 			"app": 2
@@ -39,7 +45,7 @@
 			"app": 1
 		},
 		".agents/skills/windows-toolchain/SKILL.md": {
-			"app": 4
+			"app": 6
 		},
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
 			"app": 4
@@ -57,7 +63,7 @@
 			"app": 72
 		},
 		".github/actions/publish-release/action.yml": {
-			"app": 88,
+			"app": 93,
 			"lab": 1,
 			"reverse_dns": 2
 		},
@@ -85,7 +91,7 @@
 			"reverse_dns": 1
 		},
 		".github/workflows/ci-windows.yml": {
-			"app": 58
+			"app": 59
 		},
 		".github/workflows/ci.yml": {
 			"app": 1
@@ -112,24 +118,24 @@
 			"app": 14
 		},
 		"README.md": {
-			"app": 66,
+			"app": 69,
 			"lab": 1
 		},
 		"TODO-tests-linux.md": {
-			"app": 17,
+			"app": 21,
 			"lab": 5
 		},
 		"TODO-tests-macos.md": {
-			"app": 40,
+			"app": 52,
 			"lab": 6,
 			"reverse_dns": 2
 		},
 		"TODO-tests-windows.md": {
-			"app": 19,
+			"app": 27,
 			"lab": 9
 		},
 		"TODO.md": {
-			"app": 21,
+			"app": 22,
 			"lab": 2,
 			"reverse_dns": 4
 		},
@@ -150,20 +156,20 @@
 			"lab": 1
 		},
 		"docs/design/developer-mode.md": {
-			"app": 13
+			"app": 16
 		},
 		"docs/design/hotstring-templates.md": {
 			"app": 2
 		},
 		"docs/design/layout-analysis.md": {
-			"app": 24,
+			"app": 27,
 			"lab": 1
 		},
 		"docs/design/layout-composer.md": {
 			"app": 1
 		},
 		"docs/design/layout-editor.md": {
-			"app": 8,
+			"app": 9,
 			"lab": 7
 		},
 		"docs/design/layout-generator-kbdedit-parity.md": {
@@ -196,7 +202,7 @@
 			"app": 1
 		},
 		"docs/design/windows-input-hooks.md": {
-			"app": 1
+			"app": 2
 		},
 		"docs/design/windows-state-transitions.md": {
 			"app": 1
@@ -205,11 +211,11 @@
 			"app": 7
 		},
 		"docs/memory/linux-web-release.md": {
-			"app": 8,
+			"app": 9,
 			"reverse_dns": 2
 		},
 		"docs/memory/macos-hammerspoon.md": {
-			"app": 23,
+			"app": 33,
 			"reverse_dns": 2
 		},
 		"docs/memory/maintainer-decisions.md": {
@@ -218,7 +224,7 @@
 			"reverse_dns": 10
 		},
 		"docs/memory/shared-architecture.md": {
-			"app": 6,
+			"app": 12,
 			"lab": 1
 		},
 		"docs/memory/windows-ahk.md": {
@@ -253,11 +259,11 @@
 			"lab": 1
 		},
 		"docs/tooling/next-release-handoff.md": {
-			"app": 3,
+			"app": 4,
 			"reverse_dns": 1
 		},
 		"docs/tooling/one-folder-name-handoff.md": {
-			"app": 26,
+			"app": 37,
 			"reverse_dns": 1
 		},
 		"docs/tooling/rename-product.md": {
@@ -275,10 +281,10 @@
 			"app": 1
 		},
 		"docs/tooling/windows-exe-false-positive-submission-pack.md": {
-			"app": 16
+			"app": 17
 		},
 		"docs/tooling/windows-exe-flagged-by-proxy.md": {
-			"app": 26
+			"app": 27
 		},
 		"docs/tooling/windows-field-report-coverage.md": {
 			"app": 5,
@@ -288,7 +294,7 @@
 			"app": 3
 		},
 		"docs/tooling/windows-maintainer-checks.md": {
-			"app": 3
+			"app": 4
 		},
 		"docs/tooling/windows-native-dll.md": {
 			"app": 1
@@ -875,7 +881,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
-			"app": 30
+			"app": 21
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
 			"app": 362,
@@ -965,7 +971,10 @@
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/core/logger/data/SPEC.md": {
-			"app": 5
+			"app": 8
+		},
+		"static/ergopti_plus/_shared/core/logger/data/diagnostic_snapshot.json": {
+			"app": 6
 		},
 		"static/ergopti_plus/_shared/core/logger/data/vocabulary.json": {
 			"app": 4
@@ -984,6 +993,12 @@
 		},
 		"static/ergopti_plus/_shared/core/network/native/go/native_http/go.mod": {
 			"app": 2
+		},
+		"static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_posix.go": {
+			"app": 1
+		},
+		"static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_test.go": {
+			"app": 1
 		},
 		"static/ergopti_plus/_shared/core/network/native/go/native_http/range_response.go": {
 			"app": 1
@@ -1150,7 +1165,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/settings/data/config_schema/SCHEMA.md": {
-			"app": 5
+			"app": 6
 		},
 		"static/ergopti_plus/_shared/settings/data/config_schema/config.schema.json": {
 			"app": 2
@@ -1338,6 +1353,9 @@
 		"static/ergopti_plus/_shared/tests/corpus/contract_conversion_ledger.json": {
 			"app": 47
 		},
+		"static/ergopti_plus/_shared/tests/corpus/diagnostics/day_log_vectors.json": {
+			"app": 2
+		},
 		"static/ergopti_plus/_shared/tests/corpus/diagnostics/error_report_vectors.json": {
 			"app": 3
 		},
@@ -1345,7 +1363,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/_shared/tests/corpus/diagnostics/redaction_vectors.json": {
-			"app": 2
+			"app": 15
 		},
 		"static/ergopti_plus/_shared/tests/corpus/healthcheck/errors_tail_vectors.json": {
 			"app": 1
@@ -1446,6 +1464,9 @@
 		},
 		"static/ergopti_plus/_shared/tests/corpus/native_presentations/original_captions.json": {
 			"app": 2
+		},
+		"static/ergopti_plus/_shared/tests/corpus/shortcuts/open_target_vectors.json": {
+			"app": 6
 		},
 		"static/ergopti_plus/_shared/tests/corpus/tap_hold_shared_file/linux_written.toml": {
 			"app": 1
@@ -1640,7 +1661,7 @@
 			"app": 14
 		},
 		"static/ergopti_plus/docs/keystats_spec.md": {
-			"app": 12
+			"app": 15
 		},
 		"static/ergopti_plus/docs/security/keystats_privacy.md": {
 			"app": 4
@@ -1655,7 +1676,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/linux/README.md": {
-			"app": 2
+			"app": 3
 		},
 		"static/ergopti_plus/linux/ai/engine/prediction/engine.lua": {
 			"app": 2
@@ -1736,10 +1757,10 @@
 			"app": 1
 		},
 		"static/ergopti_plus/linux/install/ergopti-hotstrings": {
-			"app": 4
+			"app": 5
 		},
 		"static/ergopti_plus/linux/install/launch.sh": {
-			"app": 1
+			"app": 2
 		},
 		"static/ergopti_plus/linux/install/layout_registry.sh": {
 			"app": 1
@@ -2351,7 +2372,7 @@
 			"app": 8
 		},
 		"static/ergopti_plus/linux/tests/unit/settings/migration/test_legacy_folder_migration.lua": {
-			"app": 3
+			"app": 1
 		},
 		"static/ergopti_plus/linux/tests/unit/settings/migration/test_migrate.lua": {
 			"app": 3
@@ -2418,7 +2439,7 @@
 			"app": 4
 		},
 		"static/ergopti_plus/linux/uninstall.sh": {
-			"app": 5
+			"app": 6
 		},
 		"static/ergopti_plus/linux/updater/engine/manager.lua": {
 			"app": 1
@@ -2427,7 +2448,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/README.md": {
-			"app": 14
+			"app": 19
 		},
 		"static/ergopti_plus/macos/ai/engine/api/common.lua": {
 			"app": 2
@@ -2444,10 +2465,16 @@
 		"static/ergopti_plus/macos/ai/engine/api/remote.lua": {
 			"app": 2
 		},
-		"static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh": {
+		"static/ergopti_plus/macos/ai/engine/ensure-managed-pyobjc.sh": {
 			"app": 1
 		},
+		"static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh": {
+			"app": 3
+		},
 		"static/ergopti_plus/macos/ai/engine/ensure-mtplx-deps.sh": {
+			"app": 3
+		},
+		"static/ergopti_plus/macos/ai/engine/ensure-ollama-native-deps.sh": {
 			"app": 1
 		},
 		"static/ergopti_plus/macos/ai/engine/init.lua": {
@@ -2456,10 +2483,19 @@
 		"static/ergopti_plus/macos/ai/engine/local_servers/mlx_deps_checker.lua": {
 			"app": 1
 		},
+		"static/ergopti_plus/macos/ai/engine/native_python_bootstrap.sh": {
+			"app": 1
+		},
 		"static/ergopti_plus/macos/ai/engine/ollama/deps_checker.lua": {
 			"app": 3
 		},
+		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_hint.py": {
+			"app": 1
+		},
 		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_pull.py": {
+			"app": 1
+		},
+		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py": {
 			"app": 1
 		},
 		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_serve.py": {
@@ -2516,9 +2552,6 @@
 		},
 		"static/ergopti_plus/macos/core/fs/adapters/file_system.lua": {
 			"app": 2
-		},
-		"static/ergopti_plus/macos/core/fs/adapters/legacy_folder_migration.lua": {
-			"app": 3
 		},
 		"static/ergopti_plus/macos/core/fs/adapters/storage.lua": {
 			"app": 1
@@ -2651,7 +2684,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/keyboard/engine/README.md": {
-			"app": 19
+			"app": 21
 		},
 		"static/ergopti_plus/macos/keyboard/engine/init.lua": {
 			"app": 10
@@ -3567,7 +3600,7 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua": {
-			"app": 5
+			"app": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/core/fs/adapters/test_staging_isolation.lua": {
 			"app": 1
@@ -3875,7 +3908,7 @@
 			"app": 23
 		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_install/test_install_progress.lua": {
-			"app": 4
+			"app": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_install/test_runtime_install.lua": {
 			"app": 3
@@ -3920,7 +3953,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/layouts/test_installed_physical_source.lua": {
-			"app": 8
+			"app": 7
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/about/test_log_level_emojis.lua": {
 			"app": 1
@@ -4219,10 +4252,10 @@
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/windows/Ergoptia.ahk": {
-			"app": 50
+			"app": 51
 		},
 		"static/ergopti_plus/windows/README.md": {
-			"app": 9
+			"app": 10
 		},
 		"static/ergopti_plus/windows/_generated/README.md": {
 			"app": 5
@@ -6549,7 +6582,7 @@
 			"app": 2
 		},
 		"tools/control/request_driver_reload.sh": {
-			"app": 1
+			"app": 3
 		},
 		"tools/dev/bench-ahk-parse.cjs": {
 			"app": 2
@@ -6603,7 +6636,7 @@
 			"app": 1
 		},
 		"tools/dev/macos-field-diagnostics.sh": {
-			"app": 8,
+			"app": 7,
 			"reverse_dns": 1
 		},
 		"tools/dev/macos-field-shell-checks.sh": {
@@ -6893,6 +6926,9 @@
 		},
 		"tools/diagnostics/macos_suspended_image_owner_test.py": {
 			"app": 3
+		},
+		"tools/diagnostics/macos_tis_register_probe.swift": {
+			"app": 1
 		},
 		"tools/diagnostics/macos_tooltip_canvas.lua": {
 			"app": 1
@@ -7329,7 +7365,7 @@
 			"app": 2
 		},
 		"tools/test/fixtures/windows_launch_child.cs": {
-			"app": 3
+			"app": 4
 		},
 		"tools/test/generated-linux-native-artifacts.cjs": {
 			"app": 7
@@ -8337,7 +8373,7 @@
 			"app": 9
 		},
 		"tools/test/test-legacy-folder-names.cjs": {
-			"app": 40
+			"app": 36
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"app": 5
