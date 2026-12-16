@@ -279,7 +279,7 @@ class PreparationControls(unittest.TestCase):
 
         data = plistlib.dumps(
             {
-                "CFBundleIdentifier": "fr.ergopti.remap.console",
+                "CFBundleIdentifier": "fr.ergopti.ergoptia.remap.console",
                 "CFBundleExecutable": "Ergoptia-Remap-Console",
             }
         )

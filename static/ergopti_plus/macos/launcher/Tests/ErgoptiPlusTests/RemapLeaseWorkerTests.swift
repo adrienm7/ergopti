@@ -3302,7 +3302,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 	func testEveryRoleAdmitsTheOwnedRuntimeEndpointAndNamesItsRuntime() {
 		XCTAssertEqual(
 			kOwnedKarabinerCLIPath,
-			"/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli",
+			"/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime/bin/ergoptia_remap_cli",
 			"the Lua owner (ke_paths.lua) must name this exact tool"
 		)
 		let roles: [(LeaseInvocationRole, String, [String])] = [
@@ -3332,7 +3332,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 
 	/// Proves the owned runtime's other binaries and look-alike paths are refused.
 	func testIdentityRejectsEveryOwnedRuntimeExecutableExceptItsCLI() {
-		let runtimeDirectory = "/Library/Application Support/Ergopti/Runtime/"
+		let runtimeDirectory = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime/"
 		let forbiddenPaths = [
 			runtimeDirectory + "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
 			runtimeDirectory
@@ -3340,7 +3340,7 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 			runtimeDirectory + "bin/ergoptia_remap_cli ",
 			runtimeDirectory + "bin/../bin/ergoptia_remap_cli",
 			runtimeDirectory + "bin/ergoptia_remap_cli\u{0}",
-			"/Library/Application Support/Ergopti/bin/ergoptia_remap_cli",
+			"/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/bin/ergoptia_remap_cli",
 			// A per-user look-alike of the root-owned runtime folder.
 			"~/Library/Application Support/" + kMacOSOwnedRuntimeFolderName + "/Runtime/bin/ergoptia_remap_cli",
 			"/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia",

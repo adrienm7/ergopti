@@ -35,7 +35,7 @@ One deliberate exception, documented in the TOML:
 
 - **macOS owned Karabiner runtime** keeps `ErgoptiPlus`
   (`[owned_runtime.macos]`): the root-owned
-  `/Library/Application Support/Ergopti/**` tree and the per-user
+  `/Library/Application Support/Ergoptia/**` tree and the per-user
   `~/Library/Application Support/Ergopti/karabiner` are compiled into the
   patched C++ sources (`remap_runtime_patch.py`) and the pending runtime
   artifact (TODO item 31). Rename them in the change that rebuilds the

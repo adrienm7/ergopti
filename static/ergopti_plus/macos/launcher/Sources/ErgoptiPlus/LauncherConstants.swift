@@ -19,6 +19,11 @@ let kErgoptiBundleId = Identifiers.BundleIds.launcher
 /// Dedicated identity for the embedded GUI runtime. The outer bundle prohibits
 /// duplicate instances, so its child cannot reuse the launcher's identity.
 let kEmbeddedHammerspoonBundleId = Identifiers.BundleIds.hammerspoon
+/// The owned runtime's root-owned system folder, /Library/Application Support/<name>: the application's own name,
+/// the bundle name without its extension (maintainer decision of 2026-12-16). The installer helper compiles this file
+/// and the generated identifiers only, so the name is derived here rather than read from AppDirs.generated.swift,
+/// whose kOwnedRuntimeSystemFolderName holds the same value (LauncherConstantsTests).
+let kOwnedRuntimeSystemFolderName = String(Identifiers.App.bundle.dropLast(".app".count))
 /// Hammerspoon preference key installed before the embedded runtime starts.
 let kHammerspoonConfigKey = "MJConfigFile"
 /// Hammerspoon's own preference keys for its hammer menu bar icon and its Dock icon

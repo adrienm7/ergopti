@@ -47,13 +47,13 @@ inline bool remote_installed_peer_matches(const ergoptiplus::remap::auth::detail
     if (!detail::process(observation.pid, child) || child.pbi_uid != observation.euid ||
         !detail::process(static_cast<pid_t>(child.pbi_ppid), parent) || parent.pbi_uid != observation.euid ||
         !detail::process(getpid(), self) || self.pbi_uid != 0 || !detail::headless_parent(static_cast<pid_t>(parent.pbi_pid))) return false;
-    const auto actual_child = detail::live_leaf(observation.pid, "fr.ergopti.remap.cli",
-        "/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli");
+    const auto actual_child = detail::live_leaf(observation.pid, "fr.ergopti.ergoptia.remap.cli",
+        "/Library/Application Support/Ergoptia/Runtime/bin/ergoptia_remap_cli");
     const auto actual_parent = detail::live_leaf(static_cast<pid_t>(parent.pbi_pid), "fr.ergopti.ergoptia");
-    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.remap.core",
-        "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
+    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.ergoptia.remap.core",
+        "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
     if (!actual_child || !actual_parent || !actual_self || *actual_child != approved || *actual_parent != approved || *actual_self != approved) return false;
-    constexpr const char* lock_path = "/Library/Application Support/Ergopti/.runtime-service-lifecycle-lock";
+    constexpr const char* lock_path = "/Library/Application Support/Ergoptia/.runtime-service-lifecycle-lock";
     const int named = open(lock_path, O_RDONLY | O_NOFOLLOW_ANY | O_CLOEXEC | O_NONBLOCK);
     if (named < 0) return false;
     struct stat lock{}, final_lock{};
@@ -138,13 +138,13 @@ inline bool remote_installed_cleanup_matches(const ergoptiplus::remap::auth::det
     if (!detail::process(observation.pid, child) || child.pbi_uid != observation.euid ||
         !detail::process(static_cast<pid_t>(child.pbi_ppid), parent) || parent.pbi_uid != observation.euid ||
         !detail::process(getpid(), self) || self.pbi_uid != 0 || !detail::headless_parent(static_cast<pid_t>(parent.pbi_pid))) return false;
-    const auto actual_child = detail::live_leaf(observation.pid, "fr.ergopti.remap.cli",
-        "/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli");
+    const auto actual_child = detail::live_leaf(observation.pid, "fr.ergopti.ergoptia.remap.cli",
+        "/Library/Application Support/Ergoptia/Runtime/bin/ergoptia_remap_cli");
     const auto actual_parent = detail::live_leaf(static_cast<pid_t>(parent.pbi_pid), "fr.ergopti.ergoptia");
-    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.remap.core",
-        "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
+    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.ergoptia.remap.core",
+        "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
     if (!actual_child || !actual_parent || !actual_self || *actual_child != approved || *actual_parent != approved || *actual_self != approved) return false;
-    constexpr const char* lock_path = "/Library/Application Support/Ergopti/.runtime-service-lifecycle-lock";
+    constexpr const char* lock_path = "/Library/Application Support/Ergoptia/.runtime-service-lifecycle-lock";
     probe->named = open(lock_path, O_RDONLY | O_NOFOLLOW_ANY | O_CLOEXEC | O_NONBLOCK);
     const int named=probe->named;
     if (named < 0) return false;
@@ -189,7 +189,7 @@ inline std::optional<bool> local_fixed_core_location() noexcept {
   const auto length = proc_pidpath(getpid(), path.data(), static_cast<std::uint32_t>(path.size()));
   if (length <= 0 || static_cast<std::size_t>(length) >= path.size() || path[0] == '\0' ||
       !std::memchr(path.data(), '\0', static_cast<std::size_t>(length) + 1)) return std::nullopt;
-  return std::strcmp(path.data(), "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core") == 0;
+  return std::strcmp(path.data(), "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core") == 0;
 }
 
 inline bool remote_installed_console_matches(const ergoptiplus::remap::auth::detail::peer_observation& observation) {
@@ -206,13 +206,13 @@ inline bool remote_installed_console_matches(const ergoptiplus::remap::auth::det
     if (!detail::process(observation.pid, child) || child.pbi_uid != observation.euid ||
         !detail::process(static_cast<pid_t>(child.pbi_ppid), parent) || parent.pbi_uid != observation.euid ||
         !detail::process(getpid(), self) || self.pbi_uid != 0 || !detail::headless_parent(static_cast<pid_t>(parent.pbi_pid))) return false;
-    const auto actual_child = detail::live_leaf(observation.pid, "fr.ergopti.remap.console",
-        "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console");
+    const auto actual_child = detail::live_leaf(observation.pid, "fr.ergopti.ergoptia.remap.console",
+        "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console");
     const auto actual_parent = detail::live_leaf(static_cast<pid_t>(parent.pbi_pid), "fr.ergopti.ergoptia");
-    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.remap.core",
-        "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
+    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.ergoptia.remap.core",
+        "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core");
     if (!actual_child || !actual_parent || !actual_self || *actual_child != approved || *actual_parent != approved || *actual_self != approved) return false;
-    constexpr const char* lock_path = "/Library/Application Support/Ergopti/.runtime-service-lifecycle-lock";
+    constexpr const char* lock_path = "/Library/Application Support/Ergoptia/.runtime-service-lifecycle-lock";
     const int named = open(lock_path, O_RDONLY | O_NOFOLLOW_ANY | O_CLOEXEC | O_NONBLOCK);
     if (named < 0) return false;
     struct stat lock{}, final_lock{};
@@ -269,9 +269,9 @@ private:
   friend class ::hs274_stream_protocol::runtime;
   core_namespace_hold() = default;
   static constexpr const char* fixed_core =
-      "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core";
+      "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core";
   static constexpr std::array<const char*, 4> names_{
-      "Library", "Application Support", "Ergopti", ".runtime-service-lifecycle-lock"};
+      "Library", "Application Support", "Ergoptia", ".runtime-service-lifecycle-lock"};
   static bool same_directory(const struct stat& left, const struct stat& right) noexcept {
     return left.st_dev == right.st_dev && left.st_ino == right.st_ino && left.st_mode == right.st_mode &&
         left.st_uid == right.st_uid && left.st_gid == right.st_gid && left.st_nlink == right.st_nlink;
@@ -306,12 +306,12 @@ private:
         || !detail::process(static_cast<pid_t>(child.pbi_ppid),parent) || parent.pbi_uid!=fresh.euid
         || !detail::headless_parent(static_cast<pid_t>(parent.pbi_pid))
         || !detail::process(getpid(),self) || self.pbi_uid!=0 || !detail::same_birth(self_,self)) return false;
-    const auto cli=detail::live_leaf(fresh.pid,"fr.ergopti.remap.cli",
-        "/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli");
+    const auto cli=detail::live_leaf(fresh.pid,"fr.ergopti.ergoptia.remap.cli",
+        "/Library/Application Support/Ergoptia/Runtime/bin/ergoptia_remap_cli");
     const auto launcher=detail::live_leaf(static_cast<pid_t>(parent.pbi_pid),"fr.ergopti.ergoptia");
-    const auto core=detail::live_leaf(getpid(),"fr.ergopti.remap.core",fixed_core);
+    const auto core=detail::live_leaf(getpid(),"fr.ergopti.ergoptia.remap.core",fixed_core);
     if (!cli || !launcher || !core || *cli!=leaf || *launcher!=leaf || *core!=leaf) return false;
-    constexpr const char* path="/Library/Application Support/Ergopti/.runtime-service-lifecycle-lock";
+    constexpr const char* path="/Library/Application Support/Ergoptia/.runtime-service-lifecycle-lock";
     const auto& expected=identities_.back();
     const auto matches=[&](const vnode_fdinfowithpath& observed) {
       const auto& value=observed.pvip.vip_vi.vi_stat;
@@ -437,7 +437,7 @@ private:
           fstatat(descriptors_[i - 1], names_[i - 1], &named, AT_SYMLINK_NOFOLLOW);
       if (observed != 0 || (directory ? !same_directory(named, identities_[i]) : !detail::same_file(named, identities_[i]))) return false;
     }
-    const auto actual = detail::live_leaf(getpid(), "fr.ergopti.remap.core", fixed_core);
+    const auto actual = detail::live_leaf(getpid(), "fr.ergopti.ergoptia.remap.core", fixed_core);
     return actual && *actual == publisher_->observed_leaf() && publisher_->current() &&
         detail::process(getpid(), after) && detail::same_birth(before, after) && lock_current() && journals_absent();
   }
@@ -514,7 +514,7 @@ public:
     if (!result->publisher_ || !detail::fixed_lock(result->lock_) || !detail::process(getpid(), result->self_) ||
         !detail::process(getppid(), result->parent_) || result->self_.pbi_ppid != result->parent_.pbi_pid ||
         result->self_.pbi_uid != getuid() || result->parent_.pbi_uid != getuid()) return nullptr;
-    auto self = detail::live_leaf(getpid(), "fr.ergopti.remap.cli", fixed_cli);
+    auto self = detail::live_leaf(getpid(), "fr.ergopti.ergoptia.remap.cli", fixed_cli);
     auto parent = detail::live_leaf(getppid(), "fr.ergopti.ergoptia");
     if (!self || !parent || *self != result->publisher_->observed_leaf() || *parent != *self
         || !detail::headless_parent(getppid())) return nullptr;
@@ -527,7 +527,7 @@ public:
     if (!publisher_ || !publisher_->permits_installed_images() || getuid() == 0 || getuid() != geteuid() || !detail::process(getpid(), self) || !detail::process(getppid(), parent) ||
         !detail::same_birth(self, self_) || !detail::same_birth(parent, parent_) || self.pbi_ppid != parent.pbi_pid ||
         !detail::fixed_lock(lock) || !detail::same_file(lock, lock_) || !detail::headless_parent(getppid())) return false;
-    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.remap.cli", fixed_cli);
+    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.ergoptia.remap.cli", fixed_cli);
     const auto actual_parent = detail::live_leaf(getppid(), "fr.ergopti.ergoptia");
     return actual_self && actual_parent && *actual_self == leaf_ && *actual_parent == leaf_ && publisher_->permits_installed_images();
   }
@@ -539,7 +539,7 @@ public:
     if (!publisher_ || !publisher_->custody_current() || getuid() == 0 || getuid() != geteuid() || !detail::process(getpid(), self) || !detail::process(getppid(), parent) ||
         !detail::same_birth(self, self_) || !detail::same_birth(parent, parent_) || self.pbi_ppid != parent.pbi_pid ||
         !detail::fixed_lock(lock) || !detail::same_file(lock, lock_) || !detail::headless_parent(getppid())) return false;
-    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.remap.cli", fixed_cli);
+    const auto actual_self = detail::live_leaf(getpid(), "fr.ergopti.ergoptia.remap.cli", fixed_cli);
     const auto actual_parent = detail::live_leaf(getppid(), "fr.ergopti.ergoptia");
     return actual_self && actual_parent && *actual_self == leaf_ && *actual_parent == leaf_ && publisher_->custody_current();
     } catch (...) { return false; }
@@ -549,7 +549,7 @@ public:
   ~owner() = default;
 private:
   owner() = default;
-  static constexpr const char* fixed_cli = "/Library/Application Support/Ergopti/Runtime/bin/ergoptia_remap_cli";
+  static constexpr const char* fixed_cli = "/Library/Application Support/Ergoptia/Runtime/bin/ergoptia_remap_cli";
   struct stat lock_{};
   proc_bsdinfo self_{}, parent_{};
   std::vector<unsigned char> leaf_;

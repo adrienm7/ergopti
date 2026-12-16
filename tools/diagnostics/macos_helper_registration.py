@@ -19,7 +19,7 @@ def observe(application, output):
     if sys.platform != "darwin" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise RuntimeError("Helper registration acceptance requires hosted macOS")
     executable = Path(application).resolve(strict=True) / "Contents/MacOS/Ergoptia"
-    label = "gui/" + str(os.getuid()) + "/fr.ergopti.remap-guardian"
+    label = "gui/" + str(os.getuid()) + "/fr.ergopti.ergoptia.remap-guardian"
 
     def inspect_job():
         return subprocess.run(

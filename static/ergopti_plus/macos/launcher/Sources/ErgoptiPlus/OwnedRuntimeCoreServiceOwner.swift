@@ -19,7 +19,7 @@ final class OwnedRuntimeCoreServiceOwner {
 	private static let helperIdentifier = "\(Identifiers.BundleIds.launcher).runtime-installer"
 	private static let label = Identifiers.ServiceLabels.macosCore
 	private static let target = "system/" + label
-	private static let runtime = "/Library/Application Support/Ergopti/Runtime"
+	private static let runtime = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime"
 	private static let core = runtime + "/Ergoptia-Remap-Core.app"
 	private static let executable = core + "/Contents/MacOS/Ergoptia-Remap-Core"
 	private static let plist = "/Library/LaunchDaemons/" + label + ".plist"

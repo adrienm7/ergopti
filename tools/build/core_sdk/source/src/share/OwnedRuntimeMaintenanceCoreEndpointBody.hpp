@@ -158,7 +158,7 @@ inline bool core_endpoint::full_terminal(const std::shared_ptr<record>& original
   return true;
 }
 inline bool core_endpoint::issuer_current(const record& original,const detail::native_peer_observation& observed) const {
-  return observed.self.identifier=="fr.ergopti.remap.core" && observed.self_euid==0 &&
+  return observed.self.identifier=="fr.ergopti.ergoptia.remap.core" && observed.self_euid==0 &&
     observed.self.leaf==original.lineage->leaf_ && original.lineage->matches(observed);
 }
 inline bool core_endpoint::arm_issuer_exit(record& original,const std::shared_ptr<native_socket>& socket) {

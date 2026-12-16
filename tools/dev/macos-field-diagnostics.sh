@@ -37,7 +37,7 @@
 # The quiet window of the idle CPU step; the contract test shortens it.
 FIELD_IDLE_SECONDS="${FIELD_IDLE_SECONDS_OVERRIDE:-20}"
 # The owned runtime's install folder and the Karabiner-Elements locations.
-FIELD_OWNED_RUNTIME_DIR="/Library/Application Support/Ergopti/Runtime"
+FIELD_OWNED_RUNTIME_DIR="/Library/Application Support/Ergoptia/Runtime"
 FIELD_KARABINER_APP="/Applications/Karabiner-Elements.app"
 FIELD_KARABINER_CLI="/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
 # Every process the instance facts follow (pgrep -f regex).
@@ -326,7 +326,7 @@ field_mac_services() {
 field_mac_app_folders() {
 	local dir
 	for dir in "/Applications/${ERGOPTI_APP_BUNDLE}" "${HOME}/Library/Application Support/Ergopti" \
-		"${HOME}/Library/Logs/Ergopti" "/Library/Application Support/Ergopti" "${HOME}/.config/karabiner"; do
+		"${HOME}/Library/Logs/Ergopti" "/Library/Application Support/Ergoptia" "${HOME}/.config/karabiner"; do
 		if [ -e "${dir}" ]; then
 			printf '%s  %s\n' "$(ls -ld "${dir}" 2>&1)" "$(du -sh "${dir}" 2>/dev/null | cut -f1)"
 		else

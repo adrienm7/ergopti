@@ -43,8 +43,8 @@ end
 helpers.describe("owned runtime ports", function()
 	helpers.it("reads a job with a read-only print and maps the unknown-service status to not loaded", function()
 		local ports, calls = load_ports(function() return 113, "" end)
-		helpers.assert_eq(answer(function(cb) ports.launchd.loaded("fr.ergopti.runtime.core", cb) end), false)
-		helpers.assert_eq(calls[1], { executable = "/bin/launchctl", args = { "print", "system/fr.ergopti.runtime.core" } })
+		helpers.assert_eq(answer(function(cb) ports.launchd.loaded("fr.ergopti.ergoptia.runtime.core", cb) end), false)
+		helpers.assert_eq(calls[1], { executable = "/bin/launchctl", args = { "print", "system/fr.ergopti.ergoptia.runtime.core" } })
 	end)
 
 	helpers.it("reports a loaded job and treats any other status or a timeout as unknown", function()

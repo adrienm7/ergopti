@@ -137,7 +137,25 @@ enum FormerIdentityMigration {
 	/// Boots out the remap guardian agent the former bundle registered under its former label, which would
 	/// otherwise keep pointing at a bundle path that no longer holds it. A label that is not loaded is skipped.
 	static func retireFormerGuardian() {
-		let target = "gui/\(getuid())/\(Identifiers.MacosFormer.remapGuardianLabel)"
+		retireGuardian(label: Identifiers.MacosFormer.remapGuardianLabel)
+	}
+
+	/// The launcher domain key recording that the 16.3.0-ergopti.8 dev builds' guardian label was retired.
+	static let interimGuardianRetiredKey = "ergopti_interim_guardian_retired"
+
+	/// Boots out, once, the remap guardian the dev builds before the runtime took the application's namespace
+	/// registered under its interim label: its job still names this bundle's executable, so it would run
+	/// a second guardian beside the current one.
+	static func retireInterimGuardianOnce() {
+		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost, launcher = kErgoptiBundleId as CFString
+		guard CFPreferencesCopyValue(interimGuardianRetiredKey as CFString, launcher, user, host) == nil else { return }
+		retireGuardian(label: Identifiers.MacosFormer.interimRemapGuardianLabel)
+		CFPreferencesSetValue(interimGuardianRetiredKey as CFString, true as CFBoolean, launcher, user, host)
+		CFPreferencesSynchronize(launcher, user, host)
+	}
+
+	private static func retireGuardian(label: String) {
+		let target = "gui/\(getuid())/\(label)"
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
 		process.arguments = ["bootout", target]

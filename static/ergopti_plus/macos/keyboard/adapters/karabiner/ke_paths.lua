@@ -71,11 +71,11 @@ M.NON_PRIVILEGED_AGENTS = SUPPORT_DIR
 M.RUNTIME_SHARED = "shared"
 M.RUNTIME_OWNED = "owned"
 
--- The owned runtime is compiled with its own folder name (app_dirs
--- owned_runtime), kept until the runtime is rebuilt; everything else Ergopti
--- writes lives in the one Ergopti root.
+-- The owned runtime is compiled with two folder names (app_dirs owned_runtime):
+-- its root-owned system tree is the application's own name, its per-user
+-- configuration home stays in the Ergopti data root.
 local OWNED_FOLDER = AppDirs.owned_runtime.macos_folder_name
-local OWNED_RUNTIME_DIR = "/Library/Application Support/" .. OWNED_FOLDER .. "/Runtime"
+local OWNED_RUNTIME_DIR = "/Library/Application Support/" .. AppDirs.owned_runtime.macos_system_folder_name .. "/Runtime"
 local OWNED_CONFIG_HOME = "~/Library/Application Support/" .. OWNED_FOLDER
 local OWNED_CONFIG_DIR = OWNED_CONFIG_HOME .. "/" .. AppDirs.owned_runtime.macos_user_config_folder
 local SUPPORT_HOME = "~/" .. AppDirs.macos.support_relative

@@ -191,7 +191,7 @@ final class UninstallWorkerTests: XCTestCase {
 		XCTAssertTrue(script.hasPrefix("set -e; "), "the first failure must stop the script")
 		XCTAssertTrue(script.contains("launchctl bootout system/\(Identifiers.ServiceLabels.macosCore)"))
 		XCTAssertTrue(script.contains("launchctl bootout system/\(Identifiers.ServiceLabels.macosVirtualHid)"))
-		XCTAssertTrue(script.contains("/bin/rm -rf '/Library/Application Support/Ergopti/Runtime'"))
+		XCTAssertTrue(script.contains("/bin/rm -rf '/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime'"))
 		XCTAssertTrue(script.contains("/bin/rm -f /Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosCore).plist"))
 		XCTAssertFalse(script.contains("org.pqrs"), "the official Karabiner is never touched")
 		XCTAssertFalse(script.contains("||"), "no failure is swallowed")
@@ -202,28 +202,36 @@ final class UninstallWorkerTests: XCTestCase {
 		)
 	}
 
-	/// 1.1.x to 1.2.0: the first install of the rebuilt runtime must retire the runtime the builds before the
-	/// Ergoptia rename installed, under its former labels and folder, before the helper publishes the new one.
-	func testTheFirstInstallRetiresTheFormerRuntimeBeforeTheHelper() {
+	/// 1.1.x (and the 16.3.0-ergopti.8 dev builds) to the application-named runtime: the first install must retire
+	/// every former runtime, under its former labels and system folders, before the helper publishes the new one.
+	func testTheFirstInstallRetiresTheFormerRuntimesBeforeTheHelper() {
 		let former = OwnedRuntimeUninstall.formerRuntimeProgram()
-		let folder = "/Library/Application Support/" + kMacOSFormerOwnedRuntimeFolderName
-		XCTAssertEqual(OwnedRuntimeUninstall.formerFolder, folder)
-		for label in [Identifiers.MacosFormer.coreLabel, Identifiers.MacosFormer.virtualHidLabel] {
+		let folders = kMacOSFormerOwnedRuntimeSystemFolderNames.map { "/Library/Application Support/" + $0 }
+		XCTAssertEqual(OwnedRuntimeUninstall.formerFolders, folders)
+		XCTAssertEqual(kMacOSFormerOwnedRuntimeSystemFolderNames.count, 2, "the 1.1.x folder and the dev runtime's")
+		XCTAssertFalse(folders.contains(OwnedRuntimeUninstall.ownedFolder), "the current folder is never retired")
+		let labels = [Identifiers.MacosFormer.coreLabel, Identifiers.MacosFormer.virtualHidLabel,
+			Identifiers.MacosFormer.interimCoreLabel, Identifiers.MacosFormer.interimVirtualHidLabel]
+		for label in labels {
+			XCTAssertFalse([Identifiers.ServiceLabels.macosCore, Identifiers.ServiceLabels.macosVirtualHid].contains(label), label)
 			XCTAssertTrue(former.contains("if /bin/launchctl print system/\(label) >/dev/null 2>&1; then /bin/launchctl bootout system/\(label); fi; "), label)
 			XCTAssertTrue(former.contains("/bin/rm -f /Library/LaunchDaemons/\(label).plist; "), label)
 		}
-		XCTAssertTrue(former.contains("if [ -L '\(folder)' ]; then exit 77; fi; "))
-		XCTAssertTrue(former.contains("/bin/rm -rf '\(folder)'; "))
+		for folder in folders {
+			XCTAssertTrue(former.contains("if [ -L '\(folder)' ]; then exit 77; fi; /bin/rm -rf '\(folder)'; "), folder)
+		}
 		let stale = OwnedRuntimeUninstall.staleRuntimeProgram()
-		XCTAssertTrue(stale.hasPrefix(former), "the former runtime goes first, in the same administrator shell")
-		XCTAssertTrue(OwnedRuntimeUninstall.script().hasSuffix(former), "the uninstall retires it too")
-		XCTAssertNotEqual(OwnedRuntimeUninstall.formerFolder, OwnedRuntimeUninstall.ownedFolder)
+		XCTAssertTrue(stale.hasPrefix(former), "the former runtimes go first, in the same administrator shell")
+		XCTAssertTrue(OwnedRuntimeUninstall.script().hasSuffix(former), "the uninstall retires them too")
 	}
 
 	func testAFormerRuntimeAloneCountsAsInstalled() {
-		let former = OwnedRuntimeUninstall.formerJobs[0].plist
-		XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == former }))
-		XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == OwnedRuntimeUninstall.formerFolder }))
+		for job in OwnedRuntimeUninstall.formerJobs {
+			XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == job.plist }), job.label)
+		}
+		for folder in OwnedRuntimeUninstall.formerFolders {
+			XCTAssertTrue(OwnedRuntimeUninstall.installed(exists: { $0 == folder }), folder)
+		}
 		XCTAssertFalse(OwnedRuntimeUninstall.installed(exists: { _ in false }))
 	}
 

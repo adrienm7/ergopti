@@ -22,7 +22,7 @@ import uuid
 
 BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
 BASE_SHA256 = "bebd311d6299529a54f7fc414f1353074ad798ca07ee7494eeb14f2f8fbd9277"
-PROVIDER_SHA256 = "da698377a20a48666e3a4dd9e3a4ff597843a83ccd3041a8314c7368f981b07f"
+PROVIDER_SHA256 = "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536"
 
 
 def _load(name, path, data):
@@ -1267,13 +1267,13 @@ class _PreparationSink:
 MACHO_RELATIVE = "tools/build/remap_runtime_macho.py"
 MACHO_SHA256 = "2a695acf4c239d0746357a531cef542f9be0db4315f0b8fbaeaac0e98b013122"
 _SIGNED_PRODUCTS = (
-    ("Runtime/Ergoptia-Remap-Core.app", "fr.ergopti.remap.core", "Ergoptia-Remap-Core"),
+    ("Runtime/Ergoptia-Remap-Core.app", "fr.ergopti.ergoptia.remap.core", "Ergoptia-Remap-Core"),
     (
         "Runtime/Ergoptia-Remap-Console.app",
-        "fr.ergopti.remap.console",
+        "fr.ergopti.ergoptia.remap.console",
         "Ergoptia-Remap-Console",
     ),
-    ("Runtime/bin/ergoptia_remap_cli", "fr.ergopti.remap.cli", None),
+    ("Runtime/bin/ergoptia_remap_cli", "fr.ergopti.ergoptia.remap.cli", None),
 )
 
 
@@ -2004,7 +2004,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = "tools/build/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "b5d518ec165d3cc5ac3856389ecccdf04dd846e33fd4da3b23101fec7045544a"
+PRODUCTION_SHA256 = "9e45f4de7a264243812f3f8b114e837bec7773099f2e7f0224cda7847cc1c99d"
 
 
 @dataclass(frozen=True, slots=True)
@@ -2822,7 +2822,7 @@ _LIVE_OWNED_RECORD_PROFILE = object()
 _SDK_OWNED_RECORD_PROFILE = object()
 LIVE_OWNED_SOURCE_PROFILE = "owned_vhd_broker_source_v2"
 SDK_OWNED_SOURCE_PROFILE = "owned_installed_sdk_source_v1"
-SDK_SOURCE_SUPPLIER_SHA256 = "1d382612ba44bbb1d4f1a9f366f3505bc6960f6f65294e6227979d1fd4744632"
+SDK_SOURCE_SUPPLIER_SHA256 = "fce7db8c4c0ea2cb252e27d3e9f286d1da7da715d44e7703e7164b2fd68f10bc"
 
 
 def validate_owned_record(record):
@@ -3153,7 +3153,7 @@ def observe_products(source, owner, *, repository=None):
     return validate_products(result)
 
 
-SOURCE_FACTORY_SHA256 = "f1db2b26c5edf491a1a077fa4917500a49579b9f3e43fb193485df1f17c22820"
+SOURCE_FACTORY_SHA256 = "34ce91a3b18910613a499a2154019d66048f94b121746f6928c01a19e1d11a2d"
 _SOURCE_FACTORY = None
 
 

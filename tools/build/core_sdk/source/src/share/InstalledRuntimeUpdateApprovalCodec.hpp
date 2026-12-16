@@ -57,7 +57,7 @@ public:
   }
 private:
   static bool stage_image(std::string_view value) {
-    constexpr std::string_view prefix = "/Library/Application Support/Ergopti/.runtime-installer-";
+    constexpr std::string_view prefix = "/Library/Application Support/Ergoptia/.runtime-installer-";
     constexpr std::string_view suffix = "/Helper.app/Contents/MacOS/Ergoptia-Runtime-Installer";
     if (value.size() != prefix.size() + 36 + suffix.size()
         || value.substr(0, prefix.size()) != prefix

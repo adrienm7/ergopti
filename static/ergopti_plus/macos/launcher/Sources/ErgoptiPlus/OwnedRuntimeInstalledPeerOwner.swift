@@ -9,7 +9,7 @@ final class OwnedRuntimeInstalledPeerOwner {
 	// Native custody survives caller reference loss until fully acknowledged explicit retirement.
 	private static let rootLock = NSLock()
 	private static var active: [ObjectIdentifier: OwnedRuntimeInstalledPeerOwner] = [:]
-	private static let runtime = URL(fileURLWithPath: "/Library/Application Support/Ergopti/Runtime", isDirectory: true)
+	private static let runtime = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
 	private static let cliRelative = "bin/ergoptia_remap_cli"
 	private static let consoleRelative = "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console"
 	private let lock = NSRecursiveLock()

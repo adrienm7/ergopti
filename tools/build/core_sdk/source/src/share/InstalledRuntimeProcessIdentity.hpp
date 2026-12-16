@@ -70,7 +70,7 @@ inline bool fixed_lock(struct stat& identity) {
   int parent = open("/", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
   if (parent < 0) return false;
   bool accepted = protected_directory(parent);
-  for (const char* component : {"Library", "Application Support", "Ergopti"}) {
+  for (const char* component : {"Library", "Application Support", "Ergoptia"}) {
     if (!accepted) break;
     const int next = openat(parent, component, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
     const bool previous_closed = close(parent) == 0;

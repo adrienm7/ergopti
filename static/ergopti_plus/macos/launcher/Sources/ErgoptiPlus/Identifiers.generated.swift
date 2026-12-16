@@ -18,14 +18,14 @@ enum Identifiers {
 	enum SigningIds {
 		static let runtimeInstaller = "fr.ergopti.ergoptia.runtime-installer"
 		static let installedPhysicalSource = "fr.ergopti.ergoptia.installed-physical-source"
-		static let remapCore = "fr.ergopti.remap.core"
-		static let remapConsole = "fr.ergopti.remap.console"
-		static let remapCli = "fr.ergopti.remap.cli"
+		static let remapCore = "fr.ergopti.ergoptia.remap.core"
+		static let remapConsole = "fr.ergopti.ergoptia.remap.console"
+		static let remapCli = "fr.ergopti.ergoptia.remap.cli"
 	}
 	enum ServiceLabels {
-		static let macosCore = "fr.ergopti.runtime.core"
-		static let macosRemapGuardian = "fr.ergopti.remap-guardian"
-		static let macosVirtualHid = "fr.ergopti.runtime.vhid"
+		static let macosCore = "fr.ergopti.ergoptia.runtime.core"
+		static let macosRemapGuardian = "fr.ergopti.ergoptia.remap-guardian"
+		static let macosVirtualHid = "fr.ergopti.ergoptia.runtime.vhid"
 	}
 	enum Hosts {
 		static let github = "github.com"
@@ -55,5 +55,8 @@ enum Identifiers {
 		static let coreLabel = "com.ergoptiplus.runtime.core"
 		static let virtualHidLabel = "com.ergoptiplus.runtime.vhid"
 		static let remapGuardianLabel = "com.ergoptiplus.remap-guardian"
+		static let interimCoreLabel = "fr.ergopti.runtime.core"
+		static let interimVirtualHidLabel = "fr.ergopti.runtime.vhid"
+		static let interimRemapGuardianLabel = "fr.ergopti.remap-guardian"
 	}
 }

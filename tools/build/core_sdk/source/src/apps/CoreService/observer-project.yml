@@ -3,7 +3,7 @@ name: Ergoptia-Remap-Core-Observer
 targets:
   Ergoptia-Remap-Core:
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: fr.ergopti.remap.core
+      PRODUCT_BUNDLE_IDENTIFIER: fr.ergopti.ergoptia.remap.core
       CODE_SIGN_ENTITLEMENTS: ''
       CODE_SIGN_IDENTITY: '-'
       CODE_SIGN_STYLE: Manual
@@ -52,7 +52,7 @@ targets:
 
   Core-NativeObserver-Positive:
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: fr.ergopti.remap.core
+      PRODUCT_BUNDLE_IDENTIFIER: fr.ergopti.ergoptia.remap.core
       CODE_SIGN_ENTITLEMENTS: ''
       CODE_SIGN_IDENTITY: '-'
       CODE_SIGN_STYLE: Manual
@@ -98,7 +98,7 @@ targets:
 
   Core-NativeObserver-Production-Negative:
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: fr.ergopti.remap.core
+      PRODUCT_BUNDLE_IDENTIFIER: fr.ergopti.ergoptia.remap.core
       CODE_SIGN_ENTITLEMENTS: ''
       CODE_SIGN_IDENTITY: '-'
       CODE_SIGN_STYLE: Manual

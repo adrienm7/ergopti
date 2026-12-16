@@ -434,13 +434,18 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
-  runtime under `/Library/Application Support/Ergopti` with its per-user `karabiner` home in the Ergopti support
+  runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
   folder (runtime 16.3.0-ergopti.8), the first-start rename of a Sparkle-updated `ErgoptiPlus.app`, the copy of the
   former preferences, the one-time re-grant notice, the retirement of the former runtime in the first install's
   administrator shell, the `ErgoptiPlus.app.*` asset aliases feeding Sparkle, and the Homebrew `cask_renames.json`.
   Left: field check of the 1.1.x to 1.2.0 path on a real Mac (TODO-tests-macos.md); retire the aliases, switch the
   appcast to `Ergoptia.app.tar.xz` and drop `macos_former` once two stable releases after 1.2.0 have shipped and
   2027-02-12 has passed.
+- **Runtime named after the application (maintainer decision, 2026-12-16).** Done in code: system folder
+  `/Library/Application Support/Ergoptia` (from the products manifest), identifiers `fr.ergopti.ergoptia.remap.*`,
+  `fr.ergopti.ergoptia.runtime.*` and `fr.ergopti.ergoptia.remap-guardian`, release `remap-runtime-v16.3.0-ergoptia.9`,
+  and the retirement of the 1.1.x and dev runtimes in the first install. Left: the field check of the upgrade
+  (TODO-tests-macos.md).
 
 ### Windows
 

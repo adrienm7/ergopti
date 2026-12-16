@@ -27,14 +27,14 @@ class Identifiers {
 	class SigningIds {
 		static RUNTIME_INSTALLER := "fr.ergopti.ergoptia.runtime-installer"
 		static INSTALLED_PHYSICAL_SOURCE := "fr.ergopti.ergoptia.installed-physical-source"
-		static REMAP_CORE := "fr.ergopti.remap.core"
-		static REMAP_CONSOLE := "fr.ergopti.remap.console"
-		static REMAP_CLI := "fr.ergopti.remap.cli"
+		static REMAP_CORE := "fr.ergopti.ergoptia.remap.core"
+		static REMAP_CONSOLE := "fr.ergopti.ergoptia.remap.console"
+		static REMAP_CLI := "fr.ergopti.ergoptia.remap.cli"
 	}
 	class ServiceLabels {
-		static MACOS_CORE := "fr.ergopti.runtime.core"
-		static MACOS_REMAP_GUARDIAN := "fr.ergopti.remap-guardian"
-		static MACOS_VIRTUAL_HID := "fr.ergopti.runtime.vhid"
+		static MACOS_CORE := "fr.ergopti.ergoptia.runtime.core"
+		static MACOS_REMAP_GUARDIAN := "fr.ergopti.ergoptia.remap-guardian"
+		static MACOS_VIRTUAL_HID := "fr.ergopti.ergoptia.runtime.vhid"
 	}
 	class Hosts {
 		static GITHUB := "github.com"

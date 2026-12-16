@@ -178,7 +178,7 @@ if (!assemblyFunction) {
 		const product = path.join(fixture, 'ErgoptiPlus');
 		fs.mkdirSync(launcher, { recursive: true });
 		fs.writeFileSync(product, 'launcher');
-		fs.writeFileSync(path.join(launcher, 'fr.ergopti.remap-guardian.plist'), 'plist');
+		fs.writeFileSync(path.join(launcher, 'fr.ergopti.ergoptia.remap-guardian.plist'), 'plist');
 		// The proxy relay builder stands in for Go: it writes the slice it is asked for.
 		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
 		fs.writeFileSync(

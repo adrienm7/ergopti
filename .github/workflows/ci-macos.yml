@@ -1990,7 +1990,7 @@ jobs:
 
       - name: Lint remap guardian LaunchAgent
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: plutil -lint static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist
+        run: plutil -lint static/ergopti_plus/macos/launcher/fr.ergopti.ergoptia.remap-guardian.plist
 
       # The helper refuses foreign contexts; inactive policy retains full tests.
       - name: Prepare scoped native qualification profile

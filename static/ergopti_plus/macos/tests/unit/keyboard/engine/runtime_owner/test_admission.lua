@@ -229,7 +229,7 @@ helpers.describe("owned runtime owner: admission", function()
 		owner.init(world.ports)
 		local _, reason, explanation = admit(owner)
 		helpers.assert_eq(reason, "runtime_job_not_loaded")
-		helpers.assert_contains(explanation, "fr.ergopti.runtime.core")
+		helpers.assert_contains(explanation, "fr.ergopti.ergoptia.runtime.core")
 	end)
 end)
 

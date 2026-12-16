@@ -27,7 +27,7 @@ inline std::optional<std::string> native_executable(pid_t pid) {
   return std::string(path.data(), static_cast<size_t>(end - path.data()));
 }
 inline bool stage_route(const std::string& path) {
-  const std::string prefix = "/Library/Application Support/Ergopti/.runtime-installer-";
+  const std::string prefix = "/Library/Application Support/Ergoptia/.runtime-installer-";
   const std::string suffix = "/Helper.app/Contents/MacOS/Ergoptia-Runtime-Installer";
   if (path.size() != prefix.size() + 36 + suffix.size() || path.compare(0,prefix.size(),prefix) != 0
       || path.compare(prefix.size()+36,suffix.size(),suffix) != 0) return false;
@@ -171,7 +171,7 @@ inline bool remote_staged_maintenance_matches(const detail::observation& fresh) 
     namespace capture=ergoptiplus::installed_capture::detail;
     if (getuid()!=0 || geteuid()!=0 || fresh.euid!=0
         || fresh.self_euid!=0 || fresh.self_egid!=getegid()
-        || fresh.self.identifier!="fr.ergopti.remap.core" || fresh.peer.identifier!="fr.ergopti.ergoptia.runtime-installer"
+        || fresh.self.identifier!="fr.ergopti.ergoptia.remap.core" || fresh.peer.identifier!="fr.ergopti.ergoptia.runtime-installer"
         || audit_token_to_pid(fresh.token)!=fresh.pid || audit_token_to_euid(fresh.token)!=fresh.euid
         || audit_token_to_egid(fresh.token)!=fresh.egid) return false;
     proc_bsdinfo peer_before{},self_before{},peer_after{},self_after{};
@@ -179,8 +179,8 @@ inline bool remote_staged_maintenance_matches(const detail::observation& fresh) 
     if (!path || !capture::process(fresh.pid,peer_before) || peer_before.pbi_uid!=0 || peer_before.pbi_gid!=fresh.egid
         || !capture::process(getpid(),self_before) || self_before.pbi_uid!=0) return false;
     hold=detail::stage_hold::acquire(*path);
-    const auto core=hold && hold->current() ? capture::live_leaf(getpid(),"fr.ergopti.remap.core",
-        "/Library/Application Support/Ergopti/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core") : std::nullopt;
+    const auto core=hold && hold->current() ? capture::live_leaf(getpid(),"fr.ergopti.ergoptia.remap.core",
+        "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core") : std::nullopt;
     admitted=core && *core==hold->leaf() && *core==fresh.self.leaf && detail::actual_guest(fresh,*path,hold->leaf())
         && capture::process(fresh.pid,peer_after) && capture::same_birth(peer_before,peer_after)
         && capture::process(getpid(),self_after) && capture::same_birth(self_before,self_after)

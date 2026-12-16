@@ -7,7 +7,7 @@
 # Removes what a first install of Ergopti's own Karabiner runtime left behind
 # when it stopped before its services: the published Runtime folder, the
 # install journal and the stage folders of earlier attempts, all under
-# /Library/Application Support/Ergopti. The installer helper never rolls
+# /Library/Application Support/Ergoptia. The installer helper never rolls
 # back a transaction that crossed publication, and refuses to install over an
 # existing Runtime (field report 2026-11-09: refused-destination after the
 # 2026-11-08 attempt), so a field Mac stayed blocked until a person removed
@@ -36,7 +36,7 @@ log() { printf '[owned-runtime-reset] %s\n' "$*"; }
 [ "$(uname -s)" = Darwin ] || fail "a Mac is required."
 [ "$#" -eq 0 ] || fail "Expected no argument."
 
-PARENT="/Library/Application Support/Ergopti"
+PARENT="/Library/Application Support/Ergoptia"
 [ -d "$PARENT" ] || { log "No $PARENT: nothing to remove."; exit 0; }
 
 # A finished install has its daemon files and jobs: never touch it.

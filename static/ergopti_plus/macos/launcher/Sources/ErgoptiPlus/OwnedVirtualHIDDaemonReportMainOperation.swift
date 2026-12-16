@@ -103,7 +103,7 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 			let issuer = Issuer(self), channel = OwnedVirtualHIDDaemonReportRequestChannel.Main.acquire(from: issuer)
 			lock.lock(); self.channel = channel; let stopped = self.stopped; lock.unlock()
 			guard !stopped, channel.current() else { markRefused(); return }
-			let generation = UUID().uuidString, stage = URL(fileURLWithPath: "/Library/Application Support/Ergopti/.runtime-installer-" + generation + "/Helper.app")
+			let generation = UUID().uuidString, stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + generation + "/Helper.app")
 			let expectation = HelperExpectation(issuer: issuer, channel: channel, hashes: Set(hashes), stage: stage)
 			guard let slices = OwnedRuntimeInstallMainOperation.sliceCodeHashes(helper) else { markRefused(); return }
 			let requirement = OwnedRuntimeInstallMainOperation.stagedRequirement(leaf: leaf, slices: slices)
@@ -258,7 +258,7 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 	/// directory | invalid requirement specification » at stage_signature (field report 2026-11-08, issue #106).
 	static func testRequirementArgument(_ requirement: String) -> String { "=" + requirement }
 	static func stagedHelperProgram(source: String, stage: URL, requirement: String, digest: String, then command: (String) -> String) -> String {
-		let parent = "/Library/Application Support/Ergopti", directory = stage.deletingLastPathComponent().path
+		let parent = "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", directory = stage.deletingLastPathComponent().path
 		let executable = stage.appendingPathComponent("Contents/MacOS/Ergoptia-Runtime-Installer").path
 		let program = """
 		set -eu

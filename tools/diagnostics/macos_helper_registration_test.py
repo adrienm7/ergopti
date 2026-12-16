@@ -33,7 +33,7 @@ class NativeBoundary:
     def run(self, arguments, **options):
         self.calls.append(arguments)
         if arguments[0] == "/bin/launchctl":
-            if arguments[2] != f"gui/{FIXTURE_UID}/fr.ergopti.remap-guardian":
+            if arguments[2] != f"gui/{FIXTURE_UID}/fr.ergopti.ergoptia.remap-guardian":
                 raise AssertionError("Unexpected guardian user domain")
             if arguments[1] == "print":
                 self.print_count += 1

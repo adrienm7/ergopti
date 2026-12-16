@@ -37,7 +37,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 CORE="$ERGOPTI_SERVICE_LABEL_MACOS_CORE"
 VHID="$ERGOPTI_SERVICE_LABEL_MACOS_VIRTUAL_HID"
-PARENT="/Library/Application Support/Ergopti"
+PARENT="/Library/Application Support/Ergoptia"
 DAEMON="/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app"
 EXPECTED="OWNED_RUNTIME_INSTALL|1|files-published-services-observed-staging-retired"
 

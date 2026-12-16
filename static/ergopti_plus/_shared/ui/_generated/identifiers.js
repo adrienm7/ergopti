@@ -19,14 +19,14 @@ const ERGOPTI_IDENTIFIERS = Object.freeze({
 	signing_ids: Object.freeze({
 		runtime_installer: 'fr.ergopti.ergoptia.runtime-installer',
 		installed_physical_source: 'fr.ergopti.ergoptia.installed-physical-source',
-		remap_core: 'fr.ergopti.remap.core',
-		remap_console: 'fr.ergopti.remap.console',
-		remap_cli: 'fr.ergopti.remap.cli'
+		remap_core: 'fr.ergopti.ergoptia.remap.core',
+		remap_console: 'fr.ergopti.ergoptia.remap.console',
+		remap_cli: 'fr.ergopti.ergoptia.remap.cli'
 	}),
 	service_labels: Object.freeze({
-		macos_core: 'fr.ergopti.runtime.core',
-		macos_remap_guardian: 'fr.ergopti.remap-guardian',
-		macos_virtual_hid: 'fr.ergopti.runtime.vhid'
+		macos_core: 'fr.ergopti.ergoptia.runtime.core',
+		macos_remap_guardian: 'fr.ergopti.ergoptia.remap-guardian',
+		macos_virtual_hid: 'fr.ergopti.ergoptia.runtime.vhid'
 	}),
 	hosts: Object.freeze({
 		github: 'github.com',

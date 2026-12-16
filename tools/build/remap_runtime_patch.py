@@ -30,9 +30,9 @@ PREIMAGES = (
     ("src/bin/cli/project.yml", "03182afff7f5d48c6c7d813a482e12c9e00d089c9cad0e8bc3e07107122d8c6b"),
 )
 OWNED_PRODUCT_IDENTIFIERS = (
-    ("core", "fr.ergopti.remap.core"),
-    ("console", "fr.ergopti.remap.console"),
-    ("cli", "fr.ergopti.remap.cli"),
+    ("core", "fr.ergopti.ergoptia.remap.core"),
+    ("console", "fr.ergopti.ergoptia.remap.console"),
+    ("cli", "fr.ergopti.ergoptia.remap.cli"),
 )
 OWNED_CORE_BUNDLE_IDENTIFIER = dict(OWNED_PRODUCT_IDENTIFIERS)["core"]
 OWNED_CONSOLE_BUNDLE_IDENTIFIER = dict(OWNED_PRODUCT_IDENTIFIERS)["console"]
@@ -121,12 +121,12 @@ def assemble_namespace(
     for old, new, count in (
         (
             "/Library/Application Support/org.pqrs/tmp",
-            "/Library/Application Support/Ergopti/RemapRuntime/tmp",
+            "/Library/Application Support/Ergoptia/RemapRuntime/tmp",
             4,
         ),
         (
             "/Library/Application Support/org.pqrs/config",
-            "/Library/Application Support/Ergopti/RemapRuntime/config",
+            "/Library/Application Support/Ergoptia/RemapRuntime/config",
             1,
         ),
         ("karabiner_core_service_daemon.sock", "core.sock", 2),
@@ -137,11 +137,11 @@ def assemble_namespace(
         ('"karabiner.json"', '"core.json"', 2),
         ('"karabiner_environment"', '"runtime_environment"', 1),
         ('directory /= "karabiner";', 'directory /= "ergopti/remap-runtime";', 2),
-        ("length is 76.", "length is 63.", 1),
-        ("length is 89.", "length is 66.", 1),
+        ("length is 76.", "length is 64.", 1),
+        ("length is 89.", "length is 67.", 1),
         (
             '/user/501/console.sock" length is 85.',
-            '/user/4294967295/console.sock" length is 82.',
+            '/user/4294967295/console.sock" length is 83.',
             1,
         ),
     ):
@@ -152,7 +152,7 @@ def assemble_namespace(
     output[path] = _replace(
         supplied[path].decode("utf-8"),
         '"/var/log/karabiner/core_service.log"',
-        '"/Library/Application Support/Ergopti/RemapRuntime/log/core.log"',
+        '"/Library/Application Support/Ergoptia/RemapRuntime/log/core.log"',
     ).encode("utf-8")
     for path, old_product, product, old_identifier, identifier in (
         (
@@ -735,7 +735,7 @@ PARENT_PREIMAGES = (
 PARENT_HEADER_PREIMAGES = (
     (
         "src/share/remap_runtime_identity.hpp",
-        "f624287c30bf6b622dcc1b082f548146dc078fc7f59263b3b3d69899a80542b0",
+        "c80131954487b83c4942611468c28a5d06524f35bcd1b95946ea94da851583c5",
     ),
     (
         "src/share/remap_runtime_parent.hpp",
@@ -792,7 +792,7 @@ def assemble_parent_namespace(
     )
     replace(
         "src/share/constants.hpp",
-        '  [[nodiscard]] static constexpr std::string_view get_owned_core_service_bundle_identifier() noexcept {\n    return "fr.ergopti.remap.core";\n  }\n',
+        '  [[nodiscard]] static constexpr std::string_view get_owned_core_service_bundle_identifier() noexcept {\n    return "fr.ergopti.ergoptia.remap.core";\n  }\n',
         "  [[nodiscard]] static constexpr std::string_view get_owned_core_service_bundle_identifier() noexcept {\n    return ergoptiplus::remap::identity::identifier(ergoptiplus::remap::identity::role::core);\n  }\n  [[nodiscard]] static constexpr std::string_view get_owned_console_user_server_bundle_identifier() noexcept {\n    return ergoptiplus::remap::identity::identifier(ergoptiplus::remap::identity::role::console);\n  }\n  [[nodiscard]] static constexpr std::string_view get_owned_cli_bundle_identifier() noexcept {\n    return ergoptiplus::remap::identity::identifier(ergoptiplus::remap::identity::role::cli);\n  }\n",
     )
     replace(
@@ -1005,13 +1005,13 @@ def assemble_current_framework_retirement(
 AUTH_RECIPE_PREIMAGES = (
     (
         "src/apps/ConsoleUserServer/project.yml",
-        "a7502580151a6770e7b5e8f342a7fbed0b029ba61421a7a9c4521e51113a4579",
+        "eca70b1ac82ab03871d6acefc85bfec9d09f29c435b1b3d6472f8fa186c0d0cf",
     ),
     (
         "src/apps/CoreService/project.yml",
-        "2636ea2398079b3c2f733cc9cfd6d4fd5e7aa4f5bd568f55345f27d3de73e533",
+        "0f6ff6bd28011fd77c3404d07a19868dd48c71b3353ab3181ce4c35a62731ada",
     ),
-    ("src/bin/cli/project.yml", "2ad575815f8eed207685cb6adb61904acdb2760b8958d826ac9235a306a7fe3e"),
+    ("src/bin/cli/project.yml", "0172415385bfc92ceb6e387031918b9d7b331165a909dce7bc3f3e5fc456caa5"),
 )
 
 

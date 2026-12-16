@@ -207,7 +207,7 @@ enum OwnedRuntimeInstallMainOperation {
 				return refuse("helper_executable", "the downloaded installer helper links outside the system libraries")
 			}
 			try source.verify()
-			let stage = URL(fileURLWithPath: "/Library/Application Support/Ergopti/.runtime-installer-" + UUID().uuidString + "/Helper.app")
+			let stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + UUID().uuidString + "/Helper.app")
 			let requirement = stagedRequirement(leaf: publisher.leaf, slices: slices)
 			let directory = OwnedVirtualHIDDaemonReportMainOperation.quote(stage.deletingLastPathComponent().path)
 			program = OwnedVirtualHIDDaemonReportMainOperation.stagedHelperProgram(source: helper.path, stage: stage,

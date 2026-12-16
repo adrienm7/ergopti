@@ -234,7 +234,7 @@ for (const planted of [
 ])
 	assert(findings(planted, rows).length > 0, `the gate must catch: ${planted}`);
 for (const allowed of [
-	'/Library/Application Support/Ergopti/Runtime',
+	'/Library/Application Support/Ergoptia/Runtime',
 	'~/Library/Application Support/Ergopti/karabiner/karabiner.json',
 	'~/.config/ergopti',
 	'~/.config/ergopti/hammerspoon/config.toml',

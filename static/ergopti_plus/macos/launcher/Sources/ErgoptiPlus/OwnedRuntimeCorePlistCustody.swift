@@ -233,7 +233,7 @@ final class OwnedRuntimeCorePlistCustody {
 	}
 	static func createProduction(owner: OwnedRuntimeCoreProvisionOwner, adoptExisting: Bool = false) throws -> OwnedRuntimeCorePlistCustody {
 		try OwnedRuntimeCorePlistCustody(plistParentURL: URL(fileURLWithPath: "/Library/LaunchDaemons"),
-			ledgerParentURL: URL(fileURLWithPath: "/Library/Application Support/Ergopti"), bytes: try owner.fixedPlistBytes(), protected: true,
+			ledgerParentURL: URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)"), bytes: try owner.fixedPlistBytes(), protected: true,
 			adoptExisting: adoptExisting, admission: { [weak owner] in
 				guard let owner else { throw OwnedRuntimeInstallFailure.traced(.principal) }; try owner.verifyForPlistCustody()
 			})
@@ -242,7 +242,7 @@ final class OwnedRuntimeCorePlistCustody {
 	static func createProductionVirtualHID(owner: OwnedRuntimeCoreProvisionOwner, bytes: Data, adoptExisting: Bool = false) throws -> OwnedRuntimeCorePlistCustody {
 		try owner.verifyForPlistCustody()
 		return try OwnedRuntimeCorePlistCustody(job: .virtualHID, plistParentURL: URL(fileURLWithPath: "/Library/LaunchDaemons"),
-			ledgerParentURL: URL(fileURLWithPath: "/Library/Application Support/Ergopti"), bytes: bytes, protected: true,
+			ledgerParentURL: URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)"), bytes: bytes, protected: true,
 			adoptExisting: adoptExisting, admission: { [weak owner] in
 				guard let owner else { throw OwnedRuntimeInstallFailure.traced(.principal) }; try owner.verifyForPlistCustody()
 			})

@@ -14,14 +14,14 @@
 	"signing_ids": {
 		"runtime_installer": "fr.ergopti.ergoptia.runtime-installer",
 		"installed_physical_source": "fr.ergopti.ergoptia.installed-physical-source",
-		"remap_core": "fr.ergopti.remap.core",
-		"remap_console": "fr.ergopti.remap.console",
-		"remap_cli": "fr.ergopti.remap.cli"
+		"remap_core": "fr.ergopti.ergoptia.remap.core",
+		"remap_console": "fr.ergopti.ergoptia.remap.console",
+		"remap_cli": "fr.ergopti.ergoptia.remap.cli"
 	},
 	"service_labels": {
-		"macos_core": "fr.ergopti.runtime.core",
-		"macos_remap_guardian": "fr.ergopti.remap-guardian",
-		"macos_virtual_hid": "fr.ergopti.runtime.vhid"
+		"macos_core": "fr.ergopti.ergoptia.runtime.core",
+		"macos_remap_guardian": "fr.ergopti.ergoptia.remap-guardian",
+		"macos_virtual_hid": "fr.ergopti.ergoptia.runtime.vhid"
 	},
 	"hosts": {
 		"github": "github.com",
@@ -57,7 +57,10 @@
 		"hammerspoon_bundle_id": "com.ergoptiplus.app.hammerspoon",
 		"core_label": "com.ergoptiplus.runtime.core",
 		"virtual_hid_label": "com.ergoptiplus.runtime.vhid",
-		"remap_guardian_label": "com.ergoptiplus.remap-guardian"
+		"remap_guardian_label": "com.ergoptiplus.remap-guardian",
+		"interim_core_label": "fr.ergopti.runtime.core",
+		"interim_virtual_hid_label": "fr.ergopti.runtime.vhid",
+		"interim_remap_guardian_label": "fr.ergopti.remap-guardian"
 	},
 	"linux_stage": {
 		"infix": "ergopti",

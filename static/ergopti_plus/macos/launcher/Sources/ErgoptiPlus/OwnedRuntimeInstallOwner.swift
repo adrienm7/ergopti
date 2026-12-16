@@ -16,7 +16,7 @@ final class OwnedRuntimeInstallOwner {
 		Product(path: "Ergoptia-Remap-Console.app", identifier: Identifiers.SigningIds.remapConsole, executableRelative: "Contents/MacOS/Ergoptia-Remap-Console"),
 		Product(path: "bin/ergoptia_remap_cli", identifier: Identifiers.SigningIds.remapCli, executableRelative: nil)
 	]
-	private static let parent = URL(fileURLWithPath: "/Library/Application Support/Ergopti", isDirectory: true)
+	private static let parent = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let lock = NSLock()
 	private let publisher: OwnedRuntimePublisherIdentity
 	private let principal: SecCode, leaf: Data, payload: URL, source: OwnedRuntimeInstallTree

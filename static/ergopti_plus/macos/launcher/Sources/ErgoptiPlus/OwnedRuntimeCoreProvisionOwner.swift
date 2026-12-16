@@ -7,8 +7,8 @@ import Security
 
 final class OwnedRuntimeCoreProvisionOwner {
 	private static let identifier = "\(Identifiers.BundleIds.launcher).runtime-installer"
-	private static let runtimeURL = URL(fileURLWithPath: "/Library/Application Support/Ergopti/Runtime", isDirectory: true)
-	private static let dataURL = URL(fileURLWithPath: "/Library/Application Support/Ergopti/RemapRuntime", isDirectory: true)
+	private static let runtimeURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
+	private static let dataURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/RemapRuntime", isDirectory: true)
 	private static let target = "system/\(Identifiers.ServiceLabels.macosCore)"
 	private let creator = getpid()
 	private let publisher: OwnedRuntimePublisherIdentity
