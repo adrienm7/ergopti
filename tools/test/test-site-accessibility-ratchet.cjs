@@ -28,6 +28,7 @@ const vm = require('node:vm');
 const scan = require('./browser/site-accessibility.playwright.cjs');
 const reading = require('./browser/site-reading.cjs');
 const htmlcs = require('./lib/htmlcs.cjs');
+const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 const targetSize = require('./lib/target-size.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -878,10 +879,13 @@ function checkBannerLabelHoldsNoEmoji() {
 	const start = layout.indexOf('<aside class="banner"');
 	const banner = layout.slice(start, layout.indexOf('</aside>', start));
 	assert.ok(banner.includes('VERSION DE DEV'), 'the dev banner label is where this check reads it');
-	const visible = banner
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/<span[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, '')
-		.replace(/<[^>]*>/g, ' ');
+	// The shared scanner drops the comments and the hidden spans in one pass;
+	// a chain of replacements could splice a new "<!--" (CodeQL alert 178).
+	const visible = stripHtmlBlocks(
+		banner,
+		(name, tag) => name === 'span' && /aria-hidden="true"/.test(tag),
+		{ names: ['span'] }
+	).replace(/<[^>]*>/g, ' ');
 	const emoji = visible.match(/\p{Extended_Pictographic}/gu) || [];
 	assert.deepEqual(emoji, [], 'the banner labels hold no emoji outside their own hidden spans');
 }
