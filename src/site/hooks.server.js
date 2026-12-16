@@ -15,7 +15,7 @@
 
 import { LEGACY_PAGES, legacyForwardScript } from '#lib/js/siteNavigation.js';
 
-// The template's first head element (src/site/app.html): the charset declaration
+// The template's first head element (the site's app.html): the charset declaration
 // stays in the document's first bytes, and the forward comes right after it.
 const CHARSET = '<meta charset="utf-8" />';
 

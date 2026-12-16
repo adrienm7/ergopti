@@ -102,9 +102,9 @@ function forwarder(nav) {
  */
 async function checkForwardLeadsHead(nav) {
 	const hooks = await import(
-		pathToFileURL(path.join(REPO_ROOT, 'src', 'site', 'hooks.server.js')).href
+		pathToFileURL(require('../lib/repo-paths.cjs').abs('site', 'hooks.server.js')).href
 	);
-	const template = read(path.join(REPO_ROOT, 'src', 'site', 'app.html'));
+	const template = read(require('../lib/repo-paths.cjs').abs('site.app_html'));
 	const render = async (id, html) =>
 		hooks.handle({
 			event: { route: { id } },
