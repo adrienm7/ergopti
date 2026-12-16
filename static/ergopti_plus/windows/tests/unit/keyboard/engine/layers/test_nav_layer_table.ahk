@@ -493,6 +493,20 @@ _NLT_InitRegistersTheConfigFolderLayer() {
 Test("nav layer boot: the layers.toml of the configuration folder is registered (nav-layer-generated)",
 	_NLT_InitRegistersTheConfigFolderLayer)
 
+; (nav-layer-one-vocabulary-parse) The boot read the layer vocabulary for the
+; user file's path, then again for the loader context: a second 13 KB TOML parse
+; of every boot with a layers.toml (maintainer's configuration, 2026-12-16).
+_NLT_InitParsesTheVocabularyOnce() {
+	TOML_ParseRepeatOwnersTake("flat")
+	Run := _NLT_Init(_NLT_RecommendedText())
+	Repeats := TOML_ParseRepeatOwnersTake("flat")
+	Assert(Run["count"] > 0, "the preset registers its hotkeys")
+	for Owner, Count in Repeats
+		AssertFalse(InStr(Owner, "_KL_ReadVocabulary"), "the vocabulary is parsed again by " . Owner)
+}
+Test("nav layer boot: the layer vocabulary is parsed once (nav-layer-one-vocabulary-parse)",
+	_NLT_InitParsesTheVocabularyOnce)
+
 _NLT_InitWithoutAFileRegistersNothing() {
 	Run := _NLT_Init()
 	AssertEqual(0, Run["count"], "no layers.toml, no hotkey")

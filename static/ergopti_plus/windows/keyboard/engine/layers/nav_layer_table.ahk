@@ -308,12 +308,15 @@ NavLayer_Init(SharedDir, ConfigDir, HotkeyFn := Hotkey, HotIfFn := HotIf) {
 	try {
 		; This runs on every boot, and decoding the physical-key registry is the
 		; costly part: without a layers.toml nothing is bound, so it is skipped.
-		UserFile := KeymapLayers_UserFilePathFromVocabulary(SharedDir, ConfigDir)
+		; The vocabulary is read once for the path and the context: read twice, it
+		; was a second 13 KB TOML parse on every boot with a layers.toml.
+		Vocabulary := KeymapLayers_ReadVocabulary(SharedDir)
+		UserFile := KeymapLayers_UserFilePathOf(Vocabulary, ConfigDir)
 		if !FileExist(UserFile) {
 			LoggerSuccess("NavLayer", "No '{1}': the navigation layer binds no key.", UserFile)
 			return 0
 		}
-		Ctx := KeymapLayers_LoadContext(SharedDir)
+		Ctx := KeymapLayers_LoadContext(SharedDir, Vocabulary)
 		Result := KeymapLayers_LoadUserFile(Ctx, ConfigDir, "windows")
 		for Err in Result["errors"]
 			LoggerWarn("NavLayer", "{1}: {2} ({3}) — {4}.", Result["path"], Err["code"],
