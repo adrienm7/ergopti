@@ -94,7 +94,7 @@ function M.resolve(chord)
 	local character = CHARACTER_KEY[key_name]
 	if not key and character then
 		local extra
-		key, extra = require("adapters.keyboard_layout").shortcut_keycode(character.character, character.us_code)
+		key, extra = require("layouts.adapters.keyboard_layout").shortcut_keycode(character.character, character.us_code)
 		for _, code in ipairs(extra or {}) do
 			if not held[code] then held[code] = true; mods[#mods + 1] = code end
 		end

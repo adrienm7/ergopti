@@ -125,9 +125,9 @@ helpers.describe("EDD-1: WarmupCtrl defers a paused warmup to resume", function(
 	for _, entry in ipairs({ "warmup", "warmup_model" }) do
 		helpers.it(entry .. "() posts nothing while paused and records the intent (edd1-paused-writes)", function()
 			local deferred = {}
-			local saved_control = package.loaded["modules.shortcuts.script_control"]
+			local saved_control = package.loaded["shortcuts.engine.script_control"]
 			local saved_engine = package.loaded["ai.engine.local_servers.warmup_controller"]
-			package.loaded["modules.shortcuts.script_control"] = { is_paused = function() return true end }
+			package.loaded["shortcuts.engine.script_control"] = { is_paused = function() return true end }
 			package.loaded["ai.engine.local_servers.warmup_controller"] = {
 				defer_to_resume = function(reason) deferred[#deferred + 1] = reason return true end,
 			}
@@ -138,7 +138,7 @@ helpers.describe("EDD-1: WarmupCtrl defers a paused warmup to resume", function(
 				helpers.assert_eq(#llm_stub.get_warmup_calls(), 0, "no warmup request is sent while paused")
 				helpers.assert_eq(#deferred, 1, "the warmup is handed to resume")
 			end)
-			package.loaded["modules.shortcuts.script_control"] = saved_control
+			package.loaded["shortcuts.engine.script_control"] = saved_control
 			package.loaded["ai.engine.local_servers.warmup_controller"] = saved_engine
 			if not ok then error(err, 0) end
 		end)

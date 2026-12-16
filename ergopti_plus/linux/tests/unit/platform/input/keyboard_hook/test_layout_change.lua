@@ -113,8 +113,8 @@ end)
 --- Uses the actual XKB adapter and its opaque inverse receipts over a stateful
 --- software keymap. Reader/Writer keep the controlled native-consumer fixture.
 local function with_capture_refresh(body)
-	local saved = package.loaded["adapters.xkb_capture"]
-	local Capture = helpers.load_module("adapters.xkb_capture")
+	local saved = package.loaded["layouts.adapters.xkb_capture"]
+	local Capture = helpers.load_module("layouts.adapters.xkb_capture")
 	Capture._set_backend({
 		create = function(map) return { map = map, held = {} } end, destroy = function() end,
 		capture_group = function() return 0 end,
@@ -138,14 +138,14 @@ local function with_capture_refresh(body)
 	assert(Capture.load("us", "C"))
 	local chars = {}
 	local ok, err = pcall(function()
-		require("tests.support.input_owner_fixture").with_session({ capture = Capture, position_bits = true,
+		require("tests.support.core.input_owner_fixture").with_session({ capture = Capture, position_bits = true,
 			on_char = function(char) chars[#chars + 1] = char end,
 			on_capture_reacquired = function() return true end }, function(s)
 			s.chars = chars
 			body(s, Capture)
 		end)
 	end)
-	Capture._reset_backend(); package.loaded["adapters.xkb_capture"] = saved
+	Capture._reset_backend(); package.loaded["layouts.adapters.xkb_capture"] = saved
 	if not ok then error(err, 0) end
 end
 
@@ -349,7 +349,7 @@ local function with_daemon_layout_state(body)
 	local initial = assert(initial_section:match("webview_manager%.set_daemon_state%((%b{})%)"),
 		"the actual initial state table must be present")
 	local saved_manager = package.loaded["core.ui.ui.webview_manager"]
-	local saved_wizard = package.loaded["ui.onboarding.bridge"]
+	local saved_wizard = package.loaded["onboarding.ui.bridge"]
 	local called, failure = xpcall(function()
 		local manager = helpers.load_module("core.ui.ui.webview_manager")
 		local notices, refreshed = {}, 0
@@ -360,7 +360,7 @@ local function with_daemon_layout_state(body)
 			webview_manager = manager, keyboard_layout = layout,
 			opts = { layout = "qwerty", keymap = "owned-test-keymap" },
 			script_actions = { is_paused = function() return false end },
-			package = { loaded = { ["adapters.keyboard_layout"] = layout } },
+			package = { loaded = { ["layouts.adapters.keyboard_layout"] = layout } },
 			perform_reload = function() end, restart_on_installed_release = function() return true end,
 			restart_daemon = function() return false end, rebuild_tray_menu = function() end,
 			Logger = { start = function() end, error = function() end, success = function() end }, LOG = "test",
@@ -382,7 +382,7 @@ local function with_daemon_layout_state(body)
 			change = compile("return ({" .. handler .. "}).on_layout_change")(),
 			refreshes = function() return refreshed end })
 	end, debug.traceback)
-	package.loaded["core.ui.ui.webview_manager"], package.loaded["ui.onboarding.bridge"] = saved_manager, saved_wizard
+	package.loaded["core.ui.ui.webview_manager"], package.loaded["onboarding.ui.bridge"] = saved_manager, saved_wizard
 	if not called then error(failure, 0) end
 end
 
@@ -412,7 +412,7 @@ helpers.describe("daemon layout changes preserve UI state ownership", function()
 
 	helpers.it("(layout-ui-state-ports) keeps the actual wizard's refusal visible after a layout change", function()
 		with_daemon_layout_state(function(f)
-			local wizard = helpers.load_module("ui.onboarding.bridge")
+			local wizard = helpers.load_module("onboarding.ui.bridge")
 			local first = wizard.on_message({ action = "finish" }, f.manager.get_daemon_state())
 			helpers.assert_eq(first.done, false)
 			helpers.assert_eq(#f.notices, 1)

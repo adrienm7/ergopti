@@ -241,7 +241,7 @@ global GESTURE_ACTIONS := Map(
 		"send_shortcut", {
 				Fn: (BindingId := "") => GestureSendKeys("send_shortcut", BindingId),
 		},
-		; The Win+D and Win+S shortcuts' own functions (modules/shortcuts/win.ahk),
+		; The Win+D and Win+S shortcuts' own functions (shortcuts/engine/win.ahk),
 		; so a gesture and the fixed shortcut cannot drift apart.
 		"open_downloads", {
 				Fn: (*) => OpenDownloads(),
@@ -730,7 +730,7 @@ GestureDisplayMirrorToggle(Sys := 0) {
 
 ; Case action id -> the pure transform it applies to the selection
 ; (hotstrings/engine/text_case.ahk). The registry below and the shared-corpus replay
-; (tests/unit/modules/shortcuts/test_text_case_vectors.ahk) both read this map, so an id cannot be
+; (tests/unit/shortcuts/engine/test_text_case_vectors.ahk) both read this map, so an id cannot be
 ; tested against one transform and run another.
 ; @returns {Map}
 GestureCaseTransforms() {
@@ -857,6 +857,14 @@ GestureSendKeys(ActionName, BindingId := "") {
 _GesturePastePlainSend(Target, Keys) {
 		PreviousCritical := Critical("On")
 		try {
+				; The target pastes with its own single open, which a reader still
+				; holding the lock would make fail. The wait yields: the target
+				; check follows it.
+				if !CB_AwaitPasteReaders() {
+						try LoggerWarn("gestures", "Plain paste refused: a clipboard reader kept the lock ({1}).",
+								CB_DescribeClipboardHolder()["summary"])
+						return false
+				}
 				if !_SendInstantTargetCurrent(Target) {
 						try LoggerInfo("gestures", "Plain paste refused: the target or the input changed before the paste.")
 						return false

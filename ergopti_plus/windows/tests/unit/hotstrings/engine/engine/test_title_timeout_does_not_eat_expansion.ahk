@@ -141,3 +141,39 @@ _TTE_TerminalClassificationSurvivesAnEmptyTitle() {
 
 Test("title deadline: terminal classification survives an empty title (hotstring-title-timeout-eats-expansion)",
 	_TTE_TerminalClassificationSurvivesAnEmptyTitle)
+
+
+
+
+
+; =====================================================
+; =====================================================
+; ======= 4/ No foreground window is no warning =======
+; =====================================================
+; =====================================================
+
+; The log of 2026-12-12 warned "receipt rejected (identity_unavailable)" when no
+; window had the focus, an ordinary desktop transition the metrics focus snapshot
+; already reports at INFO. A failure on a live window still warns.
+_TTE_NoForegroundWindowIsInfo() {
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try {
+		_OutputHostLogFailure("identity_unavailable")
+		_OutputHostLogFailure("metadata_invalid")
+		_OutputHostLogFailure("identity_unavailable")
+	} finally LoggerClearTestSink()
+	Identity := "", Metadata := ""
+	for Line in Lines {
+		if InStr(Line, "(identity_unavailable)")
+			Identity .= Line . "`n"
+		if InStr(Line, "(metadata_invalid)")
+			Metadata .= Line . "`n"
+	}
+	AssertContains(Identity, "[INFO]", "no foreground window stays logged")
+	AssertFalse(InStr(Identity, "[WARNING]"), "no foreground window is no warning: " . Identity)
+	AssertContains(Metadata, "[WARNING]", "an unreadable live window still warns")
+}
+
+Test("output host: no foreground window is reported at INFO (output-host-no-foreground-info)",
+	_TTE_NoForegroundWindowIsInfo)

@@ -116,6 +116,44 @@ TooltipRSetPositionWarm(Enabled) {
 		SetTimer(_TooltipPositionWarmPump, 0)
 }
 
+; Win32 window primitives of the in-place preview redraw, kept here so the
+; tooltip's UI code owns no direct binding.
+; @param Hwnd {Integer} The window.
+; @returns {Boolean} Whether the window is visible.
+TooltipRWindowIsVisible(Hwnd) {
+	return DllCall("User32\IsWindowVisible", "Ptr", Hwnd, "Int") != 0
+}
+
+; Suspends (false) or resumes (true) the window's painting (WM_SETREDRAW).
+; Resuming also shows a hidden window, so only a visible one is switched.
+; @param Hwnd {Integer} The window.
+; @param Enabled {Boolean} Whether painting resumes.
+TooltipRWindowSetRedraw(Hwnd, Enabled) {
+	static WM_SETREDRAW := 0x000B
+	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", WM_SETREDRAW, "Ptr", Enabled ? true : false, "Ptr", 0)
+}
+
+; Moves and resizes a window without activating it or changing its z-order.
+; @param Hwnd {Integer} The window.
+; @param X {Integer} Physical screen X.
+; @param Y {Integer} Physical screen Y.
+; @param W {Integer} Physical width (ignored with SWP_NOSIZE).
+; @param H {Integer} Physical height (ignored with SWP_NOSIZE).
+; @param Flags {Integer} The SetWindowPos flags.
+; @returns {Boolean} Whether Windows applied the placement (A_LastError otherwise).
+TooltipRWindowPlace(Hwnd, X, Y, W, H, Flags) {
+	return DllCall("User32\SetWindowPos", "Ptr", Hwnd, "Ptr", 0, "Int", X, "Int", Y,
+		"Int", W, "Int", H, "UInt", Flags, "Int") != 0
+}
+
+; Invalidates, erases and repaints the window and its children now.
+; @param Hwnd {Integer} The window.
+TooltipRWindowRedrawNow(Hwnd) {
+	; RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW | RDW_ERASENOW
+	static REDRAW_ALL_NOW := 0x0385
+	DllCall("User32\RedrawWindow", "Ptr", Hwnd, "Ptr", 0, "Ptr", 0, "UInt", REDRAW_ALL_NOW, "Int")
+}
+
 ; Port dispatch map (ADAPTER_TOOLTIP_RENDERER) — the single-source-of-truth
 ; contract surface, verified against _shared/core/ports/contracts.json by
 ; tools/test/test-port-compliance.cjs.

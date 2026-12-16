@@ -1,5 +1,5 @@
 {
-	"_generated": "By tools/codegen/codegen-site-keyboard.cjs from static/layouts/sources/bepo.toml and the default display patch (src/lib/keyboard/data/ergopti_display_patch.json): never edit by hand.",
+	"_generated": "By tools/codegen/codegen-site-keyboard.cjs from static/layouts/sources/bepo.toml and the default display patch (src/site/lib/keyboard/data/ergopti_display_patch.json): never edit by hand.",
 	"name": "Bépo",
 	"site": "https://ergopti.fr",
 	"dead_levels": {

@@ -23,8 +23,8 @@ local LABEL = "notify.karabiner.user_closed"
 --- @return table menu
 --- @return table karabiner
 local function menu_over_double(integration_enabled, extra)
-	package.loaded["ui.menu.menu_tap_holds"] = nil
-	local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+	package.loaded["tap_hold.ui.menu_tap_holds"] = nil
+	local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 	menu._reset_picker_cache()
 	local karabiner = {
 		DEFAULT_TAP_HOLD_TIMEOUT_MS = 200,
@@ -170,6 +170,8 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 			{ "unavailable", "artifact_fetch_failed", "menu.tapholds.owned_fetch_failed" },
 			-- v1.0.10 shipped without the capture module: red with no row (capture-refused-row-2026-11-26).
 			{ "failed", "capture_start_refused", "menu.tapholds.owned_capture_refused" },
+			-- Field report 2026-12-14: a runtime an earlier build installed failed the identity proof.
+			{ "failed", "capture_identity_refused", "menu.tapholds.owned_identity_refused" },
 		}
 		for _, case in ipairs(expected) do
 			local rows = rows_for({ state = case[1], reason = case[2] })
@@ -190,8 +192,8 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 
 	helpers.it("explains exactly the blocks the owner declares for the user", function()
 		local menu = menu_over_double(true)
-		package.loaded["platform.remap.runtime_owner"] = nil
-		local declared = require("platform.remap.runtime_owner").USER_BLOCKS
+		package.loaded["keyboard.adapters.runtime.owner"] = nil
+		local declared = require("keyboard.adapters.runtime.owner").USER_BLOCKS
 		local explained = menu._explained_owned_reasons()
 		for reason in pairs(declared) do helpers.assert_true(explained[reason] == true, reason .. " has no row") end
 		for reason in pairs(explained) do helpers.assert_true(declared[reason] == true, reason .. " is not declared") end
@@ -200,7 +202,7 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 	helpers.it("offers the driver-only update under an incompatible driver and only there", function()
 		local UPDATE = "menu.tapholds.vhid_update"
 		local opened = {}
-		package.loaded["ui.virtual_hid_update"] = {
+		package.loaded["keyboard.ui.virtual_hid_update"] = {
 			open = function(remap) opened[#opened + 1] = remap; return true end,
 		}
 		local function rows_for(status, with_facade)
@@ -225,7 +227,7 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		helpers.assert_nil(find(rows_for({ state = "ready" }, true), UPDATE))
 		helpers.assert_nil(find(rows_for({ state = "unavailable", reason = "virtual_hid_incompatible" }, false), UPDATE),
 			"no offer without the facade that performs it")
-		package.loaded["ui.virtual_hid_update"] = nil
+		package.loaded["keyboard.ui.virtual_hid_update"] = nil
 	end)
 
 	helpers.it("offers the first install under a missing runtime and only there", function()
@@ -306,6 +308,8 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		{ reason = "runtime_not_installed", explanation = "menu.tapholds.owned_not_installed",
 			fix = "menu.tapholds.owned_install", facade = "install_owned_runtime" },
 		{ reason = "virtual_hid_absent", explanation = "menu.tapholds.owned_not_installed",
+			fix = "menu.tapholds.owned_install", facade = "install_owned_runtime" },
+		{ reason = "capture_identity_refused", explanation = "menu.tapholds.owned_identity_refused",
 			fix = "menu.tapholds.owned_install", facade = "install_owned_runtime" },
 		{ reason = "runtime_job_not_loaded", explanation = "menu.tapholds.owned_service_stopped",
 			fix = "menu.tapholds.owned_repair", facade = "repair_owned_runtime" },

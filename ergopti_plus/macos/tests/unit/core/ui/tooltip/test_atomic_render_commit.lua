@@ -7,7 +7,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local support = require("tests.support.tooltip_watcher_fixture")
+local support = require("tests.support.core.tooltip_watcher_fixture")
 local with_fixture = support.with_fixture
 local CASES = support.CASES
 local running_timers = support.running_timers
@@ -274,14 +274,21 @@ helpers.describe("tooltip rendering is committed atomically", function()
 			local key_watcher = context.created[CASES[2].watcher_count]
 			helpers.assert_eq(key_watcher.fn(hardware_key_event(0, {}, "a")), false,
 				"hotstring dismissal observes but never consumes the physical key")
-			helpers.assert_eq(synthetic.stats().pending_post_callback_actions, 1,
-				"the A dismissal must really be queued before B replaces it")
+			-- The key dismissal waits one preview throttle window for the key's own
+			-- preview request (core/ui/ui/tooltip/hotstring.lua defer_key_dismissal).
+			local throttle = require("core.timing.engine.timings").sec("tooltip", "preview_render_throttle_ms")
+			local dismissal = nil
+			for _, timer in ipairs(context.timers) do
+				if timer.running and timer.delay == throttle then dismissal = timer end
+			end
+			helpers.assert_not_nil(dismissal, "the A dismissal must really be armed before B replaces it")
 
 			helpers.assert_eq(context.tooltip.show("visible B", false, true), true,
-				"the replacement must commit before the old deferred dismissal drains")
+				"the replacement must commit before the old deferred dismissal fires")
 			drain_deferred_actions(context.timers)
+			dismissal:fire()
 			helpers.assert_eq(synthetic.stats().pending_post_callback_actions, 0,
-				"the stale A dismissal must be drained rather than left unexecuted")
+				"no dismissal of A is left queued")
 			helpers.assert_true(context.tooltip.is_visible(),
 				"a dismissal classified against A must not hide visible B")
 		end)

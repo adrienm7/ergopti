@@ -1,0 +1,13 @@
+# _shared/tests/corpus/config_migrations/shipped_accented_shortcut_switches_dropped/expected.toml
+
+[_meta]
+schema_version = 28
+
+[shortcuts.a_grave]
+letter = "v"
+
+[shortcuts.e_acute]
+letter = "q"
+
+[shortcuts.e_grave]
+letter = "w"

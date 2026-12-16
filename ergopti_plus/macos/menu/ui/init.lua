@@ -18,7 +18,7 @@ local notifications    = require("core.ui.engine.notifications")
 local FeatureNotice    = require("menu.engine.feature_notice")
 local hotstring_editor = require("hotstrings.ui.hotstring_editor")
 local Logger           = require("core.logger.engine.logger")
-local PhaseStats       = require("infra.phase_stats")
+local PhaseStats       = require("metrics.engine.perf.phase_stats")
 local i18n             = require("core.i18n.engine.i18n")
 local ui_restore       = require("menu.engine.ui_restore")
 local Manifest         = require("menu.engine.manifest_reader")
@@ -105,24 +105,24 @@ local _branch_rows = BranchRows.new()
 -- Load isolated sub-menu builders safely
 local menu_mods = _branch_rows.wrap({
 	gestures        = safe_require("gestures.ui.menu.gestures",        "gestures menu"),
-	shortcuts       = safe_require("ui.menu.menu_shortcuts",       "shortcuts menu"),
-	keyboard_layout = safe_require("ui.menu.menu_keyboard_layout", "keyboard layout menu"),
+	shortcuts       = safe_require("shortcuts.ui.menu.shortcuts",       "shortcuts menu"),
+	keyboard_layout = safe_require("layouts.ui.menu.keyboard_layout", "keyboard layout menu"),
 	hotstrings      = safe_require("hotstrings.ui.menu.hotstrings",      "hotstrings menu"),
 	llm             = safe_require("ai.ui.menu",             "AI menu"),
-	keystats       = safe_require("ui.menu.menu_metrics",         "metrics menu"),
-	tap_holds       = safe_require("ui.menu.menu_tap_holds",    "tap-holds menu"),
+	keystats       = safe_require("metrics.ui.menu.metrics",         "metrics menu"),
+	tap_holds       = safe_require("tap_hold.ui.menu_tap_holds",    "tap-holds menu"),
 	apps            = safe_require("apps.ui.menu.apps",            "apps menu"),
 	keep_awake      = safe_require("menu.ui.builder.keep_awake",   "keep-awake menu"),
-	about           = safe_require("ui.menu.menu_about",           "about/update menu"),
+	about           = safe_require("updater.ui.menu_about",           "about/update menu"),
 })
 
 -- Load core modules
 local core_mods = {
 	llm           = safe_require("ai.engine", "AI engine"),
-	keystats     = safe_require("modules.keystats", "metrics engine"),
-	shortcuts_mod = safe_require("modules.shortcuts", "shortcuts engine"),
+	keystats     = safe_require("metrics.engine", "metrics engine"),
+	shortcuts_mod = safe_require("shortcuts.engine", "shortcuts engine"),
 	dyn_hot_mod   = safe_require("hotstrings.engine.dynamic", "dynamic hotstrings engine"),
-	capsword_auto_off = safe_require("infra.capsword_auto_off", "CapsWord auto-off settings"),
+	capsword_auto_off = safe_require("keyboard.engine.capsword_auto_off", "CapsWord auto-off settings"),
 }
 
 M._active_tasks = {}
@@ -864,7 +864,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- follows its durable changes. The About menu reads it from ctx.channel_owner.
 	local channel_owner = nil
 	local ok_owner, owner_or_err = pcall(function()
-		return require("modules.updater.channel").new({ state = state, save = save_prefs })
+		return require("updater.engine.channel").new({ state = state, save = save_prefs })
 	end)
 	if ok_owner then
 		channel_owner = owner_or_err
@@ -881,8 +881,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	local update_checks = nil
 	if channel_owner then
 		local ok_checks, checks_or_err = pcall(function()
-			if require("modules.updater").is_local_source() then return nil end
-			local AutoCheck = require("modules.updater.auto_check")
+			if require("updater.engine").is_local_source() then return nil end
+			local AutoCheck = require("updater.engine.auto_check")
 			return AutoCheck.start_session({
 				state = state,
 				save = save_prefs,
@@ -1035,16 +1035,16 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			show_metrics = function()
 				-- Toggle: close if open and focused, otherwise open or present it
 				local closed = close_loaded_dashboard(
-					"ui.metrics_typing", "Typing dashboard")
+					"metrics.ui.metrics_typing", "Typing dashboard")
 				if closed ~= nil then return closed end
 				if core_mods.keystats and type(core_mods.keystats.show_metrics) == "function" then pcall(core_mods.keystats.show_metrics) end
 			end,
 			show_apps_time = function()
 				-- Toggle: close if open and focused, otherwise open or present it
 				local closed = close_loaded_dashboard(
-					"ui.metrics_apps", "Apps dashboard")
+					"metrics.ui.metrics_apps", "Apps dashboard")
 				if closed ~= nil then return closed end
-				local ok_at, at = pcall(require, "ui.metrics_apps"); if ok_at and type(at.show) == "function" then pcall(at.show, base_dir .. "logs") end
+				local ok_at, at = pcall(require, "metrics.ui.metrics_apps"); if ok_at and type(at.show) == "function" then pcall(at.show, base_dir .. "logs") end
 			end,
 			open_config = function()
 				return DeferredWork.after(0, function()
@@ -1066,7 +1066,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- The menu re-installs an identical closure when first built, so this is purely
 		-- a startup head-start, not a competing source of truth.
 		if type(core_mods.shortcuts_mod.set_wrap_pairs_getter) == "function" then
-			local ok_txt, text_acts_mod = pcall(require, "modules.shortcuts.actions.text")
+			local ok_txt, text_acts_mod = pcall(require, "shortcuts.engine.actions.text")
 			if ok_txt and type(text_acts_mod.build_active_wrap_pairs) == "function" then
 				pcall(core_mods.shortcuts_mod.set_wrap_pairs_getter, function()
 					local wrap = WrapMutation.view(state)
@@ -1108,7 +1108,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	local actions = {
 		start_at_login            = function()
-			return require("ui.menu.start_at_login").request("toggle", function()
+			return require("onboarding.ui.menu_start_at_login").request("toggle", function()
 				if type(updateMenu) == "function" then updateMenu() end
 			end)
 		end,
@@ -1217,16 +1217,16 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- Both overlays expose show(), never toggle(): the toggle guard below
 		-- always failed its type check, so these two entries were silent no-ops.
 		open_metrics_typing       = function()
-			local ok, m = pcall(require, "ui.metrics_typing")
+			local ok, m = pcall(require, "metrics.ui.metrics_typing")
 			if ok and type(m.show) == "function" then pcall(m.show) end
 		end,
 		open_metrics_apps         = function()
-			local ok, m = pcall(require, "ui.metrics_apps")
+			local ok, m = pcall(require, "metrics.ui.metrics_apps")
 			if ok and type(m.show) == "function" then pcall(m.show) end
 		end,
 		open_script_source        = function() return open_async(base_dir .. "init.lua") end,
 		open_personal_shortcuts   = function()
-			local ok, ps = pcall(require, "infra.personal_shortcuts")
+			local ok, ps = pcall(require, "shortcuts.engine.personal_shortcuts")
 			if ok and type(ps.open) == "function" then pcall(ps.open) end
 		end,
 		open_personal_hotstrings  = function() return open_path_via_menu("PersonalTomlPath") end,
@@ -1236,7 +1236,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		open_today_log            = function() return LogOpeners.open_today_log(open_async) end,
 		open_error_log            = function() return LogOpeners.open_today_errors(open_async) end,
 		show_setup_wizard         = function()
-			local ok, ob = pcall(require, "ui.onboarding")
+			local ok, ob = pcall(require, "onboarding.ui")
 			if ok and type(ob.run_from_menu) == "function" then
 				pcall(ob.run_from_menu, MenuPaths.get("ConfigTomlPath"))
 			end
@@ -1286,7 +1286,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	}
 
 	-- A preset edit or an automatic click changes the « Anti-veille » rows.
-	require("modules.shortcuts.actions.auto_click").on_change(function()
+	require("shortcuts.engine.actions.auto_click").on_change(function()
 		_menu_dirty = true
 		if type(schedule_menu_refresh) == "function" then schedule_menu_refresh() end
 	end)
@@ -1372,14 +1372,14 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 				or type(menu_mods.shortcuts) ~= "table"
 				or type(menu_mods.shortcuts.scope_idle) ~= "function" then return nil end
 			if not shortcuts_scope then
-				shortcuts_scope = require("ui.menu.shortcuts_scope").new({
+				shortcuts_scope = require("shortcuts.ui.menu.scope").new({
 					path = MenuPaths.get("ConfigTomlPath"), files = require("core.fs.adapters.file_system"),
 					state = state, preferences = Preferences, checkpoint = preference_checkpoint,
 					demotions = session_demotions, shortcuts = core_mods.shortcuts_mod, gestures = gestures,
-					bindings = require("modules.shortcuts.bindings"),
-					keyboard = require("modules.shortcuts.keyboard_shortcuts"),
-					tap_keys = require("modules.shortcuts.tap_keys"),
-					script_control = require("modules.shortcuts.script_control"),
+					bindings = require("shortcuts.engine.bindings"),
+					keyboard = require("shortcuts.engine.keyboard_shortcuts"),
+					tap_keys = require("shortcuts.engine.tap_keys"),
+					script_control = require("shortcuts.engine.script_control"),
 					idle = menu_mods.shortcuts.scope_idle,
 					start_script_control = function()
 						return core_mods.shortcuts_mod.start_script_control(keymap, core_mods.shortcuts_mod, gestures, karabiner)
@@ -1415,11 +1415,11 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if scope == "metrics" then
 			if read_only_reason ~= nil then return nil end
 			if not metrics_scope then
-				metrics_scope = require("ui.menu.metrics_scope").new({
+				metrics_scope = require("metrics.ui.menu.scope").new({
 					path = MenuPaths.get("ConfigTomlPath"), files = require("core.fs.adapters.file_system"),
 					state = state, preferences = Preferences, checkpoint = preference_checkpoint,
 					demotions = session_demotions, core = core_mods.keystats,
-					menubar = require("ui.wpm.wpm_menubar"), widget = require("ui.wpm.wpm_widget"),
+					menubar = require("metrics.ui.wpm.menubar"), widget = require("metrics.ui.wpm.widget"),
 					script_control = core_mods.shortcuts_mod,
 					activation_pending = MenuState.metrics_start_pending,
 					capture_preferences = function() return Preferences.snapshot(state, hotfiles, core_mods) end,
@@ -1511,7 +1511,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			-- The layout's own restore rebuilds the typing layout for the new rows.
 			local after = before and layout_scope_rows() or nil
 			if after and (after.order ~= before.order or after.edges ~= before.edges) then
-				require("modules.keymap.number_row_live").apply(after, function(applied, code)
+				require("layouts.engine.emulation.number_row_live").apply(after, function(applied, code)
 					if not applied then
 						Logger.warn(LOG, "The keyboard layout scope stored rows the typing layout does not have yet: %s.",
 							tostring(code))
@@ -1532,7 +1532,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	local function apply_script_chords_scope(mode)
 		local owner = preference_scope_owner("shortcuts")
 		if not owner then return false end
-		local committed = owner.apply(mode, require("ui.menu.shortcuts_scope").script_chord_rows)
+		local committed = owner.apply(mode, require("shortcuts.ui.menu.scope").script_chord_rows)
 		if committed == true then
 			Logger.info(LOG, "Scope shortcuts.script_chords %s committed.", tostring(mode))
 			Builder.invalidate_cache()
@@ -1549,7 +1549,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	local function apply_keyboard_group_scope(prefix, mode)
 		local owner = preference_scope_owner("shortcuts")
 		if not owner then return false end
-		local Shortcuts = require("modules.shortcuts")
+		local Shortcuts = require("shortcuts.engine")
 		local slot_ids = {}
 		for _, slot in ipairs(Shortcuts.available_keyboard_slots(prefix)) do slot_ids[#slot_ids + 1] = slot.id end
 		if #slot_ids == 0 then
@@ -1557,7 +1557,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			return false
 		end
 		local committed = owner.apply(mode,
-			require("ui.menu.shortcuts_scope").keyboard_group_rows(slot_ids, Shortcuts.keyboard_binding_id))
+			require("shortcuts.ui.menu.scope").keyboard_group_rows(slot_ids, Shortcuts.keyboard_binding_id))
 		if committed == true then
 			Logger.info(LOG, "Scope shortcuts.%s %s committed.", tostring(prefix), tostring(mode))
 			Builder.invalidate_cache()
@@ -1602,7 +1602,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 				owners = owners,
 				remap = karabiner,
 				-- The layout rows settle once the layout typing them is selected.
-				layout = { rows = layout_scope_rows, live = require("modules.keymap.number_row_live") },
+				layout = { rows = layout_scope_rows, live = require("layouts.engine.emulation.number_row_live") },
 				backup_path = function(scope)
 					scope_generation = scope_generation + 1
 					return MenuPaths.get("TapHoldConfigPath") .. ".global-" .. scope .. "-"
@@ -1736,19 +1736,19 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- owner and the menu state exist only here.
 	local WindowToggle = require("core.ui.ui.window_toggle")
 	WindowToggle.set_opener("studio_nav", function()
-		return require("ui.layout_manager").open_editor_on_nav({ karabiner = karabiner })
+		return require("layouts.ui.layout_manager").open_editor_on_nav({ karabiner = karabiner })
 	end)
 	-- The layout editor applies a source's navigation layer through the window-free save.
-	require("ui.layout_manager").set_nav_applier(function(text)
-		return require("modules.keymap.nav_layer_save").apply_text(text, { karabiner = karabiner })
+	require("layouts.ui.layout_manager").set_nav_applier(function(text)
+		return require("keyboard.engine.layers.nav_layer_save").apply_text(text, { karabiner = karabiner })
 	end)
 	-- « Emulate without installing » in the layout editor stores the composed
 	-- layout as the emulated one, as the « Layout to emulate » menu does.
-	require("ui.layout_manager").set_emulation_applier(function(id)
-		if not require("infra.layout_emulation_preferences").choose(state, save_prefs, id) then
+	require("layouts.ui.layout_manager").set_emulation_applier(function(id)
+		if not require("layouts.engine.registry.emulation_preferences").choose(state, save_prefs, id) then
 			return false, "emulate_not_saved", "the layout emulation settings were not saved"
 		end
-		if require("modules.keymap.layout_emulation").reload_if_started() == false then
+		if require("layouts.engine.registry.emulation").reload_if_started() == false then
 			return false, "emulate_failed", "the layout emulation did not reload the composed layout"
 		end
 		if type(updateMenu) == "function" then updateMenu() end
@@ -1757,23 +1757,30 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- A layout that changed while it is the emulated one reloads the emulation:
 	-- an uninstalled one stays chosen and stops, a reinstalled one resumes
 	-- (maintainer decision, 2026-11-12), and the menu shows its new state.
-	require("ui.layout_manager").set_layout_change_handler(function(id)
-		local Emulation = require("modules.keymap.layout_emulation")
+	require("layouts.ui.layout_manager").set_layout_change_handler(function(id)
+		local Emulation = require("layouts.engine.registry.emulation")
 		if Emulation.status().id ~= id then return end
 		Emulation.reload_if_started()
 		if type(updateMenu) == "function" then updateMenu() end
 	end)
-	-- The extension catalogue is read once per boot: a layout whose extension
-	-- was installed or removed loads or drops its hotstrings through a reload.
-	-- Unavoidable: a pack routes whole bundled categories and sections to its
-	-- own files and registers its groups between the personal and the bundled
-	-- tiers, an order the registry takes only from a boot; a layout change that
-	-- leaves the packs as they are applies in place (_reload_extensions).
-	require("ui.layout_manager").set_extension_reloader(function()
+	-- A layout whose extension was installed or removed loads or drops its
+	-- hotstrings in place: extension_live registers the new generation in the
+	-- keymap, then the menu lists its packs and their groups' posture. The tiers
+	-- are numeric priorities, so a group loaded late keeps its tier. A refused
+	-- live change falls back to the reload (_reload_extensions).
+	require("layouts.ui.layout_manager").set_extension_applier(function()
+		return require("hotstrings.engine.catalogue.extension_live").apply(function(change)
+			ctx.extension_packs = change.packs
+			for _, name in ipairs(change.removed) do state.hotstrings[name] = nil end
+			for name, enabled in pairs(keymap.list_groups()) do state.hotstrings[name] = enabled end
+			if type(updateMenu) == "function" then updateMenu() end
+		end) == true
+	end)
+	require("layouts.ui.layout_manager").set_extension_reloader(function()
 		return do_reload("menu") == true
 	end)
 	WindowToggle.set_opener("changelog", function()
-		return require("ui.changelog").open({ channel_owner = channel_owner })
+		return require("updater.ui.changelog").open({ channel_owner = channel_owner })
 	end)
 	WindowToggle.set_opener("healthcheck", function()
 		return require("diagnostics.ui.healthcheck").show_window({ state = state })
@@ -1803,7 +1810,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	ctx.updateMenu   = updateMenu
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
-	require("ui.changelog").set_pending_install_observer(updateMenu)
+	require("updater.ui.changelog").set_pending_install_observer(updateMenu)
 
 	-- Rebuilds and caches the full menubar tree, timing the build so a slow menu
 	-- is visible in the boot/runtime log (the macOS analog of the AHK menu-build
@@ -1833,7 +1840,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	local function rebuild_menu_cache()
-		require("ui.menu.start_at_login").request("status", function()
+		require("onboarding.ui.menu_start_at_login").request("status", function()
 			if type(updateMenu) == "function" then updateMenu() end
 		end)
 		local t0 = hs.timer.secondsSinceEpoch()
@@ -1952,7 +1959,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- by that build, an enabled login item flipped the baked state and forced a
 	-- second full rebuild at every boot (two 0.5 to 0.6 s holds on the Mac, 23:34).
 	-- Before priming its answer only marks the menu dirty.
-	require("ui.menu.start_at_login").request("status", function()
+	require("onboarding.ui.menu_start_at_login").request("status", function()
 		if type(updateMenu) == "function" then updateMenu() end
 	end)
 
@@ -1990,7 +1997,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			-- logs after boot. A probe failure is reported, never allowed to unwind
 			-- the menu prime that precedes it.
 			local snapshot_ok, snapshot_err = pcall(function()
-				local Updater = require("modules.updater")
+				local Updater = require("updater.engine")
 				DiagnosticSnapshot.emit_once({
 					version    = Updater.current_version(),
 					boot_ms    = BootProfiler.boot_complete_ms(),
@@ -2012,7 +2019,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- driver fully wired. Errors are caught inside the module so a broken
 	-- user file logs to the console without preventing boot.
 	pcall(function()
-		local ok, ps = pcall(require, "infra.personal_shortcuts")
+		local ok, ps = pcall(require, "shortcuts.engine.personal_shortcuts")
 		if ok and type(ps.load) == "function" then ps.load() end
 	end)
 
@@ -2051,8 +2058,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	M._watcher = configWatcher
 
 	-- The layout menu's disk reads are kept while FSEvents watches both scopes.
-	local LayoutInstall = require("modules.keymap.layout_install")
-	M._layout_sources_cache = require("modules.keymap.layout_sources_cache").start({
+	local LayoutInstall = require("layouts.engine.registry.install")
+	M._layout_sources_cache = require("layouts.engine.registry.sources_cache").start({
 		LayoutInstall.SYSTEM_LAYOUTS_DIR, LayoutInstall.USER_LAYOUTS_DIR })
 
 	M._theme_watcher = MenuWatchers.start_theme_watcher(function()

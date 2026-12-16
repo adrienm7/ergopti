@@ -72,7 +72,7 @@ global _I18N_TSV_SENTINEL := "#!ergopti-i18n-cache-v3 count="
 ; =================================
 
 ; Resolve the absolute path to a locale JSON file given a locale code.
-; Uses _SharedDir (computed in ErgoptiPlus.ahk) to reach _shared/core/i18n/data/locales/.
+; Uses _SharedDir (computed in Ergoptia.ahk) to reach _shared/core/i18n/data/locales/.
 _I18nLocalePath(Code) {
 	global _SharedDir
 	return _SharedDir . "\core\i18n\data\locales\" . Code . ".json"

@@ -41,7 +41,7 @@ helpers.describe("hotstrings_config", function()
           helpers.assert_true(Shell.run("mkfifo " .. Shell.quote(target)))
         end
         local executable = assert(arg and arg[-1], "running Lua interpreter required")
-        local fixture = helpers.driver_root() .. "/tests/fixtures/native_hotstring_path_admission.lua"
+        local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_hotstring_path_admission.lua"
         local command = "timeout 4 " .. Shell.quote(executable) .. " " .. Shell.quote(fixture)
           .. " " .. Shell.quote(dir) .. " " .. Shell.quote(mode)
         local result = os.execute(command)
@@ -145,7 +145,7 @@ helpers.describe("hotstrings_config", function()
       local previous_config = package.loaded["hotstrings.engine.catalogue.config"]
       local ok, err = pcall(function()
         local cfg = helpers.load_module("hotstrings.engine.catalogue.config")
-        require("tests.support.hotstring_choices").with_file(cfg, nil, function()
+        require("tests.support.hotstrings.choices").with_file(cfg, nil, function()
           local engine = make_engine()
           cfg.init(engine, os.tmpname() .. "_absent_hotstring_directory")
           cfg.load_all()
@@ -194,7 +194,7 @@ helpers.describe("hotstrings_config", function()
   -- ==========================================================================
 
   helpers.describe("group management", function()
-    local Choices = require("tests.support.hotstring_choices")
+    local Choices = require("tests.support.hotstrings.choices")
     local Codec = require("core.text.engine.toml_codec")
 
     --- A config manager over one real catalogue group and a private config.toml.
@@ -469,6 +469,17 @@ helpers.describe("hotstrings_config", function()
       } }, source)
       helpers.assert_eq(offered, {})
       helpers.assert_eq(warnings, {}, table.concat(warnings, " | "))
+    end)
+
+    helpers.it("names the section-choice table itself when it is not a table (config-outdated-modules-path)", function()
+      -- A folder move rewrote this path to hotstrings.modules.keyboard: the
+      -- warning then named a key the file does not hold.
+      local offered, warnings = cleanup_offers({ config_dir = "virtual.toml", publish = true, categories = {
+        probe = { id = "probe", path = "/bundled/probe.toml", sections = {}, sections_order = {} },
+      } }, "[hotstrings]\nmodules = 3\n")
+      helpers.assert_eq(offered, { "hotstrings.modules" }, "the cleanup offers the key the file holds")
+      helpers.assert_eq(#warnings, 1, table.concat(warnings, " | "))
+      helpers.assert_true(warnings[1]:find("'hotstrings.modules'", 1, true) ~= nil, warnings[1])
     end)
 
     helpers.it("ignores an old-shape choice without guessing it or refusing the catalogue (config-outdated-hotstrings)", function()

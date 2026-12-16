@@ -51,7 +51,9 @@ local REQUIRED = {
 	},
 	menubar = {
 		font_size = "number", background_alpha = "number", text_color = "string",
-		neutral_background = "string",
+		neutral_background = "string", icon_font_ratio = "number", icon_inset_ratio = "number",
+		icon_radius_ratio = "number", icon_min_width_scale = "number",
+		icon_digit_gap_ratio = "number",
 	},
 	colors = {
 		bg_manual = "string", bg_ai = "string", bg_idle = "string", text_active = "string",
@@ -337,6 +339,103 @@ function M.menubar_frame(canon, stats, opts)
 		font_size = canon.menubar.font_size,
 		source = source,
 	}
+end
+
+--- The tray icon's geometry in pixels for an icon of `side` pixels, from the
+--- canon's ratios: the number's font size, its side inset and the fill's radius.
+--- @param canon table
+--- @param side number The icon's side in pixels.
+--- @return table { font_px, gap_px, inset_px, radius_px, available_px, min_width_scale }
+function M.icon_geometry(canon, side)
+	local c = canon.menubar
+	local inset = side * c.icon_inset_ratio
+	return {
+		font_px = side * c.icon_font_ratio,
+		gap_px = side * c.icon_font_ratio * c.icon_digit_gap_ratio,
+		inset_px = inset,
+		radius_px = side * c.icon_radius_ratio,
+		available_px = side - 2 * inset,
+		min_width_scale = c.icon_min_width_scale,
+	}
+end
+
+--- Fits the number into the icon's width. A number too wide is first narrowed,
+--- down to min_scale, so it keeps its height; only beyond that does the font
+--- shrink. Width grows linearly with the font size, so one measure suffices.
+--- Windows mirrors this in tray/adapters/notify_icon.ahk NotifyIcon_FitText.
+--- @param width number The text's width at font_px.
+--- @param font_px number
+--- @param available number The width the text may take.
+--- @param min_scale number The narrowest horizontal scale allowed (0 < x <= 1).
+--- @return number font_px, number scale_x
+function M.icon_text_fit(width, font_px, available, min_scale)
+	if width <= available then return font_px, 1 end
+	local scale = available / width
+	if scale >= min_scale then return font_px, scale end
+	return font_px * available / (width * min_scale), min_scale
+end
+
+--- The whole number of pixels nearest to `height` with the parity of `side`,
+--- so a band of that height centres on whole pixels; at least 1 and at most
+--- side - 2, which keeps a round digit's overshoot inside the icon.
+local function snap_to_parity(height, side)
+	local low = math.floor(height)
+	if (side - low) % 2 ~= 0 then
+		low = (height - (low - 1) <= (low + 1) - height) and low - 1 or low + 1
+	end
+	local ceiling = side - 2
+	if (side - ceiling) % 2 ~= 0 then ceiling = ceiling - 1 end
+	return math.max((side % 2 == 0) and 2 or 1, math.min(low, ceiling))
+end
+
+--- Lays the digits of the tray number out on their ink, pixel-snapped, so
+--- every number sits on the icon's centre whatever its digits. The driver
+--- measures each digit's ink width at the geometry's font size (a « 1 » is
+--- its plain stem, drawn as a bar) and the height of a flat digit's ink; this
+--- scales them so that height is a whole number of pixels centred on the
+--- icon, gives each digit and gap a whole number of columns, and centres the
+--- row. A row too wide is fitted by icon_text_fit first.
+--- Windows mirrors this in tray/adapters/notify_icon.ahk NotifyIcon_DigitLayout.
+--- @param widths number[] Each digit's ink width at the font size, in pixels.
+--- @param gap_px number The ink gap between two digits at the font size.
+--- @param height_px number A flat digit's ink height at the font size.
+--- @param side number The icon's side in pixels.
+--- @param available number The width the row may take.
+--- @param min_scale number The narrowest horizontal scale allowed.
+--- @return table { top, height, scale_y, lefts = number[], widths = number[] }
+function M.icon_digit_layout(widths, gap_px, height_px, side, available, min_scale)
+	assert(#widths > 0 and height_px > 0 and gap_px >= 0, "icon_digit_layout: invalid measures")
+	local total = gap_px * (#widths - 1)
+	for _, width in ipairs(widths) do
+		assert(width > 0, "icon_digit_layout: a digit without ink")
+		total = total + width
+	end
+	local shrink, scale_x = M.icon_text_fit(total, 1, available, min_scale)
+	local height = snap_to_parity(height_px * shrink, side)
+	local scale_y = height / height_px
+	local sx = scale_y * scale_x
+	-- Snapping the height up, then rounding every digit and gap to whole
+	-- columns, can widen the row past the whole columns it may take: narrow
+	-- it until it fits.
+	local room = math.floor(available)
+	sx = math.min(sx, room / total)
+	local out_widths, gap, row
+	for _ = 1, 40 do
+		out_widths, row = {}, 0
+		gap = (#widths > 1) and math.max(1, math.floor(gap_px * sx + 0.5)) or 0
+		for i, width in ipairs(widths) do
+			out_widths[i] = math.max(1, math.floor(width * sx + 0.5))
+			row = row + out_widths[i] + (i > 1 and gap or 0)
+		end
+		if row <= room then break end
+		sx = sx * 0.98
+	end
+	local lefts, x = {}, math.floor((side - row) / 2)
+	for i, width in ipairs(out_widths) do
+		lefts[i] = x
+		x = x + width + gap
+	end
+	return { top = (side - height) / 2, height = height, scale_y = scale_y, lefts = lefts, widths = out_widths }
 end
 
 

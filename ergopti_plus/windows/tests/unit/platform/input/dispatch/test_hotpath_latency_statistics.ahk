@@ -142,6 +142,20 @@ _HPLS_ShutdownStagesAreDistinct() {
 Test("hotpath: reload shutdown attributes drains and reports privacy refusals (hotpath-latency-statistics)",
 	_HPLS_ShutdownStagesAreDistinct)
 
+; The reload of 2026-12-12 refused every closing app_switch, window_switch and
+; roi_snapshot: the live focus check judged the window focused while the driver
+; exits (none), not the interval each row closes. Their payload check remains.
+_HPLS_ShutdownClosingRowsSkipLiveFocus() {
+	Append := _DriverFuncBody("KL_AppendLog")
+	Assert(Append != "", "the append owner must exist")
+	AssertContains(Append, 'static ShutdownClosingTypes := Map("app_switch", true, "window_switch", true, "roi_snapshot", true)')
+	AssertContains(Append, 'if !FrozenClosing && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))')
+	Assert(InStr(Append, "ShutdownClosingTypes.Has(") < InStr(Append, "MF_ShouldFilterFor(ctx_app, ctx_title)"),
+		"the payload check still judges the closing rows after the live check")
+}
+Test("hotpath: shutdown closing rows are judged by their payload, not the exiting focus (shutdown-closing-privacy)",
+	_HPLS_ShutdownClosingRowsSkipLiveFocus)
+
 
 
 

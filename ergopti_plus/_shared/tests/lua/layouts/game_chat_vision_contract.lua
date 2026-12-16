@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Replays _shared/tests/corpus/layouts/game_chat_vision_vectors.json against
 --- `layouts.engine.emulation.game_chat_vision`, which the Windows twin
---- (windows/modules/keymap/keylayout/game_chat_vision.ahk) replays too, so the
+--- (windows/layouts/engine/keylayout/game_chat_vision.ahk) replays too, so the
 --- three drivers read the same references, look at the same region, refuse
 --- the same way and pace their looks alike. Both Lua drivers register it with
 --- their own paths.

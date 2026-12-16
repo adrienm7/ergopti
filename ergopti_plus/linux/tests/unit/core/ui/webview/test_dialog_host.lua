@@ -235,14 +235,14 @@ end
 
 h.describe("owned dialog host names its windows and fields (a11y-dialog-host)", function()
 	h.it("(a11y-dialog-host) a window without a title is named after the product", function()
-		h.assert_eq(Host.window_title({ options = {} }), "Ergopti+")
+		h.assert_eq(Host.window_title({ options = {} }), "Ergoptia")
 		h.assert_eq(Host.window_title({ options = { title = "" } }), "",
 			"an empty title the caller gives is the unbranded-titles choice, kept")
 		h.assert_eq(Host.window_title({ options = { title = "Clé" } }), "Clé")
 		local lib, calls = recording_lib()
 		Host.main({ "--question", "--no-markup", "--text=Q", "--ok-label=Y", "--cancel-label=N" }, sink(), sink(),
 			function() return lib end)
-		h.assert_eq(calls_to(calls, "gtk_window_set_title")[1][2], "Ergopti+")
+		h.assert_eq(calls_to(calls, "gtk_window_set_title")[1][2], "Ergoptia")
 	end)
 
 	h.it("(a11y-dialog-host) an entry's caption names its text field", function()

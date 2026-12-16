@@ -8,7 +8,7 @@
 --- belongs to the separate GTK proof; these cases claim no kernel input coverage.
 --- ==============================================================================
 local helpers = require("tests.helpers")
-local ClipboardTargets = require("tests.support.adapters.synthetic_input.clipboard_targets")
+local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
 
 --- Runs a complete offer/accept workflow and restores every imported module.
 --- @param action string Transition to deliver, or stable.
@@ -21,8 +21,8 @@ local function scenario(action, phase, body)
 		for name in pairs(package.loaded) do
 			if helpers.in_module_family(name, "modules.llm", true) then package.loaded[name] = nil end
 		end
-		for _, name in ipairs({ "modules.keystats.focus_guard", "modules.keystats.keystats", "platform.focus.secure_field_detector",
-			"clipboard.adapters.clipboard", "adapters.keyboard_layout", "hotstrings.engine.injector" }) do package.loaded[name] = nil end
+		for _, name in ipairs({ "metrics.engine.focus_guard", "metrics.engine.keystats", "platform.focus.secure_field_detector",
+			"clipboard.adapters.clipboard", "layouts.adapters.keyboard_layout", "hotstrings.engine.injector" }) do package.loaded[name] = nil end
 		local state = { logs = {}, bus = ":1.23", path = "/field/original", role = 61, now = 1000,
 			rows = {}, held = {}, writes = {}, requests = {}, errors = {}, stopped = 0, resets = 0, output = 0, paused = false,
 			owner_captures = 0, apply_admissions = 0, clipboard_reads = 0 }
@@ -31,10 +31,10 @@ local function scenario(action, phase, body)
 		logger.set_sink(function(line) state.logs[#state.logs + 1] = line end)
 		logger.set_error_observer(function(_, template) state.errors[#state.errors + 1] = template end)
 		package.loaded["core.logger.engine.shim"] = logger
-		local policy = require("modules.keystats.keystats")
+		local policy = require("metrics.engine.keystats")
 		local configuration = assert(policy.configuration_snapshot()); configuration.private_filter_enabled = false
 		assert(policy.apply_configuration(configuration))
-		package.loaded["ai.engine.preferences"] = require("tests.support.llm_preferences_fixture").new({ initial = {
+		package.loaded["ai.engine.preferences"] = require("tests.support.ai.preferences_fixture").new({ initial = {
 			["llm.models.selected"] = "api", ["llm.profiles.auto_profile_for_model"] = false,
 			["llm.trigger.secure_filter_enabled"] = true,
 		} })
@@ -60,7 +60,7 @@ local function scenario(action, phase, body)
 			snapshot = function() return receipt end,
 			invalidate = function() receipt = nil; listener(nil) end,
 		}
-		guard = require("modules.keystats.focus_guard").new({ watch = watch,
+		guard = require("metrics.engine.focus_guard").new({ watch = watch,
 			detector = require("platform.focus.secure_field_detector"), keystats = policy, prediction = engine,
 			now_ms = function() return state.now end,
 			capture_context = function() return { app_id = "owned-editor", title = "owned-field", native_identity = "owned-window" } end,
@@ -120,7 +120,7 @@ local function scenario(action, phase, body)
 			held_text_modifier_codes = function() return {} end, held_shortcut_modifier_codes = function() return {} end,
 			held_forwarded_keys = function() return {} end, emergency_stop = function() state.stopped = state.stopped + 1 end,
 		}
-		local layout = require("adapters.keyboard_layout")
+		local layout = require("layouts.adapters.keyboard_layout")
 		layout._set_table_for_test({ o = { keycode = 24, mods = {} }, k = { keycode = 37, mods = {} }, [" "] = { keycode = 57, mods = {} } })
 		local shortcut = layout.shortcut_keycode
 		layout.shortcut_keycode = function(...) transition("lookup"); return shortcut(...) end

@@ -970,9 +970,12 @@ function buildGroupHead(b, rows, expanded, narrowed) {
 		});
 		input.setAttribute('spellcheck', 'false');
 		input.setAttribute('autocomplete', 'off');
-		var hint = _t(texts.placeholder);
-		input.setAttribute('placeholder', hint);
-		input.setAttribute('aria-label', hint);
+		// A shown label names the field: a placeholder vanishes as one types
+		// (WCAG 3.3.2, 2.5.3).
+		var inputLabel = document.createElement('label');
+		inputLabel.className = 'add-label';
+		inputLabel.textContent = _t(texts.placeholder);
+		inputLabel.appendChild(input);
 		var addBtn = document.createElement('button');
 		addBtn.type = 'button';
 		addBtn.className = 'act';
@@ -999,7 +1002,7 @@ function buildGroupHead(b, rows, expanded, narrowed) {
 				submit();
 			}
 		};
-		adders.appendChild(input);
+		adders.appendChild(inputLabel);
 		adders.appendChild(addBtn);
 		adders.appendChild(error);
 	}
@@ -1007,7 +1010,10 @@ function buildGroupHead(b, rows, expanded, narrowed) {
 	if (Array.isArray(b.providers) && b.providers.length > 0) {
 		var select = document.createElement('select');
 		select.className = 'provider-select';
-		select.setAttribute('aria-label', _t('model_browser.add_provider_label'));
+		var selectLabel = document.createElement('label');
+		selectLabel.className = 'add-label';
+		selectLabel.textContent = _t('model_browser.add_provider_label');
+		selectLabel.appendChild(select);
 		select.innerHTML = b.providers
 			.map(function (p) {
 				return '<option value="' + _escHtml(p.id) + '">' + _escHtml(p.label || p.id) + '</option>';
@@ -1023,7 +1029,7 @@ function buildGroupHead(b, rows, expanded, narrowed) {
 			var id = select.value || b.providers[0].id;
 			postModelAction({ action: 'add_provider', backend: b.id, provider: id });
 		};
-		adders.appendChild(select);
+		adders.appendChild(selectLabel);
 		adders.appendChild(providerBtn);
 	}
 

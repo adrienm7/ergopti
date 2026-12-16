@@ -8,7 +8,7 @@
 ; MODULE: Game Keys Names
 ; DESCRIPTION:
 ; The choices, Ergopti modes, strategies and reason keys of the game keys
-; (modules/keymap/keylayout/game_keys.ahk), the names game_keys.lua reads on
+; (layouts/engine/keylayout/game_keys.ahk), the names game_keys.lua reads on
 ; macOS and Linux. A misspelt name fails at the first access.
 ; ==============================================================================
 

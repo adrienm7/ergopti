@@ -232,7 +232,7 @@ helpers.describe("compositor_focus: source", function()
 		source.start()
 		process.say('{"kind":"ready"}\n' .. FOCUS)
 		helpers.assert_true(source.snapshot() ~= nil)
-		process.exit({ stderr = "bus name org.ergopti.Focus already owned\n" })
+		process.exit({ stderr = "bus name fr.ergopti.Focus already owned\n" })
 		helpers.assert_eq(source.snapshot(), nil)
 	end)
 
@@ -350,7 +350,7 @@ helpers.describe("compositor_focus: GNOME extension state (gnome-focus-extension
 	for _, case in ipairs({
 		{ "absent", {}, "log out and back in after an install" },
 		{ "inactive", { state = 2 }, "gnome-extensions enable focus@ergopti.fr" },
-		{ "out_of_date", { state = 4 }, "update Ergopti+" },
+		{ "out_of_date", { state = 4 }, "update Ergoptia" },
 		{ "error", { state = 3 }, "gnome-extensions info focus@ergopti.fr" },
 	}) do
 		helpers.it("(gnome-focus-extension) an extension " .. case[1] .. " is named at start, once, then recovers", function()

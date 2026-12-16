@@ -9,15 +9,15 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.agent_world")
-local Scope = require("tests.support.modules.llm.selection_translation_scope")
+local World = require("tests.support.ai.agent_world")
+local Scope = require("tests.support.ai.engine.prediction.selection_translation_scope")
 require("core.logger.engine")
 
 local OWNED = {
 	"ai.engine.agent.runner", "ai.engine.agent.learning", "ai.engine.agent.connectors",
 	"ai.engine.agent.agent", "llm.agent_learning", "platform.system.info", "core.i18n.engine.locale",
-	"core.ui.engine.dialog_util", "ai.engine.ollama.local_model_offer", "core.i18n.engine.core", "modules.shortcuts.script_control",
-	"modules.shortcuts.ai_actions",
+	"core.ui.engine.dialog_util", "ai.engine.ollama.local_model_offer", "core.i18n.engine.core", "shortcuts.engine.script_control",
+	"shortcuts.engine.ai_actions",
 }
 
 --- Holds only the native process boundary, preserving the real connector API.

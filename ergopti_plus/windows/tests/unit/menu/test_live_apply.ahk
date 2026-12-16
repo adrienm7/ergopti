@@ -124,6 +124,77 @@ _MLA_KeyboardHandleFollowsAction() {
 Test("menu live apply: a keyboard slot's hotkey follows its new action live (menu-live-apply-2026-12-04)",
 	_MLA_KeyboardHandleFollowsAction)
 
+; The Shortcuts category switch follows live: off turns every slot's own hotkey
+; off and stands a layout variant's slot down, on binds the slot the boot left
+; unbound while the gate was off and turns the others back on, and the Win
+; broker is acquired again each time. Before, each flip reloaded the driver
+; because KeyboardShortcutsBindAll binds no slot while the gate is off.
+_MLA_ShortcutsCategoryFollowsLive() {
+	global KeyboardShortcutAssignments, CategoryEnabled
+	Bound := "primary_shift_v"
+	Fresh := "primary_b"
+	Bindings := _KeyboardShortcutBindings()
+	SavedBound := Bindings.Get(Bound, 0)
+	SavedFresh := Bindings.Get(Fresh, 0)
+	HadAssignments := IsSet(KeyboardShortcutAssignments)
+	SavedAssignments := HadAssignments ? KeyboardShortcutAssignments : 0
+	SavedCategories := CategoryEnabled.Clone()
+	Calls := []
+	Binds := []
+	Brokers := 0
+	SetEnabled(Handle, Enabled) {
+		Calls.Push(Handle . "=" . (Enabled ? "on" : "off"))
+		return true
+	}
+	Bind(Chord, Callback) {
+		Binds.Push(Chord)
+		return "h-fresh"
+	}
+	Broker() {
+		Brokers += 1
+		return true
+	}
+	try {
+		KeyboardShortcutAssignments := Map(Bound, "tab_next", Fresh, "tab_previous")
+		_KeyboardShortcutRecordBinding(Bound, "handle", "h-bound")
+		if Bindings.Has(Fresh)
+			Bindings.Delete(Fresh)
+		CategoryEnabled["Shortcuts"] := false
+		AssertTrue(KeyboardShortcutsFollowCategory(SetEnabled, Bind, Broker), "the gate off is followed")
+		AssertEqual("h-bound=off", _MLA_Join(Calls), "the slot's own hotkey is released")
+		AssertEqual(0, Binds.Length, "nothing is bound while the gate is off")
+		AssertFalse(Bindings.Has(Fresh), "the unbound slot stays unbound")
+		CategoryEnabled["Shortcuts"] := true
+		Calls := []
+		AssertTrue(KeyboardShortcutsFollowCategory(SetEnabled, Bind, Broker), "the gate on is followed")
+		AssertEqual("h-bound=on", _MLA_Join(Calls), "the slot's own hotkey is armed again")
+		AssertEqual(1, Binds.Length, "the slot the boot skipped is bound now")
+		AssertEqual("h-fresh", Bindings[Fresh]["handle"], "its binding is recorded")
+		AssertEqual(2, Brokers, "the Win broker is acquired again each time")
+		AssertFalse(Bindings.Has(Bound) && Bindings[Bound]["kind"] != "handle", "the bound slot keeps its handle")
+		; A slot on a layout variant asks the gate at each press.
+		_KeyboardShortcutLayoutChords()["^+SC0FE"] := Bound
+		CategoryEnabled["Shortcuts"] := false
+		AssertFalse(KeyboardShortcutRunLayoutChord("^+SC0FE"), "a layout variant's slot stands down with the gate off")
+		; ApplyLive keeps a slot's own hotkey off while the gate is off.
+		Calls := []
+		AssertTrue(KeyboardShortcutApplyLive(Bound, "tab_next", SetEnabled), "a slot change is live")
+		AssertEqual("h-bound=off", _MLA_Join(Calls), "the gate off keeps the hotkey released")
+	} finally {
+		_KeyboardShortcutLayoutChords().Delete("^+SC0FE")
+		KeyboardShortcutAssignments := HadAssignments ? SavedAssignments : unset
+		CategoryEnabled := SavedCategories
+		for Pair in [[Bound, SavedBound], [Fresh, SavedFresh]] {
+			if (Pair[2] is Map)
+				Bindings[Pair[1]] := Pair[2]
+			else if Bindings.Has(Pair[1])
+				Bindings.Delete(Pair[1])
+		}
+	}
+}
+Test("menu live apply: the Shortcuts category follows live (tray-live-rest-2026-12-12)",
+	_MLA_ShortcutsCategoryFollowsLive)
+
 ; An unbound Win slot on a physical key taking its first action is the broker's:
 ; it binds no hotkey of its own and joins the cohort KeyboardShortcutsFollowBroker
 ; acquires again. Before, it was reported for a reload.
@@ -503,8 +574,7 @@ _MLA_GesturesSwitchIsLive() {
 }
 Test("menu live apply: the Gestures switch is live (menu-live-apply-2026-12-09)", _MLA_GesturesSwitchIsLive)
 
-; The TapHolds category, MagicKey and Personal flip live; a hotstring category
-; holding a reload-only section flips live only while that section is off.
+; The TapHolds category, MagicKey and Personal flip live.
 _MLA_CategorySwitchesAreLive() {
 	for Category in ["Rolls", "SFBsReduction", "MagicKey", "Personal"]
 		AssertTrue(_IsLiveHotstringCategory(Category), Category . " flips live")
@@ -525,35 +595,6 @@ _MLA_CategorySwitchesAreLive() {
 }
 Test("menu live apply: category switches follow live where their content allows (menu-live-apply-2026-12-09)",
 	_MLA_CategorySwitchesAreLive)
-
-; A hotstring category with a reload-only section flips live while it is off.
-_MLA_GuardedCategoryFollowsItsSection() {
-	global Features
-	Loc := FeatureDesiredLocateV2(Features, "hotstrings.french_autocorrection.multiple_punctuation_marks")
-	if !(Loc is Map)
-		Loc := FeatureDesiredLocateV2(Features, "hotstrings.autocorrection.multiple_punctuation_marks")
-	Assert(Loc is Map, "the multiple-punctuation section resolves under one of its spellings")
-	Node := Loc["v2_node"], Key := Loc["key"]
-	Saved := Node[Key]
-	try {
-		Node[Key] := (Node[Key] is Map) ? Node[Key] : false
-		if (Node[Key] is Map) {
-			SavedEnabled := Node[Key].Get("enabled", false)
-			Node[Key]["enabled"] := false
-			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
-			Node[Key]["enabled"] := true
-			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
-			Node[Key]["enabled"] := SavedEnabled
-		} else {
-			Node[Key] := false
-			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
-			Node[Key] := true
-			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
-		}
-	} finally Node[Key] := Saved
-}
-Test("menu live apply: a category with a reload-only section flips live while it is off (menu-live-apply-2026-12-09)",
-	_MLA_GuardedCategoryFollowsItsSection)
 
 ; The metrics privacy filters and excluded applications are read at each
 ; keystroke, so their rows apply live; before, each click reloaded the driver.
@@ -636,13 +677,16 @@ Test("menu live apply: the at-rest encryption row is live (menu-live-apply-2026-
 ; at each press, the key's RemappedList entry follows and the tray is rebuilt.
 ; Before, each pick reloaded the driver.
 _MLA_LetterPickerIsLive() {
-	global ConfigurationFile, Features, RemappedList
+	global ConfigurationFile, Features
 	Fixture := _ScopeOwnerFixture()
 	OldConfig := ConfigurationFile
 	; The whole manifest tree, as the driver boots it: the suite's own may lack it.
 	SavedFeatures := Features
 	Features := ManifestBuildFeaturesMap()
-	SavedRemapped := RemappedList.Clone()
+	; The emulation's own table, which RemappedList publishes while it is on
+	; and its owner keeps while it is off (LayoutEmulationRemapped).
+	Remapped := LayoutEmulationRemapped()
+	SavedRemapped := Remapped.Clone()
 	Rebuilds := 0
 	CountRebuild() {
 		Rebuilds += 1
@@ -650,24 +694,28 @@ _MLA_LetterPickerIsLive() {
 	}
 	try {
 		ConfigurationFile := Fixture.path
-		Features["shortcuts"]["a_grave"] := Map("enabled", true, "letter", "v")
-		ErgoptiShortcutKeyRecord("a_grave", "SC0FE", "v", Chr(0xE0))
-		RemappedList["v"] := "SC0FE"
-		if RemappedList.Has("q")
-			RemappedList.Delete("q")
+		Features["shortcuts"]["a_grave"] := Map("letter", "")
+		ErgoptiShortcutKeyRecord("a_grave", "SC0FE", "v", "v")
+		Remapped["v"] := "SC0FE"
+		if Remapped.Has("q")
+			Remapped.Delete("q")
 		ReloadsBefore := _MLA_ReloadCount()
 		AssertTrue(SetFeatureLetter("shortcuts.a_grave", "q", CountRebuild), "the pick is committed")
-		AssertEqual("q", ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "the next chord sends the new letter")
-		AssertEqual("SC0FE", RemappedList.Get("q", ""), "the key's letter entry follows")
-		AssertFalse(RemappedList.Has("v"), "the old letter no longer names the key")
-		AssertTrue(SetFeatureLetterOff("shortcuts.a_grave", CountRebuild), "the switch-off is committed")
-		AssertEqual(Chr(0xE0), ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "off: the chord sends the accented letter")
+		AssertEqual("q", ErgoptiShortcutLetter("a_grave", "v"), "the next chord sends the new letter")
+		AssertEqual("SC0FE", Remapped.Get("q", ""), "the key's letter entry follows")
+		AssertTrue(InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"') > 0, "the letter is durable")
+		AssertFalse(Remapped.Has("v"), "the old letter no longer names the key")
+		AssertTrue(SetFeatureLetterDefault("shortcuts.a_grave", CountRebuild), "the reset is committed")
+		AssertEqual("v", ErgoptiShortcutLetter("a_grave", "v"), "unset: the chord sends the layout's letter")
+		AssertEqual("SC0FE", Remapped.Get("v", ""), "the layout's letter names the key again")
 		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a letter pick never reloads")
 		AssertEqual(2, Rebuilds, "the tray follows each pick")
-		AssertTrue(InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"') > 0, "the letter is durable")
+		AssertEqual(0, InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"'), "the reset is durable")
 	} finally {
 		Features := SavedFeatures
-		RemappedList := SavedRemapped
+		Remapped.Clear()
+		for Letter, Scan in SavedRemapped
+			Remapped[Letter] := Scan
 		ConfigurationFile := OldConfig
 		_ScopeOwnerCleanup(Fixture)
 	}
@@ -750,10 +798,11 @@ _MLA_SetSection(Path, On) {
 	return () => (Node[Key] := Saved)
 }
 
-; The Hotstrings master flips live while every reload-only section is off in
-; the user's choice, and still reloads while one is on. Before, it always
-; reloaded.
-_MLA_HotstringsMasterFollowsItsSections() {
+; Every hotstring gate flips live even while the Ê dead key, the « … » rule and
+; the programmable hotstrings are on: the rebuild re-registers the first two and
+; UserHotstringsInit follows the gate for the third. Until 2026-12-12 the
+; Hotstrings master and the categories holding them reloaded in that state.
+_MLA_HotstringGatesAreLiveWithEverySectionOn() {
 	global Features
 	Undo := []
 	SavedFeatures := Features
@@ -761,28 +810,32 @@ _MLA_HotstringsMasterFollowsItsSections() {
 	try {
 		for Path in ["hotstrings.distances_reduction.dead_key_e_circumflex",
 				"hotstrings.french_autocorrection.multiple_punctuation_marks",
-				"hotstrings.autocorrection.multiple_punctuation_marks",
 				ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE] {
-			Restore := _MLA_SetSection(Path, false)
+			Restore := _MLA_SetSection(Path, true)
 			if (Restore != "")
 				Undo.Push(Restore)
 		}
-		Assert(Undo.Length >= 3, "the reload-only sections resolve")
-		AssertTrue(_IsLiveHotstringCategory("Hotstrings"), "every reload-only section off: the master flips live")
-		Undo.Push(_MLA_SetSection("hotstrings.distances_reduction.dead_key_e_circumflex", true))
-		AssertFalse(_IsLiveHotstringCategory("Hotstrings"), "the dead key on: the master still reloads")
+		AssertEqual(3, Undo.Length, "the formerly reload-only sections resolve")
+		for Category in ["Hotstrings", "DistancesReduction", "FrenchAutocorrection", "DynamicHotstrings", "Personal"]
+			AssertTrue(_IsLiveHotstringCategory(Category), Category . " flips live")
+		for Category in ["Layout", "Shortcuts", "TapHolds", "KeyCombinations"]
+			AssertFalse(_IsLiveHotstringCategory(Category), Category . " is no hotstring gate")
+		AssertTrue(_HS_SelectionAppliesLive(["hotstrings.distances_reduction.dead_key_e_circumflex",
+			"hotstrings.french_autocorrection.multiple_punctuation_marks"], ["DistancesReduction"]),
+			"a selection with the dead key and the « … » rule rebuilds in-process")
 	} finally {
 		loop Undo.Length
 			Undo[Undo.Length - A_Index + 1].Call()
 		Features := SavedFeatures
 	}
 }
-Test("menu live apply: the Hotstrings master flips live while its reload-only sections are off (menu-live-apply-2026-12-09)",
-	_MLA_HotstringsMasterFollowsItsSections)
+Test("menu live apply: every hotstring gate is live with every section on (tray-live-rest-2026-12-12)",
+	_MLA_HotstringGatesAreLiveWithEverySectionOn)
 
 ; A switch every reader asks at the press (the AltGr layer, an emulated row,
-; the selection wrap) applies live; the Ergopti emulation, registered at start
-; only when on, still reloads. Before, every one of them reloaded.
+; the selection wrap) applies live; the Ergopti emulation is not read at the
+; press, its owner flips its hotkeys (_MLA_EmulationSwitchIsLive). Before,
+; every one of them reloaded.
 _MLA_PressReadSwitchesAreLive() {
 	global ConfigurationFile, Features
 	Fixture := _ScopeOwnerFixture()
@@ -798,7 +851,7 @@ _MLA_PressReadSwitchesAreLive() {
 		for Path in ["layout.ergopti_alt_gr", "layout.emulate_number_row", "layout.emulate_top_row",
 				"layout.emulate_home_row", "layout.emulate_bottom_row", "shortcuts.wrap_text_if_selected"]
 			AssertTrue(FeatureSwitchIsReadAtPress(Path), Path . " is read at the press")
-		AssertFalse(FeatureSwitchIsReadAtPress("layout.ergopti_base"), "the emulation is registered at start")
+		AssertFalse(FeatureSwitchIsReadAtPress("layout.ergopti_base"), "the emulation's owner flips its hotkeys")
 		ConfigurationFile := Fixture.path
 		ReloadsBefore := _MLA_ReloadCount()
 		Was := ReadFeatureStateV2("layout.emulate_top_row").Get("enabled", false)
@@ -813,3 +866,50 @@ _MLA_PressReadSwitchesAreLive() {
 	}
 }
 Test("menu live apply: a switch read at the press is live (menu-live-apply-2026-12-09)", _MLA_PressReadSwitchesAreLive)
+
+; The Ergopti emulation switch and the Layout category hand the flip to the
+; emulation's owner (LayoutEmulationFollow) and rebuild only the tray; a flip
+; the owner refuses reloads. Before, both always reloaded (tray-live-emulation-2026-12-12).
+_MLA_EmulationSwitchIsLive() {
+	global ConfigurationFile, Features, CategoryEnabled
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := ConfigurationFile
+	SavedFeatures := Features
+	SavedCategories := CategoryEnabled.Clone()
+	Features := ManifestBuildFeaturesMap()
+	Rebuilds := 0
+	Follows := 0
+	Accepts := true
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	Follow() {
+		Follows += 1
+		return Accepts
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(ToggleFeatureV2(ConfigKey.LAYOUT_ERGOPTI_BASE, "emulation", CountRebuild, Follow), "the switch is committed")
+		AssertEqual(1, Follows, "the emulation's owner follows the switch")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the emulation switch no longer reloads")
+		AssertEqual(1, Rebuilds, "the tray follows")
+		AssertTrue(ToggleCategoryAllFeatures("Layout", !IsCategoryGated("Layout"), 0, 0, 0, CountRebuild, Follow),
+			"the Layout category is committed")
+		AssertEqual(2, Follows, "the emulation's owner follows the Layout category")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the Layout category no longer reloads")
+		AssertEqual(2, Rebuilds, "the tray follows")
+		Accepts := false
+		ToggleFeatureV2(ConfigKey.LAYOUT_ERGOPTI_BASE, "emulation", CountRebuild, Follow)
+		AssertEqual(ReloadsBefore + 1, _MLA_ReloadCount(), "a flip the owner refuses reloads")
+		AssertEqual(2, Rebuilds, "and does not pretend the tray followed")
+	} finally {
+		Features := SavedFeatures
+		CategoryEnabled := SavedCategories
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the Ergopti emulation switch and the Layout category are live (tray-live-emulation-2026-12-12)",
+	_MLA_EmulationSwitchIsLive)

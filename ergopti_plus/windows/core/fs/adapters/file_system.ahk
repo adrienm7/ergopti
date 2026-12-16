@@ -1080,7 +1080,7 @@ FSOpenWrite(Path) {
 
 ; Writes raw bytes to a file, creating or truncating it, and throws on any
 ; failure or short write. Like FSHandleSnapshot it stays outside the canonical
-; ADAPTER_FILE_SYSTEM port map: the layout editor's downloads (ui/layout_manager/
+; ADAPTER_FILE_SYSTEM port map: the layout editor's downloads (layouts/ui/layout_manager/
 ; source_store.ahk) are the one Buffer writer outside the installers.
 ; @param Path {String} Absolute path to the file.
 ; @param Bytes {Buffer} The bytes to write.

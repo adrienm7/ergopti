@@ -988,7 +988,7 @@ _BFS_CaptureFocusReport(Reason) {
 }
 
 _BFS_TransientFocusLossIsInfo() {
-	for Reason in ["focus_changed", "no_foreground_window"] {
+	for Reason in ["focus_changed", "no_foreground_window", "window_closed"] {
 		Out := _BFS_CaptureFocusReport(Reason)
 		Assert(InStr(Out, "Bounded focus snapshot unavailable (" . Reason . ")") > 0, "the transition stays logged: " . Out)
 		Assert(InStr(Out, "[WARNING]") == 0, Reason . " is an ordinary desktop transition, not a warning: " . Out)
@@ -1001,4 +1001,4 @@ _BFS_TransientFocusLossIsInfo() {
 Test("metrics focus: an ordinary focus transition is logged at INFO (focus-transient-info)",
 	_BFS_TransientFocusLossIsInfo)
 
-#Include ../../../modules/keystats/test_switch_destination_privacy_owner.ahk
+#Include ../../../metrics/engine/test_switch_destination_privacy_owner.ahk

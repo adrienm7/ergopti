@@ -73,7 +73,7 @@ global TEST_RESULTS_FILE := _TestResultsPath(A_ScriptDir . "\test_results.txt")
 _TestResultsBeginRun()
 ; The shared app-context simulators publish into KLHook, just as the main
 ; runner does. Load the definition here so E2E never depends on ambient state.
-#Include ../../modules/keystats/keystats_hook.ahk
+#Include ../../metrics/engine/capture/hook.ahk
 #Include ../test_stubs.ahk
 ; The stubs place the roots for tests/; this harness runs one folder deeper.
 global _StaticDir := A_ScriptDir . "\..\..\..\.."
@@ -91,7 +91,7 @@ global _DriverDir := _StaticDir . "\ergopti_plus\windows"
 #Include ../../settings/engine/migration/legacy_folder_migration.ahk
 #Include ../../core/logger/engine/wall_clock.ahk
 #Include ../../core/logger/engine/logger.ahk
-#Include ../../infra/hotpath_profiler.ahk
+#Include ../../metrics/engine/perf/hotpath_profiler.ahk
 
 #Include ../../core/ui/engine/window_utils.ahk
 #Include ../../core/text/engine/utils.ahk
@@ -110,28 +110,29 @@ global HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
 ; an empty expansion. They load in run_all.ahk's order.
 #Include ../../platform/input/text_sender.ahk
 #Include ../../platform/input/key_state.ahk
-#Include ../../platform/remap/constants.ahk
-#Include ../../platform/remap/tap_hold_roll.ahk
+#Include ../../keyboard/engine/keys/constants.ahk
+#Include ../../tap_hold/engine/roll.ahk
 ; The number row (test_e2e_number_row.ahk): the modules the number-row hotkeys
-; of modules/keymap/layout.ahk read and run, in run_all.ahk's order. None of
+; of layouts/engine/layout.ahk read and run, in run_all.ahk's order. None of
 ; them registers a hotkey at load; layout.ahk itself, which does, stays out.
 #Include ../../core/fs/adapters/file_system.ahk
 #Include ../../core/lifecycle/engine/master_gates.ahk
 #Include ../../_generated/features_manifest.ahk
 #Include ../../menu/engine/manifest_reader.ahk
-#Include ../../modules/keymap/layout/layout_ergopti.ahk
-#Include ../../modules/keymap/layout/accented_shortcuts.ahk
+#Include ../../layouts/engine/registry/ergopti.ahk
+#Include ../../layouts/engine/accented_shortcuts.ahk
 #Include ../../../_shared/settings/data/features/number_row_policy.ahk
 #Include ../../../_shared/settings/data/features/layout_rows_policy.ahk
-#Include ../../modules/keymap/layout/layout_shift_caps.ahk
-#Include ../../modules/keymap/layout/number_row_send.ahk
-#Include ../../modules/keymap/layout/digit_row_bindings.ahk
-#Include ../../modules/keymap/keylayout/keylayout_parser.ahk
-#Include ../../modules/keymap/keylayout/keylayout_tables.ahk
-#Include ../../modules/keymap/keylayout/keylayout_emulation.ahk
+#Include ../../layouts/engine/registry/shift_caps.ahk
+#Include ../../layouts/engine/registry/emulation_hotkeys.ahk
+#Include ../../layouts/engine/emulation/number_row_send.ahk
+#Include ../../layouts/engine/digit_row_bindings.ahk
+#Include ../../layouts/engine/keylayout/parser.ahk
+#Include ../../layouts/engine/keylayout/tables.ahk
+#Include ../../layouts/engine/keylayout/emulation.ahk
 #Include ../../core/crypto/crypto.ahk
-#Include ../../modules/keymap/keylayout/layout_registry.ahk
-#Include ../../infra/star_slot.ahk
+#Include ../../layouts/engine/keylayout/registry.ahk
+#Include ../../keyboard/engine/star_slot.ahk
 
 ; Intercept all Send* calls so they are captured rather than typed to the OS.
 InstallHotstringHooks()
@@ -146,7 +147,7 @@ InstallHotstringHooks()
 ; ============================
 ; ============================
 
-; Magic sentinel used by the engine (mirrors ErgoptiPlus.ahk).
+; Magic sentinel used by the engine (mirrors Ergoptia.ahk).
 global E2E_MAGIC_KEY := Chr(0x2605)  ; ★ U+2605
 
 ; Upper bound for a fired dispatch's deferred suppression release, in multiples

@@ -6,7 +6,7 @@
 ; AHK-31 channel replacement transaction and operation leasing. This file
 ; keeps its flat path and only these sections because the sealed updater
 ; diagnostic cohort (tools/ci/seal-windows-updater-original-source.cjs) pins
-; its bytes; the other updater tests live in unit/modules/updater/.
+; its bytes; the other updater tests live in unit/updater/.
 ; ==============================================================================
 
 

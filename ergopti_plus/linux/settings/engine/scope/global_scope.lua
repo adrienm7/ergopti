@@ -52,8 +52,8 @@ function M.participants(ctx)
 	if type(ctx.is_paused) == "function" then
 		registry.global = require("settings.engine.scope.script_scope").participant()
 	end
-	if ctx.tap_holds then registry.tap_holds = require("infra.tap_hold_scope").participant() end
-	if ctx.shortcuts then registry.shortcuts = require("infra.shortcuts_scope").participant() end
+	if ctx.tap_holds then registry.tap_holds = require("tap_hold.engine.scope").participant() end
+	if ctx.shortcuts then registry.shortcuts = require("shortcuts.engine.scope").participant() end
 	-- Without a touchpad the gestures are skipped and reported: their
 	-- « recommended » reader could never start, which would refuse every row.
 	if ctx.gestures and type(ctx.gestures.scope_participant) == "function"
@@ -66,10 +66,10 @@ function M.participants(ctx)
 	end
 	-- The layout rows, acknowledged once the session holds the layout that carries them.
 	if ctx.config then
-		registry.keyboard_layout = require("infra.keyboard_layout_scope").participant()
+		registry.keyboard_layout = require("layouts.engine.keyboard_layout_scope").participant()
 	end
 	if ctx.llm then registry.llm = require("ai.engine.scope").participant() end
-	if ctx.keystats then registry.metrics = require("infra.metrics_scope").participant() end
+	if ctx.keystats then registry.metrics = require("metrics.engine.scope").participant() end
 	return registry
 end
 

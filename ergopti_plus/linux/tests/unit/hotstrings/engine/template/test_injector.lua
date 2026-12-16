@@ -27,9 +27,9 @@ local function with_recorder(chars)
 		code_of[char] = code
 		code = code + 1
 	end
-	local layout = helpers.load_module("adapters.keyboard_layout")
+	local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 	layout._set_table_for_test(layout_table)
-	package.loaded["adapters.keyboard_layout"] = layout
+	package.loaded["layouts.adapters.keyboard_layout"] = layout
 	package.loaded["platform.input.keyboard_hook"] = {
 		held_text_modifier_codes = function() return {} end,
 	}
@@ -111,9 +111,9 @@ helpers.describe("template chords (hotstring-templates)", function()
 	end)
 
 	helpers.it("presses a letter where the live layout has it (hotstring-templates)", function()
-		local layout = helpers.load_module("adapters.keyboard_layout")
+		local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 		layout._set_table_for_test({ a = { keycode = 51, level = 1, mods = {} } })
-		package.loaded["adapters.keyboard_layout"] = layout
+		package.loaded["layouts.adapters.keyboard_layout"] = layout
 		local chord = helpers.load_module("hotstrings.engine.template.chord")
 		helpers.assert_eq(chord.resolve("ctrl+a").key, 51, "Ctrl+A is the key that types a, not the US position")
 	end)
@@ -135,9 +135,9 @@ helpers.describe("template chords (hotstring-templates)", function()
 	end)
 
 	helpers.it("holds a level modifier once with the chord's own (hotstring-templates)", function()
-		local layout = helpers.load_module("adapters.keyboard_layout")
+		local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 		layout._set_table_for_test({ ["."] = { keycode = 51, level = 2, mods = { "shift" } } })
-		package.loaded["adapters.keyboard_layout"] = layout
+		package.loaded["layouts.adapters.keyboard_layout"] = layout
 		local chord = helpers.load_module("hotstrings.engine.template.chord")
 		local resolved = chord.resolve("shift+period")
 		helpers.assert_eq(#resolved.mods, 1, "Shift is held once")

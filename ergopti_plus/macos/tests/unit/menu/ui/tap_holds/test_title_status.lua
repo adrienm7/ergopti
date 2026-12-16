@@ -16,7 +16,7 @@
 
 local helpers = require("tests.helpers")
 
-local MODULES = { "ui.menu.menu_tap_holds", "ui.menu.tap_holds_status", "menu.ui.title_status",
+local MODULES = { "tap_hold.ui.menu_tap_holds", "tap_hold.ui.tap_holds_status", "menu.ui.title_status",
 	"core.events.timer_scheduler" }
 
 --- The glyphs the manifest declares on its top-level ``llm`` entry.
@@ -74,7 +74,7 @@ local function with_menu(fn)
 			cancel = function() timers.cancelled = timers.cancelled + 1; timers.tick = nil; return true end,
 			after = function() return {}, true end,
 		}
-		local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+		local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 		menu._reset_picker_cache()
 		local ok, err = pcall(fn, menu, timers)
 		menu._status_watch.stop()
@@ -107,10 +107,10 @@ end
 
 helpers.describe("Tap-Holds title status: mapping", function()
 	helpers.it("gives every owned runtime state and reason an explicit colour", function()
-		package.loaded["platform.remap.runtime_owner"] = nil
-		local Owner = require("platform.remap.runtime_owner")
-		local Vhid = require("platform.remap.runtime_vhid")
-		local Status = require("ui.menu.tap_holds_status")
+		package.loaded["keyboard.adapters.runtime.owner"] = nil
+		local Owner = require("keyboard.adapters.runtime.owner")
+		local Vhid = require("keyboard.adapters.runtime.vhid")
+		local Status = require("tap_hold.ui.tap_holds_status")
 		local states = {}
 		for _, value in pairs(Owner.STATE) do
 			states[value] = true
@@ -119,6 +119,9 @@ helpers.describe("Tap-Holds title status: mapping", function()
 		for value in pairs(Status.OWNED_STATES) do helpers.assert_true(states[value], value .. " is no owner state") end
 		local reasons = {}
 		for _, value in pairs(Owner.REASON) do reasons[value] = true end
+		-- A user block is an owner reason too: capture_identity_refused is named
+		-- there only, as the capture port's refusal the owner adopts.
+		for value in pairs(Owner.USER_BLOCKS) do reasons[value] = true end
 		for name, value in pairs(Vhid) do
 			if type(name) == "string" and name:find("^REASON_") then reasons[value] = true end
 		end
@@ -129,7 +132,7 @@ helpers.describe("Tap-Holds title status: mapping", function()
 	end)
 
 	helpers.it("maps the owner's states and reasons to green, warning and red", function()
-		local Status = require("ui.menu.tap_holds_status")
+		local Status = require("tap_hold.ui.tap_holds_status")
 		local function owned(state, reason)
 			return Status.read(remap({ owned_runtime_status = function() return { state = state, reason = reason } end }),
 				true, false)
@@ -146,7 +149,7 @@ helpers.describe("Tap-Holds title status: mapping", function()
 	end)
 
 	helpers.it("maps the shared runtime's guardian and lease, and draws no dot while off or paused", function()
-		local Status = require("ui.menu.tap_holds_status")
+		local Status = require("tap_hold.ui.tap_holds_status")
 		helpers.assert_eq(Status.read(remap(), true, false), "ready")
 		helpers.assert_eq(Status.read(remap({ lease_phase = function() return "starting" end }), true, false), "warming")
 		helpers.assert_eq(Status.read(remap({ lease_phase = function() return "failed" end }), true, false), "unreachable")

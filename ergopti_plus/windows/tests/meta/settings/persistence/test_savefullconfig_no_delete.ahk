@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: SaveFullConfig No-FileDelete Guard Meta Test
 ; DESCRIPTION:
-; Static source guards for two audit findings in ErgoptiPlus.ahk.
+; Static source guards for two audit findings in Ergoptia.ahk.
 ;
 ; ROOT CAUSES ENCODED:
 ;
@@ -60,7 +60,7 @@ _SFND_SaveFullConfigNoDelete() {
 	Raw := _DriverSourceConcat()
 	Src := _SFND_StripComments(Raw)
 	Body := _DriverFuncBody("SaveFullConfig")
-	Assert(Body != "", "SaveFullConfig() must exist in ErgoptiPlus.ahk")
+	Assert(Body != "", "SaveFullConfig() must exist in Ergoptia.ahk")
 
 	Assert(InStr(Body, "FileDelete(") = 0,
 		"SaveFullConfig must not call FileDelete before TOML_BatchWrite — TOML_BatchWrite already uses atomic FileMove(overwrite=true); pre-deleting creates a data-loss window on crash (savefullconfig-filedelete-data-loss)")

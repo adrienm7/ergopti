@@ -55,7 +55,7 @@ M.ERROR_SIGNALS = {
 	{ step = "log_window_toggle_errors", name = "window_toggle" },
 	-- hotstrings/engine/dynamic: a personal or dynamic start rolled back.
 	{ step = "log_start_rollbacks", name = "start_rollback" },
-	-- modules/keystats: a day rollover that skipped or stalled its rotation.
+	-- metrics: a day rollover that skipped or stalled its rotation.
 	{ step = "log_keystats_rotation_warnings", name = "rotation_warning" },
 	-- ai/ui/menu/models/manager_ollama.lua: a pull that failed its digest check.
 	{ step = "log_digest_mismatches", name = "digest_mismatch" },
@@ -85,9 +85,9 @@ M.COUNT_SIGNALS = {
 	{ step = "log_scope_commits", name = "scope_commit" },
 	-- hotstrings/engine/expander/init.lua: Karabiner's tap-hold command marker that reset the word.
 	{ step = "log_tap_hold_word_resets", name = "tap_hold_reset" },
-	-- modules/keymap/layout_emulation.lua: an emulated layout turned on.
+	-- layouts/engine/registry/emulation.lua: an emulated layout turned on.
 	{ step = "log_layout_emulations_on", name = "emulation_on" },
-	-- modules/keymap/number_row_live.lua: number-row options applied live.
+	-- layouts/engine/emulation/number_row_live.lua: number-row options applied live.
 	{ step = "log_number_row_applies", name = "number_row_apply" },
 	-- core/ui/ui/builder.lua: a page's first load, per system appearance.
 	{ step = "log_pages_dark", name = "page_dark" },

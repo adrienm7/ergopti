@@ -54,7 +54,7 @@ _PersonalShortcutRows() {
 
 ; Post-"ready" population of the 21-locale language submenu — the ~156 ms (Win32
 ; menu-item registration + flag-icon loads) the boot pass skips. Armed once via a
-; one-shot SetTimer from ErgoptiPlus.ahk; the live-rebuild path populates inline.
+; one-shot SetTimer from Ergoptia.ahk; the live-rebuild path populates inline.
 ; Wrapped in try so a transient failure can never crash the timer thread.
 BuildLanguageMenuDeferred() {
 	global A_TrayMenu, _LangMenuRef, _LangMenuBuildPending, _I18nLocale
@@ -279,7 +279,7 @@ _MI_LayoutRearmForPause() {
 
 
 ; ── Ergopti Studio 🎨 — one top-level command opening the layout editor window
-; (ui/layout_manager/editor_window.ahk), the same window as the layout submenu's
+; (layouts/ui/layout_manager/editor_window.ahk), the same window as the layout submenu's
 ; « Create or edit a layout… » row. A click made before input readiness waits in
 ; the startup admission like the other command rows, and it stays live while
 ; paused (EDD-1).
@@ -624,7 +624,7 @@ _MI_StageDebug() {
 ; does. It replaced « Actions globales » and the two top-level rows that opened
 ; the folders editor and the setup wizard. The « Anti-veille » submenu hangs
 ; in its keep_awake group since 2026-11-26 (maintainer), built unchanged by
-; modules/shortcuts/auto_click.ahk.
+; shortcuts/engine/auto_click.ahk.
 _MI_BuildConfigurationMenu() {
 	Commands := _MI_GlobalScopeCommands()
 	for Id, Callback in Map(

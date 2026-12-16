@@ -14,7 +14,7 @@
 ;   B: FileDelete(tmp) -> FileAppend(tmp) -> rename succeeds, tmp consumed
 ;   A: wakes, retries the rename on a tmp that is gone -> ERROR_FILE_NOT_FOUND
 ;
-; Field evidence: ErgoptiPlus_errors_2026-07-20.log carries five "(2) file not
+; Field evidence: Ergoptia_errors_2026-07-20.log carries five "(2) file not
 ; found" and two "(32) sharing violation" failures from KL_SaveState. The worse
 ; outcome is silent: two interleaved FileAppend calls publish spliced JSON.
 ;

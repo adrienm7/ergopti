@@ -37,7 +37,7 @@
 ---    lines in between into its first occurrence plus one timed summary.
 --- 6. Unified rotating file sink: the acknowledged native worker writes one file
 ---    per calendar day in the logs folder (LogsDirPath in paths.toml, or
----    ~/Library/Logs/Ergopti/), named ErgoptiPlus_YYYY-MM-DD.log. This
+---    ~/Library/Logs/Ergopti/), named Ergoptia_YYYY-MM-DD.log. This
 ---    module is the one resolver of that folder and of today's file names.
 ---    Files older than max_age_days are purged automatically on init and after
 ---    the first successful write of each new calendar day.
@@ -47,7 +47,7 @@
 --- 8. Timestamp format: HHhMMminSSsNNNms — matches the AHK driver exactly so both
 ---    log files look identical when tailed side by side.
 --- 9. Errors-only sink: the native worker also writes WARNING and ERROR lines to
----    ErgoptiPlus_errors_YYYY-MM-DD.log (daily rotation + purge). Provides a
+---    Ergoptia_errors_YYYY-MM-DD.log (daily rotation + purge). Provides a
 ---    small dedicated file for quick triage of failures.
 --- ==============================================================================
 
@@ -57,7 +57,7 @@ local Redact = require("diagnostics.engine.reports.redact")
 local NativePath = require("core.fs.engine.native_path")
 local Json = require("core.text.engine.json")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
-local PhaseStats = require("infra.phase_stats")
+local PhaseStats = require("metrics.engine.perf.phase_stats")
 local _redact_message = nil
 -- The configuration directory the user chose, followed for the redactor: its
 -- folder and file names are personal, and the user may move it at runtime.
@@ -192,6 +192,12 @@ local UNIFIED_DATED_PATTERN = "^" .. _literal_pattern(LOG_FILES.unified_prefix) 
 	.. _literal_pattern(LOG_FILES.extension) .. "$"
 local ERRORS_DATED_PATTERN = "^" .. _literal_pattern(LOG_FILES.errors_prefix) .. DATE_CAPTURE
 	.. _literal_pattern(LOG_FILES.extension) .. "$"
+-- Daily logs of an earlier app name (files.retired_prefixes): purged whatever their date.
+local RETIRED_DATED_PATTERNS = {}
+for _, prefix in ipairs(LOG_FILES.retired_prefixes) do
+	RETIRED_DATED_PATTERNS[#RETIRED_DATED_PATTERNS + 1] = "^" .. _literal_pattern(prefix) .. DATE_CAPTURE
+		.. _literal_pattern(LOG_FILES.extension) .. "$"
+end
 
 -- The platform-neutral core, shared with the Linux daemon and mirrored by the
 -- AutoHotkey driver. It owns the four algorithms this file used to carry its own
@@ -671,23 +677,34 @@ function M._dated_log_expired(date, now, days)
 	return date < os.date("%Y-%m-%d", os.time(cutoff))
 end
 
+--- Whether a basename is a daily log of an earlier app name: the purge deletes
+--- it whatever its date, as a retired topical file.
+--- @param name string Basename.
+--- @return boolean retired
+function M._retired_dated_name(name)
+	for _, pattern in ipairs(RETIRED_DATED_PATTERNS) do
+		if name:match(pattern) then return true end
+	end
+	return false
+end
+
 --- Deletes stale log files under `log_dir`. Split out of init_log_path() so it can
 --- be deferred off the boot critical path and exercised directly in tests. Two passes:
----   1. Main daily logs — BOTH ErgoptiPlus_YYYY-MM-DD.log and the errors-only
----      ErgoptiPlus_errors_YYYY-MM-DD.log — aged by the date carried in the
+---   1. Main daily logs — BOTH Ergoptia_YYYY-MM-DD.log and the errors-only
+---      Ergoptia_errors_YYYY-MM-DD.log — aged by the date carried in the
 ---      FILENAME (not mtime) so moved or copied files still age correctly.
 ---   2. The retired topical sub-files (app_dirs files.retired_topical_logs), by
----      exact name and only as regular files: nothing writes them any more and
----      every line they held is in the daily log, so the first purge after the
----      update removes them whatever their age.
+---      exact name, and the daily logs of an earlier app name (files.retired_prefixes,
+---      the former name until 1.2.0), only as regular files: nothing writes them any
+---      more, so the first purge after the update removes them whatever their age.
 ---
 --- Spawns zero subprocesses. The previous implementation shelled out through the
 --- fully synchronous ShellRunner: one `find | while read` pipeline forking
 --- basename + sed + two `date` calls PER file, plus a `stat` per sub-file. Deferring
 --- it by a few seconds moved that off the boot path but not off the MAIN THREAD —
 --- it landed while the keystroke event tap was armed and the user was typing.
---- That pipeline also never matched the errors sink: stripping the "ErgoptiPlus_"
---- prefix from ErgoptiPlus_errors_2026-06-01.log yields "errors_2026-06-01", which
+--- That pipeline also never matched the errors sink: stripping the "Ergoptia_"
+--- prefix from Ergoptia_errors_2026-06-01.log yields "errors_2026-06-01", which
 --- `date -j -f %Y-%m-%d` cannot parse, so the comparison short-circuited and the
 --- errors file grew without bound. Everything needed is in the filename and in the
 --- filesystem attributes, so neither cost is necessary.
@@ -731,7 +748,7 @@ function M._purge_old_logs(log_dir, max_age_days)
 
 	for _, name in ipairs(entries) do
 		-- The errors sink needs its OWN pattern: the main-log pattern anchors the
-		-- date immediately after "ErgoptiPlus_", so it can never match the "errors_"
+		-- date immediately after "Ergoptia_", so it can never match the "errors_"
 		-- infix. Missing that second pattern is exactly what let the errors file
 		-- escape every purge since the sink was introduced.
 		local year, month, day = name:match(ERRORS_DATED_PATTERN)
@@ -743,7 +760,7 @@ function M._purge_old_logs(log_dir, max_age_days)
 			if M._dated_log_expired(year .. "-" .. month .. "-" .. day, now, max_age_days) then
 				if _remove_stale_log(log_dir .. name) then removed = removed + 1 end
 			end
-		elseif is_retired[name] and type(fs_ref.symlinkAttributes) == "function" then
+		elseif (is_retired[name] or M._retired_dated_name(name)) and type(fs_ref.symlinkAttributes) == "function" then
 			-- lstat: a link named like a retired file is never followed or removed.
 			local ok_attr, attrs = pcall(fs_ref.symlinkAttributes, log_dir .. name)
 			if ok_attr and type(attrs) == "table" and attrs.mode == "file" then

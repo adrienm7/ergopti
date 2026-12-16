@@ -9,14 +9,14 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local SyntheticStack = require("tests.support.synthetic_input_stack")
+local SyntheticStack = require("tests.support.core.synthetic_input_stack")
 
 
 local function load_fixture(keystats)
 	for name in pairs(package.loaded) do
 		if type(name) == "string" and (
 			helpers.in_module_family(name, "hotstrings.engine.expander")
-			or name == "modules.keystats"
+			or name == "metrics.engine"
 			or helpers.is_driver_module(name)
 			or name == "core.logger.engine.logger"
 			or name == "core.timing.engine.timings"
@@ -41,7 +41,7 @@ local function load_fixture(keystats)
 			return key == "clipboard_restore_ms" and 0.15 or 0.08
 		end,
 	}
-	if keystats then package.loaded["modules.keystats"] = keystats end
+	if keystats then package.loaded["metrics.engine"] = keystats end
 
 	return {
 		hs = hs_stub,

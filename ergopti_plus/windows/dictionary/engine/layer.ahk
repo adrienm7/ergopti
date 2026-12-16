@@ -25,7 +25,7 @@
 ;    excluded_apps.json or of hotstrings.dictionary.disabled_apps, a word whose
 ;    start the buffer did not see, nor over a private expansion.
 ; 4. The completion is shown in the hotstring preview bubble and accepted with
-;    Tab (platform/remap/tab.ahk). The AI prediction tooltip cannot carry it:
+;    Tab (keyboard/engine/keys/tab.ahk). The AI prediction tooltip cannot carry it:
 ;    its records, its navigation owner and its acceptance belong to the AI
 ;    bridge, which is not running while the AI is off.
 ; ==============================================================================

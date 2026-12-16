@@ -8,8 +8,8 @@
 --- mode only after its confirmations and outside the grace that follows a key,
 --- a refusal stops the looks and is kept for the menu, a slow look doubles the
 --- wait, only the region inside the game window is captured, and the focus
---- owner feeds the looks (modules/keymap/game_keys_focus.lua); the menu rows and
---- the reference capture (ui/menu/menu_layouts.lua) write the reference.
+--- owner feeds the looks (layouts/engine/game_keys_focus.lua); the menu rows and
+--- the reference capture (layouts/ui/menu/layouts.lua) write the reference.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

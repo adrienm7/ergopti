@@ -208,6 +208,32 @@ _RemoteIsReady_AnthropicAuthHeader() {
 }
 Test("LLM_RemoteIsReady path: anthropic resolves to /messages endpoint", _RemoteIsReady_AnthropicAuthHeader)
 
+; Windows checked a base URL against ^https?://\S+$ only, so an address with
+; userinfo, a query or a fragment reached every request macOS and Linux refuse
+; through _shared/ai/engine/api/base_url.lua.
+_RemoteBaseUrl_SharedCorpus() {
+	global _SharedDir
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\llm\remote_base_url_vectors.json", "UTF-8"))
+	Assert(Corpus["accepted"].Length >= 13 && Corpus["refused"].Length >= 29, "every base URL vector executes")
+	for Row in Corpus["accepted"] {
+		Checked := LLM_RemoteBaseUrlNormalize(Row["raw"])
+		AssertEqual(Row["url"], Checked["url"], Row["raw"])
+		AssertEqual("ok", Checked["reason"], Row["raw"])
+	}
+	for Row in Corpus["refused"] {
+		Checked := LLM_RemoteBaseUrlNormalize(Row["raw"])
+		AssertEqual("", Checked["url"], "refused: " . String(Row["raw"]))
+		AssertEqual(Row["reason"], Checked["reason"], "refused: " . String(Row["raw"]))
+	}
+	Entry := Map("Provider", "openai_compat", "Token", "sk-fixture", "Model", "fixture-model",
+		"BaseUrl", "https://user:secret@api.example.test/v1")
+	AssertEqual("", _LLMRemoteResolveEntry(Entry), "an entry whose address carries userinfo is unusable")
+	Entry["BaseUrl"] := "HTTPS://api.example.test/v1///"
+	AssertEqual("https://api.example.test/v1", _LLMRemoteResolveEntry(Entry)["BaseUrl"],
+		"a usable entry carries the normalized address")
+}
+Test("LLM remote: the base URL boundary replays the shared corpus (remote-base-url)", _RemoteBaseUrl_SharedCorpus)
+
 
 ; ==============================================================================
 ; ======= Poll-loop deadline cap regression ====================================

@@ -96,8 +96,15 @@ _OutputHostLogFailure(Failure) {
 	if (Failure != LastFailure || Elapsed >= 60000) {
 		LastFailure := Failure
 		LastAt := Now
-		try LoggerWarn("OutputHost",
-			"Foreground output-host receipt rejected ({1}).", Failure)
+		; No foreground window (Alt+Tab, the desktop, a window closing) is an
+		; ordinary desktop transition, as the metrics focus snapshot reports it.
+		if (Failure == "identity_unavailable") {
+			try LoggerInfo("OutputHost",
+				"Foreground output-host receipt rejected ({1}): no foreground window.", Failure)
+		} else {
+			try LoggerWarn("OutputHost",
+				"Foreground output-host receipt rejected ({1}).", Failure)
+		}
 	}
 }
 
@@ -636,6 +643,12 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
 		; therefore cannot be interrupted after the erase but before the paste.
 		SendCritical := Critical("On")
 		try {
+			; A reader woken by the publication that still holds the lock would
+			; make the target's single open fail. The wait yields, so the target
+			; and sequence checks follow it.
+			if !CB_AwaitPasteReaders()
+				throw Error("a clipboard reader kept the lock ("
+					. CB_DescribeClipboardHolder()["summary"] . ")")
 			if !_SendInstantTargetCurrent(Target)
 				throw Error("input target changed before paste")
 			; The publication receipt never adopts a copy made after its return.

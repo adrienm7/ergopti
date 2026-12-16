@@ -256,13 +256,13 @@ helpers.describe("Linux legacy folder migration", function()
 		for _, value in ipairs({ "/data/" .. LEGACY, "/data/" .. LEGACY .. "/" .. NAME, "/data/" .. LEGACY .. "/" }) do
 			local values = { [AppDirs.linux_storage_key] = value }
 			local ports, snapshot = Contract.memory_ports({
-				"/data/" .. LEGACY .. "/" .. NAME .. "/ErgoptiPlus_2026-11-05.log",
+				"/data/" .. LEGACY .. "/" .. NAME .. "/Ergoptia_2026-11-05.log",
 				"/data/" .. LEGACY .. "/notes.txt",
 			})
 			local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = storage(values, true) })
 			local after = " " .. table.concat(snapshot(), " ") .. " "
 			helpers.assert_eq(values[AppDirs.linux_storage_key], "/data/" .. NAME, value)
-			helpers.assert_true(after:find(" /data/" .. NAME .. "/ErgoptiPlus_2026-11-05.log ", 1, true) ~= nil,
+			helpers.assert_true(after:find(" /data/" .. NAME .. "/Ergoptia_2026-11-05.log ", 1, true) ~= nil,
 				"the logs follow: " .. after)
 			helpers.assert_true(after:find(" /data/" .. LEGACY .. "/notes.txt ", 1, true) ~= nil, "the user's files stay")
 			helpers.assert_eq(#report.relocated, 1)

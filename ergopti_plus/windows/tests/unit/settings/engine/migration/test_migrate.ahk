@@ -619,14 +619,14 @@ Test("config migrate: the full save stamps the registry's current version "
 _CMG_BootMigratesBeforeAnyReaderOrWriter() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
 	Body := ""
-	try Body := FileRead(WindowsDir . "\ErgoptiPlus.ahk", "UTF-8")
-	Assert(Body != "", "ErgoptiPlus.ahk must be readable")
+	try Body := FileRead(WindowsDir . "\Ergoptia.ahk", "UTF-8")
+	Assert(Body != "", "Ergoptia.ahk must be readable")
 	Migrate := InStr(Body, "`nConfigMigrateBoot(ConfigurationFile)")
 	Snapshot := InStr(Body, "`nglobal _IniCache := ParseConfigTomlFile(ConfigurationFile)")
 	Apply := InStr(Body, "ApplyBootConfigToml(Features,")
 	FullSave := InStr(Body, "_ConfigQueueFullSave(CONFIG_FULL_SAVE_BOOT_DELAY_MS")
 	Assert(Migrate > 0 && Snapshot > 0 && Apply > 0 && FullSave > 0,
-		"every boot marker must still exist in ErgoptiPlus.ahk")
+		"every boot marker must still exist in Ergoptia.ahk")
 	Assert(Migrate < Snapshot && Snapshot < Apply && Apply < FullSave,
 		"the migration runs before the boot snapshot, ApplyBootConfigToml and the boot full save")
 	StrReplace(Body, "ConfigMigrateBoot(", , , &Calls)
@@ -689,8 +689,10 @@ _CMG_SemanticSourceAndCandidateProofs() {
 	AssertFalse(Plan.Has("candidate"))
 	AssertContains(Plan["detail"], "Duplicate TOML semantic assignment")
 
+	; move_section owns its source shape, so nothing respells this dotted
+	; parent first: only the candidate proof can refuse the new header.
 	Source := '[source]`nchoice="legitimate"`n[foo]`nbar.future=1`n'
-	Registry := _CMR_TargetRegistry("copy_if_absent")
+	Registry := _CMR_TargetRegistry("move_section")
 	Before := _ConfigMigrateParse(Source, "dotted parent before")
 	After := ConfigMigrateApplySteps(_ConfigMigrateClone(Before), Registry, "ahk", 1)
 	Updates := _ConfigMigrateWriterBatch(Before, After, &Drops)

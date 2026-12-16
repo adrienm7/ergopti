@@ -71,7 +71,7 @@ _HSCS_WithDynamicBootState(Body) {
 				"the boot family must resolve through the real feature manifest")
 		}
 		; The boot seeds the personal information from the generated shared defaults.
-		BootSource := _StripFullLineComments(FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8"))
+		BootSource := _StripFullLineComments(FileRead(_DriverDir . "\Ergoptia.ahk", "UTF-8"))
 		Assert(InStr(BootSource, "global PersonalInformation := PersonalInfoDefaultInfo()"),
 			"the real boot must seed the personal information from the shared defaults")
 		PersonalInformation := PersonalInfoDefaultInfo()

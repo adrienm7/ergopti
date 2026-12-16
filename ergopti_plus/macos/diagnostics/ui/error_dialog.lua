@@ -346,7 +346,11 @@ local function build_report(record)
 	local Core = require("diagnostics.ui.healthcheck.core")
 	local HealthReport = require("diagnostics.ui.healthcheck.report")
 	local documents = Core.config()
-	local snapshot = Core.run()
+	-- No page runs the deferred configuration probe behind this window: its
+	-- report said "configuration: pending" and "unknown" changed settings
+	-- (maintainer's report, 2026-12-12), so the local facts are read now, as
+	-- Debug > Report a bug reads them.
+	local snapshot = Core.run({ complete_local = true })
 	local composed = DialogCore.compose(record, snapshot, Core.DRIVER)
 	return {
 		report    = composed.report,
@@ -545,7 +549,7 @@ end
 -- ================================
 
 -- A Karabiner lease failure is followed by a bounded recovery with a fresh
--- lease (platform/remap: retries after 1, 10 and 30 s, the last attempt's own
+-- lease (tap_hold/engine: retries after 1, 10 and 30 s, the last attempt's own
 -- duration on top). A window for a failure that recovered by itself alarms the
 -- user about nothing, so these errors are held for this long and shown only if
 -- the lease is not running again when it ends (hold-recoverable-error).
@@ -564,7 +568,7 @@ local decide_error
 --- @return boolean
 local function lease_is_running()
 	local ok, phase = pcall(function()
-		return (require("platform.remap.lease_controller").status())
+		return (require("keyboard.adapters.karabiner.lease_controller").status())
 	end)
 	return ok and phase == "active"
 end

@@ -1,9 +1,14 @@
 ﻿; tests/unit/settings/engine/scope/test_tap_hold_scope.ahk
 
+; The scope applies live (2026-12-12): it settles its journal in this process,
+; publishes the state it leaves and follows it like a tap-hold command, where it
+; reloaded the driver, about ten seconds, to let the successor settle it.
 _TapHoldScopeCase(Mode, RefuseBackup := false, ExternalEdit := false) {
-	global TapHold, GestureActionParameters, _SharedDir, _MenuDispatchCallbacks
+	global TapHold, GestureActionParameters, _SharedDir, _MenuDispatchCallbacks, CategoryEnabled
 	OldTapHold := IsSet(TapHold) ? TapHold : unset
 	OldParameters := GestureActionParameters
+	OldCategories := CategoryEnabled
+	OldGateFeatures := MasterGateState()["features"], OldGateTapHold := MasterGateState()["tap_hold"]
 	; Author the intended current-source subject before the genuine native boot.
 	OriginalConfigBody := '[category_enabled]`ntap_holds = true`nshortcuts = true`n[action_parameters]`ntap_hold__space__open_url = "https://hold.test"`ngesture__tap_4__open_url = "https://gesture.test"`n'
 	Fixture := _ScopeOwnerFixture(OriginalConfigBody)
@@ -14,10 +19,14 @@ _TapHoldScopeCase(Mode, RefuseBackup := false, ExternalEdit := false) {
 	Assert(FSWriteDurable(TapPath, TapSource))
 	Fixture.options["tap_hold_path"] := TapPath
 	Fixture.options["tap_hold_defaults"] := _SharedDir . "\tap_hold\data\defaults.toml"
-	Bundle := 0, Refusal := 0, Launches := 0, Backups := 0
+	Bundle := 0, Launches := 0, Backups := 0, Follows := []
 	Launch(_Success, Borrowed, Refused) {
-		Bundle := Borrowed, Refusal := Refused, Launches += 1
+		Bundle := Borrowed, Launches += 1
 		return true
+	}
+	Follow(Reason, KeyId, RebuildFn) {
+		Follows.Push(Reason)
+		return 1
 	}
 	Backup(Path, Content) {
 		Backups += 1
@@ -29,6 +38,7 @@ _TapHoldScopeCase(Mode, RefuseBackup := false, ExternalEdit := false) {
 		return Result
 	}
 	Fixture.options["reload"] := Launch, Fixture.options["backup"] := Backup
+	Fixture.options["follow"] := Follow
 	Rendered := Menu()
 	try {
 		AssertEqual(OriginalConfigBody, SubStr(ConfigSource, InStr(ConfigSource, "`n") + 1),
@@ -60,9 +70,11 @@ _TapHoldScopeCase(Mode, RefuseBackup := false, ExternalEdit := false) {
 			AssertEqual(0, Launches)
 			AssertEqual("refused", Receipt["status"])
 		} else {
-			AssertEqual("pending", Receipt["status"])
-			AssertEqual(1, Launches)
+			AssertEqual("committed", Receipt["status"], "the scope is settled in this process")
+			AssertEqual(0, Launches, "the scope no longer reloads the driver")
 			AssertEqual(2, Backups)
+			AssertEqual(1, Follows.Length, "the scope is followed like a tap-hold command")
+			AssertEqual("scope_" . Mode, Follows[1])
 			Parsed := TOML_ParseFreshFile(Fixture.path)
 			AssertEqual(true, Parsed["category_enabled"]["shortcuts"])
 			Assert(!Parsed["action_parameters"].Has("tap_hold__space__open_url"))
@@ -92,24 +104,35 @@ _TapHoldScopeCase(Mode, RefuseBackup := false, ExternalEdit := false) {
 				}
 			}
 			AssertEqual("keep", TOML_ParseFreshFile(TapPath)["private"]["credential"])
-			AssertEqual(ObjPtr(RuntimeBefore), ObjPtr(TapHold), "pending publication cannot mutate the live remapping map")
-			Assert(!_ConfigWriteLeaseTryAcquire(TapPath, "intruder"))
-			Refusal.Call("native close refused")
-			AssertEqual("refused", Receipt["status"])
+			; The running driver now holds what the next boot would read.
+			Assert(ObjPtr(RuntimeBefore) != ObjPtr(TapHold), "the scope publishes a new remapping map")
+			AssertEqual(Reloaded["keys"].Count, TapHold["keys"].Count, "the live keys are the written ones")
+			AssertEqual(Reloaded["keys"].Count, MasterGateState()["tap_hold"]["keys"].Count, "the intent is the written one")
+			Assert(!GestureActionParameters.Has("tap_hold__space__open_url"), "the scope's parameter leaves the live ones")
+			AssertEqual("https://gesture.test", GestureActionParameters["gesture__tap_4__open_url"])
+			AssertEqual(Parsed["category_enabled"]["tap_holds"], CategoryEnabled["TapHolds"], "the live switch is the written one")
+			Assert(!FileExist(ConfigTransitionWalPath(Fixture.options["locator"])), "the journal is settled")
+			Probe := _ConfigWriteLeaseTryAcquire(TapPath, "probe")
+			Assert(Probe is Object, "the settled scope releases its files")
+			_ConfigWriteLeaseRelease(Probe)
 		}
-		AssertEqual(ConfigSource, FSReadUtf8Exact(Fixture.path))
-		AssertEqual(TapSource . (ExternalEdit ? "# external edit`n" : ""), FSReadUtf8Exact(TapPath))
+		if RefuseBackup || ExternalEdit {
+			AssertEqual(ConfigSource, FSReadUtf8Exact(Fixture.path))
+			AssertEqual(TapSource . (ExternalEdit ? "# external edit`n" : ""), FSReadUtf8Exact(TapPath))
+		}
 	} finally {
 		Rendered.Delete()
 		if Bundle is Object
 			_ConfigWriteTerminalRelease(Bundle)
 		TapHold := IsSet(OldTapHold) ? OldTapHold : unset
 		GestureActionParameters := OldParameters
+		CategoryEnabled := OldCategories
+		MasterGateState()["features"] := OldGateFeatures, MasterGateState()["tap_hold"] := OldGateTapHold
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("tap-hold-scope: recommended preset and master compensate native refusal", _RRNC_NoDialog.Bind("Tap-Holds", _TapHoldScopeCase.Bind("recommended")))
-Test("tap-hold-scope: clear preset keeps the switch and compensates native refusal (tap-hold-clear-keeps-switch)", _RRNC_NoDialog.Bind("Tap-Holds", _TapHoldScopeCase.Bind("clear")))
+Test("tap-hold-scope: recommended preset and master apply live, without a reload", _RRNC_NoDialog.Bind("Tap-Holds", _TapHoldScopeCase.Bind("recommended")))
+Test("tap-hold-scope: clear preset keeps the switch and applies live (tap-hold-clear-keeps-switch)", _RRNC_NoDialog.Bind("Tap-Holds", _TapHoldScopeCase.Bind("clear")))
 
 ; The manifest plan itself: a clear of the Tap-Holds, alone or composed in the
 ; global one, names no row for the switch, and a restore still switches it on.
@@ -186,45 +209,56 @@ _TapHoldScopeLayerImport() {
 Test("tap-hold-scope: a restore owns the recommended layer only where layers.toml is absent (nav-layer-fresh-install-default)",
 	_TapHoldScopeLayerImport)
 
-; The restore publishes the layer in the tap-hold cohort and a refused reload
-; takes it back with the other files.
+; The restore publishes the layer in the tap-hold cohort, settled with it.
 _TapHoldScopeRestoreCreatesLayer() {
-	global TapHold, GestureActionParameters, _SharedDir
+	global TapHold, GestureActionParameters, _SharedDir, CategoryEnabled
 	OldTapHold := IsSet(TapHold) ? TapHold : unset
 	OldParameters := GestureActionParameters
+	OldCategories := CategoryEnabled
+	OldGateFeatures := MasterGateState()["features"], OldGateTapHold := MasterGateState()["tap_hold"]
 	Fixture := _ScopeOwnerFixture()
 	TapPath := Fixture.directory . "\tap_hold.toml"
 	LayersPath := Fixture.directory . "\layers.toml"
 	Fixture.options["tap_hold_path"] := TapPath
 	Fixture.options["tap_hold_defaults"] := _SharedDir . "\tap_hold\data\defaults.toml"
 	Fixture.options["layers_config_dir"] := Fixture.directory
-	Bundle := 0, Refusal := 0
+	Bundle := 0
 	Launch(_Success, Borrowed, Refused) {
-		Bundle := Borrowed, Refusal := Refused
+		Bundle := Borrowed
 		return true
 	}
 	Fixture.options["reload"] := Launch
+	Fixture.options["follow"] := (*) => 1
 	try {
 		Assert(FSWriteDurable(TapPath, '[tap_hold]`ninherit_defaults = true`n'))
 		TapHold := LoadTapHoldToml(TapPath)
 		GestureActionParameters := Map()
 		Receipt := TapHoldScopeApply("recommended", Fixture.options)
-		AssertEqual("pending", Receipt["status"])
+		AssertEqual("committed", Receipt["status"])
+		AssertEqual(0, Bundle, "the restore does not reload")
 		AssertEqual(FSReadUtf8Exact(_SharedDir . "\layouts\data\layers.recommended.toml"), FSReadUtf8Exact(LayersPath),
 			"the restore creates the recommended layer beside the preset")
-		Assert(!_ConfigWriteLeaseTryAcquire(LayersPath, "intruder"), "the layer file is held with the cohort")
-		Refusal.Call("native close refused")
-		AssertEqual("refused", Receipt["status"])
-		Assert(!FileExist(LayersPath), "a refused restore takes the layer it created back")
+		Probe := _ConfigWriteLeaseTryAcquire(LayersPath, "probe")
+		Assert(Probe is Object, "the settled restore releases the layer file")
+		_ConfigWriteLeaseRelease(Probe)
+		; A second scope builds on the settled files, not on a stale cache.
+		; Each scope backs the source up under its own stamp.
+		Fixture.options["stamp"] := "scope-test-second"
+		Cleared := TapHoldScopeApply("clear", Fixture.options)
+		AssertEqual("committed", Cleared["status"])
+		AssertEqual(0, LoadTapHoldToml(TapPath)["keys"].Count)
+		AssertEqual(0, TapHold["keys"].Count)
 	} finally {
 		if Bundle is Object
 			_ConfigWriteTerminalRelease(Bundle)
 		TapHold := IsSet(OldTapHold) ? OldTapHold : unset
 		GestureActionParameters := OldParameters
+		CategoryEnabled := OldCategories
+		MasterGateState()["features"] := OldGateFeatures, MasterGateState()["tap_hold"] := OldGateTapHold
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("tap-hold-scope: the restore publishes the layer with the preset and a refusal takes it back (nav-layer-fresh-install-default)",
+Test("tap-hold-scope: the restore publishes the layer with the preset, live (nav-layer-fresh-install-default)",
 	_TapHoldScopeRestoreCreatesLayer)
 
 ; Picking the navigation layer as a key's hold wrote hold_layer and nothing

@@ -1,0 +1,9 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_switches_dotted_on_lua/input.toml
+
+[_meta]
+schema_version = 26
+
+[hotstrings]
+modules.autocorrection.technical_terms = false
+modules.autocorrection.typesetting = true
+modules.french_magickey.text_expansion_auto = false

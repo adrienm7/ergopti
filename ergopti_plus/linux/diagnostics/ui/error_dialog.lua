@@ -163,7 +163,10 @@ local function build_report(record)
 	local Health = require("diagnostics.ui.healthcheck.bridge")
 	local HealthReport = require("diagnostics.ui.healthcheck.report")
 	local documents = Health.config()
-	local snapshot = Health.build_snapshot(require("core.ui.ui.webview_manager").get_daemon_state(), false)
+	-- No page runs the deferred configuration probe behind this window: its
+	-- report said "configuration: pending" and "unknown" changed settings
+	-- (maintainer's report, 2026-12-12), so the configuration is read now.
+	local snapshot = Health.build_snapshot(require("core.ui.ui.webview_manager").get_daemon_state(), false, false, true)
 	local composed = DialogCore.compose(record, snapshot, Health.DRIVER)
 	return {
 		report    = composed.report,

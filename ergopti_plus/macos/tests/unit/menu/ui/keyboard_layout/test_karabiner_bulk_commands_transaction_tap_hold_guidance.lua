@@ -10,8 +10,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-package.loaded["tests.support.ui.menu.keyboard_layout.karabiner_bulk_commands_transaction_fixture"] = nil
-local Fixture = require("tests.support.ui.menu.keyboard_layout.karabiner_bulk_commands_transaction_fixture")
+package.loaded["tests.support.menu.ui.keyboard_layout.karabiner_bulk_commands_transaction_fixture"] = nil
+local Fixture = require("tests.support.menu.ui.keyboard_layout.karabiner_bulk_commands_transaction_fixture")
 local SAVED_DIALOGS = Fixture.SAVED_DIALOGS
 local SAVED_PATHS = Fixture.SAVED_PATHS
 local build_guardian_menu = Fixture.build_guardian_menu
@@ -107,9 +107,9 @@ helpers.describe("shared Tap-Hold guidance retains actual native admission and o
 	end)
 
 	for _, case in ipairs({
-		{ name = "steps", module = "ui.permission_dialog.login_items_guide", method = "reopen",
+		{ name = "steps", module = "onboarding.ui.permission_dialog.login_items_guide", method = "reopen",
 			label = "menu.tapholds.show_login_items_steps" },
-		{ name = "legacy", module = "ui.legacy_rules_cleanup", method = "open",
+		{ name = "legacy", module = "keyboard.ui.legacy_rules_cleanup", method = "open",
 			label = "menu.tapholds.legacy_rules_pending" },
 	}) do
 		for _, receipt in ipairs({ { name = "false", value = false }, { name = "nil" },

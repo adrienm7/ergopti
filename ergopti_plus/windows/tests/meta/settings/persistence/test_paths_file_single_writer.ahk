@@ -33,7 +33,7 @@
 ; ==============================================
 
 _PFSW_OnlyOneWriter() {
-	Src := _DriverDirsConcat("ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
+	Src := _DriverDirsConcat("updater/ui", "tap_hold/ui", "shortcuts/ui", "metrics/ui/menu", "metrics/ui/wpm", "layouts/ui", "onboarding/ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
 	Assert(Src != "", "the ui/ source must be readable")
 
 	; No UI site may publish locator bytes directly. The crash-recoverable
@@ -87,7 +87,7 @@ _PFSW_WriterFailsLoudly() {
 ; Both callers must honour that contract: reloading after a failed write is what
 ; puts the user back in the old directory with no explanation.
 _PFSW_CallersSkipReloadOnFailure() {
-	Src := _DriverDirsConcat("ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
+	Src := _DriverDirsConcat("updater/ui", "tap_hold/ui", "shortcuts/ui", "metrics/ui/menu", "metrics/ui/wpm", "layouts/ui", "onboarding/ui", "hotstrings/ui", "gestures/ui", "diagnostics/ui", "apps/ui/menu", "ai/ui/menu", "ai/ui/model_browser", "ai/ui/prompt_editor", "menu/ui", "settings/ui", "core/ui/ui", "core/network")
 	Pos := 1
 	Checked := 0
 	while (Pos := InStr(Src, "_PathsFile_Write(", , Pos)) {
@@ -117,7 +117,7 @@ Test("meta paths: the shared writer fails loudly rather than skipping",
 Test("meta paths: every caller skips the reload when the write failed",
 	_PFSW_CallersSkipReloadOnFailure)
 
-; via SetTimer(-1), as ui/onboarding/webview.ahk already documents.
+; via SetTimer(-1), as onboarding/ui/webview.ahk already documents.
 ; F-29  _PathsEdWeb_Save left FileOpen unprotected with no else on `if f`, so a
 ; failed write was silent, the log claimed success, and Reload() dropped
 ; The guarantee is unchanged — a failed config-directory write must be surfaced,

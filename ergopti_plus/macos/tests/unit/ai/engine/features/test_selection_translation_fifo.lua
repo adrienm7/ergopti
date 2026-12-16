@@ -9,8 +9,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.modules.llm.selection_translation_fixture")
-local FIFO = require("tests.support.modules.llm.selection_translation_fifo")
+local Fixture = require("tests.support.ai.engine.prediction.selection_translation_fixture")
+local FIFO = require("tests.support.ai.engine.prediction.selection_translation_fifo")
 local function seconds(key) return require("core.timing.engine.timings").sec("debounce", key) end
 
 local function accepted(world)
@@ -105,7 +105,7 @@ helpers.describe("selection translation final Quartz publication", function()
 		FIFO.with_world(function(world)
 			accepted(world)
 			world.deliver()
-			local text = require("modules.shortcuts.actions.text")
+			local text = require("shortcuts.engine.actions.text")
 			helpers.assert_eq(text.pause_text_actions(), false)
 			world.complete_handoff()
 			helpers.assert_eq(world.clipboard, "Translated")
@@ -146,7 +146,7 @@ helpers.describe("selection translation final Quartz publication", function()
 		FIFO.with_world(function(world)
 			world.flow.run("en")
 			world.flush()
-			local text = require("modules.shortcuts.actions.text")
+			local text = require("shortcuts.engine.actions.text")
 			helpers.assert_true(world.pause_seen, "the real native event-construction boundary must run")
 			helpers.assert_eq(#world.document, 0)
 			helpers.assert_eq(#world.posts, 0)
@@ -158,7 +158,7 @@ helpers.describe("selection translation final Quartz publication", function()
 			hs.eventtap.event.newKeyEvent = function(...)
 				if not world.pause_seen then
 					world.pause_seen = true
-					helpers.assert_eq(require("modules.shortcuts.actions.text").pause_text_actions(), false)
+					helpers.assert_eq(require("shortcuts.engine.actions.text").pause_text_actions(), false)
 				end
 				return original(...)
 			end

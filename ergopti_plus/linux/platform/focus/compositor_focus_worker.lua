@@ -10,7 +10,7 @@ end
 --- ==============================================================================
 --- MODULE: Compositor Focus Worker (Linux)
 --- DESCRIPTION:
---- Owns the org.ergopti.Focus session-bus name that the Ergopti GNOME Shell
+--- Owns the fr.ergopti.Focus session-bus name that the Ergopti GNOME Shell
 --- extension and KWin script call back on every focus change, and turns each
 --- admitted call into one JSON line on stdout for adapters/compositor_focus.
 ---
@@ -142,7 +142,7 @@ end
 
 local INTROSPECTION = [[
 <node>
-  <interface name="org.ergopti.Focus1">
+  <interface name="fr.ergopti.Focus1">
     <method name="Activated">
       <arg type="s" name="wm_class" direction="in"/>
       <arg type="s" name="title" direction="in"/>
@@ -306,7 +306,7 @@ function M.run(service, parent_pid, silence_ms)
 		local accepted, failure = pcall(function()
 			local caller = sender ~= nil and ffi.string(sender) or ""
 			if caller == "" or caller ~= current_owner() then
-				gio.g_dbus_method_invocation_return_dbus_error(invocation, "org.ergopti.Focus.Error.Denied",
+				gio.g_dbus_method_invocation_return_dbus_error(invocation, "fr.ergopti.Focus.Error.Denied",
 					"only the desktop shell may report focus")
 				return
 			end
@@ -323,7 +323,7 @@ function M.run(service, parent_pid, silence_ms)
 				-- A refused report from the desktop itself must not leave the
 				-- previous window current.
 				emit({ kind = "clear" })
-				gio.g_dbus_method_invocation_return_dbus_error(invocation, "org.ergopti.Focus.Error.Invalid", reason)
+				gio.g_dbus_method_invocation_return_dbus_error(invocation, "fr.ergopti.Focus.Error.Invalid", reason)
 				return
 			end
 			emit(record)

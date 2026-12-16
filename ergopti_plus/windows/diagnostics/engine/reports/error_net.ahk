@@ -135,7 +135,7 @@ _ErgoptiFatalInputCleanup(ReleaseSyntheticFn := 0, CapsLedSyncFn := 0) {
 ; empirically: a try/catch around the exact same construction pattern still
 ; receives the ORIGINAL ValueError normally, but OnError is separately and
 ; unavoidably invoked first for the PropertyError from __Delete). The call site
-; (_UIA_SelectionPollTick in modules/keymap/layout.ahk) already catches the
+; (_UIA_SelectionPollTick in layouts/engine/layout.ahk) already catches the
 ; original ValueError and degrades to "no selection" — this is not a functional
 ; failure, only an unavoidable extra OnError notification for an already-handled
 ; condition. Suppressing the disruptive crash-report/toast for exactly this
@@ -205,7 +205,7 @@ ErgoptiGlobalErrorHandler(Exc, Mode) {
 				; pipeline is owned yet and we are about to ExitApp. i18n may not be loaded
 				; this early, so the message is a hardcoded French string (last-resort path).
 				if !SmokeRun
-						try Ui_MsgBox("ErgoptiPlus n'a pas pu démarrer (phase « " . _DriverBootPhase . " ») :`n`n"
+						try Ui_MsgBox("Ergoptia n'a pas pu démarrer (phase « " . _DriverBootPhase . " ») :`n`n"
 								. Exc.Message . "`n`nLe driver va se fermer. Le journal des erreurs contient le détail.",
 								"erreur de démarrage", "Iconx")
 				try KL_Stop()

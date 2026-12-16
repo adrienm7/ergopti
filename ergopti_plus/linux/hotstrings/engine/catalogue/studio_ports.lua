@@ -7,7 +7,7 @@
 --- studio_hotstrings.lua) to the daemon's own state: the catalogue manager's
 --- effective section gates and the personal files it loaded (config.lua), the
 --- shared TOML reader it loads them with, the end characters and the cascade
---- bound (word_reset.lua). The layout editor window (ui/layout_manager/
+--- bound (word_reset.lua). The layout editor window (layouts/ui/layout_manager/
 --- bridge.lua) answers the page's studio_hotstrings with it.
 ---
 --- FEATURES & RATIONALE:

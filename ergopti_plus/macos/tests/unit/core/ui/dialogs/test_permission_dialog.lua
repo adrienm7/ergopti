@@ -24,8 +24,8 @@ local BUNDLE_PATH = "/Applications/ErgoptiPlus.app"
 local COPIES = { "/Users/me/ergopti/build/macos/ErgoptiPlus.app" }
 
 local MODULES = {
-	"ui.permission_dialog", "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "core.i18n.engine.i18n", "infra.accessibility_wait",
-	"adapters.accessibility_permission", "core.process.adapters.shell_runner",
+	"onboarding.ui.permission_dialog", "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "core.i18n.engine.i18n", "onboarding.engine.accessibility_wait",
+	"onboarding.adapters.accessibility_permission", "core.process.adapters.shell_runner",
 }
 
 --- Reads one shipped locale.
@@ -81,7 +81,7 @@ local function with_dialog(body)
 		package.loaded["core.process.adapters.shell_runner"] = {
 			open = function(url) h.urls[#h.urls + 1] = url; return true end,
 		}
-		h.dialog = helpers.load_with_stubs("ui.permission_dialog", {
+		h.dialog = helpers.load_with_stubs("onboarding.ui.permission_dialog", {
 			webview = { usercontent = { new = function(name)
 				h.bridge_name = name
 				return { setCallback = function(self, fn) h.post = fn; return self end }
@@ -118,9 +118,9 @@ local function with_dialog(body)
 		function h.use_locale(code)
 			active.code, active.strings = code, locale_strings(code)
 		end
-		package.loaded["ui.permission_dialog"] = nil
-		h.dialog = require("ui.permission_dialog")
-		h.permission = require("adapters.accessibility_permission")
+		package.loaded["onboarding.ui.permission_dialog"] = nil
+		h.dialog = require("onboarding.ui.permission_dialog")
+		h.permission = require("onboarding.adapters.accessibility_permission")
 		--- Posts one button action as the page does.
 		function h.click(action)
 			h.post({ name = h.bridge_name, webView = h.windows[#h.windows], body = { action = action } })
@@ -143,7 +143,7 @@ end
 --- finds nothing, and every deferred focus retry is captured to be drained.
 --- @param body function Receives the harness.
 local function with_untrusted_factory(body)
-	local owned = { "ui.permission_dialog", "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "core.timing.engine.deferred_work", "core.i18n.engine.i18n" }
+	local owned = { "onboarding.ui.permission_dialog", "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "core.timing.engine.deferred_work", "core.i18n.engine.i18n" }
 	helpers.with_stub_scope(owned, function()
 		local h = { deferred = {}, activations = 0, levels = {}, fronts = {}, shows = 0 }
 		package.loaded["core.timing.engine.deferred_work"] = {
@@ -175,7 +175,7 @@ local function with_untrusted_factory(body)
 		function view.delete(self) setmetatable(self, nil); return self end
 		local LEVELS = { floating = 3, screenSaver = 1000 }
 		h.floating = LEVELS.floating
-		helpers.load_with_stubs("ui.permission_dialog", {
+		helpers.load_with_stubs("onboarding.ui.permission_dialog", {
 			webview = {
 				windowMasks = { titled = 1, closable = 2, utility = 16 },
 				new = function() return view end,
@@ -190,8 +190,8 @@ local function with_untrusted_factory(body)
 			end },
 			processInfo = { bundlePath = RUNTIME_PATH, bundleID = "com.ergoptiplus.app.hammerspoon" },
 		})
-		h.dialog = require("ui.permission_dialog")
-		h.permission = require("adapters.accessibility_permission")
+		h.dialog = require("onboarding.ui.permission_dialog")
+		h.permission = require("onboarding.adapters.accessibility_permission")
 		--- Runs every deferred focus retry, including those each retry schedules.
 		function h.drain()
 			local ran = 0
@@ -236,7 +236,7 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 				"the brand-less title: ui_builder adds the product prefix once")
 			helpers.assert_true(opts.usercontent ~= nil, "buttons answer through the script bridge")
 			local html = opts.html_string
-			helpers.assert_contains(html, "<h1>Une autre copie d’ErgoptiPlus est installée</h1>")
+			helpers.assert_contains(html, "<h1>Une autre copie d’Ergoptia est installée</h1>")
 			helpers.assert_contains(html, "<ol>")
 			-- The dialog opens before the pane, which may not open at all, while
 			-- macOS shows its own prompt for the same permission.
@@ -245,7 +245,7 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			helpers.assert_contains(html, "(sinon, cliquez sur « Ouvrir les Réglages »)",
 				"step 1 names the button that opens the pane when it did not open")
 			helpers.assert_contains(html, "Si macOS le demande aussi, choisissez d’ouvrir Réglages Système.")
-			helpers.assert_contains(html, "rouvrez ErgoptiPlus pour revoir ces étapes",
+			helpers.assert_contains(html, "rouvrez Ergoptia pour revoir ces étapes",
 				"Later must say how to get the steps back")
 			-- The switch can be the other copy's: the dialog names every one of them.
 			helpers.assert_contains(html, "Quittez ces autres copies et placez-les dans la corbeille : " .. COPIES[1])
@@ -274,7 +274,7 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			helpers.assert_eq(opts.focus, false, "the dialog never takes focus from System Settings")
 			helpers.assert_eq(opts.chrome, "permission_dialog", "shown before the grant, so floating")
 			local html = opts.html_string
-			helpers.assert_contains(html, "<h1>Autoriser ErgoptiPlus à lire le clavier</h1>")
+			helpers.assert_contains(html, "<h1>Autoriser Ergoptia à lire le clavier</h1>")
 			helpers.assert_contains(html, "rien à redémarrer ni à recharger",
 				"the user must not look for a reload they do not know about")
 			helpers.assert_contains(html, "(sinon, cliquez sur « Ouvrir les Réglages »)")
@@ -433,11 +433,11 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			helpers.assert_nil(opts.chrome, "only the Accessibility dialog floats above other apps")
 			helpers.assert_eq(opts.title, h.fr["permission_dialog.window_title"])
 			local html = opts.html_string
-			helpers.assert_contains(html, "<h1>Autoriser ErgoptiPlus en arrière-plan</h1>")
+			helpers.assert_contains(html, "<h1>Autoriser Ergoptia en arrière-plan</h1>")
 			helpers.assert_contains(html, "Cliquez sur « Ouvrir les Réglages » : Réglages Système s’ouvre sur "
 				.. "Général &gt; Ouverture et extensions", "step 1 names the pane and the button that opens it")
 			helpers.assert_contains(html, "« Autoriser en arrière-plan »", "step 2 names the list macOS shows")
-			helpers.assert_contains(html, "Activez l’interrupteur à côté d’ErgoptiPlus.")
+			helpers.assert_contains(html, "Activez l’interrupteur à côté d’Ergoptia.")
 			local _, items = html:gsub("<li>", "")
 			helpers.assert_eq(items, 3, "three numbered steps")
 			helpers.assert_true(html:find("<code", 1, true) == nil, "no path to paste in Login Items")

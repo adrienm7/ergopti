@@ -79,7 +79,7 @@ replays the corpus against the page.
 `_shared/tests/corpus/action_parameters/user_action_vectors.json`. They run in
 `gestures/engine/user_actions.lua` on macOS and Linux and in
 `gestures/engine/apple_shortcut_action.lua` on macOS. On Windows the first two
-run in `windows/infra/user_actions.ahk`, which owns the Windows path spelling
+run in `windows/shortcuts/engine/user_actions.ahk`, which owns the Windows path spelling
 (`windows_path_vectors` of the same corpus); `run_apple_shortcut` declares `hs`.
 
 - `run_command` runs `/bin/sh -l -c <command>`: a login shell's environment
@@ -101,7 +101,7 @@ run in `windows/infra/user_actions.ahk`, which owns the Windows path spelling
 - `run_apple_shortcut` stores a shortcut's identifier and name. Each run
   lists the library (`shortcuts list --show-identifiers`) and refuses a
   shortcut that was deleted or renamed by name, then
-  `adapters/apple_shortcuts.lua` revalidates the identifier once more and
+  `shortcuts/adapters/apple_shortcuts.lua` revalidates the identifier once more and
   invokes `shortcuts run <identifier>`, bounded by
   `[gestures] apple_shortcut_run_timeout_ms`. The selection reaches it as a
   plain-text file (`--input-path`), its text output is read back from
@@ -371,7 +371,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `script_save_reload` | ↻ Save and reload | yes | yes | yes |
 | `script_quit` | ✕ Quit | yes | yes | yes |
 | `open_console` | ▤ Console | no, R22 | yes | no, R22 |
-| `open_window_spy` | Window Spy | yes | no, R22 | no, R22 |
+| `open_window_spy` | Window inspector | yes | no, R22 | no, R22 |
 | `open_list_vars` | Variable state | yes | no, R22 | no, R22 |
 | `open_key_history` | Key history | yes | no, R22 | no, R22 |
 
@@ -421,7 +421,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | R19 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |
 | R20 | `platform_reason.action_mirroring_is_the_systems_projection_menu` | No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke. |
 | R21 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
-| R22 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: AutoHotkey provides Window Spy, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open. |
+| R22 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open. |
 | R23 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |
 
 <!-- END GENERATED availability -->

@@ -331,13 +331,13 @@ _NDT_FolderPickerProbeSource(Artifact, Owner) {
 		. 'FileAppend(_NDFFolder, _NDFRoot . "\owned.path", "UTF-8-RAW")' . "`n"
 		. '_NDFMode := "selected"' . "`n"
 		. 'SetTimer(_NDFCapture, 20)' . "`n"
-		. '_NDFSelected := Ui_DirSelect("*" . _NDFFolder, 1, "ErgoptiPlus — preserved folder body", "Navigation layer", 0)' . "`n"
+		. '_NDFSelected := Ui_DirSelect("*" . _NDFFolder, 1, "Ergoptia — preserved folder body", "Navigation layer", 0)' . "`n"
 		. 'SetTimer(_NDFCapture, 0)' . "`n"
 		. '_NDFPersist()' . "`n"
 		. 'FileAppend(_NDFSelected, _NDFRoot . "\selected.result", "UTF-8-RAW")' . "`n"
 		. '_NDFMode := "cancelled"' . "`n"
 		. 'SetTimer(_NDFCapture, 20)' . "`n"
-		. '_NDFCancelled := Ui_DirSelect("*" . _NDFFolder, 3, "ErgoptiPlus — preserved folder body", "Navigation layer", 0)' . "`n"
+		. '_NDFCancelled := Ui_DirSelect("*" . _NDFFolder, 3, "Ergoptia — preserved folder body", "Navigation layer", 0)' . "`n"
 		. 'SetTimer(_NDFCapture, 0)' . "`n"
 		. '_NDFPersist()' . "`n"
 		. 'FileAppend(Type(_NDFCancelled) . "|" . _NDFCancelled, _NDFRoot . "\cancelled.result", "UTF-8-RAW")' . "`n"
@@ -393,7 +393,7 @@ _NDT_FolderPickerProbeSource(Artifact, Owner) {
 /** Returns fresh independent expected captions for every supported policy variant. */
 _NDT_PolicyCases() {
 	return [
-		{Prefix: "ErgoptiPlus", Separator: " — ", Expected: "ErgoptiPlus — Navigation layer"},
+		{Prefix: "Ergoptia", Separator: " — ", Expected: "Ergoptia — Navigation layer"},
 		{Prefix: "", Separator: " — ", Expected: "Navigation layer"},
 		{Prefix: "Other product", Separator: ": ", Expected: "Other product: Navigation layer"},
 		{Prefix: 'Quoted "product" ``name``', Separator: "", Expected: 'Quoted "product" ``name``Navigation layer'},
@@ -550,7 +550,7 @@ _NDT_CheckFolderPickerPolicy(Index, Spec, Fixture, Artifact, Owner, Ownership) {
 		AssertEqual(Spec.Expected, FileRead(FolderRoot . "\" . Kind . ".title", "UTF-8"),
 			"the real folder caption follows independent shared policy " . Index)
 		Assert(InStr(FileRead(FolderRoot . "\" . Kind . ".body", "UTF-8"),
-			"ErgoptiPlus — preserved folder body") > 0, "caption changes never rewrite the explanatory folder body")
+			"Ergoptia — preserved folder body") > 0, "caption changes never rewrite the explanatory folder body")
 		Assert(Integer(FileRead(FolderRoot . "\" . Kind . ".lease", "UTF-8")) > 0,
 			"the visible native folder carries its exact initialization lease")
 		AssertEqual("retired", FileRead(FolderRoot . "\" . Kind . ".retirement", "UTF-8"),

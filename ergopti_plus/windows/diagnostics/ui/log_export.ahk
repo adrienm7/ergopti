@@ -73,7 +73,8 @@ LogExport_BuildTarCommand(ZipPath, StagingDir, Entries) {
 	return ShellRunner_SystemProgramCommand("tar.exe", Arguments)
 }
 
-; The folder the archive lands in: Downloads, else the Desktop.
+; The folder the archive lands in: Downloads, else the Desktop. The resolver
+; creates a configured Downloads folder that is missing, as the Shell does.
 ; @param DownloadsFn {Func} Resolves the Downloads known folder.
 ; @returns {String} Existing folder, no trailing backslash.
 _LogExport_Destination(DownloadsFn) {
@@ -124,7 +125,7 @@ LogExport_Command(Seams := 0) {
 	RevealFn := Seams.Get("reveal", _LogExport_Reveal)
 	ClipboardFn := Seams.Get("clipboard", CB_Write)
 	NotifyFn := Seams.Get("notify", NotifierSend)
-	DownloadsFn := Seams.Get("downloads", GetKnownFolderDownloads)
+	DownloadsFn := Seams.Get("downloads", () => GetKnownFolderDownloads(, true))
 	Now := Seams.Has("now") ? Seams["now"].Call() : A_Now
 	LoggerStart("LogExport", "Exporting the logs as one archive.")
 	Staging := "", Partial := "", Final := ""

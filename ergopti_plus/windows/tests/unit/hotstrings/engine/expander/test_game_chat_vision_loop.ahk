@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Game Chat Vision Loop Tests (Windows)
 ; DESCRIPTION:
-; Drives the look loop (modules/keymap/keylayout/game_chat_vision_loop.ahk)
+; Drives the look loop (layouts/engine/keylayout/game_chat_vision_loop.ahk)
 ; through the controller with fake captures and a fake matcher: two looks in a
 ; row that see the chat open chat mode, two that miss it give game mode back,
 ; the screen is not trusted right after a key changed the mode, a refusal

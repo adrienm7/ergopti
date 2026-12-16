@@ -341,7 +341,7 @@ _LEA_NativeServerCase(State, Status, Body, Expected) {
 	}
 	try {
 		AssertTrue(FSWrite(BodyPath, Body))
-		Script := A_ScriptDir . "\fixtures\ollama_enable_server.ps1"
+		Script := A_ScriptDir . "\fixtures\ai\ollama_enable_server.ps1"
 		Server := ShellRunner_SpawnTreeOwned("powershell.exe", ["-NoProfile", "-NonInteractive",
 			"-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File", Script,
 			ReadyPath, RequestPath, ReleasePath, BodyPath, String(Status)], OnServerDone)

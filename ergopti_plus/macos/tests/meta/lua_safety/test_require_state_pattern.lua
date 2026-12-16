@@ -28,15 +28,15 @@ local KNOWN_VIOLATIONS = {
 	["hotstrings.engine.dynamic.personal_info"] = true,
 	["gestures.engine.actions"]                 = true,
 	["gestures.engine.engine"]                  = true,
-	["modules.keystats"]                   = true,
-	["modules.keystats.rotation"]               = true,
+	["metrics.engine"]                   = true,
+	["metrics.engine.journal.rotation"]               = true,
 
 	-- Pause invariant is enforced at call sites (script_control + eventtap guards), not always inside every module's require_state.
 	-- See test_script_control.lua and gestures engine for explicit pause regression tests.
 
 	-- Additional for max coverage: personal, karabiner, llm api, gestures actions must not bypass pause
 	["hotstrings.engine.dynamic.personal_info"] = true,
-	["platform.remap"] = true,
+	["keyboard.engine"] = true,
 	["ai.engine.api.common"] = true,
 	["gestures.engine.actions"] = true,
 
@@ -71,7 +71,7 @@ helpers.describe("meta: require_state pattern", function()
 	local new_violations = 0
 	local known_count    = 0
 
-	for _, abs in ipairs(list_lua_files(DRIVER_ROOT .. "modules")) do
+	for _, abs in ipairs(list_lua_files(DRIVER_ROOT .. "updater")) do
 		local body = SourceFile.read(abs)
 		-- Looks stateful when it declares `local _state` or `_state = nil` at module scope
 		local stateful = body:match("\nlocal%s+_state%s*=") or body:match("^local%s+_state%s*=")

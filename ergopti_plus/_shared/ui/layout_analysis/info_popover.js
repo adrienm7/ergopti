@@ -425,6 +425,9 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		popover.hidden = true;
 		const close = el('button', 'la-popover-close');
 		close.type = 'button';
+		// Named from the start, not only once a popover opens: the closed
+		// dialog's button is read by the tree as it is (WCAG 4.1.2).
+		close.textContent = t('layout_analysis.info.close');
 		close.addEventListener('click', () => hide());
 		const name = el('p', 'la-popover-name');
 		name.id = `${POPOVER_ID}-name`;
@@ -673,9 +676,10 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		document.addEventListener('keydown', (event) => {
 			if (event.key === 'Escape') hide();
 		});
-		document.addEventListener('i18n:applied', () =>
-			document.querySelectorAll('.la-info').forEach(label)
-		);
+		document.addEventListener('i18n:applied', () => {
+			document.querySelectorAll('.la-info').forEach(label);
+			popover.querySelector('.la-popover-close').textContent = t('layout_analysis.info.close');
+		});
 	}
 
 	// A Node vm context (the editor's script gates) loads the page without a document.

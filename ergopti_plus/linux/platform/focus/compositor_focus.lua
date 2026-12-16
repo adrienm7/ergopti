@@ -23,9 +23,9 @@
 
 local M = {}
 
-M.BUS_NAME = "org.ergopti.Focus"
-M.OBJECT_PATH = "/org/ergopti/Focus"
-M.INTERFACE = "org.ergopti.Focus1"
+M.BUS_NAME = "fr.ergopti.Focus"
+M.OBJECT_PATH = "/fr/ergopti/Focus"
+M.INTERFACE = "fr.ergopti.Focus1"
 -- The desktop service whose current owner alone may report focus.
 M.SERVICES = { gnome = "org.gnome.Shell", kde = "org.kde.KWin" }
 -- Each family's reporter, for the log, and the families without a bus name:
@@ -48,10 +48,10 @@ M.EXTENSION_STATES = { active = true, inactive = true, error = true, out_of_date
 -- localized text is platform/focus/text_automation_status.lua's.
 M.EXTENSION_HINTS = {
 	absent = "GNOME Shell has not loaded the extension " .. M.GNOME_EXTENSION_UUID
-		.. ": log out and back in after an install, otherwise reinstall Ergopti+ outside Flatpak",
+		.. ": log out and back in after an install, otherwise reinstall Ergoptia outside Flatpak",
 	inactive = "the extension is installed but disabled: enable it in the Extensions app or with "
 		.. "'gnome-extensions enable " .. M.GNOME_EXTENSION_UUID .. "'",
-	out_of_date = "GNOME Shell refuses the extension for this Shell version: update Ergopti+, then log out and back in",
+	out_of_date = "GNOME Shell refuses the extension for this Shell version: update Ergoptia, then log out and back in",
 	error = "GNOME Shell failed to load the extension: 'gnome-extensions info " .. M.GNOME_EXTENSION_UUID
 		.. "' and the gnome-shell journal name the error",
 	silent = "GNOME Shell sent no report although its name was taken: log out and back in so the Shell "

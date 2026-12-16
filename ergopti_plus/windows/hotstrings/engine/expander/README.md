@@ -23,8 +23,8 @@ Defines the full physical key remapping for the Ergopti layout: base layer, Shif
 ## Init pattern
 
 ```ahk
-; Included by ErgoptiPlus.ahk — order matters
-#Include modules/keymap/layout.ahk
+; Included by Ergoptia.ahk — order matters
+#Include layouts/engine/layout.ahk
 ```
 
 Dead-key state resets automatically when a non-composable key fires. The HKL poll is started by `layout.ahk` auto-execute and runs every `LAYOUT_POLL_INTERVAL_MS` milliseconds.

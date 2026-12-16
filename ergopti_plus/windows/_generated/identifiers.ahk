@@ -15,10 +15,10 @@
 class Identifiers {
 	class App {
 		static NAME := "ErgoptiPlus"
-		static AHK := "ErgoptiPlus.ahk"
-		static EXE := "ErgoptiPlus.exe"
+		static AHK := "Ergoptia.ahk"
+		static EXE := "Ergoptia.exe"
 		static BUNDLE := "ErgoptiPlus.app"
-		static DISPLAY_NAME := "Ergopti+"
+		static DISPLAY_NAME := "Ergoptia"
 	}
 	class BundleIds {
 		static LAUNCHER := "com.ergoptiplus.app"

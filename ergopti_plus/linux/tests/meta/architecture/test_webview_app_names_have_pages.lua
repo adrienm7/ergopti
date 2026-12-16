@@ -126,7 +126,9 @@ helpers.assert_true(block ~= nil,
 	"could not find the BRIDGE_MODULES table in core/ui/ui/webview_manager.lua — this test cannot check what it cannot read")
 
 local bridge_count = 0
-for key in block:gmatch("([%a_][%w_]*)%s*=%s*\"ui%.") do
+-- Every row, whatever folder its bridge module lives in: the folder moves put
+-- most bridges under their feature (layouts.ui, diagnostics.ui), not ui.
+for key in block:gmatch("([%a_][%w_]*)%s*=%s*\"[%w_.]+\"") do
 	bridge_count = bridge_count + 1
 	helpers.assert_true(
 		page_exists(key),

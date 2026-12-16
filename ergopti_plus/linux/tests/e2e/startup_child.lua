@@ -155,9 +155,9 @@ end
 -- ================================
 -- ================================
 
-package.preload["adapters.keyboard_layout"] = function()
+package.preload["layouts.adapters.keyboard_layout"] = function()
 	-- The layout is controlled; opaque plan custody is actual KeyboardLayout logic.
-	return require("tests.support.layout_cohort_fixture").layout(function() return 30 end)
+	return require("tests.support.layouts.cohort_fixture").layout(function() return 30 end)
 end
 package.preload["platform.input.uinput_writer"] = function()
 	-- Capability/reservation lifecycle is real Writer logic; syscalls are controlled.
@@ -301,7 +301,7 @@ package.preload["core.events.loop"] = function()
 	-- The real deferred queue: start-up schedules work on it.
 	local adapter = dofile("core/events/loop.lua")
 	local function settle_metrics()
-		local uv, collector = require("luv"), require("modules.keystats.keystats")
+		local uv, collector = require("luv"), require("metrics.engine.keystats")
 		if not collector.has_flush_debt() then return end
 		record("FACT", "metrics_pending_before_pump=" .. tostring(collector.is_flush_pending()))
 		local deadline = uv.hrtime() + require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms") * 1e6
@@ -495,7 +495,7 @@ package.preload["core.events.loop"] = function()
 		end
 		-- hardening-e-presets: the navigation layer the tap-holds can enter.
 		local layer_keys = 0
-		local ok_tap, TapHold = pcall(require, "platform.remap.tap_hold_manager")
+		local ok_tap, TapHold = pcall(require, "tap_hold.engine.manager")
 		if ok_tap then
 			local ok_keys, keys = pcall(TapHold.keys)
 			for _, key in pairs(ok_keys and keys or {}) do
@@ -506,7 +506,7 @@ package.preload["core.events.loop"] = function()
 		end
 		local bindings = 0
 		local ok_nav, layer = pcall(function()
-			return require("platform.remap.nav_layer").load({
+			return require("keyboard.engine.layers.nav_layer").load({
 				shared_root = require("core.fs.engine.paths").shared_root(),
 				config_dir = TapHold.user_path():match("^(.*)[/\\][^/\\]+$"),
 			})

@@ -36,12 +36,12 @@ AppDirsCrashReportsDir() {
 
 ; Daily unified log: <prefix>yyyy-MM-dd<extension>.
 AppDirsLogUnifiedPrefix() {
-	return "ErgoptiPlus_"
+	return "Ergoptia_"
 }
 
 ; Daily WARNING and ERROR mirror: <prefix>yyyy-MM-dd<extension>.
 AppDirsLogErrorsPrefix() {
-	return "ErgoptiPlus_errors_"
+	return "Ergoptia_errors_"
 }
 
 ; Extension of every log file.
@@ -57,6 +57,11 @@ AppDirsLogBootstrapName() {
 ; Exact names the retention sweep deletes: the retired topical sub-files.
 AppDirsRetiredTopicalLogs() {
 	return ["ErgoptiPlus_gestures.log", "ErgoptiPlus_ollama.log", "ErgoptiPlus_llm.log", "ErgoptiPlus_hotstrings.log", "ErgoptiPlus_keystats.log", "ErgoptiPlus_menu.log", "ErgoptiPlus_notify.log", "ErgoptiPlus_boot.log", "ErgoptiPlus_layout.log", "ErgoptiPlus_dispatch.log", "ErgoptiPlus_tray.log", "ErgoptiPlus_mlx.log", "ErgoptiPlus_karabiner.log"]
+}
+
+; Prefixes of an earlier app name: their dated logs go whatever their date.
+AppDirsRetiredLogPrefixes() {
+	return ["ErgoptiPlus_errors_", "ErgoptiPlus_"]
 }
 
 ; Environment variable holding the default logs root.

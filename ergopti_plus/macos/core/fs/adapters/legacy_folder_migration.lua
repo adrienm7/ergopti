@@ -4,10 +4,9 @@
 --- MODULE: macOS Legacy Folder Migration
 --- DESCRIPTION:
 --- Moves, once at boot, what the builds before the single folder name kept
---- outside the Ergopti folders: paths.toml and the downloaded remap runtime of
---- the old support folder, the old default configuration folders (now
---- ~/.config/ergopti), and every entry of the old logs, cache and reload control
---- folders. An entry whose destination is taken goes to the backup folder of
+--- outside the Ergopti folders: every entry of the old support folder, the old
+--- default configuration folders (now ~/.config/ergopti), and every entry of
+--- the old logs, cache and reload control folders. An entry whose destination is taken goes to the backup folder of
 --- the support root. A paths.toml that named an old default logs folder is
 --- rewritten to the new one, after a backup of its previous text. The old names
 --- are those of app_dirs `migration.macos`.
@@ -20,10 +19,14 @@
 ---    legacy_folder_migration.lua; this adapter resolves the folders from
 ---    app_dirs and owns the native effects (hs.fs and os.rename), none of
 ---    which replaces an existing destination.
---- 3. What Stays: the owned Karabiner runtime's folders keep their compiled name
----    (app_dirs owned_runtime), and the runtime state of the old support folder
----    (locks, the lease guardian, the PTY sources) stays for a build that may
----    still run until the next login.
+--- 3. One User Folder (maintainer decision, 2026-12-14): the whole old support
+---    folder empties into the Ergopti root and is removed, stale locks, lease
+---    guardian and PTY sources included (no build writes them there any more),
+---    so ~/Library/Application Support never holds Ergopti and ErgoptiPlus side
+---    by side. The one entry left is the owned Karabiner runtime's per-user
+---    configuration home while that runtime is still compiled with the old
+---    folder (app_dirs owned_runtime); it follows on its own once the rebuilt
+---    runtime names the Ergopti root.
 --- 4. Maintainer Machines Only: no build was published with the old folders;
 ---    this goes once the maintainer's machines are moved.
 --- 5. Configuration Moves Only for the Default (maintainer decision,
@@ -154,6 +157,15 @@ end
 -- ================================
 -- ================================
 
+--- The entries of the old support folder that stay: the owned runtime's
+--- configuration home, only while that runtime is compiled with the old folder.
+--- @return table|nil names
+function M.support_entries_left()
+	local owned = AppDirs.owned_runtime
+	if owned.macos_folder_name ~= NativePath.basename(AppDirs.migration.macos.legacy_support_relative) then return nil end
+	return { owned.macos_user_config_folder }
+end
+
 --- The moves of one home folder. An old entry whose destination is taken goes
 --- to <support>/<backup folder>/<its path below the home folder>.
 --- @param home string Absolute home folder, without a trailing slash.
@@ -165,12 +177,12 @@ function M.plan(home, move_config)
 	local legacy = AppDirs.migration.macos
 	local support = home .. "/" .. AppDirs.macos.support_relative
 	local backup = support .. "/" .. AppDirs.migration.backup_folder
-	local function merge(old_relative, new_relative, entries)
+	local function merge(old_relative, new_relative, left)
 		return { from_dir = home .. "/" .. old_relative, to_dir = home .. "/" .. new_relative,
-			backup_dir = backup .. "/" .. old_relative, entries = entries }
+			backup_dir = backup .. "/" .. old_relative, left = left }
 	end
 	local plan = {
-		merge(legacy.legacy_support_relative, AppDirs.macos.support_relative, legacy.moved_support_entries),
+		merge(legacy.legacy_support_relative, AppDirs.macos.support_relative, M.support_entries_left()),
 	}
 	if move_config then
 		-- The newer default first: when both old folders exist, the older one

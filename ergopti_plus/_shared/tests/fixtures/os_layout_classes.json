@@ -1,0 +1,103 @@
+{
+	"_comment": "The OS keyboard layout classes every driver feature is tested under (maintainer decision of 2026-12-14, layout-matrix). One entry per class: adding a layout is adding an entry. family is the AltGr family the Windows driver must decide on it: altgr (right Alt is AltGr and Windows adds a fake LCtrl to it), plain (right Alt is a plain Alt) or kana (AltGr on SC138 under VK_OEM_8, no fake LCtrl). windows.klid is the layout's KLID, or windows.klid_env the environment variable CI sets after installing a repository-built layout; windows.sample is [scan code, character the bare key types], windows.altgr_sample the same under AltGr, windows.dead_key [dead scan code, following scan code, composed character]. macos.input_source is the TIS input source id, altgr the key that selects its AltGr level; linux.xkb is [layout, variant] and altgr the keysym the right Alt sends. required_on_ci makes a class the Windows runner cannot load a failure instead of a case not executed.",
+	"classes": [
+		{
+			"id": "azerty_fr",
+			"label": "AZERTY fr-FR",
+			"family": "altgr",
+			"required_on_ci": true,
+			"windows": {
+				"klid": "0000040C",
+				"sample": [16, "a"],
+				"altgr_sample": [18, "€"],
+				"dead_key": [26, 18, "ê"]
+			},
+			"macos": { "input_source": "com.apple.keylayout.French", "altgr": "right_option" },
+			"linux": { "xkb": ["fr", ""], "altgr": "ISO_Level3_Shift" }
+		},
+		{
+			"id": "qwerty_us",
+			"label": "QWERTY en-US",
+			"family": "plain",
+			"required_on_ci": true,
+			"windows": {
+				"klid": "00000409",
+				"sample": [16, "q"],
+				"altgr_sample": null,
+				"dead_key": null
+			},
+			"macos": { "input_source": "com.apple.keylayout.US", "altgr": "right_option" },
+			"linux": { "xkb": ["us", ""], "altgr": "Alt_R" }
+		},
+		{
+			"id": "qwerty_us_intl",
+			"label": "QWERTY US-International",
+			"family": "altgr",
+			"required_on_ci": true,
+			"windows": {
+				"klid": "00020409",
+				"sample": [16, "q"],
+				"altgr_sample": [18, "é"],
+				"dead_key": [40, 18, "é"]
+			},
+			"macos": { "input_source": "com.apple.keylayout.USExtended", "altgr": "right_option" },
+			"linux": { "xkb": ["us", "intl"], "altgr": "ISO_Level3_Shift" }
+		},
+		{
+			"id": "qwertz_de",
+			"label": "QWERTZ de-DE",
+			"family": "altgr",
+			"required_on_ci": true,
+			"windows": {
+				"klid": "00000407",
+				"sample": [21, "z"],
+				"altgr_sample": [18, "€"],
+				"dead_key": [41, 18, "ê"]
+			},
+			"macos": { "input_source": "com.apple.keylayout.German", "altgr": "right_option" },
+			"linux": { "xkb": ["de", ""], "altgr": "ISO_Level3_Shift" }
+		},
+		{
+			"id": "bepo_fr",
+			"label": "BÉPO fr-FR",
+			"family": "altgr",
+			"required_on_ci": true,
+			"windows": {
+				"klid": "0002040C",
+				"sample": [16, "b"],
+				"altgr_sample": [18, "&"],
+				"dead_key": null
+			},
+			"macos": null,
+			"linux": { "xkb": ["fr", "bepo"], "altgr": "ISO_Level3_Shift" }
+		},
+		{
+			"id": "ergopti_kana",
+			"label": "Ergopti (Kana AltGr)",
+			"family": "kana",
+			"required_on_ci": true,
+			"windows": {
+				"klid_env": "ERGOPTI_TEST_KANA_KLID",
+				"sample": [17, "y"],
+				"altgr_sample": [17, "@"],
+				"dead_key": null
+			},
+			"macos": null,
+			"linux": null
+		},
+		{
+			"id": "ergopti_altgr",
+			"label": "Ergopti (AltGr build)",
+			"family": "altgr",
+			"required_on_ci": true,
+			"windows": {
+				"klid_env": "ERGOPTI_TEST_ERGOPTI_ALTGR_KLID",
+				"sample": [18, "o"],
+				"altgr_sample": [30, "<"],
+				"dead_key": [43, 30, "â"]
+			},
+			"macos": { "input_source": "org.unknown.keylayout.Ergopti", "altgr": "right_option" },
+			"linux": { "xkb": ["ergopti", ""], "altgr": "ISO_Level3_Shift" }
+		}
+	]
+}

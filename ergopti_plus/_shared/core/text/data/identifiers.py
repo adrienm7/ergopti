@@ -8,10 +8,10 @@ Hosts are bare names: build a URL as f"https://{HOSTS['github']}/...".
 
 APP = {
     "name": "ErgoptiPlus",
-    "ahk": "ErgoptiPlus.ahk",
-    "exe": "ErgoptiPlus.exe",
+    "ahk": "Ergoptia.ahk",
+    "exe": "Ergoptia.exe",
     "bundle": "ErgoptiPlus.app",
-    "display_name": "Ergopti+",
+    "display_name": "Ergoptia",
 }
 
 BUNDLE_IDS = {

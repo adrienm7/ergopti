@@ -12,8 +12,8 @@
 ---      boot path and straight into the window where the keystroke event tap is
 ---      armed and the user is typing — strictly worse than at boot, where it was
 ---      at least invisible. Only "no subprocess at all" actually fixes it.
----   2. It purges the errors-only sink. ErgoptiPlus_errors_YYYY-MM-DD.log was
----      NEVER deleted: `basename … | sed 's/ErgoptiPlus_//'` yields
+---   2. It purges the errors-only sink. Ergoptia_errors_YYYY-MM-DD.log was
+---      NEVER deleted: `basename … | sed 's/Ergoptia_//'` yields
 ---      "errors_2026-06-01", `date -j -f %Y-%m-%d` cannot parse that, the `&&`
 ---      short-circuited and no `rm` ever ran. The file grew without bound,
 ---      contradicting the module header's documented retention policy.
@@ -134,11 +134,11 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 
 		-- Driving the deferred callback must actually perform the purge — and must
 		-- do so without issuing a single shell command.
-		with_fake_log_dir({ ".", "..", "ErgoptiPlus_2000-01-01.log" }, function(removed)
+		with_fake_log_dir({ ".", "..", "Ergoptia_2000-01-01.log" }, function(removed)
 			exec_log = {}
 			for _, fn in ipairs(deferred) do pcall(fn) end
 
-			helpers.assert_true(contains_name(removed, "ErgoptiPlus_2000-01-01.log"),
+			helpers.assert_true(contains_name(removed, "Ergoptia_2000-01-01.log"),
 				"the deferred callback must actually delete a stale daily log")
 			helpers.assert_true(#exec_log == 0,
 				"the deferred purge must spawn ZERO subprocesses — ShellRunner.exec is synchronous "
@@ -160,11 +160,11 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 		local today = os.date("%Y-%m-%d")
 		local entries = {
 			".", "..",
-			"ErgoptiPlus_2000-01-01.log",
-			"ErgoptiPlus_errors_2000-01-01.log",
+			"Ergoptia_2000-01-01.log",
+			"Ergoptia_errors_2000-01-01.log",
 			"ErgoptiPlus_llm.log",
-			"ErgoptiPlus_" .. today .. ".log",
-			"ErgoptiPlus_errors_" .. today .. ".log",
+			"Ergoptia_" .. today .. ".log",
+			"Ergoptia_errors_" .. today .. ".log",
 		}
 
 		with_fake_log_dir(entries, function(removed)
@@ -176,17 +176,17 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 			helpers.assert_true(#exec_log == 0,
 				"_purge_old_logs must spawn ZERO subprocesses — ShellRunner.exec blocks the main thread")
 
-			helpers.assert_true(contains_name(removed, "ErgoptiPlus_errors_2000-01-01.log"),
+			helpers.assert_true(contains_name(removed, "Ergoptia_errors_2000-01-01.log"),
 				"the errors-only sink MUST be purged — the old shell pipeline could never match it, "
-				.. "so ErgoptiPlus_errors_*.log grew without bound")
-			helpers.assert_true(contains_name(removed, "ErgoptiPlus_2000-01-01.log"),
+				.. "so Ergoptia_errors_*.log grew without bound")
+			helpers.assert_true(contains_name(removed, "Ergoptia_2000-01-01.log"),
 				"a stale main daily log must still be purged")
 			helpers.assert_true(contains_name(removed, "ErgoptiPlus_llm.log"),
 				"a retired topical sub-file must be purged even when modified today")
 
-			helpers.assert_true(not contains_name(removed, "ErgoptiPlus_" .. today .. ".log"),
+			helpers.assert_true(not contains_name(removed, "Ergoptia_" .. today .. ".log"),
 				"today's main log must NEVER be purged — it is the file being written to")
-			helpers.assert_true(not contains_name(removed, "ErgoptiPlus_errors_" .. today .. ".log"),
+			helpers.assert_true(not contains_name(removed, "Ergoptia_errors_" .. today .. ".log"),
 				"today's errors sink must NEVER be purged")
 		end)
 	end)
@@ -197,8 +197,8 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 		-- today's daily log stay (one daily log only, 2026-11-25).
 		local retired = require("core.fs.engine.app_dirs").files.retired_topical_logs
 		helpers.assert_eq(#retired, 13, "the thirteen retired topical names")
-		local today_log = "ErgoptiPlus_" .. os.date("%Y-%m-%d") .. ".log"
-		local entries = { ".", "..", today_log, "ErgoptiPlus_notes.txt" }
+		local today_log = "Ergoptia_" .. os.date("%Y-%m-%d") .. ".log"
+		local entries = { ".", "..", today_log, "Ergoptia_notes.txt" }
 		for _, name in ipairs(retired) do entries[#entries + 1] = name end
 		local link = TEST_LOG_DIR .. retired[1]
 
@@ -219,9 +219,43 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 			helpers.assert_true(not contains_name(removed, retired[1]),
 				"a link named like a retired file is never removed")
 			helpers.assert_true(not contains_name(removed, today_log), "today's daily log stays")
-			helpers.assert_true(not contains_name(removed, "ErgoptiPlus_notes.txt"),
+			helpers.assert_true(not contains_name(removed, "Ergoptia_notes.txt"),
 				"a file that only shares the prefix stays")
 			helpers.assert_eq(#removed, #retired - 1, "nothing else is removed")
+		end)
+	end)
+
+	helpers.it("macos-retired-prefix-cleanup: deletes the daily logs of the former app name whatever their date", function()
+		-- The app was ErgoptiPlus until 1.2.0 (decision D9): its daily logs match
+		-- neither current prefix, so without files.retired_prefixes no purge would
+		-- ever reach them. A link or an undated file under the old prefix stays.
+		local listed = "|" .. table.concat(require("core.fs.engine.app_dirs").files.retired_prefixes, "|") .. "|"
+		helpers.assert_true(listed:find("|ErgoptiPlus_|", 1, true) ~= nil, "the 1.1.x prefix stays retired")
+		helpers.assert_true(listed:find("|ErgoptiPlus_errors_|", 1, true) ~= nil, "the 1.1.x errors prefix stays retired")
+		local today = os.date("%Y-%m-%d")
+		local old = { "ErgoptiPlus_" .. today .. ".log", "ErgoptiPlus_errors_" .. today .. ".log", "ErgoptiPlus_2026-01-02.log" }
+		local today_log = "Ergoptia_" .. today .. ".log"
+		local entries = { ".", "..", today_log, "ErgoptiPlus_notes.log", "ErgoptiPlus_2026-01-03.log" }
+		for _, name in ipairs(old) do entries[#entries + 1] = name end
+		local link = TEST_LOG_DIR .. "ErgoptiPlus_2026-01-03.log"
+
+		with_fake_log_dir(entries, function(removed)
+			local hs = _G.hs
+			local regular = hs.fs.symlinkAttributes
+			hs.fs.symlinkAttributes = function(path)
+				if path == link then return { mode = "link", modification = os.time() } end
+				return regular(path)
+			end
+			Logger._purge_old_logs(TEST_LOG_DIR, RETENTION_DAYS)
+			hs.fs.symlinkAttributes = regular
+
+			for _, name in ipairs(old) do
+				helpers.assert_true(contains_name(removed, name), name .. " must be deleted by the first purge")
+			end
+			helpers.assert_true(not contains_name(removed, "ErgoptiPlus_2026-01-03.log"), "a link is never removed")
+			helpers.assert_true(not contains_name(removed, "ErgoptiPlus_notes.log"), "an undated file stays")
+			helpers.assert_true(not contains_name(removed, today_log), "today's daily log stays")
+			helpers.assert_eq(#removed, #old, "nothing else is removed")
 		end)
 	end)
 

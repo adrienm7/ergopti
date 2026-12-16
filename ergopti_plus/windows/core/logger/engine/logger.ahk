@@ -24,7 +24,7 @@
 ; 5. The optional in-memory ring buffer (200 last lines) supports a future
 ;    "Dump recent logs" menu entry without needing a file read.
 ; 6. Dedicated errors-only sink: every WARNING/ERROR line is also appended to
-;    ErgoptiPlus_errors_YYYY-MM-DD.log (same daily rotation/purge policy). This
+;    Ergoptia_errors_YYYY-MM-DD.log (same daily rotation/purge policy). This
 ;    gives a small, focused file for quick triage of problems.
 ; 7. Two suppression layers, mirroring the shared Lua core (spec section 4): a
 ;    consecutive-line dedup and, once LoggerInit arms it, a bounded repeat
@@ -33,6 +33,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\events\boot_clock.ahk
 
 
 
@@ -904,8 +905,26 @@ LoggerFlushSettled() {
 ; Opening a log is a read of the buffered sink. A completed flush can still
 ; have requeued refused writes, so neither an active owner nor retained debt
 ; may be presented as a current file (or as proof that nothing warned).
-LoggerFlushForRead() {
-	return _LoggerFlush(true) && LoggerFlushSettled() && !_LoggerHasPendingDebt()
+; A flush writes outside Critical, so a timer can queue lines while it writes:
+; after a native menu that blocked every timer for half a minute, the lines
+; they queued in the flush that followed made « Export the logs » refuse
+; (maintainer's report, 2026-12-12). Those lines are drained within the same
+; bound as at shutdown; an owner still writing, or a sink that refuses, still
+; refuses the read.
+; @param FlushFn {Func|Integer} Test seam replacing _LoggerFlush; zero uses it.
+; @returns {Boolean} True once the files hold every line queued so far.
+LoggerFlushForRead(FlushFn := 0) {
+	global LOGGER_SHUTDOWN_SUCCESSOR_FLUSHES
+	Flush := HasMethod(FlushFn, "Call") ? FlushFn : _LoggerFlush
+	if !Flush.Call(true)
+		return false
+	loop LOGGER_SHUTDOWN_SUCCESSOR_FLUSHES {
+		if !LoggerFlushSettled() || !_LoggerHasPendingDebt()
+			break
+		if !Flush.Call(true)
+			return false
+	}
+	return LoggerFlushSettled() && !_LoggerHasPendingDebt()
 }
 
 ; An owner under OnExit can only resume once OnExit returns, so such a refusal
@@ -1330,10 +1349,69 @@ LoggerEvidence(Tag, Msg, Args*) {
 		_LoggerEmitBody("INFO", Tag, Msg, _LoggerFormatBody(Msg, Args), true)
 }
 
+; The lifecycles timed for the keyboard hook guard's stall culprit: "open" maps
+; a tag to its running START { Msg, Start } (one per tag: a nested START of the
+; same tag replaces it), "longest" the longest closed since the last take.
+; Static ownership: a START can run before this file's initializers.
+_LoggerLifecycles() {
+	static Owner := _LoggerLifecyclesNew()
+	return Owner
+}
+
+_LoggerLifecyclesNew() {
+	return { Open: Map(), Longest: 0, MsPerTick: 1000.0 / PerfClockFrequency() }
+}
+
+; The performance counter in milliseconds, the timebase of the keyboard hook
+; guard, read through the measurement clock adapter the logger includes.
+_LoggerLifecycleNowMs(Owner) {
+	return PerfClockTicks() * Owner.MsPerTick
+}
+
+; Times a START, at any log level: the guard needs it when INFO is off too.
+_LoggerLifecycleOpen(Tag, Msg) {
+	Owner := _LoggerLifecycles()
+	Owner.Open[Tag] := { Msg: Msg, Start: _LoggerLifecycleNowMs(Owner) }
+}
+
+; Closes the tag's lifecycle (its SUCCESS or ERROR) and keeps it when longest.
+_LoggerLifecycleClose(Tag) {
+	Owner := _LoggerLifecycles()
+	if !Owner.Open.Has(Tag)
+		return
+	Open := Owner.Open[Tag]
+	Owner.Open.Delete(Tag)
+	Ms := _LoggerLifecycleNowMs(Owner) - Open.Start
+	if !IsObject(Owner.Longest) || (Ms > Owner.Longest.Ms)
+		Owner.Longest := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: false }
+}
+
+/**
+ * Hands over the longest lifecycle that overlapped the last WindowMs: closed
+ * since the last call, or still open and started within the window (an older
+ * open one is a START never closed, not this window's work), and forgets the
+ * closed one. The keyboard hook guard names it when no segment was slow.
+ * @param {Number} NowMs The performance counter in milliseconds.
+ * @param {Number} WindowMs The interval the caller measured.
+ * @returns {Object|Integer} { Tag, Msg (the template), Ms, Running }, or 0.
+ */
+LoggerTakeLongestLifecycle(NowMs, WindowMs) {
+	Owner := _LoggerLifecycles()
+	Best := Owner.Longest
+	Owner.Longest := 0
+	for Tag, Open in Owner.Open {
+		Ms := NowMs - Open.Start
+		if (Ms <= WindowMs) && (!IsObject(Best) || (Ms > Best.Ms))
+			Best := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: true }
+	}
+	return Best
+}
+
 ; Start of a significant action (init, HTTP request, user-triggered op).
 ; Pair with Success — a missing Success in the logs flags a silent failure.
 LoggerStart(Tag, Msg, Args*) {
 		global _LOGGER_INFO_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleOpen(Tag, Msg)
 		if !_LOGGER_INFO_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return
@@ -1344,6 +1422,7 @@ LoggerStart(Tag, Msg, Args*) {
 ; Successful completion of a significant action. Pair with Start.
 LoggerSuccess(Tag, Msg, Args*) {
 		global _LOGGER_INFO_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleClose(Tag)
 		if !_LOGGER_INFO_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return
@@ -1364,6 +1443,7 @@ LoggerWarn(Tag, Msg, Args*) {
 ; Unrecoverable failure; execution should stop or degrade gracefully.
 LoggerError(Tag, Msg, Args*) {
 		global _LOGGER_ERROR_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleClose(Tag)
 		if !_LOGGER_ERROR_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return
@@ -1887,8 +1967,9 @@ _LoggerDatedLogExpired(FileDate, Now, MaxAgeDays) {
 		return FileDate < SubStr(DateAdd(Now, -MaxAgeDays, "Days"), 1, 8)
 }
 
-; Removes ErgoptiPlus_*.log (and ErgoptiPlus_errors_*.log) files in LogDir whose
-; date prefix is older than MaxAgeDays, and the retired topical files. Best-effort:
+; Removes the daily logs (unified and errors) in LogDir whose date is older
+; than MaxAgeDays, the retired topical files and, whatever their date, the daily
+; logs of an earlier app name (AppDirsRetiredLogPrefixes). Best-effort:
 ; a dated file that refuses deletion is left for the next sweep so a permission
 ; issue cannot break logger init.
 _LoggerPurgeOldLogs(LogDir, MaxAgeDays) {
@@ -1897,17 +1978,29 @@ _LoggerPurgeOldLogs(LogDir, MaxAgeDays) {
 		}
 		_LoggerDeleteRetiredTopicalLogs(LogDir)
 		Now := A_Now
-		; Supports both unified (ErgoptiPlus_YYYY-MM-DD.log) and the dedicated
-		; errors file (ErgoptiPlus_errors_YYYY-MM-DD.log); \Q..\E keeps the
+		; Supports both the unified daily log (<prefix>YYYY-MM-DD.log) and the
+		; dedicated errors file (<errors prefix>YYYY-MM-DD.log); \Q..\E keeps the
 		; generated names literal inside the pattern.
 		Dated := "^(?:\Q" . AppDirsLogErrorsPrefix() . "\E|\Q" . AppDirsLogUnifiedPrefix()
 				. "\E)(\d{4})-(\d{2})-(\d{2})\Q" . AppDirsLogExtension() . "\E$"
+		; The daily logs of the application's former name (decision D9) go
+		; whatever their date: nothing writes them any more, so the first sweep
+		; after the rename removes them. A reparse point is never followed.
+		Globs := [AppDirsLogUnifiedPrefix()]
+		Retired := ""
+		for Prefix in AppDirsRetiredLogPrefixes() {
+				Globs.Push(Prefix)
+				Retired .= (Retired == "" ? "" : "|") . "\Q" . Prefix . "\E"
+		}
+		RetiredDated := "^(?:" . Retired . ")\d{4}-\d{2}-\d{2}\Q" . AppDirsLogExtension() . "\E$"
 		try {
-				loop files, LogDir . AppDirsLogUnifiedPrefix() . "*" . AppDirsLogExtension() {
-						if RegExMatch(A_LoopFileName, Dated, &Match) {
-								if _LoggerDatedLogExpired(Match[1] . Match[2] . Match[3], Now, MaxAgeDays) {
+				for Glob in Globs {
+						loop files, LogDir . Glob . "*" . AppDirsLogExtension() {
+								Doomed := RegExMatch(A_LoopFileName, RetiredDated) && !InStr(A_LoopFileAttrib, "L")
+								if (!Doomed && RegExMatch(A_LoopFileName, Dated, &Match))
+										Doomed := _LoggerDatedLogExpired(Match[1] . Match[2] . Match[3], Now, MaxAgeDays)
+								if Doomed
 										try FileDelete(A_LoopFileFullPath)
-								}
 						}
 				}
 		}

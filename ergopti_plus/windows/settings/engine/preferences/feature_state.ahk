@@ -7,7 +7,7 @@
 ; shortcut slot tables (SLOTS/LABELS/DEFAULTS/FALLBACKS/SEND_CODES + assignment
 ; maps) and CategoryEnabled — plus the readers that populate them from config
 ; (ReadCategoryEnabled, IsCategoryGated, ReadScriptConfig). Extracted verbatim
-; from ErgoptiPlus.ahk (the entry-point decomposition) and #Include'd in place, so
+; from Ergoptia.ahk (the entry-point decomposition) and #Include'd in place, so
 ; the global assignments still run at the same point in the boot sequence and the
 ; reader functions (hoisted) stay available to their boot call sites.
 ; ==============================================================================
@@ -76,7 +76,7 @@ _FeatureStateDefaultsForSection(Section) {
 ; guarding against AltGr+Enter pause-bug-style misfires.
 #Include ../../../../_shared/settings/engine/publication/binding_identity.ahk
 ; Bring the compiled data owner forward, without running its later config read.
-#Include %A_LineFile%\..\../../../infra/tap_keys.ahk
+#Include %A_LineFile%/../../../../keyboard/engine/tap_keys.ahk
 global _TapKeyBindingPublication := ConfigBindingIdentityTapPublication(TAP_KEY_ORDER, TAP_KEY_SCANCODES)
 global SCRIPT_SHORTCUT_SLOTS := [
 		"script_altgr_enter",
@@ -405,7 +405,7 @@ _FeatureStateValidateTriggerChar(Value) {
 }
 
 ; IniCacheGet belongs to the configuration-loader boundary.  It is included
-; before this module in ErgoptiPlus.ahk, so call it directly.  The former
+; before this module in Ergoptia.ahk, so call it directly.  The former
 ; function-object indirection can itself throw "Invalid base" at boot,
 ; which hid a valid config behind a fatal startup error.
 _FeatureStateIniGet(Cache, Section, Key) {

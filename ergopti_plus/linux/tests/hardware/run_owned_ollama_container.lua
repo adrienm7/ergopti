@@ -6,7 +6,7 @@
 --- Enables the AI through the production prediction engine, enable admission,
 --- runtime repair, runtime composition, managed proxy stage and owned process
 --- port, as the AI menu does, with an installed managed runtime whose binary is
---- the Ollama stand-in (fake_ollama_server.py). Only the refusal dialog's choice
+--- the Ollama stand-in (core/fake_ollama_server.py). Only the refusal dialog's choice
 --- (« Start Ollama ») and the WebKit presentation of the download window are
 --- scripted. When ERGOPTI_PROOF_PULL_TAG names a model, the production model
 --- download then pulls it through the started daemon.
@@ -63,7 +63,7 @@ local Bridge = require("ai.engine.bridge")
 local Profiles = require("ai.engine.settings.profiles")
 local Engine = require("ai.engine.prediction.engine")
 local Download = require("ai.engine.local_servers.model_download")
-local Window = require("ui.download_window.bridge")
+local Window = require("updater.ui.download_window.bridge")
 local Http = require("core.network.adapters.http_client")
 local EventLoop = require("core.events.loop")
 

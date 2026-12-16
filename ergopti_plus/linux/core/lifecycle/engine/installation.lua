@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Installed Build Or Source Run (Linux)
 --- DESCRIPTION:
---- The one answer to « is this daemon an installed ErgoptiPlus, or a local
+--- The one answer to « is this daemon an installed Ergoptia, or a local
 --- version run from a source checkout? ». The About menu's Uninstall and
 --- Update rows, the uninstall action and the Versions window's install
 --- buttons all ask here. They had three answers: the uninstall action matched
@@ -25,7 +25,7 @@
 local M = {}
 
 local Paths   = require("core.fs.engine.paths")
-local Version = require("infra.version")
+local Version = require("updater.engine.version")
 
 -- The flat driver folder a package stages under its install prefix.
 local PACKAGED_DIR = "/lib/ergopti"

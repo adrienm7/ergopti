@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hardware Scope Calls Take One Source (Linux driver)
 --- DESCRIPTION:
---- infra/key_combinations_scope.lua takes `expected_source` as the argument
+--- keyboard/engine/keys/combinations_scope.lua takes `expected_source` as the argument
 --- after the rows since EDD-1 removed the pause argument (a pause stops typing,
 --- not configuration). The hardware test still passed `script.is_paused`
 --- there, so the pause function landed in `expected_source` and the Linux E2E

@@ -321,6 +321,7 @@ local function load_from_shared()
 	M.layout.glyph_badge_pad_x  = require_key("layout", "glyph_badge_pad_x")
 	M.layout.glyph_badge_pad_y  = require_key("layout", "glyph_badge_pad_y")
 	M.layout.glyph_badge_gap    = require_key("layout", "glyph_badge_gap")
+	M.layout.glyph_outline      = require_key("layout", "glyph_outline")
 	M.layout.llm_max_content_width = require_key("layout", "llm_max_content_width")
 
 	-- [positioning]

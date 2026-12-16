@@ -32,17 +32,17 @@ local LOG = "window_toggle"
 --- no session context, and the hook names when they differ from the default
 --- window() / close().
 local PAGES = {
-	metrics_typing           = { module = "ui.metrics_typing", open = "show" },
-	metrics_apps             = { module = "ui.metrics_apps", open = "show" },
+	metrics_typing           = { module = "metrics.ui.metrics_typing", open = "show" },
+	metrics_apps             = { module = "metrics.ui.metrics_apps", open = "show" },
 	hotstring_editor         = { module = "hotstrings.ui.hotstring_editor", open = "open" },
 	paths_editor             = { module = "settings.ui.menu.paths", open = "open_editor",
 		window = "editor_window", close = "close_editor" },
 	hotstrings_config_window = { module = "hotstrings.ui.hotstrings_config_window", open = "open" },
-	layout_manager           = { module = "ui.layout_manager", open = "open" },
+	layout_manager           = { module = "layouts.ui.layout_manager", open = "open" },
 	-- Ergopti Studio opened on the source's navigation layer (open_layer_editor).
-	studio_nav               = { module = "ui.layout_manager", window = "editor_window", close = "close_editor" },
+	studio_nav               = { module = "layouts.ui.layout_manager", window = "editor_window", close = "close_editor" },
 	model_browser            = { module = "ai.ui.model_browser" },
-	changelog                = { module = "ui.changelog" },
+	changelog                = { module = "updater.ui.changelog" },
 	healthcheck              = { module = "diagnostics.ui.healthcheck", close = "close_window" },
 }
 M.PAGES = PAGES

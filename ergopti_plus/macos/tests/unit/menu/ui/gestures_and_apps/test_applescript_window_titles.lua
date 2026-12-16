@@ -84,7 +84,7 @@ end
 --- @param composer function|nil Private policy delegate, otherwise the real module.
 --- @param callback function Receives (Dialogs, Menu, Context, world).
 local function with_world(strings, composer, callback)
-	helpers.with_stub_scope({ "core.ui.engine.dialog_util", "ui.menu.menu_tap_holds", "core.i18n.engine.i18n", "core.ui.engine.window_titles" }, function()
+	helpers.with_stub_scope({ "core.ui.engine.dialog_util", "tap_hold.ui.menu_tap_holds", "core.i18n.engine.i18n", "core.ui.engine.window_titles" }, function()
 		if composer then package.loaded["core.ui.engine.window_titles"] = { compose = composer } end
 		local world = { scripts = {}, focuses = 0, writes = 0 }
 		local native = {
@@ -95,7 +95,7 @@ local function with_world(strings, composer, callback)
 				return true, "", ""
 			end },
 		}
-		local Menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", native)
+		local Menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", native)
 		local Dialogs = require("core.ui.engine.dialog_util")
 		local i18n = package.loaded["core.i18n.engine.i18n"]
 		i18n.get = function(key)
@@ -140,12 +140,12 @@ helpers.describe("AppleScript native window titles (shared-window-titles)", func
 				for _, choices in ipairs({ { "A", "B" }, { "A", "B", "C" } }) do
 					helpers.assert_nil(Dialogs.choose(title, "Preserved prompt", choices, "Cancel", "Apply"))
 					local script = world.scripts[#world.scripts]
-					helpers.assert_true(script:find('with title "ErgoptiPlus — ' .. title .. '"', 1, true) ~= nil, script)
+					helpers.assert_true(script:find('with title "Ergoptia — ' .. title .. '"', 1, true) ~= nil, script)
 					helpers.assert_true(script:find('"Preserved prompt"', 1, true) ~= nil, "caption policy preserves the body")
 				end
 				for index, script in ipairs(numeric_scripts(Menu, context, world)) do
 					local spec = NUMERIC_DIALOGS[index]
-					helpers.assert_true(script:find('with title "ErgoptiPlus — ' .. strings[spec.key] .. '"', 1, true) ~= nil, script)
+					helpers.assert_true(script:find('with title "Ergoptia — ' .. strings[spec.key] .. '"', 1, true) ~= nil, script)
 					helpers.assert_true(script:find('default answer "' .. spec.default .. '"', 1, true) ~= nil,
 						"caption composition preserves the native numeric default")
 				end

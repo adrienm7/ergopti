@@ -298,9 +298,9 @@ _A11yT_LayerRestoresTheRebasedText() {
 	Label := () => "navigation layer"
 	try {
 		AssertTrue(NavigationLayerUpdateIndicator(true, () => "Ergopti+", WriteTitle, Label))
-		AssertTrue(NavigationLayerIndicatorRebase("Ergopti+ (paused)"))
+		AssertTrue(NavigationLayerIndicatorRebase("Ergoptia (paused)"))
 		AssertTrue(NavigationLayerUpdateIndicator(false, () => "unused", WriteTitle, Label))
-		AssertEqual("Ergopti+ (paused)", Writes[Writes.Length])
+		AssertEqual("Ergoptia (paused)", Writes[Writes.Length])
 		AssertFalse(NavigationLayerIndicatorRebase("Ergopti+"), "no layer, no rebase")
 	} finally {
 		NavigationLayerUpdateIndicator(false, () => "", WriteTitle, Label)
@@ -340,7 +340,7 @@ Test("a11y tray: the icon is named before it is shown (tray-01-2026-11-20)", _A1
 _A11yT_FirstRunInertRowFollowsItsLocale() {
 	English := TrayBootstrapInertLabel("en")
 	French := TrayBootstrapInertLabel("fr")
-	AssertEqual("ErgoptiPlus — Starting…", English)
+	AssertEqual("Ergoptia — Starting…", English)
 	AssertTrue(French != English, "the inert row is projected in the locale it is given")
 }
 Test("a11y tray: the first-run startup row follows the wizard's locale (tray-01-2026-11-20)",

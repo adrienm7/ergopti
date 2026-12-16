@@ -57,7 +57,7 @@ local function window_owner(clock)
 		answered = function() return false end,
 	}
 	local epoch = 0
-	local guard = require("modules.keystats.focus_guard").new({
+	local guard = require("metrics.engine.focus_guard").new({
 		watch = watch, retry_ms = 1000, settle_ms = 250,
 		detector = {
 			invalidateFocus = function() epoch = epoch + 1; return epoch end,
@@ -97,7 +97,7 @@ local function load(clock, held_code)
 		held_shortcut_modifier_codes = function() return {} end,
 		held_forwarded_keys = function() return held end,
 	}
-	local layout = helpers.load_module("adapters.keyboard_layout")
+	local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 	layout._set_table_for_test({
 		["j"] = { keycode = KEY_J, level = 1, mods = {} },
 		["e"] = { keycode = KEY_E, level = 1, mods = {} },

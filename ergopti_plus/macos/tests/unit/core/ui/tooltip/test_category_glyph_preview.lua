@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.tooltip_renderer_fixture")
+local Fixture = require("tests.support.core.tooltip_renderer_fixture")
 
 --- A canvas double holding `count` elements that records what is written.
 --- @param count integer
@@ -72,6 +72,50 @@ helpers.describe("tooltip preview: category glyph", function()
 		helpers.assert_eq(bare.glyph.action, "skip", "no glyph, no glyph slot")
 		helpers.assert_eq(bare.output.frame.x, Config.layout.pad_x, "the output keeps the padding, with no gap")
 		helpers.assert_eq(bare.label.text, "★", "the bare trigger label")
+	end)
+
+	Fixture.it("fills and outlines the glyph, as Linux does to reach 7:1", function()
+		local renderer = Fixture.load()
+		local Config = require("core.ui.ui.tooltip.config")
+		-- The last style handed for the glyph is the drawn one (the first measures it).
+		local glyph_style = nil
+		local new = hs.styledtext.new
+		hs.styledtext.new = function(text, style)
+			if text == "✎" then glyph_style = style end
+			return text
+		end
+		local ok, err = pcall(rendered_row, renderer, { text = "déjà", trigger_label = "↵", glyph = "✎" })
+		hs.styledtext.new = new
+		assert(ok, err)
+		assert(type(glyph_style) == "table", "the glyph is drawn as styled text")
+		helpers.assert_eq(glyph_style.strokeColor, glyph_style.color, "the outline is the glyph's own colour")
+		helpers.assert_eq(glyph_style.strokeWidth, -100 * Config.layout.glyph_outline / Config.sizes.hint,
+			"the shared outline, in percent of the font size")
+		assert(glyph_style.strokeWidth < 0, "negative: the glyph is filled as well as outlined")
+	end)
+
+	Fixture.it("inks the glyph in the row's tint as sRGB shows it, not the canvas's lighter space", function()
+		local renderer = Fixture.load()
+		local glyph_style = nil
+		local new = hs.styledtext.new
+		hs.styledtext.new = function(text, style)
+			if text == "✓" then glyph_style = style end
+			return text
+		end
+		local tint = { red = 1, green = 1, blue = 0 }
+		local ok, err = pcall(rendered_row, renderer, { text = "deja", trigger_label = "↵", glyph = "✓", tint = tint })
+		hs.styledtext.new = new
+		assert(ok, err)
+		local row = renderer.apply_tint(tint)
+		-- The macOS canvas showed the yellow row's tint at 0.31 for 0.24, so its
+		-- glyph read 5.8:1 on its chip: the ink is darker than the row's components.
+		assert(glyph_style.color.red < row.red and glyph_style.color.green < row.green,
+			"the glyph ink is converted into the canvas's space")
+		local back = glyph_style.color.red ^ (1.8 / 2.2)
+		assert(math.abs(back - row.red) < 1e-9, "the conversion shows the row's own sRGB tint")
+		helpers.assert_eq(glyph_style.color.alpha, row.alpha, "the alpha is kept")
+		local grey = renderer.srgb_to_canvas({ white = 0.5, alpha = 1 })
+		assert(grey.white < 0.5 and grey.alpha == 1, "a grey converts too")
 	end)
 
 	Fixture.it("dims the badge with a dimmed row", function()

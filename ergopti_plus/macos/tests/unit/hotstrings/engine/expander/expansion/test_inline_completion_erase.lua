@@ -66,6 +66,15 @@ helpers.describe("expander: an inline completion is cleared before the trigger (
 			"the single replacement choke-point counts the inline completion")
 	end)
 
+	helpers.it("a template entry erases through the same choke-point (inline-completion-erase)", function()
+		local src = helpers.read_driver_source("local function fire_template(")
+		helpers.assert_true(type(src) == "string", "the expander source must be readable")
+		local body = src:match("local function fire_template%(.-\n(.-)\nend\n")
+		helpers.assert_true(body ~= nil, "fire_template must exist")
+		helpers.assert_true(body:find("M.perform_text_replacement(", 1, true) ~= nil,
+			"a template's erase counts the inline completion as every replacement does")
+	end)
+
 	-- The stubbed probe must not reach another file's expander.
 	package.loaded["ai.engine.prediction.app_filter"] = nil
 	package.loaded["hotstrings.engine.expander.expander"] = nil
@@ -111,3 +120,14 @@ helpers.describe("app filter: the inline completion of a browser field (inline-c
 		helpers.assert_eq(reads, 0, "a plain application pays no Accessibility read in the key callback")
 	end)
 end)
+
+-- The shared vectors every driver replays, through the expander's own count.
+require("tests.lua.hotstrings.inline_completion_erase_contract").register(helpers,
+	helpers.shared("tests/corpus/hotstrings/inline_completion_erase_vectors.json"),
+	function(erase, selected)
+		local Expander = expander_with(selected)
+		local backspaces = Expander.erase_count_for_field(erase)
+		package.loaded["ai.engine.prediction.app_filter"] = nil
+		package.loaded["hotstrings.engine.expander.expander"] = nil
+		return backspaces
+	end, "macOS")

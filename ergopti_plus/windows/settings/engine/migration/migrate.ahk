@@ -14,7 +14,7 @@
 ; 1. Data-only steps, read at runtime with the driver's own TOML reader. A
 ;    step is a list of ops from a closed set (rename, rename_prefix,
 ;    move_section, merge_into, map_value, wrap_value, encode_value, delete,
-;    set_if_absent, import_companion)
+;    delete_when, set_if_absent, import_companion)
 ;    and this file holds their only Windows semantics. The corpus under _shared/tests/corpus/config_migrations is
 ;    replayed here, by the Lua engine and by the JS reference, so the three
 ;    cannot drift; _shared/tests/corpus/config_migration_registries pins which
@@ -35,6 +35,7 @@
 #Requires AutoHotkey v2.0
 #Include ../../../_generated/config_migration_ops.ahk
 #Include migrate_records.ahk
+#Include migrate_respell.ahk
 
 #Include ../publication/registry_cache.ahk
 
@@ -161,6 +162,12 @@ _ConfigMigrateValidateOp(Op, Where) {
 					|| !_ConfigMigrateIsScalar(Pair["from"]) || !_ConfigMigrateIsScalar(Pair["to"])
 				throw Error(Where . ": each map entry is { from, to } with scalar values")
 		}
+	}
+	if (Op["op"] == "delete_when") {
+		if !_ConfigMigrateIsScalar(Op["when_value"])
+			throw Error(Where . ": delete_when compares a scalar when_value")
+		if !_ConfigMigrateIsBareKey(Op["when_key"]) || Op["when_key"] == Op["key"]
+			throw Error(Where . ": delete_when needs a bare when_key other than its key")
 	}
 	; A companion is named bare: the driver resolves its path, never the registry.
 	if (Op["op"] == "import_companion") && !((Op["file"] is String) && RegExMatch(Op["file"], "^[A-Za-z0-9_-]+\.toml$"))
@@ -683,6 +690,15 @@ _ConfigMigrateApplyOp(Model, Op, Context := 0) {
 					Model[Section].Delete(Op["key"])
 				_ConfigMigrateDropIfEmpty(Model, Section)
 			}
+		case "delete_when":
+			; A retired switch decides whether the value beside it survives.
+			if !Model.Has(Section) || !Model[Section].Has(Op["key"]) || !Model[Section].Has(Op["when_key"])
+				return
+			Witness := Model[Section][Op["when_key"]]
+			if !_ConfigMigrateIsScalar(Witness) || !ConfigMigrateSameValue(Op["when_value"], Witness)
+				return
+			Model[Section].Delete(Op["key"])
+			_ConfigMigrateDropIfEmpty(Model, Section)
 		case "set_if_absent":
 			if !Model.Has(Section)
 				Model[Section] := Map()
@@ -874,6 +890,25 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 	if (Outcome != "migrate") {
 		Plan["outcome"] := Outcome
 		return Plan
+	}
+	; A hand-edited spelling of an addressed table (dotted keys, an inline
+	; table, quoted segments) is invisible to the flat model: without this the
+	; file was stamped current with the values the steps move still in place.
+	try Respelled := ConfigMigrateRespell(Source, ConfigMigrateRespellAddressed(Registry, Driver, Version))
+	catch as Err {
+		Plan["detail"] := "the hand-edited tables could not be respelled: " . Err.Message
+		return Plan
+	}
+	if !(Respelled == Source) {
+		Source := Respelled
+		try {
+			Before := _ConfigMigrateParse(Source, "config.toml")
+			Scan := _ConfigMigrateRecordScan(Source)
+			_ConfigMigrateRecordValidateModel(Scan, Before)
+		} catch as Err {
+			Plan["detail"] := "the respelled configuration refused: " . Err.Message
+			return Plan
+		}
 	}
 	; Current canonical metadata needs no physical rewrite. An older version
 	; still needs the existing operation owner to address that exact stamp.
@@ -1138,6 +1173,10 @@ global ConfigMigrateRegistryChecks := 0
 
 ; Number of those checks that really compared the registry (diagnostics only).
 global ConfigMigrateRegistryDeepCompares := 0
+; Calls of ConfigMigrateBoot per request in this process (diagnostics only), so
+; a test bounds each comparison owner by the calls of the request it serves
+; instead of capping a whole save at a bare count.
+global ConfigMigrateBootRequestCalls := Map()
 ; Those comparisons per owner since the last interval publication, so the startup
 ; smoke names the owners a boot compares for instead of capping their count. An
 ; owner is the request ("!" for a fresh check) and the caller<parent frames of
@@ -1430,6 +1469,8 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			|| Request == "capture_read" || Request == "capture_write" || Request == "capture_noop" || Request == "capture_reconcile_noop" || Request == "capture_transition" || Request == "capture_recovery" || Request == "known" || Request == "check_write" || Request == "consume_read_failure" || Request == "read_only_status" || Request == "close_boot_reads")
 		throw ValueError("Unknown configuration journal request")
 	PerfCount("config_migrate.request." . Request)
+	global ConfigMigrateBootRequestCalls
+	ConfigMigrateBootRequestCalls[Request] := ConfigMigrateBootRequestCalls.Get(Request, 0) + 1
 	if !(FilePath is String) || FilePath == "" || !NativeLive()
 		return false
 	if Request == "prepare_owned" && (!IsSet(OwnerBundle)

@@ -7,7 +7,7 @@
 ; (apps/bundled_apps.ahk). Keeping the app on this small include graph avoids
 ; replaying the driver's whole boot. Compiled releases reuse the main
 ; executable with --bundled-app, because the same definitions are embedded
-; there (ErgoptiPlus.ahk dispatches before the driver initialises).
+; there (Ergoptia.ahk dispatches before the driver initialises).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0+

@@ -87,7 +87,7 @@ local run_contract = function(helpers,load_manager)
    controls.idle_handlers[#controls.idle_handlers+1]=fn
   end}
   package.loaded['core.i18n.engine.i18n']={get=function(key)return key end,get_locale=function()return 'en'end}
-  package.loaded['ui.metrics_typing.bridge']={bridge_name='metrics_typing_bridge',on_message=function(...)if controls.message then return controls.message(...)end;return true end,
+  package.loaded['metrics.ui.metrics_typing.bridge']={bridge_name='metrics_typing_bridge',on_message=function(...)if controls.message then return controls.message(...)end;return true end,
    on_window_closed=function(epoch)controls.closed[#controls.closed+1]=epoch end}
   local called,detail=pcall(function()
    local titles=require('core.ui.engine.window_titles');package.loaded['core.ui.engine.window_titles']={compose=titles.compose,key_for_app=titles.key_for_app}
@@ -244,7 +244,7 @@ local run_contract = function(helpers,load_manager)
   helpers.it('(webview-own-stop) a renderer ending with our own restart is no error, a crash still is',function()
    fixture(function(m,c)
     local own=true
-    package.loaded['modules.updater.restarter']={own_stop_requested=function()return own end}
+    package.loaded['updater.engine.restarter']={own_stop_requested=function()return own end}
     helpers.assert_eq(m.show('metrics_typing','en'),true)
     local before=#c.logs;c.views[1].on_web_process_terminated()
     helpers.assert_eq(#c.logs,before,'Our own restart logs no error for the web process it stops')

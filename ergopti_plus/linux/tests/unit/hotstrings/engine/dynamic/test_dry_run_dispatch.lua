@@ -72,7 +72,7 @@ local function exercise(kind, dry_run, options)
 	end]], marker))
 	local restore_preferences, injector, capture, user, atspi
 	local ok, reason = pcall(function()
-		require("tests.support.text_owner_fixture").with(function(guard, state, detector, policy)
+		require("tests.support.core.text_owner_fixture").with(function(guard, state, detector, policy)
 			local preference_path
 			restore_preferences, preference_path = require("tests.support.dynamic_hotstrings_fixture").route()
 			local paths = require("settings.engine.paths")
@@ -97,7 +97,7 @@ local function exercise(kind, dry_run, options)
 				chars[code + 8] = char
 				inverse[char] = { keycode = code, level = 1, mods = {} }
 			end
-			capture = require("adapters.xkb_capture")
+			capture = require("layouts.adapters.xkb_capture")
 			capture._set_backend({ create = function() return {} end, destroy = function() end,
 				capture_group = function() return 0 end,
 				key_sym = function(_, code) local char = chars[code]; return char == "★" and 0x1002605 or char and char:byte() or 0 end,
@@ -110,7 +110,7 @@ local function exercise(kind, dry_run, options)
 			assert(capture.load("controlled actual XKB adapter", "C"))
 			local document, commits, handler = "", 0
 			local calls = { manager = 0, inject = 0, fields = 0, user = 0, source = 0 }
-			require("tests.support.input_owner_fixture").with_session({ capture = capture, keys = {}, position_bits = true,
+			require("tests.support.core.input_owner_fixture").with_session({ capture = capture, keys = {}, position_bits = true,
 				on_char = function(...) return handler(...) end,
 				after_sync = function(_, code, value)
 					if value ~= 1 then return end
@@ -123,14 +123,14 @@ local function exercise(kind, dry_run, options)
 				end,
 			}, function(session)
 				assert(session.hook.set_remapper(nil))
-				require("adapters.keyboard_layout")._set_table_for_test(inverse)
+				require("layouts.adapters.keyboard_layout")._set_table_for_test(inverse)
 				injector = require("hotstrings.engine.injector")
 				injector._set_uinput(session.writer)
 				injector._set_nanosleep_for_test(function() end)
 				local engine_mod = require("hotstrings.engine.engine")
 				local engine = engine_mod.new()
 				engine:load_mappings(dynamic.prefix_mappings())
-				local scripts = require("modules.shortcuts.script_actions").new({ reset = function() engine:reset() end,
+				local scripts = require("shortcuts.engine.script_actions").new({ reset = function() engine:reset() end,
 					reload = function() error("unexpected reload") end, quit = function() error("unexpected quit") end })
 				local gate = require("platform.input.capture_gate").new()
 				local native = require("hotstrings.engine.user_hotstring_runtime").new({ engine = engine, injector = injector,
@@ -271,20 +271,23 @@ h.describe("dynamic dry-run Main dispatch", function()
 	end
 end)
 
---- A preview owner that answers `show` with the given verdicts and records offers.
---- @param verdicts table Booleans returned by successive `show` calls; the last repeats.
+--- A preview owner that draws each request with the given verdicts and records offers.
+--- The draw runs at once, as the throttle window closing would run it.
+--- @param verdicts table Booleans of successive draws; the last repeats.
 --- @return table preview
---- @return table offers One `{ rows = {...}, shown = boolean }` per `show` call.
+--- @return table offers One `{ rows = {...}, shown = boolean }` per request.
 local function recording_preview(verdicts)
 	local offers = {}
 	local preview = {
 		is_visible = function() return false end, is_showing = function() return false end,
+		is_offered = function() return false end,
 		hide = function() end,
-		show = function(candidates)
+		request = function(candidates, _kind, on_drawn)
 			local rows = {}
 			for index, candidate in ipairs(candidates) do rows[index] = candidate end
 			local shown = verdicts[math.min(#offers + 1, #verdicts)]
 			offers[#offers + 1] = { rows = rows, shown = shown }
+			if shown and on_drawn then on_drawn(candidates) end
 			return shown
 		end,
 	}

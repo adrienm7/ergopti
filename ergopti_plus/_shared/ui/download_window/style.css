@@ -336,12 +336,17 @@ button {
 /* ================================== */
 /* ================================== */
 
+/* Rendered while empty, so its first text is announced: a status shown
+   together with that text is not (NVDA, Orca). Empty, it takes no room. */
 #done-msg {
-	display: none;
 	font-size: 13px;
 	font-weight: 600;
 	margin-inline-start: 12px;
 	margin-top: 0;
+}
+
+#done-msg:empty {
+	margin: 0;
 }
 
 #done-msg.ok {

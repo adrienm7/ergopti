@@ -34,7 +34,7 @@
 		{
 			"id": "CONF-LINUX-SETSID-RELAY",
 			"driver": "linux",
-			"subject": "modules/updater/restarter.lua — the detached relay that restarts the daemon",
+			"subject": "updater/engine/restarter.lua — the detached relay that restarts the daemon",
 			"status": "environment",
 			"reason": "The live test detaches the relay with setsid(1), which Git for Windows does not ship, and waits on a real process through kill -0 and /proc/<pid>/stat. Only a Windows host defers it; the relay command itself is tested everywhere. On Linux, CI included, a missing setsid fails the test.",
 			"tracked": "none"
@@ -50,7 +50,7 @@
 		{
 			"id": "CONF-LINUX-PROC-SELF",
 			"driver": "linux",
-			"subject": "modules/updater/restarter.lua — own_pid() read from /proc/self/stat",
+			"subject": "updater/engine/restarter.lua — own_pid() read from /proc/self/stat",
 			"status": "environment",
 			"reason": "The daemon reads its own process id from the kernel's /proc/self/stat, which a Windows process does not have. Only a Windows host defers the kernel read; the parsing of a stat line is tested everywhere. On Linux, CI included, an unreadable /proc/self/stat fails the test.",
 			"tracked": "none"

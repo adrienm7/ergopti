@@ -358,9 +358,9 @@ helpers.describe("menu drift gate (macOS): the tray root is the manifest's top l
 	end)
 
 	helpers.it("the Ergopti Studio row opens the layout editor window (ergopti-studio-menu-row)", function()
-		local saved = package.loaded["ui.layout_manager"]
+		local saved = package.loaded["layouts.ui.layout_manager"]
 		local opened = 0
-		package.loaded["ui.layout_manager"] = {
+		package.loaded["layouts.ui.layout_manager"] = {
 			editor_menu_command = function() return function() opened = opened + 1 end end,
 		}
 		local ok, err = pcall(function()
@@ -377,7 +377,7 @@ helpers.describe("menu drift gate (macOS): the tray root is the manifest's top l
 			helpers.assert_eq(opened, 0, "drawing the tray opens no window")
 			studio.fn()
 		end)
-		package.loaded["ui.layout_manager"] = saved
+		package.loaded["layouts.ui.layout_manager"] = saved
 		helpers.assert_true(ok, tostring(err))
 		helpers.assert_eq(opened, 1, "a click runs the layout editor window's menu command")
 	end)

@@ -12,7 +12,7 @@
 
 local h = require("tests.helpers")
 
-local MODULES = { "core.ui.adapters.system_accessibility", "adapters.wpm_surface",
+local MODULES = { "core.ui.adapters.system_accessibility", "metrics.adapters.wpm_surface",
 	"core.ui.adapters.spotlight_overlay", "core.i18n.engine.i18n" }
 local restore_loaded = h.keep_loaded(MODULES)
 
@@ -60,8 +60,8 @@ h.describe("the WPM widget for AT-SPI (a11y-linux-drawn)", function()
 	--- @return table surface, table accessible
 	local function load_surface(reader)
 		stub_settings(reader)
-		package.loaded["adapters.wpm_surface"] = nil
-		local surface = require("adapters.wpm_surface")
+		package.loaded["metrics.adapters.wpm_surface"] = nil
+		local surface = require("metrics.adapters.wpm_surface")
 		local window, accessible = window_double()
 		surface._set_binding_for_test({
 			Gtk = { Window = function() return window end },

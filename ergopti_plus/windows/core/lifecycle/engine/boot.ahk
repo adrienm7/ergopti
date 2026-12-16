@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Boot Initialization
 ; DESCRIPTION:
-; The script-management boot block extracted verbatim from ErgoptiPlus.ahk: the
+; The script-management boot block extracted verbatim from Ergoptia.ahk: the
 ; top-level global initialisation plus the early config/timings/hotstrings
 ; loading, the tray-icon setup and the config-directory bootstrap. It is pulled
 ; in by a single #Include at the exact point it used to occupy, so the
@@ -13,7 +13,7 @@
 ; 1. In-place include: AHK runs top-level statements in #Include order, so
 ;    relocating this block to its own file and #Include-ing it at the original
 ;    line preserves boot order exactly (same technique as settings/engine/preferences/feature_state.ahk).
-; 2. Thin entry: keeps ErgoptiPlus.ahk focused on the #Include manifest and the
+; 2. Thin entry: keeps Ergoptia.ahk focused on the #Include manifest and the
 ;    high-level boot orchestration rather than the line-by-line init detail.
 ; 3. No directives/hotkeys: this block is pure top-level initialisation, so it
 ;    carries no #HotIf / #InputLevel scope that a move could perturb.

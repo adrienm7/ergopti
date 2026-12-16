@@ -14,7 +14,7 @@
 ;    that master clears the keys Map so ``TapHoldIsConfigured`` returns false
 ;    for every physical key.
 ; 3. A registry layout the driver emulates (``Features["layout"]["emulated_layout"]``,
-;    modules/keymap/keylayout/) replaces the Ergopti emulation, so the features
+;    layouts/engine/keylayout/) replaces the Ergopti emulation, so the features
 ;    the manifest declares with superseded_reason_key are turned off the same
 ;    way: here, on every path that rebuilds Features, and never in the saved
 ;    configuration. The menu greys their rows with that reason.
@@ -98,6 +98,11 @@ _MG_DisableFeatureNode(Node, Prefix) {
 			Node[Key] := "ergopti"
 		else if (Entry is Map) && Entry.Get("type", "") == "boolean"
 			Node[Key] := false
+		; A shortcut whose switch is its value (an accented key's picked letter,
+		; maintainer decision of 2026-12-14) is off at its unset default.
+		else if (Entry is Map) && SubStr(Path, 1, 10) == "shortcuts." && Entry.Get("family", "") == "feature"
+				&& Entry.Get("type", "") == "string"
+			Node[Key] := Entry["default"]
 		else if Prefix == "shortcuts.personal" && (Value is Integer) && (Value == 0 || Value == 1)
 			Node[Key] := false
 	}
@@ -137,7 +142,7 @@ ApplyMasterGatesToFeatures(FeaturesTarget, TapHoldTarget, CategoryGateFn, LogDeb
 		_MG_GateLayersOnSelection(FeaturesTarget)
 
 		; Shortcuts master. The key combinations are not among its switches: their
-		; slots hold actions, read from config.toml by infra/key_combinations.ahk,
+		; slots hold actions, read from config.toml by keyboard/engine/keys/combinations.ahk,
 		; and only their own gate (KeyCombinations) governs them, as on macOS.
 		if !CategoryGateFn.Call("Shortcuts") and FeaturesTarget.Has("shortcuts") {
 				_MG_DisableFeatureNode(FeaturesTarget["shortcuts"], "shortcuts")

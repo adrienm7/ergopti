@@ -132,11 +132,11 @@ local function with_sources(callback)
 	end
 	local outcome = table.pack(pcall(function()
 		directory(root)
-		for _, name in ipairs({ "adapters", "infra", "modules", "platform", "ui", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings" }) do
+		for _, name in ipairs({ "platform", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater" }) do
 			directory(root .. "/" .. name)
 			write(root .. "/" .. name .. "/healthy.lua", "local safe = true\n")
 		end
-		local forbidden = root .. "/adapters/forbidden.lua"
+		local forbidden = root .. "/platform/forbidden.lua"
 		write(forbidden, [[hs.execute(string.format("find %q", path))]])
 		callback(root .. "/", forbidden)
 	end))

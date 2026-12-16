@@ -48,6 +48,8 @@ global _MM_DEBUG_MENU_CACHE       := false
 ; filters (no localised text, no runtime state) and the manifest ships inside
 ; the driver bundle, so it cannot change while the process runs.
 global _MM_MANIFEST_ROOT_CACHE := false
+; Modification time of the file the cached root was decoded from.
+global _MM_MANIFEST_STAMP := ""
 
 
 
@@ -96,7 +98,7 @@ _MM_ResolveIdArray(IdsArr, CategoryKeysMap, GroupName, Fallback) {
 ; fallback. A failure is deliberately not cached: a transient I/O error must not
 ; pin the fallback lists for the rest of the session.
 _MM_GetManifestRoot() {
-	global _SharedDir, _MM_MANIFEST_ROOT_CACHE
+	global _SharedDir, _MM_MANIFEST_ROOT_CACHE, _MM_MANIFEST_STAMP
 
 	if (_MM_MANIFEST_ROOT_CACHE != false)
 		return _MM_MANIFEST_ROOT_CACHE
@@ -122,8 +124,17 @@ _MM_GetManifestRoot() {
 	}
 
 	_MM_MANIFEST_ROOT_CACHE := Root
+	_MM_MANIFEST_STAMP := FileGetTime(FilePath, "M")
 	JsonKnownRoot(FileContent, Root)
 	return Root
+}
+
+; The modification time (YYYYMMDDHH24MISS) of the manifest the cached root was
+; decoded from, "" when it cannot be read: a record of the menus built from it
+; is stale once the file changes.
+MenuManifest_SourceStamp() {
+	global _MM_MANIFEST_STAMP
+	return (_MM_GetManifestRoot() is Map) ? _MM_MANIFEST_STAMP : ""
 }
 
 ; Invalidates all manifest-driven caches.

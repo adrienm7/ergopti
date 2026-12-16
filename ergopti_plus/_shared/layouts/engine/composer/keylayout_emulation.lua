@@ -4,7 +4,7 @@
 --- MODULE: Keylayout Emulation (Shared)
 --- DESCRIPTION:
 --- Types a .keylayout on top of whatever system layout is installed: the Lua
---- twin of the Windows emulation (windows/modules/keymap/keylayout/
+--- twin of the Windows emulation (windows/layouts/engine/keylayout/
 --- keylayout_emulation.ahk and keylayout_parser.ahk). A driver hands it each
 --- physical key press, named by its KeyboardEvent.code, with the modifiers
 --- held; it answers what to do with the press: leave it to the OS, type a text
@@ -29,12 +29,12 @@
 ---    keys.
 --- 4. Fail fast: an unknown convention, a key code the layout's sets cannot
 ---    reach or an undefined action raise at compile time, never on a key.
---- 5. The accented-letter shortcuts of Ergopti's own layouts: a chord on the key
----    that types è, ê, é or à sends the letter chosen for it ([shortcuts]), or
----    the accented letter itself when that shortcut is off, as the Windows
----    built-in Ergopti base does (ErgoptiBaseMapping); the driver passes the
----    choices only for a layout of the Ergopti family, whose Command level holds
----    their default letters. Any other layout keeps its own Command level.
+--- 5. The accented-letter shortcuts: a chord on the key that types è, ê, é, à
+---    or ★ sends the letter the user picked for it ([shortcuts]) on any layout;
+---    with none picked, a layout of the Ergopti family sends the letter it
+---    defines (_shared/layouts/data/ergopti_shortcut_letters.json), as the
+---    Windows built-in Ergopti base does (ErgoptiBaseMapping), and any other
+---    layout keeps its own Command level.
 --- ==============================================================================
 
 local RowsPolicy = require("layouts.engine.layout.rows_policy")
@@ -443,22 +443,28 @@ function M.new_session(model, rows)
 	return { model = model, rows = rows, state = M.NEUTRAL, config = nil }
 end
 
---- The chord character of each accented letter from the resolved [shortcuts]
---- choices: the chosen letter, or false while that shortcut is off.
---- @param choices table id -> { enabled = boolean, letter = string }.
---- @param letters table id -> the accented letter (è, ê, é, à).
---- @return table accented letter -> chosen letter or false.
-function M.accented_choices(choices, letters)
+--- The chord character of each accented letter: the letter the user picked
+--- ([shortcuts]), else the layout's own letter for it. A key with neither is
+--- absent and keeps the layout's Command level.
+--- @param choices table id -> { letter = string|nil } (nil: unset).
+--- @param letters table id -> the accented letter (è, ê, é, à, ★).
+--- @param layout_letters table|nil id -> the letter the layout defines, for a
+---   layout of the Ergopti family.
+--- @return table accented letter -> chord letter.
+function M.accented_choices(choices, letters, layout_letters)
 	if type(choices) ~= "table" or type(letters) ~= "table" then
 		error("The accented shortcuts need the choices and their letters.")
+	end
+	if layout_letters ~= nil and type(layout_letters) ~= "table" then
+		error("The layout's accented shortcut letters are a table.")
 	end
 	local accented = {}
 	for id, letter in pairs(letters) do
 		local choice = choices[id]
-		if type(choice) ~= "table" or type(choice.enabled) ~= "boolean" or type(choice.letter) ~= "string" then
+		if type(choice) ~= "table" or (choice.letter ~= nil and type(choice.letter) ~= "string") then
 			error("The accented shortcut " .. tostring(id) .. " has no resolved choice.")
 		end
-		accented[letter] = choice.enabled and choice.letter or false
+		accented[letter] = choice.letter or (layout_letters and layout_letters[id]) or nil
 	end
 	return accented
 end
@@ -469,7 +475,7 @@ end
 --- @param settings table { base, alt_gr, layout = the [layout] table holding the
 ---   emulate_<row> switches, number_row = direct_access_digits,
 ---   edges = number_row_reorder_edges,
----   accented = M.accented_choices for a layout of the Ergopti family, else nil }
+---   accented = M.accented_choices, nil when no driver passes the shortcuts }
 --- @return table effective { [false] = {mode, reason}, [true] = {mode, reason} }
 function M.configure(session, settings)
 	if type(settings) ~= "table" or type(settings.base) ~= "boolean" or type(settings.alt_gr) ~= "boolean" then
@@ -556,9 +562,8 @@ function M.chord_char(session, code, ctrl, alt, win)
 		-- The key that types the accented letter unshifted carries its shortcut.
 		local model = session.model
 		local base = M.resolve(model, model.levels[combo_key(false, false, false)], model.mac_codes[code])
-		-- Not `and ... or nil`: a shortcut switched off is false and must survive.
 		if base.kind == "text" and config.accented[base.text] ~= nil then
-			return config.accented[base.text] or base.text, true
+			return config.accented[base.text], true
 		end
 	end
 	local char = M.shortcut_char(session.model, code, ctrl and "ctrl" or (alt and "alt" or "win"))

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Configuration Backup Binding (Shared)
 --- DESCRIPTION:
---- The assembly both drivers' modules/updater/config_backup.lua used to repeat:
+--- The assembly both drivers' updater/engine/config_backup.lua used to repeat:
 --- read the `config_backup` rules from the shared updater defaults, refuse with
 --- one logged line when they are unusable, resolve the roots, honour the test
 --- seam, and hand the pieces to the shared owner (updater/engine/config_backup_core.lua).

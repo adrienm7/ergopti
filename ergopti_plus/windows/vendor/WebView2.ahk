@@ -2239,6 +2239,6 @@ CoTaskMem_String(ptr) {
 	return s
 }
 ; Dependency #Include lines stripped — ComVar.ahk and Promise.ahk are
-; siblings in vendor/ and are loaded explicitly from ErgoptiPlus.ahk
+; siblings in vendor/ and are loaded explicitly from Ergoptia.ahk
 ; before this file. The original paths (..\ComVar.ahk) assumed thqby's
 ; WebView2/ subfolder layout which we flattened into vendor/.

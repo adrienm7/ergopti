@@ -24,7 +24,7 @@ helpers.describe("application notification captions", function()
 		local Paths = require("core.fs.engine.paths")
 		local fixture = assert(loadfile(Paths.shared("tests/fixtures/application_notification_titles.lua")))()
 		fixture.run(helpers.assert_eq, "macos", require("core.ui.engine.window_titles").compose, {
-			default = "ErgoptiPlus", named = "ErgoptiPlus — Bare label", decorated = "ErgoptiPlus — ⚠ Bare label",
+			default = "Ergoptia", named = "Ergoptia — Bare label", decorated = "Ergoptia — ⚠ Bare label",
 		})
 	end)
 end)

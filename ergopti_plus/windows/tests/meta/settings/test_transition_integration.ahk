@@ -28,7 +28,7 @@
 ; =========================================
 
 _CTIM_BootRecoversBeforeLocatorRead() {
-	Entry := _StripFullLineComments(_DriverFuncOrFileText("ErgoptiPlus.ahk"))
+	Entry := _StripFullLineComments(_DriverFuncOrFileText("Ergoptia.ahk"))
 	Assert(Entry != "", "the production entrypoint must be readable")
 	CoreInclude := InStr(Entry, "#Include settings/engine/migration/transition.ahk", true)
 	RuntimeInclude := InStr(Entry,

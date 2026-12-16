@@ -121,18 +121,18 @@ function H.collect_versions()
 	local runtime = SystemInfo.runtime_version()
 	return {
 		ergopti_version = read("the ErgoptiPlus version", function()
-			return require("modules.updater").current_version()
+			return require("updater.engine").current_version()
 		end),
 		commit          = commit .. " (" .. source .. ")",
 		channel         = read("the update channel", function()
-			return require("modules.updater").installed_channel()
+			return require("updater.engine").installed_channel()
 		end),
 		runtime         = runtime and ("Hammerspoon " .. runtime) or nil,
 		-- The version the package pins, and whether its CLI is installed: the fork
 		-- ships no version file to read
 		karabiner       = read("the Karabiner-Elements version", function()
 			local manifest = require("vendor.karabiner-elements.manifest")
-			local installed = require("core.fs.adapters.file_system").exists(require("platform.remap.ke_paths").CLI)
+			local installed = require("core.fs.adapters.file_system").exists(require("keyboard.adapters.karabiner.ke_paths").CLI)
 			return tostring(manifest.version) .. (installed and "" or " (not installed)")
 		end),
 	}
@@ -248,7 +248,7 @@ function H.collect_input()
 	local KeyState = require("platform.input.key_state")
 	local input = {
 		paused    = read("the pause state", function()
-			return require("modules.shortcuts.script_control").is_paused() == true
+			return require("shortcuts.engine.script_control").is_paused() == true
 		end),
 		shift     = KeyState.isDown("shift"),
 		ctrl      = KeyState.isDown("ctrl"),
@@ -264,7 +264,7 @@ function H.collect_input()
 	local phase = read("the remapping lease", function()
 		-- A boot that stopped before the lease init still collects diagnostics:
 		-- asking status() then logged an ERROR for an answer already known.
-		local LeaseController = require("platform.remap.lease_controller")
+		local LeaseController = require("keyboard.adapters.karabiner.lease_controller")
 		if LeaseController.is_initialized() ~= true then return "uninitialized" end
 		return (LeaseController.status())
 	end)
@@ -415,7 +415,7 @@ end
 -- them, one per step, after phase A.
 local PERMISSION_READERS = {
 	accessibility    = function()
-		return permission_state("accessibility", require("adapters.accessibility_permission").is_trusted())
+		return permission_state("accessibility", require("onboarding.adapters.accessibility_permission").is_trusted())
 	end,
 	screen_recording = function()
 		return permission_state("screen_recording", require("platform.system.screen_capture").permission_state())
@@ -425,7 +425,7 @@ local PERMISSION_READERS = {
 	input_monitoring = function() return "unknown" end,
 	-- A remap owner that never loaded is unknown
 	login_items      = function()
-		local remap = package.loaded["platform.remap"]
+		local remap = package.loaded["keyboard.engine"]
 		if type(remap) ~= "table" or type(remap.guardian_state) ~= "function" then return "unknown" end
 		return GUARDIAN_PERMISSION[remap.guardian_state()] or "unknown"
 	end,

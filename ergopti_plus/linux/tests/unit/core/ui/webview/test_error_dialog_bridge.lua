@@ -23,7 +23,7 @@ local helpers = require("tests.helpers")
 local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 
 local HOME = "/home/jdoe"
-local ERRORS_FILE = HOME .. "/.local/state/" .. FOLDER .. "/logs/ErgoptiPlus_errors_2026-09-24.log"
+local ERRORS_FILE = HOME .. "/.local/state/" .. FOLDER .. "/logs/Ergoptia_errors_2026-09-24.log"
 
 --- Loads the real bridge with controlled collaborators.
 --- @param controls table|nil { stored = boolean|nil, show = boolean|nil, newest = string|nil }
@@ -71,7 +71,8 @@ local function load_bridge(controls)
 			config = function()
 				return { redaction = context.redaction, templates = shared_document("diagnostics/data/issue_templates.json"), repository = shared_document("updater/data/defaults.json").github, schema = sharing_schema }
 			end,
-			build_snapshot = function()
+			build_snapshot = function(_, _, _, complete_local)
+				context.complete_local = complete_local
 				if context.on_snapshot then context.on_snapshot() end
 				return {
 					driver = "linux",
@@ -373,6 +374,11 @@ helpers.describe("error window bridge (linux): policy and deferral (error-dialog
 			run_deferred(context)
 			helpers.assert_eq(context.shown, 1, "the deferred callback opens the window")
 			helpers.assert_eq(context.shown_app, "error_dialog")
+			-- A report copied from the window said "configuration: pending";
+			-- the page's "ready" builds the snapshot behind the window.
+			helpers.assert_eq(context.complete_local, nil, "no snapshot is built before the page asks")
+			helpers.assert_true(bridge.on_message("ready", {}, page(context)), "the page receives its report")
+			helpers.assert_eq(context.complete_local, true, "the window's snapshot collects the configuration")
 		end)
 	end)
 
@@ -451,7 +457,7 @@ helpers.describe("error window bridge (linux): page and actions (error-dialog-li
 			helpers.assert_eq(init.type, "init")
 			helpers.assert_eq(init.kind, "error")
 			helpers.assert_eq(init.message, "Flush failed: ~/notes.txt", "the message is redacted")
-			helpers.assert_eq(init.log_path, "~/.local/state/" .. FOLDER .. "/logs/ErgoptiPlus_errors_2026-09-24.log")
+			helpers.assert_eq(init.log_path, "~/.local/state/" .. FOLDER .. "/logs/Ergoptia_errors_2026-09-24.log")
 			helpers.assert_true(init.text:find("# ErgoptiPlus diagnostics", 1, true) ~= nil, "the report is sent")
 			helpers.assert_true(init.text:find(HOME, 1, true) == nil, "the report is redacted")
 		end)

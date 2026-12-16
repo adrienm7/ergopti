@@ -9,12 +9,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ClipboardTargets = require("tests.support.adapters.synthetic_input.clipboard_targets")
+local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
 
 local function with_stage(body, options)
 	options = options or {}
 	local names = { "clipboard.adapters.clipboard", "core.process.adapters.shell_runner", "core.ui.engine.display_server", "core.logger.engine.shim",
-		"adapters.keyboard_layout" }
+		"layouts.adapters.keyboard_layout" }
 	local previous = {}
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end
 	local s = { value = options.saved or "original", commands = {}, writes = {}, waits = {}, rows = {}, reads = 0,
@@ -58,7 +58,7 @@ local function with_stage(body, options)
 	package.loaded["core.ui.engine.display_server"] = { is_wayland = function() return false end,
 		is_x11 = function() return true end, kind = function() return "x11" end }
 	package.loaded["core.logger.engine.shim"] = helpers.make_logger_stub()
-	package.loaded["adapters.keyboard_layout"] = { shortcut_keycode = function()
+	package.loaded["layouts.adapters.keyboard_layout"] = { shortcut_keycode = function()
 		s.lookups = s.lookups + 1; error("prepared paste must use the captured key")
 	end }
 	local ok, detail = xpcall(function()

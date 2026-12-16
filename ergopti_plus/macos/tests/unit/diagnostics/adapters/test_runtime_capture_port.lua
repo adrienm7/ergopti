@@ -47,7 +47,7 @@ end
 local function load_port(tweak)
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	package.loaded["diagnostics.adapters.runtime_capture_port"] = nil
-	package.loaded["adapters.installed_physical_source"] = nil
+	package.loaded["layouts.adapters.installed_physical_source"] = nil
 	local world = { prepared = {}, started = {}, stops = {}, shutdowns = 0, state = "prepared", retired = false,
 		available = true, start_result = true, prepare_refused = false, closed_value = true,
 		acquire_results = {}, acquisitions = 0, timers = {}, timer_commits = true }
@@ -72,7 +72,7 @@ local function load_port(tweak)
 			world.acquisitions = world.acquisitions + 1
 			local result = table.remove(world.acquire_results, 1)
 			if result == nil or result == true then return true end
-			if type(result) == "table" then return false, result[1], result[2] end
+			if type(result) == "table" then return false, result[1], result[2], result[3] end
 			return false, result, result == "the capture of an earlier reload of this process is still ending"
 		end,
 		shutdown = function() world.shutdowns = world.shutdowns + 1 end,
@@ -373,6 +373,23 @@ helpers.describe("runtime capture port: native owner acquisition", function()
 		later.fire()
 		helpers.assert_eq(seen, { identity })
 		helpers.assert_eq(#later.timers, 0)
+	end)
+
+	-- Field report 2026-12-14 (v1.1.5 over a runtime an earlier build installed): the
+	-- identity refusal was a bare failure, so the owner never offered the reinstall.
+	helpers.it("names the native identity refusal so the owner offers the reinstall", function()
+		local identity = "the signed app, its installed runtime or this running process failed the identity proof"
+		local port, world = load_port(function(w) w.acquire_results = { { identity, false, "identity" } } end)
+		local accepted, refusal = port.start(PIN)
+		helpers.assert_eq(accepted, false)
+		helpers.assert_eq(refusal, "capture_identity_refused")
+		helpers.assert_eq(require("keyboard.adapters.runtime.owner").USER_BLOCKS[refusal], true)
+		helpers.assert_eq(#world.timers, 0)
+		helpers.assert_eq(#world.prepared, 0)
+		local other = load_port(function(w) w.acquire_results = { { "held", false, "held" } } end)
+		local other_accepted, other_refusal = other.start(PIN)
+		helpers.assert_eq(other_accepted, false)
+		helpers.assert_nil(other_refusal, "only the identity refusal offers the reinstall")
 	end)
 
 	helpers.it("refuses the start when the retry cannot be scheduled", function()

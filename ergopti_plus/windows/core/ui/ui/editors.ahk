@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Small modal GUI editors for user-configurable values: the magic key, the
 ; repeat-key toggle and the ChatGPT link, plus the entry point of the WebView
-; personal-information editor. Extracted verbatim from ErgoptiPlus.ahk (the
+; personal-information editor. Extracted verbatim from Ergoptia.ahk (the
 ; entry-point decomposition) and #Include'd at the original position so boot
 ; order is unchanged. Functions are hoisted, so their menu/hotkey call sites
 ; elsewhere are unaffected.

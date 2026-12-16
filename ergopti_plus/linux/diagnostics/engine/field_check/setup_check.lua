@@ -31,7 +31,7 @@ M.UINPUT_PATH = "/dev/uinput"
 M.INPUT_DIR = "/dev/input"
 
 -- The systemd user unit the installer enables
-M.UNIT = require("modules.updater.restarter").UNIT
+M.UNIT = require("updater.engine.restarter").UNIT
 
 -- The polkit agents of the common desktops, as pgrep -f reads them
 M.POLKIT_PATTERN = "polkit.*agent|polkit-gnome|polkit-kde|lxpolkit|mate-polkit"

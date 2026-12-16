@@ -11,8 +11,8 @@
 ; driver's mutable cross-module state. The cut-over never happened: every
 ; consumer kept reading and writing the plain top-level globals
 ; (NumberOfRepetitions, LastSentCharacterKeyTime, ...) declared in
-; ErgoptiPlus.ahk, with the write/prune logic living in nav_layer_helpers.ahk
-; and modules/keymap/layout.ahk. The Map was therefore a parallel UNUSED copy of the
+; Ergoptia.ahk, with the write/prune logic living in nav_layer_helpers.ahk
+; and layouts/engine/layout.ahk. The Map was therefore a parallel UNUSED copy of the
 ; live state - a single-source-of-truth trap: wiring one caller to the Map
 ; while another stays on the global yields two diverging counters with no
 ; compile error.
@@ -63,7 +63,7 @@ _AOPS_NoDeadAccessors() {
 	Assert(InStr(Src, "AppState_GetNumberOfRepetitions(") == 0,
 		"AppState_GetNumberOfRepetitions must be removed - the live counter lives in NumberOfRepetitions via nav_layer_helpers.ahk (appstate-orphaned-parallel-state)")
 	Assert(InStr(Src, "AppState_TouchLastSentKey(") == 0,
-		"AppState_TouchLastSentKey must be removed - last_sent_key_time is owned by modules/keymap/layout.ahk (appstate-orphaned-parallel-state)")
+		"AppState_TouchLastSentKey must be removed - last_sent_key_time is owned by layouts/engine/layout.ahk (appstate-orphaned-parallel-state)")
 	Assert(InStr(Src, "AppState_Reset(") == 0,
 		"AppState_Reset must be removed - there is no parallel Map left to reset (appstate-orphaned-parallel-state)")
 }
@@ -74,28 +74,28 @@ Test("app_state: dead AppState_* accessors are removed (appstate-orphaned-parall
 _AOPS_ThresholdsSingleSource() {
 	StateSrc := _AOPS_ReadSource("app_state.ahk")
 	Assert(InStr(StateSrc, "global LAST_SENT_KEY_TIME_PRUNE_AT :=") == 0,
-		"LAST_SENT_KEY_TIME_PRUNE_AT must be declared once in ErgoptiPlus.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
+		"LAST_SENT_KEY_TIME_PRUNE_AT must be declared once in Ergoptia.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
 	Assert(InStr(StateSrc, "global LAST_SENT_KEY_TIME_MAX_AGE_MS :=") == 0,
-		"LAST_SENT_KEY_TIME_MAX_AGE_MS must be declared once in ErgoptiPlus.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
+		"LAST_SENT_KEY_TIME_MAX_AGE_MS must be declared once in Ergoptia.ahk, not duplicated in app_state.ahk (appstate-orphaned-parallel-state)")
 
 	EntrySrc := _DriverSourceConcat()
 	Assert(InStr(EntrySrc, "global LAST_SENT_KEY_TIME_PRUNE_AT :=") > 0,
-		"ErgoptiPlus.ahk must remain the single source for LAST_SENT_KEY_TIME_PRUNE_AT (appstate-orphaned-parallel-state)")
+		"Ergoptia.ahk must remain the single source for LAST_SENT_KEY_TIME_PRUNE_AT (appstate-orphaned-parallel-state)")
 }
-Test("app_state: prune thresholds have a single source in ErgoptiPlus.ahk (appstate-orphaned-parallel-state)", _AOPS_ThresholdsSingleSource)
+Test("app_state: prune thresholds have a single source in Ergoptia.ahk (appstate-orphaned-parallel-state)", _AOPS_ThresholdsSingleSource)
 
-; RemappedList is the canonical global for remap tracking (declared in ErgoptiPlus.ahk).
+; RemappedList is the canonical global for remap tracking (declared in Ergoptia.ahk).
 ; layout.ahk and shortcuts/utils.ahk previously referenced the removed AppState Map via
 ; AppState["remapped_list"], which caused an UnsetError crash on boot (AppState is unset).
 _AOPS_NoRemappedListViaAppState() {
-	LayoutSrc   := _AOPS_ReadSource("layout.ahk")
+	LayoutSrc   := _DriverSymbolFileSource("DeadKey")
 	; utils.ahk is a base name the structure plan gives other files too: the
 	; shortcuts helpers are read by a function only they define.
 	ShortcutSrc := _DriverResolveConstants(FileRead(_DriverProductionFileForSymbol("AddShortcut"), "UTF-8"))
 	; Search for the string key used in the removed AppState Map
 	Assert(InStr(LayoutSrc, "remapped_list") == 0,
-		"modules/keymap/layout.ahk must not access AppState[remapped_list] - use RemappedList directly (appstate-orphaned-parallel-state)")
+		"layouts/engine/layout.ahk must not access AppState[remapped_list] - use RemappedList directly (appstate-orphaned-parallel-state)")
 	Assert(InStr(ShortcutSrc, "remapped_list") == 0,
-		"modules/shortcuts/utils.ahk must not access AppState[remapped_list] - use RemappedList directly (appstate-orphaned-parallel-state)")
+		"shortcuts/engine/utils.ahk must not access AppState[remapped_list] - use RemappedList directly (appstate-orphaned-parallel-state)")
 }
 Test("app_state: remapped_list accessed via RemappedList, not AppState (appstate-orphaned-parallel-state)", _AOPS_NoRemappedListViaAppState)

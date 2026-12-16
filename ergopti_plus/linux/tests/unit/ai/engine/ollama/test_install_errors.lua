@@ -14,7 +14,7 @@ local Json = require("core.text.engine.json")
 local InstallErrors = require("ai.engine.ollama.install_errors")
 local Messages = require("ai.engine.ollama.install_error_messages")
 local Files = require("ai.engine.ollama.install_files")
-local retained_fixture = require("tests.support.ollama_retained_fixture")
+local retained_fixture = require("tests.support.ai.ollama_retained_fixture")
 
 local function corpus()
 	local path = assert(require("core.fs.engine.paths").shared("tests/corpus/llm/ollama_install_error_vectors.json"))

@@ -15,7 +15,7 @@
 
 local helpers   = require("tests.helpers")
 local TomlCodec = require("core.text.engine.toml_codec")
-local load_fixture_preferences = require("tests.support.infra.preferences.preferences_keeps_unowned_sections_fixture").load_preferences
+local load_fixture_preferences = require("tests.support.settings.preferences_keeps_unowned_sections_fixture").load_preferences
 
 local PATH = "/virtual/app_keyed_maps/config.toml"
 

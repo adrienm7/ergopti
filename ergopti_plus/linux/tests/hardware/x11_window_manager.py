@@ -7,7 +7,7 @@ A harness that starts openbox and maps its window at once races the window
 manager's own start: the window can be mapped before openbox announces EWMH
 support, and ``xdotool windowactivate`` then aborts with « Your windowmanager
 claims not to support _NET_ACTIVE_WINDOW » (desktop-webview job 133797159970,
-run_secure_focus_watch.py). A fixed sleep only moves the race. These waits read
+core/run_secure_focus_watch.py). A fixed sleep only moves the race. These waits read
 the facts the window manager publishes itself:
 
 1. Ready: the root window's ``_NET_SUPPORTING_WM_CHECK`` names a child window

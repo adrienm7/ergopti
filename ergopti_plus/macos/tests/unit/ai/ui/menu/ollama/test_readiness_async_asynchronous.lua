@@ -10,8 +10,8 @@
 -- =============================================================================
 
 local helpers = require("tests.helpers")
-package.loaded["tests.support.ui.menu.menu_llm.ollama.ollama_readiness_async_fixture"] = nil
-local Fixture = require("tests.support.ui.menu.menu_llm.ollama.ollama_readiness_async_fixture")
+package.loaded["tests.support.ai.ui.ollama_readiness_async_fixture"] = nil
+local Fixture = require("tests.support.ai.ui.ollama_readiness_async_fixture")
 local MODULES = Fixture.MODULES
 local accept_model_download = Fixture.accept_model_download
 local foreground_fixture = Fixture.foreground_fixture
@@ -385,7 +385,7 @@ helpers.describe("HS-025 Ollama readiness is asynchronous and generation-owned",
 			package.loaded["ai.engine.ollama.server_command"] = {
 				build = function() return "exec /opt/homebrew/bin/ollama serve" end,
 			}
-			package.loaded["ui.download_window"] = {
+			package.loaded["updater.ui.download_window"] = {
 				show = function() return true end,
 				update = function() return true end,
 				complete = function() return true end,

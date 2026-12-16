@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Magic-Key Probe Dead-Key Safety Guard
 ; DESCRIPTION:
-; Static source guard for the ToUnicodeEx wFlags=0x4 fix in ErgoptiPlus.ahk.
+; Static source guard for the ToUnicodeEx wFlags=0x4 fix in Ergoptia.ahk.
 ;
 ; ROOT CAUSE ENCODED:
 ; The layout probe calls ToUnicodeEx in a loop over all scancodes to find the
@@ -55,12 +55,12 @@ _MKPDS_StripLineComments(Src) {
 
 _MKPDS_AssertWFlags() {
 	Src := _MKPDS_StripLineComments(_DriverSourceConcat())
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	; The DllCall must pass 0x4 as the wFlags argument to ToUnicodeEx so that
 	; the layout probe cannot corrupt pending dead-key state in the Win32 IME.
 	Assert(InStr(Src, "ToUnicodeEx") > 0,
-		"ErgoptiPlus.ahk must contain a ToUnicodeEx DllCall in the layout probe")
+		"Ergoptia.ahk must contain a ToUnicodeEx DllCall in the layout probe")
 	Assert(RegExMatch(Src, "i)ToUnicodeEx[\s\S]{0,400}UInt[^,]*,\s*0x4") > 0,
 		"ToUnicodeEx DllCall must pass wFlags=0x4 to prevent dead-key state corruption")
 }

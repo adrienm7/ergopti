@@ -35,7 +35,7 @@ local LOG = "menu.ui.builder.builder"
 -- Single source of the driver version and of the build identity. Every other
 -- import lives in the part module that reads it: the root holds only what the
 -- header, the facade checks and the tray assembly below read.
-local Version = require("infra.version")
+local Version = require("updater.engine.version")
 
 
 -- The shared manifest menu renderer, bound for this driver (infra/manifest_menu).
@@ -200,7 +200,7 @@ local function _row_is_for_linux(row)
 	return false
 end
 
-local _build_layouts = require("ui.menu.menu_layouts").build
+local _build_layouts = require("layouts.ui.menu.layouts").build
 
 local _build_ergopti_studio = require("menu.ui.ergopti_studio").build
 
@@ -210,11 +210,11 @@ local _build_llm = require("ai.ui.menu.llm").build
 
 local _build_agent = require("ai.ui.menu.agent").build
 
-local _build_metrics = require("ui.menu.menu_metrics").build
+local _build_metrics = require("metrics.ui.menu.metrics").build
 
-local _build_shortcuts = require("ui.menu.menu_shortcuts").build
+local _build_shortcuts = require("shortcuts.ui.menu.shortcuts").build
 
-local _build_tap_holds = require("ui.menu.menu_tap_holds").build
+local _build_tap_holds = require("tap_hold.ui.menu_tap_holds").build
 
 local _build_gestures = require("gestures.ui.menu.gestures").build
 
@@ -223,8 +223,8 @@ local _build_configuration = require("settings.ui.menu.configuration").build
 local _build_language = require("settings.ui.menu.language").build
 local _build_apps = require("apps.ui.menu.apps").build
 
-local _about_update_rows = require("ui.menu.menu_about")._about_update_rows
-local _build_about = require("ui.menu.menu_about").build
+local _about_update_rows = require("updater.ui.menu_about")._about_update_rows
+local _build_about = require("updater.ui.menu_about").build
 
 -- Read by the tests of the About update rows.
 M._about_update_rows = _about_update_rows

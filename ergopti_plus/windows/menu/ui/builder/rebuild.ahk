@@ -11,7 +11,7 @@
 ; menu/*.ahk files is irrelevant.
 ; ==============================================================================
 
-#Include ../../../infra/phase_stats.ahk
+#Include ../../../metrics/engine/perf/phase_stats.ahk
 #Include ../../../core/logger/engine/perf_budget.ahk
 ; TrayMenuFont_Install re-orders the popup handlers after a rebuild.
 #Include ../../../tray/adapters/menu_font.ahk
@@ -544,11 +544,11 @@ _TrayRootOnSuspendEnter() {
 ; Re-run the hotstring registration in-process so a section toggle takes effect
 ; immediately, with no script Reload. Clears the HSE engine and its buffer, then
 ; re-runs RegisterAllHotstrings(): it re-evaluates every Features guard and
-; recomputes SpaceAroundSymbols. The Ê deadkey and "…" ellipsis are now HSE
+; recomputes SpaceAroundSymbols. The Ê deadkey and "…" ellipsis are HSE
 ; raw-callback hotstrings (no native Hotstring()), so they are cleared and
-; re-registered here like every other section; they stay reload-only in the
-; blocklist, so toggling one of them DIRECTLY still reloads (see
-; hotstring_live_toggle.ahk). Finally rebuilds the preview index and tray.
+; re-registered here like every other section, and UserHotstringsInit opens or
+; closes the programmable hotstrings from the published gate: every hotstring
+; switch applies here. Finally rebuilds the preview index and tray.
 global _HSLR_RequestedGeneration := 0
 global _HSLR_PublishedGeneration := 0
 global _HSLR_Active := false

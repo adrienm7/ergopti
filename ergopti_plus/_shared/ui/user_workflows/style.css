@@ -269,3 +269,63 @@ button:disabled {
 	background: var(--theme-accent-fill);
 	color: var(--theme-white);
 }
+
+/* ================================ */
+/* ================================ */
+/* ======= 5/ Narrow Window ======= */
+/* ================================ */
+/* ================================ */
+
+/* On a narrow window or at 400 % zoom (WCAG 1.4.10) the list sits above the
+   editor and the whole window scrolls, so no field or button lies past the
+   right edge; the fields drop the widths that only hold side by side. */
+@media (max-width: 640px) {
+	html,
+	body,
+	main {
+		height: auto;
+	}
+
+	main {
+		min-height: 100vh;
+	}
+
+	.layout {
+		flex-direction: column;
+	}
+
+	.list-pane {
+		flex: none;
+	}
+
+	.list-pane,
+	.editor-pane {
+		overflow-y: visible;
+	}
+
+	input[type='text'] {
+		min-width: 0;
+	}
+
+	.field label {
+		min-width: 0;
+	}
+
+	.step-tools,
+	.images li {
+		flex-wrap: wrap;
+	}
+
+	/* A fieldset is never narrower than its content by default: the nested
+	   steps of a condition or a loop would push the window sideways. */
+	.step-box,
+	.nested {
+		min-inline-size: 0;
+	}
+
+	select,
+	input,
+	textarea {
+		max-width: 100%;
+	}
+}

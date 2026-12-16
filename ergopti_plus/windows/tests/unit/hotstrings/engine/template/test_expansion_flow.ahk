@@ -9,7 +9,9 @@
 ; nothing, keeps the trigger, logs one warning, shows the translated notice and
 ; types back an end key the expansion held; a change of input cancels; the
 ; counters are committed only after the last operation succeeded. The matcher
-; hands a template spec to this run instead of typing its Replacement.
+; hands a template spec to this run instead of typing its Replacement. In a
+; browser the erase reads the field's inline completion first, as a plain
+; replacement does (inline_completion.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -50,6 +52,7 @@ _TEF_Ports(Log, Sources := 0) {
 		"commit", (Commits) => (Log.Push("commit:" . Commits.Length), true),
 		"reset", () => Log.Push("reset"),
 		"sink", Sink,
+		"inline", (Erase, Proceed) => false,
 		"paste_text", () => false,
 		"notice", (Text) => Log.Push("notice:" . Text),
 		"translate", (Key) => "[" . Key . "] %1",
@@ -187,3 +190,61 @@ _TEF_DispatchHandsTheSpecOver() {
 }
 Test("hotstring template expansion: the matcher schedules the run and types nothing itself (template-expansion)",
 	_TEF_DispatchHandsTheSpecOver)
+
+; The inline completion ports of a browser whose address bar selected Selected
+; characters; the answer arrives on the next call of Log.Answer.
+_TEF_InlinePorts(Log, Selected) {
+	return Map(
+		"ready", () => true,
+		"ask", (Host, OnAnswer) => (Log.Push("ask:" . Host["Exe"]), Log.Answer := () => OnAnswer.Call(Selected, "ok"), true),
+		"control_class", () => "Chrome_WidgetWin_1",
+		"run", (Fn) => Fn.Call())
+}
+
+_TEF_InlineCompletionErase() {
+	Log := _TEF_Log()
+	Host := Map("Exe", "chrome.exe", "Hwnd", 0, "Title", "")
+	Ports := _TEF_Ports(Log)
+	Ports["inline"] := (Erase, Proceed) => _HsTplInlineCompletion(Erase, Proceed, Host)
+	HSE_InlineCompletionConfigure(_TEF_InlinePorts(Log, 7))
+	try {
+		Expansion := _TEF_Start("salut {date:YYYY}", Log, Ports)
+		AssertEqual("capture|secure|ask:chrome.exe", _TEF_Join(Log),
+			"the selection is read before anything is erased")
+		Log.Answer.Call()
+		AssertEqual("capture|secure|ask:chrome.exe|reset|burst:{Backspace 5}salut 2026 |commit:0", _TEF_Join(Log),
+			"one more Backspace clears the address bar's completion, so nothing of the trigger is left")
+		AssertEqual("done", Expansion.Outcome, "the run succeeds")
+		Log := _TEF_Log()
+		Ports := _TEF_Ports(Log)
+		Ports["inline"] := (Erase, Proceed) => _HsTplInlineCompletion(Erase, Proceed, Host)
+		HSE_InlineCompletionConfigure(_TEF_InlinePorts(Log, 0))
+		_TEF_Start("{date:YYYY}", Log, Ports)
+		Log.Answer.Call()
+		AssertEqual("capture|secure|ask:chrome.exe|reset|burst:{Backspace 4}2026 |commit:0", _TEF_Join(Log),
+			"a field with nothing selected keeps the exact count")
+		Log := _TEF_Log()
+		Ports := _TEF_Ports(Log)
+		Ports["inline"] := (Erase, Proceed) => _HsTplInlineCompletion(Erase, Proceed,
+			Map("Exe", "notepad++.exe", "Hwnd", 0, "Title", ""))
+		HSE_InlineCompletionConfigure(_TEF_InlinePorts(Log, 7))
+		_TEF_Start("{date:YYYY}", Log, Ports)
+		AssertEqual("capture|secure|reset|burst:{Backspace 4}2026 |commit:0", _TEF_Join(Log),
+			"another application is not asked and types at once")
+		Log := _TEF_Log()
+		Ports := _TEF_Ports(Log)
+		Ports["inline"] := (Erase, Proceed) => _HsTplInlineCompletion(Erase, Proceed, Host)
+		HSE_InlineCompletionConfigure(_TEF_InlinePorts(Log, 7))
+		Expansion := _TEF_Start("{date:YYYY}", Log, Ports)
+		Log.Same := false
+		Log.Answer.Call()
+		AssertEqual("cancelled", Expansion.Outcome, "a key typed while the selection is read cancels the run")
+		AssertFalse(InStr(_TEF_Join(Log), "burst") > 0, "and nothing is typed")
+	} finally {
+		HSE_InlineCompletionConfigure(0)
+	}
+	AssertTrue(HsTplDefaultPorts()["inline"] == _HsTplInlineCompletion,
+		"the driver's template run reads the inline completion")
+}
+Test("hotstring template expansion: a browser's inline completion is cleared before the erase (inline-completion-erase)",
+	_TEF_InlineCompletionErase)

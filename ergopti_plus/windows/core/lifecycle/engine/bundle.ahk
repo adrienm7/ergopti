@@ -24,7 +24,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Out-of-band install dir: extracting to LocalAppData (not next to the
-;    .exe) means a downloaded ErgoptiPlus.exe sitting in ~/Downloads or any
+;    .exe) means a downloaded Ergoptia.exe sitting in ~/Downloads or any
 ;    other folder does not pollute its host directory with ``static/`` and
 ;    ``vendor/`` siblings. Users keep their download folder clean.
 ; 2. Single ``bundle/`` directory: one extraction location regardless of
@@ -304,7 +304,8 @@ _Bundle_RetireWorkspace(Workspace, Committed := false) {
 }
 
 ; Whether a workspace owner is a running driver. Only a live process running
-; this executable (or the shipped driver image) keeps its workspace: a dead PID
+; this executable (or the shipped driver image, under its current name or the
+; ErgoptiPlus.exe name of releases up to 1.1.x) keeps its workspace: a dead PID
 ; or a reused PID now naming another program cannot finish its transaction.
 ; An owner whose image cannot be read is kept, since keeping a dead workspace
 ; costs one more boot while deleting a live one breaks its extraction.
@@ -319,7 +320,8 @@ _Bundle_WorkspaceOwnerAlive(Pid) {
 	try SelfImage := ProcessGetName(PLC_CurrentProcessIdStrict())
 	catch
 		SelfImage := ""
-	return OwnerImage = Identifiers.App.EXE or (SelfImage != "" and OwnerImage = SelfImage)
+	return OwnerImage = Identifiers.App.EXE or OwnerImage = LEGACY_EXE_NAME
+		or (SelfImage != "" and OwnerImage = SelfImage)
 }
 
 ; Removes the ``<BundleDir>.workspace-<pid>-<tick>`` siblings no running driver

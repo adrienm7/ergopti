@@ -3,14 +3,15 @@
 --- ==============================================================================
 --- MODULE: Linux Menu Language Submenu
 --- DESCRIPTION:
---- Builds the tray's language submenu: one checked row per shipped locale, the
---- active one ticked; a click switches the locale through infra/i18n, which
+--- Builds the tray's language submenu: one checked row per shipped locale, with
+--- its flag, the active one ticked; a click switches the locale through infra/i18n, which
 --- persists it.
 --- ==============================================================================
 
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local RowIcons = require("menu.engine.row_icons")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
@@ -46,6 +47,8 @@ local function _build_language(ctx)
 				-- convention inside a string twenty other languages also read.
 				label   = i18n.display_name(code) .. " (" .. code .. ")",
 				checked = code == active,
+				-- Its flag on the left, as the Windows and macOS selectors show it.
+				image   = RowIcons.flag(code),
 				action  = function()
 					local committed = i18n.set_locale(cap)
 					-- GTK toggles before dispatch; a refused write still needs the

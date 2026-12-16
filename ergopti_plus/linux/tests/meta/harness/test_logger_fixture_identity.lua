@@ -8,7 +8,7 @@ helpers.describe("instrumentation fixture logger ownership", function()
 	helpers.it("(logger-fixture-identity) restores aliases and instrumentation after an assertion fails", function()
 		local core, shim = package.loaded["core.logger.engine"], package.loaded["core.logger.engine.shim"]
 		local instrument = package.loaded["core.logger.engine.perf_counters"]
-		local ok, failure = pcall(require("tests.support.logger_fixture").with, { "core.logger.engine.perf_counters" }, function()
+		local ok, failure = pcall(require("tests.support.core.logger_fixture").with, { "core.logger.engine.perf_counters" }, function()
 			package.loaded["core.logger.engine"], package.loaded["core.logger.engine.shim"] = nil, nil
 			require("core.logger.engine.shim")
 			helpers.load_module("core.logger.engine.perf_counters")
@@ -23,11 +23,11 @@ helpers.describe("instrumentation fixture logger ownership", function()
 
 	for _, scenario in ipairs({
 		{ module = "tests.unit.core.logger.test_perf_counters", owned = { "core.logger.engine.perf_counters", "core.fs.engine.paths", "core.text.engine.toml_codec.reader" } },
-		{ module = "tests.unit.infra.test_phase_stats", owned = {
-			"infra.phase_stats", "core.process.adapters.shell_runner", "menu.ui.builder.timed_build", "core.text.engine.toml.reader", "core.logger.engine.boot_profiler",
+		{ module = "tests.unit.metrics.engine.perf.test_phase_stats", owned = {
+			"metrics.engine.perf.phase_stats", "core.process.adapters.shell_runner", "menu.ui.builder.timed_build", "core.text.engine.toml.reader", "core.logger.engine.boot_profiler",
 			"core.logger.engine.perf_counters", "core.text.engine.toml_codec.reader",
 		} },
-		{ module = "tests.unit.core.lifecycle.test_boot_profiler_summary", owned = { "core.logger.engine.boot_profiler", "infra.phase_stats" } },
+		{ module = "tests.unit.core.lifecycle.test_boot_profiler_summary", owned = { "core.logger.engine.boot_profiler", "metrics.engine.perf.phase_stats" } },
 	}) do
 		local module_name = scenario.module
 		for _, mode in ipairs({ "cold", "warm" }) do

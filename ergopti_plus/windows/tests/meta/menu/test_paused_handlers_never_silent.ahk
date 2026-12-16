@@ -85,7 +85,7 @@ _PHNS_Classified() {
 
 ; The configuration surfaces: the tray menus, the settings and the editors.
 _PHNS_Sources() {
-	return _DriverDirsConcat("menu", "ui/menu", "hotstrings/ui/menu", "gestures/ui/menu", "settings", "ai/ui", "hotstrings/ui/hotstrings_config_window", "ui/layout_manager", "ui/action_picker")
+	return _DriverDirsConcat("menu", "tap_hold/ui", "shortcuts/ui/menu", "metrics/ui/menu", "layouts/ui/menu", "hotstrings/ui/menu", "gestures/ui/menu", "settings", "ai/ui", "hotstrings/ui/hotstrings_config_window", "layouts/ui/layout_manager", "shortcuts/ui/action_picker")
 		. "`n" . _DriverFileSource("action_picker_webview.ahk")
 		. "`n" . _DriverFileSource("editors.ahk")
 }

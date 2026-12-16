@@ -16,7 +16,7 @@ local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local hs         = hs
 local Logger     = require("core.logger.engine.logger")
 local ParentSource = require("menu.engine.frames.parent_source")
-local PhaseStats = require("infra.phase_stats")
+local PhaseStats = require("metrics.engine.perf.phase_stats")
 local Paths      = require("core.fs.engine.paths")
 local LOG        = "builder"
 local i18n       = require("core.i18n.engine.i18n")
@@ -528,9 +528,10 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	-- The title's red dot (maintainer, 2026-11-25), read again live by the
 	-- watch: a typing event tap the watchdog cannot re-enable leaves every
 	-- switch on while nothing expands, which only the log said.
-	-- The same dot names hotstrings left without the password-field check: an
-	-- unreadable focused element that lasts (HotstringsStatus.conditions). The
-	-- watch compares the conditions, so a second one appearing repaints too.
+	-- Hotstrings left without the password-field check (an unreadable focused
+	-- element that lasts) still expand: they draw no dot, only their greyed row
+	-- (maintainer, 2026-12-14). The watch compares the conditions, not the dot,
+	-- so that row appearing or a second condition joining repaints too.
 	local function read_status()
 		local paused = ctx.paused == true
 		if type(ctx.is_paused) == "function" then paused = ctx.is_paused() == true end
@@ -755,7 +756,7 @@ function M.generate(ctx, menu_mods, actions)
 			local command = require("settings.engine.keys").COMMAND.ERGOPTI_STUDIO
 			local row = ManifestMenu.command_row("top_level", command, {
 				-- Required on click: the window module is not loaded to draw the tray.
-				[command] = function() return require("ui.layout_manager").editor_menu_command()() end,
+				[command] = function() return require("layouts.ui.layout_manager").editor_menu_command()() end,
 			})
 			return row and { row } or {}
 		end,

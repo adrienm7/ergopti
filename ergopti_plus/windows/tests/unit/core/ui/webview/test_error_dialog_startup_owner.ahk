@@ -65,7 +65,7 @@ _EDOT_Source(Root, LogOpeners := false) {
 		"_LoggerPrivacyConfig", "ErrorPolicy_Decide", "ManifestFindEntryByPath", "ConfigBindingIdentityTapPublication", "TapKeyBindingId",
 		"IsCategoryGated", "_CategoryEnabledKey", "ConfigMigrateBoot", "ConfigTransitionInspect",
 		"ConfigTransitionProductionPort", "PerfCount", "IniCacheGet", "Gui_Create", "t", "UpdateChannels_Ids", "UpdateSchedule_Timing", "Updater_CurrentVersion",
-		"CrashReport_Dir", "DiagSnapshot_ResolveCommit", "KS_IsDown", "HealthCheck_Config", "_HealthCheck_Paths",
+		"CrashReport_Dir", "DiagSnapshot_ResolveCommit", "KS_IsDown", "HealthCheck_Config", "_HealthCheck_Paths", "HealthCheck_CompleteConfiguration",
 		"ErrorReport_Compose", "IssueReport_Markdown", "Redact_Apply", "WebView_SharedEnvironment", "ErrorDialog_Init", "DayLog_CheckLimits"] {
 		OwnerRoot := Symbol == "ConfigBindingIdentityTapPublication" ? _SharedDir : _DriverDir
 		Owner := _DriverProductionFileForSymbol(Symbol, OwnerRoot)

@@ -13,10 +13,10 @@
 return {
 	app = {
 		name = "ErgoptiPlus",
-		ahk = "ErgoptiPlus.ahk",
-		exe = "ErgoptiPlus.exe",
+		ahk = "Ergoptia.ahk",
+		exe = "Ergoptia.exe",
 		bundle = "ErgoptiPlus.app",
-		display_name = "Ergopti+",
+		display_name = "Ergoptia",
 	},
 	bundle_ids = {
 		launcher = "com.ergoptiplus.app",
@@ -70,13 +70,14 @@ return {
 		borrower = "hotstring_template",
 	},
 	linux_launchers = {
-		package = "/usr/bin/ergopti",
-		flatpak = "/app/bin/ergopti",
+		package = "/usr/bin/ergoptia",
+		flatpak = "/app/bin/ergoptia",
 	},
 	linux_desktop = {
 		gnome_extension_uuid = "focus@ergopti.fr",
-		gnome_switch_path = "/org/ergopti/InputSource",
-		gnome_switch_interface = "org.ergopti.InputSource1",
+		secret_service_application = "ErgoptiPlus",
+		gnome_switch_path = "/fr/ergopti/InputSource",
+		gnome_switch_interface = "fr.ergopti.InputSource1",
 		gnome_extension_missing = "gnome_extension_missing",
 		compose_state_file = ".ergopti_plus_compose_input_method",
 		xkb_user_root_env = "ERGOPTI_XKB_USER_ROOT",

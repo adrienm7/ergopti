@@ -93,7 +93,7 @@ Test("text_sender: clipboard branch uses CB_RestoreAll instead of CB_Restore (te
 ; ===================================================
 
 _TSCA_SaveAllUsesClipboardAll() {
-	Src := _TSCA_ReadSource("clipboard.ahk")
+	Src := _DriverSymbolFileSource("CB_TryBeginPasteTransaction")
 	Body := _TSCA_FuncBodyStripped(Src, "CB_SaveAll() {")
 	Assert(Body != "", "CB_SaveAll must exist in clipboard/adapters/clipboard.ahk")
 	Assert(InStr(Body, "ClipboardAll()") > 0,
@@ -102,7 +102,7 @@ _TSCA_SaveAllUsesClipboardAll() {
 Test("clipboard: CB_SaveAll uses ClipboardAll() to capture all formats (textsend-clip-destroys-nontext)", _TSCA_SaveAllUsesClipboardAll)
 
 _TSCA_RestoreAllAssignsClipboard() {
-	Src := _TSCA_ReadSource("clipboard.ahk")
+	Src := _DriverSymbolFileSource("CB_TryBeginPasteTransaction")
 	Body := _TSCA_FuncBodyStripped(Src, "CB_RestoreAll(Saved) {")
 	Assert(Body != "", "CB_RestoreAll must exist in clipboard/adapters/clipboard.ahk")
 	Assert(InStr(Body, "A_Clipboard := Saved") > 0,

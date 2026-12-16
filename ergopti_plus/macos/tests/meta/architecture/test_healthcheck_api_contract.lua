@@ -36,17 +36,17 @@ local CONTRACT = {
 	{ mod = "diagnostics.adapters.boot_fatal",              constants = { "LAUNCHER_LOG_ENV" } },
 	{ mod = "platform.system.info",             fns = { "runtime_version", "arch", "os_version", "keyboard_layout",
 		"elevated" } },
-	{ mod = "modules.updater",                  fns = { "current_version", "installed_channel" } },
-	{ mod = "platform.remap.ke_paths",          constants = { "CLI" } },
+	{ mod = "updater.engine",                  fns = { "current_version", "installed_channel" } },
+	{ mod = "keyboard.adapters.karabiner.ke_paths",          constants = { "CLI" } },
 	{ mod = "core.fs.adapters.file_system",             fns = { "exists" } },
-	{ mod = "modules.shortcuts.script_control", fns = { "is_paused" } },
+	{ mod = "shortcuts.engine.script_control", fns = { "is_paused" } },
 	{ mod = "platform.input.key_state",               fns = { "isDown", "is_right_altgr_held", "capslock_on" } },
-	{ mod = "platform.remap.lease_controller",  fns = { "status" } },
+	{ mod = "keyboard.adapters.karabiner.lease_controller",  fns = { "status" } },
 	{ mod = "ai.engine",                      fns = { "get_runtime_llm_enabled", "get_backend", "get_current_model",
 		"get_active_profile" } },
 	{ mod = "ai.engine.api.ollama",           fns = { "get_base_url" } },
 	{ mod = "ai.engine.api.mlx",              fns = { "get_base_url" } },
-	{ mod = "adapters.accessibility_permission", fns = { "is_trusted" } },
+	{ mod = "onboarding.adapters.accessibility_permission", fns = { "is_trusted" } },
 	{ mod = "platform.system.screen_capture",          fns = { "permission_state" } },
 	{ mod = "core.network.adapters.http_client",             fns = { "new" } },
 	{ mod = "core.process.adapters.shell_runner",            fns = { "spawn" } },
@@ -63,7 +63,7 @@ local CONTRACT = {
 -- The adapters that capture the hs global when they load: reloaded inside
 -- the fixture so they read its answers
 local HS_READERS = {
-	"platform.input.key_state", "adapters.accessibility_permission", "platform.system.screen_capture", "platform.system.info",
+	"platform.input.key_state", "onboarding.adapters.accessibility_permission", "platform.system.screen_capture", "platform.system.info",
 }
 
 --- Answers the Hammerspoon queries the collectors make, as a Mac would.

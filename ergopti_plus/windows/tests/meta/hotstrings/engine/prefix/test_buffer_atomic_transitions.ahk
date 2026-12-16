@@ -39,6 +39,9 @@ _PBAT_Key(VK, SC, Engine, Preview) {
 	} finally {
 		HSE_Buffer := SavedEngine
 		_PrefixBuffer := SavedPreview
+		; The key scheduled a preview render. Its timer runs below every test
+		; thread's priority, so it would still be armed for the next test.
+		_PrefixCancelRender()
 	}
 }
 

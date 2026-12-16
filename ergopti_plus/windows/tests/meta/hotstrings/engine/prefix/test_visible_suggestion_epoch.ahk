@@ -34,17 +34,29 @@ Test("prefix preview: all buffer writers share one content generation "
 	. "(prefix-visible-suggestion-epoch)",
 	_PVSEM_EveryMutationUsesOneGenerationOwner)
 
-_PVSEM_TypedCharHidesBeforeItQueuesReplacement() {
+_PVSEM_TypedCharRetiresDecisionsBeforeItQueuesReplacement() {
 	Body := _DriverFuncBody("_PrefixAppendTypedChar")
-	HidePos := InStr(Body, "_PrefixDismissStaleSuggestion(", true)
-	WritePos := InStr(Body, "_PrefixSetBuffer(", true, HidePos)
+	Assert(Body != "", "_PrefixAppendTypedChar() must exist in the driver source")
+	; The last character of the word: the stale-answer retirement that precedes it.
+	WordStart := InStr(Body, "_PrefixWordBoundaries()", true)
+	RetirePos := InStr(Body, "_PrefixInvalidateVisibleSuggestion()", true, WordStart)
+	WritePos := InStr(Body, "_PrefixSetBuffer(", true, RetirePos)
 	SchedulePos := InStr(Body, "_PrefixScheduleRender()", true, WritePos)
-	Assert(HidePos > 0 && WritePos > HidePos && SchedulePos > WritePos,
-		"old pixels must hide before the new buffer is published and debounced")
+	Assert(WordStart > 0 && RetirePos > WordStart && WritePos > RetirePos
+		&& SchedulePos > WritePos,
+		"old decisions must stop being claimable before the new buffer is published and the render queued")
+	Retire := _DriverFuncBody("_PrefixInvalidateVisibleSuggestion")
+	Assert(Retire != "", "_PrefixInvalidateVisibleSuggestion() must exist in the driver source")
+	Assert(InStr(Retire, "_PrefixVisibleFireDecisions := []") > 0,
+		"the old decisions must be retired at once, not when the render runs")
+	; The window is kept for the render to redraw in place; hiding it here made
+	; every character destroy and rebuild it (2026-12-12).
+	Assert(InStr(Retire, "TooltipHide(") == 0,
+		"a character that continues the word must not hide the preview window")
 }
-Test("prefix preview: append hides old answer before replacement debounce "
+Test("prefix preview: append retires old decisions before the replacement render "
 	. "(prefix-visible-suggestion-epoch)",
-	_PVSEM_TypedCharHidesBeforeItQueuesReplacement)
+	_PVSEM_TypedCharRetiresDecisionsBeforeItQueuesReplacement)
 
 _PVSEM_RenderRechecksAtPublication() {
 	Body := _DriverFuncBody("_LookupAndRender")
@@ -60,7 +72,7 @@ _PVSEM_RenderRechecksAtPublication() {
 	DecisionGuard := InStr(Body,
 		"HotstringPrefixWatcherDecisionItemsStillCurrent(Items)", true,
 		FirstGuard)
-	ShowPos := InStr(Body, "TooltipShow(Items)", true, DecisionGuard)
+	ShowPos := InStr(Body, "TooltipShow(Items,", true, DecisionGuard)
 	Present := _DriverFuncBody("_TooltipPresentStack")
 	PixelGuard := InStr(Present, "_TooltipDecisionItemsStillCurrent(")
 	Reveal := InStr(Present, "_TooltipRevealPreparedSurfaces(", true,

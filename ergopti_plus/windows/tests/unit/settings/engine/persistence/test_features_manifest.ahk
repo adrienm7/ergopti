@@ -322,10 +322,10 @@ TestFMv2_ShortcutsAccentedAGrave() {
 	AssertTrue(Built["shortcuts"].Has("a_grave"))
 	Entry := Built["shortcuts"]["a_grave"]
 	AssertEqual("Map", Type(Entry))
-	AssertEqual(false, Entry["enabled"])
-	AssertEqual("v", Entry["letter"])
+	AssertFalse(Entry.Has("enabled"), "a set letter is the switch since config schema v28")
+	AssertEqual("", Entry["letter"], "unset: the layout decides")
 }
-Test("ManifestBuildFeaturesMap: accented shortcuts carry enabled + letter sub-keys",
+Test("ManifestBuildFeaturesMap: accented shortcuts carry one letter, unset by default",
 	TestFMv2_ShortcutsAccentedAGrave)
 
 TestFMv2_ShortcutsTakeNote() {
@@ -521,7 +521,7 @@ Test("#HotIf Features[]: all occurrences have IsSet(Features) guard",
 ; Win+magic-key owner intercepted input outside that assignment model and could
 ; not be removed or rebound from the Shortcuts menu.
 TestFMv2_PersonalEditorHasNoDedicatedMagicBinding() {
-	Code := _StripFullLineComments(_DriverDirsConcat("modules/keymap", "hotstrings/engine/expander", "ai/engine"))
+	Code := _StripFullLineComments(_DriverDirsConcat("layouts/engine", "hotstrings/engine/expander", "ai/engine"))
 	Assert(Trim(Code) != "", "the complete actual keymap module must be readable and nonempty")
 	Assert(!InStr(Code, "OpenPersonalEditor()"),
 		"layout.ahk must never register an editor binding outside ordinary keyboard slots")

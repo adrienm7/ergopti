@@ -31,11 +31,11 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/caps_word_auto_off.lua",
-				"static/ergopti_plus/linux/modules/shortcuts/manager.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/caps_word_auto_off.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/manager.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/platform/input/keyboard_hook.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/caps_word/test_caps_word_auto_off.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/caps_word/test_auto_off.lua",
 				"static/ergopti_plus/_shared/keyboard/engine/caps_word_auto_off.lua"
 			]
 		},
@@ -128,11 +128,11 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/script_chords.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/script_chords.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
-				"static/ergopti_plus/linux/infra/shortcuts_scope.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/scope.lua",
 				"static/ergopti_plus/linux/menu/ui/builder/builder.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_script_chords.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_script_chords.lua",
 				"static/ergopti_plus/linux/tests/unit/settings/scope/test_shortcuts_scope_terminal_shortcut.lua"
 			]
 		},
@@ -165,10 +165,10 @@
 			"proof_tier": "integration",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/platform/remap/tap_hold_loader.lua",
-				"static/ergopti_plus/linux/platform/remap/tap_hold_writer.lua",
-				"static/ergopti_plus/linux/tests/unit/platform/remap/tap_hold/test_tap_hold_integration.lua",
-				"static/ergopti_plus/linux/tests/unit/platform/remap/tap_hold/test_tap_hold_lone_tap_window.lua"
+				"static/ergopti_plus/linux/tap_hold/engine/loader.lua",
+				"static/ergopti_plus/linux/tap_hold/engine/writer.lua",
+				"static/ergopti_plus/linux/tests/unit/keyboard/tap_hold/test_integration.lua",
+				"static/ergopti_plus/linux/tests/unit/keyboard/tap_hold/test_lone_tap_window.lua"
 			]
 		},
 		"gestures": {
@@ -484,12 +484,12 @@
 			"proof_tier": "integration",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/keystats/keystats.lua",
-				"static/ergopti_plus/linux/modules/keystats/metrics_collector.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keystats/privacy/test_keystats_privacy_filters.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keystats/core/test_metrics_toggles_persist.lua",
-				"static/ergopti_plus/linux/tests/unit/ui/metrics/test_wpm_readouts.lua",
-				"static/ergopti_plus/linux/tests/hardware/run_wpm_readouts_live.lua"
+				"static/ergopti_plus/linux/metrics/engine/keystats.lua",
+				"static/ergopti_plus/linux/metrics/engine/collector.lua",
+				"static/ergopti_plus/linux/tests/unit/metrics/engine/privacy/test_filters.lua",
+				"static/ergopti_plus/linux/tests/unit/metrics/engine/core/test_toggles_persist.lua",
+				"static/ergopti_plus/linux/tests/unit/metrics/ui/test_wpm_readouts.lua",
+				"static/ergopti_plus/linux/tests/hardware/metrics/run_wpm_readouts_live.lua"
 			]
 		},
 		"ordered_key_combinations": {
@@ -507,12 +507,12 @@
 			"proof_tier": "integration",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/platform/remap/tap_hold_manager.lua",
-				"static/ergopti_plus/linux/platform/remap/key_combination_engine.lua",
-				"static/ergopti_plus/linux/modules/shortcuts/key_combinations.lua",
-				"static/ergopti_plus/linux/infra/key_combinations_scope.lua",
-				"static/ergopti_plus/linux/ui/menu/key_combinations.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/key_combinations/test_key_combinations.lua",
+				"static/ergopti_plus/linux/tap_hold/engine/manager.lua",
+				"static/ergopti_plus/linux/keyboard/engine/keys/combination_engine.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/key_combinations.lua",
+				"static/ergopti_plus/linux/keyboard/engine/keys/combinations_scope.lua",
+				"static/ergopti_plus/linux/keyboard/ui/menu_key_combinations.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/key_combinations/test_key_combinations.lua",
 				"static/ergopti_plus/linux/tests/unit/settings/scope/test_key_combinations_scope_acknowledged_ordered_pair.lua"
 			]
 		},
@@ -526,11 +526,11 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/key_combinations.lua",
-				"static/ergopti_plus/linux/platform/remap/tap_hold_manager.lua",
-				"static/ergopti_plus/linux/infra/key_combinations_scope.lua",
-				"static/ergopti_plus/linux/ui/menu/key_combinations.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/key_combinations/test_key_combinations.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/key_combinations.lua",
+				"static/ergopti_plus/linux/tap_hold/engine/manager.lua",
+				"static/ergopti_plus/linux/keyboard/engine/keys/combinations_scope.lua",
+				"static/ergopti_plus/linux/keyboard/ui/menu_key_combinations.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/key_combinations/test_key_combinations.lua",
 				"static/ergopti_plus/linux/tests/unit/settings/scope/test_key_combinations_scope_acknowledged_ordered_pair.lua"
 			]
 		},
@@ -543,21 +543,21 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/keymap/layout_emulation.lua",
-				"static/ergopti_plus/linux/infra/layout_emulation_preferences.lua",
+				"static/ergopti_plus/linux/layouts/engine/registry/emulation.lua",
+				"static/ergopti_plus/linux/layouts/engine/registry/emulation_preferences.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
-				"static/ergopti_plus/linux/ui/menu/menu_layouts.lua",
+				"static/ergopti_plus/linux/layouts/ui/menu/layouts.lua",
 				"static/ergopti_plus/_shared/layouts/engine/composer/keylayout_emulation.lua",
 				"static/ergopti_plus/_shared/layouts/engine/emulation/settings.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_layout_emulation.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_keylayout_emulation.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/registry/test_emulation.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/composer/test_keylayout_emulation.lua",
 				"static/ergopti_plus/_shared/layouts/engine/emulation/recents.lua",
-				"static/ergopti_plus/linux/ui/emulation_picker/bridge.lua",
+				"static/ergopti_plus/linux/layouts/ui/emulation_picker.lua",
 				"static/ergopti_plus/linux/tests/unit/menu/structure/test_layout_emulation_choice.lua",
 				"static/ergopti_plus/_shared/layouts/engine/emulation/game_keys.lua",
-				"static/ergopti_plus/linux/modules/keymap/game_keys_focus.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_keys.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_keys_focus.lua",
+				"static/ergopti_plus/linux/layouts/engine/game_keys_focus.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/test_game_keys.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/test_game_keys_focus.lua",
 				"static/ergopti_plus/linux/tests/unit/platform/input/keyboard_hook/test_consumed_held_key.lua",
 				"static/ergopti_plus/_shared/layouts/engine/emulation/game_chat.lua",
 				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat.lua",
@@ -589,15 +589,10 @@
 		},
 		"accented_shortcuts": {
 			"members": [
-				"shortcuts.e_grave.enabled",
 				"shortcuts.e_grave.letter",
-				"shortcuts.e_circ.enabled",
 				"shortcuts.e_circ.letter",
-				"shortcuts.e_acute.enabled",
 				"shortcuts.e_acute.letter",
-				"shortcuts.a_grave.enabled",
 				"shortcuts.a_grave.letter",
-				"shortcuts.star.enabled",
 				"shortcuts.star.letter"
 			],
 			"registered": "yes",
@@ -608,10 +603,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/accented_shortcuts.lua",
-				"static/ergopti_plus/linux/ui/menu/menu_layouts.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/accented_shortcuts.lua",
+				"static/ergopti_plus/linux/layouts/ui/menu/layouts.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_accented_shortcuts.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_accented_shortcuts.lua"
 			]
 		},
 		"dictionary": {
@@ -740,9 +735,9 @@
 			"proof_tier": "integration",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/chatgpt.lua",
-				"static/ergopti_plus/linux/modules/shortcuts/keyboard_shortcuts.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_chatgpt.lua"
+				"static/ergopti_plus/linux/shortcuts/engine/chatgpt.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/keyboard_shortcuts.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_chatgpt.lua"
 			]
 		},
 		"shortcuts.enabled": {
@@ -754,9 +749,9 @@
 			"proof_tier": "integration",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/manager.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/manager.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_master_state.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_master_state.lua"
 			]
 		},
 		"shortcuts.wrap_text_if_selected": {
@@ -768,10 +763,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/wrap_on_type.lua",
-				"static/ergopti_plus/linux/modules/shortcuts/manager.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/wrap_on_type.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/manager.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/text_actions/test_wrap_on_type.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/text_actions/test_wrap_on_type.lua"
 			]
 		},
 		"shortcuts.tap_keys.number_row_left": {
@@ -783,10 +778,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/tap_keys.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/tap_keys.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/menu/ui/builder/builder.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/text_actions/test_tap_keys.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/text_actions/test_tap_keys.lua"
 			]
 		},
 		"shortcuts.tap_keys.number_row_right_1": {
@@ -798,10 +793,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/tap_keys.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/tap_keys.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/menu/ui/builder/builder.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/text_actions/test_tap_keys.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/text_actions/test_tap_keys.lua"
 			]
 		},
 		"shortcuts.tap_keys.number_row_right_2": {
@@ -813,10 +808,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/tap_keys.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/tap_keys.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/menu/ui/builder/builder.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/text_actions/test_tap_keys.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/text_actions/test_tap_keys.lua"
 			]
 		},
 		"shortcuts.keyboard.meta_space": {
@@ -828,10 +823,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/keyboard_shortcuts.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/keyboard_shortcuts.lua",
 				"static/ergopti_plus/linux/ai/engine/prediction/engine.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_keyboard_shortcuts_which_slots_exist.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_which_slots_exist.lua",
 				"static/ergopti_plus/linux/tests/unit/ai/engine/prediction/test_trigger_now.lua"
 			]
 		},
@@ -1181,10 +1176,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/keyboard_shortcuts.lua",
-				"static/ergopti_plus/linux/modules/shortcuts/chatgpt.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_chatgpt_binding.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_keyboard_slot_consumes_chord.lua"
+				"static/ergopti_plus/linux/shortcuts/engine/keyboard_shortcuts.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/chatgpt.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_chatgpt_binding.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_slot_consumes_chord.lua"
 			]
 		},
 		"shortcuts.keyboard.primary_b": {
@@ -1196,10 +1191,10 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/keyboard_shortcuts.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/keyboard_shortcuts.lua",
 				"static/ergopti_plus/linux/gestures/engine/manager.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_keyboard_shortcuts_which_slots_exist.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/text_actions/test_text_actions_route_through_handlers.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_which_slots_exist.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/text_actions/test_route_through_handlers.lua"
 			]
 		},
 		"shortcuts.keyboard.primary_o": {
@@ -1211,11 +1206,11 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/shortcuts/keyboard_shortcuts.lua",
-				"static/ergopti_plus/linux/modules/ocr_capture.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/keyboard_shortcuts.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/actions/ocr_capture.lua",
 				"static/ergopti_plus/linux/gestures/engine/manager.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_keyboard_shortcuts_which_slots_exist.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/test_ocr_capture_module.lua"
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_which_slots_exist.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/test_ocr_capture_module.lua"
 			]
 		},
 		"shortcuts.keyboard.meta_star": {
@@ -1228,12 +1223,12 @@
 			"intentional": true,
 			"evidence": [
 				"static/ergopti_plus/_shared/shortcuts/engine/star_slot_core.lua",
-				"static/ergopti_plus/linux/modules/shortcuts/star_key_source.lua",
-				"static/ergopti_plus/linux/modules/shortcuts/keyboard_shortcuts.lua",
-				"static/ergopti_plus/linux/adapters/xkb_source_probe.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_star_slot_policy.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_keyboard_shortcuts_which_slots_exist.lua",
-				"static/ergopti_plus/linux/tests/hardware/run_xkb_source_qualification.lua"
+				"static/ergopti_plus/linux/shortcuts/engine/star_key_source.lua",
+				"static/ergopti_plus/linux/shortcuts/engine/keyboard_shortcuts.lua",
+				"static/ergopti_plus/linux/layouts/adapters/xkb_source_probe.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_star_slot_policy.lua",
+				"static/ergopti_plus/linux/tests/unit/shortcuts/keyboard/test_which_slots_exist.lua",
+				"static/ergopti_plus/linux/tests/hardware/layouts/run_xkb_source_qualification.lua"
 			]
 		},
 		"layout.direct_access_digits": {
@@ -1245,7 +1240,7 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_number_row_policy.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/emulation/test_number_row_policy.lua",
 				"static/ergopti_plus/_shared/tests/lua/layouts/number_row_policy_contract.lua",
 				"static/ergopti_plus/linux/menu/ui/builder/builder.lua"
 			]
@@ -1259,7 +1254,7 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_number_row_policy.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/emulation/test_number_row_policy.lua",
 				"static/ergopti_plus/_shared/tests/lua/layouts/number_row_policy_contract.lua",
 				"static/ergopti_plus/linux/menu/ui/builder/builder.lua"
 			]
@@ -1288,14 +1283,14 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/infra/pause_layout_preferences.lua",
-				"static/ergopti_plus/linux/modules/keymap/pause_layout_switch.lua",
-				"static/ergopti_plus/linux/adapters/input_source_switch.lua",
-				"static/ergopti_plus/linux/ui/menu/pause_layout_rows.lua",
+				"static/ergopti_plus/linux/layouts/engine/emulation/pause_layout_preferences.lua",
+				"static/ergopti_plus/linux/layouts/engine/emulation/pause_layout_switch.lua",
+				"static/ergopti_plus/linux/layouts/adapters/input_source_switch.lua",
+				"static/ergopti_plus/linux/layouts/ui/menu/pause_layout_rows.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/tests/unit/settings/preferences/test_pause_layout_preferences.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_pause_layout_switch.lua",
-				"static/ergopti_plus/linux/tests/unit/adapters/layout/test_input_source_switch.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/emulation/test_pause_layout_switch.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/adapters/test_input_source_switch.lua",
 				"static/ergopti_plus/linux/tests/unit/menu/structure/test_pause_layout_rows.lua"
 			]
 		},
@@ -1308,14 +1303,14 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/infra/pause_layout_preferences.lua",
-				"static/ergopti_plus/linux/modules/keymap/pause_layout_switch.lua",
-				"static/ergopti_plus/linux/adapters/input_source_switch.lua",
-				"static/ergopti_plus/linux/ui/menu/pause_layout_rows.lua",
+				"static/ergopti_plus/linux/layouts/engine/emulation/pause_layout_preferences.lua",
+				"static/ergopti_plus/linux/layouts/engine/emulation/pause_layout_switch.lua",
+				"static/ergopti_plus/linux/layouts/adapters/input_source_switch.lua",
+				"static/ergopti_plus/linux/layouts/ui/menu/pause_layout_rows.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/tests/unit/settings/preferences/test_pause_layout_preferences.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_pause_layout_switch.lua",
-				"static/ergopti_plus/linux/tests/unit/adapters/layout/test_input_source_switch.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/emulation/test_pause_layout_switch.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/adapters/test_input_source_switch.lua",
 				"static/ergopti_plus/linux/tests/unit/menu/structure/test_pause_layout_rows.lua"
 			]
 		},
@@ -1328,14 +1323,14 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/infra/pause_layout_preferences.lua",
-				"static/ergopti_plus/linux/modules/keymap/pause_layout_switch.lua",
-				"static/ergopti_plus/linux/adapters/input_source_switch.lua",
-				"static/ergopti_plus/linux/ui/menu/pause_layout_rows.lua",
+				"static/ergopti_plus/linux/layouts/engine/emulation/pause_layout_preferences.lua",
+				"static/ergopti_plus/linux/layouts/engine/emulation/pause_layout_switch.lua",
+				"static/ergopti_plus/linux/layouts/adapters/input_source_switch.lua",
+				"static/ergopti_plus/linux/layouts/ui/menu/pause_layout_rows.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/tests/unit/settings/preferences/test_pause_layout_preferences.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_pause_layout_switch.lua",
-				"static/ergopti_plus/linux/tests/unit/adapters/layout/test_input_source_switch.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/engine/emulation/test_pause_layout_switch.lua",
+				"static/ergopti_plus/linux/tests/unit/layouts/adapters/test_input_source_switch.lua",
 				"static/ergopti_plus/linux/tests/unit/menu/structure/test_pause_layout_rows.lua"
 			]
 		},
@@ -1348,7 +1343,7 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/modules/keystats/keystats.lua",
+				"static/ergopti_plus/linux/metrics/engine/keystats.lua",
 				"static/ergopti_plus/linux/apps/ui/menu/exclusion_rows.lua",
 				"static/ergopti_plus/linux/menu/ui/builder/builder.lua",
 				"static/ergopti_plus/linux/tests/unit/settings/preferences/test_metrics_preferences.lua"

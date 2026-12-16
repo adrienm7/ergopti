@@ -31,7 +31,7 @@ _TED_NativeWindowTitle() {
 			Label := Strings["common.error_title"]
 			_I18nCache := Map("common.error_title", Label), _I18nCacheLoaded := true
 			Window := _ErrorDialog_NewWindow()
-			try AssertEqual("ErgoptiPlus — " . Label, Window.Title, Locale . " native error title")
+			try AssertEqual("Ergoptia — " . Label, Window.Title, Locale . " native error title")
 			finally Window.Destroy()
 		}
 	} finally {
@@ -341,6 +341,35 @@ _TED_RealSharingSink() {
 }
 Test("error window: actual sharing caller retains snapshot and excludes private details", _TED_RealSharingSink)
 
+; The report copied from the error window said "configuration: pending" and
+; "unknown" changed settings: no page ran the deferred configuration probe
+; behind it (maintainer's report, 2026-12-12).
+_TED_ConfigurationCollected() {
+	Snapshot := _TED_SharingSnapshot()
+	Snapshot["probes"]["configuration"] := Map("state", "pending", "cleanup", "settled")
+	Calls := []
+	Complete(Target, Schema) {
+		Calls.Push(Target)
+		Target["probes"]["configuration"] := Map("state", "ok", "cleanup", "settled", "ms", 1)
+		Target["sections"]["configuration"] := Map("items", [Map("setting", "gestures.enabled",
+			"type", "boolean", "value", "false")])
+		return true
+	}
+	Fields := _ErrorDialog_BuildReport(Map("kind", "error", "module", "synthetic",
+		"message", "synthetic", "time", "local"), (*) => Snapshot, Complete)
+	AssertEqual(1, Calls.Length, "the pending configuration is collected once")
+	Assert(Calls[1] == Snapshot, "on the snapshot the window keeps")
+	Text := HealthCheck_ShareDocument(Fields["snapshot"], Fields["config"]["schema"])["text"]
+	AssertFalse(InStr(Text, "configuration: pending"), "the report no longer says pending")
+	AssertContains(Text, "gestures.enabled = false", "the changed settings are listed")
+	Snapshot["probes"]["configuration"] := Map("state", "ok", "cleanup", "settled", "ms", 1)
+	_ErrorDialog_BuildReport(Map("kind", "error", "module", "synthetic",
+		"message", "synthetic", "time", "local"), (*) => Snapshot, Complete)
+	AssertEqual(1, Calls.Length, "an answered configuration is not read again")
+}
+Test("error window: the report collects the pending configuration (error-dialog-configuration)",
+	_TED_ConfigurationCollected)
+
 ; Without WebView2 the error was only a TrayTip, gone in seconds and never
 ; in the history: the error the window exists for was lost. It now stays on
 ; screen in a modal box naming the errors file (error-dialog-no-webview).
@@ -349,7 +378,7 @@ _TED_NoWindowKeepsTheErrorOnScreen() {
 	Shown := [], Logs := []
 	PreviousSink := _LOGGER_TEST_SINK
 	Record := Map("kind", "error", "module", "synthetic", "message", "Flush failed: disk full", "time", "local")
-	Fields := Map("log_path", "C:\synthetic-owner\logs\ErgoptiPlus_errors_2026-11-25.log")
+	Fields := Map("log_path", "C:\synthetic-owner\logs\Ergoptia_errors_2026-11-25.log")
 	try {
 		TestMsgBoxResponder((Text, Title, Options) => (Shown.Push(Map("text", Text, "title", Title, "options", Options)), "OK"))
 		LoggerSetTestSink((Line) => Logs.Push(Line))

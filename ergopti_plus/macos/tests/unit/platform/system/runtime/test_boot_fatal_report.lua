@@ -88,7 +88,7 @@ helpers.describe("boot fatal reporter (silent-boot-abort)", function()
 			local notified = BootFatal.report_runtime("native_logger",
 				"native logger did not ACK retained sequence 9 within the 30000 ms stall budget",
 				"An internal error stopped Ergopti+.",
-				{ "/L/ErgoptiPlus_2026-09-22.log", "/L/ErgoptiPlus_errors_2026-09-22.log" }, {
+				{ "/L/Ergoptia_2026-09-22.log", "/L/Ergoptia_errors_2026-09-22.log" }, {
 					getenv = env_with(paths),
 					fallback_path = paths.fallback,
 					clock = function() return "2026-09-22 10:00:00" end,
@@ -103,7 +103,7 @@ helpers.describe("boot fatal reporter (silent-boot-abort)", function()
 			helpers.assert_eq(read_all(paths.report),
 				"kind=runtime\nstage=native_logger\nmessage=An internal error stopped Ergopti+.\n"
 					.. "detail=native logger did not ACK retained sequence 9 within the 30000 ms stall budget\n"
-					.. "log=/L/ErgoptiPlus_2026-09-22.log\nlog=/L/ErgoptiPlus_errors_2026-09-22.log\n")
+					.. "log=/L/Ergoptia_2026-09-22.log\nlog=/L/Ergoptia_errors_2026-09-22.log\n")
 		end)
 	end)
 
@@ -226,13 +226,13 @@ helpers.describe("fatal report canonical privacy", function()
 
 	helpers.it("mac-fatal-privacy: runtime text is redacted while native log-link paths remain exact", function()
 		with_private_fatal_report(function(Fatal, deps, files)
-			local links = { "/Users/PrivateUser/logs/ErgoptiPlus_day.log", "/Users/PrivateUser/logs/ErgoptiPlus_errors.log" }
+			local links = { "/Users/PrivateUser/logs/Ergoptia_day.log", "/Users/PrivateUser/logs/Ergoptia_errors.log" }
 			helpers.assert_eq(Fatal.report_runtime("native_logger", "PrivateUser /Users/PrivateUser/cache; password=secret12345",
 				"PrivateUser stopped", links, deps), true)
 			helpers.assert_eq(files["/owned/report"], "kind=runtime\nstage=native_logger\nmessage=<user> stopped\ndetail=<user> ~/cache; password=<secret>\n"
 				.. "log=" .. links[1] .. "\nlog=" .. links[2] .. "\n")
 			helpers.assert_contains(files["/owned/boot"], "FATAL in runtime component 'native_logger': <user> ~/cache; password=<secret>")
-			helpers.assert_eq(links, { "/Users/PrivateUser/logs/ErgoptiPlus_day.log", "/Users/PrivateUser/logs/ErgoptiPlus_errors.log" })
+			helpers.assert_eq(links, { "/Users/PrivateUser/logs/Ergoptia_day.log", "/Users/PrivateUser/logs/Ergoptia_errors.log" })
 		end)
 	end)
 

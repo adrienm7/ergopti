@@ -26,7 +26,7 @@ _PHS_AssertSeedingWired() {
 	SplitPath(A_ScriptDir, , &Root)   ; A_ScriptDir = windows/tests -> Root = windows
 	Root := StrReplace(Root, "\", "/")
 	; Scan the whole driver source for the seeding helper (move-resilient); the
-	; ErgoptiPlus.ahk entrypoint read below stays pinned (the entrypoint never moves).
+	; Ergoptia.ahk entrypoint read below stays pinned (the entrypoint never moves).
 	pf := _DriverSourceConcat()
 	Assert(InStr(pf, "EnsurePersonalHotstringFeature(SecName)") > 0,
 		"EnsurePersonalHotstringFeature must exist to seed custom personal hotstring sections (personal-hotstring-seed)")
@@ -38,11 +38,11 @@ _PHS_AssertSeedingWired() {
 		&& InStr(CandidateSeed, 'ManifestDefaultFor(Path . ".enabled")') > 0,
 		"personal sections must use the manifest's neutral Map shape before applying saved overrides")
 
-	ep := FileRead(Root . "/ErgoptiPlus.ahk")
+	ep := FileRead(Root . "/Ergoptia.ahk")
 	seedPos  := InStr(ep, "EnsurePersonalHotstringFeature")
 	applyPos := InStr(ep, "ApplyBootConfigToml(Features")
 	Assert(seedPos > 0,
-		"ErgoptiPlus.ahk must seed file-discovered personal hotstring sections at startup (personal-hotstring-seed)")
+		"Ergoptia.ahk must seed file-discovered personal hotstring sections at startup (personal-hotstring-seed)")
 	Assert(applyPos > 0 and seedPos < applyPos,
 		"the personal-section seeding must run BEFORE ApplyConfigToml so a persisted custom-section toggle is accepted, not rejected as an unknown path (personal-hotstring-seed)")
 }

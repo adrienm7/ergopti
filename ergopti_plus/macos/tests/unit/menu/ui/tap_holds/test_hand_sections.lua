@@ -4,7 +4,7 @@
 --- MODULE: The Tap-Holds Submenu Lists Its Keys By Hand
 --- DESCRIPTION:
 --- Renders the real macOS Tap-Holds submenu through the shared manifest over
---- every key the remap engine knows (platform/remap/data/tap_hold_keys.json)
+--- every key the remap engine knows (keyboard/data/tap_hold_keys.json)
 --- and checks the hand sections the shared key catalogue decides.
 ---
 --- ROOT CAUSE ENCODED:
@@ -31,7 +31,7 @@ local Json    = require("core.text.engine.json")
 --- The remap engine's real key list.
 --- @return table
 local function engine_keys()
-	local fh = assert(io.open(helpers.driver_root() .. "platform/remap/data/tap_hold_keys.json", "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "keyboard/data/tap_hold_keys.json", "r"))
 	local keys = Json.decode(fh:read("*a"))
 	fh:close()
 	return keys
@@ -69,7 +69,7 @@ end
 --- Renders the submenu and returns its rows.
 --- @return table rows
 local function render()
-	local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+	local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 	local built = menu.build({ karabiner = remap_double(), updateMenu = function() end })
 	return built.submenu
 end
@@ -157,9 +157,9 @@ end)
 --- @param configured boolean Whether the selected key has a tap assignment.
 --- @param body function Receives menu finder, observed native calls and declaration.
 local function with_native_key_menu(configured, body)
-	return helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "menu.engine.manifest_menu",
+	return helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "menu.engine.manifest_menu",
 		"core.i18n.engine.i18n", "core.logger.engine.logger", "menu.ui.builder.utils" }, function()
-		local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+		local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 		local observed = { calls = {}, refreshes = 0, receipt = true }
 		local native = remap_double()
 		native.get_tap_action = function(kid) return configured and kid == "left_shift" and "copy" or "none" end
@@ -326,12 +326,12 @@ local SLOT_CATALOGUE = {
 --- recorder of what it was opened with and of its confirmation callback.
 --- @param body function Receives the key's rows, the observations and the rebuild.
 local function with_slot_picker(body)
-	return helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "menu.engine.manifest_menu", "core.i18n.engine.i18n",
-		"core.logger.engine.logger", "menu.ui.builder.utils", "ui.action_picker" }, function()
-		local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+	return helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "menu.engine.manifest_menu", "core.i18n.engine.i18n",
+		"core.logger.engine.logger", "menu.ui.builder.utils", "shortcuts.ui.action_picker" }, function()
+		local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 		local observed = { opened = {}, calls = {}, regenerations = 0, refreshes = 0,
 			receipt = true, open_result = true }
-		package.loaded["ui.action_picker"] = {
+		package.loaded["shortcuts.ui.action_picker"] = {
 			open = function(opts, on_confirm)
 				observed.opened[#observed.opened + 1] = { opts = opts, confirm = on_confirm }
 				return observed.open_result
@@ -470,14 +470,14 @@ end)
 --- Drives the actual provider with only native ports controlled. Each build
 --- rereads the native values; captured callbacks keep their original owners.
 local function with_delay_native(body)
-	return helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "menu.engine.manifest_menu",
+	return helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "menu.engine.manifest_menu",
 		"core.i18n.engine.i18n", "core.logger.engine.logger", "menu.ui.builder.utils", "core.ui.engine.dialog_util" }, function()
 		-- A refused typed value is shown through the native alert: recorded here.
 		local alerts = {}
 		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(title, message)
 			alerts[#alerts + 1] = { title, message }
 		end }
-		local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+		local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 		local native = remap_double()
 		local observed = { value = 1500, receipt = true, calls = {}, refreshes = 0, regenerations = 0,
 			dialog_ok = true, answer = { ["text returned"] = "375" }, alerts = alerts }
@@ -692,11 +692,11 @@ local SHIFT_PAIR = { id = "shift_pair", label = "Shift pair", group = "Shift",
 --- window replaced by a recorder.
 --- @param body function Receives the pair's slot rows and the observations.
 local function with_pair_picker(body)
-	return helpers.with_stub_scope({ "ui.menu.menu_tap_holds", "menu.engine.manifest_menu", "core.i18n.engine.i18n",
-		"core.logger.engine.logger", "menu.ui.builder.utils", "ui.action_picker" }, function()
-		local menu = helpers.load_with_stubs("ui.menu.menu_tap_holds", {})
+	return helpers.with_stub_scope({ "tap_hold.ui.menu_tap_holds", "menu.engine.manifest_menu", "core.i18n.engine.i18n",
+		"core.logger.engine.logger", "menu.ui.builder.utils", "shortcuts.ui.action_picker" }, function()
+		local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
 		local observed = { opened = {}, calls = {}, regenerations = 0, refreshes = 0, receipt = true }
-		package.loaded["ui.action_picker"] = {
+		package.loaded["shortcuts.ui.action_picker"] = {
 			open = function(opts, on_confirm)
 				observed.opened[#observed.opened + 1] = { opts = opts, confirm = on_confirm }
 				return true

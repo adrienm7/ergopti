@@ -2,7 +2,7 @@
 
 --- Exercises complete native shortcut scopes against real persistence and rollback owners.
 local helpers = require("tests.helpers")
-local MetricsState = require("infra.metrics_state_keys")
+local MetricsState = require("metrics.engine.state_keys")
 local Fixture = require("tests.support.shortcuts_scope_fixture")
 local Codec = require("core.text.engine.toml_codec")
 
@@ -13,7 +13,7 @@ helpers.describe("terminal macOS shortcut scopes", function()
 			local before_actions, before_claims = f.keyboard.get_configuration_intent()
 			helpers.assert_eq(before_actions, { secondary_c = "none" })
 			helpers.assert_eq(before_claims, { secondary_c = true, primary_a = true })
-			local committed, detail = f.owner.apply("recommended", require("ui.menu.shortcuts_scope").script_chord_rows)
+			local committed, detail = f.owner.apply("recommended", require("shortcuts.ui.menu.scope").script_chord_rows)
 			helpers.assert_eq(committed, true, detail)
 			local actions, claims = f.keyboard.get_configuration_intent()
 			helpers.assert_eq(actions, before_actions, "unrelated scope preserves valid personal intent")
@@ -339,7 +339,7 @@ helpers.describe("macOS script chords in the Shortcuts scope", function()
 			Fixture.run(function(f)
 				local asked = 0
 				f.controls.on_confirm = function() asked = asked + 1 end
-				local committed, detail = f.owner.apply(mode, require("ui.menu.shortcuts_scope").script_chord_rows)
+				local committed, detail = f.owner.apply(mode, require("shortcuts.ui.menu.scope").script_chord_rows)
 				helpers.assert_eq(committed, true, detail)
 				helpers.assert_eq(asked, 0, "the submenu's rows apply without a question")
 				local decoded = Codec.decode(f.files.config)
@@ -383,8 +383,8 @@ helpers.describe("macOS ordinary obsolete shortcut parent policy", function()
 					helpers.assert_eq(f.taps.get_action(id), "none")
 				end
 				helpers.assert_eq(f.taps.decide(50), nil)
-				package.loaded["modules.shortcuts.tap_keys"] = nil
-				local fresh = require("modules.shortcuts.tap_keys")
+				package.loaded["shortcuts.engine.tap_keys"] = nil
+				local fresh = require("shortcuts.engine.tap_keys")
 				fresh.ensure_loaded(f.gestures.is_assignable)
 				helpers.assert_eq(fresh.get_action("number_row_left"), "none", "fresh actual reader agrees with native ACK")
 				helpers.assert_eq(fresh.decide(50), nil)
@@ -433,8 +433,8 @@ helpers.describe("macOS ordinary obsolete shortcut parent policy", function()
 			helpers.assert_eq(f.checkpoint.capture().preferences, checkpoint.preferences)
 			helpers.assert_eq(f.owner.retry_restore(), true, "the actual compensation journal is settled")
 			helpers.assert_eq(f.files.config, source)
-			package.loaded["modules.shortcuts.tap_keys"] = nil
-			local fresh = require("modules.shortcuts.tap_keys")
+			package.loaded["shortcuts.engine.tap_keys"] = nil
+			local fresh = require("shortcuts.engine.tap_keys")
 			fresh.ensure_loaded(f.gestures.is_assignable)
 			helpers.assert_eq(fresh.get_action("number_row_left"), "none")
 		end, source)
@@ -446,7 +446,7 @@ require("tests.lua.settings.obsolete_parents_contract").register(helpers)
 helpers.describe("shortcut fixture final script publication admission", function()
 	helpers.it("refuses a withdrawn genuine accessor and retries with the original native owner", function()
 		Fixture.run(function(f)
-			local catalogue = require("infra.script_chord_catalogue")
+			local catalogue = require("keyboard.engine.layers.script_chord_catalogue")
 			local original = catalogue.published_binding_catalogue
 			local before, writes = f.files.config, f.controls.writes
 			local parameters = f.gestures.get_all_action_parameters()

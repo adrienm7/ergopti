@@ -948,6 +948,7 @@
 															"lease_ready_timeout",
 															"mlx_import_failed",
 															"mlx_server_unreachable",
+															"keyboard_hook_stall",
 															"layout_unresolved",
 															"windows_lgi",
 															"windows_webkit",
@@ -969,6 +970,11 @@
 													"sequence": {
 														"kind": "integer",
 														"minimum": 1,
+														"maximum": 2147483647
+													},
+													"held_ms": {
+														"kind": "integer",
+														"minimum": 0,
 														"maximum": 2147483647
 													}
 												}
@@ -2633,6 +2639,15 @@
 				"code": "mlx_server_unreachable",
 				"message_prefix": "MLX server is missing or unreachable.",
 				"literal": "MLX server is missing or unreachable."
+			},
+			{
+				"code": "keyboard_hook_stall",
+				"message_prefix": "[HotPath] Keyboard hook stall: the main thread was held ",
+				"prefix": "[HotPath] Keyboard hook stall: the main thread was held ",
+				"suffix": "-",
+				"field": "held_ms",
+				"minimum": 0,
+				"maximum": 2147483647
 			},
 			{
 				"message_prefix": "[diagnosis] code=",

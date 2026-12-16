@@ -1,0 +1,824 @@
+{
+	"_comment": "Maps every point of TODO-tests-windows.md « To confirm on the Windows PC » to the Windows field run evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a step of diagnostics/data/field_run_steps.json (the driver's field run, run in-app by Débogage › « Lancer le field report (tous les tests) » and by tools/dev/collect-windows-field-report.ps1). A point with no check states why no field run step decides it (not_testable); a point with checks may state the remainder a person still checks. The in-app report lists each step with the points it decides (diagnostics/ui/field_check/field_report.ahk); tools/dev/field-todo-summary.py --os windows gives one verdict per point (docs/tooling/windows-field-report-coverage.md); tools/test/test-field-todo-summary.cjs fails when a TODO line has no entry or an entry names a missing step.",
+	"schema": 1,
+	"todo": {
+		"file": "TODO-tests-windows.md",
+		"section": "## To confirm on the Windows PC",
+		"tag": "field-point"
+	},
+	"points": [
+		{
+			"id": "live_tray_tap_holds",
+			"title": "Tap-hold, gesture and Win slot tray commands without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: tray clicks, then real presses and gestures judged by eye; the live apply is unit-tested (test_live_apply)."
+		},
+		{
+			"id": "live_tray_more",
+			"title": "Gesture, Ctrl+è, AltGr, metrics filter and Hotstrings rows without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: tray clicks, then real gestures, chords and keystrokes in applications, which no field run step drives."
+		},
+		{
+			"id": "live_hotstring_switches",
+			"title": "Hotstring switches without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: tray switches, then hotstrings typed by hand after each one; no step flips tray rows."
+		},
+		{
+			"id": "live_tap_holds_restore",
+			"title": "Tap-Holds restore and clear without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: tray restore and clear, then real holds of the restored keys, which only a keyboard gives."
+		},
+		{
+			"id": "live_hotstrings_restore",
+			"title": "Hotstrings restore and clear without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: tray rows and the hotstring settings window, then keystrokes in an application."
+		},
+		{
+			"id": "live_ai_restore",
+			"title": "AI restore without a reload",
+			"checks": [],
+			"condition": "The AI on with a running Ollama.",
+			"not_testable": "Needs a person at the PC: non-default AI settings, the IA restore row and a prediction read on screen."
+		},
+		{
+			"id": "live_shortcuts_category",
+			"title": "Shortcuts category without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a Ctrl slot given an action and the category switched from the tray, then real chords."
+		},
+		{
+			"id": "live_shortcuts_restore",
+			"title": "Shortcuts restore and clear without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Win and Ctrl slots and a personal shortcut set, the clear and restore rows, then real chords."
+		},
+		{
+			"id": "live_emulation_switch",
+			"title": "Ergopti emulation switch and Layout category without a reload",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the emulation row switched from the tray, then typing, dead keys and chords, and a log comparison."
+		},
+		{
+			"id": "live_metrics_switch",
+			"title": "Metrics master switch without a reload",
+			"checks": [],
+			"condition": "Metrics on with the WPM widget shown.",
+			"not_testable": "Needs a person at the PC: the Métriques row and its warning, the widget seen, the dashboards opened and two quits."
+		},
+		{
+			"id": "logs_export_zip",
+			"title": "« Exporter les logs (zip) »",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the tray row, File Explorer's selection, the notification and the archive read by hand; the zip writer is unit-tested."
+		},
+		{
+			"id": "window_switch_native_key",
+			"title": "No native key after a window switch",
+			"checks": [],
+			"condition": "AZERTY with the Ergopti emulation and six tap-holds.",
+			"not_testable": "Needs a person at the PC: twenty window switches by hand across applications with typing at once, which no step can fake."
+		},
+		{
+			"id": "hook_stall_alarm",
+			"title": "Keyboard hook stall alarm",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the driver's process suspended in Process Explorer while typing; the guard is unit-tested with a simulated slow callback."
+		},
+		{
+			"id": "browser_address_bar_stall",
+			"title": "No stall in a browser's address bar through the day (issue 119)",
+			"checks": [],
+			"condition": "Metrics on, Chrome and Edge open for hours.",
+			"not_testable": "Needs a person at the PC: hours of real typing in browsers and the tray menu held open."
+		},
+		{
+			"id": "ergopti_plus_star_key",
+			"title": "Ergopti+ ★ key",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the ★ key, its hotstring and AltGr+Shift typed on a real keyboard."
+		},
+		{
+			"id": "user_workflows",
+			"title": "User workflows",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the workflow window, its runs, assignments and Narrator."
+		},
+		{
+			"id": "paste_woken_readers",
+			"title": "Pastes beside clipboard history",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Win+V history on, repeated pastes into Notepad and a dialog Edit, read by eye."
+		},
+		{
+			"id": "user_workflow_screen_steps",
+			"title": "User workflow screen steps",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a real window holding the targets of each screen step, watched as it acts."
+		},
+		{
+			"id": "tray_reading_font",
+			"title": "Tray menu in the reading font",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the owner-drawn tray menu seen in each font, high contrast and Narrator."
+		},
+		{
+			"id": "configuration_titles",
+			"title": "Configuration titles and Débogage logs rows",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the submenus read on screen; the declaration is tested by the menu manifest checks."
+		},
+		{
+			"id": "layout_tool_pages",
+			"title": "Layout tool pages with Narrator (LTP-01 to LTP-07)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Narrator, the reading font and keyboard focus in the layout windows."
+		},
+		{
+			"id": "seeded_editors_paused",
+			"title": "Seeded editors and paused configuration windows (LTP-09, LTP-10)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the editors opened and saved while paused, judged on screen."
+		},
+		{
+			"id": "studio_windows_installer",
+			"title": "Layout editor's Windows installer",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: an administrator install, an edited layout.ini and an uninstall from Settings."
+		},
+		{
+			"id": "layout_capabilities",
+			"title": "Layout capabilities (LCP-05 to LCP-07)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: an administrator prompt, DLL installs and typing on several emulated layouts."
+		},
+		{
+			"id": "neo_held_levels",
+			"title": "Neo-family held levels",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Neo 2 emulated from Studio and Caps Lock and AltGr held on a real keyboard."
+		},
+		{
+			"id": "layout_editor_host",
+			"title": "Layout editor host: real elevated install, typing and uninstall",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: an administrator prompt and an uninstall from Settings, in source and compiled mode."
+		},
+		{
+			"id": "studio_maximized",
+			"title": "Ergopti Studio opens maximized at 100, 150 and 200 %",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: display scale changes and the window judged by eye."
+		},
+		{
+			"id": "studio_window",
+			"title": "Ergopti Studio window, tabs, autosave, formats and downloads",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the Studio driven by hand, a Task Manager kill, file choosers and MSKLC."
+		},
+		{
+			"id": "studio_my_typing",
+			"title": "« Ma frappe » at once and the fresh read",
+			"checks": [],
+			"condition": "A metrics store with typing.",
+			"not_testable": "Needs a person at the PC: Studio opens timed on screen and prefetch.log read after a driver restart."
+		},
+		{
+			"id": "klc_kana_roya",
+			"title": "KLC with Kana and Roya columns",
+			"checks": [],
+			"condition": "MSKLC installed.",
+			"not_testable": "Needs a person at the PC: MSKLC's kbdutool and a DLL install, then F12 and Caps Lock typed by hand."
+		},
+		{
+			"id": "native_shortcut_key",
+			"title": "Native carriage of shortcut_key",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a DLL built and installed, then the shortcut pressed on a real keyboard."
+		},
+		{
+			"id": "layout_dll_package",
+			"title": "Layout DLL package and the wow64 typing check",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the CI package installed and a 32-bit application typed into."
+		},
+		{
+			"id": "composed_layout_keyboard",
+			"title": "Composed layout on a real keyboard",
+			"checks": [
+				{
+					"step": "field_composer"
+				}
+			],
+			"not_testable": "field_composer installs, enables and removes the check layout through the real path; typing on it with a real keyboard still needs a person."
+		},
+		{
+			"id": "right_ctrl_held",
+			"title": "Right Ctrl held as Ctrl",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the tester's mechanical keyboard and RCtrl+arrows in a text field."
+		},
+		{
+			"id": "left_alt_win_held",
+			"title": "Left Alt and Win held as themselves",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: real Alt and Win chords and lone taps judged on screen."
+		},
+		{
+			"id": "firmware_ctrl_v_macro",
+			"title": "Firmware Ctrl+V macro under any Shift",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the tester's firmware macro key under each Shift, which only that keyboard sends."
+		},
+		{
+			"id": "bundle_workspace_leak",
+			"title": "Bundle workspace leak swept",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the reporter's PC after v1.1.3; a fresh PC has no leaked folders to sweep."
+		},
+		{
+			"id": "disk_growth_112",
+			"title": "Disk growth, issue 112",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the reporter's answer about the 16 GB folder and a disk watch over days."
+		},
+		{
+			"id": "address_bar_inline_completion",
+			"title": "Address bar inline completion",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: three browsers' address bars with a visited site, typed by hand."
+		},
+		{
+			"id": "game_chat_vision",
+			"title": "Chat detection on screen in a listed game",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a real game window, its chat opened and closed by hand and a drawn region."
+		},
+		{
+			"id": "game_chat_mode",
+			"title": "Game mode and chat mode in a listed game",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a real game in front, its chat opened and closed by hand and the layout seen by the game."
+		},
+		{
+			"id": "windows_security_prompt",
+			"title": "Windows Security prompt (SFC-01)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a system credential prompt, which no driver window can open or type into."
+		},
+		{
+			"id": "altgr_rolls",
+			"title": "AltGr rolls and script shortcuts",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: AltGr rolls typed on a real keyboard on Ergopti+."
+		},
+		{
+			"id": "burst_beside_other_hook",
+			"title": "Non-text keys during a burst beside another AutoHotkey hook",
+			"checks": [
+				{
+					"step": "field_hook_probe"
+				}
+			],
+			"condition": "A second AutoHotkey script with a keyboard hook running.",
+			"not_testable": "field_hook_probe records the hook order beside the other script; the rolled burst into Backspace and Ctrl+Left still needs a person."
+		},
+		{
+			"id": "hotstring_templates",
+			"title": "Hotstring output templates (issue 113)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: templates expanded in Notepad, browsers and a password field."
+		},
+		{
+			"id": "template_line_break",
+			"title": "A template with a line break saves and reopens",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the hotstring editor's save and reopen judged on screen."
+		},
+		{
+			"id": "repeat_magic_own_text",
+			"title": "Repeat and magic keys with their own text",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a composed layout's magic key pressed in Notepad and Edge."
+		},
+		{
+			"id": "hook_reinstall_guard",
+			"title": "Keyboard hook reinstall guard",
+			"checks": [
+				{
+					"step": "field_hook_probe"
+				}
+			],
+			"not_testable": "field_hook_probe proves AutoHotkey's hook runs first once it rehooks; the idle ticks, a held Shift and a suspended process still need a person."
+		},
+		{
+			"id": "native_delimiters_packaging",
+			"title": "Items 34, 37, 102 and 129: native delimiters and packaging",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the native delimiter cases and a package with both extension files."
+		},
+		{
+			"id": "terminal_backspace_restore",
+			"title": "Immediate-Backspace restoration in Windows Terminal",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the user's own Windows Terminal and an OpenTUI prompt; the live check drives only conhost."
+		},
+		{
+			"id": "emoji_backspace_restore",
+			"title": "Immediate-Backspace restoration of an emoji per host",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Edit, Notepad, WordPad, Edge, an Electron app and Word typed into."
+		},
+		{
+			"id": "backspace_restore_hosts",
+			"title": "Backspace restore in Notepad, Edge and Windows Terminal",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the three hosts and the window's choices; the rules pass in the live check backspace-restore-rules."
+		},
+		{
+			"id": "one_shot_modifiers",
+			"title": "One-shot modifiers",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: sticky captures and tap-holds pressed on a real keyboard."
+		},
+		{
+			"id": "key_chords",
+			"title": "Key chords and rolling text",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: chords pressed in both orders on a real keyboard (the harness never reached the wait path)."
+		},
+		{
+			"id": "copy_tap_to_combo",
+			"title": "« Copy tap → combo » then a chord",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the tray row, then the chord pressed by hand."
+		},
+		{
+			"id": "scd3_ctrl_altgr",
+			"title": "SCD-3 Ctrl+AltGr on an emulated layout",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Ctrl+AltGr+B pressed on a real keyboard."
+		},
+		{
+			"id": "win_ctrl_shortcuts",
+			"title": "Win+S, Win+E, Win+H and Ctrl+B on a real keyboard",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: system shortcuts pressed on a real keyboard."
+		},
+		{
+			"id": "ctrl_through_secure_desktop",
+			"title": "LCtrl held through Ctrl+Alt+Del or an elevation prompt",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the secure desktop, which no process can drive."
+		},
+		{
+			"id": "terminal_capture_hardware",
+			"title": "Items 49 and 91: terminal capture hardware and AltGr hook provenance",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: several physical keyboards."
+		},
+		{
+			"id": "physical_shortcut_delivery",
+			"title": "Physical shortcut delivery",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: an isolated driver with the getter flipped and ISO and ANSI boards."
+		},
+		{
+			"id": "sticky_run_command_pickers",
+			"title": "Sticky keys, run_command, open_path, vision backends and vLLM",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: both pickers, a console and a real vLLM server."
+		},
+		{
+			"id": "ollama_streaming",
+			"title": "Live Ollama streaming (PAR-12)",
+			"checks": [],
+			"condition": "Ollama running with a model.",
+			"not_testable": "Needs a person at the PC: predictions watched growing, Tab mid-stream and Ollama stopped mid-way."
+		},
+		{
+			"id": "system_ollama_11434",
+			"title": "System Ollama on 11434 untouched",
+			"checks": [],
+			"condition": "A system Ollama on 11434.",
+			"not_testable": "Needs a person at the PC: a system Ollama installed beside the managed one."
+		},
+		{
+			"id": "ollama_non_default_port",
+			"title": "Ollama or oMLX on a non-default port",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a runtime on another port with the process scan made to fail."
+		},
+		{
+			"id": "ollama_long_pull",
+			"title": "Managed Ollama pull longer than 30 minutes (OLL-02)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a throttled line and two large model pulls over half an hour."
+		},
+		{
+			"id": "ollama_cold_start",
+			"title": "Managed Ollama cold start on a quiet PC (OLL-06)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a reboot, a quiet PC and a fresh runtime install timed."
+		},
+		{
+			"id": "predictions_stop_on_activity",
+			"title": "Predictions stop on activity",
+			"checks": [],
+			"condition": "A slow model.",
+			"not_testable": "Needs a person at the PC: mouse, wheel, touchpad and keys during a spinner."
+		},
+		{
+			"id": "ai_tooltip_both",
+			"title": "AI tooltip « both » mode",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a hotstring tooltip and a prediction seen together."
+		},
+		{
+			"id": "api_entry_other_account",
+			"title": "Restored API entry under another account",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a second Windows account and a configuration backup."
+		},
+		{
+			"id": "ai_agent_submenu",
+			"title": "AI Agent submenu of an installed driver",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: an installed driver's tray menu read by eye."
+		},
+		{
+			"id": "remote_authentication",
+			"title": "Remote authentication with IBM and Google",
+			"checks": [],
+			"not_testable": "Needs real IBM and Google accounts and their token services, which no run may use."
+		},
+		{
+			"id": "incremental_swipes",
+			"title": "Windows incremental swipes (raw touchpad reader)",
+			"checks": [],
+			"condition": "A Precision Touchpad.",
+			"not_testable": "Needs a person at the PC: three- and four-finger swipes on a Precision Touchpad."
+		},
+		{
+			"id": "wg003_two_accounts",
+			"title": "WG-003 two-account gesture registration",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a standard user, a second administrator and an administrator prompt."
+		},
+		{
+			"id": "virtual_desktops",
+			"title": "Virtual desktops counted",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: desktop switches on Windows 10 and 11 and the dashboard read."
+		},
+		{
+			"id": "encrypted_metrics",
+			"title": "Encrypted metrics",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a typed marker and the ledger read after ingest."
+		},
+		{
+			"id": "metrics_linux_ledger",
+			"title": "The Windows reader replays a Linux ledger",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a by_device ledger copied from a Linux PC."
+		},
+		{
+			"id": "metrics_export_purge",
+			"title": "Metrics export and purge",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the dashboard's export and purge run on a real store."
+		},
+		{
+			"id": "wpm_tray_readout",
+			"title": "WPM notification-area readout",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the second tray icon watched while typing, an Explorer restart and two scales."
+		},
+		{
+			"id": "wpm_widget_position",
+			"title": "WPM widget position after a restart",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the widget dragged by hand and a restart."
+		},
+		{
+			"id": "typing_widget_bursts",
+			"title": "Typing-speed widget bursts (TWD-2)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: keys, clicks and mouse moves while the widget shows."
+		},
+		{
+			"id": "brightness_retired_shortcuts",
+			"title": "Brightness source and retired Metrics shortcuts (63, 71)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a three-OS full save and an installed upgrade."
+		},
+		{
+			"id": "window_toggles_no_webview2",
+			"title": "Ten window-toggle actions without WebView2",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: WebView2 removed and the process list read."
+		},
+		{
+			"id": "manual_steps_1_4",
+			"title": "Manual steps 1 to 4 of the maintainer checks",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the manual steps of windows-maintainer-checks.md."
+		},
+		{
+			"id": "machine_translations_review",
+			"title": "Review the machine translations of 1 November",
+			"checks": [],
+			"not_testable": "Needs a reader of each language; a run cannot judge a translation."
+		},
+		{
+			"id": "screen_readers",
+			"title": "Accessibility with Narrator and NVDA",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Narrator's and NVDA's voices, high contrast and text size; CI covers the web windows and native names."
+		},
+		{
+			"id": "reading_font_spacing",
+			"title": "Reading font and spacing",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the dashboard and the wizard restyled, judged by eye."
+		},
+		{
+			"id": "metrics_views_wpm",
+			"title": "Metrics views and WPM readouts (MET-01 to MET-19)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the readouts, Narrator and the dashboards in English, judged on screen."
+		},
+		{
+			"id": "keep_awake_export_host",
+			"title": "Keep-awake and the layout editor's export host (SNU)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: keep-awake minutes, a pause and a quit, and a copy of the install."
+		},
+		{
+			"id": "vision_worker_first_run",
+			"title": "Screen vision worker, first live run",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the library window opened and the process list read after a quit."
+		},
+		{
+			"id": "anti_sleep_library",
+			"title": "Anti-sleep library window",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: presets edited, a real Copilot prompt captured and images imported across OSes."
+		},
+		{
+			"id": "capture_to_text",
+			"title": "Ctrl+O « Capture → texte »",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a region drawn by hand on two monitors at two scales."
+		},
+		{
+			"id": "anti_sleep_copilot_click",
+			"title": "Anti-sleep auto-click on a real Copilot prompt",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a real Copilot prompt in VS Code and system dialogs that must stay unclicked."
+		},
+		{
+			"id": "keep_awake_texts",
+			"title": "Keep-awake texts name no key",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the balloon, the metrics tips and the library window read on screen."
+		},
+		{
+			"id": "auto_click_display_scales",
+			"title": "Auto-click across display scales",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: display scale changes and two monitors at different scales."
+		},
+		{
+			"id": "silent_component_failures",
+			"title": "Silent component failures",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: WebView2 and a native DLL removed, then the dialogs and the tray row read."
+		},
+		{
+			"id": "report_bug_suggest_feature",
+			"title": "Report a bug and Suggest a feature",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the GitHub forms opened in a browser and read."
+		},
+		{
+			"id": "field_report_window",
+			"title": "Field report progress window",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the report's own window watched with Narrator, its buttons and the GitHub form; the run itself is these steps."
+		},
+		{
+			"id": "field_report_never_unseen",
+			"title": "Field report never goes on unseen",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Escape, « Fermer » and the close box pressed during a run, and the question answered."
+		},
+		{
+			"id": "field_report_interrupted",
+			"title": "Interrupted field report told at the next start",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a reload, quit or kill during a run, then the next start's window read."
+		},
+		{
+			"id": "input_probe_window",
+			"title": "Input probe window explains and can be skipped",
+			"checks": [
+				{
+					"step": "field_send_probe"
+				},
+				{
+					"step": "field_hook_probe"
+				}
+			],
+			"not_testable": "Both probes show their window in the run; reading it and clicking « Passer ce test » (skipped_by_person) still needs a person."
+		},
+		{
+			"id": "input_probes_in_report",
+			"title": "Input probes inside the field report",
+			"checks": [
+				{
+					"step": "field_send_probe"
+				},
+				{
+					"step": "field_hook_probe"
+				}
+			],
+			"condition": "No key touched during the probes."
+		},
+		{
+			"id": "timing_budgets",
+			"title": "TIM-04 prediction display budget and TIM-05 timed reload",
+			"checks": [
+				{
+					"step": "driver_reload"
+				}
+			],
+			"not_testable": "driver_reload times the reload (TIM-05; the collector runs it, the in-app run cannot); TIM-04 needs a slow AI prediction seen by a person."
+		},
+		{
+			"id": "edd1_pause_configuration",
+			"title": "EDD-1, a pause stops typing, not configuration",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: every editor saved while paused and LM Studio or oMLX running."
+		},
+		{
+			"id": "tray_shortcut_hints",
+			"title": "Tray shortcut hints",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the tray menu's accelerator column read after each setting."
+		},
+		{
+			"id": "cold_tray_language",
+			"title": "Cold tray in the configured language (TRAY-01)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a right-click as soon as the icon appears, Narrator and a first run."
+		},
+		{
+			"id": "update_download_window",
+			"title": "Update download window (UPD-05, UPD-07)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a real update offered and its window's buttons."
+		},
+		{
+			"id": "pickers_prompts",
+			"title": "Pickers and prompts (PCK)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the pickers driven by keyboard, Narrator and Arabic."
+		},
+		{
+			"id": "updates_window",
+			"title": "Updates window (UPD-01, UPD-03, UPD-04)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Narrator and a local release mirror with a wrong checksum."
+		},
+		{
+			"id": "missing_tray_logo",
+			"title": "Missing tray logo (TRAY-05)",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a copy of the install with a logo removed and Narrator."
+		},
+		{
+			"id": "boot_menu_timings",
+			"title": "Boot and menu timings",
+			"checks": [
+				{
+					"step": "field_boot_cost"
+				}
+			],
+			"condition": "An idle PC.",
+			"not_testable": "field_boot_cost names this boot's duration against its budget; the menu toggles and the interleaved smoke boots of two builds are compared by a person."
+		},
+		{
+			"id": "hot_path_span_lines",
+			"title": "Hot-path span lines for a layout switch",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a layout switch at DEBUG and the field log read."
+		},
+		{
+			"id": "requalify_cohorts",
+			"title": "Requalify the key-combination and updater cohorts",
+			"checks": [],
+			"not_testable": "Needs the CI lane's generated inputs and a resealed cohort, run by the cohort tools, not the field run."
+		},
+		{
+			"id": "updater_install",
+			"title": "Updater install of 5d6beccf83",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: an installed build updated and its command line read."
+		},
+		{
+			"id": "github_api_blocked",
+			"title": "api.github.com blocked: Atom fallback",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: api.github.com blocked on the PC; field_network reaches it as any host."
+		},
+		{
+			"id": "exe_details",
+			"title": "Exe details of a CI-built Ergoptia.exe",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
+		},
+		{
+			"id": "github_issue_signed_in",
+			"title": "« Create a GitHub issue » signed in",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a signed-in browser session."
+		},
+		{
+			"id": "developer_mode",
+			"title": "Developer mode start and close",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: taskkill, run-windows-dev.ps1 and double-clicks with and without the exe."
+		},
+		{
+			"id": "corporate_network",
+			"title": "Corporate network",
+			"checks": [
+				{
+					"step": "field_network"
+				}
+			],
+			"condition": "A corporate network with a PAC.",
+			"not_testable": "field_network proves the proxy, PAC, route, TLS trust and one transfer on this network; the security warning, Kerberos, TLS inspection and revocation still need that network and a person."
+		},
+		{
+			"id": "native_tls_fixture",
+			"title": "Native Windows TLS fixture",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the Windows security warning clicked within 10 s (--interactive)."
+		},
+		{
+			"id": "native_receiving",
+			"title": "Native receiving and flow scenarios",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: the audit scenarios at their boundaries, another account and PnP."
+		},
+		{
+			"id": "signpath_application",
+			"title": "SignPath application",
+			"checks": [],
+			"not_testable": "An account action of the maintainer, not a driver behaviour."
+		},
+		{
+			"id": "update_signing_key",
+			"title": "Update-signing key",
+			"checks": [],
+			"not_testable": "An account action of the maintainer and a release, not a driver behaviour."
+		},
+		{
+			"id": "virustotal_submissions",
+			"title": "VirusTotal, Defender and vendor submissions",
+			"checks": [],
+			"not_testable": "An account action of the maintainer with vendors, not a driver behaviour."
+		},
+		{
+			"id": "tester_followups",
+			"title": "Tester follow-ups",
+			"checks": [],
+			"not_testable": "Needs the testers and their exact setups, not this PC."
+		},
+		{
+			"id": "appimage_retest",
+			"title": "/retest on appimage.github.io#10422",
+			"checks": [],
+			"not_testable": "A GitHub action of the maintainer, not a driver behaviour."
+		},
+		{
+			"id": "screen_reader_previews_switch",
+			"title": "Screen-reader switch of the previews",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row ticked and unticked."
+		},
+		{
+			"id": "address_bar_retitle_keeps_word",
+			"title": "A title change keeps the word being typed",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar while it retitles; the focused-control rule is unit-tested (test_idle_click_reset)."
+		}
+	]
+}

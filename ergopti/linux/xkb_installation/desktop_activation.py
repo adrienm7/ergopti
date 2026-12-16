@@ -1373,8 +1373,8 @@ def read_desktop_selection(desktop: str, slots: tuple[str, str]) -> DesktopSelec
 # The Ergopti GNOME Shell extension's layout switch
 # (static/ergopti_plus/linux/platform/desktop_focus/gnome/extension.js, which
 # tests/test_desktop_activation.py pins against these).
-GNOME_SWITCH_PATH = "/org/ergopti/InputSource"
-GNOME_SWITCH_INTERFACE = "org.ergopti.InputSource1"
+GNOME_SWITCH_PATH = "/fr/ergopti/InputSource"
+GNOME_SWITCH_INTERFACE = "fr.ergopti.InputSource1"
 GNOME_SWITCH_SWITCHED = "switched"
 GNOME_SWITCH_UNLISTED = "unlisted"
 GNOME_SWITCH_MISSING = "extension_missing"

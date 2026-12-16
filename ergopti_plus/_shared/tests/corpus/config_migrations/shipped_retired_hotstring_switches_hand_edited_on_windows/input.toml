@@ -1,0 +1,14 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_switches_hand_edited_on_windows/input.toml
+
+[_meta]
+schema_version = 26
+
+[hotstrings]
+autocorrection.names.enabled = false
+
+[hotstrings.french_autocorrection]
+minus = { enabled = false, time_activation_seconds = 0.75 }
+
+[hotstrings."french_magickey".text_expansion_auto]
+"enabled" = true
+time_activation_seconds = 3

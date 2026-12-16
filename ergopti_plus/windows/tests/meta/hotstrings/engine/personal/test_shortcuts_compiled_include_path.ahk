@@ -6,7 +6,7 @@
 ; Regression guard for a silent (non-crashing) sibling of the
 ; A_LocalAppData startup crash (see meta/infra/lifecycle/test_bundle_resolve_dir_local_appdata.ahk):
 ; the compiled-mode ``#Include *i ...personal_shortcuts.ahk`` line in
-; ErgoptiPlus.ahk referenced ``%A_LocalAppData%``, which is not a recognised
+; Ergoptia.ahk referenced ``%A_LocalAppData%``, which is not a recognised
 ; token for #Include's load-time ``%...%`` substitution (it is neither one of
 ; the handful of built-ins that directive supports, nor a real environment
 ; variable — the actual variable is named ``LOCALAPPDATA``). The substitution
@@ -33,16 +33,16 @@
 
 _PSCIP_CheckCompiledIncludeUsesRealEnvVar() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Src := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-	Assert(Src != "", "ErgoptiPlus.ahk must be readable")
+	Src := FileRead(WindowsDir . "\Ergoptia.ahk")
+	Assert(Src != "", "Ergoptia.ahk must be readable")
 
 	Assert(!InStr(Src, "%A_LocalAppData%"),
-		"ErgoptiPlus.ahk must not reference %A_LocalAppData% in a #Include directive — "
+		"Ergoptia.ahk must not reference %A_LocalAppData% in a #Include directive — "
 		. "it is not a recognised #Include substitution token nor a real environment "
 		. "variable, so the personal-shortcuts stub silently never loads in the compiled exe")
 
 	Assert(InStr(Src, "#Include *i %LocalAppData%\Ergopti\_generated\personal_shortcuts.ahk"),
-		"ErgoptiPlus.ahk must #Include the compiled-mode personal-shortcuts stub via "
+		"Ergoptia.ahk must #Include the compiled-mode personal-shortcuts stub via "
 		. "%LocalAppData% — matching the path EnsurePersonalShortcutsFile() actually writes to")
 }
 

@@ -136,6 +136,11 @@ body {
 		grid-column: 1 / -1;
 		grid-row: 2;
 	}
+	/* Below the centre group, which takes its row here: on that row too, the
+	   collection's button and notice were drawn over Copy, Save and Report. */
+	#collection-controls {
+		grid-row: 3;
+	}
 }
 
 button {
@@ -334,4 +339,30 @@ tr.muted td {
 #preview .hint {
 	color: var(--muted);
 	margin: 0.4em 0;
+}
+
+/* ── Small window ────────────────────────────────────────────────────────── */
+
+/* A window narrowed to 320 CSS px or zoomed to 400 % (WCAG 1.4.10), below
+   every size the app opens it at, cannot hold its fixed panes: capped at a
+   share of the window, the toolbar was all pinned buttons, and the day log
+   option under them could not be reached. The document grows with its
+   content and scrolls instead (tools/test/browser/app-windows-zoom). */
+@media (max-width: 400px), (max-height: 300px) {
+	html,
+	body {
+		height: auto;
+		min-height: 100%;
+	}
+	.toolbar,
+	#preview {
+		max-height: none;
+		overflow-y: visible;
+	}
+	.toolbar .buttons {
+		position: static;
+	}
+	#content {
+		overflow-y: visible;
+	}
 }

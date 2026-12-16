@@ -40,6 +40,12 @@
 --- 4. Fails loudly and specifically. A missing library is reported with the
 ---    package name for the running distribution family, because "no tray icon"
 ---    is otherwise indistinguishable from a daemon that did not start.
+--- 5. Row images through dbusmenu, not GTK. A row's `image` (a PNG path: a
+---    language flag, a bundled app's icon) is set as the dbusmenu "icon-data"
+---    of the item libdbusmenu-gtk exported for the row. GtkImageMenuItem, the
+---    GTK way, is deprecated and cannot be a check item, so a language row
+---    would have lost either its flag or its tick. Panels draw it; the XEmbed
+---    fallback, which pops the GtkMenu up itself, shows rows without images.
 --- ==============================================================================
 
 local M = {}
@@ -78,6 +84,11 @@ local CANDIDATE_LIBS = {
 	indicator = { "ayatana-appindicator3.so.1", "ayatana-appindicator3", "appindicator3.so.1" },
 	gtk       = { "gtk-3.so.0", "gtk-3" },
 	gobject   = { "gobject-2.0.so.0", "gobject-2.0" },
+	-- The menu exporter libayatana links, both flavours (ayatana and canonical)
+	-- ship these sonames. Loaded by soname, they resolve to the copy the
+	-- indicator already brought in, the private runtime's fallback included.
+	dbusmenu_gtk  = { "dbusmenu-gtk3.so.4", "dbusmenu-gtk3" },
+	dbusmenu_glib = { "dbusmenu-glib.so.4", "dbusmenu-glib" },
 }
 
 -- The private runtime's own libayatana (tools/build/stage-linux-network-runtime.py
@@ -152,6 +163,12 @@ local _menu_actions = {}
 -- in steady state), and whether this tick holds the context.
 local _glib_wait = { native = nil, context = nil, fds = nil, capacity = 0, count = 0,
 	priority = nil, timeout = nil, held = false }
+
+-- Row images: each file's PNG bytes by path, false once it could not be read,
+-- and the failures already logged: a row image that cannot be shown is said
+-- once, not at every rebuild, and its row is still shown.
+local _image_bytes = {}
+local _image_failures = {}
 
 --- Loads the first of a list of sonames that resolves.
 --- @param ffi table The FFI module.
@@ -475,6 +492,102 @@ local function lazy_node(lib, parent, items, disabled, owned, path)
 	return node
 end
 
+--- Logs one row image failure, once per key.
+--- @param key string What failed, for the once-only record.
+--- @param format string
+--- @param ... any
+local function image_failure(key, format, ...)
+	if _image_failures[key] then return end
+	_image_failures[key] = true
+	Logger.error(LOG, format, ...)
+end
+
+--- Binds the dbusmenu calls row images need, once. A test binding carries
+--- its own `dbusmenu` table, or false for a machine without the library.
+--- @param lib table
+--- @return table|nil { gtk, glib }
+local function image_binding(lib)
+	if lib.dbusmenu ~= nil then return lib.dbusmenu or nil end
+	lib.dbusmenu = false
+	local ok_cdef, cdef_err = pcall(lib.ffi.cdef, [[
+		typedef void DbusmenuMenuitem;
+		DbusmenuMenuitem* dbusmenu_gtk_parse_get_cached_item(GtkWidget *widget);
+		gboolean dbusmenu_menuitem_property_set_byte_array(DbusmenuMenuitem *mi, const char *property,
+		                                                   const unsigned char *value, size_t nelements);
+		void     dbusmenu_menuitem_property_remove(DbusmenuMenuitem *mi, const char *property);
+	]])
+	if not ok_cdef and not tostring(cdef_err):find("redefin", 1, true) then
+		image_failure("binding", "Menu row images unavailable — ffi.cdef failed: %s; rows are shown without them.",
+			tostring(cdef_err))
+		return nil
+	end
+	local gtk = load_any(lib.ffi, CANDIDATE_LIBS.dbusmenu_gtk)
+	local glib = load_any(lib.ffi, CANDIDATE_LIBS.dbusmenu_glib)
+	if not gtk or not glib then
+		image_failure("binding", "Menu row images unavailable — libdbusmenu-%s could not be loaded; rows are shown"
+			.. " without them.", gtk and "glib" or "gtk3")
+		return nil
+	end
+	lib.dbusmenu = { gtk = gtk, glib = glib }
+	return lib.dbusmenu
+end
+
+--- The PNG bytes of a row image, read once per session.
+--- @param path string Absolute path.
+--- @return string|nil
+local function image_bytes(path)
+	local cached = _image_bytes[path]
+	if cached ~= nil then return cached or nil end
+	local bytes, reason = nil, "it cannot be opened"
+	local handle, open_err = io.open(path, "rb")
+	if handle then
+		bytes = handle:read("*a")
+		handle:close()
+		if type(bytes) ~= "string" or bytes:sub(1, 8) ~= "\137PNG\r\n\26\n" then
+			bytes, reason = nil, "it is not a PNG image"
+		end
+	elseif open_err then
+		reason = tostring(open_err)
+	end
+	_image_bytes[path] = bytes or false
+	if not bytes then
+		image_failure("file:" .. path, "Menu row image %s cannot be shown (%s); its row is shown without it.",
+			path, reason)
+	end
+	return bytes
+end
+
+--- Gives a row the image of `item`, or takes its image away. The row must be
+--- in its menu already: libdbusmenu-gtk exports a widget when it is added.
+--- @param lib table
+--- @param row table
+--- @param image any The item's `image`: an absolute PNG path, or nil.
+local function apply_image(lib, row, image)
+	if image ~= nil and type(image) ~= "string" then
+		image_failure("type:" .. type(image), "Menu row '%s' carries a %s image, not a PNG path; it is shown without it.",
+			tostring(row.label), type(image))
+		image = nil
+	end
+	if image == row.image then return end
+	row.image = image
+	local binding = image_binding(lib)
+	if not binding then return end
+	local exported = binding.gtk.dbusmenu_gtk_parse_get_cached_item(row.widget)
+	if exported == nil then
+		image_failure("export:" .. tostring(row.label), "Menu row '%s' has no dbusmenu item to carry its image;"
+			.. " it is shown without it.", tostring(row.label))
+		return
+	end
+	-- "icon-data" is libdbusmenu's DBUSMENU_MENUITEM_PROP_ICON_DATA, the property
+	-- a panel draws a row's PNG from; the FFI cannot read the C macro itself.
+	local bytes = image and image_bytes(image)
+	if bytes then
+		binding.glib.dbusmenu_menuitem_property_set_byte_array(exported, "icon-data", bytes, #bytes)
+	else
+		binding.glib.dbusmenu_menuitem_property_remove(exported, "icon-data")
+	end
+end
+
 --- Creates the widget of one row and appends it, or inserts it at a position.
 --- @param lib table
 --- @param node table
@@ -516,6 +629,7 @@ local function add_row(lib, node, item, owned, index)
 		lib.gtk.gtk_menu_shell_append(node.menu, row.widget)
 	end
 	lib.gtk.gtk_widget_show(row.widget)
+	if row.kind ~= "separator" then apply_image(lib, row, item.image) end
 	return row
 end
 
@@ -604,7 +718,7 @@ local function replace_row(lib, node, index, item, owned)
 	Perf.count("tray.row_replacements")
 end
 
---- Updates one row in place: its check, its sensitivity and its action.
+--- Updates one row in place: its check, its sensitivity, its image and its action.
 --- @param lib table
 --- @param node table
 --- @param row table
@@ -620,6 +734,7 @@ local function patch_row(lib, node, row, item, owned)
 		row.sensitive = not disabled
 		lib.gtk.gtk_widget_set_sensitive(row.widget, disabled and 0 or 1)
 	end
+	if row.kind ~= "separator" then apply_image(lib, row, item.image) end
 	if row.has_sub then
 		patch_node(lib, row.sub, item.menu, disabled, owned)
 	else
@@ -663,7 +778,7 @@ end
 --- Builds a top-level menu node from the neutral tree the renderer emits: its
 --- own rows now, every submenu when it is opened.
 ---
---- The tree shape is the shared one: { title, fn, menu, checked, disabled }.
+--- The tree shape is the shared one: { title, fn, menu, checked, disabled, image }.
 --- Nothing here knows what a hotstring is, which is what lets the whole menu be
 --- decided by the manifest and this file be the only part that is GTK.
 --- @param lib table
@@ -738,7 +853,7 @@ end
 --- Replaces the icon.
 --- @param icon_name string
 --- @param description string|nil The icon's accessible description, what a
----   screen reader says for the item (« Ergopti+ (paused) »); "" when absent.
+---   screen reader says for the item (« Ergoptia (paused) »); "" when absent.
 --- @return boolean
 function M.set_icon(icon_name, description)
 	local lib = bind()

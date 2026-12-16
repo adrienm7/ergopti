@@ -11,7 +11,7 @@
 #SingleInstance Off
 #Warn All, StdOut
 
-#Include %A_ScriptDir%\..\..\infra\chord.ahk
+#Include %A_ScriptDir%\..\..\keyboard\engine\layers\chord.ahk
 #Include %A_ScriptDir%\..\..\platform\input\hotkey_registrar.ahk
 
 LoggerDebug(*) => 0

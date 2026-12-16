@@ -24,7 +24,7 @@ _DRLR_AssertGuardInDeferred() {
 	Body := _DriverFuncBody("HSE_DeferredRegistrationSlice")
 	Assert(Body != "", "HSE_DeferredRegistrationSlice must exist in the driver source")
 	
-	GuardIdx := InStr(Body, "HSE_SeqReservationCurrent(Job.Reservation)")
+	GuardIdx := InStr(Body, "HSE_SeqReservationCurrent(Job.Segments[")
 	Assert(GuardIdx > 0 and GuardIdx < InStr(Body, "HSE_SeqReservationOpen("),
 		"a deferred slice must refuse a block a live rebuild's registry clear dropped (deferred-queue-not-cancelled-on-live-rebuild)")
 }

@@ -136,11 +136,11 @@ end
 function M.privacy_owner()
 	local Window = require("platform.focus.window_info")
 	local Detector = require("platform.focus.secure_field_detector")
-	local Keystats = require("modules.keystats.keystats")
+	local Keystats = require("metrics.engine.keystats")
 	local Clock = require("core.logger.engine.monotonic")
 	local Timings = require("core.timing.engine.timings")
 	local Watch = require("platform.focus.atspi_focus_watch").new()
-	local Guard = require("modules.keystats.focus_guard").new({
+	local Guard = require("metrics.engine.focus_guard").new({
 		watch = Watch, detector = Detector, keystats = Keystats,
 		now_ms = Clock.now_ms, settle_ms = Timings.ms("privacy", "focus_settle_ms"),
 		retry_ms = Timings.ms("privacy", "context_retry_ms"),

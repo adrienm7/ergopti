@@ -8,7 +8,7 @@
 ; variable — only ``EnvGet("LOCALAPPDATA")`` resolves it — so AHK silently
 ; auto-declared ``A_LocalAppData`` as an unassigned local and threw
 ; "This local variable has not been assigned a value" the instant
-; ``Bundle_Init()`` ran, which is the very first call in ErgoptiPlus.ahk's
+; ``Bundle_Init()`` ran, which is the very first call in Ergoptia.ahk's
 ; auto-execute section (before Logger even exists to record the failure).
 ; Every compiled launch crashed on this line.
 ;

@@ -395,6 +395,7 @@
 		"tray_quit",
 		"typed_language_without_dictionary",
 		"typing",
+		"typing_debounced",
 		"unaddressable-section",
 		"unadmitted-source",
 		"unauthenticated",
@@ -676,7 +677,7 @@
 			"function": "InputProbe_HookRecord"
 		},
 		{
-			"file": "static/ergopti_plus/windows/ui/layout_manager/composer_check.ahk",
+			"file": "static/ergopti_plus/windows/layouts/ui/layout_manager/composer_check.ahk",
 			"function": "ComposerCheck_LogLine"
 		}
 	],

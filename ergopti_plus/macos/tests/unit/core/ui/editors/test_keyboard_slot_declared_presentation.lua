@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local corpus = assert(Json.decode(assert(helpers.read_fixture("keyboard_slot_selection_original_presentation.json"))))
+local corpus = assert(Json.decode(assert(helpers.read_fixture("layouts/keyboard_slot_selection_original_presentation.json"))))
 
 local function fixture(callback, cleanup_failures)
 	cleanup_failures = cleanup_failures or {}
@@ -17,11 +17,11 @@ local function fixture(callback, cleanup_failures)
 	local previous_base = rawget(_G, "_base_dir")
 	local ok, failure = xpcall(function()
 		helpers.with_stub_scope({
-			"core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "ui.action_picker", "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core",
+			"core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "shortcuts.ui.action_picker", "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core",
 			"core.logger.engine.logger", "core.fs.engine.paths", "settings.engine.paths", "core.timing.engine.deferred_work",
 			"core.fs.adapters.json_codec", "core.events.timer_scheduler", "core.fs.adapters.storage", "core.ui.engine.webview.i18n_seed",
 			"core.ui.engine.window_titles", "core.ui.engine.webview.presentation", "apps.engine.program_provider_picker",
-			"core.process.adapters.program_providers", "adapters.apple_shortcuts_native", "hs", "tests.stubs.hs",
+			"core.process.adapters.program_providers", "shortcuts.adapters.apple_shortcuts_native", "hs", "tests.stubs.hs",
 			"_generated.locale_table", "core.logger.adapters.log_transport", "core.fs.engine.app_dirs",
 			"diagnostics.engine.reports.redact", "core.lifecycle.engine.launcher_environment", "core.logger.engine.log_folders", "core.logger.engine", "menu.engine.labels",
 		}, function()
@@ -108,9 +108,9 @@ local function fixture(callback, cleanup_failures)
 				package.loaded["core.ui.ui.builder"] = nil
 				local builder = require("core.ui.ui.builder")
 				package.loaded["core.process.adapters.program_providers"] = {}
-				package.loaded["adapters.apple_shortcuts_native"] = {}
-				package.loaded["ui.action_picker"] = nil
-				local picker = require("ui.action_picker")
+				package.loaded["shortcuts.adapters.apple_shortcuts_native"] = {}
+				package.loaded["shortcuts.ui.action_picker"] = nil
+				local picker = require("shortcuts.ui.action_picker")
 				close_owned_picker = picker.close
 				local titles = require("core.ui.engine.window_titles")
 				local function open(opts)
@@ -523,7 +523,7 @@ helpers.describe("explicit native window-title contexts", function()
 end)
 
 
-local contextual_original = assert(Json.decode(assert(helpers.read_fixture("contextual_picker_original_prefixes.json"))))
+local contextual_original = assert(Json.decode(assert(helpers.read_fixture("core/contextual_picker_original_prefixes.json"))))
 helpers.describe("declared keyboard action contextual title receiving", function()
 	for code, expected in pairs(contextual_original.locales) do
 		for _, suffix in ipairs(contextual_original.suffix_cases) do
@@ -533,7 +533,7 @@ helpers.describe("declared keyboard action contextual title receiving", function
 					helpers.assert_true(open({ presentation_id = "keyboard_slot_action", presentation_suffix = suffix,
 						items = {}, current = "none" }))
 					helpers.assert_eq(state.creates, 1)
-					helpers.assert_eq(state.views[1].captions[1], "ErgoptiPlus — " .. expected.mac_prefix .. suffix)
+					helpers.assert_eq(state.views[1].captions[1], "Ergoptia — " .. expected.mac_prefix .. suffix)
 					ready()
 					local payload = state.payloads[#state.payloads]
 					helpers.assert_eq(payload.title, expected.mac_prefix .. suffix)

@@ -148,7 +148,7 @@ _SQLMO_IsolatedNative() {
 		Receipt.Errors := Errors
 	}
 	Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
-		["/ErrorStdOut", A_ScriptDir . "\support\sqlite_module_child.ahk"], Done)
+		["/ErrorStdOut", A_ScriptDir . "\support\core\sqlite_module_child.ahk"], Done)
 	try {
 		AssertTrue(Handle.start(), "the isolated native child must start")
 		Started := A_TickCount

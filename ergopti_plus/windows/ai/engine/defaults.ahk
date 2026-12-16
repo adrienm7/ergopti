@@ -155,6 +155,22 @@ _LLMD_HasKey(raw, key) {
 ; ================================
 
 /**
+ * Returns the absolute path to a file inside _shared/ai/data/.
+ * Walks up from the current script location to find the _shared sibling.
+ * @param {string} filename - Filename within _shared/ai/data/ (e.g. "models.json").
+ * @returns {string} Absolute path, or "" if not found.
+ */
+LLM_GetSharedPath(filename) {
+	global _SharedDir
+	; so a single canonical path is enough; the legacy multi-candidate fallback
+	; was only useful when the script could be invoked from arbitrary cwds.
+	canonical := _SharedDir . "\ai\data\" . filename
+	if FileExist(canonical)
+		return canonical
+	return ""
+}
+
+/**
  * Loads defaults.json from _shared/ai/data/ and populates the global LLM_Defaults
  * Map. defaults.json is REQUIRED: a missing/unreadable file or any missing
  * shared key raises (fail fast) rather than substituting a hardcoded mirror that

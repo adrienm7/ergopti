@@ -8,7 +8,7 @@
 --- trigrams the user really typed on this machine, and the same counts of the
 --- final text (schema 2). macOS and Linux call it
 --- from their layout editor window hosts; the Windows host builds the same
---- payload in windows/ui/layout_manager/editor_window.ahk.
+--- payload in windows/layouts/ui/layout_manager/editor_window.ahk.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Read only and local: the payload is built from the reader's projection of

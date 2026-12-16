@@ -112,9 +112,9 @@ local function native_transport()
 		if code == 4 then return "" end -- EINTR retries within the pump's work bound.
 		return nil, "read failed"
 	end
-	function transport.request(request)
+	function transport.request(request, selection)
 		if control_fd == nil then return false end
-		local encoded = "R" .. tostring(request) .. "\n"
+		local encoded = (selection == true and "S" or "R") .. tostring(request) .. "\n"
 		return ffi.C.write(control_fd, encoded, #encoded) == #encoded
 	end
 	function transport.command()
@@ -153,6 +153,9 @@ function M.new(options)
 	-- The kind of the answer to answered_request: "snapshot", "unknown" or
 	-- "absent" (the focused window is on no application of the bus).
 	local answered_kind = nil
+	-- The selected length the answer to answered_request carried: only a
+	-- selection request's snapshot has one, nil otherwise.
+	local answered_selected = nil
 	-- The session's accessibility switch as the worker found it.
 	local accessibility = nil
 	-- Whether this watcher's worker turned the switch on, so stop() turns it
@@ -212,6 +215,7 @@ function M.new(options)
 		operation = nil
 		receipt, last_at, sequence, request, pending, received = nil, nil, 0, 0, "", false
 		answered_request, answered_at, answered_kind, requested_at = -1, nil, nil, nil
+		answered_selected = nil
 		watcher.started_at = now_ms()
 		local ok, owned = pcall(create_transport)
 		if not ok or type(owned) ~= "table" then fail("transport unavailable"); return false end
@@ -245,6 +249,8 @@ function M.new(options)
 		if kind == "snapshot" then
 			if not ready or type(message.role) ~= "number" or message.role < 0 or message.role % 1 ~= 0
 				or type(message.active_scope) ~= "boolean" then return false end
+			if message.selected ~= nil and (type(message.selected) ~= "number" or message.selected < 0
+				or message.selected % 1 ~= 0) then return false end
 			if message.active_scope == true and type(message.bus) == "string" and message.bus:match("^:%d+%.%d+$")
 				and type(message.path) == "string" and message.path:match("^/[%w_/]+$") then
 				candidate = { role = message.role, bus = message.bus, path = message.path }
@@ -275,6 +281,7 @@ function M.new(options)
 		end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
 		answered_request, answered_at, answered_kind = request, message.at_ms, kind
+		answered_selected = kind == "snapshot" and message.selected or nil
 		publish(kind == "snapshot" and candidate or nil)
 		return true
 	end
@@ -332,6 +339,35 @@ function M.new(options)
 		return true
 	end
 
+	--- Sends one request and waits for its fresh answer within the budget.
+	--- @param budget_ms number|nil Answer deadline; nil for the input budget.
+	--- @param selection boolean True asks the focused field's selected length too.
+	--- @return boolean answered
+	local function await(budget_ms, selection)
+		assert(budget_ms == nil or (type(budget_ms) == "number" and budget_ms > 0
+			and budget_ms % 1 == 0 and budget_ms <= lease_ms), "focus barrier budget refused")
+		watcher.pump()
+		if not ready or failed or not transport then return false end
+		request, requested_at = request + 1, now_ms()
+		if not transport.request(request, selection) then fail("admission request refused"); return false end
+		local deadline = now_ms() + (budget_ms or barrier_ms)
+		while true do
+			-- The scheduler may resume a one-millisecond pause after the budget.
+			-- Drain once without waiting, accepting only a response the worker
+			-- actually emitted before the deadline and whose source lease holds.
+			watcher.pump()
+			if failed then return false end
+			if answered_request == request then
+				if answered_at <= deadline and now_ms() - answered_at <= lease_ms then return true end
+				break
+			end
+			if now_ms() > deadline then break end
+			pause()
+		end
+		publish(nil)
+		return false
+	end
+
 	--- Obtains a causally fresh resident answer before logical input collection.
 	--- Timeout withholds logical collection and never starts a second process.
 	--- An input callback keeps the short default budget, since a physical key
@@ -341,28 +377,20 @@ function M.new(options)
 	--- @param budget_ms number|nil Answer deadline; nil for the input budget.
 	--- @return table|nil receipt
 	function watcher.barrier(budget_ms)
-		assert(budget_ms == nil or (type(budget_ms) == "number" and budget_ms > 0
-			and budget_ms % 1 == 0 and budget_ms <= lease_ms), "focus barrier budget refused")
-		watcher.pump()
-		if not ready or failed or not transport then return nil end
-		request, requested_at = request + 1, now_ms()
-		if not transport.request(request) then fail("admission request refused"); return nil end
-		local deadline = now_ms() + (budget_ms or barrier_ms)
-		while true do
-			-- The scheduler may resume a one-millisecond pause after the budget.
-			-- Drain once without waiting, accepting only a response the worker
-			-- actually emitted before the deadline and whose source lease holds.
-			watcher.pump()
-			if failed then return nil end
-			if answered_request == request then
-				if answered_at <= deadline and now_ms() - answered_at <= lease_ms then return watcher.snapshot() end
-				break
-			end
-			if now_ms() > deadline then break end
-			pause()
-		end
-		publish(nil)
-		return nil
+		if not await(budget_ms, false) then return nil end
+		return watcher.snapshot()
+	end
+
+	--- How many characters the focused field holds selected, asked only when a
+	--- replacement fires in a browser: an address bar selects its inline
+	--- completion after the caret and the first Backspace only clears it. The
+	--- worker reads the selection's offsets, never its text. The answer is also
+	--- a fresh barrier receipt.
+	--- @param budget_ms number|nil Answer deadline; nil for the input budget.
+	--- @return integer|nil length nil without a fresh answer or a readable field.
+	function watcher.selection_length(budget_ms)
+		if not await(budget_ms, true) or not watcher.snapshot() then return nil end
+		return answered_selected
 	end
 
 	--- Answers without waiting, for an input callback once the worker let a

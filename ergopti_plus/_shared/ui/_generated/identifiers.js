@@ -7,10 +7,10 @@
 const ERGOPTI_IDENTIFIERS = Object.freeze({
 	app: Object.freeze({
 		name: 'ErgoptiPlus',
-		ahk: 'ErgoptiPlus.ahk',
-		exe: 'ErgoptiPlus.exe',
+		ahk: 'Ergoptia.ahk',
+		exe: 'Ergoptia.exe',
 		bundle: 'ErgoptiPlus.app',
-		display_name: 'Ergopti+'
+		display_name: 'Ergoptia'
 	}),
 	bundle_ids: Object.freeze({
 		launcher: 'com.ergoptiplus.app',

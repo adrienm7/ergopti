@@ -21,14 +21,14 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ProfilesFixture = require("tests.support.llm_profiles_fixture")
+local ProfilesFixture = require("tests.support.ai.profiles_fixture")
 local Fakes = require("tests.fakes")
 local Json = require("core.text.engine.json")
 local EvdevCodes = require("platform.input.evdev_codes")
 
 -- The Left arrow's kernel code (input-event-codes.h KEY_LEFT)
 local KEY_LEFT = 105
-local PreferencesFixture = require("tests.support.llm_preferences_fixture")
+local PreferencesFixture = require("tests.support.ai.preferences_fixture")
 local Rewrite = require("ai.engine.prediction.rewrite")
 
 local ENTRY = { id = "cerebras-1", provider = "cerebras", label = "Cerebras", token = "k", model = "", base_url = "" }
@@ -42,7 +42,7 @@ local RESERVED_CODES = { [42] = true, [54] = true, [29] = true, [97] = true, [56
 local RELOADED = {
 	"ai.engine.prediction.engine", "ai.engine.settings.settings", "ai.engine.settings.profile_settings",
 	"ai.engine.settings.display_settings", "ai.engine.settings.trigger_settings", "ai.engine.settings.navigation_settings",
-	"ai.engine.api.api_remote", "hotstrings.engine.injector", "hotstrings.engine.selected_output", "adapters.keyboard_layout", "adapters.xkb_capture",
+	"ai.engine.api.api_remote", "hotstrings.engine.injector", "hotstrings.engine.selected_output", "layouts.adapters.keyboard_layout", "layouts.adapters.xkb_capture",
 }
 local FAKED = {
 	"platform.focus.secure_field_detector", "core.network.adapters.http_client", "ai.engine.settings.api_entries",
@@ -146,9 +146,9 @@ local function scenario(opts, body)
 		}
 
 		-- The injector types on a recording uinput channel over a fake layout
-		require("adapters.xkb_capture").caps_locked = function() return false end
+		require("layouts.adapters.xkb_capture").caps_locked = function() return false end
 		local layout, char_of = build_layout()
-		require("adapters.keyboard_layout")._set_table_for_test(layout)
+		require("layouts.adapters.keyboard_layout")._set_table_for_test(layout)
 		local channel = {
 			is_open = function() return true end,
 			emit = function(code, value)
@@ -538,7 +538,7 @@ helpers.describe("tone actions: refusals and dropped answers", function()
 	helpers.it("drops a pending tone answer after choosing another API entry (ai-pass2-entry)", function()
 		scenario({ selection = "merci pour ton aide" }, function(world)
 			helpers.assert_eq(world.handlers.llm_tone_more_formal("tap_3", nil), true)
-			local rows = require("tests.support.ui.menu.llm.api_page_rows").rows(require("ai.ui.menu.backend_rows"),
+			local rows = require("tests.support.menu.ui.llm.api_page_rows").rows(require("ai.ui.menu.backend_rows"),
 				world.engine, {}, nil)
 			local selected = false
 			for _, row in ipairs(rows) do
@@ -743,7 +743,7 @@ helpers.describe("active API entry deletion", function()
 	helpers.it("ai-pass2-remove retires the active request before deleting its entry", function()
 		scenario({ selection = "merci pour ton aide" }, function(world)
 			helpers.assert_true(world.engine.shift_tone(require("ai.engine.prediction.tone").MORE_FORMAL, false))
-			local rows = require("tests.support.ui.menu.llm.api_page_rows").rows(require("ai.ui.menu.backend_rows"),
+			local rows = require("tests.support.menu.ui.llm.api_page_rows").rows(require("ai.ui.menu.backend_rows"),
 				world.engine, { confirm = function() return true end }, nil)
 			local removed = false
 			for _, row in ipairs(rows) do

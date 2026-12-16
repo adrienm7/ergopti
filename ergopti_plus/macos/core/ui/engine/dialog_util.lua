@@ -303,16 +303,35 @@ function M.choose_application(message, title)
 	return type(path) == "string" and path ~= "" and path or nil
 end
 
---- The folder the file-or-folder chooser opens on: the user's home.
+--- The folder the file-or-folder chooser opens on when no stored path exists: the user's home.
 local HOME_DIR = os.getenv("HOME") or "/"
+
+--- The folder the open_path chooser opens on: the stored path's, as on Windows
+--- and Linux, so editing a binding starts from the item it opens today. A
+--- stored file opens its folder (the panel's directory must be a folder); a
+--- path that is gone or cannot be inspected opens the home folder.
+--- @param stored string|nil The stored absolute path, nil when none is stored.
+--- @param followed_mode function|nil fn(path) -> status, mode (tests); file_system.followed_mode.
+--- @return string directory Absolute folder.
+function M.path_picker_directory(stored, followed_mode)
+	if type(stored) ~= "string" or stored:sub(1, 1) ~= "/" then return HOME_DIR end
+	followed_mode = followed_mode or require("core.fs.adapters.file_system").followed_mode
+	local status, mode = followed_mode(stored)
+	if status ~= "present" then return HOME_DIR end
+	if mode == "directory" then return stored end
+	local parent = stored:match("^(.*)/[^/]+/*$")
+	if parent == nil then return HOME_DIR end
+	return parent == "" and "/" or parent
+end
 
 --- Builds the native file-or-folder panel of the open_path editor through the
 --- in-process AppleScript port: any file or folder may be chosen, and an alias
 --- resolves to the item it names.
 --- @param message string The panel's unchanged message.
 --- @param title string|nil The translated, brandless parameter title.
+--- @param directory string|nil The folder it opens on; the home folder when nil.
 --- @return string script The escaped native panel source.
-function M.path_picker_script(message, title)
+function M.path_picker_script(message, title, directory)
 	return text_utils.applescript_format([[
 use framework "AppKit"
 use scripting additions
@@ -331,17 +350,19 @@ set chosenURLs to panel's |URLs|()
 if (chosenURLs's |count|()) is 0 then return missing value
 set chosenURL to chosenURLs's firstObject()
 return (chosenURL's |path|()) as text
-]], WindowTitles.compose(title), message, HOME_DIR)
+]], WindowTitles.compose(title), message, directory or HOME_DIR)
 end
 
 --- Focus-aware file-or-folder chooser for the open_path editor. Modal, like
 --- choose_application, and opened from a menu, never from the keyboard tap.
 --- @param message string The panel's message.
 --- @param title string|nil The translated, brandless parameter title.
+--- @param stored string|nil The stored path the panel opens on (its folder for a file).
 --- @return string|nil path The chosen path, nil when cancelled.
-function M.choose_path(message, title)
+function M.choose_path(message, title, stored)
 	focus_hammerspoon()
-	local ok, path = Logger.run_modal(hs.osascript.applescript, M.path_picker_script(message, title))
+	local ok, path = Logger.run_modal(hs.osascript.applescript,
+		M.path_picker_script(message, title, M.path_picker_directory(stored)))
 	if ok ~= true then
 		error("dialog_util.choose_path: the native file-or-folder picker failed", 2)
 	end

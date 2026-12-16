@@ -15,10 +15,10 @@
 let kAppFolderName = "Ergopti"
 
 /// Daily unified log: <prefix>yyyy-MM-dd<extension>.
-let kLogUnifiedPrefix = "ErgoptiPlus_"
+let kLogUnifiedPrefix = "Ergoptia_"
 
 /// Daily WARNING and ERROR mirror: <prefix>yyyy-MM-dd<extension>.
-let kLogErrorsPrefix = "ErgoptiPlus_errors_"
+let kLogErrorsPrefix = "Ergoptia_errors_"
 
 /// Extension of every log file.
 let kLogFileExtension = ".log"
@@ -38,6 +38,12 @@ let kRetiredTopicalLogNames: Set<String> = [
 	"ErgoptiPlus_tray.log",
 	"ErgoptiPlus_mlx.log",
 	"ErgoptiPlus_karabiner.log",
+]
+
+/// Prefixes of an earlier app name: their dated logs go whatever their date.
+let kRetiredLogPrefixes: [String] = [
+	"ErgoptiPlus_errors_",
+	"ErgoptiPlus_",
 ]
 
 /// Default logs folder, relative to the home folder.

@@ -883,8 +883,34 @@ TestHSE_DeferredRowsKeepTheirBootRank() {
 Test("HSE deferred rows keep their boot rank in a collision (hotstring-deferred-rank)",
     TestHSE_DeferredRowsKeepTheirBootRank)
 
+; A queued slice can run in the instant the last slice releases Critical; it
+; must find the finished job gone or refuse it, never index past its segments.
+TestHSE_DeferredSliceRefusesAFinishedJob() {
+    global HSE_DeferredRegistration, HSE_RegistryByGroup
+    HSE_TestReset()
+    try {
+        Rows := []
+        loop 3
+            Rows.Push(["finished" . A_Index, "deferred.finished"])
+        HSE_DeferRegistration("Finished probe", [_HSE_DeferredRankStep(Rows)])
+        Job := HSE_DeferredRegistration
+        AssertTrue(HSE_DeferredRegistrationSlice(1000), "a full budget registers the whole job")
+        AssertFalse(HSE_DeferredRegistrationPending(), "the finishing slice drops its job")
+        AssertEqual(3, HSE_RegistryByGroup["deferred.finished"].Length)
+        ; The interleaving the release allows: the finished job is still current.
+        HSE_DeferredRegistration := Job
+        AssertFalse(HSE_DeferredRegistrationSlice(0), "a finished job has nothing left to register")
+        AssertEqual(3, HSE_RegistryByGroup["deferred.finished"].Length, "no row registers twice")
+    } finally {
+        HSE_DeferredRegistration := 0
+        HSE_TestReset()
+    }
+}
+Test("HSE a slice entered after the last one finishes refuses the finished job (hotstring-deferred-rank)",
+    TestHSE_DeferredSliceRefusesAFinishedJob)
+
 TestHSE_DeferredRowsRegisterInSlices() {
-    global HSE_RegistryByGroup, HSE_SeqReservation
+    global HSE_RegistryByGroup, HSE_SeqReservations
     HSE_TestReset()
     try {
         Rows := []
@@ -898,7 +924,7 @@ TestHSE_DeferredRowsRegisterInSlices() {
         while HSE_DeferredRegistrationPending()
             HSE_DeferredRegistrationSlice(0)
         AssertEqual(70, HSE_RegistryByGroup["deferred.slices"].Length, "every row registers exactly once")
-        AssertEqual(0, HSE_SeqReservation, "the block is released with the last row")
+        AssertEqual(0, HSE_SeqReservations.Length, "the block is released with the last row")
     } finally {
         HSE_DeferredRegistrationCancel()
         HSE_TestReset()
@@ -932,5 +958,99 @@ TestHSE_DeferredRowsStopAtARegistryClear() {
 }
 Test("HSE deferred rows stop at a registry clear or cancel (hotstring-deferred-rank)",
     TestHSE_DeferredRowsStopAtARegistryClear)
+
+; hotstring-deferred-slice-2026-12-12: a slice read the clock only after a run of
+; 32 rows, so on the live driver the emoji slices took 40-50 ms against a 25 ms
+; budget; and every spec it registered after ready hid the tooltip and queued a
+; render, several times the registration itself. A slice now ends within one row
+; of its budget and runs as one registry transition.
+_HSE_DeferredSlowStep(Rows, RowMs, Depths) {
+    return { Rows: Rows, Register: (Run) => _HSE_DeferredSlowRegister(Run, RowMs, Depths) }
+}
+
+_HSE_DeferredSlowRegister(Run, RowMs, Depths) {
+    global HSE_RegistryTransitionDepth
+    for Row in Run {
+        Depths.Push(HSE_RegistryTransitionDepth)
+        Deadline := PerfClockTicks() + RowMs * PerfClockFrequency() / 1000
+        while (PerfClockTicks() < Deadline)
+            continue
+        HSE_Register("*?", Row[1], () => 0, Map("group", Row[2], "Priority", 10))
+    }
+}
+
+TestHSE_DeferredSliceEndsWithinOneRowOfItsBudget() {
+    global HSE_RegistryByGroup, HSE_RegistryTransitionDepth
+    HSE_TestReset()
+    try {
+        Rows := []
+        loop 40
+            Rows.Push(["slow" . A_Index, "deferred.slow"])
+        Depths := []
+        HSE_DeferRegistration("Budget probe", [_HSE_DeferredSlowStep(Rows, 2, Depths)])
+        ; Counted in rows, not milliseconds: a preempted slice registers fewer
+        ; rows, never more. Rows of 2 ms pass a 5 ms budget at the third. Critical
+        ; keeps the gap timer each slice arms from running a slice in between.
+        MostRows := 0
+        Slices := 0
+        PreviousCritical := Critical("On")
+        while HSE_DeferredRegistrationPending() {
+            Done := HSE_RegistryByGroup.Has("deferred.slow") ? HSE_RegistryByGroup["deferred.slow"].Length : 0
+            HSE_DeferredRegistrationSlice(5)
+            MostRows := Max(MostRows, HSE_RegistryByGroup["deferred.slow"].Length - Done)
+            Slices += 1
+        }
+        Critical(PreviousCritical)
+        AssertEqual(40, HSE_RegistryByGroup["deferred.slow"].Length, "every row registers exactly once")
+        AssertTrue(MostRows <= 3, "a slice ends within one row of its budget, one registered " . MostRows . " rows")
+        AssertTrue(Slices >= 14, "40 rows of 2 ms in 5 ms slices take at least 14 slices, got " . Slices)
+        for Depth in Depths
+            AssertTrue(Depth > 0, "a slice registers inside one registry transition, not one projection refresh per spec")
+        AssertEqual(0, HSE_RegistryTransitionDepth, "the slice closes its transition")
+    } finally {
+        HSE_DeferredRegistrationCancel()
+        HSE_TestReset()
+    }
+}
+Test("HSE deferred slice ends within one row of its budget (hotstring-deferred-slice)",
+    TestHSE_DeferredSliceEndsWithinOneRowOfItsBudget)
+
+; The boot defers two segments, the autocorrection and, later, the emoji and
+; symbol sections, with inline registrations between and after them: each keeps
+; the sequence block of its own boot position.
+TestHSE_DeferredSegmentsKeepTheirOwnRanks() {
+    global HSE_RegistryByGroup, HSE_SeqReservations
+    HSE_TestReset()
+    try {
+        Before := HSE_Register("*?", "before", () => 0, Map("group", "inline.before", "Priority", 10))
+        HSE_DeferRegistration("First probe", [_HSE_DeferredRankStep([["shared", "deferred.first"], ["one", "deferred.first"]])])
+        Between := HSE_Register("*?", "shared", () => 0, Map("group", "inline.between", "Priority", 10))
+        HSE_DeferRegistration("Second probe", [_HSE_DeferredRankStep([["shared", "deferred.second"], ["two", "deferred.second"]])])
+        After := HSE_Register("*?", "shared", () => 0, Map("group", "inline.after", "Priority", 10))
+        AssertEqual(2, HSE_SeqReservations.Length, "each segment holds its own block")
+        AssertEqual("inline.between", _HSE_DeferredRankMatch("shared").Group,
+            "before the slices the first inline registration wins")
+        while HSE_DeferredRegistrationPending()
+            HSE_DeferredRegistrationSlice(1000)
+        First := HSE_RegistryByGroup["deferred.first"][1], Second := HSE_RegistryByGroup["deferred.second"][1]
+        AssertTrue(Before.Seq < First.Seq and First.Seq < Between.Seq, "the first segment ranks at its boot position")
+        AssertTrue(Between.Seq < Second.Seq and Second.Seq < After.Seq, "the second segment ranks at its own")
+        AssertEqual("deferred.first", _HSE_DeferredRankMatch("shared").Group,
+            "the shared trigger resolves to the boot-order winner, the first deferred segment")
+        AssertEqual(0, HSE_SeqReservations.Length, "both blocks are released")
+        HSE_DeferRegistration("Started probe", [_HSE_DeferredRankStep([["late", "deferred.late"]])])
+        HSE_DeferredRegistrationStart()
+        Refused := false
+        try HSE_DeferRegistration("Too late", [_HSE_DeferredRankStep([["x", "deferred.x"]])])
+        catch
+            Refused := true
+        AssertTrue(Refused, "no segment joins a job whose slices began")
+    } finally {
+        HSE_DeferredRegistrationCancel()
+        HSE_TestReset()
+    }
+}
+Test("HSE deferred segments keep their own boot ranks (hotstring-deferred-rank)",
+    TestHSE_DeferredSegmentsKeepTheirOwnRanks)
 
 #Include test_scalar_continuation.ahk

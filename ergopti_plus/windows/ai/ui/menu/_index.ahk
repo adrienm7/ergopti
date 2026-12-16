@@ -237,6 +237,9 @@ LLM_Menu_ApplySharedDefaults() {
 	}
 }
 LLM_Menu_ApplySharedDefaults()
+; The menu state before any saved option, which the AI restore starts from
+; (_LLM_ScopeLiveState) as the boot does.
+global _LLM_Menu_Defaults := LLM_Menu_DeepClone(_LLM_Menu)
 
 ; Persistent Menu object — reused across rebuilds so the tray entry never
 ; moves. AHK v2 Menu.Delete+Add always appends; updating the same object
@@ -248,11 +251,6 @@ global _LLM_Menu_InTray  := false
 ; flag so a boot-timer flush fired before LLM_Menu_Init can never clobber the
 ; user's saved LLM settings with module-level defaults.
 global _LLM_Menu_Loaded  := false
-
-; Delay (ms) after boot before the deferred IA submenu is populated. Armed from
-; the boot tail (post-"ready") so it never interrupts the hotstring registration;
-; short so the dropdown is ready almost immediately for a user who opens it.
-global LLM_MENU_BUILD_DEFER_MS := 200
 
 
 

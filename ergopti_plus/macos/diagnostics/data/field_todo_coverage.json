@@ -153,9 +153,9 @@
 		},
 		{
 			"id": "hotstrings_unread_focus_window_mode",
-			"title": "Hotstrings expand where the focused field is unread, with the Hotstrings red dot",
+			"title": "Hotstrings expand where the focused field is unread, with no Hotstrings dot",
 			"checks": [],
-			"not_testable": "No run names an application whose focused element macOS Accessibility does not read: type a hotstring in one (an Electron or a Java application), then in a private browser window and in a password manager; the dot and its greyed row are read on the menu-bar menu itself after about five seconds. The probe, the gate and the status are unit-tested (test_ignored_window_cache_lifecycle, test_secure_field_pass_through, test_master_tick)."
+			"not_testable": "No run names an application whose focused element macOS Accessibility does not read: type a hotstring in one (an Electron or a Java application), then in a private browser window and in a password manager; the greyed row is read on the menu-bar menu itself after about five seconds, and the Hotstrings title carries no dot. The probe, the gate and the status are unit-tested (test_ignored_window_cache_lifecycle, test_secure_field_pass_through, test_master_tick)."
 		},
 		{
 			"id": "tap_holds_title_red_dot",
@@ -587,6 +587,12 @@
 			"title": "Remove the Ergopti bundle",
 			"checks": [],
 			"not_testable": "Needs a user-scope bundle install and its removal through the menu, which changes the Mac's input sources: whether macOS selects another source and the success notice shows are read on screen; the transaction is unit-tested (test_layout_install_transaction, layout-bundle-remove)."
+		},
+		{
+			"id": "layout_extension_live",
+			"title": "Install and remove a layout extension without a reload",
+			"checks": [],
+			"not_testable": "Needs a layout whose extension brings hotstrings installed and removed through the layout manager, and a person who types its triggers and reads the menu; the generation change is unit-tested on the real registry (test_extension_live, layout-extension-live)."
 		},
 		{
 			"id": "layout_emulation",
@@ -1101,6 +1107,12 @@
 			"not_testable": "A person edits the window and triggers the workflow on a real desktop; the step model, validator, interpreter and shell approval replay `_shared/tests/corpus/workflows/` in the unit suites."
 		},
 		{
+			"id": "user_workflow_screen_steps",
+			"title": "User workflow screen steps",
+			"checks": [],
+			"not_testable": "A person shows a real window with the targets and watches each screen step act on it; the screen effects and their refusal reasons replay `_shared/tests/corpus/workflows/` in the unit suites."
+		},
+		{
 			"id": "keep_awake_library_add",
 			"title": "Anti-sleep library window: « Ajouter » adds a text and a drawn button",
 			"checks": [],
@@ -1143,10 +1155,156 @@
 			"not_testable": "A person presses Escape in the real screencapture selection; the settle verdict is unit-tested (test_interactive_screenshot_clipboard, test_screenshot_save_capture_verdicts)."
 		},
 		{
+			"id": "address_bar_inline_completion",
+			"title": "Address bar inline completion: the whole trigger is erased",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar that selects its completion; the count is unit-tested through inline_completion_erase_vectors.json (test_inline_completion_erase)."
+		},
+		{
+			"id": "keep_awake_start_notice",
+			"title": "Keep-awake start banner names no key",
+			"checks": [],
+			"not_testable": "A person reads the banner and rebinds the action; test-keep-awake-text-names-no-key.cjs pins the plain notice key and the absence of Ctrl+M in the 21 locales."
+		},
+		{
 			"id": "address_bar_word_start",
 			"title": "No word-start hotstring mid-word in a browser's address bar",
 			"checks": [],
 			"not_testable": "A person types in a real browser address bar while it retitles and completes inline; the same-window decision is unit-tested (test_focus_moved_since, test_word_reset_policy)."
+		},
+		{
+			"id": "capture_owner_two_reloads",
+			"title": "Karabiner admitted after two reloads in a row",
+			"checks": [
+				{
+					"step": "owned_install_reload"
+				},
+				{
+					"step": "field_owned_start"
+				}
+			],
+			"condition": "An --installed run (the signed dev prerelease) with the owned runtime installed.",
+			"not_testable": "The run reloads once before its owned checks; the second reload right after it, while the previous engine's capture child may still be retiring, is made by hand and the Tap-Holds dot read on the menu. The acquisition retry is unit-tested (test_runtime_capture_port, test_installed_physical_source)."
+		},
+		{
+			"id": "keystats_single_start",
+			"title": "Keystats started once per lifecycle",
+			"checks": [],
+			"not_testable": "Needs a refused save and a Metrics switch flipped right after a reload, which no run makes, and the field run's log signals count no keystats start warning: grep the day's log. The menu sync, the queued boot start and the scope restore are unit-tested (test_group_sync, test_scope, test_scope_activation)."
+		},
+		{
+			"id": "dictionary_switches_save",
+			"title": "« Dictionnaire » switches saved",
+			"checks": [],
+			"not_testable": "The switches are clicked in the menu-bar menu, which no run drives, and the field run saves no preference. The dotted-key placement is unit-tested on macOS and Linux (batch_write_vectors.json, test_writer_transaction)."
+		},
+		{
+			"id": "thumb_one_shot_shift",
+			"title": "Thumb one-shot Shift after a one-second pause",
+			"checks": [
+				{
+					"step": "guided_lalt_one_shot"
+				}
+			],
+			"condition": "Left Command set to the one-shot Shift on tap and no hold.",
+			"not_testable": "The guided step taps Left Command and types at once; the thumb key and the one-second pause are the person's. The tag decode without Fn is unit-tested (test_one_shot_shift_sentinel_fn)."
+		},
+		{
+			"id": "encryptor_libressl",
+			"title": "Encryptor's tagged container on the system LibreSSL",
+			"checks": [
+				{
+					"collector": "scpt_recompile"
+				}
+			],
+			"not_testable": "Encrypting and decrypting are done in the Encryptor with a typed password, which no run drives; the run only recompiles main.scpt. The tagged and former containers are shared vectors replayed on the three drivers."
+		},
+		{
+			"id": "mtplx_install",
+			"title": "MTPLX install, a model row and its server",
+			"checks": [],
+			"not_testable": "Needs a multi-gigabyte install and model download picked in the model page, which no run drives (mlx_runtime and mlx_model cover MLX only). The runtime control and the page rows are unit-tested (test_mtplx_runtime, test_selector_page)."
+		},
+		{
+			"id": "ai_runtime_benchmark",
+			"title": "AI runtimes benchmark from the Tests menu",
+			"checks": [],
+			"not_testable": "Runs for many minutes over installed runtimes and models behind its own consent dialog, which the field run does not start. The sweep is unit-tested (test_benchmark)."
+		},
+		{
+			"id": "dictionary_layer",
+			"title": "Dictionary correction and completion typed on a Mac",
+			"checks": [],
+			"not_testable": "The corrections are what a person's typing produces in real applications, and the log withholds typed text. The layer, the keymap wiring and the settings are unit-tested (test_dictionary_layer, test_dictionary_keymap, test_dictionary_settings)."
+		},
+		{
+			"id": "engine_menu_bar_hammer",
+			"title": "No Hammerspoon hammer in the menu bar or Dock",
+			"checks": [],
+			"not_testable": "The menu bar and the Dock are read by eye, which no run captures. The Hammerspoon preference keys are pinned to the downloaded version (HammerspoonIconPreferenceTests, test_hammerspoon_icon_hidden)."
+		},
+		{
+			"id": "app_icon_quick_look",
+			"title": "App icon drawn in macOS's rounded shape",
+			"checks": [],
+			"not_testable": "The icon is drawn by Finder and Quick Look, which no run captures. The grid-shaped master is checked at build (test-macos-app-icon-shape)."
+		},
+		{
+			"id": "accessibility_guidance_app",
+			"title": "Accessibility guidance names ErgoptiPlus.app",
+			"checks": [],
+			"not_testable": "Needs Accessibility withdrawn in System Settings and the wait read on screen; a field run needs Accessibility to run at all. The wait and its steps are unit-tested (test_accessibility_wait, test_permission_dialog)."
+		},
+		{
+			"id": "tap_holds_greyed_without_runtime",
+			"title": "Tap-Holds submenu greyed while the runtime is missing",
+			"checks": [],
+			"not_testable": "The submenu is read in the open menu-bar menu on a Mac without a working runtime, which no run captures. The gate is unit-tested (test_owned_runtime)."
+		},
+		{
+			"id": "altgr_emulated",
+			"title": "AltGr and Shift+AltGr levels under the layout emulation",
+			"checks": [
+				{
+					"step": "guided_layout_emulation"
+				}
+			],
+			"not_testable": "The characters typed are read on screen: the guided step proves only that the emulation turned on, and the log withholds typed text."
+		},
+		{
+			"id": "update_window_right_margin",
+			"title": "Update window keeps its right margin",
+			"checks": [],
+			"not_testable": "Needs an update on offer and the window read on screen. Every locale's offer and progress windows are measured by an XCTest (CatalogUpdateUserDriverTests)."
+		},
+		{
+			"id": "log_recovery_and_placeholders",
+			"title": "No aggregate recovery failure or printf placeholder in the log",
+			"checks": [],
+			"not_testable": "The field run's log signals count neither line: grep the day's log. The rebuild publication and the placeholders are unit-tested (test_rebuild_snapshot, test_i18n_format_placeholders)."
+		},
+		{
+			"id": "physical_heatmap",
+			"title": "Physical key-use heatmap from physical presses only",
+			"checks": [],
+			"not_testable": "The heatmap is read in the Metrics dashboard, which no run captures. The reader's physical slot is unit-tested (test_reader_physical_heatmap_source)."
+		},
+		{
+			"id": "swipe_tabs_one_per_gesture",
+			"title": "One tab per three-finger swipe, after « Restaurer » in Gestes",
+			"checks": [
+				{
+					"step": "guided_swipe_tabs"
+				}
+			],
+			"condition": "Three-finger swipes set to their recommended « x1 » mode (« Restaurer » in Gestes once on a migrated dev build).",
+			"not_testable": "The tabs switched are read on screen; the guided step counts dispatches, not tabs. The one-action mode is unit-tested (test_tab_swipe_one_tab)."
+		},
+		{
+			"id": "address_bar_retitle_keeps_word",
+			"title": "A title change keeps the word being typed",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_focus_moved_since, test_word_reset_policy)."
 		}
 	]
 }

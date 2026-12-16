@@ -27,8 +27,8 @@ local M = {}
 -- home. Idempotent, the runner already isolated.
 require("tests.lua.core.runner_home").isolate()
 -- The fixtures read the French catalogue whatever the session language says
--- (tests/support/session_language.lua); helpers load once per test process.
-require("tests.support.session_language").install()
+-- (tests/support/core/session_language.lua); helpers load once per test process.
+require("tests.support.core.session_language").install()
 -- No fixture may show a real desktop notification: each case resolves the
 -- notifier to a recorder (tests/support/notice_recorder.lua), and a notice that
 -- still reaches notify-send hits a sentinel that fails the run
@@ -694,7 +694,7 @@ local MODULE_FAMILIES = {
 		"hotstrings.engine.input_reader",
 		"hotstrings.engine.loader",
 		"hotstrings.engine.magic_key",
-		"modules.shortcuts.star_key_source",
+		"shortcuts.engine.star_key_source",
 		"hotstrings.engine.output_tokens",
 		"hotstrings.engine.output_transaction",
 		"hotstrings.engine.preview_settings",
@@ -702,6 +702,49 @@ local MODULE_FAMILIES = {
 		"hotstrings.engine.selected_output",
 		"hotstrings.engine.matcher.terminator_settings",
 		"hotstrings.engine.word_reset",
+	},
+	["modules.keystats"] = {
+		"modules.keystats",
+		"metrics.engine.aggregate_walker",
+		"metrics.engine.apps.category_file",
+		"metrics.engine.calendar",
+		"metrics.engine.focus_guard",
+		"metrics.engine.keystats",
+		"metrics.engine.ledger_import",
+		"metrics.engine.ledger_rebuild",
+		"metrics.engine.collector",
+		"metrics.engine.ledger",
+		"metrics.engine.pointer_metrics",
+		"metrics.engine.privacy.roi_policy",
+		"metrics.engine.journal.sqlite_child",
+		"metrics.engine.journal.sqlite_command",
+		"metrics.engine.reader.sqlite_reader",
+		"metrics.engine.journal.sqlite_writer",
+		"metrics.engine.studio_snapshot",
+		"metrics.engine.system.network_metrics",
+		"metrics.engine.system.metrics",
+		"metrics.engine.system.topology_metrics",
+		"metrics.engine.tap_click_sources",
+		"metrics.engine.privacy.text_cipher",
+		"metrics.engine.privacy.text_migration",
+	},
+	["modules.shortcuts"] = {
+		"shortcuts.engine.accented_shortcuts",
+		"shortcuts.engine.action_handlers",
+		"shortcuts.engine.ai_actions",
+		"shortcuts.engine.caps_word_auto_off",
+		"shortcuts.engine.chatgpt",
+		"shortcuts.engine.key_combinations",
+		"shortcuts.engine.keyboard_shortcuts",
+		"shortcuts.engine.manager",
+		"shortcuts.engine.open_selection",
+		"shortcuts.engine.script_actions",
+		"shortcuts.engine.script_chords",
+		"shortcuts.engine.star_key_source",
+		"shortcuts.engine.tap_keys",
+		"shortcuts.engine.workflows",
+		"shortcuts.engine.wrap_on_type",
+		"shortcuts.engine.wrap_symbol_settings",
 	},
 }
 local _family_members = {}

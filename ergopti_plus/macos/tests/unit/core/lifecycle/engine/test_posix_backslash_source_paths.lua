@@ -73,8 +73,11 @@ describe("macOS source-located paths keep their backslashes (posix-backslash-pat
 	it("no macOS production file rewrites every backslash into a slash", function()
 		local offenders = {}
 		local root = helpers.driver_root()
-		local pipe = assert(io.popen("cd '" .. root .. "' && find modules adapters infra ui platform init.lua"
-			.. " -name '*.lua' -type f 2>/dev/null"))
+		-- The whole driver tree, not a folder list: the structure moves spread the
+		-- sources over feature folders, which a fixed list silently stops reading.
+		local pipe = assert(io.popen("cd '" .. root .. "' && find . -name '*.lua' -type f"
+			.. " -not -path './tests/*' -not -path './vendor/*' -not -path './_generated/*'"
+			.. " -not -path './build/*' 2>/dev/null"))
 		local scanned = 0
 		for relative in pipe:lines() do
 			local file = assert(io.open(root .. relative, "rb"))

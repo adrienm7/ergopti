@@ -542,7 +542,7 @@ class UserHotstringWorker {
 			if !_UserHotstringsSourceCurrent(this.source)
 				throw Error("The source changed before execution.")
 			Nonce := Format("{:x}-{:x}-{:x}", UHN_CurrentProcessId(), A_TickCount, Random(0, 0x7fffffff))
-			Name := "Local\ErgoptiPlus.UserHotstrings." . Nonce
+			Name := "Local\Ergoptia.UserHotstrings." . Nonce
 			this.event := UHN_CreateCancellationEvent(Name, &EventError)
 			if !this.event || EventError == 183
 				throw Error("The cancellation event is not exclusively owned.")

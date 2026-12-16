@@ -14,7 +14,7 @@
 ; "pause = tout éteint" invariant.
 ;
 ; SCOPE: source introspection of ai/ui/model_browser/init.ahk and
-; ui/changelog/init.ahk.
+; updater/ui/changelog/init.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -67,7 +67,7 @@ Test("model browser: a paused driver still chooses a model through the deferred 
 
 _WBSG_CheckChangelogGuard() {
 	Body := _DriverFuncBody("_CLW_OnWebMessage")
-	Assert(Body != "", "_CLW_OnWebMessage must exist in ui/changelog/init.ahk")
+	Assert(Body != "", "_CLW_OnWebMessage must exist in updater/ui/changelog/init.ahk")
 
 	CapturePos := InStr(Body, "_Updater_ReadManualBridgeMessage(")
 	ReadPos := CapturePos > 0 ? InStr(Body, "TryGetWebMessageAsString()", , CapturePos) : 0
@@ -85,7 +85,7 @@ Test("changelog: _CLW_OnWebMessage guards captured pause provenance before fetch
 
 _WBSG_CheckKeystatsGuard() {
 	Body := _DriverFuncBody("KLWV_OnWebMessage")
-	Assert(Body != "", "KLWV_OnWebMessage must exist in modules/keystats/keystats_webview.ahk")
+	Assert(Body != "", "KLWV_OnWebMessage must exist in metrics/engine/view/webview.ahk")
 	SuspendPos := InStr(Body, "A_IsSuspended")
 	BuildPos := InStr(Body, "KLPF_RequestBuild(")
 	Assert(SuspendPos > 0 && BuildPos > SuspendPos,

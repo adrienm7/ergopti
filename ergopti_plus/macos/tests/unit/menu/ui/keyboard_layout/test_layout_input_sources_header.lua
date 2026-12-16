@@ -10,13 +10,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local LayoutFixture = require("tests.support.layout_legacy_caption_fixture")
+local LayoutFixture = require("tests.support.layouts.legacy_caption_fixture")
 
 --- Builds the layout row and renders it the way the tray root does.
 --- @param ctx table Menu context.
 --- @return table rendered submenu rows
 local function tray_rows(ctx)
-	local layout = helpers.load_with_stubs("ui.menu.menu_keyboard_layout")
+	local layout = helpers.load_with_stubs("layouts.ui.menu.keyboard_layout")
 	local ManifestMenu = LayoutFixture.install(require("core.i18n.engine.i18n"))
 	local item = layout.build(ctx)
 	helpers.assert_true(type(item) == "table", "menu_keyboard_layout.build must return a row")

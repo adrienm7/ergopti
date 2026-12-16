@@ -1151,6 +1151,18 @@ local function migrate_legacy_delays()
 	return true
 end
 
+--- Forgets the metadata read for categories whose source file changed: a layout
+--- extension installed or removed binds a category to another file, or names a
+--- pack group that did not exist, so the next read goes to the resolver again.
+--- @param categories table Array of runtime category names.
+--- @return boolean forgotten False before init.
+function M.forget_categories(categories)
+	if not require_state("forget_categories") then return false end
+	for _, category in ipairs(categories) do _state.toml_cache[category] = nil end
+	_state.resolve_cache = {}
+	return true
+end
+
 --- Applies a change of the base expansion delay: the delays of every registered
 --- group are projected again (they are offsets of it), and the delays of earlier
 --- builds are migrated the first time the base is known.

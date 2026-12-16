@@ -144,6 +144,18 @@
 			"condition": "A slow local model; a mouse, a wheel and a touchpad."
 		},
 		{
+			"id": "tray_row_icons",
+			"title": "Tray row images: language flags and Applications icons",
+			"checks": [],
+			"not_testable": "Whether the panel draws a row's dbusmenu icon-data is seen on screen only; CI reads the icon-data a StatusNotifier host receives (tests/hardware/menu/sni_host.py --expect-icon-data)."
+		},
+		{
+			"id": "address_bar_inline_completion",
+			"title": "Address bar inline completion: the whole trigger is erased",
+			"checks": [],
+			"not_testable": "Whether a browser's address bar selected its completion and kept no character of the trigger is seen on screen only; CI replays inline_completion_erase_vectors.json through the injector and the focus worker's selection request."
+		},
+		{
 			"id": "tray_reading_font",
 			"title": "Reading font: windows follow, the tray keeps the theme",
 			"checks": [
@@ -506,6 +518,12 @@
 			"not_testable": "A person edits the window and triggers the workflow on a real desktop; the step model, validator, interpreter and shell approval replay `_shared/tests/corpus/workflows/` in the unit suites."
 		},
 		{
+			"id": "user_workflow_screen_steps",
+			"title": "User workflow screen steps",
+			"checks": [],
+			"not_testable": "A person shows a real window with the targets and watches each screen step act on it; the screen effects and their refusal reasons replay `_shared/tests/corpus/workflows/` in the unit suites."
+		},
+		{
 			"id": "keep_awake_wayland_region",
 			"title": "Wayland region through the desktop screenshot portal",
 			"checks": [],
@@ -534,6 +552,18 @@
 			"title": "Anti-sleep auto-click on a real VS Code Copilot prompt",
 			"checks": [],
 			"not_testable": "A real VS Code Copilot prompt must be on screen and clicked; the matcher, policy and session replay their corpora in the unit suites."
+		},
+		{
+			"id": "keep_awake_start_notice",
+			"title": "Keep-awake start notice names no key",
+			"checks": [],
+			"not_testable": "A person reads the desktop notification and rebinds the action; the unit suite pins the notice key and test-keep-awake-text-names-no-key.cjs its text in the 21 locales."
+		},
+		{
+			"id": "address_bar_retitle_keeps_word",
+			"title": "A title change keeps the word being typed",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_word_reset, test_daemon_smoke)."
 		}
 	]
 }

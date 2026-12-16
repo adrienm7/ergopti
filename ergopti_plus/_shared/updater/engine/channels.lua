@@ -7,7 +7,8 @@
 --- (_shared/updater/data/channels.json) for the macOS and Linux drivers:
 --- which channel a release tag belongs to, how a persisted value maps to a
 --- channel, which releases a channel's Versions view lists, whether an update
---- check offers a candidate, which release is a channel's latest, and which
+--- check offers a candidate, which release is a channel's latest (optionally
+--- among the releases that carry the calling platform's files), and which
 --- other channels published a newer release than the installed build.
 ---
 --- FEATURES & RATIONALE:
@@ -322,12 +323,12 @@ function M.load(decoded)
 		return Version.compare_versions(latest, current) > 0
 	end
 
-	--- Returns the position of the semver-highest tag that admit() accepts,
-	--- first occurrence on a tie, or nil.
+	--- Returns the position of the semver-highest tag that admit(tag, index)
+	--- accepts, first occurrence on a tie, or nil.
 	local function pick_highest(tags, admit)
 		local best = nil
 		for index, tag in ipairs(tags) do
-			if admit(tag) and (best == nil or Version.compare_versions(tag, tags[best]) > 0) then
+			if admit(tag, index) and (best == nil or Version.compare_versions(tag, tags[best]) > 0) then
 				best = index
 			end
 		end
@@ -344,6 +345,34 @@ function M.load(decoded)
 	function R.pick_latest(tags, id)
 		if type(tags) ~= "table" or not (type(id) == "string" and by_id[id]) then return nil end
 		return pick_highest(tags, function(tag) return R.visible_in(id, tag) end)
+	end
+
+	--- Returns the position of a channel's latest release that carries this
+	--- platform's files, or nil: pick_latest's rule restricted to the releases
+	--- carries(index) accepts. A release published by hand for one OS (dev
+	--- prereleases with only the Windows executables) is skipped, so each
+	--- driver offers the newest release it can install instead of failing on
+	--- every check. carries() is asked newest first and only until one answers
+	--- true, so a driver may inspect a release's assets lazily. When every
+	--- release carries the files the pick is exactly pick_latest's.
+	--- @param tags table Array of tags.
+	--- @param id string Channel id.
+	--- @param carries function(index): boolean Whether release #index holds this platform's files.
+	--- @return number|nil index
+	--- @return table skipped Positions of the newer releases skipped, newest first.
+	function R.pick_latest_with(tags, id, carries)
+		if type(carries) ~= "function" then error("pick_latest_with needs a carries predicate", 2) end
+		local skipped = {}
+		if type(tags) ~= "table" or not (type(id) == "string" and by_id[id]) then return nil, skipped end
+		local refused = {}
+		while true do
+			local best = pick_highest(tags, function(tag, index)
+				return not refused[index] and R.visible_in(id, tag)
+			end)
+			if best == nil or carries(best) == true then return best, skipped end
+			refused[best] = true
+			skipped[#skipped + 1] = best
+		end
 	end
 
 	--- Lists, in registry order, every channel other than the checked one whose

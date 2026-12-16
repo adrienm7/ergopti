@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Fakes = require("tests.fakes")
-local ProfilesFixture = require("tests.support.llm_profiles_fixture")
+local ProfilesFixture = require("tests.support.ai.profiles_fixture")
 
 local ENTRY = { id = "cerebras-1", provider = "cerebras", label = "Cerebras", token = "k", model = "", base_url = "" }
 
@@ -77,7 +77,7 @@ local function load(backend, entry, stored_settings, without_local_model, asynch
 	}
 	local stored = { ["llm.models.selected"] = backend }
 	for key, value in pairs(stored_settings or {}) do stored[key] = value end
-	package.loaded["ai.engine.preferences"] = require("tests.support.llm_preferences_fixture").new({ initial = stored })
+	package.loaded["ai.engine.preferences"] = require("tests.support.ai.preferences_fixture").new({ initial = stored })
 	-- Settings caches what it read; a fresh copy reads this storage.
 	package.loaded["ai.engine.settings.settings"] = nil
 	package.loaded["ai.engine.settings.trigger_settings"] = nil
@@ -1119,6 +1119,31 @@ helpers.describe("ordinary predictions retain their exact native target", functi
 end)
 
 helpers.describe("buffer-origin ownership follows matcher retirement", function()
+	helpers.it("claims the target the first key's admission proved without a native read (prediction-admitted-target)", function()
+		local engine, calls, scheduler, restore = load("api", ENTRY)
+		local ok, err = pcall(function()
+			-- The application, still handling the key, answers no field right now.
+			calls.focus = ""
+			engine.on_char(" ", "Bonjour à tous ", { focus = "x11:fixture:1" })
+			calls.focus = "x11:fixture:1"
+			scheduler.settle()
+			helpers.assert_eq(#calls.remote, 3, "the admitted target owns the word")
+		end)
+		restore()
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("refuses a word whose admitted target is not the fresh one at dispatch (prediction-admitted-target)", function()
+		local engine, calls, scheduler, restore = load("api", ENTRY)
+		local ok, err = pcall(function()
+			engine.on_char(" ", "Bonjour à tous ", { focus = "x11:fixture:2" })
+			scheduler.settle()
+			helpers.assert_eq(#calls.remote, 0, "the dispatch barrier still compares the fresh target")
+		end)
+		restore()
+		if not ok then error(err, 0) end
+	end)
+
 	for _, origin in ipairs({"unavailable", "known"}) do
 		helpers.it("reacquires a fresh target after an empty matcher retires a " .. origin .. " origin (prediction-origin-retirement)", function()
 			local engine, calls, scheduler, restore = load("api", ENTRY)

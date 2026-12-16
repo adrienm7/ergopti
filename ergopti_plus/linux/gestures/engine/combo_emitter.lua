@@ -25,7 +25,7 @@
 --- no way to tell a wrong one from an unused one.
 --- `tests/unit/gestures/engine/engine/test_combo_emitter.lua` asserts that EVERY combo the
 --- generated catalogue contains resolves, and
---- `tests/unit/modules/shortcuts/actions/test_action_handlers_declared_every_action.lua` presses every declared
+--- `tests/unit/shortcuts/actions/test_handlers_declared_every_action.lua` presses every declared
 --- modifier chord, so the bound is enforced rather than assumed: add an action
 --- or a chord key with a new name and the suite says so.
 ---
@@ -220,7 +220,7 @@ function M.parse(combo)
 	if type(combo) ~= "string" or combo == "" then return nil, "empty combo" end
 
 	local mods, keys, level_mods = {}, {}, {}
-	local ok_layout, KeyboardLayout = pcall(require, "adapters.keyboard_layout")
+	local ok_layout, KeyboardLayout = pcall(require, "layouts.adapters.keyboard_layout")
 	for part in combo:gmatch("[^+%s]+") do
 		local code = KEYSYM_TO_CODE[part]
 		-- A character is pressed where the live layout types it, not where US

@@ -39,7 +39,7 @@ helpers.describe("compositor_focus: shipped desktop files", function()
 	end)
 
 	helpers.it("(gnome-runtime-switch) the extension exports the layout switch the daemon calls", function()
-		local Switch = helpers.load_module("adapters.input_source_switch")
+		local Switch = helpers.load_module("layouts.adapters.input_source_switch")
 		local text = read("platform/desktop_focus/gnome/extension.js")
 		helpers.assert_eq(constant(text, "INPUT_SOURCE_PATH"), Switch.GNOME_SWITCH_PATH)
 		helpers.assert_eq(constant(text, "INPUT_SOURCE_INTERFACE"), Switch.GNOME_SWITCH_INTERFACE)

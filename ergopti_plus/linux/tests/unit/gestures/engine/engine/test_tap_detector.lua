@@ -14,7 +14,7 @@
 local helpers = require("tests.helpers")
 
 local Detector = helpers.load_module("gestures.engine.tap_detector")
-local Record = helpers.load_module("tests.support.touchpad_record")
+local Record = helpers.load_module("tests.support.gestures.touchpad_record")
 
 local EV_SYN, EV_KEY, EV_ABS = 0, 1, 3
 local SLOT, TRACKING, POS_X, POS_Y = 0x2f, 0x39, 0x35, 0x36
@@ -24,7 +24,7 @@ local BTN_TOUCH, TOOL = 0x14a, { [1] = 0x145, [2] = 0x14d, [3] = 0x14e, [4] = 0x
 --- @param name string
 --- @return string text
 local function fixture(name)
-	local file = assert(io.open(helpers.driver_root() .. "/tests/fixtures/" .. name, "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "/tests/fixtures/keyboard/" .. name, "rb"))
 	local text = file:read("*a")
 	file:close()
 	return text

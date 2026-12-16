@@ -139,7 +139,7 @@ local function load_fixture(opts)
 		start_config_watcher = function() return { stop = function() return true end } end,
 		start_theme_watcher = function() return { stop = function() return true end } end,
 	}
-	package.loaded["modules.updater"] = {
+	package.loaded["updater.engine"] = {
 		get_check_interval = function() return 3600 end,
 		start_background_checks = noop,
 	}
@@ -166,16 +166,16 @@ local function load_fixture(opts)
 	}
 
 	for _, module_name in ipairs({
-		"gestures.ui.menu.gestures", "ui.menu.menu_shortcuts", "ui.menu.menu_keyboard_layout",
-		"hotstrings.ui.menu.hotstrings", "ui.menu.menu_metrics", "ui.menu.menu_tap_holds",
-		"apps.ui.menu.apps", "ui.menu.menu_about",
+		"gestures.ui.menu.gestures", "shortcuts.ui.menu.shortcuts", "layouts.ui.menu.keyboard_layout",
+		"hotstrings.ui.menu.hotstrings", "metrics.ui.menu.metrics", "tap_hold.ui.menu_tap_holds",
+		"apps.ui.menu.apps", "updater.ui.menu_about",
 	}) do
 		package.loaded[module_name] = {}
 	end
 	package.loaded["ai.ui.menu"] = { create = function() return {} end }
 	package.loaded["ai.engine"] = { set_backend = noop }
-	package.loaded["modules.keystats"] = {}
-	package.loaded["modules.shortcuts"] = {
+	package.loaded["metrics.engine"] = {}
+	package.loaded["shortcuts.engine"] = {
 		is_paused = function() return false end,
 		set_on_pause_change = noop,
 		set_shortcut_action = noop,
@@ -184,7 +184,7 @@ local function load_fixture(opts)
 	}
 	package.loaded["hotstrings.engine.dynamic"] = {}
 	package.loaded["gestures.engine"] = { SINGLE_SLOTS = { "swipe_left" } }
-	package.loaded["infra.personal_shortcuts"] = { load = noop }
+	package.loaded["shortcuts.engine.personal_shortcuts"] = { load = noop }
 
 	package.loaded["core.events.timer_scheduler"] = nil
 	package.loaded["menu.ui.init"] = nil

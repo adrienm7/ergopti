@@ -201,13 +201,13 @@ _MasterCategoryFor(FeatureCategoryPath) {
 	return First
 }
 
-; Build a sub-submenu listing « Désactivé » + a-z, with the currently active
-; letter checked. Picking a letter sets it as the new mapping and enables
-; the feature; picking « Désactivé » turns the feature off without losing
-; the previously-selected letter (it is re-checked the next time the user
-; re-enables via picking any letter). The parent menu entry stays checked
-; whenever the feature is enabled, and its label remains the canonical
-; "<description><LETTER>" string built by GetMenuTitleByPath.
+; Build a sub-submenu listing « Par défaut (disposition) » + a-z, with the
+; current choice checked (maintainer decision of 2026-12-14). Picking a letter
+; overrides the layout on every layout, emulated or not; the default row
+; unsets it, so the chords follow the layout: the emulated Ergopti layout's own
+; letter, shown on the row, or the accented key unchanged on an OS layout. The
+; parent menu entry is checked while a letter is picked, and its label remains
+; the canonical "<description><LETTER>" string built by GetMenuTitleByPath.
 MenuAddLetterPicker(MenuParent, V2Path, MasterCategory) {
 	global Features, _MenuPopulationBuilding
 	; Everything — label, state read, letter writes — is driven by the canonical
@@ -218,14 +218,17 @@ MenuAddLetterPicker(MenuParent, V2Path, MasterCategory) {
 		return
 	}
 	MenuTitle := GetMenuTitleByPath(V2Path)
-	State := ReadFeatureStateV2(V2Path)
-	IsEnabled := State.Has("enabled") and State["enabled"]
-	CurrentLetter := State.Has("letter") ? StrLower(State["letter"]) : ""
+	Parts := StrSplit(V2Path, ".")
+	CurrentLetter := AccentedShortcutTargetLetter(Parts[Parts.Length])
+	IsEnabled := CurrentLetter != ""
 
-	; Entry that disables the remap without touching letter
-	DisabledLabel := t("common.disabled")
-	Rows := [Map("label", DisabledLabel, "checked", !IsEnabled,
-		"action", ((p) => (*) => SetFeatureLetterOff(p))(V2Path)), Map("separator", true)]
+	; The layout's own choice, with its letter while an Ergopti layout is emulated.
+	LayoutLetter := AccentedShortcutEmulatedLayoutLetter(Parts[Parts.Length])
+	DefaultLabel := LayoutLetter != ""
+		? StrReplace(t("menu.shortcuts.accented_layout_default_letter"), "{1}", StrUpper(LayoutLetter))
+		: t("menu.shortcuts.accented_layout_default")
+	Rows := [Map("label", DefaultLabel, "checked", !IsEnabled,
+		"action", ((p) => (*) => SetFeatureLetterDefault(p))(V2Path)), Map("separator", true)]
 
 	; 26 letters a-z, displayed uppercase for menu legibility.
 	; RegisterMenuItem (instead of LetterMenu.Add) installs the OnMessage
@@ -250,38 +253,34 @@ MenuAddLetterPicker(MenuParent, V2Path, MasterCategory) {
 
 }
 
-; Sets the remap target letter on a feature and enables it, live: the write
-; publishes Features, and the accented key's chords read the switch and the
-; letter at each press, with the emulation (RemapKey's press-time letter) or
-; without it (AccentedShortcuts_Register's criterion). Before, each pick
-; reloaded the driver (menu-live-apply-2026-12-09).
+; Sets the letter that overrides the layout on a feature, live: the write
+; publishes Features, and the accented key's chords read the letter at each
+; press, with the emulation (RemapKey's press-time letter) or without it
+; (AccentedShortcuts_Register's criterion). Before, each pick reloaded the
+; driver (menu-live-apply-2026-12-09).
 ; @param V2Path  Canonical v2 alpha path (e.g. "shortcuts.e_grave").
 ; @param Letter  The letter its chords send.
 ; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
 SetFeatureLetter(V2Path, Letter, RebuildFn := 0) {
 	global Features
-	Entries := [
-		Map("path", V2Path, "value", true),
-		Map("path", V2Path, "value", Letter, "prop", "letter"),
-	]
-	if (WriteFeatureBatchV2(Features, Entries) != Entries.Length)
+	if !WriteFeatureV2(Features, V2Path . ".letter", Letter)
 		return ConfigReportPersistenceFailure("the feature-letter selection")
 	LoggerInfo("Menu", "Shortcut '{1}' sends '{2}' from now on, without a reload.", V2Path, Letter)
 	return _FeatureLetterFollow(V2Path, RebuildFn)
 }
 
-; Disables a letter-picker feature without touching its letter, so the
-; previously-selected mapping is restored on the next picker selection. Live,
-; as SetFeatureLetter: the chords then send the accented letter itself.
+; Unsets a letter-picker feature, live as SetFeatureLetter: the chords then
+; follow the layout (the emulated Ergopti layout's letter, or the accented key
+; unchanged on an OS layout).
 ; @param V2Path  Canonical v2 alpha path (e.g. "shortcuts.e_grave").
 ; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-SetFeatureLetterOff(V2Path, RebuildFn := 0) {
+SetFeatureLetterDefault(V2Path, RebuildFn := 0) {
 	global Features
-	if !WriteFeatureV2(Features, V2Path, false)
-		return ConfigReportPersistenceFailure("the feature-letter disable")
-	LoggerInfo("Menu", "Shortcut '{1}' switched off, without a reload.", V2Path)
+	if !WriteFeatureV2(Features, V2Path . ".letter", "")
+		return ConfigReportPersistenceFailure("the feature-letter reset")
+	LoggerInfo("Menu", "Shortcut '{1}' follows the layout again, without a reload.", V2Path)
 	return _FeatureLetterFollow(V2Path, RebuildFn)
 }
 
@@ -312,16 +311,21 @@ GetMenuTitleByPath(V2Path) {
 	if (Entry == false) {
 		Entry := ManifestFindEntryByPath(V2Path . ".enabled")
 	}
+	if (Entry == false) {
+		Entry := ManifestFindEntryByPath(V2Path . ".letter")
+	}
 	Label := ""
 	if (Entry != false) {
 		Label := TryMenuLabelFromManifestEntry(Entry)
 		if (Label != "") {
 			Label := _ApplyMenuLabelDynamicSubstitutions(Label, V2Path)
 			if _ManifestEntryHasLetter(Entry) {
-				State := ReadFeatureStateV2(V2Path)
-				if (State.Has("letter") and State["letter"] != "") {
-					Label := Label StrUpper(State["letter"])
-				}
+				; The picked letter, else the emulated layout's; none on an OS layout.
+				Parts := StrSplit(V2Path, ".")
+				Letter := AccentedShortcutTargetLetter(Parts[Parts.Length])
+				if (Letter == "")
+					Letter := AccentedShortcutEmulatedLayoutLetter(Parts[Parts.Length])
+				Label := Label StrUpper(Letter)
 			}
 		}
 	}
@@ -338,8 +342,8 @@ GetMenuTitleByPath(V2Path) {
 ; title. Two schemas to recognise:
 ;
 ;   - Bare-α (default is a Map carrying the ``letter`` key directly).
-;   - Split-α / letter pickers (the entry IS the section's ``.enabled``
-;     child, and the letter lives in a sibling ``.letter`` entry).
+;   - Split-α / letter pickers (the entry IS the section's ``.letter``
+;     child, or an ``.enabled`` child with a sibling ``.letter`` entry).
 _ManifestEntryHasLetter(Entry) {
 	if !(IsObject(Entry) and Entry.Has("default")) {
 		return false
@@ -408,7 +412,8 @@ _ApplyMenuLabelDynamicSubstitutions(Label, V2Path) {
 ; @param Label {String} The row's label for the notice; its manifest title when
 ;   a caller holds none.
 ; @param RebuildFn {Func} Replaces the tray rebuild of a live switch in tests.
-ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
+; @param EmulationFn {Func} Replaces LayoutEmulationFollow in tests.
+ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0, EmulationFn := 0) {
 	global Features
 	if (Label == "")
 		Label := GetMenuTitleByPath(V2Path)
@@ -431,7 +436,10 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 	CurrentState := ReadFeatureStateV2(V2Path)
 	CurrentEnabled := CurrentState.Has("enabled") and CurrentState["enabled"]
 	NewValue := !CurrentEnabled
-	Live := FeatureSwitchIsReadAtPress(V2Path)
+	; The Ergopti emulation's hotkeys exist whatever its switch; their owner
+	; turns them on or off with it (LayoutEmulationFollow).
+	Emulation := V2Path == ConfigKey.LAYOUT_ERGOPTI_BASE
+	Live := Emulation || FeatureSwitchIsReadAtPress(V2Path)
 	try LoggerInfo("Menu", "Feature '{1}' toggled to {2}; {3}.", V2Path,
 		NewValue ? "enabled" : "disabled", Live ? "applied live, without a reload" : "reloading to apply")
 
@@ -440,12 +448,16 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 		return ConfigReportPersistenceFailure("the feature toggle '" . V2Path . "'")
 	; Before a reload: its tray icon goes with the process.
 	NotifyFeature(Label, NewValue)
+	if Emulation && (HasMethod(EmulationFn, "Call") ? EmulationFn : LayoutEmulationFollow).Call() != true {
+		; The refusal is logged by the owner; the boot reads the switch just written.
+		try LoggerError("Menu", "Feature '{1}' could not follow live: reloading.", V2Path)
+		return ReloadPreservingSuspend()
+	}
 	if Live
 		return MenuFollowLiveChange("Menu", RebuildFn)
 	; Still a reload: a switch outside the live hotstring rebuild and outside
-	; FeatureSwitchIsReadAtPress (the Ergopti emulation, a reload-only hotstring
-	; section, a personal shortcut) is read by hotkeys the boot registers once
-	; from it.
+	; FeatureSwitchIsReadAtPress (a personal shortcut) is read by hotkeys the
+	; boot registers once from it.
 	return ReloadPreservingSuspend()
 }
 
@@ -455,7 +467,8 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 ; criteria; the emulated rows are asked by LayoutRowSwitches in every row
 ; criterion; the selection wrap is asked at each symbol and by its poll
 ; (census of 2026-12-09, menu-live-apply-2026-12-09). The Ergopti emulation
-; itself is not: its remaps are registered at start only when it is on.
+; itself is not: its hotkeys are turned on or off by their owner
+; (LayoutEmulationFollow, ToggleFeatureV2).
 ; @param V2Path {String} Canonical v2 path of the switch.
 ; @returns {Boolean}
 FeatureSwitchIsReadAtPress(V2Path) {
@@ -488,19 +501,14 @@ _HS_TryLiveToggleV2(V2Path) {
 		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is not a hotstring section → Reload.", V2Path)
 		return {handled: false, ok: true}
 	}
-	Group := _HS_DeriveLiveToggleGroup(V2Parts[2], V2Parts[3])
-	if _HS_IsReloadOnlyGroup(Group) {
-		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is reload-only → Reload.", Group)
-		return {handled: false, ok: true}
-	}
 	State := ReadFeatureStateV2(V2Path)
 	NewEnabled := !(State.Has("enabled") and State["enabled"])
 	; WriteFeatureV2 mutates the in-memory Features node AND persists to disk, so
 	; the rebuild below re-reads the new value with no Reload.
 	;
 	; A failed persist is handled here without rebuilding, then surfaced by the
-	; caller. Returning the same false used by the reload-only classifier used to
-	; trigger a second write and violate the abort-on-false transaction boundary.
+	; caller. Returning the "not handled" result instead used to trigger a second
+	; write and violate the abort-on-false transaction boundary.
 	if !_HS_WriteHotstringFamily(V2Path, NewEnabled) {
 		try LoggerError("Menu", "Live-toggle (v2) for '{1}' could not be persisted; the live state and registration remain unchanged.", V2Path)
 		return {handled: true, ok: false}

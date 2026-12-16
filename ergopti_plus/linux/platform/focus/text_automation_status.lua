@@ -13,9 +13,11 @@
 --- 2. Only lasting conditions reach the tray: one reason must hold for
 ---    NOTICE_AFTER_MS. A focus change passes through a short window mode on a
 ---    desktop that works, and a tray rebuild costs hundreds of milliseconds.
---- 3. The tray row is core.ui.engine.component_status's red row, shown while
----    its condition holds. No notification: hotstrings still expand in the
----    window mode, and a notice for every desktop without AT-SPI would be noise.
+--- 3. The tray row is core.ui.engine.component_status's row, shown while its
+---    condition holds: red for a "closed" reason, which withholds every
+---    hotstring; without a dot for a "window" one, where hotstrings still
+---    expand, degraded (maintainer, 2026-12-14). No notification: a notice for
+---    every desktop without AT-SPI would be noise.
 --- ==============================================================================
 
 local M = {}
@@ -159,8 +161,9 @@ local function say(key)
 	return ok and type(value) == "string" and value or key
 end
 
---- Names a lasting condition once it has held long enough: a red tray row
---- (component_status) shown while the guard still reports it.
+--- Names a lasting condition once it has held long enough: a tray row
+--- (component_status) shown while the guard still reports it, red only when
+--- the hotstrings are withheld.
 --- Called from the daemon's periodic loop, off the input path.
 --- @param now_ms number|nil Monotonic milliseconds (a test seam).
 --- @return boolean noticed True when the tray must be rebuilt.
@@ -179,6 +182,7 @@ function M.tick(now_ms)
 		title = label,
 		body = say(notice.body),
 		active = function() return _mode == notice.mode and _reason == reason end,
+		degraded = notice.mode == "window",
 	})
 	if _listener then _listener() end
 	return true

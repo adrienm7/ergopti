@@ -24,7 +24,7 @@ _CRWT_StartReader(HoldMs) {
 	FSCreateDirectoryExclusiveStrict(Root)
 	Reader := {Root: Root, Calls: 0, Code: -1, Output: "", ErrorText: "", Handle: 0, Hwnd: 0}
 	Reader.Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8",
-		_DriverDir . "\tests\fixtures\clipboard_reader_hold.ahk", Root, String(HoldMs),
+		_DriverDir . "\tests\fixtures\clipboard\reader_hold.ahk", Root, String(HoldMs),
 		String(TEST_NATIVE_SETTLE_TIMEOUT_MS)], _CRWT_Done.Bind(Reader))
 	AssertTrue(Reader.Handle.start(), "the known reader process must start")
 	; The reader's own open wait runs inside this one under the same bound, so
@@ -201,3 +201,115 @@ _CRWT_BusyProbeOutwaitsReader() {
 }
 Test("Clipboard reader wait: the contention probe outwaits a passing reader (clipboard-reader-wait)",
 	_CRWT_BusyProbeOutwaitsReader)
+
+; Starts a reader that opens the lock when the clipboard changes to Payload,
+; as explorer.exe or cbdhsvc do after every write, and returns once it listens.
+_CRWT_StartWokenReader(Payload, HoldMs) {
+	global _DriverDir, TEST_NATIVE_SETTLE_TIMEOUT_MS
+	static Serial := 0
+	Root := A_Temp . "\ergopti_clipboard_woken_" . A_ScriptHwnd . "_" . ++Serial . "_" . A_TickCount
+	FSCreateDirectoryExclusiveStrict(Root)
+	FileAppend(Payload, Root . "\payload", "UTF-8-RAW")
+	Reader := {Root: Root, Calls: 0, Code: -1, Output: "", ErrorText: "", Handle: 0, Hwnd: 0}
+	Reader.Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8",
+		_DriverDir . "\tests\fixtures\clipboard\update_reader.ahk", Root, String(HoldMs),
+		String(TEST_NATIVE_SETTLE_TIMEOUT_MS)], _CRWT_Done.Bind(Reader))
+	AssertTrue(Reader.Handle.start(), "the woken reader process must start")
+	Started := A_TickCount
+	while !FileExist(Root . "\ready") && Reader.Calls == 0 && TickElapsed(Started) < 2 * TEST_NATIVE_SETTLE_TIMEOUT_MS {
+		_SR_TreePoll()
+		Sleep(1)
+	}
+	AssertTrue(FileExist(Root . "\ready") != "", "the woken reader must listen: " . Reader.Output . Reader.ErrorText)
+	return Reader
+}
+
+; Waits until the woken reader reports that it holds the lock.
+_CRWT_AwaitWokenHold(Reader) {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Started := A_TickCount
+	while !FileExist(Reader.Root . "\held") && Reader.Calls == 0 && TickElapsed(Started) < 2 * TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(1)
+	AssertTrue(FileExist(Reader.Root . "\held") != "", "the write must wake the reader: " . Reader.Output . Reader.ErrorText)
+	Reader.Hwnd := Integer(FileRead(Reader.Root . "\held", "UTF-8"))
+}
+
+_CRWT_FinishWokenReader(Reader) {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	if !IsObject(Reader)
+		return
+	Started := A_TickCount
+	while Reader.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
+		_SR_TreePoll()
+		Sleep(10)
+	}
+	if Reader.Calls == 0
+		Reader.Handle.requestTerminate()
+	AssertEqual(1, Reader.Handle.terminate(), "the woken reader process must retire")
+	AssertEqual(0, Reader.Code, "the woken reader failed: " . Reader.Output . Reader.ErrorText)
+	AssertContains(Reader.Output, "PASS clipboard update reader")
+	DirDelete(Reader.Root, true)
+}
+
+; One raw open, as an Edit control pastes: no retry.
+_CRWT_SingleOpen() {
+	if !DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int")
+		return false
+	AssertTrue(DllCall("User32\CloseClipboard", "Int"), "the single open must close its own lock")
+	return true
+}
+
+/** The paste chord waits out a reader the payload write woke, so the target's single open succeeds. */
+_CRWT_PasteGateOutwaitsWokenReader() {
+	global CB_PASTE_READER_WAIT_MS
+	_CRWT_RequireIdleOwner()
+	Payload := "ergopti woken reader " . A_TickCount
+	Saved := CB_SaveAll()
+	AssertFalse(Saved is String, "the test must snapshot the user's clipboard first")
+	Reader := 0
+	try {
+		Reader := _CRWT_StartWokenReader(Payload, CB_PASTE_READER_WAIT_MS * 7 // 10)
+		Sequence := 0
+		AssertTrue(CB_WriteTextWithReceipt(Payload, &Sequence), "the payload publication must succeed")
+		_CRWT_AwaitWokenHold(Reader)
+		; This is the race: a Ctrl+V sent now meets the reader, and the target's
+		; single open fails, so the paste is lost.
+		AssertFalse(_CRWT_SingleOpen(), "the woken reader must hold the lock right after the write")
+		AssertTrue(CB_AwaitPasteReaders(), "a reader shorter than CB_PASTE_READER_WAIT_MS must not refuse the paste")
+		AssertTrue(DllCall("User32\GetOpenClipboardWindow", "Ptr") != Reader.Hwnd,
+			"the paste chord must only follow the woken reader's close")
+		AssertTrue(_CRWT_SingleOpen(), "the target's single open must succeed once the gate returns")
+		AssertEqual(Sequence, CB_GetSequenceNumber(), "the reader must not change the payload")
+	} finally {
+		AssertTrue(CB_RestoreAll(Saved), "the user's clipboard must be restored")
+		_CRWT_FinishWokenReader(Reader)
+	}
+}
+Test("Clipboard reader wait: the paste chord outwaits a reader woken by the write (clipboard-reader-wait)",
+	_CRWT_PasteGateOutwaitsWokenReader)
+
+/** A woken reader holding past the bound refuses the paste within the bound. */
+_CRWT_PasteGateRefusesLongWokenReader() {
+	global CB_PASTE_READER_WAIT_MS
+	_CRWT_RequireIdleOwner()
+	HoldMs := CB_PASTE_READER_WAIT_MS * 5
+	Payload := "ergopti long woken reader " . A_TickCount
+	Saved := CB_SaveAll()
+	AssertFalse(Saved is String, "the test must snapshot the user's clipboard first")
+	Reader := 0
+	try {
+		Reader := _CRWT_StartWokenReader(Payload, HoldMs)
+		AssertTrue(CB_WriteTextWithReceipt(Payload), "the payload publication must succeed")
+		_CRWT_AwaitWokenHold(Reader)
+		Started := A_TickCount
+		AssertFalse(CB_AwaitPasteReaders(), "a reader holding past the bound must refuse the paste chord")
+		Elapsed := TickElapsed(Started)
+		AssertTrue(Elapsed >= CB_PASTE_READER_WAIT_MS - 20 && Elapsed < HoldMs - CB_PASTE_READER_WAIT_MS,
+			"the refusal must come after the bound and before the reader lets go (" . Elapsed . " ms)")
+	} finally {
+		_CRWT_FinishWokenReader(Reader)
+		AssertTrue(CB_RestoreAll(Saved), "the user's clipboard must be restored")
+	}
+}
+Test("Clipboard reader wait: a woken reader past the bound refuses the paste chord (clipboard-reader-wait)",
+	_CRWT_PasteGateRefusesLongWokenReader)

@@ -4,7 +4,7 @@
 --- MODULE: Linux Menu Ergopti Studio Row
 --- DESCRIPTION:
 --- Builds the tray's top-level « Ergopti Studio » row. It opens the layout
---- editor window (ui/layout_manager/bridge.lua), the same window as the layout
+--- editor window (layouts/ui/layout_manager/bridge.lua), the same window as the layout
 --- submenu's « Create or edit a layout… » row, through the menu context's
 --- webview manager.
 --- ==============================================================================
@@ -33,7 +33,7 @@ local function _build_ergopti_studio(ctx)
 				Logger.error(LOG, "No webview manager in the menu context — Ergopti Studio cannot open.")
 				return false
 			end
-			return require("ui.layout_manager.bridge").open_editor_window(ctx.webview)
+			return require("layouts.ui.layout_manager.bridge").open_editor_window(ctx.webview)
 		end,
 	})
 end

@@ -17,7 +17,7 @@ local RESET_MODULES = {
 	"hotstrings.engine.expander.terminator_replay", "hotstrings.engine.expander.utils",
 	"platform.input.synthetic_input", "diagnostics.adapters.event_provenance",
 	"core.logger.engine.logger", "core.logger.engine.perf",
-	"infra.hotpath_profiler", "menu.engine.manifest_reader", "platform.input.keycodes",
+	"metrics.engine.perf.hotpath_profiler", "menu.engine.manifest_reader", "platform.input.keycodes",
 }
 
 
@@ -223,7 +223,7 @@ local function load_fixture()
 		end,
 	})
 	package.loaded["core.logger.engine.perf"] = api({ is_enabled = function() return false end })
-	package.loaded["infra.hotpath_profiler"] = api({ now = function() return 0 end })
+	package.loaded["metrics.engine.perf.hotpath_profiler"] = api({ now = function() return 0 end })
 	package.loaded["menu.engine.manifest_reader"] = {
 		default_for = function(key)
 			if key == "hotstrings.expansion_delay" then return 0 end
@@ -480,7 +480,7 @@ helpers.describe("keymap action epochs", function()
 
 	helpers.it("drops the emulation's pending dead key when processing pauses (pause-drops-dead-key)", function()
 		local fixture = load_fixture()
-		local emulation = package.loaded["modules.keymap.layout_emulation"]
+		local emulation = package.loaded["layouts.engine.registry.emulation"]
 		local original, original_reset, drops, resets = emulation.drop_pending_dead_key, emulation.reset, 0, 0
 		emulation.drop_pending_dead_key = function() drops = drops + 1; return true end
 		emulation.reset = function() resets = resets + 1 end

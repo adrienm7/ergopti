@@ -16,10 +16,10 @@
 ; FEATURES & RATIONALE:
 ; 1. The report reads as the macOS and Linux one
 ;    (_shared/diagnostics/engine/field_check/field_report.lua): the verdict
-;    counts, each step's verdict, the steps not run here with their reason,
-;    the Tests rows a person runs separately, and the folder of the result
-;    files to attach to an issue. Windows has no field_todo_coverage.json yet,
-;    so a step names no field point.
+;    counts, each step's verdict with the TODO-tests field points it decides
+;    (diagnostics/data/field_todo_coverage.json), the steps not run here with
+;    their reason and points, the Tests rows a person runs separately, and the
+;    folder of the result files to attach to an issue.
 ; 2. The window behaves as the macOS and Linux ones
 ;    (macos/diagnostics/ui/field_check/field_report_progress.lua,
 ;    linux/diagnostics/ui/field_check/field_report.lua): a page that loads late
@@ -101,15 +101,56 @@ _FieldReport_Mark(Verdict) {
 }
 
 /**
+ * Lists, for each field run step, the TODO-tests field points one of whose
+ * checks names it, in the coverage file's order (the shared report's
+ * points_by_step).
+ * @param {Map} Coverage - Decoded field_todo_coverage.json.
+ * @returns {Map} Step id -> Array of point ids.
+ * @throws {ValueError} When a point has no id or the file has no points.
+ */
+FieldReport_PointsByStep(Coverage) {
+	ByStep := Map()
+	if !(Coverage is Map) || !(Coverage.Get("points", 0) is Array)
+		throw ValueError("Field report: the coverage file has no points.", -1)
+	for Point in Coverage["points"] {
+		Id := (Point is Map) ? Point.Get("id", "") : ""
+		if !(Id is String) || Id == ""
+			throw ValueError("Field report: a coverage point has no id.", -1)
+		Seen := Map()
+		for Check in Point.Get("checks", []) {
+			Step := (Check is Map) ? Check.Get("step", "") : ""
+			if !(Step is String) || Step == "" || Seen.Has(Step)
+				continue
+			Seen[Step] := true
+			if !ByStep.Has(Step)
+				ByStep[Step] := []
+			ByStep[Step].Push(Id)
+		}
+	}
+	return ByStep
+}
+
+; Reads this driver's TODO-tests coverage; an unreadable file stops the caller.
+FieldReport_LoadCoverage() {
+	global _DriverDir
+	Path := _DriverDir . "\diagnostics\data\field_todo_coverage.json"
+	Text := FSReadUtf8Exact(Path)
+	if !(Text is String)
+		throw Error("The field report coverage could not be read: " . Path)
+	return JsonParse(Text)
+}
+
+/**
  * Builds the summary of one in-app run.
  * @param {Array} Results - The step results the observer received, in order.
  * @param {Array} NotRun - Maps "step", "reason" the session left out.
  * @param {Array} Steps - The steps the run took.
  * @param {Map} Done - "request_id", "interrupted".
  * @param {String} Dir - The results folder.
+ * @param {Map} Points - Step id -> its field points (FieldReport_PointsByStep).
  * @returns {Map}
  */
-FieldReport_Summary(Results, NotRun, Steps, Done, Dir) {
+FieldReport_Summary(Results, NotRun, Steps, Done, Dir, Points) {
 	Counts := Map(), Passed := !Done["interrupted"]
 	for Result in Results {
 		Counts[Result["verdict"]] := Counts.Get(Result["verdict"], 0) + 1
@@ -127,7 +168,8 @@ FieldReport_Summary(Results, NotRun, Steps, Done, Dir) {
 			Separate.Push(Row)
 	}
 	return Map("passed", Passed, "interrupted", Done["interrupted"], "counts", Counts, "results", Results,
-		"not_run", NotRun, "separate", Separate, "rows", Rows, "dir", Dir, "request_id", Done["request_id"])
+		"not_run", NotRun, "separate", Separate, "rows", Rows, "points", Points, "dir", Dir,
+		"request_id", Done["request_id"])
 }
 
 /**
@@ -149,11 +191,22 @@ FieldReport_LogLine(Summary) {
 	return "check=field_report verdict=" . Verdict . " request=" . Summary["request_id"] . Parts
 }
 
+; A step's heading, as the shared report's: its title when it has one, else its
+; id, then the id and the field points it decides.
+_FieldReport_Heading(Title, Step, Points) {
+	Tags := Title == "" ? "" : Step
+	for Point in Points
+		Tags .= (Tags == "" ? "" : ", ") . Point
+	Name := Title == "" ? Step : Title
+	return Tags == "" ? Name : Name . " — " . Tags
+}
+
 /**
  * The window and clipboard text: the verdict and the counts, each step with its
- * own report beneath it, the steps not run with their reason, the rows to run
- * separately and the folder. A step a Tests row also runs alone reads as that
- * row's sentences; another step reads as its closed codes.
+ * title, its field points and its own report beneath it, the steps not run
+ * with their reason and points, the rows to run separately and the folder. A
+ * step a Tests row also runs alone reads as that row's sentences; another step
+ * reads as its closed codes under its own title.
  * @param {Map} Summary - From FieldReport_Summary.
  * @param {Func} TranslateFn - Locale key -> text.
  * @returns {String}
@@ -172,7 +225,8 @@ FieldReport_Text(Summary, TranslateFn) {
 	Text := TranslateFn.Call(Key) . "`n" . Counts
 	for Result in Summary["results"] {
 		Row := Summary["rows"].Get(Result["step"], "")
-		Heading := Row == "" ? Result["step"] : TranslateFn.Call("menu.debug." . Row) . " — " . Result["step"]
+		Title := TranslateFn.Call(Row == "" ? "field_report.step_title." . Result["step"] : "menu.debug." . Row)
+		Heading := _FieldReport_Heading(Title, Result["step"], Summary["points"].Get(Result["step"], []))
 		Text .= "`n`n" . _FieldReport_Mark(Result["verdict"]) . " " . Heading
 		Report := Result["report"]
 		if (Row != "") && (Report is Map) && Report.Has("steps") {
@@ -190,7 +244,8 @@ FieldReport_Text(Summary, TranslateFn) {
 	if Summary["not_run"].Length > 0 {
 		Text .= "`n`n" . TranslateFn.Call("field_check.all.not_run_header")
 		for Item in Summary["not_run"]
-			Text .= "`n" . LabelValue("[-] " . Item["step"], TranslateFn.Call("field_check.all.reason." . Item["reason"]),
+			Text .= "`n" . LabelValue("[-] " . _FieldReport_Heading("", Item["step"],
+				Summary["points"].Get(Item["step"], [])), TranslateFn.Call("field_check.all.reason." . Item["reason"]),
 				TranslateFn)
 	}
 	if Summary["separate"].Length > 0 {
@@ -638,6 +693,7 @@ _FieldReport_DefaultDeps() {
 	global FIELD_REPORT_TITLE
 	return Map(
 		"session", FieldRun_StartInApp,
+		"coverage", FieldReport_LoadCoverage,
 		"busy", (Text) => Ui_MsgBox(Text, t(FIELD_REPORT_TITLE), "Icon!"),
 		"window", (Owner) => FieldReportWindow.Open(Owner),
 		"front", () => FieldReportWindow.BringToFront(),
@@ -696,7 +752,7 @@ _FieldReport_StepTitle(Step) {
  * Debug menu: « Lancer le field report (tous les tests) ». Hands the field run
  * session its steps and follows the run in the progress window.
  * @param {Map} Deps - Collaborators (tests) over the real ones: "session" (() ->
- *   session), "busy" (Text), "window" (Owner -> Boolean), "front" (() -> Boolean),
+ *   session), "coverage" (() -> decoded field_todo_coverage.json), "busy" (Text), "window" (Owner -> Boolean), "front" (() -> Boolean),
  *   "ask" (FieldReport_Ask's), "show" (Title, Text), "effects" (the window's).
  * @returns {Boolean} False when nothing started.
  */
@@ -712,9 +768,12 @@ FieldReport_Command(Deps := 0, *) {
 			Real["busy"].Call(t("field_check.busy"))
 		return false
 	}
-	try Session := Real["session"].Call()
-	catch as Err {
-		LoggerError(FIELD_REPORT_TAG, "The field report cannot run: no field run session ({1}).", Err.Message)
+	try {
+		Session := Real["session"].Call()
+		Points := FieldReport_PointsByStep(Real["coverage"].Call())
+	} catch as Err {
+		LoggerError(FIELD_REPORT_TAG, "The field report cannot run: no field run session or coverage ({1}).",
+			Err.Message)
 		Real["busy"].Call(t("field_check.all.unavailable"))
 		return false
 	}
@@ -731,7 +790,7 @@ FieldReport_Command(Deps := 0, *) {
 		"step_started", (Index, Step) => Progress.Started(Step),
 		"step_recorded", (Index, Step, Result) => (State.Results.Push(Result),
 			Progress.Recorded(Result["step"], Result["verdict"])),
-		"finished", _FieldReport_Finish.Bind(Real, Progress, State))
+		"finished", _FieldReport_Finish.Bind(Real, Progress, State, Points))
 	_FieldReport_SetBusy(true)
 	LoggerStart(FIELD_REPORT_TAG, "In-app field report started…")
 	State.Run := Session.SubmitInApp(Observer, &Reason)
@@ -753,10 +812,10 @@ FieldReport_Command(Deps := 0, *) {
 
 ; Logs the evidence line and hands the report to the window once the run ended,
 ; or to the one-click checks' dialog when no window opened.
-_FieldReport_Finish(Deps, Progress, State, Done, Dir) {
+_FieldReport_Finish(Deps, Progress, State, Points, Done, Dir) {
 	global FIELD_REPORT_TAG, FIELD_REPORT_TITLE
 	_FieldReport_SetBusy(false)
-	Summary := FieldReport_Summary(State.Results, State.Run["not_run"], State.Run["steps"], Done, Dir)
+	Summary := FieldReport_Summary(State.Results, State.Run["not_run"], State.Run["steps"], Done, Dir, Points)
 	LoggerEvidence(FIELD_REPORT_TAG, "Field report result: {1}", FieldReport_LogLine(Summary))
 	LoggerSuccess(FIELD_REPORT_TAG, "In-app field report finished: {1}.",
 		Summary["interrupted"] ? "interrupted" : Summary["passed"] ? "pass" : "fail")

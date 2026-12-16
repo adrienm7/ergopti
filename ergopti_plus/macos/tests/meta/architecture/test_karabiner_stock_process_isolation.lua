@@ -96,7 +96,7 @@ helpers.describe("Karabiner isolation: runtime", function()
 			-- implementation's loop/helper spelling; the behavioral lifecycle suite
 			-- separately proves membership, retention, and retry of those handles.
 			local normalized_path = unit.path:gsub("\\", "/")
-			if normalized_path:match("platform/remap/onboarding%.lua$") then
+			if normalized_path:match("keyboard/engine/runtime/onboarding%.lua$") then
 				local masked
 				guarded_body, masked = guarded_body:gsub(
 					"task:%s*terminate%s*%(%s*%)", "task:cancel_exact_owned_task()")

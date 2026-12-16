@@ -55,7 +55,7 @@ M.MAX_SUBMENU_ENTRIES = require("core.timing.engine.timings").count("adapters", 
 
 -- The application id panels use to remember this icon's position between
 -- sessions. Stable on purpose: a generated one makes the icon jump every start.
-local INDICATOR_ID = "ergopti-plus"
+local INDICATOR_ID = "ergoptia"
 -- The same id, which the field run's tray check finds the exported item by.
 M.INDICATOR_ID = INDICATOR_ID
 
@@ -124,7 +124,7 @@ local function resolve_icon(paused)
 	missing = missing or "(no shared tree)"
 	if not _missing_reported[missing] then
 		_missing_reported[missing] = true
-		Logger.error(LOG, "Tray icon file %s is missing; the themed '%s' sign is drawn instead. Reinstall Ergopti+.",
+		Logger.error(LOG, "Tray icon file %s is missing; the themed '%s' sign is drawn instead. Reinstall Ergoptia.",
 			missing, MISSING_ICON)
 	end
 	return MISSING_ICON
@@ -166,7 +166,7 @@ local function ensure_started()
 	end
 	local icon = resolve_icon(_paused)
 	local description = describe(_paused)
-	if not Indicator.create(INDICATOR_ID, icon, "Ergopti+", description) then
+	if not Indicator.create(INDICATOR_ID, icon, "Ergoptia", description) then
 		return false
 	end
 	_description = description

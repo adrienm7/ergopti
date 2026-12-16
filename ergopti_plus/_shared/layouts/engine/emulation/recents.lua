@@ -7,7 +7,7 @@
 --- most recent first, and the quick choices the « Layout to emulate » menu
 --- draws from them above « Others… » (maintainer decision of 2026-11-25).
 --- macOS and Linux run this module; Windows runs its twin in
---- modules/keymap/keylayout/emulation_recents.ahk, and both replay
+--- layouts/engine/keylayout/emulation_recents.ahk, and both replay
 --- _shared/tests/corpus/layouts/emulation_recents_vectors.json.
 ---
 --- FEATURES & RATIONALE:

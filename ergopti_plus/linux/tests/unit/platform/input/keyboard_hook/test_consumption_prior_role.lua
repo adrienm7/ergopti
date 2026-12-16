@@ -15,8 +15,8 @@
 --- consumer needs the key pressed just before, which only the hook sees.
 --- ==============================================================================
 
-package.loaded["tests.support.adapters.keyboard_hook.keyboard_hook_intercept_passthrough_fixture"] = nil
-local Fixture = require("tests.support.adapters.keyboard_hook.keyboard_hook_intercept_passthrough_fixture")
+package.loaded["tests.support.platform.input.keyboard_hook.intercept_passthrough_fixture"] = nil
+local Fixture = require("tests.support.platform.input.keyboard_hook.intercept_passthrough_fixture")
 local helpers, EV_KEY, ev = Fixture.helpers, Fixture.EV_KEY, Fixture.ev
 
 -- evdev codes.

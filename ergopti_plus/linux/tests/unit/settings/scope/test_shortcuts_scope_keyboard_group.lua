@@ -11,8 +11,8 @@
 --- real scope owner, then clicks them in the real tray.
 --- ==============================================================================
 
-package.loaded["tests.support.infra.scope.shortcuts_scope_fixture"] = nil
-local Fixture = require("tests.support.infra.scope.shortcuts_scope_fixture")
+package.loaded["tests.support.settings.scope.shortcuts_scope_fixture"] = nil
+local Fixture = require("tests.support.settings.scope.shortcuts_scope_fixture")
 local helpers, declared_parent, Sandbox, Codec, with_scope =
 	Fixture.helpers, Fixture.declared_parent, Fixture.Sandbox, Fixture.Codec, Fixture.with_scope
 
@@ -25,7 +25,7 @@ local SOURCE = '[shortcuts]\nenabled = true\n'
 
 --- A scope owner narrowed to the Ctrl group, on the fixture's file.
 local function ctrl_group(controls, path, backup)
-	return require("infra.shortcuts_scope").new({ path = path, backup_path = backup .. ".ctrl",
+	return require("shortcuts.engine.scope").new({ path = path, backup_path = backup .. ".ctrl",
 		files = controls.files, is_paused = function() return controls.paused end, only = "keyboard_group:primary_" })
 end
 
@@ -67,7 +67,7 @@ helpers.describe("Linux keyboard group scope", function()
 	helpers.it("refuses a narrowing that names no bindable group", function()
 		with_scope(function(_, _, controls, path, backup)
 			for _, only in ipairs({ "keyboard_group:contextual", "keyboard_group:nope_", "keyboard" }) do
-				local built = pcall(require("infra.shortcuts_scope").new, { path = path, backup_path = backup,
+				local built = pcall(require("shortcuts.engine.scope").new, { path = path, backup_path = backup,
 					files = controls.files, is_paused = function() return false end, only = only })
 				helpers.assert_eq(built, false, only)
 			end
@@ -82,9 +82,9 @@ helpers.describe("Linux keyboard group scope", function()
 			local questions, changed = 0, 0
 			-- The contextual slot reads the physical magic-key source: this test
 			-- owns it rather than inheriting another test's initialized owner.
-			local saved_source = package.loaded["modules.shortcuts.star_key_source"]
+			local saved_source = package.loaded["shortcuts.engine.star_key_source"]
 			local saved_magic = package.loaded["hotstrings.engine.magic_key"]
-			package.loaded["modules.shortcuts.star_key_source"] = {
+			package.loaded["shortcuts.engine.star_key_source"] = {
 				source = function() return { generation = 1, status = "unavailable", candidates = {} } end,
 				known_codes = function() return {} end,
 			}
@@ -100,7 +100,7 @@ helpers.describe("Linux keyboard group scope", function()
 				end
 				local i18n = require("core.i18n.engine.i18n")
 				local function groups()
-					local menu = require("menu.ui.builder.builder").build({ shortcuts = require("modules.shortcuts.manager"),
+					local menu = require("menu.ui.builder.builder").build({ shortcuts = require("shortcuts.engine.manager"),
 						paused = false, is_paused = function() return controls.paused end,
 						on_menu_changed = function() changed = changed + 1 end })
 					local found = {}
@@ -113,7 +113,7 @@ helpers.describe("Linux keyboard group scope", function()
 				end
 				-- A modifier group is titled by its template filled with its modifiers.
 				local function heading(key)
-					local keyboard = require("modules.shortcuts.keyboard_shortcuts")
+					local keyboard = require("shortcuts.engine.keyboard_shortcuts")
 					for _, group in ipairs(keyboard.SLOT_GROUPS) do
 						if group.group_key == key then return keyboard.get_group_label(group) end
 					end
@@ -142,7 +142,7 @@ helpers.describe("Linux keyboard group scope", function()
 				helpers.assert_eq(changed, 2)
 			end)
 			root.top_level, os.execute = top, execute
-			package.loaded["modules.shortcuts.star_key_source"] = saved_source
+			package.loaded["shortcuts.engine.star_key_source"] = saved_source
 			package.loaded["hotstrings.engine.magic_key"] = saved_magic
 			if not passed then error(err, 0) end
 		end, SOURCE)

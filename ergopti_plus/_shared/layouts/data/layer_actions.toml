@@ -48,7 +48,7 @@
 # that action says why.
 #
 # Loaders: _shared/layouts/engine/layers/layers.lua (macOS, Linux) and
-# windows/platform/remap/layers_loader.ahk (Windows).
+# windows/keyboard/engine/layers/loader.ahk (Windows).
 
 
 
@@ -85,7 +85,7 @@ reason_key = "platform_reason.layer_fn_modifier_is_macos"
 # as a layer key. The wheel is no longer one: Karabiner-Elements, which carries
 # the rest of the macOS layer, takes no wheel input, so Hammerspoon runs the
 # macOS wheel bindings, consuming a turn only while the layer is held
-# (macos/modules/shortcuts/actions/system.lua, bind_layer_wheel). Nor is the
+# (macos/shortcuts/engine/actions/system.lua, bind_layer_wheel). Nor is the
 # mouse button: the Linux hook takes the mouse for the hold and forwards
 # everything but a bound notch or button (linux/platform/input/keyboard_hook.lua,
 # LayerPointer.sync). No source kind is OS-specific today; a [source_kinds.<kind>]
@@ -114,7 +114,7 @@ groups = ["key", "cursor", "selection", "editing", "window", "media", "system"]
 # =============================
 
 # Windows counts with NumberOfRepetitions, macOS with the Karabiner variable
-# nav_repeat_count (macos/platform/remap/nav_layer.lua), Linux in its tap-hold
+# nav_repeat_count (macos/keyboard/engine/layers/nav_layer.lua), Linux in its tap-hold
 # engine (repeat_count): each resets the count at the next send and when the
 # layer is entered again.
 [parameters.repeat_count]
@@ -360,7 +360,7 @@ all = "keystroke:Escape"
 # Escape on a tap. On macOS the key held down is Option+Shift instead, the
 # modifiers the Ergopti keylayout types its symbols with, so the symbols stay
 # reachable from inside the layer; a keystroke cannot be two things, so the
-# Karabiner generator implements it (platform/remap/nav_layer.lua).
+# Karabiner generator implements it (keyboard/engine/layers/nav_layer.lua).
 [actions.escape_or_option_shift]
 group = "editing"
 repeatable = true

@@ -26,7 +26,7 @@ local function with_manager(route, body)
 	for name, value in pairs(package.loaded) do saved[name] = value end
 	for name in pairs(saved) do
 		if helpers.is_driver_module(name)
-			or name:match("^platform%.remap%.") or name:match("^config_binding") or name == "core.logger.engine.shim" then package.loaded[name] = nil end
+			or name:match("^config_binding") or name == "core.logger.engine.shim" then package.loaded[name] = nil end
 	end
 	local config_path, tap_path = os.tmpname(), os.tmpname()
 	local manager
@@ -50,18 +50,18 @@ local function with_manager(route, body)
 			return original(name)
 		end
 		local chars = {}
-		require("tests.support.input_owner_fixture").with_session({ public_chords = true, keys = {}, position_bits = true,
+		require("tests.support.core.input_owner_fixture").with_session({ public_chords = true, keys = {}, position_bits = true,
 			on_char = function(char) chars[#chars + 1] = char end }, function(s)
 			assert(s.hook.set_remapper(nil))
-			local layout = require("adapters.keyboard_layout")
+			local layout = require("layouts.adapters.keyboard_layout")
 			layout._set_table_for_test({ a = { keycode = 30, mods = {} }, A = { keycode = 30, mods = { "shift" } } })
 			s.reloads, s.chars = 0, chars
-			local scripts = require("modules.shortcuts.script_actions").new({
+			local scripts = require("shortcuts.engine.script_actions").new({
 				reset = function() error("unexpected pause") end,
 				reload = function() s.reloads = s.reloads + 1 end,
 				quit = function() error("unexpected quit") end,
 			})
-			manager = helpers.load_module("platform.remap.tap_hold_manager")
+			manager = helpers.load_module("tap_hold.engine.manager")
 			assert(manager.init({ keyboard_hook = s.hook,
 				execute_action = function(action) assert(scripts.handlers[action])() end,
 				action_names = function() return { "script_reload" } end,

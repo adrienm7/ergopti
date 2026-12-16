@@ -110,10 +110,10 @@ end
 local function facts()
 	local DisplayServer = require("core.ui.engine.display_server")
 	local Paths = require("core.fs.engine.paths")
-	local install = require("modules.updater.installer").resolve(Paths.driver_root() .. "/modules/updater/manager.lua")
+	local install = require("updater.engine.installer").resolve(Paths.driver_root() .. "/updater/engine/manager.lua")
 	local TextStatus = require("platform.focus.text_automation_status")
 	local state, reason = TextStatus.mode()
-	local Layout = require("adapters.keyboard_layout")
+	local Layout = require("layouts.adapters.keyboard_layout")
 	local spans = require("core.logger.engine.perf_counters").snapshot().spans
 	local dispatch = spans["input.dispatch"] or {}
 	local Shell = require("core.process.adapters.shell_runner")
@@ -124,7 +124,7 @@ local function facts()
 		focus = focus_facts(),
 		text_automation = { state = state, reason = reason, accessibility = TextStatus.accessibility() },
 		layout = { name = Layout.layout_name(), kde_wayland = DisplayServer.is_wayland() and DisplayServer.desktop_is("kde"),
-			watch = require("modules.keymap.kde_layout_watch").status() },
+			watch = require("layouts.engine.kde_layout_watch").status() },
 		lgi = lgi_facts(),
 		hook_lifetime = require("platform.input.hook_supervisor").lifetime(),
 		hook_stop = require("platform.input.keyboard_hook").last_stop(),

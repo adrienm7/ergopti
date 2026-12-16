@@ -139,7 +139,7 @@ if not ok_ffi then abort("no LuaJIT FFI on this interpreter") end
 -- =========================================================
 
 -- The keyboard the daemon is pinned to (keys only, as a physical keyboard).
-local Keyboard = require("tests.hardware.keyboard_source_writer").load(TEST_KEYBOARD)
+local Keyboard = require("tests.hardware.layouts.keyboard_source_writer").load(TEST_KEYBOARD)
 if not Keyboard.is_available() then abort("/dev/uinput is not writable") end
 Keyboard.use_ffi_backend()
 if not Keyboard.open() then abort("could not create the test keyboard") end
@@ -161,7 +161,7 @@ if not Mouse.open() then abort("could not create the test mouse") end
 if not Mouse.emit_relative(InputEvent.REL_X, 0) then abort("could not create the test mouse's pointer device") end
 
 -- The touchpad: a two-slot clickpad declared as the kernel's MT drivers do
--- (run_touchpad_capability.lua), with a resolution, so the tap detector judges
+-- (gestures/run_touchpad_capability.lua), with a resolution, so the tap detector judges
 -- a finger's travel in millimetres.
 -- The writers above may have declared the same libc functions already.
 local declared_c, declaration = pcall(ffi.cdef, [[
@@ -302,7 +302,7 @@ local function start_daemon(pointer, path_prefix)
 	-- off and is switched on as a user would, through the canonical preferences.
 	assert(Shell.run(environment .. " " .. Shell.quote(interpreter) .. " -e "
 		.. Shell.quote('require("tests.support.live_preferences").daemon(); '
-			.. 'assert(require("infra.metrics_preferences").set("metrics.enabled", true), '
+			.. 'assert(require("metrics.engine.preferences").set("metrics.enabled", true), '
 			.. '"metrics collection must be switched on")')),
 		"the live daemon configuration must be prepared before input starts")
 	os.execute(string.format("%s %s ergopti_hotstrings.lua --verbose --device %s --pointer %s"
@@ -534,7 +534,7 @@ check((read_file(pad_run.log) or ""):find("Tap-to-click on " .. pad_node .. ": o
 -- clicks may be recorded.
 local password_ready = os.tmpname()
 os.remove(password_ready)
-os.execute("python3 tests/hardware/atspi_fixture_app.py metrics-password password --lifetime-seconds 60"
+os.execute("python3 tests/hardware/core/atspi_fixture_app.py metrics-password password --lifetime-seconds 60"
 	.. " --ready-file " .. Shell.quote(password_ready) .. " >/dev/null 2>&1 & echo $! > "
 	.. Shell.quote(password_ready .. ".pid"))
 _password_pid = (read_file(password_ready .. ".pid") or ""):match("%d+")

@@ -44,8 +44,8 @@ _TNS_TitleIsTheProductName() {
 	AssertTrue(NotifierSend("Body.", 0, _TNS_Recorder(Shown)))
 	AssertTrue(NotifierSend("Body.", Map("title", ""), _TNS_Recorder(Shown)))
 	AssertTrue(NotifierSend("Body.", Map("title", "Keep awake"), _TNS_Recorder(Shown)))
-	AssertEqual("Ergopti+", Shown[1]["title"], "a notice without a title carries the product name")
-	AssertEqual("Ergopti+", Shown[2]["title"], "an empty title is the product name too")
+	AssertEqual("Ergoptia", Shown[1]["title"], "a notice without a title carries the product name")
+	AssertEqual("Ergoptia", Shown[2]["title"], "an empty title is the product name too")
 	AssertEqual("Keep awake", Shown[3]["title"], "a caller's own title is kept")
 }
 Test("notifier: the default title is the product name Ergopti+", _TNS_TitleIsTheProductName)
@@ -113,7 +113,7 @@ _TNS_UserActionNoticeUsesTheNotifier() {
 	try _UserActionDefaultPorts()["notify"].Call("Could not open the folder.")
 	finally NotifierSetDisplaySink(Saved)
 	AssertEqual(1, Shown.Length, "the notify port reaches the notifier's display")
-	AssertEqual("Ergopti+", Shown[1]["title"], "under the product name")
+	AssertEqual("Ergoptia", Shown[1]["title"], "under the product name")
 	AssertEqual(0x13, Shown[1]["flag"], "as a silent error")
 }
 Test("notifier: the user actions' failure notice goes through NotifierSend", _TNS_UserActionNoticeUsesTheNotifier)

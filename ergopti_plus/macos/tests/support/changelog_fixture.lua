@@ -29,7 +29,7 @@ local function with_changelog(callback)
 	local previous_hs = rawget(_G, "hs")
 	local ok, err = xpcall(function()
 		helpers.with_fresh_modules({
-			"ui.changelog",
+			"updater.ui.changelog",
 			"core.ui.ui.builder",
 			"core.fs.adapters.file_system",
 			"core.fs.adapters.json_codec",
@@ -39,7 +39,7 @@ local function with_changelog(callback)
 			"core.i18n.engine.i18n",
 			"core.logger.engine.logger",
 			"core.fs.engine.paths",
-			"modules.shortcuts.script_control",
+			"shortcuts.engine.script_control",
 			"hs",
 			"tests.stubs.hs",
 		}, function()
@@ -74,7 +74,7 @@ local function with_changelog(callback)
 					return state.paused
 				end,
 			}
-			package.loaded["modules.shortcuts.script_control"] = state.script_control
+			package.loaded["shortcuts.engine.script_control"] = state.script_control
 			helpers.provide_timings()
 			local hs_stub = require("tests.stubs.hs")
 			hs_stub.__reset()
@@ -199,7 +199,7 @@ local function with_changelog(callback)
 				end,
 			}
 
-			local changelog = require("ui.changelog")
+			local changelog = require("updater.ui.changelog")
 			-- The install owners are not what these cases exercise: a packaged
 			-- build with no backup, which installs nothing unless a case says so.
 			changelog._deps = {

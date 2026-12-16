@@ -10,12 +10,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-package.loaded["tests.support.ui.menu.keyboard_layout.menu_keyboard_layout_reaches_tray_fixture"] = nil
-local Fixture = require("tests.support.ui.menu.keyboard_layout.menu_keyboard_layout_reaches_tray_fixture")
+package.loaded["tests.support.menu.ui.keyboard_layout.reaches_tray_fixture"] = nil
+local Fixture = require("tests.support.menu.ui.keyboard_layout.reaches_tray_fixture")
 
 helpers.describe("Keyboard layout row build stages", function()
 	helpers.it("records each stage as a phase, in build order", function()
-		local PhaseStats = require("infra.phase_stats")
+		local PhaseStats = require("metrics.engine.perf.phase_stats")
 		local original, stopped = PhaseStats.stop, {}
 		PhaseStats.stop = function(name, started, ...)
 			if type(name) == "string" and name:find("^menu_keyboard_layout%.") then stopped[#stopped + 1] = name end
@@ -34,7 +34,7 @@ helpers.describe("Keyboard layout row build stages", function()
 			"menu_keyboard_layout.rows",
 		})
 		-- The field run's menu step reads this list to name the costly stage.
-		local layout = require("ui.menu.menu_keyboard_layout")
+		local layout = require("layouts.ui.menu.keyboard_layout")
 		local declared = {}
 		for _, name in ipairs(layout.PHASES) do declared[name] = true end
 		for _, name in ipairs(stopped) do

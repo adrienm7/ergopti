@@ -10,7 +10,7 @@
 #
 # Do NOT treat it as a single source of truth: the live registries are
 # `windows/lib/feature_state.ahk` (KEYBOARD_SHORTCUT_DEFAULTS, 15 ids) and
-# `macos/modules/shortcuts/bindings.lua` (hotkey_defs, 21 ids), and this file
+# `macos/shortcuts/engine/bindings.lua` (hotkey_defs, 21 ids), and this file
 # mirrors both faithfully while binding nothing.
 #
 # It is kept, not deleted, because it is the best-written description of the
@@ -22,7 +22,7 @@
 # ===========================================================================
 #
 # Fields:
-#   id               Unique shortcut identifier (matches bindings.lua / ErgoptiPlus.ahk).
+#   id               Unique shortcut identifier (matches bindings.lua / Ergoptia.ahk).
 #   label_key        i18n key for the user-facing label.
 #   description_key  i18n key for the longer description / tooltip.
 #   default_key_ahk  Default trigger chord in AHK v2 notation (empty string = N/A).

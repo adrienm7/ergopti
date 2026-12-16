@@ -15,7 +15,7 @@
 --- 3. A negative, fractional, non-numeric or non-finite value is refused.
 --- 4. The one rule for the Lua drivers (macOS and Linux) at entry, at load and
 ---    at the engine boundary; the Windows driver ports it in AHK
----    (platform/remap/constants.ahk TapHoldValidOneShotTimeoutMs).
+---    (keyboard/engine/keys/constants.ahk TapHoldValidOneShotTimeoutMs).
 --- ==============================================================================
 
 local M = {}

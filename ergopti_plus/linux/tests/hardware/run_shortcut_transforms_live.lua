@@ -4,7 +4,7 @@
 --- MODULE: Case And Wrap Transforms Inside Real GTK Fields
 --- DESCRIPTION:
 --- Run by run_gtk_fields_live.sh on Xvfb with openbox and a private session
---- bus. The shortcuts manager (modules/shortcuts/manager.lua) runs its public
+--- bus. The shortcuts manager (shortcuts/engine/manager.lua) runs its public
 --- transforms with the daemon's real text owner: the metrics focus guard's
 --- capture_text_owner over the resident AT-SPI watch, as ergopti_hotstrings.lua
 --- passes it to shortcuts.init. The copy, the paste and the typed fallback go
@@ -48,7 +48,7 @@ end
 local Session = require("tests.hardware.lib.gtk_fields_session")
 local Clipboard = require("clipboard.adapters.clipboard")
 local ComboEmitter = require("gestures.engine.combo_emitter")
-local Shortcuts = require("modules.shortcuts.manager")
+local Shortcuts = require("shortcuts.engine.manager")
 
 print("=== case and wrap transforms inside real GTK fields ===")
 local wire = Session.xtest_wire()

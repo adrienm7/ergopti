@@ -468,10 +468,10 @@ _MKTB_FullPath(Path) {
 }
 
 _MKTB_IncludePathSeparators() {
-	for Target in ["../generated/catalogue.ahk", "..\generated\catalogue.ahk", "../generated\catalogue.ahk"] {
+	for Target in ["../generated/pack_table.ahk", "..\generated\pack_table.ahk", "../generated\pack_table.ahk"] {
 		Owner := _MKTB_IncludePath(Target)
-		AssertEqual("catalogue.ahk", Owner.Filename, "both actual include separator styles expose their basename")
-		AssertEqual("..\generated\catalogue.ahk", Owner.Target, "the whole include retains its original relative owner")
+		AssertEqual("pack_table.ahk", Owner.Filename, "both actual include separator styles expose their basename")
+		AssertEqual("..\generated\pack_table.ahk", Owner.Target, "the whole include retains its original relative owner")
 	}
 }
 Test("Magic-key terminator child: portable include paths retain exact complete owners (magic-terminator-include-path)",
@@ -544,7 +544,7 @@ _MKTB_ChildSource() {
 		AssertTrue(IsObject(Definition), "the native fixture dependency must exist: " . Symbol)
 		Code .= _DriverExtractDefinedBody(&NativeFixture, Definition) . "`n"
 	}
-	return Code . FileRead(_DriverDir . "\tests\fixtures\magic_key_terminator_boot_body.ahk", "UTF-8")
+	return Code . FileRead(_DriverDir . "\tests\fixtures\layouts\magic_key_terminator_boot_body.ahk", "UTF-8")
 }
 
 _MKTB_WriterProfilerGraph() {

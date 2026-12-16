@@ -53,8 +53,8 @@ Test("OS purity inputs: locked source rejects platform-family counts (os-purity-
 _AOPRI_MissingTree() {
 	Missing := "__purity_missing_" . A_ScriptHwnd . "_" . A_TickCount
 	AssertFalse(DirExist(_AOPR_DriverRoot() . "\" . Missing), "the missing-tree fixture must be absent")
-	AssertTrue(_AOPR_FilesIn(["platform"]).Length > 0, "the other requested tree must contain source")
-	AssertThrows(() => _AOPR_FilesIn(["platform", Missing]),
+	AssertTrue(_AOPR_FilesIn(["core"]).Length > 0, "the other requested tree must contain source")
+	AssertThrows(() => _AOPR_FilesIn(["core", Missing]),
 		"one readable tree must not hide another requested tree's absence")
 }
 Test("OS purity inputs: reject a missing requested tree (os-purity-tree-failure)", _AOPRI_MissingTree)

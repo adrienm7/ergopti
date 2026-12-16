@@ -20,10 +20,10 @@ local _modules = nil
 --- @return table modules Core modules for build_initial_state and snapshot.
 local function core_modules()
 	if not _modules then
-		package.loaded["modules.keystats.kc_bridge"] = { init = function() return true end }
+		package.loaded["metrics.adapters.kc_bridge"] = { init = function() return true end }
 		_modules = {}
 		for key, name in pairs({ keymap = "hotstrings.engine.expander", dyn_hot_mod = "hotstrings.engine.dynamic",
-			shortcuts_mod = "modules.shortcuts", gestures = "gestures.engine", keystats = "modules.keystats" }) do
+			shortcuts_mod = "shortcuts.engine", gestures = "gestures.engine", keystats = "metrics.engine" }) do
 			_modules[key] = helpers.load_with_stubs(name)
 		end
 	end

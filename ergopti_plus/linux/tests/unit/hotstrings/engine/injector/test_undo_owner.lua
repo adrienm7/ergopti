@@ -8,8 +8,8 @@
 --- The initial expansion ACK is scripted; Undo output and refusal are real Lua.
 --- ==============================================================================
 local helpers = require("tests.helpers")
-local ClipboardTargets = require("tests.support.adapters.synthetic_input.clipboard_targets")
-local Fixture = require("tests.support.text_owner_fixture")
+local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
+local Fixture = require("tests.support.core.text_owner_fixture")
 
 --- Extracts the actual two callbacks without reproducing their Undo protocol.
 --- @param environment table Controlled callback dependencies.
@@ -52,7 +52,7 @@ end
 local function with_undo(options, body)
 	Fixture.with(function(guard, state)
 		local names = { "clipboard.adapters.clipboard", "core.process.adapters.shell_runner", "core.ui.engine.display_server",
-			"adapters.keyboard_layout", "hotstrings.engine.injector", "platform.input.keyboard_hook", "core.logger.engine.shim" }
+			"layouts.adapters.keyboard_layout", "hotstrings.engine.injector", "platform.input.keyboard_hook", "core.logger.engine.shim" }
 		local saved = {}
 		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 		local observations = { wire = {}, writes = {}, logs = {}, documents = {
@@ -98,7 +98,7 @@ local function with_undo(options, body)
 			emergency_stop = function() observations.stopped = true end }
 		local injector
 		local passed, failure = pcall(function()
-			local layout = helpers.load_module("adapters.keyboard_layout")
+			local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 			layout._set_table_for_test({ o = { keycode = 24, mods = {} }, k = { keycode = 37, mods = {} } })
 			helpers.load_module("clipboard.adapters.clipboard")
 			injector = helpers.load_module("hotstrings.engine.injector")

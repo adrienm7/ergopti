@@ -73,7 +73,7 @@ local function build()
 		counters = counters(),
 		timer = require("core.events.timer_scheduler"),
 		emit_tokens = utils.emit_tokens,
-		caret_steps = require("infra.composed_text").count,
+		caret_steps = require("keyboard.engine.composed_text").count,
 		desktop = Desktop,
 		clock = { now = function() return os.date("*t") end, time = os.time },
 		names = names,

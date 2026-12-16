@@ -98,7 +98,7 @@ end
 
 --- The keyboard-layout part of one scope: the rows of config.toml through the
 --- synchronous owner, then the layout typing them, built and selected live
---- (modules/keymap/number_row_live.lua). The request settles only once that
+--- (layouts/engine/emulation/number_row_live.lua). The request settles only once that
 --- layout was read back (docs/design/layout-option-emulation.md, section 5); a
 --- choice with no layout of ours to apply it to is stored and acknowledged with
 --- its reason. A layout the system did not take reverts the rows, so the file
@@ -110,7 +110,7 @@ end
 --- or clear used to leave the emulation typing its old session until a reload.
 --- @param synchronous table Participant over the scoped preferences owner.
 --- @param layout table { rows() -> { order, edges }, live, emulation? } The stored
----   rows, the live owner and the layout emulation owner (modules/keymap/
+---   rows, the live owner and the layout emulation owner (tap_hold/engine/
 ---   layout_emulation by default).
 --- @param defer function fn -> true once fn is scheduled off this stack.
 --- @return table participant See config_scope_composition.

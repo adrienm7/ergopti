@@ -4,9 +4,9 @@
 --- MODULE: Layer File Validation and Save (Shared)
 --- DESCRIPTION:
 --- What the macOS and Linux drivers do with a layers.toml Ergopti Studio
---- compiled from a source's navigation layer (modules/keymap/nav_layer_save.lua):
+--- compiled from a source's navigation layer (keyboard/engine/layers/nav_layer_save.lua):
 --- the validation and the write, without any window. The Windows driver
---- implements the same contract in windows/platform/remap/nav_layer_save.ahk.
+--- implements the same contract in windows/keyboard/engine/layers/nav_layer_save.ahk.
 ---
 --- FEATURES & RATIONALE:
 --- 1. A saved file must load without a single error on every OS: the save

@@ -28,6 +28,9 @@ _ScopeMenuCommandsCase(Scope, Factory, MenuKey, Modes := ["recommended", "clear"
 		return true
 	}
 	Fixture.options["reload"] := Launch
+	; The journal and its refusal, shared by every reloading scope; the AI
+	; restore's live path is _ScopeMenuLlmRestoreIsLive.
+	Fixture.options["live"] := 0
 	try {
 		Commands := %Factory%(Fixture.options)
 		if Modes.Length == 1
@@ -111,6 +114,7 @@ _ScopeMenuAbsentConsent() {
 			return true
 		}
 		Fixture.options["reload"] := Launch
+		Fixture.options["live"] := 0
 		try {
 			Receipt := (%Factory%(Fixture.options)["scope_restore"])()
 			AssertEqual(Receipt["status"], "pending")
@@ -126,6 +130,70 @@ _ScopeMenuAbsentConsent() {
 	}
 }
 Test("config-scope-menu: recommendations never create LLM or metrics consent", _ScopeMenuAbsentConsent)
+
+; The AI restore applies live (2026-12-12): it settles its journal in this
+; process and rebuilds the menu state from the rewritten configuration, as the
+; boot does, where it reloaded the driver, about ten seconds.
+_ScopeMenuLlmRestoreIsLive() {
+	global Features, _LLM_Menu, _LLM_Menu_Defaults
+	Source := '[llm]`nenabled = true`nollama_port = 12345`n[llm.navigation]`nnav_modifiers = ["Alt"]`n[llm.generation]`nmin_words = 9`n[private]`ncredential = "keep"`n'
+	Fixture := _ScopeOwnerFixture(Source)
+	Assert(FSWriteDurable(Fixture.path, Fixture.source))
+	Saved := { llm: Features.Has("llm") ? Features["llm"] : unset, menu: _LLM_Menu,
+		defaults: IsSet(_LLM_Menu_Defaults) ? _LLM_Menu_Defaults : unset,
+		gateFeatures: MasterGateState()["features"] }
+	; The suite's Features is a stub; the scope's rows name the shipped tree,
+	; and the menu state holds what the boot restored from that source.
+	Built := ManifestBuildFeaturesMap()["llm"]
+	Built["generation"][ConfigLeaf.MIN_WORDS] := 9
+	Features["llm"] := Built
+	_LLM_Menu_Defaults := LLM_Menu_DeepClone(_LLM_Menu)
+	_LLM_Menu := LLM_Menu_DeepClone(_LLM_Menu)
+	_LLM_Menu[ConfigLeaf.MIN_WORDS] := 9, _LLM_Menu["ollama_port"] := 12345
+	_LLM_Menu[ConfigLeaf.NAV_MODIFIERS] := "Alt", _LLM_Menu["enabled"] := true
+	Launches := 0, Bundle := 0, Follows := 0
+	Launch(_Success, Borrowed, _Refused) {
+		Launches += 1, Bundle := Borrowed
+		return true
+	}
+	Fixture.options["reload"] := Launch
+	Fixture.options["follow"] := () => Follows += 1
+	try {
+		Receipt := (_LLM_ScopeCommands(Fixture.options)["scope_restore"])()
+		AssertEqual("committed", Receipt["status"], "the restore is settled in this process")
+		AssertEqual(0, Launches, "the restore no longer reloads the driver")
+		AssertEqual(1, Follows, "the restore re-applies the AI runtime")
+		Assert(!FileExist(ConfigTransitionWalPath(Fixture.options["locator"])), "the journal is settled")
+		Probe := _ConfigWriteLeaseTryAcquire(Fixture.path, "probe")
+		Assert(Probe is Object, "the settled restore releases the file")
+		_ConfigWriteLeaseRelease(Probe)
+		Parsed := TOML_ParseFreshFile(Fixture.path)
+		Assert(!Parsed["llm"].Has("ollama_port"), "the restore removes the saved port")
+		AssertEqual("keep", Parsed["private"]["credential"])
+		; The running AI now holds what the next boot would read.
+		AssertEqual(_LLM_Menu_Defaults["ollama_port"], _LLM_Menu["ollama_port"], "the live port is the default one")
+		AssertEqual(_LLM_Menu_Defaults[ConfigLeaf.NAV_MODIFIERS], _LLM_Menu[ConfigLeaf.NAV_MODIFIERS],
+			"the live navigation modifiers are the default ones")
+		Expected := ManifestRecommendedFor(ConfigKey.LLM_GENERATION_MIN_WORDS)
+		AssertEqual(Expected, Features["llm"]["generation"][ConfigLeaf.MIN_WORDS], "the live Features hold the restore")
+		AssertEqual(Expected, _LLM_Menu[ConfigLeaf.MIN_WORDS], "the live menu state holds the restore")
+		AssertEqual(true, _LLM_Menu["enabled"], "the restore leaves the AI switch as it is")
+	} finally {
+		if Saved.HasOwnProp("llm")
+			Features["llm"] := Saved.llm
+		else if Features.Has("llm")
+			Features.Delete("llm")
+		_LLM_Menu := Saved.menu
+		if Saved.HasOwnProp("defaults")
+			_LLM_Menu_Defaults := Saved.defaults
+		MasterGateState()["features"] := Saved.gateFeatures
+		if Bundle is Object
+			_ConfigWriteTerminalRelease(Bundle)
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("config-scope-menu: the AI restore applies live, without a reload",
+	_RRNC_NoDialog.Bind("AI", _ScopeMenuLlmRestoreIsLive))
 
 ; ai-menu-no-clear. The AI menu showed « Tout effacer (comportement du
 ; système) » under its switch, which leaves nothing the system would do in

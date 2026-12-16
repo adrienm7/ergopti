@@ -4,7 +4,7 @@
 --- MODULE: Layout Registry Store (Shared)
 --- DESCRIPTION:
 --- The state and the local-file steps of the layout manager that the macOS and
---- Linux clients (modules/keymap/layout_registry.lua) run identically: the last
+--- Linux clients (layouts/engine/registry/registry.lua) run identically: the last
 --- catalogue outcome, the index shipped with the package, the installed-layouts
 --- record, the cached index with its ETag, and the refresh that ties them to
 --- the shared catalogue decisions (../composer/catalogue.lua).

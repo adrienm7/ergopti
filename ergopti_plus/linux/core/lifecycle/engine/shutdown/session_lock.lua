@@ -132,7 +132,7 @@ function M.acquire()
 		local contended = ffi.errno() == ERRNO_WOULD_BLOCK
 		ffi.C.close(fd)
 		if contended then
-			return false, "Ergopti+ is already running in this session (" .. path .. " is held).", true
+			return false, "Ergoptia is already running in this session (" .. path .. " is held).", true
 		end
 		return false, "The session lock could not be taken: " .. path
 	end

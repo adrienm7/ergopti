@@ -94,7 +94,7 @@ Each `.spec.js` file exports:
 | Storage             | `core/fs/adapters/storage.ahk`             | `core/fs/adapters/storage.lua`             |
 | ProcessLifecycle    | `core/process/adapters/lifecycle.ahk`      | `core/process/adapters/lifecycle.lua`      |
 | KeyState            | `platform/input/key_state.ahk`             | `platform/input/key_state.lua`             |
-| MouseControl        | `adapters/mouse_control.ahk`               | `adapters/mouse_control.lua`               |
+| MouseControl        | `shortcuts/adapters/mouse_control.ahk`     | `shortcuts/adapters/mouse_control.lua`     |
 | NetworkInfo         | `core/network/adapters/info.ahk`           | `core/network/adapters/info.lua`           |
 | WindowInfo          | `platform/focus/window_info.ahk`           | `platform/focus/window_info.lua`           |
 | WindowManager       | `platform/focus/window_manager.ahk`        | `platform/focus/window_manager.lua`        |

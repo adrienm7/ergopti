@@ -11,6 +11,7 @@
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
 
+local FoldCollation = require("core.text.engine.fold_collation")
 local LabelValue = require("core.i18n.engine.label_value")
 local Recents = require("layouts.engine.emulation.recents")
 
@@ -35,7 +36,8 @@ local function current_choice(settings, emulated_layout)
 end
 
 --- Every choice, the choice in force and its label.
---- @param opts table { t, settings, snapshot = layout registry snapshot }
+--- @param opts table { t, settings, snapshot = layout registry snapshot,
+---   fold = text_fold.json's folding map, which orders the registry layouts }
 --- @return table choices Array of { value, label }, « None » first.
 --- @return string current The choice in force.
 --- @return string shown The label of the choice in force.
@@ -54,7 +56,9 @@ local function all_choices(opts)
 			registry_ids[#registry_ids + 1] = { id = id, name = type(entry.name) == "string" and entry.name or id }
 		end
 	end
-	table.sort(registry_ids, function(a, b) return a.name < b.name end)
+	-- The order Windows reads with StrCompare(..., "Locale"): « bépo » among the b.
+	table.sort(registry_ids, FoldCollation.comparator(opts.fold,
+		function(entry) return entry.name end, function(entry) return entry.id end))
 	-- The id stored in emulated_layout tells a registry choice from a built-in one.
 	local emulated_layout = settings.id ~= nil and settings.id ~= "ergopti" and settings.id ~= "ergopti_plus"
 		and settings.id or nil
@@ -79,7 +83,7 @@ end
 --- layouts/engine/emulation/recents.lua), then « Others… », which opens the
 --- picker of every layout (maintainer decision of 2026-11-25).
 --- @param opts table { t, settings, status = { active, id, error }, snapshot = layout registry snapshot,
----   choose = function(choice) -> committed, open_picker = function({ choices, choose }),
+---   fold = text_fold.json's folding map, choose = function(choice) -> committed, open_picker = function({ choices, choose }),
 ---   others_rows = function(open) -> rows }: open_picker is the driver's picker window
 ---   (ui/emulation_picker), handed the choices of M.picker_choices and the same choose
 ---   the radio rows run; others_rows renders the menu manifest's
@@ -117,7 +121,7 @@ end
 
 --- The choices of the emulation picker window (_shared/ui/emulation_picker):
 --- every layout the menu could emulate, « None » left to the menu's first row.
---- @param opts table { t, settings, snapshot = layout registry snapshot }
+--- @param opts table { t, settings, snapshot = layout registry snapshot, fold = text_fold.json's folding map }
 --- @return table choices Array of { id, label, current }.
 function M.picker_choices(opts)
 	local choices, current = all_choices(opts)

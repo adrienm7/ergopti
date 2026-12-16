@@ -172,7 +172,7 @@ end
 --- @param mode string Native restart boundary outcome.
 --- @param body function Receives disk, owner and native-dispatch observations.
 local function with_paths_restart(mode, body)
-  require("tests.support.ui.menu.llm.numeric_configuration_fixture").with_configuration(function(f)
+  require("tests.support.menu.ui.llm.numeric_configuration_fixture").with_configuration(function(f)
     local function write(path, bytes)
       local file = assert(io.open(path, "wb")); assert(file:write(bytes)); assert(file:close())
     end
@@ -181,12 +181,12 @@ local function with_paths_restart(mode, body)
         .. tostring(id == "a") .. "\n[shortcuts.keyboard]\nprimary_j = \""
         .. (id == "a" and "copy" or "none") .. "\"\n[hotstrings]\ngroups = { autocorrection = false }\n")
     end
-    for _, name in ipairs({ "gestures.engine.manager", "modules.shortcuts.manager",
-      "modules.shortcuts.keyboard_shortcuts", "hotstrings.engine.catalogue.config", "core.lifecycle.engine.reload.restart_pause" }) do package.loaded[name] = nil end
+    for _, name in ipairs({ "gestures.engine.manager", "shortcuts.engine.manager",
+      "shortcuts.engine.keyboard_shortcuts", "hotstrings.engine.catalogue.config", "core.lifecycle.engine.reload.restart_pause" }) do package.loaded[name] = nil end
     local gestures = require("gestures.engine.manager")
     gestures.init({ persist = true, enabled = false })
-    local shortcuts = require("modules.shortcuts.manager"); shortcuts.init({ persist = true })
-    local keyboard = require("modules.shortcuts.keyboard_shortcuts")
+    local shortcuts = require("shortcuts.engine.manager"); shortcuts.init({ persist = true })
+    local keyboard = require("shortcuts.engine.keyboard_shortcuts")
     helpers.assert_eq(keyboard.get_action("primary_j"), "copy")
     helpers.assert_true(shortcuts.is_enabled())
     local hotstrings = require("hotstrings.engine.catalogue.config")
@@ -197,11 +197,11 @@ local function with_paths_restart(mode, body)
     local prior = { f.bytes("a"), f.bytes("b") }
     local state = { mode = mode, commands = {}, restart_calls = 0, shutdowns = 0, engine = engine,
       args = { "--tray", "--layout", "value with ' spaces" }, resolved = 0 }
-    state.controller = require("modules.shortcuts.script_actions").new({ reset = function() end,
+    state.controller = require("shortcuts.engine.script_actions").new({ reset = function() end,
       reload = function() end, quit = function() end })
     local actual_require = require
     local restart = require("core.lifecycle.engine.reload.daemon_restart")
-    local restarter = require("modules.updater.restarter")
+    local restarter = require("updater.engine.restarter")
     local environment = {
       LOG = "test.paths_restart", gestures = gestures,
       privacy_owners = { script_actions = state.controller },
@@ -410,10 +410,17 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
       -- change became « arrute » (maintainer report of 2026-12-06). A title-only
       -- change of the same window keeps an unknown start: a browser retitles as
       -- its address bar is typed in, and « ab », reset, « c » offered « c’est »
-      -- (same-window-reset-mid-word, 2026-12-09).
-      helpers.assert_true(focus_body:find("engine:reset(moved == true or _navigation.last)", 1, true) ~= nil
+      -- (same-window-reset-mid-word, 2026-12-09). A retitle of an admitted,
+      -- unprotected field keeps the word: emptying the buffer there lost « ab »
+      -- of « abc★ » (same-window-retitle-keeps-word, 2026-12-09), so the shared
+      -- decision owns the reset, the field verdict and the privacy epoch.
+      helpers.assert_true(focus_body:find("moved = moved == true, navigated = _navigation.last == true", 1, true) ~= nil
+        and focus_body:find("engine:reset(focus_effect == \"word_start\")", 1, true) ~= nil
         and focus_body:find("engine:reset(true)", 1, true) == nil,
         "only a focus that moved to another window, or one after Tab, Return or a click, resets at a word start")
+      helpers.assert_true(focus_body:find("if not field_kept then engine:reset(", 1, true) ~= nil
+        and focus_body:find("if not field_kept and secure_focus_guard.prime()", 1, true) ~= nil,
+        "a retitle that keeps the field keeps its buffer and its privacy verdict")
       -- Tab and Return in a form move to the next field: the focus change they
       -- cause is a word start (tab-starts-a-word, maintainer 2026-12-09).
       helpers.assert_true(src:find('_navigation.last = ch == "\\t" or ch == "\\n" or ch == "\\r"', 1, true) ~= nil,
@@ -697,7 +704,7 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
     end)
 
     helpers.it("metrics_collector can be required", function()
-      local ok, mc = pcall(require, "modules.keystats.metrics_collector")
+      local ok, mc = pcall(require, "metrics.engine.collector")
       helpers.assert_true(ok, "metrics_collector module loads")
       if ok then
         helpers.assert_true(type(mc.init) == "function",
@@ -788,7 +795,7 @@ helpers.describe("daemon startup-capture-publication", function()
 			helpers.assert_true(begin ~= nil and ending ~= nil and ending > begin, "the actual admission block must exist")
 			local block = source:sub(begin, ending - 1)
 			local calls, retired, closed, pending = {}, false, false, mode == "pending" or mode == "debt" or mode == "runner-rebound"
-			local layout = require("tests.support.layout_cohort_fixture").layout(function() return 30 end)
+			local layout = require("tests.support.layouts.cohort_fixture").layout(function() return 30 end)
 			local publication = layout.publish_current_capture
 			local loop = { run = function(opts) calls[#calls + 1] = "loop"; opts.onIdle() end, stop = function() end }
 			if mode ~= "success" and mode ~= "late-rebound" and mode ~= "late-stop" then
@@ -888,9 +895,9 @@ helpers.describe("daemon managed reacquisition publisher", function()
 			helpers.assert_true(last > first, "the actual original binding must be nonempty")
 			helpers.assert_true(source:sub(last):find("onCaptureReacquired = publish_reacquired_capture", 1, true) ~= nil)
 			local block = source:sub(first, last - 1) .. "\nreturn publish_reacquired_capture"
-			local name = "adapters.keyboard_layout"
+			local name = "layouts.adapters.keyboard_layout"
 			local saved = package.loaded[name]
-			local layout = require("tests.support.layout_cohort_fixture").layout(function() return 30 end)
+			local layout = require("tests.support.layouts.cohort_fixture").layout(function() return 30 end)
 			local publication, ready = layout.publish_current_capture, layout.is_ready
 			local opts, calls = { keymap = "/controlled/exact-selected.xkb" }, {}
 			local original_override = opts.keymap

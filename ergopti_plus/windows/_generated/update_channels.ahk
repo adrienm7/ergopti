@@ -7,7 +7,7 @@
 ; MODULE: Update Channel Registry Data (Windows)
 ; DESCRIPTION:
 ; The shared update-channel registry, in channel order (the stability rank),
-; as the data modules/updater/channels.ahk interprets. A compiled build has no
+; as the data updater/engine/channels.ahk interprets. A compiled build has no
 ; JSON reader at include time, and a hand-maintained copy would drift.
 ; ==============================================================================
 

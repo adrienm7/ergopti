@@ -28,7 +28,7 @@ local SHORTCUTS_NON_DEFAULT = not require("menu.engine.manifest_reader").default
 -- The update channel the user subscribed to: a registry channel other than the
 -- installed build's, which is what the updater follows when the key is absent.
 local SUBSCRIBED_NON_DEFAULT = (function()
-	local updater = require("modules.updater.manager")
+	local updater = require("updater.engine.manager")
 	for _, id in ipairs(updater.CHANNELS.ids()) do
 		if id ~= updater.installed_channel() then return id end
 	end
@@ -124,23 +124,23 @@ local function driver_state(path)
 	local actions = {}
 	for slot in pairs(gestures.DEFAULT_GESTURES) do actions[slot] = gestures.get_action(slot) end
 
-	local shortcuts = helpers.load_module("modules.shortcuts.manager")
+	local shortcuts = helpers.load_module("shortcuts.engine.manager")
 	shortcuts.init({ persist = true, config_path = path })
 
 	-- The updater reads the subscribed channel at init; its background checks
 	-- stop at once, and the previous module comes back so no suite shares this one.
-	local previous_updater = package.loaded["modules.updater.manager"]
-	local updater = helpers.load_module("modules.updater.manager")
+	local previous_updater = package.loaded["updater.engine.manager"]
+	local updater = helpers.load_module("updater.engine.manager")
 	local ok_updater, updater_err = pcall(function()
 		updater.init({ config_path = path })
 		updater.stop_background_checks()
 	end)
 	local update_channel = updater.get_channel()
-	package.loaded["modules.updater.manager"] = previous_updater
+	package.loaded["updater.engine.manager"] = previous_updater
 	if not ok_updater then error(updater_err, 0) end
 
 	local paths = require("settings.engine.paths")
-	local previous_config, previous_chatgpt = paths.config, package.loaded["modules.shortcuts.chatgpt"]
+	local previous_config, previous_chatgpt = paths.config, package.loaded["shortcuts.engine.chatgpt"]
 	local previous_preferences = package.loaded["hotstrings.engine.matcher.preferences"]
 	local previous_magic_key = package.loaded["hotstrings.engine.magic_key"]
 	paths.config = function(name)
@@ -148,7 +148,7 @@ local function driver_state(path)
 		return path
 	end
 	local ok_url, chatgpt_url = pcall(function()
-		return helpers.load_module("modules.shortcuts.chatgpt").get_url()
+		return helpers.load_module("shortcuts.engine.chatgpt").get_url()
 	end)
 	-- The runtime reads the canonical trigger through hotstring preferences;
 	-- the setup wizard reads the same leaf when it shows the stored choice.
@@ -156,7 +156,7 @@ local function driver_state(path)
 	local ok_key, magic_key = pcall(function()
 		return helpers.load_module("hotstrings.engine.magic_key").get()
 	end)
-	paths.config, package.loaded["modules.shortcuts.chatgpt"] = previous_config, previous_chatgpt
+	paths.config, package.loaded["shortcuts.engine.chatgpt"] = previous_config, previous_chatgpt
 	package.loaded["hotstrings.engine.matcher.preferences"] = previous_preferences
 	package.loaded["hotstrings.engine.magic_key"] = previous_magic_key
 	if not ok_url then error(chatgpt_url, 0) end
@@ -171,7 +171,7 @@ local function driver_state(path)
 		chatgpt_url = chatgpt_url,
 		magic_key = magic_key,
 		update_channel = update_channel,
-		wizard = require("ui.onboarding.bridge").config_values(decoded),
+		wizard = require("onboarding.ui.bridge").config_values(decoded),
 	}
 end
 
@@ -223,7 +223,7 @@ helpers.describe("unused keys (linux): the rule is exactly the readers'", functi
 		helpers.assert_eq(#kept.keys, 0, "the updater reads its channel from config.toml")
 		-- An alias is resolved by the registry, so it is read like the id it names.
 		local alias = "stable"
-		helpers.assert_true(require("modules.updater.manager").CHANNELS.resolve(alias) ~= nil,
+		helpers.assert_true(require("updater.engine.manager").CHANNELS.resolve(alias) ~= nil,
 			"the registry must still declare the '" .. alias .. "' alias")
 		helpers.assert_eq(#Engine.find_in_source("[updater]\nchannel = \"" .. alias .. "\"\n",
 			Cleanup.collect).keys, 0, "an alias of a registry channel is read")
@@ -259,10 +259,10 @@ helpers.describe("unused keys (linux): the rule is exactly the readers'", functi
 
 			-- The Shortcuts scope resolves the same document instead of refusing it.
 			local decoded = TomlCodec.decode(source)
-			local keyboard = require("modules.shortcuts.keyboard_shortcuts").configuration_candidate(decoded)
+			local keyboard = require("shortcuts.engine.keyboard_shortcuts").configuration_candidate(decoded)
 			helpers.assert_eq(keyboard.assignments.primary_k, "select_line")
 			helpers.assert_nil(keyboard.assignments.primary_j)
-			local tap = require("modules.shortcuts.tap_keys").configuration_candidate(decoded)
+			local tap = require("shortcuts.engine.tap_keys").configuration_candidate(decoded)
 			helpers.assert_eq(tap.assignments.number_row_left, "none")
 		end)
 

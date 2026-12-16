@@ -8,7 +8,7 @@
 ; thrown from vendor/UIA.ahk's IUIAutomationBase.Prototype.Release/__Delete.
 ;
 ; Root cause (confirmed by an isolated, side-effect-free repro that mirrors
-; vendor/UIA.ahk's exact class shape): modules/keymap/layout.ahk's
+; vendor/UIA.ahk's exact class shape): layouts/engine/layout.ahk's
 ; _UIA_SelectionPollTick calls el.GetPattern("Text") right after an
 ; IsTextPatternAvailable probe on the same focused element. Microsoft's
 ; IUIAutomationElement::GetCurrentPattern legitimately returns S_OK with a NULL
@@ -36,7 +36,7 @@
 ; WARNING log, skipping the disruptive crash-report prompt/toast -- every other
 ; error still goes through the full net unchanged.
 ;
-; SCOPE: source introspection of diagnostics/engine/reports/error_net.ahk (ErgoptiPlus.ahk registers
+; SCOPE: source introspection of diagnostics/engine/reports/error_net.ahk (Ergoptia.ahk registers
 ; hotkeys at load time and cannot be #Included headless).
 ; ==============================================================================
 

@@ -215,11 +215,14 @@ _OllamaPayload_StopCrNotEmpty() {
 Test("LLM_BuildOllamaPayload: carriage-return stop serialises as \\r not empty string", _OllamaPayload_StopCrNotEmpty)
 
 
-_OllamaPayload_AppendsNoThinkForQwen3() {
+; Windows added /no_think to a reasoning model's instructions on top of
+; think:false; macOS and Linux send think:false only (AI-02).
+_OllamaPayload_NoThinkSuffix() {
 	payload := LLM_BuildOllamaPayload("qwen3.5:0.8b", "PREFIX and TAIL", "full", 0.1, false, "", 15, false, "tail")
-	AssertContains(payload, "/no_think")
+	AssertContains(payload, '"think":false')
+	AssertFalse(InStr(payload, "/no_think"), "the think field alone switches reasoning off")
 }
-Test("LLM_BuildOllamaPayload: appends /no_think for reasoning models", _OllamaPayload_AppendsNoThinkForQwen3)
+Test("LLM_BuildOllamaPayload: a reasoning model gets think:false and no /no_think suffix (ai-02)", _OllamaPayload_NoThinkSuffix)
 
 
 

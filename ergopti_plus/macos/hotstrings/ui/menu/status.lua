@@ -15,12 +15,14 @@
 --- 2. Same Dot As Tap-Holds: the glyph is the shared manifest's health_dot
 ---    (menu/ui/title_status.lua), as on the AI and Tap-Holds titles; no dot
 ---    while Ergopti is paused, like them.
---- 3. Unchecked Focus: red too, with its own greyed reason, while the front
----    application has left the focused element unreadable for
+--- 3. Unchecked Focus: no dot, only its own greyed reason row, while the
+---    front application has left the focused element unreadable for
 ---    text_automation_notice_after_ms, so hotstrings follow the window mode
----    without the password-field check (maintainer, 2026-11-25: « Oui, comme
----    Linux »). A focus change passes through that mode for a moment on a Mac
----    that works, so only a lasting one is named, never in a notification.
+---    without the password-field check. Hotstrings still expand there, and a
+---    red dot reads as « hotstrings are broken » (maintainer, 2026-12-14,
+---    replacing the red dot of 2026-11-25). A focus change passes through that
+---    mode for a moment on a Mac that works, so only a lasting one is named,
+---    never in a notification.
 --- ==============================================================================
 
 local M = {}
@@ -37,6 +39,11 @@ local NOTICE_AFTER_NS = Timings.ms("privacy", "text_automation_notice_after_ms")
 -- A key of the manifest's health_dot (menu.toml), as the AI and Tap-Holds
 -- titles return it; the title test checks it draws the red glyph.
 local unreachable = "unreachable"
+
+-- The conditions under which hotstrings cannot expand at all: only they paint
+-- the dot. focus_unchecked leaves them expanding, degraded, so its greyed row
+-- says it alone (maintainer, 2026-12-14).
+local NOT_WORKING = { taps_down = true }
 
 --- The conditions the Hotstrings submenu names, in its row order.
 --- @param keymap table|nil The keymap engine (hotstrings/engine/expander).
@@ -71,12 +78,17 @@ end
 --- @param keymap table|nil The keymap engine (hotstrings/engine/expander).
 --- @param paused boolean Whether Ergopti is paused.
 --- @param now_ns number|nil Monotonic nanoseconds (a test seam).
---- @return string|nil status "unreachable" while a condition holds; nil draws no dot.
+--- @return string|nil status "unreachable" while hotstrings cannot expand (a
+---   tap down); nil draws no dot, also while they work degraded (focus_unchecked).
 --- @return string|nil signature The conditions joined, so a watch repaints when they change.
 function M.read(keymap, paused, now_ns)
 	local conditions = M.conditions(keymap, paused, now_ns)
 	if #conditions == 0 then return nil, nil end
-	return unreachable, table.concat(conditions, ",")
+	local status = nil
+	for _, condition in ipairs(conditions) do
+		if NOT_WORKING[condition] then status = unreachable end
+	end
+	return status, table.concat(conditions, ",")
 end
 
 return M

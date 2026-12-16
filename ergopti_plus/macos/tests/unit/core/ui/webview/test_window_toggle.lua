@@ -145,7 +145,7 @@ helpers.describe("window toggle (macOS)", function()
 			local src = handle:read("*a")
 			handle:close()
 			-- A hook is a function definition or a module field bound to a window
-			-- factory's own function (ui/layout_manager: the native pool probe reads
+			-- factory's own function (layouts/ui/layout_manager: the native pool probe reads
 			-- that function's upvalues, so it cannot be wrapped).
 			local function exposes(hook)
 				return src:find("function M%." .. hook .. "%(") ~= nil

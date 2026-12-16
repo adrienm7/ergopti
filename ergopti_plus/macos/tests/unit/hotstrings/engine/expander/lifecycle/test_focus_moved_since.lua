@@ -66,9 +66,33 @@ helpers.describe("focus_moved_since: which context changes start a word", functi
 
 			callbacks.window()
 			helpers.assert_eq(KU.focus_moved_since(after_title), true, "another window moves the focus")
+			helpers.assert_eq(KU.field_changed_since(after_title), true, "another window leaves the field")
 			local after_window = select(2, KU.is_ignored_window({}, {}))
 			callbacks.app("Editor", hs.application.watcher.activated, {})
 			helpers.assert_eq(KU.focus_moved_since(after_window), true, "another application moves the focus")
+		end)
+		restore()
+		if not ok then error(err, 0) end
+	end)
+
+	-- A browser retitles its window while its address bar is typed in; emptying
+	-- the buffer there lost « ab » of « abc★ » (maintainer report of 2026-12-09).
+	helpers.it("only a title change keeps the focused field (same-window-retitle-keeps-word)", function()
+		local KU, callbacks, restore = load_with_watchers()
+		local ok, err = pcall(function()
+			KU.start_ignored_win_tracking({}, {})
+			helpers.assert_true(KU.prewarm_ignored_win_watchers({}, {}), "the watchers are live")
+			local since = select(2, KU.is_ignored_window({}, {}))
+			helpers.assert_eq(KU.field_changed_since(since), false, "nothing changed yet")
+
+			callbacks.title()
+			local after_title = select(2, KU.is_ignored_window({}, {}))
+			helpers.assert_true(after_title > since, "the title advances the context")
+			helpers.assert_eq(KU.field_changed_since(since), false, "a retitle keeps the field and its word")
+
+			KU.ignored_window_rules_changed()
+			helpers.assert_eq(KU.field_changed_since(after_title), true,
+				"any other change may have left the field: its buffer is emptied")
 		end)
 		restore()
 		if not ok then error(err, 0) end

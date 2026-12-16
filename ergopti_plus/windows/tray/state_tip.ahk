@@ -109,7 +109,7 @@ TrayPublishStateTip(Suspended, SetFn := 0, RebaseFn := 0) {
 ; names the icon by the script's file name, which is what a screen reader
 ; announced for the whole first-run wizard and the start of every boot.
 ; @param Text {String} The translated tray text.
-; @param RevealFn {Func} Shows the icon; ErgoptiPlus.ahk owns the one reveal.
+; @param RevealFn {Func} Shows the icon; Ergoptia.ahk owns the one reveal.
 ; @param SetFn {Func|Integer} Replaces TrayMenuSetTooltip (tests only).
 ; @returns {Boolean} Whether the name was published before the icon appeared.
 ; @throws {ValueError} When there is no name to give or nothing to reveal with.

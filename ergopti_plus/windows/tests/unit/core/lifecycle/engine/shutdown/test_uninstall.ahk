@@ -26,7 +26,7 @@ _TestUninstallBinaryIdentity() {
 Test("Uninstall: executable identity hashes raw bytes (menu-uninstall)", _TestUninstallBinaryIdentity)
 
 _TestUninstallCommitEvent() {
-	Name := "Local\ErgoptiPlus.Uninstall.Test." . PLC_CurrentProcessId() . "." . A_TickCount
+	Name := "Local\Ergoptia.Uninstall.Test." . PLC_CurrentProcessId() . "." . A_TickCount
 	Event := PLC_CreateNamedManualResetEvent(Name)
 	Observer := DllCall("Kernel32\OpenEventW", "UInt", 0x100000, "Int", false, "Str", Name, "Ptr")
 	AssertTrue(Observer != 0)
@@ -148,7 +148,7 @@ _R7UR_RevokedReadyReturn() {
 	PreviousCritical := Critical("On")
 	Event := 0, Owner := 0, Observed := 0, WaitReturned := false, Result := false, Caught := 0
 	try {
-		Name := "Local\ErgoptiPlus.Uninstall.ReadyRetirement." . PLC_CurrentProcessId() . "." . A_TickCount
+		Name := "Local\Ergoptia.Uninstall.ReadyRetirement." . PLC_CurrentProcessId() . "." . A_TickCount
 		Event := PLC_CreateNamedManualResetEvent(Name)
 		AssertTrue(PLC_SetEventHandle(Event), "the actual private kernel READY event must be signaled")
 		Info := Buffer(A_PtrSize * 2 + 8, 0)

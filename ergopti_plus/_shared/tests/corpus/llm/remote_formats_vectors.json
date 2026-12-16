@@ -126,7 +126,7 @@
 			"base_url": "https://app.backboard.io/api",
 			"expected": {
 				"body": {
-					"name": "Ergopti+",
+					"name": "Ergoptia",
 					"system_prompt": ""
 				},
 				"url": "https://app.backboard.io/api/assistants"

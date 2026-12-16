@@ -10,8 +10,9 @@
 ; FEATURES & RATIONALE:
 ; 1. Single InputHook in pass-through mode (V flag) so the watcher observes
 ;    every keystroke without intercepting it.
-; 2. Next-turn render (_PREFIX_RENDER_DEBOUNCE_MS = 1 ms) — coalesce pending
-;    work without delaying a complete trigger until typing has paused.
+; 2. Throttled render ([tooltip] preview_render_throttle_ms) — the preview redraws at
+;    most once per window, always from the latest buffer, and never inside a
+;    keyboard callback (PREVIEW_RENDER_TIMER_PRIORITY).
 ; 3. Suppression depth counter (_PrefixWatcherSuppressed) — refcount semantics
 ;    so nested suppress/release pairs from concurrent paths balance correctly.
 ; 4. Deferred fire-log drain — KL_LogHotstring runs off the synchronous
@@ -108,13 +109,18 @@ global _MIN_PREFIX_LEN := 2
 ; matched. Pinned equal by tools/test/test-hotstring-buffer-cap-parity.cjs.
 global _MAX_BUFFER_LEN := 256
 
-; Per-keystroke tooltip renders are coalesced through this debounce window so the
-; ~60 ms TooltipShow rebuild (Gui destroy + recreate + layered border + DWM, per
-; the HotPath profiler) never lands on the synchronous keystroke path. Must exceed
-; a fast typist's inter-keystroke gap (~120-150 ms) so continuous typing produces
-; NO render at all; the preview then appears on the deliberate pause that precedes
-; a magic-key press. Lowered once the render itself is made cheap (GUI reuse).
-global _PREFIX_RENDER_DEBOUNCE_MS := 1
+; The coalescing window of the preview render is the shared
+; [tooltip] preview_render_throttle_ms (_shared/core/timing/data/constants.toml),
+; the same on the three drivers. The first change after a render arms ONE timer;
+; every keystroke typed before it fires is folded into it, because the flush
+; reads the current buffer. A throttle, not a trailing debounce: a restart on
+; every key would postpone the preview for as long as typing continues. At 1 ms
+; nothing coalesced and every character paid a full render (2026-12-12: ~40 ms
+; of main-thread time per character, run inside the next OnChar).
+; Thread priority of the preview render timers (this flush and the tooltip
+; request it queues). Below the keyboard callbacks' priority 0, so a render can
+; never interrupt OnChar or a hook callback; it runs once they have returned.
+global PREVIEW_RENDER_TIMER_PRIORITY := -1
 
 ; Hotstring-fired metrics logging (KL_LogHotstring: buffer flush + JSONL append +
 ; per-char WPM pushes) is analytics, NOT user-facing, yet it ran synchronously on
@@ -184,7 +190,7 @@ global _PREFIX_WATCHER_CATEGORIES := [
 ; The PrefixWatcher now delegates to WrapSymbols_GetActivePairs() (wrap_symbols_config.ahk)
 ; so the user can enable/disable individual symbols from the menu without a Reload.
 ; This global is kept as a compile-time constant for the legacy WrapTextIfSelected()
-; call in modules/keymap/layout.ahk (Win+O gesture) which does not use the active-pairs path.
+; call in layouts/engine/layout.ahk (Win+O gesture) which does not use the active-pairs path.
 global _UIA_WRAP_PAIRS := Map(
     "(", Map("left", "(", "right", ")"),
     ")", Map("left", "(", "right", ")"),
@@ -1090,7 +1096,7 @@ _PrefixStampCompletedInput(Char) {
 
 ; Profiling shim around _OnPrefixChar: times the entire per-keystroke match +
 ; render path with sub-millisecond precision and logs only keystrokes slower than
-; the threshold (see infra/hotpath_profiler.ahk). The InputHook binds here rather
+; the threshold (see metrics/engine/perf/hotpath_profiler.ahk). The InputHook binds here rather
 ; than directly to _OnPrefixChar so the timing wraps every one of the hot
 ; function's return paths without touching the function itself. Timing does not
 ; require the character: passing it would disclose typing at WARNING level.
@@ -1460,6 +1466,10 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
 	PreviousCritical := Critical("On")
+	; Every stretch of this callback is a segment of its own, so a slow OnChar line
+	; names the stretch that grew instead of leaving it unattributed own time.
+	WrapStarted := 0
+	GatesStarted := HotPath_Now()
 	try {
 		; No hotstring preview tooltip and no expansion dispatch while the script is
 		; paused or the Hotstrings master gate is off — this watcher uses its OWN
@@ -1470,7 +1480,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			return
 		}
 		; A game in game mode: no hotstring, no AI mirror, no dictionary
-		; (modules/keymap/keylayout/game_chat_mode.ahk).
+		; (layouts/engine/keylayout/game_chat_mode.ahk).
 		if !GameChatMode_TypingOn() {
 			_PrefixRevokeIncompleteFragments()
 			_PrefixRecordMagicOutcome(Char, "game_mode")
@@ -1495,6 +1505,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; the low unit. Ordinary complete BMP/chunk admission retains its ordering.
 		ContextStatus := _PrefixPrepareScalarContext(Char,
 			IsSet(ContextFn) ? ContextFn : unset, IH)
+		HotPath_LogIfSlow("Prefix.Gates", GatesStarted)
+		GatesStarted := 0
 		if ContextStatus < 0
 			return
 		ContextChecked := ContextStatus > 0
@@ -1534,6 +1546,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; IsSet(_WS_ACTIVE_PAIRS) guards against loading order issues — the global
 		; is defined in wrap_symbols_config.ahk which is #Include'd before this file.
 		ContextReleased := false
+		WrapStarted := HotPath_Now()
 		if (IsSet(Features) and Features.Has("shortcuts")
 			and Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)
 			and Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]
@@ -1564,6 +1577,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				}
 			}
 		}
+		HotPath_LogIfSlow("Prefix.SelectionWrap", WrapStarted)
+		WrapStarted := 0
 		; A declined selection wrap may have yielded. Revalidate its screen target
 		; before returning to canonical input admission.
 		Critical("On")
@@ -1575,7 +1590,10 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; shortcut of its own, and with an OS layout it worked only while
 		; Hotstrings was also on (selection-wrap-without-hotstrings).
 		; hotstrings.disabled_apps turns them off in the application in front.
-		if !IsCategoryGated("Hotstrings") || !GameChatMode_HotstringsOn() {
+		HotstringGateStarted := HotPath_Now()
+		HotstringsOn := IsCategoryGated("Hotstrings") && GameChatMode_HotstringsOn()
+		HotPath_LogIfSlow("Prefix.HotstringGate", HotstringGateStarted)
+		if !HotstringsOn {
 			_PrefixRecordMagicOutcome(Char, "disabled")
 			return
 		}
@@ -1602,7 +1620,9 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; (the neutral layout setting) was never stamped, so every time-gated
 			; hotstring failed closed in _HSE_PrepareDispatchDecision: no expansion
 			; and no preview bubble (hotstring-preview-shows).
+			StampStarted := HotPath_Now()
 			_PrefixStampCompletedInput(Char)
+			HotPath_LogIfSlow("Prefix.StampInput", StampStarted)
 			; Feed HSE — when HSE_FeedChar reports a match, fire the
 			; expansion right here. HSE_LastEndChar is the authoritative end
 			; character: empty for star (immediate) triggers, the just-typed
@@ -1637,6 +1657,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; magic-key fallbacks below answer instead, as on macOS and Linux
 			; (decision of 2026-11-06). Dispatching it only to be refused on time
 			; masked the repeat behind a hotstring the user was too slow for.
+			FallbacksStarted := HotPath_Now()
 			if (HSEMatch != "" and HSE_TimeGateExpired(HSEMatch, HSE_Buffer, HSE_LastEndChar, HSE_TypoNbspStripped)) {
 				_PrefixRecordMagicOutcome(Char, "expired_winner")
 				HSEMatch := ""
@@ -1654,6 +1675,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			}
 			if (HSEMatch == "" and IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey")) {
 				if IsSet(UserHotstringsOnChar) && UserHotstringsOnChar(HSE_Buffer) {
+					HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 					_PrefixCancelRender()
 					_PrefixAppendTypedChar(Char)
 					_PrefixRecordMagicOutcome(Char, "user_code_pending")
@@ -1664,8 +1686,11 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; The dictionary layer is the lowest priority of all: asked only when no
 			; hotstring and no fallback answered this end character. Its correction is
 			; an end-character Spec, dispatched below like any autocorrection.
+			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 			if (HSEMatch == "" and IsSet(DictionaryLayer_CorrectionSpec)) {
+				DictionaryStarted := HotPath_Now()
 				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
+				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
 				if (HSEMatch != "")
 					HSE_LastEndChar := Char
 			}
@@ -1781,11 +1806,18 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; only reset the UI prefix buffer here; HSE_Buffer keeps the single
 			; terminator so such triggers still match on the next keystroke.
 			_PrefixRecordMagicOutcome(Char, "no_match")
+			AppendStarted := HotPath_Now()
 			_PrefixAppendTypedChar(Char)
+			HotPath_LogIfSlow("Prefix.AppendChar", AppendStarted)
 		} catch as Err {
 			LoggerError("PrefixWatcher", "OnChar error for char '{1}': {2}.", Char, Err.Message)
 		}
 	} finally {
+		; A return between the open and the close of a stretch still closes it.
+		if WrapStarted
+			HotPath_LogIfSlow("Prefix.SelectionWrap", WrapStarted)
+		if GatesStarted
+			HotPath_LogIfSlow("Prefix.Gates", GatesStarted)
 		Critical(PreviousCritical)
 	}
 }
@@ -2196,7 +2228,7 @@ _PrefixAppendTypedChar(Char) {
 		if Tail == "" {
 			_ResetPrefixBuffer(false)
 		} else {
-			_PrefixDismissStaleSuggestion("PrefixChanged")
+			_PrefixInvalidateVisibleSuggestion()
 			_PrefixSetBuffer(Tail)
 		}
 		_PrefixScheduleRender()
@@ -2214,10 +2246,10 @@ _PrefixAppendTypedChar(Char) {
 		_PrefixScheduleRender()
 		return
 	}
-	; A visible or already-requested row describes the text BEFORE Char. Hide and
-	; invalidate it synchronously through TooltipHide's Win32-only fast teardown;
-	; the replacement remains debounced, so GUI/UIA work never moves onto OnChar.
-	_PrefixDismissStaleSuggestion("PrefixChanged")
+	; A visible or already-requested row describes the text BEFORE Char. Its
+	; decisions stop being claimable now; its pixels stay until the throttled
+	; render updates the same window in place or hides it when nothing is left.
+	_PrefixInvalidateVisibleSuggestion()
 	NextPrefixBuffer := NextBuffer
 	_PrefixSetBuffer(NextPrefixBuffer)
 	if LoggerIsDebugEnabled()
@@ -2286,6 +2318,23 @@ _PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := 0) {
 		TooltipHide(DbgTag, true)
 	_NotifySuggestionDismissed()
 	return true
+}
+
+; The prefix moved on while a suggestion is on screen. Its decisions and any
+; dictionary offer stop being claimable at once, and a request queued for the old
+; text is dropped; the window and the suggestion metric stay open, because the
+; render this keystroke schedules either updates the window in place (same
+; trigger: no dismissed/suggested pair) or hides it. Hiding here instead made
+; every character destroy and rebuild the window. O(1): runs on OnChar.
+_PrefixInvalidateVisibleSuggestion() {
+	global _PrefixVisibleFireDecisions
+	PreviousCritical := Critical("On")
+	try _PrefixVisibleFireDecisions := []
+	finally Critical(PreviousCritical)
+	if IsSet(DictionaryLayer_TakeOffer)
+		DictionaryLayer_TakeOffer()
+	if IsSet(TooltipCancelPendingRequest)
+		TooltipCancelPendingRequest()
 }
 
 _PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration) {
@@ -2651,43 +2700,39 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 
 ; Ask the canonical engine oracle for the current completion decisions and
 ; project them into tooltip rows. The file catalogue is deliberately absent.
-; Debounced render scheduler — see _PREFIX_RENDER_DEBOUNCE_MS. Each keystroke
-; re-arms a one-shot timer (negative period), so a burst of keystrokes collapses
-; into ONE next-turn render. The flush re-runs the lookup
+; Throttled render scheduler — see [tooltip] preview_render_throttle_ms. The first
+; keystroke arms a one-shot timer; the next ones find it armed and leave it, so
+; a burst collapses into one render per window. The flush re-runs the lookup
 ; against the CURRENT buffer, so the coalesced render always reflects the latest
 ; typed state. Only the visual preview is deferred — the expansion/fire path
 ; (HSE_DispatchMatch) stays fully synchronous, and _ResetPrefixBuffer keeps its
 ; immediate hide so a fired hotstring's tooltip vanishes at once.
 _PrefixScheduleRender() {
-	global _PREFIX_RENDER_DEBOUNCE_MS
 	global _PrefixRenderScheduledGeneration, _PrefixRenderTimer
 	global _PrefixDeferredGeneration
 	global _PrefixRenderQueuedWallMs
 	QueuedWallMs := BootClockWallMs()
+	; Read outside the arming try below: a missing registry key must fail loudly,
+	; not read as a refused timer that leaves the preview silently undrawn.
+	ThrottleMs := TimingsGet("tooltip", "preview_render_throttle_ms")
 	PreviousCritical := Critical("On")
 	try {
 		_PrefixRenderQueuedWallMs := QueuedWallMs
-		; Reuse one adapter handle and BoundFunc throughout a lifecycle so the
-		; per-keystroke debounce stays allocation-free. A new lifecycle gets a
-		; new immutable owner.
-		if (!(_PrefixRenderTimer is Map)
-			or _PrefixRenderScheduledGeneration != _PrefixDeferredGeneration) {
-			TimerCancel(_PrefixRenderTimer)
-			_PrefixRenderScheduledGeneration := _PrefixDeferredGeneration
-			try _PrefixRenderTimer := TimerAfter(_PREFIX_RENDER_DEBOUNCE_MS / 1000,
-				_PrefixRenderFlush.Bind(_PrefixDeferredGeneration))
-			catch {
-				_PrefixRenderTimer := 0
-				_PrefixRenderScheduledGeneration := -1
-				return false
-			}
-		} else {
-			try TimerRestartAfter(_PrefixRenderTimer, _PREFIX_RENDER_DEBOUNCE_MS / 1000)
-			catch {
-				_PrefixRenderTimer := 0
-				_PrefixRenderScheduledGeneration := -1
-				return false
-			}
+		; Throttle: a render already armed for this lifecycle will read the
+		; current buffer when it fires, so it absorbs this keystroke as is.
+		if (_PrefixRenderTimer is Map
+			and _PrefixRenderScheduledGeneration == _PrefixDeferredGeneration)
+			return true
+		; A new lifecycle gets a new immutable owner.
+		TimerCancel(_PrefixRenderTimer)
+		_PrefixRenderScheduledGeneration := _PrefixDeferredGeneration
+		try _PrefixRenderTimer := TimerAfter(ThrottleMs / 1000,
+			_PrefixRenderFlush.Bind(_PrefixDeferredGeneration),
+			PREVIEW_RENDER_TIMER_PRIORITY)
+		catch {
+			_PrefixRenderTimer := 0
+			_PrefixRenderScheduledGeneration := -1
+			return false
 		}
 	} finally {
 		Critical(PreviousCritical)
@@ -2714,7 +2759,7 @@ _PrefixCancelRender() {
 _PrefixRenderFlush(Generation := unset) {
 	global _PrefixWatcherSuppressed, HSE_Suppressed
 	global _PrefixRenderScheduledGeneration, _PrefixRenderTimer
-	global _PrefixRenderQueuedWallMs, _PREFIX_RENDER_DEBOUNCE_MS
+	global _PrefixRenderQueuedWallMs
 	QueuedWallMs := 0
 	if !IsSet(Generation)
 		Generation := _PrefixRenderScheduledGeneration
@@ -2738,19 +2783,31 @@ _PrefixRenderFlush(Generation := unset) {
 		return
 	if QueuedWallMs > 0
 		HotPath_RecordLatency("Prefix.RenderQueue", BootClockWallMs() - QueuedWallMs,
-			_PREFIX_RENDER_DEBOUNCE_MS)
+			TimingsGet("tooltip", "preview_render_throttle_ms"))
 	; Skip while a send burst is in flight: TooltipShow is a ~20-55 ms Gui rebuild
 	; (Build + Present + DWM border) that pumps the message loop, so running it
 	; during an expansion could let the preview straddle the burst. The fire path
 	; schedules a fresh render for the post-expansion state once suppression clears.
-	if (_PrefixWatcherSuppressed or HSE_Suppressed)
+	if (_PrefixWatcherSuppressed or HSE_Suppressed) {
+		; The keystroke that armed this render left the visible suggestion in
+		; place for it to replace; with no render coming, its pixels are stale.
+		if TooltipIsVisible() {
+			TooltipHide("RenderSuppressed", true)
+			_NotifySuggestionDismissed()
+		}
 		return
+	}
 	; Runs from a timer (outside _OnPrefixChar's try), so guard it — an unhandled
 	; exception in a timer callback would surface a blocking error dialog.
+	; The render is a timer thread that runs inside whichever thread next checks
+	; messages (a key-down or OnChar callback): without a segment of its own, its
+	; unsegmented time was billed to that callback as own time.
+	RenderStarted := HotPath_Now()
 	try
 		_LookupAndRender()
 	catch as Err
 		try LoggerError("PrefixWatcher", "Deferred render failed: {1}.", Err.Message)
+	HotPath_LogIfSlow("Prefix.RenderFlush", RenderStarted)
 }
 
 ; Project one immutable engine decision into a display row. Candidate discovery,
@@ -2997,7 +3054,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 		return
 	if !HotstringPrefixWatcherDecisionItemsStillCurrent(Items)
 		return
-	TooltipShow(Items)
+	TooltipShow(Items, 0, true, 0, PREVIEW_RENDER_TIMER_PRIORITY)
 }
 
 ; With no hotstring row to show, the dictionary layer may offer the completion
@@ -3010,7 +3067,7 @@ _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration
 		return _PrefixRetireEmptyLookup(Owner, DbgTag)
 	if !_PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration)
 		return false
-	return TooltipShow(Items)
+	return TooltipShow(Items, 0, true, 0, PREVIEW_RENDER_TIMER_PRIORITY)
 }
 
 ; An empty answer is still a publication: it retires pixels and their metric.

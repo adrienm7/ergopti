@@ -31,8 +31,14 @@ local Scheduler = require("core.events.timer_scheduler")
 local Shell = require("core.process.adapters.shell_runner")
 local DisplayServer = require("core.ui.engine.display_server")
 local HexColor = require("core.ui.engine.color_hex")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "core.ui.ui.tooltip.preview"
+
+-- The preview draws at most once per this window while typing, as on Windows
+-- and macOS. Drawing on every character ran the anchor lookup (xdotool, gdbus:
+-- child processes) and the cairo draw inside the keystroke's own handling.
+local RENDER_THROTTLE_SEC = Timings.ms("tooltip", "preview_render_throttle_ms") / 1000
 
 -- How many candidates a preview shows. Beyond this the panel is taller than it
 -- is useful and covers the text it annotates.
@@ -94,6 +100,10 @@ local _showing_opts = nil
 -- it can be drawn again alone.
 local _on_hidden = nil
 local _on_render_failed = nil
+-- The newest requested preview and the armed throttle window that will draw
+-- it. A request inside the window replaces the pending one; the timer stays.
+local _pending = nil
+local _pending_timer = nil
 local _enabled = {
 	star = true,
 	autocorrect = true,
@@ -357,6 +367,13 @@ local function cancel_expiry()
 	if old then pcall(Scheduler.cancel, old) end
 end
 
+--- Drops a requested preview that has not been drawn yet.
+local function cancel_pending()
+	local timer = _pending_timer
+	_pending, _pending_timer = nil, nil
+	if timer then pcall(Scheduler.cancel, timer) end
+end
+
 local function arm_expiry(group, section, revision)
 	cancel_expiry()
 	if revision ~= _revision then return false end
@@ -521,6 +538,26 @@ local function failed_render(hide)
 	M.retry_render_cleanup()
 end
 
+--- Decides what a preview of these candidates draws, without drawing.
+--- @param candidates table Array of { trigger, replacement, group, fires }.
+--- @param kind string|nil Which toggle gates it.
+--- @return table|nil rows The rows, nil when nothing is to be shown.
+--- @return table|nil leading The candidate whose category decides the panel.
+local function plan(candidates, kind)
+	local rows = M.build_rows(candidates, { kind = kind })
+	if #rows == 0 then return nil end
+	-- The candidate that will actually FIRE decides both questions below, falling
+	-- back to the first listed when none will. Taking the first unconditionally
+	-- made a panel whose whole colour, and whose right to exist at all, came from
+	-- a candidate the engine had already ruled out.
+	local leading = candidates[1] or {}
+	for _, candidate in ipairs(candidates) do
+		if candidate.fires then leading = candidate ; break end
+	end
+	if not category_shows_tooltip(leading.group, leading.section) then return nil end
+	return rows, leading
+end
+
 --- Shows a preview for a set of candidates.
 --- @param candidates table Array of { trigger, replacement, group, fires }.
 --- @param kind string "star" | "autocorrect" | "ai" — which toggle gates it.
@@ -536,26 +573,12 @@ function M.show(candidates, kind)
 	cancel_expiry()
 	if revision ~= _revision then return false end
 
-	local rows = M.build_rows(candidates, { kind = kind })
-	if #rows == 0 then
+	local rows, leading = plan(candidates, kind)
+	if not rows then
 		M.hide()
 		return false
 	end
-
-	-- The candidate that will actually FIRE decides both questions below, falling
-	-- back to the first listed when none will. Taking the first unconditionally
-	-- made a panel whose whole colour, and whose right to exist at all, came from
-	-- a candidate the engine had already ruled out.
-	local leading = candidates[1] or {}
-	for _, candidate in ipairs(candidates) do
-		if candidate.fires then leading = candidate ; break end
-	end
-
 	local group, section = leading.group, leading.section
-	if not category_shows_tooltip(group, section) then
-		M.hide()
-		return false
-	end
 
 	local draw_opts = {
 		style = _style,
@@ -583,8 +606,51 @@ function M.show(candidates, kind)
 	return drawn
 end
 
+--- Draws the newest requested preview once its throttle window closes.
+local function flush_pending()
+	_pending_timer = nil
+	local request = _pending
+	_pending = nil
+	if not request then return end
+	if M.show(request.candidates, request.kind) ~= true then return end
+	if request.on_drawn then
+		local ok, err = pcall(request.on_drawn, request.candidates)
+		if not ok then Logger.warn(LOG, "Preview draw observer failed: %s", tostring(err)) end
+	end
+end
+
+--- Requests a preview from the keyboard path. The first request arms one draw
+--- [tooltip] preview_render_throttle_ms later; a request inside that window
+--- only replaces what it draws. The rows on screen stay until that draw
+--- replaces them, so a word being typed never hides and re-shows the bubble.
+--- A request with nothing to show hides the preview at once.
+--- @param candidates table Array of { trigger, replacement, group, fires }.
+--- @param kind string "star" | "autocorrect" | "ai" — which toggle gates it.
+--- @param on_drawn function|nil Called with the candidates once they are drawn.
+--- @return boolean offered True when the preview will be drawn.
+function M.request(candidates, kind, on_drawn)
+	local offered = _style ~= nil and not (kind and _enabled[kind] == false)
+		and Renderer.is_available() and plan(candidates, kind) ~= nil
+	if not offered then
+		M.hide()
+		return false
+	end
+	_pending = { candidates = candidates, kind = kind, on_drawn = on_drawn }
+	if _pending_timer then return true end
+	local called, handle = pcall(Scheduler.after, RENDER_THROTTLE_SEC, flush_pending)
+	if not called or type(handle) ~= "table" or handle.armed ~= true then
+		Logger.error(LOG, "Preview draw could not be scheduled: %s", tostring(handle))
+		_pending = nil
+		M.hide()
+		return false
+	end
+	_pending_timer = handle
+	return true
+end
+
 --- Hides the preview.
 function M.hide()
+	cancel_pending()
 	if _surface_guard.debt or _surface_guard.cleanup_busy or _surface_guard.render_busy then return M.retry_render_cleanup() end
 	_revision = _revision + 1
 	local revision = _revision
@@ -603,6 +669,7 @@ end
 --- Forgets the rows another owner drew over: the preview is gone from the
 --- window, so neither its expiry nor its hide may withdraw what replaced it.
 function M.note_covered()
+	cancel_pending()
 	local before = _revision
 	if not M.retry_render_cleanup() or before ~= _revision then return false end
 	_revision = _revision + 1
@@ -633,6 +700,13 @@ function M.redraw()
 	return true
 end
 
+--- Whether this preview's rows are on screen or requested and about to be:
+--- what the keyboard path asks, as the draw lags it by the throttle window.
+--- @return boolean
+function M.is_offered()
+	return _pending ~= nil or _showing_rows ~= nil
+end
+
 --- @return boolean
 function M.is_visible()
 	return Renderer.is_visible()
@@ -656,6 +730,7 @@ end
 
 --- Tears the window down.
 function M.destroy()
+	cancel_pending()
 	local before = _revision
 	if not M.retry_render_cleanup() or before ~= _revision then return false end
 	local revision = _revision + 1

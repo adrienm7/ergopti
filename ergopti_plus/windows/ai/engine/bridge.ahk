@@ -71,7 +71,7 @@ global _LLM_BRIDGE_AGENT_FEED_ERROR_THROTTLE_MS := 60000
 global _LLM_Bridge_DispatcherCharFn := 0
 global _LLM_Bridge_DispatcherKeyFn := 0
 ; Throttle keystroke logs — one INFO line per ~2 s of typing is enough to
-; confirm the pipeline is alive without flooding ErgoptiPlus_*.log.
+; confirm the pipeline is alive without flooding Ergoptia_*.log.
 global _LLM_Bridge_LastLogTick := 0
 ; Single acceptance transaction guard shared by the HotIf and InputHook paths.
 ; Production keeps it raised through sender completion and one deferred turn,
@@ -1223,7 +1223,7 @@ _LLM_Bridge_RegisterDispatcherFallback(Port := 0) {
 		if !IsSet(HookDispatcher) or !IsSet(HookDispatcherConst)
 			throw Error("HookDispatcher is unavailable for the LLM keyboard fallback.")
 		Port := Map(
-			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback),
+			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback, "LLM"),
 			"unregister", (EventType, Callback) => HookDispatcher.Unregister(EventType, Callback))
 	}
 	for Name in ["register", "unregister"] {
@@ -2239,7 +2239,7 @@ _LLM_PointerWatch_Start(Port := 0) {
 	UseNativeTimer := !(Port is Map)
 	if UseNativeTimer {
 		Port := Map(
-			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback),
+			"register", (EventType, Callback) => HookDispatcher.Register(EventType, Callback, "LLM"),
 			"unregister", (EventType, Callback) => HookDispatcher.Unregister(EventType, Callback),
 			"hotkey", (KeyName, Callback, Mode) => Hotkey(KeyName, Callback, Mode))
 	}

@@ -24,7 +24,7 @@ mod_combos JSON files actually resolve). The recipe:
    kb.get_tap_hold_keys(),
    kb.get_mod_combos(),
    kb.get_non_canonical(),
-   hs.configdir .. "/platform/remap/"
+   hs.configdir .. "/tap_hold/engine/"
    )
    hs.json.write(out, hs.configdir .. "/tests/fixtures/karabiner_configs/defaults.json", true)
 
@@ -41,4 +41,4 @@ layout-stable schema (e.g. by always invoking the generator with a fixed
 synthetic `hs.keycodes.map`), the snapshot file is omitted on purpose.
 
 A surface-level smoke test that asserts the public functions exist lives at
-`tests/unit/platform/remap/generator/test_generator_surface.lua`.
+`tests/unit/keyboard/engine/generator/test_surface.lua`.

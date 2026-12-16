@@ -21,7 +21,7 @@ function M.run(deps)
 	-- On a source run the About row is greyed and names why, so a click that
 	-- still arrives does nothing: logged, with no failure dialog for a removal
 	-- that was never possible.
-	local updater = deps.updater or require("modules.updater")
+	local updater = deps.updater or require("updater.engine")
 	if updater.is_local_source() then
 		logger.info("menu.ui.transactions.uninstall", "Uninstall ignored: this is a local version run from source, with nothing to remove.")
 		return false
@@ -30,7 +30,7 @@ function M.run(deps)
 	if lifecycle.is_pending() then return false end
 	local i18n = deps.i18n or require("core.i18n.engine.i18n")
 	local dialog = deps.dialog or require("core.ui.engine.dialog_util")
-	local resolver = deps.resolver or require("platform.remap.lease_helper")
+	local resolver = deps.resolver or require("keyboard.adapters.karabiner.lease_helper")
 	local shell = deps.shell or require("core.process.adapters.shell_runner")
 	local title = i18n.get("menu.global.uninstall")
 	local failure = i18n.get("dialog.uninstall.failed")

@@ -25,7 +25,7 @@ local OWNED_MODULES = {
 	"core.process.adapters.task_environment",
 	"core.events.timer_scheduler",
 	"tray.adapters.menu",
-	"adapters.update_launcher",
+	"updater.adapters.update_launcher",
 	"core.fs.engine.app_dirs",
 	"keyboard.engine.caps_word_auto_off",
 	"core.lifecycle.engine.compat.utf8",
@@ -41,7 +41,7 @@ local OWNED_MODULES = {
 	"hotstrings.engine.catalogue.personal_files",
 	"hs",
 	"core.logger.engine.boot_profiler",
-	"infra.capsword_auto_off",
+	"keyboard.engine.capsword_auto_off",
 	"settings.engine.paths",
 	"core.timing.engine.deferred_work",
 	"diagnostics.engine.reports.snapshot",
@@ -56,10 +56,10 @@ local OWNED_MODULES = {
 	"menu.engine.manifest_reader",
 	"core.ui.engine.notifications",
 	"core.fs.engine.paths",
-	"infra.personal_shortcuts",
+	"shortcuts.engine.personal_shortcuts",
 	"settings.engine.preferences.preferences",
 	"core.lifecycle.engine.reload.guard",
-	"infra.script_chord_catalogue",
+	"keyboard.engine.layers.script_chord_catalogue",
 	"core.lifecycle.engine.shutdown.termination_coordinator",
 	"core.text.engine.utils",
 	"core.text.engine.toml.codec",
@@ -74,12 +74,12 @@ local OWNED_MODULES = {
 	"core.fs.engine.module_source_identity",
 	"hotstrings.engine.dynamic",
 	"gestures.engine",
-	"modules.keystats",
-	"modules.keystats.text_cipher",
+	"metrics.engine",
+	"metrics.engine.privacy.text_cipher",
 	"ai.engine",
-	"modules.shortcuts",
-	"modules.updater",
-	"modules.updater.channel",
+	"shortcuts.engine",
+	"updater.engine",
+	"updater.engine.channel",
 	"core.fs.engine.native_path",
 	"core.text.engine.number_policy",
 	"core.lifecycle.engine.reload.gate",
@@ -88,7 +88,7 @@ local OWNED_MODULES = {
 	"shortcuts.engine.physical_slots",
 	"tap_hold.engine.key_combinations",
 	"tests.stubs.hs",
-	"tests.support.menu_boot_fixture",
+	"tests.support.menu.boot_fixture",
 	"core.text.engine.toml_codec",
 	"core.text.engine.toml_codec.basic_string",
 	"core.text.engine.toml_codec.bom",
@@ -108,17 +108,17 @@ local OWNED_MODULES = {
 	"hotstrings.ui.menu.counter",
 	"menu.ui.init",
 	"menu.ui.keyboard.keymap_lifecycle",
-	"ui.menu.menu_about",
+	"updater.ui.menu_about",
 	"apps.ui.menu.apps",
 	"gestures.ui.menu.gestures",
 	"hotstrings.ui.menu.hotstrings",
-	"ui.menu.menu_keyboard_layout",
+	"layouts.ui.menu.keyboard_layout",
 	"ai.ui.menu",
-	"ui.menu.menu_metrics",
+	"metrics.ui.menu.metrics",
 	"settings.ui.menu.paths",
-	"ui.menu.menu_shortcuts",
+	"shortcuts.ui.menu.shortcuts",
 	"menu.ui.builder.state",
-	"ui.menu.menu_tap_holds",
+	"tap_hold.ui.menu_tap_holds",
 	"menu.ui.builder.watchers",
 	"settings.ui.menu.preferences_transaction",
 	"menu.ui.transactions.preview_transaction",
@@ -156,14 +156,14 @@ local function with_menu(body)
 		end
 		local fixture, Menu, Scheduler
 		local ok, failure = xpcall(function()
-			fixture = require("tests.support.menu_boot_fixture").boot({
+			fixture = require("tests.support.menu.boot_fixture").boot({
 				before_start = function()
 					-- The minimal boot fixture omits this declared healthy UI default.
 					local initial_state = package.loaded["settings.engine.preferences.preferences"].build_initial_state()
 					initial_state.menubar_icon = "v1"
 					local host = hs
 					-- The existing boot fixture models this source-run update boundary.
-					package.loaded["modules.updater"].is_local_source = function() return true end
+					package.loaded["updater.engine"].is_local_source = function() return true end
 					host.timer = {
 						absoluteTime = function() return world.awake * 1e9 end,
 						secondsSinceEpoch = function() return world.civil end,
@@ -214,7 +214,7 @@ local function with_menu(body)
 						world.reloads = world.reloads + 1
 						return world.reload_accepts
 					end
-					package.loaded["modules.shortcuts"].set_extras = function(extras)
+					package.loaded["shortcuts.engine"].set_extras = function(extras)
 						helpers.assert_nil(world.extras, "the real menu must publish one extras table")
 						world.extras = extras
 						return true

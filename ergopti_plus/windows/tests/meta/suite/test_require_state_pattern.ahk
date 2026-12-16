@@ -66,13 +66,13 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	"ai/engine/api/remote.ahk", true,
 	"ai/engine/settings/models.ahk", true,
 	"ai/engine/settings/profiles.ahk", true,
-	"modules/keystats/keystats_hook.ahk", true,
-	"platform/remap/tap_hold_loader.ahk", true,
+	"metrics/engine/capture/hook.ahk", true,
+	"tap_hold/engine/loader.ahk", true,
 	"ai/engine/bridge.ahk", true,
 	"menu/ui/tray_menu.ahk", true,
 	"gestures/engine/actions.ahk", true,
 	"ai/engine/ollama/deps_checker.ahk", true,
-	"modules/keymap/layout.ahk", true,
+	"layouts/engine/layout.ahk", true,
 	; _HardwareCapsLockOn — a self-initialising flag, not injected state. It is
 	; seeded from the real toggle at its declaration and thereafter written only
 	; by ToggleCapsLock, so there is no init to guard: a require_state early
@@ -80,11 +80,11 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; It exists precisely BECAUSE the previous design had no such variable and
 	; re-derived the hardware intent from GetKeyState — the bit the same function
 	; writes — which made the CapsLock LED self-latching.
-	"modules/shortcuts/capsword.ahk", true,
+	"shortcuts/engine/capsword.ahk", true,
 	; _ComposerCheckBusy — a re-entrancy flag, not injected state. It starts false
 	; at its declaration, ComposerCheck_Run sets it for the one running check and
 	; that check's terminal step clears it; there is no init for a guard to wait on.
-	"ui/layout_manager/composer_check.ahk", true,
+	"layouts/ui/layout_manager/composer_check.ahk", true,
 	; _ProxyOverrideDeclaration is a lazy cache of a shipped file and _ProxyOverrideStored
 	; is written with the published value; a reader before boot sees "automatic", the
 	; declared empty value, by design. There is no injected state for a guard to wait on.
@@ -93,7 +93,7 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; projection, keyed by the keystats folder stamp. It starts empty at its
 	; declaration and the editor window fills it after a complete worker read;
 	; an empty cache only means the next read starts a worker.
-	"ui/layout_manager/editor_window.ahk", true
+	"layouts/ui/layout_manager/editor_window.ahk", true
 )
 
 ; Captured 2026-07-21 after excluding UPPER_SNAKE constants from the state
@@ -177,7 +177,7 @@ _MetaGuardRatchet() {
 
 	; All four trees that hold production code. modules/ alone was the original
 	; blind spot: the stateful code largely lives elsewhere now.
-	for SubDir in ["modules", "infra", "platform", "adapters", "ui", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings"] {
+	for SubDir in ["platform", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater"] {
 		for AbsPath in _MetaListAhkFilesGuardV2(StrReplace(DriverRoot . SubDir, "/", "\")) {
 			try {
 				Body := FileRead(StrReplace(AbsPath, "/", "\"))

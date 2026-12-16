@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.gesture_actions_fixture")
+local Fixture = require("tests.support.gestures.actions_fixture")
 local it = Fixture.it
 
 helpers.describe("gesture actions reach the shortcut layer's system functions", function()
@@ -33,11 +33,11 @@ helpers.describe("gesture actions reach the shortcut layer's system functions", 
 
 	it("toggles the anti-sleep mode through its coordinator", function(fresh_actions)
 		-- Ctrl+M runs the active preset's parts through
-		-- modules/shortcuts/actions/auto_click.lua, which owns the keep-awake
+		-- shortcuts/engine/actions/auto_click.lua, which owns the keep-awake
 		-- session and the auto-clicker; its own tests drive the parts.
-		local saved = package.loaded["modules.shortcuts.actions.auto_click"]
+		local saved = package.loaded["shortcuts.engine.actions.auto_click"]
 		local toggles = 0
-		package.loaded["modules.shortcuts.actions.auto_click"] = {
+		package.loaded["shortcuts.engine.actions.auto_click"] = {
 			toggle_mode = function() toggles = toggles + 1; return true end,
 		}
 		local ok, err = pcall(function()
@@ -45,7 +45,7 @@ helpers.describe("gesture actions reach the shortcut layer's system functions", 
 			helpers.assert_eq(actions.execute_single("activity_simulation"), true)
 			helpers.assert_eq(toggles, 1, "activity_simulation must toggle the anti-sleep mode")
 		end)
-		package.loaded["modules.shortcuts.actions.auto_click"] = saved
+		package.loaded["shortcuts.engine.actions.auto_click"] = saved
 		helpers.assert_true(ok, tostring(err))
 	end)
 
@@ -55,13 +55,13 @@ helpers.describe("gesture actions reach the shortcut layer's system functions", 
 		-- fresh_actions() installs the fixture's owners; these replace two of
 		-- them for this case and are put back before the fixture restores its own.
 		local actions = fresh_actions()
-		local saved_bindings = package.loaded["modules.shortcuts.bindings"]
-		local saved_apps = package.loaded["modules.shortcuts.actions.apps"]
+		local saved_bindings = package.loaded["shortcuts.engine.bindings"]
+		local saved_apps = package.loaded["shortcuts.engine.actions.apps"]
 		local opened = {}
-		package.loaded["modules.shortcuts.bindings"] = {
+		package.loaded["shortcuts.engine.bindings"] = {
 			get_chatgpt_url = function() return "https://chat.example.test/" end,
 		}
-		package.loaded["modules.shortcuts.actions.apps"] = {
+		package.loaded["shortcuts.engine.actions.apps"] = {
 			open_chatgpt = function(url, parent)
 				opened[#opened + 1] = { url = url, parent = parent }
 				return true
@@ -75,8 +75,8 @@ helpers.describe("gesture actions reach the shortcut layer's system functions", 
 				{ url = "https://chat.example.test/", parent = "shortcut_bindings" },
 			})
 		end)
-		package.loaded["modules.shortcuts.bindings"] = saved_bindings
-		package.loaded["modules.shortcuts.actions.apps"] = saved_apps
+		package.loaded["shortcuts.engine.bindings"] = saved_bindings
+		package.loaded["shortcuts.engine.actions.apps"] = saved_apps
 		helpers.assert_true(ok, tostring(err))
 	end)
 end)

@@ -16,7 +16,7 @@ source "$SCRIPT_DIR/install/config_home.sh"
 # shellcheck source=install/ownership_schema.sh
 source "$SCRIPT_DIR/install/ownership_schema.sh"
 ergopti_resolve_config_home CONFIG_ROOT
-PACKAGE_NAME=ergopti
+PACKAGE_NAME=ergoptia
 CONFIRMED=false
 CHECK_ONLY=false
 WAIT_OWNER=
@@ -322,12 +322,12 @@ if [ -n "$WAIT_OWNER" ]; then
 fi
 
 remove_native_startup() {
-	local entry="${CONFIG_ROOT}/autostart/ergopti.desktop" command actual expected hidden
+	local entry="${CONFIG_ROOT}/autostart/ergoptia.desktop" command actual expected hidden
 	[ -f "$entry" ] && [ ! -L "$entry" ] || return 0
-	command="$(ergopti_desktop_exec /usr/bin/ergopti)" || return 1
+	command="$(ergopti_desktop_exec /usr/bin/ergoptia)" || return 1
 	actual="$(sha256sum < "$entry")" || return 1
 	for hidden in true false; do
-		expected="$(printf '[Desktop Entry]\nType=Application\nName=Ergopti\n%s\nTerminal=false\nHidden=%s\nX-Ergopti-Startup=true\n' "$command" "$hidden" | sha256sum)" || return 1
+		expected="$(printf '[Desktop Entry]\nType=Application\nName=Ergoptia\n%s\nTerminal=false\nHidden=%s\nX-Ergopti-Startup=true\n' "$command" "$hidden" | sha256sum)" || return 1
 		if [ "${actual%% *}" = "${expected%% *}" ]; then
 			rm -- "$entry"
 			return

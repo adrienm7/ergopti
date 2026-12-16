@@ -78,7 +78,7 @@ end
 --- Whether an emulated layout types over the input source.
 --- @return boolean
 local function emulation_types()
-	local emulation = package.loaded["modules.keymap.layout_emulation"]
+	local emulation = package.loaded["layouts.engine.registry.emulation"]
 	if type(emulation) ~= "table" or type(emulation.status) ~= "function" then return false end
 	return emulation.status().active == true
 end

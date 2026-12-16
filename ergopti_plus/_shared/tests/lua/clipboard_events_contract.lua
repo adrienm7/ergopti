@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- Replays keystats.clipboard_events on both Lua drivers: the Windows paste
 --- chords, the Windows burst rule and the copy provenance a paste carries, the
---- Windows kinds and burst threshold read from keystats_clipboard.ahk and
---- keystats_sql.ahk, and the INSERT's columns against the shared schema.
+--- Windows kinds and burst threshold read from metrics/engine/capture/clipboard.ahk and
+--- metrics/engine/journal/sql.ahk, and the INSERT's columns against the shared schema.
 --- ==============================================================================
 
 local M = {}
@@ -78,13 +78,13 @@ function M.register(helpers)
 		end)
 
 		helpers.it("clipboard-windows-parity: the AHK kinds and threshold are this module's", function()
-			local windows = Paths.shared("") .. "/../windows/modules/keystats/"
-			local clip = read(windows .. "keystats_clipboard.ahk")
+			local windows = Paths.shared("") .. "/../windows/metrics/engine/"
+			local clip = read(windows .. "capture/clipboard.ahk")
 			local threshold = clip:match("PASTE_BURST_THRESHOLD%s*:=%s*(%d+)")
 			helpers.assert_eq(tonumber(threshold), ClipboardEvents.PASTE_BURST_THRESHOLD)
-			local sql = read(windows .. "keystats_sql.ahk")
+			local sql = read(windows .. "journal/sql.ahk")
 			local dispatch = sql:match('case ("clipboard_copy"[^:]-):%s*return %[KL_BuildInsertClipboardEvent')
-			helpers.assert_true(dispatch ~= nil, "keystats_sql.ahk routes the clipboard kinds")
+			helpers.assert_true(dispatch ~= nil, "journal/sql.ahk routes the clipboard kinds")
 			local kinds = {}
 			for kind in dispatch:gmatch('"([%w_]+)"') do kinds[kind] = true end
 			local ours = {}

@@ -23,6 +23,9 @@ _HotstringsScopeFixture(PersonalCount := 1, InitialSuffix := "") {
 	Fixture.options["catalogue"] := (*) => Fixture.catalogue
 	Fixture.options["sections"] := (*) => [{ Name: "words" }]
 	Fixture.options["language_paths"] := (*) => []
+	; The cohort, refusal and rollback cases below exercise the journal every
+	; reloading scope shares; _HotstringsScopeAppliesLive takes the live path.
+	Fixture.options["live"] := 0
 	return Fixture
 }
 
@@ -91,6 +94,76 @@ _HotstringsScopeRoundTrip() {
 	}
 }
 Test("hotstrings-scope: all stores publish together and restore exact bytes after native refusal", _HotstringsScopeRoundTrip)
+
+; The scope applies live (2026-12-12): it settles its journal in this process,
+; publishes the switches, gates and delimiters it leaves, then follows them like
+; a hotstring switch, where it reloaded the driver, about ten seconds.
+_HotstringsScopeAppliesLive(Mode) {
+	global Features, CategoryEnabled, _HotstringsTerminatorRecords, HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
+	Suffix := '[hotstrings.terminator_states]`nspace = false`n'
+	Fixture := _HotstringsScopeFixture(1, Suffix)
+	Fixture.options.Delete("live")
+	Fixture.options["stamp"] := "live-" . Mode
+	Saved := { root: Features["hotstrings"], categories: CategoryEnabled,
+		gateFeatures: MasterGateState()["features"], gateTapHold: MasterGateState()["tap_hold"],
+		records: _HotstringsTerminatorRecords, word: HSE_WORD_TERMINATORS, consumed: HSE_CONSUMED_DELIMITERS }
+	; The suite's Features is a stub; the scope's rows name the shipped tree.
+	Built := ManifestBuildFeaturesMap()["hotstrings"]
+	Features["hotstrings"] := _HSDeepCloneMap(Built)
+	MasterGateState()["features"] := Saved.gateFeatures.Clone()
+	MasterGateState()["features"]["hotstrings"] := _HSDeepCloneMap(Built)
+	; The boot seeds every hotstring category gate the scope can name.
+	CategoryEnabled := Saved.categories.Clone()
+	HotstringsSeedLanguageCategoryGates(CategoryEnabled)
+	Launches := 0, Bundle := 0, Follows := []
+	Launch(_Success, Borrowed, _Refused) {
+		Launches += 1, Bundle := Borrowed
+		return true
+	}
+	Follow(OverridePath) {
+		Follows.Push(OverridePath)
+		return true
+	}
+	Fixture.options["reload"] := Launch
+	Fixture.options["follow"] := Follow
+	try {
+		Receipt := (_HS_ScopeCommands(Fixture.options)[Mode == "clear" ? "scope_clear" : "scope_restore"])()
+		AssertEqual("committed", Receipt["status"], "the scope is settled in this process")
+		AssertEqual(0, Launches, "the scope no longer reloads the driver")
+		AssertEqual(1, Follows.Length, "the scope is followed like a hotstring switch")
+		AssertEqual(Fixture.overrides, Follows[1], "the follower reads the rewritten override file")
+		Assert(!FileExist(ConfigTransitionWalPath(Fixture.options["locator"])), "the journal is settled")
+		for Path in [Fixture.path, Fixture.overrides, Fixture.personal[1]] {
+			Probe := _ConfigWriteLeaseTryAcquire(Path, "probe")
+			Assert(Probe is Object, "the settled scope releases its files")
+			_ConfigWriteLeaseRelease(Probe)
+		}
+		; The running driver now holds what the next boot would read.
+		Config := TOML_ParseFreshFile(Fixture.path)
+		AssertEqual(Config["hotstrings"]["preview_ai_enabled"], Features["hotstrings"]["preview_ai_enabled"],
+			"the live AI preview switch is the written one")
+		AssertEqual(Mode == "clear" ? false : true, Features["hotstrings"]["preview_ai_enabled"])
+		Assert(!_HSDP_Has(Config, "hotstrings.terminator_states", "space"), "the shipped delimiter state is deleted")
+		Assert(_HotstringsTerminatorRecords.Source == FSReadUtf8Exact(Fixture.path),
+			"the delimiter owner holds the rewritten source")
+		for Definition in HSE_Terminators.all() {
+			if Definition.Get("key", "") == "space"
+				AssertEqual(!!Definition["default_enabled"], _HotstringsTerminatorRecords.Builtin["space"].Enabled,
+					"the live space delimiter is back on its catalogue default")
+		}
+	} finally {
+		Features["hotstrings"] := Saved.root
+		CategoryEnabled := Saved.categories
+		MasterGateState()["features"] := Saved.gateFeatures, MasterGateState()["tap_hold"] := Saved.gateTapHold
+		_HotstringsTerminatorRecords := Saved.records
+		HSE_WORD_TERMINATORS := Saved.word, HSE_CONSUMED_DELIMITERS := Saved.consumed
+		if Bundle is Object
+			_ConfigWriteTerminalRelease(Bundle)
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("hotstrings-scope: the clear applies live, without a reload", _HotstringsScopeAppliesLive.Bind("clear"))
+Test("hotstrings-scope: the restore applies live, without a reload", _HotstringsScopeAppliesLive.Bind("recommended"))
 
 ; A second name for the primary file (a hard link beside it) shares the clear's
 ; lease: the clear neither refuses nor publishes the file twice, and a native

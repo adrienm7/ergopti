@@ -7,10 +7,10 @@
 # report names, for the shell tools and installers that source this file. Hosts
 # are bare names: build a URL as "https://${ERGOPTI_HOST_GITHUB}/...".
 ERGOPTI_APP_NAME="ErgoptiPlus"
-ERGOPTI_APP_AHK="ErgoptiPlus.ahk"
-ERGOPTI_APP_EXE="ErgoptiPlus.exe"
+ERGOPTI_APP_AHK="Ergoptia.ahk"
+ERGOPTI_APP_EXE="Ergoptia.exe"
 ERGOPTI_APP_BUNDLE="ErgoptiPlus.app"
-ERGOPTI_APP_DISPLAY_NAME="Ergopti+"
+ERGOPTI_APP_DISPLAY_NAME="Ergoptia"
 ERGOPTI_BUNDLE_ID_LAUNCHER="com.ergoptiplus.app"
 ERGOPTI_BUNDLE_ID_HAMMERSPOON="com.ergoptiplus.app.hammerspoon"
 ERGOPTI_SIGNING_ID_RUNTIME_INSTALLER="com.ergoptiplus.app.runtime-installer"

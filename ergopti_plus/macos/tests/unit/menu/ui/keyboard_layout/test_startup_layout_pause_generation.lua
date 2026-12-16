@@ -134,7 +134,7 @@ package.loaded["menu.ui.builder.watchers"] = {
 		return { stop = function() end }
 	end,
 }
-package.loaded["modules.updater"] = {
+package.loaded["updater.engine"] = {
 	get_check_interval = function() return 3600 end,
 	start_background_checks = function() end,
 }
@@ -146,15 +146,15 @@ package.loaded["core.lifecycle.engine.shutdown.termination_coordinator"] = { req
 
 for _, module_name in ipairs({
 	"gestures.ui.menu.gestures",
-	"ui.menu.menu_shortcuts",
+	"shortcuts.ui.menu.shortcuts",
 	"hotstrings.ui.menu.hotstrings",
-	"ui.menu.menu_metrics",
-	"ui.menu.menu_tap_holds",
-	"ui.menu.menu_about",
+	"metrics.ui.menu.metrics",
+	"tap_hold.ui.menu_tap_holds",
+	"updater.ui.menu_about",
 }) do
 	package.loaded[module_name] = {}
 end
-package.loaded["ui.menu.menu_keyboard_layout"] = {
+package.loaded["layouts.ui.menu.keyboard_layout"] = {
 	schedule_pause_layout_switch = function(is_paused)
 		layout_states[#layout_states + 1] = is_paused
 	end,
@@ -164,15 +164,15 @@ package.loaded["ai.ui.menu"] = { create = function() return {} end }
 package.loaded["apps.ui.menu.apps"] = {
 	prime = function() prime_counts.apps = prime_counts.apps + 1 end,
 }
-package.loaded["ui.menu.menu_tap_holds"] = {
+package.loaded["tap_hold.ui.menu_tap_holds"] = {
 	prime = function() prime_counts.karabiner = prime_counts.karabiner + 1 end,
 }
 package.loaded["ai.engine"] = { set_backend = function() end }
-package.loaded["modules.keystats"] = {}
-package.loaded["modules.shortcuts"] = shortcuts
+package.loaded["metrics.engine"] = {}
+package.loaded["shortcuts.engine"] = shortcuts
 package.loaded["hotstrings.engine.dynamic"] = {}
 package.loaded["gestures.engine"] = {}
-package.loaded["infra.personal_shortcuts"] = { load = function() end }
+package.loaded["shortcuts.engine.personal_shortcuts"] = { load = function() end }
 
 package.loaded["core.events.timer_scheduler"] = nil
 package.loaded["menu.ui.init"] = nil

@@ -19,7 +19,7 @@
 local hs         = hs
 local eventtap   = hs.eventtap
 local text_utils = require("core.text.engine.utils")
-local ComposedText = require("infra.composed_text")
+local ComposedText = require("keyboard.engine.composed_text")
 local LlmContext = require("ai.engine.api.context")
 local EventProvenance = require("diagnostics.adapters.event_provenance")
 local KeyboardGeometry = require("platform.input.keyboard_geometry")
@@ -42,17 +42,17 @@ local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
-local LayoutEmulation = require("modules.keymap.layout_emulation")
+local LayoutEmulation = require("layouts.engine.registry.emulation")
 local GameChatMode = require("hotstrings.engine.expander.game_chat_mode")
 local GameChat = require("layouts.engine.emulation.game_chat")
 local Terminators = require("layouts.engine.layers.terminators")
 local Perf       = require("core.logger.engine.perf")
-local HotPath    = require("infra.hotpath_profiler")
+local HotPath    = require("metrics.engine.perf.hotpath_profiler")
 local KeystrokeIntegrity = require("core.logger.engine.keystroke_integrity")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
 local UnicodeCarrier = require("clipboard.adapters.unicode_carrier")
 local EventClock = require("core.events.clock")
-local CapsLockChordEvidence = require("infra.capslock_chord_evidence")
+local CapsLockChordEvidence = require("keyboard.engine.keys.capslock_chord_evidence")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
 local ConfigKeys = require("settings.engine.keys")
 
@@ -459,19 +459,25 @@ end
 --- Windows (a new focused control, _PrefixEnsureInputContext): an unknown start
 --- let a mid-word rule beat the word-start mask that guards it, so « arrête »
 --- typed after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
---- Any other context change (a title, a focused element, the cache's TTL)
---- leaves the caret where it was, possibly mid-word: a browser's address bar
+--- Any other context change (a focused element, the cache's TTL) empties the
+--- buffer but leaves the caret where it was, possibly mid-word: a browser's address bar
 --- raises them while a word is typed, and a word start there made « ab »,
 --- reset, « c » offer and fire « c’est » (maintainer report of 2026-12-09).
+--- A title change of the same window and focused element keeps the typed
+--- buffer and its start: emptying it there lost « ab » of « abc★ », which then
+--- did not expand (maintainer report of 2026-12-09).
 --- @param focus_moved boolean Whether the focus moved to another app or window.
-local function invalidate_window_context(focus_moved)
+--- @param field_kept boolean Whether only the title changed, every key seen.
+local function invalidate_window_context(focus_moved, field_kept)
 	CoreState.undoable = nil
-	CoreState.buffer = ""
+	if not field_kept then
+		CoreState.buffer = ""
+		CoreState.start_is_word_boundary = focus_moved == true
+		CoreState.start_is_line_start = false
+	end
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
-	CoreState.start_is_word_boundary = focus_moved == true
-	CoreState.start_is_line_start = false
 	TerminatorReplay.discard_pending("window context changed", true)
 	LLMBridge.set_runtime_quarantined(true)
 	_window_context_reconcile_pending = true
@@ -838,7 +844,7 @@ end
 --- @return boolean accepted
 function M.arm_one_shot_shift()
 	if not _started or CoreState.processing_paused == true or not SyntheticInput.admission_open() then return false end
-	local remap = package.loaded["platform.remap"]
+	local remap = package.loaded["keyboard.engine"]
 	assert(type(remap) == "table" and type(remap.get_sticky_timeout) == "function",
 		"one-shot Shift requires the initialized remap configuration")
 	-- The engine boundary: 0 is no time limit, anything else refused fails fast.
@@ -1039,6 +1045,10 @@ M.load_toml             = preview_fenced_registry_mutation(Registry.load_toml)
 -- The hotstring editor reloads the personal group after each save; disable and
 -- load run as one registry transaction that keeps the old mappings on failure.
 M.reload_toml           = preview_fenced_registry_mutation(Registry.reload_toml)
+-- A layout extension installed or removed moves a bundled category to another
+-- file, or removes a pack's group, without a driver reload (extension_live).
+M.reroute_toml          = preview_fenced_registry_mutation(Registry.reroute_toml)
+M.unregister_group      = preview_fenced_registry_mutation(Registry.unregister_group)
 M.replace_personal_source = preview_fenced_registry_mutation(Registry.replace_personal_source)
 -- Exposed so the hotstring editor can show the personal source default (the
 -- single source kept in sync with _shared/hotstrings/data/catalogue/priority.json) instead of
@@ -1810,7 +1820,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- which fast-exits below, so both codes are read here. Only a loaded owner
 	-- is asked.
 	if WORKFLOW_ABORT_KEYCODES[keyCode] then
-		local workflows = package.loaded["modules.shortcuts.workflows"]
+		local workflows = package.loaded["shortcuts.engine.workflows"]
 		if workflows then workflows.on_escape() end
 	end
 
@@ -1883,11 +1893,15 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	then
 		local focus_moved = km_utils.focus_moved_since(_last_window_context_generation)
 			or _last_input_navigated
+		-- A retitle keeps the field only while the classification stayed readable:
+		-- a key that passed through an unclassified window never reached the buffer.
+		local field_kept = not focus_moved and is_ignored == false
+			and not km_utils.field_changed_since(_last_window_context_generation)
 		_last_window_context_generation = window_generation
 		-- A focus/title transition severs every relationship between the rolling
 		-- buffer and the new cursor. Keep a held physical terminator untouched here:
 		-- replaying it after focus moved would inject the old app's key into the new.
-		invalidate_window_context(focus_moved)
+		invalidate_window_context(focus_moved, field_kept)
 	end
 	_last_input_navigated = keyCode == Keycodes.TAB or keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER
 	if is_ignored ~= false then
@@ -3151,9 +3165,9 @@ local function build_tap_copy()
 		-- The tap timeout Karabiner was given for the key: the lone tap window
 		-- when it applies (Generator.last_tap_timeouts), else its delay.
 		key_config = function(key_id)
-			local Remap = require("platform.remap")
+			local Remap = require("keyboard.engine")
 			if Remap.get_tap_holds_enabled() ~= true then return nil, nil end
-			local deployed = require("platform.remap.generator").last_tap_timeouts() or {}
+			local deployed = require("keyboard.engine.runtime.generator").last_tap_timeouts() or {}
 			return Remap.get_tap_action(key_id),
 				deployed[key_id] or Remap.get_tap_timeout(key_id) or Remap.get_tap_hold_timeout()
 		end,
@@ -3171,7 +3185,7 @@ function M.tap_copy_statistics()
 end
 
 --- Starts the eventtap listeners and attaches them to the OS event queue.
---- Starts the layout emulation owner (modules/keymap/layout_emulation.lua) and
+--- Starts the layout emulation owner (layouts/engine/registry/emulation.lua) and
 --- game chat mode (hotstrings/engine/expander/game_chat_mode.lua) once
 --- per Lua VM, before the keymap tap: the tap rewrites key-downs through it. The
 --- boot calls it; a layout that cannot be emulated is logged by its owner and
@@ -3217,7 +3231,7 @@ function M.start()
 		end
 	end
 	if not _one_shot_shift then
-		_one_shot_shift = require("adapters.one_shot_shift").new({ magic = M.get_trigger_char })
+		_one_shot_shift = require("keyboard.adapters.one_shot_shift").new({ magic = M.get_trigger_char })
 	end
 
 	if not _tap_copy then _tap_copy = build_tap_copy() end

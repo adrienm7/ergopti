@@ -132,6 +132,7 @@ function M.load()
 			glyph_badge_pad_x  = require_key("layout", "glyph_badge_pad_x"),
 			glyph_badge_pad_y  = require_key("layout", "glyph_badge_pad_y"),
 			glyph_badge_gap    = require_key("layout", "glyph_badge_gap"),
+			glyph_outline      = require_key("layout", "glyph_outline"),
 			llm_max_content_width = require_key("layout", "llm_max_content_width"),
 			corner_radius    = require_key("layout", "corner_radius"),
 			separator_height = require_key("layout", "separator_height"),

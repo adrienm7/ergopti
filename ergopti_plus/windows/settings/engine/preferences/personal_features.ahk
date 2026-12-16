@@ -90,6 +90,58 @@ EnsurePersonalHotstringFeature(SecName) {
 				_ConfigSeedPersonalHotstring(MasterGateState()["features"], SecName)
 }
 
+; config.toml is read before personal_shortcuts.ahk runs its
+; RegisterPersonalFeature calls, so at that point no saved [shortcuts.personal]
+; switch can be judged. The inventory is sealed once the file has run; only then
+; is a saved name without a registration unused.
+_PersonalShortcutsInventoryState() {
+	static State := Map("sealed", false)
+	return State
+}
+
+/**
+ * Judges one saved [shortcuts.personal] switch for the configuration loader.
+ * @param {String} Name Saved key under [shortcuts.personal].
+ * @returns {String} "" while registration is pending or when the name is registered, "leaf" otherwise.
+ */
+PersonalShortcutSavedNameKind(Name) {
+	global _PersonalShortcutsRegistry
+	if !_PersonalShortcutsInventoryState()["sealed"]
+		return ""
+	if !IsSet(_PersonalShortcutsRegistry) || !(_PersonalShortcutsRegistry is Map)
+		throw Error("Personal shortcut inventory is unavailable.")
+	return _PersonalShortcutsRegistry.Has(StrLower(Name)) ? "" : "leaf"
+}
+
+/**
+ * Seals the personal shortcut inventory once personal_shortcuts.ahk has run,
+ * and reports the saved switches no registration claimed.
+ * @param {Map} FeaturesMap Features tree the boot configuration was applied to.
+ * @throws {Error} When the inventory is sealed twice.
+ */
+PersonalShortcutsInventorySeal(FeaturesMap) {
+	global _PersonalShortcutsRegistry
+	State := _PersonalShortcutsInventoryState()
+	if State["sealed"]
+		throw Error("The personal shortcut inventory is already sealed.")
+	State["sealed"] := true
+	if !(FeaturesMap is Map) || !FeaturesMap.Has(ConfigLeaf.SHORTCUTS)
+			|| !FeaturesMap[ConfigLeaf.SHORTCUTS].Has(ConfigLeaf.PERSONAL)
+		return
+	Unused := ""
+	Count := 0
+	for Name in FeaturesMap[ConfigLeaf.SHORTCUTS][ConfigLeaf.PERSONAL] {
+		if _PersonalShortcutsRegistry.Has(StrLower(Name))
+			continue
+		Count += 1
+		Unused .= (Unused == "" ? "" : ", ") . Name
+	}
+	if Count > 0
+		try LoggerWarn("PersonalShortcuts",
+			"Ignored {1} saved personal shortcut switch(es) that personal_shortcuts.ahk does not register ({2}); they remain untouched.",
+			Count, Unused)
+}
+
 /** Returns only personal shortcut paths registered by the runtime owner. */
 PersonalShortcutScopePaths() {
 	global _PersonalShortcutsRegistry

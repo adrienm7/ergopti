@@ -6,7 +6,7 @@
 ; Suspend/resume (ToggleSuspend, Ergopti_OnSuspendEnter/Resume, the suspend-state
 ; watchdog and prefix drain), shutdown (Ergopti_OnShutdown), the deferred tray
 ; menu build + icon update, and the debug/control actions (reload, exit, WindowSpy,
-; ListVars, KeyHistory, healthcheck, edit). Extracted verbatim from ErgoptiPlus.ahk
+; ListVars, KeyHistory, healthcheck, edit). Extracted verbatim from Ergoptia.ahk
 ; (the entry-point decomposition) and #Include'd in place; functions are hoisted so
 ; their OnExit/SetTimer/hotkey call sites in the entry boot section are unaffected.
 ; ==============================================================================
@@ -33,7 +33,7 @@ ActivateEdit(*) {
 ; test_suspend_prefix_drain_covers_all_combos.ahk DERIVES the real prefix set
 ; from driver source and fails when a newly introduced combination is missing.
 ; LAlt left the list with "SC038 & SC03A::": the key combinations are plain
-; hotkeys of their second key now (platform/remap/key_combination_keys.ahk).
+; hotkeys of their second key now (keyboard/engine/keys/combination_keys.ahk).
 ;   SC138 = AltGr/Kana   SC01D = LCtrl   SC02A = LShift   SC11D = RCtrl
 global SUSPEND_CUSTOM_COMBO_PREFIX_KEYS := ["SC138", "SC01D", "SC02A", "SC11D"]
 global _SuspendPending := false
@@ -68,6 +68,11 @@ global _SuspendWatchdogStarted := false
 ; budget below is a hard ceiling on "closed but still running"
 ; (lifecycle-shutdown-veto-unbounded).
 global LIFECYCLE_SHUTDOWN_VETO_MAX_ATTEMPTS := 5
+; Delay (ms) after boot before the deferred IA submenu is populated. Armed from
+; the boot tail (post-"ready") so it never interrupts the hotstring registration;
+; short so the dropdown is ready almost immediately for a user who opens it.
+; Declared here, by its one reader, whichever AI graph the boot loaded.
+global LLM_MENU_BUILD_DEFER_MS := 200
 global _LifecycleShutdownVetoAttempts := 0
 ; Reason of the OnExit call in progress. A veto of a "Reload" close request
 ; refuses the pending reload whose successor sent it.
@@ -111,7 +116,7 @@ global LIFECYCLE_USER_QUIT_POLL_MS := 250
 ; suspend hotkey cannot silently reintroduce the « AltGr/LAlt bloqué »
 ; regression by bypassing the wait. Safe no-op when entering from suspended
 ; state or when no prefix key is physically held. SC138 is waited for on every
-; layout: the always-eligible ~SC138 anchor in platform/remap/altgr.ahk arms it
+; layout: the always-eligible ~SC138 anchor in keyboard/engine/keys/altgr.ahk arms it
 ; on every AltGr press, not only on Kana-style layouts.
 _SuspendPrefixesAreClear() {
 		if A_IsSuspended
@@ -1815,6 +1820,10 @@ _TrayRootBuildBoot(PublishAuthorizeFn) {
 	; the user's menu-reading time is charged to construction.
 	_TrayRootBootDetailsPending := false
 	_DriverMenuReady := true
+	; The next start's AI graph follows the switches this tray shows. The
+	; selection owner is absent from an isolated lifecycle fixture.
+	if IsSet(AiOffVariant_ScheduleRefresh)
+		AiOffVariant_ScheduleRefresh()
 	try LoggerInfo("BootProfile", "Complete configured menu usable at {1} ms since process start; input initialization pending={2}.",
 		BootProfile_TotalBootMs(), InputPending ? "true" : "false")
 	; A click retained during boot waits for ready input too; the boot releases it

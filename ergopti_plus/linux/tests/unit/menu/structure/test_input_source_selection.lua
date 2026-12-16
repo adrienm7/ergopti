@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
 -- Modules the scenario reloads so the tray root captures its controlled ports.
-local RELOADED = { "modules.keymap.layout_registry", "menu.ui.builder.builder", "core.ui.ui.modal" }
+local RELOADED = { "layouts.engine.registry.registry", "menu.ui.builder.builder", "core.ui.ui.modal" }
 
 --- Runs the real layout owner over a controlled desktop switcher.
 --- @param options table { deferred?, failure?, listener? }
@@ -39,7 +39,7 @@ local function scenario(options, body)
 		return execute(command)
 	end
 	local ok, detail = xpcall(function()
-		local registry = require("modules.keymap.layout_registry")
+		local registry = require("layouts.engine.registry.registry")
 		local file = assert(io.open(helpers.driver_root() .. "/../../layouts/registry/index.json", "rb"))
 		local catalogue = assert(Json.decode(file:read("*a")))
 		assert(file:close())
@@ -62,7 +62,7 @@ local function scenario(options, body)
 			translate = function(key) return key end,
 		}
 		local native_snapshot = registry.snapshot
-		package.loaded["modules.keymap.layout_registry"] = {
+		package.loaded["layouts.engine.registry.registry"] = {
 			snapshot = function() return native_snapshot(deps) end,
 			select = function() error("the tray no longer switches through the layout registry", 0) end,
 		}

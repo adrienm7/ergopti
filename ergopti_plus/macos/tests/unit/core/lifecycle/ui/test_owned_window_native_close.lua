@@ -8,11 +8,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local with_window = require("tests.support.ui.owned_window_close_fixture")
+local with_window = require("tests.support.core.ui.owned_window_close_fixture")
 
 helpers.describe("owned windows release native references on user close", function()
-	for _, module_name in ipairs({ "settings.ui.cleanup", "ui.onboarding", "ui.metrics_apps",
-		"ai.ui.model_browser", "ui.changelog" }) do
+	for _, module_name in ipairs({ "settings.ui.cleanup", "onboarding.ui", "metrics.ui.metrics_apps",
+		"ai.ui.model_browser", "updater.ui.changelog" }) do
 		helpers.it(module_name .. " releases a user-closed window and preserves its successor", function()
 			with_window(module_name, function(_, h)
 				helpers.assert_true(h.show())

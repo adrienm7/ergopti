@@ -4,28 +4,6 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 
-; Foreign scalar/array preferences belong to this owner, not the Features map.
-; Removing their overrides reuses this owner's existing load-time defaults.
-; A key the Windows manifest also declares is already planned by the manifest
-; scope, and a second row for it makes the scope refuse as overlapping owners.
-_LLM_Menu_ScopeResetOperations(ScopeId, Mode) {
-	if ScopeId != "llm" || !(Mode == "recommended" || Mode == "clear")
-		throw ValueError("LLM persistence cannot reset another configuration scope.")
-	Rows := []
-	for Section, Keys in TomlConfigForeignOwnershipRegistry() {
-		for Key, Owner in Keys {
-			if Owner != "LLMMenu"
-				continue
-			if !(Section == "llm" || SubStr(Section, 1, 4) == "llm.")
-				throw ValueError("An LLM preference escaped its owned configuration namespace.")
-			if ManifestFindEntryByPath(Section . "." . Key) is Map
-				continue
-			Rows.Push({ Section: Section, Key: Key, Delete: true })
-		}
-	}
-	return Rows
-}
-
 _LLM_Menu_ModifiersStringToArray(s) {
 	global CHORD_SEPARATOR
 	Canonical := LLM_Option_NormalizeModifierString(s)
@@ -294,12 +272,18 @@ _LLM_Menu_LoadAppProfileOverridesFromCache(SavedOpts, Cache) {
 	return false
 }
 
-LLM_Menu_BuildSavedOpts(Cache := unset) {
+; The options a boot restores, read from a configuration cache and the
+; Features tree its loader published.
+; @param {Map} Cache The configuration cache, for the keys Features lacks.
+; @param {Map} FeaturesSource The Features tree; the live one by default.
+; @returns {Map} The validated options.
+LLM_Menu_BuildSavedOpts(Cache := unset, FeaturesSource := unset) {
 	global Features, LLM_AGENT_SETTING_KEYS
 	opts := Map()
-	if !IsSet(Features) or !Features.Has("llm")
+	Source := IsSet(FeaturesSource) ? FeaturesSource : (IsSet(Features) ? Features : 0)
+	if !(Source is Map) or !Source.Has("llm")
 		return opts
-	llm := Features["llm"]
+	llm := Source["llm"]
 	for Entry in [
 		["enabled", llm["enabled"], ConfigKey.LLM_ENABLED],
 		["model", llm["models"]["ollama"], ConfigKey.LLM_MODELS_OLLAMA],

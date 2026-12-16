@@ -56,7 +56,7 @@ local function with_sink(options, body)
 		helpers.assert_true(Sink.install(Logger, {
 			log_dir = dir, redaction_context = { home = "/home/fixture-user", user = "fixture-user" },
 		}), "the sink must install over a writable folder")
-		body(Sink, Logger, dir .. "/ErgoptiPlus_" .. os.date("%Y-%m-%d") .. ".log")
+		body(Sink, Logger, dir .. "/Ergoptia_" .. os.date("%Y-%m-%d") .. ".log")
 	end, debug.traceback)
 	Sink.uninstall(Logger)
 	package.loaded["settings.engine.paths"] = previous_paths

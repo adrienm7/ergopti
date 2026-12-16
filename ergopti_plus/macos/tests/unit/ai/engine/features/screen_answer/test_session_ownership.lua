@@ -10,8 +10,8 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local Fixture = require("tests.support.modules.llm.screen_answer_fixture")
-local Scope = require("tests.support.modules.llm.selection_translation_scope")
+local Fixture = require("tests.support.ai.engine.prediction.screen_answer_fixture")
+local Scope = require("tests.support.ai.engine.prediction.selection_translation_scope")
 
 local function upvalue(fn, target)
 	for index = 1, 256 do
@@ -23,7 +23,7 @@ end
 
 local function with_world(scenario, text_token)
 	return helpers.with_fresh_modules({ "ai.engine.prediction.screen_answer", "ai.engine.ollama.local_model_offer",
-		"core.ui.engine.dialog_util", "modules.shortcuts.script_control" }, function()
+		"core.ui.engine.dialog_util", "shortcuts.engine.script_control" }, function()
 		return Scope.run(function()
 			local world = Fixture.build_world()
 			local api = world.core.api_remote

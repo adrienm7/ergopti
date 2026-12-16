@@ -344,13 +344,13 @@ helpers.describe("tray_menu: the icon is named for screen readers (a11y-tray-des
 	helpers.it("names the icon at creation and says the paused state in words", function()
 		local tray, log = with_catalogue({
 			["accessibility.tray_tip"] = "Ergopti+",
-			["accessibility.tray_tip_paused"] = "Ergopti+ (en pause)",
+			["accessibility.tray_tip_paused"] = "Ergoptia (en pause)",
 		})
 		tray.setMenu({})
 		helpers.assert_eq(log.created.description, "Ergopti+",
 			"an empty description leaves Orca with a file name or nothing")
 		tray.setPaused(true)
-		helpers.assert_eq(log.descriptions[#log.icons], "Ergopti+ (en pause)",
+		helpers.assert_eq(log.descriptions[#log.icons], "Ergoptia (en pause)",
 			"the greyed logo is the only other sign of a pause, and a screen reader cannot see it")
 		tray.setPaused(false)
 		helpers.assert_eq(log.descriptions[#log.icons], "Ergopti+")
@@ -362,7 +362,7 @@ helpers.describe("tray_menu: the icon is named for screen readers (a11y-tray-des
 		tray.setMenu({})
 		helpers.assert_eq(log.created.description, "", "never the key itself before the catalogue loads")
 		strings["accessibility.tray_tip"] = "Ergopti+"
-		strings["accessibility.tray_tip_paused"] = "Ergopti+ (paused)"
+		strings["accessibility.tray_tip_paused"] = "Ergoptia (paused)"
 		tray.setMenu({})
 		helpers.assert_eq(#log.icons, 1, "the menu build after the catalogue loads names the icon")
 		helpers.assert_eq(log.descriptions[1], "Ergopti+")

@@ -36,23 +36,27 @@
 							onchange="app_state.hour_window = null; apply_date_app_filters()"
 						/>
 					</p>
-					<select
-						id="quick_range"
-						class="filter-btn"
-						onchange="apply_quick_date_range()"
-						data-i18n-option-prefix="ui_typing.opt_quick_range"
-						data-i18n-title="ui_typing.title_quick_range"
-					>
-						<option value=""></option>
-						<option value="last_hour"></option>
-						<option value="today"></option>
-						<option value="week"></option>
-						<option value="month"></option>
-						<option value="3m"></option>
-						<option value="6m"></option>
-						<option value="year"></option>
-						<option value="all"></option>
-					</select>
+					<!-- Each list shows its label: a title alone is only read on hover
+					     and by screen readers (WCAG 3.3.2, 2.5.3). -->
+					<p class="filter-field">
+						<label for="quick_range" data-i18n="ui_typing.title_quick_range"></label
+						><select
+							id="quick_range"
+							class="filter-btn"
+							onchange="apply_quick_date_range()"
+							data-i18n-option-prefix="ui_typing.opt_quick_range"
+						>
+							<option value=""></option>
+							<option value="last_hour"></option>
+							<option value="today"></option>
+							<option value="week"></option>
+							<option value="month"></option>
+							<option value="3m"></option>
+							<option value="6m"></option>
+							<option value="year"></option>
+							<option value="all"></option>
+						</select>
+					</p>
 				</div>
 
 				<div class="filter-group-buttons">
@@ -220,7 +224,12 @@
 					</ul>
 					<p id="wpm_words_sub" class="stat-sub"></p>
 					<p class="filter-field" style="margin-top: 8px">
-						<select
+						<label
+							for="pause_threshold"
+							class="pause-threshold-label"
+							data-i18n="ui_typing.label_pause_threshold"
+						></label
+						><select
 							id="pause_threshold"
 							class="filter-btn"
 							onchange="apply_local_filters()"
@@ -1136,17 +1145,16 @@
 											onclick="handle_sort('key')"
 											data-i18n="ui_typing.col_seq"
 										></button>
-										<!-- The placeholder vanishes as one types: the same text
-										     names the field (WCAG 1.3.1, 4.1.2). -->
+										<!-- A placeholder vanishes as one types: a shown label
+										     names the field (WCAG 1.3.1, 3.3.2, 2.5.3). -->
 										<label
 											for="search_input"
-											class="theme-sr-only"
+											class="search-input-label"
 											data-i18n="ui_typing.search_placeholder"
 										></label>
 										<input
 											type="text"
 											id="search_input"
-											data-i18n-placeholder="ui_typing.search_placeholder"
 											onclick="event.stopPropagation()"
 											onkeyup="handle_search()"
 										/>

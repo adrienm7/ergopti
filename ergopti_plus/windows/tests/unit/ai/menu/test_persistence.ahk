@@ -89,7 +89,7 @@ _LLM_Persist_MakeDefaultTray() {
 	)
 }
 
-; Mirror ErgoptiPlus.ahk _CollectFeatureUpdates (kept local so tests need not
+; Mirror Ergoptia.ahk _CollectFeatureUpdates (kept local so tests need not
 ; include the full boot script).
 _LLM_Persist_CollectFeatureUpdates(Updates, SectionPath, Node) {
 	if (Type(Node) != "Map")

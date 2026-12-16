@@ -21,7 +21,7 @@
 ---    one (UPD-06): an exhausted GitHub rate limit, or a network cause the
 ---    shared managed-network contract classified from a native receipt (proxy,
 ---    offline, certificate, a blocked host). The Windows host applies the same
----    rule (ui/update_check/init.ahk UpdateCheck_FailureKey), both replaying
+---    rule (updater/ui/update_check.ahk UpdateCheck_FailureKey), both replaying
 ---    _shared/tests/corpus/updater/check_session_vectors.json failure_reasons.
 --- ==============================================================================
 
@@ -82,11 +82,16 @@ end
 
 --- Classifies one release list for a manual check of one channel.
 --- @param body string Raw GitHub releases array JSON.
---- @param opts table { registry, channel, current, installed, check_only? }: the
----   channel interpreter, the checked channel, the installed version and its
----   channel. check_only marks a list read from the public Atom feed: it names
----   tags only, so an available release is announced but cannot be installed
----   (the install needs the API's asset list and digests).
+--- @param opts table { registry, channel, current, installed, check_only?, carries?, on_skipped? }:
+---   the channel interpreter, the checked channel, the installed version and
+---   its channel. check_only marks a list read from the public Atom feed: it
+---   names tags only, so an available release is announced but cannot be
+---   installed (the install needs the API's asset list and digests).
+---   carries(chunk) says whether a release object holds the driver's own
+---   platform files: an API list then offers the newest release that does
+---   (registry.pick_latest_with), the same one the driver's updater offers, and
+---   on_skipped(tags) receives the newer tags passed over, newest first. A
+---   feed list names no assets, so it ignores carries.
 --- @return table result { state, channel, current, latest?, release?, others, check_only? }
 ---   where release is the JSON object of the offered or latest release.
 function M.classify(body, opts)
@@ -101,7 +106,20 @@ function M.classify(body, opts)
 		current = opts.current,
 		others  = registry.newer_elsewhere(releases, opts.channel, opts.current),
 	}
-	local best = registry.pick_latest(tags, opts.channel)
+	local best
+	if type(opts.carries) == "function" and opts.check_only ~= true then
+		local skipped
+		best, skipped = registry.pick_latest_with(tags, opts.channel, function(index)
+			return opts.carries(chunks[index]) == true
+		end)
+		if #skipped > 0 and type(opts.on_skipped) == "function" then
+			local names = {}
+			for position, index in ipairs(skipped) do names[position] = tags[index] end
+			opts.on_skipped(names)
+		end
+	else
+		best = registry.pick_latest(tags, opts.channel)
+	end
 	if not best then
 		result.state = "no_release"
 		return result

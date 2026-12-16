@@ -241,7 +241,7 @@ english_magickey = "EnglishMagicKey"
 # could not start; a click explains what is degraded and what to do. A log
 # warning was the only trace before. Its builder stages nothing while the core
 # runs, and then the separator below is not drawn either. macOS shows the same
-# glyph on its Tap-Holds title (ui/menu/tap_holds_status.lua), and Linux draws
+# glyph on its Tap-Holds title (tap_hold/ui/tap_holds_status.lua), and Linux draws
 # its problem rows in its tray adapter (core/ui/engine/component_status.lua).
 [[menu.top_level]]
 type = "command"
@@ -1580,14 +1580,14 @@ id = "keyboard_slots"
 # fresh every time.
 #
 # Restricted on 2026-08-05 because Linux had no slot-binding surface at all:
-# modules/shortcuts/manager.lua was toggles, selection transforms and wrap
+# shortcuts/engine/manager.lua was toggles, selection transforms and wrap
 # pairs, with no chord capture, no assignment store, and nothing for a list to
 # enumerate. The note beside it said widening this again was a feature job
 # rather than a projection job.
 #
 # Widened on 2026-08-06 because that feature job was done. The hook now reports
 # which key a modified keystroke was rather than the bare string "shortcut",
-# modules/shortcuts/keyboard_shortcuts.lua owns the slot space and the
+# shortcuts/engine/keyboard_shortcuts.lua owns the slot space and the
 # assignments, and the menu answers this row from them. Matching happens in the
 # daemon rather than the kernel — there is no userland API on Linux to reserve a
 # chord — which is why only the canonical Ctrl+G product shortcut is bound by
@@ -1641,7 +1641,7 @@ reason_key = "platform_reason.chord_families_are_each_platforms"
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_shortcuts"
-# "Open the personal shortcuts file." macOS has one — infra/personal_shortcuts.lua,
+# "Open the personal shortcuts file." macOS has one — shortcuts/engine/personal_shortcuts.lua,
 # resolved through config_paths PersonalShortcutsLuaPath — and Windows has
 # personal_shortcuts.ahk. Linux has no personal shortcuts file at all: its
 # shortcuts module is toggles and selection transforms, with nothing on disk
@@ -1664,7 +1664,7 @@ id = "extensions_shortcuts"
 #
 # This carried platforms = ["ahk"] with the reason "neither Lua driver has that
 # concept", which was false for both: macOS has done it since
-# ui/menu/menu_shortcuts.lua:543 was written, and Linux since 2026-08-05
+# shortcuts/ui/menu/shortcuts.lua:543 was written, and Linux since 2026-08-05
 # (menu/ui/builder/builder.lua, _extension_shortcut_rows). The restriction survived
 # a correction attempt because Linux's shortcuts menu was hand-rolled and could
 # not render any row BY ID, so widening it would have made the manifest promise
@@ -1817,6 +1817,16 @@ unavailable = "hide"
 type = "label"
 id = "tap_hold_owned_capture_refused"
 i18n = "menu.tapholds.owned_capture_refused"
+platforms = ["hs"]
+unavailable = "hide"
+
+# An installed runtime the capture's identity proof refused (an older or
+# damaged install): the install row follows, and its administrator shell
+# retires the old runtime before publishing the pinned one.
+[[menu.tap_hold_owned_identity_refused_rows]]
+type = "label"
+id = "tap_hold_owned_identity_refused"
+i18n = "menu.tapholds.owned_identity_refused"
 platforms = ["hs"]
 unavailable = "hide"
 
@@ -2174,7 +2184,7 @@ checked_when = ["metrics_menubar_colors"]
 disabled_when = ["keystats_enabled", "wpm_menubar_visible"]
 
 # Linux joined on 2026-08-06. The restriction was accurate when written — that
-# driver had no floating widget at all — and is not any more: ui/wpm/widget.lua
+# driver had no floating widget at all — and is not any more: metrics/ui/wpm/widget.lua
 # draws the same pill on the GTK surface the preview bubble already uses, and
 # reads its geometry and colours from _shared/metrics/data/wpm_widget/constants.toml
 # rather than mirroring them the way the other two do.
@@ -2368,7 +2378,7 @@ reason_key = "platform_reason.layout_master_switch_is_windows"
 # The keyboard-layout scope's restore and clear, right after the switch Windows
 # shows (the first group). Every driver registers both on its scope owner; on
 # Linux they cover the number-row ordering and edges of config.toml, which the
-# session loads before the request settles (infra/keyboard_layout_scope.lua).
+# session loads before the request settles (layouts/engine/keyboard_layout_scope.lua).
 [[menu.layout_menu]]
 type = "command"
 id = "scope_restore"
@@ -2433,7 +2443,7 @@ i18n = "menu.layout.manage"
 # The layout manager is core, but its window needs lgi and WebKitGTK, which a
 # system can lack: Linux installs and activates Ergopti, and removes it, from the
 # tray itself as well (maintainer decision, 2026-11-25). The rows run the layout
-# manager's own registry operations (ui/layout_manager/tray_actions.lua) and say
+# manager's own registry operations (layouts/ui/layout_manager/tray_actions.lua) and say
 # each step's result in a notice; a failure also leaves a red tray row. macOS
 # and Windows install Ergopti from their own rows below.
 [[menu.layout_menu]]
@@ -2451,7 +2461,7 @@ status_rows.unreadable = [{ type = "label", i18n = "menu.layout.user_layout_unre
 # the layout manager above (an Xorg session needs the system installer,
 # install.sh). The reason text tells the user where.
 #
-# Built by hand in ui/menu/menu_keyboard_layout.lua and described nowhere until
+# Built by hand in layouts/ui/menu/keyboard_layout.lua and described nowhere until
 # 2026-08-07, so ten rows of a shared menu had no platforms field and nothing
 # to compare them against.
 [[menu.layout_menu]]
@@ -2466,7 +2476,7 @@ reason_key = "platform_reason.layout_install_is_the_macos_bundle"
 # decision of 2026-11-06). The exe carries neither that elevated installer nor
 # its DLL (maintainer decision of 2026-11-08): this row says
 # whether the layout is installed and opens the package's download
-# (modules/keymap/system_layout_install.ahk). Once installed it is one of the
+# (layouts/engine/system_layout_install.ahk). Once installed it is one of the
 # user's layouts, listed and switched by « Input sources » and the pause switch
 # above.
 [[menu.layout_menu]]
@@ -2577,15 +2587,17 @@ id = "number_row_policy"
 # limit (Unreal games follow the letters on Windows, GameController games keep
 # the physical place on macOS) is a greyed row beneath. Same rows on the three
 # OS (layouts/engine/emulation/menu.lua game_keys_rows, Windows
-# ui/menu/menu_layout.ahk _LAY_GameKeysRows).
+# layouts/ui/menu/layout.ahk _LAY_GameKeysRows).
 [[menu.layout_menu]]
 type = "list"
 id = "layout_game_keys"
 
 # Works on every layout since 2026-09-21: the chords follow the key that types
 # the accented letter (or ★, since 2026-11-21) directly in the user's own
-# layout, not Ergopti's positions.
-# Linux follows Windows (modules/shortcuts/accented_shortcuts.lua); a macOS
+# layout, not Ergopti's positions. Unset by default since 2026-12-14: the
+# layout decides (the emulated Ergopti layout's letters, nothing on an OS
+# layout) until the user picks a letter.
+# Linux follows Windows (shortcuts/engine/accented_shortcuts.lua); a macOS
 # layout file carries its own Command and Control layer.
 [[menu.layout_menu]]
 type = "group"
@@ -2618,7 +2630,7 @@ reason_key = "platform_reason.base_layout_is_the_linux_decode_table"
 # The Karabiner virtual keyboard type: Automatic, ISO or ANSI. It is the
 # keyboard macOS sees for every key Karabiner remaps, emulated or not, so it
 # neither chooses nor tunes a layout: it decides which keycodes the two
-# ISO-only keys reach (modules/keymap/layout.lua).
+# ISO-only keys reach (layouts/engine/layout.lua).
 [[menu.layout_menu]]
 type = "choice"
 id = "virtual_keyboard"
@@ -2663,7 +2675,8 @@ platforms = ["ahk", "linux"]
 reason_key = "platform_reason.accented_shortcuts_need_a_layout_file_on_macos"
 
 # The key that types ★ at its base level, when the layout has one (maintainer's
-# decision of 2026-11-21): Ctrl+★ can act as Ctrl+S once the user picks « s ».
+# decision of 2026-11-21): the emulated Ergopti+ layout gives Ctrl+★ the « s »
+# of Ctrl+S (2026-12-14).
 [[menu.accented_letters_group]]
 type = "letter_picker"
 id = "star"
@@ -3877,7 +3890,7 @@ type = "command"
 id = "layout_emulation_others"
 i18n = "menu.layout.emulation_others"
 
-# Game keys on Windows (ui/menu/menu_layout.ahk _LAY_GameKeysRows composes
+# Game keys on Windows (layouts/ui/menu/layout.ahk _LAY_GameKeysRows composes
 # them into its provider rows): why no QWERTY layout can be switched to, and a
 # listed game's chat keys after a separator. macOS and Linux draw the same rows
 # from the shared layouts/engine/emulation/menu.lua game_keys_rows.
@@ -5429,14 +5442,15 @@ type = "list"
 id = "layout_picker_choices"
 
 # One accented-letter shortcut's picker (Linux; Windows draws its own letter
-# picker): off, then the 26 target letters the driver lists.
+# picker): « Par défaut (disposition) », with the emulated layout's letter
+# when it defines one, then the 26 letters that override it (maintainer
+# decision of 2026-12-14). The driver lists both, the first row's caption
+# being live.
 [[menu.accented_letter_picker_frame]]
-type = "check"
-id = "accented_letter_off"
+type = "list"
+id = "accented_letter_default"
 platforms = ["linux"]
 reason_key = "platform_reason.menu_container_rows_are_built_per_driver"
-i18n = "common.disabled"
-checked_when = ["accented_letter_off_checked"]
 
 [[menu.accented_letter_picker_frame]]
 type = "---"
@@ -5808,8 +5822,10 @@ unavailable = "hide"
 # left without the password-field check (one row per text_automation_status
 # NOTICES reason, labelled by its mode). A transient notification was the only surface and KDE
 # Plasma 6 dropped it from its history (field report, Arch Linux, 2026-11-25).
-# The label names the problem after the llm entry's unreachable health dot; the
-# click shows the problem's title and explanation in the tray's status window.
+# The label names the problem after the llm entry's unreachable health dot, or
+# alone for a degraded problem whose feature still works (hotstrings without the
+# password-field check, maintainer 2026-12-14); the click shows the problem's
+# title and explanation in the tray's status window.
 [[menu.linux_component_problems]]
 type = "command"
 id = "component_problem_windows_lgi"

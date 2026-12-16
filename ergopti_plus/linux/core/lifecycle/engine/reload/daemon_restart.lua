@@ -23,19 +23,19 @@ local _pending = nil
 --- Requests a restart.
 --- @param opts table `{ reason, args, paused?, restarter?, installation?, cgroup?, run?, hold_gate? }`:
 ---   `installation()` resolves the updater's installation context,
----   `restarter` defaults to modules.updater.restarter.
+---   `restarter` defaults to updater.engine.restarter.
 --- @return string|nil how "systemd" or "relay" (the caller must then exit).
 --- @return string|nil detail Why no restart could be requested.
 function M.restart(opts)
 	assert(type(opts) == "table" and type(opts.reason) == "string" and opts.reason ~= ""
 		and type(opts.args) == "table", "a daemon restart needs a reason and the daemon arguments")
-	local Restarter = opts.restarter or require("modules.updater.restarter")
+	local Restarter = opts.restarter or require("updater.engine.restarter")
 	-- A developer run is a checkout, which the updater rightly calls unmanaged;
 	-- its Reload relays the developer launcher (core/lifecycle/engine/dev_source.lua) instead.
 	local installation = opts.installation
 		or function()
 			return require("core.lifecycle.engine.dev_source").restart_context()
-				or require("modules.updater.manager")._resolve_installation()
+				or require("updater.engine.manager")._resolve_installation()
 		end
 	local under_unit = Restarter.under_unit(opts.cgroup)
 	if under_unit == nil then
@@ -78,13 +78,13 @@ function M.restart(opts)
 end
 
 --- Cancels the restart this process requested, for a Quit that wins over a reload.
---- @param opts table|nil `{ restarter?, run?, pid? }`, restarter defaults to modules.updater.restarter.
+--- @param opts table|nil `{ restarter?, run?, pid? }`, restarter defaults to updater.engine.restarter.
 --- @return boolean cancelled
 --- @return string|nil detail Why it could not be cancelled.
 function M.cancel(opts)
 	opts = opts or {}
 	if _pending == nil then return false, "no restart is pending" end
-	local Restarter = opts.restarter or require("modules.updater.restarter")
+	local Restarter = opts.restarter or require("updater.engine.restarter")
 	local cancelled, detail = Restarter.cancel(_pending, { run = opts.run, pid = opts.pid })
 	if cancelled then
 		Logger.info(LOG, "The pending %s restart was cancelled.", _pending)

@@ -405,7 +405,7 @@ function M.production_deps()
 		cancel = TimerScheduler.cancel,
 		now_ns = TimerScheduler.now_ns,
 		-- The same monotonic clock as now_ns, read in milliseconds by its owner.
-		elapsed_ms = require("infra.hotpath_profiler").elapsed_ms,
+		elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms,
 		front = { read = FrontApplication.frontmost_identity, watch = FrontApplication.watch },
 	}
 end

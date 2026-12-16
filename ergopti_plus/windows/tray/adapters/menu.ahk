@@ -68,7 +68,7 @@ TrayMenuSetMenu(Items) {
 	; Delete() can be recycled by the next Add() and fire the wrong callback --
 	; the same AHK 2.0 click-drop class RegisterMenuItem below exists to guard
 	; against. Reset the dispatcher's bookkeeping before rebuilding, mirroring
-	; _Updater_RebuildMenu (modules/updater/core.ahk).
+	; _Updater_RebuildMenu (updater/engine/core.ahk).
 	try MenuDispatcher_Reset()
 	try A_TrayMenu.Delete()
 	if !(Items is Array)
@@ -121,6 +121,16 @@ TrayMenuSetTooltip(Text) {
 ; @returns {String} Current tooltip text, including an empty title.
 TrayMenuGetTooltip() {
 	return A_IconTip
+}
+
+/**
+ * Creates an empty native menu, for a submenu built outside the manifest
+ * builder (the AI-off port renders its recorded IA and agent submenus).
+ * This Windows-only helper is outside the cross-driver TrayMenu port contract.
+ * @returns {Menu} A new menu with no rows.
+ */
+TrayMenuNew() {
+	return Menu()
 }
 
 ; Returns how many rows a native menu holds, separators included.

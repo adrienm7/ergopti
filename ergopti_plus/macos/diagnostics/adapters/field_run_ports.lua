@@ -96,7 +96,7 @@ end
 --- @return table runtime_keys Set of preference keys.
 local function runtime_setting_keys()
 	local runtime_keys = {}
-	for _, key in ipairs(require("platform.remap.lease_controller").RUNTIME_SETTING_KEYS) do
+	for _, key in ipairs(require("keyboard.adapters.karabiner.lease_controller").RUNTIME_SETTING_KEYS) do
 		runtime_keys[key] = true
 	end
 	return runtime_keys
@@ -489,7 +489,7 @@ local function build(declaration)
 		cancel = Timer.cancel,
 		now_ms = function() return hs.timer.absoluteTime() / 1e6 end,
 		-- Every AI flow shows its progress in the one shared download window
-		progress_mark = function() return require("ui.download_window").progress_mark() end,
+		progress_mark = function() return require("updater.ui.download_window").progress_mark() end,
 		iso_now = function() return os.date("!%Y-%m-%dT%H:%M:%SZ") end,
 		log_ring = Logger.ring_buffer_snapshot,
 		config_snapshot = config_snapshot,

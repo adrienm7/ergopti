@@ -25,7 +25,7 @@
 #Requires AutoHotkey v2.0
 
 ; TickElapsed (core/logger/engine/tick_count.ahk), PerfBudget_Report (core/logger/engine/perf_budget.ahk),
-; TimingsGet and the logger come from ErgoptiPlus.ahk: the test harnesses that
+; TimingsGet and the logger come from Ergoptia.ahk: the test harnesses that
 ; load the prediction engine stub some of them, and a second definition would
 ; stop their load.
 

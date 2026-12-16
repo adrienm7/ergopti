@@ -1,0 +1,30 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_switches_hand_edited_on_windows/expected.toml
+
+[_meta]
+schema_version = 28
+
+[hotstrings.autocorrection.brands_consumer]
+enabled = false
+
+[hotstrings.autocorrection.brands_dev]
+enabled = false
+
+[hotstrings.autocorrection.brands_risky]
+enabled = false
+
+[hotstrings.french_autocorrection.acronyms]
+enabled = false
+
+[hotstrings.french_autocorrection.proper_names]
+enabled = false
+
+[hotstrings.french_autocorrection.inversion_hyphen]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.imperative_hyphen]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.elision]
+enabled = true

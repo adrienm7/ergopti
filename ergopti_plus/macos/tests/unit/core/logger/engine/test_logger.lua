@@ -288,7 +288,7 @@ helpers.describe("Logger: init_log_path", function()
 	helpers.it("re-points today's log into the given logs folder", function()
 		Logger.init_log_path("/tmp/ergopti_test_config/", 14)
 		helpers.assert_true(
-			Logger.today_log_path():find("/tmp/ergopti_test_config/ErgoptiPlus_", 1, true) == 1,
+			Logger.today_log_path():find("/tmp/ergopti_test_config/Ergoptia_", 1, true) == 1,
 			"today's log should be re-pointed into the given folder"
 		)
 		helpers.assert_true(
@@ -372,7 +372,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	helpers.it("re-points today's errors file into the logs folder like the unified log", function()
 		Logger.init_log_path("/tmp/ergopti_test_errors_config/", 14)
 		helpers.assert_true(
-			Logger.today_errors_path():find("/tmp/ergopti_test_errors_config/ErgoptiPlus_errors_", 1, true) == 1,
+			Logger.today_errors_path():find("/tmp/ergopti_test_errors_config/Ergoptia_errors_", 1, true) == 1,
 			"today's errors file should be re-pointed into the logs folder with the _errors_ prefix"
 		)
 		helpers.assert_true(

@@ -7,8 +7,8 @@
 --- command/output ports. No native input qualification is claimed by these units.
 --- ==============================================================================
 local helpers = require("tests.helpers")
-local ClipboardTargets = require("tests.support.adapters.synthetic_input.clipboard_targets")
-local fixture = require("tests.support.text_owner_fixture")
+local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
+local fixture = require("tests.support.core.text_owner_fixture")
 
 --- Runs the complete injection with controlled clipboard I/O and focus changes.
 --- @param boundary string Controlled external transition point, or stable.
@@ -16,7 +16,7 @@ local fixture = require("tests.support.text_owner_fixture")
 local function injection(boundary, body, fields)
 	fixture.with(function(guard, state)
 		local names = { "clipboard.adapters.clipboard", "core.process.adapters.shell_runner", "core.ui.engine.display_server",
-			"adapters.keyboard_layout", "hotstrings.engine.injector", "platform.input.keyboard_hook", "core.logger.engine.shim" }
+			"layouts.adapters.keyboard_layout", "hotstrings.engine.injector", "platform.input.keyboard_hook", "core.logger.engine.shim" }
 		local saved = {}
 		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 		local rows, writes, commands, held, stopped = {}, {}, {}, {}, 0
@@ -75,7 +75,7 @@ local function injection(boundary, body, fields)
 		}
 		local injector
 		local ok, detail = pcall(function()
-			local layout = helpers.load_module("adapters.keyboard_layout")
+			local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 			layout._set_table_for_test({ o = { keycode = 24, mods = {} }, k = { keycode = 37, mods = {} } })
 			local shortcut = layout.shortcut_keycode
 			layout.shortcut_keycode = function(...)

@@ -35,7 +35,7 @@ local function log_facts(dir)
 	helpers.with_stub_scope(MODULES, function()
 		local logger = helpers.make_logger_stub()
 		logger.logs_dir = function() return dir .. "/" end
-		logger.today_log_path = function() return dir .. "/ErgoptiPlus_2026-10-30.log" end
+		logger.today_log_path = function() return dir .. "/Ergoptia_2026-10-30.log" end
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["diagnostics.adapters.field_probe_ports"] = nil
 		-- The folder listing the stub serves is the real folder's
@@ -57,7 +57,7 @@ helpers.describe("field run log probe", function()
 		local dir = os.tmpname()
 		os.remove(dir)
 		assert(require("lfs").mkdir(dir))
-		local log = assert(io.open(dir .. "/ErgoptiPlus_2026-10-30.log", "wb"))
+		local log = assert(io.open(dir .. "/Ergoptia_2026-10-30.log", "wb"))
 		log:write("line\n")
 		log:close()
 		local before = listing(dir)
@@ -66,7 +66,7 @@ helpers.describe("field run log probe", function()
 		helpers.assert_true(facts.today_present)
 		helpers.assert_eq(facts.files, 1)
 		helpers.assert_eq(listing(dir), before, "the probe must leave the logs folder as it found it")
-		os.remove(dir .. "/ErgoptiPlus_2026-10-30.log")
+		os.remove(dir .. "/Ergoptia_2026-10-30.log")
 		require("lfs").rmdir(dir)
 	end)
 

@@ -27,7 +27,7 @@
 ---    screen_capture_instant were declared for Windows and macOS only. Their
 ---    Linux commands run here in a real shell against stub tools, so a quoting
 ---    slip or a filter that ejects the system disk fails. ocr_screenshot has
----    its own suite: tests/unit/modules/shortcuts/test_ocr_capture_module.lua.
+---    its own suite: tests/unit/shortcuts/test_ocr_capture_module.lua.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -283,7 +283,7 @@ helpers.describe("Linux system actions", function()
 		end)
 	end)
 
-	-- Measured on Ubuntu 24.04 (tests/hardware/run_desktop_actions_live.lua):
+	-- Measured on Ubuntu 24.04 (tests/hardware/core/run_desktop_actions_live.lua):
 	-- without GVfs, `gio trash --empty` exits 0 and leaves the trash full, so
 	-- the action reported success for nothing. It now fails unless the home
 	-- trash (XDG trash specification) is empty afterwards.
@@ -462,7 +462,7 @@ helpers.describe("Linux system actions", function()
 	end)
 
 	helpers.it("never sends Ctrl+C to a terminal for make_executable_selection", function()
-		local Open = require("modules.shortcuts.open_selection")
+		local Open = require("shortcuts.engine.open_selection")
 		Open._set_deps_for_test({ focused_app = function() return "gnome-terminal-server" end,
 			focused_context = function() return "gnome-terminal-server", "test:terminal" end })
 		local combos = {}
@@ -482,7 +482,7 @@ helpers.describe("Linux system actions", function()
 
 	for _, boundary in ipairs({ "before copy", "after copy" }) do
 		helpers.it("refuses make-executable when focus changes " .. boundary, function()
-			local Open = require("modules.shortcuts.open_selection")
+			local Open = require("shortcuts.engine.open_selection")
 			local app, combos = "nautilus", {}
 			Open._set_deps_for_test({ focused_app = function() return app end,
 				focused_context = function() return app, "test:file-manager-window" end })
@@ -513,7 +513,7 @@ helpers.describe("Linux system actions", function()
 	helpers.it("make_executable_selection chmods exactly the copied paths (system-actions)", function()
 		local combos = {}
 		with_modules({
-			["modules.shortcuts.open_selection"] = { capture_file_manager = function() return function() return true end end },
+			["shortcuts.engine.open_selection"] = { capture_file_manager = function() return function() return true end end },
 			["clipboard.adapters.clipboard"] = {
 				read_selection_uri_list = function(emit_combo, sleep_ms)
 					helpers.assert_eq(type(emit_combo), "function")
@@ -539,7 +539,7 @@ helpers.describe("Linux system actions", function()
 			{ true, "", nil },
 		}) do
 			with_modules({
-				["modules.shortcuts.open_selection"] = { capture_file_manager = function() return function() return true end end },
+				["shortcuts.engine.open_selection"] = { capture_file_manager = function() return function() return true end end },
 				["clipboard.adapters.clipboard"] = {
 					read_selection_uri_list = function() return report[1], report[2], report[3] end,
 				},

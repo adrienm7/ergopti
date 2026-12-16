@@ -4,7 +4,7 @@
 --- MODULE: Typed-Text At-Rest Migration Driver Surface (Shared)
 --- DESCRIPTION:
 --- The public surface both drivers expose for the at-rest migration of stored
---- typed text (modules/keystats/text_migration.lua): start, resume, pump,
+--- typed text (metrics/engine/privacy/text_migration.lua): start, resume, pump,
 --- cancel, progress, the test seam that swaps the backend, and the optional
 --- slicing. The state machine is metrics/engine/privacy/text_migration_runner.lua and the SQL
 --- is metrics/engine/privacy/text_migration_core.lua; what a driver supplies here is only its

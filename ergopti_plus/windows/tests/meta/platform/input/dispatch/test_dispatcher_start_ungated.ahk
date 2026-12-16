@@ -6,7 +6,7 @@
 ; Static source guard for HIGH-02: fix-hookdispatcher-start-ungated.
 ;
 ; HookDispatcher.Start() used to be the sole production call site and was
-; nested inside `if MetricsShortcuts.enabled {` in ErgoptiPlus.ahk. Because
+; nested inside `if MetricsShortcuts.enabled {` in Ergoptia.ahk. Because
 ; MetricsShortcuts.enabled defaults to false, the mouse Hotkeys owned by
 ; HookDispatcher (~LButton / ~RButton / ~MButton / Wheel*) were never registered
 ; on a default install. Four independent features that subscribe unconditionally
@@ -19,7 +19,7 @@
 ; The fix moves HookDispatcher.Start() to before the `if MetricsShortcuts.enabled`
 ; block so it runs unconditionally on every boot. Start() is already idempotent.
 ;
-; This test reads ErgoptiPlus.ahk and asserts:
+; This test reads Ergoptia.ahk and asserts:
 ;   (a) HookDispatcher.Start() appears in the file.
 ;   (b) HookDispatcher.Start() does NOT appear inside the
 ;       `if MetricsShortcuts.enabled {` ... `}` brace span.
@@ -82,11 +82,11 @@ _DSU_FindMatchingClose(Lines, OpenLine) {
 
 _DSU_CheckStartUngated() {
 	Body := _DriverSourceConcat()
-	Assert(Body != "", "ErgoptiPlus.ahk must be readable")
+	Assert(Body != "", "Ergoptia.ahk must be readable")
 
 	; (a) HookDispatcher.Start() must exist somewhere in the file.
 	Assert(InStr(Body, "HookDispatcher.Start()"),
-		"HookDispatcher.Start() must be present in ErgoptiPlus.ahk")
+		"HookDispatcher.Start() must be present in Ergoptia.ahk")
 
 	; (b) HookDispatcher.Start() must NOT appear inside the MetricsShortcuts gate.
 	; Split into lines and find the brace span of `if MetricsShortcuts.enabled {`.
@@ -94,7 +94,7 @@ _DSU_CheckStartUngated() {
 
 	GateLine := _DSU_FindLine(Lines, "if MetricsShortcuts.enabled {")
 	Assert(GateLine > 0,
-		'Could not locate "if MetricsShortcuts.enabled {" in ErgoptiPlus.ahk — update this test if the condition was renamed')
+		'Could not locate "if MetricsShortcuts.enabled {" in Ergoptia.ahk — update this test if the condition was renamed')
 
 	CloseGateLine := _DSU_FindMatchingClose(Lines, GateLine)
 	Assert(CloseGateLine > GateLine,
@@ -116,7 +116,7 @@ _DSU_CheckStartUngated() {
 	;     would still be outside but in a less predictable location).
 	StartLine := _DSU_FindLine(Lines, "HookDispatcher.Start()")
 	Assert(StartLine > 0 && StartLine < GateLine,
-		'HookDispatcher.Start() must appear before the "if MetricsShortcuts.enabled {" block in ErgoptiPlus.ahk')
+		'HookDispatcher.Start() must appear before the "if MetricsShortcuts.enabled {" block in Ergoptia.ahk')
 }
 
 

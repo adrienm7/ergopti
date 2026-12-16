@@ -88,7 +88,7 @@ _FTI_Inventory() {
 		'Callbacks["motion"]',          "100",     ; only armed while CapsWord is on and set to end on pointer motion; timings [ui] capsword_check_interval_ms (100), one cursor read
 		"_LLM_Menu_ApiTestProgressTick", "150",  ; only armed while the API test progress is showing
 		"KLHook.flush_timer",           "200",   ; keystats buffer flush
-		"PLC_Poll",                     "250",   ; process lifecycle watch
+		"Poll",                         "250",   ; process lifecycle watch (PLC_Poll in its stall span)
 		"_TooltipPositionWarmPump",     "300",   ; idle-only async bounds prewarm, priority -1, canceled with preview owner
 		"_Updater_MonitorStagingWorker", "250",  ; only armed while staging an update
 		"KLHook.context_timer",         "250",   ; memory-only projection of shared focus snapshot

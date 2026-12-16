@@ -7,7 +7,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Startup = require("ui.menu.start_at_login")
+local Startup = require("onboarding.ui.menu_start_at_login")
 
 helpers.describe("login startup", function()
 	helpers.it("queries without changing startup and verifies both toggle directions (login-startup)", function()
@@ -53,13 +53,13 @@ helpers.describe("login startup", function()
 	end)
 	helpers.it("logs a failed read once until a read succeeds, and every failed change (login-startup)", function()
 		local previous_logger = package.loaded["core.logger.engine.shim"]
-		local previous_subject = package.loaded["ui.menu.start_at_login"]
+		local previous_subject = package.loaded["onboarding.ui.menu_start_at_login"]
 		local logs = {}
 		local logger = assert(dofile(require("core.fs.engine.paths").shared("core/logger/engine/init.lua")))
 		logger.set_level("trace"); logger.set_sink(function(line) logs[#logs + 1] = line end)
 		package.loaded["core.logger.engine.shim"] = logger
 		local okay, detail = pcall(function()
-			local subject = helpers.load_module("ui.menu.start_at_login")
+			local subject = helpers.load_module("onboarding.ui.menu_start_at_login")
 			local function failing() return false, "", "command exited with status 78" end
 			helpers.assert_eq(subject.enabled(failing), nil)
 			helpers.assert_eq(subject.command_available(failing), nil)
@@ -82,7 +82,7 @@ helpers.describe("login startup", function()
 			helpers.assert_eq(subject.toggle(function() return true, "disabled\n" end), false)
 			helpers.assert_eq(count("Startup enable was not confirmed by the next read."), 1)
 		end)
-		package.loaded["core.logger.engine.shim"], package.loaded["ui.menu.start_at_login"] = previous_logger, previous_subject
+		package.loaded["core.logger.engine.shim"], package.loaded["onboarding.ui.menu_start_at_login"] = previous_logger, previous_subject
 		assert(okay, detail)
 	end)
 end)
@@ -93,7 +93,7 @@ end)
 --- @param body function Receives the menu, desktop path and actual command ledger.
 local function with_installed_startup(mode, body)
 	local uv, Paths = require("luv"), require("core.fs.engine.paths")
-	local loaded = { "core.process.adapters.shell_runner", "ui.menu.start_at_login" }
+	local loaded = { "core.process.adapters.shell_runner", "onboarding.ui.menu_start_at_login" }
 	local previous = {}
 	for _, name in ipairs(loaded) do previous[name] = package.loaded[name] end
 	local Shell, menu
@@ -107,7 +107,7 @@ local function with_installed_startup(mode, body)
 	for key in pairs(environment) do saved[key] = os.getenv(key) end
 	local okay, detail = xpcall(function()
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
-		menu = helpers.load_module("ui.menu.start_at_login")
+		menu = helpers.load_module("onboarding.ui.menu_start_at_login")
 		for _, relative in ipairs({ "/a space d'été Ω", "/a space d'été Ω/lib", "/a space d'été Ω/lib/ergopti",
 			"/a space d'été Ω/lib/ergopti/linux", "/a space d'été Ω/lib/ergopti/linux/install", "/commands", "/runtime" }) do
 			assert(uv.fs_mkdir(root .. relative, 448))
@@ -197,7 +197,7 @@ end)
 --- @param body function Receives the menu, the checkout's launcher, the entry path and a writer.
 local function with_source_startup(body)
 	local uv, Paths = require("luv"), require("core.fs.engine.paths")
-	local loaded = { "core.process.adapters.shell_runner", "ui.menu.start_at_login" }
+	local loaded = { "core.process.adapters.shell_runner", "onboarding.ui.menu_start_at_login" }
 	local previous = {}
 	for _, name in ipairs(loaded) do previous[name] = package.loaded[name] end
 	local Shell
@@ -212,7 +212,7 @@ local function with_source_startup(body)
 	end
 	local okay, detail = xpcall(function()
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
-		local menu = helpers.load_module("ui.menu.start_at_login")
+		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
 		assert(Shell.run("mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(driver .. "/../_shared/core/i18n/data/locales") .. " " .. Shell.quote(root .. "/commands")))
 		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
@@ -221,14 +221,14 @@ local function with_source_startup(body)
 			write(driver .. "/install/" .. name, text)
 		end
 		require("tests.support.shell_messages_fixture").provide(driver .. "/install")
-		write(driver .. "/bin/ergopti-hotstrings", "#!/usr/bin/env bash\n")
+		write(driver .. "/install/ergopti-hotstrings", "#!/usr/bin/env bash\n")
 		write(driver .. "/../_shared/core/i18n/data/locales/en.json", "{}\n")
 		-- No user unit and no enabled service: the XDG entry alone is the startup.
 		write(root .. "/commands/systemctl", "#!/bin/bash\nif [ \"$2\" = is-enabled ]; then exit 1; fi\nexit 0\n")
 		assert(uv.fs_chmod(root .. "/commands/systemctl", 493))
 		for key, value in pairs(environment) do assert(uv.os_setenv(key, value)) end
 		Paths.driver_root = function() return driver end
-		body(menu, driver .. "/bin/ergopti-hotstrings", root .. "/config/autostart/ergopti-source.desktop", write)
+		body(menu, driver .. "/install/ergopti-hotstrings", root .. "/config/autostart/ergopti-source.desktop", write)
 	end, debug.traceback)
 	Paths.driver_root = original_root
 	for key in pairs(environment) do
@@ -267,7 +267,7 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 			assert(require("core.process.adapters.shell_runner").run("mkdir -p -- "
 				.. require("core.process.adapters.shell_runner").quote(desktop:match("^(.*)/[^/]+$"))))
 			write(desktop, '[Desktop Entry]\nType=Application\nName=Ergopti\n'
-				.. 'Exec=/bin/bash "/moved/clone/static/ergopti_plus/linux/bin/ergopti-hotstrings" --tray\n'
+				.. 'Exec=/bin/bash "/moved/clone/static/ergopti_plus/linux/install/ergopti-hotstrings" --tray\n'
 				.. 'Terminal=false\nHidden=false\nX-Ergopti-Startup=true\n')
 			local previous_logger = package.loaded["core.logger.engine.shim"]
 			local logs = {}
@@ -275,7 +275,7 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 			logger.set_level("trace"); logger.set_sink(function(line) logs[#logs + 1] = line end)
 			package.loaded["core.logger.engine.shim"] = logger
 			local ok, failure = pcall(function()
-				local subject = helpers.load_module("ui.menu.start_at_login")
+				local subject = helpers.load_module("onboarding.ui.menu_start_at_login")
 				helpers.assert_eq(subject.enabled(), false, "a gone launcher starts nothing")
 				helpers.assert_eq(subject.command_available(), true, "the entry is ours to rewrite")
 				local warned = 0
@@ -309,7 +309,7 @@ end)
 --- @param body function Receives the menu, the .AppImage file and the entry path.
 local function with_appimage_startup(body)
 	local uv, Paths = require("luv"), require("core.fs.engine.paths")
-	local loaded = { "core.process.adapters.shell_runner", "ui.menu.start_at_login", "modules.updater.installer" }
+	local loaded = { "core.process.adapters.shell_runner", "onboarding.ui.menu_start_at_login", "updater.engine.installer" }
 	local previous = {}
 	for _, name in ipairs(loaded) do previous[name] = package.loaded[name] end
 	local Shell
@@ -317,7 +317,7 @@ local function with_appimage_startup(body)
 	local root = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-appimage-login-XXXXXX"))
 	local mount = root .. "/.mount_ErgoptX"
 	local driver = mount .. "/usr/lib/ergopti"
-	local image = root .. "/Applications d'été/ErgoptiPlus-x86_64.AppImage"
+	local image = root .. "/Applications d'été/Ergoptia-x86_64.AppImage"
 	local environment = { PATH = root .. "/commands:" .. assert(os.getenv("PATH")), XDG_CONFIG_HOME = root .. "/config",
 		APPDIR = mount, APPIMAGE = image }
 	local saved = {}
@@ -327,8 +327,8 @@ local function with_appimage_startup(body)
 	end
 	local okay, detail = xpcall(function()
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
-		helpers.load_module("modules.updater.installer")
-		local menu = helpers.load_module("ui.menu.start_at_login")
+		helpers.load_module("updater.engine.installer")
+		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
 		assert(Shell.run("mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(image:match("^(.*)/[^/]+$")) .. " " .. Shell.quote(root .. "/commands")))
 		for _, name in ipairs({ "start_at_login.sh", "desktop_entry.sh", "config_home.sh" }) do
@@ -337,8 +337,8 @@ local function with_appimage_startup(body)
 			write(driver .. "/install/" .. name, text)
 		end
 		require("tests.support.shell_messages_fixture").provide(driver .. "/install")
-		-- The AppDir carries the checkout's bin/ like the real AppImage does.
-		write(driver .. "/bin/ergopti-hotstrings", "#!/usr/bin/env bash\n")
+		-- The AppDir carries the checkout's source launcher like the real AppImage does.
+		write(driver .. "/install/ergopti-hotstrings", "#!/usr/bin/env bash\n")
 		write(image, "AppImage stand-in\n")
 		write(root .. "/commands/systemctl", "#!/bin/bash\nif [ \"$2\" = is-enabled ]; then exit 1; fi\nexit 0\n")
 		assert(uv.fs_chmod(root .. "/commands/systemctl", 493))

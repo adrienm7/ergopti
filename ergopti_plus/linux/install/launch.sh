@@ -100,10 +100,11 @@ for arg in "$@"; do
 				# root cannot read a user's FUSE mount, which is where the AppImage's
 				# files are: pkexec gets a private copy of the privileged part.
 				setup_root="$(mktemp -d "${TMPDIR:-/tmp}/ergopti-permissions.XXXXXX")"
-				mkdir -p "$setup_root/install" "$setup_root/_generated"
+				mkdir -p "$setup_root/install/uinput" "$setup_root/_generated"
 				cp -- "$DRIVER_ROOT/install/setup_permissions.sh" "$DRIVER_ROOT/install/messages.sh" \
-					"$DRIVER_ROOT/install/99-ergopti-uinput.rules" "$DRIVER_ROOT/install/ergopti-uinput.conf" \
 					"$setup_root/install/"
+				cp -- "$DRIVER_ROOT/install/uinput/99-ergopti-uinput.rules" "$DRIVER_ROOT/install/uinput/ergopti-uinput.conf" \
+					"$setup_root/install/uinput/"
 				cp -R -- "$DRIVER_ROOT/_generated/shell_messages" "$setup_root/_generated/"
 				chmod -R a+rX "$setup_root"
 			fi
@@ -240,6 +241,12 @@ if "$DAEMON_LAUNCH"; then
 	# script are installed (first run) or refreshed (update) for this user.
 	# Never fatal: without them per-application rules are only inactive.
 	bash "$DRIVER_ROOT/install/compositor_focus.sh" install "$DRIVER_ROOT" 9>&- || true
+	# A package upgraded from ergopti (1.1.x) carries the user's start-at-login
+	# choice to the renamed entry. A refusal leaves the former entry in place
+	# and is reported by the script; the daemon starts either way.
+	if [ "$DRIVER_ROOT" = /usr/lib/ergopti ]; then
+		bash "$DRIVER_ROOT/install/start_at_login.sh" migrate 9>&- || true
+	fi
 fi
 
 # A package's private runtime (network-runtime-env.sh, sourced by its wrapper)

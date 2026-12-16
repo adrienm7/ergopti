@@ -11,13 +11,13 @@
 --- not established »). The reader now answers EVIOCGABS and EVIOCGMTSLOTS, and
 --- the manager seeds the decoder at open and once a dropped packet ends.
 ---
---- The kernel is tests/support/touchpad_kernel_model.lua; the reader, the
+--- The kernel is tests/support/gestures/touchpad_kernel_model.lua; the reader, the
 --- manager and the decoder are the real ones.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
-local Kernel = require("tests.support.touchpad_kernel_model")
+local Kernel = require("tests.support.gestures.touchpad_kernel_model")
 
 local MANAGER, READER, FINDER = "gestures.engine.manager", "platform.input.evdev_reader", "gestures.adapters.touchpad_finder"
 local EMITTER, LOGGER = "gestures.engine.combo_emitter", "core.logger.engine.shim"

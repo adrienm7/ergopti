@@ -251,7 +251,7 @@ helpers.describe("input_access: a tray launch stays visible", function()
 			sleep_ms = function() row(tray.menu, "Leave").fn() end,
 		}, "no keyboard device detected")
 		helpers.assert_eq(#tray.windows, 1, "the window opens before any click")
-		helpers.assert_eq(tray.windows[1].title, "Ergopti+")
+		helpers.assert_eq(tray.windows[1].title, "Ergoptia")
 		helpers.assert_contains(tray.windows[1].text, "<startup.linux_input_access_title>")
 		helpers.assert_contains(tray.windows[1].text, "<startup.linux_input_access_body>")
 	end)

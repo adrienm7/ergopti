@@ -80,7 +80,7 @@ _LMCT_BaseChildSource() {
 		"Keylayout_Parse", "LayoutRegistry_Keycodes", "StarSlotRecordLayoutFallback",
 		"KeylayoutEmulation_LayerIsActive", "NumberRowEffectiveMode", "GetForegroundKeyboardLayout",
 		"LayoutRowsPolicyEmulates", "MasterGateDesiredTapHold", "TapHoldHoldLayer", "NavLayer_BuildTable", "WMPresentWindow",
-		"TimingsGet", "ReadingPrefs_SeedScript"] {
+		"TimingsGet", "ReadingPrefs_SeedScript", "AccentedShortcutChordPrefixes"] {
 		OwnerRoot := (Symbol == "LLM_DisplayIndentValues" || Symbol == "LayoutRowsPolicyEmulates")
 			? _DriverDir . "\..\_shared" : _DriverDir
 		Owner := _DriverProductionFileForSymbol(Symbol, OwnerRoot)
@@ -90,8 +90,9 @@ _LMCT_BaseChildSource() {
 			Code .= "#Include " . Owner . "`n"
 		}
 	}
-	; The page seed's owner too (LTP-01).
-	AssertEqual(20, Seen.Count, "The whole save, resume/menu, page seed and real data-policy owners must be nonempty and distinct")
+	; The page seed's owner too (LTP-01), and the accented shortcut prefixes the
+	; emulation's shortcut chords are generated from.
+	AssertEqual(21, Seen.Count, "The whole save, resume/menu, page seed and real data-policy owners must be nonempty and distinct")
 	PromiseOwner := _DriverDir . "\vendor\Promise.ahk"
 	AssertTrue(FileExist(PromiseOwner))
 	return Code . "#Include " . PromiseOwner . "`n"
@@ -126,7 +127,7 @@ _LMCT_ChildSource() {
 	; The owner's text moves into the private child, so its own relative includes
 	; must keep resolving from where the owner really lives.
 	Source := StrReplace(Source, "%A_LineFile%", Owner)
-	return Code . _LMCT_OverlayTimerOwner(Source) . "`n#Include " . _DriverDir . "\tests\fixtures\layout_manager_command_body.ahk`n"
+	return Code . _LMCT_OverlayTimerOwner(Source) . "`n#Include " . _DriverDir . "\tests\fixtures\layouts\manager_command_body.ahk`n"
 }
 
 _LMCT_Case(Mode) {

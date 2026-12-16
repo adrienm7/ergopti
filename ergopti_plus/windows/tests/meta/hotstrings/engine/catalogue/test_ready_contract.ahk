@@ -3,7 +3,7 @@
 
 Test_HotstringsReadyMeansCompleteRegistryAndPreview() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Main := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
+	Main := FileRead(WindowsDir . "\Ergoptia.ahk")
 	RegisterAt := InStr(Main, "RegisterAllHotstrings(true, true)")
 	ReceiptAt := InStr(Main, '_BootHotstringsReceipt := RegisterAllHotstrings(true, true)')
 	GuardAt := InStr(Main, 'if !(_BootHotstringsReceipt is Map) || !_BootHotstringsReceipt.Get("committed", false)', false, ReceiptAt)
@@ -39,6 +39,13 @@ Test_HotstringsReadyMeansCompleteRegistryAndPreview() {
 		"the emoji/symbol rank is reserved after the text expansion and before the dynamic hotstrings and repeat key")
 	Assert(InStr(_DriverFuncBody("RegisterEmojisSymbolsDeferred"), "HSE_DeferRegistration("),
 		"the boot pass queues the rows behind a reserved sequence block")
+	; The autocorrection too (maintainer decision of 12 December 2026): the boot
+	; pass hands DeferHeavy to its registrar, which queues it at its own rank.
+	Assert(InStr(_DriverFuncBody("RegisterAllHotstrings"), "_HS_RegisterAutocorrection(DeferHeavy)"),
+		"the boot pass defers the autocorrection, a live rebuild registers it inline")
+	Assert(InStr(_DriverFuncBody("_HS_RegisterAutocorrection"), "_HS_DeferAutocorrection()")
+		and InStr(_DriverFuncBody("_HS_DeferAutocorrection"), "HSE_DeferRegistration("),
+		"the autocorrection rows queue behind a sequence block reserved at their boot position")
 }
 
 Test("hotstrings: ready publishes the registry, the trigger index follows it, emoji/symbol rows at their reserved rank",Test_HotstringsReadyMeansCompleteRegistryAndPreview)

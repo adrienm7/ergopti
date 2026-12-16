@@ -56,7 +56,7 @@ final class OwnedLogDirectoryTests: XCTestCase {
 			operationId: "session-a:1"
 		))
 		XCTAssertEqual(
-			try String(contentsOf: target.appendingPathComponent("ErgoptiPlus_2026-08-14.log")),
+			try String(contentsOf: target.appendingPathComponent("Ergoptia_2026-08-14.log")),
 			"through-link\n"
 		)
 		XCTAssertTrue(try isSymbolicLink(logs), "the user's link must stay a link")
@@ -131,7 +131,7 @@ final class OwnedLogDirectoryTests: XCTestCase {
 	func testPreexistingSourceRunLogsAreReused() throws {
 		let logs = try makeRoot().appendingPathComponent("logs", isDirectory: true)
 		try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
-		let unified = logs.appendingPathComponent("ErgoptiPlus_2026-08-14.log")
+		let unified = logs.appendingPathComponent("Ergoptia_2026-08-14.log")
 		try Data("source-run\n".utf8).write(to: unified)
 		XCTAssertEqual(Darwin.chmod(unified.path, 0o644), 0)
 

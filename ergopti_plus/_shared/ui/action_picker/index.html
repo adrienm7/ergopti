@@ -26,10 +26,21 @@
 			></button>
 		</header>
 
+		<!-- Table-of-contents drawer: lists every heading (indented by level).
+		     Right after its button, so the keyboard reaches it next; it opens in
+		     the flow above the search field, never over the list. -->
+		<nav id="toc" aria-labelledby="toc-title" hidden>
+			<h2 id="toc-title" class="theme-sr-only" data-i18n="dialog.action_picker.contents"></h2>
+			<ul id="toc-inner"></ul>
+		</nav>
+
 		<!-- The field filters the list and moves its highlight: a combobox whose
 		     active option a screen reader announces as the arrows move it. The
 		     script names the list boxes it controls and the active option. -->
 		<search id="search-bar" role="search" aria-labelledby="title">
+			<!-- A shown label names the field: a placeholder vanishes as one
+			     types (WCAG 3.3.2, 2.5.3). -->
+			<label for="search" class="search-label" data-i18n="common.search"></label>
 			<input
 				id="search"
 				type="text"
@@ -123,12 +134,6 @@
 		</section>
 
 		<p id="empty" role="status" hidden></p>
-
-		<!-- Table-of-contents drawer: lists every heading (indented by level). -->
-		<nav id="toc" aria-labelledby="toc-title" hidden>
-			<h2 id="toc-title" class="theme-sr-only" data-i18n="dialog.action_picker.contents"></h2>
-			<ul id="toc-inner"></ul>
-		</nav>
 
 		<footer id="ftr">
 			<output id="count" for="search"></output>

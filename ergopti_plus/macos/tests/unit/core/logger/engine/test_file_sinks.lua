@@ -148,7 +148,7 @@ end
 --- @return string
 local function retired_sub_file()
 	local log_dir = Logger.today_log_path():match("^(.*/)") or ""
-	return log_dir .. "ErgoptiPlus_" .. RETIRED_TOPIC_TAG .. ".log"
+	return log_dir .. "Ergoptia_" .. RETIRED_TOPIC_TAG .. ".log"
 end
 
 

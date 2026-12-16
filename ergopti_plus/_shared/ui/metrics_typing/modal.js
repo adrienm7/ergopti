@@ -129,8 +129,13 @@ function close_app_modal() {
 	const was_open = modal.style.display === 'flex';
 	modal.style.display = 'none';
 	set_app_modal_background_inert(false);
-	update_app_btn_text();
-	apply_date_app_filters();
+	page_returning_from_inert = was_open;
+	try {
+		update_app_btn_text();
+		apply_date_app_filters();
+	} finally {
+		page_returning_from_inert = false;
+	}
 	const opener = app_modal_opener;
 	app_modal_opener = null;
 	if (was_open && opener && opener.isConnected && typeof opener.focus === 'function')

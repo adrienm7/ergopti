@@ -314,7 +314,8 @@ _HSCS_WithLiveConfig(Source, Gates, Body) {
 	}
 	try {
 		ConfigurationFile := Fixture.path
-		_LegacyTopCategoryMap := Map("Rolls", "hotstrings.rolls", "MagicKey", "hotstrings.magic_key")
+		_LegacyTopCategoryMap := Map("Rolls", "hotstrings.rolls", "MagicKey", "hotstrings.magic_key",
+			"DistancesReduction", "hotstrings.distances_reduction")
 		Features := ManifestBuildFeaturesMap()
 		ApplyConfigToml(Features, Fixture.path)
 		CategoryEnabled := Gates
@@ -414,11 +415,29 @@ _HSCS_CategoryMenuKeepsBoundSections() {
 	}
 }
 
+; The Ê dead key is an HSE raw-callback section the rebuild re-registers, so a
+; distances « check all » that switches it on applies in-process. Until
+; 2026-12-12 it stayed in a conservative reload-only blocklist and this click
+; restarted the driver.
+_HSCS_DeadKeySelectionIsLive() {
+	DeadKey := "hotstrings.distances_reduction.dead_key_e_circumflex"
+	Source := '[category_enabled]`nhotstrings = true`ndistances_reduction = true`n[' . DeadKey . ']`nenabled = false`n'
+	_HSCS_WithLiveConfig(Source, Map("Hotstrings", true, "DistancesReduction", true, "MagicKey", true), Check)
+	Check(Fixture, Options, Calls) {
+		AssertTrue(ToggleCategoryAllSections("DistancesReduction", true, Options))
+		AssertEqual(1, Calls.live, "the dead key is rebuilt in-process")
+		AssertEqual(0, Calls.reload, "and never restarts the driver")
+		AssertTrue(_HSCS_Stored(TOML_ParseFreshFile(Fixture.path), DeadKey), "the dead key is selected")
+	}
+}
+
 for _HSCS_Enabled in [true, false]
 	Test("hotstring-category-menu: native command " . _HSCS_Enabled . " applies live (hotstrings-submenu-live)",
 		_HSCS_CategoryMenuLive.Bind(_HSCS_Enabled))
 Test("hotstring-category-menu: check all leaves extension-bound sections alone (hotstrings-submenu-live)",
 	_HSCS_CategoryMenuKeepsBoundSections)
+Test("hotstring-category-menu: a selection with the Ê dead key applies live (tray-live-rest-2026-12-12)",
+	_HSCS_DeadKeySelectionIsLive)
 
 _HSCS_InventoryOwnsOnlyHotstrings() {
 	Requested := []

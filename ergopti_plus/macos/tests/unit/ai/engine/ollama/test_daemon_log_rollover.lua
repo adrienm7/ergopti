@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local SENTINEL_LOG = "/tmp/ErgoptiPlus_2099-01-01.log"
+local SENTINEL_LOG = "/tmp/Ergoptia_2099-01-01.log"
 
 local function get_upvalue(fn, wanted)
 	if type(fn) ~= "function" then return nil end
@@ -62,7 +62,7 @@ local function with_foreground(port, callback)
 		"core.network.adapters.http_client", "core.events.timer_scheduler", "core.fs.adapters.json_codec",
 		"ai.engine.api.common", "ai.engine.api.parser", "ai.engine.settings.profiles",
 		"ai.engine.prediction.progressive_reveal", "core.logger.engine.logger", "core.ui.engine.notifications", "core.i18n.engine.i18n",
-		"modules.shortcuts.script_control", "ai.ui.menu.models.manager_ollama",
+		"shortcuts.engine.script_control", "ai.ui.menu.models.manager_ollama",
 		"ai.ui.menu.requirement_operation_registry",
 	}, function()
 		local fixture = { tasks = {}, builds = {} }
@@ -169,7 +169,7 @@ helpers.describe("Ollama daemon log rollover", function()
 		local ollama_bin = "/Applications/Ollama O'Brien/$bin/ollama"
 		local log_dir = "/Users/O'Brien/$logs/Ergopti Logs"
 		local command, command_err = Builder.build(
-			ollama_bin, log_dir .. "/ErgoptiPlus_2099-01-01.log", 45678)
+			ollama_bin, log_dir .. "/Ergoptia_2099-01-01.log", 45678)
 
 		helpers.assert_eq(command_err, nil)
 		helpers.assert_true(type(command) == "string" and command ~= "")
@@ -177,7 +177,7 @@ helpers.describe("Ollama daemon log rollover", function()
 			"the executable must be one POSIX-quoted argv word")
 		helpers.assert_true(command:find("LOG_DIR=" .. text_utils.shell_quote(log_dir), 1, true) ~= nil,
 			"the configurable directory must be assigned through the canonical POSIX quoter")
-		helpers.assert_true(command:find("ErgoptiPlus_2099-01-01.log", 1, true) == nil,
+		helpers.assert_true(command:find("Ergoptia_2099-01-01.log", 1, true) == nil,
 			"the builder must discard the launch-day filename")
 		helpers.assert_true(command:find("%Y-%m-%d", 1, true) ~= nil,
 			"the builder must derive the date inside the output loop")
@@ -239,13 +239,13 @@ helpers.describe("Ollama daemon log rollover", function()
 		local Logger = require("core.logger.engine.logger")
 		helpers.admit_logger_privacy(Logger)
 		local original_log = Logger.today_log_path
-		local previous_progress = package.loaded["ui.download_window"]
+		local previous_progress = package.loaded["updater.ui.download_window"]
 		local previous_api = package.loaded["ai.engine.api.ollama"]
 		local task_args
 		local task_done
 		local daemon_calls = 0
 
-		package.loaded["ui.download_window"] = {
+		package.loaded["updater.ui.download_window"] = {
 			is_active = function() return false end,
 			show = function() end,
 			set_step = function() end,
@@ -301,7 +301,7 @@ helpers.describe("Ollama daemon log rollover", function()
 		end)
 
 		Logger.today_log_path = original_log
-		package.loaded["ui.download_window"] = previous_progress
+		package.loaded["updater.ui.download_window"] = previous_progress
 		package.loaded["ai.engine.api.ollama"] = previous_api
 		package.loaded["ai.engine.ollama.binary"] = nil
 		if not ok then error(err) end

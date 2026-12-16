@@ -9,29 +9,134 @@
 
 /**
  * Applies recommended values or clears owned settings in one admitted cohort.
- * Still the reloading transaction: it rewrites the overrides and personal
- * files with config.toml in one journal, and a restore can switch on the
- * reload-only sections (the ê dead key, the multiple punctuation, the
- * programmable hotstrings) the live rebuild does not register.
+ * The overrides and personal files are written with config.toml in one
+ * journal, settled in this process through the scope's "live" option; the
+ * state it leaves (the switches, the category gates, the delimiters) is
+ * published, then the overrides are read again and the registry rebuilt
+ * (_HotstringsScopeFollow), as a hotstring switch does. Until 2026-12-12 the
+ * scope reloaded the driver, about ten seconds, to let the successor settle it.
  * @param {String} Mode Manifest scope action.
- * @param {Map} Options Paths and lifecycle ports for isolated owner tests.
- * @returns {Map} Pending or terminal reload receipt.
+ * @param {Map} Options Paths and lifecycle ports for isolated owner tests;
+ *   "follow" replaces _HotstringsScopeFollow, and "live" set to 0 keeps the
+ *   reloading transaction for the cohort tests shared with the other scopes.
+ * @returns {Map} Committed, pending or terminal receipt.
  */
 HotstringsScopeApply(Mode, Options := unset) {
+	global ConfigurationFile
 	if !IsSet(Options)
 		Options := Map()
 	ManifestScopePlan("hotstrings", Mode)
 	Owner := HotstringsScopeFiles(Options, Mode)
+	ConfigPath := Options.Has("path") ? Options["path"] : ConfigurationFile
 	Operations() {
-		global ConfigurationFile
 		Inventory := ManifestScopeInventory("hotstrings", Map("catalogue", Owner.Inventory.Bind(Owner)))
 		Rows := ManifestScopePlan("hotstrings", Mode, Inventory).operations
 		; The shipped delimiters go back to the catalogue; the user's own do not.
-		for Row in _HotstringsScopeDelimiterRows(Options.Has("path") ? Options["path"] : ConfigurationFile)
+		for Row in _HotstringsScopeDelimiterRows(ConfigPath)
 			Rows.Push(Row)
 		return Rows
 	}
-	return ConfigScopeCommitOperations("hotstrings", Mode, Operations, Options, Owner)
+	CandidateOptions := Options.Clone()
+	if !CandidateOptions.Has("live")
+		CandidateOptions["live"] := _HotstringsScopeLiveState.Bind(ConfigPath)
+	Receipt := ConfigScopeCommitOperations("hotstrings", Mode, Operations, CandidateOptions, Owner)
+	if Receipt["status"] == "committed" {
+		try LoggerInfo("HotstringsScope", "Hotstrings scope '{1}' applied live, without a reload.", Mode)
+		CandidateOptions.Get("follow", _HotstringsScopeFollow).Call(Owner.overrides)
+	}
+	return Receipt
+}
+
+/**
+ * The state a hotstrings scope leaves in memory, built before any backup: the
+ * switches and category gates of its config.toml rows, and the delimiter owner
+ * read from the rewritten config.toml. A personal section the boot would seed
+ * from its file is seeded first, as the boot does before reading config.toml.
+ * @param {String} ConfigPath The config.toml the scope rewrites.
+ * @param {Array} Rows The committed config.toml rows.
+ * @param {Array} Images The rewritten files, {path, image}.
+ * @returns {Func} The memory swap.
+ */
+_HotstringsScopeLiveState(ConfigPath, Rows, Images) {
+	Records := 0
+	for Candidate in Images {
+		if StrCompare(Candidate.path, ConfigPath, false) != 0
+			continue
+		Content := Candidate.image["content"]
+		Records := HotstringsTerminatorRecordsResolve(TOML_ParseDocument(Content))
+		Records.Source := Content
+	}
+	if !(Records is Object)
+		throw Error("The hotstrings scope rendered no config.toml image.")
+	Prefix := "hotstrings.personal."
+	for Row in Rows {
+		if SubStr(Row.Section, 1, StrLen(Prefix)) == Prefix
+			EnsurePersonalHotstringFeature(SubStr(Row.Section, StrLen(Prefix) + 1))
+	}
+	; The delimiter leaves are read by the terminator owner, not by Features.
+	ClaimDelimiter(Row) {
+		return Row.Section == "hotstrings.terminator_states" || Row.Section == "hotstrings.terminator_consume"
+	}
+	Swap := ConfigScopeDesiredStateSwap(Rows, ClaimDelimiter)
+	Publish() {
+		global _HotstringsTerminatorRecords, HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
+		Swap.Call()
+		_HotstringsTerminatorRecords := Records
+		Strings := HotstringsTerminatorStrings()
+		HSE_WORD_TERMINATORS := Strings.Word
+		HSE_CONSUMED_DELIMITERS := Strings.Consumed
+		return true
+	}
+	return Publish
+}
+
+/**
+ * Follows a settled hotstrings scope like a hotstring switch: the override
+ * file is read again (its delays are offsets of the base delay just published),
+ * the personal and count caches are dropped, the dictionary layer takes its
+ * switches, and the registry is rebuilt, which rebuilds the tray.
+ * @param {String} OverridePath The override file the scope rewrote.
+ * @returns {Boolean} True once rebuilt; a failure is logged, the files stay written.
+ */
+_HotstringsScopeFollow(OverridePath) {
+	; The rebuild yields for about a second: a caller's Critical span would
+	; starve the keyboard hook across it.
+	InheritedCritical := A_IsCritical
+	if InheritedCritical {
+		Critical("Off")
+		try return _HotstringsScopeFollow(OverridePath)
+		finally Critical(InheritedCritical)
+	}
+	try {
+		_HotstringsScopePublishOverrides(_ParseOverrides(OverridePath))
+		_HS_InvalidatePersonalCache()
+		_HS_InvalidateCaches()
+		_DictionaryLayer_ApplyWritten()
+		Rebuilt := RebuildHotstringsLive()
+	} catch as Err {
+		try LoggerError("HotstringsScope",
+			"The hotstrings scope was written, but following it live failed: {1}. The running engine keeps part of the previous state until the next start.",
+			Err.Message)
+		return false
+	}
+	if !((Rebuilt is Integer) && Rebuilt == 1) {
+		try LoggerError("HotstringsScope",
+			"The hotstrings scope was written, but the live rebuild was refused; the registry follows it at the next start.")
+		return false
+	}
+	return true
+}
+
+; Publishes the override Map read from the settled file, its delays derived
+; from the base delay the scope just published.
+; @param {Map} Overrides The parsed override file.
+_HotstringsScopePublishOverrides(Overrides) {
+	global _HotstringsOverrides
+	HotstringsOverridesApplyBase(Overrides)
+	PreviousCritical := Critical("On")
+	try _HotstringsOverrides := Overrides
+	finally Critical(PreviousCritical)
+	HotstringsResolveBumpGen()
 }
 
 /**

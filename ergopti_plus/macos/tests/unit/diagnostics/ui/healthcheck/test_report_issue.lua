@@ -613,7 +613,7 @@ helpers.describe("healthcheck page actions (report-bug-flow)", function()
 		Logger.warn = Logger.error
 		overrides.exists = function() return false end
 		local result = completed_action(Report, { action = "open_path", id = "errors_today" },
-			{ errors_today = LOGS .. "/ErgoptiPlus_errors_2026-09-24.log" }, documents(),
+			{ errors_today = LOGS .. "/Ergoptia_errors_2026-09-24.log" }, documents(),
 			Report.redaction_context(overrides), overrides)
 		helpers.assert_eq(result.ok, false)
 		helpers.assert_eq(result.missing, true, "the page is told the file does not exist yet")

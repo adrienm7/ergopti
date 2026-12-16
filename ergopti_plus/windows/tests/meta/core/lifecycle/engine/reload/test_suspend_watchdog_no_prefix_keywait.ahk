@@ -23,7 +23,7 @@
 ;   2. ToggleSuspend calls _SuspendDrainPrefix() BEFORE Suspend(-1).
 ;   3. _SuspendDrainPrefix performs the KeyWait("SC138"...) drain.
 ; A future native/external suspend hotkey that calls Suspend() directly, or a
-; refactor that drops the drain, fails CI. Meta-static because ErgoptiPlus.ahk
+; refactor that drops the drain, fails CI. Meta-static because Ergoptia.ahk
 ; registers every hotkey at load and cannot be #Included by the headless runner.
 ; ==============================================================================
 
@@ -106,7 +106,7 @@ Test("suspend-watchdog meta-test: an explanatory comment must not inflate the Su
 _SWNPK_ToggleDrainsBeforeSuspend() {
 	Src := _DriverSourceConcat()
 	Seg := _DriverFuncBody("ToggleSuspend")
-	Assert(Seg != "", "ToggleSuspend(*) must exist in ErgoptiPlus.ahk")
+	Assert(Seg != "", "ToggleSuspend(*) must exist in Ergoptia.ahk")
 	ClearPos := InStr(Seg, "_SuspendPrefixesAreClear()")
 	SuspendPos := InStr(Seg, "Suspend(1)")
 	Assert(ClearPos > 0 and SuspendPos > ClearPos,

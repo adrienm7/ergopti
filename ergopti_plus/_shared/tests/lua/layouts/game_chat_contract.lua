@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Replays _shared/tests/corpus/layouts/game_chat_vectors.json against
 --- `layouts.engine.emulation.game_chat`, which the Windows twin
---- (windows/modules/keymap/keylayout/game_chat.ahk) replays too, so the three
+--- (windows/layouts/engine/keylayout/game_chat.ahk) replays too, so the three
 --- drivers read the same chat keys, switch between game mode and chat mode on
 --- the same events and gate Ergopti the same way. Both Lua drivers register it
 --- with their own paths.

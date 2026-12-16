@@ -277,8 +277,12 @@ _Enumerate(arr, n) {
 ; read successfully; a transient read failure must not poison later tests.
 ; One ownership rule for source censuses and include-graph audits. Both path
 ; separators are accepted so generated user code never changes their scope.
+; The AI-off port (ai/graph_off.ahk) redefines runtime names for the other
+; include graph; the runtime's definitions are the ones these scans read, and
+; test-ahk-ai-runtime-boundary.cjs owns the port.
 _DriverIsProductionSource(Path) {
-	return !RegExMatch(StrReplace(Path, "\", "/"), "i)/(tests|vendor|build|_generated)/")
+	Path := StrReplace(Path, "\", "/")
+	return !RegExMatch(Path, "i)/(tests|vendor|build|_generated)/") && !RegExMatch(Path, "i)/ai/graph_off\.ahk$")
 }
 
 ; One native census owns the production scope for source consumers. Enumeration
@@ -749,6 +753,52 @@ _DriverFileSource(FileName) {
 	return _DriverResolveConstants(FileRead(ByName[FileName], "UTF-8"))
 }
 
+; Reads the ONE production file that defines a function, for a test whose claim
+; is about that whole file when its base name is not unique in the driver (two
+; layout.ahk once a structure step gave the Layout menu that name). A move or a
+; rename of the file cannot break it; a second definition throws.
+; @param Name {String} A function the file defines, such as "DeadKey".
+; @returns {String} The file's content.
+_DriverSymbolFileSource(Name) {
+	return _DriverResolveConstants(FileRead(_DriverProductionFileForSymbol(Name), "UTF-8"))
+}
+
+; The ONE production file that declares a top-level class, for a source that
+; holds no function to find it by (a constants class). A second declaration
+; throws, like the function lookup.
+; @param Name {String} The class name, such as "KeystatsConst".
+; @returns {String} Absolute path of the unique declaring file.
+_DriverProductionFileForClass(Name) {
+	if !(Name is String) || !RegExMatch(Name, "^[A-Za-z_][A-Za-z0-9_]*$")
+		throw ValueError("Invalid production class name.")
+	SplitPath(A_ScriptDir, , &Root)
+	Matches := []
+	Loop Files, Root . "\*.ahk", "FR" {
+		if !_DriverIsProductionSource(A_LoopFileFullPath)
+			continue
+		Code := FileRead(A_LoopFileFullPath, "UTF-8")
+		if !InStr(Code, Name)
+			continue
+		Pos := 1
+		while Pos := RegExMatch(Code, "m)^class\s+" . Name . "\b", , Pos) {
+			Matches.Push(A_LoopFileFullPath)
+			Pos += 1
+		}
+	}
+	if Matches.Length == 0
+		throw Error("No production declaration for class '" . Name . "'.")
+	if Matches.Length != 1
+		throw Error("Multiple production declarations for class '" . Name . "': " . Matches.Length . ".")
+	return Matches[1]
+}
+
+; Reads the ONE production file that declares a class (see above).
+; @param Name {String} The class name.
+; @returns {String} The file's content.
+_DriverClassFileSource(Name) {
+	return _DriverResolveConstants(FileRead(_DriverProductionFileForClass(Name), "UTF-8"))
+}
+
 ; Export a callable reference for fragment tests. AHK's isolated #Warn pass
 ; cannot resolve a global function supplied by the runner's preceding include;
 ; fragment functions can declare this variable global without suppressing an
@@ -806,18 +856,20 @@ global TEST_MODULE_GROUPS := [
 	; Per-feature configuration scope: hotstrings, tap-hold, personal files.
 	["config-scope-features", "^unit/settings/engine/scope/"],
 	; Configuration storage, TOML and the updater.
-	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/modules/updater/|^unit/updater/|^unit/test_updater\.ahk$"],
+	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/updater/engine/|^unit/updater/|^unit/test_updater\.ahk$"],
 	; Hotstrings (with their keyboard layout expander), dynamic hotstrings, the
 	; dictionary layer and shortcuts.
-	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|modules/shortcuts)/"],
+	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|shortcuts/engine(?!/take_note/))/"],
 	; Keyboard remapping, layouts, gestures and the Take note action a gesture runs.
-	["keymap-gestures", "^unit/(platform/remap|modules/keymap|modules/take_note|gestures)/"],
+	["keymap-gestures", "^unit/(keyboard/engine|layouts/engine|shortcuts/engine/take_note|gestures)/"],
 	; Keystats capture, storage and metrics.
-	["keystats", "^unit/modules/keystats/"],
+	["keystats", "^unit/metrics/"],
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.
-	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui)/"],
+	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
+	; Every feature under every class of OS keyboard layout (unit/layout_matrix).
+	["layout-matrix", "^unit/layout_matrix/"],
 	; Adapters, platform services, shared infrastructure and the test runner.
-	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics)/"]
+	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts|metrics|shortcuts|tap_hold|updater)/"]
 ]
 
 ; The test category of a registering test file; a file no category declares is refused.

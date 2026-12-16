@@ -4,9 +4,9 @@
 --- MODULE: Screen Text Ports (macOS)
 --- DESCRIPTION:
 --- The pure side of the « Capture → texte » action
---- (modules/shortcuts/actions/ocr_capture.lua): the region selection and the
+--- (shortcuts/engine/actions/ocr_capture.lua): the region selection and the
 --- plain-text clipboard write. Every native call goes through
---- adapters/screen_text_native.lua, so this file holds no OS API.
+--- shortcuts/adapters/screen_text_native.lua, so this file holds no OS API.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The clipboard write is read back: success is never claimed for a text
@@ -19,7 +19,7 @@ local M = {}
 
 --- @return table native The Hammerspoon adapter.
 local function default_native()
-	return require("adapters.screen_text_native")
+	return require("shortcuts.adapters.screen_text_native")
 end
 
 --- Lets the user select a region and writes it to a PNG file.

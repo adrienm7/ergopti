@@ -71,8 +71,8 @@ local function host_for(state)
 	local manager = dependency(state, "webview_manager", "core.ui.ui.webview_manager")
 	local i18n = dependency(state, "i18n", "core.i18n.engine.i18n")
 	local FileSystem = dependency(state, "file_system", "core.fs.adapters.file_system")
-	local AutoClick = dependency(state, "auto_click", "modules.auto_click")
-	local Capture = require("modules.ocr_capture")
+	local AutoClick = dependency(state, "auto_click", "shortcuts.engine.actions.auto_click")
+	local Capture = require("shortcuts.engine.actions.ocr_capture")
 	_host = require("shortcuts.engine.keep_awake.library_host").new({
 		library = AutoClick.library(),
 		os_name = "linux", separator = "/",

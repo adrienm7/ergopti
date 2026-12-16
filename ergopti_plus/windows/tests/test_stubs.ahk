@@ -6,7 +6,7 @@
 ; Minimal stubs for the runtime globals and helper functions that the
 ; production infra/ files reference. Tests need to load those lib files to
 ; exercise the pure helpers, but the lib files happen to also reference
-; functions / Maps initialised by ErgoptiPlus.ahk top-level code (Features,
+; functions / Maps initialised by Ergoptia.ahk top-level code (Features,
 ; ScriptInformation, SendNewResult, …). This file declares dummy versions
 ; so the tests can ``#Include`` the libs without registering hotkeys or
 ; touching the file system.
@@ -72,7 +72,7 @@ ResetHotstringRecorders() {
 ; =====================================
 ; =====================================
 
-; Mimics the user-configurable script identity from ErgoptiPlus.ahk.
+; Mimics the user-configurable script identity from Ergoptia.ahk.
 global ScriptInformation := Map(
     "MagicKey", "★",
     "MagicKeyDefault", "★",
@@ -81,7 +81,7 @@ global ScriptInformation := Map(
     "LogLevel", "INFO",
 )
 
-; Mirrors the process identity initialized by ErgoptiPlus.ahk before the driver
+; Mirrors the process identity initialized by Ergoptia.ahk before the driver
 ; include graph starts. Production code must never read the nonexistent A_Pid.
 global DriverPid := DllCall("GetCurrentProcessId", "UInt")
 
@@ -118,10 +118,10 @@ global Features := Map(
         ),
         ; Letter pickers (phase 11) — accented base-layer keys, configurable
         ; target latin letter consumed by ErgoptiBaseMapping.
-        "e_grave",  Map("enabled", true, "letter", "z"),
-        "e_circ",   Map("enabled", true, "letter", "x"),
-        "e_acute",  Map("enabled", true, "letter", "c"),
-        "a_grave",  Map("enabled", true, "letter", "v"),
+        "e_grave",  Map("letter", ""),
+        "e_circ",   Map("letter", ""),
+        "e_acute",  Map("letter", ""),
+        "a_grave",  Map("letter", ""),
         "star",     Map("enabled", false, "letter", "s"),
         ; The number-row tap keys: an action id per key, "none" when unassigned.
         "tap_keys", Map(
@@ -130,7 +130,7 @@ global Features := Map(
             "number_row_right_2", "none",
         ),
     ),
-    ; hotstrings/hotstrings.ahk + modules/keymap/layout.ahk read these gates
+    ; hotstrings/hotstrings.ahk + layouts/engine/layout.ahk read these gates
     ; for hotstring registration and AltGr rolls. Each entry is a Map with
     ; at least an "enabled" key; the production loader pulls extra props
     ; (time_activation_seconds) from the manifest, but
@@ -273,7 +273,7 @@ global Features := Map(
 global TapHold := Map("keys", Map())
 
 ; Master category gating state. Production initialises this in
-; ErgoptiPlus.ahk and reloads it from the [category_enabled] TOML
+; Ergoptia.ahk and reloads it from the [category_enabled] TOML
 ; section; tests don't toggle masters but the global must exist so
 ; ``IsCategoryGated`` calls return true.
 global CategoryEnabled := Map(
@@ -297,7 +297,7 @@ global ConfigurationFile := A_ScriptDir . "\test_config.ini"
 global _PathsFile := A_Temp . "\ergopti_test_paths_" . A_ScriptHwnd . ".toml"
 global SpaceAroundSymbols := ""
 
-; ``_StaticDir`` is normally computed by ErgoptiPlus.ahk and read by
+; ``_StaticDir`` is normally computed by Ergoptia.ahk and read by
 ; core/i18n/engine/i18n.ahk to build the path to the locale JSON files. Without this stub,
 ; the very first t() call (e.g. from modules/gestures.ahk's top-level
 ; GESTURE_SLOT_LABELS builder) raised "global variable has not been assigned a
@@ -319,11 +319,11 @@ global _StaticDir := A_ScriptDir . "\..\..\.."
 global _SharedDir := _StaticDir . "\ergopti_plus\_shared"
 global _DriverDir := _StaticDir . "\ergopti_plus\windows"
 ; Mirrors the entry point's sub-root for extension packs. Any new pre-pump global
-; in ErgoptiPlus.ahk must be mirrored here or the first read from a unit test
+; in Ergoptia.ahk must be mirrored here or the first read from a unit test
 ; raises "global variable has not been assigned a value".
 global _ExtensionsDir := _StaticDir . "\ergopti_plus\extensions"
 
-; Hotstring engine globals normally maintained by modules/keymap/layout.ahk.
+; Hotstring engine globals normally maintained by layouts/engine/layout.ahk.
 ; The LastSentCharacters ring buffer is defined in infra/hotstring_engine.ahk;
 ; tests seed it via _LSCResetFrom([...]) instead of touching it directly.
 global LastSentCharacterKeyTime := Map()
@@ -338,10 +338,10 @@ global InDeadKeySequence := false
 global LayerEnabled := false
 global CapsWordEnabled := false
 global _HardwareCapsLockOn := false
-; Mirrors the ErgoptiPlus.ahk pre-pump block, which owns the seed for every global a
+; Mirrors the Ergoptia.ahk pre-pump block, which owns the seed for every global a
 ; parse-time #HotIf reads (see LayerEnabled/CapsWordEnabled/TapHold above). It lives
 ; there rather than in hotstring_engine.ahk because that file's include position sits
-; below the first message pump; the headless harness never loads ErgoptiPlus.ahk, so
+; below the first message pump; the headless harness never loads Ergoptia.ahk, so
 ; it must seed the same sentinel here.
 global _ALTGR_KANA_FIXUP := false
 
@@ -366,7 +366,7 @@ _TestRestoreAltGrFamily(Saved) {
 	_ALTGR_LAYOUT_PROBE := Saved.Probe
 }
 
-; ui/onboarding/core.ahk is not loaded by the harness; the AltGr criteria read
+; onboarding/ui/core.ahk is not loaded by the harness; the AltGr criteria read
 ; the wizard's pass-through switch through the same public check.
 global _OB_ALTGR_PASSTHROUGH := false
 IsOnboardingActive() {
@@ -437,7 +437,7 @@ DeadKey(Mapping) {
     _Stub_DeadKeyCalls.Push(Mapping)
 }
 
-; modules/keymap/layout.ahk reads the Ergopti layout tables at boot, and the
+; layouts/engine/layout.ahk reads the Ergopti layout tables at boot, and the
 ; runner does not include it: every test that builds a layer loads them through
 ; here, once per run, from the registry folder the driver ships.
 _TestEnsureErgoptiLayout() {
@@ -445,7 +445,7 @@ _TestEnsureErgoptiLayout() {
         ErgoptiLayout_Init(LayoutRegistry_BundledDir())
 }
 
-; UpdateCapsLockLED lives in modules/shortcuts/capsword.ahk (not included).
+; UpdateCapsLockLED lives in shortcuts/engine/capsword.ahk (not included).
 ; nav_layer_helpers.ahk calls it after toggling LayerEnabled.
 UpdateCapsLockLED() {
     global _Stub_SentText
@@ -453,7 +453,7 @@ UpdateCapsLockLED() {
 }
 
 ; Toggle helpers consulted by tap-hold and shortcut dispatchers.
-; Real implementations live in platform/remap.ahk (not included by tests).
+; Real implementations live in keyboard/adapters/remap.ahk (not included by tests).
 ToggleCapsLock() {
     global _Stub_SentText
     _Stub_SentText.Push({ kind: "toggle_capslock" })
@@ -549,7 +549,7 @@ UninstallHotstringHooks() {
 ; ── Active-app cache simulators — bypass WinGet* calls so the
 ; ── Notepad / Office branches of HotstringHandler can be exercised in tests.
 ;
-; These write to the REAL KLHook class (modules/keystats/keystats_hook.ahk is
+; These write to the REAL KLHook class (metrics/engine/capture/hook.ahk is
 ; included by the runner so the typing-row privacy test can drive its callbacks).
 ; The old `if !IsSet(KLHook) KLHook := {}` fallback is gone and must stay gone:
 ; assigning to the name makes AHK treat KLHook as a global variable, and the
@@ -654,7 +654,7 @@ InstallSendNoOps() {
 
 ; These functions are called by ai/engine/prediction/engine.ahk at
 ; runtime. In production they live in core/ui/ui/tooltip/tooltip_llm.ahk and
-; modules/keystats/keystats.ahk (which register hotkeys or OS hooks
+; metrics/engine/keystats.ahk (which register hotkeys or OS hooks
 ; and therefore cannot be #Included by the test runner). The stubs
 ; below record calls so individual tests can assert on them.
 
@@ -847,7 +847,7 @@ KL_LogLlmSuggested(app_name, count) {
     _Stub_LlmSuggestedCalls.Push({ app_name: app_name, count: count })
 }
 
-; The hotstring preview's own telemetry pair, from modules/keystats/keystats.ahk.
+; The hotstring preview's own telemetry pair, from metrics/engine/keystats.ahk.
 ; The prefix watcher calls both inside a ``try``, so before these existed the
 ; calls simply failed and no test could observe whether the sink was reached —
 ; which is exactly what a privacy guard on that sink has to assert.
@@ -867,7 +867,7 @@ KL_LogHotstringDismissed(trigger, replacement, h_type := "unknown", app_name := 
 }
 
 ; ── The persisted-row sink and the counters KL_LogHotstring drives ────────────
-; modules/keystats/keystats_hotstring_log.ahk is included by the runner (the
+; metrics/engine/journal/hotstring_log.ahk is included by the runner (the
 ; rest of keystats.ahk installs OS hooks at load and cannot be), so these four
 ; are what stands between it and the disk. Recording rather than no-op: the
 ; privacy contract is about the CONTENT of the row that reaches KL_AppendLog, so
@@ -974,7 +974,7 @@ class Keystats {
     static session_url    := ""
     static session_layout := ""
     static session_field_role := ""
-    ; Needed by KL_BuildInserts / KL_AllocEventId (modules/keystats/keystats_sql.ahk)
+    ; Needed by KL_BuildInserts / KL_AllocEventId (metrics/engine/journal/sql.ahk)
     ; when that pure builder module is exercised directly from unit tests.
     static _device_id_lit := "'test-device'"
     ; Raw (unquoted) id, used by KL_BuildInsertTyping to derive the at-rest
@@ -983,11 +983,13 @@ class Keystats {
     static next_event_id  := 1
 	static lifecycle_generation := 0
     static _pending_entries := []
+	static _ingest_drained_mark := ""
+	static _journal_handoff_tick := 0
 	static health_events_session := 0
 	static health_privacy_hits := 0
 	static _retry_snapshots := []
 	static _flush_in_progress := false
-    ; Ledger location + lifecycle flag, read by modules/keystats/
+    ; Ledger location + lifecycle flag, read by metrics/engine/
     ; keystats_text_migration.ahk. AHK v2 THROWS on an undeclared static, so a
     ; missing field here is a crash in the migration test rather than a skip.
     static initialized    := false
@@ -1005,7 +1007,7 @@ class Keystats {
     ; Production's journal bookmark: KLPF_CaptureForegroundProjection and
     ; KLPF_ForegroundProjectionCurrent read it once the resident store matches.
     static today_log_offset := 0
-    ; Read by KL_LogHotstring (modules/keystats/keystats_hotstring_log.ahk):
+    ; Read by KL_LogHotstring (metrics/engine/journal/hotstring_log.ahk):
     ; the app the row is attributed to, and the flush bookkeeping it updates.
     static session_app    := "test.exe"
     static last_flush_time := 0

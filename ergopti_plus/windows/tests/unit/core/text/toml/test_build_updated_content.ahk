@@ -345,7 +345,7 @@ _TBCS_Run(Mode) {
 		Created := (Creation is Integer) && Creation == 1
 		AssertTrue(Created)
 		SplitPath(A_LineFile, , &TestDirectory)
-		Harness := FSResolveDirectoryPath(TestDirectory . "\..\..\..\..\fixtures") . "\toml_stage_collision.ahk"
+		Harness := FSResolveDirectoryPath(TestDirectory . "\..\..\..\..\fixtures\settings") . "\toml_stage_collision.ahk"
 		AssertTrue(FSStrictExists(Harness), "the isolated native config writer owner must exist")
 		Q := Chr(34)
 		Command := Q . A_AhkPath . Q . " /ErrorStdOut " . Q . Harness . Q

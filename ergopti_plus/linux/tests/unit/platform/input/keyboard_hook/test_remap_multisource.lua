@@ -3,7 +3,7 @@
 --- Actual source-owned remapping over the controlled native-transport fixture.
 --- These checks do not claim kernel or physical-device qualification.
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.input_owner_fixture")
+local Fixture = require("tests.support.core.input_owner_fixture")
 local function both(s)
 	s.edge("a", 58, 1, 0); s.edge("b", 58, 1, 10)
 	helpers.assert_eq(s.rows, { { 29, 1 } })
@@ -759,7 +759,7 @@ helpers.describe("the keymap role of a held key", function()
 		Fixture.with_session({
 			before_hook = function()
 				-- RightCtrl (97) carries ISO_Level5_Shift, RightAlt (100) is Alt_R.
-				package.loaded["adapters.xkb_capture"].modifier_role = function(code)
+				package.loaded["layouts.adapters.xkb_capture"].modifier_role = function(code)
 					if code == 97 then return "altgr" end
 					if code == 100 then return "alt" end
 					return require("platform.input.evdev_codes").MODIFIER_OF[code]

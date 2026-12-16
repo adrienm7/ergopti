@@ -785,8 +785,13 @@ function M.on_char(ch, buffer, output_context)
 		return
 	end
 	-- Retain the first character's native target across debounce/manual requests.
-	-- Querying only once per buffer keeps native subprocesses off later keystrokes.
-	if _buffer_focus == nil then _buffer_focus = current_focus() end
+	-- The caller passes the target its admission of this very key proved: a
+	-- second native barrier here raced the application handling that key, and
+	-- its inconclusive answer left the whole word without a target.
+	if _buffer_focus == nil then
+		local admitted = type(output_context) == "table" and output_context.focus or nil
+		_buffer_focus = (type(admitted) == "string" and admitted ~= "") and admitted or current_focus()
+	end
 	-- Typing replaced the selection a tone step was about to rewrite.
 	M.drop_tone("typing")
 	-- The user went on typing: the screen answers would be dismissed at once.
@@ -1641,13 +1646,13 @@ function M.on_pause_change(paused)
 	local retired = not paused or stop_runtime_app()
 	_enable_generation = _enable_generation + 1
 	if _enable_admission then _enable_admission.cancel() end
-	if paused then M.stop_live("Ergopti+ paused", false)
+	if paused then M.stop_live("Ergoptia paused", false)
 	else require("ai.engine.local_servers.warmup").schedule("resume") end
 	return retired
 end
 
 --- The catalogue actions this engine answers, for the gesture executor's
---- daemon-injected handlers (modules/shortcuts/action_handlers.lua). The
+--- daemon-injected handlers (shortcuts/engine/action_handlers.lua). The
 --- presets follow the built-in profiles, so a new profile needs no code here.
 --- @return table { [action_id] = function(binding, parameter) }
 function M.action_handlers()
@@ -2856,7 +2861,7 @@ local function finish_agent(epoch, meta, config, tools, full_text, err)
 		show_notice(key, reason)
 	end
 	if _is_paused() then
-		Logger.info(LOG, "Agent answer dropped: Ergopti+ was paused while it ran.")
+		Logger.info(LOG, "Agent answer dropped: Ergoptia was paused while it ran.")
 		clear_offer()
 		return
 	end

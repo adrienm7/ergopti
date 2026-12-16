@@ -1,7 +1,7 @@
-# Ergopti+ — Domain Glossary
+# Ergoptia — Domain Glossary
 
 This glossary defines the key concepts, components, and terms used throughout
-the Ergopti+ codebase. Entries are grouped by domain and sorted alphabetically
+the Ergoptia codebase. Entries are grouped by domain and sorted alphabetically
 within each group. Cross-references appear as **→ Term**.
 
 ---
@@ -47,7 +47,7 @@ instantiated in `hotstrings/engine/expander/state.lua`. See also **→ Registry*
 
 **Eventtap**
 The Hammerspoon mechanism (wrapping macOS `CGEventTap`) through which
-Ergopti+ intercepts every keydown and keyup event system-wide. The eventtap
+Ergoptia intercepts every keydown and keyup event system-wide. The eventtap
 loop in `hotstrings/engine/expander/init.lua` is the entry point for all keymap and
 hotstring processing.
 
@@ -178,7 +178,7 @@ for coding symbols and writing patterns. Stored in
 
 **SFB (Same-Finger Bigram)**
 A bigram (two-character sequence) where both characters are typed with the same
-finger. Ergopti+ includes a dedicated hotstring category (`sfbs_reduction`) that
+finger. Ergoptia includes a dedicated hotstring category (`sfbs_reduction`) that
 replaces common SFBs with equivalent sequences typed with different fingers,
 reducing strain and increasing speed.
 
@@ -201,13 +201,13 @@ or committed generated code. Schema: `_shared/hotstrings/data/catalogue/schema.m
 **Chord**
 A modifier key combination (two or more modifiers pressed simultaneously) that
 can be mapped to a custom action via Karabiner-Elements. Chord slots are defined
-in `macos/platform/remap/data/mod_combos.json` and configured via
+in `macos/keyboard/data/mod_combos.json` and configured via
 `platform/remap/init.lua`. Distinct from **→ Tap-Hold**.
 
 **Combo**
 In the Karabiner bridge context, a two-modifier combination that exposes three
 slots: `tap`, `hold`, and `chord`. Each slot maps to an action from the shared
-action dictionary. See `macos/platform/remap/data/mod_combos.json`.
+action dictionary. See `macos/keyboard/data/mod_combos.json`.
 
 **Hold Action**
 The action emitted when a **→ Tap-Hold** key is held past the activation
@@ -215,9 +215,9 @@ threshold. Can be a modifier key (`hold_modifier`) or a layer switch
 (`hold_layer`). See `_shared/tap_hold/data/defaults.toml`.
 
 **Karabiner-Elements**
-The macOS kernel-extension tool used by Ergopti+ to implement **→ Tap-Hold**
+The macOS kernel-extension tool used by Ergoptia to implement **→ Tap-Hold**
 mappings, **→ Layers**, and **→ Chord** actions at the HID level, below the
-Hammerspoon eventtap. Ergopti+ generates the Karabiner JSON config dynamically
+Hammerspoon eventtap. Ergoptia generates the Karabiner JSON config dynamically
 via `platform/remap/generator.lua`.
 
 **Layer**
@@ -231,11 +231,11 @@ configuration folder, written in the vocabulary of
 `_shared/layouts/data/layer_actions.toml` against the physical-key registry
 `_shared/layouts/data/keycodes/physical_keys.json`. They are read by
 `_shared/layouts/engine/layers/layers.lua` (macOS, Linux) and
-`windows/platform/remap/layers_loader.ahk`. Windows and macOS build their
+`windows/keyboard/engine/layers/loader.ahk`. Windows and macOS build their
 navigation layer from the user's `layers.toml` (no file = no binding): Windows
-registers hotkeys (`windows/platform/remap/nav_layer_table.ahk`) and macOS
-deploys a Karabiner rule (`macos/platform/remap/nav_layer.lua`). Linux runs
-its navigation layer in `linux/platform/remap/tap_hold_engine.lua`; connecting
+registers hotkeys (`windows/keyboard/engine/layers/nav_layer_table.ahk`) and macOS
+deploys a Karabiner rule (`macos/keyboard/engine/layers/nav_layer.lua`). Linux runs
+its navigation layer in `linux/tap_hold/engine/engine.lua`; connecting
 the shared layer file to that native engine remains pending. Linux has no
 Kanata runtime or generated Kanata configuration. The preset reproduces the
 Windows layer key for key.
@@ -443,7 +443,7 @@ structure) that all driver implementations must pass. Adding a vector to the
 corpus automatically exercises every driver. See ADR-006.
 
 **Driver**
-A self-contained integration of Ergopti+ for a specific OS runtime:
+A self-contained integration of Ergoptia for a specific OS runtime:
 `hammerspoon` (macOS), `autohotkey` (Windows), `linux` (LuaJIT+libinput).
 Each driver implements the **→ Port** adapters it needs and consumes the
 shared domain modules. All live under `static/ergopti_plus/<driver>/`.
@@ -460,7 +460,7 @@ declares all user-configurable features with their default values. All
 driver-specific feature registries are generated from this file. See ADR-002.
 
 **Hexagonal Architecture (Ports and Adapters)**
-The structural pattern adopted by Ergopti+ to decouple domain logic from OS
+The structural pattern adopted by Ergoptia to decouple domain logic from OS
 APIs. Domain modules depend only on **→ Port** interfaces; driver adapters
 implement those interfaces. This makes domain logic unit-testable without any
 OS runtime and allows new drivers to be added by implementing the port
@@ -468,7 +468,7 @@ contracts. See ADR-001.
 
 **i18n (Internationalisation)**
 The system through which all user-facing strings are delivered in the user's
-active language. Ergopti+ supports 21 languages. All UI text must go through
+active language. Ergoptia supports 21 languages. All UI text must go through
 `lib.i18n.get("key")` — hardcoded strings in any language are a violation.
 See the repository-wide language contract in `AGENTS.md`, the `i18n` skill, and ADR-007.
 

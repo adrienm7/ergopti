@@ -252,7 +252,10 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; 58: the live scope commit
 	; (ConfigScopeCommitLive) returns a refused receipt and publishes nothing when
 	; ConfigCommitBuilt refuses; driven for real by test_key_combinations.ahk.
-	AssertEqual(54, Calls,
+	; 59: the AI-off variant's switch (AiOffVariant_CommitAndReload) returns
+	; false and neither clears the variant nor reloads when the commit refuses;
+	; driven for real by the startup smoke's ai-and-agent-off fixture.
+	AssertEqual(55, Calls,
 		"the production TOML writer/transaction-gateway inventory changed; audit every added or removed caller before updating the expected census")
 }
 Test("AHK-15-persistence: every TOML writer and transaction gateway consumes its boolean",
@@ -366,14 +369,16 @@ _CPC_LiveFeatureFailureCannotFallThrough() {
 	Assert(InStr(CallerBody, "LiveResult := _HS_TryLiveToggleV2(V2Path)") > 0
 		and InStr(CallerBody, "if LiveResult.handled") > 0
 		and InStr(CallerBody, "if !LiveResult.ok") > 0,
-		"ToggleFeatureV2 must distinguish a handled persistence failure from a reload-only path")
+		"ToggleFeatureV2 must distinguish a handled persistence failure from a non-live path")
 	FailurePos := InStr(HelperBody, "return {handled: true, ok: false}")
 	RebuildPos := InStr(HelperBody, "RebuildHotstringsLive()")
-	Assert(_CPC_CountOccurrences(HelperBody, "return {handled: false, ok: true}") >= 2,
-		"only non-live and reload-only classifications may fall through to the reload write")
+	; Since 2026-12-12 every hotstring section is live: only a path outside the
+	; hotstring sections falls through to the reload write.
+	AssertEqual(1, _CPC_CountOccurrences(HelperBody, "return {handled: false, ok: true}"),
+		"only a non-hotstring path may fall through to the reload write")
 	Assert(FailurePos > InStr(HelperBody, "WriteFeatureV2(")
 		and RebuildPos > FailurePos,
-		"a false live writer result must abort before rebuild and must not masquerade as reload-only")
+		"a false live writer result must abort before rebuild and must not masquerade as non-live")
 }
 Test("AHK-15-persistence: live writer false cannot fall through to a second write",
 	_CPC_LiveFeatureFailureCannotFallThrough)
@@ -381,11 +386,14 @@ Test("AHK-15-persistence: live writer false cannot fall through to a second writ
 _CPC_RelatedFeatureFieldsUseOneBatch() {
 	LetterBody := _StripFullLineComments(_DriverFuncBody("SetFeatureLetter"))
 	ToggleBody := _StripFullLineComments(_DriverFuncBody("ToggleFeatureV2"))
-	AssertEqual(1, _CPC_CountOccurrences(LetterBody, "WriteFeatureBatchV2("),
-		"enabling a letter feature and choosing its letter must share one feature batch")
-	Assert(InStr(LetterBody, '"prop", "letter"') > 0
-		and InStr(LetterBody, '"value", true') > 0,
-		"the shared letter batch must contain both related fields")
+	; A letter feature has no enabled switch any more (config v28): the pick is
+	; its letter alone, one field in one write, never a batch beside a switch.
+	AssertEqual(1, _CPC_CountOccurrences(LetterBody, "WriteFeatureV2("),
+		"choosing a feature letter must write its one field once")
+	AssertEqual(0, _CPC_CountOccurrences(LetterBody, "WriteFeatureBatchV2("),
+		"a letter pick has no related field left to batch with")
+	Assert(InStr(LetterBody, 'V2Path . ".letter"') > 0,
+		"the single write must target the letter field")
 	AssertEqual(1, _CPC_CountOccurrences(ToggleBody, "WriteFeatureBatchV2("),
 		"a reload-path feature toggle must write one feature batch")
 	; The two slots of a key combination, its tap and its hold, are emptied

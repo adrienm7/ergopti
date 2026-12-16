@@ -6,8 +6,8 @@
 --- Pure Lua — no GTK/WebKit2GTK required.
 --- ==============================================================================
 
-package.loaded["tests.support.ui.editors.ui_bridge_handlers_fixture"] = nil
-local Fixture = require("tests.support.ui.editors.ui_bridge_handlers_fixture")
+package.loaded["tests.support.core.ui.bridge_handlers_fixture"] = nil
+local Fixture = require("tests.support.core.ui.bridge_handlers_fixture")
 local helpers =
 	Fixture.helpers
 
@@ -27,7 +27,7 @@ end
 
 helpers.describe("ui.bridge_handlers", function()
   helpers.describe("onboarding_bridge", function()
-    local handler = helpers.load_module("ui.onboarding.bridge")
+    local handler = helpers.load_module("onboarding.ui.bridge")
 
 		helpers.it("(onboarding-config-fifo) refuses a chosen FIFO without blocking", function()
 			if package.config:sub(1, 1) == "\\" then return end
@@ -37,7 +37,7 @@ helpers.describe("ui.bridge_handlers", function()
 			assert(made == true or made == 0)
 			local source = "package.path=" .. string.format("%q", root .. "/?.lua;" .. root .. "/?/init.lua;"
 				.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;")
-				.. "..package.path; local b=require('ui.onboarding.bridge'); local r=b.on_message("
+				.. "..package.path; local b=require('onboarding.ui.bridge'); local r=b.on_message("
 				.. "{action='loadExistingConfig',request=1,config_dir=" .. string.format("%q", dir) .. "},"
 				.. "{config_paths={default_config_dir=function()return '/' end}}); assert(r.loaded==false)"
 			local status = os.execute("timeout 3 " .. quote(assert(require("luv").exepath())) .. " -e " .. quote(source))
@@ -447,7 +447,7 @@ helpers.describe("ui.bridge_handlers", function()
 
 		helpers.it("(onboarding-metrics-path) restores a warm preference path owner after a resolver failure", function()
 			local paths = require("settings.engine.paths")
-			local preferences = require("infra.metrics_preferences")
+			local preferences = require("metrics.engine.preferences")
 			local failure, visited = {}, 0
 			local ok, detail = pcall(with_real_config_paths, function(fresh)
 				helpers.assert_true(not rawequal(fresh, paths), "exercise a genuine fresh resolver")
@@ -459,16 +459,16 @@ helpers.describe("ui.bridge_handlers", function()
 			helpers.assert_true(rawequal(detail, failure), "preserve the resolver's original failure")
 			helpers.assert_eq(visited, 1)
 			helpers.assert_true(rawequal(require("settings.engine.paths"), paths), "a failed resolver cannot replace the warm preference path owner")
-			helpers.assert_true(rawequal(require("infra.metrics_preferences"), preferences))
+			helpers.assert_true(rawequal(require("metrics.engine.preferences"), preferences))
 		end)
 
 		helpers.it("(onboarding-window-title) the product name appears once in the window title", function()
 			local manager = helpers.load_module("core.ui.ui.webview_manager")
 			local title = manager.window_title("Setup")
-			helpers.assert_eq(title, "ErgoptiPlus — Setup")
-			local _, count = title:gsub("ErgoptiPlus", "")
+			helpers.assert_eq(title, "Ergoptia — Setup")
+			local _, count = title:gsub("Ergoptia", "")
 			helpers.assert_eq(count, 1)
-			helpers.assert_eq(manager.window_title(""), "ErgoptiPlus")
+			helpers.assert_eq(manager.window_title(""), "Ergoptia")
 			helpers.assert_eq(manager.set_title("onboarding", "Setup"), false,
 				"retitling a window that is not open must report failure")
 		end)
@@ -571,7 +571,7 @@ helpers.describe("ui.bridge_handlers", function()
 			local state, _, captured = onboarding_state()
 			local target = scratch_dir()
 			helpers.assert_true(os.execute("mkdir -p '" .. target .. "'"))
-			local Writer = helpers.load_module("platform.remap.tap_hold_writer")
+			local Writer = helpers.load_module("tap_hold.engine.writer")
 			local imports = {}
 			state.tap_hold_writer = setmetatable({
 				import_recommended = function(path, keys, preset)
@@ -585,7 +585,7 @@ helpers.describe("ui.bridge_handlers", function()
 				{ path = "tap_holds.keys.left_alt", value = false },
 				{ path = "tap_holds.keys.tab", value = true },
 			} })
-			local loaded = require("platform.remap.tap_hold_loader").load(
+			local loaded = require("tap_hold.engine.loader").load(
 				require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"), target .. "/tap_hold.toml",
 				target .. "/config.toml")
 			os.remove(target .. "/tap_hold.toml")
@@ -631,7 +631,7 @@ helpers.describe("ui.bridge_handlers", function()
 			local target = scratch_dir()
 			local result = import_left_alt(state, target)
 			local text = read_text(target .. "/layers.toml")
-			local ok, layer = pcall(require("platform.remap.nav_layer").load,
+			local ok, layer = pcall(require("keyboard.engine.layers.nav_layer").load,
 				{ shared_root = require("core.fs.engine.paths").shared_root(), config_dir = target })
 			remove_folder(target)
 			helpers.assert_eq(result, { done = true, restarted = true })

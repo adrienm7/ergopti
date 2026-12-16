@@ -13,7 +13,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Data-only steps. A step is a list of ops from a closed set (rename,
 ---    rename_prefix, move_section, merge_into, map_value, wrap_value, encode_value,
----    delete, set_if_absent, import_companion). The engine
+---    delete, delete_when, set_if_absent, import_companion). The engine
 ---    holds the only op semantics on this side; the corpus under
 ---    _shared/tests/corpus/config_migrations pins them to the Windows
 ---    interpreter and to the JS reference, and the registry defects under
@@ -78,6 +78,7 @@ local function writer_live(origin)
 		and rawequal(rawget(published, "preparation_admission"), preparation)
 end
 local LeafRows   = require("core.text.engine.toml_codec.leaf_rows")
+local Respell    = require("settings.engine.migration.respell")
 local Records
 local function records()
 	if Records == nil then Records = require("settings.engine.migration.unused_keys") end
@@ -93,7 +94,7 @@ local canonical_decode = assert(rawget(TomlCodec, "decode_with_shapes"))
 
 --- Whether a native file adapter sits where this module expects its driver.
 ---
---- A checkout keeps the driver beside the shared tree (<root>/linux/adapters,
+--- A checkout keeps the driver beside the shared tree (<root>/linux/shortcuts/adapters,
 --- <root>/_shared); every package (.deb, .rpm, AppImage, Flatpak) ships the
 --- shared tree inside the driver root (<root>/adapters, <root>/_shared).
 --- Accepting only the first refused the native configuration ports in every
@@ -171,6 +172,7 @@ local OPS = {
 	wrap_value    = { required = { "section", "key", "to_key" }, optional = {} },
 	encode_value  = { required = { "section", "key", "to_section", "to_key", "encoding" }, optional = {} },
 	delete        = { required = { "section" }, optional = { "key" } },
+	delete_when   = { required = { "section", "key", "when_key", "when_value" }, optional = {} },
 	set_if_absent = { required = { "section", "key", "value" }, optional = {} },
 	import_companion = { required = { "file", "section", "to_section" }, optional = { "key" } },
 }
@@ -517,6 +519,12 @@ local function validate_op(op)
 					return false, "each map entry is { from, to } with scalar values"
 				end
 			end
+		end
+	end
+	if op.op == "delete_when" then
+		if not is_scalar(op.when_value) then return false, "delete_when compares a scalar when_value" end
+		if not is_bare_key(op.when_key) or op.when_key == op.key then
+			return false, "delete_when needs a bare when_key other than its key"
 		end
 	end
 	if op.op == "set_if_absent" and not is_scalar(op.value) then
@@ -1039,6 +1047,17 @@ function APPLY.delete(sections, op)
 	end
 end
 
+--- Deletes a key while its section's witness holds one value: a retired switch
+--- decides whether the value beside it survives.
+function APPLY.delete_when(sections, op)
+	local entries = sections[op.section]
+	local witness = entries and entries[op.when_key]
+	if entries == nil or entries[op.key] == nil or witness == nil then return end
+	if not is_scalar(witness.value) or not same_value(op.when_value, witness.value) then return end
+	entries[op.key] = nil
+	drop_if_empty(sections, op.section)
+end
+
 function APPLY.set_if_absent(sections, op)
 	if sections[op.section] == nil then sections[op.section] = {} end
 	if sections[op.section][op.key] == nil then sections[op.section][op.key] = { value = op.value } end
@@ -1315,6 +1334,16 @@ function M.plan(source, registry, driver, context)
 	if not before then return { outcome = "failed", detail = scan } end
 	local outcome, version = M.classify(before, registry)
 	if outcome ~= "migrate" then return { outcome = outcome, version = version } end
+	-- A hand-edited spelling of an addressed table (dotted keys, an inline
+	-- table, quoted segments) is invisible to the flat model: without this the
+	-- file was stamped current with the values the steps move still in place.
+	local respelled, respell_err = Respell.respell(source, Respell.addressed(registry, driver, version))
+	if not respelled then return { outcome = "failed", version = version, detail = respell_err } end
+	if respelled ~= source then
+		source = respelled
+		before, scan = M.model_from_source(source)
+		if not before then return { outcome = "failed", version = version, detail = scan } end
+	end
 	local applied, after = pcall(function()
 		for _, step in ipairs(registry.steps) do
 			if step.from >= version and step.drivers[driver] then

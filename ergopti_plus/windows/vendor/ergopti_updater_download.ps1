@@ -4,7 +4,7 @@
 # Defines only a native clock and functions; no input, request or file operation
 # happens on load. It never publishes raw exceptions.
 if (-not ('ErgoptiUpdaterMonotonicClock' -as [type])) {
-    # Built at build time from windows/native/script_assemblies (never compiled here).
+    # Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
     [void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_updater_clock.dll'))
 }
 

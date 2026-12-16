@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Runtime Capture Port (Hammerspoon)
 --- DESCRIPTION:
---- The production capture owner behind platform/remap/runtime_owner.lua: it
+--- The production capture owner behind keyboard/adapters/runtime/owner.lua: it
 --- prepares the managed physical history session over the installed-source task
 --- port, starts it from the pinned capture declaration, reports its first
 --- admitted stream and its loss, and stops it with exact settlement. The
@@ -78,9 +78,9 @@ end
 --- @return table port { start, stop, status, on_lost, closed }.
 function M.new(dependencies)
 	dependencies = dependencies or {}
-	local Source = require("adapters.installed_physical_source")
+	local Source = require("layouts.adapters.installed_physical_source")
 	local source = dependencies.source or Source.new()
-	local history = dependencies.history or require("modules.keystats.physical_history_session")
+	local history = dependencies.history or require("metrics.engine.capture.physical_history_session")
 	local timer = dependencies.timer or require("core.events.timer_scheduler")
 	local manager, lost_observer, lost_reported, finalized = nil, nil, false, false
 	local stop_target, acquiring
@@ -194,6 +194,7 @@ function M.new(dependencies)
 	--- Prepares and starts the managed session from the pinned declaration.
 	--- @param pin table { requirement, batch_limit, frame_limit, history_capacity }.
 	--- @return boolean accepted
+	--- @return string|nil refusal The owner's reason capture_identity_refused when the native identity proof refused.
 	function port.start(pin)
 		local valid, why = validate_pin(pin)
 		if not valid then
@@ -220,9 +221,17 @@ function M.new(dependencies)
 		end
 		-- Nothing was prepared yet: a new attempt may report its own loss.
 		lost_reported = false
-		local held, why, transient = source.acquire()
+		local held, why, transient, code = source.acquire()
 		if held == true then return open_session(pin, launcher) end
 		if transient ~= true then
+			-- `identity`, a key of Source.ACQUIRE_REASONS: the native identity proof refused.
+			if code == "identity" then
+				-- A state the user can fix: the owner offers the runtime's reinstall.
+				Logger.warn(LOG, "Physical capture not started: %s; the remapping engine is offered for reinstallation.",
+					tostring(why))
+				-- Named in the owner's own words: one of its USER_BLOCKS reasons.
+				return false, "capture_identity_refused"
+			end
 			Logger.error(LOG, "Physical capture not started: %s.", tostring(why))
 			return false
 		end

@@ -1,7 +1,7 @@
 --- _shared/metrics/engine/aggregator/helpers.lua
 ---
 --- Pure, driver-agnostic aggregator walk functions extracted from the macOS
---- aggregator (modules/keystats/aggregator/core.lua). Every function that
+--- aggregator (metrics/engine/aggregator/core.lua). Every function that
 --- previously mutated shared state via the S singleton now takes the mutable
 --- tables as explicit parameters. This module has ZERO driver dependencies.
 ---

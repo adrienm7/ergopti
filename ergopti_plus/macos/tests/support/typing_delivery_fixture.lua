@@ -7,9 +7,9 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local load_dashboard = require("tests.support.metrics_typing_fixture")
-local Scope = require("tests.support.metrics_typing_scope")
-local EmptyStore = require("tests.support.ui.metrics.typing.empty_store")
+local load_dashboard = require("tests.support.metrics.typing_fixture")
+local Scope = require("tests.support.metrics.typing_scope")
+local EmptyStore = require("tests.support.metrics.ui.empty_store")
 
 return function(callback)
 	return Scope.run(function()
@@ -47,7 +47,7 @@ return function(callback)
 		-- The dashboard reset also retires Ergopti Studio's saved « My typing »
 		-- read of the same store; record each retirement instead of touching disk.
 		context.studio_retired, context.studio_retire_result = {}, true
-		package.loaded["modules.keystats.studio_snapshot"] = {
+		package.loaded["metrics.engine.studio_snapshot"] = {
 			retire = function(store_path)
 				context.studio_retired[#context.studio_retired + 1] = store_path or false
 				return context.studio_retire_result

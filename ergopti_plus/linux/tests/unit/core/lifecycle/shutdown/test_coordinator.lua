@@ -715,7 +715,7 @@ helpers.describe("shutdown coordinator: explicit native acknowledgment", functio
 			},
 			package = { loaded = { ["ai.engine.local_servers.local_servers"] = {
 				shutdown = native_stop("discovery"),
-			}, ["modules.keymap.layout_registry"] = { shutdown = native_stop("layouts") } } }, require = function() return { cleanup = function() end, flush = function() end } end,
+			}, ["layouts.engine.registry.registry"] = { shutdown = native_stop("layouts") } } }, require = function() return { cleanup = function() end, flush = function() end } end,
 			TimerScheduler = { cancelAll = function() return true end }, Logger = { warn = function() end },
 			keyboard_hook = { isRunning = function() return false end, stop = function() end, emergency_stop = function() end },
 			event_loop = { stop = function() state.loops = state.loops + 1 end },
@@ -958,7 +958,7 @@ helpers.describe("shutdown coordinator: signal output ownership", function()
 		})
 		local env = setmetatable({ shutdown = coordinator, privacy_owners = {}, require = function(name)
 			-- A TERM tells a waiting update watcher before the shutdown starts.
-			if name == "infra.updater_boot_ready" then
+			if name == "updater.engine.boot_ready" then
 				return { report_quit = function(reason)
 					state.quit_reports = (state.quit_reports or 0) + 1
 					helpers.assert_true(not coordinator.is_requested(), "the report precedes the shutdown")
@@ -1437,7 +1437,7 @@ helpers.describe("native signal regression child", function()
 		local uv = require("luv")
 		local executable = assert(uv.exepath(), "native interpreter identity must be available")
 		local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end
-		local result = os.execute(quote(executable) .. " " .. quote(helpers.driver_root() .. "/tests/fixtures/native_signal_shutdown.lua"))
+		local result = os.execute(quote(executable) .. " " .. quote(helpers.driver_root() .. "/tests/fixtures/core/native_signal_shutdown.lua"))
 		helpers.assert_true(result == true or result == 0, "native signal ownership child must pass")
 	end)
 end)
@@ -1461,7 +1461,7 @@ helpers.describe("actual Main layout helper retirement", function()
 			dyn_hotstrings = false, updater = false, file_watchers = false, process_lifecycle = false,
 			webview_manager = false, tooltip_preview = false, gestures = false, input_capture_gate = false,
 			prediction_engine = false,
-			package = { loaded = { ["modules.keymap.layout_registry"] = loaded and layout or nil } },
+			package = { loaded = { ["layouts.engine.registry.registry"] = loaded and layout or nil } },
 			require = function(name)
 				assert(name == "ai.engine.agent.connectors" or name == "ai.engine.agent.learning",
 					"cold shutdown must not import " .. tostring(name))
@@ -1518,9 +1518,9 @@ helpers.describe("actual Main layout helper retirement", function()
 			helpers.assert_true(coordinator.is_pending())
 			local foreign_calls = 0
 			local function foreign_stop() foreign_calls = foreign_calls + 1; return true end
-			if replacement == "module" then env.package.loaded["modules.keymap.layout_registry"] = { shutdown = foreign_stop }
+			if replacement == "module" then env.package.loaded["layouts.engine.registry.registry"] = { shutdown = foreign_stop }
 			elseif replacement == "method" then layout.shutdown = foreign_stop
-			else env.package.loaded["modules.keymap.layout_registry"] = nil end
+			else env.package.loaded["layouts.engine.registry.registry"] = nil end
 			helpers.assert_eq(coordinator.poll(), false, "foreign public exports cannot acknowledge the captured helper")
 			helpers.assert_eq(state.calls, 2)
 			helpers.assert_eq(foreign_calls, 0)
@@ -1637,12 +1637,12 @@ helpers.describe("actual Main retains WebView shutdown acknowledgments", functio
 		local function record(event) state.events[#state.events + 1] = event end
 		local noop = function() end
 		local modules = {}
-		for _, name in ipairs({ "infra.version", "hotstrings.engine.engine", "hotstrings.engine.catalogue.config",
-			"hotstrings.engine.injector", "adapters.keyboard_layout", "hotstrings.engine.magic_key",
-			"modules.shortcuts.star_key_source", "hotstrings.engine.repeat_key", "modules.shortcuts.keyboard_shortcuts",
+		for _, name in ipairs({ "updater.engine.version", "hotstrings.engine.engine", "hotstrings.engine.catalogue.config",
+			"hotstrings.engine.injector", "layouts.adapters.keyboard_layout", "hotstrings.engine.magic_key",
+			"shortcuts.engine.star_key_source", "hotstrings.engine.repeat_key", "shortcuts.engine.keyboard_shortcuts",
 			"hotstrings.engine.device_finder", "platform.input.event", "core.logger.engine.monotonic", "menu.engine.manifest_reader",
-			"settings.engine.scope.script_settings", "core.timing.engine.timings", "modules.shortcuts.script_actions", "diagnostics.engine.reports.crash_reporter",
-			"modules.keystats.focus_guard", "platform.input.capture_gate", "core.logger.engine.boot_profiler", "diagnostics.engine.reports.snapshot" }) do
+			"settings.engine.scope.script_settings", "core.timing.engine.timings", "shortcuts.engine.script_actions", "diagnostics.engine.reports.crash_reporter",
+			"metrics.engine.focus_guard", "platform.input.capture_gate", "core.logger.engine.boot_profiler", "diagnostics.engine.reports.snapshot" }) do
 			modules[name] = {}
 		end
 		modules["core.lifecycle.engine.shutdown.session_lock"] = { protect = function() return true end }
@@ -1666,7 +1666,7 @@ helpers.describe("actual Main retains WebView shutdown acknowledgments", functio
 		modules["settings.engine.migration.legacy_folder_migration"] = require("tests.support.legacy_folder_migration_stub")
 		modules["core.logger.engine.shim"] = { info = noop, error = noop, warn = noop, debug = noop, success = noop }
 		modules["core.logger.engine.sink"] = { install = function() return true end }
-		modules["modules.keystats.keystats"] = { stop = function() return true end }
+		modules["metrics.engine.keystats"] = { stop = function() return true end }
 		modules["ai.engine.agent.learning"] = { flush = noop }
 		modules["core.events.timer_scheduler"] = scheduler or { cancelAll = function() state.timers = state.timers + 1; return true end }
 		modules["platform.input.keyboard_hook"] = {

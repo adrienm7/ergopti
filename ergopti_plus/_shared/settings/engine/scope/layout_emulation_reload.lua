@@ -21,7 +21,7 @@ local M = {}
 --- @param log string The caller's log tag.
 function M.reload(emulation, logger, log)
 	local called, reloaded = pcall(function()
-		return (emulation or require("modules.keymap.layout_emulation")).reload_if_started()
+		return (emulation or require("layouts.engine.registry.emulation")).reload_if_started()
 	end)
 	if not called then
 		logger.error(log, "The layout emulation reload raised after the layout scope: %s.", tostring(reloaded))

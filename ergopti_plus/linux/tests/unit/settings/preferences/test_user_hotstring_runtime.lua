@@ -8,10 +8,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ClipboardTargets = require("tests.support.adapters.synthetic_input.clipboard_targets")
+local ClipboardTargets = require("tests.support.platform.input.synthetic_input.clipboard_targets")
 local Atspi = require("platform.focus.atspi_focus")
 local Detector = require("platform.focus.secure_field_detector")
-local FocusGuard = require("modules.keystats.focus_guard")
+local FocusGuard = require("metrics.engine.focus_guard")
 local CaptureGate = require("platform.input.capture_gate")
 local Engine = require("hotstrings.engine.engine")
 local Runtime = require("hotstrings.engine.user_hotstring_runtime")
@@ -24,7 +24,7 @@ local NativeConfigPaths = require("settings.engine.paths")
 -- Canonical source discovery also loads the installed-layout registry and its
 -- updater/storage readers. They capture paths at require time, so fixture paths
 -- and every such module owner must be scoped together, including false/nil caches.
-local DISCOVERY_OWNERS = { "core.fs.adapters.storage", "modules.updater.manager", "modules.keymap.layout_registry", "core.i18n.engine.i18n" }
+local DISCOVERY_OWNERS = { "core.fs.adapters.storage", "updater.engine.manager", "layouts.engine.registry.registry", "core.i18n.engine.i18n" }
 
 local function drain()
 	for _ = 1, 16 do
@@ -139,7 +139,7 @@ local function with_runtime(body)
 	if not ok then error(problem, 0) end
 end
 
-local with_native_injector = require("tests.support.infra.preferences.user_hotstring_native_fixture").with
+local with_native_injector = require("tests.support.settings.user_hotstring_native_fixture").with
 
 --- Runs actual global and dynamic scope owners around the native callback fixture.
 local function with_configuration_scope(f, body)
@@ -253,8 +253,8 @@ helpers.describe("programmable native Linux runtime", function()
 				local storage = require("core.fs.adapters.storage")
 				helpers.assert_eq(type(storage), "table", "real discovery must never poison the LuaJIT require cache")
 				helpers.assert_eq(type(storage.get), "function")
-				helpers.assert_eq(type(require("modules.updater.manager").installed_channel), "function")
-				helpers.assert_eq(type(require("modules.keymap.layout_registry").settings), "function")
+				helpers.assert_eq(type(require("updater.engine.manager").installed_channel), "function")
+				helpers.assert_eq(type(require("layouts.engine.registry.registry").settings), "function")
 				helpers.assert_eq(require("core.fs.adapters.storage"), storage, "repeated require retains the actual admitted reader")
 			end)
 		end)

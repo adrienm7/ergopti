@@ -27,36 +27,11 @@
 
 
 
-; ==================================
-; ==================================
-; ======= 1/ Path Resolution =======
-; ==================================
-; ==================================
-
-/**
- * Returns the absolute path to a file inside _shared/ai/data/.
- * Walks up from the current script location to find the _shared sibling.
- * @param {string} filename - Filename within _shared/ai/data/ (e.g. "models.json").
- * @returns {string} Absolute path, or "" if not found.
- */
-LLM_GetSharedPath(filename) {
-	global _SharedDir
-	; so a single canonical path is enough; the legacy multi-candidate fallback
-	; was only useful when the script could be invoked from arbitrary cwds.
-	canonical := _SharedDir . "\ai\data\" . filename
-	if FileExist(canonical)
-		return canonical
-	return ""
-}
-
-
-
-
-; ====================================
-; ====================================
-; ======= 2/ Catalogue Caches ========
-; ====================================
-; ====================================
+; ===================================
+; ===================================
+; ======= 1/ Catalogue Caches =======
+; ===================================
+; ===================================
 
 ; Hierarchical preset list — parsed once, kept as the authoritative source.
 ; Layout mirrors models.json verbatim:
@@ -76,7 +51,7 @@ global _LLM_BackendBrandsCache := unset
 
 ; =======================================
 ; =======================================
-; ======= 3/ Public Catalogue API =======
+; ======= 2/ Public Catalogue API =======
 ; =======================================
 ; =======================================
 
@@ -272,11 +247,12 @@ LLM_GetModelRam(display_name) {
 
 
 
-; ====================================
-; ====================================
-; ======= 4/ Internal Loading ========
-; ====================================
-; ====================================
+
+; ===================================
+; ===================================
+; ======= 3/ Internal Loading =======
+; ===================================
+; ===================================
 
 /**
  * Reads models.json and returns the parsed Array, preserving order. Returns
@@ -568,7 +544,7 @@ _LLM_IsNumber(v) {
 
 ; ====================================
 ; ====================================
-; ======= 5/ Install Detection =======
+; ======= 4/ Install Detection =======
 ; ====================================
 ; ====================================
 
