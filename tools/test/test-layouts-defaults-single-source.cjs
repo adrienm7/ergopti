@@ -514,10 +514,13 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 		assemble && /^\tbundle_layout_registry "\$static_root"$/m.test(assemble[0]),
 		'assemble_app() must call bundle_layout_registry "$static_root"'
 	);
-	assert.ok(registry.folder.startsWith('static/'), 'the registry folder must live under static/');
 	const run = (withIndex) => {
 		const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-registry-pack-'));
 		const source = path.join(fixture, 'repo', ...registry.folder.split('/'));
+		// The build reads the registry's manifest path from the generated paths.env.
+		const pathsEnv = path.join('tools', 'lib', '_generated', 'paths.env');
+		fs.mkdirSync(path.join(fixture, 'repo', path.dirname(pathsEnv)), { recursive: true });
+		fs.copyFileSync(path.join(ROOT, pathsEnv), path.join(fixture, 'repo', pathsEnv));
 		fs.mkdirSync(path.join(source, 'ergol'), { recursive: true });
 		fs.writeFileSync(path.join(source, 'ergol', 'ergol.keylayout'), 'layout');
 		if (withIndex) fs.writeFileSync(path.join(source, registry.index_file), '{}');
@@ -534,7 +537,8 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 			encoding: 'utf8',
 			env: { ...process.env, REPO_ROOT: bashPath(path.join(fixture, 'repo')) }
 		});
-		const packaged = path.join(staticRoot, ...registry.folder.slice('static/'.length).split('/'));
+		// Contents/Resources, the static root's parent, mirrors the repository root.
+		const packaged = path.join(staticRoot, '..', ...registry.folder.split('/'));
 		const outcome = {
 			status: result.status,
 			index: fs.existsSync(path.join(packaged, registry.index_file)),
@@ -547,7 +551,7 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 	assert.deepStrictEqual(
 		shipped,
 		{ status: 0, index: true, layout: true },
-		'the registry must land at <static root>/<folder below static/>'
+		'the registry must land at <static root>/../<folder>'
 	);
 	assert.notStrictEqual(run(false).status, 0, 'a build without the registry index must fail');
 });
