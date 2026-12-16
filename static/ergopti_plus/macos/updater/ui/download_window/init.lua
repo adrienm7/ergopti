@@ -153,6 +153,13 @@ local PRESETS = {
 		default_subtitle = i18n.get("karabiner.downloading"),
 		accent           = NativeTheme.download_accent.mlx_install,
 	},
+	-- Ergopti's own remap engine, step by step (keyboard/ui/runtime_install_progress.lua).
+	remap_runtime_install = {
+		mode             = "bootstrap",
+		default_title    = i18n.get("karabiner.install_progress.window_title"),
+		default_subtitle = i18n.get("karabiner.install_progress.subtitle"),
+		accent           = NativeTheme.download_accent.mlx_install,
+	},
 }
 
 -- Auto-dismiss delay applied after set_error before the window fades. Keeps

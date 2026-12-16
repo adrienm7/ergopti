@@ -326,9 +326,13 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	local _unknown_icon_reported = false
 	-- Logo files already reported missing or unreadable, each logged once.
 	local _missing_logos_reported = {}
+	-- A long operation's lasting status (the remap engine install), kept here so
+	-- every later redraw, a pause or a menu rebuild, still shows it.
+	local _status_text, _status_tooltip = nil, nil
 
 
 	local function update_icon(custom_text)
+		custom_text = custom_text or _status_text
 		local shortcuts = core_mods.shortcuts_mod
 		local paused    = shortcuts and type(shortcuts.is_paused) == "function" and shortcuts.is_paused() or false
 
@@ -362,7 +366,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 		-- The tooltip names the item for VoiceOver, paused or not, and says
 		-- when the logo file is missing.
-		local tooltip = i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
+		local tooltip = _status_tooltip or i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
 		local icon_key = tostring(variant) .. "|" .. tostring(paused) .. "|" .. tostring(tooltip)
 		if custom_text == nil and icon_key == _last_icon_key then return end
 		_last_icon_key = (custom_text == nil) and icon_key or nil
@@ -666,6 +670,15 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- Expose a refresh hook so submenus can re-render the menubar icon after
 	-- changing a persisted preference (e.g. the menubar icon variant)
 	M.refresh_icon = function() pcall(update_icon) end
+
+	-- Shows a long operation's status next to the logo and in its tooltip until
+	-- cleared with nil (keyboard/ui/runtime_install_progress.lua).
+	M.set_status_text = function(text, tooltip)
+		_status_text = type(text) == "string" and text ~= "" and text or nil
+		_status_tooltip = _status_text and type(tooltip) == "string" and tooltip or nil
+		Logger.debug(LOG, "Menu-bar status text set to %s.", tostring(_status_text))
+		pcall(update_icon)
+	end
 
 	-- Quitting applies the pause layout (one input-source setting for pause and
 	-- quit). The root teardown awaits it through ui.menu.quit_layout.

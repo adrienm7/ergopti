@@ -24,6 +24,10 @@
 --- 6. Actionable Failures: an install left half-way, or stopped because
 ---    another one is running, says what to do next; the detail stays in
 ---    parentheses for the diagnostics (field report 2026-11-24).
+--- 7. Retry And Log: a failure dialog offers « Retry », which runs the same
+---    operation again without asking twice, and names the log file; the steps
+---    themselves show in the progress window of
+---    keyboard/ui/runtime_install_progress.lua (field report 2026-12-16).
 --- ==============================================================================
 
 local M = {}
@@ -76,27 +80,55 @@ local function validate(remap, offer)
 	end
 end
 
---- Shows the outcome on the timer scheduler, then reloads after a success.
+--- Shows the outcome on the timer scheduler, then reloads after a success or
+--- runs the operation again when the user asks to retry a failure.
 --- @param offer table OFFERS entry.
 --- @param ok boolean True when the operation finished.
 --- @param reason string|nil Stable refusal reason.
 --- @param detail string|nil What the refusal names.
 --- @param reload function fn() reloading the driver.
+--- @param retry function fn() running the operation again.
 --- @return boolean scheduled
-local function report(offer, ok, reason, detail, reload)
+local function report(offer, ok, reason, detail, reload, retry)
 	if not ok and reason == REASON.CANCELLED then return false end
 	local failed = offer.texts[FAILED_TEXT_BY_REASON[reason]] or offer.texts.failed
-	local message = ok and i18n.get(offer.texts.done) or i18n.format(failed, tostring(detail or reason))
+	local message = ok and i18n.get(offer.texts.done) or (i18n.format(failed, tostring(detail or reason))
+		.. "\n\n" .. i18n.format("karabiner.install_progress.log_hint", tostring(Logger.today_log_path())))
 	local committed = require("core.timing.engine.deferred_work").after(0, function()
-		require("core.ui.engine.dialog_util").block_alert(i18n.get(offer.texts.title), message,
-			i18n.get("common.ok"))
-		if ok then reload() end
+		local dialog_util = require("core.ui.engine.dialog_util")
+		if ok then
+			dialog_util.block_alert(i18n.get(offer.texts.title), message, i18n.get("common.ok"))
+			return reload()
+		end
+		local retry_label = i18n.get("karabiner.install_progress.retry")
+		local clicked = dialog_util.block_alert(i18n.get(offer.texts.title), message, retry_label,
+			i18n.get("common.later"), "warning")
+		if clicked ~= retry_label then return end
+		Logger.info(LOG, "Owned runtime %s retried by the user after %s.", offer.name, tostring(reason))
+		retry()
 	end, "owned_runtime_install.report")
 	if committed ~= true then
 		Logger.error(LOG, "The owned runtime %s result could not be shown to the user.", offer.name)
 		if ok then reload() end
 	end
 	return committed == true
+end
+
+--- Runs the offer's operation and reports its outcome.
+--- @param offer table OFFERS entry.
+--- @param remap table Remap facade.
+--- @param reload function fn() reloading the driver.
+--- @return boolean started
+local function run_offer(offer, remap, reload)
+	local function retry() run_offer(offer, remap, reload) end
+	local started = remap[offer.operation](function(ok, reason, detail)
+		report(offer, ok == true, reason, detail, reload, retry)
+	end)
+	if started ~= true then
+		report(offer, false, REASON.NOT_OFFERED, nil, reload, retry)
+		return false
+	end
+	return true
 end
 
 --- Asks, then runs the offer on confirmation.
@@ -115,14 +147,7 @@ local function open_offer(offer, remap, reload)
 		return false
 	end
 	Logger.info(LOG, "Owned runtime %s confirmed by the user.", offer.name)
-	local started = remap[offer.operation](function(ok, reason, detail)
-		report(offer, ok == true, reason, detail, reload)
-	end)
-	if started ~= true then
-		report(offer, false, REASON.NOT_OFFERED, nil, reload)
-		return false
-	end
-	return true
+	return run_offer(offer, remap, reload)
 end
 
 

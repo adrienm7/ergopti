@@ -38,6 +38,10 @@
 ---    2026-11-24). A journal a live helper still holds stops it at the
 ---    `install_busy` step, reported under the reason of the same name, so the
 ---    user is told another install is running.
+--- 10. Visible Steps: the optional `progress` port hears each step (driver
+---    download, administrator install, activation) and the outcome, so the
+---    user watches the install instead of waiting on a silent background run
+---    (keyboard/engine/runtime/install_progress.lua, field report 2026-12-16).
 --- ==============================================================================
 
 local M = {}
@@ -250,14 +254,17 @@ end
 ---   exec(executable, args, timeout, fn(code|nil, stdout, stderr), environment) runs one command;
 ---   exists(path) -> boolean;
 ---   fetch_driver(fn(ok, reason|nil, detail|nil)) downloads and verifies pqrs' pinned package into
----     Ergopti's folder (vhid_update.lua fetch), which the role installs when no driver is.
---- @param ports table launcher, exec, exists, fetch_driver.
+---     Ergopti's folder (vhid_update.lua fetch), which the role installs when no driver is;
+---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua.
+--- @param ports table launcher, exec, exists, fetch_driver, progress.
 --- @return table installer { install, repair }.
 function M.new(ports)
 	assert(type(ports) == "table", "Missing owned runtime install ports")
 	for _, name in ipairs({ "launcher", "exec", "exists", "fetch_driver" }) do
 		assert(type(ports[name]) == "function", "Missing owned runtime install port: " .. name)
 	end
+	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "owned runtime install")
+	local progress = ports.progress
 	local installer = {}
 	local waiters
 	local repair_waiters
@@ -268,10 +275,13 @@ function M.new(ports)
 		waiters = nil
 		if ok then
 			Logger.success(LOG, "Owned runtime installed and the driver activation requested.")
+			if progress then progress.done() end
 		elseif reason == REASON.CANCELLED then
 			Logger.info(LOG, "Owned runtime install cancelled at the administrator prompt.")
+			if progress then progress.cancelled() end
 		else
 			Logger.error(LOG, "Owned runtime install refused (%s): %s", tostring(reason), tostring(detail))
+			if progress then progress.failed(reason, detail) end
 		end
 		for _, waiter in ipairs(pending or {}) do
 			local called, failure = pcall(waiter, ok, reason, detail, cause)
@@ -284,6 +294,7 @@ function M.new(ports)
 		if ports.exists(Update.MANAGER) ~= true then
 			return settle(false, REASON.ACTIVATE, "pqrs' VirtualHIDDevice manager is not installed")
 		end
+		if progress then progress.step("activate") end
 		ports.exec(Update.MANAGER, { "activate" }, M.ACTIVATE_TIMEOUT_SEC, function(code, _, stderr)
 			if code ~= 0 then
 				return settle(false, REASON.ACTIVATE, "the manager answered status " .. tostring(code)
@@ -312,6 +323,8 @@ function M.new(ports)
 		if not executable then return settle(false, REASON.LAUNCHER, detail) end
 		Logger.start(LOG, "Installing Ergopti's own Karabiner runtime on the user's request…")
 		local function run_role()
+			-- One step: the role asks for the administrator password, then its helper installs.
+			if progress then progress.step("install") end
 			ports.exec(executable, { M.FLAG }, M.INSTALL_TIMEOUT_SEC, function(code, stdout)
 				local installed, reason, why, cause = M.parse(code, stdout)
 				if not installed then return settle(false, reason, why, cause) end
@@ -320,6 +333,7 @@ function M.new(ports)
 		end
 		if ports.exists(M.DAEMON) == true then return run_role() end
 		-- No pqrs driver yet: the role installs the pinned package in the same administrator prompt.
+		if progress then progress.step("download") end
 		ports.fetch_driver(function(fetched, reason, why)
 			if fetched ~= true then
 				return settle(false, REASON.DRIVER, tostring(reason) .. ": " .. tostring(why))

@@ -30,6 +30,12 @@
 --- 8. First Install On Request: the runtime is installed only through
 ---    keyboard/adapters/runtime/install.lua, which the « not installed » row
 ---    starts after the user's confirmation.
+--- 9. Visible Install: the artifact fetch, the install, the driver update and
+---    the approval watch each get a reporter of
+---    keyboard/engine/runtime/install_progress.lua, so every step reaches the
+---    progress window and the menu bar (field report 2026-12-16). The parts
+---    that run without a dialog of their own offer « Retry » as a reload,
+---    which starts them again; a field run gets no modal offer.
 --- ==============================================================================
 
 local M = {}
@@ -104,6 +110,23 @@ function M.artifact_receipt_state()
 	return FileSystem.read(receipt) == runtime.sha256 .. "\n" and ("fetched:" .. runtime.version) or "mismatch"
 end
 
+--- Whether a developer field run drives the runtime: it must get no modal dialog.
+--- @return boolean active
+local function field_run()
+	return os.getenv(require("core.text.engine.identifiers").field_report.environment) ~= nil
+		or require("core.lifecycle.engine.dev_source").is_active()
+end
+
+--- A progress reporter for one part of the install.
+--- @param origin string The part (artifact_fetch, install, driver_update, approval).
+--- @param retry_by_reload boolean Whether a failure offers « Retry » as a reload.
+--- @return table reporter
+local function reporter(origin, retry_by_reload)
+	local retry = nil
+	if retry_by_reload and not field_run() then retry = function() hs.reload() end end
+	return require("keyboard.engine.runtime.install_progress").reporter(origin, retry)
+end
+
 local fetcher
 
 --- Downloads and verifies the pinned artifact the first time, then reuses it.
@@ -123,6 +146,7 @@ function M.fetch_artifact(callback)
 		read = FileSystem.read,
 		write = function(path, content) return FileSystem.write(path, content) == true end,
 		expand = FileSystem.expand_path,
+		progress = reporter("artifact_fetch", true),
 	})
 	fetcher.ensure(manifest.runtime, callback)
 end
@@ -141,6 +165,7 @@ function M.update_virtual_hid(callback)
 	vhid_updater = vhid_updater or Update.new({
 		exec = FieldCheckPorts.exec,
 		expand = FileSystem.expand_path,
+		progress = reporter("driver_update", false),
 	})
 	vhid_updater.update(manifest.virtual_hid_device, callback)
 end
@@ -161,9 +186,10 @@ local function installer()
 			vhid_updater = vhid_updater or Update.new({ exec = FieldCheckPorts.exec, expand = FileSystem.expand_path,
 				network_command = function(curl_args)
 					return require("keyboard.engine.network_download").command("VIRTUAL-HID", curl_args)
-				end })
+				end, progress = reporter("driver_update", false) })
 			vhid_updater.fetch(manifest.virtual_hid_device, fetched)
 		end,
+		progress = reporter("install", false),
 	})
 	return runtime_installer
 end
@@ -236,6 +262,7 @@ local function approval()
 		open_settings = function(url) return hs.urlevent.openURL(url) end,
 		reload = function() hs.reload() end,
 		version = M.virtual_hid_extension_version,
+		progress = reporter("approval", true),
 	})
 	return approval_watch
 end

@@ -286,6 +286,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
+- **Visible remap engine install (maintainer report, macOS 1.2.0, 2026-12-16: « l'installation du moteur de
+  remappage se fait en arrière-plan, on n'a aucune information de l'état d'avancement »).** Done in code: every part
+  of the owned runtime install (artifact download and checks, administrator install, driver activation, driver
+  approval, driver-only update) reports its step to `keyboard/engine/runtime/install_progress.lua`; the progress
+  window names « étape N sur 5 », the menu bar shows `⚙︎ N/5` with a tooltip, the Tap-Holds dot turns orange, and a
+  failure offers « Réessayer » with the log path. Windows: a managed Ollama model pull from the missing-model offer
+  or a repair now shows the progress window when the model page is closed. Left: the real-Mac check
+  `remap_install_progress` (TODO-tests-macos.md).
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergopti` with its per-user `karabiner` home in the Ergopti support

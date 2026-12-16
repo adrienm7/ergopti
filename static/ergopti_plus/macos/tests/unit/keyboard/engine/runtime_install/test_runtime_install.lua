@@ -241,7 +241,10 @@ helpers.describe("owned runtime first install", function()
 			helpers.assert_eq(started, true)
 			helpers.assert_eq(#scheduled, 1, case[1])
 			scheduled[1]()
-			helpers.assert_eq(alerts[2].body, case[2], case[1])
+			-- The failure text leads; the log pointer follows it (install-progress-visible).
+			helpers.assert_eq(alerts[2].body:sub(1, #case[2]), case[2], case[1])
+			helpers.assert_true(alerts[2].body:find("karabiner.install_progress.log_hint", 1, true) ~= nil
+				or alerts[2].body:find(".log", 1, true) ~= nil, "the failure names the log: " .. alerts[2].body)
 			package.loaded["core.ui.engine.dialog_util"] = nil
 			package.loaded["core.timing.engine.deferred_work"] = nil
 			package.loaded["ai.ui.owned_runtime_install"] = nil

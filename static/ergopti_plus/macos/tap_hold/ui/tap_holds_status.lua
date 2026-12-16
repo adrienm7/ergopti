@@ -20,6 +20,9 @@
 ---    Karabiner integration off, rules an older release left), then the engine
 ---    this boot runs: Ergopti's own runtime, or the shared Karabiner-Elements
 ---    through its guardian and lease.
+--- 4. Install Under Way: while a part of the remap engine install runs
+---    (keyboard/engine/runtime/install_progress.lua) the title shows the
+---    warning dot, never the red one of the block the install resolves.
 --- ==============================================================================
 
 local M = {}
@@ -134,6 +137,7 @@ end
 --- @return string|nil status One of TitleStatus' statuses; nil draws no dot.
 function M.read(karabiner, tap_holds_on, paused)
 	if paused == true or type(karabiner) ~= "table" then return nil end
+	if require("keyboard.engine.runtime.install_progress").current() ~= nil then return warming end
 	local owned_present, owned = read(karabiner, "owned_runtime_status")
 	local owned_known = owned_present and type(owned) == "table"
 	if tap_holds_on ~= true then

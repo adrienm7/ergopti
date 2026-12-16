@@ -14,6 +14,12 @@
 			"not_testable": "Needs a Mac with a 1.1.x install, its owned runtime and its grants, updated by Sparkle and by brew upgrade, then the administrator prompt and the System Settings grants given by hand, which no run drives: follow the steps; the bundle rename, the preference copy, the former runtime retirement, the notice and the cask renames are unit-tested (FormerIdentityMigrationTests, UninstallWorkerTests, test_former_identity_notice, test-homebrew-cask)."
 		},
 		{
+			"id": "remap_install_progress",
+			"title": "Visible progress of the remap engine install",
+			"checks": [],
+			"not_testable": "Needs a Mac without the owned runtime, the administrator prompt answered by hand and the driver allowed in System Settings, which no run drives (a field run installs without any dialog): follow the steps; the steps, the failures, the window, the menu bar and the retry are unit-tested (test_install_progress)."
+		},
+		{
 			"id": "game_chat_vision",
 			"title": "Chat detection on screen in a listed game",
 			"checks": [],

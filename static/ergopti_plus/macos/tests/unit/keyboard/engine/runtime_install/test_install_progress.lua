@@ -1,0 +1,331 @@
+--- tests/unit/keyboard/engine/runtime_install/test_install_progress.lua
+
+--- ==============================================================================
+--- MODULE: Remap Engine Install Progress
+--- DESCRIPTION:
+--- Pins keyboard/engine/runtime/install_progress.lua, the reporters of every
+--- part of the install (artifact fetch, install, driver update, approval watch)
+--- and the presenter keyboard/ui/runtime_install_progress.lua with fakes.
+---
+--- ROOT CAUSE ENCODED: field report 2026-12-16 (release 1.2.0): « l'installation
+--- du moteur de remappage se fait en arrière-plan, on n'a aucune information de
+--- l'état d'avancement ». Each part ran in task callbacks that only logged: the
+--- artifact download and the approval watch showed nothing at all, the install
+--- only a final dialog. Every part now reports each step and its outcome, and
+--- the presenter turns them into the window, the menu bar and a retry dialog
+--- (install-progress-visible).
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+
+local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
+local DIGEST = string.rep("ab", 32)
+
+--- Loads a fresh progress engine and records every event.
+--- @return table Progress The engine.
+--- @return table events Recorded events.
+local function fresh_progress()
+	package.loaded["keyboard.engine.runtime.install_progress"] = nil
+	local Progress = require("keyboard.engine.runtime.install_progress")
+	local events = {}
+	Progress.subscribe(function(event) events[#events + 1] = event end)
+	return Progress, events
+end
+
+--- The kinds and steps of recorded events, as "kind:step" strings.
+--- @param events table Recorded events.
+--- @return table trail
+local function trail(events)
+	local out = {}
+	for _, event in ipairs(events) do out[#out + 1] = event.kind .. ":" .. tostring(event.step) end
+	return out
+end
+
+--- Builds an owned runtime installer reporting to a fresh engine.
+--- @param answer function fn() -> code, stdout of the launcher role.
+--- @param overrides table|nil { daemon_present, launcher }.
+--- @return table installer
+--- @return table events
+local function installer(answer, overrides)
+	overrides = overrides or {}
+	local Progress, events = fresh_progress()
+	package.loaded["keyboard.adapters.runtime.install"] = nil
+	local installer_ = require("keyboard.adapters.runtime.install").new({
+		launcher = overrides.launcher or function() return LAUNCHER, nil, {} end,
+		exists = function(path)
+			if path == require("keyboard.adapters.runtime.install").DAEMON then return overrides.daemon_present == true end
+			return true
+		end,
+		fetch_driver = function(callback) callback(true) end,
+		exec = function(executable, _, _, callback)
+			if executable == LAUNCHER then return callback(answer()) end
+			callback(0, "", "")
+		end,
+		progress = Progress.reporter("install"),
+	})
+	return installer_, events
+end
+
+--- Runs one install and waits for its settlement.
+--- @param installer_ table Installer.
+--- @return table result
+local function install(installer_)
+	local result
+	installer_.install(function(ok, reason) result = { ok = ok, reason = reason } end)
+	return assert(result, "the install must settle")
+end
+
+helpers.describe("remap engine install progress (install-progress-visible)", function()
+	helpers.it("orders the steps, refuses a second origin and a step backwards", function()
+		local Progress, events = fresh_progress()
+		helpers.assert_eq(Progress.current(), nil)
+		helpers.assert_eq(Progress.step("install", "download"), true)
+		helpers.assert_eq(Progress.step("approval", "approval"), false, "another origin waits for the end")
+		helpers.assert_eq(Progress.step("install", "install"), true)
+		helpers.assert_eq(Progress.step("install", "download"), false, "no step backwards")
+		helpers.assert_eq(Progress.step("install", "nonsense"), false)
+		helpers.assert_eq(Progress.current().index, 3)
+		helpers.assert_eq(Progress.current().total, #Progress.STEPS)
+		helpers.assert_eq(Progress.finish("install", "done"), true)
+		helpers.assert_eq(Progress.current(), nil)
+		helpers.assert_eq(Progress.finish("install", "done"), false, "no session, nothing published")
+		helpers.assert_eq(trail(events), { "step:download", "step:install", "done:install" })
+	end)
+
+	helpers.it("still tells every observer when one of them throws", function()
+		local Progress, events = fresh_progress()
+		Progress.subscribe(function() error("broken observer") end)
+		local after = {}
+		Progress.subscribe(function(event) after[#after + 1] = event.kind end)
+		Progress.step("install", "install")
+		helpers.assert_eq(#events, 1)
+		helpers.assert_eq(after, { "step" })
+	end)
+
+	helpers.it("reports the install's steps through to done", function()
+		local installer_, events = installer(function()
+			return 0, "OWNED_RUNTIME_INSTALL|1|files-published-services-observed-staging-retired\n"
+		end)
+		helpers.assert_eq(install(installer_).ok, true)
+		helpers.assert_eq(trail(events), { "step:download", "step:install", "step:activate", "done:activate" })
+	end)
+
+	helpers.it("names the failed step and its reason, and a cancel is not a failure", function()
+		local failing, events = installer(function() return 75, "OWNED_RUNTIME_INSTALL_REQUEST|1|failed|1\n" end,
+			{ daemon_present = true })
+		install(failing)
+		helpers.assert_eq(trail(events), { "step:install", "failed:install" })
+		helpers.assert_eq(events[2].reason, "install_failed")
+		local cancelled, cancel_events = installer(function() return 1, "OWNED_RUNTIME_INSTALL_REQUEST|1|cancelled\n" end,
+			{ daemon_present = true })
+		install(cancelled)
+		helpers.assert_eq(trail(cancel_events), { "step:install", "cancelled:install" })
+		local no_launcher, none = installer(function() error("never runs") end,
+			{ launcher = function() return nil, "unsigned" end })
+		helpers.assert_eq(install(no_launcher).reason, "install_launcher_unavailable")
+		helpers.assert_eq(#none, 0, "a refusal before any step is the dialog's to report")
+	end)
+
+	helpers.it("shows the artifact download with its size, then its checks, then hands over", function()
+		local Progress, events = fresh_progress()
+		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
+		package.loaded["keyboard.adapters.runtime.artifact_fetch"] = nil
+		local Fetch = require("keyboard.adapters.runtime.artifact_fetch")
+		local files = {}
+		local digest_ok = true
+		local listing = table.concat({ Fetch.HELPER .. "/", Fetch.PRODUCTS[1], Fetch.PRODUCTS[2], Fetch.PRODUCTS[3],
+			Fetch.PRODUCTS[4] }, "\n") .. "\n"
+		local verbose = string.rep("-rwxr-xr-x 0 0 0 9 Jan 1 1970 x\n", 5)
+		local fetcher = Fetch.new({
+			network_command = function(args) return "/usr/bin/curl", args end,
+			exec = function(executable, args, _, callback)
+				local name = executable:match("[^/]+$")
+				if name == "stat" then return callback(0, "4096\n") end
+				if name == "shasum" then return callback(0, (digest_ok and DIGEST or string.rep("cd", 32)) .. "  x\n") end
+				if name == "tar" and args[1] == "-tvzf" then return callback(0, verbose) end
+				if name == "tar" and args[1] == "-tzf" then return callback(0, listing) end
+				if name == "tar" then
+					for _, product in ipairs(Fetch.PRODUCTS) do files[args[4] .. "/" .. product] = true end
+				end
+				if name == "mv" then
+					local moved = {}
+					for path in pairs(files) do
+						if path:sub(1, #args[1]) == args[1] then moved[#moved + 1] = path end
+					end
+					for _, path in ipairs(moved) do files[args[2] .. path:sub(#args[1] + 1)] = true; files[path] = nil end
+				end
+				callback(0, "", "")
+			end,
+			exists = function(path) return files[path] ~= nil end,
+			read = function(path) return type(files[path]) == "string" and files[path] or nil end,
+			write = function(path, content) files[path] = content; return true end,
+			expand = function(path) return (path:gsub("^~", "/Users/test")) end,
+			progress = Progress.reporter("artifact_fetch"),
+		})
+		local pin = { version = "16.3.0-ergopti.1", file_name = "R.tar.gz", sha256 = DIGEST, size = 4096,
+			source_url = "https://example.invalid/R.tar.gz" }
+		local result
+		fetcher.ensure(pin, function(ok) result = ok end)
+		helpers.assert_eq(result, true)
+		helpers.assert_eq(trail(events), { "step:download", "step:verify", "released:verify" })
+		helpers.assert_eq(events[1].transfer.bytes, 4096)
+		helpers.assert_true(events[1].transfer.path:find("R.tar.gz.partial", 1, true) ~= nil, events[1].transfer.path)
+		-- A kept payload runs no step, so it reports nothing.
+		local before = #events
+		fetcher.ensure(pin, function(ok) result = ok end)
+		helpers.assert_eq(#events, before)
+		-- A digest refusal names the verify step and its reason.
+		files = {}
+		digest_ok = false
+		fetcher.ensure(pin, function(ok) result = ok end)
+		helpers.assert_eq(result, false)
+		helpers.assert_eq(events[#events].kind, "failed")
+		helpers.assert_eq(events[#events].step, "verify")
+		helpers.assert_eq(events[#events].reason, Fetch.REASON.DIGEST)
+	end)
+
+	helpers.it("shows the approval wait, its end before the reload, and a deadline passed", function()
+		local Progress, events = fresh_progress()
+		package.loaded["keyboard.adapters.runtime.approval_watch"] = nil
+		local Watch = require("keyboard.adapters.runtime.approval_watch")
+		local allowed, clock, pending, reload_trail = false, 0, nil, nil
+		local enabled = "*\t*\tG43BCU2T37\torg.pqrs.Karabiner-DriverKit-VirtualHIDDevice (8.5.0/8.5.0)\t"
+			.. "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice\t[activated enabled]\n"
+		local function watch()
+			return Watch.new({
+				listing = function(callback) callback(allowed and enabled or "") end,
+				now = function() return clock end,
+				after = function(seconds, fn) pending = function() clock = clock + seconds; fn() end; return "h", true end,
+				cancel = function() end,
+				open_settings = function() return true end,
+				reload = function() reload_trail = trail(events) end,
+				version = function() return "8.5.0" end,
+				progress = Progress.reporter("approval", function() end),
+			})
+		end
+		watch().start()
+		helpers.assert_eq(trail(events), { "step:approval" })
+		helpers.assert_eq(type(events[1].retry), "function", "the approval offers a retry")
+		allowed = true
+		pending()
+		helpers.assert_eq(reload_trail, { "step:approval", "done:approval" }, "done is told before the reload")
+		allowed, clock = false, 0
+		watch().start()
+		while pending and clock < Watch.APPROVAL_TIMEOUT_SEC + Watch.APPROVAL_POLL_SEC do
+			local next_look = pending
+			pending = nil
+			next_look()
+		end
+		helpers.assert_eq(events[#events].kind, "failed")
+		helpers.assert_eq(events[#events].reason, Watch.REASON_TIMEOUT)
+	end)
+
+	helpers.it("reports the driver-only update's steps", function()
+		local Progress, events = fresh_progress()
+		package.loaded["keyboard.adapters.runtime.vhid_update"] = nil
+		local Update = require("keyboard.adapters.runtime.vhid_update")
+		local sha = "d73d6d9428f0f80b87b8a8ba8a1031f2cbc3bc1fa6b74842d1f1b764b2916fc9"
+		local updater = Update.new({
+			network_command = function(args) return "/usr/bin/curl", args end,
+			exec = function(executable, _, _, callback)
+				local name = executable:match("[^/]+$")
+				if name == "stat" then return callback(0, "2089117\n") end
+				if name == "shasum" then return callback(0, sha .. "  x\n") end
+				callback(0, "", "")
+			end,
+			expand = function(path) return (path:gsub("^~", "/Users/test")) end,
+			progress = Progress.reporter("driver_update"),
+		})
+		local file = "Karabiner-DriverKit-VirtualHIDDevice-8.5.0.pkg"
+		local result
+		updater.update({ version = "8.5.0", team_identifier = "G43BCU2T37", file_name = file, sha256 = sha,
+			size = 2089117, source_url = "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/"
+				.. "download/v8.5.0/" .. file }, function(ok) result = ok end)
+		helpers.assert_eq(result, true)
+		helpers.assert_eq(trail(events), { "step:download", "step:install", "step:activate", "done:activate" })
+	end)
+
+	helpers.it("shows the window, the menu bar and a retry dialog for each event", function()
+		local Progress = fresh_progress()
+		package.loaded["keyboard.ui.runtime_install_progress"] = nil
+		local Presenter = require("keyboard.ui.runtime_install_progress")
+		local calls, menubar, timers, deferred, alerts, retried = {}, {}, {}, {}, {}, 0
+		local session, active = 0, false
+		local window = {
+			show = function(opts) session = session + 1; active = true; calls[#calls + 1] = "show:" .. opts.kind; return true end,
+			session_id = function() return session end,
+			is_active = function() return active end,
+			hide = function() active = false; calls[#calls + 1] = "hide" end,
+			set_step = function(text) calls[#calls + 1] = "step:" .. text end,
+			set_progress = function(pct) calls[#calls + 1] = "progress:" .. tostring(pct) end,
+			transfer = function(done, total) calls[#calls + 1] = "transfer:" .. done .. "/" .. total end,
+			complete = function(ok) calls[#calls + 1] = "complete:" .. tostring(ok) end,
+			set_error = function(text) calls[#calls + 1] = "error:" .. text end,
+		}
+		Presenter.attach({
+			window = window,
+			every = function(_, fn) timers[#timers + 1] = fn; return #timers end,
+			cancel = function(handle) timers[handle] = function() error("a stopped measure ran") end end,
+			frame_sec = 0.25,
+			size = function() return 1024 end,
+			defer = function(fn) deferred[#deferred + 1] = fn; return true end,
+			alert = function(title, body, first) alerts[#alerts + 1] = { title = title, body = body }; return first end,
+			menubar = function(text, tooltip) menubar[#menubar + 1] = { text = text, tooltip = tooltip } end,
+			log_path = function() return "/Users/test/Library/Logs/Ergoptia.log" end,
+		})
+		helpers.assert_throws(function() Presenter.attach({}) end)
+
+		local reporter = Progress.reporter("artifact_fetch", function() retried = retried + 1 end)
+		reporter.step("download", { path = "/tmp/a.partial", bytes = 4096 })
+		helpers.assert_eq(calls[1], "show:" .. Presenter.KIND)
+		helpers.assert_true(calls[2]:find("^step:") ~= nil, calls[2])
+		helpers.assert_eq(calls[3], "transfer:0/4096")
+		helpers.assert_eq(menubar[1].text, Presenter.MENUBAR_GLYPH .. " 1/" .. #Progress.STEPS)
+		helpers.assert_true(type(menubar[1].tooltip) == "string" and menubar[1].tooltip ~= "")
+		timers[1]()
+		helpers.assert_eq(calls[#calls], "transfer:1024/4096", "the download is measured")
+		reporter.step("verify")
+		helpers.assert_eq(#calls, 6, "one window, a new step and its fill")
+		helpers.assert_eq(calls[6], "progress:20")
+		reporter.failed("artifact_digest_mismatch", "bad digest")
+		helpers.assert_true(calls[#calls]:find("^error:") ~= nil, calls[#calls])
+		helpers.assert_eq(menubar[#menubar].text, nil, "the menu bar status is cleared")
+		helpers.assert_eq(#deferred, 1, "the failure dialog waits for the run loop")
+		deferred[1]()
+		helpers.assert_true(alerts[1].body:find("Ergoptia.log", 1, true) ~= nil, "the dialog names the log: "
+			.. alerts[1].body)
+		helpers.assert_eq(retried, 1, "« Retry » runs the part again")
+
+		-- The install's own dialog reports its failure: no second dialog.
+		local install = Progress.reporter("install")
+		install.step("install")
+		install.failed("install_failed", "status 1")
+		helpers.assert_eq(#deferred, 1)
+		install.step("install")
+		install.done()
+		helpers.assert_eq(calls[#calls], "complete:true")
+		Presenter.detach()
+	end)
+
+	helpers.it("gives the Tap-Holds title the warning dot while an install runs", function()
+		local Progress = fresh_progress()
+		package.loaded["tap_hold.ui.tap_holds_status"] = nil
+		local Status = require("tap_hold.ui.tap_holds_status")
+		local karabiner = { owned_runtime_status = function() return { state = "unavailable", reason = "runtime_not_installed" } end }
+		helpers.assert_eq(Status.read(karabiner, false, false), "unreachable")
+		Progress.step("install", "install")
+		helpers.assert_eq(Status.read(karabiner, false, false), "warming")
+		helpers.assert_eq(Status.read(karabiner, true, false), "warming")
+		Progress.finish("install", "done")
+	end)
+
+	helpers.it("keeps the menu bar status across every redraw", function()
+		local source = assert(require("tests.support.source_file").read(helpers.driver_root() .. "/menu/ui/init.lua"))
+		local declared = source:find("local _status_text, _status_tooltip = nil, nil", 1, true)
+		local icon = source:find("local function update_icon(custom_text)", 1, true)
+		local kept = source:find("custom_text = custom_text or _status_text", 1, true)
+		helpers.assert_true(declared ~= nil and icon ~= nil and kept ~= nil, "update_icon must read the lasting status")
+		helpers.assert_true(declared < icon and icon < kept, "the status local is declared above the closure")
+		helpers.assert_true(source:find("M.set_status_text = function(text, tooltip)", 1, true) ~= nil)
+	end)
+end)

@@ -7122,6 +7122,11 @@ function M._owned.bind()
 		return nil
 	end
 	M._owned.owner = Owner
+	-- Every step of the engine's install reaches a window and the menu bar (field report 2026-12-16).
+	local attached, attach_error = pcall(require("keyboard.ui.runtime_install_progress").attach)
+	if not attached then
+		Logger.error(LOG, "The remap engine install progress could not be attached: %s.", tostring(attach_error))
+	end
 	-- A second capture cannot start in this Lua VM, so a resume reloads the driver.
 	M._owned.activation = require("keyboard.adapters.runtime.activation").new(OwnerPorts.activation(Owner,
 		function() return _state ~= nil and _state.close_other_instances == true end,

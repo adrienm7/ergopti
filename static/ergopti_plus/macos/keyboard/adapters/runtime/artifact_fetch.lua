@@ -26,6 +26,10 @@
 --- 4. One Fetch At A Time: callers that ask while a fetch runs wait for it.
 --- 5. Ports Only: every effect goes through the ports given to `new`, so the
 ---    whole sequence is tested with fakes.
+--- 6. Visible Download: a fetch that downloads tells the optional `progress`
+---    port its download (with the file and size to measure) and its checks,
+---    then releases the session for the install offer, or names the failure
+---    (field report 2026-12-16). A kept payload reports nothing: no step runs.
 --- ==============================================================================
 
 local M = {}
@@ -125,14 +129,17 @@ end
 ---   network_command(curl_args) -> executable, args, describe(code, stderr) | nil, err
 ---     wraps the download behind the system network route (NET-001);
 ---   exists(path) -> boolean; read(path) -> string|nil; write(path, content) -> boolean;
----   expand(path) -> absolute path.
---- @param ports table exec, exists, read, write, expand.
+---   expand(path) -> absolute path;
+---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua.
+--- @param ports table exec, exists, read, write, expand, progress.
 --- @return table fetcher { ensure, payload_for }.
 function M.new(ports)
 	assert(type(ports) == "table", "Missing artifact fetch ports")
 	for _, name in ipairs({ "exec", "network_command", "exists", "read", "write", "expand" }) do
 		assert(type(ports[name]) == "function", "Missing artifact fetch port: " .. name)
 	end
+	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "artifact fetch")
+	local progress = ports.progress
 	local fetcher = {}
 	local waiters
 	local active_pin
@@ -144,11 +151,14 @@ function M.new(ports)
 		active_pin = nil
 		if ok then
 			Logger.success(LOG, "Owned runtime artifact ready at %s.", tostring(value))
+			if progress then progress.released() end
 		elseif value == REASON.DOWNLOAD then
 			-- No network is a state of the Mac, not a defect; the Tap-Holds row says so.
 			Logger.warn(LOG, "Owned runtime artifact not downloaded (%s): %s", tostring(value), tostring(detail))
+			if progress then progress.failed(value, detail) end
 		else
 			Logger.error(LOG, "Owned runtime artifact refused (%s): %s", tostring(value), tostring(detail))
+			if progress then progress.failed(value, detail) end
 		end
 		for _, waiter in ipairs(pending or {}) do
 			local called, failure = pcall(waiter, ok, value, detail)
@@ -232,6 +242,7 @@ function M.new(ports)
 		local partial = home .. "/." .. pin.file_name .. ".partial"
 		local staging = home .. "/.payload-staging"
 		Logger.start(LOG, "Fetching the owned runtime artifact %s…", pin.version)
+		if progress then progress.step("download", { path = partial, bytes = pin.size }) end
 		step("/bin/rm", { "-rf", partial, staging, home .. "/payload", home .. "/receipt" }, M.STEP_TIMEOUT_SEC,
 			REASON.STORE, "the artifact folder could not be cleared", function()
 		step("/bin/mkdir", { "-p", staging }, M.STEP_TIMEOUT_SEC, REASON.STORE,
@@ -245,6 +256,7 @@ function M.new(ports)
 		step(download, download_args,
 			M.DOWNLOAD_TIMEOUT_SEC, REASON.DOWNLOAD, "the artifact could not be downloaded from " .. pin.source_url,
 			function()
+		if progress then progress.step("verify") end
 		step("/usr/bin/stat", { "-f", "%z", partial }, M.STEP_TIMEOUT_SEC, REASON.SIZE,
 			"the download size could not be read", function(size)
 			if tonumber(size:match("%d+")) ~= pin.size then
