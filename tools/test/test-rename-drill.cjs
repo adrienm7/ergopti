@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Rename Drill Test
  * DESCRIPTION:
- * tools/ci/rename-drill.cjs must move a root the public map serves inside the
+ * The rename drill must move a root the public map serves inside the
  * folder that serves it (so URL generators still resolve it) and any other
  * root under zz_drill/, refuse an unknown platform or a moved tree without
  * one, and name only platform
