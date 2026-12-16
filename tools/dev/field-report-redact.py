@@ -446,7 +446,10 @@ def staged_leaks(pairs):
 
     Only the strong tokens count here (home, directory login with its domain,
     domain, host): a short local login or a full name also appears in ordinary
-    source, credits and licences.
+    source, credits and licences. A file moved or copied from one the commit
+    also changes (a folder move that leaves a mirror at the old path) adds only
+    the lines that differ from its source: its other lines are already in the
+    repository, and a host named like its user would refuse every credit line.
 
     Args:
         pairs: The replacements() list of the strong identity.
@@ -455,7 +458,7 @@ def staged_leaks(pairs):
         A list of (file, fragment) pairs.
     """
     diff = subprocess.run(
-        ["git", "diff", "--cached", "--no-color", "--unified=0", "--no-ext-diff", "--text"],
+        ["git", "diff", "--cached", "-C", "--no-color", "--unified=0", "--no-ext-diff", "--text"],
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8", errors="replace")

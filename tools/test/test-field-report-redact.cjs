@@ -231,6 +231,51 @@ check('the pre-commit gate refuses an added line naming this machine', () => {
 	}
 });
 
+check('a folder move that keeps a mirror adds only the lines it changes', () => {
+	const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-identity-gate-'));
+	try {
+		const git = (...args) => {
+			const run = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+				cwd: repo,
+				encoding: 'utf8'
+			});
+			assert.equal(run.status, 0, run.stderr);
+		};
+		const gate = () =>
+			spawnSync(python, ['-I', REDACT, '--staged'], {
+				cwd: repo,
+				encoding: 'utf8',
+				env: canaryEnv(POSIX_HOME)
+			});
+		const body = Array.from({ length: 12 }, (_, i) => `line ${i}\n`).join('');
+		git('init', '-q');
+		fs.mkdirSync(path.join(repo, 'old'));
+		fs.writeFileSync(
+			path.join(repo, 'old', 'meta.toml'),
+			`# old/meta.toml\nauthor = "${HOST}"\n${body}`
+		);
+		git('add', '.');
+		git('commit', '-qm', 'base');
+		// The move rewrites the file header, and the mirror at the old path
+		// takes the same bytes: the credit line is copied, not added.
+		const moved = `# new/meta.toml\nauthor = "${HOST}"\n${body}`;
+		fs.mkdirSync(path.join(repo, 'new'));
+		fs.writeFileSync(path.join(repo, 'new', 'meta.toml'), moved);
+		fs.writeFileSync(path.join(repo, 'old', 'meta.toml'), moved);
+		git('add', '.');
+		const copied = gate();
+		assert.equal(copied.status, 0, copied.stderr);
+		// A new line naming the machine in that copy is still refused.
+		fs.writeFileSync(path.join(repo, 'new', 'meta.toml'), `${moved}seen on ${HOST}\n`);
+		git('add', '.');
+		const added = gate();
+		assert.equal(added.status, 1, 'a new line in a copied file is refused');
+		assert.match(added.stderr, /new\/meta\.toml/);
+	} finally {
+		fs.rmSync(repo, { recursive: true, force: true });
+	}
+});
+
 // A container run as root has a one-segment home that every PDF spells as its
 // trailer's Root key: the gate refused any PDF added there (2026-11-15). Both
 // spellings are built from their parts, since this file is itself staged on such
