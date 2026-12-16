@@ -6021,12 +6021,12 @@ console.log(
 	}
 	publishedPersonalFrame(source);
 	const actualBooleanCalls = [
-		'&& ImageOwner.Call(Destination, Now)',
-		'&& StageOwner.Call(NowStage, Data, Population is MenuPopulation)'
+		'|| !ImageOwner.Call(Destination, Now)',
+		'|| !StageOwner.Call(NowStage, Data, Population is MenuPopulation)'
 	];
 	for (const actualBooleanCall of actualBooleanCalls) {
 		assert.equal(source.split(actualBooleanCall).length - 1, 1);
-		const spacedCall = actualBooleanCall.replace('&& ', '&&    ');
+		const spacedCall = actualBooleanCall.replace('|| ', '||    ');
 		const spacedBooleanCall = source.replace(actualBooleanCall, spacedCall);
 		assert.notEqual(spacedBooleanCall, source);
 		publishedPersonalFrame(spacedBooleanCall);
@@ -6180,10 +6180,11 @@ console.log(
 			'a moved documentary heading cannot hide a real pre-bootstrap module return'
 		],
 		...actualBooleanCalls.flatMap((call) =>
-			['& ', '& & ', '&&& ', '&& &'].map((operator) => [
+			// A spaced « | | » is no expression AutoHotkey loads, so it needs no refusal.
+			['| ', '||| ', '|| |'].map((operator) => [
 				call,
-				call.replace('&& ', operator),
-				`a standalone or malformed ampersand cannot borrow the retained callable: ${operator}${call}`
+				call.replace('|| ', operator),
+				`a standalone or malformed bar cannot borrow the retained callable: ${operator}${call}`
 			])
 		),
 		[
@@ -6432,9 +6433,19 @@ console.log(
 			'frame-guard-memo: the owner check is recorded at the foreign count it passed at'
 		],
 		[
-			'\t\t\tSourceKey := Guard.Foreign . ":" .',
-			'\t\t\tSourceKey := "0" . ":" .',
+			'\t\t\tif Guard.SourceKey == Guard.Foreign {',
+			'\t\t\tif Guard.SourceKey == Guard.SourceKey {',
 			'frame-guard-memo: the source check is keyed on the foreign count'
+		],
+		[
+			'\t\t\tif Guard.DestinationAt == Guard.Foreign {',
+			'\t\t\tif Guard.DestinationAt != -2 {',
+			'frame-guard-memo: the destination is read again after each foreign call'
+		],
+		[
+			'\t\t\tif FillOwner != _MenuPopulationLoadedFill\n\t\t\t\tGuard.Foreign += 1',
+			'\t\t\tif false\n\t\t\t\tGuard.Foreign += 1',
+			'frame-own-calls-not-foreign: a replaced Fill stays foreign code'
 		],
 		[
 			'\t\tPublished := true, Admitted := true',

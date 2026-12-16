@@ -364,7 +364,8 @@ repeats of one template, and the Hotstrings line vanished behind the category
 builds. The AI handle is the published placeholder child itself
 (`MenuDeferOrBuild(LLM_Menu_BuildSubmenu, ...)`), so a narrow AI repaint still
 swaps that one row; its hotkeys belong to `LLM_Menu_ActivateRuntime`, not to the
-rows. Gestures and About stay eager: `BuildGesturesMenu` registers a menu watcher. A real popup can be
+rows. The Shortcuts menu's key-combination group is a nested deferred child
+(`key_combinations_group`), built at its own open. Gestures and About stay eager: `BuildGesturesMenu` registers a menu watcher. A real popup can be
 driven from a test through `WM_ENTERIDLE` (test_menu_deferred_children.ahk): keys
 posted before `Show` are not consumed, and a bounded idle count must end the menu.
 
@@ -379,7 +380,14 @@ An AI submenu repaint swaps only its own row in a settled root
 (`_LLM_Menu_ReplacePublishedRow`); re-staging the root re-renders every feature
 menu. A module whose function the first render reaches must have its globals
 initialised before tray staging: `user_code.ahk` is included early in
-`ErgoptiPlus.ahk` for that reason.
+`ErgoptiPlus.ahk` for that reason. The personal DATA frame
+(`MenuRenderer_AppendFrameData`) re-runs its deep checks only after a call to
+code it cannot vouch for (`Guard.Foreign`: the provider, a replaced `Fill`);
+its own pinned owners, the loaded `Fill` and the native publication steps do
+not count. Counting them cost 232 ms of a 352 ms Shortcuts build (2026-12-16).
+Action: a new call inside the frame bumps `Guard.Foreign` only if it can run
+foreign code, and `menu-native-personal-shortcuts-binding.cjs` pins the frame
+token by token, so update its grammar with the source.
 
 ### project-boot-cost-is-counted-not-timed
 

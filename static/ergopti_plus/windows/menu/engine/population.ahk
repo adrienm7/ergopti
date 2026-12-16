@@ -34,6 +34,10 @@ global _MenuDeferredProbe := 0
 ; Probe segments one line names, the costliest own cycles first; the rest are
 ; summed into one figure.
 global MENU_DEFERRED_PROBE_TOP := 6
+; The Fill the interpreter loaded. A personal DATA frame treats a call to it as its
+; own code, and a replaced Fill as foreign code whose effects it checks again
+; (MenuRenderer_AppendFrameData).
+global _MenuPopulationLoadedFill := Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill").Call
 
 class MenuPopulationReentryError extends Error {
 }

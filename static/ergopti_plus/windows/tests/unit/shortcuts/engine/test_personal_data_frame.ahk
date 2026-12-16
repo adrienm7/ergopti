@@ -486,6 +486,73 @@ _SMB_FrameProductionBuildSequenceWithBootState() {
 	}
 }
 
+; (key-combinations-deferred) The key-combination group is built at its own first
+; open: its two pair lists and their render were 62 ms of every Shortcuts build
+; (startup smoke on the maintainer's configuration, 2026-12-16).
+_SMB_KeyCombinationsGroupDeferred() {
+	_SCSM_WithState(ManifestDefaultFor("shortcuts.script_control.chords_enabled"),
+		_SMB_KeyCombinationsGroupDeferredWithBootState)
+}
+
+_SMB_KeyCombinationsGroupDeferredWithBootState() {
+	global _PersonalShortcutsRegistry, Features, CategoryEnabled, KeyboardShortcutAssignments
+	global _MenuPopulationBuilding, _MenuPopulationPublished, _MenuDeferredChildren
+	SavedRegistry := IsSet(_PersonalShortcutsRegistry) ? _PersonalShortcutsRegistry : unset
+	SavedFeatures := Features, SavedCategories := CategoryEnabled
+	HadKeyboard := IsSet(KeyboardShortcutAssignments)
+	SavedKeyboard := HadKeyboard ? KeyboardShortcutAssignments : false
+	SavedBuilding := _MenuPopulationBuilding, SavedPublished := _MenuPopulationPublished
+	SavedChildren := _MenuDeferredChildren
+	State := MasterGateState(), SavedState := State.Clone()
+	Owner := MenuPopulation(), Built := false
+	try {
+		Features := ManifestBuildFeaturesMap()
+		Features["shortcuts"]["personal"] := Map()
+		KeyboardShortcutAssignments := Map()
+		for Entry in ManifestFeaturesForSection("shortcuts.keyboard")
+			KeyboardShortcutAssignments[Entry["id"]] := ManifestDefaultFor(Entry["path"])
+		CategoryEnabled := SavedCategories.Clone(), CategoryEnabled["Shortcuts"] := true
+		State["initialized"] := false
+		_PersonalShortcutsRegistry := Map("__Order", [])
+		_MenuDeferredChildren := Map()
+		_MenuPopulationBuilding := Owner, _MenuPopulationPublished := false
+		Built := _BuildShortcutsSubmenu()
+		Handle := 0
+		for ChildHandle, Entry in _MenuDeferredChildren
+			if Entry.ListId == "key_combinations_group"
+				Handle := ChildHandle
+		Assert(Handle != 0, "the key-combination group is published as a deferred child")
+		Attached := false
+		loop TrayMenuItemCount(Built)
+			Attached := Attached || TrayMenuSubmenuHandle(Built.Handle, A_Index - 1) == Handle
+		AssertTrue(Attached, "the Shortcuts menu holds the deferred group as its submenu")
+		AssertEqual(1, TrayMenuHandleItemCount(Handle), "only its placeholder before the open")
+		_MenuPopulationPublished := Owner
+		AssertTrue(MenuDeferred_Build(Handle, "test"))
+		Assert(TrayMenuHandleItemCount(Handle) > 1, "its rows are built at the open")
+	} finally {
+		for ChildHandle, Entry in _MenuDeferredChildren
+			_CTC_ReleaseMenu(Entry.MenuObj)
+		if Built
+			_CTC_ReleaseMenu(Built)
+		Owner.Stop()
+		Owner.Pending.Clear()
+		_MenuDeferredChildren := SavedChildren
+		_PersonalShortcutsRegistry := IsSet(SavedRegistry) ? SavedRegistry : unset
+		Features := SavedFeatures, CategoryEnabled := SavedCategories
+		if HadKeyboard
+			KeyboardShortcutAssignments := SavedKeyboard
+		else
+			KeyboardShortcutAssignments := unset
+		State.Clear()
+		for Key, Value in SavedState
+			State[Key] := Value
+		_MenuPopulationBuilding := SavedBuilding, _MenuPopulationPublished := SavedPublished
+	}
+}
+Test("personal DATA frame: the Shortcuts build defers the key-combination group to its open (key-combinations-deferred)",
+	_SMB_KeyCombinationsGroupDeferred)
+
 _SMB_FrameCaptionPosition(Native, Caption) {
 	Position := -1
 	loop TrayMenuItemCount(Native)
@@ -712,6 +779,63 @@ _SMB_FrameGuardChecksFollowForeignCalls() {
 }
 Test("personal DATA frame: owner and source checks run in full after foreign calls only (frame-guard-memo)",
 	_SMB_FrameGuardChecksFollowForeignCalls)
+
+; (frame-own-calls-not-foreign) The template rows, the native constructor, the loaded
+; Fill and the native publication steps are the frame's own pinned code: counted as
+; foreign, their eight calls re-ran the full checks and the earlier leaves' walk and
+; took 232 ms of the 352 ms Shortcuts build (2026-12-16). Only the provider moves the
+; count now, so a build checks in full twice and walks once whatever its row count;
+; a replaced Fill is still foreign code, and an earlier entry it changes is refused.
+_SMB_FrameOwnCallsAreNotForeign() {
+	global _MenuPopulationBuilding
+	Previous := _MenuPopulationBuilding
+	Owner := MenuPopulation(), Native := Menu(), Earlier := Menu()
+	Action := (*) => 0
+	Data := []
+	loop 6
+		Data.Push(Map("label", "Frame row " . A_Index, "action", Action))
+	Binding := Map("manifest_key", "personal_shortcuts_frame", "children_id", "personal_shortcuts_registered",
+		"provider", () => Data)
+	Counts := _PerfCountersOwner().Counts
+	Read := () => [Counts.Get("menu.frame_source_check", 0), Counts.Get("menu.frame_pending_walk", 0),
+		Counts.Get("menu.frame_destination_check", 0)]
+	FillDesc := Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill")
+	Entry := false
+	try {
+		_MenuPopulationBuilding := Owner
+		Owner.Fill(Earlier, [Map("label", "Earlier seeded", "action", Action),
+			Map("label", "Earlier pending", "action", Action)], "personal_shortcuts_frame", 2)
+		Before := Read()
+		AssertEqual(1, MenuRenderer_AppendFrameData(Native, "shortcuts_menu", "personal_shortcuts", Binding))
+		After := Read()
+		AssertEqual(2, After[1] - Before[1], "full source checks: the first one and the one after the provider")
+		AssertEqual(1, After[2] - Before[2], "the earlier leaves are walked once, after the provider")
+		AssertEqual(2, After[3] - Before[3], "the destination is read again only after the provider")
+		_CTC_ReleaseMenu(Native)
+		Native := Menu()
+		Entry := Owner.Pending[Earlier.Handle]
+		Loaded := FillDesc.Call
+		ReplacedFill(Self, Args*) {
+			Entry.NextRow := 2
+			return Loaded.Call(Self, Args*)
+		}
+		MenuPopulation.Prototype.DefineProp("Fill", {Call: ReplacedFill})
+		AssertEqual(0, MenuRenderer_AppendFrameData(Native, "shortcuts_menu", "personal_shortcuts", Binding, , , &Admitted),
+			"an earlier entry changed by a replaced Fill is refused")
+		AssertFalse(Admitted)
+	} finally {
+		_SMB_FrameRestoreOwnDescriptor(MenuPopulation.Prototype, "Fill", true, FillDesc)
+		if Entry
+			Entry.NextRow := 1
+		Owner.Stop()
+		Owner.Pending.Clear()
+		_MenuPopulationBuilding := Previous
+		_CTC_ReleaseMenu(Native)
+		_CTC_ReleaseMenu(Earlier)
+	}
+}
+Test("personal DATA frame: the frame's own calls are not foreign and a replaced Fill still is (frame-own-calls-not-foreign)",
+	_SMB_FrameOwnCallsAreNotForeign)
 
 ; Earlier pending leaves keep their rows sealed, so the receipts hold none of them:
 ; with the rows in the receipts, capturing and walking them for the empty personal

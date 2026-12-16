@@ -52,8 +52,12 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 	Commands := _SC_ScopeCommands()
 	Getters := _SC_Getters()
 
+	; The key-combination group is built at its own first open: its two pair lists
+	; and their render were 62 ms of every Shortcuts build (startup smoke on the
+	; maintainer's configuration, 2026-12-16), for a submenu few opens reach.
 	GroupBuilders := Map(
-		"key_combinations",   () => _SC_KeyCombinationsSubmenu(),
+		"key_combinations",   () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target),
+			"key_combinations_group"),
 		"caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(),
 		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu())
 
@@ -73,7 +77,7 @@ _SC_Getters() {
 ; The « Combinaisons de touches » group: its own first-row switch (the
 ; KeyCombinations gate, independent of Shortcuts), then one submenu per first
 ; key listing the pairs it begins, all declared by key_combinations_group.
-_SC_KeyCombinationsSubmenu(Options := unset) {
+_SC_KeyCombinationsSubmenu(Options := unset, TargetMenu := unset) {
 	Commands := _SC_KeyCombinationCommands(IsSet(Options) ? Options : Map())
 	Getters := Map("key_combinations_enabled", () => IsCategoryGated("KeyCombinations"),
 		MenuCommand.COMBO_SYMMETRIC, () => KeyCombinationChordCurrentSettings()[MenuCommand.COMBO_SYMMETRIC] ? true : false)
@@ -81,7 +85,8 @@ _SC_KeyCombinationsSubmenu(Options := unset) {
 		"combo_timings", KeyCombinationChordTimingRows,
 		"key_combination_rows_left", () => KeyCombinationRows("left"),
 		"key_combination_rows_right", () => KeyCombinationRows("right"))
-	return MenuRenderer_Build("key_combinations_group", "Shortcuts", "", "", ListProviders, Commands, Getters)
+	return MenuRenderer_Build("key_combinations_group", "Shortcuts", "", "", ListProviders, Commands, Getters,
+		IsSet(TargetMenu) ? TargetMenu : unset)
 }
 
 ; Shared group commands use the combination owner, not the whole Shortcuts scope.

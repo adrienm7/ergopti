@@ -3174,7 +3174,7 @@ MenuRenderer_GroupReplacement(TargetMenu, ManifestKey, GroupId, PreviousChild) {
  */
 MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 		ExpectedDefinition := unset, ExpectedItem := unset, &Admitted := unset, Registrations := unset) {
-	global _MenuPopulationBuilding, _MenuDispatchCallbacks, _MenuDispatchTokens
+	global _MenuPopulationBuilding, _MenuDispatchCallbacks, _MenuDispatchTokens, _MenuPopulationLoadedFill
 	global _MenuDispatchOwnerHandles, _MenuDispatchLastFire, _MenuDispatchClickSequences, _MenuDispatcherEpoch
 	static EntryOwner := MenuRenderer_AppendFrameData
 	static RootOwner := _MR_GetManifestRoot, SharedRootOwner := _MM_GetManifestRoot, DefinitionOwner := _MR_GetMenuDef
@@ -3207,24 +3207,25 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 	Admitted := false
 	Child := false, ChildHandle := 0, LeafCallbacks := [], Published := false, Population := false, Pending := false, PendingEntry := false
 	PrimaryError := false
-	; The deferred-leaf receipts of EARLIER menus hold every pending row built so far, and
-	; re-walking them cost about 32 ms per check, 32 checks per frame (1.0 s of a 14 s boot,
-	; repeated by every tray rebuild). Only code that is not a pure comparison can change
-	; them, so Foreign counts each call out to such code and the walk is repeated only after
-	; one, or when the staged child or its pending entry changed. The native readers
-	; (DestinationOwner) are the genuine owners that OwnersLive re-verifies on every
-	; check and only read native state, so they are not counted.
-	; A pending entry keeps its rows sealed (MenuSealedRows): no caller holds them and
-	; they cannot change, so a receipt holds its ticket and its stamp, not its rows,
-	; and capturing then walking 46 entries costs what 46 entries need. With the rows
-	; in the receipts, the empty personal frame cost about 310 million cycles (150 ms)
-	; of every Shortcuts menu build (startup smoke, 2026-11-22).
-	; The same reasoning bounds the owner and source checks: this whole function runs
-	; under Critical, so between two foreign calls nothing but pure comparisons runs,
-	; and a check passed at one Foreign count stays passed until the next. Repeated
-	; at every native step of the publication, they cost 165 ms of the 215 ms the
-	; five-row personal frame took (profile of 2026-12-15).
-	Guard := { Foreign: 0, PendingKey: "", OwnersAt: -1, SourceKey: "" }
+	; This whole function runs under Critical, so between two calls out to code the
+	; frame cannot vouch for, nothing but its own comparisons runs, and a check passed
+	; at one Foreign count stays passed until the next. Foreign counts those calls: the
+	; provider, and a Fill that is not the one the interpreter loaded. The template
+	; rows, the native constructor and the native methods of the publication are the
+	; owners OwnersLive pins, and the loaded Fill only renders the admitted leaves and
+	; adds this frame's own pending entry, which SourceStageCheck checks at each change.
+	; The owner and source checks, the walk of the EARLIER deferred leaves' receipts,
+	; the native rereads of the destination and the staged child, and the receipts of
+	; the provider's data and the frame rows are therefore repeated only after such a
+	; call. Repeated at every check, the walk alone took 1.0 s of a 14 s boot
+	; (2026-11-22); counted as foreign, the eight calls of the frame's own owners
+	; re-ran all of them and took 232 ms of the 352 ms Shortcuts build (startup smoke
+	; on the maintainer's configuration, 2026-12-16). The native readers
+	; (DestinationOwner) only read native state, so they are not counted. A pending
+	; entry keeps its rows sealed (MenuSealedRows): a capture holds its ticket and its
+	; stamp, not its rows.
+	Guard := { Foreign: 0, PendingKey: "", OwnersAt: -1, SourceKey: "", StageKey: "",
+		DestinationAt: -1, DataKey: "", StagedAt: -1 }
 	RegistryOwners := [_MenuDispatchCallbacks, _MenuDispatchTokens, _MenuDispatchOwnerHandles,
 		_MenuDispatchLastFire, _MenuDispatchClickSequences]
 	DispatcherEpoch := _MenuDispatcherEpoch
@@ -3356,26 +3357,34 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 				return 0
 			; The capture is the current image: no call has run since, so the first
 			; check has nothing to walk.
-			Guard.PendingKey := "0:0:0"
+			Guard.PendingKey := 0
 			FillOwner := Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill").Call
 			if Object.Prototype.HasOwnProp.Call(FillOwner, "Call")
 				return 0
 		} else if Type(Population) != "Integer" || Population != 0
 			return 0
 		SourceLive() {
-			SourceKey := Guard.Foreign . ":" . (Child is Menu ? ObjPtr(Child) : 0)
-				. ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)
-			if SourceKey == Guard.SourceKey {
-				PerfCount("menu.frame_source_skip")
+			StageKey := (Child is Menu ? ObjPtr(Child) : 0) . ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)
+			if Guard.SourceKey == Guard.Foreign {
+				if StageKey == Guard.StageKey {
+					PerfCount("menu.frame_source_skip")
+					return true
+				}
+				PerfCount("menu.frame_stage_check")
+				if !SourceStageCheck()
+					return false
+				Guard.StageKey := StageKey
 				return true
 			}
 			PerfCount("menu.frame_source_check")
-			if !SourceLiveCheck()
+			if !SourceStageCheck() || !SourceLiveCheck()
 				return false
-			Guard.SourceKey := SourceKey
+			Guard.SourceKey := Guard.Foreign, Guard.StageKey := StageKey
 			return true
 		}
-		SourceLiveCheck() {
+		; The staged child and this frame's own pending entry: what the frame's own
+		; calls produced since the last full check.
+		SourceStageCheck() {
 			if Type(Child) != "Integer" || Child != 0 {
 				if !(Child is Menu) || ObjGetBase(Child) != Menu.Prototype
 					return false
@@ -3383,6 +3392,17 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 					if Object.Prototype.HasOwnProp.Call(Child, Name)
 						return false
 			}
+			if TargetMenu.Handle != Handle || _MenuPopulationBuilding != Population
+				return false
+			if !(Population is MenuPopulation)
+				return true
+			if ObjGetBase(Pending) != Map.Prototype
+				|| Pending.Count != PendingReceipt["entries"].Count + (PendingEntry ? 1 : 0)
+				return false
+			return !PendingEntry || (Child is Menu && !PendingReceipt["entries"].Has(Child.Handle)
+				&& PendingOwner.Call(Pending, Child) == PendingEntry)
+		}
+		SourceLiveCheck() {
 			if !OwnersLive() || Object.Prototype.HasOwnProp.Call(Provider, "Call")
 				|| !CurrentOwner.Call(BindingReceipt)
 				return false
@@ -3418,8 +3438,7 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 				NowPending := Object.Prototype.GetOwnPropDesc.Call(Population, "Pending")
 				if !NowPending.HasOwnProp("Value") || NowPending.Value != Pending
 					return false
-				PendingKey := Guard.Foreign . ":" . (Child is Menu ? ObjPtr(Child) : 0)
-					. ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)
+				PendingKey := Guard.Foreign
 				if PendingKey != Guard.PendingKey {
 					PerfCount("menu.frame_pending_walk")
 					_perfWalk := PerfStage_Begin()
@@ -3435,8 +3454,26 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 		DestinationLive() {
 			if !SourceLive()
 				return false
+			if Guard.DestinationAt == Guard.Foreign {
+				PerfCount("menu.frame_destination_skip")
+				return true
+			}
+			PerfCount("menu.frame_destination_check")
 			Now := DestinationOwner.Call(TargetMenu)
-			return SourceLive() && (Now is Array) && ImageOwner.Call(Destination, Now)
+			if !SourceLive() || !(Now is Array) || !ImageOwner.Call(Destination, Now)
+				return false
+			Guard.DestinationAt := Guard.Foreign
+			return true
+		}
+		DataLive() {
+			DataKey := Guard.Foreign . ":" . (IsSet(RowsReceipt) ? 1 : 0)
+			if DataKey == Guard.DataKey
+				return true
+			if !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data)
+				|| (IsSet(RowsReceipt) && !CurrentOwner.Call(RowsReceipt))
+				return false
+			Guard.DataKey := DataKey
+			return true
 		}
 		if !DestinationLive()
 			return 0
@@ -3453,9 +3490,10 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 		DataReceipt := SnapshotOwner.Call(Data)
 		if !DataReceipt || !DestinationLive()
 			return 0
+		; The receipt was just taken from the admitted data: nothing has run since.
+		Guard.DataKey := Guard.Foreign . ":0"
 		Rows := TemplateOwner.Call(FrameKey, Map(), Map(), Map(ChildId, Data))
-		Guard.Foreign += 1
-		if !DestinationLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data)
+		if !DestinationLive() || !DataLive()
 			|| !AdmissionOwner.Call(Rows, 1, Map()) || Rows.Length != Frame.Length
 			|| !Rows[Rows.Length].Has("items") || Rows[Rows.Length]["items"] != Data
 			return 0
@@ -3465,28 +3503,26 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 		for Leaf in Data
 			LeafCallbacks.Push(Leaf["action"])
 		Child := NativeConstructor.Call()
-		Guard.Foreign += 1
 		ChildHandle := Child.Handle
 		if !DestinationLive()
 			return 0
 		if Population is MenuPopulation {
 			FillOwner.Call(Population, Child, Data, FrameKey, 2)
-			Guard.Foreign += 1
+			if FillOwner != _MenuPopulationLoadedFill
+				Guard.Foreign += 1
 			PendingEntry := PendingOwner.Call(Pending, Child, ChildHandle)
 		} else {
 			RenderedRows := RenderOwner.Call(Child, Data, FrameKey, 2, 0, true)
-			Guard.Foreign += 1
 			if RenderedRows != Data.Length
 				return 0
 			NormalizeOwner.Call(Child)
-			Guard.Foreign += 1
 		}
-		if !DestinationLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data)
-			|| !CurrentOwner.Call(RowsReceipt)
+		if !DestinationLive() || !DataLive()
 			return 0
 		StageReceipt := DestinationOwner.Call(Child)
 		if !DestinationLive() || !StageOwner.Call(StageReceipt, Data, Population is MenuPopulation)
 			return 0
+		Guard.StagedAt := Guard.Foreign
 		Parent := Rows[Rows.Length], Label := StrReplace(Parent["label"], "&", "&&")
 		OldChild := false, OldParentFlags := 0, CaptionMatches := 0
 		for NativeRow in Destination {
@@ -3497,25 +3533,27 @@ MenuRenderer_AppendFrameData(TargetMenu, ManifestKey, EntryId, Binding,
 				OldChild := AliasOwner.Call(NativeRow[4]), OldParentFlags := NativeRow[3]
 			}
 		}
-		if CaptionMatches > 1 || !DestinationLive() || !CurrentOwner.Call(DataReceipt)
-			|| !LeafOwner.Call(Data) || !CurrentOwner.Call(RowsReceipt)
+		if CaptionMatches > 1 || !DestinationLive() || !DataLive()
 			return 0
 		PublicationLive() {
-			; Called by the publication operation after real native effects.
-			Guard.Foreign += 1
-			if !SourceLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data)
-				|| !CurrentOwner.Call(RowsReceipt)
+			; Called by the publication operation after real native effects: the pinned
+			; native methods, which run no script code, so nothing foreign ran since.
+			if !SourceLive() || !DataLive()
 				return false
+			if Guard.StagedAt == Guard.Foreign
+				return true
 			NowStage := DestinationOwner.Call(Child)
-			return SourceLive() && StageOwner.Call(NowStage, Data, Population is MenuPopulation)
-				&& ImageOwner.Call(StageReceipt, NowStage)
+			if !SourceLive() || !StageOwner.Call(NowStage, Data, Population is MenuPopulation)
+				|| !ImageOwner.Call(StageReceipt, NowStage)
+				return false
+			Guard.StagedAt := Guard.Foreign
+			return true
 		}
 		if !PublicationLive() || !DestinationLive()
 			return 0
 		; The actual operation helper receives the held native methods, never providers.
 		Added := PublishOwner.Call(TargetMenu, Child, Rows, Label, Destination, NativeMethods,
 			OldChild, OldParentFlags, PublicationLive)
-		Guard.Foreign += 1
 		Published := true, Admitted := true
 		return Added
 	} catch as Failure {
@@ -3714,6 +3752,10 @@ _MR_FramePendingOwnEntry(Pending, Child, KnownHandle := unset) {
 }
 
 ; Previous deferred entries are raw finite state, not opaque Object identities.
+; An entry's fields are scalars, its menu and sealed rows: the walk compares them
+; one by one, so only a field holding open Maps or Arrays takes a deep receipt.
+; Receipts of the scalar fields doubled the capture and every walk without
+; checking anything the comparison does not (19 entries, 2026-12-16).
 _MR_FramePendingSnapshot(Pending) {
 	if !(Pending is Map) || ObjGetBase(Pending) != Map.Prototype
 		return false
@@ -3723,42 +3765,34 @@ _MR_FramePendingSnapshot(Pending) {
 	for Handle, Entry in Pending {
 		if Type(Handle) != "Integer" || !IsObject(Entry) || ObjGetBase(Entry) != Object.Prototype
 			return false
-		Fields := Map()
+		Fields := Map(), Receipts := Map(), Stamps := Map()
 		for Name in ObjOwnProps(Entry) {
 			Desc := Object.Prototype.GetOwnPropDesc.Call(Entry, Name)
 			if !Desc.HasOwnProp("Value")
 				return false
-			Fields[Name] := Desc.Value
+			Value := Desc.Value
+			Fields[Name] := Value
+			if Value is Map || Value is Array {
+				Receipt := _MR_ReasonedGroupSnapshot(Value)
+				if !Receipt || !_MR_FrameReceiptCallablesCurrent(Receipt)
+					return false
+				Receipts[Name] := Receipt
+				Containers += _MR_FrameReceiptContainers(Receipt)
+			} else if Value is MenuSealedRows {
+				Stamp := MenuSealedRows_Stamp(Value)
+				if !Stamp
+					return false
+				Stamps[Name] := Stamp
+			} else if IsObject(Value) && !_MenuSealedRows_ObjectIntact(Value)
+				return false
 		}
-		Receipt := _MR_ReasonedGroupSnapshot(Fields)
-		if !Receipt || !_MR_FrameReceiptCallablesCurrent(Receipt)
-			return false
-		Stamps := _MR_FramePendingStamps(Fields)
-		if !Stamps
-			return false
-		Containers += _MR_FrameReceiptContainers(Receipt) - 1
-		Entries[Handle] := Map("entry", Entry, "fields", Fields, "receipt", Receipt, "stamps", Stamps)
+		Entries[Handle] := Map("entry", Entry, "fields", Fields, "receipts", Receipts, "stamps", Stamps)
 	}
 	; Rows a pending entry holds open (not sealed) make every walk visit them: the
 	; startup smoke requires none.
 	if Containers > 0
 		PerfCount("menu.frame_pending_open_rows", Containers)
 	return Map("pending", Pending, "entries", Entries)
-}
-
-; The stamp of each sealed row store an entry holds: a store that was replaced,
-; dropped or whose callables gained an own Call no longer has it.
-_MR_FramePendingStamps(Fields) {
-	Stamps := Map()
-	for Name, Value in Fields {
-		if !(Value is MenuSealedRows)
-			continue
-		Stamp := MenuSealedRows_Stamp(Value)
-		if !Stamp
-			return false
-		Stamps[Name] := Stamp
-	}
-	return Stamps
 }
 
 ; How many Map and Array containers a receipt holds, its own included.
@@ -3792,10 +3826,16 @@ _MR_FramePendingCurrent(Capture, Child, NewEntry) {
 			if !Desc.HasOwnProp("Value") || !Fields.Has(Name)
 				|| Type(Desc.Value) != Type(Fields[Name]) || Desc.Value != Fields[Name]
 				return false
+			Value := Desc.Value
+			if IsObject(Value) && !(Value is Map) && !(Value is Array) && !(Value is MenuSealedRows)
+				&& !_MenuSealedRows_ObjectIntact(Value)
+				return false
 		}
-		if Count != Fields.Count || !_MR_ReasonedGroupCurrent(Held["receipt"])
-			|| !_MR_FrameReceiptCallablesCurrent(Held["receipt"])
+		if Count != Fields.Count
 			return false
+		for Name, Receipt in Held["receipts"]
+			if !_MR_ReasonedGroupCurrent(Receipt) || !_MR_FrameReceiptCallablesCurrent(Receipt)
+				return false
 		for Name, Stamp in Held["stamps"]
 			if MenuSealedRows_Stamp(Fields[Name]) != Stamp
 				return false

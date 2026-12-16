@@ -221,7 +221,7 @@ function personalRegistration(unit) {
 	r.take(':= _SC_Getters()');
 	const groups = r.name();
 	r.take(
-		':= Map("key_combinations", () => _SC_KeyCombinationsSubmenu(), "caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(), "script_control", () => _SC_ScriptControlSubmenu())'
+		':= Map("key_combinations", () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target), "key_combinations_group"), "caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(), "script_control", () => _SC_ScriptControlSubmenu())'
 	);
 	r.take(
 		'return MenuRenderer_Build("shortcuts_menu", "Shortcuts", ' +
@@ -322,8 +322,9 @@ function personalOwnerGuard(unit, receiver) {
 		memoOpen = ownerAt + 3;
 	// The owner check is reused only while Guard.Foreign has not moved: the
 	// receiver runs under Critical and bumps Foreign after every call out to
-	// code that is not a pure comparison, so a reused check covers exactly the
-	// stretch in which nothing could have changed (frame-guard-memo).
+	// code it cannot vouch for (the provider, a replaced Fill), so a reused check
+	// covers exactly the stretch in which nothing could have changed
+	// (frame-guard-memo).
 	const memo = reader(unit.tokens.slice(memoOpen + 1, unit.pairs.get(memoOpen)));
 	memo.take(
 		'if Guard.OwnersAt == Guard.Foreign { PerfCount("menu.frame_owner_skip") return true } PerfCount("menu.frame_owner_check") if !OwnersLiveCheck() return false Guard.OwnersAt := Guard.Foreign return true'
@@ -397,7 +398,7 @@ function personalOwnerGuard(unit, receiver) {
 	// Only genuine declaration/initialization grammar precedes the held owner guard.
 	const prefix = reader(unit.tokens.slice(receiver.first, ownerAt));
 	prefix.take(
-		'global _MenuPopulationBuilding, _MenuDispatchCallbacks, _MenuDispatchTokens global _MenuDispatchOwnerHandles, _MenuDispatchLastFire, _MenuDispatchClickSequences, _MenuDispatcherEpoch'
+		'global _MenuPopulationBuilding, _MenuDispatchCallbacks, _MenuDispatchTokens, _MenuPopulationLoadedFill global _MenuDispatchOwnerHandles, _MenuDispatchLastFire, _MenuDispatchClickSequences, _MenuDispatcherEpoch'
 	);
 	const captured = new Set();
 	while (prefix.peek()?.kind === 'identifier' && prefix.peek().value.toLowerCase() === 'static') {
@@ -425,7 +426,9 @@ function personalOwnerGuard(unit, receiver) {
 		'Admitted := false Child := false, ChildHandle := 0, LeafCallbacks := [], Published := false, Population := false, Pending := false, PendingEntry := false PrimaryError := false'
 	);
 	// The pending-leaf walk memo: a plain counter record the receiver owns.
-	prefix.take('Guard := { Foreign: 0, PendingKey: "", OwnersAt: -1, SourceKey: "" }');
+	prefix.take(
+		'Guard := { Foreign: 0, PendingKey: "", OwnersAt: -1, SourceKey: "", StageKey: "", DestinationAt: -1, DataKey: "", StagedAt: -1 }'
+	);
 	prefix.take(
 		'RegistryOwners := [_MenuDispatchCallbacks, _MenuDispatchTokens, _MenuDispatchOwnerHandles, _MenuDispatchLastFire, _MenuDispatchClickSequences] DispatcherEpoch := _MenuDispatcherEpoch OriginalCritical := Critical("On")'
 	);
@@ -604,19 +607,41 @@ function personalCentral(unit) {
 	);
 	const sourceAt = unit.unique('SourceLive() {', main, 2),
 		sourceMemoOpen = sourceAt + 3;
-	// The source check is reused only for the same Foreign count, staged child
-	// and pending entry (frame-guard-memo).
+	// The full source check is reused only for the same Foreign count; the staged
+	// child and this frame's own pending entry are checked on their own at each
+	// change (frame-guard-memo).
 	const sourceMemo = reader(unit.tokens.slice(sourceMemoOpen + 1, unit.pairs.get(sourceMemoOpen)));
 	sourceMemo.take(
-		'SourceKey := Guard.Foreign . ":" . (Child is Menu ? ObjPtr(Child) : 0) . ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)'
+		'StageKey := (Child is Menu ? ObjPtr(Child) : 0) . ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)'
 	);
 	sourceMemo.take(
-		'if SourceKey == Guard.SourceKey { PerfCount("menu.frame_source_skip") return true } PerfCount("menu.frame_source_check") if !SourceLiveCheck() return false Guard.SourceKey := SourceKey return true'
+		'if Guard.SourceKey == Guard.Foreign { if StageKey == Guard.StageKey { PerfCount("menu.frame_source_skip") return true } PerfCount("menu.frame_stage_check") if !SourceStageCheck() return false Guard.StageKey := StageKey return true }'
+	);
+	sourceMemo.take(
+		'PerfCount("menu.frame_source_check") if !SourceStageCheck() || !SourceLiveCheck() return false Guard.SourceKey := Guard.Foreign, Guard.StageKey := StageKey return true'
 	);
 	if (!sourceMemo.done()) throw Error('Actual source check reuse rule required');
-	const sourceCheckAt = unit.pairs.get(sourceMemoOpen) + 1;
+	const stageCheckAt = unit.pairs.get(sourceMemoOpen) + 1;
+	if (unit.unique('SourceStageCheck() {', main, 2) !== stageCheckAt)
+		throw Error('The stage check must follow the source reuse rule');
+	const stageOpen = stageCheckAt + 3;
+	const stageCheck = reader(unit.tokens.slice(stageOpen + 1, unit.pairs.get(stageOpen)));
+	stageCheck.take(
+		'if Type(Child) != "Integer" || Child != 0 { if !(Child is Menu) || ObjGetBase(Child) != Menu.Prototype return false for Name in ["Handle", "Add", "Delete", "Check", "Disable", "Enable", "Uncheck", "SetIcon"] if Object.Prototype.HasOwnProp.Call(Child, Name) return false }'
+	);
+	stageCheck.take(
+		'if TargetMenu.Handle != Handle || _MenuPopulationBuilding != Population return false if !(Population is MenuPopulation) return true'
+	);
+	stageCheck.take(
+		'if ObjGetBase(Pending) != Map.Prototype || Pending.Count != PendingReceipt["entries"].Count + (PendingEntry ? 1 : 0) return false'
+	);
+	stageCheck.take(
+		'return !PendingEntry || (Child is Menu && !PendingReceipt["entries"].Has(Child.Handle) && PendingOwner.Call(Pending, Child) == PendingEntry)'
+	);
+	if (!stageCheck.done()) throw Error('Actual staged child and pending entry check required');
+	const sourceCheckAt = unit.pairs.get(stageOpen) + 1;
 	if (unit.unique('SourceLiveCheck() {', main, 2) !== sourceCheckAt)
-		throw Error('The source check must follow its reuse rule');
+		throw Error('The source check must follow the stage check');
 	const sourceOpen = sourceCheckAt + 3;
 	const live = { first: sourceOpen + 1, end: unit.pairs.get(sourceOpen) };
 	const admitted = reader(unit.tokens.slice(main.first, sourceAt));
@@ -657,16 +682,13 @@ function personalCentral(unit) {
 		'PendingDesc := Object.Prototype.GetOwnPropDesc.Call(Population, "Pending") if !PendingDesc.HasOwnProp("Value") return 0 Pending := PendingDesc.Value PendingReceipt := PendingCaptureOwner.Call(Pending) if !PendingReceipt || !(Pending is Map) return 0'
 	);
 	// The capture is the current image, so the first check has nothing to walk.
-	admitted.take('Guard.PendingKey := "0:0:0"');
+	admitted.take('Guard.PendingKey := 0');
 	admitted.take(
 		'FillOwner := Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill").Call if Object.Prototype.HasOwnProp.Call(FillOwner, "Call") return 0 } else if Type(Population) != "Integer" || Population != 0 return 0'
 	);
 	if (!admitted.done())
 		throw Error('Actual receiver source admission cannot conceal a dead DATA witness');
 	const held = reader(unit.tokens.slice(live.first, live.end));
-	held.take(
-		'if Type(Child) != "Integer" || Child != 0 { if !(Child is Menu) || ObjGetBase(Child) != Menu.Prototype return false for Name in ["Handle", "Add", "Delete", "Check", "Disable", "Enable", "Uncheck", "SetIcon"] if Object.Prototype.HasOwnProp.Call(Child, Name) return false }'
-	);
 	held.take(
 		'if !OwnersLive() || Object.Prototype.HasOwnProp.Call(Provider, "Call") || !CurrentOwner.Call(BindingReceipt) return false'
 	);
@@ -693,10 +715,8 @@ function personalCentral(unit) {
 	);
 	held.take('NowPending := Object.Prototype.GetOwnPropDesc.Call(Population, "Pending")');
 	held.take('if !NowPending.HasOwnProp("Value") || NowPending.Value != Pending return false');
-	// The pending walk reruns only after foreign code or a new staged child or entry.
-	held.take(
-		'PendingKey := Guard.Foreign . ":" . (Child is Menu ? ObjPtr(Child) : 0) . ":" . (IsObject(PendingEntry) ? ObjPtr(PendingEntry) : 0)'
-	);
+	// The pending walk reruns only after foreign code.
+	held.take('PendingKey := Guard.Foreign');
 	held.take(
 		'if PendingKey != Guard.PendingKey { PerfCount("menu.frame_pending_walk") _perfWalk := PerfStage_Begin() if !PendingCurrentOwner.Call(PendingReceipt, Child, PendingEntry) return false PerfStage_End("Menu.frame.pending_walk", _perfWalk, Pending.Count) Guard.PendingKey := PendingKey } else PerfCount("menu.frame_pending_skip") } return OwnersLive()'
 	);
@@ -709,9 +729,24 @@ function personalCentral(unit) {
 		unit.tokens.slice(destinationOpen + 1, unit.pairs.get(destinationOpen))
 	);
 	destination.take(
-		'if !SourceLive() return false Now := DestinationOwner.Call(TargetMenu) return SourceLive() && (Now is Array) && ImageOwner.Call(Destination, Now)'
+		'if !SourceLive() return false if Guard.DestinationAt == Guard.Foreign { PerfCount("menu.frame_destination_skip") return true } PerfCount("menu.frame_destination_check")'
+	);
+	destination.take(
+		'Now := DestinationOwner.Call(TargetMenu) if !SourceLive() || !(Now is Array) || !ImageOwner.Call(Destination, Now) return false Guard.DestinationAt := Guard.Foreign return true'
 	);
 	if (!destination.done()) throw Error('Actual current destination and source required');
+	const dataLiveAt = unit.unique('DataLive() {', main, 2),
+		dataLiveOpen = dataLiveAt + 3;
+	if (unit.pairs.get(destinationOpen) + 1 !== dataLiveAt)
+		throw Error('The data check must follow the destination check');
+	const dataLive = reader(unit.tokens.slice(dataLiveOpen + 1, unit.pairs.get(dataLiveOpen)));
+	dataLive.take(
+		'DataKey := Guard.Foreign . ":" . (IsSet(RowsReceipt) ? 1 : 0) if DataKey == Guard.DataKey return true'
+	);
+	dataLive.take(
+		'if !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data) || (IsSet(RowsReceipt) && !CurrentOwner.Call(RowsReceipt)) return false Guard.DataKey := DataKey return true'
+	);
+	if (!dataLive.done()) throw Error('Actual data and rows receipts check required');
 	const projection = unit.unique(
 		'Rows := TemplateOwner.Call(FrameKey, Map(), Map(), Map(ChildId, Data))',
 		main,
@@ -719,7 +754,7 @@ function personalCentral(unit) {
 	);
 	const allocation = unit.unique('Child := NativeConstructor.Call()', main, 2);
 	const dataAt = unit.unique('Data := Provider.Call()', main, 2);
-	const beforeData = reader(unit.tokens.slice(unit.pairs.get(destinationOpen) + 1, dataAt));
+	const beforeData = reader(unit.tokens.slice(unit.pairs.get(dataLiveOpen) + 1, dataAt));
 	beforeData.take('if !DestinationLive() return 0');
 	if (!beforeData.done())
 		throw Error('Actual provider invocation cannot conceal a dead DATA witness');
@@ -732,6 +767,7 @@ function personalCentral(unit) {
 	r.take(
 		'if !LeafOwner.Call(Data) || !DestinationLive() return 0 DataReceipt := SnapshotOwner.Call(Data) if !DataReceipt || !DestinationLive() return 0'
 	);
+	r.take('Guard.DataKey := Guard.Foreign . ":0"');
 	// A genuinely unused scalar local cannot acquire or replace a route owner.
 	const scalarAt = r.at(),
 		scalar = stages[scalarAt];
@@ -746,11 +782,9 @@ function personalCentral(unit) {
 		).length === 1
 	)
 		r.take(scalar.value + ' := ' + JSON.stringify(stages[scalarAt + 2].value));
+	r.take('Rows := TemplateOwner.Call(FrameKey, Map(), Map(), Map(ChildId, Data))');
 	r.take(
-		'Rows := TemplateOwner.Call(FrameKey, Map(), Map(), Map(ChildId, Data)) Guard.Foreign += 1'
-	);
-	r.take(
-		'if !DestinationLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data) || !AdmissionOwner.Call(Rows, 1, Map()) || Rows.Length != Frame.Length'
+		'if !DestinationLive() || !DataLive() || !AdmissionOwner.Call(Rows, 1, Map()) || Rows.Length != Frame.Length'
 	);
 	r.take(
 		'|| !Rows[Rows.Length].Has("items") || Rows[Rows.Length]["items"] != Data return 0 RowsReceipt := SnapshotOwner.Call(Rows) if !RowsReceipt || !DestinationLive() return 0 for Leaf in Data LeafCallbacks.Push(Leaf["action"])'
@@ -764,17 +798,13 @@ function personalCentral(unit) {
 	);
 	const staged = reader(unit.tokens.slice(allocation, parent));
 	staged.take(
-		'Child := NativeConstructor.Call() Guard.Foreign += 1 ChildHandle := Child.Handle if !DestinationLive() return 0 if Population is MenuPopulation { FillOwner.Call(Population, Child, Data, FrameKey, 2) Guard.Foreign += 1 PendingEntry := PendingOwner.Call(Pending, Child, ChildHandle) } else { RenderedRows := RenderOwner.Call(Child, Data, FrameKey, 2, 0, true) Guard.Foreign += 1 if RenderedRows != Data.Length return 0 NormalizeOwner.Call(Child) Guard.Foreign += 1 }'
+		'Child := NativeConstructor.Call() ChildHandle := Child.Handle if !DestinationLive() return 0 if Population is MenuPopulation { FillOwner.Call(Population, Child, Data, FrameKey, 2) if FillOwner != _MenuPopulationLoadedFill Guard.Foreign += 1 PendingEntry := PendingOwner.Call(Pending, Child, ChildHandle) } else { RenderedRows := RenderOwner.Call(Child, Data, FrameKey, 2, 0, true) if RenderedRows != Data.Length return 0 NormalizeOwner.Call(Child) }'
 	);
 	staged.take(
-		'if !DestinationLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data) || !CurrentOwner.Call(RowsReceipt) return 0 StageReceipt := DestinationOwner.Call(Child) if !DestinationLive() || !StageOwner.Call(StageReceipt, Data, Population is MenuPopulation) return 0'
+		'if !DestinationLive() || !DataLive() return 0 StageReceipt := DestinationOwner.Call(Child) if !DestinationLive() || !StageOwner.Call(StageReceipt, Data, Population is MenuPopulation) return 0 Guard.StagedAt := Guard.Foreign'
 	);
 	if (!staged.done()) throw Error('Actual completed DATA stage required');
-	unit.unique(
-		'if CaptionMatches > 1 || !DestinationLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data) || !CurrentOwner.Call(RowsReceipt) return 0',
-		main,
-		2
-	);
+	unit.unique('if CaptionMatches > 1 || !DestinationLive() || !DataLive() return 0', main, 2);
 	const publicationAt = unit.unique('PublicationLive() {', main, 2),
 		publicationOpen = publicationAt + 3;
 	const parentStage = reader(unit.tokens.slice(parent, publicationAt));
@@ -784,25 +814,23 @@ function personalCentral(unit) {
 	parentStage.take(
 		'for NativeRow in Destination { if NativeRow[1] == Label { CaptionMatches += 1 if NativeRow[4] == 0 return 0 OldChild := AliasOwner.Call(NativeRow[4]), OldParentFlags := NativeRow[3] } }'
 	);
-	parentStage.take(
-		'if CaptionMatches > 1 || !DestinationLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data) || !CurrentOwner.Call(RowsReceipt) return 0'
-	);
+	parentStage.take('if CaptionMatches > 1 || !DestinationLive() || !DataLive() return 0');
 	if (!parentStage.done())
 		throw Error('Actual completed parent cannot conceal a dead native publication witness');
 	const publication = reader(
 		unit.tokens.slice(publicationOpen + 1, unit.pairs.get(publicationOpen))
 	);
 	publication.take(
-		'Guard.Foreign += 1 if !SourceLive() || !CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data) || !CurrentOwner.Call(RowsReceipt) return false NowStage := DestinationOwner.Call(Child)'
+		'if !SourceLive() || !DataLive() return false if Guard.StagedAt == Guard.Foreign return true NowStage := DestinationOwner.Call(Child)'
 	);
 	publication.take(
-		'return SourceLive() && StageOwner.Call(NowStage, Data, Population is MenuPopulation) && ImageOwner.Call(StageReceipt, NowStage)'
+		'if !SourceLive() || !StageOwner.Call(NowStage, Data, Population is MenuPopulation) || !ImageOwner.Call(StageReceipt, NowStage) return false Guard.StagedAt := Guard.Foreign return true'
 	);
 	if (!publication.done())
 		throw Error('Actual native stage identity must remain current at publication');
 	const final = reader(unit.tokens.slice(unit.pairs.get(publicationOpen) + 1, main.end));
 	final.take(
-		'if !PublicationLive() || !DestinationLive() return 0 Added := PublishOwner.Call(TargetMenu, Child, Rows, Label, Destination, NativeMethods, OldChild, OldParentFlags, PublicationLive) Guard.Foreign += 1 Published := true, Admitted := true return Added'
+		'if !PublicationLive() || !DestinationLive() return 0 Added := PublishOwner.Call(TargetMenu, Child, Rows, Label, Destination, NativeMethods, OldChild, OldParentFlags, PublicationLive) Published := true, Admitted := true return Added'
 	);
 	if (!final.done())
 		throw Error('Actual retained completed DATA must reach the native publication operation');
@@ -1093,8 +1121,10 @@ function personalAuthority(unit) {
 	// Source guards are lexical owners, not replaceable lambda/member definitions.
 	for (const role of [
 		'SourceLive',
+		'SourceStageCheck',
 		'SourceLiveCheck',
 		'DestinationLive',
+		'DataLive',
 		'OwnersLive',
 		'OwnersLiveCheck',
 		'PublicationLive'
@@ -1111,7 +1141,16 @@ function personalAuthority(unit) {
 	}
 	// The reuse keys have one writer each, and Foreign only ever counts up by one
 	// after a foreign call: a reused check can never outlive a foreign call.
-	const guardWrites = { OwnersAt: 0, SourceKey: 0, PendingKey: 0, Foreign: 0 };
+	const guardWrites = {
+		OwnersAt: 0,
+		SourceKey: 0,
+		StageKey: 0,
+		PendingKey: 0,
+		DestinationAt: 0,
+		DataKey: 0,
+		StagedAt: 0,
+		Foreign: 0
+	};
 	// The tokenizer splits compound operators: « += » is « + », « = ».
 	const compound = (at) =>
 		['+', '-', '*', '/', '.'].includes(unit.tokens[at]?.value) &&
@@ -1132,7 +1171,16 @@ function personalAuthority(unit) {
 		if (field !== 'Foreign' && !assigned) throw Error('Guard keys are only assigned');
 		guardWrites[field]++;
 	}
-	if (guardWrites.OwnersAt !== 1 || guardWrites.SourceKey !== 1 || guardWrites.PendingKey !== 2)
+	if (
+		guardWrites.OwnersAt !== 1 ||
+		guardWrites.SourceKey !== 1 ||
+		guardWrites.StageKey !== 2 ||
+		guardWrites.PendingKey !== 2 ||
+		guardWrites.DestinationAt !== 1 ||
+		guardWrites.DataKey !== 2 ||
+		guardWrites.StagedAt !== 2 ||
+		guardWrites.Foreign !== 2
+	)
 		throw Error('One writer per guard reuse key required');
 }
 
