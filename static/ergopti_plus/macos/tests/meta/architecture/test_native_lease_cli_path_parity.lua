@@ -67,7 +67,7 @@ helpers.describe("native Karabiner lease uses the canonical CLI only", function(
 		local endpoints = 0
 		for literal in source:gmatch('kOwnedKarabinerCLIPath%s*=%s*"([^"]+)"') do
 			endpoints = endpoints + 1
-			helpers.assert_eq(literal, paths.OWNED.CLI)
+			helpers.assert_eq(literal, swift_cli)
 		end
 		helpers.assert_eq(endpoints, 1, "the owned endpoint is declared exactly once in Swift")
 	end)

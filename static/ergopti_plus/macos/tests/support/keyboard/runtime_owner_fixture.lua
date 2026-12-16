@@ -51,7 +51,9 @@ function M.new_world()
 		timer_commits = true,
 	}
 	for _, path in ipairs({ KePaths.OWNED.CLI, KePaths.OWNED.CORE_SERVICE, KePaths.OWNED.CONSOLE,
-		KePaths.OWNED.CORE_JOB_FILE, "/home/user/Library/Application Support/Ergopti/karabiner/karabiner.json" }) do
+		-- The owned configuration from its owner, expanded as the fs port does: a
+		-- typed copy kept the folder name the runtime rename replaced.
+		KePaths.OWNED.CORE_JOB_FILE, (KePaths.OWNED.CONFIG_FILE:gsub("^~", "/home/user")) }) do
 		world.files[path] = true
 	end
 	world.jobs[KePaths.OWNED.VIRTUAL_HID_LABEL] = true

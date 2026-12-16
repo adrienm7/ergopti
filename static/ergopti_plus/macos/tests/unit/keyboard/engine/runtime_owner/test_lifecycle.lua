@@ -93,7 +93,9 @@ helpers.describe("owned runtime owner: the capture request", function()
 
 	helpers.it("does not start the capture while the owned configuration is missing", function()
 		local owner, world = admitted(function(w)
-			w.files["/home/user/Library/Application Support/Ergopti/karabiner/karabiner.json"] = nil
+			-- The owned configuration from its owner, expanded as the fs port does.
+			local config = require("keyboard.adapters.karabiner.ke_paths").OWNED.CONFIG_FILE
+			w.files[(config:gsub("^~", "/home/user"))] = nil
 		end)
 		local record = start_peers(owner)
 		helpers.assert_eq(record.accepted, true)
