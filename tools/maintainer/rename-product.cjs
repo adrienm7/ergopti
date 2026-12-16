@@ -37,6 +37,9 @@ const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { GENERATORS } = require('../build/generators.cjs');
 const CODEGEN = repoPaths.rel('tools.codegen', 'codegen-repo-paths.cjs');
 const APP_DIRS_CODEGEN = repoPaths.rel('tools.codegen', 'codegen-app-dirs.cjs');
+const SKILLS_SYNC = repoPaths.rel('tools', 'agents', 'sync-skills.cjs');
+// The generated mirror of the agent skills, staged with the rename.
+const SKILLS_MIRROR = '.claude/skills';
 const RATCHET = repoPaths.rel('tools.test', 'test-product-name-literals.cjs');
 
 /**
@@ -252,7 +255,11 @@ function main() {
 		if (run(process.execPath, [CODEGEN]) !== 0) throw new Error('Regeneration failed.');
 		if (run(process.execPath, [APP_DIRS_CODEGEN]) !== 0)
 			throw new Error('Application folders regeneration failed.');
-		if (run('git', ['add', '--', ...touched]) !== 0) throw new Error('Staging failed.');
+		// The Claude skill mirror copies the rewritten skill Markdown.
+		if (run(process.execPath, [SKILLS_SYNC, 'write']) !== 0)
+			throw new Error('Skill mirror regeneration failed.');
+		if (run('git', ['add', '--', ...touched, SKILLS_MIRROR]) !== 0)
+			throw new Error('Staging failed.');
 		const ratchet = run(process.execPath, [RATCHET]);
 		console.log(
 			ratchet === 0 ? 'Product-name ratchet: ok.' : 'Product-name ratchet: FAILED, see above.'

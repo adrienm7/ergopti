@@ -271,7 +271,7 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 			defer = function(fn) deferred[#deferred + 1] = fn; return true end,
 			alert = function(title, body, first) alerts[#alerts + 1] = { title = title, body = body }; return first end,
 			menubar = function(text, tooltip) menubar[#menubar + 1] = { text = text, tooltip = tooltip } end,
-			log_path = function() return "/Users/test/Library/Logs/Ergoptia.log" end,
+			log_path = function() return "/Users/test/Documents/runtime-install.log" end,
 		})
 		helpers.assert_throws(function() Presenter.attach({}) end)
 
@@ -292,7 +292,7 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		helpers.assert_eq(menubar[#menubar].text, nil, "the menu bar status is cleared")
 		helpers.assert_eq(#deferred, 1, "the failure dialog waits for the run loop")
 		deferred[1]()
-		helpers.assert_true(alerts[1].body:find("Ergoptia.log", 1, true) ~= nil, "the dialog names the log: "
+		helpers.assert_true(alerts[1].body:find("runtime-install.log", 1, true) ~= nil, "the dialog names the log: "
 			.. alerts[1].body)
 		helpers.assert_eq(retried, 1, "« Retry » runs the part again")
 

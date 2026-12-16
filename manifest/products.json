@@ -100,7 +100,15 @@
 			"tools/diagnostics/macos_tis_register_probe.swift",
 			"tools/test/fixtures/windows_launch_child.cs",
 			".github/actions/publish-release/action.yml",
-			".github/workflows/ci-windows.yml"
+			".github/workflows/ci-windows.yml",
+			"tools/build/*.hpp",
+			"tools/build/core_sdk/source/src/share/*.hpp",
+			"tools/build/core_sdk/source/src/share/*.h",
+			"tools/build/remap_runtime_patch.py",
+			"tools/build/owned_runtime_install_acceptance.sh",
+			"tools/dev/collect-macos-field-report.sh",
+			"tools/dev/macos-field-diagnostics.sh",
+			"tools/dev/reset-macos-owned-runtime.sh"
 		],
 		"exclude": [
 			"CHANGELOG*.md",
@@ -112,6 +120,7 @@
 		]
 	},
 	"manual_actions": [
+		"Owned macOS runtime: the rename rewrites the system folder the patched runtime sources compile in (tools/build); build and pin a new runtime artifact before the release.",
 		"SignPath: update .signpath/artifact-configuration.xml and the copy stored on the SignPath side.",
 		"Homebrew: add the old cask names to cask_renames.json in the tap adrienm7/homebrew-ergopti.",
 		"Flatpak: add an end-of-life entry for the old application id.",
