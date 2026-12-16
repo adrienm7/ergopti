@@ -143,14 +143,37 @@ async function main() {
 				window.onDoc({ doc: broken, thumbnails: {}, ok: true });
 			})
 			.catch(() => {});
+		// The page's own English error stays in the console: the status line says
+		// the refusal in the user's language (i18n-raw-reason-2026-12-16).
 		const status = page.locator('#status');
-		assert.match(await status.textContent(), /simple\.images/, 'the status names the bad list');
+		const unexpected = await page.evaluate(() =>
+			window
+				._t('keepawake.library.refused')
+				.replace('{1}', window._t('keepawake.library.reason.other'))
+		);
+		assert.equal(await status.textContent(), unexpected, 'the status says the refusal in words');
+		assert.doesNotMatch(await status.textContent(), /simple\.images/, 'never the English detail');
 		assert.equal(await status.getAttribute('class'), 'status error', 'as an error');
 		assert.equal(await page.locator('#texts .target').count(), 1, 'the shown document stays');
 
-		// A host failure reaches the status line.
+		// A host refusal code reaches the status line as its sentence, an unknown
+		// code as the generic one.
+		await page.evaluate(() => window.onFailure({ reason: 'preset_last' }));
+		assert.equal(
+			await status.textContent(),
+			await page.evaluate(() =>
+				window
+					._t('keepawake.library.refused')
+					.replace('{1}', window._t('keepawake.library.reason.preset_last'))
+			),
+			'a known code is shown as its sentence'
+		);
 		await page.evaluate(() => window.onFailure({ reason: 'host_error' }));
-		assert.match(await status.textContent(), /host_error/, 'onFailure is shown');
+		assert.equal(
+			await status.textContent(),
+			unexpected,
+			'an unknown code is shown as the generic sentence'
+		);
 		console.log('anti-sleep library page draws added targets and shows every failure in Chromium');
 	} finally {
 		if (browser) await browser.close();
