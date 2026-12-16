@@ -280,6 +280,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       files. Also left from the 2026-12-04 handover: the config-transition journal check (needs the guarded file
       access owner's review); the metrics-stage wait; the reload gap (the successor boots paused and takes over at
       ready; two-writer and hook-order risks noted).
+      2026-12-16, maintainer's configuration in the startup-smoke profile (loaded PC, 1 warm-up + 3 boots): process
+      start to auto-execute 4.3-5.9 s (the parse), then pre-logger 1.0 s without the smoke's 650 ms pump (the
+      configuration chain about 780 ms of CPU: schema source 156, migration 141, snapshot 109, the tray icon reveal 110
+      and the menu manifest's first decode 140), then the stages 2.4 s (layout 840, hotstrings 700-1,400, tray 250-330, configuration 230,
+      metrics 110-220). Fixed: the layer vocabulary was parsed twice at every boot with a layers.toml (18 ms). The
+      maintainer's boot also re-parses three texts no smoke fixture produces, so `BOOT_WORK_OWNERS` never judged them:
+      `_HotstringsOverrideReadDocument<_ParseOverrides`, `_TapHold_ParseFileInto<LoadTapHoldToml`,
+      `TOML_ParseDocumentShared<ConfigTomlSourceDocument` (small files, a few ms each); next, a fixture with those files.
 - [ ] **[RELEASE] Before publishing.** On a quiet PC with no resident driver: the whole AHK suite,
       `npm run test:ahk-tray-rows-read-as-text`, every live check including `quit-over-a-log-flush`, the JS, macOS and
       Linux suites, and a Windows field report with a driver.
@@ -312,6 +320,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   shows English labels (`%dw sequential`, `start`, `stop`, \_shared/ai/engine/benchmark_runner.lua); a
   `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
   cannot tell from the bundle identifier) and keeps its outdated-entry warning.
+- **Karabiner key ledger without its poll (2026-12-16, 46968a7770).** `karabiner_kc.log` is drained only by its
+  FSEvents watcher (idle file opens 7,200 → 0 per hour; a burst over 200 lines drains in an immediate follow-up),
+  with no Karabiner rule change. Left: confirm on a Mac whose configuration folder is on an SMB or NFS share that
+  FSEvents reports this Mac's own appends (the Keycodes tab and heatmap still count physical keys); if not, the ledger
+  needs a local path written by the generated rules.
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
@@ -342,16 +355,16 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   at the first idle moment. Left: the tester's logs after the fix.
 - **Tray submenu builds of 474 to 668 ms (maintainer's logs, 2026-12-14).** Every slow `Menu.deferred_build` of the
   day was a `navigation` build at the first open of a submenu after a rebuild. Done 2026-12-15 on the maintainer's
-  configuration (startup-smoke profile): `keyboard_slots` 186 → 8 ms (an absent action parameter no longer rebuilds
-  the slot catalogue) and the `personal_shortcuts` frame 215 → about 90 ms (owner and source checks reused between
-  foreign calls). `shortcuts_menu` still takes about 390 ms: the frame's remaining full checks after each of its ~8
-  foreign calls (deep receipts of the whole menu definition, under Critical), `key_combination_rows_left/right` and
-  their render (about 160 ms), `extensions_shortcuts` (28 ms) and 54 smaller rows (about 150 ms). Left, toward no
-  build over about 50 ms: make `MenuRenderer_Build` resumable per manifest row (a builder object whose `Step()`
-  renders one row), prewarm the deferred submenus with it in the background after each rebuild and stop between
-  rows while input is pending (GetQueueStatus), so navigation finds them built; defer the key-combination group
-  like the other leaf pickers. A yield inside WM_INITMENUPOPUP itself stays excluded: it would pump the menu
-  loop's own key messages from a nested loop.
+  configuration (startup-smoke profile): `keyboard_slots` 186 → 8 ms and the `personal_shortcuts` frame 215 → about
+  90 ms. 2026-12-16, same profile, deferred builds probed after the boot settled: `shortcuts_menu` 352 ms → 83-113 ms
+  (median 86): the personal frame counts as foreign only its provider and a replaced Fill (232 → 30 ms; its own
+  pinned calls had re-run the deep checks eight times), and the key-combination group is a deferred child built at its
+  own open (66-75 ms there). macOS and Linux have no frame guard; Linux fills a submenu at activation. Left, toward no
+  build over about 50 ms: `hotstrings_menu` 384 ms, `layout_menu` 187 ms, `tap_holds_menu` 126 ms (one probe, during
+  the deferred hotstring registration); make `MenuRenderer_Build` resumable per manifest row and prewarm the deferred
+  submenus in the background after each rebuild, stopping between rows while input is pending (GetQueueStatus). A
+  yield inside WM_INITMENUPOPUP itself stays excluded: it would pump the menu loop's own key messages from a nested
+  loop.
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
