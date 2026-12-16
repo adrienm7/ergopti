@@ -587,6 +587,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
 			"repro": "node tools/test/test-windows-report-sharing-selection.cjs"
+		},
+		{
+			"id": "js-0561",
+			"ordinal": 789,
+			"name": "AHK tests read driver source no more often than the shrinking baseline",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-source-read-ratchet.cjs"],
+			"repro": "node tools/test/test-ahk-source-read-ratchet.cjs"
 		}
 	]
 }
