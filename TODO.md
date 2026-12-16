@@ -304,15 +304,21 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   Ollama pull no longer writes `__pycache__` into the app bundle (`-I` ignored PYTHONDONTWRITEBYTECODE); the install
   dialogs and the progress window show a localized sentence per reason. Left: (1) once a field log names the failed proof, offer the runtime
   reinstall only for `runtime` and name an app reinstall for the bundle proofs (today every identity refusal offers
-  the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build; (3) other
-  dialogs still embed an English technical reason after a localized sentence (`dialog.reset_defaults.failed`,
-  `dialog.unused_keys.failed`, `user_actions.command_failed*`, `layouts.linux_ergopti_*_failed`,
-  `keepawake.library.refused`, `llm.test_prediction.failed`, `apps.cloner.python_offer.failed`): give each reason a
-  localized sentence, all three OS; (4) a config migration op that quotes the bare bundle identifiers 1.1.3 and
-  earlier wrote in `hotstrings.typed_languages_apps` (and the game maps), instead of the warning that asks to choose
-  them again; it needs a new op in the shared migration registry and its Windows and JS twins; (5) an i18n
+  the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build; (3) an i18n
   placeholder for the application name, derived from `manifest/products.json`, so no locale text spells it
   (tools/test/test-i18n-app-name.cjs guards the application-only keys meanwhile).
+- **English technical reasons inside localized dialogs, all three OS (maintainer request, 2026-12-16).** The
+  maintainer saw « Le moteur de remappage n’a pas pu être installé jusqu’au bout (the runtime files were published but
+  a service step did not finish) ». Every dialog, notification and menu text that interpolates an English reason,
+  error message or log string (`dialog.reset_defaults.failed`, `dialog.unused_keys.failed`,
+  `user_actions.command_failed*`, `layouts.linux_ergopti_*_failed`, `keepawake.library.refused`,
+  `llm.test_prediction.failed`, `apps.cloner.python_offer.failed`...) gets a localized sentence per reason code in all
+  21 locales, the technical detail stays in the log, and a gate refuses raw reasons in localized text.
+- **`hotstrings.typed_languages_apps` migration (maintainer request, 2026-12-16).** Config files written by 1.1.3
+  and earlier saved bundle ids bare, read back as nested tables, so the driver warns « Outdated configuration entry …
+  ignored » and asks to pick each app's languages again. Add a shared migration registry op with its AHK, JS and Lua
+  twins that rebuilds the app → languages map from the nested-table path, with shared vectors; an unrecoverable shape
+  keeps the localized warning.
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
