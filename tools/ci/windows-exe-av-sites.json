@@ -112,8 +112,14 @@
 				]
 			},
 			"platform/input/key_state.ahk": {
-				"reason": "The key-state wrapper: physical down and up, and the CapsLock toggle, for the tap-hold engine.",
-				"sites": ["KS_IsDown", "KS_IsUp", "KS_CapsLockToggleState"]
+				"reason": "The key-state wrapper: physical down and up, and the CapsLock toggle, for the tap-hold engine; and a press another program injected and the system still holds (a remapped Copilot key), which AutoHotkey never sees physically down.",
+				"sites": [
+					"KS_IsDown",
+					"KS_IsUp",
+					"KS_CapsLockToggleState",
+					"KS_ForeignPressHeld",
+					"KS_ForeignPressHeld #2"
+				]
 			},
 			"platform/input/text_sender.ahk": {
 				"reason": "The text sender records held keys in clipboard diagnostics and reads the logical modifiers it must lift.",
