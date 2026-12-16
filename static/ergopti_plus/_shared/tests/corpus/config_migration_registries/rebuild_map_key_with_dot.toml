@@ -1,0 +1,10 @@
+[registry]
+current_version = 2
+unstamped_version = 1
+
+[steps.v1_to_v2]
+from = 1
+to = 2
+drivers = ["ahk", "hs", "linux"]
+reason = "Defect: a map rebuild names its map by one bare key."
+ops = [{ op = "rebuild_map", section = "hotstrings", key = "typed_languages_apps.com" }]

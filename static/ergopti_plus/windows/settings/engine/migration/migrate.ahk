@@ -13,7 +13,7 @@
 ; FEATURES & RATIONALE:
 ; 1. Data-only steps, read at runtime with the driver's own TOML reader. A
 ;    step is a list of ops from a closed set (rename, rename_prefix,
-;    move_section, merge_into, map_value, wrap_value, encode_value, delete,
+;    move_section, merge_into, map_value, wrap_value, rebuild_map, encode_value, delete,
 ;    delete_when, set_if_absent, import_companion)
 ;    and this file holds their only Windows semantics. The corpus under _shared/tests/corpus/config_migrations is
 ;    replayed here, by the Lua engine and by the JS reference, so the three
@@ -538,6 +538,47 @@ _ConfigMigrateMoveChordAction(Model, Op, Context) {
 	}
 }
 
+; An application-keyed map a writer split into nested tables (a bundle
+; identifier written bare is a dotted key) becomes one value again: every key
+; at or below [section.key] is a member, its path below the map joined by dots.
+; Only a map with a table below it is rebuilt. A member that is not a scalar or
+; an array of scalars, or a key that is not bare (a quoted one the text cannot
+; address), leaves the whole map, so the driver's outdated-entry warning still
+; names it and a replay is a no-op.
+_ConfigMigrateRebuildMap(Model, Op) {
+	Root := Op["section"] . "." . Op["key"]
+	Names := _ConfigMigrateSectionsAtOrBelow(Model, Root)
+	Nested := false
+	for Name in Names {
+		if !(Name == Root)
+			Nested := true
+	}
+	if !Nested || (Model.Has(Op["section"]) && Model[Op["section"]].Has(Op["key"]))
+		return
+	Members := Map()
+	for Name in Names {
+		Prefix := Name == Root ? "" : SubStr(Name, StrLen(Root) + 2) . "."
+		for Key, Value in Model[Name] {
+			if !_ConfigMigrateIsBareKey(Key)
+				return
+			if !_ConfigMigrateIsScalar(Value) {
+				if !(Value is Array)
+					return
+				for Item in Value {
+					if !_ConfigMigrateIsScalar(Item)
+						return
+				}
+			}
+			Members[Prefix . Key] := Value
+		}
+	}
+	for Name in Names
+		Model.Delete(Name)
+	if !Model.Has(Op["section"])
+		Model[Op["section"]] := Map()
+	Model[Op["section"]][Op["key"]] := Members
+}
+
 ; A non-empty array of tables becomes the encoded string of its new key. An
 ; occupied target wins (the source stays for the cleanup), and anything the
 ; encoding cannot carry stays where it is: not encoded means not deleted.
@@ -679,6 +720,8 @@ _ConfigMigrateApplyOp(Model, Op, Context := 0) {
 				return
 			_ConfigMigrateMove(Model, Section, Op["key"], Section . "." . Op["key"], Op["to_key"])
 			_ConfigMigrateDropIfEmpty(Model, Section)
+		case "rebuild_map":
+			_ConfigMigrateRebuildMap(Model, Op)
 		case "encode_value":
 			_ConfigMigrateEncodeValue(Model, Op)
 		case "delete":

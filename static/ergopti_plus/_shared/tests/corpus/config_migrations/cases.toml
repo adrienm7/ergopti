@@ -114,5 +114,8 @@ cases = [
 	"shipped_retired_hotstring_sections_fan_out_on_windows",
 	"shipped_retired_hotstring_switches_dotted_on_lua",
 	"shipped_retired_hotstring_switches_hand_edited_on_lua",
-	"shipped_retired_hotstring_switches_hand_edited_on_windows"
+	"shipped_retired_hotstring_switches_hand_edited_on_windows",
+	"op_rebuild_map",
+	"shipped_app_keyed_maps_rebuilt_on_macos",
+	"shipped_app_keyed_maps_kept_on_windows_and_linux"
 ]

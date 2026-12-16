@@ -35,8 +35,9 @@ local BOM = string.char(0xEF, 0xBB, 0xBF)
 local math_type = math.type
 
 --- The ops that address a plain table path through ``section`` and
---- ``to_section``. The other ops own their source shapes (chord tables,
---- variant witnesses, companions, prefixes) and keep them byte for byte.
+--- ``to_section``; rebuild_map addresses the map below ``section.key``. The
+--- other ops own their source shapes (chord tables, variant witnesses,
+--- companions, prefixes) and keep them byte for byte.
 M.RESPELLED_OPS = { rename = true, copy_if_absent = true, delete = true, delete_when = true, map_value = true,
 	set_if_absent = true }
 
@@ -73,7 +74,12 @@ function M.addressed(registry, driver, from_version)
 	for _, step in ipairs(registry.steps) do
 		if step.from >= from_version and step.drivers[driver] then
 			for _, op in ipairs(step.ops) do
-				if M.RESPELLED_OPS[op.op] then
+				if op.op == "rebuild_map" then
+					-- The bare identifiers below the map are dotted keys: they become
+					-- headers the op reads. A map already written as one inline value
+					-- is no source and stays as written.
+					tables[op.section .. "." .. op.key] = true
+				elseif M.RESPELLED_OPS[op.op] then
 					-- set_if_absent only writes its section: a value already there,
 					-- inline included, is the user's and stays as written.
 					if op.op ~= "set_if_absent" then sources[op.section] = true end

@@ -899,10 +899,10 @@ _CMJ_PostBootDirectPublication(Metadata, Refuse) {
 	PreviousPath := HadPath ? ConfigurationFile : ""
 	Coordinator := _ConfigFullSaveCoordinator()
 	Dir := _CMG_NewDir(), Path := Dir . "\config.toml"
-	Original := '[_meta]`nschema_version = 28`n[llm]`nmodel = "user-model"`n'
+	Original := '[_meta]`nschema_version = 29`n[llm]`nmodel = "user-model"`n'
 	Successor := Metadata . '`n[llm]`nmodel = "user-model"`n[future]`nkeep = [false, 1, "1"]`n'
 	try {
-		AssertEqual(28, ConfigMigrateCurrentVersion(), "the authored current source owns the actual v28 registry contract")
+		AssertEqual(29, ConfigMigrateCurrentVersion(), "the authored current source owns the actual v29 registry contract")
 		ConfigurationFile := Path
 		AssertTrue(FSWriteDurable(Path, Original))
 		AssertEqual("current", ConfigMigrateBoot(Path)["status"])

@@ -1,0 +1,17 @@
+# _shared/tests/corpus/config_migrations/op_rebuild_map/expected.toml
+
+[_meta]
+schema_version = 2
+
+[hotstrings]
+enabled = true
+typed_languages_apps = { "com.apple.Safari" = ["en"], "com.microsoft.vscode" = [], firefox = ["de", "en"] }
+
+[layout]
+game_keys_apps = { "com.valve.cs2" = "letters" }
+
+[layout.game_chat_keys]
+steam = ["KeyT", "Enter"]
+
+[layout.game_chat_vision.com.blizzard]
+"Big Game" = ["KeyT"]

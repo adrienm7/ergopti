@@ -12,8 +12,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Data-only steps. A step is a list of ops from a closed set (rename,
----    rename_prefix, move_section, merge_into, map_value, wrap_value, encode_value,
----    delete, delete_when, set_if_absent, import_companion). The engine
+---    rename_prefix, move_section, merge_into, map_value, wrap_value, rebuild_map,
+---    encode_value, delete, delete_when, set_if_absent, import_companion). The engine
 ---    holds the only op semantics on this side; the corpus under
 ---    _shared/tests/corpus/config_migrations pins them to the Windows
 ---    interpreter and to the JS reference, and the registry defects under
@@ -79,6 +79,7 @@ local function writer_live(origin)
 end
 local LeafRows   = require("core.text.engine.toml_codec.leaf_rows")
 local Respell    = require("settings.engine.migration.respell")
+local KeyPath    = require("core.text.engine.toml_codec.key_path")
 local Records
 local function records()
 	if Records == nil then Records = require("settings.engine.migration.unused_keys") end
@@ -170,6 +171,7 @@ local OPS = {
 	merge_into    = { required = { "section", "to_section" }, optional = {} },
 	map_value     = { required = { "section", "key", "map" }, optional = {} },
 	wrap_value    = { required = { "section", "key", "to_key" }, optional = {} },
+	rebuild_map   = { required = { "section", "key" }, optional = {} },
 	encode_value  = { required = { "section", "key", "to_section", "to_key", "encoding" }, optional = {} },
 	delete        = { required = { "section" }, optional = { "key" } },
 	delete_when   = { required = { "section", "key", "when_key", "when_value" }, optional = {} },
@@ -1019,6 +1021,52 @@ function APPLY.wrap_value(sections, op)
 	drop_if_empty(sections, op.section)
 end
 
+--- An application-keyed map a writer split into nested tables (a bundle
+--- identifier written bare is a dotted key) becomes one value again: every key
+--- at or below [section.key] is a member, its path below the map joined by
+--- dots. Only a map with a table below it is rebuilt. A member that is not a
+--- scalar or an array of scalars, a key that is not bare, or a record the text
+--- cannot address (a quoted key, an array of tables) leaves the whole map, so
+--- the driver's outdated-entry warning still names it and a replay is a no-op.
+--- The members keep their source tokens: an empty array stays an array.
+function APPLY.rebuild_map(sections, op, _, model)
+	local root = op.section .. "." .. op.key
+	local names = sections_at_or_below(sections, root)
+	local nested = false
+	for _, name in ipairs(names) do
+		if name ~= root then nested = true end
+	end
+	if not nested or (sections[op.section] ~= nil and sections[op.section][op.key] ~= nil) then return end
+	for name in pairs(model and model.opaque_sections or {}) do
+		if name == root or name:sub(1, #root + 1) == root .. "." then return end
+	end
+	local members, texts = {}, {}
+	for _, name in ipairs(names) do
+		local prefix = name == root and "" or (name:sub(#root + 2) .. ".")
+		for key, entry in pairs(sections[name]) do
+			local value = entry.value
+			if not is_bare_key(key) then return end
+			if not is_scalar(value) then
+				if not is_array(value) then return end
+				for _, item in ipairs(value) do
+					if not is_scalar(item) then return end
+				end
+			end
+			members[prefix .. key] = value
+			local record = entry.record
+			texts[prefix .. key] = (record and record.first == record.last and type(record.value) == "string")
+				and record.value or TomlCodec.encode_value(value)
+		end
+	end
+	local rows = {}
+	for _, member in ipairs(sorted_keys(members)) do
+		rows[#rows + 1] = KeyPath.render({ member }) .. " = " .. texts[member]
+	end
+	for _, name in ipairs(names) do sections[name] = nil end
+	if sections[op.section] == nil then sections[op.section] = {} end
+	sections[op.section][op.key] = { value = members, text = "{ " .. table.concat(rows, ", ") .. " }" }
+end
+
 --- A non-empty array of tables becomes the encoded string of its new key. An
 --- occupied target wins (the source stays for the cleanup), and anything the
 --- encoding cannot carry stays where it is: not encoded means not deleted.
@@ -1202,6 +1250,7 @@ end
 --- The TOML text of an entry's value: the source text of a one-line record,
 --- otherwise a fresh encoding.
 local function value_text(entry)
+	if entry.text then return entry.text end
 	local record = entry.record
 	if record and record.first == record.last and type(record.value) == "string" then
 		return record.value

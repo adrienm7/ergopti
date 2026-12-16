@@ -1,0 +1,11 @@
+# _shared/tests/corpus/config_migrations/shipped_app_keyed_maps_kept_on_windows_and_linux/input.toml
+
+[_meta]
+schema_version = 28
+
+[hotstrings]
+enabled = true
+
+[hotstrings.typed_languages_apps]
+"chrome.exe" = ["en"]
+firefox = ["de"]

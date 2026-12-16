@@ -608,6 +608,35 @@ function companionLeaves(companion, op) {
 }
 
 /**
+ * Rebuilds an application-keyed map a writer split into nested tables: every
+ * key at or below [section.key] becomes one member, its path below the map
+ * joined by dots, and the map one value of [section] key. A map with no table
+ * below it, or one holding a member that is not a scalar or an array of
+ * scalars, or a key that is not bare, stays as it is.
+ * @param {Map<string, Map<string, *>>} model
+ * @param {{section: string, key: string}} op
+ */
+function rebuildMap(model, op) {
+	const root = `${op.section}.${op.key}`;
+	const names = sectionsAtOrBelow(model, root);
+	if (!names.some((name) => name !== root)) return;
+	if (model.get(op.section)?.has(op.key)) return;
+	const member = (value) =>
+		isScalar(value) || (Array.isArray(value) && value.every((item) => isScalar(item)));
+	const rebuilt = {};
+	for (const name of names) {
+		const prefix = name === root ? '' : `${name.slice(root.length + 1)}.`;
+		for (const [key, value] of model.get(name)) {
+			if (!BARE.test(key) || !member(value)) return;
+			rebuilt[prefix + key] = value;
+		}
+	}
+	for (const name of names) model.delete(name);
+	if (!model.has(op.section)) model.set(op.section, new Map());
+	model.get(op.section).set(op.key, rebuilt);
+}
+
+/**
  * The migration context of one corpus case: the shared one, plus every
  * companion file the case registry's import_companion ops name, read from
  * companion_<file> beside the input (an absent file holds nothing).
@@ -691,6 +720,10 @@ function applyOp(model, op, context) {
 			if (!values || !values.has(op.key) || !isScalar(values.get(op.key))) break;
 			moveValue(model, op.section, op.key, `${op.section}.${op.key}`, op.to_key);
 			dropIfEmpty(model, op.section);
+			break;
+		}
+		case 'rebuild_map': {
+			rebuildMap(model, op);
 			break;
 		}
 		case 'encode_value': {
@@ -841,12 +874,14 @@ const RESPELLED_SOURCE_OPS = new Set([
 	'map_value'
 ]);
 
-// Inline tables remain opaque at a closed opcode source. Every unrelated inline
-// record keeps the guard.
+// Inline tables remain opaque at a closed opcode source (a chord table, a map
+// rebuild_map writes as one value). Every unrelated inline record keeps the guard.
 function opaqueChordPaths(source, registry, where, report = fail) {
 	const allowed = new Set(
 		registry.steps.flatMap((step) =>
-			step.ops.filter((op) => op.op === 'move_chord_action').map((op) => op.section + '.' + op.key)
+			step.ops
+				.filter((op) => op.op === 'move_chord_action' || op.op === 'rebuild_map')
+				.map((op) => op.section + '.' + op.key)
 		)
 	);
 	const respelled = registry.steps.flatMap((step) =>

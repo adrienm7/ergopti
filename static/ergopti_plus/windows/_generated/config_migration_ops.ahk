@@ -16,6 +16,7 @@ ConfigMigrateOpFieldsData() {
 		"map_value", [["section", "key", "map"], []],
 		"encode_value", [["section", "key", "to_section", "to_key", "encoding"], []],
 		"wrap_value", [["section", "key", "to_key"], []],
+		"rebuild_map", [["section", "key"], []],
 		"delete", [["section"], ["key"]],
 		"delete_when", [["section", "key", "when_key", "when_value"], []],
 		"set_if_absent", [["section", "key", "value"], []],
