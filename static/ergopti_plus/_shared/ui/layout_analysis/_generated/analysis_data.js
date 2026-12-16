@@ -9,7 +9,7 @@
 // Source: static/ergopti_plus/_shared/layouts/data/analysis/layout_credits.json
 // Source: static/ergopti_plus/_shared/layouts/data/analysis/sources.json
 // Source: static/ergopti_plus/_shared/layouts/data/analysis/board_geometries.json
-// Source: static/corpus/register.json
+// Source: src/shared/corpus/register.json
 // Source: static/ergopti_plus/_shared/layouts/data/analysis/analyser_models.json
 // Source: static/ergopti_plus/_shared/layouts/data/analysis/keycraft_reference.json
 // Source: static/ergopti_plus/_shared/ui/layout_analysis/analyser_scores.js (textTables, referenceTables)

@@ -15,7 +15,7 @@ default on Windows, macOS and Linux.
 | fr       | Lexique 4.10, 165,513 single-word forms | Lexique 4.10 `11_FreqOrtho`         | CC-BY-SA-4.0             | 2.5 MB |
 | en       | 12dicts 2of12inf, 81,883 words          | OpenSubtitles 2018 (FrequencyWords) | CC-BY-SA-4.0             | 1.1 MB |
 
-- Lexique is already an accepted source (`static/corpus/register.json`):
+- Lexique is already an accepted source (`src/shared/corpus/register.json`):
   word forms and subtitle frequencies in one table, licence read in the
   archive's README. Its 33 MB table is not committed; the build pins it by
   SHA-256 and the raw download lives in the gitignored `.scratch/`.

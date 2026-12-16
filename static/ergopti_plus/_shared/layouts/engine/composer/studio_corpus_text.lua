@@ -6,8 +6,10 @@
 --- Reads the text of a built-in corpus for the Studio page's « Typed with the
 --- Ergopti+ shortcuts » (LAYOUT_ANALYSIS_HOST.loadCorpusText). The app ships the
 --- corpus tables but no text (27 MB, docs/design/layout-analysis.md, « Built-in
---- texts in the app »), so the host downloads the text from this repository's
---- static folder into its cache folder, once, and hands the page its bytes; the
+--- texts in the app »), so the host downloads the text from this repository
+--- (the parent of the paths manifest's corpus folder, which holds it at its
+--- public URL corpus/<file>) into its cache folder, once, and hands the page its
+--- bytes; the
 --- page checks them against the size and SHA-256 the codegen pinned. Shared by
 --- the macOS and Linux drivers through their layout registries; Windows'
 --- editor_window.ahk applies the same rules.
@@ -29,6 +31,8 @@
 --- ==============================================================================
 
 local M = {}
+
+local RepoPaths = require("core.text.engine.repo_paths")
 
 -- The extensions a built-in corpus text has (tools/codegen/codegen-layout-analysis-data-js.cjs).
 local EXTENSIONS = { txt = true, tsv = true }
@@ -55,12 +59,14 @@ local _waiting = {}
 function M.settings(layout_defaults)
 	local studio = type(layout_defaults) == "table" and layout_defaults.studio or nil
 	if type(studio) ~= "table" then return nil, "the layout defaults have no studio table" end
-	for _, field in ipairs({ "corpus_text_folder", "corpus_text_cache_folder" }) do
-		local value = studio[field]
-		if type(value) ~= "string" or not value:match("^[a-z0-9_]+$") then
-			return nil, "the studio " .. field .. " is not a plain name"
-		end
+	local cache_folder = studio.corpus_text_cache_folder
+	if type(cache_folder) ~= "string" or not cache_folder:match("^[a-z0-9_]+$") then
+		return nil, "the studio corpus_text_cache_folder is not a plain name"
 	end
+	-- A text's path is its public URL, corpus/<file>: the repository folder it
+	-- is downloaded from is the parent of the manifest's corpus folder.
+	local folder = type(RepoPaths.ids.corpus) == "string" and RepoPaths.ids.corpus:match("^(.+)/corpus$") or nil
+	if not folder then return nil, "the paths manifest's corpus folder is not named corpus" end
 	local max_bytes = studio.max_corpus_text_bytes
 	if type(max_bytes) ~= "number" or max_bytes <= 0 or max_bytes % 1 ~= 0 then
 		return nil, "the studio max_corpus_text_bytes is not a positive integer"
@@ -71,8 +77,8 @@ function M.settings(layout_defaults)
 		return nil, "the studio failures name no corpus_text code"
 	end
 	return {
-		folder = studio.corpus_text_folder,
-		cache_folder = studio.corpus_text_cache_folder,
+		folder = folder,
+		cache_folder = cache_folder,
 		max_bytes = max_bytes,
 		failure = failure,
 	}, nil

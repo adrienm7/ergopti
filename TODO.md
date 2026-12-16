@@ -556,10 +556,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       by their `manifest/paths.json` ids). Done on 2026-12-15: M1 (`site` into the site folder, a1e9c51538), the
       remote-contract mirrors (6000f5be26), the site public map (ecb17734d9) and M2 for `site_media`,
       `site_documents` and `site_demo` (b53168ecb2), then `site_img`, `site.cname` and `site.favicon` and M3
-      (`layouts.registry` into the shared folder, its 600 KB mirror kept at the frozen path) on 2026-12-16. Left,
-      each one move-folder run with its own green commit: `corpus` (44 MB), decided on
-      2026-12-16: move it last, with no mirror in Git; the site's public map keeps every old corpus URL and the
-      app and the Lab read the new folder. M4: `ergopti` (24 MB), with the 1.3 MB mirror of `ergopti.linux`, the
+      (`layouts.registry` into the shared folder, its 600 KB mirror kept at the frozen path) and `corpus` (no
+      mirror, the old URLs kept by the public map) on 2026-12-16. Left, each one move-folder run with its own green
+      commit: M4: `ergopti` (24 MB), with the 1.3 MB mirror of `ergopti.linux`, the
       folder the pasted install.sh clones. M5: split the Lab UI (`lab.ui`) out of the app. M6: the app root once
       the rename has landed (reseal in the same commit). M7: remove the empty `site_static` folder.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in

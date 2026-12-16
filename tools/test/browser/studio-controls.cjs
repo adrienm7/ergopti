@@ -535,7 +535,7 @@ async function exercisePlusTyping(browser, origin) {
 	await context.close();
 }
 
-/** Serves a built-in corpus's text (static/corpus/…), which the shared tree lacks. */
+/** Serves a built-in corpus's text (src/shared/corpus/…), which the shared tree lacks. */
 async function routeCorpusTexts(context) {
 	await context.route('**/corpus/**', (route) => {
 		const file = path.join(ROOT, 'static', new URL(route.request().url()).pathname);

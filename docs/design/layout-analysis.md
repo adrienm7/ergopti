@@ -1210,8 +1210,8 @@ table, layout object and keyboard.
 
 ## Built-in corpora
 
-`static/corpus/register.json` is the licence register of every text under
-`static/corpus/original`. For each text it records what it is, its source, its
+`src/shared/corpus/register.json` is the licence register of every text under
+`src/shared/corpus/original`. For each text it records what it is, its source, its
 licence, the attribution it requires, a status and the evidence. The status is
 `ship`, `hold` (waits for the maintainer) or `refused`.
 
@@ -1264,7 +1264,7 @@ Shipped as of 2026-11-14:
   Quijote_ (Cervantes) and _Marianela_ (Pérez Galdós), in Italian _Le avventure
   di Pinocchio_ (Collodi) and _Ricordi d'infanzia e di scuola_ (De Amicis), all
   in the public domain. `tools/build/import-corpus-texts.cjs` rebuilds each from
-  the ebook pinned by SHA-256 in `static/corpus/text_sources.json`, with one
+  the ebook pinned by SHA-256 in `src/shared/corpus/text_sources.json`, with one
   stripping rule (the work between the START and END markers, LF line ends,
   blank edges and a closing « End of Project Gutenberg » line removed,
   indentation kept), which reproduces the French and English books byte for
@@ -1315,7 +1315,7 @@ Shipped as of 2026-11-14:
   0.3 to 0.8 MB of JSON, and its generated `corpus_<id>.js` is loaded only
   when its corpus is chosen.
   `tools/build/import-count-tables.cjs` rebuilds them from the archives pinned
-  by SHA-256 in `static/corpus/count_table_sources.json` (a tar.gz is read
+  by SHA-256 in `src/shared/corpus/count_table_sources.json` (a tar.gz is read
   in Node: Git for Windows' tar takes « C:\ » for a remote host), with the
   engine's own counting rules. It first repairs the UTF-8 a crawled page decoded as
   CP1252 (the French news sentences hold some 2,600 such apostrophes), so one
@@ -1352,7 +1352,7 @@ Shipped as of 2026-11-14:
   Dutch wait for a library layout and an Optimiser label (TODO.md, « More
   Leipzig languages »).
 
-`static/corpus/frequency/` holds the downloaded frequency lists and count
+`src/shared/corpus/frequency/` holds the downloaded frequency lists and count
 tables, which the register covers like the texts.
 
 Each word table is counted from the same shipped text as its n-grams (the
@@ -2084,9 +2084,9 @@ downloads a text on demand:
   folder as `studio.corpus_text_cache_folder/<sha256>.<ext>` (Windows
   `%LOCALAPPDATA%\Ergopti\cache\`, macOS `~/Library/Caches/Ergopti/`, Linux
   `$XDG_CACHE_HOME/ergopti/`). Without `refresh` a cached file of the right size
-  is read as it is. Otherwise it downloads the text from
-  `studio.corpus_text_folder` (`static`) of the repository through
-  `registry.raw_url_template`, on the branch the host resolves for the layout
+  is read as it is. Otherwise it downloads the text at its public URL
+  `corpus/<file>` below the parent of the paths manifest's `corpus` folder
+  (`src/shared`) of the repository through `registry.raw_url_template`, on the branch the host resolves for the layout
   registry, to a temporary file, checks its size and renames it into place;
   two reads of one text share one download.
 - macOS and Linux share the read

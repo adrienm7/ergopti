@@ -132,7 +132,7 @@
 			},
 			"trigger": "consent",
 			"guard": "confirm = confirm or confirm_python_download",
-			"why": "Ergopti's own Python (about 30 MB), downloaded only after the layout install's yes/no question; and a built-in corpus text of Ergopti Studio, fetched from the repository's static folder only when the user asks the Studio to type it (studio_corpus_text)"
+			"why": "Ergopti's own Python (about 30 MB), downloaded only after the layout install's yes/no question; and a built-in corpus text of Ergopti Studio, fetched from the repository's corpus folder only when the user asks the Studio to type it (studio_corpus_text)"
 		},
 		{
 			"path": "static/ergopti_plus/linux/updater/engine/appimage_update.lua",

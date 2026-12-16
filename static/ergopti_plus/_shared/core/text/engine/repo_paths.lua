@@ -18,7 +18,7 @@ return {
 		["ergopti"] = "static/ergopti",
 		["ergoptia"] = "static/ergopti_plus",
 		["layouts"] = "static/layouts",
-		["corpus"] = "static/corpus",
+		["corpus"] = "src/shared/corpus",
 		["benchmarks"] = "static/benchmarks",
 		["site.assets"] = "src/site/static",
 		["site_img"] = "src/site/static/img",

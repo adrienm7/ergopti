@@ -7,7 +7,7 @@
 		"ergopti": "static/ergopti",
 		"ergoptia": "static/ergopti_plus",
 		"layouts": "static/layouts",
-		"corpus": "static/corpus",
+		"corpus": "src/shared/corpus",
 		"benchmarks": "static/benchmarks",
 		"site_img": "{site.assets}/img",
 		"site_media": "{site.assets}/media",
@@ -62,6 +62,10 @@
 		{
 			"url": "",
 			"from": "site.assets"
+		},
+		{
+			"url": "corpus",
+			"from": "corpus"
 		}
 	],
 	"movable": [
@@ -80,10 +84,6 @@
 	"remote_contracts": {
 		"layouts.registry": {
 			"frozen": ["static/layouts/registry"],
-			"until": "D8"
-		},
-		"corpus": {
-			"frozen": ["static/corpus"],
 			"until": "D8"
 		},
 		"ergopti.linux": {
@@ -111,6 +111,7 @@
 		"site_img": ["static/img"],
 		"site.cname": ["static/CNAME"],
 		"site.favicon": ["static/favicon.ico"],
-		"layouts.registry": ["static/layouts/registry"]
+		"layouts.registry": ["static/layouts/registry"],
+		"corpus": ["static/corpus"]
 	}
 }

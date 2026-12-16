@@ -358,16 +358,20 @@ LayoutEditorWindow_CorpusTextSettings() {
 	if Settings is Map
 		return Settings
 	Studio := _LayoutRegistryReadJson("layouts\data\defaults.json")["studio"]
-	for Field in ["corpus_text_folder", "corpus_text_cache_folder"]
-		if !(Studio.Get(Field, 0) is String) || !RegExMatch(Studio[Field], "^[a-z0-9_]+$")
-			throw ValueError("layouts defaults: studio." . Field . " is not a plain name")
+	if !(Studio.Get("corpus_text_cache_folder", 0) is String)
+			|| !RegExMatch(Studio["corpus_text_cache_folder"], "^[a-z0-9_]+$")
+		throw ValueError("layouts defaults: studio.corpus_text_cache_folder is not a plain name")
+	; A text's path is its public URL, corpus/<file>: the repository folder it is
+	; downloaded from is the parent of the paths manifest's corpus folder.
+	if !RegExMatch(RepoPaths.Ids["corpus"], "^(.+)/corpus$", &CorpusParent)
+		throw ValueError("the paths manifest's corpus folder is not named corpus")
 	MaxBytes := Studio.Get("max_corpus_text_bytes", 0)
 	if !(MaxBytes is Integer) || MaxBytes <= 0
 		throw ValueError("layouts defaults: studio.max_corpus_text_bytes is not a positive integer")
 	Failure := Studio["failures"].Get("corpus_text", "")
 	if !(Failure is String) || !RegExMatch(Failure, "^[a-z_]+$")
 		throw ValueError("layouts defaults: studio.failures.corpus_text names no refusal code")
-	Settings := Map("folder", Studio["corpus_text_folder"], "cache_folder", Studio["corpus_text_cache_folder"],
+	Settings := Map("folder", CorpusParent[1], "cache_folder", Studio["corpus_text_cache_folder"],
 		"max_bytes", MaxBytes, "failure", Failure)
 	return Settings
 }

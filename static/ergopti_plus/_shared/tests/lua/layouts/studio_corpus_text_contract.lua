@@ -6,7 +6,7 @@
 --- The macOS and Linux drivers replay the same read of a built-in corpus's text
 --- for Ergopti Studio (_shared/layouts/engine/composer/studio_corpus_text.lua)
 --- through their layout registry's studio_corpus_text: the download from the
---- repository's static folder on the registry's branch, the temporary file
+--- repository's corpus parent folder on the registry's branch, the temporary file
 --- renamed into the cache folder under the text's SHA-256, the cached read
 --- without a download, the fresh download on refresh or a damaged cache, the
 --- refusal of a download of the wrong size or a failed one, of a malformed
@@ -76,7 +76,7 @@ end
 ---   layout_registry.studio_corpus_text with deps carrying these ports
 ---   (read_bounded and delete as the registry's, the others as its
 ---   studio_corpus_text table).
---- @param url_prefix string The download URL of the repository's static folder
+--- @param url_prefix string The download URL of the corpus folder's parent
 ---   on the driver's registry branch, with its trailing slash.
 function M.run(helpers, read, url_prefix)
 	local CorpusText = require("layouts.engine.composer.studio_corpus_text")
@@ -90,7 +90,7 @@ function M.run(helpers, read, url_prefix)
 	end
 
 	helpers.describe("Ergopti Studio built-in corpus texts (studio-corpus-text)", function()
-		helpers.it("downloads a text from the static folder into the cache folder, then reads it there", function()
+		helpers.it("downloads a text from the corpus folder into the cache folder, then reads it there", function()
 			CorpusText._reset()
 			local state = fakes()
 			local answer = ask(state)

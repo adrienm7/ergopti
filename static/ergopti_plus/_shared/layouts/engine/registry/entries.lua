@@ -262,8 +262,8 @@ function M.install(R, ctx)
 		CorpusText.new({
 			settings = settings,
 			cache_dir = ports.cache_dir(),
-			-- The texts live in the static folder of the repository the registry
-			-- is downloaded from, on the same branch.
+			-- The texts live in the repository the registry is downloaded from, on
+			-- the same branch, below the corpus folder's parent (settings.folder).
 			url = function(path)
 				local located = {}
 				for key, value in pairs(registry) do located[key] = value end

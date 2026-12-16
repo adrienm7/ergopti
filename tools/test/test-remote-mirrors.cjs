@@ -66,10 +66,20 @@ assert.ok(
 	trackedSet.has(`${registryFolder}/index.json`),
 	`${registryFolder}/index.json is not served`
 );
-const corpusText = layoutDefaults.studio.corpus_text_folder;
+// The hosts download a corpus text from the parent of the corpus folder at its
+// public URL (analysis_data.js pins it as corpus/<file>; studio_corpus_text.lua,
+// editor_window.ahk), so the corpus is served at corpus/ and named corpus.
+const corpusEntry = repoPaths.manifest.public.find((entry) => entry.from === 'corpus');
+assert.ok(corpusEntry, 'the public map serves no corpus entry');
+assert.equal(corpusEntry.url, 'corpus', 'the site serves the corpus elsewhere than corpus/');
 assert.ok(
-	frozenPaths.some((f) => f === corpusText || f.startsWith(`${corpusText}/`)),
-	`the corpus text folder ${corpusText} holds no remote contract`
+	repoPaths.rel('corpus').endsWith('/corpus'),
+	`the corpus folder ${repoPaths.rel('corpus')} is not named corpus`
+);
+assert.equal(
+	layoutDefaults.studio.corpus_text_folder,
+	undefined,
+	'the corpus text folder comes from the paths manifest, not the layout defaults'
 );
 
 // 3. The pasted Linux layout command and the folder its script clones.

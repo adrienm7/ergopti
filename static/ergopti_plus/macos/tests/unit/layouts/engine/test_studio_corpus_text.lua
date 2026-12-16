@@ -16,7 +16,8 @@ local Registry = require("layouts.engine.registry.registry_core")
 local settings = assert(LayoutRegistry.settings())
 local located = {}
 for key, value in pairs(settings) do located[key] = value end
-located.folder = "static"
+-- The texts are downloaded below the parent of the manifest's corpus folder.
+located.folder = require("core.text.engine.repo_paths").ids.corpus:match("^(.+)/corpus$")
 
 require("tests.lua.layouts.studio_corpus_text_contract").run(helpers, function(payload, ports, on_done)
 	LayoutRegistry.studio_corpus_text(payload, on_done, {

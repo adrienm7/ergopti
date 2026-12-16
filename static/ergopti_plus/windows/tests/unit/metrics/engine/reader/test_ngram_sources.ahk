@@ -926,7 +926,7 @@ _KLRSource_StudioCorpusTextCache() {
 	try {
 		LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports)
 		AssertEqual(1, Requests.Length)
-		AssertEqual("https://site.test/static/corpus/original/fr/swann.txt", Requests[1]["url"])
+		AssertEqual("https://site.test/" . RepoPaths.Ids["corpus"] . "/original/fr/swann.txt", Requests[1]["url"])
 		AssertEqual(File . ".download", Requests[1]["partial"])
 		AssertEqual(9, Requests[1]["max_bytes"], "the download stops past the size the page asked for")
 		AssertTrue(Answers[1][1], "the downloaded text is answered")

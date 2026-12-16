@@ -105,6 +105,15 @@
 		"pyproject.toml": {
 			"slash": 4
 		},
+		"src/shared/corpus/count_table_sources.json": {
+			"slash": 1
+		},
+		"src/shared/corpus/register.json": {
+			"slash": 49
+		},
+		"src/shared/corpus/text_sources.json": {
+			"slash": 1
+		},
 		"src/shared/layouts/registry/bepo/LICENSE": {
 			"slash": 1
 		},
@@ -238,15 +247,6 @@
 			"slash": 1
 		},
 		"src/site/routes/studio/optimiser/+page.js": {
-			"slash": 1
-		},
-		"static/corpus/count_table_sources.json": {
-			"slash": 1
-		},
-		"static/corpus/register.json": {
-			"slash": 49
-		},
-		"static/corpus/text_sources.json": {
 			"slash": 1
 		},
 		"static/ergopti/linux/xkb_generation/generate_xkb_files.py": {

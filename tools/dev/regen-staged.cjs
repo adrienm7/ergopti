@@ -36,7 +36,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 /** Paths whose change can alter a generated file. */
 const SOURCE_ROOTS = [
 	'static/ergopti_plus/_shared/',
-	'static/corpus/',
+	'src/shared/corpus/',
 	`${repoPaths.rel('site_img', 'logo')}/`,
 	'tools/codegen/',
 	'tools/build/',

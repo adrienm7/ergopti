@@ -165,7 +165,7 @@ What the numbers say:
 `test-repo-url-single-source.cjs` and run by the convention gate:
 
 1. It reads the roots, anchors, every legacy root (`static/ergopti_plus`,
-   `static/ergopti`, `static/layouts`, `static/corpus`, and the rest) and the
+   `static/ergopti`, `static/layouts`, `src/shared/corpus`, and the rest) and the
    `former` paths from the manifest.
 2. It scans every tracked text file and fails on a literal repository path
    (slash, backslash and piecewise forms), on a `..` chain that resolves
@@ -189,8 +189,10 @@ Published clients read three repository paths over
 
 - `src/shared/layouts/registry/` (`index.json`, each `<id>.keylayout`), from
   `_shared/layouts/data/defaults.json` `registry.folder`, on every OS;
-- `static/` as `corpus_text_folder` (built-in corpus texts for the Lab
-  window of the app);
+- the parent of the `corpus` folder (built-in corpus texts for the Lab
+  window of the app; until 2026-12-16 `static/` as `corpus_text_folder`,
+  moved without a mirror by the maintainer's decision, so older apps lose
+  the typed corpus texts);
 - `static/install.sh` and `static/ergopti/linux/xkb_installation/install.sh`,
   pasted by users from the site's Linux instructions.
 
@@ -256,7 +258,7 @@ nightly and on any change to `manifest/` or the mover.
 | `static/ergopti_plus/old`, `docs`, `extensions`                             | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
 | `static/ergopti`                                                            | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
 | `static/layouts`                                                            | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
-| `static/corpus`, `static/benchmarks`                                        | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
+| `src/shared/corpus`, `static/benchmarks`                                    | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
 | `src/site/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
 | `packages/hotstrings-web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
 | `video/`                                                                    | 58    | Remotion promotional video project                                                                          |
@@ -362,7 +364,7 @@ with the site build file list compared with the previous one:
 | ----- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | M1    | `src/{routes,lib,app.html}` to `src/site/`; `kit.files.src`; `#lib/*` import                                                    | `enhanced:img` relative sources, the benchmark glob root                 |
 | M2    | Site-only assets (`img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico`) to `src/site/static/`; generated `.site-static/` | Deploy CNAME check                                                       |
-| M3    | `src/shared/layouts/registry`, `static/corpus` to `src/shared/`; remote mirrors                                                 | Installed clients (mirror), source-run registry detection                |
+| M3    | `src/shared/layouts/registry`, `src/shared/corpus` to `src/shared/`; remote mirrors                                             | Installed clients (mirror), source-run registry detection                |
 | M4    | `static/ergopti`, layout parts of `static/layouts`, `static/benchmarks`, `static/ergopti_plus/old` to `src/ergopti/`            | `linux-layout.yml` filters, the XKB and keylayout generators             |
 | M5    | Lab UI and its engine from `_shared/ui/layout_*` to `src/lab/`                                                                  | Cross-imports with app UI helpers (`a11y_prefs.js`, i18n), packaging     |
 | M6    | `static/ergopti_plus` to `src/ergoptia/`                                                                                        | Updater seals and source pins (reseal in the same commit), signing paths |
