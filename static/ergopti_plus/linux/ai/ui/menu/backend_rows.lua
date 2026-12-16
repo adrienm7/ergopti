@@ -113,10 +113,13 @@ local function report_test(dialogs, name, ok, detail, elapsed_ms)
 	local text = tostring(detail or "")
 	local kind = (text:match("^HTTP 401") or text:match("^HTTP 403")) and "api_key_refused_" or "api_unreachable_"
 	local body = (tr("menu.llm." .. kind .. "body"):gsub("%%s", function() return name end))
-	-- The detail is the transport's or the server's English text: the log keeps
-	-- it, as on Windows and macOS, and the dialog says it in the user's language.
+	-- A server that answered names its own refusal ("HTTP 401: Wrong API Key"),
+	-- quoted under the localized sentence as Windows and macOS quote the
+	-- provider's message. Any other detail is this driver's English (transport,
+	-- empty reply...): the log keeps it, the dialog does not.
 	Logger.warn(LOG, "API test of '%s' failed: %s.", name, text)
-	dialogs.error(body, tr("menu.llm." .. kind .. "title"))
+	local provider = text:match("^HTTP %d+") and ("\n" .. text) or ""
+	dialogs.error(body .. provider, tr("menu.llm." .. kind .. "title"))
 end
 
 --- Whether the exact entry that started a test is still present.

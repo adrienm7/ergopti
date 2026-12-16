@@ -319,6 +319,9 @@ helpers.describe("AI menu: adding and testing a Cerebras key", function()
 		state.finish_test(false, "connection refused", 90)
 		restore()
 		helpers.assert_eq(state.error_titles[1], require("core.i18n.engine.i18n").get("menu.llm.api_unreachable_title"))
+		-- The transport's English detail stays in the log, out of the localized
+		-- dialog (i18n-raw-reason-2026-12-16).
+		helpers.assert_nil(state.errors[1]:find("connection refused", 1, true), state.errors[1])
 	end)
 
 	helpers.it("adds nothing when the key prompt is cancelled", function()

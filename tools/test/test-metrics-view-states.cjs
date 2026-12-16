@@ -123,7 +123,7 @@ for (const host of ['macos', 'windows', 'linux']) {
 	});
 }
 
-test('a good apps render retires the alert of a failed one, which names the cause only (met-14)', () => {
+test('a good apps render retires the alert of a failed one, which keeps the cause out (met-14)', () => {
 	const page = loadMetricsAppsPage('macos');
 	const { context } = page;
 	vm.runInContext(
@@ -134,12 +134,10 @@ test('a good apps render retires the alert of a failed one, which names the caus
 	const banner = context.document.getElementById('render-error-banner');
 	assert.ok(banner, 'a failed render raises its alert');
 	assert.equal(banner.role, 'alert');
-	assert.match(banner.textContent, /boom/);
-	assert.doesNotMatch(
-		banner.textContent,
-		/\n|\bat\b.*:\d+/,
-		'the alert names the cause, not the stack'
-	);
+	// The exception is English detail: the log keeps it, the alert says the
+	// failure in the reader's language (i18n-raw-reason-2026-12-16).
+	assert.doesNotMatch(banner.textContent, /boom/, 'the English cause stays out of the alert');
+	assert.doesNotMatch(banner.textContent, /\n|\bat\b.*:\d+/, 'the alert holds no stack');
 	// The empty period returns early from the render: it is a good render too.
 	vm.runInContext('getAggregatedData = __aggregate; manifestData = {};', context);
 	context.renderDashboard();

@@ -936,7 +936,7 @@ _CMJ_PostBootDirectPublication(Metadata, Refuse) {
 	}
 }
 Test("config journal: post-boot direct current14 no-op and writer keep genuine admission",
-	_CMJ_PostBootDirectPublication.Bind('[_meta]`nschema_version = 28', false))
+	_CMJ_PostBootDirectPublication.Bind('[_meta]`nschema_version = 29', false))
 Test("config journal: post-boot direct future99 no-op and writer refuse without borrowing boot",
 	_CMJ_PostBootDirectPublication.Bind('[_meta]`nschema_version = 99', true))
 Test("config journal: post-boot direct nonversion no-op and writer refuse without borrowing boot",

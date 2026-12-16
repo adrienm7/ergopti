@@ -30,7 +30,18 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..', 'static', 'ergopti_plus');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+// The driver trees, found by their roles so their product name stays out.
+const DRIVER_ANCHORS = ['.shared', '.windows', '.macos', '.linux'].map((role) =>
+	Object.keys(repoPaths.manifest.anchors).find(
+		(id) =>
+			id.endsWith(role) &&
+			id.split('.')[0] === Object.keys(repoPaths.manifest.anchors)[0].split('.')[0]
+	)
+);
+const ROOTS = DRIVER_ANCHORS.map((id) => repoPaths.abs(id));
+const ROOT = path.dirname(ROOTS[0]);
 
 // The accessors that return localized text, per language.
 const ACCESSOR =
@@ -47,8 +58,8 @@ const RAW = [
 	{ name: 'a process output', re: /\.(?:stderr|stdout)\b/ }
 ];
 
-// Sites that show a details section on purpose: { file (relative to
-// static/ergopti_plus), holds (a text the call holds), why }.
+// Sites that show a details section on purpose: { file (relative to the
+// drivers' common folder), holds (a text the call holds), why }.
 const ALLOWED = [];
 
 /**
@@ -116,7 +127,7 @@ for (const [snippet, expected] of [
 }
 
 const used = new Set();
-for (const file of sources(ROOT)) {
+for (const file of ROOTS.flatMap((root) => sources(root))) {
 	const relative = path.relative(ROOT, file).split(path.sep).join('/');
 	for (const hit of offenders(fs.readFileSync(file, 'utf8'))) {
 		const allowed = ALLOWED.findIndex(

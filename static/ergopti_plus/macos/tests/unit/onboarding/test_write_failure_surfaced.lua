@@ -35,17 +35,19 @@ local ANSWERS = {
 	operations = { { path = "llm.enabled", value = true }, { path = "hotstrings.trigger_char", value = "ù" } },
 }
 
---- Asserts the refusal every failed commit must produce.
+--- Asserts the refusal every failed commit must produce. The writer's own
+--- reason is English detail: the log keeps it, the localized dialog never
+--- quotes it (i18n-raw-reason-2026-12-16).
 --- @param state table Fixture state.
---- @param detail string|nil Text the error dialog must quote.
+--- @param detail string|nil The writer's reason, which the dialog must not quote.
 local function assert_refused(state, detail)
 	helpers.assert_eq(state.notifications, 0, "no success notification")
 	helpers.assert_eq(state.deferred, 0, "no reload over unwritten answers")
 	helpers.assert_eq(#state.alerts, 1)
 	helpers.assert_true(state.alerts[1].body:find("onboarding.error.write_failed", 1, true) ~= nil)
 	if detail then
-		helpers.assert_true(state.alerts[1].body:find(detail, 1, true) ~= nil,
-			"the writer's own reason reaches the dialog: " .. state.alerts[1].body)
+		helpers.assert_nil(state.alerts[1].body:find(detail, 1, true),
+			"the writer's own reason stays out of the dialog: " .. state.alerts[1].body)
 	end
 end
 
