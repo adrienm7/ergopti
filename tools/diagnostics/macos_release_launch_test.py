@@ -339,6 +339,8 @@ class PublishedArchiveTests(unittest.TestCase):
                 "tools/build/macos-release-archives.cjs",
                 "tools/lib/owned-descriptor-read.cjs",
                 "tools/lib/paths.cjs",
+                "tools/lib/repo-paths.cjs",
+                "manifest/paths.json",
                 "static/ergopti_plus/_shared/updater/data/defaults.json",
             ):
                 target = root / relative
