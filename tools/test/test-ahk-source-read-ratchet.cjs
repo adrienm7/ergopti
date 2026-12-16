@@ -31,8 +31,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS_DIR = path.join(ROOT, 'static', 'ergopti_plus', 'windows', 'tests');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+// The Windows driver's anchor, found by its role so its product name stays out.
+const WINDOWS_DRIVER_ID = Object.keys(repoPaths.manifest.anchors).find((id) =>
+	id.endsWith('.windows')
+);
+const TESTS_DIR = repoPaths.abs(WINDOWS_DRIVER_ID, 'tests');
 const BASELINE = path.join(__dirname, 'source-read-baseline.json');
 const FRAMEWORK = path.join(TESTS_DIR, 'test_framework.ahk');
 const HELPER_CALL =
