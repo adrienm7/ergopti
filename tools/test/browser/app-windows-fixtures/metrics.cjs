@@ -296,7 +296,7 @@ module.exports = [
 				// Opened from the keyboard: the focus goes into the dialog and the
 				// page behind it is inert, Escape closes it and gives the focus back.
 				name: 'app-filter',
-				enter: async (page) => {
+				enter: async (page, speech) => {
 					const opener = page.locator('#app_filter_btn');
 					await opener.focus();
 					await page.keyboard.press('Enter');
@@ -308,6 +308,14 @@ module.exports = [
 						await opener.evaluate((node) => node === document.activeElement),
 						'Escape closes the app filter and the focus returns to its opener'
 					);
+					// The period status is written on the frame after the filter
+					// closed; under a screen reader, the reopened dialog's focus
+					// speech must not cut it off before it is said (Orca missed it
+					// in both walks of run 49759306416 as the focus moved on).
+					await page.waitForFunction(
+						() => document.getElementById('range_status').textContent.trim() !== ''
+					);
+					if (speech) await speech.settle();
 					await opener.press('Enter');
 					assert.ok(await inDialog(), 'the app filter opens again');
 				}

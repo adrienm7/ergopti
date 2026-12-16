@@ -13,7 +13,8 @@
  * Each reader answers: start, stop, toContent(page) (put its cursor at the top
  * of the page's content, the browser window in front), nextHeading,
  * nextLandmark, tab, and during(action) (what it said while an action ran,
- * for live regions). Each move returns every phrase said from its start
+ * for live regions; the action is given settle(), which waits until the
+ * reader has said what the page owes it so far). Each move returns every phrase said from its start
  * until the reader is silent again (transcript.cjs).
  *
  * The moves to the web content follow @guidepup/playwright 0.21.0
@@ -177,7 +178,7 @@ function transcribedReader(name, reader, transcript, hooks) {
 			listening();
 			await transcript.quiet();
 			const mark = transcript.mark();
-			await action();
+			await action({ settle: () => transcript.quiet({ observe: true }) });
 			const said = await transcript.collect(mark, LIVE_REGION_WAIT_MS);
 			listening();
 			return said;
@@ -485,7 +486,8 @@ function dryReader() {
 				});
 				window.__srDryObserver = observer;
 			});
-			await action();
+			// The dry reader speaks the tree at once: nothing to wait for.
+			await action({ settle: async () => {} });
 			await delay(300);
 			return page.evaluate(() => {
 				window.__srDryObserver.disconnect();

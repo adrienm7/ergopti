@@ -217,7 +217,7 @@ async function liveTarget(reader, page, state) {
 			attributes: true
 		});
 	});
-	const said = await reader.during(() => state.enter(page));
+	const said = await reader.during((speech) => state.enter(page, speech));
 	const { texts, appeared } = await page.evaluate(() => {
 		window.__srObserver.disconnect();
 		const flat = (text) => text.replace(/\s+/g, ' ').trim();
