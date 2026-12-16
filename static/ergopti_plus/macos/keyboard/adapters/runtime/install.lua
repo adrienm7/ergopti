@@ -175,12 +175,17 @@ end
 local function parse_role(role, code, stdout)
 	local line = type(stdout) == "string" and stdout:match("^([^\n]*)\n?$") or nil
 	if line == nil then return false, REASON.UNANSWERED, "no answer line" end
-	local result = line:match("^" .. role.kind .. "|1|([%w%-]+)$")
+	local result, relayed = line:match("^" .. role.kind .. "|1|([%w%-]+)|([%w%._@:%+,%-]+)$")
+	if not result then result = line:match("^" .. role.kind .. "|1|([%w%-]+)$") end
 	if result and code == 0 then
 		local settled = role.results[result]
-		if settled == true then return true end
-		if settled then return false, settled[1], settled[2] end
-		return false, REASON.UNANSWERED, "unknown helper result " .. result
+		if settled == true and relayed == nil then return true end
+		-- Field report 2026-12-16: a half-finished result said only « a service step did not finish »; the launcher
+		-- now relays the helper's trail after it, which names that step.
+		if type(settled) == "table" then
+			return false, settled[1], settled[2] .. (relayed and (", trail " .. relayed) or ""), M.trail_cause(relayed)
+		end
+		return false, REASON.UNANSWERED, "unknown helper result " .. line:sub(#role.kind + 4)
 	end
 	local request = role.kind .. "_REQUEST|1|"
 	if line == request .. "cancelled" then return false, REASON.CANCELLED, nil end

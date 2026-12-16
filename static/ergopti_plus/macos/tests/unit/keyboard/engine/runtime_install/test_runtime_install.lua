@@ -126,6 +126,29 @@ helpers.describe("owned runtime first install", function()
 		helpers.assert_eq(odd.reason, "install_unanswered")
 	end)
 
+	-- Field report 2026-12-16: a reinstall over a complete install ended « files-published-service-cleanup-pending »
+	-- with exit 0, so the shell's stderr, which carried the helper trail, was dropped and nothing named the step.
+	helpers.it("names the service step a half-finished install relays after its result", function()
+		local trail = "vhid-provision-failed-destination,refused-destination:OwnedRuntimeVirtualHIDProvisionOwner.swift:28"
+		local installer, world = fake(function()
+			return 0, "OWNED_RUNTIME_INSTALL|1|files-published-service-cleanup-pending|" .. trail .. "\n"
+		end)
+		local result
+		installer.install(function(ok, reason, detail, cause)
+			result = { ok = ok, reason = reason, detail = detail, cause = cause }
+		end)
+		helpers.assert_eq(result.ok, false)
+		helpers.assert_eq(result.reason, "install_cleanup_pending")
+		helpers.assert_eq(result.detail, "the runtime files were published but a service step did not finish, trail " .. trail)
+		helpers.assert_eq(result.cause, "destination")
+		helpers.assert_eq(#world.commands, 1, "no activation after a half-finished install")
+		-- A full success never carries a trail: a line that does is not read as installed.
+		local odd = install((fake(function()
+			return 0, "OWNED_RUNTIME_INSTALL|1|files-published-services-observed-staging-retired|" .. trail .. "\n"
+		end)))
+		helpers.assert_eq(odd.reason, "install_unanswered")
+	end)
+
 	-- Field report 2026-11-23: the redaction read `refused-destination@OwnedRuntimeFirstInstallOwner.swift:62` as an
 	-- e-mail address, so the log, the error dialog and the report all said `<email>:62` instead of the cause.
 	helpers.it("keeps the helper trail's refusal through the diagnostics redaction", function()

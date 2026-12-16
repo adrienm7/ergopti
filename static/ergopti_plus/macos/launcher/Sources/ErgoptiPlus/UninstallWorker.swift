@@ -30,10 +30,11 @@ enum OwnedRuntimeUninstall {
 	static let ownedFolder = "/Library/Application Support/Ergopti"
 	static let runtimeDirectory = "/Library/Application Support/Ergopti/Runtime"
 	/// The ledgers a first install leaves when it stops half-way: the install journal
-	/// (OwnedRuntimeInstallJournal), which the next helper's exclusive create refuses to find, and the Core plist's
-	/// ledger (OwnedRuntimeCorePlistCustody.Job.core), which names a plist the stale step removes. The install
-	/// journal is listed last: it is removed last, so an interrupted retirement is still seen as debt.
-	static let staleLedgers = [".runtime-service-journal", ".runtime-install-journal"]
+	/// (OwnedRuntimeInstallJournal), which the next helper's exclusive create refuses to find, and the two plist
+	/// ledgers (OwnedRuntimeCorePlistCustody.Job.core and .virtualHID), which name the plists the stale step removes,
+	/// so a helper that found one would read it as debt and stop at cleanup pending. The install journal is listed
+	/// last: it is removed last, so an interrupted retirement is still seen as debt.
+	static let staleLedgers = [".runtime-service-journal", ".runtime-vhid-service-journal", ".runtime-install-journal"]
 	/// The helper's copy stage, `.runtime-install-` and an upper-case UUID (OwnedRuntimeFirstInstallOwner). The
 	/// shell's own staged helper, `.runtime-installer-<UUID>`, does not match it.
 	static let installStagePattern = ".runtime-install-????????-????-????-????-????????????"
@@ -109,9 +110,12 @@ enum OwnedRuntimeUninstall {
 	/// Retires what an earlier install left at the Runtime path before the first install runs: the helper refuses
 	/// an existing Runtime or Core job by design, and the driver offers the install only when an installed file is
 	/// missing or unreadable, so a half-published or older Runtime refused every retry at `refused-destination`
-	/// with no way out (field report 2026-11-23). It retires the Core job and the Runtime folder with the uninstall's
-	/// own steps; the VirtualHIDDevice job is left to the install helper, which bootstraps an exact plist already
-	/// on disk. Each step ends with `; ` for the staged program that follows.
+	/// with no way out (field report 2026-11-23). It retires both owned jobs and the Runtime folder with the
+	/// uninstall's own steps. The VirtualHIDDevice job goes too: the first-install helper refuses a loaded one
+	/// (`OwnedRuntimeVirtualHIDProvisionOwner`, `.destination`) after it has published the files and started the
+	/// Core, so every reinstall over a complete install, the one the identity refusal offers, ended
+	/// `files-published-service-cleanup-pending` (field report 2026-12-16). Each step ends with `; ` for the staged
+	/// program that follows.
 	///
 	/// It then retires the transaction an earlier helper left (stale_install). Field report 2026-11-24: an install
 	/// that stopped after its publication intent kept `.runtime-install-journal`, which no helper ever recovers
@@ -134,7 +138,7 @@ enum OwnedRuntimeUninstall {
 			+ "[ -d \"$task_stage\" ] && [ ! -L \"$task_stage\" ] || exit 77; /bin/rm -rf \"$task_stage\"; fi; done; "
 		let ledgers = staleLedgers.map { "/bin/rm -f '\(ownedFolder)/\($0)'; " }.joined()
 		return "task_step=\(busyStep); " + busy + formerRuntimeProgram()
-			+ "task_step=stale_runtime; " + retirementSteps([coreJob]).map { $0 + "; " }.joined()
+			+ "task_step=stale_runtime; " + retirementSteps(jobs).map { $0 + "; " }.joined()
 			+ "task_step=stale_install; " + stages + ledgers
 	}
 

@@ -11,7 +11,8 @@ import Security
 /// requirement and its digest again before its one `--owned-install-first` transaction runs.
 ///
 /// One stdout line answers, for keyboard/adapters/runtime/install.lua:
-/// - `OWNED_RUNTIME_INSTALL|1|<result>` relays the helper's own closed line (exit 0);
+/// - `OWNED_RUNTIME_INSTALL|1|<result>[|<trail>]` relays the helper's own closed line (exit 0), with the helper's
+///   trail notes (`trailCause`) after a half-finished result, which names the service step that did not finish;
 /// - `OWNED_RUNTIME_INSTALL_REQUEST|1|refused|<reason>` before any prompt (exit 77);
 /// - `OWNED_RUNTIME_INSTALL_REQUEST|1|cancelled` when the prompt was closed (exit 1);
 /// - `OWNED_RUNTIME_INSTALL_REQUEST|1|failed|<status>[|<step>[|<trail>]]` when the administrator shell failed
@@ -213,10 +214,14 @@ enum OwnedRuntimeInstallMainOperation {
 			program = OwnedVirtualHIDDaemonReportMainOperation.stagedHelperProgram(source: helper.path, stage: stage,
 				requirement: requirement, digest: hex(SHA256.hash(data: bytes))) { executable in
 				// The helper retires its own stage on success; any other exit leaves a copy only this shell can remove.
+				// The helper's trail goes to stdout with its answer line: `do shell script` drops the stderr of a
+				// shell that succeeded, and the helper exits 0 with a half-finished result, so the service step that
+				// did not finish was never named (field report 2026-12-16). A failed shell keeps it on stderr.
 				driverStep + staleStep + "task_step=helper; task_status=0; task_line=$(/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "
-					+ OwnedVirtualHIDDaemonReportMainOperation.quote(executable) + " " + mode.helperArgument + ") || task_status=$?; "
+					+ OwnedVirtualHIDDaemonReportMainOperation.quote(executable) + " " + mode.helperArgument + " 2>&1) || task_status=$?; "
 					+ "if [ -d \(directory) ] && [ ! -L \(directory) ]; then /bin/rm -rf \(directory); fi; "
-					+ "printf '%s\\n' \"$task_line\"; exit \"$task_status\""
+					+ "if [ \"$task_status\" = 0 ]; then printf '%s\\n' \"$task_line\"; else printf '%s\\n' \"$task_line\" >&2; fi; "
+					+ "exit \"$task_status\""
 			}
 		} catch {
 			return refuse("helper_unreadable", "the downloaded installer helper could not be read and verified")
@@ -243,13 +248,32 @@ enum OwnedRuntimeInstallMainOperation {
 			return answer(mode.requestKind + "|1|failed|" + String(number) + (step.map { "|" + $0 } ?? "")
 				+ (cause.map { "|" + $0 } ?? ""), 75)
 		}
-		let line = (output.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-		guard let relayed = relayedLine(line, mode: mode) else {
+		let shellOutput = output.stringValue ?? ""
+		guard let relayed = relayedAnswer(shellOutput, mode: mode) else {
 			LauncherLog.write("\(mode.logName): the helper answered no closed result line.")
 			return answer(mode.requestKind + "|1|failed|unanswered", 75)
 		}
 		LauncherLog.write("\(mode.logName): the helper answered \(relayed).")
 		return answer(relayed, 0)
+	}
+
+	/// The helper's full successes: any other closed result is half-finished and carries the trail.
+	static let fullSuccesses: Set<String> = ["files-published-services-observed-staging-retired", "service-repaired-observed"]
+
+	/// The answer line for the administrator shell's output: the helper's one closed result line, then, after a
+	/// half-finished result, `|` and the helper's trail notes (trailCause), which name the step that did not finish.
+	/// - Parameters:
+	///   - output: The shell's standard output: the helper's answer line, its trail notes and any other line it wrote
+	///     on stderr, in any order.
+	///   - mode: The transaction this role ran.
+	/// - Returns: The line to answer, or nil unless exactly one line of this mode's kind is present and it is closed.
+	static func relayedAnswer(_ output: String, mode: Mode) -> String? {
+		let answers = output.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
+			.filter { $0.hasPrefix(mode.helperKind + "|") }
+		guard answers.count == 1, let line = relayedLine(answers[0], mode: mode) else { return nil }
+		let result = String(line.dropFirst(mode.helperKind.count + 3))
+		guard !fullSuccesses.contains(result), let trail = trailCause(output) else { return line }
+		return line + "|" + trail
 	}
 
 	/// The helper's closed result line for this mode, or nil for anything else (another mode's line included).
