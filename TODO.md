@@ -34,6 +34,12 @@ shared escapers (`tools/lib/text-escape.cjs`), one HTML strip scanner (`tools/li
 from a file (`spawnBashScript`), the site test server redirecting to its own directories only, bounded mock LLM
 requests, a per-run container API key, the relay hop accepting only an offered SOCKS method, and the archived refusal
 probe made linear. They close on the first `main` analysis that holds the fixes.
+CodeQL alerts #178 to #181 are fixed on `dev` (2026-12-16: the Python test TLS servers refuse TLS 1.0 and 1.1, regexes
+take literals through `escapeRegExp`, the dev banner check strips through `html-strip.cjs`); #177 (relay hop SOCKS
+method, RFC 1928) is dismissed as a false positive with its reason. CodeQL Go (default setup) analyses the
+`native_http` root package and resolves `golang.org/x/sys/unix`: no pin is needed.
+The 2026-12-16 release broke three times on lanes only `main` runs: every other ref now runs a « Mutation rehearsal »
+lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
 
 - [x] **[macOS, release-blocking for v1.1.4] Every reload refuses the capture owner** (maintainer field log
       2026-12-09 10:53–11:04, v1.1.3): 15 × 1 s retries then capture_lost and « Ergopti Karabiner lease preparation
@@ -563,33 +569,13 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
-- [ ] **[CI] Intermittent double free at AppImage boot on ubuntu:24.04** (CI run 47882699395, job
-      « Linux / Install and launch (AppImage package) », 2026-12-07; the same job passed on runs 47912132713 and
-      47846037748). The boot logged « Dynamic hotstrings initialised (29 rule(s)). » then glibc aborted with
-      `free(): double free detected in tcache 2`, and the harness reported « The AppImage exited before its status
-      window appeared. »; the other ten images (Arch, Fedora, openSUSE, Debian, ubuntu:26.04…) passed. Just before,
-      `adapters.keyboard_layout` could not enumerate the keymap (`xkbcomp -xkb "$DISPLAY"` unavailable in the
-      container), so the suspects are the next boot stages after the dynamic hotstrings: the native keymap/XKB
-      bindings (libxkbcommon FFI handles freed twice when the layout is unresolved) and the bundled lgi/GLib objects
-      on glibc 2.39. Reproduce by looping the AppImage boot in an ubuntu:24.04 container with `MALLOC_CHECK_=3` and
-      a core dump, then fix the owner that frees twice.
-      Investigated 2026-12-08, not reproduced, cause not pinned. It is the only occurrence in the last 200 workflow
-      runs (every « Install and launch » failure log and the Linux job logs of the last eight CI runs searched). The
-      v1.1.2 AppImage, run in an ubuntu:24.04 chroot with the CI's packages, Xvfb and stalonetray, takes the CI path
-      exactly (layout unresolved with « inverse-desktop-source-unavailable », since the image has `xkbcomp` but not
-      `libxkbcommon-x11.so.0`; the same « Cannot enumerate » line), and 1,070 fresh-home boots there plus 40 on
-      Debian 13 never aborted. A boot under valgrind memcheck had no invalid free through the tray and seven idle
-      minutes, and 60 boots with an `LD_PRELOAD` quarantine (every `free` held back and re-checked) found no double
-      free. What this rules out: luajit has one thread until the tray starts GTK (`pool-spawner`, `gmain`, `gdbus`
-      appear afterwards), so no thread races at the abort point; the AppImage runtime is static musl and cannot print
-      a glibc message; `xkb_capture.lua` frees its `identity` string once per load. What remains: a glibc process in
-      that chain (luajit, `su`, `dbus-run-session`, `dbus-daemon`) frees twice on a path that depends on the run, e.g.
-      a finaliser whose timing follows address-hashed table order under ASLR, or the runner's host (Docker
-      overlayfs, kernel, CPU count). Do not try `MALLOC_CHECK_=3`: it needs `libc_malloc_debug.so`, which
-      crashes on the first legitimate free of a libxkbcommon string. Next step: make the next occurrence name its
-      process and native stack. Build a 20-line `SIGABRT` handler that prints the pid, `comm` and
-      `backtrace_symbols_fd`, compile it on the runner, `LD_PRELOAD` it in `appimage-distro-check.sh`, and print the
-      whole `app.log`, not its last 25 lines.
+- [ ] **[CI] Confirm the luv 1.44.2 pin of the Linux private runtime** (root cause of the intermittent double free
+      at AppImage boot, CI run 47882699395, 2026-12-07). Every Linux package carried Ubuntu 22.04's lua-luv
+      1.36.0-0, which keys a directory handle by its address: a closed handle collected after the next `fs_opendir`
+      reused that address closes the live directory, whose own closedir frees it again. Fixed on 2026-12-16:
+      `appimage-oldest-lts.sh` builds luv from `native-source-pins.json` (luv 1.44.2) and the stager refuses a luv
+      that aborts on that reuse (`LUV_DIRECTORY_REUSE_PROBE`). Not run locally (WSL could not start). Close on the
+      first green `dev` run of the oldest-LTS AppImage build and « Install and launch (AppImage package) ».
 
 - [ ] **[FIELD] Arch Linux, KDE Plasma 6 Wayland: « rien ne marche à part le tray » (Discord report, 2026-11-25).**
       User system: Arch, Plasma 6.8.3, Frameworks 6.32, Qt 6.12, kernel 7.3.5, ThinkPad X270 (HD 520), AppImage and
@@ -720,22 +706,16 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       source; item 31's lane runs once its runtime build is green; item 40, the eight Karabiner
       default/recommended/switch variants, runs on a Developer ID signed build (the ad hoc signed receipt passed in
       run 42929436137).
-- [ ] **[RELEASE] CodeQL Go.** CodeQL is GitHub's default setup, a repository setting: re-enable Go once the
-      `native_http` Go module is published, then check that the analysis lists the root package (it imports
-      `golang.org/x/sys/unix` on Linux and macOS); pin x/sys v0.37.0 there only if it does not (no `require` is added
-      meanwhile, since CI runs with `GOPROXY=off`).
-- [ ] **[CI] Intermittent fixtures.** Close each once it stays green over further runs; no known code is left. Both
-      were green in run 48154770855, the only complete green `dev` run of 2026-12-08 (the runs before it failed or were
-      cancelled): read the next ones.
-  - Linux: desktop-webview's COSMIC toplevel fake, « the worker kept running after the compositor finished » (run
-    45119239568): its exit wait is bounded in wall-clock time since 2026-11-24 (`tests/hardware/lib/child_exit.lua`);
-  - Windows: the `config` group, including the config-transition timer custody (bound 2048,
-    `test-windows-config-timer-custody-bound.cjs`) and one `run_llm_model_browser` watchdog on
-    `model-browser-native-json` (43347126427, not reproduced).
-- [ ] **[CI] Dev prerelease numbering after a new core.** No `v1.1.x-dev.*` tag exists yet (dev prereleases are opt-in
-      through the `Dev-Prerelease: yes` trailer, the newest is v1.0.10-dev.179). The first one after a release must tag
-      `v<next>-dev.1` (the counter restarts with each new core); the two macOS dev tools pick the newest tag by core
-      then counter (`test-ci-release-reruns.cjs`). Close on that first tag.
+- [ ] **[CI] Intermittent fixtures.** Read on 2026-12-16 over the last 100 `ci.yml` runs (44 failed): the COSMIC
+      toplevel fake (45119239568), the Windows `config` group and the `run_llm_model_browser` watchdog (43347126427)
+      never failed again, so they are closed. Fixed: the GitHub API 502 inside CI scripts (the macOS build's managed
+      Ollama handoff on `actions/runs/<id>/jobs`) now goes through `tools/ci/github-api-read.cjs`, which repeats a
+      5xx or a dropped connection after 5, 15 and 30 s (`test-github-api-read.cjs`). Left, each needing the run id of
+      a failure before any change:
+  - the site redirect: « Install and launch (Stable site) » of run 49759306371 (main, 2026-12-16) stayed on
+    `/studio/` (the test server's trailing-slash redirect) for the whole wait instead of reaching `/lab`
+    (`site-structure.playwright.cjs` `exerciseRedirects`); the log does not name the engine, so first print it;
+  - the Windows UIA flake and the artifact download timeouts: no occurrence among those 44 failed runs.
 
 ## Maintainer decisions pending
 

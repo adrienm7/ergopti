@@ -319,6 +319,19 @@ must be judged by what it points to, use `luv.fs_stat` or `stat -L`, never
 `posix.stat`; a test of that path injects a `posix` port with these semantics
 so it fails on a host without luaposix too.
 
+### project-linux-luv-below-1-44-2-double-frees-directories
+
+luv before 1.44.2 keys a `uv_dir` handle by its address in the registry: once
+`fs_closedir` frees that address, glibc's tcache hands it to the next
+`fs_opendir`, and the closed handle's finaliser, run whenever the collector
+reaches it, closes the live directory, whose own closedir frees it again
+(`free(): double free detected in tcache 2`, CI run 47882699395). Ubuntu
+22.04's lua-luv is 1.36.0-0, so the private runtime must never stage the
+build host's luv. Action: the oldest-LTS build compiles luv from
+`tools/build/native-source-pins.json`, and the stager's
+`LUV_DIRECTORY_REUSE_PROBE` refuses a luv that aborts on the reuse; a test
+lane that builds luv from the pin cannot see this, only the staged runtime can.
+
 ### project-linux-keymap-before-libxkbcommon-1-8
 
 `xkbcli dump-keymap-{wayland,x11}` only exists from libxkbcommon 1.8; Ubuntu
