@@ -60,10 +60,9 @@ Test("hotstrings: ShouldActivateDeadkey reads MagicKey from ScriptInformation (n
 ; so with a custom trigger_char those expansions silently never fired. The glyph may
 ; only reach a trigger through ScriptInformation (§5.2 — the key lives in one place).
 _TDUDMK_NoHardcodedMagicGlyphInTriggers() {
-	SplitPath(A_ScriptDir, , &WindowsDir)
-	Src := ""
-	try Src := FileRead(WindowsDir . "\hotstrings\engine\catalogue\distances.ahk")
-	Assert(Src != "", "hotstrings/engine/catalogue/distances.ahk must be readable")
+	; Read by base name, so a move of the catalogue file cannot break the claim.
+	Src := _DriverFileSource("distances.ahk")
+	Assert(Src != "", "the distances catalogue must be readable")
 	Code := _StripFullLineComments(Src)
 	Assert(InStr(Code, Chr(0x2605)) = 0,
 		"no trigger may hardcode the magic-key glyph — compose it from ScriptInformation[MagicKey] so a custom trigger_char still fires (§5.2)")

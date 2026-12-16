@@ -72,7 +72,6 @@
 			"meta/hotstrings/engine/catalogue/test_text_expansion_critical_path.ahk \"\\hotstrings\\hotstrings.ahk\"",
 			"meta/hotstrings/engine/engine/test_fire_log_defer_after_suppress.ahk \"\\hotstrings\\engine\\matcher\\dispatch.ahk\"",
 			"meta/hotstrings/engine/engine/test_fire_log_defer_after_suppress.ahk \"\\hotstrings\\engine\\matcher\\inputhook.ahk\"",
-			"meta/hotstrings/engine/magic_key/test_deadkey_uses_dynamic_magic_key.ahk \"\\hotstrings\\engine\\catalogue\\distances.ahk\"",
 			"meta/hotstrings/engine/personal/test_load_once.ahk \"\\Ergoptia.ahk\"",
 			"meta/hotstrings/engine/personal/test_seed.ahk \"/Ergoptia.ahk\"",
 			"meta/hotstrings/engine/personal/test_shortcuts_compiled_include_path.ahk \"\\Ergoptia.ahk\"",
