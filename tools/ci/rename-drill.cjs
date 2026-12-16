@@ -20,11 +20,15 @@
  * `--platform windows` also builds the native helpers with the PowerShell
  * build scripts and loads and runs the AutoHotkey suite's fast subset in the
  * moved copy; `--platform macos` runs the Lua meta group and `swift build` of
- * the native launcher there. The nightly rename-drill workflow runs both on
- * their own OS, so a move that only Windows or macOS code notices fails too.
+ * the native launcher there. Some generators need Linux tools (the pinned
+ * Debian makensis), so the nightly rename-drill workflow moves on Linux,
+ * keeps the moved tree with `--emit <tar>`, and the Windows and macOS jobs
+ * run their gates in it with `--moved <tar>`: a move that only Windows or
+ * macOS code notices fails too.
  *
  * USAGE: node tools/ci/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
- *                                       [--platform windows|macos]
+ *                                       [--platform windows|macos] [--emit <tar>]
+ *        node tools/ci/rename-drill.cjs --moved <tar> --platform windows|macos
  * ==============================================================================
  */
 
@@ -85,17 +89,21 @@ const PLATFORM_GATES = {
 };
 
 function parseArgs(argv) {
-	const opts = { scratch: null, build: true, list: false, platform: null };
+	const opts = { scratch: null, build: true, list: false, platform: null, emit: null, moved: null };
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === '--scratch') opts.scratch = path.resolve(argv[++i]);
 		else if (argv[i] === '--skip-build') opts.build = false;
 		else if (argv[i] === '--list') opts.list = true;
+		else if (argv[i] === '--emit') opts.emit = path.resolve(argv[++i]);
+		else if (argv[i] === '--moved') opts.moved = path.resolve(argv[++i]);
 		else if (argv[i] === '--platform') {
 			opts.platform = argv[++i];
 			if (!Object.hasOwn(PLATFORM_GATES, opts.platform))
 				throw new Error(`--platform must be one of ${Object.keys(PLATFORM_GATES).join(', ')}.`);
 		} else throw new Error(`Unknown argument ${argv[i]}.`);
 	}
+	if (opts.moved && !opts.platform) throw new Error('--moved needs --platform.');
+	if (opts.moved && opts.emit) throw new Error('--moved and --emit exclude each other.');
 	return opts;
 }
 
@@ -157,6 +165,25 @@ function readyRoots() {
 	return { ready, blocked };
 }
 
+/**
+ * The throwaway path a root moves to. A root the public map serves moves
+ * inside the folder that serves it, so it stays published (at a new URL) and
+ * the generators that derive its URLs from the map still resolve it; any other
+ * root moves under zz_drill/.
+ * @param {string} id A movable root id.
+ * @param {string} suffix The run's unique suffix.
+ * @returns {string} Repository-relative target path.
+ */
+function drillTarget(id, suffix) {
+	const name = `zz_drill_${id.replace(/\W/g, '_')}_${suffix}`;
+	const root = repoPaths.rel(id);
+	const servers = repoPaths.manifest.public
+		.map((entry) => repoPaths.rel(entry.from))
+		.filter((from) => root.startsWith(`${from}/`))
+		.sort((a, b) => b.length - a.length);
+	return servers.length ? `${servers[0]}/${name}` : `zz_drill/${name}`;
+}
+
 function run(cwd, cmd, args, env = {}) {
 	console.log(`$ ${cmd} ${args.join(' ')}`);
 	const result = spawnSync(cmd, args, {
@@ -170,8 +197,53 @@ function run(cwd, cmd, args, env = {}) {
 		throw new Error(`${cmd} ${args.join(' ')} failed with status ${result.status}.`);
 }
 
+/**
+ * An empty scratch folder: the one given, or a fresh temporary one.
+ * @param {string|null} given --scratch value.
+ * @returns {string} Absolute path.
+ */
+function emptyScratch(given) {
+	const scratch =
+		given || fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'rename-drill-'));
+	fs.mkdirSync(scratch, { recursive: true });
+	if (fs.readdirSync(scratch).length) throw new Error(`${scratch} is not empty.`);
+	return scratch;
+}
+
+/**
+ * Extracts a tar into the scratch folder. tar reads it by a bare name from
+ * there: GNU tar, first on PATH under Git for Windows, takes the "C:" of an
+ * absolute Windows path for a remote host.
+ * @param {string} archive Absolute path of the tar, outside the scratch folder.
+ * @param {string} scratch Absolute path of the empty scratch folder.
+ */
+function extractInto(archive, scratch) {
+	const name = `rename-drill-${process.pid}.tar`;
+	fs.copyFileSync(archive, path.join(scratch, name));
+	run(scratch, 'tar', ['-xf', name]);
+	fs.rmSync(path.join(scratch, name));
+}
+
+/** Shares the checkout's installed packages with a copy instead of a second npm ci. */
+function linkPackages(scratch) {
+	fs.symlinkSync(
+		path.join(repoPaths.REPO_ROOT, 'node_modules'),
+		path.join(scratch, 'node_modules'),
+		'junction'
+	);
+}
+
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
+	if (opts.moved) {
+		// The tree a Linux drill moved and regenerated: only this OS's gates run.
+		const scratch = emptyScratch(opts.scratch);
+		extractInto(opts.moved, scratch);
+		linkPackages(scratch);
+		runPlatformGates(scratch, opts.platform);
+		console.log(`Rename drill passed the ${opts.platform} gates in the moved tree.`);
+		return;
+	}
 	const { ready, blocked } = readyRoots();
 	console.log(`Movable roots ready for the drill: ${ready.join(', ') || '(none)'}`);
 	for (const [id, n] of Object.entries(blocked))
@@ -182,19 +254,13 @@ function main() {
 		return;
 	}
 
-	const scratch =
-		opts.scratch ||
-		fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'rename-drill-'));
-	fs.mkdirSync(scratch, { recursive: true });
-	if (fs.readdirSync(scratch).length) throw new Error(`${scratch} is not empty.`);
+	const scratch = emptyScratch(opts.scratch);
 	const root = repoPaths.REPO_ROOT;
-	// git archive writes exactly the tracked tree of HEAD. tar reads it by a
-	// bare name from the scratch folder: GNU tar, first on PATH under Git for
-	// Windows, takes the "C:" of an absolute Windows path for a remote host.
-	const archiveName = `rename-drill-${process.pid}.tar`;
-	run(root, 'git', ['archive', '--format=tar', '-o', path.join(scratch, archiveName), 'HEAD']);
-	run(scratch, 'tar', ['-xf', archiveName]);
-	fs.rmSync(path.join(scratch, archiveName));
+	// git archive writes exactly the tracked tree of HEAD.
+	const archive = path.join(path.dirname(scratch), `rename-drill-head-${process.pid}.tar`);
+	run(root, 'git', ['archive', '--format=tar', '-o', archive, 'HEAD']);
+	extractInto(archive, scratch);
+	fs.rmSync(archive);
 	const ident = [
 		'-c',
 		'user.name=Rename drill',
@@ -207,10 +273,10 @@ function main() {
 	run(scratch, 'git', ['add', '-A']);
 	run(scratch, 'git', [...ident, 'commit', '-q', '-m', 'drill base']);
 	// The site build and the gates need the installed packages, not a second npm ci.
-	fs.symlinkSync(path.join(root, 'node_modules'), path.join(scratch, 'node_modules'), 'junction');
+	linkPackages(scratch);
 
 	const suffix = process.env.GITHUB_RUN_ID || String(process.pid);
-	const plan = ready.map((id) => ({ id, to: `zz_drill/${id.replace(/\W/g, '_')}_${suffix}` }));
+	const plan = ready.map((id) => ({ id, to: drillTarget(id, suffix) }));
 	const planFile = path.join(scratch, '..', `rename-drill-plan-${suffix}.json`);
 	fs.writeFileSync(planFile, JSON.stringify(plan));
 	const mover = path.join(scratch, repoPaths.rel('tools.maintainer', 'move-folder.cjs'));
@@ -218,6 +284,12 @@ function main() {
 	for (const [id, file, ...args] of FAST_SUBSET)
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
 	if (opts.platform) runPlatformGates(scratch, opts.platform);
+	if (opts.emit) {
+		// The moved and regenerated tree, for the Windows and macOS gates.
+		run(scratch, 'git', ['add', '-A']);
+		run(scratch, 'git', [...ident, 'commit', '-q', '-m', 'drill moved']);
+		run(scratch, 'git', ['archive', '--format=tar', '-o', opts.emit, 'HEAD']);
+	}
 	// A root the site serves keeps its URL only through the public map of
 	// restructure batch M2; until then a moved served root would 404 at
 	// prerender, so the build proves only moves of unserved roots.
@@ -233,4 +305,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { readyRoots, PLATFORM_GATES };
+module.exports = { readyRoots, drillTarget, parseArgs, PLATFORM_GATES };

@@ -1,0 +1,71 @@
+// tools/test/test-rename-drill.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Rename Drill Test
+ * DESCRIPTION:
+ * tools/ci/rename-drill.cjs must move a root the public map serves inside the
+ * folder that serves it (so URL generators still resolve it) and any other
+ * root under zz_drill/, refuse an unknown platform or a moved tree without
+ * one, and name only platform
+ * gates that exist: each gate runs from a manifest id and its script or
+ * package is tracked there.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { drillTarget, parseArgs, PLATFORM_GATES } = require('../ci/rename-drill.cjs');
+
+// A served root stays below its longest serving folder; an unserved one leaves it.
+const servers = repoPaths.manifest.public.map((entry) => repoPaths.rel(entry.from));
+for (const id of repoPaths.manifest.movable) {
+	const root = repoPaths.rel(id);
+	const target = drillTarget(id, '42');
+	const server = servers
+		.filter((from) => root.startsWith(`${from}/`))
+		.sort((a, b) => b.length - a.length)[0];
+	assert(target.endsWith(`_42`), `${id}: the run suffix makes ${target} unique`);
+	if (server) assert.equal(path.posix.dirname(target), server, `${id} stays served`);
+	else assert.equal(path.posix.dirname(target), 'zz_drill', `${id} is not served`);
+	assert(!target.startsWith(`${root}/`), `${id} does not move into itself`);
+}
+// Both kinds occur, so neither branch passes vacuously.
+const kinds = new Set(
+	repoPaths.manifest.movable.map((id) => path.posix.dirname(drillTarget(id, '1')) === 'zz_drill')
+);
+assert.equal(kinds.size, 2, 'the movable roots include served and unserved ones');
+
+assert.throws(() => parseArgs(['--platform', 'amiga']), /--platform must be one of/);
+assert.equal(parseArgs(['--platform', 'macos']).platform, 'macos');
+// The Windows and macOS jobs only run gates in a tree a Linux drill moved.
+assert.throws(() => parseArgs(['--moved', 'moved.tar']), /--moved needs --platform/);
+assert.throws(
+	() => parseArgs(['--moved', 'a.tar', '--emit', 'b.tar', '--platform', 'windows']),
+	/exclude each other/
+);
+
+// Every gate runs where its id points and names a tracked script or package.
+let gates = 0;
+for (const [platform, list] of Object.entries(PLATFORM_GATES)) {
+	for (const [id, command, args] of list) {
+		assert(Object.hasOwn(repoPaths.ids, id), `${platform}: ${id} is a manifest id`);
+		const cwd = repoPaths.abs(id);
+		const target =
+			command === 'swift'
+				? path.join(args[2], 'Package.swift')
+				: args.find((a) => /\.(ps1|ahk|lua)$/.test(a));
+		assert(target, `${platform}: ${command} ${args.join(' ')} names its script`);
+		assert(fs.existsSync(path.join(cwd, target)), `${platform}: ${target} exists under ${id}`);
+		gates++;
+	}
+}
+assert(gates >= 6, `the platform gates are listed (${gates})`);
+
+console.log(
+	`[OK] rename drill: targets of ${repoPaths.manifest.movable.length} roots, ${gates} platform gates`
+);

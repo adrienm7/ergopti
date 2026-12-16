@@ -63,12 +63,16 @@ regenerates, runs the product-name ratchet and prints the manual checklist of
 every movable root whose baseline count is zero to a throwaway name with the
 mover, then builds the site and runs a fast subset. It runs in the Common
 integration lot `integration-generators-and-parity`. Its reach grows as the
-baseline shrinks. `.github/workflows/rename-drill.yml` runs it nightly on
-Windows (`--platform windows`: the PowerShell builds of the native helpers,
-then the AutoHotkey suite's load gate and meta group in the moved copy) and on
-macOS (`--platform macos`: the Lua meta group and `swift build` of the native
-launcher), and on every `dev` push that changes `manifest/`, the mover or the
-drill.
+baseline shrinks. A root the public map serves moves inside the folder that
+serves it, so the generators that derive its URLs still resolve it.
+
+`.github/workflows/rename-drill.yml` runs it nightly and on every `dev` push
+that changes `manifest/`, the mover or the drill: a Linux job moves and
+regenerates (some generators need Linux tools) and keeps the moved tree
+(`--emit`), then a Windows job (`--moved <tar> --platform windows`: the
+PowerShell builds of the native helpers, the AutoHotkey suite's load gate and
+meta group) and a macOS job (`--platform macos`: the Lua meta group and
+`swift build` of the native launcher) run their gates in it.
 
 ## Path table
 

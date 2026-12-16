@@ -1,12 +1,14 @@
 # .github/workflows/rename-drill.yml
 #
 # The rename drill (tools/ci/rename-drill.cjs) on Windows and macOS. The Common
-# lane runs it on Linux with the Node gates and the site build; these jobs move
-# the same roots in a scratch copy, then run what only their OS can run there:
-# on Windows the PowerShell builds of the native helpers and the AutoHotkey
-# suite's load gate and meta group, on macOS the Lua meta group and the native
-# launcher's `swift build`. Nightly on dev, and on every dev push that changes
-# the paths manifest, the mover or the drill itself.
+# lane runs it on Linux with the Node gates and the site build. Here a Linux
+# job moves the same roots and regenerates (some generators need Linux tools,
+# such as the pinned Debian makensis), keeps the moved tree, and the Windows
+# and macOS jobs run what only their OS can run in it: on Windows the
+# PowerShell builds of the native helpers and the AutoHotkey suite's load gate
+# and meta group, on macOS the Lua meta group and the native launcher's
+# `swift build`. Nightly on dev, and on every dev push that changes the paths
+# manifest, the mover or the drill itself.
 
 name: Rename drill
 
@@ -33,12 +35,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  move:
+    name: 'Rename drill (move on Linux)'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # A scheduled run starts from the default branch's workflow; it drills dev.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+
+      - name: Install the generators' native tools
+        timeout-minutes: 10
+        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
+
+      - name: Move every ready root and keep the moved tree
+        run: node tools/ci/rename-drill.cjs --skip-build --emit "$RUNNER_TEMP/moved.tar"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rename-drill-moved-tree
+          path: ${{ runner.temp }}/moved.tar
+          retention-days: 1
+          if-no-files-found: error
+
   windows:
     name: 'Rename drill (Windows)'
+    needs: move
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      # A scheduled run starts from the default branch's workflow; it drills dev.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
@@ -54,6 +91,11 @@ jobs:
 
       - run: npm ci
         shell: pwsh
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rename-drill-moved-tree
+          path: ${{ runner.temp }}/moved
 
       - name: Export the manifest paths
         shell: pwsh
@@ -74,12 +116,13 @@ jobs:
           if (-not $ahk) { throw 'AutoHotkey64.exe not found in the runtime archive.' }
           "AHK=$ahk" >> $env:GITHUB_ENV
 
-      - name: Rename drill with the Windows gates
+      - name: Windows gates in the moved tree
         shell: pwsh
-        run: node tools/ci/rename-drill.cjs --skip-build --platform windows
+        run: node tools/ci/rename-drill.cjs --moved "$env:RUNNER_TEMP\moved\moved.tar" --platform windows
 
   macos:
     name: 'Rename drill (macOS)'
+    needs: move
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -93,6 +136,11 @@ jobs:
           cache: 'npm'
 
       - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: rename-drill-moved-tree
+          path: ${{ runner.temp }}/moved
 
       # The runner needs LuaFileSystem and luv, as on the Linux unit lots.
       - name: Install Lua 5.4, LuaFileSystem and luv
@@ -110,7 +158,7 @@ jobs:
           echo "LUA_PATH=$("${rocks[@]}" path --lr-path);;" >> "$GITHUB_ENV"
           echo "LUA_CPATH=$("${rocks[@]}" path --lr-cpath);;" >> "$GITHUB_ENV"
 
-      - name: Rename drill with the macOS gates
+      - name: macOS gates in the moved tree
         run: |
           lua5.4 -e 'require("lfs"); require("luv")'
-          node tools/ci/rename-drill.cjs --skip-build --platform macos
+          node tools/ci/rename-drill.cjs --moved "$RUNNER_TEMP/moved/moved.tar" --platform macos
