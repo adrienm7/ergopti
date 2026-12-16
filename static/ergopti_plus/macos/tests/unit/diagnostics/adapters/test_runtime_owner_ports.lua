@@ -179,4 +179,29 @@ helpers.describe("owned runtime ports", function()
 		helpers.assert_eq(Ports.virtual_hid_extension_version(), "1.8.0")
 		helpers.assert_eq(Ports.unpinned_count(), 0)
 	end)
+
+	-- The driver-only update built its updater without the network port vhid_update.lua
+	-- requires, so it threw before any step: the Tap-Holds row's update did nothing
+	-- the user could see (vhid-update-network-port).
+	helpers.it("runs the driver-only update through a fully wired updater (vhid-update-network-port)", function()
+		local saved_route = package.loaded["keyboard.engine.network_download"]
+		package.loaded["keyboard.engine.network_download"] = {
+			command = function(_, curl_args) return "/usr/bin/curl", curl_args end,
+		}
+		package.loaded["keyboard.adapters.runtime.vhid_update"] = nil
+		package.loaded["diagnostics.adapters.field_check_ports"] = {
+			exec = function(_, _, _, callback) callback(1, "", "refused") end,
+		}
+		package.loaded["diagnostics.adapters.runtime_owner_ports"] = nil
+		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
+		local Ports = helpers.load_with_stubs("diagnostics.adapters.runtime_owner_ports", {
+			processInfo = { processID = 777 },
+		})
+		local result
+		local called, failure = pcall(Ports.update_virtual_hid, function(ok, reason) result = { ok = ok, reason = reason } end)
+		package.loaded["keyboard.engine.network_download"] = saved_route
+		helpers.assert_true(called, "the update must start: " .. tostring(failure))
+		helpers.assert_eq(result and result.ok, false)
+		helpers.assert_eq(result.reason, require("keyboard.adapters.runtime.vhid_update").REASON.STORE)
+	end)
 end)

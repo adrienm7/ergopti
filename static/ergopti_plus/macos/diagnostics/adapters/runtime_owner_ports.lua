@@ -153,6 +153,23 @@ end
 
 local vhid_updater
 
+--- The one VirtualHIDDevice updater, created on first use for the driver-only
+--- update and the first install's driver fetch alike. The update path once built
+--- it without its network port, which vhid_update.lua requires, so the
+--- driver-only update threw before any step and the user saw nothing.
+--- @return table updater { update, fetch } (keyboard/adapters/runtime/vhid_update.lua).
+local function driver_updater()
+	vhid_updater = vhid_updater or require("keyboard.adapters.runtime.vhid_update").new({
+		exec = FieldCheckPorts.exec,
+		expand = FileSystem.expand_path,
+		network_command = function(curl_args)
+			return require("keyboard.engine.network_download").command("VIRTUAL-HID", curl_args)
+		end,
+		progress = reporter("driver_update", false),
+	})
+	return vhid_updater
+end
+
 --- Replaces the installed VirtualHIDDevice with the pinned driver, once the
 --- user confirmed it (keyboard/adapters/runtime/vhid_update.lua).
 --- @param callback function fn(ok, reason|nil, explanation|nil).
@@ -162,12 +179,7 @@ function M.update_virtual_hid(callback)
 	if not manifest then
 		return callback(false, Update.REASON.UNPINNED, "the runtime manifest could not be read")
 	end
-	vhid_updater = vhid_updater or Update.new({
-		exec = FieldCheckPorts.exec,
-		expand = FileSystem.expand_path,
-		progress = reporter("driver_update", false),
-	})
-	vhid_updater.update(manifest.virtual_hid_device, callback)
+	driver_updater().update(manifest.virtual_hid_device, callback)
 end
 
 local runtime_installer
@@ -183,11 +195,7 @@ local function installer()
 			local Update = require("keyboard.adapters.runtime.vhid_update")
 			local manifest = load_manifest()
 			if not manifest then return fetched(false, Update.REASON.UNPINNED, "the runtime manifest could not be read") end
-			vhid_updater = vhid_updater or Update.new({ exec = FieldCheckPorts.exec, expand = FileSystem.expand_path,
-				network_command = function(curl_args)
-					return require("keyboard.engine.network_download").command("VIRTUAL-HID", curl_args)
-				end, progress = reporter("driver_update", false) })
-			vhid_updater.fetch(manifest.virtual_hid_device, fetched)
+			driver_updater().fetch(manifest.virtual_hid_device, fetched)
 		end,
 		progress = reporter("install", false),
 	})
