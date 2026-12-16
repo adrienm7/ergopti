@@ -171,13 +171,23 @@ _MLG_ConfigurationCorpus() {
 
 _MLG_CheckConfigurationCorpus(Code, Expected) {
 	AssertEqual(Expected["parent"], t("menu.configuration.title"), Code . ": the parent caption _MI_StageConfiguration adds")
+	; A macOS-only row (the permissions assistant) is hidden on Windows
+	; (corpus macos_only, hidden_row_reasons.json).
+	MacOnly := Map()
+	if Expected.Has("macos_only")
+		for _, Caption in Expected["macos_only"]
+			MacOnly[Caption] := true
+	Children := []
+	for _, Caption in Expected["children"]
+		if !MacOnly.Has(Caption)
+			Children.Push(Caption)
 	Built := _MI_BuildConfigurationMenu()
 	try {
 		Labels := _MLG_NativeLabels(Built)
-		AssertEqual(Expected["children"].Length, Labels.Length, Code . ": one native row per corpus row")
+		AssertEqual(Children.Length, Labels.Length, Code . ": one native row per corpus row")
 		; The corpus holds the visible caption; a native menu stores each literal
 		; "&" doubled (manifest_menu.ahk), the renderer's own encoding.
-		for Position, Caption in Expected["children"]
+		for Position, Caption in Children
 			AssertEqual(Caption == "-" ? "" : StrReplace(Caption, "&", "&&"), Labels[Position],
 				Code . ": Configuration row " . Position)
 	} finally _CTC_ReleaseMenu(Built)
