@@ -70,7 +70,6 @@ local REASON_TEXT = {
 	[REASON.NOT_OFFERED] = "karabiner.owned_runtime_reason.not_offered",
 	[REASON.REPAIR_PENDING] = "karabiner.owned_runtime_reason.repair_pending",
 }
-local UNKNOWN_REASON_TEXT = "karabiner.owned_runtime_reason.unknown"
 M.REASON_TEXT = REASON_TEXT
 
 --- The user's sentence for a refusal reason, never the reason itself.
@@ -85,7 +84,7 @@ function M.reason_sentence(reason)
 		elseif reason:sub(1, 12) == "vhid_update_" then key = "karabiner.owned_runtime_reason.driver"
 		elseif reason:sub(1, 9) == "approval_" then key = "karabiner.owned_runtime_reason.activation" end
 	end
-	return i18n.get(key or UNKNOWN_REASON_TEXT)
+	return i18n.get(key or "karabiner.owned_runtime_reason.unknown")
 end
 
 -- The two offers: their facade operation, their texts and their log wording.
