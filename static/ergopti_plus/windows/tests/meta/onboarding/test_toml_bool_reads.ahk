@@ -124,8 +124,6 @@ _OTB_NoHostReimplementsTheBoolTest() {
 
 ; §5.2: the helper must exist in exactly one place.
 _OTB_HelperHasASingleDefinition() {
-	Body := _DriverFuncBody("TomlCacheBool")
-	Assert(Body != "", "TomlCacheBool() must exist in the shared TOML layer")
 
 	Src := _DriverSourceNoComments()
 	Count := 0

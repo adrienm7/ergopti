@@ -143,12 +143,11 @@ _LBBC_Count(Haystack, Needle) {
 
 _LBBC_EveryRuntimeWriterUsesCanonicalEditor() {
 	Src := _DriverSourceNoComments()
-	Editor := _DriverFuncBody("_LLM_Bridge_ApplyBufferEdit")
 	Commit := _DriverFuncBody("_LLM_Bridge_CommitInjectedText")
 	Options := _DriverFuncBody("_LLM_Bridge_InjectionOptions")
 	Accepted := _DriverFuncBody("LLM_Bridge_OnAccept")
 	Inline := _DriverFuncBody("LLM_Engine_OnResults")
-	Assert(Src != "" and Editor != "" and Commit != "" and Options != ""
+	Assert(Src != "" and Commit != "" and Options != ""
 		and Accepted != "" and Inline != "",
 		"LLM buffer writer bodies must be source-visible")
 	; One module-scope initializer plus the one assignment in the editor. A third

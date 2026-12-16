@@ -355,8 +355,6 @@ _A0720HS_PrefixBoundariesAreDerived() {
 	; than the matcher gated on. No writer-managed refresh remains: the preview and
 	; the matcher both call _HSE_WordBoundarySet() with live inputs, which makes the
 	; original bug unrepresentable rather than merely guarded.
-	Assert(_DriverFuncBody("_HSE_WordBoundarySet") != "",
-		"_HSE_WordBoundarySet() must exist as the single word-boundary derivation")
 
 	Src := _DriverSourceNoComments()
 	Assert(RegExMatch(Src, "globals+_PREFIX_WORD_BOUNDARIES") == 0,

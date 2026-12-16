@@ -49,8 +49,6 @@ _MLG_LanguageRowCarriesItsFlag() {
 			"the French flag icon must be the one the language selector draws, got " . Path)
 		AssertTrue(FileExist(Path) != "", "the French flag icon must ship at " . Path)
 		AssertEqual("", I18nFlagIconPath("xx"), "a locale without a flag icon draws none")
-		Body := _DriverFuncBody("_HS_LanguageRows")
-		AssertTrue(Body != "", "_HS_LanguageRows must be found")
 		; Empty category menus avoid borrowing native category/count ownership;
 		; the real language switch and declared parent still render for every pack.
 		Packs := HotstringsLanguageCategories()

@@ -54,12 +54,10 @@ _KLSD_ReadSource(RelPath) {
 ; ====================================================
 
 _KLSD_HardeningHelpersExist() {
-	ScanBody := _DriverFuncBody("KL_ScanMaxEventId")
-	ResolveBody := _DriverFuncBody("KL_ResolveStartId")
-	Assert(ScanBody != "",
-		"KL_ScanMaxEventId must exist in the driver source and scan the durable ledger tail")
-	Assert(ResolveBody != "",
-		"KL_ResolveStartId must exist in the driver source and keep event identifiers monotonic")
+	AssertTrue(IsSet(KL_ScanMaxEventId),
+		"KL_ScanMaxEventId must exist and scan the durable ledger tail")
+	AssertTrue(IsSet(KL_ResolveStartId),
+		"KL_ResolveStartId must exist and keep event identifiers monotonic")
 }
 Test("keystats: id-collision hardening helpers exist (kl-stop-dead-no-exit-flush)", _KLSD_HardeningHelpersExist)
 

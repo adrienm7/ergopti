@@ -18,7 +18,7 @@ _TNLC_Source() {
  Source .= SubStr(Passive, Start, Stop - Start) . "`n"
  LedgerOwner := _DriverProductionFileForSymbol("KeyboardArbiterEnsureForLedger", _DriverDir)
  AssertTrue(LedgerOwner != "" && FileExist(LedgerOwner) != "", "The unrelated native resume owner must exist")
- AssertTrue(_DriverFuncBody("KeyboardArbiterEnsureForLedger") != "", "The passive port corresponds to an actual production owner")
+ AssertTrue(IsSet(KeyboardArbiterEnsureForLedger), "The passive port corresponds to an actual production owner")
  ; This child has no global keyboard hook. Count the unrelated resume request;
  ; never install an owner or substitute TakeNote's lifecycle admission.
  Source .= 'KeyboardArbiterEnsureForLedger(StartFn := 0) {' . "`n"

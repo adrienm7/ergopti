@@ -71,8 +71,7 @@ Test("api_entries: save path dispatches LLM_RemoteIsReady_Async instead (remote-
 ; ====================================================
 
 _RAVB_AsyncProbeExists() {
-	Body := _DriverFuncBody("LLM_RemoteIsReady_Async")
-	Assert(Body != "", "LLM_RemoteIsReady_Async must exist in ai/engine/api/remote.ahk (remote-api-validate-blocks-message-pump)")
+	AssertTrue(IsSet(LLM_RemoteIsReady_Async), "LLM_RemoteIsReady_Async must exist in ai/engine/api/remote.ahk (remote-api-validate-blocks-message-pump)")
 }
 Test("api_remote: LLM_RemoteIsReady_Async is defined (remote-api-validate-blocks-message-pump)", _RAVB_AsyncProbeExists)
 

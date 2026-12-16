@@ -815,8 +815,6 @@ _KLRMedia_PreservesForeignTemporaryTable() {
 Test("Semantic media history: foreign temporary table is preserved", _KLRMedia_PreservesForeignTemporaryTable)
 
 _KLRMedia_RetainsCleanupRefusal() {
-	Body := _DriverFuncBody("KLR__MediaProjectionRows")
-	AssertTrue(Body != "", "negative controls require the actual projection owner function")
 	Db := _KLRMedia_OpenFixture()
 	try {
 		NativeExceptDrop := (OwnedDb, Sql) => InStr(Sql, "DROP TABLE", true) ? false : SQLite_Exec(OwnedDb, Sql)
@@ -888,7 +886,6 @@ Test("Semantic media history: compatible warm cache private upgrade", _KLRMedia_
 
 _KLRMedia_UpgradeRefusalPreservesPublished() {
 	global _SharedDir
-	AssertTrue(_DriverFuncBody("KLR_UpgradeMediaCache") != "", "the negative schedule requires the actual upgrade owner")
 	KLR_ResetCache()
 	Db := _KLRManifest_OpenFixture((OwnedDb) => SQLite_Exec(OwnedDb,
 		FileRead(_SharedDir . "\metrics\data\db\schema.sql", "UTF-8")))
@@ -915,7 +912,6 @@ _KLRMedia_UpgradeRefusalPreservesPublished() {
 Test("Semantic media history: failed cache upgrade retains published source", _KLRMedia_UpgradeRefusalPreservesPublished)
 
 _KLRMedia_CheckedCloseRefusesLiveStatement() {
-	AssertTrue(_DriverFuncBody("SQLite_CloseChecked") != "", "the native close control requires its real source owner")
 	Db := _KLRManifest_OpenFixture()
 	Statement := 0
 	try {

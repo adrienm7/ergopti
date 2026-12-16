@@ -95,9 +95,8 @@ _PKCB_FocusedControlGenerationIsWiredToLiveCallbacks() {
 	Invalidate := _DriverFuncBody("_PrefixInvalidateInputContext")
 	Commit := _DriverFuncBody("_PrefixCommitInputContext")
 	OnKeyDown := _DriverFuncBody("_OnPrefixKeyDown")
-	Chord := _DriverFuncBody("_PrefixHandleCtrlContextChord")
 	Assert(OnChar != "" and Ensure != "" and Invalidate != "" and Commit != ""
-		and OnKeyDown != "" and Chord != "",
+		and OnKeyDown != "",
 		"input-context generation helpers and both live InputHook callbacks must be readable")
 
 	ProbePos := InStr(Ensure, "WIGetFocusedControlToken()")

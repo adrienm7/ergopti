@@ -90,12 +90,11 @@ _PBAT_ContextResetSitesUseOneOwner() {
 }
 
 _PBAT_BackspaceHasOneAtomicDecrement() {
-	KeyDown := _DriverFuncBody("_OnPrefixKeyDown")
 	Pair := _DriverFuncBody("_PrefixFeedBackspace")
 	Commit := _DriverFuncBody("_PrefixCommitBackspace")
 	Finish := _DriverFuncBody("_PrefixFinishBackspace")
 	Synthetic := _DriverFuncBody("HS_CommitSyntheticEffect")
-	Assert(KeyDown != "" and Pair != "" and Commit != "" and Finish != "" and Synthetic != "",
+	Assert(Pair != "" and Commit != "" and Finish != "" and Synthetic != "",
 		"backspace transition bodies must be source-visible")
 
 	After := _PBAT_Key(0x08, 0x0E, "abc", "abc")
