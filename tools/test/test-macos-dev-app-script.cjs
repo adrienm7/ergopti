@@ -24,18 +24,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
-const GUARDIAN_LABEL = JSON.parse(
-	fs.readFileSync(
-		require('../lib/repo-paths.cjs').abs(
-			'ergoptia.shared',
-			'core',
-			'text',
-			'data',
-			'identifiers.json'
-		),
-		'utf8'
-	)
-).service_labels.macos_remap_guardian;
+const GUARDIAN_LABEL = require('../lib/identifiers.cjs').service_labels.macos_remap_guardian;
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-macos-dev-app.sh';
