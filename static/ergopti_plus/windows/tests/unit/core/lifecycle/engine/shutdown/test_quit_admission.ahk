@@ -275,12 +275,10 @@ _TQA_ToggleSites() {
 	Body := _DriverFuncBody("ToggleFeatureV2")
 	Live := InStr(Body, "NotifyFeature(")
 	Assert(Live > 0 && InStr(Body, "NotifyFeature(", , Live + 1) > 0, "a feature row notifies on both of its paths")
-	Assert(InStr(_DriverFuncBody("ToggleGesturesEnabled"), "NotifyFeature(") > 0, "the gestures switch notifies")
-	Assert(InStr(_DriverFuncBody("SetScriptShortcutChordsOn"), "NotifyFeature(") > 0, "the script chords switch notifies")
-	Assert(InStr(_DriverFuncBody("ToggleHotstringsPreviewSwitch"), "NotifyFeature(") > 0, "a preview switch notifies")
+	; The gestures, script chords and preview switches are driven and their
+	; notices read in test_live_apply, test_script_control_submenu and
+	; test_switches.
 	Assert(InStr(_DriverFuncBody("_HS_CategorySelectionApply"), "NotifyFeature(") > 0, "a category selection notifies")
-	AssertEqual(0, InStr(_DriverFuncBody("ToggleGesturesEnabled"), "ReloadPreservingSuspend("),
-		"the gestures switch applies live, so its notice is never torn down by a reload")
 }
 Test("feature notices: the toggles of the Lua menus notify on Windows (PAR-45)", _TQA_ToggleSites)
 
