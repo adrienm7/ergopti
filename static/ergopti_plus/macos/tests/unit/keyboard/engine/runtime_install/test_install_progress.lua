@@ -320,7 +320,7 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 	end)
 
 	helpers.it("keeps the menu bar status across every redraw", function()
-		local source = assert(require("tests.support.source_file").read(helpers.driver_root() .. "/menu/ui/init.lua"))
+		local source = assert(helpers.read_driver_source("M.set_status_text = function(text, tooltip)"))
 		local declared = source:find("local _status_text, _status_tooltip = nil, nil", 1, true)
 		local icon = source:find("local function update_icon(custom_text)", 1, true)
 		local kept = source:find("custom_text = custom_text or _status_text", 1, true)
