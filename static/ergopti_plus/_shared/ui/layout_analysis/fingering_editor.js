@@ -279,9 +279,14 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 		const keyLine = el('p', 'la-fingering-row la-fingering-key-line');
 		const keyName = el('strong');
 		const fingerSelect = el('select');
+		// The finger list shows its label: a name read by screen readers only
+		// left speech and sighted users without one (WCAG 3.3.2, 2.5.3).
+		const fingerLabel = el('label');
+		const fingerText = document.createTextNode('');
+		fingerLabel.append(fingerText, fingerSelect);
 		const homeButton = el('button');
 		homeButton.type = 'button';
-		keyLine.append(keyName, fingerSelect, homeButton);
+		keyLine.append(keyName, fingerLabel, homeButton);
 		const actions = el('p', 'la-row la-fingering-actions');
 		const reset = el('button');
 		reset.type = 'button';
@@ -338,9 +343,7 @@ var LAYOUT_ANALYSIS_FINGERING = (function () {
 			reset.textContent = t('layout_analysis.fingering.reset');
 			exportButton.textContent = t('layout_analysis.fingering.export');
 			importText.textContent = t('layout_analysis.fingering.import');
-			// Named even while the key line is hidden: a hidden control is still
-			// in the accessibility tree of some readers, and nameless there.
-			fingerSelect.setAttribute('aria-label', t('layout_analysis.fingering.finger'));
+			fingerText.data = t('layout_analysis.fingering.finger') + ' ';
 			homeButton.textContent = t('layout_analysis.fingering.set_home');
 			mapBox.setAttribute('aria-label', t('layout_analysis.fingering.title'));
 			const board = E.keyboard(keyboardId(), profile() || undefined);

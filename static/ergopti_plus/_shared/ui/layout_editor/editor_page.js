@@ -5162,7 +5162,11 @@ var LayoutEditorPage = (function () {
 				type: 'text',
 				id: 'le-preview-input',
 				class: 'le-try-keys',
-				'aria-label': tl('preview.placeholder'),
+				// Named by the section's visible title, so speech users say what
+				// they see (WCAG 2.5.3); described by the bar, whose drawn
+				// placeholder tells what to do while it is empty.
+				'aria-labelledby': 'le-preview-title',
+				'aria-describedby': 'le-preview-output',
 				autocomplete: 'off',
 				onkeydown: (event) => {
 					// Tab and Shift+Tab move the focus on, as from any field: the
@@ -5229,7 +5233,7 @@ var LayoutEditorPage = (function () {
 				})
 			]);
 			return el('section', { class: 'le-preview' }, [
-				el('h2', { text: tl('preview.title') }),
+				el('h2', { id: 'le-preview-title', text: tl('preview.title') }),
 				bar,
 				result.pending
 					? el('p', { class: 'le-note', text: tl('preview.pending', { id: result.pending }) })
