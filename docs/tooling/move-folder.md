@@ -31,7 +31,8 @@ The dry run (the default) prints each move and the files it would rewrite.
 4. runs `git mv` for each folder, outermost first;
 5. writes the new manifest value and appends the old path to `former`, so the
    path ratchet refuses it from then on;
-6. rewrites the old path in the `literal_holders` (the docs), or in every
+6. rewrites the old path in the `literal_holders` (every Markdown file and a
+   few frozen data files), or in every
    tracked text file outside history with `--rewrite-literals` (for a root
    whose consumers are not all derived yet);
 7. runs every generator (`npm run gen`), unless `--no-gen`;

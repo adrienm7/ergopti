@@ -13,9 +13,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } fro
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { repoPaths } from './repo-paths.mjs';
 
 const VIDEO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT_DIR = join(VIDEO_ROOT, '..', 'src/site/static/media/ergopti_plus');
+const OUT_DIR = repoPaths.abs('site_media', 'ergopti_plus');
 const WORK_DIR = join(VIDEO_ROOT, 'out/gif-work');
 const GIF_WIDTH = 800;
 const GIF_FPS = 12;
