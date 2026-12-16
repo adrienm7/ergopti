@@ -17,10 +17,6 @@
 
 _LBMD_ModelDisplayText() {
 	global _LLM_Menu, LLM_API_PROVIDERS
-	Assert(_DriverFuncBody("_LLM_Menu_ModelDisplayText") != "",
-		"_LLM_Menu_ModelDisplayText must exist in menu_models.ahk")
-	Assert(_DriverFuncBody("_LLM_Menu_ApiEntryDisplayName") != "",
-		"_LLM_Menu_ApiEntryDisplayName must exist in menu_models.ahk")
 	SavedMenu := _LLM_Menu
 	try {
 		_LLM_Menu := Map("backend", "api", "model", "stale-ollama-tag",
@@ -434,17 +430,12 @@ _LBMD_Join(Items) {
 ; model-selector-single-json-encoder: a rename of the page's string helper
 ; turned it into a second JsonStringLiteral definition, which AutoHotkey
 ; refuses at load ("This function declaration conflicts with an existing
-; Func"), so the driver and the page harness could not start. One definition,
-; the shared encoder in core/text/engine/json.ahk.
+; Func"), so the suite itself cannot start with two. The one the page calls
+; must be the shared encoder, which neutralises the HTML delimiters.
 _LBMD_OneJsonStringEncoder() {
-	Source := _DriverSourceNoComments()
-	Count := 0, Pos := 1
-	while (Pos := RegExMatch(Source, "m)^JsonStringLiteral\(", &Match, Pos)) {
-		Count += 1
-		Pos += Match.Len
-	}
-	AssertEqual(1, Count, "the driver defines JsonStringLiteral exactly once (core/text/engine/json.ahk)")
-	AssertContains(_DriverFuncBody("JsonStringLiteral"), "escapeHtml", "that one is the shared encoder")
+	AssertEqual('"\u003ca\u0026\"b\"\u003e"', JsonStringLiteral('<a&"b">', true),
+		"the page's encoder escapes quotes and the HTML delimiters")
+	AssertEqual('"<a&>"', JsonStringLiteral("<a&>"), "HTML escaping is opt-in")
 }
 Test("model-selector-single-json-encoder: the driver defines one JSON string encoder",
 	_LBMD_OneJsonStringEncoder)
