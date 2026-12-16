@@ -75,7 +75,7 @@ jobs:
           if-no-files-found: error
 
       - name: Rename the application to a dummy name, run the product and Linux migration gates
-        run: node tools/ci/rename-drill.cjs --product Zorblax --platform linux --scratch "$RUNNER_TEMP/renamed" --emit "$RUNNER_TEMP/renamed.tar"
+        run: node tools/ci/rename-drill.cjs --product --platform linux --scratch "$RUNNER_TEMP/renamed" --emit "$RUNNER_TEMP/renamed.tar"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -141,7 +141,7 @@ jobs:
 
       - name: Windows folder migration in the renamed tree
         shell: pwsh
-        run: node tools/ci/rename-drill.cjs --product Zorblax --moved "$env:RUNNER_TEMP\renamed\renamed.tar" --platform windows --scratch "$env:RUNNER_TEMP\renamed-tree"
+        run: node tools/ci/rename-drill.cjs --product --moved "$env:RUNNER_TEMP\renamed\renamed.tar" --platform windows --scratch "$env:RUNNER_TEMP\renamed-tree"
 
   macos:
     name: 'Rename drill (macOS)'
@@ -192,4 +192,4 @@ jobs:
           path: ${{ runner.temp }}/renamed
 
       - name: macOS folder migration in the renamed tree
-        run: node tools/ci/rename-drill.cjs --product Zorblax --moved "$RUNNER_TEMP/renamed/renamed.tar" --platform macos --scratch "$RUNNER_TEMP/renamed-tree"
+        run: node tools/ci/rename-drill.cjs --product --moved "$RUNNER_TEMP/renamed/renamed.tar" --platform macos --scratch "$RUNNER_TEMP/renamed-tree"

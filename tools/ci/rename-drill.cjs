@@ -26,16 +26,17 @@
  * run their gates in it with `--moved <tar>`: a move that only Windows or
  * macOS code notices fails too.
  *
- * PRODUCT RENAME (`--product <Name>`, maintainer decision 2026-12-16): the
+ * PRODUCT RENAME (`--product`, maintainer decision 2026-12-16): the
  * same scratch copy, but the application is renamed instead of a folder:
  * the product rename tool sets its display name, file stem and
- * folder to the dummy name and regenerates, then the product gates run (the
+ * folder to a dummy name (the current display name reversed, so no file can
+ * spell it) and regenerates, then the product gates run (the
  * ratchets, the folder and log-name gates, the rename tool's own test) and,
  * per OS, the folder-migration tests, which must move the folders of the
  * replaced name with no other edit.
  *
  * USAGE: node tools/ci/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
- *                                       [--product <Name>]
+ *                                       [--product]
  *                                       [--platform windows|macos] [--emit <tar>]
  *        (the same script) --moved <tar> --platform windows|macos
  * ==============================================================================
@@ -150,11 +151,8 @@ function parseArgs(argv) {
 		else if (argv[i] === '--list') opts.list = true;
 		else if (argv[i] === '--emit') opts.emit = path.resolve(argv[++i]);
 		else if (argv[i] === '--moved') opts.moved = path.resolve(argv[++i]);
-		else if (argv[i] === '--product') {
-			opts.product = argv[++i];
-			if (!/^[A-Z][a-z]{3,}$/.test(opts.product || ''))
-				throw new Error('--product needs a capitalised dummy name, such as Zorblax.');
-		} else if (argv[i] === '--platform') {
+		else if (argv[i] === '--product') opts.product = true;
+		else if (argv[i] === '--platform') {
 			opts.platform = argv[++i];
 			if (
 				!Object.hasOwn(PLATFORM_GATES, opts.platform) &&
@@ -406,7 +404,14 @@ function productDrill(opts) {
 	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill base']);
 	run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
 	linkPackages(scratch);
-	const name = opts.product;
+	// The current name reversed: a real word in no file, so every hit the
+	// gates find after the rename was derived, never typed.
+	const current = require('../lib/products.cjs').name('app', 'display');
+	const reversed = [...current.toLowerCase()]
+		.reverse()
+		.join('')
+		.replace(/[^a-z]/g, '');
+	const name = reversed.charAt(0).toUpperCase() + reversed.slice(1);
 	const renamer = path.join(scratch, repoPaths.rel('tools.maintainer', 'rename-product.cjs'));
 	run(scratch, process.execPath, [
 		renamer,

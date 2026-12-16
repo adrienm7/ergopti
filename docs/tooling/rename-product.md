@@ -42,8 +42,8 @@ folders (`tools/codegen/codegen-app-dirs.cjs`). Every replaced value goes to
 `former`, and each driver's folder migration moves the folders of every former
 name at the next start (maintainer decisions, 2026-12-16).
 
-`node tools/ci/rename-drill.cjs --product Zorblax [--platform linux|macos|windows]`
-renames the application to a dummy name in a scratch copy of HEAD and runs the
+`node tools/ci/rename-drill.cjs --product [--platform linux|macos|windows]`
+renames the application to a dummy name (its current name reversed) in a scratch copy of HEAD and runs the
 product gates and the folder-migration tests there; the Rename drill workflow
 runs it on the three OS. It must pass with no other edit: a failure is a file
 that spells the name instead of deriving it, or a literal holder missing from

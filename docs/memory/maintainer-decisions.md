@@ -143,7 +143,7 @@ the generated files, shared corpora, the Windows `#Include` resolved at load
 time) are the manifest's `literal_holders`, which
 `tools/maintainer/rename-product.cjs` rewrites and then regenerates; old names
 go to `former`, which the folder migration reads. The product rename drill
-(`tools/ci/rename-drill.cjs --product Zorblax`, the Rename drill workflow)
+(`tools/ci/rename-drill.cjs --product`, the Rename drill workflow)
 renames the application to a dummy name in a scratch copy and runs the
 product gates and the folder-migration tests of the three OS there; it must
 pass with no other edit. Markdown and the shipped helpers kept the real name
