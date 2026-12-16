@@ -53,9 +53,9 @@
 		"static/ergopti_plus/windows/core/text/engine/toml/document.ahk": "02498c274c1dde5e626657da7e7c76f8f760917918f2ed99f73ee9d594a4f1fd",
 		"static/ergopti_plus/windows/updater/updater.ahk": "b5f0acfc229759b1cf949280398e5b14a23a98a602e1a58e3b35fe2623fc1d8e",
 		"static/ergopti_plus/windows/updater/engine/changelog.ahk": "92d780c3fdde9361a231af3eb3914dc89c80abf37e624621b2cf272bce117da9",
-		"static/ergopti_plus/windows/updater/engine/channels.ahk": "2920b71ebd593ef6cc4b965fb99be450445844b74b4a49b450633001a9c7b1f1",
+		"static/ergopti_plus/windows/updater/engine/channels.ahk": "cb1755914b485f483a7f798ff225f1ca34576c3dfe77574f4dac5c0263796c57",
 		"static/ergopti_plus/windows/updater/engine/config_backup.ahk": "b237ec198af10914af8b2c364934ebea218bdeda751cdb173df66d6523fdf4fa",
-		"static/ergopti_plus/windows/updater/engine/core.ahk": "1529e4f08fa683f7e73bc4235e6fa8af9f082c5b514f2a6a1669428a94eb3688",
+		"static/ergopti_plus/windows/updater/engine/core.ahk": "18bad30d9d7eaba36e3e677dfcab3fed7a8acdf79725113070f19d2d7f239f40",
 		"static/ergopti_plus/windows/updater/engine/release_install.ahk": "f50cb48c106989667485093b35365bfd878f20c5cb7299e1e26e90310e6512e8",
 		"static/ergopti_plus/windows/updater/engine/schedule.ahk": "e6a1591a824e17e81ce41d2f1b64a55ed6bc5b48c116b5dbdbc512d9d6aa2b67",
 		"static/ergopti_plus/windows/updater/engine/self_update.ahk": "bc53783659f0d21620b7a19351afd08e77bef2987024f973459cc9b80ebc26c4",
@@ -70,7 +70,7 @@
 	"diagnostic_only": true,
 	"private_cost_fixture_admitted": false,
 	"role": "candidate",
-	"source_pin_base": "0da1d63efb3f96421637f6d13fe0e93ca4a43163",
+	"source_pin_base": "aae2087b3c339340bc151d6e351149c5e5201a98",
 	"runtime_qualification": "UNRUN",
 	"source_authority": "Pins are data; actual HEAD/Git object/API/artifact receiving remains independently required."
 }
