@@ -125,7 +125,7 @@ enum OwnedRuntimeInstallerEntry {
 		guard let owner = OwnedRuntimeFirstInstallOwner.acquire() else { return .refused }
 		let done = DispatchSemaphore(value: 0)
 		var result: Result = .cleanupPending
-		DispatchQueue(label: "fr.ergopti.ergoptia.runtime.first-install", qos: .userInitiated).async {
+		DispatchQueue(label: Identifiers.ServiceLabels.macosCore + ".first-install", qos: .userInitiated).async {
 			defer { done.signal() }
 			do {
 				try owner.publishFirstInstallation()

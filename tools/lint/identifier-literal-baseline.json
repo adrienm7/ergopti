@@ -5,13 +5,13 @@
 			"host": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift": {
-			"bundle_id_or_label": 4
+			"bundle_id_or_label": 7
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
 			"bundle_id_or_label": 8
 		},
 		"tools/build/InstalledRuntimePublisher.hpp": {
-			"bundle_id_or_label": 4
+			"bundle_id_or_label": 7
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"host": 6
@@ -20,22 +20,25 @@
 			"host": 1
 		},
 		"tools/build/core_sdk/source/src/share/InstalledRuntimeConfirmedUpdatePeer.hpp": {
-			"bundle_id_or_label": 1
-		},
-		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenanceAdmission.hpp": {
-			"bundle_id_or_label": 3
-		},
-		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenancePeer.hpp": {
-			"bundle_id_or_label": 1
-		},
-		"tools/build/core_sdk/source/src/share/InstalledRuntimePublisher.hpp": {
 			"bundle_id_or_label": 4
 		},
-		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceLineage.hpp": {
+		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenanceAdmission.hpp": {
 			"bundle_id_or_label": 6
 		},
-		"tools/build/core_sdk/source/src/share/remap_runtime_installed_capture.hpp": {
+		"tools/build/core_sdk/source/src/share/InstalledRuntimeMaintenancePeer.hpp": {
+			"bundle_id_or_label": 3
+		},
+		"tools/build/core_sdk/source/src/share/InstalledRuntimePublisher.hpp": {
 			"bundle_id_or_label": 7
+		},
+		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceCoreEndpointBody.hpp": {
+			"bundle_id_or_label": 1
+		},
+		"tools/build/core_sdk/source/src/share/OwnedRuntimeMaintenanceLineage.hpp": {
+			"bundle_id_or_label": 7
+		},
+		"tools/build/core_sdk/source/src/share/remap_runtime_installed_capture.hpp": {
+			"bundle_id_or_label": 19
 		},
 		"tools/build/owned-runtime-native/installed_physical_source.mm": {
 			"bundle_id_or_label": 3
@@ -45,7 +48,17 @@
 			"app_file_name": 1
 		},
 		"tools/build/remap_runtime_build.py": {
-			"host": 1
+			"host": 1,
+			"bundle_id_or_label": 3
+		},
+		"tools/build/remap_runtime_identity.hpp": {
+			"bundle_id_or_label": 3
+		},
+		"tools/build/remap_runtime_patch.py": {
+			"bundle_id_or_label": 4
+		},
+		"tools/build/remap_runtime_producer.py": {
+			"bundle_id_or_label": 1
 		},
 		"tools/lib/menu-native-startup-binding.cjs": {
 			"app_file_name": 1
