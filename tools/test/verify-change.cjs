@@ -1977,7 +1977,7 @@ function baselineContext(baseRef) {
 				return { failed: [], unknown: ids };
 			}
 			const { loadInventory } = require(
-				path.join(baseRoot, 'tools', 'test', 'lib', 'js-feature-inventory.cjs')
+				path.join(baseRoot, ...repoRel('tools.test', 'lib', 'js-feature-inventory.cjs').split('/'))
 			);
 			const known = new Set(loadInventory(baseRoot).checks.map((check) => check.id));
 			const present = ids.filter((id) => known.has(id));
@@ -1986,7 +1986,10 @@ function baselineContext(baseRef) {
 			const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-js-'));
 			spawnSync(
 				process.execPath,
-				[path.join(baseRoot, 'tools', 'test', 'run-js-suite.cjs'), `--checks=${present.join(',')}`],
+				[
+					path.join(baseRoot, ...repoRel('tools.test', 'run-js-suite.cjs').split('/')),
+					`--checks=${present.join(',')}`
+				],
 				{
 					cwd: baseRoot,
 					stdio: 'inherit',

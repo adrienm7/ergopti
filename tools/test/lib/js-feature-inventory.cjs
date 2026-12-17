@@ -99,7 +99,7 @@ function loadInventory(root) {
 				['platforms', 'always', 'requires']
 			);
 			// "requires" names the host prerequisites the check cannot run without
-			// (tools/test/lib/host-prerequisites.cjs); verify-change reports a red
+			// (the host-prerequisites library beside this one); verify-change reports a red
 			// check whose prerequisite this host lacks as not run here.
 			if (Object.hasOwn(check, 'requires'))
 				requireInventory(

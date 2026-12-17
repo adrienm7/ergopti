@@ -119,9 +119,13 @@ assert.throws(() => missingPrerequisites(['ruby'], { hostedCi: false, probes: ab
 
 const features = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-verdict-inventory-'));
 try {
-	fs.mkdirSync(path.join(features, 'tools', 'test', 'features', 'probe'), { recursive: true });
+	const probeFolder = path.join(
+		features,
+		...require('../lib/repo-paths.cjs').rel('tools.test', 'features', 'probe').split('/')
+	);
+	fs.mkdirSync(probeFolder, { recursive: true });
 	fs.writeFileSync(
-		path.join(features, 'tools', 'test', 'features', 'probe', 'suite.json'),
+		path.join(probeFolder, 'suite.json'),
 		JSON.stringify({
 			schema_version: 1,
 			feature: 'probe',
