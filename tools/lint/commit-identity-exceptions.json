@@ -1,7 +1,7 @@
 {
 	"_comment": "Commits already on dev whose identity the gate refuses, kept by the maintainer's decision of 2026-12-17 (dev history is never rewritten). Each entry is one full commit id and its reason; check-commit-identity exempts exactly these ids from the fixture-identity refusal, never by name or by range.",
 	"fixture_identity": {
-		"reason": "A fixture test (test-lint-banner-marker-safety, test-ahk-encoding) ran under a Git hook with the hook's GIT_DIR inherited, so its `git config user.*` wrote « Commit fixture <fixture@example.invalid> » (and « Encoding Test ») into the shared repository config, and these seven commits took that identity. Fixed by « fix(test): keep a hook's GIT_DIR out of fixture repositories » (tools/test/lib/isolated-git-env.cjs).",
+		"reason": "A fixture test (test-lint-banner-marker-safety, test-ahk-encoding) ran under a Git hook with the hook's GIT_DIR inherited, so its `git config user.*` wrote « Commit fixture <fixture@example.invalid> » (and « Encoding Test ») into the shared repository config, and these seven commits took that identity. Fixed by « fix(test): keep a hook's GIT_DIR out of fixture repositories ».",
 		"commits": [
 			"3528c69355b434a595515da01c2c67aa22e9a9ce",
 			"a1697ea6e537646cd8f4ab315d93ca7af09a615b",

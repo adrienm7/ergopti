@@ -30,7 +30,7 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.dirname(require('../lib/repo-paths.cjs').abs('tools'));
 const HOOK = path.join(ROOT, '.husky', 'pre-push');
 // How long the stand-in npm waits in the kill case before giving up itself.
 const HANG_SECONDS = 8;

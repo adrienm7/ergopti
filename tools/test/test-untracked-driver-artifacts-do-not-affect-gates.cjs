@@ -30,7 +30,11 @@ const MACOS_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'macos');
 const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
 const DRIVER_ROOTS_LIB = 'tools/lib/driver-roots.cjs';
 const KNOWN_DEBT_LIB = 'tools/test/lib/known-debt.cjs';
-const GIT_ISOLATION_LIB = 'tools/test/lib/isolated-git-env.cjs';
+const GIT_ISOLATION_LIB = require('../lib/repo-paths.cjs').rel(
+	'tools.test',
+	'lib',
+	'isolated-git-env.cjs'
+);
 const GATES = [
 	PLATFORM_GATE,
 	'tools/test/test-driver-tree-parity.cjs',

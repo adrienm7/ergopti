@@ -30,7 +30,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REDIRECTING, isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const TOOLS = require('../lib/repo-paths.cjs').abs('tools');
 
 // ===== 1) The helper drops exactly the redirecting variables =====
 
@@ -156,18 +156,18 @@ const GIT_SPAWN = /['"`]git['"`]/;
 const INIT_ARG = /\[\s*['"`]init['"`]|['"`]init['"`]\s*[,\]]/;
 const missing = [];
 let creators = 0;
-for (const file of walk(path.join(ROOT, 'tools'))) {
+for (const file of walk(TOOLS)) {
 	const text = fs.readFileSync(file, 'utf8');
 	if (!GIT_SPAWN.test(text) || !INIT_ARG.test(text)) continue;
 	creators += 1;
 	if (!/isolateProcessGitEnv|isolatedGitEnv/.test(text))
-		missing.push(path.relative(ROOT, file).split(path.sep).join('/'));
+		missing.push(path.relative(path.dirname(TOOLS), file).split(path.sep).join('/'));
 }
 assert.ok(creators >= 10, `found only ${creators} repository-creating file(s): the scan is broken`);
 assert.deepEqual(
 	missing,
 	[],
-	'a fixture that runs git init must isolate its git environment (tools/test/lib/isolated-git-env.cjs)'
+	'a fixture that runs git init must isolate its git environment (the isolated-git-env helper)'
 );
 
 console.log(

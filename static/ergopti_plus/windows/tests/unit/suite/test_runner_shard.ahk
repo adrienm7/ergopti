@@ -98,7 +98,8 @@ Test("runner module: --list replays the named tests in registry order (runner-mo
 ; match by their spelling below windows/tests/, and a listed file that does not
 ; exist is refused so a moved test cannot shrink the run silently.
 _RSH_Files() {
-	Root := "C:\repo\static\ergopti_plus\windows\tests\"
+	; A neutral checkout root: only the spelling below windows\tests\ matters.
+	Root := "C:\repo\windows\tests\"
 	Tests := [{name: "a", file: Root . "unit\suite\test_runner_shard.ahk"},
 		{name: "b", file: Root . "unit\menu\test_y.ahk"},
 		{name: "c", file: Root . "Unit\Suite\Test_Runner_Shard.ahk"},

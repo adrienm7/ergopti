@@ -35,6 +35,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
+// The shared tree's tests folder, spelled once for the gate selectors below.
+const SHARED_TESTS = repoExpand('{ergoptia}/_shared/tests/');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
@@ -341,7 +343,7 @@ function isCrossDriverContract(f) {
 		f.startsWith(repoExpand('{ergoptia}/_shared/core/ports/')) ||
 		f.startsWith(repoExpand('{ergoptia}/_shared/core/text/data/domain/')) ||
 		f.startsWith(repoExpand('{ergoptia}/_shared/settings/data/config_schema/')) ||
-		f.startsWith(repoExpand('{ergoptia}/_shared/tests/')) ||
+		f.startsWith(SHARED_TESTS) ||
 		f.startsWith(repoExpand('{ergoptia}/_shared/layouts/data/')) ||
 		f === repoExpand('{ergoptia}/_shared/layouts/data/keycodes/physical_keys.json')
 	);
@@ -363,7 +365,7 @@ function isSharedLuaSource(f) {
  * @returns {boolean} Whether an end-to-end run exercises it.
  */
 function isSharedLuaRuntime(f) {
-	return isSharedLuaSource(f) && !f.startsWith(repoExpand('{ergoptia}/_shared/tests/'));
+	return isSharedLuaSource(f) && !f.startsWith(SHARED_TESTS);
 }
 
 /**
