@@ -505,6 +505,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "opti★" = { output = "optimise", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "orga★" = { output = "organisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "org★" = { output = "organisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"perfs★" = { output = "performances", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "perf★" = { output = "performance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pf★" = { output = "portefeuille", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "piè★" = { output = "pièce jointe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
