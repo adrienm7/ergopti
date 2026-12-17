@@ -502,7 +502,9 @@ helpers.describe("native storage exact root-member source publication", function
 			helpers.assert_true(storage.release_owned(owner)); helpers.assert_true(storage.forget_owned(owner, receipt))
 		end)
 	end)
-	for _, token in ipairs({ "0.1", "9007199254740993", "1e-400", "-0" }) do
+	-- 0.1 now re-encodes as 0.1 (shortest round-trip), so the precision-loss
+	-- case is a decimal with more digits than a double keeps.
+	for _, token in ipairs({ "0.10000000000000000001", "9007199254740993", "1e-400", "-0" }) do
 		helpers.it("refuses an unsafe captured numeric cell " .. token .. " before native effects", function()
 			local input = '{"a":' .. token .. ',"future":0.1}'
 			storage_cohort_fixture(input, function(storage, _, path, backup, _, read)
