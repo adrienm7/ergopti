@@ -1523,6 +1523,47 @@ function writeTestList(gate, files, base) {
 	return listFile;
 }
 
+// The macOS Lua entry points a Windows host runs through WSL.
+const WSL_MACOS_ENTRIES = { hs: 'tests/run.lua', 'hs-e2e': 'tests/e2e/run_e2e.lua' };
+
+/**
+ * Checks that WSL answers with a Lua runtime.
+ * @param {string} runtime Interpreter name inside WSL.
+ * @returns {string|null} Why WSL cannot run it, or null when it can.
+ */
+function wslUnavailable(runtime) {
+	const probe = spawnSync('wsl.exe', ['--exec', runtime, '-v'], {
+		encoding: 'utf8',
+		timeout: WSL_PROBE_TIMEOUT_MS,
+		windowsHide: true
+	});
+	if (!probe.error && probe.status === 0) return null;
+	return `WSL with ${runtime} is unavailable (${probe.error ? probe.error.message : (probe.stderr || `exit ${probe.status}`).trim()})`;
+}
+
+/**
+ * Runs a complete macOS Lua entry point through WSL on a Windows host.
+ * @param {string} gate hs or hs-e2e.
+ * @returns {object} spawnSync-like result.
+ */
+function runWslMacos(gate) {
+	const reason = wslUnavailable(WSL_LUA.hs);
+	if (reason) return { skipped: `${reason}; ${gate} runs in CI only` };
+	return spawnSync(
+		'wsl.exe',
+		[
+			'--cd',
+			path.join(REPO_ROOT, Features.APP_ROOT, 'macos'),
+			'--exec',
+			'env',
+			`PATH=${WSL_LINUX_PATH}`,
+			WSL_LUA.hs,
+			WSL_MACOS_ENTRIES[gate]
+		],
+		{ stdio: 'inherit', windowsHide: true }
+	);
+}
+
 /**
  * Starts the listed test files of a Lua driver in the background, its output in
  * a log file, so that it runs while the other gates do. On Windows both Lua
@@ -1538,28 +1579,19 @@ function startLuaFiles(gate, files) {
 	const settled = (result) => ({ result: Promise.resolve(result), log: null, child: null });
 	let command;
 	let args;
-	let listFile = writeTestList(gate, files, driver);
+	const listFile = writeTestList(gate, files, driver);
 	if (process.platform === 'win32') {
 		const runtime = WSL_LUA[gate];
-		const probe = spawnSync('wsl.exe', ['--exec', runtime, '-v'], {
+		const reason = wslUnavailable(runtime);
+		if (reason) {
+			fs.rmSync(listFile, { force: true });
+			return settled({ skipped: `${reason}; the ${driver} tests of this change run in CI only` });
+		}
+		const converted = spawnSync('wsl.exe', ['--exec', 'wslpath', '-u', listFile], {
 			encoding: 'utf8',
 			timeout: WSL_PROBE_TIMEOUT_MS,
 			windowsHide: true
 		});
-		const converted =
-			probe.error || probe.status !== 0
-				? null
-				: spawnSync('wsl.exe', ['--exec', 'wslpath', '-u', listFile], {
-						encoding: 'utf8',
-						timeout: WSL_PROBE_TIMEOUT_MS,
-						windowsHide: true
-					});
-		if (!converted) {
-			fs.rmSync(listFile, { force: true });
-			return settled({
-				skipped: `WSL with ${runtime} is unavailable (${probe.error ? probe.error.message : (probe.stderr || `exit ${probe.status}`).trim()}); the ${driver} tests of this change run in CI only`
-			});
-		}
 		if (converted.error || converted.status !== 0) {
 			fs.rmSync(listFile, { force: true });
 			return settled({ error: new Error(`wslpath could not translate ${listFile}`) });
@@ -1621,6 +1653,8 @@ function runGate(gate, info = {}) {
 			};
 		return runNpm(spec.npm, [`--checks=${info.checks.join(',')}`, `--jobs=${JS_JOBS}`]);
 	}
+	// macOS Lua needs luv and POSIX, which only WSL offers on a Windows host.
+	if (process.platform === 'win32' && WSL_MACOS_ENTRIES[gate]) return runWslMacos(gate);
 	if (spec.checks) {
 		if (!Array.isArray(info.checks) || info.checks.length === 0)
 			return { error: new Error(`gate "${gate}" was selected without its checks`) };
