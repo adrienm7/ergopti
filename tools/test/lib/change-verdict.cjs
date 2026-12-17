@@ -16,7 +16,8 @@
  *    nothing is called flaky.
  * 2. A check or test file the base does not have cannot be pre-existing: its
  *    red blocks.
- * 3. The base runs in a temporary detached worktree with the isolated Git
+ * 3. The base runs in a temporary detached worktree, in the main checkout's
+ *    ignored .claude/worktrees folder, with the isolated Git
  *    environment; its node_modules junction is removed with rmdir before the
  *    worktree, so removing the worktree cannot follow the link into the
  *    shared dependencies.
@@ -26,10 +27,12 @@
 'use strict';
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { isolatedGitEnv } = require('./isolated-git-env.cjs');
+
+// The ignored folder of the main checkout that holds temporary worktrees.
+const BASE_WORKTREE_FOLDER = path.join('.claude', 'worktrees');
 
 // ==================================================
 // ==================================================
@@ -144,13 +147,18 @@ function redChecksFromJournals(directory) {
  */
 function createBaseWorktree(repoRoot, baseRef) {
 	const env = isolatedGitEnv();
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-'));
 	const git = (args, cwd = repoRoot) => {
 		const result = spawnSync('git', args, { cwd, env, encoding: 'utf8', windowsHide: true });
 		if (result.error || result.status !== 0)
 			throw new Error(`git ${args.join(' ')} failed: ${result.error?.message || result.stderr}`);
 		return result.stdout;
 	};
+	// Beside the checkouts, on the repository's own drive, in the ignored
+	// worktree folder: the system temporary drive may lack room for a checkout.
+	const common = git(['rev-parse', '--path-format=absolute', '--git-common-dir']).trim();
+	const parent = path.join(path.dirname(common), BASE_WORKTREE_FOLDER);
+	fs.mkdirSync(parent, { recursive: true });
+	const root = fs.mkdtempSync(path.join(parent, 'verify-change-base-'));
 	try {
 		git(['worktree', 'add', '--detach', '--quiet', root, baseRef]);
 	} catch (error) {
