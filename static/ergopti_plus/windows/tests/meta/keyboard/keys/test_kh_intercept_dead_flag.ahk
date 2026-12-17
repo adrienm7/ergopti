@@ -8,7 +8,7 @@
 ; The KeyboardHook adapter stores opts["intercept"] in _KH_INTERCEPT but the
 ; shared visible InputHook cannot suppress events per-subscriber, so the flag
 ; was inert — a behavioral option that silently did nothing, violating the
-; "no silent behavioral fallback" rule (CLAUDE.md 5.4).
+; "no silent behavioral fallback" rule (AGENTS.md: no silent fallbacks).
 ;
 ; The fix keeps "intercept" in the port contract but makes the unsupported
 ; path loud: KHStart emits a LoggerWarn when intercept=true is requested. This
@@ -37,6 +37,6 @@ _KHIDF_KHStartWarnsOnIntercept() {
 	Assert(InStr(Seg, "intercept") > 0,
 		"KHStart must still read the intercept option — it remains part of the port contract")
 	Assert(InStr(Seg, "LoggerWarn") > 0,
-		"KHStart must emit a LoggerWarn when intercept=true is requested — the shared visible InputHook cannot suppress per-subscriber, so an inert flag must be loud, not silent (CLAUDE.md 5.4)")
+		"KHStart must emit a LoggerWarn when intercept=true is requested — the shared visible InputHook cannot suppress per-subscriber, so an inert flag must be loud, not silent (AGENTS.md: no silent fallbacks)")
 }
 Test("KeyboardHook: KHStart warns on unsupported intercept=true (kh-intercept-dead-flag)", _KHIDF_KHStartWarnsOnIntercept)

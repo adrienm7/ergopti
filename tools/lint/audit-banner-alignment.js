@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/lint/audit-banner-alignment.js
 // Audit (and optionally fix) banner-comment alignment across .toml files following
-// the CLAUDE.md rules:
+// the repository conventions:
 //   - Major section: 5 lines (2 banner + 1 title + 2 banner), 7 ``=`` on each side
 //                    of the title; banner length matches the title line length exactly.
 //   - Minor section: 3 lines (1 banner + 1 title + 1 banner), 5 ``=`` on each side

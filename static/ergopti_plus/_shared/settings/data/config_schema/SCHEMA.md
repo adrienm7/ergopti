@@ -117,7 +117,7 @@ the sections the manifest gives it. Validation of `examples/*.toml` is not
 automated, apart from the neutral `[layout]` values of the Windows example
 (`tools/test/test-neutral-installation.cjs`).
 
-A companion `tools/lint/audit-banner-alignment.js` enforces the CLAUDE.md banner-comment alignment in every `*.toml`. Run it manually with `--fix` to auto-correct, or in pre-commit without it to detect regressions.
+A companion `tools/lint/audit-banner-alignment.js` enforces the banner-comment alignment of the convention lint in every `*.toml`. Run it manually with `--fix` to auto-correct, or in pre-commit without it to detect regressions.
 
 ## Codegen pipeline
 
@@ -151,7 +151,7 @@ If the driver's `config.toml` does not exist at first boot:
 1. The driver reads `static/ergopti_plus/_shared/settings/data/features/manifest.toml` (the single source of truth).
 2. It filters entries whose `platforms` includes the current driver.
 3. It renders a clean `config.toml` with:
-   - Section banners (CLAUDE.md `# =====` format).
+   - Section banners (`# =====` format of the convention lint).
    - Description comments resolved via `description_key` from the manifest against `static/ergopti_plus/_shared/core/i18n/data/locales/<locale>.json`.
    - Explicit defaults for every feature.
 4. It writes the file and continues its normal boot.

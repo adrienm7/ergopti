@@ -1,7 +1,7 @@
 # Shared repository contract
 
-This is the small common startup context for Codex, Claude Code, GitHub
-Copilot, Gemini CLI, and other repository agents. Keep detailed procedures in
+This is the small common startup context for Claude Code, Codex, GitHub
+Copilot and other repository agents; it is the only agent instruction file. Keep detailed procedures in
 skills and durable technical knowledge in routed memory.
 
 ## Safety
