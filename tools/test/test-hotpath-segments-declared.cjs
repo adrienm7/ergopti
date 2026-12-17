@@ -123,6 +123,8 @@ const INVENTORY = {
 	'Webview.Eval':
 		'the host-to-page half of the webview bridge — ExecuteScriptAsync is named async but the COM marshalling is not free, and this is what pushes the init payload',
 	'UIA.SelectionPoll': 'the idle UI-Automation selection poll',
+	'UIA.WorkerSpawn':
+		'the UIA probe worker process start, admitted only with free memory: on a starved PC it held the keyboard hook 655 ms (field log 2026-12-17)',
 	'Metrics.FocusRefresh':
 		'the canonical 20 Hz focus snapshot — WM_GETTEXT has a 5 ms SendMessageTimeoutW deadline and every partial identity fails privacy closed',
 	// Stall spans (HotPath_TimerSpan): repeating timers on the thread that answers the

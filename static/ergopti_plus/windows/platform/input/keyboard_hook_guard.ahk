@@ -578,12 +578,12 @@ _KeyboardHookGuardNativePort() {
 		"pump_hold", KeyboardHookGuard_TakePumpHoldMs,
 		"lifecycle", LoggerTakeLongestLifecycle,
 		"counters", ProcessProbeCounters,
-		"memory", _KeyboardHookGuardMemoryStatus)
+		"memory", SystemMemoryStatus)
 }
 
 ; The system's memory load and available physical memory (GlobalMemoryStatusEx).
 ; @returns {Object} { load_pct, avail_mb }
-_KeyboardHookGuardMemoryStatus() {
+SystemMemoryStatus() {
 	Status := Buffer(64, 0)
 	NumPut("UInt", 64, Status, 0)
 	if !DllCall("Kernel32\GlobalMemoryStatusEx", "Ptr", Status, "Int")

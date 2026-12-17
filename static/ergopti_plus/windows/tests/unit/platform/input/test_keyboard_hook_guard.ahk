@@ -375,7 +375,7 @@ _KHGT_StallCarriesItsEvidence() {
 			"the deltas are this gap's only: " . Line)
 		AssertEqual(0, InStr(Line, "mostly waited"), "a busy thread computed: " . Line)
 	} finally KeyboardHookGuard_Stop()
-	Status := _KeyboardHookGuardMemoryStatus()
+	Status := SystemMemoryStatus()
 	Assert(Status.load_pct >= 0 && Status.load_pct <= 100 && Status.avail_mb > 0, "the live memory port reads the system")
 	Sample := ProcessProbeCounters()
 	AssertEqual(7, Sample.Length, "the live counters port has ProcessProbeCounters' shape")
