@@ -79,6 +79,35 @@ AutoHotkey beside Stryker, starting with `hotstrings`, `tapholds`,
 Action: create a module only through the scaffold, add no root folder
 outside the template, and never name a shared folder `core`.
 
+## Engineering platform: affected-only CI first (2026-12-18)
+
+Decided by the maintainer on 2026-12-18, eleven items: (1) a monorepo task
+runner with a dependency graph and a cache (Turborepo or Nx) so local runs
+and CI run only affected modules, URGENT and the top priority right after
+the prerelease (« 2 h of CI each time is untenable »); (2) Changesets for
+per-package versions and changelogs, CI publishing to npm and PyPI, the
+commit scope enforced as the module name; (3) published types and
+breaking-change detection forcing a major bump; (4) versioned formats
+(source format, metrics journal, catalogs) with written migration rules;
+(5) a generated `docs/architecture.svg` and a gate refusing cycles and
+forbidden edges; (6) one pinned toolchain file (mise: Node, Python, Lua,
+LuaJIT) and `npm run doctor` for host prerequisites (the `python3` Store
+stub, `pwsh`, symlink rights); (7) shared lint, format and TypeScript
+configuration at the root, extended by modules; (8) a docs site at
+ergopti.fr/docs generated from READMEs and how-tos; (9) npm provenance, an
+SBOM per release, Dependabot grouped per module, the OpenSSF Scorecard
+badge; (10) issue and PR templates with module labels, good-first-issue,
+CODEOWNERS; (11) a checked deprecation policy (warn for at least one major
+before removal). Items 1, 2, 6 and 7 come first. The commit scope is one entry of a closed
+list: exactly the modules, derived from the `module.json` files, plus a
+minimal explicit set of root scopes (`ci`, `repo`, `docs`, `deps`,
+`release`); the commit-msg hook and CI refuse any other; several scopes may
+be comma-separated (`feat(ci,docs,hotstrings): …`), each from the list, at
+most 3, in alphabetical order, while commits stay atomic; and the same source generates the
+commitlint configuration and the VS Code and Zed scope lists. Action:
+start with the affected-only task runner once the prerelease is out; never
+keep a scope list by hand.
+
 ## A string lives beside the code that shows it (2026-12-17)
 
 Decided by the maintainer on 2026-12-17: shared UI strings go to

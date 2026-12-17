@@ -662,15 +662,42 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `src/{common,windows,macos,linux,web}/` (pure `common`, per-OS `locales/` allowed), `tests/`, `module.json`,
       `package.json`, `CHANGELOG.md`, `README.md`, only the folders it needs; the shared folder is always `common`,
       never `core`. Tests: `tests/{common,windows,macos,linux,web}/{unit,integration,e2e}/`, no `cases/` folder; shared
-      cross-implementation tables are `tests/common/unit/*.cases.json`, read by each platform's unit tests. `apps/<app>/catalog/` takes the menus
-      (today's `menu.toml`) and the defaults. Gates to add: unknown folder at a module root refused; `src/common` purity
-      (generalise the macOS OS-API purity ledger); OS parity declared in `module.json` with a written reason per gap;
-      the `*.cases.json` tables replayed by every platform; entry points `src/common/index` and `src/<os>/index`; generated
-      files only in `_generated/`. Add the `npm run new:module` scaffold.
+      cross-implementation tables are `tests/common/unit/*.cases.json`, read by each platform's unit tests.
+      `apps/<app>/catalog/` takes the menus (today's `menu.toml`) and the defaults. Gates to add: unknown folder at a
+      module root refused; `src/common` purity (generalise the macOS OS-API purity ledger); OS parity declared in
+      `module.json` with a written reason per gap; the `*.cases.json` tables replayed by every platform; entry points
+      `src/common/index` and `src/<os>/index`; generated files only in `_generated/`. Add the `npm run new:module`
+      scaffold.
 - [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
       tests, starting with `hotstrings`, `tapholds`, `updater` and `actions`.
+- [ ] **Engineering platform** (maintainer, 2026-12-18; restructure plan section 9.10). All eleven items validated.
+      First: 1, 2, 6 and 7; item 1 is the top priority right after the prerelease.
+  - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
+       and CI run only the affected modules (maintainer: « 2 h of CI each time is untenable »).
+  - [ ] 2. (first) Per-package versions and changelogs with Changesets, published to npm and PyPI from CI; the
+       Conventional Commit scope is the module name, enforced.
+  - [ ] 2b. (first, with 2) A closed list of Conventional Commit scopes: exactly the repository's modules, every
+        one and not one more, derived from the `module.json` files (no hand-kept list), plus a minimal explicit list
+        of root scopes (`ci`, `repo`, `docs`, `deps`, `release`). The commit-msg hook and CI refuse any other scope. Several
+        scopes are allowed, comma-separated (`feat(ci,docs,hotstrings): …`), each from the list, at most 3 and in
+        alphabetical order (gate); atomic commits stay the rule. Generate from the same source a commitlint
+        configuration and the VS Code and Zed conventional-commit scope lists, so editors offer a dropdown.
+  - [ ] 3. A controlled public API: published types (TypeScript or typed JSDoc) and breaking-change detection that
+       forces a major bump.
+  - [ ] 4. Versioned formats (the Ergopti source format, the metrics journal, the catalogs) with written evolution and
+       migration rules.
+  - [ ] 5. A generated dependency graph, `docs/architecture.svg`, and a gate that refuses cycles and forbidden edges.
+  - [ ] 6. (first) A reproducible toolchain pinned in one file (mise, for instance: Node, Python, Lua, LuaJIT) and
+       `npm run doctor`, which reports missing host prerequisites (the Microsoft Store `python3` stub, `pwsh`,
+       symlink rights).
+  - [ ] 7. (first) Shared lint, format and TypeScript configuration at the root, which every module extends.
+  - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
+  - [ ] 9. Supply chain: npm provenance, an SBOM per release, Dependabot grouped per module, the OpenSSF Scorecard
+       badge.
+  - [ ] 10. Contributor onboarding: issue and PR templates with module labels, good-first-issue, CODEOWNERS.
+  - [ ] 11. A deprecation policy (a warning for at least one major version before removal), checked by a gate.
 - [ ] **README overhaul** (maintainer, 2026-12-17; restructure plan section 9.7). One English README per app and
       package; a short professional English root `README.md` that links each module and app README by audience, with
       badges (CI status, latest version and release link, npm and PyPI links, license). Move the long content of the

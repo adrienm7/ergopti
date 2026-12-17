@@ -668,3 +668,43 @@ the code to mutate, and the score must be 100 %. Beyond JavaScript
 (Stryker), an in-house mutator covers Lua (macOS, Linux) and AutoHotkey
 (Windows) and reruns that OS's unit tests; it starts with `hotstrings`,
 `tapholds`, `updater` and `actions`.
+
+### 9.10 Engineering platform (maintainer, 2026-12-18)
+
+Validated by the maintainer on 2026-12-18. First come 1, 2, 6 and 7, and
+item 1 is the top priority right after the prerelease (« 2 h of CI each
+time is untenable »).
+
+1. A monorepo task runner with a dependency graph and a cache (Turborepo
+   or Nx): local runs and CI run only the affected modules.
+2. Changesets for per-package versions and changelogs, publishing to npm
+   and PyPI from CI; the Conventional Commit scope is the module name,
+   enforced.
+   The scope is one entry of a closed list: exactly the repository's
+   modules, derived from the `module.json` files (no hand-kept list), plus
+   a minimal explicit set of root scopes (`ci`, `repo`, `docs`, `deps`,
+   `release`). The commit-msg hook and CI refuse any other scope. Several
+   scopes may be given, comma-separated (`feat(ci,docs,hotstrings): …`),
+   each from the list, at most 3, in alphabetical order (a gate checks
+   it); atomic commits stay the rule. The same
+   source generates a commitlint configuration and the VS Code and Zed
+   scope lists, so editors offer the scopes as a dropdown.
+3. A controlled public API: published types (TypeScript or typed JSDoc)
+   and breaking-change detection that forces a major bump.
+4. Versioned formats (the Ergopti source format, the metrics journal, the
+   catalogs) with written evolution and migration rules.
+5. A generated dependency graph, `docs/architecture.svg`, and a gate that
+   refuses cycles and forbidden edges.
+6. One file pins the toolchain (mise, for instance: Node, Python, Lua,
+   LuaJIT), and `npm run doctor` reports missing host prerequisites (the
+   Microsoft Store `python3` stub, `pwsh`, symlink rights).
+7. Shared lint, format and TypeScript configuration at the root, which
+   every module extends.
+8. A documentation site at ergopti.fr/docs generated from the module
+   READMEs and how-tos.
+9. Supply chain: npm provenance, an SBOM per release, Dependabot grouped
+   per module, the OpenSSF Scorecard badge.
+10. Contributor onboarding: issue and PR templates with module labels,
+    good-first-issue, CODEOWNERS.
+11. A deprecation policy (a warning for at least one major version before
+    removal), checked by a gate.
