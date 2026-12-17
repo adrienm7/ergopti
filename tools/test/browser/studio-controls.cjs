@@ -538,7 +538,11 @@ async function exercisePlusTyping(browser, origin) {
 /** Serves a built-in corpus's text (src/shared/corpus/…), which the shared tree lacks. */
 async function routeCorpusTexts(context) {
 	await context.route('**/corpus/**', (route) => {
-		const file = path.join(ROOT, 'static', new URL(route.request().url()).pathname);
+		// The site serves the corpus folder at corpus/ (a public map entry); it
+		// lives where the manifest puts it, not under static/ any more.
+		const served = new URL(route.request().url()).pathname;
+		const below = served.slice(served.indexOf('/corpus/') + '/corpus/'.length);
+		const file = path.join(require('../../lib/repo-paths.cjs').abs('corpus'), ...below.split('/'));
 		if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
 		return route.fulfill({ contentType: 'text/plain', body: fs.readFileSync(file) });
 	});
