@@ -1209,7 +1209,6 @@ function driverTestScope(files, changedText) {
 				: driversOfFile(file);
 		for (const driver of drivers) {
 			const selected = tests.get(driver);
-			const before = selected.size;
 			for (const domain of fileDomains)
 				for (const test of featureTestsWithSupport(
 					driver,
@@ -1219,9 +1218,9 @@ function driverTestScope(files, changedText) {
 					selected.add(test);
 			if (fileDomains.size > 0 || !file.startsWith(`${Features.APP_ROOT}/`)) continue;
 			// No feature owns the file: run the tests of this driver that name it.
-			for (const test of runnable.get(driver))
-				if (namesFile(readTracked(test), file)) selected.add(test);
-			if (selected.size === before) unscoped.get(driver).push(file);
+			const naming = runnable.get(driver).filter((test) => namesFile(readTracked(test), file));
+			for (const test of naming) selected.add(test);
+			if (naming.length === 0) unscoped.get(driver).push(file);
 		}
 	}
 	return { tests, unscoped };
