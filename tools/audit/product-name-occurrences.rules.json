@@ -1,5 +1,5 @@
 {
-	"_comment": "Classification rules of tools/audit/product-name-occurrences.cjs. Every occurrence of the layout's name not followed by « a » (the application's name) is classified by the first rule that matches it. A rule matches when every condition it states holds: `path` (globs, any), `not_path` (globs, none), `segment` (the identifier from the hit to its end: letters, digits, _, -, +, ➕), `whole` (the same identifier with what is glued before the hit), `span` (the wider token: also . / \\ @ :) and `line` (the whole line), each regex tested case-sensitively unless `flags` says otherwise. Templates keep the names out of this file: {PRODUCT.former.FIELD} is every former value of a product field (folder_only entries excluded), {PRODUCT.current.FIELD} the current one, {rdns} and {rdns.former} the reverse-DNS roots; path globs take manifest/paths.json ids ({ergoptia}, {docs.audits}). Classes: layout (the keyboard layout, its variants, files, ids and the project brand), lab (Ergopti Lab), lab_rename (the Lab former name outside history: to rename), domain (ergopti.fr), reverse_dns (fr.ergopti), repo (the adrienm7/ergopti repository and its checkout), former_record (history and the tables that name former names on purpose), app (means the application: to rename). An app rule with `defer` states why that occurrence keeps its name for now; the report counts it apart. An occurrence no rule matches is reported as unclassified.",
+	"_comment": "Classification rules of tools/audit/product-name-occurrences.cjs. Every occurrence of the layout's name not followed by « a » (the application's name) is classified by the first rule that matches it. A rule matches when every condition it states holds: `path` (globs, any), `not_path` (globs, none), `segment` (the identifier from the hit to its end: letters, digits, _, -, +, ➕), `whole` (the same identifier with what is glued before the hit), `span` (the wider token: also . / \\ @ :) and `line` (the whole line), each regex tested case-sensitively unless `flags` says otherwise. Templates keep the names out of this file: {PRODUCT.former.FIELD} is every former value of a product field (folder_only entries excluded), {PRODUCT.current.FIELD} the current one, {rdns} and {rdns.former} the reverse-DNS roots; path globs take manifest/paths.json ids ({docs.audits}; {APP} and {APP.x} stand for the application root ids, named after its slug). Classes: layout (the keyboard layout, its variants, files, ids and the project brand), lab (the layout editor), lab_rename (the Lab former name outside history: to rename), domain (ergopti.fr), reverse_dns (the reverse-DNS root), repo (the adrienm7/ergopti repository and its checkout), former_record (history and the tables that name former names on purpose), app (means the application: to rename). An app rule with `defer` states why that occurrence keeps its name for now; the report counts it apart. An occurrence no rule matches is reported as unclassified.",
 	"schema": 1,
 	"exclude": [
 		"tools/audit/product-name-occurrences.cjs",
@@ -12,7 +12,7 @@
 	"areas": [
 		{
 			"id": "app_root",
-			"path": ["{ergoptia}/**"]
+			"path": ["{APP}/**"]
 		},
 		{
 			"id": "layouts",
@@ -50,7 +50,7 @@
 			"path": [
 				"{docs.audits}/**",
 				"{docs}/design/structure-plan/**",
-				"{ergoptia.docs}/adr/**",
+				"{APP.docs}/adr/**",
 				"CHANGELOG*.md",
 				"**/CHANGELOG*.md",
 				"docs/memory/maintainer-decisions.md",
@@ -72,7 +72,7 @@
 			"id": "reverse_dns",
 			"class": "reverse_dns",
 			"span": "\\b(?:{rdns})\\b",
-			"why": "The fr.ergopti reverse-DNS root of every bundle, service and defaults identifier."
+			"why": "The reverse-DNS root of every bundle, service and defaults identifier."
 		},
 		{
 			"id": "repo.github",
@@ -100,14 +100,14 @@
 			"segment": "^Ergopti(?:\\+\\+?|➕)",
 			"line": "(?:dispos|layout|variant|AltGr|altgr|clavier|keyboard|hotstring|touche|key|★|Disposition|Layout|Tastatur|disposici|indeling|oppsett|layout|układ|раскладк|розклад|配列|자판|布局|キー)",
 			"flags": "i",
-			"why": "Ergopti+ and Ergopti++ next to a layout word: the layout variants."
+			"why": "The plus variants of the layout name next to a layout word: the layout variants."
 		},
 		{
 			"id": "layout.variant_id",
 			"class": "layout",
-			"segment": "^ergopti_plus(?:_[a-z0-9]+)*$",
-			"not_span": "[/\\\\]ergopti_plus|ergopti_plus[/\\\\]",
-			"why": "ergopti_plus as a layout variant id or a file of that variant (ergopti_plus_ansi), never a path segment."
+			"segment": "^(?:{app.former.folder})(?:_[a-z0-9]+)*$",
+			"not_span": "[/\\\\](?:{app.former.folder})|(?:{app.former.folder})[/\\\\]",
+			"why": "The former app folder name used as a layout variant id or a file of that variant, never a path segment."
 		},
 		{
 			"id": "app.root_folder",
@@ -139,7 +139,7 @@
 			"id": "app.former_display",
 			"class": "app",
 			"segment": "^Ergopti(?:\\+|➕)$",
-			"why": "« Ergopti+ » without a layout word nearby: the application's former display name until reviewed."
+			"why": "The plus variant name without a layout word nearby: the application's former display name until reviewed."
 		},
 		{
 			"id": "lab.former_display",
@@ -153,7 +153,7 @@
 			"class": "lab",
 			"line": "{lab.current.display}",
 			"segment": "^Ergopti$",
-			"why": "Ergopti Lab, the layout editor."
+			"why": "The Lab, the layout editor."
 		},
 		{
 			"id": "lab.ids",

@@ -5,7 +5,7 @@
  * MODULE: Product Name Occurrence Inventory
  * DESCRIPTION:
  * Lists every occurrence of the layout's name that is not the application's
- * name (case-insensitive « ergopti » not followed by « a »: Ergopti, Ergopti+,
+ * name (case-insensitive « ergopti » not followed by « a »: Ergopti, its plus variant,
  * the former application spellings, ERGOPTI_*...) in the tracked text files and
  * classifies each one with the data rules of product-name-occurrences.rules.json:
  * layout, lab, domain, reverse_dns, repo, former_record, or app (means the
@@ -13,7 +13,7 @@
  * occurrence whose rule states a `defer` reason is counted apart; an occurrence
  * no rule matches is reported as unclassified.
  *
- * It is a measurement for the Ergoptia rename (maintainer request 2026-12-17),
+ * It is a measurement for the application rename (maintainer request 2026-12-17),
  * not a gate: the gates that hold the names are test-product-name-literals.cjs
  * (former spellings, shrinking baseline) and test-i18n-app-name.cjs (user text).
  * The rules name no product literal: their templates expand from the products
@@ -107,7 +107,12 @@ function expandNames(source, manifest = products.manifest) {
  */
 function compileRules(raw, manifest = products.manifest) {
 	if (raw.schema !== 1) throw new Error(`${RULES_REL}: unsupported schema ${raw.schema}.`);
-	const globs = (list) => (list || []).map((g) => globToRegExp(repoPaths.expand(g)));
+	// {APP} and {APP.x} name the application root's path ids, whose ids carry the
+	// application's slug: derived here, so the rules spell no product name.
+	const globs = (list) =>
+		(list || []).map((g) =>
+			globToRegExp(repoPaths.expand(g.replace(/\{APP(?=[.}])/g, `{${APP_SLUG}`)))
+		);
 	const ids = new Set();
 	const rules = raw.rules.map((rule) => {
 		if (!CLASSES.includes(rule.class))

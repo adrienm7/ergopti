@@ -593,8 +593,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       loaded WSL exceeds — measure the start-up there and widen the deadline or prepare the child. (d) Done on 2026-12-17: a red
       blocks only when the change introduced it (prerequisite probes, re-run alone, re-run on the base); declare
       `"requires"` on the other host-dependent checks (the Ahk2Exe resource check, the AppleEvent Homebrew fixtures).
-- [ ] **Every app-meaning « Ergopti » becomes Ergoptia** (maintainer, 2026-12-17: « Fais un Ctrl+F sur toute la base
-      de code et vérifie si toutes les occurrences de ergopti sont encore justes. À 90 % ça doit être ergoptia »).
+- [ ] **Every app-meaning « Ergopti » takes the application's name** (maintainer, 2026-12-17: check every
+      occurrence of the layout's name in the code base; about 90 % of them should name the application).
       `node tools/audit/product-name-occurrences.cjs` classifies each occurrence with the data rules of
       `tools/audit/product-name-occurrences.rules.json` (layout, Lab, domain, reverse DNS, repository, history, app);
       `--list app` lists what is left to rename and `docs/audits/product-name-occurrences.json` holds the counts.
