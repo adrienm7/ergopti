@@ -86,6 +86,12 @@
 ;    call), not a computation: the maintainer's 2.3 s and 3.7 s stalls of
 ;    2026-12-14 21:12 had no segment, on a PC out of free memory, and nothing
 ;    said which.
+; 16. A segment that covers less than half of the hold is not its culprit: the
+;    report names it as the slowest timed part and says the rest is outside the
+;    profiler (field log of 2026-12-17: « KL.AVVolume (8.7 ms own) » was named
+;    for an 840 ms hold). The window event callbacks dispatched over the gap are
+;    counted (HotPath_NoteWinEvent): a backlog of them starves the
+;    message pump's timers, and the count shows it.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -138,7 +144,7 @@ KeyboardHookGuard_Start(Port := 0) {
 	if !(Port is Map)
 		Port := _KeyboardHookGuardNativePort()
 	for Name in ["idle", "busy", "install", "schedule", "now_ms", "input_idle", "hook_timeout", "culprit", "modal_ms",
-		"pump_arm", "pump_hold", "lifecycle", "counters", "memory"] {
+		"pump_arm", "pump_hold", "lifecycle", "counters", "memory", "win_events"] {
 		if !Port.Has(Name) || !HasMethod(Port[Name], "Call")
 			throw ValueError("The keyboard hook guard port has no callable '" . Name . "'.", -1)
 	}
@@ -161,6 +167,7 @@ KeyboardHookGuard_Start(Port := 0) {
 		Port["modal_ms"].Call()
 		Port["pump_arm"].Call(Guard["watch_ms"])
 		Port["pump_hold"].Call()
+		Port["win_events"].Call()
 		_KeyboardHookGuard := Guard
 		Port["schedule"].Call(Guard["tick"], Guard["interval_ms"])
 		Port["schedule"].Call(Guard["watch_tick"], Guard["watch_ms"])
@@ -299,7 +306,8 @@ _KeyboardHookGuardWatch(Guard) {
 	ModalMs := Port["modal_ms"].Call()
 	HoldMs := Port["pump_hold"].Call()
 	Work := Port["lifecycle"].Call(Now, GapMs)
-	Evidence := { gap_ms: GapMs, before: Guard["counters"], after: Port["counters"].Call(), memory: Port["memory"] }
+	Evidence := { gap_ms: GapMs, before: Guard["counters"], after: Port["counters"].Call(), memory: Port["memory"],
+		win_events: Port["win_events"].Call() }
 	if (GapMs >= Guard["interval_ms"]) {
 		try LoggerInfo("KeyboardHookGuard",
 			"The stall watchdog resumed after {1} ms, as long as a system sleep: not judged as a stall.", Round(GapMs))
@@ -421,22 +429,37 @@ _KeyboardHookGuardPumpArm(PeriodMs) {
 	return true
 }
 
-; The culprit, in words: the slow segment, else the longest lifecycle that
-; overlapped the hold, else what neither can see.
-_KeyboardHookGuardCulpritText(Culprit, Work) {
-	if IsObject(Culprit)
-		return Format("{1} ({2:.1f} ms own, {3:.1f} ms total, parent {4})",
+/**
+ * The culprit, in words: the slow segment that covers at least half of the
+ * hold, else the longest lifecycle that overlapped it, else the slowest timed
+ * segment named as a small part of it, else what neither can see.
+ * @param {Object|Integer} Culprit HotPath_TakeStallCulprit's answer.
+ * @param {Object|Integer} Work LoggerTakeLongestLifecycle's answer.
+ * @param {Number} HoldMs The shortest the hold can have been.
+ * @returns {String}
+ */
+_KeyboardHookGuardCulpritText(Culprit, Work, HoldMs := 0) {
+	static Unseen := "a #HotIf criterion, a native call outside the profiler or a backlog of window events"
+	Segment := IsObject(Culprit)
+		? Format("{1} ({2:.1f} ms own, {3:.1f} ms total, parent {4})",
 			Culprit.Segment, Culprit.OwnMs, Culprit.TotalMs, Culprit.Parent)
+		: ""
+	if IsObject(Culprit) && (Culprit.OwnMs * 2 >= HoldMs)
+		return Segment
 	if IsObject(Work)
 		return Format("[{1}] '{2}' ({3:.0f} ms{4})", Work.Tag, Work.Msg, Work.Ms, Work.Running ? ", still running" : "")
-	return "no [HotPath] segment and no logged lifecycle: a #HotIf criterion, a native call outside the profiler or a backlog of window events"
+	if IsObject(Culprit)
+		return Format("no [HotPath] segment explains it: the slowest timed one, {1}, covers less than half of it; the rest is {2}",
+			Segment, Unseen)
+	return "no [HotPath] segment and no logged lifecycle: " . Unseen
 }
 
 /**
  * The main thread's own account of a gap: what it computed against what the
  * process waited for, and how much memory the system had left.
- * @param {Object|Integer} Evidence { gap_ms, before, after, memory } from the
- *   watchdog tick (ProcessProbeCounters samples and the memory port), or 0.
+ * @param {Object|Integer} Evidence { gap_ms, before, after, memory, win_events }
+ *   from the watchdog tick (ProcessProbeCounters samples, the memory port and
+ *   the window event count), or 0.
  * @returns {String} A sentence to append to a report, "" without evidence.
  */
 KeyboardHookGuard_EvidenceText(Evidence) {
@@ -446,8 +469,9 @@ KeyboardHookGuard_EvidenceText(Evidence) {
 	; Kernel and user times are 100 ns units.
 	CpuMs := ((After[2] - Before[2]) + (After[3] - Before[3])) / 10000
 	Memory := Evidence.memory.Call()
-	Text := Format(" Main thread: {1:.0f} ms of CPU over the {2:.0f} ms gap, {3} page fault(s) and {4} read(s) in the process; system memory {5}% in use, {6} MB available.",
-		CpuMs, Evidence.gap_ms, After[4] - Before[4], After[5] - Before[5], Memory.load_pct, Memory.avail_mb)
+	Text := Format(" Main thread: {1:.0f} ms of CPU over the {2:.0f} ms gap, {3} page fault(s) and {4} read(s) in the process; system memory {5}% in use, {6} MB available; {7} window event callback(s) dispatched.",
+		CpuMs, Evidence.gap_ms, After[4] - Before[4], After[5] - Before[5], Memory.load_pct, Memory.avail_mb,
+		Evidence.win_events)
 	; Thread times advance by scheduler ticks (about 16 ms): a quarter of the
 	; gap leaves that granularity far behind for any hold past the timeout.
 	if CpuMs < Evidence.gap_ms / 4
@@ -470,7 +494,7 @@ KeyboardHookGuard_ReportWait(Guard, GapMs, HoldMs, Culprit, Work := 0, Evidence 
 	Guard["waits"] += 1
 	try LoggerWarn("HotPath",
 		"Main thread busy {1} ms: its message loop answered the keyboard hook within {2} ms, so no key leaked, but hotkeys and timers waited. Culprit: {3}.{4}",
-		Round(GapMs), Round(HoldMs), _KeyboardHookGuardCulpritText(Culprit, Work), KeyboardHookGuard_EvidenceText(Evidence))
+		Round(GapMs), Round(HoldMs), _KeyboardHookGuardCulpritText(Culprit, Work, GapMs), KeyboardHookGuard_EvidenceText(Evidence))
 }
 
 /**
@@ -488,7 +512,7 @@ KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit, Work := 0, Evi
 	Guard["stalls"] += 1
 	MinMs := Max(0, GapMs - Guard["watch_ms"])
 	TimeoutMs := Guard["timeout_ms"]
-	Named := _KeyboardHookGuardCulpritText(Culprit, Work) . "." . KeyboardHookGuard_EvidenceText(Evidence)
+	Named := _KeyboardHookGuardCulpritText(Culprit, Work, MinMs) . "." . KeyboardHookGuard_EvidenceText(Evidence)
 	if (InputIdleMs >= GapMs) {
 		try LoggerWarn("HotPath",
 			"Keyboard hook stall: the main thread was held {1}-{2} ms against LowLevelHooksTimeout {3} ms; no input arrived, so no key leaked. Culprit: {4}",
@@ -578,7 +602,8 @@ _KeyboardHookGuardNativePort() {
 		"pump_hold", KeyboardHookGuard_TakePumpHoldMs,
 		"lifecycle", LoggerTakeLongestLifecycle,
 		"counters", ProcessProbeCounters,
-		"memory", SystemMemoryStatus)
+		"memory", SystemMemoryStatus,
+		"win_events", HotPath_TakeWinEvents)
 }
 
 ; The system's memory load and available physical memory (GlobalMemoryStatusEx).

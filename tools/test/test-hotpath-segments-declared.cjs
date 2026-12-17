@@ -137,6 +137,12 @@ const INVENTORY = {
 	'KL.Flush': 'the keystats buffer flush every 200 ms',
 	'KL.ContextRefresh': 'the keystats focus projection every 250 ms',
 	'Process.FocusPoll': 'the process lifecycle poll every 250 ms (foreground process and title)',
+	'KL.NetWifi':
+		'the 15 s Wi-Fi poll of the metrics (WlanOpenHandle, an RPC to the WLAN service): stalls 15 s apart with no segment in the field log of 2026-12-17',
+	'KL.NetReach': 'the 30 s internet reachability poll of the metrics',
+	'KL.NetVpn': 'the 20 s VPN adapter poll of the metrics',
+	'KL.Sensors': 'the one-minute system sensor snapshot of the metrics',
+	'KL.IngestTick': 'the keystats journal ingest every 5 s',
 	'WPM.TrayReadout': 'the notification-area WPM icon repaint (Shell_NotifyIcon to Explorer)',
 	'KeyboardHookGuard.Tick':
 		'the periodic forced reinstall of the keyboard hook, which re-registers every hotkey'
