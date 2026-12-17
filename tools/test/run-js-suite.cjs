@@ -22,6 +22,9 @@
 
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 const { spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('node:fs');

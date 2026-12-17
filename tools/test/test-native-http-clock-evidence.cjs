@@ -1,4 +1,7 @@
 'use strict';
+
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 if (process.platform === 'win32') {
 	process.stdout.write(
 		'CLOCK_RECEIVER controls=32 SKIPPED reason=POSIX_file_modes_and_process_owners_unavailable native=false official=false\n'

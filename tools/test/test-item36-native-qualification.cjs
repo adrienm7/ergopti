@@ -1,6 +1,9 @@
 // tools/test/test-item36-native-qualification.cjs
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 /** Independent constructed transcript and real Git/file controls; no Darwin credit. */
 module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) {
 	const assert = require('node:assert/strict');

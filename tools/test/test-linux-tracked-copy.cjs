@@ -3,6 +3,9 @@
 /** Exercises the real bundle copy entry point and its smoke failure propagation. */
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

@@ -1,6 +1,9 @@
 // tools/test/fixtures/native-logger-regression-qualification.cjs
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('../lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 /** Constructed receipt and genuine isolated Git/CLI controls; no native Darwin credit. */
 module.exports = function run({
 	workflow,

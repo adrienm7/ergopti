@@ -1,6 +1,9 @@
 // tools/test/fixtures/native-logger-numeric-qualification.cjs
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('../lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 /** Constructed native receipts and isolated real Git/CLI controls; no Darwin credit. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

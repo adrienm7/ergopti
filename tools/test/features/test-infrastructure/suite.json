@@ -615,6 +615,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-verify-change-features.cjs"],
 			"repro": "npm run test:verify-change-features"
+		},
+		{
+			"id": "js-fixture-git-isolation",
+			"ordinal": 797,
+			"name": "a hook's GIT_DIR never reaches a fixture repository, and every repository-creating fixture isolates its git calls",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-fixture-git-isolation.cjs"],
+			"repro": "npm run test:fixture-git-isolation"
 		}
 	]
 }

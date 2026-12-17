@@ -24,6 +24,9 @@
 
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a plan rehearsal's git calls.
+require('../../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 const fs = require('node:fs');
 const path = require('node:path');
 const Census = require('./census.cjs');

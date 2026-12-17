@@ -35,6 +35,9 @@
 
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 const fs = require('fs');
 const path = require('path');
 const os = require('os');

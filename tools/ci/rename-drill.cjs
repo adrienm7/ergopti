@@ -44,6 +44,9 @@
 
 'use strict';
 
+// A hook's GIT_DIR / GIT_INDEX_FILE must not reach the moved tree's git calls.
+require('../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
