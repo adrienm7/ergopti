@@ -239,6 +239,36 @@ _MDC_ProbeReleasedByAFailedBuild() {
 }
 Test("menu deferred: a refused build releases its probe", () => _MDC_Run(_MDC_ProbeReleasedByAFailedBuild))
 
+; Two categories of one list built at the same cost wrote the same build line;
+; the logger folded the second as a repeat and the startup smoke paired every
+; build with the wrong probe (CI 2026-12-16). Each build line names its menu.
+_MDC_EachBuildLineNamesItsMenu() {
+	global _LOGGER_TEST_SINK
+	Lines := []
+	Snapshot := _TLOG_CaptureLoggerState()
+	SavedSink := _LOGGER_TEST_SINK
+	try {
+		_ResetLogger()
+		_LOGGER_TEST_SINK := (Line) => Lines.Push(Line)
+		Fill(Target) => Target.Add("row", (*) => 0)
+		First := MenuDeferred_Create(Fill, "test_list")
+		Second := MenuDeferred_Create(Fill, "test_list")
+		AssertTrue(MenuDeferred_Build(First.Handle))
+		AssertTrue(MenuDeferred_Build(Second.Handle))
+	} finally {
+		_LOGGER_TEST_SINK := SavedSink
+		_TLOG_RestoreLoggerState(Snapshot)
+	}
+	Built := []
+	for Line in Lines
+		if InStr(Line, "Deferred submenu 'test_list' built in")
+			Built.Push(Line)
+	AssertEqual(2, Built.Length, "both builds are logged, none folded as a repeat")
+	AssertContains(Built[1], "(menu " . First.Handle . ")")
+	AssertContains(Built[2], "(menu " . Second.Handle . ")")
+}
+Test("menu deferred: each build line names its menu, so none folds as a repeat", () => _MDC_Run(_MDC_EachBuildLineNamesItsMenu))
+
 ; The probe's native reads live in core/events/boot_clock.ahk; each one answers
 ; for this very process, so a wrong handle or offset shows as a wrong value.
 _MDC_ProbeProcessCountersAreThisProcess() {

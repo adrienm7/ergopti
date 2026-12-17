@@ -142,9 +142,12 @@ MenuDeferred_Build(Handle, Reason := "navigation") {
 		Cycles := ProcessThreadCycles() - StartedCycles
 		Probe.Unwind(0)
 		; The startup smoke judges a list by its own thread's cycles per row:
-		; neither load nor another process's file scan moves that cost.
-		LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' built in {2} ms, {3} thread cycle(s) for {4} row(s), for {5}.",
-			Entry.ListId, ElapsedMs, Cycles, _MenuDeferred_RowCount(Handle, Map()), Reason))
+		; neither load nor another process's file scan moves that cost. The menu
+		; handle names the build: two categories of one list built at the same
+		; cost wrote the same line, the logger folded the second as a repeat, and
+		; the smoke paired every build with the wrong probe (CI 2026-12-16).
+		LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' built in {2} ms, {3} thread cycle(s) for {4} row(s), for {5} (menu {6}).",
+			Entry.ListId, ElapsedMs, Cycles, _MenuDeferred_RowCount(Handle, Map()), Reason, Handle))
 		LoggerInfo("MenuPopulation", Format("Deferred submenu '{1}' probe: {2}.", Entry.ListId, Probe.Describe()))
 	} catch as Err {
 		Entry.MenuObj.Delete()
