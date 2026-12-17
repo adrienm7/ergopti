@@ -96,6 +96,14 @@ class KLWV {
 		static WARM_START_DELAY_MS := 20000
 		static WARM_IDLE_DELAY_MS := 60000
 		static WARM_ORDER := ["typing", "apps"]
+		; A warm-up is speculative: no window waits for it, and the typing
+		; projection of a large store maps its whole reader image (1.1 GB of
+		; working set on the maintainer's PC, field log of 2026-12-17, started at
+		; 18:59:20 with 92-98 % of memory in use). At or above this system memory
+		; load a chain does not start; it retries after WARM_IDLE_DELAY_MS.
+		static WARM_MAX_MEMORY_LOAD_PCT := 85
+		; Test seam: () => system memory load in percent; 0 reads the system.
+		static memory_load_fn := 0
 		static warm_metrics_dir := ""
 		static warm_timer := 0
 		; Test seam; production arms the warm-up with SetTimer.
@@ -2048,6 +2056,17 @@ KLWV_WarmRun(Index := 1, ExpectedStore := "", *) {
 	MetricsDir := KLWV.warm_metrics_dir
 	if (MetricsDir = "") || (ExpectedStore != "" && !KLWV_WarmSameStore(MetricsDir, ExpectedStore))
 		return false
+	; Only a new chain is gated: a chain already running finishes its keys.
+	if (Index = 1) {
+		LoadFn := KLWV.memory_load_fn
+		LoadPct := IsObject(LoadFn) ? LoadFn.Call() : SystemMemoryStatus().load_pct
+		if (LoadPct >= KLWV.WARM_MAX_MEMORY_LOAD_PCT) {
+			try LoggerInfo("Keystats", "Metrics sidecar warm-up deferred: system memory is {1}% in use (limit {2}%); it retries in {3} ms.",
+				LoadPct, KLWV.WARM_MAX_MEMORY_LOAD_PCT, KLWV.WARM_IDLE_DELAY_MS)
+			KLWV_WarmSchedule(MetricsDir, KLWV.WARM_IDLE_DELAY_MS)
+			return false
+		}
+	}
 	while (Index <= KLWV.WARM_ORDER.Length) {
 		if !KLWV_WarmLaunchCurrent(MetricsDir)
 			return false
