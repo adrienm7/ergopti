@@ -577,10 +577,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (b) the Lua suites through WSL read the checkout over the slow Windows file bridge (Linux tap-hold: 25 modules
       in 13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL; (c) two
       Linux FIFO tests (`test_loader.lua:56`, `test_manager_lifecycle.lua:79`) give a child Lua 2 s to start, which a
-      loaded WSL exceeds — measure the start-up there and widen the deadline or prepare the child. (d) On this PC 17 JS
-      checks fail whatever the change (no Python, no symlink privilege, long paths, Ahk2Exe resources, ETIMEDOUT under
-      load, the updater seal and Linux CI evidence reds of dev): any push whose files they read is refused; make each
-      one report its missing host capability as not executed, or fix the dev reds.
+      loaded WSL exceeds — measure the start-up there and widen the deadline or prepare the child. (d) Done on 2026-12-17: a red
+      blocks only when the change introduced it (prerequisite probes, re-run alone, re-run on the base); declare
+      `"requires"` on the other host-dependent checks (the Ahk2Exe resource check, the AppleEvent Homebrew fixtures).
 - [ ] **Restructure batches after v1.2.0** (maintainer, 2026-12-15; restructure plan section 6; folders named
       by their `manifest/paths.json` ids). Done on 2026-12-15: M1 (`site` into the site folder, a1e9c51538), the
       remote-contract mirrors (6000f5be26), the site public map (ecb17734d9) and M2 for `site_media`,

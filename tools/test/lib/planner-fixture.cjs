@@ -23,7 +23,10 @@ const { APP_ROOT, FEATURE_ROOTS } = require('./change-features.cjs');
 const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/change-features.cjs'),
 	repoPaths.rel('tools.test', 'lib/js-feature-inventory.cjs'),
-	repoPaths.rel('tools.test', 'lib/isolated-git-env.cjs')
+	repoPaths.rel('tools.test', 'lib/isolated-git-env.cjs'),
+	repoPaths.rel('tools.test', 'lib/change-verdict.cjs'),
+	repoPaths.rel('tools.test', 'lib/host-prerequisites.cjs'),
+	repoPaths.rel('tools.test', 'lib/host-capabilities.cjs')
 ]);
 
 /**

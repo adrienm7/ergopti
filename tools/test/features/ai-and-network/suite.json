@@ -224,7 +224,8 @@
 			"name": "managed Ollama portable admission and operation retirement",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-managed-ollama-protocol.cjs"],
-			"repro": "node tools/test/test-managed-ollama-protocol.cjs"
+			"repro": "node tools/test/test-managed-ollama-protocol.cjs",
+			"requires": ["pwsh"]
 		},
 		{
 			"id": "js-0321",

@@ -7,6 +7,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 
+// Host prerequisites a check may declare; host-prerequisites.cjs probes each.
+const HOST_PREREQUISITES = Object.freeze(['python3', 'pwsh', 'symlink', 'git-long-paths']);
+
 function requireInventory(condition, message) {
 	if (!condition) throw new Error(`Invalid JS feature inventory: ${message}`);
 }
@@ -90,7 +93,22 @@ function loadInventory(root) {
 		);
 		let previousOrdinal = 0;
 		for (const check of manifest.checks) {
-			closedKeys(check, ['id', 'ordinal', 'name', 'cmd', 'args', 'repro'], ['platforms', 'always']);
+			closedKeys(
+				check,
+				['id', 'ordinal', 'name', 'cmd', 'args', 'repro'],
+				['platforms', 'always', 'requires']
+			);
+			// "requires" names the host prerequisites the check cannot run without
+			// (tools/test/lib/host-prerequisites.cjs); verify-change reports a red
+			// check whose prerequisite this host lacks as not run here.
+			if (Object.hasOwn(check, 'requires'))
+				requireInventory(
+					Array.isArray(check.requires) &&
+						check.requires.length > 0 &&
+						new Set(check.requires).size === check.requires.length &&
+						check.requires.every((name) => HOST_PREREQUISITES.includes(name)),
+					'invalid host prerequisite'
+				);
 			// "always" marks a fast cross-cutting check that verify-change runs for
 			// every change, whatever files it touches.
 			if (Object.hasOwn(check, 'always'))
@@ -146,6 +164,7 @@ function loadInventory(root) {
 				...check,
 				args: [...check.args],
 				...(check.platforms ? { platforms: [...check.platforms] } : {}),
+				...(check.requires ? { requires: [...check.requires] } : {}),
 				feature: manifest.feature
 			});
 		}
@@ -210,4 +229,4 @@ function selectChecks(inventory, ids, platform = process.platform) {
 		}));
 }
 
-module.exports = { loadInventory, selectFeature, selectChecks };
+module.exports = { HOST_PREREQUISITES, loadInventory, selectFeature, selectChecks };

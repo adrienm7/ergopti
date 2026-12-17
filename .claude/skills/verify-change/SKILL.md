@@ -53,6 +53,16 @@ Two selections are added to the file rules:
   change's own files (`format.cjs --check-changed`; the whole tree took 9 min).
   The complete suites run in CI and with `--all`. A tap-hold change ran 458
   AHK tests in about 4 min on the maintainer's PC.
+- **Only reds the change introduced block** (scoped runs, so the pre-push
+  hook too): a red JS check whose declared host prerequisite (`"requires"` in
+  its suite.json entry: `python3`, `pwsh`, `symlink`, `git-long-paths`,
+  probed by `tools/test/lib/host-prerequisites.cjs`) is missing here is
+  reported as not run here; the other red checks are re-run alone, then on the
+  base of the change in a temporary worktree (`tools/test/lib/change-verdict.cjs`);
+  a red also red on the base is pre-existing and reported. Only a red that is
+  green or absent on the base blocks. Other gates are re-run whole on the base.
+  Hosted CI never skips a prerequisite. Declare `"requires"` on a check that
+  needs a host tool, rather than reading its error text.
 - **Interrupting it fails it**: a gate stopped by Ctrl+C or a kill ends the run
   with exit 130, and the `pre-push` hook traps INT/TERM/HUP and aborts the push.
   Each gate prints its elapsed time.

@@ -631,6 +631,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-pre-push-hook.cjs"],
 			"repro": "npm run test:pre-push-hook"
+		},
+		{
+			"id": "js-change-verdict",
+			"ordinal": 799,
+			"name": "verify-change blocks only on reds a change introduces: missing prerequisites skip, reds also red on the base pass",
+			"cmd": "node",
+			"args": ["tools/test/test-change-verdict.cjs"],
+			"repro": "npm run test:change-verdict"
 		}
 	]
 }

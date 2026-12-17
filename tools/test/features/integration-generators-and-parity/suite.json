@@ -32,7 +32,8 @@
 			"name": "drift guard detects targeted output changes and preserves exact edits",
 			"cmd": "node",
 			"args": ["tools/test/test-drift-guard-covers-every-output.cjs"],
-			"repro": "node tools/test/test-drift-guard-covers-every-output.cjs"
+			"repro": "node tools/test/test-drift-guard-covers-every-output.cjs",
+			"requires": ["git-long-paths"]
 		},
 		{
 			"id": "js-0228",

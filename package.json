@@ -541,6 +541,7 @@
 		"test:verify-change-full-plan": "node ./tools/test/test-verify-change-full-plan.cjs",
 		"test:verify-change-features": "node ./tools/test/test-verify-change-features.cjs",
 		"test:pre-push-hook": "node ./tools/test/test-pre-push-hook.cjs",
+		"test:change-verdict": "node ./tools/test/test-change-verdict.cjs",
 		"test:generator-output-ownership": "node ./tools/test/test-generator-output-ownership.cjs",
 		"test:ahk-runners-are-invoked": "node ./tools/test/test-ahk-runners-are-invoked.cjs",
 		"test:ahk-runner-scan-streaming": "node ./tools/test/test-ahk-runner-scan-streaming.cjs",
