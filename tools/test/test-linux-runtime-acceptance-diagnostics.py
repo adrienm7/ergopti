@@ -227,7 +227,9 @@ class MainDiagnosticTests(unittest.TestCase):
                 shutil.copyfile(
                     REPOSITORY / "static/ergopti_plus/_shared/ai/data" / name, shared / name
                 )
+            # The script names its application folder from the products manifest.
             for native_source in (
+                "manifest/products.json",
                 "tools/build/build-linux-native-output.sh",
                 "static/ergopti_plus/linux/updater/native/archive_publication.c",
                 "static/ergopti_plus/linux/updater/native/archive_publication.h",
