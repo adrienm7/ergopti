@@ -6017,6 +6017,7 @@
 	"apps.cloner.err_source_unreadable": "Programmet kan inte klonas: dess startare anger inget program. Välj själva programmet, eller en annan genväg till det.",
 	"apps.encryptor.drop_hint": "Släpp filer här för att kryptera dem, eller .enc-filer för att dekryptera dem.",
 	"apps.cloner.msg_no_isolation": "Programmet har inget alternativ för en separat profil: på Windows är klonen en andra genväg som startar samma program med samma inställningar.",
+	"apps.cloner.migration_shortcut_kept": "Den klonade appen i {1} stannade i sin gamla mapp eftersom genvägen {2} inte kunde uppdateras. Den öppnas fortfarande som tidigare.",
 	"inventory.behavior.layout_emulation": "Skriver vald .keylayout ovanpå systemets layout; de tre drivrutinerna spelar upp ett korpus av tangenttryck.",
 	"platform_reason.profile_shortcut_uses_prompt_action": "I Windows och Linux tilldelar du ”AI-förutsägelse med en vald prompt” till ett kortkommando och väljer din egen profil i åtgärdsväljaren. Profilen gäller bara den begäran; åtgärden nekas om profilen är borttagen eller AI är avstängd.",
 	"layout_analysis.title": "Jämför layouter",

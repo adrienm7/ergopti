@@ -252,13 +252,12 @@ managed_ollama_folder_name = "ollama"
 # The per-user configuration home of that runtime, a child of
 # ~/Library/Application Support/<folder_name>.
 user_config_folder = "karabiner"
-# The system folders the earlier runtimes were compiled with: 1.1.x's and the
-# 16.3.0-ergopti.8 dev runtime's. The first install of the rebuilt runtime boots
-# out their jobs and removes these root-owned /Library/Application Support/<name>
-# trees, with their abandoned .runtime-installer-<UUID> stages, in its one
-# administrator shell (OwnedRuntimeUninstall.formerRuntimeProgram).
-former_folder_name = "ErgoptiPlus"
-former_system_folder_names = ["ErgoptiPlus", "Ergopti"]
+# The system folders the earlier runtimes were compiled with are every former
+# application file stem (products.json app.former): the first install of the
+# rebuilt runtime boots out their jobs and removes these root-owned
+# /Library/Application Support/<name> trees, with their abandoned
+# .runtime-installer-<UUID> stages, in its one administrator shell
+# (OwnedRuntimeUninstall.formerRuntimeProgram). No list here (2026-12-17).
 
 # =====================================
 # =====================================
@@ -306,7 +305,10 @@ legacy_paths_file_base = "APPDATA"
 # <base>\.config\<old folder>.
 legacy_config_base = "USERPROFILE"
 legacy_config_parent = ".config"
-# The old managed Ollama runtime folders, direct LocalApplicationData children,
-# moved in this order into [runtime.windows]: the first build's folder, then the
-# protected sibling of the single-name builds before it moved inside the root.
-legacy_ollama_folders = ["ergopti_plus_ollama", "Ergopti-ollama"]
+# The old managed Ollama runtime folders, direct LocalApplicationData children
+# named after a former folder: "<former folder><legacy_ollama_folder_suffix>"
+# (the first builds) and "<former file stem><legacy_ollama_stem_suffix>" (the
+# protected sibling of the single-name builds), moved newest first into
+# [runtime.windows].
+legacy_ollama_folder_suffix = "_ollama"
+legacy_ollama_stem_suffix = "-ollama"

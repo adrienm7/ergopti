@@ -293,19 +293,107 @@ helpers.describe("Linux legacy folder migration", function()
 		helpers.assert_eq(#report.failures, 0, "a clash is no failure")
 	end)
 
-	helpers.it("leaves the App Cloner profiles in the old data folder (legacy-folder-migration-linux-cloner)", function()
-		local profiles = Migration.cloner_profile_folder()
-		local ports, snapshot = Contract.memory_ports({
-			"/home/u/.local/share/" .. NEWEST .. "/" .. profiles .. "/chat/launch.sh",
-			"/home/u/.local/share/" .. NEWEST .. "/metrics/day.bin",
-		})
-		Migration.run({ config_paths = fake_paths, ports = ports,
-			storage = { get = function(_, default) return default end, set = function() return true end } })
+	--- Memory ports that also hold file contents, moved with their folder.
+	local function ports_with_files(tree, files)
+		local ports, snapshot = Contract.memory_ports(tree)
+		ports.read = function(path) return files[path] end
+		ports.write = function(path, text)
+			if ports.refuse_write and ports.refuse_write(path) then return false end
+			files[path] = text
+			return true
+		end
+		local rename = ports.rename
+		ports.rename = function(from, to)
+			local ok, why = rename(from, to)
+			if ok then
+				local moved = {}
+				for path, text in pairs(files) do
+					if path == from or path:sub(1, #from + 1) == from .. "/" then moved[path] = text end
+				end
+				for path, text in pairs(moved) do
+					files[path] = nil
+					files[to .. path:sub(#from + 1)] = text
+				end
+			end
+			return ok, why
+		end
+		return ports, snapshot
+	end
+
+	local CATALOGUE = { profile_folder = "clones", window_class_prefix = "app-clone-" }
+	local DATA = "/home/u/.local/share"
+	local APPS = DATA .. "/applications"
+
+	--- One clone of an old data folder: its launcher and its desktop entry.
+	local function clone_files(legacy, id, files, tree)
+		local root = DATA .. "/" .. legacy .. "/" .. CATALOGUE.profile_folder .. "/" .. id
+		tree[#tree + 1] = root .. "/launch.sh"
+		tree[#tree + 1] = root .. "/profile/state"
+		tree[#tree + 1] = APPS .. "/" .. CATALOGUE.window_class_prefix .. id .. ".desktop"
+		files[root .. "/launch.sh"] = "#!/bin/sh\nexec 'browser' '--user-data-dir=" .. root .. "/profile' \"$@\"\n"
+		files[APPS .. "/" .. CATALOGUE.window_class_prefix .. id .. ".desktop"] =
+			"[Desktop Entry]\nExec=\"/bin/sh\" \"" .. root .. "/launch.sh\" %U\n"
+		return root
+	end
+
+	local STORAGE = { get = function(_, default) return default end, set = function() return true end }
+
+	-- Maintainer decision 2026-12-17: the clones move with their shortcuts.
+	helpers.it("moves App Cloner clones and points their shortcuts at them (legacy-folder-migration-linux-cloner)",
+		function()
+		local files, tree = {}, { DATA .. "/" .. NEWEST .. "/metrics/day.bin" }
+		local old = clone_files(NEWEST, "chat", files, tree)
+		local ports, snapshot = ports_with_files(tree, files)
+		local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = STORAGE,
+			cloner_catalogue = CATALOGUE })
+		local new = DATA .. "/" .. NAME .. "/" .. CATALOGUE.profile_folder .. "/chat"
 		local after = " " .. table.concat(snapshot(), " ") .. " "
-		helpers.assert_true(after:find(" /home/u/.local/share/" .. NEWEST .. "/" .. profiles .. "/chat/launch.sh ", 1, true)
-			~= nil, "a clone keeps the profile its desktop entry names")
-		helpers.assert_true(after:find(" /home/u/.local/share/" .. NAME .. "/metrics/day.bin ", 1, true) ~= nil,
-			"the rest of the data folder moved")
+		helpers.assert_true(after:find(" " .. new .. "/profile/state ", 1, true) ~= nil, "the profile moved: " .. after)
+		helpers.assert_true(after:find(" " .. DATA .. "/" .. NEWEST .. "/", 1, true) == nil, "no old folder is left")
+		helpers.assert_true(files[new .. "/launch.sh"]:find(new .. "/profile", 1, true) ~= nil, "the launcher follows")
+		helpers.assert_true(files[new .. "/launch.sh"]:find(old, 1, true) == nil, "and names the old folder no more")
+		local entry = files[APPS .. "/" .. CATALOGUE.window_class_prefix .. "chat.desktop"]
+		helpers.assert_true(entry:find(new .. "/launch.sh", 1, true) ~= nil, "the desktop entry follows: " .. entry)
+		helpers.assert_eq(#report.clones_kept, 0)
+		helpers.assert_eq(#report.failures, 0)
+	end)
+
+	helpers.it("leaves a clone whose shortcut cannot be rewritten, with a localized warning (legacy-folder-migration-linux-cloner-kept)",
+		function()
+		local files, tree = {}, {}
+		local old = clone_files(NEWEST, "mail", files, tree)
+		local ports, snapshot = ports_with_files(tree, files)
+		ports.refuse_write = function(path) return path:find("%.desktop$") ~= nil end
+		local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = STORAGE,
+			cloner_catalogue = CATALOGUE })
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_true(after:find(" " .. old .. "/profile/state ", 1, true) ~= nil, "the clone stays where its shortcut points")
+		helpers.assert_true(files[old .. "/launch.sh"]:find(old .. "/profile", 1, true) ~= nil, "its launcher is restored")
+		helpers.assert_eq(#report.clones_kept, 1)
+		helpers.assert_eq(#report.failures, 0, "a kept clone does not stop the daemon")
+		local sent = {}
+		Migration.notify_clones_kept(report, function(text) sent[#sent + 1] = text end)
+		helpers.assert_eq(#sent, 1)
+		helpers.assert_true(sent[1]:find(old, 1, true) ~= nil and sent[1]:find("apps.cloner", 1, true) == nil,
+			"the warning is translated and names the clone: " .. sent[1])
+	end)
+
+	helpers.it("keeps the newer clone when two former folders hold the same one (legacy-folder-migration-linux-cloner-newest)",
+		function()
+		local files, tree = {}, {}
+		clone_files(NEWEST, "work", files, tree)
+		local older = DATA .. "/" .. LEGACY .. "/" .. CATALOGUE.profile_folder .. "/work"
+		tree[#tree + 1] = older .. "/launch.sh"
+		files[older .. "/launch.sh"] = "#!/bin/sh\nexec 'old'\n"
+		local ports, snapshot = ports_with_files(tree, files)
+		local report = Migration.run({ config_paths = fake_paths, ports = ports, storage = STORAGE,
+			cloner_catalogue = CATALOGUE })
+		local new = DATA .. "/" .. NAME .. "/" .. CATALOGUE.profile_folder .. "/work"
+		helpers.assert_true(files[new .. "/launch.sh"]:find("user-data-dir", 1, true) ~= nil, "the newer clone wins")
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_true(after:find("/" .. AppDirs.migration.backup_folder .. "/" .. LEGACY .. "/"
+			.. CATALOGUE.profile_folder .. "/work/launch.sh ", 1, true) ~= nil, "the older one is in the backup: " .. after)
+		helpers.assert_eq(#report.failures, 0)
 	end)
 
 	helpers.it("names a refused move as a failure that stops the daemon (legacy-folder-migration-linux-fail-fast)",

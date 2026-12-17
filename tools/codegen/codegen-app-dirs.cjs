@@ -327,18 +327,13 @@ const ownedRuntimeUserConfigFolder = requireString(
 	'user_config_folder',
 	'owned_runtime.macos'
 );
-const ownedRuntimeFormerFolder = requireString(
-	requireTable('owned_runtime.macos'),
-	'former_folder_name',
-	'owned_runtime.macos'
-);
 const ownedRuntimeSystemFolder = ownedRuntimeFolder;
-// The system trees of the runtimes before it: 1.1.x's, then the 16.3.0-ergopti.8 dev runtime's.
-const ownedRuntimeFormerSystemFolders = requireSegments(
-	requireTable('owned_runtime.macos'),
-	'former_system_folder_names',
-	'owned_runtime.macos'
-);
+// The system trees of the runtimes before it: one per former application file
+// stem (products.json app.former, newest first), so a rename retires the
+// replaced runtime with no list here (maintainer decision, 2026-12-17).
+const ownedRuntimeFormerSystemFolders = [
+	...new Set(products.formerFolders().map((entry) => entry.file_stem))
+];
 
 const migrationTable = requireTable('migration');
 const migrationMacos = requireTable('migration.macos');
@@ -366,11 +361,20 @@ const migration = {
 			'legacy_config_parent',
 			'migration.windows'
 		),
-		legacyOllamaFolders: requireSegments(
-			migrationWindows,
-			'legacy_ollama_folders',
-			'migration.windows'
-		)
+		// The managed Ollama folders of the builds before it moved inside the root,
+		// direct LocalApplicationData children named after a former folder with
+		// the declared suffixes ("<folder>_ollama", "<file stem>-ollama"), newest
+		// first, so a rename needs no list here (2026-12-17).
+		legacyOllamaFolders: [
+			...new Set(
+				formerFolders.flatMap((entry) => [
+					entry.folder +
+						requireString(migrationWindows, 'legacy_ollama_folder_suffix', 'migration.windows'),
+					entry.file_stem +
+						requireString(migrationWindows, 'legacy_ollama_stem_suffix', 'migration.windows')
+				])
+			)
+		]
 	}
 };
 /**
@@ -505,7 +509,6 @@ function emitLua() {
 		'\towned_runtime = {\n' +
 		`\t\tmacos_folder_name = ${luaStr(ownedRuntimeFolder)},\n` +
 		`\t\tmacos_user_config_folder = ${luaStr(ownedRuntimeUserConfigFolder)},\n` +
-		`\t\tmacos_former_folder_name = ${luaStr(ownedRuntimeFormerFolder)},\n` +
 		`\t\tmacos_system_folder_name = ${luaStr(ownedRuntimeSystemFolder)},\n` +
 		'\t},\n' +
 		'\tmigration = {\n' +
@@ -794,12 +797,6 @@ function emitSwift() {
 			'kMacOSOwnedRuntimeSystemFolderName',
 			ownedRuntimeSystemFolder,
 			"Root-owned system folder of the owned Karabiner runtime (/Library/Application Support/<name>), the application's own name."
-		) +
-		'\n' +
-		constant(
-			'kMacOSFormerOwnedRuntimeFolderName',
-			ownedRuntimeFormerFolder,
-			'Folder name the runtimes before 16.3.0-ergopti.8 were compiled with, retired by the first install.'
 		) +
 		'\n' +
 		'/// Folder names the application used before (products.json app.former), newest first.\n' +

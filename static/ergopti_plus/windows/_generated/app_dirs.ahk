@@ -143,5 +143,5 @@ AppDirsMigrationFormerFolderNames() {
 ; Legacy managed Ollama folders, LocalApplicationData children moved in order
 ; into the managed runtime folder.
 AppDirsMigrationWindowsLegacyOllamaFolders() {
-	return ["ergopti_plus_ollama", "Ergopti-ollama"]
+	return ["ergopti_ollama", "Ergopti-ollama", "ergopti_plus_ollama", "ErgoptiPlus-ollama"]
 }

@@ -48,6 +48,9 @@
 
 ; The suffix of the private stage files the paths.toml publication renames.
 global LEGACY_FOLDER_STAGE_SUFFIX := ".migration-stage"
+; The registry parent of the application's keys (HKCU\Software); a test points
+; it at a private key so no test reads or moves the user's real store.
+global LEGACY_FOLDER_REGISTRY_PARENT := "HKCU\Software"
 ; Why paths.toml still names an old folder, for its warning (PATHS_FILE_REFUSALS
 ; of _shared/settings/engine/migration/legacy_folder_migration_core.lua).
 global LEGACY_FOLDER_PATHS_REFUSALS := Map(
@@ -585,11 +588,250 @@ LegacyFolderFormerNames() {
 		return Names
 }
 
+; The Start Menu Programs folder of the profile the migration runs on: the
+; cloner writes its shortcuts below A_Programs, which lies in the roaming
+; AppData. Resolved from the APPDATA variable so a test's private profile
+; never reaches the real Start Menu; a Start Menu redirected out of AppData is
+; used only for the real profile.
+; @returns {String} The folder, or "" when it lies outside the profile.
+LegacyFolderProgramsDir() {
+		Roaming := RTrim(AppFoldersBase("APPDATA"), "\")
+		Real := RTrim(A_AppData, "\")
+		if (SubStr(A_Programs, 1, StrLen(Real) + 1) = Real . "\")
+				return Roaming . SubStr(A_Programs, StrLen(Real) + 1)
+		return (Roaming = Real) ? A_Programs : ""
+}
+
+; Reads every field of one shortcut, as FileCreateShortcut writes them back.
+; @param Path {String} The .lnk.
+; @returns {Map} target, working_directory, arguments, description, icon_file, icon_number, run_state.
+LegacyFolderReadShortcut(Path) {
+		FileGetShortcut(Path, &Target, &Dir, &Arguments, &Description, &IconFile, &IconNumber, &RunState)
+		return Map("target", Target, "working_directory", Dir, "arguments", Arguments, "description", Description,
+				"icon_file", IconFile, "icon_number", IconNumber, "run_state", RunState)
+}
+
+; Writes a shortcut from LegacyFolderReadShortcut's fields, then reads it back
+; so a write the system silently dropped is a refusal.
+; @param Path {String} The new .lnk, known to be free.
+; @param Fields {Map}
+LegacyFolderWriteShortcut(Path, Fields) {
+		SplitPath(Path, , &Dir)
+		DirCreate(Dir)
+		; A blank icon number or run state is left out: FileCreateShortcut takes a
+		; number there or nothing.
+		FileCreateShortcut(Fields["target"], Path, Fields["working_directory"], Fields["arguments"],
+				Fields["description"], Fields["icon_file"], ,
+				Fields["icon_number"] != "" ? Fields["icon_number"] : unset,
+				Fields["run_state"] != "" ? Fields["run_state"] : unset)
+		Written := LegacyFolderReadShortcut(Path)
+		if (Written["arguments"] != Fields["arguments"] || Written["target"] != Fields["target"])
+				throw OSError(0, -1, "The shortcut " . Path . " did not keep its new command line.")
+}
+
+; Moves the App Cloner clones of one former name into the application's
+; folders (maintainer decision, 2026-12-17): each clone's profile folder moves
+; into the current root under the same relative path, and its Start Menu
+; shortcut, whose command line names that profile, is rewritten to the moved
+; profile in the current Start Menu folder; a shortcut without a profile (a
+; native clone) just moves. A clone whose shortcut cannot be read, moved or
+; rewritten keeps its profile and shortcut where they are and gets a warning
+; row (not a failure: the old clone still works); while any shortcut is
+; unreadable, the profiles no shortcut names stay too, since one may be its.
+; @param Name {String} A former folder name.
+; @param LocalAppData {String} The LocalApplicationData folder.
+; @param Root {String} The application root.
+; @param ProgramsDir {String} The Start Menu Programs folder, "" to leave the shortcuts.
+; @param Report {Map} Receives "moved" and "warnings" rows.
+; @param Ports {Map} Test seam: optional "write_shortcut" (Path, Fields).
+LegacyFolderMigrateClones(Name, LocalAppData, Root, ProgramsDir, Report, Ports := "") {
+		WriteShortcut := (Ports is Map && Ports.Has("write_shortcut")) ? Ports["write_shortcut"] : LegacyFolderWriteShortcut
+		ProfileFolder := AppCloner_LoadFamilies(_SharedDir)["profile_folder"]
+		OldProfiles := LocalAppData . "\" . Name . "\" . ProfileFolder
+		NewProfiles := Root . "\" . ProfileFolder
+		OldMenu := (ProgramsDir != "") ? ProgramsDir . "\" . Name : ""
+		NewMenu := (ProgramsDir != "") ? ProgramsDir . "\" . AppDirsFolderName() : ""
+		Warn(From, To, Detail) => Report["warnings"].Push(Map("from", From, "to", To, "detail", Detail))
+		Blind := false
+		; The profiles of the clones left in place: the sweep below never moves them.
+		KeptIds := Map()
+		KeptIds.CaseSense := false
+		Shortcuts := []
+		if (OldMenu != "" && DirExist(OldMenu)) {
+				loop files OldMenu . "\*.lnk", "F"
+						Shortcuts.Push(A_LoopFileFullPath)
+		}
+		for Shortcut in Shortcuts {
+				SplitPath(Shortcut, &ShortcutName)
+				NewShortcut := NewMenu . "\" . ShortcutName
+				try Fields := LegacyFolderReadShortcut(Shortcut)
+				catch as ReadError {
+						Blind := true
+						Warn(Shortcut, NewShortcut, ReadError.Message)
+						continue
+				}
+				; The clone id is the profile folder its command line names.
+				Id := ""
+				Prefix := OldProfiles . "\"
+				At := InStr(Fields["arguments"], Prefix, false)
+				if (At && RegExMatch(SubStr(Fields["arguments"], At + StrLen(Prefix)), '^[^\\"\x27 ]+', &Match))
+						Id := Match[0]
+				if (FileExist(NewShortcut) != "") {
+						if (Id != "")
+								KeptIds[Id] := true
+						Warn(Shortcut, NewShortcut, "a shortcut of that name already exists")
+						continue
+				}
+				OldProfile := (Id != "") ? OldProfiles . "\" . Id : ""
+				NewProfile := (Id != "") ? NewProfiles . "\" . Id : ""
+				if (Id != "" && DirExist(OldProfile) && DirExist(NewProfile)) {
+						KeptIds[Id] := true
+						Warn(Shortcut, NewShortcut, "the profile " . NewProfile . " already exists")
+						continue
+				}
+				Moved := false
+				try {
+						if (Id != "" && DirExist(OldProfile)) {
+								DirCreate(NewProfiles)
+								DirMove(OldProfile, NewProfile)
+								Moved := true
+						}
+						Rewritten := Fields.Clone()
+						if (Id != "")
+								Rewritten["arguments"] := StrReplace(Fields["arguments"], OldProfile, NewProfile, false)
+						WriteShortcut.Call(NewShortcut, Rewritten)
+						FileDelete(Shortcut)
+				} catch as MoveError {
+						; Back to where the old shortcut names it, which keeps working.
+						if (FileExist(NewShortcut) != "")
+								try FileDelete(NewShortcut)
+						if Moved
+								try DirMove(NewProfile, OldProfile)
+						if (Id != "")
+								KeptIds[Id] := true
+						Warn(Shortcut, NewShortcut, MoveError.Message)
+						continue
+				}
+				if Moved
+						Report["moved"].Push(Map("from", OldProfile, "to", NewProfile))
+				Report["moved"].Push(Map("from", Shortcut, "to", NewShortcut))
+		}
+		; The profiles no shortcut names (the clone's shortcut was deleted) move too,
+		; unless an unreadable shortcut may name one of them.
+		if (!Blind && DirExist(OldProfiles)) {
+				Ids := []
+				loop files OldProfiles . "\*", "D"
+						Ids.Push(A_LoopFileName)
+				for Id in Ids
+						if !KeptIds.Has(Id)
+								LegacyFolderMoveEntry(OldProfiles . "\" . Id, NewProfiles . "\" . Id,
+								Root . "\" . AppDirsMigrationBackupFolder() . "\" . Name . "\" . ProfileFolder . "\" . Id, Report)
+		}
+		if DirExist(OldProfiles)
+				LegacyFolderRemoveIfEmpty(OldProfiles, Report)
+		if (OldMenu != "" && DirExist(OldMenu))
+				LegacyFolderRemoveIfEmpty(OldMenu, Report)
+}
+
+; Copies every value and subkey of From into To without replacing a value To
+; already holds (the current key is newer), then checks that every value
+; arrived.
+; @param From {String} Old registry key.
+; @param To {String} New registry key.
+LegacyFolderCopyRegistryKey(From, To) {
+		; A_LoopRegKey spells the root in full (HKEY_CURRENT_USER): the part below
+		; the root is compared, whatever spelling From uses.
+		Below(Key) => SubStr(Key, InStr(Key, "\") + 1)
+		Skip := StrLen(Below(From))
+		RegCreateKey(To)
+		loop reg From, "KR"
+				RegCreateKey(To . SubStr(Below(A_LoopRegKey . "\" . A_LoopRegName), Skip + 1))
+		loop reg From, "VR" {
+				Dest := To . SubStr(Below(A_LoopRegKey), Skip + 1)
+				Present := true
+				try RegRead(Dest, A_LoopRegName)
+				catch
+						Present := false
+				if !Present
+						RegWrite(RegRead(), A_LoopRegType, Dest, A_LoopRegName)
+		}
+		loop reg From, "VR"
+				RegRead(To . SubStr(Below(A_LoopRegKey), Skip + 1), A_LoopRegName)
+}
+
+; Moves the storage key of each former name, newest first, into the
+; application's key (maintainer decision, 2026-12-17): its values are copied
+; without replacing a newer one, checked, then the old key goes, with its
+; application key when nothing else is left in it. A copy or a deletion the
+; system refuses is a failure row, which stops the boot like a refused folder
+; move: the driver would start on an empty store while the user's state sits
+; in the old key.
+; @param Report {Map} Receives "moved", "removed" and "kept" rows.
+; @param Copy {Func} Test seam: Copy(From, To); LegacyFolderCopyRegistryKey by default.
+LegacyFolderMigrateRegistry(Report, Copy := LegacyFolderCopyRegistryKey) {
+		Parent := LEGACY_FOLDER_REGISTRY_PARENT
+		Current := Parent . "\" . AppDirsFolderName() . "\Storage"
+		for Name in LegacyFolderFormerNames() {
+				OldApp := Parent . "\" . Name
+				Old := OldApp . "\Storage"
+				if !Reg_KeyExists(Old)
+						continue
+				try {
+						Copy.Call(Old, Current)
+						RegDeleteKey(Old)
+				} catch as RegError {
+						Report["kept"].Push(Map("from", Old, "to", Current, "reason", "rename_failed",
+								"detail", RegError.Message))
+						continue
+				}
+				Report["moved"].Push(Map("from", Old, "to", Current))
+				Empty := true
+				loop reg OldApp, "KV"
+						Empty := false
+				if Empty {
+						try {
+								RegDeleteKey(OldApp)
+								Report["removed"].Push(OldApp)
+						}
+				}
+		}
+}
+
+; Warns about the App Cloner clones left in place: a message in the Windows UI
+; language (the configuration may not be read yet) names the first one; every
+; one is logged. Boot goes on: the old clones still work.
+; @param Report {Map} Report from LegacyFolderMigrationRun.
+; @param Show {Func} Test seam: Show(Body); a warning MsgBox by default.
+; @returns {Boolean} True when a warning was shown.
+LegacyFolderMigrationWarnClones(Report, Show := "") {
+		global _I18nLocale, _I18nCacheLoaded
+		if !Report.Has("warnings") || Report["warnings"].Length == 0
+				return false
+		for Row in Report["warnings"]
+				LoggerWarn("Boot", "Kept the App Cloner clone '{1}' where it is: it could not move to '{2}' ({3}).",
+						Row["from"], Row["to"], Row["detail"])
+		First := Report["warnings"][1]
+		SavedLocale := _I18nLocale
+		_I18nLocale := _I18nDetectSystemLocale()
+		_I18nCacheLoaded := false
+		try Body := Format(t("apps.cloner.migration_shortcut_kept"), First["from"], First["to"], First["detail"])
+		finally {
+				_I18nLocale := SavedLocale
+				_I18nCacheLoaded := false
+		}
+		if (Show != "")
+				Show.Call(Body)
+		else
+				Ui_MsgBox(Body, "", "Icon!")
+		return true
+}
+
 ; Runs the migration of the current user and queues its log lines.
 ; @param PathsFile {String} The paths.toml boot is about to read.
 ; @returns {Map} Report with "moved", "kept", "removed" and "paths_file".
 LegacyFolderMigrationRun(PathsFile) {
-		Report := Map("moved", [], "backed_up", [], "kept", [], "removed", [], "restored", [], "paths_file", "absent")
+		Report := Map("moved", [], "backed_up", [], "kept", [], "removed", [], "restored", [], "warnings", [],
+				"paths_file", "absent")
 		Root := RTrim(AppFoldersRoot(), "\")
 		; An old entry whose destination is taken goes to
 		; <root>\<backup folder>\<its path below its environment folder>.
@@ -620,10 +862,12 @@ LegacyFolderMigrationRun(PathsFile) {
 				OldLocal := LocalAppData . "\" . Name
 				OldConfig := ConfigBase . "\" . ConfigParent . "\" . Name
 				RoamingDir := RoamingBase . "\" . Name
-				; The newest place of this name first: the LocalAppData root. The App
-				; Cloner profiles stay: each clone's Start Menu shortcut names its
-				; profile folder on its command line, so moving it would break the
-				; clones already made (new clones go to the current root).
+				; The App Cloner clones of this name first: each clone's shortcut names
+				; its profile, so they move together and the shortcut is rewritten
+				; (a clone that cannot follow stays, with a warning). Then the newest
+				; place of this name: the LocalAppData root, without the profiles a
+				; kept clone still uses.
+				LegacyFolderMigrateClones(Name, LocalAppData, Root, LegacyFolderProgramsDir(), Report)
 				if DirExist(OldLocal)
 						LegacyFolderMergeEntries(OldLocal, Root, Backup . "\" . Name, Report,
 								[AppCloner_LoadFamilies(_SharedDir)["profile_folder"]])
@@ -654,6 +898,8 @@ LegacyFolderMigrationRun(PathsFile) {
 		for LegacyOllama in AppDirsMigrationWindowsLegacyOllamaFolders()
 				LegacyFolderMoveEntry(LocalAppData . "\" . LegacyOllama, AppFoldersManagedOllamaRoot(),
 						Backup . "\" . LegacyOllama, Report)
+		; The registry store of each former name, before anything reads storage.
+		LegacyFolderMigrateRegistry(Report)
 		LegacyFolderPublishPathsFile(PathsFile, Rules, Report)
 		LegacyFolderLogReport(Report)
 		return Report

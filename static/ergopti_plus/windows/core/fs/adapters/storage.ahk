@@ -4,7 +4,9 @@
 ; MODULE: Storage Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the Storage port contract. Uses the Windows Registry
-; under HKCU\Software\Ergopti\Storage as the persistent key-value store.
+; under HKCU\Software\<application folder name>\Storage as the persistent
+; key-value store; the legacy folder migration moves the key of every former
+; name there once (maintainer decision, 2026-12-17).
 ; Wraps the Reg_* helper functions (loaded by run_all.ahk via settings/engine/registry.ahk)
 ; behind the canonical ST_* interface so domain modules persist data without
 ; coupling to Registry-specific APIs.
@@ -41,8 +43,9 @@
 ; ============================
 ; ============================
 
-; Registry base path for all Ergopti persistent storage entries
-global STORAGE_REG_BASE := "HKCU\Software\Ergopti\Storage"
+; Registry base path of the persistent storage entries, named after the
+; application (products.json through the generated app_dirs), like its folders.
+global STORAGE_REG_BASE := "HKCU\Software\" . AppDirsFolderName() . "\Storage"
 global STORAGE_VALUE_PREFIX := "__ERGOPTI_STORAGE_V1__:"
 
 
@@ -337,7 +340,7 @@ ST_PrivateHeader() {
 	return "ergopti-storage-private 1"
 }
 
-; The file that stands for HKCU\Software\Ergopti\Storage in an isolated profile,
+; The file that stands for STORAGE_REG_BASE in an isolated profile,
 ; or "" for a real one. ERGOPTI_STARTUP_SMOKE_DIR already moves the paths, logs
 ; and configuration of a startup smoke or a live check into its scratch folder
 ; (core/lifecycle/engine/boot.ahk); the store follows, so the harness can read it there.

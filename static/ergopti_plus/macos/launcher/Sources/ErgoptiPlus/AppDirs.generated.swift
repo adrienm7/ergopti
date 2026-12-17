@@ -73,11 +73,8 @@ let kMacOSOwnedRuntimeFolderName = "Ergoptia"
 /// Root-owned system folder of the owned Karabiner runtime (/Library/Application Support/<name>), the application's own name.
 let kMacOSOwnedRuntimeSystemFolderName = "Ergoptia"
 
-/// Folder name the runtimes before 16.3.0-ergopti.8 were compiled with, retired by the first install.
-let kMacOSFormerOwnedRuntimeFolderName = "ErgoptiPlus"
-
 /// Folder names the application used before (products.json app.former), newest first.
 let kMacOSFormerAppFolderNames: [String] = ["Ergopti", "ergopti", "ErgoptiPlus", "ergopti_plus"]
 
 /// System folders of the runtimes before the application-named one, retired by the first install.
-let kMacOSFormerOwnedRuntimeSystemFolderNames = ["ErgoptiPlus", "Ergopti"]
+let kMacOSFormerOwnedRuntimeSystemFolderNames = ["Ergopti", "ErgoptiPlus"]

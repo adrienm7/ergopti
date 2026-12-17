@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Legacy Folder Migration Core
 --- DESCRIPTION:
---- The one-time move of the folders of the builds before the single folder name
---- (`Ergopti` on macOS and Windows, `ergopti` under XDG on Linux) into the new
---- root, shared by the macOS and Linux drivers. A driver builds the plan from the
+--- The move of the folders of every former application name (products.json
+--- app.former, newest first) into the folders of the current one, shared by the
+--- macOS and Linux drivers. A driver builds the plan from the
 --- generated app_dirs table and owns every native effect through the ports; this
 --- module owns what is moved, what is refused and what the report says.
 ---
@@ -33,10 +33,9 @@
 ---    names). When the new text cannot be published, the configuration folder
 ---    moves back to the folder the file still names, so boot never selects an
 ---    empty folder while the user's one sits elsewhere.
---- 5. Minimal by Decision: no build was ever published to users with the old
----    folders (project memory, 2026-09-23), so only the maintainer's machines
----    have them. The migration covers the folders those machines hold and is
----    meant to be deleted once they are moved; it is not a compatibility layer.
+--- 5. Permanent by Decision (maintainer decision, 2026-12-17): the migration
+---    is rename infrastructure, kept for good and driven only by the products
+---    manifest, so a later rename moves the folders of the name it replaces.
 --- 6. Deferred Logging: the drivers run it before their logger opens its folder
 ---    (the logs folder is one of the moved entries), so the result is a report
 ---    the driver logs once its logger is ready.

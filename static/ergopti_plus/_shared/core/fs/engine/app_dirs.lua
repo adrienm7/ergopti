@@ -63,7 +63,6 @@ return {
 	owned_runtime = {
 		macos_folder_name = "Ergoptia",
 		macos_user_config_folder = "karabiner",
-		macos_former_folder_name = "ErgoptiPlus",
 		macos_system_folder_name = "Ergoptia",
 	},
 	migration = {

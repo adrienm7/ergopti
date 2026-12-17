@@ -91,6 +91,24 @@ function M.native_ports()
 		rename = function(from, to) return NoReplaceMove.move(from, to) end,
 		make_dir = function(path) return succeeds("mkdir -p -- " .. quote(path) .. " 2>/dev/null") end,
 		remove_empty_dir = function(path) return succeeds("rmdir -- " .. quote(path) .. " 2>/dev/null") end,
+		-- The clone migration reads and rewrites the cloner's own launcher and
+		-- desktop entry; a write goes through a sibling stage renamed over it.
+		read = function(path)
+			local file = io.open(path, "rb")
+			if not file then return nil end
+			local text = file:read("*a")
+			file:close()
+			return text
+		end,
+		write = function(path, text)
+			local stage = path .. ".migration-stage"
+			local file = io.open(stage, "wb")
+			if not file then return false end
+			local written = file:write(text) ~= nil
+			if not (file:close() and written) then os.remove(stage); return false end
+			if not os.rename(stage, path) then os.remove(stage); return false end
+			return true
+		end,
 		-- stat follows links: a legacy folder linked to the new one has the new
 		-- one's device and inode.
 		same_object = function(a, b)
@@ -130,9 +148,8 @@ function M.plan(config_paths)
 	for _, base in ipairs({ config_paths.config_home(), config_paths.state_home(), data_home,
 			config_paths.cache_home() }) do
 		local root = base .. "/" .. name
-		-- Each App Cloner clone's desktop entry names its profile folder: moving
-		-- it would break every existing clone, so it stays in the old data folder
-		-- (as on Windows); new clones go to the application folder.
+		-- The App Cloner's clones move with their desktop entries and launchers
+		-- (M.move_clones), never as a plain folder that would break them.
 		local left = base == data_home and { M.cloner_profile_folder() } or nil
 		for _, legacy in ipairs(AppDirs.migration.former_linux) do
 			plan[#plan + 1] = { from_dir = base .. "/" .. legacy, to_dir = root,
@@ -140,6 +157,114 @@ function M.plan(config_paths)
 		end
 	end
 	return plan
+end
+
+--- Rewrites every spelling of the old clone folder in one text.
+--- @param text string
+--- @param old string Old clone folder.
+--- @param new string New clone folder.
+--- @return string|nil rewritten Nil when the text does not name the new folder
+---   afterwards or still names the old one (an escaped spelling it cannot follow).
+local function retarget(text, old, new)
+	local out = text:gsub(old:gsub("%p", "%%%0"), (new:gsub("%%", "%%%%")))
+	if not out:find(new, 1, true) then return nil end
+	if out:find(old .. "/", 1, true) or out:find(old .. "'", 1, true) or out:find(old .. '"', 1, true) then
+		return nil
+	end
+	return out
+end
+
+--- Moves one clone of an old data folder into the current one and points its
+--- launcher and desktop entry at the moved folder. A clone whose files cannot
+--- follow stays where it is, with a warning: its shortcut keeps working.
+--- @param ctx table { from, to, backup, desktop, ports, report }
+local function move_clone(ctx)
+	local ports, report = ctx.ports, ctx.report
+	if ports.exists(ctx.to) then
+		-- A newer former folder already gave this clone its place: the older copy
+		-- goes to the backup folder, its shortcut belongs to the newer one.
+		if ports.exists(ctx.backup) or not ports.make_dir(NativePath.dirname(ctx.backup)) then
+			report.kept[#report.kept + 1] = { from = ctx.from, to = ctx.backup, reason = "backup_exists" }
+			return
+		end
+		local saved, why = ports.rename(ctx.from, ctx.backup)
+		if saved then
+			report.backed_up[#report.backed_up + 1] = { from = ctx.from, to = ctx.backup, taken = ctx.to }
+		else
+			report.kept[#report.kept + 1] = { from = ctx.from, to = ctx.backup, reason = "rename_failed", detail = why }
+		end
+		return
+	end
+	local launcher = ctx.from .. "/launch.sh"
+	local launcher_text = ports.exists(launcher) and ports.read(launcher) or nil
+	local desktop_text = ports.exists(ctx.desktop) and ports.read(ctx.desktop) or nil
+	local new_launcher = launcher_text and retarget(launcher_text, ctx.from, ctx.to)
+	local new_desktop = desktop_text and retarget(desktop_text, ctx.from, ctx.to)
+	local function keep(shortcut)
+		report.clones_kept[#report.clones_kept + 1] = { from = ctx.from, shortcut = shortcut }
+	end
+	if (launcher_text and not new_launcher) or (desktop_text and not new_desktop) then
+		keep(desktop_text and not new_desktop and ctx.desktop or launcher)
+		return
+	end
+	if new_launcher and not ports.write(launcher, new_launcher) then return keep(launcher) end
+	if not ports.make_dir(NativePath.dirname(ctx.to)) then
+		if new_launcher then ports.write(launcher, launcher_text) end
+		report.kept[#report.kept + 1] = { from = ctx.from, to = ctx.to, reason = "parent_unavailable" }
+		return
+	end
+	local moved, why = ports.rename(ctx.from, ctx.to)
+	if not moved then
+		if new_launcher then ports.write(launcher, launcher_text) end
+		report.kept[#report.kept + 1] = { from = ctx.from, to = ctx.to, reason = "rename_failed", detail = why }
+		return
+	end
+	if new_desktop and not ports.write(ctx.desktop, new_desktop) then
+		-- The shortcut still names the old folder: the clone goes back there.
+		ports.rename(ctx.to, ctx.from)
+		if new_launcher then ports.write(launcher, launcher_text) end
+		return keep(ctx.desktop)
+	end
+	report.moved[#report.moved + 1] = { from = ctx.from, to = ctx.to }
+end
+
+--- Moves every App Cloner clone of every former data folder (newest first)
+--- into the current data folder, retargeting its launcher and desktop entry,
+--- then removes the emptied old folders (maintainer decision, 2026-12-17).
+--- @param data_home string $XDG_DATA_HOME.
+--- @param report table Core report; receives moved, backed_up, kept, removed and clones_kept rows.
+--- @param ports table Native effects (exists, list, rename, make_dir, remove_empty_dir, read, write).
+--- @param catalogue table|nil App Cloner catalogue (profile_folder, window_class_prefix); a test seam.
+function M.move_clones(data_home, report, ports, catalogue)
+	catalogue = catalogue or require("apps.cloner_core").load_families()
+	report.clones_kept = report.clones_kept or {}
+	local current = data_home .. "/" .. AppDirs.linux.folder_name
+	for _, legacy in ipairs(AppDirs.migration.former_linux) do
+		local old_root = data_home .. "/" .. legacy
+		local old_clones = old_root .. "/" .. catalogue.profile_folder
+		if ports.exists(old_clones) then
+			local ids, list_error = ports.list(old_clones)
+			if type(ids) ~= "table" then
+				report.kept[#report.kept + 1] = { from = old_clones, to = current, reason = "list_failed",
+					detail = list_error }
+			else
+				table.sort(ids)
+				for _, id in ipairs(ids) do
+					move_clone({ from = old_clones .. "/" .. id, to = current .. "/" .. catalogue.profile_folder .. "/" .. id,
+						backup = current .. "/" .. AppDirs.migration.backup_folder .. "/" .. legacy .. "/"
+							.. catalogue.profile_folder .. "/" .. id,
+						desktop = data_home .. "/applications/" .. catalogue.window_class_prefix .. id .. ".desktop",
+						ports = ports, report = report })
+				end
+			end
+			for _, dir in ipairs({ old_clones, old_root }) do
+				local left = ports.exists(dir) and ports.list(dir)
+				if type(left) == "table" and #left == 0 and ports.remove_empty_dir(dir) then
+					report.removed[#report.removed + 1] = dir
+				end
+			end
+		end
+	end
 end
 
 --- Points the bootstrap folder settings at where their folder moved.
@@ -184,6 +309,7 @@ function M.run(options)
 	local config_paths = options.config_paths or require("settings.engine.paths")
 	local ports = options.ports or M.native_ports()
 	local report = Core.apply(M.plan(config_paths), ports)
+	M.move_clones(config_paths.data_home(), report, ports, options.cloner_catalogue)
 	follow_locators(report, options.storage, ports)
 	report.failures = Core.failures(report)
 	-- The updater sends a conditional request only when its cache folder exists
@@ -226,6 +352,21 @@ function M.stop_on_failure(report, show, logger)
 	return true
 end
 
+--- Tells the user, in their language, which clone stayed in its old folder.
+--- @param report table Report returned by run().
+--- @param send function|nil Test seam: send(text); defaults to the notifier.
+function M.notify_clones_kept(report, send)
+	local i18n = require("core.i18n.engine.i18n")
+	pcall(i18n.init)
+	local ok, template = pcall(i18n.get, "apps.cloner.migration_shortcut_kept")
+	if not ok or type(template) ~= "string" then template = "apps.cloner.migration_shortcut_kept" end
+	for _, row in ipairs(report.clones_kept or {}) do
+		local values = { row.from, row.shortcut }
+		local text = template:gsub("{([12])}", function(index) return values[tonumber(index)] end)
+		if send then send(text) else pcall(require("platform.system.notifier").send, text) end
+	end
+end
+
 --- Logs a report through the started logger.
 --- @param logger table Logger with info and warn.
 --- @param report table Report returned by run().
@@ -234,6 +375,11 @@ function M.log(logger, report)
 	for _, entry in ipairs(report.relocated or {}) do
 		logger.info(LOG, "The bootstrap setting %s now names %s, where %s moved.", entry.key, entry.to, entry.from)
 	end
+	for _, row in ipairs(report.clones_kept or {}) do
+		logger.warn(LOG, "Left the App Cloner clone %s in place: %s could not be pointed at its new folder.",
+			row.from, row.shortcut)
+	end
+	if #(report.clones_kept or {}) > 0 then M.notify_clones_kept(report) end
 	if report.cache_ready == false then
 		logger.warn(LOG, "The cache folder could not be created; update checks will not be conditional.")
 	end

@@ -183,12 +183,15 @@ Test("legacy folder migration: an unlistable folder is reported, not read as emp
 ; the startup smoke, which must not touch the real user folders.
 _LFM_BootRunsItFirstAndNeverUnderTheSmoke() {
 	Source := _DriverFileSource("boot.ahk")
-	RunAt := InStr(Source, "LegacyFolderMigrationStopOnFailure(LegacyFolderMigrationRun(_PathsFile))")
-	Assert(RunAt > 0, "boot runs the migration and stops on a refused move")
+	RunAt := InStr(Source, "_LegacyFolderReport := LegacyFolderMigrationRun(_PathsFile)")
+	Assert(RunAt > 0, "boot runs the migration")
+	StopAt := InStr(Source, "LegacyFolderMigrationStopOnFailure(_LegacyFolderReport)")
+	WarnAt := InStr(Source, "LegacyFolderMigrationWarnClones(_LegacyFolderReport)")
+	Assert(StopAt > RunAt && WarnAt > StopAt, "then stops on a refused move, then warns about kept clones")
 	Assert(RunAt < InStr(Source, "ConfigTransitionRecoverAtBootOrThrow(_PathsFile)"), "before the transition recovery")
 	Assert(RunAt < InStr(Source, "ReadPathsToml(_PathsFile)"), "before paths.toml is read")
 	Guard := SubStr(Source, 1, RunAt - 1)
-	Assert(RegExMatch(Guard, 'if \(_DriverStartupSmokeDir == ""\)\s*$'), "guarded by the startup smoke check")
+	Assert(RegExMatch(Guard, 'if \(_DriverStartupSmokeDir == ""\) \{\s*$'), "guarded by the startup smoke check")
 }
 Test("legacy folder migration: boot runs it before paths.toml, never under the smoke (legacy-folder-migration-boot-order)",
 	_LFM_BootRunsItFirstAndNeverUnderTheSmoke)
@@ -206,7 +209,11 @@ _LFM_Oldest() {
 ; Runs Body(Local_, Roaming, Home) with LOCALAPPDATA, APPDATA and USERPROFILE
 ; pointing at a private profile, so the real AppData is never read or moved.
 _LFM_WithProfile(Body) {
+	global LEGACY_FOLDER_REGISTRY_PARENT
 	Profile := A_Temp . "\ergopti_test_legacy_folder_profile_" . A_TickCount
+	; The registry store migration works on a private key, never the user's.
+	SavedParent := LEGACY_FOLDER_REGISTRY_PARENT
+	LEGACY_FOLDER_REGISTRY_PARENT := _LFM_RegistryParent()
 	Saved := Map()
 	for Name in ["LOCALAPPDATA", "APPDATA", "USERPROFILE"]
 		Saved[Name] := EnvGet(Name)
@@ -221,7 +228,14 @@ _LFM_WithProfile(Body) {
 			EnvSet(Name, Value)
 		if DirExist(Profile)
 			DirDelete(Profile, true)
+		try RegDeleteKey(LEGACY_FOLDER_REGISTRY_PARENT)
+		LEGACY_FOLDER_REGISTRY_PARENT := SavedParent
 	}
+}
+
+; A private registry parent under HKCU\Software, unique to one test.
+_LFM_RegistryParent() {
+	return "HKCU\Software\LegacyFolderMigrationTest_" . A_TickCount . "_" . Random(1, 999999)
 }
 
 ; Writes Text to Path, creating its folder.
@@ -255,7 +269,7 @@ _LFM_WindowsPlanMovesEveryOldFolderOnAPrivateProfile() {
 		_LFM_Put(Roaming . "\" . Newest . "\paths.toml", 'ConfigDirPath = ""`n')
 		_LFM_Put(Home . "\" . AppDirsMigrationWindowsLegacyConfigParent() . "\" . Oldest . "\config.toml", "x")
 		Ollama := AppDirsMigrationWindowsLegacyOllamaFolders()
-		AssertEqual(2, Ollama.Length, "the first build's folder and the protected sibling")
+		AssertTrue(Ollama.Length >= 2, "the old managed Ollama folders of every former name")
 		for Index, Name in Ollama
 			_LFM_Put(Local_ . "\" . Name . "\versions\v" . Index, Index)
 		Root := RTrim(AppFoldersRoot(), "\")
@@ -271,7 +285,7 @@ _LFM_WindowsPlanMovesEveryOldFolderOnAPrivateProfile() {
 		for Name in Ollama
 			Assert(!FileExist(Local_ . "\" . Name), "the old runtime folder " . Name . " is gone")
 		Assert(!FileExist(Local_ . "\" . Oldest), "the old LocalAppData folder is gone")
-		AssertEqual(1, Report["backed_up"].Length, "one entry backed up")
+		AssertEqual(Ollama.Length - 1, Report["backed_up"].Length, "every old runtime folder but the first backed up")
 		AssertEqual(0, Report["kept"].Length, "nothing left behind")
 		Again := LegacyFolderMigrationRun(AppFoldersPathsFile())
 		AssertEqual(0, Again["moved"].Length + Again["backed_up"].Length + Again["kept"].Length,
@@ -379,23 +393,132 @@ _LFM_RefusedMoveStopsTheBoot() {
 Test("legacy folder migration: a refused move stops the boot with a localized message (legacy-folder-migration-fail-fast)",
 	_LFM_RefusedMoveStopsTheBoot)
 
-; The App Cloner profiles stay in the old root: each clone's shortcut names its
-; profile folder on its command line.
-_LFM_ClonerProfilesStay() {
+; A clone of an old name: its profile under the old root and its Start Menu
+; shortcut under the old name's folder, whose command line names the profile.
+; @returns {Map} profiles (folder name), old_profile, shortcut, menu.
+_LFM_SeedClone(Local_, Name, Id) {
+	Profiles := AppCloner_LoadFamilies(_SharedDir)["profile_folder"]
+	OldProfile := Local_ . "\" . Name . "\" . Profiles . "\" . Id . "\profile"
+	_LFM_Put(OldProfile . "\Prefs", "P")
+	Menu := LegacyFolderProgramsDir() . "\" . Name
+	DirCreate(Menu)
+	Shortcut := Menu . "\" . Id . ".lnk"
+	FileCreateShortcut(A_WinDir . "\notepad.exe", Shortcut, A_WinDir, '--user-data-dir="' . OldProfile . '" --flag')
+	return Map("profiles", Profiles, "old_profile", OldProfile, "shortcut", Shortcut, "menu", Menu)
+}
+
+; Maintainer decision 2026-12-17: the clones move with the rest. The profile
+; joins the application root under the same relative path, the shortcut moves
+; to the application's Start Menu folder and names the moved profile, and no
+; old folder is left behind.
+_LFM_ClonesMoveWithTheirShortcuts() {
 	_LFM_WithProfile(Body)
 	Body(Local_, Roaming, Home) {
-		Old := Local_ . "\" . _LFM_Newest()
-		Profiles := AppCloner_LoadFamilies(_SharedDir)["profile_folder"]
-		_LFM_Put(Old . "\" . Profiles . "\work\profile\Prefs", "P")
-		_LFM_Put(Old . "\logs\day.log", "LOG")
+		Name := _LFM_Newest()
+		Clone := _LFM_SeedClone(Local_, Name, "work")
+		Assert(InStr(Clone["menu"], Roaming) == 1, "the test's Start Menu is inside its private profile")
 		Report := LegacyFolderMigrationRun(AppFoldersPathsFile())
-		AssertEqual("P", FileRead(Old . "\" . Profiles . "\work\profile\Prefs"), "the clone profile stays")
-		Assert(FileExist(RTrim(AppFoldersRoot(), "\") . "\logs\day.log"), "the rest moves")
+		NewProfile := RTrim(AppFoldersRoot(), "\") . "\" . Clone["profiles"] . "\work\profile"
+		Detail := Report["warnings"].Length ? Report["warnings"][1]["detail"] : ""
+		Assert(FileExist(NewProfile . "\Prefs"), "the profile moved into the application root " . Detail)
+		AssertEqual("P", FileRead(NewProfile . "\Prefs"))
+		NewShortcut := LegacyFolderProgramsDir() . "\" . AppDirsFolderName() . "\work.lnk"
+		Assert(FileExist(NewShortcut), "the shortcut moved to the application's Start Menu folder " . Detail)
+		FileGetShortcut(NewShortcut, &Target, , &Arguments)
+		AssertEqual('--user-data-dir="' . NewProfile . '" --flag', Arguments, "the shortcut names the moved profile")
+		Assert(Target = A_WinDir . "\notepad.exe", "the shortcut keeps its program: " . Target)
+		Assert(!DirExist(Clone["menu"]), "the old Start Menu folder is gone")
+		Assert(!DirExist(Local_ . "\" . Name), "the old root is gone")
+		AssertEqual(0, Report["warnings"].Length)
 		AssertEqual(0, LegacyFolderMigrationFailures(Report).Length)
 	}
 }
-Test("legacy folder migration: the App Cloner profiles stay where their shortcuts name them (legacy-folder-migration-cloner)",
-	_LFM_ClonerProfilesStay)
+Test("legacy folder migration: an App Cloner clone moves with its shortcut retargeted (legacy-folder-migration-cloner)",
+	_LFM_ClonesMoveWithTheirShortcuts)
+
+; A shortcut that cannot be rewritten keeps its clone working where it is: the
+; profile and the old shortcut stay, a warning row names it, and the localized
+; warning is shown; boot goes on (no failure).
+_LFM_UnrewritableShortcutKeepsItsClone() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Name := _LFM_Newest()
+		Clone := _LFM_SeedClone(Local_, Name, "stuck")
+		Report := Map("moved", [], "backed_up", [], "kept", [], "removed", [], "restored", [], "warnings", [])
+		Refuse(Path, Fields) {
+			throw OSError(5, -1, "refused by the test")
+		}
+		LegacyFolderMigrateClones(Name, Local_, RTrim(AppFoldersRoot(), "\"), LegacyFolderProgramsDir(), Report,
+			Map("write_shortcut", Refuse))
+		AssertEqual("P", FileRead(Clone["old_profile"] . "\Prefs"), "the profile stays where the shortcut names it")
+		Assert(FileExist(Clone["shortcut"]), "the old shortcut stays")
+		FileGetShortcut(Clone["shortcut"], , , &Arguments)
+		Assert(InStr(Arguments, Clone["old_profile"]), "and still names the profile")
+		AssertEqual(1, Report["warnings"].Length, "one warning row")
+		AssertEqual(0, LegacyFolderMigrationFailures(Report).Length, "a kept clone is no failure")
+		Shown := []
+		AssertTrue(LegacyFolderMigrationWarnClones(Report, (Body) => Shown.Push(Body)))
+		AssertEqual(1, Shown.Length, "one localized warning")
+		Assert(InStr(Shown[1], Clone["shortcut"]) && !InStr(Shown[1], "apps.cloner.migration_shortcut_kept"),
+			"it names the shortcut, translated: " . Shown[1])
+		AssertFalse(LegacyFolderMigrationWarnClones(Map("warnings", [])), "no warning without a kept clone")
+	}
+}
+Test("legacy folder migration: a clone whose shortcut cannot be rewritten stays, with a warning (legacy-folder-migration-cloner-kept)",
+	_LFM_UnrewritableShortcutKeepsItsClone)
+
+; Maintainer decision 2026-12-17: the registry store of a former name moves to
+; the application's key: values copied without replacing a newer one, the old
+; key deleted with its emptied application key.
+_LFM_RegistryStoreMoves() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Parent := LEGACY_FOLDER_REGISTRY_PARENT
+		Old := Parent . "\" . _LFM_Newest() . "\Storage"
+		Current := Parent . "\" . AppDirsFolderName() . "\Storage"
+		RegWrite("old-a", "REG_SZ", Old, "a")
+		RegWrite("old-b", "REG_SZ", Old, "b")
+		RegWrite(7, "REG_DWORD", Old . "\nested", "n")
+		RegWrite("new-b", "REG_SZ", Current, "b")
+		Report := Map("moved", [], "backed_up", [], "kept", [], "removed", [], "restored", [], "warnings", [])
+		LegacyFolderMigrateRegistry(Report)
+		AssertEqual("old-a", RegRead(Current, "a"), "a value the current key lacks is copied")
+		AssertEqual("new-b", RegRead(Current, "b"), "a newer value is kept")
+		AssertEqual(7, RegRead(Current . "\nested", "n"), "subkeys follow")
+		AssertFalse(Reg_KeyExists(Old), "the old key is gone")
+		AssertFalse(Reg_KeyExists(Parent . "\" . _LFM_Newest()), "with its emptied application key")
+		AssertEqual(1, Report["moved"].Length)
+		AssertEqual(0, LegacyFolderMigrationFailures(Report).Length)
+	}
+}
+Test("legacy folder migration: the registry store of a former name moves to the application key (legacy-folder-migration-registry)",
+	_LFM_RegistryStoreMoves)
+
+; A copy the system refuses keeps the old key and is a failure that stops the
+; boot, like a refused folder move.
+_LFM_RefusedRegistryCopyStopsTheBoot() {
+	_LFM_WithProfile(Body)
+	Body(Local_, Roaming, Home) {
+		Old := LEGACY_FOLDER_REGISTRY_PARENT . "\" . _LFM_Newest() . "\Storage"
+		RegWrite("keep", "REG_SZ", Old, "a")
+		Report := Map("moved", [], "backed_up", [], "kept", [], "removed", [], "restored", [], "warnings", [])
+		Refuse(From, To) {
+			throw OSError(5, -1, "refused by the test")
+		}
+		LegacyFolderMigrateRegistry(Report, Refuse)
+		AssertEqual("keep", RegRead(Old, "a"), "the old key keeps the user's store")
+		AssertEqual(1, LegacyFolderMigrationFailures(Report).Length, "a refused copy stops the boot")
+	}
+}
+Test("legacy folder migration: a refused registry copy keeps the old key and stops the boot (legacy-folder-migration-registry-refused)",
+	_LFM_RefusedRegistryCopyStopsTheBoot)
+
+; The store key is named after the application, as its folders are.
+_LFM_StoreKeyIsTheApplications() {
+	AssertEqual("HKCU\Software\" . AppDirsFolderName() . "\Storage", STORAGE_REG_BASE)
+}
+Test("storage: the registry store is named after the application (legacy-folder-migration-registry-name)",
+	_LFM_StoreKeyIsTheApplications)
 
 ; The builds before the single folder wrote bootstrap.log beside the Roaming
 ; paths.toml. Only paths.toml moved, so on the maintainer's PC (2026-11-16) the

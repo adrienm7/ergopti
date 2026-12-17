@@ -63,8 +63,16 @@ _PWRM_Tree(Dir) {
 ; The boot chain of core/lifecycle/engine/boot.ahk for an installed driver, in its order.
 ; @returns {String} The configuration folder boot selects.
 _PWRM_Boot() {
+	global LEGACY_FOLDER_REGISTRY_PARENT
 	Paths := AppFoldersPathsFile()
-	LegacyFolderMigrationStopOnFailure(LegacyFolderMigrationRun(Paths), (*) => 0)
+	; The registry store migration works on a private key, never the user's.
+	SavedParent := LEGACY_FOLDER_REGISTRY_PARENT
+	LEGACY_FOLDER_REGISTRY_PARENT := "HKCU\Software\LegacyFolderReceiving_" . A_TickCount . "_" . Random(1, 999999)
+	try LegacyFolderMigrationStopOnFailure(LegacyFolderMigrationRun(Paths), (*) => 0)
+	finally {
+		try RegDeleteKey(LEGACY_FOLDER_REGISTRY_PARENT)
+		LEGACY_FOLDER_REGISTRY_PARENT := SavedParent
+	}
 	ConfigTransitionRecoverAtBootOrThrow(Paths)
 	Overrides := ReadPathsToml(Paths)
 	return RTrim(ConfigTransitionSelectBootConfigDir(Overrides, AppFoldersDefaultConfigDir()), "\/")

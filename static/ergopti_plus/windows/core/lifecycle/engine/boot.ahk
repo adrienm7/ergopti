@@ -68,8 +68,14 @@ global _DefaultLogsDir := (_DriverStartupSmokeDir != "")
 ; the user's data sits in the old ones. The message is shown here, before
 ; i18n is initialised from the configuration, because the configuration may be
 ; one of the folders that did not move: it uses the Windows UI language.
-if (_DriverStartupSmokeDir == "")
-		LegacyFolderMigrationStopOnFailure(LegacyFolderMigrationRun(_PathsFile))
+; An App Cloner clone that could not follow its profile keeps working where it
+; is; a warning names it and boot goes on.
+global _LegacyFolderReport := ""
+if (_DriverStartupSmokeDir == "") {
+		_LegacyFolderReport := LegacyFolderMigrationRun(_PathsFile)
+		LegacyFolderMigrationStopOnFailure(_LegacyFolderReport)
+		LegacyFolderMigrationWarnClones(_LegacyFolderReport)
+}
 ; A valid transition chooses one complete old/new image before the locator is
 ; read. Quarantine is visible and fatal: continuing would let a mixed image
 ; select the wrong config directory and later be persisted as coherent state.

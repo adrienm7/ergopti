@@ -208,7 +208,7 @@ final class UninstallWorkerTests: XCTestCase {
 		let former = OwnedRuntimeUninstall.formerRuntimeProgram()
 		let folders = kMacOSFormerOwnedRuntimeSystemFolderNames.map { "/Library/Application Support/" + $0 }
 		XCTAssertEqual(OwnedRuntimeUninstall.formerFolders, folders)
-		XCTAssertEqual(kMacOSFormerOwnedRuntimeSystemFolderNames.count, 2, "the 1.1.x folder and the dev runtime's")
+		XCTAssertFalse(kMacOSFormerOwnedRuntimeSystemFolderNames.isEmpty, "every former application folder is retired")
 		XCTAssertFalse(folders.contains(OwnedRuntimeUninstall.ownedFolder), "the current folder is never retired")
 		let labels = [Identifiers.MacosFormer.coreLabel, Identifiers.MacosFormer.virtualHidLabel,
 			Identifiers.MacosFormer.interimCoreLabel, Identifiers.MacosFormer.interimVirtualHidLabel]
