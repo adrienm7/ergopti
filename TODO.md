@@ -139,6 +139,29 @@ the Orca rows of TODO-tests-linux.md).
       effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
       `npm run test:menu-settings-help-review`). Left: the maintainer's review of that choice.
 
+## Keyboard display from a .keylayout (maintainer request, 2026-12-17)
+
+The site's keyboard drawings read a hand-kept JSON that copies the layout badly (dead keys typed by hand, levels
+missing, no diaeresis on AltGr). Start again: the only input that fills a keyboard is a `.keylayout`.
+
+- [ ] **`@ergopti/keyboard-view`, a self-contained package** (`packages/keyboard-view`, an npm workspace, publishable
+      but not published): a `.keylayout` parser to a normalized model (every modifier layer the modifierMap defines,
+      every dead-key state with its complete outputs), geometries as pure data validated by a schema test (ISO, ANSI,
+      ABNT, JIS, ErgoDox, TypeMatrix 2030, ortholinear/Planck/Preonic, split columnar, Moonlander, Kinesis
+      Advantage, Ergo-L's « ergo »; inspired by Kalamine and x-keyboard, reimplemented), a customization hook
+      `(model, geometry, options) → view model` between parsing and rendering, an SVG renderer (focusable keys with an
+      accessible name, a click on a dead key shows its outputs, light and dark themes, WCAG AAA contrast, 44 px
+      targets) and a table view of the same data. The site, Ergopti Lab and the app WebViews import it by package
+      name only; a gate refuses imports across its boundary.
+- [ ] **Migrate the site** pages that read `static/layouts/visualisation/*.json` to the package, then retire that
+      JSON, its display patch and its codegen (retire-artifact), with a screenshot parity check against today's pages.
+- [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
+      `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyboard-view` installs only that
+      part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
+      repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyboard-view]`).
+      Next candidates: `packages/hotstrings-web` (already `@ergopti/hotstrings-web`, not yet a workspace), the
+      layout parsers of the Lab, the corpus.
+
 ## Ergopti Studio
 
 Design: [layout-editor.md](docs/design/layout-editor.md), [layout-analysis.md](docs/design/layout-analysis.md),
