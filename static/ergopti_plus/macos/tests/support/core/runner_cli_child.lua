@@ -9,7 +9,9 @@
 --- ==============================================================================
 
 local root = assert(arg[1], "driver root required")
-package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
+-- The shared Lua libraries sit beside the driver root, as run.lua resolves them.
+local shared = (root:match("^(.*)/[^/]+$") or root) .. "/_shared"
+package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. shared .. "/?.lua;" .. package.path
 local actual_require = require
 local selector = actual_require("tests.support.only_selector")
 local groups = actual_require("tests.support.module_groups")
@@ -54,6 +56,8 @@ local ports = {
 	["tests.lua.core.runner_home"] = { isolate = function() end },
 	["luv"] = actual_require("luv"),
 	["tests.lua.core.runner_discovery"] = discovery,
+	-- The --files selection is production code, like argument parsing.
+	["tests.lua.core.runner_files"] = actual_require("tests.lua.core.runner_files"),
 }
 local cases = {
 	["tests.meta.test_cli_alpha"] = "alpha sentinel",
