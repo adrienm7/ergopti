@@ -315,11 +315,7 @@ end
 --- @param name string|nil Last component of a folder.
 --- @return boolean
 function M.is_app_folder_name(name)
-	if name == AppDirs.linux.folder_name then return true end
-	for _, former in ipairs(AppDirs.migration.former_linux) do
-		if name == former then return true end
-	end
-	return false
+	return require("core.fs.engine.app_folder_name").is(name, "linux")
 end
 
 --- The effective logs folder: the LogsDirPath override from bootstrap storage,

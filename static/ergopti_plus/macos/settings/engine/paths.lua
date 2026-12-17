@@ -222,11 +222,7 @@ end
 --- @param name string|nil Last component of a folder.
 --- @return boolean
 function M.is_app_folder_name(name)
-	if name == AppDirs.macos.folder_name then return true end
-	for _, former in ipairs(AppDirs.migration.former_macos) do
-		if name == former then return true end
-	end
-	return false
+	return require("core.fs.engine.app_folder_name").is(name, "macos")
 end
 
 --- Validates one logs-folder override and makes it a folder the application
