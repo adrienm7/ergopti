@@ -58,6 +58,9 @@ function run(failure, options = {}) {
 							}
 						};
 					if (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };
+					// The runner strips a hook's repository variables first; the fixture's
+					// process is synthetic, so there is nothing to strip.
+					if (name === './lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };
 					if (name === 'path') return path;
 					if (name === 'node:os') return { ...os, tmpdir: () => temporaryRoot };
 					if (name === 'node:perf_hooks') return { performance: { now: () => (clock += 7.25) } };

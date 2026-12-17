@@ -334,6 +334,9 @@ try {
 					if (name === 'node:perf_hooks') return { performance: { now: () => ++clock } };
 					if (name === './lib/host-toolchain.cjs')
 						return { requireCiEquivalentHost: (entry) => hostGuards.push(entry) };
+					// The runner strips a hook's repository variables first; the fixture's
+					// process is synthetic, so there is nothing to strip.
+					if (name === './lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };
 					assert.ok(
 						[
 							'path',
