@@ -129,9 +129,10 @@ end
 -- ================================
 
 --- The App Cloner's profile folder, from its catalogue (families.json).
+--- @param catalogue table|nil The App Cloner catalogue; the shared one by default.
 --- @return string name
-function M.cloner_profile_folder()
-	local folder = require("apps.cloner_core").load_families().profile_folder
+function M.cloner_profile_folder(catalogue)
+	local folder = (catalogue or require("apps.cloner_core").load_families()).profile_folder
 	assert(type(folder) == "string" and folder ~= "", "the App Cloner catalogue names no profile folder")
 	return folder
 end
@@ -140,8 +141,9 @@ end
 --- first. An old entry whose destination is taken goes to
 --- <base>/<app folder>/<backup folder>/<old folder>/, on the volume of that base.
 --- @param config_paths table infra/config_paths (or a test double with the same bases).
+--- @param catalogue table|nil The App Cloner catalogue; the shared one by default.
 --- @return table plan
-function M.plan(config_paths)
+function M.plan(config_paths, catalogue)
 	local name = AppDirs.linux.folder_name
 	local plan = {}
 	local data_home = config_paths.data_home()
@@ -150,7 +152,7 @@ function M.plan(config_paths)
 		local root = base .. "/" .. name
 		-- The App Cloner's clones move with their desktop entries and launchers
 		-- (M.move_clones), never as a plain folder that would break them.
-		local left = base == data_home and { M.cloner_profile_folder() } or nil
+		local left = base == data_home and { M.cloner_profile_folder(catalogue) } or nil
 		for _, legacy in ipairs(AppDirs.migration.former_linux) do
 			plan[#plan + 1] = { from_dir = base .. "/" .. legacy, to_dir = root,
 				backup_dir = root .. "/" .. AppDirs.migration.backup_folder .. "/" .. legacy, left = left }
@@ -308,7 +310,7 @@ function M.run(options)
 	options = options or {}
 	local config_paths = options.config_paths or require("settings.engine.paths")
 	local ports = options.ports or M.native_ports()
-	local report = Core.apply(M.plan(config_paths), ports)
+	local report = Core.apply(M.plan(config_paths, options.cloner_catalogue), ports)
 	M.move_clones(config_paths.data_home(), report, ports, options.cloner_catalogue)
 	follow_locators(report, options.storage, ports)
 	report.failures = Core.failures(report)
