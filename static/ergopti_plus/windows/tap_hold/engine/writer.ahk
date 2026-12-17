@@ -1449,7 +1449,9 @@ _TH_TomlFormatLine(Key, Value) {
 	; Check numeric types first — integer 0 satisfies (Value = false) in AHK v2,
 	; so the Type() guard must come before any boolean comparison
 	if (Type(Value) == "Integer" or Type(Value) == "Float") {
-		return Key . " = " . Value
+		; A Float concatenated as is spells seventeen digits (0.35 became
+		; 0.34999999999999998 in tap_hold.toml): it goes through the TOML renderer.
+		return Key . " = " . (Type(Value) == "Float" ? TOML_RenderValue(Value) : Value)
 	}
 	if (Value == true) {
 		return Key . " = true"

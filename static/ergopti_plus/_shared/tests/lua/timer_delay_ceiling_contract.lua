@@ -64,6 +64,32 @@ function M.register(helpers, shared_path, boundaries)
 			end)
 		end
 	end)
+	-- The number text the drivers write: %.17g spelled 0.35 as
+	-- 0.34999999999999998 in the user's files; the shortest round-trip text is
+	-- written instead, by the TOML and JSON encoders alike (Windows the same).
+	helpers.describe("number-shortest: the text written for a number", function()
+		local vectors = {
+			{ 0.35, "0.35" }, { 0.1, "0.1" }, { 2.5, "2.5" },
+			{ 0.1 + 0.2, "0.30000000000000004" }, { 1.2345678901234567, "1.2345678901234567" },
+		}
+		helpers.it("number-shortest: the fewest digits that read back", function()
+			for _, row in ipairs(vectors) do
+				helpers.assert_eq(NumberPolicy.shortest(row[1]), row[2])
+				helpers.assert_true(tonumber(NumberPolicy.shortest(row[1])) == row[1], row[2])
+			end
+			helpers.assert_true(not pcall(NumberPolicy.shortest, 0 / 0), "a NaN has no text")
+		end)
+		helpers.it("number-shortest: the TOML and JSON encoders write it", function()
+			local Toml = require("core.text.engine.toml_codec.codec")
+			local Json = require("core.text.engine.json")
+			for _, row in ipairs(vectors) do
+				helpers.assert_eq(Toml.encode_value(row[1]), row[2])
+				helpers.assert_eq(Json.encode(row[1]), row[2])
+			end
+			helpers.assert_eq(Toml.encode_value(3), "3")
+			helpers.assert_eq(Json.encode(3), "3")
+		end)
+	end)
 	assert(type(boundaries) == "table" and #boundaries > 0, "a driver must declare its timer boundaries")
 	helpers.describe("timer-delay-ceiling: native boundaries", function()
 		for _, declared in ipairs(boundaries) do

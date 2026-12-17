@@ -48,4 +48,20 @@ function M.timer_delay_ms(seconds)
 	return milliseconds
 end
 
+
+--- The fewest significant digits that read back as the same double, the text
+--- the drivers write into the user's files: %.17g always round trips but
+--- spells 0.35 as 0.34999999999999998, and tostring() keeps 14 digits and can
+--- round a value away. Windows writes the same text (NumberShortestFloatText).
+--- @param value number A finite number.
+--- @return string text
+function M.shortest(value)
+	assert(M.is_finite(value), "number_policy.shortest(): a finite number is required")
+	for precision = 15, 16 do
+		local text = string.format("%." .. precision .. "g", value)
+		if tonumber(text) == value then return text end
+	end
+	return string.format("%.17g", value)
+end
+
 return M

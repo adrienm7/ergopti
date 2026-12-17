@@ -1339,9 +1339,9 @@ TOML_RenderValue(v, Ancestors := unset) {
 				if v is Float {
 						if !NumberTryParseFiniteFloat(v, &FiniteValue)
 								throw ValueError("TOML serialization requires a finite Float")
-						; Seventeen significant digits retain every binary64 value. A
+						; The shortest text that reads back as the same binary64 value. A
 						; whole-valued Float still needs a float-shaped TOML literal.
-						Rendered := Format("{:.17g}", FiniteValue)
+						Rendered := NumberShortestFloatText(FiniteValue)
 						return InStr(Rendered, ".") || InStr(Rendered, "e") ? Rendered : Rendered . ".0"
 				}
 				return String(v)

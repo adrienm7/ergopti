@@ -53,6 +53,24 @@ NumberTryParseFiniteFloat(Raw, &Value) {
 }
 
 /**
+ * Formats a finite Float with the fewest significant digits that read back as
+ * the same binary64 value, as the Lua drivers do: seventeen digits always round
+ * trip but write 0.35 as 0.34999999999999998 in the user's TOML.
+ * @param Value {Float} A finite Float.
+ * @returns {String} The shortest round-trip decimal text.
+ */
+NumberShortestFloatText(Value) {
+	if !(Value is Float) || !NumberTryParseFiniteFloat(Value, &Finite)
+		throw ValueError("NumberShortestFloatText needs a finite Float")
+	for Precision in [15, 16] {
+		Text := Format("{:." . Precision . "g}", Finite)
+		if (Float(Text) == Finite)
+			return Text
+	}
+	return Format("{:.17g}", Finite)
+}
+
+/**
  * Parses the native integer-input grammar without accepting its modulo wrap.
  * Leading sign/whitespace, hexadecimal and decimal zero padding stay valid;
  * the magnitude must fit the signed native domain before Integer is called.

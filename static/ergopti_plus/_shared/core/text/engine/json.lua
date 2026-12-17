@@ -320,9 +320,11 @@ function M.encode(val)
 	if t == "number" then
 		if val ~= val then return "null" end
 		if val == math.huge or val == -math.huge then return "null" end
-		return string.format("%.17g", val):gsub("%.%d+", function(frac)
-			return (frac:gsub("0+$", ""))
-		end):gsub("%.$", "")
+		-- Integral values keep their integer text; every other value is the
+		-- shortest round-trip text (%.17g wrote 0.35 as 0.34999999999999998).
+		if val == 0 then return 1 / val < 0 and "-0" or "0" end
+		if val == math.floor(val) and math.abs(val) < 1e15 then return string.format("%d", val) end
+		return (require("core.text.engine.number_policy").shortest(val))
 	end
 	if t == "string" then return M.quote(val) end
 	if t == "table" then
