@@ -881,7 +881,7 @@
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
-			"app": 21
+			"app": 18
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
 			"app": 362,
@@ -8382,7 +8382,7 @@
 			"app": 9
 		},
 		"tools/test/test-legacy-folder-names.cjs": {
-			"app": 36
+			"app": 39
 		},
 		"tools/test/test-lint-banner-marker-safety.cjs": {
 			"app": 5

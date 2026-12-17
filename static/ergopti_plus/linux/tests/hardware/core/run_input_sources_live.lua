@@ -65,7 +65,7 @@ local function settle(switcher)
 end
 
 local function write_config(on_pause, on_resume)
-	local dir = assert(os.getenv("XDG_CONFIG_HOME")) .. "/ergopti"
+	local dir = assert(os.getenv("XDG_CONFIG_HOME")) .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
 	os.execute("mkdir -p '" .. dir .. "'")
 	local handle = assert(io.open(dir .. "/config.toml", "wb"))
 	handle:write(string.format('[layout]\npause_switch_enabled = true\non_pause = "%s"\non_resume = "%s"\n',

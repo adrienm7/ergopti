@@ -25,7 +25,11 @@
  *    former name or a "Plus" form (~/.local/state/Ergopti, ~/Library/Logs/ergopti,
  *    %LOCALAPPDATA%\ErgoptiPlus) is a divergent folder even when no build used
  *    it, so a doc or a fixture cannot drift from the declared name.
- * 5. Cannot Pass Vacuously: a planted line of each old and divergent spelling
+ * 6. Behind a Variable: an old folder written after a shell variable, a Lua
+ *    concatenation or a Python path expression ($dir/<old>/control) is an
+ *    old spelling too, unless its path goes through a layout-owned or
+ *    repository folder (lib/, registry/, static/, ../, /ext/ packs).
+ * 7. Cannot Pass Vacuously: a planted line of each old and divergent spelling
  *    must be caught before the tree is judged.
  * ==============================================================================
  */
@@ -84,7 +88,14 @@ function oldSpellings() {
 	const windows = data.migration.windows;
 	const rows = [];
 	const add = (label, source) => rows.push({ label, pattern: new RegExp(source) });
-	for (const folder of windows.legacy_ollama_folders) add(folder, `${escape(folder)}(?![\\w-])`);
+	// The old managed Ollama folders, one pair per former name (the codegen's
+	// legacy_ollama_folder_suffix and legacy_ollama_stem_suffix).
+	for (const entry of require('../lib/products.cjs').formerFolders())
+		for (const folder of [
+			entry.folder + windows.legacy_ollama_folder_suffix,
+			entry.file_stem + windows.legacy_ollama_stem_suffix
+		])
+			add(folder, `${escape(folder)}(?![\\w-])`);
 	for (const name of [...new Set(FORMER)]) {
 		add(
 			`%${windows.legacy_paths_file_base}%\\${name}\\paths.toml`,
@@ -92,7 +103,52 @@ function oldSpellings() {
 		);
 		add(`A_AppData ${name}`, `A_AppData\\s*\\.\\s*"\\\\${escape(name)}(?![\\w-])`);
 	}
-	return rows.concat(divergentSpellings());
+	return rows.concat(divergentSpellings(), variableSpellings());
+}
+
+// The XDG folder spellings of every former name (products.json app.former).
+const FORMER_XDG = [
+	...new Set(
+		require('../lib/products.cjs')
+			.formerFolders()
+			.map((e) => e.folder)
+	)
+];
+
+/**
+ * The regular expressions of an old XDG folder written after a variable or an
+ * expression that names an XDG base or an application data root (feature 6):
+ * `$XDG_RUNTIME_DIR/<old>`, `"$config_home/<old>/hotstrings"`,
+ * `data_home .. "/<old>/apps"`, `root / "config/<old>"`. A folder after any
+ * other expression is not judged: the layout tree and the repository share
+ * the old names (static/ergopti, static/ergopti_plus, ../ergopti, the XKB
+ * extension root), so only a base that names application data is an old
+ * application folder.
+ */
+function variableSpellings() {
+	const names = [...FORMER_XDG]
+		.sort((a, b) => b.length - a.length)
+		.map(escape)
+		.join('|');
+	const end = '(?![\\w.-])';
+	// The expression before the folder names an XDG base or a data root.
+	// share/<old> is the installed program's data (/usr/share), not an XDG folder.
+	const base = '(?:xdg|config|state|data|cache|runtime)';
+	const forms = [
+		[
+			'shell variable',
+			`\\$\\{?[A-Za-z_]*${base}[A-Za-z0-9_]*(?::-[^}]*)?\\}?${SEP}(?:${names})${end}`
+		],
+		[
+			'Lua concatenation',
+			`[A-Za-z_.()'"]*${base}[A-Za-z0-9_.()'"]*\\s*\\.\\.\\s*["']${SEP}(?:${names})${end}`
+		],
+		['XDG-relative string', `["'](?:config|state|cache|data|runtime)\\/(?:${names})${end}`]
+	];
+	return forms.map(([label, source]) => ({
+		label: `old folder after a ${label}`,
+		pattern: new RegExp(source, 'i')
+	}));
 }
 
 /**
@@ -206,7 +262,14 @@ for (const planted of [
 	'EnvGet("LOCALAPPDATA") . "\\Ergopti\\cache"',
 	'~/.local/state/ergopti/logs',
 	'~/.local/share/ergopti/ollama',
-	'${XDG_CONFIG_HOME}/ergopti/config.toml'
+	'${XDG_CONFIG_HOME}/ergopti/config.toml',
+	// An old folder after a variable or an expression (feature 6).
+	'folder="$XDG_RUNTIME_DIR/ergopti/control"',
+	'CONFIG_DIR="${CONFIG_ROOT}/ergopti/hotstrings"',
+	'local path = data_home .. "/ergopti/apps/x.sh"',
+	'(self.case / "config/ergopti").mkdir(parents=True)',
+	'local dir = assert(os.getenv("XDG_CONFIG_HOME")) .. "/ergopti"',
+	'mkdir -p "$XDG_RUNTIME_DIR/ergopti_plus"'
 ])
 	assert(findings(planted, rows).length > 0, `the gate must catch: ${planted}`);
 for (const allowed of [
@@ -222,7 +285,18 @@ for (const allowed of [
 	'${XDG_RUNTIME_DIR}/ergopti-proof',
 	'~/.cache/ergopti_updater_etag_main.txt',
 	'static/ergopti_plus/_shared',
-	'layout = "ergopti_plus"'
+	'layout = "ergopti_plus"',
+	// Layout-owned and repository paths keep the layout's name.
+	'LIB_DIR="${PREFIX}/lib/ergopti"',
+	'local pack = "/ext/ergopti/hotstrings/rolls.toml"',
+	'cp -r "${SRC}/x" "${E2E_HOME}/ergopti/"',
+	'"../../ergopti/linux/xkb_generation/data"',
+	'FORMER_LAUNCHER=/usr/bin/ergopti',
+	'lock = dir .. "/ergopti.lock"',
+	'"$dir/ergopti-boot-ready"',
+	'STATIC_DIR / "ergopti_plus" / "_shared"',
+	'PACKAGE_DIR="$EXTENSIONS_ROOT/ergopti"',
+	'BUILD_IDENTITY_FILE = "share/ergopti/native-build-ids.json"'
 ])
 	assert.deepEqual(findings(allowed, rows), [], `the gate must allow: ${allowed}`);
 

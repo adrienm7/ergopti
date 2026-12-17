@@ -39,6 +39,16 @@ import threading
 import time
 import unittest
 
+# The application's XDG folder, from the products manifest (maintainer decision, 2026-12-16).
+APP_FOLDER = json.loads(
+    (
+        next(
+            p for p in Path(__file__).resolve().parents if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"]["folder"]
+
 
 HERE = Path(__file__).resolve().parent
 DRIVER = HERE.parent.parent
@@ -221,7 +231,7 @@ class OwnedOllamaContainer(unittest.TestCase):
             + ";;",
         }
         # The daemon creates its configuration folder at startup; config.toml lives there.
-        (self.case / "config/ergopti").mkdir(parents=True, exist_ok=True)
+        (self.case / "config" / APP_FOLDER).mkdir(parents=True, exist_ok=True)
         for name in ("cache", "state", "run"):
             (self.case / name).mkdir(exist_ok=True)
         os.chmod(self.case / "run", 0o700)

@@ -874,7 +874,8 @@ helpers.describe("Linux system actions", function()
 				local jobs = {}
 				for index = 1, times do jobs[index] = "( " .. command .. " ) &" end
 				local script = 'printf "%s" ' .. toggle.initial .. ' > "$STUBS/state"\n'
-					.. 'export XDG_RUNTIME_DIR="$STUBS"\nmkdir -p "$STUBS/ergopti"\n'
+					.. 'export XDG_RUNTIME_DIR="$STUBS"\nmkdir -p "$STUBS/'
+					.. require("core.fs.engine.app_dirs").linux.folder_name .. '"\n'
 					.. table.concat(jobs, "\n") .. "\nwait"
 				local log, dir = run_with_stubs(script, { [toggle.stub] = toggle.body })
 				local fh = io.open(dir .. "/state", "r")

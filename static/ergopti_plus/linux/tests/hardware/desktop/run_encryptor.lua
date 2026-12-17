@@ -136,7 +136,8 @@ local function run()
 	check(row.action() == true, "the row starts the Encryptor child")
 	local data_home = require("settings.engine.paths").data_home()
 	local entry = read_file(data_home .. "/applications/ergopti-encryptor.desktop") or ""
-	local launcher = data_home .. "/ergopti/apps/ergopti-encryptor.sh"
+	local launcher = data_home .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+		.. "/apps/ergopti-encryptor.sh"
 	check(entry:find("MimeType=application/octet-stream;", 1, true) ~= nil
 		and entry:find(launcher, 1, true) ~= nil, "the desktop entry is written and runs the launcher")
 

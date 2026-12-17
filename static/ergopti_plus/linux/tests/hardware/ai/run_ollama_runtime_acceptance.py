@@ -21,6 +21,16 @@ import subprocess
 import sys
 import tempfile
 
+# The application's XDG folder, from the products manifest (maintainer decision, 2026-12-16).
+APP_FOLDER = json.loads(
+    (
+        next(
+            p for p in Path(__file__).resolve().parents if (p / "manifest/products.json").is_file()
+        )
+        / "manifest/products.json"
+    ).read_text(encoding="utf-8")
+)["products"]["app"]["current"]["folder"]
+
 
 MODEL = "granite4:350m-h"
 ARCHIVE_BYTES = 1438364593
@@ -522,9 +532,9 @@ def main():
         assert stat.S_ISDIR(identity.st_mode) and identity.st_uid == os.getuid()
         assert identity.st_mode & 0o077 == 0, "private current-user profile parent required"
         root = Path(tempfile.mkdtemp(prefix="actual-", dir=parent))
-        for name in ("config", "data", "state", "run", "models", "config/ergopti"):
+        for name in ("config", "data", "state", "run", "models", f"config/{APP_FOLDER}"):
             (root / name).mkdir(mode=0o700, parents=True, exist_ok=True)
-        config = root / "config/ergopti/config.toml"
+        config = root / "config" / APP_FOLDER / "config.toml"
         config.write_text(
             '[llm]\nenabled = false\n[llm.models]\nselected = "ollama"\nollama = "granite4:350m-h"\n'
         )
