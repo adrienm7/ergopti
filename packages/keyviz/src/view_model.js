@@ -1,0 +1,257 @@
+// packages/keyviz/src/view_model.js
+
+/**
+ * ==============================================================================
+ * MODULE: View Model
+ * DESCRIPTION:
+ * The step between parsing and rendering: buildViewModel(model, geometry,
+ * options) says, for every key of a geometry, which legends it shows, how it
+ * is named for assistive technology and how it is styled. Site-specific
+ * tweaks live in its options and in its `customize` hook, never in the
+ * parser, the geometry or the renderer.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Slots: a key shows up to four layers (base bottom left, Shift top left,
+ *    AltGr bottom right, Shift+AltGr top right) or a single layer, centred.
+ * 2. Dead keys: with `deadKey` set to a state, every key shows what it gives
+ *    after that dead key, from the layout's own rules; dead keys are marked
+ *    and say so in their name.
+ * 3. Customization without characters: `remap` makes a key show another
+ *    physical key's outputs (or one layer of it), `keys` sets functional
+ *    legends, tap-hold pairs, classes or hides a key, and `overlay` replaces
+ *    the legends with another layer's labels (a navigation layer), all given
+ *    by code and id; the labels come from the caller.
+ * ==============================================================================
+ */
+
+import { legend } from './legends.js';
+import { deadKeyText, visibleText } from './text.js';
+import { geometryBounds, validateGeometry } from './geometry.js';
+
+/** The four slots of a key, in reading order of their legends. */
+export const SLOTS = Object.freeze(['base', 'shift', 'option', 'shift_option']);
+
+/** English labels; a caller passes its own words for any of them. */
+export const DEFAULT_LABELS = Object.freeze({
+	layers: Object.freeze({
+		base: 'Base',
+		shift: 'Shift',
+		option: 'AltGr',
+		shift_option: 'Shift AltGr',
+		caps: 'Caps Lock',
+		caps_shift: 'Caps Lock Shift',
+		caps_option: 'Caps Lock AltGr',
+		caps_shift_option: 'Caps Lock Shift AltGr',
+		command: 'Command',
+		control: 'Control'
+	}),
+	legends: Object.freeze({}),
+	hands: Object.freeze({ left: 'left', right: 'right' }),
+	fingers: Object.freeze({
+		pinky: 'pinky',
+		ring: 'ring',
+		middle: 'middle',
+		index: 'index',
+		thumb: 'thumb'
+	}),
+	finger: 'Finger',
+	deadKey: 'dead key',
+	deadKeyOpen: 'Showing what follows the dead key {key}. Press Escape to go back.',
+	deadKeyClosed: 'Back to the layout.',
+	empty: 'nothing',
+	key: 'Key',
+	tap: 'tap',
+	hold: 'hold',
+	keyboard: 'Keyboard {name}',
+	instructions: 'Arrow keys move between keys; Enter on a dead key shows what it gives.',
+	tableView: 'Table view',
+	tableCaption: '{name}: what each key types',
+	tableDeadCaption: '{name}: what each key gives after the dead key {key}',
+	terminator: 'alone'
+});
+
+/** Merges caller labels over the defaults, one level deep. */
+export function mergeLabels(labels = {}) {
+	const out = { ...DEFAULT_LABELS, ...labels };
+	for (const group of ['layers', 'legends', 'hands', 'fingers'])
+		out[group] = { ...DEFAULT_LABELS[group], ...(labels[group] ?? {}) };
+	return out;
+}
+
+/** Replaces {name} placeholders. */
+export function format(template, values) {
+	return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? values[name] : all));
+}
+
+/** The legend of one model cell, or null for a key that types nothing there. */
+function cellLegend(cell, slot, layer) {
+	if (!cell || cell.kind === 'control') return null;
+	if (cell.kind === 'dead')
+		return { slot, layer, kind: 'dead', text: deadKeyText(cell.terminator), state: cell.state };
+	return { slot, layer, kind: 'text', text: visibleText(cell.text), value: cell.text };
+}
+
+/** Which layer feeds each slot, read from the model's combinations. */
+function slotLayers(model, options) {
+	if (options.single) {
+		const layer = model.combinations[options.single] ?? options.single;
+		return [{ slot: 'single', layer }];
+	}
+	// A slot whose combination reaches the keyMap of an earlier slot would repeat it.
+	const seen = new Set();
+	const out = [];
+	for (const slot of options.slots ?? SLOTS) {
+		const layer = model.combinations[slot] ?? slot;
+		if (seen.has(layer)) continue;
+		seen.add(layer);
+		out.push({ slot, layer });
+	}
+	return out;
+}
+
+/**
+ * Builds the view model of a layout on a geometry.
+ * @param {object} model - From parseKeylayout.
+ * @param {object} geometry - A valid geometry.
+ * @param {object} [options]
+ * @param {string[]} [options.slots] - Combination ids shown, at most the four SLOTS.
+ * @param {string} [options.single] - One combination id shown alone, centred.
+ * @param {string|null} [options.deadKey] - A dead-key state to show the outputs of.
+ * @param {Object<string,string|{code: string, layer?: string}>} [options.remap] -
+ *   Key id to the code whose outputs it shows (with `layer`, that layer only, as its base).
+ * @param {Object<string,object>} [options.keys] - Key id to {legend, tap, hold, classes, hidden}.
+ * @param {{name: string, keys: Object<string,{symbol: string, name: string}>}|null} [options.overlay] -
+ *   Labels by code that replace the character legends.
+ * @param {string} [options.name] - The layout's display name.
+ * @param {object} [options.labels] - Words, see DEFAULT_LABELS.
+ * @param {Function} [options.customize] - (view, {model, geometry, options}) → view.
+ * @returns {object} {name, geometry: {id, name, minX, minY, width, height}, slots,
+ *   deadKey, keys: [{id, code, source, x, y, w, h, bottom, r, rx, ry, hand,
+ *   finger, legends, deadState, name, description, classes}]}.
+ * @throws {Error} On an invalid geometry, an unknown dead-key state or a
+ *   customization naming a key the geometry does not have.
+ */
+export function buildViewModel(model, geometry, options = {}) {
+	validateGeometry(geometry);
+	const labels = mergeLabels(options.labels);
+	const deadKey = options.deadKey ?? null;
+	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey))
+		throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
+	const ids = new Set(geometry.keys.map((key) => key.id));
+	for (const group of ['remap', 'keys'])
+		for (const id of Object.keys(options[group] ?? {}))
+			if (!ids.has(id))
+				throw new Error(`keyviz: ${group} names key « ${id} », not in ${geometry.id}`);
+
+	const slots = slotLayers(model, options);
+	const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
+	const name = options.name ?? model.name;
+	const keys = [];
+	for (const key of geometry.keys) {
+		const custom = options.keys?.[key.id] ?? {};
+		if (custom.hidden) continue;
+		const remap = options.remap?.[key.id];
+		const source = typeof remap === 'object' ? remap.code : (remap ?? key.code);
+		const view = {
+			id: key.id,
+			code: key.code,
+			source,
+			x: key.x,
+			y: key.y,
+			w: key.w ?? 1,
+			h: key.h ?? 1,
+			bottom: key.bottom,
+			r: key.r,
+			rx: key.rx,
+			ry: key.ry,
+			hand: key.hand,
+			finger: key.finger,
+			legends: [],
+			deadState: null,
+			classes: [...(custom.classes ?? [])]
+		};
+		// The dead key being shown keeps its own legends, so a second press closes it.
+		const normal = source !== undefined ? model.keys[source] : undefined;
+		const opensActive =
+			deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
+		const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;
+		const overlay = options.overlay?.keys?.[source];
+		if (options.overlay && overlay) {
+			view.legends.push({
+				slot: 'single',
+				kind: 'overlay',
+				text: overlay.symbol,
+				name: overlay.name
+			});
+			view.classes.push('keyviz-overlay');
+		} else if (row && !custom.legend && !custom.tap) {
+			if (typeof remap === 'object' && remap.layer) {
+				const layer = model.combinations[remap.layer] ?? remap.layer;
+				const entry = cellLegend(row[layer], slots[0].slot === 'single' ? 'single' : 'base', layer);
+				if (entry) view.legends.push(entry);
+			} else
+				for (const { slot, layer } of slots) {
+					const entry = cellLegend(row[layer], slot, layer);
+					if (entry) view.legends.push(entry);
+				}
+		}
+		if (custom.tap || custom.hold) {
+			if (custom.hold)
+				view.legends.push({ slot: 'hold', kind: 'function', ...legendOf(custom.hold, labels) });
+			if (custom.tap)
+				view.legends.push({ slot: 'tap', kind: 'function', ...legendOf(custom.tap, labels) });
+			view.classes.push('keyviz-tap-hold');
+		} else if (view.legends.length === 0) {
+			const id = custom.legend ?? key.legend;
+			if (id) view.legends.push({ slot: 'single', kind: 'function', ...legendOf(id, labels) });
+		}
+		if (options.overlay && !overlay) view.classes.push('keyviz-dimmed');
+		const primary = view.legends.find((entry) => entry.slot === 'base' || entry.slot === 'single');
+		if (primary && primary.kind === 'dead') view.deadState = primary.state;
+		if (view.legends.some((entry) => entry.kind === 'dead')) view.classes.push('keyviz-has-dead');
+		if (view.legends.length === 0) view.classes.push('keyviz-blank');
+		view.name = keyName(view, labels);
+		view.description =
+			key.hand !== undefined
+				? `${labels.finger}: ${labels.fingers[key.finger]} ${labels.hands[key.hand]}`
+				: '';
+		keys.push(view);
+	}
+	const bounds = geometryBounds(geometry);
+	let out = {
+		name,
+		labels,
+		geometry: { id: geometry.id, name: geometry.name, ...bounds },
+		slots,
+		deadKey,
+		deadKeyLegend: deadKey === null ? null : deadKeyText(model.deadKeys[deadKey].terminator),
+		keys
+	};
+	if (options.customize) out = options.customize(out, { model, geometry, options });
+	return out;
+}
+
+/** A functional legend's symbol and name. */
+function legendOf(id, labels) {
+	const { symbol, name } = legend(id, labels.legends);
+	return { text: symbol, name, legend: id };
+}
+
+/** The accessible name of a key: each legend with its layer, dead keys said. */
+function keyName(view, labels) {
+	if (view.legends.length === 0) return `${labels.key} ${labels.empty}`;
+	return view.legends
+		.map((entry) => {
+			const value = entry.kind === 'text' ? entry.text : entry.text;
+			if (entry.kind === 'function') {
+				if (entry.slot === 'tap') return `${labels.tap} ${entry.name}`;
+				if (entry.slot === 'hold') return `${labels.hold} ${entry.name}`;
+				return entry.name;
+			}
+			if (entry.kind === 'overlay') return entry.name;
+			const text = entry.kind === 'dead' ? `${labels.deadKey} ${value}` : value;
+			if (entry.slot === 'base' || entry.slot === 'single') return text;
+			return `${labels.layers[entry.layer] ?? entry.layer} ${text}`;
+		})
+		.join(', ');
+}

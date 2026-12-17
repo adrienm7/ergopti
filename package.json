@@ -2,7 +2,11 @@
 	"name": "svelte-static",
 	"version": "3.0.0",
 	"private": true,
+	"workspaces": [
+		"packages/keyviz"
+	],
 	"scripts": {
+		"test:keyviz": "node --test \"packages/keyviz/tests/*.test.js\"",
 		"test:publication-plan": "node ./tools/test/test-publication-plan.cjs",
 		"test:prerelease-fast-workflow": "node ./tools/test/test-prerelease-fast-workflow.cjs",
 		"test:ci-stage-status": "node ./tools/test/test-ci-stage-status.cjs",

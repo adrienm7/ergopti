@@ -168,6 +168,19 @@ drill, in this order: `keyviz`, `metrics` (an external consumer needs it),
 largest, with its current root). Action: do not batch two modules in
 one move or reorder without the maintainer.
 
+## The keyboard viewer is the package `@ergopti/keyviz` (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: the keyboard display the site, Ergopti
+Lab and the app WebViews share is one self-contained package named
+`@ergopti/keyviz`, in `packages/keyviz` until the restructure moves it to
+`packages/layout/keyviz` (paths manifest anchor `keyviz`), an
+npm workspace of the root `package.json`. Its only layout input is a
+`.keylayout`; geometries are data inside it. Consumers import it by package
+name only, never a file inside it, and it imports nothing of the repository.
+Every other top-level part follows the same `@ergopti/<part>` naming when it
+becomes importable (Python parts as pip extras). Action: never call it
+keyboard-view or add a second keyboard renderer; extend the package.
+
 ## Updaters offer the newest release that carries their own files (2026-12-15)
 
 Decided by the maintainer on 2026-12-15, after v1.1.6-dev.1 to .3 were

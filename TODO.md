@@ -144,7 +144,7 @@ the Orca rows of TODO-tests-linux.md).
 The site's keyboard drawings read a hand-kept JSON that copies the layout badly (dead keys typed by hand, levels
 missing, no diaeresis on AltGr). Start again: the only input that fills a keyboard is a `.keylayout`.
 
-- [ ] **`@ergopti/keyboard-view`, a self-contained package** (`packages/keyboard-view`, an npm workspace, publishable
+- [ ] **`@ergopti/keyviz`, a self-contained package** (`packages/keyviz`, an npm workspace, publishable
       but not published): a `.keylayout` parser to a normalized model (every modifier layer the modifierMap defines,
       every dead-key state with its complete outputs), geometries as pure data validated by a schema test (ISO, ANSI,
       ABNT, JIS, ErgoDox, TypeMatrix 2030, ortholinear/Planck/Preonic, split columnar, Moonlander, Kinesis
@@ -156,9 +156,9 @@ missing, no diaeresis on AltGr). Start again: the only input that fills a keyboa
 - [ ] **Migrate the site** pages that read `static/layouts/visualisation/*.json` to the package, then retire that
       JSON, its display patch and its codegen (retire-artifact), with a screenshot parity check against today's pages.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
-      `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyboard-view` installs only that
+      `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
-      repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyboard-view]`).
+      repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Next candidates: `packages/hotstrings-web` (already `@ergopti/hotstrings-web`, not yet a workspace), the
       layout parsers of the Lab, the corpus.
 
