@@ -306,7 +306,17 @@ function assertManagedWindowsRuntimeContract() {
 	// One root: the managed runtime is a folder inside it, and its old names are
 	// only ever the migration's sources.
 	assert(ahk.includes('AppFoldersRoot') === false, 'the generated data names no resolver');
-	for (const legacy of declared.migration.windows.legacy_ollama_folders)
+	// The old names are derived from the former folders, so read the list the
+	// generator emitted rather than a declared one.
+	const legacyList =
+		/AppDirsMigrationWindowsLegacyOllamaFolders\(\) \{\n\treturn \[([^\]\n]*)\]\n\}/.exec(ahk);
+	assert(legacyList, 'the generator emits the legacy managed Ollama folders');
+	const legacyFolders = JSON.parse(`[${legacyList[1]}]`);
+	assert(
+		legacyFolders.length > 0,
+		'the former folders name at least one legacy managed Ollama folder'
+	);
+	for (const legacy of legacyFolders)
 		assert.notEqual(managedFolder.toLowerCase(), legacy.toLowerCase());
 	assert.equal(ahk, fs.readFileSync(path.join(SP, 'windows/_generated/app_dirs.ahk'), 'utf8'));
 	for (const file of GENERATED_OWNERS.filter((p) => !p.endsWith('.ahk'))) {
