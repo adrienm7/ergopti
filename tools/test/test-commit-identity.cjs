@@ -116,6 +116,47 @@ try {
 		'a session trailer must be refused'
 	);
 
+	// A fixture identity leaked from a test (2026-12-16) is refused, in a range
+	// and pending alike; only the seven listed dev commits are exempt.
+	const FIXTURE = { name: 'Commit fixture', email: 'fixture@example.invalid' };
+	const leaked = commit('feat: leaked fixture identity', MAINTAINER, FIXTURE);
+	assert.equal(
+		gate(['--range', `${session}..${leaked}`], clean),
+		1,
+		'a fixture committer outside the exception list must be refused'
+	);
+	const { isExempt, FIXTURE_EXEMPT, refuseIdentity } = require(GATE);
+	const listed = [
+		'3528c69355b434a595515da01c2c67aa22e9a9ce',
+		'a1697ea6e537646cd8f4ab315d93ca7af09a615b',
+		'ecbed42921452bf58f02ce2a3ac0b9ccac9c49ad',
+		'686ac6f567911ffbd9d4efb1d1f5aa58c55af8ae',
+		'88b98560940ec90ef3490749917644747f2b506e',
+		'fc56362d873b40d4130d5889444df539738952ce',
+		'66809f67657abd40be31c95163475cc5a4c706a5'
+	];
+	assert.deepEqual(
+		[...FIXTURE_EXEMPT].sort(),
+		[...listed].sort(),
+		'the exception names exactly the seven commits'
+	);
+	const fixtureRefusal = refuseIdentity('committer', FIXTURE.name, FIXTURE.email);
+	assert.ok(fixtureRefusal, 'a fixture identity is refused');
+	for (const sha of listed)
+		assert.ok(isExempt(sha, fixtureRefusal), `${sha.slice(0, 10)} is exempt`);
+	assert.equal(isExempt(leaked, fixtureRefusal), false, 'another commit is not exempt');
+	assert.equal(isExempt(listed[0].slice(0, 10), fixtureRefusal), false, 'a short id is not exempt');
+	assert.equal(
+		isExempt(listed[0], refuseIdentity('author', ASSISTANT.name, ASSISTANT.email)),
+		false,
+		'a listed commit is not exempt from the assistant refusal'
+	);
+	assert.equal(
+		gate(['--pending'], identityEnv(MAINTAINER, FIXTURE)),
+		1,
+		'a pending fixture committer is refused'
+	);
+
 	const messageFile = path.join(root, 'MSG');
 	fs.writeFileSync(messageFile, 'feat: pending\n');
 	assert.equal(gate(['--pending', messageFile], clean), 0, 'a pending maintainer commit must pass');

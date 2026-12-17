@@ -14,6 +14,12 @@
  * hook alone is not enough (a checkout without installed hooks skips it), so
  * the same check runs in the commit-msg hook and in CI over the pushed range.
  *
+ * A test fixture's identity (an e-mail in the reserved .invalid domain) is
+ * refused too: on 2026-12-16 a fixture run under a hook wrote its identity into
+ * the shared repository config and seven dev commits took it. Those seven, and
+ * only those, are exempt (commit-identity-exceptions.json, the maintainer's
+ * decision not to rewrite dev); a pending commit is never exempt.
+ *
  * USAGE:
  *   node tools/lint/check-commit-identity.cjs --pending [message-file]
  *   node tools/lint/check-commit-identity.cjs --range <base>..<head>
@@ -28,6 +34,11 @@ const fs = require('node:fs');
 const FORBIDDEN_NAME = /\bclaude\b/i;
 const FORBIDDEN_EMAIL = /@anthropic\.com$/i;
 const FORBIDDEN_TRAILER = /^\s*(co-authored-by:.*(claude|anthropic)|claude-session:)/im;
+// RFC 2606 reserves .invalid: only a test fixture's identity uses it.
+const FIXTURE_EMAIL = /\.invalid$/i;
+const EXCEPTIONS = require('./commit-identity-exceptions.json');
+/** The full commit ids exempt from the fixture-identity refusal, and no other. */
+const FIXTURE_EXEMPT = new Set(EXCEPTIONS.fixture_identity.commits);
 
 /**
  * Describes why one identity is refused.
@@ -39,6 +50,9 @@ const FORBIDDEN_TRAILER = /^\s*(co-authored-by:.*(claude|anthropic)|claude-sessi
 function refuseIdentity(role, name, email) {
 	if (FORBIDDEN_NAME.test(name) || FORBIDDEN_EMAIL.test(email)) {
 		return `${role} « ${name} <${email}> » is an AI assistant identity`;
+	}
+	if (FIXTURE_EMAIL.test(email)) {
+		return `${role} « ${name} <${email}> » is a test fixture identity`;
 	}
 	return null;
 }
@@ -94,6 +108,17 @@ function checkPending(messageFile) {
 }
 
 /**
+ * Whether one refusal of one published commit is a listed exception: only the
+ * fixture-identity refusal, only for a full commit id the ledger names.
+ * @param {string} sha Full commit id.
+ * @param {string} refusal The refusal refuseIdentity or refuseMessage returned.
+ * @returns {boolean}
+ */
+function isExempt(sha, refusal) {
+	return FIXTURE_EXEMPT.has(sha) && refusal.endsWith('is a test fixture identity');
+}
+
+/**
  * Checks every commit of a revision range.
  * @param {string} range Revision range such as `base..head`.
  * @returns {string[]} Refusals, each prefixed with the short commit id.
@@ -102,7 +127,7 @@ function checkRange(range) {
 	const separator = '\x1e';
 	const raw = execFileSync(
 		'git',
-		['log', '--format=%h%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B' + separator, range],
+		['log', '--format=%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B' + separator, range],
 		{
 			encoding: 'utf8',
 			maxBuffer: 256 * 1024 * 1024
@@ -118,7 +143,7 @@ function checkRange(range) {
 			refuseIdentity('committer', committerName, committerEmail),
 			refuseMessage(message)
 		]) {
-			if (refusal) refusals.push(`${sha}: ${refusal}`);
+			if (refusal && !isExempt(sha, refusal)) refusals.push(`${sha.slice(0, 10)}: ${refusal}`);
 		}
 	}
 	return refusals;
@@ -150,4 +175,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { refuseIdentity, refuseMessage, checkRange };
+module.exports = { refuseIdentity, refuseMessage, checkRange, isExempt, FIXTURE_EXEMPT };
