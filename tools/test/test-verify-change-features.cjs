@@ -70,7 +70,10 @@ for (const [driver, gate] of Object.entries(DRIVER_GATE)) {
 	for (const file of tracked) {
 		if (!file.startsWith(prefix) || !file.endsWith(extension)) continue;
 		driverTests += 1;
-		check(selectGates([file]).has(gate), `${file} belongs to no gate: ${gate} is not selected`);
+		check(
+			selectGates([file], { full: true }).has(gate),
+			`${file} belongs to no gate: ${gate} is not selected`
+		);
 	}
 }
 assert(driverTests > 1000, `driver test discovery found only ${driverTests} files`);
@@ -152,6 +155,71 @@ check(
 	!selectGates([`${APP}/windows/tap_hold/README.md`]).has('hs'),
 	'prose under a feature folder runs no driver suite'
 );
+
+// ==================================================
+// ==================================================
+// ======= 3b/ Feature changes run only their tests =
+// ==================================================
+// ==================================================
+
+// The pre-push run must finish in minutes: a tap-hold change runs the tap-hold
+// test files of each OS, not the complete suites (about 13 h for the AHK one on
+// the maintainer's PC). The complete suites stay in CI and in --all.
+const DRIVER_OF = { 'ahk-suite': 'windows', hs: 'macos', linux: 'linux' };
+const runnableCount = Object.fromEntries(
+	Object.values(DRIVER_OF).map((driver) => [
+		driver,
+		tracked.filter((file) => Features.isRunnableTest(file, driver)).length
+	])
+);
+const tapHoldScope = selectGates([`${APP}/windows/tap_hold/engine/tap_hold.ahk`]);
+const menuScope = selectGates([menuRow], {
+	changedText: () => '+[[rows]]\n+id = "tap_hold_key_delay"'
+});
+for (const [gate, driver] of Object.entries(DRIVER_OF)) {
+	const files = tapHoldScope.get(gate)?.files || [];
+	check(files.length > 0, `a tap-hold change must run the ${driver} tap-hold tests`);
+	check(
+		files.length < runnableCount[driver] / 10,
+		`a tap-hold change must not run the complete ${driver} suite (${files.length} files)`
+	);
+	check(
+		files.every((file) => Features.isRunnableTest(file, driver)),
+		`a tap-hold change lists only files the ${driver} runner selects`
+	);
+	check(
+		Features.featureRunnableTests(tracked, driver, 'tap_hold', null).every((file) =>
+			files.includes(file)
+		),
+		`a tap-hold change runs every ${driver} test named after tap_hold`
+	);
+	check(
+		JSON.stringify(menuScope.get(gate)?.files) === JSON.stringify(files),
+		`a tap-hold row in menu.toml runs exactly the ${driver} tap-hold tests, not the menu ones`
+	);
+	check(
+		selectGates([`${APP}/windows/tap_hold/engine/tap_hold.ahk`], { full: true }).get(gate)
+			?.files === undefined,
+		`--all keeps the complete ${driver} suite`
+	);
+}
+check(
+	Array.isArray(menuScope.get('js')?.checks) &&
+		menuScope.get('js').checks.length > 0 &&
+		menuScope.get('js').checks.length < inventory.checks.length / 2,
+	'a data file runs the JS checks that read it, not the complete JS suite'
+);
+const macTest = `${APP}/macos/tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua`;
+assert(tracked.includes(macTest), `${macTest} moved; name another macOS test here`);
+check(
+	JSON.stringify(selectGates([macTest]).get('hs')?.files) === JSON.stringify([macTest]),
+	'a test edit runs that test file alone'
+);
+const { wasInterrupted } = require('./verify-change.cjs');
+check(wasInterrupted({ status: null, signal: 'SIGTERM' }), 'a killed gate is an interruption');
+check(wasInterrupted({ status: 0xc000013a }), 'a Ctrl+C on Windows is an interruption');
+check(wasInterrupted({ status: 130 }), 'a shell-reported SIGINT is an interruption');
+check(!wasInterrupted({ status: 1 }), 'a failing gate is not an interruption');
 
 // ==================================================
 // ==================================================

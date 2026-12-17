@@ -57,6 +57,7 @@ global _AHK_INTERACTIVE := false
 global _AHK_QUALIFICATION_PROFILE := ""
 global _AHK_MODULE := ""
 global _AHK_LIST_FILE := ""
+global _AHK_FILES_LIST := ""
 global _AHK_DUMP_PLAN := ""
 global _AHK_REVERSE := false
 _riArgIndex := 1
@@ -88,6 +89,13 @@ while (_riArgIndex <= A_Args.Length) {
 		_AHK_LIST_FILE := SubStr(_riArg, 8)
 		if !FileExist(_AHK_LIST_FILE)
 			_RejectRunnerArguments("--list requires an existing file")
+	}
+	else if (SubStr(_riArg, 1, 8) == "--files=") {
+		if _AHK_FILES_LIST != ""
+			_RejectRunnerArguments("--files may be supplied only once")
+		_AHK_FILES_LIST := SubStr(_riArg, 9)
+		if !FileExist(_AHK_FILES_LIST)
+			_RejectRunnerArguments("--files requires an existing file")
 	}
 	else if (SubStr(_riArg, 1, 12) == "--dump-plan=") {
 		if _AHK_DUMP_PLAN != ""

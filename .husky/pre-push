@@ -16,8 +16,16 @@ if [ "${VERIFY_CHANGE_MAINTAINER_SKIP:-}" = "1" ]; then
 	exit 0
 fi
 
+# An interrupted hook (Ctrl+C, a closed terminal, a killed process) must refuse
+# the push: on 2026-12-17 agents killed a long run and pushed anyway. Each trap
+# exits non-zero, which makes git abort the push.
+trap 'echo "" >&2; echo "pre-push: interrupted — push aborted, nothing was verified." >&2; exit 130' INT
+trap 'echo "pre-push: terminated — push aborted, nothing was verified." >&2; exit 143' TERM
+trap 'echo "pre-push: hung up — push aborted, nothing was verified." >&2; exit 129' HUP
+
 ZERO=0000000000000000000000000000000000000000
 STATUS=0
+STARTED=$(date +%s)
 while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
 	# A deleted remote ref pushes no commit.
 	[ "$LOCAL_SHA" = "$ZERO" ] && continue
@@ -32,8 +40,18 @@ while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
 	[ "$BASE" = "$LOCAL_SHA" ] && continue
 	echo "pre-push: verify-change --range=$BASE..$LOCAL_SHA for $REMOTE_REF" >&2
 	# stdin stays the ref list for the next iteration.
-	npm run --silent verify -- "--range=$BASE..$LOCAL_SHA" </dev/null || STATUS=1
+	# husky runs this file under sh -e: the || keeps a failure from ending the
+	# loop before the other refs and the verdict.
+	CODE=0
+	npm run --silent verify -- "--range=$BASE..$LOCAL_SHA" </dev/null || CODE=$?
+	# verify-change exits 130 when a gate was interrupted; stop at once.
+	if [ "$CODE" -ge 128 ]; then
+		echo "pre-push: verify-change was interrupted (exit $CODE) — push aborted." >&2
+		exit "$CODE"
+	fi
+	if [ "$CODE" -ne 0 ]; then STATUS=1; fi
 done
+echo "pre-push: verification took $(( $(date +%s) - STARTED )) s." >&2
 
 if [ "$STATUS" -ne 0 ]; then
 	echo "" >&2

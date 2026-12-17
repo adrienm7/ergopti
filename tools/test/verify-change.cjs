@@ -29,7 +29,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const { rel: repoRel, expand: repoExpand } = require('#paths');
 
-const { execFileSync, spawnSync } = require('node:child_process');
+const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -1020,6 +1020,9 @@ const RULES = [
 // The driver unit suites a feature change re-runs on every OS: a tap-hold edit
 // on one driver can break the parity the other two drivers' tests pin.
 const FEATURE_DRIVER_GATES = ['ahk-suite', 'hs', 'linux'];
+// The driver tree each driver gate runs the tests of.
+const DRIVER_OF_GATE = { 'ahk-suite': 'windows', hs: 'macos', linux: 'linux' };
+const DRIVERS = Object.values(DRIVER_OF_GATE);
 
 let featureContext = null;
 /**
@@ -1058,11 +1061,261 @@ function changedFeatures(files, changedText) {
 	return [...found].sort();
 }
 
+let trackedCache = null;
+/**
+ * Lists the tracked files once per process.
+ * @returns {string[]} Repo-relative POSIX paths.
+ */
+function trackedFiles() {
+	if (trackedCache === null)
+		trackedCache = execFileSync('git', ['ls-files', '-z'], {
+			cwd: REPO_ROOT,
+			encoding: 'utf8',
+			maxBuffer: 1 << 28,
+			stdio: ['ignore', 'pipe', 'pipe']
+		})
+			.split('\0')
+			.filter(Boolean);
+	return trackedCache;
+}
+
+// Layer folders that do not tell two same-named files apart.
+const LAYER_FOLDER_NAMES = new Set([
+	'engine',
+	'adapters',
+	'data',
+	'ui',
+	'native',
+	'ports',
+	'tests'
+]);
+// How far before a shared basename its distinguishing folder may be spelled.
+const FOLDER_PROXIMITY = 80;
+let basenameCache = null;
+/**
+ * Counts the tracked files of each basename.
+ * @returns {Map<string, number>} Basename to tracked-file count.
+ */
+function basenameCounts() {
+	if (basenameCache === null) {
+		basenameCache = new Map();
+		for (const file of trackedFiles()) {
+			const base = path.posix.basename(file);
+			basenameCache.set(base, (basenameCache.get(base) || 0) + 1);
+		}
+	}
+	return basenameCache;
+}
+
+const textCache = new Map();
+/**
+ * Reads a checkout file once per process; a deleted file reads as empty.
+ * @param {string} file Repo-relative path.
+ * @returns {string} File text.
+ */
+function readTracked(file) {
+	if (!textCache.has(file)) {
+		const absolute = path.join(REPO_ROOT, file);
+		textCache.set(file, fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '');
+	}
+	return textCache.get(file);
+}
+
+/**
+ * Whether a text names a file: its basename, or its stem as a whole word when
+ * the stem is a compound identifier no prose word spells (a Lua require names
+ * only the stem).
+ * @param {string} text Source text.
+ * @param {string} file Repo-relative path.
+ * @returns {boolean} Whether the text refers to the file.
+ */
+function namesFile(text, file) {
+	const base = path.posix.basename(file);
+	if (text.includes(base)) {
+		// A basename many folders share (defaults.toml, init.lua) names this file
+		// only beside the nearest folder that tells it apart, spelled just before it
+		// (a path literal or a path.join argument list).
+		if (!basenameCounts().has(base) || basenameCounts().get(base) < 2) return true;
+		const folder = path.posix
+			.dirname(file)
+			.split('/')
+			.reverse()
+			.find((name) => !LAYER_FOLDER_NAMES.has(name));
+		if (folder === undefined) return false;
+		for (let at = text.indexOf(base); at >= 0; at = text.indexOf(base, at + 1))
+			if (text.slice(Math.max(0, at - FOLDER_PROXIMITY), at).includes(folder)) return true;
+		return false;
+	}
+	const stem = base.replace(/\.[^.]+$/, '');
+	if (stem.length < 8 || !/[_-]/.test(stem)) return false;
+	const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	return new RegExp(`(?:^|[^A-Za-z0-9_])${escaped}(?:[^A-Za-z0-9_]|$)`).test(text);
+}
+
+/**
+ * The drivers that execute a changed file: shared AutoHotkey only Windows,
+ * shared Lua macOS and Linux, a driver tree its own driver, anything else all.
+ * @param {string} file Repo-relative path.
+ * @returns {string[]} Driver tree names.
+ */
+function driversOfFile(file) {
+	if (isSharedAhkSource(file)) return ['windows'];
+	if (isSharedLuaSource(file)) return ['macos', 'linux'];
+	const own = DRIVERS.find((driver) => file.startsWith(`${Features.APP_ROOT}/${driver}/`));
+	return own ? [own] : DRIVERS;
+}
+
+/**
+ * Selects, per driver, the test files a change needs instead of the complete
+ * suite: the tests of each touched feature on every OS, each changed test, and
+ * the tests that name a changed source no feature owns. The complete suites stay
+ * in CI and in --all; a source no test names is reported as unscoped.
+ * @param {string[]} files Changed repo-relative paths.
+ * @param {(file: string) => string|null} [changedText] Changed lines of a file.
+ * @returns {{tests: Map<string, Set<string>>, unscoped: Map<string, string[]>}}
+ */
+function driverTestScope(files, changedText) {
+	const { domains } = loadFeatureContext();
+	const tracked = trackedFiles();
+	const tests = new Map(DRIVERS.map((driver) => [driver, new Set()]));
+	const unscoped = new Map(DRIVERS.map((driver) => [driver, []]));
+	if (runnableCache === null)
+		runnableCache = new Map(
+			DRIVERS.map((driver) => [
+				driver,
+				tracked.filter((file) => Features.isRunnableTest(file, driver))
+			])
+		);
+	const runnable = runnableCache;
+	for (const file of files) {
+		if (file.endsWith('.md')) continue;
+		const ownDriver = DRIVERS.find((driver) => Features.isRunnableTest(file, driver));
+		if (ownDriver) {
+			if (fs.existsSync(path.join(REPO_ROOT, file))) tests.get(ownDriver).add(file);
+			continue;
+		}
+		// A multi-feature data file (menu.toml) belongs to the features its changed
+		// lines name; only lines naming none fall back to its own folder.
+		let fileDomains = new Set(Features.domainsOfFile(file, domains));
+		if (Features.isMultiFeatureData(file) && changedText) {
+			const named = Features.domainsInText(changedText(file) || '', domains);
+			if (named.length > 0) fileDomains = new Set(named);
+		}
+		// A feature source runs the feature's tests on every OS; shared AHK or Lua
+		// stays with the drivers of its language.
+		const drivers =
+			fileDomains.size > 0 && !isSharedAhkSource(file) && !isSharedLuaSource(file)
+				? DRIVERS
+				: driversOfFile(file);
+		for (const driver of drivers) {
+			const selected = tests.get(driver);
+			const before = selected.size;
+			for (const domain of fileDomains)
+				for (const test of featureTestsWithSupport(
+					driver,
+					domain,
+					Features.subAreaOf(file, domain)
+				))
+					selected.add(test);
+			if (fileDomains.size > 0 || !file.startsWith(`${Features.APP_ROOT}/`)) continue;
+			// No feature owns the file: run the tests of this driver that name it.
+			for (const test of runnable.get(driver))
+				if (namesFile(readTracked(test), file)) selected.add(test);
+			if (selected.size === before) unscoped.get(driver).push(file);
+		}
+	}
+	return { tests, unscoped };
+}
+
+// How many relative-require levels below a check script still count as the
+// check reading a file. Deeper levels reach shared build libraries that name
+// most data files, and would select most of the suite for any data edit.
+const CHECK_REQUIRE_DEPTH = 1;
+let runnableCache = null;
+const featureTestCache = new Map();
+/**
+ * The runnable tests of a feature on one driver, with the tests that load the
+ * feature's own test helpers (tests/support/keyboard/tap_hold_file_text.lua
+ * is required by tests whose names do not spell the feature).
+ * @param {string} driver windows, macos or linux.
+ * @param {string} domain Feature domain.
+ * @param {string|null} area Sub-area of the changed source.
+ * @returns {string[]} Runnable test files.
+ */
+function featureTestsWithSupport(driver, domain, area) {
+	const key = `${driver}\0${domain}\0${area}`;
+	if (featureTestCache.has(key)) return featureTestCache.get(key);
+	const tracked = trackedFiles();
+	const tests = new Set(Features.featureRunnableTests(tracked, driver, domain, area));
+	const helpers = Features.featureDriverTests(tracked, domain)
+		.get(driver)
+		.filter((file) => !Features.isRunnableTest(file, driver));
+	if (helpers.length > 0)
+		for (const test of runnableCache.get(driver))
+			if (helpers.some((helper) => namesFile(readTracked(test), helper))) tests.add(test);
+	const result = [...tests];
+	featureTestCache.set(key, result);
+	return result;
+}
+const checkTextCache = new Map();
+/**
+ * Collects the local source a JS check executes: its file arguments and the
+ * relative modules they require, transitively.
+ * @param {object} check Inventory check.
+ * @returns {string} Concatenated source text.
+ */
+function checkSourceText(check) {
+	if (checkTextCache.has(check.id)) return checkTextCache.get(check.id);
+	const seen = new Set();
+	const queue = check.args
+		.filter((argument) => /\.(c?js|mjs|py|sh|ps1)$/.test(argument))
+		.map((file) => ({ file, depth: 0 }));
+	let text = '';
+	while (queue.length > 0) {
+		const { file: raw, depth } = queue.shift();
+		const file = path.posix.normalize(raw);
+		if (seen.has(file)) continue;
+		seen.add(file);
+		const source = readTracked(file);
+		text += `\n${file}\n${source}`;
+		if (depth >= CHECK_REQUIRE_DEPTH) continue;
+		for (const match of source.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) {
+			const target = path.posix.join(path.posix.dirname(file), match[1]);
+			queue.push({ file: /\.[a-z]+$/.test(target) ? target : `${target}.js`, depth: depth + 1 });
+		}
+	}
+	checkTextCache.set(check.id, text);
+	return text;
+}
+
+/**
+ * Selects the JS checks that read a changed file: a check whose own source, or
+ * a local module it requires, names the file. A changed check script selects
+ * itself. Repository-wide checks run apart, through the always-run set.
+ * @param {object} inventory Loaded JS inventory.
+ * @param {string[]} files Changed repo-relative paths.
+ * @returns {string[]} Check ids in inventory order.
+ */
+function jsChecksForFiles(inventory, files) {
+	const relevant = files.filter((file) => !isPerformanceReport(file));
+	const ids = [];
+	for (const check of inventory.checks) {
+		if (check.always === true) continue;
+		const text = checkSourceText(check);
+		if (relevant.some((file) => check.args.includes(file) || namesFile(text, file)))
+			ids.push(check.id);
+	}
+	return ids;
+}
+
 /**
  * Selects the gates a change needs: the file rules, the always-run cross-cutting
  * checks, and the tests of every feature the change touches on all three OS.
+ * Unless options.full is set, the driver suites and the JS gate run only the
+ * tests that cover the change (driverTestScope, jsChecksForFiles); the complete
+ * suites run in CI and with --all.
  * @param {string[]} files Changed repo-relative paths.
- * @param {{changedText?: (file: string) => string|null}} [options] Diff access.
+ * @param {{changedText?: (file: string) => string|null, full?: boolean}} [options]
  * @returns {Map<string, object>} Selected gates and their explanations.
  */
 function selectGates(files, options = {}) {
@@ -1093,6 +1346,39 @@ function selectGates(files, options = {}) {
 				sample: [...ids].slice(0, 3),
 				checks: [...ids]
 			});
+	}
+	return options.full
+		? omitCoveredGates(selected)
+		: scopeGates(selected, files, options.changedText, inventory);
+}
+
+/**
+ * Narrows the selected driver suites and the JS gate to the tests that cover
+ * the change. A driver gate keeps the test files of driverTestScope; the JS gate
+ * keeps the feature checks and the checks that read a changed file.
+ * @param {Map<string, object>} selected Gates chosen by the rules and features.
+ * @param {string[]} files Changed repo-relative paths.
+ * @param {(file: string) => string|null} [changedText] Changed lines of a file.
+ * @param {object} inventory Loaded JS inventory.
+ * @returns {Map<string, object>} The same gates, scoped.
+ */
+function scopeGates(selected, files, changedText, inventory) {
+	const { tests, unscoped } = driverTestScope(files, changedText);
+	for (const gate of FEATURE_DRIVER_GATES) {
+		const info = selected.get(gate);
+		if (!info) continue;
+		const driver = DRIVER_OF_GATE[gate];
+		info.files = [...tests.get(driver)].sort();
+		info.unscoped = unscoped.get(driver);
+	}
+	const js = selected.get('js');
+	if (js) {
+		const ids = new Set([
+			...(selected.get('feature-js')?.checks || []),
+			...jsChecksForFiles(inventory, files)
+		]);
+		js.checks = inventory.checks.filter((check) => ids.has(check.id)).map((check) => check.id);
+		js.sample = js.checks.slice(0, 3);
 	}
 	return omitCoveredGates(selected);
 }
@@ -1206,6 +1492,108 @@ const GATE_COMMANDS = {
 	'ahk-e2e': { ahk: 'e2e/run_e2e.ahk' }
 };
 
+// Concurrent runners of a scoped JS subset, as test:js:always uses.
+const JS_JOBS = 3;
+// The Lua interpreter each Lua driver's suite runs under inside WSL on a
+// Windows host: Linux CI runs LuaJIT, macOS CI runs Lua 5.4.
+const WSL_LUA = { hs: 'lua5.4', linux: 'luajit' };
+// The suites probe commands with `command -v`; WSL appends every Windows PATH
+// entry, and each probe then searches them through the slow Windows file
+// bridge. The Linux system PATH alone is what a Linux host gives them.
+const WSL_LINUX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
+// A broken WSL startup must not hold the push for minutes.
+const WSL_PROBE_TIMEOUT_MS = 30000;
+
+/**
+ * Writes a --files list for a driver runner: one path per line, relative to
+ * the runner's base folder below the application root.
+ * @param {string} gate Gate name, for the file name.
+ * @param {string[]} files Repo-relative test files.
+ * @param {string} base Folder below the application root the paths are relative to.
+ * @returns {string} The list file path.
+ */
+function writeTestList(gate, files, base) {
+	const prefix = `${Features.APP_ROOT}/${base}/`;
+	const lines = files.map((file) => {
+		if (!file.startsWith(prefix)) throw new Error(`${file} is not below ${prefix}`);
+		return file.slice(prefix.length);
+	});
+	const listFile = path.join(os.tmpdir(), `verify_change_${gate}_${process.pid}_${Date.now()}.txt`);
+	fs.writeFileSync(listFile, `${lines.join('\n')}\n`, 'utf8');
+	return listFile;
+}
+
+/**
+ * Starts the listed test files of a Lua driver in the background, its output in
+ * a log file, so that it runs while the other gates do. On Windows both Lua
+ * suites run in WSL, which owns the POSIX layer they need; when WSL does not
+ * answer, the gate is skipped with that reason and CI runs it.
+ * @param {string} gate hs or linux.
+ * @param {string[]} files Repo-relative test files of that driver.
+ * @returns {{result: Promise<object>, log: string|null, child: object|null}}
+ *   The spawnSync-like outcome, the log path and the running process.
+ */
+function startLuaFiles(gate, files) {
+	const driver = DRIVER_OF_GATE[gate];
+	const settled = (result) => ({ result: Promise.resolve(result), log: null, child: null });
+	let command;
+	let args;
+	let listFile = writeTestList(gate, files, driver);
+	if (process.platform === 'win32') {
+		const runtime = WSL_LUA[gate];
+		const probe = spawnSync('wsl.exe', ['--exec', runtime, '-v'], {
+			encoding: 'utf8',
+			timeout: WSL_PROBE_TIMEOUT_MS,
+			windowsHide: true
+		});
+		const converted =
+			probe.error || probe.status !== 0
+				? null
+				: spawnSync('wsl.exe', ['--exec', 'wslpath', '-u', listFile], {
+						encoding: 'utf8',
+						timeout: WSL_PROBE_TIMEOUT_MS,
+						windowsHide: true
+					});
+		if (!converted) {
+			fs.rmSync(listFile, { force: true });
+			return settled({
+				skipped: `WSL with ${runtime} is unavailable (${probe.error ? probe.error.message : (probe.stderr || `exit ${probe.status}`).trim()}); the ${driver} tests of this change run in CI only`
+			});
+		}
+		if (converted.error || converted.status !== 0) {
+			fs.rmSync(listFile, { force: true });
+			return settled({ error: new Error(`wslpath could not translate ${listFile}`) });
+		}
+		command = 'wsl.exe';
+		args = [
+			'--cd',
+			path.join(REPO_ROOT, Features.APP_ROOT, driver),
+			'--exec',
+			'env',
+			`PATH=${WSL_LINUX_PATH}`,
+			runtime,
+			'tests/run.lua',
+			`--files=${converted.stdout.trim()}`
+		];
+	} else {
+		command = 'npm';
+		args = ['run', gate === 'hs' ? 'test:hs' : 'test:linux', '--', `--files=${listFile}`];
+	}
+	const log = path.join(os.tmpdir(), `verify_change_${gate}_${process.pid}_${Date.now()}.log`);
+	const out = fs.openSync(log, 'w');
+	const child = spawn(command, args, {
+		cwd: REPO_ROOT,
+		stdio: ['ignore', out, out],
+		windowsHide: true
+	});
+	fs.closeSync(out);
+	const result = new Promise((resolve) => {
+		child.on('error', (error) => resolve({ error }));
+		child.on('close', (status, signal) => resolve({ status, signal }));
+	}).finally(() => fs.rmSync(listFile, { force: true }));
+	return { result, log, child };
+}
+
 function runGate(gate, info = {}) {
 	const spec = GATE_COMMANDS[gate];
 	// Fail loudly instead of reporting a pass for a gate nobody wired up.
@@ -1218,6 +1606,21 @@ function runGate(gate, info = {}) {
 		return {
 			skipped: `${gate} requires ${spec.platform}; mandatory native CI remains unexecuted here`
 		};
+	if (Array.isArray(info.files)) {
+		if (info.files.length === 0)
+			return {
+				skipped: `no ${DRIVER_OF_GATE[gate]} test covers ${info.unscoped?.length ? info.unscoped.join(', ') : 'this change'}; the complete suite runs in CI`
+			};
+		if (gate !== 'ahk-suite') return { error: new Error(`${gate} runs in the background`) };
+	}
+	if (gate === 'js' && Array.isArray(info.checks)) {
+		if (info.checks.length === 0)
+			return {
+				skipped:
+					'no JS check reads the changed files; the always-run checks ran, the complete JS suite runs in CI'
+			};
+		return runNpm(spec.npm, [`--checks=${info.checks.join(',')}`, `--jobs=${JS_JOBS}`]);
+	}
 	if (spec.checks) {
 		if (!Array.isArray(info.checks) || info.checks.length === 0)
 			return { error: new Error(`gate "${gate}" was selected without its checks`) };
@@ -1230,6 +1633,11 @@ function runGate(gate, info = {}) {
 	// native gates noninteractive and route that failure to the inherited receipt.
 	const args = ['/ErrorStdOut', spec.ahk];
 	const options = { cwd: WINDOWS_TESTS, stdio: 'inherit', windowsHide: true };
+	// A scoped suite loads the whole runner (about 20 s) and runs the listed files.
+	const filesList = Array.isArray(info.files)
+		? writeTestList(gate, info.files, 'windows/tests')
+		: null;
+	if (filesList) args.push(`--files=${filesList}`);
 
 	const resultsFile = path.join(
 		os.tmpdir(),
@@ -1253,6 +1661,7 @@ function runGate(gate, info = {}) {
 	} finally {
 		try {
 			fs.rmSync(resultsFile, { force: true });
+			if (filesList) fs.rmSync(filesList, { force: true });
 		} catch {
 			/* best-effort temp cleanup */
 		}
@@ -1268,6 +1677,23 @@ function runGate(gate, info = {}) {
 	);
 	for (const error of manifest.errors.slice(0, 20)) console.error(`  - ${error}`);
 	return result.status === 0 ? { ...result, status: 1 } : result;
+}
+
+// The exit status of a run stopped by Ctrl+C or a kill, as a shell reports SIGINT.
+const INTERRUPTED_EXIT = 130;
+// Exit statuses of a child stopped from outside: 128 + SIGINT, SIGTERM or
+// SIGKILL from a POSIX shell, and Windows' STATUS_CONTROL_C_EXIT.
+const INTERRUPTED_STATUSES = new Set([130, 137, 143, 0xc000013a]);
+
+/**
+ * Whether a gate was stopped from outside rather than failing on its own; the
+ * run must then end at once with a failing status, so that a pre-push hook that
+ * is interrupted never lets the push through.
+ * @param {object} result spawnSync-like result.
+ * @returns {boolean} Whether the gate was interrupted.
+ */
+function wasInterrupted(result) {
+	return Boolean(result.signal) || INTERRUPTED_STATUSES.has(result.status);
 }
 
 /**
@@ -1318,7 +1744,7 @@ function classifyGateResult(gate, result, selectedByChange) {
 // ==================================================
 // ==================================================
 
-function main() {
+async function main() {
 	const args = process.argv.slice(2);
 	const planOnly = args.includes('--plan');
 	// A plan executes nothing, so only a run must match the CI toolchain.
@@ -1365,6 +1791,14 @@ function main() {
 	for (const [gate, info] of gates) {
 		console.log(`   - ${gate}${info.why ? `  (${info.why})` : ''}`);
 		if (info.sample) console.log(`       e.g. ${info.sample.join(', ')}`);
+		if (!all && info.files)
+			console.log(
+				`       ${info.files.length} test file(s) of this change; the complete suite runs in CI and with --all`
+			);
+		if (!all && info.unscoped?.length)
+			console.log(`       no test names ${info.unscoped.join(', ')}`);
+		if (!all && gate === 'js' && info.checks)
+			console.log(`       ${info.checks.length} JS check(s) read the changed files`);
 	}
 	console.log('');
 	if (planOnly) return 0;
@@ -1372,7 +1806,7 @@ function main() {
 	// The literal ratchets count the changed files only; a full audit counts all.
 	const scopeFile = all ? null : writeChangeScope(files);
 	try {
-		return runGates(gates, changeGates, diagnose);
+		return await runGates(gates, changeGates, diagnose);
 	} finally {
 		if (scopeFile) {
 			fs.rmSync(scopeFile, { force: true });
@@ -1401,20 +1835,90 @@ function writeChangeScope(files) {
  * @param {boolean} diagnose Whether to classify full-audit reds.
  * @returns {number} Process exit status.
  */
-function runGates(gates, changeGates, diagnose) {
+// Gates whose scoped run starts before the others and runs beside them.
+const BACKGROUND_GATES = ['hs', 'linux'];
+// Lines of a passing background log echoed; a failing one is echoed whole.
+const BACKGROUND_TAIL_LINES = 12;
+
+/**
+ * Echoes a background gate's log once it has finished, and removes it.
+ * @param {string} gate Gate name.
+ * @param {string} log Log file.
+ * @param {object} res Its outcome.
+ */
+function printBackgroundLog(gate, log, res) {
+	const lines = fs
+		.readFileSync(log, 'utf8')
+		.split(/\r?\n/)
+		.filter((line) => !line.startsWith('# lua_timing '));
+	const passed = res.status === 0 && !res.signal;
+	const shown = passed ? lines.slice(-BACKGROUND_TAIL_LINES) : lines;
+	console.log(`  --- ${gate} output${passed ? ` (last ${shown.length} lines)` : ''} ---`);
+	for (const line of shown) console.log(`  ${line}`);
+	fs.rmSync(log, { force: true });
+}
+
+async function runGates(gates, changeGates, diagnose) {
 	let failed = 0;
 	let diagnosticBlockers = 0;
 	const classifications = [];
-	for (const [gate, info] of gates) {
+	// The scoped Lua suites start first and run beside the other gates; their
+	// verdicts are read last, in the same order.
+	const runStarted = Date.now();
+	const background = new Map();
+	for (const gate of BACKGROUND_GATES) {
+		const info = gates.get(gate);
+		if (info && Array.isArray(info.files) && info.files.length > 0) {
+			background.set(gate, startLuaFiles(gate, info.files));
+			console.log(
+				`verify-change: ${gate} started in the background (${info.files.length} test file(s)).`
+			);
+		}
+	}
+	const stopBackground = () => {
+		for (const run of background.values())
+			if (run.child && run.child.exitCode === null) run.child.kill();
+	};
+	// Ctrl+C or a kill while a background suite runs ends every suite and fails.
+	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
+		process.once(signal, () => {
+			stopBackground();
+			console.error(
+				`\nverify-change: ${signal} received; no further gate runs and the change is not verified.`
+			);
+			process.exit(INTERRUPTED_EXIT);
+		});
+	const ordered = [
+		...[...gates].filter(([gate]) => !background.has(gate)),
+		...[...gates].filter(([gate]) => background.has(gate))
+	];
+	for (const [gate, info] of ordered) {
 		console.log(`\n=== ${gate} ===`);
-		const res = runGate(gate, info);
+		const started = background.has(gate) ? runStarted : Date.now();
+		if (info.files) console.log(`  ${info.files.length} test file(s) of this change`);
+		if (gate === 'js' && info.checks)
+			console.log(`  ${info.checks.length} JS check(s) of this change`);
+		let res;
+		if (background.has(gate)) {
+			const run = background.get(gate);
+			res = await run.result;
+			if (run.log) printBackgroundLog(gate, run.log, res);
+		} else res = runGate(gate, info);
+		const seconds = ((Date.now() - started) / 1000).toFixed(1);
 		// A full audit may run a selected standalone check through its parent
 		// suite. Its failure still covers this change and cannot be exonerated.
 		const coversChange =
 			changeGates.has(gate) ||
 			[...changeGates.keys()].some((changedGate) => GATE_COMMANDS[changedGate]?.coveredBy === gate);
+		if (wasInterrupted(res)) {
+			stopBackground();
+			console.error(
+				`\nverify-change: ${gate} was interrupted after ${seconds} s; no further gate runs and the change is not verified.`
+			);
+			return INTERRUPTED_EXIT;
+		}
 		const classification = classifyGateResult(gate, res, coversChange);
-		classifications.push({ gate, ...classification });
+		classifications.push({ gate, seconds, ...classification });
 		if (classification.kind === 'environment-deferral')
 			console.log(`  skipped: ${classification.detail}`);
 		else if (classification.kind !== 'pass') {
@@ -1422,7 +1926,12 @@ function runGates(gates, changeGates, diagnose) {
 			if (classification.blockingInDiagnosis) diagnosticBlockers += 1;
 			console.error(`  ${gate} ${classification.kind.toUpperCase()}: ${classification.detail}`);
 		}
+		console.log(`  ${gate}: ${classification.kind} in ${seconds} s`);
 	}
+
+	console.log('\n  Elapsed per gate:');
+	for (const item of classifications)
+		console.log(`   - ${item.gate}: ${item.seconds} s (${item.kind})`);
 
 	console.log('');
 	if (diagnose) {
@@ -1470,10 +1979,22 @@ module.exports = {
 	selectGates,
 	changedFeatures,
 	FEATURE_DRIVER_GATES,
+	DRIVER_OF_GATE,
+	INTERRUPTED_EXIT,
+	driverTestScope,
+	jsChecksForFiles,
+	namesFile,
+	wasInterrupted,
 	hasAhkFunctionDefinition,
 	checkTestsAreRegistered
 };
 
 if (require.main === module) {
-	process.exit(main());
+	main().then(
+		(code) => process.exit(code),
+		(error) => {
+			console.error(error);
+			process.exit(1);
+		}
+	);
 }

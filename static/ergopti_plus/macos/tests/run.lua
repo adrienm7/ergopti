@@ -11,6 +11,7 @@
 --- USAGE:
 ---     lua tests/run.lua                  # Run from the hammerspoon driver root
 ---     lua tests/run.lua --module=meta    # One CI shard (tests/support/module_groups.lua)
+---     lua tests/run.lua --files=list.txt # The listed test files (verify-change feature tests)
 ---
 --- The runner exits non-zero when at least one assertion fails so it can be
 --- wired into CI without further glue.
@@ -61,20 +62,23 @@ local ModuleIsolation = require("tests.support.module_isolation")
 local OnlySelector = require("tests.support.only_selector")
 local ModuleGroups = require("tests.support.module_groups")
 local Discovery = require("tests.lua.core.runner_discovery")
+local RunnerFiles = require("tests.lua.core.runner_files")
 
 -- --only accepts an exact test module path/name or a historical case-name
 -- substring, so one file or behaviour can be re-run from a red message
 -- arg is the global Lua args table.
 -- --module selects one domain group so CI can shard the suite.
+-- --files names a list of test files, the tests of the features a change touches.
 local only_filter = nil
 local module_group = nil
+local files_list = nil
 if arg then
 	local index = 1
 	while index <= #arg do
 		local option, value = arg[index]:match("^(%-%-[%w%-]+)=(.*)$")
 		local separated = option == nil
 		option = option or arg[index]
-		if option ~= "--only" and option ~= "--module" then
+		if option ~= "--only" and option ~= "--module" and option ~= "--files" then
 			io.stderr:write("tests/run.lua: unknown argument " .. tostring(arg[index]) .. "\n")
 			os.exit(2)
 		end
@@ -83,7 +87,9 @@ if arg then
 			io.stderr:write("tests/run.lua: " .. option .. " requires a nonempty value\n")
 			os.exit(2)
 		end
-		if option == "--only" then only_filter = value else module_group = value end
+		if option == "--only" then only_filter = value
+		elseif option == "--files" then files_list = value
+		else module_group = value end
 		index = index + (separated and 2 or 1)
 	end
 end
@@ -152,6 +158,11 @@ if module_group then
 	assert(#discovered_modules > 0,
 		string.format("no test modules discovered for group %q", module_group))
 	print(string.format("Module group %q: %d of %d module(s)", module_group, #discovered_modules, total))
+end
+if files_list then
+	local total = #discovered_modules
+	discovered_modules = RunnerFiles.select(discovered_modules, files_list)
+	print(string.format("--files: %d of %d module(s)", #discovered_modules, total))
 end
 local modules_to_load, narrowed, case_filter = OnlySelector.select_modules(
 	discovered_modules,

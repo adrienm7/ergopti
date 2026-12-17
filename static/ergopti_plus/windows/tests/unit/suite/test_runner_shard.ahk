@@ -94,6 +94,34 @@ _RSH_List() {
 }
 Test("runner module: --list replays the named tests in registry order (runner-module)", _RSH_List)
 
+; verify-change runs the test files of a touched feature with --files. Paths
+; match by their spelling below windows/tests/, and a listed file that does not
+; exist is refused so a moved test cannot shrink the run silently.
+_RSH_Files() {
+	Root := "C:\repo\static\ergopti_plus\windows\tests\"
+	Tests := [{name: "a", file: Root . "unit\suite\test_runner_shard.ahk"},
+		{name: "b", file: Root . "unit\menu\test_y.ahk"},
+		{name: "c", file: Root . "Unit\Suite\Test_Runner_Shard.ahk"},
+		{name: "d", file: Root . "meta\suite\test_ahk_brace_balance.ahk"}]
+	ListFile := A_Temp . "\ergopti-runner-files-" . A_TickCount . ".txt"
+	FileAppend("unit/suite/test_runner_shard.ahk`r`nmeta\suite\test_ahk_brace_balance.ahk`n", ListFile, "UTF-8")
+	try {
+		Selected := _SelectFiles(Tests, ListFile)
+		AssertEqual(3, Selected.Length, "--files keeps the tests of the listed files only")
+		AssertEqual("a", Selected[1].name, "--files keeps the registry order")
+		AssertEqual("c", Selected[2].name, "--files matches paths case-insensitively")
+		AssertEqual("d", Selected[3].name)
+		FileDelete(ListFile)
+		FileAppend("unit/suite/test_runner_shard.ahk`nunit/suite/test_moved_away.ahk`n", ListFile, "UTF-8")
+		AssertThrows(() => _SelectFiles(Tests, ListFile), "a listed file that does not exist is refused")
+		FileDelete(ListFile)
+		FileAppend("`r`n", ListFile, "UTF-8")
+		AssertThrows(() => _SelectFiles(Tests, ListFile), "an empty --files list is refused")
+	} finally FileDelete(ListFile)
+	AssertTrue(_SelectFiles(Tests, "") == Tests, "no --files keeps the exact selection")
+}
+Test("runner module: --files runs the tests of the listed files in registry order (runner-module)", _RSH_Files)
+
 
 ; Exact replay admission must account for every requested name, including a
 ; missing name beside a valid control that would otherwise make the run green.

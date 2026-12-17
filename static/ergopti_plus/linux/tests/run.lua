@@ -12,6 +12,7 @@
 ---     luajit tests/run.lua          # Run from the linux driver root
 ---     lua    tests/run.lua          # Works with plain Lua 5.4 as well
 ---     luajit tests/run.lua --module=infra   # One CI shard (tests/support/module_groups.lua)
+---     luajit tests/run.lua --files=list.txt # The listed test files (verify-change feature tests)
 ---
 --- The runner exits non-zero when at least one assertion fails so it can be
 --- wired into CI without further glue.
@@ -87,16 +88,26 @@ helpers.initialize_timing()
 local RunnerContract = require("tests.runner_contract")
 local TEST_MANIFEST = require("tests.test_manifest")
 local ModuleGroups = require("tests.support.module_groups")
+local RunnerFiles = require("tests.lua.core.runner_files")
 
 -- --only <substr> / --only=<substr>: run only test cases whose name contains the
 -- substring, so a single behaviour can be re-run in isolation.
 -- --module <group> / --module=<group>: run one domain group of the manifest, so
 -- CI can shard the suite. The groups partition the manifest exactly.
+-- --files=<list>: run the listed test files (paths relative to the driver root),
+-- the tests of the features a change touches.
 local only_filter = nil
 local module_group = nil
+local files_list = nil
 if arg then
 	for i = 1, #arg do
-		if arg[i] == "--module" or (type(arg[i]) == "string" and arg[i]:match("^%-%-module=")) then
+		if type(arg[i]) == "string" and arg[i]:match("^%-%-files=") then
+			files_list = arg[i]:gsub("^%-%-files=", "")
+			if files_list == "" then
+				io.stderr:write("tests/run.lua: --files requires a list file\n")
+				os.exit(2)
+			end
+		elseif arg[i] == "--module" or (type(arg[i]) == "string" and arg[i]:match("^%-%-module=")) then
 			if arg[i] == "--module" then
 				module_group = arg[i + 1]
 			else
@@ -201,6 +212,15 @@ if module_group then
 	end
 	modules_to_run = selected
 	print(string.format("Module group %q: %d of %d module(s)", module_group, #modules_to_run, #TEST_MANIFEST))
+end
+if files_list then
+	local ok_files, selected = pcall(RunnerFiles.select, modules_to_run, files_list)
+	if not ok_files then
+		io.stderr:write("tests/run.lua: " .. tostring(selected) .. "\n")
+		os.exit(2)
+	end
+	print(string.format("--files: %d of %d module(s)", #selected, #modules_to_run))
+	modules_to_run = selected
 end
 
 local total_modules, load_errors = RunnerContract.load_modules(modules_to_run, function(mod_name)

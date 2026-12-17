@@ -623,6 +623,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-fixture-git-isolation.cjs"],
 			"repro": "npm run test:fixture-git-isolation"
+		},
+		{
+			"id": "js-pre-push-hook",
+			"ordinal": 798,
+			"name": "the pre-push hook lets a push through only on a verify-change pass and aborts it when interrupted",
+			"cmd": "node",
+			"args": ["tools/test/test-pre-push-hook.cjs"],
+			"repro": "node tools/test/test-pre-push-hook.cjs"
 		}
 	]
 }

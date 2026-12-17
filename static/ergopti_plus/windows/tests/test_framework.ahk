@@ -83,11 +83,13 @@ if !IsSet(_AHK_QUALIFICATION_PROFILE)
 	global _AHK_QUALIFICATION_PROFILE := ""
 
 ; Optional selection flags (run_all sets them): --module=<group>,
-; --list=<file>, --dump-plan=<file> and --reverse. Empty means unused.
+; --list=<file>, --files=<file>, --dump-plan=<file> and --reverse. Empty means unused.
 if !IsSet(_AHK_MODULE)
 	global _AHK_MODULE := ""
 if !IsSet(_AHK_LIST_FILE)
 	global _AHK_LIST_FILE := ""
+if !IsSet(_AHK_FILES_LIST)
+	global _AHK_FILES_LIST := ""
 if !IsSet(_AHK_DUMP_PLAN)
 	global _AHK_DUMP_PLAN := ""
 if !IsSet(_AHK_REVERSE)
@@ -940,6 +942,44 @@ _SelectListed(Tests, ListFile) {
 	return Selected
 }
 
+; The path of a registering test file below windows/tests/, lowercase with
+; forward slashes, the spelling --files lists use.
+_TestFileKey(File) {
+	Relative := StrLower(StrReplace(File, "\", "/"))
+	if Position := InStr(Relative, "/windows/tests/")
+		Relative := SubStr(Relative, Position + StrLen("/windows/tests/"))
+	return Relative
+}
+
+; Keeps the tests registered by the files named in a UTF-8 file (one path below
+; windows/tests/ per line), in registry order. verify-change runs the test files
+; of the features a change touches this way. A listed file that does not exist
+; is refused: a typo or a moved file must not shrink the run silently. A file
+; that only registers interactive cases, or only holds helpers, selects nothing.
+_SelectFiles(Tests, FilesList) {
+	if FilesList == ""
+		return Tests
+	Wanted := Map()
+	loop parse, FileRead(FilesList, "UTF-8"), "`n", "`r" {
+		Line := Trim(A_LoopField, " `t`r`n" . Chr(0xFEFF))
+		if Line != ""
+			Wanted[_TestFileKey(Line)] := true
+	}
+	if Wanted.Count == 0
+		throw ValueError("The --files list names no test file: " . FilesList)
+	SplitPath(A_LineFile, , &TestsDir)
+	for Key in Wanted {
+		if !FileExist(TestsDir . "\" . StrReplace(Key, "/", "\"))
+			throw ValueError("A --files entry names no test file: " . Key)
+	}
+	Selected := []
+	for Entry in Tests {
+		if Wanted.Has(_TestFileKey(Entry.file))
+			Selected.Push(Entry)
+	}
+	return Selected
+}
+
 ; Admit every replay name against the full registry before applying optional
 ; intersections. Known tests outside a requested module or filter remain valid.
 _SelectRunTests(Registry, Filter, Module, ListFile, AllowInteractive, Reverse, &Excluded, &UnmodularCount) {
@@ -1194,7 +1234,7 @@ RunTests(PlanModuleOf := 0) {
 	global TEST_REGISTRY, TEST_PASS_COUNT, TEST_FAIL_COUNT, _AHK_DRY_RUN, _AHK_ONLY_FILTER
 	global TEST_NOT_EXECUTED_COUNT, TEST_NOT_EXECUTED_MARKER
 	global TEST_RESULTS_FILE, TEST_RESULTS_CANONICAL
-	global _AHK_INTERACTIVE, _AHK_MODULE, _AHK_LIST_FILE, _AHK_DUMP_PLAN, _AHK_REVERSE
+	global _AHK_INTERACTIVE, _AHK_MODULE, _AHK_LIST_FILE, _AHK_FILES_LIST, _AHK_DUMP_PLAN, _AHK_REVERSE
 	global _TEST_RUN_STARTED
 	if _TEST_RUN_STARTED
 		throw Error("The test runner has already started.")
@@ -1215,6 +1255,7 @@ RunTests(PlanModuleOf := 0) {
 	; replay of a single failing test.
 	ActiveTests := _SelectRunTests(TEST_REGISTRY, _AHK_ONLY_FILTER, _AHK_MODULE, _AHK_LIST_FILE,
 		_AHK_INTERACTIVE, _AHK_REVERSE, &Excluded, &UnmodularCount)
+	ActiveTests := _SelectFiles(ActiveTests, _AHK_FILES_LIST)
 	if _AHK_DUMP_PLAN != "" {
 		Plan := _TestBuildPlan(ActiveTests, PlanClassifier)
 		FileAppend(Plan, _AHK_DUMP_PLAN, "UTF-8")
@@ -1236,6 +1277,8 @@ RunTests(PlanModuleOf := 0) {
 	if (_AHK_MODULE != "")
 		_TestPrint("# --module " . _AHK_MODULE . " - "
 			. ActiveTests.Length . " of " . UnmodularCount . " test(s) selected.")
+	if (_AHK_FILES_LIST != "")
+		_TestPrint("# --files - " . ActiveTests.Length . " of " . TEST_REGISTRY.Length . " test(s) selected.")
 	if _AHK_REVERSE
 		_TestPrint("# --reverse - the selected tests run in reverse registry order.")
 	if (_AHK_DRY_RUN) {

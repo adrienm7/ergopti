@@ -37,6 +37,22 @@ Two selections are added to the file rules:
   feature's JS checks (`feature-js`, the checks whose test file name names the
   feature). `test-verify-change-features.cjs` fails when a test belongs to no
   gate or a feature folder maps to no test.
+- **Only the tests of the change run** (everything but `--all`): each driver
+  suite runs the test files of the touched features (those whose path names
+  the feature, plus the tests loading the feature's test helpers; a source in a
+  sub-area such as `core/network/` narrows to the tests naming it), each changed
+  test file, and the tests that name a changed source no feature owns. The
+  runners take the list with `run_all.ahk --files=<list>` and
+  `tests/run.lua --files=<list>` (paths relative to `windows/tests/` or the
+  Lua driver root). The JS gate runs the feature checks and the checks whose
+  script (or a module it requires directly) names a changed file, over three
+  runners. On Windows both Lua suites run in WSL with the Linux PATH only (the
+  appended Windows PATH makes every `command -v` probe crawl); without WSL they
+  are skipped with that reason. The complete suites run in CI and with `--all`.
+  A tap-hold change ran 458 AHK tests in about 4 min on the maintainer's PC.
+- **Interrupting it fails it**: a gate stopped by Ctrl+C or a kill ends the run
+  with exit 130, and the `pre-push` hook traps INT/TERM/HUP and aborts the push.
+  Each gate prints its elapsed time.
 
 Before every push run it over the pushed range
 (`--range=origin/dev..HEAD`); the `.husky/pre-push` hook enforces it.

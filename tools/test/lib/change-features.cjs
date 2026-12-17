@@ -182,6 +182,64 @@ function featureDriverTests(trackedFiles, domain) {
 	return byRoot;
 }
 
+// The test files each driver runner can select with --files: the AHK runner's
+// registering folders, and the Lua runners' discovered test_*.lua modules.
+const RUNNABLE_TESTS = {
+	windows: /^windows\/tests\/(?:unit|meta|startup)\/(?:.+\/)?test_[^/]+\.ahk$/,
+	macos: /^macos\/tests\/(?:unit|meta)\/(?:.+\/)?test_[^/]+\.lua$/,
+	linux: /^linux\/tests\/(?:unit|meta)\/(?:.+\/)?test_[^/]+\.lua$/
+};
+// Layer folders inside a feature; the folder after them does not narrow it.
+const LAYER_FOLDERS = new Set(['engine', 'adapters', 'data', 'ui', 'native', 'ports']);
+
+/**
+ * Whether a tracked file is a test its driver runner selects with --files.
+ * @param {string} file Repo-relative POSIX path.
+ * @param {string} driver windows, macos or linux.
+ * @returns {boolean} Whether the runner accepts it in a --files list.
+ */
+function isRunnableTest(file, driver) {
+	const prefix = `${APP_ROOT}/`;
+	return file.startsWith(prefix) && RUNNABLE_TESTS[driver].test(file.slice(prefix.length));
+}
+
+/**
+ * The sub-area of a feature a source sits in, such as network in
+ * core/network/adapters/http_client.ahk; null when the source is directly in a
+ * layer folder of the feature.
+ * @param {string} file Repo-relative POSIX path.
+ * @param {string} domain Feature domain of the file.
+ * @returns {string|null} Sub-area folder name.
+ */
+function subAreaOf(file, domain) {
+	for (const root of FEATURE_ROOTS) {
+		const prefix = `${APP_ROOT}/${root}/${domain}/`;
+		if (!file.startsWith(prefix)) continue;
+		const folders = file.slice(prefix.length).split('/').slice(0, -1);
+		const area = folders.find((folder) => !LAYER_FOLDERS.has(folder));
+		return area || null;
+	}
+	return null;
+}
+
+/**
+ * Lists the runnable tests of one driver that cover a feature, narrowed to the
+ * tests naming the source's sub-area when that driver has any.
+ * @param {string[]} trackedFiles Tracked repo-relative paths.
+ * @param {string} driver windows, macos or linux.
+ * @param {string} domain Feature domain.
+ * @param {string|null} area Sub-area of the changed source, if any.
+ * @returns {string[]} Runnable test files.
+ */
+function featureRunnableTests(trackedFiles, driver, domain, area) {
+	const all = featureDriverTests(trackedFiles, domain)
+		.get(driver)
+		.filter((file) => isRunnableTest(file, driver));
+	if (!area) return all;
+	const narrowed = all.filter((file) => namesDomain(tokens(file), area));
+	return narrowed.length > 0 ? narrowed : all;
+}
+
 /**
  * Loads the always-run cross-cutting check identities.
  * @param {object} inventory Loaded JS inventory.
@@ -200,7 +258,10 @@ module.exports = {
 	featureDomains,
 	featureDriverTests,
 	featureJsChecks,
+	featureRunnableTests,
 	isMultiFeatureData,
+	isRunnableTest,
+	subAreaOf,
 	loadInventory,
 	namesDomain,
 	tokens
