@@ -30,6 +30,7 @@ const MACOS_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'macos');
 const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
 const DRIVER_ROOTS_LIB = 'tools/lib/driver-roots.cjs';
 const KNOWN_DEBT_LIB = 'tools/test/lib/known-debt.cjs';
+const GIT_ISOLATION_LIB = 'tools/test/lib/isolated-git-env.cjs';
 const GATES = [
 	PLATFORM_GATE,
 	'tools/test/test-driver-tree-parity.cjs',
@@ -87,6 +88,8 @@ function verifyPlatformCandidate() {
 		// It names its admitted offenders through the known-debt reporter.
 		fs.mkdirSync(path.join(fixture, 'tools', 'test', 'lib'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, KNOWN_DEBT_LIB), path.join(fixture, KNOWN_DEBT_LIB));
+		// It strips a hook's repository variables before its own git calls.
+		fs.copyFileSync(path.join(ROOT, GIT_ISOLATION_LIB), path.join(fixture, GIT_ISOLATION_LIB));
 		const seeds = [];
 		// A driver is a tree with a _generated folder (tools/lib/driver-roots.cjs).
 		for (const driver of ['windows', 'macos', 'linux']) {
