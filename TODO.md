@@ -593,6 +593,13 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       loaded WSL exceeds — measure the start-up there and widen the deadline or prepare the child. (d) Done on 2026-12-17: a red
       blocks only when the change introduced it (prerequisite probes, re-run alone, re-run on the base); declare
       `"requires"` on the other host-dependent checks (the Ahk2Exe resource check, the AppleEvent Homebrew fixtures).
+- [ ] **Every app-meaning « Ergopti » becomes Ergoptia** (maintainer, 2026-12-17: « Fais un Ctrl+F sur toute la base
+      de code et vérifie si toutes les occurrences de ergopti sont encore justes. À 90 % ça doit être ergoptia »).
+      `node tools/audit/product-name-occurrences.cjs` classifies each occurrence with the data rules of
+      `tools/audit/product-name-occurrences.rules.json` (layout, Lab, domain, reverse DNS, repository, history, app);
+      `--list app` lists what is left to rename and `docs/audits/product-name-occurrences.json` holds the counts.
+      Order: user-visible texts first, then identifiers, file names, log tags and env vars by area, then the app root
+      folder (M6 below). Done when the app class is 0 or each remaining rule states its `defer` reason.
 - [ ] **Restructure batches after v1.2.0** (maintainer, 2026-12-15; restructure plan section 6; folders named
       by their `manifest/paths.json` ids). Done on 2026-12-15: M1 (`site` into the site folder, a1e9c51538), the
       remote-contract mirrors (6000f5be26), the site public map (ecb17734d9) and M2 for `site_media`,

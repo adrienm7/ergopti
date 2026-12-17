@@ -1,0 +1,260 @@
+{
+	"_comment": "Classification rules of tools/audit/product-name-occurrences.cjs. Every occurrence of the layout's name not followed by « a » (the application's name) is classified by the first rule that matches it. A rule matches when every condition it states holds: `path` (globs, any), `not_path` (globs, none), `segment` (the identifier from the hit to its end: letters, digits, _, -, +, ➕), `whole` (the same identifier with what is glued before the hit), `span` (the wider token: also . / \\ @ :) and `line` (the whole line), each regex tested case-sensitively unless `flags` says otherwise. Templates keep the names out of this file: {PRODUCT.former.FIELD} is every former value of a product field (folder_only entries excluded), {PRODUCT.current.FIELD} the current one, {rdns} and {rdns.former} the reverse-DNS roots; path globs take manifest/paths.json ids ({ergoptia}, {docs.audits}). Classes: layout (the keyboard layout, its variants, files, ids and the project brand), lab (Ergopti Lab), lab_rename (the Lab former name outside history: to rename), domain (ergopti.fr), reverse_dns (fr.ergopti), repo (the adrienm7/ergopti repository and its checkout), former_record (history and the tables that name former names on purpose), app (means the application: to rename). An app rule with `defer` states why that occurrence keeps its name for now; the report counts it apart. An occurrence no rule matches is reported as unclassified.",
+	"schema": 1,
+	"exclude": [
+		"tools/audit/product-name-occurrences.cjs",
+		"tools/audit/product-name-occurrences.rules.json",
+		"{docs.audits}/product-name-occurrences.json",
+		"**/package-lock.json",
+		"uv.lock",
+		".claude/**"
+	],
+	"areas": [
+		{
+			"id": "app_root",
+			"path": ["{ergoptia}/**"]
+		},
+		{
+			"id": "layouts",
+			"path": ["{ergopti}/**", "{layouts}/**", "src/shared/layouts/**"]
+		},
+		{
+			"id": "site",
+			"path": ["{site}/**", "src/shared/**", "{benchmarks}/**", "packages/**"]
+		},
+		{
+			"id": "tools",
+			"path": ["{tools}/**"]
+		},
+		{
+			"id": "ci",
+			"path": ["{github}/**"]
+		},
+		{
+			"id": "docs_history",
+			"path": ["{docs.audits}/**", "{docs.plans}/**", "{docs}/design/structure-plan/**"]
+		},
+		{
+			"id": "docs",
+			"path": ["{docs}/**", "*.md", "{agents}/**"]
+		},
+		{
+			"id": "other",
+			"path": ["**"]
+		}
+	],
+	"rules": [
+		{
+			"id": "history.paths_manifest",
+			"class": "former_record",
+			"path": [
+				"{docs.audits}/**",
+				"{docs}/design/structure-plan/**",
+				"{ergoptia.docs}/adr/**",
+				"CHANGELOG*.md",
+				"**/CHANGELOG*.md",
+				"docs/memory/maintainer-decisions.md",
+				"docs/memory/rejected_proposals.md",
+				"{docs.plans}/**",
+				"manifest/**",
+				"tools/lint/product-name-literal-baseline.json",
+				"tools/lint/repo-path-literal-baseline.json"
+			],
+			"why": "Dated records (audits, plans, ADRs, changelogs, decisions), the manifests that define the names, and the ratchet baselines that count them: history keeps the names it was written with."
+		},
+		{
+			"id": "domain",
+			"class": "domain",
+			"span": "(?:^|[^\\w])(?:[\\w-]+\\.)*[Ee]rgopti\\.(?:fr|com)\\b",
+			"why": "The ergopti.fr domain (and the ergopti.com schema ids)."
+		},
+		{
+			"id": "reverse_dns",
+			"class": "reverse_dns",
+			"span": "\\b(?:{rdns})\\b",
+			"why": "The fr.ergopti reverse-DNS root of every bundle, service and defaults identifier."
+		},
+		{
+			"id": "repo.github",
+			"class": "repo",
+			"span": "(?:adrienm7[/:]|homebrew-|github\\.com/[\\w-]+/|GitHub[/\\\\]+)[Ee]rgopti\\b",
+			"why": "The adrienm7/ergopti repository, its Homebrew tap and its checkout folder."
+		},
+		{
+			"id": "repo.checkout",
+			"class": "repo",
+			"span": "(?:^|[/\\\\])ergopti[/\\\\](?:\\.claude|\\.git|node_modules|\\.husky)",
+			"why": "The repository checkout folder."
+		},
+		{
+			"id": "former.migration_tables",
+			"class": "former_record",
+			"line": "(?:former|legacy|retired|old name|older name|renamed|rename|alias|migrat|ancien|before-folder-migration|1\\.1\\.x|pre-1\\.2)",
+			"flags": "i",
+			"segment": "^(?:{app.former.file_stem}|{app.former.slug}|{app.former.tarball_stem}|{app.former.env_prefix}|{app.former.cask}|{app.former.route})",
+			"why": "A line about the former name (migrations, aliases of published assets, retired log prefixes) names it on purpose."
+		},
+		{
+			"id": "layout.variant_display",
+			"class": "layout",
+			"segment": "^Ergopti(?:\\+\\+?|➕)",
+			"line": "(?:dispos|layout|variant|AltGr|altgr|clavier|keyboard|hotstring|touche|key|★|Disposition|Layout|Tastatur|disposici|indeling|oppsett|layout|układ|раскладк|розклад|配列|자판|布局|キー)",
+			"flags": "i",
+			"why": "Ergopti+ and Ergopti++ next to a layout word: the layout variants."
+		},
+		{
+			"id": "layout.variant_id",
+			"class": "layout",
+			"segment": "^ergopti_plus(?:_[a-z0-9]+)*$",
+			"not_span": "[/\\\\]ergopti_plus|ergopti_plus[/\\\\]",
+			"why": "ergopti_plus as a layout variant id or a file of that variant (ergopti_plus_ansi), never a path segment."
+		},
+		{
+			"id": "app.root_folder",
+			"class": "app",
+			"span": "(?:^|[/\\\\'\"`])(?:{app.former.folder})(?:[/\\\\'\"`]|$)",
+			"defer": "The app root folder: restructure batch M6 moves it with tools/maintainer/move-folder.cjs, its mirrors and the reseal in one commit (TODO.md « Restructure batches »).",
+			"why": "The application's root folder in the repository."
+		},
+		{
+			"id": "app.former_file_stem",
+			"class": "app",
+			"segment": "^(?:{app.former.file_stem})",
+			"why": "The application's former file stem in names, classes, test targets, logs."
+		},
+		{
+			"id": "app.former_slug",
+			"class": "app",
+			"segment": "^(?:{app.former.slug}|{app.former.tarball_stem}|{app.former.route})(?![a-z])",
+			"flags": "i",
+			"why": "The application's former slugs."
+		},
+		{
+			"id": "app.former_env_prefix",
+			"class": "app",
+			"segment": "^(?:{app.former.env_prefix})",
+			"why": "The application's former environment prefix."
+		},
+		{
+			"id": "app.former_display",
+			"class": "app",
+			"segment": "^Ergopti(?:\\+|➕)$",
+			"why": "« Ergopti+ » without a layout word nearby: the application's former display name until reviewed."
+		},
+		{
+			"id": "lab.former_display",
+			"class": "lab_rename",
+			"segment": "^Ergopti$",
+			"line": "{lab.former.display}",
+			"why": "The Lab former display name outside history: to rename to its current name."
+		},
+		{
+			"id": "lab.display",
+			"class": "lab",
+			"line": "{lab.current.display}",
+			"segment": "^Ergopti$",
+			"why": "Ergopti Lab, the layout editor."
+		},
+		{
+			"id": "lab.ids",
+			"class": "lab",
+			"segment": "^ergopti[_-]studio",
+			"why": "The Lab's former tool id (studio), kept by its route alias."
+		},
+		{
+			"id": "layout.files",
+			"class": "layout",
+			"segment": "(?:^Ergopti_v|^ergopti_v\\d|^Ergopti[_-]?(?:xkb|kbd|windows_layout|macOS|layout)|_ansi|_iso|keylayout|\\.bundle|^kbdergop|^Ergopti_windows|^ergopti[-_]layout|^Ergopti-Layout|^Ergopti-layout)",
+			"flags": "i",
+			"why": "Layout files, bundles, installers and their ids."
+		},
+		{
+			"id": "layout.file_spans",
+			"class": "layout",
+			"span": "(?:\\.keylayout|\\.bundle|\\.klc|\\.xkb|\\.toml|ergopti\\.(?:plus|ansi|iso|alpha|beta|v\\d))",
+			"flags": "i",
+			"why": "Layout source files and macOS input-source ids (com.apple.keyboardlayout.ergopti.plus)."
+		},
+		{
+			"id": "layout.ids",
+			"class": "layout",
+			"segment": "^(?:ergopti_base|ergoptibase|ErgoptiBase|ergopti_variant|ergopti_alt_?gr|ERGOPTI_ALT_GR|ERGOPTI_BASE|ERGOPTI_(?:SEVEN|ELEVEN)_LEVEL|ERGOPTI_VARIANT|ERGOPTI_LAYOUT|ergopti_family|ergopti_display|ergopti_only|Ergopti-only|ergopti_in_active_layouts|ergopti_installed|ergopti_activat|ergopti_uninstall|ergopti_install|ergopti_enabled|ergopti_emulation|ergopti_shortcut_letters|ergopti_kalamine|ergopti_title|ErgoptiLayout|ErgoptiBaseMapping|ErgoptiShortcutLetter|ergopti_layout|ErgoptiExclusives|ergopti_keylayout|ergopti-keylayout|ergopti_config_base|ERGOPTI_KEYBOARD_GEOMETRY|ergopti_name|ergopti_text|ergopti_source|ergopti_rule_lines)",
+			"why": "The layout's variants, levels, families and the texts and settings about the layout."
+		},
+		{
+			"id": "layout.localized_compounds",
+			"class": "layout",
+			"segment": "^Ergopti-(?:indeling|oppsett|layout|Layout|Tastatur|rozložen|asettelu|elrendez)",
+			"why": "Localized compounds « the Ergopti layout »."
+		},
+		{
+			"id": "app.former_folder_paths",
+			"class": "app",
+			"segment": "^ergopti$",
+			"span": "(?:lib|opt|share|config|state|cache|tmp|Logs|Caches|Application Support|LOCALAPPDATA%|APPDATA%|bin|libexec)[/\\\\]+ergopti(?:[/\\\\]|$)|^/?ergopti/bin",
+			"flags": "i",
+			"why": "An application folder still spelled with the layout name (the folder_only former entry): app_dirs names it after the application now."
+		},
+		{
+			"id": "app.go_module",
+			"class": "app",
+			"span": "ergopti/(?:nativehttp|native)",
+			"why": "The Go module of the application native network bootstrap."
+		},
+		{
+			"id": "layout.areas",
+			"class": "layout",
+			"path": [
+				"{ergopti}/**",
+				"{layouts}/**",
+				"src/shared/layouts/**",
+				"{site}/**",
+				"src/shared/corpus/**",
+				"{benchmarks}/**"
+			],
+			"why": "The layout's own trees and the site, which presents the layout under the project brand."
+		},
+		{
+			"id": "layout.quoted_id",
+			"class": "layout",
+			"segment": "^ergopti$",
+			"line": "['\"`]ergopti['\"`]",
+			"why": "The layout registry id \"ergopti\" (sources, extensions, recents, presets)."
+		},
+		{
+			"id": "layout.hotstring_extension",
+			"class": "layout",
+			"span": "ext:ergopti|ergopti:section|/ergopti(?:/|$)|routes/ergopti",
+			"why": "The layout hotstring extension, its site route and section markers."
+		},
+		{
+			"id": "layout.prose",
+			"class": "layout",
+			"segment": "^Ergopti$",
+			"line": "(?:dispos|layout|variant|AltGr|clavier|keyboard|Tastatur|disposici|indeling|oppsett|układ|раскладк|розклад|配列|자판|布局|lettres|letters|letter|typing|frappe)",
+			"flags": "i",
+			"why": "The bare name next to a layout word."
+		},
+		{
+			"id": "app.code_identifier",
+			"class": "app",
+			"segment": "^(?:Ergopti[A-Z_]|ergopti[A-Z_]|ERGOPTI_|ergopti-(?!\\d))",
+			"why": "A code identifier, file or command of the application (ErgoptiNav_*, ERGOPTI_*, ergopti_nav_owner, ergopti-hotstrings, ...)."
+		},
+		{
+			"id": "app.dotted_identifier",
+			"class": "app",
+			"segment": "^[Ee]rgopti$",
+			"span": "^(?:[Ee]rgopti\\.[A-Za-z_]|[\\w.]*\\.[Ee]rgopti\\.)",
+			"why": "A dotted namespace of the application (Ergopti.Ollama.*, ergopti.lock, ergopti.metrics)."
+		},
+		{
+			"id": "app.prose",
+			"class": "app",
+			"segment": "^Ergopti(?:'s|s)?$",
+			"line": "(?:driver|\\bapp\\b|application|Ergopti's own|runtime|menu|tray|quit|launch|\\blogs?\\b|dialog|uninstall|field test|focus|extension|daemon|starts?|update|config|folder|notification|window|Karabiner|Ollama|Hammerspoon|AutoHotkey|crash|restart|reload|setting)",
+			"flags": "i",
+			"why": "The bare name next to an application word, with no layout word on the line: the application, named before the rename settled."
+		}
+	]
+}
