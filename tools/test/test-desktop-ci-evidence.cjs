@@ -2076,17 +2076,28 @@ for (const [from, to] of [
 	);
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-native-log-catalog-'));
 	try {
-		const catalogPath = path.join(directory, 'catalog.toml');
+		// The program reads the catalogue at its repository place and the
+		// application name from the product manifest of that repository, so the
+		// fixture repository keeps both where the real command names them.
 		const command = recipe.find((line) => line.includes('$catalogJson = & python -c '));
-		const fixtureRecipe = [
-			command.replace(
-				/"\$env:GITHUB_WORKSPACE\\[^"\r\n]+"/,
-				'"$env:GITHUB_WORKSPACE\\catalog.toml"'
-			)
-		];
+		const fixtureRecipe = [command];
+		const catalogRelative = /"\$env:GITHUB_WORKSPACE\\([^"\r\n]+)"/.exec(command)[1].split('\\');
+		const catalogPath = path.join(directory, ...catalogRelative);
+		fs.mkdirSync(path.dirname(catalogPath), { recursive: true });
+		const productsSegments = /\.parents\[\d+\]((?:\/"[^"]+")+)/
+			.exec(command)[1]
+			.split('/')
+			.filter(Boolean)
+			.map((segment) => JSON.parse(segment));
+		const productsPath = path.join(directory, ...productsSegments);
+		fs.mkdirSync(path.dirname(productsPath), { recursive: true });
+		fs.writeFileSync(
+			productsPath,
+			JSON.stringify({ products: { app: { current: { owned_field: 'owned-name' } } } })
+		);
 		fs.writeFileSync(
 			catalogPath,
-			'[app]\nfolder_name="owned-name"\n[logs.windows]\nbase="PRIVATE_ROOT"\nsegments=["{app}","trace"]\n[logs.files]\nunified_prefix="daily_"\nextension=".txt"\n'
+			'[app]\nfolder_name_field="owned_field"\n[logs.windows]\nbase="PRIVATE_ROOT"\nsegments=["{app}","trace"]\n[logs.files]\nunified_prefix="daily_"\nextension=".txt"\n'
 		);
 		assert.deepEqual(
 			readCatalog(fixtureRecipe, directory),
