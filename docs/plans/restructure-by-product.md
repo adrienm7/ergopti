@@ -461,7 +461,7 @@ stays, and the folders it created move again with the same mover.
 ```
 apps/
   <app>/                the app, named by its slug:
-                        src/{core,windows,macos,linux}/ (today its
+                        src/{common,windows,macos,linux}/ (today its
                         current root)
   lab/                  the Lab: assembles editor, keyviz, analyzer,
                         optimizer and generator
@@ -511,7 +511,7 @@ under a flat name, `@ergopti/<name>` (`@ergopti/keyviz`,
 ### 9.2 Inside a module
 
 Hand-edited data never sits loose beside `locales/` and `src/`; the code
-goes under `src/`, with `src/core/` for what all platforms share and one
+goes under `src/`, with `src/common/` for what all platforms share and one
 `src/<platform>/` per platform the module has (`windows`, `macos`, `linux`,
 `web`). Each module also has `locales/`, `tests/`, a `package.json` and a
 `README.md`. Python parts may offer pip extras. Example:
@@ -524,7 +524,7 @@ packages/features/hotstrings/            @ergopti/hotstrings (the engine)
     categories.json     categories and their defaults
     locales/            category names and descriptions shown in menus
     README.md
-  src/{core,windows,macos,linux,web}/
+  src/{common,windows,macos,linux,web}/
   tests/                engine tests, and the catalog's format,
                         duplicate and conflict tests
   package.json  README.md
@@ -585,7 +585,7 @@ Windows and Linux sources.
 
 Beyond OS actions, an action can send a key, a key combination or shortcut,
 a text, run a workflow, emit a gesture, open an app, a URL or a file, run a
-script or command, or chain other actions. One action model (the `src/core/`
+script or command, or chain other actions. One action model (the `src/common/`
 schema and ids) serves every binding: shortcuts, tap-holds, gestures, the
 magic key, hotstrings and menus.
 
@@ -610,3 +610,61 @@ movable by the rename drill:
 7. `services` (`ai`, `updater`, `i18n`)
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed
+
+### 9.9 Universal module template (maintainer, 2026-12-18)
+
+Validated by the maintainer on 2026-12-18; it makes section 9.2 precise.
+Every package and every app follows one template, uses only the folders it
+needs, and never invents others:
+
+```
+<module>/
+  catalog/              hand-edited data
+    common/             valid everywhere
+    languages/<lang>/   per language
+    platforms/<os>/     per OS
+    defaults.toml
+  schema/               the format of each catalog file, validated
+  locales/              shared UI strings
+  src/
+    common/             pure shared code: no OS call
+    windows/  macos/  linux/  web/   each may hold its own locales/
+  tests/
+    common/  windows/  macos/  linux/  web/
+                        each with unit/, integration/, e2e/
+  module.json  package.json  CHANGELOG.md  README.md
+```
+
+`tests/common/` tests the platform-agnostic code of `src/common/`; there
+is no `cases/` folder. A table shared across implementations (input →
+expected, needed because the same logic exists in AutoHotkey, Lua and
+JavaScript) is a `*.cases.json` file inside `tests/common/unit/`, which
+each platform's unit tests read from there.
+
+One name only for what is shared: `common` (`src/common/`,
+`catalog/common/`, `tests/common/`), never `core` (maintainer correction,
+2026-12-18). Three axes: data in `catalog/` against code in `src/`; what is common
+(`src/common/`, `catalog/common/`) against per-OS folders; common against
+`languages/<lang>/`. Where a catalog is published apart (section 9.2), it
+keeps its own `package.json`. Apps follow it too:
+`apps/<app>/src/common/` holds the shared app code and
+`apps/<app>/catalog/` holds the menus (today's `menu.toml`) and the
+defaults.
+
+Gates:
+
+- an unknown folder at a module root is refused;
+- `src/common/` stays pure, by generalising the macOS OS-API purity ledger;
+- each module declares its OS parity in `module.json`, with a written
+  reason for every gap;
+- every platform's unit tests replay the shared
+  `tests/common/unit/*.cases.json` tables;
+- the same entry points everywhere: `src/common/index` and `src/<os>/index`;
+- generated files live only in `_generated/`;
+- `npm run new:module` scaffolds the template.
+
+Mutation testing per module: a mutation config at the module root lists
+the code to mutate, and the score must be 100 %. Beyond JavaScript
+(Stryker), an in-house mutator covers Lua (macOS, Linux) and AutoHotkey
+(Windows) and reruns that OS's unit tests; it starts with `hotstrings`,
+`tapholds`, `updater` and `actions`.

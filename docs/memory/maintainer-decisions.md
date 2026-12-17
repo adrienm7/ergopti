@@ -10,7 +10,7 @@ named constraint changes; a change of mind comes from the maintainer.
 Decided by the maintainer on 2026-12-17; it replaces the `src/<product>`
 target and batches M4 to M7 of the restructure plan, and keeps what is done
 (manifest, mover, rename drill, M1 to M3). The root holds `apps/`
-(the app, named by its slug, with `src/{core,windows,macos,linux}/`; `lab`, which
+(the app, named by its slug, with `src/{common,windows,macos,linux}/`; `lab`, which
 assembles editor, keyviz, analyzer, optimizer and generator; `site`;
 `video`), `packages/`, `manifest/`, `tools/` and `docs/`; `src/`, `static/`
 and `video/` leave the root. `packages/` has four group folders: `layout/`
@@ -28,7 +28,7 @@ place new code in this tree; never recreate `src/<product>` folders.
 Decided by the maintainer on 2026-12-17, the final shape after two
 corrections that day (it replaces a `core/` plus platform folders shape and
 a separate `hotstrings-catalog` module). A module keeps its code under
-`src/{core,windows,macos,linux,web}/`, beside `tests/`, `package.json` and
+`src/{common,windows,macos,linux,web}/`, beside `tests/`, `package.json` and
 `README.md`. A feature with hand-edited data keeps it in a nested
 `catalog/` package inside the feature folder, with its own `package.json`
 and published separately: `packages/features/hotstrings/catalog/`
@@ -50,6 +50,34 @@ app; settings and views (Debug, Settings, Language, About, Pause) stay in
 the app. Action: add a French hotstring to
 `packages/features/hotstrings/catalog/languages/french/`; never nest
 hand-edited data under `src/`, never make a catalog import its engine.
+
+## One universal module template, mutation-tested at 100 % (2026-12-18)
+
+Decided by the maintainer on 2026-12-18: every package and app follows
+`<module>/{catalog/{common,languages/<lang>,platforms/<os>}/ with
+defaults.toml, schema/, locales/, src/{common,windows,macos,linux,web}/,
+tests/, module.json, package.json, CHANGELOG.md, README.md}`, using only
+the folders it needs and never inventing others. `src/common/` is pure (no
+OS call); each `src/<os>/` may hold its own `locales/`. Tests are flat:
+`tests/{common,windows,macos,linux,web}/{unit,integration,e2e}/`, with no
+`cases/` folder; `tests/common/` tests `src/common/`, and a table shared
+across the AutoHotkey, Lua and JavaScript implementations (input to
+expected) is a `*.cases.json` file in `tests/common/unit/`, read from there
+by each platform's unit tests.
+Apps follow it too: `apps/<app>/catalog/` holds the menus (today's
+`menu.toml`) and the defaults. Gates refuse an unknown root folder, check
+`src/common` purity (the macOS OS-API purity ledger, generalised), read the
+OS parity and the written reason for each gap from `module.json`, require
+the `*.cases.json` tables on every platform and the entry points `src/common/index`
+and `src/<os>/index`, and keep generated files in `_generated/`;
+`npm run new:module` scaffolds it. Each module has a mutation config at its
+root and needs a 100 % score, with an in-house mutator for Lua and
+AutoHotkey beside Stryker, starting with `hotstrings`, `tapholds`,
+`updater` and `actions`. One name only for what is shared, `common`
+(`src/common/`, `catalog/common/`, `tests/common/`,
+`apps/<app>/src/common/`), never `core` (correction the same day).
+Action: create a module only through the scaffold, add no root folder
+outside the template, and never name a shared folder `core`.
 
 ## A string lives beside the code that shows it (2026-12-17)
 
@@ -81,14 +109,14 @@ import a package by its name, never by a relative path into it.
 Decided by the maintainer on 2026-12-17: `packages/features/actions`
 (`@ergopti/actions`) is the catalogue of OS actions the app can trigger
 (brightness, volume, media, scrolling, window management, …). The
-catalogue sits in the nested `catalog/` package; `src/core/` holds the
+catalogue sits in the nested `catalog/` package; `src/common/` holds the
 shared action ids and schema, `src/windows/`, `src/macos/` and `src/linux/` the
 implementations. The goal is as many actions as possible, each OS exposing
 its native ones (every action of the macOS Shortcuts app, the equivalent
 Windows and Linux sources). Today's `_shared/shortcuts/data/actions/` moves
 there. Beyond OS actions, an action can send a key, a key combination, a
 text, run a workflow, emit a gesture, open an app, URL or file, run a script
-or command, or chain actions; one action model (`src/core/` schema and ids)
+or command, or chain actions; one action model (`src/common/` schema and ids)
 serves every binding: shortcuts, tap-holds, gestures, the magic key,
 hotstrings and menus. Action: add a new action to this catalogue, not to a
 driver, and bind through this model only.

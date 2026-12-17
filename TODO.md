@@ -606,7 +606,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
-      each module with its hand-edited files at the root and its code in `src/{core,<platform>}/`, published as
+      each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
       rename drill: `keyviz` (being built), `metrics` (an external consumer needs it), `corpus`, `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
@@ -625,7 +625,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        `packages/layout/keyviz/geometries/`, a system action → `packages/features/actions/catalog/`, a Windows-only
        string → `<module>/src/windows/locales/`.
   - [ ] 2. (first) The same shape in every module (final shape, maintainer, 2026-12-17): code in
-       `src/{core,windows,macos,linux,web}/`, then `tests/`, `package.json`, `README.md`; a feature's hand-edited data
+       `src/{common,windows,macos,linux,web}/`, then `tests/`, `package.json`, `README.md`; a feature's hand-edited data
        in a nested `catalog/` package published apart (`@ergopti/hotstrings-catalog`, `@ergopti/shortcuts-catalog`,
        `@ergopti/workflows-catalog`, `actions/catalog/`), with a gate that keeps the engine reading the catalog and
        never the reverse; `corpus` and `layouts` stay full data modules; other data in one named folder
@@ -649,14 +649,28 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       entry per package. Waits for the maintainer's npm organisation and PyPI projects (Maintainer's own tasks); the
       maintainer confirmed on 2026-12-17 that the accounts and the package release CI are important.
 - [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
-      data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in
-      the nested `catalog/` package, `src/core/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
+      data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
+      nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
       `src/linux/` for the implementations. Then add as many native actions per OS as possible (brightness, volume,
       media, scrolling, window management, …): every action of the macOS Shortcuts app and the equivalent Windows and
       Linux sources. Make it ultra rich beyond OS actions: send a key, a key combination or shortcut, a text, run a
       workflow, emit a gesture, open an app, URL or file, run a script or command, chain actions. One action model
-      (`src/core/` schema and ids) used by every binding: shortcuts, tap-holds, gestures, the magic key, hotstrings and
-      menus.
+      (`src/common/` schema and ids) used by every binding: shortcuts, tap-holds, gestures, the magic key, hotstrings
+      and menus.
+- [ ] **Universal module template** (maintainer, 2026-12-18; restructure plan section 9.9). Every package and app uses
+      `catalog/{common,languages/<lang>,platforms/<os>}/` and `defaults.toml`, `schema/`, `locales/`,
+      `src/{common,windows,macos,linux,web}/` (pure `common`, per-OS `locales/` allowed), `tests/`, `module.json`,
+      `package.json`, `CHANGELOG.md`, `README.md`, only the folders it needs; the shared folder is always `common`,
+      never `core`. Tests: `tests/{common,windows,macos,linux,web}/{unit,integration,e2e}/`, no `cases/` folder; shared
+      cross-implementation tables are `tests/common/unit/*.cases.json`, read by each platform's unit tests. `apps/<app>/catalog/` takes the menus
+      (today's `menu.toml`) and the defaults. Gates to add: unknown folder at a module root refused; `src/common` purity
+      (generalise the macOS OS-API purity ledger); OS parity declared in `module.json` with a written reason per gap;
+      the `*.cases.json` tables replayed by every platform; entry points `src/common/index` and `src/<os>/index`; generated
+      files only in `_generated/`. Add the `npm run new:module` scaffold.
+- [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
+      config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
+      (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
+      tests, starting with `hotstrings`, `tapholds`, `updater` and `actions`.
 - [ ] **README overhaul** (maintainer, 2026-12-17; restructure plan section 9.7). One English README per app and
       package; a short professional English root `README.md` that links each module and app README by audience, with
       badges (CI status, latest version and release link, npm and PyPI links, license). Move the long content of the
