@@ -75,7 +75,11 @@ const en = locales.get('en');
 // owns escapeHtml, exactly as the page loads them
 const Model = (() => {
 	const sandbox = { window: {} };
-	for (const rel of ['ui/dom_utils.js', 'ui/healthcheck/model.js']) {
+	for (const rel of [
+		'ui/dom_utils.js',
+		'ui/_generated/identifiers.js',
+		'ui/healthcheck/model.js'
+	]) {
 		const file = path.join(SHARED, rel);
 		vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 	}

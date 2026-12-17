@@ -114,6 +114,7 @@ const needed = [
 	'../host_bridge.js',
 	'../i18n.js',
 	'../redact.js',
+	'../_generated/identifiers.js',
 	'model.js',
 	'checks.js',
 	'script.js'
@@ -175,7 +176,11 @@ report(
 
 const Model = (() => {
 	const sandbox = { window: {} };
-	for (const rel of ['ui/dom_utils.js', 'ui/healthcheck/model.js']) {
+	for (const rel of [
+		'ui/dom_utils.js',
+		'ui/_generated/identifiers.js',
+		'ui/healthcheck/model.js'
+	]) {
 		const file = path.join(SHARED, rel);
 		vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 	}

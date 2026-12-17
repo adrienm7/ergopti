@@ -548,7 +548,7 @@ _TestHC_WebViewOnly() {
 	AssertEqual(".html", SubStr(Saved["name"], -5), "the report is an HTML file: " . Saved["name"])
 	AssertEqual(1, InStr(Saved["text"], "<!doctype html>"), "the file is a complete page")
 	AssertFalse(InStr(Saved["text"], "<script"), "the page runs no script")
-	AssertContains(Saved["text"], "# ErgoptiPlus diagnostics", "the page holds the approved report")
+	AssertContains(Saved["text"], "# Ergoptia diagnostics", "the page holds the approved report")
 	AssertContains(Saved["text"], _HCReport_EscapeHtml(t("webview.required")), "the page says how to get the window back")
 	Path := Saved["dir"] . "\" . Saved["name"]
 	AssertEqual(Path, Calls[2]["path"], "the browser opens the saved file")

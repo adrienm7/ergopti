@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const products = require('../../lib/products.cjs');
 
 exports.run = function run(root) {
 	const shared = path.join(root, 'static/ergopti_plus/_shared');
@@ -21,7 +22,7 @@ exports.run = function run(root) {
 	const sandbox = { Number, JSON };
 	sandbox.window = sandbox;
 	vm.createContext(sandbox);
-	for (const name of ['dom_utils.js', 'healthcheck/model.js'])
+	for (const name of ['dom_utils.js', '_generated/identifiers.js', 'healthcheck/model.js'])
 		vm.runInContext(fs.readFileSync(path.join(shared, 'ui', name), 'utf8'), sandbox, {
 			filename: name
 		});
@@ -36,6 +37,12 @@ exports.run = function run(root) {
 		);
 		for (const canary of vector.canaries)
 			assert.ok(!text.includes(canary), vector.name + ': ' + canary);
+		// The heading names the product from the products manifest, not a
+		// former name typed in the page (the 1.2 exports still carried one).
+		assert.ok(
+			text.startsWith('# ' + products.name('app', 'display') + ' diagnostics\n\n'),
+			vector.name + ': the report heading names ' + products.name('app', 'display')
+		);
 
 		assert.ok(
 			!text.includes('LOCALIZED-EXPORT-CANARY:'),

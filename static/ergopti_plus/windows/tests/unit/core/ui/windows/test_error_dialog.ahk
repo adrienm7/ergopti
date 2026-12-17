@@ -212,7 +212,7 @@ _TED_ActionsUseTheHostsReport() {
 	try {
 		Performed := []
 		Perform := (Action, Paths, Config, Unused, Snapshot) => (Performed.Push(Map("action", Action, "paths", Paths, "snapshot", Snapshot)), Map("ok", true))
-		Report := Map("text", "# ErgoptiPlus diagnostics`n", "fields", Map("title", "Mod: boom"))
+		Report := Map("text", "# Ergoptia diagnostics`n", "fields", Map("title", "Mod: boom"))
 		Snapshot := _TED_SharingSnapshot()
 		Config := HealthCheck_Config()
 		Shared := HealthCheck_ShareDocument(Snapshot, Config["schema"])

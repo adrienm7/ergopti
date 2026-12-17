@@ -331,7 +331,7 @@ async function checkPages() {
 			await wait(REFUSAL_DELAY_MS * 10);
 			const shown = page.elements.content.innerHTML;
 			const preview = page.elements['preview-text'].textContent;
-			if (!preview.startsWith('# ErgoptiPlus diagnostics\n\n'))
+			if (!preview.startsWith('# Ergoptia diagnostics\n\n'))
 				fail(`(diagnostics ${mode}) the complete English export preview is missing`);
 			if (!preview.includes(en['healthcheck.export.privacy_notice']))
 				fail(`(diagnostics ${mode}) the English export privacy notice is missing`);

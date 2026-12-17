@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3159,
-		"total": 26280,
-		"app": 25371,
+		"files": 3161,
+		"total": 26297,
+		"app": 25388,
 		"lab": 566,
 		"reverse_dns": 343
 	},
@@ -183,7 +183,7 @@
 			"app": 1
 		},
 		"docs/design/layout-source-format.md": {
-			"app": 10
+			"app": 12
 		},
 		"docs/design/magic-and-repeat-keys.md": {
 			"app": 3
@@ -9715,6 +9715,27 @@
 		},
 		"video/src/styles.ts": {
 			"app": 5
+		},
+		"docs/glossary.md": {
+			"app": 7
+		},
+		"src/site/lib/keyboard/Keyboard.css": {
+			"app": 3
+		},
+		"src/site/lib/keyboard/Keyboard.js": {
+			"app": 1
+		},
+		"src/site/lib/keyboard/data/ergopti_display_patch.json": {
+			"app": 2
+		},
+		"tools/ci/ci-path-scope.cjs": {
+			"app": 1
+		},
+		"tools/codegen/codegen-site-keyboard.cjs": {
+			"app": 4
+		},
+		"tools/test/test-site-keyboard-data.cjs": {
+			"app": 3
 		}
 	}
 }

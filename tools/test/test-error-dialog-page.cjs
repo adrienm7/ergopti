@@ -137,7 +137,7 @@ function label(key, ...args) {
 }
 
 const REPORT =
-	'# ErgoptiPlus diagnostics\n\n| Field | Value |\n```text\nerror:\n  module: keystats\n```\n';
+	'# Ergoptia diagnostics\n\n| Field | Value |\n```text\nerror:\n  module: keystats\n```\n';
 const ERROR = {
 	type: 'init',
 	kind: 'error',

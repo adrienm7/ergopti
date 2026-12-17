@@ -25,6 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const products = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'static', 'ergopti_plus');
@@ -166,6 +167,14 @@ for (const group of GROUPS) {
 }
 for (const key of Object.keys(source))
 	if (key !== '_comment' && !GROUPS.includes(key)) fail(`unknown group "${key}".`);
+// The product name the user reads is declared once, in the products manifest:
+// every report heading and notification title reads it from here.
+if (source.app.display_name !== products.name('app', 'display'))
+	fail(
+		`app.display_name ${JSON.stringify(source.app.display_name)} differs from ` +
+			`${products.MANIFEST_REL} products.app.current.display ` +
+			`${JSON.stringify(products.name('app', 'display'))}.`
+	);
 
 /** Renders one group as a Lua table. */
 function emitGroup(group) {
