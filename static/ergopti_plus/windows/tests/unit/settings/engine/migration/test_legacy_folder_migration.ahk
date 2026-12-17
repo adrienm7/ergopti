@@ -459,7 +459,13 @@ _LFM_UnrewritableShortcutKeepsItsClone() {
 		Shown := []
 		AssertTrue(LegacyFolderMigrationWarnClones(Report, (Body) => Shown.Push(Body)))
 		AssertEqual(1, Shown.Length, "one localized warning")
-		Assert(InStr(Shown[1], Clone["shortcut"]) && !InStr(Shown[1], "apps.cloner.migration_shortcut_kept"),
+		; The migration lists the Start Menu folder, which yields long paths, while
+		; a CI temp folder may be an 8.3 short path: compare the long form.
+		LongShortcut := ""
+		loop files Clone["shortcut"], "F"
+			LongShortcut := A_LoopFileFullPath
+		Assert(LongShortcut != "" && InStr(Shown[1], LongShortcut)
+			&& !InStr(Shown[1], "apps.cloner.migration_shortcut_kept"),
 			"it names the shortcut, translated: " . Shown[1])
 		AssertFalse(LegacyFolderMigrationWarnClones(Map("warnings", [])), "no warning without a kept clone")
 	}
