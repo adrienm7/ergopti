@@ -424,6 +424,22 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
+  of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
+  rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll
+  (655.5 ms) » at 18:59:48, was the selection poll creating the UIA worker process 30 s after it missed its ready
+  deadline; the spawn now waits for free memory and paused input (`UIASW_StartWhenQuiet`, timed as `UIA.WorkerSpawn`)
+  and failed starts back off up to 10 min. The « keystats dashboard » child of 1.1 GB was the idle sidecar warm-up (42
+  starts from 18:00 to 21:00, no window open): it no longer starts at 85 % of memory, and its worker no longer rewrites
+  the 1.1 GB reader image each time (copy of the store: 1234 → 734 MB peak working set, 160 → 95 s). The stall line now
+  names the network, sensor and ingest timers, says when the slowest segment covers less than half of the hold, and
+  counts the window events dispatched over the gap. Left: (a) stalls came 15 s apart (71 of 179 gaps, 7 expected by
+  chance), the Wi-Fi poll's cadence: read the next report's `KL.NetWifi` culprit before changing that poll
+  (`WlanOpenHandle` is an RPC on the hook's thread); (b) the warm-up worker still maps the whole reader image (734 MB of
+  working set, 1.7 GB of commit on a 1.13 GB image): the historical half of the projection could read the read-only
+  image through its bounded page cache (199 MB when no new ledger byte exists) whenever the refresh touched today only.
+  The exported diagnostics report of that day still opened with the former product name: the heading now comes from
+  the products manifest on the three OS.
 - **Typing latency and leaked native keys (tester's field report, 2026-12-09, v1.1.3 AZERTY with the Ergopti
   emulation).** « :p » for p, often right after a window switch: the native key passed while AutoHotkey still sent
   the remapped one, the signature of a keyboard hook held past Windows' LowLevelHooksTimeout. Fixed: since v1.0.10
