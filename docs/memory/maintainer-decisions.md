@@ -151,6 +151,36 @@ pass with no other edit. Markdown and the shipped helpers kept the real name
 their product-name baseline raised once in that change. Action: a file that
 must spell the name joins `literal_holders`; every other file derives it.
 
+## App Cloner profiles and shortcuts move with the folders (2026-12-17)
+
+Decided by the maintainer on 2026-12-17, replacing the agent's choice of
+2026-12-16 to leave the clone profiles in the old data folder: the folder
+migration of Windows and Linux also moves every App Cloner profile into the
+current application folder and rewrites each clone's shortcut (the Windows
+`.lnk`, the Linux `.desktop` entry and its launcher) to the moved profile, so
+no old folder is left. A shortcut that cannot be rewritten keeps its clone's
+profile where it is and shows a localized warning; it does not stop the start.
+
+## The storage registry key takes the application's name (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: the Windows storage key
+`HKCU\Software\<application folder>\Storage` is named from the products
+manifest like the folders. At start, each former key is copied once into the
+current one (a value already there is kept), verified, then deleted; a copy
+that fails stops the start like a refused folder move.
+
+## Rename migrations are permanent infrastructure (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: the folder, App Cloner and registry
+migrations are kept for good, so a later rename reuses them. They are driven
+only by `products.json` `current` and `former` (any number of former names,
+newest first) and spell no application name; they have no removal date (only
+the published old asset names have a removal window, D8). The product rename
+drill renames to a dummy name, so `former` gains the current name and the
+migration tests move its folders to the dummy one. Action: never add a
+hard-coded old name or a « remove after » plan to a migration; add the new
+location to the generated tables instead.
+
 ## Degraded but working hotstrings draw no status dot (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, replacing for this case the red dot

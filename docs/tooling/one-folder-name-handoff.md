@@ -4,6 +4,12 @@
 
 ## Since 2026-12-16: the application's name, from `app.former`
 
+These migrations are permanent infrastructure (maintainer decision,
+2026-12-17): they are driven only by `products.json` `current` and `former`,
+spell no application name and have no removal date. A later rename adds the
+replaced names to `former` and the same code moves their folders, App Cloner
+profiles and shortcuts, and the Windows storage registry key.
+
 Every app-owned folder now takes the application's name (`Ergoptia` on macOS
 and Windows, `ergoptia` under every XDG base), resolved from
 `manifest/products.json`; the sections below describe the earlier single name
@@ -119,8 +125,8 @@ Drivers:
   `Ergopti-ollama` sibling into `%LOCALAPPDATA%\Ergopti\ollama` (the second one
   to the backup when the first already moved).
 
-The migration was meant for the maintainer's machines only and to be deleted
-once they are moved, but the stable Linux v1.0.9 still writes the
+The migration was first meant for the maintainer's machines only and to be
+deleted once they were moved (superseded on 2026-12-17: it is permanent), but the stable Linux v1.0.9 still writes the
 `ergopti_plus` folders under each XDG base (a field log of 2026-11-25 showed
 `~/.local/state/ergopti_plus/logs` beside `~/.local/state/ergopti/logs`). It
 stays until no supported stable release writes the old folders; a user who

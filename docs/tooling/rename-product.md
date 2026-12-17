@@ -33,6 +33,10 @@ It commits nothing.
 
 ## Literal holders, folders and the drill
 
+The folder, App Cloner and registry migrations are permanent (maintainer
+decision, 2026-12-17): they read every `former` name, newest first, and are
+never removed, so this command is the whole rename on the user side.
+
 A few files must spell the application's name: Markdown read by users, helpers
 shipped without the generated files, shared corpora and the Windows `#Include`
 resolved at load time. `manifest/products.json` lists them as
