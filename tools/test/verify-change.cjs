@@ -1625,8 +1625,11 @@ function startLuaFiles(gate, files) {
 	});
 	fs.closeSync(out);
 	const result = new Promise((resolve) => {
-		child.on('error', (error) => resolve({ error, finishedAt: Date.now() }));
-		child.on('close', (status, signal) => resolve({ status, signal, finishedAt: Date.now() }));
+		// The close event waits for the foreground gates, which block the event
+		// loop; the log's last write is when the suite actually finished.
+		const finishedAt = () => fs.statSync(log).mtimeMs;
+		child.on('error', (error) => resolve({ error, finishedAt: finishedAt() }));
+		child.on('close', (status, signal) => resolve({ status, signal, finishedAt: finishedAt() }));
 	}).finally(() => fs.rmSync(listFile, { force: true }));
 	return { result, log, child };
 }
