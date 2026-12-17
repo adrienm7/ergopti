@@ -460,8 +460,9 @@ stays, and the folders it created move again with the same mover.
 
 ```
 apps/
-  <app>/                the app, named by its slug: core/, windows/,
-                        macos/, linux/ (today its current root)
+  <app>/                the app, named by its slug:
+                        src/{core,windows,macos,linux}/ (today its
+                        current root)
   lab/                  the Lab: assembles editor, keyviz, analyzer,
                         optimizer and generator
   site/                 ergopti.fr (today src/site)
@@ -483,11 +484,15 @@ packages/
                         (today static/benchmarks)
     optimizer/
   features/
-    hotstrings/  shortcuts/  workflows/  tapholds/  gestures/
-    actions/            catalogue of the OS actions the app triggers
-                        (brightness, volume, media, scrolling, windows):
-                        core/ ids and schema, one native implementation
-                        per OS (today _shared/shortcuts/data/actions)
+    hotstrings/         engine in src/, hand-edited lists in catalog/
+                        (@ergopti/hotstrings-catalog)
+    shortcuts/          catalog/ is @ergopti/shortcuts-catalog
+    workflows/          catalog/ is @ergopti/workflows-catalog
+    tapholds/  gestures/
+    actions/            the OS actions the app triggers (brightness,
+                        volume, media, scrolling, windows): catalog/,
+                        code in src/<os>/ (today
+                        _shared/shortcuts/data/actions)
   services/
     metrics/
     ai/                 local Ollama and MLX models: catalogue, install on
@@ -505,10 +510,41 @@ under a flat name, `@ergopti/<name>` (`@ergopti/keyviz`,
 
 ### 9.2 Inside a module
 
-Every app and package has `core/` (everything shared by all its platforms:
-rules, data, locales), one folder per platform it actually has (`windows/`,
-`macos/`, `linux/`, `web/`), a `package.json` and a `README`. Python parts
-may offer pip extras.
+Hand-edited data never sits loose beside `locales/` and `src/`; the code
+goes under `src/`, with `src/core/` for what all platforms share and one
+`src/<platform>/` per platform the module has (`windows`, `macos`, `linux`,
+`web`). Each module also has `locales/`, `tests/`, a `package.json` and a
+`README.md`. Python parts may offer pip extras. Example:
+
+```
+packages/features/hotstrings/            @ergopti/hotstrings (the engine)
+  catalog/              @ergopti/hotstrings-catalog, its own package.json
+    languages/{common,french,english,…}/ common: valid in every language
+                                         (symbols, arrows, emojis)
+    categories.json     categories and their defaults
+    locales/            category names and descriptions shown in menus
+    README.md
+  src/{core,windows,macos,linux,web}/
+  tests/                engine tests, and the catalog's format,
+                        duplicate and conflict tests
+  package.json  README.md
+```
+
+A feature with hand-edited data keeps it in a nested `catalog/` package
+inside the feature folder, published separately: the French hotstrings
+are in `packages/features/hotstrings/catalog/languages/french/`, with no
+`core/data/catalogue` nesting. The same shape gives `shortcuts/catalog/`
+(`@ergopti/shortcuts-catalog`), `workflows/catalog/`
+(`@ergopti/workflows-catalog`) and `actions/catalog/` (its engine needs
+per-OS code). A catalog is usable without its engine (exports to espanso
+or AutoHotkey later). The engine reads its catalog, never the reverse, and
+a gate enforces that direction. `corpus` and `layouts` stay full modules
+because several modules share their data: `corpus/languages/{french,
+english,…}/`, and `packages/layout/layouts/` holds the layout folders
+directly (`ergopti/` and its variants). Other hand-edited data gets one
+explicitly named folder (`keyviz/geometries/`). Final shape validated by
+the maintainer on 2026-12-17; it replaces an earlier `core/` plus platform
+folders shape and a separate `hotstrings-catalog` module.
 
 A feature becomes a package when it has its own engine that is reusable
 outside the app. Settings and views (Debug, Settings, Language, About,
@@ -516,8 +552,9 @@ Pause) stay in the app.
 
 ### 9.3 Locales
 
-A string lives in the folder of the code that shows it: shared strings in
-`core/locales`, platform-only strings in `<platform>/locales`, and a large
+A string lives in the folder of the code that shows it: shared UI strings
+in `locales/` at the module root, platform-only strings in
+`src/<platform>/locales/`, and a large
 module splits its locales by feature. The apps merge the small files at
 runtime. The global gates keep key parity across the 21 locales, refuse
 typed product names, check French punctuation, and a new gate refuses the
@@ -548,7 +585,7 @@ Windows and Linux sources.
 
 Beyond OS actions, an action can send a key, a key combination or shortcut,
 a text, run a workflow, emit a gesture, open an app, a URL or a file, run a
-script or command, or chain other actions. One action model (the `core/`
+script or command, or chain other actions. One action model (the `src/core/`
 schema and ids) serves every binding: shortcuts, tap-holds, gestures, the
 magic key, hotstrings and menus.
 

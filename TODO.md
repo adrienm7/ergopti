@@ -606,7 +606,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
-      each module with `core/`, one folder per platform it has, `package.json` and `README`, published as
+      each module with its hand-edited files at the root and its code in `src/{core,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
       rename drill: `keyviz` (being built), `metrics` (an external consumer needs it), `corpus`, `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
@@ -616,19 +616,47 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
       `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`.
+- [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
+      minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
+      2, 3 and 7.
+  - [ ] 1. (first) `docs/WHERE.md`, a task-to-path map generated from `manifest/paths.json` and linked from the root
+       README; a test checks that every path it names exists. Examples: add a French hotstring →
+       `packages/features/hotstrings/catalog/languages/french/`, a keyboard geometry →
+       `packages/layout/keyviz/geometries/`, a system action → `packages/features/actions/catalog/`, a Windows-only
+       string → `<module>/src/windows/locales/`.
+  - [ ] 2. (first) The same shape in every module (final shape, maintainer, 2026-12-17): code in
+       `src/{core,windows,macos,linux,web}/`, then `tests/`, `package.json`, `README.md`; a feature's hand-edited data
+       in a nested `catalog/` package published apart (`@ergopti/hotstrings-catalog`, `@ergopti/shortcuts-catalog`,
+       `@ergopti/workflows-catalog`, `actions/catalog/`), with a gate that keeps the engine reading the catalog and
+       never the reverse; `corpus` and `layouts` stay full data modules; other data in one named folder
+       (`keyviz/geometries/`).
+  - [ ] 3. (first) One README template for every module (purpose, public API, where its data lives, how to test,
+       « how to add… » recipes), with a gate that checks the sections.
+  - [ ] 4. Scaffolding commands `npm run new:hotstring`, `new:action`, `new:geometry` and `new:locale-key` that create
+       the files, their tests and empty translations in the right place.
+  - [ ] 5. Tests colocated in each module's `tests/`.
+  - [ ] 6. A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
+       the README index and the publish CI.
+  - [ ] 7. (first) `docs/GLOSSARY.md`: the product names (from the manifest), tap-hold, magic key, repeat key,
+       hotstring, workflow, roll, SFB, …
+  - [ ] 8. `npm run i18n:missing`, then later a web translation platform (Weblate, for instance) so translators never
+       touch code.
+  - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
+       stall.
 - [ ] **Publish the packages to npm and PyPI from CI** (maintainer, 2026-12-17; restructure plan section 9.5).
       Prepare automatic publishing of each `packages/**` module to npm under `@ergopti` and, for its Python parts, to
       PyPI, with trusted publishing (OIDC, no stored token), per-package versions and changelogs, and a stable public
       entry per package. Waits for the maintainer's npm organisation and PyPI projects (Maintainer's own tasks); the
       maintainer confirmed on 2026-12-17 that the accounts and the package release CI are important.
-- [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's
-      actions data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): `core/`
-      for the shared action ids and schema, `windows/`, `macos/`, `linux/` for the implementations. Then add as many
-      native actions per OS as possible (brightness, volume, media, scrolling, window management, …): every action of
-      the macOS Shortcuts app and the equivalent Windows and Linux sources.
-      Make it ultra rich beyond OS actions: send a key, a key combination or shortcut, a text, run a workflow, emit a
-      gesture, open an app, URL or file, run a script or command, chain actions. One action model (`core/` schema and
-      ids) used by every binding: shortcuts, tap-holds, gestures, the magic key, hotstrings and menus.
+- [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
+      data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in
+      the nested `catalog/` package, `src/core/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
+      `src/linux/` for the implementations. Then add as many native actions per OS as possible (brightness, volume,
+      media, scrolling, window management, …): every action of the macOS Shortcuts app and the equivalent Windows and
+      Linux sources. Make it ultra rich beyond OS actions: send a key, a key combination or shortcut, a text, run a
+      workflow, emit a gesture, open an app, URL or file, run a script or command, chain actions. One action model
+      (`src/core/` schema and ids) used by every binding: shortcuts, tap-holds, gestures, the magic key, hotstrings and
+      menus.
 - [ ] **README overhaul** (maintainer, 2026-12-17; restructure plan section 9.7). One English README per app and
       package; a short professional English root `README.md` that links each module and app README by audience, with
       badges (CI status, latest version and release link, npm and PyPI links, license). Move the long content of the

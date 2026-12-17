@@ -10,7 +10,7 @@ named constraint changes; a change of mind comes from the maintainer.
 Decided by the maintainer on 2026-12-17; it replaces the `src/<product>`
 target and batches M4 to M7 of the restructure plan, and keeps what is done
 (manifest, mover, rename drill, M1 to M3). The root holds `apps/`
-(the app, named by its slug, with `core/`, `windows/`, `macos/`, `linux/`; `lab`, which
+(the app, named by its slug, with `src/{core,windows,macos,linux}/`; `lab`, which
 assembles editor, keyviz, analyzer, optimizer and generator; `site`;
 `video`), `packages/`, `manifest/`, `tools/` and `docs/`; `src/`, `static/`
 and `video/` leave the root. `packages/` has four group folders: `layout/`
@@ -23,20 +23,39 @@ hotstrings, magic and repeat keys; `layouts`; `generator`; `editor`;
 [restructure plan section 9](../plans/restructure-by-product.md). Action:
 place new code in this tree; never recreate `src/<product>` folders.
 
-## Every module has core/ and one folder per platform (2026-12-17)
+## Feature data lives in a nested catalog package (2026-12-17)
 
-Decided by the maintainer on 2026-12-17: every app and package holds
-`core/` (everything all its platforms share: rules, data, locales), one
-folder per platform it has (`windows/`, `macos/`, `linux/`, `web/`), a
-`package.json` and a `README`. A feature becomes a package only when it has
-its own engine reusable outside the app; settings and views (Debug,
-Settings, Language, About, Pause) stay in the app. Action: do not turn a
-view into a package.
+Decided by the maintainer on 2026-12-17, the final shape after two
+corrections that day (it replaces a `core/` plus platform folders shape and
+a separate `hotstrings-catalog` module). A module keeps its code under
+`src/{core,windows,macos,linux,web}/`, beside `tests/`, `package.json` and
+`README.md`. A feature with hand-edited data keeps it in a nested
+`catalog/` package inside the feature folder, with its own `package.json`
+and published separately: `packages/features/hotstrings/catalog/`
+(`@ergopti/hotstrings-catalog`: `languages/{common,french,english}/`, where
+`common` holds what is valid in every language such as symbols, arrows and
+emojis; `categories.json` with categories and defaults; `locales/` with the
+category names and descriptions shown in menus; `README.md`), while
+`src/` is `@ergopti/hotstrings`, the engine. The same holds for
+`shortcuts/catalog/` (`@ergopti/shortcuts-catalog`), `workflows/catalog/`
+(`@ergopti/workflows-catalog`) and `actions/catalog/`. A catalog is usable
+without its engine (exports to espanso or AutoHotkey later); the engine
+reads its catalog, never the reverse, and a gate enforces it. `corpus` and
+`layouts` stay full modules because several modules share their data
+(`corpus/languages/{french,english}/`; `packages/layout/layouts/` holds the
+layout folders directly: `ergopti/` and its variants). Other hand-edited
+data gets one explicitly named folder (`keyviz/geometries/`). A feature
+becomes a package only when it has its own engine reusable outside the
+app; settings and views (Debug, Settings, Language, About, Pause) stay in
+the app. Action: add a French hotstring to
+`packages/features/hotstrings/catalog/languages/french/`; never nest
+hand-edited data under `src/`, never make a catalog import its engine.
 
 ## A string lives beside the code that shows it (2026-12-17)
 
-Decided by the maintainer on 2026-12-17: shared strings go to
-`core/locales`, platform-only strings to `<platform>/locales`, and a large
+Decided by the maintainer on 2026-12-17: shared UI strings go to
+`locales/` at the module root, platform-only strings to
+`src/<platform>/locales/`, and a large
 module splits its locales by feature; apps merge the small files at
 runtime. The global gates keep key parity across the 21 locales, no typed
 product names and French punctuation, and a new gate refuses one string in
@@ -61,14 +80,15 @@ import a package by its name, never by a relative path into it.
 
 Decided by the maintainer on 2026-12-17: `packages/features/actions`
 (`@ergopti/actions`) is the catalogue of OS actions the app can trigger
-(brightness, volume, media, scrolling, window management, …). `core/` holds
-the shared action ids and schema; `windows/`, `macos/` and `linux/` hold the
+(brightness, volume, media, scrolling, window management, …). The
+catalogue sits in the nested `catalog/` package; `src/core/` holds the
+shared action ids and schema, `src/windows/`, `src/macos/` and `src/linux/` the
 implementations. The goal is as many actions as possible, each OS exposing
 its native ones (every action of the macOS Shortcuts app, the equivalent
 Windows and Linux sources). Today's `_shared/shortcuts/data/actions/` moves
 there. Beyond OS actions, an action can send a key, a key combination, a
 text, run a workflow, emit a gesture, open an app, URL or file, run a script
-or command, or chain actions; one action model (`core/` schema and ids)
+or command, or chain actions; one action model (`src/core/` schema and ids)
 serves every binding: shortcuts, tap-holds, gestures, the magic key,
 hotstrings and menus. Action: add a new action to this catalogue, not to a
 driver, and bind through this model only.
