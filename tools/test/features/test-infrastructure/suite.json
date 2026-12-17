@@ -630,7 +630,7 @@
 			"name": "the pre-push hook lets a push through only on a verify-change pass and aborts it when interrupted",
 			"cmd": "node",
 			"args": ["tools/test/test-pre-push-hook.cjs"],
-			"repro": "node tools/test/test-pre-push-hook.cjs"
+			"repro": "npm run test:pre-push-hook"
 		}
 	]
 }

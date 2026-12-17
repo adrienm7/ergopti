@@ -356,6 +356,16 @@ function isSharedLuaSource(f) {
 }
 
 /**
+ * Shared Lua the drivers execute at run time, as opposed to the shared test
+ * harness under _shared/tests/, which no end-to-end run loads.
+ * @param {string} f Repo-relative path.
+ * @returns {boolean} Whether an end-to-end run exercises it.
+ */
+function isSharedLuaRuntime(f) {
+	return isSharedLuaSource(f) && !f.startsWith(repoExpand('{ergoptia}/_shared/tests/'));
+}
+
+/**
  * Performance audit prose is historical evidence, not a runtime contract.
  * Driver docs, audit manifests, skills and routed memory stay on their existing gates.
  * @param {string} f Repo-relative path.
@@ -498,7 +508,7 @@ const RULES = [
 		// itself does not need a behaviour re-run.
 		why: 'driver behaviour changed, and the e2e runner exercises the expansion pipeline end to end',
 		match: (f) =>
-			isSharedLuaSource(f) ||
+			isSharedLuaRuntime(f) ||
 			(f.startsWith(repoExpand('{ergoptia}/macos/')) &&
 				f.endsWith('.lua') &&
 				!f.includes('/tests/'))
@@ -523,7 +533,7 @@ const RULES = [
 		// what surfaced it.
 		why: 'driver behaviour changed, and the e2e runner exercises the expansion pipeline end to end',
 		match: (f) =>
-			isSharedLuaSource(f) ||
+			isSharedLuaRuntime(f) ||
 			(f.startsWith(repoExpand('{ergoptia}/linux/')) &&
 				f.endsWith('.lua') &&
 				!f.includes('/tests/'))
@@ -1061,21 +1071,31 @@ function changedFeatures(files, changedText) {
 	return [...found].sort();
 }
 
+// The trees whose files the scoped selection reasons about: the application
+// (driver tests and feature sources) and the tooling whose names JS checks spell.
+const SCOPE_TREES = [Features.APP_ROOT, 'tools', '.github'];
+// Folders no selection reads.
+const SCOPE_SKIPPED = new Set(['node_modules', '.git', '__pycache__']);
 let trackedCache = null;
 /**
- * Lists the tracked files once per process.
- * @returns {string[]} Repo-relative POSIX paths.
+ * Lists the files of SCOPE_TREES once per process, from the filesystem rather
+ * than git: the planner also runs in fixture copies of the tools that are no
+ * repository, where a missing tree simply contributes nothing.
+ * @returns {string[]} Repo-relative POSIX paths, sorted.
  */
 function trackedFiles() {
-	if (trackedCache === null)
-		trackedCache = execFileSync('git', ['ls-files', '-z'], {
-			cwd: REPO_ROOT,
-			encoding: 'utf8',
-			maxBuffer: 1 << 28,
-			stdio: ['ignore', 'pipe', 'pipe']
-		})
-			.split('\0')
-			.filter(Boolean);
+	if (trackedCache !== null) return trackedCache;
+	const files = [];
+	const walk = (relative) => {
+		for (const entry of fs.readdirSync(path.join(REPO_ROOT, relative), { withFileTypes: true })) {
+			if (SCOPE_SKIPPED.has(entry.name)) continue;
+			const child = `${relative}/${entry.name}`;
+			if (entry.isDirectory()) walk(child);
+			else if (entry.isFile()) files.push(child);
+		}
+	};
+	for (const tree of SCOPE_TREES) if (fs.existsSync(path.join(REPO_ROOT, tree))) walk(tree);
+	trackedCache = files.sort();
 	return trackedCache;
 }
 
@@ -1370,6 +1390,8 @@ function scopeGates(selected, files, changedText, inventory) {
 		info.files = [...tests.get(driver)].sort();
 		info.unscoped = unscoped.get(driver);
 	}
+	// The whole-tree format check stays in CI; the change's own files are checked.
+	if (selected.has('format')) selected.get('format').changedOnly = true;
 	const js = selected.get('js');
 	if (js) {
 		const ids = new Set([
@@ -1452,6 +1474,12 @@ function runNpm(script, extra = []) {
 // which is indistinguishable from "the gate passed".
 // Explicit full audits use this same inventory and order: generated writers
 // in the JS gate finish before any Lua driver readers execute.
+// On a Windows host the Lua end-to-end runners go through WSL, which reads the
+// checkout over the Windows file bridge: on 2026-12-17 the macOS one took 52 min
+// and the Linux one 10 min with 25 daemon scenarios missing their SCREEN line.
+// CI runs both on their own OS.
+const WSL_E2E_DEFERRAL =
+	'the Lua end-to-end runner needs its own OS (through WSL it took 10 to 52 min and lost daemon screen lines); CI runs it';
 const GATE_COMMANDS = {
 	format: { npm: 'format:check' },
 	'ahk-encoding': { npm: 'test:ahk-encoding' },
@@ -1463,9 +1491,9 @@ const GATE_COMMANDS = {
 	'swift-launcher': { npm: 'test:macos-swift-launcher' },
 	'xkb-python': { npm: 'test:xkb' },
 	hs: { npm: 'test:hs' },
-	'hs-e2e': { npm: 'test:hs:e2e' },
+	'hs-e2e': { npm: 'test:hs:e2e', windowsDeferral: WSL_E2E_DEFERRAL },
 	linux: { npm: 'test:linux' },
-	'linux-e2e': { npm: 'test:linux:e2e' },
+	'linux-e2e': { npm: 'test:linux:e2e', windowsDeferral: WSL_E2E_DEFERRAL },
 	'linux-xkb-source': { npm: 'test:linux:xkb-source' },
 	'linux-http-stream': { npm: 'test:linux:http-stream' },
 	'linux-network-runtime': { npm: 'test:linux:network-runtime' },
@@ -1522,9 +1550,6 @@ function writeTestList(gate, files, base) {
 	return listFile;
 }
 
-// The macOS Lua entry points a Windows host runs through WSL.
-const WSL_MACOS_ENTRIES = { hs: 'tests/run.lua', 'hs-e2e': 'tests/e2e/run_e2e.lua' };
-
 /**
  * Checks that WSL answers with a Lua runtime.
  * @param {string} runtime Interpreter name inside WSL.
@@ -1538,29 +1563,6 @@ function wslUnavailable(runtime) {
 	});
 	if (!probe.error && probe.status === 0) return null;
 	return `WSL with ${runtime} is unavailable (${probe.error ? probe.error.message : (probe.stderr || `exit ${probe.status}`).trim()})`;
-}
-
-/**
- * Runs a complete macOS Lua entry point through WSL on a Windows host.
- * @param {string} gate hs or hs-e2e.
- * @returns {object} spawnSync-like result.
- */
-function runWslMacos(gate) {
-	const reason = wslUnavailable(WSL_LUA.hs);
-	if (reason) return { skipped: `${reason}; ${gate} runs in CI only` };
-	return spawnSync(
-		'wsl.exe',
-		[
-			'--cd',
-			path.join(REPO_ROOT, Features.APP_ROOT, 'macos'),
-			'--exec',
-			'env',
-			`PATH=${WSL_LINUX_PATH}`,
-			WSL_LUA.hs,
-			WSL_MACOS_ENTRIES[gate]
-		],
-		{ stdio: 'inherit', windowsHide: true }
-	);
 }
 
 /**
@@ -1619,8 +1621,8 @@ function startLuaFiles(gate, files) {
 	});
 	fs.closeSync(out);
 	const result = new Promise((resolve) => {
-		child.on('error', (error) => resolve({ error }));
-		child.on('close', (status, signal) => resolve({ status, signal }));
+		child.on('error', (error) => resolve({ error, finishedAt: Date.now() }));
+		child.on('close', (status, signal) => resolve({ status, signal, finishedAt: Date.now() }));
 	}).finally(() => fs.rmSync(listFile, { force: true }));
 	return { result, log, child };
 }
@@ -1633,6 +1635,8 @@ function runGate(gate, info = {}) {
 			error: new Error(`gate "${gate}" has no command in GATE_COMMANDS`)
 		};
 	}
+	if (spec.windowsDeferral && process.platform === 'win32')
+		return { skipped: spec.windowsDeferral };
 	if (spec.platform && spec.platform !== process.platform)
 		return {
 			skipped: `${gate} requires ${spec.platform}; mandatory native CI remains unexecuted here`
@@ -1652,8 +1656,7 @@ function runGate(gate, info = {}) {
 			};
 		return runNpm(spec.npm, [`--checks=${info.checks.join(',')}`, `--jobs=${JS_JOBS}`]);
 	}
-	// macOS Lua needs luv and POSIX, which only WSL offers on a Windows host.
-	if (process.platform === 'win32' && WSL_MACOS_ENTRIES[gate]) return runWslMacos(gate);
+	if (gate === 'format' && info.changedOnly) return runNpm('format:check:changed');
 	if (spec.checks) {
 		if (!Array.isArray(info.checks) || info.checks.length === 0)
 			return { error: new Error(`gate "${gate}" was selected without its checks`) };
@@ -1777,7 +1780,7 @@ function classifyGateResult(gate, result, selectedByChange) {
 // ==================================================
 // ==================================================
 
-async function main() {
+function main() {
 	const args = process.argv.slice(2);
 	const planOnly = args.includes('--plan');
 	// A plan executes nothing, so only a run must match the CI toolchain.
@@ -1839,7 +1842,9 @@ async function main() {
 	// The literal ratchets count the changed files only; a full audit counts all.
 	const scopeFile = all ? null : writeChangeScope(files);
 	try {
-		return await runGates(gates, changeGates, diagnose);
+		// Every gate that reads the scope file runs before runGates returns; only
+		// the background Lua suites, which do not read it, may still be running.
+		return runGates(gates, changeGates, diagnose);
 	} finally {
 		if (scopeFile) {
 			fs.rmSync(scopeFile, { force: true });
@@ -1891,12 +1896,19 @@ function printBackgroundLog(gate, log, res) {
 	fs.rmSync(log, { force: true });
 }
 
-async function runGates(gates, changeGates, diagnose) {
+/**
+ * Runs the selected gates and reports their verdict. The scoped Lua suites start
+ * first and run beside the other gates; their verdicts are read last. With no
+ * background suite the run stays synchronous.
+ * @param {Map<string, object>} gates Gates to run.
+ * @param {Map<string, object>} changeGates Gates the change itself selected.
+ * @param {boolean} diagnose Whether to classify full-audit reds.
+ * @returns {number|Promise<number>} Process exit status.
+ */
+function runGates(gates, changeGates, diagnose) {
 	let failed = 0;
 	let diagnosticBlockers = 0;
 	const classifications = [];
-	// The scoped Lua suites start first and run beside the other gates; their
-	// verdicts are read last, in the same order.
 	const runStarted = Date.now();
 	const background = new Map();
 	for (const gate of BACKGROUND_GATES) {
@@ -1913,31 +1925,19 @@ async function runGates(gates, changeGates, diagnose) {
 			if (run.child && run.child.exitCode === null) run.child.kill();
 	};
 	// Ctrl+C or a kill while a background suite runs ends every suite and fails.
-	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
-		process.once(signal, () => {
-			stopBackground();
-			console.error(
-				`\nverify-change: ${signal} received; no further gate runs and the change is not verified.`
-			);
-			process.exit(INTERRUPTED_EXIT);
-		});
-	const ordered = [
-		...[...gates].filter(([gate]) => !background.has(gate)),
-		...[...gates].filter(([gate]) => background.has(gate))
-	];
-	for (const [gate, info] of ordered) {
-		console.log(`\n=== ${gate} ===`);
-		const started = background.has(gate) ? runStarted : Date.now();
-		if (info.files) console.log(`  ${info.files.length} test file(s) of this change`);
-		if (gate === 'js' && info.checks)
-			console.log(`  ${info.checks.length} JS check(s) of this change`);
-		let res;
-		if (background.has(gate)) {
-			const run = background.get(gate);
-			res = await run.result;
-			if (run.log) printBackgroundLog(gate, run.log, res);
-		} else res = runGate(gate, info);
-		const seconds = ((Date.now() - started) / 1000).toFixed(1);
+	if (background.size > 0)
+		for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'])
+			process.once(signal, () => {
+				stopBackground();
+				console.error(
+					`\nverify-change: ${signal} received; no further gate runs and the change is not verified.`
+				);
+				process.exit(INTERRUPTED_EXIT);
+			});
+	/** Records one gate outcome; returns false when the run must stop. */
+	const record = (gate, res, started) => {
+		// A background suite's time is its own run, not the wait for it.
+		const seconds = (((res.finishedAt || Date.now()) - started) / 1000).toFixed(1);
 		// A full audit may run a selected standalone check through its parent
 		// suite. Its failure still covers this change and cannot be exonerated.
 		const coversChange =
@@ -1948,7 +1948,7 @@ async function runGates(gates, changeGates, diagnose) {
 			console.error(
 				`\nverify-change: ${gate} was interrupted after ${seconds} s; no further gate runs and the change is not verified.`
 			);
-			return INTERRUPTED_EXIT;
+			return false;
 		}
 		const classification = classifyGateResult(gate, res, coversChange);
 		classifications.push({ gate, seconds, ...classification });
@@ -1960,8 +1960,43 @@ async function runGates(gates, changeGates, diagnose) {
 			console.error(`  ${gate} ${classification.kind.toUpperCase()}: ${classification.detail}`);
 		}
 		console.log(`  ${gate}: ${classification.kind} in ${seconds} s`);
+		return true;
+	};
+	/** Prints a gate header. */
+	const header = (gate, info) => {
+		console.log(`\n=== ${gate} ===`);
+		if (info.files) console.log(`  ${info.files.length} test file(s) of this change`);
+		if (gate === 'js' && info.checks)
+			console.log(`  ${info.checks.length} JS check(s) of this change`);
+	};
+	for (const [gate, info] of gates) {
+		if (background.has(gate)) continue;
+		header(gate, info);
+		const started = Date.now();
+		if (!record(gate, runGate(gate, info), started)) return INTERRUPTED_EXIT;
 	}
+	if (background.size === 0)
+		return reportGates(classifications, failed, diagnosticBlockers, diagnose);
+	return (async () => {
+		for (const [gate, run] of background) {
+			header(gate, gates.get(gate));
+			const res = await run.result;
+			if (run.log) printBackgroundLog(gate, run.log, res);
+			if (!record(gate, res, runStarted)) return INTERRUPTED_EXIT;
+		}
+		return reportGates(classifications, failed, diagnosticBlockers, diagnose);
+	})();
+}
 
+/**
+ * Prints the elapsed time of each gate and the verdict.
+ * @param {object[]} classifications Recorded gate outcomes.
+ * @param {number} failed Failed gate count.
+ * @param {number} diagnosticBlockers Gates that still block in diagnosis.
+ * @param {boolean} diagnose Whether to classify full-audit reds.
+ * @returns {number} Process exit status.
+ */
+function reportGates(classifications, failed, diagnosticBlockers, diagnose) {
 	console.log('\n  Elapsed per gate:');
 	for (const item of classifications)
 		console.log(`   - ${item.gate}: ${item.seconds} s (${item.kind})`);
@@ -2023,11 +2058,14 @@ module.exports = {
 };
 
 if (require.main === module) {
-	main().then(
-		(code) => process.exit(code),
-		(error) => {
-			console.error(error);
-			process.exit(1);
-		}
-	);
+	const outcome = main();
+	if (outcome instanceof Promise)
+		outcome.then(
+			(code) => process.exit(code),
+			(error) => {
+				console.error(error);
+				process.exit(1);
+			}
+		);
+	else process.exit(outcome);
 }

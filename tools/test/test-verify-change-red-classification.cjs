@@ -112,10 +112,18 @@ assert.equal(
 assert.match(cli.output, /hs: baseline-or-history/);
 cli = reportCli('lint:conventions:strict', false);
 assert.equal(cli.exitCode, 1, 'standalone report lint failure must propagate to the CLI exit');
-assert.deepEqual(cli.commands, ['format:check', 'lint:conventions:strict', 'test:js:always']);
-cli = reportCli('format:check', false);
+assert.deepEqual(cli.commands, [
+	'format:check:changed',
+	'lint:conventions:strict',
+	'test:js:always'
+]);
+cli = reportCli('format:check:changed', false);
 assert.equal(cli.exitCode, 1, 'an actual formatting refusal must fail scoped verification');
-assert.deepEqual(cli.commands, ['format:check', 'lint:conventions:strict', 'test:js:always']);
+assert.deepEqual(cli.commands, [
+	'format:check:changed',
+	'lint:conventions:strict',
+	'test:js:always'
+]);
 console.log(
 	'verify-change report coverage: standalone, covering and unrelated failures classified correctly.'
 );

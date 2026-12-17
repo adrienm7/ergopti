@@ -48,8 +48,11 @@ Two selections are added to the file rules:
   script (or a module it requires directly) names a changed file, over three
   runners. On Windows both Lua suites run in WSL with the Linux PATH only (the
   appended Windows PATH makes every `command -v` probe crawl); without WSL they
-  are skipped with that reason. The complete suites run in CI and with `--all`.
-  A tap-hold change ran 458 AHK tests in about 4 min on the maintainer's PC.
+  are skipped with that reason. The Lua end-to-end runners are deferred to CI
+  on Windows (through WSL they took 10 to 52 min), and the format gate checks the
+  change's own files (`format.cjs --check-changed`; the whole tree took 9 min).
+  The complete suites run in CI and with `--all`. A tap-hold change ran 458
+  AHK tests in about 4 min on the maintainer's PC.
 - **Interrupting it fails it**: a gate stopped by Ctrl+C or a kill ends the run
   with exit 130, and the `pre-push` hook traps INT/TERM/HUP and aborts the push.
   Each gate prints its elapsed time.

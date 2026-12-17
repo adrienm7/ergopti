@@ -20,7 +20,9 @@
  *    .prettierignore; Ruff gets --force-exclude), so generated and vendored
  *    files are never formatted.
  *
- * USAGE:  node tools/lint/format.cjs --check | --write | --staged | --ruff-version
+ * 4. --check-changed checks only the files verify-change names in
+ *    VERIFY_CHANGE_SCOPE, so a pre-push run does not re-read the whole tree.
+ * USAGE:  node tools/lint/format.cjs --check | --check-changed | --write | --staged | --ruff-version
  * ==============================================================================
  */
 
@@ -268,6 +270,44 @@ async function all(check) {
 	return 0;
 }
 
+/**
+ * Checks the format of the files a verify-change run names in its scope file
+ * (VERIFY_CHANGE_SCOPE, NUL-terminated paths); deleted files are skipped.
+ * @returns {number} Exit status.
+ */
+function changed() {
+	const scope = process.env.VERIFY_CHANGE_SCOPE;
+	if (!scope) throw new Error('--check-changed requires VERIFY_CHANGE_SCOPE, set by verify-change');
+	const listed = fs
+		.readFileSync(scope, 'utf8')
+		.split('\0')
+		.filter((file) => file && fs.existsSync(path.join(ROOT, file)));
+	const pretty = listed.filter((file) => PRETTIER_EXTENSIONS.has(path.extname(file)));
+	const python = listed.filter((file) => path.extname(file) === '.py');
+	const prettierStatus =
+		pretty.length === 0
+			? 0
+			: prettier([
+					'--check',
+					'--log-level',
+					'warn',
+					'--ignore-unknown',
+					'--no-error-on-unmatched-pattern',
+					'--',
+					...pretty
+				]);
+	const ruffStatus =
+		python.length === 0 ? 0 : ruff(['format', '--check', '--force-exclude', '--', ...python]);
+	console.log(
+		`[format] checked ${pretty.length} Prettier and ${python.length} Ruff file(s) of this change.`
+	);
+	if (prettierStatus !== 0 || ruffStatus !== 0) {
+		console.error('Formatting differs: run npm run format.');
+		return 1;
+	}
+	return 0;
+}
+
 /** Formats the staged files the formatters own and stages the result. */
 function staged() {
 	const listed = git(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR', '--'])
@@ -314,12 +354,14 @@ function main(args) {
 			return all(false);
 		case '--staged':
 			return staged();
+		case '--check-changed':
+			return changed();
 		case '--ruff-version':
 			process.stdout.write(`${RUFF_VERSION}\n`);
 			return 0;
 		default:
 			console.error(
-				'usage: node tools/lint/format.cjs --check | --write | --staged | --ruff-version'
+				'usage: node tools/lint/format.cjs --check | --check-changed | --write | --staged | --ruff-version'
 			);
 			return 1;
 	}

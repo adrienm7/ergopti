@@ -215,6 +215,12 @@ check(
 	JSON.stringify(selectGates([macTest]).get('hs')?.files) === JSON.stringify([macTest]),
 	'a test edit runs that test file alone'
 );
+check(
+	selectGates([TOOLS_TEST + '/verify-change.cjs']).get('format')?.changedOnly === true &&
+		selectGates([TOOLS_TEST + '/verify-change.cjs'], { full: true }).get('format')?.changedOnly ===
+			undefined,
+	'a change checks the format of its own files; --all checks the whole tree'
+);
 const { wasInterrupted } = require('./verify-change.cjs');
 check(wasInterrupted({ status: null, signal: 'SIGTERM' }), 'a killed gate is an interruption');
 check(wasInterrupted({ status: 0xc000013a }), 'a Ctrl+C on Windows is an interruption');
