@@ -1316,7 +1316,11 @@ function checkSourceText(check) {
  * @returns {string[]} Check ids in inventory order.
  */
 function jsChecksForFiles(inventory, files) {
-	const relevant = files.filter((file) => !isPerformanceReport(file));
+	// Only the files the js rule itself selects for: a JS check that merely
+	// spells a driver test file (test_framework.ahk in a comment) is not what an
+	// AHK edit asks the JS gate to verify.
+	const jsRule = RULES.find((rule) => rule.gate === 'js');
+	const relevant = files.filter((file) => jsRule.match(file));
 	const ids = [];
 	for (const check of inventory.checks) {
 		if (check.always === true) continue;
