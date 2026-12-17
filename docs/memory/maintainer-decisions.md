@@ -5,6 +5,92 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The repository is split into apps and packages (2026-12-17)
+
+Decided by the maintainer on 2026-12-17; it replaces the `src/<product>`
+target and batches M4 to M7 of the restructure plan, and keeps what is done
+(manifest, mover, rename drill, M1 to M3). The root holds `apps/`
+(`ergoptia` with `core/`, `windows/`, `macos/`, `linux/`; `lab`, which
+assembles editor, keyviz, analyzer, optimizer and generator; `site`;
+`video`), `packages/`, `manifest/`, `tools/` and `docs/`; `src/`, `static/`
+and `video/` leave the root. `packages/` has four group folders: `layout/`
+(`format`, the Ergopti source format: a keylayout with tap-holds,
+hotstrings, magic and repeat keys; `layouts`; `generator`; `editor`;
+`keyviz`, the SVG keyboard display, name settled), `analysis/` (`corpus`,
+`analyzer`, `optimizer`), `features/` (`hotstrings`, `shortcuts`,
+`workflows`, `tapholds`, `gestures`, `actions`) and `services/` (`metrics`, `ai`,
+`updater`, `i18n`, the last holding locale mechanics only). The tree is in
+[restructure plan section 9](../plans/restructure-by-product.md). Action:
+place new code in this tree; never recreate `src/<product>` folders.
+
+## Every module has core/ and one folder per platform (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: every app and package holds
+`core/` (everything all its platforms share: rules, data, locales), one
+folder per platform it has (`windows/`, `macos/`, `linux/`, `web/`), a
+`package.json` and a `README`. A feature becomes a package only when it has
+its own engine reusable outside the app; settings and views (Debug,
+Settings, Language, About, Pause) stay in the app. Action: do not turn a
+view into a package.
+
+## A string lives beside the code that shows it (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: shared strings go to
+`core/locales`, platform-only strings to `<platform>/locales`, and a large
+module splits its locales by feature; apps merge the small files at
+runtime. The global gates keep key parity across the 21 locales, no typed
+product names and French punctuation, and a new gate refuses one string in
+two folders. Action: add a string to the folder of its caller, never to a
+central catalogue.
+
+## Packages expose one entry and never depend on apps (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: a package exposes only its public
+entry, published under a flat name `@ergopti/<name>` whatever its group
+folder. Gates refuse an app that reaches into package internals and a
+package that depends on an app. The root npm workspaces declare `apps/*`
+and `packages/**`; Python parts may offer pip extras. Packages are
+published by CI to npm and PyPI with trusted publishing (OIDC, no stored
+token), with per-package versions, changelogs and a stable public API; the
+maintainer creates the npm organisation and the PyPI projects and
+confirmed that these accounts and the package release CI are important.
+Action:
+import a package by its name, never by a relative path into it.
+
+## OS actions are one package with native actions per OS (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: `packages/features/actions`
+(`@ergopti/actions`) is the catalogue of OS actions Ergoptia can trigger
+(brightness, volume, media, scrolling, window management, …). `core/` holds
+the shared action ids and schema; `windows/`, `macos/` and `linux/` hold the
+implementations. The goal is as many actions as possible, each OS exposing
+its native ones (every action of the macOS Shortcuts app, the equivalent
+Windows and Linux sources). Today's `_shared/shortcuts/data/actions/` moves
+there. Beyond OS actions, an action can send a key, a key combination, a
+text, run a workflow, emit a gesture, open an app, URL or file, run a script
+or command, or chain actions; one action model (`core/` schema and ids)
+serves every binding: shortcuts, tap-holds, gestures, the magic key,
+hotstrings and menus. Action: add a new action to this catalogue, not to a
+driver, and bind through this model only.
+
+## One README per module and a short root README (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: every app and package has its own
+English README; the root `README.md` is short, professional and in English,
+links each module and app README by audience, and carries badges (CI
+status, latest release, npm and PyPI, license). Long content lives in the
+module READMEs and `docs/`. Action: do not grow the root README again.
+
+## Module moves: one per green batch, keyviz first (2026-12-17)
+
+Decided by the maintainer on 2026-12-17: after the dev prerelease, one
+module moves per green batch, each first proven movable by the rename
+drill, in this order: `keyviz`, `metrics` (an external consumer needs it),
+`corpus`, `layout/format` with `layouts` and `generator`, `analysis`,
+`features`, `services`, then the apps `site`, `lab` and `ergoptia` (the
+largest, with `static/ergopti_plus`). Action: do not batch two modules in
+one move or reorder without the maintainer.
+
 ## Updaters offer the newest release that carries their own files (2026-12-15)
 
 Decided by the maintainer on 2026-12-15, after v1.1.6-dev.1 to .3 were

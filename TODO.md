@@ -600,16 +600,39 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `--list app` lists what is left to rename and `docs/audits/product-name-occurrences.json` holds the counts.
       Order: user-visible texts first, then identifiers, file names, log tags and env vars by area, then the app root
       folder (M6 below). Done when the app class is 0 or each remaining rule states its `defer` reason.
-- [ ] **Restructure batches after v1.2.0** (maintainer, 2026-12-15; restructure plan section 6; folders named
-      by their `manifest/paths.json` ids). Done on 2026-12-15: M1 (`site` into the site folder, a1e9c51538), the
-      remote-contract mirrors (6000f5be26), the site public map (ecb17734d9) and M2 for `site_media`,
-      `site_documents` and `site_demo` (b53168ecb2), then `site_img`, `site.cname` and `site.favicon` and M3
-      (`layouts.registry` into the shared folder, its 600 KB mirror kept at the frozen path) and `corpus` (no
-      mirror, the old URLs kept by the public map) on 2026-12-16. Left, each one move-folder run with its own green
-      commit: M4: `ergopti` (24 MB), with the 1.3 MB mirror of `ergopti.linux`, the
-      folder the pasted install.sh clones. M5: split the Lab UI (`lab.ui`) out of the app. M6: the app root once
-      the rename has landed (reseal in the same commit). M7: remove the empty `site_static` folder, once M4 and
-      M6 have emptied it and the D8 window has retired the registry mirror at `static/layouts/registry`.
+- [ ] **Restructure batches after v1.2.0** (maintainer, 2026-12-15, target replaced on 2026-12-17; restructure plan
+      section 9). Done: M1 (`site` into the site folder, a1e9c51538), the remote-contract mirrors (6000f5be26), the
+      site public map (ecb17734d9), M2 (`site_media`, `site_documents`, `site_demo` in b53168ecb2, then `site_img`,
+      `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
+      frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. The old M4 to M7 are replaced by the
+      apps-and-packages tree: `apps/{ergoptia,lab,site,video}` and `packages/{layout,analysis,features,services}/*`,
+      each module with `core/`, one folder per platform it has, `package.json` and `README`, published as
+      `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
+      rename drill: `keyviz` (being built), `metrics` (an external consumer needs it), `corpus`, `layout/format` +
+      `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
+      the pasted install.sh clones, and `static/layouts`), `analysis` (with `static/benchmarks`), `features`,
+      `services`, then the apps: `site`, `lab`, `ergoptia` (`static/ergopti_plus`, reseal in the same commit). Each
+      move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
+      package internals or a package depending on an app, and the per-folder locales (a string lives beside the
+      code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
+      `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`.
+- [ ] **Publish the packages to npm and PyPI from CI** (maintainer, 2026-12-17; restructure plan section 9.5).
+      Prepare automatic publishing of each `packages/**` module to npm under `@ergopti` and, for its Python parts, to
+      PyPI, with trusted publishing (OIDC, no stored token), per-package versions and changelogs, and a stable public
+      entry per package. Waits for the maintainer's npm organisation and PyPI projects (Maintainer's own tasks); the
+      maintainer confirmed on 2026-12-17 that the accounts and the package release CI are important.
+- [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's
+      actions data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): `core/`
+      for the shared action ids and schema, `windows/`, `macos/`, `linux/` for the implementations. Then add as many
+      native actions per OS as possible (brightness, volume, media, scrolling, window management, …): every action of
+      the macOS Shortcuts app and the equivalent Windows and Linux sources.
+      Make it ultra rich beyond OS actions: send a key, a key combination or shortcut, a text, run a workflow, emit a
+      gesture, open an app, URL or file, run a script or command, chain actions. One action model (`core/` schema and
+      ids) used by every binding: shortcuts, tap-holds, gestures, the magic key, hotstrings and menus.
+- [ ] **README overhaul** (maintainer, 2026-12-17; restructure plan section 9.7). One English README per app and
+      package; a short professional English root `README.md` that links each module and app README by audience, with
+      badges (CI status, latest version and release link, npm and PyPI links, license). Move the long content of the
+      root README into the right module READMEs and `docs/`.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
@@ -642,6 +665,11 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
 
 None open. The answers of 2026-12-01 are in [maintainer decisions](docs/memory/maintainer-decisions.md).
 Coverage and mutation gates are no longer tracked here (the maintainer handles them separately, 2026-12-01).
+
+## Maintainer's own tasks
+
+- [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
+      publishing (2026-12-17; restructure plan section 9.5).
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 

@@ -268,6 +268,9 @@ nightly and on any change to `manifest/` or the mover.
 
 ## 3. Target tree
 
+Superseded on 2026-12-17 by section 9 (apps and packages); kept for the
+history of M1 to M3.
+
 ```
 manifest/
   paths.json            the only repository-path definition
@@ -357,6 +360,9 @@ phase 1 is about to remove anyway.
 
 ## 6. Batch migration mechanics and rollback
 
+M1 to M3 are done. M4 to M7 are replaced by the order of section 9.8; the
+mechanics and the rollback below still apply to each move.
+
 Each batch is one `move-path.cjs --plan` run, one atomic commit, CI-green,
 with the site build file list compared with the previous one:
 
@@ -442,3 +448,128 @@ R1 to R8 follow the recommendations: `src/site`; one folder per product plus
 checks in `tools/test`; the paths manifest in a root `manifest/` folder;
 `_shared` keeps its name; `packages/` and `video/` stay; after the D8 window,
 installed apps download the registry and install scripts from ergopti.fr.
+
+## 9. Target architecture: apps and packages (maintainer, 2026-12-17)
+
+Decided by the maintainer on 2026-12-17. This section replaces the target
+of section 3 and batches M4 to M7 of section 6 where they conflict; what is
+already done (phase 1, the manifest, the mover, the rename drill, M1 to M3)
+stays, and the folders it created move again with the same mover.
+
+### 9.1 Tree
+
+```
+apps/
+  ergoptia/             the app: core/, windows/, macos/, linux/
+                        (today static/ergopti_plus)
+  lab/                  Ergopti Lab: assembles editor, keyviz, analyzer,
+                        optimizer and generator
+  site/                 ergopti.fr (today src/site)
+  video/                the promotional video (today video/)
+packages/
+  layout/
+    format/             spec, schema, reader and validator of the Ergopti
+                        source format: a keylayout with tap-holds,
+                        hotstrings, magic and repeat keys
+    layouts/            Ergopti, Ergopti+ and variant sources
+                        (today static/ergopti, static/layouts)
+    generator/          format to .keylayout, XKB, KLC and DLL
+    editor/
+    keyviz/             SVG keyboard display from a .keylayout or an
+                        Ergopti source
+  analysis/
+    corpus/
+    analyzer/           SFB, distances, rolls, benchmarks
+                        (today static/benchmarks)
+    optimizer/
+  features/
+    hotstrings/  shortcuts/  workflows/  tapholds/  gestures/
+    actions/            catalogue of the OS actions Ergoptia triggers
+                        (brightness, volume, media, scrolling, windows):
+                        core/ ids and schema, one native implementation
+                        per OS (today _shared/shortcuts/data/actions)
+  services/
+    metrics/
+    ai/                 local Ollama and MLX models: catalogue, install on
+                        the three OS
+    updater/            signed updater on the three OS, Sparkle on macOS
+    i18n/               locale mechanics only: loading, fallback,
+                        {@app} and {@layout} placeholders, grammar rules,
+                        locale list
+manifest/  tools/  docs/   unchanged roots
+```
+
+`src/`, `static/` and `video/` leave the root. Each package is published
+under a flat name, `@ergopti/<name>` (`@ergopti/keyviz`,
+`@ergopti/metrics`); the four group folders are not part of the name.
+
+### 9.2 Inside a module
+
+Every app and package has `core/` (everything shared by all its platforms:
+rules, data, locales), one folder per platform it actually has (`windows/`,
+`macos/`, `linux/`, `web/`), a `package.json` and a `README`. Python parts
+may offer pip extras.
+
+A feature becomes a package when it has its own engine that is reusable
+outside the app. Settings and views (Debug, Settings, Language, About,
+Pause) stay in the app.
+
+### 9.3 Locales
+
+A string lives in the folder of the code that shows it: shared strings in
+`core/locales`, platform-only strings in `<platform>/locales`, and a large
+module splits its locales by feature. The apps merge the small files at
+runtime. The global gates keep key parity across the 21 locales, refuse
+typed product names, check French punctuation, and a new gate refuses the
+same string in two folders.
+
+### 9.4 Boundaries
+
+A package exposes only its public entry. Gates refuse an app that reaches
+into a package's internals and a package that depends on an app. The root
+npm workspaces declare `apps/*` and `packages/**`.
+
+### 9.5 Publishing
+
+The packages are published automatically by CI to npm (scope `@ergopti`)
+and PyPI with trusted publishing (OIDC, no stored token), each with its own
+version, changelog and stable public API. The maintainer creates the npm
+organisation and the PyPI projects and links them to GitHub trusted
+publishing.
+
+The maintainer confirmed on 2026-12-17 that creating these accounts and
+building the package release CI is important.
+
+### 9.6 Actions catalogue
+
+`@ergopti/actions` aims at as many actions as possible, each OS exposing its
+native ones: every action of the macOS Shortcuts app, and the equivalent
+Windows and Linux sources.
+
+Beyond OS actions, an action can send a key, a key combination or shortcut,
+a text, run a workflow, emit a gesture, open an app, a URL or a file, run a
+script or command, or chain other actions. One action model (the `core/`
+schema and ids) serves every binding: shortcuts, tap-holds, gestures, the
+magic key, hotstrings and menus.
+
+### 9.7 READMEs
+
+Every app and package has its own English README. The root `README.md`
+becomes short and professional, in English: it links each module and app
+README by audience and carries badges (CI status, latest release, npm and
+PyPI, license). Its long content moves to the module READMEs and `docs/`.
+
+### 9.8 Order of moves
+
+After the dev prerelease, one module per green batch, each first proven
+movable by the rename drill:
+
+1. `keyviz` (being built now)
+2. `metrics` (priority: an external consumer needs it)
+3. `corpus`
+4. `layout/format`, `layout/layouts` and `layout/generator`
+5. `analysis` (`analyzer`, `optimizer`)
+6. `features`
+7. `services` (`ai`, `updater`, `i18n`)
+8. the apps: `site`, then `lab`, then `ergoptia`, the largest, with
+   `static/ergopti_plus`; the empty `static/` and `src/` are then removed
