@@ -2380,6 +2380,49 @@ try {
 	errors.push('Local build feed defaults guard: ' + error.message);
 }
 
+// The former-name alias archives are produced from a relative output folder in
+// CI; the archive producer admits only an absolute one (macos-alias-absolute).
+try {
+	const assert = require('node:assert/strict');
+	const childProcess = require('node:child_process');
+	const archivesPath = require.resolve('../build/macos-release-archives.cjs');
+	const aliasesPath = require.resolve('../build/macos-release-aliases.cjs');
+	const archives = require(archivesPath);
+	const realSpawn = childProcess.spawnSync;
+	const realCreate = archives.createArchives;
+	const seen = [];
+	const previous = process.cwd();
+	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-alias-output-'));
+	delete require.cache[aliasesPath];
+	childProcess.spawnSync = (command) => {
+		assert.equal(command, '/usr/bin/ditto', 'only the bundle copy is replaced');
+		return { status: 0, stdout: '', stderr: '' };
+	};
+	archives.createArchives = (application, output) => {
+		seen.push(output);
+		return [];
+	};
+	try {
+		process.chdir(temporary);
+		const { archiveAliases } = require(aliasesPath);
+		archiveAliases(require('../lib/identifiers.cjs').app.bundle, 'aliases');
+		assert.deepEqual(
+			seen,
+			[path.join(process.cwd(), 'aliases')],
+			'(macos-alias-absolute) the alias archives reach the producer through an absolute folder'
+		);
+	} finally {
+		process.chdir(previous);
+		childProcess.spawnSync = realSpawn;
+		archives.createArchives = realCreate;
+		delete require.cache[aliasesPath];
+		fs.rmSync(temporary, { recursive: true, force: true });
+	}
+	console.log('[OK] The macOS alias archives use an absolute output folder.');
+} catch (error) {
+	errors.push('macOS alias archive output guard: ' + error.message);
+}
+
 if (errors.length > 0) {
 	for (const error of errors) console.error(`[FAIL] ${error}`);
 	process.exit(1);

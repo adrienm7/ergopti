@@ -85,15 +85,17 @@ function archiveAliases(application, output) {
 	const app = path.resolve(application);
 	if (path.basename(app) !== identifiers.app.bundle)
 		throw new Error('The alias source must be the current application bundle.');
-	fs.mkdirSync(output, { recursive: true });
-	const stage = fs.mkdtempSync(path.join(path.resolve(output), '.alias-bundle-'));
+	// The archive producer admits only an absolute output directory.
+	const destination = path.resolve(output);
+	fs.mkdirSync(destination, { recursive: true });
+	const stage = fs.mkdtempSync(path.join(destination, '.alias-bundle-'));
 	try {
 		const copy = path.join(stage, identifiers.macos_former.bundle);
 		// ditto keeps the signature, extended attributes and modes of every file.
 		const copied = spawnSync('/usr/bin/ditto', [app, copy], { encoding: 'utf8' });
 		if (copied.error) throw copied.error;
 		if (copied.status !== 0) throw new Error(`ditto failed: ${copied.status}\n${copied.stderr}`);
-		return createArchives(copy, output, { defaults: aliasDefaults() });
+		return createArchives(copy, destination, { defaults: aliasDefaults() });
 	} finally {
 		fs.rmSync(stage, { recursive: true, force: true });
 	}
