@@ -642,7 +642,7 @@
 		},
 		{
 			"id": "js-0562",
-			"ordinal": 800,
+			"ordinal": 803,
 			"name": "The change impact planner runs a feature's lanes only, no native lane for docs, and every lane for shared infrastructure",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact.cjs"],
@@ -650,7 +650,7 @@
 		},
 		{
 			"id": "js-0563",
-			"ordinal": 801,
+			"ordinal": 804,
 			"name": "A passing pre-push verdict is reused for the same patches rebased onto upstream commits that leave their files alone",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-verdict.cjs"],
