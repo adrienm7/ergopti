@@ -2024,7 +2024,7 @@ function rootProblems(files) {
 		DEEPEN_STEP,
 		...PLAN_STEPS,
 		'Select the proposed one-candidate native qualification',
-		'Leave the native lanes out of a docs or site dev push',
+		'Plan the native lanes the changes affect',
 		'Persist the exact validated publication plan',
 		'Retain the plan for failed-job reruns'
 	];
@@ -6956,14 +6956,16 @@ function manualLaneProblems(files) {
 			'selection must run after the checked-out Node setup and before the existing checks'
 		);
 	}
-	// The path scope narrows the manual selection of a docs or site dev push,
-	// once the release plan is known, and owns the forwarded lanes.
+	// The change impact planner narrows the selection of a dev push or a pull
+	// request to the lanes its changes affect, once the release plan is known,
+	// and owns the forwarded lanes.
 	const scopes = steps.filter((step) => pipeline.stepField(step.body, 'id') === 'scope');
 	const scopeEnv = [
 		'GH_TOKEN: ${{ github.token }}',
 		'CI_EVENT: ${{ github.event_name }}',
 		'CI_REF: ${{ github.ref }}',
 		'CI_RELEASE: ${{ steps.meta.outputs.release }}',
+		'CI_PR_BASE: ${{ github.event.pull_request.base.sha }}',
 		...['windows', 'macos', 'linux'].map(
 			(os) => `CI_LANE_${os.toUpperCase()}: \${{ steps.lanes.outputs.lane_${os} }}`
 		)
@@ -6973,13 +6975,13 @@ function manualLaneProblems(files) {
 	if (
 		scopes.length !== 1 ||
 		pipeline.stepField(scopes[0].body, 'run') !==
-			'node tools/ci/ci-path-scope.cjs >> "$GITHUB_OUTPUT"' ||
+			'node tools/ci/change-impact.cjs ci >> "$GITHUB_OUTPUT"' ||
 		pipeline.stepField(scopes[0].body, 'env') !== scopeEnv ||
 		pipeline.stepField(scopes[0].body, 'if') !== null ||
 		!(metaAt >= 0 && scopeAt > metaAt)
 	)
 		problems.push(
-			'the plan must narrow the selection through the path scope after the release plan'
+			'the plan must narrow the selection through the change impact planner after the release plan'
 		);
 	for (const os of ['windows', 'macos', 'linux']) {
 		if (
@@ -7027,7 +7029,8 @@ for (const [from, to] of [
 	['        default: all\n', '        default: linux\n'],
 	['          - windows+linux\n', '          - windows+macos+linux\n'],
 	['node tools/ci/manual-ci-lanes.cjs select', 'echo lane_windows=true'],
-	['node tools/ci/ci-path-scope.cjs >> "$GITHUB_OUTPUT"', 'echo lane_windows=false'],
+	['node tools/ci/change-impact.cjs ci >> "$GITHUB_OUTPUT"', 'echo lane_windows=false'],
+	['CI_PR_BASE: ${{ github.event.pull_request.base.sha }}', 'CI_PR_BASE: HEAD~1'],
 	['CI_RELEASE: ${{ steps.meta.outputs.release }}', "CI_RELEASE: 'false'"],
 	[
 		'      lane_linux: ${{ steps.scope.outputs.lane_linux }}\n',

@@ -42,6 +42,7 @@ const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
 const Features = require('./lib/change-features.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
+const Impact = require('../ci/change-impact.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
@@ -1182,10 +1183,9 @@ function namesFile(text, file) {
  * @returns {string[]} Driver tree names.
  */
 function driversOfFile(file) {
-	if (isSharedAhkSource(file)) return ['windows'];
-	if (isSharedLuaSource(file)) return ['macos', 'linux'];
-	const own = DRIVERS.find((driver) => file.startsWith(`${Features.APP_ROOT}/${driver}/`));
-	return own ? [own] : DRIVERS;
+	// The CI change impact planner owns the rule, so the local suites and the
+	// CI lanes of a change never disagree.
+	return Impact.lanesOfAppFile(file);
 }
 
 /**
@@ -1902,6 +1902,7 @@ function main() {
 			console.log(`       ${info.checks.length} JS check(s) read the changed files`);
 	}
 	console.log('');
+	if (range) printCiImpact(files);
 	if (planOnly) return 0;
 
 	// The literal ratchets count the changed files only; a full audit counts all.
@@ -1918,6 +1919,21 @@ function main() {
 			changeScopeFile = null;
 		}
 	}
+}
+
+/**
+ * Prints the native CI lanes the pushed range will run, from the planner CI
+ * itself uses (a dev push measures each lane from its last green verdict, so
+ * CI may run more lanes than this range alone needs, never fewer).
+ * @param {string[]} files Changed repo-relative paths of the range.
+ */
+function printCiImpact(files) {
+	const plan = Impact.planImpact(files, Impact.repositoryPorts(files));
+	console.log('  CI lanes this range affects (Common always runs):');
+	for (const lane of Impact.LANES)
+		console.log(`   - ${lane}: ${plan.lanes[lane] ? 'runs' : 'skipped'} (${plan.reasons[lane]})`);
+	if (plan.features.length) console.log(`   features: ${plan.features.join(', ')}`);
+	console.log('');
 }
 
 /**

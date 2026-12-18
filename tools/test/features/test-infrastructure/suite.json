@@ -639,6 +639,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-change-verdict.cjs"],
 			"repro": "npm run test:change-verdict"
+		},
+		{
+			"id": "js-0562",
+			"ordinal": 800,
+			"name": "The change impact planner runs a feature's lanes only, no native lane for docs, and every lane for shared infrastructure",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-change-impact.cjs"],
+			"repro": "node tools/test/test-change-impact.cjs"
 		}
 	]
 }

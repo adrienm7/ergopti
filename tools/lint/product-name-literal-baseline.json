@@ -6327,9 +6327,6 @@
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
 		},
-		"tools/ci/ci-path-scope.cjs": {
-			"app": 1
-		},
 		"tools/ci/dev-release-qualification.cjs": {
 			"app": 5
 		},

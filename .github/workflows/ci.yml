@@ -436,22 +436,27 @@ jobs:
           ERGOPTI_DEV_RELEASE_VERSION: ${{ steps.meta.outputs.version }}
         run: node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"
 
-      # A dev push that publishes nothing and changes only docs or site files
-      # no native source reads leaves the three native lanes out, counted from
-      # the last green dev push (ci-path-scope.cjs). main, pull
-      # requests and every publishing run keep every lane. It reads the CI run
-      # listing, hence the job's actions: read.
-      - name: Leave the native lanes out of a docs or site dev push
+      # A dev push that publishes nothing, or a pull request, runs only the
+      # native lanes its changed files affect (change-impact.cjs, the planner
+      # verify-change shares). A dev push counts each lane's changes from the
+      # newest dev push whose verdict for that lane was green. Shared
+      # infrastructure and unclassified paths run every lane; main, manual and
+      # publishing runs keep every lane, and the nightly full run
+      # (ci-nightly.yml) catches what a narrowed run left out. The decision of
+      # every lane goes to the run summary. It reads the CI run listing, hence
+      # the job's actions: read.
+      - name: Plan the native lanes the changes affect
         id: scope
         env:
           GH_TOKEN: ${{ github.token }}
           CI_EVENT: ${{ github.event_name }}
           CI_REF: ${{ github.ref }}
           CI_RELEASE: ${{ steps.meta.outputs.release }}
+          CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
           CI_LANE_WINDOWS: ${{ steps.lanes.outputs.lane_windows }}
           CI_LANE_MACOS: ${{ steps.lanes.outputs.lane_macos }}
           CI_LANE_LINUX: ${{ steps.lanes.outputs.lane_linux }}
-        run: node tools/ci/ci-path-scope.cjs >> "$GITHUB_OUTPUT"
+        run: node tools/ci/change-impact.cjs ci >> "$GITHUB_OUTPUT"
 
       - name: Persist the exact validated publication plan
         env:

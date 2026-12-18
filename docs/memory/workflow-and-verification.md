@@ -411,12 +411,18 @@ aggregate notice; the hosted console log loses Unicode in test case names, so
 count results from the execution manifest, not the console. Manual `ci.yml`
 dispatches choose `os_lanes` (all, one OS or a pair), run under a per-run
 concurrency group, and never run Release / Publish, which stays push-only.
-A dev push that publishes nothing and changes only `docs/`, `src/` or root
-Markdown files leaves the three native lanes out (`tools/ci/ci-path-scope.cjs`,
-the one owner of those path lists): the changes count from the last green dev
-push, a file a native source reads in a quoted string keeps every lane, and the
-Release preflight then requires those lanes skipped. main, pull requests,
-manual runs and every publishing run keep every lane. The VoiceOver walk of
+A dev push that publishes nothing, or a pull request, runs only the native
+lanes its changed files affect (`tools/ci/change-impact.cjs`, the one owner of
+the rule; verify-change prints the same plan in the pre-push hook). A dev push
+counts each lane's changes from the newest dev push whose verdict for that
+lane was green, so a red lane keeps running until a push turns it green.
+Workflows, `manifest/`, `tools/ci`, `tools/lib`, the lockfile, toolchain pins
+and unclassified paths run every lane; a tools file runs the lanes whose
+workflow closure reaches it; a docs, site or driver file another lane quotes
+keeps that lane. The Release preflight requires every lane the plan left out
+skipped. main, manual runs and every publishing run keep every lane, and
+`ci-nightly.yml` dispatches a full dev run each night unless the dev head is
+already proven on every lane. The run summary lists why each lane ran. The VoiceOver walk of
 `accessibility.yml` runs on main, pull requests to main and manual runs only.
 GitHub dispatches only a workflow file that exists on the default branch: to
 run a job that only a branch has (2026-10-24, the macOS Swift, Go and Karabiner

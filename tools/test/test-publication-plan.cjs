@@ -10,9 +10,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const { create, receive, read, main, FIELDS } = require('../ci/publication-plan.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
-// A docs folder no native source reads, named from the manifest's docs root.
-const FIELD_REPORTS = repoPaths.rel('docs', 'field-reports');
 
 const env = {
 	GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -124,8 +121,8 @@ const subset = { ...jobs, windows: { result: 'skipped' }, macos: { result: 'skip
 assert.equal(receive(create(manual), manual, subset).release, 'false');
 checks++;
 refuses(() => receive(create(manual), manual, jobs));
-// A dev push that publishes nothing may leave all three native lanes out
-// (ci-path-scope.cjs); they must then be skipped, never run.
+// A dev push that publishes nothing may leave any native lane out
+// (change-impact.cjs); it must then be skipped, never run.
 const docsOnly = {
 	...env,
 	CI_PLAN_RELEASE: 'false',
@@ -155,8 +152,27 @@ refuses(() =>
 	})
 );
 refuses(() => create({ ...docsOnly, GITHUB_REF: 'refs/heads/main' }));
-refuses(() => create({ ...docsOnly, GITHUB_EVENT_NAME: 'pull_request' }));
-refuses(() => create({ ...docsOnly, CI_PLAN_LANE_LINUX: 'true' }));
+refuses(() => create({ ...docsOnly, GITHUB_EVENT_NAME: 'workflow_dispatch' }));
+// A pull request narrows like a dev push.
+{
+	const pull = { ...docsOnly, GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF: 'refs/pull/7/merge' };
+	assert.equal(receive(create(pull), pull, coreOnly).release, 'false');
+	checks++;
+}
+// One affected lane runs and must succeed; the lanes left out must be skipped.
+{
+	const linuxOnly = { ...docsOnly, CI_PLAN_LANE_LINUX: 'true' };
+	const results = { ...coreOnly, linux: { result: 'success' } };
+	assert.equal(receive(create(linuxOnly), linuxOnly, results).release, 'false');
+	checks++;
+	refuses(() => receive(create(linuxOnly), linuxOnly, coreOnly));
+	refuses(() =>
+		receive(create(linuxOnly), linuxOnly, { ...results, windows: { result: 'success' } })
+	);
+	refuses(() =>
+		receive(create(linuxOnly), linuxOnly, { ...results, linux: { result: 'failure' } })
+	);
+}
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-publication-plan-'));
 try {
 	const file = path.join(directory, 'plan.json'),
@@ -371,120 +387,4 @@ for (const lane of ['core', 'windows', 'macos', 'linux'])
 		refuses(() => validateWorkflow(changed));
 	}
 
-// The path scope that may leave the native lanes out of a docs or site dev push.
-const scope = require('../ci/ci-path-scope.cjs');
-const { rel } = require('#paths');
-const devPush = { event: 'push', ref: 'refs/heads/dev', release: 'false', named: () => false };
-const docs = [rel('docs.memory', 'README.md'), rel('site.routes', 'index.svelte'), 'TODO.md'];
-assert.equal(scope.selectScope({ ...devPush, changed: docs }).native, false);
-checks++;
-for (const [what, input] of [
-	['main push', { ...devPush, ref: 'refs/heads/main', changed: docs }],
-	['pull request', { ...devPush, event: 'pull_request', changed: docs }],
-	['manual run', { ...devPush, event: 'workflow_dispatch', changed: docs }],
-	['publishing dev push', { ...devPush, release: 'true', changed: docs }],
-	['no green baseline', { ...devPush, changed: null }],
-	['no change', { ...devPush, changed: [] }],
-	['driver change', { ...devPush, changed: [...docs, rel('ergoptia.linux', 'init.lua')] }],
-	['tool change', { ...devPush, changed: [rel('tools.ci', 'ci-path-scope.cjs')] }],
-	['workflow change', { ...devPush, changed: [rel('github.workflows', 'ci.yml')] }],
-	['nested Markdown', { ...devPush, changed: [rel('ergoptia.macos', 'tests', 'README.md')] }],
-	[
-		'file a native test reads',
-		{
-			...devPush,
-			changed: ['TODO-tests-linux.md'],
-			named: (name) => name === 'TODO-tests-linux.md'
-		}
-	],
-	[
-		'folder a native source reads',
-		{
-			...devPush,
-			changed: [`${FIELD_REPORTS}/2026-12-01.md`],
-			named: (name) => name === FIELD_REPORTS
-		}
-	]
-]) {
-	assert.equal(scope.selectScope(input).native, true, what);
-	checks++;
-}
-// The site and docs folders come from the manifest's own roots, never a bare
-// parent: once the products share the site's parent folder, a change under
-// any other root (the app folder first) must never count as site-only.
-{
-	const { manifest } = require('#paths');
-	const free = [rel('site'), rel('docs')];
-	for (const id of Object.keys(manifest.roots)) {
-		const root = rel(id);
-		if (free.includes(root)) continue;
-		// The site's own media, documents and demo roots live inside the site
-		// folder (batch M2): a change there is site content, native-free by design.
-		if (id.startsWith('site_') && root.startsWith(`${rel('site')}/`)) continue;
-		assert.ok(
-			!free.some((folder) => root.startsWith(`${folder}/`)),
-			`the ${id} root (${root}) sits inside a native-free folder`
-		);
-		assert.equal(
-			scope.selectScope({ ...devPush, changed: [`${root}/any/file.lua`] }).native,
-			true,
-			`a change under the ${id} root counts as site-only`
-		);
-	}
-	checks++;
-}
-// The top folder alone is too common a word to count as a read of it.
-assert.deepEqual(scope.namesOf(`${FIELD_REPORTS}/a.md`), [`${FIELD_REPORTS}/a.md`, FIELD_REPORTS]);
-assert.deepEqual(scope.namesOf('README.md'), ['README.md']);
-checks++;
-// A read is a string literal naming the path or a path under the folder; prose is not.
-const quotedRead = new RegExp(scope.quotedReadPattern(FIELD_REPORTS));
-assert.ok(quotedRead.test(`local DIR = "${FIELD_REPORTS}"`));
-assert.ok(quotedRead.test(`open('${FIELD_REPORTS}/latest.md')`));
-assert.ok(!quotedRead.test(`-- see ${FIELD_REPORTS} for the format`));
-assert.ok(!quotedRead.test(`"${FIELD_REPORTS}X"`));
-assert.ok(!quotedRead.test(`see \`${FIELD_REPORTS}\` for the format`));
-assert.ok(!new RegExp(scope.quotedReadPattern('a.md')).test('"aXmd"'));
-checks++;
-// The baseline is the newest green dev push, read from the run listing.
-// readGitHubApi returns the parsed listing; run 49433463014 failed its plan on a
-// string read (« "[object Object]" is not valid JSON »).
-const listing = (runs) => () => ({ total_count: runs.length, workflow_runs: runs });
-assert.equal(
-	scope.lastGreenDevSha('adrienm7/ergopti', listing([{ head_sha: 'c'.repeat(40) }])),
-	'c'.repeat(40)
-);
-assert.equal(scope.lastGreenDevSha('adrienm7/ergopti', listing([])), null);
-checks++;
-refuses(() => scope.lastGreenDevSha('adrienm7/ergopti', listing([{ head_sha: 'HEAD' }])));
-refuses(() => scope.lastGreenDevSha('adrienm7/ergopti', () => ({})));
-refuses(() => scope.lastGreenDevSha('adrienm7/ergopti', () => '{"workflow_runs":[]}'));
-refuses(() => scope.lastGreenDevSha('../foreign', listing([])));
-// A run that is not a non-publishing dev push keeps its selected lanes, without reading the API.
-const lines = [];
-scope.main(
-	{
-		CI_EVENT: 'workflow_dispatch',
-		CI_REF: 'refs/heads/dev',
-		CI_RELEASE: 'false',
-		CI_LANE_WINDOWS: 'false',
-		CI_LANE_MACOS: 'true',
-		CI_LANE_LINUX: 'false'
-	},
-	(text) => lines.push(text),
-	() => {},
-	() => {
-		throw new Error('The API must not be read');
-	}
-);
-assert.deepEqual(lines, ['lane_windows=false\n', 'lane_macos=true\n', 'lane_linux=false\n']);
-checks++;
-refuses(() =>
-	scope.main(
-		{ CI_EVENT: 'push', CI_REF: 'refs/heads/main', CI_RELEASE: 'true', CI_LANE_WINDOWS: 'yes' },
-		() => {},
-		() => {},
-		() => '{}'
-	)
-);
 console.log(`Publication plan controls: ${checks} passed; no publication or native qualification.`);
