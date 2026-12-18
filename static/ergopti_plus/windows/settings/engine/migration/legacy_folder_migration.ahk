@@ -700,11 +700,12 @@ LegacyFolderMigrateClones(Name, LocalAppData, Root, ProgramsDir, Report, Ports :
 						if (Id != "")
 								Rewritten["arguments"] := StrReplace(Fields["arguments"], OldProfile, NewProfile, false)
 						WriteShortcut.Call(NewShortcut, Rewritten)
-						FileDelete(Shortcut)
+						if !FSDelete(Shortcut)
+								throw Error("the old shortcut " . Shortcut . " could not be deleted")
 				} catch as MoveError {
 						; Back to where the old shortcut names it, which keeps working.
 						if (FileExist(NewShortcut) != "")
-								try FileDelete(NewShortcut)
+								FSDelete(NewShortcut)
 						if Moved
 								try DirMove(NewProfile, OldProfile)
 						if (Id != "")
