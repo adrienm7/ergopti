@@ -23,6 +23,14 @@
 ---    offline, certificate, a blocked host). The Windows host applies the same
 ---    rule (updater/ui/update_check.ahk UpdateCheck_FailureKey), both replaying
 ---    _shared/tests/corpus/updater/check_session_vectors.json failure_reasons.
+--- 5. A failed check is one of three answers, never all the same error: the
+---    network is missing (state "offline": a calm notice, no Report, no log
+---    line in the window), the service is late or refusing (state
+---    "unavailable": HTTP 5xx, an exhausted rate limit or a timeout after the
+---    connection; try later), or the app failed (state "error": the existing
+---    path with Report and the log). The network side reuses the kind of the
+---    cause in core/network/data/managed_network.json, so every OS and every
+---    network feature reads the same table.
 --- ==============================================================================
 
 local Parser = require("updater.engine.release_parser")
@@ -30,7 +38,10 @@ local Parser = require("updater.engine.release_parser")
 local M = {}
 
 -- The phases a result may carry, as the page (_shared/ui/update_check) knows them
-M.STATES = { up_to_date = true, available = true, no_release = true, error = true }
+M.STATES = { up_to_date = true, available = true, no_release = true, error = true, offline = true, unavailable = true }
+
+-- The phases of a failed check: only "error" offers Report and today's log
+M.FAILURE_STATES = { error = true, offline = true, unavailable = true }
 
 -- The reasons a failed check may give, as locale keys the page translates
 M.REASONS = {
@@ -41,9 +52,24 @@ M.REASONS = {
 	rate_limited  = "update_check.error_rate_limited",
 }
 
+-- The calm sentences of a missing network and of an unavailable service
+M.NOTICES = {
+	offline     = "update_check.offline",
+	unavailable = "update_check.unavailable",
+}
+
+-- The offline causes the generic « no Internet connection » notice covers; an
+-- offline cause outside it (a proxy, a blocked host) keeps its own sentence,
+-- which names what the user can check
+local GENERIC_OFFLINE_CAUSES = { offline = true, unreachable = true }
+
+-- The presentation kinds of managed_network.json, each with its page phase
+local KIND_STATES = { offline = "offline", unavailable = "unavailable", error = "error" }
+
 -- The reason keys a failed answer may carry besides a classified network cause
 local REASON_KEYS = {}
 for _, key in pairs(M.REASONS) do REASON_KEYS[key] = true end
+for _, key in pairs(M.NOTICES) do REASON_KEYS[key] = true end
 
 --- Whether a key is a network cause's message of the managed-network contract.
 --- @param key any
@@ -60,23 +86,44 @@ function M.admits_reason_key(key)
 	return REASON_KEYS[key] == true or (network_message_key(key) and key ~= "network.failure.unknown")
 end
 
---- The reason key of a failed check, from its reason and its evidence.
+--- The reason key and the page phase of a failed check, from its reason and
+--- its evidence. Only an unreached list (no_connection) reads evidence; a
+--- parse failure or an unexpected state is the app's error whatever the
+--- network said.
 --- @param reason string One of the M.REASONS names.
---- @param evidence table|nil { rate_limited = boolean, report = { cause, message_key }|nil }:
----   the API's exhausted rate limit, and the managed-network report the driver
+--- @param evidence table|nil { rate_limited = boolean, server_unavailable = boolean,
+---   report = { cause, message_key, kind }|nil }: the API's exhausted rate
+---   limit, an HTTP 5xx answer, and the managed-network report the driver
 ---   classified from the fetch's native receipt.
 --- @return string key
-function M.failure_key(reason, evidence)
+--- @return string state "offline", "unavailable" or "error".
+function M.classify_failure(reason, evidence)
 	local key = M.REASONS[reason]
 	if not key then error("unknown update-check failure reason: " .. tostring(reason), 2) end
-	if reason ~= "no_connection" or type(evidence) ~= "table" then return key end
-	if evidence.rate_limited == true then return M.REASONS.rate_limited end
+	if reason ~= "no_connection" or type(evidence) ~= "table" then return key, "error" end
+	if evidence.rate_limited == true then return M.REASONS.rate_limited, "unavailable" end
+	if evidence.server_unavailable == true then return M.NOTICES.unavailable, "unavailable" end
 	local report = evidence.report
-	-- An unknown cause proves nothing: « Could not reach GitHub » stays
+	-- An unknown cause proves nothing: « Could not reach GitHub » stays an error
 	if type(report) == "table" and type(report.cause) == "string" and report.cause ~= "unknown"
-		and network_message_key(report.message_key) and report.message_key == "network.failure." .. report.cause then
-		return report.message_key
+		and network_message_key(report.message_key) and report.message_key == "network.failure." .. report.cause
+		and KIND_STATES[report.kind] then
+		if report.kind == "offline" then
+			return GENERIC_OFFLINE_CAUSES[report.cause] and M.NOTICES.offline or report.message_key, "offline"
+		elseif report.kind == "unavailable" then
+			return M.NOTICES.unavailable, "unavailable"
+		end
+		return report.message_key, "error"
 	end
+	return key, "error"
+end
+
+--- The reason key of a failed check (M.classify_failure without its phase).
+--- @param reason string One of the M.REASONS names.
+--- @param evidence table|nil See M.classify_failure.
+--- @return string key
+function M.failure_key(reason, evidence)
+	local key = M.classify_failure(reason, evidence)
 	return key
 end
 
@@ -144,12 +191,13 @@ end
 --- @param reason string One of the M.REASONS names.
 --- @param detail any The English cause, for the log and the report.
 --- @param evidence table|nil What the failed fetch proved (M.failure_key).
---- @return table result { state = "error", channel, current, latest?, others, reason_key, detail }
+--- @return table result { state = "error"|"offline"|"unavailable", channel, current, latest?, others,
+---   reason_key, detail }
 function M.failure(opts, reason, detail, evidence)
 	if not M.REASONS[reason] then error("unknown update-check failure reason: " .. tostring(reason), 2) end
-	local key = M.failure_key(reason, evidence)
+	local key, state = M.classify_failure(reason, evidence)
 	return {
-		state      = "error",
+		state      = state,
 		channel    = opts.channel,
 		current    = opts.current,
 		latest     = opts.latest,

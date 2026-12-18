@@ -1,5 +1,5 @@
 {
-	"_comment": "Vectors of the update-check window's host contract and of the exhausted GitHub rate limit, replayed by _shared/updater/engine/check_session.lua and updater/engine/rate_limit.lua (macOS and Linux, _shared/tests/lua/check_session_contract.lua) and by the Windows host (windows/updater/ui/update_check.ahk, updater/engine/core.ahk). answers: the window's answer per phase; checking is no answer yet. actions: the phases in which an action reaches its effect, for the answers below (a switch needs a channel its answer lists, which a failure's does not). state_messages: the fields the page receives for an answer; a field absent from expect may be anything, and a name in absent must not be sent. failure_reasons: the reason key a failed check shows for its reason and evidence (UPD-06). native_receipts: the managed-network receipt each closed terminal reason of the macOS launcher worker proves (core/network/engine/managed_http_protocol.lua, replayed by macos/tests/unit/updater/engine/test_update_auto_check.lua) and the key the shared contract (_shared/core/network/engine/failure.lua) and the failure rule give it on macOS and Linux (UPD-13). rate_limit: the sentence of a final response, \"\" when it is not an exhausted limit.",
+	"_comment": "Vectors of the update-check window's host contract and of the exhausted GitHub rate limit, replayed by _shared/updater/engine/check_session.lua and updater/engine/rate_limit.lua (macOS and Linux, _shared/tests/lua/check_session_contract.lua) and by the Windows host (windows/updater/ui/update_check.ahk, updater/engine/core.ahk). answers: the window's answer per phase; checking is no answer yet. actions: the phases in which an action reaches its effect, for the answers below (a switch needs a channel its answer lists, which a failure's does not). state_messages: the fields the page receives for an answer; a field absent from expect may be anything, and a name in absent must not be sent. failure_reasons: the reason key and the page phase (expect_state: error, offline or unavailable) a failed check shows for its reason and evidence (UPD-06); a report's kind is its cause's kind in core/network/data/managed_network.json. native_receipts: the managed-network receipt each closed terminal reason of the macOS launcher worker proves (core/network/engine/managed_http_protocol.lua, replayed by macos/tests/unit/updater/engine/test_update_auto_check.lua) and the key the shared contract (_shared/core/network/engine/failure.lua) and the failure rule give it on macOS and Linux (UPD-13). rate_limit: the sentence of a final response, \"\" when it is not an exhausted limit.",
 	"repository": { "owner": "adrienm7", "repo": "ergopti" },
 	"link": "https://github.com/adrienm7/ergopti/pull/1",
 	"switch_channel": "main",
@@ -33,10 +33,45 @@
 			"reason_key": "updater.no_connection",
 			"detail": "GitHub could not be reached",
 			"others": []
+		},
+		"offline": {
+			"state": "offline",
+			"channel": "dev",
+			"current": "v0.0.0-dev.144",
+			"reason": "no_connection",
+			"report": {
+				"cause": "unreachable",
+				"message_key": "network.failure.unreachable",
+				"kind": "offline"
+			},
+			"reason_key": "update_check.offline",
+			"detail": "GitHub could not be reached",
+			"others": []
+		},
+		"unavailable": {
+			"state": "unavailable",
+			"channel": "dev",
+			"current": "v0.0.0-dev.144",
+			"reason": "no_connection",
+			"server_unavailable": true,
+			"reason_key": "update_check.unavailable",
+			"detail": "HTTP 503",
+			"others": []
 		}
 	},
 	"actions": [
-		{ "action": "close", "phases": ["checking", "up_to_date", "available", "no_release", "error"] },
+		{
+			"action": "close",
+			"phases": [
+				"checking",
+				"up_to_date",
+				"available",
+				"no_release",
+				"error",
+				"offline",
+				"unavailable"
+			]
+		},
 		{ "action": "update", "phases": ["available"] },
 		{ "action": "whats_new", "phases": ["available"] },
 		{ "action": "open_url", "phases": ["available"] },
@@ -82,69 +117,166 @@
 			"answer": "error",
 			"expect": { "state": "error", "reason_key": "updater.no_connection" },
 			"absent": ["notes", "check_only"]
+		},
+		{
+			"id": "offline-is-a-notice-without-the-log",
+			"answer": "offline",
+			"expect": { "state": "offline", "reason_key": "update_check.offline" },
+			"absent": ["notes", "check_only", "log_path"]
+		},
+		{
+			"id": "unavailable-is-a-notice-without-the-log",
+			"answer": "unavailable",
+			"expect": { "state": "unavailable", "reason_key": "update_check.unavailable" },
+			"absent": ["notes", "check_only", "log_path"]
 		}
 	],
 	"failure_reasons": [
 		{
 			"id": "no-evidence-could-not-reach-github",
 			"reason": "no_connection",
-			"expect": "updater.no_connection"
+			"expect": "updater.no_connection",
+			"expect_state": "error"
 		},
 		{
 			"id": "an-exhausted-rate-limit-is-named",
 			"reason": "no_connection",
 			"rate_limited": true,
-			"expect": "update_check.error_rate_limited"
+			"expect": "update_check.error_rate_limited",
+			"expect_state": "unavailable"
 		},
 		{
 			"id": "a-proxy-cause-is-named",
 			"reason": "no_connection",
-			"report": { "cause": "proxy", "message_key": "network.failure.proxy" },
-			"expect": "network.failure.proxy"
+			"report": { "cause": "proxy", "message_key": "network.failure.proxy", "kind": "offline" },
+			"expect": "network.failure.proxy",
+			"expect_state": "offline"
 		},
 		{
-			"id": "an-offline-cause-is-named",
+			"id": "an-offline-cause-is-a-calm-notice",
 			"reason": "no_connection",
-			"report": { "cause": "offline", "message_key": "network.failure.offline" },
-			"expect": "network.failure.offline"
+			"report": { "cause": "offline", "message_key": "network.failure.offline", "kind": "offline" },
+			"expect": "update_check.offline",
+			"expect_state": "offline"
+		},
+		{
+			"id": "an-unreachable-host-is-a-calm-notice",
+			"reason": "no_connection",
+			"report": {
+				"cause": "unreachable",
+				"message_key": "network.failure.unreachable",
+				"kind": "offline"
+			},
+			"expect": "update_check.offline",
+			"expect_state": "offline"
 		},
 		{
 			"id": "a-certificate-cause-is-named",
 			"reason": "no_connection",
-			"report": { "cause": "certificate", "message_key": "network.failure.certificate" },
-			"expect": "network.failure.certificate"
+			"report": {
+				"cause": "certificate",
+				"message_key": "network.failure.certificate",
+				"kind": "error"
+			},
+			"expect": "network.failure.certificate",
+			"expect_state": "error"
 		},
 		{
 			"id": "a-blocked-host-is-named",
 			"reason": "no_connection",
-			"report": { "cause": "host_blocked", "message_key": "network.failure.host_blocked" },
-			"expect": "network.failure.host_blocked"
+			"report": {
+				"cause": "host_blocked",
+				"message_key": "network.failure.host_blocked",
+				"kind": "offline"
+			},
+			"expect": "network.failure.host_blocked",
+			"expect_state": "offline"
+		},
+		{
+			"id": "a-timeout-after-connect-is-an-unavailable-service",
+			"reason": "no_connection",
+			"report": {
+				"cause": "timeout",
+				"message_key": "network.failure.timeout",
+				"kind": "unavailable"
+			},
+			"expect": "update_check.unavailable",
+			"expect_state": "unavailable"
+		},
+		{
+			"id": "a-server-error-is-an-unavailable-service",
+			"reason": "no_connection",
+			"server_unavailable": true,
+			"expect": "update_check.unavailable",
+			"expect_state": "unavailable"
 		},
 		{
 			"id": "an-unknown-cause-keeps-the-reason",
 			"reason": "no_connection",
-			"report": { "cause": "unknown", "message_key": "network.failure.unknown" },
-			"expect": "updater.no_connection"
+			"report": { "cause": "unknown", "message_key": "network.failure.unknown", "kind": "error" },
+			"expect": "updater.no_connection",
+			"expect_state": "error"
 		},
 		{
 			"id": "the-rate-limit-wins-over-a-network-report",
 			"reason": "no_connection",
 			"rate_limited": true,
-			"report": { "cause": "proxy", "message_key": "network.failure.proxy" },
-			"expect": "update_check.error_rate_limited"
+			"report": { "cause": "proxy", "message_key": "network.failure.proxy", "kind": "offline" },
+			"expect": "update_check.error_rate_limited",
+			"expect_state": "unavailable"
+		},
+		{
+			"id": "the-rate-limit-wins-over-a-server-error",
+			"reason": "no_connection",
+			"rate_limited": true,
+			"server_unavailable": true,
+			"expect": "update_check.error_rate_limited",
+			"expect_state": "unavailable"
+		},
+		{
+			"id": "a-server-error-wins-over-an-offline-report",
+			"reason": "no_connection",
+			"server_unavailable": true,
+			"report": { "cause": "offline", "message_key": "network.failure.offline", "kind": "offline" },
+			"expect": "update_check.unavailable",
+			"expect_state": "unavailable"
 		},
 		{
 			"id": "a-parse-failure-ignores-network-evidence",
 			"reason": "parse_failed",
 			"rate_limited": true,
-			"report": { "cause": "proxy", "message_key": "network.failure.proxy" },
-			"expect": "updater.parse_failed"
+			"server_unavailable": true,
+			"report": { "cause": "proxy", "message_key": "network.failure.proxy", "kind": "offline" },
+			"expect": "updater.parse_failed",
+			"expect_state": "error"
+		},
+		{
+			"id": "an-unexpected-state-ignores-an-offline-report",
+			"reason": "unexpected",
+			"report": { "cause": "offline", "message_key": "network.failure.offline", "kind": "offline" },
+			"expect": "update_check.error_unexpected",
+			"expect_state": "error"
 		},
 		{
 			"id": "a-key-foreign-to-its-cause-is-refused",
 			"reason": "no_connection",
-			"report": { "cause": "proxy", "message_key": "private.arbitrary" },
-			"expect": "updater.no_connection"
+			"report": { "cause": "proxy", "message_key": "private.arbitrary", "kind": "offline" },
+			"expect": "updater.no_connection",
+			"expect_state": "error"
+		},
+		{
+			"id": "a-report-without-a-kind-proves-nothing",
+			"reason": "no_connection",
+			"report": { "cause": "offline", "message_key": "network.failure.offline" },
+			"expect": "updater.no_connection",
+			"expect_state": "error"
+		},
+		{
+			"id": "an-unknown-kind-proves-nothing",
+			"reason": "no_connection",
+			"report": { "cause": "offline", "message_key": "network.failure.offline", "kind": "calm" },
+			"expect": "updater.no_connection",
+			"expect_state": "error"
 		}
 	],
 	"native_receipts": [
@@ -157,7 +289,8 @@
 				"failure_provenance": "verified",
 				"network_status": "disconnected"
 			},
-			"expect": "network.failure.offline"
+			"expect": "update_check.offline",
+			"expect_state": "offline"
 		},
 		{
 			"id": "a-refused-certificate-is-named",
@@ -169,7 +302,8 @@
 				"tls_verification": "enforced",
 				"tls_status": "untrusted_certificate"
 			},
-			"expect": "network.failure.certificate"
+			"expect": "network.failure.certificate",
+			"expect_state": "error"
 		},
 		{
 			"id": "a-refusing-proxy-is-named",
@@ -180,31 +314,46 @@
 				"failure_provenance": "verified",
 				"proxy_resolution_status": "unavailable"
 			},
-			"expect": "network.failure.proxy"
+			"expect": "network.failure.proxy",
+			"expect_state": "offline"
 		},
 		{
-			"id": "a-refused-connection-proves-no-cause",
+			"id": "a-refused-connection-is-an-unreachable-host",
 			"terminal": "connect",
-			"receipt": { "backend": "urlsession", "stage": "connect", "failure_provenance": "unknown" },
-			"expect": "updater.no_connection"
+			"receipt": {
+				"backend": "urlsession",
+				"stage": "connect",
+				"failure_provenance": "verified",
+				"network_status": "unreachable"
+			},
+			"expect": "update_check.offline",
+			"expect_state": "offline"
 		},
 		{
-			"id": "a-deadline-proves-no-cause",
+			"id": "a-deadline-is-an-unavailable-service",
 			"terminal": "deadline",
-			"receipt": {},
-			"expect": "updater.no_connection"
+			"receipt": {
+				"backend": "urlsession",
+				"stage": "http",
+				"failure_provenance": "verified",
+				"network_status": "timed_out"
+			},
+			"expect": "update_check.unavailable",
+			"expect_state": "unavailable"
 		},
 		{
 			"id": "an-unavailable-route-proves-no-cause",
 			"terminal": "unavailable",
 			"receipt": {},
-			"expect": "updater.no_connection"
+			"expect": "updater.no_connection",
+			"expect_state": "error"
 		},
 		{
 			"id": "a-reason-the-table-does-not-name-proves-no-cause",
 			"terminal": "content_encoding",
 			"receipt": {},
-			"expect": "updater.no_connection"
+			"expect": "updater.no_connection",
+			"expect_state": "error"
 		}
 	],
 	"rate_limit": [

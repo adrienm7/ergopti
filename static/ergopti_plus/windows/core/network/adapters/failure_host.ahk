@@ -345,8 +345,11 @@ ManagedNetworkFailureWindows_FromTransport(Http, IsCurrentFn) {
 		Report := ManagedNetworkFailureWindows_Classify(Receipt, IsCurrentFn)
 		if !_ManagedNetworkWindows_Current(IsCurrentFn)
 			return 0
-		; Clone through the safe serializer so added native fields are excluded.
-		return JsonParse(ManagedNetworkFailureWindows_ReportJson(Report))
+		; Clone through the safe serializer so added native fields are excluded;
+		; the cause's presentation kind is policy data, not native detail.
+		Safe := JsonParse(ManagedNetworkFailureWindows_ReportJson(Report))
+		Safe["kind"] := Report["kind"]
+		return Safe
 	} catch {
 		return 0
 	}
@@ -362,6 +365,24 @@ ManagedNetworkFailureWindows_MessageKey(Report) {
 		Definition := Contract.Policy["causes"].Get(Cause, 0)
 		if Definition is Map && Report.Get("message_key", "") == Definition["message_key"]
 			return Definition["message_key"]
+	}
+	return ""
+}
+
+; The presentation kind of a report ("offline", "unavailable" or "error"), as
+; the Lua check_result reads report.kind: only a report whose cause and locale
+; key are canonical and whose kind is its cause's kind in managed_network.json
+; has one; anything else returns "" and proves nothing.
+; @param Report {Map|Integer}
+; @returns {String}
+ManagedNetworkFailureWindows_Kind(Report) {
+	if ManagedNetworkFailureWindows_MessageKey(Report) == ""
+		return ""
+	try {
+		Kind := ManagedNetworkFailureWindows_Contract().Kind(Report["cause"])
+		Claimed := Report.Get("kind", 0)
+		if Claimed is String && _ManagedNetwork_Equal(Claimed, Kind)
+			return Kind
 	}
 	return ""
 }

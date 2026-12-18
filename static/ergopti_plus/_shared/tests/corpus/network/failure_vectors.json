@@ -324,7 +324,8 @@
 				"failure_provenance": "verified",
 				"curl_exit": 6
 			},
-			"cause": "unknown",
+			"cause": "unreachable",
+			"kind": "offline",
 			"actions": []
 		},
 		{
@@ -335,7 +336,8 @@
 				"failure_provenance": "verified",
 				"curl_exit": 7
 			},
-			"cause": "unknown",
+			"cause": "unreachable",
+			"kind": "offline",
 			"actions": []
 		},
 		{
@@ -346,7 +348,8 @@
 				"failure_provenance": "verified",
 				"curl_exit": 28
 			},
-			"cause": "unknown",
+			"cause": "timeout",
+			"kind": "unavailable",
 			"actions": []
 		},
 		{
@@ -634,6 +637,152 @@
 				"diagnostics_available": "true"
 			},
 			"cause": "unknown",
+			"actions": []
+		},
+		{
+			"id": "winhttp_direct_name_not_resolved_is_unreachable",
+			"receipt": {
+				"backend": "winhttp",
+				"stage": "connect",
+				"failure_provenance": "verified",
+				"proxy_mode": "direct",
+				"native_errno_domain": "win32",
+				"native_errno": "12007"
+			},
+			"cause": "unreachable",
+			"kind": "offline",
+			"actions": []
+		},
+		{
+			"id": "winhttp_direct_cannot_connect_is_unreachable",
+			"receipt": {
+				"backend": "winhttp",
+				"stage": "connect",
+				"failure_provenance": "verified",
+				"proxy_mode": "direct",
+				"native_errno_domain": "win32",
+				"native_errno": "12029"
+			},
+			"cause": "unreachable",
+			"kind": "offline",
+			"actions": []
+		},
+		{
+			"id": "winhttp_direct_reset_before_answer_is_unreachable",
+			"receipt": {
+				"backend": "winhttp",
+				"stage": "connect",
+				"failure_provenance": "verified",
+				"proxy_mode": "direct",
+				"native_errno_domain": "win32",
+				"native_errno": "12030"
+			},
+			"cause": "unreachable",
+			"kind": "offline",
+			"actions": []
+		},
+		{
+			"id": "winhttp_reset_after_connect_proves_no_cause",
+			"receipt": {
+				"backend": "winhttp",
+				"stage": "http",
+				"failure_provenance": "verified",
+				"proxy_mode": "direct",
+				"native_errno_domain": "win32",
+				"native_errno": "12030"
+			},
+			"cause": "unknown",
+			"kind": "error",
+			"actions": []
+		},
+		{
+			"id": "winhttp_selected_proxy_unreachable_is_proxy",
+			"receipt": {
+				"backend": "winhttp",
+				"stage": "connect",
+				"failure_provenance": "verified",
+				"proxy_mode": "selected",
+				"native_errno_domain": "win32",
+				"native_errno": "12029"
+			},
+			"cause": "proxy",
+			"kind": "offline",
+			"actions": []
+		},
+		{
+			"id": "winhttp_timeout_after_connect_is_timeout",
+			"receipt": {
+				"backend": "winhttp",
+				"stage": "http",
+				"failure_provenance": "verified",
+				"proxy_mode": "direct",
+				"native_errno_domain": "win32",
+				"native_errno": "12002"
+			},
+			"cause": "timeout",
+			"kind": "unavailable",
+			"actions": []
+		},
+		{
+			"id": "winhttp_unverified_dns_failure_proves_no_cause",
+			"receipt": {
+				"backend": "winhttp",
+				"stage": "connect",
+				"failure_provenance": "unknown",
+				"proxy_mode": "direct",
+				"native_errno_domain": "win32",
+				"native_errno": "12007"
+			},
+			"cause": "unknown",
+			"kind": "error",
+			"actions": []
+		},
+		{
+			"id": "curl_refusal_after_connect_proves_no_cause",
+			"receipt": {
+				"backend": "curl",
+				"stage": "http",
+				"failure_provenance": "verified",
+				"curl_exit": 7
+			},
+			"cause": "unknown",
+			"kind": "error",
+			"actions": []
+		},
+		{
+			"id": "verified_unreachable_host",
+			"receipt": {
+				"backend": "urlsession",
+				"stage": "connect",
+				"failure_provenance": "verified",
+				"network_status": "unreachable"
+			},
+			"cause": "unreachable",
+			"kind": "offline",
+			"actions": []
+		},
+		{
+			"id": "verified_timed_out_request",
+			"receipt": {
+				"backend": "urlsession",
+				"stage": "http",
+				"failure_provenance": "verified",
+				"network_status": "timed_out"
+			},
+			"cause": "timeout",
+			"kind": "unavailable",
+			"actions": []
+		},
+		{
+			"id": "unverified_timed_out_claim_proves_no_cause",
+			"receipt": {
+				"backend": "urlsession",
+				"stage": "http",
+				"failure_provenance": "unknown",
+				"network_status": "timed_out"
+			},
+			"cause": "unknown",
+			"kind": "error",
 			"actions": []
 		}
 	]

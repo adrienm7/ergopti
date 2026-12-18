@@ -46,8 +46,12 @@ M.MAXIMUM_HEADERS = 128
 -- The managed-network receipt (_shared/core/network/data/managed_network.json
 -- fields) each closed reason proves: the worker's terminal reasons, and the
 -- file reasons its bootstrap download adds (ManagedBootstrapDownload.swift).
--- Only offline, certificate and proxy name a cause; the others are recorded
--- with an unknown provenance, so the contract names none.
+-- offline, certificate and proxy name their cause; connect (the host or its
+-- proxy refused the connection, NSURLErrorCannotConnectToHost) proves an
+-- unreachable host and deadline (NSURLErrorTimedOut, or the worker's own
+-- lookup or dispatch budget) a timeout, both kinds the update check shows as a
+-- notice rather than an error. The others are recorded with an unknown
+-- provenance, so the contract names none.
 local RECEIPTS = {
 	offline = { backend = "urlsession", stage = "connect", failure_provenance = "verified",
 		network_status = "disconnected" },
@@ -55,7 +59,10 @@ local RECEIPTS = {
 		tls_verification = "enforced", tls_status = "untrusted_certificate" },
 	proxy = { backend = "urlsession", stage = "proxy_resolve", failure_provenance = "verified",
 		proxy_resolution_status = "unavailable" },
-	connect = { backend = "urlsession", stage = "connect", failure_provenance = "unknown" },
+	connect = { backend = "urlsession", stage = "connect", failure_provenance = "verified",
+		network_status = "unreachable" },
+	deadline = { backend = "urlsession", stage = "http", failure_provenance = "verified",
+		network_status = "timed_out" },
 	http = { backend = "urlsession", stage = "http", failure_provenance = "unknown" },
 	file_create = { backend = "native_fs", stage = "file_create", failure_provenance = "unknown" },
 	file_write = { backend = "native_fs", stage = "file_write", failure_provenance = "unknown" },

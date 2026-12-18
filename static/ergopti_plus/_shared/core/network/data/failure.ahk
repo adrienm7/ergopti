@@ -86,9 +86,14 @@ _ManagedNetwork_Validate(Policy) {
 		for Capability in Action["requires"]
 			_ManagedNetwork_Require(Capabilities.Has(Capability), "Action needs an undeclared capability")
 	}
+	_ManagedNetwork_Require(_ManagedNetwork_Array(Policy.Get("kinds", 0)), "Managed network policy needs its presentation kinds")
+	for Kind in Policy["kinds"]
+		_ManagedNetwork_Require(Kind is String && Kind != "", "Invalid failure kind")
 	for Id, Cause in Policy["causes"] {
 		_ManagedNetwork_Require(Id is String && Cause is Map && Cause.Get("message_key", 0) is String
-			&& Cause["message_key"] != "" && _ManagedNetwork_Array(Cause.Get("actions", 0)), "Invalid managed network cause")
+			&& Cause["message_key"] != "" && _ManagedNetwork_Array(Cause.Get("actions", 0))
+			&& Cause.Get("kind", 0) is String && _ManagedNetwork_Contains(Policy["kinds"], Cause["kind"]),
+			"Invalid managed network cause")
 		for Action in Cause["actions"]
 			_ManagedNetwork_Require(Policy["actions"].Has(Action), "Cause has an undeclared action")
 	}
@@ -133,7 +138,17 @@ class ManagedNetworkFailureContract {
 		return Actions
 	}
 
-	/** Returns cause, locale key, rule id and action ids; never raw metadata. */
+	/**
+	 * The presentation kind of a cause, as the Lua interpreter's contract.kind:
+	 * "offline", "unavailable" or "error".
+	 */
+	Kind(Cause) {
+		Definition := _ManagedNetwork_Get(this.Policy["causes"], Cause)
+		_ManagedNetwork_Require(Definition is Map, "Unknown managed network cause")
+		return Definition["kind"]
+	}
+
+	/** Returns cause, locale key, kind, rule id and action ids; never raw metadata. */
 	Classify(Receipt, Capabilities) {
 		_ManagedNetwork_Require(Receipt is Map, "Managed network receipt must be a map")
 		Policy := this.Policy
@@ -162,6 +177,6 @@ class ManagedNetworkFailureContract {
 			Evidence := "invalid_receipt"
 		}
 		return Map("cause", Cause, "message_key", Policy["causes"][Cause]["message_key"],
-			"evidence", Evidence, "actions", this.Actions(Cause, Capabilities))
+			"kind", Policy["causes"][Cause]["kind"], "evidence", Evidence, "actions", this.Actions(Cause, Capabilities))
 	}
 }

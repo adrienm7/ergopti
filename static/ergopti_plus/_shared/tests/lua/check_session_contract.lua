@@ -62,7 +62,7 @@ return function(helpers, json, shared_root)
 		for _, rule in ipairs(corpus.actions) do
 			local allowed = {}
 			for _, phase in ipairs(rule.phases) do allowed[phase] = true end
-			for _, phase in ipairs({ "checking", "up_to_date", "available", "no_release", "error" }) do
+			for _, phase in ipairs({ "checking", "up_to_date", "available", "no_release", "error", "offline", "unavailable" }) do
 				helpers.it(rule.action .. " in " .. phase, function()
 					local session, effects = session_in(phase)
 					session.on_message({ action = rule.action, url = corpus.link, channel = corpus.switch_channel })
@@ -91,14 +91,20 @@ return function(helpers, json, shared_root)
 		local CheckResult = require("updater.engine.check_result")
 		for _, vector in ipairs(corpus.failure_reasons) do
 			helpers.it("upd-06: " .. vector.id, function()
-				local evidence = { rate_limited = vector.rate_limited == true, report = vector.report }
+				local evidence = { rate_limited = vector.rate_limited == true,
+					server_unavailable = vector.server_unavailable == true, report = vector.report }
 				local result = CheckResult.failure({ channel = "dev", current = "v0.0.0-dev.144" }, vector.reason,
 					"detail", evidence)
 				helpers.assert_eq(result.reason_key, vector.expect)
+				-- A missing network or an unavailable service is not the app's error
+				helpers.assert_eq(result.state, vector.expect_state, "phase")
 				-- The session admits the key the answer carries
 				local session, _, on_result = session_in("checking")
 				on_result(result)
 				helpers.assert_eq(session.message().reason_key, vector.expect)
+				helpers.assert_eq(session.message().state, vector.expect_state, "page phase")
+				-- Only the app's error offers today's log (and Report, by the actions table)
+				helpers.assert_eq(session.message().log_path ~= nil, vector.expect_state == "error", "log path")
 			end)
 		end
 		helpers.it("upd-06: the session refuses a key that is no reason and no network cause", function()
@@ -113,10 +119,10 @@ return function(helpers, json, shared_root)
 		local policy = assert(io.open(shared_root .. "/core/network/data/managed_network.json", "rb"))
 		local contract = require("core.network.engine.failure").new(json.decode(policy:read("*a")))
 		policy:close()
-		helpers.it("upd-13: the corpus holds the three named causes and the unnamed ones", function()
+		helpers.it("upd-13: the corpus holds the named causes, the notices and the unnamed ones", function()
 			local expected = {}
 			for _, vector in ipairs(corpus.native_receipts) do expected[vector.expect] = true end
-			for _, key in ipairs({ "network.failure.offline", "network.failure.certificate",
+			for _, key in ipairs({ "update_check.offline", "update_check.unavailable", "network.failure.certificate",
 				"network.failure.proxy", "updater.no_connection" }) do
 				helpers.assert_true(expected[key] == true, key)
 			end
@@ -125,7 +131,9 @@ return function(helpers, json, shared_root)
 			helpers.it("upd-13: " .. vector.id, function()
 				local report = contract.classify(vector.receipt, {})
 				helpers.assert_true(report.evidence ~= "invalid_receipt", "a well-formed receipt")
-				helpers.assert_eq(CheckResult.failure_key("no_connection", { report = report }), vector.expect)
+				local key, state = CheckResult.classify_failure("no_connection", { report = report })
+				helpers.assert_eq(key, vector.expect)
+				helpers.assert_eq(state, vector.expect_state, "phase")
 			end)
 		end
 	end)

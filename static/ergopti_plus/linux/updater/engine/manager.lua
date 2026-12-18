@@ -601,6 +601,9 @@ local function _build_fetch_request(channel, page)
 		max_body_bytes = MAX_RELEASE_BODY_BYTES,
 		follow_redirects = true,
 		https_only = true,
+		-- A missing network or a failing GitHub is not the app's error: the
+		-- transport logs it at INFO and the check logs its classified phase
+		failure_log_level = "info",
 	}
 	-- curl cannot create an ETag cache parent. Use conditional requests only
 	-- when the standard cache directory already exists; never shell out to make
@@ -789,6 +792,8 @@ local function _fetch_releases(channel, callback)
 				end
 				finish(nil, status, limited or result and result.error or "empty HTTP result", "no_connection",
 					{ rate_limited = limited ~= nil,
+						-- GitHub answered but is failing: the service is unavailable, the app is fine
+						server_unavailable = status >= 500 and status <= 599,
 						receipt = result and type(result.failure_receipt) == "table" and result.failure_receipt or nil })
 				return
 			else
@@ -1302,8 +1307,8 @@ local _network_contract = nil
 --- The evidence a failed check names (updater.check_result failure_key): the
 --- API's exhausted rate limit, and the managed-network cause the shared
 --- contract classifies from the fetch's native receipt. No receipt, no cause.
---- @param evidence table|nil { rate_limited = boolean, receipt = table|nil }
---- @return table|nil { rate_limited, report }
+--- @param evidence table|nil { rate_limited = boolean, server_unavailable = boolean, receipt = table|nil }
+--- @return table|nil { rate_limited, server_unavailable, report }
 function M._check_evidence(evidence)
 	if type(evidence) ~= "table" then return nil end
 	local report = nil
@@ -1318,7 +1323,8 @@ function M._check_evidence(evidence)
 		if classified then report = value
 		else Logger.error(LOG, "The check's failure receipt could not be classified: %s.", tostring(value)) end
 	end
-	return { rate_limited = evidence.rate_limited == true, report = report }
+	return { rate_limited = evidence.rate_limited == true,
+		server_unavailable = evidence.server_unavailable == true, report = report }
 end
 
 --- Checks the GitHub API for a newer release without blocking the event loop.
@@ -1349,14 +1355,21 @@ function M.check_for_updates(channel, callback)
 	local function publish_failure(status, fetch_error, reason, evidence)
 		_cached_release = known
 		_state = known and "available" or "idle"
-		Logger.warn(LOG, "Check failed (HTTP %d): %s.", status or 0,
-			tostring(fetch_error or "empty body"))
 		-- A failure the fetch did not classify is not claimed as a network one
 		if reason == nil then
 			Logger.error(LOG, "The release fetch failed without a reason; the check reports it as unexpected.")
 		end
-		publish_check(callback, known ~= nil, known, fetch_error or "empty body",
-			CheckResult.failure(base, reason or "unexpected", fetch_error or "empty body", M._check_evidence(evidence)))
+		local result = CheckResult.failure(base, reason or "unexpected", fetch_error or "empty body",
+			M._check_evidence(evidence))
+		-- An offline PC is no fault: INFO keeps the errors file for real ones
+		if result.state == "offline" then
+			Logger.info(LOG, "Check failed: offline, GitHub unreachable (HTTP %d): %s.", status or 0,
+				tostring(fetch_error or "empty body"))
+		else
+			Logger.warn(LOG, "Check failed (%s, HTTP %d): %s.", result.state, status or 0,
+				tostring(fetch_error or "empty body"))
+		end
+		publish_check(callback, known ~= nil, known, fetch_error or "empty body", result)
 	end
 	--- Publishes a list: the API's, or the public feed's when check_only.
 	local function publish_list(body, check_only)

@@ -73,7 +73,7 @@ helpers.describe("managed_http_protocol: the frames the worker writes", function
 	helpers.it("a transfer that failed after its head is still a failure", function()
 		local result = Protocol.result(74, head(200) .. frame(Protocol.TAG_BODY, "[") .. terminal("deadline"))
 		helpers.assert_eq(result.status, 0)
-		helpers.assert_eq(result.failure_receipt, {})
+		helpers.assert_eq(result.failure_receipt, Protocol.failure_receipt("deadline"))
 	end)
 	for _, case in ipairs({
 		{ "an empty output", "" },
@@ -104,13 +104,15 @@ helpers.describe("managed_http_protocol: the frames the worker writes", function
 end)
 
 helpers.describe("managed_http_protocol: what each closed reason proves", function()
-	helpers.it("names only offline, certificate and proxy, and copies each receipt", function()
+	helpers.it("names offline, certificate, proxy, an unreachable host and a timeout, and copies each receipt", function()
 		local Paths = require("core.fs.engine.paths")
 		local handle = assert(io.open(Paths.shared("core/network/data/managed_network.json"), "rb"))
 		local contract = require("core.network.engine.failure").new(Json.decode(handle:read("*a")))
 		handle:close()
 		for reason, cause in pairs({ offline = "offline", certificate = "certificate", proxy = "proxy",
-			connect = "unknown", http = "unknown", deadline = "unknown", file_write = "unknown", forged = "unknown" }) do
+			-- offline-update-check: a refused connection and a timeout are no app error
+			connect = "unreachable", deadline = "timeout",
+			http = "unknown", file_write = "unknown", forged = "unknown" }) do
 			local report = contract.classify(Protocol.failure_receipt(reason), {})
 			helpers.assert_eq(report.cause, cause, reason)
 			helpers.assert_true(report.evidence ~= "invalid_receipt", reason)

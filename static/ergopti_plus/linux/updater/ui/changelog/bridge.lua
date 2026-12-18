@@ -215,6 +215,9 @@ local function default_http_get(url, headers, timeout_ms, callback)
 		max_body_bytes = MAX_CHANGELOG_BYTES,
 		follow_redirects = true,
 		https_only = true,
+		-- An offline PC is no error: the page shows its network notice, and no
+		-- ERROR line may raise the error dialog for it
+		failure_log_level = "info",
 	}, function(result)
 		result = type(result) == "table" and result or {}
 		finish(result.status, result.body, result.ok == true and nil or result.error)

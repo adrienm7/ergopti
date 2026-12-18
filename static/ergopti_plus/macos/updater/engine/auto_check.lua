@@ -514,7 +514,8 @@ function M.new(opts)
 	--- @return string|nil reason
 	--- @return string|nil detail
 	--- @return table|nil evidence { rate_limited = true } for an exhausted limit,
-	---   { receipt } for a failed transfer whose transport gave its native receipt
+	---   { server_unavailable = true } for an HTTP 5xx answer, { receipt } for a
+	---   failed transfer whose transport gave its native receipt
 	local function read_response(result, request_copy, may_store)
 		local status = type(result) == "table" and tonumber(result.status) or 0
 		if status == 304 and request_copy then
@@ -539,6 +540,10 @@ function M.new(opts)
 		local limited = RateLimit.exhausted_detail(status, header_value(result.headers, "x-ratelimit-remaining"),
 			header_value(result.headers, "x-ratelimit-reset"))
 		if limited then return nil, "no_connection", limited, { rate_limited = true } end
+		-- GitHub answered but is failing: the service is unavailable, the app is fine
+		if status >= 500 and status <= 599 then
+			return nil, "no_connection", "HTTP " .. tostring(status), { server_unavailable = true }
+		end
 		local receipt = type(result) == "table" and type(result.failure_receipt) == "table"
 			and result.failure_receipt or nil
 		return nil, "no_connection",
@@ -550,7 +555,7 @@ function M.new(opts)
 	--- the exhausted rate limit, and the cause the managed-network contract
 	--- classifies from the transfer's native receipt. No receipt, no cause.
 	--- @param evidence table|nil read_response()'s evidence.
-	--- @return table|nil { rate_limited, report }
+	--- @return table|nil { rate_limited, server_unavailable, report }
 	local function check_evidence(evidence)
 		if type(evidence) ~= "table" then return nil end
 		local report = nil
@@ -559,7 +564,8 @@ function M.new(opts)
 			if classified then report = value
 			else Logger.error(LOG, "The check's failure receipt could not be classified: %s.", tostring(value)) end
 		end
-		return { rate_limited = evidence.rate_limited == true, report = report }
+		return { rate_limited = evidence.rate_limited == true,
+			server_unavailable = evidence.server_unavailable == true, report = report }
 	end
 
 	--- Reads the public releases Atom feed after the API gave no list, and
@@ -714,11 +720,19 @@ function M.new(opts)
 				local previous = load_record()
 				if previous then save_record(Schedule.record_check(previous, opts.now(), false)) end
 			end
-			Logger.warn(LOG, "Manual update check failed on channel '%s': %s.", tostring(channel), tostring(detail))
 			-- An exhausted rate limit (UPD-06) and a proxy, offline or certificate
 			-- cause the launcher's worker proved natively (UPD-13) are named in
 			-- the window; the API attempt's evidence stands when the feed fails too
-			answer(CheckResult.failure(base, reason, detail, check_evidence(evidence)))
+			local result = CheckResult.failure(base, reason, detail, check_evidence(evidence))
+			-- An offline Mac is no fault: INFO keeps the errors file for real ones
+			if result.state == "offline" then
+				Logger.info(LOG, "Manual update check on channel '%s': offline, GitHub unreachable (%s).",
+					tostring(channel), tostring(detail))
+			else
+				Logger.warn(LOG, "Manual update check failed on channel '%s' (%s): %s.", tostring(channel),
+					result.state, tostring(detail))
+			end
+			answer(result)
 		end
 		Logger.start(LOG, "Manual update check (channel %s)…", tostring(channel))
 		if type(channel) ~= "string" or Updater.channels().channel(channel) == nil then

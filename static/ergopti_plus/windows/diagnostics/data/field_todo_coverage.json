@@ -8,6 +8,12 @@
 	},
 	"points": [
 		{
+			"id": "offline_update_check",
+			"title": "Offline update check is a calm notice",
+			"checks": [],
+			"not_testable": "Needs the network cut by hand on a real machine and the window read by a person; the classification, the page phases and the log levels are unit-tested (check_session_contract offline vectors, test_offline_update_check, test_update_auto_check offline-update-check, test_only_fallback offline-update-check)."
+		},
+		{
 			"id": "one_folder_name",
 			"title": "App-named folders: the old folders moved at the first start of 1.2.1",
 			"checks": [],

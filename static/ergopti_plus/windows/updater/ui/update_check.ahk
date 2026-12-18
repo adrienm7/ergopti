@@ -50,7 +50,8 @@ global UC_PAGE_ACTIONS := Map("close", "", "update", "available", "whats_new", "
 global UC_INSTALL_ACTIONS := Map("update", true)
 
 ; The phases an answer may carry, as the page knows them
-global UC_ANSWER_STATES := Map("up_to_date", true, "available", true, "no_release", true, "error", true)
+global UC_ANSWER_STATES := Map("up_to_date", true, "available", true, "no_release", true, "error", true,
+	"offline", true, "unavailable", true)
 
 ; The reasons a failed check may give, as locale keys the page translates
 global UC_REASONS := Map(
@@ -58,6 +59,14 @@ global UC_REASONS := Map(
 	"parse_failed",  "updater.parse_failed",
 	"unexpected",    "update_check.error_unexpected",
 	"rate_limited",  "update_check.error_rate_limited")
+
+; The calm sentences of a missing network and of an unavailable service
+; (check_result.lua M.NOTICES)
+global UC_NOTICES := Map("offline", "update_check.offline", "unavailable", "update_check.unavailable")
+
+; The offline causes the generic notice covers; a proxy or a blocked host keeps
+; its own sentence (check_result.lua GENERIC_OFFLINE_CAUSES)
+global UC_GENERIC_OFFLINE_CAUSES := Map("offline", true, "unreachable", true)
 
 ; Replaces the window for the tests: called with the state instead of showing it
 global _UC_PresentFn := 0
@@ -106,9 +115,11 @@ UpdateCheck_Begin(Request, Current) {
 ; Shows the answer of one manual check. The answer of another check (superseded
 ; by a later click, or of a window closed meanwhile) is ignored.
 ; @param Request {Object} The manual check's request context.
-; @param Answer {Map} { state, current, latest?, others?, reason?, detail?, release? }:
-;   reason names a UC_REASONS entry for an error; release is the offered release
-;   object for "available".
+; @param Answer {Map} { state, current, latest?, others?, reason?, detail?, release?,
+;   rate_limited?, server_unavailable?, network_report? }: reason names a
+;   UC_REASONS entry for an error, whose evidence turns it into an "offline" or
+;   "unavailable" notice (UpdateCheck_ClassifyFailure); release is the offered
+;   release object for "available".
 ; @returns {Boolean} shown
 UpdateCheck_ShowResult(Request, Answer) {
 	global _UC_RequestId, _UC_Release, _UC_State, UC_ANSWER_STATES, UC_REASONS
@@ -123,15 +134,24 @@ UpdateCheck_ShowResult(Request, Answer) {
 	State := Map("state", Phase, "channel", Request.Channel,
 		"current", Answer.Get("current", ""), "latest", Answer.Get("latest", ""),
 		"others", Answer.Get("others", []))
+	if (Phase == "offline" || Phase == "unavailable")
+		throw ValueError("An update-check failure names its reason, not its phase: " . Phase)
 	if (Phase == "error") {
 		Reason := Answer.Get("reason", "")
 		if !UC_REASONS.Has(Reason)
 			throw ValueError("Unknown update-check failure reason: " . Reason)
-		Key := UpdateCheck_FailureKey(Reason, Answer.Get("rate_limited", false) == true,
-			Answer.Get("network_report", 0))
+		Failure := UpdateCheck_ClassifyFailure(Reason, Answer.Get("rate_limited", false) == true,
+			Answer.Get("server_unavailable", false) == true, Answer.Get("network_report", 0))
+		Key := Failure["key"]
+		Phase := Failure["state"]
+		State["state"] := Phase
 		State["reason_key"] := Key
-		State["detail"] := Key == UC_REASONS[Reason] ? Answer.Get("detail", "") : ""
-		State["log_path"] := LoggerTodayLogPath()
+		; A missing network or an unavailable service is no error: neither
+		; Report nor today's log is offered for it
+		if (Phase == "error") {
+			State["detail"] := Key == UC_REASONS[Reason] ? Answer.Get("detail", "") : ""
+			State["log_path"] := LoggerTodayLogPath()
+		}
 	}
 	Release := (Phase == "available") ? Answer["release"] : 0
 	if (Phase == "available") {
@@ -152,6 +172,8 @@ UpdateCheck_ShowResult(Request, Answer) {
 	Accepted := _UpdateCheck_Present(State, false, Current)
 	if !Current.Call()
 		return false
+	; Only the app's error opens the managed failure window; an offline or
+	; unavailable notice stays in the update-check window alone
 	if Accepted && Phase == "error" && ManagedNetworkFailureWindows_CanonicalReport(Answer.Get("network_report", 0))
 		_UpdateCheck_ShowManagedFailure(Request, State, Answer["network_report"])
 	else if IsObject(FailureOwner)
@@ -168,18 +190,43 @@ UpdateCheck_ShowResult(Request, Answer) {
 ; @param RateLimited {Boolean} The API answered with an exhausted rate limit.
 ; @param Report {Map|Integer} The canonical managed-network report, or 0.
 ; @returns {String} key
-UpdateCheck_FailureKey(Reason, RateLimited := false, Report := 0) {
-	global UC_REASONS
+UpdateCheck_FailureKey(Reason, RateLimited := false, Report := 0, ServerUnavailable := false) {
+	return UpdateCheck_ClassifyFailure(Reason, RateLimited, ServerUnavailable, Report)["key"]
+}
+
+; The reason key and the page phase of a failed check, by the rule the Lua
+; drivers share (_shared/updater/engine/check_result.lua classify_failure), both
+; replaying check_session_vectors.json failure_reasons: only an unreached list
+; reads evidence. An exhausted rate limit or an HTTP 5xx is an unavailable
+; service; a canonical network cause takes its kind from managed_network.json
+; (offline: a calm notice; unavailable: try later; error: its own sentence on
+; the error path); an unknown cause proves nothing and stays an error.
+; @param Reason {String} A UC_REASONS name.
+; @param RateLimited {Boolean} The API answered with an exhausted rate limit.
+; @param ServerUnavailable {Boolean} The API answered an HTTP 5xx.
+; @param Report {Map|Integer} The canonical managed-network report, or 0.
+; @returns {Map} { key, state } where state is "error", "offline" or "unavailable".
+UpdateCheck_ClassifyFailure(Reason, RateLimited := false, ServerUnavailable := false, Report := 0) {
+	global UC_REASONS, UC_NOTICES, UC_GENERIC_OFFLINE_CAUSES
 	if !UC_REASONS.Has(Reason)
 		throw ValueError("Unknown update-check failure reason: " . Reason)
 	if (Reason != "no_connection")
-		return UC_REASONS[Reason]
+		return Map("key", UC_REASONS[Reason], "state", "error")
 	if RateLimited
-		return UC_REASONS["rate_limited"]
+		return Map("key", UC_REASONS["rate_limited"], "state", "unavailable")
+	if ServerUnavailable
+		return Map("key", UC_NOTICES["unavailable"], "state", "unavailable")
 	NetworkKey := ManagedNetworkFailureWindows_MessageKey(Report)
-	if (NetworkKey != "" && Report.Get("cause", "") != "unknown")
-		return NetworkKey
-	return UC_REASONS[Reason]
+	Kind := ManagedNetworkFailureWindows_Kind(Report)
+	if (NetworkKey != "" && Kind != "" && Report.Get("cause", "") != "unknown") {
+		if (Kind == "offline")
+			return Map("key", UC_GENERIC_OFFLINE_CAUSES.Has(Report["cause"]) ? UC_NOTICES["offline"] : NetworkKey,
+				"state", "offline")
+		if (Kind == "unavailable")
+			return Map("key", UC_NOTICES["unavailable"], "state", "unavailable")
+		return Map("key", NetworkKey, "state", "error")
+	}
+	return Map("key", UC_REASONS[Reason], "state", "error")
 }
 
 ; Offers a release a manual check found: the window shows it with its Update
@@ -248,6 +295,9 @@ _UpdateCheck_StateJson(State) {
 	if (State["state"] == "error") {
 		Json .= ',"reason_key":' . JsonStringLiteral(State["reason_key"])
 			. ',"log_path":' . JsonStringLiteral(State["log_path"])
+	} else if (State["state"] == "offline" || State["state"] == "unavailable") {
+		; A notice names its sentence only: no log for the page to offer
+		Json .= ',"reason_key":' . JsonStringLiteral(State["reason_key"])
 	}
 	return Json . '}'
 }

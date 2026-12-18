@@ -27,7 +27,7 @@ end
 --- @param corpus table Decoded independent failure_vectors.json.
 --- @param helpers table The driver's test registration and assertion helpers.
 function M.run(policy, corpus, helpers)
-	assert(corpus.schema_version == 1 and #corpus.vectors == 53, "independent network failure inventory")
+	assert(corpus.schema_version == 1 and #corpus.vectors == 64, "independent network failure inventory")
 	local contract = Failure.new(policy)
 	for _, vector in ipairs(corpus.vectors) do
 		helpers.it("managed network receipt: " .. vector.id, function()
@@ -43,8 +43,11 @@ function M.run(policy, corpus, helpers)
 				end
 			end
 			if vector.evidence then helpers.assert_eq(report.evidence, vector.evidence, vector.id .. " evidence") end
+			if vector.kind then helpers.assert_eq(report.kind, vector.kind, vector.id .. " kind") end
+			helpers.assert_eq(report.kind, contract.kind(report.cause), vector.id .. " kind of its cause")
 			for key in pairs(report) do
-				helpers.assert_true(key == "cause" or key == "message_key" or key == "evidence" or key == "actions",
+				helpers.assert_true(key == "cause" or key == "message_key" or key == "kind" or key == "evidence"
+					or key == "actions",
 					"failure report must not copy URLs, stderr, paths or credentials")
 			end
 		end)
@@ -57,6 +60,27 @@ function M.run(policy, corpus, helpers)
 		local actions = contract.actions("unknown", current)
 		helpers.assert_eq(#actions, 1)
 		helpers.assert_eq(actions[1].id, "diagnostics")
+	end)
+
+	helpers.it("managed network policy refuses a cause without a declared kind", function()
+		local malformed = copy(policy)
+		malformed.causes.offline.kind = nil
+		helpers.assert_eq(pcall(Failure.new, malformed), false)
+		malformed = copy(policy)
+		malformed.causes.offline.kind = "calm"
+		helpers.assert_eq(pcall(Failure.new, malformed), false)
+		malformed = copy(policy)
+		malformed.kinds = nil
+		helpers.assert_eq(pcall(Failure.new, malformed), false)
+	end)
+
+	helpers.it("managed network offline and timeout causes have their kinds", function()
+		helpers.assert_eq(contract.kind("offline"), "offline")
+		helpers.assert_eq(contract.kind("unreachable"), "offline")
+		helpers.assert_eq(contract.kind("timeout"), "unavailable")
+		helpers.assert_eq(contract.kind("certificate"), "error")
+		helpers.assert_eq(contract.kind("unknown"), "error")
+		helpers.assert_eq(pcall(contract.kind, "imaginary"), false)
 	end)
 
 	helpers.it("managed network policy refuses unknown receipt fields", function()

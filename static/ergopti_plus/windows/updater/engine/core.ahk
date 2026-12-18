@@ -2714,8 +2714,14 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 		} else {
 			try LoggerWarn("Updater", "GitHub refused the releases request (HTTP {1}) for '{2}'.", Status, Url)
 		}
+	} else if (Status == 0) {
+		; No HTTP answer at all: the managed-network report of this request names
+		; the cause, and the check logs it at the level its kind deserves (an
+		; offline PC writes nothing to the errors file)
+		try LoggerInfo("Updater", "GitHub API gave no HTTP response for '{1}'.", Url)
 	} else {
 		try LoggerWarn("Updater", "GitHub API HTTP {1} for '{2}'.", Status, Url)
+		_Updater_RecordServerUnavailable(Request?, Status)
 	}
 	; The list answers every channel: keep this channel's latest release so every
 	; downstream parser receives a single-object JSON string. A manual check also
@@ -2729,6 +2735,18 @@ _Updater_InterpretResponse(Status, Body, Etag, Channel, Url, Request := unset,
 		Json := _Updater_SelectChannelRelease(Json, Channel, Index)
 	}
 	return Json
+}
+
+; Records on a check that GitHub answered an HTTP 5xx: the window then says the
+; service is unavailable, not that the app failed (check_result.lua
+; classify_failure, server_unavailable). Like RateLimited, the flag stays for
+; the whole check, so the feed's own failure cannot hide the API's answer.
+; @param Request {Object|unset} The check's request context, when it has one.
+; @param Status {Integer} The HTTP status of the answer.
+_Updater_RecordServerUnavailable(Request?, Status := 0) {
+	if !IsSet(Request) || !IsObject(Request) || !(Status is Integer) || Status < 500 || Status > 599
+		return
+	Request.ServerUnavailable := true
 }
 
 ; Reports whether a payload's first significant character opens an array,
@@ -2958,8 +2976,13 @@ _Updater_FeedPercentDecode(Segment) {
 ; @returns {String} The release object; UPDATER_NO_CHANNEL_RELEASE; "" on a failure.
 _Updater_InterpretFeedResponse(Status, Body, Channel, Request) {
 	global UPDATER_GH_OWNER, UPDATER_GH_REPO
+	if (Status == 0) {
+		try LoggerInfo("Updater", "The public release feed gave no HTTP response.")
+		return ""
+	}
 	if (Status != 200) {
 		try LoggerWarn("Updater", "The public release feed answered HTTP {1}.", Status)
+		_Updater_RecordServerUnavailable(Request, Status)
 		return ""
 	}
 	List := _Updater_ParseReleaseFeed(Body, UPDATER_GH_OWNER, UPDATER_GH_REPO, &Detail)

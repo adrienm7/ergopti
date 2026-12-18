@@ -114,6 +114,37 @@ every maintainer request here.
   live only in the TODO-tests files. Never commit a non-anonymized field report, never cancel a CI run you did not
   start, never use `git stash`, `reset` or `clean` as shortcuts.
 
+## Offline update checks and the install prompt (maintainer reports, 2026-12-18)
+
+Reported: with the Internet cut, « Rechercher les mises à jour » showed an error although no part of the app had failed.
+The two cases had to be told apart. Second report: after choosing to install, a second prompt still asked « Installer
+et relancer » or « Installer à la fermeture ».
+
+Done on the three OS: a failed check is now `offline` (a calm notice, no Report, no log line, nothing in the errors
+file), `unavailable` (HTTP 5xx, rate limit, timeout: try later) or `error` (the previous path). The network causes
+carry their kind in `_shared/core/network/data/managed_network.json` (new causes `unreachable` and `timeout`), read
+by `check_result.classify_failure` and `UpdateCheck_ClassifyFailure`. The Sparkle driver installs and relaunches
+once the user chose Install, with no ready-to-install prompt. Windows and Linux had no second prompt. Field checks:
+`offline_update_check` (three TODO-tests files), `install_without_reprompt` (macOS). Left:
+
+- [ ] **The Versions window does not name an offline PC.** Its pages (`_shared/updater/engine/release_sources.lua`,
+      `windows/updater/ui/changelog/init.ahk`) already show an in-page network sentence without Report. But
+      `release_sources` logs WARNING « Release sources exhausted » for an offline PC, and the macOS and Linux
+      transports drop the receipt. Pass the receipt to `release_sources` and pick `changelog_window.error_network`
+      at INFO when its kind is offline.
+- [ ] **The macOS background check cannot classify its failure.** It runs over `hs.http`, which gives no native
+      receipt, and logs WARNING « Background check failed » offline. Move it to the launcher worker
+      (`managed_http_worker`), as the manual check does, then log offline at INFO.
+- [ ] **Other network features still log offline as an error:** the LLM model downloads and API tests (Windows
+      `ai/ui/menu/api_entries.ahk`, Linux `ai/engine/remote`), the layout catalogue update (`installed_update_manager`)
+      and the Ollama install. They show the managed-network page, which now names `unreachable` and `timeout`. Make
+      them pick their surface from the cause's kind.
+- [ ] **Sparkle still asks « Installer / Plus tard » after the update window's « Mettre à jour ».** Every Sparkle
+      check starts from a URL command, and the router refuses an `install` command on purpose
+      (`UpdaterCommandRouterTests`): another process could otherwise install without the user. Skipping that offer
+      needs a consent token the launcher can verify (for example a nonce Lua gets from the launcher), not a new URL
+      verb. Decided by the agent on 2026-12-18, to review by the maintainer.
+
 ## Open since the 2026-11-17 pass
 
 - [ ] **Studio speed bounds on a quiet PC (maintainer: « ces tests avec seuil magic value c'est vraiment

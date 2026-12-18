@@ -755,6 +755,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_release_list_budget.ahk
 #Include unit/updater/engine/test_check_only_fallback.ahk
 #Include unit/updater/engine/test_check_session_vectors.ahk
+#Include unit/updater/engine/test_offline_update_check.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk
 ; The About row actions; menu_init.ahk is included with the tray root below.
 #Include ../menu/ui/builder/actions.ahk

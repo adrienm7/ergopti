@@ -243,6 +243,21 @@ engine's evdev code. Action: change the contract with
 `test-nav-layer-keys.cjs`. The navigation layer editor window and its
 per-key legends were retired on 2026-11-15.
 
+### project-a-network-failure-picks-its-surface-from-its-kind
+
+Each cause of `_shared/core/network/data/managed_network.json` carries a
+`kind`: `offline` (the network or route is missing: a calm notice, INFO,
+no Report), `unavailable` (the server is late or failing: try later) or
+`error` (the app's error path). A host decides its window, log level and
+Report button from the kind (`contract.kind`, `ManagedNetworkFailureContract.Kind`),
+never from the cause name or an HTTP code. A DNS failure or a refused direct
+connection is the `unreachable` cause, not `offline`: the vectors
+`curl_*_is_not_offline_proof` keep that line. The update check maps kinds to
+its page phases in `check_result.classify_failure` and
+`UpdateCheck_ClassifyFailure`, pinned by `check_session_vectors.json`
+failure_reasons. Action: add a cause with its kind and a vector, and route a
+new network feature's failure through the kind.
+
 ### project-inline-webviews-cannot-fetch-their-locale
 
 macOS loads every shared page inline (`wv:html`, about:blank origin) and

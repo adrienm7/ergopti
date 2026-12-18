@@ -41,7 +41,21 @@
 	var channels = createUpdateChannels(window.UPDATE_CHANNEL_REGISTRY);
 
 	// The phases the host reports, and which of them offer an install
-	var STATES = { checking: true, up_to_date: true, available: true, no_release: true, error: true };
+	// offline and unavailable are failed checks that are not the app's error: a
+	// calm notice without Report or today's log (check_result.classify_failure)
+	var STATES = {
+		checking: true,
+		up_to_date: true,
+		available: true,
+		no_release: true,
+		error: true,
+		offline: true,
+		unavailable: true
+	};
+	var NOTICE_HEADINGS = {
+		offline: 'update_check.offline_heading',
+		unavailable: 'update_check.unavailable_heading'
+	};
 
 	// The host's last state message; null until it arrives
 	var state = null;
@@ -247,6 +261,15 @@
 				});
 				document.getElementById('logged').textContent = t('update_check.logged_in', {
 					path: text(state.log_path)
+				});
+				break;
+			case 'offline':
+			case 'unavailable':
+				line1.textContent = t(NOTICE_HEADINGS[phase]);
+				line2.textContent = t(text(state.reason_key), {
+					channel: channel,
+					tag: latest,
+					current: current
 				});
 				break;
 		}

@@ -46,7 +46,9 @@ const REASON_KEYS = [
 	'updater.parse_failed',
 	'update_check.error_unexpected',
 	'update_check.error_no_asset',
-	'update_check.error_rate_limited'
+	'update_check.error_rate_limited',
+	'update_check.offline',
+	'update_check.unavailable'
 ];
 
 // The managed-network causes a failed check names when its evidence proves one
@@ -55,7 +57,9 @@ const NETWORK_CAUSE_KEYS = [
 	'network.failure.proxy',
 	'network.failure.offline',
 	'network.failure.certificate',
-	'network.failure.host_blocked'
+	'network.failure.host_blocked',
+	'network.failure.unreachable',
+	'network.failure.timeout'
 ];
 
 // Translations that are the English word in that language too
@@ -397,6 +401,43 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 	expect(el['btn-update'].hidden, 'a failure offers an update');
 	expect(el.others.hidden, 'a failure lists other channels it never read');
 
+	// A missing network is a calm notice, not an error: no Report, no log
+	// (check_result.classify_failure, maintainer report 2026-12-18)
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		others: OTHERS
+	});
+	expect(
+		el.line1.textContent === en['update_check.offline_heading'],
+		`offline reads "${el.line1.textContent}"`
+	);
+	expect(el.line2.textContent === en['update_check.offline'], 'offline gives no sentence');
+	expect(el['btn-report'].hidden, 'offline offers a GitHub report');
+	expect(el['btn-open-log'].hidden, 'offline offers the log');
+	expect(el.logged.hidden, 'offline names a log file');
+	expect(el['btn-update'].hidden, 'offline offers an update');
+	expect(el.others.hidden, 'offline lists other channels it never read');
+
+	// An unavailable service says to try later, without Report or log
+	receive({
+		type: 'state',
+		state: 'unavailable',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.unavailable'
+	});
+	expect(
+		el.line1.textContent === en['update_check.unavailable_heading'],
+		`unavailable reads "${el.line1.textContent}"`
+	);
+	expect(el.line2.textContent === en['update_check.unavailable'], 'unavailable gives no sentence');
+	expect(el['btn-report'].hidden, 'an unavailable service offers a GitHub report');
+	expect(el['btn-open-log'].hidden, 'an unavailable service offers the log');
+
 	// Every reason, and every network cause, renders in full
 	for (const key of [...REASON_KEYS, ...NETWORK_CAUSE_KEYS]) {
 		receive({
@@ -575,9 +616,45 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 			`UC_REASONS maps '${reason}' to ${key}, check_result.REASONS to ${luaReasons.get(reason)}`
 		);
 	}
+	// The calm notices of a missing network and an unavailable service, one
+	// table per host, pinned together (maintainer report 2026-12-18)
+	const luaNotices = new Map(
+		pairs(
+			block(lua, /M\.NOTICES\s*=\s*\{([\s\S]*?)\n\}/, 'check_result.NOTICES'),
+			/(\w+)\s*=\s*"([^"]+)"/g
+		)
+	);
+	const ahkNotices = new Map(
+		pairs(block(ahk, /global UC_NOTICES := Map\(([^)]*)\)/, 'UC_NOTICES'), /"(\w+)",\s*"([^"]+)"/g)
+	);
 	expect(
-		sorted(luaReasons.values()) === sorted(REASON_KEYS),
-		'REASON_KEYS must list exactly the locale keys of check_result.REASONS'
+		luaNotices.size === 2,
+		`check_result.NOTICES lists ${luaNotices.size} notices, expected 2`
+	);
+	expect(
+		sorted([...luaNotices].map((p) => p.join('='))) ===
+			sorted([...ahkNotices].map((p) => p.join('='))),
+		'UC_NOTICES and check_result.NOTICES differ'
+	);
+	expect(
+		sorted([...luaReasons.values(), ...luaNotices.values()]) === sorted(REASON_KEYS),
+		'REASON_KEYS must list exactly the locale keys of check_result.REASONS and NOTICES'
+	);
+	const luaOffline = [
+		...block(lua, /local GENERIC_OFFLINE_CAUSES = \{([^}]*)\}/, 'GENERIC_OFFLINE_CAUSES').matchAll(
+			/(\w+)\s*=\s*true/g
+		)
+	].map((m) => m[1]);
+	const ahkOffline = [
+		...block(
+			ahk,
+			/global UC_GENERIC_OFFLINE_CAUSES := Map\(([^)]*)\)/,
+			'UC_GENERIC_OFFLINE_CAUSES'
+		).matchAll(/"(\w+)",\s*true/g)
+	].map((m) => m[1]);
+	expect(
+		luaOffline.length === 2 && sorted(luaOffline) === sorted(ahkOffline),
+		'UC_GENERIC_OFFLINE_CAUSES and check_result GENERIC_OFFLINE_CAUSES differ'
 	);
 
 	const luaStates = [
@@ -596,8 +673,8 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 		.map((m) => m[1])
 		.filter((phase) => phase !== 'checking');
 	expect(
-		luaStates.length === 4,
-		`check_result.STATES lists ${luaStates.length} phases, expected 4`
+		luaStates.length === 6,
+		`check_result.STATES lists ${luaStates.length} phases, expected 6`
 	);
 	expect(
 		sorted(ahkStates) === sorted(luaStates),

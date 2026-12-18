@@ -457,7 +457,7 @@ helpers.describe("release_installer: the download failure receipt (upd-11)", fun
 		for _, case in ipairs({
 			{ "FAILED native:offline\n", "offline" }, { "FAILED native:certificate\n", "certificate" },
 			{ "FAILED native:proxy\n", "proxy" }, { "FAILED native:file_write\n", "unknown" },
-			{ "FAILED native:connect\n", "unknown" }, { "FAILED curl:5\n", "proxy" },
+			{ "FAILED native:connect\n", "unreachable" }, { "FAILED curl:5\n", "proxy" },
 			{ "FAILED curl:60\n", "certificate" }, { "FAILED curl:22\n", "unknown" },
 			{ "FAILED native:forged\n", "unknown" }, { "", "unknown" }, { "READY /x\n", "unknown" },
 		}) do

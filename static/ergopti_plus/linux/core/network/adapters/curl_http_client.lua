@@ -394,6 +394,26 @@ local function optional_service_failure(request, result)
 		and receipt.failure_provenance == "verified" and (request.exit_code == 0 or request.exit_code == 22)
 end
 
+--- Recognizes a missing network or a failing server from original native
+--- facts: no HTTP answer because the host name did not resolve, the connection
+--- was refused or the transfer timed out (curl exits 6, 7 and 28 at the connect
+--- stage), or a verified HTTP 5xx. A caller that asked for the "info" level
+--- classifies and logs these itself (the updater's check), so they are no
+--- error here; anything else keeps the ERROR line.
+--- @param request table
+--- @param result table
+--- @return boolean
+local function connectivity_failure(request, result)
+	local receipt = result.failure_receipt
+	if type(receipt) ~= "table" or receipt.backend ~= "curl" or receipt.failure_provenance ~= "verified"
+		or receipt.curl_exit ~= request.exit_code or receipt.http_status ~= result.status then return false end
+	if result.status == 0 then
+		return receipt.stage == "connect"
+			and (request.exit_code == 6 or request.exit_code == 7 or request.exit_code == 28)
+	end
+	return result.status >= 500 and result.status <= 599 and receipt.stage == "http"
+end
+
 --- Publishes one terminal result and makes all stale callbacks inert.
 --- @param request table
 --- @param result table
@@ -458,6 +478,8 @@ local function finish(request, result, suppress_callback, transport_failure)
 	elseif result.error ~= "cancelled" then
 		if transport_failure == true and request.failure_log_level == "warn" and optional_service_failure(request, result) then
 			Logger.warn(LOG, "HTTP request failed: %s.", tostring(result.error))
+		elseif transport_failure == true and request.failure_log_level == "info" and connectivity_failure(request, result) then
+			Logger.info(LOG, "HTTP request failed: %s (the caller names the cause).", tostring(result.error))
 		else
 			Logger.error(LOG, "HTTP request failed: %s.", tostring(result.error))
 		end
@@ -706,6 +728,14 @@ local function native_receipt(request, result)
 	elseif result.status and result.status > 0 then stage, provenance = "http", "verified"
 	elseif request.exit_code == 7 and connect ~= nil and request.proxy_metrics_available and used == "1" then
 		stage, provenance = "proxy_connect", "verified"
+	elseif (request.exit_code == 6 or request.exit_code == 7) and request.proxy_selection.mode == "direct" then
+		-- The admitted route is direct, so no proxy stood between: the host's own
+		-- name failed to resolve, or the host refused the connection
+		-- (managed_network.json curl_host_unreachable)
+		stage, provenance = "connect", "verified"
+	elseif request.exit_code == 28 and (result.status or 0) == 0 then
+		-- No answer within the deadline (managed_network.json curl_timeout)
+		stage, provenance = "connect", "verified"
 	end
 	result.failure_receipt = {
 		stage = stage, backend = "curl", failure_provenance = provenance,
@@ -955,7 +985,7 @@ local function admit_metadata(url, headers, body, options)
 	if type(options) ~= "table" then return nil, "native HTTP options are invalid" end
 	local failure_log_level = rawget(options, "failure_log_level")
 	if failure_log_level == nil then failure_log_level = "error" end
-	if failure_log_level ~= "error" and failure_log_level ~= "warn" then
+	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info" then
 		return nil, "HTTP failure log level is invalid"
 	end
 	if type(headers) ~= "table" then return nil, "native HTTP headers are invalid" end

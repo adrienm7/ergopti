@@ -110,37 +110,55 @@
 		},
 		"network_status": {
 			"type": "string",
-			"values": ["disconnected", "unavailable"]
+			"values": ["disconnected", "unreachable", "timed_out", "unavailable"]
 		}
 	},
+	"kinds": ["offline", "unavailable", "error"],
 	"causes": {
 		"certificate": {
 			"message_key": "network.failure.certificate",
-			"actions": ["retry", "alternative_backend", "diagnostics"]
+			"actions": ["retry", "alternative_backend", "diagnostics"],
+			"kind": "error"
 		},
 		"proxy": {
 			"message_key": "network.failure.proxy",
-			"actions": ["retry", "proxy_settings", "diagnostics"]
+			"actions": ["retry", "proxy_settings", "diagnostics"],
+			"kind": "offline"
 		},
 		"host_blocked": {
 			"message_key": "network.failure.host_blocked",
-			"actions": ["retry", "alternative_backend", "proxy_settings", "diagnostics"]
+			"actions": ["retry", "alternative_backend", "proxy_settings", "diagnostics"],
+			"kind": "offline"
 		},
 		"offline": {
 			"message_key": "network.failure.offline",
-			"actions": ["retry", "proxy_settings", "diagnostics"]
+			"actions": ["retry", "proxy_settings", "diagnostics"],
+			"kind": "offline"
+		},
+		"unreachable": {
+			"message_key": "network.failure.unreachable",
+			"actions": ["retry", "proxy_settings", "diagnostics"],
+			"kind": "offline"
+		},
+		"timeout": {
+			"message_key": "network.failure.timeout",
+			"actions": ["retry", "diagnostics"],
+			"kind": "unavailable"
 		},
 		"disk": {
 			"message_key": "network.failure.disk",
-			"actions": ["retry", "download_folder", "diagnostics"]
+			"actions": ["retry", "download_folder", "diagnostics"],
+			"kind": "error"
 		},
 		"permission": {
 			"message_key": "network.failure.permission",
-			"actions": ["retry", "download_folder", "diagnostics"]
+			"actions": ["retry", "download_folder", "diagnostics"],
+			"kind": "error"
 		},
 		"unknown": {
 			"message_key": "network.failure.unknown",
-			"actions": ["retry", "diagnostics"]
+			"actions": ["retry", "diagnostics"],
+			"kind": "error"
 		}
 	},
 	"capabilities": [
@@ -338,6 +356,79 @@
 				"stage": ["proxy_resolve"],
 				"failure_provenance": ["verified"],
 				"proxy_resolution_status": ["unavailable"]
+			}
+		},
+		{
+			"id": "winhttp_direct_host_unreachable",
+			"cause": "unreachable",
+			"when": {
+				"backend": ["winhttp"],
+				"stage": ["connect"],
+				"failure_provenance": ["verified"],
+				"proxy_mode": ["direct"],
+				"native_errno_domain": ["win32"],
+				"native_errno": ["12007", "12029", "12030"]
+			}
+		},
+		{
+			"id": "winhttp_selected_proxy_unreachable",
+			"cause": "proxy",
+			"when": {
+				"backend": ["winhttp"],
+				"stage": ["connect"],
+				"failure_provenance": ["verified"],
+				"proxy_mode": ["selected"],
+				"native_errno_domain": ["win32"],
+				"native_errno": ["12029"]
+			}
+		},
+		{
+			"id": "winhttp_timeout",
+			"cause": "timeout",
+			"when": {
+				"backend": ["winhttp"],
+				"stage": ["connect", "http"],
+				"failure_provenance": ["verified"],
+				"native_errno_domain": ["win32"],
+				"native_errno": ["12002"]
+			}
+		},
+		{
+			"id": "curl_host_unreachable",
+			"cause": "unreachable",
+			"when": {
+				"backend": ["curl"],
+				"stage": ["connect"],
+				"failure_provenance": ["verified"],
+				"curl_exit": [6, 7]
+			}
+		},
+		{
+			"id": "curl_timeout",
+			"cause": "timeout",
+			"when": {
+				"backend": ["curl"],
+				"stage": ["connect", "http"],
+				"failure_provenance": ["verified"],
+				"curl_exit": [28]
+			}
+		},
+		{
+			"id": "verified_unreachable_host",
+			"cause": "unreachable",
+			"when": {
+				"stage": ["connect"],
+				"failure_provenance": ["verified"],
+				"network_status": ["unreachable"]
+			}
+		},
+		{
+			"id": "verified_timed_out_request",
+			"cause": "timeout",
+			"when": {
+				"stage": ["connect", "http"],
+				"failure_provenance": ["verified"],
+				"network_status": ["timed_out"]
 			}
 		}
 	],

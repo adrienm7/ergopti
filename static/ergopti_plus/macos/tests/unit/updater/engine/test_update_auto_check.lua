@@ -644,7 +644,28 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 		helpers.assert_eq(#answers, 0, "the first completion owns the pending fallback")
 		ctx.pending[2]({ ok = false, status = 500, error = "HTTP 500" })
 		helpers.assert_eq(#answers, 1)
-		helpers.assert_eq(answers[1].reason_key, "updater.no_connection")
+		-- GitHub answered 500: the service is unavailable, the app did not fail
+		helpers.assert_eq(answers[1].state, "unavailable")
+		helpers.assert_eq(answers[1].reason_key, "update_check.unavailable")
+	end)
+
+	-- Maintainer report 2026-12-18: with the Internet cut, the check showed an
+	-- error with a Report button although nothing in the app had failed.
+	helpers.it("offline-update-check: an HTTP 503 says the service is unavailable", function()
+		local ctx = build({ now = T0, record = { seed = SEED }, defer = true })
+		local answers = check_now(ctx, "dev")
+		ctx.pending[1]({ ok = false, status = 503, error = "HTTP 503", headers = {} })
+		ctx.pending[2]({ ok = false, status = 0, headers = {}, error = "native offline (exit 74)" })
+		helpers.assert_eq(#answers, 1)
+		helpers.assert_eq(answers[1].state, "unavailable")
+		helpers.assert_eq(answers[1].reason_key, "update_check.unavailable")
+	end)
+	helpers.it("offline-update-check: a malformed list stays the app's error", function()
+		local ctx = build({ now = T0, record = { seed = SEED }, defer = true })
+		local answers = check_now(ctx, "dev")
+		ctx.pending[1]({ ok = true, status = 200, body = "[", headers = {} })
+		helpers.assert_eq(answers[1].state, "error")
+		helpers.assert_eq(answers[1].reason_key, "updater.parse_failed")
 	end)
 
 	-- UPD-06: an exhausted rate limit read « Could not reach GitHub »
@@ -681,6 +702,9 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 			ctx.pending[2]({ ok = false, status = 0, headers = {}, error = "native offline (exit 74)" })
 			helpers.assert_eq(#answers, 1)
 			helpers.assert_eq(answers[1].reason_key, vector.expect)
+			-- offline-update-check: an offline Mac or a refused connection is a
+			-- calm notice, a timeout an unavailable service, never the app's error
+			helpers.assert_eq(answers[1].state, vector.expect_state, "the phase")
 		end)
 	end
 
