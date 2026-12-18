@@ -53,6 +53,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { isLocalWindowsHost, reportNotExecuted } = require('./lib/host-capabilities.cjs');
+// The application's XDG folder, which install.sh seeds under the config root.
+const APP_FOLDER = require('../lib/products.cjs').name('app', 'folder');
 
 // A checkout install compiles the Linux native archive helper before it copies
 // anything; Git Bash has no Linux C toolchain, so no scenario can complete.
@@ -672,7 +674,7 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		seed(home, configRoot) {
 			for (const file of [
 				path.join(home, '.local/lib/ergopti/_shared/hotstrings/data/catalogue/legacy.toml'),
-				path.join(configRoot, 'ergopti/hotstrings/legacy.toml')
+				path.join(configRoot, APP_FOLDER, 'hotstrings', 'legacy.toml')
 			]) {
 				fs.mkdirSync(path.dirname(file), { recursive: true });
 				fs.writeFileSync(file, legacyPack);
@@ -684,12 +686,12 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		for (const relative of [
 			'systemd/user/ergopti-hotstrings.service',
 			'autostart/ergopti-hotstrings.desktop',
-			'ergopti/hotstrings/.ergopti-canonical-packs-v2'
+			`${APP_FOLDER}/hotstrings/.ergopti-canonical-packs-v2`
 		]) {
 			if (!fs.existsSync(path.join(run.configRoot, relative)))
 				errors.push(`XDG config installation did not publish ${relative}`);
 		}
-		const hotstrings = path.join(run.configRoot, 'ergopti/hotstrings');
+		const hotstrings = path.join(run.configRoot, APP_FOLDER, 'hotstrings');
 		if (fs.existsSync(path.join(hotstrings, 'legacy.toml')))
 			errors.push('XDG config legacy canonical pack still masks the updated bundle');
 		const backup = path.join(
@@ -698,10 +700,7 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		);
 		if (!fs.existsSync(backup) || fs.readFileSync(backup, 'utf8') !== legacyPack)
 			errors.push('XDG config migration did not retain the old canonical bytes');
-		for (const relative of [
-			'.config/systemd/user',
-			`.config/${require('../lib/products.cjs').name('app', 'folder')}/hotstrings`
-		]) {
+		for (const relative of ['.config/systemd/user', `.config/${APP_FOLDER}/hotstrings`]) {
 			if (fs.existsSync(path.join(run.home, relative)))
 				errors.push(`XDG config install wrote to the unused default root: ${relative}`);
 		}
