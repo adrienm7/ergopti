@@ -184,6 +184,7 @@ test('arrows move to the nearest key in their direction', () => {
 test('legend text shows invisible characters and dead keys as accents', () => {
 	assert.equal(visibleText(' '), '␣');
 	assert.equal(visibleText(' '), '⍽');
+	assert.equal(visibleText('\u00AB\u202F'), '\u00AB\u237D', 'a no-break space beside a character');
 	assert.equal(visibleText('́'), '◌́');
 	assert.equal(deadKeyText('̂'), '^');
 	assert.equal(deadKeyText('µ'), 'µ');

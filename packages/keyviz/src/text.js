@@ -58,6 +58,8 @@ export function visibleText(text) {
 		.map((char, index) => {
 			const code = char.codePointAt(0);
 			if (chars.length === 1 && Object.hasOwn(STAND_INS, code)) return STAND_INS[code];
+			// A no-break space beside a character (« with its space) stays visible.
+			if (code === 0xa0 || code === 0x202f) return STAND_INS[0xa0];
 			if (code < 0x20) return String.fromCodePoint(0x2400 + code);
 			if (isCombining(code) && index === 0) return DOTTED_CIRCLE + char;
 			return char;
