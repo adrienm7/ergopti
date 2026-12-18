@@ -133,6 +133,9 @@ local state = STATE.UNINITIALIZED
 local state_reason, state_explanation
 local run
 local capture_started, capture_settled = false, true
+-- Whether this Lua VM's single-use capture session was ever requested: only then
+-- does a new start need a reloaded driver (activation.lua).
+local capture_spent = false
 local stop_observer
 local close_inflight
 local finish_stop
@@ -230,6 +233,7 @@ function M.release()
 		return false
 	end
 	ports, run, stop_observer, capture_lost_handler = nil, nil, nil, nil
+	capture_spent = false
 	ready_waiters = {}
 	state, state_reason, state_explanation = STATE.UNINITIALIZED, nil, nil
 	Logger.info(LOG, "Owned runtime owner released.")
@@ -237,14 +241,17 @@ function M.release()
 end
 
 --- Reports the lifecycle without exposing live handles.
---- @return table status { state, reason, explanation, capture }.
+--- `capture_spent` is true once this VM requested its single-use capture session;
+--- a refusal before any session (identity proof, missing source) leaves it false.
+--- @return table status { state, reason, explanation, capture, capture_spent }.
 function M.status()
 	local capture
 	if ports and type(ports.capture.status) == "function" then
 		local ok, value = pcall(ports.capture.status)
 		capture = ok and value or { state = "unreadable" }
 	end
-	return { state = state, reason = state_reason, explanation = state_explanation, capture = capture }
+	return { state = state, reason = state_reason, explanation = state_explanation, capture = capture,
+		capture_spent = capture_spent }
 end
 
 --- True while the generated configuration may be deployed to the owned path.
@@ -570,6 +577,7 @@ function M.ensure_peers(on_ready)
 		return true
 	end
 	capture_started, capture_settled = true, false
+	capture_spent = true
 	ready_polls = 0
 	schedule_ready_poll()
 	return true

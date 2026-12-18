@@ -169,6 +169,21 @@ helpers.describe("owned runtime owner: the capture request", function()
 		helpers.assert_eq(#world.calls.timers, 0)
 	end)
 
+	-- Field report 2026-12-18: the refusal came before any session, yet the VM
+	-- counted as spent, so every pause and resume reloaded the driver.
+	helpers.it("spends the VM's capture only once a capture start was accepted", function()
+		local refused = admitted(function(w)
+			w.capture_accepts = false
+			w.capture_refusal = "capture_identity_refused"
+		end)
+		helpers.assert_eq(refused.status().capture_spent, false)
+		start_peers(refused)
+		helpers.assert_eq(refused.status().capture_spent, false, "a refusal before any session spends nothing")
+		local accepted = admitted()
+		start_peers(accepted)
+		helpers.assert_eq(accepted.status().capture_spent, true)
+	end)
+
 	helpers.it("fails once, and revokes the capture, when no stream is admitted in time", function()
 		local owner, world = admitted()
 		local record = start_peers(owner)

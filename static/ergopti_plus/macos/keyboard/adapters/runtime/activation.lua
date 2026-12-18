@@ -26,6 +26,11 @@
 --- 4. One Capture Per Lua VM: the launcher's capture session cannot start twice
 ---    in one Lua VM (ADR 011 decision 8), so a resume after a stop asks for a
 ---    reload, and the reloaded driver starts the runtime as it starts on boot.
+---    Only a capture really requested spends the VM: the owner's status says so
+---    (`capture_spent`). An admission whose capture was refused before any
+---    session (a runtime failing its identity proof) once counted as spent, so
+---    every later pause and resume reloaded the driver, killing the install the
+---    user had just started and offering it again (field report 2026-12-18).
 --- 5. Ports Only: the owner, the closer, the marker, the notifier and the
 ---    reload are ports, so the whole rule is tested with fakes.
 --- ==============================================================================
@@ -96,7 +101,6 @@ function M.new(ports)
 	assert(type(ports.close_other_instances) == "function", "Missing close consent port")
 	local activation = {}
 	local restoring = false
-	local started_once = false
 	local desired = false
 	local pending_admitted = nil
 	local reconcile_epoch = 0
@@ -126,6 +130,13 @@ function M.new(ports)
 		end)
 	end
 
+	--- Whether this VM already requested its single-use capture.
+	--- @param status table The owner's status.
+	--- @return boolean spent
+	local function capture_spent(status)
+		return status.capture_spent == true
+	end
+
 	-- The owner retains one observer identity across retries of a pending stop.
 	local function on_stopped()
 		if desired then
@@ -143,15 +154,17 @@ function M.new(ports)
 		reconcile_epoch = reconcile_epoch + 1
 		desired = wanted == true
 		if on_admitted ~= nil then pending_admitted = on_admitted end
-		local state = ports.owner.status().state
+		local status = ports.owner.status()
+		local state = status.state
+		local spent = capture_spent(status)
 		if wanted then
 			if restoring then return "restoring" end
-			if state == "stopping" or (state == "failed" and started_once) then
+			if state == "stopping" or (state == "failed" and spent) then
 				ports.owner.stop(on_stopped)
 				return "stopping"
 			end
 			if ACTIVE[state] and state ~= "stopping" then return "starting" end
-			if started_once then
+			if spent then
 				-- This VM already ran a capture: only a reloaded driver can start one.
 				Logger.info(LOG, "Ergopti resumes: reloading to start its own Karabiner runtime again.")
 				ports.reload()
@@ -161,8 +174,6 @@ function M.new(ports)
 			local accepted = ports.owner.start({ close_other_instances = ports.close_other_instances() == true },
 				function(admitted)
 					if admitted ~= true then return end
-					-- Only an admitted runtime goes on to its capture, the part that cannot start twice.
-					started_once = true
 					if on_admitted then on_admitted() end
 				end)
 			if accepted ~= true then Logger.error(LOG, "The owned runtime refused to start in state %s.", state) end
