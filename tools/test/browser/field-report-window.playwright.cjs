@@ -136,14 +136,17 @@ async function main() {
 		);
 		assert.equal(await page.locator('#summary').isHidden(), true, 'no summary before the end');
 
-		await page.evaluate(() =>
-			window.receiveFieldReport({
-				type: 'done',
-				passed: false,
-				interrupted: false,
-				counts: { pass: 1, fail: 1 },
-				folder: `~/Library/Application Support/${APP_FOLDER}/field-run/results/app-1`
-			})
+		// The page body runs from its source: the folder name is passed in.
+		await page.evaluate(
+			(APP_FOLDER) =>
+				window.receiveFieldReport({
+					type: 'done',
+					passed: false,
+					interrupted: false,
+					counts: { pass: 1, fail: 1 },
+					folder: `~/Library/Application Support/${APP_FOLDER}/field-run/results/app-1`
+				}),
+			APP_FOLDER
 		);
 		assert.equal(await page.locator('#summary').isHidden(), false);
 		assert.equal(await page.locator('#verdict').innerText(), en['field_check.all.verdict_fail']);
