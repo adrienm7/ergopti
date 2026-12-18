@@ -2,6 +2,8 @@
 
 /** Exercises the real sharing projection with synthetic canaries on all drivers. */
 'use strict';
+
+const { fillCatalogue } = require('../../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,8 +15,8 @@ exports.run = function run(root) {
 	const schema = JSON.parse(
 		fs.readFileSync(path.join(shared, 'diagnostics/data/schema.json'), 'utf8')
 	);
-	schema.export_strings = JSON.parse(
-		fs.readFileSync(path.join(shared, 'core/i18n/data/locales/en.json'), 'utf8')
+	schema.export_strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(shared, 'core/i18n/data/locales/en.json'), 'utf8'))
 	);
 	const corpus = JSON.parse(
 		fs.readFileSync(path.join(shared, 'tests/corpus/healthcheck/share_vectors.json'), 'utf8')

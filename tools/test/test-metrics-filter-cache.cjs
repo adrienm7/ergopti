@@ -9,6 +9,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -5190,8 +5192,13 @@ for (const host of ['windows', 'macos', 'linux']) {
 			}
 
 			publishTypingPage(page, host, { '2026-10-01': { Editor: { chars: 2 } } });
-			page.context.window._i18n_strings = JSON.parse(
-				fs.readFileSync(path.join(root, `../core/i18n/data/locales/${vector.locale}.json`), 'utf8')
+			page.context.window._i18n_strings = fillCatalogue(
+				JSON.parse(
+					fs.readFileSync(
+						path.join(root, `../core/i18n/data/locales/${vector.locale}.json`),
+						'utf8'
+					)
+				)
 			);
 			if (vector.counterpart)
 				page.context.window._i18n_strings['ui_typing.finger.l_pinky'] = vector.counterpart;
@@ -5214,8 +5221,8 @@ for (const host of ['windows', 'macos', 'linux']) {
 				page.context.document.dispatchEvent = (event) => {
 					for (const entry of page.listeners) if (entry.name === event.type) entry.callback(event);
 				};
-				const japanese = JSON.parse(
-					fs.readFileSync(path.join(root, '../core/i18n/data/locales/ja.json'), 'utf8')
+				const japanese = fillCatalogue(
+					JSON.parse(fs.readFileSync(path.join(root, '../core/i18n/data/locales/ja.json'), 'utf8'))
 				);
 				page.context.window.i18n_apply(japanese);
 				const updated = JSON.parse(vm.runInContext('JSON.stringify(_sfb_data)', page.context));

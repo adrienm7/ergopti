@@ -26,6 +26,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -33,8 +35,10 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
 const I18N_JS = path.join(SHARED, 'ui', 'i18n.js');
-const en = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+const en = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	)
 );
 
 const failures = [];

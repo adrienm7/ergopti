@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { fillCatalogue } = require('../lib/products.cjs');
 const { execFileSync } = require('child_process');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
@@ -52,7 +53,7 @@ function loadLocales() {
 	const locales = {};
 	for (const name of fs.readdirSync(path.join(ROOT, LOCALES_DIR)).sort())
 		if (name.endsWith('.json'))
-			locales[name.slice(0, -5)] = JSON.parse(readText(`${LOCALES_DIR}/${name}`));
+			locales[name.slice(0, -5)] = fillCatalogue(JSON.parse(readText(`${LOCALES_DIR}/${name}`)));
 	return locales;
 }
 

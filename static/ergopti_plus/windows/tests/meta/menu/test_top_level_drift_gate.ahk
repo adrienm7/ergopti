@@ -648,7 +648,7 @@ _DG_DeclaredStageOriginalCaptions() {
 	Languages := 0
 	try {
 		for Code, Expected in Corpus["captions"] {
-			_I18nCache := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8"))
+			_I18nCache := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Code . ".json", "UTF-8")))
 			_I18nCacheLoaded := true
 			_DG_CheckDeclaredStageLocale(Expected, Corpus)
 			Languages += 1

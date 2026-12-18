@@ -17,7 +17,7 @@ _TestHC_NativeWindowTitle() {
 		Locales := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locale_order.json", "UTF-8"))["order"]
 		AssertEqual(21, Locales.Length)
 		for Locale in Locales {
-			Strings := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8"))
+			Strings := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8")))
 			Label := Strings["menu.debug.healthcheck"]
 			_I18nCache := Map("menu.debug.healthcheck", Label), _I18nCacheLoaded := true
 			Window := _HC_NewWindow()

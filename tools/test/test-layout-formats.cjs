@@ -87,6 +87,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -1485,7 +1487,10 @@ const LOCALES = shared('core', 'i18n', 'data', 'locales');
 const catalogues = fs
 	.readdirSync(LOCALES)
 	.filter((file) => /^[a-z]{2}\.json$/.test(file))
-	.map((file) => [file, JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'))]);
+	.map((file) => [
+		file,
+		fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')))
+	]);
 check(catalogues.length === LOCALE_COUNT, `${catalogues.length} locales`);
 // The writers' losses, and every kind the module declares, whether or not a file above showed it.
 [
@@ -1992,8 +1997,8 @@ async function checkLinks() {
 		.readdirSync(shared('core', 'i18n', 'data', 'locales'))
 		.filter((name) => name.endsWith('.json'));
 	for (const name of locales) {
-		const strings = JSON.parse(
-			fs.readFileSync(shared('core', 'i18n', 'data', 'locales', name), 'utf8')
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', name), 'utf8'))
 		);
 		for (const reason of F.KAWALYZER_REASONS)
 			check(

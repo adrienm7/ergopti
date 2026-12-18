@@ -228,6 +228,7 @@
 		"test:shared-literal-inventory": "node ./tools/test/test-shared-literal-inventory.cjs",
 		"test:product-name-literals": "node ./tools/test/test-product-name-literals.cjs",
 		"test:i18n-app-name": "node ./tools/test/test-i18n-app-name.cjs",
+		"test:i18n-product-placeholders": "node ./tools/test/test-i18n-product-placeholders.cjs",
 		"test:i18n-no-raw-reasons": "node ./tools/test/test-i18n-no-raw-reasons.cjs",
 		"test:rename-product": "node ./tools/test/test-rename-product.cjs",
 		"test:site-public-map": "node ./tools/test/test-site-public-map.cjs",

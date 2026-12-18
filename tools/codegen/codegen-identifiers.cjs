@@ -10,6 +10,9 @@
  * external hosts (GitHub, Ollama, Hugging Face) that the macOS and Linux Lua
  * drivers used to spell in dozens of files, and the field report names the
  * macOS, Linux and Windows collectors share (tools/dev/collect-*-field-report).
+ * It also projects the product names a user text spells through a {@name}
+ * placeholder (manifest/products.json `text_placeholders`), with the fill
+ * helper the shell readers of a locale value call.
  *
  * WHY THIS EXISTS:
  * The parity audit (K4, K9) counted the `Ergoptia.app` name 459 times, the
@@ -176,6 +179,17 @@ if (source.app.display_name !== products.name('app', 'display'))
 			`${JSON.stringify(products.name('app', 'display'))}.`
 	);
 
+// The product names of the user texts, by placeholder name: computed from the
+// products manifest, never stored in identifiers.json. A value is quoted in
+// every language and is a sed replacement, so it may hold no quote, backslash,
+// dollar sign, backquote, ampersand, slash or line break.
+const PRODUCT_NAMES = products.textPlaceholders();
+for (const [name, value] of Object.entries(PRODUCT_NAMES))
+	if (!/^[^"'\\$`&/\n]+$/.test(value))
+		fail(`text placeholder ${name}: ${JSON.stringify(value)} cannot be projected.`);
+const productRows = (render) =>
+	Object.entries(PRODUCT_NAMES).map(([name, value]) => render(name, value));
+
 /** Renders one group as a Lua table. */
 function emitGroup(group) {
 	const rows = Object.entries(source[group]).map(([key, value]) => `\t\t${key} = "${value}",`);
@@ -196,6 +210,9 @@ const lua = `--- _shared/core/text/engine/identifiers.lua
 
 return {
 ${LUA_GROUPS.map(emitGroup).join('\n')}
+	product_names = {
+${productRows((name, value) => `\t\t${name} = "${value}",`).join('\n')}
+	},
 }
 `;
 
@@ -226,6 +243,13 @@ ${PROJECTED_GROUPS.flatMap((group) =>
 		([key, value]) => `${SHELL_PREFIX[group]}_${key.toUpperCase()}="${value}"`
 	)
 ).join('\n')}
+${productRows((name, value) => `ERGOPTI_PRODUCT_NAME_${name.toUpperCase()}="${value}"`).join('\n')}
+
+# Fills every {@name} product placeholder of the text read on stdin: a locale
+# value a script read without a JSON parser.
+ergopti_product_fill() {
+	sed ${productRows((name, value) => `-e 's/{@${name}}/${value}/g'`).join(' ')}
+}
 `;
 
 const python = `# _shared/core/text/data/identifiers.py
@@ -239,6 +263,10 @@ ${PROJECTED_GROUPS.map((group) => {
 	const rows = Object.entries(source[group]).map(([key, value]) => `    "${key}": "${value}",`);
 	return `${group.toUpperCase()} = {\n${rows.join('\n')}\n}`;
 }).join('\n\n')}
+
+PRODUCT_NAMES = {
+${productRows((name, value) => `    "${name}": "${value}",`).join('\n')}
+}
 `;
 
 const js = `${BANNER('//')}
@@ -250,7 +278,10 @@ const ERGOPTI_IDENTIFIERS = Object.freeze({
 ${PROJECTED_GROUPS.map((group) => {
 	const rows = Object.entries(source[group]).map(([key, value]) => `\t\t${key}: '${value}'`);
 	return `\t${group}: Object.freeze({\n${rows.join(',\n')}\n\t})`;
-}).join(',\n')}
+}).join(',\n')},
+	product_names: Object.freeze({
+${productRows((name, value) => `\t\t${name}: '${value}'`).join(',\n')}
+	})
 });
 `;
 
@@ -280,6 +311,12 @@ ${SWIFT_GROUPS.map((group) => {
 	);
 	return `\tenum ${SWIFT_ENUM[group]} {\n${rows.join('\n')}\n\t}`;
 }).join('\n')}
+	/// The product names of the user texts, by {@name} placeholder.
+	enum ProductNames {
+		static let byName: [String: String] = [
+${productRows((name, value) => `\t\t\t"${name}": "${value}",`).join('\n')}
+		]
+	}
 }
 `;
 
@@ -310,6 +347,12 @@ ${AHK_GROUPS.map((group) => {
 	);
 	return `\tclass ${AHK_CLASS[group]} {\n${rows.join('\n')}\n\t}`;
 }).join('\n')}
+	; The product names of the user texts, by {@name} placeholder.
+	class ProductNames {
+		static ByName := Map(
+${productRows((name, value) => `\t\t\t"${name}", "${value}"`).join(',\n')}
+		)
+	}
 }
 `;
 

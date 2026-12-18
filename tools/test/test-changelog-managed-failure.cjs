@@ -1,13 +1,17 @@
 // Versions managed-network reports remain safe and bind actions to native epochs.
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { runPage } = require('./support/changelog-page-dom.cjs');
-const strings = JSON.parse(
-	fs.readFileSync(
-		path.join(__dirname, '../../static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
-		'utf8'
+const strings = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(
+			path.join(__dirname, '../../static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
+			'utf8'
+		)
 	)
 );
 let controls = 0;

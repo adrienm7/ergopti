@@ -8,6 +8,8 @@
  */
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,8 +49,8 @@ for (const match of html.matchAll(/<\w+[^>]*\bid="([^"]+)"[^>]*>/g)) {
 	elements[match[1]].disabled = /\bdisabled\b/.test(match[0]);
 }
 const messages = [];
-const strings = JSON.parse(
-	fs.readFileSync(path.join(shared, 'core/i18n/data/locales/en.json'), 'utf8')
+const strings = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(shared, 'core/i18n/data/locales/en.json'), 'utf8'))
 );
 const sandbox = {
 	document: {
@@ -153,8 +155,8 @@ const localeKeys = new Set(
 for (const file of fs
 	.readdirSync(path.join(shared, 'core/i18n/data/locales'))
 	.filter((file) => file.endsWith('.json'))) {
-	const locale = JSON.parse(
-		fs.readFileSync(path.join(shared, 'core/i18n/data/locales', file), 'utf8')
+	const locale = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(shared, 'core/i18n/data/locales', file), 'utf8'))
 	);
 	for (const key of localeKeys) assert.equal(typeof locale[key], 'string', file + ': ' + key);
 }

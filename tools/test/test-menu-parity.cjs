@@ -58,6 +58,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
@@ -1724,7 +1726,7 @@ function isComposedFragment(rows, kinds) {
 				Object.hasOwn(row, 'caption_joiner'))
 		) {
 			try {
-				const english = JSON.parse(readSourceFile(path.join(LOCALES, 'en.json')));
+				const english = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES, 'en.json'))));
 				require('../lib/menu-row-availability.cjs').validateChildTemplates(
 					{ composed_caption: [row] },
 					(key) => (Object.hasOwn(english, key) ? english[key] : undefined)
@@ -5721,7 +5723,7 @@ if (localeFiles.length < 15) {
 }
 
 for (const file of localeFiles) {
-	const table = JSON.parse(readSourceFile(path.join(LOCALES, file)));
+	const table = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES, file))));
 	for (const entry of namedKeys) {
 		if (table[entry.key] !== undefined) continue;
 		errors.push(
@@ -6551,8 +6553,8 @@ function languageParentSource(source, driver) {
 		readSourceFile(path.join(base, '_shared/tests/corpus/menus/debug_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
-		const locale = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.debug.title']);
 		// « Detailed log » follows the Feedback block and opens the Logs section.
@@ -6810,8 +6812,8 @@ function languageParentSource(source, driver) {
 		readSourceFile(path.join(base, '_shared/tests/corpus/menus/configuration_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
-		const locale = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.configuration.title']);
 		// « — Title — » headers over every group (maintainer, 2026-11-24)
@@ -7113,8 +7115,8 @@ function languageParentSource(source, driver) {
 		readSourceFile(path.join(base, '_shared/tests/corpus/menus/metrics_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
-		const locale = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code], locale['menu.metrics.title']);
 	}
@@ -7412,8 +7414,8 @@ function languageParentSource(source, driver) {
 		'all independently frozen caption sources execute'
 	);
 	for (const [code, prior] of Object.entries(hand.locales)) {
-		const labels = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const labels = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(labels['menu.about.title'], prior.about_parent);
 		assert.equal(labels['menu.about.changelog'], prior.changelog);

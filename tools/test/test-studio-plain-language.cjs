@@ -34,6 +34,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -308,7 +310,9 @@ for (const file of fs
 	.filter((f) => f.endsWith('.json'))
 	.sort()) {
 	const locale = path.basename(file, '.json');
-	const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+	const catalogue = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'))
+	);
 	const rows = Object.hasOwn(CJK_UNITS_PER_WORD, locale)
 		? longCjkSentences(catalogue, CJK_UNITS_PER_WORD[locale])
 		: longSentences(catalogue);
@@ -317,8 +321,8 @@ for (const file of fs
 
 const catalogues = {};
 for (const file of fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json')))
-	catalogues[path.basename(file, '.json')] = JSON.parse(
-		fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8')
+	catalogues[path.basename(file, '.json')] = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'))
 	);
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));

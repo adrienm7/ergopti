@@ -29,6 +29,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -216,8 +218,8 @@ const localeFiles = fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'
 if (localeFiles.length < MIN_LOCALES)
 	fail(`only ${localeFiles.length} locale files (floor ${MIN_LOCALES})`);
 for (const file of localeFiles) {
-	const strings = JSON.parse(
-		fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8').replace(/^﻿/, '')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8').replace(/^﻿/, ''))
 	);
 	for (const key of labelKeys) {
 		if (typeof strings[key] !== 'string' || strings[key].trim() === '')

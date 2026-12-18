@@ -36,6 +36,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -298,10 +300,10 @@ check(keys.size >= MIN_KEYS, `only ${keys.size} keys found`);
 
 const locales = fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'));
 check(locales.length === LOCALE_COUNT, `${locales.length} locales`);
-const english = JSON.parse(read(path.join(LOCALES_DIR, 'en.json')));
+const english = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, 'en.json'))));
 const placeholders = (text) => JSON.stringify((String(text).match(/\{[a-z]+\}/g) || []).sort());
 for (const file of locales) {
-	const strings = JSON.parse(read(path.join(LOCALES_DIR, file)));
+	const strings = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, file))));
 	for (const key of keys) {
 		check(typeof strings[key] === 'string' && strings[key] !== '', `${file}: ${key}`);
 		if (typeof strings[key] === 'string')
@@ -398,8 +400,9 @@ check(
 	);
 	for (const file of locales)
 		check(
-			typeof JSON.parse(read(path.join(LOCALES_DIR, file)))['layout_editor.studio.tab.optimize'] ===
-				'string',
+			typeof fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, file))))[
+				'layout_editor.studio.tab.optimize'
+			] === 'string',
 			`${file}: layout_editor.studio.tab.optimize`
 		);
 	const windowScript = read(path.join(windowDir, 'script.js'));

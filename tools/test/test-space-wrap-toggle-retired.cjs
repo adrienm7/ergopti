@@ -33,6 +33,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
@@ -131,7 +133,7 @@ if (scanned < 1000)
 const localeFiles = fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
 if (localeFiles.length < 21) errors.push(`read ${localeFiles.length} locale file(s), expected 21`);
 for (const file of localeFiles) {
-	const table = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const table = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	if (table[RETIRED_KEY] !== undefined) {
 		errors.push(`${file} still carries the retired key "${RETIRED_KEY}".`);
 	}

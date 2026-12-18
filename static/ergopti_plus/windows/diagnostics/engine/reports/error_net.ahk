@@ -203,9 +203,10 @@ ErgoptiGlobalErrorHandler(Exc, Mode) {
 				try _LoggerFlush(true)
 				; Tell the user WHY the driver is exiting. A modal is safe here: no input
 				; pipeline is owned yet and we are about to ExitApp. i18n may not be loaded
-				; this early, so the message is a hardcoded French string (last-resort path).
+				; this early, so the message is a hardcoded French string (last-resort path);
+				; the application name still comes from the products manifest.
 				if !SmokeRun
-						try Ui_MsgBox("Ergoptia n'a pas pu démarrer (phase « " . _DriverBootPhase . " ») :`n`n"
+						try Ui_MsgBox(Identifiers.ProductNames.ByName["app"] . " n'a pas pu démarrer (phase « " . _DriverBootPhase . " ») :`n`n"
 								. Exc.Message . "`n`nLe driver va se fermer. Le journal des erreurs contient le détail.",
 								"erreur de démarrage", "Iconx")
 				try KL_Stop()

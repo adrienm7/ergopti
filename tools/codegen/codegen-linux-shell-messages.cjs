@@ -33,6 +33,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { fillCatalogue } = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'static', 'ergopti_plus');
@@ -62,7 +63,9 @@ function placeholders(text) {
  * @returns {Object<string,string>} name -> value.
  */
 function messagesOf(code, source) {
-	const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'));
+	const catalogue = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'))
+	);
 	const out = {};
 	for (const [key, value] of Object.entries(catalogue)) {
 		if (!key.startsWith(PREFIX)) continue;

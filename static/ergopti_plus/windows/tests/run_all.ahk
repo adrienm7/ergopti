@@ -707,6 +707,7 @@ InstallSendNoOps()
 #Include unit/keyboard/engine/tap_hold/test_overlay_and_modifiers.ahk
 #Include unit/core/i18n/test_i18n.ahk
 #Include unit/core/i18n/test_neutral_value.ahk
+#Include unit/core/i18n/test_product_names.ahk
 #Include unit/core/i18n/test_probe_is_silent.ahk
 #Include unit/platform/focus/test_window_utils.ahk
 #Include unit/core/network/test_external_url_policy.ahk

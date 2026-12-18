@@ -17,6 +17,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -134,7 +136,9 @@ const catalogue = toml.parse(read('_shared/shortcuts/data/actions/actions.toml')
 const locales = {};
 for (const file of fs.readdirSync(path.join(SP, '_shared/core/i18n/data/locales'))) {
 	if (file.endsWith('.json')) {
-		locales[file.slice(0, -5)] = JSON.parse(read(`_shared/core/i18n/data/locales/${file}`));
+		locales[file.slice(0, -5)] = fillCatalogue(
+			JSON.parse(read(`_shared/core/i18n/data/locales/${file}`))
+		);
 	}
 }
 const input = {

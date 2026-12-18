@@ -26,6 +26,7 @@ LoggerWarn(Args*) => ""
 #Include %A_ScriptDir%\..\core\crypto\crypto.ahk
 #Include %A_ScriptDir%\..\core\process\adapters\system_programs.ahk
 #Include %A_ScriptDir%\adapters\bundled_apps_native.ahk
+#Include %A_ScriptDir%\..\core\i18n\engine\product_names.ahk
 #Include %A_ScriptDir%\strings.ahk
 #Include %A_ScriptDir%\encryptor_core.ahk
 #Include %A_ScriptDir%\cloner_core.ahk

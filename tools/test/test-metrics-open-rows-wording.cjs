@@ -24,6 +24,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
@@ -69,7 +71,7 @@ function firstWord(label) {
 
 for (const file of files) {
 	const code = file.replace(/\.json$/, '');
-	const strings = JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8')));
 	const [typing, apps] = KEYS.map((key) => strings[key]);
 	assert.ok(typeof typing === 'string' && typeof apps === 'string', `${file}: both rows are named`);
 	const first = [...typing];
@@ -98,7 +100,7 @@ for (const file of files) {
 	}
 }
 
-const french = JSON.parse(fs.readFileSync(path.join(locales, 'fr.json'), 'utf8'));
+const french = fillCatalogue(JSON.parse(fs.readFileSync(path.join(locales, 'fr.json'), 'utf8')));
 assert.equal(french[KEYS[0]], 'Tableau de bord des métriques de frappe');
 assert.equal(french[KEYS[1]], 'Tableau de bord du temps sur les applications');
 
@@ -136,7 +138,7 @@ for (const id of ['open_metrics_typing', 'open_metrics_apps']) {
 	);
 }
 for (const file of files) {
-	const strings = JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8')));
 	// Linux implements the per-application metrics exclusion list (menu_metrics.lua
 	// and keystats.lua), so a refusal claiming otherwise must not return.
 	assert.ok(

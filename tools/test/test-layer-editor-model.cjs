@@ -33,6 +33,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -350,7 +352,9 @@ const locales = fs
 	.filter((f) => f.endsWith('.json'))
 	.map((f) => ({
 		name: f,
-		strings: JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, f), 'utf8').replace(/^\uFEFF/, ''))
+		strings: fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, f), 'utf8').replace(/^\uFEFF/, ''))
+		)
 	}));
 if (locales.length < 21) fail(`only ${locales.length} locales read`);
 let worded = 0;

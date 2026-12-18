@@ -33,15 +33,19 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
-const EN = JSON.parse(
-	fs.readFileSync(
-		path.join(DRIVERS, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'),
-		'utf8'
+const EN = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(
+			path.join(DRIVERS, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'),
+			'utf8'
+		)
 	)
 );
 

@@ -27,6 +27,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -77,7 +79,9 @@ check(
 // 2. The reference locale must carry the dynamichotstrings.* labels.
 let locale = {};
 try {
-	locale = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, EN_LOCALE), 'utf8').replace(/^﻿/, ''));
+	locale = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(REPO_ROOT, EN_LOCALE), 'utf8').replace(/^﻿/, ''))
+	);
 } catch (err) {
 	check('en.json readable + parseable', false, err.message);
 }

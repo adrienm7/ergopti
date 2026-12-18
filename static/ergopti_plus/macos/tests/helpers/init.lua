@@ -208,7 +208,8 @@ end
 local CASE_TWIN_KEY = "dialog.config_save.case_twin"
 setmetatable(M.I18N_PLACEHOLDER_FORMATS, { __index = function(formats, key)
 	if key ~= CASE_TWIN_KEY then return nil end
-	local english = require("core.text.engine.json").decode(SourceFile.read(M.shared("core/i18n/data/locales/en.json")))
+	local english = require("core.i18n.engine.product_names").fill_catalogue(
+		require("core.text.engine.json").decode(SourceFile.read(M.shared("core/i18n/data/locales/en.json"))))
 	rawset(formats, key, assert(english[key], "the case-twin notice is localized"))
 	return formats[key]
 end })

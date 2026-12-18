@@ -30,6 +30,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -78,7 +80,7 @@ for (const platform of ['ahk', 'hs', 'linux'])
 	);
 
 // 3. The menu says why and how to avoid the double action, behind « Infos… ».
-const en = JSON.parse(read('_shared/core/i18n/data/locales/en.json'));
+const en = fillCatalogue(JSON.parse(read('_shared/core/i18n/data/locales/en.json')));
 // The menu rows live in the tray-menu source, beside the generated manifest.
 const doc = { menu: require('../lib/menu-source.cjs').readMenuTables(parseToml) };
 const gesturesMenu = (doc.menu && doc.menu.gestures_menu) || [];

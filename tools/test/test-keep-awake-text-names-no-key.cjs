@@ -22,6 +22,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -62,7 +64,7 @@ if (files.length < MIN_LOCALES) {
 
 let scanned = 0;
 for (const file of files) {
-	const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const catalogue = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const [key, value] of Object.entries(catalogue)) {
 		if (typeof value !== 'string') continue;
 		scanned += 1;

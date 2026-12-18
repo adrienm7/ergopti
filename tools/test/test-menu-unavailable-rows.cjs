@@ -31,6 +31,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -175,7 +177,10 @@ const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const locales = fs
 	.readdirSync(LOCALES)
 	.filter((file) => file.endsWith('.json'))
-	.map((file) => ({ file, table: JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')) }));
+	.map((file) => ({
+		file,
+		table: fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')))
+	}));
 if (locales.length !== LOCALE_COUNT)
 	errors.push(`read ${locales.length} locale file(s), expected ${LOCALE_COUNT}.`);
 

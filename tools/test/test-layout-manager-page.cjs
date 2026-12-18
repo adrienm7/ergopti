@@ -19,6 +19,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -74,8 +76,10 @@ const LOCALES = [
  * @returns {Object<string, string>}
  */
 function locale(code) {
-	return JSON.parse(
-		fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^\uFEFF/, '')
+	return fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^\uFEFF/, '')
+		)
 	);
 }
 

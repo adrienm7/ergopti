@@ -24,6 +24,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -66,7 +68,7 @@ const locales = new Map(
 		.filter((name) => name.endsWith('.json'))
 		.map((name) => [
 			name.slice(0, -5),
-			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8'))
+			fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8')))
 		])
 );
 const en = locales.get('en');

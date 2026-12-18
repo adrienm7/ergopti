@@ -14,7 +14,7 @@ end
 local function with_frame(driver, language, body)
 	local Paths = require("core.fs.engine.paths")
 	local corpus = assert(Json.decode(read(Paths.shared("tests/corpus/menus/command_group_caption_layouts.json"))))
-	local captions = assert(Json.decode(read(Paths.shared("core/i18n/data/locales/" .. language .. ".json"))))
+	local captions = assert(require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(Paths.shared("core/i18n/data/locales/" .. language .. ".json")))))
 	local path = os.tmpname()
 	local file = assert(io.open(path, "wb")); assert(file:write(Json.encode({ affix_frame = corpus.rows }))); assert(file:close())
 	local source_reads = {}

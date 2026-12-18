@@ -82,8 +82,8 @@ helpers.describe("active layout rows", function()
 		state.code = require("layouts.adapters.input_source_switch").GNOME_EXTENSION_MISSING
 		rows[1].action()
 		helpers.assert_eq(state.errors[1], "menu.layout.select_failed_gnome_extension")
-		local en = require("core.text.engine.json").decode(read(helpers.driver_root()
-			.. "/../_shared/core/i18n/data/locales/en.json"))
+		local en = require("core.i18n.engine.product_names").fill_catalogue(require("core.text.engine.json").decode(read(helpers.driver_root()
+			.. "/../_shared/core/i18n/data/locales/en.json")))
 		helpers.assert_true(type(en["menu.layout.select_failed_gnome_extension"]) == "string", "the key is localized")
 	end)
 
@@ -129,7 +129,7 @@ helpers.describe("active layout rows", function()
 		helpers.assert_eq(type(system), "table", "Windows declares its install row")
 		helpers.assert_eq(system.platforms[1], "ahk")
 		helpers.assert_eq(#system.platforms, 1, "the Windows install row is Windows-only")
-		local english = Json.decode(read(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json"))
+		local english = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json")))
 		local reason = english[bundle.reason_key]
 		-- The Windows row's label without its parenthetical and ellipsis.
 		local windows_row = english["menu.layout.system_layout_install"]:match("^(.-) %(")

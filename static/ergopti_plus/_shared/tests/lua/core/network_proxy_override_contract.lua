@@ -73,13 +73,13 @@ function M.register(read, helpers)
 				tr = "Hiçbir şey değişmedi", uk = "Нічого не змінилося", zh = "未做任何更改",
 			}
 			for locale, promise in pairs(retired_promises) do
-				local messages = Json.decode(assert(read("core/i18n/data/locales/" .. locale .. ".json")))
+				local messages = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(assert(read("core/i18n/data/locales/" .. locale .. ".json"))))
 				local message = messages[Override.KEYS.not_saved]
 				helpers.assert_true(type(message) == "string" and message ~= "", locale .. " must describe the unconfirmed save")
 				helpers.assert_nil(message:find(promise, 1, true), locale .. " must not promise that nothing changed")
 			end
-			local english = Json.decode(assert(read("core/i18n/data/locales/en.json")))[Override.KEYS.not_saved]
-			local french = Json.decode(assert(read("core/i18n/data/locales/fr.json")))[Override.KEYS.not_saved]
+			local english = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(assert(read("core/i18n/data/locales/en.json"))))[Override.KEYS.not_saved]
+			local french = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(assert(read("core/i18n/data/locales/fr.json"))))[Override.KEYS.not_saved]
 			helpers.assert_true(english:find("confirmed", 1, true) ~= nil)
 			helpers.assert_true(french:find("confirmé", 1, true) ~= nil)
 		end)

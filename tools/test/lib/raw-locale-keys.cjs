@@ -22,6 +22,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const fs = require('node:fs');
 const { shared } = require('../../lib/paths.cjs');
 
@@ -60,7 +62,9 @@ const NOT_KEY_ENDINGS = Object.freeze([
  */
 function catalogueShape() {
 	const keys = Object.keys(
-		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
+		fillCatalogue(
+			JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
+		)
 	);
 	return {
 		keys,
