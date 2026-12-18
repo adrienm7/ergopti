@@ -424,6 +424,27 @@ module.exports = {
 
 if (require.main === module) {
 	const [command, file, registryFile, output, editOutput] = process.argv.slice(2);
+	if (command === 'app-folder') {
+		// The Windows application folder under LOCALAPPDATA: the products manifest
+		// field app_dirs.toml names, so the upgrade proof follows a rename.
+		assert.equal(process.argv.length, 3);
+		const appDirs = parse(
+			fs.readFileSync(
+				require('../lib/repo-paths.cjs').abs(
+					// The app root's path id carries the app's slug.
+					`${require('../lib/products.cjs').name('app', 'slug')}.shared`,
+					'core',
+					'fs',
+					'data',
+					'paths',
+					'app_dirs.toml'
+				),
+				'utf8'
+			)
+		);
+		process.stdout.write(require('../lib/products.cjs').name('app', appDirs.app.folder_name_field));
+		process.exit(0);
+	}
 	if (command === 'prepare-installed-user-profile') {
 		assert.equal(process.argv.length, 7);
 		const registry = parse(fs.readFileSync(registryFile, 'utf8'));

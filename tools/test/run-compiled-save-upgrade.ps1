@@ -107,8 +107,14 @@ try {
     if (@($priorLogs | Select-String -SimpleMatch 'Driver fully initialised').Count -eq 0) {
         throw 'The actual prior release did not complete its native boot.'
     }
+    # The prior release installed under its own folder name; the current one
+    # moves it to the application folder the manifests name (folder rename).
     $bundleRoot = Join-Path $localAppData 'Ergopti/bundle'
     $marker = Join-Path $bundleRoot '.bundle-version'
+    $currentFolder = & node (Join-Path $PSScriptRoot 'compiled-upgrade-contract.cjs') app-folder
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($currentFolder)) { throw 'The current application folder name is unavailable.' }
+    $currentBundleRoot = Join-Path (Join-Path $localAppData $currentFolder) 'bundle'
+    $currentMarker = Join-Path $currentBundleRoot '.bundle-version'
     $priorMarker = [IO.File]::ReadAllText($marker).Trim([char[]]" `t`r`n")
     if ($priorMarker -cne ($contract.version + "`n" + $contract.commit)) { throw 'The genuine prior runtime was not installed.' }
     $assets = @()
@@ -160,12 +166,12 @@ try {
         $logs = @(Read-StartupLogs)
         $ready = Get-Content -LiteralPath (Join-Path $profileRoot 'ready.json') -Raw -Encoding utf8 | ConvertFrom-Json
         $fullSave = Get-Content -LiteralPath (Join-Path $profileRoot 'full-save.json') -Raw -Encoding utf8 | ConvertFrom-Json
-        $currentMarker = [IO.File]::ReadAllText($marker).Trim([char[]]" `t`r`n")
-        if ($currentMarker -cne $ready.bundle_identity -or $currentMarker -ceq $priorMarker) {
+        $currentIdentity = [IO.File]::ReadAllText($currentMarker).Trim([char[]]" `t`r`n")
+        if ($currentIdentity -cne $ready.bundle_identity -or $currentIdentity -ceq $priorMarker) {
             throw 'The current packaged application did not replace the old runtime.'
         }
         $walAbsent = !(Test-Path -LiteralPath (Join-Path $profileRoot 'paths.toml.config-transition.wal'))
-        $bundleDebt = @(Get-ChildItem -LiteralPath ([IO.Path]::GetDirectoryName($bundleRoot)) -Force |
+        $bundleDebt = @(Get-ChildItem -LiteralPath ([IO.Path]::GetDirectoryName($currentBundleRoot)) -Force |
             Where-Object Name -Match '^bundle\.(workspace|staging|rollback)-')
         if (!$walAbsent -or $bundleDebt.Count) { throw 'The compiled installed save retained WAL or bundle cleanup debt.' }
         $savedProfileFile = Join-Path $sandbox "$tag.saved-profile.json"
