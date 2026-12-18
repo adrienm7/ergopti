@@ -44,6 +44,9 @@ const STAND_INS = Object.freeze({
 	0x202f: '␣̲'
 });
 
+/** The stand-in of a no-break space typed beside a character. */
+export const NO_BREAK_MARK = STAND_INS[0xa0];
+
 const isCombining = (code) => code >= 0x300 && code <= 0x36f;
 
 /**

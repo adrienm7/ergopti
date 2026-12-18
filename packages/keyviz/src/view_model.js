@@ -25,6 +25,7 @@
  */
 
 import { legend } from './legends.js';
+import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
 import { deadKeyText, visibleText } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
 
@@ -43,7 +44,8 @@ export const DEFAULT_LABELS = Object.freeze({
 		caps_option: 'Caps Lock AltGr',
 		caps_shift_option: 'Caps Lock Shift AltGr',
 		command: 'Command',
-		control: 'Control'
+		control: 'Control',
+		layer: 'Layer'
 	}),
 	legends: Object.freeze({}),
 	hands: Object.freeze({ left: 'left', right: 'right' }),
@@ -63,7 +65,23 @@ export const DEFAULT_LABELS = Object.freeze({
 	tap: 'tap',
 	hold: 'hold',
 	keyboard: 'Keyboard {name}',
-	instructions: 'Arrow keys move between keys; Enter on a dead key shows what it gives.',
+	instructions:
+		'Arrow keys move between keys. Enter on a dead key shows what it gives, on a modifier latches it; Escape goes back.',
+	allLayers: 'All layers',
+	deadKeyChoice: 'Dead key',
+	layerSelector: 'Layer shown',
+	geometrySelector: 'Keyboard',
+	exportSvg: 'Download as SVG',
+	exportPng: 'Download as PNG',
+	legendTitle: 'How to read a key',
+	legendSlots: 'Each character sits where its layer prints it.',
+	legendDead: 'Dead key: click it to see what it gives',
+	legendEmpty: 'Key that types nothing',
+	legendSpace: 'a no-break space before or after the character',
+	fingersTitle: 'The finger that types the key',
+	deadPanel: 'Dead key {key}: what each key gives after it',
+	deadPanelClose: 'Back to the layout',
+	layerShown: 'Showing the layer {layer}.',
 	tableView: 'Table view',
 	tableCaption: '{name}: what each key types',
 	tableDeadCaption: '{name}: what each key gives after the dead key {key}',
@@ -87,7 +105,14 @@ export function format(template, values) {
 function cellLegend(cell, slot, layer) {
 	if (!cell || cell.kind === 'control') return null;
 	if (cell.kind === 'dead')
-		return { slot, layer, kind: 'dead', text: deadKeyText(cell.terminator), state: cell.state };
+		return {
+			slot,
+			layer,
+			kind: 'dead',
+			text: deadKeyText(cell.terminator),
+			state: cell.state,
+			value: cell.terminator
+		};
 	return { slot, layer, kind: 'text', text: visibleText(cell.text), value: cell.text };
 }
 
@@ -220,7 +245,7 @@ export function buildViewModel(model, geometry, options = {}) {
 					const entry = cellLegend(row[layer], slot, layer);
 					if (entry) view.legends.push(entry);
 				}
-			if (options.keycap) view.legends = keycap(view.legends);
+			view.legends = merge(options.keycap ? keycap(view.legends) : view.legends);
 		}
 		if ((custom.tap || custom.hold) && !(options.overlay && overlay)) {
 			if (custom.hold)
@@ -233,6 +258,13 @@ export function buildViewModel(model, geometry, options = {}) {
 			if (id) view.legends.push({ slot: 'single', kind: 'function', ...legendOf(id, labels) });
 		}
 		if (options.overlay && !overlay) view.classes.push('keyviz-dimmed');
+		const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
+		view.modifier = MODIFIER_LEGENDS[modifierLegend] ?? null;
+		if (view.modifier && options.layerState) {
+			view.toggle = true;
+			view.active = layerModifiers(options.layerState.layer).includes(view.modifier);
+			if (view.active) view.classes.push('keyviz-pressed');
+		}
 		const primary = view.legends.find((entry) => entry.slot === 'base' || entry.slot === 'single');
 		if (primary && primary.kind === 'dead') view.deadState = primary.state;
 		if (view.legends.some((entry) => entry.kind === 'dead')) view.classes.push('keyviz-has-dead');
@@ -275,6 +307,32 @@ function keycap(legends) {
 	return others.length ? [shift, ...others] : [{ ...shift, slot: 'single' }];
 }
 
+/**
+ * One legend for two slots that type the same: a Shift output equal to the
+ * base output (a digit on both levels) is drawn once, filling the left
+ * column, and likewise Shift AltGr equal to AltGr on the right; a key left
+ * with that one legend shows it centred, as a keycap does.
+ */
+function merge(legends) {
+	const pairs = [
+		['base', 'shift', 'left'],
+		['option', 'shift_option', 'right']
+	];
+	let out = legends;
+	for (const [lower, upper, column] of pairs) {
+		const low = out.find((entry) => entry.slot === lower);
+		const high = out.find((entry) => entry.slot === upper);
+		if (!low || !high || low.kind !== high.kind || low.text !== high.text) continue;
+		if (low.kind === 'dead' && low.state !== high.state) continue;
+		out = out
+			.filter((entry) => entry !== high)
+			.map((entry) => (entry === low ? { ...low, span: column, mergedLayer: high.layer } : entry));
+	}
+	if (out.length === 1 && out[0].span === 'left')
+		return [{ ...out[0], slot: 'single', span: undefined }];
+	return out;
+}
+
 /** A functional legend's symbol and name. */
 function legendOf(id, labels) {
 	const { symbol, name } = legend(id, labels.legends);
@@ -294,8 +352,11 @@ function keyName(view, labels) {
 			}
 			if (entry.kind === 'overlay' || entry.kind === 'caption') return entry.name;
 			const text = entry.kind === 'dead' ? `${labels.deadKey} ${value}` : value;
-			if (entry.slot === 'base' || entry.slot === 'single') return text;
-			return `${labels.layers[entry.layer] ?? entry.layer} ${text}`;
+			const also = entry.mergedLayer
+				? `, ${labels.layers[entry.mergedLayer] ?? entry.mergedLayer} ${text}`
+				: '';
+			if (entry.slot === 'base' || entry.slot === 'single') return text + also;
+			return `${labels.layers[entry.layer] ?? entry.layer} ${text}${also}`;
 		})
 		.join(', ');
 }

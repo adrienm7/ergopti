@@ -14,8 +14,16 @@ step: plain ES modules that run in a browser and in Node.
   move a key's outputs to another position, give keys functional legends or tap-hold pairs, overlay another layer's
   labels (a navigation layer).
 - **Accessible output:** every key is a button with a name that says each of its characters and layers, one tab stop
-  for the board with arrow-key movement, Enter or a click on a dead key shows its outputs, Escape goes back; light and
-  dark themes at 7:1 contrast, keys at least 44 CSS pixels wide, and a table view of the same data.
+  for the board with arrow-key movement, Enter or a click on a dead key shows its outputs, on a modifier (Shift, AltGr,
+  Caps Lock, Ctrl, a layer key) latches it, with combinations (Shift + AltGr); Escape goes back. Light and dark themes
+  at 7:1 contrast, keys at least 44 CSS pixels wide, and a table view of the same data.
+- **Readable keys:** each layer's character keeps one place on every key (base bottom left, Shift top left, AltGr
+  bottom right, Shift + AltGr top right), two layers typing the same character show it once, empty keys are outlined,
+  dead keys carry a corner mark, rotated keys keep upright legends, and every legend takes a size from one type scale
+  in key units, shrunk until it fits. A legend under the board explains the places and the colours.
+- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and its
+  Unicode name (from a `characterName` function the page gives: the package carries no character table).
+- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn.
 
 ## Usage
 
@@ -38,6 +46,27 @@ keyboard.update({ options: { single: 'option' } });
 keyboard.update({ geometry: getGeometry('ergodox') });
 keyboard.destroy();
 ```
+
+The layer a board shows is a small state, `{layer, deadKey}`: `layer` is `all` (every slot), `base`, a modifier
+combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay), and `deadKey` an open dead
+key. A page with its own controls owns it: it passes `layerState` and `onLayerState`, and redraws the board when the
+board asks for another state, so the board and the controls always agree.
+
+```js
+const keyboard = mountKeyviz(element, {
+	model,
+	geometry: getGeometry('iso'),
+	layerState: { layer: 'all', deadKey: null },
+	onLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),
+	controls: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },
+	exports: true,
+	colorLegend: 'fingers',
+	characterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))
+});
+```
+
+Without `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a
+page that wants the same rules).
 
 Without the DOM (server-side rendering, static pages, tests), build the view model and render strings:
 

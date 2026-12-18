@@ -14,40 +14,108 @@
  *    legends; the board has one tab stop (roving tabindex, mount.js moves it).
  * 2. Legends sit where keycaps print them: base bottom left, Shift top left,
  *    AltGr bottom right, Shift+AltGr top right; a single legend is centred.
+ *    Each key is a cap, a shadow and a top surface, and every legend has a
+ *    size from one type scale in key units, shrunk to the room it has so it
+ *    never overflows; legends of a rotated key stay upright.
  * 3. Styling is classes only (finger, hand, kind of legend, dead key), so the
  *    page's theme and keyviz.css decide colours and contrast.
  * ==============================================================================
  */
 
-import { escapeXml } from './text.js';
+import { NO_BREAK_MARK, escapeXml } from './text.js';
 import { lPath } from './geometry.js';
 import { format } from './view_model.js';
 
 /** Drawing constants, in key units unless named otherwise. */
-export const DRAWING = Object.freeze({ unit: 60, gap: 0.1, radius: 0.12 });
+export const DRAWING = Object.freeze({ unit: 60, gap: 0.1, radius: 0.12, margin: 0.08 });
 
-// Where each slot's legend sits in a 1 u key, as fractions of the key.
-const SLOT_POSITIONS = Object.freeze({
-	base: { x: 0.3, y: 0.78, anchor: 'middle' },
-	shift: { x: 0.3, y: 0.4, anchor: 'middle' },
-	option: { x: 0.72, y: 0.78, anchor: 'middle' },
-	shift_option: { x: 0.72, y: 0.4, anchor: 'middle' },
-	hold: { x: 0.5, y: 0.38, anchor: 'middle' },
-	tap: { x: 0.5, y: 0.8, anchor: 'middle' },
-	single: { x: 0.5, y: 0.62, anchor: 'middle' }
+/**
+ * The type scale, in key units: the font size of each kind of legend before
+ * it shrinks to fit. Characters alone on a key are the largest, the four
+ * slots of a key share one size, words (modifiers, captions) are smaller.
+ */
+export const TYPE_SCALE = Object.freeze({
+	single: 0.44,
+	merged: 0.38,
+	slot: 0.34,
+	word: 0.22,
+	tapHold: 0.2,
+	minimum: 0.17
 });
+
+// The keycap's top surface inside its cap, as on a sculpted key: a thin rim
+// on the sides and top, a deeper one at the bottom.
+const TOP_INSET = Object.freeze({ side: 0.055, top: 0.035, bottom: 0.1 });
+// Legends keep this padding from the edges of the top surface.
+const PADDING = 0.1;
+
+// Where each slot's legend is centred on the top surface, as fractions of it:
+// base bottom left, Shift top left, AltGr bottom right, Shift AltGr top right.
+const SLOT_POSITIONS = Object.freeze({
+	base: { x: 0.28, y: 0.72 },
+	shift: { x: 0.28, y: 0.3 },
+	option: { x: 0.72, y: 0.72 },
+	shift_option: { x: 0.72, y: 0.3 },
+	hold: { x: 0.5, y: 0.3 },
+	tap: { x: 0.5, y: 0.72 },
+	single: { x: 0.5, y: 0.5 }
+});
+// A legend that fills its column (two slots typing the same) sits midway.
+const SPAN_POSITIONS = Object.freeze({ left: { x: 0.28, y: 0.5 }, right: { x: 0.72, y: 0.5 } });
 
 const n = (value) => Number(value.toFixed(3));
 
-/** The font size class of a legend: long texts get a smaller one. */
-function sizeClass(text, slot, keyWidth) {
-	const length = Array.from(text).length;
-	if (slot === 'single') {
-		if (length <= 2) return 'keyviz-size-l';
-		if (length <= 3 * keyWidth) return 'keyviz-size-m';
-		return 'keyviz-size-s';
+/** The width of a text in ems, from the kind of each character. */
+export function textEms(text) {
+	let ems = 0;
+	for (const char of Array.from(text)) {
+		const code = char.codePointAt(0);
+		if (code >= 0x300 && code <= 0x36f) continue;
+		if (
+			code >= 0x1100 &&
+			/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(char)
+		)
+			ems += 1;
+		else if (/[\p{Lu}MW@%]/u.test(char)) ems += 0.72;
+		else if (/[\p{Ll}\p{N}]/u.test(char)) ems += 0.56;
+		else ems += 0.7;
 	}
-	return length <= 1 ? 'keyviz-size-m' : 'keyviz-size-s';
+	return Math.max(ems, 0.5);
+}
+
+/** The scale step of a legend. */
+function scaleStep(entry) {
+	if (entry.slot === 'tap' || entry.slot === 'hold') return 'tapHold';
+	if (entry.slot === 'single') return Array.from(entry.text).length <= 2 ? 'single' : 'word';
+	if (entry.span) return 'merged';
+	return 'slot';
+}
+
+/**
+ * The font size of a legend, shrunk until it fits the room it has, and the
+ * forced length when even the smallest size would overflow.
+ * @returns {{size: number, length: number|null, step: string}} Sizes in pixels.
+ */
+export function fitLegend(entry, room, unit) {
+	const step = scaleStep(entry);
+	const wanted = TYPE_SCALE[step] * unit;
+	const minimum = TYPE_SCALE.minimum * unit;
+	const ems = textEms(entry.text);
+	const size = Math.max(minimum, Math.min(wanted, room / ems));
+	return { size, length: ems * size > room ? room : null, step };
+}
+
+/** A legend's text, its space stand-ins in their own fainter spans. */
+function legendContent(text) {
+	const chars = Array.from(text);
+	if (chars.length < 2) return escapeXml(text);
+	return chars
+		.map((char) =>
+			char === NO_BREAK_MARK
+				? `<tspan class="keyviz-mark">${escapeXml(char)}</tspan>`
+				: escapeXml(char)
+		)
+		.join('');
 }
 
 /** One key's group. */
@@ -68,47 +136,91 @@ function renderKey(key, drawing, origin, focusId) {
 	if (key.finger) classes.push(`keyviz-finger-${key.finger}`);
 	if (key.hand) classes.push(`keyviz-hand-${key.hand}`);
 	if (key.deadState) classes.push('keyviz-dead');
+	if (key.modifier) classes.push('keyviz-modifier');
 	const attributes = [
 		`class="${escapeXml(classes.join(' '))}"`,
 		`data-key-id="${escapeXml(key.id)}"`,
 		key.source ? `data-code="${escapeXml(key.source)}"` : '',
 		key.deadState ? `data-dead-state="${escapeXml(key.deadState)}"` : '',
+		key.modifier ? `data-modifier="${escapeXml(key.modifier)}"` : '',
 		`transform="${transforms.join(' ')}"`
 	].filter(Boolean);
 	// The button holds the cap alone: its legends sit beside it, hidden from
 	// assistive technology, so its name (every layer said in words) is not
 	// compared with the bare glyphs it shows (WCAG 2.5.3).
+	const pressed = key.deadState ? key.active : key.toggle ? key.active : null;
 	const button = [
 		'class="keyviz-button"',
 		'role="button"',
 		`tabindex="${key.id === focusId ? 0 : -1}"`,
 		`aria-label="${escapeXml(key.name)}"`,
 		key.description ? `aria-description="${escapeXml(key.description)}"` : '',
-		key.deadState ? `aria-pressed="${key.active ? 'true' : 'false'}"` : ''
+		pressed === null || pressed === undefined ? '' : `aria-pressed="${pressed ? 'true' : 'false'}"`
 	].filter(Boolean);
-	const shape = key.bottom
-		? `<path class="keyviz-cap" d="${lPath(key, { gap, radius }).d}" transform="scale(${unit})" vector-effect="non-scaling-stroke"/>`
-		: `<rect class="keyviz-cap" width="${n(width)}" height="${n(height)}" rx="${n(radius * unit)}"/>`;
-	// Legends of a wide or tall key keep their place relative to its first unit.
-	const legendWidth = key.bottom ? key.bottom.w - gap : Math.min(key.w, 1.6) - gap;
-	const legendHeight = Math.min(key.h, 1) - gap;
-	const offsetX = key.bottom ? (key.bottom.x - key.x) * unit : 0;
-	const centreX = key.w > 1.6 && !key.bottom ? (width - legendWidth * unit) / 2 : 0;
-	const offsetY = key.h > 1 && !key.bottom ? ((key.h - 1) * unit) / 2 : 0;
+	const r = n(radius * unit);
+	const depth = n(0.045 * unit);
+	let shape;
+	let top = '';
+	if (key.bottom) {
+		const d = lPath(key, { gap, radius }).d;
+		shape =
+			`<path class="keyviz-shadow" d="${d}" transform="translate(0 ${depth}) scale(${unit})" vector-effect="non-scaling-stroke"/>` +
+			`<path class="keyviz-cap" d="${d}" transform="scale(${unit})" vector-effect="non-scaling-stroke"/>`;
+	} else {
+		shape =
+			`<rect class="keyviz-shadow" y="${depth}" width="${n(width)}" height="${n(height)}" rx="${r}"/>` +
+			`<rect class="keyviz-cap" width="${n(width)}" height="${n(height)}" rx="${r}"/>`;
+		top =
+			`<rect class="keyviz-top" x="${n(TOP_INSET.side * unit)}" y="${n(TOP_INSET.top * unit)}" ` +
+			`width="${n(width - 2 * TOP_INSET.side * unit)}" height="${n(height - (TOP_INSET.top + TOP_INSET.bottom) * unit)}" ` +
+			`rx="${n(Math.max(radius - TOP_INSET.side, 0.04) * unit)}"/>`;
+	}
+	const mark = key.deadState
+		? `<path class="keyviz-dead-mark" d="M ${n(width - 0.26 * unit)} 0 H ${n(width - r)} A ${r} ${r} 0 0 1 ${n(width)} ${r} V ${n(0.26 * unit)} Z"/>`
+		: '';
+	// The surface the legends sit on: the top of the key (the upper row of an
+	// ISO Enter), less the rim.
+	const surfaceX = TOP_INSET.side * unit;
+	const surfaceY = TOP_INSET.top * unit;
+	const surfaceW = width - 2 * TOP_INSET.side * unit;
+	const surfaceH =
+		(key.bottom ? 1 - gap : key.h - gap) * unit - (TOP_INSET.top + TOP_INSET.bottom) * unit;
+	// Slot legends keep a keycap's first unit, centred on a wide key.
+	const slotW = Math.min(surfaceW, (1.5 - gap) * unit - 2 * TOP_INSET.side * unit);
+	const slotH = Math.min(surfaceH, (1 - gap) * unit - (TOP_INSET.top + TOP_INSET.bottom) * unit);
+	const slotX = surfaceX + (surfaceW - slotW) / 2;
+	const slotY = surfaceY + (surfaceH - slotH) / 2;
+	const pad = PADDING * unit;
 	const texts = key.legends.map((entry) => {
-		const position = SLOT_POSITIONS[entry.slot];
-		const tx = offsetX + centreX + position.x * legendWidth * unit;
-		const ty = offsetY + position.y * legendHeight * unit;
+		const whole = entry.slot === 'single';
+		const position = entry.span ? SPAN_POSITIONS[entry.span] : SLOT_POSITIONS[entry.slot];
+		const boxX = whole ? surfaceX : slotX;
+		const boxY = whole ? surfaceY : slotY;
+		const boxW = whole ? surfaceW : slotW;
+		const boxH = whole ? surfaceH : slotH;
+		const tx = boxX + position.x * boxW;
+		const ty = boxY + position.y * boxH;
+		const half = entry.slot === 'single' || entry.slot === 'tap' || entry.slot === 'hold';
+		const room = half ? boxW - 2 * pad : boxW / 2 - pad;
+		const fit = fitLegend(entry, room, unit);
 		const legendClasses = [
 			'keyviz-legend',
 			`keyviz-slot-${entry.slot}`,
 			`keyviz-kind-${entry.kind}`,
-			sizeClass(entry.text, entry.slot, key.w)
+			`keyviz-size-${fit.step}`
 		];
-		return `<text class="${legendClasses.join(' ')}" x="${n(tx)}" y="${n(ty)}" text-anchor="${position.anchor}">${escapeXml(entry.text)}</text>`;
+		if (entry.span) legendClasses.push(`keyviz-span-${entry.span}`);
+		const upright = key.r ? ` transform="rotate(${n(-key.r)} ${n(tx)} ${n(ty)})"` : '';
+		const length = fit.length
+			? ` textLength="${n(fit.length)}" lengthAdjust="spacingAndGlyphs"`
+			: '';
+		return (
+			`<text class="${legendClasses.join(' ')}" x="${n(tx)}" y="${n(ty)}" font-size="${n(fit.size)}" ` +
+			`text-anchor="middle" dominant-baseline="central"${length}${upright}>${legendContent(entry.text)}</text>`
+		);
 	});
 	return (
-		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${shape}</g>` +
+		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${shape}${top}${mark}</g>` +
 		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g></g>`
 	);
 }
@@ -116,21 +228,22 @@ function renderKey(key, drawing, origin, focusId) {
 /**
  * The keyboard as one SVG element.
  * @param {object} view - From buildViewModel.
- * @param {{unit?: number, gap?: number, radius?: number, focusId?: string, id?: string}} [options]
+ * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string}} [options]
  * @returns {string} The SVG markup.
  */
 export function renderSvg(view, options = {}) {
 	const drawing = { ...DRAWING, ...options };
 	const { unit } = drawing;
-	const width = n(view.geometry.width * unit);
-	const height = n(view.geometry.height * unit);
+	const margin = drawing.margin * unit;
+	const width = n(view.geometry.width * unit + 2 * margin);
+	const height = n(view.geometry.height * unit + 2 * margin);
 	const focusId =
 		options.focusId ?? view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id;
 	const label = format(view.labels.keyboard, { name: view.name });
 	const id = options.id ?? 'keyviz';
 	const keys = view.keys.map((key) =>
 		renderKey(
-			{ ...key, active: key.deadState !== null && key.deadState === view.deadKey },
+			{ ...key, active: key.deadState ? key.deadState === view.deadKey : key.active },
 			drawing,
 			view.geometry,
 			focusId
@@ -139,7 +252,7 @@ export function renderSvg(view, options = {}) {
 	const classes = ['keyviz', `keyviz-geometry-${view.geometry.id}`];
 	if (view.deadKey !== null) classes.push('keyviz-dead-mode');
 	return (
-		`<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(' ')}" viewBox="0 0 ${width} ${height}" ` +
+		`<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(' ')}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" ` +
 		`style="--keyviz-units: ${n(view.geometry.width)}" role="group" aria-label="${escapeXml(label)}" ` +
 		`aria-describedby="${escapeXml(id)}-instructions">` +
 		`<desc id="${escapeXml(id)}-instructions">${escapeXml(view.labels.instructions)}</desc>` +
