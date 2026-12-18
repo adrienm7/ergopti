@@ -25,7 +25,8 @@ function stringsLoaded(page) {
 	);
 }
 
-module.exports = [
+// Host functions run in the page from their source: bind the constants they use.
+module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_FOLDER }, [
 	{
 		id: 'numeric_prompt',
 		bridge: 'numeric_prompt_bridge',
@@ -527,4 +528,4 @@ module.exports = [
 		},
 		ready: '#images .target'
 	}
-];
+]);

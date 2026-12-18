@@ -177,7 +177,8 @@ async function pickerCatalogue(page) {
  */
 async function diagnostics(page) {
 	await stringsLoaded(page);
-	await page.evaluate(async () => {
+	// The page function runs from its source: the folder name is passed in.
+	await page.evaluate(async (APP_FOLDER) => {
 		const read = async (file) => (await fetch(file)).json();
 		const schema = await read('../../diagnostics/data/schema.json');
 		schema.export_strings = window._i18n_strings;
@@ -233,7 +234,7 @@ async function diagnostics(page) {
 			result: { state: 'ok', ms: 42 },
 			sections: { network: { github_api: 'HTTP 200, 59/60' } }
 		});
-	});
+	}, APP_FOLDER);
 }
 
 /** The Versions window's release list, as the hosts fetch it from GitHub. */
@@ -261,7 +262,8 @@ async function releaseList(page) {
 	}, RELEASE_BODY);
 }
 
-module.exports = [
+// Host functions run in the page from their source: bind the constants they use.
+module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_FOLDER }, [
 	{
 		id: 'error_dialog',
 		bridge: 'error_dialog',
@@ -305,7 +307,7 @@ module.exports = [
 			{
 				name: 'done',
 				enter: (page) =>
-					page.evaluate(() => {
+					page.evaluate((APP_FOLDER) => {
 						window.receiveFieldReport({ type: 'step', id: 'field_composer', state: 'fail' });
 						window.receiveFieldReport({ type: 'step', id: 'field_boot_cost', state: 'timeout' });
 						window.receiveFieldReport({
@@ -315,7 +317,7 @@ module.exports = [
 							counts: { pass: 1, fail: 1, timeout: 1 },
 							folder: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\field-run\\results\\app-20261124T120000Z`
 						});
-					})
+					}, APP_FOLDER)
 			}
 		]
 	},
@@ -341,15 +343,17 @@ module.exports = [
 			{
 				name: 'removed',
 				enter: (page) =>
-					page.evaluate(() =>
-						window.receiveConfigCleanup({
-							session: 'c0ffee',
-							status: 'removed',
-							path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\config.ini`,
-							removed: 4,
-							backup: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\config.ini.bak`,
-							keys: []
-						})
+					page.evaluate(
+						(APP_FOLDER) =>
+							window.receiveConfigCleanup({
+								session: 'c0ffee',
+								status: 'removed',
+								path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\config.ini`,
+								removed: 4,
+								backup: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\config.ini.bak`,
+								keys: []
+							}),
+						APP_FOLDER
 					)
 			}
 		]
@@ -485,13 +489,15 @@ module.exports = [
 				name: 'install-failed',
 				enter: async (page) => {
 					await page.click('#btn-install');
-					await page.evaluate(() =>
-						window.setInstallProgress({
-							tag: 'v0.0.0-dev.150',
-							phase: 'failed',
-							reason_key: 'changelog_window.install_error_verify',
-							backup_path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\backups\\pre-install`
-						})
+					await page.evaluate(
+						(APP_FOLDER) =>
+							window.setInstallProgress({
+								tag: 'v0.0.0-dev.150',
+								phase: 'failed',
+								reason_key: 'changelog_window.install_error_verify',
+								backup_path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\backups\\pre-install`
+							}),
+						APP_FOLDER
 					);
 				}
 			},
@@ -677,4 +683,4 @@ module.exports = [
 			}
 		]
 	}
-];
+]);

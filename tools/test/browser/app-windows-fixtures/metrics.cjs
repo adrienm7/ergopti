@@ -234,7 +234,8 @@ function typingRange() {
 	return { historical, today: {} };
 }
 
-module.exports = [
+// Host functions run in the page from their source: bind the constants they use.
+module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_FOLDER }, [
 	{
 		id: 'metrics_typing',
 		bridge: 'metrics_typing_bridge',
@@ -476,4 +477,4 @@ module.exports = [
 		},
 		ready: '#layout-list li'
 	}
-];
+]);

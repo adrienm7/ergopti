@@ -94,4 +94,29 @@ function installFakeHost(seed) {
 		};
 }
 
-module.exports = { serveStatic, installFakeHost };
+/**
+ * Binds Node-side constants into fixture host functions. A host function runs
+ * in the page from its source text (installFakeHost compiles host.toString()),
+ * where the fixture module's constants do not exist; each host is replaced by
+ * one whose source declares those constants, then returns the original host.
+ * @param {Object<string, *>} globals JSON-serializable constants, by name.
+ * @param {object[]} targets Window fixtures, some with a host function.
+ * @returns {object[]} The same fixtures, their hosts bound.
+ */
+function bindHostGlobals(globals, targets) {
+	const declarations = Object.entries(globals)
+		.map(([name, value]) => `const ${name} = ${JSON.stringify(value)};`)
+		.join(' ');
+	for (const target of targets) {
+		if (typeof target.host !== 'function') continue;
+		const original = target.host;
+		const bound = function (...args) {
+			return original.apply(this, args);
+		};
+		bound.toString = () => `(() => { ${declarations} return (${original.toString()}); })()`;
+		target.host = bound;
+	}
+	return targets;
+}
+
+module.exports = { serveStatic, installFakeHost, bindHostGlobals };
