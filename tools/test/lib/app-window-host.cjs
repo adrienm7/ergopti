@@ -113,7 +113,9 @@ function bindHostGlobals(globals, targets) {
 		const bound = function (...args) {
 			return original.apply(this, args);
 		};
-		bound.toString = () => `(() => { ${declarations} return (${original.toString()}); })()`;
+		// A function expression, as the fixture checks and installFakeHost compile.
+		bound.toString = () =>
+			`function (...hostArgs) { ${declarations} return (${original.toString()}).apply(this, hostArgs); }`;
 		target.host = bound;
 	}
 	return targets;
