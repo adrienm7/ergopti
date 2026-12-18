@@ -605,13 +605,13 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       site public map (ecb17734d9), M2 (`site_media`, `site_documents`, `site_demo` in b53168ecb2, then `site_img`,
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. The old M4 to M7 are replaced by the
-      apps-and-packages tree: `apps/{ergoptia,lab,site,video}` and `packages/{layout,analysis,features,services}/*`,
+      apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with `core/`, one folder per platform it has, `package.json` and `README`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
       rename drill: `keyviz` (being built), `metrics` (an external consumer needs it), `corpus`, `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
       the pasted install.sh clones, and `static/layouts`), `analysis` (with `static/benchmarks`), `features`,
-      `services`, then the apps: `site`, `lab`, `ergoptia` (`static/ergopti_plus`, reseal in the same commit). Each
+      `services`, then the apps: `site`, `lab`, the app itself (its current root, reseal in the same commit). Each
       move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and

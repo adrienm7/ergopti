@@ -460,9 +460,9 @@ stays, and the folders it created move again with the same mover.
 
 ```
 apps/
-  ergoptia/             the app: core/, windows/, macos/, linux/
-                        (today static/ergopti_plus)
-  lab/                  Ergopti Lab: assembles editor, keyviz, analyzer,
+  <app>/                the app, named by its slug: core/, windows/,
+                        macos/, linux/ (today its current root)
+  lab/                  the Lab: assembles editor, keyviz, analyzer,
                         optimizer and generator
   site/                 ergopti.fr (today src/site)
   video/                the promotional video (today video/)
@@ -471,7 +471,7 @@ packages/
     format/             spec, schema, reader and validator of the Ergopti
                         source format: a keylayout with tap-holds,
                         hotstrings, magic and repeat keys
-    layouts/            Ergopti, Ergopti+ and variant sources
+    layouts/            the layout and its variant sources
                         (today static/ergopti, static/layouts)
     generator/          format to .keylayout, XKB, KLC and DLL
     editor/
@@ -484,7 +484,7 @@ packages/
     optimizer/
   features/
     hotstrings/  shortcuts/  workflows/  tapholds/  gestures/
-    actions/            catalogue of the OS actions Ergoptia triggers
+    actions/            catalogue of the OS actions the app triggers
                         (brightness, volume, media, scrolling, windows):
                         core/ ids and schema, one native implementation
                         per OS (today _shared/shortcuts/data/actions)
@@ -571,5 +571,5 @@ movable by the rename drill:
 5. `analysis` (`analyzer`, `optimizer`)
 6. `features`
 7. `services` (`ai`, `updater`, `i18n`)
-8. the apps: `site`, then `lab`, then `ergoptia`, the largest, with
-   `static/ergopti_plus`; the empty `static/` and `src/` are then removed
+8. the apps: `site`, then `lab`, then the app itself, the largest,
+   with its current root; the empty `static/` and `src/` are then removed

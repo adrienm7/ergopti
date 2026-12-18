@@ -10,7 +10,7 @@ named constraint changes; a change of mind comes from the maintainer.
 Decided by the maintainer on 2026-12-17; it replaces the `src/<product>`
 target and batches M4 to M7 of the restructure plan, and keeps what is done
 (manifest, mover, rename drill, M1 to M3). The root holds `apps/`
-(`ergoptia` with `core/`, `windows/`, `macos/`, `linux/`; `lab`, which
+(the app, named by its slug, with `core/`, `windows/`, `macos/`, `linux/`; `lab`, which
 assembles editor, keyviz, analyzer, optimizer and generator; `site`;
 `video`), `packages/`, `manifest/`, `tools/` and `docs/`; `src/`, `static/`
 and `video/` leave the root. `packages/` has four group folders: `layout/`
@@ -60,7 +60,7 @@ import a package by its name, never by a relative path into it.
 ## OS actions are one package with native actions per OS (2026-12-17)
 
 Decided by the maintainer on 2026-12-17: `packages/features/actions`
-(`@ergopti/actions`) is the catalogue of OS actions Ergoptia can trigger
+(`@ergopti/actions`) is the catalogue of OS actions the app can trigger
 (brightness, volume, media, scrolling, window management, …). `core/` holds
 the shared action ids and schema; `windows/`, `macos/` and `linux/` hold the
 implementations. The goal is as many actions as possible, each OS exposing
@@ -87,8 +87,8 @@ Decided by the maintainer on 2026-12-17: after the dev prerelease, one
 module moves per green batch, each first proven movable by the rename
 drill, in this order: `keyviz`, `metrics` (an external consumer needs it),
 `corpus`, `layout/format` with `layouts` and `generator`, `analysis`,
-`features`, `services`, then the apps `site`, `lab` and `ergoptia` (the
-largest, with `static/ergopti_plus`). Action: do not batch two modules in
+`features`, `services`, then the apps `site`, `lab` and the app itself (the
+largest, with its current root). Action: do not batch two modules in
 one move or reorder without the maintainer.
 
 ## Updaters offer the newest release that carries their own files (2026-12-15)
