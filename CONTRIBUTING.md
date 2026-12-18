@@ -10,6 +10,7 @@
   - [🧱 Hotstrings & the shared source of truth](#-hotstrings--the-shared-source-of-truth)
   - [🔒 Private AHK file workflow](#-private-ahk-file-workflow)
   - [🪝 Pre-commit hooks](#-pre-commit-hooks)
+  - [🏷️ Commit scopes](#️-commit-scopes)
 
 ---
 
@@ -159,3 +160,35 @@ Managed by [Husky](https://typicode.github.io/husky/)
 | 1    | Format staged hotstring TOML via `tools/format_toml.py` and re-stage                                    | Keeps the catalogue order canonical and diffs minimal                  |
 | 2    | Fix AHK encoding (UTF-8 BOM + LF) on staged `.ahk` via `tools/deploy/fix-ahk-encoding.cjs` and re-stage | AHK v2 silently aborts mid-file on encoding drift → silent CI failures |
 | 3    | `node tools/lint/lint-conventions.js --fail-on-violations`                                              | Blocks the commit on any banner / spacing / section-header violation   |
+
+---
+
+## 🏷️ Commit scopes
+
+A commit subject is `<type>(<scope>): <description>`. The scope comes from a
+closed list, derived and never typed by hand (`manifest/commit-scopes.json`,
+`tools/lib/commit-scopes.cjs`):
+
+- the root scopes `ci`, `deps`, `docs`, `release` and `repo`;
+- the name of every module, from its `module.json`;
+- during the restructure, the transition scopes: the areas that are not
+  modules yet (`windows`, `macos`, `linux`, `site`, `lab`, each feature
+  folder of the app such as `hotstrings` or `tap-hold`, each tool folder
+  such as `test`), derived from the folders of `manifest/paths.json`. When a
+  folder moves into a module, its scope gives way to the module's name; when
+  no area is left, the transition block is deleted.
+
+Up to three scopes may be given, comma-separated without spaces and in
+alphabetical order: `feat(ci,docs,hotstrings): …`. A subject without a scope
+is allowed. The commit identity gate refuses any other scope in the
+`commit-msg` hook and in CI, and `verify-change` refuses it over a pushed
+range (the `pre-push` hook). `npm run lint:commit-scopes -- --list` prints
+the list.
+
+The same list is generated (`npm run gen:commit-scopes`) into
+`.commitlintrc.json`, into `conventionalCommits.scopes` of
+`.vscode/settings.json` (the dropdown of the Conventional Commits extension)
+and into `.zed/snippets/git-commit.json`. Zed reads snippets only from its
+user folder: link that file there once, for instance
+`ln -s "$PWD/.zed/snippets/git-commit.json" ~/.config/zed/snippets/gitcommit.json`,
+then type `cc` in a commit message.

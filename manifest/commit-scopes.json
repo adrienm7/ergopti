@@ -1,0 +1,19 @@
+{
+	"_comment": "The source of the closed list of Conventional Commit scopes (restructure plan section 9.10 item 2). tools/lib/commit-scopes.cjs derives the list: the root scopes below, every module name from the module.json files, and, during the restructure, the transition scopes. The commit-msg hook and CI refuse any other scope; a subject may name up to max_scopes scopes, comma-separated, in alphabetical order. tools/codegen/codegen-commit-scopes.cjs projects the list into the commitlint configuration and the VS Code and Zed scope lists.",
+	"schema": 1,
+	"root": ["ci", "deps", "docs", "release", "repo"],
+	"max_scopes": 3,
+	"transition": {
+		"_comment": "Scopes for the areas that are not modules yet, derived from manifest/paths.json, never typed one by one. paths: each id gives the scope named by its first segment (lab.ui gives lab) while its folder exists. areas: each folder gives its own name and the name of every folder directly inside it (underscores become hyphens; names starting with _ or . are skipped). As the restructure moves a folder into a module, its derived scopes vanish with it and the module's name takes over; when no area is left, this block is deleted.",
+		"paths": ["benchmarks", "corpus", "ergopti", "lab.ui", "layouts", "site", "video"],
+		"areas": [
+			"{ergoptia.shared}",
+			"{ergoptia.shared}/core",
+			"{ergoptia.windows}",
+			"{ergoptia.macos}",
+			"{ergoptia.linux}",
+			"{packages}",
+			"{tools}"
+		]
+	}
+}

@@ -20,6 +20,11 @@
  * only those, are exempt (commit-identity-exceptions.json, the maintainer's
  * decision not to rewrite dev); a pending commit is never exempt.
  *
+ * The same two entry points also hold each subject to the closed list of
+ * commit scopes (the commit-scopes library): the commit-msg hook and CI
+ * already run this gate, and verify-change runs the scope check over a
+ * pushed range, so a free scope is refused before it reaches dev.
+ *
  * USAGE:
  *   node tools/lint/check-commit-identity.cjs --pending [message-file]
  *   node tools/lint/check-commit-identity.cjs --range <base>..<head>
@@ -37,6 +42,7 @@ const FORBIDDEN_TRAILER = /^\s*(co-authored-by:.*(claude|anthropic)|claude-sessi
 // RFC 2606 reserves .invalid: only a test fixture's identity uses it.
 const FIXTURE_EMAIL = /\.invalid$/i;
 const EXCEPTIONS = require('./commit-identity-exceptions.json');
+const commitScopes = require('../lib/commit-scopes.cjs');
 /** The full commit ids exempt from the fixture-identity refusal, and no other. */
 const FIXTURE_EXEMPT = new Set(EXCEPTIONS.fixture_identity.commits);
 
@@ -103,6 +109,8 @@ function checkPending(messageFile) {
 			.join('\n');
 		const refusal = refuseMessage(message);
 		if (refusal) refusals.push(refusal);
+		const subject = message.split('\n').find((line) => line.trim() !== '') || '';
+		refusals.push(...commitScopes.refuseSubjects([{ sha: 'pending', subject }]));
 	}
 	return refusals;
 }
@@ -134,10 +142,12 @@ function checkRange(range) {
 		}
 	);
 	const refusals = [];
+	const subjects = [];
 	for (const record of raw.split(separator)) {
 		const fields = record.replace(/^\n/, '').split('\x1f');
 		if (fields.length < 6) continue;
 		const [sha, authorName, authorEmail, committerName, committerEmail, message] = fields;
+		subjects.push({ sha, subject: message.split('\n')[0] });
 		for (const refusal of [
 			refuseIdentity('author', authorName, authorEmail),
 			refuseIdentity('committer', committerName, committerEmail),
@@ -146,6 +156,7 @@ function checkRange(range) {
 			if (refusal && !isExempt(sha, refusal)) refusals.push(`${sha.slice(0, 10)}: ${refusal}`);
 		}
 	}
+	refusals.push(...commitScopes.refuseSubjects(subjects));
 	return refusals;
 }
 
@@ -166,7 +177,8 @@ function main() {
 		console.error('check-commit-identity: refused.');
 		for (const refusal of refusals) console.error(`  ${refusal}`);
 		console.error(
-			"Commit in the maintainer's name (git config user.name / user.email) without AI trailers."
+			"Commit in the maintainer's name (git config user.name / user.email) without AI trailers,\n" +
+				'with scopes from the closed list (npm run lint:commit-scopes -- --list).'
 		);
 		process.exit(1);
 	}

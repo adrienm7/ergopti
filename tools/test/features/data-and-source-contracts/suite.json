@@ -1183,6 +1183,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-module-readmes.cjs"],
 			"repro": "npm run test:module-readmes"
+		},
+		{
+			"id": "commit-scopes",
+			"always": true,
+			"ordinal": 809,
+			"name": "the closed commit scope list is derived from the module manifests and the transition areas, and commitlint, VS Code and Zed offer exactly that list",
+			"cmd": "node",
+			"args": ["tools/test/test-commit-scopes.cjs"],
+			"repro": "npm run test:commit-scopes"
 		}
 	]
 }

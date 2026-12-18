@@ -42,6 +42,7 @@
 const { expand } = require('../lib/repo-paths.cjs');
 const workflowPathFilters = require('../codegen/codegen-workflow-path-filters.cjs');
 const remoteMirrors = require('./build-remote-mirrors.cjs');
+const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
@@ -676,6 +677,18 @@ const GENERATORS = [
 		script: 'codegen/codegen-glossary.cjs',
 		precommitInputs: ['manifest/', '{tools}/codegen/codegen-glossary.cjs'],
 		outputs: ['{docs}/glossary.md']
+	},
+	{
+		// The closed commit scope list, projected for commitlint, VS Code and Zed. Its
+		// transition scopes follow the app and tool folders, hence those inputs.
+		script: 'codegen/codegen-commit-scopes.cjs',
+		precommitInputs: [
+			'manifest/',
+			'apps/',
+			'{packages}/',
+			...(readScopeSource().transition?.areas || []).map((area) => `${area}/`)
+		],
+		outputs: ['.commitlintrc.json', '.vscode/settings.json', '.zed/snippets/git-commit.json']
 	},
 	{
 		script: 'codegen/gen-architecture-diagram.cjs',

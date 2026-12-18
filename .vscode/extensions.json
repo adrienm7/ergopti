@@ -1,3 +1,8 @@
 {
-	"recommendations": ["esbenp.prettier-vscode", "svelte.svelte-vscode", "charliermarsh.ruff"]
+	"recommendations": [
+		"esbenp.prettier-vscode",
+		"svelte.svelte-vscode",
+		"charliermarsh.ruff",
+		"vivaxy.vscode-conventional-commits"
+	]
 }

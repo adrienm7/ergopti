@@ -45,6 +45,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
+const commitScopes = require('../lib/commit-scopes.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -1867,6 +1868,18 @@ function main() {
 	if (diagnose && !all) {
 		console.error('verify-change: --diagnose is a full-audit classifier and requires --all.');
 		return 2;
+	}
+
+	// A pushed range must name only scopes of the closed list: a commit rebased
+	// from before the list never met the commit-msg hook, and CI would refuse it.
+	if (range) {
+		const refusals = commitScopes.refuseSubjects(commitScopes.rangeSubjects(range, execFileSync));
+		if (refusals.length > 0) {
+			console.error('verify-change: commit subjects outside the closed scope list:');
+			for (const r of refusals) console.error(`   - ${r}`);
+			console.error('Reword them (npm run lint:commit-scopes -- --list shows the scopes).');
+			return 1;
+		}
 	}
 
 	const files = changedFiles(range);
