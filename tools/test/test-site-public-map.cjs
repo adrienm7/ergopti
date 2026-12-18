@@ -89,4 +89,32 @@ for (const { url, source } of files.filter((f) => tracked.includes(f.source)).sl
 assert.equal(publicUrl('zz/public/CNAME', moved), 'CNAME');
 assert.throws(() => publicUrl('zz_unserved/x.txt'), /not published by the public map/);
 
+// 5. The site's layout editor fetches the registry index from a published URL
+// that stays inside each base path the site is deployed under (/ and /dev).
+{
+	const editor = repoPaths.rel('lab.ui', 'layout_editor', 'standalone.js');
+	const source = require('node:fs').readFileSync(
+		repoPaths.abs('lab.ui', 'layout_editor', 'standalone.js'),
+		'utf8'
+	);
+	const match = /const REGISTRY = new URL\('([^']+)', location\.href\)/.exec(source);
+	assert.ok(match, `${editor} declares no registry URL`);
+	const page = publicUrl(editor).replace(/[^/]+$/, 'index.html');
+	for (const base of ['/', '/dev/']) {
+		const index = new URL(
+			'index.json',
+			new URL(match[1], new URL(base + page, 'https://site.invalid'))
+		);
+		assert.ok(
+			index.pathname.startsWith(base),
+			`the editor's registry leaves the ${base} base path: ${index.pathname}`
+		);
+		const published = index.pathname.slice(base.length);
+		assert.ok(
+			urls.includes(published),
+			`the editor's registry index ${published} is not published`
+		);
+	}
+}
+
 console.log(`site public map: ok (${urls.length} URLs)`);
