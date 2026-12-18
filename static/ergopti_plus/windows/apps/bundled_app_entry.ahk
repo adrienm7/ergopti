@@ -19,6 +19,7 @@
 LoggerError(Args*) => ""
 LoggerWarn(Args*) => ""
 
+#Include %A_ScriptDir%\..\_generated\app_dirs.ahk
 #Include %A_ScriptDir%\..\_generated\window_titles.ahk
 #Include %A_ScriptDir%\..\core\ui\engine\native_dialogs.ahk
 #Include %A_ScriptDir%\..\core\text\engine\json.ahk
