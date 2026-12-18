@@ -47,7 +47,9 @@ cleanup() {
 	if [ -n "${ERGOPTI_LIVE_KEEP:-}" ]; then echo "scratch kept: ${SCRATCH}" >&2; else rm -rf "${SCRATCH}"; fi
 }
 trap cleanup EXIT
-mkdir -p "${SCRATCH}/home" "${SCRATCH}/config/ergopti" "${SCRATCH}/runtime"
+# The application's XDG folder, as the driver resolves it.
+APP_FOLDER="$(LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit -e 'io.write(require("core.fs.engine.app_dirs").linux.folder_name)')" || exit 1
+mkdir -p "${SCRATCH}/home" "${SCRATCH}/config/${APP_FOLDER}" "${SCRATCH}/runtime"
 chmod 700 "${SCRATCH}/runtime"
 
 exec 9>"${SCRATCH}/display"

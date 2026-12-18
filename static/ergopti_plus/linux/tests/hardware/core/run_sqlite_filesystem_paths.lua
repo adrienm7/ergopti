@@ -35,8 +35,10 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv(variable, root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-write(root .. "/config/ergopti/config.toml", "[metrics]\nenabled = true\n")
+-- The application's XDG folder, as the driver resolves it.
+local app_folder = require("core.fs.engine.app_dirs").linux.folder_name
+assert(uv.fs_mkdir(root .. "/config/" .. app_folder, 448))
+write(root .. "/config/" .. app_folder .. "/config.toml", "[metrics]\nenabled = true\n")
 
 local Writer = require("metrics.engine.journal.sqlite_writer")
 local Reader = require("metrics.engine.reader.sqlite_reader")

@@ -8,8 +8,9 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-assert(uv.fs_mkdir(root .. "/config/ergopti", 448))
-local config = assert(io.open(root .. "/config/ergopti/config.toml", "w"))
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
+local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local Keystats = require("metrics.engine.keystats")
 local Writer = require("metrics.engine.journal.sqlite_writer")
@@ -91,7 +92,7 @@ end)
 Keystats.clear_cache()
 check("explicit cache clear still rebuilds the healthy native projection", function() assert(chars(payload()) == 3) end)
 check("a damaged app category file refuses the complete public dashboard", function()
-	local category_path = root .. "/config/ergopti/" .. require("metrics.engine.apps.category_store").FILE_NAME
+	local category_path = root .. "/config/" .. APP_FOLDER .. "/" .. require("metrics.engine.apps.category_store").FILE_NAME
 	local file = assert(io.open(category_path, "wb"))
 	assert(file:write("{ not a category document"))
 	assert(file:close())

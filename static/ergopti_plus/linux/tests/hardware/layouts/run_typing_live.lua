@@ -118,7 +118,8 @@ local function await(start)
 	return result or { false, "timeout" }
 end
 
-local CONFIG_PATH = SCRATCH .. "/config/ergopti/config.toml"
+local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+local CONFIG_PATH = SCRATCH .. "/config/" .. APP_FOLDER .. "/config.toml"
 
 --- Writes config.toml from [section] -> { key = value } tables.
 local function write_config(document)
