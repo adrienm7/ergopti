@@ -22,6 +22,10 @@
 ---    presenter (keyboard/ui/runtime_install_progress.lua) subscribes. A
 ---    throwing observer is logged and the others still hear the event.
 --- 4. Pure: no hs.* here, so every transition is tested with fakes.
+--- 5. Actions Inside A Step: a part may note what it does inside its step (the
+---    administrator password, the file copy, the services), so the window's
+---    step log shows the current action, not only the step (field report
+---    2026-12-18: an empty log area under « Préparation… »).
 --- ==============================================================================
 
 local M = {}
@@ -32,6 +36,19 @@ local LOG = "remap.install_progress"
 
 --- The steps the user sees, in the order the install takes them.
 M.STEPS = { "download", "verify", "install", "activate", "approval" }
+
+--- The actions a step may note inside itself, in the order the install takes them.
+M.NOTES = {
+	ADMIN_PASSWORD = "admin_password",
+	OLD_RUNTIME_RETIRED = "old_runtime_retired",
+	FILES_COPIED = "files_copied",
+	SERVICES_STARTED = "services_started",
+}
+local NOTE_NAMES = {}
+for _, name in pairs(M.NOTES) do NOTE_NAMES[name] = true end
+
+--- The outcomes a note reports.
+M.NOTE_OUTCOMES = { running = true, done = true, failed = true }
 
 --- Each step's position in M.STEPS.
 M.STEP_INDEX = {}
@@ -165,6 +182,27 @@ function M.step(origin, step, info, retry)
 	return true
 end
 
+--- Notes one action inside the current step of an origin's session.
+--- @param origin string The origin that began the session.
+--- @param note string One of M.NOTES.
+--- @param outcome string running, done or failed.
+--- @return boolean accepted
+function M.note(origin, note, outcome)
+	if not NOTE_NAMES[note] or not M.NOTE_OUTCOMES[outcome] then
+		Logger.error(LOG, "Install progress note refused: note %s, outcome %s.", tostring(note), tostring(outcome))
+		return false
+	end
+	if not _session or _session.origin ~= origin then
+		Logger.debug(LOG, "Install progress note %s of %s ignored: no session of its own.", note, tostring(origin))
+		return false
+	end
+	Logger.info(LOG, "Remap engine install (%s) action %s: %s.", origin, note, outcome)
+	local event = event_of(M.EVENT.NOTE)
+	event.note, event.outcome = note, outcome
+	publish(event)
+	return true
+end
+
 --- Ends the session of an origin. A part that never reported a step has no
 --- session: its caller tells the user itself, so nothing is published.
 --- @param origin string The origin that began the session.
@@ -203,12 +241,14 @@ end
 --- optional `progress` port.
 --- @param origin string Who reports.
 --- @param retry function|nil fn() a failure offers as « Retry ».
---- @return table reporter { step(step, info), done(), failed(reason, detail), cancelled(), released() }.
+--- @return table reporter { step(step, info), note(note, outcome), done(), failed(reason, detail), cancelled(),
+---   released() }.
 function M.reporter(origin, retry)
 	assert(type(origin) == "string" and origin ~= "", "install_progress.reporter(): an origin is required")
 	assert(retry == nil or type(retry) == "function", "install_progress.reporter(): retry must be a function")
 	return {
 		step = function(step, info) return M.step(origin, step, info, retry) end,
+		note = function(note, outcome) return M.note(origin, note, outcome) end,
 		done = function() return M.finish(origin, M.EVENT.DONE) end,
 		failed = function(reason, detail) return M.finish(origin, M.EVENT.FAILED, reason, detail) end,
 		cancelled = function() return M.finish(origin, M.EVENT.CANCELLED) end,
@@ -225,6 +265,8 @@ function M.check_reporter(progress, owner)
 	for _, name in ipairs({ "step", "done", "failed", "cancelled", "released" }) do
 		assert(type(progress[name]) == "function", "Invalid " .. owner .. " progress port: " .. name)
 	end
+	-- Notes are optional: a part without actions inside its steps reports none.
+	assert(progress.note == nil or type(progress.note) == "function", "Invalid " .. owner .. " progress port: note")
 end
 
 return M

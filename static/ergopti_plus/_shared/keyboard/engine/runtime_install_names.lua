@@ -26,6 +26,8 @@ end
 --- The kinds of event the progress observers receive.
 M.EVENT = closed("event", {
 	STEP = "step",
+	-- One action inside a step (the administrator password, the file copy, …).
+	NOTE = "note",
 	DONE = "done",
 	FAILED = "failed",
 	CANCELLED = "cancelled",

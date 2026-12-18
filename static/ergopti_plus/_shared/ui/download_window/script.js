@@ -398,6 +398,26 @@ function addLog(line) {
 }
 
 /**
+ * Replaces the log area with a live step log, one line per step or action:
+ * the running line is highlighted and a failed line is red. Text is set
+ * through textContent, never parsed as markup.
+ * @param {Array<[string, string]>} lines - Pairs of state and text, oldest first.
+ */
+function setStepLog(lines) {
+	const logArea = document.getElementById('log-area');
+	logArea.textContent = '';
+	for (const [state, text] of lines) {
+		const row = document.createElement('div');
+		row.className = 'step-line step-' + state;
+		if (state === 'running') row.setAttribute('aria-current', 'step');
+		row.textContent = text;
+		logArea.appendChild(row);
+	}
+	logArea.style.display = 'block';
+	logArea.scrollTop = logArea.scrollHeight;
+}
+
+/**
  * Transitions the UI to its final state (success or error).
  * @param {boolean} isSuccess - True if the download completed successfully, false otherwise.
  * @param {string} message - The final message to display to the user.

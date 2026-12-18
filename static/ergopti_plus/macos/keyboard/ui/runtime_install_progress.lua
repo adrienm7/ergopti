@@ -22,6 +22,12 @@
 ---    (ai/ui/owned_runtime_install.lua) reports its failures itself.
 --- 4. Deferred Dialog: events arrive from task callbacks, where no modal may
 ---    run, so the dialog goes through the deferred work queue.
+--- 5. Live Step Log: the window's log area lists every step and every action
+---    inside it as it starts and ends, with its duration, the download's bytes
+---    and speed, and on a failure the failing line in red with its reason and
+---    the log path (keyboard/engine/runtime/install_step_log.lua, field report
+---    2026-12-18: the area stayed black and empty). The menu bar names the
+---    same current action.
 --- ==============================================================================
 
 local M = {}
@@ -29,6 +35,7 @@ local M = {}
 local Logger = require("core.logger.engine.logger")
 local i18n   = require("core.i18n.engine.i18n")
 local Progress = require("keyboard.engine.runtime.install_progress")
+local StepLog = require("keyboard.engine.runtime.install_step_log")
 
 local LOG = "remap.install_progress_ui"
 
@@ -42,6 +49,7 @@ local _deps = nil
 local _unsubscribe = nil
 local _window_session = nil
 local _timer = nil
+local _log = nil
 
 
 
@@ -76,6 +84,7 @@ local function default_deps()
 			end
 		end,
 		log_path = function() return Logger.today_log_path() end,
+		now = function() return TimerScheduler.awake_time() end,
 	}
 end
 
@@ -84,6 +93,13 @@ end
 --- @return string label
 local function step_label(step)
 	return i18n.get("karabiner.install_progress.step." .. step)
+end
+
+--- The localized label of an action inside a step.
+--- @param note string One of Progress.NOTES.
+--- @return string label
+local function note_label(note)
+	return i18n.get("karabiner.install_progress.note." .. note)
 end
 
 --- Stops the download measure.
@@ -99,6 +115,17 @@ end
 local function window_owned()
 	return _window_session ~= nil and _deps.window.session_id() == _window_session
 		and _deps.window.is_active() == true
+end
+
+--- Shows the step log in the window, when the window is this session's.
+local function render_log()
+	if not _log or not window_owned() then return end
+	_deps.window.set_step_log(StepLog.render(_log.lines(), _deps.now(), {
+		format = function(key, ...) return i18n.format(key, ...) end,
+		step_label = step_label,
+		reason = function(reason) return require("ai.ui.owned_runtime_install").reason_sentence(reason) end,
+		log_path = function() return tostring(_deps.log_path()) end,
+	}))
 end
 
 --- Opens the window for a session that has none yet.
@@ -141,7 +168,11 @@ local function show_step(event)
 	_timer = _deps.every(_deps.frame_sec, function()
 		if not window_owned() then return stop_measure() end
 		local bytes = _deps.size(transfer.path)
-		if bytes then _deps.window.transfer(math.min(math.floor(bytes), transfer.bytes), transfer.bytes) end
+		if bytes then
+			_deps.window.transfer(math.min(math.floor(bytes), transfer.bytes), transfer.bytes)
+			_log.transfer(bytes)
+		end
+		render_log()
 	end)
 end
 
@@ -175,7 +206,21 @@ end
 --- Applies one event of the install.
 --- @param event table Progress event.
 local function on_event(event)
-	if event.kind == Progress.EVENT.STEP then return show_step(event) end
+	if event.kind == Progress.EVENT.STEP and not _log then _log = StepLog.new(_deps.now) end
+	if _log then _log.apply(event) end
+	if event.kind == Progress.EVENT.STEP then
+		show_step(event)
+		return render_log()
+	end
+	if event.kind == Progress.EVENT.NOTE then
+		if event.outcome == "running" then
+			_deps.menubar(string.format("%s %d/%d", M.MENUBAR_GLYPH, event.index, event.total),
+				i18n.format("karabiner.install_progress.tray_tip", event.index, event.total, note_label(event.note)))
+		end
+		return render_log()
+	end
+	render_log()
+	_log = nil
 	stop_measure()
 	_deps.menubar(nil, nil)
 	local owned = window_owned()
@@ -212,10 +257,11 @@ function M.attach(deps)
 	if _unsubscribe then error("runtime_install_progress.attach(): already attached", 2) end
 	Logger.start(LOG, "Attaching the remap engine install progress…")
 	_deps = deps or default_deps()
-	for _, name in ipairs({ "every", "cancel", "size", "defer", "alert", "menubar", "log_path" }) do
+	for _, name in ipairs({ "every", "cancel", "size", "defer", "alert", "menubar", "log_path", "now" }) do
 		assert(type(_deps[name]) == "function", "Missing install progress dependency: " .. name)
 	end
-	assert(type(_deps.window) == "table", "Missing install progress dependency: window")
+	assert(type(_deps.window) == "table" and type(_deps.window.set_step_log) == "function",
+		"Missing install progress dependency: window with set_step_log")
 	_unsubscribe = Progress.subscribe(function(event)
 		local applied, failure = xpcall(on_event, debug.traceback, event)
 		if not applied then Logger.error(LOG, "Install progress event %s failed: %s", event.kind, tostring(failure)) end
@@ -228,7 +274,7 @@ function M.detach()
 	if not _unsubscribe then return end
 	stop_measure()
 	_unsubscribe()
-	_unsubscribe, _deps, _window_session = nil, nil, nil
+	_unsubscribe, _deps, _window_session, _log = nil, nil, nil, nil
 	Logger.info(LOG, "Remap engine install progress detached.")
 end
 

@@ -270,7 +270,32 @@ function M.new(ports)
 	end
 	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "owned runtime install")
 	local progress = ports.progress
+	local Notes = require("keyboard.engine.runtime.install_progress").NOTES
 	local installer = {}
+
+	--- Notes one action inside the current step, when the reporter takes notes.
+	--- @param name string One of install_progress.NOTES.
+	--- @param outcome string running, done or failed.
+	local function note(name, outcome)
+		if progress and progress.note then progress.note(name, outcome) end
+	end
+
+	--- Notes what the administrator shell did, from its answer: the line that
+	--- stays running is the action a failure stopped at (field report 2026-12-18).
+	--- @param installed boolean The helper's full success.
+	--- @param reason string|nil Stable reason when not installed.
+	local function note_answer(installed, reason)
+		if reason == REASON.CANCELLED or reason == REASON.LAUNCHER or reason == REASON.UNANSWERED then return end
+		note(Notes.ADMIN_PASSWORD, "done")
+		if reason == REASON.BUSY then return end
+		note(Notes.OLD_RUNTIME_RETIRED, "done")
+		if installed or reason == REASON.CLEANUP_PENDING then
+			note(Notes.FILES_COPIED, "done")
+			note(Notes.SERVICES_STARTED, installed and "done" or "running")
+			return
+		end
+		note(Notes.FILES_COPIED, "running")
+	end
 	local waiters
 	local repair_waiters
 
@@ -330,8 +355,10 @@ function M.new(ports)
 		local function run_role()
 			-- One step: the role asks for the administrator password, then its helper installs.
 			if progress then progress.step("install") end
+			note(Notes.ADMIN_PASSWORD, "running")
 			ports.exec(executable, { M.FLAG }, M.INSTALL_TIMEOUT_SEC, function(code, stdout)
 				local installed, reason, why, cause = M.parse(code, stdout)
+				note_answer(installed, reason)
 				if not installed then return settle(false, reason, why, cause) end
 				activate()
 			end, environment)

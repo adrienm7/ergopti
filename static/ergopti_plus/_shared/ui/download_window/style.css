@@ -381,6 +381,27 @@ button {
 	width: 4px;
 }
 
+/* The remap engine install's live step log: the current action stands out,
+   a failed one is red, finished ones recede. */
+#log-area .step-line {
+	padding: 1px 0;
+}
+
+#log-area .step-done,
+#log-area .step-cancelled {
+	color: var(--theme-grey-ccc);
+}
+
+#log-area .step-running {
+	color: var(--theme-white);
+	font-weight: 600;
+}
+
+#log-area .step-failed {
+	color: var(--theme-hue-ff9d9d);
+	font-weight: 600;
+}
+
 #log-area::-webkit-scrollbar-track {
 	background: transparent;
 }

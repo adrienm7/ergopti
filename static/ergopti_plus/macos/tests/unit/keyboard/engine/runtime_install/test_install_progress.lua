@@ -32,12 +32,26 @@ local function fresh_progress()
 	return Progress, events
 end
 
---- The kinds and steps of recorded events, as "kind:step" strings.
+--- The kinds and steps of recorded events, as "kind:step" strings; the notes
+--- of actions inside a step have their own trail (note_trail).
 --- @param events table Recorded events.
 --- @return table trail
 local function trail(events)
 	local out = {}
-	for _, event in ipairs(events) do out[#out + 1] = event.kind .. ":" .. tostring(event.step) end
+	for _, event in ipairs(events) do
+		if event.kind ~= "note" then out[#out + 1] = event.kind .. ":" .. tostring(event.step) end
+	end
+	return out
+end
+
+--- The notes of recorded events, as "note:outcome" strings.
+--- @param events table Recorded events.
+--- @return table trail
+local function note_trail(events)
+	local out = {}
+	for _, event in ipairs(events) do
+		if event.kind == "note" then out[#out + 1] = event.note .. ":" .. event.outcome end
+	end
 	return out
 end
 
@@ -108,6 +122,9 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		end)
 		helpers.assert_eq(install(installer_).ok, true)
 		helpers.assert_eq(trail(events), { "step:download", "step:install", "step:activate", "done:activate" })
+		-- Field report 2026-12-18: the window's log area stayed empty during the install.
+		helpers.assert_eq(note_trail(events), { "admin_password:running", "admin_password:done",
+			"old_runtime_retired:done", "files_copied:done", "services_started:done" })
 	end)
 
 	helpers.it("names the failed step and its reason, and a cancel is not a failure", function()
@@ -115,11 +132,14 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 			{ daemon_present = true })
 		install(failing)
 		helpers.assert_eq(trail(events), { "step:install", "failed:install" })
-		helpers.assert_eq(events[2].reason, "install_failed")
+		helpers.assert_eq(events[#events].reason, "install_failed")
+		local notes = note_trail(events)
+		helpers.assert_eq(notes[#notes], "files_copied:running", "the failure lands on the action it stopped")
 		local cancelled, cancel_events = installer(function() return 1, "OWNED_RUNTIME_INSTALL_REQUEST|1|cancelled\n" end,
 			{ daemon_present = true })
 		install(cancelled)
 		helpers.assert_eq(trail(cancel_events), { "step:install", "cancelled:install" })
+		helpers.assert_eq(note_trail(cancel_events), { "admin_password:running" }, "a closed prompt notes nothing more")
 		local no_launcher, none = installer(function() error("never runs") end,
 			{ launcher = function() return nil, "unsigned" end })
 		helpers.assert_eq(install(no_launcher).reason, "install_launcher_unavailable")
@@ -249,7 +269,7 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		local Progress = fresh_progress()
 		package.loaded["keyboard.ui.runtime_install_progress"] = nil
 		local Presenter = require("keyboard.ui.runtime_install_progress")
-		local calls, menubar, timers, deferred, alerts, retried = {}, {}, {}, {}, {}, 0
+		local calls, menubar, timers, deferred, alerts, retried, logs = {}, {}, {}, {}, {}, 0, {}
 		local session, active = 0, false
 		local window = {
 			show = function(opts) session = session + 1; active = true; calls[#calls + 1] = "show:" .. opts.kind; return true end,
@@ -261,9 +281,11 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 			transfer = function(done, total) calls[#calls + 1] = "transfer:" .. done .. "/" .. total end,
 			complete = function(ok) calls[#calls + 1] = "complete:" .. tostring(ok) end,
 			set_error = function(text) calls[#calls + 1] = "error:" .. text end,
+			set_step_log = function(lines) logs[#logs + 1] = lines end,
 		}
 		Presenter.attach({
 			window = window,
+			now = function() return 0 end,
 			every = function(_, fn) timers[#timers + 1] = fn; return #timers end,
 			cancel = function(handle) timers[handle] = function() error("a stopped measure ran") end end,
 			frame_sec = 0.25,
@@ -289,6 +311,7 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		helpers.assert_eq(calls[6], "progress:20")
 		reporter.failed("artifact_digest_mismatch", "bad digest")
 		helpers.assert_true(calls[#calls]:find("^error:") ~= nil, calls[#calls])
+		helpers.assert_eq(logs[#logs][#logs[#logs]].state, "failed", "the step log ends on the failure")
 		helpers.assert_eq(menubar[#menubar].text, nil, "the menu bar status is cleared")
 		helpers.assert_eq(#deferred, 1, "the failure dialog waits for the run loop")
 		deferred[1]()
@@ -304,6 +327,52 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 		install.step("install")
 		install.done()
 		helpers.assert_eq(calls[#calls], "complete:true")
+		Presenter.detach()
+	end)
+
+	-- Field report 2026-12-18: the window showed « Préparation… » above an empty black area.
+	helpers.it("fills the log area with a live step log and names the current action in the menu bar", function()
+		local Progress = fresh_progress()
+		package.loaded["keyboard.ui.runtime_install_progress"] = nil
+		local Presenter = require("keyboard.ui.runtime_install_progress")
+		local logs, menubar, clock, session, active = {}, {}, 10, 0, false
+		Presenter.attach({
+			window = {
+				show = function() session = session + 1; active = true; return true end,
+				session_id = function() return session end,
+				is_active = function() return active end,
+				hide = function() active = false end,
+				set_step = function() end, set_progress = function() end, transfer = function() end,
+				complete = function() end, set_error = function() end,
+				set_step_log = function(lines) logs[#logs + 1] = lines end,
+			},
+			now = function() return clock end,
+			every = function() return 1 end, cancel = function() end, frame_sec = 0.25,
+			size = function() return nil end, defer = function() return true end,
+			alert = function() return nil end,
+			menubar = function(text, tooltip) menubar[#menubar + 1] = { text = text, tooltip = tooltip } end,
+			log_path = function() return "/Users/test/Library/Logs/Ergoptia/today.log" end,
+		})
+		local reporter = Progress.reporter("install")
+		reporter.step("install")
+		reporter.note(Progress.NOTES.ADMIN_PASSWORD, "running")
+		local current = logs[#logs]
+		helpers.assert_eq(#current, 2)
+		helpers.assert_eq(current[1].state, "done", "the step line yields to its first action")
+		helpers.assert_eq(current[2].state, "running")
+		helpers.assert_true(current[2].text:find("karabiner.install_progress.note.admin_password", 1, true) ~= nil
+			or current[2].text:find("administrat", 1, true) ~= nil, current[2].text)
+		helpers.assert_true(menubar[#menubar].tooltip:find("administrat", 1, true) ~= nil
+			or menubar[#menubar].tooltip:find("admin_password", 1, true) ~= nil, "the menu bar names the action")
+		clock = 14
+		reporter.note(Progress.NOTES.ADMIN_PASSWORD, "done")
+		reporter.note(Progress.NOTES.FILES_COPIED, "running")
+		reporter.failed("install_failed", "administrator shell status 1")
+		current = logs[#logs]
+		helpers.assert_eq(current[2].state, "done")
+		helpers.assert_eq(current[3].state, "failed", "the failing action is the red line")
+		helpers.assert_eq(current[#current].state, "failed")
+		helpers.assert_true(current[#current].text:find("today.log", 1, true) ~= nil, "the failure names the log")
 		Presenter.detach()
 	end)
 
