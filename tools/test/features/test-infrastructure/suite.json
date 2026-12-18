@@ -647,6 +647,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact.cjs"],
 			"repro": "node tools/test/test-change-impact.cjs"
+		},
+		{
+			"id": "js-0563",
+			"ordinal": 801,
+			"name": "A passing pre-push verdict is reused for the same patches rebased onto upstream commits that leave their files alone",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-push-verdict.cjs"],
+			"repro": "npm run test:push-verdict"
 		}
 	]
 }

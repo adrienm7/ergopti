@@ -6,6 +6,13 @@
 # the tests of each touched feature on every OS) and runs them; on 2026-12-16
 # about twenty dev reds were first seen in CI because nobody ran them locally.
 #
+# A passing verdict is kept, keyed on the pushed commits' stable patch-ids
+# (tools/test/push-verdict.cjs). The same patches pushed again after a rebase
+# reuse it and re-run only the gates the upstream changes touching their files
+# select, or none. When the remote moves during a run without touching the
+# patch's files, the hook rebases the branch and pushes it itself, so an
+# identical patch never re-runs hours of gates (2026-12-18).
+#
 # Git passes one line per pushed ref: <local ref> <local sha> <remote ref> <remote sha>.
 # The range is what the remote does not have yet; a new remote branch is
 # measured from origin/dev, the base of all work.
@@ -23,9 +30,12 @@ trap 'echo "" >&2; echo "pre-push: interrupted — push aborted, nothing was ver
 trap 'echo "pre-push: terminated — push aborted, nothing was verified." >&2; exit 143' TERM
 trap 'echo "pre-push: hung up — push aborted, nothing was verified." >&2; exit 129' HUP
 
+REMOTE_NAME="$1"
 ZERO=0000000000000000000000000000000000000000
 STATUS=0
+PUSHED=0
 STARTED=$(date +%s)
+VERDICT_FILE=$(mktemp)
 while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
 	# A deleted remote ref pushes no commit.
 	[ "$LOCAL_SHA" = "$ZERO" ] && continue
@@ -38,19 +48,53 @@ while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
 		}
 	fi
 	[ "$BASE" = "$LOCAL_SHA" ] && continue
-	echo "pre-push: verify-change --range=$BASE..$LOCAL_SHA for $REMOTE_REF" >&2
-	# stdin stays the ref list for the next iteration.
-	# husky runs this file under sh -e: the || keeps a failure from ending the
-	# loop before the other refs and the verdict.
+	PUSHED=$((PUSHED + 1))
+	LAST_LOCAL_REF="$LOCAL_REF"
+	LAST_LOCAL_SHA="$LOCAL_SHA"
+	LAST_REMOTE_REF="$REMOTE_REF"
+	LAST_REMOTE_SHA="$REMOTE_SHA"
+	LAST_BASE="$BASE"
+	DECISION=$(npm run --silent verdict -- plan "$BASE" "$LOCAL_SHA" </dev/null) || {
+		echo "pre-push: the verdict planner failed for $LOCAL_REF — push aborted." >&2
+		exit 1
+	}
 	CODE=0
-	npm run --silent verify -- "--range=$BASE..$LOCAL_SHA" </dev/null || CODE=$?
+	case "$DECISION" in
+	reuse)
+		echo "pre-push: reusing the passing verdict of these patches for $REMOTE_REF." >&2
+		continue
+		;;
+	gates=*)
+		echo "pre-push: verify-change --range=$BASE..$LOCAL_SHA --only-gates=${DECISION#gates=} for $REMOTE_REF" >&2
+		# stdin stays the ref list for the next iteration.
+		# husky runs this file under sh -e: the || keeps a failure from ending the
+		# loop before the other refs and the verdict.
+		npm run --silent verify -- "--range=$BASE..$LOCAL_SHA" "--only-gates=${DECISION#gates=}" "--verdict-out=$VERDICT_FILE" </dev/null || CODE=$?
+		;;
+	full)
+		echo "pre-push: verify-change --range=$BASE..$LOCAL_SHA for $REMOTE_REF" >&2
+		npm run --silent verify -- "--range=$BASE..$LOCAL_SHA" "--verdict-out=$VERDICT_FILE" </dev/null || CODE=$?
+		;;
+	*)
+		echo "pre-push: unknown verdict decision '$DECISION' — push aborted." >&2
+		exit 1
+		;;
+	esac
 	# verify-change exits 130 when a gate was interrupted; stop at once.
 	if [ "$CODE" -ge 128 ]; then
 		echo "pre-push: verify-change was interrupted (exit $CODE) — push aborted." >&2
 		exit "$CODE"
 	fi
-	if [ "$CODE" -ne 0 ]; then STATUS=1; fi
+	if [ "$CODE" -ne 0 ]; then
+		STATUS=1
+	else
+		npm run --silent verdict -- record "$BASE" "$LOCAL_SHA" "$VERDICT_FILE" </dev/null || {
+			echo "pre-push: could not record the passing verdict of $LOCAL_REF — push aborted." >&2
+			exit 1
+		}
+	fi
 done
+rm -f "$VERDICT_FILE"
 echo "pre-push: verification took $(( $(date +%s) - STARTED )) s." >&2
 
 if [ "$STATUS" -ne 0 ]; then
@@ -58,3 +102,46 @@ if [ "$STATUS" -ne 0 ]; then
 	echo "pre-push: refused — a gate this push needs failed. Fix it, commit, and push again." >&2
 	exit 1
 fi
+
+# A long run lets the remote move; git would then reject the push. When the new
+# remote commits touch none of the pushed files, rebase the current branch on
+# them and push that instead: the nested hook reuses this verdict.
+[ "$PUSHED" -eq 1 ] || exit 0
+[ "$LAST_REMOTE_SHA" != "$ZERO" ] || exit 0
+if ! git fetch -q "$REMOTE_NAME" "$LAST_REMOTE_REF" 2>/dev/null; then
+	echo "pre-push: could not re-fetch $LAST_REMOTE_REF; git checks the remote itself." >&2
+	exit 0
+fi
+NEW_REMOTE=$(git rev-parse FETCH_HEAD)
+[ "$NEW_REMOTE" = "$LAST_REMOTE_SHA" ] && exit 0
+if [ -n "${PRE_PUSH_AUTO_REBASED:-}" ]; then
+	echo "pre-push: $LAST_REMOTE_REF moved again during the rebased push — push aborted; push again." >&2
+	exit 1
+fi
+TOUCHED=$(npm run --silent verdict -- overlap "$LAST_REMOTE_SHA" "$NEW_REMOTE" "$LAST_BASE" "$LAST_LOCAL_SHA" </dev/null) || {
+	echo "pre-push: $LAST_REMOTE_REF moved and could not be compared — push aborted; fetch, rebase and push again." >&2
+	exit 1
+}
+if [ -n "$(printf '%s' "$TOUCHED" | tr -d '[:space:]')" ]; then
+	echo "pre-push: $LAST_REMOTE_REF moved and changed files of this push:" >&2
+	printf '%s\n' "$TOUCHED" >&2
+	echo "pre-push: push aborted; rebase and push again." >&2
+	exit 1
+fi
+CURRENT=$(git symbolic-ref -q HEAD || true)
+if [ "$CURRENT" != "$LAST_LOCAL_REF" ] || [ "$(git rev-parse HEAD)" != "$LAST_LOCAL_SHA" ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+	echo "pre-push: $LAST_REMOTE_REF moved without touching this push, but $LAST_LOCAL_REF is not the clean current branch — push aborted; rebase and push again." >&2
+	exit 1
+fi
+if ! git rebase -q "$NEW_REMOTE" >&2; then
+	git rebase --abort >/dev/null 2>&1 || true
+	echo "pre-push: the rebase onto the moved $LAST_REMOTE_REF failed — push aborted." >&2
+	exit 1
+fi
+echo "pre-push: $LAST_REMOTE_REF moved without touching this push; pushing the rebased commits." >&2
+if PRE_PUSH_AUTO_REBASED=1 git push "$REMOTE_NAME" "HEAD:$LAST_REMOTE_REF" </dev/null; then
+	echo "pre-push: the rebased commits were pushed; this push of the stale commits stops here on purpose." >&2
+	exit 1
+fi
+echo "pre-push: the rebased push failed — push aborted." >&2
+exit 1

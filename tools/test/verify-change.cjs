@@ -1853,6 +1853,17 @@ function main() {
 	const all = args.includes('--all');
 	const diagnose = args.includes('--diagnose');
 	const range = (args.find((a) => a.startsWith('--range=')) || '').replace('--range=', '') || null;
+	// The pre-push hook reruns only part of a reused verdict (push-verdict.cjs)
+	// and records the gates a passing run executed.
+	const onlyArg = args.find((a) => a.startsWith('--only-gates='));
+	const verdictOut = (args.find((a) => a.startsWith('--verdict-out=')) || '').slice(
+		'--verdict-out='.length
+	);
+	const passed = (code, ran) => {
+		if (code === 0 && verdictOut)
+			fs.writeFileSync(verdictOut, JSON.stringify({ gates: [...ran].sort() }) + '\n', 'utf8');
+		return code;
+	};
 	if (diagnose && !all) {
 		console.error('verify-change: --diagnose is a full-audit classifier and requires --all.');
 		return 2;
@@ -1861,7 +1872,7 @@ function main() {
 	const files = changedFiles(range);
 	if (!all && files.length === 0) {
 		console.log('verify-change: nothing changed — nothing to verify.');
-		return 0;
+		return passed(0, []);
 	}
 
 	if (files.length > 0) {
@@ -1879,13 +1890,27 @@ function main() {
 	}
 
 	const changeGates = selectGates(files, { changedText: diffTextReader(range) });
-	const gates = all
+	let gates = all
 		? omitCoveredGates(new Map(Object.keys(GATE_COMMANDS).map((gate) => [gate, {}])))
 		: changeGates;
+	if (onlyArg !== undefined) {
+		const wanted = onlyArg.slice('--only-gates='.length).split(',').filter(Boolean);
+		const unknown = wanted.filter((gate) => !gates.has(gate));
+		if (unknown.length > 0) {
+			console.error(
+				`verify-change: --only-gates names gates this change does not select: ${unknown.join(', ')}.`
+			);
+			return 2;
+		}
+		gates = new Map([...gates].filter(([gate]) => wanted.includes(gate)));
+		console.log(
+			`verify-change: running only ${wanted.length ? wanted.join(', ') : 'no gate'} (--only-gates).`
+		);
+	}
 
 	if (gates.size === 0) {
 		console.log('verify-change: no gate matches these files. Run with --all if in doubt.');
-		return 0;
+		return passed(0, []);
 	}
 
 	console.log('\n  Gates required by this change:');
@@ -1912,7 +1937,10 @@ function main() {
 		// the background Lua suites, which do not read it, may still be running.
 		// A scoped run blocks only on the reds the change introduced.
 		const baseline = all ? null : baselineContext(range ? range.split(/\.{2,3}/)[0] : 'HEAD');
-		return runGates(gates, changeGates, diagnose, baseline);
+		const outcome = runGates(gates, changeGates, diagnose, baseline);
+		return outcome instanceof Promise
+			? outcome.then((code) => passed(code, gates.keys()))
+			: passed(outcome, gates.keys());
 	} finally {
 		if (scopeFile) {
 			fs.rmSync(scopeFile, { force: true });
@@ -2323,6 +2351,7 @@ module.exports = {
 	parseChangedPaths,
 	classifyGateResult,
 	selectGates,
+	diffTextReader,
 	changedFeatures,
 	FEATURE_DRIVER_GATES,
 	DRIVER_OF_GATE,

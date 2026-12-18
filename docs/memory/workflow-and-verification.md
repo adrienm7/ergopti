@@ -429,6 +429,18 @@ run a job that only a branch has (2026-10-24, the macOS Swift, Go and Karabiner
 header cells), push a throwaway `push`-triggered workflow to a
 `tmp/ci-validate-*` ref and delete the ref afterwards; never add it to dev.
 
+### project-pre-push-verdict-reuse
+
+The pre-push hook keeps each passing verify-change verdict in the Git common
+directory (`ergopti-push-verdicts.json`, `tools/test/push-verdict.cjs`), keyed
+on the stable patch-ids of the pushed commits. The same patches pushed again
+on a base that descends from the verified one reuse it: only gates the current
+plan adds, and gates the upstream changes to the patch's own files select,
+run (`verify-change --only-gates`). When the remote moves during a run without
+touching the pushed files, the hook rebases the clean current branch and
+pushes it itself (the nested hook reuses the verdict), then stops the stale
+push with exit 1: read its last line before treating that as a failure.
+
 ### project-macos-lane-runner-budget
 
 Hosted macOS jobs share five concurrent runners across the account; a sixth
