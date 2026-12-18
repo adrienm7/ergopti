@@ -347,7 +347,9 @@ class OwnedOllamaContainer(unittest.TestCase):
         self.assertEqual(result["base_url"], f"http://127.0.0.1:{OWNED}")
         self.assertEqual(len(result["served"]), 1, result)
         self.assertEqual(result["served"][0]["ollama_host"], [f"127.0.0.1:{OWNED}"])
-        self.assertTrue(result["served"][0]["executable"].startswith(str(self.data) + "/ergopti/"))
+        self.assertTrue(
+            result["served"][0]["executable"].startswith(str(self.data) + "/" + APP_FOLDER + "/")
+        )
         self.assertTrue(result["daemon_retired"], "disabling the AI ends the daemon it started")
         listening = [e["address"] for e in owned if e["event"] == "listening"]
         self.assertEqual(listening, [f"127.0.0.1:{OWNED}"])

@@ -46,8 +46,10 @@ print("OWNED_PROFILE " .. profile)
 local J=require('core.text.engine.json'); local K=require('metrics.engine.keystats'); local W=require('metrics.engine.journal.sqlite_writer')
 -- Flushes are asynchronous owned SQLite batches; wait for their physical ACK.
 local Drain=require('tests.support.core.sqlite_flush_native')
-local root=assert(os.getenv('XDG_CONFIG_HOME')); assert(uv.fs_mkdir(root..'/ergopti',448))
-local config=assert(io.open(root..'/ergopti/config.toml','w')); assert(config:write('[metrics]\nenabled = true\n') and config:close())
+-- The application's XDG folder, as the driver resolves it.
+local app_folder=require('core.fs.engine.app_dirs').linux.folder_name
+local root=assert(os.getenv('XDG_CONFIG_HOME')); assert(uv.fs_mkdir(root..'/'..app_folder,448))
+local config=assert(io.open(root..'/'..app_folder..'/config.toml','w')); assert(config:write('[metrics]\nenabled = true\n') and config:close())
 K.init({sqlite_path=root..'/metrics.sqlite',log_dir=root..'/logs'}); assert(K.is_enabled() and W.is_available())
 K.record_synthetic_output('Editor','zz','llm',1000); Drain.flush(K)
 assert(W.register_device('owned-webkit','owned-webkit','linux','',''))
