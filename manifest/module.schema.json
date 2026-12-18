@@ -1,0 +1,72 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$comment": "The format of every module.json (restructure plan section 9.9). tools/lib/modules.cjs validates each file against this schema and derives the module registry from them; there is no hand-kept module list. Editors read it through the $schema key of each module.json.",
+	"title": "Module manifest",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema", "name", "kind", "description", "entry", "test", "platforms"],
+	"properties": {
+		"$schema": {
+			"type": "string",
+			"description": "Relative path to this schema, for editor completion."
+		},
+		"schema": {
+			"const": 1,
+			"description": "The manifest format version."
+		},
+		"name": {
+			"type": "string",
+			"pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+			"description": "The module name: its folder name, its commit scope and the @ergopti/<name> package name."
+		},
+		"kind": {
+			"enum": ["app", "package", "catalog"],
+			"description": "app under apps/, package under packages/<group>/, catalog for the nested catalog/ package of a module."
+		},
+		"description": {
+			"type": "string",
+			"minLength": 10,
+			"description": "One English sentence saying what the module is for."
+		},
+		"entry": {
+			"type": "string",
+			"pattern": "^(src|catalog|common|languages|platforms)/[^\\\\]+$",
+			"description": "The public entry, relative to the module folder; nothing else of the module may be imported from outside."
+		},
+		"test": {
+			"type": "string",
+			"minLength": 1,
+			"description": "The command that runs the module's tests from the repository root."
+		},
+		"platforms": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["windows", "macos", "linux", "web"],
+			"description": "The OS parity: true where the module works, otherwise the written reason for the gap.",
+			"properties": {
+				"windows": { "$ref": "#/$defs/support" },
+				"macos": { "$ref": "#/$defs/support" },
+				"linux": { "$ref": "#/$defs/support" },
+				"web": { "$ref": "#/$defs/support" }
+			}
+		},
+		"where": {
+			"type": "array",
+			"description": "Task-to-path recipes shown in docs/WHERE.md, paths relative to the module folder.",
+			"items": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["task", "path"],
+				"properties": {
+					"task": { "type": "string", "minLength": 5 },
+					"path": { "type": "string", "minLength": 1 }
+				}
+			}
+		}
+	},
+	"$defs": {
+		"support": {
+			"oneOf": [{ "const": true }, { "type": "string", "minLength": 10 }]
+		}
+	}
+}

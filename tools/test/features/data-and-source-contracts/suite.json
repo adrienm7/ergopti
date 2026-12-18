@@ -1147,6 +1147,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-no-raw-reasons.cjs"],
 			"repro": "npm run test:i18n-no-raw-reasons"
+		},
+		{
+			"id": "module-manifests",
+			"always": true,
+			"ordinal": 805,
+			"name": "every module.json follows the module schema and location rules, so the derived module registry is sound",
+			"cmd": "node",
+			"args": ["tools/test/test-module-manifests.cjs"],
+			"repro": "npm run test:module-manifests"
 		}
 	]
 }

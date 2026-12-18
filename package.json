@@ -231,6 +231,7 @@
 		"test:remote-mirrors": "node ./tools/test/test-remote-mirrors.cjs",
 		"test:repo-path-literals": "node ./tools/test/test-repo-path-literals.cjs",
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
+		"test:module-manifests": "node ./tools/test/test-module-manifests.cjs",
 		"test:rename-drill": "node ./tools/test/test-rename-drill.cjs",
 		"test:stub-interception": "node ./tools/test/test-stubs-intercept-something.cjs",
 		"test:action-emit-per-os": "node ./tools/test/test-action-emit-is-per-os.cjs",
