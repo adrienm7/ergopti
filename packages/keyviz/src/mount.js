@@ -179,6 +179,8 @@ export function mountKeyviz(container, config) {
 			};
 			render(root.contains(document.activeElement));
 		},
+		/** The root element, for a page that marks keys (data-key-id) itself. */
+		element: root,
 		/** The current view model. */
 		view() {
 			return view;

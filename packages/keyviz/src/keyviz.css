@@ -94,19 +94,19 @@
 	stroke-width: 1.5px;
 }
 
-.keyviz-root[data-colors='fingers'] .keyviz-finger-pinky .keyviz-cap {
+[data-colors='fingers'] .keyviz-finger-pinky .keyviz-cap {
 	fill: var(--keyviz-finger-pinky);
 }
-.keyviz-root[data-colors='fingers'] .keyviz-finger-ring .keyviz-cap {
+[data-colors='fingers'] .keyviz-finger-ring .keyviz-cap {
 	fill: var(--keyviz-finger-ring);
 }
-.keyviz-root[data-colors='fingers'] .keyviz-finger-middle .keyviz-cap {
+[data-colors='fingers'] .keyviz-finger-middle .keyviz-cap {
 	fill: var(--keyviz-finger-middle);
 }
-.keyviz-root[data-colors='fingers'] .keyviz-finger-index .keyviz-cap {
+[data-colors='fingers'] .keyviz-finger-index .keyviz-cap {
 	fill: var(--keyviz-finger-index);
 }
-.keyviz-root[data-colors='fingers'] .keyviz-finger-thumb .keyviz-cap {
+[data-colors='fingers'] .keyviz-finger-thumb .keyviz-cap {
 	fill: var(--keyviz-finger-thumb);
 }
 
@@ -123,6 +123,7 @@
 	fill: var(--keyviz-dead-bg);
 }
 
+.keyviz-root .keyviz-pressed .keyviz-cap,
 .keyviz-root .keyviz-dead[aria-pressed='true'] .keyviz-cap {
 	fill: var(--keyviz-active-bg);
 }
@@ -168,7 +169,8 @@
 	fill: var(--keyviz-overlay);
 }
 
-.keyviz-kind-function {
+.keyviz-kind-function,
+.keyviz-kind-caption {
 	fill: var(--keyviz-text);
 }
 

@@ -32,7 +32,8 @@ export const LEGENDS = Object.freeze({
 	fn: Object.freeze({ symbol: 'Fn', name: 'Function' }),
 	menu: Object.freeze({ symbol: '☰', name: 'Menu' }),
 	space: Object.freeze({ symbol: '␣', name: 'Space' }),
-	enter: Object.freeze({ symbol: '↩', name: 'Enter' }),
+	// U+FE0E asks for the text glyph: some fonts draw U+21A9 as a colour emoji.
+	enter: Object.freeze({ symbol: '\u21A9\uFE0E', name: 'Enter' }),
 	backspace: Object.freeze({ symbol: '⌫', name: 'Backspace' }),
 	delete: Object.freeze({ symbol: '⌦', name: 'Delete' }),
 	insert: Object.freeze({ symbol: 'Ins', name: 'Insert' }),

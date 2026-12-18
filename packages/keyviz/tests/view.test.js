@@ -110,6 +110,35 @@ test('customization moves keys, sets legends and overlays without characters', (
 	assert.equal(customized.name, 'Renamed');
 });
 
+test('keycaps, captions, hands and emptied keys', () => {
+	const view = buildViewModel(AZERTY, ISO, {
+		slots: ['base', 'shift'],
+		keycap: true,
+		remap: { KeyE: null },
+		keys: { Space: { caption: 'AZERTY mini' } },
+		hands: ['left']
+	});
+	assert.deepEqual(
+		keyOf(view, 'KeyQ').legends.map((entry) => [entry.slot, entry.text]),
+		[['single', 'A']]
+	);
+	assert.deepEqual(
+		keyOf(view, 'Digit1').legends.map((entry) => entry.slot),
+		['base', 'shift']
+	);
+	assert.equal(keyOf(view, 'KeyE').legends.length, 0);
+	assert.equal(keyOf(view, 'Space').name, 'AZERTY mini');
+	assert.equal(keyOf(view, 'KeyP'), undefined, 'right hand left out');
+	assert.ok(keyOf(view, 'Space'), 'a thumb key of the left hand stays');
+	const row = buildViewModel(AZERTY, ISO, { only: ['KeyA', 'KeyS'] });
+	assert.deepEqual(
+		row.keys.map((key) => key.id),
+		['KeyA', 'KeyS']
+	);
+	assert.equal(row.geometry.width, 2, 'the drawing frames the keys it shows');
+	assert.throws(() => buildViewModel(AZERTY, ISO, { only: ['Nope'] }), /only names key/);
+});
+
 test('the SVG has one button per key, one tab stop and escaped names', () => {
 	const view = buildViewModel(AZERTY, ISO, { name: 'A & <B>' });
 	const svg = renderSvg(view, { id: 'probe' });

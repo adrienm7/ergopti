@@ -117,9 +117,16 @@ function slotLayers(model, options) {
  * @param {string[]} [options.slots] - Combination ids shown, at most the four SLOTS.
  * @param {string} [options.single] - One combination id shown alone, centred.
  * @param {string|null} [options.deadKey] - A dead-key state to show the outputs of.
- * @param {Object<string,string|{code: string, layer?: string}>} [options.remap] -
- *   Key id to the code whose outputs it shows (with `layer`, that layer only, as its base).
- * @param {Object<string,object>} [options.keys] - Key id to {legend, tap, hold, classes, hidden}.
+ * @param {Object<string,string|{code: string, layer?: string}|null>} [options.remap] -
+ *   Key id to the code whose outputs it shows (with `layer`, that layer only, as
+ *   its base); null shows no output there.
+ * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, tap,
+ *   hold, classes, hidden}; a caption is a free text such as the layout's name.
+ * @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
+ *   Shift output is its capital shows the capital alone.
+ * @param {string[]} [options.hands] - Only the keys of these hands (and keys
+ *   no hand owns) are drawn.
+ * @param {string[]} [options.only] - Only these keys (geometry ids) are drawn.
  * @param {{name: string, keys: Object<string,{symbol: string, name: string}>}|null} [options.overlay] -
  *   Labels by code that replace the character legends.
  * @param {string} [options.name] - The layout's display name.
@@ -138,6 +145,8 @@ export function buildViewModel(model, geometry, options = {}) {
 	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey))
 		throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
 	const ids = new Set(geometry.keys.map((key) => key.id));
+	for (const id of options.only ?? [])
+		if (!ids.has(id)) throw new Error(`keyviz: only names key « ${id} », not in ${geometry.id}`);
 	for (const group of ['remap', 'keys'])
 		for (const id of Object.keys(options[group] ?? {}))
 			if (!ids.has(id))
@@ -150,8 +159,18 @@ export function buildViewModel(model, geometry, options = {}) {
 	for (const key of geometry.keys) {
 		const custom = options.keys?.[key.id] ?? {};
 		if (custom.hidden) continue;
+		if (options.hands && key.hand !== undefined && !options.hands.includes(key.hand)) continue;
+		if (options.only && !options.only.includes(key.id)) continue;
 		const remap = options.remap?.[key.id];
-		const source = typeof remap === 'object' ? remap.code : (remap ?? key.code);
+		const remapped = options.remap !== undefined && Object.hasOwn(options.remap, key.id);
+		const source =
+			remap === null
+				? undefined
+				: typeof remap === 'object'
+					? remap.code
+					: remapped
+						? remap
+						: key.code;
 		const view = {
 			id: key.id,
 			code: key.code,
@@ -184,6 +203,13 @@ export function buildViewModel(model, geometry, options = {}) {
 				name: overlay.name
 			});
 			view.classes.push('keyviz-overlay');
+		} else if (custom.caption !== undefined) {
+			view.legends.push({
+				slot: 'single',
+				kind: 'caption',
+				text: custom.caption,
+				name: custom.caption
+			});
 		} else if (row && !custom.legend && !custom.tap) {
 			if (typeof remap === 'object' && remap.layer) {
 				const layer = model.combinations[remap.layer] ?? remap.layer;
@@ -194,8 +220,9 @@ export function buildViewModel(model, geometry, options = {}) {
 					const entry = cellLegend(row[layer], slot, layer);
 					if (entry) view.legends.push(entry);
 				}
+			if (options.keycap) view.legends = keycap(view.legends);
 		}
-		if (custom.tap || custom.hold) {
+		if ((custom.tap || custom.hold) && !(options.overlay && overlay)) {
 			if (custom.hold)
 				view.legends.push({ slot: 'hold', kind: 'function', ...legendOf(custom.hold, labels) });
 			if (custom.tap)
@@ -217,7 +244,9 @@ export function buildViewModel(model, geometry, options = {}) {
 				: '';
 		keys.push(view);
 	}
-	const bounds = geometryBounds(geometry);
+	// The drawing frames the keys it shows, not the keys it leaves out.
+	const shownIds = new Set(keys.map((key) => key.id));
+	const bounds = geometryBounds({ keys: geometry.keys.filter((key) => shownIds.has(key.id)) });
 	let out = {
 		name,
 		labels,
@@ -229,6 +258,21 @@ export function buildViewModel(model, geometry, options = {}) {
 	};
 	if (options.customize) out = options.customize(out, { model, geometry, options });
 	return out;
+}
+
+/**
+ * The legends a keycap prints: a letter whose Shift output is its capital shows
+ * the capital alone, centred; any other key keeps its slots.
+ */
+function keycap(legends) {
+	const base = legends.find((entry) => entry.slot === 'base');
+	const shift = legends.find((entry) => entry.slot === 'shift');
+	if (!base || !shift || base.kind !== 'text' || shift.kind !== 'text') return legends;
+	const letter = Array.from(base.value).length === 1 && /\p{L}/u.test(base.value);
+	if (!letter || base.value.toLocaleUpperCase() !== shift.value || base.value === shift.value)
+		return legends;
+	const others = legends.filter((entry) => entry !== base && entry !== shift);
+	return others.length ? [shift, ...others] : [{ ...shift, slot: 'single' }];
 }
 
 /** A functional legend's symbol and name. */
@@ -248,7 +292,7 @@ function keyName(view, labels) {
 				if (entry.slot === 'hold') return `${labels.hold} ${entry.name}`;
 				return entry.name;
 			}
-			if (entry.kind === 'overlay') return entry.name;
+			if (entry.kind === 'overlay' || entry.kind === 'caption') return entry.name;
 			const text = entry.kind === 'dead' ? `${labels.deadKey} ${value}` : value;
 			if (entry.slot === 'base' || entry.slot === 'single') return text;
 			return `${labels.layers[entry.layer] ?? entry.layer} ${text}`;
