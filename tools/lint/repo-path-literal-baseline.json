@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2405,
-		"total": 13228,
-		"slash": 11142,
-		"hop": 1336,
-		"piecewise": 711,
+		"files": 2399,
+		"total": 13203,
+		"slash": 11121,
+		"hop": 1335,
+		"piecewise": 708,
 		"backslash": 39
 	},
 	"files": {
@@ -168,9 +168,6 @@
 		},
 		"src/site/lib/keyboard/keyLegend.js": {
 			"slash": 1
-		},
-		"src/site/lib/stores_infos.js": {
-			"slash": 2
 		},
 		"src/site/routes/+layout.svelte": {
 			"slash": 3
@@ -4669,8 +4666,8 @@
 			"slash": 3
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"hop": 3,
-			"slash": 2
+			"hop": 2,
+			"slash": 1
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"hop": 1,
@@ -5262,7 +5259,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 305
+			"slash": 304
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -7906,7 +7903,7 @@
 			"slash": 2
 		},
 		"tools/test/test-web-text-admission.cjs": {
-			"slash": 5
+			"slash": 3
 		},
 		"tools/test/test-webview-geometry-single-source.cjs": {
 			"hop": 1,
