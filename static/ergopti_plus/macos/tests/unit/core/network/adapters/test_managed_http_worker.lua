@@ -26,7 +26,10 @@ end
 local function load(world)
 	package.loaded["core.network.adapters.managed_http_worker"] = nil
 	local logger = package.loaded["core.logger.engine.logger"]
-	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
+	local stub = helpers.make_logger_stub()
+	world.warnings = {}
+	stub.warn = function(_, message, ...) world.warnings[#world.warnings + 1] = string.format(message, ...) end
+	package.loaded["core.logger.engine.logger"] = stub
 	local Worker = require("core.network.adapters.managed_http_worker")
 	package.loaded["core.logger.engine.logger"] = logger
 	world.removed = {}
@@ -92,6 +95,28 @@ helpers.describe("managed_http_worker: the manual check's native transport (upd-
 		helpers.assert_eq(results[1].status, 0)
 		helpers.assert_nil(results[1].failure_receipt)
 		helpers.assert_eq(world.removed, { OUTPUT })
+	end)
+
+	helpers.it("names the worker's closed stages when it dies without a terminal frame (http-exit-75-stage)", function()
+		local world = { launcher = LAUNCHER }
+		local results = {}
+		load(world).new({ timeout_sec = 15 }).get("https://api.github.com/", nil, function(r) results[#results + 1] = r end)
+		world.output = ""
+		world.complete(75, "", "# native_http_proxy_fallback route=direct reason=native_pac_fetch\n"
+			.. "# native_http_route kind=direct attempt=1/1\n"
+			.. "noise https://secret.example/path?token=1\n")
+		helpers.assert_eq(results[1].status, 0)
+		helpers.assert_eq(#world.warnings, 1)
+		helpers.assert_contains(world.warnings[1], "proxy_fallback=native_pac_fetch, route=direct attempt=1/1")
+		helpers.assert_true(not world.warnings[1]:find("secret", 1, true), "only closed tokens reach the log")
+	end)
+
+	helpers.it("keeps only closed stage tokens from the worker's stderr", function()
+		local Worker = load({})
+		helpers.assert_nil(Worker.stage_trail(nil))
+		helpers.assert_nil(Worker.stage_trail("unrelated\n"))
+		helpers.assert_nil(Worker.stage_trail("# native_http_route kind=https://x attempt=1/1\n"))
+		helpers.assert_eq(Worker.stage_trail("# native_http_route kind=http attempt=2/3\n"), "route=http attempt=2/3")
 	end)
 
 	helpers.it("refuses without a launcher instead of falling back to hs.http", function()

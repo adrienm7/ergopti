@@ -43,6 +43,26 @@ M.SCRIPT = 'exec "$1" "$2" "$3" "$4" > "$5"'
 -- whole rather than truncated into a list it never was
 M.MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024
 
+--- The worker's closed stage notes on stderr (ManagedHTTPWorker.swift): the route
+--- each attempt dispatched on and a PAC fallback's stage code. Field report
+--- 2026-12-18: every update check failed « exited 75 with no terminal frame » and
+--- the log could not say which stage took the budget, since stderr was dropped.
+--- Only the closed tokens are kept, never a URL or another line.
+--- @param stderr any The worker's standard error.
+--- @return string|nil trail `route=direct attempt=1/1, proxy_fallback=native_pac_fetch`, or nil.
+function M.stage_trail(stderr)
+	if type(stderr) ~= "string" or stderr == "" then return nil end
+	local notes = {}
+	for line in stderr:gmatch("[^\n]+") do
+		local kind, attempt = line:match("^# native_http_route kind=(%l+) attempt=(%d+/%d+)%s*$")
+		local fallback = line:match("^# native_http_proxy_fallback route=direct reason=([%l_]+)%s*$")
+		if kind then notes[#notes + 1] = "route=" .. kind .. " attempt=" .. attempt
+		elseif fallback then notes[#notes + 1] = "proxy_fallback=" .. fallback end
+		if #notes == 8 then break end
+	end
+	if #notes == 0 then return nil end
+	return table.concat(notes, ", ")
+end
 
 -- Test seams.
 M._resolve = function() return require("keyboard.adapters.karabiner.lease_helper").resolve() end
@@ -126,7 +146,7 @@ function M.new(options)
 		local settled = false
 		local bound = tostring(seconds)
 		local handle = M._spawn("/bin/sh", { "-c", M.SCRIPT, "managed-http-worker", launcher, M.FLAG, bound, bound, path },
-			function(exit_code)
+			function(exit_code, _, stderr)
 				if settled then return end
 				settled = true
 				local bytes, read_error = M._read(path)
@@ -136,7 +156,9 @@ function M.new(options)
 					error = "the worker output could not be read: " .. tostring(read_error),
 				}
 				if result.status == 0 then
-					Logger.warn(LOG, "The managed HTTP request failed: %s.", tostring(result.error))
+					local trail = M.stage_trail(stderr)
+					Logger.warn(LOG, "The managed HTTP request failed: %s (worker stages: %s).", tostring(result.error),
+						trail or "none reported")
 				end
 				local ok, callback_error = xpcall(callback, debug.traceback, result)
 				if not ok then Logger.error(LOG, "The managed HTTP callback raised: %s", tostring(callback_error)) end

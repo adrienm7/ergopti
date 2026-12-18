@@ -860,10 +860,13 @@ enum ManagedHTTPWorker {
 		do { certificates = try ManagedCertificateAuthorities.load(environment: environment) }
 		catch { return refuse(reason: "certificate", status: 74, stage: .certificateLoad, output: output) }
 		guard maximumSelections > 0 else { return refuse(reason: "unavailable", status: 78, stage: .selectionBound, output: output) }
+		// Every internal deadline ends before the watchdog's, so a slow stage writes its own
+		// `deadline` frame naming the stage instead of being killed with no frame at all.
+		let internalTimeout = request.timeout.map(managedHTTPInternalBudget)
 		let routes: [[String: Any]]
 		if request.direct { routes = [[kCFProxyTypeKey as String: kCFProxyTypeNone as String]] }
 		else {
-			let lookupRemaining = request.timeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }
+			let lookupRemaining = internalTimeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }
 			if let lookupRemaining, lookupRemaining <= 0 { return refuse(reason: "deadline", status: 75, stage: .lookupDeadline, output: output) }
 			switch ManagedProxyLookup.resolve(url: request.url,
 				budget: min(lookupRemaining ?? request.idleTimeout, request.idleTimeout),
@@ -888,7 +891,7 @@ enum ManagedHTTPWorker {
 		}
 		for (index, route) in routes.enumerated() {
 			guard let proxy = ManagedProxyLookup.dictionary(route: route) else { return refuse(reason: "proxy", status: 78, stage: .proxyDictionary, output: output) }
-			let remaining = request.timeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }
+			let remaining = internalTimeout.map { $0 - (ProcessInfo.processInfo.systemUptime - started) }
 			if let remaining, remaining <= 0 { return refuse(reason: "deadline", status: 75, stage: .dispatchDeadline, output: output) }
 			let scoped = ManagedHTTPRequest(url: request.url, method: request.method,
 				headers: request.headers, timeout: remaining, idleTimeout: request.idleTimeout, direct: request.direct)
@@ -904,6 +907,21 @@ enum ManagedHTTPWorker {
 		}
 		return refuse(reason: "unavailable", status: 78, stage: .routeEmpty, output: output)
 	}
+}
+
+/// How long before the watchdog's `_exit(75)` the worker's own deadlines end:
+/// the lookup budget, the session's resource timeout and the dispatch check
+/// all used the whole budget, so the watchdog always won the race and the
+/// caller read « exited 75 with no terminal frame » with no stage named (field
+/// report 2026-12-18, every update check of v1.2.1-dev.2).
+let managedHTTPWatchdogMargin: TimeInterval = 1
+
+/// The budget the worker's own deadlines use, inside the watchdog's: the margin,
+/// capped at a quarter of a short budget so a small one still dispatches.
+/// - Parameter budget: The request's total budget, the watchdog's deadline.
+/// - Returns: A positive budget strictly below `budget`.
+func managedHTTPInternalBudget(_ budget: TimeInterval) -> TimeInterval {
+	budget - min(managedHTTPWatchdogMargin, budget / 4)
 }
 
 /// The closed kind of a selected route: direct, http, https, socks or other.
