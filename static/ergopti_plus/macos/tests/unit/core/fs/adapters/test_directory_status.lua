@@ -8,19 +8,33 @@
 
 local helpers = require("tests.helpers")
 
+-- The pathname every case inspects.
+local LEAF = "/fixture/Applications"
+
 local function with_adapter(run)
 	local previous_hs = rawget(_G, "hs")
-	local state = { entry = { mode = "directory" }, followed = { mode = "directory" }, follows = 0 }
+	local state = { entry = { mode = "directory" }, followed = { mode = "directory" }, follows = 0, missing = {},
+		listings = {}, errors = {} }
 	local ok, failure = xpcall(function()
 		helpers.with_fresh_modules({ "core.fs.adapters.file_system", "core.logger.engine.logger", "core.fs.engine.dir", "core.text.engine.utils" }, function()
-			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
+			local logger = helpers.make_logger_stub()
+			logger.error = function(_, message) state.errors[#state.errors + 1] = tostring(message) end
+			package.loaded["core.logger.engine.logger"] = logger
 			package.loaded["core.text.engine.utils"] = {}
-			package.loaded["core.fs.engine.dir"] = { try_entries = function()
+			package.loaded["core.fs.engine.dir"] = { try_entries = function(dir)
+				state.listings[#state.listings + 1] = dir
+				if state.missing[dir] then return nil, false, "No such file or directory" end
 				if state.list_error then return nil, false, "cannot list parent" end
 				return state.listed and { "Applications" } or {}, true
 			end }
 			_G.hs = { fs = {
-				symlinkAttributes = function() return state.entry end,
+				-- Faithful to lstat: only the inspected leaf follows the case; its
+				-- ancestors exist unless the case removes them.
+				symlinkAttributes = function(path)
+					if path == LEAF then return state.entry end
+					if state.missing[path] then return nil, "No such file or directory" end
+					return { mode = "directory" }
+				end,
 				attributes = function()
 					state.follows = state.follows + 1
 					if state.throw then error("injected followed stat failure") end
@@ -91,6 +105,34 @@ helpers.describe("FileSystem.directory_status", function()
 			helpers.assert_eq(status, "absent")
 			helpers.assert_nil(detail)
 			helpers.assert_eq(state.follows, 0)
+		end)
+	end)
+end)
+
+helpers.describe("FileSystem.path_status under a folder not created yet", function()
+	-- Field report 2026-12-18: RemapRuntime/<version>/payload, inspected before its
+	-- first download, listed the missing RemapRuntime/<version> folder and logged
+	-- « Cannot iterate directory … No such file or directory » as an ERROR each boot.
+	helpers.it("calls a path absent when its parent and grandparent are missing, without listing them", function()
+		with_adapter(function(adapter, state)
+			state.entry = nil
+			state.missing["/fixture"] = true
+			state.listed = false
+			local status, detail = adapter.path_status(LEAF)
+			helpers.assert_eq(status, "absent")
+			helpers.assert_nil(detail)
+			helpers.assert_eq(state.listings, { "/" }, "only the existing root is listed")
+			helpers.assert_eq(state.errors, {})
+		end)
+	end)
+
+	helpers.it("still refuses an existing parent that cannot be listed", function()
+		with_adapter(function(adapter, state)
+			state.entry = nil
+			state.list_error = true
+			local status, detail = adapter.path_status(LEAF)
+			helpers.assert_eq(status, "error")
+			helpers.assert_contains(detail, "cannot list parent '/fixture'")
 		end)
 	end)
 end)
