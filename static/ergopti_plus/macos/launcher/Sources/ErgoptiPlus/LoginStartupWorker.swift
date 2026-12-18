@@ -19,6 +19,22 @@ enum LoginStartupFailure: Error {
 	case unconfirmed
 }
 
+/// Maps the macOS registration status to the state the driver reads.
+/// `.notFound` means macOS holds no registration for this exact app, which an
+/// in-place update or an ad hoc signature produces; registering is its cure, so
+/// it reads as disabled and a toggle calls `register()` (field report
+/// 2026-12-18: mapped to unavailable, the toggle returned before registering and
+/// the driver logged « native settings query refused » at every start).
+@available(macOS 13.0, *)
+func loginStartupState(_ status: SMAppService.Status) -> LoginStartupState {
+	switch status {
+	case .enabled: return .enabled
+	case .notRegistered, .notFound: return .disabled
+	case .requiresApproval: return .approval
+	@unknown default: return .unavailable
+	}
+}
+
 /// Applies an explicit toggle through injectable operating-system boundaries.
 func toggleLoginStartup(
 	read: () -> LoginStartupState,
@@ -58,15 +74,7 @@ enum LoginStartupWorker {
 			return 69
 		}
 		let service = SMAppService.mainApp
-		let read: () -> LoginStartupState = {
-			switch service.status {
-			case .enabled: return .enabled
-			case .notRegistered: return .disabled
-			case .requiresApproval: return .approval
-			case .notFound: return .unavailable
-			@unknown default: return .unavailable
-			}
-		}
+		let read: () -> LoginStartupState = { loginStartupState(service.status) }
 		do {
 			let state: LoginStartupState
 			if arguments[2] == "status" {
