@@ -66,6 +66,10 @@
 		{
 			"url": "corpus",
 			"from": "corpus"
+		},
+		{
+			"url": "src/shared/layouts/registry",
+			"from": "layouts.registry"
 		}
 	],
 	"movable": [
