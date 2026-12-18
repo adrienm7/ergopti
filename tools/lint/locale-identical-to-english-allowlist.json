@@ -4568,6 +4568,293 @@
 		"hotstring_template.family.filters": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]
+		},
+		"keyviz.layer.base": {
+			"reason": "loanword-or-cognate",
+			"locales": ["es", "it", "pt"]
+		},
+		"keyviz.layer.shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"fr",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.layer.option": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.layer.shift_option": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"fr",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.layer.caps": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.caps_shift": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.caps_option": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.caps_shift_option": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"hi",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.layer.command": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.caps_lock": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"he",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"keyviz.legend.shift": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "he", "hi", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "uk", "zh"]
+		},
+		"keyviz.legend.control": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.alt": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.legend.alt_graph": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.legend.meta": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
+		"keyviz.legend.menu": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "it", "nl", "pl", "pt"]
+		},
+		"keyviz.legend.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"keyviz.legend.backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "he", "it", "ja", "ko", "nl", "pl", "ru", "uk"]
+		},
+		"keyviz.legend.delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "sv", "tr", "uk"]
+		},
+		"keyviz.legend.alt_tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.finger_label": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"keyviz.frequency_low": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
 		}
 	}
 }
