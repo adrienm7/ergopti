@@ -26,6 +26,24 @@
 			"not_testable": "Needs a Mac without the owned runtime, the administrator prompt answered by hand and the driver allowed in System Settings, which no run drives (a field run installs without any dialog): follow the steps; the steps, the failures, the window, the menu bar and the retry are unit-tested (test_install_progress)."
 		},
 		{
+			"id": "remap_install_no_loop",
+			"title": "Remap engine install without a reload or install loop",
+			"checks": [],
+			"not_testable": "Needs a Mac without a working owned runtime, the administrator prompt answered by hand and a quit during the install, which no run drives (a field run installs without any dialog): follow the steps; the spent-capture rule, the in-place admission, the attempt journal and the step log are unit-tested (test_runtime_activation, test_lifecycle, test_runtime_install, test_runtime_owner_ports, test_install_step_log)."
+		},
+		{
+			"id": "start_at_login_after_update",
+			"title": "Start at login after an in-place update",
+			"checks": [],
+			"not_testable": "Needs the login item registration of an updated bundle, which System Settings shows and no run can toggle safely: follow the steps; the status mapping and the unavailable answer are unit-tested (LoginStartupWorkerTests, test_start_at_login)."
+		},
+		{
+			"id": "managed_http_stage_named",
+			"title": "Update check names its slow stage",
+			"checks": [],
+			"not_testable": "Depends on the network of the Mac that failed (its proxy and auto-discovery), which no run reproduces: send the log line; the deadline margin and the stage trail are unit-tested (ManagedHTTPDeadlineMarginTests, test_managed_http_worker)."
+		},
+		{
 			"id": "game_chat_vision",
 			"title": "Chat detection on screen in a listed game",
 			"checks": [],
@@ -129,15 +147,15 @@
 		},
 		{
 			"id": "log_export_zip",
-			"title": "\u00ab Export the logs (zip) \u00bb writes one scrubbed archive",
+			"title": "« Export the logs (zip) » writes one scrubbed archive",
 			"checks": [],
 			"not_testable": "The archive is written to ~/Downloads and selected in Finder, which no run captures: click the row and inspect the zip; the selection, the scrub and the archive are unit-tested (test_log_export_vectors, test_log_export)."
 		},
 		{
 			"id": "debug_logs_rows",
-			"title": "D\u00e9bogage logs rows and the detailed log switch",
+			"title": "Débogage logs rows and the detailed log switch",
 			"checks": [],
-			"not_testable": "The rows are read and clicked in the open menu-bar menu, which no run captures: open D\u00e9bogage; the order, the switch and the report line are unit-tested (test_menu, report_vectors.json)."
+			"not_testable": "The rows are read and clicked in the open menu-bar menu, which no run captures: open Débogage; the order, the switch and the report line are unit-tested (test_menu, report_vectors.json)."
 		},
 		{
 			"id": "tray_reading_font",

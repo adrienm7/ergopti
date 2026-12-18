@@ -59,6 +59,25 @@ lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's 
       (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
       step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
 
+## Remap engine install loop (field report 2026-12-18, v1.2.1-dev.2, maintainer's Mac)
+
+Fixed on `dev` (2026-12-18): the reload every ~40 s after a capture refused before any session (the activation rule
+counted the admission as a spent capture), the restart after every install (it now admits in place), the install
+offered again at every launch (an attempt journal explains the last attempt with the log path and stops offering
+after 3), the empty log area of the install window (live step log), the fs_dir ERROR on a RemapRuntime folder not
+downloaded yet, the boot budget counting the Accessibility wait, start at login refused after an in-place update
+(`SMAppService` `.notFound`), and the managed HTTP worker killed by its own watchdog before naming its stage.
+
+- [ ] **Which stage takes the managed HTTP budget on the maintainer's Mac:** the next failed update check logs the
+      route and proxy-fallback stage tokens (`managed_http_worker.lua` stage trail); fix that stage (proxy
+      auto-discovery is the likeliest, unconfirmed).
+- [ ] **Why the runtime 1.2.0 left fails the capture's identity proof (`failed proof: runtime`):** admission passed
+      (files and jobs present), so the tree under `/Library/Application Support/Ergoptia/Runtime` is stale or partial.
+      Ask for `ls -leR "/Library/Application Support/Ergoptia"` and `launchctl print system/fr.ergopti.ergoptia.runtime.core`;
+      the reinstall replaces it, but name the cause.
+- [ ] **Show the owner's admission in the install step log:** the log ends at the install's outcome; the in-place
+      admission that follows (or the driver approval it waits for) is only in the menu bar and the Tap-Holds title.
+
 ## Resume here
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
