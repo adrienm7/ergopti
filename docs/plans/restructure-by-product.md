@@ -708,3 +708,58 @@ time is untenable »).
     good-first-issue, CODEOWNERS.
 11. A deprecation policy (a warning for at least one major version before
     removal), checked by a gate.
+
+### 9.11 Affected-only CI now, a cached task runner later (2026-12-18)
+
+Item 1 of section 9.10 lands in two steps, because a task runner needs
+modules with their own `package.json` and today almost everything still sits
+in the application tree.
+
+**Step 1, done: one change impact planner.** `tools/ci/change-impact.cjs`
+decides, from the files a push or a pull request changes, which native OS
+lanes CI runs; verify-change uses its file-to-lane rule and prints its plan in
+the pre-push hook, so there is no second map. A dev push measures each lane
+from that lane's last green verdict, a pull request from its base. Shared
+infrastructure (workflows, `manifest/`, `tools/ci`, `tools/lib`, the lockfile,
+toolchain pins) and every unclassified path run the full matrix; main, manual
+runs and every publishing run (dev prerelease included) keep every lane; a
+nightly dispatch (`ci-nightly.yml`) runs the full matrix on dev unless its
+head is already proven. The run summary gives the reason of every lane. Common
+always runs.
+
+**Step 2, next: narrow inside a lane and inside Common.** The planner already
+names the feature domains a change touches. Two cuts remain, each with its
+verdict and admission owners:
+
+1. A scoped lane profile: for a change confined to feature domains, a lane
+   runs only the unit cells holding those features' tests (the runners
+   already accept `--files`) and skips Integration, E2E, Build and Install;
+   the lane verdict (`ci-stage-status.cjs`, the evidence validators) accepts
+   the scoped profile only on a non-publishing run.
+2. The Common site chain (Shared UI and Studio E2E, Build, accessibility,
+   judge, about 30 of Common's 60 minutes) skipped when no site source,
+   shared UI or package changed; `site-deploy-admission.cjs` must then read
+   the persisted plan and publish nothing rather than fail.
+
+**Step 3, after the moves of section 9.8: Turborepo.** Chosen over Nx for this
+repository: it adds one `turbo.json` and reads the npm workspaces section 9.4
+declares, while Nx brings its own project graph, plugins and generators that
+duplicate `module.json`. Design:
+
+- Tasks per module: `lint`, `test:unit`, `test:integration`, `build`, each a
+  `package.json` script; `dependsOn: ["^build"]` orders them along the
+  workspace graph, the same graph `docs/architecture.svg` (item 5) draws.
+- Inputs: each task hashes its module's `src/`, `catalog/`, `schema/`,
+  `locales/` and `tests/`, plus the root toolchain pins (`.node-version`, the
+  mise file of item 6) and `package-lock.json` as global dependencies.
+- Cache: local in `node_modules/.cache/turbo` for the hook; in CI, GitHub's
+  Actions cache keyed by the task hash (no external remote cache, no account,
+  no stored token).
+- Affected selection: `turbo run test:unit --filter=...[<base>]` with the
+  base the planner already computes (last green verdict, or the pull request
+  base); the planner then hands Turborepo the module list and keeps the lane
+  decision for the native drivers, which stay outside the JS graph.
+- AutoHotkey and Lua suites become module tasks that call their runners with
+  the module's test folder, so a module cached green is not re-run on any OS.
+- Not before: until at least `keyviz`, `metrics` and `corpus` are packages, a
+  task runner would cache one giant workspace and save nothing.

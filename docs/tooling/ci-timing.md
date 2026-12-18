@@ -115,7 +115,8 @@ Expected Common lane: about 65 minutes instead of 98, close to macOS's 53 to
    Common lane.
 4. **Native lanes left out of docs and site dev pushes.** A dev push that
    publishes nothing and changes only `docs/`, `src/` or root Markdown files
-   runs Common alone (`tools/ci/ci-path-scope.cjs`, which reads its folders
+   runs Common alone (`tools/ci/ci-path-scope.cjs`, replaced on 2026-12-18 by
+   the change impact planner below, which reads its folders
    from `manifest/paths.json`). The changes count from the last green dev
    push, so a queued push that a newer one replaced still reaches the native
    lanes; a file a native source reads in a quoted string keeps every lane.
@@ -140,3 +141,37 @@ lanes run: .agents/skills/ahk-driver/SKILL.md is outside the docs and site
 sources."). Once a dev run is green, record it here with
 `node tools/ci/run-timing.cjs <run-id>`: the Common lane's end against the
 98 minutes of run 49261451964 and its E2E and Install and launch columns.
+
+## Changes (2026-12-18): only the affected native lanes
+
+`tools/ci/change-impact.cjs` replaces the docs and site scope, which never
+fired: it counted from the last green dev run, and none had been green since
+2026-12-16. A dev push or a pull request now runs only the native lanes its
+changed files affect; each lane counts from its own last green verdict, and
+Common always runs. Plan design and next steps: restructure plan section 9.11.
+
+Lane ends and runner minutes of the two latest dev runs that reached every
+Build (50298975134 and 50277138516, averaged): macOS 70 min / 139, Common
+59 / 230, Windows 36 / 106, Linux 31 / 106, root 3.
+
+The planner applied to the last 99 dev commits, each pushed alone:
+
+| Lanes run           | Commits | Run ends after | Runner minutes |
+| ------------------- | ------: | -------------: | -------------: |
+| all three           |      59 |         70 min |            583 |
+| Common only         |      18 |         59 min |            233 |
+| Windows only        |      14 |         59 min |            339 |
+| Linux only          |       4 |         59 min |            339 |
+| macOS only          |       3 |         70 min |            372 |
+| macOS and Linux     |       1 |         70 min |            478 |
+| **average, before** |         |     **70 min** |        **583** |
+| **average, after**  |         |     **66 min** |        **468** |
+
+Runner minutes drop by about 20 % and the macOS lane, which shares five
+hosted runners across the account, is left out of 40 % of pushes. The run's
+end barely moves because Common (59 min) is now the floor: its site chain
+(Shared UI and Studio E2E, Build, accessibility, judge) takes about 30 of
+those minutes. Skipping it for changes that touch no site, shared UI or
+package source (step 2b) would end a Common-only or single-lane run near
+31 to 36 minutes. These are estimates from job timings, to be checked on the
+first narrowed dev runs.

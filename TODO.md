@@ -707,7 +707,16 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
 - [ ] **Engineering platform** (maintainer, 2026-12-18; restructure plan section 9.10). All eleven items validated.
       First: 1, 2, 6 and 7; item 1 is the top priority right after the prerelease.
   - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
-       and CI run only the affected modules (maintainer: « 2 h of CI each time is untenable »).
+       and CI run only the affected modules (maintainer: « 2 h of CI each time is untenable »). Plan: section 9.11.
+    - [x] Step 1 (2026-12-18): `tools/ci/change-impact.cjs` runs only the native lanes a dev push or a pull request
+          affects, shared with verify-change; nightly full dev run (`ci-nightly.yml`); reasons in the run summary.
+    - [ ] Check the first narrowed dev runs: the summary table, a skipped lane's Release preflight, and the first
+          nightly dispatch (01:30 UTC).
+    - [ ] Step 2a: a scoped lane profile (only the unit cells of the touched features, no Integration, E2E, Build or
+          Install on a non-publishing run), with the lane verdicts accepting it.
+    - [ ] Step 2b: skip the Common site chain (about 30 of Common's 60 minutes) when no site, shared UI or package
+          source changed; `site-deploy-admission.cjs` reads the plan and publishes nothing instead of failing.
+    - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
   - [ ] 2. (first) Per-package versions and changelogs with Changesets, published to npm and PyPI from CI; the
        Conventional Commit scope is the module name, enforced.
   - [ ] 2b. (first, with 2) A closed list of Conventional Commit scopes: exactly the repository's modules, every
