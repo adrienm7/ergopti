@@ -958,6 +958,16 @@ plus a junction `@ergopti/keyviz` to its own `packages/keyviz`; remove those
 junctions with `cmd /c rmdir` before removing the worktree. Action: change a
 keyboard's content by changing its `.keylayout`, and its look through keyviz
 options, never by typing characters (test-site-keyboard-no-typed-characters).
+The store's `layer` value is a keyviz layer state (`storeLayerState`,
+`storeLayer`): the board never changes its own layer on the site, it calls
+`onLayerState` and the store redraws the board and `KeyboardControls`, so a
+click on Shift, AltGr, Ctrl or a dead key and the layer select stay in step
+(`tools/test/browser/site-keyboard-board.cjs`). The drawings' words are the
+`keyviz.*` keys of the shared locale catalogue, fetched in the browser (never
+during SSR: a relative fetch throws `ssr_fetch_relative_url`), and the
+magnifier's character names come from the layout editor's
+`unicode_names.js`. Action: add a drawing word as a `keyviz.*` key in all 21
+locales, and a new layer as a layer-state value, not a new store string.
 
 ### project-svelte-script-comment-closing-tag
 
