@@ -26,12 +26,13 @@ const refuses = (action) => {
 	checks++;
 };
 
-// Fixture ports: real feature domains, a tiny tool closure, no quoted reads.
-const DOMAINS = ['hotstrings', 'tap_hold', 'settings'];
+// Fixture ports: deliberately three feature names only, the ones the paths
+// below use (not a scan of the trees), a tiny tool closure, no quoted reads.
+const FIXTURE_FEATURES = 'hotstrings tap_hold settings'.split(' ');
 const WINDOWS_TOOL = rel('tools.test', 'run-ahk-fixture.cjs');
 const COMMON_TOOL = rel('tools.test', 'test-common-fixture.cjs');
 const ports = (named = () => false) => ({
-	domains: DOMAINS,
+	domains: FIXTURE_FEATURES,
 	closure: { windows: new Set([WINDOWS_TOOL]), macos: new Set(), linux: new Set() },
 	named
 });
