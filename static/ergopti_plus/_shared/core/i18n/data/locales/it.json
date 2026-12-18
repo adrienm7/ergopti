@@ -4492,6 +4492,7 @@
 	"startup.accessibility_required": "Ergoptia ha bisogno dell’autorizzazione Accessibilità per leggere la tastiera. Riapri Ergoptia: apre Impostazioni di Sistema > Privacy e sicurezza > Accessibilità e mostra passo per passo come aggiungere Ergoptia con il pulsante + e attivarlo.",
 	"startup.curl_missing": "Il programma curl di Windows ({1}) manca o non è leggibile. Le richieste all’IA locale sono rifiutate finché non torna disponibile: ripara o aggiorna Windows; Ergoptia non lo sostituisce mai.",
 	"startup.former_identity_regrant": "L’app ora si chiama Ergoptia. macOS la considera una nuova app, quindi chiede di nuovo Accessibilità e Monitoraggio input, e Registrazione schermo o l’elemento di login se li usavi. Consenti Ergoptia in Impostazioni di Sistema > Privacy e sicurezza; le voci del vecchio nome si possono rimuovere.",
+	"startup.former_bundle_rename_failed": "Impossibile rinominare {1} in {2} ({3}). Esci dall’app, rinominala {2} nel Finder, poi riaprila.",
 	"startup.curl_title": "Programma curl di Windows",
 	"startup.folder_migration_failed": "Non è stato possibile spostare la cartella {1} in {2} ({3}). Le impostazioni e i dati sono ancora nella vecchia cartella e nulla è stato eliminato. Chiudi i programmi che usano questa cartella, poi riavvia l’applicazione.",
 	"startup.curl_too_old": "Il programma curl di Windows ({1}) ha la versione {2} ed Ergoptia richiede la {3} o successiva. Le richieste all’IA locale sono rifiutate finché Windows non viene aggiornato; Ergoptia non lo sostituisce mai.",

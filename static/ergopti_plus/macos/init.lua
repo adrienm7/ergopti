@@ -1591,6 +1591,8 @@ do
 	local noticed, notice_result = xpcall(Notice.run, debug.traceback, Notice.production_deps())
 	if not noticed then Logger.error(LOG, "The renamed app's permission notice failed: %s", tostring(notice_result))
 	elseif notice_result == true then permissions_assistant_forced = true end
+	local told, told_result = xpcall(Notice.run_rename_failure, debug.traceback, Notice.production_deps())
+	if not told then Logger.error(LOG, "The rename failure notice failed: %s", tostring(told_result)) end
 end
 -- stage_once: when the wait below grants trust, this function runs again from
 -- inside this very stage, which must resume rather than open twice.

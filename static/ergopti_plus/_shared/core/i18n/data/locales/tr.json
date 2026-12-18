@@ -4492,6 +4492,7 @@
 	"startup.accessibility_required": "Ergoptia’nın klavyeyi okumak için Erişilebilirlik iznine ihtiyacı var. Ergoptia’yı yeniden açın: Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik’i açar ve Ergoptia’yı + düğmesiyle ekleyip açmayı adım adım gösterir.",
 	"startup.curl_missing": "Windows'un curl programı ({1}) eksik veya okunamıyor. Geri gelene kadar yerel yapay zekâ istekleri reddedilir: Windows'u onarın veya güncelleyin; Ergoptia onu asla değiştirmez.",
 	"startup.former_identity_regrant": "Uygulamanın adı artık Ergoptia. macOS onu yeni bir uygulama olarak görür; bu yüzden Erişilebilirlik ve Girdi İzleme iznini, kullandıysanız Ekran Kaydı veya giriş öğesi iznini yeniden ister. Sistem Ayarları > Gizlilik ve Güvenlik bölümünde Ergoptia’ya izin verin; eski adın kayıtları kaldırılabilir.",
+	"startup.former_bundle_rename_failed": "{1}, {2} olarak yeniden adlandırılamadı ({3}). Uygulamadan çıkın, Finder’da adını {2} yapın ve yeniden açın.",
 	"startup.curl_title": "Windows curl programı",
 	"startup.folder_migration_failed": "{1} klasörü {2} konumuna taşınamadı ({3}). Ayarlarınız ve verileriniz hâlâ eski klasörde ve hiçbir şey silinmedi. Bu klasörü kullanan programları kapatın, ardından uygulamayı yeniden başlatın.",
 	"startup.curl_too_old": "Windows'un curl programı ({1}) {2} sürümünde ve Ergoptia {3} veya daha yenisine ihtiyaç duyuyor. Windows güncellenene kadar yerel yapay zekâ istekleri reddedilir; Ergoptia onu asla değiştirmez.",

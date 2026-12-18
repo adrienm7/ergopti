@@ -3,9 +3,11 @@
 // ==============================================================================
 // MODULE: Former Identity Migration Tests
 // DESCRIPTION:
-// Replays the 1.1.x to 1.2.0 path: Sparkle leaves the new build at the former
-// bundle name, the first start renames it without ever replacing a bundle, and
-// the former preferences are copied once without overwriting a newer value.
+// Replays the 1.1.x/1.2.0 to new-name path: Sparkle leaves the new build at the
+// former bundle name, the first start renames it without ever replacing a
+// foreign bundle (an older copy of the app goes to the Trash, a newer one runs
+// instead), a refusal is left for the Lua notice, and the former preferences
+// are copied once without overwriting a newer value.
 // ==============================================================================
 
 import Darwin
@@ -29,33 +31,84 @@ final class FormerIdentityMigrationTests: XCTestCase {
 		XCTAssertFalse(kMacOSFormerOwnedRuntimeSystemFolderNames.contains(kOwnedRuntimeSystemFolderName))
 	}
 
+	private func plan(_ path: String, _ identifier: String?, version: String? = "100",
+		existing: @escaping (String) -> FormerIdentityMigration.BundleRecord? = { _ in nil })
+		-> FormerIdentityMigration.BundlePlan {
+		FormerIdentityMigration.bundlePlan(bundlePath: path, bundleIdentifier: identifier, bundleVersion: version,
+			existing: existing)
+	}
+
 	func testASparkleUpdatedFormerBundleIsRenamedBesideItself() {
-		let plan = FormerIdentityMigration.bundlePlan(bundlePath: former, bundleIdentifier: kErgoptiBundleId) { _ in false }
-		XCTAssertEqual(plan, .rename(from: former, to: renamed))
+		XCTAssertEqual(plan(former, kErgoptiBundleId), .rename(from: former, to: renamed))
 	}
 
 	func testTheNewNameIsKept() {
-		let plan = FormerIdentityMigration.bundlePlan(bundlePath: renamed, bundleIdentifier: kErgoptiBundleId) { _ in false }
-		XCTAssertEqual(plan, .keep)
+		XCTAssertEqual(plan(renamed, kErgoptiBundleId), .keep)
 	}
 
 	func testAnotherIdentityUnderTheFormerNameIsNeverRenamed() {
-		let plan = FormerIdentityMigration.bundlePlan(
-			bundlePath: former, bundleIdentifier: Identifiers.MacosFormer.launcherBundleId) { _ in false }
-		XCTAssertEqual(plan, .keep, "a real 1.1.x bundle is not this build")
+		XCTAssertEqual(plan(former, Identifiers.MacosFormer.launcherBundleId), .keep, "a real 1.1.x bundle is not this build")
 	}
 
-	func testAnExistingTargetBlocksTheRename() {
-		let plan = FormerIdentityMigration.bundlePlan(bundlePath: former, bundleIdentifier: kErgoptiBundleId) {
-			$0 == self.renamed
+	/// Field report 2026-12-18 (former-bundle-stale-copy): after a Sparkle update in place the app kept running as
+	/// the former bundle name. An older copy of the app under the new name used to block the rename for good.
+	func testAnOlderCopyUnderTheNewNameIsReplaced() {
+		let older = FormerIdentityMigration.BundleRecord(identifier: kErgoptiBundleId, version: "99")
+		XCTAssertEqual(plan(former, kErgoptiBundleId) { $0 == self.renamed ? older : nil },
+			.replaceOlder(from: former, to: renamed))
+		let formerBuild = FormerIdentityMigration.BundleRecord(
+			identifier: Identifiers.MacosFormer.launcherBundleId, version: "100")
+		XCTAssertEqual(plan(former, kErgoptiBundleId) { $0 == self.renamed ? formerBuild : nil },
+			.replaceOlder(from: former, to: renamed), "an equal version keeps the copy that runs")
+	}
+
+	func testANewerCopyUnderTheNewNameRunsInstead() {
+		let newer = FormerIdentityMigration.BundleRecord(identifier: kErgoptiBundleId, version: "100.1")
+		XCTAssertEqual(plan(former, kErgoptiBundleId) { $0 == self.renamed ? newer : nil },
+			.startNewer(retire: former, start: renamed))
+	}
+
+	func testAForeignAppUnderTheNewNameBlocksTheRename() {
+		let foreign = FormerIdentityMigration.BundleRecord(identifier: "com.example.other", version: "1")
+		guard case .blocked = plan(former, kErgoptiBundleId, existing: { $0 == self.renamed ? foreign : nil }) else {
+			return XCTFail("a foreign app is never replaced")
 		}
-		guard case .blocked = plan else { return XCTFail("expected a refusal, got \(plan)") }
+		let unreadable = FormerIdentityMigration.BundleRecord(identifier: nil, version: nil)
+		guard case .blocked = plan(former, kErgoptiBundleId, existing: { $0 == self.renamed ? unreadable : nil }) else {
+			return XCTFail("an unreadable entry is never replaced")
+		}
 	}
 
 	func testATranslocatedCopyIsNotRenamed() {
 		let path = "/private/var/folders/x/AppTranslocation/ABC/d/" + Identifiers.MacosFormer.bundle
-		let plan = FormerIdentityMigration.bundlePlan(bundlePath: path, bundleIdentifier: kErgoptiBundleId) { _ in false }
-		guard case .blocked = plan else { return XCTFail("expected a refusal, got \(plan)") }
+		guard case .blocked = plan(path, kErgoptiBundleId) else { return XCTFail("expected a refusal") }
+	}
+
+	func testTheBundleRecordReadsTheTargetWithoutFollowingIt() throws {
+		let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+		try FileManager.default.createDirectory(at: root.appendingPathComponent("A.app/Contents"),
+			withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: root) }
+		XCTAssertNil(FormerIdentityMigration.bundleRecord(at: root.appendingPathComponent("B.app").path))
+		let info: NSDictionary = ["CFBundleIdentifier": kErgoptiBundleId, "CFBundleVersion": "7"]
+		XCTAssertTrue(info.write(toFile: root.appendingPathComponent("A.app/Contents/Info.plist").path, atomically: true))
+		XCTAssertEqual(FormerIdentityMigration.bundleRecord(at: root.appendingPathComponent("A.app").path),
+			FormerIdentityMigration.BundleRecord(identifier: kErgoptiBundleId, version: "7"))
+		try FileManager.default.createSymbolicLink(atPath: root.appendingPathComponent("L.app").path,
+			withDestinationPath: "/nonexistent")
+		XCTAssertNotNil(FormerIdentityMigration.bundleRecord(at: root.appendingPathComponent("L.app").path),
+			"a dangling link still occupies the name")
+	}
+
+	func testARefusedRenameIsLeftForTheNotice() {
+		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost
+		let domain = kEmbeddedHammerspoonBundleId as CFString, key = FormerIdentityMigration.renameFailureSettingKey as CFString
+		let before = CFPreferencesCopyValue(key, domain, user, host)
+		defer { CFPreferencesSetValue(key, before, domain, user, host); CFPreferencesSynchronize(domain, user, host) }
+		FormerIdentityMigration.recordRenameFailure("Permission denied")
+		XCTAssertEqual(CFPreferencesCopyValue(key, domain, user, host) as? String, "Permission denied")
+		XCTAssertEqual(FormerIdentityMigration.renameFailureSettingKey,
+			"ergopti." + Identifiers.MacosNotifications.formerBundleRenameFailureSetting)
 	}
 
 	func testTheRenameMovesTheBundleAndNeverReplacesOne() throws {

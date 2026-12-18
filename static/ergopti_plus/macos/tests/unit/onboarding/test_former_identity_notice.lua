@@ -4,7 +4,9 @@
 --- MODULE: Former Identity Notice
 --- DESCRIPTION:
 --- The 1.1.x to 1.2.0 rename: the launcher's flag shows the permission notice
---- exactly once, and a boot without the flag shows nothing.
+--- exactly once, and a boot without the flag shows nothing. A rename the
+--- launcher could not do is told once, with the path and the reason
+--- (field report 2026-12-18: the app kept its former bundle name with no word).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -20,6 +22,8 @@ local function deps_with(flag, notify)
 			return true
 		end,
 		text = function(key) return "text:" .. key end,
+		format = function(key, ...) return "text:" .. key .. ":" .. table.concat({ ... }, "|") end,
+		bundle_path = function() return "/Applications/Former.app" end,
 	}
 	return state
 end
@@ -52,5 +56,21 @@ helpers.describe("former identity notice (rename-ergoptia-macos-regrant)", funct
 			helpers.assert_eq(Notice.run(state.deps), false)
 			helpers.assert_nil(state.settings[Notice.SETTING_KEY])
 		end
+	end)
+
+	helpers.it("a refused rename is told once with the path, the new name and the reason (former-bundle-rename-told)",
+		function()
+		local Identifiers = require("core.text.engine.identifiers")
+		helpers.assert_eq(Notice.RENAME_FAILURE_KEY, Identifiers.macos_notifications.former_bundle_rename_failure_setting)
+		local state = deps_with(nil)
+		state.settings[Notice.RENAME_FAILURE_KEY] = "Permission denied"
+		helpers.assert_true(Notice.run_rename_failure(state.deps))
+		helpers.assert_eq(state.shown[1].message,
+			"text:startup.former_bundle_rename_failed:/Applications/Former.app|"
+				.. Identifiers.app.bundle .. "|Permission denied")
+		helpers.assert_eq(state.shown[1].kind, "warning")
+		helpers.assert_nil(state.settings[Notice.RENAME_FAILURE_KEY], "the reason is cleared")
+		helpers.assert_eq(Notice.run_rename_failure(state.deps), false, "a reload shows nothing")
+		helpers.assert_eq(#state.shown, 1)
 	end)
 end)

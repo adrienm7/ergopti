@@ -15,6 +15,11 @@
 --- 2. Why it is needed: macOS keeps Accessibility, Input Monitoring, Screen
 ---    Recording and the login item against the designated requirement, which
 ---    names the bundle identifier, so the new identity starts without them.
+--- 3. A rename that could not happen is told too: the launcher leaves its
+---    reason when the bundle keeps its former name (a folder this account
+---    cannot write, a translocated copy, a foreign app under the new name), and
+---    the notice says how to finish it, so the app never stays on the former
+---    name with only a launcher log line to show for it.
 --- ==============================================================================
 
 local M = {}
@@ -25,6 +30,9 @@ local LOG = "onboarding.former_identity_notice"
 
 --- The Storage key the launcher sets (FormerIdentityMigration.noticeSettingKey, in Storage's namespace).
 M.SETTING_KEY = Identifiers.macos_notifications.former_identity_notice_setting
+
+--- The Storage key holding why the bundle kept its former name (FormerIdentityMigration.renameFailureSettingKey).
+M.RENAME_FAILURE_KEY = Identifiers.macos_notifications.former_bundle_rename_failure_setting
 
 
 
@@ -52,6 +60,25 @@ function M.run(deps)
 	return true
 end
 
+--- Tells the user once that the app could not rename itself, and how to finish it.
+--- @param deps table { get, clear, notify, format = fn(key, ...), bundle_path = fn() -> string|nil }.
+--- @return boolean shown True when the notice was shown this boot.
+function M.run_rename_failure(deps)
+	local reason = deps.get(M.RENAME_FAILURE_KEY)
+	if reason == nil then return false end
+	deps.clear(M.RENAME_FAILURE_KEY)
+	local path = deps.bundle_path() or Identifiers.macos_former.bundle
+	Logger.error(LOG, "The app kept its former name %s: %s.", tostring(path), tostring(reason))
+	local ok, sent, err = pcall(deps.notify,
+		deps.format("startup.former_bundle_rename_failed", path, Identifiers.app.bundle, tostring(reason)), nil, "warning")
+	if not ok or sent ~= true then
+		Logger.error(LOG, "The rename failure notice could not be shown: %s.", tostring(ok and err or sent))
+		return false
+	end
+	Logger.info(LOG, "The rename failure notice was shown once.")
+	return true
+end
+
 --- The production ports.
 --- @return table deps
 function M.production_deps()
@@ -61,6 +88,8 @@ function M.production_deps()
 		clear = function(key) require("core.fs.adapters.storage").delete(key) end,
 		notify = function(title, body, kind) return require("core.ui.engine.notifications").notify(title, body, kind) end,
 		text = function(key) return i18n.get(key) end,
+		format = function(key, ...) return i18n.format(key, ...) end,
+		bundle_path = function() return (require("onboarding.adapters.accessibility_permission").grant_app_path()) end,
 	}
 end
 

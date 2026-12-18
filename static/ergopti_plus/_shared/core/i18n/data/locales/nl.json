@@ -4492,6 +4492,7 @@
 	"startup.accessibility_required": "Ergoptia heeft de toegankelijkheidsmachtiging nodig om het toetsenbord te lezen. Open Ergoptia opnieuw: het opent Systeeminstellingen > Privacy en beveiliging > Toegankelijkheid en laat stap voor stap zien hoe je Ergoptia met de knop + toevoegt en aanzet.",
 	"startup.curl_missing": "Het curl-programma van Windows ({1}) ontbreekt of kan niet worden gelezen. Verzoeken aan de lokale AI worden geweigerd totdat het terug is: herstel of werk Windows bij; Ergoptia vervangt het nooit.",
 	"startup.former_identity_regrant": "De app heet nu Ergoptia. macOS behandelt hem als een nieuwe app en vraagt dus opnieuw om Toegankelijkheid en Invoermonitoring, en om Schermopname of het inlogonderdeel als je die gebruikte. Sta Ergoptia toe in Systeeminstellingen > Privacy en beveiliging; de items van de oude naam kun je verwijderen.",
+	"startup.former_bundle_rename_failed": "{1} kon niet worden hernoemd naar {2} ({3}). Stop de app, hernoem hem in de Finder naar {2} en open hem opnieuw.",
 	"startup.curl_title": "Het curl-programma van Windows",
 	"startup.folder_migration_failed": "De map {1} kon niet naar {2} worden verplaatst ({3}). Je instellingen en gegevens staan nog in de oude map en er is niets verwijderd. Sluit de programma’s die deze map gebruiken en start de toepassing opnieuw.",
 	"startup.curl_too_old": "Het curl-programma van Windows ({1}) heeft versie {2} en Ergoptia heeft {3} of nieuwer nodig. Verzoeken aan de lokale AI worden geweigerd totdat Windows is bijgewerkt; Ergoptia vervangt het nooit.",
