@@ -1624,6 +1624,10 @@ if accessibility_trusted ~= true then
 		permission = AccessibilityPermission,
 		every = TimerScheduler.every,
 		cancel = TimerScheduler.cancel,
+		-- The rest of the boot runs after the poll callback returns, never inside it.
+		defer = function(fn)
+			return require("core.timing.engine.deferred_work").after(0, fn, "accessibility_wait.resume_boot")
+		end,
 		watch_reopen = watch_launcher_reopen,
 		-- The steps name the app to add with + at its install path; another copy
 		-- signed differently can hold the one switch, so its paths are named too.
@@ -1649,6 +1653,7 @@ if accessibility_trusted ~= true then
 		},
 		-- Same guard as the first run below: a raise ends in the named exit.
 		on_trusted = function()
+			Boot.resume_after_user()
 			local resumed_ok, resumed_error = xpcall(finish_boot_after_onboarding, debug.traceback)
 			if resumed_ok ~= true then
 				emergency_exit_after_runtime_failure("boot", resumed_error)
@@ -1666,6 +1671,9 @@ if accessibility_trusted ~= true then
 			"startup.accessibility_required")
 		return
 	end
+	-- The time the user takes to grant Accessibility is not boot time (field
+	-- report 2026-12-18: « Over budget: boot took 221745 ms »).
+	Boot.pause_for_user("Accessibility permission")
 	-- A new signature waits for the user's grant: a release swap keeps this build.
 	require("updater.engine.boot_ready").report("waiting for Accessibility")
 	return

@@ -50,6 +50,12 @@ local function harness(overrides)
 		permission = h.permission,
 		every = function(_, fn) h.ticks = fn; return "timer", true end,
 		cancel = function(handle) h.cancelled = handle; return true end,
+		-- Runs the deferred continuation at once unless a case holds it.
+		defer = function(fn)
+			event("defer")
+			if h.hold_deferred then h.deferred = fn else fn() end
+			return true
+		end,
 		watch_reopen = function(on_reopen)
 			h.reopen = on_reopen
 			return function() event("unwatch") end
@@ -101,6 +107,21 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		h.ticks()
 		helpers.assert_true(h.index("close_guide") ~= nil and h.index("close_guide") < h.index("trusted"),
 			"the steps close before the boot resumes")
+	end)
+
+	helpers.it("resumes the boot after the poll callback returns, not inside it", function()
+		-- Field report 2026-12-18: the rest of the boot ran inside this poll's
+		-- timer callback and held the main thread for 1185 ms.
+		local h = harness()
+		h.hold_deferred = true
+		h.wait.start(h.opts)
+		h.reset_done(true)
+		h.trusted = true
+		h.ticks()
+		helpers.assert_nil(h.index("trusted"), "the poll callback must not run the boot continuation")
+		helpers.assert_true(h.index("defer") ~= nil)
+		h.deferred()
+		helpers.assert_true(h.index("trusted") ~= nil)
 	end)
 
 	helpers.it("a reopen before the copy probe answers leaves the steps to its answer", function()

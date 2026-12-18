@@ -65,7 +65,7 @@ local function validate(opts)
 			error("accessibility_wait.start: permission." .. name .. " must be a function", 3)
 		end
 	end
-	for _, name in ipairs({ "every", "cancel", "watch_reopen", "show_guide", "on_trusted", "on_timeout" }) do
+	for _, name in ipairs({ "every", "cancel", "defer", "watch_reopen", "show_guide", "on_trusted", "on_timeout" }) do
 		if type(opts[name]) ~= "function" then
 			error("accessibility_wait.start: " .. name .. " must be a function", 3)
 		end
@@ -206,7 +206,14 @@ local function finish(state, opts, continuation)
 	end
 	if state.stop_reopen_watch ~= nil then state.stop_reopen_watch() end
 	if state.close_guide ~= nil then state.close_guide() end
-	continuation()
+	-- The continuation is the rest of the boot (about a second of work): run
+	-- inside the poll timer's callback it held the main thread under that timer
+	-- (field report 2026-12-18, 1185 ms at this poll), so it runs as its own
+	-- deferred work once the poll callback has returned.
+	if opts.defer(continuation) ~= true then
+		Logger.error(LOG, "The boot continuation could not be deferred; running it inside the poll callback.")
+		continuation()
+	end
 end
 
 
@@ -218,7 +225,8 @@ end
 
 --- Starts waiting for Accessibility trust.
 --- @param opts table {permission, every(seconds, fn) -> handle, committed,
----        cancel(handle) -> settled, watch_reopen(fn) -> stop|nil, detail (calls fn each time the user
+---        cancel(handle) -> settled, defer(fn) -> committed (runs fn once the
+---        current callback has returned), watch_reopen(fn) -> stop|nil, detail (calls fn each time the user
 ---        opens ErgoptiPlus again), show_guide(copies) -> close|nil (shows the
 ---        steps that add and turn on the app; copies lists the other copies
 ---        that can hold the switch, empty for a lone copy), on_trusted(),
