@@ -26,7 +26,9 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/isolated-git-env.cjs'),
 	repoPaths.rel('tools.test', 'lib/change-verdict.cjs'),
 	repoPaths.rel('tools.test', 'lib/host-prerequisites.cjs'),
-	repoPaths.rel('tools.test', 'lib/host-capabilities.cjs')
+	repoPaths.rel('tools.test', 'lib/host-capabilities.cjs'),
+	// The CI change impact planner owns the file-to-lane rule verify-change uses.
+	repoPaths.rel('tools.ci', 'change-impact.cjs')
 ]);
 
 /**

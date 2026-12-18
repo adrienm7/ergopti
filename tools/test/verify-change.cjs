@@ -1930,9 +1930,10 @@ function main() {
 function printCiImpact(files) {
 	const plan = Impact.planImpact(files, Impact.repositoryPorts(files));
 	console.log('  CI lanes this range affects (Common always runs):');
+	// No "   - " bullet: plan readers parse those lines as gates.
 	for (const lane of Impact.LANES)
-		console.log(`   - ${lane}: ${plan.lanes[lane] ? 'runs' : 'skipped'} (${plan.reasons[lane]})`);
-	if (plan.features.length) console.log(`   features: ${plan.features.join(', ')}`);
+		console.log(`     ${lane}: ${plan.lanes[lane] ? 'runs' : 'skipped'} (${plan.reasons[lane]})`);
+	if (plan.features.length) console.log(`     features: ${plan.features.join(', ')}`);
 	console.log('');
 }
 
