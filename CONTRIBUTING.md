@@ -11,6 +11,7 @@
   - [🔒 Private AHK file workflow](#-private-ahk-file-workflow)
   - [🪝 Pre-commit hooks](#-pre-commit-hooks)
   - [🏷️ Commit scopes](#️-commit-scopes)
+  - [📦 Creating a module](#-creating-a-module)
 
 ---
 
@@ -192,3 +193,24 @@ and into `.zed/snippets/git-commit.json`. Zed reads snippets only from its
 user folder: link that file there once, for instance
 `ln -s "$PWD/.zed/snippets/git-commit.json" ~/.config/zed/snippets/gitcommit.json`,
 then type `cc` in a commit message.
+
+---
+
+## 📦 Creating a module
+
+Every app and package follows the universal module template (restructure
+plan section 9.9) and is created by the scaffold only:
+
+```sh
+npm run new:module -- features/my-feature "One sentence saying what it does."
+npm run new:module -- app/my-app "One sentence saying what it does."
+npm run new:module -- features/my-feature/catalog "The feature's hand-edited data."
+```
+
+It writes `module.json`, `package.json` (`@ergopti/<name>`), `README.md`
+from `docs/templates/module-readme.md`, `CHANGELOG.md`, the public entry and
+the empty `tests/common/{unit,integration,e2e}/` folders. Then fill in the
+README sections and the platforms of `module.json` (`true`, or the written
+reason for the gap), and run `npm run gen` so `docs/WHERE.md` and the
+commit scopes pick the module up. The structure gate refuses any folder the
+template does not name.

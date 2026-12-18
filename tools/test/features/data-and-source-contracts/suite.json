@@ -1192,6 +1192,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-commit-scopes.cjs"],
 			"repro": "npm run test:commit-scopes"
+		},
+		{
+			"id": "new-module",
+			"ordinal": 810,
+			"name": "npm run new:module scaffolds a package, a catalog and an app that pass every module gate",
+			"cmd": "node",
+			"args": ["tools/test/test-new-module.cjs"],
+			"repro": "npm run test:new-module"
 		}
 	]
 }
