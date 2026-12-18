@@ -169,7 +169,9 @@ function M.resolve_build_identity(commit_opts)
 		commit, source = "", Snapshot.COMMIT_SOURCE_UNKNOWN
 	end
 	if source == Snapshot.COMMIT_SOURCE_UNKNOWN then commit = "" end
-	Logger.info(LOG, "Build identity: %s build %s, commit %s (source %s).", kind,
+	-- Names where the commit was read from: « (source build) » read as a
+	-- developer build on a CI release (field report 2026-12-18).
+	Logger.info(LOG, "Build identity: %s build %s, commit %s (commit read from: %s).", kind,
 		is_local and "from source" or version, commit ~= "" and commit or Snapshot.UNKNOWN, source)
 	return { kind = kind, version = is_local and "" or version, commit = commit }
 end

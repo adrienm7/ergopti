@@ -105,7 +105,10 @@ end
 --- @return table Updater, table warnings, table errors
 local function load_updater(is_local, version)
 	local logger = helpers.make_logger_stub()
-	local warnings, errors = {}, {}
+	local warnings, errors, infos = {}, {}, {}
+	logger.info = function(tag, fmt, ...)
+		infos[#infos + 1] = tostring(tag) .. ": " .. string.format(fmt, ...)
+	end
 	logger.warn = function(tag, fmt, ...)
 		warnings[#warnings + 1] = tostring(tag) .. ": " .. string.format(fmt, ...)
 	end
@@ -119,7 +122,7 @@ local function load_updater(is_local, version)
 	local Updater = require("updater.engine")
 	Updater.is_local_source = function() return is_local end
 	Updater.current_version = function() return version end
-	return Updater, warnings, errors
+	return Updater, warnings, errors, infos
 end
 
 --- The first row of the About submenu for an identity, in French.
@@ -150,12 +153,16 @@ end
 helpers.describe("menu_about: the version row names the build and its commit", function()
 	helpers.it("a packaged release shows its version and its stamped commit", function()
 		helpers.with_stub_scope(FIXTURE_MODULES, function()
-			local Updater, warnings = load_updater(false, "0.0.0-dev.144")
+			local Updater, warnings, _, infos = load_updater(false, "0.0.0-dev.144")
 			local identity = Updater.resolve_build_identity({
 				fs = fixture_fs({ [APP_SHARED .. "/" .. Snapshot.BUILD_STAMP_FILE] = "commit=" .. SHA .. "\n" }),
 				shared_root = APP_SHARED, source_dir = APP_SOURCE,
 			})
 			helpers.assert_eq(identity, { kind = "release", version = "0.0.0-dev.144", commit = SHORT })
+			-- Field report 2026-12-18: « (source build) » read as a developer build on a CI release.
+			local logged = table.concat(infos, "\n")
+			helpers.assert_contains(logged, "(commit read from: build)")
+			helpers.assert_true(logged:find("source build", 1, true) == nil, logged)
 			Updater.build_identity = function() return identity end
 			helpers.assert_eq(version_row(Updater), "Version 0.0.0-dev.144 (" .. SHORT .. ")")
 			helpers.assert_eq(#warnings, 0, "a stamped commit logs no warning")
