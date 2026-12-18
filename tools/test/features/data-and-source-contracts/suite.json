@@ -1156,6 +1156,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-module-manifests.cjs"],
 			"repro": "npm run test:module-manifests"
+		},
+		{
+			"id": "module-structure",
+			"always": true,
+			"ordinal": 806,
+			"name": "every module follows the universal template and no unknown folder appears at the repository root or in packages/",
+			"cmd": "node",
+			"args": ["tools/test/test-module-structure.cjs"],
+			"repro": "npm run test:module-structure"
 		}
 	]
 }

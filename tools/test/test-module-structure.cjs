@@ -1,0 +1,163 @@
+// tools/test/test-module-structure.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Module Structure Gate
+ * DESCRIPTION:
+ * Holds the repository to the universal module template (restructure plan
+ * section 9.9) through the module-structure library: an unknown folder at a
+ * module root, a file loose in src/ or tests/, a test folder outside unit/,
+ * integration/ and e2e/, or a folder named core is refused; so is an unknown
+ * folder at the repository root or in packages/, and an app folder without a
+ * module.json. The folders that predate the template pass through the legacy
+ * list of manifest/paths.json, which only shrinks. The self-tests plant each
+ * violation, then the real tree must pass.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
+const modules = require('../lib/modules.cjs');
+const structure = require('../lib/module-structure.cjs');
+
+const PACKAGES = repoPaths.rel('packages');
+// The template's code folder; spelled once, as it is also a former root name.
+const SRC = 'src';
+const TOOLS = repoPaths.rel('tools');
+const BASE = [
+	repoPaths.MANIFEST_REL,
+	`${TOOLS}/x.cjs`,
+	`${repoPaths.rel('docs')}/a.md`,
+	`${PACKAGES}/README.md`
+];
+const FEATURE = `${PACKAGES}/features/zz`;
+const resolve = (id) =>
+	({ packages: PACKAGES, legacy_zz: 'zz-legacy/inner', legacy_pkg: `${PACKAGES}/zz-old` })[id] ??
+	repoPaths.rel(id);
+
+/**
+ * Runs the check on a planted tree.
+ * @param {string[]} files Planted files, added to a minimal valid root.
+ * @param {{dir: string, kind: string}[]} [planted] Planted modules.
+ * @param {string[]} [legacy] Planted legacy ids.
+ * @returns {string[]} The refusals.
+ */
+function check(files, planted = [{ dir: FEATURE, kind: 'package' }], legacy = []) {
+	return structure.checkStructure({
+		files: [...BASE, ...files],
+		modules: planted,
+		legacy,
+		resolve
+	});
+}
+
+/**
+ * Asserts that a planted tree is refused with a matching message.
+ * @param {string[]} files Planted files.
+ * @param {RegExp} message The expected refusal.
+ * @param {Parameters<typeof check>[1]} [planted] Planted modules.
+ * @param {string[]} [legacy] Planted legacy ids.
+ * @returns {void}
+ */
+function refuses(files, message, planted, legacy) {
+	const problems = check(files, planted, legacy);
+	assert.ok(
+		problems.some((p) => message.test(p)),
+		`expected ${message}, got:\n${problems.join('\n')}`
+	);
+}
+
+// A complete module following the template passes.
+const complete = [
+	'module.json',
+	'package.json',
+	'README.md',
+	'CHANGELOG.md',
+	'catalog/common/symbols.toml',
+	'catalog/languages/french/rules.toml',
+	'catalog/platforms/macos/keys.toml',
+	'catalog/defaults.toml',
+	'schema/rules.schema.json',
+	'locales/fr.json',
+	`${SRC}/common/index.js`,
+	`${SRC}/windows/locales/fr.json`,
+	`${SRC}/web/index.js`,
+	'tests/common/unit/rules.cases.json',
+	'tests/macos/integration/run.lua',
+	'tests/linux/e2e/run.sh',
+	'_generated/table.json'
+].map((f) => `${FEATURE}/${f}`);
+assert.deepEqual(check(complete), []);
+
+// A nested catalog package is a module of its own with the catalog shape.
+assert.deepEqual(
+	check(
+		[
+			...complete,
+			`${FEATURE}/catalog/module.json`,
+			`${FEATURE}/catalog/package.json`,
+			`${FEATURE}/catalog/README.md`
+		],
+		[
+			{ dir: FEATURE, kind: 'package' },
+			{ dir: `${FEATURE}/catalog`, kind: 'catalog' }
+		]
+	),
+	[]
+);
+
+// Template violations inside a module.
+refuses([`${FEATURE}/data/x.toml`], /zz\/data\/: unknown folder/);
+refuses([`${FEATURE}/notes.txt`], /zz\/notes.txt: unknown file/);
+refuses([`${FEATURE}/src/index.js`], /zz\/src\/index.js: unknown file/);
+refuses([`${FEATURE}/src/android/x.js`], /zz\/src\/android\/: unknown folder/);
+refuses([`${FEATURE}/tests/cases/x.json`], /zz\/tests\/cases\/: unknown folder/);
+refuses(
+	[`${FEATURE}/tests/common/fixtures/x.json`],
+	/zz\/tests\/common\/fixtures\/: unknown folder/
+);
+refuses([`${FEATURE}/tests/macos/x.lua`], /zz\/tests\/macos\/x.lua: unknown file/);
+refuses([`${FEATURE}/catalog/french/x.toml`], /zz\/catalog\/french\/: unknown folder/);
+refuses([`${FEATURE}/catalog/platforms/ios/x.toml`], /catalog\/platforms\/ios\/: unknown folder/);
+refuses(
+	[`${FEATURE}/src/macos/core/x.lua`],
+	/zz\/src\/macos\/core\/: a shared folder is named common/
+);
+
+// Repository layout and the legacy list.
+refuses(['scratch/x.txt'], /scratch\/: unknown folder at the repository root/);
+refuses([`${PACKAGES}/misc/x.js`], /misc\/: unknown folder; a package lives in/);
+refuses(['apps/zz-app/README.md'], /apps\/zz-app\/: every app folder is a module/);
+assert.deepEqual(
+	check(['zz-legacy/inner/a.txt', `${PACKAGES}/zz-old/a.txt`], undefined, [
+		'legacy_pkg',
+		'legacy_zz'
+	]),
+	[]
+);
+refuses([], /legacy « legacy_zz » \(zz-legacy\/inner\) no longer exists/, undefined, ['legacy_zz']);
+refuses([`${TOOLS}/a.txt`], /legacy « tools » \(tools\) is already in the module tree/, undefined, [
+	'tools'
+]);
+refuses(
+	['zz-legacy/inner/a.txt', `${PACKAGES}/zz-old/a.txt`],
+	/legacy list of the paths manifest is not sorted/,
+	undefined,
+	['legacy_zz', 'legacy_pkg']
+);
+
+// The real tree conforms.
+const files = modules.repositoryFiles(repoPaths.REPO_ROOT);
+const registry = modules.loadModules(repoPaths.REPO_ROOT, files);
+const problems = structure.checkStructure({
+	files,
+	modules: registry,
+	legacy: structure.legacyIds(),
+	resolve: repoPaths.rel
+});
+assert.deepEqual(problems, [], `the tree breaks the module template:\n  ${problems.join('\n  ')}`);
+console.log(
+	`module structure: ok (${registry.length} modules, ${structure.legacyIds().length} legacy roots left)`
+);
