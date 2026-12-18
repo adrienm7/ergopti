@@ -4,7 +4,7 @@
 	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 </script>
 
 <section>
@@ -29,7 +29,7 @@
 		<kbd>Z</kbd>
 	</h3>
 
-	<KeyboardBasis id="controle" />
+	<SiteKeyboard id="controle" hands={['left']} />
 	<p class="space-before-tiny">
 		Les raccourcis <samp class="kbd-output">Ctrl</samp> + <samp class="kbd-output">X</samp>,
 		<samp class="kbd-output">Ctrl</samp>
@@ -47,7 +47,7 @@
 	</p>
 
 	<h3>Touches de raccourci sur la version Ergodox</h3>
-	<KeyboardBasis id="raccourcis_ergodox" />
+	<SiteKeyboard id="raccourcis_ergodox" hands={['left']} />
 	<p class="space-before-tiny">
 		La version d’<Ergopti /> adaptée aux claviers de type Ergodox est complètement optimisée pour l’utilisation
 		à une main. En effet, des touches <kbd>Copier</kbd>, <kbd>Coller</kbd>, <kbd>Couper</kbd> et

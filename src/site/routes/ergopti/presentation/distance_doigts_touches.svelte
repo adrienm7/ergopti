@@ -3,7 +3,7 @@
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import { resolve } from '$app/paths';
 </script>
 
@@ -79,38 +79,13 @@
 		face aux consonnes, mais chaque mot en contient.
 	</p>
 
-	<div class="keyboard-drawing" data-color="ergopti">
-		<div class="keyboard-row center">
-			<div class="keyboard-key" data-finger="auriculaire" data-hand="left" style="--size: 1;">
-				<div>A</div>
-			</div>
-			<div class="keyboard-key" data-finger="annulaire" data-hand="left" style="--size: 1;">
-				<div>I</div>
-			</div>
-			<div class="keyboard-key" data-finger="majeur" data-hand="left" style="--size: 1;">
-				<div>E</div>
-			</div>
-			<div class="keyboard-key" data-finger="index" data-hand="left" style="--size: 1;">
-				<div>U</div>
-			</div>
-
-			<div style="display: inline-block; width: 50px;"></div>
-
-			<div class="keyboard-key" data-finger="index" data-hand="right" style="--size: 1;">
-				<div>S</div>
-			</div>
-			<div class="keyboard-key" data-finger="majeur" data-hand="right" style="--size: 1;">
-				<div>N</div>
-			</div>
-			<div class="keyboard-key" data-finger="annulaire" data-hand="right" style="--size: 1;">
-				<div>T</div>
-			</div>
-			<div class="keyboard-key" data-finger="auriculaire" data-hand="right" style="--size: 1;">
-				<div>R</div>
-			</div>
-		</div>
-		<p class="keyboard-legend">Rangée du milieu en <Ergopti></Ergopti></p>
-	</div>
+	<figure class="home-row">
+		<SiteKeyboard
+			id="rangee_milieu"
+			only={['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon']}
+		/>
+		<figcaption class="keyboard-legend">Rangée du milieu en <Ergopti></Ergopti></figcaption>
+	</figure>
 	<p>
 		En français et en anglais, le <kbd>E</kbd> est de très loin la lettre la plus fréquente.
 		Viennent ensuite les voyelles <kbd>A</kbd>, <kbd>I</kbd>, <kbd>O</kbd> et <kbd>U</kbd>, ainsi
@@ -151,7 +126,7 @@
 		à l’utilisation de la couche <kbd>AltGr</kbd>.
 	</p>
 
-	<KeyboardBasis id="frequences" />
+	<SiteKeyboard id="frequences" />
 
 	<p class="space-before-tiny">
 		Comme le montre le clavier ci-dessus, les lettres les plus fréquentes sont bien sur la rangée du
@@ -167,3 +142,62 @@
 		>.
 	</p>
 </section>
+
+<style>
+	/* The AZERTY home row is drawn by hand: no AZERTY .keylayout ships with the
+	   site. Its keys take the colours of the site keyboards' fingers. */
+	.keyboard-drawing,
+	.home-row {
+		margin: 0 auto;
+		max-width: 100%;
+		width: max-content;
+	}
+
+	.keyboard-drawing {
+		background-color: rgba(60, 60, 60, 0.15);
+		border: 1px solid hsla(225, 100%, 8%, 0.8);
+		border-radius: 14px;
+		display: block;
+		padding: 12px;
+	}
+
+	.keyboard-row {
+		display: flex;
+		gap: 6px;
+		justify-content: center;
+	}
+
+	.keyboard-key {
+		align-items: center;
+		background-color: #1c1c22;
+		border: 1px solid #9a9aa6;
+		border-radius: 8px;
+		color: #f4f4f6;
+		display: flex;
+		font-size: 1.25rem;
+		height: 48px;
+		justify-content: center;
+		width: 48px;
+	}
+
+	.keyboard-key[data-finger='auriculaire'] {
+		background-color: #3d1f2a;
+	}
+
+	.keyboard-key[data-finger='annulaire'] {
+		background-color: #3a2e12;
+	}
+
+	.keyboard-key[data-finger='majeur'] {
+		background-color: #1d3519;
+	}
+
+	.keyboard-key[data-finger='index'] {
+		background-color: #172c44;
+	}
+
+	.keyboard-legend {
+		margin: 7px 0 0;
+		text-align: center;
+	}
+</style>

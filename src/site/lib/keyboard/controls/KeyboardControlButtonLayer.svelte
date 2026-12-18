@@ -1,40 +1,37 @@
 <script>
 	import * as stores_infos from '#lib/stores_infos.js';
+	import { layerChoices } from '#lib/keyboard/siteKeyboard.js';
 	import { onDestroy } from 'svelte';
 
 	export let id;
 
-	const extraLayers = [
-		['★ Navigation', 'Layer'],
-		['★ Virgule', ','],
-		['★ Suffixes (À)', 'À']
-	];
-
 	let layerValue;
 	let availableLayers = [];
 	let config;
-	// The levels of the shown layout come with its data (level_labels).
-	let levelLabels = [];
+	let models;
 
+	// The choices come from the shown layout: its layers, its dead keys and,
+	// with the plus variant, the navigation layer.
 	function refresh() {
-		if (!config) return;
-		const baseLayers = [['Visuel', 'Visuel'], ...levelLabels];
+		if (!config || !models) return;
+		const plus = config.plus === 'yes';
+		const model = plus && models.plus ? models.plus : models.standard;
 		layerValue = config.layer;
-		availableLayers = config.plus === 'yes' ? baseLayers.concat(extraLayers) : baseLayers;
+		availableLayers = layerChoices(model, plus);
 	}
 
-	stores_infos[id].subscribe((current) => {
+	const stopConfig = stores_infos[id].subscribe((current) => {
 		config = current;
 		refresh();
 	});
-	const stopLayout = stores_infos.layoutData.subscribe((data) => {
-		if (!data) return;
-		if (!Array.isArray(data.level_labels))
-			throw new Error(`The layout data of ${data.name} names no level_labels`);
-		levelLabels = data.level_labels.map(({ label, level }) => [label, level]);
+	const stopModels = stores_infos.layoutModels.subscribe((value) => {
+		models = value;
 		refresh();
 	});
-	onDestroy(stopLayout);
+	onDestroy(() => {
+		stopConfig();
+		stopModels();
+	});
 
 	function changeLayer(newLayer) {
 		stores_infos[id].update((current) => ({

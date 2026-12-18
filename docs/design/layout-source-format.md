@@ -656,29 +656,11 @@ schema change if they cannot fit the declared records.
 
 ## The site's keyboard drawings
 
-The keyboards of ergopti.fr (`src/site/lib/keyboard/Keyboard.js`) read
-`static/layouts/visualisation/ergopti_v2.2.json`, which
-`tools/codegen/codegen-site-keyboard.cjs` (`npm run codegen:site-keyboard`)
-writes from `static/layouts/sources/ergopti.toml` through this model: the base,
-Shift, AltGr (the Kana level) and Shift AltGr cells, the dead keys on their
-terminator, and what each dead key gives after every base and Shift character.
-What the source cannot say stays in the display patch
-`src/site/lib/keyboard/data/ergopti_display_patch.json`: the ISO and ErgoDox
-drawings, the keys the source does not own, the Ctrl shortcuts beyond letters
-and digits, the Ergopti+ levels and the space bar's « ␣ ». The generator
-refuses a patch value that would hide a source cell and a source dead key the
-patch does not name; `tools/test/test-site-keyboard-data.cjs` re-reads every
-source cell from the raw TOML, and `site-structure.playwright.cjs`
-(generated-keyboard) checks the rendered table. After editing the source, run
-the codegen; the older versions of the site's selector are frozen snapshots.
-The same generator draws other layout sources (its `LAYOUTS`, today
-`bepo.toml` into `bepo.json`) with a default patch made from Ergopti's: the
-same ISO and ErgoDox drawings and modifier keys, every character key from the
-source, a level per source dead key named after its id, and no Ergopti+ level.
-Every file, the frozen snapshots included, names its dead levels with the
-glyph their dead key shows (`dead_levels`) and the levels its drawing offers
-(`level_labels`), which the emulation reads instead of knowing Ergopti's dead
-keys; a source whose dead keys share a glyph is refused.
+The keyboards of ergopti.fr no longer read this model: they draw each layout's
+`.keylayout` with `@ergopti/keyviz` (`packages/keyviz`), through the site's
+customization `src/site/lib/keyboard/siteKeyboard.js` (maintainer request,
+2026-12-17). A layout source reaches the site through the `.keylayout` it
+compiles to.
 
 ## A key's shortcut key
 

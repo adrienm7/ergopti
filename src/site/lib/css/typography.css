@@ -189,3 +189,13 @@ nav a {
 .nowrap .texte-sfb {
 	display: inline-block !important;
 }
+
+/* A narrow no-break space shown in running text: a small white bar. */
+.nbsp {
+	background-color: white;
+	border-radius: 1px;
+	display: inline-block;
+	height: 0.75em;
+	margin-right: 2px;
+	width: 0.25em;
+}

@@ -166,15 +166,6 @@
 		"src/site/lib/js/tryLink.js": {
 			"slash": 1
 		},
-		"src/site/lib/keyboard/Keyboard.css": {
-			"slash": 1
-		},
-		"src/site/lib/keyboard/Keyboard.js": {
-			"slash": 1
-		},
-		"src/site/lib/keyboard/data/ergopti_display_patch.json": {
-			"slash": 3
-		},
 		"src/site/lib/keyboard/keyLegend.js": {
 			"slash": 1
 		},
@@ -3760,10 +3751,6 @@
 		},
 		"tools/codegen/codegen-secure-apps.cjs": {
 			"slash": 1
-		},
-		"tools/codegen/codegen-site-keyboard.cjs": {
-			"piecewise": 3,
-			"slash": 7
 		},
 		"tools/codegen/codegen-slot-roles.cjs": {
 			"slash": 2
@@ -7572,9 +7559,6 @@
 		},
 		"tools/test/test-site-github-release.cjs": {
 			"slash": 5
-		},
-		"tools/test/test-site-keyboard-data.cjs": {
-			"slash": 3
 		},
 		"tools/test/test-site-languages.cjs": {
 			"hop": 1,

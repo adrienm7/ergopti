@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3165,
-		"total": 26302,
-		"app": 25393,
+		"files": 3160,
+		"total": 26287,
+		"app": 25378,
 		"lab": 566,
 		"reverse_dns": 343
 	},
@@ -183,7 +183,7 @@
 			"app": 1
 		},
 		"docs/design/layout-source-format.md": {
-			"app": 12
+			"app": 10
 		},
 		"docs/design/magic-and-repeat-keys.md": {
 			"app": 3
@@ -399,17 +399,8 @@
 		"src/site/lib/js/tryLink.js": {
 			"app": 1
 		},
-		"src/site/lib/keyboard/Keyboard.css": {
-			"app": 3
-		},
-		"src/site/lib/keyboard/Keyboard.js": {
-			"app": 1
-		},
 		"src/site/lib/keyboard/controls/KeyboardControlButtonPlus.svelte": {
 			"app": 1
-		},
-		"src/site/lib/keyboard/data/ergopti_display_patch.json": {
-			"app": 2
 		},
 		"src/site/lib/keyboard/keyLegend.js": {
 			"app": 1
@@ -6547,9 +6538,6 @@
 		"tools/codegen/codegen-repo-paths.cjs": {
 			"app": 5
 		},
-		"tools/codegen/codegen-site-keyboard.cjs": {
-			"app": 4
-		},
 		"tools/codegen/codegen-terminators.cjs": {
 			"app": 3
 		},
@@ -9252,9 +9240,6 @@
 		},
 		"tools/test/test-site-github-release.cjs": {
 			"app": 4
-		},
-		"tools/test/test-site-keyboard-data.cjs": {
-			"app": 3
 		},
 		"tools/test/test-site-languages.cjs": {
 			"app": 6,

@@ -13,7 +13,7 @@ sub-pages that hold the details (siteNavigation.js lists them).
 	import { resolve } from '$app/paths';
 
 	import Ergopti from '#lib/components/Ergopti.svelte';
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import KeyboardControls from '#lib/keyboard/controls/KeyboardControls.svelte';
 	import { LAYOUT_PAGES, resolveWithQuery } from '#lib/js/siteNavigation.js';
 </script>
@@ -33,7 +33,7 @@ sub-pages that hold the details (siteNavigation.js lists them).
 		<b>français</b>, l’<b>anglais</b> et la <b>programmation</b> : moins de distance parcourue par les
 		doigts, une frappe fluide et un confort d’exception.
 	</p>
-	<KeyboardBasis id="presentation" />
+	<SiteKeyboard id="presentation" />
 	<!-- A click on a key switches the drawn layer; the layer select of the
 	     controls does it from the keyboard (WCAG 2.1.1). -->
 	<KeyboardControls id="presentation" />

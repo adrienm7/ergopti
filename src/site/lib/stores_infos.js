@@ -3,15 +3,15 @@ export const versionsList = ['1.1', '2.0', '2.1', '2.2'].reverse();
 export const latestVersion = versionsList[0];
 export let version = writable(latestVersion); // Default value
 // The layouts the Disposition Ergopti pages can draw, Ergopti first
-// (maintainer, 2026-11-24); each other one is a file of
-// static/layouts/visualisation written by tools/codegen/codegen-site-keyboard.cjs.
+// (maintainer, 2026-11-24); each reads its .keylayout (lib/keyboard/siteKeyboard.js).
 export const layoutsList = Object.freeze([
 	Object.freeze({ id: 'ergopti', label: 'Ergopti' }),
 	Object.freeze({ id: 'bepo', label: 'Bépo' })
 ]);
 export const layout = writable(layoutsList[0].id);
 
-export const layoutData = writable();
+// The parsed layouts of the chosen layout and version (siteKeyboard.js loadLayoutModels).
+export const layoutModels = writable();
 export const discordLink = 'https://discord.gg/ptxRzBqcQP';
 
 export const presentation = writable({
@@ -86,47 +86,12 @@ export const symboles = writable({
 	controls: 'yes'
 });
 
-export const symboles_plus = writable({
-	emplacement: 'keyboard_symboles_plus',
-	plus: 'yes',
-	type: 'ergodox',
-	layer: 'AltGr',
-	color: 'no',
-	controls: 'no'
-});
-
-export const magique = writable({
-	emplacement: 'keyboard_magique',
-	plus: 'yes',
+// The home row of the presentation, the keys its text names (distance_doigts_touches.svelte).
+export const rangee_milieu = writable({
+	emplacement: 'keyboard_rangee_milieu',
+	plus: 'no',
 	type: 'iso',
 	layer: 'Visuel',
-	color: 'no',
+	color: 'yes',
 	controls: 'no'
-});
-
-export const layer = writable({
-	emplacement: 'keyboard_layer',
-	plus: 'yes',
-	type: 'iso',
-	layer: 'Layer',
-	color: 'no',
-	controls: 'yes'
-});
-
-export const a = writable({
-	emplacement: 'keyboard_a',
-	plus: 'yes',
-	type: 'iso',
-	layer: 'À',
-	color: 'no',
-	controls: 'yes'
-});
-
-export const virgule = writable({
-	emplacement: 'keyboard_virgule',
-	plus: 'yes',
-	type: 'iso',
-	layer: ',',
-	color: 'no',
-	controls: 'yes'
 });

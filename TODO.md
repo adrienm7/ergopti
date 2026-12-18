@@ -144,17 +144,26 @@ the Orca rows of TODO-tests-linux.md).
 The site's keyboard drawings read a hand-kept JSON that copies the layout badly (dead keys typed by hand, levels
 missing, no diaeresis on AltGr). Start again: the only input that fills a keyboard is a `.keylayout`.
 
-- [ ] **`@ergopti/keyviz`, a self-contained package** (`packages/keyviz`, an npm workspace, publishable
-      but not published): a `.keylayout` parser to a normalized model (every modifier layer the modifierMap defines,
-      every dead-key state with its complete outputs), geometries as pure data validated by a schema test (ISO, ANSI,
-      ABNT, JIS, ErgoDox, TypeMatrix 2030, ortholinear/Planck/Preonic, split columnar, Moonlander, Kinesis
-      Advantage, Ergo-L's « ergo »; inspired by Kalamine and x-keyboard, reimplemented), a customization hook
-      `(model, geometry, options) → view model` between parsing and rendering, an SVG renderer (focusable keys with an
-      accessible name, a click on a dead key shows its outputs, light and dark themes, WCAG AAA contrast, 44 px
-      targets) and a table view of the same data. The site, Ergopti Lab and the app WebViews import it by package
-      name only; a gate refuses imports across its boundary.
-- [ ] **Migrate the site** pages that read `static/layouts/visualisation/*.json` to the package, then retire that
-      JSON, its display patch and its codegen (retire-artifact), with a screenshot parity check against today's pages.
+Done: `@ergopti/keyviz` (`packages/keyviz`, an npm workspace, not published) reads any `.keylayout`, draws it on
+fifteen geometries as an accessible SVG with a table view, and the site's keyboards use it; the hand-kept
+`static/layouts/visualisation` JSON, its display patch and its codegen are retired. Left:
+
+- [ ] **The Lab and the app WebViews on `@ergopti/keyviz`.** Serve the package to the shared web UI (a public
+      entry for `packages/keyviz/src`) and ship it in the app bundles, then draw the Lab's and the WebViews'
+      keyboards with it; until then only the site uses it.
+- [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
+      contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
+      them back to the layer select as overlays.
+- [ ] **Tap-hold legends from their data.** `src/site/lib/keyboard/siteKeyboard.js` lists the plus variant's
+      tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
+- [ ] **The AZERTY home row** of `distance_doigts_touches.svelte` is still drawn by hand: no AZERTY `.keylayout`
+      ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
+- [ ] **Two ISO Enter outlines.** `_shared/ui/key_shape.js` and keyviz's `lPath` are pinned equal by
+      `test-keyviz-boundary.cjs`; generate the classic-script copy from the package instead.
+- [ ] **Publishing keyviz** needs the repository LICENSE copied into the package at pack time: the package's own
+      LICENSE points to it, because the commit identity gate refuses the copyright holder's name in a new file.
+- [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout`:** their plus view is the standard layout
+      with the plus tap-hold keys.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
       `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of

@@ -575,11 +575,6 @@ const GENERATORS = [
 		]
 	},
 	{
-		// The site's keyboard drawings: each layout source plus its display patch.
-		script: 'codegen/codegen-site-keyboard.cjs',
-		outputs: ['{layouts}/visualisation/ergopti_v2.2.json', '{layouts}/visualisation/bepo.json']
-	},
-	{
 		script: 'codegen/codegen-keystats-roi-policy.cjs',
 		outputs: ['{ergoptia}/_shared/metrics/engine/privacy/roi_policy_core.lua']
 	},

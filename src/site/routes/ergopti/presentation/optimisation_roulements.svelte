@@ -3,9 +3,8 @@
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
-	import { Keyboard } from '#lib/keyboard/Keyboard.js';
-	const keyboard = new Keyboard('roulements');
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
+	import { typeText } from '#lib/keyboard/siteKeyboard.js';
 
 	let texte;
 	let roulements_voyelles = [
@@ -82,7 +81,7 @@
 	<p class="space-before-tiny">
 		Les roulements d’<Ergopti></Ergopti> sont visibles sur le clavier ci-dessous :
 	</p>
-	<KeyboardBasis id="roulements" />
+	<SiteKeyboard id="roulements" />
 	<div style="height: 20px" />
 	<div
 		class="keyboard-control-rolls"
@@ -93,7 +92,7 @@
 		<select
 			id="roulement-selection"
 			bind:value={texte}
-			onchange={() => keyboard.typeText(texte, 250, false)}
+			onchange={() => typeText('roulements', texte, 250)}
 		>
 			<option selected disabled hidden>Sélectionner le roulement</option>
 			<option disabled>— Roulements voyelles —</option>

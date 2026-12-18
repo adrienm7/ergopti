@@ -1,8 +1,8 @@
 // tools/test/test-web-text-admission.cjs
 
 /**
- * Execute the web text owners against literal input: the layout data loader,
- * the reference keyboard's lifecycle, the icon demo, and the Studio's
+ * Execute the web text owners against literal input: the site keyboards'
+ * renderer (@ergopti/keyviz), the icon demo, and the Studio's
  * « Essayer » typist (layout_try/typing.js), whose typed text reaches the
  * text area as literal text. The former « Essayer » page's emulator and text
  * replacement viewer were retired with the page (maintainer, 2026-11-21).
@@ -13,98 +13,42 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { parse } = require('acorn');
 
 const root = path.resolve(__dirname, '../..');
 
 /**
- * Build the $app/paths asset() port of a site served under base, the way
- * SvelteKit resolves a static file on the client.
- * @param {string} base - The configured base path, empty at the site root.
- * @returns {(file: string) => string}
+ * The site's keyboards draw a layout's text with @ergopti/keyviz: whatever a
+ * .keylayout types reaches the SVG and the table as text, never as markup.
  */
-function staticAsset(base) {
-	return (file) => `${base}/${file}`;
-}
-async function checkLayoutDataRoutes() {
-	const source = fs.readFileSync(
-		path.join(root, 'src/site/lib/keyboard/data/getKeyboardData.js'),
-		'utf8'
-	);
-	const owner = parse(source, { ecmaVersion: 'latest', sourceType: 'module' }).body.find(
-		(node) =>
-			node.type === 'ExportNamedDeclaration' && node.declaration?.id?.name === 'getKeyboardData'
-	);
-	assert.ok(owner, 'the actual layout loader is present');
-	for (const base of ['', '/dev']) {
-		const requests = [];
-		const layout = { keys: [] };
-		const realm = vm.createContext({
-			asset: staticAsset(base),
-			console: { info() {}, debug() {}, error() {} },
-			fetch: async (url) => {
-				requests.push(url);
-				return { ok: true, status: 200, statusText: 'OK', json: async () => layout };
-			}
-		});
-		vm.runInContext(source.slice(owner.declaration.start, owner.declaration.end), realm);
-		assert.equal(await realm.getKeyboardData('2.2'), layout);
-		assert.deepEqual(requests, [base + '/layouts/visualisation/ergopti_v2.2.json']);
+async function checkKeyboardText() {
+	const keyviz = await import('@ergopti/keyviz');
+	const hostile = '<img src=x onerror="throw 1">';
+	const text = [
+		'<?xml version="1.1" encoding="UTF-8"?>',
+		'<keyboard group="126" id="-2" name="&lt;b&gt;bold&lt;/b&gt;">',
+		'<layouts><layout first="0" last="0" mapSet="s" modifiers="m"/></layouts>',
+		'<modifierMap id="m" defaultIndex="0"><keyMapSelect mapIndex="0"><modifier keys=""/></keyMapSelect></modifierMap>',
+		'<keyMapSet id="s"><keyMap index="0">',
+		`<key code="12" output="${hostile.replaceAll('<', '&lt;').replaceAll('"', '&quot;')}"/>`,
+		'<key code="13" output="&amp;amp;"/>',
+		'</keyMap></keyMapSet></keyboard>'
+	].join('\n');
+	const model = keyviz.parseKeylayout(text);
+	assert.equal(model.keys.KeyQ.base.text, hostile, 'the reader decodes references once');
+	assert.equal(model.keys.KeyW.base.text, '&amp;', 'an escaped entity stays literal text');
+	const view = keyviz.buildViewModel(model, keyviz.getGeometry('iso'));
+	for (const markup of [keyviz.renderSvg(view), keyviz.renderTable(view)]) {
+		assert.ok(!markup.includes('<img'), 'layout text never becomes an element');
+		assert.ok(!markup.includes('<b>'), 'the layout name never becomes an element');
+		assert.ok(
+			markup.includes('&lt;img src=x onerror=&quot;throw 1&quot;&gt;'),
+			'the text is escaped'
+		);
+		assert.ok(markup.includes('&amp;amp;'), 'an entity is escaped, not decoded again');
 	}
 }
 
-function checkKeyboardLifecycle() {
-	const source = fs.readFileSync(path.join(root, 'src/site/lib/keyboard/Keyboard.js'), 'utf8');
-	const owner = parse(source, { ecmaVersion: 'latest', sourceType: 'module' }).body.find(
-		(node) => node.type === 'ExportNamedDeclaration' && node.declaration?.id?.name === 'Keyboard'
-	);
-	assert.ok(owner, 'the actual keyboard owner is present');
-	const listeners = new Set();
-	const store = {
-		subscribe(callback) {
-			const subscription = () => callback();
-			listeners.add(subscription);
-			callback();
-			return () => listeners.delete(subscription);
-		}
-	};
-	let element = null;
-	let lookups = 0;
-	let renders = 0;
-	const realm = vm.createContext({
-		stores_infos: { layoutData: store, fixture: store },
-		console: { info() {}, error() {} },
-		document: { getElementById: () => (++lookups, element) }
-	});
-	vm.runInContext(
-		source.slice(owner.declaration.start, owner.declaration.end) + '\nthis.Subject = Keyboard;',
-		realm
-	);
-	for (const name of ['updateKeys', 'updateKeyboardConfiguration', 'pressCurrentLayerModifiers'])
-		realm.Subject.prototype[name] = () => renders++;
-	const keyboard = new realm.Subject('fixture');
-	assert.equal(listeners.size, 0, 'construction must not subscribe before the DOM is mounted');
-	assert.equal(lookups, 0, 'construction must not inspect an absent DOM');
-	element = {};
-	keyboard.mount();
-	assert.equal(listeners.size, 2);
-	assert.equal(renders, 3, 'mount renders once after owning both subscriptions');
-	assert.throws(() => keyboard.mount(), /already|initialized/i);
-	const queued = [...listeners];
-	for (const callback of queued) callback();
-	assert.equal(renders, 9, 'both stores update the mounted keyboard');
-	keyboard.destroy();
-	assert.equal(listeners.size, 0, 'destroy retires both subscriptions');
-	for (const callback of queued) callback();
-	assert.equal(renders, 9, 'late queued callbacks cannot render the retired keyboard');
-	assert.equal(keyboard.location, null);
-	element = null;
-	assert.throws(() => new realm.Subject('fixture').mount(), /mount|element|DOM/i);
-	assert.equal(listeners.size, 0, 'failed mount leaves no subscriptions');
-}
-
 function checkLiteralDemo() {
-	checkKeyboardLifecycle();
 	const listeners = new Map();
 	const drive = { style: {}, textContent: '\u00a0' };
 	let markupWrites = 0;
@@ -195,7 +139,7 @@ function checkTryLiteral() {
 }
 
 const controls = {
-	layout: checkLayoutDataRoutes,
+	layout: checkKeyboardText,
 	dom: checkLiteralDemo,
 	try: checkTryLiteral
 };

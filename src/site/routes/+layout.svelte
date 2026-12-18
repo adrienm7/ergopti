@@ -2,7 +2,7 @@
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import KeyboardControls from '#lib/keyboard/controls/KeyboardControls.svelte';
 
 	import 'modern-normalize';
@@ -196,7 +196,7 @@
 			style="z-index: {zIndex}; display:{affiche}"
 		>
 			<div class="conteneur">
-				<KeyboardBasis id="reference" />
+				<SiteKeyboard id="reference" />
 				<KeyboardControls id="reference" />
 			</div>
 		</div>

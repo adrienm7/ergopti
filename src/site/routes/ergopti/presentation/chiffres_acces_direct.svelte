@@ -3,7 +3,7 @@
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 </script>
 
 <section>
@@ -24,5 +24,5 @@
 		qui est plus proche des doigts. C’est exactement ce que fait <Ergopti /> avec sa couche AltGr de
 		symboles qui amène les symboles directement sous les doigts :
 	</p>
-	<KeyboardBasis id="symboles" />
+	<SiteKeyboard id="symboles" />
 </section>

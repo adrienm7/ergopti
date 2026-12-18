@@ -1,0 +1,56 @@
+/*
+ * The site's frame around a keyviz drawing, its frequency colours and the keys
+ * a demonstration lights. Every heat colour keeps white text at 7:1 or more.
+ */
+
+.site-keyboard {
+	--keyviz-key-min: 46px;
+	background-color: rgba(60, 60, 60, 0.15);
+	border: 1px solid hsla(225, 100%, 8%, 0.8);
+	border-radius: 14px;
+	box-shadow: rgba(255, 255, 255, 0.8) 0 1px 4px;
+	margin: 0 auto;
+	max-width: min(100%, 960px);
+	padding: clamp(7px, 1.5vw, 18px);
+}
+
+.site-keyboard .keyviz-details {
+	color: #ffffff;
+}
+
+.site-keyboard .site-typed .keyviz-cap {
+	fill: #5a4500;
+	stroke: #ffe28a;
+	stroke-width: 3px;
+}
+
+.site-keyboard .site-heat-0 .keyviz-cap {
+	fill: #14204a;
+}
+.site-keyboard .site-heat-1 .keyviz-cap {
+	fill: #1a2c5c;
+}
+.site-keyboard .site-heat-2 .keyviz-cap {
+	fill: #133d55;
+}
+.site-keyboard .site-heat-3 .keyviz-cap {
+	fill: #0f4a3d;
+}
+.site-keyboard .site-heat-4 .keyviz-cap {
+	fill: #22501c;
+}
+.site-keyboard .site-heat-5 .keyviz-cap {
+	fill: #4a4a12;
+}
+.site-keyboard .site-heat-6 .keyviz-cap {
+	fill: #5c3c10;
+}
+.site-keyboard .site-heat-7 .keyviz-cap {
+	fill: #66280f;
+}
+.site-keyboard .site-heat-8 .keyviz-cap {
+	fill: #6e1818;
+}
+.site-keyboard .site-heat-9 .keyviz-cap {
+	fill: #7a0f2a;
+}

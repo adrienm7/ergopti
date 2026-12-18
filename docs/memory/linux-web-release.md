@@ -943,6 +943,22 @@ stays rooted at `/src/lib/`. The vite-imagetools cache under
 and a cold build. Action: delete that cache before comparing two builds'
 outputs.
 
+### project-site-keyboards-read-keylayouts
+
+The site's keyboard drawings take every character from a `.keylayout`, parsed
+in the browser by `@ergopti/keyviz` (`packages/keyviz`, an npm workspace linked
+under `node_modules/@ergopti/keyviz`). `src/site/lib/keyboard/siteKeyboard.js`
+is the only site-specific step: it finds files in the registry's public
+`index.json` (file and key code convention), maps store values to keyviz
+options and names keys by code and legend id only. Public URLs come from
+`manifest/paths.json` (the `#manifest/*` import), never a spelled folder, which
+the path and product-name ratchets refuse. A worktree without `npm ci` needs a
+real `node_modules` folder whose entries are junctions to the main checkout's
+plus a junction `@ergopti/keyviz` to its own `packages/keyviz`; remove those
+junctions with `cmd /c rmdir` before removing the worktree. Action: change a
+keyboard's content by changing its `.keylayout`, and its look through keyviz
+options, never by typing characters (test-site-keyboard-no-typed-characters).
+
 ### project-svelte-script-comment-closing-tag
 
 The HTML parser can terminate a Svelte `<script>` block on a closing-tag token

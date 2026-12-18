@@ -246,25 +246,18 @@
 			"reason": "The label text of a sub-navigation link, a flex item next to its icon."
 		},
 		{
-			"file": "src/site/lib/keyboard/KeyboardBasis.svelte",
-			"element": "div.keyboard-drawing",
+			"file": "src/site/lib/keyboard/SiteKeyboard.svelte",
+			"element": "div.site-keyboard",
 			"count": 1,
-			"kind": "aria-widget",
-			"reason": "The keyboard drawing carries role=\"table\" and its name; Keyboard.css lays it out as rows of key caps."
+			"kind": "styling-hook",
+			"reason": "The frame of a keyboard drawing and the holder of its theme and colour attributes; the drawing inside is a named SVG group of buttons with a table view (@ergopti/keyviz)."
 		},
 		{
-			"file": "src/site/lib/keyboard/KeyboardBasis.svelte",
-			"element": "div.keyboard-row",
+			"file": "src/site/lib/keyboard/SiteKeyboard.svelte",
+			"element": "div (none)",
 			"count": 1,
-			"kind": "aria-widget",
-			"reason": "One row of the keyboard drawing, role=\"row\" of its table."
-		},
-		{
-			"file": "src/site/lib/keyboard/KeyboardBasis.svelte",
-			"element": "div.keyboard-key",
-			"count": 1,
-			"kind": "aria-widget",
-			"reason": "One key of the keyboard drawing, role=\"cell\" of its table."
+			"kind": "styling-hook",
+			"reason": "The container @ergopti/keyviz mounts the drawing into; its content is replaced by the package."
 		},
 		{
 			"file": "src/site/lib/keyboard/controls/KeyboardControlButtonColor.svelte",
@@ -1867,7 +1860,7 @@
 			"element": "span.nbsp",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "Draws the narrow no-break space before a colon as a visible block inside the key (Keyboard.css), so the reader sees where it goes."
+			"reason": "Draws the narrow no-break space before a colon as a visible block inside the key (typography.css .nbsp), so the reader sees where it goes."
 		},
 		{
 			"file": "src/site/routes/ergopti/installation/installation_windows.svelte",
@@ -1886,28 +1879,28 @@
 		{
 			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div (none)",
-			"count": 18,
+			"count": 9,
 			"kind": "styling-hook",
-			"reason": "The legend boxes of the hand-drawn keys, styled by Keyboard.css as keyboard-key div like the generated keys, and the gap between the hands."
+			"reason": "The legend boxes of the hand-drawn AZERTY keys and the gap between the hands."
 		},
 		{
 			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div.keyboard-drawing",
-			"count": 2,
+			"count": 1,
 			"kind": "layout",
-			"reason": "A small drawing of the home row in the key-cap style of Keyboard.css; its letters read in order and its legend names it."
+			"reason": "A small drawing of the AZERTY home row, styled in the page; its letters read in order and its legend names it."
 		},
 		{
 			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div.keyboard-row",
-			"count": 2,
+			"count": 1,
 			"kind": "layout",
-			"reason": "The one row of the home-row drawing, centred by Keyboard.css; its keys read in order."
+			"reason": "The one row of the AZERTY home-row drawing, centred by the page; its keys read in order."
 		},
 		{
 			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div.keyboard-key",
-			"count": 16,
+			"count": 8,
 			"kind": "layout",
 			"reason": "One key cap of the home-row drawing, coloured by finger (data-finger); its letter is its text."
 		},

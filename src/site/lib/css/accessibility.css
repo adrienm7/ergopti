@@ -208,7 +208,7 @@
 		summary,
 		legend,
 		label
-	):not(.keyboard-drawing *, table *, button *, .banner *) {
+	):not(.site-keyboard *, table *, button *, .banner *) {
 	text-align: start !important;
 }
 
@@ -265,80 +265,119 @@
 
 /* The keyboard drawings tell fingers apart by eight hues at one lightness,
    which red-green and blue-yellow colour blindness merge. This setting gives
-   each finger an Okabe-Ito colour (chosen to stay apart under protanopia,
-   deuteranopia and tritanopia) and turns the frequency heat map into one hue
-   whose lightness carries the value. The finger and the frequency are also
+   each finger an Okabe-Ito hue (chosen to stay apart under protanopia,
+   deuteranopia and tritanopia), dark enough for the keys' light text at 7:1,
+   and turns the frequency heat map into one hue whose lightness carries the
+   value. The finger and the frequency are also
    in each key's name, so the colour is never the only way to read them. */
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='left'][data-finger='auriculaire'] {
-	--key-color-hue: 41deg;
-	--key-color-saturation: 100%;
-	--key-color-luminosity: 45%;
+	[data-colors='fingers']
+	.keyviz-hand-left.keyviz-finger-pinky
+	.keyviz-cap {
+	fill: #6b4500;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='left'][data-finger='annulaire'] {
-	--key-color-hue: 202deg;
-	--key-color-saturation: 77%;
-	--key-color-luminosity: 63%;
+	[data-colors='fingers']
+	.keyviz-hand-left.keyviz-finger-ring
+	.keyviz-cap {
+	fill: #0b4a6e;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='left'][data-finger='majeur'] {
-	--key-color-hue: 164deg;
-	--key-color-saturation: 100%;
-	--key-color-luminosity: 31%;
+	[data-colors='fingers']
+	.keyviz-hand-left.keyviz-finger-middle
+	.keyviz-cap {
+	fill: #00513d;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='left'][data-finger='index'] {
-	--key-color-hue: 56deg;
-	--key-color-saturation: 85%;
-	--key-color-luminosity: 60%;
+	[data-colors='fingers']
+	.keyviz-hand-left.keyviz-finger-index
+	.keyviz-cap {
+	fill: #4f4a00;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='right'][data-finger='index'] {
-	--key-color-hue: 202deg;
-	--key-color-saturation: 100%;
-	--key-color-luminosity: 35%;
+	[data-colors='fingers']
+	.keyviz-hand-right.keyviz-finger-index
+	.keyviz-cap {
+	fill: #003f73;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='right'][data-finger='majeur'] {
-	--key-color-hue: 26deg;
-	--key-color-saturation: 100%;
-	--key-color-luminosity: 42%;
+	[data-colors='fingers']
+	.keyviz-hand-right.keyviz-finger-middle
+	.keyviz-cap {
+	fill: #7a2e00;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='right'][data-finger='annulaire'] {
-	--key-color-hue: 327deg;
-	--key-color-saturation: 45%;
-	--key-color-luminosity: 64%;
+	[data-colors='fingers']
+	.keyviz-hand-right.keyviz-finger-ring
+	.keyviz-cap {
+	fill: #6b2a55;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='yes']
-	.keyboard-key[data-hand='right'][data-finger='auriculaire'] {
-	--key-color-hue: 0deg;
-	--key-color-saturation: 0%;
-	--key-color-luminosity: 60%;
+	[data-colors='fingers']
+	.keyviz-hand-right.keyviz-finger-pinky
+	.keyviz-cap {
+	fill: #444444;
 }
 
 :root[data-a11y-colors='cvd']
-	.keyboard-drawing[data-color='freq']
-	.keyboard-key:is([data-type='letter'], [data-type='french'], [data-type='ponctuation']) {
-	--key-color-hue: 215deg;
-	--key-color-saturation: 90%;
-	--key-color-luminosity: calc(85% - 50% * var(--frequency_normalized));
+	[data-colors='fingers']
+	.keyviz-hand-left.keyviz-finger-thumb
+	.keyviz-cap {
+	fill: #3a3a3a;
+}
+
+:root[data-a11y-colors='cvd']
+	[data-colors='fingers']
+	.keyviz-hand-right.keyviz-finger-thumb
+	.keyviz-cap {
+	fill: #3a3a3a;
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-0 .keyviz-cap {
+	fill: hsl(215deg 90% 8%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-1 .keyviz-cap {
+	fill: hsl(215deg 90% 10%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-2 .keyviz-cap {
+	fill: hsl(215deg 90% 12%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-3 .keyviz-cap {
+	fill: hsl(215deg 90% 14%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-4 .keyviz-cap {
+	fill: hsl(215deg 90% 16%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-5 .keyviz-cap {
+	fill: hsl(215deg 90% 18%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-6 .keyviz-cap {
+	fill: hsl(215deg 90% 20%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-7 .keyviz-cap {
+	fill: hsl(215deg 90% 22%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-8 .keyviz-cap {
+	fill: hsl(215deg 90% 24%);
+}
+
+:root[data-a11y-colors='cvd'] .site-keyboard .site-heat-9 .keyviz-cap {
+	fill: hsl(215deg 90% 26%);
 }
 
 /* The Ergoptia AI tooltip demo tells a correction (green) from a prediction

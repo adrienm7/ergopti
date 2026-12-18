@@ -3,7 +3,7 @@
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import KeyboardControls from '#lib/keyboard/controls/KeyboardControls.svelte';
 
 	import AlternanceMains from './alternance_mains.svelte';

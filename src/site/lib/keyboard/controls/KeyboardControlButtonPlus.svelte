@@ -1,5 +1,6 @@
 <script>
 	import * as stores_infos from '#lib/stores_infos.js';
+	import { KEYCAP_LAYER, NAV_LAYER } from '#lib/keyboard/siteKeyboard.js';
 
 	export let id;
 
@@ -18,9 +19,9 @@
 		if (plusValue === 'yes') {
 			newPlus = 'no';
 
-			// Reset the layer if it is specific to Ergopti+
-			if ([',', 'À', 'Layer'].includes(layerValue)) {
-				newLayer = 'Visuel';
+			// The navigation layer is Ergopti+'s own.
+			if (layerValue === NAV_LAYER) {
+				newLayer = KEYCAP_LAYER;
 			}
 		} else {
 			newPlus = 'yes';

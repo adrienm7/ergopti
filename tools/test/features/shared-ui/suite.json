@@ -535,12 +535,12 @@
 			"repro": "npm run test:site-accessibility-ratchet"
 		},
 		{
-			"id": "site-keyboard-data",
+			"id": "keyviz-package",
 			"ordinal": 683,
-			"name": "site keyboard data is generated from the Ergopti layout source and its display patch cannot hide the source",
+			"name": "@ergopti/keyviz reads a .keylayout into every layer and dead key, its geometries pass their schema, and its view model, SVG and table say every key",
 			"cmd": "node",
-			"args": ["tools/test/test-site-keyboard-data.cjs"],
-			"repro": "npm run test:site-keyboard-data"
+			"args": ["--test", "packages/keyviz/tests/*.test.js"],
+			"repro": "npm run test:keyviz"
 		},
 		{
 			"id": "layout-jis-abnt",
@@ -877,6 +877,30 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-former-routes.cjs"],
 			"repro": "npm run test:site-former-routes"
+		},
+		{
+			"id": "keyviz-boundary",
+			"ordinal": 800,
+			"name": "@ergopti/keyviz imports nothing of the repository, its consumers import its declared entries only, and its ISO Enter outline is the layout editor's",
+			"cmd": "node",
+			"args": ["tools/test/test-keyviz-boundary.cjs"],
+			"repro": "npm run test:keyviz-boundary"
+		},
+		{
+			"id": "keyviz-keylayout-parity",
+			"ordinal": 801,
+			"name": "@ergopti/keyviz reads the shared .keylayout corpus to its canonical forms and every shipped layout as the web composer does, every layer and dead-key output",
+			"cmd": "node",
+			"args": ["tools/test/test-keyviz-keylayout-parity.cjs"],
+			"repro": "npm run test:keyviz-keylayout-parity"
+		},
+		{
+			"id": "site-keyboard-no-typed-characters",
+			"ordinal": 802,
+			"name": "the site keyboards' data and the keyviz geometries type no layout character by hand, and the retired hand-kept keyboard JSON stays gone",
+			"cmd": "node",
+			"args": ["tools/test/test-site-keyboard-no-typed-characters.cjs"],
+			"repro": "npm run test:site-keyboard-no-typed-characters"
 		}
 	]
 }

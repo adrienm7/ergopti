@@ -19,7 +19,7 @@ FEATURES & RATIONALE:
 
 <script>
 	import Ergoptia from '#lib/components/Ergoptia.svelte';
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import KeyboardControls from '#lib/keyboard/controls/KeyboardControls.svelte';
 	import { reveal } from './reveal.js';
 	import { t } from './i18n.svelte.js';
@@ -124,7 +124,7 @@ FEATURES & RATIONALE:
 		</header>
 
 		<figure class="ergo-keyboard" use:reveal>
-			<KeyboardBasis id="presentation_plus" />
+			<SiteKeyboard id="presentation_plus" />
 			<div class="ergo-keyboard-controls">
 				<KeyboardControls id="presentation_plus" />
 			</div>

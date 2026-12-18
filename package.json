@@ -7,6 +7,9 @@
 	],
 	"scripts": {
 		"test:keyviz": "node --test \"packages/keyviz/tests/*.test.js\"",
+		"test:keyviz-boundary": "node ./tools/test/test-keyviz-boundary.cjs",
+		"test:keyviz-keylayout-parity": "node ./tools/test/test-keyviz-keylayout-parity.cjs",
+		"test:site-keyboard-no-typed-characters": "node ./tools/test/test-site-keyboard-no-typed-characters.cjs",
 		"test:publication-plan": "node ./tools/test/test-publication-plan.cjs",
 		"test:prerelease-fast-workflow": "node ./tools/test/test-prerelease-fast-workflow.cjs",
 		"test:ci-stage-status": "node ./tools/test/test-ci-stage-status.cjs",
@@ -461,7 +464,6 @@
 		"codegen:layout-editor-export-assets:js": "node ./tools/codegen/codegen-layout-editor-export-assets-js.cjs",
 		"codegen:layout-editor-klc:js": "node ./tools/codegen/codegen-layout-editor-klc-js.cjs",
 		"codegen:key-legend:js": "node ./tools/codegen/codegen-key-legend-js.cjs",
-		"codegen:site-keyboard": "node ./tools/codegen/codegen-site-keyboard.cjs",
 		"codegen:kbd-setup-stub:js": "node ./tools/codegen/codegen-kbd-setup-stub-js.cjs",
 		"codegen:layout-editor-kbd-dll:js": "node ./tools/codegen/codegen-layout-editor-kbd-dll-js.cjs",
 		"codegen:layout-editor-tables:js": "node ./tools/codegen/codegen-layout-editor-tables-js.cjs",
@@ -929,7 +931,6 @@
 		"test:browser:keyboard-operability": "node ./tools/test/browser/keyboard-operability.playwright.cjs build \"\"",
 		"test:app-windows-semantic-markup": "node ./tools/test/test-app-windows-semantic-markup.cjs",
 		"test:layout-source-emulation": "node ./tools/test/test-layout-source-emulation.cjs",
-		"test:site-keyboard-data": "node ./tools/test/test-site-keyboard-data.cjs",
 		"test:layout-shortcut-keys": "node ./tools/test/test-layout-shortcut-keys.cjs",
 		"test:windows-lua-export-identity": "node ./tools/test/test-windows-lua-export-identity.cjs",
 		"test:windows-lua-export-out-parameters": "node ./tools/test/test-windows-lua-export-out-parameters.cjs",
@@ -949,6 +950,7 @@
 	"type": "module",
 	"imports": {
 		"#lib/*": "./src/site/lib/*",
+		"#manifest/*": "./manifest/*",
 		"#paths": "./tools/lib/repo-paths.cjs",
 		"#products": "./tools/lib/products.cjs"
 	},

@@ -3,7 +3,7 @@
 	import ErgoptiPlus from '#lib/components/ErgoptiPlus.svelte';
 	import SFB from '#lib/components/SFB.svelte';
 
-	import KeyboardBasis from '#lib/keyboard/KeyboardBasis.svelte';
+	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import KeyboardControls from '#lib/keyboard/controls/KeyboardControls.svelte';
 
 	import { resolve } from '$app/paths';
@@ -17,7 +17,7 @@
 				><Ergopti></Ergopti><span aria-hidden="true">&nbsp;—</span>
 			</span>
 		</h1>
-		<KeyboardBasis id="presentation" />
+		<SiteKeyboard id="presentation" />
 		<KeyboardControls id="presentation" />
 	</header>
 

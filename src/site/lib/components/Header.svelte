@@ -5,11 +5,11 @@
 	import { page } from '$app/state';
 	import { asset, resolve } from '$app/paths';
 
-	import { getKeyboardData } from '#lib/keyboard/data/getKeyboardData.js';
+	import { loadLayoutModels } from '#lib/keyboard/siteKeyboard.js';
 	import {
 		version,
 		layout,
-		layoutData,
+		layoutModels,
 		versionsList,
 		layoutsList,
 		discordLink
@@ -135,12 +135,12 @@
 	let onLayoutPages = $derived(isCurrent('/ergopti'));
 
 	$effect(() => {
-		getKeyboardData($version, $layout)
-			.then((data) => {
-				layoutData.set(data);
+		loadLayoutModels($version, $layout)
+			.then((models) => {
+				layoutModels.set(models);
 			})
 			.catch((error) => {
-				console.error('Error while loading layout data:', error);
+				console.error('[Header] The layout of the keyboards did not load:', error);
 			});
 	});
 </script>

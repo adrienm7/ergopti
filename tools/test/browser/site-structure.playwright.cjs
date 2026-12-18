@@ -611,29 +611,32 @@ async function exercisePhone(page, origin, basePath) {
 }
 
 /**
- * (dead-key-legend) The site's keyboard shows a dead key as its bare accent
- * with the shared marker class (src/site/lib/keyboard/keyLegend.js), never as a
- * combining mark on a dotted circle; its data-content keeps the data's
- * spelling, which the emulation reads.
+ * (dead-key-legend) The site's keyboard shows a dead key as its bare accent,
+ * marked (@ergopti/keyviz), never as a combining mark on a dotted circle, and
+ * says it is a dead key in its name.
  */
 async function exerciseDeadKeyLegends(page, origin, basePath) {
 	await visit(page, origin, basePath, '/ergopti');
-	const dead = page.locator(".keyboard-key[data-style='deadkey']");
+	const dead = page.locator('#keyboard_presentation .keyviz-key.keyviz-has-dead');
 	await dead.first().waitFor({ state: 'attached' });
 	const keys = await dead.evaluateAll((nodes) =>
 		nodes.map((node) => ({
-			content: node.dataset.content,
-			text: node.querySelector('div').textContent,
-			marked: node.querySelector('div').classList.contains('key-legend-dead')
+			id: node.dataset.keyId,
+			label: node.getAttribute('aria-label'),
+			texts: [...node.querySelectorAll('.keyviz-kind-dead')].map((text) => text.textContent)
 		}))
 	);
 	assert.ok(keys.length > 0, 'The Ergopti keyboard shows dead keys');
 	for (const key of keys) {
-		assert.ok(key.marked, `Dead key ${key.content} carries the marker class`);
-		assert.ok(!key.text.includes('\u25cc'), `Dead key ${key.content} without a dotted circle`);
+		assert.ok(key.texts.length > 0, `Dead key ${key.id} carries the dead legend class`);
+		assert.ok(
+			key.texts.every((text) => !text.includes('\u25cc')),
+			`Dead key ${key.id} without a dotted circle`
+		);
+		assert.match(key.label, /touche morte/, `Dead key ${key.id} is named as one`);
 	}
 	assert.ok(
-		keys.some((key) => key.text === '^'),
+		keys.some((key) => key.texts.includes('^')),
 		'The circumflex dead key reads as « ^ »'
 	);
 }
@@ -702,153 +705,158 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 }
 
 /**
- * (generated-keyboard) The drawing renders the data generated from the layout
- * source (tools/codegen/codegen-site-keyboard.cjs, its drift gate
- * test-site-keyboard-data.cjs): a table of rows and cells, every key showing
- * its generated character, every dead key named, and a dead key opening the
- * level the source gives it.
+ * The layout model a site keyboard draws, read here from the same .keylayout
+ * by the same package, so the drawing is checked against the file itself.
+ * @param {string} file - A path under static/.
+ * @returns {Promise<object>}
  */
-async function exerciseGeneratedKeyboard(page, origin, basePath) {
-	const data = JSON.parse(
-		fs.readFileSync(
-			path.join(__dirname, '../../../static/layouts/visualisation/ergopti_v2.2.json'),
-			'utf8'
-		)
-	);
-	const cell = (key) => data.keys.find((candidate) => candidate.key === key);
-	await visit(page, origin, basePath, '/ergopti');
-	const board = page.locator('#keyboard_presentation');
-	await board.locator(".keyboard-key[data-key='a']").waitFor({ state: 'attached' });
-	const read = () =>
-		board.evaluate((node) => ({
-			role: node.getAttribute('role'),
-			label: node.getAttribute('aria-label'),
-			rows: [...node.querySelectorAll('.keyboard-row')].map((row) => row.getAttribute('role')),
-			keys: [...node.querySelectorAll('.keyboard-key')]
-				.filter((key) => key.dataset.key)
-				.map((key) => ({
-					key: key.dataset.key,
-					role: key.getAttribute('role'),
-					style: key.dataset.style ?? '',
-					label: key.getAttribute('aria-label'),
-					text: (key.querySelector('div') ?? key).textContent
-				}))
-		}));
-	const press = (key) => board.locator(`.keyboard-key[data-key='${key}']`).dispatchEvent('click');
-	let drawn = await read();
-	assert.equal(drawn.role, 'table', 'The keyboard drawing is a table');
-	assert.ok(drawn.label, 'The keyboard table is named');
-	assert.ok(
-		drawn.rows.every((role) => role === 'row'),
-		'Each keyboard row is a table row'
-	);
-	assert.ok(
-		drawn.keys.every((key) => key.role === 'cell'),
-		'Each key is a table cell'
-	);
-	// Base level: the letters, digits and symbols show the generated characters.
-	const plain = drawn.keys.filter((key) =>
-		['letter', 'french', 'chiffre', 'symbole'].includes(cell(key.key)?.type)
-	);
-	assert.ok(plain.length >= 40, 'The ISO drawing shows the character keys');
-	for (const key of plain)
-		assert.equal(key.text, cell(key.key).Primary, `Key ${key.key} shows its base character`);
-	// Shift + AltGr: every dead key of that level is marked and named.
-	await press('RAlt');
-	await press('LShift');
-	drawn = await read();
-	const dead = drawn.keys.filter((key) => cell(key.key)?.['ShiftAltGr-style'] === 'deadkey');
-	assert.ok(dead.length >= 7, 'The Shift AltGr level shows the dead keys');
-	for (const key of dead) {
-		assert.equal(key.style, 'deadkey', `Dead key on ${key.key} is marked`);
-		assert.equal(key.label, 'Touche morte ' + key.text.trim(), `Dead key on ${key.key} is named`);
-	}
-	// The circumflex dead key opens the circumflex level of the source.
-	await press('ê');
-	drawn = await read();
-	for (const name of ['a', 'w', 'e'])
-		assert.equal(
-			drawn.keys.find((key) => key.key === name).text,
-			cell(name).Circonflexe,
-			`The circumflex level shows ${cell(name).Circonflexe} on ${name}`
-		);
+async function siteLayoutModel(file) {
+	const { parseKeylayout } = await import('@ergopti/keyviz');
+	const text = fs.readFileSync(path.join(__dirname, '../../../static', file), 'utf8');
+	return parseKeylayout(text, { convention: 'iso' });
+}
+
+/** The text of one legend of a drawn key, or null when the key shows none. */
+function drawnLegend(board, id) {
+	return board
+		.locator(`.keyviz-key[data-key-id="${id}"]`)
+		.evaluate((node) => node.querySelector('.keyviz-legend')?.textContent ?? null);
 }
 
 /**
- * (other-layout-keyboard) The same drawing and emulation show another layout
- * generated from its own source by the default patch: « Bépo » in the layout
- * select beside the version select (maintainer, 2026-11-24; Ergopti first)
- * shows bépo's characters, disables the Ergopti version select, lists bépo's
- * dead levels in the level select, and its circumflex dead key opens the
- * level its source gives; « Ergopti » brings Ergopti back.
+ * (keylayout-keyboard) The drawing renders the layout's .keylayout through
+ * @ergopti/keyviz: a named group of keys, each a button named by its
+ * characters, the base layer showing the file's characters, every dead key of
+ * the Shift AltGr layer marked and named, and a dead key showing what it gives.
  */
-async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
-	const file = path.join(__dirname, '../../../static/layouts/visualisation/bepo.json');
-	const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-	const cell = (key) => data.keys.find((candidate) => candidate.key === key);
-	{
-		await visit(page, origin, basePath, '/ergopti');
-		const select = page.locator('#layout-selection');
-		assert.deepEqual(
-			await select.locator('option').evaluateAll((nodes) => nodes.map((node) => node.value)),
-			['ergopti', 'bepo'],
-			'The layout select offers Ergopti first, then bépo'
-		);
-		assert.equal(await select.inputValue(), 'ergopti', 'Ergopti is drawn by default');
-		await select.selectOption('bepo');
-		assert.ok(
-			await page.locator('#version-selection').isDisabled(),
-			'The Ergopti version select is off while bépo is drawn'
-		);
-		const board = page.locator('#keyboard_presentation');
-		const key = (name) => board.locator(`.keyboard-key[data-key='${name}']`);
-		const text = async (name) =>
-			key(name).evaluate((node) => (node.querySelector('div') ?? node).textContent);
-		await key('a').waitFor({ state: 'attached' });
+async function exerciseGeneratedKeyboard(page, origin, basePath) {
+	const { visibleText } = await import('@ergopti/keyviz');
+	const model = await siteLayoutModel('layouts/registry/ergopti/ergopti.keylayout');
+	await visit(page, origin, basePath, '/ergopti');
+	const board = page.locator('#keyboard_presentation');
+	await board.locator('.keyviz-key[data-key-id="KeyA"]').waitFor({ state: 'attached' });
+	const svg = board.locator('svg.keyviz');
+	assert.equal(await svg.getAttribute('role'), 'group', 'The keyboard drawing is a group');
+	assert.ok(await svg.getAttribute('aria-label'), 'The keyboard drawing is named');
+	const keys = await board.locator('.keyviz-key').evaluateAll((nodes) =>
+		nodes.map((node) => ({
+			role: node.getAttribute('role'),
+			label: node.getAttribute('aria-label')
+		}))
+	);
+	assert.ok(keys.length >= 60, 'The ISO drawing shows its keys');
+	assert.ok(
+		keys.every((key) => key.role === 'button' && key.label),
+		'Each key is a named button'
+	);
+	assert.ok(
+		await board.locator('table.keyviz-table').count(),
+		'The same data is offered as a table'
+	);
+	const layer = page.locator('#keyboard-layer-presentation');
+	await layer.selectOption('Primary');
+	const letters = ['KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyW', 'KeyE', 'Digit1', 'Comma'];
+	for (const id of letters) {
+		const cell = model.keys[id].base;
 		await page.waitForFunction(
-			(expected) =>
-				document.querySelector("#keyboard_presentation .keyboard-key[data-key='i'] div")
+			([key, expected]) =>
+				document.querySelector(`#keyboard_presentation [data-key-id="${key}"] .keyviz-legend`)
 					?.textContent === expected,
-			cell('i').Primary
-		);
-		for (const name of ['a', 'i', 'e', 'b'])
-			assert.equal(await text(name), cell(name).Primary, `bépo shows ${cell(name).Primary}`);
-		const options = await page
-			.locator('#keyboard-layer-presentation option')
-			.evaluateAll((nodes) => nodes.map((node) => node.value));
-		for (const level of Object.keys(data.dead_levels))
-			assert.ok(options.includes(level), `The level select offers bépo's ${level}`);
-		assert.ok(!options.includes('Layer'), 'bépo has no Ergopti+ level');
-		const circumflex = data.keys.find(
-			(candidate) =>
-				candidate['Primary-style'] === 'deadkey' && candidate.Primary === data.dead_levels.dead_005e
-		);
-		assert.ok(circumflex, 'bépo has its circumflex dead key on the base level');
-		await key(circumflex.key).dispatchEvent('click');
-		for (const name of ['a', 'e'])
-			assert.equal(
-				await text(name),
-				cell(name).dead_005e,
-				`the circumflex gives ${cell(name).dead_005e}`
-			);
-		await key('LShift').dispatchEvent('click');
-		assert.equal(
-			await text('a'),
-			cell('a').dead_005eShift,
-			'Shift on the dead level gives its capital'
-		);
-		await select.selectOption('ergopti');
-		assert.ok(
-			!(await page.locator('#version-selection').isDisabled()),
-			'The version select is back with Ergopti'
-		);
-		await page.waitForFunction(
-			(bepo) =>
-				document.querySelector("#keyboard_presentation keyboard-key[data-key='i'] div")
-					?.textContent !== bepo,
-			cell('i').Primary
+			[id, visibleText(cell.text)]
 		);
 	}
+	await layer.selectOption('ShiftAltGr');
+	await board.locator('.keyviz-dead').first().waitFor({ state: 'attached' });
+	const dead = Object.entries(model.keys).filter(
+		([, cells]) => cells.shift_option?.kind === 'dead'
+	);
+	assert.ok(dead.length >= 5, 'The Shift AltGr layer of the file has dead keys');
+	for (const [id] of dead)
+		assert.match(
+			await board.locator(`[data-key-id="${id}"]`).getAttribute('aria-label'),
+			/^touche morte /,
+			`Dead key on ${id} is named`
+		);
+	await layer.selectOption('Primary');
+	const circumflex = Object.entries(model.keys).find(
+		([, cells]) => cells.base?.kind === 'dead' && cells.base.terminator === '^'
+	);
+	assert.ok(circumflex, 'Ergopti has a circumflex dead key on its base layer');
+	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
+	const outputs = model.deadKeys[circumflex[1].base.state].keys;
+	for (const id of ['KeyA', 'KeyE'])
+		assert.equal(
+			await drawnLegend(board, id),
+			outputs[id].base.text,
+			`The circumflex shows ${outputs[id].base.text} on ${id}`
+		);
+	assert.equal(
+		await board.locator(`[data-key-id="${circumflex[0]}"]`).getAttribute('aria-pressed'),
+		'true',
+		'The open dead key says it is pressed'
+	);
+	await board.locator(`[data-key-id="${circumflex[0]}"]`).press('Escape');
+	await layer.selectOption('Visuel');
+}
+
+/**
+ * (other-layout-keyboard) The same drawing shows another layout from its own
+ * .keylayout: « Bépo » in the layout select beside the version select
+ * (maintainer, 2026-11-24; Ergopti first) shows bépo's characters, disables
+ * the Ergopti version select, lists bépo's dead keys in the layer select and
+ * its circumflex shows what it gives; « Ergopti » brings Ergopti back.
+ */
+async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
+	const { visibleText } = await import('@ergopti/keyviz');
+	const model = await siteLayoutModel('layouts/registry/bepo/bepo.keylayout');
+	await visit(page, origin, basePath, '/ergopti');
+	const select = page.locator('#layout-selection');
+	assert.deepEqual(
+		await select.locator('option').evaluateAll((nodes) => nodes.map((node) => node.value)),
+		['ergopti', 'bepo'],
+		'The layout select offers Ergopti first, then bépo'
+	);
+	assert.equal(await select.inputValue(), 'ergopti', 'Ergopti is drawn by default');
+	await select.selectOption('bepo');
+	assert.ok(
+		await page.locator('#version-selection').isDisabled(),
+		'The Ergopti version select is off while bépo is drawn'
+	);
+	const board = page.locator('#keyboard_presentation');
+	await page.locator('#keyboard-layer-presentation').selectOption('Primary');
+	for (const id of ['KeyQ', 'KeyW', 'KeyE', 'KeyA'])
+		await page.waitForFunction(
+			([key, expected]) =>
+				document.querySelector(`#keyboard_presentation [data-key-id="${key}"] .keyviz-legend`)
+					?.textContent === expected,
+			[id, visibleText(model.keys[id].base.text)]
+		);
+	const options = await page
+		.locator('#keyboard-layer-presentation option')
+		.evaluateAll((nodes) => nodes.map((node) => node.value));
+	const circumflex = Object.entries(model.keys).find(
+		([, cells]) => cells.base?.kind === 'dead' && cells.base.terminator === '^'
+	);
+	assert.ok(circumflex, 'bépo has its circumflex dead key on the base layer');
+	assert.ok(
+		options.includes('dead:' + circumflex[1].base.state),
+		"The layer select offers bépo's circumflex"
+	);
+	assert.ok(!options.includes('Layer'), 'bépo has no Ergopti+ layer');
+	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
+	const outputs = model.deadKeys[circumflex[1].base.state].keys;
+	for (const id of ['KeyA', 'KeyF'])
+		assert.equal(
+			await drawnLegend(board, id),
+			outputs[id].base.text,
+			`the circumflex gives ${outputs[id].base.text}`
+		);
+	await select.selectOption('ergopti');
+	assert.ok(
+		!(await page.locator('#version-selection').isDisabled()),
+		'The version select is back with Ergopti'
+	);
+	await page.locator('#keyboard-layer-presentation').selectOption('Visuel');
 }
 
 /**

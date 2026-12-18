@@ -13,8 +13,9 @@
  * FEATURES & RATIONALE:
  * 1. A reader is recognised by what it must do: name a keylayout element in a
  *    quoted tag comparison or pattern ("keyMapSet", '<keyMap ', ...).
- * 2. Two readers are admitted with a stated reason: the web composer's own reader
- *    (a web view cannot load Lua) and the layout index builder's element-presence
+ * 2. Three readers are admitted with a stated reason: the web composer's own
+ *    reader (a web view cannot load Lua), the self-contained keyboard viewer
+ *    package @ergopti/keyviz and the layout index builder's element-presence
  *    check. The list may only shrink: an entry whose file no longer reads a
  *    keylayout fails as stale.
  * 3. The canonical reader and its vectors must exist, and the Lua callers named
@@ -27,6 +28,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CANONICAL = 'static/ergopti_plus/_shared/layouts/engine/composer/keylayout.lua';
@@ -34,7 +36,8 @@ const ROOTS = [
 	'static/ergopti_plus/macos',
 	'static/ergopti_plus/linux',
 	'static/ergopti_plus/_shared',
-	'tools'
+	'tools',
+	repoPaths.rel('keyviz')
 ];
 const SKIPPED = /node_modules|\/tests?\/|_generated|\/fixtures\/|\/corpus\//;
 const ELEMENT = /(["'`])<?(?:keyMapSet|keyMapSelect|modifierMap|keyMap)[ >]?\1/;
@@ -44,6 +47,10 @@ const ADMITTED = new Map([
 	[
 		'static/ergopti_plus/_shared/ui/layout_composer/composer_model.js',
 		'the web composer runs in a web view and cannot load Lua; it replays the shared vectors in _shared/tests/corpus/keylayout'
+	],
+	[
+		`${repoPaths.rel('keyviz')}/src/keylayout.js`,
+		'@ergopti/keyviz is a self-contained package that may import nothing of the repository; it reads the same canonical form and test-keyviz-keylayout-parity replays the shared vectors and every shipped layout against the web composer'
 	],
 	[
 		'tools/build/build-layouts-index.cjs',
