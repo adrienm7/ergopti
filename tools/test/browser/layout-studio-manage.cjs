@@ -349,9 +349,17 @@ async function exerciseManageLayoutsStore(browser, origin) {
 	await page.click(`.la-own button[data-layout="${id}"][data-mine="rename"]`);
 	await page.fill('#la-rename-field', 'Refused');
 	await page.keyboard.press('Enter');
-	await page.waitForFunction(() =>
-		/studio_store_unreadable/.test(document.getElementById('la-mine-status').textContent)
-	);
+	// The refusal is said as a localized sentence; the store's code stays in
+	// the console, never in the user's language (no English reason leaks).
+	await page.waitForFunction(() => {
+		const status = document.getElementById('la-mine-status');
+		return (
+			!status.hidden &&
+			status.classList.contains('la-error') &&
+			status.textContent.trim() !== '' &&
+			!/studio_store_unreadable/.test(status.textContent)
+		);
+	});
 	await page.keyboard.press('Escape');
 	assert.ok(!(await ownNames(page)).includes('Refused'), 'a refused rename changes nothing');
 	assert.deepEqual(errors, []);
