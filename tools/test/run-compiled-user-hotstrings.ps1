@@ -91,7 +91,11 @@ try {
         ![StringComparer]::OrdinalIgnoreCase.Equals($startup.native_startup.executable, $Executable)) {
         throw 'The packaged interpreter lacks same-commit admitted startup evidence.'
     }
-    $expectedBundle = Join-Path $LocalAppData 'Ergopti/bundle'
+    # The current package keeps its runtime under the application folder the
+    # manifests name (folder rename), never under a former folder name.
+    $appFolder = & node (Join-Path $PSScriptRoot 'compiled-upgrade-contract.cjs') app-folder
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($appFolder)) { throw 'The current application folder name is unavailable.' }
+    $expectedBundle = Join-Path (Join-Path $LocalAppData $appFolder) 'bundle'
     if (![StringComparer]::OrdinalIgnoreCase.Equals([IO.Path]::GetFullPath($expectedBundle), $BundleRoot)) {
         throw 'The requested dependencies are not the admitted private runtime bundle.'
     }
