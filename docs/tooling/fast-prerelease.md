@@ -23,16 +23,24 @@ registered on 2026-12-15 by a throwaway `push` trigger on a deleted
 gh workflow run 454467955 --ref dev -f ref=dev -f os=windows -f notes="…"
 ```
 
-| Input                  | Default   | Meaning                                                                                                     |
-| ---------------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
-| `ref`                  | `dev`     | Branch, tag or full SHA to build. Resolved once to one commit, which must be on `origin/dev`.               |
-| `os`                   | `windows` | `windows`, `linux` or `windows+linux`.                                                                      |
-| `notes`                | empty     | One line (at most 500 characters) written under the notice at the top of the release notes.                 |
-| `offer_to_dev_updater` | `false`   | `true` numbers the build as the next dev prerelease, which the dev-channel updaters offer. Needs both OSes. |
+The three OSes, offered to the dev-channel updaters (macOS included):
+
+```bash
+gh workflow run prerelease-fast.yml --ref dev \
+    -f ref=dev -f os=all -f offer_to_dev_updater=true -f notes="…"
+```
+
+| Input                  | Default   | Meaning                                                                                                                                        |
+| ---------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ref`                  | `dev`     | Branch, tag or full SHA to build. Resolved once to one commit, which must be on `origin/dev`.                                                  |
+| `os`                   | `windows` | `windows`, `linux`, `windows+linux` or `all` (the three OSes; needs `offer_to_dev_updater=true`).                                              |
+| `notes`                | empty     | One line (at most 500 characters) written under the notice at the top of the release notes.                                                    |
+| `offer_to_dev_updater` | `false`   | `true` numbers the build as the next dev prerelease, which the dev-channel updaters offer. Needs Windows and Linux (`windows+linux` or `all`). |
 
 The plan refuses `main` (as `ref` or as the dispatch branch), a commit outside
-`origin/dev`, a commit older than the shared actions, a taken tag, macOS, and
-any malformed input, before a runner builds anything.
+`origin/dev`, a commit older than the shared actions, a taken tag, macOS
+without `offer_to_dev_updater=true` or on a commit other than the dispatched
+one, and any malformed input, before a runner builds anything.
 
 ## What it publishes
 
@@ -51,34 +59,62 @@ any malformed input, before a runner builds anything.
 - With `offer_to_dev_updater=true`, the next dev tag itself (`vX.Y.Z-dev.N+1`),
   numbered by the same `tools/ci/dev-release-series.sh` ci.yml sources. Both
   Windows and Linux are required so neither updater meets a dev release without
-  its asset; macOS dev users keep their Sparkle feed, which only a release with
-  macOS assets moves.
+  its asset (their feeds keep a channel's newest tag, whatever it holds). With
+  `os=all` the publication also writes the dev Sparkle appcast on the
+  `sparkle-appcasts` branch and the `ergoptiplus@dev` cask, so the macOS dev
+  updater offers it; without macOS both stay untouched.
 - The Windows exe is stamped with the tag's version. A Linux package admits
   only a version an update channel owns, so an unoffered fast build keeps the
   source version there, as every unpublished CI package does.
 
-## Why macOS has no fast path
+## macOS
 
-The macOS package consumes the source-qualified managed Ollama builds and the
-native qualification receipts that the macOS E2E stage produces
-(`ci-macos.yml`, `e2e-ollama-build`), and the release preflight verifies them.
-An untested macOS package cannot be built without that stage, so macOS
-prereleases come from `ci.yml` only.
+`os=all` adds two jobs. `macos-ollama` runs the clean managed Ollama source
+build of each architecture on the hosts `ci-macos.yml`'s `e2e-ollama-build`
+cells use, and hands each asset and its provenance to `macos`, which builds,
+signs (CI certificate), smoke-tests and packages `Ergoptia.app` and its
+former-name alias archives, signs the release archives with the Sparkle key
+and writes the dev appcast entry. The
+package has the composition of a `ci.yml` build; what is skipped is the
+E2E stage, which in `ci.yml` qualifies those managed Ollama assets before the
+build receives them and writes the native qualification receipts. The fast
+package therefore carries no `stable-macos-*.json` receipt, and the notes say
+the macOS application and its runtime are built but not qualified. A dev
+publication selects no qualification profile, so nothing requires a receipt.
+
+Two macOS values come from the plan:
+
+- The commit must be the dispatched one (`GITHUB_SHA`), because the appcast
+  dates the publication from the run's commit: dispatch on the branch head
+  you build (`--ref dev -f ref=dev`).
+- `CFBundleVersion`, which Sparkle compares with the installed copy, is
+  `B.R`: `B` the highest build of the published appcasts (`sparkle-appcasts`)
+  and `R` the fast run number. `ci.yml` stamps its own run number, far above
+  this workflow's, so a plain run number would never be offered; `B.R` orders
+  after the installed build and before `ci.yml`'s next one.
+
+macOS needs `offer_to_dev_updater=true`: the managed Ollama catalogue and the
+appcast resolve the release through the channel that owns its tag
+(`tools/build/release-channel.cjs`), and no channel owns a `.fast.M` tag. As
+the offer needs Windows and Linux too, macOS is reached through `os=all` only.
 
 ## One build, one publication
 
 The fast workflow holds no build or publication step of its own. It runs the
 composite actions the full CI runs:
 
-| Action                            | Full CI caller                     | Fast caller   |
-| --------------------------------- | ---------------------------------- | ------------- |
-| `.github/actions/build-windows`   | `ci-windows.yml` `package-windows` | `windows` job |
-| `.github/actions/build-linux`     | `ci-linux.yml` `package-linux`     | `linux` job   |
-| `.github/actions/publish-release` | `ci-release.yml` `release`         | `publish` job |
+| Action                                 | Full CI caller                     | Fast caller        |
+| -------------------------------------- | ---------------------------------- | ------------------ |
+| `.github/actions/build-windows`        | `ci-windows.yml` `package-windows` | `windows` job      |
+| `.github/actions/build-linux`          | `ci-linux.yml` `package-linux`     | `linux` job        |
+| `.github/actions/build-managed-ollama` | `ci-macos.yml` `e2e-ollama-build`  | `macos-ollama` job |
+| `.github/actions/build-macos`          | `ci-macos.yml` `package-macos`     | `macos` job        |
+| `.github/actions/publish-release`      | `ci-release.yml` `release`         | `publish` job      |
 
-The full CI's package jobs still admit their three test stages before calling
-the build action, and its release still passes the three OSes and no fast
-notice. `tools/test/test-prerelease-fast-workflow.cjs` pins all of this, runs
+The full CI's package jobs still admit their test stages before calling the
+build action (`package-macos` its E2E stage, the native qualification receipts
+and the qualified managed Ollama inputs), and its release still passes the
+three OSes and no fast notice. `tools/test/test-prerelease-fast-workflow.cjs` pins all of this, runs
 the plan against temporary repositories, and fails if either caller copies a
 shared step. `tools/test/ci-pipeline.cjs` inlines each action's steps in the
 job that runs it, so the existing workflow contract tests keep reading every

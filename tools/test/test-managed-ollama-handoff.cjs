@@ -593,9 +593,18 @@ assert.deepEqual(
 const producerSteps = producerJob.steps.filter((step) =>
 	/'managed-ollama-build'/.test(step.if ?? '')
 );
-assert.ok(producerSteps.length > 5, 'the build job runs the clean build');
+// The clean build is the shared build-managed-ollama action, which
+// prerelease-fast.yml runs too; its steps never restore a cache either.
+assert.ok(producerSteps.length >= 4, 'the build job runs the clean build');
+assert.equal(producerSteps[0].uses, './.github/actions/build-managed-ollama');
+const producerAction = YAML.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../.github/actions/build-managed-ollama/action.yml'),
+		'utf8'
+	)
+).runs.steps;
 assert.ok(
-	!producerSteps.some(
+	![...producerSteps, ...producerAction].some(
 		(step) => /actions\/cache/.test(step.uses ?? '') || /GOCACHE|GOMODCACHE/.test(step.run ?? '')
 	),
 	'the clean build never restores a cache'
@@ -632,7 +641,7 @@ assert.equal(
 	'managed-ollama-inputs-*-${{ github.sha }}-${{ github.run_id }}'
 );
 assert.ok(
-	names.indexOf('Build Ergoptia.app') > download,
+	names.indexOf('Build, sign and upload the macOS application') > download,
 	'the application is built from the qualified inputs only'
 );
 controls += 4;

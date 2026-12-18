@@ -301,163 +301,20 @@ jobs:
       # before. It seals its exact outputs; the receiving cell, which starts
       # only after this job, admits them only for this commit, run,
       # architecture and bridge sources (tools/ci/managed-ollama-handoff.cjs).
-      - uses: actions/setup-node@v4
-        env:
-          GOTOOLCHAIN: 'local'
-          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
-          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
-          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
-          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
-          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
+      # The build itself is the shared build-managed-ollama action, which
+      # prerelease-fast.yml runs too; this cell adds the admission above and
+      # the seal, handoff and evidence below.
+      - name: Build the clean native source asset
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' }}
-        with:
-          node-version-file: '.node-version'
-      - uses: actions/setup-python@v5
-        env:
-          GOTOOLCHAIN: 'local'
-          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
-          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
-          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
-          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
-          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
-        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' }}
-        with:
-          python-version: '3.13'
-      - name: Admit the canonical native toolchain and public inputs for the clean build
-        env:
-          GOTOOLCHAIN: 'local'
-          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
-          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
-          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
-          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
-          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
-        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' }}
-        id: ollama-build-toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          import platform
-          import re
-          import tempfile
-          from pathlib import Path
-          contract = json.loads(Path('static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').read_text())
-          official = json.loads(Path('static/ergopti_plus/_shared/ai/data/ollama_release.json').read_text())
-          architecture = {'arm64': 'arm64', 'x86_64': 'amd64'}[platform.machine()]
-          assert platform.system() == 'Darwin'
-          assert architecture == os.environ['ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE']
-          assert official['version'] == contract['version']
-          assert set(contract['assets']) == {'macos-arm64', 'macos-amd64'}
-          identity = official['assets'][contract['official_asset_key']]
-          version = contract['go_version']
-          assert re.fullmatch(r'go[0-9]+\.[0-9]+\.[0-9]+', version)
-          root = Path(tempfile.mkdtemp(prefix='managed-ollama-native-', dir=os.environ['RUNNER_TEMP']))
-          values = {
-              'ERGOPTI_OLLAMA_BUILD_ROOT': str(root),
-              'ERGOPTI_OLLAMA_SOURCE': str(root / 'source'),
-              'ERGOPTI_OLLAMA_SOURCE_COMMIT': contract['source_commit'],
-              'ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE': str(root / identity['filename']),
-              'ERGOPTI_OLLAMA_OFFICIAL_URL': 'https://github.com/ollama/ollama/releases/download/v' + official['version'] + '/' + identity['filename'],
-              'ERGOPTI_OLLAMA_ASSET': str(root / 'assets' / contract['assets']['macos-' + architecture]['filename']),
-              'ERGOPTI_OLLAMA_CATALOGUE': str(root / 'staged/_shared/ai/data/managed_ollama_release.json'),
-          }
-          with (root / 'public-inputs.json').open('x', encoding='utf-8') as stream:
-              json.dump({'contract': contract, 'official_identity': identity, 'architecture': architecture, 'tested_sha': os.environ['GITHUB_SHA'], 'inputs': values}, stream, sort_keys=True)
-              stream.write('\n')
-          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
-              stream.write('version=' + version[2:] + '\n')
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
-              for key, value in values.items():
-                  assert '\n' not in value and '\r' not in value
-                  stream.write(key + '=' + value + '\n')
-          PY
-      - name: Prepare genuine pinned Go toolchain
-        env:
-          GOTOOLCHAIN: 'local'
-          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
-          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
-          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
-          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
-          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
-        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled()) }}
-        uses: actions/setup-go@v5
-        with:
-          go-version: ${{ steps.ollama-build-toolchain.outputs.version }}
-          check-latest: false
-          cache: false
-      - name: Acquire and verify genuine pinned upstream inputs
-        env:
-          GOTOOLCHAIN: 'local'
-          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
-          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
-          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
-          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
-          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
-        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled()) }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test ! -e "$ERGOPTI_OLLAMA_SOURCE"
-          test ! -e "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE"
-          git init "$ERGOPTI_OLLAMA_SOURCE"
-          git -C "$ERGOPTI_OLLAMA_SOURCE" remote add origin https://github.com/ollama/ollama.git
-          git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
-          git -C "$ERGOPTI_OLLAMA_SOURCE" checkout --detach FETCH_HEAD
-          test "$(git -C "$ERGOPTI_OLLAMA_SOURCE" rev-parse HEAD)" = "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
-          test -z "$(git -C "$ERGOPTI_OLLAMA_SOURCE" status --porcelain --untracked-files=all)"
-          curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 --max-time 600 \
-            --output "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" "$ERGOPTI_OLLAMA_OFFICIAL_URL"
-          python3 - <<'PY'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-          contract = json.loads(Path('static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').read_text())
-          identity = json.loads(Path('static/ergopti_plus/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
-          archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
-          assert archive.stat().st_size == identity['bytes']
-          with archive.open('rb') as stream:
-              actual = hashlib.file_digest(stream, 'sha256').hexdigest()
-          assert actual == identity['sha256']
-          receipt = {'filename': archive.name, 'sha256': actual, 'bytes': archive.stat().st_size}
-          with (Path(os.environ['ERGOPTI_OLLAMA_BUILD_ROOT']) / 'official-input-receipt.json').open('x', encoding='utf-8') as stream:
-              json.dump(receipt, stream, sort_keys=True)
-              stream.write('\n')
-          PY
-      - name: Build and admit the actual native source asset
-        env:
-          GOTOOLCHAIN: 'local'
-          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
-          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
-          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
-          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
-          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
-        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled()) }}
         id: ollama-native-producer
-        shell: bash
-        run: |
-          set -euo pipefail
-          {
-            ollama_native_go="$(command -v go)"
-            python3 tools/build/build-macos-managed-ollama.py \
-              --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
-              --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
-              --go "$ollama_native_go" --output "$ERGOPTI_OLLAMA_BUILD_ROOT/assets"
-            python3 tools/test/macos_managed_ollama_catalogue_test.py --native \
-              --source "$ERGOPTI_OLLAMA_SOURCE" --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
-              --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \
-              --archive "$ERGOPTI_OLLAMA_ASSET" --go "$ollama_native_go"
-            python3 tools/build/stage-macos-managed-ollama-catalogue.py \
-              --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
-              --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
-              --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \
-              --archive "$ERGOPTI_OLLAMA_ASSET" --go "$ollama_native_go" \
-              --release "$ERGOPTI_RELEASE" --release-tag "$ERGOPTI_RELEASE_TAG" \
-              --release-version "$ERGOPTI_RELEASE_VERSION" --release-channel "$ERGOPTI_RELEASE_CHANNEL" \
-              --output "$ERGOPTI_OLLAMA_CATALOGUE"
-          } 2>&1 | tee "$RUNNER_TEMP/managed-ollama-producer-build.log"
+        uses: ./.github/actions/build-managed-ollama
+        with:
+          architecture: ${{ env.MACOS_STAGE_ARCHITECTURE }}
+          release: ${{ inputs.release && 'true' || 'false' }}
+          tag: ${{ inputs.tag }}
+          version: ${{ inputs.version }}
+          channel: ${{ inputs.channel }}
+          source_sha: ${{ github.sha }}
       - name: Seal the clean native source build for its receiving cell
         env:
           GOTOOLCHAIN: 'local'
@@ -2531,62 +2388,6 @@ jobs:
           path: ${{ runner.temp }}/native-qualification/stable-macos-shortcuts-discovery.json
           if-no-files-found: error
 
-      - name: Cache SwiftPM dependencies
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ runner.temp }}/swift-launcher-ci/artifacts
-            ${{ runner.temp }}/swift-launcher-ci/checkouts
-            ${{ runner.temp }}/swift-launcher-ci/repositories
-          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('static/ergopti_plus/macos/launcher/Package.swift') }}
-          restore-keys: |
-            swiftpm-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Report Swift toolchain
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        run: swift --version
-
-      # The Sparkle fetch failed once on a hosted runner despite an exact cache
-      # hit; only the resolve is retried (bounded), and the scratch path then
-      # carries the resolved state to every later Swift command.
-      - name: Resolve SwiftPM dependencies
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        shell: bash
-        run: bash tools/ci/swiftpm-resolve.sh static/ergopti_plus/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
-
-      - name: Build release launcher
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          swift build -c release --product ErgoptiPlus --package-path static/ergopti_plus/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$RUNNER_TEMP/macos-release-launcher-build.log"
-        timeout-minutes: 10
-
-      - name: Retain launcher build diagnostics
-        if: ${{ steps.stage-admission.outcome == 'success' && (always()) }}
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: macos-release-launcher-build-${{ github.run_id }}
-          if-no-files-found: warn
-          retention-days: 7
-          path: ${{ runner.temp }}/macos-release-launcher-build.log
-
-      # Only a release signs its archives (Sign declared archives below).
-      - name: Install Sparkle signing tool
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        shell: bash
-        env:
-          SPARKLE_VERSION: '2.9.5'
-        run: |
-          set -euo pipefail
-          curl -fsSLo /tmp/Sparkle.tar.xz \
-              "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz"
-          mkdir -p /tmp/sparkle-dist
-          tar -xJf /tmp/Sparkle.tar.xz -C /tmp/sparkle-dist
-          echo "SIGN_UPDATE=/tmp/sparkle-dist/bin/sign_update" >> "$GITHUB_ENV"
-
       # The only list of launch scenarios lives in macos_launch_gate.py; the
       # launch matrix below reads it from this output.
       - name: Resolve the launch-gate scenario profile
@@ -2596,22 +2397,6 @@ jobs:
           PROFILE: ${{ inputs.release && 'release' || 'ci' }}
         run: python3 tools/diagnostics/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"
 
-      # The public EdDSA key must be embedded: without SUPublicEDKey, Sparkle
-      # opens an updater error at launch, and the launcher then never observes
-      # its child's logger readiness or exit, so every launch verdict is void.
-      # Pull requests from forks receive no secrets. A package that is never
-      # published or offered as an update gets a throwaway key of the right
-      # shape, which keeps the launch gate meaningful for outside contributors
-      # instead of failing them for a secret they cannot have. A release build
-      # refuses that fallback first: a throwaway SUPublicEDKey matches no
-      # private key, so Sparkle would reject every later update of the
-      # installed copies.
-      #
-      # The code-signing certificate reaches this step on a release run only.
-      # With it every build keeps one code identity, so the TCC and Login Items
-      # grants survive an update; without it the build signs ad hoc and every
-      # update costs users each permission. A release still builds without it
-      # until the secrets exist, but says so with a warning on the run.
       # Build runs after E2E, so both "Managed Ollama" cells already succeeded
       # and uploaded the qualified native inputs it packages: this wait is
       # satisfied on its first poll. It stays as the explicit proof that both
@@ -2629,274 +2414,24 @@ jobs:
           pattern: managed-ollama-inputs-*-${{ github.sha }}-${{ github.run_id }}
           path: ${{ runner.temp }}/managed-ollama-package/inputs
           merge-multiple: true
-      - name: Resolve canonical native catalogue build inputs
+      # The build itself is the shared build-macos action, which
+      # prerelease-fast.yml runs too; this job adds the stage admission, the
+      # native qualification receipts and the qualified managed Ollama inputs
+      # above, and the launch plan below.
+      - name: Build, sign and upload the macOS application
         if: ${{ steps.stage-admission.outcome == 'success' }}
-        id: managed-catalogue-toolchain
-        env:
-          GOTOOLCHAIN: local
-          ERGOPTI_RELEASE: ${{ inputs.release && 'true' || 'false' }}
-          ERGOPTI_RELEASE_TAG: ${{ inputs.tag }}
-          ERGOPTI_RELEASE_VERSION: ${{ inputs.version }}
-          ERGOPTI_RELEASE_CHANNEL: ${{ inputs.channel }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PYINPUTS'
-          import json
-          import os
-          from pathlib import Path
-          contract = json.loads(Path('static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').read_text())
-          official = json.loads(Path('static/ergopti_plus/_shared/ai/data/ollama_release.json').read_text())
-          identity = official['assets'][contract['official_asset_key']]
-          root = Path(os.environ['RUNNER_TEMP']) / 'managed-ollama-package'
-          values = {
-              'ERGOPTI_MANAGED_OLLAMA_INPUTS': str(root / 'inputs'),
-              'ERGOPTI_OLLAMA_BUILD_ROOT': str(root),
-              'ERGOPTI_OLLAMA_SOURCE': str(root / 'source'),
-              'ERGOPTI_OLLAMA_SOURCE_COMMIT': contract['source_commit'],
-              'ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE': str(root / identity['filename']),
-              'ERGOPTI_OLLAMA_OFFICIAL_URL': 'https://github.com/ollama/ollama/releases/download/v' + official['version'] + '/' + identity['filename'],
-          }
-          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
-              stream.write('version=' + contract['go_version'][2:] + '\n')
-              for architecture in ('arm64', 'amd64'):
-                  stream.write(architecture + '_asset=' + contract['assets']['macos-' + architecture]['filename'] + '\n')
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
-              for key, value in values.items():
-                  assert '\n' not in value and '\r' not in value
-                  stream.write(key + '=' + value + '\n')
-          PYINPUTS
-      # The qualified runtime archives are release assets. They were built and
-      # qualified by the E2E "Managed Ollama" cells; Build only republishes the
-      # exact bytes it received, so every assets-* artifact has a Build owner.
-      - name: Upload the qualified managed native release asset (Apple silicon)
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/build-macos
         with:
-          overwrite: true
-          name: assets-managed-ollama-arm64
-          if-no-files-found: error
-          retention-days: 7
-          path: ${{ runner.temp }}/managed-ollama-package/inputs/${{ steps.managed-catalogue-toolchain.outputs.arm64_asset }}
-      - name: Upload the qualified managed native release asset (Intel)
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: assets-managed-ollama-amd64
-          if-no-files-found: error
-          retention-days: 7
-          path: ${{ runner.temp }}/managed-ollama-package/inputs/${{ steps.managed-catalogue-toolchain.outputs.amd64_asset }}
-      - uses: actions/setup-go@v5
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        with:
-          go-version: ${{ steps.managed-catalogue-toolchain.outputs.version }}
-          check-latest: false
-          cache: false
-      - name: Acquire and verify genuine pinned upstream inputs
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test ! -e "$ERGOPTI_OLLAMA_SOURCE"
-          test ! -e "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE"
-          git init "$ERGOPTI_OLLAMA_SOURCE"
-          git -C "$ERGOPTI_OLLAMA_SOURCE" remote add origin https://github.com/ollama/ollama.git
-          git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
-          git -C "$ERGOPTI_OLLAMA_SOURCE" checkout --detach FETCH_HEAD
-          test "$(git -C "$ERGOPTI_OLLAMA_SOURCE" rev-parse HEAD)" = "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
-          test -z "$(git -C "$ERGOPTI_OLLAMA_SOURCE" status --porcelain --untracked-files=all)"
-          curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 --max-time 600 \
-            --output "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" "$ERGOPTI_OLLAMA_OFFICIAL_URL"
-          python3 - <<'PY'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-          contract = json.loads(Path('static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').read_text())
-          identity = json.loads(Path('static/ergopti_plus/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
-          archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
-          assert archive.stat().st_size == identity['bytes']
-          with archive.open('rb') as stream:
-              actual = hashlib.file_digest(stream, 'sha256').hexdigest()
-          assert actual == identity['sha256']
-          receipt = {'filename': archive.name, 'sha256': actual, 'bytes': archive.stat().st_size}
-          with (Path(os.environ['ERGOPTI_OLLAMA_BUILD_ROOT']) / 'official-input-receipt.json').open('x', encoding='utf-8') as stream:
-              json.dump(receipt, stream, sort_keys=True)
-              stream.write('\n')
-          PY
-      - name: Build Ergoptia.app
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        shell: bash
-        env:
-          ERGOPTI_BUILD_COMMIT: ${{ github.sha }}
-          ERGOPTI_VERSION: ${{ inputs.version }}
-          ERGOPTI_RELEASE_TAG: ${{ inputs.tag }}
-          ERGOPTI_RELEASE_VERSION: ${{ inputs.version }}
-          ERGOPTI_BUILD: ${{ inputs.release && github.run_number || '' }}
-          ERGOPTI_CHANNEL: ${{ inputs.channel }}
-          ERGOPTI_RELEASE: ${{ inputs.release }}
-          # Packages are universal payload builds: never the local switches.
-          ERGOPTI_LAUNCHER_ARCHS: universal
-          ERGOPTI_DEV_SOURCE: '0'
-          SPARKLE_PUBLIC_KEY: ${{ secrets.SPARKLE_PUBLIC_KEY }}
-          MACOS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 }}
-          MACOS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
-          GH_OWNER: ${{ github.repository_owner }}
-          GH_REPO: ${{ github.event.repository.name }}
-        run: |
-          set -euo pipefail
-          if [ "$ERGOPTI_RELEASE" = true ] && [ -z "$MACOS_SIGNING_CERTIFICATE_BASE64" ]; then
-              echo "::warning title=Ad hoc signature::This release is signed ad hoc: no MACOS_SIGNING_CERTIFICATE_BASE64 secret. macOS will not carry the Accessibility, Screen Recording, Automation and Login Items grants over to it. Create the secrets with tools/build/create_macos_signing_identity.sh."
-          fi
-          if [ -z "$SPARKLE_PUBLIC_KEY" ]; then
-              if [ "$ERGOPTI_RELEASE" = true ]; then
-                  echo "::error::a release build needs the SPARKLE_PUBLIC_KEY secret; a throwaway key would orphan every installed copy from later updates."
-                  exit 1
-              fi
-              echo "::notice title=Sparkle key::No SPARKLE_PUBLIC_KEY secret (pull request from a fork). Using a throwaway key: this package only feeds the launch gate and is never published."
-              SPARKLE_PUBLIC_KEY="$(head -c 32 /dev/urandom | base64)"
-              export SPARKLE_PUBLIC_KEY
-          fi
-          export ERGOPTI_MANAGED_OLLAMA_GO="$(command -v go)"
-          bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/macos-application-build.log"
-
-      - name: Retain application build diagnostics
-        if: ${{ steps.stage-admission.outcome == 'success' && (always()) }}
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: macos-application-build-${{ github.run_id }}
-          if-no-files-found: warn
-          retention-days: 7
-          path: ${{ runner.temp }}/macos-application-build.log
-
-      - name: Record signed CI archive source
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        shell: bash
-        run: |
-          node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
-          node tools/build/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
-
-      # The one test Build keeps: a release archive that crashes on launch is
-      # never signed. The cold MLX bootstrap of the build host runs in the
-      # macOS 26 lot of Install and launch, from an application that lot builds.
-      - name: Smoke test built Ergoptia.app (crash-on-launch guard)
-        # Test the extracted release archive through the same Launch Services
-        # path as an installation. Early log creation is not startup readiness.
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        shell: bash
-        timeout-minutes: 3
-        run: |
-          test ! -e /Applications/Ergoptia.app
-          node tools/build/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
-              > "$RUNNER_TEMP/release-install.json"
-          python3 tools/diagnostics/macos-release-launch.py /Applications/Ergoptia.app "$RUNNER_TEMP/release-launch"
-
-      - name: Retain packaged application startup evidence
-        if: ${{ steps.stage-admission.outcome == 'success' && (always() && inputs.release) }}
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: macos-package-startup-${{ github.run_id }}
-          path: ${{ runner.temp }}/release-launch
-          if-no-files-found: warn
-
-      # A release fails here rather than skipping the signature: without it no
-      # appcast is written, and Release would otherwise have nothing to feed
-      # Sparkle. This is the only step that sees the private key.
-      - name: Sign declared archives with Sparkle EdDSA key
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        shell: bash
-        env:
-          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
-        run: |
-          set -euo pipefail
-          if [ -z "$SPARKLE_ED_PRIVATE_KEY" ]; then
-              echo "::error::a release build needs the SPARKLE_ED_PRIVATE_KEY secret: without a signature there is no appcast and no update for installed copies."
-              exit 1
-          fi
-          printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > /tmp/sparkle_priv.key
-          trap 'rm -f /tmp/sparkle_priv.key' EXIT
-          node tools/build/macos-release-publication.cjs sign \
-              build/macos "$SIGN_UPDATE" /tmp/sparkle_priv.key
-          # The same signed app under the former bundle and asset names
-          # (ErgoptiPlus.app.*), which an installed 1.1.x finds and Sparkle
-          # accepts across the identifier change (macos-release-aliases.cjs).
-          node tools/build/macos-release-aliases.cjs archive build/macos/Ergoptia.app build/macos/aliases
-          node tools/build/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
-          # The alias signatures publish beside the primary ones (one _*.sig upload path).
-          cp build/macos/aliases/_ErgoptiPlus.app.zip.sig build/macos/aliases/_ErgoptiPlus.app.tar.xz.sig build/macos/
-          echo "Declared Sparkle archive signatures and exact publication receipt written."
-
-      - name: Generate Sparkle appcast
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        shell: bash
-        env:
-          ERGOPTI_VERSION: ${{ inputs.version }}
-          ERGOPTI_BUILD: ${{ github.run_number }}
-          ERGOPTI_CHANNEL: ${{ inputs.channel }}
-          ARCHIVE_DIR: build/macos/aliases
-          GH_OWNER: ${{ github.repository_owner }}
-          GH_REPO: ${{ github.event.repository.name }}
-          OUTPUT_PATH: build/macos/appcast-${{ inputs.channel }}.xml
-        # The feed names the former-name alias while the alias window is open:
-        # Sparkle in 1.1.x only finds a bundle named like its host, and the
-        # renamed host finds the same bundle by its identifier.
-        run: node tools/build/macos-release-aliases.cjs appcast
-
-      - name: Package latest keylayout bundle
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        shell: bash
-        # Released as Ergopti_macOS.zip — keyboard layout only, no app.
-        run: |
-          set -euo pipefail
-          latest=$(ls -d static/ergopti/macos/bundles/*.bundle | sort -V | tail -1)
-          bundle_name=$(basename "$latest")
-          (cd static/ergopti/macos/bundles && zip -r "../../../../build/macos/Ergopti_macOS.zip" "$bundle_name")
-          echo "Packaged keylayout: $bundle_name → Ergopti_macOS.zip"
-
-      - name: Upload the catalogue sealed into the signed application
-        if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: assets-managed-ollama-catalogue
-          if-no-files-found: error
-          retention-days: 7
-          path: build/macos/Ergoptia.app/Contents/Resources/static/ergopti_plus/_shared/ai/data/managed_ollama_release.json
-
-      - name: Upload the independent CI archive source
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: ci-macos-archive-source
-          retention-days: ${{ inputs.release && 7 || 1 }}
-          if-no-files-found: error
-          path: build/macos/Ergoptia.app.ci-receipt.json
-
-      # CI installs the first declared available format from the independently
-      # signed source receipt. Public consumers validate their own archive/signature publication
-      # receipt. Keep release artifacts for seven days so
-      # a next-day retry can find the archive this job gated.
-      - name: Upload the package
-        if: ${{ steps.stage-admission.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          overwrite: true
-          name: assets-macos
-          retention-days: ${{ inputs.release && 7 || 1 }}
-          if-no-files-found: error
-          path: |
-            build/macos/Ergoptia.app.zip
-            build/macos/Ergoptia.app.tar.xz
-            build/macos/aliases/ErgoptiPlus.app.zip
-            build/macos/aliases/ErgoptiPlus.app.tar.xz
-            build/macos/Ergopti_macOS.zip
-            build/macos/_*.sig
-            build/macos/macos-publication.json
-            build/macos/appcast-*.xml
+          release: ${{ inputs.release }}
+          version: ${{ inputs.version }}
+          tag: ${{ inputs.tag }}
+          channel: ${{ inputs.channel }}
+          source_sha: ${{ github.sha }}
+          build_number: ${{ github.run_number }}
+          sparkle_public_key: ${{ secrets.SPARKLE_PUBLIC_KEY }}
+          sparkle_ed_private_key: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          macos_signing_certificate_base64: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 }}
+          macos_signing_certificate_password: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
 
       # ─────────────────────────────────────────────────
       # 4) Packaged application launch over real user states

@@ -133,27 +133,39 @@ for (const [label, value] of [
 // A release must fail rather than skip its signature: a skipped signature
 // writes no appcast, and the tag and the immutable release used to be created
 // before the feed step noticed.
+// Both steps run inside the shared build-macos action, which
+// prerelease-fast.yml runs too: its call carries the predecessor admission
+// and every step of it compares the string input release with 'true'.
+const releaseGate = "${{ inputs.release == 'true' }}";
+const buildCall = pipeline.step(macosJob, 'Build, sign and upload the macOS application');
+if (pipeline.stepField(buildCall, 'if') !== MacStage.condition('package-macos')) {
+	errors.push('the macOS build action must run only after predecessor admission');
+}
+if (
+	pipeline.stepField(
+		buildCall.replace("steps.stage-admission.outcome == 'success'", 'true'),
+		'if'
+	) === MacStage.condition('package-macos')
+) {
+	errors.push('a withdrawn build admission must fail');
+}
 for (const name of ['Sign declared archives with Sparkle EdDSA key', 'Generate Sparkle appcast']) {
-	if (
-		pipeline.stepField(pipeline.step(macosJob, name), 'if') !==
-		MacStage.condition('package-macos', 'inputs.release')
-	) {
+	const step = pipeline.step(macosJob, name);
+	if (pipeline.stepField(step, 'if') !== releaseGate) {
 		errors.push(
 			`"${name}" must run after predecessor admission on every release, never on the key's presence`
 		);
 	}
-}
-for (const name of ['Sign declared archives with Sparkle EdDSA key', 'Generate Sparkle appcast']) {
-	const step = pipeline.step(macosJob, name);
-	const expected = MacStage.condition('package-macos', 'inputs.release');
 	for (const [from, to] of [
-		["steps.stage-admission.outcome == 'success'", 'true'],
-		['(inputs.release)', '(true)'],
-		['(inputs.release)', "(inputs.release && secrets.SPARKLE_ED_PRIVATE_KEY != '')"]
+		["inputs.release == 'true'", 'true'],
+		["inputs.release == 'true'", "inputs.release == 'true' && inputs.sparkle_ed_private_key != ''"]
 	]) {
-		if (!step.includes(from) || pipeline.stepField(step.replace(from, to), 'if') === expected)
-			errors.push(name + ': a withdrawn admission, release gate or missing-key refusal must fail');
+		if (!step.includes(from) || pipeline.stepField(step.replace(from, to), 'if') === releaseGate)
+			errors.push(name + ': a withdrawn release gate or missing-key refusal must fail');
 	}
+}
+if (/sparkle_ed_private_key\s*!=\s*''/.test(workflow)) {
+	errors.push('no macOS release step may be skipped because the Sparkle private key is empty');
 }
 if (/SPARKLE_ED_PRIVATE_KEY\s*!=\s*''/.test(workflow)) {
 	errors.push('no macOS release step may be skipped because SPARKLE_ED_PRIVATE_KEY is empty');

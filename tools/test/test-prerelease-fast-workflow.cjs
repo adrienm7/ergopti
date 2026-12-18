@@ -14,17 +14,21 @@
  * would leave the other publishing differently. A bypass of the test stages is
  * also a hazard to the full CI if it can reach ci.yml's lanes. So:
  * 1. The shared units: ci-windows.yml's package-windows, ci-linux.yml's
- *    package-linux and ci-release.yml's release run the same composite actions
- *    the fast workflow runs, and no workflow file holds a step of an action.
+ *    package-linux, ci-macos.yml's e2e-ollama-build and package-macos and
+ *    ci-release.yml's release run the same composite actions the fast
+ *    workflow runs, and no workflow file holds a step of an action.
  * 2. No bypass in the full CI: the package jobs still admit their test stages
- *    before the build action, the release job still publishes the three OSes
+ *    before the build action (package-macos its E2E stage and its native
+ *    qualification receipts), the release job still publishes the three OSes
  *    with no fast notice, and no pipeline file names the fast workflow.
  * 3. The fast workflow: dispatch only, its own concurrency group, read-only
  *    token but for publish, the exact inputs, a publish that waits for every
  *    selected build.
  * 4. Its plan (fast-prerelease-plan.sh of the CI tools), run for real against
  *    temporary repositories: the tag numbering beside ci.yml's dev counter
- *    (dev-release-series.sh beside it) without collision, and every refused
+ *    (dev-release-series.sh beside it) without collision, the macOS build
+ *    number Sparkle must order after the published one (2026-12-18: a fast
+ *    run number below ci.yml's would never be offered), and every refused
  *    input, main included.
  * ==============================================================================
  */
@@ -53,6 +57,8 @@ const FAST_REL = WORKFLOW('prerelease-fast.yml');
 const ACTIONS = {
 	windows: ACTION('build-windows'),
 	linux: ACTION('build-linux'),
+	ollama: ACTION('build-managed-ollama'),
+	macos: ACTION('build-macos'),
 	publish: ACTION('publish-release')
 };
 const PLAN_SCRIPT = repoPaths.rel('tools.ci', 'fast-prerelease-plan.sh');
@@ -88,6 +94,8 @@ check('both workflows run the same build and publication actions', () => {
 	for (const [job, action] of [
 		['package-windows', ACTIONS.windows],
 		['package-linux', ACTIONS.linux],
+		['e2e-ollama-build', ACTIONS.ollama],
+		['package-macos', ACTIONS.macos],
 		['release', ACTIONS.publish]
 	]) {
 		const calls = pipeline
@@ -97,6 +105,8 @@ check('both workflows run the same build and publication actions', () => {
 	}
 	assert.equal(stepsUsing('windows', ACTIONS.windows).length, 1);
 	assert.equal(stepsUsing('linux', ACTIONS.linux).length, 1);
+	assert.equal(stepsUsing('macos-ollama', ACTIONS.ollama).length, 1);
+	assert.equal(stepsUsing('macos', ACTIONS.macos).length, 1);
 	assert.equal(stepsUsing('publish', ACTIONS.publish).length, 1);
 	assert.deepEqual(
 		pipeline
@@ -117,6 +127,8 @@ check('neither caller keeps a copy of a shared step', () => {
 	const callers = [
 		[WORKFLOW('ci-windows.yml'), 'package-windows'],
 		[WORKFLOW('ci-linux.yml'), 'package-linux'],
+		[WORKFLOW('ci-macos.yml'), 'e2e-ollama-build'],
+		[WORKFLOW('ci-macos.yml'), 'package-macos'],
 		[WORKFLOW('ci-release.yml'), 'release']
 	].map(([rel, id]) => ({
 		where: `${rel} ${id}`,
@@ -138,7 +150,7 @@ check('neither caller keeps a copy of a shared step', () => {
 			}
 		}
 	}
-	assert.ok(names > 60, `only ${names} shared step names were read`);
+	assert.ok(names > 90, `only ${names} shared step names were read`);
 	// The guard can fail: a pasted step is found.
 	const sample = (YAML.parse(raw(`${ACTIONS.windows.slice(2)}/action.yml`)).runs.steps.at(-1) || {})
 		.name;
@@ -172,6 +184,43 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		);
 		assert.match(steps[build].body, /^ {10}release: \$\{\{ inputs\.release \}\}$/m);
 	}
+	// package-macos builds only once its E2E stage was admitted and the native
+	// qualification receipts and the qualified managed Ollama inputs arrived.
+	const macos = pipeline.steps(pipeline.job('package-macos'));
+	const at = (predicate, what) => {
+		const index = macos.findIndex(predicate);
+		assert.ok(index >= 0, `package-macos has no ${what}`);
+		return index;
+	};
+	const admitted = at(
+		(step) =>
+			(pipeline.runOf(step.body) ?? []).some((line) =>
+				line.startsWith(`node ${repoPaths.rel('tools.ci', 'macos-stage-roles.cjs')} admit build `)
+			),
+		'E2E stage admission'
+	);
+	const receipts = at(
+		(step) => step.name === 'Admit the received native qualification receipts',
+		'receipt admission'
+	);
+	const qualified = at(
+		(step) =>
+			(pipeline.runOf(step.body) ?? []).includes(
+				`node ${repoPaths.rel('tools.ci', 'managed-ollama-handoff.cjs')} await-qualified`
+			),
+		'qualified input wait'
+	);
+	const built = at(
+		(step) => pipeline.stepField(step.body, 'uses') === ACTIONS.macos,
+		'build action call'
+	);
+	assert.ok(admitted < receipts && receipts < qualified && qualified < built);
+	assert.equal(
+		pipeline.stepField(macos[built].body, 'if'),
+		"${{ steps.stage-admission.outcome == 'success' }}"
+	);
+	assert.match(macos[built].body, /^ {10}release: \$\{\{ inputs\.release \}\}$/m);
+	assert.match(macos[built].body, /^ {10}build_number: \$\{\{ github\.run_number \}\}$/m);
 	const release = pipeline.job('release');
 	assert.equal(
 		pipeline.field(release, 'if'),
@@ -208,7 +257,7 @@ check('dispatch only, its own concurrency group, write only to publish', () => {
 	assert.deepEqual(Object.keys(inputs), ['ref', 'os', 'notes', 'offer_to_dev_updater']);
 	assert.equal(inputs.ref.default, 'dev');
 	assert.equal(inputs.os.type, 'choice');
-	assert.deepEqual(inputs.os.options, ['windows', 'linux', 'windows+linux']);
+	assert.deepEqual(inputs.os.options, ['windows', 'linux', 'windows+linux', 'all']);
 	assert.equal(inputs.os.default, 'windows');
 	assert.equal(inputs.offer_to_dev_updater.type, 'boolean');
 	assert.equal(inputs.offer_to_dev_updater.default, false);
@@ -225,7 +274,7 @@ check('dispatch only, its own concurrency group, write only to publish', () => {
 	assert.equal(publish.prerelease, '${{ needs.plan.outputs.prerelease }}');
 	assert.equal(publish.platforms, '${{ needs.plan.outputs.platforms }}');
 	assert.equal(publish.source_sha, '${{ needs.plan.outputs.sha }}');
-	for (const job of ['windows', 'linux', 'publish']) {
+	for (const job of ['windows', 'linux', 'macos-ollama', 'macos', 'publish']) {
 		const checkout = fast.jobs[job].steps.find((step) => step.uses === 'actions/checkout@v4');
 		assert.equal(
 			checkout.with.ref,
@@ -234,11 +283,35 @@ check('dispatch only, its own concurrency group, write only to publish', () => {
 		);
 	}
 	assert.equal(stepsUsing('windows', ACTIONS.windows)[0].with.release, 'true');
+	// The macOS lane builds both managed Ollama architectures on ci-macos.yml's
+	// hosts, then the application from exactly those inputs, as a release.
+	const { HOSTS } = require('../ci/macos-stage-roles.cjs');
+	assert.deepEqual(
+		fast.jobs['macos-ollama'].strategy.matrix.include,
+		['arm64', 'amd64'].map((architecture) => ({ architecture, runner: HOSTS[architecture].runner }))
+	);
+	assert.equal(fast.jobs.macos['runs-on'], HOSTS.host.runner);
+	assert.deepEqual(fast.jobs.macos.needs, ['plan', 'macos-ollama']);
+	const ollama = stepsUsing('macos-ollama', ACTIONS.ollama)[0].with;
+	assert.equal(ollama.release, 'true');
+	assert.equal(ollama.source_sha, '${{ needs.plan.outputs.sha }}');
+	assert.equal(ollama.tag, '${{ needs.plan.outputs.tag }}');
+	const app = stepsUsing('macos', ACTIONS.macos)[0].with;
+	assert.equal(app.release, 'true');
+	assert.equal(app.source_sha, '${{ needs.plan.outputs.sha }}');
+	assert.equal(app.build_number, '${{ needs.plan.outputs.macos_build }}');
+	const received = fast.jobs.macos.steps.find(
+		(step) => step.uses === 'actions/download-artifact@v4'
+	);
+	assert.equal(received.with.path, '${{ runner.temp }}/managed-ollama-package/inputs');
+	assert.equal(received.with['merge-multiple'], true);
+	for (const job of ['macos-ollama', 'macos'])
+		assert.equal(fast.jobs[job].if, "needs.plan.outputs.lane_macos == 'true'");
 });
 
 check('publish waits for every selected build and skips none', () => {
 	const condition = fast.jobs.publish.if.replace(/\s+/g, ' ');
-	for (const lane of ['windows', 'linux']) {
+	for (const lane of ['windows', 'linux', 'macos']) {
 		assert.ok(
 			condition.includes(
 				`(needs.plan.outputs.lane_${lane} == 'true' && needs.${lane}.result == 'success' || needs.plan.outputs.lane_${lane} == 'false' && needs.${lane}.result == 'skipped')`
@@ -298,6 +371,41 @@ function commit(work, message, withActions = true) {
 	return git(work, 'rev-parse', 'HEAD');
 }
 
+/** One published Sparkle feed naming one build. */
+function appcast(build) {
+	return `<?xml version="1.0" encoding="utf-8"?>\n<rss><channel><item>\n      <sparkle:version>${build}</sparkle:version>\n</item></channel></rss>\n`;
+}
+
+/**
+ * Publishes the sparkle-appcasts branch of origin with the given dev and main
+ * builds, as publish-release leaves it, and fetches it into the clone.
+ */
+function feeds(work, dev, main) {
+	const branch = path.join(scratch, `${path.basename(work)}-feeds`);
+	fs.rmSync(branch, { recursive: true, force: true });
+	git(scratch, 'init', '--quiet', '--initial-branch=sparkle-appcasts', branch);
+	fs.writeFileSync(path.join(branch, 'appcast-dev.xml'), appcast(dev));
+	fs.writeFileSync(path.join(branch, 'appcast-main.xml'), appcast(main));
+	git(branch, 'add', '-A');
+	git(branch, 'commit', '--quiet', '-m', 'chore: feeds');
+	git(
+		branch,
+		'push',
+		'--quiet',
+		'--force',
+		git(work, 'remote', 'get-url', 'origin'),
+		'sparkle-appcasts'
+	);
+	git(
+		work,
+		'fetch',
+		'--quiet',
+		'--force',
+		'origin',
+		'+sparkle-appcasts:refs/remotes/origin/sparkle-appcasts'
+	);
+}
+
 /**
  * Builds an origin with a dev branch and the given tags on its head, and a
  * full clone holding the plan's own tools.
@@ -350,6 +458,8 @@ function plan(work, inputs) {
 				FAST_NOTES: '',
 				FAST_OFFER: 'false',
 				GITHUB_REF: 'refs/heads/dev',
+				GITHUB_SHA: git(work, 'rev-parse', 'refs/remotes/origin/dev'),
+				GITHUB_RUN_NUMBER: '7',
 				...inputs
 			}
 		}
@@ -399,6 +509,8 @@ try {
 			platforms: 'windows',
 			lane_windows: 'true',
 			lane_linux: 'false',
+			lane_macos: 'false',
+			macos_build: '',
 			offer: 'false',
 			linux_version: ''
 		});
@@ -415,14 +527,54 @@ try {
 	});
 
 	check('an offered fast prerelease is the next dev prerelease and needs both OSes', () => {
-		refused(work, { FAST_OFFER: 'true' }, /needs os=windows\+linux/);
+		refused(work, { FAST_OFFER: 'true' }, /needs os=windows\+linux or all/);
+		refused(work, { FAST_OFFER: 'true', FAST_OS: 'linux' }, /needs os=windows\+linux or all/);
 		const offered = plan(work, { FAST_OFFER: 'true', FAST_OS: 'windows+linux' });
 		assert.equal(offered.status, 0, offered.stderr);
 		assert.equal(offered.outputs.tag, nextDevTag(work));
 		assert.equal(offered.outputs.tag, 'v1.1.6-dev.3');
 		assert.equal(offered.outputs.linux_version, '1.1.6-dev.3');
 		assert.equal(offered.outputs.platforms, 'windows,linux');
+		assert.equal(offered.outputs.lane_macos, 'false');
+		assert.equal(offered.outputs.macos_build, '');
 	});
+
+	check(
+		'macOS is built only offered, from the dispatched commit, after the published build',
+		() => {
+			refused(work, { FAST_OS: 'all' }, /os=all needs offer_to_dev_updater=true/);
+			refused(
+				work,
+				{ FAST_OS: 'macos', FAST_OFFER: 'true' },
+				/is not windows, linux, windows\+linux or all/
+			);
+			const all = { FAST_OS: 'all', FAST_OFFER: 'true' };
+			refused(work, all, /no sparkle-appcasts branch/);
+			// ci.yml's build 5047 is on main and dev: B.R orders after it, before 5048.
+			feeds(work, '5047', '5047');
+			const offered = plan(work, all);
+			assert.equal(offered.status, 0, offered.stderr);
+			assert.equal(offered.outputs.tag, 'v1.1.6-dev.3');
+			assert.equal(offered.outputs.platforms, 'windows,macos,linux');
+			assert.equal(offered.outputs.lane_windows, 'true');
+			assert.equal(offered.outputs.lane_linux, 'true');
+			assert.equal(offered.outputs.lane_macos, 'true');
+			assert.equal(offered.outputs.macos_build, '5047.7');
+			// The highest feed wins, and an earlier fast build's B.R keeps its B.
+			feeds(work, '5047.3', '5101');
+			assert.equal(plan(work, { ...all, GITHUB_RUN_NUMBER: '12' }).outputs.macos_build, '5101.12');
+			feeds(work, '5047.3', '5010');
+			assert.equal(plan(work, { ...all, GITHUB_RUN_NUMBER: '12' }).outputs.macos_build, '5047.12');
+			refused(work, { ...all, GITHUB_RUN_NUMBER: '' }, /is not a run number/);
+			feeds(work, 'none', '5010');
+			refused(work, all, /appcast-dev\.xml on sparkle-appcasts names no single build number/);
+			feeds(work, '5047', '5047');
+			const older = git(work, 'rev-parse', 'HEAD~1');
+			refused(work, { ...all, FAST_REF: older }, /not the dispatched commit/);
+			// Windows and Linux alone never read the feeds or the dispatched commit.
+			assert.equal(plan(work, { FAST_REF: older, GITHUB_SHA: '' }).status, 0);
+		}
+	);
 
 	check('a full SHA on dev is built as given; one off dev is refused', () => {
 		const older = git(work, 'rev-parse', 'HEAD~1');
@@ -436,13 +588,13 @@ try {
 		git(work, 'checkout', '--quiet', 'dev');
 	});
 
-	check('main, macOS and malformed inputs are refused', () => {
+	check('main, a lone macOS and malformed inputs are refused', () => {
 		for (const ref of ['main', 'refs/heads/main', 'origin/main'])
 			refused(work, { FAST_REF: ref }, /names main/);
 		refused(work, { GITHUB_REF: 'refs/heads/main' }, /dispatched from main/);
-		refused(work, { FAST_OS: 'macos' }, /macOS has no fast prerelease/);
-		refused(work, { FAST_OS: 'all' }, /macOS has no fast prerelease/);
-		refused(work, { FAST_OS: '' }, /is not windows, linux or windows\+linux/);
+		refused(work, { FAST_OS: 'macos' }, /is not windows, linux, windows\+linux or all/);
+		refused(work, { FAST_OS: 'windows+macos' }, /is not windows, linux, windows\+linux or all/);
+		refused(work, { FAST_OS: '' }, /is not windows, linux, windows\+linux or all/);
 		refused(work, { FAST_OFFER: 'yes' }, /is not true or false/);
 		refused(work, { FAST_REF: '' }, /ref is empty/);
 		refused(work, { FAST_REF: '-f' }, /is not a branch, tag or commit name/);

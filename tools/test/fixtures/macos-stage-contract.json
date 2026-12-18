@@ -1,5 +1,5 @@
 {
-	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build.",
+	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build. On 2026-12-18 the clean managed Ollama build of e2e-ollama-build and the application build of package-macos moved, step for step, into the shared build-managed-ollama and build-macos actions that prerelease-fast.yml also runs; each job keeps its admission and its role guard on the action call, and the inlined action steps carry only their intrinsic release predicates.",
 	"jobs": [
 		{
 			"id": "test-hs",
@@ -153,33 +153,32 @@
 					"id": "stage-admission"
 				},
 				{
-					"uses": "actions/setup-node@v4",
+					"name": "Build the clean native source asset",
+					"id": "ollama-native-producer",
+					"uses": "./.github/actions/build-managed-ollama",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' }}"
 				},
 				{
-					"uses": "actions/setup-python@v5",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' }}"
+					"uses": "actions/setup-node@v4"
+				},
+				{
+					"uses": "actions/setup-python@v5"
 				},
 				{
 					"name": "Admit the canonical native toolchain and public inputs for the clean build",
 					"id": "ollama-build-toolchain",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Prepare genuine pinned Go toolchain",
-					"uses": "actions/setup-go@v5",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled()) }}"
+					"uses": "actions/setup-go@v5"
 				},
 				{
 					"name": "Acquire and verify genuine pinned upstream inputs",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled()) }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Build and admit the actual native source asset",
-					"id": "ollama-native-producer",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled()) }}",
 					"shell": "bash"
 				},
 				{
@@ -810,36 +809,6 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
 				},
 				{
-					"name": "Cache SwiftPM dependencies",
-					"uses": "actions/cache@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
-				},
-				{
-					"name": "Report Swift toolchain",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
-				},
-				{
-					"name": "Resolve SwiftPM dependencies",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
-					"shell": "bash"
-				},
-				{
-					"name": "Build release launcher",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
-					"timeout-minutes": 10,
-					"shell": "bash"
-				},
-				{
-					"name": "Retain launcher build diagnostics",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (always()) }}"
-				},
-				{
-					"name": "Install Sparkle signing tool",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
-					"shell": "bash"
-				},
-				{
 					"name": "Resolve the launch-gate scenario profile",
 					"id": "profile",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
@@ -855,85 +824,108 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
 				},
 				{
+					"name": "Build, sign and upload the macOS application",
+					"uses": "./.github/actions/build-macos",
+					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+				},
+				{
+					"name": "Cache SwiftPM dependencies",
+					"uses": "actions/cache@v4"
+				},
+				{
+					"name": "Report Swift toolchain",
+					"shell": "bash"
+				},
+				{
+					"name": "Resolve SwiftPM dependencies",
+					"shell": "bash"
+				},
+				{
+					"name": "Build release launcher",
+					"shell": "bash"
+				},
+				{
+					"name": "Retain launcher build diagnostics",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ always() }}"
+				},
+				{
+					"name": "Install Sparkle signing tool",
+					"if": "${{ inputs.release == 'true' }}",
+					"shell": "bash"
+				},
+				{
 					"name": "Resolve canonical native catalogue build inputs",
 					"id": "managed-catalogue-toolchain",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Upload the qualified managed native release asset (Apple silicon)",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
+					"if": "${{ inputs.release == 'true' }}"
 				},
 				{
 					"name": "Upload the qualified managed native release asset (Intel)",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
+					"if": "${{ inputs.release == 'true' }}"
 				},
 				{
-					"uses": "actions/setup-go@v5",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"uses": "actions/setup-go@v5"
 				},
 				{
 					"name": "Acquire and verify genuine pinned upstream inputs",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Build Ergoptia.app",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Retain application build diagnostics",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (always()) }}"
+					"if": "${{ always() }}"
 				},
 				{
 					"name": "Record signed CI archive source",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Smoke test built Ergoptia.app (crash-on-launch guard)",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
-					"timeout-minutes": 3,
+					"if": "${{ inputs.release == 'true' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Retain packaged application startup evidence",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (always() && inputs.release) }}"
+					"if": "${{ always() && inputs.release == 'true' }}"
 				},
 				{
 					"name": "Sign declared archives with Sparkle EdDSA key",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
+					"if": "${{ inputs.release == 'true' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Generate Sparkle appcast",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
+					"if": "${{ inputs.release == 'true' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Package latest keylayout bundle",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}",
+					"if": "${{ inputs.release == 'true' }}",
 					"shell": "bash"
 				},
 				{
 					"name": "Upload the catalogue sealed into the signed application",
 					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
+					"if": "${{ inputs.release == 'true' }}"
 				},
 				{
 					"name": "Upload the independent CI archive source",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"uses": "actions/upload-artifact@v4"
 				},
 				{
 					"name": "Upload the package",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+					"uses": "actions/upload-artifact@v4"
 				},
 				{
 					"name": "Resolve exact test-build stage roles",

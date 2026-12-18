@@ -234,7 +234,14 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		workflow.jobs[id].steps.filter((step) =>
 			(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'managed-ollama-build'")
 		);
-	assert.ok(built('e2e-ollama-build').length > 5, 'The build job runs the build role');
+	// The build itself is the shared build-managed-ollama action: one guarded
+	// call, then the seal, the handoff and the evidence.
+	assert.ok(built('e2e-ollama-build').length >= 4, 'The build job runs the build role');
+	assert.equal(
+		built('e2e-ollama-build')[0].uses,
+		'./.github/actions/build-managed-ollama',
+		'The build role runs the shared build action'
+	);
 	assert.deepEqual(built('e2e-hs'), [], 'The receiving job keeps no build step');
 	assert.equal(
 		workflow.jobs['e2e-ollama-build'].strategy.matrix,

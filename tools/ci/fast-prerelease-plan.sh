@@ -10,10 +10,12 @@
 # Inputs, from the environment:
 #   FAST_REF    branch, tag or full commit SHA to build; resolved once, so
 #               every job builds and tags one commit even when dev moves
-#   FAST_OS     windows, linux or windows+linux
+#   FAST_OS     windows, linux, windows+linux or all (the three OSes)
 #   FAST_NOTES  one line added to the release notes, at most 500 characters
 #   FAST_OFFER  'true' or 'false': whether the dev-channel updaters offer it
 #   GITHUB_REF  the ref the workflow was dispatched from
+#   GITHUB_SHA  the commit the workflow was dispatched on (macOS only)
+#   GITHUB_RUN_NUMBER  this workflow's run number (macOS only)
 #
 # Numbering (dev-release-series.sh, beside this script, owns the dev counter):
 #   - FAST_OFFER=false gives vX.Y.Z-dev.N.fast.M, N the newest dev counter of
@@ -23,14 +25,23 @@
 #     does not move, and ci.yml never reads it as published: its next dev
 #     prerelease still takes vX.Y.Z-dev.N+1, which semver orders after it.
 #   - FAST_OFFER=true takes the next dev tag itself, vX.Y.Z-dev.N+1, which the
-#     dev-channel updaters offer like any dev prerelease. It needs every OS the
-#     fast path builds, so no Windows or Linux updater meets a dev release
-#     without its asset.
+#     dev-channel updaters offer like any dev prerelease. It needs Windows
+#     and Linux, so no Windows or Linux updater meets a dev release without
+#     its asset (their feeds keep a channel's newest tag, whatever it holds).
 #
-# macOS has no fast path: its package consumes the source-qualified managed
-# Ollama builds and the native qualification receipts the macOS E2E stage
-# produces (ci-macos.yml, e2e-ollama-build), so an untested macOS package
-# cannot be built without that stage. Its prereleases come from ci.yml only.
+# macOS (os=all) is built from the managed Ollama build and the application
+# build actions ci-macos.yml runs, without its E2E stage and its native
+# qualification receipts, so the notes call it untested like the others. It
+# needs offer_to_dev_updater=true: the managed Ollama catalogue and the
+# Sparkle appcast bind the release through the channel that owns its tag, and
+# no channel owns a .fast.M tag. Two more values are planned for it:
+#   - the commit must be the dispatched one (GITHUB_SHA): the appcast dates
+#     the publication from the run's commit;
+#   - macos_build, the CFBundleVersion Sparkle compares with the installed
+#     one: ci.yml stamps its run number, which this workflow's run number is
+#     far below, so the fast build takes B.R, B the highest build of the
+#     published appcasts (sparkle-appcasts branch) and R this run's number.
+#     Sparkle orders B.R after B and before ci.yml's next build, B+1 or more.
 set -euo pipefail
 
 # Sibling tools are reached from this script's folder, never by a literal path.
@@ -43,19 +54,22 @@ fail() {
 
 # ---- Inputs ----
 case "${FAST_OS:-}" in
-    windows) lane_windows=true; lane_linux=false; platforms=windows ;;
-    linux) lane_windows=false; lane_linux=true; platforms=linux ;;
-    windows+linux) lane_windows=true; lane_linux=true; platforms=windows,linux ;;
-    macos | all | *macos*) fail "os '${FAST_OS}': macOS has no fast prerelease. Its package needs the managed Ollama builds and native qualification receipts of the macOS E2E stage; publish it through ci.yml." ;;
-    *) fail "os '${FAST_OS:-}' is not windows, linux or windows+linux." ;;
+    windows) lane_windows=true; lane_linux=false; lane_macos=false; platforms=windows ;;
+    linux) lane_windows=false; lane_linux=true; lane_macos=false; platforms=linux ;;
+    windows+linux) lane_windows=true; lane_linux=true; lane_macos=false; platforms=windows,linux ;;
+    all) lane_windows=true; lane_linux=true; lane_macos=true; platforms=windows,macos,linux ;;
+    *) fail "os '${FAST_OS:-}' is not windows, linux, windows+linux or all." ;;
 esac
 
 case "${FAST_OFFER:-}" in
     true | false) ;;
     *) fail "offer_to_dev_updater '${FAST_OFFER:-}' is not true or false." ;;
 esac
-if [ "$FAST_OFFER" = true ] && [ "$platforms" != windows,linux ]; then
-    fail "offer_to_dev_updater needs os=windows+linux: a dev updater of the other OS would meet a dev release without its asset."
+if [ "$FAST_OFFER" = true ] && { [ "$lane_windows" != true ] || [ "$lane_linux" != true ]; }; then
+    fail "offer_to_dev_updater needs os=windows+linux or all: a dev updater of the other OS would meet a dev release without its asset."
+fi
+if [ "$lane_macos" = true ] && [ "$FAST_OFFER" != true ]; then
+    fail "os=all needs offer_to_dev_updater=true: the macOS managed Ollama catalogue and Sparkle appcast bind the release through the channel that owns its tag, and no channel owns a .fast.M tag."
 fi
 
 notes="${FAST_NOTES:-}"
@@ -109,11 +123,38 @@ actions=$(node -p "require(require('node:path').resolve(process.argv[1])).rel('g
 needed=("$actions/publish-release/action.yml")
 if [ "$lane_windows" = true ]; then needed+=("$actions/build-windows/action.yml"); fi
 if [ "$lane_linux" = true ]; then needed+=("$actions/build-linux/action.yml"); fi
+if [ "$lane_macos" = true ]; then
+    needed+=("$actions/build-managed-ollama/action.yml" "$actions/build-macos/action.yml")
+fi
 for action in "${needed[@]}"; do
     if ! git cat-file -e "${sha}:${action}" 2> /dev/null; then
         fail "commit $sha predates $action; a fast prerelease builds a commit that holds the shared build and publish actions."
     fi
 done
+
+# ---- The macOS build number ----
+macos_build=
+if [ "$lane_macos" = true ]; then
+    if [ "$sha" != "${GITHUB_SHA:-}" ]; then
+        fail "ref '$ref' resolves to $sha, not the dispatched commit ${GITHUB_SHA:-(unset)}: the macOS appcast dates the publication from the run's commit. Dispatch the workflow on that commit's branch head."
+    fi
+    if [[ ! "${GITHUB_RUN_NUMBER:-}" =~ ^[1-9][0-9]*$ ]]; then
+        fail "GITHUB_RUN_NUMBER '${GITHUB_RUN_NUMBER:-}' is not a run number."
+    fi
+    git rev-parse --verify --quiet refs/remotes/origin/sparkle-appcasts > /dev/null ||
+        fail "origin has no sparkle-appcasts branch: the macOS build number follows its published appcasts."
+    highest=0
+    for feed in appcast-dev.xml appcast-main.xml; do
+        xml=$(git show "refs/remotes/origin/sparkle-appcasts:$feed") ||
+            fail "sparkle-appcasts holds no $feed."
+        build=$(printf '%s\n' "$xml" | sed -n 's|.*<sparkle:version>\([0-9][0-9.]*\)</sparkle:version>.*|\1|p')
+        if [[ ! "$build" =~ ^[1-9][0-9]*(\.[0-9]+)?$ ]]; then
+            fail "$feed on sparkle-appcasts names no single build number ('$build')."
+        fi
+        if [ "${build%%.*}" -gt "$highest" ]; then highest="${build%%.*}"; fi
+    done
+    macos_build="$highest.$GITHUB_RUN_NUMBER"
+fi
 
 # ---- The tag ----
 # shellcheck source=dev-release-series.sh
@@ -153,6 +194,8 @@ echo "prerelease=true"
 echo "platforms=$platforms"
 echo "lane_windows=$lane_windows"
 echo "lane_linux=$lane_linux"
+echo "lane_macos=$lane_macos"
+echo "macos_build=$macos_build"
 echo "offer=$FAST_OFFER"
 # A Linux package admits only a version an update channel owns
 # (linux-package-version.cjs of the build tools), so an unoffered fast build keeps

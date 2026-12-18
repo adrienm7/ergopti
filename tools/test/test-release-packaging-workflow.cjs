@@ -1468,10 +1468,26 @@ const MACOS_RELEASE_CONDITIONS = [
 	['Package latest keylayout bundle', 'inputs.release']
 ];
 
-/** Preserves each intrinsic release condition inside genuine package stage admission. */
+// The steps run inside the shared build-macos action, which prerelease-fast.yml
+// runs too: its call in package-macos carries the stage admission, and each
+// step compares the string input release with 'true'.
+/** The exact intrinsic predicate of one build-macos release step. */
+function macosReleaseCondition(condition) {
+	return '${{ ' + condition.replace('inputs.release', "inputs.release == 'true'") + ' }}';
+}
+const macosBuildCall = releaseStep('Build, sign and upload the macOS application', MACOS_BOX);
+if (
+	macosBuildCall === null ||
+	pipeline.stepField(macosBuildCall, 'if') !== Mac.condition('package-macos') ||
+	pipeline.stepField(macosBuildCall, 'uses') !== './.github/actions/build-macos' ||
+	pipeline.stepField(macosBuildCall, 'continue-on-error') !== null
+)
+	errors.push('package-macos must run the build-macos action exactly after its stage admission');
+
+/** Preserves each intrinsic release condition of a build-macos step. */
 function macosReleaseConditionProblems(name, body, condition) {
 	const problems = [];
-	const expected = Mac.condition('package-macos', condition);
+	const expected = macosReleaseCondition(condition);
 	const actual = pipeline.stepField(body, 'if');
 	if (actual !== expected)
 		problems.push(
@@ -1491,21 +1507,17 @@ for (const [name, condition] of MACOS_RELEASE_CONDITIONS) {
 // Mutate the actual owned step: a sibling's conditional text supplies no credit.
 for (const [name, condition] of MACOS_RELEASE_CONDITIONS) {
 	const body = releaseStep(name, MACOS_BOX);
-	const guard = '        if: ' + Mac.condition('package-macos', condition) + '\n';
+	const guard = '        if: ' + macosReleaseCondition(condition) + '\n';
 	if (body === null || body.split(guard).length !== 2) {
 		errors.push(`The exact macOS release predicate control cannot locate ${name}`);
 		continue;
 	}
 	const variants = [
-		['missing stage admission', condition === null ? '' : '        if: ' + condition + '\n'],
+		['missing release condition', ''],
 		['disabled owner', '        if: false\n'],
-		['forgiven owner', guard + '        continue-on-error: true\n']
+		['forgiven owner', guard + '        continue-on-error: true\n'],
+		['untyped release input', '        if: ${{ ' + condition + ' }}\n']
 	];
-	if (condition !== null)
-		variants.push([
-			'lost intrinsic release condition',
-			'        if: ' + Mac.condition('package-macos') + '\n'
-		]);
 	for (const [fault, replacement] of variants) {
 		const changed = body.replace(guard, replacement);
 		if (changed === body || macosReleaseConditionProblems(name, changed, condition).length === 0)
@@ -1969,6 +1981,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	const ownerPipeline = require('./ci-full-default.cjs');
 	const Mac = require('./fixtures/macos-stage-source.cjs');
 	/** Require the consumed CI policy, separate source authority and installed evidence. */
+	const BUILD_CALL = 'Build, sign and upload the macOS application';
 	function ciArchiveWorkflowProblems(text) {
 		const problems = [];
 		const jobs = ownerPipeline.jobsOfText(text);
@@ -1997,9 +2010,14 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 			)
 		)
 			problems.push('source_order');
+		// The receipt step runs inside the shared build-macos action, whose
+		// call carries the stage admission (prerelease-fast.yml runs it too).
 		const source = step(packageJob, 'Record signed CI archive source');
+		const build = step(packageJob, BUILD_CALL);
 		if (
-			ownerPipeline.stepField(source, 'if') !== Mac.condition('package-macos') ||
+			ownerPipeline.stepField(build, 'if') !== Mac.condition('package-macos') ||
+			ownerPipeline.stepField(build, 'uses') !== './.github/actions/build-macos' ||
+			ownerPipeline.stepField(source, 'if') !== null ||
 			ownerPipeline.stepField(source, 'continue-on-error') !== null ||
 			!script(packageJob, 'Record signed CI archive source')
 				.replace(/\s+/g, ' ')
@@ -2097,7 +2115,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	}
 	const sourceJob = ownerPipeline.jobsOfText(workflow).filter((job) => job.id === 'package-macos');
 	assert.equal(sourceJob.length, 1);
-	const sourceOwner = ownerPipeline.step(sourceJob[0].body, 'Record signed CI archive source');
+	const sourceOwner = ownerPipeline.step(sourceJob[0].body, BUILD_CALL);
 	const sourceGuard = '        if: ' + Mac.condition('package-macos') + '\n';
 	assert.equal(sourceOwner.split(sourceGuard).length, 2);
 	for (const replacement of ['', '        if: false\n', '        if: always()\n']) {

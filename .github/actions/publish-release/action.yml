@@ -575,6 +575,13 @@ runs:
         if [ "$FAST" = true ]; then
             {
                 printf '> **Pré-version rapide, non testée par la CI complète.** Built from commit `%s` without the unit, integration, end-to-end and installation suites of the full CI: install it only to try a fix.\n' "$RELEASE_SHA"
+                # The macOS E2E stage also qualifies the managed Ollama
+                # runtime and writes the native qualification receipts; the
+                # fast path skipped both, so the notes say the build is not
+                # qualified rather than letting a missing receipt pass unseen.
+                if has macos; then
+                    printf '>\n> macOS: the application and its managed Ollama runtime are built and signed but not qualified; the native qualification of the macOS end-to-end stage did not run and no qualification receipt is attached.\n'
+                fi
                 if [ -n "$NOTES" ]; then
                     printf '>\n> %s\n' "$NOTES"
                 fi

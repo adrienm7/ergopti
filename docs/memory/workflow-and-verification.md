@@ -54,9 +54,12 @@ explanatory commit that starts a line with `Release-As:` reaches main too.
 ### project-fast-prerelease-shared-units
 
 `prerelease-fast.yml` publishes an untested dev prerelease (Windows and/or
-Linux; macOS has none, its package needs the E2E stage's managed Ollama builds
-and receipts) through the composite actions `build-windows`, `build-linux` and
-`publish-release` that ci.yml's package and release jobs also run;
+Linux, or all three with macOS, which must be offered to the dev updaters)
+through the composite actions `build-windows`, `build-linux`,
+`build-managed-ollama`, `build-macos` and `publish-release` that ci.yml's
+package, E2E Ollama build and release jobs also run; a fast macOS build
+stamps `CFBundleVersion` `B.R` (published appcast build, fast run number)
+because Sparkle would never offer a run number below ci.yml's;
 `tools/test/ci-pipeline.cjs` inlines their steps into the calling job, so a
 workflow contract test still finds each step in its job. Change a build or
 publication step in the action, never in a caller. Its default tag

@@ -1061,11 +1061,27 @@ function checkManagedOllamaNative(body, buildBody) {
 	const role = macRoleBody(body, 'managed-ollama-native', 39);
 	// The clean source build runs in a cell of its own job, which the
 	// receiving job needs: a matrix cell cannot need another cell.
-	const producer = macRoleBody(buildBody, 'managed-ollama-build', 9);
+	// The build itself is the shared build-managed-ollama action (which
+	// prerelease-fast.yml runs too): one guarded call, then the seal, the
+	// handoff and the evidence of this cell.
+	const producer = macRoleBody(buildBody, 'managed-ollama-build', 4);
 	assert.throws(() => Mac.selected(body, 'managed-ollama-build'), /Missing Mac role/);
+	const call = pipeline.step(producer, 'Build the clean native source asset');
+	assert.equal(pipeline.stepField(call, 'uses'), './.github/actions/build-managed-ollama');
+	assert.equal(pipeline.stepField(call, 'if'), Mac.condition('managed-ollama-build'));
+	assert.equal(pipeline.stepField(call, 'id'), 'ollama-native-producer');
+	assert.match(call, /^          architecture: \$\{\{ env\.MACOS_STAGE_ARCHITECTURE \}\}$/m);
+	assert.match(call, /^          release: \$\{\{ inputs\.release && 'true' \|\| 'false' \}\}$/m);
+	assert.match(call, /^          source_sha: \$\{\{ github\.sha \}\}$/m);
+	for (const name of [
+		'Admit the canonical native toolchain and public inputs for the clean build',
+		'Acquire and verify genuine pinned upstream inputs',
+		'Build and admit the actual native source asset'
+	])
+		assert.match(pipeline.step(buildBody, name), /^          GOTOOLCHAIN: 'local'$/m);
 	for (const step of [
 		...Mac.selected(body, 'managed-ollama-native'),
-		...Mac.selected(buildBody, 'managed-ollama-build')
+		...Mac.selected(buildBody, 'managed-ollama-build').filter((step) => step.body !== call)
 	]) {
 		assert.match(step.body, /^          GOTOOLCHAIN: 'local'$/m);
 		assert.match(step.body, /^          ERGOPTI_RELEASE_TAG: '\$\{\{ inputs\.tag \}\}'$/m);
@@ -1080,23 +1096,23 @@ function checkManagedOllamaNative(body, buildBody) {
 			/^          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '\$\{\{ env\.MACOS_STAGE_ARCHITECTURE \}\}'$/m
 		);
 	}
-	const acquire = pipeline.step(producer, 'Acquire and verify genuine pinned upstream inputs');
-	assert.equal(
-		pipeline.stepField(acquire, 'if'),
-		Mac.condition('managed-ollama-build', '${{ !cancelled() }}')
-	);
+	const acquire = pipeline.step(buildBody, 'Acquire and verify genuine pinned upstream inputs');
+	assert.equal(pipeline.stepField(acquire, 'if'), null);
 	assert.match(
 		acquire,
 		/git -C "\$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "\$ERGOPTI_OLLAMA_SOURCE_COMMIT"/
 	);
 	assert.match(acquire, /actual == identity\['sha256'\]/);
 	assert.match(acquire, /archive\.stat\(\)\.st_size == identity\['bytes'\]/);
-	const build = pipeline.step(producer, 'Build and admit the actual native source asset');
-	assert.equal(
-		pipeline.stepField(build, 'if'),
-		Mac.condition('managed-ollama-build', '${{ !cancelled() }}')
+	const build = pipeline.step(buildBody, 'Build and admit the actual native source asset');
+	assert.equal(pipeline.stepField(build, 'if'), null);
+	assert.ok(
+		buildBody.indexOf(build) <
+			buildBody.indexOf(
+				pipeline.step(producer, 'Seal the clean native source build for its receiving cell')
+			),
+		'the build precedes its seal'
 	);
-	assert.equal(pipeline.stepField(build, 'id'), 'ollama-native-producer');
 	const seal = pipeline.step(producer, 'Seal the clean native source build for its receiving cell');
 	assert.equal(
 		pipeline.stepField(seal, 'if'),

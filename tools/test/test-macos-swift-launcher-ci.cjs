@@ -891,29 +891,49 @@ check(
 	'(symlinked-config-dir) the scenario profile must come from macos_launch_gate.py, the one scenario list'
 );
 // The private Sparkle key reaches one step: the one that signs. Anywhere else,
-// a build script or a job-level env could read or log it.
-const privateKeyReads =
-	withoutFullLineComments(pipeline.file(MACOS_BOX)).match(/secrets\.SPARKLE_ED_PRIVATE_KEY\b/g) ??
-	[];
+// a build script or a job-level env could read or log it. The workflow hands
+// it to the shared build-macos action once, and inside the action only the
+// signing step reads that input.
+const MACOS_BUILD_CALL = withoutFullLineComments(
+	pipeline.step(packageJob, 'Build, sign and upload the macOS application')
+);
+const MACOS_BUILD_ACTION = withoutFullLineComments(
+	fs.readFileSync(path.join(ROOT, '.github', 'actions', 'build-macos', 'action.yml'), 'utf8')
+);
+/** Counts the reads of one secret in the workflow and of its input in the action. */
+function secretReads(secret) {
+	return {
+		workflow:
+			withoutFullLineComments(pipeline.file(MACOS_BOX)).match(
+				new RegExp(`secrets\\.${secret}\\b`, 'g')
+			) ?? [],
+		action: MACOS_BUILD_ACTION.match(new RegExp(`inputs\\.${secret.toLowerCase()}\\b`, 'g')) ?? []
+	};
+}
+const privateKeyReads = secretReads('SPARKLE_ED_PRIVATE_KEY');
 check(
-	privateKeyReads.length === 1 &&
-		/secrets\.SPARKLE_ED_PRIVATE_KEY\b/.test(
+	privateKeyReads.workflow.length === 1 &&
+		MACOS_BUILD_CALL.split('\n').includes(
+			'          sparkle_ed_private_key: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}'
+		) &&
+		privateKeyReads.action.length === 1 &&
+		/inputs\.sparkle_ed_private_key\b/.test(
 			pipeline.step(packageJob, 'Sign declared archives with Sparkle EdDSA key')
 		),
-	`only "Sign declared archives with Sparkle EdDSA key" may read secrets.SPARKLE_ED_PRIVATE_KEY in ${MACOS_BOX}, found ${privateKeyReads.length} read(s)`
+	`only "Sign declared archives with Sparkle EdDSA key" may read the Sparkle private key, found ${privateKeyReads.workflow.length} workflow and ${privateKeyReads.action.length} action read(s)`
 );
 // The code-signing .p12 and its password reach the one step that signs the
 // bundle: the build. An ad hoc release must say so on the run, because every
 // installed copy then loses its TCC and Login Items grants at the update.
 for (const secret of ['MACOS_SIGNING_CERTIFICATE_BASE64', 'MACOS_SIGNING_CERTIFICATE_PASSWORD']) {
-	const reads =
-		withoutFullLineComments(pipeline.file(MACOS_BOX)).match(
-			new RegExp(`secrets\\.${secret}\\b`, 'g')
-		) ?? [];
+	const reads = secretReads(secret);
+	const input = secret.toLowerCase();
 	check(
-		reads.length === 1 &&
-			packageBuild.split('\n').includes(`          ${secret}: \${{ secrets.${secret} }}`),
-		`(stable-signing-identity) only "Build Ergoptia.app" may read secrets.${secret} in ${MACOS_BOX}, found ${reads.length} read(s)`
+		reads.workflow.length === 1 &&
+			MACOS_BUILD_CALL.split('\n').includes(`          ${input}: \${{ secrets.${secret} }}`) &&
+			reads.action.length === 1 &&
+			packageBuild.split('\n').includes(`          ${secret}: \${{ inputs.${input} }}`),
+		`(stable-signing-identity) only "Build Ergoptia.app" may read ${secret}, found ${reads.workflow.length} workflow and ${reads.action.length} action read(s)`
 	);
 }
 check(

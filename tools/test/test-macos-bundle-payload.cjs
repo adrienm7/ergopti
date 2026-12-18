@@ -1410,10 +1410,15 @@ try {
 			builder.indexOf(guardCall) < archiveCall,
 		'build_macos_app.sh must refuse a bundle missing a required output before archiving it'
 	);
-	const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8');
+	// The receipt step lives in the shared macOS build action, which
+	// ci-macos.yml's package-macos and prerelease-fast.yml both run.
+	const workflow = fs.readFileSync(
+		path.join(ROOT, '.github/actions/build-macos/action.yml'),
+		'utf8'
+	);
 	const receiptGuard =
 		'node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"\n' +
-		'          node tools/build/macos-release-archives.cjs --ci-receipt';
+		'        node tools/build/macos-release-archives.cjs --ci-receipt';
 	check(
 		workflow.split(receiptGuard).length === 2,
 		'the CI receipt step must refuse a bundle missing a required output before receipting it'

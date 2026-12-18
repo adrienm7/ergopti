@@ -1,0 +1,162 @@
+# .github/actions/build-managed-ollama/action.yml
+#
+# The one clean managed Ollama native source build of one macOS architecture:
+# it admits the pinned Go toolchain and the public inputs, fetches the
+# reviewed upstream source and the official archive and checks their pins,
+# then builds the asset, checks it against its catalogue and stages that
+# catalogue. ci-macos.yml's e2e-ollama-build cells run it before sealing the
+# build for their receiving E2E cell, and prerelease-fast.yml runs it without
+# that cell; neither keeps a copy of a step.
+# The caller checks out the source. The steps export the ERGOPTI_OLLAMA_*
+# paths to the job env, so the caller's later steps find the asset
+# (ERGOPTI_OLLAMA_ASSET and its .provenance.json), the build root and the
+# staged catalogue; the build log is $RUNNER_TEMP/managed-ollama-producer-build.log.
+# Every input is a string: release is compared with 'true'.
+
+name: Build managed Ollama
+description: Builds and admits the managed Ollama native asset of one macOS architecture from its pinned sources.
+
+inputs:
+  architecture:
+    description: Expected host architecture, arm64 or amd64; a runner of another one fails
+    required: true
+  release:
+    description: "'true' when the build is published; the catalogue then binds the release URLs"
+    required: true
+  tag:
+    description: Exact release tag; empty unless release
+    required: true
+  version:
+    description: Release version without the leading v; empty unless release
+    required: true
+  channel:
+    description: Update channel the catalogue is staged for, main or dev
+    required: true
+  source_sha:
+    description: Full SHA of the checked-out source, recorded in the public inputs
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: '.node-version'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    - name: Admit the canonical native toolchain and public inputs for the clean build
+      env:
+        GOTOOLCHAIN: 'local'
+        ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: ${{ inputs.architecture }}
+        ERGOPTI_OLLAMA_SOURCE_SHA: ${{ inputs.source_sha }}
+      id: ollama-build-toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 - <<'PY'
+        import json
+        import os
+        import platform
+        import re
+        import tempfile
+        from pathlib import Path
+        contract = json.loads(Path('static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').read_text())
+        official = json.loads(Path('static/ergopti_plus/_shared/ai/data/ollama_release.json').read_text())
+        architecture = {'arm64': 'arm64', 'x86_64': 'amd64'}[platform.machine()]
+        assert platform.system() == 'Darwin'
+        assert architecture == os.environ['ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE']
+        assert re.fullmatch(r'[0-9a-f]{40}', os.environ['ERGOPTI_OLLAMA_SOURCE_SHA'])
+        assert official['version'] == contract['version']
+        assert set(contract['assets']) == {'macos-arm64', 'macos-amd64'}
+        identity = official['assets'][contract['official_asset_key']]
+        version = contract['go_version']
+        assert re.fullmatch(r'go[0-9]+\.[0-9]+\.[0-9]+', version)
+        root = Path(tempfile.mkdtemp(prefix='managed-ollama-native-', dir=os.environ['RUNNER_TEMP']))
+        values = {
+            'ERGOPTI_OLLAMA_BUILD_ROOT': str(root),
+            'ERGOPTI_OLLAMA_SOURCE': str(root / 'source'),
+            'ERGOPTI_OLLAMA_SOURCE_COMMIT': contract['source_commit'],
+            'ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE': str(root / identity['filename']),
+            'ERGOPTI_OLLAMA_OFFICIAL_URL': 'https://github.com/ollama/ollama/releases/download/v' + official['version'] + '/' + identity['filename'],
+            'ERGOPTI_OLLAMA_ASSET': str(root / 'assets' / contract['assets']['macos-' + architecture]['filename']),
+            'ERGOPTI_OLLAMA_CATALOGUE': str(root / 'staged/_shared/ai/data/managed_ollama_release.json'),
+        }
+        with (root / 'public-inputs.json').open('x', encoding='utf-8') as stream:
+            json.dump({'contract': contract, 'official_identity': identity, 'architecture': architecture, 'tested_sha': os.environ['ERGOPTI_OLLAMA_SOURCE_SHA'], 'inputs': values}, stream, sort_keys=True)
+            stream.write('\n')
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+            stream.write('version=' + version[2:] + '\n')
+        with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+            for key, value in values.items():
+                assert '\n' not in value and '\r' not in value
+                stream.write(key + '=' + value + '\n')
+        PY
+    - name: Prepare genuine pinned Go toolchain
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ steps.ollama-build-toolchain.outputs.version }}
+        check-latest: false
+        cache: false
+    - name: Acquire and verify genuine pinned upstream inputs
+      env:
+        GOTOOLCHAIN: 'local'
+      shell: bash
+      run: |
+        set -euo pipefail
+        test ! -e "$ERGOPTI_OLLAMA_SOURCE"
+        test ! -e "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE"
+        git init "$ERGOPTI_OLLAMA_SOURCE"
+        git -C "$ERGOPTI_OLLAMA_SOURCE" remote add origin https://github.com/ollama/ollama.git
+        git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
+        git -C "$ERGOPTI_OLLAMA_SOURCE" checkout --detach FETCH_HEAD
+        test "$(git -C "$ERGOPTI_OLLAMA_SOURCE" rev-parse HEAD)" = "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
+        test -z "$(git -C "$ERGOPTI_OLLAMA_SOURCE" status --porcelain --untracked-files=all)"
+        curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 --max-time 600 \
+          --output "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" "$ERGOPTI_OLLAMA_OFFICIAL_URL"
+        python3 - <<'PY'
+        import hashlib
+        import json
+        import os
+        from pathlib import Path
+        contract = json.loads(Path('static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').read_text())
+        identity = json.loads(Path('static/ergopti_plus/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
+        archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
+        assert archive.stat().st_size == identity['bytes']
+        with archive.open('rb') as stream:
+            actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+        assert actual == identity['sha256']
+        receipt = {'filename': archive.name, 'sha256': actual, 'bytes': archive.stat().st_size}
+        with (Path(os.environ['ERGOPTI_OLLAMA_BUILD_ROOT']) / 'official-input-receipt.json').open('x', encoding='utf-8') as stream:
+            json.dump(receipt, stream, sort_keys=True)
+            stream.write('\n')
+        PY
+    - name: Build and admit the actual native source asset
+      env:
+        GOTOOLCHAIN: 'local'
+        ERGOPTI_RELEASE: ${{ inputs.release }}
+        ERGOPTI_RELEASE_TAG: ${{ inputs.tag }}
+        ERGOPTI_RELEASE_VERSION: ${{ inputs.version }}
+        ERGOPTI_RELEASE_CHANNEL: ${{ inputs.channel }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        {
+          ollama_native_go="$(command -v go)"
+          python3 tools/build/build-macos-managed-ollama.py \
+            --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
+            --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
+            --go "$ollama_native_go" --output "$ERGOPTI_OLLAMA_BUILD_ROOT/assets"
+          python3 tools/test/macos_managed_ollama_catalogue_test.py --native \
+            --source "$ERGOPTI_OLLAMA_SOURCE" --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
+            --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \
+            --archive "$ERGOPTI_OLLAMA_ASSET" --go "$ollama_native_go"
+          python3 tools/build/stage-macos-managed-ollama-catalogue.py \
+            --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
+            --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
+            --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \
+            --archive "$ERGOPTI_OLLAMA_ASSET" --go "$ollama_native_go" \
+            --release "$ERGOPTI_RELEASE" --release-tag "$ERGOPTI_RELEASE_TAG" \
+            --release-version "$ERGOPTI_RELEASE_VERSION" --release-channel "$ERGOPTI_RELEASE_CHANNEL" \
+            --output "$ERGOPTI_OLLAMA_CATALOGUE"
+        } 2>&1 | tee "$RUNNER_TEMP/managed-ollama-producer-build.log"

@@ -3,8 +3,9 @@
 # An on-demand dev prerelease without the test suites, so testers get a fix in
 # minutes while ci.yml is red for an unrelated reason. It plans one commit of
 # dev, builds the selected OS packages with the very actions ci.yml's lanes
-# run (the build-windows and build-linux actions), and publishes them with
-# the very action ci.yml's release runs (publish-release),
+# run (build-windows, build-linux, and for macOS build-managed-ollama on each
+# architecture then build-macos), and publishes them with the very action
+# ci.yml's release runs (publish-release),
 # whose notes then open with « Pré-version rapide, non testée par la CI
 # complète ». Nothing here holds a copy of a build or publication step.
 #
@@ -16,8 +17,10 @@
 # - by default a vX.Y.Z-dev.N.fast.M tag no update channel owns, so no
 #   dev-channel updater offers an untested build and ci.yml's dev counter does
 #   not move (fast-prerelease.md of the tooling docs);
-# - macOS has no fast path: its package needs the managed Ollama builds and
-#   native qualification receipts of the macOS E2E stage.
+# - macOS (os=all) skips the E2E stage and its native qualification
+#   receipts like the other OSes skip their tests; it is offered to the dev
+#   updaters only, since only a dev tag binds its managed Ollama catalogue and
+#   its Sparkle appcast entry, which the publication adds to the dev feed.
 # Write permission and the tag token reach the publish job only.
 
 name: Fast prerelease
@@ -33,7 +36,7 @@ on:
         required: true
         default: dev
       os:
-        description: OS packages to build and publish (macOS has no fast path)
+        description: OS packages to build and publish (all adds macOS and needs offer_to_dev_updater)
         type: choice
         required: true
         default: windows
@@ -41,13 +44,14 @@ on:
           - windows
           - linux
           - windows+linux
+          - all
       notes:
         description: One line added under the fast prerelease notice
         type: string
         required: false
         default: ''
       offer_to_dev_updater:
-        description: Number it as the next dev prerelease, which the dev-channel updaters offer (needs windows+linux)
+        description: Number it as the next dev prerelease, which the dev-channel updaters offer (needs windows+linux or all)
         type: boolean
         required: false
         default: false
@@ -76,6 +80,8 @@ jobs:
       platforms: ${{ steps.plan.outputs.platforms }}
       lane_windows: ${{ steps.plan.outputs.lane_windows }}
       lane_linux: ${{ steps.plan.outputs.lane_linux }}
+      lane_macos: ${{ steps.plan.outputs.lane_macos }}
+      macos_build: ${{ steps.plan.outputs.macos_build }}
       linux_version: ${{ steps.plan.outputs.linux_version }}
       linux_bundle: ${{ steps.contract.outputs.linux_bundle }}
     steps:
@@ -157,15 +163,107 @@ jobs:
           source_sha: ${{ needs.plan.outputs.sha }}
           update_signing_key: ${{ secrets.UPDATE_SIGNING_KEY }}
 
+  # The clean managed Ollama source build of each architecture, on the hosts
+  # ci-macos.yml's e2e-ollama-build cells use (macos-stage-roles.cjs HOSTS).
+  # Its asset and provenance are the inputs the application build packages;
+  # ci.yml qualifies them in its E2E cells first, the fast path does not.
+  macos-ollama:
+    name: 'Build managed Ollama (${{ matrix.architecture }})'
+    needs: [plan]
+    if: needs.plan.outputs.lane_macos == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - architecture: arm64
+            runner: macos-15
+          - architecture: amd64
+            runner: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - name: Build the managed Ollama asset
+        uses: ./.github/actions/build-managed-ollama
+        with:
+          architecture: ${{ matrix.architecture }}
+          release: 'true'
+          tag: ${{ needs.plan.outputs.tag }}
+          version: ${{ needs.plan.outputs.version }}
+          channel: ${{ needs.plan.outputs.channel }}
+          source_sha: ${{ needs.plan.outputs.sha }}
+
+      - name: Hand the managed Ollama asset to the application build
+        uses: actions/upload-artifact@v4
+        with:
+          name: managed-ollama-inputs-${{ matrix.architecture }}-${{ needs.plan.outputs.sha }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ env.ERGOPTI_OLLAMA_ASSET }}
+            ${{ env.ERGOPTI_OLLAMA_ASSET }}.provenance.json
+
+  macos:
+    name: 'Build macOS'
+    needs: [plan, macos-ollama]
+    if: needs.plan.outputs.lane_macos == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      ERGOPTI_DEV_RELEASE_RELEASE: 'true'
+      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}
+      ERGOPTI_DEV_RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+      ERGOPTI_DEV_RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Prepare Python for the build and archive tools
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Receive both managed Ollama assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: managed-ollama-inputs-*-${{ needs.plan.outputs.sha }}
+          path: ${{ runner.temp }}/managed-ollama-package/inputs
+          merge-multiple: true
+
+      - name: Build, sign and upload the macOS application
+        uses: ./.github/actions/build-macos
+        with:
+          release: 'true'
+          version: ${{ needs.plan.outputs.version }}
+          tag: ${{ needs.plan.outputs.tag }}
+          channel: ${{ needs.plan.outputs.channel }}
+          source_sha: ${{ needs.plan.outputs.sha }}
+          build_number: ${{ needs.plan.outputs.macos_build }}
+          sparkle_public_key: ${{ secrets.SPARKLE_PUBLIC_KEY }}
+          sparkle_ed_private_key: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          macos_signing_certificate_base64: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 }}
+          macos_signing_certificate_password: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
+
   # Publishes only when every selected build succeeded; an unselected OS is
   # skipped, never a failure that would still publish the others.
   publish:
     name: 'Publish'
-    needs: [plan, windows, linux]
+    needs: [plan, windows, linux, macos]
     if: >-
       always() && !cancelled() && needs.plan.result == 'success' &&
       (needs.plan.outputs.lane_windows == 'true' && needs.windows.result == 'success' || needs.plan.outputs.lane_windows == 'false' && needs.windows.result == 'skipped') &&
-      (needs.plan.outputs.lane_linux == 'true' && needs.linux.result == 'success' || needs.plan.outputs.lane_linux == 'false' && needs.linux.result == 'skipped')
+      (needs.plan.outputs.lane_linux == 'true' && needs.linux.result == 'success' || needs.plan.outputs.lane_linux == 'false' && needs.linux.result == 'skipped') &&
+      (needs.plan.outputs.lane_macos == 'true' && needs.macos.result == 'success' || needs.plan.outputs.lane_macos == 'false' && needs.macos.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -207,3 +305,4 @@ jobs:
           fast: 'true'
           notes: ${{ inputs.notes }}
           tag_token: ${{ secrets.PAT_ERGOPTI }}
+          tap_token: ${{ secrets.HOMEBREW_TAP_TOKEN }}

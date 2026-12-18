@@ -134,23 +134,31 @@ const FULL_STEPS = [
 		'Qualify X11 input source activation',
 		"${{ !cancelled() && matrix.group == 'native' }}"
 	],
+	// The clean build is the shared build-managed-ollama action: its call
+	// carries the role guard, and its steps run unconditionally inside it.
+	[
+		'.github/workflows/ci-macos.yml',
+		'e2e-ollama-build',
+		'Build the clean native source asset',
+		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-build' }}"
+	],
 	[
 		'.github/workflows/ci-macos.yml',
 		'e2e-ollama-build',
 		'Prepare genuine pinned Go toolchain',
-		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-build' && (!cancelled()) }}"
+		null
 	],
 	[
 		'.github/workflows/ci-macos.yml',
 		'e2e-ollama-build',
 		'Acquire and verify genuine pinned upstream inputs',
-		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-build' && (!cancelled()) }}"
+		null
 	],
 	[
 		'.github/workflows/ci-macos.yml',
 		'e2e-ollama-build',
 		'Build and admit the actual native source asset',
-		"${{ steps.stage-admission.outcome == 'success' && matrix.role == 'managed-ollama-build' && (!cancelled()) }}"
+		null
 	],
 	[
 		'.github/workflows/ci-macos.yml',
@@ -425,8 +433,16 @@ const FULL_STEPS = [
 	[
 		'.github/workflows/ci-macos.yml',
 		'package-macos',
+		'Build, sign and upload the macOS application',
+		"${{ steps.stage-admission.outcome == 'success' }}"
+	],
+	// The build is the shared build-macos action: its steps compare the string
+	// input release with 'true'.
+	[
+		'.github/workflows/ci-macos.yml',
+		'package-macos',
 		'Install Sparkle signing tool',
-		"${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
+		"${{ inputs.release == 'true' }}"
 	],
 	[
 		'.github/workflows/ci-macos.yml',
@@ -451,13 +467,13 @@ const FULL_STEPS = [
 		'.github/workflows/ci-macos.yml',
 		'package-macos',
 		'Smoke test built Ergoptia.app (crash-on-launch guard)',
-		"${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
+		"${{ inputs.release == 'true' }}"
 	],
 	[
 		'.github/workflows/ci-macos.yml',
 		'package-macos',
 		'Retain packaged application startup evidence',
-		"${{ steps.stage-admission.outcome == 'success' && (always() && inputs.release) }}"
+		"${{ always() && inputs.release == 'true' }}"
 	],
 	['.github/workflows/ci-macos.yml', 'macos-ok', 'Download launch evidence', null],
 	['.github/workflows/ci-macos.yml', 'macos-ok', 'Download native cold bootstrap evidence', null],
@@ -549,7 +565,7 @@ function validateRaw(files) {
 		}
 		// The clean producer runs in its own build cell; the receiving cell admits
 		// its sealed handoff under the original build id, before model receiving.
-		if (name === 'Build and admit the actual native source asset') {
+		if (name === 'Build the clean native source asset') {
 			requireEqual(
 				raw.stepField(body, 'id'),
 				'ollama-native-producer',

@@ -374,19 +374,10 @@ const MACOS_NATIVE_STEP_CONDITIONS = [
 	],
 	// The clean source build runs in its own parallel cell and hands its sealed
 	// bytes to the receiving cell, which admits them under the original build id.
-	[MACOS_BOX, 'managed-ollama-build', 'Prepare genuine pinned Go toolchain', NOT_CANCELLED],
-	[
-		MACOS_BOX,
-		'managed-ollama-build',
-		'Acquire and verify genuine pinned upstream inputs',
-		NOT_CANCELLED
-	],
-	[
-		MACOS_BOX,
-		'managed-ollama-build',
-		'Build and admit the actual native source asset',
-		NOT_CANCELLED
-	],
+	// The build is the shared build-managed-ollama action: its call carries the
+	// role guard; its inlined steps take their unconditional rows from the
+	// reviewed Mac stage contract.
+	[MACOS_BOX, 'managed-ollama-build', 'Build the clean native source asset', null],
 	[
 		MACOS_BOX,
 		'managed-ollama-build',
@@ -486,24 +477,6 @@ const MACOS_NATIVE_STEP_CONDITIONS = [
 	],
 	[
 		MACOS_BOX,
-		'package-macos',
-		'Upload the qualified managed native release asset (Apple silicon)',
-		'inputs.release'
-	],
-	[
-		MACOS_BOX,
-		'package-macos',
-		'Upload the qualified managed native release asset (Intel)',
-		'inputs.release'
-	],
-	[
-		MACOS_BOX,
-		'package-macos',
-		'Upload the catalogue sealed into the signed application',
-		'inputs.release'
-	],
-	[
-		MACOS_BOX,
 		'managed-ollama-native',
 		'Retain independent native launcher compiler diagnostics',
 		"${{ always() && matrix.scenario != 'xctest' }}"
@@ -532,8 +505,6 @@ const MACOS_NATIVE_STEP_CONDITIONS = [
 		'Retain passive security service logs after native receiving failure',
 		"${{ !cancelled() && failure() && (steps.managed-ollama-pac-receiving.outcome == 'failure' || steps.native_http_clock.outcome == 'failure' || steps.managed-ollama-model-receiving.outcome == 'failure') }}"
 	],
-	[MACOS_BOX, 'package-macos', 'Retain launcher build diagnostics', 'always()'],
-	[MACOS_BOX, 'package-macos', 'Retain application build diagnostics', 'always()'],
 	[MACOS_BOX, 'cold-bootstrap-native', 'Retain native cold bootstrap evidence', 'always()']
 ].map(macConditionEntry);
 const WINDOWS_FILE_RETENTION = [
@@ -774,18 +745,10 @@ const STEP_CONDITIONS = [
 		'Publish channel feed for Sparkle',
 		"steps.preflight.outputs.skip_feed != 'true'"
 	],
-	[
-		MACOS_BOX,
-		'package-macos',
-		'Smoke test built Ergoptia.app (crash-on-launch guard)',
-		'inputs.release'
-	],
-	[
-		MACOS_BOX,
-		'package-macos',
-		'Retain packaged application startup evidence',
-		'always() && inputs.release'
-	],
+	// The release steps of package-macos (smoke test, startup evidence,
+	// signing, appcast, keylayout, managed assets and diagnostics) run inside
+	// the shared build-macos action; their predicates come from the reviewed
+	// Mac stage contract.
 	[
 		MACOS_BOX,
 		'launcher-native',
@@ -833,9 +796,6 @@ const STEP_CONDITIONS = [
 		'${{ always() }}'
 	],
 	[MACOS_BOX, 'launcher-native', 'Retain native Apple Shortcuts observation', '${{ always() }}'],
-	[MACOS_BOX, 'package-macos', 'Sign declared archives with Sparkle EdDSA key', 'inputs.release'],
-	[MACOS_BOX, 'package-macos', 'Generate Sparkle appcast', 'inputs.release'],
-	[MACOS_BOX, 'package-macos', 'Package latest keylayout bundle', 'inputs.release'],
 	[MACOS_BOX, 'launch', 'Retain launch evidence', 'always()'],
 	[MACOS_BOX, 'launch', 'Retain failed launch evidence of this attempt', 'failure()'],
 	[
@@ -7248,8 +7208,8 @@ function sparkleToolProblems(files) {
 		: [];
 	if (
 		signers.length !== 1 ||
-		pipeline.stepField(signers[0].body, 'if') !==
-			macRole.condition('package-macos', 'inputs.release') ||
+		// Inside the shared build-macos action, whose call is admitted.
+		pipeline.stepField(signers[0].body, 'if') !== "${{ inputs.release == 'true' }}" ||
 		pipeline.stepField(signers[0].body, 'continue-on-error') !== null ||
 		/\bsecrets\.|SPARKLE_ED_PRIVATE_KEY/.test(codeOf(signers[0].body))
 	)
@@ -7295,7 +7255,7 @@ for (const [what, from, to] of [
 	[
 		'Build signer outside a release',
 		sparkleBuildBody,
-		sparkleBuildBody.replace(' && (inputs.release) }}', ' }}')
+		sparkleBuildBody.replace("${{ inputs.release == 'true' }}", '${{ true }}')
 	],
 	['missing Build signer', sparkleBuildBody, ''],
 	[
