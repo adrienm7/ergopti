@@ -157,7 +157,7 @@ function main() {
 	console.log(`created ${planned.dir} (${modules.NPM_SCOPE}/${planned.name}):`);
 	for (const rel of Object.keys(planned.files)) console.log(`  ${rel}`);
 	console.log(
-		'Fill in the README sections and the platforms of module.json, then run npm run gen.'
+		'Fill in the README sections and the platforms of module.json, then run npm install (it records the new workspace in package-lock.json) and npm run gen.'
 	);
 }
 

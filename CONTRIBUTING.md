@@ -211,6 +211,8 @@ It writes `module.json`, `package.json` (`@ergopti/<name>`), `README.md`
 from `docs/templates/module-readme.md`, `CHANGELOG.md`, the public entry and
 the empty `tests/common/{unit,integration,e2e}/` folders. Then fill in the
 README sections and the platforms of `module.json` (`true`, or the written
-reason for the gap), and run `npm run gen` so `docs/WHERE.md` and the
+reason for the gap), run `npm install` so the root lockfile records the new
+workspace (the root `workspaces` declare `apps/*` and `packages/**`), and run
+`npm run gen` so `docs/WHERE.md` and the
 commit scopes pick the module up. The structure gate refuses any folder the
 template does not name.

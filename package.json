@@ -3,7 +3,10 @@
 	"version": "3.0.0",
 	"private": true,
 	"workspaces": [
-		"packages/keyviz"
+		"apps/*",
+		"packages/**",
+		"!packages/hotstrings-web",
+		"!packages/hotstrings-web/**"
 	],
 	"scripts": {
 		"test:keyviz": "node --test \"packages/keyviz/tests/*.test.js\"",

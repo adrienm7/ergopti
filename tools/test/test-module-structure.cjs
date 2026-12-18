@@ -10,8 +10,9 @@
  * integration/ and e2e/, or a folder named core is refused; so is an unknown
  * folder at the repository root or in packages/, and an app folder without a
  * module.json. The folders that predate the template pass through the legacy
- * list of manifest/paths.json, which only shrinks. The self-tests plant each
- * violation, then the real tree must pass.
+ * list of manifest/paths.json, which only shrinks. The root npm workspaces
+ * declare apps and packages and leave out the independent projects. The
+ * self-tests plant each violation, then the real tree must pass.
  * ==============================================================================
  */
 
@@ -147,6 +148,25 @@ refuses(
 	undefined,
 	['legacy_zz', 'legacy_pkg']
 );
+
+// The root npm workspaces declare every app and package (restructure plan
+// section 9.4) and leave out the independent projects, which keep their own lockfile.
+{
+	const { workspaces } = JSON.parse(
+		require('node:fs').readFileSync(
+			require('node:path').join(repoPaths.REPO_ROOT, 'package.json'),
+			'utf8'
+		)
+	);
+	assert.ok(Array.isArray(workspaces), 'package.json declares no workspaces');
+	for (const pattern of [`${modules.APPS_DIR}/*`, `${PACKAGES}/**`])
+		assert.ok(workspaces.includes(pattern), `the root workspaces lack ${pattern}`);
+	for (const project of repoPaths.manifest.independent_projects.filter((p) =>
+		p.startsWith(`${PACKAGES}/`)
+	))
+		for (const pattern of [`!${project}`, `!${project}/**`])
+			assert.ok(workspaces.includes(pattern), `the root workspaces must leave out ${project}`);
+}
 
 // The real tree conforms.
 const files = modules.repositoryFiles(repoPaths.REPO_ROOT);
