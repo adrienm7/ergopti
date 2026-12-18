@@ -11,7 +11,9 @@
 	box-shadow: rgba(255, 255, 255, 0.8) 0 1px 4px;
 	margin: 0 auto;
 	max-width: min(100%, 960px);
-	padding: clamp(7px, 1.5vw, 18px);
+	/* The board is its own panel: the frame only edges it, so an ErgoDox
+	   keeps 46 px keys inside the page's 960 px column. */
+	padding: 8px;
 }
 
 .site-keyboard .keyviz-details {

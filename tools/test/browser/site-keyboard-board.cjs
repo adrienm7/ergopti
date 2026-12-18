@@ -1,0 +1,262 @@
+// tools/test/browser/site-keyboard-board.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Site Keyboard Board Interactions
+ * DESCRIPTION:
+ * The site's keyboard drawings act like the display they replaced: a click on
+ * a dead key shows what it gives and a second click (or Escape) goes back; a
+ * click on Shift, AltGr or Ctrl latches it, Shift and AltGr combine; the
+ * board and the controls under it stay in step both ways, with the mouse and
+ * with the keyboard alone. Hovering a key magnifies it with its characters'
+ * code points and Unicode names, a legend explains the key and the colours,
+ * the board downloads as SVG and PNG, and a drawing without the site's
+ * controls offers its own layer and keyboard selectors.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Expected characters come from the same .keylayout read by the same
+ *    package, never from typed characters.
+ * 2. Runs inside the site structure walk (site-structure.playwright.cjs), on
+ *    the built site in Chromium and WebKit.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ERGOPTI_FILE = 'layouts/registry/ergopti/ergopti.keylayout';
+// The longest walk the arrows may need from one key to another on an ISO board.
+const MAX_ARROW_STEPS = 40;
+
+/** The Ergopti model the presentation drawing shows. */
+async function ergoptiModel() {
+	const { parseKeylayout } = await import('@ergopti/keyviz');
+	const text = fs.readFileSync(path.join(__dirname, '../../../static', ERGOPTI_FILE), 'utf8');
+	return parseKeylayout(text, { convention: 'iso' });
+}
+
+/** Waits until the layer select of a drawing holds a value. */
+async function expectLayer(page, id, value, why) {
+	await page.waitForFunction(
+		([selectId, expected]) => document.getElementById(selectId)?.value === expected,
+		['keyboard-layer-' + id, value],
+		{ timeout: 10000 }
+	);
+	assert.equal(await page.locator('#keyboard-layer-' + id).inputValue(), value, why);
+}
+
+/** Waits until a key's first legend reads a text. */
+async function expectLegend(page, board, keyId, text, why) {
+	await page.waitForFunction(
+		([root, key, expected]) =>
+			document.querySelector(`${root} [data-key-id="${key}"] .keyviz-legend`)?.textContent ===
+			expected,
+		[board, keyId, text],
+		{ timeout: 10000 }
+	);
+	assert.ok(true, why);
+}
+
+/** The aria-pressed value of a key's button. */
+function pressed(page, board, keyId) {
+	return page
+		.locator(`${board} [data-key-id="${keyId}"] > .keyviz-button`)
+		.getAttribute('aria-pressed');
+}
+
+/** Moves the board's focus to a key with the arrow keys alone. */
+async function walkTo(page, board, keyId) {
+	for (let step = 0; step < MAX_ARROW_STEPS; step += 1) {
+		const where = await page.evaluate(
+			([root, target]) => {
+				const focused = document.activeElement?.closest('[data-key-id]');
+				const goal = document.querySelector(`${root} [data-key-id="${target}"] > .keyviz-button`);
+				const centre = (element) => {
+					const box = element.getBoundingClientRect();
+					return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+				};
+				if (!focused) return null;
+				const from = centre(focused.querySelector('.keyviz-button'));
+				const to = centre(goal);
+				return { at: focused.dataset.keyId, dx: to.x - from.x, dy: to.y - from.y };
+			},
+			[board, keyId]
+		);
+		assert.ok(where, 'The board has the focus');
+		if (where.at === keyId) return;
+		const horizontal = Math.abs(where.dx) > Math.abs(where.dy);
+		const key = horizontal
+			? where.dx > 0
+				? 'ArrowRight'
+				: 'ArrowLeft'
+			: where.dy > 0
+				? 'ArrowDown'
+				: 'ArrowUp';
+		await page.keyboard.press(key);
+	}
+	assert.fail(`The arrows reach ${keyId}`);
+}
+
+/**
+ * The presentation drawing and its controls: dead keys, latched modifiers,
+ * their combination and the two-way sync, by mouse then by keyboard.
+ */
+async function exerciseBoardClicks(page, model) {
+	const board = '#keyboard_presentation';
+	const layer = page.locator('#keyboard-layer-presentation');
+	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+	await layer.selectOption('Visuel');
+
+	// A dead key opens, shows its outputs and its caption; a second click closes it.
+	const [deadId, deadCells] = Object.entries(model.keys).find(
+		([, cells]) => cells.base?.kind === 'dead' && cells.base.terminator === '^'
+	);
+	const state = deadCells.base.state;
+	const outputs = model.deadKeys[state].keys;
+	await page.locator(`${board} [data-key-id="${deadId}"]`).click();
+	await expectLayer(page, 'presentation', 'dead:' + state, 'A dead key click moves the select');
+	await expectLegend(page, board, 'KeyA', outputs.KeyA.base.text, 'The board shows its outputs');
+	assert.equal(await pressed(page, board, deadId), 'true', 'The open dead key is pressed');
+	assert.ok(await page.locator(`${board} .keyviz-dead-panel`).isVisible(), 'Its caption shows');
+	await page.locator(`${board} [data-key-id="${deadId}"]`).click();
+	await expectLayer(page, 'presentation', 'Visuel', 'A second click closes it');
+	assert.ok(!(await page.locator(`${board} .keyviz-dead-panel`).isVisible()), 'The caption goes');
+
+	// Shift latches, AltGr joins it, each releases on its own.
+	await page.locator(`${board} [data-key-id="ShiftLeft"]`).click();
+	await expectLayer(page, 'presentation', 'Shift', 'Shift latches');
+	assert.equal(await pressed(page, board, 'ShiftLeft'), 'true');
+	assert.equal(await pressed(page, board, 'ShiftRight'), 'true', 'Both Shift keys show it');
+	await expectLegend(page, board, 'KeyA', model.keys.KeyA.shift.text, 'The Shift layer shows');
+	await page.locator(`${board} [data-key-id="AltRight"]`).click();
+	await expectLayer(page, 'presentation', 'ShiftAltGr', 'Shift then AltGr is Shift AltGr');
+	assert.equal(await pressed(page, board, 'AltRight'), 'true');
+	await page.locator(`${board} [data-key-id="ShiftLeft"]`).click();
+	await expectLayer(page, 'presentation', 'AltGr', 'Releasing Shift keeps AltGr');
+	await page.locator(`${board} [data-key-id="AltRight"]`).click();
+	await expectLayer(page, 'presentation', 'Visuel', 'Releasing AltGr comes back');
+	await page.locator(`${board} [data-key-id="ControlLeft"]`).click();
+	await expectLayer(page, 'presentation', 'Ctrl', 'Ctrl latches alone');
+	await page.locator(`${board} [data-key-id="ControlLeft"]`).click();
+	await expectLayer(page, 'presentation', 'Visuel');
+
+	// The controls move the board.
+	await layer.selectOption('ShiftAltGr');
+	await page.waitForFunction(
+		(root) =>
+			document
+				.querySelector(`${root} [data-key-id="AltRight"] > .keyviz-button`)
+				?.getAttribute('aria-pressed') === 'true',
+		board
+	);
+	assert.equal(await pressed(page, board, 'ShiftLeft'), 'true', 'The select latches the board');
+	await layer.selectOption('dead:' + state);
+	await page.waitForFunction(
+		([root, key]) =>
+			document
+				.querySelector(`${root} [data-key-id="${key}"] > .keyviz-button`)
+				?.getAttribute('aria-pressed') === 'true',
+		[board, deadId]
+	);
+	await layer.selectOption('Visuel');
+
+	// The keyboard alone: arrows, Enter, Space and Escape.
+	await page.locator(`${board} .keyviz-button[tabindex="0"]`).focus();
+	await walkTo(page, board, 'ShiftLeft');
+	await page.keyboard.press('Enter');
+	await expectLayer(page, 'presentation', 'Shift', 'Enter latches Shift');
+	await walkTo(page, board, 'AltRight');
+	await page.keyboard.press(' ');
+	await expectLayer(page, 'presentation', 'ShiftAltGr', 'Space latches AltGr with it');
+	await page.keyboard.press('Escape');
+	await expectLayer(page, 'presentation', 'Visuel', 'Escape releases every modifier');
+	await walkTo(page, board, deadId);
+	await page.keyboard.press('Enter');
+	await expectLayer(page, 'presentation', 'dead:' + state, 'Enter opens the dead key');
+	await page.keyboard.press('Escape');
+	await expectLayer(page, 'presentation', 'Visuel', 'Escape closes it');
+}
+
+/** Hovering magnifies a key; the legend explains; the board downloads. */
+async function exerciseBoardTools(page) {
+	const board = '#keyboard_presentation';
+	await page.locator(`${board} [data-key-id="KeyA"]`).hover();
+	const magnifier = page.locator(`${board} .keyviz-magnifier`);
+	await magnifier.waitFor({ state: 'visible' });
+	assert.match(await magnifier.textContent(), /U\+00[0-9A-F]{2}/, 'Code points are shown');
+	await page.waitForFunction(
+		(root) =>
+			/LATIN (SMALL|CAPITAL) LETTER/.test(
+				document.querySelector(`${root} .keyviz-magnifier`)?.textContent ?? ''
+			),
+		board,
+		{ timeout: 30000 }
+	);
+	const legend = page.locator(`${board} .keyviz-key-legend`);
+	assert.ok(await legend.isVisible(), 'The legend shows under the board');
+	assert.ok(
+		(await legend.locator('.keyviz-legend-colors .keyviz-swatch').count()) >= 10,
+		'The finger colours are explained'
+	);
+	for (const [button, extension] of [
+		['.keyviz-export-svg', '.svg'],
+		['.keyviz-export-png', '.png']
+	]) {
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			page.locator(`${board} ${button}`).click()
+		]);
+		assert.ok(download.suggestedFilename().endsWith(extension), 'Downloads a ' + extension);
+		const file = await download.path();
+		const bytes = fs.readFileSync(file);
+		if (extension === '.svg')
+			assert.match(bytes.toString('utf8'), /^<svg[^>]*xmlns=/, 'A standalone SVG');
+		else assert.equal(bytes.subarray(1, 4).toString('latin1'), 'PNG', 'A PNG image');
+	}
+}
+
+/** A drawing without the site's controls has its own selectors, in step with its store. */
+async function exerciseBoardSelectors(page, model) {
+	const board = '#keyboard_roulements';
+	const select = page.locator(`${board} .keyviz-layer-control select`);
+	await select.waitFor({ state: 'attached' });
+	await select.selectOption('shift');
+	await expectLegend(
+		page,
+		board,
+		'KeyA',
+		model.keys.KeyA.shift.text,
+		'The built-in selector shows Shift'
+	);
+	await page.locator(`${board} [data-key-id="ShiftLeft"]`).click();
+	await page.waitForFunction(
+		(root) => document.querySelector(`${root} .keyviz-layer-control select`)?.value === 'all',
+		board
+	);
+	const geometry = page.locator(`${board} .keyviz-geometry-control select`);
+	await geometry.selectOption('ergodox');
+	await page.locator(`${board} svg.keyviz-geometry-ergodox`).waitFor({ state: 'attached' });
+	await geometry.selectOption('iso');
+	await page.locator(`${board} svg.keyviz-geometry-iso`).waitFor({ state: 'attached' });
+}
+
+/**
+ * Every board interaction of the site's keyboards.
+ * @param {import('playwright').Page} page
+ * @param {string} origin - The served site's origin.
+ * @param {string} basePath - "" or "/dev".
+ * @param {(page: object, origin: string, basePath: string, route: string) => Promise<void>} visit
+ */
+async function exerciseKeyboardBoard(page, origin, basePath, visit) {
+	const model = await ergoptiModel();
+	await visit(page, origin, basePath, '/ergopti');
+	await exerciseBoardClicks(page, model);
+	await exerciseBoardTools(page);
+	await visit(page, origin, basePath, '/ergopti/presentation');
+	await exerciseBoardSelectors(page, model);
+}
+
+module.exports = { exerciseKeyboardBoard, walkTo };

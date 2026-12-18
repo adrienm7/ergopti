@@ -24,6 +24,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
+const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 
 // Header menu: the three products, in the maintainer's order.
 const MENU = Object.freeze([
@@ -973,6 +974,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseDeadKeyLegends(page, origin, basePath);
 	await exerciseGeneratedKeyboard(page, origin, basePath);
 	await exerciseOtherLayoutKeyboard(page, origin, basePath);
+	await exerciseKeyboardBoard(page, origin, basePath, visit);
 	await exerciseStudioHandoff(page, origin, basePath);
 	await exerciseRedirects(page, origin, basePath);
 	await exercisePhone(page, origin, basePath);

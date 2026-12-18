@@ -1,7 +1,7 @@
 <script>
 	import * as stores_infos from '#lib/stores_infos.js';
-	import { layerChoices } from '#lib/keyboard/siteKeyboard.js';
-	import { onDestroy } from 'svelte';
+	import { keyboardLabels, layerChoices, loadKeyboardLocale } from '#lib/keyboard/siteKeyboard.js';
+	import { onDestroy, onMount } from 'svelte';
 
 	export let id;
 
@@ -9,15 +9,16 @@
 	let availableLayers = [];
 	let config;
 	let models;
+	let labels;
 
 	// The choices come from the shown layout: its layers, its dead keys and,
 	// with the plus variant, the navigation layer.
 	function refresh() {
-		if (!config || !models) return;
+		if (!config || !models || !labels) return;
 		const plus = config.plus === 'yes';
 		const model = plus && models.plus ? models.plus : models.standard;
 		layerValue = config.layer;
-		availableLayers = layerChoices(model, plus);
+		availableLayers = layerChoices(model, plus, labels, config.layer);
 	}
 
 	const stopConfig = stores_infos[id].subscribe((current) => {
@@ -27,6 +28,17 @@
 	const stopModels = stores_infos.layoutModels.subscribe((value) => {
 		models = value;
 		refresh();
+	});
+	// The words load in the browser: the catalogue is a public file, not a module.
+	onMount(() => {
+		loadKeyboardLocale()
+			.then((locale) => {
+				labels = keyboardLabels(locale);
+				refresh();
+			})
+			.catch((error) => {
+				console.error('[KeyboardControlButtonLayer] The keyboard words did not load:', error);
+			});
 	});
 	onDestroy(() => {
 		stopConfig();

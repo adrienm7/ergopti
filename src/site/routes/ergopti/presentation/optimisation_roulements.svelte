@@ -81,7 +81,7 @@
 	<p class="space-before-tiny">
 		Les roulements d’<Ergopti></Ergopti> sont visibles sur le clavier ci-dessous :
 	</p>
-	<SiteKeyboard id="roulements" />
+	<SiteKeyboard id="roulements" selectors />
 	<div style="height: 20px" />
 	<div
 		class="keyboard-control-rolls"

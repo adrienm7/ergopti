@@ -7,7 +7,8 @@
  * The site's own choices for the keyboards it draws with @ergopti/keyviz: which
  * .keylayout each layout and version reads, Ergopti's ErgoDox arrangement,
  * the tap-hold keys of the plus variant, the navigation layer read from its data, the
- * frequency colours, and the French words. Everything a key shows comes from
+ * frequency colours, the character names of the magnifier, and the words of the
+ * drawings, read from the shared locale catalogue. Everything a key shows comes from
  * a .keylayout or from data files: this module names keys by code and legend
  * id only, which the site keyboard typed-characters gate holds it to.
  *
@@ -22,11 +23,20 @@
  *    French locale, fetched only when that layer is shown.
  * 4. Explicit lifecycle: a drawing registers its controller under its id and
  *    unregisters it when it goes; a duplicate registration throws.
+ * 5. One layer state for the board and the controls: a store's layer value is
+ *    a keyviz layer state (storeLayerState, storeLayer), so a click on a
+ *    modifier or a dead key and the layer select change the same value.
  * ==============================================================================
  */
 
 import { asset } from '$app/paths';
-import { deadKeyText, getGeometry, parseKeylayout } from '@ergopti/keyviz';
+import {
+	deadKeyText,
+	getGeometry,
+	layerStateId,
+	parseKeylayout,
+	parseLayerStateId
+} from '@ergopti/keyviz';
 import characterFrequencies from '#lib/keyboard/data/characterFrequencies.json';
 import repoPaths from '#manifest/paths.json';
 
@@ -67,7 +77,10 @@ const ERGOPTI_ID = 'ergopti';
 // The drivers' shared data sits beside the shared web UI the Lab serves.
 const SHARED_DATA = publicRoot('lab.ui').replace(/\/ui$/, '');
 const NAV_LAYER_URL = `${SHARED_DATA}/layouts/data/layers.recommended.toml`;
+// The drawings speak the site's language: French.
 const LOCALE_URL = `${SHARED_DATA}/core/i18n/data/locales/fr.json`;
+// The Unicode names table of the layout editor, which the magnifier reads.
+const UNICODE_NAMES_URL = `${SHARED_DATA}/ui/layout_editor/unicode_names.js`;
 // The OS table the navigation drawing completes the shared one with: the
 // number row repeats the next action on Windows and Linux.
 const NAV_PLATFORM = 'windows';
@@ -144,95 +157,51 @@ const PLUS_TAP_HOLD = Object.freeze({
 	})
 });
 
-/** The key that holds the navigation layer, by geometry. */
-const LAYER_KEY = Object.freeze({ iso: 'AltLeft', ergodox: 'L_T1' });
-
-/** The modifier keys pressed while a layer shows, by geometry. */
-const PRESSED = Object.freeze({
-	iso: Object.freeze({
-		shift: ['ShiftLeft', 'ShiftRight'],
-		option: ['AltRight'],
-		shift_option: ['ShiftLeft', 'ShiftRight', 'AltRight'],
-		command: ['ControlLeft', 'ControlRight']
-	}),
-	ergodox: Object.freeze({
-		shift: ['R_T5'],
-		option: ['R_T4'],
-		shift_option: ['R_T5', 'R_T4'],
-		command: ['L_T0', 'R_T0']
-	})
-});
-
-/** The store layer values that show one layer alone, to its combination. */
-const SINGLE_LAYERS = Object.freeze({
+/**
+ * The store layer values that predate the layer state, to the keyviz layer
+ * they name; any other value is a keyviz layer state id (layerStateId).
+ */
+const STORE_LAYERS = Object.freeze({
+	Visuel: 'all',
 	Primary: 'base',
 	Shift: 'shift',
 	AltGr: 'option',
 	ShiftAltGr: 'shift_option',
-	Ctrl: 'command'
+	Ctrl: 'command',
+	Layer: 'layer'
 });
+const STORE_VALUES = Object.freeze(
+	Object.fromEntries(Object.entries(STORE_LAYERS).map(([value, layer]) => [layer, value]))
+);
 
 /** The store layer value of the keycap view and of the navigation layer. */
 export const KEYCAP_LAYER = 'Visuel';
 export const NAV_LAYER = 'Layer';
 export const DEAD_LAYER_PREFIX = 'dead:';
 const HEAT_STEPS = 10;
+// The frequency legend names the two ends of the scale.
+const HEAT_ENDS = Object.freeze({ low: 0, high: HEAT_STEPS - 1 });
 
-/** The French words of the drawings. */
-export const LABELS = Object.freeze({
-	layers: Object.freeze({
-		base: 'Primaire',
-		shift: 'Shift',
-		option: 'AltGr',
-		shift_option: 'Shift + AltGr',
-		caps: 'Verr. Maj.',
-		caps_shift: 'Verr. Maj. + Shift',
-		command: 'Ctrl'
-	}),
-	legends: Object.freeze({
-		escape: 'Échap',
-		tab: 'Tabulation',
-		caps_lock: 'Verrouillage des majuscules',
-		shift: 'Majuscule',
-		control: 'Ctrl',
-		alt: 'Alt',
-		alt_graph: 'AltGr',
-		meta: 'Windows',
-		menu: 'Menu',
-		space: 'Espace',
-		enter: 'Entrée',
-		backspace: 'Retour arrière',
-		delete: 'Supprimer',
-		layer: 'Couche de navigation',
-		one_shot: 'Majuscule pour une touche',
-		copy: 'Copier',
-		paste: 'Coller',
-		cut: 'Couper',
-		alt_tab: 'Alt + Tab'
-	}),
-	hands: Object.freeze({ left: 'gauche', right: 'droite' }),
-	fingers: Object.freeze({
-		pinky: 'auriculaire',
-		ring: 'annulaire',
-		middle: 'majeur',
-		index: 'index',
-		thumb: 'pouce'
-	}),
-	finger: 'Doigt',
-	deadKey: 'touche morte',
-	deadKeyOpen: 'Ce que donne la touche morte {key}. Échap pour revenir.',
-	deadKeyClosed: 'Retour à la disposition.',
-	empty: 'vide',
-	key: 'Touche',
-	tap: 'appui',
-	hold: 'maintien',
-	keyboard: 'Clavier {name}',
-	instructions:
-		'Les flèches passent d’une touche à l’autre ; Entrée sur une touche morte montre ce qu’elle donne.',
-	tableView: 'Voir le clavier sous forme de tableau',
-	tableCaption: '{name} : ce que tape chaque touche',
-	tableDeadCaption: '{name} : ce que donne chaque touche après la touche morte {key}'
-});
+/**
+ * The keyviz layer state a store layer value names.
+ * @param {string} value - A store layer value.
+ * @returns {{layer: string, deadKey: string|null}}
+ */
+export function storeLayerState(value) {
+	const state = parseLayerStateId(value);
+	return { ...state, layer: STORE_LAYERS[state.layer] ?? state.layer };
+}
+
+/**
+ * The store layer value of a keyviz layer state.
+ * @param {{layer: string, deadKey: string|null}} state
+ * @returns {string}
+ */
+export function storeLayer(state) {
+	const value = STORE_VALUES[state.layer] ?? state.layer;
+	if (state.deadKey === null) return value;
+	return layerStateId(state);
+}
 
 // ==============================
 // ======= 2/ Layout data =======
@@ -240,6 +209,97 @@ export const LABELS = Object.freeze({
 
 const modelCache = new Map();
 let registryPromise = null;
+let localePromise = null;
+let namesPromise = null;
+
+/** The site's locale catalogue, fetched once. */
+export function loadKeyboardLocale() {
+	localePromise ??= fetch(asset(LOCALE_URL)).then(async (response) => {
+		if (!response.ok) throw new Error(`The keyboard locale: HTTP ${response.status}`);
+		return response.json();
+	});
+	return localePromise;
+}
+
+/** One catalogue entry, refusing a missing key. */
+function text(locale, key) {
+	const value = locale[key];
+	if (typeof value !== 'string') throw new Error(`The locale has no ${key}`);
+	return value;
+}
+
+/** The catalogue entries under a prefix, by the rest of their key. */
+function family(locale, prefix) {
+	return Object.fromEntries(
+		Object.keys(locale)
+			.filter((key) => key.startsWith(prefix))
+			.map((key) => [key.slice(prefix.length), locale[key]])
+	);
+}
+
+/**
+ * The words of the drawings (keyviz labels), from the locale catalogue.
+ * @param {object} locale - From loadKeyboardLocale.
+ * @returns {object} keyviz labels, plus the frequency legend's words.
+ */
+export function keyboardLabels(locale) {
+	const word = (key) => text(locale, `keyviz.${key}`);
+	return Object.freeze({
+		layers: family(locale, 'keyviz.layer.'),
+		legends: family(locale, 'keyviz.legend.'),
+		hands: family(locale, 'keyviz.hand.'),
+		fingers: family(locale, 'keyviz.finger.'),
+		finger: word('finger_label'),
+		deadKey: word('dead_key'),
+		deadKeyOpen: word('dead_key_open'),
+		deadKeyClosed: word('dead_key_closed'),
+		empty: word('empty'),
+		key: word('key'),
+		tap: word('tap'),
+		hold: word('hold'),
+		keyboard: word('keyboard'),
+		instructions: word('instructions'),
+		tableView: word('table_view'),
+		tableCaption: word('table_caption'),
+		tableDeadCaption: word('table_dead_caption'),
+		terminator: word('terminator'),
+		allLayers: word('all_layers'),
+		deadKeyChoice: word('dead_key_choice'),
+		layerSelector: word('layer_selector'),
+		geometrySelector: word('geometry_selector'),
+		exportSvg: word('export_svg'),
+		exportPng: word('export_png'),
+		legendTitle: word('legend_title'),
+		legendSlots: word('legend_slots'),
+		legendDead: word('legend_dead'),
+		legendEmpty: word('legend_empty'),
+		legendSpace: word('legend_space'),
+		fingersTitle: word('fingers_title'),
+		deadPanel: word('dead_panel'),
+		deadPanelClose: word('dead_panel_close'),
+		layerShown: word('layer_shown'),
+		frequencyTitle: word('frequency_title'),
+		frequencyLow: word('frequency_low'),
+		frequencyHigh: word('frequency_high')
+	});
+}
+
+/**
+ * The Unicode name of a character, from the layout editor's names table,
+ * loaded on the first question.
+ * @param {string} char - One character.
+ * @returns {Promise<string|null>}
+ */
+export function characterName(char) {
+	namesPromise ??= new Promise((resolve, reject) => {
+		const script = document.createElement('script');
+		script.src = asset(UNICODE_NAMES_URL);
+		script.onload = () => resolve(window.UnicodeNames);
+		script.onerror = () => reject(new Error('The Unicode names did not load'));
+		document.head.append(script);
+	}).then((names) => names.ensure().then(() => names));
+	return namesPromise.then((names) => names.nameOf(char.codePointAt(0)));
+}
 
 /** Fetches and parses one .keylayout, once per URL. */
 function loadModel(path, convention) {
@@ -305,32 +365,51 @@ export async function loadLayoutModels(version, layout) {
  * The dead keys a layer select offers: those the layout's layers reach
  * directly, each with its label.
  * @param {object} model - A layout model.
+ * @param {object} labels - From keyboardLabels.
  * @returns {Array<[string, string]>} [label, store value] pairs.
  */
-export function deadKeyChoices(model) {
+export function deadKeyChoices(model, labels) {
 	const states = new Map();
 	for (const cells of Object.values(model.keys))
 		for (const cell of Object.values(cells))
 			if (cell.kind === 'dead' && !states.has(cell.state))
 				states.set(cell.state, deadKeyText(cell.terminator));
 	return [...states].map(([state, legend]) => [
-		`Touche morte ${legend}`,
+		`${labels.deadKeyChoice} ${legend}`,
 		DEAD_LAYER_PREFIX + state
 	]);
 }
 
-/** The layer select's text choices, then its dead keys. */
-export function layerChoices(model, plus) {
+/** The label of a store layer value the list does not name (a latched combination). */
+function stateLabel(model, value, labels) {
+	const { layer, deadKey } = storeLayerState(value);
+	const words = labels.layers[layer] ?? layer;
+	if (deadKey === null) return words;
+	return `${labels.deadKeyChoice} ${deadKeyText(model.deadKeys[deadKey].terminator)} + ${words}`;
+}
+
+/**
+ * The layer select's text choices, then its dead keys, then the current value
+ * when a click latched a combination the list does not name.
+ * @param {object} model - The shown layout model.
+ * @param {boolean} plus - Whether the plus variant (its navigation layer) shows.
+ * @param {object} labels - From keyboardLabels.
+ * @param {string} [current] - The store's layer value.
+ * @returns {Array<[string, string]>} [label, store value] pairs.
+ */
+export function layerChoices(model, plus, labels, current) {
 	const choices = [
-		['Visuel', KEYCAP_LAYER],
-		['➀ Primaire', 'Primary'],
-		['➁ Shift', 'Shift'],
-		['➂ AltGr', 'AltGr'],
-		['➃ Shift + AltGr', 'ShiftAltGr'],
-		['Ctrl', 'Ctrl'],
-		...deadKeyChoices(model)
+		[labels.layers.keycap, KEYCAP_LAYER],
+		[labels.layers.base, 'Primary'],
+		[labels.layers.shift, 'Shift'],
+		[labels.layers.option, 'AltGr'],
+		[labels.layers.shift_option, 'ShiftAltGr'],
+		[labels.layers.command, 'Ctrl'],
+		...deadKeyChoices(model, labels)
 	];
-	if (plus) choices.push(['★ Navigation', NAV_LAYER]);
+	if (plus) choices.push([labels.layers.layer, NAV_LAYER]);
+	if (current !== undefined && !choices.some(([, value]) => value === current))
+		choices.push([stateLabel(model, current, labels), current]);
 	return choices;
 }
 
@@ -383,7 +462,7 @@ export function loadNavOverlay() {
 		const keys = {};
 		for (const [code, value] of Object.entries(readNavLayer(toml, NAV_PLATFORM)))
 			keys[code] = navLabel(value, locale);
-		return Object.freeze({ name: 'Navigation', keys: Object.freeze(keys) });
+		return Object.freeze({ name: text(locale, 'keyviz.layer.layer'), keys: Object.freeze(keys) });
 	});
 	return navPromise;
 }
@@ -411,56 +490,83 @@ function addClass(keys, id, className) {
 }
 
 /**
+ * The frequency scale's legend: one swatch per heat step, its ends named.
+ * @param {object} labels - From keyboardLabels.
+ * @returns {{title: string, items: Array<{classes: string[], label: string}>}}
+ */
+function frequencyLegend(labels) {
+	const items = Array.from({ length: HEAT_STEPS }, (unused, step) => ({
+		classes: [`site-heat-${step}`],
+		label:
+			step === HEAT_ENDS.low
+				? labels.frequencyLow
+				: step === HEAT_ENDS.high
+					? labels.frequencyHigh
+					: ''
+	}));
+	return { title: labels.frequencyTitle, items };
+}
+
+/**
  * The keyviz configuration of one drawing.
  * @param {{name: string, standard: object, plus: object|null}} models - From loadLayoutModels.
  * @param {{plus: string, type: string, layer: string, color: string}} config - Its store.
  * @param {object|null} nav - The navigation overlay, when loaded.
- * @param {{hands?: string[]}} [extra] - A page's own restriction.
- * @returns {{model: object, geometry: object, options: object, colors: string}}
+ * @param {object} labels - From keyboardLabels.
+ * @param {{hands?: string[], only?: string[]}} [extra] - A page's own restriction.
+ * @returns {{model: object, geometry: object, options: object, colors: string,
+ *   layerState: object, overlays: object, colorLegend: 'fingers'|object|null}}
  * @throws {Error} On an unknown type or layer.
  */
-export function keyboardOptions(models, config, nav, extra = {}) {
+export function keyboardOptions(models, config, nav, labels, extra = {}) {
 	const type = config.type;
 	if (!Object.hasOwn(GEOMETRIES, type)) throw new Error(`Unknown keyboard type ${type}`);
 	const plus = config.plus === 'yes';
 	const model = plus && models.plus ? models.plus : models.standard;
 	const geometry = getGeometry(GEOMETRIES[type]);
 	const keys = {};
-	const options = { name: models.name, labels: LABELS, keys, ...extra };
+	const options = { name: models.name, labels, keys, ...extra };
 	if (type === 'ergodox') {
 		options.remap = ERGODOX_REMAP;
 		Object.assign(keys, ERGODOX_KEYS);
 	}
 	if (plus) Object.assign(keys, PLUS_TAP_HOLD[type]);
 
-	const layer = config.layer;
-	let pressed = [];
-	if (layer === KEYCAP_LAYER) {
+	const layerState = storeLayerState(config.layer);
+	const { layer, deadKey } = layerState;
+	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey))
+		throw new Error(`The layout has no dead key ${deadKey}`);
+	if (deadKey !== null) {
+		options.deadKey = deadKey;
+		if (layer === 'all') options.slots = ['base', 'shift'];
+		else options.single = layer;
+	} else if (layer === 'all') {
 		options.slots = ['base', 'shift'];
 		options.keycap = true;
 		if (type === 'iso') keys.Space = { caption: plus ? `${models.name}+` : models.name };
-	} else if (Object.hasOwn(SINGLE_LAYERS, layer)) {
-		options.single = SINGLE_LAYERS[layer];
-		pressed = PRESSED[type][options.single] ?? [];
-	} else if (layer.startsWith(DEAD_LAYER_PREFIX)) {
-		options.slots = ['base', 'shift'];
-		options.deadKey = layer.slice(DEAD_LAYER_PREFIX.length);
-	} else if (layer === NAV_LAYER) {
+	} else if (layer === 'layer') {
 		if (!nav) throw new Error('The navigation layer is shown before its data loaded');
 		options.overlay = nav;
-		keys[LAYER_KEY[type]] = { legend: 'layer' };
-		pressed = [LAYER_KEY[type]];
-	} else throw new Error(`Unknown keyboard layer ${layer}`);
-	for (const id of pressed) addClass(keys, id, 'keyviz-pressed');
+	} else if (layer === 'base' || Object.hasOwn(model.combinations, layer)) options.single = layer;
+	else throw new Error(`Unknown keyboard layer ${config.layer}`);
 
 	if (config.color === 'freq')
 		for (const key of geometry.keys) {
 			const heat = key.code ? heatClass(model, key.code) : null;
 			if (heat) addClass(keys, key.id, heat);
 		}
-	if (!model.deadKeys[options.deadKey ?? ''] && options.deadKey)
-		throw new Error(`The layout has no dead key ${options.deadKey}`);
-	return { model, geometry, options, colors: config.color === 'yes' ? 'fingers' : 'none' };
+	const colorLegend =
+		config.color === 'yes' ? 'fingers' : config.color === 'freq' ? frequencyLegend(labels) : null;
+	return {
+		model,
+		geometry,
+		options,
+		colors: config.color === 'yes' ? 'fingers' : 'none',
+		layerState,
+		// The plus variant offers its navigation layer; the page loads its labels.
+		overlays: plus ? { layer: nav } : {},
+		colorLegend
+	};
 }
 
 // ===============================
