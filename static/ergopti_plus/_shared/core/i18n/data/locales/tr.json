@@ -5463,8 +5463,6 @@
 	"updater.update_found_body": "Ergoptia {1} sürümü kullanılabilir.",
 	"updater.skip_version": "Bu sürümü atla",
 	"updater.ready_to_install_body": "Güncelleme hazır. Ergoptia yüklemek için yeniden başlar.",
-	"updater.install_and_restart": "Yükle ve yeniden başlat",
-	"updater.install_on_quit": "Ergoptia kapanınca yükle",
 	"updater.move_to_applications": "Güncellemeleri yüklemek için Ergoptia’nın Uygulamalar klasöründen çalışması gerekir. Oraya taşıyıp yeniden deneyin.",
 	"vscode.reload_required": "Yazım uzantısını etkinleştirmek için VSCode’u yeniden yükleyin (Cmd+Shift+P > Reload Window)",
 	"menu.llm.backend_runtime_missing": "yüklü değil",

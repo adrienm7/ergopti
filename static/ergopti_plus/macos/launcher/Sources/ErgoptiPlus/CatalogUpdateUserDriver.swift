@@ -8,7 +8,13 @@
 // on the server. Once Install is picked, closing the download window only
 // hides it: the update goes on and its next step shows again, as on Windows
 // and Linux; only Cancel stops it (UPD-05, decided by the agent on
-// 2026-11-21, to review by the maintainer). Each reply is answered once; dismissUpdateInstallation drops
+// 2026-11-21, to review by the maintainer). Install is the user's only choice:
+// once the update is downloaded and staged, it is installed and the app
+// relaunched at once, with no second « Install and relaunch » / « Install on
+// quit » prompt (maintainer report 2026-12-18). There is no background
+// install to keep consistent with: Sparkle never checks or downloads on its own
+// (UpdateConsentPolicy), every session is the Lua driver's handoff of a release
+// the user chose to install. Each reply is answered once; dismissUpdateInstallation drops
 // the pending ones without answering, as Sparkle requires. Sparkle's installer
 // progress agent, shown after the launcher quits to install, is a separate
 // process no user driver reaches (project memory:
@@ -40,7 +46,6 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 	private let currentVersion: () -> String
 	private let log: (String) -> Void
 	private var pendingUpdateReply: ((SPUUserUpdateChoice) -> Void)?
-	private var pendingReadyReply: ((SPUUserUpdateChoice) -> Void)?
 	private var pendingAcknowledgement: (() -> Void)?
 	private var cancellation: (() -> Void)?
 	private var expectedBytes: UInt64 = 0
@@ -78,12 +83,6 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 	private func answerUpdate(_ choice: SPUUserUpdateChoice) {
 		let reply = pendingUpdateReply
 		pendingUpdateReply = nil
-		reply?(choice)
-	}
-
-	private func answerReady(_ choice: SPUUserUpdateChoice) {
-		let reply = pendingReadyReply
-		pendingReadyReply = nil
 		reply?(choice)
 	}
 
@@ -137,11 +136,18 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 		reply: @escaping (SPUUserUpdateChoice) -> Void
 	) {
 		cancellation = nil
+		// A staged update was already chosen: install and relaunch now, as
+		// showReady does, instead of asking again (maintainer report 2026-12-18)
+		if stage == .installing && !informationOnly {
+			log("update \(version) already staged: installing and relaunching as chosen")
+			reply(.install)
+			return
+		}
 		guard let texts = resolveTexts() else {
 			reply(.dismiss)
 			return
 		}
-		let offer = texts.updateFound(version: version, stage: stage, informationOnly: informationOnly)
+		let offer = texts.updateFound(version: version, informationOnly: informationOnly)
 		pendingUpdateReply = reply
 		// A scheduled check must not steal focus; a check the user asked for may.
 		presenter.present(offer.prompt, activate: userInitiated) { [weak self] index in
@@ -246,17 +252,17 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 		presenter.showProgress(texts.installing(), fraction: fraction, onCancel: nil, onClose: nil)
 	}
 
+	/// The download the user asked for is staged: install it and relaunch now.
+	/// The user already chose Install; asking « Install and relaunch » or
+	/// « Install on quit » again was a second confirmation of the same choice
+	/// (maintainer report 2026-12-18). The installing window replaces the
+	/// download one while Sparkle quits the app to install.
 	func showReady(toInstallAndRelaunch reply: @escaping @Sendable (SPUUserUpdateChoice) -> Void) {
-		guard let texts = resolveTexts() else {
-			// Dismiss keeps the staged update for the next quit.
-			reply(.dismiss)
-			return
-		}
-		let offer = texts.readyToInstall()
-		pendingReadyReply = reply
-		presenter.present(offer.prompt, activate: true) { [weak self] index in
-			self?.answerReady(offer.choice(at: index))
-		}
+		cancellation = nil
+		downloadHidden = false
+		log("update staged: installing and relaunching as the user chose")
+		showInstallProgress(fraction: nil)
+		reply(.install)
 	}
 
 	func showInstallingUpdate(withApplicationTerminated applicationTerminated: Bool,
@@ -280,7 +286,6 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 
 	func dismissUpdateInstallation() {
 		pendingUpdateReply = nil
-		pendingReadyReply = nil
 		pendingAcknowledgement = nil
 		cancellation = nil
 		downloadHidden = false

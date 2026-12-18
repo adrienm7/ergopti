@@ -45,9 +45,6 @@ struct UpdatePromptTexts {
 		"updater.update_dialog_install",
 		"updater.update_dialog_later",
 		"updater.skip_version",
-		"updater.ready_to_install_body",
-		"updater.install_and_restart",
-		"updater.install_on_quit",
 		"updater.install_error_no_macos_archive",
 		"updater.no_connection",
 		"updater.install_error",
@@ -83,23 +80,11 @@ struct UpdatePromptTexts {
 		return value
 	}
 
-	/// The offer of a found update, by Sparkle's stage of that update.
-	func updateFound(version: String, stage: SPUUserUpdateStage, informationOnly: Bool) -> UpdateOffer {
+	/// The offer of an update found but not yet staged. A staged one
+	/// (SPUUserUpdateStage.installing) is never offered again: the user already
+	/// chose to install it, so CatalogUpdateUserDriver installs it at once.
+	func updateFound(version: String, informationOnly: Bool) -> UpdateOffer {
 		let title = text("updater.available_window_title")
-		switch stage {
-		case .installing:
-			// Already staged: "later" still installs it when ErgoptiPlus quits.
-			return UpdateOffer(
-				prompt: UpdatePrompt(
-					title: title,
-					message: text("updater.ready_to_install_body"),
-					buttons: [text("updater.install_and_restart"), text("updater.install_on_quit")]),
-				choices: [.install, .dismiss])
-		case .notDownloaded, .downloaded:
-			break
-		@unknown default:
-			break
-		}
 		let message = text("updater.update_found_body", [version])
 		if informationOnly {
 			return UpdateOffer(
@@ -119,16 +104,6 @@ struct UpdatePromptTexts {
 					text("updater.skip_version"),
 				]),
 			choices: [.install, .dismiss, .skip])
-	}
-
-	/// The downloaded update waits for a restart.
-	func readyToInstall() -> UpdateOffer {
-		return UpdateOffer(
-			prompt: UpdatePrompt(
-				title: text("updater.window_title"),
-				message: text("updater.ready_to_install_body"),
-				buttons: [text("updater.install_and_restart"), text("updater.install_on_quit")]),
-			choices: [.install, .dismiss])
 	}
 
 	/// The release the driver offered is not in the feed for this Mac: it has

@@ -151,19 +151,51 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		XCTAssertTrue(presenter.prompts[0].activate, "a check the user asked for comes to the front")
 	}
 
-	func testStagedUpdateOffersRestartOrInstallOnQuit() throws {
+	/// Maintainer report 2026-12-18: after Install, a second prompt still asked
+	/// « Install and relaunch » or « Install on quit ». A staged update was
+	/// already chosen: it installs and relaunches at once (install-without-reprompt).
+	func testStagedUpdateInstallsWithoutAskingAgain() throws {
 		let presenter = RecordingPresenter()
-		let (driver, catalog) = try makeDriver("ja", presenter: presenter)
+		let (driver, _) = try makeDriver("ja", presenter: presenter)
 		var replies: [SPUUserUpdateChoice] = []
 		driver.presentUpdateFound(version: "3", stage: .installing, userInitiated: true, informationOnly: false) {
 			replies.append($0)
 		}
-		XCTAssertEqual(presenter.prompts[0].prompt.buttons, [
-			try XCTUnwrap(catalog.text("updater.install_and_restart")),
-			try XCTUnwrap(catalog.text("updater.install_on_quit")),
-		])
-		presenter.choiceHandlers[0](1)
-		XCTAssertEqual(replies, [.dismiss], "install-on-quit keeps the staged update without relaunching")
+		XCTAssertTrue(presenter.prompts.isEmpty, "install-without-reprompt: a staged update asks nothing")
+		XCTAssertEqual(replies, [.install], "the staged update installs and relaunches")
+	}
+
+	/// The downloaded update installs and relaunches with no ready-to-install
+	/// prompt; the installing window shows while Sparkle quits the app.
+	func testReadyToInstallRelaunchesWithoutAPrompt() throws {
+		let presenter = RecordingPresenter()
+		let (driver, catalog) = try makeDriver("fr", presenter: presenter)
+		let box = ChoiceBox()
+		driver.showDownloadInitiated {}
+		driver.showReady(toInstallAndRelaunch: { box.choices.append($0) })
+		XCTAssertTrue(presenter.prompts.isEmpty, "install-without-reprompt: no « Install on quit » choice")
+		XCTAssertEqual(box.choices, [.install], "the update installs and the app relaunches")
+		let texts = try XCTUnwrap(UpdatePromptTexts(localization: catalog))
+		XCTAssertEqual(presenter.progress.last, texts.installing(), "the installing window replaces the download")
+		XCTAssertNil(presenter.progress.last?.cancelTitle, "installing cannot be cancelled")
+	}
+
+	/// The ready-to-install step needs no catalog: an unreadable one must not
+	/// keep the chosen update waiting for the next quit.
+	func testReadyToInstallInstallsEvenWithoutCatalog() {
+		let presenter = RecordingPresenter()
+		let driver = CatalogUpdateUserDriver(
+			textsProvider: { nil }, presenter: presenter,
+			currentVersion: { "1" }, log: { _ in })
+		let box = ChoiceBox()
+		driver.showReady(toInstallAndRelaunch: { box.choices.append($0) })
+		XCTAssertEqual(box.choices, [.install])
+		XCTAssertTrue(presenter.prompts.isEmpty)
+	}
+
+	/// Holds the choices a @Sendable reply records, which cannot mutate a local.
+	private final class ChoiceBox: @unchecked Sendable {
+		var choices: [SPUUserUpdateChoice] = []
 	}
 
 	func testDismissDropsPendingRepliesWithoutAnswering() throws {
@@ -363,7 +395,7 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		for code in try Self.localeCodes() {
 			let catalog = try Self.localization(code)
 			let texts = try XCTUnwrap(UpdatePromptTexts(localization: catalog))
-			let offer = texts.updateFound(version: "2", stage: .notDownloaded, informationOnly: false)
+			let offer = texts.updateFound(version: "2", informationOnly: false)
 			let bareOffer = try XCTUnwrap(catalog.text("updater.available_window_title"))
 			XCTAssertEqual(offer.prompt.title, bareOffer, "\(code) exposes a brandless heading")
 			var previous = Set(NSApplication.shared.windows.map { ObjectIdentifier($0) })

@@ -5463,8 +5463,6 @@
 	"updater.update_found_body": "גרסה {1} של Ergoptia זמינה.",
 	"updater.skip_version": "דלג על גרסה זו",
 	"updater.ready_to_install_body": "העדכון מוכן. Ergoptia יופעל מחדש כדי להתקין אותו.",
-	"updater.install_and_restart": "התקן והפעל מחדש",
-	"updater.install_on_quit": "התקן כאשר Ergoptia נסגר",
 	"updater.move_to_applications": "כדי להתקין עדכונים, יש להפעיל את Ergoptia מתיקיית היישומים. העבר אותו לשם ונסה שוב.",
 	"vscode.reload_required": "טען מחדש את VSCode (Cmd+Shift+P > Reload Window) להפעלת תוסף הכתיבה",
 	"menu.llm.backend_runtime_missing": "לא מותקן",

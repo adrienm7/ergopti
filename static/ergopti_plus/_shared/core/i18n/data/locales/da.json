@@ -5463,8 +5463,6 @@
 	"updater.update_found_body": "Version {1} af Ergoptia er tilgængelig.",
 	"updater.skip_version": "Spring denne version over",
 	"updater.ready_to_install_body": "Opdateringen er klar. Ergoptia genstarter for at installere den.",
-	"updater.install_and_restart": "Installer og genstart",
-	"updater.install_on_quit": "Installer, når Ergoptia lukkes",
 	"updater.move_to_applications": "Ergoptia skal køre fra mappen Programmer for at installere opdateringer. Flyt det dertil, og prøv igen.",
 	"vscode.reload_required": "Genindlæs VSCode (Cmd+Shift+P > Reload Window) for at aktivere skriveudvidelsen",
 	"menu.llm.backend_runtime_missing": "ikke installeret",

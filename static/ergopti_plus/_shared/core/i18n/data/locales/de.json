@@ -5463,8 +5463,6 @@
 	"updater.update_found_body": "Version {1} von Ergoptia ist verfügbar.",
 	"updater.skip_version": "Diese Version überspringen",
 	"updater.ready_to_install_body": "Das Update ist bereit. Ergoptia startet neu, um es zu installieren.",
-	"updater.install_and_restart": "Installieren und neu starten",
-	"updater.install_on_quit": "Beim Beenden von Ergoptia installieren",
 	"updater.move_to_applications": "Ergoptia muss aus dem Ordner „Programme“ gestartet werden, um Updates zu installieren. Verschieben Sie es dorthin und versuchen Sie es erneut.",
 	"vscode.reload_required": "Bitte VSCode neu laden (Cmd+Shift+P > Reload Window), um die Tipp-Erweiterung zu aktivieren",
 	"menu.llm.backend_runtime_missing": "nicht installiert",
