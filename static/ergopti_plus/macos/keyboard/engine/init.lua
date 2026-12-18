@@ -5360,8 +5360,8 @@ M.OWNED_REPAIR_REASONS = {
 }
 
 --- Installs Ergopti's own Karabiner runtime after the user confirmed it. The
---- caller reloads after telling the user, so the next owner admits it or names
---- the System Settings approval macOS may still wait for
+--- caller then admits it again in place (M.readmit_owned_runtime), so the owner
+--- admits it or names the System Settings approval macOS may still wait for
 --- (ai/ui/owned_runtime_install.lua).
 --- @param on_done function fn(ok, reason|nil, detail|nil) called once.
 --- @return boolean started False when the owned runtime is not blocked by a missing install.
@@ -5374,6 +5374,29 @@ function M.install_owned_runtime(on_done)
 	end
 	require("diagnostics.adapters.runtime_owner_ports").install_runtime(on_done)
 	return true
+end
+
+--- The journal of confirmed install attempts, which breaks an install loop
+--- (ai/ui/owned_runtime_install.lua, field report 2026-12-18).
+--- @return table journal { read, write, clear }.
+function M.owned_install_journal()
+	return require("diagnostics.adapters.runtime_owner_ports").install_journal()
+end
+
+--- Admits the owned runtime again in place after its install or service
+--- repair. The install is offered only while the owner is blocked before any
+--- capture, so this launch's single-use capture is still unspent and the
+--- activation rule starts the owner again without a reload; it reloads by
+--- itself when a capture was spent (field report 2026-12-18: the reload after
+--- every install restarted the app and offered the install again).
+--- @return boolean applied False when the owner could not be bound.
+function M.readmit_owned_runtime()
+	if not M._owned.selected() then
+		Logger.error(LOG, "Owned runtime readmission refused: the owned runtime is not selected.")
+		return false
+	end
+	Logger.info(LOG, "Admitting the owned runtime again after its install, without a restart…")
+	return M._owned.reconcile() == true
 end
 
 --- Restarts the services of the installed owned runtime after the user

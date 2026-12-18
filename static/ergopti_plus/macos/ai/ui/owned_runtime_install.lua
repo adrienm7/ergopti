@@ -4,8 +4,9 @@
 --- MODULE: Owned Runtime Install Offer
 --- DESCRIPTION:
 --- Asks the user to install Ergopti's own Karabiner runtime (ADR 011, WP8),
---- then says what happened and reloads after a success, so the next start
---- admits the runtime or names the driver approval macOS still waits for.
+--- then says what happened and admits the runtime again in place after a
+--- success, so the owner admits it or names the driver approval macOS still
+--- waits for, without restarting the app.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Explicit Confirmation: nothing runs before the click, and the dialog
@@ -27,6 +28,14 @@
 ---    operation again without asking twice, and names the log file; the steps
 ---    themselves show in the progress window of
 ---    keyboard/ui/runtime_install_progress.lua (field report 2026-12-16).
+--- 9. No Restart, No Loop (field report 2026-12-18: « it installs, then the app
+---    restarts, then it asks me to install again »): a success admits the
+---    runtime in place instead of reloading, since the offer only exists while
+---    this launch's single-use capture is unspent. Every confirmed attempt is
+---    written to a journal before it runs; the next launch that still finds the
+---    runtime blocked shows what became of that attempt, with the log path and
+---    « Retry », instead of the plain offer, and after MAX_ATTEMPTS it stops
+---    offering at startup (the Tap-Holds row stays).
 --- 8. Localized Reasons Only: every other refusal shows its own sentence in
 ---    the user's language (M.reason_sentence, the progress window's too). The
 ---    technical detail, English by contract, stays in the log the install
@@ -43,6 +52,20 @@ local LOG = "owned_runtime_install"
 
 -- The reasons of keyboard/adapters/runtime/install.lua this module acts on.
 local REASON = require("keyboard.adapters.runtime.install").REASON
+
+--- The confirmed attempts after which a launch no longer offers the install by
+--- itself; the Tap-Holds row still does.
+M.MAX_ATTEMPTS = 3
+
+--- The outcomes an attempt journal records.
+M.OUTCOME = { RUNNING = "running", FAILED = "failed", INSTALLED = "installed", CANCELLED = "cancelled" }
+
+-- The sentence of each outcome a later launch reports. Each key is spelt whole.
+local OUTCOME_TEXT = {
+	running = "karabiner.owned_install.previous.interrupted",
+	failed = "karabiner.owned_install.previous.failed",
+	installed = "karabiner.owned_install.previous.installed",
+}
 
 
 
@@ -113,12 +136,24 @@ local function validate(remap, offer)
 	end
 end
 
---- Shows the outcome on the timer scheduler, then reloads after a success or
---- runs the operation again when the user asks to retry a failure.
+--- Records an attempt's outcome in the optional journal; a refused write is
+--- logged, since the next launch then cannot tell what this attempt became.
+--- @param journal table|nil { read, write, clear }.
+--- @param count number Attempt number.
+--- @param outcome string One of M.OUTCOME.
+local function record(journal, count, outcome)
+	if not journal then return end
+	if journal.write(count, outcome) ~= true then
+		Logger.error(LOG, "The owned runtime install attempt %d (%s) could not be journaled.", count, outcome)
+	end
+end
+
+--- Shows the outcome on the timer scheduler, then admits the runtime again
+--- after a success or runs the operation again when the user asks to retry.
 --- @param offer table OFFERS entry.
 --- @param ok boolean True when the operation finished.
 --- @param reason string|nil Stable refusal reason.
---- @param reload function fn() reloading the driver.
+--- @param reload function fn() admitting the runtime again in place.
 --- @param retry function fn() running the operation again.
 --- @return boolean scheduled
 local function report(offer, ok, reason, reload, retry)
@@ -153,29 +188,55 @@ end
 --- Runs the offer's operation and reports its outcome.
 --- @param offer table OFFERS entry.
 --- @param remap table Remap facade.
---- @param reload function fn() reloading the driver.
+--- @param reload function fn() admitting the runtime again in place.
+--- @param journal table|nil Attempt journal of the install offer.
 --- @return boolean started
-local function run_offer(offer, remap, reload)
-	local function retry() run_offer(offer, remap, reload) end
+local function run_offer(offer, remap, reload, journal)
+	local function retry() run_offer(offer, remap, reload, journal) end
+	local previous = journal and journal.read() or nil
+	local count = (previous and previous.count or 0) + 1
+	-- Written first: a launch that dies during the install still finds it (field report 2026-12-18).
+	record(journal, count, M.OUTCOME.RUNNING)
 	-- The detail is logged by keyboard/adapters/runtime/install.lua and never shown.
 	local started = remap[offer.operation](function(ok, reason)
+		if ok == true then record(journal, count, M.OUTCOME.INSTALLED)
+		elseif reason == REASON.CANCELLED then record(journal, count, M.OUTCOME.CANCELLED)
+		else record(journal, count, M.OUTCOME.FAILED) end
 		report(offer, ok == true, reason, reload, retry)
 	end)
 	if started ~= true then
+		record(journal, count, M.OUTCOME.FAILED)
 		report(offer, false, REASON.NOT_OFFERED, reload, retry)
 		return false
 	end
 	return true
 end
 
+--- The default way back after a success: admit the runtime again in place
+--- (keyboard/engine/init.lua readmit_owned_runtime), reloading only when the
+--- facade cannot.
+--- @param remap table Remap facade.
+--- @return function readmit
+local function default_readmit(remap)
+	return function()
+		if type(remap.readmit_owned_runtime) == "function" and remap.readmit_owned_runtime() == true then return end
+		Logger.warn(LOG, "The owned runtime could not be admitted in place; reloading instead.")
+		hs.reload()
+	end
+end
+
 --- Asks, then runs the offer on confirmation.
 --- @param offer table OFFERS entry.
 --- @param remap table Remap facade.
---- @param reload function|nil fn() reloading the driver; defaults to hs.reload.
+--- @param reload function|nil fn() admitting the runtime again; defaults to default_readmit.
+--- @param journal table|nil Attempt journal { read, write, clear } of the install offer.
 --- @return boolean started
-local function open_offer(offer, remap, reload)
+local function open_offer(offer, remap, reload, journal)
 	validate(remap, offer)
-	reload = reload or function() hs.reload() end
+	reload = reload or default_readmit(remap)
+	if not journal and offer == OFFERS.install and type(remap.owned_install_journal) == "function" then
+		journal = remap.owned_install_journal()
+	end
 	local confirm = i18n.get(offer.texts.confirm)
 	local clicked = require("core.ui.engine.dialog_util").block_alert(i18n.get(offer.texts.title),
 		i18n.get(offer.texts.body), confirm, i18n.get("common.later"), "informational")
@@ -184,7 +245,7 @@ local function open_offer(offer, remap, reload)
 		return false
 	end
 	Logger.info(LOG, "Owned runtime %s confirmed by the user.", offer.name)
-	return run_offer(offer, remap, reload)
+	return run_offer(offer, remap, reload, journal)
 end
 
 
@@ -195,11 +256,48 @@ end
 -- ==============================
 
 --- Asks, then installs the owned runtime on confirmation (Tap-Holds menu row).
---- @param remap table Remap facade { install_owned_runtime(on_done) }.
---- @param reload function|nil fn() reloading the driver; defaults to hs.reload.
+--- @param remap table Remap facade { install_owned_runtime(on_done), readmit_owned_runtime() }.
+--- @param reload function|nil fn() admitting the runtime again; defaults to the facade's readmit.
+--- @param journal table|nil Attempt journal { read() -> {count, outcome}|nil, write(count, outcome), clear() }.
 --- @return boolean started True when the install started.
-function M.open(remap, reload)
-	return open_offer(OFFERS.install, remap, reload)
+function M.open(remap, reload, journal)
+	return open_offer(OFFERS.install, remap, reload, journal)
+end
+
+--- The sentence a later launch shows for an earlier attempt, or nil when that
+--- attempt needs none (cancelled at the prompt: the plain offer is right).
+--- @param attempt table|nil Journal record { count, outcome }.
+--- @return string|nil key Translation key.
+function M.attempt_text(attempt)
+	if type(attempt) ~= "table" then return nil end
+	return OUTCOME_TEXT[attempt.outcome]
+end
+
+--- Tells what became of the earlier attempt, with the log path, and runs the
+--- install again only when the user asks: the one administrator prompt follows
+--- « Retry » directly (field report 2026-12-18: the plain offer came back at
+--- every launch, so a failed install looped).
+--- @param remap table Remap facade.
+--- @param attempt table Journal record { count, outcome } with an attempt_text.
+--- @param reload function|nil fn() admitting the runtime again; defaults to the facade's readmit.
+--- @param journal table Attempt journal.
+--- @return boolean started True when the install started.
+function M.open_after_attempt(remap, attempt, reload, journal)
+	validate(remap, OFFERS.install)
+	local key = M.attempt_text(attempt)
+	assert(key ~= nil, "owned_runtime_install.open_after_attempt(): the attempt needs no explanation")
+	reload = reload or default_readmit(remap)
+	local retry = i18n.get("karabiner.install_progress.retry")
+	local body = i18n.format("karabiner.owned_install.previous_attempt", attempt.count, i18n.get(key))
+		.. "\n\n" .. i18n.format("karabiner.install_progress.log_hint", tostring(Logger.today_log_path()))
+	local clicked = require("core.ui.engine.dialog_util").block_alert(i18n.get(OFFERS.install.texts.title), body,
+		retry, i18n.get("common.later"), "warning")
+	if clicked ~= retry then
+		Logger.info(LOG, "Owned runtime install retry after attempt %d (%s) postponed.", attempt.count, attempt.outcome)
+		return false
+	end
+	Logger.info(LOG, "Owned runtime install retried by the user after attempt %d (%s).", attempt.count, attempt.outcome)
+	return run_offer(OFFERS.install, remap, reload, journal)
 end
 
 --- Asks, then repairs the installed runtime's service on confirmation

@@ -275,6 +275,68 @@ helpers.describe("owned runtime first install", function()
 		end
 	end)
 
+	-- Field report 2026-12-18: « it installs, then the app restarts, then it asks me to install again ».
+	helpers.it("admits in place after a success and journals every attempt (install-loop)", function()
+		local Dialog, alerts, scheduled = nil, {}, {}
+		local function load(answers)
+			package.loaded["ai.ui.owned_runtime_install"] = nil
+			local dialog_util = { block_alert = function(title, body, first)
+				alerts[#alerts + 1] = { title = title, body = body }
+				return answers and answers[#alerts] or first
+			end }
+			local deferred = { after = function(_, fn) scheduled[#scheduled + 1] = fn; return true end }
+			Dialog = helpers.load_with_stubs("ai.ui.owned_runtime_install", {
+				["core.ui.engine.dialog_util"] = dialog_util,
+				["core.timing.engine.deferred_work"] = deferred,
+			})
+			package.loaded["core.ui.engine.dialog_util"] = dialog_util
+			package.loaded["core.timing.engine.deferred_work"] = deferred
+		end
+		local record = nil
+		local writes = {}
+		local journal = {
+			read = function() return record end,
+			write = function(count, outcome) record = { count = count, outcome = outcome }; writes[#writes + 1] = count .. ":" .. outcome; return true end,
+			clear = function() record = nil; return true end,
+		}
+		load()
+		local readmitted, outcome = 0, nil
+		local remap = {
+			install_owned_runtime = function(on_done)
+				helpers.assert_eq(record.outcome, "running", "the attempt is journaled before it runs")
+				on_done(outcome == nil, outcome, "detail")
+				return true
+			end,
+			readmit_owned_runtime = function() readmitted = readmitted + 1; return true end,
+		}
+		helpers.assert_eq(Dialog.open(remap, nil, journal), true)
+		scheduled[#scheduled]()
+		helpers.assert_eq(readmitted, 1, "a success admits the runtime in place, no restart")
+		helpers.assert_eq(writes, { "1:running", "1:installed" })
+		outcome = "install_failed"
+		Dialog.open(remap, nil, journal)
+		helpers.assert_eq(writes[#writes], "2:failed", "the count grows with every confirmed attempt")
+		helpers.assert_eq(readmitted, 1, "a failure never readmits")
+		-- The next launch explains the earlier attempt and retries with no second confirmation.
+		alerts, scheduled = {}, {}
+		load()
+		outcome = nil
+		helpers.assert_eq(Dialog.attempt_text({ count = 1, outcome = "cancelled" }), nil, "a closed prompt needs no explanation")
+		helpers.assert_eq(Dialog.open_after_attempt(remap, record, nil, journal), true)
+		helpers.assert_eq(#alerts, 1, "one dialog, then the administrator prompt")
+		helpers.assert_contains(alerts[1].body, "karabiner.owned_install.previous_attempt")
+		helpers.assert_true(alerts[1].body:find("karabiner.install_progress.log_hint", 1, true) ~= nil
+			or alerts[1].body:find(".log", 1, true) ~= nil, "the explanation names the log")
+		helpers.assert_eq(writes[#writes], "3:installed")
+		alerts = {}
+		load({ "common.later" })
+		helpers.assert_eq(Dialog.open_after_attempt(remap, { count = 3, outcome = "failed" }, nil, journal), false)
+		helpers.assert_eq(writes[#writes], "3:installed", "« Later » starts nothing")
+		package.loaded["core.ui.engine.dialog_util"] = nil
+		package.loaded["core.timing.engine.deferred_work"] = nil
+		package.loaded["ai.ui.owned_runtime_install"] = nil
+	end)
+
 	-- Field report 2026-12-16: the French dialog embedded the English technical reason.
 	helpers.it("gives every refusal a localized sentence and keeps the detail out of the dialog", function()
 		local Install = require("keyboard.adapters.runtime.install")

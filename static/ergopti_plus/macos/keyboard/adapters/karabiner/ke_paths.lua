@@ -100,6 +100,10 @@ M.OWNED = {
 	-- The downloaded, verified runtime artifact, one folder per pinned version
 	-- (keyboard/adapters/runtime/artifact_fetch.lua). Never /Applications.
 	ARTIFACT_HOME = SUPPORT_HOME .. "/RemapRuntime",
+	-- The last confirmed install attempt and what became of it, so a launch that
+	-- still finds the runtime blocked explains it instead of looping
+	-- (ai/ui/owned_runtime_install.lua).
+	INSTALL_JOURNAL = SUPPORT_HOME .. "/RemapRuntime/install-attempt",
 	-- Written when Ergopti closed the user's own Karabiner, cleared once it was
 	-- given back (keyboard/adapters/runtime/activation.lua).
 	CLOSED_OTHER_MARKER = OWNED_CONFIG_DIR .. "/closed-other-karabiner",

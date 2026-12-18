@@ -43,6 +43,9 @@ local M = {}
 local FileSystem = require("core.fs.adapters.file_system")
 local FieldCheckPorts = require("diagnostics.adapters.field_check_ports")
 local NativePath = require("core.fs.engine.native_path")
+local Logger = require("core.logger.engine.logger")
+
+local LOG = "remap.runtime_owner_ports"
 
 -- Seconds an observation may take before it is a failure rather than an answer.
 local COMMAND_TIMEOUT = 5
@@ -232,6 +235,37 @@ function M.marker()
 	}
 end
 
+--- The persisted journal of the last confirmed install attempt: `<count>|<outcome>`.
+--- @return table journal { read() -> { count, outcome }|nil, write(count, outcome) -> ok, clear() -> ok }.
+function M.install_journal()
+	local path = FileSystem.expand_path(require("keyboard.adapters.karabiner.ke_paths").OWNED.INSTALL_JOURNAL)
+	local outcomes = require("ai.ui.owned_runtime_install").OUTCOME
+	local known = {}
+	for _, outcome in pairs(outcomes) do known[outcome] = true end
+	return {
+		read = function()
+			if FileSystem.exists(path) ~= true then return nil end
+			local text = FileSystem.read(path)
+			local count, outcome = type(text) == "string" and text:match("^(%d+)|(%l+)\n?$")
+			count = math.tointeger(tonumber(count))
+			if not count or not known[outcome] then
+				Logger.warn(LOG, "The owned runtime install journal is unreadable; it counts as no attempt.")
+				return nil
+			end
+			return { count = count, outcome = outcome }
+		end,
+		write = function(count, outcome)
+			assert(math.type(count) == "integer" and count > 0 and known[outcome], "Invalid install journal record")
+			return FileSystem.prepare_parent_for_create(path) == true
+				and FileSystem.write(path, string.format("%d|%s\n", count, outcome)) == true
+		end,
+		clear = function()
+			if FileSystem.exists(path) ~= true then return true end
+			return FileSystem.delete(path) == true
+		end,
+	}
+end
+
 --- Tells the user that Ergopti closed their Karabiner and when it comes back.
 local function announce_closed()
 	local i18n = require("core.i18n.engine.i18n")
@@ -294,12 +328,33 @@ function M.automatic_observer(notify)
 		or require("core.lifecycle.engine.dev_source").is_active()
 	return function(state, reason)
 		if field_run then return notice(state, reason) end
+		if state == "admitted" or state == "ready" then
+			-- The runtime works: an earlier attempt needs no explanation any more.
+			if M.install_journal().clear() ~= true then
+				Logger.error(LOG, "The owned runtime install journal could not be cleared after admission.")
+			end
+			return
+		end
 		-- A refused identity settles as failed, after the capture was requested.
 		if (state == "unavailable" or state == "failed") and not offered
 			and require("keyboard.engine").OWNED_INSTALL_REASONS[reason] == true then
 			offered = true
+			local journal = M.install_journal()
+			local attempt = journal.read()
+			local Dialog = require("ai.ui.owned_runtime_install")
+			if Dialog.attempt_text(attempt) and attempt.count >= Dialog.MAX_ATTEMPTS then
+				-- Field report 2026-12-18: the offer came back at every launch. Past the limit the
+				-- launch only says so; the Tap-Holds row still offers the install.
+				Logger.warn(LOG, "Owned runtime install not offered at startup after %d attempts (last: %s).",
+					attempt.count, attempt.outcome)
+				notify(require("core.i18n.engine.i18n").format("karabiner.owned_install.attempts_exhausted",
+					attempt.count))
+				return
+			end
 			local committed = require("core.timing.engine.deferred_work").after(0, function()
-				require("ai.ui.owned_runtime_install").open(require("keyboard.engine"))
+				local engine = require("keyboard.engine")
+				if Dialog.attempt_text(attempt) then return Dialog.open_after_attempt(engine, attempt, nil, journal) end
+				Dialog.open(engine, nil, journal)
 			end, "owned_runtime_install.offer")
 			if committed == true then return end
 		elseif state == "unavailable" and reason == require("keyboard.adapters.runtime.vhid").REASON_NOT_ACTIVE then

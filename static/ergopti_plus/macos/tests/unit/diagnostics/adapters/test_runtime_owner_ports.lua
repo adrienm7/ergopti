@@ -118,7 +118,9 @@ helpers.describe("owned runtime ports", function()
 		local offers, deferred, shown = 0, {}, {}
 		package.loaded["keyboard.engine"] = { OWNED_INSTALL_REASONS = { runtime_not_installed = true } }
 		package.loaded["core.timing.engine.deferred_work"] = { after = function(_, fn) deferred[#deferred + 1] = fn; return true end }
-		package.loaded["ai.ui.owned_runtime_install"] = { open = function() offers = offers + 1; return true end }
+		package.loaded["ai.ui.owned_runtime_install"] = { open = function() offers = offers + 1; return true end,
+			attempt_text = function() return nil end, MAX_ATTEMPTS = 3 }
+		Ports.install_journal = function() return { read = function() return nil end, clear = function() return true end } end
 		local ok, failure = pcall(function()
 			local observe = Ports.automatic_observer(function(text) shown[#shown + 1] = text end)
 			observe("unavailable", "runtime_not_installed")
@@ -147,7 +149,9 @@ helpers.describe("owned runtime ports", function()
 		local offers, deferred = 0, {}
 		package.loaded["keyboard.engine"] = { OWNED_INSTALL_REASONS = { capture_identity_refused = true } }
 		package.loaded["core.timing.engine.deferred_work"] = { after = function(_, fn) deferred[#deferred + 1] = fn; return true end }
-		package.loaded["ai.ui.owned_runtime_install"] = { open = function() offers = offers + 1; return true end }
+		package.loaded["ai.ui.owned_runtime_install"] = { open = function() offers = offers + 1; return true end,
+			attempt_text = function() return nil end, MAX_ATTEMPTS = 3 }
+		Ports.install_journal = function() return { read = function() return nil end, clear = function() return true end } end
 		local ok, failure = pcall(function()
 			local observe = Ports.automatic_observer(function() end)
 			observe("failed", "capture_identity_refused")
@@ -156,6 +160,43 @@ helpers.describe("owned runtime ports", function()
 			helpers.assert_eq(offers, 1)
 			observe("failed", "capture_lost")
 			helpers.assert_eq(#deferred, 1, "a lost capture is not an install reason")
+		end)
+		for name, value in pairs(saved) do package.loaded[name] = value end
+		assert(ok, failure)
+	end)
+
+	-- Field report 2026-12-18: « it installs, then the app restarts, then it asks me to install again ».
+	helpers.it("explains an earlier attempt instead of looping, and stops offering after the limit", function()
+		load_ports(function() return 0, "" end)
+		local Ports = package.loaded["diagnostics.adapters.runtime_owner_ports"]
+		local saved = {}
+		for _, name in ipairs({ "keyboard.engine", "core.timing.engine.deferred_work", "ai.ui.owned_runtime_install" }) do
+			saved[name] = package.loaded[name]
+		end
+		local calls, deferred, shown, cleared = {}, {}, {}, 0
+		local attempt = { count = 1, outcome = "running" }
+		package.loaded["keyboard.engine"] = { OWNED_INSTALL_REASONS = { runtime_not_installed = true } }
+		package.loaded["core.timing.engine.deferred_work"] = { after = function(_, fn) deferred[#deferred + 1] = fn; return true end }
+		package.loaded["ai.ui.owned_runtime_install"] = {
+			MAX_ATTEMPTS = 3,
+			attempt_text = function(record) return record and record.outcome ~= "cancelled" and "text" or nil end,
+			open = function() calls[#calls + 1] = "open"; return true end,
+			open_after_attempt = function(_, record) calls[#calls + 1] = "after:" .. record.count; return true end,
+		}
+		Ports.install_journal = function()
+			return { read = function() return attempt end, clear = function() cleared = cleared + 1; return true end }
+		end
+		local ok, failure = pcall(function()
+			Ports.automatic_observer(function(text) shown[#shown + 1] = text end)("unavailable", "runtime_not_installed")
+			deferred[1]()
+			helpers.assert_eq(calls, { "after:1" }, "an interrupted attempt is explained, never offered plainly again")
+			attempt = { count = 3, outcome = "failed" }
+			Ports.automatic_observer(function(text) shown[#shown + 1] = text end)("unavailable", "runtime_not_installed")
+			helpers.assert_eq(#deferred, 1, "past the limit no dialog is scheduled")
+			helpers.assert_eq(shown, { "karabiner.owned_install.attempts_exhausted" })
+			local observe = Ports.automatic_observer(function() end)
+			observe("admitted", nil)
+			helpers.assert_eq(cleared, 1, "an admitted runtime closes the journal")
 		end)
 		for name, value in pairs(saved) do package.loaded[name] = value end
 		assert(ok, failure)
