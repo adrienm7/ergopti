@@ -1,9 +1,9 @@
 {
-	"_comment": "Classification rules of tools/audit/product-name-occurrences.cjs. Every occurrence of the layout's name not followed by « a » (the application's name) is classified by the first rule that matches it. A rule matches when every condition it states holds: `path` (globs, any), `not_path` (globs, none), `segment` (the identifier from the hit to its end: letters, digits, _, -, +, ➕), `whole` (the same identifier with what is glued before the hit), `span` (the wider token: also . / \\ @ :) and `line` (the whole line), each regex tested case-sensitively unless `flags` says otherwise. Templates keep the names out of this file: {PRODUCT.former.FIELD} is every former value of a product field (folder_only entries excluded), {PRODUCT.current.FIELD} the current one, {rdns} and {rdns.former} the reverse-DNS roots; path globs take manifest/paths.json ids ({docs.audits}; {APP} and {APP.x} stand for the application root ids, named after its slug). Classes: layout (the keyboard layout, its variants, files, ids and the project brand), lab (the layout editor), lab_rename (the Lab former name outside history: to rename), domain (ergopti.fr), reverse_dns (the reverse-DNS root), repo (the adrienm7/ergopti repository and its checkout), former_record (history and the tables that name former names on purpose), app (means the application: to rename). An app rule with `defer` states why that occurrence keeps its name for now; the report counts it apart. An occurrence no rule matches is reported as unclassified.",
+	"_comment": "Classification rules of the product-name-occurrences.cjs audit beside this file. Every occurrence of the layout's name not followed by « a » (the application's name) is classified by the first rule that matches it. A rule matches when every condition it states holds: `path` (globs, any), `not_path` (globs, none), `segment` (the identifier from the hit to its end: letters, digits, _, -, +, ➕), `whole` (the same identifier with what is glued before the hit), `span` (the wider token: also . / \\ @ :) and `line` (the whole line), each regex tested case-sensitively unless `flags` says otherwise. Templates keep the names out of this file: {PRODUCT.former.FIELD} is every former value of a product field (folder_only entries excluded), {PRODUCT.current.FIELD} the current one, {rdns} and {rdns.former} the reverse-DNS roots; path globs take manifest/paths.json ids ({docs.audits}; {APP} and {APP.x} stand for the application root ids, named after its slug). Classes: layout (the keyboard layout, its variants, files, ids and the project brand), lab (the layout editor), lab_rename (the Lab former name outside history: to rename), domain (ergopti.fr), reverse_dns (the reverse-DNS root), repo (the adrienm7/ergopti repository and its checkout), former_record (history and the tables that name former names on purpose), app (means the application: to rename). An app rule with `defer` states why that occurrence keeps its name for now; the report counts it apart. An occurrence no rule matches is reported as unclassified.",
 	"schema": 1,
 	"exclude": [
-		"tools/audit/product-name-occurrences.cjs",
-		"tools/audit/product-name-occurrences.rules.json",
+		"{tools}/audit/product-name-occurrences.cjs",
+		"{tools}/audit/product-name-occurrences.rules.json",
 		"{docs.audits}/product-name-occurrences.json",
 		"**/package-lock.json",
 		"uv.lock",
@@ -16,11 +16,17 @@
 		},
 		{
 			"id": "layouts",
-			"path": ["{ergopti}/**", "{layouts}/**", "src/shared/layouts/**"]
+			"path": ["{ergopti}/**", "{layouts}/**", "{layouts.registry}/**"]
 		},
 		{
 			"id": "site",
-			"path": ["{site}/**", "src/shared/**", "{benchmarks}/**", "packages/**"]
+			"path": [
+				"{site}/**",
+				"{corpus}/**",
+				"{layouts.registry}/**",
+				"{benchmarks}/**",
+				"{packages}/**"
+			]
 		},
 		{
 			"id": "tools",
@@ -53,12 +59,12 @@
 				"{APP.docs}/adr/**",
 				"CHANGELOG*.md",
 				"**/CHANGELOG*.md",
-				"docs/memory/maintainer-decisions.md",
-				"docs/memory/rejected_proposals.md",
+				"{docs.memory}/maintainer-decisions.md",
+				"{docs.memory}/rejected_proposals.md",
 				"{docs.plans}/**",
 				"manifest/**",
-				"tools/lint/product-name-literal-baseline.json",
-				"tools/lint/repo-path-literal-baseline.json"
+				"{tools.lint}/product-name-literal-baseline.json",
+				"{tools.lint}/repo-path-literal-baseline.json"
 			],
 			"why": "Dated records (audits, plans, ADRs, changelogs, decisions), the manifests that define the names, and the ratchet baselines that count them: history keeps the names it was written with."
 		},
@@ -113,7 +119,7 @@
 			"id": "app.root_folder",
 			"class": "app",
 			"span": "(?:^|[/\\\\'\"`])(?:{app.former.folder})(?:[/\\\\'\"`]|$)",
-			"defer": "The app root folder: restructure batch M6 moves it with tools/maintainer/move-folder.cjs, its mirrors and the reseal in one commit (TODO.md « Restructure batches »).",
+			"defer": "The app root folder: restructure batch M6 moves it with the folder mover (move-folder.cjs), its mirrors and the reseal in one commit (TODO.md « Restructure batches »).",
 			"why": "The application's root folder in the repository."
 		},
 		{
@@ -207,9 +213,9 @@
 			"path": [
 				"{ergopti}/**",
 				"{layouts}/**",
-				"src/shared/layouts/**",
+				"{layouts.registry}/**",
 				"{site}/**",
-				"src/shared/corpus/**",
+				"{corpus}/**",
 				"{benchmarks}/**"
 			],
 			"why": "The layout's own trees and the site, which presents the layout under the project brand."

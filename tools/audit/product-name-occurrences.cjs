@@ -19,12 +19,12 @@
  * The rules name no product literal: their templates expand from the products
  * and paths manifests, so the inventory follows a later rename unchanged.
  *
- * USAGE:
- *   node tools/audit/product-name-occurrences.cjs              print the summary
- *   node tools/audit/product-name-occurrences.cjs --write      rewrite the report
- *   node tools/audit/product-name-occurrences.cjs --list CLASS [--rule ID] [--area AREA]
+ * USAGE (node and the path of this file, from the repository root):
+ *   (no option)                print the summary
+ *   --write                    rewrite the report
+ *   --list CLASS [--rule ID] [--area AREA]
  *       print file:line:segment for each occurrence of CLASS (or « unclassified »)
- *   node tools/audit/product-name-occurrences.cjs --self-test
+ *   --self-test
  * ==============================================================================
  */
 
@@ -38,7 +38,10 @@ const products = require('../lib/products.cjs');
 const { globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 
-const RULES_REL = 'tools/audit/product-name-occurrences.rules.json';
+// This script and its rules, beside it, by their repository paths.
+const SELF_REL = repoPaths.rel('tools', 'audit', path.basename(__filename));
+const RULES_REL = SELF_REL.replace(/\.cjs$/, '.rules.json');
+const identifiers = require('../lib/identifiers.cjs');
 const REPORT_REL = repoPaths.rel('docs.audits', 'product-name-occurrences.json');
 const CLASSES = [
 	'layout',
@@ -295,7 +298,7 @@ function summarize(compiled) {
 	const sorted = (o) =>
 		Object.fromEntries(Object.entries(o).sort((a, b) => a[0].localeCompare(b[0])));
 	return {
-		_comment: `Written by tools/audit/product-name-occurrences.cjs --write from ${RULES_REL}; do not edit. app_deferred counts app occurrences whose rule states why they keep their name for now.`,
+		_comment: `Written by ${SELF_REL} --write from ${RULES_REL}; do not edit. app_deferred counts app occurrences whose rule states why they keep their name for now.`,
 		total,
 		files: files.size,
 		by_class: sorted(byClass),
@@ -329,16 +332,17 @@ function selfTest() {
 		const rule = classify(compiled.rules, hit);
 		return rule ? rule.class : UNCLASSIFIED;
 	};
+	const TOOL_FILE = repoPaths.rel('tools', 'x.cjs');
 	assert.equal(occurrences('x', `${app.current.display} ${app.current.slug}`).length, 0);
-	assert.equal(at('tools/x.cjs', `see https://${LAYOUT_SLUG}.fr/lab`), 'domain');
+	assert.equal(at(TOOL_FILE, `see https://${LAYOUT_SLUG}.fr/lab`), 'domain');
+	assert.equal(at(TOOL_FILE, `id = "${products.manifest.reverse_dns.current}.app"`), 'reverse_dns');
 	assert.equal(
-		at('tools/x.cjs', `id = "${products.manifest.reverse_dns.current}.app"`),
-		'reverse_dns'
+		at(TOOL_FILE, `git clone https://${identifiers.hosts.github}/adrienm7/${LAYOUT_SLUG}`),
+		'repo'
 	);
-	assert.equal(at('tools/x.cjs', `git clone https://github.com/adrienm7/${LAYOUT_SLUG}`), 'repo');
-	assert.equal(at('tools/x.cjs', `exe = "${former.file_stem}.exe"`), 'app');
-	assert.equal(at('tools/x.cjs', `variant = "${LAYOUT_SLUG}_base"`), 'layout');
-	assert.equal(at('tools/x.cjs', `the ${layout} Lab editor`), 'lab');
+	assert.equal(at(TOOL_FILE, `exe = "${former.file_stem}.exe"`), 'app');
+	assert.equal(at(TOOL_FILE, `variant = "${LAYOUT_SLUG}_base"`), 'layout');
+	assert.equal(at(TOOL_FILE, `the ${layout} Lab editor`), 'lab');
 	assert.equal(at('CHANGELOG.md', `${former.file_stem}.exe`), 'former_record');
 	const occ = occurrences('x', `a\nb ${LAYOUT_SLUG}_nav_owner.dll c`);
 	assert.deepEqual(
