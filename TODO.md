@@ -712,6 +712,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
           affects, shared with verify-change; nightly full dev run (`ci-nightly.yml`); reasons in the run summary.
     - [ ] Check the first narrowed dev runs: the summary table, a skipped lane's Release preflight, and the first
           nightly dispatch (01:30 UTC).
+    - [x] Pre-push verdict reuse (2026-12-18): a passing verdict is reused for the same patches rebased onto commits
+          that leave their files alone, and a remote that moved during the run gets the rebased commits
+          (`tools/test/push-verdict.cjs`).
+    - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
     - [ ] Step 2a: a scoped lane profile (only the unit cells of the touched features, no Integration, E2E, Build or
           Install on a non-publishing run), with the lane verdicts accepting it.
     - [ ] Step 2b: skip the Common site chain (about 30 of Common's 60 minutes) when no site, shared UI or package
