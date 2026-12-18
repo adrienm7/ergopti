@@ -102,7 +102,8 @@ export function mountKeyviz(container, config) {
 	if (config.table !== false) root.append(details);
 	container.replaceChildren(root);
 
-	const keyElement = (keyId) => board.querySelector(`[data-key-id="${CSS.escape(keyId)}"]`);
+	const keyElement = (keyId) =>
+		board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 
 	function render(keepFocus) {
 		view = buildViewModel(state.model, state.geometry, state.options);

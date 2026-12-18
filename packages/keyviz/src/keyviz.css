@@ -124,11 +124,15 @@
 }
 
 .keyviz-root .keyviz-pressed .keyviz-cap,
-.keyviz-root .keyviz-dead[aria-pressed='true'] .keyviz-cap {
+.keyviz-root .keyviz-dead [aria-pressed='true'] .keyviz-cap {
 	fill: var(--keyviz-active-bg);
 }
 
-.keyviz-key:focus-visible .keyviz-cap {
+.keyviz-button {
+	outline: none;
+}
+
+.keyviz-button:focus-visible .keyviz-cap {
 	filter: drop-shadow(0 0 2px var(--keyviz-focus-halo));
 	paint-order: stroke;
 	stroke: var(--keyviz-focus);

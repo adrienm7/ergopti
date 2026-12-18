@@ -10,8 +10,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. SVG in key units scaled by `unit`: crisp at any size. Each key is a
- *    group with role="button", an accessible name and one tab stop for the
- *    whole board (roving tabindex, mount.js moves it).
+ *    group holding a role="button" cap with an accessible name, and its
+ *    legends; the board has one tab stop (roving tabindex, mount.js moves it).
  * 2. Legends sit where keycaps print them: base bottom left, Shift top left,
  *    AltGr bottom right, Shift+AltGr top right; a single legend is centred.
  * 3. Styling is classes only (finger, hand, kind of legend, dead key), so the
@@ -73,12 +73,18 @@ function renderKey(key, drawing, origin, focusId) {
 		`data-key-id="${escapeXml(key.id)}"`,
 		key.source ? `data-code="${escapeXml(key.source)}"` : '',
 		key.deadState ? `data-dead-state="${escapeXml(key.deadState)}"` : '',
+		`transform="${transforms.join(' ')}"`
+	].filter(Boolean);
+	// The button holds the cap alone: its legends sit beside it, hidden from
+	// assistive technology, so its name (every layer said in words) is not
+	// compared with the bare glyphs it shows (WCAG 2.5.3).
+	const button = [
+		'class="keyviz-button"',
 		'role="button"',
 		`tabindex="${key.id === focusId ? 0 : -1}"`,
 		`aria-label="${escapeXml(key.name)}"`,
 		key.description ? `aria-description="${escapeXml(key.description)}"` : '',
-		key.deadState ? `aria-pressed="${key.active ? 'true' : 'false'}"` : '',
-		`transform="${transforms.join(' ')}"`
+		key.deadState ? `aria-pressed="${key.active ? 'true' : 'false'}"` : ''
 	].filter(Boolean);
 	const shape = key.bottom
 		? `<path class="keyviz-cap" d="${lPath(key, { gap, radius }).d}" transform="scale(${unit})" vector-effect="non-scaling-stroke"/>`
@@ -99,9 +105,12 @@ function renderKey(key, drawing, origin, focusId) {
 			`keyviz-kind-${entry.kind}`,
 			sizeClass(entry.text, entry.slot, key.w)
 		];
-		return `<text class="${legendClasses.join(' ')}" x="${n(tx)}" y="${n(ty)}" text-anchor="${position.anchor}" aria-hidden="true">${escapeXml(entry.text)}</text>`;
+		return `<text class="${legendClasses.join(' ')}" x="${n(tx)}" y="${n(ty)}" text-anchor="${position.anchor}">${escapeXml(entry.text)}</text>`;
 	});
-	return `<g ${attributes.join(' ')}>${shape}${texts.join('')}</g>`;
+	return (
+		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${shape}</g>` +
+		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g></g>`
+	);
 }
 
 /**
@@ -170,7 +179,7 @@ export function renderTable(view) {
 			const text = entry.kind === 'dead' ? `${entry.text} (${labels.deadKey})` : entry.text;
 			return `<${tag}>${escapeXml(text)}</${close}>`;
 		});
-		rows.push(`<tr data-key-id="${escapeXml(key.id)}">${cells.join('')}</tr>`);
+		rows.push(`<tr data-row-key="${escapeXml(key.id)}">${cells.join('')}</tr>`);
 	}
 	return (
 		`<table class="keyviz-table"><caption>${escapeXml(caption)}</caption>` +

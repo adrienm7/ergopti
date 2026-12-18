@@ -622,7 +622,7 @@ async function exerciseDeadKeyLegends(page, origin, basePath) {
 	const keys = await dead.evaluateAll((nodes) =>
 		nodes.map((node) => ({
 			id: node.dataset.keyId,
-			label: node.getAttribute('aria-label'),
+			label: node.querySelector('.keyviz-button').getAttribute('aria-label'),
 			texts: [...node.querySelectorAll('.keyviz-kind-dead')].map((text) => text.textContent)
 		}))
 	);
@@ -738,7 +738,7 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	const svg = board.locator('svg.keyviz');
 	assert.equal(await svg.getAttribute('role'), 'group', 'The keyboard drawing is a group');
 	assert.ok(await svg.getAttribute('aria-label'), 'The keyboard drawing is named');
-	const keys = await board.locator('.keyviz-key').evaluateAll((nodes) =>
+	const keys = await board.locator('.keyviz-button').evaluateAll((nodes) =>
 		nodes.map((node) => ({
 			role: node.getAttribute('role'),
 			label: node.getAttribute('aria-label')
@@ -773,7 +773,7 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	assert.ok(dead.length >= 5, 'The Shift AltGr layer of the file has dead keys');
 	for (const [id] of dead)
 		assert.match(
-			await board.locator(`[data-key-id="${id}"]`).getAttribute('aria-label'),
+			await board.locator(`[data-key-id="${id}"] > .keyviz-button`).getAttribute('aria-label'),
 			/^touche morte /,
 			`Dead key on ${id} is named`
 		);
@@ -791,11 +791,13 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 			`The circumflex shows ${outputs[id].base.text} on ${id}`
 		);
 	assert.equal(
-		await board.locator(`[data-key-id="${circumflex[0]}"]`).getAttribute('aria-pressed'),
+		await board
+			.locator(`[data-key-id="${circumflex[0]}"] > .keyviz-button`)
+			.getAttribute('aria-pressed'),
 		'true',
 		'The open dead key says it is pressed'
 	);
-	await board.locator(`[data-key-id="${circumflex[0]}"]`).press('Escape');
+	await board.locator(`[data-key-id="${circumflex[0]}"] > .keyviz-button`).press('Escape');
 	await layer.selectOption('Visuel');
 }
 

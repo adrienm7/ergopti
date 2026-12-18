@@ -68,7 +68,10 @@ test('dead-key mode shows the dead key outputs and keeps the dead key itself', (
 	assert.equal(keyOf(view, 'KeyW').legends.length, 0, 'no rule: nothing shown');
 	assert.equal(keyOf(view, 'BracketLeft').deadState, 'circumflex');
 	const svg = renderSvg(view);
-	assert.match(svg, /data-key-id="BracketLeft"[^>]*aria-pressed="true"/);
+	assert.match(
+		svg,
+		/data-key-id="BracketLeft"[^>]*><g class="keyviz-button"[^>]*aria-pressed="true"/
+	);
 	assert.match(svg, /class="keyviz keyviz-geometry-iso keyviz-dead-mode"/);
 	assert.match(renderTable(view), /after the dead key \^/);
 	assert.throws(() => buildViewModel(AZERTY, ISO, { deadKey: 'tilde' }), /no dead key/);
@@ -163,7 +166,7 @@ test('every geometry renders with every key named', () => {
 test('the table lists a row per key that types something', () => {
 	const view = buildViewModel(AZERTY, ISO);
 	const table = renderTable(view);
-	const rows = table.match(/<tr data-key-id=/g) ?? [];
+	const rows = table.match(/<tr data-row-key=/g) ?? [];
 	assert.equal(
 		rows.length,
 		view.keys.filter((key) => key.legends.some((e) => e.kind === 'text' || e.kind === 'dead'))
