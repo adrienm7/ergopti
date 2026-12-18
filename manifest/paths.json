@@ -86,6 +86,51 @@
 		"site_demo"
 	],
 	"independent_projects": ["packages/hotstrings-web", "video"],
+	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
+	"where": [
+		{
+			"task": "Add or change a French hotstring",
+			"path": "{ergoptia.hotstrings_catalogue}/french"
+		},
+		{
+			"task": "Add or change an English hotstring",
+			"path": "{ergoptia.hotstrings_catalogue}/english"
+		},
+		{ "task": "Change a magic-key rule", "path": "{ergoptia.hotstrings_catalogue}/magickey.toml" },
+		{ "task": "Change the tray menu", "path": "{ergoptia.shared}/menu/data/menu.toml" },
+		{
+			"task": "Add a feature setting or change its default",
+			"path": "{ergoptia.shared}/settings/data/features/manifest.toml"
+		},
+		{
+			"task": "Translate a user-facing string",
+			"path": "{ergoptia.shared}/core/i18n/data/locales"
+		},
+		{ "task": "Change code shared by every platform", "path": "{ergoptia.shared}" },
+		{ "task": "Change the Windows app (AutoHotkey)", "path": "{ergoptia.windows}" },
+		{ "task": "Change the macOS app (Hammerspoon)", "path": "{ergoptia.macos}" },
+		{ "task": "Change the Linux app", "path": "{ergoptia.linux}" },
+		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
+		{ "task": "Change a layout variant or another layout", "path": "{layouts}" },
+		{ "task": "Change the layout registry the apps download", "path": "{layouts.registry}" },
+		{ "task": "Change the text corpus", "path": "{corpus}" },
+		{ "task": "Change the layout benchmarks", "path": "{benchmarks}" },
+		{ "task": "Change a website page", "path": "{site.routes}" },
+		{ "task": "Change a website image, media or document", "path": "{site.assets}" },
+		{ "task": "Change the Lab (editor, analyzer, generator)", "path": "{lab.ui}" },
+		{ "task": "Change the keyboard display (@ergopti/keyviz)", "path": "packages/keyviz" },
+		{ "task": "Change the promotional video", "path": "{video}" },
+		{ "task": "Create a new app or package", "path": "{tools.maintainer}" },
+		{ "task": "Declare a repository path", "path": "manifest/paths.json" },
+		{ "task": "Change a product name", "path": "manifest/products.json" },
+		{ "task": "Describe a module (module.json format)", "path": "manifest/module.schema.json" },
+		{ "task": "Add or register a JavaScript gate", "path": "{tools.test}/features" },
+		{ "task": "Add a generator or declare its outputs", "path": "{tools.build}/generators.cjs" },
+		{ "task": "Change a CI workflow", "path": "{github.workflows}" },
+		{ "task": "Change an agent skill", "path": "{agents}/skills" },
+		{ "task": "Record a maintainer decision or durable knowledge", "path": "{docs.memory}" },
+		{ "task": "Write or update a plan", "path": "{docs.plans}" }
+	],
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
 	"legacy": [
 		"benchmarks",

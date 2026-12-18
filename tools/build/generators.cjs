@@ -666,6 +666,18 @@ const GENERATORS = [
 		]
 	},
 	{
+		// The task-to-path map: the paths manifest's where list and every module.json.
+		script: 'codegen/codegen-where.cjs',
+		precommitInputs: ['manifest/', 'apps/', '{packages}/', '{tools}/codegen/codegen-where.cjs'],
+		outputs: ['{docs}/WHERE.md']
+	},
+	{
+		// The product and domain terms block of the glossary.
+		script: 'codegen/codegen-glossary.cjs',
+		precommitInputs: ['manifest/', '{tools}/codegen/codegen-glossary.cjs'],
+		outputs: ['{docs}/glossary.md']
+	},
+	{
 		script: 'codegen/gen-architecture-diagram.cjs',
 		note: 'runs last: it describes the tree the others have just finished writing',
 		outputs: ['{ergoptia}/docs/architecture.md']

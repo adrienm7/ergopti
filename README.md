@@ -210,6 +210,10 @@ emulates the layout (including the Ergopti+ magic key) directly on the website.
 
 ## Repository layout
 
+To find where a task is done (add a hotstring, change a menu, translate a string),
+open [docs/WHERE.md](docs/WHERE.md), generated from the path manifest and the module
+manifests. Terms and product names are in [docs/glossary.md](docs/glossary.md).
+
 ```text
 src/                      SvelteKit website (ergopti.fr)
 static/ergopti_plus/      The Ergoptia driver suite

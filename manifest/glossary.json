@@ -1,0 +1,63 @@
+{
+	"_comment": "The source of the generated block at the top of docs/glossary.md (tools/codegen/codegen-glossary.cjs). Product names are never typed here: each product's name, slug and former names come from manifest/products.json, and a definition names a product through the {@layout}, {@app} or {@lab} placeholder, expanded at generation time like the locale placeholders.",
+	"schema": 1,
+	"products": {
+		"layout": "The keyboard layout: an optimized layout for French and English, published for Windows, macOS and Linux.",
+		"app": "The app that adds {@layout}'s extras on top of the installed layout: tap-holds, hotstrings, the magic and repeat keys, shortcuts and menus, on Windows, macOS and Linux.",
+		"lab": "The web workbench that assembles the layout editor, the keyboard display, the analyzer, the optimizer and the generator."
+	},
+	"terms": [
+		{
+			"term": "Catalog",
+			"definition": "The hand-edited data of a module, in its `catalog/` folder (`common/`, `languages/<lang>/`, `platforms/<os>/`); usable without the module's engine, which reads it and never the reverse."
+		},
+		{
+			"term": "Corpus",
+			"definition": "The texts, per language, from which the analyzer counts characters, bigrams and trigrams to score a layout."
+		},
+		{
+			"term": "Dead key",
+			"definition": "A key that types nothing by itself and changes the next character: ^ then e gives ê."
+		},
+		{
+			"term": "Hotstring",
+			"definition": "A typed sequence that {@app} replaces with its expansion: an abbreviation, an autocorrection or a symbol."
+		},
+		{
+			"term": "Keylayout",
+			"definition": "The macOS keyboard layout format (`.keylayout`); the generator turns a layout source into it and into XKB (Linux), KLC and a keyboard DLL (Windows)."
+		},
+		{
+			"term": "Layer",
+			"definition": "The set of characters that one modifier (Shift, AltGr or a held tap-hold) gives to the same physical keys."
+		},
+		{
+			"term": "Magic key",
+			"definition": "A key whose output depends on what was typed just before it, so one press completes a frequent sequence; its rules are part of the hotstrings catalogue."
+		},
+		{
+			"term": "Module",
+			"definition": "An app (`apps/<name>`) or a package (`packages/<group>/<name>`) with a `module.json`, built on the one universal template and published as `@ergopti/<name>`."
+		},
+		{
+			"term": "Repeat key",
+			"definition": "A key that types the previous character again, so a double letter needs no second press of the same finger."
+		},
+		{
+			"term": "Roll",
+			"definition": "Two consecutive keys typed by different fingers of one hand, moving inward or outward; a layout favours rolls because they are fast and comfortable."
+		},
+		{
+			"term": "SFB",
+			"definition": "Same-finger bigram: two consecutive characters typed by the same finger, which the analyzer counts as a cost."
+		},
+		{
+			"term": "Tap-hold",
+			"definition": "A key that sends one thing when tapped and another, often a modifier or a layer, when held."
+		},
+		{
+			"term": "Workflow",
+			"definition": "A named chain of actions (keys, text, apps, URLs, scripts) that a shortcut, a hotstring or a menu entry runs."
+		}
+	]
+}

@@ -12,7 +12,8 @@
  * FEATURES & RATIONALE:
  * 1. One list: the generators and their outputs are tools/build/generators.cjs.
  * 2. Only when it matters: nothing runs unless a staged path that is not itself
- *    a generated output lies under a source root (SOURCE_ROOTS).
+ *    a generated output lies under a source root (SOURCE_ROOTS) or under the
+ *    precommitInputs of a generator (the module manifests live everywhere).
  * 3. Bounded cost: a generator may name its own `precommitInputs` (the layout
  *    analysis, 13 s, runs only for its sources) or a `precommitSkip` reason
  *    (a host tool a development machine may lack); CI still runs them all.
@@ -55,9 +56,14 @@ function gitPaths(args) {
 function main() {
 	const outputs = new Set(allOutputs());
 	const sources = gitPaths(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMRD']).filter(
-		(p) => !outputs.has(p) && SOURCE_ROOTS.some((root) => p.startsWith(root))
+		(p) =>
+			!outputs.has(p) &&
+			(SOURCE_ROOTS.some((root) => p.startsWith(root)) ||
+				GENERATORS.some((g) => (g.precommitInputs || []).some((i) => p.startsWith(i))))
 	);
 	if (sources.length === 0) return;
+	// A generator without its own inputs runs only for a change under a source root.
+	const underRoots = sources.some((p) => SOURCE_ROOTS.some((root) => p.startsWith(root)));
 
 	const unstaged = gitPaths(['diff', '--name-only', '-z']).filter((p) => outputs.has(p));
 	if (unstaged.length > 0) {
@@ -72,6 +78,7 @@ function main() {
 		if (g.precommitSkip) continue;
 		if (g.precommitInputs && !sources.some((p) => g.precommitInputs.some((i) => p.startsWith(i))))
 			continue;
+		if (!g.precommitInputs && !underRoots) continue;
 		try {
 			execFileSync('node', [path.join(ROOT, 'tools', g.script)], { cwd: ROOT, stdio: 'pipe' });
 		} catch (err) {
