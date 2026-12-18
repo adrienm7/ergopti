@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "נפוץ",
 	"keyviz.dead_panel": "מקש מת {key}: מה כל מקש מפיק אחריו",
 	"keyviz.dead_panel_close": "חזור לפריסה",
-	"keyviz.layer_shown": "מוצגת השכבה {layer}."
+	"keyviz.layer_shown": "מוצגת השכבה {layer}.",
+	"keyviz.legend_toggle": "איך לקרוא את המקלדת הזו"
 }

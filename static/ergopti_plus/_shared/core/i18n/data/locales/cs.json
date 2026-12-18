@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Častý",
 	"keyviz.dead_panel": "Mrtvá klávesa {key}: co dává každá klávesa po ní",
 	"keyviz.dead_panel_close": "Zpět na rozložení",
-	"keyviz.layer_shown": "Zobrazena vrstva {layer}."
+	"keyviz.layer_shown": "Zobrazena vrstva {layer}.",
+	"keyviz.legend_toggle": "Jak číst tuto klávesnici"
 }

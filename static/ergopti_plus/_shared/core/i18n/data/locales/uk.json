@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Частий",
 	"keyviz.dead_panel": "Мертва клавіша {key}: що дає кожна клавіша після неї",
 	"keyviz.dead_panel_close": "Повернутися до розкладки",
-	"keyviz.layer_shown": "Показано шар {layer}."
+	"keyviz.layer_shown": "Показано шар {layer}.",
+	"keyviz.legend_toggle": "Як читати цю клавіатуру"
 }

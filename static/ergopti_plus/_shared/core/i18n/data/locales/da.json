@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Hyppig",
 	"keyviz.dead_panel": "Død tast {key}: hvad hver tast giver efter den",
 	"keyviz.dead_panel_close": "Tilbage til layoutet",
-	"keyviz.layer_shown": "Viser laget {layer}."
+	"keyviz.layer_shown": "Viser laget {layer}.",
+	"keyviz.legend_toggle": "Sådan læser du dette tastatur"
 }

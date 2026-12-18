@@ -195,8 +195,16 @@ async function exerciseBoardTools(page) {
 		board,
 		{ timeout: 30000 }
 	);
-	const legend = page.locator(`${board} .keyviz-key-legend`);
-	assert.ok(await legend.isVisible(), 'The legend shows under the board');
+	const legend = page.locator(`${board} details.keyviz-key-legend`);
+	assert.equal(await legend.evaluate((node) => node.open), false, 'The legend starts folded');
+	await legend.locator('summary').click();
+	assert.equal(await legend.evaluate((node) => node.open), true, 'Its summary unfolds it');
+	await page.locator('#keyboard-layer-presentation').selectOption('Primary');
+	await page.waitForFunction(
+		(root) => document.querySelector(`${root} details.keyviz-key-legend`)?.open === true,
+		board
+	);
+	await page.locator('#keyboard-layer-presentation').selectOption('Visuel');
 	assert.ok(
 		(await legend.locator('.keyviz-legend-colors .keyviz-swatch').count()) >= 10,
 		'The finger colours are explained'

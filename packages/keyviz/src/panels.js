@@ -103,7 +103,8 @@ function swatch(classes, inner = '') {
  * The legend under the board: where each shown layer's character sits on a
  * key, the dead and empty keys, the space marks, and the colours.
  * @param {object} view - From buildViewModel.
- * @param {{colors?: 'fingers'|{title: string, items: Array<{classes: string[], label: string}>}|null}} [options]
+ * @param {{colors?: 'fingers'|{title: string, items: Array<{classes: string[], label: string}>}|null,
+ *   open?: boolean}} [options] - The colours explained, and whether the legend shows unfolded.
  * @returns {string} The legend markup.
  */
 export function renderKeyLegend(view, options = {}) {
@@ -161,9 +162,12 @@ export function renderKeyLegend(view, options = {}) {
 		colors = colorBlock(options.colors.title, items);
 	}
 	if (parts.length === 0 && !colors) return '';
+	// Collapsed by default behind a disclosure: the board comes first.
 	return (
-		`<div class="keyviz-key-legend"><p class="keyviz-legend-title">${escapeXml(labels.legendTitle)}</p>` +
-		`<div class="keyviz-legend-items">${parts.join('')}</div>${colors}</div>`
+		`<details class="keyviz-key-legend"${options.open ? ' open' : ''}>` +
+		`<summary>${escapeXml(labels.legendToggle)}</summary>` +
+		`<p class="keyviz-legend-title">${escapeXml(labels.legendTitle)}</p>` +
+		`<div class="keyviz-legend-items">${parts.join('')}</div>${colors}</details>`
 	);
 }
 

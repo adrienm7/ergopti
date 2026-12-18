@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Sık",
 	"keyviz.dead_panel": "Ölü tuş {key}: ondan sonra her tuşun ürettiği",
 	"keyviz.dead_panel_close": "Düzene geri dön",
-	"keyviz.layer_shown": "{layer} katmanı gösteriliyor."
+	"keyviz.layer_shown": "{layer} katmanı gösteriliyor.",
+	"keyviz.legend_toggle": "Bu klavye nasıl okunur"
 }

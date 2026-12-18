@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Częsty",
 	"keyviz.dead_panel": "Klawisz martwy {key}: co daje każdy klawisz po nim",
 	"keyviz.dead_panel_close": "Wróć do układu",
-	"keyviz.layer_shown": "Wyświetlana warstwa: {layer}."
+	"keyviz.layer_shown": "Wyświetlana warstwa: {layer}.",
+	"keyviz.legend_toggle": "Jak czytać tę klawiaturę"
 }

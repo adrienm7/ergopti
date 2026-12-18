@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Häufig",
 	"keyviz.dead_panel": "Tottaste {key}: was jede Taste danach ergibt",
 	"keyviz.dead_panel_close": "Zurück zum Layout",
-	"keyviz.layer_shown": "Ebene {layer} wird angezeigt."
+	"keyviz.layer_shown": "Ebene {layer} wird angezeigt.",
+	"keyviz.legend_toggle": "So liest du diese Tastatur"
 }

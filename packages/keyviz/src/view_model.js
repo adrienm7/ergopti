@@ -74,6 +74,7 @@ export const DEFAULT_LABELS = Object.freeze({
 	exportSvg: 'Download as SVG',
 	exportPng: 'Download as PNG',
 	legendTitle: 'How to read a key',
+	legendToggle: 'How to read this keyboard',
 	legendSlots: 'Each character sits where its layer prints it.',
 	legendDead: 'Dead key: click it to see what it gives',
 	legendEmpty: 'Key that types nothing',

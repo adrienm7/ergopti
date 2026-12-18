@@ -85,6 +85,16 @@ const ARROWS = Object.freeze({
 	ArrowDown: 'down'
 });
 
+// Where the legend's unfolded state is kept for the browsing session.
+const LEGEND_OPEN_KEY = 'keyviz.legend.open';
+
+/** Whether the reader unfolded the legend earlier in this session. */
+function legendOpen() {
+	return (
+		typeof sessionStorage !== 'undefined' && sessionStorage.getItem(LEGEND_OPEN_KEY) === 'true'
+	);
+}
+
 // The gap between a key and its magnifier, in CSS pixels.
 const MAGNIFIER_GAP = 8;
 
@@ -259,7 +269,9 @@ export function mountKeyviz(container, config) {
 		deadClose.textContent = view.labels.deadPanelClose;
 		deadPanel.hidden = view.deadKey === null;
 		legend.innerHTML =
-			state.legend === false ? '' : renderKeyLegend(view, { colors: state.colorLegend ?? null });
+			state.legend === false
+				? ''
+				: renderKeyLegend(view, { colors: state.colorLegend ?? null, open: legendOpen() });
 		summary.textContent = view.labels.tableView;
 		tableHost.innerHTML = renderTable(view);
 		hideMagnifier();
@@ -450,6 +462,12 @@ export function mountKeyviz(container, config) {
 		}
 	}
 
+	function onLegendToggle(event) {
+		if (!event.target.matches('.keyviz-key-legend') || typeof sessionStorage === 'undefined')
+			return;
+		sessionStorage.setItem(LEGEND_OPEN_KEY, String(event.target.open));
+	}
+
 	function onDeadClose() {
 		apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), false);
 		if (focusId) keyElement(focusId)?.focus();
@@ -474,10 +492,13 @@ export function mountKeyviz(container, config) {
 		[layerControl.select, 'change', onLayerSelect],
 		[geometryControl.select, 'change', onGeometrySelect],
 		[deadClose, 'click', onDeadClose],
+		// toggle does not bubble: the legend host listens in the capture phase.
+		[legend, 'toggle', onLegendToggle, true],
 		[exportSvgButton, 'click', onExportSvg],
 		[exportPngButton, 'click', onExportPng]
 	];
-	for (const [target, type, listener] of listeners) target.addEventListener(type, listener);
+	for (const [target, type, listener, capture] of listeners)
+		target.addEventListener(type, listener, capture === true);
 	render(false);
 
 	return {
@@ -511,7 +532,8 @@ export function mountKeyviz(container, config) {
 		destroy() {
 			if (destroyed) throw new Error('keyviz: destroyed twice');
 			destroyed = true;
-			for (const [target, type, listener] of listeners) target.removeEventListener(type, listener);
+			for (const [target, type, listener, capture] of listeners)
+				target.removeEventListener(type, listener, capture === true);
 			root.remove();
 			MOUNTED.delete(container);
 		}

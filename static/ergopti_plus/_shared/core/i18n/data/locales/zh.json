@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "常见",
 	"keyviz.dead_panel": "死键 {key}：之后每个键输出的字符",
 	"keyviz.dead_panel_close": "返回布局",
-	"keyviz.layer_shown": "正在显示 {layer} 层。"
+	"keyviz.layer_shown": "正在显示 {layer} 层。",
+	"keyviz.legend_toggle": "如何阅读此键盘"
 }

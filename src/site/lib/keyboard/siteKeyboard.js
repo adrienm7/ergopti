@@ -270,6 +270,7 @@ export function keyboardLabels(locale) {
 		exportSvg: word('export_svg'),
 		exportPng: word('export_png'),
 		legendTitle: word('legend_title'),
+		legendToggle: word('legend_toggle'),
 		legendSlots: word('legend_slots'),
 		legendDead: word('legend_dead'),
 		legendEmpty: word('legend_empty'),

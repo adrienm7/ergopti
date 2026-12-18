@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "متكرر",
 	"keyviz.dead_panel": "المفتاح الميت {key}: ما ينتجه كل مفتاح بعده",
 	"keyviz.dead_panel_close": "العودة إلى التخطيط",
-	"keyviz.layer_shown": "تُعرض الطبقة {layer}."
+	"keyviz.layer_shown": "تُعرض الطبقة {layer}.",
+	"keyviz.legend_toggle": "كيفية قراءة هذه اللوحة"
 }

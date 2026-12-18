@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Frequente",
 	"keyviz.dead_panel": "Tasto morto {key}: cosa produce ogni tasto dopo",
 	"keyviz.dead_panel_close": "Torna al layout",
-	"keyviz.layer_shown": "Livello {layer} mostrato."
+	"keyviz.layer_shown": "Livello {layer} mostrato.",
+	"keyviz.legend_toggle": "Come leggere questa tastiera"
 }

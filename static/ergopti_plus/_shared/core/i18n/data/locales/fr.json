@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Fréquent",
 	"keyviz.dead_panel": "Touche morte {key} : ce que donne chaque touche après elle",
 	"keyviz.dead_panel_close": "Revenir à la disposition",
-	"keyviz.layer_shown": "Couche {layer} affichée."
+	"keyviz.layer_shown": "Couche {layer} affichée.",
+	"keyviz.legend_toggle": "Comment lire ce clavier"
 }

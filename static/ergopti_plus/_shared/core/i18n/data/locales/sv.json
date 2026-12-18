@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Vanligt",
 	"keyviz.dead_panel": "Död tangent {key}: vad varje tangent ger efter den",
 	"keyviz.dead_panel_close": "Tillbaka till layouten",
-	"keyviz.layer_shown": "Visar lagret {layer}."
+	"keyviz.layer_shown": "Visar lagret {layer}.",
+	"keyviz.legend_toggle": "Så läser du det här tangentbordet"
 }

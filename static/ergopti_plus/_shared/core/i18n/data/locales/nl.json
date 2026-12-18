@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Vaak",
 	"keyviz.dead_panel": "Dode toets {key}: wat elke toets daarna geeft",
 	"keyviz.dead_panel_close": "Terug naar de indeling",
-	"keyviz.layer_shown": "Laag {layer} wordt getoond."
+	"keyviz.layer_shown": "Laag {layer} wordt getoond.",
+	"keyviz.legend_toggle": "Zo lees je dit toetsenbord"
 }

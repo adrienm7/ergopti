@@ -184,6 +184,8 @@ test('legends take the type scale and shrink to fit, never overflowing', () => {
 	);
 	assert.equal(huge.size, TYPE_SCALE.minimum * unit);
 	assert.equal(huge.length, 30, 'below the minimum size the text is squeezed to its room');
+	const caption = fitLegend({ slot: 'single', kind: 'caption', text: 'Ergopti v2.2' }, 600, unit);
+	assert.equal(caption.size, TYPE_SCALE.single * unit, 'a caption takes the main legend size');
 	const svg = renderSvg(buildViewModel(AZERTY, ISO));
 	assert.doesNotMatch(svg, /font-size="(NaN|0)"/);
 	assert.match(svg, /dominant-baseline="central"/, 'legends are centred on their point');
@@ -202,6 +204,12 @@ test('empty keys and dead keys are told apart', () => {
 	assert.match(legend, /The finger that types the key/);
 	assert.match(legend, /keyviz-hand-right keyviz-finger-thumb/);
 	assert.match(legend, />Shift<\/span>/, 'the slot diagram names each layer');
+	assert.match(
+		legend,
+		/^<details class="keyviz-key-legend"><summary>How to read this keyboard<\/summary>/,
+		'folded by default'
+	);
+	assert.match(renderKeyLegend(view, { open: true }), /^<details class="keyviz-key-legend" open>/);
 	const steps = renderKeyLegend(view, {
 		colors: {
 			title: 'Heat',

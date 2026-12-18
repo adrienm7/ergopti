@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "अक्सर",
 	"keyviz.dead_panel": "डेड कुंजी {key}: उसके बाद हर कुंजी क्या देती है",
 	"keyviz.dead_panel_close": "लेआउट पर वापस जाएँ",
-	"keyviz.layer_shown": "{layer} लेयर दिखाई जा रही है।"
+	"keyviz.layer_shown": "{layer} लेयर दिखाई जा रही है।",
+	"keyviz.legend_toggle": "इस कीबोर्ड को कैसे पढ़ें"
 }

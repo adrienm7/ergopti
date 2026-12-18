@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Частый",
 	"keyviz.dead_panel": "Мёртвая клавиша {key}: что даёт каждая клавиша после неё",
 	"keyviz.dead_panel_close": "Вернуться к раскладке",
-	"keyviz.layer_shown": "Показан слой {layer}."
+	"keyviz.layer_shown": "Показан слой {layer}.",
+	"keyviz.legend_toggle": "Как читать эту клавиатуру"
 }

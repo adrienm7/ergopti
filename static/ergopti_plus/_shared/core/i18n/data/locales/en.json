@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Frequent",
 	"keyviz.dead_panel": "Dead key {key}: what each key gives after it",
 	"keyviz.dead_panel_close": "Back to the layout",
-	"keyviz.layer_shown": "Showing the layer {layer}."
+	"keyviz.layer_shown": "Showing the layer {layer}.",
+	"keyviz.legend_toggle": "How to read this keyboard"
 }

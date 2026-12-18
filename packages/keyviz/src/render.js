@@ -86,6 +86,8 @@ export function textEms(text) {
 /** The scale step of a legend. */
 function scaleStep(entry) {
 	if (entry.slot === 'tap' || entry.slot === 'hold') return 'tapHold';
+	// A caption (the layout's name on the space bar) is a main legend, shrunk to fit.
+	if (entry.kind === 'caption') return 'single';
 	if (entry.slot === 'single') return Array.from(entry.text).length <= 2 ? 'single' : 'word';
 	if (entry.span) return 'merged';
 	return 'slot';

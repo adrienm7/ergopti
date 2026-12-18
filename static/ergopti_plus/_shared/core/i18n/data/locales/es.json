@@ -7378,5 +7378,6 @@
 	"keyviz.frequency_high": "Frecuente",
 	"keyviz.dead_panel": "Tecla muerta {key}: lo que produce cada tecla después",
 	"keyviz.dead_panel_close": "Volver a la distribución",
-	"keyviz.layer_shown": "Se muestra la capa {layer}."
+	"keyviz.layer_shown": "Se muestra la capa {layer}.",
+	"keyviz.legend_toggle": "Cómo leer este teclado"
 }
