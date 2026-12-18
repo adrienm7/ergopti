@@ -13,9 +13,12 @@
 ---    prompt for it, whether it can be dragged into its list, and whether
 ---    macOS applies it only after a restart of the app.
 --- 2. No documentation to read: granting a permission is one click. The click
----    asks macOS for its own prompt where one exists, opens the exact pane and
----    shows the floating panel whose app icon is dragged into the list, so the
----    user never looks for the + button and the app's install path.
+---    asks macOS for its own prompt where one exists, which adds the app to
+---    the list, and opens the exact pane only once that request answered (or
+---    after a short grace): a list System Settings drew before the request
+---    lacks the app until it is reopened (field report 2026-12-18). The row
+---    then says to turn on the app's switch, and offers its icon to drag into
+---    the list for the case macOS did not add it.
 --- 3. Live statuses: a poll reads every applicable grant while the assistant
 ---    is open. When the grant being guided arrives, the flow moves on to the
 ---    next missing one by itself; when every wanted grant is there it closes,
@@ -23,7 +26,9 @@
 ---    arrived in this session.
 --- 4. Pure: every effect goes through an injected port, so the flow is tested
 ---    with fakes and no Mac.
---- 5. Optional grants never block: Screen Recording and the remap runtime's
+--- 5. Never an endless « Checking… »: a grant still unread past a deadline
+---    shows « Couldn't check » with a retry, and the poll keeps trying.
+--- 6. Optional grants never block: Screen Recording and the remap runtime's
 ---    Input Monitoring are guided on request but do not keep the assistant
 ---    open; a grant macOS gives no way to read is shown as such and never
 ---    waited for.
@@ -47,8 +52,21 @@ local function done_close_seconds()
 	return require("core.timing.engine.timings").sec("ui", "permissions_assistant_done_close_ms")
 end
 
---- Statuses a read answers.
-M.status = { granted = "granted", missing = "missing", unknown = "unknown", checking = "checking" }
+--- Seconds a grant may stay unread before it shows as failed.
+--- @return number seconds
+local function check_timeout_seconds()
+	return require("core.timing.engine.timings").sec("ui", "permissions_assistant_check_timeout_ms")
+end
+
+--- Seconds Allow waits for macOS's request before opening the pane anyway.
+--- @return number seconds
+local function request_grace_seconds()
+	return require("core.timing.engine.timings").sec("ui", "permissions_assistant_request_grace_ms")
+end
+
+--- Statuses a row shows: a read answers granted, missing or failed; unknown
+--- marks a grant no API reads; checking a grant not read yet.
+M.status = { granted = "granted", missing = "missing", failed = "failed", unknown = "unknown", checking = "checking" }
 
 --- Phases of the flow.
 M.phase_name = { closed = "closed", guiding = "guiding", done = "done", restart = "restart" }
@@ -57,7 +75,7 @@ M.phase_name = { closed = "closed", guiding = "guiding", done = "done", restart 
 --- pane: privacy_settings pane id, or "driver_extensions";
 --- required: keeps the assistant open until granted;
 --- prompt: macOS has a request call that shows its own prompt;
---- drag: what the floating panel offers to drag ("app" or "remap_core"), nil when the list takes no app;
+--- drag: what the row offers to drag into the list ("app" or "remap_core"), nil when the list takes no app;
 --- restart: macOS applies the grant only to a process started after it;
 --- checkable: false when no API reads the grant;
 --- owned_runtime: applies only while the owned remap runtime is installed.
@@ -77,7 +95,7 @@ M.PERMISSIONS = {
 local BY_ID = {}
 for _, def in ipairs(M.PERMISSIONS) do BY_ID[def.id] = def end
 
-local PORTS = { "applicable", "read", "request", "open_pane", "show_drag", "hide_drag", "show_window",
+local PORTS = { "applicable", "read", "request", "open_pane", "show_window",
 	"update_window", "raise_window", "close_window", "relaunch", "every", "after", "cancel" }
 
 local STARTS = { show = true, guide = true, grant = true }
@@ -101,12 +119,13 @@ function M.definition(id)
 	return def
 end
 
---- Normalises a read answer onto the closed statuses.
+--- Normalises a read answer onto the closed statuses: anything but a proven
+--- granted or missing is a read that failed.
 --- @param status any Read answer.
 --- @return string status
 local function closed_status(status)
 	if status == M.status.granted or status == M.status.missing then return status end
-	return M.status.unknown
+	return M.status.failed
 end
 
 --- Calls one port, logging a raise as an error.
@@ -133,9 +152,9 @@ end
 --- Port contracts:
 ---   applicable(id) -> boolean: the grant concerns this Mac now;
 ---   read(id, fn(status)): granted, missing or unknown, asynchronously;
----   request(id) -> ok, detail: asks macOS for its prompt;
+---   request(id, fn(ok, detail)) -> started: asks macOS for its prompt, which adds the app to the list,
+---     and calls back once the request answered;
 ---   open_pane(id) -> ok: opens the exact System Settings pane;
----   show_drag(id) -> ok: shows the floating panel to drag from; hide_drag();
 ---   show_window(view, floating) -> ok; update_window(view); raise_window(); close_window();
 ---   relaunch() -> ok: restarts the app;
 ---   every(seconds, fn) -> handle, committed; after(seconds, fn) -> handle, committed; cancel(handle).
@@ -151,8 +170,8 @@ function M.new(ports)
 	local flow = {}
 	local s = {
 		phase = M.phase_name.closed, statuses = {}, wanted = {}, inflight = {}, granted_now = {},
-		drag_failed = {}, focus = nil, engaged = false, restart_needed = false,
-		timer = nil, close_timer = nil, applicable = {},
+		requested = {}, focus = nil, engaged = false, restart_needed = false,
+		timer = nil, close_timer = nil, check_timer = nil, applicable = {}, generation = 0,
 	}
 
 	--- The ids that apply on this Mac, read when the window opens.
@@ -192,12 +211,15 @@ function M.new(ports)
 		local rows = {}
 		for _, def in ipairs(M.PERMISSIONS) do
 			if s.applicable[def.id] then
+				local status = def.checkable and (s.statuses[def.id] or M.status.checking) or M.status.unknown
+				local focused = s.focus == def.id
 				rows[#rows + 1] = {
 					id = def.id,
-					status = def.checkable and (s.statuses[def.id] or M.status.checking) or M.status.unknown,
+					status = status,
 					required = def.required,
-					focused = s.focus == def.id,
-					drag_failed = s.drag_failed[def.id] == true,
+					focused = focused,
+					-- Once macOS had its chance to add the app, the guided row offers its icon.
+					drag = def.drag ~= nil and focused and s.requested[def.id] == true and status ~= M.status.granted,
 				}
 			end
 		end
@@ -215,11 +237,31 @@ function M.new(ports)
 		end
 	end
 
-	local function hide_drag()
-		call(ports, "hide_drag")
-	end
-
 	local poll
+
+	--- Marks every grant still unread as failed once the deadline passed.
+	local function arm_check_timeout()
+		if s.check_timer ~= nil then call(ports, "cancel", s.check_timer); s.check_timer = nil end
+		local generation = s.generation
+		local ok, handle, committed = call(ports, "after", check_timeout_seconds(), function()
+			s.check_timer = nil
+			if not is_open() or s.generation ~= generation then return end
+			local changed = false
+			for _, def in ipairs(M.PERMISSIONS) do
+				if s.applicable[def.id] and def.checkable and s.statuses[def.id] == nil then
+					Logger.error(LOG, "The %s permission gave no answer within %d s; shown as not checkable for now.",
+						def.id, check_timeout_seconds())
+					s.statuses[def.id] = M.status.failed
+					-- The read that never answered no longer blocks the next poll.
+					s.inflight[def.id] = nil
+					changed = true
+				end
+			end
+			if changed then render() end
+		end)
+		if ok and committed == true then s.check_timer = handle
+		else Logger.error(LOG, "The permissions check deadline could not be armed.") end
+	end
 
 	local function start_poll()
 		if s.timer ~= nil then return true end
@@ -236,7 +278,6 @@ function M.new(ports)
 	local function settle_if_complete()
 		if s.phase ~= M.phase_name.guiding or not complete() then return end
 		stop_poll()
-		hide_drag()
 		s.focus = nil
 		if s.restart_needed then
 			s.phase = M.phase_name.restart
@@ -257,7 +298,20 @@ function M.new(ports)
 		end
 	end
 
-	--- Asks for one grant: macOS's prompt, the exact pane and the drag panel.
+	--- Opens the pane of the guided grant once, after its request.
+	--- @param id string Permission id.
+	--- @param generation number Session the request belongs to.
+	local function open_guided_pane(id, generation)
+		if not is_open() or s.generation ~= generation or s.requested[id] then return end
+		s.requested[id] = true
+		local opened_ok, opened = call(ports, "open_pane", id)
+		if not opened_ok or opened ~= true then
+			Logger.error(LOG, "The %s pane could not be opened.", id)
+		end
+		render()
+	end
+
+	--- Asks for one grant: macOS's prompt, which adds the app to the list, then the exact pane.
 	--- @param id string Permission id.
 	--- @return boolean started
 	function flow.grant(id)
@@ -267,29 +321,55 @@ function M.new(ports)
 		s.engaged = true
 		s.wanted[id] = true
 		s.focus = id
+		s.requested[id] = nil
 		if s.phase ~= M.phase_name.guiding then
 			s.phase = M.phase_name.guiding
 			if s.close_timer ~= nil then call(ports, "cancel", s.close_timer); s.close_timer = nil end
 			start_poll()
 		end
+		local generation = s.generation
+		local waiting = false
 		if def.prompt and s.statuses[id] ~= M.status.granted then
-			local ok, requested, detail = call(ports, "request", id)
-			if ok and requested ~= true then
-				Logger.warn(LOG, "macOS's %s prompt could not be requested: %s.", id, tostring(detail))
+			local ok, started = call(ports, "request", id, function(requested, detail)
+				if requested ~= true then
+					Logger.warn(LOG, "macOS's %s request did not succeed: %s.", id, tostring(detail))
+				else
+					Logger.info(LOG, "macOS's %s request answered.", id)
+				end
+				open_guided_pane(id, generation)
+			end)
+			if ok and started == true then
+				waiting = not s.requested[id]
+			else
+				Logger.error(LOG, "macOS's %s request could not be made; opening its pane directly.", id)
 			end
 		end
-		local opened_ok, opened = call(ports, "open_pane", id)
-		if not opened_ok or opened ~= true then
-			Logger.error(LOG, "The %s pane could not be opened.", id)
-		end
-		hide_drag()
-		if def.drag ~= nil then
-			local shown_ok, shown = call(ports, "show_drag", id)
-			s.drag_failed[id] = not (shown_ok and shown == true)
-			if s.drag_failed[id] then Logger.error(LOG, "The drag panel of %s could not be shown.", id) end
+		if waiting then
+			-- A request that keeps macOS's prompt open must not keep the pane closed.
+			local armed_ok, _, committed = call(ports, "after", request_grace_seconds(), function()
+				open_guided_pane(id, generation)
+			end)
+			if not armed_ok or committed ~= true then open_guided_pane(id, generation) end
+		else
+			open_guided_pane(id, generation)
 		end
 		Logger.success(LOG, "The %s permission is being guided.", id)
 		render()
+		return true
+	end
+
+	--- Reads one grant again after a failed check.
+	--- @param id string Permission id.
+	--- @return boolean started
+	function flow.retry(id)
+		local def = M.definition(id)
+		if not is_open() or not s.applicable[id] or not def.checkable then return false end
+		Logger.info(LOG, "Checking the %s permission again.", id)
+		s.statuses[id] = nil
+		s.inflight[id] = nil
+		render()
+		poll()
+		arm_check_timeout()
 		return true
 	end
 
@@ -310,7 +390,6 @@ function M.new(ports)
 			if def.restart then s.restart_needed = true end
 		end
 		if s.focus == id and now == M.status.granted then
-			hide_drag()
 			s.focus = nil
 			local following = next_missing()
 			if following ~= nil and s.engaged and s.phase == M.phase_name.guiding then
@@ -348,7 +427,8 @@ function M.new(ports)
 		if not STARTS[start] then error("onboarding.engine.permissions.open: unknown start " .. tostring(start), 2) end
 		if not is_open() then
 			refresh_applicable()
-			s.statuses, s.inflight, s.granted_now, s.drag_failed = {}, {}, {}, {}
+			s.generation = s.generation + 1
+			s.statuses, s.inflight, s.granted_now, s.requested = {}, {}, {}, {}
 			s.wanted, s.engaged, s.restart_needed, s.focus = {}, false, false, nil
 			for _, def in ipairs(M.PERMISSIONS) do
 				if def.required then s.wanted[def.id] = true end
@@ -363,6 +443,7 @@ function M.new(ports)
 			Logger.info(LOG, "The permissions assistant is open.")
 			start_poll()
 			poll()
+			arm_check_timeout()
 		else
 			call(ports, "raise_window")
 		end
@@ -372,14 +453,9 @@ function M.new(ports)
 			if start == "grant" then
 				flow.grant(focus)
 			elseif start == "guide" then
-				-- The caller already asked macOS and opened the pane: only the drag panel is missing.
+				-- The caller already asked macOS and opened the pane: the row offers the icon at once.
 				s.engaged, s.focus = true, focus
-				local def = M.definition(focus)
-				hide_drag()
-				if def.drag ~= nil then
-					local shown_ok, shown = call(ports, "show_drag", focus)
-					s.drag_failed[focus] = not (shown_ok and shown == true)
-				end
+				s.requested[focus] = true
 			else
 				s.focus = focus
 			end
@@ -408,7 +484,7 @@ function M.new(ports)
 		s.phase = M.phase_name.closed
 		stop_poll()
 		if s.close_timer ~= nil then call(ports, "cancel", s.close_timer); s.close_timer = nil end
-		hide_drag()
+		if s.check_timer ~= nil then call(ports, "cancel", s.check_timer); s.check_timer = nil end
 		s.focus = nil
 		if window_gone ~= true then call(ports, "close_window") end
 		Logger.info(LOG, "The permissions assistant closed (%s).", tostring(reason))

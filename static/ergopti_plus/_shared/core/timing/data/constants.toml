@@ -1127,6 +1127,23 @@ permissions_assistant_poll_ms = 1000
 # closes by itself. HS: onboarding/engine/permissions.lua.
 permissions_assistant_done_close_ms = 2000
 
+# macOS: how long a grant may stay « Checking… » before the assistant shows
+# « Couldn't check » with a retry: past the read deadline below, an answer that
+# never came is a failure, not a reason to spin forever (field report
+# 2026-12-18). HS: onboarding/engine/permissions.lua.
+permissions_assistant_check_timeout_ms = 8000
+
+# macOS: how long Allow waits for macOS's request call before it opens System
+# Settings anyway. The request adds the app to the list; a list opened before
+# it lacks the app until Settings is reopened, so the pane opens once the
+# request answered or after this grace. HS: onboarding/engine/permissions.lua.
+permissions_assistant_request_grace_ms = 3000
+
+# macOS: how often the drag icon over the assistant's guided row re-reads the
+# window's place, so the icon follows a window the user moves.
+# HS: onboarding/ui/permission_dialog/assistant.lua.
+permissions_assistant_drag_follow_ms = 500
+
 # Windows: the poll that awaits a pending suspend. AHK: core/lifecycle/engine/lifecycle.ahk.
 suspend_pending_poll_ms = 25
 

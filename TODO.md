@@ -847,6 +847,23 @@ were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
 - Windows source seal: after a reviewed change to a sealed AHK file, reseal with
   `node tools/ci/seal-windows-updater-original-source.cjs --ref <HEAD> --write` (see its header).
 
+## Field report 2026-12-18 (v1.2.1-dev.2, Sparkle update in place, permissions assistant)
+
+After the Sparkle update the maintainer's Mac kept running the app under its former bundle name; the assistant's
+heading named that bundle, its rows stayed « Vérification… », « Autoriser… » opened Input Monitoring without the app
+in the list (only karabiner_grabber/observer and Terminal) and no icon to drag appeared: « On n'y comprend rien… mettre
+dans la pop-up de gauche l'icône à drag and drop ». Also asked: the granted row ticks in real time with a green check
+mark and green « Autorisé » (AAA contrast, light and dark).
+
+- [ ] **[macOS] Confirm on the Mac:** field point `permissions_assistant_rename_flow` in
+      [TODO-tests-macos.md](TODO-tests-macos.md). The rename cause on that Mac is not proven from here: read
+      `former bundle rename` in the launcher log (a copy already under the new name blocked the rename for good before
+      this fix; an unwritable /Applications now leaves a notice).
+- [ ] **[macOS] TCC attribution of Allow's request:** the request runs in a launcher child of the embedded runtime
+      (`--privacy-access request`), so macOS files it under the runtime, whose bundle name is the app's. If the field
+      check shows the entry still missing after the prompt, move the request into the running launcher itself
+      (`project-macos-accessibility-grant-names-the-app`), with its own regression test.
+
 ## Field checks of this pass (need a real machine)
 
 - [ ] **[macOS] Config folder** `~/.config/ergopti` and its one-time migration (only for the default path; a custom

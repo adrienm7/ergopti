@@ -5,8 +5,10 @@
 --- DESCRIPTION:
 --- The assistant's statuses come from closed answers: the launcher's privacy
 --- role, the system extension listing of the owned runtime's driver, and the
---- drag panel's arguments. A malformed answer must read unknown, never
---- granted, and the restart must reopen the app only after the launcher left.
+--- drag icon's arguments. A malformed answer must read failed, never
+--- granted; Input Monitoring's « not decided yet » reads missing (field report
+--- 2026-12-18: the row then offers Allow, not « macOS does not let the app
+--- check »); the restart must reopen the app only after the launcher left.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -18,10 +20,10 @@ helpers.describe("privacy settings probe (permissions-assistant-drag)", function
 	helpers.it("maps the launcher's closed answers and refuses anything else", function()
 		helpers.assert_eq(Probe.launcher_status(0, "granted\n"), "granted")
 		helpers.assert_eq(Probe.launcher_status(0, "denied\n"), "missing")
-		helpers.assert_eq(Probe.launcher_status(0, "unknown\n"), "unknown")
-		helpers.assert_eq(Probe.launcher_status(64, "granted\n"), "unknown", "a refused role proves nothing")
-		helpers.assert_eq(Probe.launcher_status(nil, ""), "unknown")
-		helpers.assert_eq(Probe.launcher_status(0, "granted and more"), "unknown")
+		helpers.assert_eq(Probe.launcher_status(0, "unknown\n"), "missing", "not decided yet is not allowed yet")
+		helpers.assert_eq(Probe.launcher_status(64, "granted\n"), "failed", "a refused role proves nothing")
+		helpers.assert_eq(Probe.launcher_status(nil, ""), "failed")
+		helpers.assert_eq(Probe.launcher_status(0, "granted and more"), "failed")
 	end)
 
 	helpers.it("reads the driver from the listing with the approval watch's verdict", function()
@@ -29,8 +31,8 @@ helpers.describe("privacy settings probe (permissions-assistant-drag)", function
 		local listing = function(state) return "1 extension(s)\n" .. string.format(line, state) .. "\n" end
 		helpers.assert_eq(Probe.driver_status(listing("activated enabled"), "6.2.0"), "granted")
 		helpers.assert_eq(Probe.driver_status(listing("activated waiting for user"), "6.2.0"), "missing")
-		helpers.assert_eq(Probe.driver_status(nil, "6.2.0"), "unknown")
-		helpers.assert_eq(Probe.driver_status(listing("activated enabled"), nil), "unknown",
+		helpers.assert_eq(Probe.driver_status(nil, "6.2.0"), "failed")
+		helpers.assert_eq(Probe.driver_status(listing("activated enabled"), nil), "failed",
 			"an unpinned version proves nothing")
 	end)
 
@@ -56,9 +58,26 @@ helpers.describe("privacy settings probe (permissions-assistant-drag)", function
 		helpers.assert_true(Probe.relaunch_argv("/A.app", nil)[2]:find("sleep 3", 1, true) ~= nil)
 	end)
 
-	helpers.it("the drag panel passes its app, hint and name as separate arguments", function()
-		local argv = DragPanel.argv("/Applications/A.app", "A", "Drag it")
-		helpers.assert_eq(table.concat(argv, "|"), "--permission-drag-panel|--app|/Applications/A.app|--hint|Drag it|--name|A")
-		helpers.assert_throws(function() DragPanel.show("relative.app", "A", "h") end)
+	helpers.it("the drag icon passes its app and its point as separate arguments", function()
+		local argv = DragPanel.argv("/Applications/A.app", 12, 34.25)
+		helpers.assert_eq(table.concat(argv, "|"), "--permission-drag-panel|--app|/Applications/A.app|--at|12.0,34.2")
+		helpers.assert_throws(function() DragPanel.show("relative.app", 1, 2) end)
+		helpers.assert_throws(function() DragPanel.point(0 / 0, 1) end, "a NaN point is refused")
+	end)
+
+	helpers.it("Allow's request calls back once macOS answered, and a launcher failure is no success", function()
+		helpers.with_stub_scope({ "onboarding.adapters.privacy_settings_probe", "onboarding.adapters.accessibility_permission",
+			"keyboard.adapters.karabiner.lease_helper" }, function()
+			package.loaded["onboarding.adapters.accessibility_permission"] = { request_prompt = function() return true end }
+			package.loaded["keyboard.adapters.karabiner.lease_helper"] = { resolve = function() return nil, "no helper" end }
+			package.loaded["onboarding.adapters.privacy_settings_probe"] = nil
+			local Fresh = require("onboarding.adapters.privacy_settings_probe")
+			local answers = {}
+			helpers.assert_true(Fresh.request("accessibility", function(ok) answers.accessibility = ok end))
+			helpers.assert_true(answers.accessibility == true, "the Accessibility prompt answers at once")
+			helpers.assert_eq(Fresh.request("input_monitoring", function(ok, detail) answers.input = { ok, detail } end), false)
+			helpers.assert_true(answers.input[1] == false and answers.input[2] == "failed")
+			helpers.assert_throws(function() Fresh.request("driver_extension", function() end) end)
+		end)
 	end)
 end)

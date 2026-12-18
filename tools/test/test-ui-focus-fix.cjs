@@ -150,8 +150,8 @@ const ALLOWLIST = [
 		file: 'macos/launcher/Sources/ErgoptiPlus/PermissionDragPanel.swift',
 		kinds: { 'mac.level': 1 },
 		reason:
-			'permissions drag panel: a non-activating panel beside System Settings holding the app icon ' +
-			'to drag into a privacy list; it never takes focus and exits with the assistant'
+			"permissions drag icon: a non-activating borderless panel over the assistant's guided row " +
+			'holding the app icon to drag into a privacy list; it never takes focus and exits with the assistant'
 	},
 	{
 		file: 'macos/shortcuts/engine/actions/system_mouse.lua',

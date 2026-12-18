@@ -1573,8 +1573,8 @@ if PrivacyAccessWorker.handles(arguments: CommandLine.arguments) {
 	Darwin.exit(PrivacyAccessWorker.run(arguments: CommandLine.arguments))
 }
 
-// The permissions assistant's drag panel: an accessory process holding one
-// floating panel beside System Settings until its parent lets go.
+// The permissions assistant's drag icon: an accessory process holding one
+// borderless panel over the assistant's guided row until its parent lets go.
 if PermissionDragPanel.handles(arguments: CommandLine.arguments) {
 	Darwin.exit(PermissionDragPanel.run(arguments: CommandLine.arguments))
 }

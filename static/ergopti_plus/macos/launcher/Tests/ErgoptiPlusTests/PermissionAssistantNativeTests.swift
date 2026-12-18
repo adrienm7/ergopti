@@ -1,6 +1,6 @@
 // Tests/ErgoptiPlusTests/PermissionAssistantNativeTests.swift
 // The permissions assistant's native roles: the privacy reader asks macOS only
-// on request, and the drag panel parses its arguments and sits beside Settings.
+// on request, and the drag icon parses its arguments and covers the row slot.
 
 import IOKit.hid
 import XCTest
@@ -63,54 +63,33 @@ final class PermissionAssistantNativeTests: XCTestCase {
 
 	func testDragPanelParsesItsArgumentsInAnyOrder() {
 		let parsed = PermissionDragPanelRequest.parse(["launcher", "--permission-drag-panel",
-			"--hint", "Drag me", "--app", "/Applications/Example.app", "--name", "Example"])
-		XCTAssertEqual(parsed, PermissionDragPanelRequest(appPath: "/Applications/Example.app", hint: "Drag me", name: "Example"))
+			"--at", "120.5,64", "--app", "/Applications/Example.app"])
+		XCTAssertEqual(parsed, PermissionDragPanelRequest(appPath: "/Applications/Example.app",
+			origin: CGPoint(x: 120.5, y: 64)))
 	}
 
-	func testDragPanelRefusesWhatIsNotAnAbsoluteAppBundle() {
+	func testDragPanelRefusesWhatIsNotAnAbsoluteAppBundleOrAPoint() {
 		let bad: [[String]] = [
-			["launcher", "--permission-drag-panel", "--app", "Example.app", "--hint", "h", "--name", "n"],
-			["launcher", "--permission-drag-panel", "--app", "/usr/bin/true", "--hint", "h", "--name", "n"],
-			["launcher", "--permission-drag-panel", "--app", "/A.app", "--hint", "", "--name", "n"],
-			["launcher", "--permission-drag-panel", "--app", "/A.app", "--app", "/B.app", "--name", "n"],
-			["launcher", "--permission-drag-panel", "--app", "/A.app", "--hint", "h"],
-			["launcher", "--permission-drag-panel", "--app", "/A.app", "--hint", "h", "--bogus", "n"]
+			["launcher", "--permission-drag-panel", "--app", "Example.app", "--at", "1,2"],
+			["launcher", "--permission-drag-panel", "--app", "/usr/bin/true", "--at", "1,2"],
+			["launcher", "--permission-drag-panel", "--app", "/A.app", "--at", "1"],
+			["launcher", "--permission-drag-panel", "--app", "/A.app", "--at", "nan,2"],
+			["launcher", "--permission-drag-panel", "--app", "/A.app", "--app", "/B.app"],
+			["launcher", "--permission-drag-panel", "--app", "/A.app"],
+			["launcher", "--permission-drag-panel", "--app", "/A.app", "--bogus", "1,2"]
 		]
 		for arguments in bad { XCTAssertNil(PermissionDragPanelRequest.parse(arguments), "\(arguments)") }
 		XCTAssertEqual(PermissionDragPanel.run(arguments: ["launcher", "--permission-drag-panel"]), 64)
 	}
 
-	func testPanelSitsRightOfSettingsWhenThereIsRoom() {
-		let screen = CGRect(x: 0, y: 0, width: 1600, height: 1000)
-		let settings = CGRect(x: 300, y: 200, width: 700, height: 600)
-		let frame = PermissionDragPanelPlacement.frame(panel: CGSize(width: 300, height: 128), settings: settings, screen: screen)
-		XCTAssertEqual(frame.minX, settings.maxX + PermissionDragPanelPlacement.gap)
-		XCTAssertEqual(frame.midY, settings.midY)
-		XCTAssertTrue(PermissionDragPanelPlacement.pointsLeft(panel: frame, settings: settings))
-	}
-
-	func testPanelFallsBackToTheLeftThenInsideAndStaysOnScreen() {
-		let screen = CGRect(x: 0, y: 0, width: 1200, height: 800)
-		let size = CGSize(width: 300, height: 128)
-		let left = PermissionDragPanelPlacement.frame(panel: size,
-			settings: CGRect(x: 500, y: 100, width: 690, height: 600), screen: screen)
-		XCTAssertEqual(left.maxX, 500 - PermissionDragPanelPlacement.gap)
-		XCTAssertFalse(PermissionDragPanelPlacement.pointsLeft(panel: left,
-			settings: CGRect(x: 500, y: 100, width: 690, height: 600)))
-		let inside = PermissionDragPanelPlacement.frame(panel: size,
-			settings: CGRect(x: 100, y: -50, width: 1050, height: 200), screen: screen)
-		XCTAssertTrue(screen.contains(inside), "\(inside)")
-	}
-
-	func testPanelWaitsAtTheRightOfTheScreenWithoutSettings() {
-		let screen = CGRect(x: 0, y: 0, width: 1200, height: 800)
-		let frame = PermissionDragPanelPlacement.frame(panel: CGSize(width: 300, height: 128), settings: nil, screen: screen)
-		XCTAssertTrue(screen.contains(frame))
-		XCTAssertGreaterThan(frame.minX, screen.midX)
-	}
-
-	func testWindowListRectanglesFlipToCocoaCoordinates() {
-		let cocoa = PermissionDragPanelPlacement.cocoa(fromWindowList: CGRect(x: 10, y: 20, width: 100, height: 50), primaryHeight: 900)
-		XCTAssertEqual(cocoa, CGRect(x: 10, y: 830, width: 100, height: 50))
+	/// Field report 2026-12-18 (permissions-assistant-inline-drag): the icon sits in the assistant's row and
+	/// follows it, from the slot's top left corner in window-list coordinates.
+	func testTheIconCoversTheRowSlotAndFollowsIt() {
+		let side = PermissionDragPanelPlacement.side
+		XCTAssertEqual(PermissionDragPanelPlacement.frame(topLeft: CGPoint(x: 10, y: 20), primaryHeight: 900),
+			CGRect(x: 10, y: 900 - 20 - side, width: side, height: side))
+		XCTAssertEqual(PermissionDragPanelPlacement.move("at 30,40"), CGPoint(x: 30, y: 40))
+		XCTAssertNil(PermissionDragPanelPlacement.move("go 30,40"))
+		XCTAssertNil(PermissionDragPanelPlacement.move("at 30;40"))
 	}
 }

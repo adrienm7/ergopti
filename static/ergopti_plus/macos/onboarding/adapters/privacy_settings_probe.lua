@@ -18,7 +18,11 @@
 --- 3. The owned runtime's driver: its approval is read from the system
 ---    extension listing with the same verdict as the approval watch
 ---    (keyboard/adapters/runtime/vhid.lua), so the two never disagree.
---- 4. A restart that comes back: the relaunch waits in a detached shell for
+--- 4. Closed answers: granted, missing, or failed for a read that did not
+---    answer (no launcher, a refused or expired child), with its cause logged.
+---    Input Monitoring's « not decided yet » reads missing: the app is simply
+---    not allowed yet, which Allow fixes.
+--- 5. A restart that comes back: the relaunch waits in a detached shell for
 ---    the launcher to exit, then opens the app again, and the runtime leaves
 ---    through the controlled user exit, which runs the whole teardown.
 --- ==============================================================================
@@ -53,25 +57,26 @@ local function ke_paths() return require("keyboard.adapters.karabiner.ke_paths")
 --- Maps a launcher answer onto the assistant's statuses.
 --- @param code any Exit code.
 --- @param output any Standard output.
---- @return string status granted, missing or unknown.
+--- @return string status granted, missing or failed.
 function M.launcher_status(code, output)
 	local answer = code == 0 and tostring(output):match("^(%a+)%s*$") or nil
 	if answer == "granted" then return "granted" end
-	if answer == "denied" then return "missing" end
-	return "unknown"
+	-- IOHIDCheckAccess answers unknown until the user decided: not allowed yet.
+	if answer == "denied" or answer == "unknown" then return "missing" end
+	return "failed"
 end
 
 --- Maps a system extension listing onto the driver's status.
 --- @param listing string|nil `systemextensionsctl list` output.
 --- @param version string|nil Pinned driver extension version.
---- @return string status granted, missing or unknown.
+--- @return string status granted, missing or failed.
 function M.driver_status(listing, version)
-	if type(listing) ~= "string" or type(version) ~= "string" then return "unknown" end
+	if type(listing) ~= "string" or type(version) ~= "string" then return "failed" end
 	local Vhid = require("keyboard.adapters.runtime.vhid")
 	local verdict = Vhid.assess(Vhid.parse(listing), version)
 	if verdict.ok then return "granted" end
 	if verdict.reason == Vhid.REASON_NOT_ACTIVE then return "missing" end
-	return "unknown"
+	return "failed"
 end
 
 --- The owned remap runtime's core service bundle, the entry Input Monitoring lists.
@@ -98,12 +103,17 @@ end
 local function launcher_role(verb, service, timeout, callback)
 	local launcher, err, environment = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	if not launcher then
-		Logger.warn(LOG, "The launcher cannot read %s: %s.", service, tostring(err))
-		callback("unknown")
+		Logger.error(LOG, "The launcher cannot %s %s: %s.", verb, service, tostring(err))
+		callback("failed")
 		return false
 	end
-	exec(launcher, { "--privacy-access", verb, service }, timeout, function(code, output)
-		callback(M.launcher_status(code, output))
+	exec(launcher, { "--privacy-access", verb, service }, timeout, function(code, output, errors)
+		local status = M.launcher_status(code, output)
+		if status == "failed" then
+			Logger.error(LOG, "The launcher's %s of %s failed: exit %s, output %q, error %q.", verb, service,
+				tostring(code), tostring(output), tostring(errors))
+		end
+		callback(status)
 	end, environment)
 	return true
 end
@@ -128,11 +138,11 @@ end
 
 --- Reads one grant without prompting.
 --- @param id string Permission id.
---- @param callback function fn(status) with granted, missing or unknown.
+--- @param callback function fn(status) with granted, missing or failed.
 function M.read(id, callback)
 	if id == "accessibility" then
 		local trusted = require("onboarding.adapters.accessibility_permission").is_trusted()
-		callback(trusted == true and "granted" or trusted == false and "missing" or "unknown")
+		callback(trusted == true and "granted" or trusted == false and "missing" or "failed")
 	elseif LAUNCHER_SERVICE[id] then
 		launcher_role("status", LAUNCHER_SERVICE[id], timings().sec("adapters", "privacy_access_read_timeout_ms"), callback)
 	elseif id == "driver_extension" then
@@ -145,20 +155,22 @@ function M.read(id, callback)
 	end
 end
 
---- Asks macOS for its own prompt of one grant.
+--- Asks macOS for its own prompt of one grant, which adds the app to its list.
 --- @param id string Permission id.
---- @return boolean requested True when the request was made or started.
---- @return string|nil detail Exact failure.
-function M.request(id)
+--- @param on_done function fn(ok, detail) once macOS answered the request.
+--- @return boolean started True when the request was made or started.
+function M.request(id, on_done)
 	if id == "accessibility" then
-		return require("onboarding.adapters.accessibility_permission").request_prompt()
+		local ok, detail = require("onboarding.adapters.accessibility_permission").request_prompt()
+		on_done(ok == true, detail)
+		return true
 	end
 	local service = LAUNCHER_SERVICE[id]
-	if not service then return false, "macOS has no prompt for " .. tostring(id) end
-	local started = launcher_role("request", service, timings().sec("adapters", "privacy_access_request_timeout_ms"), function(status)
-		Logger.info(LOG, "macOS's %s prompt answered %s.", id, status)
+	if not service then error("privacy_settings_probe.request: macOS has no prompt for " .. tostring(id), 2) end
+	return launcher_role("request", service, timings().sec("adapters", "privacy_access_request_timeout_ms"), function(status)
+		Logger.info(LOG, "macOS's %s request answered %s.", id, status)
+		on_done(status ~= "failed", status)
 	end)
-	return started, not started and "the launcher is unavailable" or nil
 end
 
 --- Opens the System Settings pane of one grant.

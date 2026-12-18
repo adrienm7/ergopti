@@ -8,12 +8,18 @@
 --- one owner of the assistant flow (onboarding/engine/permissions.lua).
 ---
 --- FEATURES & RATIONALE:
---- 1. Nothing to read elsewhere: Allow asks macOS for its prompt, opens the
----    exact pane and shows the native panel whose icon is dragged into the
----    list. The row says so in one line, and names the + fallback only when
----    that panel could not open.
+--- 1. Nothing to read elsewhere: Allow asks macOS for its prompt, which adds
+---    the app to the list, then opens the exact pane. Each row says its one
+---    action in one sentence, naming the entry to turn on (the app's display
+---    name, the name System Settings lists). The guided row also holds the
+---    app's icon to drag into the list, a native drag source placed over the
+---    row's slot (privacy_settings_drag_panel), with the + path as last resort.
 --- 2. Live: the flow's poll redraws the rows through one script call; the
----    page is never reloaded, so a click is never lost to a redraw.
+---    page is never reloaded, so a click is never lost to a redraw. The page
+---    says when it is ready, and the latest view is drawn then: a view sent
+---    before the page loaded was lost, and since later polls redraw only on a
+---    change, every row stayed « Checking… » (field report 2026-12-18). The
+---    page also shows « Couldn't check » by itself when no view arrives.
 --- 3. One entry point for every caller: the menu, the boot's Accessibility
 ---    wait, the renamed app's first start and a feature a missing grant
 ---    blocks all call M.open, which raises the open window and moves its
@@ -31,6 +37,7 @@ local i18n       = require("core.i18n.engine.i18n")
 local Json       = require("core.text.engine.json")
 local ui_builder = require("core.ui.ui.builder")
 local Flow       = require("onboarding.engine.permissions")
+local Identifiers = require("core.text.engine.identifiers")
 local ControllerPool = require("core.ui.ui.webview_controller_pool").new(function(name)
 	return hs.webview.usercontent.new(name)
 end, Logger)
@@ -40,7 +47,7 @@ local LOG = "permission_assistant"
 -- Script message handler the page posts its actions to.
 M.bridge_name = "permission_assistant_bridge"
 
--- The window: { webview, usercontent, controller_lease }, or nil.
+-- The window: { webview, usercontent, controller_lease, ready, view, slot, follow }, or nil.
 local _window = nil
 local _flow = nil
 
@@ -59,6 +66,7 @@ local _flow = nil
 local STATUS_KEYS = {
 	[Flow.status.granted] = "permission_assistant.status.granted",
 	[Flow.status.missing] = "permission_assistant.status.missing",
+	[Flow.status.failed] = "permission_assistant.status.failed",
 	[Flow.status.unknown] = "permission_assistant.status.unknown",
 	[Flow.status.checking] = "permission_assistant.status.checking",
 }
@@ -84,6 +92,7 @@ function M.strings(app_name)
 		heading = i18n.format("permission_assistant.heading", app_name),
 		intro = i18n.get("permission_assistant.intro"),
 		allow = i18n.get("permission_assistant.allow"),
+		retry = i18n.get("permission_assistant.retry"),
 		open = i18n.get("permission_dialog.open_settings"),
 		optional = i18n.get("permission_assistant.optional"),
 		done = i18n.get("permission_assistant.done"),
@@ -92,6 +101,9 @@ function M.strings(app_name)
 		close = i18n.get("common.close"),
 		status = {},
 		rows = {},
+		-- Milliseconds the page waits for a view before showing every unread row as not checkable.
+		watchdog_ms = math.floor(require("core.timing.engine.timings").sec("ui", "permissions_assistant_check_timeout_ms")
+			* 1000 + 0.5),
 	}
 	for status, key in pairs(STATUS_KEYS) do strings.status[status] = i18n.get(key) end
 	for _, def in ipairs(Flow.PERMISSIONS) do
@@ -102,23 +114,37 @@ function M.strings(app_name)
 	return strings
 end
 
---- The + fallback line of a row whose drag panel did not open.
---- @param id string Permission id.
---- @return string|nil text
-local function drag_fallback(id)
-	local def = Flow.definition(id)
-	if def.drag == nil then return nil end
-	local ok, path = pcall(require("onboarding.adapters.privacy_settings_probe").drag_target, def.drag)
-	if not ok or type(path) ~= "string" then return nil end
-	return i18n.format("permission_assistant.drag_unavailable", path)
+--- The name System Settings lists for what a row asks to turn on.
+--- @param drag string "app" or "remap_core".
+--- @return string name
+--- @return string|nil path The bundle to drag, nil when it cannot be resolved.
+function M.entry(drag)
+	local ok, path = pcall(require("onboarding.adapters.privacy_settings_probe").drag_target, drag)
+	if not ok or type(path) ~= "string" then path = nil end
+	if drag == "app" then
+		-- The running bundle can still carry a former file name: the entry is named after the app.
+		return Identifiers.app.display_name, path
+	end
+	return require("onboarding.ui.permission_dialog").app_name(path) or tostring(drag), path
 end
 
---- Adds the fallback lines the page shows to a view.
+--- Adds each row's one-sentence action to a flow view.
 --- @param view table Flow view.
 --- @return table view
-local function with_fallbacks(view)
+function M.decorate(view)
 	for _, row in ipairs(view.rows) do
-		if row.drag_failed then row.fallback = drag_fallback(row.id) end
+		local def = Flow.definition(row.id)
+		row.action, row.drag_label, row.fallback = nil, nil, nil
+		if def.drag ~= nil and row.status ~= Flow.status.granted and row.status ~= Flow.status.failed then
+			local name, path = M.entry(def.drag)
+			if row.drag then
+				row.action = i18n.format("permission_assistant.action.switch", name)
+				row.drag_label = i18n.get("permission_assistant.drag_label")
+				if path ~= nil then row.fallback = i18n.format("permission_assistant.plus_fallback", path) end
+			elseif row.status == Flow.status.missing then
+				row.action = i18n.format("permission_assistant.action.allow", name)
+			end
+		end
 	end
 	return view
 end
@@ -131,7 +157,9 @@ local function script_json(value)
 end
 
 local STYLE = table.concat({
-	":root{color-scheme:light dark}",
+	":root{color-scheme:light dark;--ok:#005c27}",
+	-- Granted reads green with 7:1 contrast on the light and the dark window background (WCAG AAA).
+	"@media (prefers-color-scheme:dark){:root{--ok:#5fe08a}}",
 	"html,body{margin:0}",
 	"body{font:13px -apple-system,BlinkMacSystemFont,sans-serif;background:Canvas;color:CanvasText;",
 	"-webkit-user-select:none;cursor:default;padding:18px 20px}",
@@ -142,9 +170,12 @@ local STYLE = table.concat({
 	".row.focused{border-color:AccentColor;box-shadow:0 0 0 1px AccentColor}",
 	-- A glyph, not a colour alone, tells each status apart (system colours only).
 	".dot{width:18px;flex:none;text-align:center;font-weight:700;color:GrayText}",
-	".granted .dot{color:AccentColor}.missing .dot{color:CanvasText}",
+	".granted .dot,.granted .state{color:var(--ok);font-weight:600}.missing .dot{color:CanvasText}",
 	".text{flex:1;min-width:0}.name{font-weight:600}.tag{font-weight:400;opacity:.6;margin-inline-start:6px}",
-	".why,.state,.fallback{line-height:1.4;opacity:.8;margin-top:2px}.fallback{opacity:1}",
+	".why,.state,.fallback{line-height:1.4;opacity:.8;margin-top:2px}.granted .state{opacity:1}",
+	".action{line-height:1.4;margin-top:4px;font-weight:600}",
+	".drag{display:flex;align-items:center;gap:8px;margin-top:6px}",
+	".slot{width:40px;height:40px;flex:none;border-radius:8px;outline:1px dashed GrayText}",
 	".fallback code{font:11px ui-monospace,Menlo,monospace;-webkit-user-select:text;word-break:break-all}",
 	".footer{margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-end}",
 	".footer p{flex:1;margin:0}",
@@ -153,19 +184,27 @@ local STYLE = table.concat({
 	"button.default{background:AccentColor;color:AccentColorText;border-color:transparent}",
 }, "")
 
--- The page script: draws the rows of a view and posts the user's actions.
+-- The page script: draws the rows of a view, posts the user's actions, the
+-- place of the drag slot and its own readiness.
 local SCRIPT = table.concat({
 	"function send(m){try{window.webkit.messageHandlers.", M.bridge_name, ".postMessage(m);}catch(e){}}",
-	"var GLYPHS={granted:'\\u2713',missing:'\\u25CB',unknown:'?',checking:'\\u2026'};",
+	"var GLYPHS={granted:'\\u2713',missing:'\\u25CB',failed:'!',unknown:'?',checking:'\\u2026'};",
+	"var LAST=null,LIVE=false;",
 	"function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}",
-	"function render(v){var S=STRINGS,list=document.getElementById('rows');list.textContent='';",
+	"function slot(){var s=document.getElementById('slot');if(!s){send({action:'slot'});return;}",
+	"var r=s.getBoundingClientRect();send({action:'slot',id:s.dataset.id,x:r.left,y:r.top,height:window.innerHeight});}",
+	"function draw(v){var S=STRINGS,list=document.getElementById('rows');LAST=v;list.textContent='';",
 	"(Array.isArray(v.rows)?v.rows:[]).forEach(function(r){",
 	"var row=el('div','row '+r.status+(r.focused?' focused':''));row.appendChild(el('span','dot',GLYPHS[r.status]||'?'));",
 	"var t=el('div','text'),n=el('div','name',S.rows[r.id].name);",
 	"if(!r.required)n.appendChild(el('span','tag',S.optional));t.appendChild(n);",
 	"t.appendChild(el('div','why',S.rows[r.id].why));t.appendChild(el('div','state',S.status[r.status]));",
+	"if(r.action)t.appendChild(el('div','action',r.action));",
+	"if(r.drag_label){var d=el('div','drag'),k=el('span','slot');k.id='slot';k.dataset.id=r.id;d.appendChild(k);",
+	"d.appendChild(el('span','',r.drag_label));t.appendChild(d);}",
 	"if(r.fallback)t.appendChild(el('div','fallback',r.fallback));row.appendChild(t);",
-	"if(r.status!=='granted'){var b=el('button',r.focused?'default':'',r.status==='unknown'?S.open:S.allow);",
+	"if(r.status==='failed'){var q=el('button','',S.retry);q.onclick=function(){send({action:'retry',id:r.id});};row.appendChild(q);}",
+	"else if(r.status!=='granted'){var b=el('button',r.focused?'default':'',r.status==='unknown'?S.open:S.allow);",
 	"b.onclick=function(){send({action:'grant',id:r.id});};row.appendChild(b);}",
 	"list.appendChild(row);});",
 	"var f=document.getElementById('footer');f.textContent='';",
@@ -173,7 +212,12 @@ local SCRIPT = table.concat({
 	"b.onclick=function(){send({action:'relaunch'});};f.appendChild(b);}",
 	"else if(v.state==='done'){f.appendChild(el('p','',S.done));}",
 	"var c=el('button',v.state==='done'?'default':'',S.close);c.onclick=function(){send({action:'close'});};",
-	"f.appendChild(c);}",
+	"f.appendChild(c);slot();}",
+	"function render(v){LIVE=true;draw(v);}",
+	-- No view from the runtime: unread rows say so instead of spinning forever.
+	"setTimeout(function(){if(LIVE||!LAST)return;LAST.rows.forEach(function(r){if(r.status==='checking')r.status='failed';});",
+	"draw(LAST);},STRINGS.watchdog_ms);",
+	"window.addEventListener('resize',slot);",
 	"document.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();send({action:'close'});}});",
 }, "")
 
@@ -192,7 +236,7 @@ function M.render(strings, view)
 		"<style>", STYLE, "</style></head><body>",
 		"<h1>", escape(strings.heading), "</h1><p class=\"intro\">", escape(strings.intro), "</p>",
 		"<div id=\"rows\"></div><div class=\"footer\" id=\"footer\"></div>",
-		"<script>var STRINGS=", script_json(strings), ";", SCRIPT, "render(", script_json(view), ");</script>",
+		"<script>var STRINGS=", script_json(strings), ";", SCRIPT, "draw(", script_json(view), ");send({action:'ready'});</script>",
 		"</body></html>",
 	})
 end
@@ -207,10 +251,24 @@ end
 -- ===============================
 -- ===============================
 
+local DragPanel = function() return require("onboarding.adapters.privacy_settings_drag_panel") end
+
+--- Stops following the window with the drag icon and hides it.
+--- @param window table The window record.
+local function drop_drag(window)
+	if window.follow ~= nil then
+		require("core.events.timer_scheduler").cancel(window.follow)
+		window.follow = nil
+	end
+	window.slot = nil
+	DragPanel().hide()
+end
+
 --- Releases the window's script bridge once the window is gone.
 --- @param window table The window record.
 local function release(window)
 	if _window == window then _window = nil end
+	drop_drag(window)
 	if window.usercontent ~= nil then
 		local ok, err = ControllerPool.release(window.controller_lease)
 		if not ok then Logger.error(LOG, "The assistant bridge release did not commit: %s.", tostring(err)) end
@@ -218,12 +276,90 @@ local function release(window)
 	end
 end
 
+--- The global point of the drag slot's top left corner.
+--- @param frame table Window frame { x, y, w, h }, top-left origin.
+--- @param slot table { x, y, height } from the page (viewport points).
+--- @return number x, number y
+function M.slot_point(frame, slot)
+	-- Whether frame() includes the title bar or not, the content starts where the viewport does.
+	local top = frame.y + math.max(0, frame.h - slot.height)
+	return frame.x + slot.x, top + slot.y
+end
+
+--- Places the drag icon over the slot the page reported, following the window.
+--- @param window table The window record.
+local function place_drag(window)
+	local slot = window.slot
+	if slot == nil or window.webview == nil then return end
+	local ok, frame = pcall(function() return window.webview:frame() end)
+	if not ok or type(frame) ~= "table" then
+		Logger.warn(LOG, "The assistant frame could not be read: %s.", tostring(frame))
+		return
+	end
+	local x, y = M.slot_point(frame, slot)
+	local def = Flow.definition(slot.id)
+	local _, path = M.entry(def.drag)
+	if path == nil then
+		Logger.error(LOG, "No app to drag for %s.", slot.id)
+		return
+	end
+	local shown, detail = DragPanel().show(path, x, y)
+	if not shown then Logger.error(LOG, "The drag icon of %s could not be shown: %s.", slot.id, tostring(detail)) end
+end
+
+--- Records where the page drew the drag slot.
+--- @param window table The window record.
+--- @param body table { id, x, y, height } or no id when no row offers a drag.
+local function on_slot(window, body)
+	local valid = type(body.id) == "string" and pcall(Flow.definition, body.id)
+		and type(body.x) == "number" and type(body.y) == "number" and type(body.height) == "number"
+	if not valid or Flow.definition(body.id).drag == nil then
+		drop_drag(window)
+		return
+	end
+	window.slot = { id = body.id, x = body.x, y = body.y, height = body.height }
+	place_drag(window)
+	if window.follow == nil then
+		local Timer = require("core.events.timer_scheduler")
+		local seconds = require("core.timing.engine.timings").sec("ui", "permissions_assistant_drag_follow_ms")
+		local handle, committed = Timer.every(seconds, function() place_drag(window) end)
+		if committed == true then window.follow = handle
+		else Logger.warn(LOG, "The drag icon cannot follow the window; it stays where it was placed.") end
+	end
+end
+
+--- Draws a view on the page once it is ready, else keeps it for then.
+--- @param window table The window record.
+--- @param view table Decorated view.
+local function draw(window, view)
+	window.view = view
+	if not window.ready or window.webview == nil then return end
+	local ok, err = pcall(function()
+		window.webview:evaluateJavaScript("render(" .. script_json(view) .. ")")
+	end)
+	if not ok then Logger.warn(LOG, "The assistant could not redraw: %s.", tostring(err)) end
+end
+
 --- Runs one action of the page.
 --- @param body any Posted message.
 local function on_action(body)
-	if _flow == nil or type(body) ~= "table" then return end
+	if type(body) ~= "table" then return end
+	local window = _window
+	if body.action == "ready" then
+		if window == nil then return end
+		window.ready = true
+		Logger.info(LOG, "The assistant page is ready; drawing the current statuses.")
+		if window.view ~= nil then draw(window, window.view) end
+		return
+	elseif body.action == "slot" then
+		if window ~= nil then on_slot(window, body) end
+		return
+	end
+	if _flow == nil then return end
 	if body.action == "grant" and type(body.id) == "string" and pcall(Flow.definition, body.id) then
 		_flow.grant(body.id)
+	elseif body.action == "retry" and type(body.id) == "string" and pcall(Flow.definition, body.id) then
+		_flow.retry(body.id)
 	elseif body.action == "relaunch" then
 		_flow.relaunch()
 	elseif body.action == "close" then
@@ -240,17 +376,18 @@ end
 local function show_window(view, floating)
 	if _window ~= nil then return true end
 	-- The window shares the permission dialog's geometry and place, on the left
-	-- of the screen, leaving System Settings and the drag panel uncovered.
+	-- of the screen, leaving System Settings uncovered.
 	local geometry = ui_builder.get_app_geometry("permission_dialog")
 	if geometry == nil then return false end
-	local app_path = require("onboarding.adapters.accessibility_permission").grant_app_path()
-	local app_name = require("onboarding.ui.permission_dialog").app_name(app_path) or ""
+	-- The app is named as System Settings lists it, never after a bundle file that may keep a former name.
+	local app_name = Identifiers.app.display_name
 	local lease, usercontent = ControllerPool.reserve("permission_assistant")
 	if lease == nil then
 		Logger.error(LOG, "The assistant bridge could not be created: %s.", tostring(usercontent))
 		return false
 	end
-	local window = { usercontent = usercontent, controller_lease = lease }
+	local first = M.decorate(view)
+	local window = { usercontent = usercontent, controller_lease = lease, ready = false, view = first }
 	_window = window
 	local built, webview = xpcall(function()
 		local bound, detail = ControllerPool.bind(lease, function(message)
@@ -261,7 +398,7 @@ local function show_window(view, floating)
 			frame = require("onboarding.ui.permission_dialog").frame_beside_settings(geometry),
 			title = i18n.get("permission_assistant.window_title"),
 			usercontent = usercontent,
-			html_string = M.render(M.strings(app_name), with_fallbacks(view)),
+			html_string = M.render(M.strings(app_name), first),
 			inject_i18n = false,
 			delete_on_close = true,
 			focus = not floating,
@@ -280,6 +417,8 @@ local function show_window(view, floating)
 		return false
 	end
 	window.webview = webview
+	-- The page may have said it is ready before the window record held its webview.
+	if window.ready then draw(window, window.view) end
 	if not ControllerPool.attach(lease, webview) or not ControllerPool.commit(lease) then
 		window.closing = true
 		pcall(function() webview:delete() end)
@@ -289,15 +428,12 @@ local function show_window(view, floating)
 	return true
 end
 
---- Redraws the rows.
+--- Redraws the rows, or keeps the view until the page is ready.
 --- @param view table Flow view.
 local function update_window(view)
 	local window = _window
-	if window == nil or window.webview == nil then return end
-	local ok, err = pcall(function()
-		window.webview:evaluateJavaScript("render(" .. script_json(with_fallbacks(view)) .. ")")
-	end)
-	if not ok then Logger.warn(LOG, "The assistant could not redraw: %s.", tostring(err)) end
+	if window == nil then return end
+	draw(window, M.decorate(view))
 end
 
 --- Raises the open window.
@@ -313,6 +449,7 @@ local function close_window()
 	local window = _window
 	if window == nil then return end
 	window.closing = true
+	drop_drag(window)
 	local ok, err = pcall(function() if window.webview ~= nil then window.webview:delete() end end)
 	if not ok then Logger.error(LOG, "The assistant window deletion raised: %s.", tostring(err)) end
 	window.webview = nil
@@ -323,23 +460,12 @@ end
 --- @return table ports
 function M.production_ports()
 	local Probe = require("onboarding.adapters.privacy_settings_probe")
-	local DragPanel = require("onboarding.adapters.privacy_settings_drag_panel")
 	local Timer = require("core.events.timer_scheduler")
 	return {
 		applicable = Probe.applicable,
 		read = Probe.read,
 		request = Probe.request,
 		open_pane = function(id) return Probe.open_pane(Flow.definition(id).pane) end,
-		show_drag = function(id)
-			local path, err = Probe.drag_target(Flow.definition(id).drag)
-			if path == nil then
-				Logger.error(LOG, "No app to drag for %s: %s.", id, tostring(err))
-				return false
-			end
-			local name = require("onboarding.ui.permission_dialog").app_name(path) or path
-			return DragPanel.show(path, name, i18n.get("permission_assistant.drag_hint"))
-		end,
-		hide_drag = DragPanel.hide,
 		show_window = show_window,
 		update_window = update_window,
 		raise_window = raise_window,

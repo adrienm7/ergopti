@@ -2256,10 +2256,17 @@ polls Input Monitoring and Screen Recording through `--privacy-access status`
 `CGPreflightScreenCaptureAccess` stays cached for a process's life, so the
 runtime reads a grant only after a restart (the assistant then offers one).
 Only `--privacy-access request`, reached from the Allow button, may prompt.
-Its drag panel is the launcher role `--permission-drag-panel`: Hammerspoon has
+Its drag icon is the launcher role `--permission-drag-panel`: Hammerspoon has
 no drag source and a web page drags a URL string, not the bundle's file URL the
-privacy lists accept. Action: add a new guided grant to the catalogue in
-`onboarding/engine/permissions.lua`, never a second flow.
+privacy lists accept. The page reports its row slot and the runtime places the
+icon there, moving it through the role's standard input (« at x,y »). Allow
+opens the pane only after the request answered (or a grace): System Settings
+does not redraw a list that gained the app after it opened. The page posts
+`ready` before the runtime draws: an `evaluateJavaScript` sent while the page
+loads is lost, and the poll redraws only on a change, so the rows once stayed
+« Checking… » for good (field report 2026-12-18). Action: add a new guided grant
+to the catalogue in `onboarding/engine/permissions.lua`, never a second flow;
+any webview fed by a poll keeps its latest view until the page says ready.
 
 ### project-macos-field-run-step-details
 

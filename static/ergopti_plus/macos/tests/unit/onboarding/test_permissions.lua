@@ -5,10 +5,12 @@
 --- DESCRIPTION:
 --- Granting a macOS permission used to mean reading steps, clicking + under
 --- the list and pasting the app's path. The assistant asks macOS for its
---- prompt, opens the exact pane, shows the panel whose icon is dragged into
---- the list, follows the live statuses, moves on to the next missing grant
---- by itself, closes when every wanted grant is there, and offers a restart
---- when macOS applies a new grant only at launch.
+--- prompt (which adds the app to the list) before it opens the exact pane,
+--- then offers the app's icon in the guided row, follows the live statuses,
+--- moves on to the next missing grant by itself, closes when every wanted
+--- grant is there, and offers a restart when macOS applies a new grant only
+--- at launch. A grant that never answers shows « Couldn't check » with a
+--- retry instead of an endless « Checking… » (field report 2026-12-18).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -20,7 +22,7 @@ local function harness(overrides)
 	overrides = overrides or {}
 	package.loaded["onboarding.engine.permissions"] = nil
 	local Flow = require("onboarding.engine.permissions")
-	local h = { Flow = Flow, events = {}, reads = {}, views = {}, applies = overrides.applies or {
+	local h = { Flow = Flow, events = {}, reads = {}, views = {}, timers = {}, requests = {}, applies = overrides.applies or {
 		accessibility = true, input_monitoring = true, screen_recording = true,
 		driver_extension = false, remap_input_monitoring = false,
 	} }
@@ -28,10 +30,13 @@ local function harness(overrides)
 	h.ports = {
 		applicable = function(id) return h.applies[id] == true end,
 		read = function(id, fn) h.reads[id] = fn end,
-		request = function(id) event("request:" .. id); return true end,
+		request = function(id, done)
+			event("request:" .. id)
+			if overrides.request_result == false then return false end
+			if overrides.request_async then h.requests[id] = done else done(true) end
+			return true
+		end,
 		open_pane = function(id) event("pane:" .. id); return true end,
-		show_drag = function(id) event("drag:" .. id); return overrides.drag_result ~= false end,
-		hide_drag = function() event("hide_drag") end,
 		show_window = function(view, floating)
 			event("window:" .. tostring(floating)); h.views[#h.views + 1] = view
 			return overrides.window_result ~= false
@@ -41,7 +46,10 @@ local function harness(overrides)
 		close_window = function() event("close_window") end,
 		relaunch = function() event("relaunch"); return true end,
 		every = function(_, fn) h.tick = fn; event("every"); return "poll", true end,
-		after = function(_, fn) h.later = fn; event("after"); return "later", true end,
+		after = function(seconds, fn)
+			h.timers[#h.timers + 1] = { seconds = seconds, fn = fn }
+			h.later = fn; event("after"); return "later" .. #h.timers, true
+		end,
 		cancel = function(handle) event("cancel:" .. tostring(handle)); return true end,
 	}
 	h.flow = Flow.new(h.ports)
@@ -59,6 +67,23 @@ local function harness(overrides)
 		return false
 	end
 	function h.last_view() return h.views[#h.views] end
+	--- Fires the scheduled timer armed for a timing key.
+	function h.fire(key)
+		local seconds = require("core.timing.engine.timings").sec("ui", key)
+		for index, timer in ipairs(h.timers) do
+			if timer.seconds == seconds then
+				table.remove(h.timers, index)
+				timer.fn()
+				return
+			end
+		end
+		error("no timer armed for " .. key)
+	end
+	function h.armed(key)
+		local seconds = require("core.timing.engine.timings").sec("ui", key)
+		for _, timer in ipairs(h.timers) do if timer.seconds == seconds then return true end end
+		return false
+	end
 	function h.row(id)
 		for _, row in ipairs(h.last_view().rows) do if row.id == id then return row end end
 		return nil
@@ -83,7 +108,7 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		local h = harness()
 		local ports = {}
 		for k, v in pairs(h.ports) do ports[k] = v end
-		ports.show_drag = nil
+		ports.open_pane = nil
 		helpers.assert_throws(function() h.Flow.new(ports) end)
 	end)
 
@@ -98,31 +123,98 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		helpers.assert_true(h.reads.driver_extension == nil, "a grant that does not apply is not read")
 	end)
 
-	helpers.it("grant asks macOS, opens the pane and shows the drag panel", function()
+	helpers.it("grant asks macOS, then opens the pane and offers the icon in the row", function()
 		local h = harness()
 		h.flow.open()
 		h.answer({ accessibility = "missing", input_monitoring = "missing", screen_recording = "missing" })
 		h.events = {}
 		helpers.assert_true(h.flow.grant("accessibility"))
-		helpers.assert_eq(table.concat(h.events, " "), "request:accessibility pane:accessibility hide_drag drag:accessibility")
+		helpers.assert_eq(table.concat(h.events, " "), "request:accessibility pane:accessibility")
 		helpers.assert_true(h.row("accessibility").focused)
+		helpers.assert_true(h.row("accessibility").drag, "the guided row offers the icon")
+		helpers.assert_true(not h.row("input_monitoring").drag, "only the guided row offers it")
 	end)
 
-	helpers.it("a grant without a list to drag into opens its pane without a drag panel", function()
+	helpers.it("the pane opens only once macOS's request answered (permissions-request-before-pane)", function()
+		local h = harness({ request_async = true })
+		h.flow.open()
+		h.answer({ accessibility = "missing", input_monitoring = "missing", screen_recording = "missing" })
+		h.events = {}
+		h.flow.grant("input_monitoring")
+		helpers.assert_true(not h.has("pane:input_monitoring"),
+			"a list drawn before the request lacks the app until Settings reopens")
+		helpers.assert_true(not h.row("input_monitoring").drag, "no icon before macOS had its chance to add the app")
+		h.requests.input_monitoring(true)
+		helpers.assert_true(h.has("pane:input_monitoring"))
+		helpers.assert_true(h.row("input_monitoring").drag)
+		h.fire("permissions_assistant_request_grace_ms")
+		local panes = 0
+		for _, e in ipairs(h.events) do if e == "pane:input_monitoring" then panes = panes + 1 end end
+		helpers.assert_eq(panes, 1, "the grace does not open the pane twice")
+	end)
+
+	helpers.it("a request that keeps macOS's prompt open does not keep the pane closed", function()
+		local h = harness({ request_async = true })
+		h.flow.open()
+		h.flow.grant("screen_recording")
+		helpers.assert_true(not h.has("pane:screen_recording"))
+		h.fire("permissions_assistant_request_grace_ms")
+		helpers.assert_true(h.has("pane:screen_recording"))
+	end)
+
+	helpers.it("a request that cannot start opens the pane at once", function()
+		local h = harness({ request_result = false })
+		h.flow.open()
+		h.flow.grant("input_monitoring")
+		helpers.assert_true(h.has("pane:input_monitoring"))
+	end)
+
+	helpers.it("a grant without a list to drag into opens its pane without an icon", function()
 		local h = harness({ applies = { accessibility = true, driver_extension = true } })
 		h.flow.open()
 		h.events = {}
 		h.flow.grant("driver_extension")
 		helpers.assert_true(h.has("pane:driver_extension"))
 		helpers.assert_true(not h.has("request:driver_extension"), "no prompt exists for a driver extension")
-		helpers.assert_true(not h.has("drag:driver_extension"))
+		helpers.assert_true(not h.row("driver_extension").drag)
 	end)
 
-	helpers.it("a refused drag panel is shown on the row instead of hidden", function()
-		local h = harness({ drag_result = false })
+	helpers.it("an unanswered read shows failed past the deadline, then a retry reads it again "
+		.. "(permissions-check-timeout)", function()
+		local h = harness()
 		h.flow.open()
-		h.flow.grant("accessibility")
-		helpers.assert_true(h.row("accessibility").drag_failed)
+		h.answer({ accessibility = "missing" })
+		h.fire("permissions_assistant_check_timeout_ms")
+		helpers.assert_eq(h.row("input_monitoring").status, "failed", "never an endless Checking")
+		helpers.assert_eq(h.row("accessibility").status, "missing", "an answered grant keeps its answer")
+		h.reads.input_monitoring = nil
+		h.tick()
+		helpers.assert_true(h.reads.input_monitoring ~= nil, "the read that never answered no longer blocks the poll")
+		h.reads.screen_recording = nil
+		helpers.assert_true(h.flow.retry("screen_recording"))
+		helpers.assert_eq(h.row("screen_recording").status, "checking")
+		helpers.assert_true(h.reads.screen_recording ~= nil, "the retry reads at once")
+		h.answer({ screen_recording = "granted" })
+		helpers.assert_eq(h.row("screen_recording").status, "granted")
+	end)
+
+	helpers.it("a read answer that is neither granted nor missing shows failed", function()
+		local h = harness()
+		h.flow.open()
+		h.answer({ accessibility = "unknown", input_monitoring = "failed", screen_recording = "granted" })
+		helpers.assert_eq(h.row("accessibility").status, "failed")
+		helpers.assert_eq(h.row("input_monitoring").status, "failed")
+	end)
+
+	helpers.it("a granted read ticks its row at the next poll (permissions-live-tick)", function()
+		local h = harness()
+		h.flow.open()
+		h.answer({ accessibility = "missing", input_monitoring = "missing", screen_recording = "missing" })
+		local drawn = #h.views
+		h.tick()
+		h.answer({ screen_recording = "granted" })
+		helpers.assert_true(#h.views > drawn, "the change is drawn without reopening")
+		helpers.assert_eq(h.row("screen_recording").status, "granted")
 	end)
 
 	helpers.it("auto-advances to the next missing grant once the guided one arrives", function()
@@ -133,7 +225,7 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		h.events = {}
 		h.tick()
 		h.answer({ accessibility = "granted" })
-		helpers.assert_true(h.has("pane:input_monitoring") and h.has("drag:input_monitoring"),
+		helpers.assert_true(h.has("pane:input_monitoring") and h.row("input_monitoring").drag,
 			"the next required grant is guided by itself")
 		helpers.assert_eq(h.last_view().focus, "input_monitoring")
 		helpers.assert_eq(h.row("accessibility").status, "granted")
@@ -148,8 +240,8 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		h.answer({ accessibility = "granted" })
 		helpers.assert_eq(h.flow.phase(), "done", "optional Screen Recording does not block")
 		helpers.assert_true(h.has("cancel:poll"), "the poll stops")
-		helpers.assert_true(h.later ~= nil, "the close is scheduled")
-		h.later()
+		helpers.assert_true(h.armed("permissions_assistant_done_close_ms"), "the close is scheduled")
+		h.fire("permissions_assistant_done_close_ms")
 		helpers.assert_true(h.has("close_window"))
 		helpers.assert_true(not h.flow.is_open())
 	end)
@@ -163,7 +255,7 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		h.answer({ input_monitoring = "granted" })
 		helpers.assert_eq(h.flow.phase(), "restart")
 		helpers.assert_true(h.last_view().restart_needed)
-		helpers.assert_true(h.later == nil, "a restart offer never closes by itself")
+		helpers.assert_true(not h.armed("permissions_assistant_done_close_ms"), "a restart offer never closes by itself")
 		helpers.assert_true(h.flow.relaunch())
 		helpers.assert_true(h.has("relaunch"))
 	end)
@@ -173,14 +265,14 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		h.flow.open()
 		h.answer({ accessibility = "granted", input_monitoring = "granted", screen_recording = "missing" })
 		helpers.assert_eq(h.flow.phase(), "done")
-		helpers.assert_true(h.later == nil, "nothing changed, so the user closes it")
+		helpers.assert_true(not h.armed("permissions_assistant_done_close_ms"), "nothing changed, so the user closes it")
 		helpers.assert_true(h.flow.is_open())
 	end)
 
 	helpers.it("a feature's focus makes an optional grant wanted until it arrives", function()
 		local h = harness()
 		h.flow.open({ focus = "screen_recording", start = "grant" })
-		helpers.assert_true(h.has("request:screen_recording") and h.has("drag:screen_recording"))
+		helpers.assert_true(h.has("request:screen_recording") and h.row("screen_recording").drag)
 		h.answer({ accessibility = "granted", input_monitoring = "granted", screen_recording = "missing" })
 		helpers.assert_eq(h.flow.phase(), "guiding")
 		h.tick()
@@ -188,11 +280,11 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		helpers.assert_eq(h.flow.phase(), "restart", "Screen Recording applies at launch")
 	end)
 
-	helpers.it("guide start shows only the drag panel: the caller already prompted", function()
+	helpers.it("guide start offers only the icon: the caller already prompted", function()
 		local h = harness()
 		h.flow.open({ focus = "accessibility", start = "guide", floating = true })
 		helpers.assert_true(h.has("window:true"), "floating before Accessibility is granted")
-		helpers.assert_true(h.has("drag:accessibility"))
+		helpers.assert_true(h.row("accessibility").drag)
 		helpers.assert_true(not h.has("request:accessibility") and not h.has("pane:accessibility"))
 	end)
 
@@ -210,7 +302,7 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		helpers.assert_eq(h.row("remap_input_monitoring").status, "unknown")
 		helpers.assert_true(h.reads.remap_input_monitoring == nil)
 		h.flow.grant("remap_input_monitoring")
-		helpers.assert_true(h.has("drag:remap_input_monitoring"))
+		helpers.assert_true(h.row("remap_input_monitoring").drag)
 		h.answer({ accessibility = "granted" })
 		helpers.assert_eq(h.flow.phase(), "done")
 	end)
@@ -258,12 +350,12 @@ helpers.describe("permissions assistant flow (permissions-assistant-drag)", func
 		helpers.assert_eq(#empty, 0)
 	end)
 
-	helpers.it("closing stops the poll and the drag panel; late reads change nothing", function()
+	helpers.it("closing stops the poll and the deadline; late reads change nothing", function()
 		local h = harness()
 		h.flow.open()
 		h.flow.grant("accessibility")
 		h.flow.close("user", true)
-		helpers.assert_true(h.has("cancel:poll") and h.has("hide_drag"))
+		helpers.assert_true(h.has("cancel:poll") and h.has("cancel:later1"))
 		helpers.assert_true(not h.has("close_window"), "a window the user closed is not closed again")
 		local views = #h.views
 		h.answer({ accessibility = "granted" })
