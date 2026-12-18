@@ -6,13 +6,13 @@
     <title>Ergopti</title>
     <link>https://github.com/adrienm7/ergopti</link>
     <item>
-      <title>Ergopti 1.2.0</title>
-      <pubDate>Wed, 16 Dec 2026 10:01:14 +0100</pubDate>
-      <sparkle:version>5047</sparkle:version>
-      <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+      <title>Ergopti 1.2.1-dev.2</title>
+      <pubDate>Fri, 18 Dec 2026 19:26:02 +0100</pubDate>
+      <sparkle:version>5047.4</sparkle:version>
+      <sparkle:shortVersionString>1.2.1-dev.2</sparkle:shortVersionString>
       <enclosure
-        url="https://github.com/adrienm7/ergopti/releases/download/v1.2.0/ErgoptiPlus.app.tar.xz"
-        sparkle:edSignature="LW8RUOecA2bDFcxIqQPlD4aCMYZKTfd8J9GhhkXNir3YMTvOfBnyJpECsF8Qi6SrWEj/E5eKx/xNZ0syCoPzBw==" length="24000744"
+        url="https://github.com/adrienm7/ergopti/releases/download/v1.2.1-dev.2/ErgoptiPlus.app.tar.xz"
+        sparkle:edSignature="Ws1CxFRcl7Xzyki9vWYIN96AxjC/AY/4U5B9K6UQIA+7nuo8K4nzNtCb+H3fHiPJaOTW9rqD686JPDdvnQ7mDQ==" length="24079112"
         type="application/octet-stream"
       />
     </item>
