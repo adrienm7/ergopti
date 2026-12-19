@@ -611,8 +611,9 @@ movable by the rename drill:
    exports in `catalog/platforms/web/`, the history in
    `docs/history/layouts/`; `format` in aef418e7f8: the source loader and
    the specification, the browser model following in a step 4; `generator`
-   in 412a12fc60: the Windows KLC generator and DLL writer, the Python
-   generators following)
+   in 412a12fc60: the Windows KLC generator and DLL writer, and in
+   9df76c7961 the macOS keylayout generator; the Linux XKB generator stays
+   with its installer until the app batch)
 5. `analysis` (`analyzer`, `optimizer`)
 6. `features`
 7. `services` (`ai`, `updater`, `i18n`)
