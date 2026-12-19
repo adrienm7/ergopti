@@ -69,7 +69,7 @@ const SAME_AS_ENGLISH = { 'nl:update_check.window_title': true };
 const FRENCH = {
 	'update_check.checking': 'Recherche de mises à jour sur le canal {channel}…',
 	'update_check.is_latest': 'est déjà la dernière version du canal {channel}',
-	'update_check.available': 'est disponible — vous avez {current} ({channel})',
+	'update_check.available': 'est disponible — version actuelle : {current} ({channel})',
 	'update_check.update': 'Mettre à jour',
 	'update_check.whats_new': 'Nouveautés',
 	'update_check.also_available': 'Aussi disponible sur {channel} : {tag}'
