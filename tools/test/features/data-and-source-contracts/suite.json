@@ -1200,6 +1200,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-new-module.cjs"],
 			"repro": "npm run test:new-module"
+		},
+		{
+			"id": "locale-fr-impersonal",
+			"ordinal": 812,
+			"name": "no French value addresses the person (impersonal infinitives, no vous or tu)",
+			"cmd": "node",
+			"args": ["tools/test/test-locale-fr-impersonal.cjs"],
+			"repro": "node tools/test/test-locale-fr-impersonal.cjs"
 		}
 	]
 }

@@ -689,6 +689,7 @@
 		"test:launcher-single-instance": "node ./tools/test/test-launcher-single-instance.cjs",
 		"test:menu-manifest": "node ./tools/test/test-menu-manifest.cjs",
 		"test:locale-catalogue-complete": "node ./tools/test/test-locale-catalogue-complete.cjs",
+		"test:locale-fr-impersonal": "node ./tools/test/test-locale-fr-impersonal.cjs",
 		"test:field-check-step-labels": "node ./tools/test/test-field-check-step-labels.cjs",
 		"test:terminator-labels-localized": "node ./tools/test/test-terminator-labels-localized.cjs",
 		"test:ahk-warning-gate": "node ./tools/test/test-ahk-warning-gate.cjs",
