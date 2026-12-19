@@ -603,7 +603,8 @@ movable by the rename drill:
 
 1. `keyviz` (being built now)
 2. `metrics` (priority: an external consumer needs it)
-3. `corpus`
+3. `corpus` (done 2026-12-19: `packages/analysis/corpus`, bb5e0174, its
+   data in `catalog/languages/<language>/` and `catalog/common/`, 24186db6)
 4. `layout/format`, `layout/layouts` and `layout/generator`
 5. `analysis` (`analyzer`, `optimizer`)
 6. `features`
