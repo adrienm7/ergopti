@@ -31,6 +31,11 @@ node_modules/
 /build/
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+# Promo video: links into static/ and generated audio (recreated by
+# src/common/scripts/prepare.mjs), figures measured at every run, and renders
+/apps/video/public/
+/apps/video/_generated/
+/apps/video/out/
 
 
 

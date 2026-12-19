@@ -700,7 +700,19 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
-      `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`.
+      `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`. Also done: `video` into
+      `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile.
+- [ ] **Repair the promotional video's data step and typecheck** (found by the `apps/video` move, 2026-12-19; broken
+      on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
+  - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
+        whose data functions (`overviewData`, `hotstringsData`, `aiData`, `featuresData`) live in
+        `src/site/routes/ergoptia/site-data.server.js`.
+  - [ ] The tap-hold catalog keys lost `label_key`: a key's name now comes from
+        `_shared/layouts/data/keycodes/key_names.json` (`keys[id].i18n`).
+  - [ ] `en.json` no longer has `tap_hold.hold.shift`, one of the hold options the film shows; choose its label.
+  - [ ] `driverWindowHost.js` replaced the `base` option with `asset: (file) => string` in `hostDriverWindow` and
+        `driverWindowSrc`; `src/common/components/DriverWindow.tsx` still passes `base`.
+  - [ ] The typecheck needs `_generated/driver-data.json`, which the data step writes once the items above are fixed.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.
