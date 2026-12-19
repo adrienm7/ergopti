@@ -15,8 +15,9 @@
  * as a completed download, and sent users to an "Install update" tray entry
  * that neither tray shows (Windows names it "Update to {tag}", Linux
  * "Download and install {tag}"). Each locale's own word for "ready" is taken
- * from updater.ready_to_install_body, the copy shown once a consented download
- * is staged, and must not appear in any copy shown before consent. The toast
+ * from the copy once shown when a consented download was staged
+ * (fixtures/updater-ready-samples.json, retired with the macOS ready-to-install
+ * prompt on 2026-12-18), and must not appear in any copy shown before consent. The toast
  * must remain a concise availability sentence. Consent belongs to the install
  * action; the availability notification and prompt do not explain the absence
  * of an unrequested download.
@@ -57,9 +58,11 @@ const PRE_CONSENT_KEYS = [
 	'menu.about.update_now'
 ];
 
-// Copy shown only once a consented download is staged; it defines each
-// locale's word for "ready".
-const POST_DOWNLOAD_KEY = 'updater.ready_to_install_body';
+// The sentence each locale showed once a consented download was staged; it
+// defines each locale's word for "ready" (the prompt itself is retired).
+const READY_SAMPLES = JSON.parse(
+	fs.readFileSync(path.join(__dirname, 'fixtures', 'updater-ready-samples.json'), 'utf8')
+).samples;
 
 // Notification copy is shared by drivers whose tray rows carry different
 // labels, so it must not quote one.
@@ -147,10 +150,10 @@ for (const code of locales) {
 	const catalog = catalogs[code];
 	const ready = READY_BY_LOCALE[code];
 	if (!ready) continue;
-	const staged = catalog[POST_DOWNLOAD_KEY];
+	const staged = READY_SAMPLES[code];
 	if (typeof staged !== 'string' || !ready.test(staged)) {
 		errors.push(
-			`${code}: the "ready" pattern ${ready} does not match ${POST_DOWNLOAD_KEY}, so it guards nothing`
+			`${code}: the "ready" pattern ${ready} does not match its staged-update sample, so it guards nothing`
 		);
 	}
 	for (const key of PRE_CONSENT_KEYS) {

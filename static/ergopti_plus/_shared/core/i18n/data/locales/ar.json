@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "تثبيت التحديث",
 	"updater.update_found_body": "الإصدار {1} من Ergoptia متاح.",
 	"updater.skip_version": "تخطي هذا الإصدار",
-	"updater.ready_to_install_body": "التحديث جاهز. يُعاد تشغيل Ergoptia لتثبيته.",
 	"updater.move_to_applications": "يجب تشغيل Ergoptia من مجلد التطبيقات لتثبيت التحديثات. انقله إلى هناك ثم أعد المحاولة.",
 	"vscode.reload_required": "يرجى إعادة تحميل VSCode (Cmd+Shift+P > Reload Window) لتفعيل امتداد الكتابة",
 	"menu.llm.backend_runtime_missing": "غير مثبّت",

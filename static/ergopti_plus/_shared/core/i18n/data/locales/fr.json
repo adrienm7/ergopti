@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "Installer la mise à jour",
 	"updater.update_found_body": "La version {1} d’Ergoptia est disponible.",
 	"updater.skip_version": "Ignorer cette version",
-	"updater.ready_to_install_body": "La mise à jour est prête. Ergoptia redémarre pour l’installer.",
 	"updater.move_to_applications": "Ergoptia doit être lancé depuis le dossier Applications pour installer les mises à jour. Déplacez-le dans ce dossier, puis réessayez.",
 	"vscode.reload_required": "Veuillez recharger VSCode (Cmd+Shift+P > Reload Window) pour activer l’extension de frappe",
 	"menu.llm.backend_runtime_missing": "non installé",

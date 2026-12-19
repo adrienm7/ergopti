@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "Update installeren",
 	"updater.update_found_body": "Versie {1} van Ergoptia is beschikbaar.",
 	"updater.skip_version": "Deze versie overslaan",
-	"updater.ready_to_install_body": "De update is klaar. Ergoptia start opnieuw op om hem te installeren.",
 	"updater.move_to_applications": "Ergoptia moet vanuit de map Apps worden gestart om updates te installeren. Verplaats het daarheen en probeer het opnieuw.",
 	"vscode.reload_required": "Herlaad VSCode (Cmd+Shift+P > Reload Window) om de typextensie te activeren",
 	"menu.llm.backend_runtime_missing": "niet geïnstalleerd",

@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "Установка обновления",
 	"updater.update_found_body": "Доступна версия Ergoptia {1}.",
 	"updater.skip_version": "Пропустить эту версию",
-	"updater.ready_to_install_body": "Обновление готово. Ergoptia перезапустится, чтобы установить его.",
 	"updater.move_to_applications": "Чтобы устанавливать обновления, Ergoptia должен запускаться из папки «Программы». Переместите его туда и повторите попытку.",
 	"vscode.reload_required": "Перезагрузите VSCode (Cmd+Shift+P > Reload Window), чтобы активировать расширение набора текста",
 	"menu.llm.backend_runtime_missing": "не установлено",

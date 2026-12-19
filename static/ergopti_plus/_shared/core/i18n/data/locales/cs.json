@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "Instalace aktualizace",
 	"updater.update_found_body": "Je k dispozici verze {1} Ergoptia.",
 	"updater.skip_version": "Přeskočit tuto verzi",
-	"updater.ready_to_install_body": "Aktualizace je připravena. Ergoptia se kvůli její instalaci restartuje.",
 	"updater.move_to_applications": "Aby bylo možné instalovat aktualizace, musí Ergoptia běžet ze složky Aplikace. Přesuňte jej tam a zkuste to znovu.",
 	"vscode.reload_required": "Přenačtěte VSCode (Cmd+Shift+P > Reload Window) pro aktivaci rozšíření psaní",
 	"menu.llm.backend_runtime_missing": "nenainstalováno",

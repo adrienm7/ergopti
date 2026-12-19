@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "アップデートのインストール",
 	"updater.update_found_body": "Ergoptia バージョン {1} が利用可能です。",
 	"updater.skip_version": "このバージョンをスキップ",
-	"updater.ready_to_install_body": "アップデートの準備ができました。インストールするため Ergoptia を再起動します。",
 	"updater.move_to_applications": "アップデートをインストールするには、Ergoptia を「アプリケーション」フォルダから実行する必要があります。そこへ移動してから、もう一度お試しください。",
 	"vscode.reload_required": "タイピング拡張機能を有効にするには VSCode を再読込してください (Cmd+Shift+P > Reload Window)",
 	"menu.llm.backend_runtime_missing": "未インストール",

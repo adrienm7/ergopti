@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "Instalar actualización",
 	"updater.update_found_body": "La versión {1} de Ergoptia está disponible.",
 	"updater.skip_version": "Omitir esta versión",
-	"updater.ready_to_install_body": "La actualización está lista. Ergoptia se reinicia para instalarla.",
 	"updater.move_to_applications": "Ergoptia debe ejecutarse desde la carpeta Aplicaciones para instalar actualizaciones. Muévelo allí y vuelve a intentarlo.",
 	"vscode.reload_required": "Recargue VSCode (Cmd+Shift+P > Reload Window) para activar la extensión de escritura",
 	"menu.llm.backend_runtime_missing": "no instalado",

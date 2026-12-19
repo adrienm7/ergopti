@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "अपडेट इंस्टॉल करें",
 	"updater.update_found_body": "Ergoptia का संस्करण {1} उपलब्ध है।",
 	"updater.skip_version": "इस संस्करण को छोड़ें",
-	"updater.ready_to_install_body": "अपडेट तैयार है। इसे इंस्टॉल करने के लिए Ergoptia फिर से शुरू होगा।",
 	"updater.move_to_applications": "अपडेट इंस्टॉल करने के लिए Ergoptia को Applications फ़ोल्डर से चलाना होगा। इसे वहाँ ले जाएँ, फिर दोबारा कोशिश करें।",
 	"vscode.reload_required": "टाइपिंग एक्सटेंशन सक्रिय करने के लिए VSCode पुनः लोड करें (Cmd+Shift+P > Reload Window)",
 	"menu.llm.backend_runtime_missing": "इंस्टॉल नहीं",

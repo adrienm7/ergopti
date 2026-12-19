@@ -5468,7 +5468,6 @@
 	"updater.update_window_title": "安装更新",
 	"updater.update_found_body": "Ergoptia {1} 版本已可用。",
 	"updater.skip_version": "跳过此版本",
-	"updater.ready_to_install_body": "更新已就绪。Ergoptia 将重新启动以完成安装。",
 	"updater.move_to_applications": "要安装更新，Ergoptia 必须从“应用程序”文件夹运行。请将其移到该文件夹后重试。",
 	"vscode.reload_required": "请重新加载 VSCode（Cmd+Shift+P > Reload Window）以激活输入扩展",
 	"menu.llm.backend_runtime_missing": "未安装",
