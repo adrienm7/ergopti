@@ -65,7 +65,7 @@ jobs:
           while IFS= read -r -d '' f; do
             case "$f" in
               *.ahk) continue ;;
-              src/shared/corpus/original/*) continue ;;
+              packages/analysis/corpus/original/*) continue ;;
               *.gitkeep) continue ;;
               static/ergopti_plus/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml) continue ;;
             esac

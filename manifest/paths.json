@@ -7,7 +7,7 @@
 		"ergopti": "static/ergopti",
 		"ergoptia": "static/ergopti_plus",
 		"layouts": "static/layouts",
-		"corpus": "src/shared/corpus",
+		"corpus": "{packages}/analysis/corpus",
 		"benchmarks": "static/benchmarks",
 		"site_img": "{site.assets}/img",
 		"site_media": "{site.assets}/media",
@@ -134,7 +134,6 @@
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
 	"legacy": [
 		"benchmarks",
-		"corpus",
 		"ergopti",
 		"ergoptia",
 		"hotstrings_web",
@@ -176,6 +175,6 @@
 		"site.cname": ["static/CNAME"],
 		"site.favicon": ["static/favicon.ico"],
 		"layouts.registry": ["static/layouts/registry"],
-		"corpus": ["static/corpus"]
+		"corpus": ["static/corpus", "src/shared/corpus"]
 	}
 }

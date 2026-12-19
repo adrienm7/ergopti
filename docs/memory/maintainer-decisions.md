@@ -463,7 +463,7 @@ container. There is no migration of existing files. Regressions
 
 ## The corpus moves without a mirror (2026-12-16)
 
-The 44 MB corpus moved to `src/shared/corpus` with no copy at the old
+The 44 MB corpus (now `packages/analysis/corpus`) moved with no copy at the old
 `static/corpus` (a mirror would double it in every clone). The site keeps every
 old URL through the public map entry `corpus` of `manifest/paths.json`; the apps
 download a Studio corpus text below the parent of the manifest's `corpus`
@@ -3834,10 +3834,10 @@ migration (byte identity confirmed on the PC on 2026-11-16).
   arrangement is a functionality, and SAS Institute v World Programming (CJEU
   C-406/10, 2012) holds functionality and data formats outside copyright.
 - **Corpora.** Only texts with a clearly compatible, recorded licence ship, each
-  in `src/shared/corpus/register.json` with source, licence and attribution shown in
+  in `packages/analysis/corpus/register.json` with source, licence and attribution shown in
   the UI. Deleted by decision: romans.txt, Python for Everybody, Projet GLM,
   Auxlang_X, the unverified KLAnext-style texts, the Johnix mail and « prog »
-  files, `src/shared/corpus/frequences_lettres/`. Leipzig ships under CC BY 4.0.
+  files, `packages/analysis/corpus/frequences_lettres/`. Leipzig ships under CC BY 4.0.
 - **Analysis model.** Digit6 is typed by the right index, the space bar by the
   left thumb; default weights as justified in the analyser study; ideal finger
   load 6.5 / 11.5 / 15.5 / 16.5 % per hand with index ≥ middle ≥ ring ≥ pinky

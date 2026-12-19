@@ -538,7 +538,7 @@
 		"path": "tap_hold_legacy_rules_rows.tap_hold_legacy_rules_cleanup",
 		"visibility": "hide",
 		"labels": {
-			"fr": "⚠️ D’anciennes règles Ergoptia bloquent vos réglages : les retirer…",
+			"fr": "⚠️ D’anciennes règles Ergoptia bloquent les réglages : les retirer…",
 			"en": "⚠️ Old Ergoptia rules block your settings: remove them…"
 		},
 		"platforms": { "windows": false, "macos": true, "linux": false },
@@ -666,11 +666,11 @@
 		"reasons": {
 			"macos": {
 				"en": "Windows only: this switch is the Windows driver's gate for the whole layout section. macOS and Linux have no such gate: choose no layout to emulate and switch both emulated layers off to type with the system layout alone.",
-				"fr": "Windows uniquement : cet interrupteur est la barrière du pilote Windows pour toute la section des dispositions. macOS et Linux n’en ont pas : choisissez de n’émuler aucune disposition et désactivez les deux couches émulées pour taper avec la seule disposition du système."
+				"fr": "Windows uniquement : cet interrupteur est la barrière du pilote Windows pour toute la section des dispositions. macOS et Linux n’en ont pas : choisir de n’émuler aucune disposition et désactiver les deux couches émulées pour taper avec la seule disposition du système."
 			},
 			"linux": {
 				"en": "Windows only: this switch is the Windows driver's gate for the whole layout section. macOS and Linux have no such gate: choose no layout to emulate and switch both emulated layers off to type with the system layout alone.",
-				"fr": "Windows uniquement : cet interrupteur est la barrière du pilote Windows pour toute la section des dispositions. macOS et Linux n’en ont pas : choisissez de n’émuler aucune disposition et désactivez les deux couches émulées pour taper avec la seule disposition du système."
+				"fr": "Windows uniquement : cet interrupteur est la barrière du pilote Windows pour toute la section des dispositions. macOS et Linux n’en ont pas : choisir de n’émuler aucune disposition et désactiver les deux couches émulées pour taper avec la seule disposition du système."
 			}
 		}
 	},
@@ -714,11 +714,11 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: this row installs the .bundle layout. Windows installs Ergopti from « Download the Ergopti system layout installer » below; on Linux, install it from « Install or remove layouts… » (Wayland) or with install.sh (X11).",
-				"fr": "macOS uniquement : cette ligne installe la disposition .bundle. Windows installe Ergopti depuis « Télécharger l’installateur de la disposition système Ergopti » ci-dessous ; sous Linux, installez-la depuis « Installer ou retirer des dispositions… » (Wayland) ou avec install.sh (X11)."
+				"fr": "macOS uniquement : cette ligne installe la disposition .bundle. Windows installe Ergopti depuis « Télécharger l’installateur de la disposition système Ergopti » ci-dessous ; sous Linux, l’installer depuis « Installer ou retirer des dispositions… » (Wayland) ou avec install.sh (X11)."
 			},
 			"linux": {
 				"en": "macOS only: this row installs the .bundle layout. Windows installs Ergopti from « Download the Ergopti system layout installer » below; on Linux, install it from « Install or remove layouts… » (Wayland) or with install.sh (X11).",
-				"fr": "macOS uniquement : cette ligne installe la disposition .bundle. Windows installe Ergopti depuis « Télécharger l’installateur de la disposition système Ergopti » ci-dessous ; sous Linux, installez-la depuis « Installer ou retirer des dispositions… » (Wayland) ou avec install.sh (X11)."
+				"fr": "macOS uniquement : cette ligne installe la disposition .bundle. Windows installe Ergopti depuis « Télécharger l’installateur de la disposition système Ergopti » ci-dessous ; sous Linux, l’installer depuis « Installer ou retirer des dispositions… » (Wayland) ou avec install.sh (X11)."
 			}
 		}
 	},
@@ -1507,11 +1507,11 @@
 		"reasons": {
 			"windows": {
 				"en": "On Windows and Linux, assign “AI prediction with a chosen prompt” to a keyboard shortcut and choose your custom profile in the action picker. The profile applies to that request only; the action is refused if the profile was deleted or AI is disabled.",
-				"fr": "Sur Windows et Linux, affectez « Prédiction IA avec un prompt choisi » à un raccourci clavier, puis choisissez votre profil personnalisé dans le sélecteur d’actions. Le profil ne s’applique qu’à cette requête ; l’action est refusée si le profil a été supprimé ou si l’IA est désactivée."
+				"fr": "Sur Windows et Linux, affecter « Prédiction IA avec un prompt choisi » à un raccourci clavier, puis choisir le profil personnalisé dans le sélecteur d’actions. Le profil ne s’applique qu’à cette requête ; l’action est refusée si le profil a été supprimé ou si l’IA est désactivée."
 			},
 			"linux": {
 				"en": "On Windows and Linux, assign “AI prediction with a chosen prompt” to a keyboard shortcut and choose your custom profile in the action picker. The profile applies to that request only; the action is refused if the profile was deleted or AI is disabled.",
-				"fr": "Sur Windows et Linux, affectez « Prédiction IA avec un prompt choisi » à un raccourci clavier, puis choisissez votre profil personnalisé dans le sélecteur d’actions. Le profil ne s’applique qu’à cette requête ; l’action est refusée si le profil a été supprimé ou si l’IA est désactivée."
+				"fr": "Sur Windows et Linux, affecter « Prédiction IA avec un prompt choisi » à un raccourci clavier, puis choisir le profil personnalisé dans le sélecteur d’actions. Le profil ne s’applique qu’à cette requête ; l’action est refusée si le profil a été supprimé ou si l’IA est désactivée."
 			}
 		}
 	},
@@ -3372,7 +3372,7 @@
 		"path": "linux_component_problems.component_problem_screen_vision_ocr",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Aucune reconnaissance de texte n’est disponible (sous Linux, installez tesseract) ; les cibles en image fonctionnent toujours",
+			"fr": "Aucune reconnaissance de texte n’est disponible (sous Linux, installer tesseract) ; les cibles en image fonctionnent toujours",
 			"en": "No text recognition is available (on Linux, install tesseract); image targets still work"
 		},
 		"platforms": { "windows": false, "macos": false, "linux": true },
