@@ -609,7 +609,9 @@ movable by the rename drill:
 6. `features`
 7. `services` (`ai`, `updater`, `i18n`)
 8. the apps: `site`, then `lab`, then the app itself, the largest,
-   with its current root; the empty `static/` and `src/` are then removed
+   with its current root; the empty `static/` and `src/` are then removed.
+   `site` is done (2026-12-19, 0ae6cb8e): `apps/site`, web-only, with its
+   SvelteKit sources and public assets in `src/web/`.
 
 ### 9.9 Universal module template (maintainer, 2026-12-18)
 

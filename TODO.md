@@ -687,6 +687,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       site public map (ecb17734d9), M2 (`site_media`, `site_documents`, `site_demo` in b53168ecb2, then `site_img`,
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. The old M4 to M7 are replaced by the
+      The `site` app moved to `apps/site` on 2026-12-19 (0ae6cb8e): its code and public assets in `src/web/`, the
+      built site unchanged; `site_static` stays the served `static/` root until its last product folder leaves.
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
