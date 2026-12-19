@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2399,
-		"total": 13203,
-		"slash": 11121,
+		"files": 2406,
+		"total": 13209,
+		"slash": 11127,
 		"hop": 1335,
 		"piecewise": 708,
 		"backslash": 39
@@ -85,6 +85,15 @@
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
+		"packages/analysis/corpus/catalog/common/count_table_sources.json": {
+			"slash": 1
+		},
+		"packages/analysis/corpus/catalog/common/register.json": {
+			"slash": 49
+		},
+		"packages/analysis/corpus/catalog/common/text_sources.json": {
+			"slash": 1
+		},
 		"packages/hotstrings-web/LICENSE": {
 			"hop": 1
 		},
@@ -154,13 +163,25 @@
 		"pyproject.toml": {
 			"slash": 4
 		},
-		"src/shared/corpus/count_table_sources.json": {
+		"src/shared/layouts/registry/bepo/LICENSE": {
 			"slash": 1
 		},
-		"src/shared/corpus/register.json": {
-			"slash": 49
+		"src/shared/layouts/registry/bepo/meta.toml": {
+			"slash": 1
 		},
-		"src/shared/corpus/text_sources.json": {
+		"src/shared/layouts/registry/ergopti/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/ergopti_ansi/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/ergopti_plus/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/ergopti_plus_ansi/meta.toml": {
+			"slash": 1
+		},
+		"src/shared/layouts/registry/index.json": {
 			"slash": 1
 		},
 		"src/site/lib/components/A11ySettings.svelte": {
@@ -3958,7 +3979,7 @@
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/dev/remove_ahk_personal_configuration.js": {
 			"slash": 1

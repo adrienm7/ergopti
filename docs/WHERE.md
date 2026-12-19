@@ -20,7 +20,6 @@ this file is current and that every path below exists.
 - Change the macOS app (Hammerspoon): [`static/ergopti_plus/macos`](../static/ergopti_plus/macos)
 - Change the Linux app: [`static/ergopti_plus/linux`](../static/ergopti_plus/linux)
 - Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
-- Change the text corpus: [`src/shared/corpus`](../src/shared/corpus)
 - Change the layout benchmarks: [`static/benchmarks`](../static/benchmarks)
 - Change a website page: [`src/site/routes`](../src/site/routes)
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
@@ -38,6 +37,16 @@ this file is current and that every path below exists.
 - Write or update a plan: [`docs/plans`](plans)
 
 ## Modules
+
+### corpus
+
+The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
+
+- The module: [`packages/analysis/corpus`](../packages/analysis/corpus)
+- Change the text corpus: [`packages/analysis/corpus/catalog`](../packages/analysis/corpus/catalog)
+- Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
+- Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
+- Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
 ### format
 

@@ -86,7 +86,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia`                      | `static/ergopti_plus`                                   | root                                          |
 | `packages`                      | `packages`                                              | root                                          |
 | `layouts`                       | `packages/layout/layouts`                               | root                                          |
-| `corpus`                        | `src/shared/corpus`                                     | root                                          |
+| `corpus`                        | `packages/analysis/corpus`                              | root                                          |
 | `benchmarks`                    | `static/benchmarks`                                     | root                                          |
 | `site.assets`                   | `src/site/static`                                       | `{site}/static`                               |
 | `site_img`                      | `src/site/static/img`                                   | root                                          |
@@ -132,6 +132,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `format`                        | `packages/layout/format`                                | `{packages}/layout/format`                    |
 | `generator`                     | `packages/layout/generator`                             | `{packages}/layout/generator`                 |
 | `generator.kbd_dll`             | `packages/layout/generator/src/common/kbd-dll`          | `{generator}/src/common/kbd-dll`              |
+| `corpus.common`                 | `packages/analysis/corpus/catalog/common`               | `{corpus}/catalog/common`                     |
+| `corpus.languages`              | `packages/analysis/corpus/catalog/languages`            | `{corpus}/catalog/languages`                  |
 | `ergopti.linux`                 | `static/ergopti/linux`                                  | `{ergopti}/linux`                             |
 
 <!-- END GENERATED: repo-paths table -->

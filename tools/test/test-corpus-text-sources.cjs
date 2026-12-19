@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Corpus Text Sources Test
  * DESCRIPTION:
- * Pins the Project Gutenberg and Wikisource texts of the corpus original folder and
+ * Pins the Project Gutenberg and Wikisource texts of the corpus original folders and
  * their importer, tools/build/import-corpus-texts.cjs: every register entry
  * sourced from a Project Gutenberg ebook page has a pinned source (or is one
  * of the recorded exceptions), each source traces to its register entry and a
@@ -26,6 +26,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const Import = require('../build/import-corpus-texts.cjs');
 
 const CORPUS = repoPaths.abs('corpus');
+const CORPUS_COMMON = repoPaths.abs('corpus.common');
 const CORPORA = path.join(
 	REPO_ROOT,
 	'static',
@@ -38,13 +39,17 @@ const CORPORA = path.join(
 );
 // Gutenberg ebooks the importer does not rebuild: the English Don Quixote is
 // Ergo-L's own conversion of ebook 996 (its register note says so).
-const NOT_IMPORTED = new Set(['original/en/don_quixote_ormsby.txt']);
+const NOT_IMPORTED = new Set(['catalog/languages/english/original/don_quixote_ormsby.txt']);
 let checks = 0;
 
 // Every Gutenberg-sourced text has its pin, register entry and shipped corpus.
 {
-	const sources = JSON.parse(fs.readFileSync(path.join(CORPUS, 'text_sources.json'), 'utf8'));
-	const register = JSON.parse(fs.readFileSync(path.join(CORPUS, 'register.json'), 'utf8')).files;
+	const sources = JSON.parse(
+		fs.readFileSync(path.join(CORPUS_COMMON, 'text_sources.json'), 'utf8')
+	);
+	const register = JSON.parse(
+		fs.readFileSync(path.join(CORPUS_COMMON, 'register.json'), 'utf8')
+	).files;
 	const shipped = new Set(
 		JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.map((corpus) =>
 			repoPaths.expand(corpus.file)
@@ -82,9 +87,11 @@ let checks = 0;
 				outputs.has(file),
 				`${file} comes from a Gutenberg ebook: pin it in text_sources.json`
 			);
-	for (const language of ['de', 'es', 'it'])
+	for (const language of ['german', 'spanish', 'italian'])
 		assert(
-			sources.texts.some((source) => source.output.startsWith(`original/${language}/`)),
+			sources.texts.some((source) =>
+				source.output.startsWith(`catalog/languages/${language}/original/`)
+			),
 			`a ${language} text is imported`
 		);
 	checks++;
@@ -94,8 +101,12 @@ let checks = 0;
 // the pinned one), its CC BY-SA register entry and its shipped corpus.
 {
 	const crypto = require('node:crypto');
-	const sources = JSON.parse(fs.readFileSync(path.join(CORPUS, 'text_sources.json'), 'utf8'));
-	const register = JSON.parse(fs.readFileSync(path.join(CORPUS, 'register.json'), 'utf8')).files;
+	const sources = JSON.parse(
+		fs.readFileSync(path.join(CORPUS_COMMON, 'text_sources.json'), 'utf8')
+	);
+	const register = JSON.parse(
+		fs.readFileSync(path.join(CORPUS_COMMON, 'register.json'), 'utf8')
+	).files;
 	const shipped = new Set(
 		JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.map((corpus) =>
 			repoPaths.expand(corpus.file)

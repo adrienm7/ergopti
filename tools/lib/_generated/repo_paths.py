@@ -21,7 +21,7 @@ IDS = {
     "ergoptia": "static/ergopti_plus",
     "packages": "packages",
     "layouts": "packages/layout/layouts",
-    "corpus": "src/shared/corpus",
+    "corpus": "packages/analysis/corpus",
     "benchmarks": "static/benchmarks",
     "site.assets": "src/site/static",
     "site_img": "src/site/static/img",
@@ -67,6 +67,8 @@ IDS = {
     "format": "packages/layout/format",
     "generator": "packages/layout/generator",
     "generator.kbd_dll": "packages/layout/generator/src/common/kbd-dll",
+    "corpus.common": "packages/analysis/corpus/catalog/common",
+    "corpus.languages": "packages/analysis/corpus/catalog/languages",
     "ergopti.linux": "static/ergopti/linux",
 }
 
