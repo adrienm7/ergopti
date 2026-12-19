@@ -14,9 +14,14 @@
 			"licence": "CC-BY-SA-3.0",
 			"homepage": "https://bepo.fr",
 			"author": "bépo community (bepo.fr)",
-			"languages": ["fr"],
+			"languages": [
+				"fr"
+			],
 			"variants": [],
-			"platforms": ["linux", "macos"],
+			"platforms": [
+				"linux",
+				"macos"
+			],
 			"keycode_convention": "iso",
 			"source_url": "https://cdn.bepo.fr/macosx/fr-dvorak-bepo-macosx-1.1rc2.dmg",
 			"extension": {
@@ -62,9 +67,16 @@
 			"licence": "WTFPL",
 			"homepage": "https://ergol.org",
 			"author": "Léo Cazenave (NuclearSquid)",
-			"languages": ["fr", "en"],
+			"languages": [
+				"fr",
+				"en"
+			],
 			"variants": [],
-			"platforms": ["linux", "macos", "windows"],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
 			"keycode_convention": "ansi",
 			"source_url": "https://github.com/Nuclear-Squid/ergol/releases/download/ergol-v1.0.2/ergol.keylayout",
 			"extension": {
@@ -109,9 +121,20 @@
 			"licence": "MIT",
 			"homepage": "https://ergopti.fr",
 			"author": "Adrien Moyaux",
-			"languages": ["fr", "en"],
-			"variants": ["ergopti_ansi", "ergopti_plus", "ergopti_plus_ansi"],
-			"platforms": ["linux", "macos", "windows"],
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [
+				"ergopti_ansi",
+				"ergopti_plus",
+				"ergopti_plus_ansi"
+			],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
 			"keycode_convention": "iso",
 			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
@@ -168,14 +191,34 @@
 			"geometry": "iso",
 			"xkb": {
 				"keysym_overrides": [
-					["« ", "guillemotleft"],
-					[" »", "guillemotright"],
-					["ᵉ", "uparrow"],
-					["ᵢ", "downarrow"],
-					["ℝ", "infinity"],
-					["µ", "mu"]
+					[
+						"« ",
+						"guillemotleft"
+					],
+					[
+						" »",
+						"guillemotright"
+					],
+					[
+						"ᵉ",
+						"uparrow"
+					],
+					[
+						"ᵢ",
+						"downarrow"
+					],
+					[
+						"ℝ",
+						"infinity"
+					],
+					[
+						"µ",
+						"mu"
+					]
 				],
-				"base_level_only": ["★"]
+				"base_level_only": [
+					"★"
+				]
 			}
 		},
 		{
@@ -190,9 +233,20 @@
 			"licence": "MIT",
 			"homepage": "https://ergopti.fr",
 			"author": "Adrien Moyaux",
-			"languages": ["fr", "en"],
-			"variants": ["ergopti", "ergopti_plus", "ergopti_plus_ansi"],
-			"platforms": ["linux", "macos", "windows"],
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [
+				"ergopti",
+				"ergopti_plus",
+				"ergopti_plus_ansi"
+			],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
 			"keycode_convention": "iso",
 			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
@@ -249,14 +303,34 @@
 			"geometry": "ansi",
 			"xkb": {
 				"keysym_overrides": [
-					["« ", "guillemotleft"],
-					[" »", "guillemotright"],
-					["ᵉ", "uparrow"],
-					["ᵢ", "downarrow"],
-					["ℝ", "infinity"],
-					["µ", "mu"]
+					[
+						"« ",
+						"guillemotleft"
+					],
+					[
+						" »",
+						"guillemotright"
+					],
+					[
+						"ᵉ",
+						"uparrow"
+					],
+					[
+						"ᵢ",
+						"downarrow"
+					],
+					[
+						"ℝ",
+						"infinity"
+					],
+					[
+						"µ",
+						"mu"
+					]
 				],
-				"base_level_only": ["★"]
+				"base_level_only": [
+					"★"
+				]
 			}
 		},
 		{
@@ -271,9 +345,20 @@
 			"licence": "MIT",
 			"homepage": "https://ergopti.fr",
 			"author": "Adrien Moyaux",
-			"languages": ["fr", "en"],
-			"variants": ["ergopti", "ergopti_ansi", "ergopti_plus_ansi"],
-			"platforms": ["linux", "macos", "windows"],
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [
+				"ergopti",
+				"ergopti_ansi",
+				"ergopti_plus_ansi"
+			],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
 			"keycode_convention": "iso",
 			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
@@ -330,14 +415,34 @@
 			"geometry": "iso",
 			"xkb": {
 				"keysym_overrides": [
-					["« ", "guillemotleft"],
-					[" »", "guillemotright"],
-					["ᵉ", "uparrow"],
-					["ᵢ", "downarrow"],
-					["ℝ", "infinity"],
-					["µ", "mu"]
+					[
+						"« ",
+						"guillemotleft"
+					],
+					[
+						" »",
+						"guillemotright"
+					],
+					[
+						"ᵉ",
+						"uparrow"
+					],
+					[
+						"ᵢ",
+						"downarrow"
+					],
+					[
+						"ℝ",
+						"infinity"
+					],
+					[
+						"µ",
+						"mu"
+					]
 				],
-				"base_level_only": ["★"]
+				"base_level_only": [
+					"★"
+				]
 			}
 		},
 		{
@@ -352,9 +457,20 @@
 			"licence": "MIT",
 			"homepage": "https://ergopti.fr",
 			"author": "Adrien Moyaux",
-			"languages": ["fr", "en"],
-			"variants": ["ergopti", "ergopti_ansi", "ergopti_plus"],
-			"platforms": ["linux", "macos", "windows"],
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [
+				"ergopti",
+				"ergopti_ansi",
+				"ergopti_plus"
+			],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
 			"keycode_convention": "iso",
 			"source_url": "https://github.com/adrienm7/ergopti/tree/main/static/ergopti/macos/bundles/Ergopti_v2.2.2.bundle",
 			"extension": {
@@ -411,14 +527,34 @@
 			"geometry": "ansi",
 			"xkb": {
 				"keysym_overrides": [
-					["« ", "guillemotleft"],
-					[" »", "guillemotright"],
-					["ᵉ", "uparrow"],
-					["ᵢ", "downarrow"],
-					["ℝ", "infinity"],
-					["µ", "mu"]
+					[
+						"« ",
+						"guillemotleft"
+					],
+					[
+						" »",
+						"guillemotright"
+					],
+					[
+						"ᵉ",
+						"uparrow"
+					],
+					[
+						"ᵢ",
+						"downarrow"
+					],
+					[
+						"ℝ",
+						"infinity"
+					],
+					[
+						"µ",
+						"mu"
+					]
 				],
-				"base_level_only": ["★"]
+				"base_level_only": [
+					"★"
+				]
 			}
 		}
 	]

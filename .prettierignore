@@ -60,9 +60,10 @@ src/site/routes/ergoptia/input-inventory.json
 src/site/routes/ergoptia/menu-gaps.json
 static/ergopti_plus/_shared/shortcuts/data/actions/README.md
 packages/layout/layouts/catalog/common/index.json
-# Its remote-contract mirror (tools/build/build-remote-mirrors.cjs), byte for byte.
-static/layouts/registry/index.json
-static/layouts/registry/README.md
+# Its remote-contract mirrors (tools/build/build-remote-mirrors.cjs), byte for byte:
+# every frozen path of layouts.registry, whole.
+src/shared/layouts/registry/
+static/layouts/registry/
 
 # The Claude skills tree is a generated mirror of .agents/skills
 .claude/
