@@ -713,7 +713,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
       the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
       (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
-      the served `static/` root until its last product folder leaves. The old M4 to M7 are replaced by the
+      the served `static/` root until its last product folder leaves, then the first services package, `i18n`
+      (`packages/services/i18n`, its driver code mounted byte-identical at the old paths, bb8f69ba). The old M4 to M7
+      are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
