@@ -323,31 +323,31 @@
 		"packages/hotstrings-web/tests/vectors.test.ts": {
 			"app": 6
 		},
-		"src/shared/layouts/registry/README.md": {
+		"packages/layout/layouts/catalog/common/README.md": {
 			"app": 3
 		},
-		"src/shared/layouts/registry/bepo/LICENSE": {
+		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"app": 1
 		},
-		"src/shared/layouts/registry/bepo/NOTICE": {
+		"packages/layout/layouts/catalog/common/bepo/NOTICE": {
 			"app": 2
 		},
-		"src/shared/layouts/registry/ergopti/manifest.toml": {
+		"packages/layout/layouts/catalog/common/ergopti/manifest.toml": {
 			"app": 1
 		},
-		"src/shared/layouts/registry/ergopti/meta.toml": {
+		"packages/layout/layouts/catalog/common/ergopti/meta.toml": {
 			"app": 2
 		},
-		"src/shared/layouts/registry/ergopti_ansi/meta.toml": {
+		"packages/layout/layouts/catalog/common/ergopti_ansi/meta.toml": {
 			"app": 2
 		},
-		"src/shared/layouts/registry/ergopti_plus/meta.toml": {
+		"packages/layout/layouts/catalog/common/ergopti_plus/meta.toml": {
 			"app": 5
 		},
-		"src/shared/layouts/registry/ergopti_plus_ansi/meta.toml": {
+		"packages/layout/layouts/catalog/common/ergopti_plus_ansi/meta.toml": {
 			"app": 5
 		},
-		"src/shared/layouts/registry/index.json": {
+		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
 		},
 		"src/site/app.html": {

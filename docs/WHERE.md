@@ -20,8 +20,6 @@ this file is current and that every path below exists.
 - Change the macOS app (Hammerspoon): [`static/ergopti_plus/macos`](../static/ergopti_plus/macos)
 - Change the Linux app: [`static/ergopti_plus/linux`](../static/ergopti_plus/linux)
 - Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
-- Change a layout variant or another layout: [`static/layouts`](../static/layouts)
-- Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
 - Change the text corpus: [`src/shared/corpus`](../src/shared/corpus)
 - Change the layout benchmarks: [`static/benchmarks`](../static/benchmarks)
 - Change a website page: [`src/site/routes`](../src/site/routes)
@@ -42,5 +40,11 @@ this file is current and that every path below exists.
 
 ## Modules
 
-No module has its `module.json` yet: the restructure moves the code into
-`apps/` and `packages/` one module per batch, and each one appears here.
+### layouts
+
+The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves. (package, `@ergopti/layouts`)
+
+- The module: [`packages/layout/layouts`](../packages/layout/layouts)
+- Change a layout of the registry the apps download: [`packages/layout/layouts/catalog/common`](../packages/layout/layouts/catalog/common)
+- Change a layout's Ergopti source: [`packages/layout/layouts/catalog/common/ergopti/sources`](../packages/layout/layouts/catalog/common/ergopti/sources)
+- Change the layout files the site serves: [`packages/layout/layouts/catalog/platforms/web`](../packages/layout/layouts/catalog/platforms/web)

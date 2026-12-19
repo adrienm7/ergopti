@@ -6,7 +6,7 @@
 		"site_static": "static",
 		"ergopti": "static/ergopti",
 		"ergoptia": "static/ergopti_plus",
-		"layouts": "static/layouts",
+		"layouts": "{packages}/layout/layouts",
 		"corpus": "src/shared/corpus",
 		"benchmarks": "static/benchmarks",
 		"site_img": "{site.assets}/img",
@@ -30,7 +30,8 @@
 		"ergoptia.old": "{ergoptia}/old",
 		"ergoptia.hotstrings_catalogue": "{ergoptia.shared}/hotstrings/data/catalogue",
 		"lab.ui": "{ergoptia.shared}/ui",
-		"layouts.registry": "src/shared/layouts/registry",
+		"layouts.registry": "{layouts}/catalog/common",
+		"layouts.web": "{layouts}/catalog/platforms/web",
 		"site.routes": "{site}/routes",
 		"site.lib": "{site}/lib",
 		"site.app_html": "{site}/app.html",
@@ -71,6 +72,10 @@
 		{
 			"url": "src/shared/layouts/registry",
 			"from": "layouts.registry"
+		},
+		{
+			"url": "layouts",
+			"from": "layouts.web"
 		}
 	],
 	"movable": [
@@ -111,8 +116,6 @@
 		{ "task": "Change the macOS app (Hammerspoon)", "path": "{ergoptia.macos}" },
 		{ "task": "Change the Linux app", "path": "{ergoptia.linux}" },
 		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
-		{ "task": "Change a layout variant or another layout", "path": "{layouts}" },
-		{ "task": "Change the layout registry the apps download", "path": "{layouts.registry}" },
 		{ "task": "Change the text corpus", "path": "{corpus}" },
 		{ "task": "Change the layout benchmarks", "path": "{benchmarks}" },
 		{ "task": "Change a website page", "path": "{site.routes}" },
@@ -138,8 +141,6 @@
 		"ergopti",
 		"ergoptia",
 		"hotstrings_web",
-		"layouts",
-		"layouts.registry",
 		"packages/keyviz",
 		"site",
 		"site_static",
@@ -175,7 +176,8 @@
 		"site_img": ["static/img"],
 		"site.cname": ["static/CNAME"],
 		"site.favicon": ["static/favicon.ico"],
-		"layouts.registry": ["static/layouts/registry"],
-		"corpus": ["static/corpus"]
+		"layouts.registry": ["static/layouts/registry", "src/shared/layouts/registry"],
+		"corpus": ["static/corpus"],
+		"layouts": ["static/layouts"]
 	}
 }

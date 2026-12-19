@@ -331,7 +331,7 @@ _LMCS_Main() {
 	try {
 		_LMCS_Require(!A_IsCompiled && Updater_IsLocalSource(), "The genuine refresh must take its source-mode local branch.")
 		; A clone with a registry change: the catalogue shows its folder, without HTTP.
-		global _LayoutCatalogueRegistryChangesFn := (Callback) => Callback.Call(" M src/shared/layouts/registry/index.json", "")
+		global _LayoutCatalogueRegistryChangesFn := (Callback) => Callback.Call(" M packages/layout/layouts/catalog/common/index.json", "")
 		_LMCS.LocalDir := LayoutRegistry_LocalDir(_ConfigDir)
 		DirCreate(_LMCS.LocalDir)
 		Bundled := LayoutRegistry_ReadBundled(_LMCS.Id, LayoutRegistry_BundledDir())

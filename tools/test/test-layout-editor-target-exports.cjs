@@ -101,7 +101,16 @@ const fixture = Source.read(
 );
 const registryXml = (id) =>
 	fs.readFileSync(
-		path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', id, `${id}.keylayout`),
+		path.join(
+			REPO_ROOT,
+			'packages',
+			'layout',
+			'layouts',
+			'catalog',
+			'common',
+			id,
+			`${id}.keylayout`
+		),
 		'utf8'
 	);
 // The page validates its own documents: give it a copy made in its realm.

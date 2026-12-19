@@ -30,7 +30,7 @@ const { pythonExecutable } = require('../lib/python.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
 const GENERATION = path.join(ROOT, 'static', 'ergopti', 'linux', 'xkb_generation');
-const REGISTRY = path.join(ROOT, 'src', 'shared', 'layouts', 'registry');
+const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const KEYCODES = path.join(SHARED, 'layouts', 'data', 'mac_keycodes.json');
 
 const LUA_DUMP = path.join(__dirname, 'fixtures', 'keylayout-canonical-dump.lua');

@@ -168,7 +168,7 @@ runs:
     # one missing, so the exe would boot without them. The same check as the
     # macOS and Linux builds, on the archive the exe embeds.
     - name: Verify the layout extension hotstring payload
-      run: python tools/build/check_layout_extension_payload.py src/shared/layouts/registry "static/ergopti_plus/windows/build/static_bundle.zip::src/shared/layouts/registry"
+      run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "static/ergopti_plus/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
       shell: bash
 
     - name: Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL

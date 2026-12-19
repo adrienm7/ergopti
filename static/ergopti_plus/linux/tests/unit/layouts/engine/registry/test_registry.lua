@@ -20,13 +20,13 @@ local Json = require("core.text.engine.json")
 
 local REGISTRY_DIR = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
 local CHANNEL = require("updater.engine.manager").installed_channel()
-local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/src/shared/layouts/registry/index.json"
-local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/src/shared/layouts/registry/ergol/ergol.keylayout"
+local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/index.json"
+local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
 local PYTHON_MESSAGE = "translated: layouts.linux_needs_python"
 -- The interpreter the managed Python dependency answers with.
 local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.16+20260929-x86_64-gnu/python/bin/python3"
 local LOCAL_DIR = "/cfg/layouts/"
-local SHIPPED_DIR = "/pkg/linux/src/shared/layouts/registry/"
+local SHIPPED_DIR = "/pkg/linux/packages/layout/layouts/catalog/common/"
 local CONVERTER_DATA = "/pkg/linux/xkb_generation/data"
 local DATA_SOURCE = helpers.driver_root() .. "/../../ergopti/linux/xkb_generation/data/"
 local KEYCODES_PATH = "/pkg/_shared/layouts/data/mac_keycodes.json"
@@ -1014,7 +1014,7 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		local present = {
 			["/pkg/linux/xkb_generation/data/key_sym.json"] = true,
 			["/pkg/linux/xkb_installation/user_layout_installer.py"] = true,
-			["/pkg/linux/src/shared/layouts/registry/index.json"] = true,
+			["/pkg/linux/packages/layout/layouts/catalog/common/index.json"] = true,
 		}
 		local function exists(path) return present[path] == true end
 		helpers.assert_eq(LayoutRegistry.converter_data_path("/pkg/linux", exists), CONVERTER_DATA)
@@ -1022,7 +1022,7 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		helpers.assert_eq(LayoutRegistry.bundled_dir("/pkg/linux", settings, exists), SHIPPED_DIR)
 		local checkout = {
 			["/repo/static/ergopti_plus/linux/../../ergopti/linux/xkb_installation/user_layout_installer.py"] = true,
-			["/repo/static/ergopti_plus/linux/../../../src/shared/layouts/registry/index.json"] = true,
+			["/repo/static/ergopti_plus/linux/../../../packages/layout/layouts/catalog/common/index.json"] = true,
 		}
 		local function in_checkout(path) return checkout[path] == true end
 		checkout["/repo/static/ergopti_plus/linux/../../ergopti/linux/xkb_generation/data/key_sym.json"] = true
@@ -1031,7 +1031,7 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		helpers.assert_contains(LayoutRegistry.installer_path("/repo/static/ergopti_plus/linux", in_checkout),
 			"/ergopti/linux/xkb_installation/user_layout_installer.py")
 		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/static/ergopti_plus/linux", settings, in_checkout),
-			"/src/shared/layouts/registry/")
+			"/packages/layout/layouts/catalog/common/")
 		helpers.assert_nil(LayoutRegistry.installer_path("/nowhere", function() return false end))
 		helpers.assert_nil(LayoutRegistry.converter_data_path("/nowhere", function() return false end))
 	end)

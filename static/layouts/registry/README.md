@@ -12,11 +12,15 @@ declared once in `static/ergopti_plus/_shared/layouts/data/defaults.json`).
 <id>/meta.toml        name, family, version, author, licence, homepage, languages,
                       variants, source_url, platforms, keycode_convention
 <id>/LICENSE          the licence text, required when it is not MIT
+<id>/sources/*.toml   the layout written in the Ergopti source format, when it
+                      has one; tools/test/test-layout-sources.cjs proves it
+                      builds the same .keylayout
 index.json            generated catalogue: id, checksum, size, licence, ...
 ```
 
-One layout is one `.keylayout`, and that file is its only source. Nothing
-derived from it is stored here:
+One layout is one `.keylayout`, and that file is what every driver reads; a
+`sources/` file is the editable form it was built from. Nothing derived from
+the `.keylayout` is stored here:
 
 - macOS installs the `.keylayout` as it is, in `~/Library/Keyboard Layouts`,
   and adds it to the enabled input sources

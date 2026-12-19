@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"name": "layouts",
+	"kind": "package",
+	"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves.",
+	"entry": "catalog/common/index.json",
+	"test": "npm test --workspace @ergopti/layouts",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change a layout of the registry the apps download",
+			"path": "catalog/common"
+		},
+		{
+			"task": "Change a layout's Ergopti source",
+			"path": "catalog/common/ergopti/sources"
+		},
+		{
+			"task": "Change the layout files the site serves",
+			"path": "catalog/platforms/web"
+		}
+	]
+}

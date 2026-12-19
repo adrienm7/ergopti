@@ -130,7 +130,7 @@ every native helper path, read in `origin/dev` at `bde408f3a6`.
 A source run (a clone: the developer mode, or any run of the checkout) reads the
 published layout registry like a release, from the branch of its build channel,
 with the same cache and ETag. One exception, decided by the maintainer on 31
-October: when the clone's registry folder (`src/shared/layouts/registry`, so
+October: when the clone's registry folder (`packages/layout/layouts/catalog/common`, so
 `index.json` and the layout files it is generated from) differs from HEAD, the
 catalogue shows the clone's folder without HTTP, so a layout under development
 is the one listed and installed. Untracked files count as changes.

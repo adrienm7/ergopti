@@ -2093,7 +2093,7 @@ const CHECKS = [
 			];
 			const { layouts } = JSON.parse(
 				fs.readFileSync(
-					path.join(live.ROOT, 'src', 'shared', 'layouts', 'registry', 'index.json'),
+					path.join(live.ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'index.json'),
 					'utf8'
 				)
 			);

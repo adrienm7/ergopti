@@ -34,7 +34,7 @@ const LINUX_PATH = path.join(
 	REPO_ROOT,
 	'static/ergopti_plus/linux/shortcuts/engine/accented_shortcuts.lua'
 );
-const REGISTRY_DIR = path.join(REPO_ROOT, 'src/shared/layouts/registry');
+const REGISTRY_DIR = path.join(REPO_ROOT, 'packages/layout/layouts/catalog/common');
 const KEYLAYOUT_CHARS = { e_grave: 'è', e_circ: 'ê', e_acute: 'é', a_grave: 'à' };
 // The ids whose letter deviates from the .keylayout Command level, and why.
 const DEVIATIONS = { star: 'maintainer decisions of 2026-11-21 and 2026-12-14' };

@@ -84,7 +84,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `site_static`                   | `static`                                                | root                                          |
 | `ergopti`                       | `static/ergopti`                                        | root                                          |
 | `ergoptia`                      | `static/ergopti_plus`                                   | root                                          |
-| `layouts`                       | `static/layouts`                                        | root                                          |
+| `packages`                      | `packages`                                              | root                                          |
+| `layouts`                       | `packages/layout/layouts`                               | root                                          |
 | `corpus`                        | `src/shared/corpus`                                     | root                                          |
 | `benchmarks`                    | `static/benchmarks`                                     | root                                          |
 | `site.assets`                   | `src/site/static`                                       | `{site}/static`                               |
@@ -96,7 +97,6 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `docs`                          | `docs`                                                  | root                                          |
 | `github`                        | `.github`                                               | root                                          |
 | `agents`                        | `.agents`                                               | root                                          |
-| `packages`                      | `packages`                                              | root                                          |
 | `video`                         | `video`                                                 | root                                          |
 | `ergoptia.shared`               | `static/ergopti_plus/_shared`                           | `{ergoptia}/_shared`                          |
 | `ergoptia.windows`              | `static/ergopti_plus/windows`                           | `{ergoptia}/windows`                          |
@@ -107,7 +107,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia.old`                  | `static/ergopti_plus/old`                               | `{ergoptia}/old`                              |
 | `ergoptia.hotstrings_catalogue` | `static/ergopti_plus/_shared/hotstrings/data/catalogue` | `{ergoptia.shared}/hotstrings/data/catalogue` |
 | `lab.ui`                        | `static/ergopti_plus/_shared/ui`                        | `{ergoptia.shared}/ui`                        |
-| `layouts.registry`              | `src/shared/layouts/registry`                           | `src/shared/layouts/registry`                 |
+| `layouts.registry`              | `packages/layout/layouts/catalog/common`                | `{layouts}/catalog/common`                    |
+| `layouts.web`                   | `packages/layout/layouts/catalog/platforms/web`         | `{layouts}/catalog/platforms/web`             |
 | `site.routes`                   | `src/site/routes`                                       | `{site}/routes`                               |
 | `site.lib`                      | `src/site/lib`                                          | `{site}/lib`                                  |
 | `site.app_html`                 | `src/site/app.html`                                     | `{site}/app.html`                             |

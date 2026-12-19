@@ -195,7 +195,16 @@ const bepoBuilt = proveBuild(bepo, 'bepo');
 const source = loadLayoutSource();
 const imported = source.importKeylayout(
 	fs.readFileSync(
-		path.join(ROOT, 'src', 'shared', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout'),
+		path.join(
+			ROOT,
+			'packages',
+			'layout',
+			'layouts',
+			'catalog',
+			'common',
+			'ergopti',
+			'ergopti.keylayout'
+		),
 		'utf8'
 	),
 	'ergopti',

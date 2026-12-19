@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Sources Fidelity Test
  * DESCRIPTION:
- * Proves that the layout sources kept in static/layouts/sources/ reproduce the
+ * Proves that the layout sources kept in each registry layout's sources/ reproduce the
  * layouts they were made from, every key, level and dead-key state:
  *   - ergopti.toml against KbdEdit's macOS export of Ergopti v2.2.2, whose
  *     Command level is the Windows Kana level: the source names it `kana`,
@@ -26,10 +26,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const repoPaths = require('#paths');
 
 const Source = loadLayoutSource();
 const Composer = Source.composer;
-const SOURCES = path.join(REPO_ROOT, 'static', 'layouts', 'sources');
+const sourceFile = (id, name) => repoPaths.abs('layouts.registry', id, 'sources', name);
 const KBDEDIT_EXPORT = path.join(
 	REPO_ROOT,
 	'static',
@@ -90,7 +91,7 @@ const expected = isoNumbered.replace(/<modifier keys="command( anyShift)?"\/>/g,
 );
 assert.notEqual(expected, kbdedit, 'the export selects its Kana level with Command');
 
-const source = Source.read(read(path.join(SOURCES, 'ergopti.toml')));
+const source = Source.read(read(sourceFile('ergopti', 'ergopti.toml')));
 const kanaLayers = source.layers.filter((layer) => layer.required.includes('kana'));
 assert.deepEqual(
 	kanaLayers.map((layer) => layer.id),
@@ -111,7 +112,18 @@ assert.deepEqual(JSON.parse(JSON.stringify(compiled.omitted)), [], 'nothing is l
 // No collision with Ergopti's own Option: its macOS layout already types this level
 // with Option, key for key (and ê sits on the ISO key, $ left of 1, as there).
 const registry = Composer.parseModel(
-	read(path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout'))
+	read(
+		path.join(
+			REPO_ROOT,
+			'packages',
+			'layout',
+			'layouts',
+			'catalog',
+			'common',
+			'ergopti',
+			'ergopti.keylayout'
+		)
+	)
 );
 for (const level of [0, 2, 5, 6])
 	for (let code = 0; code < 51; code++)
@@ -208,7 +220,7 @@ function provenDlls(model, label) {
 const klcModel = fromKlc(
 	fs.readFileSync(path.join(REPO_ROOT, 'tools', 'test', 'fixtures', 'kbd-dll', 'bepo.klc'))
 );
-const bepo = Source.read(read(path.join(SOURCES, 'bepo.toml')));
+const bepo = Source.read(read(sourceFile('bepo', 'bepo.toml')));
 const fromBepo = KbdSource.fromSource(bepo);
 assert.deepEqual(
 	JSON.parse(JSON.stringify(fromBepo.omitted)),
@@ -241,9 +253,18 @@ assert.equal(
 // Bépo 1.1rc2 (the official macOS layout): its chained dead keys, up to three deep,
 // compile back on macOS and reach the Windows tables wherever kbd.h can hold them.
 const bepoMacXml = read(
-	path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', 'bepo', 'bepo.keylayout')
+	path.join(
+		REPO_ROOT,
+		'packages',
+		'layout',
+		'layouts',
+		'catalog',
+		'common',
+		'bepo',
+		'bepo.keylayout'
+	)
 );
-const bepo11 = Source.read(read(path.join(SOURCES, 'bepo_1_1rc2.toml')));
+const bepo11 = Source.read(read(sourceFile('bepo', 'bepo_1_1rc2.toml')));
 const chained = bepo11.dead_keys.flatMap((dead) =>
 	dead.rules.filter((rule) => rule.next !== undefined).map((rule) => ({ dead, rule }))
 );

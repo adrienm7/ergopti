@@ -5,7 +5,7 @@
  * MODULE: Repeat And Magic Keys Of Every Shipped Source
  * DESCRIPTION:
  * Loops over every layout source of the repository (the shipped ones in
- * static/layouts/sources and the corpus ones the drivers' tests replay) and,
+ * each registry layout's sources/ folder and the corpus ones the drivers' tests replay) and,
  * for each that has a repeat, skip-repeat or magic key, proves on the three
  * platforms' emulation tables that the key types what the shared definition
  * (LAYOUT_ANALYSIS.contextOutput) says after the text before it: the repeat
@@ -25,12 +25,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const repoPaths = require('#paths');
 const { shared } = require('../lib/paths.cjs');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE_DIRS = [
-	path.join(ROOT, 'static', 'layouts', 'sources'),
+	...fs
+		.readdirSync(repoPaths.abs('layouts.registry'), { withFileTypes: true })
+		.filter((entry) => entry.isDirectory())
+		.map((entry) => repoPaths.abs('layouts.registry', entry.name, 'sources'))
+		.filter((dir) => fs.existsSync(dir)),
 	shared('tests', 'corpus', 'layouts', 'source')
 ];
 const PLATFORMS = ['macos', 'linux', 'windows'];

@@ -539,7 +539,7 @@ change touched is the generated `windows/_generated/config_keys.ahk`
 
 ## bépo in the layout registry (31 October)
 
-`src/shared/layouts/registry/bepo/` vendors bépo 1.1rc2 unmodified under CC BY-SA
+`packages/layout/layouts/catalog/common/bepo/` vendors bépo 1.1rc2 unmodified under CC BY-SA
 3.0 (LICENSE and NOTICE beside it), with `platforms = ["linux", "macos"]`. Its
 dead keys chain up to three deep (`latin`, `scientifique`, `exposant` and
 `crochet` inside other dead states). Before adding `"windows"` to its

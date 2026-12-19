@@ -22,10 +22,11 @@ const { shared } = require('../../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const KEYLAYOUT = path.join(
 	ROOT,
-	'src',
-	'shared',
+	'packages',
+	'layout',
 	'layouts',
-	'registry',
+	'catalog',
+	'common',
 	'ergopti',
 	'ergopti.keylayout'
 );

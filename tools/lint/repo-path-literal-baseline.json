@@ -103,6 +103,36 @@
 		"packages/hotstrings-web/tests/vectors.test.ts": {
 			"slash": 5
 		},
+		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
+			"slash": 1
+		},
+		"packages/layout/layouts/catalog/common/bepo/meta.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/catalog/common/bepo/sources/bepo.toml": {
+			"slash": 4
+		},
+		"packages/layout/layouts/catalog/common/bepo/sources/bepo_1_1rc2.toml": {
+			"slash": 4
+		},
+		"packages/layout/layouts/catalog/common/ergopti/meta.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml": {
+			"slash": 3
+		},
+		"packages/layout/layouts/catalog/common/ergopti_ansi/meta.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/catalog/common/ergopti_plus/meta.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/catalog/common/ergopti_plus_ansi/meta.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/catalog/common/index.json": {
+			"slash": 1
+		},
 		"pyproject.toml": {
 			"slash": 4
 		},
@@ -113,27 +143,6 @@
 			"slash": 49
 		},
 		"src/shared/corpus/text_sources.json": {
-			"slash": 1
-		},
-		"src/shared/layouts/registry/bepo/LICENSE": {
-			"slash": 1
-		},
-		"src/shared/layouts/registry/bepo/meta.toml": {
-			"slash": 1
-		},
-		"src/shared/layouts/registry/ergopti/meta.toml": {
-			"slash": 1
-		},
-		"src/shared/layouts/registry/ergopti_ansi/meta.toml": {
-			"slash": 1
-		},
-		"src/shared/layouts/registry/ergopti_plus/meta.toml": {
-			"slash": 1
-		},
-		"src/shared/layouts/registry/ergopti_plus_ansi/meta.toml": {
-			"slash": 1
-		},
-		"src/shared/layouts/registry/index.json": {
 			"slash": 1
 		},
 		"src/site/lib/components/A11ySettings.svelte": {
@@ -2942,15 +2951,6 @@
 		},
 		"static/ergopti_plus/windows/vendor/keyboard_layout/install_keyboard_layout.ps1": {
 			"slash": 1
-		},
-		"static/layouts/sources/bepo.toml": {
-			"slash": 4
-		},
-		"static/layouts/sources/bepo_1_1rc2.toml": {
-			"slash": 4
-		},
-		"static/layouts/sources/ergopti.toml": {
-			"slash": 3
 		},
 		"stryker.config.mjs": {
 			"slash": 2

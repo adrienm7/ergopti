@@ -55,13 +55,13 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 			});
 			break;
 		case 'kla_iso':
-			files = import.meta.glob('/static/layouts/kla_iso/*.json');
+			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_iso/*.json');
 			break;
 		case 'kla_iso_plus':
-			files = import.meta.glob('/static/layouts/kla_iso/*+.json');
+			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_iso/*+.json');
 			break;
 		case 'kla_ergodox':
-			files = import.meta.glob('/static/layouts/kla_ergodox/*.json');
+			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_ergodox/*.json');
 			break;
 		case 'kalamine_1dk':
 			files = import.meta.glob('/static/ergopti_plus/old/kalamine/1dk/*.toml');
@@ -79,7 +79,7 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 			);
 			break;
 		default:
-			files = import.meta.glob('/static/layouts/kla_ergodox/*.json'); // Valeur par défaut
+			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_ergodox/*.json'); // Valeur par défaut
 			break;
 	}
 

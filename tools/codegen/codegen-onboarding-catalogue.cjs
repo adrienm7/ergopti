@@ -60,10 +60,11 @@ const HOTSTRINGS_DIR = shared('hotstrings', 'data', 'catalogue');
 // magic key's repeat corrections) to their historical categories and sections.
 const ERGOPTI_EXTENSION_DIR = path.join(
 	REPO_ROOT,
-	'src',
-	'shared',
+	'packages',
+	'layout',
 	'layouts',
-	'registry',
+	'catalog',
+	'common',
 	'ergopti'
 );
 const TAP_HOLD_DEFAULTS_PATH = shared('tap_hold', 'data', 'defaults.toml');
