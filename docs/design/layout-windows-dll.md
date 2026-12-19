@@ -72,7 +72,7 @@ Muhenkan and Katakana/Hiragana (without its `KBDSPECIAL` flag, which only its NL
 A `physical.keyboard = "jis"` source also moves the input-method keys to those virtual keys when it
 types nothing on them, so the input method still reads them. Ro and the ABNT keypad key keep the
 type-4 table's `VK_ABNT_C1` and `VK_ABNT_C2`. See
-[layout-source-format.md](layout-source-format.md#jis-and-abnt-keyboards).
+[layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md#jis-and-abnt-keyboards).
 
 `fromKlc` follows MSKLC: KLLF_ALTGR when a column is Ctrl+Alt (6) unless an ATTRIBUTES section states the flags;
 a DEADKEY result written `xxxx@` is a chain; a keypad scan code keeps its navigation virtual key.

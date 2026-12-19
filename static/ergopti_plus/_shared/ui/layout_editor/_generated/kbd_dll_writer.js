@@ -1230,7 +1230,7 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
  * ==============================================================================
  * MODULE: Layout Source <-> kbd Tables Model
  * DESCRIPTION:
- * Converts between the Ergopti layout source (docs/design/layout-source-format.md)
+ * Converts between the Ergopti layout source (packages/layout/format/schema/layout-source-format.md)
  * and the kbd tables model the Windows DLL builder reads (model.cjs):
  *   - toSource(model): a Windows layout (a KLC read by klc.cjs) as an editable
  *     source, one layer per character column, its dead keys and chains, its

@@ -39,6 +39,14 @@ this file is current and that every path below exists.
 
 ## Modules
 
+### format
+
+The Ergopti layout source format: its specification and the loader that reads, validates and compiles a source. (package, `@ergopti/format`)
+
+- The module: [`packages/layout/format`](../packages/layout/format)
+- Change the layout source format's specification: [`packages/layout/format/schema/layout-source-format.md`](../packages/layout/format/schema/layout-source-format.md)
+- Change how a layout source is loaded and compiled: [`packages/layout/format/src/common/index.js`](../packages/layout/format/src/common/index.js)
+
 ### keyviz
 
 Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)

@@ -1,4 +1,4 @@
-<!-- docs/design/layout-source-format.md -->
+<!-- packages/layout/format/schema/layout-source-format.md -->
 
 # Ergopti layout source, version 1
 

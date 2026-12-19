@@ -241,7 +241,11 @@ if (require.main === module)
 			'.claude/**',
 			// A self-contained package names its own files relative to itself, and
 			// may not read the manifest (it imports nothing of the repository).
-			`${repoPaths.rel('keyviz')}/**`
+			`${repoPaths.rel('keyviz')}/**`,
+			// A module's manifests name its files relative to the module folder
+			// (entry, main, where recipes), never a repository path.
+			`${repoPaths.rel('packages')}/*/*/module.json`,
+			`${repoPaths.rel('packages')}/*/*/package.json`
 		],
 		exemptFiles: [BASELINE_REL, ...allOutputs()],
 		count,

@@ -182,9 +182,6 @@
 		"docs/design/layout-option-emulation.md": {
 			"app": 1
 		},
-		"docs/design/layout-source-format.md": {
-			"app": 10
-		},
 		"docs/design/magic-and-repeat-keys.md": {
 			"app": 3
 		},
@@ -322,6 +319,9 @@
 		},
 		"packages/hotstrings-web/tests/vectors.test.ts": {
 			"app": 6
+		},
+		"packages/layout/format/schema/layout-source-format.md": {
+			"app": 10
 		},
 		"packages/layout/layouts/catalog/common/README.md": {
 			"app": 3

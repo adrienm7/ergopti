@@ -26,7 +26,7 @@ served as mirrors (`remote_contracts` of `manifest/paths.json`).
 
 - `catalog/common/<id>/`: one folder per registry layout, described in
   `catalog/common/README.md`. `<id>/sources/*.toml` is the layout in the
-  Ergopti source format (`docs/design/layout-source-format.md`).
+  Ergopti source format (`packages/layout/format/schema/layout-source-format.md`).
 - `catalog/common/index.json`: generated from every `meta.toml` by
   `npm run build:layouts-index`. Do not edit it.
 - `catalog/platforms/web/kla_iso/` and `catalog/platforms/web/kla_ergodox/`:

@@ -10,7 +10,7 @@
  * XKB and Windows KLC files through their existing converters, and the
  * emulation tables the drivers and the web perform on top of them. Existing
  * destinations are refused so a failed experiment cannot replace a user's
- * source. See docs/design/layout-source-format.md for the current limits.
+ * source. See packages/layout/format/schema/layout-source-format.md for the current limits.
  * ==============================================================================
  */
 

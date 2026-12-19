@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Ergopti Layout Source Compiler
  * DESCRIPTION:
- * The one generator of the Ergopti layout source (docs/design/layout-source-format.md).
+ * The one generator of the Ergopti layout source (packages/layout/format/schema/layout-source-format.md).
  * It imports a .keylayout into structured records, compiles those records into a
  * .keylayout for each physical variant (ISO, and ANSI by the fixed derivation
  * rule), lays out the macOS bundle, and reports per feature what each target

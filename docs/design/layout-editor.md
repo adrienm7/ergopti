@@ -3,7 +3,7 @@
 # Unified layout editor
 
 The layout editor of the « Layout generator from an Ergopti TOML source » project (`TODO.md`). One page edits every
-layer of the [Ergopti layout source](layout-source-format.md) and runs unchanged on the website and inside
+layer of the [Ergopti layout source](../../packages/layout/format/schema/layout-source-format.md) and runs unchanged on the website and inside
 ErgoptiPlus. It follows the maintainer decision « One layout editor for every layer »
 (`docs/memory/maintainer-decisions.md`): it is built on the existing models, never as a parallel editor.
 

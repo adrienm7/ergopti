@@ -1,4 +1,4 @@
-# Bépo, the layout source of the official bépo Windows layout (docs/design/layout-source-format.md).
+# Bépo, the layout source of the official bépo Windows layout (packages/layout/format/schema/layout-source-format.md).
 # Converted from https://cdn.bepo.fr/windows/bepo.klc (tools/test/fixtures/kbd-dll/bepo.klc, see its NOTICE).
 # Licence: CC BY-SA (packages/layout/layouts/catalog/common/bepo/LICENSE); this derived file is shared under the same licence.
 # tools/test/test-layout-sources.cjs proves it gives back that KLC's tables, every key, level and dead key,

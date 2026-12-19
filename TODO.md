@@ -274,7 +274,7 @@ typing paths, the trace and the boards' labels; `tools/test/test-layout-context-
 ## Layout generator from an Ergopti TOML source
 
 Kalamine and KbdEdit give ideas, never code: every generator is written from the formats' own documentation
-([layout-source-format.md](docs/design/layout-source-format.md),
+([layout-source-format.md](packages/layout/format/schema/layout-source-format.md),
 [layout-windows-dll.md](docs/design/layout-windows-dll.md)).
 
 - [ ] **[RELEASE] Sign the generated Windows layout DLLs.** The four DLLs, the uninstaller, `<dll>-setup.exe` and

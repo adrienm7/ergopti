@@ -1,5 +1,5 @@
 # Ergopti layout source fixture of the driver emulation
-# (docs/design/layout-source-format.md, « Emulation of what no .keylayout holds »).
+# (packages/layout/format/schema/layout-source-format.md, « Emulation of what no .keylayout holds »).
 # Every record here is left out of the compiled .keylayout and performed by the
 # emulation table instead: a held and a locked custom modifier with their
 # layers, key-chord mappings, shortcuts, the three kinds of tap-hold and the

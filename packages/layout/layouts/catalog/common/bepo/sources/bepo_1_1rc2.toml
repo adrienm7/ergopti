@@ -1,4 +1,4 @@
-# Bépo 1.1rc2, the layout source of the official bépo macOS layout (docs/design/layout-source-format.md).
+# Bépo 1.1rc2, the layout source of the official bépo macOS layout (packages/layout/format/schema/layout-source-format.md).
 # Imported from packages/layout/layouts/catalog/common/bepo/bepo.keylayout (bépo 1.1rc2, see that folder's NOTICE): it keeps
 # its 94 dead keys and their 115 chained transitions, up to three deep. Licence: CC BY-SA
 # (packages/layout/layouts/catalog/common/bepo/LICENSE); this derived file is shared under the same licence.

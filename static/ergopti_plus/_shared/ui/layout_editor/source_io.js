@@ -5,7 +5,7 @@
  * MODULE: Layout Editor Source I/O
  * DESCRIPTION:
  * The one place the unified layout editor reads and writes the Ergopti layout
- * source (docs/design/layout-source-format.md). Everything format-specific
+ * source (packages/layout/format/schema/layout-source-format.md). Everything format-specific
  * lives here: TOML decoding and encoding through the vendored smol-toml codec,
  * validation and capability reports through LayoutSource (the format owner,
  * layout_composer/source_model.js), .keylayout import through the composer
