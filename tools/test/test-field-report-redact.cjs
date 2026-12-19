@@ -164,6 +164,37 @@ check('the home folder becomes ~ in every spelling, other homes lose their name'
 	);
 });
 
+check('a home folder counts only as a whole path: /root is not the /Root of Root.tsx', () => {
+	const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-identity-gate-'));
+	try {
+		const git = (...args) => {
+			const run = spawnSync('git', args, { cwd: repo, encoding: 'utf8' });
+			assert.equal(run.status, 0, run.stderr);
+		};
+		git('init', '-q');
+		const gate = () =>
+			spawnSync(python, ['-I', REDACT, '--staged'], {
+				cwd: repo,
+				encoding: 'utf8',
+				env: canaryEnv('/root')
+			});
+		fs.writeFileSync(path.join(repo, 'header.tsx'), '// apps/video/src/common/Root.tsx\n');
+		git('add', 'header.tsx');
+		const header = gate();
+		assert.equal(header.status, 0, header.stderr);
+		fs.writeFileSync(path.join(repo, 'leak.txt'), 'config at /root/.config/x\n');
+		git('add', 'leak.txt');
+		const refused = gate();
+		assert.equal(refused.status, 1, 'a real /root path stays refused');
+		assert.match(refused.stderr, /leak\.txt: adds '\/root'/);
+	} finally {
+		fs.rmSync(repo, { recursive: true, force: true });
+	}
+	const run = runRedact({ 'r.txt': 'cd /root/x\nsee src/Rooted/root.lua\n' }, '/root');
+	assert.equal(run.status, 0, run.stderr);
+	assert.equal(run.files['r.txt'], 'cd ~/x\nsee src/Rooted/root.lua\n');
+});
+
 check('a Windows profile folder, the account, the domain and the host leave', () => {
 	const run = runRedact(
 		{

@@ -139,6 +139,42 @@
 			"lab": 2,
 			"reverse_dns": 4
 		},
+		"apps/video/README.md": {
+			"app": 12
+		},
+		"apps/video/package.json": {
+			"app": 6
+		},
+		"apps/video/src/common/components/Stage.tsx": {
+			"app": 1
+		},
+		"apps/video/src/common/scenes/Hook.tsx": {
+			"app": 1
+		},
+		"apps/video/src/common/scenes/Menu.tsx": {
+			"app": 1
+		},
+		"apps/video/src/common/scenes/Outro.tsx": {
+			"app": 2
+		},
+		"apps/video/src/common/scenes/Real.tsx": {
+			"app": 1
+		},
+		"apps/video/src/common/scripts/prepare.mjs": {
+			"app": 7
+		},
+		"apps/video/src/common/scripts/render-gifs.mjs": {
+			"app": 1
+		},
+		"apps/video/src/common/styles.ts": {
+			"app": 5
+		},
+		"apps/video/src/windows/SendInput.ps1": {
+			"app": 1
+		},
+		"apps/video/src/windows/record-screen.ps1": {
+			"app": 2
+		},
 		"docs/ERGOPTI_PLUS.md": {
 			"app": 17
 		},
@@ -9682,45 +9718,6 @@
 		},
 		"tools/test/verify-change.cjs": {
 			"app": 248
-		},
-		"video/README.md": {
-			"app": 7
-		},
-		"video/STORYBOARD.md": {
-			"app": 5
-		},
-		"video/package.json": {
-			"app": 6
-		},
-		"video/scripts/prepare.mjs": {
-			"app": 7
-		},
-		"video/scripts/real/SendInput.ps1": {
-			"app": 1
-		},
-		"video/scripts/record-screen.ps1": {
-			"app": 2
-		},
-		"video/scripts/render-gifs.mjs": {
-			"app": 1
-		},
-		"video/src/components/Stage.tsx": {
-			"app": 1
-		},
-		"video/src/scenes/Hook.tsx": {
-			"app": 1
-		},
-		"video/src/scenes/Menu.tsx": {
-			"app": 1
-		},
-		"video/src/scenes/Outro.tsx": {
-			"app": 2
-		},
-		"video/src/scenes/Real.tsx": {
-			"app": 1
-		},
-		"video/src/styles.ts": {
-			"app": 5
 		}
 	}
 }

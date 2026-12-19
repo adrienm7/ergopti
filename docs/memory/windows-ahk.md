@@ -1182,7 +1182,7 @@ A Tab injected by another process (SendInput) reaches the Tab hotkeys and the
 I1 prefix watcher, because AutoHotkey ranks unmarked input at the highest
 level, but it is never `GetKeyState("Tab", "P")`; the driver cannot tell it
 from its own level-2+ Tabs (remap output, roll replay), so the physical gate
-must stay. External tools (the `video/` real capture) accept through the
+must stay. External tools (the `apps/video/` real capture) accept through the
 registered message `Ergopti.LLM.AcceptPrediction.v1` instead, honoured by
 `LLM_Tooltip_TryAcceptAutomation` only while the bridge is active, with the
 chord's focus and held-modifier gates. Injected Ctrl combinations are not

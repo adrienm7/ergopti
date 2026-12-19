@@ -61,6 +61,11 @@ HOME_PATHS = (
 )
 PLACEHOLDER_EMAIL = "<email>"
 PLACEHOLDER_HOME = "~"
+# What may not touch a home folder for it to be one: no path or word character
+# before it (it starts a path), and no name character after it (its last name
+# ends there, at a separator, a space, a quote or the end).
+HOME_BEFORE = r"(?<![A-Za-z0-9_./-])"
+HOME_AFTER = r"(?![A-Za-z0-9_.-])"
 # A network hardware address (Wi-Fi, Ethernet, a Bluetooth keyboard): it names
 # the device for life, so no report keeps one, whoever's it is.
 MAC_ADDRESS = re.compile(
@@ -289,7 +294,10 @@ def replacements(ident):
     pairs = []
     for home in sorted(ident["homes"], key=len, reverse=True):
         for spelling in _spellings(home):
-            pairs.append((re.compile(re.escape(spelling), re.IGNORECASE), PLACEHOLDER_HOME))
+            # A home only where a path starts and its last name ends: root's
+            # /root otherwise matches the /Root of apps/video/src/common/Root.tsx.
+            pattern = HOME_BEFORE + re.escape(spelling) + HOME_AFTER
+            pairs.append((re.compile(pattern, re.IGNORECASE), PLACEHOLDER_HOME))
     tokens = [(v, "<user>") for v in ident["logins"]]
     tokens += [(v, "<domain>") for v in ident["domains"]]
     tokens += [(v, "<host>") for v in ident["hosts"]]

@@ -9,7 +9,10 @@
  * 1. inside every folder that has a module.json, only the template's folders
  *    and files exist, src/ and tests/ hold only the platform folders, each
  *    tests/<platform>/ only unit/, integration/ and e2e/, and no folder is
- *    named core (the shared folder is always common);
+ *    named core (the shared folder is always common); beside the template's
+ *    files, a module root may hold its tool configuration (tsconfig.json and
+ *    <tool>.config.<js|cjs|mjs|ts>, the mutation config of section 9.9
+ *    included), and an independent project its own package-lock.json;
  * 2. the repository root holds only apps/, packages/, manifest/, tools/,
  *    docs/ and the tool folders, packages/ only the four groups, and every
  *    folder under apps/ is a module;
@@ -30,6 +33,12 @@ const ROOT_DIRS = Object.freeze(['_generated', 'catalog', 'locales', 'schema', '
 
 /** The files a module root may hold. */
 const ROOT_FILES = Object.freeze(['CHANGELOG.md', 'README.md', MODULE_FILE, 'package.json']);
+
+/** Tool configuration a module root may hold beside the template's files. */
+const TOOL_CONFIG_FILE = /^(tsconfig\.json|[a-z]+\.config\.(js|cjs|mjs|ts))$/;
+
+/** The lockfile only an independent project (manifest/paths.json) keeps at its root. */
+const OWN_LOCKFILE = 'package-lock.json';
 
 /** The folders of a catalog/ folder. */
 const CATALOG_DIRS = Object.freeze(['common', 'languages', 'platforms']);
@@ -82,15 +91,16 @@ function childrenOf(files, dir) {
  * @param {readonly string[] | null} dirs Allowed folders, null for any.
  * @param {readonly string[]} names Allowed files.
  * @param {string[]} problems Collected refusals.
+ * @param {(name: string) => boolean} [extra] Allows further file names.
  * @returns {Set<string>} The folder's child folders.
  */
-function checkFolder(files, dir, dirs, names, problems) {
+function checkFolder(files, dir, dirs, names, problems, extra = () => false) {
 	const children = childrenOf(files, dir);
 	for (const d of children.dirs)
 		if (dirs && !dirs.includes(d))
 			problems.push(`${dir}/${d}/: unknown folder (allowed: ${dirs.join(', ') || 'none'})`);
 	for (const f of children.files)
-		if (!names.includes(f))
+		if (!names.includes(f) && !extra(f))
 			problems.push(`${dir}/${f}: unknown file (allowed: ${names.join(', ') || 'none'})`);
 	return children.dirs;
 }
@@ -100,14 +110,16 @@ function checkFolder(files, dir, dirs, names, problems) {
  * @param {string[]} files Files inside the module, nested modules excluded.
  * @param {{dir: string, kind: string}} module The module.
  * @param {string[]} problems Collected refusals.
+ * @param {boolean} independent Whether the module is an independent project.
  * @returns {void}
  */
-function checkModule(files, module, problems) {
+function checkModule(files, module, problems, independent) {
 	const { dir } = module;
 	const isCatalog = module.kind === 'catalog';
 	const rootDirs = isCatalog ? ['_generated', ...CATALOG_DIRS, 'locales', 'schema'] : ROOT_DIRS;
 	const rootFiles = isCatalog ? [...ROOT_FILES, ...CATALOG_FILES] : ROOT_FILES;
-	const present = checkFolder(files, dir, rootDirs, rootFiles, problems);
+	const toolFile = (name) => TOOL_CONFIG_FILE.test(name) || (independent && name === OWN_LOCKFILE);
+	const present = checkFolder(files, dir, rootDirs, rootFiles, problems, toolFile);
 	const catalog = isCatalog ? dir : present.has('catalog') ? `${dir}/catalog` : null;
 	if (catalog && catalog !== dir && !files.some((f) => f === `${catalog}/${MODULE_FILE}`))
 		checkFolder(files, catalog, CATALOG_DIRS, CATALOG_FILES, problems);
@@ -133,11 +145,12 @@ function checkModule(files, module, problems) {
 /**
  * Checks the repository against the module template.
  * @param {{files: string[], modules: {dir: string, kind: string}[],
- * legacy: string[], resolve: (id: string) => string}} input The repository's
- * files, its module registry, the legacy path ids and a path-id resolver.
+ * legacy: string[], resolve: (id: string) => string, independent?: string[]}}
+ * input The repository's files, its module registry, the legacy path ids, a
+ * path-id resolver and the independent projects' folders.
  * @returns {string[]} Every refusal, empty when the tree conforms.
  */
-function checkStructure({ files, modules, legacy, resolve }) {
+function checkStructure({ files, modules, legacy, resolve, independent = [] }) {
 	const problems = [];
 	const moduleDirs = modules.map((m) => m.dir);
 	for (const module of modules) {
@@ -145,7 +158,7 @@ function checkStructure({ files, modules, legacy, resolve }) {
 		const own = files.filter(
 			(f) => f.startsWith(`${module.dir}/`) && !nested.some((d) => f.startsWith(`${d}/`))
 		);
-		checkModule(own, module, problems);
+		checkModule(own, module, problems, independent.includes(module.dir));
 	}
 
 	const packages = resolve('packages');

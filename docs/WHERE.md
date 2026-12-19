@@ -24,7 +24,6 @@ this file is current and that every path below exists.
 - Change a website page: [`src/site/routes`](../src/site/routes)
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
-- Change the promotional video: [`video`](../video)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
@@ -85,3 +84,12 @@ The keyboard layouts Ergopti publishes: the registry the apps download, each lay
 - Change a layout of the registry the apps download: [`packages/layout/layouts/catalog/common`](../packages/layout/layouts/catalog/common)
 - Change a layout's Ergopti source: [`packages/layout/layouts/catalog/common/ergopti/sources`](../packages/layout/layouts/catalog/common/ergopti/sources)
 - Change the layout files the site serves: [`packages/layout/layouts/catalog/platforms/web`](../packages/layout/layouts/catalog/platforms/web)
+
+### video
+
+The promotional film and the README feature GIFs, rendered with Remotion from the app's own windows and data. (app, `@ergopti/video`)
+
+- The module: [`apps/video`](../apps/video)
+- Change a scene of the promotional video: [`apps/video/src/common/scenes`](../apps/video/src/common/scenes)
+- Change the order or length of the video's scenes: [`apps/video/catalog/common/timeline.json`](../apps/video/catalog/common/timeline.json)
+- Change the video's real-capture scenarios: [`apps/video/catalog/platforms/windows/scenarios.json`](../apps/video/catalog/platforms/windows/scenarios.json)
