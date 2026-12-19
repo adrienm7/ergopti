@@ -3452,9 +3452,19 @@ are greyed in the Gestures menu with a suffix of about 20 characters
 (« — pris par macOS ») and the engine does not fire them; turning the macOS
 gesture off brings them back without a reload (`gestures/conflicts.lua`
 rechecks the Trackpad and Dock preferences every `system_prefs_recheck_ms`,
-off the touch path, and never writes them). Two-finger touches never block a
-slot. The long explanation goes in « Infos… », never in a row: every menu row
-stays short so the menu does not stretch.
+off the touch path, and never writes them). The long explanation goes in
+« Infos… », never in a row: every menu row stays short so the menu does not
+stretch.
+
+Extended by the maintainer on 19 December 2026 (field report, macOS 26),
+reversing « two-finger touches never block a slot »: the two-finger gestures
+are macOS's too. Every two-finger swipe slot, diagonals included, is always
+taken (`always = true` in `conflicts.lua`): a moving pair is the native scroll
+on both axes, macOS has no switch to turn it off, and the engine never
+swallows a pair's scroll. `tap_2` is taken while it is the secondary click:
+`TrackpadRightClick` on (unwritten means on) and Tap to click on (`Clicking`
+or the current-host `com.apple.mouse.tapBehavior`, unwritten means off). A
+stored binding is kept, greyed and never fired.
 
 ## The Gestures clear restores the Windows touchpad (3 November 2026)
 
