@@ -9,17 +9,21 @@ import json
 import os
 from pathlib import Path
 import signal
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 POLICY_PATH = Path(
     os.environ.get(
         "ERGOPTI_BOOTSTRAP_POLICY",
-        SOURCE / "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json",
+        SOURCE / rel("ai", "data/managed_ollama_bootstrap.json"),
     )
 )
 
@@ -349,6 +353,8 @@ class BootstrapOwnerControls(unittest.TestCase):
 
 PEER = r"""
 import base64, hashlib, hmac, json, os, pathlib, subprocess, sys, time
+import sys
+
 request = json.loads(sys.stdin.readline())
 session = pathlib.Path(request['session_path'])
 bootstrap = pathlib.Path(request['bootstrap_path'])

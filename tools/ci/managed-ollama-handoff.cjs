@@ -35,10 +35,11 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const { API_PAGE_SIZE } = require('./github-api-page.cjs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CONTRACT = 'static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json';
+const CONTRACT = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const CATALOGUE = 'managed_ollama_release.json';
 const OFFICIAL_RECEIPT = 'official-input-receipt.json';
 const PRODUCER_LOG = 'managed-ollama-producer-build.log';

@@ -31,6 +31,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const Pipeline = require('./ci-pipeline.cjs');
 const { run } = require('./run-linux-http-stream-receipts.cjs');
 
@@ -66,9 +67,9 @@ const SOURCES = [
 	'static/ergopti_plus/linux/ai/engine/api/api_remote.lua',
 	'static/ergopti_plus/linux/ai/engine/settings/api_entries.lua',
 	'static/ergopti_plus/linux/ai/engine/local_servers/catalogue.lua',
-	'static/ergopti_plus/_shared/ai/engine/local_servers/auth.lua',
-	'static/ergopti_plus/_shared/ai/data/local_servers.json',
-	'static/ergopti_plus/_shared/ai/engine/ollama/local_model_policy.lua'
+	repoPaths.rel('ai', 'engine/local_servers/auth.lua'),
+	repoPaths.rel('ai', 'data/local_servers.json'),
+	repoPaths.rel('ai', 'engine/ollama/local_model_policy.lua')
 ];
 
 /** Verifies the actual declarations of one checkout without running its suites. */

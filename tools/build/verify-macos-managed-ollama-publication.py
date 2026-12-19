@@ -10,6 +10,10 @@ from pathlib import Path
 import stat
 import tarfile
 import zipfile
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 # The app bundle name and the release host are declared once, in this checkout.
 IDENTIFIERS = json.loads(
@@ -100,7 +104,7 @@ def verify(options):
         raise ValueError("The actual native catalogue source or release plan differs")
     policy = module(
         "ergopti_managed_runtime_policy",
-        repository / "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py",
+        repository / rel("ai", "adapters/python/managed_ollama_runtime.py"),
     )
     contract_bytes = OWNER.source_file(repository, OWNER.CONTRACT).read_bytes()
     catalogue_bytes = catalogue_path.read_bytes()

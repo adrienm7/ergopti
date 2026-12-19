@@ -31,6 +31,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('child_process');
 const Bench = require('./bench.cjs');
 const { loadAppConfig, ROOT } = require('./lib/app-request.cjs');
@@ -186,9 +187,7 @@ const RUNTIMES = {
  */
 function sizesFor(entry) {
 	if (entry.catalogue) {
-		const catalogue = JSON.parse(
-			fs.readFileSync(path.join(ROOT, 'static/ergopti_plus/_shared/ai/data/models.json'), 'utf8')
-		);
+		const catalogue = JSON.parse(fs.readFileSync(repoPaths.abs('ai', 'data/models.json'), 'utf8'));
 		// models.json: providers -> families -> models
 		const models = catalogue.flatMap((provider) =>
 			provider.families.flatMap((family) => family.models)

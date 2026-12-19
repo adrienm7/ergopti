@@ -28,6 +28,7 @@
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/extensions",
 		"ergoptia.old": "{ergoptia}/old",
+		"ai": "{ergoptia.shared}/ai",
 		"hotstrings": "{ergoptia.shared}/hotstrings",
 		"i18n": "{ergoptia.shared}/core/i18n",
 		"updater": "{ergoptia.shared}/updater",

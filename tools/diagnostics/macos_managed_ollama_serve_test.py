@@ -16,6 +16,9 @@ from unittest.mock import patch
 
 import macos_app_dirs as app_dirs
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 DEPENDENCY = Path(os.environ.get("ERGOPTI_SERVE_DEPENDENCY", ROOT))
@@ -144,7 +147,7 @@ class ProductionServeControls(unittest.TestCase):
         catalogue = json.dumps(
             {
                 "repository_source_sha256": {
-                    "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json": hashlib.sha256(
+                    rel("ai", "data/managed_ollama_bootstrap.json"): hashlib.sha256(
                         (payload / "_shared/ai/data/managed_ollama_bootstrap.json").read_bytes()
                     ).hexdigest()
                 }
@@ -772,6 +775,7 @@ class ProductionServeControls(unittest.TestCase):
         payload = self.app / "api-fixture.json"
         role_peer = r"""
 import hashlib, hmac, json, pathlib, struct, sys, time
+
 if len(sys.argv) > 1 and sys.argv[1] in ('--managed-ollama-listener-probe', '--managed-ollama-api-worker'):
     request = json.loads(sys.stdin.buffer.readline())
     with open(pathlib.Path(__file__).parents[2] / 'api-executables.txt', 'a') as seen:

@@ -10,6 +10,10 @@ import signal
 import tempfile
 import unittest
 from unittest.mock import patch
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,11 +27,11 @@ def load(name, path):
 
 ALIASES = load(
     "source_alias_controls",
-    ROOT / "static/ergopti_plus/_shared/ai/adapters/python/managed_source_alias.py",
+    ROOT / rel("ai", "adapters/python/managed_source_alias.py"),
 )
 POLICY = load(
     "alias_catalogue_controls",
-    ROOT / "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py",
+    ROOT / rel("ai", "adapters/python/managed_ollama_runtime.py"),
 )
 FINGERPRINT = "4f382b08854345f22682de3701228b9a132034a7b29b74a95cb52d7c1330e960"
 

@@ -37,8 +37,8 @@ SOURCE_FILES = (
     "static/ergopti_plus/_shared/core/network/native/go/native_http/serve_environment_test.go",
     "static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_test.go",
     "static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_darwin_test.go",
-    "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json",
-    "static/ergopti_plus/_shared/ai/data/managed_ollama_environment.json",
+    rel("ai", "data/managed_ollama_bootstrap.json"),
+    rel("ai", "data/managed_ollama_environment.json"),
     "static/ergopti_plus/_shared/core/network/data/proxy_policy.json",
     "tools/diagnostics/macos_owned_process.py",
     "static/ergopti_plus/_shared/core/network/native/go/native_http/listener_event_posix.go",
@@ -94,7 +94,7 @@ def native_archive(path):
 
 def fixture(repository, assets, tag, channel):
     """Bind handwritten fixture metadata to actual private source and file bytes."""
-    contract_path = repository / "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
+    contract_path = repository / rel("ai", "data/managed_ollama_runtime.json")
     contract_bytes = contract_path.read_bytes()
     contract = json.loads(contract_bytes)
     # These are independent reviewed declarations, not a generated oracle.

@@ -27,8 +27,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated path projection)
 
-CONTRACT = "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
-OFFICIAL_RELEASE = "static/ergopti_plus/_shared/ai/data/ollama_release.json"
+CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
+OFFICIAL_RELEASE = rel("ai", "data/ollama_release.json")
 DEFAULTS = rel("updater", "data/defaults.json")
 # The release host is declared once here.
 IDENTIFIERS = "static/ergopti_plus/_shared/core/text/data/identifiers.json"

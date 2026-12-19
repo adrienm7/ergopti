@@ -11,6 +11,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -53,11 +56,11 @@ class AliasSelectionControls(unittest.TestCase):
             "binary_sha256": self.case.session_data["binary_sha256"],
             "sha256": self.case.session_data["asset_sha256"],
         }
-        policy = ROOT / "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json"
+        policy = ROOT / rel("ai", "data/managed_ollama_bootstrap.json")
         self.catalogue = json.dumps(
             {
                 "repository_source_sha256": {
-                    "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json": hashlib.sha256(
+                    rel("ai", "data/managed_ollama_bootstrap.json"): hashlib.sha256(
                         policy.read_bytes()
                     ).hexdigest()
                 }

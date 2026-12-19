@@ -11,6 +11,9 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 # Mirrors REFUSAL_PATTERN in macos/ai/adapters/managed_ollama_daemon.lua, the line the driver logs.
@@ -59,7 +62,7 @@ class EmittedServeCommand(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="ergopti-serve-source-copy-") as directory:
             copied = Path(directory) / "source"
             for relative in (
-                "static/ergopti_plus/_shared/ai/adapters/python",
+                rel("ai", "adapters/python"),
                 "static/ergopti_plus/_shared/core/network/adapters",
                 "static/ergopti_plus/macos/ai/engine",
                 "static/ergopti_plus/macos/ai/engine/bootstrap",

@@ -79,15 +79,7 @@ const LINUX_BUNDLE = JSON.parse(
 
 const managedRuntime = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			ROOT,
-			'static',
-			'ergopti_plus',
-			'_shared',
-			'ai',
-			'data',
-			'managed_ollama_runtime.json'
-		),
+		path.join(ROOT, repoPaths.rel('ai'), 'data', 'managed_ollama_runtime.json'),
 		'utf8'
 	)
 );
@@ -112,9 +104,9 @@ const MANAGED_PUBLICATION_SOURCES = [
 	'tools/build/verify-macos-managed-ollama-publication.py',
 	'tools/build/stage-macos-managed-ollama-catalogue.py',
 	'tools/build/build-macos-managed-ollama.py',
-	'static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json',
-	'static/ergopti_plus/_shared/ai/data/ollama_release.json',
-	'static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py',
+	repoPaths.rel('ai', 'data/managed_ollama_runtime.json'),
+	repoPaths.rel('ai', 'data/ollama_release.json'),
+	repoPaths.rel('ai', 'adapters/python/managed_ollama_runtime.py'),
 	'static/ergopti_plus/_shared/core/network/native/go/native_http/transport.go',
 	'static/ergopti_plus/_shared/core/network/native/go/native_http/range_response.go',
 	'static/ergopti_plus/_shared/core/network/native/go/native_http/range_response_test.go',
@@ -132,8 +124,8 @@ const MANAGED_PUBLICATION_SOURCES = [
 	'static/ergopti_plus/_shared/core/network/native/go/native_http/serve_environment_test.go',
 	'static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_test.go',
 	'static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_darwin_test.go',
-	'static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json',
-	'static/ergopti_plus/_shared/ai/data/managed_ollama_environment.json',
+	repoPaths.rel('ai', 'data/managed_ollama_bootstrap.json'),
+	repoPaths.rel('ai', 'data/managed_ollama_environment.json'),
 	'static/ergopti_plus/_shared/core/network/data/proxy_policy.json',
 	'tools/diagnostics/macos_owned_process.py',
 	'static/ergopti_plus/_shared/core/network/native/go/native_http/listener_event_posix.go',

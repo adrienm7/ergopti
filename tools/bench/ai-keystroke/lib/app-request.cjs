@@ -31,10 +31,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../../../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../../../..');
-const AI_DATA = path.join(ROOT, 'static/ergopti_plus/_shared/ai/data');
+const AI_DATA = repoPaths.abs('ai', 'data');
 const PROMPT_BUILDER = path.join(
 	ROOT,
 	'static/ergopti_plus/_shared/core/text/data/domain/PromptBuilder.js'

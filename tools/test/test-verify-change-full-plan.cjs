@@ -121,7 +121,7 @@ for (const file of [
 	'static/ergopti_plus/linux/core/network/adapters/http_client.lua',
 	'static/ergopti_plus/linux/ai/engine/api/api_ollama.lua',
 	'static/ergopti_plus/linux/tests/hardware/run_http_stream_receipts.lua',
-	'static/ergopti_plus/_shared/ai/engine/ollama/local_model_policy.lua'
+	repoPaths.rel('ai', 'engine/ollama/local_model_policy.lua')
 ])
 	assert(
 		selectGates([file]).has('linux-http-stream'),
@@ -131,10 +131,10 @@ for (const file of [
 assert.equal(GATE_COMMANDS['linux-runtime-native'].npm, 'test:linux:runtime-native');
 for (const file of [
 	'static/ergopti_plus/_shared/core/lifecycle/engine/native_worker_owner.lua',
-	'static/ergopti_plus/_shared/ai/engine/policy/process_port.lua',
-	'static/ergopti_plus/_shared/ai/engine/policy/finite_process_port.lua',
-	'static/ergopti_plus/_shared/ai/engine/policy/process_limits.lua',
-	'static/ergopti_plus/_shared/ai/engine/ollama/archive_installer.lua',
+	repoPaths.rel('ai', 'engine/policy/process_port.lua'),
+	repoPaths.rel('ai', 'engine/policy/finite_process_port.lua'),
+	repoPaths.rel('ai', 'engine/policy/process_limits.lua'),
+	repoPaths.rel('ai', 'engine/ollama/archive_installer.lua'),
 	'static/ergopti_plus/linux/core/process/adapters/owned_process.lua',
 	'static/ergopti_plus/linux/ai/engine/ollama/install_files.lua',
 	'static/ergopti_plus/linux/tests/hardware/run_owned_process_native.lua',
@@ -220,7 +220,7 @@ assert.deepEqual(
 for (const file of [
 	'static/ergopti_plus/_shared/shortcuts/data/magic_editor.ahk',
 	repoPaths.rel('hotstrings', 'data/catalogue/scope_overrides.ahk'),
-	'static/ergopti_plus/_shared/ai/data/local_model_policy.ahk',
+	repoPaths.rel('ai', 'data/local_model_policy.ahk'),
 	'static/ergopti_plus/_shared/modules/future/owner.ahk'
 ]) {
 	const gates = selectGates([file]);

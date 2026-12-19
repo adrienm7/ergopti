@@ -10,6 +10,10 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 UPSTREAM = None
@@ -130,9 +134,9 @@ class Hooks(unittest.TestCase):
             body.index("initializeKeypair()"),
         )
         declared = json.loads(
-            (
-                REPOSITORY / "static/ergopti_plus/_shared/ai/data/managed_ollama_environment.json"
-            ).read_text(encoding="utf-8")
+            (REPOSITORY / rel("ai", "data/managed_ollama_environment.json")).read_text(
+                encoding="utf-8"
+            )
         )
         self.assertEqual(declared["serve_environment"].get("OLLAMA_NO_CLOUD"), "1")
 

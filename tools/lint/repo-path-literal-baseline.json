@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2387,
-		"total": 12978,
-		"slash": 10931,
+		"files": 2382,
+		"total": 12890,
+		"slash": 10848,
 		"hop": 1334,
-		"piecewise": 674,
+		"piecewise": 669,
 		"backslash": 39
 	},
 	"files": {
@@ -1646,9 +1646,6 @@
 		"static/ergopti_plus/macos/ai/adapters/suspended_image_owner.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/api/common.lua": {
-			"slash": 1
-		},
 		"static/ergopti_plus/macos/ai/engine/api/network_env.lua": {
 			"slash": 1
 		},
@@ -1680,9 +1677,6 @@
 			"slash": 2
 		},
 		"static/ergopti_plus/macos/ai/engine/prediction/engine.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/ai/engine/settings/profiles.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/ai/ui/menu/models/manager.lua": {
@@ -2091,16 +2085,10 @@
 		"static/ergopti_plus/macos/tests/unit/ai/engine/backends/test_local_openai_backends_catalogue.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/tests/unit/ai/engine/features/test_models_presets.lua": {
-			"slash": 1
-		},
 		"static/ergopti_plus/macos/tests/unit/ai/engine/mlx/test_warmup_gated_on_disable.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/ai/engine/remote/test_api_entry_persistence_async.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/tests/unit/ai/engine/remote/test_api_providers.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/ai/engine/vectors/test_process_prediction_vectors.lua": {
@@ -2996,14 +2984,11 @@
 			"piecewise": 1,
 			"slash": 5
 		},
-		"tools/bench/ai-keystroke/bench.cjs": {
+		"tools/bench/ai-keystroke/lib/app-request.cjs": {
 			"slash": 1
 		},
-		"tools/bench/ai-keystroke/lib/app-request.cjs": {
-			"slash": 2
-		},
 		"tools/bench/ai-keystroke/suite.cjs": {
-			"slash": 2
+			"slash": 1
 		},
 		"tools/bench/linux-hot-path.lua": {
 			"slash": 1
@@ -3075,7 +3060,7 @@
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"hop": 1,
-			"slash": 5
+			"slash": 3
 		},
 		"tools/build/build-menu-manifest.js": {
 			"slash": 7
@@ -3117,7 +3102,7 @@
 			"slash": 6
 		},
 		"tools/build/build_windows_proxy_relay.ps1": {
-			"slash": 5
+			"slash": 4
 		},
 		"tools/build/build_windows_screen_vision.ps1": {
 			"backslash": 2,
@@ -3358,7 +3343,7 @@
 		},
 		"tools/build/stage-macos-managed-ollama-catalogue.py": {
 			"hop": 1,
-			"slash": 7
+			"slash": 5
 		},
 		"tools/build/stage-macos-managed-ollama-inputs.py": {
 			"hop": 1
@@ -3373,7 +3358,7 @@
 		},
 		"tools/build/verify-macos-managed-ollama-publication.py": {
 			"hop": 2,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/build/windows_keyboard_layout_package/install.cmd": {
 			"slash": 1
@@ -3410,8 +3395,7 @@
 			"slash": 2
 		},
 		"tools/ci/managed-ollama-handoff.cjs": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/ci/native_http_clock_evidence.cjs": {
 			"slash": 15
@@ -3641,7 +3625,7 @@
 			"slash": 4
 		},
 		"tools/codegen/codegen-linux-native-runtime.cjs": {
-			"slash": 13
+			"slash": 12
 		},
 		"tools/codegen/codegen-linux-shell-messages.cjs": {
 			"hop": 1,
@@ -3703,7 +3687,7 @@
 			"slash": 8
 		},
 		"tools/codegen/codegen-prompt-builder-ahk.cjs": {
-			"slash": 4
+			"slash": 3
 		},
 		"tools/codegen/codegen-proxy-precedence.cjs": {
 			"slash": 2
@@ -3898,7 +3882,7 @@
 		},
 		"tools/dev/macos_dev_go.py": {
 			"hop": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/dev/measure-issue-url-limits.cjs": {
 			"hop": 1
@@ -4121,15 +4105,15 @@
 		},
 		"tools/diagnostics/macos_managed_ollama_receiving.py": {
 			"hop": 1,
-			"slash": 16
+			"slash": 15
 		},
 		"tools/diagnostics/macos_managed_ollama_receiving_test.py": {
 			"hop": 1,
-			"slash": 15
+			"slash": 12
 		},
 		"tools/diagnostics/macos_managed_ollama_serve_test.py": {
 			"hop": 5,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/diagnostics/macos_metrics_apps_page.py": {
 			"slash": 10
@@ -4148,23 +4132,23 @@
 		},
 		"tools/diagnostics/macos_ollama_alias_selector_test.py": {
 			"hop": 1,
-			"slash": 3
+			"slash": 1
 		},
 		"tools/diagnostics/macos_ollama_bootstrap_owner_test.py": {
 			"hop": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/diagnostics/macos_ollama_daemon_authority_test.py": {
 			"hop": 1,
-			"slash": 6
+			"slash": 4
 		},
 		"tools/diagnostics/macos_ollama_hint_metadata_test.py": {
 			"hop": 1,
-			"slash": 8
+			"slash": 6
 		},
 		"tools/diagnostics/macos_ollama_serve_command_receiving_test.py": {
 			"hop": 1,
-			"slash": 18
+			"slash": 17
 		},
 		"tools/diagnostics/macos_owned_image_alias_test.py": {
 			"hop": 1,
@@ -4736,7 +4720,7 @@
 			"slash": 1
 		},
 		"tools/test/fixtures/managed_native_publication.py": {
-			"slash": 29
+			"slash": 26
 		},
 		"tools/test/fixtures/managed_ollama_foreground_ports.lua": {
 			"slash": 1
@@ -4939,11 +4923,11 @@
 		},
 		"tools/test/macos_managed_bootstrap_http_test.py": {
 			"hop": 1,
-			"slash": 8
+			"slash": 7
 		},
 		"tools/test/macos_managed_ollama_catalogue_refusal_test.py": {
 			"hop": 1,
-			"slash": 6
+			"slash": 3
 		},
 		"tools/test/macos_managed_ollama_catalogue_test.py": {
 			"hop": 1,
@@ -4971,7 +4955,7 @@
 		},
 		"tools/test/macos_managed_ollama_source_test.py": {
 			"hop": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/macos_mlx_bootstrap_workspace_test.py": {
 			"hop": 1,
@@ -4991,7 +4975,7 @@
 		},
 		"tools/test/macos_native_http_failure_stage_test.py": {
 			"hop": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/macos_native_http_fixture_builder_controls.py": {
 			"hop": 1,
@@ -5003,7 +4987,7 @@
 		},
 		"tools/test/macos_native_ollama_alias_api_test.py": {
 			"hop": 1,
-			"slash": 6
+			"slash": 4
 		},
 		"tools/test/macos_native_ollama_api_test.py": {
 			"hop": 1,
@@ -5043,15 +5027,13 @@
 			"slash": 1
 		},
 		"tools/test/managed_ollama_pull_test.py": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/managed_ollama_restart_envelope_test.lua": {
 			"slash": 1
 		},
 		"tools/test/managed_ollama_runtime_policy_test.py": {
-			"hop": 1,
-			"slash": 2
+			"hop": 1
 		},
 		"tools/test/managed_ollama_serve_command_test.lua": {
 			"slash": 2
@@ -5060,16 +5042,14 @@
 			"slash": 1
 		},
 		"tools/test/managed_ollama_sessions_test.py": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/managed_ollama_signal_pid_publication_test.py": {
 			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/managed_source_alias_test.py": {
-			"hop": 1,
-			"slash": 2
+			"hop": 1
 		},
 		"tools/test/native-menu-rows-baseline.json": {
 			"slash": 1
@@ -5576,8 +5556,7 @@
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 75
+			"slash": 70
 		},
 		"tools/test/test-ci-stage-status.cjs": {
 			"slash": 3
@@ -5700,7 +5679,7 @@
 			"slash": 9
 		},
 		"tools/test/test-download-sites.cjs": {
-			"slash": 11
+			"slash": 10
 		},
 		"tools/test/test-download-window-session.cjs": {
 			"hop": 3
@@ -6389,7 +6368,7 @@
 			"slash": 1
 		},
 		"tools/test/test-linux-http-stream-registration.cjs": {
-			"slash": 59
+			"slash": 56
 		},
 		"tools/test/test-linux-install-layout-registry.cjs": {
 			"hop": 1,
@@ -6502,10 +6481,10 @@
 			"slash": 3
 		},
 		"tools/test/test-linux-runtime-acceptance-diagnostics.py": {
-			"slash": 6
+			"slash": 4
 		},
 		"tools/test/test-linux-runtime-native-registration.cjs": {
-			"slash": 49
+			"slash": 44
 		},
 		"tools/test/test-linux-shared-path-resolver.cjs": {
 			"hop": 4,
@@ -6568,12 +6547,11 @@
 		},
 		"tools/test/test-llm-legacy-basic-prompt-single-source.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 3
 		},
 		"tools/test/test-llm-model-extras-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 72
+			"slash": 68
 		},
 		"tools/test/test-llm-model-single-source.cjs": {
 			"hop": 1,
@@ -6602,8 +6580,7 @@
 			"slash": 1
 		},
 		"tools/test/test-llm-provider-retirements.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-llm-stop-sequences-single-source.cjs": {
 			"hop": 1,
@@ -6611,7 +6588,6 @@
 		},
 		"tools/test/test-llm-test-request-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 5
 		},
 		"tools/test/test-locale-catalogue-complete.cjs": {
@@ -6845,7 +6821,7 @@
 		},
 		"tools/test/test-managed-ollama-no-cloud.cjs": {
 			"hop": 1,
-			"slash": 19
+			"slash": 17
 		},
 		"tools/test/test-managed-ollama-protocol.cjs": {
 			"hop": 2,
@@ -7076,7 +7052,7 @@
 		},
 		"tools/test/test-model-identity-single-source.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/test/test-model-selector-page.cjs": {
 			"hop": 1
@@ -7169,11 +7145,11 @@
 		},
 		"tools/test/test-ollama-port-single-source.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/test/test-ollama-release-pin-parity.cjs": {
 			"hop": 1,
-			"slash": 13
+			"slash": 11
 		},
 		"tools/test/test-ollama-server-command.cjs": {
 			"hop": 1,
@@ -7181,8 +7157,7 @@
 		},
 		"tools/test/test-ollama-stock-installer-retired.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-ollama-termination-owned.cjs": {
 			"hop": 1,
@@ -7695,7 +7670,6 @@
 		},
 		"tools/test/test-temperature-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 4
 		},
 		"tools/test/test-terminator-labels-localized.cjs": {
@@ -7831,7 +7805,7 @@
 			"slash": 1
 		},
 		"tools/test/test-verify-change-full-plan.cjs": {
-			"slash": 61
+			"slash": 55
 		},
 		"tools/test/test-verify-change-git-paths.cjs": {
 			"hop": 1,
@@ -7976,7 +7950,7 @@
 		},
 		"tools/test/test-windows-proxy-relay-bundle.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/test/test-windows-proxy-relay-e2e.cjs": {
 			"slash": 5

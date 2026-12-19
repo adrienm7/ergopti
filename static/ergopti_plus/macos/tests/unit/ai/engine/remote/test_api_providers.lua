@@ -6,7 +6,7 @@ package.loaded["core.logger.engine.logger"] = nil
 helpers.load_with_stubs("core.logger.engine.logger")
 
 -- Load the module. This will trigger load_api_providers() internally
--- which reads static/ergopti_plus/_shared/ai/data/api_providers.json
+-- which reads {ai}/data/api_providers.json
 local ApiRemote = helpers.load_with_stubs("ai.engine.api.remote")
 
 helpers.describe("LLM API Providers Catalogue", function()

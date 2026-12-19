@@ -27,6 +27,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const { performance } = require('perf_hooks');
 const { loadAppConfig, buildRequest, ROOT } = require('./lib/app-request.cjs');
 const { STRATEGIES, runStrategy } = require('./lib/strategies.cjs');
@@ -65,7 +66,7 @@ function defaultOptions(app) {
 		metricsUrl: null,
 		timeoutMs: 60000,
 		// One workload for this tool and the in-app benchmark (Debug > Tests)
-		sentencesFile: path.join(ROOT, 'static/ergopti_plus/_shared/ai/data/benchmark.json'),
+		sentencesFile: repoPaths.abs('ai', 'data/benchmark.json'),
 		out: null,
 		keepSamples: true,
 		mock: null

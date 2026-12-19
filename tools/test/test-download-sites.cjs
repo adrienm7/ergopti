@@ -14,6 +14,7 @@
  */
 
 'use strict';
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -93,7 +94,7 @@ const macErrors = verdict({
 	[macInit]: Gate.readRepo(macInit).replace('if boot_llm_enabled then', 'if true then')
 });
 assert.ok(macErrors.some((e) => e.includes('(macos): the AI-off boot gate')));
-const repair = 'static/ergopti_plus/_shared/ai/engine/local_servers/runtime_repair.lua';
+const repair = repoPaths.rel('ai', 'engine/local_servers/runtime_repair.lua');
 const linuxErrors = verdict({
 	[repair]: Gate.readRepo(repair).replace(
 		"if explicit_consent~=true or (action~='download'",

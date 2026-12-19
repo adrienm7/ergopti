@@ -23,6 +23,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
@@ -117,7 +118,7 @@ test(
 );
 test(
 	'the shared stock installer is gone',
-	!fs.existsSync(path.join(ROOT, 'static/ergopti_plus/_shared/ai/data/install/ollama_install.sh'))
+	!fs.existsSync(repoPaths.abs('ai', 'data/install/ollama_install.sh'))
 );
 const checker = code(fs.readFileSync(path.join(LLM_ROOT, 'ollama/deps_checker.lua'), 'utf8'), '--');
 test(
