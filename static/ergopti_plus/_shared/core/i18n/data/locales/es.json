@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Reconstrucción del menú (ms)",
 	"field_check.step.menu_top_items": "Filas de primer nivel del menú",
 	"field_check.step.menu_layout_slowest": "Sección más lenta del menú",
+	"field_check.step.menu_pill_offset": "Desfase de la píldora de cabecera respecto al centro del menú (pt)",
 	"field_check.step.scratch_focus": "Campo de prueba enfocado",
 	"field_check.step.keys_posted": "Teclas de prueba enviadas",
 	"field_check.step.key_down_classes": "Pulsaciones por origen",

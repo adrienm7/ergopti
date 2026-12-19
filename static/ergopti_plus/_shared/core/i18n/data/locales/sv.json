@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Återuppbyggnad av menyn (ms)",
 	"field_check.step.menu_top_items": "Menyns rader på översta nivån",
 	"field_check.step.menu_layout_slowest": "Långsammaste menyavsnittet",
+	"field_check.step.menu_pill_offset": "Rubrikmärkets avvikelse från menyns mitt (pt)",
 	"field_check.step.scratch_focus": "Testfältet fokuserat",
 	"field_check.step.keys_posted": "Testtangenter skickade",
 	"field_check.step.key_down_classes": "Tangenttryckningar per ursprung",

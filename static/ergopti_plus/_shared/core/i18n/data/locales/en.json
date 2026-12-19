@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Menu rebuild (ms)",
 	"field_check.step.menu_top_items": "Menu top-level rows",
 	"field_check.step.menu_layout_slowest": "Slowest menu section",
+	"field_check.step.menu_pill_offset": "Header pill offset from the menu's middle (pt)",
 	"field_check.step.scratch_focus": "Test field focused",
 	"field_check.step.keys_posted": "Test keys sent",
 	"field_check.step.key_down_classes": "Key presses by origin",

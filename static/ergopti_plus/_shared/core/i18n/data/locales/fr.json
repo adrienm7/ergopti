@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Reconstruction du menu (ms)",
 	"field_check.step.menu_top_items": "Rangées de premier niveau du menu",
 	"field_check.step.menu_layout_slowest": "Section du menu la plus lente",
+	"field_check.step.menu_pill_offset": "Décalage de la pastille d’en-tête par rapport au milieu du menu (pt)",
 	"field_check.step.scratch_focus": "Champ de test au premier plan",
 	"field_check.step.keys_posted": "Touches de test envoyées",
 	"field_check.step.key_down_classes": "Appuis de touche par origine",

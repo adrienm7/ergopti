@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Przebudowa menu (ms)",
 	"field_check.step.menu_top_items": "Wiersze najwyższego poziomu menu",
 	"field_check.step.menu_layout_slowest": "Najwolniejsza sekcja menu",
+	"field_check.step.menu_pill_offset": "Przesunięcie plakietki nagłówka względem środka menu (pt)",
 	"field_check.step.scratch_focus": "Pole testowe aktywne",
 	"field_check.step.keys_posted": "Klawisze testowe wysłane",
 	"field_check.step.key_down_classes": "Naciśnięcia klawiszy według pochodzenia",

@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Menünün yeniden oluşturulması (ms)",
 	"field_check.step.menu_top_items": "Menünün üst düzey satırları",
 	"field_check.step.menu_layout_slowest": "En yavaş menü bölümü",
+	"field_check.step.menu_pill_offset": "Başlık rozetinin menü ortasından sapması (pt)",
 	"field_check.step.scratch_focus": "Test alanı odaklandı",
 	"field_check.step.keys_posted": "Test tuşları gönderildi",
 	"field_check.step.key_down_classes": "Kaynağa göre tuş basışları",

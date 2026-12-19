@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Перебудова меню (мс)",
 	"field_check.step.menu_top_items": "Рядки верхнього рівня меню",
 	"field_check.step.menu_layout_slowest": "Найповільніший розділ меню",
+	"field_check.step.menu_pill_offset": "Зміщення плашки заголовка від середини меню (pt)",
 	"field_check.step.scratch_focus": "Тестове поле у фокусі",
 	"field_check.step.keys_posted": "Тестові клавіші надіслано",
 	"field_check.step.key_down_classes": "Натискання клавіш за походженням",

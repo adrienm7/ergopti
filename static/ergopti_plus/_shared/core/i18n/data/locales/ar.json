@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "إعادة بناء القائمة (مللي ثانية)",
 	"field_check.step.menu_top_items": "صفوف المستوى الأعلى في القائمة",
 	"field_check.step.menu_layout_slowest": "أبطأ قسم في القائمة",
+	"field_check.step.menu_pill_offset": "إزاحة شارة الرأس عن منتصف القائمة (نقطة)",
 	"field_check.step.scratch_focus": "حقل الاختبار في التركيز",
 	"field_check.step.keys_posted": "مفاتيح الاختبار المُرسلة",
 	"field_check.step.key_down_classes": "ضغطات المفاتيح حسب المصدر",

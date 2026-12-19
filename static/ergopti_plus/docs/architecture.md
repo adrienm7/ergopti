@@ -133,6 +133,7 @@ graph TD
         MACOS_managed_ollama_pull["ManagedOllamaPull.lua"]
         MACOS_menu["Menu.lua"]
         MACOS_menu_font["MenuFont.lua"]
+        MACOS_menu_window["MenuWindow.lua"]
         MACOS_metadata_command_stats["MetadataCommandStats.lua"]
         MACOS_modifier_flag_masks["ModifierFlagMasks.lua"]
         MACOS_mouse_control["MouseControl.lua"]

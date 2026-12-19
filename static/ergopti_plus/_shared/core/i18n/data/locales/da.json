@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Genopbygning af menuen (ms)",
 	"field_check.step.menu_top_items": "Menuens rækker på øverste niveau",
 	"field_check.step.menu_layout_slowest": "Langsomste menusektion",
+	"field_check.step.menu_pill_offset": "Overskriftsmærkets afvigelse fra menuens midte (pt)",
 	"field_check.step.scratch_focus": "Testfelt i fokus",
 	"field_check.step.keys_posted": "Sendte testtaster",
 	"field_check.step.key_down_classes": "Tastetryk efter oprindelse",

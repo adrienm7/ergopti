@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Ricostruzione del menu (ms)",
 	"field_check.step.menu_top_items": "Righe di primo livello del menu",
 	"field_check.step.menu_layout_slowest": "Sezione del menu più lenta",
+	"field_check.step.menu_pill_offset": "Scostamento della pillola d’intestazione dal centro del menu (pt)",
 	"field_check.step.scratch_focus": "Campo di test attivo",
 	"field_check.step.keys_posted": "Tasti di test inviati",
 	"field_check.step.key_down_classes": "Pressioni dei tasti per origine",

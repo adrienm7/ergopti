@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "בניית התפריט מחדש (מילישניות)",
 	"field_check.step.menu_top_items": "שורות הרמה העליונה בתפריט",
 	"field_check.step.menu_layout_slowest": "מקטע התפריט האיטי ביותר",
+	"field_check.step.menu_pill_offset": "היסט תג הכותרת ממרכז התפריט (נק׳)",
 	"field_check.step.scratch_focus": "שדה הבדיקה בפוקוס",
 	"field_check.step.keys_posted": "מקשי בדיקה שנשלחו",
 	"field_check.step.key_down_classes": "לחיצות מקשים לפי מקור",

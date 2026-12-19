@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "メニューの再構築 (ミリ秒)",
 	"field_check.step.menu_top_items": "メニューの最上位の行",
 	"field_check.step.menu_layout_slowest": "最も遅いメニューのセクション",
+	"field_check.step.menu_pill_offset": "メニュー中央からのヘッダーピルのずれ (pt)",
 	"field_check.step.scratch_focus": "テスト欄にフォーカス済み",
 	"field_check.step.keys_posted": "送信したテストキー",
 	"field_check.step.key_down_classes": "発生元別のキー押下",

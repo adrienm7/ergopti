@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Gjenoppbygging av menyen (ms)",
 	"field_check.step.menu_top_items": "Rader på menyens øverste nivå",
 	"field_check.step.menu_layout_slowest": "Tregeste menydel",
+	"field_check.step.menu_pill_offset": "Toppmerkets avvik fra menyens midte (pt)",
 	"field_check.step.scratch_focus": "Testfeltet i fokus",
 	"field_check.step.keys_posted": "Testtaster sendt",
 	"field_check.step.key_down_classes": "Tastetrykk etter opprinnelse",

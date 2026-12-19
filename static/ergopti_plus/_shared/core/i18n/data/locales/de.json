@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Neuaufbau des Menüs (ms)",
 	"field_check.step.menu_top_items": "Zeilen der obersten Menüebene",
 	"field_check.step.menu_layout_slowest": "Langsamster Menüabschnitt",
+	"field_check.step.menu_pill_offset": "Abweichung der Kopfzeilen-Plakette von der Menümitte (pt)",
 	"field_check.step.scratch_focus": "Testfeld fokussiert",
 	"field_check.step.keys_posted": "Gesendete Testtasten",
 	"field_check.step.key_down_classes": "Tastendrücke nach Herkunft",

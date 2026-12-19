@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Nové sestavení nabídky (ms)",
 	"field_check.step.menu_top_items": "Řádky nejvyšší úrovně nabídky",
 	"field_check.step.menu_layout_slowest": "Nejpomalejší sekce nabídky",
+	"field_check.step.menu_pill_offset": "Odchylka štítku záhlaví od středu nabídky (pt)",
 	"field_check.step.scratch_focus": "Testovací pole zaměřeno",
 	"field_check.step.keys_posted": "Odeslané testovací klávesy",
 	"field_check.step.key_down_classes": "Stisky kláves podle původu",

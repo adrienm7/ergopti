@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "菜单重建（毫秒）",
 	"field_check.step.menu_top_items": "菜单顶层行",
 	"field_check.step.menu_layout_slowest": "最慢的菜单分区",
+	"field_check.step.menu_pill_offset": "标题胶囊相对菜单中线的偏移 (pt)",
 	"field_check.step.scratch_focus": "测试字段已获得焦点",
 	"field_check.step.keys_posted": "测试按键已发送",
 	"field_check.step.key_down_classes": "按来源统计的按键按下",

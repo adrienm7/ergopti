@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Перестройка меню (мс)",
 	"field_check.step.menu_top_items": "Строки верхнего уровня меню",
 	"field_check.step.menu_layout_slowest": "Самый медленный раздел меню",
+	"field_check.step.menu_pill_offset": "Смещение плашки заголовка от середины меню (pt)",
 	"field_check.step.scratch_focus": "Тестовое поле в фокусе",
 	"field_check.step.keys_posted": "Тестовые клавиши отправлены",
 	"field_check.step.key_down_classes": "Нажатия клавиш по источнику",

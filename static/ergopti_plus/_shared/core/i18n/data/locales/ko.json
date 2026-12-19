@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "메뉴 재구성 (ms)",
 	"field_check.step.menu_top_items": "메뉴 최상위 행",
 	"field_check.step.menu_layout_slowest": "가장 느린 메뉴 섹션",
+	"field_check.step.menu_pill_offset": "메뉴 가운데에서 머리글 배지의 어긋남 (pt)",
 	"field_check.step.scratch_focus": "테스트 필드에 포커스됨",
 	"field_check.step.keys_posted": "전송된 테스트 키",
 	"field_check.step.key_down_classes": "출처별 키 입력",

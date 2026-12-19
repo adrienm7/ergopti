@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "मेनू पुनर्निर्माण (ms)",
 	"field_check.step.menu_top_items": "मेनू की शीर्ष-स्तरीय पंक्तियाँ",
 	"field_check.step.menu_layout_slowest": "सबसे धीमा मेनू अनुभाग",
+	"field_check.step.menu_pill_offset": "मेनू के मध्य से शीर्ष बैज का विचलन (pt)",
 	"field_check.step.scratch_focus": "परीक्षण फ़ील्ड पर फ़ोकस",
 	"field_check.step.keys_posted": "भेजी गई परीक्षण कुंजियाँ",
 	"field_check.step.key_down_classes": "स्रोत के अनुसार कुंजी प्रेस",

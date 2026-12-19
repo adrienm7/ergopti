@@ -996,6 +996,7 @@
 	"field_check.step.menu_rebuild_ms": "Opnieuw opbouwen van het menu (ms)",
 	"field_check.step.menu_top_items": "Rijen op het hoogste menuniveau",
 	"field_check.step.menu_layout_slowest": "Traagste menusectie",
+	"field_check.step.menu_pill_offset": "Afwijking van het koplabel ten opzichte van het midden van het menu (pt)",
 	"field_check.step.scratch_focus": "Testveld in focus",
 	"field_check.step.keys_posted": "Testtoetsen verzonden",
 	"field_check.step.key_down_classes": "Toetsaanslagen per herkomst",
