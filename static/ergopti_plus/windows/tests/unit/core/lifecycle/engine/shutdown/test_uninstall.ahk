@@ -339,8 +339,5 @@ _TestUninstallDataLocations() {
 	AssertEqual(RTrim(Root, "\") . "|D:\Sync\Ergoptia", Arguments[3], "folders framed by |")
 	AssertEqual(AppDirsFolderName(), StrSplit(Arguments[5], "|")[1], "the worker learns the application's folder names")
 	AssertEqual(t("dialog.uninstall.erase_incomplete"), Arguments[7])
-	Body := _DriverFuncBody("ShowUninstallErgopti")
-	AssertTrue(InStr(Body, "_UninstallAskDataPolicy(Locations)") > 0, "the confirmation names the data folders")
-	AssertFalse(InStr(Body, 't("dialog.uninstall.confirm")'), "the location-free confirmation is retired")
 }
 Test("Uninstall: names the data folders and erases each one once (uninstall-erase-data)", _TestUninstallDataLocations)

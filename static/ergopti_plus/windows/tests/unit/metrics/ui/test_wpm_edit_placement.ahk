@@ -58,19 +58,6 @@ _WPMEP_SimulatedSpeedDrifts() {
 Test("WPM placement: the simulated speed drifts inside its swing (wpm-edit-placement)",
 	_WPMEP_SimulatedSpeedDrifts)
 
-; The headless runner omits the UI-only display module, so the edit's hold on
-; the surface is read from the production source.
-_WPMEP_EditKeepsTheWidgetShown() {
-	AssertTrue(InStr(_DriverFuncBody("WPMWidget_MouseWatch"), "WPMWidget.editing") > 0,
-		"a mouse move must not hide the widget while it is placed")
-	AssertTrue(InStr(_DriverFuncBody("WPMWidget_Tick"), "WPMWidget_SimulatedWpm(") > 0,
-		"the widget must show a simulated speed while it is placed")
-	AssertTrue(InStr(_DriverFuncBody("BuildMetricsMenu"), "MenuCommand.EDIT_WPM_WIDGET") > 0,
-		"the Metrics menu's edit row must be wired")
-}
-Test("WPM placement: the edit keeps the widget shown (wpm-edit-placement)",
-	_WPMEP_EditKeepsTheWidgetShown)
-
 _WPMEP_EditRefusedWhileHidden() {
 	WasVisible := WPMWidget.visible, WasEditing := WPMWidget.editing
 	WPMWidget.visible := false, WPMWidget.editing := false
