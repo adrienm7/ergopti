@@ -13,7 +13,11 @@
  * 3. two entries publishing one URL, an unknown id or an empty entry are
  *    refused, so a broken map fails the build instead of dropping pages;
  * 4. publicUrl, which the generators use to name a served file's URL, agrees
- *    with the published list and refuses a file the map does not serve.
+ *    with the published list and refuses a file the map does not serve;
+ * 5. the layout editor's registry URL stays inside each deployed base path;
+ * 6. every URL the corpus served before it took the module template still
+ *    serves the file of the same name (an entry's path, with a * segment for
+ *    the language, keeps them), and an invalid path is refused.
  * ==============================================================================
  */
 
@@ -22,7 +26,7 @@
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
-const { publicFiles, publicUrl } = require('../build/build-site-static.cjs');
+const { entryFiles, publicFiles, publicUrl } = require('../build/build-site-static.cjs');
 
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
 const servedRoot = repoPaths.rel('site_static');
@@ -36,14 +40,21 @@ const today = tracked
 const files = publicFiles(tracked);
 const urls = files.map((f) => f.url);
 const expected = [];
+const ids = repoPaths.resolveIds(repoPaths.manifest);
 for (const entry of repoPaths.manifest.public) {
-	const from = repoPaths.rel(entry.from);
+	const { inner } = entryFiles(entry, ids);
 	const prefix = entry.url ? entry.url.replace(/\/?$/, '/') : '';
-	for (const file of tracked)
-		if (file.startsWith(`${from}/`)) expected.push(prefix + file.slice(from.length + 1));
+	for (const file of tracked) {
+		const suffix = inner(file);
+		if (suffix !== null) expected.push(prefix + suffix);
+	}
 	for (const name of entry.generated || []) expected.push(prefix + name);
 }
-assert.deepEqual(urls, expected.sort(), 'the public map publishes a file outside its entries');
+assert.deepEqual(
+	urls,
+	[...new Set(expected)].sort(),
+	'the public map publishes a file outside its entries'
+);
 for (const url of ['CNAME', 'favicon.ico'])
 	assert.ok(urls.includes(url), `${url} is not published at the root`);
 for (const id of ['site_img', 'site_media', 'site_documents', 'site_demo', 'layouts', 'corpus'])
@@ -83,9 +94,12 @@ assert.throws(
 );
 assert.throws(() => publicFiles([], moved), /publishes no file/);
 
-// 4. publicUrl names the URL the list publishes, and nothing for an unserved file.
-for (const { url, source } of files.filter((f) => tracked.includes(f.source)).slice(0, 200))
-	assert.equal(publicUrl(source), url, `${source} is served at another URL`);
+// 4. publicUrl names a URL the list publishes (the first entry's, when an
+// entry keeps an old URL too), and nothing for an unserved file.
+const urlsOf = new Map();
+for (const { url, source } of files) urlsOf.set(source, [...(urlsOf.get(source) || []), url]);
+for (const { source } of files.filter((f) => tracked.includes(f.source)).slice(0, 200))
+	assert.ok(urlsOf.get(source).includes(publicUrl(source)), `${source} is served at another URL`);
 assert.equal(publicUrl('zz/public/CNAME', moved), 'CNAME');
 assert.throws(() => publicUrl('zz_unserved/x.txt'), /not published by the public map/);
 
@@ -115,6 +129,31 @@ assert.throws(() => publicUrl('zz_unserved/x.txt'), /not published by the public
 			`the editor's registry index ${published} is not published`
 		);
 	}
+}
+
+// 6. The corpus keeps every URL it served before its inside was reorganised,
+// each from the file of the same name; a path that climbs, or a * folder
+// holding generated files, is refused.
+{
+	const path = require('node:path');
+	const former = require('./fixtures/corpus-former-urls.json').urls;
+	assert.ok(former.length >= 60, 'the former corpus URL list lost its entries');
+	const sourceOf = new Map(files.map((f) => [f.url, f.source]));
+	for (const url of former) {
+		const source = sourceOf.get(url);
+		assert.ok(source, `the former corpus URL ${url} is no longer published`);
+		assert.equal(path.posix.basename(source), path.posix.basename(url), `${url} serves ${source}`);
+		assert.ok(source.startsWith(`${repoPaths.rel('corpus')}/`), `${url} serves ${source}`);
+	}
+	for (const bad of ['../x', 'a//b', 'a/', '.hidden', ''])
+		assert.throws(
+			() => entryFiles({ url: 'x', from: 'corpus', path: bad }, ids),
+			/invalid path/,
+			`the path « ${bad} » is accepted`
+		);
+	const starred = structuredClone(repoPaths.manifest);
+	starred.public = [{ url: 'x', from: 'corpus.languages', path: '*/original', generated: ['a'] }];
+	assert.throws(() => publicFiles(tracked, starred), /cannot hold generated files/);
 }
 
 console.log(`site public map: ok (${urls.length} URLs)`);

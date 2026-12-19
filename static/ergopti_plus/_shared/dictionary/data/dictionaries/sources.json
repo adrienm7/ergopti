@@ -38,7 +38,7 @@
 				},
 				{
 					"name": "en_50k",
-					"path": "{corpus}/frequency/opensubtitles_2018/en_50k.txt",
+					"path": "{corpus}/catalog/languages/english/frequency/opensubtitles_2018/en_50k.txt",
 					"sha256": "5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458",
 					"licence": "CC BY-SA 4.0"
 				}

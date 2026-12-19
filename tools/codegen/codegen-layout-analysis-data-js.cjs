@@ -55,12 +55,13 @@ const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json'
 const CORPORA_PATH = shared('layouts', 'data', 'analysis', 'corpora.json');
 // The licence register of every text of the corpus folder (manifest/paths.json corpus).
 const CORPUS_DIR = repoPaths.abs('corpus');
-const CORPUS_REGISTER_REL = repoPaths.rel('corpus', 'register.json');
-const CORPUS_REGISTER_PATH = path.join(CORPUS_DIR, 'register.json');
+const CORPUS_REGISTER_REL = repoPaths.rel('corpus.common', 'register.json');
+const CORPUS_REGISTER_PATH = repoPaths.abs('corpus.common', 'register.json');
 const SHIP_STATUS = 'ship';
 const REGISTER_STATUSES = ['ship', 'hold', 'refused'];
-// The folders of the corpus the register covers: texts, and word frequency lists.
-const CORPUS_FOLDERS = ['original', 'frequency'];
+// The folders of the corpus the register covers: each language's texts and word
+// frequency lists, and the code texts beside the register.
+const CORPUS_FOLDERS = [repoPaths.abs('corpus.languages'), repoPaths.abs('corpus.common', 'code')];
 const CORPUS_FORMATS = ['text', 'word_frequencies', 'tsv', 'count_table'];
 // What sort of text a corpus is (corpora.json kind): the Comparer's corpus
 // picker groups by it, prose apart from word lists and code.
@@ -673,7 +674,7 @@ function corpusRegister() {
 			else onDisk.push(path.relative(CORPUS_DIR, full).split(path.sep).join('/'));
 		}
 	};
-	for (const folder of CORPUS_FOLDERS) walk(path.join(CORPUS_DIR, folder));
+	for (const folder of CORPUS_FOLDERS) walk(folder);
 	for (const file of onDisk)
 		if (!register[file])
 			throw new Error(

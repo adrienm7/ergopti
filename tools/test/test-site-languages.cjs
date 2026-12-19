@@ -49,7 +49,6 @@ const SRC = repoPaths.abs('site');
 // The app's showcase pages, wherever the manifest puts the site's routes.
 const SITE_ROUTES = require('#paths').abs('site.routes');
 const BASELINE_PATH = path.join(__dirname, 'site-foreign-passages-baseline.json');
-const FREQUENCIES = repoPaths.abs('corpus', 'frequency', 'opensubtitles_2018');
 // A word is English when its share of English subtitles is this many times
 // its share of French ones, and it is common enough in English to judge.
 const ENGLISH_RATIO = 20;
@@ -158,8 +157,12 @@ function shares(file) {
 	return counts;
 }
 
-const ENGLISH = shares(path.join(FREQUENCIES, 'en_50k.txt'));
-const FRENCH = shares(path.join(FREQUENCIES, 'fr_50k.txt'));
+const ENGLISH = shares(
+	repoPaths.abs('corpus.languages', 'english', 'frequency', 'opensubtitles_2018', 'en_50k.txt')
+);
+const FRENCH = shares(
+	repoPaths.abs('corpus.languages', 'french', 'frequency', 'opensubtitles_2018', 'fr_50k.txt')
+);
 
 /**
  * Whether a lower-case word reads as English rather than French. Two letters

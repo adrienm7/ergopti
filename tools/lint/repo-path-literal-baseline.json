@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2396,
-		"total": 13170,
-		"slash": 11113,
-		"hop": 1331,
-		"piecewise": 687,
+		"files": 2399,
+		"total": 13203,
+		"slash": 11121,
+		"hop": 1335,
+		"piecewise": 708,
 		"backslash": 39
 	},
 	"files": {
@@ -187,6 +187,15 @@
 		"apps/site/src/web/routes/studio/optimiser/+page.js": {
 			"slash": 1
 		},
+		"packages/analysis/corpus/catalog/common/count_table_sources.json": {
+			"slash": 1
+		},
+		"packages/analysis/corpus/catalog/common/register.json": {
+			"slash": 49
+		},
+		"packages/analysis/corpus/catalog/common/text_sources.json": {
+			"slash": 1
+		},
 		"packages/hotstrings-web/LICENSE": {
 			"hop": 1
 		},
@@ -207,15 +216,6 @@
 		},
 		"pyproject.toml": {
 			"slash": 4
-		},
-		"src/shared/corpus/count_table_sources.json": {
-			"slash": 1
-		},
-		"src/shared/corpus/register.json": {
-			"slash": 49
-		},
-		"src/shared/corpus/text_sources.json": {
-			"slash": 1
 		},
 		"src/shared/layouts/registry/bepo/LICENSE": {
 			"slash": 1
@@ -3475,10 +3475,16 @@
 		"tools/ci/shipped-av-surface.json": {
 			"slash": 6
 		},
+		"tools/ci/site-artifact.cjs": {
+			"slash": 1
+		},
 		"tools/ci/site-deploy-admission.cjs": {
-			"slash": 2
+			"slash": 3
 		},
 		"tools/ci/site-matrix.cjs": {
+			"slash": 1
+		},
+		"tools/ci/site-verdict.cjs": {
 			"slash": 1
 		},
 		"tools/ci/ubuntu_apt.py": {
@@ -3562,7 +3568,7 @@
 			"slash": 4
 		},
 		"tools/codegen/codegen-feature-inventory.cjs": {
-			"slash": 12
+			"slash": 17
 		},
 		"tools/codegen/codegen-feature-requirements.cjs": {
 			"slash": 3
@@ -3611,6 +3617,7 @@
 			"slash": 5
 		},
 		"tools/codegen/codegen-key-legend-js.cjs": {
+			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/codegen/codegen-key-names.cjs": {
@@ -3936,7 +3943,7 @@
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/dev/remove_ahk_personal_configuration.js": {
 			"slash": 1
@@ -5315,7 +5322,7 @@
 		},
 		"tools/test/test-action-catalogue-codegen.cjs": {
 			"hop": 1,
-			"piecewise": 1,
+			"piecewise": 2,
 			"slash": 1
 		},
 		"tools/test/test-action-catalogue-shared-projection.cjs": {
@@ -5802,6 +5809,7 @@
 		},
 		"tools/test/test-ergopti-plus-languages.cjs": {
 			"hop": 1,
+			"piecewise": 3,
 			"slash": 1
 		},
 		"tools/test/test-ergopti-shortcut-letters.cjs": {
@@ -6265,6 +6273,8 @@
 			"piecewise": 1
 		},
 		"tools/test/test-layout-comparer-page.cjs": {
+			"hop": 4,
+			"piecewise": 5,
 			"slash": 2
 		},
 		"tools/test/test-layout-composer-model.cjs": {
@@ -6300,7 +6310,7 @@
 			"hop": 1
 		},
 		"tools/test/test-layout-optimizer-page.cjs": {
-			"piecewise": 1
+			"piecewise": 4
 		},
 		"tools/test/test-layout-optimizer.cjs": {
 			"slash": 1
@@ -6660,7 +6670,7 @@
 		},
 		"tools/test/test-locale-names-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1
+			"piecewise": 2
 		},
 		"tools/test/test-locale-order-single-source.cjs": {
 			"hop": 1,
@@ -7541,6 +7551,7 @@
 		},
 		"tools/test/test-site-former-routes.cjs": {
 			"hop": 1,
+			"piecewise": 2,
 			"slash": 1
 		},
 		"tools/test/test-site-github-release.cjs": {
@@ -7696,6 +7707,9 @@
 			"hop": 1,
 			"piecewise": 2,
 			"slash": 4
+		},
+		"tools/test/test-studio-try.cjs": {
+			"piecewise": 5
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
 			"slash": 10

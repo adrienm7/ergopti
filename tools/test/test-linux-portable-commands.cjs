@@ -573,7 +573,10 @@ const PROGRAMS = {
 	scp: optionalTool('the live proof VM file copies; the runner exits 2 without it', HOST),
 	'ssh-keygen': optionalTool('the live proof VM key; the runner exits 2 without it', HOST),
 	// The real secret service of tests/hardware/core/run_keyring_receipts.sh.
-	'secret-tool': optionalTool('libsecret client of the keyring proof; it exits 2 without it', HOST),
+	'secret-tool': optionalTool(
+		'libsecret client of the keyring proof, and of the uninstaller, which clears the stored keys only when it is present; it exits 2 without it',
+		DRIVER_HOST
+	),
 	'gnome-keyring-daemon': optionalTool(
 		'the keyring proof secret service; it exits 2 without it',
 		HOST
