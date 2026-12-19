@@ -697,7 +697,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
-      `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`.
+      `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`. Also done: `video` into
+      `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.

@@ -611,6 +611,11 @@ movable by the rename drill:
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed
 
+Done out of that order: `video` moved to `apps/video/` in the module
+template (82ba0c93, 2026-12-19). It stays an independent project with its
+own lockfile, left out of the root workspaces, which the structure gate
+allows since b9713f2c.
+
 ### 9.9 Universal module template (maintainer, 2026-12-18)
 
 Validated by the maintainer on 2026-12-18; it makes section 9.2 precise.
