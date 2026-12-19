@@ -8,7 +8,7 @@
  * contract: every mutant Stryker can create in the engine's TypeScript modules
  * must be killed, so thresholds sit at 100 and a single survivor fails the run.
  *
- * `src/types.ts` is erased at compile time and `src/index.ts` only re-exports,
+ * `src/web/types.ts` is erased at compile time and `src/web/index.ts` only re-exports,
  * so neither carries behaviour to mutate. The Svelte editor keeps its own
  * component tests and is exercised through editor_model.ts.
  */
@@ -19,7 +19,7 @@ const config = {
 	plugins: ['@stryker-mutator/vitest-runner'],
 	vitest: { configFile: 'vitest.config.ts' },
 
-	mutate: ['src/**/*.ts', '!src/types.ts', '!src/index.ts'],
+	mutate: ['src/**/*.ts', '!src/web/types.ts', '!src/web/index.ts'],
 
 	reporters: ['clear-text', 'progress', 'html', 'json'],
 	htmlReporter: { fileName: 'reports/mutation/mutation.html' },

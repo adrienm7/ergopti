@@ -50,6 +50,15 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 - Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
+### hotstrings-web
+
+The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract. (package, `@ergopti/hotstrings-web`)
+
+- The module: [`packages/features/hotstrings-web`](../packages/features/hotstrings-web)
+- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
+- Change the hotstring TOML reader and writer: [`packages/features/hotstrings-web/src/web/toml.ts`](../packages/features/hotstrings-web/src/web/toml.ts)
+- Change the browser's hotstring editor: [`packages/features/hotstrings-web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings-web/src/web/HotstringEditor.svelte)
+
 ### keyviz
 
 Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)

@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/placeholders.ts
+// packages/features/hotstrings-web/src/web/placeholders.ts
 
 /**
  * Placeholder expansion of a hotstring output.

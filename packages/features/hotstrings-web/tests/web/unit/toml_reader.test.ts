@@ -1,7 +1,7 @@
-// packages/hotstrings-web/tests/toml_reader.test.ts
+// packages/features/hotstrings-web/tests/web/unit/toml_reader.test.ts
 
 import { describe, expect, it } from 'vitest';
-import { readToml, type TomlTable } from '../src/toml_reader.js';
+import { readToml, type TomlTable } from '../../../src/web/toml_reader.js';
 
 /** Reads and turns the tables into plain objects for comparison. */
 function plain(text: string) {

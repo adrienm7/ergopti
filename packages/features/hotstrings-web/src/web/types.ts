@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/types.ts
+// packages/features/hotstrings-web/src/web/types.ts
 
 /**
  * The shared data model of the hotstring engine.

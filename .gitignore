@@ -31,6 +31,10 @@ node_modules/
 /build/
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+# The browser hotstring engine's coverage and mutation reports (its Stryker
+# sandbox is .stryker-tmp/ below)
+**/hotstrings-web/coverage/
+**/hotstrings-web/reports/
 
 
 

@@ -1,4 +1,4 @@
-// packages/hotstrings-web/tests/matcher.test.ts
+// packages/features/hotstrings-web/tests/web/unit/matcher.test.ts
 
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,7 +8,7 @@ import {
 	isWordChar,
 	lowerCase,
 	type Hotstring
-} from '../src/index.js';
+} from '../../../src/web/index.js';
 
 function hs(trigger: string, output: string, extra: Partial<Hotstring> = {}): Hotstring {
 	return {

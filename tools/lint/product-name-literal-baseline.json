@@ -302,25 +302,25 @@
 		"package.json": {
 			"app": 5
 		},
-		"packages/hotstrings-web/README.md": {
+		"packages/features/hotstrings-web/README.md": {
 			"app": 1
 		},
-		"packages/hotstrings-web/src/HotstringEditor.svelte": {
+		"packages/features/hotstrings-web/src/web/HotstringEditor.svelte": {
 			"app": 1
 		},
-		"packages/hotstrings-web/src/matcher.ts": {
+		"packages/features/hotstrings-web/src/web/matcher.ts": {
 			"app": 1
 		},
-		"packages/hotstrings-web/src/types.ts": {
+		"packages/features/hotstrings-web/src/web/types.ts": {
 			"app": 1
 		},
-		"packages/hotstrings-web/src/undo.ts": {
+		"packages/features/hotstrings-web/src/web/undo.ts": {
 			"app": 1
 		},
-		"packages/hotstrings-web/tests/toml.test.ts": {
+		"packages/features/hotstrings-web/tests/web/unit/toml.test.ts": {
 			"app": 1
 		},
-		"packages/hotstrings-web/tests/vectors.test.ts": {
+		"packages/features/hotstrings-web/tests/web/unit/vectors.test.ts": {
 			"app": 6
 		},
 		"src/shared/layouts/registry/README.md": {

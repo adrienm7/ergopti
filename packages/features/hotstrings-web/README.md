@@ -1,3 +1,5 @@
+<!-- packages/features/hotstrings-web/README.md -->
+
 # @ergopti/hotstrings-web
 
 A small, dependency-free TypeScript hotstring engine for the browser, faithful
@@ -7,7 +9,20 @@ shared cross-driver corpus (`static/ergopti_plus/_shared/tests/corpus/hotstrings
 live, so the engine stays held to the same contract as the macOS, Linux and
 Windows drivers.
 
-## API
+## Purpose
+
+The browser's hotstring engine: it matches typed text against hotstrings,
+expands their output, undoes an expansion with Backspace, reads and writes
+the TOML hotstring files, and offers a Svelte editor for them. The drivers'
+own engines and the hotstring catalogue stay in the app for now; this package
+is meant to become the `src/web/` part of the hotstrings module once the
+publish CI and changesets exist.
+
+## Public API
+
+The public entry is `src/web/index.ts`, plus the editor at
+`src/web/HotstringEditor.svelte`. Nothing else of the package may be imported
+from outside it.
 
 ```ts
 import {
@@ -46,7 +61,7 @@ if (e) {
   `hotstrings` (bindable), `labels` (partial, English defaults in `DEFAULT_LABELS`), `onchange`.
   Its rules are exported as plain functions (`validateDraft`, `saveDraft`, `importToml`, ...).
 
-## Semantics (Ergopti's contract)
+### Semantics (Ergopti's contract)
 
 - **When it fires.** `expand = "terminator"` (default) fires on a terminator typed after the
   trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.
@@ -66,7 +81,7 @@ if (e) {
   letter, a digit, `_`, `@` or any non-ASCII character (the magic key included).
 - An output equal to the typed trigger fires nothing.
 
-## The Backspace rule
+### The Backspace rule
 
 Within the window (500 ms by default, inclusive) after an expansion, a Backspace removes the
 inserted text and gives back what was typed: the trigger as typed, casing included, without a
@@ -75,7 +90,7 @@ final magic key, then the terminator when it was echoed (`adn` + Space → `ADN 
 window, after one undo, or after any other key (`clear()`), Backspace deletes only the output's
 last character. This is `_shared/hotstrings/engine/backspace_restore.lua`.
 
-## TOML v2
+### TOML v2
 
 ```toml
 format = "ergopti-hotstrings/2"
@@ -108,18 +123,41 @@ and the entry is skipped. A file without `format` is read as v1 (`personal_hotst
 `case_sensitive`, `is_case_sensitive` alone → `conform_case = false`, the section → a tag;
 `final_result` (cascades) is not kept.
 
-## Placeholders
+### Placeholders
 
 `{cursor}` (caret position, removed), `{selection}`, `{date}` (yyyy-mm-dd), `{date:DD/MM/YYYY}`
 (tokens YYYY, MM, DD), `{value:NAME}` from `values`, `{{` and `}}` for literal braces. Anything
 else, such as Typst `#mention("id")[Name]`, is plain text.
 
+## Data
+
+None. The tests read Ergopti's shared hotstring vectors and its demo
+extension from the repository through `manifest/paths.json`
+(`tests/web/unit/repository_root.ts`).
+
 ## Tests
 
+Run the module's tests from the repository root:
+
 ```sh
-npm --prefix packages/hotstrings-web ci
-npm --prefix packages/hotstrings-web run coverage   # vitest, 100 % thresholds
+npm --prefix packages/features/hotstrings-web ci
+npm --prefix packages/features/hotstrings-web run coverage   # vitest, 100 % thresholds
 npm run test:hotstrings-web                          # from the repository root
 ```
 
-MIT, see [LICENSE](LICENSE).
+`tests/web/unit/` holds the unit and component tests (vitest with jsdom),
+which need only Node on every platform; `npm run mutation` runs Stryker,
+which must kill every mutant.
+
+## How to add…
+
+- A hotstring option: add it to `Hotstring` in `src/web/types.ts`, read and
+  write it in `src/web/toml.ts`, honour it in `src/web/matcher.ts`, and pin it
+  with a case in `tests/web/unit/`.
+- A placeholder: handle it in `src/web/placeholders.ts` and test it in
+  `tests/web/unit/placeholders.test.ts`.
+- A shared contract case: add it to the drivers' shared hotstring vectors
+  (the folder named at the top of this README), which
+  `tests/web/unit/vectors.test.ts` replays.
+
+MIT, see the repository's [LICENSE](../../../LICENSE).

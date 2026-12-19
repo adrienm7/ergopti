@@ -48,7 +48,7 @@
 		"docs.plans": "{docs}/plans",
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
-		"hotstrings_web": "{packages}/hotstrings-web",
+		"hotstrings_web": "{packages}/features/hotstrings-web",
 		"keyviz": "{packages}/layout/keyviz",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
@@ -96,7 +96,7 @@
 		"site_documents",
 		"site_demo"
 	],
-	"independent_projects": ["packages/hotstrings-web", "video"],
+	"independent_projects": ["packages/features/hotstrings-web", "video"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
 		{
@@ -145,7 +145,6 @@
 		"benchmarks",
 		"ergopti",
 		"ergoptia",
-		"hotstrings_web",
 		"layouts",
 		"layouts.registry",
 		"site",
@@ -184,6 +183,7 @@
 		"site.favicon": ["static/favicon.ico"],
 		"layouts.registry": ["static/layouts/registry"],
 		"corpus": ["static/corpus", "src/shared/corpus"],
-		"keyviz": ["packages/keyviz"]
+		"keyviz": ["packages/keyviz"],
+		"hotstrings_web": ["packages/hotstrings-web"]
 	}
 }

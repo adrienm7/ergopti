@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/toml.ts
+// packages/features/hotstrings-web/src/web/toml.ts
 
 /**
  * Hotstring files: TOML v2, the common format of Ergopti's web tools and the

@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/matcher.ts
+// packages/features/hotstrings-web/src/web/matcher.ts
 
 /**
  * The hotstring matcher: given the text before the caret and the key just

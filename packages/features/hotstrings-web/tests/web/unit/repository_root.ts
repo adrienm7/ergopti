@@ -1,14 +1,14 @@
-// packages/hotstrings-web/tests/repository_root.ts
+// packages/features/hotstrings-web/tests/web/unit/repository_root.ts
 
 /**
  * Locates the repository from a test, for the fixtures the package does not
  * own (Ergopti's shared hotstring corpus and its demo extension).
  *
- * The package normally sits at `<repository>/packages/hotstrings-web`, so a
- * fixed climb of three folders reaches the root. Mutation testing copies the
- * package into `.stryker-tmp/sandbox-*`, where that fixed depth is wrong; the
- * sandbox still lives inside the repository, so walking up to a repository
- * marker finds the same fixtures there.
+ * The package normally sits at `<repository>/packages/features/hotstrings-web`,
+ * this file three folders below it, so a fixed climb would reach the root.
+ * Mutation testing copies the package into `.stryker-tmp/sandbox-*`, where
+ * that fixed depth is wrong; the sandbox still lives inside the repository, so
+ * walking up to a repository marker finds the same fixtures there.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
