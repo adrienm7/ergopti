@@ -39,7 +39,7 @@ const FORBIDDEN = Object.freeze([
 ]);
 
 /** Files that still make an OS call, until the driver hands it in. Only shrinks. */
-const STILL_IMPURE = Object.freeze(['view/studio_ngrams.lua']);
+const STILL_IMPURE = Object.freeze([]);
 
 /**
  * Lists the forbidden calls of one Lua source, comments left out.

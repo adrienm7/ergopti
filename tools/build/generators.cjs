@@ -228,6 +228,10 @@ const GENERATORS = [
 		outputs: ['{ergoptia}/_shared/ui/metrics_typing/_generated/keycode_data.js']
 	},
 	{
+		script: 'codegen/codegen-studio-ngrams-contract.cjs',
+		outputs: ['{ergoptia}/_shared/metrics/engine/view/studio_ngrams_contract.lua']
+	},
+	{
 		script: 'codegen/codegen-keystats-tokens.cjs',
 		outputs: [
 			'{ergoptia}/_shared/metrics/engine/privacy/tokens_data.lua',

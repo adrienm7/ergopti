@@ -24,7 +24,9 @@
 ---    stable code the page translates; a partial projection is never offered
 ---    as the user's data.
 --- 4. One contract: the schema, the families and the refusal codes live in
----    _shared/metrics/data/studio_ngrams.json, read by every host.
+---    _shared/metrics/data/studio_ngrams.json, read by every host; this module
+---    takes it as the Lua table generated from it (studio_ngrams_contract), so
+---    it opens no file itself.
 --- 5. Computed once per store version: the tables are kept with the store's
 ---    revision (meta.rev, bumped by every ingest) and reused until it changes,
 ---    so the Studio scores layouts at once instead of re-reading the store.
@@ -41,13 +43,10 @@
 
 local M = {}
 
---- The shared contract (_shared/metrics/data/studio_ngrams.json), read once.
+--- The shared contract (_shared/metrics/data/studio_ngrams.json), as the Lua
+--- table its generator writes beside this module, checked once.
 local function load_contract()
-	local path = require("core.fs.engine.paths").shared("metrics/data/studio_ngrams.json")
-	local file = assert(io.open(path, "rb"), "the Ergopti Studio n-gram contract is missing: " .. tostring(path))
-	local raw = file:read("*a")
-	file:close()
-	local contract = require("core.text.engine.json").decode(raw)
+	local contract = require("metrics.engine.view.studio_ngrams_contract")
 	assert(type(contract) == "table" and type(contract.schema) == "number" and type(contract.source) == "string"
 		and type(contract.families) == "table" and type(contract.codes) == "table"
 		and type(contract.final_field) == "string" and contract.final_field ~= ""
