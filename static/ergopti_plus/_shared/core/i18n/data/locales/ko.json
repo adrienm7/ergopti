@@ -5533,6 +5533,7 @@
 	"platform_reason.alt_gr_is_kana_remap": "Windows 전용: AltGr을 다른 가상 키에 재할당하는 사용자 지정 레이아웃(KbdEdit/MSKLC)을 보정합니다. Windows 키보드 드라이버 고유의 개념으로 다른 곳에는 대응물이 없습니다.",
 	"platform_reason.llm_mlx_is_apple_silicon": "macOS 전용: MLX는 Apple Silicon용 Apple 온디바이스 추론 프레임워크이며 Windows나 Linux용 빌드는 없습니다.",
 	"platform_reason.touchpad_cannot_count_that_many": "이 터치패드에서는 불가: 이 터치패드는 그만큼의 손가락을 셀 수 없습니다. 커널은 해당 슬롯을 갖춘 하드웨어에서만 네 손가락과 다섯 손가락 접촉을 보고합니다.",
+	"platform_reason.linux_desktop_owns_two_finger_gestures": "데스크톱이 사용 중: 데스크톱은 같은 두 손가락 터치를 스크롤이나 보조 클릭으로 읽고, Ergoptia는 이를 빼앗지 않고 터치패드를 읽으므로 이중 동작을 피하기 위해 이 제스처들은 비활성 상태로 남습니다.",
 	"platform_reason.no_personal_shortcuts_file_on_linux": "Linux 제외: 이 행은 개인 단축키 스크립트를 엽니다. macOS(Lua)와 Windows(AutoHotkey)에서는 드라이버가 실행하는 파일이지만, Linux에서는 이 메뉴의 키보드 슬롯에서 단축키를 동작에 연결하고 config.toml에 저장하므로 편집할 스크립트가 없습니다.",
 	"platform_reason.chatgpt_url_editor_is_placed_per_driver": "별도 행으로 표시되는 것은 Linux뿐입니다. macOS는 같은 편집기를 Ctrl+G 단축키 아래에 넣고 Windows는 별도의 GPT 단축키 설정을 사용하므로, 이 행은 해당 플랫폼에서 같은 컨트롤을 설명하지 않습니다.",
 	"platform_reason.libinput_reader_is_linux_only": "Linux 전용: 이 드라이버는 libinput으로 터치패드를 직접 읽으며, 이 행이 그 리더를 시작하고 중지합니다. macOS는 시스템에서, Windows는 터치패드 설정에서 제스처를 받으므로 둘 다 실행할 리더가 없습니다.",

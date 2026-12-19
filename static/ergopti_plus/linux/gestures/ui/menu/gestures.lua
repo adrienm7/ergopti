@@ -16,6 +16,7 @@ local show_info = require("menu.ui.builder.dialogs").show_info
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 local assign_parameterized_action = require("menu.ui.builder.dialogs").assign_parameterized_action
 local slot_binding_rows = require("menu.ui.builder.dialogs").slot_binding_rows
+local SlotReport = require("gestures.engine.slot_report")
 
 --- Builds the gestures submenu.
 local function _build_gestures(ctx)
@@ -222,6 +223,16 @@ local function _build_gestures(ctx)
 			local label = ge.get_action_display_label and ge.get_action_display_label(slot)
 				or ge.get_action_label(action)
 			local slot_label = ge.slot_label(slot)
+			if SlotReport.slot_held_by_desktop(slot) then
+				-- The desktop scrolls or clicks on these touches: greyed with its
+				-- reason, the stored binding still shown (never a double action).
+				out[#out + 1] = {
+					label    = slot_label .. " → " .. label,
+					disabled = true,
+					disabled_reason_key = SlotReport.DESKTOP_OWNED_REASON_KEY,
+				}
+				goto continue
+			end
 			local choices = slot_binding_rows(slot_label, action, slot, function(option, picked)
 				local assigned = assign_action(slot, option, picked)
 				if assigned and type(ctx.on_menu_changed) == "function" then

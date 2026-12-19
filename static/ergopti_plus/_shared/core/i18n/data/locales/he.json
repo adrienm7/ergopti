@@ -5533,6 +5533,7 @@
 	"platform_reason.alt_gr_is_kana_remap": "ל‑Windows בלבד: מפצה על פריסות מותאמות אישית (KbdEdit/MSKLC) שממפות מחדש את AltGr למקש וירטואלי אחר — מושג של מנהל התקן המקלדת ב‑Windows שאין לו מקבילה במקום אחר.",
 	"platform_reason.llm_mlx_is_apple_silicon": "macOS בלבד: MLX הוא מנוע ההסקה המקומי של Apple עבור Apple Silicon, ואין ממנו גרסה ל-Windows או ל-Linux.",
 	"platform_reason.touchpad_cannot_count_that_many": "לא במשטח מגע זה: משטח המגע הזה אינו יכול לספור כל כך הרבה אצבעות — הליבה מדווחת על מגע בארבע ובחמש אצבעות רק בחומרה שיש לה את החריצים לכך.",
+	"platform_reason.linux_desktop_owns_two_finger_gestures": "בשימוש שולחן העבודה: שולחן העבודה קורא את אותן נגיעות בשתי אצבעות כגלילה או כלחיצה משנית, ו-Ergoptia קוראת את משטח המגע בלי לקחת אותן ממנו, ולכן המחוות האלה נשארות לא פעילות כדי למנוע פעולה כפולה.",
 	"platform_reason.no_personal_shortcuts_file_on_linux": "לא ב-Linux: השורה פותחת את סקריפט הקיצורים האישיים. ב-macOS (Lua) וב-Windows (AutoHotkey) זה קובץ שמנהל ההתקן מריץ; ב-Linux הקיצורים מקושרים לפעולות בחריצי המקלדת של תפריט זה ונשמרים ב-config.toml, ולכן אין סקריפט לעריכה.",
 	"platform_reason.chatgpt_url_editor_is_placed_per_driver": "בלינוקס בלבד כשורה נפרדת: macOS מטמיעה את אותו עורך מתחת לקיצור Ctrl+G, ואילו Windows משתמשת בהגדרה נפרדת של קיצור GPT, ולכן שורה זו אינה מתארת שם את אותו פקד.",
 	"platform_reason.libinput_reader_is_linux_only": "לינוקס בלבד: מנהל התקן זה קורא את משטח המגע בעצמו דרך libinput, והשורה הזו מפעילה ועוצרת את הקורא. macOS מקבל מחוות מהמערכת ו־Windows מהגדרות משטח המגע: לאף אחד מהם אין קורא להפעיל.",

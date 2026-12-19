@@ -250,9 +250,14 @@ slave before the daemon starts.
 
 The gesture reader decodes the touchpad evdev node without a grab, so the desktop
 (GNOME 47 and later) acts on the same touches: the nine two-finger slots fight
-with scrolling (the decoder refuses a scrolling pair as a swipe, rule 1, and the
-reader start names each bound two-finger slot), and no code here can stop the
-desktop's own gesture without taking the grab. Under Wayland no external process
+with scrolling or the secondary click, and no code here can stop the desktop's
+own gesture without taking the grab. Since 2026-12-19 (maintainer, as on macOS)
+`gestures/engine/slot_report.lua` `slot_held_by_desktop` greys those rows with
+`platform_reason.linux_desktop_owns_two_finger_gestures` and `dispatch_gesture`
+holds them, binding kept; the reader start names each bound one. Freeing them
+when the desktop turned two-finger scrolling or tap to click off needs a
+per-desktop read off the menu build (`tap_to_click_setting.lua` forks bounded
+tools), not done yet. Under Wayland no external process
 can move, focus or close a window, so no Linux tool can add those actions there.
 
 ### project-linux-tap-to-click-is-re-derived-from-the-touch

@@ -157,8 +157,21 @@ local function short_mm(fingers) return fingers == 2 and 4 or 2.5 end
 -- 21.5 and 41.5.
 local function long_mm(direction) return (direction == "up" or direction == "down") and 50 or 60 end
 
+-- Field report 2026-12-19: the desktop scrolls with the same ungrabbed pair,
+-- so a bound two-finger swipe is held in every direction, never fired.
+helpers.describe("a bound two-finger swipe never fires while the desktop scrolls (two-finger-held)", function()
+	for _, direction in ipairs(DIRECTION_ORDER) do
+		helpers.it("linux 2 fingers " .. direction .. ": the bound slot and its opposite stay held", function()
+			local slot = "swipe_2_" .. direction
+			local bindings = { [slot] = STEP, ["swipe_2_" .. OPPOSITE[direction]] = BACK }
+			local count, total = pump(bindings, touch_events(2, { { direction, long_mm(direction) } }))
+			helpers.assert_eq({ count(STEP), count(BACK), total }, { 0, 0, 0 }, slot)
+		end)
+	end
+end)
+
 helpers.describe("every incremental swipe steps by its direction's distance (incremental-step-by-direction)", function()
-	for fingers = 2, 5 do
+	for fingers = 3, 5 do
 		for _, direction in ipairs(DIRECTION_ORDER) do
 			local slot = string.format("swipe_%d_%s", fingers, direction)
 			local opposite = string.format("swipe_%d_%s", fingers, OPPOSITE[direction])

@@ -5533,6 +5533,7 @@
 	"platform_reason.alt_gr_is_kana_remap": "Windows のみ: AltGr を別の仮想キーに再割り当てするカスタムレイアウト（KbdEdit/MSKLC）を補正します。Windows のキーボードドライバー固有の概念で、他の環境に対応するものはありません。",
 	"platform_reason.llm_mlx_is_apple_silicon": "macOS のみ：MLX は Apple Silicon 向けの Apple 製オンデバイス推論フレームワークで、Windows や Linux 向けのビルドは存在しません。",
 	"platform_reason.touchpad_cannot_count_that_many": "このタッチパッドでは不可：このタッチパッドはそれだけの指を数えられません。カーネルが 4 本指・5 本指の接触を報告するのは、そのためのスロットを備えたハードウェアだけです。",
+	"platform_reason.linux_desktop_owns_two_finger_gestures": "デスクトップが使用中：デスクトップは同じ2本指のタッチをスクロールや副ボタンのクリックとして読み取り、Ergoptiaはそれを奪わずにタッチパッドを読むため、二重の動作を避けるためにこれらのジェスチャは無効のままです。",
 	"platform_reason.no_personal_shortcuts_file_on_linux": "Linux では利用不可：この行は個人用ショートカットのスクリプトを開きます。macOS（Lua）と Windows（AutoHotkey）では、これはドライバーが実行するファイルです。Linux では、ショートカットをこのメニューのキーボードスロットでアクションに割り当て、config.toml に保存します。そのため、編集するスクリプトはありません。",
 	"platform_reason.chatgpt_url_editor_is_placed_per_driver": "独立した行として表示されるのは Linux のみです。macOS では同じエディターが Ctrl+G ショートカットの下に組み込まれ、Windows では別の GPT ショートカット設定を使用するため、この行はそれらの環境では同じ操作項目を表しません。",
 	"platform_reason.libinput_reader_is_linux_only": "Linux のみ：このドライバーは libinput でタッチパッドを自ら読み取り、この行がその読み取りを開始・停止します。macOS はジェスチャーをシステムから、Windows はタッチパッド設定から受け取るため、どちらも実行する読み取りがありません。",
