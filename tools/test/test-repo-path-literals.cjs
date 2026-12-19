@@ -241,7 +241,14 @@ if (require.main === module)
 			'.claude/**',
 			// A self-contained package names its own files relative to itself, and
 			// may not read the manifest (it imports nothing of the repository).
-			`${repoPaths.rel('keyviz')}/**`
+			`${repoPaths.rel('keyviz')}/**`,
+			// The browser hotstring engine names its own files the same way; its tests
+			// reach repository folders only through manifest ids (repository_root.ts).
+			`${repoPaths.rel('hotstrings_web')}/**`,
+			// A module's package.json and module.json name its own entry relative to
+			// itself (main, exports, files, entry), never a folder of the repository.
+			`${repoPaths.rel('packages')}/**/package.json`,
+			`${repoPaths.rel('packages')}/**/module.json`
 		],
 		exemptFiles: [BASELINE_REL, ...allOutputs()],
 		count,

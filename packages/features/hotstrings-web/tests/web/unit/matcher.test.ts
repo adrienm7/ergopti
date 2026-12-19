@@ -1,4 +1,4 @@
-// packages/hotstrings-web/tests/matcher.test.ts
+// packages/features/hotstrings-web/tests/web/unit/matcher.test.ts
 
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,7 +8,7 @@ import {
 	isWordChar,
 	lowerCase,
 	type Hotstring
-} from '../src/index.js';
+} from '../../../src/web/index.js';
 
 function hs(trigger: string, output: string, extra: Partial<Hotstring> = {}): Hotstring {
 	return {
@@ -164,7 +164,7 @@ describe('immediate expansion', () => {
 		expect(matcher.match('td', '★')?.restore).toBe('td★');
 	});
 
-	it('loses to a strictly longer end-key trigger and wins a tie', () => {
+	it('loses to a strictly longer end-key trigger of the same priority and wins a tie', () => {
 		const matcher = new HotstringMatcher([
 			hs('a.', 'IMMEDIATE', { expand: 'immediate' }),
 			hs('xba', 'ENDING')
@@ -175,6 +175,19 @@ describe('immediate expansion', () => {
 			hs('xb', 'ENDING')
 		]);
 		expect(tie.match('xb', '.')?.insert).toBe('IMMEDIATE');
+	});
+
+	it('settles the two paths by priority before length', () => {
+		const ending = new HotstringMatcher([
+			hs('xba.', 'IMMEDIATE', { expand: 'immediate', priority: 1 }),
+			hs('a', 'ENDING', { priority: 9 })
+		]);
+		expect(ending.match('xba', '.')?.insert).toBe('ENDING.');
+		const immediate = new HotstringMatcher([
+			hs('a.', 'IMMEDIATE', { expand: 'immediate', priority: 9 }),
+			hs('xba', 'ENDING', { priority: 1 })
+		]);
+		expect(immediate.match('xba', '.')?.insert).toBe('IMMEDIATE');
 	});
 });
 
@@ -205,7 +218,7 @@ describe('astral characters', () => {
 });
 
 describe('collisions', () => {
-	it('prefers the longest trigger, then the priority, then the first listed', () => {
+	it('prefers the priority, then the longest trigger, then the first listed', () => {
 		const matcher = new HotstringMatcher([
 			hs('w', 'short', { expand: 'immediate' }),
 			hs('ow', 'low', { expand: 'immediate', priority: 1 }),
@@ -214,6 +227,19 @@ describe('collisions', () => {
 		]);
 		expect(matcher.match('o', 'w')?.insert).toBe('high');
 		expect(matcher.match('x', 'w')?.insert).toBe('short');
+	});
+
+	it('lets a shorter trigger of higher priority beat a longer one, and keeps the longest at equal priority', () => {
+		const matcher = new HotstringMatcher([
+			hs('w', 'SHORT', { expand: 'immediate', priority: 9 }),
+			hs('ow', 'LONG', { expand: 'immediate', priority: 1 })
+		]);
+		expect(matcher.match('o', 'w')?.insert).toBe('SHORT');
+		const equal = new HotstringMatcher([
+			hs('w', 'short', { priority: 3 }),
+			hs('ow', 'long', { priority: 3 })
+		]);
+		expect(equal.match('ow', ' ')?.insert).toBe('long ');
 	});
 
 	it('prefers the highest priority among terminator triggers of the same length', () => {

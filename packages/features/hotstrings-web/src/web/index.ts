@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/index.ts
+// packages/features/hotstrings-web/src/web/index.ts
 
 /**
  * The public entry of @ergopti/hotstrings-web: types, TOML files,

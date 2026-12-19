@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/undo.ts
+// packages/features/hotstrings-web/src/web/undo.ts
 
 /**
  * The Backspace undo of an expansion, after Ergopti's shared rule

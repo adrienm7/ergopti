@@ -1,4 +1,4 @@
-// packages/hotstrings-web/tests/editor_model.test.ts
+// packages/features/hotstrings-web/tests/web/unit/editor_model.test.ts
 
 import { describe, expect, it } from 'vitest';
 import {
@@ -13,8 +13,8 @@ import {
 	removeAt,
 	saveDraft,
 	validateDraft
-} from '../src/editor_model.js';
-import type { Hotstring } from '../src/types.js';
+} from '../../../src/web/editor_model.js';
+import type { Hotstring } from '../../../src/web/types.js';
 
 const btw: Hotstring = { ...emptyDraft(), trigger: 'btw', output: 'by the way' };
 

@@ -210,17 +210,21 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
       ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
 - [ ] **Two ISO Enter outlines.** `_shared/ui/key_shape.js` and keyviz's `lPath` are pinned equal by
       `test-keyviz-boundary.cjs`; generate the classic-script copy from the package instead.
-- [ ] **Publishing keyviz** needs the repository LICENSE copied into the package at pack time: the package has no
-      LICENSE of its own, because the module structure gate allows none at a module root and the commit identity
+- [ ] **Publishing keyviz and hotstrings-web** needs the repository LICENSE copied into each package at pack time:
+      neither package has a LICENSE of its own, because the module structure gate allows none at a module root and the commit identity
       gate refuses the copyright holder's name in a new file.
+- [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
+      once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
+      of `packages/features/hotstrings`, which gets the catalogue, the shared engine and its
+      `tests/common/unit/*.cases.json` vectors when the module mounts land.
 - [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout`:** their plus view is the standard layout
       with the plus tap-hold keys.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
       `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
-      Next candidates: `packages/hotstrings-web` (already `@ergopti/hotstrings-web`, not yet a workspace), the
-      layout parsers of the Lab, the corpus.
+      Next candidates: `packages/features/hotstrings-web` (already `@ergopti/hotstrings-web`, not yet a
+      workspace), the layout parsers of the Lab, the corpus.
 
 ## Ergopti Studio
 

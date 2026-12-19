@@ -1,7 +1,7 @@
-// packages/hotstrings-web/tests/placeholders.test.ts
+// packages/features/hotstrings-web/tests/web/unit/placeholders.test.ts
 
 import { describe, expect, it } from 'vitest';
-import { expandOutput, formatDate } from '../src/index.js';
+import { expandOutput, formatDate } from '../../../src/web/index.js';
 
 const date = new Date(2026, 10, 7);
 

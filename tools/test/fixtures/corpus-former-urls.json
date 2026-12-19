@@ -1,5 +1,5 @@
 {
-	"_comment": "Every URL the site served below corpus/ before the corpus took the module template (2026-12-19): the public map must keep serving each one (tools/test/test-site-public-map.cjs).",
+	"_comment": "Every URL the site served below corpus/ before the corpus took the module template (2026-12-19): the public map must keep serving each one (the site public map gate checks it).",
 	"urls": [
 		"corpus/conversion_corpus.py",
 		"corpus/count_table_sources.json",

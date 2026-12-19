@@ -1,4 +1,4 @@
-// packages/hotstrings-web/tests/toml.test.ts
+// packages/features/hotstrings-web/tests/web/unit/toml.test.ts
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import {
 	quoteTomlString,
 	serializeHotstrings,
 	type Hotstring
-} from '../src/index.js';
+} from '../../../src/web/index.js';
 import { repositoryPath } from './repository_root.js';
 
 const full: Hotstring = {

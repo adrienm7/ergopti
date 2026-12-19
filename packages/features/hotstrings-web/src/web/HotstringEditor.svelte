@@ -1,4 +1,4 @@
-<!-- packages/hotstrings-web/src/HotstringEditor.svelte -->
+<!-- packages/features/hotstrings-web/src/web/HotstringEditor.svelte -->
 
 <!--
 	A list and a form to add, edit and delete hotstrings, and to import and

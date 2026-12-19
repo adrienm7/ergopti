@@ -1,12 +1,12 @@
-// packages/hotstrings-web/tests/HotstringEditor.test.ts
+// packages/features/hotstrings-web/tests/web/unit/HotstringEditor.test.ts
 // @vitest-environment jsdom
 
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import HotstringEditor from '../src/HotstringEditor.svelte';
-import { emptyDraft } from '../src/editor_model.js';
-import { serializeHotstrings } from '../src/toml.js';
-import type { Hotstring } from '../src/types.js';
+import HotstringEditor from '../../../src/web/HotstringEditor.svelte';
+import { emptyDraft } from '../../../src/web/editor_model.js';
+import { serializeHotstrings } from '../../../src/web/toml.js';
+import type { Hotstring } from '../../../src/web/types.js';
 
 const btw: Hotstring = {
 	...emptyDraft(),
