@@ -1,4 +1,4 @@
---- tests/unit/menu/ui/tray/test_menu_window_adapter.lua
+--- tests/unit/menu/ui/tray/test_window_adapter.lua
 
 --- ==============================================================================
 --- MODULE: Tray Menu Window Adapter Tests
