@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2392,
-		"total": 13092,
-		"slash": 11014,
-		"hop": 1335,
-		"piecewise": 704,
+		"total": 13044,
+		"slash": 10975,
+		"hop": 1334,
+		"piecewise": 696,
 		"backslash": 39
 	},
 	"files": {
@@ -2982,7 +2982,7 @@
 		"tools/audit/structure/edits.cjs": {
 			"hop": 2,
 			"piecewise": 2,
-			"slash": 144
+			"slash": 143
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -3087,8 +3087,7 @@
 			"slash": 5
 		},
 		"tools/build/build-menu-manifest.js": {
-			"hop": 1,
-			"slash": 10
+			"slash": 7
 		},
 		"tools/build/build-proxy-relay.sh": {
 			"slash": 4
@@ -3143,7 +3142,6 @@
 		},
 		"tools/build/check-elf-glibc-ceiling.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 3
 		},
 		"tools/build/check-elf-needed-closure.cjs": {
@@ -3302,7 +3300,7 @@
 			"slash": 1
 		},
 		"tools/build/prepare_network_pac_sources.py": {
-			"slash": 12
+			"slash": 11
 		},
 		"tools/build/release-channel.cjs": {
 			"hop": 1,
@@ -3369,7 +3367,7 @@
 		},
 		"tools/build/stage-macos-managed-ollama-catalogue.py": {
 			"hop": 1,
-			"slash": 9
+			"slash": 7
 		},
 		"tools/build/stage-macos-managed-ollama-inputs.py": {
 			"hop": 1
@@ -3380,7 +3378,6 @@
 		},
 		"tools/build/update-asset-signature.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 7
 		},
 		"tools/build/verify-macos-managed-ollama-publication.py": {
@@ -3753,7 +3750,7 @@
 		"tools/codegen/codegen-update-channels.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/codegen/codegen-update-schedule.cjs": {
 			"hop": 1,
@@ -3913,8 +3910,7 @@
 			"slash": 3
 		},
 		"tools/dev/measure-issue-url-limits.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/dev/rank-graded-costs.cjs": {
 			"slash": 2
@@ -4088,7 +4084,7 @@
 		},
 		"tools/diagnostics/macos-release-launch.py": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/diagnostics/macos_action_picker_pool.py": {
 			"slash": 12
@@ -4198,7 +4194,7 @@
 		},
 		"tools/diagnostics/macos_release_launch_test.py": {
 			"hop": 1,
-			"slash": 6
+			"slash": 4
 		},
 		"tools/diagnostics/macos_release_stage_native_receiving.cjs": {
 			"slash": 5
@@ -4749,7 +4745,7 @@
 			"slash": 1
 		},
 		"tools/test/fixtures/managed_native_publication.py": {
-			"slash": 30
+			"slash": 29
 		},
 		"tools/test/fixtures/managed_ollama_foreground_ports.lua": {
 			"slash": 1
@@ -5115,7 +5111,7 @@
 			"slash": 2
 		},
 		"tools/test/run-ahk-under-wine.sh": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/test/run-compiled-save-upgrade.ps1": {
 			"slash": 3
@@ -5482,7 +5478,7 @@
 		},
 		"tools/test/test-app-metadata.cjs": {
 			"hop": 1,
-			"slash": 14
+			"slash": 13
 		},
 		"tools/test/test-app-switch-labels.cjs": {
 			"hop": 1
@@ -5594,8 +5590,8 @@
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
 			"hop": 1,
-			"piecewise": 2,
-			"slash": 82
+			"piecewise": 1,
+			"slash": 75
 		},
 		"tools/test/test-ci-stage-status.cjs": {
 			"slash": 3
@@ -6401,7 +6397,7 @@
 			"slash": 25
 		},
 		"tools/test/test-linux-flatpak-icon.cjs": {
-			"slash": 8
+			"slash": 7
 		},
 		"tools/test/test-linux-flatpak-module-cache.cjs": {
 			"hop": 1,
@@ -6816,7 +6812,7 @@
 		"tools/test/test-macos-sparkle-feed.cjs": {
 			"hop": 1,
 			"piecewise": 7,
-			"slash": 37
+			"slash": 36
 		},
 		"tools/test/test-macos-stable-signing-identity.cjs": {
 			"hop": 1,
@@ -6954,7 +6950,7 @@
 		},
 		"tools/test/test-menu-manifest.cjs": {
 			"hop": 2,
-			"slash": 141
+			"slash": 133
 		},
 		"tools/test/test-menu-no-duplicate-actions.cjs": {
 			"hop": 1,
@@ -7114,7 +7110,7 @@
 			"piecewise": 3
 		},
 		"tools/test/test-native-http-clock-evidence.cjs": {
-			"slash": 55
+			"slash": 54
 		},
 		"tools/test/test-native-menu-census-admission.cjs": {
 			"hop": 1,
@@ -7366,12 +7362,12 @@
 		},
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
 			"hop": 1,
-			"piecewise": 3,
+			"piecewise": 2,
 			"slash": 7
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
 			"hop": 2,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 27
 		},
 		"tools/test/test-reload-gate-single-source.cjs": {
@@ -7393,7 +7389,7 @@
 		},
 		"tools/test/test-repo-url-single-source.cjs": {
 			"hop": 1,
-			"slash": 35
+			"slash": 33
 		},
 		"tools/test/test-report-button-contrast.cjs": {
 			"hop": 1
@@ -7450,7 +7446,7 @@
 		"tools/test/test-shared-js-is-reachable.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 8
+			"slash": 7
 		},
 		"tools/test/test-shared-literal-inventory.cjs": {
 			"slash": 6
@@ -7821,7 +7817,7 @@
 		},
 		"tools/test/test-update-check-dialog.cjs": {
 			"hop": 1,
-			"piecewise": 5
+			"piecewise": 3
 		},
 		"tools/test/test-update-schedule-contract.cjs": {
 			"hop": 1,
@@ -7868,7 +7864,7 @@
 		},
 		"tools/test/test-version-compare-contract.cjs": {
 			"hop": 1,
-			"slash": 4
+			"slash": 2
 		},
 		"tools/test/test-visible-text-is-localized.cjs": {
 			"hop": 1,
@@ -7952,7 +7948,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"slash": 14
+			"slash": 13
 		},
 		"tools/test/test-windows-keyboard-layout-builder.cjs": {
 			"slash": 1
@@ -8062,7 +8058,7 @@
 			"hop": 1
 		},
 		"tools/test/test-windows-updater-original-source.cjs": {
-			"slash": 18
+			"slash": 17
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"hop": 1,

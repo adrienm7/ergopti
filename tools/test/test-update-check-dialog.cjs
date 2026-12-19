@@ -29,6 +29,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 // The application's folder names (manifest/products.json via app_dirs).
 const { folderName } = require('./lib/app-dirs.cjs');
@@ -585,15 +586,8 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 	const pairs = (text, pattern) => [...text.matchAll(pattern)].map((m) => [m[1], m[2]]);
 	const sorted = (values) => JSON.stringify([...values].sort());
 
-	const lua = read('static', 'ergopti_plus', '_shared', 'updater', 'engine', 'check_result.lua');
-	const session = read(
-		'static',
-		'ergopti_plus',
-		'_shared',
-		'updater',
-		'engine',
-		'check_session.lua'
-	);
+	const lua = read(repoPaths.rel('updater'), 'engine', 'check_result.lua');
+	const session = read(repoPaths.rel('updater'), 'engine', 'check_session.lua');
 	const ahk = read('static', 'ergopti_plus', 'windows', 'updater', 'ui', 'update_check.ahk');
 	const page = read('static', 'ergopti_plus', '_shared', 'ui', 'update_check', 'script.js');
 

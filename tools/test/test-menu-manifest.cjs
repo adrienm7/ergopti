@@ -34,6 +34,7 @@ const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { resolve, dirname } = require('path');
 const { parse: parseTomlSource } = require('smol-toml');
 const tomlOwnData = require('./fixtures/toml-own-data.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { checkParentSource } = require('../lib/menu-parent-source-gate.cjs');
 const parseToml = (source) => tomlOwnData(parseTomlSource(source));
 
@@ -351,10 +352,10 @@ function checkChoiceProjection() {
 			'tools/lib/_generated/config_keys.cjs',
 			'tools/lib/menu-row-availability.cjs',
 			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json',
-			'static/ergopti_plus/_shared/updater/data/channels.json',
+			repoPaths.rel('updater', 'data/channels.json'),
 			'static/ergopti_plus/_shared/ui/update_channels.js',
-			'static/ergopti_plus/_shared/updater/data/defaults.json',
-			'static/ergopti_plus/_shared/updater/data/schedule.js',
+			repoPaths.rel('updater', 'data/defaults.json'),
+			repoPaths.rel('updater', 'data/schedule.js'),
 			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'
 		]) {
 			const target = path.join(fixture, relativePath);
@@ -735,7 +736,7 @@ function checkChoiceProjection() {
 		result = execute(original);
 		assert.equal(result.status, 0, result.stderr);
 		menu = JSON.parse(fs.readFileSync(output));
-		const timingPath = path.join(fixture, 'static/ergopti_plus/_shared/updater/data/defaults.json');
+		const timingPath = path.join(fixture, repoPaths.rel('updater', 'data/defaults.json'));
 		const timingBytes = fs.readFileSync(timingPath);
 		const ownerTiming = JSON.parse(timingBytes);
 		[
@@ -791,10 +792,7 @@ function checkChoiceProjection() {
 		result = execute(original);
 		assert.equal(result.status, 0, result.stderr);
 
-		const registryPath = path.join(
-			fixture,
-			'static/ergopti_plus/_shared/updater/data/channels.json'
-		);
+		const registryPath = path.join(fixture, repoPaths.rel('updater', 'data/channels.json'));
 		const registryBytes = fs.readFileSync(registryPath);
 		const reorderedRegistry = JSON.parse(registryBytes);
 		reorderedRegistry.channels.reverse();
@@ -9507,13 +9505,13 @@ console.log(
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
 				(code) => `static/ergopti_plus/_shared/core/i18n/data/locales/${code}.json`
 			),
-			'static/ergopti_plus/_shared/updater/data/channels.json',
-			'static/ergopti_plus/_shared/updater/data/defaults.json',
+			repoPaths.rel('updater', 'data/channels.json'),
+			repoPaths.rel('updater', 'data/defaults.json'),
 			'static/ergopti_plus/_shared/ui/update_channels.js',
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
-			'static/ergopti_plus/_shared/updater/data/schedule.js',
+			repoPaths.rel('updater', 'data/schedule.js'),
 			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'
 		]) {
 			const destination = path.join(fixture, rel);

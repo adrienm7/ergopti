@@ -106,6 +106,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia.extensions`           | `static/ergopti_plus/extensions`                        | `{ergoptia}/extensions`        |
 | `ergoptia.old`                  | `static/ergopti_plus/old`                               | `{ergoptia}/old`               |
 | `hotstrings`                    | `static/ergopti_plus/_shared/hotstrings`                | `{ergoptia.shared}/hotstrings` |
+| `updater`                       | `static/ergopti_plus/_shared/updater`                   | `{ergoptia.shared}/updater`    |
 | `ergoptia.hotstrings_catalogue` | `static/ergopti_plus/_shared/hotstrings/data/catalogue` | `{hotstrings}/data/catalogue`  |
 | `lab.ui`                        | `static/ergopti_plus/_shared/ui`                        | `{ergoptia.shared}/ui`         |
 | `layouts.registry`              | `src/shared/layouts/registry`                           | `src/shared/layouts/registry`  |

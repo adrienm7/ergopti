@@ -18,6 +18,7 @@
  */
 
 'use strict';
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const FOLDER_EDITS = [
 	{
@@ -693,7 +694,9 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		to:
 			'"globs": [\n\t\t\t\t"static/ergopti_plus/_shared/core/network/data/*.js",\n' +
 			'\t\t\t\t"static/ergopti_plus/_shared/core/ui/data/tooltip/*.js",\n' +
-			'\t\t\t\t"static/ergopti_plus/_shared/updater/data/*.js"\n\t\t\t],'
+			'\t\t\t\t"' +
+			repoPaths.rel('updater', 'data/*.js') +
+			'"\n\t\t\t],'
 	},
 	{
 		// The shared Lua root becomes _shared itself; its one non-Lua file

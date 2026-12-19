@@ -33,6 +33,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { execFileSync } = require('node:child_process');
 
 /** glibc of the oldest Ubuntu LTS in standard support (22.04), as the catalogue tests it. */
@@ -47,10 +48,7 @@ const RECIPIENT_LIBRARIES = path.join(
 	__dirname,
 	'..',
 	'..',
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'updater',
+	repoPaths.rel('updater'),
 	'data',
 	'linux_appimage_recipient_libraries.json'
 );

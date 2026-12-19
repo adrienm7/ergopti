@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const vm = require('node:vm');
@@ -440,7 +441,7 @@ const pacFixture = (callback) => {
 		const sourceNames = [
 			'static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json',
 			'static/ergopti_plus/_shared/core/network/data/proxy_policy.json',
-			'static/ergopti_plus/_shared/updater/data/defaults.json',
+			repoPaths.rel('updater', 'data/defaults.json'),
 			'static/ergopti_plus/_shared/core/network/data/pac_helpers.js',
 			'static/ergopti_plus/_shared/core/network/native/pac_runtime.c',
 			'static/ergopti_plus/_shared/core/network/native/pac_runtime.h',

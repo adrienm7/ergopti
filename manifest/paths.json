@@ -29,6 +29,7 @@
 		"ergoptia.extensions": "{ergoptia}/extensions",
 		"ergoptia.old": "{ergoptia}/old",
 		"hotstrings": "{ergoptia.shared}/hotstrings",
+		"updater": "{ergoptia.shared}/updater",
 		"ergoptia.hotstrings_catalogue": "{hotstrings}/data/catalogue",
 		"lab.ui": "{ergoptia.shared}/ui",
 		"layouts.registry": "src/shared/layouts/registry",

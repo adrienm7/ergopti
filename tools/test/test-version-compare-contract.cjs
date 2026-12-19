@@ -27,17 +27,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const versionUrl = pathToFileURL(
-	path.join(ROOT, 'static/ergopti_plus/_shared/updater/data/version.js')
-).href;
-const vectorsPath = path.join(
-	ROOT,
-	'static/ergopti_plus/_shared/updater/data/version_vectors.json'
-);
+const versionUrl = pathToFileURL(repoPaths.abs('updater', 'data/version.js')).href;
+const vectorsPath = repoPaths.abs('updater', 'data/version_vectors.json');
 const pagePortPath = path.join(ROOT, 'static/ergopti_plus/_shared/ui/version_order.js');
 
 /**

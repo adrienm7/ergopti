@@ -37,6 +37,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const YAML = require('yaml');
 const pipeline = require('./ci-full-default.cjs');
 const Mac = require('./fixtures/macos-stage-source.cjs');
@@ -49,10 +50,7 @@ const LINUX_BOX = '.github/workflows/ci-linux.yml';
 const MACOS_BOX = '.github/workflows/ci-macos.yml';
 const windowsToolchainContractPath = path.join(
 	root,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'updater',
+	repoPaths.rel('updater'),
 	'data',
 	'windows_release_toolchain.json'
 );

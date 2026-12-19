@@ -25,6 +25,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const metadata = require('../lib/app-metadata.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
@@ -77,7 +78,7 @@ check(() => {
 
 // 3. The links come from CNAME and the updater's repository
 check(() => {
-	const { github } = JSON.parse(read('static/ergopti_plus/_shared/updater/data/defaults.json'));
+	const { github } = JSON.parse(read(repoPaths.rel('updater', 'data/defaults.json')));
 	assert.equal(meta.homepage, `https://${read('CNAME').trim()}`);
 	assert.equal(meta.repository, `https://github.com/${github.owner}/${github.repo}`);
 	assert.equal(meta.issues, `${meta.repository}/issues`);

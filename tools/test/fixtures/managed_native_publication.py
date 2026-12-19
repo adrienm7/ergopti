@@ -12,6 +12,10 @@ from pathlib import Path
 import subprocess
 import tarfile
 import zipfile
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 SOURCE_COMMIT = "2476d5ead197abe04629651028f83d48dc75d2b2"
 SOURCE_FILES = (
@@ -103,9 +107,7 @@ def fixture(repository, assets, tag, channel):
         != {"macos-" + architecture: name for architecture, name in NATIVE_ASSETS}
     ):
         raise ValueError("The independently reviewed publication fixture declarations changed")
-    defaults = json.loads(
-        (repository / "static/ergopti_plus/_shared/updater/data/defaults.json").read_bytes()
-    )
+    defaults = json.loads((repository / rel("updater", "data/defaults.json")).read_bytes())
     if defaults["github"]["owner"] + "/" + defaults["github"]["repo"] != REPOSITORY:
         raise ValueError("The independently reviewed publication repository changed")
     commit = subprocess.check_output(

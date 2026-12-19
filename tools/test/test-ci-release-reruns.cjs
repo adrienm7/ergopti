@@ -58,6 +58,7 @@ const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
@@ -73,10 +74,7 @@ const CREATE_RELEASE = 'Create draft release, verify assets and publish';
 const PUBLISH_FEED = 'Publish channel feed for Sparkle';
 const REPOSITORY = 'owner/ergopti';
 const LINUX_BUNDLE = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'updater', 'data', 'defaults.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')
 ).release_assets.linux_bundle;
 
 const managedRuntime = JSON.parse(
@@ -107,8 +105,10 @@ const MANAGED_PUBLICATION_SOURCES = [
 	'tools/lib/identifiers.cjs',
 	'tools/lib/paths.cjs',
 	...MANIFEST_DEPENDENCIES,
+	// The Python owners read their repository paths from the generated projection.
+	repoPaths.rel('tools.lib', '_generated/repo_paths.py'),
 	'static/ergopti_plus/_shared/core/text/data/identifiers.json',
-	'static/ergopti_plus/_shared/updater/data/defaults.json',
+	repoPaths.rel('updater', 'data/defaults.json'),
 	'tools/build/verify-macos-managed-ollama-publication.py',
 	'tools/build/stage-macos-managed-ollama-catalogue.py',
 	'tools/build/build-macos-managed-ollama.py',
@@ -281,9 +281,9 @@ function repository(name, branch) {
 		'tools/lib/owned-descriptor-read.cjs',
 		'tools/lib/paths.cjs',
 		...MANIFEST_DEPENDENCIES,
-		'static/ergopti_plus/_shared/updater/data/defaults.json',
-		'static/ergopti_plus/_shared/updater/data/channels.json',
-		'static/ergopti_plus/_shared/updater/data/version.js',
+		repoPaths.rel('updater', 'data/defaults.json'),
+		repoPaths.rel('updater', 'data/channels.json'),
+		repoPaths.rel('updater', 'data/version.js'),
 		'static/ergopti_plus/_shared/ui/update_channels.js'
 	]) {
 		const target = path.join(work, relative);
@@ -1379,10 +1379,10 @@ function preflight(
 		].filter((file) => fs.existsSync(path.join(ROOT, file))),
 		// The preflight asks the signing owner whether the assets must carry a .sig.
 		'tools/build/update-asset-signature.cjs',
-		'static/ergopti_plus/_shared/updater/data/asset_signing.json',
+		repoPaths.rel('updater', 'data/asset_signing.json'),
 		'static/ergopti_plus/_shared/ui/update_channels.js',
-		'static/ergopti_plus/_shared/updater/data/defaults.json',
-		'static/ergopti_plus/_shared/updater/data/channels.json'
+		repoPaths.rel('updater', 'data/defaults.json'),
+		repoPaths.rel('updater', 'data/channels.json')
 	]) {
 		const target = path.join(cwd, relative);
 		fs.mkdirSync(path.dirname(target), { recursive: true });

@@ -22,13 +22,17 @@ import struct
 import subprocess
 import tarfile
 import tempfile
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 CONTRACT = "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = "static/ergopti_plus/_shared/ai/data/ollama_release.json"
-DEFAULTS = "static/ergopti_plus/_shared/updater/data/defaults.json"
+DEFAULTS = rel("updater", "data/defaults.json")
 # The release host is declared once here.
 IDENTIFIERS = "static/ergopti_plus/_shared/core/text/data/identifiers.json"
-CHANNELS = "static/ergopti_plus/_shared/updater/data/channels.json"
+CHANNELS = rel("updater", "data/channels.json")
 PRODUCER = "tools/build/build-macos-managed-ollama.py"
 SHA256 = re.compile(r"[a-f0-9]{64}\Z")
 SOURCE_COMMIT = re.compile(r"[a-f0-9]{40}\Z")

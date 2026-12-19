@@ -54,6 +54,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const vm = require('vm');
 
@@ -104,10 +105,7 @@ function indentOf(line) {
 // ====================================
 
 const updaterDefaults = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'updater', 'data', 'defaults.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')
 );
 const linuxBundleAsset = updaterDefaults.release_assets?.linux_bundle;
 if (!/^[A-Za-z0-9._+-]+\.tar\.gz$/.test(linuxBundleAsset || '')) {

@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
@@ -2296,7 +2297,7 @@ try {
 		);
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-build-feed-'));
 	const repository = path.join(temporary, 'repository');
-	const defaultsRelative = 'static/ergopti_plus/_shared/updater/data/defaults.json';
+	const defaultsRelative = repoPaths.rel('updater', 'data/defaults.json');
 	const canonical = JSON.parse(fs.readFileSync(path.join(root, defaultsRelative), 'utf8')).github;
 	try {
 		for (const relative of [

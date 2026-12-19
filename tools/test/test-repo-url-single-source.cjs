@@ -5,7 +5,7 @@
  * MODULE: Repository URL Single Source
  * DESCRIPTION:
  * The GitHub owner and repository of Ergopti live in
- * static/ergopti_plus/_shared/updater/data/defaults.json. Every link the
+ * {updater}/data/defaults.json. Every link the
  * app builds (releases, changelog, bug reports, feature requests) derives from
  * those two fields. Two kinds of drift reached users before this gate:
  * 1. a WRONG repository — the Linux service file and the demo extension
@@ -37,6 +37,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
@@ -214,7 +215,7 @@ for (const fixture of [
 	assert.deepEqual(violations(fixture, controlSource), [], fixture);
 }
 for (const product of [
-	'static/ergopti_plus/_shared/updater/engine/repository_url.lua',
+	repoPaths.rel('updater', 'engine/repository_url.lua'),
 	'static/ergopti_plus/_shared/test_support/repository_url.lua'
 ]) {
 	const found = violations(product, controlSource);

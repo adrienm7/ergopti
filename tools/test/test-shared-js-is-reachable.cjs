@@ -39,6 +39,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED_ROOT = path.join(ROOT, 'static/ergopti_plus/_shared');
@@ -47,7 +48,7 @@ const SHARED_ROOT = path.join(ROOT, 'static/ergopti_plus/_shared');
 const MODULE_DIRS = [
 	path.join(ROOT, 'static/ergopti_plus/_shared/core/network/data'),
 	path.join(ROOT, 'static/ergopti_plus/_shared/core/ui/data/tooltip'),
-	path.join(ROOT, 'static/ergopti_plus/_shared/updater/data')
+	repoPaths.abs('updater', 'data')
 ];
 const DRIVERS = ['windows', 'macos', 'linux'];
 
