@@ -611,6 +611,16 @@ movable by the rename drill:
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed
 
+Drill readiness of the runtime modules (2026-12-19). The shared
+`hotstrings`, `ai`, `updater` and `i18n` folders have their own anchors and,
+like `lab.ui`, no literal left in the tools, tests and codegen beyond the
+ones each commit lists (workflows, frozen data, hash-pinned or fixture-run
+sources). None is in `movable`: the drivers still reach them relative to the
+app's shared folder (Lua `require` by module name, AHK `#Include
+../_shared/...`, page URL hops), so the nightly drill's Windows and macOS
+gates would fail on a move. The drivers must resolve module roots through the
+module-mount mechanism before these ids join `movable`.
+
 ### 9.9 Universal module template (maintainer, 2026-12-18)
 
 Validated by the maintainer on 2026-12-18; it makes section 9.2 precise.
