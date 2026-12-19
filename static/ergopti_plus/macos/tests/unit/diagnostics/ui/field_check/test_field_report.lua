@@ -69,6 +69,8 @@ local function with_report(session, body)
 	helpers.with_stub_scope(MODULES, function()
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 		package.loaded["core.i18n.engine.i18n"] = {
+			-- The fake catalogue holds every key: get spells each one.
+			has = function() return true end,
 			get = function(key)
 				if key == "common.label_value" then return "{1} : {2}" end
 				if key == "field_check.all.saved_in" then return "saved {1}" end

@@ -33,7 +33,7 @@ local function scenario(body)
 		["common.close"] = "Keep closed",
 	}
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return labels[key] or key end,
-		section = function(key) return labels[key] or key end }
+		section = function(key) return labels[key] or key end, has = function(key) return labels[key] ~= nil end }
 	package.loaded["core.ui.ui.modal"] = { run = function(fn) observed.modals = observed.modals + 1; return fn() end }
 	package.loaded["core.fs.adapters.storage"] = {
 		get = function(_, default) return default end,

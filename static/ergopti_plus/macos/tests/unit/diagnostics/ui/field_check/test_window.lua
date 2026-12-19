@@ -24,7 +24,7 @@ local function with_window(body)
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key)
 			if key == "common.label_value" then return "{1} : {2}" end
 			return "[" .. key .. "]"
-		end }
+		end, has = function() return true end }
 		package.loaded["diagnostics.engine.field_check.field_check"] = nil
 		package.loaded["diagnostics.engine.field_check.checks"] = nil
 		package.loaded["diagnostics.ui.field_check"] = nil

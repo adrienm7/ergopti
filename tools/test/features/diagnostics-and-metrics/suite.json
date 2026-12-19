@@ -531,6 +531,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-log-export-contract.cjs"],
 			"repro": "npm run test:log-export-contract"
+		},
+		{
+			"id": "field-check-step-labels",
+			"ordinal": 811,
+			"name": "every literal field check step of the three drivers has its label in every locale",
+			"cmd": "node",
+			"args": ["tools/test/test-field-check-step-labels.cjs"],
+			"repro": "node tools/test/test-field-check-step-labels.cjs"
 		}
 	]
 }

@@ -40,7 +40,8 @@ local function native(spec)
 	local I18n = require("core.i18n.engine.i18n")
 	local Shell = require("core.process.adapters.shell_runner")
 	return {
-		translate = I18n.get,
+		-- A value token may be an open code: probed without a missing-translation warning.
+		translate = Report.translator(I18n.get, I18n.has),
 		env = spec and spec.env,
 		notify = function(message) return require("platform.focus.application_notifier").send(message, { level = "info" }) end,
 		--- Shows the report; returns true when the user asked to copy it.
