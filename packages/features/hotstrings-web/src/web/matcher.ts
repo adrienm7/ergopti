@@ -8,8 +8,10 @@
  * engine/matcher/init.lua and core/text/engine/utils_core.lua):
  * 1. Two paths. An `immediate` trigger fires on its own last character; any
  *    other waits for its key, and the body it matches excludes that key. When
- *    both fire, the end-key trigger wins only when it is strictly longer.
- * 2. Longest trigger first, then the higher `priority`, then the first listed.
+ *    both fire, the end-key trigger wins on a higher `priority`, or at equal
+ *    priority only when it is strictly longer (matcher.end_beats_auto).
+ * 2. The higher `priority` first, then the longest trigger, then the first
+ *    listed (maintainer decision 2026-12-04, the shared vectors.json).
  * 3. Case: strict compares exactly; the default conforms the output to a lower,
  *    Title or UPPER typed trigger and fires nothing on another casing; the
  *    literal mode (`conformCase: false`) folds and keeps the output verbatim.
@@ -67,6 +69,16 @@ interface Candidate {
 	output: string;
 	typed: string;
 	depth: number;
+}
+
+/**
+ * Says whether the end-key candidate beats the immediate one when both fire:
+ * the higher priority, then the strictly longer trigger; a full tie keeps the
+ * immediate one (matcher.end_beats_auto).
+ */
+function endBeatsImmediate(ending: Candidate, immediate: Candidate): boolean {
+	const byPriority = ending.entry.priority - immediate.entry.priority;
+	return byPriority > 0 || (byPriority === 0 && ending.depth > immediate.depth);
 }
 
 function newNode(): TrieNode {
@@ -242,6 +254,10 @@ export class HotstringMatcher {
 			start = from;
 			levels.push({ node, start });
 		}
+		// Each node's entries are sorted by priority, so its first one that fires is
+		// its best; a shorter trigger replaces a longer one only with a strictly
+		// higher priority, so equal priorities keep the longest.
+		let best: Candidate | null = null;
 		for (let depth = levels.length; depth > 0; depth -= 1) {
 			const level = levels[depth - 1]!;
 			const typed = text.slice(level.start);
@@ -249,10 +265,12 @@ export class HotstringMatcher {
 			const prev = text.slice(previousStart(text, level.start), level.start) || null;
 			for (const entry of pick(level.node)) {
 				const output = this.decide(entry, typed, prev);
-				if (output !== null) return { entry, output, typed, depth };
+				if (output === null) continue;
+				if (!best || entry.priority > best.entry.priority) best = { entry, output, typed, depth };
+				break;
 			}
 		}
-		return null;
+		return best;
 	}
 
 	/** The output an entry gives for a typed tail, or null when it does not fire (decide). */
@@ -306,7 +324,7 @@ export class HotstringMatcher {
 		}
 		const ending = this.best(body, (node) => node.ending.filter(fires));
 
-		if (ending && (!immediate || ending.depth > immediate.depth)) {
+		if (ending && (!immediate || endBeatsImmediate(ending, immediate))) {
 			const { hotstring } = ending.entry;
 			const consume = hotstring.terminator === 'consume' || this.consumed.has(key);
 			const restore = this.withoutMagic(ending.typed);

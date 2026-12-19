@@ -66,9 +66,10 @@ if (e) {
 - **When it fires.** `expand = "terminator"` (default) fires on a terminator typed after the
   trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.
   `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.
-  When an immediate and a terminator trigger both fire, the terminator one wins only when it is
-  strictly longer. Otherwise the longest trigger wins, then the higher `priority`, then the
-  first listed.
+  The higher `priority` wins, then the longest trigger, then the first listed, so a shorter
+  trigger of higher priority beats a longer one. When an immediate and a terminator trigger
+  both fire, the terminator one wins on a higher priority, or at equal priority only when it is
+  strictly longer.
 - **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic
   key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.
   An echoed key with no character (a custom key such as `F2`) comes back with
