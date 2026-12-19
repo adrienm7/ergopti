@@ -39,6 +39,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -333,7 +334,7 @@ try {
 	// --all covers every rule file of the catalogue, language folders included,
 	// and every layout extension's hotstrings/ folder: the hand-written list it
 	// replaced named two moved files and never named a language pack's subfolder.
-	const catalogue = path.join(ROOT, 'static/ergopti_plus/_shared/hotstrings/data/catalogue');
+	const catalogue = repoPaths.abs('hotstrings', 'data/catalogue');
 	const expected = [];
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -389,12 +390,8 @@ try {
 	test(
 		'the pre-commit hook leaves the catalogue index and defaults alone',
 		exclude !== null &&
-			new RegExp(exclude[1]).test(
-				'static/ergopti_plus/_shared/hotstrings/data/catalogue/_index.toml'
-			) &&
-			new RegExp(exclude[1]).test(
-				'static/ergopti_plus/_shared/hotstrings/data/catalogue/defaults.toml'
-			),
+			new RegExp(exclude[1]).test(repoPaths.rel('hotstrings', 'data/catalogue/_index.toml')) &&
+			new RegExp(exclude[1]).test(repoPaths.rel('hotstrings', 'data/catalogue/defaults.toml')),
 		exclude ? exclude[1] : 'no exclusion pattern'
 	);
 } finally {

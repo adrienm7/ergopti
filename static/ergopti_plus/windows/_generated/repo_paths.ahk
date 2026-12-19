@@ -40,6 +40,7 @@ class RepoPaths {
 		"ergoptia.docs", "static/ergopti_plus/docs",
 		"ergoptia.extensions", "static/ergopti_plus/extensions",
 		"ergoptia.old", "static/ergopti_plus/old",
+		"hotstrings", "static/ergopti_plus/_shared/hotstrings",
 		"ergoptia.hotstrings_catalogue", "static/ergopti_plus/_shared/hotstrings/data/catalogue",
 		"lab.ui", "static/ergopti_plus/_shared/ui",
 		"layouts.registry", "src/shared/layouts/registry",

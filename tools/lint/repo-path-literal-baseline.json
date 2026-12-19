@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2399,
-		"total": 13203,
-		"slash": 11121,
+		"files": 2392,
+		"total": 13092,
+		"slash": 11014,
 		"hop": 1335,
-		"piecewise": 708,
+		"piecewise": 704,
 		"backslash": 39
 	},
 	"files": {
@@ -70,14 +70,8 @@
 		".github/workflows/windows-test-replay.yml": {
 			"slash": 29
 		},
-		".gitignore": {
-			"slash": 53
-		},
 		".husky/commit-msg": {
 			"slash": 2
-		},
-		".husky/pre-commit": {
-			"slash": 14
 		},
 		".luacheckrc": {
 			"slash": 2
@@ -91,13 +85,7 @@
 		"packages/hotstrings-web/src/HotstringEditor.svelte": {
 			"slash": 1
 		},
-		"packages/hotstrings-web/src/matcher.ts": {
-			"slash": 1
-		},
 		"packages/hotstrings-web/src/types.ts": {
-			"slash": 1
-		},
-		"packages/hotstrings-web/src/undo.ts": {
 			"slash": 1
 		},
 		"packages/hotstrings-web/tests/vectors.test.ts": {
@@ -789,12 +777,6 @@
 		"static/ergopti_plus/_shared/tests/corpus/hotstrings/catalogue_regression_vectors.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/common_autocorrection_entries.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/distance_reduction_entries.json": {
-			"slash": 1
-		},
 		"static/ergopti_plus/_shared/tests/corpus/hotstrings/magic_key_vectors.json": {
 			"slash": 1
 		},
@@ -1291,7 +1273,7 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/linux/hotstrings/engine/loader.lua": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/linux/hotstrings/engine/template/executor.lua": {
 			"slash": 1
@@ -2191,7 +2173,7 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/hotstrings/engine/expander/registry/test_regressions.lua": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/hotstrings/engine/template/test_executor.lua": {
 			"slash": 1
@@ -2969,7 +2951,7 @@
 		},
 		"tools/audit/hotstring-accent-gaps.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/audit/keystats-sql-census.cjs": {
@@ -3723,10 +3705,10 @@
 			"slash": 4
 		},
 		"tools/codegen/codegen-personal-file-descriptors.cjs": {
-			"slash": 5
+			"slash": 3
 		},
 		"tools/codegen/codegen-personal-info-defaults.cjs": {
-			"slash": 5
+			"slash": 3
 		},
 		"tools/codegen/codegen-platform-parity.cjs": {
 			"hop": 1,
@@ -3843,7 +3825,7 @@
 		},
 		"tools/dev/collect-macos-field-report.sh": {
 			"hop": 1,
-			"slash": 22
+			"slash": 21
 		},
 		"tools/dev/collect-windows-field-report.ps1": {
 			"piecewise": 1,
@@ -4529,9 +4511,6 @@
 		"tools/lint/hex-colours.cjs": {
 			"slash": 2
 		},
-		"tools/lint/hex-literal-baseline.json": {
-			"slash": 15
-		},
 		"tools/lint/identifier-literal-baseline.json": {
 			"slash": 23
 		},
@@ -4581,7 +4560,7 @@
 			"slash": 4
 		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
-			"piecewise": 10,
+			"piecewise": 9,
 			"slash": 5
 		},
 		"tools/maintainer/windows-live-checks.cjs": {
@@ -4812,7 +4791,7 @@
 			"slash": 1
 		},
 		"tools/test/fixtures/test_compiled_user_hotstrings_package.ps1": {
-			"slash": 5
+			"slash": 2
 		},
 		"tools/test/fixtures/validation-curl/prepare_validation_keyring.py": {
 			"slash": 5
@@ -5142,7 +5121,7 @@
 			"slash": 3
 		},
 		"tools/test/run-compiled-user-hotstrings.ps1": {
-			"slash": 7
+			"slash": 5
 		},
 		"tools/test/run-go-proxy-relay.cjs": {
 			"hop": 1,
@@ -5863,7 +5842,7 @@
 			"slash": 16
 		},
 		"tools/test/test-field-log-scrub.cjs": {
-			"slash": 7
+			"slash": 6
 		},
 		"tools/test/test-field-report-redact.cjs": {
 			"slash": 5
@@ -5893,7 +5872,7 @@
 		"tools/test/test-format-toml-importable.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 5
+			"slash": 2
 		},
 		"tools/test/test-french-punctuation.cjs": {
 			"hop": 1,
@@ -5998,8 +5977,7 @@
 			"slash": 1
 		},
 		"tools/test/test-hotstring-bare-colon-catalogue.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-hotstring-buffer-cap-parity.cjs": {
 			"hop": 1,
@@ -6123,8 +6101,7 @@
 			"slash": 1
 		},
 		"tools/test/test-is-word-flag-is-honoured-identically.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-issue-link-vectors.cjs": {
 			"hop": 1,
@@ -6421,7 +6398,7 @@
 			"slash": 31
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
-			"slash": 26
+			"slash": 25
 		},
 		"tools/test/test-linux-flatpak-icon.cjs": {
 			"slash": 8
@@ -6765,7 +6742,7 @@
 			"slash": 4
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
-			"slash": 42
+			"slash": 41
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {
 			"hop": 1
@@ -6877,8 +6854,7 @@
 		},
 		"tools/test/test-magic-key-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
+			"piecewise": 1
 		},
 		"tools/test/test-managed-bootstrap-policy.cjs": {
 			"slash": 5
@@ -7881,7 +7857,7 @@
 			"slash": 1
 		},
 		"tools/test/test-verify-change-full-plan.cjs": {
-			"slash": 62
+			"slash": 61
 		},
 		"tools/test/test-verify-change-git-paths.cjs": {
 			"hop": 1,
@@ -7966,7 +7942,7 @@
 			"slash": 3
 		},
 		"tools/test/test-windows-field-report-contract.cjs": {
-			"slash": 12
+			"slash": 11
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
 			"slash": 8

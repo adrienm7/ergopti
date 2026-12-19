@@ -53,17 +53,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HOTSTRINGS_DIR = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'hotstrings',
-	'data',
-	'catalogue'
-);
+const HOTSTRINGS_DIR = repoPaths.abs('hotstrings', 'data', 'catalogue');
 
 // A TOML entry line: "TRIGGER" = { output = "…", is_word = …, … }
 const ENTRY_RE = /^\s*"((?:[^"\\]|\\.)*)"\s*=\s*\{(.*)$/;

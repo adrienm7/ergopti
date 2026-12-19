@@ -21,6 +21,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const live = require('./windows-live-checks.cjs');
@@ -204,15 +205,7 @@ const squash = (text) => text.replace(/\s+/g, ' ').trim();
  * @returns {{section: string, line: string}|null}
  */
 function shippedRule(relative, trigger) {
-	const file = path.join(
-		live.ROOT,
-		'static',
-		'ergopti_plus',
-		'_shared',
-		'hotstrings',
-		'data',
-		'catalogue'
-	);
+	const file = repoPaths.abs('hotstrings', 'data', 'catalogue');
 	let section = '';
 	for (const line of fs.readFileSync(path.join(file, relative), 'utf8').split(/\r?\n/)) {
 		const header = /^\[\[([a-z0-9_]+)\]\]/.exec(line);

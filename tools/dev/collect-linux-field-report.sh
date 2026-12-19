@@ -109,7 +109,9 @@ set -e
 set +e
 DRIVER_ROOT="$REPO_ROOT/static/ergopti_plus/linux"
 SHARED_LUA="$REPO_ROOT/static/ergopti_plus/_shared"
-BUNDLED_HOTSTRINGS="$REPO_ROOT/static/ergopti_plus/_shared/hotstrings/data/catalogue"
+# shellcheck source=../lib/_generated/paths.env
+. "$REPO_ROOT/tools/lib/_generated/paths.env"
+BUNDLED_HOTSTRINGS="$REPO_ROOT/$P_ERGOPTIA_HOTSTRINGS_CATALOGUE"
 
 fail() { printf '[field-report] ERROR: %s\n' "$*" >&2; exit 1; }
 log() { printf '[field-report] %s\n' "$*"; }

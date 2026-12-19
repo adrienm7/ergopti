@@ -13,6 +13,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
 Set-StrictMode -Version Latest
 $utf8 = [Text.UTF8Encoding]::new($false)
 $null = New-Item -ItemType Directory -Path $EvidenceDirectory -Force
@@ -44,10 +45,12 @@ function Get-AdmittedWorkerDependencies {
         throw 'The extracted runtime bundle differs from native startup.'
     }
     $digests = @{}
-    # Bundle destinations are deliberately independent of repository paths.
+    # Bundle destinations are deliberately independent of repository paths; the
+    # shared user-code file keeps its repository path in the bundle.
+    $userCode = Get-RepoRel -Id 'ergoptia.hotstrings_catalogue' -Child 'user_code.ahk'
     foreach ($pair in @(
-        @{ bundle = 'static/ergopti_plus/_shared/hotstrings/data/catalogue/user_code.ahk';
-           source = 'static/ergopti_plus/_shared/hotstrings/data/catalogue/user_code.ahk' },
+        @{ bundle = $userCode;
+           source = $userCode },
         @{ bundle = 'vendor/ergopti_user_hotstrings.ahk';
            source = 'static/ergopti_plus/windows/vendor/ergopti_user_hotstrings.ahk' }
     )) {

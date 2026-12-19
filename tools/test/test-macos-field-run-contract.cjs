@@ -33,6 +33,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
@@ -72,8 +73,7 @@ const ANALYSER_SOURCES = JSON.parse(
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE =
-	'static/ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
+const BUNDLED_SAMPLE = repoPaths.rel('hotstrings', 'data/catalogue/french/autocorrection.toml');
 // The folders and log names come from their shared declarations.
 const FIELD_PATHS = 'tools/dev/field-report-paths.py';
 const APP_DIRS = 'static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml';
@@ -155,6 +155,8 @@ function fixture(name, { onDev = false } = {}) {
 		APP_DIRS,
 		// The folder name is the products manifest's (2026-12-16).
 		'manifest/products.json',
+		// The collector reads the bundled catalogue's path from the generated paths file.
+		repoPaths.rel('tools.lib', '_generated/paths.env'),
 		ACCESSIBILITY_WAIT,
 		ANALYSER,
 		STEPS_LIB,

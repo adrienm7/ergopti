@@ -28,7 +28,8 @@
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/extensions",
 		"ergoptia.old": "{ergoptia}/old",
-		"ergoptia.hotstrings_catalogue": "{ergoptia.shared}/hotstrings/data/catalogue",
+		"hotstrings": "{ergoptia.shared}/hotstrings",
+		"ergoptia.hotstrings_catalogue": "{hotstrings}/data/catalogue",
 		"lab.ui": "{ergoptia.shared}/ui",
 		"layouts.registry": "src/shared/layouts/registry",
 		"site.routes": "{site}/routes",
@@ -164,7 +165,10 @@
 		"{tools.test}/features/*/suite.json",
 		"{tools.build}/windows_bundle_manifest.json",
 		"{tools.build}/macos-bundle-manifest.json",
-		"{tools.test}/fixtures/badge-root-predecessor/**"
+		"{tools.test}/fixtures/badge-root-predecessor/**",
+		".gitignore",
+		".husky/pre-commit",
+		"{tools.lint}/hex-literal-baseline.json"
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {

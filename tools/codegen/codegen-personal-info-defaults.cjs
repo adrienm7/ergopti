@@ -9,9 +9,10 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = 'static/ergopti_plus/_shared/hotstrings/data/personal_info/defaults.json';
-const LUA_OUTPUT = 'static/ergopti_plus/_shared/hotstrings/engine/personal_info/defaults.lua';
+const SOURCE = repoPaths.rel('hotstrings', 'data/personal_info/defaults.json');
+const LUA_OUTPUT = repoPaths.rel('hotstrings', 'engine/personal_info/defaults.lua');
 const AHK_OUTPUT = 'static/ergopti_plus/windows/_generated/personal_info_defaults.ahk';
 
 /** Every value is a non-empty single-line string keyed by a lowercase identifier. */

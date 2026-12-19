@@ -22,12 +22,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRUB = path.join(ROOT, 'tools/dev/field-log-scrub.py');
-const BUNDLED = path.join(ROOT, 'static/ergopti_plus/_shared/hotstrings/data/catalogue');
+const BUNDLED = repoPaths.abs('hotstrings', 'data/catalogue');
 const WINDOWS = path.join(ROOT, 'static/ergopti_plus/windows');
 const LINUX = path.join(ROOT, 'static/ergopti_plus/linux');
 const CANARY = 'TYPEDCANARY';

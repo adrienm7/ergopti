@@ -17,6 +17,7 @@ const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
 
@@ -218,7 +219,7 @@ assert.deepEqual(
 );
 for (const file of [
 	'static/ergopti_plus/_shared/shortcuts/data/magic_editor.ahk',
-	'static/ergopti_plus/_shared/hotstrings/data/catalogue/scope_overrides.ahk',
+	repoPaths.rel('hotstrings', 'data/catalogue/scope_overrides.ahk'),
 	'static/ergopti_plus/_shared/ai/data/local_model_policy.ahk',
 	'static/ergopti_plus/_shared/modules/future/owner.ahk'
 ]) {
