@@ -14,7 +14,7 @@
 		},
 		{
 			"language": "de",
-			"path": "{corpus}/frequency/opensubtitles_2018/de_50k.txt",
+			"path": "{corpus}/catalog/languages/german/frequency/opensubtitles_2018/de_50k.txt",
 			"format": "counted",
 			"title": "German word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/de/de_50k.txt",
@@ -25,7 +25,7 @@
 		},
 		{
 			"language": "es",
-			"path": "{corpus}/frequency/opensubtitles_2018/es_50k.txt",
+			"path": "{corpus}/catalog/languages/spanish/frequency/opensubtitles_2018/es_50k.txt",
 			"format": "counted",
 			"title": "Spanish word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt",
@@ -36,7 +36,7 @@
 		},
 		{
 			"language": "fr",
-			"path": "{corpus}/frequency/opensubtitles_2018/fr_50k.txt",
+			"path": "{corpus}/catalog/languages/french/frequency/opensubtitles_2018/fr_50k.txt",
 			"format": "counted",
 			"title": "French word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/fr/fr_50k.txt",
@@ -47,7 +47,7 @@
 		},
 		{
 			"language": "it",
-			"path": "{corpus}/frequency/opensubtitles_2018/it_50k.txt",
+			"path": "{corpus}/catalog/languages/italian/frequency/opensubtitles_2018/it_50k.txt",
 			"format": "counted",
 			"title": "Italian word frequencies from subtitles (50,000 words)",
 			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/it/it_50k.txt",

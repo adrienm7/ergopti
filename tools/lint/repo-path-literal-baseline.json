@@ -85,13 +85,13 @@
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
-		"packages/analysis/corpus/count_table_sources.json": {
+		"packages/analysis/corpus/catalog/common/count_table_sources.json": {
 			"slash": 1
 		},
-		"packages/analysis/corpus/register.json": {
+		"packages/analysis/corpus/catalog/common/register.json": {
 			"slash": 49
 		},
-		"packages/analysis/corpus/text_sources.json": {
+		"packages/analysis/corpus/catalog/common/text_sources.json": {
 			"slash": 1
 		},
 		"packages/hotstrings-web/LICENSE": {

@@ -127,6 +127,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `github.workflows`              | `.github/workflows`                                     | `{github}/workflows`                          |
 | `hotstrings_web`                | `packages/hotstrings-web`                               | `{packages}/hotstrings-web`                   |
 | `keyviz`                        | `packages/keyviz`                                       | `{packages}/keyviz`                           |
+| `corpus.common`                 | `packages/analysis/corpus/catalog/common`               | `{corpus}/catalog/common`                     |
+| `corpus.languages`              | `packages/analysis/corpus/catalog/languages`            | `{corpus}/catalog/languages`                  |
 | `ergopti.linux`                 | `static/ergopti/linux`                                  | `{ergopti}/linux`                             |
 
 <!-- END GENERATED: repo-paths table -->

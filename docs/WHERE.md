@@ -22,7 +22,6 @@ this file is current and that every path below exists.
 - Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
 - Change a layout variant or another layout: [`static/layouts`](../static/layouts)
 - Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
-- Change the text corpus: [`packages/analysis/corpus`](../packages/analysis/corpus)
 - Change the layout benchmarks: [`static/benchmarks`](../static/benchmarks)
 - Change a website page: [`src/site/routes`](../src/site/routes)
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
@@ -42,5 +41,12 @@ this file is current and that every path below exists.
 
 ## Modules
 
-No module has its `module.json` yet: the restructure moves the code into
-`apps/` and `packages/` one module per batch, and each one appears here.
+### corpus
+
+The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
+
+- The module: [`packages/analysis/corpus`](../packages/analysis/corpus)
+- Change the text corpus: [`packages/analysis/corpus/catalog`](../packages/analysis/corpus/catalog)
+- Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
+- Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
+- Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)

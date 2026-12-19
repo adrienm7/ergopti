@@ -497,7 +497,7 @@
 		{
 			"id": "corpus-count-tables",
 			"ordinal": 675,
-			"name": "every published count table under packages/analysis/corpus/frequency passes the strict reader and traces to its pinned archive and register entry, and the importer's Leipzig, Lexique and pruning rules give hand-computed counts",
+			"name": "every published count table under the frequency folders of packages/analysis/corpus/catalog/languages passes the strict reader and traces to its pinned archive and register entry, and the importer's Leipzig, Lexique and pruning rules give hand-computed counts",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-count-tables.cjs"],
 			"repro": "npm run test:corpus-count-tables"
@@ -505,7 +505,7 @@
 		{
 			"id": "corpus-text-sources",
 			"ordinal": 676,
-			"name": "every Project Gutenberg text under packages/analysis/corpus/original traces to its pinned ebook, register entry and shipped corpus, keeps no Project Gutenberg header or footer, and the importer strips an ebook as hand-computed",
+			"name": "every Project Gutenberg text under the original folders of packages/analysis/corpus/catalog/languages traces to its pinned ebook, register entry and shipped corpus, keeps no Project Gutenberg header or footer, and the importer strips an ebook as hand-computed",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-text-sources.cjs"],
 			"repro": "npm run test:corpus-text-sources"

@@ -50,6 +50,8 @@
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/hotstrings-web",
 		"keyviz": "{packages}/keyviz",
+		"corpus.common": "{corpus}/catalog/common",
+		"corpus.languages": "{corpus}/catalog/languages",
 		"ergopti.linux": "{ergopti}/linux",
 		"site.assets": "{site}/static"
 	},
@@ -113,7 +115,6 @@
 		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
 		{ "task": "Change a layout variant or another layout", "path": "{layouts}" },
 		{ "task": "Change the layout registry the apps download", "path": "{layouts.registry}" },
-		{ "task": "Change the text corpus", "path": "{corpus}" },
 		{ "task": "Change the layout benchmarks", "path": "{benchmarks}" },
 		{ "task": "Change a website page", "path": "{site.routes}" },
 		{ "task": "Change a website image, media or document", "path": "{site.assets}" },

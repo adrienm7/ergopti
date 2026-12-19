@@ -1210,8 +1210,8 @@ table, layout object and keyboard.
 
 ## Built-in corpora
 
-`packages/analysis/corpus/register.json` is the licence register of every text under
-`packages/analysis/corpus/original`. For each text it records what it is, its source, its
+`packages/analysis/corpus/catalog/common/register.json` is the licence register of every text under
+`packages/analysis/corpus/catalog/languages/<language>/original` and `packages/analysis/corpus/catalog/common/code`. For each text it records what it is, its source, its
 licence, the attribution it requires, a status and the evidence. The status is
 `ship`, `hold` (waits for the maintainer) or `refused`.
 
@@ -1264,7 +1264,7 @@ Shipped as of 2026-11-14:
   Quijote_ (Cervantes) and _Marianela_ (Pérez Galdós), in Italian _Le avventure
   di Pinocchio_ (Collodi) and _Ricordi d'infanzia e di scuola_ (De Amicis), all
   in the public domain. `tools/build/import-corpus-texts.cjs` rebuilds each from
-  the ebook pinned by SHA-256 in `packages/analysis/corpus/text_sources.json`, with one
+  the ebook pinned by SHA-256 in `packages/analysis/corpus/catalog/common/text_sources.json`, with one
   stripping rule (the work between the START and END markers, LF line ends,
   blank edges and a closing « End of Project Gutenberg » line removed,
   indentation kept), which reproduces the French and English books byte for
@@ -1315,7 +1315,7 @@ Shipped as of 2026-11-14:
   0.3 to 0.8 MB of JSON, and its generated `corpus_<id>.js` is loaded only
   when its corpus is chosen.
   `tools/build/import-count-tables.cjs` rebuilds them from the archives pinned
-  by SHA-256 in `packages/analysis/corpus/count_table_sources.json` (a tar.gz is read
+  by SHA-256 in `packages/analysis/corpus/catalog/common/count_table_sources.json` (a tar.gz is read
   in Node: Git for Windows' tar takes « C:\ » for a remote host), with the
   engine's own counting rules. It first repairs the UTF-8 a crawled page decoded as
   CP1252 (the French news sentences hold some 2,600 such apostrophes), so one
@@ -1352,7 +1352,7 @@ Shipped as of 2026-11-14:
   Dutch wait for a library layout and an Optimiser label (TODO.md, « More
   Leipzig languages »).
 
-`packages/analysis/corpus/frequency/` holds the downloaded frequency lists and count
+`packages/analysis/corpus/catalog/languages/<language>/frequency/` holds the downloaded frequency lists and count
 tables, which the register covers like the texts.
 
 Each word table is counted from the same shipped text as its n-grams (the

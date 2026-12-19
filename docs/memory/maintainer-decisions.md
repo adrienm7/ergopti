@@ -3834,7 +3834,7 @@ migration (byte identity confirmed on the PC on 2026-11-16).
   arrangement is a functionality, and SAS Institute v World Programming (CJEU
   C-406/10, 2012) holds functionality and data formats outside copyright.
 - **Corpora.** Only texts with a clearly compatible, recorded licence ship, each
-  in `packages/analysis/corpus/register.json` with source, licence and attribution shown in
+  in `packages/analysis/corpus/catalog/common/register.json` with source, licence and attribution shown in
   the UI. Deleted by decision: romans.txt, Python for Everybody, Projet GLM,
   Auxlang_X, the unverified KLAnext-style texts, the Johnix mail and « prog »
   files, `packages/analysis/corpus/frequences_lettres/`. Leipzig ships under CC BY 4.0.
