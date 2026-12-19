@@ -539,7 +539,7 @@
 			"ordinal": 683,
 			"name": "@ergopti/keyviz reads a .keylayout into every layer and dead key, its geometries pass their schema, and its view model, SVG and table say every key",
 			"cmd": "node",
-			"args": ["--test", "packages/keyviz/tests/*.test.js"],
+			"args": ["--test", "packages/layout/keyviz/tests/*/*/*.test.js"],
 			"repro": "npm run test:keyviz"
 		},
 		{

@@ -204,6 +204,11 @@ storage_x = "wpm_widget.pos_x"
 storage_y = "wpm_widget.pos_y"
 storage_pair = "wpm_widget.pos"
 
+# The size the user gave the pill, as a factor of the [compact] size, kept
+# beside the place under the same Storage port. Absent means the default size
+# ([edit] and the Dock rule in wpm_widget_model.default_placement).
+storage_scale = "wpm_widget.scale"
+
 
 # ==================================
 # ==================================
@@ -238,9 +243,58 @@ alpha_active = 220
 alpha_idle = 140
 
 
+# =============================================
+# =============================================
+# ======= 8/ Placing and sizing by hand =======
+# =============================================
+# =============================================
+
+# The Metrics menu's « edit position and size » row keeps the widget on screen,
+# draggable and resizable, over a simulated speed, until its done button or the
+# same row ends the edit (maintainer, 2026-12-19).
+[edit]
+
+# The smallest and largest size the user may give the pill, as a factor of the
+# [compact] size. The smallest also tells a bottom Dock from the few pixels an
+# auto-hidden Dock leaves: a bottom band thinner than the smallest pill is no
+# Dock to align with.
+min_scale = 0.5
+max_scale = 3.0
+
+# Windows sizes the widget with − and + steps in its bar rather than a corner
+# grip (its native controls are rebuilt at each size): one step changes the
+# factor by this much.
+scale_step = 0.1
+
+# The bar above the widget holding the done button, in logical pixels. It is at
+# least bar_min_width wide so its label fits above the smallest pill.
+bar_height = 22
+bar_min_width = 72
+bar_font_size = 11
+bar_background_alpha = 0.85
+
+# The done button's corner radius inside the bar. The edit chrome brings no
+# colour of its own (wpm_widget_model.edit_style): the bar takes
+# [graph].background, the button [colors].bg_manual, its label and the outline
+# [colors].text_active.
+button_radius = 5
+
+# The outline that marks the widget as being edited, and the square grip in its
+# bottom-right corner that resizes it.
+outline_width = 2
+grip_size = 14
+
+# The simulated speed shown while editing: it swells and ripples around the
+# centre by at most the swing, over a slow cycle of simulation_period_s seconds,
+# a pace close to an ordinary typist's.
+simulation_center_wpm = 60
+simulation_swing_wpm = 25
+simulation_period_s = 9
+
+
 # ===============================
 # ===============================
-# ======= 8/ Typing burst =======
+# ======= 9/ Typing burst =======
 # ===============================
 # ===============================
 

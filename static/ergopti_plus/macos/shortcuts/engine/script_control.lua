@@ -37,6 +37,7 @@ local EventProvenance = require("diagnostics.adapters.event_provenance")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TimerScheduler = require("core.events.timer_scheduler")
 local Timings       = require("core.timing.engine.timings")
+local ModifierFlagMasks = require("shortcuts.adapters.modifier_flag_masks")
 local Logger        = require("core.logger.engine.logger")
 local Keycodes      = require("platform.input.keycodes")
 local i18n          = require("core.i18n.engine.i18n")
@@ -244,13 +245,9 @@ local function is_right_option_only(e)
 	if flags.cmd or flags.ctrl or flags.shift or not flags.alt then return false end
 
 	local ok_raw, raw = pcall(function() return e:rawFlags() end)
-	local masks = (ok_raw and type(raw) == "number") and hs.eventtap.event.rawFlagMasks or nil
-	if not masks then return false end
-
-	local right_option = masks.deviceRightAlternate or 0
-	local left_option  = masks.deviceLeftAlternate  or 0
-	if right_option == 0 then return false end
-	return (raw & right_option) ~= 0 and (raw & left_option) == 0
+	local masks = (ok_raw and type(raw) == "number") and ModifierFlagMasks.option() or nil
+	if not masks or masks.right_option == 0 then return false end
+	return (raw & masks.right_option) ~= 0 and (raw & masks.left_option) == 0
 end
 
 --- Follows the right Option key on a modifier change: its press opens a chord
@@ -258,12 +255,12 @@ end
 --- @param e userdata The flagsChanged event.
 local function track_right_option(e)
 	local ok_raw, raw = pcall(function() return e:rawFlags() end)
-	local masks = hs.eventtap.event.rawFlagMasks
-	if not ok_raw or type(raw) ~= "number" or type(masks) ~= "table" then
+	local masks = ModifierFlagMasks.option()
+	if not ok_raw or type(raw) ~= "number" or masks == nil then
 		_right_option_sequence = false
 		return
 	end
-	local held = (raw & (masks.deviceRightAlternate or 0)) ~= 0
+	local held = (raw & masks.right_option) ~= 0
 	if not held then
 		_right_option_sequence = false
 	elseif not _right_option_down then

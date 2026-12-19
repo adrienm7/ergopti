@@ -3224,7 +3224,42 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 						'geometry.pill_x\n\tlocal pad_y',
 						'geometry.pill_x\n\tlocal text_x, text_box_w = geometry.text_x, geometry.text_w\n\tlocal pad_y'
 					);
-			return { ...control, before: drawn(control.before), after: drawn(control.after) };
+			// The pill is centred on the measured menu width once it is known (2026-12-19).
+			const measured = (text) =>
+				drawn(text)
+					.replaceAll(
+						'\t-- The widest root row, and whether the menu keeps its submenu-arrow column\n\tlocal widest, has_submenu = 0, false\n',
+						'\t-- The widest root row, and whether the menu keeps its submenu-arrow column\n' +
+							'\t-- and what the menu draws, which is the content a measured width belongs to.\n' +
+							'\tlocal widest, has_submenu, drawn_rows = 0, false, {}\n'
+					)
+					.replaceAll(
+						'\t\tlocal width = title_width(drawn ~= nil and drawn or item.title)\n',
+						'\t\tlocal title = drawn ~= nil and drawn or item.title\n\t\tlocal width = title_width(title)\n'
+					)
+					.replaceAll(
+						'\t\tlocal icon = image_width(item.image)\n',
+						'\t\tlocal icon = image_width(item.image)\n' +
+							'\t\tdrawn_rows[#drawn_rows + 1] = { title = title_text(title) or "", icon = icon,\n' +
+							'\t\t\tchecked = item.checked == true or item.state == "on" or item.state == "mixed" }\n'
+					)
+					.replaceAll(
+						'\tlocal geometry = M.layout(widest, has_submenu, text_w)\n',
+						'\tlocal signature = nil\n' +
+							'\tif BadgeMeasure.is_started() then\n' +
+							'\t\tlocal why\n' +
+							'\t\tsignature, why = BadgeMeasure.signature({ font = row_font, submenu = has_submenu,\n' +
+							'\t\t\tcaption = display_text, rows = drawn_rows })\n' +
+							'\t\tif signature == nil then\n' +
+							'\t\t\tLogger.error(LOG, "The menu content cannot be identified (%s); the pill keeps its estimated place.", tostring(why))\n' +
+							'\t\tend\n' +
+							'\tend\n' +
+							'\tlocal placement = BadgeMeasure.placement(signature)\n' +
+							'\tlocal geometry = M.layout(widest, has_submenu, text_w, placement and placement.menu_w or nil)\n' +
+							'\tlocal build = { signature = signature, canvas_w = geometry.canvas_w, pill_x = geometry.pill_x,\n' +
+							'\t\tpill_w = geometry.pill_w, left = MENU_COLUMNS.left, placed_from = geometry.placed_from }\n'
+					);
+			return { ...control, before: measured(control.before), after: measured(control.after) };
 		}
 		if (control.path !== 'macos/menu/ui/builder/builder.lua') return control;
 		const forward = (text) =>

@@ -148,6 +148,11 @@ local function _manifest_metrics_rows(ctx, k)
 			local widget = wpm_widget()
 			return widget ~= nil and widget.uses_graph()
 		end,
+		-- Placing the widget by hand: the running widget's own runtime state.
+		wpm_widget_editing     = function()
+			local widget = wpm_widget()
+			return widget ~= nil and type(widget.is_editing) == "function" and widget.is_editing() == true
+		end,
 		-- The tray readout: the Linux counterpart of the macOS menu bar one.
 		metrics_menubar_wpm    = function()
 			local ok, readout = pcall(require, "metrics.ui.wpm.tray_readout")
@@ -310,6 +315,18 @@ local function _manifest_metrics_rows(ctx, k)
 				return
 			end
 			widget.reset_position()
+		end,
+		-- The same row starts and ends placing the widget by hand; the done
+		-- button drawn on the widget ends it too.
+		[require("settings.engine.keys").COMMAND.EDIT_WPM_WIDGET] = function()
+			local widget = wpm_widget()
+			if not widget then
+				Logger.error(LOG, "No WPM widget module — it cannot be placed by hand.")
+				return false
+			end
+			local changed = widget.set_editing(not widget.is_editing())
+			if changed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+			return changed
 		end,
 		[require("settings.engine.keys").COMMAND.WPM_MENUBAR] = function()
 			local ok, readout = pcall(require, "metrics.ui.wpm.tray_readout")

@@ -25,6 +25,7 @@ local CANON = {
 	{ id = "wpm_widget",         keys = { MetricsState.ENABLED } },
 	{ id = "widget_colors",      keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
 	{ id = "include_realtime",   keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
+	{ id = "edit_wpm_widget",    keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
 	{ id = "reset_wpm_position", keys = { MetricsState.ENABLED, "wpm_widget_visible" } },
 	{ id = "filter_private",     keys = { MetricsState.ENABLED } },
 	{ id = "filter_secure",      keys = { MetricsState.ENABLED } },

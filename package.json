@@ -9,7 +9,7 @@
 		"!packages/hotstrings-web/**"
 	],
 	"scripts": {
-		"test:keyviz": "node --test \"packages/keyviz/tests/*.test.js\"",
+		"test:keyviz": "node --test \"packages/layout/keyviz/tests/*/*/*.test.js\"",
 		"test:keyviz-boundary": "node ./tools/test/test-keyviz-boundary.cjs",
 		"test:keyviz-keylayout-parity": "node ./tools/test/test-keyviz-keylayout-parity.cjs",
 		"test:site-keyboard-no-typed-characters": "node ./tools/test/test-site-keyboard-no-typed-characters.cjs",

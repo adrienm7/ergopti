@@ -230,5 +230,5 @@ families:ui onboarding/ui/gesture_registration.ahk 4
 families:ui onboarding/ui/webview.ahk 9
 families:ui updater/ui/update_check.ahk 1
 families:ui metrics/ui/wpm/display.ahk 6
-families:ui metrics/ui/wpm/widget.ahk 2
+families:ui metrics/ui/wpm/widget.ahk 1
 families:entry Ergoptia.ahk 9

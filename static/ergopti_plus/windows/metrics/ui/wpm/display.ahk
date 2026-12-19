@@ -73,6 +73,20 @@ class WPMWidgetConst {
     ; [transparency]
     static ALPHA_ACTIVE       := 0
     static ALPHA_IDLE         := 0
+    ; [edit] — placing and sizing the widget by hand (edit.ahk); hex strings
+    ; without the leading '#'.
+    static EDIT_MIN_SCALE     := 0.0
+    static EDIT_MAX_SCALE     := 0.0
+    static EDIT_SCALE_STEP    := 0.0
+    static EDIT_BAR_H         := 0
+    static EDIT_BAR_MIN_W     := 0
+    static EDIT_BAR_FONT      := 0
+    static EDIT_BAR_BG        := ""
+    static EDIT_BUTTON_BG     := ""
+    static EDIT_TEXT          := ""
+    static SIM_CENTER_WPM     := 0
+    static SIM_SWING_WPM      := 0
+    static SIM_PERIOD_S       := 0
     ; [menubar] — the notification-area readout (tray_readout.ahk); hex
     ; strings without the leading '#'.
     static MENUBAR_ALPHA      := 0.0
@@ -112,6 +126,8 @@ class WPMWidgetConst {
     ; storage_pair): one [x, y] value, so the registry publishes the pair in a
     ; single atomic write (WCF-001).
     static STORE_PAIR         := ""
+    ; Storage key of the size the user gave the widget ([position] storage_scale).
+    static STORE_SCALE        := ""
     ; Config key names written to config.toml under [metrics].
     static CFG_VISIBLE        := ConfigLeaf.WPM_WIDGET_VISIBLE
     static CFG_COLORS         := ConfigLeaf.WPM_WIDGET_COLORS
@@ -170,6 +186,13 @@ class WPMWidget {
     static _visibility_revision := 0
     static pos_x          := -1         ; -1 = auto-position on first show
     static pos_y          := -1
+    ; Size: the factor the surfaces were built at, and the one the user chose
+    ; (0 = the default, which follows a bottom taskbar).
+    static scale          := 1.0
+    static user_scale     := 0
+    ; Placing the widget by hand (edit.ahk): runtime state, never stored.
+    static editing        := false
+    static _edit_gui      := false
 
     ; Ring buffer of recent keystrokes.
     static _ring          := []
@@ -492,24 +515,27 @@ WPMWidget_ResolveGraphColor(has_hs, has_ai, has_ac, use_colors) {
 ; ==================================================
 
 ; Returns the default top-left position for the compact widget.
-; Bottom-right corner lands at (wr - EDGE_MARGIN, wb - EDGE_MARGIN) so the widget
-; sits just above the taskbar with the same margin on both sides.
+; The default place (WPMWidget_DefaultPlacement, edit.ahk): bottom-right, and
+; over a bottom taskbar exactly as tall as it, its top on the taskbar's top and
+; its bottom on the screen's bottom; beside a side or hidden taskbar, the canon
+; size EDGE_MARGIN inside the work area's corner. A size the user chose keeps
+; the default's bottom-right corner.
 ; pos_x/pos_y always store the compact top-left; WPMWidget_ShowPos() derives the
 ; actual top-left for the current mode from that anchor via the shared bottom-right corner.
 WPMWidget_DefaultPos(&out_x, &out_y) {
-    MonitorGetWorkArea(, &wl, &wt, &wr, &wb)
-    out_x := wr - WPMWidgetConst.W  - WPMWidgetConst.EDGE_MARGIN
-    out_y := wb - WPMWidgetConst.H  - WPMWidgetConst.EDGE_MARGIN
+    Placement := _WPMWidget_PrimaryDefaultPlacement()
+    out_x := Round(Placement.x + WPMWidgetConst.W * (Placement.scale - WPMWidget.scale))
+    out_y := Round(Placement.y + WPMWidgetConst.H * (Placement.scale - WPMWidget.scale))
 }
 
 ; Derives the top-left corner for the current display mode from the saved compact
 ; top-left (pos_x/pos_y). The bottom-right corner is kept constant across modes.
 WPMWidget_ShowPos(&out_x, &out_y) {
     if WPMWidget.show_graph {
-        ; bottom-right of compact = pos_x + W, pos_y + H
+        ; bottom-right of compact = pos_x + W, pos_y + H (at the widget's size)
         ; top-left of graph       = bottom-right - GRAPH_W, bottom-right - GRAPH_H
-        out_x := WPMWidget.pos_x + WPMWidgetConst.W - WPMWidgetConst.GRAPH_W
-        out_y := WPMWidget.pos_y + WPMWidgetConst.H - WPMWidgetConst.GRAPH_H
+        out_x := WPMWidget.pos_x + WPMWidget_Px(WPMWidgetConst.W) - WPMWidget_Px(WPMWidgetConst.GRAPH_W)
+        out_y := WPMWidget.pos_y + WPMWidget_Px(WPMWidgetConst.H) - WPMWidget_Px(WPMWidgetConst.GRAPH_H)
     } else {
         out_x := WPMWidget.pos_x
         out_y := WPMWidget.pos_y
@@ -544,8 +570,8 @@ _WPMWidget_ApplySurfaceGeometry(gui_ref) {
         WPMWidget.pos_x := def_x
         WPMWidget.pos_y := def_y
     }
-    w := WPMWidget.show_graph ? WPMWidgetConst.GRAPH_W : WPMWidgetConst.W
-    h := WPMWidget.show_graph ? WPMWidgetConst.GRAPH_H : WPMWidgetConst.H
+    w := WPMWidget_Px(WPMWidget.show_graph ? WPMWidgetConst.GRAPH_W : WPMWidgetConst.W)
+    h := WPMWidget_Px(WPMWidget.show_graph ? WPMWidgetConst.GRAPH_H : WPMWidgetConst.H)
     WPMWidget_ShowPos(&show_x, &show_y)
     ; Hide alone sizes without revealing; adding NoActivate selects a visible show mode.
     gui_ref.Show("Hide x" . show_x . " y" . show_y . " w" . w . " h" . h)
@@ -573,8 +599,10 @@ _WPMWidget_WarmDrawTransparent(MemDC, W, H) {
 WPMWidget_PrewarmGraph() {
     if (!WPMWidget.visible or !WPMWidget.show_graph or A_IsSuspended)
         return
-    if !WPMWidget._graph_gui
+    if !WPMWidget._graph_gui {
+        WPMWidget.scale := WPMWidget_EffectiveScale()
         WPMWidget_BuildGraph()
+    }
     g := WPMWidget._graph_gui
     if !g
         return
@@ -651,6 +679,16 @@ WPMWidget_Show(ExpectedRevision := unset) {
     } finally Critical(PreviousCritical)
     LoggerStart("WPMWidget", "Showing widget (graph={1}, pos_x={2}, pos_y={3})…",
         WPMWidget.show_graph, WPMWidget.pos_x, WPMWidget.pos_y)
+    ; The surfaces are built at the size they show at: the user's, or the one a
+    ; bottom taskbar gives. A surface built at another size is rebuilt.
+    Scale := WPMWidget_EffectiveScale()
+    if Scale != WPMWidget.scale {
+        WPMWidget.scale := Scale
+        if WPMWidget._gui
+            _WPMWidget_DiscardSurface(WPMWidget._gui, false)
+        if WPMWidget._graph_gui
+            _WPMWidget_DiscardSurface(WPMWidget._graph_gui, true)
+    }
     if WPMWidget.show_graph {
         if !WPMWidget._graph_gui
             WPMWidget_BuildGraph()
@@ -738,6 +776,8 @@ _WPMWidget_TakeDown(ClearChoice, Done) {
         try Compact.Hide()
     if Graph && WPMWidget._visibility_revision == Revision
         try Graph.Hide()
+    ; An edit belongs to the shown widget and ends with it.
+    try _WPMWidget_EndEdit()
     try LoggerDone("WPMWidget", Done)
     return Revision
 }
@@ -820,6 +860,10 @@ WPMWidget_Tick() {
 
     result := WPMWidget_Calc()
     wpm    := result["wpm"]
+    ; While the user places the widget it shows a simulated speed, so it looks
+    ; as it will while typing.
+    if WPMWidget.editing
+        wpm := WPMWidget_SimulatedWpm(A_TickCount / 1000)
     ; Sample native time with the source/input watermarks after calculation.
     ; Keep this snapshot RAM-only and preserve an enclosing Critical caller.
     StampCritical := Critical("On")
@@ -855,7 +899,7 @@ WPMWidget_Tick() {
     ; The shared rule: during a typing burst, the first text key included, or
     ; while a preview is up. A_TimeIdleMouse is built into AHK and requires no
     ; hook install.
-    should_show := WPMWidget_ShouldShow(_WPMWidget_TooltipUp(), now, last_input, last_break,
+    should_show := WPMWidget.editing || WPMWidget_ShouldShow(_WPMWidget_TooltipUp(), now, last_input, last_break,
         WPMWidget_PointerEndsBurst(A_TimeIdleMouse, A_TimeIdleKeyboard))
     gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
     if !should_show {
@@ -919,6 +963,14 @@ WPMWidget_Tick() {
             _WPMWidget_RebuildSurface()
         }
     }
+    ; The edit bar follows the surface, a drag included.
+    if WPMWidget.editing {
+        gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
+        if gui_ref
+            try _WPMWidget_ShowEditBar(gui_ref)
+            catch as _e
+                try LoggerError("WPMWidget", "The edit bar could not be shown: {1}.", _e.Message)
+    }
     WPMWidget._last_wpm := wpm
 }
 
@@ -954,6 +1006,9 @@ WPMWidget_MouseWatch() {
     ; SetTimer callbacks keep firing under native Suspend() (only Hotkeys/Hotstrings
     ; are disarmed), so this fast watch needs its own guard — mirrors WPMWidget_Tick.
     if A_IsSuspended
+        return
+    ; The widget being placed stays up whatever the pointer does.
+    if WPMWidget.editing
         return
 
     MouseGetPos(&mx, &my)

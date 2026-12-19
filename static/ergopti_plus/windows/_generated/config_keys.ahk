@@ -433,6 +433,7 @@ class MenuCommand {
 	static EDIT_CHATGPT_URL := "edit_chatgpt_url"
 	static EDIT_NAV_LAYER := "edit_nav_layer"
 	static EDIT_SHORTCUTS := "edit_shortcuts"
+	static EDIT_WPM_WIDGET := "edit_wpm_widget"
 	static ENCRYPTION := "encryption"
 	static ERGOPTI_STUDIO := "ergopti_studio"
 	static EXPORT_LOGS := "export_logs"

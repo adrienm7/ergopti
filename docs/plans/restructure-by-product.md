@@ -601,7 +601,9 @@ PyPI, license). Its long content moves to the module READMEs and `docs/`.
 After the dev prerelease, one module per green batch, each first proven
 movable by the rename drill:
 
-1. `keyviz` (being built now)
+1. `keyviz`: done on 2026-12-19 (63fd8216fa), in `packages/layout/keyviz`; its
+   geometries are code and stay in `src/common/geometries/`, since the
+   structure gate allows no other module-root folder
 2. `metrics` (priority: an external consumer needs it)
 3. `corpus`
 4. `layout/format`, `layout/layouts` and `layout/generator` (`layouts` done
