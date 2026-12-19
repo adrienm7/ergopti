@@ -697,7 +697,7 @@ pins the goldens of `_shared/tests/corpus/layouts/source/shortcut_keys.toml`):
   shortcuts by key code does not see it. The export's `limitations` say so.
 - Windows KLC and DLL: Windows matches shortcuts on the virtual key, and kbd.h
   keys every character table by virtual key, so the key exchanges virtual keys
-  with the key it names (`tools/lib/kbd-dll/shortcut-keys.cjs`, one rule for the
+  with the key it names (`packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs`, one rule for the
   KLC generator and the DLL tables). Two keys naming each other exchange exactly;
   otherwise the named key takes the virtual key the claimer freed and its own
   shortcuts move, reported as `shortcut_key_displaces_virtual_key` with the

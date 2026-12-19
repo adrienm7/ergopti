@@ -90,7 +90,7 @@ var LayoutSourceCompiler = (function () {
 	// it through the XKB and KLC converters, which have neither and place no key at
 	// an unnamed macOS key code. shortcutLevel: the target reads a key's shortcut_key
 	// from the Command keyMap (macOS, the XKB Control/Alt/Super level); the KLC
-	// carries it as a virtual key instead (tools/lib/kbd-dll/shortcut-keys.cjs).
+	// carries it as a virtual key instead (packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs).
 	const TARGETS = {
 		macos: {
 			tokens: TOKENS,

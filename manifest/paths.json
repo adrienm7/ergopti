@@ -52,6 +52,8 @@
 		"hotstrings_web": "{packages}/hotstrings-web",
 		"keyviz": "{packages}/layout/keyviz",
 		"format": "{packages}/layout/format",
+		"generator": "{packages}/layout/generator",
+		"generator.kbd_dll": "{generator}/src/common/kbd-dll",
 		"ergopti.linux": "{ergopti}/linux",
 		"site.assets": "{site}/static"
 	},
@@ -178,6 +180,7 @@
 		"layouts.registry": ["static/layouts/registry", "src/shared/layouts/registry"],
 		"corpus": ["static/corpus"],
 		"keyviz": ["packages/keyviz"],
-		"layouts": ["static/layouts"]
+		"layouts": ["static/layouts"],
+		"generator.kbd_dll": ["tools/lib/kbd-dll"]
 	}
 }

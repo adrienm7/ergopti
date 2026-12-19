@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { kbdDll } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -631,7 +632,7 @@ const golden = read(path.join(corpus, 'source.keylayout'));
 	);
 	assert.match(text, /\nLIGATURE\n\nB\t6\t006b\t0061\n/, 'Kana ligature in its own column');
 	// The KLC reads back into the Windows tables with both bits on their keys.
-	const { fromKlc } = require('../lib/kbd-dll/klc.cjs');
+	const { fromKlc } = kbdDll('klc.cjs');
 	const model = fromKlc(Buffer.from(bytes));
 	assert.deepEqual(model.columns, [0, 1, 2, 3, 6, 7, 8, 9, 16, 17]);
 	assert.deepEqual(clone(model.scancodes), [

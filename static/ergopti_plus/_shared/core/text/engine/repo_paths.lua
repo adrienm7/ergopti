@@ -62,6 +62,8 @@ return {
 		["hotstrings_web"] = "packages/hotstrings-web",
 		["keyviz"] = "packages/layout/keyviz",
 		["format"] = "packages/layout/format",
+		["generator"] = "packages/layout/generator",
+		["generator.kbd_dll"] = "packages/layout/generator/src/common/kbd-dll",
 		["ergopti.linux"] = "static/ergopti/linux",
 	},
 	products = {

@@ -2,18 +2,18 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: tools/codegen/lib/windows-keyboard-layout.cjs
-// Helper: tools/lib/kbd-dll/shortcut-keys.cjs
+// Source: packages/layout/generator/src/common/windows-keyboard-layout.cjs
+// Helper: packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs
 // Run: npm run codegen:layout-editor-klc:js
 // ==========================================
 
 // The MSKLC generator of the repository tool, loaded by the layout editor page.
 var LayoutKlcGenerator = (function () {
 	var helpers = {};
-	helpers["../../lib/kbd-dll/shortcut-keys.cjs"] = (function () {
+	helpers["./kbd-dll/shortcut-keys.cjs"] = (function () {
 		var module = { exports: {} };
 		(function (module, exports) {
-// tools/lib/kbd-dll/shortcut-keys.cjs
+// packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs
 
 /**
  * ==============================================================================
@@ -22,7 +22,7 @@ var LayoutKlcGenerator = (function () {
  * Carries a layout source's `keys.<physical>.shortcut_key` into a Windows
  * keyboard layout: Windows matches Ctrl, Alt and Win shortcuts on the virtual
  * key a physical key sends, so the key takes the virtual key of the key it
- * names. The KLC generator (tools/codegen/lib/windows-keyboard-layout.cjs) and
+ * names. The KLC generator (packages/layout/generator/src/common/windows-keyboard-layout.cjs) and
  * the DLL tables (source.cjs) both apply this one rule.
  *
  * FEATURES & RATIONALE:
@@ -105,7 +105,7 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
 	}
 	var module = { exports: {} };
 	(function (module, exports) {
-// tools/codegen/lib/windows-keyboard-layout.cjs
+// packages/layout/generator/src/common/windows-keyboard-layout.cjs
 
 /**
  * ==============================================================================
@@ -145,7 +145,7 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
 
 'use strict';
 
-const ShortcutKeys = require('../../lib/kbd-dll/shortcut-keys.cjs');
+const ShortcutKeys = require('./kbd-dll/shortcut-keys.cjs');
 
 // The Windows columns of the generated character table, in table order, and
 // the macOS modifiers whose keyMap gives each one. The two Ctrl columns stay

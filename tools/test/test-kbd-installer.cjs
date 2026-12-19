@@ -20,18 +20,19 @@
 
 'use strict';
 
+const { kbdDll } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { fromKlc } = require('../lib/kbd-dll/klc.cjs');
-const { buildDlls } = require('../lib/kbd-dll/build.cjs');
-const { readDll } = require('../lib/kbd-dll/reader.cjs');
-const { compareLayout } = require('../lib/kbd-dll/compare.cjs');
-const Installer = require('../lib/kbd-dll/installer.cjs');
-const LayoutIni = require('../lib/kbd-dll/layout-ini.cjs');
+const { fromKlc } = kbdDll('klc.cjs');
+const { buildDlls } = kbdDll('build.cjs');
+const { readDll } = kbdDll('reader.cjs');
+const { compareLayout } = kbdDll('compare.cjs');
+const Installer = kbdDll('installer.cjs');
+const LayoutIni = kbdDll('layout-ini.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');

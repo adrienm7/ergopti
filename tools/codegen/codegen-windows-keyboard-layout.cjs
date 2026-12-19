@@ -14,7 +14,7 @@
  * FEATURES & RATIONALE:
  * 1. One reader: the .keylayout is read by the shared Lua parser
  *    (tools/codegen/lib/keylayout_canonical.lua) and converted by
- *    tools/codegen/lib/windows-keyboard-layout.cjs.
+ *    packages/layout/generator/src/common/windows-keyboard-layout.cjs.
  * 2. Deterministic: the same layout gives the same bytes; the generator
  *    registry's drift gate regenerates and compares.
  * 3. Fail fast: a missing Lua runtime, a refused layout or a layout a keyboard
@@ -24,12 +24,13 @@
 
 'use strict';
 
+const { generator } = require('../lib/generator.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { parse: parseToml } = require('smol-toml');
 const { REPO_ROOT, shared, SHARED_DIR } = require('../lib/paths.cjs');
-const { generate, encodeKlc } = require('./lib/windows-keyboard-layout.cjs');
+const { generate, encodeKlc } = generator('windows-keyboard-layout.cjs');
 
 const SPEC_PATH = shared('layouts', 'data', 'windows_system_layout.json');
 const KEYCODES_PATH = shared('layouts', 'data', 'mac_keycodes.json');

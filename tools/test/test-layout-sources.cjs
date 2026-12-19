@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { kbdDll, kbdSource } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -163,12 +164,12 @@ assert.ok(
 // ======= Windows tables: KLC, source and DLL =====
 // =================================================
 
-const { fromKlc } = require('../lib/kbd-dll/klc.cjs');
-const KbdSource = require('../lib/kbd-dll/source.cjs');
-const { buildDlls, toolchainAvailable } = require('../lib/kbd-dll/build.cjs');
-const PeWriter = require('../lib/kbd-dll/pe-writer.cjs');
-const { readDll } = require('../lib/kbd-dll/reader.cjs');
-const { compareLayout } = require('../lib/kbd-dll/compare.cjs');
+const { fromKlc } = kbdDll('klc.cjs');
+const KbdSource = kbdSource;
+const { buildDlls, toolchainAvailable } = kbdDll('build.cjs');
+const PeWriter = kbdDll('pe-writer.cjs');
+const { readDll } = kbdDll('reader.cjs');
+const { compareLayout } = kbdDll('compare.cjs');
 
 /** A model in a canonical form: sorted object keys, keys by virtual key. */
 function canonical(model) {

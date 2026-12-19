@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/compare.cjs
+// packages/layout/generator/src/common/kbd-dll/compare.cjs
 
 /**
  * ==============================================================================

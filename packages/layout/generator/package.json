@@ -1,0 +1,12 @@
+{
+	"name": "@ergopti/generator",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Turns a keyboard layout into the files each system installs: the Windows KLC and keyboard layout DLLs, and the generators of the other formats as they join.",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "src/common/index.js",
+	"scripts": {
+		"test": "node --test --test-reporter=spec \"tests/**/*.test.cjs\""
+	}
+}

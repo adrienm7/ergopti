@@ -2,7 +2,7 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Sources: tools/lib/kbd-dll/{constants.cjs,model.cjs,emit-c.cjs,shortcut-keys.cjs,source.cjs,pe-writer.cjs,layout-ini.cjs}
+// Sources: packages/layout/generator/src/common/kbd-dll/{constants.cjs,model.cjs,emit-c.cjs,shortcut-keys.cjs,source.cjs,pe-writer.cjs,layout-ini.cjs}
 // Run: npm run codegen:layout-editor-kbd-dll:js
 // ==========================================
 
@@ -11,8 +11,6 @@ var LayoutKbdDll = (function () {
 	var loaded = {};
 	var factories = {};
 	function load(name) {
-		if (["node:fs","../paths.cjs"].indexOf(name) >= 0)
-			throw new Error(name + ' reads the repository; pass physicalKeys in the page');
 		if (!factories[name]) throw new Error('kbd dll module not bundled: ' + name);
 		if (!loaded[name]) {
 			var module = { exports: {} };
@@ -22,7 +20,7 @@ var LayoutKbdDll = (function () {
 		return loaded[name].exports;
 	}
 	factories['./constants.cjs'] = function (module, exports, require) {
-// tools/lib/kbd-dll/constants.cjs
+// packages/layout/generator/src/common/kbd-dll/constants.cjs
 
 /**
  * ==============================================================================
@@ -481,7 +479,7 @@ module.exports = {
 };
 	};
 	factories['./model.cjs'] = function (module, exports, require) {
-// tools/lib/kbd-dll/model.cjs
+// packages/layout/generator/src/common/kbd-dll/model.cjs
 
 /**
  * ==============================================================================
@@ -751,7 +749,7 @@ module.exports = {
 };
 	};
 	factories['./emit-c.cjs'] = function (module, exports, require) {
-// tools/lib/kbd-dll/emit-c.cjs
+// packages/layout/generator/src/common/kbd-dll/emit-c.cjs
 
 /**
  * ==============================================================================
@@ -1139,7 +1137,7 @@ function emitDef(input) {
 module.exports = { ARCHES, emitC, emitRc, emitDef, mainRows, modNumbers };
 	};
 	factories['./shortcut-keys.cjs'] = function (module, exports, require) {
-// tools/lib/kbd-dll/shortcut-keys.cjs
+// packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs
 
 /**
  * ==============================================================================
@@ -1148,7 +1146,7 @@ module.exports = { ARCHES, emitC, emitRc, emitDef, mainRows, modNumbers };
  * Carries a layout source's `keys.<physical>.shortcut_key` into a Windows
  * keyboard layout: Windows matches Ctrl, Alt and Win shortcuts on the virtual
  * key a physical key sends, so the key takes the virtual key of the key it
- * names. The KLC generator (tools/codegen/lib/windows-keyboard-layout.cjs) and
+ * names. The KLC generator (packages/layout/generator/src/common/windows-keyboard-layout.cjs) and
  * the DLL tables (source.cjs) both apply this one rule.
  *
  * FEATURES & RATIONALE:
@@ -1224,7 +1222,7 @@ function shortcutPairs(source) {
 module.exports = { exchangeVirtualKeys, shortcutPairs };
 	};
 	factories['./source.cjs'] = function (module, exports, require) {
-// tools/lib/kbd-dll/source.cjs
+// packages/layout/generator/src/common/kbd-dll/source.cjs
 
 /**
  * ==============================================================================
@@ -1281,21 +1279,11 @@ const fail = (code, path) => {
 	throw new SourceMappingError(code, path);
 };
 
-/**
- * The physical-key registry (_shared/layouts/data/keycodes/physical_keys.json) read from
- * the repository; a page passes the table it already holds instead.
- */
-function repositoryPhysicalKeys() {
-	const fs = require('node:fs');
-	const { shared } = require('../paths.cjs');
-	return JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')
-	);
-}
-
 /** Physical key name <-> extended scan code (0x1nn for an E0 key), from the registry. */
 function scanTable(physicalKeys) {
-	const keys = (physicalKeys || repositoryPhysicalKeys()).keys;
+	if (!physicalKeys || typeof physicalKeys.keys !== 'object')
+		throw new Error('pass the physical-key registry as physicalKeys');
+	const { keys } = physicalKeys;
 	const bySc = new Map();
 	const byCode = new Map();
 	for (const [code, key] of Object.entries(keys)) {
@@ -1380,8 +1368,8 @@ const deadId = (unit) => `dead_${unit.toString(16).padStart(4, '0')}`;
 /**
  * A Windows layout as an Ergopti layout source.
  * @param {object} model - A checked kbd tables model.
- * @param {{id: string, name?: string, physicalKeys?: object}} options - physicalKeys: the
- *   physical-key registry, read from the repository when absent.
+ * @param {{id: string, name?: string, physicalKeys: object}} options - physicalKeys: the
+ *   physical-key registry (_shared/layouts/data/keycodes/physical_keys.json).
  * @returns {object} The source document (validate it with LayoutSource).
  */
 function toSource(model, options) {
@@ -1507,11 +1495,11 @@ function selectorMask(selector, altgr) {
  * `omitted`; a Caps Lock layer is read back as the CAPLOK attribute when it
  * types each key's Shift column, else the source is refused.
  * @param {object} source - A validated structured source with exports.windows.
- * @param {{physicalKeys?: object}} [options] - physicalKeys: the physical-key registry, read
- *   from the repository when absent (a page passes its own).
+ * @param {{physicalKeys: object}} options - physicalKeys: the physical-key registry
+ *   (_shared/layouts/data/keycodes/physical_keys.json).
  * @returns {{model: object, omitted: {path: string, reason: string}[]}}
  */
-function fromSource(source, options = {}) {
+function fromSource(source, options) {
 	const windows = source.exports && source.exports.windows;
 	if (!windows) fail('source_windows_metadata', 'exports.windows');
 	const altgr =
@@ -1815,7 +1803,7 @@ function own(value, key) {
 module.exports = { toSource, fromSource, SourceMappingError };
 	};
 	factories['./pe-writer.cjs'] = function (module, exports, require) {
-// tools/lib/kbd-dll/pe-writer.cjs
+// packages/layout/generator/src/common/kbd-dll/pe-writer.cjs
 
 /**
  * ==============================================================================
@@ -2452,7 +2440,7 @@ function writeDlls(input) {
 module.exports = { IMAGES, writeDlls, writeImage, peChecksum };
 	};
 	factories['./layout-ini.cjs'] = function (module, exports, require) {
-// tools/lib/kbd-dll/layout-ini.cjs
+// packages/layout/generator/src/common/kbd-dll/layout-ini.cjs
 
 /**
  * ==============================================================================

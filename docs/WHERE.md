@@ -47,6 +47,14 @@ The Ergopti layout source format: its specification and the loader that reads, v
 - Change the layout source format's specification: [`packages/layout/format/schema/layout-source-format.md`](../packages/layout/format/schema/layout-source-format.md)
 - Change how a layout source is loaded and compiled: [`packages/layout/format/src/common/index.js`](../packages/layout/format/src/common/index.js)
 
+### generator
+
+Turns a keyboard layout into the files each system installs: the Windows KLC and keyboard layout DLLs, and the generators of the other formats as they join. (package, `@ergopti/generator`)
+
+- The module: [`packages/layout/generator`](../packages/layout/generator)
+- Change the Windows KLC generator: [`packages/layout/generator/src/common/windows-keyboard-layout.cjs`](../packages/layout/generator/src/common/windows-keyboard-layout.cjs)
+- Change the Windows keyboard layout DLL writer: [`packages/layout/generator/src/common/kbd-dll`](../packages/layout/generator/src/common/kbd-dll)
+
 ### keyviz
 
 Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)

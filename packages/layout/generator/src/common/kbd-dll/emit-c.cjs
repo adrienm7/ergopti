@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/emit-c.cjs
+// packages/layout/generator/src/common/kbd-dll/emit-c.cjs
 
 /**
  * ==============================================================================

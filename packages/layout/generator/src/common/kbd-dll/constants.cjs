@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/constants.cjs
+// packages/layout/generator/src/common/kbd-dll/constants.cjs
 
 /**
  * ==============================================================================

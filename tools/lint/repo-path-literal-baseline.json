@@ -103,6 +103,21 @@
 		"packages/hotstrings-web/tests/vectors.test.ts": {
 			"slash": 5
 		},
+		"packages/layout/generator/src/common/kbd-dll/emit-c.cjs": {
+			"slash": 2
+		},
+		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
+			"slash": 3
+		},
+		"packages/layout/generator/src/common/kbd-dll/model.cjs": {
+			"slash": 1
+		},
+		"packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs": {
+			"slash": 1
+		},
+		"packages/layout/generator/src/common/kbd-dll/source.cjs": {
+			"slash": 1
+		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"slash": 1
 		},
@@ -3802,7 +3817,7 @@
 			"piecewise": 2,
 			"slash": 6
 		},
-		"tools/codegen/lib/windows-keyboard-layout.cjs": {
+		"packages/layout/generator/src/common/windows-keyboard-layout.cjs": {
 			"slash": 5
 		},
 		"tools/codegen/new-driver.js": {
@@ -4405,21 +4420,6 @@
 			"slash": 1
 		},
 		"tools/lib/identifiers.cjs": {
-			"slash": 1
-		},
-		"tools/lib/kbd-dll/emit-c.cjs": {
-			"slash": 2
-		},
-		"tools/lib/kbd-dll/installer.cjs": {
-			"slash": 3
-		},
-		"tools/lib/kbd-dll/model.cjs": {
-			"slash": 1
-		},
-		"tools/lib/kbd-dll/shortcut-keys.cjs": {
-			"slash": 1
-		},
-		"tools/lib/kbd-dll/source.cjs": {
 			"slash": 1
 		},
 		"tools/lib/layout-composer.cjs": {

@@ -31,6 +31,7 @@
 
 'use strict';
 
+const { kbdDll, kbdSource } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -39,12 +40,12 @@ const { shared } = require('../lib/paths.cjs');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 const { exportXkb } = require('../lib/layout-source-xkb.cjs');
 const { exportKlc } = require('../lib/layout-source-klc.cjs');
-const KbdSource = require('../lib/kbd-dll/source.cjs');
-const PeWriter = require('../lib/kbd-dll/pe-writer.cjs');
-const C = require('../lib/kbd-dll/constants.cjs');
-const { fromKlc } = require('../lib/kbd-dll/klc.cjs');
-const { readDll } = require('../lib/kbd-dll/reader.cjs');
-const { compareLayout } = require('../lib/kbd-dll/compare.cjs');
+const KbdSource = kbdSource;
+const PeWriter = kbdDll('pe-writer.cjs');
+const C = kbdDll('constants.cjs');
+const { fromKlc } = kbdDll('klc.cjs');
+const { readDll } = kbdDll('reader.cjs');
+const { compareLayout } = kbdDll('compare.cjs');
 
 const UI = shared('ui');
 const FIXTURES = shared('tests', 'corpus', 'layouts', 'source');

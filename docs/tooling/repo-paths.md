@@ -129,6 +129,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `hotstrings_web`                | `packages/hotstrings-web`                               | `{packages}/hotstrings-web`                   |
 | `keyviz`                        | `packages/layout/keyviz`                                | `{packages}/layout/keyviz`                    |
 | `format`                        | `packages/layout/format`                                | `{packages}/layout/format`                    |
+| `generator`                     | `packages/layout/generator`                             | `{packages}/layout/generator`                 |
+| `generator.kbd_dll`             | `packages/layout/generator/src/common/kbd-dll`          | `{generator}/src/common/kbd-dll`              |
 | `ergopti.linux`                 | `static/ergopti/linux`                                  | `{ergopti}/linux`                             |
 
 <!-- END GENERATED: repo-paths table -->

@@ -365,7 +365,7 @@ var LayoutSourceIO = (function () {
 	/**
 	 * The four Windows keyboard layout DLL images of a structured source (x86,
 	 * wow64, x64, arm64), written in the page by the repository tool's own
-	 * compiler-free writer (_generated/kbd_dll_writer.js, from tools/lib/kbd-dll),
+	 * compiler-free writer (_generated/kbd_dll_writer.js, from packages/layout/generator/src/common/kbd-dll),
 	 * with what the Windows tables cannot hold.
 	 * @param {object} doc
 	 * @returns {{dllName: string, model: object, dlls: Object<string, Uint8Array>, omitted: {path: string, reason: string}[]}}

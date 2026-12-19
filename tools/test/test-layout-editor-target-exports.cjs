@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { generator } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -217,7 +218,7 @@ async function main() {
 	assert.equal(fs.readFileSync(klcCodegen.OUT_PATH, 'utf8'), klcCodegen.buildSource());
 	assert.deepEqual(
 		Object.keys(page.generator),
-		Object.keys(require('../codegen/lib/windows-keyboard-layout.cjs'))
+		Object.keys(generator('windows-keyboard-layout.cjs'))
 	);
 	checks++;
 

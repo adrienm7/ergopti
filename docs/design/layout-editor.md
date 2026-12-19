@@ -32,7 +32,7 @@ ErgoptiPlus, so Bépo, Ergo-L and Ergopti). `LayoutSourceIO.startFrom` takes a r
 generator's exact importer and falls back to its five character levels, listing what it drops; the copy is named
 « My <layout> » with the id `<id>_custom`. The current system layout is not offered: no OS hands a page its active
 layout as a file (Apple's built-in layouts have no `.keylayout`, an XKB keymap has no importer here, a Windows DLL
-is read only by `tools/lib/kbd-dll/reader.cjs`), so the panel says to open its `.keylayout` or `.toml` instead.
+is read only by `packages/layout/generator/src/common/kbd-dll/reader.cjs`), so the panel says to open its `.keylayout` or `.toml` instead.
 Decided by the coordinator on 2026-11-11, to review by the maintainer.
 
 - **Website.** `src/site/routes/lab/+page.svelte` (Ergopti Lab; `/editeur` and `/studio` redirect there) frames `layout_editor/index.html` served from `static/`.
@@ -162,12 +162,12 @@ emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 1. **Staging (unprivileged, `composer.ahk`).** Decode the four images into
    `%LOCALAPPDATA%\Ergoptia\layout_composer\dll\<dll>\<arch>\<dll>.dll`, and write `request.json` there:
    `{action: "install", dll, text, lcid, company}`. The text, the LCID and the company come from the stored source's
-   `exports.windows`, the same fields `tools/lib/kbd-dll/source.cjs` reads.
+   `exports.windows`, the same fields `packages/layout/generator/src/common/kbd-dll/source.cjs` reads.
 2. **Elevation.** `RunWait('*RunAs "' A_AhkPath '" "' A_ScriptDir '\ui\layout_manager\kbd_register.ahk" "' Staging
 '"')`. This is the one UAC prompt. A refused prompt (`RunWait` throws, or exit code 1223) answers
    `composerResult {ok: false, code: "elevation_refused"}`.
 3. **`kbd_register.ahk install` (elevated, new file).** The same steps as the NSIS installer of
-   `tools/lib/kbd-dll/installer.cjs`, in this order:
+   `packages/layout/generator/src/common/kbd-dll/installer.cjs`, in this order:
    - Read `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ergopti_kbd_<dll>` `KLID`. When present, it is
      an upgrade: keep that KLID and its `Layout Id`.
    - Otherwise, take the first free KLID `a0nn<lcid>`, with `nn` from `01` to `ff` and no `Layout File` under

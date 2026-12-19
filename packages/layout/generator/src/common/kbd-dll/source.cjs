@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/source.cjs
+// packages/layout/generator/src/common/kbd-dll/source.cjs
 
 /**
  * ==============================================================================
@@ -55,21 +55,11 @@ const fail = (code, path) => {
 	throw new SourceMappingError(code, path);
 };
 
-/**
- * The physical-key registry (_shared/layouts/data/keycodes/physical_keys.json) read from
- * the repository; a page passes the table it already holds instead.
- */
-function repositoryPhysicalKeys() {
-	const fs = require('node:fs');
-	const { shared } = require('../paths.cjs');
-	return JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')
-	);
-}
-
 /** Physical key name <-> extended scan code (0x1nn for an E0 key), from the registry. */
 function scanTable(physicalKeys) {
-	const keys = (physicalKeys || repositoryPhysicalKeys()).keys;
+	if (!physicalKeys || typeof physicalKeys.keys !== 'object')
+		throw new Error('pass the physical-key registry as physicalKeys');
+	const { keys } = physicalKeys;
 	const bySc = new Map();
 	const byCode = new Map();
 	for (const [code, key] of Object.entries(keys)) {
@@ -154,8 +144,8 @@ const deadId = (unit) => `dead_${unit.toString(16).padStart(4, '0')}`;
 /**
  * A Windows layout as an Ergopti layout source.
  * @param {object} model - A checked kbd tables model.
- * @param {{id: string, name?: string, physicalKeys?: object}} options - physicalKeys: the
- *   physical-key registry, read from the repository when absent.
+ * @param {{id: string, name?: string, physicalKeys: object}} options - physicalKeys: the
+ *   physical-key registry (_shared/layouts/data/keycodes/physical_keys.json).
  * @returns {object} The source document (validate it with LayoutSource).
  */
 function toSource(model, options) {
@@ -281,11 +271,11 @@ function selectorMask(selector, altgr) {
  * `omitted`; a Caps Lock layer is read back as the CAPLOK attribute when it
  * types each key's Shift column, else the source is refused.
  * @param {object} source - A validated structured source with exports.windows.
- * @param {{physicalKeys?: object}} [options] - physicalKeys: the physical-key registry, read
- *   from the repository when absent (a page passes its own).
+ * @param {{physicalKeys: object}} options - physicalKeys: the physical-key registry
+ *   (_shared/layouts/data/keycodes/physical_keys.json).
  * @returns {{model: object, omitted: {path: string, reason: string}[]}}
  */
-function fromSource(source, options = {}) {
+function fromSource(source, options) {
 	const windows = source.exports && source.exports.windows;
 	if (!windows) fail('source_windows_metadata', 'exports.windows');
 	const altgr =

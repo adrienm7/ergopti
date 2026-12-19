@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/reader.cjs
+// packages/layout/generator/src/common/kbd-dll/reader.cjs
 
 /**
  * ==============================================================================

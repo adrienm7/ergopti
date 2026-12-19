@@ -1,4 +1,4 @@
-// tools/codegen/lib/windows-keyboard-layout.cjs
+// packages/layout/generator/src/common/windows-keyboard-layout.cjs
 
 /**
  * ==============================================================================
@@ -38,7 +38,7 @@
 
 'use strict';
 
-const ShortcutKeys = require('../../lib/kbd-dll/shortcut-keys.cjs');
+const ShortcutKeys = require('./kbd-dll/shortcut-keys.cjs');
 
 // The Windows columns of the generated character table, in table order, and
 // the macOS modifiers whose keyMap gives each one. The two Ctrl columns stay

@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/klc.cjs
+// packages/layout/generator/src/common/kbd-dll/klc.cjs
 
 /**
  * ==============================================================================

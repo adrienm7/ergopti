@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { kbdDll, kbdSource } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -901,10 +902,10 @@ test('a new layout starts blank or as a copy of a reference or a registry layout
 });
 
 test('the page writes the Windows DLLs the repository tool writes, and the Windows host gets them', () => {
-	const PeWriter = require('../lib/kbd-dll/pe-writer.cjs');
-	const KbdSource = require('../lib/kbd-dll/source.cjs');
-	const { readDll } = require('../lib/kbd-dll/reader.cjs');
-	const { compareLayout } = require('../lib/kbd-dll/compare.cjs');
+	const PeWriter = kbdDll('pe-writer.cjs');
+	const KbdSource = kbdSource;
+	const { readDll } = kbdDll('reader.cjs');
+	const { compareLayout } = kbdDll('compare.cjs');
 	const text = fs.readFileSync(
 		repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.toml'),
 		'utf8'
@@ -962,7 +963,7 @@ test('the page writes the Windows DLLs the repository tool writes, and the Windo
 		Buffer.from(archive.bytes).indexOf(stubBytes) > 0,
 		'the generic installer, byte for byte'
 	);
-	const iniBytes = Buffer.from(require('../lib/kbd-dll/layout-ini.cjs').layoutIni(tool.model));
+	const iniBytes = Buffer.from(kbdDll('layout-ini.cjs').layoutIni(tool.model));
 	assert.ok(
 		Buffer.from(archive.bytes).indexOf(iniBytes) > 0,
 		"the tool's layout.ini, byte for byte"

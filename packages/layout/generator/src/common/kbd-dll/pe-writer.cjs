@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/pe-writer.cjs
+// packages/layout/generator/src/common/kbd-dll/pe-writer.cjs
 
 /**
  * ==============================================================================

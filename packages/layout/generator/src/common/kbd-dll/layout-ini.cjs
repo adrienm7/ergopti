@@ -1,4 +1,4 @@
-// tools/lib/kbd-dll/layout-ini.cjs
+// packages/layout/generator/src/common/kbd-dll/layout-ini.cjs
 
 /**
  * ==============================================================================
