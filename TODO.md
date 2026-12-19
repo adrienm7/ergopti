@@ -700,6 +700,11 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
       `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`.
+- [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
+      `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
+      `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
+      and `#manifest/*` with a `../../manifest/*` target that Vite accepts but Node's spec refuses. Settle both: one
+      declaration of `#lib/*`, and a manifest import that stays inside the package.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.
