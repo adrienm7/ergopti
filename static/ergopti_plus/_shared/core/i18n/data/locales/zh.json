@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "自有运行时进程正在运行",
 	"field_check.step.artifact_pin": "运行时构件已固定",
 	"field_check.step.installed_source": "已安装来源模块可访问",
+	"field_check.step.runtime_custody": "引擎文件夹受保护（所有者 root，无组写入，无 ACL）",
 	"field_check.step.other_karabiner_helper": "官方 Karabiner 辅助工具存在",
 	"field_check.step.other_karabiner_active": "官方 Karabiner 进程正在运行",
 	"field_check.step.tap_running": "按键事件监听正在运行",

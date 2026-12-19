@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "תהליכי סביבת הריצה העצמית פועלים",
 	"field_check.step.artifact_pin": "רכיב סביבת ההרצה נעוץ",
 	"field_check.step.installed_source": "מודול המקור המותקן נגיש",
+	"field_check.step.runtime_custody": "תיקיית המנוע מוגנת (בעלים root, ללא כתיבה לקבוצה וללא ACL)",
 	"field_check.step.other_karabiner_helper": "כלי העזר של Karabiner הרשמי קיים",
 	"field_check.step.other_karabiner_active": "תהליכי Karabiner הרשמי פועלים",
 	"field_check.step.tap_running": "יירוט אירועי מקשים פועל",

@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "独自ランタイムのプロセスは実行中",
 	"field_check.step.artifact_pin": "ランタイム成果物が固定済み",
 	"field_check.step.installed_source": "インストール済みソースのモジュールに到達可能",
+	"field_check.step.runtime_custody": "エンジンのフォルダーが保護されている（所有者 root、グループ書き込みと ACL なし）",
 	"field_check.step.other_karabiner_helper": "公式Karabinerのヘルパーが存在",
 	"field_check.step.other_karabiner_active": "公式Karabinerのプロセスが実行中",
 	"field_check.step.tap_running": "キーイベントタップは実行中",

@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "عمليات البيئة الخاصة قيد التشغيل",
 	"field_check.step.artifact_pin": "تم تثبيت مكوّن وقت التشغيل",
 	"field_check.step.installed_source": "وحدة المصدر المثبّت متاحة",
+	"field_check.step.runtime_custody": "مجلد المحرك محمي (المالك root، بلا كتابة للمجموعة ولا ACL)",
 	"field_check.step.other_karabiner_helper": "أداة Karabiner الرسمي المساعدة موجودة",
 	"field_check.step.other_karabiner_active": "عمليات Karabiner الرسمي قيد التشغيل",
 	"field_check.step.tap_running": "التقاط أحداث المفاتيح قيد التشغيل",

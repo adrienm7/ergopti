@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Процеси власного середовища запущено",
 	"field_check.step.artifact_pin": "Артефакт середовища виконання зафіксовано",
 	"field_check.step.installed_source": "Модуль встановленого джерела доступний",
+	"field_check.step.runtime_custody": "Тека рушія захищена (власник root, без запису групою та без ACL)",
 	"field_check.step.other_karabiner_helper": "Допоміжна програма офіційного Karabiner є",
 	"field_check.step.other_karabiner_active": "Процеси офіційного Karabiner запущено",
 	"field_check.step.tap_running": "Перехоплення подій клавіш запущено",

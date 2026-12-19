@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Processen van eigen runtime actief",
 	"field_check.step.artifact_pin": "Runtime-artefact vastgezet",
 	"field_check.step.installed_source": "Module van de geïnstalleerde bron bereikbaar",
+	"field_check.step.runtime_custody": "Map van de remap-engine beschermd (eigenaar root, geen groepsschrijfrecht, geen ACL)",
 	"field_check.step.other_karabiner_helper": "Hulpprogramma van de officiële Karabiner aanwezig",
 	"field_check.step.other_karabiner_active": "Processen van de officiële Karabiner actief",
 	"field_check.step.tap_running": "Toetsgebeurtenis-tap actief",

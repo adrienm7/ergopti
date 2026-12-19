@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Procesos del runtime propio en ejecución",
 	"field_check.step.artifact_pin": "Artefacto del runtime fijado",
 	"field_check.step.installed_source": "Módulo de la fuente instalada accesible",
+	"field_check.step.runtime_custody": "Carpeta del motor protegida (propietario root, sin escritura de grupo ni ACL)",
 	"field_check.step.other_karabiner_helper": "Ayudante del Karabiner oficial presente",
 	"field_check.step.other_karabiner_active": "Procesos del Karabiner oficial en ejecución",
 	"field_check.step.tap_running": "Captura de eventos de teclas en ejecución",

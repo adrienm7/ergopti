@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Prosesser for egen runtime kjører",
 	"field_check.step.artifact_pin": "Kjøretidsartefakt festet",
 	"field_check.step.installed_source": "Modulen for den installerte kilden kan nås",
+	"field_check.step.runtime_custody": "Motorens mappe beskyttet (eier root, ingen gruppeskriving, ingen ACL)",
 	"field_check.step.other_karabiner_helper": "Hjelpeprogram for den offisielle Karabiner finnes",
 	"field_check.step.other_karabiner_active": "Prosesser for den offisielle Karabiner kjører",
 	"field_check.step.tap_running": "Tasthendelses-tap kjører",

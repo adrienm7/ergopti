@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Processer för egen runtime körs",
 	"field_check.step.artifact_pin": "Körtidsartefakt fastlåst",
 	"field_check.step.installed_source": "Modulen för den installerade källan nåbar",
+	"field_check.step.runtime_custody": "Motorns mapp skyddad (ägare root, ingen gruppskrivning, ingen ACL)",
 	"field_check.step.other_karabiner_helper": "Hjälpprogram för den officiella Karabiner finns",
 	"field_check.step.other_karabiner_active": "Processer för den officiella Karabiner körs",
 	"field_check.step.tap_running": "Tangenthändelse-tap körs",

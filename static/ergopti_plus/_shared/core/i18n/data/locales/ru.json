@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Процессы собственной среды запущены",
 	"field_check.step.artifact_pin": "Артефакт среды выполнения зафиксирован",
 	"field_check.step.installed_source": "Модуль установленного источника доступен",
+	"field_check.step.runtime_custody": "Папка движка защищена (владелец root, без записи группой и без ACL)",
 	"field_check.step.other_karabiner_helper": "Вспомогательная программа официального Karabiner есть",
 	"field_check.step.other_karabiner_active": "Процессы официального Karabiner запущены",
 	"field_check.step.tap_running": "Перехват событий клавиш запущен",

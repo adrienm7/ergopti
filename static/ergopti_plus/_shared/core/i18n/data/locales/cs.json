@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Procesy vlastního běhového prostředí běží",
 	"field_check.step.artifact_pin": "Artefakt běhového prostředí připnut",
 	"field_check.step.installed_source": "Modul nainstalovaného zdroje dostupný",
+	"field_check.step.runtime_custody": "Složka modulu chráněna (vlastník root, bez zápisu skupiny a ACL)",
 	"field_check.step.other_karabiner_helper": "Pomocný nástroj oficiálního Karabineru přítomen",
 	"field_check.step.other_karabiner_active": "Procesy oficiálního Karabineru běží",
 	"field_check.step.tap_running": "Zachytávání událostí kláves běží",

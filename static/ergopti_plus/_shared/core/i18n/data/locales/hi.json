@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "अपने रनटाइम के प्रोसेस चल रहे हैं",
 	"field_check.step.artifact_pin": "रनटाइम आर्टिफैक्ट पिन किया गया",
 	"field_check.step.installed_source": "इंस्टॉल किए गए स्रोत का मॉड्यूल पहुँच में है",
+	"field_check.step.runtime_custody": "इंजन फ़ोल्डर सुरक्षित (स्वामी root, समूह लेखन और ACL नहीं)",
 	"field_check.step.other_karabiner_helper": "आधिकारिक Karabiner का सहायक मौजूद है",
 	"field_check.step.other_karabiner_active": "आधिकारिक Karabiner की प्रक्रियाएँ चल रही हैं",
 	"field_check.step.tap_running": "कुंजी घटना टैप चल रहा है",

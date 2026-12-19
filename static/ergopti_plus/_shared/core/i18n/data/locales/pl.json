@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Procesy własnego środowiska działają",
 	"field_check.step.artifact_pin": "Artefakt środowiska przypięty",
 	"field_check.step.installed_source": "Moduł zainstalowanego źródła osiągalny",
+	"field_check.step.runtime_custody": "Folder silnika chroniony (właściciel root, brak zapisu grupy i ACL)",
 	"field_check.step.other_karabiner_helper": "Pomocnik oficjalnego Karabinera obecny",
 	"field_check.step.other_karabiner_active": "Procesy oficjalnego Karabinera działają",
 	"field_check.step.tap_running": "Przechwytywanie zdarzeń klawiszy działa",

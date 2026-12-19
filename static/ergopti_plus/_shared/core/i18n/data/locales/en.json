@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Owned runtime processes running",
 	"field_check.step.artifact_pin": "Runtime artifact pinned",
 	"field_check.step.installed_source": "Installed-source module reachable",
+	"field_check.step.runtime_custody": "Remap engine folder in custody (root owner, no group write, no ACL)",
 	"field_check.step.other_karabiner_helper": "Official Karabiner helper present",
 	"field_check.step.other_karabiner_active": "Official Karabiner processes running",
 	"field_check.step.tap_running": "Key event tap running",

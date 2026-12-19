@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Kendi çalışma zamanı işlemleri çalışıyor",
 	"field_check.step.artifact_pin": "Çalışma zamanı yapıtı sabitlendi",
 	"field_check.step.installed_source": "Yüklü kaynak modülüne ulaşılabiliyor",
+	"field_check.step.runtime_custody": "Motor klasörü korumalı (sahibi root, grup yazma izni ve ACL yok)",
 	"field_check.step.other_karabiner_helper": "Resmî Karabiner yardımcısı mevcut",
 	"field_check.step.other_karabiner_active": "Resmî Karabiner süreçleri çalışıyor",
 	"field_check.step.tap_running": "Tuş olayı yakalama çalışıyor",

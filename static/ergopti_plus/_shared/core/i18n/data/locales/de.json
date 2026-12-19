@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "Prozesse der eigenen Runtime laufen",
 	"field_check.step.artifact_pin": "Runtime-Artefakt festgelegt",
 	"field_check.step.installed_source": "Modul der installierten Quelle erreichbar",
+	"field_check.step.runtime_custody": "Ordner der Remapping-Engine geschützt (Eigentümer root, kein Gruppenschreibrecht, keine ACL)",
 	"field_check.step.other_karabiner_helper": "Hilfswerkzeug des offiziellen Karabiner vorhanden",
 	"field_check.step.other_karabiner_active": "Prozesse des offiziellen Karabiner laufen",
 	"field_check.step.tap_running": "Tastenereignis-Tap läuft",

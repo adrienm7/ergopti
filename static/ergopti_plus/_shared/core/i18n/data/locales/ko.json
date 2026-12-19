@@ -442,6 +442,7 @@
 	"field_check.step.owned_running": "자체 런타임 프로세스 실행 중",
 	"field_check.step.artifact_pin": "런타임 산출물 고정됨",
 	"field_check.step.installed_source": "설치된 소스 모듈에 접근 가능",
+	"field_check.step.runtime_custody": "엔진 폴더 보호됨(소유자 root, 그룹 쓰기 및 ACL 없음)",
 	"field_check.step.other_karabiner_helper": "공식 Karabiner 도우미 있음",
 	"field_check.step.other_karabiner_active": "공식 Karabiner 프로세스 실행 중",
 	"field_check.step.tap_running": "키 이벤트 탭 실행 중",
