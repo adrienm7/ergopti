@@ -97,7 +97,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `github`                        | `.github`                                               | root                                          |
 | `agents`                        | `.agents`                                               | root                                          |
 | `packages`                      | `packages`                                              | root                                          |
-| `video`                         | `video`                                                 | root                                          |
+| `video`                         | `apps/video`                                            | root                                          |
 | `ergoptia.shared`               | `static/ergopti_plus/_shared`                           | `{ergoptia}/_shared`                          |
 | `ergoptia.windows`              | `static/ergopti_plus/windows`                           | `{ergoptia}/windows`                          |
 | `ergoptia.macos`                | `static/ergopti_plus/macos`                             | `{ergoptia}/macos`                            |

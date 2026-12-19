@@ -28,7 +28,6 @@ this file is current and that every path below exists.
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
 - Change the keyboard display (@ergopti/keyviz): [`packages/keyviz`](../packages/keyviz)
-- Change the promotional video: [`video`](../video)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
@@ -42,5 +41,11 @@ this file is current and that every path below exists.
 
 ## Modules
 
-No module has its `module.json` yet: the restructure moves the code into
-`apps/` and `packages/` one module per batch, and each one appears here.
+### video
+
+The promotional film and the README feature GIFs, rendered with Remotion from the app's own windows and data. (app, `@ergopti/video`)
+
+- The module: [`apps/video`](../apps/video)
+- Change a scene of the promotional video: [`apps/video/src/common/scenes`](../apps/video/src/common/scenes)
+- Change the order or length of the video's scenes: [`apps/video/catalog/common/timeline.json`](../apps/video/catalog/common/timeline.json)
+- Change the video's real-capture scenarios: [`apps/video/catalog/platforms/windows/scenarios.json`](../apps/video/catalog/platforms/windows/scenarios.json)
