@@ -38,6 +38,17 @@
 
 local M = {}
 
+-- The tray's status item and the root menu AppKit opens under it, in points.
+local STATUS_ITEM_X, STATUS_ITEM_W = 1500, 28
+-- AppKit's menu columns around a row's image (canvas_badge MENU_COLUMNS).
+local MENU_LEFT, MENU_TRAILING, MENU_SUBMENU_ARROW = 22, 22, 3
+local E2E_PROCESS_ID = 4242
+-- Longer than the pill's read delay, shorter than its first close poll.
+local MENU_OPEN_SEC = 0.3
+
+-- The hs stub the menu bar item belongs to, set when the world installs it.
+local _menu_hs = nil
+
 
 
 
@@ -1123,10 +1134,57 @@ local function install_natives(hs, env, arch, machine_root)
 
 	-- The menu bar item keeps the menu it is given, so a scenario can click a
 	-- row the way the user does (M.menu_items, M.click).
+	-- The status item has a frame, and a menu read through M.menu_items stays
+	-- open as an AppKit popup window for MENU_OPEN_SEC of virtual time: the
+	-- tray's header pill measures that window (tray/adapters/menu_window.lua)
+	-- the way it does on a real Mac, then sees it close.
+	_menu_hs = hs
 	hs.menubar.new = function()
 		local item = handle({})
 		item.setMenu = function(self, menu) M.menubar_menu = menu; return self end
+		item.frame = function() return { x = STATUS_ITEM_X, y = 0, w = STATUS_ITEM_W, h = 24 } end
 		return item
+	end
+	-- Each image a canvas renders keeps the canvas width, so the open menu
+	-- can be as wide as AppKit draws it: its widest image row plus columns.
+	local image_widths = setmetatable({}, { __mode = "k" })
+	local canvas_new = hs.canvas and hs.canvas.new
+	if type(canvas_new) == "function" then
+		hs.canvas.new = function(frame, ...)
+			local canvas = canvas_new(frame, ...)
+			local render = type(canvas) == "table" and canvas.imageFromCanvas or nil
+			if type(render) == "function" and type(frame) == "table" and type(frame.w) == "number" then
+				canvas.imageFromCanvas = function(self, ...)
+					local image = render(self, ...)
+					if type(image) == "table" then image_widths[image] = frame.w end
+					return image
+				end
+			end
+			return canvas
+		end
+	end
+	M.open_menu_width = function(items)
+		local widest, arrow = 0, false
+		for _, row in ipairs(type(items) == "table" and items or {}) do
+			if type(row) == "table" then
+				widest = math.max(widest, row.image and image_widths[row.image] or 0)
+				arrow = arrow or row.menu ~= nil
+			end
+		end
+		return widest + MENU_LEFT + MENU_TRAILING + (arrow and MENU_SUBMENU_ARROW or 0)
+	end
+	hs.processInfo = hs.processInfo or {}
+	hs.processInfo.processID = hs.processInfo.processID or E2E_PROCESS_ID
+	hs.window = hs.window or {}
+	hs.window.list = function()
+		if M.menu_open_until_ns == nil or hs.timer.absoluteTime() >= M.menu_open_until_ns then return {} end
+		return { {
+			kCGWindowOwnerPID = hs.processInfo.processID,
+			-- Read when the app asks, from the app's own adapter (the boot
+			-- child loads modules from the installed bundle only).
+			kCGWindowLayer = require("tray.adapters.menu_window").POPUP_MENU_LAYER,
+			kCGWindowBounds = { X = STATUS_ITEM_X - 120, Y = 24, Width = M.menu_open_width, Height = 480 },
+		} }
 	end
 
 	-- Watchers whose start() returns the object, as the natives do.
@@ -1151,8 +1209,11 @@ end
 --- @return table|nil items
 function M.menu_items()
 	local menu = M.menubar_menu
-	if type(menu) == "function" then return menu({}) end
-	return menu
+	local items = menu
+	if type(menu) == "function" then items = menu({}) end
+	M.menu_open_width = M.open_menu_width(items)
+	M.menu_open_until_ns = _menu_hs.timer.absoluteTime() + math.floor(MENU_OPEN_SEC * 1e9)
+	return items
 end
 
 --- Finds the row at the end of a path of titles, one per menu level, the way

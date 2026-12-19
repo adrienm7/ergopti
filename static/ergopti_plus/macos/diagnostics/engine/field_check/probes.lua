@@ -27,7 +27,9 @@
 ---    crash reports the driver or macOS wrote for it during the last day.
 --- 8. ai_local: the owned Ollama's signature, its server's listing, one token
 ---    predicted with a model already installed, and the MLX models on disk.
---- 9. menu_build: one timed rebuild of the menu tree and its slowest rows.
+--- 9. menu_build: one timed rebuild of the menu tree and its slowest rows,
+---    and how far the header pill stands from the middle of the menu as it
+---    was last measured open (fails past one point).
 --- 10. typing_selftest: the automatic key accounting. The app types a fixed
 ---    sequence into a scratch field of its own, and only there; the tap must
 ---    see each key once and the field must hold exactly the sequence.
@@ -1067,7 +1069,29 @@ function M.menu_build(ports, report, finish)
 	report.step("menu_layout_slowest", STATE.info, type(layout) == "table"
 		and tostring(layout.id):gsub("^menu_keyboard_layout%.", "") .. ":" .. string.format("%.1f", tonumber(layout.ms) or 0)
 		or "none")
+	M.menu_pill(ports, report)
 	finish()
+end
+
+--- How far the header pill stands from the middle of the open menu, as the
+--- centring owner last measured it (menu/ui/builder/badge_measure.lua): the
+--- photo checks of 2026-11-24 to 2026-12-19 each found it several points off.
+--- A content not yet measured twice is skipped: the menu must be opened.
+--- @param ports table Field check ports (menu_pill).
+--- @param report table Field check report.
+function M.menu_pill(ports, report)
+	local observation = type(ports.menu_pill) == "function" and ports.menu_pill() or nil
+	local state = type(observation) == "table" and observation.state or nil
+	if state == nil or state == "stopped" then
+		report.step("menu_pill_offset", STATE.fail, "unowned")
+	elseif state == "refused" then
+		report.step("menu_pill_offset", STATE.fail, tostring(observation.reason))
+	elseif state ~= "confirmed" or type(observation.offset) ~= "number" then
+		report.step("menu_pill_offset", STATE.skip, "awaiting_menu_open")
+	else
+		local centred = math.abs(observation.offset) <= require("menu.engine.badge_centre").CENTRED_POINTS
+		report.step("menu_pill_offset", centred and STATE.pass or STATE.fail, string.format("%.1f", observation.offset))
+	end
 end
 
 

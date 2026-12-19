@@ -65,7 +65,7 @@ IDS = {
     "docs.tooling": "docs/tooling",
     "github.workflows": ".github/workflows",
     "hotstrings_web": "packages/hotstrings-web",
-    "keyviz": "packages/keyviz",
+    "keyviz": "packages/layout/keyviz",
     "ergopti.linux": "static/ergopti/linux",
 }
 

@@ -88,6 +88,12 @@ function M.unit_label()
 	return require("core.i18n.engine.i18n").get("menu.metrics.wpm_unit")
 end
 
+--- The done button's label on the widget while it is being placed.
+--- @return string
+function M.edit_done_label()
+	return require("core.i18n.engine.i18n").get("menu.metrics.wpm_widget_edit_done")
+end
+
 
 
 

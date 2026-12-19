@@ -322,6 +322,11 @@ function M.build(ctx)
 		wpm_widget_visible     = function() return state.keystats_float_wpm end,
 		metrics_widget_colors  = function() return state.keystats_float_colors end,
 		metrics_widget_graph   = function() return state.keystats_float_graph end,
+		-- The edit is the running widget's own runtime state, never a preference.
+		wpm_widget_editing     = function()
+			local WpmWidget = require("metrics.ui.wpm.widget")
+			return type(WpmWidget.is_editing) == "function" and WpmWidget.is_editing() == true
+		end,
 		wpm_menubar_visible    = function() return state.keystats_menubar_wpm end,
 		metrics_filter_private = function() return state.keystats_private_filter_enabled end,
 		metrics_filter_secure  = function() return state.keystats_secure_filter_enabled end,
@@ -505,6 +510,15 @@ function M.build(ctx)
 	local function cmd_reset_wpm_position()
 		local WpmWidget = require("metrics.ui.wpm.widget")
 		if type(WpmWidget.reset_position) == "function" then WpmWidget.reset_position() end
+	end
+
+	-- The same row starts and ends placing the widget by hand; the widget's own
+	-- done button ends it too, and the tick reads the widget at the next open.
+	local function cmd_edit_wpm_widget()
+		local WpmWidget = require("metrics.ui.wpm.widget")
+		local committed = WpmWidget.set_editing(not WpmWidget.is_editing())
+		updateMenu()
+		return committed
 	end
 
 	local function cmd_encryption()
@@ -727,6 +741,7 @@ function M.build(ctx)
 		[require("settings.engine.keys").COMMAND.FILTER_SYSAUTH] = cmd_filter_sysauth,
 		["encryption"]     = cmd_encryption,
 		[require("settings.engine.keys").COMMAND.RESET_WPM_POSITION] = cmd_reset_wpm_position,
+		[require("settings.engine.keys").COMMAND.EDIT_WPM_WIDGET] = cmd_edit_wpm_widget,
 		[require("settings.engine.keys").COMMAND.SHOW_TYPING]    = cmd_show_typing,
 		[require("settings.engine.keys").COMMAND.SHOW_APPS]      = cmd_show_apps,
 		[require("settings.engine.keys").COMMAND.METRICS_SUSPEND] = cmd_metrics_suspend,

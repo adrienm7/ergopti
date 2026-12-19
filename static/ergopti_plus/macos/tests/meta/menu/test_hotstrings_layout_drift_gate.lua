@@ -162,8 +162,11 @@ local CANONICAL_LAYOUT_MENU = {
 	-- skipped the row — the layout list did not render at all.
 	"list:active_layouts",
 	-- The pause/resume layout pickers, declared 2026-08-07: their choices are
-	-- macOS input sources.
+	-- macOS input sources. UPDATED 2026-12-19 (maintainer): set apart by their
+	-- own separators, so the switch does not read as part of the layout list.
+	"---",
 	"list:layout_switching",
+	"---",
 	-- The layout manager's window, then the block macOS alone has, declared
 	-- 2026-08-07: it installs a .bundle keyboard layout through the OS's
 	-- input-source mechanism.
@@ -174,11 +177,15 @@ local CANONICAL_LAYOUT_MENU = {
 	-- and the layout picker (layouts/engine/emulation/menu.lua).
 	"section_header:menu.layout.header_emulation",
 	"list:layout_emulation",
-	"---",
-	"section_header:menu.layout.header_tuning",
+	-- UPDATED 2026-12-19 (maintainer): the emulated layers belong to the
+	-- emulation block; the tuning header now covers only the settings shared
+	-- by every layout, system or emulated (docs/memory/maintainer-decisions.md,
+	-- « The layout menu regrouped: emulation keeps its layers »).
 	"list:layout_features_base",
 	"list:layout_features_altgr",
 	"group:layout_emulated_rows",
+	"---",
+	"section_header:menu.layout.header_tuning",
 	"list:number_row_policy",
 	"list:layout_game_keys",
 	"---",

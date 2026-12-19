@@ -1032,7 +1032,9 @@ helpers.describe("updater.auto_check (macOS): the Atom feed answers when the API
 		local ctx = build({ now = T0, record = { seed = SEED }, responses = {
 			RATE_LIMITED, { ok = true, status = 200, body = "<html>proxy page</html>", headers = {} } } })
 		local answers = check_now(ctx, "dev")
-		helpers.assert_eq(answers[1].state, "error")
+		-- An exhausted limit is GitHub refusing for a while, not an app failure:
+		-- the shared check_result classifies it unavailable (5c48116134).
+		helpers.assert_eq(answers[1].state, "unavailable")
 		-- The API's exhausted limit names the failure; the detail keeps both causes (UPD-06)
 		helpers.assert_eq(answers[1].reason_key, "update_check.error_rate_limited")
 		helpers.assert_contains(answers[1].detail, "rate limit is exhausted")

@@ -37,17 +37,20 @@ const KEYVIZ = repoPaths.rel('keyviz');
 const SCANNED = [
 	`${SITE_LIB}/keyboard/siteKeyboard.js`,
 	`${SITE_LIB}/stores_infos.js`,
-	`${KEYVIZ}/src/geometry.js`,
-	`${KEYVIZ}/src/keycodes.js`,
-	`${KEYVIZ}/src/view_model.js`,
-	`${KEYVIZ}/src/render.js`,
+	`${KEYVIZ}/src/common/geometry.js`,
+	`${KEYVIZ}/src/common/keycodes.js`,
+	`${KEYVIZ}/src/common/view_model.js`,
+	`${KEYVIZ}/src/common/render.js`,
 	...fs
-		.readdirSync(path.join(ROOT, KEYVIZ, 'src', 'geometries'))
-		.map((name) => `${KEYVIZ}/src/geometries/${name}`)
+		.readdirSync(path.join(ROOT, KEYVIZ, 'src', 'common', 'geometries'))
+		.map((name) => `${KEYVIZ}/src/common/geometries/${name}`)
 ];
 const ADMITTED = new Map([
-	[`${KEYVIZ}/src/legends.js`, 'the symbols of keys that type no character, one table'],
-	[`${KEYVIZ}/src/text.js`, 'the spacing accent of each combining mark and the stand-ins of spaces']
+	[`${KEYVIZ}/src/common/legends.js`, 'the symbols of keys that type no character, one table'],
+	[
+		`${KEYVIZ}/src/common/text.js`,
+		'the spacing accent of each combining mark and the stand-ins of spaces'
+	]
 ]);
 // The retired hand-kept data must not come back.
 const RETIRED = [

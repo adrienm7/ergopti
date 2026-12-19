@@ -104,23 +104,33 @@ const LAYOUT_LEAD = ['toggle:layout_toggle', 'command:scope_restore', 'command:s
 const LAYOUT_SECTIONS = [
 	{
 		header: 'menu.layout.active_layouts',
+		rows: ['list:active_layouts', 'list:compose_input_method']
+	},
+	// The pause switch is a block of its own (menu-layout-regroup-2026-12-19).
+	{ header: null, rows: ['list:layout_switching'] },
+	{
+		header: null,
 		rows: [
-			'list:active_layouts',
-			'list:layout_switching',
-			'list:compose_input_method',
 			'command:layout_manager',
 			'list:layout_user_install',
 			'list:layout_bundle',
 			'list:layout_system_install'
 		]
 	},
-	{ header: 'menu.layout.header_emulation', rows: ['list:layout_emulation'] },
+	// What is emulated: the layout, then its layers and rows, with no separator.
+	{
+		header: 'menu.layout.header_emulation',
+		rows: [
+			'list:layout_emulation',
+			'list:layout_features_base',
+			'list:layout_features_altgr',
+			'group:layout_emulated_rows'
+		]
+	},
+	// Settings of every layout, system or emulated.
 	{
 		header: 'menu.layout.header_tuning',
 		rows: [
-			'list:layout_features_base',
-			'list:layout_features_altgr',
-			'group:layout_emulated_rows',
 			'list:number_row_policy',
 			'list:layout_game_keys',
 			'group:accented_letters',

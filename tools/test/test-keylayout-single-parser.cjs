@@ -49,7 +49,7 @@ const ADMITTED = new Map([
 		'the web composer runs in a web view and cannot load Lua; it replays the shared vectors in _shared/tests/corpus/keylayout'
 	],
 	[
-		`${repoPaths.rel('keyviz')}/src/keylayout.js`,
+		`${repoPaths.rel('keyviz')}/src/common/keylayout.js`,
 		'@ergopti/keyviz is a self-contained package that may import nothing of the repository; it reads the same canonical form and test-keyviz-keylayout-parity replays the shared vectors and every shipped layout against the web composer'
 	],
 	[

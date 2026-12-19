@@ -679,6 +679,14 @@ local function menu_rebuild()
 	return result
 end
 
+--- The header pill's live centring on the open menu, nil before the menu exists.
+--- @return table|nil observation As menu.ui.builder.badge_measure.observation() gives it.
+local function menu_pill()
+	local owner = package.loaded["menu.ui.builder.badge_measure"]
+	if type(owner) ~= "table" or type(owner.observation) ~= "function" then return nil end
+	return owner.observation()
+end
+
 --- The AXValueChanged watcher outcomes of this driver boot, or nil before the
 --- context tracker is loaded.
 --- @return table|nil counts { already_watched, failed }
@@ -1052,6 +1060,7 @@ function M.new()
 		ollama_installed_model = ollama_installed_model,
 		ollama_predict = ollama_predict,
 		menu_rebuild = menu_rebuild,
+		menu_pill = menu_pill,
 		scratch_typing = scratch_typing,
 		keystats_start_ms = function()
 			local MenuState = package.loaded["menu.ui.builder.state"]

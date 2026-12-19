@@ -2,7 +2,10 @@
 #
 # Removes only the confirmed portable executable, after terminal authorization
 # and the exact inherited parent handle have both completed. Personal data and
-# the shared runtime cache are retained; no installation directory is removed.
+# the shared runtime cache are retained, unless the user chose to erase
+# everything (-EraseData): then, once the executable is gone, each named data
+# folder that is a real directory named after the application is deleted, and
+# every folder refused or left behind is reported.
 
 param(
 	[switch]$LibraryOnly,
@@ -12,7 +15,11 @@ param(
 	[string]$Executable,
 	[string]$ExpectedHash,
 	[string]$FailureTitle,
-	[string]$FailureText
+	[string]$FailureText,
+	[switch]$EraseData,
+	[string]$DataFolders,
+	[string]$AppFolderNames,
+	[string]$EraseIncompleteText
 )
 
 Set-StrictMode -Version Latest
@@ -194,6 +201,40 @@ function Remove-ErgoptiStartupShortcuts {
 	}
 }
 
+# Deletes the data folders of the erase-everything choice. A folder is deleted
+# only when it is an absolute, normalized path below a parent, named after the
+# application (current or former name), and a real directory, never a link: a
+# configuration folder the user moved to a folder of another name is reported,
+# not emptied. Directory.Delete removes a link it meets inside without
+# following it. Returns every folder that is still there.
+function Remove-ErgoptiDataFolders {
+	param([string[]]$Folders, [string[]]$Names)
+	$remaining = New-Object Collections.Generic.List[string]
+	foreach ($folder in $Folders) {
+		if ([string]::IsNullOrEmpty($folder)) { continue }
+		try {
+			$admitted = [IO.Path]::IsPathRooted($folder) -and
+				([IO.Path]::GetFullPath($folder).TrimEnd('\') -eq $folder) -and
+				($null -ne [IO.Path]::GetDirectoryName($folder)) -and
+				(@($Names | Where-Object { $_ -and ($_ -ieq [IO.Path]::GetFileName($folder)) }).Count -gt 0)
+		} catch { $admitted = $false }
+		if (-not $admitted) { $remaining.Add($folder); continue }
+		if (-not [IO.Directory]::Exists($folder)) {
+			if ([IO.File]::Exists($folder)) { $remaining.Add($folder) }
+			continue
+		}
+		try {
+			$item = Get-Item -LiteralPath $folder -Force
+			if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { $remaining.Add($folder); continue }
+			[IO.Directory]::Delete($folder, $true)
+		} catch {
+			[Console]::Error.WriteLine("Data folder not erased: $($_.Exception.Message)")
+		}
+		if ([IO.Directory]::Exists($folder)) { $remaining.Add($folder) }
+	}
+	return ,$remaining.ToArray()
+}
+
 if ($LibraryOnly) { return }
 
 $ready = $null
@@ -225,7 +266,19 @@ try {
 		param($Path)
 		Remove-ErgoptiStartupShortcuts $Path ([Environment]::GetFolderPath('Startup'))
 	}
-	[void](Invoke-ErgoptiRemoval $Executable $ExpectedHash $authorize $waitOwner $recycle $unregister)
+	$removed = Invoke-ErgoptiRemoval $Executable $ExpectedHash $authorize $waitOwner $recycle $unregister
+	if ($removed -and $EraseData) {
+		# Out of every folder about to go, so the working directory never holds one open.
+		Set-Location -LiteralPath ([IO.Path]::GetTempPath())
+		[Environment]::CurrentDirectory = [IO.Path]::GetTempPath()
+		$remaining = Remove-ErgoptiDataFolders ($DataFolders -split '\|') ($AppFolderNames -split '\|')
+		if ($remaining.Count -gt 0) {
+			# The executable is gone: name what is left so it can be removed by hand.
+			[void][Reflection.Assembly]::Load($FormsAssembly)
+			[void][Windows.Forms.MessageBox]::Show($EraseIncompleteText.Replace('{1}', ($remaining -join "`n")), $FailureTitle)
+			exit 1
+		}
+	}
 } catch {
 	[Console]::Error.WriteLine($_.Exception.Message)
 	[void][Reflection.Assembly]::Load($FormsAssembly)
