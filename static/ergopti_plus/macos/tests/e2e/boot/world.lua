@@ -376,6 +376,10 @@ local HELPER_ROLE_ANSWERS = {
 	["--register-remap-guardian"] = "ready\n",
 	["--remap-guardian-status"] = "ready\n",
 	["--open-remap-guardian-settings"] = "not_required\n",
+	-- PrivacyAccessWorker prints granted, denied or unknown for a status or a
+	-- request (launcher/Tests/ErgoptiPlusTests/PermissionAssistantNativeTests.swift);
+	-- the E2E Mac has granted every privacy service it reads.
+	["--privacy-access"] = "granted\n",
 }
 
 -- Keyboard layouts a machine can select, under the two names macOS gives one
