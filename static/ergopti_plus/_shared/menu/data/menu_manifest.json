@@ -2481,6 +2481,18 @@
 			]
 		},
 		{
+			"type": "check",
+			"id": "edit_wpm_widget",
+			"i18n": "menu.metrics.edit_wpm_widget",
+			"checked_when": [
+				"wpm_widget_editing"
+			],
+			"disabled_when": [
+				"keystats_enabled",
+				"wpm_widget_visible"
+			]
+		},
+		{
 			"type": "command",
 			"id": "reset_wpm_position",
 			"i18n": "menu.metrics.reset_wpm_position",

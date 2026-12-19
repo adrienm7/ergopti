@@ -2236,7 +2236,19 @@ id = "include_realtime"
 i18n = "menu.metrics.include_realtime"
 checked_when = ["metrics_widget_graph"]
 disabled_when = ["keystats_enabled", "wpm_widget_visible"]
-# A button with a label, a greying rule and a click, also drawn by the renderer.
+# Placing the widget by hand (maintainer, 2026-12-19): the row keeps the widget
+# on screen over a simulated speed, draggable and resizable, until the done
+# button drawn on the widget or this same row ends the edit; its tick shows the
+# edit is on. The edit is runtime state, never stored: it ends with the widget.
+[[menu.metrics_menu]]
+type = "check"
+id = "edit_wpm_widget"
+i18n = "menu.metrics.edit_wpm_widget"
+checked_when = ["wpm_widget_editing"]
+disabled_when = ["keystats_enabled", "wpm_widget_visible"]
+
+# A button with a label, a greying rule and a click, also drawn by the renderer:
+# the edit row's sub-row, back to the default place and size.
 [[menu.metrics_menu]]
 type = "command"
 id = "reset_wpm_position"

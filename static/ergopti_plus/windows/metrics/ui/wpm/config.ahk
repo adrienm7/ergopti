@@ -231,6 +231,22 @@ WPMWidget_LoadSharedConst() {
 
 		; [position]
 		WPMWidgetConst.STORE_PAIR := _WPMWidget_Need(wpm_c, "position", "storage_pair", Missing)
+		WPMWidgetConst.STORE_SCALE := _WPMWidget_Need(wpm_c, "position", "storage_scale", Missing)
+
+		; [edit] — placing and sizing the widget by hand (edit.ahk)
+		WPMWidgetConst.EDIT_MIN_SCALE  := Float(_WPMWidget_Need(wpm_c, "edit", "min_scale", Missing))
+		WPMWidgetConst.EDIT_MAX_SCALE  := Float(_WPMWidget_Need(wpm_c, "edit", "max_scale", Missing))
+		WPMWidgetConst.EDIT_SCALE_STEP := Float(_WPMWidget_Need(wpm_c, "edit", "scale_step", Missing))
+		WPMWidgetConst.EDIT_BAR_H      := Integer(_WPMWidget_Need(wpm_c, "edit", "bar_height", Missing))
+		WPMWidgetConst.EDIT_BAR_MIN_W  := Integer(_WPMWidget_Need(wpm_c, "edit", "bar_min_width", Missing))
+		WPMWidgetConst.EDIT_BAR_FONT   := Integer(_WPMWidget_Need(wpm_c, "edit", "bar_font_size", Missing))
+		; The edit bar brings no colour of its own: wpm_widget_model.edit_style.
+		WPMWidgetConst.EDIT_BAR_BG     := _hex(_WPMWidget_Need(wpm_c, "graph", "background", Missing))
+		WPMWidgetConst.EDIT_BUTTON_BG  := _hex(_WPMWidget_Need(wpm_c, "colors", "bg_manual", Missing))
+		WPMWidgetConst.EDIT_TEXT       := _hex(_WPMWidget_Need(wpm_c, "colors", "text_active", Missing))
+		WPMWidgetConst.SIM_CENTER_WPM  := Float(_WPMWidget_Need(wpm_c, "edit", "simulation_center_wpm", Missing))
+		WPMWidgetConst.SIM_SWING_WPM   := Float(_WPMWidget_Need(wpm_c, "edit", "simulation_swing_wpm", Missing))
+		WPMWidgetConst.SIM_PERIOD_S    := Float(_WPMWidget_Need(wpm_c, "edit", "simulation_period_s", Missing))
 
 		; [transparency]
 		WPMWidgetConst.ALPHA_ACTIVE := Integer(_WPMWidget_Need(wpm_c, "transparency", "alpha_active", Missing))
@@ -332,11 +348,17 @@ WPMWidget_LoadConfig(Cache, WorkAreas := unset, StoreFn := 0) {
 		raw_pair   := Store.Call(WPMWidgetConst.STORE_PAIR)
 		raw_x      := (raw_pair is Array && raw_pair.Length == 2) ? raw_pair[1] : "_"
 		raw_y      := (raw_pair is Array && raw_pair.Length == 2) ? raw_pair[2] : "_"
+		raw_scale  := Store.Call(WPMWidgetConst.STORE_SCALE)
 		raw_colors := IniCacheGet(Cache, "metrics", WPMWidgetConst.CFG_COLORS)
 		raw_graph  := IniCacheGet(Cache, "metrics", WPMWidgetConst.CFG_GRAPH)
 		Visible := _WPMWidget_ConfigBoolean(raw_vis, WPMWidgetConst.CFG_VISIBLE)
 		UseColors := _WPMWidget_ConfigBoolean(raw_colors, WPMWidgetConst.CFG_COLORS)
 		ShowGraph := _WPMWidget_ConfigBoolean(raw_graph, WPMWidgetConst.CFG_GRAPH)
+
+		; A saved size inside the canon's bounds, else the default (0); a value
+		; that is no number (corrupt, hand-edited) reads as no saved size.
+		UserScale := IsNumber(raw_scale) ? WPMWidget_ClampScale(raw_scale) : 0
+		Scale := UserScale > 0 ? UserScale : 1.0
 
 		; Position is one atomic configuration value: accepting X while blindly
 		; converting a malformed Y throws during boot after other input subsystems
@@ -347,11 +369,11 @@ WPMWidget_LoadConfig(Cache, WorkAreas := unset, StoreFn := 0) {
 				SavedX := Integer(raw_x)
 				SavedY := Integer(raw_y)
 				SurfaceX := ShowGraph
-					? SavedX + WPMWidgetConst.W - WPMWidgetConst.GRAPH_W : SavedX
+					? SavedX + (WPMWidgetConst.W - WPMWidgetConst.GRAPH_W) * Scale : SavedX
 				SurfaceY := ShowGraph
-					? SavedY + WPMWidgetConst.H - WPMWidgetConst.GRAPH_H : SavedY
-				SurfaceW := ShowGraph ? WPMWidgetConst.GRAPH_W : WPMWidgetConst.W
-				SurfaceH := ShowGraph ? WPMWidgetConst.GRAPH_H : WPMWidgetConst.H
+					? SavedY + (WPMWidgetConst.H - WPMWidgetConst.GRAPH_H) * Scale : SavedY
+				SurfaceW := (ShowGraph ? WPMWidgetConst.GRAPH_W : WPMWidgetConst.W) * Scale
+				SurfaceH := (ShowGraph ? WPMWidgetConst.GRAPH_H : WPMWidgetConst.H) * Scale
 				; Saved coordinates may belong to a monitor that was disconnected.
 				; Validate the actual mode-specific surface against every current work
 				; area. Requiring its centre to remain on-screen leaves a substantial,
@@ -365,6 +387,7 @@ WPMWidget_LoadConfig(Cache, WorkAreas := unset, StoreFn := 0) {
 						WPMWidget.pos_y := SavedY
 				}
 		}
+		WPMWidget.user_scale := UserScale
 		WPMWidget.use_colors := UseColors
 		WPMWidget.show_graph := ShowGraph
 		WPMWidget.visible := Visible
@@ -538,7 +561,8 @@ WPMWidget_SavePosition(X := unset, Y := unset, StoreFn := 0, NotifyFn := 0) {
 	return _WPMWidget_StorePosition(X?, Y?, StoreFn, NotifyFn)
 }
 
-; Resets the widget to its default bottom-right position and stores it.
+; Resets the widget to its default place and size: bottom-right, as tall as a
+; bottom taskbar. The place is stored, the saved size deleted.
 WPMWidget_ResetPosition(StoreFn := 0, NotifyFn := 0, DefaultPosFn := 0,
 		ShowPosFn := 0, MoveFn := 0) {
 	InheritedCritical := A_IsCritical
@@ -552,8 +576,16 @@ WPMWidget_ResetPosition(StoreFn := 0, NotifyFn := 0, DefaultPosFn := 0,
 		DefaultPos := DefaultPosFn.Call()
 		def_x := DefaultPos.x
 		def_y := DefaultPos.y
-	} else
+	} else {
+		; The default size first: the default place is computed for it.
+		if WPMWidget.user_scale > 0 {
+			if !_WPMWidget_StoreScale(0)
+				return false
+			WPMWidget.user_scale := 0
+			_WPMWidget_Resize(WPMWidget_EffectiveScale())
+		}
 		WPMWidget_DefaultPos(&def_x, &def_y)
+	}
 	if !WPMWidget_SavePosition(def_x, def_y, StoreFn, NotifyFn)
 		return false
 	if WPMWidget.visible {

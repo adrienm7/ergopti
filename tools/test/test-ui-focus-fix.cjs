@@ -171,8 +171,9 @@ const ALLOWLIST = [
 	},
 	{
 		file: 'windows/metrics/ui/wpm/widget.ahk',
-		kinds: { 'win.alwaysOnTop': 2 },
-		reason: 'WPM widget and its graph: layered HUD windows, never focused'
+		kinds: { 'win.alwaysOnTop': 1 },
+		reason:
+			'one factory for the WPM widget, its graph and its edit bar: HUD windows, never activated'
 	},
 	{
 		file: 'windows/core/ui/adapters/graphics_renderer.ahk',
