@@ -692,7 +692,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `packages/layout/layouts` on 2026-12-19 (8099bc7e3e): the registry in `catalog/common/<id>/` with each Ergopti
       source in its `sources/`, the KLA exports in `catalog/platforms/web/`, `0_old` in `docs/history/layouts/`; both
       former registry paths stay mirrored (a9c4c08977 froze the `src/shared/layouts/registry` path the v1.2.1-dev
-      prereleases read). The old M4 to M7 are replaced by the
+      prereleases read), then `format` (aef418e7f8: the loader and the format specification; the browser model joins
+      it once packages reach the app bundles). The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
