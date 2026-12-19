@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "diferente do seu registo",
 	"field_check.value.no_copy": "nenhuma cópia instalada",
 	"field_check.value.probe_raised": "a própria verificação falhou",
+	"field_check.value.unowned": "a medição do menu não tem proprietário",
+	"field_check.value.awaiting_menu_open": "à espera de duas aberturas do menu",
 	"field_check.value.record_unreadable": "lista de esquemas instalados ilegível",
 	"field_check.value.refused": "recusado",
 	"field_check.value.failed": "falhou",

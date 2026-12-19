@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "weicht von ihrem Eintrag ab",
 	"field_check.value.no_copy": "keine installierte Kopie",
 	"field_check.value.probe_raised": "die Prüfung selbst ist fehlgeschlagen",
+	"field_check.value.unowned": "die Menümessung hat keinen Besitzer",
+	"field_check.value.awaiting_menu_open": "wartet darauf, dass das Menü zweimal geöffnet wird",
 	"field_check.value.record_unreadable": "Liste der installierten Belegungen nicht lesbar",
 	"field_check.value.refused": "abgelehnt",
 	"field_check.value.failed": "fehlgeschlagen",

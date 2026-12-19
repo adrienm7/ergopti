@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "différente de son enregistrement",
 	"field_check.value.no_copy": "aucune copie installée",
 	"field_check.value.probe_raised": "la vérification elle-même a échoué",
+	"field_check.value.unowned": "la mesure du menu n’a pas de propriétaire",
+	"field_check.value.awaiting_menu_open": "en attente de deux ouvertures du menu",
 	"field_check.value.record_unreadable": "liste des dispositions installées illisible",
 	"field_check.value.refused": "refusé",
 	"field_check.value.failed": "échec",

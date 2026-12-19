@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "avviker fra registreringen",
 	"field_check.value.no_copy": "ingen installert kopi",
 	"field_check.value.probe_raised": "selve kontrollen mislyktes",
+	"field_check.value.unowned": "menymålingen har ingen eier",
+	"field_check.value.awaiting_menu_open": "venter på at menyen åpnes to ganger",
 	"field_check.value.record_unreadable": "listen over installerte oppsett er uleselig",
 	"field_check.value.refused": "avvist",
 	"field_check.value.failed": "mislyktes",

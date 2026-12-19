@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "distinta de su registro",
 	"field_check.value.no_copy": "ninguna copia instalada",
 	"field_check.value.probe_raised": "la propia comprobación falló",
+	"field_check.value.unowned": "la medición del menú no tiene propietario",
+	"field_check.value.awaiting_menu_open": "a la espera de abrir el menú dos veces",
 	"field_check.value.record_unreadable": "lista de distribuciones instaladas ilegible",
 	"field_check.value.refused": "rechazado",
 	"field_check.value.failed": "falló",

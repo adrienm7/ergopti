@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "diversa dalla sua registrazione",
 	"field_check.value.no_copy": "nessuna copia installata",
 	"field_check.value.probe_raised": "la verifica stessa non è riuscita",
+	"field_check.value.unowned": "la misurazione del menu non ha un proprietario",
+	"field_check.value.awaiting_menu_open": "in attesa di due aperture del menu",
 	"field_check.value.record_unreadable": "elenco dei layout installati illeggibile",
 	"field_check.value.refused": "rifiutato",
 	"field_check.value.failed": "non riuscito",

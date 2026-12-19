@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "記録と一致しません",
 	"field_check.value.no_copy": "インストール済みのコピーなし",
 	"field_check.value.probe_raised": "チェック自体が失敗しました",
+	"field_check.value.unowned": "メニューの計測に所有者がいない",
+	"field_check.value.awaiting_menu_open": "メニューを2回開くのを待機中",
 	"field_check.value.record_unreadable": "インストール済み配列の一覧を読み取れません",
 	"field_check.value.refused": "拒否されました",
 	"field_check.value.failed": "失敗",

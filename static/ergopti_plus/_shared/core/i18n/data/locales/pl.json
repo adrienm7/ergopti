@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "różni się od swojego wpisu",
 	"field_check.value.no_copy": "brak zainstalowanej kopii",
 	"field_check.value.probe_raised": "sama kontrola się nie powiodła",
+	"field_check.value.unowned": "pomiar menu nie ma właściciela",
+	"field_check.value.awaiting_menu_open": "oczekiwanie na dwukrotne otwarcie menu",
 	"field_check.value.record_unreadable": "lista zainstalowanych układów nieczytelna",
 	"field_check.value.refused": "odrzucono",
 	"field_check.value.failed": "niepowodzenie",

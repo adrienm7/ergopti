@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "تختلف عن سجلها",
 	"field_check.value.no_copy": "لا توجد نسخة مثبّتة",
 	"field_check.value.probe_raised": "فشل الفحص نفسه",
+	"field_check.value.unowned": "لا مالك لقياس القائمة",
+	"field_check.value.awaiting_menu_open": "في انتظار فتح القائمة مرتين",
 	"field_check.value.record_unreadable": "قائمة التخطيطات المثبّتة غير قابلة للقراءة",
 	"field_check.value.refused": "مرفوض",
 	"field_check.value.failed": "فشل",

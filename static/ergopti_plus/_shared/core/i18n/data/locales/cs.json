@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "liší se od svého záznamu",
 	"field_check.value.no_copy": "žádná nainstalovaná kopie",
 	"field_check.value.probe_raised": "samotná kontrola selhala",
+	"field_check.value.unowned": "měření nabídky nemá vlastníka",
+	"field_check.value.awaiting_menu_open": "čeká na dvojí otevření nabídky",
 	"field_check.value.record_unreadable": "seznam nainstalovaných rozložení nečitelný",
 	"field_check.value.refused": "odmítnuto",
 	"field_check.value.failed": "selhalo",

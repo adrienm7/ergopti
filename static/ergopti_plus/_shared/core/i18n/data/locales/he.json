@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "שונה מהרישום שלה",
 	"field_check.value.no_copy": "אין עותק מותקן",
 	"field_check.value.probe_raised": "הבדיקה עצמה נכשלה",
+	"field_check.value.unowned": "למדידת התפריט אין בעלים",
+	"field_check.value.awaiting_menu_open": "ממתין לפתיחת התפריט פעמיים",
 	"field_check.value.record_unreadable": "רשימת הפריסות המותקנות לא קריאה",
 	"field_check.value.refused": "נדחה",
 	"field_check.value.failed": "נכשל",

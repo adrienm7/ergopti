@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "wijkt af van de registratie",
 	"field_check.value.no_copy": "geen geïnstalleerde kopie",
 	"field_check.value.probe_raised": "de controle zelf is mislukt",
+	"field_check.value.unowned": "de menumeting heeft geen eigenaar",
+	"field_check.value.awaiting_menu_open": "wacht tot het menu twee keer is geopend",
 	"field_check.value.record_unreadable": "lijst met geïnstalleerde indelingen onleesbaar",
 	"field_check.value.refused": "geweigerd",
 	"field_check.value.failed": "mislukt",

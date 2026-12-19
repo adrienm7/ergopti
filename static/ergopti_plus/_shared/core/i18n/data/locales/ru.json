@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "не совпадает с записью",
 	"field_check.value.no_copy": "нет установленной копии",
 	"field_check.value.probe_raised": "сама проверка не удалась",
+	"field_check.value.unowned": "у измерения меню нет владельца",
+	"field_check.value.awaiting_menu_open": "ожидание двух открытий меню",
 	"field_check.value.record_unreadable": "список установленных раскладок нечитаем",
 	"field_check.value.refused": "отклонено",
 	"field_check.value.failed": "не удалось",

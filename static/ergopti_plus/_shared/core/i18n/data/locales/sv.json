@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "skiljer sig från sin post",
 	"field_check.value.no_copy": "ingen installerad kopia",
 	"field_check.value.probe_raised": "själva kontrollen misslyckades",
+	"field_check.value.unowned": "menymätningen saknar ägare",
+	"field_check.value.awaiting_menu_open": "väntar på att menyn öppnas två gånger",
 	"field_check.value.record_unreadable": "listan över installerade layouter oläsbar",
 	"field_check.value.refused": "nekad",
 	"field_check.value.failed": "misslyckades",

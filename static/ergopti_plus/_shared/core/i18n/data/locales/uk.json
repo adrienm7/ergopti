@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "не збігається із записом",
 	"field_check.value.no_copy": "немає встановленої копії",
 	"field_check.value.probe_raised": "сама перевірка не вдалася",
+	"field_check.value.unowned": "вимірювання меню не має власника",
+	"field_check.value.awaiting_menu_open": "очікування двох відкриттів меню",
 	"field_check.value.record_unreadable": "список встановлених розкладок нечитабельний",
 	"field_check.value.refused": "відхилено",
 	"field_check.value.failed": "не вдалося",

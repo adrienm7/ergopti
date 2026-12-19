@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "अपने रिकॉर्ड से भिन्न",
 	"field_check.value.no_copy": "कोई इंस्टॉल प्रति नहीं",
 	"field_check.value.probe_raised": "जाँच स्वयं विफल रही",
+	"field_check.value.unowned": "मेनू माप का कोई स्वामी नहीं",
+	"field_check.value.awaiting_menu_open": "मेनू दो बार खुलने की प्रतीक्षा",
 	"field_check.value.record_unreadable": "इंस्टॉल लेआउट की सूची पढ़ने योग्य नहीं",
 	"field_check.value.refused": "अस्वीकृत",
 	"field_check.value.failed": "विफल",

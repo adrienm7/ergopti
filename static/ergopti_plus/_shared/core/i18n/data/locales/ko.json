@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "기록과 다름",
 	"field_check.value.no_copy": "설치된 사본 없음",
 	"field_check.value.probe_raised": "검사 자체가 실패함",
+	"field_check.value.unowned": "메뉴 측정의 소유자가 없음",
+	"field_check.value.awaiting_menu_open": "메뉴를 두 번 열기를 기다리는 중",
 	"field_check.value.record_unreadable": "설치된 배열 목록을 읽을 수 없음",
 	"field_check.value.refused": "거부됨",
 	"field_check.value.failed": "실패",

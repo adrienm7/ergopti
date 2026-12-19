@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "afviger fra registreringen",
 	"field_check.value.no_copy": "ingen installeret kopi",
 	"field_check.value.probe_raised": "selve kontrollen mislykkedes",
+	"field_check.value.unowned": "menumålingen har ingen ejer",
+	"field_check.value.awaiting_menu_open": "venter på, at menuen åbnes to gange",
 	"field_check.value.record_unreadable": "listen over installerede layouts er ulæselig",
 	"field_check.value.refused": "afvist",
 	"field_check.value.failed": "mislykkedes",

@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "differs from its record",
 	"field_check.value.no_copy": "no installed copy",
 	"field_check.value.probe_raised": "the check itself failed",
+	"field_check.value.unowned": "the menu measurement has no owner",
+	"field_check.value.awaiting_menu_open": "waiting for the menu to be opened twice",
 	"field_check.value.record_unreadable": "installed layouts list unreadable",
 	"field_check.value.refused": "refused",
 	"field_check.value.failed": "failed",

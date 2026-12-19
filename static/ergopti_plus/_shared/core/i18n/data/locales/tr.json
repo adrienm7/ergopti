@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "kaydından farklı",
 	"field_check.value.no_copy": "kurulu kopya yok",
 	"field_check.value.probe_raised": "denetimin kendisi başarısız oldu",
+	"field_check.value.unowned": "menü ölçümünün sahibi yok",
+	"field_check.value.awaiting_menu_open": "menünün iki kez açılması bekleniyor",
 	"field_check.value.record_unreadable": "kurulu düzenler listesi okunamıyor",
 	"field_check.value.refused": "reddedildi",
 	"field_check.value.failed": "başarısız",

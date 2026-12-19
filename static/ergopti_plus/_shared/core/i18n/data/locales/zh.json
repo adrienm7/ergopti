@@ -486,6 +486,8 @@
 	"field_check.value.digest_mismatch": "与其记录不符",
 	"field_check.value.no_copy": "没有已安装的副本",
 	"field_check.value.probe_raised": "检查本身失败",
+	"field_check.value.unowned": "菜单测量没有所有者",
+	"field_check.value.awaiting_menu_open": "等待菜单打开两次",
 	"field_check.value.record_unreadable": "已安装布局列表无法读取",
 	"field_check.value.refused": "已拒绝",
 	"field_check.value.failed": "失败",
