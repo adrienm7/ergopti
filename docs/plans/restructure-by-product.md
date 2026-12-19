@@ -618,7 +618,8 @@ movable by the rename drill:
    `@ergopti/hotstrings-catalog` in 397735c8, all three through module mounts)
 7. `services` (`ai`, `updater`, `i18n`); `i18n` moved first, on
    2026-12-20 (bb8f69ba), its driver code mounted byte-identical, then `ai` (cb48bbb3),
-   its menus and windows left in the app as views
+   its menus and windows left in the app as views, and `updater`
+   (96a47cdd), its windows left in the app too
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed.
    `site` is done (2026-12-19, 0ae6cb8e): `apps/site`, web-only, with its
