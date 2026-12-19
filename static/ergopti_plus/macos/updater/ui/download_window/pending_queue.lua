@@ -21,6 +21,7 @@ local STATE_KEYS = {
 	showLog = true,
 	done = true,
 	setStep = true,
+	setStepLog = true,
 	setDetail = true,
 	setProgress = true,
 	setError = true,

@@ -82,4 +82,21 @@ helpers.describe("download pending presentation queue (HS-263)", function()
 		helpers.assert_true(helpers.deep_equal(codes, { "resetUI()" }))
 		helpers.assert_eq(dropped, 0)
 	end)
+
+	-- Field report 2026-12-19: the remapping engine install queued its step list before the page loaded, and the
+	-- queue refused "setStepLog", so every install progress note failed with "unknown pending presentation key".
+	helpers.it("accepts every presentation key the download window queues", function()
+		local path = helpers.driver_root() .. "updater/ui/download_window/init.lua"
+		local fh = io.open(path, "r")
+		helpers.assert_true(fh ~= nil, "updater/ui/download_window/init.lua must be readable")
+		local src = fh:read("*a"); fh:close()
+		local keys = {}
+		for key in src:gmatch('eval%b(), "(%a+)"%)') do keys[key] = true end
+		for key in src:gmatch('eval%([^\n]-, "(%a+)"%)') do keys[key] = true end
+		helpers.assert_true(keys.setStepLog == true, "the scan must see the step log command")
+		for key in pairs(keys) do
+			local queue = Queue.new()
+			helpers.assert_true(Queue.push(queue, key, key .. "()"), "the queue must accept " .. key)
+		end
+	end)
 end)
