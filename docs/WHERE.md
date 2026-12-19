@@ -41,5 +41,20 @@ this file is current and that every path below exists.
 
 ## Modules
 
-No module has its `module.json` yet: the restructure moves the code into
-`apps/` and `packages/` one module per batch, and each one appears here.
+### analyzer
+
+Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer. (package, `@ergopti/analyzer`)
+
+- The module: [`packages/analysis/analyzer`](../packages/analysis/analyzer)
+- Change a layout analysis metric: [`packages/analysis/analyzer/src/common/analysis_engine.js`](../packages/analysis/analyzer/src/common/analysis_engine.js)
+- Change the default weights of the layout score: [`packages/analysis/analyzer/catalog/common/score_weights.json`](../packages/analysis/analyzer/catalog/common/score_weights.json)
+- Add a layout to the analyzer's library: [`packages/analysis/analyzer/catalog/common/layout_library.json`](../packages/analysis/analyzer/catalog/common/layout_library.json)
+- Change the layout comparer page: [`packages/analysis/analyzer/src/web`](../packages/analysis/analyzer/src/web)
+
+### optimizer
+
+Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page. (package, `@ergopti/optimizer`)
+
+- The module: [`packages/analysis/optimizer`](../packages/analysis/optimizer)
+- Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
+- Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)

@@ -59,6 +59,8 @@ return {
 		["github.workflows"] = ".github/workflows",
 		["hotstrings_web"] = "packages/hotstrings-web",
 		["keyviz"] = "packages/keyviz",
+		["analyzer"] = "packages/analysis/analyzer",
+		["optimizer"] = "packages/analysis/optimizer",
 		["ergopti.linux"] = "static/ergopti/linux",
 	},
 	products = {

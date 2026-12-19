@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/analyzer",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer.",
+	"license": "MIT",
+	"main": "src/common/analysis_engine.js"
+}

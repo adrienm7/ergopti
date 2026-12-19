@@ -34,6 +34,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { relativeSpeed, tableWalk } = require('./lib/table-walk-speed.cjs');
 const { reportMeasured } = require('./lib/bound-measurements.cjs');
 
@@ -311,7 +312,7 @@ for (const self of ['dead:1dk', '**']) {
 	// The codegen refuses a fidelity that is one value for every corpus.
 	const { checkAnalysers } = require('../codegen/codegen-layout-analysis-data-js.cjs');
 	const models = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'analyser_models.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json'), 'utf8')
 	).analysers;
 	const refusedFidelity = (fidelity) => {
 		try {

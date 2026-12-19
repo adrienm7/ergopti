@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Re-encodes the layouts genkey ships (the `layouts/` folder of
  * semilin/genkey, GPL-3.0, at the pinned commit) into the layout library of
- * the layout analysis (_shared/layouts/data/analysis/layout_library.json) as
+ * the layout analysis (@ergopti/analyzer catalog/common/layout_library.json) as
  * alphabetic blocks, like the Oxeylyzer and cmini ones. Run it again after a
  * change of the rules below; the layout analysis codegen then rebuilds the
  * generated library.
@@ -38,11 +38,11 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const identifiers = require('../lib/identifiers.cjs');
 const { signature, loadReaders } = require('./import-kla-layouts.cjs');
 
-const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json');
+const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
 const SOURCE_ID = 'genkey';
 const SOURCE = {
 	name: 'genkey',

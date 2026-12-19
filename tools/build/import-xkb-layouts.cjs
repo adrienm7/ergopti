@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Re-encodes the Neo family (Neo 2, Bone, KOY, AdNW, Noted, Mine), Optimot
  * 1.8.0 and the Italian QWERTY into the layout library of the layout analysis
- * (_shared/layouts/data/analysis/layout_library.json) from their official
+ * (@ergopti/analyzer catalog/common/layout_library.json) from their official
  * files: xkeyboard-config's `symbols/de` and `symbols/it` (and the `latin`, `level3`,
  * `level5` and `shift` files the variants include), dl.neo-layout.org's
  * `mine_2.39` and XCompose, optimot.fr's Linux XKB and XCompose (in
@@ -49,11 +49,11 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json');
-const FORMATS_PATH = shared('ui', 'layout_analysis', 'layout_formats.js');
-const MODEL_PATH = shared('layouts', 'data', 'analysis', 'analysis_model.json');
+const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
+const FORMATS_PATH = repoPaths.abs('analyzer', 'src', 'common', 'layout_formats.js');
+const MODEL_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analysis_model.json');
 
 // Each source file, at its path in the folder, and its SHA-256.
 const SOURCE_FILES = {

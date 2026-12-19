@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/info_popover.js
+// packages/analysis/analyzer/src/web/info_popover.js
 
 /**
  * ==============================================================================

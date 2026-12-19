@@ -222,6 +222,11 @@ const TREES = [
 ];
 const EXTS = new Set(['.ahk', '.lua', '.js', '.cjs', '.mjs', '.py', '.sh', '.swift', '.toml']);
 const SKIP_DIR = new Set(['tests', 'vendor', '_generated', 'node_modules']);
+// A module mount is an exact copy of a package's files, so each header names
+// the package file to edit, not the mount path (restructure plan section 9.12).
+const MOUNT_DIRS = require('../build/build-module-mounts.cjs')
+	.mountList()
+	.map((mount) => `${mount.to}/`);
 
 // Comment marker the fixer emits per extension (Lua uses three dashes per §3).
 function markerFor(ext, base) {
@@ -282,6 +287,8 @@ for (const tree of TREES) {
 	for (const abs of walk(path.join(BASE, tree.replace('/', path.sep)))) {
 		const ext = path.extname(abs);
 		const base = path.basename(abs);
+		const repoRel = path.relative(ROOT, abs).replace(/\\/g, '/');
+		if (MOUNT_DIRS.some((dir) => repoRel.startsWith(dir))) continue;
 		const rel = expectedRel(abs);
 		if (!rel) continue;
 		const marker = markerFor(ext, base);

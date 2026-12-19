@@ -67,7 +67,7 @@ const ANONYMISATION = /^<fs\s+type="anonymisation"\s*>$/;
 const CORPUS_DIR = repoPaths.abs('corpus');
 const REGISTER_REL = repoPaths.rel('corpus', 'register.json');
 const SOURCES_PATH = path.join(CORPUS_DIR, 'count_table_sources.json');
-const ANALYSIS_DATA_PATH = shared('ui', 'layout_analysis', '_generated', 'analysis_data.js');
+const ANALYSIS_DATA_PATH = repoPaths.abs('analyzer', '_generated', 'analysis_data.js');
 const REGISTER_PATH = path.join(CORPUS_DIR, 'register.json');
 const KINDS = [
 	'leipzig_sentences',

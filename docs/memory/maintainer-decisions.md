@@ -547,7 +547,7 @@ Decided by the maintainer on 2026-11-26, built the same day:
   (`hotstrings.cascade_max_arrows`, one net edit, same-rule guard, `final_result`
   ends it) and the collision priority tiers (individual > section > file > source
   tier, `priority.json`), as `matcher/init.lua` does, in
-  `_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js`
+  `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`
   (`docs/design/layout-analysis.md`, « Typed with the Ergopti+ shortcuts »).
   The user's own end characters and the cascade bound come from the host's
   `loadHotstrings()` answer, the catalogue's defaults otherwise. It runs in a
@@ -4050,7 +4050,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **Pareto tab defaults:** keep them as shipped.
 - **Trace sample text:** keep the fixed sample sentence in the page's language.
 - **Analyser fidelity per corpus kind.** `fidelity` in
-  `_shared/layouts/data/analysis/analyser_models.json` is one value per corpus
+  `packages/analysis/analyzer/catalog/common/analyser_models.json` is one value per corpus
   a scorer reads: `text` (a text corpus, which ships its own counts through
   `textTables`) and `tables` (n-gram tables alone: word lists, count tables,
   blends, « Ma frappe »). genkey is `exact` on texts and `close` on tables;
@@ -4194,7 +4194,7 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 
 ## 2026-12-06 — The optimizer search is measured before it is a Stryker target
 
-`_shared/ui/layout_optimizer/optimizer_core.js` is 1 573 lines and 1 564 mutants, and its search state is a random
+`packages/analysis/optimizer/src/common/optimizer_core.js` is 1 573 lines and 1 564 mutants, and its search state is a random
 walk: `--mutate` scored **80.43 %**, then **85.29 %**, **85.87 %**, **86.96 %**, **87.21 %** and **90.41 %** as six
 waves of tests went in (the problem, the constraints, the change cost, the five methods, one pinned iteration trace
 per method, every exported constant, the kind matrix, every option refusal, and one crowded problem whose problem

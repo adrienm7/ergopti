@@ -49,6 +49,8 @@
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/hotstrings-web",
 		"keyviz": "{packages}/keyviz",
+		"analyzer": "{packages}/analysis/analyzer",
+		"optimizer": "{packages}/analysis/optimizer",
 		"ergopti.linux": "{ergopti}/linux",
 		"site.assets": "{site}/static"
 	},
@@ -82,6 +84,12 @@
 		"site_media",
 		"site_documents",
 		"site_demo"
+	],
+	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
+	"mounts": [
+		{ "to": "{lab.ui}/layout_analysis", "from": ["{analyzer}/src/common", "{analyzer}/src/web"] },
+		{ "to": "{lab.ui}/layout_analysis/_generated", "from": ["{analyzer}/_generated"] },
+		{ "to": "{lab.ui}/layout_optimizer", "from": ["{optimizer}/src/common", "{optimizer}/src/web"] }
 	],
 	"independent_projects": ["packages/hotstrings-web", "video"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",

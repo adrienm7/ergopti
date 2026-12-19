@@ -11,6 +11,8 @@
 			[
 				"agents",
 				"ai",
+				"analysis",
+				"analyzer",
 				"apps",
 				"audit",
 				"bench",
@@ -53,6 +55,7 @@
 				"metrics",
 				"network",
 				"onboarding",
+				"optimizer",
 				"packages",
 				"platform",
 				"ports",

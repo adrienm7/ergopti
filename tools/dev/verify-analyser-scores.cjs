@@ -1635,7 +1635,7 @@ function verifyKeycraft(exe, data) {
 			subjects.push({ name, layout, keyboard: 'iso' });
 		}
 		const manifest = JSON.parse(
-			fs.readFileSync(shared('layouts', 'data', 'analysis', 'corpora.json'), 'utf8')
+			fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'corpora.json'), 'utf8')
 		);
 		const gaps = { text: [], tables: [] };
 		const metricGaps = { text: {}, tables: {} };

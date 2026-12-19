@@ -567,28 +567,28 @@
 		"static/ergopti_plus/_shared/keyboard/engine/layers/script_chords.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/analyser_models.json": {
+		"packages/analysis/analyzer/catalog/common/analyser_models.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/analysis_model.json": {
+		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
 			"slash": 4
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/corpora.json": {
+		"packages/analysis/analyzer/catalog/common/corpora.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/keycraft_reference.json": {
+		"packages/analysis/analyzer/catalog/common/keycraft_reference.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/layout_credits.json": {
+		"packages/analysis/analyzer/catalog/common/layout_credits.json": {
 			"slash": 5
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/layout_library.json": {
+		"packages/analysis/analyzer/catalog/common/layout_library.json": {
 			"slash": 89
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/score_weights.json": {
+		"packages/analysis/analyzer/catalog/common/score_weights.json": {
 			"slash": 4
 		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/sources.json": {
+		"packages/analysis/analyzer/catalog/common/sources.json": {
 			"slash": 21
 		},
 		"static/ergopti_plus/_shared/layouts/data/defaults.json": {
@@ -1053,28 +1053,28 @@
 		"static/ergopti_plus/_shared/ui/layer_editor/layer_model.js": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_fr_88milsms_chat.js": {
+		"packages/analysis/analyzer/_generated/corpus_fr_88milsms_chat.js": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/analyser_scores.js": {
+		"packages/analysis/analyzer/src/common/analyser_scores.js": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/analysis_engine.js": {
+		"packages/analysis/analyzer/src/common/analysis_engine.js": {
 			"slash": 6
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/corpus_files.js": {
+		"packages/analysis/analyzer/src/web/corpus_files.js": {
 			"hop": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/layout_formats.js": {
+		"packages/analysis/analyzer/src/common/layout_formats.js": {
 			"slash": 8
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js": {
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js": {
+		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing_worker.js": {
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_typing_worker.js": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/layout_composer/composer_model.js": {
@@ -1116,7 +1116,7 @@
 		"static/ergopti_plus/_shared/ui/layout_manager/strings.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layout_optimizer/optimizer_core.js": {
+		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"slash": 2
 		},
 		"static/ergopti_plus/_shared/ui/layout_try/try_page.js": {

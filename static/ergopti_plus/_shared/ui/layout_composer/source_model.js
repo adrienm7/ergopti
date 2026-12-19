@@ -99,7 +99,7 @@ var LayoutSource = (function () {
 	// A layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md):
 	// how far back a repeat key reaches, the longest context of a magic rule and
 	// the longest text a rule or a fallback types.
-	// The values of _shared/layouts/data/analysis/analysis_model.json « context_keys »,
+	// The values of @ergopti/analyzer catalog/common/analysis_model.json « context_keys »,
 	// which the Studio's analysis reads (tools/test/test-layout-context-keys.cjs pins
 	// them equal): this classic script has no data file of its own.
 	const CONTEXT_KEYS = Object.freeze({
