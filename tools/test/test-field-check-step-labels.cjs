@@ -26,9 +26,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+// The shared driver folder's anchor, found by its role so its product name stays out.
+const SHARED_ID = Object.keys(repoPaths.manifest.anchors).find((id) => id.endsWith('.shared'));
 
 const root = path.resolve(__dirname, '../..');
-const drivers = path.join(root, 'static/ergopti_plus');
+const drivers = path.dirname(repoPaths.abs(SHARED_ID));
 const localesDir = path.join(drivers, '_shared/core/i18n/data/locales');
 const reportLua = fs.readFileSync(
 	path.join(drivers, '_shared/diagnostics/engine/field_check/report.lua'),

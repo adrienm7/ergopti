@@ -24,13 +24,13 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+// The shared driver folder's anchor, found by its role so its product name stays out.
+const SHARED_ID = Object.keys(repoPaths.manifest.anchors).find((id) => id.endsWith('.shared'));
 
 const catalogue = JSON.parse(
-	fs.readFileSync(
-		path.resolve(__dirname, '../../static/ergopti_plus/_shared/core/i18n/data/locales/fr.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs(SHARED_ID, 'core', 'i18n', 'data', 'locales', 'fr.json'), 'utf8')
 );
 
 /** Second-person pronouns and possessives, singular and plural. */
