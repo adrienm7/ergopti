@@ -9,8 +9,8 @@ command, never a hand edit.
 ## Command
 
 ```sh
-node tools/maintainer/move-folder.cjs --id corpus --to src/shared/corpus            # dry run
-node tools/maintainer/move-folder.cjs --id corpus --to src/shared/corpus --apply
+node tools/maintainer/move-folder.cjs --id corpus --to packages/analysis/corpus            # dry run
+node tools/maintainer/move-folder.cjs --id corpus --to packages/analysis/corpus --apply
 node tools/maintainer/move-folder.cjs --plan moves.json --apply                     # one unit
 ```
 

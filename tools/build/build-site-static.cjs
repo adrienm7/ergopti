@@ -21,6 +21,10 @@
  * 4. Build-time files: an entry's `generated` list names the untracked files a
  *    build step writes into its folder first (the branch writer of predev and
  *    prebuild writes version.json), copied when present and refused when absent.
+ * 5. Kept URLs: an entry's `path` narrows it to one folder below its root or
+ *    anchor, a `*` segment matching any one folder, so a folder whose inside
+ *    was reorganised still serves each old URL from the file's new place (the
+ *    corpus's original/ and frequency/ from its language folders).
  *
  * USAGE:  npm run build (predev and prebuild run this file)
  * ==============================================================================
@@ -40,6 +44,42 @@ if (typeof OUTPUT_REL !== 'string' || !OUTPUT_REL.startsWith('.'))
 	throw new Error('manifest/paths.json public_tree must name a hidden, ignored folder.');
 
 /**
+ * What one public entry publishes: the tracked files below its root or
+ * anchor, or below the folder its `path` names there, where a `*` segment
+ * stands for any one folder (each language of the corpus), minus its exclude
+ * globs.
+ * @param {{from: string, path?: string, exclude?: string[]}} entry A public map entry.
+ * @param {Record<string, string>} ids The resolved path ids.
+ * @returns {{folder: string, inner: (file: string) => string | null}} The
+ *   entry's folder as written (with any `*`), and the URL suffix of a file it
+ *   publishes, null for any other file.
+ * @throws {Error} On an unknown id or a path that is empty, climbs or ends in a slash.
+ */
+function entryFiles(entry, ids) {
+	if (!Object.hasOwn(ids, entry.from)) throw new Error(`public: unknown path id "${entry.from}".`);
+	const segments = entry.path === undefined ? [] : String(entry.path).split('/');
+	if (
+		entry.path !== undefined &&
+		(typeof entry.path !== 'string' ||
+			segments.some((segment) => !/^(\*|[\w-][\w.-]*)$/.test(segment)))
+	)
+		throw new Error(`public: "${entry.from}" has an invalid path "${entry.path}".`);
+	const folder = [ids[entry.from], ...segments].join('/');
+	const escape = (segment) =>
+		segment === '*' ? '[^/]+' : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const below = new RegExp(`^${folder.split('/').map(escape).join('/')}/(.+)$`);
+	const exclude = (entry.exclude || []).map(globToRegExp);
+	return {
+		folder,
+		inner(file) {
+			const match = below.exec(file);
+			if (!match || exclude.some((re) => re.test(match[1]))) return null;
+			return match[1];
+		}
+	};
+}
+
+/**
  * Every published file: its URL path and its tracked source.
  * @param {string[]} tracked Repository-relative tracked files.
  * @param {object} [manifest] A paths manifest (defaults to the committed one).
@@ -52,28 +92,26 @@ function publicFiles(tracked, manifest = repoPaths.manifest) {
 		throw new Error('manifest/paths.json declares no public map.');
 	const byUrl = new Map();
 	for (const entry of entries) {
-		if (!Object.hasOwn(ids, entry.from))
-			throw new Error(`public: unknown path id "${entry.from}".`);
-		const from = ids[entry.from];
+		const { folder, inner } = entryFiles(entry, ids);
 		const prefix = entry.url ? entry.url.replace(/\/?$/, '/') : '';
-		const exclude = (entry.exclude || []).map(globToRegExp);
 		let count = 0;
 		for (const file of tracked) {
-			if (!file.startsWith(`${from}/`)) continue;
-			const inner = file.slice(from.length + 1);
-			if (exclude.some((re) => re.test(inner))) continue;
-			const url = prefix + inner;
+			const suffix = inner(file);
+			if (suffix === null) continue;
+			const url = prefix + suffix;
 			if (byUrl.has(url) && byUrl.get(url) !== file)
 				throw new Error(`public: ${url} is published by both ${byUrl.get(url)} and ${file}.`);
 			byUrl.set(url, file);
 			count++;
 		}
+		if (entry.generated && folder.split('/').includes('*'))
+			throw new Error(`public: ${folder} cannot hold generated files.`);
 		for (const name of entry.generated || []) {
 			const url = prefix + name;
 			if (byUrl.has(url)) throw new Error(`public: ${url} is both tracked and generated.`);
-			byUrl.set(url, `${from}/${name}`);
+			byUrl.set(url, `${folder}/${name}`);
 		}
-		if (!count) throw new Error(`public: "${entry.from}" publishes no file.`);
+		if (!count) throw new Error(`public: "${folder}" publishes no file.`);
 	}
 	return [...byUrl]
 		.map(([url, source]) => ({ url, source }))
@@ -90,11 +128,9 @@ function publicFiles(tracked, manifest = repoPaths.manifest) {
 function publicUrl(file, manifest = repoPaths.manifest) {
 	const ids = repoPaths.resolveIds(manifest);
 	for (const entry of manifest.public) {
-		const from = ids[entry.from];
-		if (!file.startsWith(`${from}/`)) continue;
-		const inner = file.slice(from.length + 1);
-		if ((entry.exclude || []).map(globToRegExp).some((re) => re.test(inner))) continue;
-		return (entry.url ? entry.url.replace(/\/?$/, '/') : '') + inner;
+		const suffix = entryFiles(entry, ids).inner(file);
+		if (suffix === null) continue;
+		return (entry.url ? entry.url.replace(/\/?$/, '/') : '') + suffix;
 	}
 	throw new Error(`public: ${file} is not published by the public map.`);
 }
@@ -117,4 +153,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { OUTPUT_REL, publicFiles, publicUrl };
+module.exports = { OUTPUT_REL, entryFiles, publicFiles, publicUrl };

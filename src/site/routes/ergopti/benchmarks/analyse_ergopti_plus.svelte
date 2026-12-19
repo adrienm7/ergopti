@@ -23,8 +23,9 @@
 		<samp class="kbd-output">pt</samp>
 		en
 		<kbd>,t</kbd>, doivent être remplacés. Un
-		<a href={asset('corpus/conversion_corpus.py')} download class="link">simple script Python</a> permet
-		de faire ces modifications.
+		<a href={asset('corpus/src/common/conversion_corpus.py')} download class="link"
+			>simple script Python</a
+		> permet de faire ces modifications.
 	</p>
 	<p>
 		Toutefois, modifier le corpus rend la comparaison avec les autres dispositions plus compliquée,
