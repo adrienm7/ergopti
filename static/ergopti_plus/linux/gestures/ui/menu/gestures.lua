@@ -16,10 +16,11 @@ local show_info = require("menu.ui.builder.dialogs").show_info
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 local assign_parameterized_action = require("menu.ui.builder.dialogs").assign_parameterized_action
 local slot_binding_rows = require("menu.ui.builder.dialogs").slot_binding_rows
-local SlotReport = require("gestures.engine.slot_report")
 
 --- Builds the gestures submenu.
 local function _build_gestures(ctx)
+	-- Read here: a part module of the composed tray root binds no new top-level name.
+	local SlotReport = require("gestures.engine.slot_report")
 	local receive = ManifestMenu and ManifestMenu.group_receiver("top_level", "gestures")
 	if not receive then return nil end
 	local ge = ctx.gestures
