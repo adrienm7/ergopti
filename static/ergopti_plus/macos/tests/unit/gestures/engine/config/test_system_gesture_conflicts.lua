@@ -58,21 +58,22 @@ helpers.describe("system gesture snapshots (gesture-conflicts)", function()
 			helpers.assert_eq(#pending, 8, "a second read queries the four sources again")
 		end)
 	end)
-	helpers.it("checks the live enabled posture at boot completion and warns once per group", function()
+	helpers.it("shows no boot dialog for a slot macOS holds, the two-finger tap included", function()
 		fixture(function(subject, pending, notices)
 			local enabled = false
 			local actions = { tap_2 = "lookup", swipe_3_left = "word_prev", swipe_3_right = "word_next" }
 			subject.apply_all_overrides(actions, function() return enabled end)
 			helpers.assert_eq(#notices, 0)
 			enabled = true
-			for _, task in ipairs(pending) do task.done(0, "TrackpadRightClick = 1; TrackpadThreeFingerDrag = 1;", "") end
-			-- The held three-finger swipe is greyed and never fired: only the
-			-- two-finger tap, which both would handle, gets a dialog
-			helpers.assert_eq(#notices, 1)
-			helpers.assert_eq(notices[1].key, "tap_2_conflict")
-			subject.apply_all_overrides(actions, function() return enabled end)
-			for _, task in ipairs(pending) do task.done(0, "TrackpadRightClick = 1;", "") end
-			helpers.assert_eq(#notices, 1)
+			for _, task in ipairs(pending) do
+				task.done(0, "TrackpadRightClick = 1; Clicking = 1; TrackpadThreeFingerDrag = 1;", "")
+			end
+			-- Every slot macOS holds is greyed and never fired, the two-finger tap
+			-- included since it is the secondary click (field report 2026-12-19):
+			-- "both will react" would be false, so no dialog
+			helpers.assert_eq(#notices, 0)
+			helpers.assert_eq(subject.slot_system_state("tap_2"), "taken")
+			helpers.assert_eq(subject.slot_system_state("swipe_3_left"), "taken")
 		end)
 	end)
 	-- Field E2E 2026-11-05: a read that returned nothing opened five dialogs at boot
@@ -114,7 +115,7 @@ helpers.describe("system gesture snapshots (gesture-conflicts)", function()
 		fixture(function(subject, pending)
 			subject.refresh()
 			for _, task in ipairs(pending) do task.done(0,
-				"TrackpadRightClick = 1; TrackpadThreeFingerDrag = 1; TrackpadThreeFingerHorizSwipeGesture = 0;", "") end
+				"TrackpadRightClick = 1; Clicking = 1; TrackpadThreeFingerDrag = 1; TrackpadThreeFingerHorizSwipeGesture = 0;", "") end
 			helpers.assert_type(subject.on_action_changed("tap_2", "lookup"), "table")
 			helpers.assert_type(subject.on_action_changed("swipe_3_left", "word_prev"), "table")
 		end)

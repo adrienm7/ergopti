@@ -60,12 +60,18 @@ local REQUIRED = {
 		text_idle = "string", fallback_accent = "string",
 	},
 	transparency = { alpha_active = "number", alpha_idle = "number" },
+	edit = {
+		min_scale = "number", max_scale = "number", bar_height = "number", bar_min_width = "number",
+		bar_font_size = "number", bar_background_alpha = "number", button_radius = "number",
+		outline_width = "number", grip_size = "number",
+		simulation_center_wpm = "number", simulation_swing_wpm = "number", simulation_period_s = "number",
+	},
 	neutral_sources = { none = "boolean", manual = "boolean" },
 }
 
 -- Strings that are names, not colours: the Storage keys of the saved position.
 local REQUIRED_NAMES = {
-	position = { storage_x = true, storage_y = true, storage_pair = true },
+	position = { storage_x = true, storage_y = true, storage_scale = true, storage_pair = true },
 }
 
 -- Non-empty lists of names: the typing burst rule's KeyboardEvent.code names and
@@ -93,6 +99,15 @@ function M.validate(canon)
 				return nil, string.format("[%s].%s is not a #RRGGBB colour", section, key)
 			end
 		end
+	end
+	-- A size the user could never reach, or one that inverts the bounds, is no
+	-- range to clamp a saved size into.
+	local edit = canon.edit
+	if edit.min_scale <= 0 or edit.max_scale < edit.min_scale then
+		return nil, "[edit].min_scale must be positive and no greater than [edit].max_scale"
+	end
+	if edit.simulation_period_s <= 0 or edit.simulation_swing_wpm > edit.simulation_center_wpm then
+		return nil, "[edit] simulation needs a positive period and a swing no wider than its centre"
 	end
 	for section, keys in pairs(REQUIRED_NAMES) do
 		if type(canon[section]) ~= "table" then return nil, "missing [" .. section .. "]" end
@@ -507,28 +522,147 @@ function M.widget_visible(ctx)
 		and (ctx.last_break_s == nil or ctx.last_break_s < input)
 end
 
---- The pill's default top-left corner: the screen's bottom-right, inset.
+--- The pill's size at scale 1, from the canon.
+--- @param canon table
+--- @return number width, number height
+function M.pill_size(canon)
+	local c = canon.compact
+	return c.width, c.height_number + c.height_gap + c.height_unit
+end
+
+--- A size factor brought inside the canon's [edit] bounds; anything that is not
+--- a finite number is no size, and answers nil.
+--- @param canon table
+--- @param scale any
+--- @return number|nil
+function M.clamp_scale(canon, scale)
+	if type(scale) ~= "number" and type(scale) ~= "string" then return nil end
+	scale = tonumber(scale)
+	if not scale or scale ~= scale or scale == math.huge or scale == -math.huge then return nil end
+	return math.max(canon.edit.min_scale, math.min(canon.edit.max_scale, scale))
+end
+
+--- The band a bottom Dock (macOS), taskbar (Windows) or panel (Linux) reserves:
+--- the strip between the visible frame's bottom and the full screen's bottom.
+--- A Dock on the left or right, or one that hides itself, reserves no strip at
+--- the bottom; nor does a strip thinner than the smallest pill the canon
+--- allows ([edit].min_scale), which is what an auto-hidden Dock's trigger
+--- edge leaves, and a pill that thin could not be read.
+--- @param canon table
+--- @param full table { x, y, w, h } — the whole screen.
+--- @param visible table { x, y, w, h } — the screen minus menu bar and Dock.
+--- @return table|nil { top, bottom } in screen coordinates, nil without a bottom band.
+function M.dock_band(canon, full, visible)
+	if type(full) ~= "table" or type(visible) ~= "table" then return nil end
+	local full_bottom = full.y + full.h
+	local visible_bottom = visible.y + visible.h
+	local _, pill_h = M.pill_size(canon)
+	if full_bottom - visible_bottom < pill_h * canon.edit.min_scale then return nil end
+	return { top = visible_bottom, bottom = full_bottom }
+end
+
+--- The pill's default place and size: at the visible frame's bottom-right,
+--- and, over a bottom Dock, exactly as tall as the Dock, its top on the Dock's
+--- top and its bottom on the Dock's bottom (maintainer, 2026-12-19). Without
+--- a bottom band (a Dock on a side or hidden) there is no height to match:
+--- the pill keeps its canon size ([compact], scale 1, clamped to [edit]) and
+--- sits [compact].edge_margin inside the visible frame's corner, clear of a
+--- side Dock.
+--- @param canon table
+--- @param full table { x, y, w, h } — the whole screen.
+--- @param visible table|nil { x, y, w, h } — the visible frame; nil = the whole screen.
+--- @return number x, number y, number scale The pill's top-left and its size factor.
+function M.default_placement(canon, full, visible)
+	visible = visible or full
+	local pill_w, pill_h = M.pill_size(canon)
+	local margin = canon.compact.edge_margin
+	local right = visible.x + visible.w - margin
+	local band = M.dock_band(canon, full, visible)
+	if band then
+		local scale = M.clamp_scale(canon, (band.bottom - band.top) / pill_h)
+		local height = pill_h * scale
+		-- A band taller than max_scale allows keeps the pill on the Dock's bottom.
+		return right - pill_w * scale, band.bottom - height, scale
+	end
+	local scale = M.clamp_scale(canon, 1)
+	return right - pill_w * scale, visible.y + visible.h - pill_h * scale - margin, scale
+end
+
+--- The pill's default top-left corner at its canon size: the screen's
+--- bottom-right, inset — default_placement() with no Dock to match.
 --- @param canon table
 --- @param screen table { x, y, w, h } — the full screen.
 --- @return number x, number y
 function M.default_anchor(canon, screen)
-	local c = canon.compact
-	local height = c.height_number + c.height_gap + c.height_unit
-	return screen.x + screen.w - c.width - c.edge_margin, screen.y + screen.h - height - c.edge_margin
+	local x, y = M.default_placement(canon, screen, screen)
+	return x, y
+end
+
+--- A saved place brought back onto a screen that still exists: the screen
+--- holding the pill's centre, else the first (main) one, with the whole pill
+--- inside it. A display that was unplugged no longer strands the widget.
+--- @param canon table
+--- @param x number The pill's top-left.
+--- @param y number
+--- @param scale number
+--- @param screens table Array of { x, y, w, h }, the main screen first.
+--- @return number x, number y
+function M.clamp_anchor(canon, x, y, scale, screens)
+	if type(screens) ~= "table" or not screens[1] then return x, y end
+	local pill_w, pill_h = M.pill_size(canon)
+	local w, h = pill_w * scale, pill_h * scale
+	local cx, cy = x + w / 2, y + h / 2
+	local target = screens[1]
+	for _, screen in ipairs(screens) do
+		if cx >= screen.x and cx < screen.x + screen.w and cy >= screen.y and cy < screen.y + screen.h then
+			target = screen
+			break
+		end
+	end
+	local nx = math.max(target.x, math.min(x, target.x + target.w - w))
+	local ny = math.max(target.y, math.min(y, target.y + target.h - h))
+	return nx, ny
+end
+
+-- The frame fields that are lengths, scaled with the widget's size.
+local SCALED_FIELDS = {
+	"width", "height", "radius", "number_font_size", "unit_font_size", "height_number", "strip_y",
+	"height_unit", "padding", "bottom", "border_width", "line_width", "text_size",
+}
+
+--- A frame at the user's size: every length times `scale`, the curve too.
+--- Scaling a scaled frame composes: its `scale` field is the total factor.
+--- @param frame table From compact_frame() or graph_frame().
+--- @param scale number
+--- @return table A new frame; the input is untouched.
+function M.scale_frame(frame, scale)
+	local out = {}
+	for key, value in pairs(frame) do out[key] = value end
+	out.scale = (frame.scale or 1) * scale
+	for _, key in ipairs(SCALED_FIELDS) do
+		if type(frame[key]) == "number" then out[key] = frame[key] * scale end
+	end
+	if type(frame.points) == "table" then
+		out.points = {}
+		for index, point in ipairs(frame.points) do
+			out.points[index] = { x = point.x * scale, y = point.y * scale }
+		end
+	end
+	return out
 end
 
 --- Where a frame's top-left goes for the pill anchored at (x, y): the graph
 --- shares the pill's bottom-right corner.
 --- @param canon table
---- @param frame table From compact_frame() or graph_frame().
+--- @param frame table From compact_frame() or graph_frame(), scaled or not.
 --- @param anchor_x number
 --- @param anchor_y number
 --- @return number x, number y
 function M.frame_origin(canon, frame, anchor_x, anchor_y)
 	if frame.mode ~= "graph" then return anchor_x, anchor_y end
-	local c = canon.compact
-	local pill_h = c.height_number + c.height_gap + c.height_unit
-	return anchor_x + c.width - frame.width, anchor_y + pill_h - frame.height
+	local scale = frame.scale or 1
+	local pill_w, pill_h = M.pill_size(canon)
+	return anchor_x + pill_w * scale - frame.width, anchor_y + pill_h * scale - frame.height
 end
 
 --- The pill anchor for a frame whose top-left the user dragged to (x, y).
@@ -539,9 +673,100 @@ end
 --- @return number anchor_x, number anchor_y
 function M.anchor_from_origin(canon, frame, x, y)
 	if frame.mode ~= "graph" then return x, y end
-	local c = canon.compact
-	local pill_h = c.height_number + c.height_gap + c.height_unit
-	return x + frame.width - c.width, y + frame.height - pill_h
+	local scale = frame.scale or 1
+	local pill_w, pill_h = M.pill_size(canon)
+	return x + frame.width - pill_w * scale, y + frame.height - pill_h * scale
+end
+
+
+
+
+-- =========================================
+-- =========================================
+-- ======= 5/ Placing it by hand ===========
+-- =========================================
+-- =========================================
+
+--- A believable typing speed for the widget while the user places it: a slow
+--- swell with two quicker ripples over it, inside the canon's centre ± swing,
+--- so the readout and the graph move as they do while typing.
+--- @param canon table
+--- @param t number Seconds, any origin.
+--- @return number Whole words per minute, never negative.
+function M.simulated_wpm(canon, t)
+	local e = canon.edit
+	local phase = 2 * math.pi * t / e.simulation_period_s
+	local wave = 0.6 * math.sin(phase) + 0.3 * math.sin(phase * 2.7 + 1) + 0.1 * math.sin(phase * 7.3 + 2)
+	return math.max(0, math.floor(e.simulation_center_wpm + e.simulation_swing_wpm * wave + 0.5))
+end
+
+--- How the edit chrome is drawn: the [edit] sizes, with colours the widget
+--- already has rather than new ones, so the theme's palette stays the source.
+--- The bar takes the graph panel's background, the done button the manual
+--- keystroke colour, and its label and the outline the active text colour.
+--- @param canon table
+--- @return table A fresh table the caller may keep.
+function M.edit_style(canon)
+	local style = {}
+	for key, value in pairs(canon.edit) do style[key] = value end
+	style.bar_background = canon.graph.background
+	style.button_background = canon.colors.bg_manual
+	style.text_color = canon.colors.text_active
+	style.outline_color = canon.colors.text_active
+	return style
+end
+
+--- The surface while the widget is being placed: the frame with a bar above
+--- it holding the done button, the bar at least [edit].bar_min_width wide so
+--- its label fits a small pill, and a resize grip in the frame's bottom-right
+--- corner. The surface's right edge stays on the frame's right edge.
+--- @param canon table
+--- @param frame table A scaled frame.
+--- @return table { width, height, frame_x, frame_y, bar, button, grip } in surface coordinates.
+function M.edit_layout(canon, frame)
+	local e = canon.edit
+	local width = math.max(frame.width, e.bar_min_width)
+	local frame_x = width - frame.width
+	local inset = e.outline_width
+	return {
+		width = width,
+		height = frame.height + e.bar_height,
+		frame_x = frame_x,
+		frame_y = e.bar_height,
+		bar = { x = 0, y = 0, w = width, h = e.bar_height },
+		button = { x = inset, y = inset, w = width - 2 * inset, h = e.bar_height - 2 * inset },
+		grip = { x = width - e.grip_size, y = e.bar_height + frame.height - e.grip_size,
+			w = e.grip_size, h = e.grip_size },
+	}
+end
+
+local function inside(rect, x, y)
+	return x >= rect.x and x < rect.x + rect.w and y >= rect.y and y < rect.y + rect.h
+end
+
+--- What a press at (x, y) on the editing surface does.
+--- @param layout table From edit_layout().
+--- @param x number Surface coordinates.
+--- @param y number
+--- @return string "done", "resize" or "move".
+function M.edit_hit(layout, x, y)
+	if inside(layout.button, x, y) then return "done" end
+	if inside(layout.grip, x, y) then return "resize" end
+	return "move"
+end
+
+--- The size a grip drag gives: the pill grows with the pointer's larger
+--- relative move, so the widget keeps its proportions.
+--- @param canon table
+--- @param start_scale number The size when the drag began.
+--- @param dx number Pointer travel since then.
+--- @param dy number
+--- @return number scale Inside the [edit] bounds.
+function M.resize_scale(canon, start_scale, dx, dy)
+	local pill_w, pill_h = M.pill_size(canon)
+	local by_w = (pill_w * start_scale + dx) / pill_w
+	local by_h = (pill_h * start_scale + dy) / pill_h
+	return M.clamp_scale(canon, math.max(by_w, by_h))
 end
 
 return M

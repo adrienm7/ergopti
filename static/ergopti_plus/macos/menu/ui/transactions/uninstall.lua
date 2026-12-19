@@ -6,10 +6,68 @@
 --- Confirms removal of the exact bundled application and hands it to a native
 --- worker. The worker requires both explicit authorization and a clean kernel
 --- observation of the driver's exit before it may move the app to the Trash.
+---
+--- The confirmation names where the settings, logs, cache and credentials are
+--- kept, then offers to keep them (the default) or to erase them too. Erasing
+--- is done by the same worker after the bundle is gone, because the driver
+--- writes its logs and metrics until its last moment.
 --- ==============================================================================
 
 local M = {}
 local owner = nil
+
+--- Removes the trailing slashes a resolved folder carries.
+--- @param path string Absolute folder.
+--- @return string
+local function bare(path)
+	local trimmed = tostring(path):gsub("/+$", "")
+	return trimmed
+end
+
+--- Folders the erase-everything choice removes, and the texts that name them.
+--- Each comes from its path owner; the worker revalidates every one of them.
+--- @param paths table settings.engine.paths, or a test double.
+--- @param home string|nil The HOME of this session.
+--- @return table { config, logs, internal = { support, cache }, folders }
+function M.data_locations(paths, home)
+	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then
+		error("uninstall.data_locations: an absolute HOME is required", 2)
+	end
+	local AppDirs = require("core.fs.engine.app_dirs")
+	local root = bare(home)
+	local support = root .. "/" .. AppDirs.macos.support_relative
+	local locations = {
+		config = bare(paths.get_config_dir()),
+		logs = bare(paths.get_logs_dir()),
+		internal = { support, bare(paths.cache_dir()) },
+		folders = {},
+	}
+	local candidates = { locations.config, locations.logs, support, locations.internal[2],
+		root .. "/Library/Application Support/" .. AppDirs.owned_runtime.macos_folder_name }
+	-- A folder inside another one goes with it, and each folder is named once.
+	for index, folder in ipairs(candidates) do
+		local covered = false
+		for other_index, other in ipairs(candidates) do
+			if other_index ~= index and (folder:sub(1, #other + 1) == other .. "/"
+				or (other == folder and other_index < index)) then
+				covered = true
+			end
+		end
+		if not covered then locations.folders[#locations.folders + 1] = folder end
+	end
+	return locations
+end
+
+--- Asks whether to keep the personal data (the default) or erase it too.
+--- @return string|nil "keep", "erase", or nil when the user cancels.
+local function choose_data_policy(dialog, i18n, title)
+	local keep, erase = i18n.get("dialog.uninstall.keep_data"), i18n.get("dialog.uninstall.erase_all")
+	local picked = dialog.choose(title, i18n.get("dialog.uninstall.erase_question"), { keep, erase },
+		i18n.get("button.cancel"), keep)
+	if picked == 1 then return "keep" end
+	if picked == 2 then return "erase" end
+	return nil
+end
 
 --- Starts one confirmed uninstall transaction without blocking the run loop.
 --- @param deps table|nil Injectable menu and native process capabilities.
@@ -45,15 +103,33 @@ function M.run(deps)
 	end
 	local executable, detail, environment = resolver.resolve()
 	if not executable then fail(detail); return false end
+	local resolved, locations = pcall(M.data_locations,
+		deps.paths or require("settings.engine.paths"), (deps.getenv or os.getenv)("HOME"))
+	if not resolved then fail(locations); return false end
 	local remove = i18n.get("button.remove")
-	if dialog.block_alert(title, i18n.get("dialog.uninstall.confirm"), remove,
-		i18n.get("button.cancel"), "warning") ~= remove then
+	local confirmation = i18n.format("dialog.uninstall.confirm_with_locations",
+		locations.config, locations.logs, table.concat(locations.internal, "\n"),
+		i18n.get("dialog.uninstall.credentials_keychain"))
+	if dialog.block_alert(title, confirmation, remove, i18n.get("button.cancel"), "warning") ~= remove then
+		owner = nil
+		return false
+	end
+	local asked, policy = pcall(choose_data_policy, dialog, i18n, title)
+	if not asked then fail(policy); return false end
+	if policy == nil then
 		owner = nil
 		return false
 	end
 	if lifecycle.is_pending() then fail("another terminal transaction is pending"); return false end
+	local arguments = { "--uninstall", title, failure }
+	if policy == "erase" then
+		arguments = { "--uninstall-erase-all", title, failure, i18n.get("dialog.uninstall.erase_incomplete") }
+		for _, folder in ipairs(locations.folders) do arguments[#arguments + 1] = folder end
+	end
+	logger.info("menu.ui.transactions.uninstall", "Uninstall confirmed; personal data %s.",
+		policy == "erase" and "will be erased" or "kept")
 	transaction.phase = "preparing"
-	transaction.task = shell.spawn(executable, { "--uninstall", title, failure }, function(code)
+	transaction.task = shell.spawn(executable, arguments, function(code)
 		if owner == transaction then fail("native worker exited with status " .. tostring(code)) end
 	end, function(_, stdout)
 		if owner ~= transaction then return false end

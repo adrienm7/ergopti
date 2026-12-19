@@ -212,10 +212,46 @@ helpers.describe("Conflicts — slots taken by a macOS gesture", function()
 		helpers.assert_eq(conflicts.slot_system_state("swipe_4_down"), "free", "App Exposé is off in the Dock")
 		helpers.assert_eq(conflicts.slot_system_state("tap_3"), "free", "Look up is off")
 		helpers.assert_eq(conflicts.slot_system_state("swipe_3_left"), "free")
-		helpers.assert_eq(conflicts.slot_system_state("swipe_2_left_up"), "free", "two-finger touches never block")
+		helpers.assert_eq(conflicts.slot_system_state("swipe_2_left_up"), "taken", "a moving pair is the native scroll")
 		helpers.assert_true(conflicts.slot_held_by_system("swipe_4_right"))
 		helpers.assert_true(not conflicts.slot_held_by_system("tap_3"))
 		cleanup()
+	end)
+
+	-- Field report 2026-12-19 (macOS 26): every two-finger row was editable,
+	-- and a bound one ran on top of the scroll or the secondary click.
+	helpers.it("takes every two-finger swipe, diagonals included, whatever the Trackpad settings", function()
+		for _, output in ipairs({ "", "{\n    AppleEnableSwipeNavigateWithScrolls = 0;\n    TrackpadScroll = 0;\n}\n" }) do
+			local conflicts, _warnings, _commands, cleanup = load_with_macos_preferences(output)
+			for _, dir in ipairs({ "left", "right", "up", "down", "left_up", "right_up", "left_down", "right_down" }) do
+				helpers.assert_eq(conflicts.slot_system_state("swipe_2_" .. dir), "taken", "swipe_2_" .. dir)
+			end
+			helpers.assert_type(conflicts.on_action_changed("swipe_2_left", "word_prev"), "table",
+				"no macOS switch turns two-finger scrolling off")
+			cleanup()
+		end
+		package.loaded["gestures.engine.conflicts"] = nil
+		local fresh = helpers.load_with_stubs("gestures.engine.conflicts")
+		helpers.assert_true(fresh.slot_held_by_system("swipe_2_up"), "held even before the boot read")
+		package.loaded["gestures.engine.conflicts"] = nil
+	end)
+
+	helpers.it("takes the two-finger tap only while it is the secondary click with Tap to click", function()
+		local cases = {
+			{ "TrackpadRightClick = 1;\n    Clicking = 1;", "taken", "secondary click and Tap to click are on" },
+			{ "Clicking = 1;", "taken", "an unwritten secondary click is the macOS default, on" },
+			{ "\"com.apple.mouse.tapBehavior\" = 1;", "taken", "the current-host Tap to click counts too" },
+			{ "TrackpadRightClick = 0;\n    Clicking = 1;", "free", "the two-finger secondary click is off" },
+			{ "TrackpadRightClick = 1;\n    Clicking = 0;", "free", "without Tap to click a light tap is no click" },
+			{ "TrackpadRightClick = 1;", "free", "Tap to click is off by default" },
+		}
+		for _, case in ipairs(cases) do
+			local conflicts, _warnings, _commands, cleanup = load_with_macos_preferences(
+				"{\n    " .. case[1] .. "\n}\n")
+			helpers.assert_eq(conflicts.slot_system_state("tap_2"), case[2], case[3])
+			helpers.assert_eq(conflicts.on_action_changed("tap_2", "right_click_toggle") ~= nil, case[2] == "taken", case[3])
+			cleanup()
+		end
 	end)
 
 	helpers.it("frees every slot once the macOS gestures are off, App Exposé included", function()

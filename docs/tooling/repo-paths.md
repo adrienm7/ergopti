@@ -125,7 +125,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `docs.tooling`                  | `docs/tooling`                                          | `{docs}/tooling`                              |
 | `github.workflows`              | `.github/workflows`                                     | `{github}/workflows`                          |
 | `hotstrings_web`                | `packages/hotstrings-web`                               | `{packages}/hotstrings-web`                   |
-| `keyviz`                        | `packages/keyviz`                                       | `{packages}/keyviz`                           |
+| `keyviz`                        | `packages/layout/keyviz`                                | `{packages}/layout/keyviz`                    |
 | `analyzer`                      | `packages/analysis/analyzer`                            | `{packages}/analysis/analyzer`                |
 | `optimizer`                     | `packages/analysis/optimizer`                           | `{packages}/analysis/optimizer`               |
 | `ergopti.linux`                 | `static/ergopti/linux`                                  | `{ergopti}/linux`                             |

@@ -2677,14 +2677,25 @@ end)
 -- asked to use it) or logged as still off.
 local PendingLayoutActivation = require("layouts.engine.pending_layout_activation")
 PendingLayoutActivation.init(PendingLayoutActivation.production_deps())
+-- The input-source field probe's leftover EPProbe* layouts are removed first:
+-- the enabled-list edit takes one change at a time, so the resume follows it.
+local ProbeLeftovers = require("layouts.engine.probe_leftovers")
+ProbeLeftovers.init(ProbeLeftovers.production_deps())
 hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function()
 	local reported, report_err = xpcall(require("layouts.engine.registry.install").report_duplicate_bundles, debug.traceback)
 	if not reported then
 		Logger.error(LOG, "The duplicate keyboard-layout bundles could not be listed: %s", tostring(report_err))
 	end
-	local resumed, resume_err = xpcall(PendingLayoutActivation.resume, debug.traceback)
-	if not resumed then
-		Logger.error(LOG, "The pending keyboard layouts could not be checked: %s", tostring(resume_err))
+	local function resume_pending()
+		local resumed, resume_err = xpcall(PendingLayoutActivation.resume, debug.traceback)
+		if not resumed then
+			Logger.error(LOG, "The pending keyboard layouts could not be checked: %s", tostring(resume_err))
+		end
+	end
+	local cleaned, clean_err = xpcall(ProbeLeftovers.run, debug.traceback, resume_pending)
+	if not cleaned then
+		Logger.error(LOG, "The input-source probe leftovers could not be removed: %s", tostring(clean_err))
+		resume_pending()
 	end
 end)
 

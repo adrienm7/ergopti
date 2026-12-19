@@ -11,8 +11,12 @@
 ---    finger macOS gesture is on, the Ergopti slots it covers are "taken"
 ---    (slot_system_state): the menu greys them and the engine does not fire
 ---    them. The preferences are only read, never written.
---- 2. Two-finger touches (scroll, secondary click) never block a slot: they are
----    the pointer itself, and the engine already leaves those axes to macOS.
+--- 2. Two-finger gestures are macOS's too (maintainer, 2026-12-19, reversing
+---    the 2026-11-03 exception): a pair moving in any direction, diagonals
+---    included, is the native scroll, which macOS cannot turn off and which the
+---    engine never swallows for two fingers, so every two-finger swipe slot is
+---    always taken; the two-finger tap is taken while it is the secondary click
+---    (« Click or tap with two fingers » with « Tap to click »).
 --- 3. The snapshot is re-read by a cheap timer (recheck), off the touch path, so
 ---    turning a macOS gesture back on greys and suspends its slot, and turning it
 ---    off brings the slot back, without a reload.
@@ -66,16 +70,17 @@ local boot_notified = false
 local logged_posture = {}
 local SETTINGS_URL = "x-apple.systempreferences:com.apple.Trackpad-Settings.extension"
 local THREE_FINGER_DRAG_KEYS = { "TrackpadThreeFingerDrag", "com.apple.trackpad.threeFingerDragGesture" }
+-- A two-finger tap is a click only under « Tap to click »: the Trackpad domains
+-- store it as Clicking, the current-host global domain as tapBehavior.
+local TAP_TO_CLICK_KEYS = { "Clicking", "com.apple.mouse.tapBehavior" }
 
 local MACOS_PREFERENCE_KEYS = {
 	"TrackpadRightClick",
+	"Clicking",
+	"com.apple.mouse.tapBehavior",
 	"TrackpadThreeFingerDrag",
 	"com.apple.trackpad.threeFingerDragGesture",
 	"TrackpadPinch",
-	"TrackpadScroll",
-	"AppleEnableSwipeNavigateWithScrolls",
-	"TrackpadTwoFingerFromRightEdgeSwipeGesture",
-	"com.apple.trackpad.twoFingerFromRightEdgeSwipeGesture",
 	"TrackpadThreeFingerTapGesture",
 	"com.apple.trackpad.threeFingerTapGesture",
 	"TrackpadThreeFingerHorizSwipeGesture",
@@ -95,30 +100,34 @@ local MACOS_PREFERENCE_KEYS = {
 -- `blocks` marks the groups whose slots are taken while the macOS gesture is
 -- on; `absent_on` is what an unwritten preference means, the macOS default
 -- (three-finger swipes are off in a default install, four-finger ones on);
--- `dock` is the Dock switch the vertical swipes also need, with its default.
+-- `gate` is a second switch the gesture also needs, with its default (the Dock
+-- switch of a vertical swipe, Tap to click for the two-finger tap); `always`
+-- marks a gesture no preference turns off.
 local MACOS_GESTURE_GROUPS = {
 	{
-		key = "tap_2_conflict", slots = { "tap_2" },
-		description = i18n.get("gesture.slots.tap_2"),
-		hint = i18n.get("menu.gestures.open_settings"),
+		key          = "tap_2_conflict",
+		slots        = { "tap_2" },
+		description  = i18n.get("gestures.conflict_desc_tap_2"),
+		hint         = i18n.get("gestures.conflict_hint_tap_2"),
 		settings_url = SETTINGS_URL,
-		preferences = { "TrackpadRightClick" },
+		preferences  = { "TrackpadRightClick" },
+		gate         = { keys = TAP_TO_CLICK_KEYS, absent_on = false },
+		blocks       = true, absent_on = true,
 	},
+	-- Two-finger motion is scrolling on both axes, and horizontally also the
+	-- swipe between pages: no Trackpad switch frees these slots (field report
+	-- 2026-12-19, every row was editable and both actions ran).
 	{
 		key          = "swipe_2_conflict",
-		slots        = { 
+		slots        = {
 			"swipe_2_left", "swipe_2_right", "swipe_2_up", "swipe_2_down",
 			"swipe_2_left_up", "swipe_2_right_up", "swipe_2_left_down", "swipe_2_right_down"
 		},
 		description  = i18n.get("gestures.conflict_desc_swipe_2"),
-		hint         = i18n.get("gestures.conflict_hint_swipe_2"),
+		hint         = i18n.get("gestures.conflict_hint_swipe_2_scroll"),
 		settings_url = SETTINGS_URL,
-		preferences  = {
-			"TrackpadScroll",
-			"AppleEnableSwipeNavigateWithScrolls",
-			"TrackpadTwoFingerFromRightEdgeSwipeGesture",
-			"com.apple.trackpad.twoFingerFromRightEdgeSwipeGesture",
-		},
+		preferences  = {},
+		blocks       = true, always = true,
 	},
 	{
 		key          = "tap_3_conflict",
@@ -170,7 +179,7 @@ local MACOS_GESTURE_GROUPS = {
 		hint         = i18n.get("gestures.conflict_hint_swipe_4_vert"),
 		settings_url = SETTINGS_URL,
 		preferences  = { "TrackpadFourFingerVertSwipeGesture", "com.apple.trackpad.fourFingerVertSwipeGesture" },
-		dock         = { key = "showMissionControlGestureEnabled", absent_on = true },
+		gate         = { keys = { "showMissionControlGestureEnabled" }, absent_on = true },
 		blocks       = true, absent_on = true,
 	},
 	{
@@ -183,7 +192,7 @@ local MACOS_GESTURE_GROUPS = {
 		hint         = i18n.get("gestures.conflict_hint_swipe_4_vert"),
 		settings_url = SETTINGS_URL,
 		preferences  = { "TrackpadFourFingerVertSwipeGesture", "com.apple.trackpad.fourFingerVertSwipeGesture" },
-		dock         = { key = "showAppExposeGestureEnabled", absent_on = false },
+		gate         = { keys = { "showAppExposeGestureEnabled" }, absent_on = false },
 		blocks       = true, absent_on = true,
 	},
 }
@@ -425,12 +434,14 @@ local function preference_on(keys, preferences, absent_on)
 end
 
 --- Native dragging and swiping are independent policies, not aliases of each
---- other. A vertical swipe whose Dock switch is off does nothing in macOS.
+--- other. A gesture whose gate is off (a vertical swipe's Dock switch, Tap to
+--- click for the two-finger tap) does nothing in macOS.
 --- @param grp table Gesture conflict group.
 --- @param preferences table Cached native values.
 --- @return boolean disabled
 local function macos_gesture_is_disabled(grp, preferences)
-	if grp.dock and not preference_on({ grp.dock.key }, preferences, grp.dock.absent_on) then
+	if grp.always then return false end
+	if grp.gate and not preference_on(grp.gate.keys, preferences, grp.gate.absent_on) then
 		return true
 	end
 	return preference_is_disabled(grp.preferences, preferences)
@@ -444,10 +455,11 @@ end
 --- @param preferences table Cached native values.
 --- @return boolean on
 local function system_gesture_on(grp, preferences)
+	if grp.always then return true end
 	if grp.drag_preferences and preference_on(grp.drag_preferences, preferences, false) then
 		return true
 	end
-	if grp.dock and not preference_on({ grp.dock.key }, preferences, grp.dock.absent_on) then
+	if grp.gate and not preference_on(grp.gate.keys, preferences, grp.gate.absent_on) then
 		return false
 	end
 	return preference_on(grp.preferences, preferences, grp.absent_on == true)
@@ -471,7 +483,11 @@ function M.on_action_changed(slot, new_action)
 	if not action_is_active(new_action) then return nil end
 	local grp = SLOT_TO_GROUP[slot]
 	if not grp then return nil end
-	if not snapshot_incomplete and macos_gesture_is_disabled(grp, cached_preferences) then
+	-- Only a complete read may call a gesture off: an unwritten gate means its
+	-- macOS default only once the preferences were actually read.
+	local snapshot_known = snapshot_ready and not snapshot_incomplete
+		and (next(cached_preferences) ~= nil or snapshot_all_absent)
+	if snapshot_known and macos_gesture_is_disabled(grp, cached_preferences) then
 		if logged_posture[grp.key] ~= "disabled" then
 			logged_posture[grp.key] = "disabled"
 			Logger.debug(LOG, "Native macOS gesture '%s' is disabled — conflict warning suppressed.", grp.key)
@@ -551,12 +567,14 @@ end
 --- "taken": the macOS gesture is on, so the slot is greyed and never fired;
 --- "unverified": the read completed but returned nothing, so it is held too;
 --- "free": no blocking macOS gesture, or nothing read yet (the boot read).
+--- A gesture no preference turns off is taken before any read.
 --- @param slot string Gesture slot identifier.
 --- @return string state "free", "taken" or "unverified".
 function M.slot_system_state(slot)
-	if not snapshot_ready then return "free" end
 	local grp = SLOT_TO_GROUP[slot]
 	if not grp or grp.blocks ~= true then return "free" end
+	if grp.always then return "taken" end
+	if not snapshot_ready then return "free" end
 	if next(cached_preferences) == nil and not snapshot_all_absent then return "unverified" end
 	if system_gesture_on(grp, cached_preferences) then return "taken" end
 	if grp.drag_preferences then

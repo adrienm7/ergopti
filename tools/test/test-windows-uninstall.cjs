@@ -263,6 +263,28 @@ try { Invoke-ErgoptiRemoval $target $hash { throw 'Checkout reached authorizatio
 }
 if (-not $failed -or $script:recycled.Count -ne 1) { throw 'Source checkout was not preserved' }
 if ([IO.File]::ReadAllText($target) -ne 'original') { throw 'The test touched the recycle boundary' }
+# (uninstall-erase-data) The erase-everything choice deletes only real folders
+# named after the application, and reports every other one instead of emptying it.
+$dataRoot = Join-Path (Split-Path $target) 'erase-fixture'
+$owned = Join-Path $dataRoot 'Ergoptia'
+$former = Join-Path $dataRoot 'ErgoptiPlus'
+$foreign = Join-Path $dataRoot 'Documents'
+$linked = Join-Path $dataRoot 'linked'
+$junction = Join-Path $linked 'Ergoptia'
+$outside = Join-Path $dataRoot 'outside'
+foreach ($folder in @($owned, $former, $foreign, $linked, $outside)) { [void][IO.Directory]::CreateDirectory($folder) }
+[IO.File]::WriteAllText((Join-Path $outside 'kept.txt'), 'outside the erased tree')
+[IO.File]::WriteAllText((Join-Path $foreign 'kept.txt'), 'a folder of another name')
+[void](New-Item -ItemType Junction -Path (Join-Path $owned 'inner-link') -Target $outside)
+[void](New-Item -ItemType Junction -Path $junction -Target $outside)
+$absent = Join-Path (Join-Path $dataRoot 'missing') 'Ergoptia'
+$left = Remove-ErgoptiDataFolders @($owned, $former, $foreign, $junction, $absent, 'Ergoptia') @('Ergoptia', 'ErgoptiPlus')
+if ([IO.Directory]::Exists($owned) -or [IO.Directory]::Exists($former)) { throw 'An owned data folder survived the erasure' }
+if (-not [IO.File]::Exists((Join-Path $outside 'kept.txt'))) { throw 'The erasure followed a link out of its folder' }
+if (-not [IO.File]::Exists((Join-Path $foreign 'kept.txt'))) { throw 'A folder of another name was emptied' }
+if ((@($left) -join '|') -ne (@($foreign, $junction, 'Ergoptia') -join '|')) {
+ throw ('The refused folders were not reported: ' + (@($left) -join '|'))
+}
 Write-Output '[OK] Windows uninstall requires confirmation, exact process exit and an unchanged owned executable, and recycles that exact file (the real Recycle Bin received only this test''s own temporary fixture, removed afterwards).'
 `
 	);
