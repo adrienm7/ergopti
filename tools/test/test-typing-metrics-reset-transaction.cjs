@@ -11,6 +11,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -288,10 +290,12 @@ test('first manifest prefetch cannot complete an explicit Reset', () => {
 	assert.equal(f.state.loading_data, true);
 });
 
-const EN = JSON.parse(
-	fs.readFileSync(
-		path.resolve(__dirname, '../../static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
-		'utf8'
+const EN = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(
+			path.resolve(__dirname, '../../static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
+			'utf8'
+		)
 	)
 );
 

@@ -29,7 +29,13 @@ const env = {
 	CI_PLAN_NATIVE_QUALIFICATION_PROFILE: '',
 	CI_PLAN_LANE_WINDOWS: 'true',
 	CI_PLAN_LANE_MACOS: 'true',
-	CI_PLAN_LANE_LINUX: 'true'
+	CI_PLAN_LANE_LINUX: 'true',
+	CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
+	CI_PLAN_UNIT_ROWS_MACOS: 'full',
+	CI_PLAN_UNIT_ROWS_LINUX: 'full',
+	CI_PLAN_COMMON_SITE: 'true',
+	CI_PLAN_SITE_SOURCE_RUN: '',
+	CI_PLAN_SITE_SOURCE_SHA: ''
 };
 const jobs = Object.fromEntries(
 	['core', 'windows', 'macos', 'linux'].map((key) => [key, { result: 'success' }])
@@ -173,6 +179,57 @@ refuses(() => create({ ...docsOnly, GITHUB_EVENT_NAME: 'workflow_dispatch' }));
 		receive(create(linuxOnly), linuxOnly, { ...results, linux: { result: 'failure' } })
 	);
 }
+// A narrowed dev push may scope a running lane's Unit rows and skip Common's
+// site chain, naming the green run whose tested site the deployment reuses.
+{
+	const scoped = {
+		...docsOnly,
+		CI_PLAN_LANE_WINDOWS: 'true',
+		CI_PLAN_UNIT_ROWS_WINDOWS: 'scoped:hotstrings-shortcuts',
+		CI_PLAN_UNIT_ROWS_LINUX: 'scoped:',
+		CI_PLAN_COMMON_SITE: 'false',
+		CI_PLAN_SITE_SOURCE_RUN: '777',
+		CI_PLAN_SITE_SOURCE_SHA: 'b'.repeat(40)
+	};
+	scoped.CI_PLAN_LANE_LINUX = 'true';
+	const results = { ...coreOnly, windows: { result: 'success' }, linux: { result: 'success' } };
+	assert.equal(receive(create(scoped), scoped, results).common_site, 'false');
+	checks++;
+	// The scope names known rows of a lane that runs.
+	refuses(() => create({ ...scoped, CI_PLAN_UNIT_ROWS_WINDOWS: 'scoped:unknown-row' }));
+	refuses(() => create({ ...scoped, CI_PLAN_UNIT_ROWS_WINDOWS: 'scoped:meta,meta' }));
+	refuses(() => create({ ...scoped, CI_PLAN_UNIT_ROWS_MACOS: 'scoped:meta' }));
+	refuses(() => create({ ...scoped, CI_PLAN_UNIT_ROWS_WINDOWS: 'some' }));
+	// A skipped site chain on a push names the reused run and source.
+	refuses(() => create({ ...scoped, CI_PLAN_SITE_SOURCE_RUN: '' }));
+	refuses(() => create({ ...scoped, CI_PLAN_SITE_SOURCE_SHA: 'HEAD' }));
+	refuses(() => create({ ...scoped, CI_PLAN_COMMON_SITE: 'true' }));
+	refuses(() => create({ ...scoped, CI_PLAN_COMMON_SITE: 'maybe' }));
+	// A pull request skips it without a run to reuse; it never deploys.
+	const pull = {
+		...scoped,
+		GITHUB_EVENT_NAME: 'pull_request',
+		GITHUB_REF: 'refs/pull/7/merge',
+		CI_PLAN_SITE_SOURCE_RUN: '',
+		CI_PLAN_SITE_SOURCE_SHA: ''
+	};
+	assert.equal(receive(create(pull), pull, results).common_site, 'false');
+	checks++;
+	// Never on a publishing run, on main or on a manual run.
+	for (const unscoped of [
+		{
+			...env,
+			CI_PLAN_COMMON_SITE: 'false',
+			CI_PLAN_SITE_SOURCE_RUN: '7',
+			CI_PLAN_SITE_SOURCE_SHA: 'b'.repeat(40)
+		},
+		{ ...env, CI_PLAN_UNIT_ROWS_WINDOWS: 'scoped:meta' },
+		{ ...scoped, GITHUB_REF: 'refs/heads/main' },
+		{ ...manual, CI_PLAN_UNIT_ROWS_LINUX: 'scoped:meta' },
+		{ ...manual, CI_PLAN_COMMON_SITE: 'false' }
+	])
+		refuses(() => create(unscoped));
+}
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-publication-plan-'));
 try {
 	const file = path.join(directory, 'plan.json'),
@@ -257,7 +314,13 @@ function validateWorkflow(workflow) {
 		native_qualification_profile: 'qualification',
 		lane_windows: 'scope',
 		lane_macos: 'scope',
-		lane_linux: 'scope'
+		lane_linux: 'scope',
+		unit_rows_windows: 'scope',
+		unit_rows_macos: 'scope',
+		unit_rows_linux: 'scope',
+		common_site: 'scope',
+		site_source_run: 'scope',
+		site_source_sha: 'scope'
 	};
 	for (const key of FIELDS)
 		assert.equal(
@@ -300,7 +363,8 @@ function validateWorkflow(workflow) {
 		receiveStep.run,
 		'node tools/ci/publication-plan.cjs receive publication-plan/ci-publication-plan.json'
 	);
-	for (const key of FIELDS.filter((key) => !key.startsWith('lane_')))
+	// The planner's decisions stay in the plan; Release forwards the release fields.
+	for (const key of FIELDS.filter((key) => sources[key] !== 'scope'))
 		assert.equal(preflight.outputs[key], '${{ steps.plan.outputs.' + key + ' }}');
 	assert.deepEqual(releaseJobs.release.needs, ['publication-plan']);
 	assert.equal(

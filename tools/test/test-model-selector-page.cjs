@@ -28,6 +28,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -166,8 +168,8 @@ function loadPage(strings) {
 // ======= 2/ Fixtures =====================
 // =========================================
 
-const en = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8')
+const en = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const brands = JSON.parse(
 	fs.readFileSync(path.join(SP, '_shared/ai/data/backends.json'), 'utf8')

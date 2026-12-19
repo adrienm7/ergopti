@@ -1723,10 +1723,11 @@ if (A_IsCompiled && _DriverStartupSmokeDir == "")
 ; Its dedicated source entry parses only UIA + the worker, so this does not
 ; replay the full driver boot, and no provider call happens until an idle-gated
 ; request arrives. Starting it here prevents the first wrap action after a
-; reload from racing a cold worker process.
+; reload from racing a cold worker process. UIASW_WarmStart keeps the memory
+; gate: on a starved PC the process start would page on this thread.
 if Features.Has("shortcuts") && Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)
 	&& Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]
-	SetTimer(UIASW_Start, -1)
+	SetTimer(UIASW_WarmStart, -1)
 
 if _DriverStartupSmokeDir == "" && IsCategoryGated("Hotstrings")
 	SetTimer(TooltipPositionWarmStart, -1)

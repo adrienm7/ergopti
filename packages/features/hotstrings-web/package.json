@@ -43,5 +43,11 @@
 		"typescript": "^5.9.3",
 		"vite": "^8.4.0",
 		"vitest": "^5.1.2"
+	},
+	"overrides": {
+		"@stryker-mutator/core": {
+			"minimatch": "^11.0.8"
+		},
+		"qs": "^6.16.1"
 	}
 }

@@ -30,6 +30,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
@@ -96,8 +98,8 @@ const DRIVER_MANIFESTS = {
  * @returns {Object<string, string>}
  */
 function locale(code) {
-	return JSON.parse(
-		fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^﻿/, '')
+	return fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^﻿/, ''))
 	);
 }
 

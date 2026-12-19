@@ -429,6 +429,22 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
+  of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
+  rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll
+  (655.5 ms) » at 18:59:48, was the selection poll creating the UIA worker process 30 s after it missed its ready
+  deadline; the spawn now waits for free memory and paused input (`UIASW_StartWhenQuiet`, timed as `UIA.WorkerSpawn`)
+  and failed starts back off up to 10 min. The « keystats dashboard » child of 1.1 GB was the idle sidecar warm-up (42
+  starts from 18:00 to 21:00, no window open): it no longer starts at 85 % of memory, and its worker no longer rewrites
+  the 1.1 GB reader image each time (copy of the store: 1234 → 734 MB peak working set, 160 → 95 s). The stall line now
+  names the network, sensor and ingest timers, says when the slowest segment covers less than half of the hold, and
+  counts the window events dispatched over the gap. Left: (a) stalls came 15 s apart (71 of 179 gaps, 7 expected by
+  chance), the Wi-Fi poll's cadence: read the next report's `KL.NetWifi` culprit before changing that poll
+  (`WlanOpenHandle` is an RPC on the hook's thread); (b) the warm-up worker still maps the whole reader image (734 MB of
+  working set, 1.7 GB of commit on a 1.13 GB image): the historical half of the projection could read the read-only
+  image through its bounded page cache (199 MB when no new ledger byte exists) whenever the refresh touched today only.
+  The exported diagnostics report of that day still opened with the former product name: the heading now comes from
+  the products manifest on the three OS.
 - **Typing latency and leaked native keys (tester's field report, 2026-12-09, v1.1.3 AZERTY with the Ergopti
   emulation).** « :p » for p, often right after a window switch: the native key passed while AutoHotkey still sent
   the remapped one, the signature of a keyboard hook held past Windows' LowLevelHooksTimeout. Fixed: since v1.0.10
@@ -795,10 +811,18 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
     - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
-    - [ ] Step 2a: a scoped lane profile (only the unit cells of the touched features, no Integration, E2E, Build or
-          Install on a non-publishing run), with the lane verdicts accepting it.
-    - [ ] Step 2b: skip the Common site chain (about 30 of Common's 60 minutes) when no site, shared UI or package
-          source changed; `site-deploy-admission.cjs` reads the plan and publishes nothing instead of failing.
+    - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
+          rows holding those features' tests, each with the listed files (`tools/ci/unit-scope.cjs`; AHK `--files`,
+          Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
+          Integration, E2E, Build and Install still run whole.
+    - [ ] Step 2a, JS gate: run only the touched features' checks in Common's Unit lots. Not done: Common's Unit
+          stage (about 10 min) is off the critical path once the site chain is skipped, and
+          `validate-js-feature-results.cjs` would need the same plan-bound admission per lot.
+    - [x] Step 2b (2026-12-18): Common's site chain runs only when a changed file reaches a site page or a shared UI
+          window, counted from the last green site judge; the Common verdict admits the skip against the persisted
+          plan, and the site deployment publishes the site the named green run tested (`site-deploy-admission.cjs`).
+    - [ ] Measure the first narrowed dev runs after step 2 (docs-only, driver-only, hotstrings-only) and record them
+          in `docs/tooling/ci-timing.md`.
     - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
   - [ ] 2. (first) Per-package versions and changelogs with Changesets, published to npm and PyPI from CI; the
        Conventional Commit scope is the module name, enforced.

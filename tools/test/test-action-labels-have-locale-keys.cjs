@@ -23,6 +23,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -50,7 +52,9 @@ if (localeFiles.length < 20) {
 
 const locales = {};
 for (const f of localeFiles) {
-	locales[f.replace(/\.json$/, '')] = JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8'));
+	locales[f.replace(/\.json$/, '')] = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8'))
+	);
 }
 
 /**

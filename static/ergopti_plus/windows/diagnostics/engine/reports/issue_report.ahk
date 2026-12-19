@@ -20,6 +20,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\..\_generated\identifiers.ahk
+
 
 
 
@@ -154,7 +156,8 @@ _IssueReport_Fence(Text) {
 IssueReport_Markdown(Info, Body) {
 	Fence := _IssueReport_Fence(Body)
 	return _IssueReport_Join([
-		"# ErgoptiPlus diagnostics",
+		; The product name comes from the products manifest (identifiers.json).
+		"# " . Identifiers.App.DISPLAY_NAME . " diagnostics",
 		"",
 		"| Field | Value |",
 		"| --- | --- |",

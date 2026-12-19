@@ -15,7 +15,9 @@
  * name after the rename (field log 2026-12-16): nothing told an application
  * text from a layout text, so the rename's find-and-replace stopped at the
  * ambiguous word. The prefixes below hold texts about the application only; a
- * key whose text names both stays outside them.
+ * key whose text names both stays outside them. Since 2026-12-17 the texts
+ * name the products through {@app} and {@layout}, so an application text must
+ * not hold {@layout}.
  * ==============================================================================
  */
 
@@ -45,19 +47,9 @@ const APPLICATION_PREFIXES = [
 	'apps.cloner.'
 ];
 
-const escaped = LAYOUT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// The layout's name standing alone: not the start of a longer word (the app's
-// own name included), not « Ergopti+ » nor the Lab, and not a Germanic genitive
-// of it, which names the layout's owner the same way.
-const BARE = new RegExp(`${escaped}(?![\\p{L}\\p{N}_+➕])(?!\\s?Lab)|\\b${escaped}s\\b`, 'u');
-// CJK particles follow the name without a space.
-const CJK = new RegExp(`${escaped}(?=[\\u3000-\\u9fff\\uac00-\\ud7af])`, 'u');
-
-if (!APP.startsWith(LAYOUT) || APP === LAYOUT) {
-	throw new Error(
-		`The checks assume the application name extends the layout's (${APP}, ${LAYOUT}).`
-	);
-}
+// The texts name the products through placeholders (test-i18n-product-placeholders.cjs):
+// an application text must never take the layout's.
+const LAYOUT_PLACEHOLDER = /\{@layout\}/;
 
 const errors = [];
 let checked = 0;
@@ -70,9 +62,9 @@ for (const file of fs
 		if (typeof value !== 'string' || !APPLICATION_PREFIXES.some((prefix) => key.startsWith(prefix)))
 			continue;
 		checked += 1;
-		if (BARE.test(value) || CJK.test(value)) {
+		if (LAYOUT_PLACEHOLDER.test(value)) {
 			errors.push(
-				`${file} ${key}: names the application « ${LAYOUT} » instead of « ${APP} »: ${value.slice(0, 90)}`
+				`${file} ${key}: names the application with the layout's {@layout} (« ${LAYOUT} ») instead of {@app} (« ${APP} »): ${value.slice(0, 90)}`
 			);
 		}
 	}

@@ -31,10 +31,13 @@ const refuses = (action) => {
 const FIXTURE_FEATURES = 'hotstrings tap_hold settings'.split(' ');
 const WINDOWS_TOOL = rel('tools.test', 'run-ahk-fixture.cjs');
 const COMMON_TOOL = rel('tools.test', 'test-common-fixture.cjs');
-const ports = (named = () => false) => ({
+const SITE_TOOL = rel('tools.test', 'browser/site-fixture.playwright.cjs');
+const ports = (named = () => false, siteRead = () => false) => ({
 	domains: FIXTURE_FEATURES,
 	closure: { windows: new Set([WINDOWS_TOOL]), macos: new Set(), linux: new Set() },
-	named
+	named,
+	siteClosure: new Set([SITE_TOOL]),
+	siteRead
 });
 const plan = (files, named) => Impact.planImpact(files, ports(named));
 const lanesOf = (result) => Impact.LANES.filter((lane) => result.lanes[lane]);
@@ -130,6 +133,72 @@ checks++;
 assert.deepEqual(Impact.lanesOfAppFile(expand('{ergoptia.macos}/init.lua')), ['macos']);
 assert.deepEqual(Impact.lanesOfAppFile(rel('tools.test', 'x.cjs')), ['windows', 'macos', 'linux']);
 checks++;
+
+// Common's site chain runs only for a change that can reach a site page or a
+// shared UI window.
+{
+	const site = (files, siteRead) =>
+		Impact.planImpact(
+			files,
+			ports(() => false, siteRead)
+		).site;
+	// Docs, driver sources, shared driver sources and tools the site jobs do
+	// not run leave it out.
+	assert.equal(site([rel('docs.memory', 'README.md'), 'TODO.md', 'README.md']), false);
+	assert.equal(site([expand('{ergoptia.windows}/hotstrings/adapters/registry_notify.ahk')]), false);
+	assert.equal(site([expand('{ergoptia.linux}/init.lua')]), false);
+	assert.equal(site([expand('{ergoptia.shared}/settings/engine/policy.lua')]), false);
+	assert.equal(site([COMMON_TOOL, WINDOWS_TOOL]), false);
+	checks++;
+	// A site source, shared data or UI (a hotstrings catalogue), a tool the
+	// site jobs run, a web asset in a driver tree, infrastructure and an
+	// unclassified path run it.
+	for (const file of [
+		rel('site.routes', '+page.svelte'),
+		expand('{ergoptia.hotstrings_catalogue}/_index.toml'),
+		expand('{ergoptia.shared}/ui/a11y_prefs.js'),
+		SITE_TOOL,
+		expand('{ergoptia.linux}/settings/ui/panel.js'),
+		rel('github.workflows', 'ci-common.yml'),
+		'package-lock.json',
+		rel('ergopti', 'linux', 'symbols', 'x')
+	])
+		assert.equal(site([file]), true, file);
+	checks++;
+	// A docs or driver file a site source reads keeps it, with the reason.
+	const read = expand('{ergoptia.windows}/Ergoptia.ahk');
+	const result = Impact.planImpact(
+		[read],
+		ports(
+			() => false,
+			(file) => file === read
+		)
+	);
+	assert.equal(result.site, true);
+	assert.match(result.siteReason, /Ergoptia\.ahk \(read by a site source\)/);
+	assert.match(
+		Impact.planImpact(['TODO.md'], ports()).siteReason,
+		/no changed file reaches a site page/
+	);
+	checks++;
+}
+// What a quoted string in a site source reads: the file, a folder below its
+// tree, a glob (a template placeholder is a wildcard), from the root.
+{
+	const ahk = expand('{ergoptia.windows}/Ergoptia.ahk');
+	assert.ok(Impact.siteStringReads('/' + expand('{ergoptia.windows}') + '/*.ahk', ahk));
+	assert.ok(Impact.siteStringReads(expand('{ergoptia.windows}') + '/${name}.ahk', ahk));
+	assert.ok(Impact.siteStringReads('./' + ahk, ahk));
+	assert.ok(!Impact.siteStringReads('/' + expand('{ergoptia.windows}') + '/*.exe', ahk));
+	const deep = expand('{ergoptia.windows}/hotstrings/engine/a.ahk');
+	assert.ok(Impact.siteStringReads(expand('{ergoptia.windows}/hotstrings'), deep));
+	// A tree root, or the application root, is a path table entry, not a read.
+	assert.ok(!Impact.siteStringReads(expand('{ergoptia.windows}'), deep));
+	assert.ok(!Impact.siteStringReads(expand('{ergoptia}'), deep));
+	assert.ok(!Impact.siteStringReads(rel('docs'), rel('docs.memory', 'README.md')));
+	assert.ok(Impact.siteStringReads(rel('docs.memory'), rel('docs.memory', 'README.md')));
+	checks++;
+}
 
 // ==================================================
 // ======= 2/ Names and reads =======================
@@ -242,20 +311,22 @@ const api = (runs, jobsByRun) => (endpoint) => {
 	};
 	const baselines = Impact.laneBaselines('adrienm7/ergopti', api(runs, jobs), () => true);
 	// A cancelled run proves nothing; each lane takes its own newest green verdict.
-	assert.deepEqual(baselines, { windows: sha('c'), macos: sha('b'), linux: sha('b') });
+	assert.deepEqual(baselines, { windows: sha('c'), macos: sha('b'), linux: sha('b'), site: null });
 	// A run HEAD does not descend from (a force push) proves nothing either.
 	const descends = (commit) => commit !== sha('b');
 	assert.deepEqual(Impact.laneBaselines('adrienm7/ergopti', api(runs, jobs), descends), {
 		windows: sha('c'),
 		macos: sha('a'),
-		linux: sha('a')
+		linux: sha('a'),
+		site: null
 	});
 	assert.deepEqual(
 		Impact.laneBaselines('adrienm7/ergopti', api([], {}), () => true),
 		{
 			windows: null,
 			macos: null,
-			linux: null
+			linux: null,
+			site: null
 		}
 	);
 	checks++;
@@ -300,13 +371,36 @@ const runMain = (env, repo, readApi) => {
 			repo
 		}
 	);
-	return { lanes, output: output.join(''), summary: summary.join(''), log };
+	const text = output.join('');
+	const values = Object.fromEntries(
+		text
+			.split('\n')
+			.filter(Boolean)
+			.map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)])
+	);
+	return {
+		lanes,
+		// The lane lines alone, in their order.
+		output: text
+			.split('\n')
+			.filter((line) => line.startsWith('lane_'))
+			.map((line) => line + '\n')
+			.join(''),
+		values,
+		summary: summary.join(''),
+		log
+	};
 };
+// A Unit scope seam: the repository one reads verify-change and git.
+const fullUnits = (lane) => ({ mode: 'full', reason: 'fixture', rows: ['all'], files: [] });
 const noRepo = {
 	changedSince: () => {
 		throw new Error('git must not be read');
 	},
 	repositoryPorts: () => {
+		throw new Error('git must not be read');
+	},
+	unitScope: () => {
 		throw new Error('git must not be read');
 	}
 };
@@ -344,7 +438,8 @@ for (const env of [
 	};
 	const repo = {
 		changedSince: (base) => (Object.hasOwn(changes, base) ? changes[base] : null),
-		repositoryPorts: () => ports()
+		repositoryPorts: () => ports(),
+		unitScope: fullUnits
 	};
 	const runs = [
 		{ id: 2, head_sha: sha('a'), conclusion: 'failure' },
@@ -369,7 +464,8 @@ for (const env of [
 {
 	const repo = {
 		changedSince: (base) => (base === sha('e') ? [rel('docs.memory', 'README.md')] : null),
-		repositoryPorts: () => ports()
+		repositoryPorts: () => ports(),
+		unitScope: fullUnits
 	};
 	const dev = runMain(
 		{ CI_EVENT: 'push', CI_REF: 'refs/heads/dev', CI_RELEASE: 'false' },
@@ -400,6 +496,100 @@ refuses(() =>
 	)
 );
 
+// Every running lane gets its Unit scope; every run says whether the site
+// chain runs and, when a dev push skips it, which green run's site it reuses.
+const judge = (conclusion) => ({ name: Impact.SITE_BASELINE_JOB, conclusion });
+{
+	const changes = {
+		[sha('a')]: [rel('docs.memory', 'README.md')],
+		[sha('b')]: [rel('docs.memory', 'README.md'), expand('{ergoptia.linux}/init.lua')]
+	};
+	const scoped = (lane, plan, base) => ({
+		mode: 'scoped',
+		reason: 'fixture ' + base.slice(0, 1),
+		rows: ['modules'],
+		files: ['tests/unit/x/test_y.lua']
+	});
+	const repo = {
+		changedSince: (base) => (Object.hasOwn(changes, base) ? changes[base] : null),
+		repositoryPorts: () => ports(),
+		unitScope: scoped
+	};
+	const runs = [
+		{ id: 2, head_sha: sha('a'), conclusion: 'failure' },
+		{ id: 1, head_sha: sha('b'), conclusion: 'success' }
+	];
+	const jobs = {
+		2: [verdict('Windows', 'success'), verdict('macOS', 'success')],
+		1: [verdict('Linux', 'success'), judge('success')]
+	};
+	const run = runMain(
+		{ CI_EVENT: 'push', CI_REF: 'refs/heads/dev', CI_RELEASE: 'false' },
+		repo,
+		api(runs, jobs)
+	);
+	assert.deepEqual(JSON.parse(run.values.unit_scope_linux), {
+		mode: 'scoped',
+		rows: ['modules'],
+		files: ['tests/unit/x/test_y.lua']
+	});
+	assert.equal(run.values.unit_rows_linux, 'scoped:modules');
+	// A lane that does not run keeps the full summary.
+	assert.equal(run.values.unit_rows_windows, 'full');
+	// Docs and a Linux source since the last green judge: the site chain is
+	// skipped and the deployment reuses run 1's tested site.
+	assert.equal(run.values.common_site, 'false');
+	assert.equal(run.values.site_source_run, '1');
+	assert.equal(run.values.site_source_sha, sha('b'));
+	assert.match(run.summary, /\| Common site chain \| skipped \| .*reuses the site/);
+	assert.match(run.summary, /\| Linux Unit tests \| rows: modules \(1 file\(s\)\)/);
+	checks++;
+	// No green judge among the last pushes: the site chain runs.
+	const unproven = runMain(
+		{ CI_EVENT: 'push', CI_REF: 'refs/heads/dev', CI_RELEASE: 'false' },
+		repo,
+		api(runs, { ...jobs, 1: [verdict('Linux', 'success'), judge('failure')] })
+	);
+	assert.equal(unproven.values.common_site, 'true');
+	assert.equal(unproven.values.site_source_run, '');
+	assert.match(unproven.summary, /no green site judge/);
+	checks++;
+	// A site change since the judge runs it.
+	const siteChanges = { ...changes, [sha('b')]: [rel('site.routes', '+page.svelte')] };
+	const siteRun = runMain(
+		{ CI_EVENT: 'push', CI_REF: 'refs/heads/dev', CI_RELEASE: 'false' },
+		{ ...repo, changedSince: (base) => siteChanges[base] ?? null },
+		api(runs, jobs)
+	);
+	assert.equal(siteRun.values.common_site, 'true');
+	assert.match(siteRun.summary, /\| Common site chain \| runs \| .*\+page\.svelte \(site source\)/);
+	checks++;
+	// A pull request skips it without a run to reuse: it never deploys.
+	const pull = runMain(
+		{
+			CI_EVENT: 'pull_request',
+			CI_REF: 'refs/pull/9/merge',
+			CI_RELEASE: 'false',
+			CI_PR_BASE: sha('a')
+		},
+		repo
+	);
+	assert.equal(pull.values.common_site, 'false');
+	assert.equal(pull.values.site_source_run, '');
+	checks++;
+	// main, a publishing run and a manual run run every Unit row and the site chain.
+	for (const env of [
+		{ CI_EVENT: 'push', CI_REF: 'refs/heads/main', CI_RELEASE: 'true' },
+		{ CI_EVENT: 'push', CI_REF: 'refs/heads/dev', CI_RELEASE: 'true' },
+		{ CI_EVENT: 'workflow_dispatch', CI_REF: 'refs/heads/dev', CI_RELEASE: 'false' }
+	]) {
+		const full = runMain(env, noRepo);
+		assert.equal(full.values.common_site, 'true');
+		for (const lane of Impact.LANES) assert.equal(full.values['unit_rows_' + lane], 'full');
+		checks++;
+	}
+}
+
 // The nightly backstop dispatches a full run unless the dev head is proven.
 {
 	const nightlyApi = (runs, jobs) => (endpoint) =>
@@ -407,7 +597,8 @@ refuses(() =>
 	const all = [
 		verdict('Windows', 'success'),
 		verdict('macOS', 'success'),
-		verdict('Linux', 'success')
+		verdict('Linux', 'success'),
+		{ name: Impact.SITE_BASELINE_JOB, conclusion: 'success' }
 	];
 	const attempt = (runs, jobs) => {
 		let dispatched = 0;
@@ -426,6 +617,11 @@ refuses(() =>
 		true
 	);
 	assert.equal(attempt([{ id: 5, status: 'completed', head_sha: sha('f') }], { 5: all }), false);
+	// Nor one that skipped the site chain.
+	assert.equal(
+		attempt([{ id: 5, status: 'completed', head_sha: sha('f') }], { 5: all.slice(0, 3) }),
+		true
+	);
 	assert.equal(
 		attempt([{ id: 6, status: 'in_progress', event: 'workflow_dispatch', head_sha: sha('f') }], {}),
 		false
@@ -457,6 +653,43 @@ refuses(() =>
 		for (const file of named) assert.ok(closure[lane].has(file), lane + ' closure misses ' + file);
 	}
 	assert.ok(!closure.windows.has(rel('tools.test', 'test-change-impact.cjs')));
+	checks++;
+}
+
+// The site closure holds what the site jobs run and nothing a lane alone
+// runs; the site job text is cut from ci-common.yml job by job.
+{
+	const workflow = fs.readFileSync(
+		path.join(ROOT, rel('github.workflows', 'ci-common.yml')),
+		'utf8'
+	);
+	const text = Impact.siteJobsText(workflow);
+	for (const job of Impact.SITE_CHAIN_JOBS) assert.ok(text.includes('  ' + job + ':\n'), job);
+	assert.ok(!text.includes('  shared-validation:'));
+	assert.ok(!text.includes('  common-verdict:'));
+	refuses(() => Impact.siteJobsText(workflow.replace('  common-build:', '  common-built:')));
+	const closure = Impact.siteToolClosure();
+	assert.ok(closure.has(rel('tools.test', 'browser/site-structure.playwright.cjs')));
+	// npm runs prebuild before build: the site build's tools are in.
+	assert.ok(closure.has(rel('tools.build', 'build-site-static.cjs')));
+	assert.ok(!closure.has(rel('tools.test', 'test-change-impact.cjs')));
+	checks++;
+}
+// The real read guard: docs no site source reads and driver sources leave the
+// site chain out; the top-level AutoHotkey files the versions page globs do not.
+{
+	const files = [
+		rel('docs.tooling', 'ci-timing.md'),
+		'TODO.md',
+		expand('{ergoptia.linux}/init.lua'),
+		expand('{ergoptia.windows}/hotstrings/engine/matcher/engine_main.ahk'),
+		expand('{ergoptia.windows}/Ergoptia.ahk')
+	];
+	const real = Impact.repositoryPorts(files);
+	assert.deepEqual(
+		files.map((file) => Impact.classifySiteFile(file, real).site),
+		[false, false, false, false, true]
+	);
 	checks++;
 }
 

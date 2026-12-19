@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -367,8 +369,8 @@ async function exerciseResultTable(browser, origin) {
  * choice is kept across a reload, and switching to ISO leaves it out.
  */
 async function exerciseThumbKeys(browser, origin) {
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const { page, errors, context } = await open(browser, origin);
 	const thumb = '#lo-switch-thumbKeys';
@@ -573,8 +575,8 @@ async function exerciseResultsShelf(browser, origin) {
  */
 async function exerciseChangePenalty(browser, origin) {
 	const { page, errors, context } = await open(browser, origin);
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const preset = () =>
 		page.$eval('input[name="lo-change-preset"]:checked', (input) => input.value).catch(() => null);
@@ -1023,8 +1025,8 @@ async function main() {
 				fs
 					.readFileSync(shared('ui', ...file.split('/')), 'utf8')
 					.replace(/<\/script/gi, '<\\/script');
-			const strings = JSON.parse(
-				fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+			const strings = fillCatalogue(
+				JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 			);
 			const html =
 				// The app's window declares its language, as layout_editor_window/index.html does.
@@ -1165,8 +1167,8 @@ async function main() {
 				fs
 					.readFileSync(shared('ui', ...file.split('/')), 'utf8')
 					.replace(/<\/script/gi, '<\\/script');
-			const strings = JSON.parse(
-				fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+			const strings = fillCatalogue(
+				JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 			);
 			const html =
 				'<!doctype html><html><head><meta charset="utf-8" />' +

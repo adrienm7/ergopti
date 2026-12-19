@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3161,
-		"total": 26283,
-		"app": 25374,
-		"lab": 566,
+		"files": 3154,
+		"total": 18996,
+		"app": 18157,
+		"lab": 496,
 		"reverse_dns": 343
 	},
 	"files": {
@@ -87,7 +87,7 @@
 			"reverse_dns": 2
 		},
 		".github/workflows/ci-macos.yml": {
-			"app": 102,
+			"app": 73,
 			"reverse_dns": 1
 		},
 		".github/workflows/ci-windows.yml": {
@@ -140,10 +140,10 @@
 			"reverse_dns": 4
 		},
 		"apps/video/README.md": {
-			"app": 12
+			"app": 10
 		},
 		"apps/video/package.json": {
-			"app": 6
+			"app": 5
 		},
 		"apps/video/src/common/components/Stage.tsx": {
 			"app": 1
@@ -908,88 +908,67 @@
 			"app": 18
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
-			"app": 362,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
-			"app": 360,
-			"lab": 16
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
-			"app": 304,
-			"lab": 2
+			"app": 9
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
-			"app": 323,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
-			"app": 358,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
-			"app": 361,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
-			"app": 360,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
-			"app": 362,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
-			"app": 358,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
-			"app": 361,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
-			"app": 358,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
-			"app": 358,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
-			"app": 360,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
-			"app": 314,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
-			"app": 361,
-			"lab": 16
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
-			"app": 361,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
-			"app": 362,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
-			"app": 315,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
-			"app": 361,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
-			"app": 362,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
-			"app": 358,
-			"lab": 2
+			"app": 10
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/dev_source_root.lua": {
 			"app": 1
@@ -1094,12 +1073,6 @@
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/diagnostics/data/recent_issues.json": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/diagnostics/engine/healthcheck/share.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/diagnostics/engine/reports/issue_report.lua": {
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/dictionary/data/dictionaries/sources.json": {
@@ -1569,7 +1542,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/_shared/ui/healthcheck/model.js": {
-			"app": 2
+			"app": 1
 		},
 		"static/ergopti_plus/_shared/ui/layer_editor/layer_model.js": {
 			"app": 1
@@ -2981,7 +2954,7 @@
 			"app": 2
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift": {
-			"app": 3
+			"app": 2
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift": {
 			"app": 6
@@ -4406,10 +4379,7 @@
 			"lab": 2
 		},
 		"static/ergopti_plus/windows/diagnostics/engine/reports/error_net.ahk": {
-			"app": 6
-		},
-		"static/ergopti_plus/windows/diagnostics/engine/reports/issue_report.ahk": {
-			"app": 1
+			"app": 5
 		},
 		"static/ergopti_plus/windows/diagnostics/ui/error_dialog.ahk": {
 			"app": 1
@@ -4421,9 +4391,6 @@
 			"app": 2
 		},
 		"static/ergopti_plus/windows/diagnostics/ui/healthcheck/probes.ahk": {
-			"app": 1
-		},
-		"static/ergopti_plus/windows/diagnostics/ui/healthcheck/report.ahk": {
 			"app": 1
 		},
 		"static/ergopti_plus/windows/gestures/adapters/window_cycle.ahk": {
@@ -4583,9 +4550,6 @@
 		},
 		"static/ergopti_plus/windows/metrics/ui/wpm/tray_readout.ahk": {
 			"app": 1
-		},
-		"static/ergopti_plus/windows/metrics/ui/wpm/widget.ahk": {
-			"app": 2
 		},
 		"static/ergopti_plus/windows/onboarding/ui/README.md": {
 			"app": 1
@@ -7941,7 +7905,7 @@
 			"app": 9
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
-			"app": 44
+			"app": 43
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
 			"app": 59
@@ -8265,7 +8229,7 @@
 			"app": 2
 		},
 		"tools/test/test-i18n-app-name.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-i18n-fallback-path.cjs": {
 			"app": 3
@@ -8801,7 +8765,7 @@
 			"app": 1
 		},
 		"tools/test/test-managed-ollama-handoff.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-managed-ollama-no-cloud.cjs": {
 			"app": 15
@@ -9151,7 +9115,7 @@
 			"app": 1
 		},
 		"tools/test/test-publication-plan.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-reading-preferences-seed.cjs": {
 			"app": 2

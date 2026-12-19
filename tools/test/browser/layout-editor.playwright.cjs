@@ -19,6 +19,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const { rel: repoRel } = require('#paths');
 
 const assert = require('node:assert/strict');
@@ -240,8 +242,8 @@ async function exerciseStudioLayout(browser, origin) {
 			messageHandlers: { layout_editor_window_bridge: { postMessage: () => {} } }
 		};
 	});
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	await page.goto(`${origin}/ui/layout_editor_window/index.html`);
 	await page.evaluate(
@@ -541,8 +543,8 @@ async function exerciseStudioLayout(browser, origin) {
 }
 
 async function exerciseCompareEdited(browser, origin) {
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 	const errors = [];
@@ -639,8 +641,8 @@ async function exerciseCompareEdited(browser, origin) {
  * @param {string} origin
  */
 async function exerciseMyTypingRefresh(browser, origin) {
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 	const errors = [];
@@ -801,8 +803,8 @@ async function exerciseMyTypingRefresh(browser, origin) {
  * @param {string} origin
  */
 async function exerciseOpensOnErgopti(browser, origin) {
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const keylayout = fs.readFileSync(KEYLAYOUT, 'utf8');
 	const openWindow = async () => {
@@ -868,8 +870,8 @@ async function exerciseOpensOnErgopti(browser, origin) {
  * @param {string} origin
  */
 async function exerciseStudioNav(browser, origin) {
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const keylayout = fs.readFileSync(KEYLAYOUT, 'utf8');
 	const layers = fs.readFileSync(shared('layouts', 'data', 'layers.recommended.toml'), 'utf8');
@@ -939,7 +941,9 @@ async function exerciseStudioNav(browser, origin) {
  */
 function windowsStudioStrings(locale) {
 	const read = (name) =>
-		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', `${name}.json`), 'utf8'));
+		fillCatalogue(
+			JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', `${name}.json`), 'utf8'))
+		);
 	const catalogue = { ...read('en'), ...read(locale) };
 	const source = fs.readFileSync(
 		path.join(
@@ -1119,8 +1123,8 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 	}));
 	assert.ok(glyph.dead && ['^', '¨'].includes(glyph.text), `magnifier: ${JSON.stringify(glyph)}`);
 	await tool(page, 'details');
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	await page.waitForFunction(
 		(expected) => document.querySelector('#le-name').value === expected,
@@ -1336,8 +1340,8 @@ async function exerciseDownloadWithoutLuaVm(browser, origin) {
 	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	await page.addInitScript((strings) => {
 		window._i18n_strings = strings;
@@ -1973,8 +1977,8 @@ async function exerciseComparerHome(browser, origin) {
  * @param {string} origin
  */
 async function exerciseStudioBar(browser, origin) {
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	for (const colorScheme of ['light', 'dark']) {
 		const context = await browser.newContext({
@@ -2583,8 +2587,8 @@ async function exerciseManager(browser, origin) {
 	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	await page.addInitScript((strings) => {
 		window._i18n_strings = strings;
@@ -3015,8 +3019,8 @@ async function exerciseLayerSelector(browser, origin) {
 		['kana_lock', 'kana (kana_lock)'],
 		['Win / ⌘ / Super', 'command (meta)']
 	]);
-	const en = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const en = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	await tool(page, 'layers');
 	await page.fill('#le-layer-id', 'shift_caps_lock');
@@ -3278,8 +3282,8 @@ async function exerciseShortcuts(browser, origin) {
 	assert.equal(parsedKeys.KeyE.shortcut_key, 'KeyR');
 	const reopened = path.join(require('node:os').tmpdir(), `layout-shortcuts-${process.pid}.toml`);
 	fs.writeFileSync(reopened, saved.text);
-	const english = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const english = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	// The file is read asynchronously: wait until the editor says it opened it.
 	const openReopened = async () => {
@@ -3457,8 +3461,8 @@ async function exerciseSpacingRefit(browser, origin) {
  * @param {string} origin
  */
 async function exerciseWorkspace(browser, origin) {
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const context = await browser.newContext({
 		acceptDownloads: true,
@@ -3649,8 +3653,8 @@ async function exerciseAppWorkspace(browser, origin) {
 	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	const strings = JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	await page.addInitScript((strings) => {
 		window._i18n_strings = strings;
@@ -4058,8 +4062,8 @@ async function exerciseComparerLink(browser, origin) {
 		// A tap-hold delay or a virtual key outside its shared value schema
 		// declaration is refused with the text naming the range, and nothing is
 		// applied (value-validation).
-		const strings = JSON.parse(
-			fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 		);
 		const thresholdRange = strings['dialog.value_check.range_integer_unit']
 			.replace('{1}', '1')

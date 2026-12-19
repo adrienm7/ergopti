@@ -61,7 +61,7 @@ WPMWidget_BuildCompact() {
 		strip_y := h_num + h_gap
 		dark_bg := _WPMWidget_DarkenHex(WPMWidgetConst.COLOR_BG_IDLE)
 
-		g := _WPMWidget_NewOverlayGui("Ergoptia WPM", true)
+		g := _WPMWidget_NewOverlayGui(Identifiers.ProductNames.ByName["app"] . " WPM", true)
 		try {
 			g.BackColor := WPMWidgetConst.COLOR_BG_IDLE
 			g.MarginX   := 0
@@ -177,7 +177,7 @@ _WPMWidget_NameForReaders(GuiRef, Value, ScreenReaderFn := 0, NameFn := 0) {
 
 WPMWidget_BuildGraph() {
 		Existing := WPMWidget._graph_gui
-		g := _WPMWidget_NewOverlayGui("Ergoptia WPM Graph", true)
+		g := _WPMWidget_NewOverlayGui(Identifiers.ProductNames.ByName["app"] . " WPM Graph", true)
 		try {
 			g.BackColor := WPMWidgetConst.COLOR_BG_IDLE
 			g.MarginX   := 0

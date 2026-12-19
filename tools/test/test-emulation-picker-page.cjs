@@ -16,6 +16,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -25,7 +27,7 @@ const shared = path.resolve(__dirname, '../../static/ergopti_plus/_shared');
 const page = path.join(shared, 'ui/emulation_picker');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const LOCALES = path.join(shared, 'core/i18n/data/locales');
-const strings = JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8'));
+const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
 /** A minimal element: text, attributes, children, listeners and focus. */
 function element(tag) {
@@ -273,7 +275,7 @@ const keys = new Set([
 ]);
 assert.ok(keys.size >= 7, 'the page names its strings');
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
-	const locale = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const locale = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const name of keys)
 		assert.ok(typeof locale[name] === 'string' && locale[name] !== '', `${file} has no ${name}`);
 }

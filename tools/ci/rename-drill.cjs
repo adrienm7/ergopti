@@ -64,7 +64,10 @@ const FAST_SUBSET = [
 	['tools.test', 'test-move-folder.cjs'],
 	['tools.test', 'test-rename-product.cjs'],
 	['tools.test', 'test-generators-registered.cjs'],
-	['tools.test', 'test-generator-output-ownership.cjs']
+	['tools.test', 'test-generator-output-ownership.cjs'],
+	// The translations name the products through placeholders, so the renamed
+	// manifest alone renames every shown text (maintainer decision 2026-12-17).
+	['tools.test', 'test-i18n-product-placeholders.cjs']
 ];
 
 /**
@@ -131,10 +134,22 @@ const PRODUCT_FAST_SUBSET = [
  * dummy name and move the folders of the replaced one.
  */
 const PRODUCT_PLATFORM_GATES = {
-	linux: [[linuxDriverId(), 'luajit', ['tests/run.lua', '--only', 'legacy-folder-migration']]],
+	linux: [
+		[linuxDriverId(), 'luajit', ['tests/run.lua', '--only', 'legacy-folder-migration']],
+		[linuxDriverId(), 'luajit', ['tests/run.lua', '--only', 'product-names-2026-12-17']]
+	],
 	macos: [[driverId('macos'), 'lua5.4', ['tests/run.lua', '--only', 'legacy-folder-migration']]],
 	windows: [
-		[driverId('windows'), '{ahk}', ['/ErrorStdOut', 'tests/run_all.ahk', '--only', 'legacy folder']]
+		[
+			driverId('windows'),
+			'{ahk}',
+			['/ErrorStdOut', 'tests/run_all.ahk', '--only', 'legacy folder']
+		],
+		[
+			driverId('windows'),
+			'{ahk}',
+			['/ErrorStdOut', 'tests/run_all.ahk', '--only', 'product-names-2026-12-17']
+		]
 	]
 };
 
@@ -430,6 +445,12 @@ function productDrill(opts) {
 	]);
 	for (const [id, file, ...args] of PRODUCT_FAST_SUBSET)
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
+	// Every shown catalogue names the application by its new name.
+	run(scratch, process.execPath, [
+		path.join(scratch, repoPaths.rel('tools.test', 'test-i18n-product-placeholders.cjs')),
+		'--expect-app',
+		name
+	]);
 	if (opts.platform) runPlatformGates(scratch, opts.platform, PRODUCT_PLATFORM_GATES);
 	if (opts.emit) {
 		run(scratch, 'git', ['add', '-A', '--', '.', ':(exclude)node_modules']);

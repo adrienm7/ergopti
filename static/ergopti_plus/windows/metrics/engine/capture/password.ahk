@@ -218,6 +218,7 @@ KL_FocusedHostHwnd() {
 ; the only operation that must happen at the event boundary; the next deferred
 ; detector publishes the new RuntimeId and password verdict together.
 KL_PasswordFocusEventCallback(*) {
+		HotPath_NoteWinEvent()
 		try KL_InvalidatePasswordFocus()
 		catch as err
 				try LoggerError("Keystats", "Password focus invalidation callback failed: {1}.", err.Message)

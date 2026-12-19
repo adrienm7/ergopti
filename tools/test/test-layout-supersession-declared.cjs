@@ -27,6 +27,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 
@@ -160,7 +162,7 @@ check('every reason resolves in all 21 locales', () => {
 	const files = fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
 	assert.strictEqual(files.length, LOCALE_COUNT, `found ${files.length} locale catalogue(s)`);
 	for (const file of files) {
-		const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+		const catalogue = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 		for (const d of declared) {
 			const value = catalogue[d.reason];
 			assert.ok(

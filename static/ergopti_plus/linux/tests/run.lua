@@ -95,7 +95,7 @@ local RunnerFiles = require("tests.lua.core.runner_files")
 -- --module <group> / --module=<group>: run one domain group of the manifest, so
 -- CI can shard the suite. The groups partition the manifest exactly.
 -- --files=<list>: run the listed test files (paths relative to the driver root),
--- the tests of the features a change touches.
+-- the tests of the features a change touches (or ERGOPTI_TEST_FILES, below).
 local only_filter = nil
 local module_group = nil
 local files_list = nil
@@ -131,6 +131,13 @@ if arg then
 			end
 		end
 	end
+end
+-- ERGOPTI_TEST_FILES names the same list as --files: CI passes the Unit rows
+-- the change impact plan scoped this way, so the qualified command stays one
+-- reviewed line. An argument wins; an empty value means the whole group.
+if files_list == nil then
+	local listed = os.getenv("ERGOPTI_TEST_FILES")
+	if listed ~= nil and listed ~= "" then files_list = listed end
 end
 if only_filter and only_filter ~= "" then
 	helpers.set_only_filter(only_filter)

@@ -37,6 +37,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -117,7 +119,9 @@ check(
 );
 for (const locale of ['en', 'fr']) {
 	const label =
-		JSON.parse(read(`_shared/core/i18n/data/locales/${locale}.json`))['menu.llm.nav_label'] || '';
+		fillCatalogue(JSON.parse(read(`_shared/core/i18n/data/locales/${locale}.json`)))[
+			'menu.llm.nav_label'
+		] || '';
 	check(
 		label.includes(llmUi(toml, 'hint_arrow_left')) &&
 			label.indexOf(llmUi(toml, 'hint_arrow_left')) <

@@ -762,8 +762,10 @@ _OnbWeb_LocaleFlag(Code) {
 _OnbWeb_LocaleStringsJson(Code) {
 	global _SharedDir
 	path := _SharedDir . "\core\i18n\data\locales\" . Code . ".json"
+	; The page shows the values as they are: the {@name} product placeholders are
+	; filled here, on the raw text (no product name holds a JSON escape).
 	if FileExist(path) {
-		try return FileRead(path, "UTF-8")
+		try return I18nFillProductNames(FileRead(path, "UTF-8"))
 	}
 	return "{}"
 }

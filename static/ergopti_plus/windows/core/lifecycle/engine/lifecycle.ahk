@@ -863,12 +863,12 @@ Ergopti_OnSuspendResume() {
 					Updater_OnSuspendResume)
 		; Suspend terminates the persistent UIA process. Warm its lightweight
 		; source entry again after the transition so the first selection-wrap after
-		; resume cannot race a cold worker; UIASW_Start remains feature/suspend safe.
+		; resume cannot race a cold worker; UIASW_WarmStart remains feature/suspend safe.
 		if IsSet(Features) and Features.Has("shortcuts")
 			and Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)
 			and Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]
 			_LifecycleRunRequiredStep(Transition, "uia-selection-worker",
-				() => SetTimer(UIASW_Start, -1))
+				() => SetTimer(UIASW_WarmStart, -1))
 		if IsSet(PauseLayoutSwitch_Apply)
 			_LifecycleRunRequiredStep(Transition, "keyboard-layout",
 				() => PauseLayoutSwitch_Apply("resume"), true)

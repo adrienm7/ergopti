@@ -812,6 +812,7 @@ _MF_ReleaseFocusHooks(Hooks, Callback, RemoveFn := 0, FreeFn := 0, &Remaining :=
 ; Runs on the keystroke thread for every foreground change in the session, so it only
 ; schedules; the probe itself happens in the coalesced timer.
 _MF_FocusWinEvent(WinEventHook, Event, Hwnd, ObjectId, ChildId, EventThread, EventTime) {
+	HotPath_NoteWinEvent()
 	if A_IsSuspended || !MetricsFocusCache.running
 		return
 	PerfCount("metrics.focus_event")

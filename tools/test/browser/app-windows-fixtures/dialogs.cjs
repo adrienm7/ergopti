@@ -275,7 +275,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 				module: 'keystats',
 				message: 'Flush failed: disk full\nstack traceback:\n\tkeystats.lua:12',
 				log_path: `C:\\Users\\me\\AppData\\Local\\${APP_FOLDER}\\logs\\errors.log`,
-				text: '# ErgoptiPlus diagnostics\n\n```text\nerror:\n  module: keystats\n```\n',
+				text: '# Ergoptia diagnostics\n\n```text\nerror:\n  module: keystats\n```\n',
 				more: 2
 			});
 		},

@@ -35,6 +35,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { fillCatalogue } = require('../lib/products.cjs');
 
 const { GLIBC_CEILING } = require('./check-elf-glibc-ceiling.cjs');
 
@@ -88,8 +89,10 @@ function readLocales(dataDir = DATA_DIR) {
 	}
 	return order.map((code) => {
 		if (!/^[a-z]{2}$/.test(code)) throw new Error(`Invalid locale code: ${JSON.stringify(code)}`);
-		const catalogue = JSON.parse(
-			fs.readFileSync(path.join(dataDir, 'core/i18n/data/locales', `${code}.json`), 'utf8')
+		const catalogue = fillCatalogue(
+			JSON.parse(
+				fs.readFileSync(path.join(dataDir, 'core/i18n/data/locales', `${code}.json`), 'utf8')
+			)
 		);
 		const texts = {};
 		for (const [role, key] of Object.entries(MESSAGE_KEYS)) {

@@ -124,7 +124,7 @@ local function with_numeric_menu(options, exercise)
 		local writer = require("core.text.engine.toml_codec.writer")
 		package.loaded["settings.engine.paths"] = { config = function() return path end }
 		local locale = options.locale or "en"
-		local strings = NumericJson.decode(numeric_read(NumericRoot .. "core/i18n/data/locales/" .. locale .. ".json"))
+		local strings = require("core.i18n.engine.product_names").fill_catalogue(NumericJson.decode(numeric_read(NumericRoot .. "core/i18n/data/locales/" .. locale .. ".json")))
 		local translate = { get = function(key) return strings[key] or key end,
 			section = function(key) return strings[key] or key end, get_locale = function() return locale end }
 		setmetatable(translate, { __index = loaded["core.i18n.engine.i18n"] })

@@ -49,6 +49,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -63,10 +65,21 @@ const UI = '/ergopti_plus/_shared/ui/';
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(SHARED_UI, 'apps.manifest.json'), 'utf8'));
 // The wizard runs in French here; its labels are read from the catalogue so a
 // reworded label does not break the check that the wizard's language is used.
-const FRENCH = JSON.parse(
-	fs.readFileSync(
-		path.join(STATIC_ROOT, 'ergopti_plus', '_shared', 'core', 'i18n', 'data', 'locales', 'fr.json'),
-		'utf8'
+const FRENCH = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(
+			path.join(
+				STATIC_ROOT,
+				'ergopti_plus',
+				'_shared',
+				'core',
+				'i18n',
+				'data',
+				'locales',
+				'fr.json'
+			),
+			'utf8'
+		)
 	)
 );
 const FONT_FOLDERS = { hyperlegible: 'atkinson-hyperlegible', dyslexic: 'opendyslexic' };

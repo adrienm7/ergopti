@@ -50,8 +50,11 @@ on json_get(json_path, json_key, fallback)
 	try
 		-- grep finds the line containing the key, sed strips the surrounding JSON syntax.
 		-- The pattern matches: "key": "value" and extracts value.
-		set cmd to "grep -m1 '\"" & json_key & "\"' " & quoted form of json_path ¬
-			& " | sed 's/.*\"" & json_key & "\"[[:space:]]*:[[:space:]]*\"//;s/\"[[:space:]]*,\\{0,1\\}[[:space:]]*$//'"
+		-- The generated identifiers beside the locales fill the {@app}, {@layout}...
+		-- product placeholders (a name is never typed in a translation).
+		set ids_path to (do shell script "dirname " & quoted form of json_path) & "/../../../text/data/identifiers.sh"
+		set cmd to ". " & quoted form of ids_path & " && grep -m1 '\"" & json_key & "\"' " & quoted form of json_path ¬
+			& " | sed 's/.*\"" & json_key & "\"[[:space:]]*:[[:space:]]*\"//;s/\"[[:space:]]*,\\{0,1\\}[[:space:]]*$//' | ergopti_product_fill"
 		set val to do shell script cmd
 		if val is "" then return fallback
 		return val

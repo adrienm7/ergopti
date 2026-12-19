@@ -62,12 +62,18 @@ _KHGT_Port(State) {
 		State["work"] := 0
 		return Taken
 	}
+	WinEvents() {
+		Taken := State["win_events"]
+		State["win_events"] := 0
+		return Taken
+	}
 	return Map("idle", () => State["idle"], "busy", () => State["busy"],
 		"install", Install, "schedule", Schedule,
 		"now_ms", () => State["now"], "input_idle", () => State["input_idle"],
 		"hook_timeout", () => State["timeout"], "culprit", Culprit, "modal_ms", Modal,
 		"pump_arm", (PeriodMs) => (State["pump_period"] := PeriodMs, true), "pump_hold", PumpHold,
-		"lifecycle", Lifecycle, "counters", () => State["counters"].Clone(), "memory", () => State["memory"])
+		"lifecycle", Lifecycle, "counters", () => State["counters"].Clone(), "memory", () => State["memory"],
+		"win_events", WinEvents)
 }
 
 _KHGT_State() {
@@ -76,7 +82,7 @@ _KHGT_State() {
 		"pump", 0, "pump_period", 0, "work", 0,
 		; ProcessProbeCounters' shape: cycles, kernel and user 100 ns, page faults,
 		; reads, read bytes, other I/O.
-		"counters", [0, 0, 0, 0, 0, 0, 0], "memory", { load_pct: 50, avail_mb: 4096 })
+		"counters", [0, 0, 0, 0, 0, 0, 0], "memory", { load_pct: 50, avail_mb: 4096 }, "win_events", 0)
 }
 
 ; The running guard's reinstall tick.
@@ -375,7 +381,7 @@ _KHGT_StallCarriesItsEvidence() {
 			"the deltas are this gap's only: " . Line)
 		AssertEqual(0, InStr(Line, "mostly waited"), "a busy thread computed: " . Line)
 	} finally KeyboardHookGuard_Stop()
-	Status := _KeyboardHookGuardMemoryStatus()
+	Status := SystemMemoryStatus()
 	Assert(Status.load_pct >= 0 && Status.load_pct <= 100 && Status.avail_mb > 0, "the live memory port reads the system")
 	Sample := ProcessProbeCounters()
 	AssertEqual(7, Sample.Length, "the live counters port has ProcessProbeCounters' shape")
@@ -626,3 +632,74 @@ Test("keyboard hook guard: timers late behind a pumping thread are a wait, not a
 Test("keyboard hook guard: the message-pump heartbeat accounting", _KHGT_PumpAccounting)
 Test("keyboard hook guard: a Critical loop pumps, a native call does not", _KHGT_RealHeartbeat)
 Test("keyboard hook guard: the logger times lifecycles for the culprit", _KHGT_LoggerLifecycles)
+
+; (stall-attribution-2026-12-17) The field log named « KL.AVVolume (8.7 ms own) »
+; and « WPM.TrayReadout (still running) (1.8 ms own) » as the culprits of holds
+; of 740-840 ms and 442-542 ms: a segment that covers a sliver of the hold is not
+; what held it. And nothing told a backlog of window events from a native call.
+_KHGT_SmallSegmentIsNotTheCulprit() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["input_idle"] := 5000
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		State["culprit"] := { Segment: "KL.AVVolume", OwnMs: 8.7, TotalMs: 8.7, Parent: "timer" }
+		State["now"] += 840
+		State["pump"] := 840
+		State["win_events"] := 37
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Culprit: no [HotPath] segment explains it: the slowest timed one, KL.AVVolume (8.7 ms own") > 0,
+			"an 8.7 ms segment is not the culprit of a 740-840 ms hold: " . Line)
+		Assert(InStr(Line, "the rest is a #HotIf criterion, a native call outside the profiler or a backlog of window events") > 0,
+			"and the rest is said to be outside the profiler: " . Line)
+		Assert(InStr(Line, "37 window event callback(s) dispatched") > 0,
+			"the window events dispatched over the gap are counted: " . Line)
+		Assert(InStr(Line, "the main thread was held 740-840 ms") > 0,
+			"the field-report parsers' prefix and range are unchanged: " . Line)
+		; A segment covering at least half of the hold is still its culprit.
+		State["culprit"] := { Segment: "UIA.WorkerSpawn", OwnMs: 655.5, TotalMs: 655.5, Parent: "none" }
+		State["now"] += 700
+		State["pump"] := 700
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Culprit: UIA.WorkerSpawn (655.5 ms own") > 0, "a segment that explains the hold is named: " . Line)
+		Assert(InStr(Line, "0 window event callback(s)") > 0, "the count is this gap's only: " . Line)
+		; A logged lifecycle that overlapped the hold beats a sliver of a segment.
+		State["culprit"] := { Segment: "WPM.TrayReadout (still running)", OwnMs: 1.8, TotalMs: 1.8, Parent: "timer" }
+		State["work"] := { Tag: "Healthcheck", Msg: "Collecting the diagnostics…", Ms: 480.0, Running: false }
+		State["now"] += 540
+		State["pump"] := 540
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "Culprit: [Healthcheck] 'Collecting the diagnostics…' (480 ms)") > 0,
+			"the lifecycle that overlapped the hold is named rather than a 1.8 ms span: " . Line)
+	} finally KeyboardHookGuard_Stop()
+	; The live counter: every window event procedure notes itself.
+	HotPath_TakeWinEvents()
+	HotPath_NoteWinEvent()
+	HotPath_NoteWinEvent()
+	AssertEqual(2, HotPath_TakeWinEvents(), "the live window event counter")
+	AssertEqual(0, HotPath_TakeWinEvents(), "handed over once")
+}
+
+; Every window event procedure of the driver counts itself, so a backlog shows.
+_KHGT_EveryWinEventProcCounts() {
+	; A WinEventProc takes seven parameters: every CallbackCreate of seven is one.
+	Src := _StripFullLineComments(_DriverSourceConcat())
+	Procs := Map()
+	Pos := 1
+	while (Pos := RegExMatch(Src, 'CallbackCreate\(\s*(\w+)\s*,\s*("[^"]*")?\s*,\s*7\s*\)', &Found, Pos)) {
+		Procs[Found[1]] := true
+		Pos += Found.Len
+	}
+	Assert(Procs.Count >= 5, "the scan must find the driver's window event procedures (found " . Procs.Count . ")")
+	for Proc in Procs {
+		Body := _DriverFuncBody(Proc)
+		Assert(Body != "" && InStr(Body, "HotPath_NoteWinEvent()") > 0,
+			Proc . " is a window event procedure: it must count itself for the stall report (stall-attribution-2026-12-17)")
+	}
+}
+
+Test("keyboard hook guard: a sliver of a segment is not the culprit, window events are counted (stall-attribution-2026-12-17)",
+	_KHGT_SmallSegmentIsNotTheCulprit)
+Test("keyboard hook guard: every window event procedure counts itself (stall-attribution-2026-12-17)",
+	_KHGT_EveryWinEventProcCounts)

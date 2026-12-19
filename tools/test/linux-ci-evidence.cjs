@@ -16,6 +16,10 @@
  * matrix, which no receipt covers, still owe their own executed counts; a job
  * without them defers run-wide, which the manifest admits only when every row
  * is deferrable.
+ * A narrowed run (change-impact.cjs) may scope the Unit stage to the rows that
+ * hold the changed features' tests; a group row left out records a scoped-out
+ * envelope, which verify admits only when the persisted plan names that run's
+ * scope and leaves the row out. The distribution rows always run.
  * ============================================================================
  */
 
@@ -147,20 +151,43 @@ function validateEvidenceDocument(document, expectedSha) {
 	}
 }
 
+/** The job whose group rows a scoped Unit stage may leave out. */
+const SCOPED_JOB = 'test-linux';
+
+/**
+ * The Unit rows a persisted plan left out of this run, or none.
+ * @param {object|null} plan A read publication plan record, or null.
+ * @param {string} expectedSha The run's source.
+ * @returns {Set<string>}
+ */
+function scopedOutRows(plan, expectedSha) {
+	if (plan === null) return new Set();
+	const { validate } = require('../ci/publication-plan.cjs');
+	const UnitScope = require('../ci/unit-scope.cjs');
+	validate(plan);
+	if (plan.context.source_sha !== expectedSha) fail('the persisted plan belongs to another source');
+	const known = UnitScope.allRows('linux');
+	const scope = UnitScope.parseSummary(plan.plan.unit_rows_linux, known);
+	return new Set(known.filter((row) => !scope.rows.includes(row)));
+}
+
 function verifyAggregate({
 	manifest,
 	needs,
 	evidence,
 	expectedSha,
+	plan = null,
 	qualificationContext = qualification.environmentContext(),
 	qualificationNow = new Date()
 }) {
 	validateManifest(manifest);
 	if (!needs || Array.isArray(needs)) fail('needs must be an object');
+	const leftOut = scopedOutRows(plan, expectedSha);
 
 	const indexedEvidence = new Map();
 	const deferredEvidence = new Map();
 	const suiteDeferred = new Set();
+	const scopedEvidence = new Set();
 	const shardEvidence = new Set();
 	for (const document of evidence) {
 		validateEvidenceDocument(document, expectedSha);
@@ -172,6 +199,26 @@ function verifyAggregate({
 			if (shardEvidence.has(shardKey))
 				fail(`duplicate evidence document for ${document.job} shard ${document.shard}`);
 			shardEvidence.add(shardKey);
+		}
+		if (document.scoped_out !== undefined) {
+			const contract = manifest.jobs[document.job];
+			if (
+				document.scoped_out !== true ||
+				document.job !== SCOPED_JOB ||
+				Object.keys(document.subjects).length ||
+				!leftOut.has(document.shard) ||
+				!contract?.deferrable_shards?.includes(document.shard)
+			)
+				fail(
+					`${document.job} shard ${document.shard} is scoped out without the persisted plan leaving it out`
+				);
+			for (const subject of contract.shard_subjects[document.shard]) {
+				const key = document.job + '/' + subject;
+				if (deferredEvidence.has(key) || indexedEvidence.has(key))
+					fail('Duplicate scoped-out evidence.');
+				scopedEvidence.add(key);
+			}
+			continue;
 		}
 		if (document.suite_qualification !== undefined) {
 			const scope = { 'test-linux': 'linux-unit-suite', 'e2e-linux': 'linux-e2e-suite' }[
@@ -238,7 +285,7 @@ function verifyAggregate({
 				fail(`${document.job} shard ${document.shard} recorded another row's subject ${subject}`);
 			}
 			const key = `${document.job}/${subject}`;
-			if (indexedEvidence.has(key) || deferredEvidence.has(key))
+			if (indexedEvidence.has(key) || deferredEvidence.has(key) || scopedEvidence.has(key))
 				fail(`duplicate evidence for ${key}`);
 			indexedEvidence.set(key, assertions);
 		}
@@ -268,7 +315,7 @@ function verifyAggregate({
 		for (const [subject, floor] of Object.entries(contract.subjects)) {
 			const key = `${job}/${subject}`;
 			const assertions = indexedEvidence.get(key);
-			if (!assertions && deferredEvidence.has(key)) continue;
+			if (!assertions && (deferredEvidence.has(key) || scopedEvidence.has(key))) continue;
 			if (!assertions) fail(`successful job ${job} has no evidence for ${subject}`);
 			if (assertions < floor)
 				fail(`${key} recorded ${assertions} assertion(s), expected at least ${floor}`);
@@ -278,7 +325,38 @@ function verifyAggregate({
 	for (const job of Object.keys(needs)) {
 		if (!manifest.jobs[job]) fail(`needs contains unclassified Linux job ${job}`);
 	}
-	return { qualified: deferredEvidence.size === 0, deferred: [...deferredEvidence.values()] };
+	return {
+		qualified: deferredEvidence.size === 0,
+		deferred: [...deferredEvidence.values()],
+		scoped_out: [...leftOut].filter((row) => shardEvidence.has(SCOPED_JOB + '#' + row))
+	};
+}
+
+/** Records that the change impact plan left this Unit group row out of the run. */
+function recordScopedOut(options) {
+	if (
+		options.job !== SCOPED_JOB ||
+		!options.output ||
+		!options.sha ||
+		!options.architecture ||
+		options.subjects.length ||
+		!SHARD.test(options.shard || '')
+	)
+		fail('Invalid scoped-out record request.');
+	const document = {
+		schema_version: 1,
+		job: options.job,
+		shard: options.shard,
+		sha: options.sha,
+		architecture: options.architecture,
+		distro: 'ubuntu',
+		session: 'not-run-scoped-out',
+		interpreter: 'not-run-scoped-out',
+		subjects: {},
+		scoped_out: true
+	};
+	fs.mkdirSync(path.dirname(options.output), { recursive: true });
+	fs.writeFileSync(options.output, JSON.stringify(document, null, 2) + '\n');
 }
 
 function record(options) {
@@ -390,6 +468,10 @@ function recordDeferredSuite(options) {
 function main(argv) {
 	const [command, ...rest] = argv;
 	const options = parseArgs(rest);
+	if (command === 'record-scoped-out') {
+		recordScopedOut(options);
+		return;
+	}
 	if (command === 'record-deferred-suite') {
 		recordDeferredSuite(options);
 		return;
@@ -406,8 +488,15 @@ function main(argv) {
 			manifest: readJson(options.manifest, 'manifest'),
 			needs: JSON.parse(options.needs),
 			evidence: loadEvidence(options.evidence_dir),
-			expectedSha: options.sha
+			expectedSha: options.sha,
+			plan: options.plan ? require('../ci/publication-plan.cjs').read(options.plan) : null
 		});
+		if (result.scoped_out.length)
+			process.stdout.write(
+				'Unit rows left out by the persisted change impact plan: ' +
+					result.scoped_out.join(', ') +
+					'\n'
+			);
 		if (!result.qualified)
 			process.stdout.write(
 				'[DEFERRED] Linux test/native qualification: ' + JSON.stringify(result) + '\n'
@@ -426,4 +515,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { validateManifest, verifyAggregate };
+module.exports = { validateManifest, verifyAggregate, recordScopedOut };

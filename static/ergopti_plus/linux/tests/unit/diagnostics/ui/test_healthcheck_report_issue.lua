@@ -23,7 +23,7 @@ local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 local HOME = "/home/jdoe"
 local LOGS_DIR = "/var/tmp/ergopti_report_logs"
 local NAME = "ergopti-diagnostics-linux-2026-09-24T10_00_00Z.md"
-local REPORT = "# ErgoptiPlus diagnostics\n\nconfig_dir: /home/jdoe/.config/" .. FOLDER .. " (jdoe)\n"
+local REPORT = "# Ergoptia diagnostics\n\nconfig_dir: /home/jdoe/.config/" .. FOLDER .. " (jdoe)\n"
 
 --- Reads a shared JSON document.
 --- @param rel string Path under _shared/.
@@ -196,7 +196,7 @@ helpers.describe("healthcheck page actions (linux)", function()
 		local prefilled = query_value(url, "diagnostics")
 		local note = documents().schema.export_strings[documents().schema.share_policy.truncated_note_key]
 		local ending = documents().templates.truncation_marker .. "\n\n" .. note
-		helpers.assert_true(prefilled ~= nil and prefilled:find("# ErgoptiPlus diagnostics", 1, true) == 1, "the compact report prefills the form")
+		helpers.assert_true(prefilled ~= nil and prefilled:find("# Ergoptia diagnostics", 1, true) == 1, "the compact report prefills the form")
 		helpers.assert_eq(prefilled:sub(-#ending), ending, "a cut report ends with the marker and the note saying where the complete report is")
 		helpers.assert_true(not prefilled:find("```json", 1, true), "the JSON block stays out of the URL")
 		helpers.assert_eq(calls.save[1].text, calls.copy[1], "the saved attachment preserves the whole report")

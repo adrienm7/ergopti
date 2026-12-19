@@ -19,6 +19,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -77,10 +79,12 @@ function readIdentifiers() {
  * @returns {string[]} The French « label : » of every such row.
  */
 function labelValueRows(platform) {
-	const french = JSON.parse(
-		fs.readFileSync(
-			path.join(WINDOWS, '..', '_shared', 'core', 'i18n', 'data', 'locales', 'fr.json'),
-			'utf8'
+	const french = fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(
+				path.join(WINDOWS, '..', '_shared', 'core', 'i18n', 'data', 'locales', 'fr.json'),
+				'utf8'
+			)
 		)
 	);
 	const spelled = new Set();

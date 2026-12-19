@@ -26,6 +26,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -90,7 +92,7 @@ for (const french of ['"Espace"', '"Entrée"']) {
 // the Linux personal-shortcuts reason describes the keyboard slots it has.
 const LOCALES = path.join(DRIVERS, '_shared', 'core', 'i18n', 'data', 'locales');
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
-	const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const catalogue = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const [key, value] of Object.entries(catalogue)) {
 		if (key.startsWith('platform_reason.')) {
 			assert(!/kanata/i.test(value), `${file} ${key} names kanata, which Linux no longer runs`);

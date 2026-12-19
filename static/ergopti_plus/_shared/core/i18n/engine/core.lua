@@ -24,10 +24,13 @@
 ---    via an injectable provider so the correct char is used even after rebinding.
 --- 4. Fail-fast: invalid init args are logged (if log funcs are provided) and
 ---    the module stays uninitialised; get() returns "" until init succeeds.
+--- 5. Product names: each loaded catalogue's {@app}, {@layout}... placeholders
+---    are filled once from the products manifest (product_names.lua).
 --- ==============================================================================
 
 local M = {}
 local TableUtil = require("core.text.engine.table_util")
+local ProductNames = require("core.i18n.engine.product_names")
 
 -- Internal state — nil until M.init() succeeds.
 local _state = nil
@@ -156,6 +159,13 @@ local function load_locale(code)
 	end
 	local ok, data = pcall(_state.json_decode, raw)
 	if ok and type(data) == "table" then
+		-- A product placeholder unknown to the manifest is a defect of the
+		-- catalogue: it fails its load like an undecodable file.
+		local filled, fill_err = pcall(ProductNames.fill_catalogue, data)
+		if not filled then
+			report_load_failure(code, "error", "Locale '%s' names an unknown product: %s.", code, tostring(fill_err))
+			return nil
+		end
 		_state.load_failure_reported[code] = nil
 		if _state.log_debug then
 			_state.log_debug("locale", "Locale '%s' loaded (%d key(s)).", code, TableUtil.count(data))

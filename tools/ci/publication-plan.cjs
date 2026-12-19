@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { selectLanes, verifyManualJobs } = require('./manual-ci-lanes.cjs');
 const { loadChannels } = require('../build/release-channel.cjs');
+const UnitScope = require('./unit-scope.cjs');
 
 // A scalar plan carries no logs or assets; bound its complete retained image.
 const MAX_PLAN_BYTES = 64 * 1024;
@@ -22,7 +23,13 @@ const FIELDS = Object.freeze([
 	'native_qualification_profile',
 	'lane_windows',
 	'lane_macos',
-	'lane_linux'
+	'lane_linux',
+	'unit_rows_windows',
+	'unit_rows_macos',
+	'unit_rows_linux',
+	'common_site',
+	'site_source_run',
+	'site_source_sha'
 ]);
 const CONTEXT = Object.freeze([
 	'repository',
@@ -41,11 +48,50 @@ const CONTEXT = Object.freeze([
  * manual choice alone.
  */
 function laneLeftOut(c, p, os) {
+	return narrows(c, p) && p['lane_' + os] === 'false';
+}
+
+/**
+ * Whether the plan may narrow by the changed files (change-impact.cjs): only
+ * a dev push that publishes nothing or a pull request. Leaving a lane out,
+ * scoping a lane's Unit rows and skipping Common's site chain all need it.
+ */
+function narrows(c, p) {
 	return (
 		p.release === 'false' &&
-		(c.event === 'pull_request' || (c.event === 'push' && c.ref === 'refs/heads/dev')) &&
-		p['lane_' + os] === 'false'
+		(c.event === 'pull_request' || (c.event === 'push' && c.ref === 'refs/heads/dev'))
 	);
+}
+
+/**
+ * Validates the Unit scopes and the site chain decision: a full Unit stage
+ * and a running site chain unless the plan narrows, and a skipped site chain
+ * on a dev push names the green run whose tested site the deployment reuses.
+ */
+function validateNarrowing(c, p) {
+	for (const os of ['windows', 'macos', 'linux']) {
+		const scope = UnitScope.parseSummary(p['unit_rows_' + os], UnitScope.allRows(os));
+		if (scope.mode !== UnitScope.FULL)
+			assert.ok(
+				narrows(c, p) && p['lane_' + os] === 'true',
+				'Only a narrowed lane scopes its Unit rows.'
+			);
+	}
+	assert.ok(['true', 'false'].includes(p.common_site), 'Invalid site chain decision.');
+	if (p.common_site === 'false' && c.event === 'push') {
+		assert.ok(narrows(c, p), 'Only a narrowed run skips the site chain.');
+		assert.match(p.site_source_run, /^[1-9][0-9]*$/, 'A skipped site chain names its reused run.');
+		assert.match(
+			p.site_source_sha,
+			/^[a-f0-9]{40}$/,
+			'A skipped site chain names its reused source.'
+		);
+	} else {
+		if (p.common_site === 'false')
+			assert.ok(narrows(c, p), 'Only a narrowed run skips the site chain.');
+		assert.equal(p.site_source_run, '', 'Only a skipped site chain on a push reuses a site.');
+		assert.equal(p.site_source_sha, '', 'Only a skipped site chain on a push reuses a site.');
+	}
 }
 
 /** Requires a closed JSON object before trusting any of its fields. */
@@ -111,6 +157,7 @@ function validate(record) {
 	const lanes = selectLanes(c.event, c.selection);
 	for (const [os, enabled] of Object.entries(lanes))
 		if (!laneLeftOut(c, p, os)) assert.equal(p[`lane_${os}`], String(enabled));
+	validateNarrowing(c, p);
 	if (p.release === 'true') {
 		assert.equal(c.event, 'push');
 		assert.ok(['refs/heads/main', 'refs/heads/dev'].includes(c.ref));

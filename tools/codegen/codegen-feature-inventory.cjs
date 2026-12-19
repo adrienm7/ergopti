@@ -14,6 +14,7 @@
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const { fillCatalogue } = require('../lib/products.cjs');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { loadBehaviors } = require('../lib/behavior-capabilities.cjs');
@@ -362,10 +363,12 @@ function outputs() {
 	const locales = Object.fromEntries(
 		['fr', 'en'].map((lang) => [
 			lang,
-			JSON.parse(
-				fs.readFileSync(
-					path.join(ROOT, `static/ergopti_plus/_shared/core/i18n/data/locales/${lang}.json`),
-					'utf8'
+			fillCatalogue(
+				JSON.parse(
+					fs.readFileSync(
+						path.join(ROOT, `static/ergopti_plus/_shared/core/i18n/data/locales/${lang}.json`),
+						'utf8'
+					)
 				)
 			)
 		])

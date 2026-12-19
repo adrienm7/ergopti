@@ -23,6 +23,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -40,7 +42,7 @@ const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const failures = [];
 const fail = (message) => failures.push(message);
 
-const en = JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8'));
+const en = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
 // =============================
 // =============================
@@ -137,7 +139,7 @@ function label(key, ...args) {
 }
 
 const REPORT =
-	'# ErgoptiPlus diagnostics\n\n| Field | Value |\n```text\nerror:\n  module: keystats\n```\n';
+	'# Ergoptia diagnostics\n\n| Field | Value |\n```text\nerror:\n  module: keystats\n```\n';
 const ERROR = {
 	type: 'init',
 	kind: 'error',
@@ -273,7 +275,7 @@ const ERROR = {
 	if (locales.length !== LOCALE_COUNT)
 		fail(`${locales.length} locales found, ${LOCALE_COUNT} expected`);
 	for (const file of locales) {
-		const strings = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+		const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 		for (const key of keys) {
 			if (typeof strings[key] !== 'string' || strings[key] === '') fail(`${file} lacks ${key}`);
 		}

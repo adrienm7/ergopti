@@ -50,6 +50,10 @@ on:
         description: Sparkle update channel stamped into the app and the appcast, main or dev
         required: true
         type: string
+      unit_scope:
+        description: Unit scope JSON from the change impact plan (mode, rows, files)
+        required: true
+        type: string
     secrets:
       SPARKLE_PUBLIC_KEY:
         description: Sparkle EdDSA public key embedded as SUPublicEDKey; absent for fork pull requests
@@ -104,6 +108,16 @@ jobs:
         id: stage-selection
         run: node tools/ci/macos-stage-roles.cjs select unit
 
+      # On a narrowed run the change impact plan (tools/ci/unit-scope.cjs) may
+      # scope the lots: a lot holding the changed features' tests runs them
+      # alone (run.lua --files), any other lot runs none and says why.
+      - name: Select this lot's tests from the change impact plan
+        id: unit-scope
+        env:
+          UNIT_SCOPE: ${{ inputs.unit_scope }}
+          MACOS_UNIT_GROUP: ${{ fromJSON(steps.stage-selection.outputs.cell).scenario }}
+        run: node tools/ci/unit-scope.cjs row macos "$MACOS_UNIT_GROUP" "$RUNNER_TEMP/macos-unit-files.txt" >> "$GITHUB_OUTPUT"
+
       - name: Install Lua 5.4 + luarocks
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
@@ -130,6 +144,7 @@ jobs:
             static/ergopti_plus/macos/updater/engine || true
 
       - name: Run unit + meta tests
+        if: steps.unit-scope.outputs.run == 'true'
         working-directory: static/ergopti_plus/macos
         # The focused-runner regression tests spawn child interpreters; pin
         # the same binary as this job so runner-image defaults (which may
@@ -138,6 +153,8 @@ jobs:
         env:
           LUA: lua5.4
           MACOS_UNIT_GROUP: ${{ fromJSON(steps.stage-selection.outputs.cell).scenario }}
+          # A scoped lot's --files list reaches run.lua through ERGOPTI_TEST_FILES.
+          ERGOPTI_TEST_FILES: ${{ steps.unit-scope.outputs.files }}
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-stubbed-unit.json"

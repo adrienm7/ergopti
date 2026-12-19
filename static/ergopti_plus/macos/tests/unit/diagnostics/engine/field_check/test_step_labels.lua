@@ -36,7 +36,7 @@ end
 local function catalogues()
 	local list = {}
 	for _, code in ipairs(LOCALES) do
-		local catalogue = Json.decode(read(helpers.shared("core/i18n/data/locales/" .. code .. ".json")))
+		local catalogue = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(helpers.shared("core/i18n/data/locales/" .. code .. ".json"))))
 		local entry = { code = code, catalogue = catalogue, missing = {} }
 		entry.translate = function(key)
 			if catalogue[key] == nil then
@@ -70,7 +70,7 @@ helpers.describe("field check step labels: run-time ids", function()
 	end)
 
 	helpers.it("never shadow a literal step that shares their prefix", function()
-		local en = Json.decode(read(helpers.shared("core/i18n/data/locales/en.json")))
+		local en = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(helpers.shared("core/i18n/data/locales/en.json"))))
 		local translate = function(key) return en[key] or key end
 		local literals = 0
 		for key, text in pairs(en) do

@@ -356,6 +356,37 @@ migration tests move its folders to the dummy one. Action: never add a
 hard-coded old name or a « remove after » plan to a migration; add the new
 location to the generated tables instead.
 
+## Product names are placeholders, never typed in a translation (2026-12-17)
+
+Decided by the maintainer on 2026-12-17 (« un nom ne se traduit pas »): a
+locale value names a product with a placeholder, `{@app}` (the application),
+`{@app_file}` (its file stem, for `{@app_file}.app`), `{@layout}`
+(the layout), `{@layout_plus}` (its variant) or `{@lab}` (the editor), defined in
+`manifest/products.json` `text_placeholders` and projected into every language
+by `tools/codegen/codegen-identifiers.cjs`. Every catalogue reader fills them
+at load: the shared Lua core (`_shared/core/i18n/engine/product_names.lua`),
+AutoHotkey (`windows/core/i18n/engine/product_names.ahk`), the web pages
+(`_shared/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
+App Cloner's Python and AppleScript, Encryptor's AppleScript (through
+`ergopti_product_fill` of `identifiers.sh`) and the Node codegens
+(`tools/lib/products.cjs` `fillCatalogue`). Window titles and dialogs built in
+code read the generated names (`Identifiers.ProductNames`,
+`identifiers.product_names`). `tools/test/test-i18n-product-placeholders.cjs`
+refuses a typed name in a locale, an unknown placeholder, a reader that does
+not fill and a user-facing call that types a name. The KWin script, the GNOME
+Shell extension, the demo extension and the tray-header oracle spell the name
+as `literal_holders`. Action: write a placeholder, never a name, in any
+locale; a new reader calls its language's fill helper.
+
+Decided by the agent, to review: a phrasing that depends on the name keeps
+the form of today's name around the placeholder rather than typing it. French
+elides before it (« d’{@app} », right for a name starting with a vowel),
+Danish, Norwegian and Swedish add a genitive « s » (« {@layout}s »), German
+and the Scandinavian languages hyphenate compounds (« {@layout}-Layout »), and
+Korean particles follow today's final sound (« {@app}가 », « {@app}를 »; a
+name ending in a consonant would need 이 and 을). A rename to a name with
+another initial or final sound reviews these forms.
+
 ## Degraded but working hotstrings draw no status dot (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, replacing for this case the red dot

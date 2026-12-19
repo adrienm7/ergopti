@@ -101,6 +101,12 @@
 			"not_testable": "Needs a person at the PC: the driver's process suspended in Process Explorer while typing; the guard is unit-tested with a simulated slow callback."
 		},
 		{
+			"id": "stall_memory_pressure",
+			"title": "No stall from the UIA worker or the metrics warm-up on a PC out of memory",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a day of typing with the memory above 90 % in use, which no step can reproduce; the spawn and warm-up gates are unit-tested with a simulated memory load."
+		},
+		{
 			"id": "browser_address_bar_stall",
 			"title": "No stall in a browser's address bar through the day (issue 119)",
 			"checks": [],

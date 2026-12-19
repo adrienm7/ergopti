@@ -20,6 +20,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('node:fs');
@@ -82,7 +84,7 @@ const locales = fs
 if (locales.length !== LOCALE_COUNT)
 	errors.push(`expected ${LOCALE_COUNT} locale catalogues, found ${locales.length}`);
 for (const name of locales) {
-	const catalog = JSON.parse(fs.readFileSync(path.join(localesDir, name), 'utf8'));
+	const catalog = fillCatalogue(JSON.parse(fs.readFileSync(path.join(localesDir, name), 'utf8')));
 	for (const { key, file } of calls) {
 		const text = catalog[key];
 		if (typeof text !== 'string') continue; // key parity belongs to the catalogue gates

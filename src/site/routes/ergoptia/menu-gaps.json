@@ -3391,8 +3391,8 @@
 		"path": "linux_component_problems.component_problem_kwin_focus_script",
 		"visibility": "hide",
 		"labels": {
-			"fr": "KWin n’exécute pas le script de focus Ergopti",
-			"en": "KWin does not run the Ergopti focus script"
+			"fr": "KWin n’exécute pas le script de focus Ergoptia",
+			"en": "KWin does not run the Ergoptia focus script"
 		},
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
@@ -3410,8 +3410,8 @@
 		"path": "linux_component_problems.component_problem_gnome_focus_extension",
 		"visibility": "hide",
 		"labels": {
-			"fr": "L’extension GNOME Shell d’Ergopti ne signale pas le focus",
-			"en": "The Ergopti GNOME Shell extension reports no focus"
+			"fr": "L’extension GNOME Shell d’Ergoptia ne signale pas le focus",
+			"en": "The Ergoptia GNOME Shell extension reports no focus"
 		},
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {

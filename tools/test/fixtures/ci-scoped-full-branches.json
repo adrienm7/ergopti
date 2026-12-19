@@ -1591,7 +1591,7 @@
 	"receipt_consumers": [
 		{
 			"file": ".github/workflows/ci-common.yml",
-			"job": "common-e2e",
+			"job": "common-verdict",
 			"step": "Require every declared check exactly once",
 			"scope": "core-js-suite",
 			"issuer_job": "shared-validation",
