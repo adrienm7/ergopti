@@ -171,7 +171,8 @@
 		"{tools.test}/fixtures/badge-root-predecessor/**",
 		".gitignore",
 		".husky/pre-commit",
-		"{tools.lint}/hex-literal-baseline.json"
+		"{tools.lint}/hex-literal-baseline.json",
+		"{tools.test}/studio-semantic-html-allowlist.json"
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {

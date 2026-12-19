@@ -13,10 +13,11 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = path.join(ROOT, 'static/ergopti_plus/_shared/ui/hotstring_editor/script.js');
+const SCRIPT = repoPaths.abs('lab.ui', 'hotstring_editor/script.js');
 const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 
 const source = fs.readFileSync(SCRIPT, 'utf8');

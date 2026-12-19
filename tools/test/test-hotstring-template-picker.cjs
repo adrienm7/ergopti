@@ -29,6 +29,7 @@ const fs = require('fs');
 const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
 const registry = JSON.parse(read('hotstrings/data/template_variables.json'));
@@ -123,10 +124,7 @@ for (const id of ['windows', 'macos', 'linux']) {
 }
 
 // 2. The editor's real panel builder renders one button per item.
-const source = fs.readFileSync(
-	path.join(REPO_ROOT, 'static/ergopti_plus/_shared/ui/hotstring_editor/script.js'),
-	'utf8'
-);
+const source = fs.readFileSync(repoPaths.abs('lab.ui', 'hotstring_editor/script.js'), 'utf8');
 const markerAt = source.indexOf('// ======= 15/ Event Wiring');
 assert.ok(markerAt > 0, 'the editor script keeps its separable event-wiring section');
 const stub = (extra = {}) => {
@@ -194,10 +192,7 @@ assert.strictEqual(
 	'the date helper lists every token'
 );
 assert.match(
-	fs.readFileSync(
-		path.join(REPO_ROOT, 'static/ergopti_plus/_shared/ui/hotstring_editor/index.html'),
-		'utf8'
-	),
+	fs.readFileSync(repoPaths.abs('lab.ui', 'hotstring_editor/index.html'), 'utf8'),
 	/<details class="tpl-panel" id="tpl-panel">/,
 	'the panel is a collapsed-by-default disclosure'
 );

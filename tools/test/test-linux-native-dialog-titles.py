@@ -269,11 +269,9 @@ try:
         private = pathlib.Path(temporary)
         for number, (policy, expected_prefix) in enumerate(policies):
             policy_root = private / str(number)
-            manifest = policy_root / "static/ergopti_plus/_shared/ui/apps.manifest.json"
+            manifest = policy_root / rel("lab.ui", "apps.manifest.json")
             manifest.parent.mkdir(parents=True)
-            original = json.loads(
-                (root / "static/ergopti_plus/_shared/ui/apps.manifest.json").read_text()
-            )
+            original = json.loads((root / rel("lab.ui", "apps.manifest.json")).read_text())
             original["window_title"] = policy
             manifest.write_text(json.dumps(original))
             # The generator checks every presented caption against the locales.

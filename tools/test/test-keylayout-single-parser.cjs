@@ -45,7 +45,7 @@ const ELEMENT = /(["'`])<?(?:keyMapSet|keyMapSelect|modifierMap|keyMap)[ >]?\1/;
 /** Admitted second readers, each with the reason it cannot call the Lua one. */
 const ADMITTED = new Map([
 	[
-		'static/ergopti_plus/_shared/ui/layout_composer/composer_model.js',
+		repoPaths.rel('lab.ui', 'layout_composer/composer_model.js'),
 		'the web composer runs in a web view and cannot load Lua; it replays the shared vectors in _shared/tests/corpus/keylayout'
 	],
 	[

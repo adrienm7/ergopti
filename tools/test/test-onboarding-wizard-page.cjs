@@ -35,6 +35,7 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const TOML = require('smol-toml');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
@@ -1333,15 +1334,7 @@ function assertSeparated(row, where) {
 	// + V » in every language); each modifier is now a key_name.* segment the
 	// page translates, so no literal segment of the catalogue names one.
 	const catalogue = fs.readFileSync(
-		path.join(
-			ROOT,
-			'static',
-			'ergopti_plus',
-			'_shared',
-			'ui',
-			'_generated',
-			'onboarding_catalogue.json'
-		),
+		path.join(ROOT, repoPaths.rel('lab.ui'), '_generated', 'onboarding_catalogue.json'),
 		'utf8'
 	);
 	const spelled = [...catalogue.matchAll(/"text":\s*"([^"]*)"/g)]

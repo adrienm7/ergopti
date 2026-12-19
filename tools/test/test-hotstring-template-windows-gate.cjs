@@ -31,6 +31,7 @@ const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
@@ -91,10 +92,7 @@ assert.ok(
 assert.ok(Template.create(generatedRegistry).compile('{date:YYYY}', { os: 'windows' }).ok);
 
 // 3. The editor page.
-const source = fs.readFileSync(
-	path.join(REPO_ROOT, 'static/ergopti_plus/_shared/ui/hotstring_editor/script.js'),
-	'utf8'
-);
+const source = fs.readFileSync(repoPaths.abs('lab.ui', 'hotstring_editor/script.js'), 'utf8');
 const markerAt = source.indexOf('// ======= 15/ Event Wiring');
 assert.ok(markerAt > 0, 'the editor script keeps its separable event-wiring section');
 

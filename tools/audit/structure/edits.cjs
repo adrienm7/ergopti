@@ -709,7 +709,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The standalone layout editor fetches its Lua sources from the shared
 		// Lua root, spelled as a URL relative to the page: now _shared itself.
-		file: 'static/ergopti_plus/_shared/ui/layout_editor/standalone.js',
+		file: repoPaths.rel('lab.ui', 'layout_editor/standalone.js'),
 		empties: '_shared/lua',
 		from: "const LUA_ROOT = new URL('../../lua/', location.href);",
 		to: "const LUA_ROOT = new URL('../../', location.href);"
@@ -877,7 +877,7 @@ const MODULE_NAME_FILES = [
 		why: 'its imports table names the modules the hotstring language menu requires'
 	},
 	{
-		file: 'static/ergopti_plus/_shared/ui/layout_editor/lua_runner.js',
+		file: repoPaths.rel('lab.ui', 'layout_editor/lua_runner.js'),
 		why: 'MODULES lists the shared Lua modules the page loads into fengari, in load order'
 	},
 	{

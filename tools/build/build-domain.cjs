@@ -29,6 +29,7 @@
 
 const { execSync, spawnSync } = require('child_process');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
@@ -194,7 +195,7 @@ const PIPELINE = [
 			const { ok, stderr } = runNpmScript('codegen:keycode-data:js');
 			return { ok, detail: ok ? undefined : stderr };
 		},
-		generated: ['static/ergopti_plus/_shared/ui/metrics_typing/_generated/keycode_data.js']
+		generated: [repoPaths.rel('lab.ui', 'metrics_typing/_generated/keycode_data.js')]
 	},
 	{
 		name: 'build:menu — emit menu_manifest.json from menu.toml [menu.*]',

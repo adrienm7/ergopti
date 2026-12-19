@@ -14,9 +14,10 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const UI_ROOT = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui');
+const UI_ROOT = path.join(ROOT, repoPaths.rel('lab.ui'));
 const VENDOR_ROOT = path.join(UI_ROOT, 'vendor');
 const MANIFEST = JSON.parse(
 	fs.readFileSync(path.join(VENDOR_ROOT, 'vendor-manifest.json'), 'utf8')

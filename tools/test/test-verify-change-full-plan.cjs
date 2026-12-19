@@ -102,7 +102,7 @@ for (const file of [
 	'tools/test/run-macos-tooltip-canvas-tests.cjs',
 	// The metrics apps page probe pins this page's script census: adding
 	// theme_tokens.js to it skipped these controls and failed only on macOS CI.
-	'static/ergopti_plus/_shared/ui/metrics_apps/index.html',
+	repoPaths.rel('lab.ui', 'metrics_apps/index.html'),
 	'static/ergopti_plus/macos/metrics/ui/metrics_apps/init.lua'
 ])
 	assert(

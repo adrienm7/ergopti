@@ -40,7 +40,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const I18N_JS = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'i18n.js');
+const I18N_JS = path.join(ROOT, repoPaths.rel('lab.ui'), 'i18n.js');
 const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
 
 const errors = [];
@@ -151,7 +151,7 @@ function check(label, cond, detail) {
 	// Guard the premise itself. If the pages ever gain inline fallback text, a
 	// failed fetch stops being fatal and this whole gate is arguing about
 	// something that no longer exists — better to know than to keep passing.
-	const UI = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui');
+	const UI = path.join(ROOT, repoPaths.rel('lab.ui'));
 	let total = 0;
 	for (const d of fs.readdirSync(UI, { withFileTypes: true })) {
 		if (!d.isDirectory()) continue;

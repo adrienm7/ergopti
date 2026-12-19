@@ -3,7 +3,7 @@
 <!--
 	A list and a form to add, edit and delete hotstrings, and to import and
 	export TOML v2, ported in spirit from Ergopti's desktop editor
-	(static/ergopti_plus/_shared/ui/hotstring_editor/). Every rule lives in
+	({lab.ui}/hotstring_editor/). Every rule lives in
 	editor_model.ts; this file only renders it. Texts come from `labels`
 	(English defaults; callers translate).
 -->

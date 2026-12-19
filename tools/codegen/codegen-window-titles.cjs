@@ -7,8 +7,9 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = 'static/ergopti_plus/_shared/ui/apps.manifest.json';
+const SOURCE = repoPaths.rel('lab.ui', 'apps.manifest.json');
 const LUA_OUTPUT = 'static/ergopti_plus/_shared/core/ui/engine/window_titles.lua';
 const AHK_OUTPUT = 'static/ergopti_plus/windows/_generated/window_titles.ahk';
 const SWIFT_OUTPUT =

@@ -14,15 +14,16 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
-const data = read('static/ergopti_plus/_shared/ui/metrics_typing/data.js');
-const html = read('static/ergopti_plus/_shared/ui/metrics_typing/index.html');
-const main = read('static/ergopti_plus/_shared/ui/metrics_typing/main.js');
-const state = read('static/ergopti_plus/_shared/ui/metrics_typing/state.js');
+const data = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
+const html = read(repoPaths.rel('lab.ui', 'metrics_typing/index.html'));
+const main = read(repoPaths.rel('lab.ui', 'metrics_typing/main.js'));
+const state = read(repoPaths.rel('lab.ui', 'metrics_typing/state.js'));
 const host = read('static/ergopti_plus/windows/metrics/engine/view/webview.ahk');
 const worker = read('static/ergopti_plus/windows/metrics/engine/journal/prefetch.ahk');
 const macos = read('static/ergopti_plus/macos/metrics/ui/metrics_typing/init.lua');
@@ -183,7 +184,7 @@ const context = {
 	console
 };
 vm.createContext(context);
-vm.runInContext(read('static/ergopti_plus/_shared/ui/metrics_manifest_keys.js'), context);
+vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')), context);
 vm.runInContext(`const RANGE_REQUEST_WATCHDOG_MS = ${watchdogMs};\n` + data, context, {
 	filename: 'metrics-range-latch.js'
 });
@@ -358,7 +359,7 @@ const manifestContext = {
 	console
 };
 vm.createContext(manifestContext);
-vm.runInContext(read('static/ergopti_plus/_shared/ui/metrics_manifest_keys.js'), manifestContext);
+vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')), manifestContext);
 vm.runInContext(data, manifestContext, { filename: 'metrics-app-selection-refresh.js' });
 manifestContext.compute_manifest_metrics = () => {};
 manifestContext.request_range_data = () => {
@@ -403,7 +404,7 @@ require('./support/typing-prefetch-history-cases.cjs')(html);
 
 // Exercise both real message handlers: native queues can cross a controller's navigation.
 for (const pageName of ['metrics_typing', 'metrics_apps']) {
-	const pageHtml = read(`static/ergopti_plus/_shared/ui/${pageName}/index.html`);
+	const pageHtml = read(repoPaths.rel('lab.ui', `${pageName}/index.html`));
 	const handlers = [
 		...pageHtml.matchAll(
 			/window\.chrome\.webview\.addEventListener\('message', \(e\) => \{([\s\S]*?)\n\t{5}\}\);/g

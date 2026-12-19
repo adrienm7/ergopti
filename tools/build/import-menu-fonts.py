@@ -3,7 +3,7 @@
 
 Native menu text cannot use WOFF2: GDI's AddFontResourceEx and Core Text's font
 registration read sfnt files (TrueType .ttf, CFF .otf). Each face named in
-static/ergopti_plus/_shared/ui/fonts/menu_faces.json is decoded from its source
+{lab.ui}/fonts/menu_faces.json is decoded from its source
 WOFF2 with fontTools, a lossless container change that keeps the font data and
 its names (the SIL OFL treats a pure format conversion as the same font, so the
 Reserved Font Names stay). The decode is refused when the file's sfnt flavour
@@ -30,7 +30,10 @@ except ModuleNotFoundError:
     sys.exit(2)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FONTS = REPO_ROOT / "static" / "ergopti_plus" / "_shared" / "ui" / "fonts"
+sys.path.insert(0, str(REPO_ROOT / "tools" / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
+FONTS = REPO_ROOT / rel("lab.ui", "fonts")
 
 # The sfnt flavour each file extension promises.
 FLAVOURS = {".ttf": "\x00\x01\x00\x00", ".otf": "OTTO"}

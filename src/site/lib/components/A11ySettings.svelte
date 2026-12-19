@@ -7,7 +7,7 @@ DESCRIPTION:
 The header button and dialog where a visitor sets how the site looks to them:
 less motion, a hyperlegible or a dyslexia font, a larger text, wider text
 spacing, shorter lines, text aligned to the start, high contrast and colours
-that colour-blind readers tell apart. The choices are owned by static/ergopti_plus/_shared/ui/a11y_prefs.js
+that colour-blind readers tell apart. The choices are owned by {lab.ui}/a11y_prefs.js
 (loaded by app.html before the page), which stores them per visitor and carries
 them into the Ergopti Lab frames; this component only edits them. A browser
 that refuses storage still gets the look for the current page, and is told so.

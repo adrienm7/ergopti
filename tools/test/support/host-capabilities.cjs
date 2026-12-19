@@ -21,6 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const HOST_BRIDGE = path.resolve(
@@ -28,10 +29,7 @@ const HOST_BRIDGE = path.resolve(
 	'..',
 	'..',
 	'..',
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ui',
+	repoPaths.rel('lab.ui'),
 	'host_bridge.js'
 );
 

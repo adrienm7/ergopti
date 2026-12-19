@@ -589,7 +589,7 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 	const lua = read(repoPaths.rel('updater'), 'engine', 'check_result.lua');
 	const session = read(repoPaths.rel('updater'), 'engine', 'check_session.lua');
 	const ahk = read('static', 'ergopti_plus', 'windows', 'updater', 'ui', 'update_check.ahk');
-	const page = read('static', 'ergopti_plus', '_shared', 'ui', 'update_check', 'script.js');
+	const page = read(repoPaths.rel('lab.ui'), 'update_check', 'script.js');
 
 	const luaReasons = new Map(
 		pairs(

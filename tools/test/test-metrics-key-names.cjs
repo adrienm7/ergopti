@@ -21,8 +21,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const UI = path.resolve(__dirname, '..', '..', 'static', 'ergopti_plus', '_shared', 'ui');
+const UI = path.resolve(__dirname, '..', '..', repoPaths.rel('lab.ui'));
 const LOCALES = path.join(UI, '..', 'core', 'i18n', 'data', 'locales');
 const read = (...parts) => fs.readFileSync(path.join(UI, ...parts), 'utf8');
 

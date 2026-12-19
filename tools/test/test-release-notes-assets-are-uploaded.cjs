@@ -389,10 +389,7 @@ if (/Skip to downloads|DOWNLOADS_ANCHOR/.test(pipeline.text())) {
 const splitterSandbox = { window: {} };
 vm.createContext(splitterSandbox);
 vm.runInContext(
-	fs.readFileSync(
-		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'changelog', 'release_body.js'),
-		'utf8'
-	),
+	fs.readFileSync(path.join(ROOT, repoPaths.rel('lab.ui'), 'changelog', 'release_body.js'), 'utf8'),
 	splitterSandbox,
 	{ filename: 'release_body.js' }
 );

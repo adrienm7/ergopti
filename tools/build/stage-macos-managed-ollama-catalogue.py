@@ -315,7 +315,7 @@ def publication(repository: Path, inputs: Inputs, *, release, tag, version, chan
             raise ValueError("The release plan tag and version differ")
         for name in (
             "tools/build/release-channel.cjs",
-            "static/ergopti_plus/_shared/ui/update_channels.js",
+            rel("lab.ui", "update_channels.js"),
         ):
             inputs.admit(source_file(repository, name))
         actual = run(

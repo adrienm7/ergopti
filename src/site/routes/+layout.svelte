@@ -39,7 +39,7 @@
 
 	/**
 	 * Whether the visitor asked for less motion, in the system or in the site's
-	 * accessibility settings (static/ergopti_plus/_shared/ui/a11y_prefs.js,
+	 * accessibility settings ({lab.ui}/a11y_prefs.js,
 	 * loaded by app.html before the page).
 	 * @returns {boolean}
 	 */

@@ -21,6 +21,7 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const cognitive = require('./lib/cognitive-checks.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -32,7 +33,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
  */
 const REVIEWED_TIMERS = Object.freeze([
 	{
-		file: 'static/ergopti_plus/_shared/ui/layout_analysis/analysis_panel.js',
+		file: repoPaths.rel('lab.ui', 'layout_analysis/analysis_panel.js'),
 		match: 'setTimeout(run, UPDATE_DEBOUNCE_MS)',
 		reason:
 			'A debounce: the panel recomputes once the reader stops changing a setting, and ' +

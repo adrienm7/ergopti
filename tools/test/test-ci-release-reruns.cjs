@@ -276,7 +276,7 @@ function repository(name, branch) {
 		repoPaths.rel('updater', 'data/defaults.json'),
 		repoPaths.rel('updater', 'data/channels.json'),
 		repoPaths.rel('updater', 'data/version.js'),
-		'static/ergopti_plus/_shared/ui/update_channels.js'
+		repoPaths.rel('lab.ui', 'update_channels.js')
 	]) {
 		const target = path.join(work, relative);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -1372,7 +1372,7 @@ function preflight(
 		// The preflight asks the signing owner whether the assets must carry a .sig.
 		'tools/build/update-asset-signature.cjs',
 		repoPaths.rel('updater', 'data/asset_signing.json'),
-		'static/ergopti_plus/_shared/ui/update_channels.js',
+		repoPaths.rel('lab.ui', 'update_channels.js'),
 		repoPaths.rel('updater', 'data/defaults.json'),
 		repoPaths.rel('updater', 'data/channels.json')
 	]) {

@@ -41,7 +41,7 @@ const fs = require('fs');
 const p = require('path');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const REL = 'static/ergopti_plus/_shared/ui/metrics_typing/heatmap_win.js';
+const REL = repoPaths.rel('lab.ui', 'metrics_typing/heatmap_win.js');
 const ABS = p.join(ROOT, REL);
 
 const errors = [];
@@ -148,7 +148,7 @@ console.log(
 // Existing translation assertions above remain unchanged and execute first.
 const assertMedia = require('node:assert/strict');
 const vmMedia = require('node:vm');
-const mediaUi = p.join(ROOT, 'static/ergopti_plus/_shared/ui');
+const mediaUi = p.join(ROOT, repoPaths.rel('lab.ui'));
 const mediaLocaleRoot = p.join(ROOT, repoPaths.rel('i18n', 'data/locales'));
 const MEDIA_EXPECTED = [
 	['media.play_pause', 'sg_actions.track_play'],

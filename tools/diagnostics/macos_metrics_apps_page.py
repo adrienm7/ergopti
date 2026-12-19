@@ -34,7 +34,7 @@ DEPENDENCIES = (
     "static/ergopti_plus/_shared/core/ui/engine/webview/i18n_seed.lua",
     rel("i18n", "data/locales/fr.json"),
 )
-PAGE = "static/ergopti_plus/_shared/ui/metrics_apps/index.html"
+PAGE = rel("lab.ui", "metrics_apps/index.html")
 CALLER = "static/ergopti_plus/macos/metrics/ui/metrics_apps/init.lua"
 
 # The page's own declarations are the script census: each one is hashed below,

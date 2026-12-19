@@ -81,10 +81,7 @@ function collect() {
 
 const SCRIPT_OUT = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ui',
+	repoPaths.rel('lab.ui'),
 	'_generated',
 	'metrics_general_category_aliases.js'
 );

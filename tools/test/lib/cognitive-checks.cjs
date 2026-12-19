@@ -32,6 +32,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 // The counted rules, in the gates' ratchets.
 const NAVIGATION_RULE = 'consistent-navigation';
@@ -567,13 +568,13 @@ function timerProblems(timers, allowlist) {
 }
 
 /**
- * The page scripts of the shared UI (static/ergopti_plus/_shared/ui), the
+ * The page scripts of the shared UI ({lab.ui}), the
  * third-party bundles and generated tables left out.
  * @param {string} root - The repository root.
  * @returns {Array<{file: string, source: string}>}
  */
 function sharedUiScripts(root) {
-	const base = path.join(root, 'static', 'ergopti_plus', '_shared', 'ui');
+	const base = path.join(root, repoPaths.rel('lab.ui'));
 	const files = [];
 	const walk = (folder) => {
 		for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {

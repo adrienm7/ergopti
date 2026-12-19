@@ -24,11 +24,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { scriptElements, startTags } = require('./lib/html-scan.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const UI = path.join(REPO_ROOT, 'static', 'ergopti_plus', '_shared', 'ui');
+const UI = path.join(REPO_ROOT, repoPaths.rel('lab.ui'));
 // The Studio's pages: the four the site frames, the app's Studio window and
 // the layout manager window it opens.
 const PAGES = Object.freeze([
@@ -106,7 +107,7 @@ assert.match(
 );
 const shipped = windowsBundleFiles();
 for (const folder of fontFolders) {
-	const relative = `static/ergopti_plus/_shared/ui/fonts/${folder}`;
+	const relative = repoPaths.rel('lab.ui', `fonts/${folder}`);
 	const css = fs.readFileSync(path.join(REPO_ROOT, relative, 'font.css'), 'utf8');
 	const files = ['font.css', 'OFL.txt', ...[...css.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1])];
 	assert.ok(files.length > 2, `${folder}: font.css names its files`);
@@ -118,12 +119,12 @@ for (const folder of fontFolders) {
 
 // The tray menus draw with the sfnt faces menu_faces.json names: the Windows
 // tray loads them from the bundle (tray/adapters/menu_font.ahk).
-const menuFaces = 'static/ergopti_plus/_shared/ui/fonts/menu_faces.json';
+const menuFaces = repoPaths.rel('lab.ui', 'fonts/menu_faces.json');
 assert.ok(shipped.has(menuFaces), `the Windows app ships ${menuFaces}`);
 for (const face of Object.values(
 	JSON.parse(fs.readFileSync(path.join(REPO_ROOT, menuFaces), 'utf8')).faces
 )) {
-	const relative = `static/ergopti_plus/_shared/ui/fonts/${face.file}`;
+	const relative = repoPaths.rel('lab.ui', `fonts/${face.file}`);
 	assert.ok(shipped.has(relative), `the Windows app ships ${relative}`);
 }
 

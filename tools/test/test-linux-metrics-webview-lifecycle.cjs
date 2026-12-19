@@ -13,10 +13,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const UI_ROOT = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui');
+const UI_ROOT = path.join(ROOT, repoPaths.rel('lab.ui'));
 const hostBridge = fs.readFileSync(path.join(UI_ROOT, 'host_bridge.js'), 'utf8');
 const metricsApps = fs.readFileSync(path.join(UI_ROOT, 'metrics_apps', 'index.html'), 'utf8');
 const metricsTyping = fs.readFileSync(path.join(UI_ROOT, 'metrics_typing', 'index.html'), 'utf8');

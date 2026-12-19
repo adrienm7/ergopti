@@ -79,7 +79,7 @@ for (const [file, expected] of [
 	['static/ergopti_plus/linux/tests/unit/x.lua', true],
 	['static/ergopti_plus/_shared/tests/x_contract.lua', true],
 	['static/ergopti_plus/macos/modules/tests/x.lua', false],
-	['static/ergopti_plus/_shared/ui/tests/x.js', false]
+	[repoPaths.rel('lab.ui', 'tests/x.js'), false]
 ])
 	assert.equal(isFixturePath(file), expected, `fixture classification of ${file}`);
 

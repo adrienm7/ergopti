@@ -16,7 +16,7 @@ var KEY_LEGEND = (function () {
  * DESCRIPTION:
  * The one place that turns a key's character into the legend a keyboard shows:
  * the site's keyboards, and through its generated classic-script copy
- * (static/ergopti_plus/_shared/ui/_generated/key_legend.js, npm run
+ * ({lab.ui}/_generated/key_legend.js, npm run
  * codegen:key-legend:js) the layout editor's board and magnifier and the
  * Comparer's boards.
  *

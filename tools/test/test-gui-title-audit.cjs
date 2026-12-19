@@ -1282,7 +1282,7 @@ const cases = [
 try {
 	put('tools/lint/audit-gui-titles.cjs', fs.readFileSync(audit));
 	put(
-		'static/ergopti_plus/_shared/ui/apps.manifest.json',
+		repoPaths.rel('lab.ui', 'apps.manifest.json'),
 		JSON.stringify({ window_title: { prefix: 'Ergoptia', separator: ' — ', product_names: [] } })
 	);
 	for (const platform of ['windows', 'macos', 'linux']) put(sourcePath(platform), '');

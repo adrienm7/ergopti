@@ -5,7 +5,7 @@
 /* a visible keyboard focus, the skip link, honouring reduced motion, and the  */
 /* looks the visitor picks in the accessibility settings. Those settings are   */
 /* data attributes on <html>, written by                                       */
-/* static/ergopti_plus/_shared/ui/a11y_prefs.js before the first paint; the    */
+/* {lab.ui}/a11y_prefs.js before the first paint; the                          */
 /* Lab frames style the same attributes in their shared theme.css.          */
 /* =========================================================================== */
 
@@ -124,7 +124,7 @@
 /* ================================== */
 
 /* Atkinson Hyperlegible and OpenDyslexic sit beside the shared pages
-   (static/ergopti_plus/_shared/ui/fonts/), which the site serves and every
+   ({lab.ui}/fonts/), which the site serves and every
    app package ships; a11y_prefs.js links a font's stylesheet only when the
    visitor picks it. */
 /* Every text takes the font, except the icon font glyphs. */
@@ -139,7 +139,7 @@
 /* OpenDyslexic's side bearings and space are far wider than Noto Sans's:
    set as is, words read « M é t r i q u e s ». The default spacing gives back
    the page's rhythm; the wide spacing adds the WCAG increments on top of it
-   (as static/ergopti_plus/_shared/ui/theme.css does in the app windows). */
+   (as {lab.ui}/theme.css does in the app windows). */
 :root[data-a11y-font='dyslexic'] :is(body, body *):not([class^='icon-'], [class*=' icon-']) {
 	letter-spacing: -0.1em !important;
 	word-spacing: -0.25em !important;
@@ -395,7 +395,7 @@
 
 /* Every pointer target is at least 44 by 44 px (WCAG 2.5.5, the maintainer's
    decision of 2026-11-25), as in the app windows and the Lab frames
-   (static/ergopti_plus/_shared/ui/theme.css): the controls
+   ({lab.ui}/theme.css): the controls
    tools/test/lib/target-size.cjs measures. A minimum size wins over a
    component's own height or width (.visually-hidden writes its own zero to
    keep its 1 px); an inline link inside a sentence keeps

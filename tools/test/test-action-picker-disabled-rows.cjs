@@ -33,15 +33,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ui',
-	'action_picker',
-	'script.js'
-);
+const SCRIPT = path.join(ROOT, repoPaths.rel('lab.ui'), 'action_picker', 'script.js');
 
 /** A DOM element with just what the page script touches. */
 class FakeElement {
@@ -177,10 +169,7 @@ function loadPage() {
 	// The page loads the shared value check (window.ErgoptiValueCheck) first.
 	vm.runInContext('var window = this;', page);
 	vm.runInContext(
-		fs.readFileSync(
-			path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'value_check.js'),
-			'utf8'
-		),
+		fs.readFileSync(path.join(ROOT, repoPaths.rel('lab.ui'), 'value_check.js'), 'utf8'),
 		page
 	);
 	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), page, { filename: SCRIPT });

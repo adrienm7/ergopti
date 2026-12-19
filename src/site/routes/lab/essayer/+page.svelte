@@ -6,7 +6,7 @@ MODULE: Ergopti Lab — Essayer
 DESCRIPTION:
 The « Essayer » tab of Ergopti Lab (maintainer, 2026-11-21): type with any
 layout of the Lab's library in the browser. It frames the shared page
-served as-is from static/ergopti_plus/_shared/ui/layout_try/, which takes the
+served as-is from {lab.ui}/layout_try/, which takes the
 layout of this address's ?layout= (Ergopti when it names none), and keeps the
 layout the visitor picks in this address so it can be shared. The former
 « Essayer » page (/ergopti/utilisation) redirects here with layout=ergopti,

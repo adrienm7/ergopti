@@ -34,10 +34,10 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const FRONT = 'static/ergopti_plus/_shared/ui/action_picker';
+const FRONT = repoPaths.rel('lab.ui', 'action_picker');
 const SCRIPT = `${FRONT}/script.js`;
 const INDEX = `${FRONT}/index.html`;
-const HOST_BRIDGE = 'static/ergopti_plus/_shared/ui/host_bridge.js';
+const HOST_BRIDGE = repoPaths.rel('lab.ui', 'host_bridge.js');
 const WIN_HOST = 'static/ergopti_plus/windows/shortcuts/ui/action_picker_webview.ahk';
 const WIN_NATIVE = 'static/ergopti_plus/windows/shortcuts/ui/action_picker/init.ahk';
 const MAC_HOST = 'static/ergopti_plus/macos/shortcuts/ui/action_picker/init.lua';

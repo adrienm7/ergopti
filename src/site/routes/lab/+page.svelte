@@ -5,7 +5,7 @@
 MODULE: Ergopti Lab — Éditer
 DESCRIPTION:
 The editor tab of Ergopti Lab, an app-like workspace: it frames the shared
-editor page served as-is from static/ergopti_plus/_shared/ui/layout_editor/,
+editor page served as-is from {lab.ui}/layout_editor/,
 the same code Ergopti+ mounts in its layout editor window, so the site and
 the app can never diverge. The shell (tab bar, full-bleed frame) is
 +layout.svelte. Files open with the browser's file picker and save as

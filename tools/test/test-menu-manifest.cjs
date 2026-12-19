@@ -353,7 +353,7 @@ function checkChoiceProjection() {
 			'tools/lib/menu-row-availability.cjs',
 			repoPaths.rel('i18n', 'data/locales/en.json'),
 			repoPaths.rel('updater', 'data/channels.json'),
-			'static/ergopti_plus/_shared/ui/update_channels.js',
+			repoPaths.rel('lab.ui', 'update_channels.js'),
 			repoPaths.rel('updater', 'data/defaults.json'),
 			repoPaths.rel('updater', 'data/schedule.js'),
 			repoPaths.rel('i18n', 'data/locales/en.json')
@@ -9497,7 +9497,7 @@ console.log(
 			),
 			repoPaths.rel('updater', 'data/channels.json'),
 			repoPaths.rel('updater', 'data/defaults.json'),
-			'static/ergopti_plus/_shared/ui/update_channels.js',
+			repoPaths.rel('lab.ui', 'update_channels.js'),
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',

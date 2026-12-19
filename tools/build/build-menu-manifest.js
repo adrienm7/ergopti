@@ -10,7 +10,7 @@
 //   static/ergopti_plus/_shared/menu/data/menu.toml  ([menu.*] tables)
 //   static/ergopti_plus/_shared/settings/data/features/manifest.toml  (choice features)
 //   {updater}/data/channels.json  (registry choices)
-//   static/ergopti_plus/_shared/ui/update_channels.js  (canonical channel validator)
+//   {lab.ui}/update_channels.js  (canonical channel validator)
 //   {updater}/data/defaults.json  (cadence registry)
 //   {updater}/data/schedule.js  (canonical timing validator)
 //
