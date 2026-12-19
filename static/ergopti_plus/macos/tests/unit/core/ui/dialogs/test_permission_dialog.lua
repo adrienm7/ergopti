@@ -242,14 +242,14 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			-- macOS shows its own prompt for the same permission.
 			helpers.assert_true(html:find("vient de s’ouvrir", 1, true) == nil,
 				"step 1 must not say the pane has opened before it has")
-			helpers.assert_contains(html, "(sinon, cliquez sur « Ouvrir les Réglages »)",
+			helpers.assert_contains(html, "(sinon, cliquer sur « Ouvrir les Réglages »)",
 				"step 1 names the button that opens the pane when it did not open")
-			helpers.assert_contains(html, "Si macOS le demande aussi, choisissez d’ouvrir Réglages Système.")
-			helpers.assert_contains(html, "rouvrez Ergoptia pour revoir ces étapes",
+			helpers.assert_contains(html, "Si macOS le demande aussi, choisir d’ouvrir Réglages Système.")
+			helpers.assert_contains(html, "rouvrir Ergoptia pour revoir ces étapes",
 				"Later must say how to get the steps back")
 			-- The switch can be the other copy's: the dialog names every one of them.
-			helpers.assert_contains(html, "Quittez ces autres copies et placez-les dans la corbeille : " .. COPIES[1])
-			helpers.assert_contains(html, "Activez « Ergoptia » dans la liste.")
+			helpers.assert_contains(html, "Quitter ces autres copies et les placer dans la corbeille : " .. COPIES[1])
+			helpers.assert_contains(html, "Activer « Ergoptia » dans la liste.")
 			local _, items = html:gsub("<li>", "")
 			helpers.assert_eq(items, 4, "opened, other copies, this copy's path, then the toggle")
 			helpers.assert_contains(html, '<html lang="fr" dir="auto">')
@@ -277,17 +277,17 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			helpers.assert_contains(html, "<h1>Autoriser Ergoptia à lire le clavier</h1>")
 			helpers.assert_contains(html, "rien à redémarrer ni à recharger",
 				"the user must not look for a reload they do not know about")
-			helpers.assert_contains(html, "(sinon, cliquez sur « Ouvrir les Réglages »)")
-			helpers.assert_contains(html, "Si Ergoptia n’est pas dans la liste, cliquez sur le bouton + sous "
-				.. "la liste, appuyez sur ⌘⇧G, collez <code dir=\"ltr\">" .. BUNDLE_PATH .. "</code>, appuyez sur "
-				.. "Entrée, puis cliquez sur Ouvrir.", "the + step quotes the app the user installed")
-			helpers.assert_contains(html, "Activez l’interrupteur à côté de Ergoptia.")
+			helpers.assert_contains(html, "(sinon, cliquer sur « Ouvrir les Réglages »)")
+			helpers.assert_contains(html, "Si Ergoptia n’est pas dans la liste, cliquer sur le bouton + sous "
+				.. "la liste, appuyer sur ⌘⇧G, coller <code dir=\"ltr\">" .. BUNDLE_PATH .. "</code>, appuyer sur "
+				.. "Entrée, puis cliquer sur Ouvrir.", "the + step quotes the app the user installed")
+			helpers.assert_contains(html, "Activer l’interrupteur à côté de Ergoptia.")
 			helpers.assert_true(html:find(RUNTIME_PATH, 1, true) == nil,
 				"the runtime nested in the app is not what the user adds")
 			local _, items = html:gsub("<li>", "")
 			helpers.assert_eq(items, 3, "opened, add with +, then the toggle")
-			local add_at = html:find("cliquez sur le bouton +", 1, true)
-			local toggle_at = html:find("Activez l’interrupteur", 1, true)
+			local add_at = html:find("cliquer sur le bouton +", 1, true)
+			local toggle_at = html:find("Activer l’interrupteur", 1, true)
 			helpers.assert_true(add_at ~= nil and toggle_at ~= nil and add_at < toggle_at,
 				"the app is added before its switch is turned on")
 			helpers.assert_eq(h.icon_path, BUNDLE_PATH, "the icon is the one beside the ErgoptiPlus switch")
@@ -434,10 +434,10 @@ helpers.describe("permission dialog (permission-dialog-native)", function()
 			helpers.assert_eq(opts.title, h.fr["permission_dialog.window_title"])
 			local html = opts.html_string
 			helpers.assert_contains(html, "<h1>Autoriser Ergoptia en arrière-plan</h1>")
-			helpers.assert_contains(html, "Cliquez sur « Ouvrir les Réglages » : Réglages Système s’ouvre sur "
+			helpers.assert_contains(html, "Cliquer sur « Ouvrir les Réglages » : Réglages Système s’ouvre sur "
 				.. "Général &gt; Ouverture et extensions", "step 1 names the pane and the button that opens it")
 			helpers.assert_contains(html, "« Autoriser en arrière-plan »", "step 2 names the list macOS shows")
-			helpers.assert_contains(html, "Activez l’interrupteur à côté d’Ergoptia.")
+			helpers.assert_contains(html, "Activer l’interrupteur à côté d’Ergoptia.")
 			local _, items = html:gsub("<li>", "")
 			helpers.assert_eq(items, 3, "three numbered steps")
 			helpers.assert_true(html:find("<code", 1, true) == nil, "no path to paste in Login Items")

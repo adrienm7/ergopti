@@ -7,6 +7,7 @@
 // ownership validation. All capabilities are inert closures, including Trash.
 // ==============================================================================
 
+import Security
 import XCTest
 @testable import ErgoptiPlus
 
@@ -250,4 +251,71 @@ final class UninstallWorkerTests: XCTestCase {
 		}
 	}
 
+	// (uninstall-erase-data) The erase-everything choice runs after the bundle is trashed, never before.
+	func testDataErasureFollowsTheTrashedBundle() throws {
+		var calls: [String] = []
+		try performConfirmedUninstall(
+			validate: { calls.append("validate") },
+			authorize: { true },
+			waitForCleanExit: { true },
+			unregister: { calls.append("unregister") },
+			trash: { calls.append("trash") },
+			eraseData: { calls.append("erase") }
+		)
+		XCTAssertEqual(calls.suffix(2), ["trash", "erase"])
+		calls = []
+		XCTAssertThrowsError(try performConfirmedUninstall(
+			validate: {}, authorize: { true }, waitForCleanExit: { true },
+			unregister: {}, trash: { throw UninstallFailure.invalidBundle },
+			eraseData: { calls.append("erase") }
+		))
+		XCTAssertEqual(calls, [], "a bundle that stays keeps every data folder")
+	}
+
+	func testDataErasureRemovesOnlyOwnedFoldersAndReportsTheRest() {
+		let home = "/Users/tester"
+		let owned = "\(home)/.config/ergoptia", logs = "\(home)/Library/Logs/Ergoptia"
+		let foreign = "\(home)/Documents", link = "\(home)/Linked/Ergoptia"
+		let outside = "/Volumes/Data/Ergoptia", relative = "\(home)/x/../Ergoptia"
+		var removed: [String] = []
+		XCTAssertThrowsError(try UninstallDataErasure.erase(
+			folders: [owned, logs, foreign, link, outside, relative, "\(home)/Absent/Ergoptia"],
+			home: home,
+			inspect: { path in
+				if path == link { return (false, true) }
+				if path.hasSuffix("Absent/Ergoptia") || path.contains("/Library/Preferences/") { return nil }
+				return (true, true)
+			},
+			remove: { removed.append($0) },
+			deleteCredentials: { true }
+		)) { error in
+			XCTAssertEqual((error as? UninstallDataRemaining)?.paths, [foreign, link, outside, relative])
+		}
+		XCTAssertEqual(Array(removed.prefix(2)), [owned, logs])
+		XCTAssertFalse(removed.contains(foreign), "a folder of another name is never emptied")
+		XCTAssertTrue(removed.contains("\(home)/Library/Caches/\(kErgoptiBundleId)"))
+	}
+
+	func testFailedKeychainDeletionIsReported() {
+		XCTAssertThrowsError(try UninstallDataErasure.erase(
+			folders: [], home: "/Users/tester", inspect: { _ in nil }, remove: { _ in },
+			deleteCredentials: { false }
+		)) { error in
+			XCTAssertEqual((error as? UninstallDataRemaining)?.paths, [kKeychainTokenService])
+		}
+		var statuses: [OSStatus] = [errSecSuccess, errSecSuccess, errSecItemNotFound]
+		XCTAssertTrue(UninstallDataErasure.deleteKeychainItems(delete: { statuses.removeFirst() }))
+		XCTAssertFalse(UninstallDataErasure.deleteKeychainItems(delete: { errSecAuthFailed }))
+	}
+
+	func testUninstallArgumentsSelectKeepOrErase() {
+		XCTAssertEqual(UninstallWorker.parse(arguments: ["app", "--uninstall", "T", "F"])?.erase, false)
+		XCTAssertNil(UninstallWorker.parse(arguments: ["app", "--uninstall", "T", "F", "/x"]))
+		XCTAssertNil(UninstallWorker.parse(arguments: ["app", "--uninstall-erase-all", "T", "F", "I"]))
+		let erase = UninstallWorker.parse(arguments: ["app", "--uninstall-erase-all", "T", "F", "I", "/a", "/b"])
+		XCTAssertEqual(erase?.erase, true)
+		XCTAssertEqual(erase?.incomplete, "I")
+		XCTAssertEqual(erase?.folders, ["/a", "/b"])
+		XCTAssertTrue(UninstallWorker.handles(arguments: ["app", "--uninstall-erase-all"]))
+	}
 }

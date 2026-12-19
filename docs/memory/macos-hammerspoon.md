@@ -1323,6 +1323,20 @@ own windows can wait out the timeout too, as its AX server answers on the
 waiting thread: use a native signal (a webview's `windowCallback`
 `focusChange`) once a first read proved the window.
 
+### project-hs-tray-menu-is-measured-not-estimated
+
+An hs.menubar static menu (setMenu with a table) tells Lua nothing when it
+opens; only the callback form runs, from NSMenu's menuNeedsUpdate, as AppKit
+opens it. hs.timer timers are added in the run loop's common modes, so one
+armed there fires while the menu tracks, and hs.window.list (CGWindowList, no
+permission, no message to this process) then shows the open menu as a window
+of this pid at layer 101. The header pill is centred that way
+(`menu/ui/builder/badge_measure.lua`): four photo calibrations of an estimated
+menu width each drifted (2026-11-24 to 2026-12-19, up to 13 points). Action:
+never recalibrate the column constants from a photo; read the field check's
+`menu_pill_offset`, and keep a content measured in the callback form only until
+its width is confirmed, since that form re-parses the whole tree per opening.
+
 ### project-macos-keylayout-numeric-references
 
 A generated `.keylayout` writes every XML-special and control character as a

@@ -881,7 +881,7 @@ helpers.describe("A missing MLX runtime is announced with its install button (ml
 		helpers.assert_eq(#world.notices, 1)
 		local notice = world.notices[1]
 		helpers.assert_eq(notice.title, "Le moteur MLX n’est pas installé")
-		helpers.assert_eq(notice.body, "L’IA reste désactivée tant qu’il n’est pas installé. Cliquez pour l’installer.")
+		helpers.assert_eq(notice.body, "L’IA reste désactivée tant qu’il n’est pas installé. Cliquer pour l’installer.")
 		helpers.assert_true(notice.body:find("Sélectionnez", 1, true) == nil,
 			"the notice used to name the menu row to select, with no action of its own")
 		helpers.assert_eq(type(notice.on_click), "function", "the notice carries the click that opens its fix")

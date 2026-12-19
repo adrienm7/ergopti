@@ -518,6 +518,18 @@ helpers.describe("input-source mutations: deadline owns the subprocess", functio
 				end,
 			},
 			{
+				label = "disable_prefix",
+				executable = helpers.HEALTHY_PYTHON,
+				invoke = function(IS, done)
+					return IS.disable_keylayout_prefix_async("EPProbe", "EPProbe*", done)
+				end,
+				assert_args = function(args)
+					helpers.assert_eq(args[1], "-c")
+					helpers.assert_eq(args[3], "disable_prefix")
+					helpers.assert_eq(args[4], "EPProbe")
+				end,
+			},
+			{
 				label = "upgrade",
 				executable = NATIVE_HELPER,
 				invoke = function(IS, done)
@@ -573,6 +585,13 @@ helpers.describe("input-source mutations: deadline owns the subprocess", functio
 				stdout = "ABSENT\n",
 				invoke = function(IS, done)
 					return IS.disable_keylayout_source_async(KL_NAME, "Ergopti+", done)
+				end,
+			},
+			{
+				label = "disable_prefix",
+				stdout = "ABSENT\n",
+				invoke = function(IS, done)
+					return IS.disable_keylayout_prefix_async("EPProbe", "EPProbe*", done)
 				end,
 			},
 			{

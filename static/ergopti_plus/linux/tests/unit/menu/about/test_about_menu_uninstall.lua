@@ -629,7 +629,7 @@ helpers.describe("Linux uninstall caption current source and native delivery bou
 		end)
 	end)
 
-	for _, key in ipairs({ "menu.global.uninstall", "dialog.uninstall.confirm", "dialog.uninstall.failed" }) do
+	for _, key in ipairs({ "menu.global.uninstall", "dialog.uninstall.confirm_with_locations", "dialog.uninstall.failed" }) do
 		helpers.it("refuses actual source reentry during " .. key .. " then repairs (uninstall-declared-caption)", function()
 			local control = { armed = false, reads = 0 }
 			with_about_parent("en", { caption_get = function(request, get)
@@ -730,7 +730,7 @@ helpers.describe("Linux uninstall does not observe a retired option translator",
 			local control = { armed = false, reads = 0, foreign_hits = 0 }
 			with_about_parent("en", { caption_get = function(key, get)
 				local value = get(key)
-				if control.armed and key == "dialog.uninstall.confirm" then
+				if control.armed and key == "dialog.uninstall.confirm_with_locations" then
 					control.reads = control.reads + 1
 					rawset(control.owner, control.key, control.replacement)
 				end

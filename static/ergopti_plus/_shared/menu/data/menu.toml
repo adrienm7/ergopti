@@ -2236,7 +2236,19 @@ id = "include_realtime"
 i18n = "menu.metrics.include_realtime"
 checked_when = ["metrics_widget_graph"]
 disabled_when = ["keystats_enabled", "wpm_widget_visible"]
-# A button with a label, a greying rule and a click, also drawn by the renderer.
+# Placing the widget by hand (maintainer, 2026-12-19): the row keeps the widget
+# on screen over a simulated speed, draggable and resizable, until the done
+# button drawn on the widget or this same row ends the edit; its tick shows the
+# edit is on. The edit is runtime state, never stored: it ends with the widget.
+[[menu.metrics_menu]]
+type = "check"
+id = "edit_wpm_widget"
+i18n = "menu.metrics.edit_wpm_widget"
+checked_when = ["wpm_widget_editing"]
+disabled_when = ["keystats_enabled", "wpm_widget_visible"]
+
+# A button with a label, a greying rule and a click, also drawn by the renderer:
+# the edit row's sub-row, back to the default place and size.
 [[menu.metrics_menu]]
 type = "command"
 id = "reset_wpm_position"
@@ -2434,16 +2446,6 @@ type = "list"
 id = "active_layouts"
 status_rows.unsupported_desktop = [{ type = "label", i18n = "menu.layout.active_layouts_unsupported_desktop" }]
 
-# Which layout to switch to when the driver pauses and when it resumes: the
-# choices are the system's input sources (macOS), the desktop's layouts
-# (Linux) or the layouts installed for the user (Windows).
-[[menu.layout_menu]]
-type = "list"
-id = "layout_switching"
-# A Linux desktop with no way to change its layout (a Wayland compositor other
-# than GNOME or KDE Plasma) shows why instead of a switch that could never act.
-status_rows.unsupported_desktop = [{ type = "label", i18n = "menu.layout.pause_layout_unsupported_desktop" }]
-
 # How far GTK 3 applications compose the installed layouts' Compose sequences
 # (menu/ui/compose_input_method_row.lua): GTK 3's built-in input method takes
 # only the single-character rules, IBus takes them all. Linux only: macOS and
@@ -2455,6 +2457,25 @@ type = "list"
 id = "compose_input_method"
 platforms = ["linux"]
 reason_key = "platform_reason.compose_input_method_is_linux"
+
+# The pause switch is its own block: it chooses among the input sources above
+# but changes nothing in them (maintainer, 2026-12-19: it read as one more
+# input source).
+[[menu.layout_menu]]
+type = "---"
+
+# Which layout to switch to when the driver pauses and when it resumes: the
+# choices are the system's input sources (macOS), the desktop's layouts
+# (Linux) or the layouts installed for the user (Windows).
+[[menu.layout_menu]]
+type = "list"
+id = "layout_switching"
+# A Linux desktop with no way to change its layout (a Wayland compositor other
+# than GNOME or KDE Plasma) shows why instead of a switch that could never act.
+status_rows.unsupported_desktop = [{ type = "label", i18n = "menu.layout.pause_layout_unsupported_desktop" }]
+
+[[menu.layout_menu]]
+type = "---"
 
 # Opens the shared layout manager window (_shared/ui/layout_manager): the
 # catalogue of the layout registry, to install, update, use or uninstall a
@@ -2535,18 +2556,6 @@ i18n = "menu.layout.header_emulation"
 type = "list"
 id = "layout_emulation"
 
-[[menu.layout_menu]]
-type = "---"
-
-# 3. The layout tuning: settings that adjust the active layout, the OS one or
-# the emulated one (maintainer, 2026-11-19: « les shared settings c'est de
-# l'émulation en fait, ça agit soit sur la dispo dans Windows soit sur la dispo
-# émulée »). The header names both, so the former « Couches émulées »
-# sub-header left: the layer rows' own labels say « of the selected layout ».
-[[menu.layout_menu]]
-type = "section_header"
-i18n = "menu.layout.header_tuning"
-
 # Two axes of the emulation, kept apart (maintainer, 2026-11-03): which Ergopti
 # LAYERS it types, these two rows, and which keyboard ROWS, in the submenu
 # below. Both rows are on by default and choose layers of the selected layout:
@@ -2593,6 +2602,18 @@ i18n = "menu.layout.emulate_home_row"
 type = "feature"
 path = "layout.emulate_bottom_row"
 i18n = "menu.layout.emulate_bottom_row"
+
+[[menu.layout_menu]]
+type = "---"
+
+# 3. Settings of every layout, the OS one or the emulated one: the number row,
+# the game keys and the accented-letter shortcuts act on whichever layout
+# types (maintainer, 2026-12-19: the emulation's own layers and rows belong to
+# the emulation block above, with no separator between them).
+[[menu.layout_menu]]
+type = "section_header"
+i18n = "menu.layout.header_tuning"
+
 
 # One policy, with actual source-scoped availability supplied by native owners.
 # Lua drivers report native input only; Windows can also force digits and can

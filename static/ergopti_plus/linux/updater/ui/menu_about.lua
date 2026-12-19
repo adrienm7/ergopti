@@ -251,7 +251,7 @@ local function _uninstall_command(ctx)
 		local run = require("menu.ui.transactions.uninstall").run
 		local title = receive()
 		if title == nil or not uninstall_caption_facade_current() or not current() then return false end
-		local confirmation = i18n_safe("dialog.uninstall.confirm")
+		local confirmation = i18n_safe("dialog.uninstall.confirm_with_locations")
 		if not uninstall_caption_facade_current() or not current() then return false end
 		local failure = i18n_safe("dialog.uninstall.failed")
 		if not uninstall_caption_facade_current() or not current() then return false end

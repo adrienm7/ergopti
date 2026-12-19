@@ -41,5 +41,6 @@
 #Include display.ahk
 #Include gdiplus_ownership.ahk
 #Include widget.ahk
+#Include edit.ahk
 #Include config.ahk
 #Include tray_readout.ahk

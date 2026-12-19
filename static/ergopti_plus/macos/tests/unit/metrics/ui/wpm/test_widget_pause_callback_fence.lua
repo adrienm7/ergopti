@@ -85,6 +85,7 @@ helpers.describe("WPM widget callbacks are fenced by a real ScriptControl PAUSE"
 					frame = function() return { x = 0, y = 0, w = 1600, h = 960 } end,
 				}
 			end
+			hs_stub.screen.allScreens = function() return {} end
 			hs_stub.eventtap.event.types = {
 				mouseMoved = 1,
 				leftMouseDown = 2,
