@@ -46,7 +46,7 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const UI = shared('ui');
-const CORPUS = repoPaths.abs('corpus', 'original', 'fr', 'corpus_nemolivier.txt');
+const CORPUS = repoPaths.abs('corpus.languages', 'french', 'original', 'corpus_nemolivier.txt');
 // A slice keeps every search of this gate fast; the engine is the same.
 const CORPUS_CHARS = 6000;
 const TOLERANCE = 1e-9;

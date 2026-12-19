@@ -135,7 +135,12 @@ const DON_QUICHOTTE_PATH = shared(
 );
 const UPDATE_GOLDEN = process.argv.includes('--update-golden');
 const REGISTRY_INDEX = repoPaths.abs('layouts.registry', 'index.json');
-const SPEED_CORPUS = repoPaths.abs('corpus', 'original', 'fr', 'corpus_nemolivier.txt');
+const SPEED_CORPUS = repoPaths.abs(
+	'corpus.languages',
+	'french',
+	'original',
+	'corpus_nemolivier.txt'
+);
 
 // Floors: an empty library or vector file must not read as a pass.
 const MIN_VECTORS = 20;

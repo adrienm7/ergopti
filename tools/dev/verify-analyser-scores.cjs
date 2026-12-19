@@ -117,10 +117,20 @@ const OXEYLYZER_LAYOUTS = [
 ];
 // Our shippable texts Oxeylyzer reads as languages (the corpus register.json).
 const OXEYLYZER_TEXTS = {
-	alice: repoPaths.rel('corpus', 'original', 'en', 'carroll_alice_in_wonderland.txt'),
-	sherlock: repoPaths.rel('corpus', 'original', 'en', 'doyle_adventures_of_sherlock_holmes.txt'),
-	wikien: repoPaths.rel('corpus', 'original', 'en', 'wikipedia_en_20_articles.txt'),
-	pyrich: repoPaths.rel('corpus', 'original', 'code', 'rich_13.7.1.py.txt')
+	alice: repoPaths.rel(
+		'corpus.languages',
+		'english',
+		'original',
+		'carroll_alice_in_wonderland.txt'
+	),
+	sherlock: repoPaths.rel(
+		'corpus.languages',
+		'english',
+		'original',
+		'doyle_adventures_of_sherlock_holmes.txt'
+	),
+	wikien: repoPaths.rel('corpus.languages', 'english', 'original', 'wikipedia_en_20_articles.txt'),
+	pyrich: repoPaths.rel('corpus.common', 'code', 'rich_13.7.1.py.txt')
 };
 const OXEYLYZER_TIMEOUT_MS = 600000;
 // The REPL's `analyze` lines (its label) and the part of our scorer each is.
@@ -140,7 +150,7 @@ const OXEYLYZER_PARTS = {
 };
 // genkey: the same texts and a French one (its filter keeps a-z and a few signs).
 const GENKEY_TEXTS = Object.assign({}, OXEYLYZER_TEXTS, {
-	germinal: repoPaths.rel('corpus', 'original', 'fr', 'zola_germinal.txt')
+	germinal: repoPaths.rel('corpus.languages', 'french', 'original', 'zola_germinal.txt')
 });
 // keygen: library layouts fed to it as layout files (refine prints their score first).
 const KEYGEN_LIBRARY = [

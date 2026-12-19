@@ -1,0 +1,32 @@
+{
+	"schema": 1,
+	"name": "corpus",
+	"kind": "package",
+	"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
+	"entry": "src/common/index.js",
+	"test": "npm test --workspace @ergopti/corpus",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change the text corpus",
+			"path": "catalog"
+		},
+		{
+			"task": "Add a corpus text in a language",
+			"path": "catalog/languages"
+		},
+		{
+			"task": "Record a corpus text's source and licence",
+			"path": "catalog/common/register.json"
+		},
+		{
+			"task": "Pin a corpus text or count table to its download",
+			"path": "catalog/common"
+		}
+	]
+}

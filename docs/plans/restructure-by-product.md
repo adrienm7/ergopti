@@ -165,7 +165,7 @@ What the numbers say:
 `test-repo-url-single-source.cjs` and run by the convention gate:
 
 1. It reads the roots, anchors, every legacy root (`static/ergopti_plus`,
-   `static/ergopti`, `static/layouts`, `src/shared/corpus`, and the rest) and the
+   `static/ergopti`, `static/layouts`, `packages/analysis/corpus`, and the rest) and the
    `former` paths from the manifest.
 2. It scans every tracked text file and fails on a literal repository path
    (slash, backslash and piecewise forms), on a `..` chain that resolves
@@ -258,7 +258,7 @@ nightly and on any change to `manifest/` or the mover.
 | `static/ergopti_plus/old`, `docs`, `extensions`                             | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
 | `static/ergopti`                                                            | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
 | `static/layouts`                                                            | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
-| `src/shared/corpus`, `static/benchmarks`                                    | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
+| `packages/analysis/corpus`, `static/benchmarks`                             | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
 | `src/site/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
 | `packages/hotstrings-web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
 | `video/`                                                                    | 58    | Remotion promotional video project                                                                          |
@@ -370,7 +370,7 @@ with the site build file list compared with the previous one:
 | ----- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | M1    | `src/{routes,lib,app.html}` to `src/site/`; `kit.files.src`; `#lib/*` import                                                    | `enhanced:img` relative sources, the benchmark glob root                 |
 | M2    | Site-only assets (`img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico`) to `src/site/static/`; generated `.site-static/` | Deploy CNAME check                                                       |
-| M3    | `src/shared/layouts/registry`, `src/shared/corpus` to `src/shared/`; remote mirrors                                             | Installed clients (mirror), source-run registry detection                |
+| M3    | `src/shared/layouts/registry`, `corpus` to `src/shared/`; remote mirrors                                                        | Installed clients (mirror), source-run registry detection                |
 | M4    | `static/ergopti`, layout parts of `static/layouts`, `static/benchmarks`, `static/ergopti_plus/old` to `src/ergopti/`            | `linux-layout.yml` filters, the XKB and keylayout generators             |
 | M5    | Lab UI and its engine from `_shared/ui/layout_*` to `src/lab/`                                                                  | Cross-imports with app UI helpers (`a11y_prefs.js`, i18n), packaging     |
 | M6    | `static/ergopti_plus` to `src/ergoptia/`                                                                                        | Updater seals and source pins (reseal in the same commit), signing paths |
@@ -604,7 +604,8 @@ movable by the rename drill:
    geometries are code and stay in `src/common/geometries/`, since the
    structure gate allows no other module-root folder
 2. `metrics` (priority: an external consumer needs it)
-3. `corpus`
+3. `corpus` (done 2026-12-19: `packages/analysis/corpus`, bb5e0174, its
+   data in `catalog/languages/<language>/` and `catalog/common/`, 24186db6)
 4. `layout/format`, `layout/layouts` and `layout/generator`
 5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
    analyser screenshots and a PDF with no code, went to

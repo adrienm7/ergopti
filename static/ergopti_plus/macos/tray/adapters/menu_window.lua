@@ -11,7 +11,7 @@
 --- 1. The Window Server, Not Accessibility: the tray menu belongs to this very
 ---    process, whose Accessibility server answers on the thread that would be
 ---    waiting for it, so an AX read of it waits out the whole messaging timeout
----    (docs/memory/macos-hammerspoon.md, project-macos-ax-reads-unanswered-and-self).
+---    (macOS Hammerspoon memory, project-macos-ax-reads-unanswered-and-self).
 ---    hs.window.list reads CGWindowListCopyWindowInfo instead: no permission, no
 ---    message to this process, and the open menu is one of its windows.
 --- 2. The Root Menu Alone: AppKit draws a menu, and each open submenu, in a

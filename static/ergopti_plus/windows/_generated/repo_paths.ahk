@@ -20,7 +20,8 @@ class RepoPaths {
 		"ergopti", "static/ergopti",
 		"ergoptia", "static/ergopti_plus",
 		"layouts", "static/layouts",
-		"corpus", "src/shared/corpus",
+		"packages", "packages",
+		"corpus", "packages/analysis/corpus",
 		"site.assets", "src/site/static",
 		"site_img", "src/site/static/img",
 		"site_media", "src/site/static/media",
@@ -30,7 +31,6 @@ class RepoPaths {
 		"docs", "docs",
 		"github", ".github",
 		"agents", ".agents",
-		"packages", "packages",
 		"video", "video",
 		"ergoptia.shared", "static/ergopti_plus/_shared",
 		"ergoptia.windows", "static/ergopti_plus/windows",
@@ -63,6 +63,8 @@ class RepoPaths {
 		"keyviz", "packages/layout/keyviz",
 		"analyzer", "packages/analysis/analyzer",
 		"optimizer", "packages/analysis/optimizer",
+		"corpus.common", "packages/analysis/corpus/catalog/common",
+		"corpus.languages", "packages/analysis/corpus/catalog/languages",
 		"ergopti.linux", "static/ergopti/linux"
 	)
 

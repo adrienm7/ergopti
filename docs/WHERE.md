@@ -22,7 +22,6 @@ this file is current and that every path below exists.
 - Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
 - Change a layout variant or another layout: [`static/layouts`](../static/layouts)
 - Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
-- Change the text corpus: [`src/shared/corpus`](../src/shared/corpus)
 - Change a website page: [`src/site/routes`](../src/site/routes)
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
@@ -49,6 +48,16 @@ Measures a keyboard layout on character n-gram counts (same-finger bigrams, dist
 - Change the default weights of the layout score: [`packages/analysis/analyzer/catalog/common/score_weights.json`](../packages/analysis/analyzer/catalog/common/score_weights.json)
 - Add a layout to the analyzer's library: [`packages/analysis/analyzer/catalog/common/layout_library.json`](../packages/analysis/analyzer/catalog/common/layout_library.json)
 - Change the layout comparer page: [`packages/analysis/analyzer/src/web`](../packages/analysis/analyzer/src/web)
+
+### corpus
+
+The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
+
+- The module: [`packages/analysis/corpus`](../packages/analysis/corpus)
+- Change the text corpus: [`packages/analysis/corpus/catalog`](../packages/analysis/corpus/catalog)
+- Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
+- Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
+- Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
 ### keyviz
 

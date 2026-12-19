@@ -85,6 +85,15 @@
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
+		"packages/analysis/corpus/catalog/common/count_table_sources.json": {
+			"slash": 1
+		},
+		"packages/analysis/corpus/catalog/common/register.json": {
+			"slash": 49
+		},
+		"packages/analysis/corpus/catalog/common/text_sources.json": {
+			"slash": 1
+		},
 		"packages/hotstrings-web/LICENSE": {
 			"hop": 1
 		},
@@ -105,15 +114,6 @@
 		},
 		"pyproject.toml": {
 			"slash": 4
-		},
-		"src/shared/corpus/count_table_sources.json": {
-			"slash": 1
-		},
-		"src/shared/corpus/register.json": {
-			"slash": 49
-		},
-		"src/shared/corpus/text_sources.json": {
-			"slash": 1
 		},
 		"src/shared/layouts/registry/bepo/LICENSE": {
 			"slash": 1
@@ -3943,7 +3943,7 @@
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 7
+			"slash": 6
 		},
 		"tools/dev/remove_ahk_personal_configuration.js": {
 			"slash": 1

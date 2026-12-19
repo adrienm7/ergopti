@@ -695,7 +695,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
-      rename drill: `metrics` (an external consumer needs it), `corpus`, `layout/format` +
+      rename drill: `metrics` (an external consumer needs it), `corpus` (done 2026-12-19: `packages/analysis/corpus`
+      in bb5e0174, its data under `catalog/` in 24186db6, its former URLs kept in 40232687), `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
       the pasted install.sh clones, and `static/layouts`), `features`,
       `services`, then the apps: `site`, `lab`, the app itself (its current root, reseal in the same commit). Each

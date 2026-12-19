@@ -123,7 +123,7 @@ WPMWidget_SetEditing(On) {
 		LoggerStart("WPMWidget", "Widget edit started…")
 	} else {
 		_WPMWidget_DestroyEditBar()
-		LoggerDone("WPMWidget", "Widget edit ended.")
+		LoggerSuccess("WPMWidget", "Widget edit ended.")
 	}
 	return true
 }

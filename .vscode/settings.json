@@ -70,7 +70,7 @@
 		"editor.formatOnSaveMode": "modificationsIfAvailable"
 	},
 	"search.exclude": {
-		"**/src/shared/corpus/**": true
+		"**/packages/analysis/corpus/**": true
 	},
 	"folder-color.pathColors": [],
 	"[python]": {
