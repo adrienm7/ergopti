@@ -18,7 +18,10 @@
  * 4. the mirror generator pairs a moved contract with its
  *    frozen path and an unmoved one with nothing;
  * 5. moving every contract at once would still serve every file clients
- *    fetch today, at today's path.
+ *    fetch today, at today's path;
+ * 6. every path a contract folder used to have (its `former` entries) is
+ *    frozen: a release shipped clients that read it there, so a move that
+ *    records the old path without freezing it breaks them.
  * ==============================================================================
  */
 
@@ -125,6 +128,33 @@ const fake = {
 assert.deepEqual(mirrorPairs(fake), [
 	{ id: 'reg', source: 'aa/shared/registry', frozen: 'bb/layouts/registry' }
 ]);
+
+// 6. Every former path of a contract is frozen. The dev prereleases read the
+// registry at a path the manifest once missed: a move must never drop one.
+/**
+ * Lists the former paths of each remote contract that are not frozen.
+ * @param {object} manifest A paths manifest.
+ * @returns {string[]} One « id: path » line per unfrozen former path.
+ */
+function unfrozenFormerPaths(manifest) {
+	const out = [];
+	for (const [id, contract] of Object.entries(manifest.remote_contracts || {}))
+		for (const old of [].concat((manifest.former || {})[id] || []))
+			if (!contract.frozen.includes(old)) out.push(`${id}: ${old}`);
+	return out;
+}
+assert.deepEqual(
+	unfrozenFormerPaths(repoPaths.manifest),
+	[],
+	'a former path of a remote contract is not frozen: add it to its frozen list'
+);
+assert.deepEqual(
+	unfrozenFormerPaths({
+		remote_contracts: { reg: { frozen: ['old/a'], until: 'D8' } },
+		former: { reg: ['old/a', 'old/b'] }
+	}),
+	['reg: old/b']
+);
 
 console.log(
 	`remote mirrors: ok (${frozenPaths.length} frozen paths, ${mirrorFiles(tracked).length} mirror files)`

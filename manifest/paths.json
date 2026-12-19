@@ -147,7 +147,7 @@
 	],
 	"remote_contracts": {
 		"layouts.registry": {
-			"frozen": ["static/layouts/registry"],
+			"frozen": ["src/shared/layouts/registry", "static/layouts/registry"],
 			"until": "D8"
 		},
 		"ergopti.linux": {
