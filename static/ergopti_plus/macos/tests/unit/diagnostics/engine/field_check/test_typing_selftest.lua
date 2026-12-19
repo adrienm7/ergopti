@@ -12,7 +12,9 @@
 ---    physical keys, and the keys are named as tagged synthetic input;
 --- 3. a typing that has not settled when the counter stops fails, never passes;
 --- 4. the menu rebuild must be accepted, and its duration and slowest rows are
----    named; a menu that does not exist fails.
+---    named; a menu that does not exist fails;
+--- 5. the header pill must stand within a point of the measured menu's middle;
+---    an unmeasured content is skipped, a refused or unowned one fails.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -28,6 +30,7 @@ local function make_ports()
 		ledger = { 10, 10 },
 		reads = 0,
 		menu = { ok = true, ms = 612.4, items = 14, slowest = { { id = "llm", ms = 201.33 }, { id = "hotstrings", ms = 120 } } },
+		pill = { state = "confirmed", offset = 0.2, menu_w = 311.6 },
 	}
 	local ports = {
 		keystats_facts = function()
@@ -50,6 +53,7 @@ local function make_ports()
 			world.finish_count()
 		end,
 		menu_rebuild = function() return world.menu end,
+		menu_pill = function() return world.pill end,
 	}
 	return ports, world
 end
@@ -176,6 +180,31 @@ helpers.describe("menu build probe", function()
 		local steps = run("menu_build", ports)
 		helpers.assert_eq(steps.menu_layout_slowest.state, "info")
 		helpers.assert_eq(steps.menu_layout_slowest.value, "number_row:61.0")
+	end)
+
+	helpers.it("(menu-pill-centre-2026-12-19) fails a header pill more than a point off the measured middle", function()
+		local ports, world = make_ports()
+		local steps, result = run("menu_build", ports)
+		helpers.assert_true(result.passed)
+		helpers.assert_eq(steps.menu_pill_offset.state, "pass")
+		helpers.assert_eq(steps.menu_pill_offset.value, "0.2")
+		-- The field photo: 46 px at 3.45 px a point, left of the middle.
+		world.pill = { state = "confirmed", offset = -13.3, menu_w = 311.6 }
+		steps, result = run("menu_build", ports)
+		helpers.assert_true(not result.passed)
+		helpers.assert_eq(steps.menu_pill_offset.state, "fail")
+		helpers.assert_eq(steps.menu_pill_offset.value, "-13.3")
+		world.pill = { state = "refused", reason = "no_window_list" }
+		steps = run("menu_build", ports)
+		helpers.assert_eq(steps.menu_pill_offset.state, "fail")
+		helpers.assert_eq(steps.menu_pill_offset.value, "no_window_list")
+		world.pill = { state = "pending" }
+		steps, result = run("menu_build", ports)
+		helpers.assert_true(result.passed)
+		helpers.assert_eq(steps.menu_pill_offset.state, "skip")
+		world.pill = nil
+		steps = run("menu_build", ports)
+		helpers.assert_eq(steps.menu_pill_offset.value, "unowned")
 	end)
 
 	helpers.it("fails a refused rebuild and a menu that does not exist", function()

@@ -442,6 +442,7 @@ module.exports = Object.freeze({
 		EDIT_CHATGPT_URL: "edit_chatgpt_url",
 		EDIT_NAV_LAYER: "edit_nav_layer",
 		EDIT_SHORTCUTS: "edit_shortcuts",
+		EDIT_WPM_WIDGET: "edit_wpm_widget",
 		ENCRYPTION: "encryption",
 		ERGOPTI_STUDIO: "ergopti_studio",
 		EXPORT_LOGS: "export_logs",

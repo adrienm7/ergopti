@@ -52,6 +52,16 @@ helpers.describe("gesture slot report: what the hardware cannot reach", function
 		helpers.assert_eq(table.concat(report.bound_two_finger, ","), "swipe_2_up,tap_2")
 	end)
 
+	-- Field report 2026-12-19: the desktop scrolls or clicks on these touches
+	helpers.it("holds every two-finger slot for the desktop, and no other", function()
+		for _, slot in ipairs({ "swipe_2_left", "swipe_2_up", "swipe_2_right_down", "tap_2" }) do
+			helpers.assert_true(SlotReport.slot_held_by_desktop(slot), slot)
+		end
+		for _, slot in ipairs({ "swipe_3_up", "tap_3", "swipe_4_horiz", "tap_5" }) do
+			helpers.assert_true(not SlotReport.slot_held_by_desktop(slot), slot)
+		end
+	end)
+
 	helpers.it("knows the nine two-finger slots by name", function()
 		for _, slot in ipairs({ "swipe_2_left_up", "swipe_2_right", "tap_2" }) do
 			helpers.assert_true(SlotReport.slot_is_two_finger(slot), slot)
@@ -137,10 +147,11 @@ helpers.describe("gesture slot report: starting the reader names the slots", fun
 		helpers.assert_true(info[1]:find("swipe_3_up", 1, true) == nil, "a reachable slot is not listed")
 	end)
 
-	helpers.it("(gesture-slot-report) a bound two-finger swipe is named as competing with scrolling", function()
+	helpers.it("(gesture-slot-report) a bound two-finger swipe is named as held for scrolling", function()
 		local lines = start_with(5, { swipe_2_left = "enter", swipe_3_up = "enter" })
-		local warned = matching(lines, "warn", "Two-finger gesture(s) bound: swipe_2_left.")
-		helpers.assert_eq(#warned, 1, "the two-finger binding must be named")
+		local named = matching(lines, "info", "Two-finger gesture(s) bound: swipe_2_left.")
+		helpers.assert_eq(#named, 1, "the two-finger binding must be named")
+		helpers.assert_true(named[1]:find("held and never fire", 1, true) ~= nil, "the line says it is held")
 		helpers.assert_eq(#matching(lines, "info", "can never fire"), 0, "a five-finger pad reaches every slot")
 	end)
 

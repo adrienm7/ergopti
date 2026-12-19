@@ -59,7 +59,7 @@ return {
 		["docs.tooling"] = "docs/tooling",
 		["github.workflows"] = ".github/workflows",
 		["hotstrings_web"] = "packages/hotstrings-web",
-		["keyviz"] = "packages/keyviz",
+		["keyviz"] = "packages/layout/keyviz",
 		["corpus.common"] = "packages/analysis/corpus/catalog/common",
 		["corpus.languages"] = "packages/analysis/corpus/catalog/languages",
 		["ergopti.linux"] = "static/ergopti/linux",

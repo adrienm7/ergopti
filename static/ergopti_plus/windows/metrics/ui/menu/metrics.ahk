@@ -31,6 +31,8 @@ global _MET_STATE_GETTERS := Map(
 	ConfigLeaf.WPM_WIDGET_VISIBLE,      () => WPMWidget.visible,
 	"metrics_widget_colors",   () => WPMWidget.use_colors,
 	"metrics_widget_graph",    () => WPMWidget.show_graph,
+	; Ticked while the widget is being placed by hand (edit.ahk).
+	"wpm_widget_editing",      () => WPMWidget.editing,
 	; Read by the manifest's checked_when predicates, so the checkmark state is
 	; declared beside the row rather than restated in each handler.
 	"metrics_filter_private",  () => MetricsFilters.private_browsing,
@@ -72,6 +74,7 @@ BuildMetricsMenu() {
 		MenuCommand.FILTER_SECURE,   ToggleFilterSecureField,
 		MenuCommand.FILTER_SYSAUTH,  ToggleFilterSystemAuth,
 		"encryption",         ToggleAtRestEncryption,
+		MenuCommand.EDIT_WPM_WIDGET, (*) => _ToggleWpmWidgetEdit(),
 		MenuCommand.RESET_WPM_POSITION, (*) => WPMWidget_ResetPosition(),
 		MenuCommand.SHOW_TYPING,     KLUI_ToggleTyping,
 		MenuCommand.SHOW_APPS,       KLUI_ToggleApps,

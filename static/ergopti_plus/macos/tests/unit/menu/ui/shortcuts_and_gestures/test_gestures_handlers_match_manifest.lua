@@ -833,7 +833,8 @@ helpers.describe("Gestures: the Infos row opens the explanation in a dialog", fu
 				local item = f.build()
 				local info = nil
 				for _, row in ipairs(item.submenu) do
-					for _, key in ipairs({ "menu.gestures.recommended_note", "menu.gestures.recommended_reason_macos" }) do
+					for _, key in ipairs({ "menu.gestures.recommended_note", "menu.gestures.recommended_reason_macos",
+						"menu.gestures.recommended_reason_macos_two_fingers" }) do
 						helpers.assert_true(row.title ~= text(key), "no menu row carries " .. key)
 					end
 					if row.title == text("menu.gestures.recommended_info") then info = row end
@@ -844,8 +845,10 @@ helpers.describe("Gestures: the Infos row opens the explanation in a dialog", fu
 				info.fn()
 				helpers.assert_eq(#alerts, 1, "one click opens one alert")
 				helpers.assert_eq(alerts[1][1], text("menu.gestures.notify_title"))
+				-- The two-finger rows are greyed too: the dialog says why (2026-12-19)
 				helpers.assert_eq(alerts[1][2], text("menu.gestures.recommended_note") .. "\n\n"
-					.. text("menu.gestures.recommended_reason_macos"))
+					.. text("menu.gestures.recommended_reason_macos") .. "\n\n"
+					.. text("menu.gestures.recommended_reason_macos_two_fingers"))
 				helpers.assert_eq(alerts[1][5], "informational")
 			end)
 		end)

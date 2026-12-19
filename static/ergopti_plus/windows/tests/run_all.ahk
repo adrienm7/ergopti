@@ -661,6 +661,8 @@ InstallSendNoOps()
 #Include unit/metrics/ui/test_wpm_position_receiving.ahk
 #Include ../metrics/ui/wpm/gdiplus_ownership.ahk
 #Include ../metrics/ui/wpm/widget.ahk
+#Include ../metrics/ui/wpm/edit.ahk
+#Include unit/metrics/ui/test_wpm_edit_placement.ahk
 #Include ../metrics/ui/wpm/category_color.ahk
 #Include ../metrics/ui/wpm/produced_text.ahk
 #Include unit/metrics/ui/test_wpm_color_resolution.ahk

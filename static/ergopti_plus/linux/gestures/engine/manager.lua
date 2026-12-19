@@ -64,6 +64,7 @@ local BackgroundCommands = require("gestures.engine.background_commands")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
 local ConfigKeys = require("settings.engine.keys")
+local SlotReport = require("gestures.engine.slot_report")
 
 -- Retain the admitted issuer at owner construction. Later module/export swaps
 -- cannot appoint another producer or certify unavailable custody.
@@ -2403,6 +2404,13 @@ function M.dispatch_gesture(gesture)
 		return false
 	end
 
+	-- Never a double action: the desktop scrolls or clicks on the same
+	-- ungrabbed two-finger touches (field report 2026-12-19).
+	if SlotReport.slot_held_by_desktop(slot) then
+		Logger.debug(LOG, "Gesture %s → %s held back: the desktop uses this gesture.", slot, action)
+		return false
+	end
+
 	-- A pause stops every gesture but the script-control ones, which are how the
 	-- user resumes; the reader keeps running so those still arrive.
 	if _is_paused() and not ScriptActions.runs_while_paused(action) then
@@ -2434,7 +2442,7 @@ local function report_slots(touchpad)
 		local action = M.get_action(slot)
 		if action ~= nil and action ~= "none" then bound[slot] = true end
 	end
-	local report = require("gestures.engine.slot_report").report(slots, bound, touchpad.max_fingers)
+	local report = SlotReport.report(slots, bound, touchpad.max_fingers)
 	if #report.unreachable > 0 then
 		Logger.info(LOG, "This touchpad counts up to %d finger(s): %d of %d gesture slot(s) can never fire: %s.",
 			touchpad.max_fingers, #report.unreachable, #slots, table.concat(report.unreachable, ", "))
@@ -2443,8 +2451,8 @@ local function report_slots(touchpad)
 		Logger.warn(LOG, "Gesture %s is bound, but this touchpad cannot count that many fingers: it will never fire.", slot)
 	end
 	if #report.bound_two_finger > 0 then
-		Logger.warn(LOG, "Two-finger gesture(s) bound: %s. The desktop reads the same touches as scrolling or a "
-			.. "secondary click, so it acts on them too.", table.concat(report.bound_two_finger, ", "))
+		Logger.info(LOG, "Two-finger gesture(s) bound: %s. The desktop reads the same touches as scrolling or a "
+			.. "secondary click, so they are held and never fire.", table.concat(report.bound_two_finger, ", "))
 	end
 end
 

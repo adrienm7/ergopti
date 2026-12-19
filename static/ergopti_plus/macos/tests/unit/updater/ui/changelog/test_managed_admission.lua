@@ -28,6 +28,7 @@ local function listed(body)
 				create = function() state.backups = state.backups + 1; return { path = "/cfg/backup" } end,
 			} end },
 			installer = {
+				app_folder_updatable = function() return true end,
 				find_asset = function() return { url = "https://fixture.invalid/app", digest = "literal", version = TAG } end,
 				stage = function(_, done) state.stages[#state.stages + 1] = done; return true end,
 				arm_swap = function(_, done)

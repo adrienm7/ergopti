@@ -210,7 +210,7 @@ local function with_changelog(callback)
 					current_version = function() return "0.0.0-dev.140" end,
 				},
 				backup = { owner = function() return { latest = function() return nil end } end },
-				installer = {},
+				installer = { app_folder_updatable = function() return true end },
 				coordinator = {},
 			}
 			callback(changelog, state, function(message)

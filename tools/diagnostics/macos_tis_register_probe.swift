@@ -52,7 +52,9 @@
  * 1. Throw-away layouts only, named EPProbe<pid>..., with numeric ids outside every layout
  *    file found in the layout folders. The user is put back on the input source they started
  *    on and every file the probe wrote is removed at the end, also when a step fails, except
- *    the one EPProbeKeep layout an after-logout run removes.
+ *    the one EPProbeKeep layout an after-logout run removes. Ergoptia removes every EPProbe*
+ *    layout, its enabled-list entry and the marker when it starts (layouts/engine/
+ *    probe_leftovers.lua), so P10 is answered only when Ergoptia did not start at the login.
  * 2. One verdict line per question:  P<n> PASS|FAIL|INFO <what was observed> [because ...]
  *    Send all printed lines back. A step that is skipped prints a line too.
  * 3. No event is posted: what a source types is read from its own layout data with
