@@ -67,7 +67,7 @@
 	<key>OSAAppletShowStartupScreen</key>
 	<false/>
 	<!-- Single source of truth for the app's pitch: the website extracts this
-	     dict at build time (src/site/routes/ergopti-plus/+page.server.js), so the
+	     dict at build time (apps/site/src/web/routes/ergopti-plus/+page.server.js), so the
 	     description shown online always matches the shipped bundle. -->
 	<key>ErgoptiDescription</key>
 	<dict>

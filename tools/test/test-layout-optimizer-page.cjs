@@ -40,6 +40,7 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
@@ -329,16 +330,14 @@ for (const file of locales) {
 // ======= 3/ Studio =======
 // =========================
 
-const navigation = read(path.join(REPO_ROOT, 'src', 'site', 'lib', 'js', 'siteNavigation.js'));
+const navigation = read(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js'));
 check(navigation.includes("route: '/lab/optimiser'"), 'the Studio lists « Optimiser »');
-const route = read(
-	path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', 'optimiser', '+page.svelte')
-);
+const route = read(path.join(repoPaths.abs('site'), 'routes', 'lab', 'optimiser', '+page.svelte'));
 check(
 	route.includes("asset('ergopti_plus/_shared/ui/layout_optimizer/index.html')"),
 	'the tab frames the page'
 );
-const shell = read(path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', '+layout.svelte'));
+const shell = read(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'));
 const files = read(shared('ui', 'layout_analysis', 'corpus_files.js'));
 const openEditor = (files.match(/OPEN_EDITOR_MESSAGE = '([^']+)'/) || [])[1];
 check(

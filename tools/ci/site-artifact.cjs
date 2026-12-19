@@ -5,6 +5,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
@@ -411,7 +412,7 @@ function main(argv = process.argv.slice(2), env = process.env, cwd = process.cwd
 		'receipt must be outside the site tree.'
 	);
 	const identity = ciContext(env, cwd);
-	const sourceCname = path.join(cwd, 'src/site/static/CNAME');
+	const sourceCname = path.join(cwd, repoPaths.rel('site.cname'));
 	const expectedCname = fileHash(sourceCname, { maximumBytes: 4096, capture: true }).content;
 	if (command === 'seal') {
 		const receipt = seal(directory, identity, expectedCname);

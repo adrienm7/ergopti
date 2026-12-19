@@ -5,6 +5,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { resolveSiteTarget, siteLot, siteLots } = require('../dev/site-context.cjs');
@@ -521,7 +522,7 @@ function verifyDownloaded(admitted, files, ports = {}) {
 		base_path: admitted.base_path,
 		lock_sha256: artifact.fileHash(path.join(files.sourceRoot, 'package-lock.json')).sha256
 	};
-	const cname = artifact.fileHash(path.join(files.sourceRoot, 'src/site/static/CNAME'), {
+	const cname = artifact.fileHash(path.join(files.sourceRoot, repoPaths.rel('site.cname')), {
 		maximumBytes: 4096,
 		capture: true
 	}).content;

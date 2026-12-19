@@ -24,8 +24,6 @@ this file is current and that every path below exists.
 - Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
 - Change the text corpus: [`src/shared/corpus`](../src/shared/corpus)
 - Change the layout benchmarks: [`static/benchmarks`](../static/benchmarks)
-- Change a website page: [`src/site/routes`](../src/site/routes)
-- Change a website image, media or document: [`src/site/static`](../src/site/static)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
 - Change the keyboard display (@ergopti/keyviz): [`packages/keyviz`](../packages/keyviz)
 - Change the promotional video: [`video`](../video)
@@ -42,5 +40,10 @@ this file is current and that every path below exists.
 
 ## Modules
 
-No module has its `module.json` yet: the restructure moves the code into
-`apps/` and `packages/` one module per batch, and each one appears here.
+### site
+
+The project website, a SvelteKit app prerendered to static pages that presents the layout, the app and the Lab. (app, `@ergopti/site`)
+
+- The module: [`apps/site`](../apps/site)
+- Change a website page: [`apps/site/src/web/routes`](../apps/site/src/web/routes)
+- Change a website image, media or document: [`apps/site/src/web/static`](../apps/site/src/web/static)

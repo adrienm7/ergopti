@@ -2589,7 +2589,7 @@ function commonSiteProblems(source) {
 		command(
 			build,
 			'Build and seal production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- src/site/static/CNAME build/CNAME\nmv build "$bundle/site"\nnode tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
+			'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- apps/site/src/web/static/CNAME build/CNAME\nmv build "$bundle/site"\nnode tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
 		);
 		same(
 			build.steps[5],
@@ -2995,7 +2995,7 @@ function siteDeploymentProblems(source) {
 			'dev) DEPLOY_DIR=dev; LABEL=ergopti.fr/dev/ ;;',
 			'*) exit 1 ;;',
 			'SITE="$RUNNER_TEMP/received-site/site"',
-			'cmp -- src/site/static/CNAME "$SITE/CNAME"',
+			'cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"',
 			'if [[ "$SITE_TARGET" == main ]]; then',
 			'test ! -e "$SITE/dev"',
 			'node "$GITHUB_WORKSPACE/tools/ci/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"',
@@ -3008,7 +3008,7 @@ function siteDeploymentProblems(source) {
 			'cp -r "$SITE"/. "$GHP"/',
 			'rm -rf "${GHP:?}/$DEPLOY_DIR"',
 			'cp -r "$SITE"/. "$GHP/$DEPLOY_DIR/"',
-			'cmp -- src/site/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"',
+			'cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"',
 			'touch "$GHP/.nojekyll"',
 			'git -C "$GHP" add -A',
 			'if git -C "$GHP" diff --cached --quiet; then',
@@ -3026,7 +3026,7 @@ function siteDeploymentProblems(source) {
 		)
 			errors.push('no source rebuild or default event identity fallback');
 		if (
-			publish.run.indexOf('cmp -- src/site/static/CNAME "$SITE/CNAME"') >
+			publish.run.indexOf('cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"') >
 			publish.run.indexOf('git config')
 		)
 			errors.push('domain before mutation');
@@ -3118,7 +3118,7 @@ const SITE_BUILD_REFUSALS = [
 		'      - name: Test received production site — ${{ matrix.lot }}\n',
 		'      - name: Test received production site — ${{ matrix.lot }}\n        if: false\n'
 	],
-	['unverified domain', '          cmp -- src/site/static/CNAME build/CNAME\n', ''],
+	['unverified domain', '          cmp -- apps/site/src/web/static/CNAME build/CNAME\n', ''],
 	[
 		'unsealed output',
 		'          node tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n',
@@ -3255,7 +3255,7 @@ const SITE_DEPLOY_REFUSALS = [
 	['missing root nojekyll', '          touch "$GHP/.nojekyll"\n', ''],
 	[
 		'missing copied domain check',
-		'          cmp -- src/site/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"\n',
+		'          cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"\n',
 		''
 	],
 	['wrong commit source', 'from ${SITE_SOURCE_SHA}', 'from ${GITHUB_SHA}']
@@ -9062,7 +9062,10 @@ require('./test-macos-dev-qualification-deferral.cjs').run({ includeLeafControls
 
 // GitHub Pages reads the domain from the deployed root after each replacement.
 const siteRoot = path.resolve(__dirname, '../..');
-assert.equal(fs.readFileSync(path.join(siteRoot, 'src/site/static/CNAME'), 'utf8'), 'ergopti.fr\n');
+assert.equal(
+	fs.readFileSync(path.join(siteRoot, 'apps/site/src/web/static/CNAME'), 'utf8'),
+	'ergopti.fr\n'
+);
 const siteWorkflow = fs.readFileSync(
 	path.join(siteRoot, '.github/workflows/deploy-site.yml'),
 	'utf8'

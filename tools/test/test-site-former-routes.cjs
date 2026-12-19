@@ -23,12 +23,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const ROUTES = path.join(REPO_ROOT, 'src', 'site', 'routes');
+const ROUTES = path.join(repoPaths.abs('site'), 'routes');
 const SCRIPT_OPEN = '<scr' + 'ipt>';
 const SCRIPT_CLOSE = '</scr' + 'ipt>';
 
@@ -135,7 +136,7 @@ async function checkForwardLeadsHead(nav) {
 
 async function main() {
 	const nav = await import(
-		pathToFileURL(path.join(REPO_ROOT, 'src', 'site', 'lib', 'js', 'siteNavigation.js')).href
+		pathToFileURL(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js')).href
 	);
 
 	// 1. Every former address resolves.
@@ -197,7 +198,7 @@ async function main() {
 	const legacyDirs = Object.keys(FORMER).map((route) => path.relative(REPO_ROOT, routeDir(route)));
 	const files = execFileSync(
 		'git',
-		['ls-files', '-z', '--cached', '--others', '--exclude-standard', 'src'],
+		['ls-files', '-z', '--cached', '--others', '--exclude-standard', repoPaths.rel('site')],
 		{
 			cwd: REPO_ROOT,
 			encoding: 'utf8'
@@ -213,7 +214,7 @@ async function main() {
 		if (legacyDirs.some((dir) => path.dirname(native) === dir)) continue;
 		let source = read(path.join(REPO_ROOT, file));
 		// The redirect map is the one place that names the former addresses.
-		if (file === 'src/site/lib/js/siteNavigation.js')
+		if (file === 'apps/site/src/web/lib/js/siteNavigation.js')
 			source = source.replace(/export const LEGACY_PAGES = [\s\S]*?\n\}\);\n/, '');
 		source.split('\n').forEach((line, index) => {
 			if (OLD_LINK.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim()}`);

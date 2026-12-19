@@ -39,6 +39,7 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	generate,
 	generateShared,
@@ -397,7 +398,7 @@ check(
 
 // 6. The website reads the same canonical registry.
 const SITE_LOADER = fs.readFileSync(
-	path.join(ROOT, 'src', 'site', 'routes', 'ergoptia', 'site-data.server.js'),
+	path.join(repoPaths.abs('site'), 'routes', 'ergoptia', 'site-data.server.js'),
 	'utf8'
 );
 check(

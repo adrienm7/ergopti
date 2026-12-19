@@ -594,7 +594,7 @@ lose its tick. The exported item exists only once the widget is in a menu
 already handed to `app_indicator_set_menu`; set the image after the append.
 The XEmbed fallback pops the GtkMenu itself and draws no image. The PNGs are
 generated into `_shared/menu/data/row_icons/` (every package ships `_shared`,
-none ships `src/site/static/img`). Action: a new row image goes through the provider
+none ships `apps/site/src/web/static/img`). Action: a new row image goes through the provider
 row's `image` and `menu/engine/row_icons.lua`; prove it with
 `sni_host.py --expect-icon-data`.
 
@@ -947,7 +947,7 @@ outputs.
 
 The site's keyboard drawings take every character from a `.keylayout`, parsed
 in the browser by `@ergopti/keyviz` (`packages/keyviz`, an npm workspace linked
-under `node_modules/@ergopti/keyviz`). `src/site/lib/keyboard/siteKeyboard.js`
+under `node_modules/@ergopti/keyviz`). `apps/site/src/web/lib/keyboard/siteKeyboard.js`
 is the only site-specific step: it finds files in the registry's public
 `index.json` (file and key code convention), maps store values to keyviz
 options and names keys by code and legend id only. Public URLs come from
@@ -977,7 +977,7 @@ inside a comment. Avoid spelling that token literally in script comments.
 ### project-site-accessibility-scan-traps
 
 The axe ratchet (`tools/test/browser/site-accessibility.playwright.cjs`) serves
-the build on 127.0.0.1, where `src/site/lib/js/isDev.js` shows the dev banner and
+the build on 127.0.0.1, where `apps/site/src/web/lib/js/isDev.js` shows the dev banner and
 probes absent `version.json` files: the scan therefore ignores server misses
 (the smoke gates own them) and sees the same banner in both CI lots. It
 emulates reduced motion, or AOS leaves headings at opacity 0 and axe skips
@@ -1422,7 +1422,7 @@ until SignPath signing is integrated.
 ### project-site-structure-and-nested-routes
 
 Since 2026-11-14 the site is the project home plus one section per product
-(`/ergopti/*`, `/ergopti-plus/*`, `/studio`); `src/site/lib/js/siteNavigation.js`
+(`/ergopti/*`, `/ergopti-plus/*`, `/studio`); `apps/site/src/web/lib/js/siteNavigation.js`
 is the single map read by the header, the home cards, the section tabs and
 the redirects. Pages now nest two levels deep, so a literal relative `href` or
 `src` (`"img/…"`, `"documents/…"`, `"ergopti-plus"`) points under the current
@@ -1431,7 +1431,7 @@ section and 404s: use `resolve('/route')` and `asset('file')`, also in
 `LegacyRedirect` page that forwards in an inline script (a meta refresh cannot
 carry the anchor), and is written as `name/index.html` so that `/name/` also
 resolves on GitHub Pages. The forwarding script is written by
-`src/site/hooks.server.js` right after the charset, ahead of `app.html`'s
+`apps/site/src/web/hooks.server.js` right after the charset, ahead of `app.html`'s
 parser-blocking `a11y_prefs.js`: through `svelte:head` it came after that
 download, and a runner slow to serve it kept the CI site test on `/studio/`
 (2026-12-16); `site-structure.playwright.cjs` now holds every download of a
@@ -1441,7 +1441,7 @@ anchor map instead of deleting its route, and let
 
 ### project-site-cname-is-a-tracked-file
 
-The ergopti.fr custom domain lives in `src/site/static/CNAME` and is verified before each
+The ergopti.fr custom domain lives in `apps/site/src/web/static/CNAME` and is verified before each
 Pages deployment, because a deployed artifact without it would drop the custom
 domain.
 

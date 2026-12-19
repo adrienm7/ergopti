@@ -967,7 +967,7 @@
 	},
 	"type": "module",
 	"imports": {
-		"#lib/*": "./src/site/lib/*",
+		"#lib/*": "./apps/site/src/web/lib/*",
 		"#manifest/*": "./manifest/*",
 		"#paths": "./tools/lib/repo-paths.cjs",
 		"#products": "./tools/lib/products.cjs"

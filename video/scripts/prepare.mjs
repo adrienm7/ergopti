@@ -122,7 +122,7 @@ function isLink(path) {
  * @returns {Promise<object>}
  */
 async function loadSiteFacts() {
-	const loader = join(REPO_ROOT, 'src/site/routes/ergoptia/+page.server.js');
+	const loader = join(REPO_ROOT, 'apps/site/src/web/routes/ergoptia/+page.server.js');
 	const previous = process.cwd();
 	process.chdir(REPO_ROOT);
 	try {
@@ -229,7 +229,7 @@ const hotstrings = Object.fromEntries(
 
 // Counted per driver exactly like the sales page's OS toggle does.
 const { isActionOnPlatform } = await import(
-	pathToFileURL(join(REPO_ROOT, 'src/site/routes/ergoptia/action-platforms.js')).href
+	pathToFileURL(join(REPO_ROOT, 'apps/site/src/web/routes/ergoptia/action-platforms.js')).href
 );
 // Ids starting with "_" are catalogue placeholders, not actions a user picks.
 const allActions = site.actionGroups
@@ -407,7 +407,9 @@ const wrapSymbols = {
 // Outputs come from the driver files; an entry the driver no longer ships is
 // left out and reported, since the list belongs to the site.
 const bestOfTriggers = Object.keys(
-	parseToml(readFileSync(join(REPO_ROOT, 'src/site/routes/utilisation/magic_sample.toml'), 'utf-8'))
+	parseToml(
+		readFileSync(join(REPO_ROOT, 'apps/site/src/web/routes/utilisation/magic_sample.toml'), 'utf-8')
+	)
 );
 const bestOfMissing = bestOfTriggers.filter((trigger) => !index.has(trigger));
 if (bestOfMissing.length > 0) {

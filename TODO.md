@@ -204,7 +204,7 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
 - [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
       contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
       them back to the layer select as overlays.
-- [ ] **Tap-hold legends from their data.** `src/site/lib/keyboard/siteKeyboard.js` lists the plus variant's
+- [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
       tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
 - [ ] **The AZERTY home row** of `distance_doigts_touches.svelte` is still drawn by hand: no AZERTY `.keylayout`
       ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
@@ -833,7 +833,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       5xx or a dropped connection after 5, 15 and 30 s (`test-github-api-read.cjs`). Also fixed: the site redirect
       of run 49759306371 (main, 2026-12-16, « Install and launch (Stable site) » stayed on `/studio/`): the former
       pages' forwarding script came after `app.html`'s parser-blocking `a11y_prefs.js`, so a slow download held
-      the visitor there; holding that download reproduced it on both engines. `src/site/hooks.server.js` now
+      the visitor there; holding that download reproduced it on both engines. `apps/site/src/web/hooks.server.js` now
       writes the forward first in the head, and the structure walk holds every download of a former page until
       it forwards and names the engine and each hop on failure. Left, needing the run id of a failure first:
   - the Windows UIA flake and the artifact download timeouts: no occurrence among those 44 failed runs.
