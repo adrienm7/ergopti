@@ -234,11 +234,16 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		-- WP8: the « not installed » row said the tap-holds were off and offered no way to install.
 		local INSTALL = "menu.tapholds.owned_install"
 		local opened = {}
+		local explained = {}
 		package.loaded["ai.ui.owned_runtime_install"] = {
 			open = function(remap) opened[#opened + 1] = remap; return true end,
+			open_after_attempt = function(_, attempt) explained[#explained + 1] = attempt; return true end,
+			attempt_text = function(attempt) return attempt and "text" or nil end,
 		}
+		local attempt = nil
 		local function rows_for(status, with_facade)
-			local extra = { owned_runtime_status = function() return status end }
+			local extra = { owned_runtime_status = function() return status end,
+				owned_install_journal = function() return { read = function() return attempt end } end }
 			if with_facade then extra.install_owned_runtime = function() return true end end
 			return tap_hold_rows(true, extra)
 		end
@@ -257,6 +262,12 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		helpers.assert_eq(#opened, 0, "drawing the row must not open the confirmation")
 		find(rows_for({ state = "unavailable", reason = "runtime_not_installed" }, true), INSTALL).fn()
 		helpers.assert_eq(#opened, 1, "the row opens the confirmation")
+		-- No launch offers the install any more (maintainer, 2026-12-19): the row explains an earlier attempt.
+		attempt = { count = 1, outcome = "failed" }
+		find(rows_for({ state = "unavailable", reason = "runtime_not_installed" }, true), INSTALL).fn()
+		helpers.assert_eq(#opened, 1)
+		helpers.assert_eq(explained, { attempt }, "an earlier attempt is explained with « Retry », not offered plainly")
+		attempt = nil
 		-- An already published runtime is refused by the first install by design (MRT-004).
 		for _, status in ipairs({ { state = "ready" }, { state = "unavailable", reason = "virtual_hid_incompatible" },
 			{ state = "unavailable", reason = "other_karabiner_running" }, { state = "unavailable", reason = "runtime_job_not_loaded" } }) do

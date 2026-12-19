@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "ze werd voor het einde onderbroken, bijvoorbeeld omdat Ergoptia tijdens de installatie werd gesloten.",
 	"karabiner.owned_install.previous.failed": "ze is mislukt.",
 	"karabiner.owned_install.previous.installed": "ze meldde succes, maar de remapping-engine is nog steeds niet bruikbaar.",
-	"karabiner.owned_install.attempts_exhausted": "De remapping-engine kon na {1} pogingen niet worden geïnstalleerd. Ergoptia biedt hem niet meer aan bij het opstarten: installeer hem via het Tap-Holds-menu zodra de oorzaak in het logboek is verholpen.",
 	"karabiner.owned_runtime_reason.launcher": "De ondertekende starter van Ergoptia is niet gevonden: installeer Ergoptia opnieuw en probeer het dan nogmaals.",
 	"karabiner.owned_runtime_reason.refused": "De gedownloade engine heeft de controles niet doorstaan. Probeer het opnieuw; mislukt het weer, stuur dan de diagnose.",
 	"karabiner.owned_runtime_reason.failed": "De beheerdersstap is met een fout gestopt. Probeer het opnieuw; mislukt het weer, stuur dan de diagnose.",

@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "det blev afbrudt før slutningen, for eksempel fordi Ergoptia lukkede undervejs.",
 	"karabiner.owned_install.previous.failed": "det mislykkedes.",
 	"karabiner.owned_install.previous.installed": "det meldte succes, men omtildelingsmotoren kan stadig ikke bruges.",
-	"karabiner.owned_install.attempts_exhausted": "Omtildelingsmotoren kunne ikke installeres efter {1} forsøg. Ergoptia tilbyder den ikke længere ved opstart: installer den fra Tap-Holds-menuen, når årsagen i loggen er rettet.",
 	"karabiner.owned_runtime_reason.launcher": "Ergoptias signerede starter blev ikke fundet: geninstaller Ergoptia, og prøv igen.",
 	"karabiner.owned_runtime_reason.refused": "Den hentede motor bestod ikke sine kontroller. Prøv igen; hvis det mislykkes igen, så send diagnosticeringen.",
 	"karabiner.owned_runtime_reason.failed": "Administratortrinnet stoppede med en fejl. Prøv igen; hvis det mislykkes igen, så send diagnosticeringen.",

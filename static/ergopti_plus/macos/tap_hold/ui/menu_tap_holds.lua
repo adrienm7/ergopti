@@ -1291,7 +1291,14 @@ local function owned_runtime_block_rows(karabiner)
 			[ConfigKeys.COMMAND.TAP_HOLD_OWNED_INSTALL] = function()
 				Logger.info(LOG, "Showing the owned runtime install from the Tap-Holds menu.")
 				local shown_ok, shown = xpcall(function()
-					return require("ai.ui.owned_runtime_install").open(karabiner)
+					local Dialog = require("ai.ui.owned_runtime_install")
+					-- The only door to the install: no launch offers it (maintainer, 2026-12-19). An earlier
+					-- attempt that did not end is explained here, with « Retry » and the log path.
+					local journal = type(karabiner.owned_install_journal) == "function"
+						and karabiner.owned_install_journal() or nil
+					local attempt = journal and journal.read() or nil
+					if Dialog.attempt_text(attempt) then return Dialog.open_after_attempt(karabiner, attempt, nil, journal) end
+					return Dialog.open(karabiner, nil, journal)
 				end, debug.traceback)
 				if not shown_ok then
 					Logger.error(LOG, "The owned runtime install could not be shown: %s.", tostring(shown))

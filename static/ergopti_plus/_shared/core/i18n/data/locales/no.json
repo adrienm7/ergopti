@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "det ble avbrutt før slutten, for eksempel fordi Ergoptia ble lukket underveis.",
 	"karabiner.owned_install.previous.failed": "det mislyktes.",
 	"karabiner.owned_install.previous.installed": "det meldte suksess, men ommappingsmotoren kan fortsatt ikke brukes.",
-	"karabiner.owned_install.attempts_exhausted": "Ommappingsmotoren kunne ikke installeres etter {1} forsøk. Ergoptia tilbyr den ikke lenger ved oppstart: installer den fra Tap-Holds-menyen når årsaken i loggen er rettet.",
 	"karabiner.owned_runtime_reason.launcher": "Ergoptias signerte startprogram ble ikke funnet: installer Ergoptia på nytt, og prøv igjen.",
 	"karabiner.owned_runtime_reason.refused": "Den nedlastede motoren besto ikke kontrollene sine. Prøv igjen; hvis det mislykkes igjen, send diagnostikken.",
 	"karabiner.owned_runtime_reason.failed": "Administratortrinnet stoppet med en feil. Prøv igjen; hvis det mislykkes igjen, send diagnostikken.",

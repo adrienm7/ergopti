@@ -32,10 +32,10 @@
 ---    restarts, then it asks me to install again »): a success admits the
 ---    runtime in place instead of reloading, since the offer only exists while
 ---    this launch's single-use capture is unspent. Every confirmed attempt is
----    written to a journal before it runs; the next launch that still finds the
----    runtime blocked shows what became of that attempt, with the log path and
----    « Retry », instead of the plain offer, and after MAX_ATTEMPTS it stops
----    offering at startup (the Tap-Holds row stays).
+---    written to a journal before it runs; the Tap-Holds row, the only door to
+---    the install (no launch offers it, maintainer 2026-12-19), shows what
+---    became of an earlier attempt, with the log path and « Retry », instead of
+---    the plain offer.
 --- 8. Localized Reasons Only: every other refusal shows its own sentence in
 ---    the user's language (M.reason_sentence, the progress window's too). The
 ---    technical detail, English by contract, stays in the log the install
@@ -52,10 +52,6 @@ local LOG = "owned_runtime_install"
 
 -- The reasons of keyboard/adapters/runtime/install.lua this module acts on.
 local REASON = require("keyboard.adapters.runtime.install").REASON
-
---- The confirmed attempts after which a launch no longer offers the install by
---- itself; the Tap-Holds row still does.
-M.MAX_ATTEMPTS = 3
 
 --- The outcomes an attempt journal records.
 M.OUTCOME = { RUNNING = "running", FAILED = "failed", INSTALLED = "installed", CANCELLED = "cancelled" }

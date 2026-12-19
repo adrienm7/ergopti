@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "її було перервано до кінця, наприклад тому, що Ergoptia закрилася під час встановлення.",
 	"karabiner.owned_install.previous.failed": "вона завершилася помилкою.",
 	"karabiner.owned_install.previous.installed": "вона повідомила про успіх, але рушій перепризначення досі не можна використовувати.",
-	"karabiner.owned_install.attempts_exhausted": "Не вдалося встановити рушій перепризначення після {1} спроб. Ergoptia більше не пропонує його під час запуску: встановіть його з меню Tap-Holds, коли причину, вказану в журналі, буде усунено.",
 	"karabiner.owned_runtime_reason.launcher": "Підписаний запускач Ergoptia не знайдено: перевстановіть Ergoptia і спробуйте ще раз.",
 	"karabiner.owned_runtime_reason.refused": "Завантажений рушій не пройшов перевірки. Спробуйте ще раз; якщо помилка повториться, надішліть діагностику.",
 	"karabiner.owned_runtime_reason.failed": "Крок з правами адміністратора завершився помилкою. Спробуйте ще раз; якщо помилка повториться, надішліть діагностику.",

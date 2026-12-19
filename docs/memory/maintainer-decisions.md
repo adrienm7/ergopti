@@ -4342,3 +4342,14 @@ application's folder too (`~/Library/Application Support/Ergoptia/karabiner`). A
 shell retires every former runtime (the 1.1.x `com.ergoptiplus` jobs and `ErgoptiPlus` folder, the dev
 `fr.ergopti.runtime.*` jobs and `Ergopti` folder) so the user meets one administrator prompt and one grant session with
 the application rename; never spell the runtime's folder or version suffix by hand.
+
+## The remapping engine is installed only on the user's click (2026-12-19)
+
+The maintainer decided that no launch offers the macOS owned remapping engine (Karabiner runtime) by itself: an
+employee without administrator rights met its administrator prompt at the first start, and a person who does not want
+it was asked again at every start. The Tap-Holds menu stays greyed with its « Installer » row
+(`tap_hold_owned_install_rows`) until the runtime works, and that row is the only door to the install; it also
+explains an earlier attempt from the install journal, with « Retry » and the log path. A runtime that was never
+installed (`runtime_not_installed`, `virtual_hid_absent`) raises no launch notice either; a broken installed one still
+raises the one block notice. Action: never schedule the install dialog from `runtime_owner_ports.automatic_observer`
+or any other start path. Windows and Linux install no privileged remap service, so they have no counterpart.

@@ -2431,7 +2431,6 @@
 	"karabiner.owned_install.previous.interrupted": "it was interrupted before the end, for example because Ergoptia closed during it.",
 	"karabiner.owned_install.previous.failed": "it failed.",
 	"karabiner.owned_install.previous.installed": "it reported success, but the remapping engine is still not usable.",
-	"karabiner.owned_install.attempts_exhausted": "The remapping engine could not be installed after {1} attempts. Ergoptia no longer offers it at startup: install it from the Tap-Holds menu once the cause given in the log is fixed.",
 	"karabiner.owned_runtime_reason.launcher": "Ergoptia’s signed launcher could not be found: reinstall Ergoptia, then try again.",
 	"karabiner.owned_runtime_reason.refused": "The downloaded engine failed its checks. Try again; if it fails again, send the diagnostics.",
 	"karabiner.owned_runtime_reason.failed": "The administrator step stopped with an error. Try again; if it fails again, send the diagnostics.",

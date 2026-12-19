@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "它在结束前被中断，例如安装期间 Ergoptia 被关闭。",
 	"karabiner.owned_install.previous.failed": "它失败了。",
 	"karabiner.owned_install.previous.installed": "它报告成功，但重映射引擎仍无法使用。",
-	"karabiner.owned_install.attempts_exhausted": "尝试 {1} 次后仍无法安装重映射引擎。Ergoptia 不再在启动时提示安装：请在修复日志中所述的原因后，从 Tap-Holds 菜单安装。",
 	"karabiner.owned_runtime_reason.launcher": "找不到 Ergoptia 的已签名启动器：请重新安装 Ergoptia，然后重试。",
 	"karabiner.owned_runtime_reason.refused": "下载的引擎未通过检查。请重试；如果再次失败，请发送诊断信息。",
 	"karabiner.owned_runtime_reason.failed": "管理员步骤因错误而停止。请重试；如果再次失败，请发送诊断信息。",

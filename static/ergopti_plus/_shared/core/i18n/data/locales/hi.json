@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "यह अंत से पहले बाधित हो गया, उदाहरण के लिए क्योंकि इस दौरान Ergoptia बंद हो गया।",
 	"karabiner.owned_install.previous.failed": "यह विफल रहा।",
 	"karabiner.owned_install.previous.installed": "इसने सफलता बताई, लेकिन रीमैपिंग इंजन अब भी उपयोग योग्य नहीं है।",
-	"karabiner.owned_install.attempts_exhausted": "{1} प्रयासों के बाद भी रीमैपिंग इंजन इंस्टॉल नहीं हो सका। Ergoptia अब इसे शुरुआत में नहीं सुझाता: लॉग में बताया गया कारण ठीक होने पर इसे Tap-Holds मेनू से इंस्टॉल करें।",
 	"karabiner.owned_runtime_reason.launcher": "Ergoptia का हस्ताक्षरित लॉन्चर नहीं मिला: Ergoptia को फिर से इंस्टॉल करें, फिर दोबारा कोशिश करें।",
 	"karabiner.owned_runtime_reason.refused": "डाउनलोड किया गया इंजन अपनी जाँचों में विफल रहा। दोबारा कोशिश करें; फिर विफल हो तो डायग्नोस्टिक्स भेजें।",
 	"karabiner.owned_runtime_reason.failed": "व्यवस्थापक चरण एक त्रुटि के साथ रुक गया। दोबारा कोशिश करें; फिर विफल हो तो डायग्नोस्टिक्स भेजें।",

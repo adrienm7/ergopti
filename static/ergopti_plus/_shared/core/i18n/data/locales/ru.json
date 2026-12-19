@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "она была прервана до конца, например потому что Ergoptia закрылась во время установки.",
 	"karabiner.owned_install.previous.failed": "она завершилась ошибкой.",
 	"karabiner.owned_install.previous.installed": "она сообщила об успехе, но движок переназначения по-прежнему недоступен.",
-	"karabiner.owned_install.attempts_exhausted": "Не удалось установить движок переназначения после {1} попыток. Ergoptia больше не предлагает его при запуске: установите его из меню Tap-Holds, когда причина, указанная в журнале, будет устранена.",
 	"karabiner.owned_runtime_reason.launcher": "Подписанный загрузчик Ergoptia не найден: переустановите Ergoptia и повторите попытку.",
 	"karabiner.owned_runtime_reason.refused": "Загруженный движок не прошёл проверки. Повторите попытку; если ошибка повторится, отправьте диагностику.",
 	"karabiner.owned_runtime_reason.failed": "Шаг с правами администратора завершился ошибкой. Повторите попытку; если ошибка повторится, отправьте диагностику.",

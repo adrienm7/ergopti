@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "توقفت قبل نهايتها، مثلًا لأن Ergoptia أُغلق أثناءها.",
 	"karabiner.owned_install.previous.failed": "فشلت.",
 	"karabiner.owned_install.previous.installed": "أبلغت بالنجاح، لكن محرك إعادة التعيين ما زال غير قابل للاستخدام.",
-	"karabiner.owned_install.attempts_exhausted": "تعذّر تثبيت محرك إعادة التعيين بعد {1} محاولات. لم يعد Ergoptia يعرضه عند بدء التشغيل: ثبّته من قائمة Tap-Holds بعد إصلاح السبب المذكور في السجل.",
 	"karabiner.owned_runtime_reason.launcher": "تعذر العثور على المشغّل الموقّع لـ Ergoptia: أعد تثبيت Ergoptia ثم حاول مرة أخرى.",
 	"karabiner.owned_runtime_reason.refused": "لم يجتز المحرك الذي تم تنزيله فحوصه. حاول مرة أخرى؛ وإن فشل مجددًا فأرسل التشخيص.",
 	"karabiner.owned_runtime_reason.failed": "توقفت خطوة المسؤول بسبب خطأ. حاول مرة أخرى؛ وإن فشل مجددًا فأرسل التشخيص.",

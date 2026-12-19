@@ -312,18 +312,25 @@ local function approval()
 	return approval_watch
 end
 
---- Builds the owner's state observer with the automatic steps of the first
---- install (WP8): a missing runtime offers the install once by itself (one
---- confirmation, then the macOS administrator prompt), and a driver waiting
---- for approval opens its System Settings pane and reloads once it is allowed.
---- Every other block keeps the one notice of M.block_notice.
+--- Builds the owner's state observer with the automatic steps of an install
+--- the user started: a driver waiting for approval opens its System Settings
+--- pane and reloads once it is allowed, and a working runtime closes the
+--- attempt journal. The install itself is never offered by a launch: the
+--- Tap-Holds menu stays greyed with its « Installer » row until the runtime
+--- works (maintainer, 2026-12-19: an employee without administrator rights met
+--- the administrator prompt at the first start). Every block keeps the one
+--- notice of M.block_notice but a runtime that was never installed: someone who
+--- does not want it is not told at every launch; the greyed menu says it.
 --- @param notify function fn(text) showing a notice.
 --- @return function observer fn(state, reason).
 function M.automatic_observer(notify)
 	local notice = M.block_notice(notify)
-	local offered = false
+	local never_installed = {
+		[require("keyboard.adapters.runtime.owner").REASON.NOT_INSTALLED] = true,
+		[require("keyboard.adapters.runtime.vhid").REASON_ABSENT] = true,
+	}
 	-- A field run drives the install itself (diagnostics/engine/field_check/owned_activation.lua
-	-- install): a modal offer would hold the run, and the watch's reload would cut it.
+	-- install), and the approval watch's reload would cut it.
 	local field_run = os.getenv(require("core.text.engine.identifiers").field_report.environment) ~= nil
 		or require("core.lifecycle.engine.dev_source").is_active()
 	return function(state, reason)
@@ -335,31 +342,10 @@ function M.automatic_observer(notify)
 			end
 			return
 		end
-		-- A refused identity settles as failed, after the capture was requested.
-		if (state == "unavailable" or state == "failed") and not offered
-			and require("keyboard.engine").OWNED_INSTALL_REASONS[reason] == true then
-			offered = true
-			local journal = M.install_journal()
-			local attempt = journal.read()
-			local Dialog = require("ai.ui.owned_runtime_install")
-			if Dialog.attempt_text(attempt) and attempt.count >= Dialog.MAX_ATTEMPTS then
-				-- Field report 2026-12-18: the offer came back at every launch. Past the limit the
-				-- launch only says so; the Tap-Holds row still offers the install.
-				Logger.warn(LOG, "Owned runtime install not offered at startup after %d attempts (last: %s).",
-					attempt.count, attempt.outcome)
-				notify(require("core.i18n.engine.i18n").format("karabiner.owned_install.attempts_exhausted",
-					attempt.count))
-				return
-			end
-			local committed = require("core.timing.engine.deferred_work").after(0, function()
-				local engine = require("keyboard.engine")
-				if Dialog.attempt_text(attempt) then return Dialog.open_after_attempt(engine, attempt, nil, journal) end
-				Dialog.open(engine, nil, journal)
-			end, "owned_runtime_install.offer")
-			if committed == true then return end
-		elseif state == "unavailable" and reason == require("keyboard.adapters.runtime.vhid").REASON_NOT_ACTIVE then
+		if state == "unavailable" and reason == require("keyboard.adapters.runtime.vhid").REASON_NOT_ACTIVE then
 			approval().start()
 		end
+		if never_installed[reason] then return end
 		notice(state, reason)
 	end
 end

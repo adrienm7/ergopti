@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "הוא נקטע לפני סופו, למשל משום ש־Ergoptia נסגר במהלכו.",
 	"karabiner.owned_install.previous.failed": "הוא נכשל.",
 	"karabiner.owned_install.previous.installed": "הוא דיווח על הצלחה, אך מנוע המיפוי עדיין אינו שמיש.",
-	"karabiner.owned_install.attempts_exhausted": "לא ניתן היה להתקין את מנוע המיפוי אחרי {1} ניסיונות. Ergoptia כבר לא מציע אותו בהפעלה: התקן אותו מתפריט Tap-Holds לאחר תיקון הסיבה המופיעה ביומן.",
 	"karabiner.owned_runtime_reason.launcher": "משגר Ergoptia החתום לא נמצא: התקינו מחדש את Ergoptia ונסו שוב.",
 	"karabiner.owned_runtime_reason.refused": "המנוע שהורד לא עבר את הבדיקות שלו. נסו שוב; אם זה נכשל שוב, שלחו את האבחון.",
 	"karabiner.owned_runtime_reason.failed": "שלב המנהל נעצר עם שגיאה. נסו שוב; אם זה נכשל שוב, שלחו את האבחון.",

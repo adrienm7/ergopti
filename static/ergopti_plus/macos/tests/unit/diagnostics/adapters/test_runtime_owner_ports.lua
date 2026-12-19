@@ -107,99 +107,52 @@ helpers.describe("owned runtime ports", function()
 		helpers.assert_eq(#shown, 2)
 	end)
 
-	helpers.it("offers the first install once by itself and leaves other blocks to the notice", function()
-		-- WP8: a missing runtime waited for the user to find a submenu row.
+	-- Maintainer, 2026-12-19: the install offer at every start bothered whoever does not want the engine, and met an
+	-- employee without administrator rights with the administrator prompt. Only the Tap-Holds row offers it.
+	helpers.it("never offers the install by itself and stays quiet about a runtime never installed", function()
 		load_ports(function() return 0, "" end)
 		local Ports = package.loaded["diagnostics.adapters.runtime_owner_ports"]
 		local saved = {}
-		for _, name in ipairs({ "keyboard.engine", "core.timing.engine.deferred_work", "ai.ui.owned_runtime_install" }) do
+		for _, name in ipairs({ "core.timing.engine.deferred_work", "ai.ui.owned_runtime_install" }) do
 			saved[name] = package.loaded[name]
 		end
-		local offers, deferred, shown = 0, {}, {}
-		package.loaded["keyboard.engine"] = { OWNED_INSTALL_REASONS = { runtime_not_installed = true } }
-		package.loaded["core.timing.engine.deferred_work"] = { after = function(_, fn) deferred[#deferred + 1] = fn; return true end }
-		package.loaded["ai.ui.owned_runtime_install"] = { open = function() offers = offers + 1; return true end,
-			attempt_text = function() return nil end, MAX_ATTEMPTS = 3 }
-		Ports.install_journal = function() return { read = function() return nil end, clear = function() return true end } end
+		local scheduled, opened, shown = 0, 0, {}
+		package.loaded["core.timing.engine.deferred_work"] = { after = function() scheduled = scheduled + 1; return true end }
+		package.loaded["ai.ui.owned_runtime_install"] = {
+			OUTCOME = {},
+			open = function() opened = opened + 1; return true end,
+			open_after_attempt = function() opened = opened + 1; return true end,
+			attempt_text = function() return "text" end,
+		}
+		Ports.install_journal = function()
+			return { read = function() return { count = 1, outcome = "failed" } end, clear = function() return true end }
+		end
 		local ok, failure = pcall(function()
 			local observe = Ports.automatic_observer(function(text) shown[#shown + 1] = text end)
 			observe("unavailable", "runtime_not_installed")
-			helpers.assert_eq(#deferred, 1, "the offer waits for the scheduler, never inside the observer")
-			helpers.assert_eq(offers, 0)
-			deferred[1]()
-			helpers.assert_eq(offers, 1)
-			helpers.assert_eq(#shown, 0, "the offer is the notice")
-			observe("unavailable", "runtime_not_installed")
-			helpers.assert_eq(#deferred, 1, "one offer per launch")
-			helpers.assert_eq(shown, { "notify.karabiner.owned_blocked" })
-		end)
-		for name, value in pairs(saved) do package.loaded[name] = value end
-		assert(ok, failure)
-	end)
-
-	-- Field report 2026-12-14: an installed runtime the identity proof refused settles
-	-- as failed, and only the « unavailable » state offered the install.
-	helpers.it("offers the reinstall once for a failed identity proof", function()
-		load_ports(function() return 0, "" end)
-		local Ports = package.loaded["diagnostics.adapters.runtime_owner_ports"]
-		local saved = {}
-		for _, name in ipairs({ "keyboard.engine", "core.timing.engine.deferred_work", "ai.ui.owned_runtime_install" }) do
-			saved[name] = package.loaded[name]
-		end
-		local offers, deferred = 0, {}
-		package.loaded["keyboard.engine"] = { OWNED_INSTALL_REASONS = { capture_identity_refused = true } }
-		package.loaded["core.timing.engine.deferred_work"] = { after = function(_, fn) deferred[#deferred + 1] = fn; return true end }
-		package.loaded["ai.ui.owned_runtime_install"] = { open = function() offers = offers + 1; return true end,
-			attempt_text = function() return nil end, MAX_ATTEMPTS = 3 }
-		Ports.install_journal = function() return { read = function() return nil end, clear = function() return true end } end
-		local ok, failure = pcall(function()
-			local observe = Ports.automatic_observer(function() end)
+			observe("unavailable", "virtual_hid_absent")
+			helpers.assert_eq(scheduled, 0, "no launch schedules the install dialog")
+			helpers.assert_eq(opened, 0)
+			helpers.assert_eq(#shown, 0, "a runtime never installed raises no notice at each launch")
 			observe("failed", "capture_identity_refused")
-			helpers.assert_eq(#deferred, 1)
-			deferred[1]()
-			helpers.assert_eq(offers, 1)
-			observe("failed", "capture_lost")
-			helpers.assert_eq(#deferred, 1, "a lost capture is not an install reason")
+			helpers.assert_eq(opened, 0, "a refused identity is not offered by itself either")
+			helpers.assert_eq(shown, { "notify.karabiner.owned_blocked" }, "an installed runtime that broke is told once")
 		end)
 		for name, value in pairs(saved) do package.loaded[name] = value end
 		assert(ok, failure)
 	end)
 
-	-- Field report 2026-12-18: « it installs, then the app restarts, then it asks me to install again ».
-	helpers.it("explains an earlier attempt instead of looping, and stops offering after the limit", function()
+	helpers.it("closes the attempt journal once the runtime works", function()
 		load_ports(function() return 0, "" end)
 		local Ports = package.loaded["diagnostics.adapters.runtime_owner_ports"]
-		local saved = {}
-		for _, name in ipairs({ "keyboard.engine", "core.timing.engine.deferred_work", "ai.ui.owned_runtime_install" }) do
-			saved[name] = package.loaded[name]
-		end
-		local calls, deferred, shown, cleared = {}, {}, {}, 0
-		local attempt = { count = 1, outcome = "running" }
-		package.loaded["keyboard.engine"] = { OWNED_INSTALL_REASONS = { runtime_not_installed = true } }
-		package.loaded["core.timing.engine.deferred_work"] = { after = function(_, fn) deferred[#deferred + 1] = fn; return true end }
-		package.loaded["ai.ui.owned_runtime_install"] = {
-			MAX_ATTEMPTS = 3,
-			attempt_text = function(record) return record and record.outcome ~= "cancelled" and "text" or nil end,
-			open = function() calls[#calls + 1] = "open"; return true end,
-			open_after_attempt = function(_, record) calls[#calls + 1] = "after:" .. record.count; return true end,
-		}
+		local cleared = 0
 		Ports.install_journal = function()
-			return { read = function() return attempt end, clear = function() cleared = cleared + 1; return true end }
+			return { read = function() return nil end, clear = function() cleared = cleared + 1; return true end }
 		end
-		local ok, failure = pcall(function()
-			Ports.automatic_observer(function(text) shown[#shown + 1] = text end)("unavailable", "runtime_not_installed")
-			deferred[1]()
-			helpers.assert_eq(calls, { "after:1" }, "an interrupted attempt is explained, never offered plainly again")
-			attempt = { count = 3, outcome = "failed" }
-			Ports.automatic_observer(function(text) shown[#shown + 1] = text end)("unavailable", "runtime_not_installed")
-			helpers.assert_eq(#deferred, 1, "past the limit no dialog is scheduled")
-			helpers.assert_eq(shown, { "karabiner.owned_install.attempts_exhausted" })
-			local observe = Ports.automatic_observer(function() end)
-			observe("admitted", nil)
-			helpers.assert_eq(cleared, 1, "an admitted runtime closes the journal")
-		end)
-		for name, value in pairs(saved) do package.loaded[name] = value end
-		assert(ok, failure)
+		local observe = Ports.automatic_observer(function() end)
+		observe("admitted", nil)
+		observe("ready", nil)
+		helpers.assert_eq(cleared, 2)
 	end)
 
 	-- The owner judges the system extension listing, which reports the driver

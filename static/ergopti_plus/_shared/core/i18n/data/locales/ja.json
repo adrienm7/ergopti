@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "途中で中断されました（例：インストール中に Ergoptia が終了した）。",
 	"karabiner.owned_install.previous.failed": "失敗しました。",
 	"karabiner.owned_install.previous.installed": "成功と報告されましたが、リマップエンジンはまだ使用できません。",
-	"karabiner.owned_install.attempts_exhausted": "{1} 回試みてもリマップエンジンをインストールできませんでした。Ergoptia は起動時にインストールを提案しなくなります。ログに記載された原因を解決したら、Tap-Holds メニューからインストールしてください。",
 	"karabiner.owned_runtime_reason.launcher": "Ergoptia の署名付きランチャーが見つかりません。Ergoptia を再インストールしてから、もう一度お試しください。",
 	"karabiner.owned_runtime_reason.refused": "ダウンロードしたエンジンが検査に合格しませんでした。もう一度お試しください。再び失敗する場合は診断情報を送信してください。",
 	"karabiner.owned_runtime_reason.failed": "管理者ステップがエラーで停止しました。もう一度お試しください。再び失敗する場合は診断情報を送信してください。",

@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "è stato interrotto prima della fine, ad esempio perché Ergoptia si è chiuso durante l’installazione.",
 	"karabiner.owned_install.previous.failed": "non è riuscito.",
 	"karabiner.owned_install.previous.installed": "ha segnalato un successo, ma il motore di rimappatura non è ancora utilizzabile.",
-	"karabiner.owned_install.attempts_exhausted": "Non è stato possibile installare il motore di rimappatura dopo {1} tentativi. Ergoptia non lo propone più all’avvio: installalo dal menu Tap-Holds dopo aver risolto la causa indicata nel registro.",
 	"karabiner.owned_runtime_reason.launcher": "Il launcher firmato di Ergoptia non è stato trovato: reinstalla Ergoptia, poi riprova.",
 	"karabiner.owned_runtime_reason.refused": "Il motore scaricato non ha superato i controlli. Riprova; se fallisce di nuovo, invia la diagnostica.",
 	"karabiner.owned_runtime_reason.failed": "Il passaggio da amministratore si è interrotto con un errore. Riprova; se fallisce di nuovo, invia la diagnostica.",

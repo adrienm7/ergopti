@@ -2436,7 +2436,6 @@
 	"karabiner.owned_install.previous.interrupted": "została przerwana przed końcem, na przykład dlatego, że Ergoptia zamknęła się w jej trakcie.",
 	"karabiner.owned_install.previous.failed": "zakończyła się niepowodzeniem.",
 	"karabiner.owned_install.previous.installed": "zgłosiła powodzenie, ale silnik przemapowania nadal nie działa.",
-	"karabiner.owned_install.attempts_exhausted": "Nie udało się zainstalować silnika przemapowania po {1} próbach. Ergoptia nie proponuje go już przy uruchomieniu: zainstaluj go z menu Tap-Holds po usunięciu przyczyny podanej w dzienniku.",
 	"karabiner.owned_runtime_reason.launcher": "Nie znaleziono podpisanego programu startowego Ergoptia: zainstaluj Ergoptia ponownie i spróbuj jeszcze raz.",
 	"karabiner.owned_runtime_reason.refused": "Pobrany silnik nie przeszedł kontroli. Spróbuj ponownie; jeśli znów się nie uda, wyślij diagnostykę.",
 	"karabiner.owned_runtime_reason.failed": "Krok administratora zakończył się błędem. Spróbuj ponownie; jeśli znów się nie uda, wyślij diagnostykę.",
