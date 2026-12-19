@@ -1149,8 +1149,61 @@
 			"repro": "npm run test:i18n-no-raw-reasons"
 		},
 		{
+			"id": "module-manifests",
+			"always": true,
+			"ordinal": 805,
+			"name": "every module.json follows the module schema and location rules, so the derived module registry is sound",
+			"cmd": "node",
+			"args": ["tools/test/test-module-manifests.cjs"],
+			"repro": "npm run test:module-manifests"
+		},
+		{
+			"id": "module-structure",
+			"always": true,
+			"ordinal": 806,
+			"name": "every module follows the universal template and no unknown folder appears at the repository root or in packages/",
+			"cmd": "node",
+			"args": ["tools/test/test-module-structure.cjs"],
+			"repro": "npm run test:module-structure"
+		},
+		{
+			"id": "where-map",
+			"always": true,
+			"ordinal": 807,
+			"name": "docs/WHERE.md is current and every path it names exists",
+			"cmd": "node",
+			"args": ["tools/test/test-where-map.cjs"],
+			"repro": "npm run test:where-map"
+		},
+		{
+			"id": "module-readmes",
+			"always": true,
+			"ordinal": 808,
+			"name": "every module README holds the sections of the module README template, in order",
+			"cmd": "node",
+			"args": ["tools/test/test-module-readmes.cjs"],
+			"repro": "npm run test:module-readmes"
+		},
+		{
+			"id": "commit-scopes",
+			"always": true,
+			"ordinal": 809,
+			"name": "the closed commit scope list is derived from the module manifests and the transition areas, and commitlint, VS Code and Zed offer exactly that list",
+			"cmd": "node",
+			"args": ["tools/test/test-commit-scopes.cjs"],
+			"repro": "npm run test:commit-scopes"
+		},
+		{
+			"id": "new-module",
+			"ordinal": 810,
+			"name": "npm run new:module scaffolds a package, a catalog and an app that pass every module gate",
+			"cmd": "node",
+			"args": ["tools/test/test-new-module.cjs"],
+			"repro": "npm run test:new-module"
+		},
+		{
 			"id": "i18n-product-placeholders",
-			"ordinal": 800,
+			"ordinal": 813,
 			"name": "translations name the products through placeholders and every catalogue reader fills them",
 			"cmd": "node",
 			"args": ["tools/test/test-i18n-product-placeholders.cjs"],
@@ -1158,7 +1211,7 @@
 		},
 		{
 			"id": "locale-fr-impersonal",
-			"ordinal": 812,
+			"ordinal": 814,
 			"name": "no French value addresses the person (impersonal infinitives, no vous or tu)",
 			"cmd": "node",
 			"args": ["tools/test/test-locale-fr-impersonal.cjs"],
