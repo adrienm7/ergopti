@@ -125,7 +125,7 @@ function M.run(on_done)
 	Logger.start(LOG, "Removing the input-source probe leftovers: %s.", table.concat(removed, ", "))
 	local accepted = _deps.disable_prefix(M.PREFIX, M.PREFIX .. "*", function(ok, _, reason)
 		if ok then
-			Logger.done(LOG, "Removed %d probe layout(s) and their input-source entries.", #removed)
+			Logger.success(LOG, "Removed %d probe layout(s) and their input-source entries.", #removed)
 		else
 			Logger.error(LOG, "The probe layouts' input-source entries could not be removed: %s.", tostring(reason))
 		end
