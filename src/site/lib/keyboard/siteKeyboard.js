@@ -39,6 +39,7 @@ import {
 } from '@ergopti/keyviz';
 import characterFrequencies from '#lib/keyboard/data/characterFrequencies.json';
 import repoPaths from '#manifest/paths.json';
+import productsManifest from '#manifest/products.json';
 
 // ============================
 // ======= 1/ Constants =======
@@ -216,9 +217,35 @@ let namesPromise = null;
 export function loadKeyboardLocale() {
 	localePromise ??= fetch(asset(LOCALE_URL)).then(async (response) => {
 		if (!response.ok) throw new Error(`The keyboard locale: HTTP ${response.status}`);
-		return response.json();
+		return fillProductNames(await response.json());
 	});
 	return localePromise;
+}
+
+/**
+ * A catalogue with its `{@name}` product placeholders filled from
+ * manifest/products.json, so a rename there reaches the keyboard texts.
+ */
+function fillProductNames(catalogue) {
+	const names = {};
+	for (const [placeholder, ref] of Object.entries(productsManifest.text_placeholders)) {
+		if (placeholder === '_comment') continue;
+		const [product, field] = ref.split('.');
+		const value = productsManifest.products[product]?.current?.[field];
+		if (typeof value !== 'string') throw new Error(`products.json: ${ref} is not a name`);
+		names[placeholder] = value;
+	}
+	const out = {};
+	for (const [key, value] of Object.entries(catalogue))
+		out[key] =
+			typeof value === 'string'
+				? value.replace(/\{@([a-z][a-z0-9_]*)\}/g, (whole, name) => {
+						if (!Object.hasOwn(names, name))
+							throw new Error(`Unknown product placeholder ${whole}`);
+						return names[name];
+					})
+				: value;
+	return out;
 }
 
 /** One catalogue entry, refusing a missing key. */
@@ -458,7 +485,7 @@ export function readNavLayer(toml, platform) {
 export function loadNavOverlay() {
 	navPromise ??= Promise.all([
 		fetch(asset(NAV_LAYER_URL)).then((response) => response.text()),
-		fetch(asset(LOCALE_URL)).then((response) => response.json())
+		loadKeyboardLocale()
 	]).then(([toml, locale]) => {
 		const keys = {};
 		for (const [code, value] of Object.entries(readNavLayer(toml, NAV_PLATFORM)))
