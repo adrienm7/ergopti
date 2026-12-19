@@ -52,6 +52,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local Queries = require("metrics.engine.queries")
 local LocalTime = require("metrics.engine.local_time")
+local HostZone = require("core.timing.host_zone")
 local TokenEncoding = require("metrics.engine.privacy.token_encoding")
 local PrivateSqlite = nil
 
@@ -341,7 +342,7 @@ end
 --- @return string sql
 local function _render_event(name, dialect, params)
 	assert(params.utc_offset_min == nil, "a Linux row's offset is the one of its UTC instant")
-	params.utc_offset_min = LocalTime.offset_of_utc(params.ts)
+	params.utc_offset_min = LocalTime.offset_of_utc(params.ts, HostZone)
 	return Queries.render(name, dialect, params)
 end
 
@@ -1301,7 +1302,7 @@ _raw_sql.clipboard = function(device_id, events, first_id)
 		statements[#statements + 1] = ClipboardEvents.insert_sql({
 			device_id = device_id, id = first_id + i - 1,
 			ts = ts, date = _text(ev.date), kind = ev.kind, app = _text(ev.app),
-			meta_json = Json.encode(ev.meta), utc_offset_min = LocalTime.offset_of_utc(ts),
+			meta_json = Json.encode(ev.meta), utc_offset_min = LocalTime.offset_of_utc(ts, HostZone),
 		})
 	end
 	return table.concat(statements, "\n")

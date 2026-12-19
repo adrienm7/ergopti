@@ -3919,7 +3919,7 @@ function _maintenance.export(request)
 		Logger.error(LOG, "Metrics export destination %s does not exist.", folder)
 		return _maintenance.finish(request, false)
 	end
-	local path = folder .. "/" .. Maintenance.export_file_name(os.time())
+	local path = folder .. "/" .. Maintenance.export_file_name(os.time(), require("core.timing.host_zone"))
 	local sql = require("metrics.engine.queries").render("export.vacuum_into", "cli_json", { path = path })
 	local copied = SqliteWriter.exec_sql(sql) == true
 	_maintenance.finish(request, copied, copied and path or nil)
@@ -3955,7 +3955,8 @@ function _maintenance.advance()
 			return _maintenance.finish(request, true)
 		end
 		local Maintenance = require("metrics.engine.maintenance")
-		request.tombstone = Maintenance.tombstone(Calendar.capture().wall_ms / 1000)
+		request.tombstone = Maintenance.tombstone(Calendar.capture().wall_ms / 1000,
+			require("core.timing.host_zone"))
 		-- Linux rows stamp ts in UTC; the writer stores the offset of that
 		-- instant, from which the purge reads the tombstone's local time (KMD-1).
 		request.tombstone.ts = request.tombstone.metadata.utc
