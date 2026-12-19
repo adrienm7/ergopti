@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Instalacja systemowa jest niedostępna, ponieważ nie można bezpiecznie zweryfikować programu uruchamiającego po autoryzacji. Użyj instalacji użytkownika i najpierw usuń stare kopie systemowe.",
 	"menu.layout.install_system_reason": "niedostępne: niebezpieczna weryfikacja programu uruchamiającego",
 	"menu.layout.active_layouts": "Źródła wprowadzania",
-	"menu.layout.header_tuning": "Dostrajanie układu, systemowego lub emulowanego",
+	"menu.layout.header_tuning": "Ustawienia wszystkich układów, systemowych lub emulowanych",
 	"menu.layout.manage": "Zainstaluj lub usuń układy…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "nie można emulować, zobacz dziennik",

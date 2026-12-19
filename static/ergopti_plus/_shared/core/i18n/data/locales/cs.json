@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Systémová instalace není dostupná, protože spouštěč nelze po autorizaci bezpečně ověřit. Použijte uživatelskou instalaci; nejprve odstraňte staré systémové kopie.",
 	"menu.layout.install_system_reason": "nedostupné: nebezpečné ověření spouštěče",
 	"menu.layout.active_layouts": "Vstupní zdroje",
-	"menu.layout.header_tuning": "Ladění rozložení, systémového či emulovaného",
+	"menu.layout.header_tuning": "Nastavení všech rozložení, systémových či emulovaných",
 	"menu.layout.manage": "Instalovat nebo odebrat rozložení…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "nelze emulovat, viz protokol",

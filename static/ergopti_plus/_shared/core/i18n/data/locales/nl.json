@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Systeeminstallatie is niet beschikbaar omdat de launcher na toestemming niet veilig kan worden gecontroleerd. Gebruik de gebruikersinstallatie en verwijder eerst eventuele oude systeemkopieën.",
 	"menu.layout.install_system_reason": "niet beschikbaar: launchercontrole is onveilig",
 	"menu.layout.active_layouts": "Invoerbronnen",
-	"menu.layout.header_tuning": "Indeling afstemmen, systeem of geëmuleerd",
+	"menu.layout.header_tuning": "Instellingen van alle indelingen, systeem of geëmuleerd",
 	"menu.layout.manage": "Indelingen installeren of verwijderen…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "kan niet worden geëmuleerd, zie het logboek",

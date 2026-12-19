@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "系统安装不可用，因为授权后无法安全验证启动器。请使用用户安装；如有旧的系统副本，请先将其移除。",
 	"menu.layout.install_system_reason": "不可用：无法安全验证启动器",
 	"menu.layout.active_layouts": "输入法",
-	"menu.layout.header_tuning": "布局调整（系统或模拟）",
+	"menu.layout.header_tuning": "所有布局的设置（系统或模拟）",
 	"menu.layout.manage": "安装或移除布局…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "无法模拟，请查看日志",

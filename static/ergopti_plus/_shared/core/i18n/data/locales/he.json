@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "התקנה מערכתית אינה זמינה מפני שלא ניתן לאמת את תוכנית ההפעלה בבטחה לאחר ההרשאה. יש להשתמש בהתקנת משתמש ולהסיר תחילה עותק מערכתי ישן, אם קיים.",
 	"menu.layout.install_system_reason": "לא זמין: אימות תוכנית ההפעלה אינו בטוח",
 	"menu.layout.active_layouts": "מקורות קלט",
-	"menu.layout.header_tuning": "כוונון הפריסה, של המערכת או המדומה",
+	"menu.layout.header_tuning": "הגדרות כל הפריסות, של המערכת או המדומות",
 	"menu.layout.manage": "התקנה או הסרה של פריסות…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "לא ניתן לדמות, ראה את היומן",

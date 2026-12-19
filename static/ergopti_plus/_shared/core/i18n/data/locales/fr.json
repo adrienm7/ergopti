@@ -3224,7 +3224,7 @@
 	"menu.layout.install_system_unavailable": "L’installation système est indisponible : le lanceur ne peut pas être vérifié de façon sûre après autorisation. Utiliser l’installation utilisateur ; retirer d’abord toute ancienne copie système.",
 	"menu.layout.install_system_reason": "indisponible : vérification du lanceur non sûre",
 	"menu.layout.active_layouts": "Sources de saisie",
-	"menu.layout.header_tuning": "Réglages de la disposition, système ou émulée",
+	"menu.layout.header_tuning": "Réglages de toutes les dispositions, système ou émulées",
 	"menu.layout.manage": "Installer ou retirer des dispositions…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "ne peut pas être émulée, voir le journal",

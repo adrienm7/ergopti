@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Systeminstallation är inte tillgänglig eftersom startprogrammet inte kan verifieras säkert efter godkännande. Använd användarinstallation och ta först bort eventuella gamla systemkopior.",
 	"menu.layout.install_system_reason": "otillgänglig: osäker verifiering av startprogram",
 	"menu.layout.active_layouts": "Inmatningskällor",
-	"menu.layout.header_tuning": "Finjustering av layouten, systemets eller den emulerade",
+	"menu.layout.header_tuning": "Inställningar för alla layouter, systemets eller emulerade",
 	"menu.layout.manage": "Installera eller ta bort layouter…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "kan inte emuleras, se loggen",

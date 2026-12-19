@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Systeminstallation er utilgængelig, fordi launcheren ikke kan kontrolleres sikkert efter godkendelse. Brug brugerinstallation, og fjern først eventuelle gamle systemkopier.",
 	"menu.layout.install_system_reason": "utilgængelig: usikker kontrol af launcher",
 	"menu.layout.active_layouts": "Inputkilder",
-	"menu.layout.header_tuning": "Tilpasning af layoutet, systemets eller det emulerede",
+	"menu.layout.header_tuning": "Indstillinger for alle layouts, systemets eller emulerede",
 	"menu.layout.manage": "Installer eller fjern layouts…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "kan ikke emuleres, se loggen",

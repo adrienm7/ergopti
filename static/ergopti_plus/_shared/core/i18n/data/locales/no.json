@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Systeminstallasjon er utilgjengelig fordi oppstarteren ikke kan kontrolleres sikkert etter godkjenning. Bruk brukerinstallasjon og fjern først eventuelle gamle systemkopier.",
 	"menu.layout.install_system_reason": "utilgjengelig: usikker kontroll av oppstarter",
 	"menu.layout.active_layouts": "Inndatakilder",
-	"menu.layout.header_tuning": "Justering av oppsettet, systemets eller det emulerte",
+	"menu.layout.header_tuning": "Innstillinger for alle oppsett, systemets eller emulerte",
 	"menu.layout.manage": "Installer eller fjern tastaturoppsett…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "kan ikke emuleres, se loggen",

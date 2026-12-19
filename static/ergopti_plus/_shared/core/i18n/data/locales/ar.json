@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "تثبيت النظام غير متاح لتعذّر التحقق من المشغّل بأمان بعد التفويض. استخدم تثبيت المستخدم وأزل أولاً أي نسخة نظام قديمة.",
 	"menu.layout.install_system_reason": "غير متاح: التحقق من المشغّل غير آمن",
 	"menu.layout.active_layouts": "مصادر الإدخال",
-	"menu.layout.header_tuning": "ضبط التخطيط، للنظام أو المحاكى",
+	"menu.layout.header_tuning": "إعدادات كل التخطيطات، للنظام أو المحاكاة",
 	"menu.layout.manage": "تثبيت التخطيطات أو إزالتها…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "لا يمكن محاكاته، راجع السجل",

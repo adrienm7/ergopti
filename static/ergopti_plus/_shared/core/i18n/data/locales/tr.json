@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Yetkilendirmeden sonra başlatıcı güvenli biçimde doğrulanamadığı için sistem kurulumu kullanılamıyor. Kullanıcı kurulumunu seçin; varsa eski sistem kopyasını önce kaldırın.",
 	"menu.layout.install_system_reason": "kullanılamıyor: başlatıcı doğrulaması güvenli değil",
 	"menu.layout.active_layouts": "Giriş kaynakları",
-	"menu.layout.header_tuning": "Düzen ayarı, sistem veya taklit edilen",
+	"menu.layout.header_tuning": "Tüm düzenlerin ayarları, sistem veya taklit edilen",
 	"menu.layout.manage": "Düzen yükle veya kaldır…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "taklit edilemiyor, günlüğe bakın",

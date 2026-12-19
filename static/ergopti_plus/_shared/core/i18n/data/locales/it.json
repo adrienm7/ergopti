@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "L’installazione di sistema non è disponibile perché il programma di avvio non può essere verificato in sicurezza dopo l’autorizzazione. Usa l’installazione utente; prima rimuovi eventuali copie di sistema precedenti.",
 	"menu.layout.install_system_reason": "non disponibile: verifica del programma di avvio non sicura",
 	"menu.layout.active_layouts": "Sorgenti di input",
-	"menu.layout.header_tuning": "Regolazione del layout, di sistema o emulato",
+	"menu.layout.header_tuning": "Impostazioni di tutti i layout, di sistema o emulati",
 	"menu.layout.manage": "Installa o rimuovi layout…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "non può essere emulato, vedi il registro",

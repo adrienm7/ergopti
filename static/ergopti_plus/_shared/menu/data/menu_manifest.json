@@ -2633,6 +2633,17 @@
 		},
 		{
 			"type": "list",
+			"id": "compose_input_method",
+			"platforms": [
+				"linux"
+			],
+			"reason_key": "platform_reason.compose_input_method_is_linux"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
 			"id": "layout_switching",
 			"status_rows": {
 				"unsupported_desktop": [
@@ -2644,12 +2655,7 @@
 			}
 		},
 		{
-			"type": "list",
-			"id": "compose_input_method",
-			"platforms": [
-				"linux"
-			],
-			"reason_key": "platform_reason.compose_input_method_is_linux"
+			"type": "---"
 		},
 		{
 			"type": "command",
@@ -2734,13 +2740,6 @@
 			"id": "layout_emulation"
 		},
 		{
-			"type": "---"
-		},
-		{
-			"type": "section_header",
-			"i18n": "menu.layout.header_tuning"
-		},
-		{
 			"type": "list",
 			"id": "layout_features_base"
 		},
@@ -2752,6 +2751,13 @@
 			"type": "group",
 			"id": "layout_emulated_rows",
 			"i18n": "menu.layout.emulated_rows"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.layout.header_tuning"
 		},
 		{
 			"type": "list",

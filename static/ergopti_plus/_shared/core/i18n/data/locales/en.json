@@ -3224,7 +3224,7 @@
 	"menu.layout.install_system_unavailable": "System install is unavailable because the launcher cannot be verified safely after authorization. Use user install; remove any old system copy first.",
 	"menu.layout.install_system_reason": "unavailable: launcher verification is unsafe",
 	"menu.layout.active_layouts": "Input sources",
-	"menu.layout.header_tuning": "Layout tuning, system or emulated",
+	"menu.layout.header_tuning": "Settings of every layout, system or emulated",
 	"menu.layout.manage": "Install or remove layouts…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "cannot be emulated, see the log",

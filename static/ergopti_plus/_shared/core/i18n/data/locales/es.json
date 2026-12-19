@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "La instalación del sistema no está disponible porque no se puede verificar el lanzador de forma segura tras la autorización. Usa la instalación de usuario; elimina antes cualquier copia antigua del sistema.",
 	"menu.layout.install_system_reason": "no disponible: verificación insegura del lanzador",
 	"menu.layout.active_layouts": "Fuentes de entrada",
-	"menu.layout.header_tuning": "Ajuste de la distribución, del sistema o emulada",
+	"menu.layout.header_tuning": "Ajustes de todas las distribuciones, del sistema o emuladas",
 	"menu.layout.manage": "Instalar o quitar distribuciones…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "no se puede emular, consulta el registro",

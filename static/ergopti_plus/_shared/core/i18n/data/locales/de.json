@@ -3229,7 +3229,7 @@
 	"menu.layout.install_system_unavailable": "Die Systeminstallation ist nicht verfügbar, da der Launcher nach der Autorisierung nicht sicher geprüft werden kann. Nutze die Benutzerinstallation; entferne vorher alte Systemkopien.",
 	"menu.layout.install_system_reason": "nicht verfügbar: Launcherprüfung nicht sicher",
 	"menu.layout.active_layouts": "Eingabequellen",
-	"menu.layout.header_tuning": "Layout-Feinabstimmung, System oder emuliert",
+	"menu.layout.header_tuning": "Einstellungen aller Layouts, System oder emuliert",
 	"menu.layout.manage": "Layouts installieren oder entfernen…",
 	"menu.studio.title": "🎨 Ergopti Lab…",
 	"menu.layout.emulation_failed": "kann nicht emuliert werden, siehe Protokoll",
