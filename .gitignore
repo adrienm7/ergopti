@@ -35,6 +35,11 @@ vite.config.ts.timestamp-*
 # sandbox is .stryker-tmp/ below)
 **/hotstrings-web/coverage/
 **/hotstrings-web/reports/
+# Promo video: links into static/ and generated audio (recreated by
+# src/common/scripts/prepare.mjs), figures measured at every run, and renders
+/apps/video/public/
+/apps/video/_generated/
+/apps/video/out/
 
 
 

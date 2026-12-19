@@ -16,7 +16,7 @@
  * person fails, and so does a word ending in « -ez » unless it is one of the
  * few French words that are not verbs (« assez », « chez », « nez »).
  *
- * USAGE: node tools/test/test-locale-fr-impersonal.cjs
+ * USAGE: npm run test:locale-fr-impersonal
  * ==============================================================================
  */
 

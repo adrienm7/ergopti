@@ -85,6 +85,18 @@
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
+		"apps/video/src/common/components/DriverWindow.tsx": {
+			"hop": 1
+		},
+		"apps/video/src/common/scenes/ExtremeHotstrings.tsx": {
+			"slash": 1
+		},
+		"apps/video/src/common/scripts/prepare.mjs": {
+			"slash": 3
+		},
+		"apps/video/src/common/styles.ts": {
+			"hop": 3
+		},
 		"packages/analysis/corpus/catalog/common/count_table_sources.json": {
 			"slash": 1
 		},
@@ -8139,21 +8151,6 @@
 			"slash": 2
 		},
 		"tools/test/windows_ollama_file_default_paths_test.ps1": {
-			"hop": 3
-		},
-		"video/.gitignore": {
-			"hop": 1
-		},
-		"video/scripts/prepare.mjs": {
-			"slash": 3
-		},
-		"video/src/components/DriverWindow.tsx": {
-			"hop": 1
-		},
-		"video/src/scenes/ExtremeHotstrings.tsx": {
-			"slash": 1
-		},
-		"video/src/styles.ts": {
 			"hop": 3
 		},
 		"vite.config.js": {
