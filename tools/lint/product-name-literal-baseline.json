@@ -323,6 +323,21 @@
 		"packages/layout/format/schema/layout-source-format.md": {
 			"app": 10
 		},
+		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
+			"app": 5
+		},
+		"packages/layout/generator/src/macos/generate_keylayouts.py": {
+			"app": 1
+		},
+		"packages/layout/generator/src/macos/keylayout_generation/bundle_creation.py": {
+			"app": 4
+		},
+		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_creation.py": {
+			"app": 8
+		},
+		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
+			"app": 2
+		},
 		"packages/layout/layouts/catalog/common/README.md": {
 			"app": 3
 		},
@@ -840,21 +855,6 @@
 		},
 		"static/ergopti/linux/xkb_installation/xkb_files_installer_legacy.py": {
 			"app": 2
-		},
-		"static/ergopti/macos/generate_keylayouts.py": {
-			"app": 1
-		},
-		"static/ergopti/macos/keylayout_generation/bundle_creation.py": {
-			"app": 4
-		},
-		"static/ergopti/macos/keylayout_generation/keylayout_plus_creation.py": {
-			"app": 8
-		},
-		"static/ergopti/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
-			"app": 2
-		},
-		"static/ergopti/utilities/rolls_mappings.py": {
-			"app": 5
 		},
 		"static/ergopti_plus/_shared/ai/data/agent.json": {
 			"app": 1

@@ -54,6 +54,7 @@ Turns a keyboard layout into the files each system installs: the Windows KLC and
 - The module: [`packages/layout/generator`](../packages/layout/generator)
 - Change the Windows KLC generator: [`packages/layout/generator/src/common/windows-keyboard-layout.cjs`](../packages/layout/generator/src/common/windows-keyboard-layout.cjs)
 - Change the Windows keyboard layout DLL writer: [`packages/layout/generator/src/common/kbd-dll`](../packages/layout/generator/src/common/kbd-dll)
+- Change the macOS .keylayout and bundle generator: [`packages/layout/generator/src/macos/keylayout_generation`](../packages/layout/generator/src/macos/keylayout_generation)
 
 ### keyviz
 

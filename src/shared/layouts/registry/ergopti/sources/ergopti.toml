@@ -1,5 +1,5 @@
 # Ergopti v2.2.2, the layout source of the KbdEdit layout (packages/layout/format/schema/layout-source-format.md).
-# Imported from KbdEdit's macOS export static/ergopti/macos/raw_kbdedit_keylayouts/Ergopti_v2.2.2_v0.keylayout,
+# Imported from KbdEdit's macOS export packages/layout/layouts/catalog/platforms/macos/raw_kbdedit_keylayouts/Ergopti_v2.2.2_v0.keylayout,
 # which numbers its keys the ANSI way (code 50 is the key left of 1) and writes the Windows Kana
 # level on Command: here it is the built-in kana level again, Caps Lock leaving it as it is
 # (as Ergopti's macOS layout and Windows' Kana columns do).

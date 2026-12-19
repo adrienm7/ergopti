@@ -695,7 +695,7 @@ for (const [name, result] of [
 const kbeFiles = [
 	path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'bepo', 'kbdedit'),
 	path.join(REPO_ROOT, 'static', 'ergopti', 'windows'),
-	path.join(REPO_ROOT, 'static', 'ergopti', 'windows', '0_old')
+	repoPaths.abs('docs', 'history', 'layouts', 'windows', '0_old')
 ].flatMap((dir) =>
 	fs
 		.readdirSync(dir)
@@ -835,9 +835,9 @@ const MACOS = path.join(REPO_ROOT, 'static', 'ergopti', 'macos');
 const keylayoutFiles = [
 	[bepoFile, 'iso'],
 	...fs
-		.readdirSync(path.join(MACOS, 'raw_kbdedit_keylayouts'))
+		.readdirSync(repoPaths.abs('layouts.macos', 'raw_kbdedit_keylayouts'))
 		.filter((file) => file.endsWith('.keylayout'))
-		.map((file) => [path.join(MACOS, 'raw_kbdedit_keylayouts', file), 'iso']),
+		.map((file) => [repoPaths.abs('layouts.macos', 'raw_kbdedit_keylayouts', file), 'iso']),
 	...['', '_ansi', '_plus', '_plus_ansi'].map((variant) => [
 		path.join(
 			MACOS,

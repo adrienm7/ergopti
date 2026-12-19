@@ -16,6 +16,13 @@
 			"task": "Change the Windows KLC generator",
 			"path": "src/common/windows-keyboard-layout.cjs"
 		},
-		{ "task": "Change the Windows keyboard layout DLL writer", "path": "src/common/kbd-dll" }
+		{
+			"task": "Change the Windows keyboard layout DLL writer",
+			"path": "src/common/kbd-dll"
+		},
+		{
+			"task": "Change the macOS .keylayout and bundle generator",
+			"path": "src/macos/keylayout_generation"
+		}
 	]
 }

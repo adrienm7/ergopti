@@ -118,6 +118,9 @@
 		"packages/layout/generator/src/common/kbd-dll/source.cjs": {
 			"slash": 1
 		},
+		"packages/layout/generator/src/common/windows-keyboard-layout.cjs": {
+			"slash": 5
+		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"slash": 1
 		},
@@ -3816,9 +3819,6 @@
 		"tools/codegen/gen-architecture-diagram.cjs": {
 			"piecewise": 2,
 			"slash": 6
-		},
-		"packages/layout/generator/src/common/windows-keyboard-layout.cjs": {
-			"slash": 5
 		},
 		"tools/codegen/new-driver.js": {
 			"hop": 1,

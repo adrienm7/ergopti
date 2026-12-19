@@ -34,7 +34,7 @@ const corpus = shared('tests', 'corpus', 'layouts', 'source');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const registryXml = (id) => read(path.join(registry, id, `${id}.keylayout`));
 const clone = (value) => JSON.parse(JSON.stringify(value));
-// The ISO -> ANSI rule of static/ergopti/macos/keylayout_generation/keylayout_ansi_creation.py.
+// The ISO -> ANSI rule of packages/layout/generator/src/macos/keylayout_generation/keylayout_ansi_creation.py.
 const ERGOPTI_ANSI_SWAPS = [['Backslash', 'BracketRight']];
 const PAIRS = [
 	['ergopti', 'ergopti_ansi'],

@@ -13,7 +13,7 @@ from pathlib import Path
 # Add paths to import directories
 script_dir = Path(__file__).resolve().parent
 sys.path.insert(0, str(script_dir / "keylayout_generation"))
-sys.path.insert(0, str(script_dir.parent))  # Add drivers directory for utilities
+sys.path.insert(0, str(script_dir.parent / "common"))  # the shared utilities package
 
 from bundle_creation import create_bundle
 from keylayout_ansi_creation import create_keylayout_ansi
@@ -31,19 +31,12 @@ def main(
     overwrite: bool = False,
 ) -> None:
     """Main function to generate keylayout files and bundle from KbdEdit files."""
-    # Determine output directory
-    if output_directory:
-        output_directory = Path(output_directory).resolve()
-    else:
-        # If no path is provided, use the macos directory (current file's parent)
-        output_directory = Path(__file__).resolve().parent / "bundles"
-
-    # Determine input directory
-    if input_directory:
-        kbdedit_files_directory = Path(input_directory).resolve()
-    else:
-        # If no path is provided, use the "raw_kbdedit_keylayouts" folder
-        kbdedit_files_directory = Path(Path(__file__).parent.resolve() / "raw_kbdedit_keylayouts")
+    # The package knows no repository folder: the caller names both
+    # (the repository's build tool, generate_macos_keylayouts.py, passes its own).
+    if not input_directory or not output_directory:
+        raise ValueError("pass the KbdEdit export folder and the bundle output folder")
+    output_directory = Path(output_directory).resolve()
+    kbdedit_files_directory = Path(input_directory).resolve()
 
     # Find files to process
     if file_name:
@@ -290,7 +283,3 @@ def show_execution_summary(processed: int, errors: int) -> None:
         logger.error("=" * 100)
         logger.error("=" * 100)
         logger.error("=" * 100)
-
-
-if __name__ == "__main__":
-    main("Ergopti_v2.2.2_v0.keylayout", overwrite=True)

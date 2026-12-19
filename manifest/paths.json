@@ -32,6 +32,7 @@
 		"lab.ui": "{ergoptia.shared}/ui",
 		"layouts.registry": "{layouts}/catalog/common",
 		"layouts.web": "{layouts}/catalog/platforms/web",
+		"layouts.macos": "{layouts}/catalog/platforms/macos",
 		"site.routes": "{site}/routes",
 		"site.lib": "{site}/lib",
 		"site.app_html": "{site}/app.html",

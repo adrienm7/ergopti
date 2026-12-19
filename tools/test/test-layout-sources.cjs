@@ -32,11 +32,8 @@ const repoPaths = require('#paths');
 const Source = loadLayoutSource();
 const Composer = Source.composer;
 const sourceFile = (id, name) => repoPaths.abs('layouts.registry', id, 'sources', name);
-const KBDEDIT_EXPORT = path.join(
-	REPO_ROOT,
-	'static',
-	'ergopti',
-	'macos',
+const KBDEDIT_EXPORT = repoPaths.abs(
+	'layouts.macos',
 	'raw_kbdedit_keylayouts',
 	'Ergopti_v2.2.2_v0.keylayout'
 );

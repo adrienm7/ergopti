@@ -173,7 +173,7 @@ no-drift gate): `codegen-identifiers`, `codegen-app-dirs`,
 `codegen-owned-runtimes`, `build-features-manifest`, `build-menu-manifest`,
 `build-domain`. Outside the registry: `build-layouts-index.cjs`
 (`npm run build:layouts-index`), `homebrew-cask.cjs`,
-`render-arch-pkgbuild.cjs`, `static/ergopti/macos/keylayout_generation/generate_keylayouts.py`,
+`render-arch-pkgbuild.cjs`, `packages/layout/generator/src/macos/generate_keylayouts.py`,
 the XKB generator under `static/ergopti/linux/xkb_generation/`,
 `build_macos_app.sh`, `build-linux-{deb,rpm,flatpak,appimage}.sh`,
 `remap_runtime_patch.py` (compiles the owned runtime's names into C++).
