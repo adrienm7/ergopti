@@ -63,7 +63,7 @@ local function owners(opts)
 			installed_channel = function() return "dev" end,
 		},
 		backup = { owner = function() return { latest = function() return nil end } end },
-		installer = {},
+		installer = { app_folder_updatable = function() return true end },
 		coordinator = {},
 		handoff = handoff,
 	}, checks
