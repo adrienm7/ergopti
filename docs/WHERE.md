@@ -23,7 +23,6 @@ this file is current and that every path below exists.
 - Change a layout variant or another layout: [`static/layouts`](../static/layouts)
 - Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
 - Change the text corpus: [`src/shared/corpus`](../src/shared/corpus)
-- Change the layout benchmarks: [`static/benchmarks`](../static/benchmarks)
 - Change a website page: [`src/site/routes`](../src/site/routes)
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)

@@ -86,7 +86,6 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia`                      | `static/ergopti_plus`                                   | root                                          |
 | `layouts`                       | `static/layouts`                                        | root                                          |
 | `corpus`                        | `src/shared/corpus`                                     | root                                          |
-| `benchmarks`                    | `static/benchmarks`                                     | root                                          |
 | `site.assets`                   | `src/site/static`                                       | `{site}/static`                               |
 | `site_img`                      | `src/site/static/img`                                   | root                                          |
 | `site_media`                    | `src/site/static/media`                                 | root                                          |

@@ -5,7 +5,7 @@
 	"max_scopes": 3,
 	"transition": {
 		"_comment": "Scopes for the areas that are not modules yet, derived from manifest/paths.json, never typed one by one. paths: each id gives the scope named by its first segment (lab.ui gives lab) while its folder exists. areas: each folder gives its own name and the name of every folder directly inside it (underscores become hyphens; names starting with _ or . are skipped). As the restructure moves a folder into a module, its derived scopes vanish with it and the module's name takes over; when no area is left, this block is deleted.",
-		"paths": ["benchmarks", "corpus", "ergopti", "lab.ui", "layouts", "site", "video"],
+		"paths": ["corpus", "ergopti", "lab.ui", "layouts", "site", "video"],
 		"areas": [
 			"{ergoptia.shared}",
 			"{ergoptia.shared}/core",
