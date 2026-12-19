@@ -445,6 +445,10 @@
 			"verdict": "self_explained",
 			"why": "each value says what happens to the prediction"
 		},
+		"metrics_menu.edit_wpm_widget": {
+			"verdict": "self_explained",
+			"why": "nested under the widget it places; the widget itself shows the done button"
+		},
 		"metrics_menu.encryption": {
 			"verdict": "needs_help",
 			"why": "« ROI » is jargon, and the row does not say that the typed text can no longer be read back",

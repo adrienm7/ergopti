@@ -194,12 +194,12 @@ the Orca rows of TODO-tests-linux.md).
 The site's keyboard drawings read a hand-kept JSON that copies the layout badly (dead keys typed by hand, levels
 missing, no diaeresis on AltGr). Start again: the only input that fills a keyboard is a `.keylayout`.
 
-Done: `@ergopti/keyviz` (`packages/keyviz`, an npm workspace, not published) reads any `.keylayout`, draws it on
+Done: `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace, not published) reads any `.keylayout`, draws it on
 fifteen geometries as an accessible SVG with a table view, and the site's keyboards use it; the hand-kept
 `static/layouts/visualisation` JSON, its display patch and its codegen are retired. Left:
 
 - [ ] **The Lab and the app WebViews on `@ergopti/keyviz`.** Serve the package to the shared web UI (a public
-      entry for `packages/keyviz/src`) and ship it in the app bundles, then draw the Lab's and the WebViews'
+      entry for `packages/layout/keyviz/src`) and ship it in the app bundles, then draw the Lab's and the WebViews'
       keyboards with it; until then only the site uses it.
 - [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
       contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
@@ -210,8 +210,9 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
       ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
 - [ ] **Two ISO Enter outlines.** `_shared/ui/key_shape.js` and keyviz's `lPath` are pinned equal by
       `test-keyviz-boundary.cjs`; generate the classic-script copy from the package instead.
-- [ ] **Publishing keyviz** needs the repository LICENSE copied into the package at pack time: the package's own
-      LICENSE points to it, because the commit identity gate refuses the copyright holder's name in a new file.
+- [ ] **Publishing keyviz** needs the repository LICENSE copied into the package at pack time: the package has no
+      LICENSE of its own, because the module structure gate allows none at a module root and the commit identity
+      gate refuses the copyright holder's name in a new file.
 - [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout`:** their plus view is the standard layout
       with the plus tap-hold keys.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
@@ -686,11 +687,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       section 9). Done: M1 (`site` into the site folder, a1e9c51538), the remote-contract mirrors (6000f5be26), the
       site public map (ecb17734d9), M2 (`site_media`, `site_documents`, `site_demo` in b53168ecb2, then `site_img`,
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
-      frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. The old M4 to M7 are replaced by the
+      frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16, then batch 1 of section 9.8, `keyviz` into
+      `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19. The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
-      rename drill: `keyviz` (being built), `metrics` (an external consumer needs it), `corpus`, `layout/format` +
+      rename drill: `metrics` (an external consumer needs it), `corpus`, `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
       the pasted install.sh clones, and `static/layouts`), `analysis` (with `static/benchmarks`), `features`,
       `services`, then the apps: `site`, `lab`, the app itself (its current root, reseal in the same commit). Each
@@ -699,6 +701,17 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
       `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`. Also done: `video` into
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile.
+- [ ] **Repair the promotional video's data step and typecheck** (found by the `apps/video` move, 2026-12-19; broken
+      on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
+  - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
+        whose data functions (`overviewData`, `hotstringsData`, `aiData`, `featuresData`) live in
+        `src/site/routes/ergoptia/site-data.server.js`.
+  - [ ] The tap-hold catalog keys lost `label_key`: a key's name now comes from
+        `_shared/layouts/data/keycodes/key_names.json` (`keys[id].i18n`).
+  - [ ] `en.json` no longer has `tap_hold.hold.shift`, one of the hold options the film shows; choose its label.
+  - [ ] `driverWindowHost.js` replaced the `base` option with `asset: (file) => string` in `hostDriverWindow` and
+        `driverWindowSrc`; `src/common/components/DriverWindow.tsx` still passes `base`.
+  - [ ] The typecheck needs `_generated/driver-data.json`, which the data step writes once the items above are fixed.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.
@@ -706,14 +719,15 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        each `module.json`, linked from the root README, checked by `test-where-map.cjs`) `docs/WHERE.md`, a task-to-path map generated from `manifest/paths.json` and linked from the root
        README; a test checks that every path it names exists. Examples: add a French hotstring →
        `packages/features/hotstrings/catalog/languages/french/`, a keyboard geometry →
-       `packages/layout/keyviz/geometries/`, a system action → `packages/features/actions/catalog/`, a Windows-only
+       `packages/layout/keyviz/src/common/geometries/`, a system action → `packages/features/actions/catalog/`, a Windows-only
        string → `<module>/src/windows/locales/`.
   - [ ] 2. (first) The same shape in every module (final shape, maintainer, 2026-12-17): code in
        `src/{common,windows,macos,linux,web}/`, then `tests/`, `package.json`, `README.md`; a feature's hand-edited data
        in a nested `catalog/` package published apart (`@ergopti/hotstrings-catalog`, `@ergopti/shortcuts-catalog`,
        `@ergopti/workflows-catalog`, `actions/catalog/`), with a gate that keeps the engine reading the catalog and
        never the reverse; `corpus` and `layouts` stay full data modules; other data in one named folder
-       (`keyviz/geometries/`).
+       (keyviz's geometries are code, so they sit in `src/common/geometries/`: the structure gate allows no other
+       module-root folder).
   - [x] 3. (first, done 2026-12-18: `docs/templates/module-readme.md`, required sections checked by
        `test-module-readmes.cjs` for every folder with a `module.json`) One README template for every module (purpose, public API, where its data lives, how to test,
        « how to add… » recipes), with a gate that checks the sections.
@@ -721,7 +735,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        the files, their tests and empty translations in the right place.
   - [ ] 5. Tests colocated in each module's `tests/`.
   - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules.cjs` and gate done 2026-12-18; each
-       module gets its file when it moves) A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
+       module gets its file when it moves; `keyviz` has its own since 63fd8216fa) A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
        the README index and the publish CI.
   - [x] 7. (first, done 2026-12-18 as a generated block at the top of `docs/glossary.md`, since `GLOSSARY.md` beside it is
        the same file on Windows and macOS: names from `manifest/products.json`, terms from `manifest/glossary.json`)
@@ -758,8 +772,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       scaffold. Done 2026-12-18: the structure gate (`test-module-structure.cjs`: unknown module-root folders, src/ and
       tests/ shapes, no `core`, unknown root and packages/ folders, shrinking `legacy` list in `manifest/paths.json`),
       `npm run new:module` and the root npm workspaces. Left: the purity, parity-reason use, cases-replay,
-      entry-point and `_generated/` gates, and requiring a `module.json` in every `packages/<group>/` child once
-      `keyviz` lands with one.
+      entry-point and `_generated/` gates, and requiring a `module.json` in every `packages/<group>/` child, now
+      that `keyviz` has one (63fd8216fa).
 - [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit

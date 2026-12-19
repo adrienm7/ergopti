@@ -27,7 +27,6 @@ this file is current and that every path below exists.
 - Change a website page: [`src/site/routes`](../src/site/routes)
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
-- Change the keyboard display (@ergopti/keyviz): [`packages/keyviz`](../packages/keyviz)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
@@ -40,6 +39,18 @@ this file is current and that every path below exists.
 - Write or update a plan: [`docs/plans`](plans)
 
 ## Modules
+
+### keyviz
+
+Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)
+
+- The module: [`packages/layout/keyviz`](../packages/layout/keyviz)
+- Add or change a keyboard geometry: [`packages/layout/keyviz/src/common/geometries`](../packages/layout/keyviz/src/common/geometries)
+- Change how a layout file is read: [`packages/layout/keyviz/src/common/keylayout.js`](../packages/layout/keyviz/src/common/keylayout.js)
+- Change the customization step (layers, remaps, legends): [`packages/layout/keyviz/src/common/view_model.js`](../packages/layout/keyviz/src/common/view_model.js)
+- Change the SVG and table drawing: [`packages/layout/keyviz/src/common/render.js`](../packages/layout/keyviz/src/common/render.js)
+- Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
+- Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
 
 ### video
 

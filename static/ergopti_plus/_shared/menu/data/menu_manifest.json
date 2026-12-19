@@ -2481,6 +2481,18 @@
 			]
 		},
 		{
+			"type": "check",
+			"id": "edit_wpm_widget",
+			"i18n": "menu.metrics.edit_wpm_widget",
+			"checked_when": [
+				"wpm_widget_editing"
+			],
+			"disabled_when": [
+				"keystats_enabled",
+				"wpm_widget_visible"
+			]
+		},
+		{
 			"type": "command",
 			"id": "reset_wpm_position",
 			"i18n": "menu.metrics.reset_wpm_position",
@@ -2633,6 +2645,17 @@
 		},
 		{
 			"type": "list",
+			"id": "compose_input_method",
+			"platforms": [
+				"linux"
+			],
+			"reason_key": "platform_reason.compose_input_method_is_linux"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
 			"id": "layout_switching",
 			"status_rows": {
 				"unsupported_desktop": [
@@ -2644,12 +2667,7 @@
 			}
 		},
 		{
-			"type": "list",
-			"id": "compose_input_method",
-			"platforms": [
-				"linux"
-			],
-			"reason_key": "platform_reason.compose_input_method_is_linux"
+			"type": "---"
 		},
 		{
 			"type": "command",
@@ -2734,13 +2752,6 @@
 			"id": "layout_emulation"
 		},
 		{
-			"type": "---"
-		},
-		{
-			"type": "section_header",
-			"i18n": "menu.layout.header_tuning"
-		},
-		{
 			"type": "list",
 			"id": "layout_features_base"
 		},
@@ -2752,6 +2763,13 @@
 			"type": "group",
 			"id": "layout_emulated_rows",
 			"i18n": "menu.layout.emulated_rows"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.layout.header_tuning"
 		},
 		{
 			"type": "list",

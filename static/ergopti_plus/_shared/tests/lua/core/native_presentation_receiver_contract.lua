@@ -87,7 +87,9 @@ function M.register_driver(helpers)
 		helpers.it("prepare and title come from menu/engine/native_presentation_core.lua", function()
 			local receiver = require("menu.engine.native_presentation")
 			for _, method in ipairs({ "prepare", "title" }) do
-				local source = debug.getinfo(receiver[method], "S").source
+				-- A package.path entry may end in a slash ("…/_shared/" .. "/?.lua"):
+				-- "a//b" names the same file as "a/b".
+				local source = (debug.getinfo(receiver[method], "S").source:gsub("/+", "/"))
 				helpers.assert_true(source:find("_shared/menu/engine/native_presentation_core.lua", 1, true) ~= nil,
 					method .. " must come from the shared receiver, not " .. source)
 			end

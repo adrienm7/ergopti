@@ -13,7 +13,7 @@ local Uninstall = require("menu.ui.transactions.uninstall")
 --- Builds inert dependencies and a record of every external operation.
 --- @return table opts, table log
 local function fixture()
-	local log = { commands = {}, quit = 0, failures = 0 }
+	local log = { commands = {}, quit = 0, failures = 0, erase = false }
 	local fields = { "S" }
 	for _ = 2, 19 do fields[#fields + 1] = "0" end
 	fields[20] = "987654"
@@ -26,7 +26,19 @@ local function fixture()
 			return "123 (a process with ) parentheses) " .. table.concat(fields, " ")
 		end,
 		getenv = function(key) if key == "DISPLAY" then return ":7" end end,
-		confirm = function() return true end,
+		confirm = function(_, text) log.confirmation = text; return true end,
+		i18n = { get = function(key) return key end },
+		paths = {
+			get_config_dir = function() return "/home/user/.config/ergoptia" end,
+			data = function() return "/home/user/.local/share/ergoptia" end,
+			get_logs_dir = function() return log.logs_dir or "/home/user/.local/state/ergoptia/logs" end,
+			state = function() return "/home/user/.local/state/ergoptia" end,
+			cache = function() return "/home/user/.cache/ergoptia" end,
+		},
+		ask = function(_, text, ok_label, cancel_label, default_cancel)
+			log.question = { text, ok_label, cancel_label, default_cancel }
+			return log.erase
+		end,
 		fail = function() log.failures = log.failures + 1 end,
 		quit = function() log.quit = log.quit + 1 end,
 	}, log
@@ -73,6 +85,45 @@ helpers.describe("Linux menu uninstall", function()
 		helpers.assert_true(command:find("/home/user'\\''s files/prefix'", 1, true) ~= nil)
 		helpers.assert_eq(log.quit, 1)
 		helpers.assert_eq(log.failures, 0)
+	end)
+	helpers.it("names every data location in the confirmation (uninstall-erase-data)", function()
+		local opts, log = fixture()
+		opts.confirmation = "A {1} B {2} C {3} D {4}"
+		log.erase = false
+		helpers.assert_true(Uninstall.run(opts))
+		helpers.assert_eq(log.confirmation, "A /home/user/.config/ergoptia\n/home/user/.local/share/ergoptia"
+			.. " B /home/user/.local/state/ergoptia/logs C /home/user/.local/state/ergoptia\n/home/user/.cache/ergoptia"
+			.. " D dialog.uninstall.credentials_secret_service")
+		helpers.assert_eq(table.concat(log.question, "|", 1, 3),
+			"dialog.uninstall.erase_question|dialog.uninstall.erase_all|dialog.uninstall.keep_data")
+		helpers.assert_eq(log.question[4], true, "keeping the data is the default answer")
+		helpers.assert_eq(log.commands[3]:find("--erase", 1, true), nil, "keeping the data erases nothing")
+	end)
+	helpers.it("hands every owned folder and the secrets to the worker when erasing (uninstall-erase-data)", function()
+		local opts, log = fixture()
+		log.erase = true
+		helpers.assert_true(Uninstall.run(opts))
+		local command = log.commands[3]
+		for _, part in ipairs({ " --erase-names 'ergoptia:ergopti:ergopti_plus'",
+			" --erase-secrets 'application' 'ErgoptiPlus'", " --erase-incomplete 'dialog.uninstall.erase_incomplete'",
+			" --erase-data '/home/user/.config/ergoptia' --erase-data '/home/user/.local/share/ergoptia'"
+				.. " --erase-data '/home/user/.local/state/ergoptia' --erase-data '/home/user/.cache/ergoptia'" }) do
+			helpers.assert_true(command:find(part, 1, true) ~= nil, "missing" .. part)
+		end
+		helpers.assert_eq(command:find("ergoptia/logs", 1, true), nil, "the default logs folder goes with its state folder")
+		log.commands, log.logs_dir = {}, "/mnt/logs/ergoptia"
+		helpers.assert_true(Uninstall.run(opts))
+		helpers.assert_true(log.commands[3]:find(" --erase-data '/mnt/logs/ergoptia'", 1, true) ~= nil,
+			"a moved logs folder is named on its own")
+	end)
+	helpers.it("keeps the daemon running when nobody can answer the data question (uninstall-erase-data)", function()
+		local opts, log = fixture()
+		log.erase = nil
+		opts.ask = function() return nil end
+		helpers.assert_eq(Uninstall.run(opts), false)
+		helpers.assert_eq(#log.commands, 1)
+		helpers.assert_eq(log.failures, 1)
+		helpers.assert_eq(log.quit, 0)
 	end)
 	helpers.it("does not close the application when worker launch fails (menu-uninstall)", function()
 		local opts, log = fixture()

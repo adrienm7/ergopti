@@ -133,6 +133,16 @@ _ToggleWpmWidget(ToggleFn := 0, RebuildFn := 0) {
 	return _MET_RebuildWidgetMenu(RebuildFn)
 }
 
+; Starts or ends placing the widget by hand, then retick the menu row. The
+; widget's own done button ends the edit through _WPMWidget_EditDone.
+_ToggleWpmWidgetEdit(EditFn := 0, RebuildFn := 0) {
+	Wanted := !WPMWidget.editing
+	Applied := HasMethod(EditFn, "Call") ? EditFn.Call(Wanted) : WPMWidget_SetEditing(Wanted)
+	if Applied != true
+		return false
+	return _MET_RebuildWidgetMenu(RebuildFn)
+}
+
 _ToggleWpmWidgetColors(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {

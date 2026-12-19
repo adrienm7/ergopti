@@ -524,7 +524,8 @@ function M.build(ctx)
 	local function cmd_recommended_info()
 		dialog.block_alert(i18n.get("menu.gestures.notify_title"),
 			i18n.get("menu.gestures.recommended_note") .. "\n\n"
-				.. i18n.get("menu.gestures.recommended_reason_macos"),
+				.. i18n.get("menu.gestures.recommended_reason_macos") .. "\n\n"
+				.. i18n.get("menu.gestures.recommended_reason_macos_two_fingers"),
 			i18n.get("button.ok"), nil, "informational")
 		return true
 	end

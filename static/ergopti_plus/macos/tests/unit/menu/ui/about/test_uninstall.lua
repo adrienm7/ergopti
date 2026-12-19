@@ -13,9 +13,21 @@ local function fixture(options)
 	options = options or {}
 	package.loaded["menu.ui.transactions.uninstall"] = nil
 	local module = require("menu.ui.transactions.uninstall")
-	local calls = { exits = 0, failures = 0, starts = 0, stops = 0, writes = {}, resolves = 0, dialogs = 0 }
+	local calls = { exits = 0, failures = 0, starts = 0, stops = 0, writes = {}, resolves = 0, dialogs = 0, texts = {} }
 	local deps = {
-		i18n = { get = function(key) return key end },
+		i18n = {
+			get = function(key) return key end,
+			format = function(key, ...) return key .. "|" .. table.concat({ ... }, "|") end,
+		},
+		getenv = function(name)
+			helpers.assert_eq(name, "HOME")
+			return "/Users/tester"
+		end,
+		paths = {
+			get_config_dir = function() return options.config_dir or "/Users/tester/.config/ergoptia/" end,
+			get_logs_dir = function() return "/Users/tester/Library/Logs/Ergoptia/" end,
+			cache_dir = function() return "/Users/tester/Library/Caches/Ergoptia" end,
+		},
 		logger = { error = function() end, info = function() end },
 		updater = { is_local_source = function() return options.source_run == true end },
 		lifecycle = {
@@ -31,13 +43,26 @@ local function fixture(options)
 			if options.source then return nil, "source tree" end
 			return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", nil, { identity = "exact" }
 		end },
-		dialog = { block_alert = function(_, _, _, _, style)
-			calls.dialogs = calls.dialogs + 1
-			if style == "critical" then calls.failures = calls.failures + 1; return end
-			return options.cancel and "button.cancel" or "button.remove"
-		end },
+		dialog = {
+			block_alert = function(_, text, _, _, style)
+				calls.dialogs = calls.dialogs + 1
+				calls.texts[#calls.texts + 1] = text
+				if style == "critical" then calls.failures = calls.failures + 1; return end
+				return options.cancel and "button.cancel" or "button.remove"
+			end,
+			choose = function(_, text, choices, cancel, ok)
+				calls.dialogs = calls.dialogs + 1
+				calls.texts[#calls.texts + 1] = text
+				helpers.assert_eq(choices[1], "dialog.uninstall.keep_data", "keeping the data is the default")
+				helpers.assert_eq(choices[2], "dialog.uninstall.erase_all")
+				helpers.assert_eq(cancel, "button.cancel")
+				helpers.assert_eq(ok, choices[1])
+				if options.choice == "cancel" then return nil end
+				return options.choice == "erase" and 2 or 1
+			end,
+		},
 		shell = { spawn = function(_, args, done, chunk, environment)
-			helpers.assert_eq(args[1], "--uninstall")
+			calls.args = args
 			helpers.assert_eq(environment.identity, "exact")
 			calls.done, calls.chunk = done, chunk
 			return {
@@ -54,6 +79,45 @@ local function fixture(options)
 end
 
 helpers.describe("macOS uninstall", function()
+	helpers.it("names every data location before asking anything", function()
+		local module, deps, calls = fixture({ cancel = true })
+		helpers.assert_eq(module.run(deps), false)
+		helpers.assert_eq(calls.texts[1], table.concat({ "dialog.uninstall.confirm_with_locations",
+			"/Users/tester/.config/ergoptia", "/Users/tester/Library/Logs/Ergoptia",
+			"/Users/tester/Library/Application Support/Ergoptia\n/Users/tester/Library/Caches/Ergoptia",
+			"dialog.uninstall.credentials_keychain" }, "|"))
+		helpers.assert_eq(calls.starts, 0)
+	end)
+	helpers.it("keeps the personal data by default", function()
+		local module, deps, calls = fixture()
+		helpers.assert_true(module.run(deps))
+		helpers.assert_eq(table.concat(calls.args, "|"), "--uninstall|menu.global.uninstall|dialog.uninstall.failed")
+	end)
+	helpers.it("hands every owned folder to the worker when erasing everything", function()
+		local module, deps, calls = fixture({ choice = "erase", config_dir = "/Users/tester/Sync/ergoptia" })
+		helpers.assert_true(module.run(deps))
+		helpers.assert_eq(table.concat(calls.args, "|"), table.concat({ "--uninstall-erase-all",
+			"menu.global.uninstall", "dialog.uninstall.failed", "dialog.uninstall.erase_incomplete",
+			"/Users/tester/Sync/ergoptia", "/Users/tester/Library/Logs/Ergoptia",
+			"/Users/tester/Library/Application Support/Ergoptia", "/Users/tester/Library/Caches/Ergoptia" }, "|"),
+			"a custom configuration folder is named, each folder once")
+	end)
+	helpers.it("removes nothing when the data choice is cancelled", function()
+		local options = { choice = "cancel" }
+		local module, deps, calls = fixture(options)
+		helpers.assert_eq(module.run(deps), false)
+		helpers.assert_eq(calls.starts, 0)
+		helpers.assert_eq(calls.failures, 0)
+		options.choice = nil
+		helpers.assert_true(module.run(deps), "the cancellation leaves no owner behind")
+	end)
+	helpers.it("refuses with the failure dialog when no home folder resolves", function()
+		local module, deps, calls = fixture()
+		deps.getenv = function() return nil end
+		helpers.assert_eq(module.run(deps), false)
+		helpers.assert_eq(calls.failures, 1)
+		helpers.assert_eq(calls.starts, 0)
+	end)
 	helpers.it("requires native ACK before controlled quit", function()
 		local module, deps, calls = fixture()
 		helpers.assert_true(module.run(deps))
