@@ -90,6 +90,45 @@ function fixture(target = 'main') {
 	return { run, workflow, jobs, artifacts, selection };
 }
 
+/**
+ * The persisted plan of a producer that ran its own site chain: the plan
+ * validate writes, bound to the trigger's run and source.
+ * @param {object} selection Admission selection.
+ * @param {object} [overrides] Plan fields to replace.
+ * @returns {object} A validated publication plan record.
+ */
+function producerPlan(selection, overrides = {}) {
+	const { create } = require('../../ci/publication-plan.cjs');
+	const trigger = selection?.trigger || {};
+	const runId = /^[1-9][0-9]*$/.test(String(trigger.run_id)) ? String(trigger.run_id) : '123';
+	const sha = /^[a-f0-9]{40}$/.test(trigger.source_sha || '') ? trigger.source_sha : 'a'.repeat(40);
+	return create({
+		GITHUB_REPOSITORY: subject.REPOSITORY,
+		GITHUB_SHA: sha,
+		GITHUB_RUN_ID: runId,
+		GITHUB_RUN_ATTEMPT: '2',
+		GITHUB_EVENT_NAME: 'push',
+		GITHUB_REF: 'refs/heads/dev',
+		CI_OS_SELECTION: 'all',
+		CI_PLAN_RELEASE: 'false',
+		CI_PLAN_CHANNEL: 'dev',
+		CI_PLAN_LINUX_BUNDLE: 'ErgoptiPlus-linux.tar.gz',
+		CI_PLAN_LANE_WINDOWS: 'true',
+		CI_PLAN_LANE_MACOS: 'true',
+		CI_PLAN_LANE_LINUX: 'true',
+		CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
+		CI_PLAN_UNIT_ROWS_MACOS: 'full',
+		CI_PLAN_UNIT_ROWS_LINUX: 'full',
+		CI_PLAN_COMMON_SITE: 'true',
+		...overrides
+	});
+}
+
+/** Admits a producer with the plan of a run that tested its own site. */
+function admitOwn(owner, selection, readApi, report) {
+	return owner.admitProducer(selection, readApi, report, producerPlan(selection));
+}
+
 function reader(model) {
 	const calls = [];
 	const prefix = '/repos/' + subject.REPOSITORY + '/actions/';
@@ -143,9 +182,9 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	for (const target of ['main', 'dev']) {
 		const model = fixture(target),
 			api = reader(model);
-		const result = await owner.admitProducer(model.selection, api.readApi);
+		const result = await admitOwn(owner, model.selection, api.readApi);
 		assert.deepEqual(result, {
-			schema_version: 1,
+			schema_version: 2,
 			repository: subject.REPOSITORY,
 			source_sha: 'a'.repeat(40),
 			target,
@@ -153,23 +192,25 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			run_id: '123',
 			run_attempt: '2',
 			build_artifact_id: '301',
-			testbuild_artifact_id: '302'
+			testbuild_artifact_id: '302',
+			producer_run_id: '123',
+			producer_sha: 'a'.repeat(40)
 		});
 		assert.equal(api.calls.filter((p) => p.endsWith('/runs/123')).length, 2);
 		controls++;
 		model.selection.trigger = { kind: 'manual', run_id: '123' };
-		assert.deepEqual(await owner.admitProducer(model.selection, reader(model).readApi), result);
+		assert.deepEqual(await admitOwn(owner, model.selection, reader(model).readApi), result);
 		controls++;
 		model.jobs.forEach((job) => {
 			job.run_attempt = 2;
 		});
-		assert.deepEqual(await owner.admitProducer(model.selection, reader(model).readApi), result);
+		assert.deepEqual(await admitOwn(owner, model.selection, reader(model).readApi), result);
 		controls++;
 	}
 	const retry = fixture();
 	retry.latestJobs = [retry.jobs[1]];
 	retry.jobs.push({ ...retry.jobs[1], id: 203, run_attempt: 1 });
-	assert.equal((await owner.admitProducer(retry.selection, reader(retry).readApi)).run_id, '123');
+	assert.equal((await admitOwn(owner, retry.selection, reader(retry).readApi)).run_id, '123');
 	controls++;
 	const mutations = [
 		[
@@ -514,7 +555,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		const model = fixture();
 		change(model);
 		await assert.rejects(
-			() => owner.admitProducer(model.selection, reader(model).readApi),
+			() => admitOwn(owner, model.selection, reader(model).readApi),
 			reason,
 			name
 		);
@@ -528,7 +569,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		...Array.from({ length: 101 }, (_, i) => ({ id: 2000 + i, name: 'unrelated-' + i }))
 	);
 	const api = reader(paginated);
-	assert.equal((await owner.admitProducer(paginated.selection, api.readApi)).run_id, '123');
+	assert.equal((await admitOwn(owner, paginated.selection, api.readApi)).run_id, '123');
 	// 101 extra records span three pages of 50: the census reads every one.
 	assert.equal(API_PAGE_SIZE, 50, 'GitHub answers 502 for heavier jobs pages');
 	for (const page of [2, 3]) {
@@ -556,7 +597,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		}
 		return response;
 	};
-	assert.equal((await owner.admitProducer(growing.selection, growingRead)).run_id, '123');
+	assert.equal((await admitOwn(owner, growing.selection, growingRead)).run_id, '123');
 	assert.equal(
 		growingApi.calls.filter((endpoint) => endpoint.endsWith('/jobs?filter=all&per_page=50&page=1'))
 			.length,
@@ -573,7 +614,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	let unstableReads = 0;
 	await assert.rejects(
 		() =>
-			owner.admitProducer(unstable.selection, (endpoint) => {
+			admitOwn(owner, unstable.selection, (endpoint) => {
 				const response = unstableApi.readApi(endpoint);
 				if (!endpoint.includes('/jobs?')) return response;
 				unstableReads++;
@@ -613,7 +654,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	]) {
 		const m = fixture();
 		mutate(m);
-		await assert.rejects(() => owner.admitProducer(m.selection, reader(m).readApi), reason, name);
+		await assert.rejects(() => admitOwn(owner, m.selection, reader(m).readApi), reason, name);
 		controls++;
 	}
 	const env = {
@@ -695,7 +736,8 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			fs.writeFileSync(path.join(sourceRoot, 'package-lock.json'), '{}\n');
 			const cname = Buffer.from('fixture.example\n');
 			fs.writeFileSync(path.join(sourceRoot, repoPaths.rel('site.cname')), cname);
-			const admitted = await owner.admitProducer(
+			const admitted = await admitOwn(
+				owner,
 				fixture(target).selection,
 				reader(fixture(target)).readApi
 			);
@@ -853,8 +895,10 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			outputReceipt = path.join(temporary, 'admitted.json'),
 			outputFile = path.join(temporary, 'outputs.txt');
 		fs.writeFileSync(eventFile, JSON.stringify(event));
+		const planFile = path.join(temporary, 'plan.json');
+		fs.writeFileSync(planFile, JSON.stringify(producerPlan(fixture().selection)) + '\n');
 		const cliEnv = { ...env, GITHUB_OUTPUT: outputFile };
-		await owner.main(['admit', eventFile, outputReceipt], cliEnv, {
+		await owner.main(['admit', eventFile, planFile, outputReceipt], cliEnv, {
 			artifact,
 			readApi: reader(fixture()).readApi
 		});
@@ -871,7 +915,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		const outputBefore = fs.readFileSync(outputFile);
 		await assert.rejects(
 			() =>
-				owner.main(['admit', eventFile, outputReceipt], cliEnv, {
+				owner.main(['admit', eventFile, planFile, outputReceipt], cliEnv, {
 					artifact,
 					readApi: reader(fixture()).readApi
 				}),
@@ -882,7 +926,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		await assert.rejects(
 			() =>
 				owner.main(
-					['admit', eventFile, path.join(temporary, 'failed-output.json')],
+					['admit', eventFile, planFile, path.join(temporary, 'failed-output.json')],
 					{ ...cliEnv, GITHUB_OUTPUT: path.join(temporary, 'missing', 'output.txt') },
 					{ artifact, readApi: reader(fixture()).readApi }
 				),
@@ -899,7 +943,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		const supersededOutput = path.join(temporary, 'superseded-outputs.txt'),
 			supersededReceipt = path.join(temporary, 'superseded.json');
 		await owner.main(
-			['admit', eventFile, supersededReceipt],
+			['admit', eventFile, planFile, supersededReceipt],
 			{ ...cliEnv, GITHUB_OUTPUT: supersededOutput },
 			{ artifact, readApi: reader(moved).readApi }
 		);
@@ -1035,7 +1079,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 			const model = fixture(target);
 			mutate(model);
 			await assert.rejects(
-				() => owner.admitProducer(model.selection, reader(model).readApi),
+				() => admitOwn(owner, model.selection, reader(model).readApi),
 				reason,
 				target + ': ' + name
 			);
@@ -1048,8 +1092,8 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		retained.jobs.push(older);
 		retained.latestJobs = [retained.jobs[1], retained.jobs[3]];
 		assert.deepEqual(
-			await owner.admitProducer(retained.selection, reader(retained).readApi),
-			await owner.admitProducer(fixture(target).selection, reader(fixture(target)).readApi)
+			await admitOwn(owner, retained.selection, reader(retained).readApi),
+			await admitOwn(owner, fixture(target).selection, reader(fixture(target)).readApi)
 		);
 		controls++;
 	}
@@ -1061,10 +1105,8 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		return model;
 	};
 	const lines = [];
-	const admittedRed = await owner.admitProducer(
-		redDev().selection,
-		reader(redDev()).readApi,
-		(line) => lines.push(line)
+	const admittedRed = await admitOwn(owner, redDev().selection, reader(redDev()).readApi, (line) =>
+		lines.push(line)
 	);
 	assert.equal(admittedRed.target, 'dev');
 	assert.deepEqual(lines, [
@@ -1122,7 +1164,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 		const model = redDev();
 		mutate(model);
 		await assert.rejects(
-			() => owner.admitProducer(model.selection, reader(model).readApi),
+			() => admitOwn(owner, model.selection, reader(model).readApi),
 			reason,
 			name
 		);
@@ -1131,7 +1173,7 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	const redMain = fixture('main');
 	redMain.run.conclusion = 'failure';
 	await assert.rejects(
-		() => owner.admitProducer(redMain.selection, reader(redMain).readApi),
+		() => admitOwn(owner, redMain.selection, reader(redMain).readApi),
 		/successful push/,
 		'red main run'
 	);
@@ -1142,10 +1184,98 @@ async function run(owner = subject, artifact = require('../../ci/site-artifact.c
 	redEvent.workflow_run.conclusion = 'cancelled';
 	assert.throws(() => owner.selectionFromEvent(env, redEvent), /successful push/);
 	controls++;
+	// A dev producer whose plan skipped the site chain (no site input changed
+	// since run 123) publishes the site run 123 tested, once its own site jobs
+	// are all skipped; the dev branch must still name the producer.
+	const reuse = () => {
+		const model = fixture('dev');
+		const producer = {
+			...structuredClone(model.run),
+			id: 124,
+			head_sha: 'c'.repeat(40),
+			run_attempt: 1,
+			conclusion: 'failure'
+		};
+		const skipped = [
+			'Common / E2E tests (Shared UI rendering)',
+			'Common / E2E tests (Studio layout editor)',
+			'Common / Build',
+			'Common / Install and launch',
+			'Common / Install and launch (Site accessibility judge)'
+		].map((name, i) => ({ id: 400 + i, name, status: 'completed', conclusion: 'skipped' }));
+		const selection = {
+			repository: subject.REPOSITORY,
+			trigger: { kind: 'manual', run_id: '124' }
+		};
+		const plan = producerPlan(
+			{ trigger: { run_id: 124, source_sha: producer.head_sha } },
+			{
+				CI_PLAN_COMMON_SITE: 'false',
+				CI_PLAN_SITE_SOURCE_RUN: '123',
+				CI_PLAN_SITE_SOURCE_SHA: 'a'.repeat(40)
+			}
+		);
+		const base = reader(model);
+		const prefix = '/repos/' + subject.REPOSITORY + '/actions/';
+		const api = {
+			model,
+			producer,
+			skipped,
+			readApi(endpoint) {
+				if (endpoint === prefix + 'runs/124') return structuredClone(producer);
+				if (endpoint.startsWith(prefix + 'runs/124/jobs?filter=latest&'))
+					return endpoint.endsWith('&page=1')
+						? { total_count: skipped.length, jobs: structuredClone(skipped) }
+						: { total_count: skipped.length, jobs: [] };
+				if (endpoint === '/repos/' + subject.REPOSITORY + '/git/ref/heads/dev')
+					return { ref: 'refs/heads/dev', object: { type: 'commit', sha: producer.head_sha } };
+				return base.readApi(endpoint);
+			}
+		};
+		return { api, selection, plan };
+	};
+	{
+		const { api, selection, plan } = reuse();
+		const reused = [];
+		const admitted = await owner.admitProducer(
+			selection,
+			api.readApi,
+			(line) => reused.push(line),
+			plan
+		);
+		assert.deepEqual(
+			[admitted.run_id, admitted.source_sha, admitted.producer_run_id, admitted.producer_sha],
+			['123', 'a'.repeat(40), '124', 'c'.repeat(40)]
+		);
+		assert.match(reused[0], /^Run 124 skipped the site chain by its plan/);
+		controls++;
+	}
+	for (const [name, mutate, reason] of [
+		['a site job ran', (r) => (r.api.skipped[2].conclusion = 'success'), /site job ran/],
+		['a foreign branch', (r) => (r.api.model.run.head_branch = 'main'), /reused site run/],
+		['another named source', (r) => (r.api.model.run.head_sha = 'd'.repeat(40)), /reused site run/],
+		['a plan of another run', (r) => (r.plan.context.run_id = '125'), /another run/],
+		['a cancelled site run', (r) => (r.api.model.run.conclusion = 'cancelled'), /reused site run/]
+	]) {
+		const case_ = reuse();
+		mutate(case_);
+		await assert.rejects(
+			() => owner.admitProducer(case_.selection, case_.api.readApi, () => {}, case_.plan),
+			reason,
+			name
+		);
+		controls++;
+	}
+	// The plan is required: no producer publishes without it.
+	await assert.rejects(
+		() => owner.admitProducer(fixture('dev').selection, reader(fixture('dev')).readApi),
+		/producer plan is required/
+	);
+	controls++;
 	assert.equal(
 		controls,
-		169,
-		'all original controls and both-target writer custody controls execute'
+		176,
+		'all original controls, both-target writer custody and reused-site controls execute'
 	);
 	return {
 		controls,

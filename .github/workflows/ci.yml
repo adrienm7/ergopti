@@ -135,6 +135,10 @@ jobs:
       lane_windows: ${{ steps.scope.outputs.lane_windows }}
       lane_macos: ${{ steps.scope.outputs.lane_macos }}
       lane_linux: ${{ steps.scope.outputs.lane_linux }}
+      unit_scope_windows: ${{ steps.scope.outputs.unit_scope_windows }}
+      unit_scope_macos: ${{ steps.scope.outputs.unit_scope_macos }}
+      unit_scope_linux: ${{ steps.scope.outputs.unit_scope_linux }}
+      common_site: ${{ steps.scope.outputs.common_site }}
 
     steps:
       # A depth-1 clone without tags, which the checks below expect.
@@ -442,9 +446,13 @@ jobs:
       # newest dev push whose verdict for that lane was green. Shared
       # infrastructure and unclassified paths run every lane; main, manual and
       # publishing runs keep every lane, and the nightly full run
-      # (ci-nightly.yml) catches what a narrowed run left out. The decision of
-      # every lane goes to the run summary. It reads the CI run listing, hence
-      # the job's actions: read.
+      # (ci-nightly.yml) catches what a narrowed run left out. Inside a running
+      # lane, a change made only of feature sources and tests runs the Unit rows
+      # of those features' tests alone (unit-scope.cjs); Common's site chain
+      # runs only when a changed file reaches a site page or a shared UI window,
+      # counted from the newest dev push whose site judge passed. Every decision
+      # goes to the run summary. It reads the CI run listing, hence the job's
+      # actions: read.
       - name: Plan the native lanes the changes affect
         id: scope
         env:
@@ -472,6 +480,12 @@ jobs:
           CI_PLAN_LANE_WINDOWS: ${{ steps.scope.outputs.lane_windows }}
           CI_PLAN_LANE_MACOS: ${{ steps.scope.outputs.lane_macos }}
           CI_PLAN_LANE_LINUX: ${{ steps.scope.outputs.lane_linux }}
+          CI_PLAN_UNIT_ROWS_WINDOWS: ${{ steps.scope.outputs.unit_rows_windows }}
+          CI_PLAN_UNIT_ROWS_MACOS: ${{ steps.scope.outputs.unit_rows_macos }}
+          CI_PLAN_UNIT_ROWS_LINUX: ${{ steps.scope.outputs.unit_rows_linux }}
+          CI_PLAN_COMMON_SITE: ${{ steps.scope.outputs.common_site }}
+          CI_PLAN_SITE_SOURCE_RUN: ${{ steps.scope.outputs.site_source_run }}
+          CI_PLAN_SITE_SOURCE_SHA: ${{ steps.scope.outputs.site_source_sha }}
         run: node tools/ci/publication-plan.cjs create ci-publication-plan.json
 
       - name: Retain the plan for failed-job reruns
@@ -513,6 +527,7 @@ jobs:
       tag: ${{ needs.validate.outputs.tag }}
       prerelease: ${{ needs.validate.outputs.prerelease }}
       channel: ${{ needs.validate.outputs.channel }}
+      unit_scope: ${{ needs.validate.outputs.unit_scope_macos }}
     secrets:
       SPARKLE_PUBLIC_KEY: ${{ secrets.SPARKLE_PUBLIC_KEY }}
       SPARKLE_ED_PRIVATE_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.SPARKLE_ED_PRIVATE_KEY || '' }}
@@ -538,6 +553,7 @@ jobs:
       tag: ${{ needs.validate.outputs.tag }}
       prerelease: ${{ needs.validate.outputs.prerelease }}
       channel: ${{ needs.validate.outputs.channel }}
+      unit_scope: ${{ needs.validate.outputs.unit_scope_windows }}
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 || '' }}
       WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD || '' }}
@@ -560,6 +576,7 @@ jobs:
       prerelease: ${{ needs.validate.outputs.prerelease }}
       channel: ${{ needs.validate.outputs.channel }}
       linux_bundle: ${{ needs.validate.outputs.linux_bundle }}
+      unit_scope: ${{ needs.validate.outputs.unit_scope_linux }}
     secrets:
       UPDATE_SIGNING_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.UPDATE_SIGNING_KEY || '' }}
 
@@ -575,6 +592,7 @@ jobs:
       actions: read
     with:
       common_plan: ${{ needs.prepare-common.outputs.plan }}
+      site: ${{ needs.validate.outputs.common_site == 'true' }}
       release: ${{ needs.validate.outputs.release == 'true' }}
       version: ${{ needs.validate.outputs.version }}
       tag: ${{ needs.validate.outputs.tag }}

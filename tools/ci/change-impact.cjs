@@ -23,6 +23,12 @@
  * 4. A docs, site or driver file that another lane's sources read in a quoted
  *    string keeps that lane (the read guard of the former ci-path-scope).
  * 5. The plan is written to the run summary with the reason of every lane.
+ * 6. Common's site chain (Shared UI and Studio E2E, both site builds, their
+ *    browser tests, accessibility shards and judge) runs only when a changed
+ *    file can reach a site page or a shared UI window: the site and web
+ *    sources, the shared tree's UI, data and locales, the tools its jobs run,
+ *    and any docs or driver file a site source reads. It counts from the
+ *    newest dev push whose site judge passed, like a lane.
  * ==============================================================================
  */
 
@@ -34,6 +40,8 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { manifest, rel, expand } = require('#paths');
 const Features = require('../test/lib/change-features.cjs');
+const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const UnitScope = require('./unit-scope.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
@@ -45,6 +53,22 @@ const SHA_PATTERN = /^[a-f0-9]{40}$/;
 // A dev push older than this many runs is too far back to be a useful baseline.
 const BASELINE_RUN_WINDOW = 30;
 const VERDICT_JOB = 'Verdict (All mandatory results)';
+/**
+ * The Common jobs of the site chain, in ci-common.yml order. Their success is
+ * proven by the judge, which needs every one of them.
+ */
+const SITE_CHAIN_JOBS = Object.freeze([
+	'common-e2e',
+	'common-e2e-studio',
+	'common-build',
+	'common-site-a11y',
+	'common-testbuild',
+	'common-site-judge'
+]);
+/** The job whose success proves a run's whole site chain green. */
+const SITE_BASELINE_JOB = 'Common / Install and launch (Site accessibility judge)';
+/** The baseline keys: the three lanes and the site chain. */
+const BASELINE_KEYS = Object.freeze([...LANES, 'site']);
 // Past this many guarded path names, every guarded file counts as read by every lane.
 const MAX_GUARDED_NAMES = 1500;
 
@@ -158,6 +182,49 @@ function result(kind, lanes, full, features, reason) {
 	return { kind, lanes: LANES.filter((lane) => lanes.includes(lane)), full, features, reason };
 }
 
+// Files a browser loads as they are: one in a driver tree still reaches a page.
+const WEB_ASSET = /\.(?:html?|css|m?js|cjs|svelte)$/;
+
+/**
+ * Whether a changed file can reach a site page or a shared UI window, so that
+ * Common's site chain must run.
+ * @param {string} file Repo-relative POSIX path.
+ * @param {object} ports
+ * @param {Set<string>} ports.siteClosure Tools files the site jobs run.
+ * @param {(file: string) => boolean} ports.siteRead Whether a site or web
+ *   source reads the file (a quoted path, a glob over it or its manifest id).
+ * @returns {{site: boolean, reason: string}}
+ */
+function classifySiteFile(file, { siteClosure, siteRead }) {
+	const verdict = (site, reason) => ({ site, reason });
+	if (
+		INFRASTRUCTURE_FILES.includes(file) ||
+		INFRASTRUCTURE_PREFIXES.some((p) => file.startsWith(p))
+	)
+		return verdict(true, 'shared infrastructure');
+	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file))
+		return siteRead(file) ? verdict(true, 'read by a site source') : verdict(false, 'docs');
+	if (file.startsWith(SITE_PREFIX)) return verdict(true, 'site source');
+	if (file.startsWith(APP + '/')) {
+		if (driverTreeOf(file) !== null) {
+			if (WEB_ASSET.test(file)) return verdict(true, 'web asset in a driver tree');
+			return siteRead(file)
+				? verdict(true, 'read by a site source')
+				: verdict(false, 'driver source no site page reads');
+		}
+		if (file.endsWith('.ahk') || file.endsWith('.lua'))
+			return siteRead(file)
+				? verdict(true, 'read by a site source')
+				: verdict(false, 'shared driver source no site page reads');
+		return verdict(true, 'shared UI, data or locales');
+	}
+	if (file.startsWith(rel('tools') + '/'))
+		return siteClosure.has(file)
+			? verdict(true, 'run by the site jobs')
+			: verdict(false, 'not run by the site jobs');
+	return verdict(true, 'unclassified path');
+}
+
 /**
  * The strings a source would use to read a file: the path and each of its
  * parent directories below the top one.
@@ -179,11 +246,11 @@ function namesOf(file) {
 // ==================================================
 
 /**
- * Plans the lanes of a set of changed files.
+ * Plans the lanes and the site chain of a set of changed files.
  * @param {string[]} files Changed repo-relative paths.
- * @param {object} ports See classifyFile.
+ * @param {object} ports See classifyFile and classifySiteFile.
  * @returns {{full: boolean, lanes: Record<string, boolean>, features: string[],
- *   reasons: Record<string, string>, files: object[]}}
+ *   reasons: Record<string, string>, site: boolean, siteReason: string, files: object[]}}
  */
 function planImpact(files, ports) {
 	const records = files.map((file) => ({ file, ...classifyFile(file, ports) }));
@@ -196,7 +263,25 @@ function planImpact(files, ports) {
 				reasons[lane] = record.file + ' (' + record.reason + ')';
 			}
 	const features = [...new Set(records.flatMap((record) => record.features))].sort();
-	return { full: records.some((record) => record.full), lanes, features, reasons, files: records };
+	let site = false;
+	let siteReason = 'no changed file reaches a site page or a shared UI window';
+	for (const file of files) {
+		const decision = classifySiteFile(file, ports);
+		if (decision.site) {
+			site = true;
+			siteReason = file + ' (' + decision.reason + ')';
+			break;
+		}
+	}
+	return {
+		full: records.some((record) => record.full),
+		lanes,
+		features,
+		reasons,
+		site,
+		siteReason,
+		files: records
+	};
 }
 
 /**
@@ -281,7 +366,8 @@ function toolsNamedBy(text, from, tools) {
 }
 
 /**
- * The npm scripts a text runs, followed through package.json.
+ * The npm scripts a text runs, followed through package.json with the pre
+ * and post hooks npm runs around each.
  * @param {string} text Workflow or script text.
  * @param {Record<string, string>} scripts package.json scripts.
  * @returns {string[]} Script command lines.
@@ -296,8 +382,13 @@ function npmScriptsOf(text, scripts) {
 			const name = match[1] ? 'test' : match[2];
 			if (!name || seen.has(name) || !Object.hasOwn(scripts, name)) continue;
 			seen.add(name);
-			commands.push(scripts[name]);
-			visit(scripts[name]);
+			// npm runs a script's pre and post hooks around it.
+			for (const hook of ['pre' + name, name, 'post' + name])
+				if (Object.hasOwn(scripts, hook)) {
+					if (hook !== name) seen.add(hook);
+					commands.push(scripts[hook]);
+					visit(scripts[hook]);
+				}
 		}
 	};
 	visit(text);
@@ -305,26 +396,22 @@ function npmScriptsOf(text, scripts) {
 }
 
 /**
- * Computes, for each lane, the tools files its run reads: what its workflow,
- * its composite action and its driver tree name, their npm scripts, and the
- * transitive requires of every reached script. A data file a reached script
- * names by its basename joins too.
- * @returns {Record<string, Set<string>>}
+ * Builds the closure function shared by the lane and site closures: from seed
+ * texts, the tools files they name, their npm scripts (with each script's pre
+ * and post hooks, which npm runs around it), and the transitive requires of
+ * every reached script. A data file a reached script names by its basename
+ * joins too. Each script's own reads are computed once across closures.
+ * @returns {(seeds: {text: string, from: string}[], options?: {through?: (file: string) => boolean}) => Set<string>}
+ *   options.through decides whether a reached script's own reads join.
  */
-function laneToolClosure() {
+function toolCloser() {
 	const tools = toolsIndex(trackedUnder(rel('tools')));
 	const scripts = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
-	const read = (file) => {
-		const absolute = path.join(REPO_ROOT, file);
-		return fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '';
-	};
-	const sharedMentions = mentionsIn([APP + '/_shared', rel('packages')]);
 	const texts = new Map();
 	const readOnce = (file) => {
-		if (!texts.has(file)) texts.set(file, read(file));
+		if (!texts.has(file)) texts.set(file, readRepoFile(file));
 		return texts.get(file);
 	};
-	// A script's own reads do not depend on the lane: computed once.
 	const deps = new Map();
 	const depsOf = (file) => {
 		if (!deps.has(file)) {
@@ -347,12 +434,7 @@ function laneToolClosure() {
 			);
 		return spellings.get(file);
 	};
-	const closure = {};
-	for (const lane of LANES) {
-		const entries = [
-			rel('github.workflows', 'ci-' + lane + '.yml'),
-			rel('github') + '/actions/build-' + lane + '/action.yml'
-		];
+	return (seeds, { through = () => true } = {}) => {
 		const reached = new Set();
 		const queue = [];
 		const reach = (file) => {
@@ -361,21 +443,14 @@ function laneToolClosure() {
 				queue.push(file);
 			}
 		};
-		for (const entry of entries) {
-			const text = read(entry);
-			for (const file of toolsNamedBy(text, entry, tools)) reach(file);
+		for (const { text, from } of seeds) {
+			for (const file of toolsNamedBy(text, from, tools)) reach(file);
 			for (const command of npmScriptsOf(text, scripts))
 				for (const file of toolsNamedBy(command, 'package.json', tools)) reach(file);
 		}
-		for (const file of toolsNamedBy(
-			[...sharedMentions, ...mentionsIn([APP + '/' + lane])].join('\n'),
-			'package.json',
-			tools
-		))
-			reach(file);
 		while (queue.length > 0) {
 			const file = queue.shift();
-			if (!CODE_FILE.test(file)) continue;
+			if (!CODE_FILE.test(file) || !through(file)) continue;
 			for (const named of depsOf(file)) reach(named);
 		}
 		const spelled = new Set();
@@ -385,9 +460,91 @@ function laneToolClosure() {
 			if (reached.has(file) || CODE_FILE.test(file)) continue;
 			if (spelled.has(path.posix.basename(file))) reached.add(file);
 		}
-		closure[lane] = reached;
+		return reached;
+	};
+}
+
+/** Reads a repository file, or an empty text when it does not exist. */
+function readRepoFile(file) {
+	const absolute = path.join(REPO_ROOT, file);
+	return fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '';
+}
+
+/**
+ * Computes, for each lane, the tools files its run reads: what its workflow,
+ * its composite action and its driver tree name, and their closure.
+ * @param {(seeds: object[]) => Set<string>} [closeOver] A shared toolCloser.
+ * @returns {Record<string, Set<string>>}
+ */
+function laneToolClosure(closeOver = toolCloser()) {
+	const sharedMentions = mentionsIn([APP + '/_shared', rel('packages')]);
+	const closure = {};
+	for (const lane of LANES) {
+		const entries = [
+			rel('github.workflows', 'ci-' + lane + '.yml'),
+			rel('github') + '/actions/build-' + lane + '/action.yml'
+		];
+		closure[lane] = closeOver([
+			...entries.map((entry) => ({ text: readRepoFile(entry), from: entry })),
+			{
+				text: [...sharedMentions, ...mentionsIn([APP + '/' + lane])].join('\n'),
+				from: 'package.json'
+			}
+		]);
 	}
 	return closure;
+}
+
+/** The web source root: the site and the shared web modules beside it. */
+const WEB_ROOT = path.posix.dirname(rel('site'));
+/** Root files the site build reads besides the web sources. */
+const SITE_CONFIG_FILES = Object.freeze(['vite.config.js']);
+
+/**
+ * The text of the site chain jobs of ci-common.yml, each job from its key to
+ * the next job key.
+ * @param {string} text Workflow text.
+ * @returns {string}
+ */
+function siteJobsText(text) {
+	const lines = text.split('\n');
+	const parts = [];
+	for (const job of SITE_CHAIN_JOBS) {
+		const start = lines.indexOf('  ' + job + ':');
+		if (start < 0) throw new Error('ci-common.yml has no site chain job ' + job + '.');
+		let end = start + 1;
+		while (end < lines.length && !/^ {2}[a-z0-9-]+:$/.test(lines[end])) end += 1;
+		parts.push(lines.slice(start, end).join('\n'));
+	}
+	return parts.join('\n');
+}
+
+/**
+ * The tools files the site chain runs: what its jobs and the site build
+ * configuration name and the tools the web sources name, with their closure.
+ * @param {(seeds: object[]) => Set<string>} [closeOver] A shared toolCloser.
+ * @returns {Set<string>}
+ */
+function siteToolClosure(closeOver = toolCloser()) {
+	const workflow = rel('github.workflows', 'ci-common.yml');
+	return closeOver(
+		[
+			{ text: siteJobsText(readRepoFile(workflow)), from: workflow },
+			// Its comments name maintainer tools a folder move uses; the build runs none.
+			...SITE_CONFIG_FILES.map((file) => ({
+				text: readRepoFile(file).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''),
+				from: file
+			})),
+			// The web sources execute the tools they name at build time; the shared
+			// tree and the packages run in the browser and name tools only in prose.
+			{ text: mentionsIn([WEB_ROOT]).join('\n'), from: 'package.json' }
+		],
+		{
+			// The shared infrastructure's path tables name every maintainer tool in
+			// prose, and a change to it runs the chain whatever it reads.
+			through: (file) => !INFRASTRUCTURE_PREFIXES.some((prefix) => file.startsWith(prefix))
+		}
+	);
 }
 
 /**
@@ -536,22 +693,146 @@ function quotedReadPort(files) {
 }
 
 /**
+ * The folder a guarded file's reads must go below to count: its driver or
+ * shared tree for an application file, its top folder otherwise. A string
+ * naming only that folder (repo_paths' table of tree roots) reads no file.
+ * @param {string} file Repo-relative path.
+ * @returns {string}
+ */
+function siteGuardRoot(file) {
+	if (file.startsWith(APP + '/'))
+		return file
+			.split('/')
+			.slice(0, APP.split('/').length + 1)
+			.join('/');
+	return file.includes('/') ? file.split('/')[0] : '';
+}
+
+/**
+ * Whether a quoted string a site source holds reads a file: the file itself, a
+ * folder above it below its guard root, or a glob over it (a template
+ * placeholder counts as a wildcard, a leading slash or ./ as the repository root).
+ * @param {string} read The quoted string, without its quotes.
+ * @param {string} file Repo-relative path.
+ * @returns {boolean}
+ */
+function siteStringReads(read, file) {
+	const clean = read.replace(/^\.?\//, '').replace(/\$\{[^}]*\}/g, '*');
+	if (clean === '') return false;
+	if (/[*?]/.test(clean)) return globToRegExp(clean).test(file);
+	const folder = clean.replace(/\/+$/, '');
+	if (file === folder) return true;
+	const root = siteGuardRoot(file);
+	return folder.length > root.length && file.startsWith(folder + '/');
+}
+
+/**
+ * Builds the site read port: one git grep over the web sources, the shared
+ * tree, the packages, the site build configuration and the code the site jobs
+ * run, for every quoted string that starts with the top folder of a guarded
+ * changed file, and for the quoted manifest ids of its folders.
+ * @param {string[]} files Changed files the guard applies to.
+ * @param {Set<string>} siteClosure Tools files the site jobs run.
+ * @returns {(file: string) => boolean}
+ */
+function siteReadPort(files, siteClosure) {
+	if (files.length === 0) return () => false;
+	if (files.length > MAX_GUARDED_NAMES) return () => true;
+	const ids = idsByPath();
+	// Like a quoted folder, an id counts only below the file's guard root, and
+	// only for an application file: the site tools name docs ids to write
+	// their generated pages (repo-paths.md), never to read one.
+	const idsOf = (file) =>
+		file.startsWith(APP + '/')
+			? namesOf(file)
+					.filter((name) => name.length > siteGuardRoot(file).length)
+					.flatMap((name) => ids.get(name) || [])
+			: [];
+	const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const tops = [
+		...new Set(files.map((file) => (file.startsWith(APP + '/') ? APP : file.split('/')[0])))
+	];
+	const quote = '["\'`]';
+	const patterns = [
+		...tops.map((top) => quote + '(\\.?/)?' + escape(top) + '(/[^"\'`]*)?' + quote),
+		...[...new Set(files.flatMap(idsOf))].map((id) => quote + escape(id) + quote)
+	];
+	// Code a browser or the site build runs; the shared tree's Lua and
+	// AutoHotkey, corpus texts and package manifests (whose paths are their
+	// package's own) read nothing for a page.
+	const code = ['js', 'cjs', 'mjs', 'ts', 'svelte', 'html'];
+	const roots = [
+		...[WEB_ROOT, APP + '/_shared', rel('packages')].flatMap((root) =>
+			code.map((extension) => ':(glob)' + root + '/**/*.' + extension)
+		),
+		...SITE_CONFIG_FILES,
+		// A unit check the closure reaches names files to assert on them, and a
+		// path table (generated, or the shared infrastructure, whose change runs
+		// the chain anyway) spells every folder: none builds a page.
+		...[...siteClosure].filter(
+			(file) =>
+				CODE_FILE.test(file) &&
+				!/^test[-_]/.test(path.posix.basename(file)) &&
+				!file.includes('/_generated/') &&
+				!INFRASTRUCTURE_PREFIXES.some((prefix) => file.startsWith(prefix))
+		)
+	];
+	const patternFile = path.join(os.tmpdir(), 'change-impact-site-' + process.pid + '.txt');
+	fs.writeFileSync(patternFile, patterns.join('\n') + '\n', 'utf8');
+	let output = '';
+	try {
+		output = git([
+			'grep',
+			'-h',
+			'-o',
+			'-E',
+			'-f',
+			patternFile,
+			'--',
+			...roots,
+			':(exclude,glob)**/*.md',
+			...manifestProjections(roots).map((file) => ':(exclude)' + file)
+		]);
+	} catch (error) {
+		if (error.status !== 1) throw error;
+	} finally {
+		fs.rmSync(patternFile, { force: true });
+	}
+	const reads = [
+		...new Set(
+			output
+				.split('\n')
+				.filter((line) => line.length > 2)
+				.map((line) => line.slice(1, -1))
+		)
+	];
+	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));
+}
+
+/**
  * The repository ports for a set of changed files.
  * @param {string[]} files Changed files.
  * @returns {object} classifyFile ports.
  */
 function repositoryPorts(files) {
+	const docs = (file) => DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file);
 	const guarded = files.filter(
-		(file) =>
-			file.startsWith(SITE_PREFIX) ||
-			driverTreeOf(file) !== null ||
-			DOCS_PREFIXES.some((p) => file.startsWith(p)) ||
-			DOCS_ROOT_FILE.test(file)
+		(file) => file.startsWith(SITE_PREFIX) || driverTreeOf(file) !== null || docs(file)
 	);
+	const siteGuarded = files.filter(
+		(file) =>
+			driverTreeOf(file) !== null ||
+			docs(file) ||
+			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
+	);
+	const closeOver = toolCloser();
+	const siteClosure = siteToolClosure(closeOver);
 	return {
 		domains: Features.featureDomains(REPO_ROOT),
-		closure: laneToolClosure(),
-		named: quotedReadPort(guarded)
+		closure: laneToolClosure(closeOver),
+		named: quotedReadPort(guarded),
+		siteClosure,
+		siteRead: siteReadPort(siteGuarded, siteClosure)
 	};
 }
 
@@ -575,14 +856,16 @@ function changedSince(base) {
 // ==================================================
 
 /**
- * For each lane, the head of the newest dev push whose verdict for that lane
- * succeeded, or null when none of the last runs proves the lane green.
+ * For each lane and for the site chain, the head of the newest dev push whose
+ * verdict for that lane (whose site judge, for the site chain) succeeded, or
+ * null when none of the last runs proves it green.
  * @param {string} repository owner/name.
  * @param {(endpoint: string) => object} readApi Parsed GitHub API read.
  * @param {(sha: string) => boolean} descends Whether HEAD descends from a commit.
- * @returns {Record<string, string|null>}
+ * @param {Record<string, string>} [runs] Filled with the run id of each baseline found.
+ * @returns {Record<string, string|null>} Keyed by lane and site.
  */
-function laneBaselines(repository, readApi, descends) {
+function laneBaselines(repository, readApi, descends, runs = {}) {
 	if (!REPOSITORY_PATTERN.test(repository)) throw new Error('Invalid repository: ' + repository);
 	const prefix = '/repos/' + repository + '/actions';
 	const listing = readApi(
@@ -592,19 +875,22 @@ function laneBaselines(repository, readApi, descends) {
 	);
 	if (!listing || !Array.isArray(listing.workflow_runs))
 		throw new Error('The CI run listing is malformed.');
-	const baselines = Object.fromEntries(LANES.map((lane) => [lane, null]));
+	const baselines = Object.fromEntries(BASELINE_KEYS.map((key) => [key, null]));
 	for (const run of listing.workflow_runs) {
-		if (LANES.every((lane) => baselines[lane] !== null)) break;
+		if (BASELINE_KEYS.every((key) => baselines[key] !== null)) break;
 		if (!SHA_PATTERN.test(run.head_sha)) throw new Error('A dev run has no valid head SHA.');
 		if (run.conclusion === 'cancelled' || !descends(run.head_sha)) continue;
 		const green = greenLaneVerdicts(prefix + '/runs/' + run.id + '/jobs?filter=latest', readApi);
-		for (const lane of LANES)
-			if (baselines[lane] === null && green.has(lane)) baselines[lane] = run.head_sha;
+		for (const key of BASELINE_KEYS)
+			if (baselines[key] === null && green.has(key)) {
+				baselines[key] = run.head_sha;
+				runs[key] = String(run.id);
+			}
 	}
 	return baselines;
 }
 
-/** The lanes whose verdict job succeeded in one run, read page by page. */
+/** The lanes whose verdict job succeeded in one run, and site when its judge did, read page by page. */
 function greenLaneVerdicts(endpoint, readApi) {
 	const { API_PAGE_SIZE } = require('./github-api-page.cjs');
 	const green = new Set();
@@ -612,10 +898,12 @@ function greenLaneVerdicts(endpoint, readApi) {
 		const answer = readApi(endpoint + '&per_page=' + API_PAGE_SIZE + '&page=' + page);
 		if (!answer || !Array.isArray(answer.jobs) || typeof answer.total_count !== 'number')
 			throw new Error('The CI job listing is malformed.');
-		for (const job of answer.jobs)
+		for (const job of answer.jobs) {
+			if (job.conclusion !== 'success') continue;
 			for (const lane of LANES)
-				if (job.name === LANE_TITLES[lane] + ' / ' + VERDICT_JOB && job.conclusion === 'success')
-					green.add(lane);
+				if (job.name === LANE_TITLES[lane] + ' / ' + VERDICT_JOB) green.add(lane);
+			if (job.name === SITE_BASELINE_JOB) green.add('site');
+		}
 		seen += answer.jobs.length;
 		if (answer.jobs.length === 0 || seen >= answer.total_count) return green;
 	}
@@ -628,8 +916,12 @@ function greenLaneVerdicts(endpoint, readApi) {
 // ==================================================
 
 /**
- * Plans the lanes of one CI run and writes lane_windows, lane_macos and
- * lane_linux; a lane the manual selection left out stays out.
+ * Plans one CI run: the native lanes, each running lane's Unit scope, and
+ * Common's site chain. Writes lane_<lane>, unit_scope_<lane> (the JSON the
+ * lane receives), unit_rows_<lane> (its persisted summary), common_site, and,
+ * when the site chain is skipped, site_source_run and site_source_sha: the
+ * run whose tested site the deployment reuses, since its site inputs are the
+ * same. A lane the manual selection left out stays out.
  * @param {object} env Process environment.
  * @param {object} io
  * @param {(text: string) => void} io.output GITHUB_OUTPUT writer.
@@ -639,7 +931,7 @@ function greenLaneVerdicts(endpoint, readApi) {
  * @param {object} [io.repo] Repository seams for the tests.
  */
 function main(env, io) {
-	const repo = io.repo || { changedSince, repositoryPorts };
+	const repo = io.repo || { changedSince, repositoryPorts, unitScope: repositoryUnitScope };
 	const selected = {};
 	for (const lane of LANES) {
 		const value = env['CI_LANE_' + lane.toUpperCase()];
@@ -651,24 +943,40 @@ function main(env, io) {
 	const rows = [];
 	let features = [];
 	const lanes = { ...selected };
+	const scopes = Object.fromEntries(
+		LANES.map((lane) => [lane, UnitScope.fullScope(lane, scope.reason)])
+	);
+	const site = { runs: true, reason: scope.reason, run: '', sha: '' };
 	if (!scope.narrow) {
 		for (const lane of LANES)
 			rows.push([lane, selected[lane], selected[lane] ? scope.reason : 'not selected']);
 	} else {
 		// One changed-file set per distinct baseline: a pull request has one,
-		// a dev push one per lane.
+		// a dev push one per lane and one for the site chain.
 		let bases;
+		const baseRuns = {};
 		if (env.CI_EVENT === 'pull_request') {
 			if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');
-			bases = Object.fromEntries(LANES.map((lane) => [lane, env.CI_PR_BASE]));
+			bases = Object.fromEntries(BASELINE_KEYS.map((key) => [key, env.CI_PR_BASE]));
 		} else {
 			bases = laneBaselines(
 				env.GITHUB_REPOSITORY,
 				io.readApi,
-				(sha) => repo.changedSince(sha) !== null
+				(sha) => repo.changedSince(sha) !== null,
+				baseRuns
 			);
 		}
 		const plans = new Map();
+		const planOf = (base) => {
+			if (!plans.has(base)) {
+				const files = repo.changedSince(base);
+				plans.set(
+					base,
+					files === null ? null : { files, plan: planImpact(files, repo.repositoryPorts(files)) }
+				);
+			}
+			return plans.get(base);
+		};
 		for (const lane of LANES) {
 			if (!selected[lane]) {
 				rows.push([lane, false, 'not selected']);
@@ -683,14 +991,7 @@ function main(env, io) {
 				]);
 				continue;
 			}
-			if (!plans.has(base)) {
-				const files = repo.changedSince(base);
-				plans.set(
-					base,
-					files === null ? null : { files, plan: planImpact(files, repo.repositoryPorts(files)) }
-				);
-			}
-			const entry = plans.get(base);
+			const entry = planOf(base);
 			if (entry === null) {
 				rows.push([lane, true, 'HEAD does not descend from ' + base.slice(0, 12)]);
 				continue;
@@ -702,6 +1003,7 @@ function main(env, io) {
 			}
 			features = [...new Set([...features, ...entry.plan.features])].sort();
 			lanes[lane] = entry.plan.lanes[lane];
+			if (lanes[lane]) scopes[lane] = repo.unitScope(lane, entry.plan, base);
 			rows.push([
 				lane,
 				lanes[lane],
@@ -712,17 +1014,68 @@ function main(env, io) {
 					base.slice(0, 12)
 			]);
 		}
+		const siteBase = bases.site;
+		if (siteBase === null) site.reason = 'no green site judge among the last dev pushes';
+		else {
+			const entry = planOf(siteBase);
+			const since = ' since ' + siteBase.slice(0, 12);
+			if (entry === null) site.reason = 'HEAD does not descend from ' + siteBase.slice(0, 12);
+			else if (entry.files.length > 0 && entry.plan.site)
+				site.reason = entry.plan.siteReason + ' — ' + entry.files.length + ' file(s)' + since;
+			else {
+				site.runs = false;
+				site.reason =
+					(entry.files.length === 0 ? 'no change' : entry.plan.siteReason) +
+					since +
+					'; the deployment reuses the site that run tested';
+				// A pull request never deploys, so it names no run to reuse.
+				if (env.CI_EVENT !== 'pull_request') {
+					site.run = baseRuns.site;
+					site.sha = siteBase;
+				}
+			}
+		}
 	}
 	for (const [lane, runs, reason] of rows)
 		io.log(LANE_TITLES[lane] + ' lane ' + (runs ? 'runs' : 'skipped') + ': ' + reason + '.');
-	io.summary(summaryTable(scope, rows, features));
+	for (const lane of LANES)
+		if (lanes[lane])
+			io.log(
+				LANE_TITLES[lane] + ' Unit stage ' + scopes[lane].mode + ': ' + scopes[lane].reason + '.'
+			);
+	io.log('Common site chain ' + (site.runs ? 'runs' : 'skipped') + ': ' + site.reason + '.');
+	io.summary(summaryTable(scope, rows, features, { lanes, scopes, site }));
 	for (const lane of LANES) io.output('lane_' + lane + '=' + String(lanes[lane]) + '\n');
+	for (const lane of LANES) {
+		const { mode, rows: unitRows, files } = scopes[lane];
+		io.output('unit_scope_' + lane + '=' + JSON.stringify({ mode, rows: unitRows, files }) + '\n');
+		io.output('unit_rows_' + lane + '=' + UnitScope.summary(scopes[lane]) + '\n');
+	}
+	io.output('common_site=' + String(site.runs) + '\n');
+	io.output('site_source_run=' + site.run + '\n');
+	io.output('site_source_sha=' + site.sha + '\n');
 	return lanes;
 }
 
 /**
+ * The Unit scope of one lane from the repository: verify-change's test
+ * selection over the changes since the lane's baseline, with the changed
+ * lines of multi-feature data files read from that range.
+ * @param {string} lane
+ * @param {object} plan planImpact of the lane's changes.
+ * @param {string} base The lane's baseline commit.
+ * @returns {object} unitScope result.
+ */
+function repositoryUnitScope(lane, plan, base) {
+	// Required here: verify-change requires this module for its lane rule.
+	const Verify = require('../test/verify-change.cjs');
+	const changedText = Verify.diffTextReader(base + '..HEAD');
+	return UnitScope.unitScope(lane, plan, (files) => Verify.driverTestScope(files, changedText));
+}
+
+/**
  * The nightly backstop: dispatches a full CI run of dev unless a run on the
- * current dev head already passed every native lane verdict.
+ * current dev head already passed every native lane verdict and the site judge.
  * @param {string} repository owner/name.
  * @param {object} io
  * @param {(endpoint: string) => object} io.readApi Parsed GitHub API read.
@@ -754,11 +1107,11 @@ function nightly(repository, { readApi, dispatch, log }) {
 			prefix + '/actions/runs/' + run.id + '/jobs?filter=latest',
 			readApi
 		);
-		if (LANES.every((lane) => green.has(lane))) {
+		if (BASELINE_KEYS.every((key) => green.has(key))) {
 			log(
 				'Run ' +
 					run.id +
-					' already passed every lane on ' +
+					' already passed every lane and the site chain on ' +
 					head.sha.slice(0, 12) +
 					': nothing dispatched.'
 			);
@@ -770,10 +1123,17 @@ function nightly(repository, { readApi, dispatch, log }) {
 	return true;
 }
 
-/** Renders the plan for the run summary. */
-function summaryTable(scope, rows, features) {
+/**
+ * Renders the plan for the run summary.
+ * @param {{narrow: boolean, reason: string}} scope
+ * @param {Array<[string, boolean, string]>} rows Lane decisions.
+ * @param {string[]} features Features touched.
+ * @param {object} [details] Lane results, Unit scopes and the site decision.
+ * @returns {string}
+ */
+function summaryTable(scope, rows, features, details = null) {
 	const escape = (text) => String(text).replace(/\|/g, '\\|');
-	return [
+	const lines = [
 		'## Change impact plan',
 		'',
 		'Scope: ' +
@@ -781,9 +1141,9 @@ function summaryTable(scope, rows, features) {
 				? 'narrowed to the changed files (' + scope.reason + ')'
 				: 'full (' + scope.reason + ')') +
 			'.',
-		'Common always runs. A nightly full run on dev catches what a narrowed run left out.',
+		'Common always runs its Unit and Integration stages. A nightly full run on dev catches what a narrowed run left out.',
 		'',
-		'| Lane | Decision | Why |',
+		'| Job | Decision | Why |',
 		'| --- | --- | --- |',
 		...rows.map(
 			([lane, runs, reason]) =>
@@ -794,13 +1154,44 @@ function summaryTable(scope, rows, features) {
 				' | ' +
 				escape(reason) +
 				' |'
-		),
+		)
+	];
+	if (details) {
+		for (const lane of LANES)
+			if (details.lanes[lane]) {
+				const unit = details.scopes[lane];
+				lines.push(
+					'| ' +
+						LANE_TITLES[lane] +
+						' Unit tests | ' +
+						(unit.mode === UnitScope.FULL
+							? 'every row'
+							: 'rows: ' +
+								(unit.rows.join(', ') || 'none') +
+								' (' +
+								unit.files.length +
+								' file(s))') +
+						' | ' +
+						escape(unit.reason) +
+						' |'
+				);
+			}
+		lines.push(
+			'| Common site chain | ' +
+				(details.site.runs ? 'runs' : 'skipped') +
+				' | ' +
+				escape(details.site.reason) +
+				' |'
+		);
+	}
+	lines.push(
 		'',
 		features.length
 			? 'Features touched: ' + features.join(', ') + '.'
 			: 'No feature domain touched.',
 		''
-	].join('\n');
+	);
+	return lines.join('\n');
 }
 
 if (require.main === module) {
@@ -841,10 +1232,18 @@ if (require.main === module) {
 
 module.exports = {
 	LANES,
+	SITE_CHAIN_JOBS,
+	SITE_BASELINE_JOB,
 	INFRASTRUCTURE_PREFIXES,
 	INFRASTRUCTURE_FILES,
 	DOCS_PREFIXES,
 	classifyFile,
+	classifySiteFile,
+	siteStringReads,
+	siteReadPort,
+	siteToolClosure,
+	siteJobsText,
+	repositoryUnitScope,
 	lanesOfAppFile,
 	namesOf,
 	quotedReadPattern,
