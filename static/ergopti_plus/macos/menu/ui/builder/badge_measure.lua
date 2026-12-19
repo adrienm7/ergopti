@@ -32,6 +32,7 @@ local M = {}
 local Logger = require("core.logger.engine.logger")
 local Centre = require("menu.engine.badge_centre")
 local Json   = require("core.text.engine.json")
+local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "menu.badge_measure"
 
@@ -101,9 +102,8 @@ function M.start(deps)
 		refused = {}, attempts = {}, misses = {}, last = nil,
 		measure_timer = nil, close_timer = nil,
 	}
-	local count = 0
-	for _ in pairs(record.entries) do count = count + 1 end
-	Logger.info(LOG, "Badge centring started (macOS %s, %d measured content(s)).", os_version, count)
+	Logger.info(LOG, "Badge centring started (macOS %s, %d measured content(s)).", os_version,
+		TableUtil.count(record.entries))
 	return true
 end
 
