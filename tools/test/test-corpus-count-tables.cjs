@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Corpus Count Tables Test
  * DESCRIPTION:
- * Pins the count-table format of the corpus frequency folder (ergopti-count-table)
+ * Pins the count-table format of the corpus frequency folders (ergopti-count-table)
  * and its importer, tools/build/import-count-tables.cjs: every committed table
  * passes the codegen's strict reader, has its pinned source and its register
  * entry with the same URL; the importer's rules give hand-written counts on
@@ -48,9 +48,11 @@ let checks = 0;
 {
 	const engine = Analysis.loadEngine();
 	const sources = JSON.parse(
-		fs.readFileSync(path.join(CORPUS, 'count_table_sources.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('corpus.common', 'count_table_sources.json'), 'utf8')
 	);
-	const register = JSON.parse(fs.readFileSync(path.join(CORPUS, 'register.json'), 'utf8')).files;
+	const register = JSON.parse(
+		fs.readFileSync(repoPaths.abs('corpus.common', 'register.json'), 'utf8')
+	).files;
 	const outputs = new Set(sources.tables.map((source) => source.output));
 	const committed = [];
 	const walk = (dir) => {
@@ -61,7 +63,12 @@ let checks = 0;
 				committed.push(path.relative(CORPUS, full).split(path.sep).join('/'));
 		}
 	};
-	walk(path.join(CORPUS, 'frequency'));
+	// Each language keeps its count tables in its own frequency folder.
+	const languages = repoPaths.abs('corpus.languages');
+	for (const language of fs.readdirSync(languages)) {
+		const frequency = path.join(languages, language, 'frequency');
+		if (fs.existsSync(frequency)) walk(frequency);
+	}
 	assert(committed.length >= 3, 'the count tables are committed');
 	for (const file of committed) {
 		assert(outputs.has(file), `${file} has a pinned source`);
@@ -401,7 +408,7 @@ let checks = 0;
 {
 	const engine = Import.engineWithLibrary();
 	const text = fs.readFileSync(
-		path.join(CORPUS, 'original', 'fr', 'corpus_nemolivier.txt'),
+		repoPaths.abs('corpus.languages', 'french', 'original', 'corpus_nemolivier.txt'),
 		'utf8'
 	);
 	const counts = plain(engine.ngramsFromText(text));

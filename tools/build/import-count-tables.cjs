@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Count Table Import
  * DESCRIPTION:
- * Builds the count tables of the corpus frequency folder (format ergopti-count-table)
+ * Builds the count tables of the corpus frequency folders (format ergopti-count-table)
  * from the pinned sources of the corpus count_table_sources.json: a large
  * corpus ships its character, bigram and trigram counts and its most frequent
  * words, never its text. The layout analysis codegen reads the tables
@@ -65,10 +65,10 @@ const Analysis = require('../codegen/codegen-layout-analysis-data-js.cjs');
 const ANONYMISATION = /^<fs\s+type="anonymisation"\s*>$/;
 
 const CORPUS_DIR = repoPaths.abs('corpus');
-const REGISTER_REL = repoPaths.rel('corpus', 'register.json');
-const SOURCES_PATH = path.join(CORPUS_DIR, 'count_table_sources.json');
+const REGISTER_REL = repoPaths.rel('corpus.common', 'register.json');
+const SOURCES_PATH = repoPaths.abs('corpus.common', 'count_table_sources.json');
 const ANALYSIS_DATA_PATH = shared('ui', 'layout_analysis', '_generated', 'analysis_data.js');
-const REGISTER_PATH = path.join(CORPUS_DIR, 'register.json');
+const REGISTER_PATH = repoPaths.abs('corpus.common', 'register.json');
 const KINDS = [
 	'leipzig_sentences',
 	'lexique_words',

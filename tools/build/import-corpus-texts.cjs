@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Corpus Text Import
  * DESCRIPTION:
- * Writes the Project Gutenberg and Wikisource texts of the corpus original folder
+ * Writes the Project Gutenberg and Wikisource texts of the corpus original folders
  * from the pinned sources of the corpus text_sources.json: an ebook between
  * its START and END markers, without the Project Gutenberg header, licence
  * footer or name; a Wikisource work as the paragraphs of its listed page
@@ -55,9 +55,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
 
 const CORPUS_DIR = repoPaths.abs('corpus');
-const REGISTER_REL = repoPaths.rel('corpus', 'register.json');
-const SOURCES_PATH = path.join(CORPUS_DIR, 'text_sources.json');
-const REGISTER_PATH = path.join(CORPUS_DIR, 'register.json');
+const REGISTER_REL = repoPaths.rel('corpus.common', 'register.json');
+const SOURCES_PATH = repoPaths.abs('corpus.common', 'text_sources.json');
+const REGISTER_PATH = repoPaths.abs('corpus.common', 'register.json');
 const START_MARKER = '*** START OF';
 const END_MARKER = '*** END OF';
 const CLOSING_LINE = /^End of (?:the )?Project Gutenberg/i;

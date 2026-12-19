@@ -179,7 +179,7 @@ local CANONICAL_LAYOUT_MENU = {
 	"list:layout_emulation",
 	-- UPDATED 2026-12-19 (maintainer): the emulated layers belong to the
 	-- emulation block; the tuning header now covers only the settings shared
-	-- by every layout, system or emulated (docs/memory/maintainer-decisions.md,
+	-- by every layout, system or emulated (maintainer decision
 	-- « The layout menu regrouped: emulation keeps its layers »).
 	"list:layout_features_base",
 	"list:layout_features_altgr",

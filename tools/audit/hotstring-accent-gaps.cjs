@@ -7,7 +7,7 @@
  * Lists the frequent French words with â, ê, î, ô, û, ï, ë, ü, ÿ or œ that
  * the shipped neutral and French autocorrection rules leave uncorrected when
  * typed without the accent, from the OpenSubtitles 2018 frequency lists under
- * the corpus frequency folder. Each word is typed key by key through the engine of
+ * the corpus frequency folders. Each word is typed key by key through the engine of
  * packages/hotstrings-web with every rule of both files loaded, as the
  * catalogue regression test does. A word whose unaccented spelling is a French
  * or common English word too is listed as skipped, with the reason, and never
@@ -29,7 +29,6 @@ const { parse } = require('smol-toml');
 const ROOT = path.resolve(__dirname, '..', '..');
 const repoPaths = require('../lib/repo-paths.cjs');
 const CATALOGUE = repoPaths.abs('hotstrings', 'data', 'catalogue');
-const FREQUENCY = repoPaths.abs('corpus', 'frequency', 'opensubtitles_2018');
 const MATCHER = path.join(ROOT, 'packages', 'hotstrings-web', 'src', 'matcher.ts');
 const RULE_FILES = ['autocorrection.toml', path.join('french', 'autocorrection.toml')];
 
@@ -52,12 +51,18 @@ const REVIEWED = new Map([
 
 /**
  * Reads one "word count" frequency list.
- * @param {string} name The file under the frequency folder.
+ * @param {string} language The corpus language folder (french, english).
+ * @param {string} name The file under its OpenSubtitles 2018 frequency folder.
  * @returns {Map<string, number>} Counts by word.
  */
-function frequencies(name) {
+function frequencies(language, name) {
 	const counts = new Map();
-	for (const line of fs.readFileSync(path.join(FREQUENCY, name), 'utf8').split('\n')) {
+	for (const line of fs
+		.readFileSync(
+			repoPaths.abs('corpus.languages', language, 'frequency', 'opensubtitles_2018', name),
+			'utf8'
+		)
+		.split('\n')) {
 		const [word, count] = line.trim().split(/\s+/);
 		if (word && count) counts.set(word, Number(count));
 	}
@@ -122,8 +127,8 @@ async function main() {
 	if (!Number.isSafeInteger(minimum) || minimum < 1)
 		throw new Error('--min needs a positive integer');
 	const { HotstringMatcher } = await import(pathToFileURL(MATCHER).href);
-	const french = frequencies('fr_50k.txt');
-	const english = frequencies('en_50k.txt');
+	const french = frequencies('french', 'fr_50k.txt');
+	const english = frequencies('english', 'en_50k.txt');
 	const { hotstrings, triggers } = rules();
 	const matcher = new HotstringMatcher(hotstrings);
 	const candidates = [];

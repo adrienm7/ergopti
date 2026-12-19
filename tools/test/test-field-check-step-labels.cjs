@@ -17,7 +17,7 @@
  * declared: report.step("<id>", …), ComposerCheck_Step(…, "<id>", …) and the
  * { step = "<id>" } tables of the signal lists.
  *
- * USAGE: node tools/test/test-field-check-step-labels.cjs
+ * USAGE: npm run test:field-check-step-labels
  * ==============================================================================
  */
 

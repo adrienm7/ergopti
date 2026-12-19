@@ -7,7 +7,7 @@
 		"ergopti": "static/ergopti",
 		"ergoptia": "static/ergopti_plus",
 		"layouts": "static/layouts",
-		"corpus": "src/shared/corpus",
+		"corpus": "{packages}/analysis/corpus",
 		"benchmarks": "static/benchmarks",
 		"site_img": "{site.assets}/img",
 		"site_media": "{site.assets}/media",
@@ -54,6 +54,8 @@
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/hotstrings-web",
 		"keyviz": "{packages}/layout/keyviz",
+		"corpus.common": "{corpus}/catalog/common",
+		"corpus.languages": "{corpus}/catalog/languages",
 		"ergopti.linux": "{ergopti}/linux",
 		"site.assets": "{site}/static"
 	},
@@ -72,6 +74,15 @@
 			"url": "corpus",
 			"from": "corpus"
 		},
+		{ "url": "corpus", "from": "corpus.common", "exclude": ["code/**"] },
+		{ "url": "corpus", "from": "corpus", "path": "src/common", "exclude": ["index.js"] },
+		{ "url": "corpus/original/code", "from": "corpus.common", "path": "code" },
+		{ "url": "corpus/original/de", "from": "corpus.languages", "path": "german/original" },
+		{ "url": "corpus/original/en", "from": "corpus.languages", "path": "english/original" },
+		{ "url": "corpus/original/es", "from": "corpus.languages", "path": "spanish/original" },
+		{ "url": "corpus/original/fr", "from": "corpus.languages", "path": "french/original" },
+		{ "url": "corpus/original/it", "from": "corpus.languages", "path": "italian/original" },
+		{ "url": "corpus/frequency", "from": "corpus.languages", "path": "*/frequency" },
 		{
 			"url": "src/shared/layouts/registry",
 			"from": "layouts.registry"
@@ -117,7 +128,6 @@
 		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
 		{ "task": "Change a layout variant or another layout", "path": "{layouts}" },
 		{ "task": "Change the layout registry the apps download", "path": "{layouts.registry}" },
-		{ "task": "Change the text corpus", "path": "{corpus}" },
 		{ "task": "Change the layout benchmarks", "path": "{benchmarks}" },
 		{ "task": "Change a website page", "path": "{site.routes}" },
 		{ "task": "Change a website image, media or document", "path": "{site.assets}" },
@@ -137,7 +147,6 @@
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
 	"legacy": [
 		"benchmarks",
-		"corpus",
 		"ergopti",
 		"ergoptia",
 		"hotstrings_web",
@@ -185,7 +194,7 @@
 		"site.cname": ["static/CNAME"],
 		"site.favicon": ["static/favicon.ico"],
 		"layouts.registry": ["static/layouts/registry"],
-		"corpus": ["static/corpus"],
+		"corpus": ["static/corpus", "src/shared/corpus"],
 		"keyviz": ["packages/keyviz"]
 	}
 }
