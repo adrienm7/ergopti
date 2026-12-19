@@ -180,7 +180,10 @@ end
 local function group_colour(group)
 	local ok, Config = pcall(require, "hotstrings.engine.catalogue.config")
 	if not ok or type(Config) ~= "table" or type(Config.resolve) ~= "function" then return nil end
-	local resolved = Config.resolve(group, nil)
+	local ledger = Constants.ledger()
+	if not ledger then return nil end
+	-- A dictionary source takes its category's colour (Model.colour_group).
+	local resolved = Config.resolve(Model.colour_group(group, ledger), nil)
 	return type(resolved) == "table" and resolved.color or nil
 end
 

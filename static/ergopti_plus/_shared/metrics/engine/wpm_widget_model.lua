@@ -191,6 +191,40 @@ function M.active_source(stats, hold_s, now_s, canon)
 	return selected
 end
 
+--- Reads the dictionary's [ledger] (_shared/dictionary/data/constants.toml):
+--- the category and the sections its outputs are recorded under.
+--- @param path string Path of the dictionary constants.
+--- @param decode function TOML text → table.
+--- @return table|nil ledger { category, correction_section, completion_section }
+--- @return string|nil err
+function M.load_ledger(path, decode)
+	if type(path) ~= "string" or path == "" then return nil, "no dictionary constants path" end
+	local fh = io.open(path, "r")
+	if not fh then return nil, "cannot open " .. path end
+	local text = fh:read("*a")
+	fh:close()
+	local ok, parsed = pcall(decode, text)
+	local ledger = ok and type(parsed) == "table" and parsed.ledger or nil
+	if type(ledger) ~= "table" then return nil, "no [ledger] in " .. path end
+	for _, key in ipairs({ "category", "correction_section", "completion_section" }) do
+		if type(ledger[key]) ~= "string" or ledger[key] == "" then return nil, "[ledger] " .. key .. " missing" end
+	end
+	return ledger
+end
+
+--- The hotstring group whose colour a source takes. The dictionary records
+--- its corrections and completions under sections of its own (the source of
+--- a readout), which are not groups: they take their category's colour. Read
+--- as a group, `dictionary_completion` sent the colour lookup to a catalogue
+--- file that does not exist (field report 2026-12-19).
+--- @param source string The readout's source.
+--- @param ledger table M.load_ledger() result.
+--- @return string group
+function M.colour_group(source, ledger)
+	if source == ledger.correction_section or source == ledger.completion_section then return ledger.category end
+	return source
+end
+
 --- The colour a source paints with.
 --- @param canon table
 --- @param source string

@@ -40,9 +40,26 @@ function M.load()
 	return _constants
 end
 
---- Clears the cached canon. Tests only.
+-- The dictionary's [ledger] once read (Model.colour_group).
+local _ledger = nil
+
+--- The dictionary's [ledger], or nil when it cannot be read.
+--- @return table|nil
+function M.ledger()
+	if _ledger ~= nil then return _ledger end
+	local ledger, err = Model.load_ledger(Paths.shared("dictionary/data/constants.toml"), Codec.decode)
+	if not ledger then
+		Logger.error(LOG, "The dictionary ledger is unusable (%s) — its readouts take no group colour.", tostring(err))
+		return nil
+	end
+	_ledger = ledger
+	return _ledger
+end
+
+--- Clears the cached canon and ledger. Tests only.
 function M._reset()
 	_constants = nil
+	_ledger = nil
 end
 
 return M

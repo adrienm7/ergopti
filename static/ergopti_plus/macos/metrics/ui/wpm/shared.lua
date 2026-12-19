@@ -53,13 +53,32 @@ function M.canon()
 	return _canon
 end
 
+-- The dictionary's [ledger], read once (WPMModel.colour_group).
+local _ledger = nil
+
+--- The dictionary's [ledger], or nil (logged) when it cannot be read.
+--- @return table|nil
+local function ledger()
+	if _ledger then return _ledger end
+	local read, err = WPMModel.load_ledger(Paths.shared("dictionary/data/constants.toml"), TomlCodec.decode)
+	if not read then
+		Logger.error(LOG, "The dictionary ledger is unusable (%s).", tostring(err))
+		return nil
+	end
+	_ledger = read
+	return _ledger
+end
+
 --- A hotstring group's colour: its TOML _meta.color plus any user override.
+--- A dictionary source takes its category's colour (WPMModel.colour_group).
 --- @param group string
 --- @return string|nil
 function M.resolve_group_hex(group)
 	local ok, hs_cfg = pcall(require, "hotstrings.engine.catalogue.config")
 	if not ok or not hs_cfg or type(hs_cfg.resolve) ~= "function" then return nil end
-	local resolved = hs_cfg.resolve(group, nil)
+	local owners = ledger()
+	if not owners then return nil end
+	local resolved = hs_cfg.resolve(WPMModel.colour_group(group, owners), nil)
 	return resolved and resolved.color or nil
 end
 
