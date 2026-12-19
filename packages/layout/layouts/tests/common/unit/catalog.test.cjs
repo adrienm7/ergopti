@@ -7,7 +7,7 @@
  * Checks the shape of the layout data this package publishes, from the
  * package folder alone:
  * 1. index.json names exactly the layout folders of catalog/common, and each
- *    entry's file exists with the size it records;
+ *    file an entry lists exists with the size it records;
  * 2. every layout folder holds its .keylayout and its meta.toml;
  * 3. every Ergopti source and every KLA export parses.
  * ==============================================================================
@@ -38,6 +38,11 @@ test('index.json names exactly the layout folders', () => {
 		const file = path.join(COMMON, layout.file);
 		assert.ok(fs.existsSync(file), `${layout.id}: ${layout.file} is missing`);
 		assert.equal(fs.statSync(file).size, layout.size, `${layout.id}: size differs`);
+		for (const entry of layout.extension?.files || []) {
+			const listed = path.join(COMMON, entry.file);
+			assert.ok(fs.existsSync(listed), `${layout.id}: ${entry.file} is missing`);
+			assert.equal(fs.statSync(listed).size, entry.size, `${entry.file}: size differs`);
+		}
 	}
 });
 
