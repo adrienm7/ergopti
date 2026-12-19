@@ -604,7 +604,10 @@ movable by the rename drill:
 1. `keyviz` (being built now)
 2. `metrics` (priority: an external consumer needs it)
 3. `corpus`
-4. `layout/format`, `layout/layouts` and `layout/generator`
+4. `layout/format`, `layout/layouts` and `layout/generator` (`layouts` done
+   on 2026-12-19 in 8099bc7e3e: the registry in `catalog/common/`, the KLA
+   exports in `catalog/platforms/web/`, the history in
+   `docs/history/layouts/`)
 5. `analysis` (`analyzer`, `optimizer`)
 6. `features`
 7. `services` (`ai`, `updater`, `i18n`)

@@ -686,7 +686,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       section 9). Done: M1 (`site` into the site folder, a1e9c51538), the remote-contract mirrors (6000f5be26), the
       site public map (ecb17734d9), M2 (`site_media`, `site_documents`, `site_demo` in b53168ecb2, then `site_img`,
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
-      frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. The old M4 to M7 are replaced by the
+      frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16. `layouts` into `packages/layout/layouts` on 2026-12-19
+      (8099bc7e3e): the registry in `catalog/common/<id>/` with each Ergopti source in its `sources/`, the KLA exports
+      in `catalog/platforms/web/`, `0_old` in `docs/history/layouts/`; both former registry paths stay mirrored
+      (a9c4c08977 froze the `src/shared/layouts/registry` path the v1.2.1-dev prereleases read). The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
