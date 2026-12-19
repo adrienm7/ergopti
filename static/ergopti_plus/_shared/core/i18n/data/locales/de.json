@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Bei der Anmeldung starten",
 	"dialog.start_at_login.failed": "Der automatische Start konnte nicht geändert werden. Prüfen Sie die Autostart-Einstellungen des Systems.",
 	"dialog.start_at_login.approval": "Erlauben Sie Ergoptia in den soeben geöffneten Starteinstellungen des Systems. Die Option wird abgehakt, sobald das System sie bestätigt.",
+	"notify.start_at_login.enabled": "Ergoptia startet bei der Anmeldung.",
+	"notify.start_at_login.disabled": "Ergoptia startet nicht mehr bei der Anmeldung.",
 	"onboarding.error.open_failed": "Der Einrichtungsassistent konnte nicht geöffnet werden. Prüfen Sie die Protokolle und versuchen Sie es erneut über das Menü.",
 	"menu.layout.number_row": "Was die Ziffernreihe ohne Umschalt tippt",
 	"menu.layout.number_row_native": "Native Reihenfolge",

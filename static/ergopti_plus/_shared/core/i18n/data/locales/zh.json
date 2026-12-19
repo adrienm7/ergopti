@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "登录时启动",
 	"dialog.start_at_login.failed": "无法更改自动启动。请检查系统启动设置。",
 	"dialog.start_at_login.approval": "请在刚打开的系统启动设置中允许 Ergoptia。系统确认后，此选项将被勾选。",
+	"notify.start_at_login.enabled": "Ergoptia 将在登录时启动。",
+	"notify.start_at_login.disabled": "Ergoptia 将不再在登录时启动。",
 	"onboarding.error.open_failed": "无法打开设置向导。请查看日志，然后从菜单重试。",
 	"menu.layout.number_row": "不按 Shift 时数字行输入的内容",
 	"menu.layout.number_row_native": "系统顺序",

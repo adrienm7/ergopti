@@ -95,6 +95,22 @@ function M.request(action, changed, deps)
 			logger.warn("onboarding.ui.menu_start_at_login", "Startup waits for the user's approval in System Settings.")
 			alert("dialog.start_at_login.approval", "informational")
 		end
+		-- A confirmed disable is told: SMAppService.unregister() shows nothing,
+		-- so the click looked dead (field report 2026-12-19). A confirmed enable
+		-- is not: register() already makes macOS post its own « Login Item
+		-- Added » banner, and a second notice would repeat it.
+		if action == "toggle" and state == "disabled" then
+			local told, err = pcall(function()
+				local i18n = deps.i18n or require("core.i18n.engine.i18n")
+				local notifications = deps.notifications or require("core.ui.engine.notifications")
+				require("menu.engine.feature_notice").start_at_login({
+					send = function(text, level) return notifications.notify(text, nil, level) end,
+					info = function(fmt, ...) logger.info("onboarding.ui.menu_start_at_login", fmt, ...) end,
+					warn = function(fmt, ...) logger.warn("onboarding.ui.menu_start_at_login", fmt, ...) end,
+				}, i18n.get, false)
+			end)
+			if not told then logger.error("onboarding.ui.menu_start_at_login", "Startup notice failed: %s.", tostring(err)) end
+		end
 		if previous ~= enabled and changed then
 			local updated, err = pcall(changed)
 			if not updated then logger.error("onboarding.ui.menu_start_at_login", "Startup menu refresh failed: %s.", tostring(err)) end

@@ -147,6 +147,27 @@ NotifyFeature(Label, Enabled, SendFn := 0) {
 	_NotifierDeliver(Label, On ? "success" : "error", "Feature toggle", SendFn)
 }
 
+; Tells the confirmed start at login change, with the contract of
+; _shared/menu/engine/feature_notice.lua start_at_login: one log line first,
+; enabled is "success" and disabled "error". A Startup-folder shortcut makes
+; Windows say nothing, so without it either click looked dead (field report
+; 2026-12-19, seen first on macOS's disable).
+; @param Enabled {Boolean} The confirmed new state.
+; @param SendFn {Func|Integer} Replaces NotifierSend (tests only).
+NotifyStartAtLogin(Enabled, SendFn := 0) {
+	On := (Enabled is Integer) && Enabled != 0
+	try LoggerInfo("Startup", "Start at login changed from the menu: {1}.", On ? "enabled" : "disabled")
+	; The change is committed: a missing string must not reach the toggle's
+	; failure dialog, so it is logged like a refused balloon.
+	try {
+		Text := t(On ? "notify.start_at_login.enabled" : "notify.start_at_login.disabled")
+	} catch as Err {
+		try LoggerWarn("Notifier", "Start at login notification failed: {1}.", Err.Message)
+		return
+	}
+	_NotifierDeliver(Text, On ? "success" : "error", "Start at login", SendFn)
+}
+
 ; Tells the user that Quit was refused: a refusal used to reach only the log, so
 ; the user saw Quit do nothing.
 ; @param SendFn {Func|Integer} Replaces NotifierSend (tests only).

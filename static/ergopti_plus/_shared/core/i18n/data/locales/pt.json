@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Iniciar ao entrar na sessão",
 	"dialog.start_at_login.failed": "Não foi possível alterar o início automático. Verifique as definições de arranque do sistema.",
 	"dialog.start_at_login.approval": "Autorize o Ergoptia nas definições de arranque do sistema, que acabaram de abrir. A opção fica marcada assim que o sistema a confirmar.",
+	"notify.start_at_login.enabled": "O Ergoptia será iniciado ao entrar na sessão.",
+	"notify.start_at_login.disabled": "O Ergoptia deixará de ser iniciado ao entrar na sessão.",
 	"onboarding.error.open_failed": "Não foi possível abrir o assistente de configuração. Consulte os registos e tente novamente pelo menu.",
 	"menu.layout.number_row": "O que a fila de números digita sem Shift",
 	"menu.layout.number_row_native": "Ordem nativa",

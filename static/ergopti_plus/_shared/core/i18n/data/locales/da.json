@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Start ved login",
 	"dialog.start_at_login.failed": "Automatisk start kunne ikke ændres. Kontrollér systemets startindstillinger.",
 	"dialog.start_at_login.approval": "Tillad Ergoptia i systemets opstartsindstillinger, som lige er blevet åbnet. Indstillingen markeres, så snart systemet bekræfter den.",
+	"notify.start_at_login.enabled": "Ergoptia starter ved login.",
+	"notify.start_at_login.disabled": "Ergoptia starter ikke længere ved login.",
 	"onboarding.error.open_failed": "Opsætningsguiden kunne ikke åbnes. Se logfilerne, og prøv igen fra menuen.",
 	"menu.layout.number_row": "Hvad talrækken skriver uden Skift",
 	"menu.layout.number_row_native": "Systemets rækkefølge",

@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Start at login",
 	"dialog.start_at_login.failed": "Could not change automatic startup. Check the system startup settings.",
 	"dialog.start_at_login.approval": "Allow Ergoptia in the system startup settings, which have just opened. The option is checked once the system confirms it.",
+	"notify.start_at_login.enabled": "Ergoptia will start at login.",
+	"notify.start_at_login.disabled": "Ergoptia will no longer start at login.",
 	"onboarding.error.open_failed": "The setup wizard could not open. Check the logs, then try Setup wizard in the menu.",
 	"menu.layout.number_row": "What the number row types without Shift",
 	"menu.layout.number_row_native": "Native order",

@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Start ved innlogging",
 	"dialog.start_at_login.failed": "Kunne ikke endre automatisk oppstart. Kontroller systemets oppstartsinnstillinger.",
 	"dialog.start_at_login.approval": "Tillat Ergoptia i systemets oppstartsinnstillinger, som nettopp ble åpnet. Alternativet blir avkrysset når systemet har bekreftet det.",
+	"notify.start_at_login.enabled": "Ergoptia starter ved innlogging.",
+	"notify.start_at_login.disabled": "Ergoptia starter ikke lenger ved innlogging.",
 	"onboarding.error.open_failed": "Kunne ikke åpne oppsettsveiviseren. Se loggene, og prøv igjen fra menyen.",
 	"menu.layout.number_row": "Hva tallrekken skriver uten Shift",
 	"menu.layout.number_row_native": "Systemets rekkefølge",

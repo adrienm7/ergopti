@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "הפעלה בעת הכניסה למערכת",
 	"dialog.start_at_login.failed": "לא ניתן לשנות את ההפעלה האוטומטית. יש לבדוק את הגדרות ההפעלה של המערכת.",
 	"dialog.start_at_login.approval": "אשרו את Ergoptia בהגדרות ההפעלה של המערכת, שנפתחו זה עתה. האפשרות תסומן ברגע שהמערכת תאשר אותה.",
+	"notify.start_at_login.enabled": "Ergoptia יופעל בעת הכניסה למערכת.",
+	"notify.start_at_login.disabled": "Ergoptia לא יופעל עוד בעת הכניסה למערכת.",
 	"onboarding.error.open_failed": "לא ניתן לפתוח את אשף ההגדרה. יש לבדוק את היומנים ולנסות שוב מהתפריט.",
 	"menu.layout.number_row": "מה ששורת הספרות מקלידה בלי Shift",
 	"menu.layout.number_row_native": "הסדר המקורי",

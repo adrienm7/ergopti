@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Uruchamiaj po zalogowaniu",
 	"dialog.start_at_login.failed": "Nie udało się zmienić automatycznego uruchamiania. Sprawdź ustawienia uruchamiania systemu.",
 	"dialog.start_at_login.approval": "Zezwól na Ergoptia w właśnie otwartych ustawieniach uruchamiania systemu. Opcja zostanie zaznaczona, gdy system ją potwierdzi.",
+	"notify.start_at_login.enabled": "Ergoptia będzie uruchamiana po zalogowaniu.",
+	"notify.start_at_login.disabled": "Ergoptia nie będzie już uruchamiana po zalogowaniu.",
 	"onboarding.error.open_failed": "Nie udało się otworzyć kreatora konfiguracji. Sprawdź dzienniki i spróbuj ponownie z menu.",
 	"menu.layout.number_row": "Co wpisuje rząd cyfr bez Shift",
 	"menu.layout.number_row_native": "Kolejność systemowa",

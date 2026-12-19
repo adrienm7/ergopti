@@ -346,8 +346,10 @@ ToggleStartAtLogin(*) {
 ; The toggle itself; the seams keep a test off the tray menu and modal dialogs.
 ; @param RebuildFn {Object} Tray menu rebuild, called once the state changed.
 ; @param NoticeFn {Object} Failure dialog, fn(Text, Title, Options).
+; @param SendFn {Func|Integer} Replaces NotifierSend for the confirmed-state
+;   notice (tests only).
 ; @returns {Boolean} Whether the requested state is confirmed.
-StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox) {
+StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox, SendFn := 0) {
 	try {
 		Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
 		Startup := _StartAtLoginIsolate({Folder: A_Startup, Approval: _StartupReadApproval}, true)
@@ -367,6 +369,7 @@ StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox) {
 		if StartAtLoginEnabled() != !Enabled
 			throw Error("Windows did not confirm the requested startup state")
 		RebuildFn.Call()
+		NotifyStartAtLogin(!Enabled, SendFn)
 		return true
 	} catch as Err {
 		_StartAtLoginReportFailure(Err, NoticeFn)

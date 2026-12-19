@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "로그인 시 시작",
 	"dialog.start_at_login.failed": "자동 시작을 변경하지 못했습니다. 시스템 시작 설정을 확인하세요.",
 	"dialog.start_at_login.approval": "방금 열린 시스템 시작 설정에서 Ergoptia를 허용하세요. 시스템이 확인하면 이 옵션이 선택됩니다.",
+	"notify.start_at_login.enabled": "Ergoptia가 로그인 시 시작됩니다.",
+	"notify.start_at_login.disabled": "Ergoptia가 더 이상 로그인 시 시작되지 않습니다.",
 	"onboarding.error.open_failed": "설정 마법사를 열지 못했습니다. 로그를 확인한 후 메뉴에서 다시 시도하세요.",
 	"menu.layout.number_row": "Shift 없이 숫자 행이 입력하는 것",
 	"menu.layout.number_row_native": "시스템 순서",

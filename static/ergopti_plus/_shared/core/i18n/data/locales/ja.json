@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "ログイン時に起動",
 	"dialog.start_at_login.failed": "自動起動を変更できませんでした。システムの起動設定を確認してください。",
 	"dialog.start_at_login.approval": "開いたシステムの起動設定で Ergoptia を許可してください。システムが確認すると、このオプションにチェックが付きます。",
+	"notify.start_at_login.enabled": "Ergoptia はログイン時に起動します。",
+	"notify.start_at_login.disabled": "Ergoptia はログイン時に起動しなくなります。",
 	"onboarding.error.open_failed": "設定ウィザードを開けませんでした。ログを確認し、メニューから再試行してください。",
 	"menu.layout.number_row": "Shift なしで数字列が入力するもの",
 	"menu.layout.number_row_native": "システムの順序",

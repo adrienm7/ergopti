@@ -27,6 +27,42 @@ helpers.describe("login startup", function()
 		helpers.assert_eq(enabled, false)
 		helpers.assert_eq(changes, 2)
 	end)
+	helpers.it("tells both confirmed directions, never a refused change (start-at-login-notice)", function()
+		local enabled = false
+		local told = {}
+		local function notice(state) told[#told + 1] = state end
+		local function run(command)
+			if command:match(" status$") then return true, enabled and "enabled\n" or "disabled\n" end
+			enabled = command:match(" enable$") ~= nil
+			return true, ""
+		end
+		helpers.assert_true(Startup.toggle(run, notice))
+		helpers.assert_true(Startup.toggle(run, notice))
+		helpers.assert_eq(told, { true, false })
+		helpers.assert_eq(Startup.toggle(function() return true, "disabled\n" end, notice), false)
+		helpers.assert_eq(told, { true, false }, "an unconfirmed change tells nothing")
+	end)
+	helpers.it("the default notice reaches the notifier with the localized text (start-at-login-notice)", function()
+		local previous = package.loaded["platform.system.notifier"]
+		local sent = {}
+		package.loaded["platform.system.notifier"] = { send = function(text, opts)
+			sent[#sent + 1] = { text = text, level = opts.level }
+			return true
+		end }
+		local okay, detail = pcall(function()
+			local enabled = true
+			helpers.assert_true(Startup.toggle(function(command)
+				if command:match(" status$") then return true, enabled and "enabled\n" or "disabled\n" end
+				enabled = command:match(" enable$") ~= nil
+				return true, ""
+			end))
+		end)
+		package.loaded["platform.system.notifier"] = previous
+		assert(okay, detail)
+		local i18n = require("core.i18n.engine.i18n")
+		helpers.assert_eq(sent, { { text = i18n.get("notify.start_at_login.disabled"), level = "error" } })
+		helpers.assert_true(sent[1].text ~= "notify.start_at_login.disabled", "the key is translated")
+	end)
 	helpers.it("refuses failed queries, failed mutations and unconfirmed changes (login-startup)", function()
 		helpers.assert_eq(Startup.toggle(function() return false, "" end), false)
 		helpers.assert_eq(Startup.toggle(function(command)

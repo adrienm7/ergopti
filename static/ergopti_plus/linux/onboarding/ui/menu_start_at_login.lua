@@ -115,10 +115,24 @@ function M.snapshot(run)
 	return { enabled = enabled_of(state), command_available = command_available_of(state) }
 end
 
+--- Tells the confirmed new state. Neither a systemd unit nor an XDG autostart
+--- entry makes the desktop say anything, so without this both directions of
+--- the click looked dead (field report 2026-12-19, seen first on macOS's
+--- disable). A failing notice never turns a committed change into a failure.
+--- @param enabled boolean
+local function announce(enabled)
+	local told, err = pcall(function()
+		require("menu.ui.builder.feature_notice").start_at_login(
+			require("core.i18n.engine.i18n").get, enabled)
+	end)
+	if not told then Logger.error(LOG, "Startup notice failed: %s.", tostring(err)) end
+end
+
 --- Toggles startup only after a successful query and confirms the final state.
 --- @param run function|nil
+--- @param notice function|nil Replaces the confirmed-state notice (tests only).
 --- @return boolean
-function M.toggle(run)
+function M.toggle(run, notice)
 	local enabled = M.enabled(run)
 	if enabled == nil then
 		Logger.error(LOG, "Startup setting not changed: its state is unknown.")
@@ -135,6 +149,8 @@ function M.toggle(run)
 		return false
 	end
 	Logger.info(LOG, "Startup %sd.", action)
+	local tell = notice or announce
+	tell(not enabled)
 	return true
 end
 

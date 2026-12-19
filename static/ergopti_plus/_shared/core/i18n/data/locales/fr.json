@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Démarrer à l’ouverture de session",
 	"dialog.start_at_login.failed": "Impossible de modifier le démarrage automatique. Vérifier les réglages de démarrage du système.",
 	"dialog.start_at_login.approval": "Autoriser Ergoptia dans les réglages de démarrage du système, qui viennent de s’ouvrir. L’option sera cochée dès que le système l’aura confirmée.",
+	"notify.start_at_login.enabled": "Ergoptia démarrera à l’ouverture de session.",
+	"notify.start_at_login.disabled": "Ergoptia ne démarrera plus à l’ouverture de session.",
 	"onboarding.error.open_failed": "L’assistant de configuration n’a pas pu s’ouvrir. Consulter les journaux, puis réessayer depuis le menu.",
 	"menu.layout.number_row": "Ce que tape la rangée des chiffres sans Maj",
 	"menu.layout.number_row_native": "Ordre natif",

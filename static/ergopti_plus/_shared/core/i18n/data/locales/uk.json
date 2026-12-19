@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Запускати під час входу в систему",
 	"dialog.start_at_login.failed": "Не вдалося змінити автозапуск. Перевірте налаштування автозапуску системи.",
 	"dialog.start_at_login.approval": "Дозвольте Ergoptia в щойно відкритих налаштуваннях автозапуску системи. Параметр буде позначено, щойно система його підтвердить.",
+	"notify.start_at_login.enabled": "Ergoptia запускатиметься під час входу в систему.",
+	"notify.start_at_login.disabled": "Ergoptia більше не запускатиметься під час входу в систему.",
 	"onboarding.error.open_failed": "Не вдалося відкрити майстер налаштування. Перевірте журнали та повторіть спробу через меню.",
 	"menu.layout.number_row": "Що друкує цифровий ряд без Shift",
 	"menu.layout.number_row_native": "Системний порядок",

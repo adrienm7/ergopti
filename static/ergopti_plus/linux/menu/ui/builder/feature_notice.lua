@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- Binds the shared feature_notice behaviour (the one the macOS menu uses) to the
 --- freedesktop notifier and the central logger. The menu builder calls it after
---- every committed feature switch and when the daemon refuses Quit.
+--- every committed feature switch and when the daemon refuses Quit; the login
+--- startup toggle calls it once the new state is read back.
 --- ==============================================================================
 
 local M = {}
@@ -29,6 +30,13 @@ local PORTS = {
 --- @param enabled boolean New state.
 function M.feature(label, enabled)
 	SharedNotice.feature(PORTS, label, enabled)
+end
+
+--- Tells the user that start at login was switched and confirmed.
+--- @param translate function Locale lookup: key -> localized text.
+--- @param enabled boolean Confirmed new state.
+function M.start_at_login(translate, enabled)
+	SharedNotice.start_at_login(PORTS, translate, enabled)
 end
 
 --- Tells the user that Quit was refused because a shutdown already runs.

@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "लॉगिन पर शुरू करें",
 	"dialog.start_at_login.failed": "स्वचालित स्टार्टअप नहीं बदला जा सका। सिस्टम की स्टार्टअप सेटिंग जाँचें।",
 	"dialog.start_at_login.approval": "अभी खुली सिस्टम स्टार्टअप सेटिंग्स में Ergoptia को अनुमति दें। सिस्टम की पुष्टि होते ही यह विकल्प चुना हुआ दिखेगा।",
+	"notify.start_at_login.enabled": "Ergoptia लॉगिन पर शुरू होगा।",
+	"notify.start_at_login.disabled": "Ergoptia अब लॉगिन पर शुरू नहीं होगा।",
 	"onboarding.error.open_failed": "सेटअप विज़ार्ड नहीं खुल सका। लॉग जाँचें और मेनू से फिर प्रयास करें।",
 	"menu.layout.number_row": "Shift के बिना अंक पंक्ति क्या टाइप करती है",
 	"menu.layout.number_row_native": "सिस्टम का क्रम",

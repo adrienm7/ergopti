@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Starta vid inloggning",
 	"dialog.start_at_login.failed": "Kunde inte ändra automatisk start. Kontrollera systemets startinställningar.",
 	"dialog.start_at_login.approval": "Tillåt Ergoptia i systemets startinställningar, som just har öppnats. Alternativet bockas i när systemet har bekräftat det.",
+	"notify.start_at_login.enabled": "Ergoptia startar vid inloggning.",
+	"notify.start_at_login.disabled": "Ergoptia startar inte längre vid inloggning.",
 	"onboarding.error.open_failed": "Kunde inte öppna installationsguiden. Kontrollera loggarna och försök igen från menyn.",
 	"menu.layout.number_row": "Vad sifferraden skriver utan Skift",
 	"menu.layout.number_row_native": "Systemets ordning",

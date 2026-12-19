@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Oturum açıldığında başlat",
 	"dialog.start_at_login.failed": "Otomatik başlatma değiştirilemedi. Sistemin başlangıç ayarlarını kontrol edin.",
 	"dialog.start_at_login.approval": "Az önce açılan sistem başlangıç ayarlarında Ergoptia’ye izin verin. Sistem onayladığında seçenek işaretlenir.",
+	"notify.start_at_login.enabled": "Ergoptia oturum açıldığında başlayacak.",
+	"notify.start_at_login.disabled": "Ergoptia artık oturum açıldığında başlamayacak.",
 	"onboarding.error.open_failed": "Kurulum sihirbazı açılamadı. Günlükleri kontrol edip menüden yeniden deneyin.",
 	"menu.layout.number_row": "Sayı satırının Shift olmadan yazdığı",
 	"menu.layout.number_row_native": "Sistemin sırası",

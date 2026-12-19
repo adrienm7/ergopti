@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Starten bij aanmelden",
 	"dialog.start_at_login.failed": "Automatisch starten kon niet worden gewijzigd. Controleer de opstartinstellingen van het systeem.",
 	"dialog.start_at_login.approval": "Sta Ergoptia toe in de zojuist geopende opstartinstellingen van het systeem. De optie wordt aangevinkt zodra het systeem dit bevestigt.",
+	"notify.start_at_login.enabled": "Ergoptia start bij aanmelden.",
+	"notify.start_at_login.disabled": "Ergoptia start niet langer bij aanmelden.",
 	"onboarding.error.open_failed": "De configuratiewizard kon niet worden geopend. Controleer de logboeken en probeer het opnieuw via het menu.",
 	"menu.layout.number_row": "Wat de cijferrij typt zonder Shift",
 	"menu.layout.number_row_native": "Oorspronkelijke volgorde",

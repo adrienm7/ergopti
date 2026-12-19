@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "Spustit při přihlášení",
 	"dialog.start_at_login.failed": "Automatické spouštění se nepodařilo změnit. Zkontrolujte nastavení spouštění systému.",
 	"dialog.start_at_login.approval": "Povolte Ergoptia v právě otevřeném nastavení spouštění systému. Volba se zaškrtne, jakmile ji systém potvrdí.",
+	"notify.start_at_login.enabled": "Ergoptia se spustí při přihlášení.",
+	"notify.start_at_login.disabled": "Ergoptia se již nebude spouštět při přihlášení.",
 	"onboarding.error.open_failed": "Průvodce nastavením se nepodařilo otevřít. Zkontrolujte protokoly a zkuste to znovu z nabídky.",
 	"menu.layout.number_row": "Co píše číselná řada bez Shiftu",
 	"menu.layout.number_row_native": "Nativní pořadí",

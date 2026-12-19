@@ -5591,6 +5591,8 @@
 	"menu.global.start_at_login": "التشغيل عند تسجيل الدخول",
 	"dialog.start_at_login.failed": "تعذر تغيير التشغيل التلقائي. تحقق من إعدادات بدء التشغيل في النظام.",
 	"dialog.start_at_login.approval": "اسمح لـ Ergoptia في إعدادات بدء تشغيل النظام التي فُتحت للتو. سيتم تحديد الخيار بمجرد أن يؤكده النظام.",
+	"notify.start_at_login.enabled": "سيبدأ Ergoptia عند تسجيل الدخول.",
+	"notify.start_at_login.disabled": "لن يبدأ Ergoptia بعد الآن عند تسجيل الدخول.",
 	"onboarding.error.open_failed": "تعذر فتح معالج الإعداد. تحقق من السجلات ثم حاول مجددًا من القائمة.",
 	"menu.layout.number_row": "ما يكتبه صف الأرقام دون Shift",
 	"menu.layout.number_row_native": "الترتيب الأصلي",
