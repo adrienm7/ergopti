@@ -40,7 +40,6 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { manifest, rel, expand } = require('#paths');
 const Features = require('../test/lib/change-features.cjs');
-const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const UnitScope = require('./unit-scope.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -719,7 +718,10 @@ function siteGuardRoot(file) {
 function siteStringReads(read, file) {
 	const clean = read.replace(/^\.?\//, '').replace(/\$\{[^}]*\}/g, '*');
 	if (clean === '') return false;
-	if (/[*?]/.test(clean)) return globToRegExp(clean).test(file);
+	// Required here: the scratch copies of verify-change, which requires this
+	// module, carry the lane rule's dependencies, not the site guard's.
+	if (/[*?]/.test(clean))
+		return require('../lib/literal-ratchet.cjs').globToRegExp(clean).test(file);
 	const folder = clean.replace(/\/+$/, '');
 	if (file === folder) return true;
 	const root = siteGuardRoot(file);

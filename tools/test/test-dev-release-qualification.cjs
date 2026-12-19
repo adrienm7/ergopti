@@ -518,6 +518,9 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		publication: 'always() && !cancelled()',
 		release: "github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
 		'common-verdict': 'always()',
+		// The site chain runs unless the persisted change impact plan skipped it.
+		'common-e2e': 'inputs.site',
+		'common-e2e-studio': 'inputs.site',
 		'windows-ok': 'always()',
 		'macos-ok': 'always()',
 		'linux-ok': 'always()'
