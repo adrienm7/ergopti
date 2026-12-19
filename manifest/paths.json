@@ -32,7 +32,7 @@
 		"lab.ui": "{ergoptia.shared}/ui",
 		"layouts.registry": "{layouts}/catalog/common",
 		"layouts.web": "{layouts}/catalog/platforms/web",
-		"layouts.macos": "{layouts}/catalog/platforms/macos",
+		"layouts.kbdedit": "{layouts}/catalog/platforms/macos/raw_kbdedit_keylayouts",
 		"site.routes": "{site}/routes",
 		"site.lib": "{site}/lib",
 		"site.app_html": "{site}/app.html",

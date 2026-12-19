@@ -835,9 +835,9 @@ const MACOS = path.join(REPO_ROOT, 'static', 'ergopti', 'macos');
 const keylayoutFiles = [
 	[bepoFile, 'iso'],
 	...fs
-		.readdirSync(repoPaths.abs('layouts.macos', 'raw_kbdedit_keylayouts'))
+		.readdirSync(repoPaths.abs('layouts.kbdedit'))
 		.filter((file) => file.endsWith('.keylayout'))
-		.map((file) => [repoPaths.abs('layouts.macos', 'raw_kbdedit_keylayouts', file), 'iso']),
+		.map((file) => [repoPaths.abs('layouts.kbdedit', file), 'iso']),
 	...['', '_ansi', '_plus', '_plus_ansi'].map((variant) => [
 		path.join(
 			MACOS,

@@ -33,7 +33,7 @@ DEFAULT_EXPORT = "Ergopti_v2.2.2_v0.keylayout"
 if __name__ == "__main__":
     main(
         sys.argv[1] if len(sys.argv) > 1 else DEFAULT_EXPORT,
-        input_directory=repo("layouts.macos", "raw_kbdedit_keylayouts"),
+        input_directory=repo("layouts.kbdedit"),
         output_directory=repo("ergopti", "macos", "bundles"),
         overwrite=True,
     )

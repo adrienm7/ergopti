@@ -42,7 +42,7 @@ return {
 		["lab.ui"] = "static/ergopti_plus/_shared/ui",
 		["layouts.registry"] = "packages/layout/layouts/catalog/common",
 		["layouts.web"] = "packages/layout/layouts/catalog/platforms/web",
-		["layouts.macos"] = "packages/layout/layouts/catalog/platforms/macos",
+		["layouts.kbdedit"] = "packages/layout/layouts/catalog/platforms/macos/raw_kbdedit_keylayouts",
 		["site.routes"] = "src/site/routes",
 		["site.lib"] = "src/site/lib",
 		["site.app_html"] = "src/site/app.html",
