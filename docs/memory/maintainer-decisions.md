@@ -4353,3 +4353,13 @@ explains an earlier attempt from the install journal, with « Retry » and the l
 installed (`runtime_not_installed`, `virtual_hid_absent`) raises no launch notice either; a broken installed one still
 raises the one block notice. Action: never schedule the install dialog from `runtime_owner_ports.automatic_observer`
 or any other start path. Windows and Linux install no privileged remap service, so they have no counterpart.
+
+## macOS script chords read the right Option key the system receives (2026-12-19)
+
+The maintainer decided that the macOS script-management chords (Suspend, Reload, Quit, the Delete slot) are the right
+Option key then the slot's key, as AltGr on Windows and Linux. Without Karabiner's rules the chord used to be the
+physical right Command key, so the tray read « Cmd droit + Entrée ». The eventtap now reads the event's output
+modifier, never the physical key: the advised Karabiner remap sends right Option from the physical right Command key,
+and its sentinels run the chord then. The chord is a sequence (right Option pressed, then the slot's key, nothing
+between), so a symbol typed with right Option then Return stays text. Action: never name or accept right Command for a
+script chord; `script_control.chord_holder` is always `right_option`.

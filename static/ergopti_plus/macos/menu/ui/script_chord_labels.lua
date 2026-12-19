@@ -4,10 +4,9 @@
 --- MODULE: Script Chord Labels
 --- DESCRIPTION:
 --- Names each script-management chord the way this driver's menus show it,
---- with the key it is pressed with now: « Opt droit + Entrée » while Ergopti's
---- Karabiner rules make the right Command key this driver's AltGr (the right
---- Option key), « Cmd droit + Entrée » while they are not in force and only
---- the physical right Command key runs a chord (script_control.chord_holder).
+--- with the modifier the system receives: « Opt droit + Entrée », whether the
+--- physical right Option key sends it or, with the advised Karabiner remap,
+--- the physical right Command key (script_control.chord_holder).
 --- The Shortcuts submenu labels its slot rows with it and the tray shows it
 --- beside « Suspendre », « Recharger » and « Quitter », so both read the same.
 --- ==============================================================================
@@ -24,17 +23,11 @@ local LABEL_KEYS = {
 		script_altgr_delete    = "sg_labels.script_ropt_delete",
 		script_altgr_escape    = "sg_labels.script_ropt_escape",
 	},
-	right_command = {
-		script_altgr_enter     = "sg_labels.script_rcmd_return",
-		script_altgr_backspace = "sg_labels.script_rcmd_backspace",
-		script_altgr_delete    = "sg_labels.script_rcmd_delete",
-		script_altgr_escape    = "sg_labels.script_rcmd_escape",
-	},
 }
 
 --- The localized name of a chord slot, pressed with a holder key.
 --- @param slot_id string A slot of script_chords.json; any other id raises.
---- @param holder string "right_option" or "right_command"; any other value raises.
+--- @param holder string "right_option"; any other value raises.
 --- @return string label
 function M.label(slot_id, holder)
 	local keys = LABEL_KEYS[holder]

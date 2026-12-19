@@ -350,41 +350,82 @@ helpers.describe("ScriptControl — the shared script chords (script-chords-thre
 	_G.hs.eventtap.new = orig_new
 	helpers.assert_true(type(handler) == "function", "script-control tap handler must be captured")
 
-	--- A physical right Command + key, the path Karabiner paused leaves. The
-	--- fallback reads only a real event, which is userdata: a file handle wears
-	--- the event's methods for this block and gets its own metatable back at the end.
-	local pressed = { code = 0 }
+	--- The right Option key the system receives, then a key: the path without
+	--- Karabiner's rules. The path reads only a real event, which is userdata: a
+	--- file handle wears the event's methods for this block and gets its own
+	--- metatable back at the end.
+	local pressed = { code = 0, flags = { alt = true }, raw = 0x40 }
 	local event_backing = {
 		getProperty = function() return 0 end,
 		getKeyCode = function() return pressed.code end,
-		getFlags = function() return { cmd = true } end,
-		rawFlags = function() return 0x10 end,
+		getFlags = function() return pressed.flags end,
+		rawFlags = function() return pressed.raw end,
 	}
 	local event_userdata = assert(io.tmpfile())
 	local event_userdata_metatable = debug.getmetatable(event_userdata)
 	debug.setmetatable(event_userdata, { __index = event_backing })
-	local function right_command(code)
-		pressed.code = code
+	--- A modifier change to the raw flags given.
+	local function modifiers(raw)
+		return {
+			getType = function() return _G.hs.eventtap.event.types.flagsChanged end,
+			rawFlags = function() return raw end,
+		}
+	end
+	--- Presses a key with the modifiers given, held since their own press.
+	local function chord(code, flags, raw)
+		handler(modifiers(0))
+		handler(modifiers(raw))
+		pressed.code, pressed.flags, pressed.raw = code, flags, raw
 		return event_userdata
 	end
+	local function right_option(code) return chord(code, { alt = true }, 0x40) end
 	local ESCAPE, RETURN, FORWARD_DELETE = 0x35, 0x24, 0x75
+
+	-- 2026-12-19: without Karabiner, right Command + Enter paused while the
+	-- chord is right Option + Enter. The modifier the system receives counts:
+	-- the advised remap sends right Option from the physical right Command key.
+	helpers.it("script-chord: the right Option key received runs a chord, the right Command key does not", function()
+		helpers.assert_eq((handler(chord(ESCAPE, { cmd = true }, 0x10))), false,
+			"right Command + Escape reaches the application")
+		helpers.assert_eq((handler(chord(ESCAPE, { alt = true }, 0x20))), false,
+			"left Option + Escape reaches the application")
+		helpers.assert_eq((handler(chord(ESCAPE, { alt = true, shift = true }, 0x40))), false,
+			"right Option + Shift + Escape reaches the application")
+		helpers.assert_eq((handler(right_option(ESCAPE))), true, "right Option + Escape runs the chord")
+		_G.hs.timer.__fire_all()
+	end)
+
+	-- A symbol typed with right Option then Escape while it is still held is
+	-- text, as on Windows and Linux (script_chord_rules.lua 5.).
+	helpers.it("script-chord: a chord is a sequence, a key typed first leaves it to the system", function()
+		handler(modifiers(0))
+		handler(modifiers(0x40))
+		pressed.code, pressed.flags, pressed.raw = 0x12, { alt = true }, 0x40
+		helpers.assert_eq((handler(event_userdata)), false, "the symbol is text")
+		pressed.code = ESCAPE
+		helpers.assert_eq((handler(event_userdata)), false, "Escape after a symbol is text")
+		helpers.assert_eq((handler(right_option(ESCAPE))), true, "a new press of right Option opens a chord")
+		pressed.code = ESCAPE
+		helpers.assert_eq((handler(event_userdata)), false, "a second Escape is not a chord")
+		_G.hs.timer.__fire_all()
+	end)
 
 	helpers.it("script-chord: an unassigned slot leaves its chord to the system", function()
 		helpers.assert_true(SC.set_shortcut_action("script_altgr_escape", "none"))
 		helpers.assert_eq(SC.slot_runs("script_altgr_escape"), false)
-		helpers.assert_eq((handler(right_command(ESCAPE))), false, "right Command + Escape reaches the application")
+		helpers.assert_eq((handler(right_option(ESCAPE))), false, "right Option + Escape reaches the application")
 		helpers.assert_eq(SC.karabiner_chords().normal.script_altgr_escape, nil,
 			"Karabiner keeps no sentinel rule for an unassigned slot")
 		helpers.assert_true(SC.set_shortcut_action("script_altgr_escape", "script_quit"))
-		helpers.assert_eq((handler(right_command(ESCAPE))), true)
-		helpers.assert_eq((handler(right_command(FORWARD_DELETE))), true, "the Delete slot is a chord too")
+		helpers.assert_eq((handler(right_option(ESCAPE))), true)
+		helpers.assert_eq((handler(right_option(FORWARD_DELETE))), true, "the Delete slot is a chord too")
 		_G.hs.timer.__fire_all()
 	end)
 
 	helpers.it("script-chord: the switch off leaves every chord to the system and keeps the actions", function()
 		helpers.assert_true(SC.set_chords_enabled(false))
 		for _, code in ipairs({ ESCAPE, RETURN, FORWARD_DELETE }) do
-			helpers.assert_eq((handler(right_command(code))), false)
+			helpers.assert_eq((handler(right_option(code))), false)
 		end
 		local plan = SC.karabiner_chords()
 		helpers.assert_eq(next(plan.normal), nil)
@@ -392,7 +433,7 @@ helpers.describe("ScriptControl — the shared script chords (script-chords-thre
 		helpers.assert_eq(SC.get_shortcut_actions().script_altgr_escape, "script_quit")
 		helpers.assert_true(SC.set_chords_enabled(true))
 		-- Escape, not Enter: the pause toggle would pause the rest of this file.
-		helpers.assert_eq((handler(right_command(ESCAPE))), true)
+		helpers.assert_eq((handler(right_option(ESCAPE))), true)
 		_G.hs.timer.__fire_all()
 	end)
 

@@ -21,11 +21,9 @@
 ---    disabled state stay row fields; a disabled row greys its styled text
 ---    itself, which AppKit does not do for it.
 --- 4. The Key That Works Now: the chord is named with the key it is pressed
----    with in the live state (script_control.chord_holder): the right Option
----    key while Ergopti's Karabiner rules are in force, the physical right
----    Command key while they are not (v1.1.1, 2026-12-03: « Option droit +
----    Entrée » was shown while only right Command + Enter paused). A watch
----    rebuilds the menu when that key changes after a build.
+---    with as the system receives it (script_control.chord_holder): the right
+---    Option key, which the advised Karabiner remap sends from the physical
+---    right Command key (the maintainer, 2026-12-19).
 --- ==============================================================================
 
 local M = {}
@@ -33,17 +31,10 @@ local Logger = require("core.logger.engine.logger")
 local CanvasBadge = require("menu.ui.builder.canvas_badge")
 local ChordLabels = require("menu.ui.script_chord_labels")
 local StyledTitle = require("core.ui.adapters.styled_title")
-local Timings = require("core.timing.engine.timings")
-local TitleStatus = require("menu.ui.title_status")
 local TrayHints = require("menu.engine.tray_shortcut_hints")
 local i18n = require("core.i18n.engine.i18n")
 
 local LOG = "menu.shortcut_hint"
-
--- Rebuilds the menu when the chord key changes after a build: the Karabiner
--- rules come into force or drop after it, at the pace of the Tap-Holds title's
--- watch on the same remap state.
-local _holder_watch = TitleStatus.new_watch("Tray shortcut key", Timings.sec("tap_hold", "title_status_watch_ms"))
 
 -- AppKit's semantic colours, which follow the light and dark appearance.
 local HINT_COLOR = { list = "System", name = "secondaryLabelColor" }
@@ -54,7 +45,7 @@ local HINT_GAP = "    "
 
 --- The key the chords are pressed with now, nil when the owner cannot say.
 --- @param script_control table|nil The script control owner (ctx.script_control).
---- @return string|nil holder "right_option" or "right_command".
+--- @return string|nil holder "right_option".
 local function holder_of(script_control)
 	if type(script_control) ~= "table" or type(script_control.script_chord_holder) ~= "function" then
 		Logger.error(LOG, "The script control owner cannot name the chord key — the tray shows no shortcut.")
@@ -97,30 +88,15 @@ end
 --- whose action a chord runs.
 --- @param rows table The finished root, in place.
 --- @param script_control table|nil The script control owner (ctx.script_control).
---- @param update_menu function|nil Rebuilds the menu; given, a watch rebuilds it
----   when the chord key changes after this build.
 --- @return number count The rows styled.
-function M.decorate(rows, script_control, update_menu)
+function M.decorate(rows, script_control)
 	local holder = holder_of(script_control)
-	if holder == nil then
-		_holder_watch.stop()
-		return 0
-	end
+	if holder == nil then return 0 end
 	local captions = TrayHints.captions(require("menu.engine.manifest_menu").get_array("top_level"), "hs", i18n.get)
 	local count = TrayHints.decorate(rows, captions, function(action) return M.text(script_control, action, holder) end,
 		function(row, hint) return M.title(row.title, hint, row.disabled == true) end)
-	if type(update_menu) == "function" then
-		if count > 0 then
-			_holder_watch.watch(holder, function() return holder_of(script_control) end, update_menu)
-		else
-			_holder_watch.stop()
-		end
-	end
 	return count
 end
-
---- The watch that rebuilds the menu when the chord key changes, for the tests.
-M._holder_watch = _holder_watch
 
 --- The titles M.decorate will give the finished root rows, without changing
 --- them: the header pill measures the rows before the hints are drawn (the

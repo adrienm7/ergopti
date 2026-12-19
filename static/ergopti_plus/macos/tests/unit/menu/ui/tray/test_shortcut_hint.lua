@@ -196,60 +196,16 @@ helpers.describe("macOS tray shortcut hints (script-chord-tray-hint)", function(
 		helpers.assert_true(tostring(titles[suspend]):find(i18n.get("sg_labels.script_ropt_return"), 1, true) ~= nil)
 		helpers.assert_eq(titles[other], nil, "a row without a hint has no preview")
 	end)
-
-	-- v1.1.1 tray of 2026-12-03: « Option droit + Entrée » was shown while the
-	-- Karabiner rules were not in force, so only right Command + Enter paused.
-	helpers.it("names the right Command key while the Karabiner rules are not in force", function()
-		local rows = root(control(PRESETS, true, "right_command"))
-		local i18n = require("core.i18n.engine.i18n")
-		for key, label in pairs({
-			["menu.global.suspend"] = "sg_labels.script_rcmd_return",
-			["menu.global.reload_macos"] = "sg_labels.script_rcmd_backspace",
-			["menu.global.quit_macos"] = "sg_labels.script_rcmd_escape",
-		}) do
-			local hint = row_for(rows, key).title.spans[2].text
-			helpers.assert_true(hint:find(i18n.get(label), 1, true) ~= nil, key .. " names the right Command chord")
-			helpers.assert_true(i18n.get(label) ~= i18n.get((label:gsub("rcmd", "ropt"))),
-				label .. " differs from its right Option name")
-		end
-	end)
-
-	helpers.it("rebuilds the menu once when the chord key changes after a build", function()
-		package.loaded["core.ui.adapters.styled_title"] = nil
-		package.loaded["menu.ui.builder.shortcut_hint"] = nil
-		local Hint = helpers.load_with_stubs("menu.ui.builder.shortcut_hint")
-		local i18n = require("core.i18n.engine.i18n")
-		local saved = hs.styledtext.new
-		hs.styledtext.new = function(text, attributes)
-			return setmetatable({ spans = { { text = text, attributes = attributes } } }, Styled)
-		end
-		local double = control(PRESETS)
-		local rebuilds = 0
-		local ok, err = pcall(Hint.decorate, { { title = i18n.get("menu.global.suspend") } }, double,
-			function() rebuilds = rebuilds + 1 end)
-		hs.styledtext.new = saved
-		helpers.assert_true(ok, tostring(err))
-		Hint._holder_watch.check()
-		helpers.assert_eq(rebuilds, 0, "the same key rebuilds nothing")
-		double.holder = "right_command"
-		Hint._holder_watch.check()
-		Hint._holder_watch.check()
-		helpers.assert_eq(rebuilds, 1, "the new key rebuilds the menu once")
-		Hint._holder_watch.stop()
-	end)
 end)
 
 helpers.describe("macOS script chord key (script_control.chord_holder)", function()
-	helpers.it("is the right Option key only while the Karabiner rules are in force", function()
+	-- 2026-12-19: the tray named « Cmd droit + Entrée » without Karabiner. The
+	-- chord is the right Option key the system receives, whatever physical key
+	-- sends it (the advised remap sends it from the right Command key).
+	helpers.it("is the right Option key the system receives, Karabiner or not", function()
 		local script = require("shortcuts.engine.script_control")
-		helpers.assert_eq(script.holder_for({ rules_in_force = function() return true end }),
-			script.CHORD_HOLDER.RIGHT_OPTION)
-		helpers.assert_eq(script.holder_for({ rules_in_force = function() return false end }),
-			script.CHORD_HOLDER.RIGHT_COMMAND)
-		helpers.assert_eq(script.holder_for(nil), script.CHORD_HOLDER.RIGHT_COMMAND,
-			"without a remap facade only the right Command fallback runs a chord")
-		helpers.assert_eq(script.holder_for({ rules_in_force = function() error("unreadable") end }),
-			script.CHORD_HOLDER.RIGHT_COMMAND, "an unreadable state names the fallback key")
+		helpers.assert_eq(script.chord_holder(), script.CHORD_HOLDER.RIGHT_OPTION)
+		helpers.assert_eq(script.CHORD_HOLDER.RIGHT_COMMAND, nil, "no chord is named with the right Command key")
 	end)
 
 	helpers.it("names the shortcuts module's live key through script control", function()

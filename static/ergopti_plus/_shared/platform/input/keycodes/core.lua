@@ -146,17 +146,17 @@ M.SCRIPT_CHORD_SENTINELS = {
 -- =================================================
 -- =================================================
 
---- Backspace (keycode 51) — used as the KE-paused fallback path in
+--- Backspace (keycode 51) — a script chord key of the right Option path in
 --- shortcuts/engine/script_control.lua.
 M.BACKSPACE = 51
 
 --- Forward Delete (keycode 117) — consumes one-shot Shift without shifting.
 M.FORWARD_DELETE = 117
 
---- Return / Enter (keycode 36) — KE-paused fallback path counterpart.
+--- Return / Enter (keycode 36) — the right Option path's counterpart.
 M.RETURN = 36
 
---- Escape (keycode 53) — KE-paused fallback path counterpart, and also
+--- Escape (keycode 53) — the right Option path's counterpart, and also
 --- consumed by hotstrings/engine/expander/init.lua to dismiss predictions.
 M.ESCAPE = 53
 
