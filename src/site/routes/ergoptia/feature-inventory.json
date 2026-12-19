@@ -1434,7 +1434,7 @@
 		"path": "hotstrings.french_magickey.abbreviations_work",
 		"family": "feature",
 		"labels": {
-			"fr": "Abréviations professionnelles : cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"fr": "Abréviations professionnelles : cdt★ = cordialement, chgt★ = changement, …",
 			"en": "Work abbreviations: cdt★ = cordialement, rdv★ = rendez-vous, …"
 		},
 		"platforms": {
@@ -1819,7 +1819,7 @@
 		},
 		"reason_key": "platform_reason.ai_menu_bookkeeping_is_windows",
 		"reason": {
-			"fr": "Windows uniquement : un indicateur de suivi du menu IA de Windows, pas un réglage que vous choisissez. Les menus IA de macOS et de Linux n’en gardent aucun.",
+			"fr": "Windows uniquement : un indicateur de suivi du menu IA de Windows, pas un réglage à choisir. Les menus IA de macOS et de Linux n’en gardent aucun.",
 			"en": "Windows only: a bookkeeping flag of the Windows AI menu, not a setting you choose. The macOS and Linux AI menus keep no such record."
 		}
 	},
@@ -1857,7 +1857,7 @@
 		"path": "llm.agent_system1",
 		"family": "setting",
 		"labels": {
-			"fr": "Modèle rapide qui repère une action possible dans ce que vous tapez",
+			"fr": "Modèle rapide qui repère une action possible dans le texte tapé",
 			"en": "Fast model that spots a possible action in what you type"
 		},
 		"platforms": {
@@ -2638,7 +2638,7 @@
 		},
 		"reason_key": "platform_reason.take_note_settings_are_windows",
 		"reason": {
-			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier de votre choix, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergoptia (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
+			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier choisi, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergoptia (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
 			"en": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead."
 		}
 	},
@@ -2656,7 +2656,7 @@
 		},
 		"reason_key": "platform_reason.take_note_settings_are_windows",
 		"reason": {
-			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier de votre choix, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergoptia (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
+			"fr": "Windows uniquement : la note s’y ouvre dans le Bloc-notes, dans le dossier choisi, avec ou sans la date dans son nom. Sous Linux, la note est toujours le fichier daté du jour dans le dossier de données d’Ergoptia (notes), ouvert dans l’éditeur de texte du bureau ; macOS propose Quick Note à la place.",
 			"en": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead."
 		}
 	},

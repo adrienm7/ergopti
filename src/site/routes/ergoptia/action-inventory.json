@@ -41,7 +41,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action.",
-				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utilisez l’action équivalente.",
+				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utiliser l’action équivalente.",
 				"equivalents": ["system_app_switcher"]
 			}
 		}
@@ -53,12 +53,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			},
 			"linux": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			}
 		}
@@ -70,12 +70,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			},
 			"linux": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			}
 		}
@@ -87,12 +87,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			},
 			"linux": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			}
 		}
@@ -107,7 +107,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action.",
-				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utilisez l’action équivalente.",
+				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utiliser l’action équivalente.",
 				"equivalents": ["win_app_next"]
 			}
 		}
@@ -296,7 +296,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action.",
-				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utilisez l’action équivalente.",
+				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utiliser l’action équivalente.",
 				"equivalents": ["win_app_prev"]
 			}
 		}
@@ -311,7 +311,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action.",
-				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utilisez l’action équivalente.",
+				"fr": "Pas sous macOS : cette action parcourt les fenêtres à la manière d’Alt+Tab sous Windows et Linux. macOS change d’application avec Cmd+Tab et fait défiler les fenêtres d’une application : utiliser l’action équivalente.",
 				"equivalents": ["win_app_next"]
 			}
 		}
@@ -383,12 +383,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_prev"]
 			},
 			"linux": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_prev"]
 			}
 		}
@@ -400,12 +400,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_next"]
 			},
 			"linux": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_next"]
 			}
 		}
@@ -417,12 +417,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_prev_wrap"]
 			},
 			"linux": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_prev_wrap"]
 			}
 		}
@@ -434,12 +434,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_next_wrap"]
 			},
 			"linux": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["desktop_next_wrap"]
 			}
 		}
@@ -451,12 +451,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there.",
-				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : associez-y la touche de votre bureau comme combinaison de touches.",
+				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : y associer la touche du bureau comme combinaison de touches.",
 				"equivalents": ["task_view"]
 			},
 			"linux": {
 				"en": "Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there.",
-				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : associez-y la touche de votre bureau comme combinaison de touches.",
+				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : y associer la touche du bureau comme combinaison de touches.",
 				"equivalents": []
 			}
 		}
@@ -468,12 +468,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there.",
-				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : associez-y la touche de votre bureau comme combinaison de touches.",
+				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : y associer la touche du bureau comme combinaison de touches.",
 				"equivalents": ["task_view"]
 			},
 			"linux": {
 				"en": "Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there.",
-				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : associez-y la touche de votre bureau comme combinaison de touches.",
+				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : y associer la touche du bureau comme combinaison de touches.",
 				"equivalents": []
 			}
 		}
@@ -485,7 +485,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["space_prev"]
 			}
 		}
@@ -497,7 +497,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["space_next"]
 			}
 		}
@@ -512,7 +512,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["space_prev_wrap"]
 			}
 		}
@@ -524,7 +524,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action.",
-				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utilisez l’action équivalente.",
+				"fr": "Les Spaces de macOS et les bureaux de Windows et Linux sont les mêmes bureaux virtuels sous deux noms : utiliser l’action équivalente.",
 				"equivalents": ["space_next_wrap"]
 			}
 		}
@@ -570,12 +570,12 @@
 		"reasons": {
 			"macos": {
 				"en": "Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there.",
-				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : associez-y la touche de votre bureau comme combinaison de touches.",
+				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : y associer la touche du bureau comme combinaison de touches.",
 				"equivalents": ["mission_control"]
 			},
 			"linux": {
 				"en": "Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there.",
-				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : associez-y la touche de votre bureau comme combinaison de touches.",
+				"fr": "Chaque système a sa propre vue d’ensemble des fenêtres : Mission Control et App Exposé sous macOS, la vue des tâches sous Windows. Chaque bureau Linux associe la sienne : y associer la touche du bureau comme combinaison de touches.",
 				"equivalents": []
 			}
 		}
@@ -904,12 +904,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead.",
-				"fr": "macOS uniquement : les Raccourcis Apple n’existent que sous macOS. Ailleurs, lancez plutôt une commande ou un programme.",
+				"fr": "macOS uniquement : les Raccourcis Apple n’existent que sous macOS. Ailleurs, lancer plutôt une commande ou un programme.",
 				"equivalents": ["run_program"]
 			},
 			"linux": {
 				"en": "macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead.",
-				"fr": "macOS uniquement : les Raccourcis Apple n’existent que sous macOS. Ailleurs, lancez plutôt une commande ou un programme.",
+				"fr": "macOS uniquement : les Raccourcis Apple n’existent que sous macOS. Ailleurs, lancer plutôt une commande ou un programme.",
 				"equivalents": ["run_command", "run_program"]
 			}
 		}
@@ -957,12 +957,12 @@
 		"reasons": {
 			"windows": {
 				"en": "This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens.",
-				"fr": "Ce système ne laisse aucune application fermer les notifications : effacez-les dans le centre de notifications, que l’action équivalente ouvre.",
+				"fr": "Ce système ne laisse aucune application fermer les notifications : les effacer dans le centre de notifications, que l’action équivalente ouvre.",
 				"equivalents": ["notification_center"]
 			},
 			"macos": {
 				"en": "This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens.",
-				"fr": "Ce système ne laisse aucune application fermer les notifications : effacez-les dans le centre de notifications, que l’action équivalente ouvre.",
+				"fr": "Ce système ne laisse aucune application fermer les notifications : les effacer dans le centre de notifications, que l’action équivalente ouvre.",
 				"equivalents": ["notification_center"]
 			}
 		}
@@ -1257,7 +1257,7 @@
 		"reasons": {
 			"linux": {
 				"en": "No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke.",
-				"fr": "Pas de bascule sous Linux : GNOME et KDE choisissent Dupliquer dans leur propre sélecteur d’affichage Super+P ; associez cette touche comme combinaison de touches.",
+				"fr": "Pas de bascule sous Linux : GNOME et KDE choisissent Dupliquer dans leur propre sélecteur d’affichage Super+P ; associer cette touche comme combinaison de touches.",
 				"equivalents": []
 			}
 		}
@@ -1599,7 +1599,7 @@
 		"reasons": {
 			"macos": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["sticky_shift"]
 			}
 		}
@@ -1614,7 +1614,7 @@
 		"reasons": {
 			"macos": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["capsword"]
 			}
 		}
@@ -1626,7 +1626,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Each system deletes a word with its own modifier (Option on macOS, Ctrl on Windows and Linux), so each lists its own action: use the equivalent action.",
-				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utilisez l’action équivalente.",
+				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utiliser l’action équivalente.",
 				"equivalents": ["opt_backspace"]
 			}
 		}
@@ -1638,7 +1638,7 @@
 		"reasons": {
 			"macos": {
 				"en": "Each system deletes a word with its own modifier (Option on macOS, Ctrl on Windows and Linux), so each lists its own action: use the equivalent action.",
-				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utilisez l’action équivalente.",
+				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utiliser l’action équivalente.",
 				"equivalents": ["opt_delete_fwd"]
 			}
 		}
@@ -1656,7 +1656,7 @@
 		"reasons": {
 			"macos": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["toggle_capslock"]
 			}
 		}
@@ -1702,12 +1702,12 @@
 		"reasons": {
 			"windows": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["caps_word"]
 			},
 			"linux": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["caps_word"]
 			}
 		}
@@ -1736,12 +1736,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Each system deletes a word with its own modifier (Option on macOS, Ctrl on Windows and Linux), so each lists its own action: use the equivalent action.",
-				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utilisez l’action équivalente.",
+				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utiliser l’action équivalente.",
 				"equivalents": ["ctrl_backspace"]
 			},
 			"linux": {
 				"en": "Each system deletes a word with its own modifier (Option on macOS, Ctrl on Windows and Linux), so each lists its own action: use the equivalent action.",
-				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utilisez l’action équivalente.",
+				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utiliser l’action équivalente.",
 				"equivalents": ["ctrl_backspace"]
 			}
 		}
@@ -1753,12 +1753,12 @@
 		"reasons": {
 			"windows": {
 				"en": "Each system deletes a word with its own modifier (Option on macOS, Ctrl on Windows and Linux), so each lists its own action: use the equivalent action.",
-				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utilisez l’action équivalente.",
+				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utiliser l’action équivalente.",
 				"equivalents": ["ctrl_delete"]
 			},
 			"linux": {
 				"en": "Each system deletes a word with its own modifier (Option on macOS, Ctrl on Windows and Linux), so each lists its own action: use the equivalent action.",
-				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utilisez l’action équivalente.",
+				"fr": "Chaque système supprime un mot avec son propre modificateur (Option sous macOS, Ctrl sous Windows et Linux) et liste donc sa propre action : utiliser l’action équivalente.",
 				"equivalents": ["ctrl_delete"]
 			}
 		}
@@ -1770,12 +1770,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: Cmd+Delete deletes to the start or the end of the line in macOS text fields. Windows and Linux text fields have no such key: select to the line edge with Shift+Home or Shift+End, then delete.",
-				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionnez jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimez.",
+				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionner jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimer.",
 				"equivalents": []
 			},
 			"linux": {
 				"en": "macOS only: Cmd+Delete deletes to the start or the end of the line in macOS text fields. Windows and Linux text fields have no such key: select to the line edge with Shift+Home or Shift+End, then delete.",
-				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionnez jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimez.",
+				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionner jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimer.",
 				"equivalents": []
 			}
 		}
@@ -1787,12 +1787,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: Cmd+Delete deletes to the start or the end of the line in macOS text fields. Windows and Linux text fields have no such key: select to the line edge with Shift+Home or Shift+End, then delete.",
-				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionnez jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimez.",
+				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionner jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimer.",
 				"equivalents": []
 			},
 			"linux": {
 				"en": "macOS only: Cmd+Delete deletes to the start or the end of the line in macOS text fields. Windows and Linux text fields have no such key: select to the line edge with Shift+Home or Shift+End, then delete.",
-				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionnez jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimez.",
+				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionner jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimer.",
 				"equivalents": []
 			}
 		}
@@ -1807,12 +1807,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			},
 			"linux": {
 				"en": "macOS only: macOS switches between applications, each holding its windows. Windows and Linux switch between windows with Alt+Tab: use the equivalent action.",
-				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utilisez l’action équivalente.",
+				"fr": "macOS uniquement : macOS passe d’une application à l’autre, chacune regroupant ses fenêtres. Windows et Linux passent d’une fenêtre à l’autre avec Alt+Tab : utiliser l’action équivalente.",
 				"equivalents": ["app_switcher"]
 			}
 		}
@@ -1827,7 +1827,7 @@
 		"reasons": {
 			"linux": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["win_next"]
 			}
 		}
@@ -1869,12 +1869,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead.",
-				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associez plutôt le raccourci de recherche propre à votre bureau comme combinaison de touches.",
+				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associer plutôt le raccourci de recherche propre au bureau comme combinaison de touches.",
 				"equivalents": []
 			},
 			"linux": {
 				"en": "macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead.",
-				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associez plutôt le raccourci de recherche propre à votre bureau comme combinaison de touches.",
+				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associer plutôt le raccourci de recherche propre au bureau comme combinaison de touches.",
 				"equivalents": []
 			}
 		}
@@ -1886,12 +1886,12 @@
 		"reasons": {
 			"windows": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["one_shot_shift"]
 			},
 			"linux": {
 				"en": "This system offers the same action under another name: use the equivalent action.",
-				"fr": "Ce système propose la même action sous un autre nom : utilisez l’action équivalente.",
+				"fr": "Ce système propose la même action sous un autre nom : utiliser l’action équivalente.",
 				"equivalents": ["one_shot_shift"]
 			}
 		}
@@ -2073,12 +2073,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["tab_prev", "tab_next"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["tab_prev", "tab_next"]
 			}
 		}
@@ -2090,12 +2090,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["arrow_left", "arrow_right"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["arrow_left", "arrow_right"]
 			}
 		}
@@ -2107,12 +2107,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["sel_left", "sel_right"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["sel_left", "sel_right"]
 			}
 		}
@@ -2124,12 +2124,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["arrow_up", "arrow_down"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["arrow_up", "arrow_down"]
 			}
 		}
@@ -2141,12 +2141,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["sel_up", "sel_down"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["sel_up", "sel_down"]
 			}
 		}
@@ -2158,12 +2158,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["word_prev", "word_next"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["word_prev", "word_next"]
 			}
 		}
@@ -2175,12 +2175,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["sel_word_prev", "sel_word_next"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["sel_word_prev", "sel_word_next"]
 			}
 		}
@@ -2192,12 +2192,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["win_prev", "win_next"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["win_prev", "win_next"]
 			}
 		}
@@ -2209,12 +2209,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["desktop_prev", "desktop_next"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["desktop_prev", "desktop_next"]
 			}
 		}
@@ -2226,12 +2226,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["vol_down", "vol_up"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["vol_down", "vol_up"]
 			}
 		}
@@ -2243,12 +2243,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["brightness_down", "brightness_up"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["brightness_down", "brightness_up"]
 			}
 		}
@@ -2260,12 +2260,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["track_prev", "track_next"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["track_prev", "track_next"]
 			}
 		}
@@ -2277,12 +2277,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["line_up", "line_down"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["line_up", "line_down"]
 			}
 		}
@@ -2294,12 +2294,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["line_start", "line_end"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["line_start", "line_end"]
 			}
 		}
@@ -2311,12 +2311,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["para_prev", "para_next"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["para_prev", "para_next"]
 			}
 		}
@@ -2328,12 +2328,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["doc_start", "doc_end"]
 			},
 			"linux": {
 				"en": "macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions.",
-				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utilisez les actions équivalentes pas à pas.",
+				"fr": "macOS uniquement : un balayage continu suit les doigts pendant qu’ils bougent, ce que seul le pilote macOS lit. Windows reçoit des gestes terminés de ses réglages du pavé tactile et Linux agit une fois le balayage fini : utiliser les actions équivalentes pas à pas.",
 				"equivalents": ["doc_start", "doc_end"]
 			}
 		}
@@ -2621,12 +2621,12 @@
 		"reasons": {
 			"windows": {
 				"en": "macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead.",
-				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associez plutôt le raccourci de recherche propre à votre bureau comme combinaison de touches.",
+				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associer plutôt le raccourci de recherche propre au bureau comme combinaison de touches.",
 				"equivalents": []
 			},
 			"linux": {
 				"en": "macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead.",
-				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associez plutôt le raccourci de recherche propre à votre bureau comme combinaison de touches.",
+				"fr": "macOS uniquement : cette action ouvre Spotlight, la recherche de macOS. Sous Windows ou Linux, associer plutôt le raccourci de recherche propre au bureau comme combinaison de touches.",
 				"equivalents": []
 			}
 		}
