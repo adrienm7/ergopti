@@ -127,7 +127,7 @@ end)
 --- @param names table KeyboardLayout Names listed before the edit.
 --- @return string output, table names_after
 local function run_enabled_list_script(mode, target, names)
-	local source = assert(io.open("layouts/engine/input_sources.lua")):read("a")
+	local source = assert(helpers.read_driver_source("local ENABLED_LIST_SCRIPT = [["), "input sources owner not found")
 	local script = assert(source:match("local ENABLED_LIST_SCRIPT = %[%[\n(.-)\n%]%]"), "script not found")
 	local root = os.tmpname()
 	os.remove(root)
