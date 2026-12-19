@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub zamanında yanıt vermedi.\nAğınız GitHub'ı engelliyor olabilir: sürümler sayfasını tarayıcınızda açın veya yeniden deneyin.",
 	"changelog_window.install_backing_up": "{tag} yüklenmeden önce yapılandırmanız yedekleniyor…",
 	"changelog_window.install_backup_kept": "Yapılandırmanız {path} konumuna yedeklendi.",
+	"changelog_window.install_blocked_app_folder": "Ergoptia’nın bu kopyası sürüm değiştiremez: klasörü geçerli hesap tarafından değiştirilemiyor. Ergoptia.app’i ana klasördeki Uygulamalar klasörüne (~/Applications) taşımak, bunu yönetici olmadan mümkün kılar.",
 	"changelog_window.install_blocked_appimage": "Bu Ergoptia AppImage'ı AppImageUpdate veya AppImage yöneticinizle ya da yeni AppImage'ı indirerek güncellenir.",
 	"changelog_window.install_blocked_appimage_folder": "Bu Ergoptia AppImage'ı kendini güncelleyemez: dosyasına veya klasörüne yazma izniniz yok. Onu size ait bir klasöre taşıyın ya da yeni AppImage'ı indirin.",
 	"changelog_window.install_blocked_flatpak": "Ergoptia Flatpak ile kuruldu: « flatpak update » ile güncelleyin.",

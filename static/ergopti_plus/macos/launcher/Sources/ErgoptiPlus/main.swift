@@ -1194,6 +1194,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		env["ERGOPTI_CONFIG_DIR"]             = bundledConfigDir()
 		env["ERGOPTI_PATHS_FILE"]             = managedPathsFile()
 		env["ERGOPTI_LAUNCHER_EXECUTABLE"]     = launcherPath
+		// The driver installs a chosen release beside the bundle: it refuses up front when this account cannot
+		// write there (the Sparkle rule the relocation reads), instead of failing after the download.
+		env[kBundleUpdatableEnvironment] = UserOwnedLocationRelocation.updatableByUser(Bundle.main.bundlePath) ? "1" : "0"
 		env["ERGOPTI_REMAP_GUARDIAN_STATUS"]  = remapGuardianStatus.rawValue
 		env[kFatalReportEnvironment]          = fatalReportStore.path
 		env[kLauncherLogEnvironment]          = LauncherLog.filePath

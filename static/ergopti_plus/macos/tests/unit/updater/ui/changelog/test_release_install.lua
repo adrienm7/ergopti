@@ -63,6 +63,7 @@ local function owners(opts)
 				return { tag = release.tag_name, url = "u", digest = "d", version = "v" }
 			end,
 			SWAP_WAIT_SECONDS = 120,
+			app_folder_updatable = function() return opts.updatable end,
 			stage = function(_, done)
 				event("stage")
 				local result = opts.stage or { path = "/tmp/stage/app/Ergoptia.app" }
@@ -191,6 +192,20 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			helpers.assert_true(changelog.open({ channel = "dev" }))
 			helpers.assert_true(state.view.options.html_string:find(
 				'window.__install_blocked_key="changelog_window.install_blocked_source"', 1, true) ~= nil)
+		end)
+	end)
+
+	helpers.it("greys an app whose folder this account cannot write, before any download", function()
+		with_changelog(function(changelog, state)
+			changelog._deps = owners({ updatable = false })
+			helpers.assert_true(changelog.open({ channel = "dev" }))
+			helpers.assert_true(state.view.options.html_string:find(
+				'window.__install_blocked_key="changelog_window.install_blocked_app_folder"', 1, true) ~= nil)
+		end)
+		with_changelog(function(changelog, state)
+			changelog._deps = owners({ updatable = true })
+			helpers.assert_true(changelog.open({ channel = "dev" }))
+			helpers.assert_true(state.view.options.html_string:find('window.__install_blocked_key=""', 1, true) ~= nil)
 		end)
 	end)
 

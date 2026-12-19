@@ -301,6 +301,19 @@ function M.app_bundle()
 	return app
 end
 
+--- Whether this account can replace the app bundle where it is, as the
+--- launcher read it with Sparkle's rule (UserOwnedLocationRelocation.swift):
+--- the chosen release is staged and swapped beside the bundle, which fails
+--- with « Permission denied » in a folder such as a root-owned /Applications.
+--- @return boolean|nil updatable Nil when the launcher did not say (a source
+---   run, or a launcher older than this export).
+function M.app_folder_updatable()
+	local value = M._getenv("ERGOPTI_LAUNCHER_BUNDLE_UPDATABLE")
+	if value == "1" then return true end
+	if value == "0" then return false end
+	return nil
+end
+
 --- The launcher's process id, or nil outside a packaged launch.
 --- @return string|nil pid
 function M.launcher_pid()

@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub 未能及时响应。\n您的网络可能屏蔽了 GitHub：请在浏览器中打开发布页面或重试。",
 	"changelog_window.install_backing_up": "正在安装 {tag} 前备份你的配置…",
 	"changelog_window.install_backup_kept": "你的配置已备份到 {path}。",
+	"changelog_window.install_blocked_app_folder": "此 Ergoptia 副本无法更换版本：当前账户无法修改其文件夹。将 Ergoptia.app 移到个人文件夹的“应用程序”文件夹（~/Applications）后，无需管理员即可更换。",
 	"changelog_window.install_blocked_appimage": "此 Ergoptia AppImage 通过 AppImageUpdate 或您的 AppImage 管理器更新，或下载新的 AppImage。",
 	"changelog_window.install_blocked_appimage_folder": "此 Ergoptia AppImage 无法自行更新：您对其文件或文件夹没有写入权限。请将其移到您拥有的文件夹，或下载新的 AppImage。",
 	"changelog_window.install_blocked_flatpak": "Ergoptia 通过 Flatpak 安装：请使用 « flatpak update » 更新。",

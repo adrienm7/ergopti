@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub가 제시간에 응답하지 않았습니다.\n네트워크가 GitHub를 차단하고 있을 수 있습니다. 브라우저에서 릴리스 페이지를 열거나 다시 시도하세요.",
 	"changelog_window.install_backing_up": "{tag}을(를) 설치하기 전에 구성을 백업하는 중…",
 	"changelog_window.install_backup_kept": "구성 백업 위치: {path}",
+	"changelog_window.install_blocked_app_folder": "이 Ergoptia 사본은 버전을 바꿀 수 없습니다: 현재 계정이 해당 폴더를 수정할 수 없습니다. Ergoptia.app을 홈 폴더의 응용 프로그램 폴더(~/Applications)로 옮기면 관리자 없이 가능합니다.",
 	"changelog_window.install_blocked_appimage": "이 Ergoptia AppImage는 AppImageUpdate나 AppImage 관리자로, 또는 새 AppImage를 내려받아 업데이트합니다.",
 	"changelog_window.install_blocked_appimage_folder": "이 Ergoptia AppImage는 스스로 업데이트할 수 없습니다. 파일이나 폴더에 쓰기 권한이 없습니다. 본인 소유의 폴더로 옮기거나 새 AppImage를 내려받으세요.",
 	"changelog_window.install_blocked_flatpak": "Ergoptia는 Flatpak으로 설치되었습니다: « flatpak update »로 업데이트하세요.",

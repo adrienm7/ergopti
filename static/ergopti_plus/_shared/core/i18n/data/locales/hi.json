@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub ने समय पर जवाब नहीं दिया।\nआपका नेटवर्क GitHub को ब्लॉक कर सकता है: ब्राउज़र में रिलीज़ पेज खोलें या फिर से प्रयास करें।",
 	"changelog_window.install_backing_up": "{tag} इंस्टॉल करने से पहले आपके कॉन्फ़िगरेशन का बैकअप लिया जा रहा है…",
 	"changelog_window.install_backup_kept": "आपके कॉन्फ़िगरेशन का बैकअप {path} में है।",
+	"changelog_window.install_blocked_app_folder": "Ergoptia की यह प्रति संस्करण नहीं बदल सकती: वर्तमान खाता इसके फ़ोल्डर को बदल नहीं सकता। Ergoptia.app को होम फ़ोल्डर के Applications फ़ोल्डर (~/Applications) में ले जाने से यह व्यवस्थापक के बिना संभव होता है।",
 	"changelog_window.install_blocked_appimage": "Ergoptia का यह AppImage, AppImageUpdate या आपके AppImage मैनेजर से, या नया AppImage डाउनलोड करके अपडेट होता है।",
 	"changelog_window.install_blocked_appimage_folder": "Ergoptia का यह AppImage खुद को अपडेट नहीं कर सकता: इसकी फ़ाइल या फ़ोल्डर में आप लिख नहीं सकते। इसे अपने फ़ोल्डर में ले जाएँ, या नया AppImage डाउनलोड करें।",
 	"changelog_window.install_blocked_flatpak": "Ergoptia Flatpak से इंस्टॉल हुआ है: इसे « flatpak update » से अपडेट करें।",

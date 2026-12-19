@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub не відповів вчасно.\nМожливо, ваша мережа блокує GitHub: відкрийте сторінку версій у браузері або спробуйте ще раз.",
 	"changelog_window.install_backing_up": "Резервне копіювання налаштувань перед установленням {tag}…",
 	"changelog_window.install_backup_kept": "Резервна копія налаштувань: {path}.",
+	"changelog_window.install_blocked_app_folder": "Ця копія Ergoptia не може змінити версію: її папка недоступна для змінення поточному обліковому запису. Переміщення Ergoptia.app до папки «Програми» домашньої папки (~/Applications) дає змогу зробити це без адміністратора.",
 	"changelog_window.install_blocked_appimage": "Цей AppImage Ergoptia оновлюється через AppImageUpdate або ваш менеджер AppImage чи завантаженням нового AppImage.",
 	"changelog_window.install_blocked_appimage_folder": "Цей AppImage Ergoptia не може оновити себе: його файл або тека недоступні вам для запису. Перемістіть його до своєї теки або завантажте новий AppImage.",
 	"changelog_window.install_blocked_flatpak": "Ergoptia встановлено через Flatpak: оновіть його командою « flatpak update ».",

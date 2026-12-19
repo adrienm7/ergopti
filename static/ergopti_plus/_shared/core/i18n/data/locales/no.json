@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub svarte ikke i tide.\nNettverket ditt blokkerer kanskje GitHub: åpne utgivelsessiden i nettleseren eller prøv igjen.",
 	"changelog_window.install_backing_up": "Sikkerhetskopierer konfigurasjonen din før {tag} installeres…",
 	"changelog_window.install_backup_kept": "Konfigurasjonen din ble sikkerhetskopiert til {path}.",
+	"changelog_window.install_blocked_app_folder": "Denne kopien av Ergoptia kan ikke bytte versjon: mappen kan ikke endres av den gjeldende kontoen. Å flytte Ergoptia.app til mappen Programmer i hjemmemappen (~/Applications) gjør det mulig uten administrator.",
 	"changelog_window.install_blocked_appimage": "Denne Ergoptia-AppImagen oppdateres med AppImageUpdate eller AppImage-behandleren din, eller ved å laste ned den nye AppImagen.",
 	"changelog_window.install_blocked_appimage_folder": "Denne Ergoptia-AppImagen kan ikke oppdatere seg selv: filen eller mappen kan ikke skrives av deg. Flytt den til en mappe du eier, eller last ned den nye AppImagen.",
 	"changelog_window.install_blocked_flatpak": "Ergoptia ble installert med Flatpak: oppdater det med « flatpak update ».",

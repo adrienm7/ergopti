@@ -499,6 +499,10 @@ end
 --- @return string|nil key Locale key the page shows.
 local function install_blocked()
 	if deps().updater.is_local_source() then return "changelog_window.install_blocked_source" end
+	-- A bundle this account cannot replace (field report 2026-12-19: rolling
+	-- back from a root-owned /Applications stopped at « mkdir: Permission
+	-- denied » after the download) is refused before anything is fetched.
+	if deps().installer.app_folder_updatable() == false then return "changelog_window.install_blocked_app_folder" end
 	return nil
 end
 

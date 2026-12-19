@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub heeft niet op tijd geantwoord.\nJe netwerk blokkeert GitHub mogelijk: open de releasepagina in je browser of probeer het opnieuw.",
 	"changelog_window.install_backing_up": "Uw configuratie wordt geback-upt voordat {tag} wordt geïnstalleerd…",
 	"changelog_window.install_backup_kept": "Uw configuratie is geback-upt in {path}.",
+	"changelog_window.install_blocked_app_folder": "Deze kopie van Ergoptia kan niet van versie wisselen: de map is niet wijzigbaar voor het huidige account. Ergoptia.app verplaatsen naar de map Apps van de thuismap (~/Applications) maakt het mogelijk zonder beheerder.",
 	"changelog_window.install_blocked_appimage": "Deze Ergoptia-AppImage wordt bijgewerkt met AppImageUpdate of uw AppImage-beheerder, of door de nieuwe AppImage te downloaden.",
 	"changelog_window.install_blocked_appimage_folder": "Deze Ergoptia-AppImage kan zichzelf niet bijwerken: het bestand of de map is niet voor u beschrijfbaar. Verplaats het naar een map van uzelf of download de nieuwe AppImage.",
 	"changelog_window.install_blocked_flatpak": "Ergoptia is met Flatpak geïnstalleerd: werk het bij met « flatpak update ».",

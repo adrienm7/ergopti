@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub no respondió a tiempo.\nEs posible que tu red bloquee GitHub: abre la página de versiones en tu navegador o vuelve a intentarlo.",
 	"changelog_window.install_backing_up": "Haciendo una copia de seguridad de su configuración antes de instalar {tag}…",
 	"changelog_window.install_backup_kept": "Su configuración se guardó en {path}.",
+	"changelog_window.install_blocked_app_folder": "Esta copia de Ergoptia no puede cambiar de versión: la cuenta actual no puede modificar su carpeta. Mover Ergoptia.app a la carpeta Aplicaciones de la carpeta personal (~/Applications) lo permite sin administrador.",
 	"changelog_window.install_blocked_appimage": "Esta AppImage de Ergoptia se actualiza con AppImageUpdate o su gestor de AppImage, o descargando la nueva AppImage.",
 	"changelog_window.install_blocked_appimage_folder": "Esta AppImage de Ergoptia no puede actualizarse sola: su archivo o su carpeta no es escribible por usted. Muévala a una carpeta suya o descargue la nueva AppImage.",
 	"changelog_window.install_blocked_flatpak": "Ergoptia se instaló con Flatpak: actualícelo con « flatpak update ».",

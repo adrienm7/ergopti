@@ -33,6 +33,10 @@ import AppKit
 import Darwin
 import Foundation
 
+/// The child environment variable that tells the driver whether this account can update the bundle in place:
+/// "1" or "0" (updater/engine/release_installer.lua).
+let kBundleUpdatableEnvironment = "ERGOPTI_LAUNCHER_BUNDLE_UPDATABLE"
+
 /// The first-start move of a bundle this account cannot update to ~/Applications.
 enum UserOwnedLocationRelocation {
 	/// What the start does with its own bundle.

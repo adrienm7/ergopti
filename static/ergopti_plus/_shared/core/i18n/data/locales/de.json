@@ -174,6 +174,7 @@
 	"changelog_window.error_timeout": "GitHub hat nicht rechtzeitig geantwortet.\nIhr Netzwerk blockiert möglicherweise GitHub: Öffnen Sie die Release-Seite im Browser oder versuchen Sie es erneut.",
 	"changelog_window.install_backing_up": "Ihre Konfiguration wird vor der Installation von {tag} gesichert…",
 	"changelog_window.install_backup_kept": "Ihre Konfiguration wurde in {path} gesichert.",
+	"changelog_window.install_blocked_app_folder": "Diese Kopie von Ergoptia kann die Version nicht wechseln: Ihr Ordner ist für das aktuelle Konto nicht beschreibbar. Wird Ergoptia.app in den Ordner „Programme“ des Benutzerordners (~/Applications) verschoben, geht es ohne Administrator.",
 	"changelog_window.install_blocked_appimage": "Dieses Ergoptia-AppImage wird mit AppImageUpdate oder Ihrer AppImage-Verwaltung aktualisiert oder indem Sie das neue AppImage herunterladen.",
 	"changelog_window.install_blocked_appimage_folder": "Dieses Ergoptia-AppImage kann sich nicht selbst aktualisieren: Seine Datei oder sein Ordner ist für Sie nicht beschreibbar. Verschieben Sie es in einen Ordner, der Ihnen gehört, oder laden Sie das neue AppImage herunter.",
 	"changelog_window.install_blocked_flatpak": "Ergoptia wurde mit Flatpak installiert: Aktualisieren Sie es mit « flatpak update ».",
