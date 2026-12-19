@@ -429,10 +429,23 @@ for (const name of scripts) {
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 
+/**
+ * The one anchor id ending with a role suffix, found by role so no product
+ * name is typed here.
+ * @param {string} suffix The role, such as .shared or .macos.
+ * @returns {string} The anchor id.
+ */
+function anchorByRole(suffix) {
+	const found = Object.keys(repoPaths.manifest.anchors).filter((id) => id.endsWith(suffix));
+	assert.equal(found.length, 1, `exactly one ${suffix} anchor`);
+	return found[0];
+}
+const SHARED_ID = anchorByRole('.shared');
+
 const RUNTIME_HOLDERS = Object.freeze([
 	'{github.workflows}/*.yml',
 	'{github}/actions/*/action.yml',
-	'{ergoptia.macos}/launcher/Tests/**/*.swift'
+	`{${anchorByRole('.macos')}}/launcher/Tests/**/*.swift`
 ]);
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -457,7 +470,7 @@ function holderMatcher(glob) {
  * @returns {string[]} The missing paths, in order.
  */
 function missingSharedPaths(text, tree) {
-	const shared = escapeRegExp(repoPaths.rel('ergoptia.shared'));
+	const shared = escapeRegExp(repoPaths.rel(SHARED_ID));
 	const named = new RegExp(`(?<![\\w./-])${shared}(?:/[\\w.*@{}+-]+)*`, 'g');
 	const missing = [];
 	for (const match of text.matchAll(named)) {
@@ -479,7 +492,7 @@ for (const file of trackedList)
 		tracked.dirs.add(dir);
 
 // The check itself refuses a planted stale path and admits a real one.
-const sharedRel = repoPaths.rel('ergoptia.shared');
+const sharedRel = repoPaths.rel(SHARED_ID);
 assert.deepEqual(
 	missingSharedPaths(`run: cat ${sharedRel}/zz_moved_away/data.json`, tracked),
 	[`${sharedRel}/zz_moved_away/data.json`],
