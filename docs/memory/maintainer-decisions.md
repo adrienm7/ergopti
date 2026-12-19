@@ -2006,6 +2006,18 @@ detector and the Windows adapter compliance suites.
 
 ## The layout menu: one menu, three sections (2026-11-19)
 
+## The layout menu regrouped: emulation keeps its layers (2026-12-19)
+
+Decided by the maintainer on 2026-12-19, superseding the sections of the entry
+below where they differ (menu-layout-regroup-2026-12-19). The pause / resume
+switch is a block of its own, between separators, and the layout manager with
+its install rows is another. The emulation header holds what is emulated: the
+layout to emulate, the Base/Shift and AltGr layers and the emulated rows, with
+no separator between them. A separator, then « Réglages de toutes les
+dispositions, système ou émulées » (`menu.layout.header_tuning`) holds what
+acts on every layout: the number row, the game keys and the é è ê à shortcuts.
+`tools/test/test-menu-no-duplicate-actions.cjs` pins that order.
+
 ## The layout menu: input sources, emulation, tuning (2026-11-19)
 
 Decided by the maintainer on 2026-11-19. The tray root reads « 🎨 Ergopti
