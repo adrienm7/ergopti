@@ -740,6 +740,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		// A 1.1.x copy updated by Sparkle still carries the former bundle name: rename it and start the
 		// renamed copy before anything is owned (FormerIdentityMigration).
 		if FormerIdentityMigration.renameAndRelaunchIfNeeded() { return }
+		// A packaged copy this account cannot update (a work Mac's /Applications) moves to ~/Applications, so
+		// Sparkle never asks for an administrator (UserOwnedLocationRelocation). A developer build stays put.
+		if case .packaged = luaSource, UserOwnedLocationRelocation.relocateIfNeeded() { return }
 		acquireSoleLauncherOwnership(attempt: 0) { [weak self] in
 			self?.finishLaunchingAsSoleLauncher()
 		}
