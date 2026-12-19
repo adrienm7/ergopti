@@ -31,7 +31,7 @@ class RepoPaths {
 		"docs", "docs",
 		"github", ".github",
 		"agents", ".agents",
-		"video", "video",
+		"video", "apps/video",
 		"ergoptia.shared", "static/ergopti_plus/_shared",
 		"ergoptia.windows", "static/ergopti_plus/windows",
 		"ergoptia.macos", "static/ergopti_plus/macos",

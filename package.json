@@ -4,6 +4,8 @@
 	"private": true,
 	"workspaces": [
 		"apps/*",
+		"!apps/video",
+		"!apps/video/**",
 		"packages/**",
 		"!packages/hotstrings-web",
 		"!packages/hotstrings-web/**"
