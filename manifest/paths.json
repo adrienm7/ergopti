@@ -49,7 +49,7 @@
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/hotstrings-web",
-		"keyviz": "{packages}/keyviz",
+		"keyviz": "{packages}/layout/keyviz",
 		"ergopti.linux": "{ergopti}/linux",
 		"site.assets": "{site}/static"
 	},
@@ -118,7 +118,6 @@
 		{ "task": "Change a website page", "path": "{site.routes}" },
 		{ "task": "Change a website image, media or document", "path": "{site.assets}" },
 		{ "task": "Change the Lab (editor, analyzer, generator)", "path": "{lab.ui}" },
-		{ "task": "Change the keyboard display (@ergopti/keyviz)", "path": "packages/keyviz" },
 		{ "task": "Change the promotional video", "path": "{video}" },
 		{ "task": "Create a new app or package", "path": "{tools.maintainer}" },
 		{ "task": "Declare a repository path", "path": "manifest/paths.json" },
@@ -140,7 +139,6 @@
 		"hotstrings_web",
 		"layouts",
 		"layouts.registry",
-		"packages/keyviz",
 		"site",
 		"site_static",
 		"video"
@@ -176,6 +174,7 @@
 		"site.cname": ["static/CNAME"],
 		"site.favicon": ["static/favicon.ico"],
 		"layouts.registry": ["static/layouts/registry"],
-		"corpus": ["static/corpus"]
+		"corpus": ["static/corpus"],
+		"keyviz": ["packages/keyviz"]
 	}
 }

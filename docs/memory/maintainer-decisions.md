@@ -172,9 +172,8 @@ one move or reorder without the maintainer.
 
 Decided by the maintainer on 2026-12-17: the keyboard display the site, Ergopti
 Lab and the app WebViews share is one self-contained package named
-`@ergopti/keyviz`, in `packages/keyviz` until the restructure moves it to
-`packages/layout/keyviz` (paths manifest anchor `keyviz`), an
-npm workspace of the root `package.json`. Its only layout input is a
+`@ergopti/keyviz`, in `packages/layout/keyviz` (paths manifest anchor
+`keyviz`), an npm workspace of the root `package.json`. Its only layout input is a
 `.keylayout`; geometries are data inside it. Consumers import it by package
 name only, never a file inside it, and it imports nothing of the repository.
 Every other top-level part follows the same `@ergopti/<part>` naming when it

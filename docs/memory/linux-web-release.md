@@ -946,7 +946,7 @@ outputs.
 ### project-site-keyboards-read-keylayouts
 
 The site's keyboard drawings take every character from a `.keylayout`, parsed
-in the browser by `@ergopti/keyviz` (`packages/keyviz`, an npm workspace linked
+in the browser by `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace linked
 under `node_modules/@ergopti/keyviz`). `src/site/lib/keyboard/siteKeyboard.js`
 is the only site-specific step: it finds files in the registry's public
 `index.json` (file and key code convention), maps store values to keyviz
@@ -954,7 +954,7 @@ options and names keys by code and legend id only. Public URLs come from
 `manifest/paths.json` (the `#manifest/*` import), never a spelled folder, which
 the path and product-name ratchets refuse. A worktree without `npm ci` needs a
 real `node_modules` folder whose entries are junctions to the main checkout's
-plus a junction `@ergopti/keyviz` to its own `packages/keyviz`; remove those
+plus a junction `@ergopti/keyviz` to its own `packages/layout/keyviz`; remove those
 junctions with `cmd /c rmdir` before removing the worktree. Action: change a
 keyboard's content by changing its `.keylayout`, and its look through keyviz
 options, never by typing characters (test-site-keyboard-no-typed-characters).

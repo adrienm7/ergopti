@@ -1,0 +1,25 @@
+{
+	"schema": 1,
+	"name": "keyviz",
+	"kind": "package",
+	"description": "Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free.",
+	"entry": "src/web/index.js",
+	"test": "npm test --workspace @ergopti/keyviz",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{ "task": "Add or change a keyboard geometry", "path": "src/common/geometries" },
+		{ "task": "Change how a layout file is read", "path": "src/common/keylayout.js" },
+		{
+			"task": "Change the customization step (layers, remaps, legends)",
+			"path": "src/common/view_model.js"
+		},
+		{ "task": "Change the SVG and table drawing", "path": "src/common/render.js" },
+		{ "task": "Change the interactive board (keys, selectors, exports)", "path": "src/web" },
+		{ "task": "Change the board's colours and sizes", "path": "src/web/keyviz.css" }
+	]
+}
