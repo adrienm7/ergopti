@@ -1221,7 +1221,8 @@ function M.record_physical_key(app_id, scancode, timestamp_ms, shortcut, keymap_
 	-- A physical key alone never starts a typing burst: text does (ingest_keydown).
 	-- The typing burst rule (TWD-2): evdev code → role from the shared files.
 	local TypingKeys = require("metrics.engine.wpm.typing_keys")
-	local index, index_err, first_failure = TypingKeys.native_index("evdev")
+	local index, index_err, first_failure = TypingKeys.native_index("evdev", {
+		shared = require("core.fs.engine.paths").shared, read = require("core.fs.adapters.file_system").read })
 	if first_failure then
 		Logger.error(LOG, "Typing burst keys unreadable (%s): no key ends a burst until a reload.", tostring(index_err))
 	end

@@ -12,7 +12,8 @@
 ---    modifiers and the neutral keys by KeyboardEvent.code; the physical-key
 ---    registry maps each code to the evdev, macOS and AutoHotkey codes.
 --- 2. Pure. The caller hands the decoded registry and canon, so both Lua drivers
----    and the tests build the same index without a file system.
+---    and the tests build the same index without a file system; native_index
+---    reads the shared files through the driver's ports, never by itself.
 --- ==============================================================================
 
 local M = {}
@@ -81,19 +82,23 @@ local _cache = {}
 
 --- The driver's index, read once from the shared files.
 --- @param field string "evdev" or "hs".
+--- @param ports table The driver's { shared = path resolver of the shared tree,
+---   read = path → text or nil }.
 --- @return table|nil index
 --- @return string|nil err Why it could not be built.
 --- @return boolean fresh True only on the first failure, so the caller logs it once.
-function M.native_index(field)
+function M.native_index(field, ports)
+	assert(type(ports) == "table" and type(ports.shared) == "function" and type(ports.read) == "function",
+		"typing_keys.native_index needs the driver's shared and read ports")
 	if _cache[field] ~= nil then return _cache[field] or nil, nil, false end
 	local ok, index = pcall(function()
-		local Paths = require("core.fs.engine.paths")
 		local canon, err = require("metrics.engine.wpm_widget_model").load(
-			Paths.shared("metrics/data/wpm_widget/constants.toml"), require("core.text.engine.toml_codec").decode)
+			ports.shared("metrics/data/wpm_widget/constants.toml"), require("core.text.engine.toml_codec").decode,
+			ports.read)
 		if not canon then error(err, 0) end
-		local fh = assert(io.open(Paths.shared("layouts/data/keycodes/physical_keys.json"), "r"))
-		local text = fh:read("*a")
-		fh:close()
+		local keys_path = ports.shared("layouts/data/keycodes/physical_keys.json")
+		local text = ports.read(keys_path)
+		if type(text) ~= "string" then error("cannot open " .. tostring(keys_path), 0) end
 		return M.index(require("core.text.engine.json").decode(text), canon.typing_burst, field)
 	end)
 	if not ok then

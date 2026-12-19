@@ -539,6 +539,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-field-check-step-labels.cjs"],
 			"repro": "node tools/test/test-field-check-step-labels.cjs"
+		},
+		{
+			"id": "metrics-shared-purity",
+			"ordinal": 813,
+			"name": "no shared metrics engine file opens a file, reads the clock or resolves a driver path; the list of the files that still do only shrinks",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-shared-purity.cjs"],
+			"repro": "npm run test:metrics-shared-purity"
 		}
 	]
 }
