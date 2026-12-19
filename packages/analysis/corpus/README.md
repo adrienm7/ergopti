@@ -17,7 +17,10 @@ Lab.
 
 The site publishes the folder at the URL `corpus/`, and the apps download a
 Studio corpus text from the parent of this folder on GitHub, so a file's path
-below this folder is also its public URL below `corpus/`.
+below this folder is also its public URL below `corpus/`. The URLs of the
+layout before the module template (`corpus/original/fr/…`,
+`corpus/frequency/…`, `corpus/register.json`) are still served from the new
+places through the public map of `manifest/paths.json`.
 
 ## Public API
 

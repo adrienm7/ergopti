@@ -70,6 +70,15 @@
 			"url": "corpus",
 			"from": "corpus"
 		},
+		{ "url": "corpus", "from": "corpus.common", "exclude": ["code/**"] },
+		{ "url": "corpus", "from": "corpus", "path": "src/common", "exclude": ["index.js"] },
+		{ "url": "corpus/original/code", "from": "corpus.common", "path": "code" },
+		{ "url": "corpus/original/de", "from": "corpus.languages", "path": "german/original" },
+		{ "url": "corpus/original/en", "from": "corpus.languages", "path": "english/original" },
+		{ "url": "corpus/original/es", "from": "corpus.languages", "path": "spanish/original" },
+		{ "url": "corpus/original/fr", "from": "corpus.languages", "path": "french/original" },
+		{ "url": "corpus/original/it", "from": "corpus.languages", "path": "italian/original" },
+		{ "url": "corpus/frequency", "from": "corpus.languages", "path": "*/frequency" },
 		{
 			"url": "src/shared/layouts/registry",
 			"from": "layouts.registry"

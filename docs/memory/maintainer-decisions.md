@@ -470,6 +470,16 @@ download a Studio corpus text below the parent of the manifest's `corpus`
 folder, so apps released before the move lose the typed corpus texts. Do not
 add a mirror back.
 
+The corpus's inside moved to the module template on 2026-12-19 (texts and
+frequency lists under `catalog/languages/<language>/`, registers and code texts
+under `catalog/common/`, the conversion script under `src/common/`). The site
+still serves every former inner URL (`corpus/original/fr/…`,
+`corpus/frequency/…`, `corpus/register.json`, `corpus/conversion_corpus.py`)
+through public map entries with a `path` (a `*` segment for the language),
+checked by `tools/test/test-site-public-map.cjs` against
+`tools/test/fixtures/corpus-former-urls.json`. Keep those entries when the
+corpus changes again.
+
 ## Dictionary autocorrection and completion (2026-12-06)
 
 Asked by the maintainer on 2026-12-06: a deterministic, offline dictionary
