@@ -514,6 +514,9 @@ function M.load_with_stubs(module_name, hs_overrides)
 	loaded["keyboard.adapters.one_shot_shift"] = nil
 	-- The console owner captures the native API and must follow the current stub.
 	loaded["diagnostics.ui.console_window"] = nil
+	-- The header pill's centring owner keeps one started session and its
+	-- measured widths: a fresh menu fixture must not inherit a previous one.
+	loaded["menu.ui.builder.badge_measure"] = nil
 	-- The Accessibility adapter remembers which application left a read
 	-- unanswered and captures hs: each test starts with no cooldown.
 	loaded["onboarding.adapters.accessibility_permission"] = nil

@@ -35,6 +35,8 @@ local MenuState     = require("menu.ui.builder.state")
 local WrapMutation  = require("menu.engine.wrap_mutation")
 local MenuWatchers  = require("menu.ui.builder.watchers")
 local TrayMenu      = require("tray.adapters.menu")
+local MenuWindow    = require("tray.adapters.menu_window")
+local BadgeMeasure  = require("menu.ui.builder.badge_measure")
 local MenubarLogo   = require("menu.ui.menubar_logo")
 local Paths         = require("core.fs.engine.paths")
 local Storage      = require("core.fs.adapters.storage")
@@ -205,7 +207,8 @@ function M.stop_watchers()
 	-- The automatic update checks own a timer and a wake watcher.
 	local checks_stopped = stop_owned("_update_checks", "Automatic update checks")
 	local sources_stopped = stop_owned("_layout_sources_cache", "Keyboard layout sources cache")
-	if config_stopped and theme_stopped and checks_stopped and sources_stopped then
+	local badge_stopped = BadgeMeasure.stop()
+	if config_stopped and theme_stopped and checks_stopped and sources_stopped and badge_stopped then
 		Logger.debug(LOG, "Menubar watchers stopped.")
 		return true
 	end
@@ -243,6 +246,16 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	local updateMenu
 	local _suppress_watcher_until_awake = 0
+
+	-- The header pill is centred on the menu AppKit really draws: the owner
+	-- reads the open menu's width and, once it has closed, asks for the
+	-- rebuild that places the pill from it (menu/ui/builder/badge_measure.lua).
+	BadgeMeasure.start({
+		storage = Storage, window = MenuWindow, menubar = myMenu, schedule = TimerScheduler,
+		on_settled = function()
+			if type(updateMenu) == "function" then updateMenu() end
+		end,
+	})
 
 	-- Menu-cache state. Builder.generate() is expensive (counts every hotstring
 	-- group, builds the layout/apps/tap-holds submenus, renders the badge), and
@@ -1836,6 +1849,17 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	push_static_menu = function(items)
 		local candidate = items or _cached_menu_items
 		if type(candidate) ~= "table" then return false end
+		-- Until the header pill's width is confirmed for this content, the tray
+		-- keeps the callback form, the only one AppKit tells when it opens.
+		if BadgeMeasure.wants_open() then
+			return TrayMenu.setMenu(function()
+				local armed, arm_err = pcall(BadgeMeasure.opened)
+				if not armed then
+					Logger.error(LOG, "The header pill measurement could not be armed: %s.", tostring(arm_err))
+				end
+				return candidate
+			end) == true
+		end
 		return TrayMenu.setMenu(candidate) == true
 	end
 
@@ -1955,6 +1979,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		else
 			PhaseStats.count("menu.open_from_cache")
 			Logger.debug(LOG, "Menu open → served from cache (cold path).")
+		end
+		local armed, arm_err = pcall(BadgeMeasure.opened)
+		if not armed then
+			Logger.error(LOG, "The header pill measurement could not be armed: %s.", tostring(arm_err))
 		end
 		return _cached_menu_items or {}
 	end
