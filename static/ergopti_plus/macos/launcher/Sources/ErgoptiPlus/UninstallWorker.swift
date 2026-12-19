@@ -4,12 +4,15 @@
 // MODULE: Confirmed Application Uninstall Worker
 // DESCRIPTION:
 // Moves only its own validated application bundle to the Trash after an explicit
-// stdin commit and a clean kernel-observed parent exit. Personal data is retained.
+// stdin commit and a clean kernel-observed parent exit. Personal data is retained,
+// unless the user chose to erase everything: then the application folders, its
+// preferences and its Keychain credentials are removed after the bundle.
 // ==============================================================================
 
 import AppKit
 import Darwin
 import Foundation
+import Security
 import ServiceManagement
 
 /// A failed ownership proof never authorizes filesystem removal.
@@ -163,6 +166,90 @@ enum OwnedRuntimeUninstall {
 	}
 }
 
+/// The erase-everything choice names the folders the driver resolved (its
+/// configuration, logs, cache and support root, overrides included). The worker
+/// does not trust that list: it removes a folder only when the folder is an
+/// absolute, normalized path strictly inside the home folder, is a real directory
+/// owned by this user (never a link), and is named after the application, current
+/// or former, so a configuration folder the user pointed at ~/Documents is never
+/// emptied. What it refuses or fails to remove is reported, never skipped.
+struct UninstallDataRemaining: Error {
+	let paths: [String]
+}
+
+enum UninstallDataErasure {
+	/// The most folders one uninstall may name.
+	static let maximumFolders = 8
+
+	/// Folder names the application owns: the current one, its lower-case XDG form, and every former name.
+	static var applicationFolderNames: Set<String> {
+		Set([kAppFolderName, kAppFolderName.lowercased()] + kMacOSFormerAppFolderNames)
+	}
+
+	/// Files macOS keeps for the bundle identifier, as the Homebrew cask zap lists them.
+	/// - Parameter home: The home folder.
+	static func bundleIdentifierPaths(home: String) -> [String] {
+		return [
+			"\(home)/Library/Preferences/\(kErgoptiBundleId).plist",
+			"\(home)/Library/Caches/\(kErgoptiBundleId)",
+			"\(home)/Library/HTTPStorages/\(kErgoptiBundleId)",
+		]
+	}
+
+	/// True when a caller-named folder may be erased at all, before any file is read.
+	/// - Parameters:
+	///   - path: The folder the driver named.
+	///   - home: The absolute home folder.
+	static func admits(_ path: String, home: String) -> Bool {
+		guard home.hasPrefix("/"), home != "/", path.hasPrefix(home + "/"),
+			!path.hasSuffix("/"),
+			(path as NSString).standardizingPath == path,
+			!path.contains("\0")
+		else { return false }
+		return applicationFolderNames.contains((path as NSString).lastPathComponent)
+	}
+
+	/// Erases every admitted folder, the bundle-identifier files and the Keychain credentials.
+	/// - Parameters:
+	///   - folders: The folders the driver named.
+	///   - home: The absolute home folder.
+	///   - inspect: lstat probe: nil when absent, else (is a directory, owned by this user).
+	///   - remove: Removes one path permanently.
+	///   - deleteCredentials: Deletes every Keychain item of the application; false on failure.
+	/// - Throws: UninstallDataRemaining naming every path or store left behind.
+	static func erase(
+		folders: [String],
+		home: String,
+		inspect: (String) -> (directory: Bool, owned: Bool)?,
+		remove: (String) throws -> Void,
+		deleteCredentials: () -> Bool
+	) throws {
+		var remaining: [String] = []
+		for folder in folders {
+			guard admits(folder, home: home) else { remaining.append(folder); continue }
+			guard let found = inspect(folder) else { continue }
+			guard found.directory, found.owned else { remaining.append(folder); continue }
+			do { try remove(folder) } catch { remaining.append(folder) }
+		}
+		for path in bundleIdentifierPaths(home: home) where inspect(path) != nil {
+			do { try remove(path) } catch { remaining.append(path) }
+		}
+		if !deleteCredentials() { remaining.append(kKeychainTokenService) }
+		if !remaining.isEmpty { throw UninstallDataRemaining(paths: remaining) }
+	}
+
+	/// Deletes every generic password of the token service, one item per call until none is left.
+	/// - Parameter delete: SecItemDelete over the service query.
+	static func deleteKeychainItems(delete: () -> OSStatus) -> Bool {
+		for _ in 0..<256 {
+			let status = delete()
+			if status == errSecItemNotFound { return true }
+			if status != errSecSuccess { return false }
+		}
+		return false
+	}
+}
+
 /// Revalidates the immutable bundle target without following aliases or accepting
 /// a source checkout. Environment identity comes from the running outer launcher.
 func validateUninstallBundle(
@@ -218,7 +305,8 @@ func performConfirmedUninstall(
 	checkLeaseRetirement: () throws -> Void = {},
 	retireOwnedRuntime: () throws -> Void = {},
 	unregister: () throws -> Void,
-	trash: () throws -> Void
+	trash: () throws -> Void,
+	eraseData: () throws -> Void = {}
 ) throws {
 	try validate()
 	guard try authorize() else { throw UninstallFailure.invalidProtocol }
@@ -229,6 +317,8 @@ func performConfirmedUninstall(
 	try unregister()
 	try validate()
 	try trash()
+	// Only once the application itself is gone: a refused step above keeps every file.
+	try eraseData()
 }
 
 /// Pins the callback result across the kernel monitor's background queue.
@@ -254,12 +344,26 @@ private final class UninstallExitObservation {
 
 /// Headless role of the signed launcher; no caller-selected deletion path exists.
 enum UninstallWorker {
+	static let keepDataFlag = "--uninstall"
+	static let eraseAllFlag = "--uninstall-erase-all"
+
 	static func handles(arguments: [String]) -> Bool {
-		arguments.dropFirst().first == "--uninstall"
+		let flag = arguments.dropFirst().first
+		return flag == keepDataFlag || flag == eraseAllFlag
+	}
+
+	/// The erase-everything request: its incomplete-erasure text and its folders, or nil for keep-data.
+	/// - Returns: nil for a malformed vector, else (erase, incomplete text, folders).
+	static func parse(arguments: [String]) -> (erase: Bool, incomplete: String, folders: [String])? {
+		guard arguments.count >= 4 else { return nil }
+		if arguments[1] == keepDataFlag { return arguments.count == 4 ? (false, "", []) : nil }
+		guard arguments[1] == eraseAllFlag, arguments.count >= 6,
+			arguments.count - 5 <= UninstallDataErasure.maximumFolders else { return nil }
+		return (true, arguments[4], Array(arguments[5...]))
 	}
 
 	static func run(arguments: [String]) -> Int32 {
-		guard arguments.count == 4 else { return 64 }
+		guard let request = parse(arguments: arguments) else { return 64 }
 		let bundle = Bundle.main.bundleURL.standardizedFileURL
 		let executable = bundle.appendingPathComponent("Contents/MacOS/Ergoptia").path
 		let environment = ProcessInfo.processInfo.environment
@@ -332,8 +436,27 @@ enum UninstallWorker {
 				}
 			}, trash: {
 				try FileManager.default.trashItem(at: bundle, resultingItemURL: nil)
+			}, eraseData: {
+				guard request.erase else { return }
+				let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.path
+				try UninstallDataErasure.erase(folders: request.folders, home: home, inspect: { path in
+					var attributes = stat()
+					guard Darwin.lstat(path, &attributes) == 0 else { return nil }
+					return ((attributes.st_mode & S_IFMT) == S_IFDIR, attributes.st_uid == getuid())
+				}, remove: { path in
+					try FileManager.default.removeItem(atPath: path)
+				}, deleteCredentials: {
+					UninstallDataErasure.deleteKeychainItems(delete: {
+						SecItemDelete([
+							kSecClass: kSecClassGenericPassword,
+							kSecAttrService: kKeychainTokenService,
+						] as CFDictionary)
+					})
+				})
 			})
-			LauncherLog.write("Confirmed uninstall completed; personal data retained")
+			LauncherLog.write(request.erase
+				? "Confirmed uninstall completed; personal data erased"
+				: "Confirmed uninstall completed; personal data retained")
 			return 0
 		} catch {
 			LauncherLog.write("Uninstall refused: \(error)")
@@ -342,7 +465,13 @@ enum UninstallWorker {
 			app.activate(ignoringOtherApps: true)
 			let alert = NSAlert()
 			alert.messageText = arguments[2]
-			alert.informativeText = arguments[3]
+			if let remaining = error as? UninstallDataRemaining {
+				// The application is gone; name what is left so it can be removed by hand.
+				alert.informativeText = request.incomplete.replacingOccurrences(
+					of: "{1}", with: remaining.paths.joined(separator: "\n"))
+			} else {
+				alert.informativeText = arguments[3]
+			}
 			alert.alertStyle = .critical
 			alert.runModal()
 			return 70

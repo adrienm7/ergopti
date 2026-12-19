@@ -318,3 +318,29 @@ _R7UA_WorkerInPlace() {
 	AssertFalse(InStr(Body, "A_Temp") || InStr(Body, "FileCopy"), "the preparation stages nothing in a temporary folder")
 }
 Test("Uninstall worker: runs the shipped worker in place, never a %TEMP% copy (uninstall-worker-in-place)", _R7UA_WorkerInPlace)
+
+; The confirmation names each data folder, and erasing names every folder once:
+; the application root covers the default configuration and logs, a folder
+; moved outside it is listed on its own (uninstall-erase-data).
+_TestUninstallDataLocations() {
+	Root := "C:\Users\tester\AppData\Local\Ergoptia\"
+	Defaults := UninstallDataLocations(Root, "C:/Users/tester/AppData/Local/Ergoptia/config/",
+		"C:\Users\tester\AppData\Local\Ergoptia\logs\")
+	AssertEqual("C:\Users\tester\AppData\Local\Ergoptia\config", Defaults["Config"], "the configuration folder is shown natively")
+	AssertEqual("C:\Users\tester\AppData\Local\Ergoptia\logs", Defaults["Logs"])
+	AssertEqual("C:\Users\tester\AppData\Local\Ergoptia", Defaults["Internal"])
+	AssertEqual(1, Defaults["Folders"].Length, "the root holds the default folders")
+	Moved := UninstallDataLocations(Root, "D:\Sync\Ergoptia", "d:\sync\ergoptia\")
+	AssertEqual(2, Moved["Folders"].Length, "a moved folder is erased once, whatever its case")
+	AssertEqual("D:\Sync\Ergoptia", Moved["Folders"][2])
+	AssertThrows(() => UninstallDataLocations(Root, "", Root), "an unresolved folder refuses the uninstall")
+	Arguments := UninstallEraseArguments(Moved)
+	AssertEqual("-EraseData", Arguments[1])
+	AssertEqual(RTrim(Root, "\") . "|D:\Sync\Ergoptia", Arguments[3], "folders framed by |")
+	AssertEqual(AppDirsFolderName(), StrSplit(Arguments[5], "|")[1], "the worker learns the application's folder names")
+	AssertEqual(t("dialog.uninstall.erase_incomplete"), Arguments[7])
+	Body := _DriverFuncBody("ShowUninstallErgopti")
+	AssertTrue(InStr(Body, "_UninstallAskDataPolicy(Locations)") > 0, "the confirmation names the data folders")
+	AssertFalse(InStr(Body, 't("dialog.uninstall.confirm")'), "the location-free confirmation is retired")
+}
+Test("Uninstall: names the data folders and erases each one once (uninstall-erase-data)", _TestUninstallDataLocations)

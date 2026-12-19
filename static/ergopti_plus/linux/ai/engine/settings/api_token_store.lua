@@ -57,6 +57,9 @@ local APPLICATION_ATTRIBUTE = "application"
 -- product (1.2.0) would orphan every stored key.
 local APPLICATION_VALUE = Identifiers.linux_desktop.secret_service_application
 local KEY_ATTRIBUTE = "api_key"
+--- The attribute pair every stored item carries: the uninstaller's
+--- erase-everything choice clears the items matching it.
+M.APPLICATION_ATTRIBUTES = { APPLICATION_ATTRIBUTE, APPLICATION_VALUE }
 -- secret-tool's stdin reader has an 8192-byte buffer and may exit successfully
 -- after storing only that prefix. Never publish a reference to truncated data.
 local SECRET_TOOL_INPUT_BYTES = 8192

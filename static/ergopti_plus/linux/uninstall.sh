@@ -3,7 +3,10 @@
 #
 # Removes an explicitly confirmed standalone installation. Native packages are
 # removed by their package manager so its ownership database stays consistent.
-# Personal configuration, credentials, metrics and dependencies are retained.
+# Personal configuration, credentials, metrics and dependencies are retained,
+# unless the menu's erase-everything choice names the data folders
+# (--erase-data): they and the stored credentials are erased once the removal
+# succeeded, and anything left behind is reported.
 
 set -euo pipefail
 
@@ -31,6 +34,12 @@ UNINSTALL_FINALIZED=false
 SNAPSHOT_SOURCES=()
 SNAPSHOT_DIGESTS=()
 SOURCE_PRESENT=false
+ERASE=false
+ERASE_FOLDERS=()
+ERASE_NAMES=
+ERASE_SECRET_ATTRIBUTE=
+ERASE_SECRET_VALUE=
+GUI_ERASE_INCOMPLETE=
 declare -A DIRECTORY_CATALOGS=()
 declare -A DIRECTORY_ENTRIES=()
 
@@ -47,6 +56,19 @@ while [ "$#" -gt 0 ]; do
 				case "$gui_value" in ''|--yes|--check|--wait-owner|--gui|--prefix) exit 64 ;; esac
 			done
 			GUI_TITLE="$2"; GUI_ERROR="$3"; GUI_MISSING="$4"; shift 4 ;;
+		--erase-data)
+			[ "$#" -ge 2 ] || exit 64
+			case "$2" in /*) ;; *) exit 64 ;; esac
+			ERASE=true; ERASE_FOLDERS+=("$2"); shift 2 ;;
+		--erase-names)
+			[ "$#" -ge 2 ] && [ -n "$2" ] || exit 64
+			ERASE_NAMES="$2"; shift 2 ;;
+		--erase-secrets)
+			[ "$#" -ge 3 ] && [ -n "$2" ] && [ -n "$3" ] || exit 64
+			ERASE_SECRET_ATTRIBUTE="$2"; ERASE_SECRET_VALUE="$3"; shift 3 ;;
+		--erase-incomplete)
+			[ "$#" -ge 2 ] || exit 64
+			GUI_ERASE_INCOMPLETE="$2"; shift 2 ;;
 		--prefix)
 			[ "$#" -ge 2 ] || { ergopti_msg uninstall.missing_prefix_value >&2; exit 64; }
 			# Use ./-name or an absolute path for a prefix beginning with '-'.
@@ -272,12 +294,53 @@ prepare_uninstall_snapshots() {
 	done
 }
 
+# Erases the data folders the menu named, then the stored credentials, and
+# prints every item left behind, one per line. A folder is erased only when it
+# is an absolute, normalized path named after the application (current or
+# former name), a real directory owned by this user, and does not hold this
+# script: a configuration folder moved to a folder of another name is reported,
+# never emptied. rm -r removes a link it meets without following it.
+erase_personal_data() {
+	local folder name
+	for folder in "${ERASE_FOLDERS[@]}"; do
+		name="${folder##*/}"
+		case "$folder/" in /*//*|*/./*|*/../*) printf '%s\n' "$folder"; continue ;; esac
+		case ":$ERASE_NAMES:" in *":$name:"*) ;; *) printf '%s\n' "$folder"; continue ;; esac
+		if [ -z "$name" ] || [ "$folder" = "${HOME:-}" ]; then printf '%s\n' "$folder"; continue; fi
+		case "$SCRIPT_DIR/" in "$folder"/*) printf '%s\n' "$folder"; continue ;; esac
+		if [ ! -e "$folder" ] && [ ! -L "$folder" ]; then continue; fi
+		if [ -L "$folder" ] || [ ! -d "$folder" ] || [ ! -O "$folder" ]; then
+			printf '%s\n' "$folder"
+			continue
+		fi
+		rm -rf -- "$folder" || true
+		if [ -e "$folder" ] || [ -L "$folder" ]; then printf '%s\n' "$folder"; fi
+	done
+	# Only the secret service holds the keys, and only through secret-tool: with
+	# no secret-tool, no key was ever stored.
+	if [ -n "$ERASE_SECRET_ATTRIBUTE" ] && command -v secret-tool >/dev/null 2>&1; then
+		secret-tool clear "$ERASE_SECRET_ATTRIBUTE" "$ERASE_SECRET_VALUE" \
+			|| printf '%s\n' "$ERASE_SECRET_ATTRIBUTE=$ERASE_SECRET_VALUE"
+	fi
+}
+
 # EX_UNAVAILABLE names a missing program: the menu passes a localized message
 # whose {1} is that program, so the dialog says what to install.
 report_exit() {
-	local status=$?
+	local status=$? remaining item
 	trap - EXIT
 	if ! finish_uninstall; then status=1; fi
+	# Only after a removal that succeeded: a refused one keeps every file.
+	if [ "$status" -eq 0 ] && "$ERASE" && ! "$CHECK_ONLY"; then
+		remaining="$(erase_personal_data)"
+		if [ -n "$remaining" ]; then
+			status=1
+			while IFS= read -r item; do
+				printf '[uninstall] code=erase-incomplete path=%q\n' "$item" >&2
+			done <<< "$remaining"
+			GUI_ERROR="${GUI_ERASE_INCOMPLETE//\{1\}/$remaining}"
+		fi
+	fi
 	if [ "$status" -eq 69 ] && [ -n "$MISSING_PROGRAM" ] && [ -n "$GUI_MISSING" ]; then
 		GUI_ERROR="${GUI_MISSING//\{1\}/$MISSING_PROGRAM}"
 	fi
@@ -292,6 +355,8 @@ if ! resolve_selected_config_root; then
 	uninstall_invalid_source "$CONFIG_ROOT"
 	exit 1
 fi
+
+if "$ERASE" && [ -z "$ERASE_NAMES" ]; then exit 64; fi
 
 if ! "$CONFIRMED" && ! "$CHECK_ONLY"; then
 	ergopti_msg uninstall.confirmation_required >&2

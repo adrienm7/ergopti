@@ -1114,6 +1114,75 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 		fs.existsSync(path.join(packaged, 'uninstall.sh')),
 		'the helper never deletes package files itself'
 	);
+	if (process.platform === 'linux') {
+		// (uninstall-erase-data) The erase-everything choice runs only after a
+		// removal that succeeded, erases only real folders named after the
+		// application, never follows a link out of them, clears the stored
+		// secrets, and reports every folder it refused instead of emptying it.
+		const eraseRoot = path.join(home, 'erase data');
+		const owned = path.join(eraseRoot, FOLDER);
+		const former = path.join(eraseRoot, 'former', 'ergopti');
+		const foreign = path.join(eraseRoot, 'Documents');
+		const outside = path.join(eraseRoot, 'outside');
+		const linked = path.join(eraseRoot, 'linked', FOLDER);
+		const absent = path.join(eraseRoot, 'absent', FOLDER);
+		for (const folder of [owned, former, foreign, outside, path.dirname(linked)])
+			fs.mkdirSync(folder, { recursive: true });
+		for (const folder of [owned, former, foreign, outside])
+			fs.writeFileSync(path.join(folder, 'data.txt'), 'personal');
+		fs.symlinkSync(outside, path.join(owned, 'inner-link'));
+		fs.symlinkSync(outside, linked);
+		const secretLog = path.join(sandbox, 'secret-tool.log');
+		fs.writeFileSync(
+			path.join(bare, 'secret-tool'),
+			`#!/bin/bash\nprintf '%s ' "$@" >> ${JSON.stringify(secretLog)}\n`,
+			{ mode: 0o755 }
+		);
+		const erase = [
+			'--erase-names',
+			`${FOLDER}:ergopti`,
+			'--erase-secrets',
+			'application',
+			'ErgoptiPlus',
+			'--erase-incomplete',
+			'Left: {1}',
+			...[owned, former, foreign, linked, absent].flatMap((folder) => ['--erase-data', folder])
+		];
+		nativeActionStatus = '75';
+		assert.equal(packagedRun('--yes', ...erase).status, 75, 'a refused removal erases nothing');
+		assert.ok(fs.existsSync(path.join(owned, 'data.txt')), 'the data survives a refused removal');
+		assert.ok(!fs.existsSync(secretLog), 'the secrets survive a refused removal');
+		nativeActionStatus = '0';
+		assert.equal(
+			packagedRun('--yes', ...erase.slice(2)).status,
+			64,
+			'erasing without the application folder names is refused'
+		);
+		const erased = packagedRun('--yes', '--gui', 'Title', 'Body', 'Install {1} first', ...erase);
+		assert.equal(erased.status, 1, 'refused folders make the erasure incomplete: ' + erased.stderr);
+		assert.ok(!fs.existsSync(owned) && !fs.existsSync(former), 'the owned folders are erased');
+		assert.equal(
+			fs.readFileSync(path.join(outside, 'data.txt'), 'utf8'),
+			'personal',
+			'no link is followed'
+		);
+		assert.equal(
+			fs.readFileSync(path.join(foreign, 'data.txt'), 'utf8'),
+			'personal',
+			'a foreign name is kept'
+		);
+		assert.equal(
+			fs.readFileSync(secretLog, 'utf8'),
+			'clear application ErgoptiPlus ',
+			'the secrets are cleared'
+		);
+		assert.ok(
+			fs.readFileSync(dialogLog, 'utf8').includes(`--text=Left: ${foreign}\n${linked}|`),
+			'the dialog names exactly the folders left behind'
+		);
+		fs.unlinkSync(path.join(bare, 'secret-tool'));
+		fs.writeFileSync(nativeStartup, ownedStartup);
+	}
 	// A partial RPM owner name is not an acknowledged ownership query.
 	fs.writeFileSync(path.join(bare, 'pacman'), '#!/bin/bash\nexit 1\n', { mode: 0o755 });
 	fs.writeFileSync(
