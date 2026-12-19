@@ -29,13 +29,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const RESOLVER = 'static/ergopti_plus/windows/menu/engine/manifest_descriptions.ahk';
-const EN_LOCALE = 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json';
+const EN_LOCALE = repoPaths.rel('i18n', 'data/locales/en.json');
 
 // A sample of dynamic-hotstring sections + their folded locale keys. These are
 // the exact labels the tray menu renders for [hotstrings.dynamic.*] entries.

@@ -55,7 +55,7 @@ const COLLISIONS = 'tools/dev/hotstring-collisions.py';
 // The per-TODO-point summary and the coverage table it reads.
 const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
 const TODO_COVERAGE = 'static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json';
-const LOCALE_EN = 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json';
+const LOCALE_EN = repoPaths.rel('i18n', 'data/locales/en.json');
 const FIELD_CHECK_DIRS = [
 	'static/ergopti_plus/macos/diagnostics/engine/field_check',
 	'static/ergopti_plus/_shared/diagnostics/engine/field_check'

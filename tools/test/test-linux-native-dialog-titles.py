@@ -113,6 +113,9 @@ import shutil
 import sys
 import signal
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 root = (
     pathlib.Path(sys.argv[1]).resolve()
     if len(sys.argv) > 1
@@ -274,12 +277,10 @@ try:
             original["window_title"] = policy
             manifest.write_text(json.dumps(original))
             # The generator checks every presented caption against the locales.
-            data = policy_root / "static/ergopti_plus/_shared/core/i18n/data"
+            data = policy_root / rel("i18n", "data")
             data.mkdir(parents=True)
-            shutil.copy(root / "static/ergopti_plus/_shared/core/i18n/data/locale_order.json", data)
-            shutil.copytree(
-                root / "static/ergopti_plus/_shared/core/i18n/data/locales", data / "locales"
-            )
+            shutil.copy(root / rel("i18n", "data/locale_order.json"), data)
+            shutil.copytree(root / rel("i18n", "data/locales"), data / "locales")
             subprocess.run(
                 [
                     "node",

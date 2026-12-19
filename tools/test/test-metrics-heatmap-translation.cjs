@@ -34,6 +34,7 @@
  */
 
 'use strict';
+const repoPaths = require('../lib/repo-paths.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -148,7 +149,7 @@ console.log(
 const assertMedia = require('node:assert/strict');
 const vmMedia = require('node:vm');
 const mediaUi = p.join(ROOT, 'static/ergopti_plus/_shared/ui');
-const mediaLocaleRoot = p.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales');
+const mediaLocaleRoot = p.join(ROOT, repoPaths.rel('i18n', 'data/locales'));
 const MEDIA_EXPECTED = [
 	['media.play_pause', 'sg_actions.track_play'],
 	['media.next_track', 'sg_actions.track_next'],

@@ -31,20 +31,11 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { allSites, KEY_SHAPE, REPO_ROOT } = require('./lib/i18n-key-sites.cjs');
 
 const FAMILIES_DIR = path.join(__dirname, 'lib', 'i18n-dynamic-keys');
-const EN = path.join(
-	REPO_ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales',
-	'en.json'
-);
+const EN = path.join(REPO_ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json');
 // Floors: a scanner that lost its accessors must not read as complete.
 const MIN_KEY_SITES = 3000;
 const MIN_FAMILY_SITES = 150;

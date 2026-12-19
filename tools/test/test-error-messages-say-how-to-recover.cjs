@@ -18,19 +18,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const LOCALES_DIR = path.join(
-	__dirname,
-	'..',
-	'..',
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const LOCALES_DIR = path.join(__dirname, '..', '..', repoPaths.rel('i18n'), 'data', 'locales');
 
 // Key, the recovery step that ends its English text, and the label it quotes
 // (the label's key, and the value its %s takes) when it names one.

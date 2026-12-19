@@ -16,12 +16,13 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../../../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const { parse: parseToml } = require('smol-toml');
 const { blankComments, REPO_ROOT } = require('../i18n-key-sites.cjs');
 const { escapeRegExp } = require('../../../lib/text-escape.cjs');
 
-const LOCALES = path.join('static', 'ergopti_plus', '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = path.join(repoPaths.rel('i18n'), 'data', 'locales');
 const cache = new Map();
 
 /**

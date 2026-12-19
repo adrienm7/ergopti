@@ -36,20 +36,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const I18N_JS = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'i18n.js');
-const LOCALES = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
 
 const errors = [];
 

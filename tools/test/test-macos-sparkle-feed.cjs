@@ -2305,7 +2305,7 @@ try {
 			'static/ergopti_plus/_shared/core/text/data/identifiers.sh',
 			'static/ergopti_plus/macos/ai/engine/network-retry.sh',
 			'static/ergopti_plus/_shared/core/network/data/route_origins.json',
-			'static/ergopti_plus/_shared/core/i18n/data/locale_order.json',
+			repoPaths.rel('i18n', 'data/locale_order.json'),
 			'LICENSE',
 			'CNAME',
 			'tools/lib/app-metadata.cjs',

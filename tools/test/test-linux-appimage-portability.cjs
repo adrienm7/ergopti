@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const Ceiling = require('../build/check-elf-glibc-ceiling.cjs');
@@ -240,7 +241,7 @@ passed++;
 		/\*\*musl\*\*[\s\S]{0,200}cannot run programs built for\s+glibc/.test(readme),
 		'the README says musl hosts cannot run it'
 	);
-	const english = JSON.parse(read('static/ergopti_plus/_shared/core/i18n/data/locales/en.json'));
+	const english = JSON.parse(read(repoPaths.rel('i18n', 'data/locales/en.json')));
 	assert.match(english['startup.linux_appimage_musl_body'], /musl/i);
 	assert.match(english['startup.linux_appimage_musl_body'], /cannot|can't|not/i);
 }

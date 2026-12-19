@@ -24,19 +24,11 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const windowsDir = path.join(root, 'static', 'ergopti_plus', 'windows');
-const localesDir = path.join(
-	root,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const localesDir = path.join(root, repoPaths.rel('i18n'), 'data', 'locales');
 const errors = [];
 
 const FORMAT_OF_TRANSLATION = /\bFormat\(\s*t\(\s*["']([^"']+)["']\s*\)/g;

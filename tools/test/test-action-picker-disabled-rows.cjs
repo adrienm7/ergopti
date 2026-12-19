@@ -29,6 +29,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -285,12 +286,7 @@ byId.search.dispatch('input');
 check(byId.empty.hidden === false, 'a search with no matching action still reports no results');
 
 // Input methods and pasted text may use canonically equivalent Unicode forms.
-const french = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/fr.json'),
-		'utf8'
-	)
-);
+const french = JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/fr.json'), 'utf8'));
 context = loadPage();
 context.frenchActionLabel = french['sg_actions.eject_all_disks'];
 vm.runInContext(

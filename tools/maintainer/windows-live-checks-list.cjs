@@ -171,17 +171,7 @@ const driverCount = (session) => session.processes().length;
 function englishLocale() {
 	return JSON.parse(
 		fs.readFileSync(
-			path.join(
-				live.ROOT,
-				'static',
-				'ergopti_plus',
-				'_shared',
-				'core',
-				'i18n',
-				'data',
-				'locales',
-				'en.json'
-			),
+			path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
 			'utf8'
 		)
 	);
@@ -1026,17 +1016,7 @@ const CHECKS = [
 			// common.label_value ("{1}: {2}" in English), not a hardcoded " : ".
 			const locale = JSON.parse(
 				fs.readFileSync(
-					path.join(
-						live.ROOT,
-						'static',
-						'ergopti_plus',
-						'_shared',
-						'core',
-						'i18n',
-						'data',
-						'locales',
-						'en.json'
-					),
+					path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
 					'utf8'
 				)
 			);
@@ -1205,17 +1185,7 @@ const CHECKS = [
 			const seen = fields(await session.run('window_titles'));
 			const locale = JSON.parse(
 				fs.readFileSync(
-					path.join(
-						live.ROOT,
-						'static',
-						'ergopti_plus',
-						'_shared',
-						'core',
-						'i18n',
-						'data',
-						'locales',
-						'en.json'
-					),
+					path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
 					'utf8'
 				)
 			);
@@ -1486,17 +1456,7 @@ const CHECKS = [
 			// common.label_value ("{1}: {2}" in English), not a hardcoded " : ".
 			const locale = JSON.parse(
 				fs.readFileSync(
-					path.join(
-						live.ROOT,
-						'static',
-						'ergopti_plus',
-						'_shared',
-						'core',
-						'i18n',
-						'data',
-						'locales',
-						'en.json'
-					),
+					path.join(live.ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json'),
 					'utf8'
 				)
 			);

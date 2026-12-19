@@ -28,6 +28,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
@@ -44,7 +45,7 @@ const MAC_MENU = 'static/ergopti_plus/macos/gestures/ui/menu/gestures.lua';
 const MAC_UTILS = 'static/ergopti_plus/macos/shortcuts/ui/menu/utils.lua';
 const LINUX_HOST = 'static/ergopti_plus/linux/shortcuts/ui/action_picker/bridge.lua';
 const LINUX_ACTIONS = 'static/ergopti_plus/linux/gestures/engine/manager.lua';
-const EN_LOCALE = 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json';
+const EN_LOCALE = repoPaths.rel('i18n', 'data/locales/en.json');
 const PROVIDER_PICKER = 'static/ergopti_plus/_shared/apps/engine/program_provider_picker.lua';
 
 let total_pass = 0;

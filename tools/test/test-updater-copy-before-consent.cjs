@@ -29,18 +29,10 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
-const localesDir = path.join(
-	root,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const localesDir = path.join(root, repoPaths.rel('i18n'), 'data', 'locales');
 const errors = [];
 
 // Everything the drivers show between finding an update and the user's choice
