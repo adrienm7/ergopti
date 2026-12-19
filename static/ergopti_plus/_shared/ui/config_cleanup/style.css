@@ -53,6 +53,9 @@ h2 {
 	font-weight: 600;
 	margin: 0 0 10px;
 }
+.settings[hidden] {
+	display: none;
+}
 .settings {
 	background: var(--panel);
 	border: 1px solid var(--border);
@@ -99,8 +102,7 @@ li:last-child {
 	font-size: 13px;
 	line-height: 1.5;
 	margin: 10px 0 0;
-	max-height: 5em;
-	overflow: auto;
+	/* The answer is read whole: the list above shrinks to make room. */
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
 }

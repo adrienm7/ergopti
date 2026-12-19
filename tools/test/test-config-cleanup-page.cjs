@@ -120,6 +120,7 @@ assert.equal(
 sandbox.receiveConfigCleanup({ ...ready, session: 'old', status: 'removed', keys: [] });
 assert.equal(elements['btn-clean'].disabled, true, 'stale responses cannot unlock actions');
 sandbox.receiveConfigCleanup({ ...ready, status: 'changed' });
+assert.equal(elements.settings.hidden, false, 'the list panel shows the unused settings');
 assert.equal(elements.status.textContent, strings['config_cleanup.changed']);
 assert.equal(elements['btn-clean'].disabled, true);
 elements['btn-refresh'].click();
@@ -138,10 +139,23 @@ sandbox.receiveConfigCleanup({
 	backup: '/config.backup.toml'
 });
 assert.equal(elements.keys.children.length, 0);
+assert.equal(elements.settings.hidden, true, 'an empty list panel is not shown');
 assert.ok(elements.status.textContent.includes('/config.backup.toml'));
 assert.equal(elements['btn-clean'].disabled, true);
+sandbox.receiveConfigCleanup({ ...ready, status: 'empty', keys: [] });
+assert.equal(elements.settings.hidden, true, 'an empty answer is not pushed below an empty panel');
+assert.ok(elements.status.textContent.includes('/config.toml'));
 elements['btn-close'].click();
 assert.equal(messages.at(-1).action, 'close');
+// Field report 2026-12-19: « all settings are used » and « nothing to clean » sat in a scrolling box under an empty
+// panel. The status text never scrolls; the list panel shrinks instead.
+const css = fs.readFileSync(path.join(page, 'style.css'), 'utf8');
+const statusRule = /#status \{([^}]*)\}/.exec(css)[1];
+assert.ok(!/max-height|overflow:\s*auto/.test(statusRule), 'the status message must not scroll');
+assert.ok(
+	/\.settings\[hidden\]\s*\{\s*display:\s*none/.test(css),
+	'a hidden list panel takes no room'
+);
 const sources = html + fs.readFileSync(path.join(page, 'script.js'), 'utf8');
 const localeKeys = new Set(
 	[

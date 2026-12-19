@@ -35,6 +35,8 @@
 			: t('common.loading');
 		if (!state) return;
 		el('path').textContent = state.path;
+		// Nothing to list: an empty panel would only push the answer below it.
+		el('settings').hidden = state.keys.length === 0;
 		el('keys').textContent = '';
 		state.keys.forEach(function (entry) {
 			var row = document.createElement('li');
