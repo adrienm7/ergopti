@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2367,
-		"total": 12655,
-		"slash": 10634,
-		"hop": 1334,
+		"files": 2330,
+		"total": 11441,
+		"slash": 9743,
+		"hop": 1011,
 		"piecewise": 648,
 		"backslash": 39
 	},
@@ -18,16 +18,6 @@
 		".github/ISSUE_TEMPLATE/feature_request.yml": {
 			"slash": 2
 		},
-		".github/actions/build-linux/action.yml": {
-			"hop": 1,
-			"slash": 25
-		},
-		".github/actions/build-windows/action.yml": {
-			"slash": 46
-		},
-		".github/actions/publish-release/action.yml": {
-			"slash": 29
-		},
 		".github/ci/dev_release_qualification_exceptions.json": {
 			"slash": 2
 		},
@@ -39,36 +29,6 @@
 		},
 		".github/ci/stable_v103_macos_native_qualification_exception.json": {
 			"slash": 6
-		},
-		".github/workflows/accessibility.yml": {
-			"slash": 8
-		},
-		".github/workflows/ci-common.yml": {
-			"slash": 35
-		},
-		".github/workflows/ci-linux.yml": {
-			"hop": 313,
-			"slash": 371
-		},
-		".github/workflows/ci-macos.yml": {
-			"hop": 7,
-			"slash": 208
-		},
-		".github/workflows/ci-release.yml": {
-			"slash": 2
-		},
-		".github/workflows/ci-windows.yml": {
-			"hop": 1,
-			"slash": 72
-		},
-		".github/workflows/ci.yml": {
-			"slash": 12
-		},
-		".github/workflows/deploy-site.yml": {
-			"slash": 5
-		},
-		".github/workflows/windows-test-replay.yml": {
-			"slash": 29
 		},
 		".husky/commit-msg": {
 			"slash": 2
@@ -1825,82 +1785,6 @@
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/AppClonerWizardLocaleTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/BundleValidationTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/EmbeddedFatalReportTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/FieldRunRootTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/HomebrewArchiveAcceptanceTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LauncherLogTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LuaSourceSelectionTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedPTYWorkerTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/MenuFontRegistrationTests.swift": {
-			"slash": 2
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerBundleOwnershipTests.swift": {
-			"hop": 1,
-			"slash": 7
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerDockUpdateTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerLogIOTests.swift": {
-			"slash": 3
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerReadOnlyBundleTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerWorkerCompletionTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeInputSourceSelectionTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeReleaseSwapFilesystemTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/NativeStartupLocaleTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift": {
-			"slash": 6
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift": {
-			"slash": 10
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift": {
-			"slash": 2
 		},
 		"static/ergopti_plus/macos/layouts/engine/registry/registry.lua": {
 			"slash": 2

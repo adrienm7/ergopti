@@ -170,7 +170,10 @@
 		".gitignore",
 		".husky/pre-commit",
 		"{tools.lint}/hex-literal-baseline.json",
-		"{tools.test}/studio-semantic-html-allowlist.json"
+		"{tools.test}/studio-semantic-html-allowlist.json",
+		"{github.workflows}/*.yml",
+		"{github}/actions/*/action.yml",
+		"{ergoptia.macos}/launcher/Tests/**/*.swift"
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {
