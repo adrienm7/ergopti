@@ -462,11 +462,11 @@ M.FRONT_INTERVAL_SECONDS = 0.1
 --- was clicked there (field report 2026-12-19, Encryptor). The newest running
 --- copy of that bundle is activated, retried until it has registered.
 --- @param app_path string The bundle that was opened.
---- @param ports table|nil { running() -> apps, after(seconds, fn) } (tests); defaults to hs.application and the scheduler.
+--- @param ports table|nil { running() -> apps, after(seconds, fn) } (tests); defaults to the running-application adapter and the scheduler.
 --- @return nil
 function M._bring_to_front(app_path, ports)
 	ports = ports or {
-		running = function() return hs.application.runningApplications() end,
+		running = require("platform.focus.running_application").all,
 		after = function(seconds, fn) return require("core.events.timer_scheduler").after(seconds, fn) end,
 	}
 	local wanted = (tostring(app_path):gsub("/+$", ""))

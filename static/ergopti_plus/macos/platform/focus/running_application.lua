@@ -77,6 +77,14 @@ function M.by_bundle_id(bundle_id)
 	return apps[1]
 end
 
+--- Returns every running application, in the order the system lists them.
+--- @return table apps Running applications; empty when the list is unavailable.
+function M.all()
+	local application = application_namespace()
+	if not application or type(application.runningApplications) ~= "function" then return {} end
+	return application.runningApplications() or {}
+end
+
 --- Returns the application object of the running Hammerspoon process.
 --- @return userdata|table|nil app This process as an application, or nil.
 function M.current()
