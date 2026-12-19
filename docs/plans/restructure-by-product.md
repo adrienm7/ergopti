@@ -480,8 +480,8 @@ packages/
                         Ergopti source
   analysis/
     corpus/
-    analyzer/           SFB, distances, rolls, benchmarks
-                        (today static/benchmarks)
+    analyzer/           SFB, distances, rolls (today
+                        _shared/ui/layout_analysis)
     optimizer/
   features/
     hotstrings/         engine in src/, hand-edited lists in catalog/
@@ -605,7 +605,12 @@ movable by the rename drill:
 2. `metrics` (priority: an external consumer needs it)
 3. `corpus`
 4. `layout/format`, `layout/layouts` and `layout/generator`
-5. `analysis` (`analyzer`, `optimizer`)
+5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
+   analyser screenshots and a PDF with no code, went to
+   `docs/audits/layout-analysers/benchmarks` instead (0b4b0933,
+   2026-12-19). The analyzer and optimizer code ships in the app tree,
+   so it waits for the packaging step that lets the WebView hosts, the
+   release and the site read code from `packages/`
 6. `features`
 7. `services` (`ai`, `updater`, `i18n`)
 8. the apps: `site`, then `lab`, then the app itself, the largest,
