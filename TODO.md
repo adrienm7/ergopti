@@ -775,10 +775,18 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
     - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
-    - [ ] Step 2a: a scoped lane profile (only the unit cells of the touched features, no Integration, E2E, Build or
-          Install on a non-publishing run), with the lane verdicts accepting it.
-    - [ ] Step 2b: skip the Common site chain (about 30 of Common's 60 minutes) when no site, shared UI or package
-          source changed; `site-deploy-admission.cjs` reads the plan and publishes nothing instead of failing.
+    - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
+          rows holding those features' tests, each with the listed files (`tools/ci/unit-scope.cjs`; AHK `--files`,
+          Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
+          Integration, E2E, Build and Install still run whole.
+    - [ ] Step 2a, JS gate: run only the touched features' checks in Common's Unit lots. Not done: Common's Unit
+          stage (about 10 min) is off the critical path once the site chain is skipped, and
+          `validate-js-feature-results.cjs` would need the same plan-bound admission per lot.
+    - [x] Step 2b (2026-12-18): Common's site chain runs only when a changed file reaches a site page or a shared UI
+          window, counted from the last green site judge; the Common verdict admits the skip against the persisted
+          plan, and the site deployment publishes the site the named green run tested (`site-deploy-admission.cjs`).
+    - [ ] Measure the first narrowed dev runs after step 2 (docs-only, driver-only, hotstrings-only) and record them
+          in `docs/tooling/ci-timing.md`.
     - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
   - [ ] 2. (first) Per-package versions and changelogs with Changesets, published to npm and PyPI from CI; the
        Conventional Commit scope is the module name, enforced.

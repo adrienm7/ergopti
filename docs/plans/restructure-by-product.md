@@ -727,19 +727,31 @@ nightly dispatch (`ci-nightly.yml`) runs the full matrix on dev unless its
 head is already proven. The run summary gives the reason of every lane. Common
 always runs.
 
-**Step 2, next: narrow inside a lane and inside Common.** The planner already
-names the feature domains a change touches. Two cuts remain, each with its
-verdict and admission owners:
+**Step 2, done (2026-12-18): narrow inside a lane and inside Common.**
 
-1. A scoped lane profile: for a change confined to feature domains, a lane
-   runs only the unit cells holding those features' tests (the runners
-   already accept `--files`) and skips Integration, E2E, Build and Install;
-   the lane verdict (`ci-stage-status.cjs`, the evidence validators) accepts
-   the scoped profile only on a non-publishing run.
-2. The Common site chain (Shared UI and Studio E2E, Build, accessibility,
-   judge, about 30 of Common's 60 minutes) skipped when no site source,
-   shared UI or package changed; `site-deploy-admission.cjs` must then read
-   the persisted plan and publish nothing rather than fail.
+1. Unit scope (`tools/ci/unit-scope.cjs`): when every file a running lane
+   reads is a feature source or a runnable test, the lane's Unit stage runs
+   only the rows that hold verify-change's selection (the features' tests,
+   each changed test, the tests loading a feature's helpers), each with that
+   file list (`run_all.ahk --files`, `ERGOPTI_TEST_FILES` for the Lua
+   runners). Windows takes its matrix rows from the plan; Linux and macOS keep
+   their static rows and a row outside the scope runs nothing, Linux recording
+   a scoped-out envelope `linux-ok` admits only against the persisted plan.
+   Integration, E2E, Build and Install and launch still run whole: they are
+   what catches a broken package. The JS gate is not narrowed yet: Common's
+   Unit stage is off the critical path once the site chain is skipped.
+2. The site chain (`common-e2e`, `common-e2e-studio`, Build, browser tests,
+   accessibility shards and judge) runs only when a changed file reaches a
+   site page or a shared UI window: the web sources, the shared tree's UI,
+   data and locales, the tools the site jobs run (pre and post npm hooks
+   included), and a docs or driver file a web source reads by a quoted path,
+   a glob (`import.meta.glob`) or a manifest id. It counts from the newest dev
+   push whose site judge passed. The JS completeness check moved from
+   `common-e2e` to the Common verdict, which also requires every site job
+   skipped or successful as the persisted plan says (`common-site-verdict.cjs`).
+   A dev push that skipped the chain deploys the site the named green run
+   tested (`site_source_run` in the plan): its site inputs are the same, and
+   its own superseded deployment would otherwise never publish.
 
 **Step 3, after the moves of section 9.8: Turborepo.** Chosen over Nx for this
 repository: it adds one `turbo.json` and reads the npm workspaces section 9.4
