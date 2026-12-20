@@ -42,7 +42,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: '.node-version'
 
       - name: Plan the publication
         id: plan
@@ -65,7 +65,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: '.node-version'
           registry-url: https://registry.npmjs.org
 
       # Trusted publishing needs npm 11.5.1 or later; Node 22 bundles npm 10.
