@@ -8,8 +8,8 @@
 --- approvals in the config folder, keys and text through the daemon's uinput
 --- device, xdg-open and gtk-launch, the clipboard owner, xdotool for the
 --- pointer, the gesture executor for Ergopti actions, the desktop notifier and
---- a login /bin/sh for a shell step. The run_workflow action and Escape reach
---- the owner here.
+--- a plain /bin/sh (never a login shell) for a shell step. The run_workflow
+--- action and Escape reach the owner here.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner per daemon, built on first use (init is idempotent only for
@@ -21,7 +21,7 @@
 ---    drawable, the whole screen and a drawn region on X11, an embedded image
 ---    decoded to the matcher's gray (platform/system/vision/png_codec.lua), and the
 ---    OCR through tesseract. A capture's file lands in the driver's cache.
---- 3. A shell step runs `env ERGOPTI_VAR_x=… /bin/sh -l -c <command>`: the
+--- 3. A shell step runs `/usr/bin/env ERGOPTI_VAR_x=… /bin/sh -c <command>`: the
 ---    variables are argv entries of env, never shell text.
 --- ==============================================================================
 
@@ -148,8 +148,8 @@ local function effect_ports(deps)
 		shell = function(command, env, deadline_ms, done)
 			local args = {}
 			for _, name in ipairs(require("core.text.engine.table_util").sorted_keys(env)) do args[#args + 1] = name .. "=" .. env[name] end
-			for _, part in ipairs({ "/bin/sh", "-l", "-c", command }) do args[#args + 1] = part end
-			return run(deps, "env", args, deadline_ms, function(ok, stdout)
+			for _, part in ipairs({ "/bin/sh", "-c", command }) do args[#args + 1] = part end
+			return run(deps, "/usr/bin/env", args, deadline_ms, function(ok, stdout)
 				if ok then done(true, (tostring(stdout or ""):gsub("[\r\n]+$", ""))) else done(false, stdout) end
 			end)
 		end,

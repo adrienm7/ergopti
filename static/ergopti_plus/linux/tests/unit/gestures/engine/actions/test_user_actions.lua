@@ -116,7 +116,7 @@ helpers.describe("run_command runs the user's line hidden or in a terminal (Linu
 			helpers.assert_eq(User.run_command({ command = SECRET, mode = "hidden", output = "copy" }, 500), true)
 			local run = world.async[1]
 			helpers.assert_eq(run.executable, "/bin/sh")
-			helpers.assert_eq(run.args, { "-l", "-c", SECRET })
+			helpers.assert_eq(run.args, { "-c", SECRET })
 			helpers.assert_eq(run.options, {
 				timeout_ms = require("core.timing.engine.timings").ms("gestures", "run_command_timeout_ms"),
 				max_output_bytes = require("core.timing.engine.timings").count("limits", "user_action_output_bytes"),
@@ -252,12 +252,12 @@ helpers.describe("run_command runs the user's line hidden or in a terminal (Linu
 			helpers.assert_eq(User.resolve_terminal(function(b) return world.installed[b] == true end, "unknown-term").binary,
 				"x-terminal-emulator")
 			helpers.assert_eq(User.terminal_argv({ binary = "gnome-terminal", exec = { "--" } }, SECRET), {
-				"gnome-terminal", "--", "/bin/sh", "-l", "-c", User.TERMINAL_SCRIPT, "ergopti", SECRET })
+				"gnome-terminal", "--", "/bin/sh", "-c", User.TERMINAL_SCRIPT, "ergopti", SECRET })
 			helpers.assert_true(not User.TERMINAL_SCRIPT:find("s3cr3t", 1, true))
 			helpers.assert_eq(User.run_command({ command = SECRET, mode = "terminal", output = "none" }, 500), true)
 			local quote = require("core.text.engine.utils_core").shell_quote
 			helpers.assert_eq(world.shell[1], "setsid " .. quote("x-terminal-emulator") .. " " .. quote("-e") .. " "
-				.. quote("/bin/sh") .. " " .. quote("-l") .. " " .. quote("-c") .. " " .. quote(User.TERMINAL_SCRIPT)
+				.. quote("/bin/sh") .. " " .. quote("-c") .. " " .. quote(User.TERMINAL_SCRIPT)
 				.. " " .. quote("ergopti") .. " " .. quote(SECRET) .. " </dev/null >/dev/null 2>&1 &")
 			assert_command_never_logged(world)
 		end)
