@@ -450,73 +450,73 @@
 		"static/ergopti_plus/_shared/core/fs/engine/ports.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locale_order.json": {
+		"packages/services/i18n/catalog/common/locale_order.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
+		"packages/services/i18n/locales/ar.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
+		"packages/services/i18n/locales/cs.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
+		"packages/services/i18n/locales/da.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
+		"packages/services/i18n/locales/de.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
+		"packages/services/i18n/locales/en.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
+		"packages/services/i18n/locales/es.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
+		"packages/services/i18n/locales/fr.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
+		"packages/services/i18n/locales/he.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
+		"packages/services/i18n/locales/hi.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
+		"packages/services/i18n/locales/it.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
+		"packages/services/i18n/locales/ja.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
+		"packages/services/i18n/locales/ko.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
+		"packages/services/i18n/locales/nl.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
+		"packages/services/i18n/locales/no.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
+		"packages/services/i18n/locales/pl.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
+		"packages/services/i18n/locales/pt.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
+		"packages/services/i18n/locales/ru.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
+		"packages/services/i18n/locales/sv.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
+		"packages/services/i18n/locales/tr.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
+		"packages/services/i18n/locales/uk.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
+		"packages/services/i18n/locales/zh.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/engine/label_value.lua": {
+		"packages/services/i18n/src/common/label_value.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/reload/gate.lua": {
@@ -1781,7 +1781,7 @@
 		"static/ergopti_plus/macos/core/fs/engine/paths.lua": {
 			"slash": 5
 		},
-		"static/ergopti_plus/macos/core/i18n/engine/i18n.lua": {
+		"packages/services/i18n/src/macos/i18n.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/core/lifecycle/engine/dev_source.lua": {
@@ -2422,7 +2422,7 @@
 		"static/ergopti_plus/windows/core/fs/adapters/file_system.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/core/i18n/engine/locale.ahk": {
+		"packages/services/i18n/src/windows/locale.ahk": {
 			"slash": 2
 		},
 		"static/ergopti_plus/windows/core/lifecycle/engine/boot.ahk": {

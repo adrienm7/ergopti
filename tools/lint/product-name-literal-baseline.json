@@ -983,87 +983,87 @@
 		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
 			"app": 18
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
+		"packages/services/i18n/locales/ar.json": {
 			"app": 362,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
+		"packages/services/i18n/locales/cs.json": {
 			"app": 360,
 			"lab": 16
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
+		"packages/services/i18n/locales/da.json": {
 			"app": 304,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
+		"packages/services/i18n/locales/de.json": {
 			"app": 323,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
+		"packages/services/i18n/locales/en.json": {
 			"app": 358,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
+		"packages/services/i18n/locales/es.json": {
 			"app": 361,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
+		"packages/services/i18n/locales/fr.json": {
 			"app": 360,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
+		"packages/services/i18n/locales/he.json": {
 			"app": 362,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
+		"packages/services/i18n/locales/hi.json": {
 			"app": 358,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
+		"packages/services/i18n/locales/it.json": {
 			"app": 361,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
+		"packages/services/i18n/locales/ja.json": {
 			"app": 358,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
+		"packages/services/i18n/locales/ko.json": {
 			"app": 358,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
+		"packages/services/i18n/locales/nl.json": {
 			"app": 360,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
+		"packages/services/i18n/locales/no.json": {
 			"app": 314,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
+		"packages/services/i18n/locales/pl.json": {
 			"app": 361,
 			"lab": 16
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
+		"packages/services/i18n/locales/pt.json": {
 			"app": 361,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
+		"packages/services/i18n/locales/ru.json": {
 			"app": 362,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
+		"packages/services/i18n/locales/sv.json": {
 			"app": 315,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
+		"packages/services/i18n/locales/tr.json": {
 			"app": 361,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
+		"packages/services/i18n/locales/uk.json": {
 			"app": 362,
 			"lab": 2
 		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
+		"packages/services/i18n/locales/zh.json": {
 			"app": 358,
 			"lab": 2
 		},
@@ -4329,7 +4329,7 @@
 		"static/ergopti_plus/windows/core/fs/adapters/file_system.ahk": {
 			"app": 1
 		},
-		"static/ergopti_plus/windows/core/i18n/engine/locale.ahk": {
+		"packages/services/i18n/src/windows/locale.ahk": {
 			"app": 1
 		},
 		"static/ergopti_plus/windows/core/lifecycle/engine/app_state.ahk": {

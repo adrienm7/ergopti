@@ -54,6 +54,7 @@
 		"analyzer": "{packages}/analysis/analyzer",
 		"metrics": "{packages}/services/metrics",
 		"optimizer": "{packages}/analysis/optimizer",
+		"i18n": "{packages}/services/i18n",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
 		"ergopti.linux": "{ergopti}/linux",
@@ -190,7 +191,14 @@
 		{
 			"to": "{ergoptia.hotstrings_catalogue}/english",
 			"from": ["{hotstrings.catalog}/languages/english"]
-		}
+		},
+		{ "to": "{ergoptia.shared}/core/i18n/engine", "from": ["{i18n}/src/common"] },
+		{ "to": "{ergoptia.shared}/core/i18n/data", "from": ["{i18n}/catalog/common"] },
+		{ "to": "{ergoptia.shared}/core/i18n/data/locales", "from": ["{i18n}/locales"] },
+		{ "to": "{ergoptia.windows}/core/i18n/engine", "from": ["{i18n}/src/windows"] },
+		{ "to": "{ergoptia.macos}/core/i18n/engine", "from": ["{i18n}/src/macos"] },
+		{ "to": "{ergoptia.linux}/core/i18n/engine", "from": ["{i18n}/src/linux"] },
+		{ "to": "{lab.ui}/i18n.js", "from": ["{i18n}/src/web/i18n.js"] }
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
@@ -199,10 +207,6 @@
 		{
 			"task": "Add a feature setting or change its default",
 			"path": "{ergoptia.shared}/settings/data/features/manifest.toml"
-		},
-		{
-			"task": "Translate a user-facing string",
-			"path": "{ergoptia.shared}/core/i18n/data/locales"
 		},
 		{ "task": "Change code shared by every platform", "path": "{ergoptia.shared}" },
 		{ "task": "Change the Windows app (AutoHotkey)", "path": "{ergoptia.windows}" },

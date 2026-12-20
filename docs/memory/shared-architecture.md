@@ -224,7 +224,7 @@ is the canonical key set; developer logs remain English.
 
 ### project-a-page-that-builds-labels-from-data-waits-for-i18n
 
-`_shared/ui/i18n.js` fills `data-i18n` attributes and stores the active locale
+`packages/services/i18n/src/web/i18n.js` fills `data-i18n` attributes and stores the active locale
 in `window._i18n_strings`, but a page that builds its text from data (the layer
 editor's keys, actions and picker) has nothing to read until the locale fetch
 lands. Draw again on the `i18n:applied` DOM event i18n.js fires after every

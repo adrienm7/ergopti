@@ -11,7 +11,6 @@ this file is current and that every path below exists.
 
 - Change the tray menu: [`static/ergopti_plus/_shared/menu/data/menu.toml`](../static/ergopti_plus/_shared/menu/data/menu.toml)
 - Add a feature setting or change its default: [`static/ergopti_plus/_shared/settings/data/features/manifest.toml`](../static/ergopti_plus/_shared/settings/data/features/manifest.toml)
-- Translate a user-facing string: [`static/ergopti_plus/_shared/core/i18n/data/locales`](../static/ergopti_plus/_shared/core/i18n/data/locales)
 - Change code shared by every platform: [`static/ergopti_plus/_shared`](../static/ergopti_plus/_shared)
 - Change the Windows app (AutoHotkey): [`static/ergopti_plus/windows`](../static/ergopti_plus/windows)
 - Change the macOS app (Hammerspoon): [`static/ergopti_plus/macos`](../static/ergopti_plus/macos)
@@ -80,6 +79,16 @@ The browser's dependency-free hotstring engine, TOML reader and editor, held to 
 - Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
 - Change the hotstring TOML reader and writer: [`packages/features/hotstrings-web/src/web/toml.ts`](../packages/features/hotstrings-web/src/web/toml.ts)
 - Change the browser's hotstring editor: [`packages/features/hotstrings-web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings-web/src/web/HotstringEditor.svelte)
+
+### i18n
+
+Loads the user-facing strings of every locale with their fallback cascade, for the three drivers and the WebView pages. (package, `@ergopti/i18n`)
+
+- The module: [`packages/services/i18n`](../packages/services/i18n)
+- Translate a user-facing string: [`packages/services/i18n/locales`](../packages/services/i18n/locales)
+- Add a locale or change the locale order: [`packages/services/i18n/catalog/common/locale_order.json`](../packages/services/i18n/catalog/common/locale_order.json)
+- Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
+- Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
 
 ### keyviz
 
