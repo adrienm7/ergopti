@@ -16,11 +16,12 @@
 
 'use strict';
 
+const { generator } = require('./generator.cjs');
 const fs = require('node:fs');
 const { shared } = require('./paths.cjs');
 const { loadLayoutSource } = require('./layout-source.cjs');
 const { runLua, admitted, plain } = require('./layout-source-xkb.cjs');
-const Windows = require('../codegen/lib/windows-keyboard-layout.cjs');
+const Windows = generator('windows-keyboard-layout.cjs');
 
 /** Create native character files without installing or reserving a Windows KLID. */
 function exportKlc(document) {

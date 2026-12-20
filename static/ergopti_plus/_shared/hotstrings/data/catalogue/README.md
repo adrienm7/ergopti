@@ -1,7 +1,7 @@
 # \_shared/hotstrings/data/catalogue/ — Cross-Driver Hotstring Data
 
 This directory owns common and language-specific hotstring data. The shipped
-Ergopti extension owns its bound files under `src/shared/layouts/registry/ergopti/`.
+Ergopti extension owns its bound files under `packages/layout/layouts/catalog/common/ergopti/`.
 The AHK driver consumes it at runtime via a self-healing `.tsv` cache (no
 generated code is committed), and the Hammerspoon driver consumes it directly.
 
@@ -29,7 +29,7 @@ _shared/hotstrings/data/catalogue/
 The hotstrings written for Ergopti's key positions — distance and SFB reduction,
 rolls, French suffixes (`french_distancesreduction` section `suffixes_a`) and the
 magic key's repeat corrections (`magickey` section `repeat_corrections`) — live
-in the Ergopti layout extension, `src/shared/layouts/registry/ergopti/hotstrings/`.
+in the Ergopti layout extension, `packages/layout/layouts/catalog/common/ergopti/hotstrings/`.
 Its manifest binds
 each file to its historical category, feature section and common priority
 tier (`[extension.hotstring_bindings.<stem>]`), so every existing preference

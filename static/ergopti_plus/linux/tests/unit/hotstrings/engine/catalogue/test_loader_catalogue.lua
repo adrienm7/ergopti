@@ -29,7 +29,7 @@
 local helpers = require("tests.helpers")
 
 -- The packs the Ergopti layout extension carries since they moved out of the
--- shared folder (src/shared/layouts/registry/ergopti/manifest.toml).
+-- shared folder (packages/layout/layouts/catalog/common/ergopti/manifest.toml).
 local ERGOPTI_PACKS = { ["rolls.toml"] = true, ["sfbsreduction.toml"] = true }
 
 --- The absolute path of a shipped hotstring pack.

@@ -18,7 +18,9 @@
  *    folder under apps/ is a module;
  * 3. the folders that predate the template are allowed by the legacy list of
  *    manifest/paths.json, which only shrinks: an entry whose folder has moved
- *    into the new tree, or no longer exists, must leave the list.
+ *    into the new tree, or no longer exists, must leave the list;
+ * 4. a root folder that holds nothing but the generated mirrors of remote
+ *    contracts (their frozen paths) is allowed until the contract ends.
  * The scaffold (new-module.cjs, npm run new:module) creates exactly this shape.
  * ==============================================================================
  */
@@ -145,12 +147,14 @@ function checkModule(files, module, problems, independent) {
 /**
  * Checks the repository against the module template.
  * @param {{files: string[], modules: {dir: string, kind: string}[],
- * legacy: string[], resolve: (id: string) => string, independent?: string[]}}
- * input The repository's files, its module registry, the legacy path ids, a
- * path-id resolver and the independent projects' folders.
+ * legacy: string[], resolve: (id: string) => string, independent?: string[],
+ * mirrors?: string[]}} input The repository's files, its module registry, the
+ * legacy path ids, a path-id resolver, the independent projects' folders and
+ * the frozen paths of the remote contracts, whose generated mirrors may keep a
+ * root folder alive as long as they are all it holds.
  * @returns {string[]} Every refusal, empty when the tree conforms.
  */
-function checkStructure({ files, modules, legacy, resolve, independent = [] }) {
+function checkStructure({ files, modules, legacy, resolve, independent = [], mirrors = [] }) {
 	const problems = [];
 	const moduleDirs = modules.map((m) => m.dir);
 	for (const module of modules) {
@@ -189,11 +193,23 @@ function checkStructure({ files, modules, legacy, resolve, independent = [] }) {
 		if (inPackages) allowedPackages.add(parts[1]);
 		else if (top !== packages) allowedRoot.add(top);
 	}
-	for (const d of root.dirs)
-		if (!allowedRoot.has(d))
-			problems.push(
-				`${d}/: unknown folder at the repository root; new code goes under ${APPS_DIR}/ or ${packages}/<group>/`
+	for (const d of root.dirs) {
+		if (allowedRoot.has(d)) continue;
+		const own = mirrors.filter((m) => m.split('/')[0] === d);
+		if (own.length) {
+			const stray = files.filter(
+				(f) => f.startsWith(`${d}/`) && !own.some((m) => f.startsWith(`${m}/`))
 			);
+			if (!stray.length) continue;
+			problems.push(
+				`${d}/: holds ${stray[0]} outside its remote-contract mirrors (${own.join(', ')})`
+			);
+			continue;
+		}
+		problems.push(
+			`${d}/: unknown folder at the repository root; new code goes under ${APPS_DIR}/ or ${packages}/<group>/`
+		);
+	}
 	for (const d of packageChildren)
 		if (!allowedPackages.has(d))
 			problems.push(
@@ -203,6 +219,15 @@ function checkStructure({ files, modules, legacy, resolve, independent = [] }) {
 		if (!moduleDirs.includes(`${APPS_DIR}/${d}`))
 			problems.push(`${APPS_DIR}/${d}/: every app folder is a module with a ${MODULE_FILE}`);
 	return problems;
+}
+
+/**
+ * Lists the frozen paths of the paths manifest's remote contracts.
+ * @param {object} [manifest] The parsed paths manifest.
+ * @returns {string[]} Every frozen path.
+ */
+function mirrorPaths(manifest = repoPaths.manifest) {
+	return Object.values(manifest.remote_contracts || {}).flatMap((contract) => contract.frozen);
 }
 
 /**
@@ -225,5 +250,6 @@ module.exports = Object.freeze({
 	TEST_LEVELS,
 	childrenOf,
 	checkStructure,
-	legacyIds
+	legacyIds,
+	mirrorPaths
 });

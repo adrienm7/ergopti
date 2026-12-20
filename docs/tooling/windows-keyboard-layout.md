@@ -3,7 +3,7 @@
 # The Ergopti Windows keyboard layout
 
 Windows installs Ergopti as a system layout from a keyboard DLL generated from the
-same `.keylayout` macOS and Linux install (`src/shared/layouts/registry/ergopti/`). The
+same `.keylayout` macOS and Linux install (`packages/layout/layouts/catalog/common/ergopti/`). The
 layout becomes the C tables of a keyboard DLL, written from the Windows SDK's
 `kbd.h` structures and compiled with MSVC; MSKLC is not used. Kalamine showed the
 idea (maintainer rule: read it for ideas, never copy its code or templates).
@@ -13,7 +13,7 @@ idea (maintainer rule: read it for ideas, never copy its code or templates).
 `npm run codegen:windows-keyboard-layout` reads the layout through the shared Lua
 parser and writes `kbdergop.c`, `.h`, `.rc` and `.def` to
 `static/ergopti_plus/windows/layouts/native/`. Never edit them:
-change the `.keylayout` or `tools/codegen/lib/windows-keyboard-layout.cjs`, then
+change the `.keylayout` or `packages/layout/generator/src/common/windows-keyboard-layout.cjs`, then
 regenerate. The DLL name, language and Windows labels come from
 `_shared/layouts/data/windows_system_layout.json`.
 `tools/test/test-windows-keyboard-layout-codegen.cjs` fails when the tracked sources

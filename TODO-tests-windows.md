@@ -205,7 +205,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       `layout_sources\studio_workspace.json`; « Export all » writes `ergopti-studio-layouts.zip` to the Downloads
       folder and « Import » of that file reopens every layout.
       Formats: « Open » in WebView2's file chooser lists .json, .klc and .kbe files, opens a KLAnext JSON
-      (static/layouts/kla_iso) and a UTF-16 .klc, and refuses a KbdEdit .kbe with the « KbdEdit encrypts » message.
+      (packages/layout/layouts/catalog/platforms/web/kla_iso) and a UTF-16 .klc, and refuses a KbdEdit .kbe with the « KbdEdit encrypts » message.
       Downloads: the XKB, KLC, DLL, macOS bundle, « KLA / KLAnext JSON » and « Kalamine TOML » downloads land in the
       Downloads folder, a second download of the same file is named « name (2).ext », and the `.klc` opens in MSKLC.
       Navigation layer: the Tap-Holds menu's « Edit the navigation layer… » row and a gesture bound to « Navigation

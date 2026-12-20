@@ -8,7 +8,7 @@ first. Built: the engine model and the analysis (step 1 below, as
 « Clever Keys » importer (step 2, [Importers](#importers)), the source format
 and the editor's key panel (step 3, [Key panel](#key-panel)), the three
 drivers' emulation and the exports' omissions (step 4,
-[layout-source-format.md](layout-source-format.md), « Document schema »).
+[layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md), « Document schema »).
 Changed on 2026-11-26 (maintainer): a layout's magic tables are independent
 of its keys and a magic rule may type a text ([Model](#model), [Key
 panel](#key-panel), [Importers](#importers)). Left, under « Layout repeat and
@@ -97,7 +97,7 @@ way; a new shown-only metric « repeat and magic uses » gives their share.
 ## Source format and drivers
 
 - The layout source gains `repeat` and `magic` mapping forms
-  ([layout-source-format.md](layout-source-format.md), « Document schema »)
+  ([layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md), « Document schema »)
   and a `magic[]` record; the validator refuses an unknown table, a rule
   without context or a context longer than two characters.
 - No native layout file can hold them (`.keylayout`, KLC, XKB), so every export
@@ -121,7 +121,7 @@ way; a new shown-only metric « repeat and magic uses » gives their share.
 Ergopti+'s ★ is a hotstring trigger (a configured character, `hotstrings.trigger_char`)
 typed by a layout key; a layout's own magic key may be that same key. A `magic`
 mapping with a `text` (`{magic = "id", text = "★"}`) types the text where no rule
-of its table applies and the rule's text where one does ([layout-source-format.md](layout-source-format.md)).
+of its table applies and the rule's text where one does ([layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md)).
 Precedence: the layout's emulation decides first, the hotstring engine reads what
 was typed. A rule answers the press: its text is typed, no ★ is, so no hotstring
 fires on this press (a rule's text is typed text the hotstring engine reads next

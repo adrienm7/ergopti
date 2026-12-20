@@ -17,16 +17,17 @@
 
 'use strict';
 
+const { kbdDll, kbdSource } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 const { exportXkb } = require('../lib/layout-source-xkb.cjs');
 const { exportKlc } = require('../lib/layout-source-klc.cjs');
-const KbdSource = require('../lib/kbd-dll/source.cjs');
-const PeWriter = require('../lib/kbd-dll/pe-writer.cjs');
-const { readDll } = require('../lib/kbd-dll/reader.cjs');
-const { exchangeVirtualKeys } = require('../lib/kbd-dll/shortcut-keys.cjs');
+const KbdSource = kbdSource;
+const PeWriter = kbdDll('pe-writer.cjs');
+const { readDll } = kbdDll('reader.cjs');
+const { exchangeVirtualKeys } = kbdDll('shortcut-keys.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const UPDATE = process.argv.includes('--update');

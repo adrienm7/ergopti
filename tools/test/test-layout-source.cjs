@@ -25,7 +25,7 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();
 const clone = (value) => JSON.parse(JSON.stringify(value));
-const registry = path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry');
+const registry = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const index = JSON.parse(fs.readFileSync(path.join(registry, 'index.json'), 'utf8'));
 const edges = JSON.parse(
 	fs.readFileSync(shared('tests', 'corpus', 'keylayout', 'edge_cases.json'), 'utf8')

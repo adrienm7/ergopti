@@ -12,7 +12,7 @@
 # hotstrings/ folder, without the catalogue's index and defaults, which hold no
 # rules. The root-only pattern used here before never formatted a language pack.
 STAGED=$(git diff --cached --name-only --diff-filter=ACM \
-    | grep -E '^(packages/features/hotstrings/catalog/(common/catalogue|languages)/(.+/)?[^/]+|src/shared/layouts/registry/[^/]+/hotstrings/[^/]+)\.toml$' \
+    | grep -E '^(packages/features/hotstrings/catalog/(common/catalogue|languages)/(.+/)?[^/]+|packages/layout/layouts/catalog/common/[^/]+/hotstrings/[^/]+)\.toml$' \
     | grep -v -E '^packages/features/hotstrings/catalog/common/catalogue/(_index|defaults)\.toml$' || true)
 
 if [ -n "$STAGED" ]; then

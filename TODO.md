@@ -278,7 +278,7 @@ typing paths, the trace and the boards' labels; `tools/test/test-layout-context-
 ## Layout generator from an Ergopti TOML source
 
 Kalamine and KbdEdit give ideas, never code: every generator is written from the formats' own documentation
-([layout-source-format.md](docs/design/layout-source-format.md),
+([layout-source-format.md](packages/layout/format/schema/layout-source-format.md),
 [layout-windows-dll.md](docs/design/layout-windows-dll.md)).
 
 - [ ] **[RELEASE] Sign the generated Windows layout DLLs.** The four DLLs, the uninstaller, `<dll>-setup.exe` and
@@ -713,7 +713,14 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
       the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
       (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
-      the served `static/` root until its last product folder leaves. The old M4 to M7 are replaced by the
+      the served `static/` root until its last product folder leaves. `layouts` went into `packages/layout/layouts`
+      (8099bc7e3e): the registry in `catalog/common/<id>/` with each Ergopti source in its `sources/`, the KLA exports in
+      `catalog/platforms/web/`, `0_old` in `docs/history/layouts/`; both former registry paths stay mirrored (a9c4c08977
+      froze the `src/shared/layouts/registry` path the v1.2.1-dev prereleases read), then `format` (aef418e7f8: the
+      loader and the format specification; the browser model joins it once packages reach the app bundles) and
+      `generator` (412a12fc60: the Windows KLC generator and the keyboard layout DLL writer, then 9df76c7961: the macOS
+      keylayout generator; the Linux XKB generator stays with the installer in `static/ergopti/linux` until the app
+      batch). The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the

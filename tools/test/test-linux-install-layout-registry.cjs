@@ -45,10 +45,11 @@ const DRIVER_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh'
 const MOVED = ['sfbsreduction.toml', 'rolls.toml', 'repeatcorrections.toml', 'suffixes_a.toml'];
 const EXTENSION_HOTSTRINGS = path.join(
 	ROOT,
-	'src',
-	'shared',
+	'packages',
+	'layout',
 	'layouts',
-	'registry',
+	'catalog',
+	'common',
 	'ergopti',
 	'hotstrings'
 );

@@ -26,6 +26,7 @@
 
 'use strict';
 
+const { generator } = require('../lib/generator.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -34,7 +35,7 @@ const {
 	outputs,
 	SPEC_PATH
 } = require('../codegen/codegen-windows-keyboard-layout.cjs');
-const { buildModel, generate, encodeKlc } = require('../codegen/lib/windows-keyboard-layout.cjs');
+const { buildModel, generate, encodeKlc } = generator('windows-keyboard-layout.cjs');
 const { GENERATORS } = require('../build/generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

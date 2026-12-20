@@ -5,7 +5,7 @@
  * MODULE: Layout Editor KLC Generator Codegen
  * DESCRIPTION:
  * Generates `_shared/ui/layout_editor/_generated/klc_generator.js`, the MSKLC
- * generator the repository tool uses (tools/codegen/lib/windows-keyboard-layout.cjs)
+ * generator the repository tool uses (packages/layout/generator/src/common/windows-keyboard-layout.cjs)
  * as a classic script defining `LayoutKlcGenerator`, so the layout editor page
  * writes the same `.klc` the tool writes (_shared/ui/layout_composer/target_export.js
  * calls it in both).
@@ -24,19 +24,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 
-const SOURCE_PATH = path.join(__dirname, 'lib', 'windows-keyboard-layout.cjs');
+const SOURCE_PATH = repoPaths.abs('generator', 'src', 'common', 'windows-keyboard-layout.cjs');
 // The modules the generator may require, by the name it requires them with; each
 // requires nothing itself.
 const HELPERS = Object.freeze({
-	'../../lib/kbd-dll/shortcut-keys.cjs': path.join(
-		REPO_ROOT,
-		'tools',
-		'lib',
-		'kbd-dll',
-		'shortcut-keys.cjs'
-	)
+	'./kbd-dll/shortcut-keys.cjs': repoPaths.abs('generator.kbd_dll', 'shortcut-keys.cjs')
 });
 const OUT_PATH = shared('ui', 'layout_editor', '_generated', 'klc_generator.js');
 

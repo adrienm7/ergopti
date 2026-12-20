@@ -16,10 +16,12 @@
 
 'use strict';
 
+const { kbdDll, kbdSource } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const repoPaths = require('#paths');
 const { shared } = require('../lib/paths.cjs');
 const { pythonExecutable } = require('../lib/python.cjs');
 
@@ -89,7 +91,7 @@ const { IO, M, Zip, W, LayerModel, LayoutComposer, DATA, COMPOSER, STUB } = load
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const registry = (id) =>
 	fs.readFileSync(
-		path.join(ROOT, 'src', 'shared', 'layouts', 'registry', id, `${id}.keylayout`),
+		path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', id, `${id}.keylayout`),
 		'utf8'
 	);
 const tests = [];
@@ -423,7 +425,7 @@ test('the exact conversion keeps the behaviour and compiles back to the same cha
 test('the repository tool writes the payload « Install and use » sends', () => {
 	const os = require('node:os');
 	const { spawnSync } = require('node:child_process');
-	const file = path.join(ROOT, 'static', 'layouts', 'sources', 'ergopti.toml');
+	const file = repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.toml');
 	const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'install-payload-')), 'payload.json');
 	// The Linux E2E rows run the tool with no node_modules: any npm package it
 	// loads is refused here, as it is missing there.
@@ -900,12 +902,12 @@ test('a new layout starts blank or as a copy of a reference or a registry layout
 });
 
 test('the page writes the Windows DLLs the repository tool writes, and the Windows host gets them', () => {
-	const PeWriter = require('../lib/kbd-dll/pe-writer.cjs');
-	const KbdSource = require('../lib/kbd-dll/source.cjs');
-	const { readDll } = require('../lib/kbd-dll/reader.cjs');
-	const { compareLayout } = require('../lib/kbd-dll/compare.cjs');
+	const PeWriter = kbdDll('pe-writer.cjs');
+	const KbdSource = kbdSource;
+	const { readDll } = kbdDll('reader.cjs');
+	const { compareLayout } = kbdDll('compare.cjs');
 	const text = fs.readFileSync(
-		path.join(ROOT, 'static', 'layouts', 'sources', 'ergopti.toml'),
+		repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.toml'),
 		'utf8'
 	);
 	const doc = IO.parse(text).doc;
@@ -961,7 +963,7 @@ test('the page writes the Windows DLLs the repository tool writes, and the Windo
 		Buffer.from(archive.bytes).indexOf(stubBytes) > 0,
 		'the generic installer, byte for byte'
 	);
-	const iniBytes = Buffer.from(require('../lib/kbd-dll/layout-ini.cjs').layoutIni(tool.model));
+	const iniBytes = Buffer.from(kbdDll('layout-ini.cjs').layoutIni(tool.model));
 	assert.ok(
 		Buffer.from(archive.bytes).indexOf(iniBytes) > 0,
 		"the tool's layout.ini, byte for byte"

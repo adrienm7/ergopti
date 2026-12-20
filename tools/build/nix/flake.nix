@@ -70,8 +70,8 @@
               # carry it (layouts/engine/registry/registry.lua bundled_dir): the
               # Ergopti extension inside it supplies SFB reduction, rolls and
               # the magic key's repeat corrections.
-              mkdir -p $out/lib/ergopti/src/shared/layouts/registry
-              cp -r src/shared/layouts/registry/. $out/lib/ergopti/src/shared/layouts/registry/
+              mkdir -p $out/lib/ergopti/packages/layout/layouts/catalog/common
+              cp -r packages/layout/layouts/catalog/common/. $out/lib/ergopti/packages/layout/layouts/catalog/common/
 
               # The shared tree is a SIBLING of the driver at runtime and the
               # daemon resolves it that way, so the layout above is part of the

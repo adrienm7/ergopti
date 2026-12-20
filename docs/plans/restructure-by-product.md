@@ -606,7 +606,14 @@ movable by the rename drill:
 2. `metrics` (priority: an external consumer needs it)
 3. `corpus` (done 2026-12-19: `packages/analysis/corpus`, bb5e0174, its
    data in `catalog/languages/<language>/` and `catalog/common/`, 24186db6)
-4. `layout/format`, `layout/layouts` and `layout/generator`
+4. `layout/format`, `layout/layouts` and `layout/generator` (`layouts` done
+   on 2026-12-19 in 8099bc7e3e: the registry in `catalog/common/`, the KLA
+   exports in `catalog/platforms/web/`, the history in
+   `docs/history/layouts/`; `format` in aef418e7f8: the source loader and
+   the specification, the browser model following in a step 4; `generator`
+   in 412a12fc60: the Windows KLC generator and DLL writer, and in
+   9df76c7961 the macOS keylayout generator; the Linux XKB generator stays
+   with its installer until the app batch)
 5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
    analyser screenshots and a PDF with no code, went to
    `docs/audits/layout-analysers/benchmarks` instead (0b4b0933,

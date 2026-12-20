@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Ergopti Layout Source Compiler
  * DESCRIPTION:
- * The one generator of the Ergopti layout source (docs/design/layout-source-format.md).
+ * The one generator of the Ergopti layout source (packages/layout/format/schema/layout-source-format.md).
  * It imports a .keylayout into structured records, compiles those records into a
  * .keylayout for each physical variant (ISO, and ANSI by the fixed derivation
  * rule), lays out the macOS bundle, and reports per feature what each target
@@ -90,7 +90,7 @@ var LayoutSourceCompiler = (function () {
 	// it through the XKB and KLC converters, which have neither and place no key at
 	// an unnamed macOS key code. shortcutLevel: the target reads a key's shortcut_key
 	// from the Command keyMap (macOS, the XKB Control/Alt/Super level); the KLC
-	// carries it as a virtual key instead (tools/lib/kbd-dll/shortcut-keys.cjs).
+	// carries it as a virtual key instead (packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs).
 	const TARGETS = {
 		macos: {
 			tokens: TOKENS,

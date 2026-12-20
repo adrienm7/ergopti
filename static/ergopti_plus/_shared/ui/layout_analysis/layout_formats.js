@@ -61,7 +61,7 @@ var LAYOUT_FORMATS = (function () {
 	// A UTF-16 code unit as a KLC writes it.
 	const HEX4 = /^[0-9a-fA-F]{4}$/;
 	// KbdEdit's .kbe header, read from the samples it exports
-	// (src/shared/layouts/registry/bepo/kbdedit, static/ergopti/windows): a UInt16
+	// (packages/layout/layouts/catalog/common/bepo/kbdedit, static/ergopti/windows): a UInt16
 	// length and the ASCII signature, a UInt32 format version, a UInt32 field
 	// (0x40, 0x7c or 0x7f), then a UInt16 length of the rest of the file. The
 	// rest has the byte statistics of random data, and two layouts that differ by

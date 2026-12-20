@@ -102,14 +102,8 @@ const { loadLayoutSource } = require('../lib/layout-source.cjs');
 const UI = shared('ui');
 const KALAMINE_DIR = path.join(REPO_ROOT, 'static', 'ergopti_plus', 'old', 'kalamine', '1dk');
 const BUILT = path.join(KALAMINE_DIR, '2.1.2');
-const KLA_ISO = path.join(REPO_ROOT, 'static', 'layouts', 'kla_iso', 'ergopti.v2.2.0.fr.iso.json');
-const KLA_ERGODOX = path.join(
-	REPO_ROOT,
-	'static',
-	'layouts',
-	'kla_ergodox',
-	'ergopti.v2.2.0.fr.ergodox.json'
-);
+const KLA_ISO = repoPaths.abs('layouts.web', 'kla_iso', 'ergopti.v2.2.0.fr.iso.json');
+const KLA_ERGODOX = repoPaths.abs('layouts.web', 'kla_ergodox', 'ergopti.v2.2.0.fr.ergodox.json');
 // Characters a format cannot carry the same way, with the reason.
 const FORMAT_LIMITS = {
 	// The 1dk pressed twice chains to the diaeresis dead key; only the TOML says so.
@@ -229,10 +223,11 @@ check(
 // A registry .keylayout reads to the library's own entry.
 const bepoFile = path.join(
 	REPO_ROOT,
-	'src',
-	'shared',
+	'packages',
+	'layout',
 	'layouts',
-	'registry',
+	'catalog',
+	'common',
 	'bepo',
 	'bepo.keylayout'
 );
@@ -700,9 +695,9 @@ for (const [name, result] of [
 // ===================================================
 
 const kbeFiles = [
-	path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry', 'bepo', 'kbdedit'),
+	path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'bepo', 'kbdedit'),
 	path.join(REPO_ROOT, 'static', 'ergopti', 'windows'),
-	path.join(REPO_ROOT, 'static', 'ergopti', 'windows', '0_old')
+	repoPaths.abs('docs', 'history', 'layouts', 'windows', '0_old')
 ].flatMap((dir) =>
 	fs
 		.readdirSync(dir)
@@ -793,8 +788,8 @@ function canonical(layout) {
 }
 
 const klaDirs = ['kla_iso', 'kla_ergodox'].flatMap((board) => [
-	path.join(REPO_ROOT, 'static', 'layouts', board),
-	path.join(REPO_ROOT, 'static', 'layouts', board, 'others')
+	repoPaths.abs('layouts.web', board),
+	repoPaths.abs('layouts.web', board, 'others')
 ]);
 const klaFiles = klaDirs.flatMap((dir) =>
 	fs
@@ -842,9 +837,9 @@ const MACOS = path.join(REPO_ROOT, 'static', 'ergopti', 'macos');
 const keylayoutFiles = [
 	[bepoFile, 'iso'],
 	...fs
-		.readdirSync(path.join(MACOS, 'raw_kbdedit_keylayouts'))
+		.readdirSync(repoPaths.abs('layouts.kbdedit'))
 		.filter((file) => file.endsWith('.keylayout'))
-		.map((file) => [path.join(MACOS, 'raw_kbdedit_keylayouts', file), 'iso']),
+		.map((file) => [repoPaths.abs('layouts.kbdedit', file), 'iso']),
 	...['', '_ansi', '_plus', '_plus_ansi'].map((variant) => [
 		path.join(
 			MACOS,

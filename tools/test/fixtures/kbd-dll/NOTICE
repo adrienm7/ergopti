@@ -5,11 +5,11 @@ Creator format), downloaded unmodified from https://cdn.bepo.fr/windows/bepo.klc
 Copyright © the bépo community (https://bepo.fr). bepo.fr publishes the layout
 under CC BY-SA 3.0 and the GNU Free Documentation License; it is redistributed
 here under the Creative Commons Attribution-ShareAlike 3.0 Unported licence,
-whose text is src/shared/layouts/registry/bepo/LICENSE. The DLLs the tests build
+whose text is packages/layout/layouts/catalog/common/bepo/LICENSE. The DLLs the tests build
 from it are adaptations under the same licence and are not committed.
 
 kbdergop.klc and kbdergop-wow64-msvc.dll: this project's registry Ergopti
-(src/shared/layouts/registry/ergopti, Ergopti 2.2.2) as the MSVC builder's generator
+(packages/layout/layouts/catalog/common/ergopti, Ergopti 2.2.2) as the MSVC builder's generator
 writes it, recorded on 2026-11-16 for tools/test/test-kbd-dll-wow64.cjs.
 kbdergop.klc is `node tools/codegen/codegen-windows-keyboard-layout.cjs --klc
 <dir>` (SHA-256 b2ca216699369870c32adb0e2ab9f48ff52e974d8580428b3de699e08baec3b8).

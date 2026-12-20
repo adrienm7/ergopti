@@ -780,7 +780,7 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		// test-linux-install-layout-registry.cjs; every ownership digest is verified above.
 		const extension = path.join(
 			run.home,
-			...'.local/lib/ergopti/linux/src/shared/layouts/registry/ergopti/hotstrings/rolls.toml'.split(
+			...'.local/lib/ergopti/linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml'.split(
 				'/'
 			)
 		);

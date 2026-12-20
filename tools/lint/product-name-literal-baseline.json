@@ -609,9 +609,6 @@
 		"docs/design/layout-option-emulation.md": {
 			"app": 1
 		},
-		"docs/design/layout-source-format.md": {
-			"app": 10
-		},
 		"docs/design/magic-and-repeat-keys.md": {
 			"app": 3
 		},
@@ -826,6 +823,51 @@
 		"packages/features/hotstrings/tests/common/unit/family_samples.json": {
 			"app": 17
 		},
+		"packages/layout/format/schema/layout-source-format.md": {
+			"app": 10
+		},
+		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
+			"app": 5
+		},
+		"packages/layout/generator/src/macos/generate_keylayouts.py": {
+			"app": 1
+		},
+		"packages/layout/generator/src/macos/keylayout_generation/bundle_creation.py": {
+			"app": 4
+		},
+		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_creation.py": {
+			"app": 8
+		},
+		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
+			"app": 2
+		},
+		"packages/layout/layouts/catalog/common/README.md": {
+			"app": 3
+		},
+		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/common/bepo/NOTICE": {
+			"app": 2
+		},
+		"packages/layout/layouts/catalog/common/ergopti/manifest.toml": {
+			"app": 1
+		},
+		"packages/layout/layouts/catalog/common/ergopti/meta.toml": {
+			"app": 2
+		},
+		"packages/layout/layouts/catalog/common/ergopti_ansi/meta.toml": {
+			"app": 2
+		},
+		"packages/layout/layouts/catalog/common/ergopti_plus/meta.toml": {
+			"app": 5
+		},
+		"packages/layout/layouts/catalog/common/ergopti_plus_ansi/meta.toml": {
+			"app": 5
+		},
+		"packages/layout/layouts/catalog/common/index.json": {
+			"app": 24
+		},
 		"packages/services/metrics/catalog/common/wpm_widget/constants.toml": {
 			"app": 1
 		},
@@ -834,33 +876,6 @@
 		},
 		"packages/services/metrics/src/common/view/studio_ngrams.lua": {
 			"lab": 15
-		},
-		"src/shared/layouts/registry/README.md": {
-			"app": 3
-		},
-		"src/shared/layouts/registry/bepo/LICENSE": {
-			"app": 1
-		},
-		"src/shared/layouts/registry/bepo/NOTICE": {
-			"app": 2
-		},
-		"src/shared/layouts/registry/ergopti/manifest.toml": {
-			"app": 1
-		},
-		"src/shared/layouts/registry/ergopti/meta.toml": {
-			"app": 2
-		},
-		"src/shared/layouts/registry/ergopti_ansi/meta.toml": {
-			"app": 2
-		},
-		"src/shared/layouts/registry/ergopti_plus/meta.toml": {
-			"app": 5
-		},
-		"src/shared/layouts/registry/ergopti_plus_ansi/meta.toml": {
-			"app": 5
-		},
-		"src/shared/layouts/registry/index.json": {
-			"app": 24
 		},
 		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
 			"app": 1
@@ -961,21 +976,6 @@
 		},
 		"static/ergopti/linux/xkb_installation/xkb_files_installer_legacy.py": {
 			"app": 2
-		},
-		"static/ergopti/macos/generate_keylayouts.py": {
-			"app": 1
-		},
-		"static/ergopti/macos/keylayout_generation/bundle_creation.py": {
-			"app": 4
-		},
-		"static/ergopti/macos/keylayout_generation/keylayout_plus_creation.py": {
-			"app": 8
-		},
-		"static/ergopti/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
-			"app": 2
-		},
-		"static/ergopti/utilities/rolls_mappings.py": {
-			"app": 5
 		},
 		"static/ergopti_plus/_shared/ai/data/agent.json": {
 			"app": 1

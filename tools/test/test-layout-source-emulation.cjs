@@ -298,10 +298,11 @@ assert.throws(
 				read(
 					path.join(
 						REPO_ROOT,
-						'src',
-						'shared',
+						'packages',
+						'layout',
 						'layouts',
-						'registry',
+						'catalog',
+						'common',
 						'ergopti',
 						'ergopti.keylayout'
 					)

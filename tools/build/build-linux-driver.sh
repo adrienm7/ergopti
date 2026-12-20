@@ -194,7 +194,7 @@ echo "--- Copying the layout registry ---"
 
 # The Ergopti layouts install offline from the registry folder shipped at its
 # repository path below the driver (layouts/engine/registry/registry.lua).
-copy_tree "${REPO_ROOT}/src/shared/layouts/registry/" "${BUILD_DIR}/linux/src/shared/layouts/registry/"
+copy_tree "${REPO_ROOT}/packages/layout/layouts/catalog/common/" "${BUILD_DIR}/linux/packages/layout/layouts/catalog/common/"
 
 # ============================================================================
 # 4. Copy the install script
@@ -307,14 +307,14 @@ REQUIRED_FILES=(
 	"linux/xkb_installation/user_layout_installer.py"
 	"linux/xkb_installation/layout_package.py"
 	"linux/xkb_installation/desktop_activation.py"
-	"linux/src/shared/layouts/registry/index.json"
+	"linux/packages/layout/layouts/catalog/common/index.json"
 	# The shipped Ergopti extension supplies its reduction, roll, correction
 	# and suffix packs.
-	"linux/src/shared/layouts/registry/ergopti/manifest.toml"
-	"linux/src/shared/layouts/registry/ergopti/hotstrings/sfbsreduction.toml"
-	"linux/src/shared/layouts/registry/ergopti/hotstrings/rolls.toml"
-	"linux/src/shared/layouts/registry/ergopti/hotstrings/repeatcorrections.toml"
-	"linux/src/shared/layouts/registry/ergopti/hotstrings/suffixes_a.toml"
+	"linux/packages/layout/layouts/catalog/common/ergopti/manifest.toml"
+	"linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/sfbsreduction.toml"
+	"linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml"
+	"linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/repeatcorrections.toml"
+	"linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml"
 	"linux/install/layout_registry.sh"
 	"linux/install/xkb_helpers.sh"
 	"linux/install/native_source_build.sh"
@@ -394,7 +394,7 @@ fi
 # extensions come from their manifests (the same check as the macOS build), so a
 # binding added there is required here without another list to update.
 if ! python3 "${SCRIPT_DIR}/check_layout_extension_payload.py" \
-	"${REPO_ROOT}/src/shared/layouts/registry" "${BUILD_DIR}/linux/src/shared/layouts/registry"; then
+	"${REPO_ROOT}/packages/layout/layouts/catalog/common" "${BUILD_DIR}/linux/packages/layout/layouts/catalog/common"; then
 	echo "  MISSING: a bound layout extension hotstring file"
 	MISSING=$((MISSING + 1))
 fi

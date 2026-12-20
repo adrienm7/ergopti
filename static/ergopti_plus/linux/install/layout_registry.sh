@@ -12,7 +12,7 @@
 # The registry folder below a driver root: the "folder" of the registry settings
 # in _shared/layouts/data/defaults.json, which
 # tools/test/test-linux-install-layout-registry.cjs keeps equal to this value.
-LAYOUT_REGISTRY_FOLDER="src/shared/layouts/registry"
+LAYOUT_REGISTRY_FOLDER="packages/layout/layouts/catalog/common"
 LAYOUT_REGISTRY_INDEX="index.json"
 
 # The sentences this script prints, in the user's language (install/messages.sh).

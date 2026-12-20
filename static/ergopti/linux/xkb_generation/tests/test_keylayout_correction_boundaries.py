@@ -8,7 +8,7 @@ import subprocess
 import sys
 import unittest
 
-SOURCE_REL = "static/ergopti/macos/keylayout_generation/keylayout_correction.py"
+SOURCE_REL = "packages/layout/generator/src/macos/keylayout_generation/keylayout_correction.py"
 ROOT = Path(__file__).resolve().parents[5]
 
 
