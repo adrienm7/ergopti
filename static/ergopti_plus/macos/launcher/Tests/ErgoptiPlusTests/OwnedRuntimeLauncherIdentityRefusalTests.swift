@@ -31,13 +31,13 @@ final class OwnedRuntimeLauncherIdentityRefusalTests: XCTestCase {
 		guard process.terminationStatus == 0 else { throw ChmodFailure(status: process.terminationStatus) }
 	}
 
-	/// A fixture `<base>/home/Ergoptia.app`, whose `home` carries the given ACL entry.
+	/// A fixture `<base>/home/<app bundle>`, whose `home` carries the given ACL entry.
 	/// - Parameter entry: The `chmod +a` entry of the folder above the bundle.
 	/// - Returns: The base to remove, the folder above and the bundle.
 	private func fixture(home entry: String) throws -> (base: URL, home: URL, bundle: URL) {
 		let base = try OwnedRuntimeFixtureDirectory.create()
 		let home = base.appendingPathComponent("home", isDirectory: true)
-		let bundle = home.appendingPathComponent("Ergoptia.app", isDirectory: true)
+		let bundle = home.appendingPathComponent(Identifiers.App.bundle, isDirectory: true)
 		try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o755])
 		try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: home.path)
 		try chmod(["+a", entry], home)
@@ -84,9 +84,9 @@ final class OwnedRuntimeLauncherIdentityRefusalTests: XCTestCase {
 	}
 
 	func testATranslocatedCopyIsRecognized() {
-		XCTAssertTrue(OwnedRuntimePublisherIdentity.isTranslocated("/private/var/folders/x/y/T/AppTranslocation/ABC/d/Ergoptia.app"))
-		XCTAssertFalse(OwnedRuntimePublisherIdentity.isTranslocated("/Users/employee/Applications/Ergoptia.app"))
-		XCTAssertFalse(OwnedRuntimePublisherIdentity.isTranslocated("/Applications/Ergoptia.app"))
+		XCTAssertTrue(OwnedRuntimePublisherIdentity.isTranslocated("/private/var/folders/x/y/T/AppTranslocation/ABC/d/\(Identifiers.App.bundle)"))
+		XCTAssertFalse(OwnedRuntimePublisherIdentity.isTranslocated("/Users/employee/Applications/\(Identifiers.App.bundle)"))
+		XCTAssertFalse(OwnedRuntimePublisherIdentity.isTranslocated("/Applications/\(Identifiers.App.bundle)"))
 	}
 
 	/// Every refusal is one closed token of `[A-Za-z0-9_-]` starting with `launcher_`: the Lua install port reads
