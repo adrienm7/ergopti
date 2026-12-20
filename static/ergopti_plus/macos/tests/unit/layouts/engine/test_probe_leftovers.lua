@@ -38,8 +38,15 @@ local MARKER = named("/home/u/{CACHE}/tis-probe/keep.plist")
 --- @return table Leftovers, table state
 local function load(paths)
 	package.loaded["layouts.engine.probe_leftovers"] = nil
+	local state = { paths = paths, removed = {}, edits = {}, logs = {} }
+	local logger = helpers.make_logger_stub()
+	for _, level in ipairs({ "info", "start", "success", "error" }) do
+		logger[level] = function(_, message, ...)
+			state.logs[#state.logs + 1] = level .. ": " .. string.format(message, ...)
+		end
+	end
+	package.loaded["core.logger.engine.logger"] = logger
 	local Leftovers = helpers.load_with_stubs("layouts.engine.probe_leftovers")
-	local state = { paths = paths, removed = {}, edits = {} }
 	Leftovers.init({
 		layouts_dir = DIR,
 		marker_path = MARKER,
@@ -55,6 +62,7 @@ local function load(paths)
 		end,
 		kind = function(path) return state.paths[path] end,
 		remove = function(path)
+			if state.remove_fails == path then return false, "Operation not permitted" end
 			for other in pairs(state.paths) do
 				if other:sub(1, #path + 1) == path .. "/" then return false, "directory not empty" end
 			end
@@ -108,6 +116,40 @@ helpers.describe("probe leftovers cleanup", function()
 		helpers.assert_eq(#state.removed, 0)
 	end)
 
+	-- Field report 2026-12-20: the leftovers were still there and the log could
+	-- not tell whether the cleanup had run or which folder it had read.
+	helpers.it("names the folder it read and what it found on a run that removes nothing", function()
+		local Leftovers, state = load({ [DIR] = "directory", [DIR .. "/Ergopti_v2_2_2.bundle"] = "directory" })
+		Leftovers.run(function() end)
+		helpers.assert_eq(table.concat(state.logs, "\n"),
+			"info: No input-source probe leftover in '" .. DIR .. "' (1 entries listed).")
+	end)
+
+	helpers.it("names the missing folder", function()
+		local Leftovers, state = load({})
+		Leftovers.run(function() end)
+		helpers.assert_eq(table.concat(state.logs, "\n"),
+			"info: No input-source probe leftover: there is no keyboard layouts folder at '" .. DIR .. "'.")
+	end)
+
+	helpers.it("announces each leftover before removing it and logs a failed removal as an error", function()
+		local Leftovers, state = load({
+			[DIR] = "directory",
+			[DIR .. "/EPProbe50466b.bundle"] = "directory",
+			[DIR .. "/EPProbe50466e.bundle"] = "directory",
+		})
+		state.remove_fails = DIR .. "/EPProbe50466b.bundle"
+		local result
+		Leftovers.run(function(ok, removed, err) result = { ok = ok, removed = removed, err = err } end)
+		helpers.assert_eq(result.ok, false)
+		helpers.assert_eq(result.err, "Operation not permitted")
+		helpers.assert_eq(#state.edits, 0)
+		helpers.assert_eq(state.logs[1], "start: Removing the input-source probe leftovers from '" .. DIR
+			.. "': EPProbe50466b.bundle, EPProbe50466e.bundle.")
+		helpers.assert_eq(state.logs[2],
+			"error: The probe layout 'EPProbe50466b.bundle' could not be removed: Operation not permitted.")
+	end)
+
 	helpers.it("treats a missing layouts folder as nothing to remove", function()
 		local Leftovers, state = load({})
 		local result
@@ -156,6 +198,12 @@ local function run_enabled_list_script(mode, target, names)
 		file:write(text)
 		file:close()
 	end
+	-- The script names defaults by its absolute path, so the fake is swapped in
+	-- by that path: a PATH entry must not reach it (field report 2026-12-20).
+	local production = 'DEFAULTS      = "/usr/bin/defaults"'
+	assert(script:find(production, 1, true), "the editor names /usr/bin/defaults")
+	local start = script:find(production, 1, true)
+	script = script:sub(1, start - 1) .. 'DEFAULTS      = "' .. root .. '/bin/defaults"' .. script:sub(start + #production)
 	write(root .. "/edit.py", script)
 	write(root .. "/bin/defaults", "#!/bin/sh\nif [ \"$1\" = export ]; then cat '" .. root
 		.. "/store.plist'; else cp \"$3\" '" .. root .. "/store.plist'; fi\n")
@@ -166,7 +214,7 @@ local function run_enabled_list_script(mode, target, names)
 	local quoted = {}
 	for _, name in ipairs(names) do quoted[#quoted + 1] = "'" .. name .. "'" end
 	assert(os.execute("python3 '" .. root .. "/seed.py' '" .. root .. "/store.plist' " .. table.concat(quoted, " ")))
-	local handle = assert(io.popen("PATH='" .. root .. "/bin':\"$PATH\" python3 '" .. root .. "/edit.py' '"
+	local handle = assert(io.popen("python3 '" .. root .. "/edit.py' '"
 		.. mode .. "' '" .. target .. "' 10"))
 	local output = handle:read("a"):gsub("%s+$", "")
 	handle:close()
@@ -188,6 +236,16 @@ helpers.describe("enabled-list prefix removal", function()
 			{ "French", "EPProbeKeep6125", "Ergopti_v2_2_2", "EPProbe50466a" })
 		helpers.assert_eq(output, "OK")
 		helpers.assert_eq(table.concat(after, ","), "French,Ergopti_v2_2_2")
+	end)
+
+	-- The maintainer's PATH can hold a replacement named defaults; the editor
+	-- must still run /usr/bin/defaults and never the PATH entry.
+	helpers.it("runs defaults by its absolute path, never through PATH", function()
+		local source = assert(helpers.read_driver_source("local ENABLED_LIST_SCRIPT = [["), "input sources owner not found")
+		local script = assert(source:match("local ENABLED_LIST_SCRIPT = %[%[\n(.-)\n%]%]"), "script not found")
+		helpers.assert_true(script:find('DEFAULTS      = "/usr/bin/defaults"', 1, true) ~= nil, "defaults is absolute")
+		helpers.assert_eq(script:find('["defaults"', 1, true), nil, "no argv names defaults bare")
+		helpers.assert_eq(select(2, script:gsub("run_child%(%[DEFAULTS,", "")), 2, "export and import use the constant")
 	end)
 
 	helpers.it("answers ABSENT and keeps the list when none matches", function()
