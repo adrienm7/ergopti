@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "비전 제공자",
 	"dialog.action_picker.language_label": "번역할 언어",
 	"dialog.action_picker.menu_section": "막대 메뉴",
-	"dialog.action_picker.workflows_section": "워크플로",
+	"dialog.action_picker.workflows_section": "사용자 워크플로",
 	"dialog.action_picker.new_workflow": "새 워크플로…",
 	"dialog.agent.command_title": "AI 에이전트",
 	"dialog.agent.command_prompt": "무엇을 할까요? 예: “내일 9시 제품팀과 회의”",

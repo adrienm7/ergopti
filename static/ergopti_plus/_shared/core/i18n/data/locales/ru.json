@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Поставщик зрения",
 	"dialog.action_picker.language_label": "Перевести на",
 	"dialog.action_picker.menu_section": "Меню в панели",
-	"dialog.action_picker.workflows_section": "Сценарии",
+	"dialog.action_picker.workflows_section": "Свои сценарии",
 	"dialog.action_picker.new_workflow": "Новый сценарий…",
 	"dialog.agent.command_title": "ИИ-агент",
 	"dialog.agent.command_prompt": "Что вы хотите сделать? Например: «встреча завтра в 9 с командой продукта»",

@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "विज़न प्रदाता",
 	"dialog.action_picker.language_label": "इसमें अनुवाद करें",
 	"dialog.action_picker.menu_section": "बार का मेनू",
-	"dialog.action_picker.workflows_section": "वर्कफ़्लो",
+	"dialog.action_picker.workflows_section": "कस्टम वर्कफ़्लो",
 	"dialog.action_picker.new_workflow": "नया वर्कफ़्लो…",
 	"dialog.agent.command_title": "AI एजेंट",
 	"dialog.agent.command_prompt": "आप क्या करना चाहते हैं? जैसे: “कल सुबह 9 बजे प्रोडक्ट टीम के साथ मीटिंग”",

@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Fornecedor de visão",
 	"dialog.action_picker.language_label": "Traduzir para",
 	"dialog.action_picker.menu_section": "Menu da barra",
-	"dialog.action_picker.workflows_section": "Fluxos de trabalho",
+	"dialog.action_picker.workflows_section": "Fluxos de trabalho personalizados",
 	"dialog.action_picker.new_workflow": "Novo fluxo de trabalho…",
 	"dialog.agent.command_title": "Agente de IA",
 	"dialog.agent.command_prompt": "O que quer fazer? Por exemplo: «reunião amanhã às 9h com a equipa de produto»",

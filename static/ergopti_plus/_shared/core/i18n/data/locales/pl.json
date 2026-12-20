@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Dostawca wizji",
 	"dialog.action_picker.language_label": "Przetłumacz na",
 	"dialog.action_picker.menu_section": "Menu na pasku",
-	"dialog.action_picker.workflows_section": "Przepływy pracy",
+	"dialog.action_picker.workflows_section": "Własne przepływy pracy",
 	"dialog.action_picker.new_workflow": "Nowy przepływ pracy…",
 	"dialog.agent.command_title": "Agent AI",
 	"dialog.agent.command_prompt": "Co chcesz zrobić? Na przykład: „spotkanie jutro o 9 z zespołem produktu”",

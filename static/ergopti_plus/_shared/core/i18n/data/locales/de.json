@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Bildanbieter",
 	"dialog.action_picker.language_label": "Übersetzen in",
 	"dialog.action_picker.menu_section": "Menü der Leiste",
-	"dialog.action_picker.workflows_section": "Workflows",
+	"dialog.action_picker.workflows_section": "Eigene Workflows",
 	"dialog.action_picker.new_workflow": "Neuer Workflow…",
 	"dialog.agent.command_title": "KI-Agent",
 	"dialog.agent.command_prompt": "Was möchten Sie tun? Zum Beispiel: „Meeting morgen um 9 mit dem Produktteam“",

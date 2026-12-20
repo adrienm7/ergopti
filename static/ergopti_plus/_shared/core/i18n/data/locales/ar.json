@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "مزوّد الرؤية",
 	"dialog.action_picker.language_label": "الترجمة إلى",
 	"dialog.action_picker.menu_section": "قائمة الشريط",
-	"dialog.action_picker.workflows_section": "مسارات العمل",
+	"dialog.action_picker.workflows_section": "سير العمل المخصصة",
 	"dialog.action_picker.new_workflow": "مسار عمل جديد…",
 	"dialog.agent.command_title": "وكيل الذكاء الاصطناعي",
 	"dialog.agent.command_prompt": "ماذا تريد أن تفعل؟ مثلًا: «اجتماع غدًا الساعة 9 مع فريق المنتج»",

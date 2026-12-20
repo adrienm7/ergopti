@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Görüntü sağlayıcısı",
 	"dialog.action_picker.language_label": "Çevrilecek dil",
 	"dialog.action_picker.menu_section": "Çubuk menüsü",
-	"dialog.action_picker.workflows_section": "İş akışları",
+	"dialog.action_picker.workflows_section": "Özel iş akışları",
 	"dialog.action_picker.new_workflow": "Yeni iş akışı…",
 	"dialog.agent.command_title": "Yapay zekâ ajanı",
 	"dialog.agent.command_prompt": "Ne yapmak istiyorsunuz? Örneğin: “yarın saat 9’da ürün ekibiyle toplantı”",

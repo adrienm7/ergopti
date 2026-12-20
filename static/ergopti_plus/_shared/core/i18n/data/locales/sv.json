@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Bildleverantör",
 	"dialog.action_picker.language_label": "Översätt till",
 	"dialog.action_picker.menu_section": "Menyn i fältet",
-	"dialog.action_picker.workflows_section": "Arbetsflöden",
+	"dialog.action_picker.workflows_section": "Egna arbetsflöden",
 	"dialog.action_picker.new_workflow": "Nytt arbetsflöde…",
 	"dialog.agent.command_title": "AI-agent",
 	"dialog.agent.command_prompt": "Vad vill du göra? Till exempel: ”möte i morgon kl. 9 med produktteamet”",

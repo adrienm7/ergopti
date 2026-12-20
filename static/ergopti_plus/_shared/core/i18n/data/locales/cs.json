@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Poskytovatel vidění",
 	"dialog.action_picker.language_label": "Přeložit do",
 	"dialog.action_picker.menu_section": "Nabídka na liště",
-	"dialog.action_picker.workflows_section": "Pracovní postupy",
+	"dialog.action_picker.workflows_section": "Vlastní pracovní postupy",
 	"dialog.action_picker.new_workflow": "Nový pracovní postup…",
 	"dialog.agent.command_title": "Agent AI",
 	"dialog.agent.command_prompt": "Co chcete udělat? Například: „schůzka zítra v 9 s produktovým týmem“",

@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Постачальник зору",
 	"dialog.action_picker.language_label": "Перекласти на",
 	"dialog.action_picker.menu_section": "Меню на панелі",
-	"dialog.action_picker.workflows_section": "Сценарії",
+	"dialog.action_picker.workflows_section": "Власні сценарії",
 	"dialog.action_picker.new_workflow": "Новий сценарій…",
 	"dialog.agent.command_title": "ШІ-агент",
 	"dialog.agent.command_prompt": "Що ви хочете зробити? Наприклад: «зустріч завтра о 9 з командою продукту»",

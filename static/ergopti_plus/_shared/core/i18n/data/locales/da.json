@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Visionsudbyder",
 	"dialog.action_picker.language_label": "Oversæt til",
 	"dialog.action_picker.menu_section": "Menu i bjælken",
-	"dialog.action_picker.workflows_section": "Workflows",
+	"dialog.action_picker.workflows_section": "Brugerdefinerede workflows",
 	"dialog.action_picker.new_workflow": "Nyt workflow…",
 	"dialog.agent.command_title": "AI-agent",
 	"dialog.agent.command_prompt": "Hvad vil du gøre? For eksempel: “møde i morgen kl. 9 med produktteamet”",

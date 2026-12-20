@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "画像認識の提供元",
 	"dialog.action_picker.language_label": "翻訳先",
 	"dialog.action_picker.menu_section": "バーのメニュー",
-	"dialog.action_picker.workflows_section": "ワークフロー",
+	"dialog.action_picker.workflows_section": "カスタムワークフロー",
 	"dialog.action_picker.new_workflow": "新しいワークフロー…",
 	"dialog.agent.command_title": "AI エージェント",
 	"dialog.agent.command_prompt": "何をしますか？ 例：「明日9時に製品チームと会議」",

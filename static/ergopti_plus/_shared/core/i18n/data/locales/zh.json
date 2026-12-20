@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "视觉提供方",
 	"dialog.action_picker.language_label": "翻译为",
 	"dialog.action_picker.menu_section": "托盘菜单",
-	"dialog.action_picker.workflows_section": "工作流",
+	"dialog.action_picker.workflows_section": "自定义工作流",
 	"dialog.action_picker.new_workflow": "新建工作流…",
 	"dialog.agent.command_title": "AI 智能体",
 	"dialog.agent.command_prompt": "您想做什么？例如：“明天 9 点和产品团队开会”",

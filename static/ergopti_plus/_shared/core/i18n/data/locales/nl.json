@@ -1593,7 +1593,7 @@
 	"dialog.action_picker.vision_provider_label": "Beeldaanbieder",
 	"dialog.action_picker.language_label": "Vertalen naar",
 	"dialog.action_picker.menu_section": "Menu in de balk",
-	"dialog.action_picker.workflows_section": "Workflows",
+	"dialog.action_picker.workflows_section": "Eigen workflows",
 	"dialog.action_picker.new_workflow": "Nieuwe workflow…",
 	"dialog.agent.command_title": "AI-agent",
 	"dialog.agent.command_prompt": "Wat wilt u doen? Bijvoorbeeld: “vergadering morgen om 9 uur met het productteam”",
