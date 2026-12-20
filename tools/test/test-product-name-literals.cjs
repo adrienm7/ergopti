@@ -18,11 +18,14 @@
  * manifest's history globs, lockfiles and the Claude skill mirror, and the
  * literal holders of manifest/products.json: the files that must spell the
  * names (Markdown read by users, shipped helpers), which
- * tools/maintainer/rename-product.cjs rewrites, and the history it keeps.
+ * the rename tool rewrites, and the history it keeps.
  * Not a spelling: a path id of manifest/paths.json, written as a template
  * (`{ergoptia.shared}`) or quoted (`'ergoptia.windows'`), the form the
  * repository-path ratchet asks for: it names a folder through the manifest,
- * so a rename never touches it.
+ * so a rename never touches it. Nor a module import (Swift's
+ * `@testable import <Module>`) or a first-line header naming the file's own
+ * path: both follow the module or folder they name, which a rename moves
+ * with its manual actions, and every new file would otherwise add them.
  *
  * USAGE: node tools/test/test-product-name-literals.cjs [--shrink|--report|--self-test]
  * ==============================================================================
@@ -96,7 +99,15 @@ const countSpellings = makeCounter(products.spellings());
  * @returns {Record<string, number>} Hits per product family.
  */
 function count(rel, text) {
-	return countSpellings(rel, text.replace(PATH_ID_REFERENCES, ' '));
+	const lines = text.split('\n');
+	// A header naming the file's own path (`// Sources/X/y.swift`) follows the file.
+	const header = /^\uFEFF?\s*(?:\/\/|#|;|--+|<!--)\s*([^\s]+?)(?:\s*-->)?\s*$/.exec(lines[0] || '');
+	if (header && header[1].includes('/') && rel.endsWith(header[1])) lines[0] = '';
+	const body = lines
+		.join('\n')
+		.replace(/^\s*(?:@testable\s+)?import\s+[A-Za-z_]\w*\s*$/gm, '')
+		.replace(PATH_ID_REFERENCES, ' ');
+	return countSpellings(rel, body);
 }
 
 function selfTest() {
@@ -126,6 +137,13 @@ function selfTest() {
 	assert.deepEqual(count('x.cjs', `rel('${shared}', 'x'); "{${shared}}/y"; {${root}}`), {});
 	assert.equal(count('x.cjs', `'${repoPaths.rel(shared)}/x'`).app, 1);
 	assert.equal(count('x.cjs', `'${root}'`).app, 1);
+	// A module import and the file's own header follow what they name; a
+	// string naming the app still counts.
+	const stem = app.file_stem;
+	const swift = `// Tests/${stem}Tests/x.swift\n@testable import ${stem}\nlet a = "${stem}"\n`;
+	assert.deepEqual(count(`launcher/Tests/${stem}Tests/x.swift`, swift), { app: 1 });
+	// Elsewhere the header names another file: it counts, the import still not.
+	assert.equal(count('other/x.swift', swift).app, 2);
 }
 
 if (require.main === module)

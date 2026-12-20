@@ -113,6 +113,8 @@
 			"tools/control/request_driver_reload.sh",
 			"tools/diagnostics/macos_tis_register_probe.swift",
 			"tools/test/fixtures/windows_launch_child.cs",
+			".github/actions/build-macos/action.yml",
+			".github/actions/build-managed-ollama/action.yml",
 			".github/actions/publish-release/action.yml",
 			".github/workflows/ci-windows.yml",
 			"tools/build/*.hpp",
