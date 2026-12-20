@@ -547,6 +547,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-shared-purity.cjs"],
 			"repro": "npm run test:metrics-shared-purity"
+		},
+		{
+			"id": "js-0566",
+			"ordinal": 821,
+			"name": "a private-root WPM child stages and loads the canon it reads",
+			"cmd": "node",
+			"args": ["tools/test/test-wpm-child-fixture-canon.cjs"],
+			"repro": "npm run test:wpm-child-fixture-canon"
 		}
 	]
 }
