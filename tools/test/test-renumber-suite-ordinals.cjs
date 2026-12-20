@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Suite Ordinal Renumbering Gate
  * DESCRIPTION:
- * tools/dev/coordinator/renumber-suite-ordinals.cjs closes the ordinal gaps an
+ * The suite renumbering tool (renumber-suite-ordinals.cjs) closes the gaps an
  * integration leaves. It used to find a check's ordinal only right after its
  * id, so a check with a field between them ("always") stopped the run halfway,
  * after it had already rewritten some suites. This gate runs it on scratch
@@ -22,7 +22,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const TOOL = repoPaths.abs('tools', 'dev/coordinator/renumber-suite-ordinals.cjs');
+const TOOL = repoPaths.abs('tools', 'dev', 'coordinator', 'renumber-suite-ordinals.cjs');
 
 /**
  * Writes one suite.json the way the repository formats them.
