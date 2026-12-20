@@ -37,7 +37,7 @@ local Keystats, Sqlite = require("metrics.engine.keystats"), require("metrics.en
 require("tests.support.metrics.preferences_fixture").with(function()
 	Keystats.init({ log_dir = logs, sqlite_path = folder .. "/metrics.sqlite" })
 	assert(Sqlite.is_available() == false and Sqlite.get_db_path() == nil, "the actual SQLite store must be unavailable")
-	assert(Keystats.set_enabled(true)); Keystats.reset_session()
+	assert(Keystats.set_enabled(true))
 	local app = "fixture.json.fallback"
 	Keystats.on_app_focus(app, 1000); Keystats.on_keydown("a", 1100, app)
 	local range = assert(Keystats.get_range_payload(nil, nil, nil))

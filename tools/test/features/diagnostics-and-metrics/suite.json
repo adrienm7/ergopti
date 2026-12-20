@@ -382,7 +382,7 @@
 		{
 			"id": "metrics-collection-controls",
 			"ordinal": 442,
-			"name": "metrics pause and session reset: one declaration, one meaning and one set of sequences on all three drivers",
+			"name": "metrics menu carries no collection pause or session reset on any driver, command id or locale",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-collection-controls.cjs"],
 			"repro": "npm run test:metrics-collection-controls"

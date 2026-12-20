@@ -90,8 +90,8 @@ local ok, failure = xpcall(function()
 				assert(System.sample())
 				local function set_forbidden(value)
 					if case.policy == "pause" then
-						if value then k.suspend_collection() else k.resume_collection() end
-						assert(k.get_privacy_state().suspended == value)
+						-- The driver's own pause, the only pause the collector has.
+						k.set_script_paused(value)
 					elseif case.policy == "private" then
 						k.set_private_window(value)
 						assert(k.get_privacy_state().private_window == value)

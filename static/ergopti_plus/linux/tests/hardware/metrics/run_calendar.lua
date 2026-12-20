@@ -137,7 +137,6 @@ scenario({ month = 10, day = 25 }, function(k, _, advance, rows)
 	equal(range.historical.c.b, nil)
 	equal(next(range.today), nil)
 	Fixture.flush(k)
-	Fixture.reset(k)
 	equal(rows("SELECT date,text FROM events_typing ORDER BY date;"), { "2026-10-25|a", "2026-10-26|b" })
 	equal(rows("SELECT date,chars,app_time_ms FROM agg_app_day WHERE app='calendar-app' ORDER BY date;"),
 		{ "2026-10-25|1|1000", "2026-10-26|1|1000" })

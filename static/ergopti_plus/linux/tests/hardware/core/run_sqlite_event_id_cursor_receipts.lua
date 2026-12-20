@@ -32,31 +32,27 @@ local function check(name, test)
 		io.stderr:write("FAIL " .. name .. ": " .. tostring(err) .. "\n")
 	end
 end
---- Resets the typing session and waits for its native SQLite COMMIT.
---- @param purpose string What the acknowledged reset must precede.
-local function await_session_reset(purpose)
-	local deadline, reset = uv.hrtime() + 10 * 1e9, Keystats.reset_session()
-	while not reset and uv.hrtime() < deadline do
+--- Flushes pending rows and waits until no native SQLite work remains owned.
+--- @param purpose string What the settled writer must precede.
+local function await_flush_settled(purpose)
+	local deadline = uv.hrtime() + 10 * 1e9
+	Keystats.flush()
+	while (Keystats.has_flush_debt() or Keystats.is_flush_pending()) and uv.hrtime() < deadline do
 		uv.run("nowait")
 		Keystats.pump_flush()
-		reset = Keystats.reset_session()
-		if not reset then uv.sleep(1) end
+		uv.sleep(1)
 	end
-	assert(reset, "the session reset must be acknowledged before " .. purpose)
+	assert(not Keystats.has_flush_debt(), "the flush must settle before " .. purpose)
 end
 local function fresh(cursor)
-	-- The previous case's typing session is still open: close it into its own
-	-- database. Left open, the next reset wrote its session_end into the new
-	-- database before the cursor existed, and the case saw a foreign low ID.
-	if serial > 0 then await_session_reset("the database changes") end
+	-- The previous case's rows belong to its own database: drain them there
+	-- before the writer moves, so none lands in the new database before the
+	-- cursor exists and the case sees a foreign low ID.
+	if serial > 0 then await_flush_settled("the database changes") end
 	Writer.close_db()
 	serial = serial + 1
 	Keystats.init({ sqlite_path = root .. "/metrics-" .. serial .. ".sqlite", log_dir = root .. "/logs" })
 	assert(Keystats.is_enabled())
-	-- A session reset is acknowledged only after its native SQLite COMMIT; the
-	-- cursor must not be written while that asynchronous reset still owns the
-	-- writer (a slower runner reached set_meta first and it was refused).
-	await_session_reset("the cursor is set")
 	assert(Writer.set_meta("linux_next_event_id", cursor))
 end
 local function number(sql)

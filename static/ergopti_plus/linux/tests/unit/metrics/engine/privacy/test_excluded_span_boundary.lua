@@ -16,7 +16,6 @@ local PreferencesFixture = require("tests.support.metrics.preferences_fixture")
 local Monotonic = require("core.logger.engine.monotonic")
 
 local ENTER = {
-	pause = function(k) k.suspend_collection() end,
 	-- The driver's own pause (EDD-1, paused-records-no-keys).
 	driver_pause = function(k) k.set_script_paused(true) end,
 	private = function(k) k.set_private_window(true) end,
@@ -25,7 +24,6 @@ local ENTER = {
 	disabled = function(k) helpers.assert_true(k.set_enabled(false)) end,
 }
 local LEAVE = {
-	pause = function(k) k.resume_collection() end,
 	driver_pause = function(k) k.set_script_paused(false) end,
 	private = function(k) k.set_private_window(false) end,
 	secure = function(k) k.set_secure_field(false) end,
@@ -47,7 +45,7 @@ end
 
 helpers.describe("Linux metrics excluded span boundary", function()
 	for _, mode in ipairs({ "same_snapshot", "across_commit" }) do
-		for _, boundary in ipairs({ "pause", "driver_pause", "private", "secure", "suppressed", "disabled" }) do
+		for _, boundary in ipairs({ "driver_pause", "private", "secure", "suppressed", "disabled" }) do
 			helpers.it("(lm-001) " .. boundary .. " " .. mode .. " is not bridged by sequences or timing", function()
 				local previous_now = Monotonic.now_ms
 				local previous_writer = package.loaded["metrics.engine.journal.sqlite_writer"]

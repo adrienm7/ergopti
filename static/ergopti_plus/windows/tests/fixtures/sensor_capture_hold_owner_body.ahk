@@ -1,7 +1,7 @@
-﻿; tests/fixtures/sensor_collection_pause_owner_body.ahk
+﻿; tests/fixtures/sensor_capture_hold_owner_body.ahk
 
 ; ==============================================================================
-; MODULE: Native Sensor Collection Pause Child
+; MODULE: Native Sensor Capture Hold Child
 ; DESCRIPTION:
 ; The genuine sampler, privacy filter and publication queue run unchanged.
 ; Only the neutral focus snapshot and passive log boundary belong to the fixture.
@@ -35,7 +35,7 @@ _KCSP_Main() {
 	try {
 		_KCSP_Require(A_Args.Length == 2, "The private child arguments must be exact.")
 		Mode := A_Args[1]
-		_KCSP_Require(Mode == "collection" || Mode == "driver" || Mode == "power-unknown"
+		_KCSP_Require(Mode == "driver" || Mode == "power-unknown"
 			|| Mode == "power-ac" || Mode == "power-dc" || Mode == "power-battery-unknown", "The test mode must be declared.")
 		MetricsFocusCache.event_mode := false
 		MetricsFocusCache.state := {valid: true, hwnd: 0, process_name: "sensor-fixture.exe",
@@ -85,11 +85,8 @@ _KCSP_Main() {
 			&& First["ram_total_mb"] > 0, "The positive must contain the actual native RAM observation.")
 		Before := [KLSensors.prev_idle, KLSensors.prev_kernel, KLSensors.prev_user]
 		Keystats._pending_entries := []
-		if Mode == "collection"
-			_KCSP_Require(KL_SuspendCollection(() => true), "The real collection pause must be admitted.")
-		else
-			Suspend(true)
-		_KCSP_Require(KL_CaptureHeld(), "The intended public pause must hold capture.")
+		Suspend(true)
+		_KCSP_Require(KL_CaptureHeld(), "The driver pause must hold capture.")
 		KL_Sensors_Tick()
 		FileAppend("OBSERVED native-sensor mode=" . Mode . " queued=" . Keystats._pending_entries.Length
 			. " accepted=" . Keystats.health_events_session . "`n", "*", "UTF-8")
@@ -99,10 +96,7 @@ _KCSP_Main() {
 			"A held native tick must consume no accepted-event credit.")
 		_KCSP_Require(Before[1] == KLSensors.prev_idle && Before[2] == KLSensors.prev_kernel
 			&& Before[3] == KLSensors.prev_user, "A held sample must not advance its native counter baseline.")
-		if Mode == "collection"
-			_KCSP_Require(KL_ResumeCollection(), "The real collection resume must be admitted.")
-		else
-			Suspend(false)
+		Suspend(false)
 		KL_Sensors_Tick()
 		_KCSP_Require(Keystats._pending_entries.Length == 1
 			&& Keystats._pending_entries[1]["action"] == "system_load"

@@ -161,7 +161,6 @@ local function recorded(script)
 		keystats.init({ sqlite_path = "/tmp/ergopti_keystats_pointer_mock.sqlite" })
 		keystats.bind_pointer_position(read_cursor, tick)
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		script(setmetatable({ record_pointer = following(keystats.record_pointer) }, { __index = keystats }), fake_writer)
 		keystats.flush()
 		for _, entry in ipairs(fake_writer.typing) do rows[#rows + 1] = entry.row end

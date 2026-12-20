@@ -3755,13 +3755,13 @@ ledger's trailing open transaction or a NUL hole from an interrupted append.
 4. Windows: a ledger ending inside an open transaction or a NUL hole keeps the
    last-good projection and logs the error; the reader's image is private.
 
-**User actions.** Reset (end the typing session, nothing stored is deleted: the
-existing `metrics_reset_session`), export (a copy of the stored data) and purge
-(delete the stored data) all go through the single owning writer, never through a
-second process opening the store, and each asks for confirmation naming what is
-deleted. Reset exists on all three drivers. Export and purge are decided but not
-built: they follow once the writer-side protocol (flush settled, then act, then
-receipt) is written for each driver (see TODO).
+**User actions.** Export (a copy of the stored data) and purge (delete the
+stored data) go through the single owning writer, never through a second process
+opening the store, and each asks for confirmation naming what is deleted. They
+are decided but not built: they follow once the writer-side protocol (flush
+settled, then act, then receipt) is written for each driver (see TODO). The
+session reset that stood beside them was removed on 2026-12-20 (« No collection
+pause or session reset in the Metrics menu »).
 
 Pinned by `test_keystats_sqlite_read_concurrency.lua` (Linux, real `sqlite3`: held
 lock, hot journal) and `test_sqlite_reader_busy_wait.lua` (macOS).
@@ -4493,3 +4493,14 @@ or `=<value>`) and one workflow step (`menu_command`, fields `item`, `switch`, `
 tray's own handler (the published row on macOS and Linux, the reload-replay identity on Windows), never a copy of its
 logic. Action: never add an action list to a binding; extend the workflow steps instead, and name a tray row by its
 manifest reference, never by its label or its position.
+
+## No collection pause or session reset in the Metrics menu (2026-12-20)
+
+The maintainer removed the « Collecte des données » section of the Metrics menu, its « Suspendre la collecte » row
+(`metrics_suspend`) and its « Réinitialiser la session » row (`metrics_reset_session`), on Windows, macOS and Linux,
+with the pause state, the session reset and their engine functions behind them. Pausing is the same as turning
+Métriques off; the private-browsing, secure-field and system-authentication filters already exclude sensitive input;
+and Ergotype covers fresh typing measurements. The driver pause (Suspend) still stops capture through
+`KL_CaptureHeld` on Windows, the script pause on macOS and `set_script_paused` on Linux. Pinned by
+`tools/test/test-metrics-collection-controls.cjs`. Action: do not re-add a user collection pause or a session reset;
+point a user who wants either to the Métriques switch or to Ergotype.

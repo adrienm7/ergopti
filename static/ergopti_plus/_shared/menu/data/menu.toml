@@ -2340,29 +2340,6 @@ type = "---"
 # widget toggle shows the live rate. They were removed rather than pointed at
 # those windows, which would have given this menu two rows opening one window.
 
-# The user's pause and session reset, on all three drivers since 2026-10-24 with
-# one meaning (docs/design/metrics-suspend-and-reset-session.md): the pause is a
-# state of its own, apart from the driver pause and the secure-field filter, and
-# the reset ends the typing session without deleting anything stored. Ticked from
-# the keystats's own pause state: it used to glue a " ✓" onto the label, which
-# puts one platform's convention inside a string twenty other languages also
-# read — and bypasses the tray's native check item.
-[[menu.metrics_menu]]
-type = "section_header"
-i18n = "menu.metrics.header_collection"
-
-[[menu.metrics_menu]]
-type = "check"
-id = "metrics_suspend"
-i18n = "menu.metrics.suspend_collection"
-checked_when = ["metrics_suspended"]
-
-[[menu.metrics_menu]]
-type = "command"
-id = "metrics_reset_session"
-i18n = "menu.metrics.reset_session"
-
-
 # The metrics this session cannot measure, each with its reason: Wayland gives a
 # client neither the cursor position (pointer distance in screen pixels) nor the
 # current desktop (desktop changes). Linux's alone: Windows and macOS measure

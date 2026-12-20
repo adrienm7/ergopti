@@ -133,9 +133,6 @@ local function _manifest_metrics_rows(ctx, k)
 		-- subject. Without this getter the resolver logs an error and falls back to
 		-- the safe answer, so the row would be permanently greyed — right by
 		-- accident, and wrong the moment the widget is shown.
-		metrics_suspended      = function()
-			return type(k.is_collection_suspended) == "function" and k.is_collection_suspended() or false
-		end,
 		wpm_widget_visible     = function()
 			local widget = wpm_widget()
 			return widget ~= nil and widget.is_running()
@@ -300,14 +297,6 @@ local function _manifest_metrics_rows(ctx, k)
 		-- other two open a metrics WINDOW for the same figures. Declared rows
 		-- since 2026-08-06, so the manifest can describe a driver-specific row
 		-- rather than the driver keeping it to itself.
-		[require("settings.engine.keys").COMMAND.METRICS_SUSPEND] = function()
-			if type(k.is_collection_suspended) ~= "function" then
-				Logger.error(LOG, "Keystats exposes no is_collection_suspended — the row cannot toggle anything.")
-				return
-			end
-			if k.is_collection_suspended() then k.resume_collection() else k.suspend_collection() end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-		end,
 		[require("settings.engine.keys").COMMAND.RESET_WPM_POSITION] = function()
 			local widget = wpm_widget()
 			if not widget then
@@ -342,26 +331,6 @@ local function _manifest_metrics_rows(ctx, k)
 			if not ok then return end
 			local changed = readout.set_use_source_colors(not readout.uses_source_colors())
 			if changed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-		end,
-		[require("settings.engine.keys").COMMAND.METRICS_RESET_SESSION] = function()
-			if type(k.request_session_reset) ~= "function" then
-				Logger.error(LOG, "Keystats exposes no request_session_reset — the row does nothing.")
-				return false
-			end
-			local completed = nil
-			local accepted = k.request_session_reset(function(success)
-				completed = success
-				if success == true then
-					Logger.info(LOG, "Metrics session reset.")
-				else
-					Logger.error(LOG, "Metrics session reset was refused; the session is unchanged.")
-				end
-			end)
-			if accepted ~= true then
-				Logger.error(LOG, "Metrics session reset was refused; the session is unchanged.")
-				return false
-			end
-			return completed ~= false
 		end,
 	}
 
