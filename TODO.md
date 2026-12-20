@@ -526,6 +526,16 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
+- [ ] **Menu commands and workflow steps: what is still unbound (follow-up of 2026-12-20).** The `menu_command`
+      action and workflow step name a tray row by its manifest reference (`<menu_key>/<row>`, decision in
+      docs/memory/maintainer-decisions.md « Several actions on one binding are a workflow »). Not bindable yet:
+      rows drawn by `list` providers (each hotstring feature check, the LLM model rows…), `letter_picker` and
+      `native_content` rows, and template rows drawn once per entry (one per file, profile, key or group: listed in
+      `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry »). Parameterised actions
+      with no workflow step (`run_action` takes parameterless ids only): `run_program`, `run_workflow`,
+      `run_apple_shortcut`, `search_web`, `wrap_selection`, `llm_prompt_prediction`, `llm_screen_region`,
+      `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
+      `llm_translate_selection`. Next: decide whether these become steps (a `run_action` parameter, or one step each).
 - **Provider flags inferred, not read.** Only provable with a live key: SambaNova's `enable_thinking: false` (off is
   its default, the docs show only `true`) and the Chutes Qwen `enable_thinking` field; a refusal is dropped and
   remembered either way.
