@@ -29,6 +29,7 @@ local function fake(answer, hold)
 		launcher = function() return LAUNCHER, nil, { ERGOPTI_LAUNCHER_EXECUTABLE = LAUNCHER } end,
 		exists = function() return true end,
 		fetch_driver = function() error("a repair never fetches the driver package") end,
+		diagnose_launcher = function() error("a repair never diagnoses the launcher") end,
 		exec = function(executable, args, timeout, callback)
 			world.commands[#world.commands + 1] = { executable = executable, args = args, timeout = timeout }
 			if hold then world.pending[#world.pending + 1] = callback; return end

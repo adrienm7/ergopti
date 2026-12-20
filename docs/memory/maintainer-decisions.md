@@ -1917,6 +1917,21 @@ Cancel button stops it, on the three OS:
 No compatibility path was kept (the maintainer asked for clean breaks, Linux
 has no users).
 
+## A row that names a release installs it with no second prompt (2026-12-20)
+
+Decided by the maintainer on 2026-12-20 (macOS field report, v1.2.1-dev.7):
+« Mettre à jour vers vX » (`menu.about.update_now`) and the update-check
+window's Update button are the decision. They start the install of that
+release; only its progress and a truly needed quit confirmation may follow.
+On macOS they send `ergoptiplus://updater/install/<channel>/<tag>`
+(`UpdateLauncher.request_install`); the launcher's user driver answers
+Sparkle's found update for exactly that version with Install
+(`UpdateInstallConsent.decide`) and offers any other version with the normal
+prompt, logging why. « Vérifier les mises à jour » and the new-release
+notification keep the prompt. Windows (`_Updater_ActivateCachedRelease`) and
+Linux (`update_check.download_offered`) already installed straight from the
+row. Do not route a consented row back through a plain check.
+
 ## The magic key is a configured character (2026-11-21)
 
 Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux

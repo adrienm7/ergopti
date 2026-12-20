@@ -71,7 +71,8 @@ class Identifiers {
 			"app_file", "Ergoptia",
 			"layout", "Ergopti",
 			"layout_plus", "Ergopti+",
-			"lab", "Ergopti Lab"
+			"lab", "Ergopti Lab",
+			"trainer", "Ergotype"
 		)
 	}
 }

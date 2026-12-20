@@ -32,6 +32,7 @@ IDS = {
     "github": ".github",
     "agents": ".agents",
     "lab": "apps/lab",
+    "ergotype": "apps/ergotype",
     "video": "apps/video",
     "ergoptia.shared": "static/ergopti_plus/_shared",
     "ergoptia.windows": "static/ergopti_plus/windows",
@@ -75,6 +76,7 @@ IDS = {
     "editor": "packages/layout/editor",
     "analyzer": "packages/analysis/analyzer",
     "metrics": "packages/services/metrics",
+    "ergotype.engine": "packages/features/ergotype-engine",
     "optimizer": "packages/analysis/optimizer",
     "ai.package": "packages/services/ai",
     "updater.package": "packages/services/updater",
@@ -106,6 +108,9 @@ PRODUCTS = {
     "lab.display": "Ergopti Lab",
     "lab.slug": "lab",
     "lab.route": "lab",
+    "trainer.display": "Ergotype",
+    "trainer.slug": "ergotype",
+    "trainer.route": "ergotype",
 }
 
 

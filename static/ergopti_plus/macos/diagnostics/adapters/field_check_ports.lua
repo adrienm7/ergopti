@@ -426,7 +426,8 @@ end
 --- whether the installed-source module can be reached (it is loaded, never
 --- acquired), and what a close of the official Karabiner would meet. Nothing is started, closed or changed.
 --- @param callback function fn({ unpinned = integer|nil, source = boolean, helper_present = boolean,
----   active = integer|nil, virtual_hid_version = string|nil }).
+---   active = integer|nil, virtual_hid_version = string|nil, launcher_identity = string,
+---   launcher_probe = string|nil }).
 local function owned_readiness(callback)
 	local source_available = require("layouts.adapters.installed_physical_source").new().available()
 	require("keyboard.adapters.karabiner.coexistence").new().describe(function(facts)
@@ -452,7 +453,13 @@ local function owned_readiness(callback)
 				tostring(output or "") .. "\n" .. tostring(errors or ""))
 			readiness.launcher_identity = (code == 0 or identity == "unsigned") and identity
 				or (code == nil and "timeout" or ("exit_" .. tostring(code)))
-			callback(readiness)
+			-- A signed launcher can still be refused by its location, its seal or a folder above it (field report
+			-- 2026-12-20): the report carries the facts the launcher's own proof reads, and the log their detail.
+			local Diagnostic = require("keyboard.adapters.runtime.launcher_identity_diagnostic")
+			Diagnostic.diagnose(exec, bundle, Diagnostic.account(), nil, function(result)
+				readiness.launcher_probe = Diagnostic.verdict(result)
+				callback(readiness)
+			end)
 		end)
 	end)
 end

@@ -14,7 +14,11 @@
 // quit » prompt (maintainer report 2026-12-18). There is no background
 // install to keep consistent with: Sparkle never checks or downloads on its own
 // (UpdateConsentPolicy), every session is the Lua driver's handoff of a release
-// the user chose to install. Each reply is answered once; dismissUpdateInstallation drops
+// the user chose to install. A check the menu sent for one release the user
+// already chose (« Mettre à jour vers vX », or the check window's Update)
+// installs exactly that version with no « Installer / Plus tard » prompt:
+// the click was the decision (field report 2026-12-20). Any other version
+// Sparkle finds is offered as usual, and the log says why. Each reply is answered once; dismissUpdateInstallation drops
 // the pending ones without answering, as Sparkle requires. Sparkle's installer
 // progress agent, shown after the launcher quits to install, is a separate
 // process no user driver reaches (project memory:
@@ -40,7 +44,35 @@ protocol UpdatePromptPresenting: AnyObject {
 	func closeAll()
 }
 
-final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
+/// What the driver does with a found update.
+enum UpdateFoundDecision: Equatable {
+	/// The user already chose this release: install it with no prompt.
+	case install
+	/// Offer it; reason says why a consent did not apply, nil when none was given.
+	case prompt(reason: String?)
+}
+
+/// Decides whether a found update was already chosen by the user.
+enum UpdateInstallConsent {
+	/// - Parameters:
+	///   - consentedVersion: Short version the menu's install command named,
+	///     nil for a plain check.
+	///   - offeredVersion: Short version of the appcast item Sparkle found.
+	///   - informationOnly: The item has nothing to install.
+	static func decide(consentedVersion: String?, offeredVersion: String,
+					   informationOnly: Bool) -> UpdateFoundDecision {
+		guard let consented = consentedVersion else { return .prompt(reason: nil) }
+		if informationOnly {
+			return .prompt(reason: "the found release \(offeredVersion) is information only")
+		}
+		if consented != offeredVersion {
+			return .prompt(reason: "Sparkle found \(offeredVersion), not the chosen \(consented)")
+		}
+		return .install
+	}
+}
+
+final class CatalogUpdateUserDriver: NSObject, SPUUserDriver, UpdateInstallConsenting {
 	private let textsProvider: () -> UpdatePromptTexts?
 	private let presenter: UpdatePromptPresenting
 	private let currentVersion: () -> String
@@ -52,6 +84,8 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 	private var receivedBytes: UInt64 = 0
 	/// The user closed the download window: the download goes on unseen.
 	private var downloadHidden = false
+	/// Release the user chose for the running check; consumed by its answer.
+	private var consentedVersion: String?
 
 	/// - Parameters:
 	///   - textsProvider: Resolves the catalog for each window, so a language
@@ -98,6 +132,13 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 		cancel?()
 	}
 
+	// MARK: - UpdateInstallConsenting
+
+	/// Set by the command router before each check it starts.
+	func consentToInstall(version: String?) {
+		consentedVersion = version
+	}
+
 	// MARK: - SPUUserDriver
 
 	func show(_ request: SPUUpdatePermissionRequest,
@@ -136,12 +177,24 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 		reply: @escaping (SPUUserUpdateChoice) -> Void
 	) {
 		cancellation = nil
+		// The consent belongs to this check alone: a later check asks again.
+		let consent = consentedVersion
+		consentedVersion = nil
 		// A staged update was already chosen: install and relaunch now, as
 		// showReady does, instead of asking again (maintainer report 2026-12-18)
 		if stage == .installing && !informationOnly {
 			log("update \(version) already staged: installing and relaunching as chosen")
 			reply(.install)
 			return
+		}
+		switch UpdateInstallConsent.decide(consentedVersion: consent, offeredVersion: version,
+										   informationOnly: informationOnly) {
+		case .install:
+			log("update \(version) installs as chosen in the menu, with no second prompt")
+			reply(.install)
+			return
+		case .prompt(let reason):
+			if let reason { log("update \(version) offered with a prompt: \(reason)") }
 		}
 		guard let texts = resolveTexts() else {
 			reply(.dismiss)
@@ -174,6 +227,7 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 	func showUpdateNotFoundWithError(_ error: any Error,
 									 acknowledgement: @escaping () -> Void) {
 		cancellation = nil
+		consentedVersion = nil
 		let nsError = error as NSError
 		let reason = (nsError.userInfo[SPUNoUpdateFoundReasonKey] as? NSNumber)?.intValue ?? -1
 		log("ERROR: update install refused: the feed holds no macOS archive of the offered release "
@@ -193,6 +247,7 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 	func showUpdaterError(_ error: any Error,
 						  acknowledgement: @escaping () -> Void) {
 		cancellation = nil
+		consentedVersion = nil
 		let nsError = error as NSError
 		log("ERROR: update failed: \(nsError.domain) \(nsError.code)")
 		guard let texts = resolveTexts() else {
@@ -285,6 +340,7 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver {
 	}
 
 	func dismissUpdateInstallation() {
+		consentedVersion = nil
 		pendingUpdateReply = nil
 		pendingAcknowledgement = nil
 		cancellation = nil

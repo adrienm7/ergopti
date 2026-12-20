@@ -31,7 +31,11 @@ local function load_host()
 	local ctx = { requests = {}, reports = {}, changelogs = {}, saved = {}, errors = {} }
 	for _, name in ipairs(STUBS) do ctx.saved[name] = package.loaded[name] end
 	package.loaded["updater.adapters.update_launcher"] = {
-		request_check = function(channel) ctx.requests[#ctx.requests + 1] = channel; return true end,
+		request_check = function(channel) ctx.requests[#ctx.requests + 1] = "check:" .. channel; return true end,
+		request_install = function(channel, tag)
+			ctx.requests[#ctx.requests + 1] = "install:" .. channel .. ":" .. tag
+			return true
+		end,
 	}
 	package.loaded["updater.ui.changelog"] = {
 		open = function(opts) ctx.changelogs[#ctx.changelogs + 1] = opts.channel end,
@@ -124,7 +128,9 @@ helpers.describe("update-check window (macOS host)", function()
 		end)
 	end)
 
-	helpers.it("hands the offered release's channel to Sparkle, then closes", function()
+	-- The Update button is the decision: Sparkle installs the named release
+	-- with no « Installer / Plus tard » prompt of its own (field report 2026-12-20).
+	helpers.it("hands the offered release to Sparkle's install, then closes", function()
 		scenario(function(ctx)
 			local owners = fake_owners(available)
 			local view = fake_view()
@@ -132,7 +138,8 @@ helpers.describe("update-check window (macOS host)", function()
 			ctx.Host._set_window(view, session)
 			session.start()
 			session.on_message({ action = "update" })
-			helpers.assert_eq(ctx.requests, { "dev" }, "Sparkle installs from the checked channel")
+			helpers.assert_eq(ctx.requests, { "install:dev:v0.0.0-dev.150" },
+				"Sparkle installs the offered release from the checked channel")
 			helpers.assert_true(view.deleted, "the window closes once Sparkle has the install")
 		end)
 	end)

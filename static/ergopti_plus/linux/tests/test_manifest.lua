@@ -405,6 +405,7 @@ return {
 	"tests.meta.corpus.test_corpus_keymap_layers",
 	"tests.meta.corpus.test_corpus_keystats_aggregation",
 	"tests.meta.corpus.test_corpus_keystats_token_encoding",
+	"tests.meta.corpus.test_corpus_keystats_wpm_canon",
 	"tests.meta.corpus.test_corpus_locale_resolution",
 	"tests.meta.corpus.test_corpus_logger_behaviour",
 	"tests.meta.corpus.test_corpus_logger_parity",

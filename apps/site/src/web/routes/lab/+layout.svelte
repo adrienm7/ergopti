@@ -26,6 +26,7 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 	import { asset, resolve } from '$app/paths';
 	import SubNav from '#lib/components/SubNav.svelte';
 	import { LAB_PAGES } from '#lib/js/siteNavigation.js';
+	import productsManifest from '#manifest/products.json';
 	import {
 		THEME_CHOICES,
 		THEME_STORAGE_KEY,
@@ -107,10 +108,17 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 		menuButton.focus();
 	}
 
+	/** A product's display name, for a tab that is a product of its own. */
+	function productName(id) {
+		const product = productsManifest.products[id];
+		if (!product) throw new Error(`Lab tab: no product ${id} in manifest/products.json`);
+		return product.current.display;
+	}
+
 	let items = $derived(
 		LAB_PAGES.map((entry) => ({
 			href: resolve(entry.route),
-			label: entry.label,
+			label: entry.label ?? productName(entry.product),
 			icon: entry.icon,
 			current: page.url.pathname.replace(/\/$/, '') === resolve(entry.route)
 		}))

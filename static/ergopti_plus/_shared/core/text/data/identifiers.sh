@@ -37,9 +37,10 @@ ERGOPTI_PRODUCT_NAME_APP_FILE="Ergoptia"
 ERGOPTI_PRODUCT_NAME_LAYOUT="Ergopti"
 ERGOPTI_PRODUCT_NAME_LAYOUT_PLUS="Ergopti+"
 ERGOPTI_PRODUCT_NAME_LAB="Ergopti Lab"
+ERGOPTI_PRODUCT_NAME_TRAINER="Ergotype"
 
 # Fills every {@name} product placeholder of the text read on stdin: a locale
 # value a script read without a JSON parser.
 ergopti_product_fill() {
-	sed -e 's/{@app}/Ergoptia/g' -e 's/{@app_file}/Ergoptia/g' -e 's/{@layout}/Ergopti/g' -e 's/{@layout_plus}/Ergopti+/g' -e 's/{@lab}/Ergopti Lab/g'
+	sed -e 's/{@app}/Ergoptia/g' -e 's/{@app_file}/Ergoptia/g' -e 's/{@layout}/Ergopti/g' -e 's/{@layout_plus}/Ergopti+/g' -e 's/{@lab}/Ergopti Lab/g' -e 's/{@trainer}/Ergotype/g'
 }

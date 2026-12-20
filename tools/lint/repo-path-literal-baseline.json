@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2308,
-		"total": 11067,
-		"slash": 9432,
+		"files": 2304,
+		"total": 11063,
+		"slash": 9428,
 		"hop": 997,
 		"piecewise": 599,
 		"backslash": 39
@@ -315,20 +315,8 @@
 		"packages/layout/layouts/catalog/common/bepo/sources/bepo_1_1rc2.toml": {
 			"slash": 4
 		},
-		"packages/layout/layouts/catalog/common/ergopti/meta.toml": {
-			"slash": 1
-		},
 		"packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml": {
 			"slash": 3
-		},
-		"packages/layout/layouts/catalog/common/ergopti_ansi/meta.toml": {
-			"slash": 1
-		},
-		"packages/layout/layouts/catalog/common/ergopti_plus/meta.toml": {
-			"slash": 1
-		},
-		"packages/layout/layouts/catalog/common/ergopti_plus_ansi/meta.toml": {
-			"slash": 1
 		},
 		"packages/layout/layouts/catalog/common/index.json": {
 			"slash": 1
