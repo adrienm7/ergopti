@@ -358,7 +358,7 @@ async function exerciseBoardMetrics(page) {
 		const cap = host.querySelector('[data-key-id="Backquote"] .keyviz-cap');
 		const svg = host.querySelector('svg.keyviz');
 		const scale = box(svg).width / svg.viewBox.baseVal.width;
-		const legend = host.querySelector('[data-key-id="Backquote"] .keyviz-slot-single');
+		const legend = host.querySelector('[data-key-id="KeyA"] .keyviz-slot-single');
 		const style = getComputedStyle(legend);
 		const bar = host.nextElementSibling;
 		return {
@@ -373,7 +373,18 @@ async function exerciseBoardMetrics(page) {
 			font: style.fontFamily,
 			weight: style.fontWeight,
 			size: parseFloat(style.fontSize) * scale,
-			barTop: bar?.matches('.keyboard-controls') ? box(bar).y : null
+			barTop: bar?.matches('.keyboard-controls') ? box(bar).y : null,
+			// The key typing « . » and, with Shift, « : »: stacked as the first site drew it.
+			stack: [...host.querySelectorAll('.keyviz-key')]
+				.map((element) => [...element.querySelectorAll('.keyviz-stacked')])
+				.filter((texts) => texts.map((text) => text.textContent).join('') === '.:')
+				.map(([bottom, top]) => ({
+					top: Number(top.getAttribute('y')) * scale,
+					bottom: Number(bottom.getAttribute('y')) * scale,
+					size: Number(top.getAttribute('font-size')) * scale,
+					weight: getComputedStyle(top).fontWeight
+				}))[0],
+			corners: host.querySelectorAll('.keyviz-corner').length
 		};
 	}, board);
 	// The first site's unit: 40vw + 25vh (vw counts the scroll bar, as innerWidth does).
@@ -394,6 +405,14 @@ async function exerciseBoardMetrics(page) {
 	near(m.legendCentre, 0.45 * key - 0.04 * 0.4 * key, 'Character centre under the key top', 0.3);
 	near(m.cap.x - m.frame.x, 1 + 0.32 * key + 0.05 * key, 'First key inside the frame');
 	near(m.frame.w, 14.75 * key + 2 * 0.32 * key + 2, 'Frame width', 1.5);
+	// A Shift output stacked over its base: 0.7 of a character, medium, its
+	// glyphs centred 0.329 and 0.639 down the key; no Shift corner anywhere.
+	assert.ok(m.stack, 'The « : » over « . » key is stacked');
+	near(m.stack.size, 0.7 * 0.4 * key, 'Stacked character size', 0.3);
+	assert.equal(m.stack.weight, '500', 'Medium stacked characters');
+	near(m.stack.top, 0.329 * 0.9 * key, 'Stacked Shift centre', 0.3);
+	near(m.stack.bottom, 0.639 * 0.9 * key, 'Stacked base centre', 0.3);
+	assert.equal(m.corners, 0, 'No Shift corner legend');
 	assert.ok(m.barTop !== null, 'The option bar follows the board');
 	// 5vh, or the line of disclosures under the frame when it is taller (a 44 px
 	// target and its 4 px margin, siteKeyboard.css).
