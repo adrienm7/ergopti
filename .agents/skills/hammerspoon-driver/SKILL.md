@@ -184,9 +184,14 @@ callback and both `os.exit` paths. Guards:
   `io.popen`, `os.execute` commands and in the `subprocess` argv of embedded
   Python; take Python from `ai/adapters/python_interpreter.lua`; run
   `/bin/sh -c`, never `-l`/`-i`. A test fake rewrites the absolute path in a
-  copy, never a folder prepended to PATH. Guard:
-  `tools/test/test-absolute-command-paths.cjs`; decision
+  copy, never a folder prepended to PATH. Guards:
+  `tools/test/test-absolute-command-paths.cjs` and the runners' poisoned
+  PATH (`_shared/tests/lua/core/runner_poisoned_path.lua`); decision
   `decision-absolute-command-paths` in `docs/memory/maintainer-decisions.md`.
+- **A discarded `hs.timer.doAfter` handle never fires.** Hammerspoon
+  collects it first, silently. Use `TimerScheduler.after` (in `init.lua`,
+  `schedule_boot_deferral`) or keep the handle in an owner. Guard:
+  `tests/meta/lua_safety/test_init_boot_deferrals_owned.lua`.
 - **`string.format("%q", path)` is not shell quoting.** `%q` escapes for a _Lua_
   literal and leaves `$`, backticks and `!` live for `/bin/sh`. Every driver path
   is user-configurable. Use `text_utils.shell_quote`. Guard:

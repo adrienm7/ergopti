@@ -29,8 +29,17 @@ load the user's aliases and PATH; user actions and workflow shell steps run
 paths. A Terminal window a user action opens is the user's own shell and
 stays so.
 
-`node tools/test/test-absolute-command-paths.cjs` (`npm run
-test:absolute-command-paths`, an always-run check) enforces it. Its
+Two guards enforce it. `node tools/test/test-absolute-command-paths.cjs`
+(`npm run test:absolute-command-paths`, an always-run check) reads the
+sources. The macOS and Linux Lua runners install
+`_shared/tests/lua/core/runner_poisoned_path.lua`, which runs every shell
+command a production source starts through `io.popen` or `os.execute` with
+poisoned fakes of `ls`, `rm`, `find`, `defaults`, `plutil`, `grep` and the
+other common programs first on PATH; a fake records its call and exits 97,
+and the run fails naming it. `tools/test/test-poisoned-path-runner.cjs`
+proves that mechanism. The AHK runner has no such poison yet: Windows
+programs resolve through `ShellRunner_SystemProgramCommand`, and the static
+gate covers its `Run` calls. Its
 `absolute-command-paths-allowlist.json` holds `entries` (only what truly
 cannot be absolute, each with its reason, such as Git for Windows in the
 source-run crash worker) and `pending`: files whose conversion is a later
