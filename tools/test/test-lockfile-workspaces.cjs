@@ -1,0 +1,121 @@
+// tools/test/test-lockfile-workspaces.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Lockfile Workspaces Gate
+ * DESCRIPTION:
+ * Every npm workspace the root package.json declares has its entry in
+ * package-lock.json, and the lock names no workspace that is gone. A Git merge
+ * resolves package-lock.json line by line, so two branches that each add a
+ * workspace can leave a lock `npm ci` refuses on every CI job; this gate fails
+ * on the push instead.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+/**
+ * Turns one workspaces glob into a regular expression over POSIX folder paths.
+ * @param {string} glob A workspaces pattern such as packages/** or apps/*.
+ * @returns {RegExp} The matcher.
+ */
+function globToRegExp(glob) {
+	const body = glob
+		.split('/')
+		.map((part) =>
+			part === '**' ? '.*' : part.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*')
+		)
+		.join('/');
+	return new RegExp(`^${body.replace(/\/\.\*$/, '(/.*)?')}$`);
+}
+
+/**
+ * Lists the workspace folders the patterns select among the given folders.
+ * @param {string[]} patterns The root package.json workspaces, negations included.
+ * @param {string[]} folders Folders that hold a package.json, as POSIX paths.
+ * @returns {string[]} The selected folders, sorted.
+ */
+function workspaceFolders(patterns, folders) {
+	const include = patterns.filter((p) => !p.startsWith('!')).map(globToRegExp);
+	const exclude = patterns.filter((p) => p.startsWith('!')).map((p) => globToRegExp(p.slice(1)));
+	return folders
+		.filter((dir) => include.some((re) => re.test(dir)) && !exclude.some((re) => re.test(dir)))
+		.sort();
+}
+
+/**
+ * Compares the declared workspaces with the lock's workspace entries.
+ * @param {string[]} declared The workspace folders package.json selects.
+ * @param {object} lock The parsed package-lock.json.
+ * @returns {string[]} One message per workspace missing from the lock or left in it.
+ */
+function lockProblems(declared, lock) {
+	const packages = lock.packages || {};
+	const locked = Object.entries(packages)
+		.filter(([key, entry]) => key.startsWith('node_modules/') && entry.link === true)
+		.map(([, entry]) => entry.resolved);
+	const problems = [];
+	for (const dir of declared) {
+		if (!packages[dir] || !locked.includes(dir))
+			problems.push(`${dir}: a declared workspace missing from package-lock.json`);
+	}
+	for (const dir of locked) {
+		if (!declared.includes(dir)) problems.push(`${dir}: a locked workspace no longer declared`);
+	}
+	return problems;
+}
+
+// Self-tests: the globs select what npm selects, a missing or stale entry is named.
+const PATTERNS = ['apps/*', '!apps/video', 'packages/**', '!packages/x/web', '!packages/x/web/**'];
+assert.deepEqual(
+	workspaceFolders(PATTERNS, [
+		'apps/site',
+		'apps/video',
+		'apps/site/inner',
+		'packages/x/catalog',
+		'packages/x/web',
+		'packages/x/web/sub',
+		'tools'
+	]),
+	['apps/site', 'packages/x/catalog']
+);
+const GOOD_LOCK = {
+	packages: {
+		'node_modules/@s/site': { resolved: 'apps/site', link: true },
+		'apps/site': { name: '@s/site' }
+	}
+};
+assert.deepEqual(lockProblems(['apps/site'], GOOD_LOCK), []);
+assert.deepEqual(lockProblems(['apps/site', 'packages/x/catalog'], GOOD_LOCK), [
+	'packages/x/catalog: a declared workspace missing from package-lock.json'
+]);
+assert.deepEqual(lockProblems([], GOOD_LOCK), ['apps/site: a locked workspace no longer declared']);
+
+// The real tree.
+const root = repoPaths.REPO_ROOT;
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+const folders = execFileSync('git', ['ls-files', '-z', '--', '*package.json'], {
+	cwd: root,
+	encoding: 'utf8'
+})
+	.split('\0')
+	.filter((file) => path.posix.basename(file) === 'package.json')
+	.map((file) => path.posix.dirname(file))
+	.filter((dir) => dir !== '.');
+const declared = workspaceFolders(manifest.workspaces || [], folders);
+assert.ok(declared.length > 0, 'package.json declares no workspace this gate can see');
+const problems = lockProblems(declared, lock);
+assert.deepEqual(
+	problems,
+	[],
+	`package-lock.json is out of step with the workspaces; run npm install --package-lock-only:\n${problems.join('\n')}`
+);
+
+console.log(`[OK] lockfile workspaces: ${declared.length} workspaces, each locked once.`);
