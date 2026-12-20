@@ -1,0 +1,108 @@
+# .github/workflows/publish-packages.yml
+#
+# Publishes the repository's packages to npm (scope @ergopti) and to PyPI
+# (restructure plan section 9.5). tools/ci/package-publication-plan.cjs reads
+# the module registry and names every package that is public and whose
+# version its registry does not hold yet; this workflow publishes exactly
+# that list. Bumping a package's version on main is the release request.
+#
+# Trusted publishing (OIDC) authenticates every upload: no token is stored.
+# Before a package's first release, the maintainer:
+#   - npm: creates the @ergopti organisation, then links the package to this
+#     repository and this workflow file (npmjs.com, package settings,
+#     « Trusted publisher »);
+#   - PyPI: adds a pending trusted publisher for the project, this repository,
+#     this workflow file and the « pypi » environment.
+# A package stays private (package.json "private": true, or the PyPI
+# classifier « Private :: Do Not Upload ») until then, and the plan skips it.
+
+name: Publish packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-packages
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: 'List the unpublished package versions'
+    runs-on: ubuntu-latest
+    outputs:
+      npm: ${{ steps.plan.outputs.npm }}
+      pypi: ${{ steps.plan.outputs.pypi }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Plan the publication
+        id: plan
+        run: node tools/ci/package-publication-plan.cjs --unpublished --github-output
+
+  npm:
+    name: 'npm: ${{ matrix.package.name }}@${{ matrix.package.version }}'
+    needs: plan
+    if: needs.plan.outputs.npm != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.npm) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 bundles npm 10.
+      - name: Install an npm that publishes through OIDC
+        run: npm install --global npm@^11.5.1
+
+      - name: Publish with provenance
+        env:
+          PACKAGE_DIR: ${{ matrix.package.dir }}
+        run: npm publish "./$PACKAGE_DIR" --provenance --access public
+
+  pypi:
+    name: 'PyPI: ${{ matrix.package.name }}==${{ matrix.package.version }}'
+    needs: plan
+    if: needs.plan.outputs.pypi != '[]'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.pypi) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the distribution
+        env:
+          PACKAGE_DIR: ${{ matrix.package.dir }}
+        run: |
+          python -m pip install --upgrade build
+          python -m build "$PACKAGE_DIR" --outdir dist
+
+      - name: Publish through trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
