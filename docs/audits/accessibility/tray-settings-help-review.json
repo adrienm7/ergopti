@@ -499,10 +499,6 @@
 			"verdict": "self_explained",
 			"why": "nested under the row it colours"
 		},
-		"metrics_menu.metrics_suspend": {
-			"verdict": "self_explained",
-			"why": "one verb, the collection"
-		},
 		"metrics_menu.metrics_toggle": {
 			"verdict": "self_explained",
 			"why": "the menu’s master switch"

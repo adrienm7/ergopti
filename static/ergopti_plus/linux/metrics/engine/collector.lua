@@ -234,19 +234,4 @@ function M.get_ngrams(n)
 	return result
 end
 
---- Clears all session data and resets the module to its post-init state.
---- Useful when starting a new typing session or after a long idle gap.
-function M.reset_session()
-	if not require_state("reset_session") then return end
-
-	_state.keystroke_count = 0
-	_state.session_start   = nil
-	_state.last_key_at     = nil
-	_state.wpm_ring        = {}
-	_state.char_window     = {}
-	_state.ngrams          = {}
-
-	Logger.info(LOG, "Session reset.")
-end
-
 return M

@@ -2578,23 +2578,6 @@
 			"type": "---"
 		},
 		{
-			"type": "section_header",
-			"i18n": "menu.metrics.header_collection"
-		},
-		{
-			"type": "check",
-			"id": "metrics_suspend",
-			"i18n": "menu.metrics.suspend_collection",
-			"checked_when": [
-				"metrics_suspended"
-			]
-		},
-		{
-			"type": "command",
-			"id": "metrics_reset_session",
-			"i18n": "menu.metrics.reset_session"
-		},
-		{
 			"type": "list",
 			"id": "metrics_availability",
 			"platforms": [

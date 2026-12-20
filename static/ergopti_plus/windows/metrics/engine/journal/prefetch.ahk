@@ -404,7 +404,7 @@ KLPF_CaptureForegroundProjection(MetricsDir) {
 		return 0
 	PreviousCritical := Critical("On")
 	try {
-		if A_IsSuspended || KL_CaptureHeld() || KLHook.capture_stopping
+		if KL_CaptureHeld() || KLHook.capture_stopping
 				|| IsObject(KLHook.context_transition) || IsObject(KLHook.context_stop)
 				|| KLHook.context_observation_head <= KLHook.context_observations.Length
 				|| KLHook.prev_app == "" || KLHook.app_entered_at == 0
@@ -447,7 +447,7 @@ KLPF_ForegroundProjectionCurrent(Receipt) {
 		return false
 	PreviousCritical := Critical("On")
 	try {
-		return Keystats.initialized && !A_IsSuspended && !KL_CaptureHeld()
+		return Keystats.initialized && !KL_CaptureHeld()
 			&& !KLHook.capture_stopping && KLHook.capture_generation == Receipt.Generation
 			&& !IsObject(KLHook.context_transition) && !IsObject(KLHook.context_stop)
 			&& KLHook.context_observation_head > KLHook.context_observations.Length

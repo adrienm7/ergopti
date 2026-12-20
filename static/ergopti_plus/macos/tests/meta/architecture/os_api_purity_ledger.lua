@@ -58,7 +58,7 @@ return {
 			["layouts/engine/registry/install.lua"] = 4,
 			["layouts/engine/registry/sources_cache.lua"] = 1,
 			["metrics/engine/aggregator/sql.lua"] = 2,
-			["metrics/engine/context_tracker.lua"] = 25,
+			["metrics/engine/context_tracker.lua"] = 23,
 			["metrics/engine/reader/export.lua"] = 4,
 			["metrics/engine/init.lua"] = 37,
 			["metrics/engine/journal/log_manager.lua"] = 12,

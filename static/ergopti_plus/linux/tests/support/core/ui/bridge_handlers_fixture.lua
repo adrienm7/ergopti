@@ -77,7 +77,6 @@ local function with_opening_file(callback)
 end
 
 local function build_mock_state()
-  local metrics_suspended = false
   return {
     engine    = { loaded = true },
     keystats = require("tests.fakes.metrics_keystats").synchronous({
@@ -108,10 +107,6 @@ local function build_mock_state()
       is_suppressed     = function() return false end,
       suppress          = function() end,
       unsuppress        = function() end,
-      suspend_collection = function() metrics_suspended = true end,
-      resume_collection = function() metrics_suspended = false end,
-      is_collection_suspended = function() return metrics_suspended end,
-      reset_session     = function() return true end,
       export_json       = function() return '{"keystrokes":42}' end,
     }),
     config = {
