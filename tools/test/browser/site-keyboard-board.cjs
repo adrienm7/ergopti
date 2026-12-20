@@ -11,7 +11,11 @@
  * with the keyboard alone. Hovering a key magnifies it with its characters'
  * code points and Unicode names, a legend explains the key and the colours,
  * the board downloads as SVG and PNG, and a drawing without the site's
- * controls offers its own layer and keyboard selectors.
+ * controls offers its own layer and keyboard selectors. The boards keep the
+ * look of Ergopti's first site (keyviz's classic look: finger hues, light
+ * white type, black function keys, Win and Option spelled out), with the
+ * download buttons in a bar above the frame unless a page turns them off;
+ * the accessibility menu's high contrast gives keyviz's contrast look.
  *
  * FEATURES & RATIONALE:
  * 1. Expected characters come from the same .keylayout read by the same
@@ -251,6 +255,94 @@ async function exerciseBoardSelectors(page, model) {
 	await page.locator(`${board} svg.keyviz-geometry-iso`).waitFor({ state: 'attached' });
 }
 
+/** The computed value of a CSS property of the first element a selector matches. */
+function computed(page, selector, property) {
+	return page.evaluate(
+		([target, name]) => {
+			const element = document.querySelector(target);
+			return element ? getComputedStyle(element).getPropertyValue(name) : null;
+		},
+		[selector, property]
+	);
+}
+
+/**
+ * The presentation board has the first site's look, its downloads in a bar
+ * above the frame; high contrast switches it to the contrast look and back.
+ */
+async function exerciseBoardLook(page) {
+	const board = '#keyboard_presentation';
+	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+	assert.equal(
+		await page.locator(`${board} .keyviz-root`).getAttribute('data-look'),
+		'classic',
+		'The site draws the classic look'
+	);
+	// hsla(0, 100%, 70%, 35%): the left index finger's red, translucent.
+	assert.equal(
+		await computed(page, `${board} [data-key-id="KeyR"] .keyviz-cap`, 'fill'),
+		'rgba(255, 102, 102, 0.35)',
+		'A left index key is the first site red'
+	);
+	assert.equal(
+		await computed(page, `${board} [data-key-id="ShiftLeft"] .keyviz-cap`, 'fill'),
+		'rgb(10, 10, 10)',
+		'Function keys are black'
+	);
+	assert.equal(
+		await computed(page, `${board} [data-key-id="KeyA"] .keyviz-legend`, 'font-weight'),
+		'300'
+	);
+	assert.match(
+		await computed(page, `${board} [data-key-id="KeyA"] .keyviz-legend`, 'font-family'),
+		/^"?Noto Sans"?/,
+		'The light type is Noto Sans'
+	);
+	for (const [key, word] of [
+		['MetaLeft', 'Win'],
+		['Option', 'Option'],
+		['ControlRight', 'Ctrl']
+	])
+		await expectLegend(page, board, key, word, `The bottom row reads ${word}`);
+	assert.equal(
+		await page.locator(`${board} [data-key-id="MetaRight"]`).count(),
+		0,
+		'No right Win key'
+	);
+
+	// The downloads show by default, in a bar above the frame and outside it.
+	const toolbar = page.locator(`${board} .keyviz-toolbar`);
+	assert.ok(await toolbar.isVisible(), 'The download bar shows by default');
+	assert.equal(await toolbar.locator('.keyviz-export').count(), 2, 'SVG and PNG');
+	const [bar, frame] = await Promise.all([
+		toolbar.boundingBox(),
+		page.locator(`${board} .keyviz-board`).boundingBox()
+	]);
+	assert.ok(bar.y + bar.height <= frame.y, 'The bar sits above the frame');
+
+	// High contrast draws the contrast look, and leaving it the classic look again.
+	const look = () => page.locator(`${board} .keyviz-root`).getAttribute('data-look');
+	await page.evaluate(() => document.documentElement.setAttribute('data-a11y-contrast', 'high'));
+	await page.waitForFunction(
+		(root) => document.querySelector(`${root} .keyviz-root`)?.dataset.look === 'contrast',
+		board
+	);
+	assert.equal(await look(), 'contrast');
+	await page.evaluate(() => document.documentElement.removeAttribute('data-a11y-contrast'));
+	await page.waitForFunction(
+		(root) => document.querySelector(`${root} .keyviz-root`)?.dataset.look === 'classic',
+		board
+	);
+}
+
+/** A page can turn a board's downloads off: the home row figure has none. */
+async function exerciseBoardWithoutDownloads(page) {
+	const board = '#keyboard_rangee_milieu';
+	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+	assert.equal(await page.locator(`${board} .keyviz-export`).count(), 0, 'No download button');
+	assert.ok(!(await page.locator(`${board} .keyviz-toolbar`).isVisible()), 'No download bar');
+}
+
 /**
  * Every board interaction of the site's keyboards.
  * @param {import('playwright').Page} page
@@ -261,10 +353,12 @@ async function exerciseBoardSelectors(page, model) {
 async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	const model = await ergoptiModel();
 	await visit(page, origin, basePath, '/ergopti');
+	await exerciseBoardLook(page);
 	await exerciseBoardClicks(page, model);
 	await exerciseBoardTools(page);
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardSelectors(page, model);
+	await exerciseBoardWithoutDownloads(page);
 }
 
 module.exports = { exerciseKeyboardBoard, walkTo };

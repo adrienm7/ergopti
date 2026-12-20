@@ -168,9 +168,15 @@ section .keyboard-controls button:hover {
 	color: rgba(255, 255, 255, 0.8);
 } */
 
-/* The controls drawn right under their keyboard keep it at a distance. */
+/* The controls drawn right under their keyboard keep it at a distance: the
+   first site's 5vh under the frame, less the line of disclosures (the legend
+   and the table) the site keyboard now holds there. */
 .keyboard-drawing + .keyboard-controls {
 	margin-top: 5vh;
+}
+
+.site-keyboard + .keyboard-controls {
+	margin-top: max(8px, calc(5vh - 48px));
 }
 
 /* On a phone the bar wraps instead: a 22vw button (70 px at 320) is

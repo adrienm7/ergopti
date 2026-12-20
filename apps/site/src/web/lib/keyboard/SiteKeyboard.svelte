@@ -6,7 +6,10 @@ One keyboard drawing of the site: the layout the header chose, read from its
 (stores_infos.js) through the site's customization (siteKeyboard.js). The
 drawing is mounted once, updated on every store change and destroyed with the
 component. The store owns the layer the board shows: a click on the board
-changes the store, which redraws the board and the controls alike.
+changes the store, which redraws the board and the controls alike. The board
+has the classic look of Ergopti's first site; the high contrast setting of the
+accessibility menu (data-a11y-contrast on the root) draws it in keyviz's
+contrast look instead, and the drawing follows that setting as it changes.
 -->
 <script>
 	import '@ergopti/keyviz/keyviz.css';
@@ -19,6 +22,7 @@ changes the store, which redraws the board and the controls alike.
 		NAV_LAYER,
 		characterName,
 		keyboardLabels,
+		keyboardLook,
 		keyboardOptions,
 		loadKeyboardLocale,
 		loadNavOverlay,
@@ -36,6 +40,8 @@ changes the store, which redraws the board and the controls alike.
 	export let only = undefined;
 	/** The board's own layer and keyboard selectors, for a drawing without the site's controls. */
 	export let selectors = false;
+	/** The SVG and PNG download buttons above the board, shown unless a page turns them off. */
+	export let downloads = true;
 
 	let host;
 	let root;
@@ -81,7 +87,8 @@ changes the store, which redraws the board and the controls alike.
 			const { model, geometry, options, colors, layerState, overlays, colorLegend } =
 				keyboardOptions(models, current, nav, labels, extra);
 			root.dataset.colors = colors;
-			const drawing = { model, geometry, layerState, overlays, colorLegend };
+			const look = keyboardLook(document.documentElement);
+			const drawing = { model, geometry, layerState, overlays, colorLegend, look };
 			if (controller) controller.update({ ...drawing, options: { ...resetOptions, ...options } });
 			else {
 				controller = mountKeyviz(host, {
@@ -90,7 +97,7 @@ changes the store, which redraws the board and the controls alike.
 					onLayerState,
 					onGeometry,
 					characterName,
-					exports: current.controls === 'yes',
+					exports: downloads,
 					controls: selectors ? { layers: true, geometries: ['iso', 'ergodox'] } : {}
 				});
 				registerKeyboard(id, controller);
@@ -113,8 +120,15 @@ changes the store, which redraws the board and the controls alike.
 			current = value;
 			draw();
 		});
+		// The accessibility menu changes the root's data-a11y-contrast at once.
+		const contrastWatch = new MutationObserver(draw);
+		contrastWatch.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['data-a11y-contrast']
+		});
 		return () => {
 			alive = false;
+			contrastWatch.disconnect();
 			stopModels();
 			stopConfig();
 			if (controller) {

@@ -26,6 +26,10 @@
  * 5. One layer state for the board and the controls: a store's layer value is
  *    a keyviz layer state (storeLayerState, storeLayer), so a click on a
  *    modifier or a dead key and the layer select change the same value.
+ * 6. The look of Ergopti's first site (maintainer, 2026-12-20): keyviz's
+ *    classic look, and on ISO the first site's bottom row (Ctrl, Win, Alt, a
+ *    7-unit space bar, AltGr, Ctrl, Option); the accessibility menu's high
+ *    contrast setting gives keyviz's contrast look instead (keyboardLook).
  * ==============================================================================
  */
 
@@ -35,7 +39,8 @@ import {
 	getGeometry,
 	layerStateId,
 	parseKeylayout,
-	parseLayerStateId
+	parseLayerStateId,
+	validateGeometry
 } from '@ergopti/keyviz';
 import characterFrequencies from '#lib/keyboard/data/characterFrequencies.json';
 import repoPaths from '#manifest/paths.json';
@@ -74,8 +79,53 @@ const UNICODE_NAMES_URL = `${SHARED_DATA}/ui/layout_editor/unicode_names.js`;
 // number row repeats the next action on Windows and Linux.
 const NAV_PLATFORM = 'windows';
 
+/**
+ * The ISO board as Ergopti's first site drew it: the bottom row ends with
+ * Ctrl and an Option key after AltGr, around a 7-unit space bar, instead of
+ * the right Windows and Menu keys. Every other key is keyviz's ISO.
+ */
+const CLASSIC_BOTTOM_ROW = Object.freeze([
+	Object.freeze({ id: 'ControlLeft', w: 1.25 }),
+	Object.freeze({ id: 'MetaLeft', w: 1.25 }),
+	Object.freeze({ id: 'AltLeft', w: 1.25 }),
+	Object.freeze({ id: 'Space', w: 7 }),
+	Object.freeze({ id: 'AltRight', w: 1.25 }),
+	Object.freeze({ id: 'ControlRight', w: 1.25 }),
+	Object.freeze({ id: 'Option', w: 1.75, legend: 'option', hand: 'right', finger: 'pinky' })
+]);
+
+/** keyviz's ISO with the first site's bottom row (CLASSIC_BOTTOM_ROW). */
+function classicIso() {
+	const iso = getGeometry('iso');
+	const byId = new Map(iso.keys.map((key) => [key.id, key]));
+	const bottomY = byId.get('Space').y;
+	let x = 0;
+	const bottom = CLASSIC_BOTTOM_ROW.map(({ id, w, ...added }) => {
+		const key = { ...(byId.get(id) ?? { id }), ...added, x, y: bottomY, w };
+		x += w;
+		return key;
+	});
+	return validateGeometry({
+		...iso,
+		keys: [...iso.keys.filter((key) => key.y !== bottomY), ...bottom]
+	});
+}
+
 /** The drawn geometry of each store type. */
-const GEOMETRIES = Object.freeze({ iso: 'iso', ergodox: 'ergodox' });
+const GEOMETRIES = Object.freeze({ iso: classicIso(), ergodox: getGeometry('ergodox') });
+
+/** The look of the drawings: the first site's, or keyviz's contrast look under high contrast. */
+const LOOK = Object.freeze({ default: 'classic', highContrast: 'contrast' });
+
+/**
+ * The keyviz look of the site's drawings for a page root: the classic look,
+ * unless the accessibility menu set high contrast (data-a11y-contrast).
+ * @param {Element} root - The document's root element.
+ * @returns {string} A keyviz look.
+ */
+export function keyboardLook(root) {
+	return root.dataset.a11yContrast === 'high' ? LOOK.highContrast : LOOK.default;
+}
 
 /**
  * Ergopti's ErgoDox arrangement: each ErgoDox position (geometry key id) shows
@@ -168,6 +218,11 @@ export const KEYCAP_LAYER = 'Visuel';
 export const NAV_LAYER = 'Layer';
 export const DEAD_LAYER_PREFIX = 'dead:';
 const HEAT_STEPS = 10;
+/**
+ * The data-colors value of each store colour: finger hues, the frequency heat
+ * map, one pink hue for Ergopti's home row, or none.
+ */
+const COLORS = Object.freeze({ yes: 'fingers', freq: 'freq', ergopti: 'ergopti', no: 'none' });
 // The frequency legend names the two ends of the scale.
 const HEAT_ENDS = Object.freeze({ low: 0, high: HEAT_STEPS - 1 });
 
@@ -526,7 +581,8 @@ function frequencyLegend(labels) {
 /**
  * The keyviz configuration of one drawing.
  * @param {{name: string, standard: object, plus: object|null}} models - From loadLayoutModels.
- * @param {{plus: string, type: string, layer: string, color: string}} config - Its store.
+ * @param {{plus: string, type: string, layer: string, color: string}} config - Its store;
+ *   color is a COLORS key.
  * @param {object|null} nav - The navigation overlay, when loaded.
  * @param {object} labels - From keyboardLabels.
  * @param {{hands?: string[], only?: string[]}} [extra] - A page's own restriction.
@@ -537,9 +593,11 @@ function frequencyLegend(labels) {
 export function keyboardOptions(models, config, nav, labels, extra = {}) {
 	const type = config.type;
 	if (!Object.hasOwn(GEOMETRIES, type)) throw new Error(`Unknown keyboard type ${type}`);
+	if (!Object.hasOwn(COLORS, config.color))
+		throw new Error(`Unknown keyboard colour ${config.color}`);
 	const plus = config.plus === 'yes';
 	const model = plus && models.plus ? models.plus : models.standard;
-	const geometry = getGeometry(GEOMETRIES[type]);
+	const geometry = GEOMETRIES[type];
 	const keys = {};
 	const options = { name: models.name, labels, keys, ...extra };
 	if (type === 'ergodox') {
@@ -577,7 +635,7 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		model,
 		geometry,
 		options,
-		colors: config.color === 'yes' ? 'fingers' : 'none',
+		colors: COLORS[config.color],
 		layerState,
 		// The plus variant offers its navigation layer; the page loads its labels.
 		overlays: plus ? { layer: nav } : {},
