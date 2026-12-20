@@ -98,8 +98,8 @@ _MLG_Order(MenuName) {
 ; cleanup, a separator, then configuration windows, then a separator and the
 ; download proxy (moved from Debug on 2026-11-03), with no separator left
 ; dangling at its end, then the windows' reading font and spacing
-; (2026-11-20), then the « Anti-veille » submenu (moved from the top level on
-; 2026-11-26). The Windows-only touchpad restore was merged into the
+; (2026-11-20). The « Anti-veille » submenu, here from 2026-11-26, moved to
+; the Shortcuts menu on 2026-12-20. The Windows-only touchpad restore was merged into the
 ; Gestures clear (2026-11-03). The macOS-only Karabiner rows left with the owned
 ; runtime default (ADR 011).
 _MLG_ConfigurationRowsInOrder() {
@@ -107,8 +107,7 @@ _MLG_ConfigurationRowsInOrder() {
 	AssertEqual("header menu.configuration.header_reset, scope_restore, scope_clear, ---, "
 		. "header menu.configuration.header_files, clean_unused_keys, config_folder, setup_wizard, ---, "
 		. "header menu.configuration.header_network, proxy_override, ---, "
-		. "header menu.configuration.header_accessibility, reading_font, reading_spacing, ---, "
-		. "header menu.configuration.header_sleep, keep_awake",
+		. "header menu.configuration.header_accessibility, reading_font, reading_spacing",
 		_MLG_Order("configuration_menu"), "configuration_menu must declare its rows in this order")
 	; The download proxy is configuration, not debugging (maintainer, 2026-11-03).
 	AssertFalse(InStr(_MLG_Order("debug_menu"), "proxy_override"), "Debug no longer declares the proxy row")
@@ -133,9 +132,32 @@ _MLG_ConfigurationRowsInOrder() {
 			"the Configuration menu must dispatch " . Pair[1] . " to " . Pair[2])
 	AssertEqual(0, InStr(Body, "ShowUninstallErgopti"), "Configuration no longer offers Uninstall")
 	AssertEqual(0, InStr(Body, "start_at_login"), "Configuration no longer offers login startup")
+	AssertEqual(0, InStr(Body, "_MI_BuildKeepAwakeMenu"), "Configuration no longer builds « Anti-veille »")
 }
 Test("menu layout: the Configuration rows rewrite first, then open windows (menu-configuration)",
 	_MLG_ConfigurationRowsInOrder)
+
+; The Shortcuts submenu opens with its switch, restore and clear, then the
+; « — Actions et automatisations — » section (maintainer, 2026-12-20): the
+; workflows editor and « Anti-veille », moved from Configuration, before a
+; separator. The keep_awake group is built by the same keep-awake builder.
+_MLG_ShortcutsActionsSection() {
+	Expected := "shortcuts_toggle, scope_restore, scope_clear, ---, "
+		. "header menu.shortcuts.header_actions, user_workflows_editor, keep_awake, ---, "
+	Order := _MLG_Order("shortcuts_menu")
+	AssertEqual(Expected, SubStr(Order, 1, StrLen(Expected)),
+		"shortcuts_menu must open with its first group, then the actions section")
+	AssertEqual(0, InStr(Order, "user_workflows_editor", , , 2), "the workflows editor is declared once")
+	AssertEqual(0, InStr(Order, "keep_awake", , , 2), "« Anti-veille » is declared once")
+	AssertTrue(t("menu.shortcuts.header_actions") != "menu.shortcuts.header_actions",
+		"the section title must be translated")
+	Body := _DriverFuncBody("_BuildShortcutsSubmenu")
+	Assert(Body != "", "the Shortcuts builder must exist before checking its groups")
+	AssertTrue(RegExMatch(Body, '"keep_awake",\s+\(\) => _MI_BuildKeepAwakeMenu\(\)') > 0,
+		"the Shortcuts menu must build « Anti-veille » with the keep-awake builder")
+}
+Test("menu layout: Shortcuts opens with the actions section (menu-actions-section)",
+	_MLG_ShortcutsActionsSection)
 
 ; Runs Body under one shipped locale, then restores the translation cache.
 _MLG_WithLocale(Code, Body) {

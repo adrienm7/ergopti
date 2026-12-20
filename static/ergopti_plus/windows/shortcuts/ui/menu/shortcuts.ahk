@@ -59,6 +59,9 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 		"key_combinations",   () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target),
 			"key_combinations_group"),
 		"caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(),
+		; « Anti-veille », in the « Actions et automatisations » section since
+		; 2026-12-20 (maintainer), built unchanged by shortcuts/engine/auto_click.ahk.
+		"keep_awake",         () => _MI_BuildKeepAwakeMenu(),
 		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu())
 
 	return MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,

@@ -221,7 +221,7 @@ function personalRegistration(unit) {
 	r.take(':= _SC_Getters()');
 	const groups = r.name();
 	r.take(
-		':= Map("key_combinations", () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target), "key_combinations_group"), "caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(), "script_control", () => _SC_ScriptControlSubmenu())'
+		':= Map("key_combinations", () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target), "key_combinations_group"), "caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(), "keep_awake", () => _MI_BuildKeepAwakeMenu(), "script_control", () => _SC_ScriptControlSubmenu())'
 	);
 	r.take(
 		'return MenuRenderer_Build("shortcuts_menu", "Shortcuts", ' +

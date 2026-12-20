@@ -1358,18 +1358,6 @@
 					"i18n": "menu.configuration.reading_spacing.wide"
 				}
 			]
-		},
-		{
-			"type": "---"
-		},
-		{
-			"type": "section_header",
-			"i18n": "menu.configuration.header_sleep"
-		},
-		{
-			"type": "group",
-			"id": "keep_awake",
-			"i18n": "menu.keep_awake.title"
 		}
 	],
 	"debug_menu": [
@@ -1671,6 +1659,23 @@
 			"type": "---"
 		},
 		{
+			"type": "section_header",
+			"i18n": "menu.shortcuts.header_actions"
+		},
+		{
+			"type": "command",
+			"id": "user_workflows_editor",
+			"i18n": "menu.shortcuts.user_workflows"
+		},
+		{
+			"type": "group",
+			"id": "keep_awake",
+			"i18n": "menu.keep_awake.title"
+		},
+		{
+			"type": "---"
+		},
+		{
 			"type": "command",
 			"id": "edit_chatgpt_url",
 			"i18n": "menu.shortcuts.chatgpt_url_item",
@@ -1709,14 +1714,6 @@
 				"linux"
 			],
 			"reason_key": "platform_reason.selection_operations_are_a_block_on_linux"
-		},
-		{
-			"type": "---"
-		},
-		{
-			"type": "command",
-			"id": "user_workflows_editor",
-			"i18n": "menu.shortcuts.user_workflows"
 		},
 		{
 			"type": "---"

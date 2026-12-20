@@ -1013,6 +1013,7 @@ return {
 	"tests.unit.menu.about.test_log_openers",
 	"tests.unit.menu.hotstrings.test_extension_hotstrings",
 	"tests.unit.menu.structure.test_languages_and_global_separator",
+	"tests.unit.menu.structure.test_shortcuts_actions_section",
 	"tests.unit.menu.structure.test_suspend_row",
 	"tests.unit.menu.structure.test_tray_shortcut_hint",
 	"tests.unit.menu.structure.test_pause_greys_features",

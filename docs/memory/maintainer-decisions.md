@@ -772,6 +772,16 @@ auto-click (off by default), persisted through the single defaults source
   through a group builder; `test-menu-top-level-parity.cjs` refuses it back at
   the top level.
 
+- Placement (2026-12-20, maintainer): the `keep_awake` group moved out of
+  Configuration into the Shortcuts menu, beside the workflows editor, under
+  « — Actions et automatisations — » (`menu.shortcuts.header_actions`) right
+  after the switch, restore and clear; its submenu is unchanged and its label
+  is « ☕ Anti-veille ». Each driver's Shortcuts builder now hangs it. Menu
+  item references name `keep_awake_menu/<row>` and
+  `shortcuts_menu/user_workflows_editor`, which the move kept, so no binding
+  needed a migration. `test_shortcuts_actions_section.lua` (Linux), the
+  `menu-actions-section` cases (macOS tray, Windows settings) pin it.
+
 - Library: a button image is added by drawing a rectangle on screen (the
   interactive capture flow) or by importing a PNG; a shared window lists the
   images with their tolerance, their switch and the allowed apps.

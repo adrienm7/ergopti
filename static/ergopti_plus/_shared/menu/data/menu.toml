@@ -1161,25 +1161,6 @@ path = "script.reading_spacing"
 show_current_choice = true
 current_choice_label_value = true
 
-# The anti-sleep mode's presets and options (maintainer, 2026-11-25), a setting
-# of the session rather than a feature of its own: it moved from the tray's top
-# level into Configuration on 2026-11-26 (maintainer: « totalement nul » at the
-# top level). Ctrl+M toggles the mode with the active preset; this submenu
-# picks the preset and switches its parts. Its rows are runtime data (the
-# user's presets), so each driver's group builder fills keep_awake_menu from
-# the shared presets store (_shared/shortcuts/engine/keep_awake/presets.lua).
-[[menu.configuration_menu]]
-type = "---"
-
-[[menu.configuration_menu]]
-type = "section_header"
-i18n = "menu.configuration.header_sleep"
-
-[[menu.configuration_menu]]
-type = "group"
-id = "keep_awake"
-i18n = "menu.keep_awake.title"
-
 # The same groups on every driver, each under its title (maintainer,
 # 2026-12-03): « Bugs et suggestions » (reporting a bug, suggesting a feature),
 # then the logs, then « Diagnostic », which holds the diagnostics window, the
@@ -1490,6 +1471,35 @@ i18n = "common.clear_to_system"
 [[menu.shortcuts_menu]]
 type = "---"
 
+# « Actions et automatisations » (maintainer, 2026-12-20): the user's own
+# workflows and the anti-sleep mode open the menu, right after its first group.
+# The workflows (_shared/shortcuts/data/workflows/) are each an action a slot,
+# a gesture, a tap-hold key or a hotstring can run; the shared window
+# _shared/ui/user_workflows edits them on the three OS.
+[[menu.shortcuts_menu]]
+type = "section_header"
+i18n = "menu.shortcuts.header_actions"
+
+[[menu.shortcuts_menu]]
+type = "command"
+id = "user_workflows_editor"
+i18n = "menu.shortcuts.user_workflows"
+
+# The anti-sleep mode's presets and options (maintainer, 2026-11-25). It moved
+# from the tray's top level into Configuration on 2026-11-26, then here on
+# 2026-12-20. Ctrl+M toggles the mode with the active preset; this submenu
+# picks the preset and switches its parts. Its rows are runtime data (the
+# user's presets), so each driver's group builder fills keep_awake_menu from
+# the shared presets store (_shared/shortcuts/engine/keep_awake/presets.lua).
+# Every driver has the mode, so the group is declared for all three.
+[[menu.shortcuts_menu]]
+type = "group"
+id = "keep_awake"
+i18n = "menu.keep_awake.title"
+
+[[menu.shortcuts_menu]]
+type = "---"
+
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_chatgpt_url"
@@ -1573,17 +1583,6 @@ unavailable = "hide"
 
 # On every platform: the rows above act on typed or selected text, the groups
 # below are the user's own modifier shortcuts, two distinct blocks.
-[[menu.shortcuts_menu]]
-type = "---"
-
-# The user's own workflows (_shared/shortcuts/data/workflows/), each an action
-# a slot, a gesture, a tap-hold key or a hotstring can run; the shared window
-# _shared/ui/user_workflows edits them on the three OS.
-[[menu.shortcuts_menu]]
-type = "command"
-id = "user_workflows_editor"
-i18n = "menu.shortcuts.user_workflows"
-
 [[menu.shortcuts_menu]]
 type = "---"
 
