@@ -66,7 +66,8 @@ helpers.describe("diagnostics configuration sharing", function()
 	end
 
 	local schema = shared_json("diagnostics/data/schema.json")
-	schema.export_strings = shared_json("core/i18n/data/locales/en.json")
+	-- The host fills the product names when it loads the export strings (snapshot.load_config).
+	schema.export_strings = require("core.i18n.engine.product_names").fill_catalogue(shared_json("core/i18n/data/locales/en.json"))
 	local controls = shared_json("tests/corpus/healthcheck/configuration_share_vectors.json")
 
 	--- A minimal host snapshot carrying only the configuration sections.
