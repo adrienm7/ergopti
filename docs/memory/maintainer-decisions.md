@@ -387,6 +387,25 @@ Korean particles follow today's final sound (« {@app}가 », « {@app}를 »; a
 name ending in a consonant would need 이 and 을). A rename to a name with
 another initial or final sound reviews these forms.
 
+## The field test shortcut is named after the app (2026-12-20)
+
+The macOS field run's Shortcuts shortcut is « <app display name> Field Test »,
+never a typed product name, so an application rename covers it with no edit.
+Its declarations (`diagnostics/data/field_run.json` and
+`field_todo_coverage.json`) write `{@app} Field Test`; the macOS check derives
+it from the generated product names, and `tools/dev/field-todo-summary.py`
+fills the placeholder for the reports and the coverage docs on every OS.
+`tools/test/test-field-test-shortcut-name.cjs` refuses a typed name. Action:
+name a new user-made fixture after the app the same way.
+
+## The video's best-of keeps the ★ default selection (2026-12-20)
+
+The promotional video's best-of abbreviations
+(`apps/video/src/common/scenes/ExtremeHotstrings.tsx`) are the ★ text
+replacements the site's hotstrings section shows by default, read from the
+same data (`prepare.mjs`); there is no hand-picked list. Action: change the
+selection in the site data, never with a separate list for the video.
+
 ## Degraded but working hotstrings draw no status dot (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, replacing for this case the red dot
