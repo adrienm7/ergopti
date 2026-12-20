@@ -21,7 +21,7 @@ const UnitScope = require('../ci/unit-scope.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const Features = require('./lib/change-features.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 let checks = 0;
 const refuses = (action) => {
 	assert.throws(action);
@@ -105,7 +105,7 @@ const refuses = (action) => {
 			workflow.includes('ERGOPTI_TEST_FILES: ${{ steps.unit-scope.outputs.files }}'),
 			lane + ' workflow'
 		);
-		assert.ok(workflow.includes('node tools/ci/unit-scope.cjs row ' + lane + ' '), lane);
+		assert.ok(workflow.includes(`node ${rel('tools.ci')}/unit-scope.cjs row ` + lane + ' '), lane);
 	}
 	const windows = fs.readFileSync(
 		path.join(ROOT, rel('github.workflows', 'ci-windows.yml')),

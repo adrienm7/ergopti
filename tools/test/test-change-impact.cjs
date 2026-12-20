@@ -21,7 +21,7 @@ const Impact = require('../ci/change-impact.cjs');
 // The Windows driver's entry script is named after the application (manifest/products.json).
 const WINDOWS_ENTRY = `${require('#products').name('app', 'file_stem')}.ahk`;
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 let checks = 0;
 const refuses = (action) => {
 	assert.throws(action);
@@ -237,43 +237,53 @@ checks++;
 }
 // A change too large to grep counts as read by every lane, never as read by none.
 {
-	const many = Array.from({ length: Impact.MAX_GUARDED_NAMES + 1 }, (_, i) => `docs/many/${i}.md`);
+	const many = Array.from(
+		{ length: Impact.MAX_GUARDED_NAMES + 1 },
+		(_, i) => `${rel('docs')}/many/${i}.md`
+	);
 	const named = Impact.quotedReadPort(many);
-	assert.equal(named('docs/many/0.md', 'linux', false), true);
+	assert.equal(named(`${rel('docs')}/many/0.md`, 'linux', false), true);
 	checks++;
 }
 // Tools a script names: tools/ paths, manifest placeholders, relative requires, __dirname joins.
 {
 	const tools = Impact.toolsIndex([
-		'tools/test/a.cjs',
-		'tools/test/lib/b.cjs',
-		'tools/test/fixtures/set/c.json',
-		'tools/test/fixtures/set/d.json',
-		'tools/build/e.sh'
+		`${rel('tools.test')}/a.cjs`,
+		`${rel('tools.test')}/lib/b.cjs`,
+		`${rel('tools.test')}/fixtures/set/c.json`,
+		`${rel('tools.test')}/fixtures/set/d.json`,
+		`${rel('tools.build')}/e.sh`
 	]);
 	const text = [
 		"require('./lib/b')",
-		'bash tools/build/e.sh',
+		`bash ${rel('tools.build')}/e.sh`,
 		"path.join(__dirname, 'fixtures', 'set', 'c.json')",
 		'node {tools.test}/a.cjs'
 	].join('\n');
-	assert.deepEqual(Impact.toolsNamedBy(text, 'tools/test/x.cjs', tools).sort(), [
-		'tools/build/e.sh',
-		'tools/test/a.cjs',
-		'tools/test/fixtures/set/c.json',
-		'tools/test/lib/b.cjs'
+	assert.deepEqual(Impact.toolsNamedBy(text, `${rel('tools.test')}/x.cjs`, tools).sort(), [
+		`${rel('tools.build')}/e.sh`,
+		`${rel('tools.test')}/a.cjs`,
+		`${rel('tools.test')}/fixtures/set/c.json`,
+		`${rel('tools.test')}/lib/b.cjs`
 	]);
 	// A named folder brings its files, a top folder does not.
-	assert.deepEqual(Impact.toolsNamedBy('see tools/test/fixtures/set', 'x', tools).length, 2);
-	assert.deepEqual(Impact.toolsNamedBy('see tools/test for the suites', 'x', tools), []);
+	assert.deepEqual(
+		Impact.toolsNamedBy(`see ${rel('tools.test')}/fixtures/set`, 'x', tools).length,
+		2
+	);
+	assert.deepEqual(Impact.toolsNamedBy(`see ${rel('tools.test')} for the suites`, 'x', tools), []);
 	checks++;
 	assert.deepEqual(
 		Impact.npmScriptsOf('run: npm run build:x && npm test', {
-			'build:x': 'node tools/build/x.cjs && npm run inner',
-			inner: 'bash tools/build/e.sh',
-			test: 'node tools/test/a.cjs'
+			'build:x': `node ${rel('tools.build')}/x.cjs && npm run inner`,
+			inner: `bash ${rel('tools.build')}/e.sh`,
+			test: `node ${rel('tools.test')}/a.cjs`
 		}),
-		['node tools/build/x.cjs && npm run inner', 'bash tools/build/e.sh', 'node tools/test/a.cjs']
+		[
+			`node ${rel('tools.build')}/x.cjs && npm run inner`,
+			`bash ${rel('tools.build')}/e.sh`,
+			`node ${rel('tools.test')}/a.cjs`
+		]
 	);
 	checks++;
 }
