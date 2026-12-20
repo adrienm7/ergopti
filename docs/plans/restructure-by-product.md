@@ -639,6 +639,32 @@ movable by the rename drill:
    The app windows that host the editor (the layout manager and the layout
    editor window) and the metrics dashboards stay in the app tree for the
    app batch.
+   The app itself moved on 2026-12-20 from `static/ergopti_plus` to
+   `apps/ergoptia` (branch `restructure-app`), in two parts decided then:
+   - Part 1, done: the folder move with its inner layout unchanged
+     (`_shared`, `windows`, `macos`, `linux`, `docs`, `extensions`, `old`),
+     one commit of renames by `move-folder.cjs --rewrite-literals`, then
+     separate path fixes. The drivers no longer spell the folder name:
+     Windows derives `_AppDir` from the manifest in a compiled run and from
+     the script folder in a source run, and the Windows bundle and the macOS
+     app (`Contents/Resources/apps/ergoptia`) both mirror the repository
+     layout, as before the move. The site keeps the app's public URLs
+     (`/ergopti_plus/…`) through a public map entry. The manifest's `legacy`
+     list keeps `ergoptia`, and the structure gate accepts a legacy app
+     under `apps/` without a `module.json` until it has one.
+   - Part 2, next: the inner split into the module template (`_shared` to
+     `src/common`, each driver to `src/<os>`, its tests to `tests/<os>/`,
+     the menus and defaults to `catalog/`), with a `module.json` and a
+     `package.json`, after which `ergoptia` leaves `legacy`. It renames
+     `_shared`, which every relative `#Include`, Lua `require` root, the
+     WebView2 virtual host and both bundles name, so it needs the Windows
+     and macOS lanes of the rename drill green before it lands, and was not
+     done in one pass without a Windows or macOS host to check it.
+     `static/` keeps only the generated mirrors of the remote contracts
+     (`static/layouts/registry`, `static/ergopti/linux`) until the D8 window
+     closes, once the sibling batch has moved `static/ergopti` and
+     `static/layouts`; the structure gate allows a root that holds only
+     mirrors, and `static/` and `src/` are removed when their last mirror ends.
 
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its

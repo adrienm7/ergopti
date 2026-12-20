@@ -10,6 +10,24 @@
 adapters and runtime orchestration while consuming shared schemas, constants,
 and generated data. Bypassing the shared source creates silent drift.
 
+### project-the-app-folder-is-a-manifest-id-and-the-bundles-mirror-it
+
+The app lives at the `ergoptia` id of `manifest/paths.json` (`apps/ergoptia`
+since 2026-12-20, `static/ergopti_plus` before). No code spells its folder:
+Windows reads `_AppDir` (the manifest path under the extracted bundle when
+compiled, the script folder's parent in a source run) and `_StaticDir` is the
+folder that holds it; the Windows bundle (`windows_bundle_manifest.json`) and
+the macOS app (`Contents/Resources/apps/ergoptia`, static root
+`Contents/Resources/apps`) keep the repository layout below their roots, so a
+`../..` walk resolves the same in a clone and an installed app. The site keeps
+the app's public URLs (`/ergopti_plus/…`) through a public map entry, not
+through the folder. History files keep the paths of their day: read them
+through `repoPaths.currentPath(file, 'ergoptia')`, never by spelling the
+former root. The Go module path of the native relay stays
+`…/static/ergopti_plus/…`: the committed binaries embed it. Action: when the
+app moves again, change the manifest and run the mover; when its inner
+layout splits (plan section 9.8), move the bundles' targets with it.
+
 ### project-structure-plan-owns-the-tree-shape
 
 The target tree of every driver and of `_shared` is feature-first, decided by
