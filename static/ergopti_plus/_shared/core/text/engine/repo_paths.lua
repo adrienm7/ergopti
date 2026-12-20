@@ -80,6 +80,9 @@ return {
 		["corpus.common"] = "packages/analysis/corpus/catalog/common",
 		["corpus.languages"] = "packages/analysis/corpus/catalog/languages",
 		["ergopti.linux"] = "static/ergopti/linux",
+		["layouts.windows_installers"] = "packages/layout/layouts/catalog/platforms/windows",
+		["layouts.macos_bundles"] = "packages/layout/layouts/catalog/platforms/macos/bundles",
+		["layouts.macos_archive"] = "packages/layout/layouts/catalog/platforms/macos/archive",
 	},
 	products = {
 		["reverse_dns"] = "fr.ergopti",

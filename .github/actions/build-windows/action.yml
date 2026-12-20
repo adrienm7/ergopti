@@ -542,8 +542,8 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        latest_kbd=$(ls static/ergopti/windows/Ergopti_v*.exe | sort -V | tail -1)
-        cp "$latest_kbd" static/ergopti/windows/Ergopti_windows.exe
+        latest_kbd=$(ls packages/layout/layouts/catalog/platforms/windows/Ergopti_v*.exe | sort -V | tail -1)
+        cp "$latest_kbd" packages/layout/layouts/catalog/platforms/windows/Ergopti_windows.exe
 
     - name: Upload the application and layout
       uses: actions/upload-artifact@v4
@@ -559,4 +559,4 @@ runs:
           static/ergopti_plus/windows/ErgoptiPlus.exe.sig
           static/ergopti_plus/windows/windows-signing-qualification.json
           static/ergopti_plus/windows/build/Ergopti_windows_layout.zip
-          static/ergopti/windows/Ergopti_windows.exe
+          packages/layout/layouts/catalog/platforms/windows/Ergopti_windows.exe

@@ -696,7 +696,7 @@ for (const [name, result] of [
 
 const kbeFiles = [
 	path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'bepo', 'kbdedit'),
-	path.join(REPO_ROOT, 'static', 'ergopti', 'windows'),
+	repoPaths.abs('layouts.windows_installers'),
 	repoPaths.abs('docs', 'history', 'layouts', 'windows', '0_old')
 ].flatMap((dir) =>
 	fs
@@ -741,7 +741,7 @@ check(notKbe && notKbe.code === 'format_invalid', 'a .kbe without the signature 
 // this fails and the reader can be written.
 const kbeBody = (version) =>
 	fs
-		.readFileSync(path.join(REPO_ROOT, 'static', 'ergopti', 'windows', `Ergopti_v${version}.kbe`))
+		.readFileSync(repoPaths.abs('layouts.windows_installers', `Ergopti_v${version}.kbe`))
 		.subarray(31);
 const runs = new Set();
 const older = kbeBody('2.2.0');
@@ -833,7 +833,6 @@ for (const file of klaFiles) {
 const Compiler = loadLayoutSource();
 const exportKeylayout = (layout) =>
 	Compiler.exportMacos(JSON.parse(JSON.stringify(F.toSource(layout))), 'iso').files[0].text;
-const MACOS = path.join(REPO_ROOT, 'static', 'ergopti', 'macos');
 const keylayoutFiles = [
 	[bepoFile, 'iso'],
 	...fs
@@ -841,9 +840,8 @@ const keylayoutFiles = [
 		.filter((file) => file.endsWith('.keylayout'))
 		.map((file) => [repoPaths.abs('layouts.kbdedit', file), 'iso']),
 	...['', '_ansi', '_plus', '_plus_ansi'].map((variant) => [
-		path.join(
-			MACOS,
-			'bundles',
+		repoPaths.abs(
+			'layouts.macos_bundles',
 			'Ergopti_v2.2.2.bundle',
 			'Contents',
 			'Resources',
