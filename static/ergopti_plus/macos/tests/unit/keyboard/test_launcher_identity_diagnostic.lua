@@ -14,8 +14,13 @@
 local helpers = require("tests.helpers")
 local Diagnostic = require("keyboard.adapters.runtime.launcher_identity_diagnostic")
 
+-- The application's names come from the products manifest, so a rename needs no edit here.
+local APP = require("core.text.engine.repo_paths").products["app.file_stem"] .. ".app"
+local EXECUTABLE = require("core.text.engine.repo_paths").products["app.file_stem"]
+local IDENTIFIER = require("core.text.engine.identifiers").bundle_ids.launcher
+
 local HOME = "/Users/employee"
-local BUNDLE = HOME .. "/Applications/Ergoptia.app"
+local BUNDLE = HOME .. "/Applications/" .. APP
 local LEAF = "759d8aae58886bac8886d834f9eeae52274051bc"
 
 --- The `ls -lde` of / down to the bundle, the home folder with macOS's own ACL.
@@ -48,8 +53,8 @@ local function collect(answers)
 	return assert(result, "the collection must settle"), commands
 end
 
-local SIGNED = { 0, "", "Executable=" .. BUNDLE .. "/Contents/MacOS/Ergoptia\nIdentifier=fr.ergopti.ergoptia\n"
-	.. "Authority=Ergopti\n# designated => identifier \"fr.ergopti.ergoptia\" and certificate leaf = H\"" .. LEAF:upper() .. "\"\n" }
+local SIGNED = { 0, "", "Executable=" .. BUNDLE .. "/Contents/MacOS/" .. EXECUTABLE .. "\nIdentifier=" .. IDENTIFIER .. "\n"
+	.. "Authority=Publisher\n# designated => identifier \"" .. IDENTIFIER .. "\" and certificate leaf = H\"" .. LEAF:upper() .. "\"\n" }
 
 helpers.describe("launcher identity diagnostic", function()
 	helpers.it("reads the work Mac's launcher in ~/Applications below the home folder's deny-only ACL", function()
@@ -60,8 +65,8 @@ helpers.describe("launcher identity diagnostic", function()
 		})
 		helpers.assert_eq(commands, { "/usr/bin/codesign --verify", "/usr/bin/codesign -dr", "/usr/bin/xattr -p", "/bin/ls -lde" })
 		helpers.assert_eq(result.location, "user_applications")
-		helpers.assert_eq(result.bundle, "~/Applications/Ergoptia.app", "the home folder is never logged")
-		helpers.assert_eq(result.signing.identifier, "fr.ergopti.ergoptia")
+		helpers.assert_eq(result.bundle, "~/Applications/" .. APP, "the home folder is never logged")
+		helpers.assert_eq(result.signing.identifier, IDENTIFIER)
 		helpers.assert_eq(result.signing.leaf, LEAF)
 		helpers.assert_eq(result.signing.anchor, "leaf")
 		helpers.assert_eq(result.quarantine, false)
@@ -83,12 +88,12 @@ helpers.describe("launcher identity diagnostic", function()
 	end)
 
 	helpers.it("classifies every location the launcher tells apart", function()
-		helpers.assert_eq(Diagnostic.location("/private/var/folders/x/T/AppTranslocation/ABC/d/Ergoptia.app", HOME), "translocated")
-		helpers.assert_eq(Diagnostic.location("/Applications/Ergoptia.app", HOME), "applications")
+		helpers.assert_eq(Diagnostic.location("/private/var/folders/x/T/AppTranslocation/ABC/d/" .. APP, HOME), "translocated")
+		helpers.assert_eq(Diagnostic.location("/Applications/" .. APP, HOME), "applications")
 		helpers.assert_eq(Diagnostic.location(BUNDLE, HOME), "user_applications")
-		helpers.assert_eq(Diagnostic.location(HOME .. "/Downloads/Ergoptia.app", HOME), "other")
-		helpers.assert_eq(Diagnostic.location(HOME .. "/Applications/Sub/Ergoptia.app", HOME), "other")
-		helpers.assert_eq(Diagnostic.bundle_of(BUNDLE .. "/Contents/MacOS/Ergoptia"), BUNDLE)
+		helpers.assert_eq(Diagnostic.location(HOME .. "/Downloads/" .. APP, HOME), "other")
+		helpers.assert_eq(Diagnostic.location(HOME .. "/Applications/Sub/" .. APP, HOME), "other")
+		helpers.assert_eq(Diagnostic.bundle_of(BUNDLE .. "/Contents/MacOS/" .. EXECUTABLE), BUNDLE)
 		helpers.assert_nil(Diagnostic.bundle_of(nil))
 	end)
 
