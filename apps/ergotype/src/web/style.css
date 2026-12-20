@@ -125,7 +125,8 @@ body:has(> main.typing-trainer) {
 	padding: 0;
 }
 
-.tr-group legend:not(.tr-visually-hidden) {
+.tr-group legend {
+	flex-basis: 100%;
 	font-weight: 700;
 	margin-bottom: var(--tr-space-2);
 	padding: 0;
@@ -441,6 +442,13 @@ body:has(> main.typing-trainer) {
 	font-size: 1.1em;
 	font-weight: 700;
 	margin-bottom: var(--tr-space-2);
+}
+
+/* The keyboard's box is kept before keyviz draws it, so nothing below moves
+   (cumulative layout shift): keyviz draws it 2.84 times as wide as high, and
+   no lower than 253 px, where it scrolls sideways on a phone. */
+#tr-board:empty {
+	min-height: max(253px, min(355px, calc((100vw - 32px) / 2.84)));
 }
 
 /* The next key: the accent fills its cap, above the finger colours. */

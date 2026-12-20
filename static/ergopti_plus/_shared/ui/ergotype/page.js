@@ -99,6 +99,18 @@ const EQUIVALENCE_FIELDS = Object.freeze({
 	apostrophes: 'tr-apostrophes'
 });
 const COUNT_UP_MS = 600;
+// Scripts loaded only when needed, so the first paint waits for none of them:
+// the readers of an imported file or of the editor's layouts, and the reader
+// of a corpus text. Fetched while the page is idle, awaited where used.
+const IMPORT_SCRIPTS = Object.freeze([
+	'../layout_analysis/analysis_engine.js',
+	'../layout_composer/_generated/composer_data.js',
+	'../layout_composer/composer_model.js',
+	'../layout_editor/toml_prelude.js',
+	'../vendor/smol-toml.js',
+	'../layout_analysis/layout_formats.js'
+]);
+const TEXT_SCRIPTS = Object.freeze(['../layout_analysis/shortcut_typing/shortcut_typing.js']);
 const CONFETTI_MS = 1600;
 const CONFETTI_PIECES = 120;
 const MODIFIER_CODES = new Set([
@@ -120,7 +132,7 @@ const MARKUP = `<header class="tr-header">
 <section class="tr-settings" aria-labelledby="tr-settings-title">
 	<h2 id="tr-settings-title" class="tr-visually-hidden" data-i18n="typing_trainer.settings_title"></h2>
 	<fieldset class="tr-group">
-		<legend class="tr-visually-hidden" data-i18n="typing_trainer.exercise_legend"></legend>
+		<legend data-i18n="typing_trainer.exercise_legend"></legend>
 		<p class="tr-field tr-field-wide">
 			<label for="tr-layout" data-i18n="typing_trainer.layout_label"></label>
 			<select id="tr-layout"></select>
@@ -206,9 +218,29 @@ const BOARD = window.TYPING_TRAINER_BOARD;
 const TYPIST = window.LAYOUT_TRY_TYPING;
 const WPM = window.METRICS_WPM;
 const FILES = window.LAYOUT_ANALYSIS_FILES;
-const FORMATS = window.LAYOUT_FORMATS;
-const ENGINE = window.LAYOUT_ANALYSIS;
 const DATA = window.LAYOUT_ANALYSIS_DATA;
+
+const scripts = new Map();
+/** Loads one classic script of the shared tree, once, relative to this page. */
+function loadScript(src) {
+	if (!scripts.has(src))
+		scripts.set(
+			src,
+			new Promise((resolve, reject) => {
+				const node = document.createElement('script');
+				node.src = new URL(src, import.meta.url).href;
+				node.onload = resolve;
+				node.onerror = () => reject(new Error(`typing trainer: ${src} did not load`));
+				document.head.append(node);
+			})
+		);
+	return scripts.get(src);
+}
+
+/** Loads scripts in order (each may use the previous ones). */
+function loadScripts(list) {
+	return list.reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve());
+}
 
 const t = (key, values) => window.LAYOUT_ANALYSIS_INFO.t(key, values);
 
@@ -649,6 +681,7 @@ function mount(root) {
 			if (state.drill === DRILLS.TEXT_DRILL) {
 				const corpus = texts.find((item) => item.id === state.textId);
 				if (!corpus) throw Object.assign(new Error('no text'), { code: 'corpus_has_no_text' });
+				await loadScripts(TEXT_SCRIPTS);
 				const source = await FILES.builtinText(corpus);
 				text = DRILLS.passage(source, { typable, random: Math.random, length: PASSAGE_LENGTH });
 				const node = $('tr-source');
@@ -1157,24 +1190,32 @@ function mount(root) {
 			// A top-level const of composer_data.js: a page global, not a window property.
 			// eslint-disable-next-line no-undef
 			table: LAYOUT_COMPOSER_DATA,
-			analysis: ENGINE
+			analysis: window.LAYOUT_ANALYSIS
 		};
 	}
 
-	$('tr-import-file').accept = FORMATS.EXTENSIONS.map((ext) => `.${ext}`).join(',');
+	// The readers come while the page is idle; the formats they read narrow the picker.
+	const readers = new Promise((resolve) =>
+		(window.requestIdleCallback || setTimeout)(() => resolve(loadScripts(IMPORT_SCRIPTS)))
+	).then(() => {
+		$('tr-import-file').accept = window.LAYOUT_FORMATS.EXTENSIONS.map((ext) => `.${ext}`).join(',');
+	});
 	$('tr-import-file').addEventListener('change', async () => {
 		const file = $('tr-import-file').files[0];
 		$('tr-import-file').value = '';
 		if (!file) return;
 		let layout;
 		try {
+			await readers;
+			const FORMATS = window.LAYOUT_FORMATS;
 			const bytes = new Uint8Array(await file.arrayBuffer());
 			const result = FORMATS.readBytes(file.name, bytes, readerTools());
-			layout = ENGINE.layoutFromRows(
+			layout = window.LAYOUT_ANALYSIS.layoutFromRows(
 				Object.assign({}, result.layout, { origin: 'user', source: file.name })
 			);
 		} catch (error) {
-			const refusal = FORMATS.refusalMessage(error);
+			if (!window.LAYOUT_FORMATS) throw error;
+			const refusal = window.LAYOUT_FORMATS.refusalMessage(error);
 			showError(t(refusal.key, refusal.values));
 			return;
 		}
@@ -1184,9 +1225,11 @@ function mount(root) {
 		choose(layout.trainId);
 	});
 
-	FILES.onEditorLayouts((layouts) => {
-		state.editor = (Array.isArray(layouts) ? layouts : []).map((entry) => {
-			const layout = ENGINE.layoutFromRows(entry);
+	FILES.onEditorLayouts(async (layouts) => {
+		const list = Array.isArray(layouts) ? layouts : [];
+		if (list.length) await readers;
+		state.editor = list.map((entry) => {
+			const layout = window.LAYOUT_ANALYSIS.layoutFromRows(entry);
 			layout.trainId = `${EDITOR_PREFIX}${layout.id}`;
 			return layout;
 		});

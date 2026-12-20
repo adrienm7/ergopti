@@ -52,14 +52,7 @@ const SCRIPTS = [
 	'../i18n.js',
 	'../host_bridge.js',
 	'../layout_analysis/_generated/analysis_data.js',
-	'../layout_analysis/analysis_engine.js',
 	'../layout_analysis/info_popover.js',
-	'../layout_composer/_generated/composer_data.js',
-	'../layout_composer/composer_model.js',
-	'../layout_editor/toml_prelude.js',
-	'../vendor/smol-toml.js',
-	'../layout_analysis/layout_formats.js',
-	'../layout_analysis/shortcut_typing/shortcut_typing.js',
 	'../layout_analysis/corpus_files.js',
 	'../metrics_wpm.js',
 	'../layout_try/typing.js',
@@ -457,10 +450,24 @@ const keyvizReady = import(pathToFileURL(path.join(UI, 'keyviz', 'web', 'index.j
 // ============================
 
 const html = fs.readFileSync(path.join(PAGE_DIR, 'index.html'), 'utf8');
-const sources = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((match) => match[1]);
+const sources = [...html.matchAll(/<script (?:defer )?src="([^"]+)"><\/script>/g)].map(
+	(match) => match[1]
+);
+for (const match of html.matchAll(/<script src="([^"]+)"><\/script>/g))
+	assert.ok(
+		['../a11y_prefs.js', '../page_locale.js', '../theme_choice.js'].includes(match[1]),
+		`${match[1]} is deferred: only the theme and reading settings run before the first paint`
+	);
 same(sources, SCRIPTS, 'the page loads its scripts in order');
 for (const script of SCRIPTS)
 	assert.ok(fs.existsSync(path.join(PAGE_DIR, script)), `${script} is served`);
+// The scripts the page loads on demand (an import, the editor's layouts, a text).
+const lazy = [
+	...fs.readFileSync(path.join(PAGE_DIR, 'page.js'), 'utf8').matchAll(/'(\.\.\/[\w/.-]+\.js)'/g)
+].map((match) => match[1]);
+assert.ok(lazy.length >= 7, 'the page names the scripts it loads on demand');
+for (const script of lazy)
+	assert.ok(fs.existsSync(path.join(PAGE_DIR, script)), `${script} is served on demand`);
 const importMap = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]);
 const keyvizEntry = importMap.imports['@ergopti/keyviz'];
 assert.ok(
