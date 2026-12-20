@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "الإصدار {1} من {@app} متاح.",
 	"updater.skip_version": "تخطي هذا الإصدار",
 	"updater.move_to_applications": "يجب تشغيل {@app} من مجلد التطبيقات لتثبيت التحديثات. انقله إلى هناك ثم أعد المحاولة.",
+	"updater.relocation_leftover_body": "يعمل {@app} الآن من مجلد التطبيقات الخاص بهذا الحساب. لا يمكن حذف النسخة القديمة في {1} إلا بواسطة مسؤول.",
+	"updater.relocation_leftover_title": "نسخة قديمة من {@app}",
 	"vscode.reload_required": "يرجى إعادة تحميل VSCode (Cmd+Shift+P > Reload Window) لتفعيل امتداد الكتابة",
 	"menu.llm.backend_runtime_missing": "غير مثبّت",
 	"menu.llm.backend_mlx_unsupported": "يتطلب Apple Silicon",

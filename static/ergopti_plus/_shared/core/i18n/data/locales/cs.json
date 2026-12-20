@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "Je k dispozici verze {1} {@app}.",
 	"updater.skip_version": "Přeskočit tuto verzi",
 	"updater.move_to_applications": "Aby bylo možné instalovat aktualizace, musí {@app} běžet ze složky Aplikace. Přesuňte jej tam a zkuste to znovu.",
+	"updater.relocation_leftover_body": "{@app} nyní běží ze složky Aplikace tohoto účtu. Starou kopii v {1} může smazat jen administrátor.",
+	"updater.relocation_leftover_title": "Stará kopie {@app}",
 	"vscode.reload_required": "Přenačtěte VSCode (Cmd+Shift+P > Reload Window) pro aktivaci rozšíření psaní",
 	"menu.llm.backend_runtime_missing": "nenainstalováno",
 	"menu.llm.backend_mlx_unsupported": "vyžaduje Apple Silicon",

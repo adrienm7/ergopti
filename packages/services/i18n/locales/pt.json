@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "A versão {1} do {@app} está disponível.",
 	"updater.skip_version": "Pular esta versão",
 	"updater.move_to_applications": "O {@app} precisa ser executado a partir da pasta Aplicativos para instalar atualizações. Mova-o para lá e tente novamente.",
+	"updater.relocation_leftover_body": "O {@app} passa a ser executado a partir da pasta Aplicações desta conta. Apenas um administrador pode eliminar a cópia antiga em {1}.",
+	"updater.relocation_leftover_title": "Cópia antiga do {@app}",
 	"vscode.reload_required": "Recarregue o VSCode (Cmd+Shift+P > Reload Window) para ativar a extensão de escrita",
 	"menu.llm.backend_runtime_missing": "não instalado",
 	"menu.llm.backend_mlx_unsupported": "requer Apple Silicon",

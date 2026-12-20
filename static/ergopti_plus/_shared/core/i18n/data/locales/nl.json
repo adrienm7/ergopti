@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "Versie {1} van {@app} is beschikbaar.",
 	"updater.skip_version": "Deze versie overslaan",
 	"updater.move_to_applications": "{@app} moet vanuit de map Apps worden gestart om updates te installeren. Verplaats het daarheen en probeer het opnieuw.",
+	"updater.relocation_leftover_body": "{@app} draait nu vanuit de map Apps van deze account. Alleen een beheerder kan de oude kopie in {1} verwijderen.",
+	"updater.relocation_leftover_title": "Oude kopie van {@app}",
 	"vscode.reload_required": "Herlaad VSCode (Cmd+Shift+P > Reload Window) om de typextensie te activeren",
 	"menu.llm.backend_runtime_missing": "niet geïnstalleerd",
 	"menu.llm.backend_mlx_unsupported": "vereist Apple Silicon",

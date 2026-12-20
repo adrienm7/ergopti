@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "Доступна версія {@app} {1}.",
 	"updater.skip_version": "Пропустити цю версію",
 	"updater.move_to_applications": "Щоб встановлювати оновлення, {@app} має запускатися з папки «Програми». Перемістіть його туди й повторіть спробу.",
+	"updater.relocation_leftover_body": "{@app} тепер запускається з папки «Програми» цього облікового запису. Видалити стару копію в {1} може лише адміністратор.",
+	"updater.relocation_leftover_title": "Стара копія {@app}",
 	"vscode.reload_required": "Перезавантажте VSCode (Cmd+Shift+P > Reload Window), щоб активувати розширення введення",
 	"menu.llm.backend_runtime_missing": "не встановлено",
 	"menu.llm.backend_mlx_unsupported": "потрібен Apple Silicon",

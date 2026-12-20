@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "Version {1} von {@app} ist verfügbar.",
 	"updater.skip_version": "Diese Version überspringen",
 	"updater.move_to_applications": "{@app} muss aus dem Ordner „Programme“ gestartet werden, um Updates zu installieren. Verschieben Sie es dorthin und versuchen Sie es erneut.",
+	"updater.relocation_leftover_body": "{@app} läuft jetzt aus dem Ordner „Programme“ dieses Benutzers. Die alte Kopie in {1} kann nur ein Administrator löschen.",
+	"updater.relocation_leftover_title": "Alte Kopie von {@app}",
 	"vscode.reload_required": "Bitte VSCode neu laden (Cmd+Shift+P > Reload Window), um die Tipp-Erweiterung zu aktivieren",
 	"menu.llm.backend_runtime_missing": "nicht installiert",
 	"menu.llm.backend_mlx_unsupported": "erfordert Apple Silicon",

@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "{@app} {1} 版本已可用。",
 	"updater.skip_version": "跳过此版本",
 	"updater.move_to_applications": "要安装更新，{@app} 必须从“应用程序”文件夹运行。请将其移到该文件夹后重试。",
+	"updater.relocation_leftover_body": "{@app} 现在从此账户的“应用程序”文件夹运行。{1} 中的旧副本只能由管理员删除。",
+	"updater.relocation_leftover_title": "{@app} 的旧副本",
 	"vscode.reload_required": "请重新加载 VSCode（Cmd+Shift+P > Reload Window）以激活输入扩展",
 	"menu.llm.backend_runtime_missing": "未安装",
 	"menu.llm.backend_mlx_unsupported": "需要 Apple 芯片",

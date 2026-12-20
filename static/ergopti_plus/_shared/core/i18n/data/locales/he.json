@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "גרסה {1} של {@app} זמינה.",
 	"updater.skip_version": "דלג על גרסה זו",
 	"updater.move_to_applications": "כדי להתקין עדכונים, יש להפעיל את {@app} מתיקיית היישומים. העבר אותו לשם ונסה שוב.",
+	"updater.relocation_leftover_body": "{@app} פועל כעת מתיקיית היישומים של החשבון הזה. רק מנהל מערכת יכול למחוק את העותק הישן ב-{1}.",
+	"updater.relocation_leftover_title": "עותק ישן של {@app}",
 	"vscode.reload_required": "טען מחדש את VSCode (Cmd+Shift+P > Reload Window) להפעלת תוסף הכתיבה",
 	"menu.llm.backend_runtime_missing": "לא מותקן",
 	"menu.llm.backend_mlx_unsupported": "דורש Apple Silicon",

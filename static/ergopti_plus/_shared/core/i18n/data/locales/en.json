@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "{@app} {1} is available.",
 	"updater.skip_version": "Skip this version",
 	"updater.move_to_applications": "{@app} must run from the Applications folder to install updates. Move it there, then try again.",
+	"updater.relocation_leftover_body": "{@app} now runs from the Applications folder of this account. The old copy in {1} can only be deleted by an administrator.",
+	"updater.relocation_leftover_title": "Old copy of {@app}",
 	"vscode.reload_required": "Please reload VSCode (Cmd+Shift+P > Reload Window) to activate the typing extension",
 	"menu.llm.backend_runtime_missing": "not installed",
 	"menu.llm.backend_mlx_unsupported": "needs Apple Silicon",

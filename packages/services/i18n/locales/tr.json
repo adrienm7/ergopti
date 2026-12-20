@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "{@app} {1} sürümü kullanılabilir.",
 	"updater.skip_version": "Bu sürümü atla",
 	"updater.move_to_applications": "Güncellemeleri yüklemek için {@app}’nın Uygulamalar klasöründen çalışması gerekir. Oraya taşıyıp yeniden deneyin.",
+	"updater.relocation_leftover_body": "{@app} artık bu hesabın Uygulamalar klasöründen çalışıyor. {1} içindeki eski kopyayı yalnızca bir yönetici silebilir.",
+	"updater.relocation_leftover_title": "{@app} uygulamasının eski kopyası",
 	"vscode.reload_required": "Yazım uzantısını etkinleştirmek için VSCode’u yeniden yükleyin (Cmd+Shift+P > Reload Window)",
 	"menu.llm.backend_runtime_missing": "yüklü değil",
 	"menu.llm.backend_mlx_unsupported": "Apple Silicon gerekir",

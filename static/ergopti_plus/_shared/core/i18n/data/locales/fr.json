@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "La version {1} d’{@app} est disponible.",
 	"updater.skip_version": "Ignorer cette version",
 	"updater.move_to_applications": "{@app} doit être lancé depuis le dossier Applications pour installer les mises à jour. Le déplacer dans ce dossier, puis réessayer.",
+	"updater.relocation_leftover_body": "{@app} s’exécute désormais depuis le dossier Applications de ce compte. L’ancienne copie dans {1} ne peut être supprimée que par un administrateur.",
+	"updater.relocation_leftover_title": "Ancienne copie d’{@app}",
 	"vscode.reload_required": "Recharger VSCode (Cmd+Shift+P > Reload Window) pour activer l’extension de frappe",
 	"menu.llm.backend_runtime_missing": "non installé",
 	"menu.llm.backend_mlx_unsupported": "Apple Silicon requis",

@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "{@app} バージョン {1} が利用可能です。",
 	"updater.skip_version": "このバージョンをスキップ",
 	"updater.move_to_applications": "アップデートをインストールするには、{@app} を「アプリケーション」フォルダから実行する必要があります。そこへ移動してから、もう一度お試しください。",
+	"updater.relocation_leftover_body": "{@app} はこのアカウントの「アプリケーション」フォルダから実行されるようになりました。{1} にある古いコピーは管理者しか削除できません。",
+	"updater.relocation_leftover_title": "{@app} の古いコピー",
 	"vscode.reload_required": "タイピング拡張機能を有効にするには VSCode を再読込してください (Cmd+Shift+P > Reload Window)",
 	"menu.llm.backend_runtime_missing": "未インストール",
 	"menu.llm.backend_mlx_unsupported": "Apple シリコンが必要",

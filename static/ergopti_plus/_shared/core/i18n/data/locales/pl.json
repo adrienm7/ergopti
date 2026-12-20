@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "Dostępna jest wersja {1} {@app}.",
 	"updater.skip_version": "Pomiń tę wersję",
 	"updater.move_to_applications": "Aby instalować aktualizacje, {@app} musi działać z folderu Aplikacje. Przenieś go tam i spróbuj ponownie.",
+	"updater.relocation_leftover_body": "{@app} działa teraz z folderu Aplikacje tego konta. Starą kopię w {1} może usunąć tylko administrator.",
+	"updater.relocation_leftover_title": "Stara kopia {@app}",
 	"vscode.reload_required": "Przeładuj VSCode (Cmd+Shift+P > Reload Window), aby aktywować rozszerzenie pisania",
 	"menu.llm.backend_runtime_missing": "niezainstalowany",
 	"menu.llm.backend_mlx_unsupported": "wymaga Apple Silicon",

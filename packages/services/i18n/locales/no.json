@@ -5520,6 +5520,8 @@
 	"updater.update_found_body": "Versjon {1} av {@app} er tilgjengelig.",
 	"updater.skip_version": "Hopp over denne versjonen",
 	"updater.move_to_applications": "{@app} må kjøres fra Programmer-mappen for å installere oppdateringer. Flytt det dit og prøv igjen.",
+	"updater.relocation_leftover_body": "{@app} kjører nå fra Programmer-mappen til denne kontoen. Bare en administrator kan slette den gamle kopien i {1}.",
+	"updater.relocation_leftover_title": "Gammel kopi av {@app}",
 	"vscode.reload_required": "Last inn VSCode på nytt (Cmd+Shift+P > Reload Window) for å aktivere skriveutvidelsen",
 	"menu.llm.backend_runtime_missing": "ikke installert",
 	"menu.llm.backend_mlx_unsupported": "krever Apple Silicon",
