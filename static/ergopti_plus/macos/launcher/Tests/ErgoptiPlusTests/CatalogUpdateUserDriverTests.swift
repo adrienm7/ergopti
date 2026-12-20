@@ -151,6 +151,68 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		XCTAssertTrue(presenter.prompts[0].activate, "a check the user asked for comes to the front")
 	}
 
+	/// Field report 2026-12-20 (v1.2.1-dev.7): « Mettre à jour vers vX » in
+	/// the About menu opened Sparkle's « Installer / Plus tard / Ignorer »
+	/// prompt. The menu click is the decision: the exact chosen version
+	/// installs; anything else is still offered.
+	func testInstallConsentAcceptsOnlyTheChosenVersion() {
+		XCTAssertEqual(UpdateInstallConsent.decide(
+			consentedVersion: "1.2.1-dev.7", offeredVersion: "1.2.1-dev.7", informationOnly: false), .install)
+		XCTAssertEqual(UpdateInstallConsent.decide(
+			consentedVersion: nil, offeredVersion: "1.2.1-dev.7", informationOnly: false), .prompt(reason: nil),
+			"a plain check keeps its prompt")
+		guard case .prompt(let other?) = UpdateInstallConsent.decide(
+			consentedVersion: "1.2.1-dev.7", offeredVersion: "1.2.1-dev.8", informationOnly: false) else {
+			XCTFail("another version than the chosen one must be offered, with a logged reason")
+			return
+		}
+		XCTAssertTrue(other.contains("1.2.1-dev.8") && other.contains("1.2.1-dev.7"), other)
+		guard case .prompt(let informational?) = UpdateInstallConsent.decide(
+			consentedVersion: "1.2.1-dev.7", offeredVersion: "1.2.1-dev.7", informationOnly: true) else {
+			XCTFail("an information-only item has nothing to install")
+			return
+		}
+		XCTAssertFalse(informational.isEmpty)
+	}
+
+	func testChosenVersionInstallsWithoutAPromptOnceOnly() throws {
+		let presenter = RecordingPresenter()
+		let (driver, _) = try makeDriver("fr", presenter: presenter)
+		var replies: [SPUUserUpdateChoice] = []
+
+		driver.consentToInstall(version: "1.2.1-dev.7")
+		driver.presentUpdateFound(version: "1.2.1-dev.7", stage: .notDownloaded, userInitiated: true,
+								  informationOnly: false) { replies.append($0) }
+		XCTAssertTrue(presenter.prompts.isEmpty, "the menu click was the decision: no second prompt")
+		XCTAssertEqual(replies, [.install])
+
+		// The consent belonged to that check: the next one asks again.
+		driver.presentUpdateFound(version: "1.2.1-dev.7", stage: .notDownloaded, userInitiated: true,
+								  informationOnly: false) { replies.append($0) }
+		XCTAssertEqual(presenter.prompts.count, 1)
+		XCTAssertEqual(replies, [.install])
+	}
+
+	func testAnotherVersionThanTheChosenOneIsOffered() throws {
+		let presenter = RecordingPresenter()
+		var logged: [String] = []
+		let catalog = try Self.localization("fr")
+		let driver = CatalogUpdateUserDriver(
+			textsProvider: { UpdatePromptTexts(localization: catalog) },
+			presenter: presenter,
+			currentVersion: { "1.2.1-dev.6" },
+			log: { logged.append($0) })
+		var replies: [SPUUserUpdateChoice] = []
+
+		driver.consentToInstall(version: "1.2.1-dev.7")
+		driver.presentUpdateFound(version: "1.2.1-dev.8", stage: .notDownloaded, userInitiated: true,
+								  informationOnly: false) { replies.append($0) }
+		XCTAssertEqual(presenter.prompts.count, 1, "a release the user did not choose is offered")
+		XCTAssertTrue(replies.isEmpty)
+		XCTAssertTrue(logged.contains { $0.contains("1.2.1-dev.8") && $0.contains("1.2.1-dev.7") },
+			"the log says why the prompt came back")
+	}
+
 	/// Maintainer report 2026-12-18: after Install, a second prompt still asked
 	/// « Install and relaunch » or « Install on quit ». A staged update was
 	/// already chosen: it installs and relaunches at once (install-without-reprompt).
