@@ -574,7 +574,7 @@ runs:
         # A fast prerelease says what it skipped before anything else.
         if [ "$FAST" = true ]; then
             {
-                printf '> **Pré-version rapide, non testée par la CI complète.** Built from commit `%s` without the unit, integration, end-to-end and installation suites of the full CI: install it only to try a fix.\n' "$RELEASE_SHA"
+                printf '> **Fast prerelease, not tested by the full CI.** Built from commit `%s` without the unit, integration, end-to-end and installation suites of the full CI: install it only to try a fix.\n' "$RELEASE_SHA"
                 # The macOS E2E stage also qualifies the managed Ollama
                 # runtime and writes the native qualification receipts; the
                 # fast path skipped both, so the notes say the build is not

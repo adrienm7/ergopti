@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/i18n",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Loads the user-facing strings of every locale with their fallback cascade, for the three drivers and the WebView pages.",
+	"license": "MIT",
+	"main": "src/common/core.lua"
+}

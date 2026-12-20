@@ -203,7 +203,7 @@ labelled a second shortcut, never presented as isolated.
 
 ### project-a-cloud-provider-is-catalogue-data
 
-A cloud provider is a row of `_shared/ai/data/api_providers.json`; the three
+A cloud provider is a row of `packages/services/ai/catalog/common/api_providers.json`; the three
 drivers read it generically, so adding one needs no driver code. Two shapes
 carry what a plain key and address cannot: a `base_url` holding `{name}`
 placeholders is an address the add-entry form fills (`api_url_template.lua`,
@@ -224,7 +224,7 @@ is the canonical key set; developer logs remain English.
 
 ### project-a-page-that-builds-labels-from-data-waits-for-i18n
 
-`_shared/ui/i18n.js` fills `data-i18n` attributes and stores the active locale
+`packages/services/i18n/src/web/i18n.js` fills `data-i18n` attributes and stores the active locale
 in `window._i18n_strings`, but a page that builds its text from data (the layer
 editor's keys, actions and picker) has nothing to read until the locale fetch
 lands. Draw again on the `i18n:applied` DOM event i18n.js fires after every
@@ -403,7 +403,7 @@ after a digit, none after a hyphen).
 Maintainer rule (2026-09-30): the user never names a remote API entry. Every
 tray names it `<provider>/<model>`, with the model and base URL its requests
 use, adding the host and then the order when two entries share that name:
-`_shared/ai/engine/api/entry_names.lua` (macOS `api_panel`, Linux
+`packages/services/ai/src/common/engine/api/entry_names.lua` (macOS `api_panel`, Linux
 `llm_backend_rows`) and its Windows port `_LLM_ApiEntryNames` in
 `menu_api_entries.ahk`, all replaying
 `_shared/tests/corpus/llm/api_entry_names_vectors.json`. The stored name field
@@ -935,7 +935,7 @@ unauthenticated GitHub API limit (60 requests per hour per IP), so frequent
 restarts exhaust it. macOS and Windows keep the release list and its ETag across
 restarts and send `If-None-Match`; every driver names an exhausted limit (403 or
 429 with `X-RateLimit-Remaining: 0`) with its UTC reset through one shared
-sentence (`_shared/updater/engine/rate_limit.lua`). When the API gives no list,
+sentence (`packages/services/updater/src/common/engine/rate_limit.lua`). When the API gives no list,
 the macOS checks read the public releases Atom feed
 (`release_sources.feed_release_list`): Sparkle installs from the appcast, so
 tags suffice. A Versions-window install from a feed-only list takes only the
@@ -950,13 +950,13 @@ release whose digest came neither from the API nor from a verified signature.
 ### project-loopback-probes-use-the-ipv4-literal
 
 Every local AI endpoint the drivers probe is an IPv4 literal: Ollama and MLX
-(`127.0.0.1`) and the local servers of `_shared/ai/data/local_servers.json`
+(`127.0.0.1`) and the local servers of `packages/services/ai/catalog/common/local_servers.json`
 (oMLX, LM Studio, llama.cpp / LocalAI, Jan), which all bind `127.0.0.1` by
 default. The name `localhost` may resolve to `::1` first, where they do not
 listen, follow the system proxy, or answer slowly on Windows; with it the macOS
 sweep of #99 found no running oMLX. A configured entry may still say
 `localhost`: endpoint affinity compares scheme, port and path, never the host
-(`_shared/ai/engine/local_servers/auth.lua`). Action: a new local backend default
+(`packages/services/ai/src/common/engine/local_servers/auth.lua`). Action: a new local backend default
 uses `127.0.0.1`, and a sweep logs each server's answer, not only the total.
 
 ### project-route-plan-is-for-environment-only-clients

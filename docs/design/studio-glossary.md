@@ -9,7 +9,7 @@ the 19 other locales follow the table at the end, which lists each catalogue's
 own word. A new Studio string uses these words; a string that needs a new
 concept adds it here in the same commit.
 
-The strings live in `static/ergopti_plus/_shared/core/i18n/data/locales/`
+The strings live in `packages/services/i18n/locales/`
 under the `layout_editor.`, `layout_analysis.`, `layout_optimizer.` and
 `layout_manager.` keys (skill `i18n`).
 

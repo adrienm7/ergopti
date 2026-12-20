@@ -1,0 +1,23 @@
+{
+	"schema": 1,
+	"name": "i18n",
+	"kind": "package",
+	"description": "Loads the user-facing strings of every locale with their fallback cascade, for the three drivers and the WebView pages.",
+	"entry": "src/common/core.lua",
+	"test": "npm run test:locale-resolution-single-source",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{ "task": "Translate a user-facing string", "path": "locales" },
+		{
+			"task": "Add a locale or change the locale order",
+			"path": "catalog/common/locale_order.json"
+		},
+		{ "task": "Change how a locale is resolved and falls back", "path": "src/common/core.lua" },
+		{ "task": "Change how a WebView page loads its strings", "path": "src/web/i18n.js" }
+	]
+}

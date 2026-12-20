@@ -23,6 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { fillCatalogue } = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
@@ -41,7 +42,7 @@ for (const f of fs.readdirSync(LOCALES).sort()) {
 	if (f.endsWith('.json')) {
 		catalogues.set(
 			f.slice(0, -'.json'.length),
-			JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8'))
+			fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8')))
 		);
 	}
 }

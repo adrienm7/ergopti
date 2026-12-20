@@ -1161,10 +1161,7 @@ function checkFastBody(modules) {
 	const former = products.manifest.products.app.former[0].asset_stem;
 	const [exe, app, deb] = [`${former}.exe`, `${former}.app.zip`, `${current}-linux-amd64.deb`];
 	const full = buildCiBody(CI_ENV, CHANGELOG_MD);
-	expect(
-		!full.includes('Pré-version rapide'),
-		'a full release body must not carry the fast notice'
-	);
+	expect(!full.includes('Fast prerelease'), 'a full release body must not carry the fast notice');
 	for (const asset of [exe, app, deb])
 		expect(full.includes('/' + asset + ')'), `the full body must link ${asset}`);
 	expect(
@@ -1179,7 +1176,7 @@ function checkFastBody(modules) {
 			CHANNEL: 'dev',
 			PLATFORMS: 'windows',
 			FAST: 'true',
-			NOTES: 'Pré-version de test Windows'
+			NOTES: 'Windows test prerelease'
 		},
 		CHANGELOG_MD
 	);
@@ -1190,14 +1187,14 @@ function checkFastBody(modules) {
 	);
 	expect(
 		fast.includes(
-			'> **Pré-version rapide, non testée par la CI complète.** Built from commit `' +
+			'> **Fast prerelease, not tested by the full CI.** Built from commit `' +
 				CI_ENV.RELEASE_SHA +
 				'`'
-		) && fast.includes('>\n> Pré-version de test Windows\n'),
+		) && fast.includes('>\n> Windows test prerelease\n'),
 		'the fast body must open with the notice, the commit and the maintainer line'
 	);
 	expect(
-		fast.indexOf('Pré-version rapide') < fast.indexOf('## Downloads'),
+		fast.indexOf('Fast prerelease') < fast.indexOf('## Downloads'),
 		'the fast notice must precede the downloads'
 	);
 	for (const asset of [exe, 'Ergopti_windows.exe', 'Ergopti_windows_layout.zip'])

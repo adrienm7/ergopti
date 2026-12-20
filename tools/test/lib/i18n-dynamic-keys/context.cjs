@@ -88,7 +88,12 @@ function literal(rel, name) {
 	if (!m) throw new Error(`${rel} declares no ${name}`);
 	let start = m.index + m[0].length;
 	// Object.freeze( [...] ) and similar wrappers.
-	const wrapper = /^(?:Object\.freeze|Map|Set)\s*\(\s*/.exec(text.slice(start));
+	// A Lua table closed by a helper: closed("note", { ... }).
+	const wrapper = (
+		ext === '.lua'
+			? /^[A-Za-z_]\w*\s*\(\s*(?:"[^"]*"\s*,\s*)?/
+			: /^(?:Object\.freeze|Map|Set)\s*\(\s*/
+	).exec(text.slice(start));
 	if (wrapper) start += wrapper[0].length;
 	const open = text[start];
 	const close = { '[': ']', '{': '}' }[open];

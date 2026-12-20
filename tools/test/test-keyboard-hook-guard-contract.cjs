@@ -151,6 +151,81 @@ check(
 	'run_all.ahk must include the module and its test'
 );
 
+// The stall report and the UIA poll's spawn rule are structural facts of the
+// whole driver: a scan of every window event procedure and of the poll's body,
+// pinned here rather than by AHK tests that read the driver's source.
+function driverFiles(directory) {
+	const files = [];
+	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+		const full = path.join(directory, entry.name);
+		if (entry.isDirectory()) {
+			if (full !== path.join(WIN, 'tests')) files.push(...driverFiles(full));
+		} else if (entry.name.toLowerCase().endsWith('.ahk')) files.push(full);
+	}
+	return files;
+}
+const driver = driverFiles(WIN)
+	.map((file) => stripAhkComments(read(file)))
+	.join('\n');
+/** The braced body of a top-level function definition, or '' when none. */
+function funcBody(name) {
+	const head = new RegExp(`^[ \\t]*${name}\\([^)\\n]*\\)\\s*\\{`, 'm').exec(driver);
+	if (!head) return '';
+	let depth = 0;
+	for (let i = head.index + head[0].length - 1; i < driver.length; i++) {
+		const c = driver[i];
+		if (c === '"' || c === "'") {
+			const end = driver.indexOf(c, i + 1);
+			const eol = driver.indexOf('\n', i + 1);
+			if (end !== -1 && (eol === -1 || end < eol)) i = end;
+			continue;
+		}
+		if (c === '{') depth++;
+		else if (c === '}' && --depth === 0) return driver.slice(head.index, i + 1);
+	}
+	return '';
+}
+// (stall-attribution-2026-12-17) A WinEventProc takes seven parameters: every
+// CallbackCreate of seven is one, and each counts itself so a backlog shows.
+const winEventProcs = new Set();
+for (const m of driver.matchAll(/CallbackCreate\(\s*(\w+)\s*,\s*("[^"]*")?\s*,\s*7\s*\)/g))
+	winEventProcs.add(m[1]);
+check(
+	winEventProcs.size >= 5,
+	`the scan must find the driver's window event procedures (found ${winEventProcs.size})`
+);
+for (const proc of winEventProcs) {
+	const body = funcBody(proc);
+	check(
+		body.includes('HotPath_NoteWinEvent()'),
+		`${proc} is a window event procedure: it must count itself for the stall report`
+	);
+}
+// (uia-spawn-quiet, field log 2026-12-17) Creating the UIA worker inline held
+// the hook's thread 655 ms: the poll skips a tick whose worker is not ready and
+// asks the quiet admission before its own segment opens.
+const poll = funcBody('_UIA_SelectionPollTick');
+check(poll !== '', '_UIA_SelectionPollTick() must exist in the driver source');
+check(!/UIASW_Start\(/.test(poll), 'the selection poll must not create the worker inline');
+const readyPos = poll.indexOf('if !UIASW_IsReady() {');
+const quietPos = poll.indexOf('UIASW_StartWhenQuiet()');
+const segmentPos = poll.indexOf('_HpPoll := HotPath_Now()');
+check(
+	readyPos >= 0 && quietPos > readyPos && segmentPos > quietPos,
+	'a worker that is not ready must skip the tick through UIASW_StartWhenQuiet before the UIA.SelectionPoll segment opens'
+);
+for (const caller of ['UIASW_WarmStart', '_HsTplSourceUrl']) {
+	const body = funcBody(caller);
+	check(
+		!/UIASW_Start\(/.test(body),
+		`${caller} must start the worker through UIASW_StartWhenQuiet, which keeps the memory gate`
+	);
+}
+check(
+	funcBody('UIASW_StartWhenQuiet').includes('HotPath_LogIfSlow("UIA.WorkerSpawn"'),
+	'the spawn is timed under its own segment so a stall it causes names it'
+);
+
 for (const file of [
 	guardPath,
 	path.join(WIN, 'tests/unit/platform/input/test_keyboard_hook_guard.ahk')

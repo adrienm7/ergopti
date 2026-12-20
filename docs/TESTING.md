@@ -131,7 +131,7 @@ comments and do not count as executed or passed. `--only` does not override
 this admission rule. The runner calls `ExitApp` when execution finishes.
 
 Run the suite on the interpreter the release exe ships, named by
-`static/ergopti_plus/_shared/updater/data/windows_release_toolchain.json`
+`packages/services/updater/catalog/common/windows_release_toolchain.json`
 (`runtime.version`): the hook's prefix-key and key-up rules differ between
 AutoHotkey releases, and a runtime-contract case fails on any other version.
 

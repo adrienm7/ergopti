@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/updater",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares.",
+	"license": "MIT",
+	"main": "src/common/data/version.js"
+}

@@ -25,6 +25,7 @@
 const fs = require('fs');
 const toml = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
+const { fillCatalogue } = require('../lib/products.cjs');
 
 const SOURCE = shared('core', 'ui', 'data', 'native_theme.toml');
 const TARGET = shared('core', 'ui', 'engine', 'native_theme_data.lua');
@@ -178,7 +179,7 @@ function emitAhk(theme, accentColors) {
 
 const theme = toml.parse(fs.readFileSync(SOURCE, 'utf8'));
 const accentColors = toml.parse(fs.readFileSync(TOOLTIP_SOURCE, 'utf8')).accent_colors;
-validate(theme, JSON.parse(fs.readFileSync(LOCALE_SOURCE, 'utf8')), accentColors);
+validate(theme, fillCatalogue(JSON.parse(fs.readFileSync(LOCALE_SOURCE, 'utf8'))), accentColors);
 fs.writeFileSync(TARGET, emit(theme, accentColors), 'utf8');
 fs.writeFileSync(AHK_TARGET, emitAhk(theme, accentColors), 'utf8');
 console.log('[OK] Generated the shared native theme data.');

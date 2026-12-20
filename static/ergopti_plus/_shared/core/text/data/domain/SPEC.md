@@ -41,7 +41,7 @@ port them faithfully and validate against their test vectors.
 > **Note — LLM output diff-coloring.** It used to have a JS reference here
 > (`TokenParser.js`, a word-level prefix diff). That was superseded by the
 > 2-tier intra-word semantic diff `process_prediction`, whose canonical home is
-> `_shared/ai/engine/api/parser_core.lua` (AHK port `windows/ai/engine/api/parser.ahk`),
+> `packages/services/ai/src/common/engine/api/parser_core.lua` (AHK port `packages/services/ai/src/windows/engine/api/parser.ahk`),
 > pinned cross-driver by `_shared/tests/corpus/llm/process_prediction_vectors.json`.
 > `TokenParser.js` was removed (2026-06-13) as superseded, orphaned dead code.
 
@@ -52,9 +52,9 @@ port them faithfully and validate against their test vectors.
 ```
 Ports (OS adapters)       Domain modules             Shared assets
 ────────────────────      ──────────────────         ─────────────
-KeyboardHook ──────────▶  Registry                   _shared/ai/data/profiles.json
-TextSender   ◀──────────  Expander ──────────────▶   _shared/ai/data/inference.json
-TooltipRenderer ◀───────  (LLM output diff-coloring → _shared/ai/engine/api/parser_core.lua)
+KeyboardHook ──────────▶  Registry                   packages/services/ai/catalog/common/profiles.json
+TextSender   ◀──────────  Expander ──────────────▶   packages/services/ai/catalog/common/inference.json
+TooltipRenderer ◀───────  (LLM output diff-coloring → packages/services/ai/src/common/engine/api/parser_core.lua)
 HttpClient   ◀──────────  PromptBuilder (ref impl)
 TimerScheduler ◀────────  ProfileSelector (ref impl)
 Notifier     ◀──────────  Terminators (catalogue)

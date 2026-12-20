@@ -207,7 +207,7 @@ gated on Windows only (15 Lua call-site files to pair first).
 The managed Ollama campaign (November 20, 2026) fixed OLL-01 to OLL-03: Linux
 pulls a digest-mismatched model once more and then names the mismatch, as
 Windows and macOS do, from one shared class table
-(`_shared/ai/data/ollama_pull_errors.json`) and one corpus
+(`packages/services/ai/catalog/common/ollama_pull_errors.json`) and one corpus
 (`_shared/tests/corpus/llm/ollama_pull_error_vectors.json`); a Windows model
 pull has its own ceiling (`[llm] ollama_model_pull_timeout_ms`, read by Linux
 too) instead of the 30 min install budget; and the stale owners of the

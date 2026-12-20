@@ -168,7 +168,7 @@ ne jamais l'éditer à la main.
 | `_shared/core/timing/data/constants.toml` (523 l)                                    | tous les délais nommés                                                       | non                        | les trois                                           | `test-keystats-timings-single-source` etc.        |
 | `_shared/core/ui/data/tooltip/constants.toml` (360 l)                                | style visuel de l'infobulle                                                  | non                        | Windows + macOS (échec bruyant si manquant)         | `test:tooltip-shared-style` (partiel)             |
 | `_shared/ai/data/*.json`                                                             | fournisseurs, modèles, profils, défauts, layout du menu IA                   | `models.json` **oui**      | les trois (partiellement)                           | famille `*-single-source`                         |
-| `_shared/core/i18n/data/locales/en.json` + 20 autres                                 | **toutes** les chaînes visibles par l'utilisateur                            | non                        | les trois + les webviews                            | `test_locale_json_valid.ahk`                      |
+| `packages/services/i18n/locales/en.json` + 20 autres                                 | **toutes** les chaînes visibles par l'utilisateur                            | non                        | les trois + les webviews                            | `test_locale_json_valid.ahk`                      |
 | `_shared/layouts/data/keycodes/{azerty,evdev}.json`                                  | espaces de codes de touches                                                  | non                        | heatmap métriques + agrégateur macOS                | `test:keycode-data-js-parity`                     |
 | `_shared/metrics/data/db/schema.sql` (661 l, 44 tables)                              | le DDL des métriques                                                         | non                        | les trois                                           | —                                                 |
 | `_shared/core/ports/*.spec.js` (20) + `contracts.json`                               | les contrats de ports                                                        | `contracts.json` **oui**   | la suite JS + macOS                                 | `test:port-compliance`                            |
@@ -427,7 +427,7 @@ l'application » (copier/coller/annuler). Voir le runbook §10.2.
 ```
 _shared/ai/data/*.json          données : fournisseurs, modèles, profils, défauts
 _shared/core/text/data/domain/*.js            implémentation de référence JS (jamais exécutée par un driver)
-_shared/ai/engine/                    runtime Lua : parser (842 l), prompt_builder, profile_selector
+packages/services/ai/src/common/engine/                    runtime Lua : parser (842 l), prompt_builder, profile_selector
    ├── macos : deux shims fins + un wrapper i18n
    ├── linux : consomme prompt_builder + profile_selector, PAS le parser
    └── windows : prompt_builder « généré » ; parser écrit à la main (946 l)
@@ -553,15 +553,15 @@ jamais eu d'autre forme que la page partagée.
 
 ### 6.11 Socle transverse
 
-| Bibliothèque                          | État                                                                                                                                                                                       |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **TOML**                              | **exemplaire.** Un codec partagé (1 733 l), trois shims d'une ligne sur macOS, une barrière de pureté, deux corpus rejoués par les trois suites. Copiez ce patron                          |
-| **locale (lookup + cascade)**         | bon. Un cœur partagé, deux wrappers fins, un corpus. L'AHK réimplémente la cascade (inévitable) et s'accorde                                                                               |
-| **updater (algorithmes purs)**        | bon. `version` + `release_parser` partagés et rejoués partout ; le transport est triple, majoritairement à raison                                                                          |
-| **logger**                            | ⚠ deux implémentations de ~1 100 lignes de la même spec de 300 lignes, plus un cœur partagé de 281 lignes que **seul Linux charge — et sur Linux rien n'est écrit**                       |
-| **paths**                             | ⚠ Windows et macOS résolvent en un point (avec contournements documentés) ; **Linux n'a aucun résolveur**, d'où deux bugs vivants                                                         |
-| **i18n (couche au-dessus de locale)** | ⚠ trois wrappers indépendants aux fonctionnalités différentes ; la table des 21 locales écrite en dur 3 fois (16 entrées sur Linux) ; `_shared/ui/i18n.js` n'a **aucune** chaîne de repli |
-| **healthcheck**                       | bon, sauf que `warn_count`/`err_count` signifient deux choses différentes derrière un seul nom de champ                                                                                    |
+| Bibliothèque                          | État                                                                                                                                                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **TOML**                              | **exemplaire.** Un codec partagé (1 733 l), trois shims d'une ligne sur macOS, une barrière de pureté, deux corpus rejoués par les trois suites. Copiez ce patron                                              |
+| **locale (lookup + cascade)**         | bon. Un cœur partagé, deux wrappers fins, un corpus. L'AHK réimplémente la cascade (inévitable) et s'accorde                                                                                                   |
+| **updater (algorithmes purs)**        | bon. `version` + `release_parser` partagés et rejoués partout ; le transport est triple, majoritairement à raison                                                                                              |
+| **logger**                            | ⚠ deux implémentations de ~1 100 lignes de la même spec de 300 lignes, plus un cœur partagé de 281 lignes que **seul Linux charge — et sur Linux rien n'est écrit**                                           |
+| **paths**                             | ⚠ Windows et macOS résolvent en un point (avec contournements documentés) ; **Linux n'a aucun résolveur**, d'où deux bugs vivants                                                                             |
+| **i18n (couche au-dessus de locale)** | ⚠ trois wrappers indépendants aux fonctionnalités différentes ; la table des 21 locales écrite en dur 3 fois (16 entrées sur Linux) ; `packages/services/i18n/src/web/i18n.js` n'a **aucune** chaîne de repli |
+| **healthcheck**                       | bon, sauf que `warn_count`/`err_count` signifient deux choses différentes derrière un seul nom de champ                                                                                                        |
 
 ---
 
@@ -723,7 +723,7 @@ correspondant du plan. Si l'écart vous choque, c'est l'intérêt du plan.
 
 1. `_shared/shortcuts/data/actions/actions.toml` : ajouter `[sg_actions.copy_word]` avec
    `platform = "all"`, puis ajouter l'id à `[sg_order].items` dans le bon groupe.
-2. `_shared/core/i18n/data/locales/en.json` : ajouter `"sg_actions.copy_word"`, puis
+2. `packages/services/i18n/locales/en.json` : ajouter `"sg_actions.copy_word"`, puis
    `python tools/locale/check_locales.py --fix` pour la propager aux 20 autres locales.
 3. `windows/gestures/engine/actions.ahk` : ajouter la lambda dans `GESTURE_ACTIONS`.
 4. `macos/gestures/engine/actions.lua` : ajouter l'entrée `sg(...)`.
@@ -921,7 +921,7 @@ sur Linux**.
 **Règle absolue du projet : aucune chaîne visible n'est écrite en dur, nulle part, webviews
 incluses.** 21 langues.
 
-1. Ajouter la clé dans `_shared/core/i18n/data/locales/en.json` — c'est le jeu de clés canonique.
+1. Ajouter la clé dans `packages/services/i18n/locales/en.json` — c'est le jeu de clés canonique.
 2. `python tools/locale/check_locales.py --fix` — remplit la clé dans les 20 autres locales
    avec le texte anglais comme placeholder. Les traductions viennent après.
 3. Lire : `t("ma.cle")` (AHK), `i18n.get("ma.cle")` (macOS/Linux), `data-i18n` (webviews
@@ -933,7 +933,7 @@ incluses.** 21 langues.
 `printf` : un `%d` fuirait verbatim dans l'UI.
 ⚠ Seul l'AHK **avertit** quand une clé ne résout pas ; macOS et Linux retournent la clé en
 silence. Une clé périmée est donc invisible sur deux drivers sur trois.
-⚠ `_shared/ui/i18n.js` n'a **aucune chaîne de repli** : une locale partiellement traduite
+⚠ `packages/services/i18n/src/web/i18n.js` n'a **aucune chaîne de repli** : une locale partiellement traduite
 affiche des libellés **vides** dans toutes les webviews partagées.
 
 ### 10.8 Ajouter une fenêtre de configuration (webview)

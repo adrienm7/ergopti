@@ -166,30 +166,5 @@ Test("meta uia-poll: timeout retires the old selection snapshot (uia-worker-dead
 Test("meta uia-poll: unchanged focus/input context is not re-probed",
 	_UPB_UnchangedInputsAreNotReprobed)
 
-; Field log of 2026-12-17 18:59:48: UIA.SelectionPoll held the keyboard hook's
-; thread 655 ms. The segment did not call UIA; it created the worker process
-; (UIASW_Start) after the startup backoff expired, on a PC with 98 % of its
-; memory in use. The poll must skip a tick whose worker is not ready, ask the
-; quiet admission (memory and idle gated), and open its own segment only after.
-_UPB_PollNeverSpawnsInline() {
-	Body := _UPB_Body()
-	Assert(!RegExMatch(Body, "UIASW_Start\("),
-		"the selection poll must not create the worker inline; a process start waits on paging (uia-spawn-quiet)")
-	ReadyPos := InStr(Body, "if !UIASW_IsReady() {")
-	QuietPos := InStr(Body, "UIASW_StartWhenQuiet()")
-	SegmentPos := InStr(Body, "_HpPoll := HotPath_Now()")
-	Assert(ReadyPos > 0 && QuietPos > ReadyPos && SegmentPos > QuietPos,
-		"a worker that is not ready must skip the tick through UIASW_StartWhenQuiet before the UIA.SelectionPoll segment opens")
-	for Caller in ["UIASW_WarmStart", "_HsTplSourceUrl"] {
-		CallerBody := _DriverFuncBody(Caller)
-		if (CallerBody != "")
-			Assert(!RegExMatch(CallerBody, "UIASW_Start\("),
-				Caller . " must start the worker through UIASW_StartWhenQuiet, which keeps the memory gate")
-	}
-	Quiet := _DriverFuncBody("UIASW_StartWhenQuiet")
-	Assert(InStr(Quiet, 'HotPath_LogIfSlow("UIA.WorkerSpawn"') > 0,
-		"the spawn is timed under its own segment so a stall it causes names it")
-}
-
-Test("meta uia-poll: the poll never creates the worker inline (uia-spawn-quiet)",
-	_UPB_PollNeverSpawnsInline)
+; The poll never creates the UIA worker inline (uia-spawn-quiet): a structural
+; fact pinned by tools/test/test-keyboard-hook-guard-contract.cjs.

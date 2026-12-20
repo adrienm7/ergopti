@@ -59,6 +59,7 @@ const MACOS_STAR_SLOT = ROOT + 'macos/shortcuts/engine/star_slot.lua';
 const MACOS_TAP_KEYS = ROOT + 'macos/shortcuts/engine/tap_keys.lua';
 const MACOS_REMAP = ROOT + 'macos/keyboard/engine/runtime/config.lua';
 const MACOS_INSTALL_PROGRESS = ROOT + 'macos/keyboard/engine/runtime/install_progress.lua';
+const SHARED_INSTALL_NAMES = ROOT + '_shared/keyboard/engine/runtime_install_names.lua';
 const MACOS_INSTALL_PROGRESS_UI = ROOT + 'macos/keyboard/ui/runtime_install_progress.lua';
 const MACOS_REMAP_ACTIONS = ROOT + 'macos/keyboard/data/actions.json';
 
@@ -583,11 +584,11 @@ module.exports = [
 	{
 		prefix: 'karabiner.install_progress.note.',
 		files: [MACOS_INSTALL_PROGRESS_UI],
-		source: 'the notes of keyboard/engine/runtime/install_progress.lua M.NOTES',
+		source: 'the notes of _shared/keyboard/engine/runtime_install_names.lua M.NOTE',
 		keys: () =>
 			ctx.keysOf(
 				'karabiner.install_progress.note.',
-				Object.values(ctx.literal(MACOS_INSTALL_PROGRESS, 'M.NOTES'))
+				Object.values(ctx.literal(SHARED_INSTALL_NAMES, 'M.NOTE'))
 			)
 	},
 	{

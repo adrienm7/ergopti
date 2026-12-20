@@ -247,7 +247,7 @@ launched on the oldest supported glibc (Ubuntu 22.04), a symbol-version check
 refuses anything newer, and a closure check refuses any other library an ELF
 file needs that the image does not carry. The list of what the recipient
 supplies, with the reason for each group, is
-`_shared/updater/data/linux_appimage_recipient_libraries.json`.
+`packages/services/updater/catalog/common/linux_appimage_recipient_libraries.json`.
 
 Requirements:
 

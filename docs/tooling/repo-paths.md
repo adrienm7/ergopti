@@ -64,7 +64,8 @@ every movable root whose baseline count is zero to a throwaway name with the
 mover, then builds the site and runs a fast subset. It runs in the Common
 integration lot `integration-generators-and-parity`. Its reach grows as the
 baseline shrinks. A root the public map serves moves inside the folder that
-serves it, so the generators that derive its URLs still resolve it.
+serves it, so the generators that derive its URLs still resolve it. A module
+root (a folder with `module.json`) is never movable: its folder is its name.
 
 `.github/workflows/rename-drill.yml` runs it nightly and on every `dev` push
 that changes `manifest/`, the mover or the drill: a Linux job moves and
@@ -139,6 +140,9 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `analyzer`                      | `packages/analysis/analyzer`                                             | `{packages}/analysis/analyzer`                             |
 | `metrics`                       | `packages/services/metrics`                                              | `{packages}/services/metrics`                              |
 | `optimizer`                     | `packages/analysis/optimizer`                                            | `{packages}/analysis/optimizer`                            |
+| `ai.package`                    | `packages/services/ai`                                                   | `{packages}/services/ai`                                   |
+| `updater.package`               | `packages/services/updater`                                              | `{packages}/services/updater`                              |
+| `i18n.package`                  | `packages/services/i18n`                                                 | `{packages}/services/i18n`                                 |
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`                                | `{corpus}/catalog/common`                                  |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`                             | `{corpus}/catalog/languages`                               |
 | `ergopti.linux`                 | `static/ergopti/linux`                                                   | `{ergopti}/linux`                                          |
