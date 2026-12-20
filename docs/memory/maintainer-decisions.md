@@ -4425,3 +4425,11 @@ modifier, never the physical key: the advised Karabiner remap sends right Option
 and its sentinels run the chord then. The chord is a sequence (right Option pressed, then the slot's key, nothing
 between), so a symbol typed with right Option then Return stays text. Action: never name or accept right Command for a
 script chord; `script_control.chord_holder` is always `right_option`.
+
+## Release notes are written in English (2026-12-20)
+
+The maintainer saw French in the v1.2.1-dev.4 and v1.2.1-dev.5 release bodies: the fast prerelease notice and the
+`notes` line passed to `prerelease-fast.yml`. Every release text is English, like the code and the commits; only the
+French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/fast-prerelease-plan.sh`
+refuses a notes line with a French letter or quote. The two published bodies were left as they are, by the
+maintainer's choice. Action: write every release title, notes line and body in English.
