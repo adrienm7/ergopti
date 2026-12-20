@@ -127,37 +127,62 @@ body:has(> main.layout-train) {
 	min-width: 0;
 }
 
+/* Every pointer target keeps theme.css's 44 px minimum (WCAG 2.5.5). */
 .layout-train select,
 .layout-train button {
 	font: inherit;
 	max-width: 100%;
-	min-height: 2.4em;
 }
 
-.layout-train button {
+.layout-train :is(button, .tr-file) {
+	align-items: center;
 	background: var(--theme-accent-soft);
 	border: 1px solid var(--theme-accent);
 	border-radius: 8px;
 	color: var(--theme-text);
 	cursor: pointer;
 	font-weight: 600;
+	/* At 200 % text on a phone a label wraps inside its button (WCAG 1.4.10). */
+	overflow-wrap: anywhere;
 	padding: 0 var(--tr-space-4);
 }
 
-.layout-train button.tr-secondary {
+.layout-train :is(button, .tr-file).tr-secondary {
 	background: var(--theme-surface);
 	border-color: var(--theme-separator);
 }
 
-.layout-train :is(button, select, input):focus-visible {
+.layout-train :is(button, select, input):focus-visible,
+.tr-file:focus-within {
 	outline: 3px solid var(--theme-accent);
 	outline-offset: 2px;
+}
+
+/* The import button is the file field's label; the field itself is kept for
+   the keyboard and screen readers, out of sight (the Comparer's picker). */
+.tr-file {
+	display: inline-flex;
+	min-block-size: var(--theme-target-min);
+	position: relative;
+}
+
+.tr-file input[type='file'] {
+	border: 0;
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	min-block-size: 0;
+	min-inline-size: 0;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
 }
 
 .tr-check {
 	align-items: center;
 	flex-direction: row;
-	min-height: 2.4em;
 }
 
 .tr-check input {
@@ -286,6 +311,12 @@ body:has(> main.layout-train) {
 
 .tr-typing:has(.tr-input:disabled) {
 	cursor: progress;
+}
+
+.tr-input-label {
+	display: block;
+	font-weight: 600;
+	padding: var(--tr-space-2) var(--tr-space-3) 0;
 }
 
 .tr-next {

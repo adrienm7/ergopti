@@ -86,8 +86,7 @@ const MARKUP = `<header class="tr-header">
 		<label for="tr-layout" data-i18n="layout_train.layout_label"></label>
 		<span class="tr-inline">
 			<select id="tr-layout"></select>
-			<button id="tr-import" type="button" class="tr-secondary" data-i18n="layout_train.import"></button>
-			<input id="tr-import-file" type="file" hidden />
+			<label class="tr-file tr-secondary"><span data-i18n="layout_train.import"></span><input id="tr-import-file" type="file" /></label>
 		</span>
 	</p>
 	<p class="tr-field">
@@ -120,7 +119,7 @@ const MARKUP = `<header class="tr-header">
 	<h2 id="tr-typing-title" class="tr-visually-hidden" data-i18n="layout_train.typing_title"></h2>
 	<dl class="tr-stats" id="tr-stats"></dl>
 	<label class="tr-typing" for="tr-input">
-		<span class="tr-visually-hidden" data-i18n="layout_train.input_label"></span>
+		<span class="tr-input-label" data-i18n="layout_train.input_label"></span>
 		<span class="tr-text" id="tr-text" aria-hidden="true"><span class="tr-done"></span><span class="tr-wrong"></span><span class="tr-current"></span><span class="tr-rest"></span></span>
 		<input id="tr-input" class="tr-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tr-next tr-help" data-train-state="loading" disabled />
 	</label>
@@ -511,11 +510,8 @@ function mount(root) {
 	function setReady(ready) {
 		field.disabled = !ready;
 		field.dataset.trainState = ready ? 'ready' : 'loading';
+		// The focus never moves by itself on load: the visitor clicks the text or tabs to it.
 		field.setAttribute('aria-busy', String(!ready));
-		if (ready && root.ownerDocument.activeElement !== field && !state.firstFocusDone) {
-			state.firstFocusDone = true;
-			field.focus({ preventScroll: true });
-		}
 	}
 
 	function stopTicking() {
@@ -792,7 +788,6 @@ function mount(root) {
 	}
 
 	$('tr-import-file').accept = FORMATS.EXTENSIONS.map((ext) => `.${ext}`).join(',');
-	$('tr-import').addEventListener('click', () => $('tr-import-file').click());
 	$('tr-import-file').addEventListener('change', async () => {
 		const file = $('tr-import-file').files[0];
 		$('tr-import-file').value = '';

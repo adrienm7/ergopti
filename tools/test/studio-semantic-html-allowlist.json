@@ -758,10 +758,10 @@
 		},
 		{
 			"file": "static/ergopti_plus/_shared/ui/layout_train/train_page.js",
-			"element": "span.tr-visually-hidden",
+			"element": "span.tr-input-label",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The typing field's label text, hidden to the eye inside the label that wraps the drawn text; phrasing content that no element means."
+			"reason": "The typing field's visible label text, inside the label that also wraps the drawn text; a block above that text, phrasing content no element means."
 		},
 		{
 			"file": "static/ergopti_plus/_shared/ui/layout_train/train_page.js",
@@ -818,6 +818,13 @@
 			"count": 1,
 			"kind": "dl-group",
 			"reason": "Groups each measure's dt and dd inside the statistics list, as HTML allows a div to group a dl's name and value."
+		},
+		{
+			"file": "static/ergopti_plus/_shared/ui/layout_train/train_page.js",
+			"element": "span (none)",
+			"count": 1,
+			"kind": "styling-hook",
+			"reason": "The words of the « Import » file picker, whose label is the button: they sit beside the clipped file field inside the label, phrasing content no element means."
 		}
 	],
 	"svelteIgnores": []
