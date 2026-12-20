@@ -14,11 +14,6 @@
 	],
 	"external": [
 		{
-			"target": "ergopti/macos/bundles",
-			"owner": "bundle_keyboard_layout",
-			"reason": "The newest keyboard layout bundle, selected by version in tools/build/build_macos_app.sh."
-		},
-		{
 			"target": "packages/layout/layouts/catalog/common",
 			"root": "resources",
 			"owner": "bundle_layout_registry",

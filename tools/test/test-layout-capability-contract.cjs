@@ -58,12 +58,30 @@ function code(rel) {
 // [capability, os, surface, file, token]: the code line each path needs.
 const PATHS = [
 	// 1. Install, remove and switch.
+	// The layout manager window installs for all users where the OS allows it
+	// (Windows: the elevated registration of the DLLs the page builds from the
+	// layout's source) and adds a layout to the input sources; each host
+	// declares which layouts it can (capabilities).
 	[
 		'install',
 		'windows',
-		'menu',
-		'windows/layouts/engine/system_layout_install.ahk',
-		'SystemLayout_MenuRows('
+		'studio',
+		'windows/layouts/ui/layout_manager/init.ahk',
+		'"install_system", (Native) => LayoutComposer_InstallDll(0, Native),'
+	],
+	[
+		'install',
+		'windows',
+		'studio',
+		'windows/layouts/ui/layout_manager/composer.ahk',
+		'Result := _LayoutComposer_Register(Deps, ["install", Staging], Staging,'
+	],
+	[
+		'install',
+		'windows',
+		'studio',
+		'windows/layouts/ui/layout_manager/init.ahk',
+		'"capabilities", LayoutManager_Capabilities()'
 	],
 	[
 		'install',
@@ -163,23 +181,47 @@ const PATHS = [
 	[
 		'install',
 		'macos',
-		'menu',
-		'macos/layouts/ui/menu/keyboard_layout.lua',
-		'install_user(bundles_dir, latest)'
+		'studio',
+		'macos/layouts/engine/registry/registry.lua',
+		'function M.add_source('
 	],
 	[
-		'remove',
+		'install',
 		'macos',
-		'menu',
-		'macos/layouts/ui/menu/keyboard_layout.lua',
-		'install.remove_user(bundle_name)'
+		'studio',
+		'macos/layouts/engine/registry/registry.lua',
+		'capabilities = M.CAPABILITIES,'
 	],
 	[
-		'remove',
-		'macos',
-		'menu',
-		'macos/layouts/engine/registry/install.lua',
-		'local function remove_user_unlocked('
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/engine/registry/registry.lua',
+		'capabilities = M.capabilities(resolved),'
+	],
+	// « Install for all users » runs the system XKB installer through pkexec
+	// for the Ergopti layouts (maintainer decision, 2026-12-20), and the
+	// window's bridge forwards it.
+	[
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/engine/registry/registry.lua',
+		'function M.install_system('
+	],
+	[
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/engine/registry/system_install.lua',
+		'deps.run("pkexec", privileged, options,'
+	],
+	[
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/ui/layout_manager/bridge.lua',
+		'"select", "install_system" }'
 	],
 	[
 		'install',
@@ -482,7 +524,7 @@ const STUDIO_MESSAGES = [
 
 // layout_menu rows by capability; a row with platforms must carry a reason for the others.
 const MENU_ROWS = {
-	install: ['layout_manager', 'layout_user_install', 'layout_bundle', 'layout_system_install'],
+	install: ['layout_manager'],
 	switch: ['active_layouts', 'layout_switching'],
 	emulate: ['layout_emulation'],
 	tune: [
@@ -584,10 +626,6 @@ function main() {
 	const rows = layoutRows(menu);
 	for (const ids of Object.values(MENU_ROWS))
 		for (const id of ids) failures.push(...rowFailures(rows, id, parity.reasons || {}, locales));
-	// Removing the macOS bundle is its own declared frame, hidden elsewhere with a reason.
-	const remove = (menu.layout_bundle_remove || [])[0];
-	if (!remove || remove.id !== 'layout_remove' || !(remove.platforms || []).includes('hs'))
-		failures.push('menu: the macOS bundle removal row layout_bundle_remove is gone');
 
 	if (failures.length) {
 		console.error('Layout capability contract broken:\n  - ' + failures.join('\n  - '));

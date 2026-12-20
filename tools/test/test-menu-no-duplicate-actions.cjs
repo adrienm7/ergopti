@@ -108,15 +108,7 @@ const LAYOUT_SECTIONS = [
 	},
 	// The pause switch is a block of its own (menu-layout-regroup-2026-12-19).
 	{ header: null, rows: ['list:layout_switching'] },
-	{
-		header: null,
-		rows: [
-			'command:layout_manager',
-			'list:layout_user_install',
-			'list:layout_bundle',
-			'list:layout_system_install'
-		]
-	},
+	{ header: null, rows: ['command:layout_manager'] },
 	// What is emulated: the layout, then its layers and rows, with no separator.
 	{
 		header: 'menu.layout.header_emulation',

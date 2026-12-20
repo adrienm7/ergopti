@@ -23,7 +23,11 @@
  *      Ergopti layouts install offline;
  *   6. a checkout install.sh stages the same helpers below the installed
  *      driver and owns them: it used to copy only the driver tree, so every
- *      layout install failed with "the XKB conversion data is not shipped".
+ *      layout install failed with "the XKB conversion data is not shipped";
+ *   7. the system XKB installer « Install for all users » runs through pkexec
+ *      ships below xkb_system/ with every module it runs and the layout
+ *      version folders it installs from offline (the ++ variant left behind), where
+ *      layouts/engine/registry/system_install.lua looks for it.
  * ==============================================================================
  */
 
@@ -36,6 +40,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -53,6 +58,8 @@ const DRIVER = path.join(DRIVERS, 'linux');
 const HELPERS = path.join(DRIVER, 'install/xkb_helpers.sh');
 const OWNERSHIP = path.join(DRIVER, 'install/ownership.sh');
 const INSTALL_SH = 'static/ergopti_plus/linux/install.sh';
+const SYSTEM_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/system_install.lua');
+const SYSTEM_DIR = 'xkb_system';
 
 /** Quotes one value for Bash. */
 function shellQuote(value) {
@@ -135,12 +142,14 @@ check(
 		try {
 			const expected = [
 				...conversionDataFiles().map((name) => `xkb_generation/data/${name}`),
-				...installerModules().map((name) => `xkb_installation/${name}.py`)
+				...installerModules().map((name) => `xkb_installation/${name}.py`),
+				...systemInstallerFiles().map((name) => `${SYSTEM_DIR}/xkb_installation/${name}`),
+				...systemLayoutFiles().map((name) => `${SYSTEM_DIR}/${name}`)
 			].sort();
 			assert.deepStrictEqual(
 				stagedHelpers(scratch),
 				expected,
-				'the staged helpers are exactly the files the daemon reads, without the Python converter'
+				'the staged helpers are exactly the files the daemon reads or runs, without the Python converter'
 			);
 		} finally {
 			fs.rmSync(scratch, { recursive: true, force: true });
@@ -220,6 +229,73 @@ function installerModules() {
 	}
 	return [...seen].sort();
 }
+
+/** install.sh, its method detection and every Python installer it runs, with their imports. */
+function systemInstallerFiles() {
+	const script = read(`${INSTALLER_DIR}/install.sh`);
+	const scripts = [...script.matchAll(/^SCRIPT_NAME_(?:CLEAN|LEGACY)="([a-z_]+)\.py"$/gm)].map(
+		(m) => m[1]
+	);
+	assert.strictEqual(scripts.length, 2, 'install.sh names its clean and legacy installers');
+	const seen = new Set();
+	const queue = [...scripts];
+	while (queue.length > 0) {
+		const name = queue.shift();
+		if (seen.has(name)) continue;
+		seen.add(name);
+		const source = read(`${INSTALLER_DIR}/${name}.py`);
+		for (const match of source.matchAll(/^from\s+([a-z_]+)\s+import/gm)) {
+			if (fs.existsSync(path.join(ROOT, INSTALLER_DIR, `${match[1]}.py`))) queue.push(match[1]);
+		}
+	}
+	return ['install.sh', 'detect_installation_method.sh', ...[...seen].map((n) => `${n}.py`)].sort();
+}
+
+/** The layout files of every version folder install.sh installs from, without the ++ variant. */
+function systemLayoutFiles() {
+	const linux = repoPaths.abs('ergopti.linux');
+	const out = [];
+	for (const version of fs.readdirSync(linux).filter((name) => /^v\d/.test(name))) {
+		for (const name of fs.readdirSync(path.join(linux, version))) {
+			if (/_plus_plus/.test(name)) continue;
+			if (/\.(xkb|XCompose)$/.test(name) || name === 'xkb_types.txt')
+				out.push(`${version}/${name}`);
+		}
+	}
+	return out.sort();
+}
+
+check('the build requires the system XKB installer where the Lua module looks for it', () => {
+	const missing = systemInstallerFiles()
+		.map((name) => `linux/${SYSTEM_DIR}/xkb_installation/${name}`)
+		.filter((file) => !required.includes(file));
+	assert.deepStrictEqual(missing, [], 'REQUIRED_FILES lacks these system installer files');
+	const module = read(SYSTEM_MODULE);
+	const block = /SCRIPT_CANDIDATES\s*=\s*\{([\s\S]*?)\}/.exec(module);
+	assert.ok(block, `${SYSTEM_MODULE} declares no SCRIPT_CANDIDATES`);
+	assert.deepStrictEqual(
+		block[1].trim().split(/,\s*/).filter(Boolean),
+		[`"${SYSTEM_DIR}/xkb_installation/install.sh"`, 'checkout_candidate()'],
+		'the packaged installer first, then the checkout one'
+	);
+	// checkout_candidate(): back over the driver folder's depth, then into the
+	// layout's Linux folder, both from the paths manifest.
+	assert.ok(module.includes('RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux"]'));
+	const driver = repoPaths.rel('ergoptia.linux');
+	const checkout = `${Array(driver.split('/').length).fill('..').join('/')}/${repoPaths.rel('ergopti.linux')}/xkb_installation/install.sh`;
+	assert.strictEqual(
+		path.resolve(repoPaths.abs('ergoptia.linux'), checkout),
+		path.join(ROOT, INSTALLER_DIR, 'install.sh'),
+		'the source candidate must resolve to the real system installer'
+	);
+	assert.ok(
+		/VERSION = "(v[0-9_]+)"/.test(read(SYSTEM_MODULE)) &&
+			systemLayoutFiles().some((file) =>
+				file.startsWith(`${/VERSION = "(v[0-9_]+)"/.exec(read(SYSTEM_MODULE))[1]}/`)
+			),
+		'the version the Lua module installs ships'
+	);
+});
 
 check('the build requires the user XKB installer with every module it imports', () => {
 	const modules = installerModules();
@@ -308,7 +384,8 @@ check('a checkout install.sh ships and owns the XKB helpers below the installed 
 			`bash ${shellQuote(bashPath(OWNERSHIP))} ${shellQuote(bashPath(DRIVER))} ` +
 				`${shellQuote(bashPath(path.join(DRIVERS, '_shared')))} ${shellQuote(bashPath(lib))} ` +
 				`${shellQuote(bashPath(path.join(stage, 'xkb_generation/data')))} linux/xkb_generation/data ` +
-				`${shellQuote(bashPath(path.join(stage, 'xkb_installation')))} linux/xkb_installation`
+				`${shellQuote(bashPath(path.join(stage, 'xkb_installation')))} linux/xkb_installation ` +
+				`${shellQuote(bashPath(path.join(stage, SYSTEM_DIR)))} linux/${SYSTEM_DIR}`
 		]);
 		assert.strictEqual(replay.status, 0, `the checkout replay failed: ${replay.stderr}`);
 		const source = read(LUA_MODULE);
@@ -321,6 +398,17 @@ check('a checkout install.sh ships and owns the XKB helpers below the installed 
 		assert.ok(
 			fs.existsSync(path.join(lib, 'linux', installerCandidate)),
 			'the installed driver finds its user XKB installer'
+		);
+		const systemCandidate = /SCRIPT_CANDIDATES\s*=\s*\{\s*"([^"]+)"/.exec(read(SYSTEM_MODULE))[1];
+		assert.ok(
+			fs.existsSync(path.join(lib, 'linux', systemCandidate)),
+			'the installed driver finds its system XKB installer'
+		);
+		assert.ok(
+			installer.includes(
+				'"${XKB_HELPERS_STAGE}/${XKB_SYSTEM_FOLDER}" "linux/${XKB_SYSTEM_FOLDER}"'
+			),
+			'install.sh owns the system XKB installer it copies'
 		);
 		const receipt = new Map(
 			fs

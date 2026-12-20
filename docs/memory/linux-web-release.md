@@ -1383,6 +1383,22 @@ registry's `python` dependency; a probe that is not about Python injects it
 (`run_layout_rows_live.lua`) instead of opening the consent dialog;
 `tests/hardware/core/run_managed_python_live.lua` is the network proof.
 
+### project-linux-system-install-splits-at-pkexec
+
+« Install for all users » (`layouts/engine/registry/system_install.lua`) runs the
+system XKB installer `install.sh`, shipped below the driver in `xkb_system/` with
+its version folders (`install/xkb_helpers.sh`), as `pkexec /bin/bash install.sh
+--offline ...`. pkexec hands root a minimal environment (no display, desktop,
+session type, `PYTHON` or `TMPDIR`), so the session-dependent halves stay with
+the user: `detect_installation_method.sh` runs first as the user (it exits 1
+with `METHOD=legacy`, so read its output, not its status), the method and the
+managed Python reach root as arguments (`--installation-method`, `--python`),
+root runs `--skip-activation` and the user `--activate-only`. pkexec exits 126
+when the dialog is dismissed and 127 when no authorization was obtained (no
+polkit agent included); a Flatpak cannot reach the host's pkexec and root
+cannot read an AppImage's FUSE mount, so both grey the action. Action: never
+pkexec a script that can download, and never run the activation as root.
+
 ### project-arch-recipe-repacks-the-release-tarball
 
 `tools/build/PKGBUILD` is a template, not a from-source recipe (maintainer

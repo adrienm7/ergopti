@@ -204,6 +204,14 @@ h1 {
 	margin: 0;
 }
 
+/* Why a greyed action cannot run on this system, beside its button. */
+.action-reason {
+	color: var(--theme-grey-888);
+	flex-basis: 100%;
+	font-size: 11px;
+	margin: 0;
+}
+
 .empty {
 	color: var(--theme-grey-888);
 	font-size: 12px;

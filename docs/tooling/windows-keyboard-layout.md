@@ -56,10 +56,14 @@ languages, as the user. The package's `install.cmd` runs both.
 decision of 2026-11-08, `docs/memory/maintainer-decisions.md`): the
 exclude group `system-layout-installer` of `tools/build/windows_bundle_manifest.json`
 keeps `vendor/keyboard_layout` out of the bundle, whose UAC wording and P/Invoke
-counts `tools/test/test-windows-exe-av-surface.cjs` holds. Layout > « Download the
-Ergopti system layout installer » says whether the layout is installed and opens
-the package of the running release (`/releases/download/<tag>/`), or in a source
-run the stable channel's latest one or the releases page.
+counts `tools/test/test-windows-exe-av-surface.cjs` holds. The driver no longer
+opens this package (2026-12-20): the layout manager's « Install for all users »
+registers the DLLs its page builds from the layout's source
+(`layouts/ui/layout_manager/kbd_register_core.ahk`, one UAC prompt), and
+`layouts/engine/system_layout_install.ahk` only says whether `kbdergop.dll` is
+installed, for the game keys. A `kbdergop.dll` the package installed has no
+`Ergopti_kbd_kbdergop` uninstall entry, so that registration refuses it as
+`foreign_layout` until the package's layout is removed.
 `tools/test/test-windows-keyboard-layout.ps1` installs the build on the CI runner,
 asks `ToUnicodeEx` what keys type and removes it.
 

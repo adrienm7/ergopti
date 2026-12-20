@@ -105,6 +105,8 @@ M.ACTIONS = {
 	update = true,
 	uninstall = true,
 	select = true,
+	install_system = true,
+	add_source = true,
 	open_homepage = true,
 	close = true,
 	composer_open = true,
@@ -178,7 +180,23 @@ function M.page_state(snapshot, result)
 		busy = snapshot.busy,
 		result = result,
 		record_error = snapshot.record_error,
+		capabilities = snapshot.capabilities,
 	}
+end
+
+--- Whether a host's declared capability covers one layout: { scope = "all" },
+--- { scope = "none" } or { scope = "listed", ids = {...} }.
+--- @param capability table|nil
+--- @param id string
+--- @return boolean
+function M.capability_covers(capability, id)
+	if type(capability) ~= "table" then return false end
+	if capability.scope == "all" then return true end
+	if capability.scope ~= "listed" or type(capability.ids) ~= "table" then return false end
+	for _, listed in ipairs(capability.ids) do
+		if listed == id then return true end
+	end
+	return false
 end
 
 
@@ -492,6 +510,10 @@ end
 --- Creates the controller of one page.
 --- deps.registry: { refresh(on_done), snapshot(), install(id, on_done),
 ---   uninstall(id, on_done), select(id, on_done) }; on_done(ok, detail_or_code, detail).
+--- Its snapshot declares capabilities { install_system, add_source }, each
+---   { scope = "all" | "none" | "listed", ids?, reason? }; the registry offers
+---   install_system(id, on_done) and add_source(id, on_done) for the layouts it
+---   declares (M.capability_covers), and the page greys the others with reason.
 --- deps.registry also offers the composer (docs/design/layout-composer.md) as
 ---   composer_open(on_done) and composer_save(payload, on_done)
 ---   (_shared/layouts/engine/composer/composer.lua); a registry without them
@@ -575,7 +597,7 @@ function M.new(deps)
 				controller.result = { id = id, action = action, ok = true, warning = warning }
 				if extension then
 					reload_extensions(deps, id)
-				elseif action ~= "select" then
+				elseif action ~= "select" and action ~= "add_source" then
 					layout_changed(deps, id)
 				end
 			else
@@ -800,6 +822,27 @@ function M.new(deps)
 				return false
 			end
 			deps.open_url(homepage)
+			return true
+		end
+		-- The actions a host declares (snapshot.capabilities): refused for a layout
+		-- outside the declaration, even if the page offered the button.
+		if action == "install_system" or action == "add_source" then
+			local operation = deps.registry[action]
+			if type(operation) ~= "function"
+				or not M.capability_covers((snapshot.capabilities or {})[action], id) then
+				deps.log("warn", "Refused to %s '%s': this host does not offer it for that layout.", action, id)
+				return false
+			end
+			if action == "add_source" and not (snapshot.installed or {})[id] then
+				deps.log("warn", "Refused to add '%s' to the input sources: it is not installed.", id)
+				return false
+			end
+			if action == "install_system" and not index_entry(snapshot.index, id) then
+				deps.log("warn", "Refused to install '%s' for every user: the catalogue does not list it.", id)
+				return false
+			end
+			operation(id, operation_done(id, action))
+			push_state()
 			return true
 		end
 		if action == "install" or action == "update" then

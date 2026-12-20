@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2577,
-		"total": 15232,
-		"app": 14581,
+		"files": 2573,
+		"total": 15225,
+		"app": 14574,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -1482,6 +1482,9 @@
 		"static/ergopti_plus/linux/layouts/engine/registry/registry.lua": {
 			"lab": 5
 		},
+		"static/ergopti_plus/linux/layouts/engine/registry/system_install.lua": {
+			"app": 4
+		},
 		"static/ergopti_plus/linux/layouts/ui/layout_manager/bridge.lua": {
 			"app": 1,
 			"lab": 3
@@ -1924,6 +1927,9 @@
 		"static/ergopti_plus/linux/tests/unit/layouts/engine/registry/test_registry.lua": {
 			"app": 6,
 			"lab": 2
+		},
+		"static/ergopti_plus/linux/tests/unit/layouts/engine/registry/test_system_install.lua": {
+			"app": 9
 		},
 		"static/ergopti_plus/linux/tests/unit/menu/about/test_about_menu_uninstall.lua": {
 			"app": 1
@@ -2484,9 +2490,6 @@
 		"static/ergopti_plus/macos/layouts/engine/input_sources.lua": {
 			"app": 6
 		},
-		"static/ergopti_plus/macos/layouts/engine/registry/install.lua": {
-			"app": 1
-		},
 		"static/ergopti_plus/macos/layouts/engine/registry/registry.lua": {
 			"app": 3,
 			"lab": 5
@@ -2496,7 +2499,7 @@
 			"lab": 6
 		},
 		"static/ergopti_plus/macos/layouts/ui/menu/keyboard_layout.lua": {
-			"app": 4
+			"app": 3
 		},
 		"static/ergopti_plus/macos/layouts/ui/menu/quit_layout.lua": {
 			"app": 1
@@ -2779,9 +2782,6 @@
 		},
 		"static/ergopti_plus/macos/tests/unit/ai/engine/backends/test_runtime_selection_install_resolver_order.lua": {
 			"app": 1
-		},
-		"static/ergopti_plus/macos/tests/unit/ai/engine/backends/test_token_and_install_quoting.lua": {
-			"app": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/ai/engine/mlx/test_bootstrap_repair.lua": {
 			"app": 12
@@ -3135,9 +3135,6 @@
 		"static/ergopti_plus/macos/tests/unit/layouts/engine/registry/test_emulation.lua": {
 			"app": 9
 		},
-		"static/ergopti_plus/macos/tests/unit/layouts/engine/registry/test_install_transaction.lua": {
-			"app": 2
-		},
 		"static/ergopti_plus/macos/tests/unit/layouts/engine/registry/test_registry.lua": {
 			"app": 12,
 			"lab": 1
@@ -3178,9 +3175,6 @@
 		"static/ergopti_plus/macos/tests/unit/menu/ui/hotstrings/test_extension_hotstrings.lua": {
 			"app": 4
 		},
-		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_async_actions.lua": {
-			"app": 4
-		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_emulation_quick_picker.lua": {
 			"app": 1
 		},
@@ -3188,16 +3182,13 @@
 			"app": 3
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_keyboard_layout.lua": {
-			"app": 8
+			"app": 7
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_latency.lua": {
 			"app": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_layout_scope.lua": {
 			"app": 6
-		},
-		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_reaches_tray_install_state.lua": {
-			"app": 5
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_reaches_tray_submenu.lua": {
 			"lab": 4
@@ -6931,9 +6922,6 @@
 		},
 		"tools/test/test-macos-hammerspoon-cache.cjs": {
 			"app": 1
-		},
-		"tools/test/test-macos-keyboard-layout-bundle.cjs": {
-			"app": 4
 		},
 		"tools/test/test-macos-launch-qualification.cjs": {
 			"app": 1

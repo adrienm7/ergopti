@@ -1077,22 +1077,8 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 		JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
 	);
 	const caption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
-	const behavior = [
-		['layout_native_record_choice', 'layout_native_select'],
-		['layout_bundle_update', 'layout_install'],
-		['layout_bundle_install', 'layout_install'],
-		['layout_bundle_remove', 'layout_remove'],
-		['layout_bundle_upgrade', 'layout_upgrade_list'],
-		['layout_bundle_upgrade_to', 'layout_upgrade_list'],
-		['layout_bundle_variant_add', 'layout_enable_variant']
-	];
-	const inert = [
-		['layout_bundle_in_list', 'layout_in_list_caption'],
-		['layout_bundle_install_first', 'layout_install_first_caption'],
-		['layout_bundle_installed', 'layout_installed_caption'],
-		['layout_bundle_update_install_first', 'layout_update_install_first_caption'],
-		['layout_bundle_variant_added', 'layout_added_variant_caption']
-	];
+	const behavior = [['layout_native_record_choice', 'layout_native_select']];
+	const inert = [];
 	let admittedBehavior = 0,
 		admittedInert = 0;
 	for (const [ownership, subjects] of [
@@ -1214,25 +1200,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 					source.replace('"layout_parent_content", submenu, {}', '"layout_parent_content", {}, {}')
 				],
 				['discarded active result', source.replace('return active_rows end', 'return {} end')],
-				[
-					'discarded bundle result',
-					source.replace('return declared_bundle_rows end', 'return {} end')
-				],
-				[
-					'discarded switching result',
-					source.replace('return switching_rows end', 'return {} end')
-				],
-				[
-					'discarded bundle status provider',
-					source.replace('return {bundle_rows[#bundle_rows]} end', 'return {} end')
-				],
-				[
-					'shadowed actual frame producer',
-					source.replace(
-						'local declared_bundle_rows = bundle_frame_rows()',
-						'local bundle_frame_rows; local declared_bundle_rows = bundle_frame_rows()'
-					)
-				]
+				['discarded switching result', source.replace('return switching_rows end', 'return {} end')]
 			]) {
 				assert.notEqual(native, source, name + ' changes the actual owner');
 				assert.equal(owns(native), false, name + ' cannot supply dynamic ownership');
@@ -1253,19 +1221,9 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			assert.equal(owns(source), true, 'exact canonical/native restoration recovers ownership');
 		}
 	}
-	assert.equal(admittedBehavior, 7);
-	assert.equal(admittedInert, 5);
+	assert.equal(admittedBehavior, 1);
+	assert.equal(admittedInert, 0);
 	for (const [section, from, to] of [
-		[
-			'layout_bundle_remove',
-			'layout_remove = function() run_remove_and_refresh(removed_name, update_menu) end',
-			'layout_remove = function() end'
-		],
-		[
-			'layout_bundle_remove',
-			'local removed, reason = install.remove_user(bundle_name)',
-			'local removed, reason = true, nil'
-		],
 		[
 			'layout_native_record_choice',
 			'layout_native_select = callback',
@@ -1277,140 +1235,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			'Foreign.set_input_source_async(target_localised, target_kl_name,'
 		],
 		['layout_native_record_choice', 'return on_pick(id)', 'return false'],
-		['layout_native_record_choice', 'state.layout_on_pause = id', 'state.layout_on_pause = false'],
-		['layout_bundle_update', 'layout_install = do_install', 'layout_install = "do_install"'],
-		['layout_bundle_install', 'return install_system(bundles_dir, latest)', 'return true'],
-		['layout_bundle_install', 'return install_user(bundles_dir, latest)', 'return true'],
-		[
-			'layout_bundle_install',
-			'local called, ok, reason = pcall(install_fn)',
-			'local called, ok, reason = true, true, nil'
-		],
-		['layout_bundle_install', 'if not called or ok ~= true then', 'if false then'],
-		[
-			'layout_bundle_install',
-			'pcall(notifications.notify, i18n.get(key), nil, "error")',
-			'pcall(notifications.notify, i18n.get(key), nil, "info")'
-		],
-		[
-			'layout_bundle_variant_add',
-			'local function variant_provider() return add_sub end',
-			'local function variant_provider() return {} end'
-		],
-		[
-			'layout_bundle_upgrade',
-			'upgrade_active_list_async(legacy_active, function(ok)',
-			'Foreign.upgrade_active_list_async(legacy_active, function(ok)'
-		],
-		[
-			'layout_bundle_upgrade_to',
-			'local upgrade_active_list_async     = input_sources.upgrade_active_list_async',
-			'local upgrade_active_list_async = false'
-		],
-		[
-			'layout_bundle_variant_add',
-			'input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)',
-			'Foreign.confirm_enabled_async(var.tis_id, {}, function(read, state)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)',
-			'input_sources.confirm_source_async(var.tis_id, {}, function(read, state)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)',
-			'input_sources.confirm_enabled_async(var.name, {}, function(read, state)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'if read and state.enabled == true then',
-			'if state.enabled == true then'
-		],
-		['layout_bundle_variant_add', 'if read and state.enabled == true then', 'if read then'],
-		['layout_bundle_variant_add', 'elseif read then', 'elseif true then'],
-		[
-			'layout_bundle_variant_add',
-			'i18n.get("menu.layout.add_consent")',
-			'i18n.get("menu.layout.add_ok")'
-		],
-		[
-			'layout_bundle_variant_add',
-			'schedule_menu_refresh(update_menu)\n\t\t\t\t\t\t\t\t\tend)\n\t\t\t\t\t\t\t\tend)',
-			'do end\n\t\t\t\t\t\t\t\t\tend)\n\t\t\t\t\t\t\t\tend)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'schedule_menu_refresh(update_menu)\n\t\t\t\t\t\t\t\t\t\treturn',
-			'schedule_menu_refresh(update_menu)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'i18n.get("menu.layout.add_pending_logout")',
-			'i18n.get("menu.layout.add_ok")'
-		],
-		[
-			'layout_bundle_variant_add',
-			'i18n.get("menu.layout.add_fail")',
-			'i18n.get("menu.layout.add_ok")'
-		],
-		[
-			'layout_bundle_variant_add',
-			'enable_keylayout_source_async(var.keylayout, label,',
-			'Foreign.enable_keylayout_source_async(var.keylayout, label,'
-		],
-		[
-			'layout_bundle_variant_add',
-			'input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)',
-			'Foreign.confirm_enabled_async(var.tis_id, {}, function(read, state)'
-		],
-		['layout_bundle_variant_add', 'if read and state.enabled == true then', 'if read then'],
-		['layout_bundle_variant_add', 'elseif read then', 'elseif true then'],
-		[
-			'layout_bundle_variant_add',
-			'i18n.get("menu.layout.add_pending_logout")',
-			'i18n.get("menu.layout.add_fail")'
-		],
-		[
-			'layout_bundle_variant_add',
-			'local enable_keylayout_source_async = input_sources.enable_keylayout_source_async',
-			'local enable_keylayout_source_async = false'
-		],
-		[
-			'layout_bundle_variant_add',
-			'input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)',
-			'input_sources.confirm_source_async(var.tis_id, {}, function(read, state)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)',
-			'Foreign.confirm_enabled_async(var.tis_id, {}, function(read, state)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'if read and state.enabled == true then',
-			'if state.enabled == true then'
-		],
-		[
-			'layout_bundle_variant_add',
-			'if read and state.enabled == true then',
-			'if read and state.enabled ~= true then'
-		],
-		[
-			'layout_bundle_variant_add',
-			'Logger.warn(LOG, "Layout \'%s\' is listed but not turned on (reason=not_enabled:macos_requires_logout).", label)',
-			'Logger.info(LOG, "Layout \'%s\' is listed but not turned on (reason=not_enabled:macos_requires_logout).", label)'
-		],
-		[
-			'layout_bundle_variant_add',
-			'end,\n\t\t\t\t}, {\n\t\t\t\t\tlayout_variant_label = function() return label end,',
-			'end,\n\t\t\t\t}, {\n\t\t\t\t\tlayout_variant_label = function() return latest_str end,'
-		],
-		[
-			'layout_bundle_variant_add',
-			'add_sub[#add_sub + 1] = layout_declared_row("layout_bundle_variant_add", {',
-			'local discarded = layout_declared_row("layout_bundle_variant_add", {'
-		]
+		['layout_native_record_choice', 'state.layout_on_pause = id', 'state.layout_on_pause = false']
 	]) {
 		const native = source.replace(from, to),
 			definition = manifest[section];
@@ -1428,61 +1253,6 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			),
 			false,
 			'a named but noncallable/no-op/foreign callback cannot answer a declared behavior'
-		);
-	}
-	for (const [section, from, to] of [
-		[
-			'layout_bundle_installed',
-			'layout_install_scope = function() return scope_label end',
-			'layout_install_scope = function() return false end'
-		],
-		[
-			'layout_bundle_in_list',
-			'layout_bundle_version = function() return version_str(installed_ver) end',
-			'layout_bundle_version = function() return false end'
-		],
-		[
-			'layout_bundle_update_install_first',
-			'layout_bundle_version = function() return latest_str end',
-			'layout_bundle_version = "latest_str"'
-		],
-		[
-			'layout_bundle_variant_added',
-			'layout_variant_label = function() return label end',
-			'layout_variant_label = "label"'
-		],
-		[
-			'layout_bundle_variant_added',
-			'local function variant_provider() return add_sub end',
-			'local function variant_provider() return {} end'
-		],
-		[
-			'layout_bundle_installed',
-			'bundle_rows[#bundle_rows + 1] = build_install_item(',
-			'discarded_install_row = build_install_item('
-		],
-		[
-			'layout_bundle_install_first',
-			'layout_declared_row("layout_bundle_install_first", {}, {})',
-			'layout_declared_row("layout_bundle_install_first", { foreign = function() return true end }, {})'
-		]
-	]) {
-		const native = source.replace(from, to),
-			definition = manifest[section];
-		assert.notEqual(native, source, 'withdraw the actual inert/data owner');
-		assert.equal(
-			nativeLayoutRowOwnership(
-				native,
-				'.lua',
-				'hs',
-				section,
-				definition[0],
-				definition,
-				caption,
-				'inert'
-			),
-			false,
-			'foreign inert/getter/behavior data cannot excuse a declared identity'
 		);
 	}
 }

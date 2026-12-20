@@ -6,11 +6,23 @@
 // Lists the layouts of the keyboard-layout registry with their author,
 // licence and version, whether each one is installed, can be updated or is
 // available, and offers the matching install / update / uninstall / use
-// buttons. The three drivers host this page and send it the same state:
+// buttons, with install for every user and add to the system's input sources
+// where the host supports them. The three drivers host this page and send it
+// the same state:
 //   { platform, shortcut_menu_path, index, source, error, installed, provided,
-//     builtin, active, busy, result }
+//     builtin, active, busy, result, capabilities }
+// capabilities declares, for install_system and add_source, which layouts the
+// host can act on: { scope: 'all' }, { scope: 'none', reason } or
+// { scope: 'listed', ids: [...], reason }, reason being the key the page shows
+// on the greyed button of every other layout. A scope word rather than an empty
+// list, since a Lua host encodes an empty table as an object.
 // Windows adds `native`, the keyboard layouts Studio registered as DLLs,
 // each removed through its own uninstaller ({ action: 'uninstall', dll }).
+// Windows installs for all users from the layout's source: install_system
+// { id } asks the host for it, the host answers compileSystemLayout({ id,
+// source }), the page builds the four DLL images with the layout editor's own
+// compiler (LayoutSourceIO.windowsImages) and sends install_system { id,
+// dll_name, dlls }, which the host registers elevated.
 // The page decides the rows from that state (one source for every driver)
 // and only ever posts the allowlisted actions below; each host checks them
 // again before acting.
@@ -33,6 +45,8 @@ const LAYOUT_MANAGER_ACTIONS = Object.freeze([
 	'update',
 	'uninstall',
 	'select',
+	'install_system',
+	'add_source',
 	'open_homepage',
 	'close',
 	'open_editor'
@@ -52,8 +66,37 @@ const FAILURE_KEYS = Object.freeze({
 	installer_failed: 'layout_manager.failure_installer',
 	xorg_session: 'layouts.linux_xorg_session',
 	// Linux: a compositor that selects its layout only in its own file (Sway, niri...).
-	session_unsupported: 'layout_manager.failure_session_unsupported'
+	session_unsupported: 'layout_manager.failure_session_unsupported',
+	// macOS: the enabled input sources refused the layout.
+	add_source_failed: 'layout_manager.failure_add_source'
 });
+
+// « Install for all users »: on Windows the codes of the elevated DLL
+// registration (layouts/ui/layout_manager/composer.ahk LayoutComposer_InstallDll)
+// and the page's own when the layout's source cannot be built; on Linux those of
+// the pkexec run (linux/layouts/engine/registry/system_install.lua). Kept apart
+// from FAILURE_KEYS, the registries' codes, which the Linux tray words too.
+const SYSTEM_INSTALL_FAILURE_KEYS = Object.freeze({
+	elevation_refused: 'layout_manager.failure_elevation',
+	foreign_layout: 'layout_manager.failure_foreign_layout',
+	profile_not_added: 'layout_manager.failure_profile_not_added',
+	install_failed: 'layout_manager.failure_system_install',
+	compile_failed: 'layout_manager.failure_compile',
+	pkexec_missing: 'layout_manager.failure_pkexec_missing',
+	auth_cancelled: 'layout_manager.failure_auth_cancelled',
+	system_install_failed: 'layout_manager.failure_system_install'
+});
+
+// The failure the page reports itself when the source cannot be compiled.
+const SYSTEM_COMPILE_FAILURE = 'compile_failed';
+
+// The actions a host declares in state.capabilities: offered on every eligible
+// row, enabled for the ids the host lists, greyed with its reason otherwise.
+const DECLARED_ACTIONS = Object.freeze(['install_system', 'add_source']);
+
+// The reason keys a host may give for a greyed action, so a host can never make
+// the page show an arbitrary string.
+const REASON_KEY = /^layout_manager\.reason_[a-z0-9_]+$/;
 
 // The DLL name of a Windows keyboard layout (KbdRegister_Constant("dll_name")).
 const NATIVE_DLL_NAME = /^[a-z][a-z0-9]{0,7}$/;
@@ -68,6 +111,9 @@ const CATALOGUE_ERROR_KEYS = Object.freeze({
 let _strings = {};
 // Last state pushed by the host.
 let _state = null;
+// The layout whose « Install for all users » waits for its source, its
+// compilation or the host's registration; the next state clears it.
+let _systemPending = null;
 
 const _post = makeHostBridge('layout_manager_bridge');
 
@@ -128,9 +174,10 @@ function applyDomStrings() {
  * @param {boolean} builtin - The driver ships the layout built in.
  * @param {string} active - Registry id of the active layout.
  * @param {string} shortcutMenuPath - The extension file holding the host's shortcut menu.
+ * @param {Object} capabilities - The host's declared actions (hostCapabilities()).
  * @returns {Object}
  */
-function makeRow(entry, installed, provided, builtin, active, shortcutMenuPath) {
+function makeRow(entry, installed, provided, builtin, active, shortcutMenuPath, capabilities) {
 	const source = entry || installed;
 	const files =
 		source.extension && Array.isArray(source.extension.files) ? source.extension.files : [];
@@ -157,6 +204,20 @@ function makeRow(entry, installed, provided, builtin, active, shortcutMenuPath) 
 	if ((status === 'installed' || status === 'update' || status === 'builtin') && !isActive)
 		actions.push('select');
 	if (status === 'installed' || status === 'update') actions.push('uninstall');
+	// The declared actions: install for every user on any layout of the
+	// catalogue, add to the input sources once the layout is on this computer.
+	const blocked = {};
+	const eligible = {
+		install_system: Boolean(entry) && status !== 'provided',
+		add_source: status === 'installed' || status === 'update' || status === 'builtin'
+	};
+	for (const action of DECLARED_ACTIONS) {
+		if (!eligible[action]) continue;
+		const capability = capabilities[action];
+		actions.push(action);
+		if (!capability.ids.has(source.id) && capability.scope !== 'all')
+			blocked[action] = capability.reason;
+	}
 	return {
 		id: source.id,
 		name: typeof source.name === 'string' && source.name !== '' ? source.name : source.id,
@@ -173,8 +234,42 @@ function makeRow(entry, installed, provided, builtin, active, shortcutMenuPath) 
 		removed: !entry,
 		hotstrings,
 		shortcuts,
-		actions
+		actions,
+		blocked
 	};
+}
+
+/**
+ * Reads the host's declared actions, refusing a host that declares none.
+ * @param {Object} state
+ * @returns {Object} { install_system, add_source }, each { scope, ids: Set, reason }
+ */
+function hostCapabilities(state) {
+	const declared = state.capabilities;
+	if (!declared || typeof declared !== 'object')
+		throw new Error('layout manager host must declare its capabilities');
+	const out = {};
+	for (const action of DECLARED_ACTIONS) {
+		const capability = declared[action];
+		if (!capability || typeof capability !== 'object')
+			throw new Error('layout manager host must declare ' + action);
+		const scope = capability.scope;
+		if (scope !== 'all' && scope !== 'none' && scope !== 'listed')
+			throw new Error('layout manager: ' + action + ' scope must be all, none or listed');
+		if (scope === 'listed' && !Array.isArray(capability.ids))
+			throw new Error('layout manager: ' + action + ' lists no ids');
+		if (
+			scope !== 'all' &&
+			(typeof capability.reason !== 'string' || !REASON_KEY.test(capability.reason))
+		)
+			throw new Error('layout manager: ' + action + ' needs a layout_manager.reason_* key');
+		out[action] = {
+			scope,
+			ids: new Set(scope === 'listed' ? capability.ids : []),
+			reason: capability.reason
+		};
+	}
+	return out;
 }
 
 /**
@@ -193,6 +288,7 @@ function layoutRows(state) {
 	// The host names the shortcut menu file it loads; the page never derives it from the platform.
 	if (typeof state.shortcut_menu_path !== 'string' || state.shortcut_menu_path === '')
 		throw new Error('layout manager host must name its shortcut_menu_path');
+	const capabilities = hostCapabilities(state);
 	const rows = [];
 	const listed = new Set();
 	for (const entry of entries) {
@@ -208,13 +304,16 @@ function layoutRows(state) {
 				// The AutoHotkey host's JSON writer sends a boolean as 1.
 				builtin[entry.id] === true || builtin[entry.id] === 1,
 				active,
-				state.shortcut_menu_path
+				state.shortcut_menu_path,
+				capabilities
 			)
 		);
 	}
 	for (const id of Object.keys(installed).sort()) {
 		if (!listed.has(id) && installed[id] && typeof installed[id].id === 'string') {
-			rows.push(makeRow(null, installed[id], false, false, active, state.shortcut_menu_path));
+			rows.push(
+				makeRow(null, installed[id], false, false, active, state.shortcut_menu_path, capabilities)
+			);
 		}
 	}
 	const native = Array.isArray(state.native) ? state.native : [];
@@ -246,7 +345,8 @@ function nativeRow(layout) {
 		removed: false,
 		hotstrings: 0,
 		shortcuts: 0,
-		actions: ['uninstall']
+		actions: ['uninstall'],
+		blocked: {}
 	};
 }
 
@@ -284,8 +384,20 @@ function resultMessage(result, rows) {
 	const name = row ? row.name : typeof result.name === 'string' ? result.name : result.id;
 	const detail = typeof result.detail === 'string' ? result.detail : '';
 	if (!result.ok) {
-		const key = FAILURE_KEYS[result.code] || 'layout_manager.failure_other';
+		const key =
+			(result.action === 'install_system' && SYSTEM_INSTALL_FAILURE_KEYS[result.code]) ||
+			FAILURE_KEYS[result.code] ||
+			'layout_manager.failure_other';
 		return { text: _fmt('layout_manager.result_failed', name, _t(key)), isError: true, detail };
+	}
+	// Adding a layout to the input sources reports its own outcome, also when
+	// macOS turns it on at the next login.
+	if (result.action === 'add_source') {
+		const key =
+			result.warning === 'pending_logout'
+				? 'layout_manager.result_source_added_pending_logout'
+				: 'layout_manager.result_source_added';
+		return { text: _fmt(key, name), isError: false, detail };
 	}
 	if (result.warning === 'macos_consent') {
 		return {
@@ -312,7 +424,9 @@ function resultMessage(result, rows) {
 		install: 'layout_manager.result_installed',
 		update: 'layout_manager.result_installed',
 		uninstall: 'layout_manager.result_uninstalled',
-		select: 'layout_manager.result_selected'
+		select: 'layout_manager.result_selected',
+		install_system: 'layout_manager.result_install_system',
+		add_source: 'layout_manager.result_source_added'
 	};
 	return {
 		text: _fmt(keys[result.action] || 'layout_manager.result_installed', name),
@@ -399,22 +513,29 @@ function renderRow(row, busy) {
 	}
 
 	const buttons = element('footer', 'layout-actions');
-	if (busy && busy.id === row.id && busy.action !== 'select') {
+	if (busy && busy.id === row.id && busy.action !== 'select' && busy.action !== 'add_source') {
 		const key =
 			busy.action === 'uninstall' ? 'layout_manager.busy_uninstall' : 'layout_manager.busy_install';
 		buttons.appendChild(element('p', 'busy', _t(key)));
 	}
 	if (row.homepage) buttons.appendChild(actionButton('open_homepage', row.id, false, 'link'));
 	for (const action of row.actions) {
-		buttons.appendChild(
-			actionButton(
-				action,
-				row.id,
-				Boolean(busy),
-				action === 'uninstall' ? 'danger' : '',
-				row.dll ? { dll: row.dll } : undefined
-			)
+		const reason = row.blocked[action];
+		const button = actionButton(
+			action,
+			row.id,
+			Boolean(busy) || Boolean(reason),
+			action === 'uninstall' ? 'danger' : '',
+			row.dll ? { dll: row.dll } : undefined
 		);
+		buttons.appendChild(button);
+		// A greyed action says why, in text the button points to (WCAG 1.3.1).
+		if (reason) {
+			const note = element('p', 'action-reason', _t(reason));
+			note.id = 'reason-' + action + '-' + row.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+			button.setAttribute('aria-describedby', note.id);
+			buttons.appendChild(note);
+		}
 	}
 	card.appendChild(buttons);
 	return item;
@@ -435,6 +556,8 @@ function actionButton(action, id, disabled, variant, target) {
 		update: 'layout_manager.btn_update',
 		uninstall: 'layout_manager.btn_uninstall',
 		select: 'layout_manager.btn_select',
+		install_system: 'layout_manager.btn_install_system',
+		add_source: 'layout_manager.btn_add_source',
 		open_homepage: 'layout_manager.btn_homepage'
 	};
 	const button = element('button', variant, _t(labels[action]));
@@ -445,6 +568,10 @@ function actionButton(action, id, disabled, variant, target) {
 	button.addEventListener('click', function () {
 		if (target) send(action, undefined, target);
 		else send(action, id);
+		if (action === 'install_system') {
+			_systemPending = id;
+			render();
+		}
 	});
 	return button;
 }
@@ -463,6 +590,10 @@ function render() {
 
 	const refresh = document.getElementById('btn-refresh');
 	refresh.disabled = Boolean(busy);
+	// A pending « Install for all users » holds the rows, never « Refresh »,
+	// whose new state clears it.
+	const rowBusy =
+		busy || (_systemPending ? { id: _systemPending, action: 'install_system' } : null);
 
 	const resultEl = document.getElementById('result');
 	const result = resultMessage(_state && _state.result, rows);
@@ -477,7 +608,7 @@ function render() {
 	const focused = focusedTarget();
 	_focusables = [];
 	while (list.firstChild) list.removeChild(list.firstChild);
-	for (const row of rows) list.appendChild(renderRow(row, busy));
+	for (const row of rows) list.appendChild(renderRow(row, rowBusy));
 	document.getElementById('empty').hidden = rows.length > 0;
 	if (focused) restoreFocus(focused);
 }
@@ -565,7 +696,60 @@ window.initData = function (data) {
  */
 window.updateState = function (state) {
 	_state = state && typeof state === 'object' ? state : null;
+	_systemPending = null;
 	render();
+};
+
+/**
+ * The Windows DLL images of a layout source, built by the layout editor's own
+ * compiler (LayoutSourceIO.windowsImages, the images its « Install » sends).
+ * @param {string} text - The layout source (TOML).
+ * @returns {{dll_name: string, dlls: Object<string, string>}} base64 per architecture.
+ * @throws {Error} With code and path when the source cannot be built.
+ */
+function systemLayoutImages(text) {
+	const parsed = LayoutSourceIO.parse(text);
+	if (!parsed.ok) {
+		const error = new Error(parsed.error.code + ': ' + parsed.error.path);
+		error.code = parsed.error.code;
+		error.path = parsed.error.path;
+		throw error;
+	}
+	return LayoutSourceIO.windowsImages(parsed.doc);
+}
+
+/**
+ * Called by the Windows host after install_system { id }: the source of that
+ * layout. The page builds its DLL images and sends them back; a source it
+ * cannot build is reported here, and nothing reaches the host.
+ * @param {{id: string, source: string}} data
+ */
+window.compileSystemLayout = function (data) {
+	if (!data || typeof data.id !== 'string' || typeof data.source !== 'string')
+		throw new Error('layout manager: compileSystemLayout needs an id and a source');
+	let images;
+	try {
+		images = systemLayoutImages(data.source);
+	} catch (error) {
+		console.error('layout manager: ' + data.id + ' cannot be built for Windows', error);
+		const detail =
+			error && typeof error.code === 'string'
+				? error.code + ': ' + error.path
+				: String(error && error.message);
+		_systemPending = null;
+		_state = Object.assign({}, _state, {
+			result: {
+				id: data.id,
+				action: 'install_system',
+				ok: false,
+				code: SYSTEM_COMPILE_FAILURE,
+				detail
+			}
+		});
+		render();
+		return;
+	}
+	send('install_system', data.id, images);
 };
 
 // ========================================

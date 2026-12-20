@@ -55,7 +55,7 @@ return {
 			["layouts/engine/input_sources.lua"] = 13,
 			["layouts/engine/layout.lua"] = 2,
 			["layouts/engine/registry/emulation.lua"] = 4,
-			["layouts/engine/registry/install.lua"] = 6,
+			["layouts/engine/registry/install.lua"] = 4,
 			["layouts/engine/registry/sources_cache.lua"] = 1,
 			["metrics/engine/aggregator/sql.lua"] = 2,
 			["metrics/engine/context_tracker.lua"] = 25,

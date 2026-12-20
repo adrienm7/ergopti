@@ -328,7 +328,7 @@ function requiredDynamicKeys() {
 	if (frequencyKeys.length === 0) {
 		throw new Error('defaults.json declares no check_interval_presets.');
 	}
-	return [...frequencyKeys, 'menu.layout.no_bundle'];
+	return [...frequencyKeys];
 }
 
 /** Runs the audit as a command. */

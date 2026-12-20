@@ -10,6 +10,11 @@
 # a source checkout keeps them in static/ergopti/linux, outside the copied
 # driver tree, so a checkout install used to fail every layout installation
 # with "the XKB conversion data is not shipped with this driver".
+# The system XKB installer ({ergopti.linux}/xkb_installation/install.sh)
+# ships too, below xkb_system/ with the layout version folders it installs from,
+# laid out as in the checkout: the layout manager runs it through pkexec for
+# « Install for all users » (layouts/engine/registry/system_install.lua), and it
+# must install offline from these files, never download what root runs.
 
 # The folders below a driver root, the files the daemon reads in each, and the
 # checkout folder they come from, relative to the folder holding the drivers.
@@ -18,6 +23,9 @@ XKB_HELPERS_INSTALLER_FOLDER="xkb_installation"
 XKB_HELPERS_DATA_FILES=(key_sym.json xkb_symbols.txt xkb_types.txt)
 XKB_HELPERS_INSTALLER_FILES=(user_layout_installer.py layout_package.py desktop_activation.py)
 XKB_HELPERS_CHECKOUT_FOLDER="../ergopti/linux"
+XKB_SYSTEM_FOLDER="xkb_system"
+XKB_SYSTEM_INSTALLER_FILES=(install.sh detect_installation_method.sh xkb_files_installer_clean.py
+	xkb_files_installer_legacy.py layout_package.py desktop_activation.py)
 
 # The sentences this script prints, in the user's language (install/messages.sh).
 source "$(dirname -- "${BASH_SOURCE[0]}")/messages.sh"
@@ -54,18 +62,22 @@ xkb_helpers_complete() {
 	for name in "${XKB_HELPERS_INSTALLER_FILES[@]}"; do
 		[ -f "${root}/${XKB_HELPERS_INSTALLER_FOLDER}/${name}" ] || return 1
 	done
+	for name in "${XKB_SYSTEM_INSTALLER_FILES[@]}"; do
+		[ -f "${root}/${XKB_SYSTEM_FOLDER}/${XKB_HELPERS_INSTALLER_FOLDER}/${name}" ] || return 1
+	done
 	return 0
 }
 
 # Copies the helpers from a checkout folder below a driver root, exactly the
-# files the daemon reads: the Python converter, the regeneration script, the
-# system-wide installers and the tests stay behind.
+# files the daemon reads or runs: the Python converter, the regeneration
+# script, the diagnostic and the tests stay behind, and so does the ++ variant,
+# which the system installer no longer offers.
 # @param $1 Checkout folder (static/ergopti/linux).
 # @param $2 Destination driver root.
 stage_xkb_helpers() {
 	local source="$1"
 	local destination="$2"
-	local name
+	local name version file system_root="${2}/${XKB_SYSTEM_FOLDER}"
 
 	install -d "${destination}/${XKB_HELPERS_DATA_FOLDER}" "${destination}/${XKB_HELPERS_INSTALLER_FOLDER}" || return 1
 	for name in "${XKB_HELPERS_DATA_FILES[@]}"; do
@@ -73,5 +85,18 @@ stage_xkb_helpers() {
 	done
 	for name in "${XKB_HELPERS_INSTALLER_FILES[@]}"; do
 		install -m 644 "${source}/xkb_installation/${name}" "${destination}/${XKB_HELPERS_INSTALLER_FOLDER}/${name}" || return 1
+	done
+	install -d "${system_root}/${XKB_HELPERS_INSTALLER_FOLDER}" || return 1
+	for name in "${XKB_SYSTEM_INSTALLER_FILES[@]}"; do
+		install -m 644 "${source}/xkb_installation/${name}" "${system_root}/${XKB_HELPERS_INSTALLER_FOLDER}/${name}" || return 1
+	done
+	for version in "${source}"/v*/; do
+		[ -f "${version}xkb_types.txt" ] || return 1
+		version="$(basename -- "${version}")"
+		install -d "${system_root}/${version}" || return 1
+		for file in "${source}/${version}"/*.xkb "${source}/${version}"/*.XCompose "${source}/${version}/xkb_types.txt"; do
+			case "$(basename -- "${file}")" in *_plus_plus*) continue ;; esac
+			install -m 644 "${file}" "${system_root}/${version}/" || return 1
+		done
 	done
 }

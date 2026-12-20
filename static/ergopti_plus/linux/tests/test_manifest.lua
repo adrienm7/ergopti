@@ -779,6 +779,7 @@ return {
 	"tests.unit.layouts.engine.registry.test_catalogue",
 	"tests.unit.layouts.engine.test_kde_layout_watch",
 	"tests.unit.layouts.engine.registry.test_registry",
+	"tests.unit.layouts.engine.registry.test_system_install",
 	"tests.unit.layouts.engine.composer.test_keylayout_emulation",
 	"tests.unit.layouts.engine.test_game_keys",
 	"tests.unit.layouts.engine.test_game_keys_focus",

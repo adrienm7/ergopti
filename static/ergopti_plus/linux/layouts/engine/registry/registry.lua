@@ -24,6 +24,8 @@
 ---    older python3 fails there with a translated explanation.
 --- 3. Every child runs asynchronously (adapters/process_runner): the daemon
 ---    owns the keyboard and never waits on an installation.
+---    « Install for all users » runs the system XKB installer through pkexec
+---    (layouts/engine/registry/system_install.lua) for the Ergopti layouts.
 --- 4. The installed record is written last, so an interrupted installation
 ---    never claims a layout the session does not have. Every collaborator is
 ---    injectable, so tests replay operations without network, luv or python3.
@@ -50,6 +52,7 @@ local Extension     = require("layouts.engine.composer.extension")
 local Composer      = require("layouts.engine.composer.composer")
 local RegistryStore = require("layouts.engine.registry.store")
 local RegistryEntries = require("layouts.engine.registry.entries")
+local SystemInstall = require("layouts.engine.registry.system_install")
 
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
@@ -99,8 +102,10 @@ local PLATFORM = "linux"
 -- registry.failures.<name> of _shared/layouts/data/defaults.json, read on first
 -- use (section 3). Among them: helpers_missing, the conversion data or the user
 -- XKB installer missing from this installation (an install.sh run from a
--- checkout before install/xkb_helpers.sh), where reinstalling is the fix; and
--- no_source, session and live for the live number-row options (apply_rows).
+-- checkout before install/xkb_helpers.sh), where reinstalling is the fix;
+-- no_source, session and live for the live number-row options (apply_rows);
+-- pkexec_missing, auth_cancelled and system_install for « Install for all
+-- users » (M.install_system).
 
 
 
@@ -121,6 +126,9 @@ local _epoch = 0
 local _stopping = false
 local _checking_shutdown = false
 local _transports_cancelled = false
+-- The installation kind (updater/engine/installer.lua), resolved once: a
+-- daemon never changes how it was installed.
+local _install_kind = nil
 
 -- Catalogue, shipped index, installed record and refresh, shared with macOS.
 local Store = RegistryStore.new({
@@ -453,6 +461,23 @@ local function managed_python(confirm)
 	return function(callback) require("layouts.engine.managed_python").ensure(deps, callback) end
 end
 
+--- How this daemon was installed, resolved once; "unknown" when the updater
+--- that names it is not part of this installation (said once in the log).
+--- @param driver_root string
+--- @return string kind
+local function install_kind(driver_root)
+	if _install_kind == nil then
+		local loaded, Installer = pcall(require, "updater.engine.installer")
+		if not loaded or type(Installer) ~= "table" or type(Installer.resolve) ~= "function" then
+			Logger.error(LOG, "The installation kind is unknown: %s.", tostring(loaded and "no resolve" or Installer))
+			_install_kind = "unknown"
+		else
+			_install_kind = tostring(Installer.resolve(driver_root .. "/updater/engine/manager.lua").kind)
+		end
+	end
+	return _install_kind
+end
+
 --- The production collaborators.
 --- @param settings table Result of M.settings().
 --- @return table
@@ -529,6 +554,10 @@ local function default_deps(settings)
 		bundled_dir = M.bundled_dir(driver_root, settings, FileSystem.exists),
 		converter_data = M.converter_data_path(driver_root, FileSystem.exists),
 		installer = M.installer_path(driver_root, FileSystem.exists),
+		-- « Install for all users »: the system XKB installer and pkexec.
+		system_installer = SystemInstall.script_path(driver_root, FileSystem.exists),
+		has_program = function(name) return ShellRunner.has_command(name, true) end,
+		install_kind = install_kind(driver_root),
 		keycodes = Paths.shared("layouts/data/mac_keycodes.json"),
 		translate = I18n.get,
 		-- Ergopti Studio's built-in corpus texts, downloaded into the cache folder
@@ -830,6 +859,22 @@ function M.refresh(on_done, deps)
 	return _entries.refresh(on_done, deps, function() return current(epoch) end)
 end
 
+--- What the layout manager offers beside install and select
+--- (_shared/layouts/engine/manager_bridge.lua): « Install for all users » for
+--- the Ergopti layouts the system XKB installer knows, unless this
+--- installation cannot run it (SystemInstall.capability). « Use » (select)
+--- already adds a layout to the desktop's input sources (the installer's
+--- activate), so the separate add button is greyed with a reason that points
+--- to it.
+--- @param deps table|nil Resolved collaborators; nil when they are unusable.
+--- @return table { install_system, add_source }
+function M.capabilities(deps)
+	return {
+		install_system = SystemInstall.capability(type(deps) == "table" and deps.install_kind or nil),
+		add_source = { scope = "none", reason = "layout_manager.reason_add_source_linux" },
+	}
+end
+
 --- What the layout manager shows: the last catalogue, the installed layouts,
 --- the operation in flight and the layout this session last activated.
 --- @param deps table|nil
@@ -844,6 +889,7 @@ function M.snapshot(deps)
 		busy = _busy,
 		active = _active,
 		platform = PLATFORM,
+		capabilities = M.capabilities(resolved),
 	}
 	if not resolved then return snapshot end
 	deps = resolved
@@ -1026,6 +1072,66 @@ function M.install(id, on_done, deps)
 			end)
 		end)
 	end, deps)
+	return true
+end
+
+--- Installs one Ergopti layout for all users through pkexec and the system
+--- XKB installer, then activates it in this session
+--- (layouts/engine/registry/system_install.lua). The per-user install is
+--- untouched and nothing is recorded: the layout lives in the system XKB tree.
+--- on_done(true, { method, version }) or on_done(false, failure_code, detail)
+--- runs once unless terminal shutdown cancels its delivery.
+--- @param id string Registry id, one of SystemInstall.LAYOUTS.
+--- @param on_done function
+--- @param deps table|nil
+--- @return boolean dispatched
+function M.install_system(id, on_done, deps)
+	if _stopping then return false end
+	local epoch, receive = _epoch, on_done
+	on_done = function(...) if current(epoch) and receive then return receive(...) end end
+	local resolved, deps_err = resolve_deps(deps)
+	if not resolved then
+		Logger.error(LOG, "The layout registry is unusable: %s.", tostring(deps_err))
+		on_done(false, M.FAILURE_SYSTEM_INSTALL, deps_err)
+		return false
+	end
+	deps = resolved
+	local spec = type(id) == "string" and SystemInstall.LAYOUTS[id] or nil
+	local capability = SystemInstall.capability(deps.install_kind)
+	if not spec or capability.scope ~= "listed" then
+		Logger.warn(LOG, "Refused to install '%s' for all users: this installation does not offer it.", tostring(id))
+		on_done(false, M.FAILURE_UNSUPPORTED, "'" .. tostring(id) .. "' cannot be installed for all users here")
+		return false
+	end
+	if not deps.system_installer then
+		on_done(false, M.FAILURE_HELPERS_MISSING, "the system XKB installer is not shipped with this driver")
+		return false
+	end
+	if not deps.has_program("pkexec") then
+		Logger.error(LOG, "Cannot install '%s' for all users: pkexec is not installed.", id)
+		on_done(false, M.FAILURE_PKEXEC_MISSING, "pkexec is not installed")
+		return false
+	end
+	if not acquire_slot(id, "install_system", on_done) then return false end
+	Logger.start(LOG, "Installing the '%s' layout for all users through pkexec…", id)
+	SystemInstall.run(deps, spec, {
+		python = M.FAILURE_PYTHON,
+		pkexec_missing = M.FAILURE_PKEXEC_MISSING,
+		auth_cancelled = M.FAILURE_AUTH_CANCELLED,
+		system_install = M.FAILURE_SYSTEM_INSTALL,
+	}, function(ok, report_or_code, detail)
+		if not current(epoch) then return end
+		_busy = nil
+		if ok then
+			Logger.success(LOG, "Installed the '%s' layout for all users (%s method, %s).", id,
+				report_or_code.method, report_or_code.version)
+			on_done(true, report_or_code)
+		else
+			Logger.error(LOG, "The '%s' layout was not installed for all users (%s): %s.", id,
+				tostring(report_or_code), tostring(detail))
+			on_done(false, report_or_code, detail)
+		end
+	end)
 	return true
 end
 

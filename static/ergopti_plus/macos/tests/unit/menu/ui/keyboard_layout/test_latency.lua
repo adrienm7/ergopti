@@ -133,29 +133,7 @@ end)
 
 
 -- =================================================
--- ===== 4) Bundle discovery ========================
--- =================================================
-
-helpers.describe("menu_keyboard_layout.pick_latest_bundle", function()
-	helpers.it("returns a stable result across repeated calls", function()
-		helpers.with_fresh_modules({ "core.fs.engine.dir", "layouts.engine.registry.install", "layouts.ui.menu.keyboard_layout" }, function()
-			local kbd = helpers.load_with_stubs("layouts.ui.menu.keyboard_layout")
-			local bundles_dir = helpers.fixtures_dir() .. "bundles/"
-			_G.hs.fs.__set_entries(bundles_dir, { "Ergopti_v2.2.2.bundle" })
-			local first  = kbd.pick_latest_bundle(bundles_dir)
-			local second = kbd.pick_latest_bundle(bundles_dir)
-			helpers.assert_eq(second, first, "repeated lookups must agree")
-			helpers.assert_true(type(first) == "string" and first:match("^Ergopti_v[%d%.]+%.bundle$") ~= nil,
-				"expected a bundle name, got " .. tostring(first))
-		end)
-	end)
-end)
-
-
-
-
--- =================================================
--- ===== 5) Apps discovery is cached per session ===
+-- ===== 4) Apps discovery is cached per session ===
 -- =================================================
 
 helpers.describe("menu_apps discovery cache", function()

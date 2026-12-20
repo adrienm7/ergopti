@@ -178,7 +178,9 @@ bash "${SCRIPT_DIR}/write_build_stamp.sh" write "${BUILD_DIR}/_shared"
 echo "--- Copying the .keylayout converter ---"
 
 # Registry layouts reach Linux as their macOS .keylayout only: the package
-# carries no XKB file of any layout, and layouts/engine/registry/registry.lua converts
+# carries no XKB file of any layout for the per-user install (the Ergopti
+# version folders below xkb_system/ serve only the system installer « Install
+# for all users » runs), and layouts/engine/registry/registry.lua converts
 # the downloaded file on the user's machine in Lua (_shared/layouts/engine/
 # xkb_converter.lua), from the keysym table, symbols template and key types that
 # ship in data/. The Python converter, the repository-only regeneration script and
@@ -307,6 +309,14 @@ REQUIRED_FILES=(
 	"linux/xkb_installation/user_layout_installer.py"
 	"linux/xkb_installation/layout_package.py"
 	"linux/xkb_installation/desktop_activation.py"
+	# The system XKB installer « Install for all users » runs through pkexec,
+	# with the layout files it installs offline (install/xkb_helpers.sh).
+	"linux/xkb_system/xkb_installation/install.sh"
+	"linux/xkb_system/xkb_installation/detect_installation_method.sh"
+	"linux/xkb_system/xkb_installation/xkb_files_installer_clean.py"
+	"linux/xkb_system/xkb_installation/xkb_files_installer_legacy.py"
+	"linux/xkb_system/xkb_installation/layout_package.py"
+	"linux/xkb_system/xkb_installation/desktop_activation.py"
 	"linux/packages/layout/layouts/catalog/common/index.json"
 	# The shipped Ergopti extension supplies its reduction, roll, correction
 	# and suffix packs.

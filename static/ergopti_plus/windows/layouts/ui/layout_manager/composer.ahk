@@ -869,28 +869,11 @@ _LayoutComposer_SaveSource(Deps, Payload, Use) {
 			Err.Message)
 		return
 	}
-	; Someone else's layout already uses this DLL name: never ask to overwrite it.
-	Seen := KbdRegister_Inspect(Native["dll"], Deps["registry"])
-	if Seen["state"] == "foreign" {
-		LoggerError("LayoutComposer", "The keyboard layout {1} already uses {2}.dll and is not Ergopti's.",
-			Seen["klid"], Native["dll"])
-		_LayoutComposer_ReportSource(Deps, Action, false, LayoutComposer_Failure("foreign"),
-			"the keyboard layout " . Seen["klid"] . " already uses " . Native["dll"] . ".dll")
-		return
-	}
-	try Staging := _LayoutComposer_Stage(Deps, Native)
-	catch as Err {
-		LoggerError("LayoutComposer", "The keyboard layout images could not be staged: {1}", Err.Message)
-		_LayoutComposer_ReportSource(Deps, Action, false, LAYOUT_COMPOSER_FAILURE_WRITE, Err.Message)
-		return
-	}
-	Result := _LayoutComposer_Register(Deps, ["install", Staging], Staging, LayoutComposer_Failure("install"))
-	if !Result["ok"] || Result["code"] == LayoutComposer_Failure("profile") {
-		LoggerError("LayoutComposer", "The keyboard layout was not installed ({1}): {2}", Result["code"], Result["detail"])
+	Result := LayoutComposer_InstallDll(Deps, Native)
+	if !Result["ok"] {
 		_LayoutComposer_ReportSource(Deps, Action, false, Result["code"], Result["detail"])
 		return
 	}
-	LoggerSuccess("LayoutComposer", "Installed the keyboard layout {1} ({2}.dll).", Result["klid"], Native["dll"])
 	if Use && !Deps["activate"].Call(Result["klid"]) {
 		_LayoutComposer_ReportSource(Deps, Action, false, LAYOUT_COMPOSER_FAILURE_USE,
 			"Windows did not load the keyboard layout " . Result["klid"])
@@ -997,6 +980,44 @@ _LayoutComposer_UninstallNative(Deps) {
 	if Dll == ""
 		return Map("code", "", "detail", "")
 	return LayoutComposer_UninstallDll(Deps, Dll)
+}
+
+/**
+ * Installs one layout's DLL images for all users through the elevated helper
+ * (one UAC prompt), which also adds the layout to the input sources: the
+ * layout editor's « Install and use » and the layout manager's « Install for
+ * all users » share it. A DLL name someone else's layout already uses is
+ * refused before any prompt, never overwritten; an install whose input profile
+ * was not added is a failure, since no list then offers the layout.
+ * @param {Map} Deps - The composer's collaborators (_LayoutComposer_Deps); the
+ *   production ones when it is not a Map.
+ * @param {Map} Native - LayoutComposer_CheckNative: dll, text, lcid, company and images.
+ * @returns {Map} ok, code (foreign_layout, write_failed, elevation_refused,
+ *   install_failed, profile_not_added; "" on success), detail and klid.
+ */
+LayoutComposer_InstallDll(Deps, Native) {
+	global LAYOUT_COMPOSER_FAILURE_WRITE
+	Deps := _LayoutComposer_Deps(Deps)
+	Seen := KbdRegister_Inspect(Native["dll"], Deps["registry"])
+	if Seen["state"] == "foreign" {
+		LoggerError("LayoutComposer", "The keyboard layout {1} already uses {2}.dll and is not Ergopti's.",
+			Seen["klid"], Native["dll"])
+		return Map("ok", false, "code", LayoutComposer_Failure("foreign"),
+			"detail", "the keyboard layout " . Seen["klid"] . " already uses " . Native["dll"] . ".dll", "klid", "")
+	}
+	try Staging := _LayoutComposer_Stage(Deps, Native)
+	catch as Err {
+		LoggerError("LayoutComposer", "The keyboard layout images could not be staged: {1}", Err.Message)
+		return Map("ok", false, "code", LAYOUT_COMPOSER_FAILURE_WRITE, "detail", Err.Message, "klid", "")
+	}
+	Result := _LayoutComposer_Register(Deps, ["install", Staging], Staging, LayoutComposer_Failure("install"))
+	if !Result["ok"] || Result["code"] == LayoutComposer_Failure("profile") {
+		LoggerError("LayoutComposer", "The keyboard layout was not installed ({1}): {2}", Result["code"], Result["detail"])
+		Result["ok"] := false
+		return Result
+	}
+	LoggerSuccess("LayoutComposer", "Installed the keyboard layout {1} ({2}.dll).", Result["klid"], Native["dll"])
+	return Result
 }
 
 /**

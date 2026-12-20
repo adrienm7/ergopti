@@ -72,26 +72,17 @@ local function make_ctx()
 end
 
 
-local function with_switch_frame(callback, labels, configure)
+local function with_switch_frame(callback, labels)
 	helpers.with_stub_scope({"layouts.ui.menu.keyboard_layout", "menu.engine.manifest_menu", "core.i18n.engine.i18n",
 		"core.ui.engine.notifications", "layouts.engine.input_sources", "layouts.engine.registry.install", "layouts.engine.registry.registry"}, function()
 		local sources = helpers.load_with_stubs("layouts.engine.input_sources")
 		local installer = require("layouts.engine.registry.install")
 		local fixture = {records = {{id = "French", name = "French", selected = false}}, saves = 0, updates = 0, effects = 0}
 		sources.list_active_keyboard_layouts = function() return fixture.records end
-		sources.build_kl_name_to_tis_id = function() return fixture.mapping or {} end
 		sources.resolve_installed_ergopti_version = function() return nil end
-		installer.pick_latest_bundle = function() return fixture.latest end
-		installer.highest_installed = function(directory)
-			if directory == installer.SYSTEM_LAYOUTS_DIR then return fixture.system end
-			return fixture.user
-		end
-		installer.bundle_variants = function() return fixture.variants or {} end
+		installer.highest_installed = function() return nil end
 		local function forbidden() fixture.effects = fixture.effects + 1; error("Switching policy must not invoke TIS") end
 		sources.set_input_source_async = forbidden
-		installer.install_system = forbidden
-		installer.install_user = forbidden
-		if configure then configure(fixture, installer) end
 		package.loaded["layouts.engine.registry.registry"] = {picker = function() return fixture.custom or {layouts = {}, active = ""} end, select = forbidden}
 		local translator = require("core.i18n.engine.i18n")
 		local original_get = translator.get

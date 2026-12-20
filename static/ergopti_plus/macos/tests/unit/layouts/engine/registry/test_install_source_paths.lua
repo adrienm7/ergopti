@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Keyboard Layout Source Path Regression
 --- DESCRIPTION:
---- Layout installation starts by discovering the latest bundled version. The
---- real directory scan must preserve literal source paths, including apostrophes
---- in a user's app or checkout folder, rather than treating them as shell source.
+--- Installed-bundle discovery reads the highest bundle version in a folder. The
+--- real directory scan must preserve literal paths, including apostrophes in a
+--- user's home or checkout folder, rather than treating them as shell source.
 --- These cases use real files and the host shell so a permissive popen stub
 --- cannot hide a broken command (layout-source-literal-paths).
 --- ==============================================================================
@@ -67,10 +67,8 @@ helpers.describe("layout install: literal source directory", function()
 							return function() return uv.fs_scandir_next(scan) end
 						end,
 					} })
-					helpers.assert_eq(install.pick_latest_bundle(source), "Ergopti_v2.2.2.bundle",
-						"a literal source path must retain the latest bundle offered for installation")
 					local installed = install.highest_installed(source)
-					helpers.assert_true(installed ~= nil, "the same real bundles must remain discoverable as installed")
+					helpers.assert_true(installed ~= nil, "real bundles under a literal path must remain discoverable")
 					helpers.assert_eq(installed.name, "Ergopti_v2.2.2.bundle")
 				end)
 			end)

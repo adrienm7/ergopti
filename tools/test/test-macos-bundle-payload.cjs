@@ -806,7 +806,7 @@ function shellFunction(source, name) {
 }
 
 // The only functions allowed to copy repository static files themselves
-const OWNED_COPIES = new Set(['bundle_keyboard_layout', 'bundle_layout_registry']);
+const OWNED_COPIES = new Set(['bundle_layout_registry']);
 
 // This one absent repository file is generated only by its exact qualified
 // owner. An external entry inventories an output; it never supplies its bytes.

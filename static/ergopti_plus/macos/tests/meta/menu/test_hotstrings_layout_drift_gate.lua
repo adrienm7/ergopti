@@ -167,11 +167,10 @@ local CANONICAL_LAYOUT_MENU = {
 	"---",
 	"list:layout_switching",
 	"---",
-	-- The layout manager's window, then the block macOS alone has, declared
-	-- 2026-08-07: it installs a .bundle keyboard layout through the OS's
-	-- input-source mechanism.
+	-- The layout manager's window. UPDATED 2026-12-20 (maintainer): it
+	-- replaced the `layout_bundle` rows that installed the macOS .bundle, since
+	-- the window installs a layout and adds it to the input sources per layout.
 	"command:layout_manager",
-	"list:layout_bundle",
 	"---",
 	-- The layout emulation runs on the three drivers (2026-11-06): its header
 	-- and the layout picker (layouts/engine/emulation/menu.lua).

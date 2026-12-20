@@ -204,6 +204,32 @@ helpers.describe("layout manager bridge (Linux)", function()
 		helpers.assert_contains(last.js, '"ok":true')
 	end)
 
+	-- « Install for all users » (2026-12-20): the window's bridge forwarded only
+	-- install, uninstall and select, so the action the snapshot declared was
+	-- refused as an operation the host does not offer.
+	helpers.it("(linux-install-system) forwards « Install for all users » for a declared layout only", function()
+		local Bridge, state, daemon_state = bridge()
+		local index = { layouts = { { id = "ergopti", name = "Ergopti" }, { id = "ergol", name = "Ergo-L" } } }
+		daemon_state.layout_registry.snapshot = function()
+			return { platform = "linux", index = index, installed = {}, source = "cache", capabilities = {
+				install_system = { scope = "listed", ids = { "ergopti" }, reason = "layout_manager.reason_system_install_linux" },
+			} }
+		end
+		daemon_state.layout_registry.install_system = function(id, on_done)
+			state.calls[#state.calls + 1] = "install_system " .. id
+			on_done(false, "auth_cancelled", "pkexec exited with code 126")
+		end
+		helpers.assert_true(Bridge.on_message({ action = "ready" }, daemon_state).handled)
+		helpers.assert_true(Bridge.on_message({ action = "install_system", id = "ergopti" }, daemon_state).handled)
+		helpers.assert_eq(state.calls[#state.calls], "install_system ergopti")
+		local last = state.pushes[#state.pushes]
+		helpers.assert_contains(last.js, '"action":"install_system"')
+		helpers.assert_contains(last.js, '"code":"auth_cancelled"')
+		helpers.assert_eq(Bridge.on_message({ action = "install_system", id = "ergol" }, daemon_state).handled, false,
+			"a layout outside the declaration is refused")
+		helpers.assert_eq(state.calls[#state.calls], "install_system ergopti")
+	end)
+
 	helpers.it("(layout-install-in-place) the daemon reloads a layout's extensions in process, never by a restart", function()
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
 		local source = file:read("*a")

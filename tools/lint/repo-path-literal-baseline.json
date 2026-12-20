@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2311,
-		"total": 11084,
-		"slash": 9443,
-		"hop": 998,
+		"files": 2308,
+		"total": 11073,
+		"slash": 9433,
+		"hop": 997,
 		"piecewise": 604,
 		"backslash": 39
 	},
@@ -1858,9 +1858,6 @@
 		"static/ergopti_plus/macos/layouts/ui/layout_manager/init.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/layouts/ui/menu/keyboard_layout.lua": {
-			"slash": 1
-		},
 		"static/ergopti_plus/macos/menu/ui/builder/builder.lua": {
 			"slash": 1
 		},
@@ -2090,9 +2087,6 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/about/test_log_level_emojis.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_keyboard_layout.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/keyboard_layout/test_layout_scope_participant.lua": {
@@ -2382,7 +2376,7 @@
 			"slash": 1
 		},
 		"static/ergopti_plus/windows/layouts/engine/system_layout_install.ahk": {
-			"slash": 2
+			"slash": 1
 		},
 		"static/ergopti_plus/windows/layouts/ui/layout_manager/composer.ahk": {
 			"slash": 2
@@ -2946,7 +2940,7 @@
 		},
 		"tools/build/build_macos_app.sh": {
 			"hop": 1,
-			"slash": 16
+			"slash": 15
 		},
 		"tools/build/build_static_bundle.py": {
 			"slash": 8
@@ -6494,10 +6488,6 @@
 		},
 		"tools/test/test-macos-journal-native-receipt.cjs": {
 			"slash": 1
-		},
-		"tools/test/test-macos-keyboard-layout-bundle.cjs": {
-			"hop": 1,
-			"slash": 6
 		},
 		"tools/test/test-macos-launch-qualification-lifetime.cjs": {
 			"slash": 2

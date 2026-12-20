@@ -48,8 +48,6 @@
 	"macos.tests_singleton": {
 		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
 		"entries": [
-			"macos/tests/fixtures/bundles/Ergopti_v2.2.1.bundle",
-			"macos/tests/fixtures/bundles/Ergopti_v2.3.0.bundle",
 			"macos/tests/fixtures/llm_responses",
 			"macos/tests/fixtures/toml_samples",
 			"macos/tests/stubs",

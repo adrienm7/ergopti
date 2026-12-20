@@ -996,6 +996,7 @@ _LLM_Deps_State := "ready"
 #Include ../core/network/proxy_override.ahk
 #Include ../layouts/ui/menu/layout.ahk
 #Include unit/layouts/engine/registry/test_manager_host.ahk
+#Include unit/layouts/engine/registry/test_manager_system_install.ahk
 #Include unit/layouts/engine/emulation/test_quick_picker.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
