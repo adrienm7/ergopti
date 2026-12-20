@@ -3,36 +3,39 @@
 ; ==============================================================================
 ; MODULE: WPM Widget Placement Tests
 ; DESCRIPTION:
-; The widget's default place lines it up with a bottom taskbar, top on top and
-; bottom on bottom (maintainer, 2026-12-19): it used to sit a margin above the
-; work area, shorter than the taskbar. The Metrics menu's edit row keeps it on
-; screen over a simulated speed, and its size stays inside the canon's bounds.
+; The widget's default place is the work area's bottom-right corner, never on
+; the taskbar: sized to a bottom taskbar's band at the screen's right edge it
+; covered the notification area and the clock (2026-12-20, the macOS Dock
+; overlap's sibling). The Metrics menu's edit row keeps it on screen over a
+; simulated speed, and its size stays inside the canon's bounds.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
-_WPMEP_FillsABottomTaskbar() {
+_WPMEP_StaysOffABottomTaskbar() {
 	AssertTrue(WPMWidget_LoadSharedConst(), "every canon key must load")
-	Placed := WPMWidget_DefaultPlacement(1080, 1920, 1032)
-	AssertEqual(1032, Placed.y, "the pill's top must sit on the taskbar's top")
-	AssertEqual(1080, Round(Placed.y + WPMWidgetConst.H * Placed.scale),
-		"the pill's bottom must sit on the taskbar's bottom")
-	AssertEqual(Round(1920 - WPMWidgetConst.EDGE_MARGIN - WPMWidgetConst.W * Placed.scale), Placed.x,
+	; A 1920 x 1080 monitor with a 48 px bottom taskbar: the work area ends at 1032.
+	Placed := WPMWidget_DefaultPlacement(1920, 1032)
+	AssertEqual(1.0, Placed.scale, "the pill keeps its canon size")
+	AssertTrue(Placed.y + WPMWidgetConst.H * Placed.scale <= 1032,
+		"the pill's bottom must stay above the taskbar's top")
+	AssertEqual(1032 - WPMWidgetConst.H - WPMWidgetConst.EDGE_MARGIN, Placed.y)
+	AssertEqual(1920 - WPMWidgetConst.EDGE_MARGIN - WPMWidgetConst.W, Placed.x,
 		"the pill keeps the canon margin from the work area's right edge")
 }
-Test("WPM placement: the default pill is as tall as a bottom taskbar (wpm-edit-placement)",
-	_WPMEP_FillsABottomTaskbar)
+Test("WPM placement: the default pill stays off a bottom taskbar (wpm-taskbar-overlap-2026-12-20)",
+	_WPMEP_StaysOffABottomTaskbar)
 
-; A taskbar that hides itself or stands on a side reserves no bottom band.
-_WPMEP_NoBandKeepsTheCanonCorner() {
+; A taskbar that hides itself or stands on a side leaves the corner clear.
+_WPMEP_SideTaskbarKeepsTheCanonCorner() {
 	AssertTrue(WPMWidget_LoadSharedConst())
-	Placed := WPMWidget_DefaultPlacement(1080, 1860, 1080)
+	Placed := WPMWidget_DefaultPlacement(1860, 1080)
 	AssertEqual(1.0, Placed.scale, "without a bottom taskbar the pill keeps its canon size")
 	AssertEqual(1080 - WPMWidgetConst.H - WPMWidgetConst.EDGE_MARGIN, Placed.y)
 	AssertEqual(1860 - WPMWidgetConst.EDGE_MARGIN - WPMWidgetConst.W, Placed.x)
 }
-Test("WPM placement: no bottom taskbar keeps the canon corner (wpm-edit-placement)",
-	_WPMEP_NoBandKeepsTheCanonCorner)
+Test("WPM placement: a side taskbar keeps the canon corner (wpm-edit-placement)",
+	_WPMEP_SideTaskbarKeepsTheCanonCorner)
 
 _WPMEP_SizeStaysInsideTheCanon() {
 	AssertTrue(WPMWidget_LoadSharedConst())

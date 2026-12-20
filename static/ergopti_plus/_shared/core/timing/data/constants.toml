@@ -1363,6 +1363,17 @@ ui_restore_poll_ms = 1000
 # HS: metrics/ui/wpm/widget.lua timer. Linux: metrics/ui/wpm/widget.lua. AHK: wpm_display.ahk tick.
 wpm_widget_update_ms = 200
 
+# The longest the WPM widget reuses the Dock frame it read for one screen
+# geometry; a new screen geometry reads it at once. An app added to the Dock
+# widens it without changing the screen's frames.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_recheck_ms = 5000
+
+# Accessibility timeout of each request reading the Dock's frame, so a busy
+# Dock cannot hold the widget's refresh.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_ax_timeout_ms = 250
+
 # How long stopping the WPM tray readout waits for Explorer to delete its
 # icon; a stop that times out still finishes on the worker once Explorer answers.
 # AHK: metrics/ui/wpm/tray_readout.ahk.

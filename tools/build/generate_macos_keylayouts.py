@@ -7,7 +7,7 @@ DESCRIPTION:
 Runs the macOS generator of @ergopti/generator on this repository: it reads
 the KbdEdit exports kept by @ergopti/layouts (catalog/platforms/macos) and
 writes the corrected .keylayout files and the bundle where the site and the
-registry link them (macos/bundles of the ergopti folder). The generator itself
+registry link them (catalog/platforms/macos/bundles of @ergopti/layouts). The generator itself
 takes both folders as input and knows no repository path.
 
 USAGE:
@@ -34,6 +34,6 @@ if __name__ == "__main__":
     main(
         sys.argv[1] if len(sys.argv) > 1 else DEFAULT_EXPORT,
         input_directory=repo("layouts.kbdedit"),
-        output_directory=repo("ergopti", "macos", "bundles"),
+        output_directory=repo("layouts.macos_bundles"),
         overwrite=True,
     )

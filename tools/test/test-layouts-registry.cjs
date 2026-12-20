@@ -31,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const tomlOwnData = require('./fixtures/toml-own-data.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const {
 	REGISTRY_DIR,
@@ -43,7 +44,7 @@ const {
 } = require('../build/build-layouts-index.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUNDLES_DIR = path.join(ROOT, 'static', 'ergopti', 'macos', 'bundles');
+const BUNDLES_DIR = repoPaths.abs('layouts.macos_bundles');
 const LAYOUT_DEFAULTS = JSON.parse(
 	fs.readFileSync(
 		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'layouts', 'data', 'defaults.json'),
