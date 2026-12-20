@@ -34,8 +34,8 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 - The frequency heat map from cyan (rare) to red (frequent) over white-tinted keys, Ergopti's home row in one pink
   hue and the hand-drawn AZERTY row in one blue hue.
 
-Kept from the new display and restyled: the other layers of a key small in its corners (full white, quiet by their
-size and weight), the SVG and PNG downloads in a bar above the frame in the option bar's style (shown unless a page
+A Shift output that is not simply the base's capital is stacked over it, as the first site printed its punctuation
+(maintainer, 2026-12-20; no corner legend). Kept from the new display and restyled: the SVG and PNG downloads in a bar above the frame in the option bar's style (shown unless a page
 turns them off: the eight-key home row figure does), and the legend and table disclosures in one quiet line under
 the frame.
 
@@ -72,8 +72,25 @@ widths; function symbols set regular; the frame padding of keyviz.css winning ov
 in keyviz's font. The classic look now draws flat keys with the first site's corners (`CLASSIC_DRAWING`) and line
 box (`CLASSIC_LINE_SHIFT`), its legend sizes (`CLASSIC_TYPE_SCALE.legends`) and weights, and the site's ISO takes the
 first site's widths. `tests/common/unit/classic.test.js`, `tests/web/unit/classic_style.test.js` and the browser
-walk's `exerciseBoardMetrics` pin them in key units. What still differs is data, not style: the small layers in the
-corners, a dead key's corner mark, and legends the `.keylayout` spells differently (`.` under `:`).
+walk's `exerciseBoardMetrics` pin them in key units. What still differs is data, not style: a dead key's corner mark,
+and the keys the `.keylayout` gives a Shift output the first site did not print (below).
+
+## Stacked Shift outputs
+
+The first site printed three punctuation keys as a stacked pair: « : » over « . », « ; » over « , », « ? » over « ' »,
+at 0.7 of a character (14.46 px at 1440 × 1000), weight 500, line height 1. The classic look stacks every key whose
+Shift output is not simply the base's capital, its no-break space left unmarked, and draws no corner legend; a Shift
+output that only adds a no-break space leaves the base alone (« % »).
+
+| Stacked pair, in the key (x, y of the glyph box; size; weight) | First site `a2dea9b9fb`             | Restored                           |
+| -------------------------------------------------------------- | ----------------------------------- | ---------------------------------- |
+| « : » over « . »                                               | 21.3, 5.8 / 21.3, 20.2; 14.455; 500 | 21.3, 5.8 / 21.3, 20.2; 14.45; 500 |
+| « ; » over « , »                                               | 21.3, 5.8 / 21.3, 20.2; 14.455; 500 | 21.3, 5.8 / 21.3, 20.2; 14.45; 500 |
+| « ? » over « ' »                                               | 20.0, 5.8 / 21.5, 20.2; 14.455; 500 | 20.0, 5.8 / 21.5, 20.2; 14.45; 500 |
+
+By the same rule the `.keylayout` stacks four keys the first site printed single, from its own display data: « € »
+over « $ », « º » over « = », « ! » over the « ^ » dead key, and a Shift output over the « ¨ » dead key. A curated
+exception list would bring the first site's choice back for them, if wanted.
 
 ## Contrast: the adjusted colours (WCAG 1.4.6, 7:1)
 
