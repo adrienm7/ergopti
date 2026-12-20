@@ -1,5 +1,5 @@
 {
-	"_comment": "Independent handwritten fixed wrap-control expectations. Shared caption/order ownership; native mutation and dynamic pair payload ownership. All three drivers draw these controls (Linux since 2026-11-06).",
+	"_comment": "Independent handwritten fixed wrap-control expectations. Shared caption/order ownership; native mutation and dynamic pair payload ownership. All three drivers draw these controls (Linux since 2026-11-06). The separator and the custom section title are drawn whether or not the user added a symbol: the title opens the add controls, each driver inserts the custom rows right after it, and the add row follows them with no separator.",
 	"sections": [
 		{
 			"section": "wrap_symbols_global_controls",
@@ -63,7 +63,8 @@
 			"section": "wrap_symbols_add_controls",
 			"rows": [
 				{
-					"separator": true
+					"section_header": true,
+					"i18n": "menu.shortcuts.wrap_symbols_custom_header"
 				},
 				{
 					"id": "wrap_symbols_add_custom",
@@ -108,16 +109,13 @@
 			"lefts": ["@", "#", "$", "&", "°"]
 		}
 	],
-	"custom_labels": [
-		"a … b : menu.shortcuts.wrap_symbols_custom_label",
-		"c : menu.shortcuts.wrap_symbols_custom_label"
-	],
+	"custom_labels": ["a … b", "c"],
 	"counts": {
 		"with_two_custom": 17,
-		"without_custom": 14,
+		"without_custom": 15,
 		"group_controls": 3,
-		"raw_without_catalogue_or_custom": 6,
-		"rendered_without_catalogue_or_custom": 5
+		"raw_without_catalogue_or_custom": 7,
+		"rendered_without_catalogue_or_custom": 6
 	},
 	"custom_child_label": "button.delete",
 	"locales": [

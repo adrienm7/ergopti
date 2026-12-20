@@ -173,7 +173,20 @@ helpers.describe("shortcuts menu: this driver's own rows", function()
 		TextPrompt.ask, TextPrompt.ask_async = original, original_async
 		assert(ok, detail)
 		helpers.assert_eq(log.wrap_custom, { { left = "§", right = "§" } }, "an empty closing symbol is symmetric")
-		local custom = assert(find_row(wrap(), "§ (" .. i18n.get("menu.shortcuts.wrap_symbols_custom_label") .. ")"))
+		-- A custom row shows just its symbol, under the custom section title, and
+		-- the add row follows it with no separator.
+		local rows = wrap()
+		local custom = assert(find_row(rows, "§"))
+		helpers.assert_eq(custom.checked, true)
+		local header = require("menu.engine.labels").decorate_section(i18n.get("menu.shortcuts.wrap_symbols_custom_header"))
+		for index, row in ipairs(rows) do
+			if row == custom then
+				helpers.assert_eq(rows[index - 1].title, header, "the custom rows sit under their section title")
+				helpers.assert_eq(rows[index + 1].title, i18n.get("menu.shortcuts.wrap_symbols_add_custom"),
+					"the add row follows the custom rows directly")
+				helpers.assert_eq(rows[index - 2].title, "-", "a separator still parts the catalogue from the section")
+			end
+		end
 		assert(find_row(custom.menu, i18n.get("button.delete"))).fn()
 		helpers.assert_eq(log.wrap_custom, {})
 		assert(find_row(wrap(), i18n.get("common.restore_recommended"))).fn()

@@ -3075,7 +3075,10 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	for (const section of corpus.sections) {
 		const expected = section.rows.map((row) => {
-			const declared = { type: row.separator ? '---' : 'command' };
+			// The custom section's disabled title is a section header row.
+			const declared = row.section_header
+				? { type: 'section_header', i18n: row.i18n }
+				: { type: row.separator ? '---' : 'command' };
 			if (row.id) Object.assign(declared, { id: row.id, i18n: row.i18n });
 			if (row.disabled_when) declared.disabled_when = row.disabled_when;
 			// Every driver manages its wrap pairs: the rows are declared for all.

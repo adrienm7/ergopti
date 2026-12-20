@@ -141,18 +141,24 @@ helpers.describe("declared fixed wrap-symbol controls", function()
 					helpers.assert_eq(f.text.WRAP_GROUPS[index].pairs[pair_index].left, left)
 				end
 			end
-			-- The separator after the four global rows and every catalogue group.
+			-- The separator after the four global rows and every catalogue group,
+			-- then the custom section's disabled title.
 			local custom_separator = 4 + #wrap_expectations.catalogue_groups + 1
 			helpers.assert_eq(wrap.menu[custom_separator].title, "-")
+			local header = wrap.menu[custom_separator + 1]
+			helpers.assert_true(header.title:find("menu.shortcuts.wrap_symbols_custom_header", 1, true) ~= nil, header.title)
+			helpers.assert_true(header.title ~= "menu.shortcuts.wrap_symbols_custom_header", "the title is framed as a section")
+			helpers.assert_eq(header.disabled, true, "the section title is not a command")
 			for index, title in ipairs(wrap_expectations.custom_labels) do
-				local custom = wrap.menu[index + custom_separator]
-				helpers.assert_eq(custom.title, title)
+				local custom = wrap.menu[index + custom_separator + 1]
+				helpers.assert_eq(custom.title, title, "a custom row shows just its symbol")
 				helpers.assert_eq(custom.menu[1].title, wrap_expectations.custom_child_label)
 				helpers.assert_type(custom.menu[1].fn, "function", "declared custom delete is actually reachable")
 			end
-			local add_separator = custom_separator + #wrap_expectations.custom_labels + 1
-			helpers.assert_eq(wrap.menu[add_separator].title, "-")
-			helpers.assert_eq(wrap.menu[add_separator + 1].title, "menu.shortcuts.wrap_symbols_add_custom")
+			-- The add row comes directly under the custom rows, no separator before it.
+			local add = custom_separator + 1 + #wrap_expectations.custom_labels + 1
+			helpers.assert_eq(wrap.menu[add].title, "menu.shortcuts.wrap_symbols_add_custom")
+			helpers.assert_eq(#wrap.menu, add)
 		end)
 	end)
 
@@ -164,7 +170,9 @@ helpers.describe("declared fixed wrap-symbol controls", function()
 			local rows = f.build().menu
 			helpers.assert_eq(#rows, wrap_expectations.counts.rendered_without_catalogue_or_custom)
 			helpers.assert_eq(rows[4].title, "-")
-			helpers.assert_eq(rows[5].title, "menu.shortcuts.wrap_symbols_add_custom")
+			helpers.assert_true(rows[5].title:find("menu.shortcuts.wrap_symbols_custom_header", 1, true) ~= nil,
+				"the custom section is drawn with no custom symbol too")
+			helpers.assert_eq(rows[6].title, "menu.shortcuts.wrap_symbols_add_custom")
 		end)
 	end)
 
@@ -313,7 +321,8 @@ helpers.describe("independent complete fixed wrap declaration coverage", functio
 					local commands = {}
 					for index, expected in ipairs(section.rows) do
 						local actual = definitions[index]
-						helpers.assert_eq(actual.type, expected.separator and "---" or "command")
+						helpers.assert_eq(actual.type, expected.section_header and "section_header"
+							or expected.separator and "---" or "command")
 						helpers.assert_eq(actual.id, expected.id)
 						helpers.assert_eq(actual.i18n, expected.i18n)
 						helpers.assert_eq(actual.disabled_when, expected.disabled_when)
@@ -326,6 +335,8 @@ helpers.describe("independent complete fixed wrap declaration coverage", functio
 					helpers.assert_eq(#rows, #section.rows)
 					for index, expected in ipairs(section.rows) do
 						if expected.separator then helpers.assert_eq(rows[index], { separator = true })
+						elseif expected.section_header then
+							helpers.assert_eq(rows[index].label, require("menu.engine.labels").decorate_section(expected.i18n))
 						else helpers.assert_eq(rows[index].label, expected.i18n) end
 					end
 				end
@@ -349,7 +360,14 @@ helpers.describe("independent complete fixed wrap declaration coverage", functio
 				for _, section in ipairs(wrap_expectations.sections) do
 					for _, expected in ipairs(section.rows) do
 						if expected.i18n then
-							helpers.assert_true(wrap_find_nested(wrap.menu, translated[expected.i18n]) ~= nil,
+							-- A section title goes through i18n.section, which the stub
+							-- frames from the key; the locale must still translate it.
+							local caption = translated[expected.i18n]
+							if expected.section_header then
+								helpers.assert_true(type(caption) == "string" and caption ~= "", code .. ": section title")
+								caption = package.loaded["core.i18n.engine.i18n"].section(expected.i18n)
+							end
+							helpers.assert_true(wrap_find_nested(wrap.menu, caption) ~= nil,
 								"actual provider caption in " .. code .. ": " .. expected.i18n)
 						end
 					end
@@ -428,7 +446,7 @@ helpers.describe("independent rendered custom-delete persistence refusal", funct
  for _, receipt in ipairs({"false", "nil", "truthy"}) do
   helpers.it("preserves custom model after " .. receipt .. " save refusal", function()
    with_wrap_controls({custom={{left="a",right="b"}},receipt_kind=receipt}, function(f)
-    local row=wrap_row(f.build().menu,"a … b : menu.shortcuts.wrap_symbols_custom_label")
+    local row=wrap_row(f.build().menu,"a … b")
     helpers.assert_eq(row.menu[1].fn(),false)
     helpers.assert_eq(f.calls.saves,1)
     helpers.assert_eq(f.calls.updates,0)
@@ -439,7 +457,7 @@ helpers.describe("independent rendered custom-delete persistence refusal", funct
    with_wrap_controls({custom={{left="a",right="b"}},receipt_kind=receipt}, function(f)
     local live
     f.ctx.shortcuts.set_wrap_pairs_getter=function(getter)live=getter end
-    local row=wrap_row(f.build().menu,"a … b : menu.shortcuts.wrap_symbols_custom_label")
+    local row=wrap_row(f.build().menu,"a … b")
     helpers.assert_eq(live().a,{left="a",right="b"})
     helpers.assert_eq(row.menu[1].fn(),false)
     helpers.assert_eq(live().a,{left="a",right="b"},"refusal must retain eventtap's active wrapping pair")
@@ -452,7 +470,7 @@ end)
 helpers.describe("acknowledged native Wrap mutations", function()
 	local function callback(f, action)
 		local rows = f.build().menu
-		if action == "delete" then return wrap_row(rows, "a … b : menu.shortcuts.wrap_symbols_custom_label").menu[1].fn end
+		if action == "delete" then return wrap_row(rows, "a … b").menu[1].fn end
 		if action == "group" then return wrap_row(rows, "menu.shortcuts.wrap_group_delimiters").menu[2].fn end
 		if action == "symbol" then return wrap_row(wrap_row(rows, "menu.shortcuts.wrap_group_delimiters").menu, "( … )").fn end
 		return wrap_row(rows, action).fn
@@ -543,7 +561,7 @@ helpers.describe("acknowledged native Wrap mutations", function()
 			f.ctx.save_prefs = function()
 				f.calls.saves = f.calls.saves + 1
 				local rows = f.build().menu
-				nested_result = wrap_row(rows, "c … d : menu.shortcuts.wrap_symbols_custom_label").menu[1].fn()
+				nested_result = wrap_row(rows, "c … d").menu[1].fn()
 				return false
 			end
 			helpers.assert_eq(run(), false)
@@ -572,7 +590,7 @@ helpers.describe("acknowledged native Wrap mutations", function()
 	helpers.it("an out-of-range retained Delete cannot mutate a successor list", function()
 		with_wrap_controls({ custom = custom() }, function(f)
 			local rows = f.build().menu
-			local run = wrap_row(rows, "c … d : menu.shortcuts.wrap_symbols_custom_label").menu[1].fn
+			local run = wrap_row(rows, "c … d").menu[1].fn
 			local successor = { { left = "x", right = "y" } }
 			f.state.custom_wrap_symbols = successor
 			helpers.assert_eq(run(), false)

@@ -2372,7 +2372,7 @@
 	{
 		"path": "keyboard_group_add_option_control.keyboard_group_add_option",
 		"visibility": "hide",
-		"labels": { "fr": "[+ Ajouter un raccourci {1} + …]", "en": "[+ Add a shortcut with {1} + …]" },
+		"labels": { "fr": "⊕ Ajouter un raccourci {1} + …", "en": "⊕ Add a shortcut with {1} + …" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2388,7 +2388,7 @@
 	{
 		"path": "keyboard_group_add_ctrl_control.keyboard_group_add_ctrl",
 		"visibility": "hide",
-		"labels": { "fr": "[+ Ajouter un raccourci {1} + …]", "en": "[+ Add a shortcut with {1} + …]" },
+		"labels": { "fr": "⊕ Ajouter un raccourci {1} + …", "en": "⊕ Add a shortcut with {1} + …" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2404,7 +2404,7 @@
 	{
 		"path": "keyboard_group_add_ctrl_shift_control.keyboard_group_add_ctrl_shift",
 		"visibility": "hide",
-		"labels": { "fr": "[+ Ajouter un raccourci {1} + …]", "en": "[+ Add a shortcut with {1} + …]" },
+		"labels": { "fr": "⊕ Ajouter un raccourci {1} + …", "en": "⊕ Add a shortcut with {1} + …" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2420,7 +2420,7 @@
 	{
 		"path": "keyboard_group_add_cmd_control.keyboard_group_add_cmd",
 		"visibility": "hide",
-		"labels": { "fr": "[+ Ajouter un raccourci {1} + …]", "en": "[+ Add a shortcut with {1} + …]" },
+		"labels": { "fr": "⊕ Ajouter un raccourci {1} + …", "en": "⊕ Add a shortcut with {1} + …" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2436,7 +2436,7 @@
 	{
 		"path": "keyboard_group_add_cmd_shift_control.keyboard_group_add_cmd_shift",
 		"visibility": "hide",
-		"labels": { "fr": "[+ Ajouter un raccourci {1} + …]", "en": "[+ Add a shortcut with {1} + …]" },
+		"labels": { "fr": "⊕ Ajouter un raccourci {1} + …", "en": "⊕ Add a shortcut with {1} + …" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {

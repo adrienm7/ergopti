@@ -358,28 +358,29 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		}
 	end
 
-	-- Custom symbols — individual entries with a delete submenu
-	if #custom_syms > 0 then
-		local custom_separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
-		if not custom_separator then return {} end
-		for _, row in ipairs(custom_separator) do sub[#sub + 1] = row end
-		for idx, cs in ipairs(custom_syms) do
-			if type(cs) == "table" and type(cs.left) == "string" and cs.left ~= "" then
-				local right   = (type(cs.right) == "string" and cs.right ~= "") and cs.right or cs.left
-				local cs_lbl  = (cs.left == right) and cs.left or (cs.left .. " … " .. right)
-				cs_lbl = LabelValue.compose(i18n.get, cs_lbl, i18n.get("menu.shortcuts.wrap_symbols_custom_label"))
-				local del_sub = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
-					[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = (function(i) return function()
-						return mutate_wrap(function(candidate)
-							if i > #candidate.custom_wrap_symbols then return false end
-							table.remove(candidate.custom_wrap_symbols, i)
-							return true
-						end)
-					end end)(idx),
-				}, getters)
-				if not del_sub then return {} end
-				sub[#sub + 1] = { label = cs_lbl, items = del_sub }
-			end
+	-- Custom symbols: the section is always drawn, a separator then its title
+	-- (the first add control), each custom symbol as just itself with its
+	-- delete submenu, then the add row directly under them.
+	local custom_separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
+	if not custom_separator then return {} end
+	for _, row in ipairs(custom_separator) do sub[#sub + 1] = row end
+	local custom_rows = {}
+	for idx, cs in ipairs(custom_syms) do
+		if type(cs) == "table" and type(cs.left) == "string" and cs.left ~= "" then
+			local right   = (type(cs.right) == "string" and cs.right ~= "") and cs.right or cs.left
+			local cs_lbl  = (cs.left == right) and cs.left or (cs.left .. " … " .. right)
+			local del_sub = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
+				[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = (function(i) return function()
+					return mutate_wrap(function(candidate)
+						if i > #candidate.custom_wrap_symbols then return false end
+						table.remove(candidate.custom_wrap_symbols, i)
+						return true
+					end)
+				end end)(idx),
+			}, getters)
+			if not del_sub then return {} end
+			-- A custom pair always wraps: its mark is the same as Windows's.
+			custom_rows[#custom_rows + 1] = { label = cs_lbl, checked = true, items = del_sub }
 		end
 	end
 
@@ -436,8 +437,11 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			end)
 		end,
 	}, getters)
-	if not add_controls then return {} end
-	for _, row in ipairs(add_controls) do sub[#sub + 1] = row end
+	if not add_controls or #add_controls < 2 then return {} end
+	-- The section title first, the custom rows under it, then the add row.
+	sub[#sub + 1] = add_controls[1]
+	for _, row in ipairs(custom_rows) do sub[#sub + 1] = row end
+	for index = 2, #add_controls do sub[#sub + 1] = add_controls[index] end
 
 	return sub
 end

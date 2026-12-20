@@ -385,31 +385,38 @@ _WS_BuildSymbolRows() {
 	}
 
 	; ── Custom symbols ───────────────────────────────────────────────────────
-	if (_WS_Custom.Length > 0) {
-		CustomSeparator := MenuRenderer_TemplateRows("wrap_symbols_custom_separator", Map(), Getters, Map())
-		if !(CustomSeparator is Array)
+	; The section is always drawn: a separator, its title (the first add
+	; control), each custom symbol as just itself, then the add row directly
+	; under them.
+	CustomSeparator := MenuRenderer_TemplateRows("wrap_symbols_custom_separator", Map(), Getters, Map())
+	if !(CustomSeparator is Array)
+		return []
+	for _, Row in CustomSeparator
+		Rows.Push(Row)
+	CustomRows := []
+	for Idx, Pair in _WS_Custom {
+		L := Pair["left"]
+		R := Pair["right"]
+		Lbl := (L != R) ? (L . " … " . R) : L
+		CustomControls := MenuRenderer_TemplateRows("wrap_symbols_custom_controls", Map(
+			MenuCommand.WRAP_SYMBOLS_DELETE_CUSTOM, _WS_ControlRemoveCustom.Bind(Idx)), Getters, Map())
+		if !(CustomControls is Array)
 			return []
-		for _, Row in CustomSeparator
-			Rows.Push(Row)
-		for Idx, Pair in _WS_Custom {
-			L := Pair["left"]
-			R := Pair["right"]
-			Lbl := ((L != R) ? (L . " … " . R) : L) . " — " . t("menu.shortcuts.wrap_symbols_custom_label")
-			CustomControls := MenuRenderer_TemplateRows("wrap_symbols_custom_controls", Map(
-				MenuCommand.WRAP_SYMBOLS_DELETE_CUSTOM, _WS_ControlRemoveCustom.Bind(Idx)), Getters, Map())
-			if !(CustomControls is Array)
-				return []
-			Rows.Push(Map("label", Lbl, "checked", true, "items", CustomControls))
-		}
+		CustomRows.Push(Map("label", Lbl, "checked", true, "items", CustomControls))
 	}
 
 	; ── Add custom ───────────────────────────────────────────────────────────
 	AddControls := MenuRenderer_TemplateRows("wrap_symbols_add_controls", Map(
 		MenuCommand.WRAP_SYMBOLS_ADD_CUSTOM, (*) => _WS_MenuAddCustom()), Getters, Map())
-	if !(AddControls is Array)
+	if !(AddControls is Array) || AddControls.Length < 2
 		return []
-	for _, Row in AddControls
+	; The section title first, the custom rows under it, then the add row.
+	Rows.Push(AddControls[1])
+	for _, Row in CustomRows
 		Rows.Push(Row)
+	for Index, Row in AddControls
+		if Index > 1
+			Rows.Push(Row)
 
 	return Rows
 }

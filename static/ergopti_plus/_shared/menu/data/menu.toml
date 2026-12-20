@@ -1954,6 +1954,8 @@ disabled_when = ["wrap_symbols_ready"]
 [[menu.wrap_symbols_group_controls]]
 type = "---"
 
+# The separator after the catalogue groups. Every driver draws it, custom
+# symbols or not, before the custom section below.
 [[menu.wrap_symbols_custom_separator]]
 type = "---"
 
@@ -1962,8 +1964,11 @@ type = "command"
 id = "wrap_symbols_delete_custom"
 i18n = "button.delete"
 
+# The custom section: its title, then each driver inserts the custom symbols
+# right after it, and the add row follows them with no separator.
 [[menu.wrap_symbols_add_controls]]
-type = "---"
+type = "section_header"
+i18n = "menu.shortcuts.wrap_symbols_custom_header"
 
 [[menu.wrap_symbols_add_controls]]
 type = "command"

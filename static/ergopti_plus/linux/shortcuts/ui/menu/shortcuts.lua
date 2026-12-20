@@ -220,33 +220,36 @@ local function wrap_symbol_rows(ctx, sc)
 		}
 	end
 
-	if #custom > 0 then
-		local separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
-		if not separator then return {} end
-		for _, row in ipairs(separator) do rows[#rows + 1] = row end
-		for index, pair in ipairs(custom) do
-			local left, right = pair.left, pair.right
-			local controls = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
-				[COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = function()
-					return mutate(function(candidate)
-						local current = candidate.custom_wrap_symbols[index]
-						-- The list may have changed since this menu was drawn.
-						if not current or current.left ~= left or current.right ~= right then return false end
-						table.remove(candidate.custom_wrap_symbols, index)
-						return true
-					end)
-				end,
-			}, getters)
-			if not controls then return {} end
-			local label = left == right and left or (left .. " … " .. right)
-			rows[#rows + 1] = {
-				label = string.format("%s (%s)", label, i18n_safe("menu.shortcuts.wrap_symbols_custom_label")),
-				items = controls,
-			}
-		end
+	-- The custom section is always drawn: a separator then its title (the first
+	-- add control), each custom symbol as just itself with its delete submenu,
+	-- then the add row directly under them.
+	local separator = ManifestMenu.template_rows("wrap_symbols_custom_separator", {}, getters)
+	if not separator then return {} end
+	for _, row in ipairs(separator) do rows[#rows + 1] = row end
+	local custom_rows = {}
+	for index, pair in ipairs(custom) do
+		local left, right = pair.left, pair.right
+		local controls = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
+			[COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = function()
+				return mutate(function(candidate)
+					local current = candidate.custom_wrap_symbols[index]
+					-- The list may have changed since this menu was drawn.
+					if not current or current.left ~= left or current.right ~= right then return false end
+					table.remove(candidate.custom_wrap_symbols, index)
+					return true
+				end)
+			end,
+		}, getters)
+		if not controls then return {} end
+		-- A custom pair always wraps: its mark is the same as Windows's.
+		custom_rows[#custom_rows + 1] = {
+			label = left == right and left or (left .. " … " .. right),
+			checked = true,
+			items = controls,
+		}
 	end
 
-	local add = ManifestMenu.template_rows("wrap_symbols_add_controls", {
+	local add_controls = ManifestMenu.template_rows("wrap_symbols_add_controls", {
 		[COMMAND.WRAP_SYMBOLS_ADD_CUSTOM] = function()
 			if not ready then return false end
 			return ask_symbol("dialog.shortcuts.wrap_symbol_title", "dialog.shortcuts.wrap_symbol_prompt", false,
@@ -262,8 +265,11 @@ local function wrap_symbol_rows(ctx, sc)
 				end)
 		end,
 	}, getters)
-	if not add then return {} end
-	for _, row in ipairs(add) do rows[#rows + 1] = row end
+	if not add_controls or #add_controls < 2 then return {} end
+	-- The section title first, the custom rows under it, then the add row.
+	rows[#rows + 1] = add_controls[1]
+	for _, row in ipairs(custom_rows) do rows[#rows + 1] = row end
+	for index = 2, #add_controls do rows[#rows + 1] = add_controls[index] end
 	return rows
 end
 
