@@ -5,12 +5,12 @@
  * MODULE: Release Media CLI
  * DESCRIPTION:
  * Prints the release asset name of a medium the site plays from a GitHub
- * release (manifest/paths.json release_media), for the workflow steps that
+ * release (release_media in the paths manifest), for the workflow steps that
  * upload and require it. The names come from the site's own resolver
- * (apps/site/src/web/lib/releaseMedia.js), so the job, the publication and
+ * (the site library releaseMedia.js), so the job, the publication and
  * the page cannot disagree.
  *
- * USAGE: node tools/ci/release-media.cjs asset <id>
+ * USAGE: node release-media.cjs asset <id>, from this folder
  * ==============================================================================
  */
 
@@ -35,7 +35,9 @@ async function assetName(id) {
 if (require.main === module) {
 	const [command, id] = process.argv.slice(2);
 	if (command !== 'asset' || !id) {
-		console.error('Usage: node tools/ci/release-media.cjs asset <id>');
+		console.error(
+			`Usage: node ${require('node:path').relative(repoPaths.REPO_ROOT, __filename)} asset <id>`
+		);
 		process.exit(2);
 	}
 	assetName(id).then(

@@ -2,7 +2,7 @@
 
 <!--
 ==============================================================================
-MODULE: Ergoptia — Promotional Film
+MODULE: Promotional Film
 DESCRIPTION:
 The film at the top of the presentation page. The MP4 is never committed or
 deployed with the site: it is a release asset, played from the release of
