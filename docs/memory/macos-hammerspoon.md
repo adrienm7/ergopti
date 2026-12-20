@@ -705,6 +705,19 @@ name guards in MLX cleanup, and keep the independent argument and PID/PGID
 guards. Exercise the emitted shell with recorded signals, including paths
 with spaces and non-Python executables under a directory named `python`.
 
+### project-hs-boot-deferral-unowned-timer
+
+`hs.timer.doAfter(delay, fn)` whose handle nobody keeps is finalized by
+Hammerspoon's collector before it fires, and the callback never runs: no
+error, no log. `init.lua` scheduled the input-source probe cleanup, the WebKit
+warm-up and the unused configuration check that way, and the cleanup never
+logged a line in three builds (field report 2026-12-20, v1.2.1-dev.7). Boot
+deferrals go through `schedule_boot_deferral`, which uses
+`TimerScheduler.after` (a strong table holds every live timer) and logs a
+refused arm; `tests/meta/lua_safety/test_init_boot_deferrals_owned.lua`
+refuses a discarded `hs.timer.doAfter` handle in `init.lua`. Action: never
+discard a timer handle; return it to an owner or use the scheduler.
+
 ### project-hs-timer-commit-contract
 
 Timer callers consume both handle and committed status. Retain a live but

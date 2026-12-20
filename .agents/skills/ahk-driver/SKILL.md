@@ -100,6 +100,12 @@ See `project-suspend-pause-invariant` in `docs/memory/windows-ahk.md`.
 - **`Critical()` is thread-scoped.** Safe in production hotkey callbacks, but it
   leaks into the main thread when a test calls the function directly, silently
   hanging background timers. Do not wrap file I/O or menu rebuilds in it.
+- **Every program by its absolute path.** `Run`, `RunWait` and WScript.Shell
+  commands name a System32 program through `ShellRunner_SystemProgramCommand`
+  or `A_ComSpec`, and PowerShell scripts use `$env:SystemRoot` paths: a
+  user's PATH or alias must never change what runs. Guard:
+  `tools/test/test-absolute-command-paths.cjs`; decision
+  `decision-absolute-command-paths` in `docs/memory/maintainer-decisions.md`.
 - **Never swallow errors.** `try … catch` with an empty body violates the
   fail-fast contract in `AGENTS.md`. Log via the project logger (see the
   `logger` skill) or let it propagate to the global `OnError` handler.

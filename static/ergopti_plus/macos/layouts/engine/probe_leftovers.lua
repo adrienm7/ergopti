@@ -19,6 +19,10 @@
 ---    start spawns no child.
 --- 4. Explicit ownership: init() takes every collaborator once and refuses a
 ---    second call; run() refuses to start before it.
+--- 5. Every run opens with a start line naming the folder and closes with a
+---    success or an error saying what it found and did: a field report (2026-12-20) found
+---    the layouts still there and a log that could not tell whether the
+---    cleanup had run, which folder it read or what it saw.
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.logger")
@@ -88,32 +92,49 @@ function M.run(on_done)
 		finished = true
 		if type(on_done) == "function" then Logger.callback(LOG, "run.done", on_done, ok, removed, err) end
 	end
-	local names, listed, list_err = _deps.list_dir(_deps.layouts_dir)
+	local dir = _deps.layouts_dir
+	-- Opens the run's lifecycle: every exit below closes it with a success or
+	-- an error, so the log always shows that the cleanup ran and how it ended.
+	Logger.start(LOG, "Looking for input-source probe leftovers in '%s'.", dir)
+	local names, listed, list_err = _deps.list_dir(dir)
+	local folder_absent = false
 	if listed ~= true then
 		-- No layouts folder yet means nothing was ever written there.
-		local kind, kind_err = _deps.kind(_deps.layouts_dir)
-		if kind == nil and kind_err == nil then names = {} else
-			Logger.error(LOG, "The keyboard layouts folder could not be listed: %s.", tostring(list_err))
+		local kind, kind_err = _deps.kind(dir)
+		if kind == nil and kind_err == nil then names, folder_absent = {}, true else
+			Logger.error(LOG, "The keyboard layouts folder '%s' could not be listed: %s.", dir, tostring(list_err))
 			return finish(false, {}, list_err)
 		end
 	end
-	local removed = {}
+	local found = {}
 	for _, name in ipairs(names) do
-		if M.is_leftover(name) then
-			local ok, err = remove_tree(_deps.layouts_dir .. "/" .. name)
-			if not ok then
-				Logger.error(LOG, "The probe layout '%s' could not be removed: %s.", name, tostring(err))
-				return finish(false, removed, err)
-			end
-			removed[#removed + 1] = name
-		end
+		if M.is_leftover(name) then found[#found + 1] = name end
 	end
 	local marker_kind, marker_err = _deps.kind(_deps.marker_path)
 	if marker_kind == nil and marker_err ~= nil then
 		Logger.error(LOG, "The probe's after-logout marker could not be read: %s.", tostring(marker_err))
-		return finish(false, removed, marker_err)
+		return finish(false, {}, marker_err)
 	end
 	local marker_found = marker_kind ~= nil
+	if #found == 0 and not marker_found then
+		if folder_absent then
+			Logger.success(LOG, "No input-source probe leftover: there is no keyboard layouts folder at '%s'.", dir)
+		else
+			Logger.success(LOG, "No input-source probe leftover in '%s' (%d entries listed).", dir, #names)
+		end
+		return finish(true, {}, nil)
+	end
+	Logger.info(LOG, "Removing the input-source probe leftovers from '%s': %s%s.", dir,
+		#found > 0 and table.concat(found, ", ") or "no layout", marker_found and ", and the after-logout marker" or "")
+	local removed = {}
+	for _, name in ipairs(found) do
+		local ok, err = remove_tree(dir .. "/" .. name)
+		if not ok then
+			Logger.error(LOG, "The probe layout '%s' could not be removed: %s.", name, tostring(err))
+			return finish(false, removed, err)
+		end
+		removed[#removed + 1] = name
+	end
 	if marker_found then
 		local ok, err = _deps.remove(_deps.marker_path)
 		if not ok then
@@ -121,8 +142,6 @@ function M.run(on_done)
 			return finish(false, removed, err)
 		end
 	end
-	if #removed == 0 and not marker_found then return finish(true, removed, nil) end
-	Logger.start(LOG, "Removing the input-source probe leftovers: %s.", table.concat(removed, ", "))
 	local accepted = _deps.disable_prefix(M.PREFIX, M.PREFIX .. "*", function(ok, _, reason)
 		if ok then
 			Logger.success(LOG, "Removed %d probe layout(s) and their input-source entries.", #removed)

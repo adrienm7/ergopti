@@ -174,7 +174,7 @@ function M.open()
 	local scheduled = DeferredWork.after(0, function()
 		local call_ok, _, launched, _, exit_code = pcall(
 			hs.execute,
-			"open " .. text_utils.shell_quote(path)
+			"/usr/bin/open " .. text_utils.shell_quote(path)
 		)
 		if not call_ok or launched ~= true then
 			Logger.error(LOG, "Personal shortcuts editor launch failed (exit type: %s).",
