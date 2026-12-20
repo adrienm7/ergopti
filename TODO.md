@@ -704,7 +704,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
       `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`. Also done: `video` into
-      `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile.
+      `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
+      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
+      core helpers left for later steps (plan 9.8).
 - [ ] **Repair the promotional video's data step and typecheck** (found by the `apps/video` move, 2026-12-19; broken
       on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
   - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
