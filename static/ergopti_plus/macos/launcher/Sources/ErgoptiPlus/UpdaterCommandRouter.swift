@@ -33,7 +33,7 @@ protocol UpdateInstallConsenting: AnyObject {
 extension SPUUpdater: UpdateChecking {}
 
 /// URL scheme of the menu's updater commands, as the bundle declares it
-/// (tools/build/build_macos_app.sh) and update_launcher.lua sends it. The
+/// (the macOS app build script) and update_launcher.lua sends it. The
 /// router's one spelling, so its tests build their URLs from it.
 let kUpdaterCommandScheme = "ergoptiplus"
 

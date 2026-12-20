@@ -11,7 +11,7 @@
  * fixed earlier for the same answer, accepted it.
  *
  * FEATURES & RATIONALE:
- * 1. Every native source: each .hpp, .h, .mm, .cpp and .c under tools/build
+ * 1. Every native source: each .hpp, .h, .mm, .cpp and .c under the build tools folder
  *    that calls acl_get_fd_np is read; none may be left out.
  * 2. One rule: the NULL answer must read errno == ENOENT as the empty ACL, set
  *    errno to 0 before the call, and never return a bare refusal.
@@ -27,7 +27,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '../..');
-const BUILD = path.join(ROOT, 'tools/build');
+// The native sources live beside this test's own tools folder.
+const BUILD = path.join(path.dirname(__dirname), 'build');
 const SOURCE = /\.(hpp|h|mm|cpp|c)$/;
 
 /**
@@ -72,7 +73,7 @@ assert.deepEqual(problems, [], problems.join('\n'));
 for (const name of ['InstalledRuntimePublisher.hpp', 'InstalledUserConfiguration.hpp']) {
 	assert.equal(
 		fs.readFileSync(path.join(BUILD, name), 'utf8'),
-		fs.readFileSync(path.join(BUILD, 'core_sdk/source/src/share', name), 'utf8'),
+		fs.readFileSync(path.join(BUILD, 'core_sdk', 'source', 'src', 'share', name), 'utf8'),
 		`${name} copies differ`
 	);
 }
