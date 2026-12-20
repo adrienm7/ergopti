@@ -29,17 +29,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SSOT_FILE = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ai',
-	'data',
-	'api_providers.json'
-);
+const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'api_providers.json');
 
 // Shipped driver sources that must consume model_extras and thinking_off
 // generically. Test files are excluded: asserting merged output legitimately
@@ -53,9 +46,9 @@ const SHIPPED = [
 // Other shipped sources that build or complete request bodies: they may not
 // restate a rule field either.
 const BODY_SOURCES = [
-	'static/ergopti_plus/_shared/ai/engine/policy/thinking_off.lua',
-	'static/ergopti_plus/_shared/ai/data/thinking_off.ahk',
-	'static/ergopti_plus/_shared/ai/engine/prediction/vision.lua',
+	repoPaths.rel('ai', 'engine/policy/thinking_off.lua'),
+	repoPaths.rel('ai', 'data/thinking_off.ahk'),
+	repoPaths.rel('ai', 'engine/prediction/vision.lua'),
 	'static/ergopti_plus/windows/ai/engine/prediction/vision.ahk',
 	'static/ergopti_plus/windows/ai/engine/prediction/vision_action.ahk',
 	'static/ergopti_plus/windows/ai/engine/agent/action.ahk',
@@ -307,7 +300,7 @@ const OLLAMA_ROOTS = [
 	'static/ergopti_plus/linux/core/lifecycle/engine',
 	'static/ergopti_plus/linux/core/i18n/engine',
 	'static/ergopti_plus/linux/core/fs/engine',
-	'static/ergopti_plus/_shared/ai/engine',
+	repoPaths.rel('ai', 'engine'),
 	'static/ergopti_plus/windows/ai/engine'
 ];
 

@@ -4,6 +4,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE = 'static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json';
 const IDENTIFIERS = 'static/ergopti_plus/_shared/core/text/data/identifiers.json';
@@ -427,9 +428,7 @@ const MANAGED_PYTHON_ARCHIVES = {
  */
 function managedPythonProjection(data, read, githubPrefix) {
 	const pin = data.managed_python;
-	const release = JSON.parse(
-		read('static/ergopti_plus/_shared/ai/data/managed_python_release.json')
-	);
+	const release = JSON.parse(read(repoPaths.rel('ai', 'data/managed_python_release.json')));
 	const shared = Object.values(release.downloads)[0];
 	if (
 		!pin ||

@@ -26,7 +26,10 @@ import tarfile
 import tempfile
 import time
 
-RUNTIME_CONTRACT = "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
+RUNTIME_CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
 IMPORT = '\tnativehttp "github.com/ollama/ollama/internal/ergoptinativehttp"\n'
 
 
@@ -649,9 +652,7 @@ def build(options) -> Path:
     }
     official = options.official_archive.resolve(strict=True)
     release = json.loads(
-        (repository / "static/ergopti_plus/_shared/ai/data/ollama_release.json").read_text(
-            encoding="utf-8"
-        )
+        (repository / rel("ai", "data/ollama_release.json")).read_text(encoding="utf-8")
     )
     if release["schema_version"] != 1 or release["version"] != contract["version"]:
         raise ValueError("The canonical release no longer matches the reviewed source")

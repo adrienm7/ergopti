@@ -12,6 +12,10 @@ from pathlib import Path
 import subprocess
 import tarfile
 import zipfile
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 SOURCE_COMMIT = "2476d5ead197abe04629651028f83d48dc75d2b2"
 SOURCE_FILES = (
@@ -33,8 +37,8 @@ SOURCE_FILES = (
     "static/ergopti_plus/_shared/core/network/native/go/native_http/serve_environment_test.go",
     "static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_test.go",
     "static/ergopti_plus/_shared/core/network/native/go/native_http/network_bootstrap_darwin_test.go",
-    "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json",
-    "static/ergopti_plus/_shared/ai/data/managed_ollama_environment.json",
+    rel("ai", "data/managed_ollama_bootstrap.json"),
+    rel("ai", "data/managed_ollama_environment.json"),
     "static/ergopti_plus/_shared/core/network/data/proxy_policy.json",
     "tools/diagnostics/macos_owned_process.py",
     "static/ergopti_plus/_shared/core/network/native/go/native_http/listener_event_posix.go",
@@ -90,7 +94,7 @@ def native_archive(path):
 
 def fixture(repository, assets, tag, channel):
     """Bind handwritten fixture metadata to actual private source and file bytes."""
-    contract_path = repository / "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
+    contract_path = repository / rel("ai", "data/managed_ollama_runtime.json")
     contract_bytes = contract_path.read_bytes()
     contract = json.loads(contract_bytes)
     # These are independent reviewed declarations, not a generated oracle.
@@ -103,9 +107,7 @@ def fixture(repository, assets, tag, channel):
         != {"macos-" + architecture: name for architecture, name in NATIVE_ASSETS}
     ):
         raise ValueError("The independently reviewed publication fixture declarations changed")
-    defaults = json.loads(
-        (repository / "static/ergopti_plus/_shared/updater/data/defaults.json").read_bytes()
-    )
+    defaults = json.loads((repository / rel("updater", "data/defaults.json")).read_bytes())
     if defaults["github"]["owner"] + "/" + defaults["github"]["repo"] != REPOSITORY:
         raise ValueError("The independently reviewed publication repository changed")
     commit = subprocess.check_output(

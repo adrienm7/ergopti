@@ -15,6 +15,7 @@
 param([switch]$Publish, [switch]$Verify, [string]$Go = '')
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
 
 function Get-RelaySha256([string]$Path) {
 	return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -25,7 +26,7 @@ $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $Module = Join-Path $RepoRoot 'static/ergopti_plus/_shared/core/network/native/go/native_http'
 $Vendor = Join-Path $RepoRoot 'static/ergopti_plus/windows/vendor'
 $BuildRoot = Join-Path $RepoRoot 'static/ergopti_plus/windows/build/native/proxy_relay'
-$Runtime = Get-Content -LiteralPath (Join-Path $RepoRoot 'static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$Runtime = Get-Content -LiteralPath (Get-RepoPath -Id 'ai' -Child 'data', 'managed_ollama_runtime.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $Pin = $Runtime.go_version
 if ($Pin -cnotmatch '^go[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Canonical Go pin refused.' }
 

@@ -34,15 +34,16 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const FRONT_DIR = 'static/ergopti_plus/_shared/ui/prompt_editor';
+const FRONT_DIR = repoPaths.rel('lab.ui', 'prompt_editor');
 const SCRIPT = `${FRONT_DIR}/script.js`;
 const INDEX = `${FRONT_DIR}/index.html`;
-const HOST_BRIDGE = 'static/ergopti_plus/_shared/ui/host_bridge.js';
+const HOST_BRIDGE = repoPaths.rel('lab.ui', 'host_bridge.js');
 const WIN_HOST = 'static/ergopti_plus/windows/ai/ui/prompt_editor/init.ahk';
 const WIN_MENU = 'static/ergopti_plus/windows/ai/ui/menu/profiles.ahk';
 

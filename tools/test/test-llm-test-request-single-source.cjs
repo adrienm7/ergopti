@@ -23,17 +23,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SSOT_FILE = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ai',
-	'data',
-	'api_providers.json'
-);
+const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'api_providers.json');
 
 // Files that must read the shared probe instead of restating it.
 const CONSUMERS = [

@@ -41,16 +41,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const FLAGS_SOURCE = repoPaths.abs('site_img', 'flags');
-const LOCALES_DIR = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const LOCALES_DIR = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
 const OUTPUT_DIR = path.join(
 	ROOT,
 	'static',

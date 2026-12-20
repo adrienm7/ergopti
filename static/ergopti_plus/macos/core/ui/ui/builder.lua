@@ -140,7 +140,7 @@ local function close_webkit_warmup(session)
 	return true
 end
 
--- Absolute file:// URL to the shared static/ergopti_plus/_shared/core/i18n/data/locales/ directory.
+-- Absolute file:// URL to the shared {i18n}/data/locales/ directory.
 -- Computed once at module-load time from this file's own path.
 -- Injected into every webview as window.__i18n_base so that the browser-side
 -- i18n.js fetch() resolves locale JSON files correctly even when the HTML is

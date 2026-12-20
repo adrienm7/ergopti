@@ -44,7 +44,7 @@ final class CatalogUpdateUserDriverTests: XCTestCase {
 		}
 	}
 
-	/// static/ergopti_plus/_shared/core/i18n/data/locales, found from this file.
+	/// {i18n}/data/locales, found from this file.
 	private static let localesDirectory: String = {
 		var url = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 {

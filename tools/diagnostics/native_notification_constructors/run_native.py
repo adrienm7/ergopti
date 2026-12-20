@@ -20,6 +20,9 @@ import zipfile
 
 from receipt import validate
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 DEPENDENCIES = {
     "ownership": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
     "inventory": "453f090f4907e140d0e6529e95f1d713972949962c376a3d1b9c88f633caebe0",
@@ -28,7 +31,7 @@ PINS = (
     "static/ergopti_plus/macos/platform/focus/application_notifier.lua",
     "static/ergopti_plus/_shared/platform/focus/application_notifier_core.lua",
     "static/ergopti_plus/_shared/core/ui/engine/window_titles.lua",
-    "static/ergopti_plus/_shared/ui/apps.manifest.json",
+    rel("lab.ui", "apps.manifest.json"),
     "tools/diagnostics/macos_owned_process.py",
     "tools/diagnostics/native_hs_program_providers/run_native.py",
     "tools/diagnostics/native_notification_constructors/fixture.lua",

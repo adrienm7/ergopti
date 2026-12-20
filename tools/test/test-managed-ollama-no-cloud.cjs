@@ -22,13 +22,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('node:os');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
 const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DECLARATION = 'static/ergopti_plus/_shared/ai/data/managed_ollama_environment.json';
+const DECLARATION = repoPaths.rel('ai', 'data/managed_ollama_environment.json');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 let checks = 0;
 
@@ -111,9 +112,7 @@ check('Linux loads the declaration and applies it to the owned serve child', () 
 });
 
 check('macOS builds the declaration into the managed server it starts', () => {
-	const contract = JSON.parse(
-		read('static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json')
-	);
+	const contract = JSON.parse(read(repoPaths.rel('ai', 'data/managed_ollama_runtime.json')));
 	assert.ok(contract.source_fingerprint_paths.includes(DECLARATION));
 	assert.ok(
 		contract.source_fingerprint_paths.includes(

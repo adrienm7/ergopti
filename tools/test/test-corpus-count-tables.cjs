@@ -485,10 +485,7 @@ let checks = 0;
 		fs.readFileSync(
 			path.join(
 				REPO_ROOT,
-				'static',
-				'ergopti_plus',
-				'_shared',
-				'ui',
+				repoPaths.rel('lab.ui'),
 				'layout_analysis',
 				'_generated',
 				'analysis_data.js'
@@ -515,15 +512,7 @@ let checks = 0;
 		'every word frequency list is a word list'
 	);
 	const page = fs.readFileSync(
-		path.join(
-			REPO_ROOT,
-			'static',
-			'ergopti_plus',
-			'_shared',
-			'ui',
-			'layout_analysis',
-			'comparer_page.js'
-		),
+		path.join(REPO_ROOT, repoPaths.rel('lab.ui'), 'layout_analysis', 'comparer_page.js'),
 		'utf8'
 	);
 	assert(page.includes('corpus.builtin.word_list'), 'the page reads word_list, not the format');

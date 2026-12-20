@@ -35,6 +35,7 @@ const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { resolve, dirname } = require('path');
 const { parse: parseTomlSource } = require('smol-toml');
 const tomlOwnData = require('./fixtures/toml-own-data.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { checkParentSource } = require('../lib/menu-parent-source-gate.cjs');
 const parseToml = (source) => tomlOwnData(parseTomlSource(source));
 
@@ -343,20 +344,20 @@ function checkChoiceProjection() {
 			'tools/build/build-menu-manifest.js',
 			'tools/lib/codegen-startup-tray.cjs',
 			'static/ergopti_plus/_shared/menu/data/startup_tray.toml',
-			'static/ergopti_plus/_shared/core/i18n/data/locale_order.json',
+			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
-				(code) => `static/ergopti_plus/_shared/core/i18n/data/locales/${code}.json`
+				(code) => repoPaths.rel('i18n', `data/locales/${code}.json`)
 			),
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
 			'tools/lib/menu-row-availability.cjs',
-			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json',
-			'static/ergopti_plus/_shared/updater/data/channels.json',
-			'static/ergopti_plus/_shared/ui/update_channels.js',
-			'static/ergopti_plus/_shared/updater/data/defaults.json',
-			'static/ergopti_plus/_shared/updater/data/schedule.js',
-			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'
+			repoPaths.rel('i18n', 'data/locales/en.json'),
+			repoPaths.rel('updater', 'data/channels.json'),
+			repoPaths.rel('lab.ui', 'update_channels.js'),
+			repoPaths.rel('updater', 'data/defaults.json'),
+			repoPaths.rel('updater', 'data/schedule.js'),
+			repoPaths.rel('i18n', 'data/locales/en.json')
 		]) {
 			const target = path.join(fixture, relativePath);
 			fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -736,7 +737,7 @@ function checkChoiceProjection() {
 		result = execute(original);
 		assert.equal(result.status, 0, result.stderr);
 		menu = JSON.parse(fs.readFileSync(output));
-		const timingPath = path.join(fixture, 'static/ergopti_plus/_shared/updater/data/defaults.json');
+		const timingPath = path.join(fixture, repoPaths.rel('updater', 'data/defaults.json'));
 		const timingBytes = fs.readFileSync(timingPath);
 		const ownerTiming = JSON.parse(timingBytes);
 		[
@@ -792,10 +793,7 @@ function checkChoiceProjection() {
 		result = execute(original);
 		assert.equal(result.status, 0, result.stderr);
 
-		const registryPath = path.join(
-			fixture,
-			'static/ergopti_plus/_shared/updater/data/channels.json'
-		);
+		const registryPath = path.join(fixture, repoPaths.rel('updater', 'data/channels.json'));
 		const registryBytes = fs.readFileSync(registryPath);
 		const reorderedRegistry = JSON.parse(registryBytes);
 		reorderedRegistry.channels.reverse();
@@ -2686,17 +2684,13 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			);
 	}
 	const locales = JSON.parse(
-		readSourceFile(
-			resolve(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locale_order.json')
-		)
+		readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locale_order.json')))
 	).order;
 	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
 		const strings = fillCatalogue(
 			JSON.parse(
-				readSourceFile(
-					resolve(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/' + code + '.json')
-				)
+				readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
 			)
 		);
 		for (const row of head.rows.filter((row) => row.caption_getter)) {
@@ -2772,17 +2766,13 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			/consume each shared/
 		);
 	const locales = JSON.parse(
-		readSourceFile(
-			resolve(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locale_order.json')
-		)
+		readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locale_order.json')))
 	).order;
 	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
 		const strings = fillCatalogue(
 			JSON.parse(
-				readSourceFile(
-					resolve(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/' + code + '.json')
-				)
+				readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
 			)
 		);
 		for (const status of corpus.statuses) {
@@ -4988,9 +4978,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	]) {
 		const strings = fillCatalogue(
 			JSON.parse(
-				readSourceFile(
-					resolve(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/' + code + '.json')
-				)
+				readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
 			)
 		);
 		assert.equal(
@@ -6630,7 +6618,7 @@ console.log(
 			'static/ergopti_plus/_shared/settings/data/features/manifest.toml'
 		);
 		const output = path.join(fixture, 'static/ergopti_plus/_shared/menu/data/menu_manifest.json');
-		const en = path.join(fixture, 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json');
+		const en = path.join(fixture, repoPaths.rel('i18n', 'data/locales/en.json'));
 		const original = combinedCompilerSource(path.join(fixture, 'static/ergopti_plus/_shared'));
 		const addition = corpus.rows
 			.map(
@@ -9498,9 +9486,7 @@ console.log(
 	const availability = require(path.join(candidate, 'tools/lib/menu-row-availability.cjs'));
 	const corpus = JSON.parse(readSourceFile(corpusPath));
 	const locale = fillCatalogue(
-		JSON.parse(
-			readSourceFile(path.join(base, 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'))
-		)
+		JSON.parse(readSourceFile(path.join(base, repoPaths.rel('i18n', 'data/locales/en.json'))))
 	);
 	const invalid = [false, 7, [], {}, null, '\n', '\t', '\0', '\x7f', '\ud800', '\udfff'];
 	for (const value of invalid) {
@@ -9533,18 +9519,18 @@ console.log(
 			'tools/build/build-menu-manifest.js',
 			'tools/lib/codegen-startup-tray.cjs',
 			'static/ergopti_plus/_shared/menu/data/startup_tray.toml',
-			'static/ergopti_plus/_shared/core/i18n/data/locale_order.json',
+			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
-				(code) => `static/ergopti_plus/_shared/core/i18n/data/locales/${code}.json`
+				(code) => repoPaths.rel('i18n', `data/locales/${code}.json`)
 			),
-			'static/ergopti_plus/_shared/updater/data/channels.json',
-			'static/ergopti_plus/_shared/updater/data/defaults.json',
-			'static/ergopti_plus/_shared/ui/update_channels.js',
+			repoPaths.rel('updater', 'data/channels.json'),
+			repoPaths.rel('updater', 'data/defaults.json'),
+			repoPaths.rel('lab.ui', 'update_channels.js'),
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
-			'static/ergopti_plus/_shared/updater/data/schedule.js',
-			'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'
+			repoPaths.rel('updater', 'data/schedule.js'),
+			repoPaths.rel('i18n', 'data/locales/en.json')
 		]) {
 			const destination = path.join(fixture, rel);
 			fs.mkdirSync(path.dirname(destination), { recursive: true });

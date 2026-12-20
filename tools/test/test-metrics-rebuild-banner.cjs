@@ -25,6 +25,7 @@
  */
 
 'use strict';
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const { fillCatalogue } = require('../lib/products.cjs');
 
@@ -32,9 +33,9 @@ const fs = require('fs');
 const p = require('path');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const UI = p.join(ROOT, 'static/ergopti_plus/_shared/ui');
-const REL = 'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js';
-const LOCALES = p.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales');
+const UI = p.join(ROOT, repoPaths.rel('lab.ui'));
+const REL = repoPaths.rel('lab.ui', 'metrics_rebuild_banner.js');
+const LOCALES = p.join(ROOT, repoPaths.rel('i18n', 'data/locales'));
 
 const errors = [];
 

@@ -11,10 +11,11 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = path.join(ROOT, 'static/ergopti_plus/_shared/ui/hotstring_editor/script.js');
+const SCRIPT = repoPaths.abs('lab.ui', 'hotstring_editor/script.js');
 const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 
 const source = fs.readFileSync(SCRIPT, 'utf8');
@@ -351,10 +352,7 @@ test('rendered token text escapes entities exactly once', () => {
 		clearTimeout() {}
 	});
 	context.window = context;
-	vm.runInContext(
-		fs.readFileSync(path.join(ROOT, 'static/ergopti_plus/_shared/ui/dom_utils.js'), 'utf8'),
-		context
-	);
+	vm.runInContext(fs.readFileSync(repoPaths.abs('lab.ui', 'dom_utils.js'), 'utf8'), context);
 	vm.runInContext(modelSource, context, { filename: SCRIPT });
 	const rendered = context.dispOutput('before {a&b} and {x<😀} after');
 	assert.match(rendered, /data-tok="a&amp;b">a&amp;b<\/kbd>/);

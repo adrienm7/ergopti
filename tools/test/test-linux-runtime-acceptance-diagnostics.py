@@ -15,6 +15,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 
 SOURCE = None
 REPOSITORY = None
@@ -221,12 +224,10 @@ class MainDiagnosticTests(unittest.TestCase):
             shutil.copyfile(SOURCE, source)
             for name in ("core/run_native_subreaper.py", "ai/run_ollama_runtime_acceptance.lua"):
                 shutil.copyfile(REPOSITORY / relative / name, hardware / name)
-            shared = repository / "static/ergopti_plus/_shared/ai/data"
+            shared = repository / rel("ai", "data")
             shared.mkdir(parents=True)
             for name in ("models.json", "ollama_release.json"):
-                shutil.copyfile(
-                    REPOSITORY / "static/ergopti_plus/_shared/ai/data" / name, shared / name
-                )
+                shutil.copyfile(REPOSITORY / rel("ai", "data") / name, shared / name)
             # The script names its application folder from the products manifest.
             for native_source in (
                 "manifest/products.json",

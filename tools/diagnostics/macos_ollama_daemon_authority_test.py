@@ -11,6 +11,10 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
@@ -106,7 +110,7 @@ class DaemonAuthorityControls(unittest.TestCase):
 
         self.operation.recheck_source = check_source
         self.policy = BOOT.POLICY.BootstrapPolicy(
-            ROOT / "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json",
+            ROOT / rel("ai", "data/managed_ollama_bootstrap.json"),
             PROXY.ProxyPolicy(),
         )
 
@@ -166,9 +170,7 @@ class DaemonAuthorityControls(unittest.TestCase):
         raw = base64.b64decode(outer["payload"], validate=True)
         session_bytes = self.session.path.read_bytes()
         canonical = json.loads(
-            (
-                ROOT / "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json"
-            ).read_bytes()
+            (ROOT / rel("ai", "data/managed_ollama_bootstrap.json")).read_bytes()
         )
         digest = hashlib.sha256(session_bytes).hexdigest()
         message = canonical["hmac_domain"].encode("ascii") + digest.encode("ascii") + b"\n" + raw

@@ -12,6 +12,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '../..');
@@ -106,10 +107,7 @@ function checkLiteralDemo() {
 /** The Studio's typist returns a layout's text as it is, never as markup or an escape. */
 function checkTryLiteral() {
 	const realm = vm.createContext({});
-	vm.runInContext(
-		fs.readFileSync(path.join(root, 'static/ergopti_plus/_shared/ui/layout_try/typing.js'), 'utf8'),
-		realm
-	);
+	vm.runInContext(fs.readFileSync(repoPaths.abs('lab.ui', 'layout_try/typing.js'), 'utf8'), realm);
 	const typist = realm.LAYOUT_TRY_TYPING.create({
 		id: 'literal',
 		rows: {
@@ -129,10 +127,7 @@ function checkTryLiteral() {
 	);
 	typist.press('KeyB', {});
 	assert.equal(typist.press('KeyA', {}).text, '<b>', "a dead key's rule stays text");
-	const page = fs.readFileSync(
-		path.join(root, 'static/ergopti_plus/_shared/ui/layout_try/try_page.js'),
-		'utf8'
-	);
+	const page = fs.readFileSync(repoPaths.abs('lab.ui', 'layout_try/try_page.js'), 'utf8');
 	assert.equal((page.match(/\.innerHTML\s*=/g) || []).length, 1, 'only the fixed markup is parsed');
 	assert.ok(page.includes('root.innerHTML = MARKUP;'), 'the one HTML write is the page markup');
 	assert.ok(page.includes('area.setRangeText(result.text'), 'typed text enters the field as text');

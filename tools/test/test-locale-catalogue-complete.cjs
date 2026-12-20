@@ -54,18 +54,10 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
 
 // Floors — a guard that reads nothing passes for free.
 const MIN_LOCALES = 21; // The shipped set; adding one raises this deliberately.

@@ -5,7 +5,7 @@
 MODULE: Ergopti Lab — Optimiser
 DESCRIPTION:
 The optimizer tab of Ergopti Lab. It frames the shared layout optimizer
-page served as-is from static/ergopti_plus/_shared/ui/layout_optimizer/: it
+page served as-is from {lab.ui}/layout_optimizer/: it
 searches the arrangement the Comparer's score rates best on a corpus, in Web
 Workers of the visitor's browser. The shell (tab bar, full-bleed frame
 scrolling inside itself) is ../+layout.svelte.

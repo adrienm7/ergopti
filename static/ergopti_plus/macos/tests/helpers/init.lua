@@ -606,7 +606,7 @@ function M.load_with_stubs(module_name, hs_overrides)
 		shared_root     = function() return M.shared() end,
 		shared_llm_path = function(name) return M.shared("ai/data/" .. name) end,
 		find_from_configdir = function(relative_target)
-			-- relative_target is usually "static/ergopti_plus/_shared/core/i18n/data/locales"
+			-- relative_target is usually "{i18n}/data/locales"
 			-- M.driver_root() is .../static/ergopti_plus/macos/
 			-- We want to return .../relative_target
 			return M.driver_root() .. "../../" .. relative_target

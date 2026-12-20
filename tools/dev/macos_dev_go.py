@@ -27,8 +27,11 @@ import sys
 import tarfile
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 ROOT = Path(__file__).resolve().parents[2]
-CONTRACT = "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
+CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
 GO_ARCHIVES = "tools/dev/macos-dev-go.json"
 GO_STATE = "build/macos-dev-go"
 DOWNLOAD_TIMEOUT_SECONDS = 1800

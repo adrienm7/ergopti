@@ -28,6 +28,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -83,7 +84,7 @@ function emitPage(registry) {
 		'\n' +
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
-		'// Source: static/ergopti_plus/_shared/updater/data/channels.json\n' +
+		`// Source: ${repoPaths.rel('updater', 'data/channels.json')}\n` +
 		`// Run: ${RUN_HINT}\n` +
 		'// ==========================================\n' +
 		'\n' +

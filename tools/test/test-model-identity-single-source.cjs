@@ -30,11 +30,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
 // The one home for the rule.
-const SSOT = 'static/ergopti_plus/_shared/ai/engine/local_servers/model_catalogue.lua';
+const SSOT = repoPaths.rel('ai', 'engine/local_servers/model_catalogue.lua');
 
 // Every driver file that compares model identities and must borrow the rule.
 const CONSUMERS = ['static/ergopti_plus/linux/ai/ui/model_browser/bridge.lua'];

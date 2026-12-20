@@ -9,7 +9,7 @@
  * proves the parts a passing scan cannot: the ratchet refuses a new or higher
  * count, the committed baseline is well formed, every real page of the site
  * is audited, the visitor's accessibility preferences survive blocked
- * storage and refuse unknown values (static/ergopti_plus/_shared/ui/a11y_prefs.js),
+ * storage and refuse unknown values ({lab.ui}/a11y_prefs.js),
  * the reading ratchet (site-reading.cjs) applies the WCAG 1.4.12 values and
  * names only known rows, no source justifies text, and nothing outside the
  * header offsets by its minimum height instead of its measured one, and
@@ -242,10 +242,7 @@ function loadPreferences({ storage, seed }) {
 		matchMedia: () => ({ matches: false }),
 		addEventListener: (type, listener) => (listeners[type] = listener)
 	};
-	const source = fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/ui/a11y_prefs.js'),
-		'utf8'
-	);
+	const source = fs.readFileSync(repoPaths.abs('lab.ui', 'a11y_prefs.js'), 'utf8');
 	vm.runInNewContext(source, {
 		window,
 		document,
@@ -321,7 +318,7 @@ function checkPreferences() {
 	assert.equal(loaded.attributes.has('data-a11y-colors'), false, 'Unknown colour value ignored');
 	assert.equal(loaded.attributes.has('data-a11y-align'), false, 'Unknown alignment ignored');
 	for (const font of ['atkinson-hyperlegible', 'opendyslexic']) {
-		const folder = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'fonts', font);
+		const folder = path.join(ROOT, repoPaths.rel('lab.ui'), 'fonts', font);
 		assert.ok(fs.existsSync(path.join(folder, 'OFL.txt')), font + ' ships its licence');
 		const css = fs.readFileSync(path.join(folder, 'font.css'), 'utf8');
 		for (const [, file] of css.matchAll(/url\('([^']+)'\)/g))

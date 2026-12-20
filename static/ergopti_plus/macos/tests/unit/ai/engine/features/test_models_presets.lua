@@ -18,7 +18,7 @@ package.loaded["core.i18n.engine.i18n"] = {
 }
 
 -- Load the module. This will trigger load_models_presets() internally
--- which reads static/ergopti_plus/_shared/ai/data/models.json
+-- which reads {ai}/data/models.json
 local Models = helpers.load_with_stubs("ai.ui.menu.models.manager")
 
 helpers.describe("LLM Models Catalogue", function()

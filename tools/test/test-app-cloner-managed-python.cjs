@@ -27,6 +27,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -96,12 +97,7 @@ function launch(value) {
 }
 
 const en = fillCatalogue(
-	JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
-			'utf8'
-		)
-	)
+	JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8'))
 );
 
 check('the launcher refuses in words without the managed Python link', () => {

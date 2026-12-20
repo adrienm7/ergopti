@@ -12,6 +12,10 @@ import time
 
 import macos_owned_process as owner
 from macos_webview_binding import exact, require, revision
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 CONTRACT = "native.layout-manager-controller-pool"
 OBSERVATION = "private source-pinned observer; read-only Lua upvalue inspection"
@@ -29,11 +33,11 @@ DEPENDENCIES = (
     "static/ergopti_plus/macos/core/timing/engine/deferred_work.lua",
     "static/ergopti_plus/_shared/layouts/engine/manager_bridge.lua",
     "static/ergopti_plus/macos/layouts/engine/registry/registry.lua",
-    "static/ergopti_plus/_shared/ui/layout_manager/strings.json",
-    "static/ergopti_plus/_shared/ui/layout_manager/index.html",
-    "static/ergopti_plus/_shared/ui/layout_manager/script.js",
-    "static/ergopti_plus/_shared/ui/layout_manager/style.css",
-    "static/ergopti_plus/_shared/ui/host_bridge.js",
+    rel("lab.ui", "layout_manager/strings.json"),
+    rel("lab.ui", "layout_manager/index.html"),
+    rel("lab.ui", "layout_manager/script.js"),
+    rel("lab.ui", "layout_manager/style.css"),
+    rel("lab.ui", "host_bridge.js"),
 )
 
 

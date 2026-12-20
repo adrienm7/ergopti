@@ -8,11 +8,15 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "runtime_policy",
-    ROOT / "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py",
+    ROOT / rel("ai", "adapters/python/managed_ollama_runtime.py"),
 )
 POLICY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(POLICY)
@@ -24,9 +28,7 @@ class RuntimePolicyTests(unittest.TestCase):
         self.addCleanup(self.owned.cleanup)
         self.directory = Path(self.owned.name) / "runtime"
         self.directory.mkdir()
-        self.contract_bytes = (
-            ROOT / "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
-        ).read_bytes()
+        self.contract_bytes = (ROOT / rel("ai", "data/managed_ollama_runtime.json")).read_bytes()
         self.contract = json.loads(self.contract_bytes)
         self.binary = b"independent candidate bytes"
         self.library = b"independent genuine-byte receiving vector"

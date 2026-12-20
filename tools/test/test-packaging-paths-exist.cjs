@@ -418,6 +418,111 @@ for (const name of scripts) {
 	});
 }
 
+// ---------------------------------------------------------------------------
+// Literal holders read before any manifest is available
+// ---------------------------------------------------------------------------
+// GitHub reads a workflow's hashFiles() and uses: before any step runs, and
+// the Swift launcher tests run without the repository manifest, so these files
+// spell repository paths and are declared literal holders that the mover
+// rewrites (maintainer policy, 2026-12-19). A path they name in the shared
+// folder must exist: a move that missed one would otherwise leave it stale.
+const repoPaths = require('../lib/repo-paths.cjs');
+const { gitPaths } = require('../lib/git-paths.cjs');
+
+/**
+ * The one anchor id ending with a role suffix, found by role so no product
+ * name is typed here.
+ * @param {string} suffix The role, such as .shared or .macos.
+ * @returns {string} The anchor id.
+ */
+function anchorByRole(suffix) {
+	const found = Object.keys(repoPaths.manifest.anchors).filter((id) => id.endsWith(suffix));
+	assert.equal(found.length, 1, `exactly one ${suffix} anchor`);
+	return found[0];
+}
+const SHARED_ID = anchorByRole('.shared');
+
+const RUNTIME_HOLDERS = Object.freeze([
+	'{github.workflows}/*.yml',
+	'{github}/actions/*/action.yml',
+	`{${anchorByRole('.macos')}}/launcher/Tests/**/*.swift`
+]);
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Turns a literal-holder glob into a matcher of repository-relative paths.
+ * @param {string} glob A POSIX glob with * and ** segments.
+ * @returns {RegExp}
+ */
+function holderMatcher(glob) {
+	const body = glob
+		.split('**/')
+		.map((part) => part.split('*').map(escapeRegExp).join('[^/]*'))
+		.join('(?:.*/)?');
+	return new RegExp(`^${body}$`);
+}
+
+/**
+ * Lists the shared-folder paths a holder's text names that no tracked file
+ * or folder carries (a * segment must match at least one tracked file).
+ * @param {string} text The holder's text.
+ * @param {{files: Set<string>, dirs: Set<string>, list: string[]}} tree Tracked paths.
+ * @returns {string[]} The missing paths, in order.
+ */
+function missingSharedPaths(text, tree) {
+	const shared = escapeRegExp(repoPaths.rel(SHARED_ID));
+	const named = new RegExp(`(?<![\\w./-])${shared}(?:/[\\w.*@{}+-]+)*`, 'g');
+	const missing = [];
+	for (const match of text.matchAll(named)) {
+		const spelled = match[0].replace(/\.+$/, '');
+		const found = spelled.includes('*')
+			? tree.list.some((f) =>
+					new RegExp(`^${spelled.split('*').map(escapeRegExp).join('[^/]*')}(?:/.*)?$`).test(f)
+				)
+			: tree.files.has(spelled) || tree.dirs.has(spelled);
+		if (!found) missing.push(spelled);
+	}
+	return missing;
+}
+
+const trackedList = gitPaths(ROOT, ['ls-files', '-z']);
+const tracked = { files: new Set(trackedList), dirs: new Set(), list: trackedList };
+for (const file of trackedList)
+	for (let dir = path.posix.dirname(file); dir !== '.'; dir = path.posix.dirname(dir))
+		tracked.dirs.add(dir);
+
+// The check itself refuses a planted stale path and admits a real one.
+const sharedRel = repoPaths.rel(SHARED_ID);
+assert.deepEqual(
+	missingSharedPaths(`run: cat ${sharedRel}/zz_moved_away/data.json`, tracked),
+	[`${sharedRel}/zz_moved_away/data.json`],
+	'a holder naming a shared path that no longer exists is refused'
+);
+assert.deepEqual(
+	missingSharedPaths(`hashFiles('${repoPaths.rel('i18n', 'data/locales')}/*.json')`, tracked),
+	[],
+	'a holder naming an existing shared folder by glob is admitted'
+);
+
+let holderPaths = 0;
+for (const glob of RUNTIME_HOLDERS) {
+	if (!repoPaths.manifest.literal_holders.includes(glob))
+		errors.push(
+			`${glob} must be a literal holder of manifest/paths.json, so the mover rewrites it`
+		);
+	const matcher = holderMatcher(repoPaths.expand(glob));
+	for (const holder of trackedList.filter((f) => matcher.test(f))) {
+		const text = fs.readFileSync(path.join(ROOT, holder), 'utf8');
+		holderPaths += (text.match(new RegExp(escapeRegExp(sharedRel), 'g')) || []).length;
+		for (const missing of missingSharedPaths(text, tracked))
+			errors.push(
+				`${holder} names ${missing}, which no longer exists: rewrite it to the moved path`
+			);
+	}
+}
+if (holderPaths === 0)
+	errors.push('the literal holders named no shared path: the holder extraction stopped matching');
+
 if (checked < MIN_PATHS) {
 	errors.push(
 		`resolved only ${checked} source path(s) (floor ${MIN_PATHS}) — the extraction stopped matching, ` +
@@ -432,5 +537,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-	`\x1b[32m[OK] ${checked} source path(s) exist and ${generatedChecked} native output reference(s) have admitted generation recipes in ${scripts.length} packaging script(s).\x1b[0m`
+	`\x1b[32m[OK] ${checked} source path(s) exist and ${generatedChecked} native output reference(s) have admitted generation recipes in ${scripts.length} packaging script(s); ${holderPaths} shared path(s) named by the workflow and Swift literal holders exist.\x1b[0m`
 );

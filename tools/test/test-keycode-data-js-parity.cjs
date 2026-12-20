@@ -23,6 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -30,12 +31,9 @@ const AZERTY_JSON = path.join(
 	ROOT,
 	'static/ergopti_plus/_shared/layouts/data/keycodes/azerty.json'
 );
-const GENERATED_JS = path.join(
-	ROOT,
-	'static/ergopti_plus/_shared/ui/metrics_typing/_generated/keycode_data.js'
-);
-const STATE_JS = path.join(ROOT, 'static/ergopti_plus/_shared/ui/metrics_typing/state.js');
-const INDEX_HTML = path.join(ROOT, 'static/ergopti_plus/_shared/ui/metrics_typing/index.html');
+const GENERATED_JS = repoPaths.abs('lab.ui', 'metrics_typing/_generated/keycode_data.js');
+const STATE_JS = repoPaths.abs('lab.ui', 'metrics_typing/state.js');
+const INDEX_HTML = repoPaths.abs('lab.ui', 'metrics_typing/index.html');
 
 let _pass = 0;
 let _fail = 0;

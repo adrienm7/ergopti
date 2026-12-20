@@ -7,10 +7,14 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "pull_owner", ROOT / "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_pull.py"
+    "pull_owner", ROOT / rel("ai", "adapters/python/managed_ollama_pull.py")
 )
 PULL = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PULL)

@@ -34,9 +34,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SSOT_FILE = path.join(ROOT, 'static/ergopti_plus/_shared/ai/data/defaults.json');
+const SSOT_FILE = repoPaths.abs('ai', 'data/defaults.json');
 
 // AHK files that must source the Ollama port default from LLM_Defaults, never
 // from a local literal. api_ollama.ahk is a redirect shim; constants live in

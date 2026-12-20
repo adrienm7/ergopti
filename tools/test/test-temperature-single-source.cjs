@@ -26,19 +26,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
 // The single source of truth for the default generation temperature.
-const SSOT_FILE = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ai',
-	'data',
-	'defaults.json'
-);
+const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'defaults.json');
 
 const ADAPTERS = [
 	'static/ergopti_plus/macos/ai/engine/api/common.lua',

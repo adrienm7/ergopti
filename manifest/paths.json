@@ -27,6 +27,9 @@
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/extensions",
 		"ergoptia.old": "{ergoptia}/old",
+		"ai": "{ergoptia.shared}/ai",
+		"i18n": "{ergoptia.shared}/core/i18n",
+		"updater": "{ergoptia.shared}/updater",
 		"ergoptia.hotstrings_catalogue": "{ergoptia.shared}/hotstrings/data/catalogue",
 		"lab.ui": "{ergoptia.shared}/ui",
 		"layouts.registry": "src/shared/layouts/registry",
@@ -244,7 +247,14 @@
 		"{tools.test}/features/*/suite.json",
 		"{tools.build}/windows_bundle_manifest.json",
 		"{tools.build}/macos-bundle-manifest.json",
-		"{tools.test}/fixtures/badge-root-predecessor/**"
+		"{tools.test}/fixtures/badge-root-predecessor/**",
+		".gitignore",
+		".husky/pre-commit",
+		"{tools.lint}/hex-literal-baseline.json",
+		"{tools.test}/studio-semantic-html-allowlist.json",
+		"{github.workflows}/*.yml",
+		"{github}/actions/*/action.yml",
+		"{ergoptia.macos}/launcher/Tests/**/*.swift"
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {

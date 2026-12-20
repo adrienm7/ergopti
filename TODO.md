@@ -745,6 +745,11 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
       and `#manifest/*` with a `../../manifest/*` target that Vite accepts but Node's spec refuses. Settle both: one
       declaration of `#lib/*`, and a manifest import that stays inside the package.
+- [ ] **Runtime module roots through the module mount** (maintainer, 2026-12-19; restructure plan section 9.8). The
+      `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` anchors are clear of tool literals but stay out of `movable`:
+      the drivers reach them as `_shared/<name>` through Lua module names, AHK includes and page URL hops. Once the
+      module-mount mechanism resolves module roots in the drivers, add each id to `movable` in the commit where its
+      Windows and macOS drill gates pass.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.

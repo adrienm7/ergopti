@@ -35,6 +35,7 @@ const Edits = require('../audit/structure/edits.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const P = 'static/ergopti_plus/';
 // Synthetic paths, so the test holds before and after phase 2.
@@ -1023,7 +1024,7 @@ function run() {
 		assert.ok(out.includes("RELAY_SOURCE + 'cmd/ergopti-proxy-relay/main.go'"), out);
 	}
 	// Third-party code keeps its own paths; our scripts in a vendor folder move.
-	assert.ok(Plan.neverRewritten('static/ergopti_plus/_shared/ui/vendor/fengari-web.js'));
+	assert.ok(Plan.neverRewritten(repoPaths.rel('lab.ui', 'vendor/fengari-web.js')));
 	assert.ok(Plan.neverRewritten('static/ergopti_plus/windows/vendor/WebView2.ahk'));
 	assert.ok(!Plan.neverRewritten('static/ergopti_plus/windows/vendor/ergopti_uninstall.ps1'));
 	console.log('[OK] every path form the structure plan rewrites follows the moved file.');

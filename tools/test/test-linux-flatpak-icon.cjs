@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { parse } = require('yaml');
 const { bashExecutable } = require('../lib/git-bash.cjs');
@@ -47,10 +48,7 @@ try {
 		)
 	).hosts.github;
 	const updater = JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'static/ergopti_plus/_shared/updater/data/defaults.json'),
-			'utf8'
-		)
+		fs.readFileSync(repoPaths.abs('updater', 'data/defaults.json'), 'utf8')
 	).github;
 	// LuaJIT is built from the commit the runtime catalogue pins (owned runtimes
 	// PIN), never from a moving branch.

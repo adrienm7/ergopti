@@ -39,19 +39,9 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const LOCALES_DIR = path.join(
-	__dirname,
-	'..',
-	'..',
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const LOCALES_DIR = path.join(__dirname, '..', '..', repoPaths.rel('i18n'), 'data', 'locales');
 const BASELINE_PATH = path.join(__dirname, 'studio-plain-language-baseline.json');
 
 // The Studio's frames (the Comparer, the editor, the Optimiser and the « Try »

@@ -28,15 +28,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { hosts } = require('../lib/identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 // The repository the bug link opens, from its single source
 const DEFAULTS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'updater', 'data', 'defaults.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')
 );
 const DEFAULT_REPOSITORY = `${DEFAULTS.github.owner}/${DEFAULTS.github.repo}`;
 const DEFAULT_LENGTHS = [3000, 4000, 5000, 6000, 6500, 7000, 7500, 8200];

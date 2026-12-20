@@ -22,12 +22,13 @@
  */
 
 'use strict';
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const fs = require('fs');
 const p = require('path');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const I18N_REL = 'static/ergopti_plus/_shared/ui/i18n.js';
+const I18N_REL = repoPaths.rel('lab.ui', 'i18n.js');
 const I18N_ABS = p.join(ROOT, I18N_REL);
 
 const errors = [];
