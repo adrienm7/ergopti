@@ -119,8 +119,8 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 		helpers.assert_eq(#ergopti.toml_files, 0, "none of its files becomes an ext: category")
 		local sfbs = Packs.route("sfbsreduction", nil)
 		local rolls = Packs.route("rolls", nil)
-		helpers.assert_true(sfbs:find("/layouts/registry/ergopti/hotstrings/sfbsreduction.toml", 1, true) ~= nil, sfbs)
-		helpers.assert_true(rolls:find("/layouts/registry/ergopti/hotstrings/rolls.toml", 1, true) ~= nil, rolls)
+		helpers.assert_true(sfbs:find(registry_dir() .. "/ergopti/hotstrings/sfbsreduction.toml", 1, true) ~= nil, sfbs)
+		helpers.assert_true(rolls:find(registry_dir() .. "/ergopti/hotstrings/rolls.toml", 1, true) ~= nil, rolls)
 		local magickey, sources = Packs.route("magickey", "/bundled/magickey.toml")
 		helpers.assert_eq(magickey, "/bundled/magickey.toml", "the magic key keeps its bundled file")
 		helpers.assert_eq(#sources, bindings.category.magickey)
@@ -173,7 +173,7 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 		helpers.assert_eq(without_fixes, others)
 		helpers.assert_eq(#sources, 1, "the extension supplies the repeat corrections a user's copy lacks")
 		helpers.assert_eq(sources[1].sections, { "repeat_corrections" })
-		helpers.assert_true(shipped:find("/layouts/registry/ergopti/hotstrings/rolls.toml", 1, true) ~= nil,
+		helpers.assert_true(shipped:find(registry_dir() .. "/ergopti/hotstrings/rolls.toml", 1, true) ~= nil,
 			"the driver's own file still yields to the extension")
 
 		-- The boot hands every file of the configured folder over as the user's copy.
@@ -258,7 +258,7 @@ helpers.describe("Ergopti extension distance reduction", function()
 		Packs.discover(roots(true), real_io())
 		local path = Packs.route("distancesreduction", nil)
 		helpers.assert_true(type(path) == "string", "Ergopti owns the historical category")
-		helpers.assert_true(path:find("/layouts/registry/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
+		helpers.assert_true(path:find(registry_dir() .. "/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
 		local reference = distance_reference()
 		helpers.assert_eq(#reference.entries, 102)
 		local document = TomlCodec.decode(assert(real_io().read_file(path)))
