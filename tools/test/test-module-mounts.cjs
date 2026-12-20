@@ -25,9 +25,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { mountList, mountFiles, writeMounts } = require('../build/build-module-mounts.cjs');
+
+// A hook's GIT_DIR would point the scratch tree's git calls (the generator
+// lists files through Git) at the real repository.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const ROOT = repoPaths.REPO_ROOT;
 
@@ -51,7 +56,7 @@ const MANIFEST = {
 	anchors: { 'app.ui': '{app}/ui' },
 	mounts: [
 		{ to: '{app.ui}/tool', from: ['{pkg}/src/common', '{pkg}/src/web'] },
-		{ to: '{app.ui}/tool/_generated', from: ['{pkg}/_generated'] }
+		{ to: '{app.ui}/tool/_generated', from: ['{pkg}/_generated'], generated: true }
 	]
 };
 
@@ -70,9 +75,25 @@ const MANIFEST = {
 		fs.chmodSync(path.join(root, 'pkg/src/web/board/view.js'), 0o755);
 		const mounts = mountList(MANIFEST);
 		assert.deepEqual(mounts, [
-			{ to: 'app/ui/tool', from: ['pkg/src/common', 'pkg/src/web'] },
-			{ to: 'app/ui/tool/_generated', from: ['pkg/_generated'] }
+			{ to: 'app/ui/tool', from: ['pkg/src/common', 'pkg/src/web'], generated: false },
+			{ to: 'app/ui/tool/_generated', from: ['pkg/_generated'], generated: true }
 		]);
+		// The sources pass leaves the generated mount, nested in its folder, alone.
+		plant(root, { 'app/ui/tool/_generated/data.js': 'left for the generated pass' });
+		const sources = writeMounts(root, mounts, 'sources');
+		assert.ok(!sources.written.includes('app/ui/tool/_generated/data.js'));
+		assert.ok(!sources.removed.includes('app/ui/tool/_generated/data.js'));
+		assert.deepEqual(writeMounts(root, mounts, 'generated').written, [
+			'app/ui/tool/_generated/data.js'
+		]);
+		assert.throws(() => writeMounts(root, mounts, 'later'), /unknown pass "later"/);
+		assert.throws(
+			() =>
+				mountList({ ...MANIFEST, mounts: [{ to: '{app}/x', from: ['{pkg}'], generated: 'yes' }] }),
+			/"generated" must be true or false/
+		);
+		fs.rmSync(path.join(root, 'app/ui/tool'), { recursive: true });
+		plant(root, { 'app/ui/tool/stale.js': 'left by a deleted source' });
 		const first = writeMounts(root, mounts);
 		assert.deepEqual(first.removed, ['app/ui/tool/stale.js']);
 		assert.deepEqual(first.written.sort(), [
@@ -104,7 +125,26 @@ const MANIFEST = {
 		fs.rmSync(path.join(root, 'pkg/src/common/index.html'));
 		assert.throws(
 			() => mountFiles([{ to: 'app/ui/tool', from: ['pkg/missing'] }], root),
-			/source folder pkg\/missing does not exist/
+			/source pkg\/missing does not exist/
+		);
+		// A file mount copies one file into a folder it does not own.
+		const fileMount = [{ to: 'app/ui/other/i18n.js', from: ['pkg/src/web/board/view.js'] }];
+		assert.deepEqual(writeMounts(root, fileMount), {
+			written: ['app/ui/other/i18n.js'],
+			removed: []
+		});
+		assert.equal(fs.readFileSync(path.join(root, 'app/ui/other/i18n.js'), 'utf8'), 'view');
+		assert.ok(
+			fs.existsSync(path.join(root, 'app/ui/other/keep.js')),
+			'a file mount leaves its folder alone'
+		);
+		assert.throws(
+			() =>
+				mountFiles(
+					[{ to: 'app/ui/x.js', from: ['pkg/src/web/index.html', 'pkg/_generated/data.js'] }],
+					root
+				),
+			/takes exactly one source file/
 		);
 		assert.throws(
 			() => mountFiles([{ to: 'app/ui', from: ['app/ui/tool'] }], root),
@@ -117,6 +157,27 @@ const MANIFEST = {
 		assert.throws(
 			() => mountList({ ...MANIFEST, mounts: [{ to: '{app}/x', from: [] }] }),
 			/non-empty "from"/
+		);
+
+		// Inside a Git work tree, ignored files are neither copied nor removed:
+		// a runtime cache beside a mounted file stays, a bytecode folder in a
+		// package never reaches the mount.
+		const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+		assert.equal(git('init', '-q').status, 0, 'git init in the scratch tree');
+		plant(root, {
+			'.gitignore': '*.tsv\n__pycache__/\n',
+			'app/ui/tool/strings.tsv': 'runtime cache',
+			'pkg/src/web/__pycache__/x.pyc': 'bytecode'
+		});
+		const ignored = writeMounts(root, mounts);
+		assert.ok(
+			fs.existsSync(path.join(root, 'app/ui/tool/strings.tsv')),
+			'an ignored cache in a mount stays'
+		);
+		assert.ok(!ignored.removed.includes('app/ui/tool/strings.tsv'));
+		assert.ok(
+			!fs.existsSync(path.join(root, 'app/ui/tool/__pycache__')),
+			'an ignored package file is not mounted'
 		);
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
