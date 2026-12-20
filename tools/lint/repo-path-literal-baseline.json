@@ -399,40 +399,40 @@
 		"static/ergopti/linux/xkb_installation/user_layout_installer.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_bootstrap.py": {
+		"packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py": {
+		"packages/services/ai/src/common/adapters/python/managed_ollama_runtime.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/data/backends.json": {
+		"packages/services/ai/catalog/common/backends.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/data/benchmark.json": {
+		"packages/services/ai/catalog/common/benchmark.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/data/inference.json": {
+		"packages/services/ai/catalog/common/inference.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/data/local_servers.json": {
+		"packages/services/ai/catalog/common/local_servers.json": {
 			"slash": 15
 		},
-		"static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json": {
+		"packages/services/ai/catalog/common/managed_ollama_runtime.json": {
 			"slash": 28
 		},
-		"static/ergopti_plus/_shared/ai/data/ollama_install_errors.json": {
+		"packages/services/ai/catalog/common/ollama_install_errors.json": {
 			"slash": 2
 		},
-		"static/ergopti_plus/_shared/ai/data/validate_api_providers.py": {
+		"packages/services/ai/catalog/common/validate_api_providers.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/engine/benchmark_core.lua": {
+		"packages/services/ai/src/common/engine/benchmark_core.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/engine/local_servers/model_catalogue.lua": {
+		"packages/services/ai/src/common/engine/local_servers/model_catalogue.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ai/engine/prediction/test_prediction.lua": {
+		"packages/services/ai/src/common/engine/prediction/test_prediction.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/apps/data/app_cloner/families.json": {
@@ -1218,19 +1218,19 @@
 		"static/ergopti_plus/extensions/ergopti-demo/shortcuts/menu.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/linux/ai/engine/api/backend_brands.lua": {
+		"packages/services/ai/src/linux/engine/api/backend_brands.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/linux/ai/engine/bridge.lua": {
+		"packages/services/ai/src/linux/engine/bridge.lua": {
 			"slash": 2
 		},
-		"static/ergopti_plus/linux/ai/engine/ollama/managed_ollama_proxy.lua": {
+		"packages/services/ai/src/linux/engine/ollama/managed_ollama_proxy.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/linux/ai/engine/prediction/display_budget.lua": {
+		"packages/services/ai/src/linux/engine/prediction/display_budget.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/linux/ai/engine/prediction/engine.lua": {
+		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
 			"slash": 2
 		},
 		"static/ergopti_plus/linux/ai/ui/menu/llm.lua": {
@@ -1694,49 +1694,49 @@
 		"static/ergopti_plus/linux/updater/ui/changelog/bridge.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/adapters/managed_ollama_daemon.lua": {
+		"packages/services/ai/src/macos/adapters/managed_ollama_daemon.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/adapters/suspended_image_owner.py": {
+		"packages/services/ai/src/macos/adapters/suspended_image_owner.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/api/common.lua": {
+		"packages/services/ai/src/macos/engine/api/common.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/api/network_env.lua": {
+		"packages/services/ai/src/macos/engine/api/network_env.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/bridge.lua": {
+		"packages/services/ai/src/macos/engine/bridge.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh": {
+		"packages/services/ai/src/macos/engine/ensure-mlx-deps.sh": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ensure-mtplx-deps.sh": {
+		"packages/services/ai/src/macos/engine/ensure-mtplx-deps.sh": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/deps_checker.lua": {
+		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_proxy_relay.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_proxy_relay.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_pull.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_runtime.py": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_serve.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_serve.py": {
 			"slash": 3
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/server_command.lua": {
+		"packages/services/ai/src/macos/engine/ollama/server_command.lua": {
 			"slash": 2
 		},
-		"static/ergopti_plus/macos/ai/engine/prediction/engine.lua": {
+		"packages/services/ai/src/macos/engine/prediction/engine.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/settings/profiles.lua": {
+		"packages/services/ai/src/macos/engine/settings/profiles.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/macos/ai/ui/menu/models/manager.lua": {
@@ -2368,40 +2368,40 @@
 			"hop": 1,
 			"slash": 8
 		},
-		"static/ergopti_plus/windows/ai/catalogue.ahk": {
+		"packages/services/ai/src/windows/catalogue.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/api/common.ahk": {
+		"packages/services/ai/src/windows/engine/api/common.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/defaults.ahk": {
+		"packages/services/ai/src/windows/engine/defaults.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk": {
+		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
 			"slash": 2
 		},
-		"static/ergopti_plus/windows/ai/engine/ollama/ollama-runtime-launch.ps1": {
+		"packages/services/ai/src/windows/engine/ollama/ollama-runtime-launch.ps1": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/ollama/ollama_managed_files.ps1": {
+		"packages/services/ai/src/windows/engine/ollama/ollama_managed_files.ps1": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/ollama/webview.ahk": {
+		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/prediction/request_latency.ahk": {
+		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/settings/scope_reset.ahk": {
+		"packages/services/ai/src/windows/engine/settings/scope_reset.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/ai/graph.ahk": {
+		"packages/services/ai/src/windows/graph.ahk": {
 			"slash": 2
 		},
-		"static/ergopti_plus/windows/ai/graph_off.ahk": {
+		"packages/services/ai/src/windows/graph_off.ahk": {
 			"slash": 2
 		},
-		"static/ergopti_plus/windows/ai/off_variant.ahk": {
+		"packages/services/ai/src/windows/off_variant.ahk": {
 			"slash": 1
 		},
 		"static/ergopti_plus/windows/ai/ui/model_browser/init.ahk": {

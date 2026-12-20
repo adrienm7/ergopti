@@ -1,0 +1,44 @@
+{
+	"_comment": "Single source of truth for the MTPLX runtime Ergopti owns (pypi.org/project/mtplx, Apache-2.0): exact speculative decoding on Apple silicon with the model's own multi-token-prediction heads, served in the OpenAI dialect. The pinned package lives in macos/ai/engine/runtimes/mtplx_python (pyproject.toml and its hashed uv.lock), synced into its own venv by macos/ai/engine/ensure-mtplx-deps.sh. platform names where it can run: macOS 14 or later on Apple silicon; every other OS and an Intel Mac show the backend unavailable with the reason key of unsupported_reason_keys. Ergopti never uses the MTPLX app's port 8000: each server it starts binds the first free port of port_range on host, the loopback. The model packs are pulled into Ergopti's own folder (model_dir, below the driver's Application Support folder), never ~/.mtplx/models, which belongs to the MTPLX app; a pack is installed once installed_marker exists in <model_dir>/<owner>--<repo> and transfer_marker, written while a pull runs, does not. serve_arguments and pull_arguments are the CLI words after the mtplx executable, read from mtplx 2.13.3 (mtplx/cli.py serve and pull, mtplx/commands/public.py cmd_serve_public): --yes and an explicit --model skip the interactive onboarding, --no-auth serves the loopback without the key ~/.mtplx/api-key would otherwise impose, and MTPLX_APP_PARENT_PID (parent_pid_env) makes the serve wrapper stop its server when the Hammerspoon process dies. ready_path answers only once the model is loaded; owned_by is the value MTPLX writes on its model objects (mtplx/server/openai.py), which the local-server discovery uses as its fingerprint.",
+	"package": "mtplx",
+	"version": "2.13.3",
+	"platform": {
+		"os": "macos",
+		"arch": "arm64",
+		"min_macos_major": 14
+	},
+	"unsupported_reason_keys": {
+		"windows": "model_browser.reason_mtplx_unsupported_os",
+		"linux": "model_browser.reason_mtplx_unsupported_os",
+		"macos_intel": "model_browser.reason_mtplx_intel",
+		"macos_too_old": "model_browser.reason_mtplx_macos_too_old"
+	},
+	"host": "127.0.0.1",
+	"port_range": {
+		"first": 3470,
+		"last": 3479
+	},
+	"ready_path": "/v1/models",
+	"owned_by": "mtplx",
+	"parent_pid_env": "MTPLX_APP_PARENT_PID",
+	"model_dir": "mtplx-models",
+	"installed_marker": ".mtplx-source.json",
+	"transfer_marker": ".mtplx-transfer.json",
+	"serve_arguments": [
+		"serve",
+		"--yes",
+		"--no-auth",
+		"--host",
+		"{host}",
+		"--port",
+		"{port}",
+		"--model",
+		"{model}",
+		"--cache-dir",
+		"{model_dir}"
+	],
+	"pull_arguments": ["pull", "{model}", "--cache-dir", "{model_dir}", "--progress-json"],
+	"ready_timeout_sec": 900,
+	"ready_poll_interval_sec": 2,
+	"stop_grace_sec": 15
+}

@@ -32,6 +32,16 @@ this file is current and that every path below exists.
 
 ## Modules
 
+### ai
+
+Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
+
+- The module: [`packages/services/ai`](../packages/services/ai)
+- Add or change a language model: [`packages/services/ai/catalog/common/models.json`](../packages/services/ai/catalog/common/models.json)
+- Change an AI default (temperature, debounce, port): [`packages/services/ai/catalog/common/defaults.json`](../packages/services/ai/catalog/common/defaults.json)
+- Add a remote AI provider: [`packages/services/ai/catalog/common/api_providers.json`](../packages/services/ai/catalog/common/api_providers.json)
+- Change the shared AI request engine: [`packages/services/ai/src/common/engine`](../packages/services/ai/src/common/engine)
+
 ### analyzer
 
 Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer. (package, `@ergopti/analyzer`)

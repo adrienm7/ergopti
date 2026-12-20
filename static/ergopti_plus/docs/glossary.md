@@ -307,7 +307,7 @@ LLM-specific logic here.
 **Profile**
 A named LLM system-prompt template that determines how the LLM is instructed
 to behave. Built-in profiles (`raw`, `basic`, `advanced`, `batch_advanced`)
-are defined in `_shared/ai/data/profiles.json`. The active profile is selected via
+are defined in `packages/services/ai/catalog/common/profiles.json`. The active profile is selected via
 `modules/llm/profiles.lua`. See also **→ ProfileSelector**.
 
 **ProfileSelector**
@@ -332,8 +332,8 @@ Managed by `modules/llm/streaming_handler.lua`. Controlled by the
 The pass that colours the LLM prediction for display in the tooltip: green for
 corrected tail words, orange for new continuation words, and no colour (gray)
 for unchanged text. Implemented by `process_prediction` in the shared Lua canon
-`_shared/ai/engine/api/parser_core.lua` (Hammerspoon shim `modules/llm/parser.lua`, AHK port
-`windows/ai/engine/api/parser.ahk`), pinned cross-driver by
+`packages/services/ai/src/common/engine/api/parser_core.lua` (Hammerspoon shim `modules/llm/parser.lua`, AHK port
+`packages/services/ai/src/windows/engine/api/parser.ahk`), pinned cross-driver by
 `_shared/tests/corpus/llm/process_prediction_vectors.json`. (Superseded the
 removed `TokenParser.js` word-level reference, 2026-06-13.)
 

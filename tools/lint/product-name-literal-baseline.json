@@ -968,13 +968,13 @@
 		"static/ergopti/utilities/rolls_mappings.py": {
 			"app": 5
 		},
-		"static/ergopti_plus/_shared/ai/data/agent.json": {
+		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
 		},
-		"static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json": {
+		"packages/services/ai/catalog/common/managed_ollama_runtime.json": {
 			"app": 26
 		},
-		"static/ergopti_plus/_shared/ai/data/validate_api_providers.py": {
+		"packages/services/ai/catalog/common/validate_api_providers.py": {
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/core/features.json": {
@@ -1696,7 +1696,7 @@
 		"static/ergopti_plus/linux/README.md": {
 			"app": 3
 		},
-		"static/ergopti_plus/linux/ai/engine/prediction/engine.lua": {
+		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
 			"app": 2
 		},
 		"static/ergopti_plus/linux/core/crypto/crypto.lua": {
@@ -2477,64 +2477,64 @@
 		"static/ergopti_plus/macos/README.md": {
 			"app": 19
 		},
-		"static/ergopti_plus/macos/ai/engine/api/common.lua": {
+		"packages/services/ai/src/macos/engine/api/common.lua": {
 			"app": 2
 		},
-		"static/ergopti_plus/macos/ai/engine/api/mlx_discovery.lua": {
+		"packages/services/ai/src/macos/engine/api/mlx_discovery.lua": {
 			"app": 2
 		},
-		"static/ergopti_plus/macos/ai/engine/api/mlx_fetch.lua": {
+		"packages/services/ai/src/macos/engine/api/mlx_fetch.lua": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/api/mlx_inference.lua": {
+		"packages/services/ai/src/macos/engine/api/mlx_inference.lua": {
 			"app": 2
 		},
-		"static/ergopti_plus/macos/ai/engine/api/remote.lua": {
+		"packages/services/ai/src/macos/engine/api/remote.lua": {
 			"app": 2
 		},
-		"static/ergopti_plus/macos/ai/engine/ensure-managed-pyobjc.sh": {
+		"packages/services/ai/src/macos/engine/ensure-managed-pyobjc.sh": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh": {
+		"packages/services/ai/src/macos/engine/ensure-mlx-deps.sh": {
 			"app": 3
 		},
-		"static/ergopti_plus/macos/ai/engine/ensure-mtplx-deps.sh": {
+		"packages/services/ai/src/macos/engine/ensure-mtplx-deps.sh": {
 			"app": 3
 		},
-		"static/ergopti_plus/macos/ai/engine/ensure-ollama-native-deps.sh": {
+		"packages/services/ai/src/macos/engine/ensure-ollama-native-deps.sh": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/init.lua": {
+		"packages/services/ai/src/macos/engine/init.lua": {
 			"app": 5
 		},
-		"static/ergopti_plus/macos/ai/engine/local_servers/mlx_deps_checker.lua": {
+		"packages/services/ai/src/macos/engine/local_servers/mlx_deps_checker.lua": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/native_python_bootstrap.sh": {
+		"packages/services/ai/src/macos/engine/native_python_bootstrap.sh": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/deps_checker.lua": {
+		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
 			"app": 3
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_hint.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_hint.py": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_pull.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_runtime.py": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_serve.py": {
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_serve.py": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/ollama/server_command.lua": {
+		"packages/services/ai/src/macos/engine/ollama/server_command.lua": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/runtimes/mtplx_python/pyproject.toml": {
+		"packages/services/ai/src/macos/engine/runtimes/mtplx_python/pyproject.toml": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/ai/engine/settings/profiles.lua": {
+		"packages/services/ai/src/macos/engine/settings/profiles.lua": {
 			"app": 1
 		},
 		"static/ergopti_plus/macos/ai/ui/menu/init.lua": {
@@ -4293,25 +4293,25 @@
 		"static/ergopti_plus/windows/_generated/README.md": {
 			"app": 5
 		},
-		"static/ergopti_plus/windows/ai/engine/agent/action.ahk": {
+		"packages/services/ai/src/windows/engine/agent/action.ahk": {
 			"app": 2
 		},
-		"static/ergopti_plus/windows/ai/engine/api/common.ahk": {
+		"packages/services/ai/src/windows/engine/api/common.ahk": {
 			"app": 8
 		},
-		"static/ergopti_plus/windows/ai/engine/bridge.ahk": {
+		"packages/services/ai/src/windows/engine/bridge.ahk": {
 			"app": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/defaults.ahk": {
+		"packages/services/ai/src/windows/engine/defaults.ahk": {
 			"app": 3
 		},
-		"static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk": {
+		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
 			"app": 1
 		},
-		"static/ergopti_plus/windows/ai/engine/ollama/webview.ahk": {
+		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
 			"app": 3
 		},
-		"static/ergopti_plus/windows/ai/engine/prediction/request_latency.ahk": {
+		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
 			"app": 1
 		},
 		"static/ergopti_plus/windows/ai/ui/menu/init.ahk": {

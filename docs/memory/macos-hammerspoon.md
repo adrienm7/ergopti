@@ -383,7 +383,7 @@ reader of the mirror for a prompt, goes through `ai_context_of`; extend
 ### project-macos-local-openai-servers-are-keyless-api-entries
 
 Servers the user runs (oMLX, LM Studio, llama-server/LocalAI, Jan) come from
-`_shared/ai/data/local_servers.json`; `api_remote` registers them as
+`packages/services/ai/catalog/common/local_servers.json`; `api_remote` registers them as
 `openai`-format providers with `local_server = true`, outside `PROVIDER_ORDER`,
 so a menu lists one only while `local_servers.lua`'s last sweep saw it answer.
 A chosen model is the server's one API entry (`local-<id>`), the only entry
@@ -2628,7 +2628,7 @@ free port of `mtplx_runtime.json`'s `port_range` (3470-3479) beside the user's
 own MLX server; Ollama loads the pulled tag in the owned daemon and `stop`
 unloads it (`keep_alive` 0). Nothing downloads: a missing runtime or model
 fails with `runtime_missing` or `model_missing`. The state machine is the
-shared, port-injected `_shared/ai/engine/runtimes/server_lifecycle.lua`;
+shared, port-injected `packages/services/ai/src/common/engine/runtimes/server_lifecycle.lua`;
 `tests/unit/ai/engine/runtimes/test_mtplx_runtime.lua` drives it with a fake
 host. Action: the benchmark and any later runtime use this API instead of
 spawning servers themselves; a Linux vLLM-MTP runtime (vLLM serves Qwen MTP
@@ -2638,7 +2638,7 @@ heads through `--speculative-config`) would add an adapter here and a row to
 ### project-macos-mtplx-is-an-owned-mlx-runtime
 
 MTPLX (`mtplx==2.13.3`, Apache-2.0) lives in its own venv
-(`macos/ai/engine/runtimes/mtplx_python`, built by `ensure-mtplx-deps.sh`)
+(`packages/services/ai/src/macos/engine/runtimes/mtplx_python`, built by `ensure-mtplx-deps.sh`)
 because it pins `mlx==0.32.2` while the MLX backend runs mlx 0.31.2. It reuses
 the pinned uv the MLX install placed, so the page offers "Install MTPLX" only
 once MLX is installed (`model_browser.reason_mtplx_needs_mlx`; the script exits

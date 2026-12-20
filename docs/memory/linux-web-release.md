@@ -479,7 +479,7 @@ The prediction engine does not read the hotstring word buffer on Linux. The
 Linux `hotstrings/engine/engine.lua` wrapper reports each edit the shared
 engine applies (typed text, Backspace, `apply_expansion`, `reset`, a
 navigation) to the AI context of `ai/engine/api/context.lua`, a rolling window
-from `_shared/ai/engine/policy/context_buffer.lua`, which macOS shares for its
+from `packages/services/ai/src/common/engine/policy/context_buffer.lua`, which macOS shares for its
 navigation rule and pins with `context_buffer_vectors.json`. A navigation key,
 Escape, Enter, a click, a shortcut and a tap-hold command clear it only while
 `llm.generation.reset_on_nav` is on, whatever the `hotstrings.*_resets_word`
@@ -1373,7 +1373,7 @@ November): the python-build-standalone build of the shared managed Python
 release, pinned by SHA-256 and size per machine and C library in
 `_shared/core/network/data/linux_native_runtime.json` `managed_python` (the codegen refuses a
 version, build or uv release that differs from
-`_shared/ai/data/managed_python_release.json`). `layouts/engine/managed_python.lua`
+`packages/services/ai/catalog/common/managed_python_release.json`). `layouts/engine/managed_python.lua`
 asks once (owned dialog), downloads through the managed HTTP client, checks size
 and digest, unpacks into `<root>.staging` and renames it into the versioned
 folder under `ConfigPaths.data()/runtime/python/`, so a versioned folder only ever

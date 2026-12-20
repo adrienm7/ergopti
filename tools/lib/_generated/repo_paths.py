@@ -66,6 +66,7 @@ IDS = {
     "analyzer": "packages/analysis/analyzer",
     "metrics": "packages/services/metrics",
     "optimizer": "packages/analysis/optimizer",
+    "ai": "packages/services/ai",
     "i18n": "packages/services/i18n",
     "corpus.common": "packages/analysis/corpus/catalog/common",
     "corpus.languages": "packages/analysis/corpus/catalog/languages",

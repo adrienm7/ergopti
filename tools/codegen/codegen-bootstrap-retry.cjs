@@ -2,13 +2,16 @@
 
 /** Project unchanged bootstrap budgets from their one shared data owner. */
 'use strict';
+
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const proxyPrecedence = require('./codegen-proxy-precedence.cjs');
 const SOURCE = 'static/ergopti_plus/_shared/core/network/data/bootstrap_retry.json';
-const SHELL = 'static/ergopti_plus/macos/ai/engine/network-retry.sh';
-const LUA = 'static/ergopti_plus/macos/ai/engine/bootstrap/retry_generated.lua';
+// Written into the ai package; its generated mount serves them at the old paths.
+const SHELL = `${repoPaths.rel('ai')}/_generated/macos/engine/network-retry.sh`;
+const LUA = `${repoPaths.rel('ai')}/_generated/macos/engine/bootstrap/retry_generated.lua`;
 
 function validate(data) {
 	const keys = ['schema_version', 'admission_seconds', 'idle_seconds', 'retirement_seconds'];

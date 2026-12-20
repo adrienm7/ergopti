@@ -96,16 +96,16 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-managed-python-release.cjs',
 		outputs: [
-			'{ergoptia}/macos/ai/engine/managed-python-release.sh',
-			'{ergoptia}/macos/ai/engine/managed-python-downloads.json',
+			'{ai}/_generated/macos/engine/managed-python-release.sh',
+			'{ai}/_generated/macos/engine/managed-python-downloads.json',
 			'{ergoptia}/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
 		]
 	},
 	{
 		script: 'codegen/codegen-bootstrap-retry.cjs',
 		outputs: [
-			'{ergoptia}/macos/ai/engine/network-retry.sh',
-			'{ergoptia}/macos/ai/engine/bootstrap/retry_generated.lua'
+			'{ai}/_generated/macos/engine/network-retry.sh',
+			'{ai}/_generated/macos/engine/bootstrap/retry_generated.lua'
 		]
 	},
 	{

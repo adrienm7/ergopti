@@ -54,6 +54,7 @@
 		"analyzer": "{packages}/analysis/analyzer",
 		"metrics": "{packages}/services/metrics",
 		"optimizer": "{packages}/analysis/optimizer",
+		"ai": "{packages}/services/ai",
 		"i18n": "{packages}/services/i18n",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
@@ -198,7 +199,40 @@
 		{ "to": "{ergoptia.windows}/core/i18n/engine", "from": ["{i18n}/src/windows"] },
 		{ "to": "{ergoptia.macos}/core/i18n/engine", "from": ["{i18n}/src/macos"] },
 		{ "to": "{ergoptia.linux}/core/i18n/engine", "from": ["{i18n}/src/linux"] },
-		{ "to": "{lab.ui}/i18n.js", "from": ["{i18n}/src/web/i18n.js"] }
+		{ "to": "{lab.ui}/i18n.js", "from": ["{i18n}/src/web/i18n.js"] },
+		{ "to": "{ergoptia.shared}/ai/engine", "from": ["{ai}/src/common/engine"] },
+		{ "to": "{ergoptia.shared}/ai/adapters", "from": ["{ai}/src/common/adapters"] },
+		{ "to": "{ergoptia.shared}/ai/data", "from": ["{ai}/catalog/common", "{ai}/src/windows/data"] },
+		{ "to": "{ergoptia.windows}/ai/engine", "from": ["{ai}/src/windows/engine"] },
+		{ "to": "{ergoptia.windows}/ai/adapters", "from": ["{ai}/src/windows/adapters"] },
+		{ "to": "{ergoptia.windows}/ai/catalogue.ahk", "from": ["{ai}/src/windows/catalogue.ahk"] },
+		{ "to": "{ergoptia.windows}/ai/graph.ahk", "from": ["{ai}/src/windows/graph.ahk"] },
+		{ "to": "{ergoptia.windows}/ai/graph_off.ahk", "from": ["{ai}/src/windows/graph_off.ahk"] },
+		{ "to": "{ergoptia.windows}/ai/off_variant.ahk", "from": ["{ai}/src/windows/off_variant.ahk"] },
+		{ "to": "{ergoptia.macos}/ai/engine", "from": ["{ai}/src/macos/engine"] },
+		{ "to": "{ergoptia.macos}/ai/adapters", "from": ["{ai}/src/macos/adapters"] },
+		{ "to": "{ergoptia.macos}/ai/data", "from": ["{ai}/src/macos/data"] },
+		{ "to": "{ergoptia.linux}/ai/engine", "from": ["{ai}/src/linux/engine"] },
+		{
+			"to": "{ergoptia.macos}/ai/engine/managed-python-release.sh",
+			"from": ["{ai}/_generated/macos/engine/managed-python-release.sh"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/ai/engine/managed-python-downloads.json",
+			"from": ["{ai}/_generated/macos/engine/managed-python-downloads.json"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"from": ["{ai}/_generated/macos/engine/network-retry.sh"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/ai/engine/bootstrap/retry_generated.lua",
+			"from": ["{ai}/_generated/macos/engine/bootstrap/retry_generated.lua"],
+			"generated": true
+		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",

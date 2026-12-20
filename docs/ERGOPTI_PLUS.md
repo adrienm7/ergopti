@@ -427,7 +427,7 @@ l'application » (copier/coller/annuler). Voir le runbook §10.2.
 ```
 _shared/ai/data/*.json          données : fournisseurs, modèles, profils, défauts
 _shared/core/text/data/domain/*.js            implémentation de référence JS (jamais exécutée par un driver)
-_shared/ai/engine/                    runtime Lua : parser (842 l), prompt_builder, profile_selector
+packages/services/ai/src/common/engine/                    runtime Lua : parser (842 l), prompt_builder, profile_selector
    ├── macos : deux shims fins + un wrapper i18n
    ├── linux : consomme prompt_builder + profile_selector, PAS le parser
    └── windows : prompt_builder « généré » ; parser écrit à la main (946 l)

@@ -1,0 +1,23 @@
+{
+	"schema": 1,
+	"name": "ai",
+	"kind": "package",
+	"description": "Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver.",
+	"entry": "catalog/common/models.json",
+	"test": "npm run test:llm-model-single-source",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "The site runs no language model: prediction needs the app's local server or a key stored on the user's machine."
+	},
+	"where": [
+		{ "task": "Add or change a language model", "path": "catalog/common/models.json" },
+		{
+			"task": "Change an AI default (temperature, debounce, port)",
+			"path": "catalog/common/defaults.json"
+		},
+		{ "task": "Add a remote AI provider", "path": "catalog/common/api_providers.json" },
+		{ "task": "Change the shared AI request engine", "path": "src/common/engine" }
+	]
+}

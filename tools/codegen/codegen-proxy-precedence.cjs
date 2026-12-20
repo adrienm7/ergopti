@@ -20,6 +20,8 @@
 
 'use strict';
 
+const repoPaths = require('../lib/repo-paths.cjs');
+
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, sharedRel } = require('../lib/paths.cjs');
@@ -28,7 +30,8 @@ const SOURCE = sharedRel('core', 'network', 'data', 'proxy_policy.json');
 // network-retry.sh is written by codegen-bootstrap-retry.cjs, which applies project()
 // itself (one generator owns each output); check() below still covers it.
 const SCRIPTS = ['static/ergopti_plus/macos/updater/adapters/release_stage.sh'];
-const OWNED_ELSEWHERE = ['static/ergopti_plus/macos/ai/engine/network-retry.sh'];
+// Read in the ai package: its mount is copied after the generators run.
+const OWNED_ELSEWHERE = [`${repoPaths.rel('ai')}/_generated/macos/engine/network-retry.sh`];
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 // ${a:-${b:-${c:-}}}: at least one nested level, so the flat inventory never matches.

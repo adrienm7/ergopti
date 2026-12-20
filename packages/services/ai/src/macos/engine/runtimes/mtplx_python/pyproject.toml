@@ -1,0 +1,34 @@
+# ai/engine/runtimes/mtplx_python/pyproject.toml
+#
+# Pinned Python dependencies of the MTPLX runtime (pypi.org/project/mtplx,
+# Apache-2.0): exact speculative decoding on Apple silicon with the model's own
+# multi-token-prediction heads. ensure-mtplx-deps.sh syncs this project into
+# its own virtualenv, never the MLX one: MTPLX pins mlx==0.32.2 while the MLX
+# backend runs mlx-lm 0.31.3 on mlx 0.31.2, so one resolution cannot hold both.
+# The committed uv.lock is the exact, hashed resolution installed with --frozen.
+#
+# IMPORTANT: every dependency MUST be pinned with `==` so a fresh `uv sync`
+# is reproducible.
+
+[project]
+name = "ergopti-mtplx"
+version = "0.1.0"
+description = "Pinned MTPLX runtime for the Ergopti+ Hammerspoon driver."
+requires-python = ">=3.11.5"
+
+dependencies = [
+	# The runtime itself: the mtplx console script serves the OpenAI dialect
+	# and pulls the MTP model packs. Its wheels exist for macOS 14+ arm64 only.
+	"mtplx==2.13.3",
+
+	# System trust store for Python TLS: the model pull runs under
+	# truststore.inject_into_ssl() so a company relay's inspection certificate,
+	# installed in the macOS keychain, is trusted (as for the MLX downloads).
+	"truststore==0.10.4",
+]
+
+[tool.uv]
+package = false
+# MTPLX runs only on Apple silicon Macs: resolving other platforms would pull
+# sdists that cannot build, and nothing else ever installs this project.
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]

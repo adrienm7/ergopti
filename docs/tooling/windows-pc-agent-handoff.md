@@ -152,7 +152,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
   `key_combinations.ahk:956`.
 
 - Logger scalar gate on dev a9198f7f: the Vertex AI files landed with
-  free-form reasons, `windows/ai/engine/api/token_exchange.ahk` (22, baseline 0) and `windows/ai/engine/api/rs256_signer.ahk` (19, baseline 0) in
+  free-form reasons, `packages/services/ai/src/windows/engine/api/token_exchange.ahk` (22, baseline 0) and `packages/services/ai/src/windows/engine/api/rs256_signer.ahk` (19, baseline 0) in
   `tools/test/test-logger-scalars-single-source.cjs`. Use closed `reason`
   values from `_shared/core/logger/data/vocabulary.json` (add any missing one
   there, then `npm run codegen:contracts`) and move the detail to the message.
@@ -253,7 +253,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   (`ai/engine/ollama/managed_bootstrap.ahk`, `_PullResult` and the menu pull
   `_MenuPulled`) only reads the exit code and fails as `model_pull`. It needs
   the pull output classified (the closed vocabulary of
-  `macos/ai/engine/ollama/managed_ollama_pull.py` `ERROR_CLASSES`), one automatic
+  `packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py` `ERROR_CLASSES`), one automatic
   retry on `digest_mismatch`, then `ollama.digest_mismatch` (the key exists in
   all 21 locales), with an AHK test that fails without the retry.
 - Local servers on Windows: GPT4All's Windows executable is `chat.exe` in the
@@ -307,8 +307,8 @@ downloaded again`). Ollama deletes that layer before it reports the
   `menu.llm.local_servers.none_detected` (all 21 locales), instead of
   `menu.llm.local_servers.none` with the eleven server labels; the names stay
   in the panel and the "other address" submenu. macOS and Linux read the
-  shared `_shared/ai/engine/local_servers/menu.lua`. The Windows twin
-  `_shared/ai/data/local_server_menu.ahk` (`Key := ... "menu.llm.local_servers.none"`
+  shared `packages/services/ai/src/common/engine/local_servers/menu.lua`. The Windows twin
+  `packages/services/ai/src/windows/data/local_server_menu.ahk` (`Key := ... "menu.llm.local_servers.none"`
   with `Labels`) needs the same split: `searching` keeps the list,
   `none_detected` takes none; move `test_local_server_menu.ahk` line 88
   (`"menu.llm.local_servers.none|LM Studio, llama.cpp"`) to the new key. The
@@ -332,7 +332,7 @@ downloaded again`). Ollama deletes that layer before it reports the
     nothing to remove.
 - Owned runtimes on Windows (decided 2026-10-31; rows with `os = "windows"`
   and status `follow_up` in `_shared/core/network/data/owned_runtimes.json`): delete the
-  winget Ollama.Ollama fallback in `windows/ai/engine/ollama/deps_checker.ahk`
+  winget Ollama.Ollama fallback in `packages/services/ai/src/windows/engine/ollama/deps_checker.ahk`
   (around lines 257 and 327-357); add a WebView2 Evergreen minimum-version
   check with a clear refusal (keeping the native fallback); check the Windows
   PowerShell 5.1 version at start and refuse in words; pin `curl.exe` (an own
@@ -349,8 +349,8 @@ downloaded again`). Ollama deletes that layer before it reports the
   on PATH, or `LUA=<path>`). A future first-boot copy in AHK copies the
   projected Windows file, never re-renders defaults.
 - Local-server fingerprints (2026-10-31; same data as macOS and Linux, no
-  `.ahk` touched): (1) port `_shared/ai/engine/local_servers/fingerprint.lua` as
-  `_shared/ai/data/local_server_fingerprint.ahk`: `Parse(Root, Order)`
+  `.ahk` touched): (1) port `packages/services/ai/src/common/engine/local_servers/fingerprint.lua` as
+  `packages/services/ai/src/windows/data/local_server_fingerprint.ahk`: `Parse(Root, Order)`
   groups rows sharing a `base_url` (first in `server_order` is the default)
   and refuses a fingerprint on an unshared address, a duplicate in one group,
   a `model_field` outside `^[A-Za-z_][A-Za-z0-9_]*$` or an empty `equals`;
@@ -359,7 +359,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   per answering address the identified row, else the group's default; turn the
   others into `{status: down, shadowed_by}`, set `server` on a kept row the
   listing names differently, and count both in the verdict-change check; pass
-  the identities from `windows/ai/engine/local_servers/local_servers.ahk`. (3) Port
+  the identities from `packages/services/ai/src/windows/engine/local_servers/local_servers.ahk`. (3) Port
   `label_of` into `local_server_menu.ahk` and use it for row, page-row and view
   labels. (4) `local_server_auth.ahk`: record `address_default` and make
   `EntryMatches` refuse a generic openai/openai_compat entry for a non-default

@@ -1999,7 +1999,7 @@ for every convention.
 
 Decided by the maintainer on 2026-11-19 (PPT-03): `llm.generation.sequential_mode`
 is read on Windows and Linux too, through the shared request plan, as macOS
-reads it. `_shared/ai/engine/request_plan/batching.lua` `plan(batch_profile,
+reads it. `packages/services/ai/src/common/engine/request_plan/batching.lua` `plan(batch_profile,
 requested, sequential_mode)` and its Windows twin `LLM_RequestPlanBatching`
 return `concurrent`: whether the calls of one request may overlap (never for a
 batch or a single call, never with the switch on). macOS dispatches on it,
@@ -2804,7 +2804,7 @@ Decided by the maintainer on 2026-11-11 (AID-3): a change of the backend, the
 API entry, its provider, model, endpoint or key while a prediction is in
 flight retires that request on macOS and Linux, as Windows does; the next
 request uses the new settings. The field list and the comparison are shared
-(`_shared/ai/engine/settings/request_settings.lua`); each driver snapshots its own
+(`packages/services/ai/src/common/engine/settings/request_settings.lua`); each driver snapshots its own
 sources at dispatch (Linux `prediction_engine.predict`, macOS
 `modules.llm.request_settings()`) and compares at every backend and
 streaming callback: the macOS engine routes every request id read through
@@ -2817,7 +2817,7 @@ never shown). The key is only compared, never logged.
 Decided by the maintainer on 2026-11-11 (AID-2): a token exchange (watsonx
 IAM, Vertex OAuth) that answers HTTP 400 is never retried on any OS; the
 request fails at once with the service's own message. The rule lives in the
-shared classifier (`_shared/ai/engine/policy/failure_class.lua`, phrase « the token
+shared classifier (`packages/services/ai/src/common/engine/policy/failure_class.lua`, phrase « the token
 exchange answered http 400 », corpus `auth_failure_vectors.json`) and the
 message in `api_token_exchange.read`'s refusal (error_description,
 errorMessage, error.message, message, then error; one line, at most
@@ -3244,7 +3244,7 @@ When a finished sweep found no local AI server, the menu row says
 `menu.llm.local_servers.none_detected` (« Aucun serveur local détecté ») and
 lists no server; the names stay in the local servers panel and the "other
 address" submenu. The row of a running sweep (`searching`) keeps the list. The
-shared `_shared/ai/engine/local_servers/menu.lua` owns the rule; the Windows twin
+shared `packages/services/ai/src/common/engine/local_servers/menu.lua` owns the rule; the Windows twin
 follows through the PC handoff.
 
 ## config.toml `[script]` wins at start on macOS and Linux, without migration (2026-10-31)
@@ -3337,9 +3337,9 @@ through `npm run build:manifest`.
 
 vLLM shares 8000 with oMLX and TabbyAPI 5000 with text-generation-webui. Each
 row of a shared default address declares `fingerprint { model_field, equals }`
-in `_shared/ai/data/local_servers.json`, matched against the `owned_by` of
+in `packages/services/ai/catalog/common/local_servers.json`, matched against the `owned_by` of
 `GET /v1/models` (`vllm`, `tabbyAPI`, `omlx`, `user`).
-`_shared/ai/engine/local_servers/fingerprint.lua` and the shared discovery
+`packages/services/ai/src/common/engine/local_servers/fingerprint.lua` and the shared discovery
 controller keep one row per answering address: the fingerprinted row, else the
 address's default row (first in `server_order`), which is also kept on 401/403.
 A generic entry at a shared address belongs to the default row only. A merged

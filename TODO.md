@@ -404,7 +404,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   (tools/test/test-i18n-app-name.cjs guards the application-only keys meanwhile).
 - **Localized-reason leftovers (2026-12-16).** The sweep moved every raw reason it found into the log
   (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: the AI benchmark's progress banner still
-  shows English labels (`%dw sequential`, `start`, `stop`, \_shared/ai/engine/benchmark_runner.lua); a
+  shows English labels (`%dw sequential`, `start`, `stop`, packages/services/ai/src/common/engine/benchmark_runner.lua); a
   `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
   cannot tell from the bundle identifier) and keeps its outdated-entry warning.
 - **Karabiner key ledger without its poll (2026-12-16, 46968a7770).** `karabiner_kc.log` is drained only by its
