@@ -18,7 +18,26 @@
 
 local helpers = require("tests.helpers")
 
-local LAUNCHER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
+-- The application's names and folders come from the products manifest (the
+-- generated app_dirs and repo_paths), so a rename needs no edit here.
+local AppDirs = require("core.fs.engine.app_dirs")
+local STEM = require("core.text.engine.repo_paths").products["app.file_stem"]
+local SLUG = require("core.text.engine.repo_paths").products["app.slug"]
+
+--- Fills a test text's {LOGS}, {CACHE}, {SUPPORT}, {CONFIG} (the macOS
+--- folders), {STEM} and {SLUG} with the application's names.
+--- @param text string
+--- @return string
+local function named(text)
+	local values = {
+		LOGS = AppDirs.macos.relative, CACHE = AppDirs.macos.cache_relative,
+		SUPPORT = AppDirs.macos.support_relative, CONFIG = AppDirs.config.macos_relative,
+		STEM = STEM, SLUG = SLUG,
+	}
+	return (text:gsub("{(%u+)}", values))
+end
+
+local LAUNCHER = named("/Applications/{STEM}.app/Contents/MacOS/{STEM}")
 local DIGEST = string.rep("ab", 32)
 
 --- Loads a fresh progress engine and records every event.
@@ -351,7 +370,7 @@ helpers.describe("remap engine install progress (install-progress-visible)", fun
 			size = function() return nil end, defer = function() return true end,
 			alert = function() return nil end,
 			menubar = function(text, tooltip) menubar[#menubar + 1] = { text = text, tooltip = tooltip } end,
-			log_path = function() return "/Users/test/Library/Logs/Ergoptia/today.log" end,
+			log_path = function() return named("/Users/test/{LOGS}/today.log") end,
 		})
 		local reporter = Progress.reporter("install")
 		reporter.step("install")

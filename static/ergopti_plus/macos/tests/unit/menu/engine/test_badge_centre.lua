@@ -18,12 +18,31 @@ local helpers = require("tests.helpers")
 local Centre = require("menu.engine.badge_centre")
 local Json = require("core.text.engine.json")
 
+-- The application's names and folders come from the products manifest (the
+-- generated app_dirs and repo_paths), so a rename needs no edit here.
+local AppDirs = require("core.fs.engine.app_dirs")
+local STEM = require("core.text.engine.repo_paths").products["app.file_stem"]
+local SLUG = require("core.text.engine.repo_paths").products["app.slug"]
+
+--- Fills a test text's {LOGS}, {CACHE}, {SUPPORT}, {CONFIG} (the macOS
+--- folders), {STEM} and {SLUG} with the application's names.
+--- @param text string
+--- @return string
+local function named(text)
+	local values = {
+		LOGS = AppDirs.macos.relative, CACHE = AppDirs.macos.cache_relative,
+		SUPPORT = AppDirs.macos.support_relative, CONFIG = AppDirs.config.macos_relative,
+		STEM = STEM, SLUG = SLUG,
+	}
+	return (text:gsub("{(%u+)}", values))
+end
+
 --- A root content, as the badge describes it.
 --- @param overrides table|nil Fields to replace.
 --- @return table parts
 local function parts(overrides)
 	local base = {
-		os = "26.7.0", font = nil, submenu = true, caption = "Ergoptia",
+		os = "26.7.0", font = nil, submenu = true, caption = named("{STEM}"),
 		rows = { { title = "Layouts" }, { title = "Suspend    Opt + Return" }, { title = "-" } },
 	}
 	for key, value in pairs(overrides or {}) do base[key] = value end
@@ -101,7 +120,7 @@ helpers.describe("badge centre: a width belongs to the content it was measured o
 			font = parts({ font = { name = "Luciole-Regular", size = 13 } }),
 			font_size = parts({ font = { name = "Luciole-Regular", size = 14 } }),
 			submenu = parts({ submenu = false }),
-			caption = parts({ caption = "Ergoptia ⏸" }),
+			caption = parts({ caption = named("{STEM} ⏸") }),
 			row_text = parts({ rows = { { title = "Layouts" }, { title = "Suspend    Opt + Enter" }, { title = "-" } } }),
 			row_order = parts({ rows = { { title = "Suspend    Opt + Return" }, { title = "Layouts" }, { title = "-" } } }),
 			row_icon = parts({ rows = { { title = "Layouts", icon = 16 }, { title = "Suspend    Opt + Return" }, { title = "-" } } }),

@@ -13,44 +13,63 @@
 local helpers = require("tests.helpers")
 local Custody = require("keyboard.adapters.runtime.custody_diagnostic")
 
-local RUNTIME = "/Library/Application Support/Ergoptia/Runtime"
+-- The application's names and folders come from the products manifest (the
+-- generated app_dirs and repo_paths), so a rename needs no edit here.
+local AppDirs = require("core.fs.engine.app_dirs")
+local STEM = require("core.text.engine.repo_paths").products["app.file_stem"]
+local SLUG = require("core.text.engine.repo_paths").products["app.slug"]
+
+--- Fills a test text's {LOGS}, {CACHE}, {SUPPORT}, {CONFIG} (the macOS
+--- folders), {STEM} and {SLUG} with the application's names.
+--- @param text string
+--- @return string
+local function named(text)
+	local values = {
+		LOGS = AppDirs.macos.relative, CACHE = AppDirs.macos.cache_relative,
+		SUPPORT = AppDirs.macos.support_relative, CONFIG = AppDirs.config.macos_relative,
+		STEM = STEM, SLUG = SLUG,
+	}
+	return (text:gsub("{(%u+)}", values))
+end
+
+local RUNTIME = named("/{SUPPORT}/Runtime")
 
 local CLEAN_ANCHORS = table.concat({
 	"drwxr-xr-x  20 root  wheel   640 Dec 19 10:00 /",
 	"drwxr-xr-x  70 root  wheel  2240 Dec 19 10:00 /Library",
 	"drwxr-xr-x  40 root  admin  1280 Dec 19 10:00 /Library/Application Support",
-	"drwxr-xr-x   4 root  wheel   128 Dec 19 10:00 /Library/Application Support/Ergoptia",
+	named("drwxr-xr-x   4 root  wheel   128 Dec 19 10:00 /{SUPPORT}"),
 	"drwxr-xr-x   5 root  wheel   160 Dec 19 10:00 " .. RUNTIME,
 }, "\n") .. "\n"
 
 -- A managed Mac: the MDM agent put an ACL on Application Support and a group
--- write bit on the Ergoptia folder.
+-- write bit on the application's folder.
 local MANAGED_ANCHORS = table.concat({
 	"drwxr-xr-x  20 root  wheel   640 Dec 19 10:00 /",
 	"drwxr-xr-x  70 root  wheel  2240 Dec 19 10:00 /Library",
 	"drwxr-xr-x+ 40 root  admin  1280 Dec 19 10:00 /Library/Application Support",
 	" 0: group:everyone deny delete",
-	"drwxrwxr-x   4 root  admin   128 Dec 19 10:00 /Library/Application Support/Ergoptia",
+	named("drwxrwxr-x   4 root  admin   128 Dec 19 10:00 /{SUPPORT}"),
 	"drwxr-xr-x   5 root  wheel   160 Dec 19 10:00 " .. RUNTIME,
 }, "\n") .. "\n"
 
 local TREE = table.concat({
 	RUNTIME .. ":",
 	"total 0",
-	"drwxr-xr-x  3 root   wheel   96 Dec 19 10:00 Ergoptia-Remap-Core.app",
+	named("drwxr-xr-x  3 root   wheel   96 Dec 19 10:00 {STEM}-Remap-Core.app"),
 	"drwxr-xr-x  3 adrien staff   96 Dec 19 10:00 bin",
 	"",
 	RUNTIME .. "/bin:",
 	"total 8",
-	"-rwxr-xr-x  2 root   wheel  4096 Dec 19 10:00 ergoptia_remap_cli",
-	"lrwxr-xr-x  1 root   wheel    20 Dec 19 10:00 latest -> ergoptia_remap_cli",
+	named("-rwxr-xr-x  2 root   wheel  4096 Dec 19 10:00 {SLUG}_remap_cli"),
+	named("lrwxr-xr-x  1 root   wheel    20 Dec 19 10:00 latest -> {SLUG}_remap_cli"),
 }, "\n") .. "\n"
 
 helpers.describe("owned runtime custody diagnostic", function()
 	helpers.it("lists every folder from / down to the runtime folder", function()
 		helpers.assert_eq(Custody.anchors(RUNTIME), {
 			"/", "/Library", "/Library/Application Support",
-			"/Library/Application Support/Ergoptia", RUNTIME,
+			named("/{SUPPORT}"), RUNTIME,
 		})
 	end)
 
@@ -77,9 +96,9 @@ helpers.describe("owned runtime custody diagnostic", function()
 		helpers.assert_eq(result.offending, 5)
 		helpers.assert_eq(result.lines[1],
 			"drwxr-xr-x+ root /Library/Application Support: has an ACL [ACL group:everyone deny delete]")
-		helpers.assert_eq(result.lines[2], "drwxrwxr-x root /Library/Application Support/Ergoptia: group-writable")
+		helpers.assert_eq(result.lines[2], named("drwxrwxr-x root /{SUPPORT}: group-writable"))
 		helpers.assert_eq(result.lines[3], "drwxr-xr-x adrien " .. RUNTIME .. "/bin: owner adrien, not root")
-		helpers.assert_eq(result.lines[4], "-rwxr-xr-x root " .. RUNTIME .. "/bin/ergoptia_remap_cli: 2 hard links")
+		helpers.assert_eq(result.lines[4], "-rwxr-xr-x root " .. RUNTIME .. named("/bin/{SLUG}_remap_cli: 2 hard links"))
 		helpers.assert_eq(result.lines[5], "lrwxr-xr-x root " .. RUNTIME .. "/bin/latest: symbolic link")
 	end)
 

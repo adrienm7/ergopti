@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2978,
-		"total": 16269,
-		"app": 15618,
+		"files": 2975,
+		"total": 16262,
+		"app": 15611,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -2009,9 +2009,6 @@
 		"static/ergopti_plus/linux/tests/unit/menu/about/test_about_menu_uninstall.lua": {
 			"app": 1
 		},
-		"static/ergopti_plus/linux/tests/unit/menu/about/test_menu_uninstall.lua": {
-			"app": 2
-		},
 		"static/ergopti_plus/linux/tests/unit/menu/about/test_start_at_login.lua": {
 			"app": 3
 		},
@@ -3014,7 +3011,7 @@
 			"app": 25
 		},
 		"static/ergopti_plus/macos/tests/e2e/boot/world.lua": {
-			"app": 10,
+			"app": 9,
 			"reverse_dns": 1
 		},
 		"static/ergopti_plus/macos/tests/fixtures/core/contextual_picker_original_prefixes.json": {
@@ -3542,9 +3539,6 @@
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_artifact_fetch/test_runtime_artifact_fetch.lua": {
 			"app": 23
 		},
-		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_install/test_install_progress.lua": {
-			"app": 2
-		},
 		"static/ergopti_plus/macos/tests/unit/keyboard/engine/runtime_install/test_runtime_install.lua": {
 			"app": 3
 		},
@@ -3598,9 +3592,6 @@
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/about/test_start_at_login.lua": {
 			"app": 1
-		},
-		"static/ergopti_plus/macos/tests/unit/menu/ui/about/test_uninstall.lua": {
-			"app": 2
 		},
 		"static/ergopti_plus/macos/tests/unit/menu/ui/about/test_version_row.lua": {
 			"app": 8

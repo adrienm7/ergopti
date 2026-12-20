@@ -11,8 +11,27 @@
 
 local helpers = require("tests.helpers")
 
+-- The application's names and folders come from the products manifest (the
+-- generated app_dirs and repo_paths), so a rename needs no edit here.
+local AppDirs = require("core.fs.engine.app_dirs")
+local STEM = require("core.text.engine.repo_paths").products["app.file_stem"]
+local SLUG = require("core.text.engine.repo_paths").products["app.slug"]
+
+--- Fills a test text's {LOGS}, {CACHE}, {SUPPORT}, {CONFIG} (the macOS
+--- folders), {STEM} and {SLUG} with the application's names.
+--- @param text string
+--- @return string
+local function named(text)
+	local values = {
+		LOGS = AppDirs.macos.relative, CACHE = AppDirs.macos.cache_relative,
+		SUPPORT = AppDirs.macos.support_relative, CONFIG = AppDirs.config.macos_relative,
+		STEM = STEM, SLUG = SLUG,
+	}
+	return (text:gsub("{(%u+)}", values))
+end
+
 local DIR = "/home/u/Library/Keyboard Layouts"
-local MARKER = "/home/u/Library/Caches/Ergoptia/tis-probe/keep.plist"
+local MARKER = named("/home/u/{CACHE}/tis-probe/keep.plist")
 
 --- Loads the module over an in-memory folder.
 --- @param paths table Path → "file" | "directory" | "link".
