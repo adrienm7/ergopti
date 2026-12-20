@@ -681,7 +681,9 @@ do
 			local function put(name, module) package.loaded[name] = module; return module end
 			put("settings.engine.paths", { config = function(name)
 			  local file = marker .. "." .. name; owned_paths[file] = true; return file
-			end, get_config_dir = function() return marker .. ".config-dir" end })
+			end, get_config_dir = function() return marker .. ".config-dir" end,
+			  -- The layout registry reads its data folder when Main loads it first.
+			  data = function() return marker .. ".data-dir" end })
 			put("core.fs.adapters.storage", require("tests.fakes").storage())
 			local scheduler = require("tests.fakes").timer_scheduler()
 			put("core.events.timer_scheduler", scheduler)
