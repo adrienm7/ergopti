@@ -21,6 +21,8 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 | `7-board-2x-old-over-new.png`              | the presentation board at 2x, target above, restored below                                 |
 | `8-dead-key-variants-2x.png`               | the three dead-key marks on the same board at 2x, to choose one, and a Bépo dead-key board |
 | `9-ergol-stacked-pairs-2x.png`             | Ergo-L's keycap and dead-key boards at 2x: its stacked pairs                               |
+| `10-dead-key-gallery-2x.png`               | the fifteen dead-key marks: a neighbour, the ¨ and ^ dead keys of Ergopti v2.2 at 2x       |
+| `11-dead-key-best-three-2x.png`            | the whole Ergopti v2.2 board with the three proposed marks: `glow`, `dogear`, `engraved`   |
 
 ## What returned
 
@@ -157,6 +159,32 @@ maintainer chooses; the others then go):
   the page's language (« touche morte », « dead key », « Tottaste »… in the 21 locales). They fit unabridged at about
   5.5 px on a 1440 px screen, small; white on the band reads above 12:1.
 - C, `rim`: a dashed white inner rim, and the words in the key's tooltip.
+
+The maintainer found A, B and C weak, so `10-dead-key-gallery-2x.png` adds twelve more, each a `deadMark` value drawn
+by one entry of `DEAD_DRAWINGS` in `render.js` and styled in the gallery block of `keyviz.css`. Picking one is a
+one-line switch of the site's `deadMark` (or of the default, `DEAD_MARKS[0]`); the others' entries and rules then go.
+
+| Mark       | Drawing                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| `engraved` | a hollow face, darker, with an inner bevel: shadow top left, light bottom right            |
+| `glow`     | a soft inner glow in the key's finger hue, blurred inside the cap                          |
+| `split`    | the lower right half in the finger's face, the upper left clear                            |
+| `lower`    | the lower half in the finger's face, a seam in its light tone                              |
+| `dotted`   | a faint dotted circle, the ◌ a combining accent sits on                                    |
+| `dogear`   | the top right corner folded over, its flap in the hue, a soft shadow under it              |
+| `double`   | a thin inner line and the edge in the hue's light tone                                     |
+| `hatched`  | diagonal hatching in the finger's face                                                     |
+| `dots`     | a dot grid in the finger's face                                                            |
+| `chevron`  | « › › » in the free top right corner: another key comes next                               |
+| `frosted`  | a glass face: a light gradient, a shine along the top, a frosted inner edge                |
+| `pulse`    | a dot in the hue; on hover or focus a ring breathes (still under `prefers-reduced-motion`) |
+
+Every tint is the finger's face at its keys' 35 % or white at most 17 %, so the legends keep their 7:1. Measured on
+the gallery page at 2x as white ink against the pixels within two pixels of it, the legends hidden: every dead key
+reads at least as well as its neighbouring normal key (6.8 to 7.0:1 on that page's board, 7.5:1 on the site's), the
+clear ones near 11.4 to 16.4:1. The first drafts of `dotted`, `hatched` and `dots` fell to 3.2, 6.3 and 4.1:1, and
+were toned down to that bound. The three proposed in `11-dead-key-best-three-2x.png`: `glow`, which reads at a glance
+and stays in the finger palette; `dogear`, the most explicit (a corner to turn over); `engraved`, the quietest.
 
 Whatever the mark, a dead key's accessible name says it: « touche morte ^ » (the view model's `deadKey` label).
 
