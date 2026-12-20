@@ -9,7 +9,11 @@
 //      hotstring trigger the scenes demonstrate, looked up in the driver's
 //      hotstring files. A trigger that no longer exists fails the run.
 //
-// Run by every npm script that starts the studio or renders.
+// Run by every npm script that starts the studio or renders. --data-only
+// writes the data file alone: a check of the data step must not hard-link
+// the repository's files into public/, since a second link to a tracked file
+// is what the macOS fixture builder refuses in the same checkout.
+// Usage: node src/common/scripts/prepare.mjs [--data-only]
 
 import {
 	existsSync,
@@ -25,7 +29,7 @@ import {
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse as parseToml } from 'smol-toml';
-import { repoPaths } from './repo-paths.mjs';
+import { products, repoPaths } from './repo-paths.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
 const REPO_ROOT = repoPaths.REPO_ROOT;
@@ -177,7 +181,7 @@ function indexEntries(index, doc, category) {
 /**
  * Index the shipped hotstrings the way the sales page groups them: root
  * categories, language packs counted with their root category, and the
- * Ergopti extension files bound to their category by its manifest.
+ * layout extension files bound to their category by its manifest.
  * @returns {Map<string, {output: string, category: string}>}
  */
 function loadHotstringIndex() {
@@ -212,7 +216,9 @@ function loadHotstringIndex() {
 // ==========================
 // ==========================
 
-for (const [published, source] of Object.entries(PUBLIC_MIRRORS)) mirror(published, source);
+const DATA_ONLY = process.argv.slice(2).includes('--data-only');
+if (!DATA_ONLY)
+	for (const [published, source] of Object.entries(PUBLIC_MIRRORS)) mirror(published, source);
 
 const site = await loadSiteFacts();
 const colors = Object.fromEntries(site.hotstringCategories.map((c) => [c.id, c.color]));
@@ -479,6 +485,12 @@ const shortcuts = shortcutRows('keyboard')
 	});
 
 const data = {
+	// The application's names, from manifest/products.json: the film shows the
+	// current name, so a product rename needs no edit here.
+	product: {
+		name: products.name('app', 'display'),
+		route: products.name('app', 'route')
+	},
 	facts: {
 		hotstringTotal: site.hotstringTotal,
 		hotstringCategories: site.hotstringCategories.map(({ id, count, color }) => ({

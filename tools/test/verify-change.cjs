@@ -2057,15 +2057,15 @@ function baselineContext(baseRef) {
 			return { failed: Verdict.redChecksFromJournals(journal), unknown };
 		},
 		/**
-		 * The listed files the base lacks; none when the base cannot be checked
-		 * out, so its gate stays unknown there and blocks.
+		 * Lists the files the base lacks; with no base, all of them, since
+		 * none can then be pre-existing.
 		 */
 		lacks(files) {
 			let baseRoot;
 			try {
 				baseRoot = root();
 			} catch {
-				return [];
+				return [...files];
 			}
 			return files.filter((file) => !fs.existsSync(path.join(baseRoot, file)));
 		},
@@ -2141,6 +2141,18 @@ function baselineContext(baseRef) {
 }
 
 /**
+ * Re-runs some files of a Lua gate on the change.
+ * @param {string} gate Lua gate name.
+ * @param {string[]} files Files to run.
+ * @returns {boolean} True when the run is red or did not complete.
+ */
+function luaFilesRedAlone(gate, files) {
+	console.log(`verify-change: re-running ${files.length} ${gate} test file(s) alone...`);
+	const res = runLuaFiles(gate, files, REPO_ROOT);
+	return !!(res.skipped || res.error || res.signal || res.status !== 0);
+}
+
+/**
  * Turns a red gate into the verdict of change-verdict.cjs: JS gates per red
  * check (missing prerequisite, re-run alone, base), other gates as a whole
  * (base). Only reds the change introduced keep the gate red.
@@ -2148,11 +2160,25 @@ function baselineContext(baseRef) {
  * @param {object} info Its selection.
  * @param {object} res Its red result.
  * @param {object} baseline baselineContext().
+ * @param {(gate: string, files: string[]) => boolean} [redAlone] Re-runs Lua
+ *   files on the change; true when red.
  * @returns {object} A red result, or one carrying preExisting.
  */
-function judgeRed(gate, info, res, baseline) {
+function judgeRed(gate, info, res, baseline, redAlone = luaFilesRedAlone) {
 	let verdict;
-	if (JS_GATES.has(gate) && res.journal) {
+	const newFiles =
+		LUA_GATES.has(gate) && Array.isArray(info.files) && info.files.length > 0
+			? baseline.lacks(info.files)
+			: [];
+	if (newFiles.length > 0)
+		verdict = Verdict.classifyNewFiles({
+			gate,
+			files: info.files,
+			newFiles,
+			redAlone: (files) => redAlone(gate, files),
+			baseline: (files) => baseline.gate(gate, { ...info, files })
+		});
+	else if (JS_GATES.has(gate) && res.journal) {
 		const red = Verdict.redChecksFromJournals(res.journal);
 		// A red run that names no red check failed outside any check: it blocks.
 		if (red.length === 0) return res;
@@ -2167,23 +2193,6 @@ function judgeRed(gate, info, res, baseline) {
 				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
 			},
 			baseline: (ids) => baseline.js(ids)
-		});
-	} else if (
-		LUA_GATES.has(gate) &&
-		Array.isArray(info.files) &&
-		baseline.lacks(info.files).length > 0
-	) {
-		const newFiles = baseline.lacks(info.files);
-		const isRedRun = (run) => !(run.status === 0 && !run.signal && !run.error);
-		console.log(
-			`verify-change: ${gate} lists ${newFiles.length} file(s) the base lacks; judging them alone...`
-		);
-		verdict = Verdict.classifyNewFiles({
-			gate,
-			newFiles,
-			oldFiles: info.files.filter((file) => !newFiles.includes(file)),
-			runChange: (files) => isRedRun(runLuaFiles(gate, files, gateRoot)),
-			runBase: (files) => baseline.gate(gate, { ...info, files })
 		});
 	} else
 		verdict = Verdict.classifyFailures({

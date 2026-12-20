@@ -32,6 +32,8 @@ export type MenuRow = {
 };
 /** The tray menu's top level and first-level children, in English. */
 export const MENU: MenuRow[] = data.menu;
+/** The application's display name and its site route (manifest/products.json). */
+export const PRODUCT: { name: string; route: string } = data.product;
 /** The site's best-of abbreviations, longest output per key first. */
 export const BEST_OF: Array<{ trigger: string; output: string; color: string; ratio: number }> =
 	data.bestOf;

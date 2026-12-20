@@ -731,5 +731,10 @@ export default {
 	'{total} remplacements': '{total} replacements',
 	Abréviation: 'Abbreviation',
 	Remplacement: 'Replacement',
-	'Aucun remplacement ne correspond à cette recherche.': 'No replacement matches this search.'
+	'Aucun remplacement ne correspond à cette recherche.': 'No replacement matches this search.',
+	'Le film de présentation': 'The presentation film',
+	'Film de présentation, sous-titré': 'Presentation film, captioned',
+	'Le film n’est pas publié pour cette version : seule son affiche est visible.':
+		'The film is not published for this version: only its poster is shown.',
+	'Transcription du film': 'Film transcript'
 };

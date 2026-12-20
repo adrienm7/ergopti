@@ -11,7 +11,7 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import { Caption } from '../components/Caption';
 import { Cursor, type Waypoint } from '../components/Cursor';
 import { Sfx } from '../components/Sound';
-import { MENU, type MenuRow } from '../lib/data';
+import { MENU, PRODUCT, type MenuRow } from '../lib/data';
 import { pop, progress } from '../lib/motion';
 import { NAME_GRADIENT_CLASS } from '../styles';
 
@@ -211,7 +211,7 @@ export const Menu: React.FC = () => {
 		<AbsoluteFill>
 			<div style={{ position: 'absolute', left: 120, top: 150, width: 640 }}>
 				<Caption
-					chapter="Ergopti+"
+					chapter={PRODUCT.name}
 					icon="★"
 					title="Everything in one menu."
 					sub="Each feature has its own submenu. Turn on what you want, leave the rest."

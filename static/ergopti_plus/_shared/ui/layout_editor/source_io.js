@@ -522,27 +522,16 @@ var LayoutSourceIO = (function () {
 		linux: (doc) => JSON.stringify(LayoutTargetCompiler.hostTarget(doc, tables()))
 	});
 	const NATIVE_IMAGES = Object.freeze({
-		windows: (doc) => windowsImages(doc)
+		windows: (doc) => {
+			const built = windowsDlls(doc);
+			return {
+				dll_name: built.dllName,
+				dlls: Object.fromEntries(
+					Object.entries(built.dlls).map(([arch, bytes]) => [arch, base64(bytes)])
+				)
+			};
+		}
 	});
-
-	/**
-	 * The four Windows keyboard layout DLL images of a structured source as a
-	 * host receives them: the editor's « Install » (installPayload) and the
-	 * layout manager's « Install for all users » both send this, which the
-	 * Windows host registers through its elevated helper.
-	 * @param {object} doc
-	 * @returns {{dll_name: string, dlls: Object<string, string>}} base64 per architecture.
-	 * @throws {SourceIOError} When the source cannot be built for Windows.
-	 */
-	function windowsImages(doc) {
-		const built = windowsDlls(doc);
-		return {
-			dll_name: built.dllName,
-			dlls: Object.fromEntries(
-				Object.entries(built.dlls).map(([arch, bytes]) => [arch, base64(bytes)])
-			)
-		};
-	}
 
 	/**
 	 * What the ErgoptiPlus composer host installs: the TOML, the .keylayout
@@ -989,7 +978,6 @@ var LayoutSourceIO = (function () {
 		startFrom,
 		startFromDocument,
 		windowsDlls,
-		windowsImages,
 		windowsPackage,
 		checkSetupStub,
 		sha256Hex,

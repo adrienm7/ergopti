@@ -30,7 +30,10 @@ const HOTSTRINGS_ROOT = resolve(SHARED_ROOT, 'hotstrings/data/catalogue');
 // The Ergopti layout extension carries the hotstrings written for its key
 // positions (SFB reduction, rolls, repeat corrections), bound to their
 // historical categories by its manifest; every driver ships it installed.
-const repoPaths = createRequire(import.meta.url)('#paths');
+// Resolved from the repository root's package.json, whose imports declare #paths:
+// this file's own package (apps/site) does not, so a Node script that imports it
+// directly (the video's data step) would fail where the built site succeeds.
+const repoPaths = createRequire(resolve(process.cwd(), 'package.json'))('#paths');
 const ERGOPTI_EXTENSION_ROOT = repoPaths.abs('layouts.registry', 'ergopti');
 const UI_ROOT = resolve(SHARED_ROOT, 'ui');
 const LOCALES_ROOT = resolve(SHARED_ROOT, 'core/i18n/data/locales');

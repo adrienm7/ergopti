@@ -113,12 +113,25 @@ if (!/^[A-Za-z0-9._+-]+\.tar\.gz$/.test(linuxBundleAsset || '')) {
 	process.exit(1);
 }
 
-/** Expands every spelling of the Linux bundle name the workflows use. */
+// The promotional film's release asset, named by its owner (release_media).
+const filmAsset = require('child_process')
+	.execFileSync(
+		process.execPath,
+		[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'promo_film'],
+		{
+			encoding: 'utf8'
+		}
+	)
+	.trim();
+
+/** Expands every spelling of the Linux bundle and film names the workflows use. */
 function expand(text) {
 	return text
 		.replaceAll('${{ env.LINUX_BUNDLE_ASSET }}', linuxBundleAsset)
 		.replaceAll('${LINUX_BUNDLE_ASSET}', linuxBundleAsset)
-		.replaceAll('$LINUX_BUNDLE_ASSET', linuxBundleAsset);
+		.replaceAll('$LINUX_BUNDLE_ASSET', linuxBundleAsset)
+		.replaceAll('${{ steps.film.outputs.asset }}', filmAsset)
+		.replaceAll('$film_asset', filmAsset);
 }
 
 // locate() throws when the release job is missing, so the link scan below can

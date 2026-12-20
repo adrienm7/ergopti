@@ -1,7 +1,7 @@
 # apps/video/src/windows/record-screen.ps1
 #
 # Records the real-capture clips of the film on a Windows machine running the
-# Ergopti+ driver: for each scenario of catalog/platforms/windows/scenarios.json, opens Notepad,
+# app's driver: for each scenario of catalog/platforms/windows/scenarios.json, opens Notepad,
 # records the top-left of the screen while the scenario types, and encodes
 # catalog/common/real/<name>.mp4 with Remotion's bundled ffmpeg. Updates
 # catalog/common/real/clips.json. Nothing is cut: a prediction is accepted as soon as
@@ -40,7 +40,7 @@ $ReadPredictionMs = 900
 # acceptable at once; alternatives keep arriving after it (final_visible).
 $PredictionTimeoutMs = 30000
 # Today's driver log in the default logs folder, both named by the one
-# declaration of the Ergopti folders (_shared/core/fs/data/paths/app_dirs.toml).
+# declaration of the app's folders (_shared/core/fs/data/paths/app_dirs.toml).
 function Get-AppDirsValue([string]$Toml, [string]$Section, [string]$Key) {
 	$Pattern = '(?m)^\[' + [regex]::Escape($Section) + '\]\r?\n(?:(?!\[)[^\n]*\n)*?' + $Key + ' = ("[^"]*"|\[[^\]]*\])'
 	if ($Toml -notmatch $Pattern) { throw "app_dirs.toml names no $Section.$Key" }

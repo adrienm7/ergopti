@@ -22,6 +22,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const products = require('../../lib/products.cjs');
 const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
@@ -967,9 +970,119 @@ async function exerciseTextReplacements(page, origin, basePath) {
 }
 
 /** The whole structure check, in one browser page. */
+/**
+ * The presentation page's film, in its two states. A release of the page's
+ * channel that carries the film (named by manifest/paths.json release_media)
+ * gives a playable, captioned video from the release's download URL; one
+ * without it keeps the poster, adds the localized note and logs why. Neither
+ * autoplays, and no film byte is fetched before play (preload="none").
+ */
+async function exercisePromoFilm(page, origin, basePath) {
+	const { releaseAsset } = await import(
+		pathToFileURL(path.join(repoPaths.abs('site.lib'), 'releaseMedia.js')).href
+	);
+	const film = releaseAsset(repoPaths.manifest, products.manifest, 'promo_film');
+	const repo = 'https://api.github.com/repos/adrienm7/ergopti';
+	for (const carries of [false, true]) {
+		const tag = carries ? 'v0.0.0-film' : 'v0.0.0-no-film';
+		const assets = [carries ? film : `${products.name('app', 'asset_stem')}.exe`].map((name) => ({
+			name,
+			browser_download_url: `https://github.com/adrienm7/ergopti/releases/download/${tag}/${name}`
+		}));
+		const release = {
+			tag_name: tag,
+			prerelease: true,
+			draft: false,
+			published_at: '2026-12-20T00:00:00Z',
+			assets
+		};
+		const answer = (route) => {
+			const url = route.request().url();
+			const body =
+				url === repo + '/releases/latest' ? { ...release, prerelease: false } : [release];
+			return route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				headers: { 'Access-Control-Allow-Origin': '*' },
+				body: JSON.stringify(body)
+			});
+		};
+		const releases = (url) => url.href.startsWith(repo + '/releases');
+		await page.route(releases, answer);
+		const warnings = [];
+		const onConsole = (message) => {
+			if (message.type() === 'warning' && message.text().startsWith('promo film:'))
+				warnings.push(message.text());
+		};
+		page.on('console', onConsole);
+		try {
+			await visit(page, origin, basePath, `/${products.name('app', 'route')}/presentation`);
+			const video = page.locator('video.ep-film-video');
+			await video.scrollIntoViewIfNeeded();
+			await page.waitForFunction(
+				() => document.querySelector('video.ep-film-video')?.dataset.filmStatus !== 'checking'
+			);
+			const state = await video.evaluate((element) => ({
+				status: element.dataset.filmStatus,
+				src: element.getAttribute('src'),
+				controls: element.controls,
+				autoplay: element.autoplay,
+				preload: element.getAttribute('preload'),
+				paused: element.paused,
+				poster: element.getAttribute('poster'),
+				label: element.getAttribute('aria-label'),
+				described: element.getAttribute('aria-describedby'),
+				tracks: Array.from(element.querySelectorAll('track'), (track) => ({
+					kind: track.kind,
+					lang: track.srclang,
+					src: track.getAttribute('src'),
+					default: track.default
+				}))
+			}));
+			assert.equal(state.autoplay, false, 'The film never autoplays');
+			assert.equal(state.paused, true, 'The film waits for its own controls');
+			assert.equal(state.preload, 'none', 'No film byte before play');
+			assert.ok(state.poster?.endsWith('/media/film/poster.jpg'), 'Film poster: ' + state.poster);
+			assert.ok(state.label, 'The film is labelled');
+			assert.equal(state.tracks.length, 1, 'One captions track, in the page language');
+			assert.equal(state.tracks[0].kind, 'captions');
+			assert.ok(state.tracks[0].default, 'The captions are on by default');
+			assert.ok(state.tracks[0].src.endsWith(`/media/film/captions.${state.tracks[0].lang}.vtt`));
+			const vtt = await page.request.get(new URL(state.tracks[0].src, page.url()).href);
+			assert.ok(vtt.ok() && (await vtt.text()).startsWith('WEBVTT'), 'The captions are served');
+			const transcript = page.locator('#' + state.described);
+			assert.equal((await transcript.locator('li').count()) > 0, true, 'The transcript is filled');
+			const note = page.locator('.ep-film-note');
+			if (carries) {
+				assert.equal(state.status, 'ready');
+				assert.equal(
+					state.src,
+					`https://github.com/adrienm7/ergopti/releases/download/${tag}/${film}`
+				);
+				assert.equal(state.controls, true, 'A playable film shows its controls');
+				assert.equal(await note.count(), 0, 'No note beside a playable film');
+				assert.deepEqual(warnings, []);
+			} else {
+				assert.equal(state.status, 'missing');
+				assert.equal(state.src, null, 'No source without a release film');
+				assert.equal(state.controls, false, 'No dead controls on the poster');
+				await note.waitFor({ state: 'visible' });
+				assert.ok((await note.innerText()).trim().length > 0, 'The note is written');
+				assert.deepEqual(warnings, [
+					`promo film: release ${tag} has no ${film}; showing the poster.`
+				]);
+			}
+		} finally {
+			page.off('console', onConsole);
+			await page.unroute(releases, answer);
+		}
+	}
+}
+
 async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseHome(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);
+	await exercisePromoFilm(page, origin, basePath);
 	await exerciseTextReplacements(page, origin, basePath);
 	await exerciseDeadKeyLegends(page, origin, basePath);
 	await exerciseGeneratedKeyboard(page, origin, basePath);

@@ -2,8 +2,8 @@
 //
 // Visual identity imported from the website instead of restated: the brand
 // variables and navy gradient (global.css), the name gradient
-// (ergopti_name.css) and the Ergopti+ page tokens on .ep-root
-// (ergopti-plus.css). Scenes read them through var(--…) and these classes.
+// (ergopti_name.css) and the app page's tokens on .ep-root
+// (its page stylesheet). Scenes read them through var(--…) and these classes.
 
 import { loadFont as loadMono } from '@remotion/google-fonts/FiraCode';
 import { loadFont as loadSans } from '@remotion/google-fonts/NotoSans';
@@ -23,7 +23,7 @@ export const MONO = loadMono('normal', {
 
 /** Class carrying the site's navy gradient. */
 export const BG_CLASS = 'bg-blue';
-/** Class scoping the Ergopti+ page tokens. */
+/** Class scoping the app page's tokens. */
 export const TOKENS_CLASS = 'ep-root';
-/** Class painting text with the Ergopti name gradient. */
+/** Class painting text with the product name gradient. */
 export const NAME_GRADIENT_CLASS = 'namecolor';

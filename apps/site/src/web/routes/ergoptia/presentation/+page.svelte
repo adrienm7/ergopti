@@ -14,6 +14,7 @@ Sub-page of the Ergoptia section; it loads only its own sections. The shell
 	import Personas from '../Personas.svelte';
 	import ErgoptiExclusives from '../ErgoptiExclusives.svelte';
 	import Compare from '../Compare.svelte';
+	import PromoFilm from '../PromoFilm.svelte';
 </script>
 
 <svelte:head>
@@ -28,6 +29,7 @@ Sub-page of the Ergoptia section; it loads only its own sections. The shell
 
 <h1 class="ep-subpage-title">{t('Présentation')}</h1>
 
+<PromoFilm />
 <Personas />
 <ErgoptiExclusives />
 <Compare />

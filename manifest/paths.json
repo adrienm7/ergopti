@@ -105,6 +105,9 @@
 			"from": "layouts.web"
 		}
 	],
+	"_release_media_comment": "Files the site plays from a GitHub release instead of serving them from the public tree: release_media names each one's release asset ({product.field} from manifest/products.json), release_download is the download URL of an asset in the release of a tag. The release job uploads the asset, the publication requires it and the page plays it through apps/site/src/web/lib/releaseMedia.js; nothing commits it.",
+	"release_download": "https://github.com/adrienm7/ergopti/releases/download/{tag}/{asset}",
+	"release_media": { "promo_film": "{app.asset_stem}-promo.mp4" },
 	"movable": [
 		"site",
 		"ergopti",

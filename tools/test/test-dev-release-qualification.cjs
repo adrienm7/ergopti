@@ -473,7 +473,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 	const pipeline = require('./ci-pipeline.cjs');
 	const workflows = {
 		'ci.yml': ['prepare-common', 'validate', 'macos', 'windows', 'linux', 'core', 'publication'],
-		'ci-release.yml': ['publication-plan', 'release'],
+		'ci-release.yml': ['publication-plan', 'promo-film', 'release'],
 		'ci-common.yml': [
 			'shared-validation',
 			'common-integration',
@@ -517,6 +517,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		linux: "needs.validate.outputs.lane_linux == 'true'",
 		publication: 'always() && !cancelled()',
 		release: "github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
+		'promo-film': "github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
 		'common-verdict': 'always()',
 		// The site chain runs unless the persisted change impact plan skipped it.
 		'common-e2e': 'inputs.site',
@@ -598,8 +599,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs - 1, 36);
-	assert.equal(jobs, 37);
+	assert.equal(jobs - 1, 37);
+	assert.equal(jobs, 38);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');
@@ -614,7 +615,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		pipeline.field(release.body, 'if'),
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	);
-	assert.deepEqual(pipeline.needsOf(release.body), ['publication-plan']);
+	assert.deepEqual(pipeline.needsOf(release.body), ['publication-plan', 'promo-film']);
 	const publicationPlan = releaseJobs.find((job) => job.id === 'publication-plan');
 	assert(publicationPlan, 'the ordinary source-bound publication preflight is retained');
 	assert.deepEqual(pipeline.needsOf(publicationPlan.body), []);
