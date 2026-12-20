@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Re-encodes the Kalamine layouts of the Ergo-L family into the layout
  * library of the layout analysis
- * (_shared/layouts/data/analysis/layout_library.json): the keymaps of
+ * (@ergopti/analyzer catalog/common/layout_library.json): the keymaps of
  * Nuclear-Squid/ergol (WTFPL) and the earlier Ergo-L versions its history
  * keeps, and the Erglace, Ergaie and Colemak French Touch versions their
  * authors' repositories publish (cyxae's Erglace-ng among them), x-keyboard's national layouts (Belgian,
@@ -52,10 +52,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const identifiers = require('../lib/identifiers.cjs');
-const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { loadReaders } = require('./import-kla-layouts.cjs');
 
-const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json');
+const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
 const LEVELS = 4;
 const GITHUB = `https://${identifiers.hosts.github}`;
 const DEAD_TYPED = 'dead:';

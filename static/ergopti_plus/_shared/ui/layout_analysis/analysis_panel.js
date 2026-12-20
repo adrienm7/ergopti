@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/analysis_panel.js
+// packages/analysis/analyzer/src/web/analysis_panel.js
 
 /**
  * ==============================================================================

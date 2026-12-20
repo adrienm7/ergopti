@@ -30,7 +30,7 @@ local _constants = nil
 function M.load()
 	if _constants ~= nil then return _constants end
 	local path = Paths.shared("metrics/data/wpm_widget/constants.toml")
-	local canon, err = Model.load(path, Codec.decode)
+	local canon, err = Model.load(path, Codec.decode, require("core.fs.adapters.file_system").read)
 	if not canon then
 		Logger.error(LOG, "The WPM readout canon is unusable (%s) — the readouts cannot draw.", tostring(err))
 		return nil
@@ -47,7 +47,8 @@ local _ledger = nil
 --- @return table|nil
 function M.ledger()
 	if _ledger ~= nil then return _ledger end
-	local ledger, err = Model.load_ledger(Paths.shared("dictionary/data/constants.toml"), Codec.decode)
+	local ledger, err = Model.load_ledger(Paths.shared("dictionary/data/constants.toml"), Codec.decode,
+		require("core.fs.adapters.file_system").read)
 	if not ledger then
 		Logger.error(LOG, "The dictionary ledger is unusable (%s) — its readouts take no group colour.", tostring(err))
 		return nil

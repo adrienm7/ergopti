@@ -1,7 +1,7 @@
 # Third-party layout files
 
 Real files published by other projects, read by `tools/test/test-layout-formats.cjs` to hold the layout
-editor's and the Comparer's readers (`_shared/ui/layout_analysis/layout_formats.js`) to what those tools actually
+editor's and the Comparer's readers (`packages/analysis/analyzer/src/common/layout_formats.js`) to what those tools actually
 write. Kept byte for byte as published; fetched on 2026-11-15 (Paris time).
 
 | File                        | Format        | Source                                                                        | Licence                       |

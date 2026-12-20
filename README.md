@@ -99,7 +99,7 @@ macOS and Linux behave the same by construction.
 ### See it in action
 
 Each clip is rendered from the driver's own windows and data by the
-[`video/`](video/STORYBOARD.md) project, so it shows the current UI.
+[`apps/video/`](apps/video/README.md#storyboard) project, so it shows the current UI.
 
 <table>
 <tr>
@@ -226,8 +226,8 @@ static/ergopti/           Ergopti layout artefacts (keylayout, XKB, XCompose)
 static/drivers/           Driver support assets (alfred, espanso, kalamine)
 tools/                    Build, codegen, lint and test tooling
 docs/                     Engineering docs — start with docs/README.md
-video/                    Remotion promo film and README GIFs, rendered from the
-                          driver's own windows and data (see video/README.md)
+apps/video/               Remotion promo film and README GIFs, rendered from the
+                          driver's own windows and data (see apps/video/README.md)
 ```
 
 ---

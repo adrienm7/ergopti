@@ -22,9 +22,7 @@ this file is current and that every path below exists.
 - Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
 - Change a layout variant or another layout: [`static/layouts`](../static/layouts)
 - Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
-- Change the layout benchmarks: [`static/benchmarks`](../static/benchmarks)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
-- Change the promotional video: [`video`](../video)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
@@ -37,6 +35,16 @@ this file is current and that every path below exists.
 - Write or update a plan: [`docs/plans`](plans)
 
 ## Modules
+
+### analyzer
+
+Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer. (package, `@ergopti/analyzer`)
+
+- The module: [`packages/analysis/analyzer`](../packages/analysis/analyzer)
+- Change a layout analysis metric: [`packages/analysis/analyzer/src/common/analysis_engine.js`](../packages/analysis/analyzer/src/common/analysis_engine.js)
+- Change the default weights of the layout score: [`packages/analysis/analyzer/catalog/common/score_weights.json`](../packages/analysis/analyzer/catalog/common/score_weights.json)
+- Add a layout to the analyzer's library: [`packages/analysis/analyzer/catalog/common/layout_library.json`](../packages/analysis/analyzer/catalog/common/layout_library.json)
+- Change the layout comparer page: [`packages/analysis/analyzer/src/web`](../packages/analysis/analyzer/src/web)
 
 ### corpus
 
@@ -60,6 +68,24 @@ Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a t
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
 - Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
 
+### metrics
+
+The metrics engine the drivers share: typing and app-use capture, the keystats store's SQL and queries, privacy, WPM and the dashboard helpers. (package, `@ergopti/metrics`)
+
+- The module: [`packages/services/metrics`](../packages/services/metrics)
+- Change the shared metrics engine (macOS, Linux): [`packages/services/metrics/src/common`](../packages/services/metrics/src/common)
+- Change the keystats database schema or a named query: [`packages/services/metrics/catalog/common/db`](../packages/services/metrics/catalog/common/db)
+- Change the typing-speed widget's canon: [`packages/services/metrics/catalog/common/wpm_widget/constants.toml`](../packages/services/metrics/catalog/common/wpm_widget/constants.toml)
+- Change a metrics dashboard helper script: [`packages/services/metrics/src/web`](../packages/services/metrics/src/web)
+
+### optimizer
+
+Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page. (package, `@ergopti/optimizer`)
+
+- The module: [`packages/analysis/optimizer`](../packages/analysis/optimizer)
+- Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
+- Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)
+
 ### site
 
 The project website, a SvelteKit app prerendered to static pages that presents the layout, the app and the Lab. (app, `@ergopti/site`)
@@ -67,3 +93,12 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 - The module: [`apps/site`](../apps/site)
 - Change a website page: [`apps/site/src/web/routes`](../apps/site/src/web/routes)
 - Change a website image, media or document: [`apps/site/src/web/static`](../apps/site/src/web/static)
+
+### video
+
+The promotional film and the README feature GIFs, rendered with Remotion from the app's own windows and data. (app, `@ergopti/video`)
+
+- The module: [`apps/video`](../apps/video)
+- Change a scene of the promotional video: [`apps/video/src/common/scenes`](../apps/video/src/common/scenes)
+- Change the order or length of the video's scenes: [`apps/video/catalog/common/timeline.json`](../apps/video/catalog/common/timeline.json)
+- Change the video's real-capture scenarios: [`apps/video/catalog/platforms/windows/scenarios.json`](../apps/video/catalog/platforms/windows/scenarios.json)

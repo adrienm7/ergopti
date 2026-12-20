@@ -41,7 +41,8 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE = 'static/ergopti_plus/_shared/metrics/data/db/queries.sql';
-const LUA_OUTPUT = 'static/ergopti_plus/_shared/metrics/engine/queries.lua';
+// Written into the metrics package; its mount serves the file at the old engine path.
+const LUA_OUTPUT = require('../lib/repo-paths.cjs').rel('metrics', '_generated', 'queries.lua');
 const AHK_OUTPUT = 'static/ergopti_plus/windows/_generated/keystats_queries.ahk';
 
 // The dialects every query is compiled for. "native" is the in-process engine

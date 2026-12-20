@@ -187,9 +187,15 @@
 		},
 		{
 			"name": "runtime-caches",
-			"globs": ["**/prefetch.json", "**/*.tsv", "**/personal_shortcuts.ahk", "**/paths.toml"],
+			"globs": [
+				"**/prefetch.json",
+				"**/*.tsv",
+				"**/personal_shortcuts.ahk",
+				"**/paths.toml",
+				"**/__pycache__/**"
+			],
 			"may_be_empty": true,
-			"why": "Files a development run writes next to the sources: dashboard prefetch blobs, locale and hotstring caches, the machine-specific personal-shortcuts stub and paths override. A clean checkout has none; shipping one would bake a developer's machine state into every exe."
+			"why": "Files a development run writes next to the sources: dashboard prefetch blobs, locale and hotstring caches, the machine-specific personal-shortcuts stub and paths override, and the Python bytecode a test run that imports a driver source writes. A clean checkout has none; shipping one would bake a developer's machine state into every exe."
 		},
 		{
 			"name": "vcs-metadata",

@@ -43,14 +43,21 @@ const resolve = (id) =>
  * @param {string[]} files Planted files, added to a minimal valid root.
  * @param {{dir: string, kind: string}[]} [planted] Planted modules.
  * @param {string[]} [legacy] Planted legacy ids.
+ * @param {string[]} [independent] Planted independent projects.
  * @returns {string[]} The refusals.
  */
-function check(files, planted = [{ dir: FEATURE, kind: 'package' }], legacy = []) {
+function check(
+	files,
+	planted = [{ dir: FEATURE, kind: 'package' }],
+	legacy = [],
+	independent = []
+) {
 	return structure.checkStructure({
 		files: [...BASE, ...files],
 		modules: planted,
 		legacy,
-		resolve
+		resolve,
+		independent
 	});
 }
 
@@ -109,6 +116,17 @@ assert.deepEqual(
 	[]
 );
 
+// A module root may hold its tool configuration, and an independent project
+// its own lockfile; any other file stays refused.
+assert.deepEqual(
+	check(['tsconfig.json', 'vitest.config.ts', 'stryker.config.mjs'].map((f) => `${FEATURE}/${f}`)),
+	[]
+);
+assert.deepEqual(check([`${FEATURE}/package-lock.json`], undefined, [], [FEATURE]), []);
+refuses([`${FEATURE}/package-lock.json`], /zz\/package-lock.json: unknown file/);
+refuses([`${FEATURE}/tsconfig.base.json`], /zz\/tsconfig.base.json: unknown file/);
+refuses([`${FEATURE}/config.ts`], /zz\/config.ts: unknown file/);
+
 // Template violations inside a module.
 refuses([`${FEATURE}/data/x.toml`], /zz\/data\/: unknown folder/);
 refuses([`${FEATURE}/notes.txt`], /zz\/notes.txt: unknown file/);
@@ -161,8 +179,8 @@ refuses(
 	assert.ok(Array.isArray(workspaces), 'package.json declares no workspaces');
 	for (const pattern of [`${modules.APPS_DIR}/*`, `${PACKAGES}/**`])
 		assert.ok(workspaces.includes(pattern), `the root workspaces lack ${pattern}`);
-	for (const project of repoPaths.manifest.independent_projects.filter((p) =>
-		p.startsWith(`${PACKAGES}/`)
+	for (const project of repoPaths.manifest.independent_projects.filter(
+		(p) => p.startsWith(`${PACKAGES}/`) || p.startsWith(`${modules.APPS_DIR}/`)
 	))
 		for (const pattern of [`!${project}`, `!${project}/**`])
 			assert.ok(workspaces.includes(pattern), `the root workspaces must leave out ${project}`);
@@ -175,7 +193,8 @@ const problems = structure.checkStructure({
 	files,
 	modules: registry,
 	legacy: structure.legacyIds(),
-	resolve: repoPaths.rel
+	resolve: repoPaths.rel,
+	independent: repoPaths.manifest.independent_projects
 });
 assert.deepEqual(problems, [], `the tree breaks the module template:\n  ${problems.join('\n  ')}`);
 console.log(

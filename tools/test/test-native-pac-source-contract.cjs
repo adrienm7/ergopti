@@ -345,6 +345,7 @@ check('existing-linux-python-policy-admission-is-unchanged', () => {
 		pythonExecutable(),
 		[
 			'-I',
+			'-B',
 			'-c',
 			`
 import importlib.util,json,sys

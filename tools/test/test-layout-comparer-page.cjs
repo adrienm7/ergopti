@@ -740,7 +740,7 @@ check(
 		'a metric cell takes its unit from the engine'
 	);
 	const models = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'analyser_models.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json'), 'utf8')
 	);
 	const unitKeys = new Set();
 	for (const [id, model] of Object.entries(models.analysers || models)) {

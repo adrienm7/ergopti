@@ -56,7 +56,7 @@ const vm = require('node:vm');
 const zlib = require('node:zlib');
 const readline = require('node:readline');
 const { spawn, spawnSync } = require('node:child_process');
-const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
 const Analysis = require('../codegen/codegen-layout-analysis-data-js.cjs');
@@ -67,7 +67,7 @@ const ANONYMISATION = /^<fs\s+type="anonymisation"\s*>$/;
 const CORPUS_DIR = repoPaths.abs('corpus');
 const REGISTER_REL = repoPaths.rel('corpus.common', 'register.json');
 const SOURCES_PATH = repoPaths.abs('corpus.common', 'count_table_sources.json');
-const ANALYSIS_DATA_PATH = shared('ui', 'layout_analysis', '_generated', 'analysis_data.js');
+const ANALYSIS_DATA_PATH = repoPaths.abs('analyzer', '_generated', 'analysis_data.js');
 const REGISTER_PATH = repoPaths.abs('corpus.common', 'register.json');
 const KINDS = [
 	'leipzig_sentences',

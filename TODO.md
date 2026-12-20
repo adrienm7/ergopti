@@ -688,26 +688,43 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       site public map (ecb17734d9), M2 (`site_media`, `site_documents`, `site_demo` in b53168ecb2, then `site_img`,
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16, then batch 1 of section 9.8, `keyviz` into
-      `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, and the `site` app into `apps/site`
+      `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, the `site` app into `apps/site`
       (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
-      the served `static/` root until its last product folder leaves. The old M4 to M7 are replaced by the
+      the served `static/` root until its last product folder leaves; then on the same day `benchmarks` (old analyser
+      screenshots and a PDF, no code) into `docs/audits/layout-analysers/benchmarks`, its path id retired
+      (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
+      the site through the module mounts of plan section 9.12, 428c932a). The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
       rename drill: `metrics` (an external consumer needs it), `corpus` (done 2026-12-19: `packages/analysis/corpus`
       in bb5e0174, its data under `catalog/` in 24186db6, its former URLs kept in 40232687), `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
-      the pasted install.sh clones, and `static/layouts`), `analysis` (with `static/benchmarks`), `features`,
+      the pasted install.sh clones, and `static/layouts`), `features`,
       `services`, then the apps: `site`, `lab`, the app itself (its current root, reseal in the same commit). Each
       move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
-      `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`.
+      `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`. Also done: `video` into
+      `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
+      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
+      core helpers left for later steps (plan 9.8).
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
       and `#manifest/*` with a `../../manifest/*` target that Vite accepts but Node's spec refuses. Settle both: one
       declaration of `#lib/*`, and a manifest import that stays inside the package.
+- [ ] **Repair the promotional video's data step and typecheck** (found by the `apps/video` move, 2026-12-19; broken
+      on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
+  - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
+        whose data functions (`overviewData`, `hotstringsData`, `aiData`, `featuresData`) live in
+        `src/site/routes/ergoptia/site-data.server.js`.
+  - [ ] The tap-hold catalog keys lost `label_key`: a key's name now comes from
+        `_shared/layouts/data/keycodes/key_names.json` (`keys[id].i18n`).
+  - [ ] `en.json` no longer has `tap_hold.hold.shift`, one of the hold options the film shows; choose its label.
+  - [ ] `driverWindowHost.js` replaced the `base` option with `asset: (file) => string` in `hostDriverWindow` and
+        `driverWindowSrc`; `src/common/components/DriverWindow.tsx` still passes `base`.
+  - [ ] The typecheck needs `_generated/driver-data.json`, which the data step writes once the items above are fixed.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.

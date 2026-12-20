@@ -87,7 +87,6 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `layouts`                       | `static/layouts`                                        | root                                          |
 | `packages`                      | `packages`                                              | root                                          |
 | `corpus`                        | `packages/analysis/corpus`                              | root                                          |
-| `benchmarks`                    | `static/benchmarks`                                     | root                                          |
 | `site.assets`                   | `apps/site/src/web/static`                              | `{site}/static`                               |
 | `site_img`                      | `apps/site/src/web/static/img`                          | root                                          |
 | `site_media`                    | `apps/site/src/web/static/media`                        | root                                          |
@@ -97,7 +96,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `docs`                          | `docs`                                                  | root                                          |
 | `github`                        | `.github`                                               | root                                          |
 | `agents`                        | `.agents`                                               | root                                          |
-| `video`                         | `video`                                                 | root                                          |
+| `video`                         | `apps/video`                                            | root                                          |
 | `ergoptia.shared`               | `static/ergopti_plus/_shared`                           | `{ergoptia}/_shared`                          |
 | `ergoptia.windows`              | `static/ergopti_plus/windows`                           | `{ergoptia}/windows`                          |
 | `ergoptia.macos`                | `static/ergopti_plus/macos`                             | `{ergoptia}/macos`                            |
@@ -127,6 +126,9 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `github.workflows`              | `.github/workflows`                                     | `{github}/workflows`                          |
 | `hotstrings_web`                | `packages/hotstrings-web`                               | `{packages}/hotstrings-web`                   |
 | `keyviz`                        | `packages/layout/keyviz`                                | `{packages}/layout/keyviz`                    |
+| `analyzer`                      | `packages/analysis/analyzer`                            | `{packages}/analysis/analyzer`                |
+| `metrics`                       | `packages/services/metrics`                             | `{packages}/services/metrics`                 |
+| `optimizer`                     | `packages/analysis/optimizer`                           | `{packages}/analysis/optimizer`               |
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`               | `{corpus}/catalog/common`                     |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`            | `{corpus}/catalog/languages`                  |
 | `ergopti.linux`                 | `static/ergopti/linux`                                  | `{ergopti}/linux`                             |

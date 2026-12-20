@@ -480,8 +480,7 @@ packages/
                         Ergopti source
   analysis/
     corpus/
-    analyzer/           SFB, distances, rolls, benchmarks
-                        (today static/benchmarks)
+    analyzer/           SFB, distances, rolls
     optimizer/
   features/
     hotstrings/         engine in src/, hand-edited lists in catalog/
@@ -608,13 +607,38 @@ movable by the rename drill:
 3. `corpus` (done 2026-12-19: `packages/analysis/corpus`, bb5e0174, its
    data in `catalog/languages/<language>/` and `catalog/common/`, 24186db6)
 4. `layout/format`, `layout/layouts` and `layout/generator`
-5. `analysis` (`analyzer`, `optimizer`)
+5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
+   analyser screenshots and a PDF with no code, went to
+   `docs/audits/layout-analysers/benchmarks` instead (0b4b0933,
+   2026-12-19). The analyzer and the optimizer moved to
+   `packages/analysis/` on 2026-12-19 (428c932a) through the module
+   mounts of section 9.12, which the later batches reuse
 6. `features`
 7. `services` (`ai`, `updater`, `i18n`)
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed.
    `site` is done (2026-12-19, 0ae6cb8e): `apps/site`, web-only, with its
    SvelteKit sources and public assets in `src/web/`.
+
+Done out of that order: `video` moved to `apps/video/` in the module
+template (82ba0c93, 2026-12-19). It stays an independent project with its
+own lockfile, left out of the root workspaces, which the structure gate
+allows since b9713f2c.
+
+Batch 2, `metrics`, moved to `packages/services/metrics/` (07a1e783,
+2026-12-20) behind module mounts (section 9.12): the shared Lua engine, its
+SQL and data and the five dashboard helper scripts, with mounts at
+`_shared/metrics/` and `_shared/ui/metrics_*.js`. Three commits before it
+made the engine pure (each driver hands its file reader, path resolver and
+time zone in; `test-metrics-shared-purity`). The planned rename of the
+shared Lua modules to a package-specific name was dropped: the mount keeps
+`metrics.engine.*` resolving from the shared tree on every driver, worker
+and launcher, and the driver engines keep their own `<os>/metrics/` root, so
+a package-relative name is needed only once a later step removes the mount.
+Left for later steps: the metrics dashboards (they load the shared UI's
+theme, i18n and host bridge by relative path, so they move with the Lab),
+the shared metrics tests and corpora under `_shared/tests/`, and the core and
+settings helpers the engine requires (listed in its README).
 
 ### 9.9 Universal module template (maintainer, 2026-12-18)
 
@@ -768,3 +792,67 @@ duplicate `module.json`. Design:
   the module's test folder, so a module cached green is not re-run on any OS.
 - Not before: until at least `keyviz`, `metrics` and `corpus` are packages, a
   task runner would cache one giant workspace and save nothing.
+
+### 9.12 Module mounts: app code that lives in a package (2026-12-19)
+
+The analyzer and the optimizer were the first package code the app itself
+runs, and every later batch (`metrics`, `features`, `services`, the Lab)
+has the same shape, so they share one mechanism.
+
+**Why a copy.** The consumers reach the Lab pages in four ways, and each one
+needs the files at the app-tree path. On Windows the WebView2 host maps
+`_shared` to a virtual host, so the page's relative `../layout_analysis/…`
+URLs resolve only inside that folder. The macOS and Linux hosts inline every
+`<script src>` and stylesheet by reading the file at its relative path. The
+installers and the release ship the app tree as it is, and the site
+publishes it through the public map at unchanged URLs. A host-side
+resolution would need a custom URL scheme or a request handler in all three
+drivers (Hammerspoon's webview has no URL scheme handler) plus the workers'
+`importScripts` and the release packaging, with no way to check Windows and
+macOS from a Linux change.
+
+**The mechanism.** `manifest/paths.json` lists `mounts`. Each one names a
+`to` folder in the app tree and the package folders (`from`) whose files it
+receives, merged (`src/common/` and `src/web/` land side by side, so the
+relative links stay as they were). `tools/build/build-module-mounts.cjs`
+writes exact bytes and modes, removes any other file from a mount folder,
+and refuses two sources naming one file, a missing source or a source inside
+a mount. A `from` that is one file is copied to `to` itself and owns only
+that file, so a single script can join a folder other code still holds
+(`_shared/ui/i18n.js`). Files Git ignores are neither copied nor removed, so
+a runtime cache beside a mounted file stays and a package's bytecode never
+reaches the app tree. The generator runs first in the registry, so every
+generator that still reads a mounted path reads the package's current bytes;
+a mount marked `"generated": true` (a package's `_generated/` folder) is
+copied by `build-generated-mounts.cjs`, after the generators that fill it.
+It is a declared generator: the registry lists every mount file, so
+the no-drift gate refuses a hand edit, and the pre-commit hook rewrites the
+mount when a package file is staged. Git stores a mount file and its source
+as one blob, so a mount costs nothing in history. `tools/test/test-module-mounts.cjs`
+checks the generator, that each mount is complete and exact, and that every
+script, stylesheet and worker a mounted page or the Lab window loads exists
+at the relative path the hosts resolve.
+
+**Rules for the next batches.**
+
+- Move the code into `src/common/` (pure: no DOM, no fetch, no OS call) and
+  `src/<platform>/`, its generated files into `_generated/` and its
+  hand-edited data into `catalog/`; then declare a mount at the old folder.
+  Do not use the folder mover for code a mount serves: its relative-link
+  rewrite would point the mount at the package.
+- Point every generator and importer that writes the module's files at the
+  package (`repoPaths.abs('<id>', …)`), and mark a mount of generated files
+  `"generated": true`. Readers may keep the mounted path: the mounts of
+  hand-edited files are rewritten before any generator runs.
+- Rekey the literal baselines (repo paths, product names) from the old paths
+  to the new ones; the mounts are generated outputs, so the ratchets skip
+  them; with no Git rename to follow, take the pairs from `mountFiles()`.
+  The header audit skips a mount. Web code may name its package file in its
+  header; driver code (Lua, AutoHotkey) moves byte-identical and keeps the
+  header of the path it runs from, so the Windows source seals, the in-driver
+  header tests and the module names stay untouched.
+- Point the instructions that say where to edit (skills, READMEs, design
+  notes) at the package: an edit made in a mount is overwritten.
+- A mount is removed when its consumers read the package directly: the site
+  through an npm workspace import or a public-map entry, the app once
+  `apps/<app>` assembles its tree at build time.

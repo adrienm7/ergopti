@@ -284,7 +284,7 @@ comparer is embedded were decided by the agent, to be reviewed by the maintainer
   (a save of a new id) and removes it (`studio_layout_remove`, with an « Undo » that saves it again); the site keeps
   the same layouts in this browser's storage.
 - Built-in corpora on request: `LAYOUT_ANALYSIS_HOST.loadCorpus(id)` posts `studio_corpus`; the host reads
-  `_shared/ui/layout_analysis/_generated/corpus_<id>.js` (an id of `[a-z0-9_]`, so it names no other file; bounded by
+  `packages/analysis/analyzer/_generated/corpus_<id>.js` (an id of `[a-z0-9_]`, so it names no other file; bounded by
   `studio.max_corpus_bytes`), runs it in the page as a classic script and answers `studioCorpus`, or refuses with
   `studio_corpus_unavailable`. The comparer uses it in place of a corpus script tag once worker R's corpus loader
   asks the host (docs/design/layout-analysis.md).

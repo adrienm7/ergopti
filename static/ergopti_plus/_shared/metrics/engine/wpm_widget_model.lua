@@ -135,16 +135,17 @@ function M.validate(canon)
 	return canon
 end
 
---- Reads and checks the canon.
+--- Reads and checks the canon. The driver owns the file system: it hands the
+--- path and its reader, so this module makes no OS call.
 --- @param path string The constants.toml path, resolved by the driver.
 --- @param decode function TOML text → table.
+--- @param read function path → text, or nil when it cannot be read.
 --- @return table|nil canon, string|nil error
-function M.load(path, decode)
+function M.load(path, decode, read)
+	assert(type(read) == "function", "wpm_widget_model.load needs the driver's file reader")
 	if type(path) ~= "string" or path == "" then return nil, "no canon path" end
-	local fh = io.open(path, "r")
-	if not fh then return nil, "cannot open " .. path end
-	local text = fh:read("*a")
-	fh:close()
+	local text = read(path)
+	if type(text) ~= "string" then return nil, "cannot open " .. path end
 	local ok, decoded = pcall(decode, text)
 	if not ok then return nil, "cannot parse " .. path .. ": " .. tostring(decoded) end
 	return M.validate(decoded)
@@ -210,14 +211,14 @@ end
 --- the category and the sections its outputs are recorded under.
 --- @param path string Path of the dictionary constants.
 --- @param decode function TOML text → table.
+--- @param read function path → text, or nil when it cannot be read.
 --- @return table|nil ledger { category, correction_section, completion_section }
 --- @return string|nil err
-function M.load_ledger(path, decode)
+function M.load_ledger(path, decode, read)
+	assert(type(read) == "function", "wpm_widget_model.load_ledger needs the driver's file reader")
 	if type(path) ~= "string" or path == "" then return nil, "no dictionary constants path" end
-	local fh = io.open(path, "r")
-	if not fh then return nil, "cannot open " .. path end
-	local text = fh:read("*a")
-	fh:close()
+	local text = read(path)
+	if type(text) ~= "string" then return nil, "cannot open " .. path end
 	local ok, parsed = pcall(decode, text)
 	local ledger = ok and type(parsed) == "table" and parsed.ledger or nil
 	if type(ledger) ~= "table" then return nil, "no [ledger] in " .. path end
