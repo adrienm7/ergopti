@@ -1,4 +1,4 @@
-// tools/test/browser/ergotype.playwright.cjs
+// apps/ergotype/tests/web/e2e/ergotype.playwright.cjs
 
 /**
  * ==============================================================================
@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { shared } = require('../../lib/paths.cjs');
+const { shared } = require('../repo.cjs');
 
 const TYPES = {
 	'.html': 'text/html',

@@ -1,4 +1,4 @@
-// tools/test/test-ergotype.cjs
+// apps/ergotype/tests/web/integration/test-ergotype.cjs
 
 /**
  * ==============================================================================
@@ -37,8 +37,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { repoPaths, REPO_ROOT, shared } = require('../repo.cjs');
 
 const UI = shared('ui');
 const PAGE_DIR = path.join(UI, 'ergotype');
