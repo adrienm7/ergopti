@@ -12,7 +12,9 @@
  * the ordinal digits change.
  *
  * USAGE:
- *   node tools/dev/coordinator/renumber-suite-ordinals.cjs
+ *   node tools/dev/coordinator/renumber-suite-ordinals.cjs [features-folder]
+ *   The folder defaults to the repository's features folder; its gate passes
+ *   a scratch one.
  * ==============================================================================
  */
 
@@ -22,7 +24,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '../../..');
-const FEATURES = path.join(ROOT, 'tools/test/features');
+const FEATURES = process.argv[2]
+	? path.resolve(process.argv[2])
+	: path.join(ROOT, 'tools/test/features');
 
 const files = fs
 	.readdirSync(FEATURES)
@@ -42,19 +46,27 @@ for (const file of files) {
 entries.sort((a, b) => a.key - b.key || a.file.localeCompare(b.file) || a.index - b.index);
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Every rewrite is computed before any file is written, so a check the
+// pattern cannot find leaves the suites as they were.
+const texts = new Map(files.map((file) => [file, fs.readFileSync(file, 'utf8')]));
 let changed = 0;
 entries.forEach((entry, position) => {
 	const ordinal = position + 1;
 	if (entry.ordinal === ordinal) return;
-	const text = fs.readFileSync(entry.file, 'utf8');
-	const pattern = new RegExp(`("id": "${escape(entry.id)}",\\s*\\n\\s*"ordinal": )\\d+`, 'g');
+	// Other one-line fields ("always", ...) may sit between the id and its ordinal.
+	const pattern = new RegExp(
+		`("id": "${escape(entry.id)}",(?:\\s*\\n\\s*"[a-z_]+": [^\\n]*,)*?\\s*\\n\\s*"ordinal": )\\d+`,
+		'g'
+	);
 	let hits = 0;
-	const next = text.replace(pattern, (_, head) => {
+	const next = texts.get(entry.file).replace(pattern, (_, head) => {
 		hits++;
 		return head + ordinal;
 	});
 	if (hits !== 1) throw new Error(`${entry.file}: check ${entry.id} matched ${hits} times`);
-	fs.writeFileSync(entry.file, next);
+	texts.set(entry.file, next);
 	changed++;
 });
+for (const [file, text] of texts)
+	if (text !== fs.readFileSync(file, 'utf8')) fs.writeFileSync(file, text);
 console.log(`[OK] renumbered ${changed} suite check(s).`);

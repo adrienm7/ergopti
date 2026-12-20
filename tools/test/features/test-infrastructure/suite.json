@@ -277,7 +277,7 @@
 		},
 		{
 			"id": "js-0242",
-			"ordinal": 257,
+			"ordinal": 256,
 			"name": "stubs intercept something (no package.loaded key naming a missing module)",
 			"cmd": "node",
 			"args": ["tools/test/test-stubs-intercept-something.cjs"],
@@ -286,7 +286,7 @@
 		{
 			"id": "js-0251",
 			"always": true,
-			"ordinal": 266,
+			"ordinal": 265,
 			"name": "npm alias ⇄ suite parity (no alias names a gate the suite does not run; the aliasless count only falls)",
 			"cmd": "node",
 			"args": ["tools/test/test-npm-aliases-match-the-suite.cjs"],
@@ -294,7 +294,7 @@
 		},
 		{
 			"id": "js-0280",
-			"ordinal": 296,
+			"ordinal": 295,
 			"name": "source-tree scan coverage (no scanner list forgets platform/)",
 			"cmd": "node",
 			"args": ["tools/test/test-source-trees-are-scanned.cjs"],
@@ -302,7 +302,7 @@
 		},
 		{
 			"id": "js-0281",
-			"ordinal": 297,
+			"ordinal": 296,
 			"name": "untracked driver artifacts cannot contaminate commit-candidate gates",
 			"cmd": "node",
 			"args": ["tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs"],
@@ -310,7 +310,7 @@
 		},
 		{
 			"id": "js-0289",
-			"ordinal": 305,
+			"ordinal": 304,
 			"name": "AHK source encoding (UTF-8 BOM + LF)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-encoding.cjs"],
@@ -318,7 +318,7 @@
 		},
 		{
 			"id": "js-0290",
-			"ordinal": 306,
+			"ordinal": 305,
 			"name": "mutation-test harness passes un-mutated (Stryker precondition)",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-targets.cjs"],
@@ -327,7 +327,7 @@
 		{
 			"id": "js-0296",
 			"always": true,
-			"ordinal": 312,
+			"ordinal": 311,
 			"name": "formatting gate (hook formats staged files, CI checks the tree with the pinned Ruff, generated files ignored)",
 			"cmd": "node",
 			"args": ["tools/test/test-format-gate.cjs"],
@@ -335,7 +335,7 @@
 		},
 		{
 			"id": "js-0325",
-			"ordinal": 343,
+			"ordinal": 342,
 			"name": "CPython resolution refuses configured interpreter substitution",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-python-resolution.cjs"],
@@ -343,7 +343,7 @@
 		},
 		{
 			"id": "js-0328",
-			"ordinal": 346,
+			"ordinal": 345,
 			"name": "every gate script is actually wired into a runner",
 			"cmd": "node",
 			"args": ["tools/test/test-gate-scripts-are-wired.cjs"],
@@ -351,7 +351,7 @@
 		},
 		{
 			"id": "js-0357",
-			"ordinal": 370,
+			"ordinal": 369,
 			"name": "file-path headers (convention 3, every source file names itself)",
 			"cmd": "node",
 			"args": ["tools/lint/audit-file-headers.cjs"],
@@ -359,7 +359,7 @@
 		},
 		{
 			"id": "js-0362",
-			"ordinal": 375,
+			"ordinal": 374,
 			"name": "git-mv resilience (every path pin in the three suites resolves — macOS + Linux files, AHK dirs)",
 			"cmd": "node",
 			"args": ["tools/test/test-git-mv-resilience.cjs"],
@@ -367,7 +367,7 @@
 		},
 		{
 			"id": "js-0408",
-			"ordinal": 408,
+			"ordinal": 407,
 			"name": "expected pcall rejection stays distinct from weak success assertions",
 			"cmd": "node",
 			"args": ["tools/test/test-false-green-pcall-rejection.cjs"],
@@ -375,7 +375,7 @@
 		},
 		{
 			"id": "js-0412",
-			"ordinal": 411,
+			"ordinal": 410,
 			"name": "every Windows meta test census the Linux lane can recompute matches the driver source (hardening-f)",
 			"cmd": "node",
 			"args": ["tools/test/test-hardening-f-ahk-meta-counts.cjs"],
@@ -383,7 +383,7 @@
 		},
 		{
 			"id": "js-0414",
-			"ordinal": 413,
+			"ordinal": 412,
 			"name": "tests that cannot fail (tautologies, vacuous absence assertions, dead tests, pcall-only — ratchet against a growing false green)",
 			"cmd": "node",
 			"args": ["tools/test/find-false-greens.cjs"],
@@ -391,7 +391,7 @@
 		},
 		{
 			"id": "js-0415",
-			"ordinal": 414,
+			"ordinal": 413,
 			"name": "literal JS feature inventory preserves ordered default projections and refuses invalid plans",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-js-feature-inventory.cjs"],
@@ -399,7 +399,7 @@
 		},
 		{
 			"id": "js-0416",
-			"ordinal": 415,
+			"ordinal": 414,
 			"name": "JS feature journals require a complete source-bound successful exact union",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-js-feature-results.cjs"],
@@ -407,7 +407,7 @@
 		},
 		{
 			"id": "js-0433",
-			"ordinal": 416,
+			"ordinal": 415,
 			"name": "Retained publication plans require every selected lane and exact source/run identity",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-publication-plan.cjs"],
@@ -415,7 +415,7 @@
 		},
 		{
 			"id": "js-0434",
-			"ordinal": 417,
+			"ordinal": 416,
 			"name": "Adjacent OS scheduler custody preserves strict original verdicts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-stage-status.cjs"],
@@ -423,7 +423,7 @@
 		},
 		{
 			"id": "js-0435",
-			"ordinal": 418,
+			"ordinal": 417,
 			"name": "Mac matrix stage roles preserve complete native qualification custody",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-stage-roles.cjs"],
@@ -431,7 +431,7 @@
 		},
 		{
 			"id": "js-0436",
-			"ordinal": 419,
+			"ordinal": 418,
 			"name": "Current Carbon fixture causal controls preserve historical source and exact native refusal",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-number-row-current-test-causal.cjs"],
@@ -439,7 +439,7 @@
 		},
 		{
 			"id": "js-0439",
-			"ordinal": 422,
+			"ordinal": 421,
 			"name": "the Windows AHK compiler-warning gate fails on real /ErrorStdOut warnings and load errors",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-warning-gate.cjs"],
@@ -447,7 +447,7 @@
 		},
 		{
 			"id": "js-0441",
-			"ordinal": 424,
+			"ordinal": 423,
 			"name": "the Windows unit matrix runs exactly the AHK module groups, once each",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-module-matrix.cjs"],
@@ -455,7 +455,7 @@
 		},
 		{
 			"id": "js-0442",
-			"ordinal": 425,
+			"ordinal": 424,
 			"name": "the cached script tokenizer returns fresh, mode-specific scans after eviction",
 			"cmd": "node",
 			"args": ["tools/test/test-script-source.cjs"],
@@ -463,7 +463,7 @@
 		},
 		{
 			"id": "js-0450",
-			"ordinal": 432,
+			"ordinal": 431,
 			"name": "AHK cases the host cannot run are reported as not executed, never passed",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-not-executed.cjs"],
@@ -471,7 +471,7 @@
 		},
 		{
 			"id": "js-0460",
-			"ordinal": 438,
+			"ordinal": 437,
 			"name": "Windows native owner hook stays first after the AutoHotkey SendInput rehook",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-native-hook-front.cjs"],
@@ -479,7 +479,7 @@
 		},
 		{
 			"id": "js-0461",
-			"ordinal": 439,
+			"ordinal": 438,
 			"name": "Windows replayed edge: what AutoHotkey consumers make of it",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-replay-consumers.cjs"],
@@ -487,7 +487,7 @@
 		},
 		{
 			"id": "js-0477",
-			"ordinal": 463,
+			"ordinal": 462,
 			"name": "local runners refuse a host whose toolchain differs from CI (pinned Node, Lua 5.4, non-root, pwsh)",
 			"cmd": "node",
 			"args": ["tools/test/test-host-toolchain.cjs"],
@@ -495,7 +495,7 @@
 		},
 		{
 			"id": "js-0499",
-			"ordinal": 484,
+			"ordinal": 483,
 			"name": "Wine runner preserves process exclusion without forking per unrelated PID",
 			"cmd": "node",
 			"args": ["tools/test/test-wine-runner-process-guard.cjs"],
@@ -504,7 +504,7 @@
 		},
 		{
 			"id": "js-linux-private-runner-output",
-			"ordinal": 506,
+			"ordinal": 505,
 			"name": "Linux private helper failures stay private while canonical failures remain reportable",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-runner-private-output.cjs"],
@@ -513,7 +513,7 @@
 		},
 		{
 			"id": "js-windows-sendinput-consumers",
-			"ordinal": 509,
+			"ordinal": 508,
 			"name": "Windows SendInput: every direct call is decided in the input hooks design note",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-sendinput-consumers.cjs"],
@@ -521,7 +521,7 @@
 		},
 		{
 			"id": "js-no-pinned-source-reads-linux",
-			"ordinal": 548,
+			"ordinal": 547,
 			"name": "no new location-pinned source reads in Linux tests (ratchet)",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-no-pinned-source-reads-linux.cjs"],
@@ -529,7 +529,7 @@
 		},
 		{
 			"id": "js-ahk-parallel-runner",
-			"ordinal": 560,
+			"ordinal": 559,
 			"name": "parallel AHK runner reads results by exact test name",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ahk-parallel.cjs"],
@@ -537,7 +537,7 @@
 		},
 		{
 			"id": "js-git-paths",
-			"ordinal": 591,
+			"ordinal": 590,
 			"name": "Git path inventories retain every record beyond the default capture ceiling",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-git-paths.cjs"],
@@ -545,7 +545,7 @@
 		},
 		{
 			"id": "js-0540",
-			"ordinal": 666,
+			"ordinal": 665,
 			"name": "commit identity gate refuses AI assistant identities and attribution trailers",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-commit-identity.cjs"],
@@ -553,7 +553,7 @@
 		},
 		{
 			"id": "js-0543",
-			"ordinal": 679,
+			"ordinal": 678,
 			"name": "startup benchmark fixture paths follow app_dirs.toml",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-bench-ahk-startup-paths.cjs"],
@@ -562,7 +562,7 @@
 		{
 			"id": "generators-registered",
 			"always": true,
-			"ordinal": 719,
+			"ordinal": 718,
 			"name": "every file-writing codegen script is in the generator registry, and the pre-commit hook regenerates before formatting",
 			"cmd": "node",
 			"args": ["tools/test/test-generators-registered.cjs"],
@@ -570,7 +570,7 @@
 		},
 		{
 			"id": "js-0548",
-			"ordinal": 723,
+			"ordinal": 722,
 			"name": "Windows native test waits read the shared settle bound, children included",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-native-settle-bound.cjs"],
@@ -578,7 +578,7 @@
 		},
 		{
 			"id": "js-0552",
-			"ordinal": 753,
+			"ordinal": 752,
 			"name": "The Windows C# matcher corpus replay stays wired after the assembly build",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
@@ -586,7 +586,7 @@
 		},
 		{
 			"id": "js-0553",
-			"ordinal": 754,
+			"ordinal": 753,
 			"name": "The report-sharing Windows replay selection matches the AutoHotkey test names",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "js-0561",
-			"ordinal": 789,
+			"ordinal": 788,
 			"name": "AHK tests read driver source no more often than the shrinking baseline",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-source-read-ratchet.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "js-python-tls-floor",
-			"ordinal": 793,
+			"ordinal": 792,
 			"name": "every Python TLS context refuses TLS 1.0 and 1.1 (CodeQL py/insecure-protocol)",
 			"cmd": "node",
 			"args": ["tools/test/test-python-tls-floor.cjs"],
@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "js-verify-change-features",
-			"ordinal": 795,
+			"ordinal": 794,
 			"name": "verify-change reaches every test and every feature folder, and a feature change runs its tests on every OS",
 			"cmd": "node",
 			"args": ["tools/test/test-verify-change-features.cjs"],
@@ -618,7 +618,7 @@
 		},
 		{
 			"id": "js-fixture-git-isolation",
-			"ordinal": 797,
+			"ordinal": 796,
 			"name": "a hook's GIT_DIR never reaches a fixture repository, and every repository-creating fixture isolates its git calls",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-fixture-git-isolation.cjs"],
@@ -626,7 +626,7 @@
 		},
 		{
 			"id": "js-pre-push-hook",
-			"ordinal": 798,
+			"ordinal": 797,
 			"name": "the pre-push hook lets a push through only on a verify-change pass and aborts it when interrupted",
 			"cmd": "node",
 			"args": ["tools/test/test-pre-push-hook.cjs"],
@@ -634,7 +634,7 @@
 		},
 		{
 			"id": "js-change-verdict",
-			"ordinal": 799,
+			"ordinal": 798,
 			"name": "verify-change blocks only on reds a change introduces: missing prerequisites skip, reds also red on the base pass",
 			"cmd": "node",
 			"args": ["tools/test/test-change-verdict.cjs"],
@@ -642,7 +642,7 @@
 		},
 		{
 			"id": "js-0562",
-			"ordinal": 803,
+			"ordinal": 802,
 			"name": "The change impact planner runs a feature's lanes only, no native lane for docs, and every lane for shared infrastructure",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact.cjs"],
@@ -650,7 +650,7 @@
 		},
 		{
 			"id": "js-0563",
-			"ordinal": 804,
+			"ordinal": 803,
 			"name": "A passing pre-push verdict is reused for the same patches rebased onto upstream commits that leave their files alone",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-verdict.cjs"],
@@ -658,7 +658,7 @@
 		},
 		{
 			"id": "js-0564",
-			"ordinal": 811,
+			"ordinal": 810,
 			"name": "A lane's Unit stage runs only the tests of the features a change touches, every row for anything else",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-unit-scope.cjs"],
@@ -666,7 +666,7 @@
 		},
 		{
 			"id": "js-0565",
-			"ordinal": 812,
+			"ordinal": 811,
 			"name": "The Common verdict accepts a skipped site chain only when the persisted plan skipped it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-common-site-verdict.cjs"],

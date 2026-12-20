@@ -20,7 +20,7 @@
 		},
 		{
 			"id": "js-0226",
-			"ordinal": 239,
+			"ordinal": 238,
 			"name": "features manifest no-drift (every committed _generated/ file matches the live generator)",
 			"cmd": "node",
 			"args": ["tools/test/test-features-manifest-no-drift.cjs"],
@@ -28,7 +28,7 @@
 		},
 		{
 			"id": "js-0227",
-			"ordinal": 240,
+			"ordinal": 239,
 			"name": "drift guard detects targeted output changes and preserves exact edits",
 			"cmd": "node",
 			"args": ["tools/test/test-drift-guard-covers-every-output.cjs"],
@@ -37,7 +37,7 @@
 		},
 		{
 			"id": "js-0228",
-			"ordinal": 241,
+			"ordinal": 240,
 			"name": "drift coverage rejects invalid receipts and restores damaged targets",
 			"cmd": "node",
 			"args": ["tools/test/test-drift-guard-coverage-oracle.cjs"],
@@ -45,7 +45,7 @@
 		},
 		{
 			"id": "js-0229",
-			"ordinal": 242,
+			"ordinal": 241,
 			"name": "drift restoration preserves healthy siblings after filesystem refusals",
 			"cmd": "node",
 			"args": ["tools/test/test-drift-restore-refusal.cjs"],
@@ -53,7 +53,7 @@
 		},
 		{
 			"id": "js-0239",
-			"ordinal": 253,
+			"ordinal": 252,
 			"name": "generator registry runs (npm run gen: every declared output is produced)",
 			"cmd": "node",
 			"args": ["tools/build/gen-all.cjs"],
@@ -61,7 +61,7 @@
 		},
 		{
 			"id": "js-0248",
-			"ordinal": 263,
+			"ordinal": 262,
 			"name": "feature manifest parity (Windows, macOS, and Linux projections agree)",
 			"cmd": "node",
 			"args": ["tools/test/test-manifest-parity.cjs"],
@@ -69,7 +69,7 @@
 		},
 		{
 			"id": "js-feature-requirements",
-			"ordinal": 549,
+			"ordinal": 548,
 			"name": "every feature declares per OS what it needs, derived from the Karabiner generator inputs and the driver source signatures, and the generated table is in sync",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-feature-requirements.cjs"],
@@ -77,7 +77,7 @@
 		},
 		{
 			"id": "js-config-template-shared",
-			"ordinal": 553,
+			"ordinal": 552,
 			"name": "the one shared config template projects to every driver's template byte for byte and decodes to the same defaults in smol-toml and the Lua codec",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-config-template-shared.cjs"],
@@ -85,7 +85,7 @@
 		},
 		{
 			"id": "windows-keyboard-layout-codegen",
-			"ordinal": 599,
+			"ordinal": 598,
 			"name": "Windows keyboard layout: the tracked keyboard DLL sources are what the generator writes from the registry .keylayout, one virtual key per key, nothing dropped silently",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-keyboard-layout-codegen.cjs"],
@@ -93,7 +93,7 @@
 		},
 		{
 			"id": "windows-keyboard-layout-builder",
-			"ordinal": 680,
+			"ordinal": 679,
 			"name": "Windows keyboard layout builder: MSVC stderr stays output under Windows PowerShell 5.1, a failing step still stops the build",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-keyboard-layout-builder.cjs"],
