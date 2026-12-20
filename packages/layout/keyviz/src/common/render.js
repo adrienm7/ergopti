@@ -85,6 +85,18 @@ const TOP_INSET = Object.freeze({ side: 0.055, top: 0.035, bottom: 0.1 });
 const FLAT = Object.freeze({ side: 0, top: 0, bottom: 0 });
 const CLASSIC_DRAWING = Object.freeze({ radius: 0.064 });
 const CLASSIC_LINE_SHIFT = 0.04;
+
+/**
+ * How a dead key is marked, besides its accessible name: `corner`, a corner of
+ * the dead-key colour (the default); `banner`, a band along the key's foot
+ * with the words « dead key » in the page's language; `rim`, a dashed inner
+ * rim, the words in the key's tooltip.
+ */
+export const DEAD_MARKS = Object.freeze(['corner', 'banner', 'rim']);
+// The banner and the rim, in key units: the band's height and inset from the
+// key's foot, its words' largest size, the rim's inset.
+const DEAD_BANNER = Object.freeze({ height: 0.15, foot: 0.04, side: 0.05, size: 0.11 });
+const DEAD_RIM_INSET = 0.07;
 // Legends keep this padding from the edges of the top surface.
 const PADDING = 0.1;
 
@@ -290,9 +302,29 @@ function renderKey(key, drawing, origin, focusId) {
 			`width="${n(width - 2 * inset.side * unit)}" height="${n(height - (inset.top + inset.bottom) * unit)}" ` +
 			`rx="${n(Math.max(radius - inset.side, 0.04) * unit)}"/>`;
 	}
-	const mark = key.deadState
-		? `<path class="keyviz-dead-mark" d="M ${n(width - 0.26 * unit)} 0 H ${n(width - r)} A ${r} ${r} 0 0 1 ${n(width)} ${r} V ${n(0.26 * unit)} Z"/>`
-		: '';
+	const deadWords = escapeXml(drawing.deadLabel);
+	let mark = '';
+	let banner = '';
+	if (key.deadState && drawing.deadMark === 'corner')
+		mark = `<path class="keyviz-dead-mark" d="M ${n(width - 0.26 * unit)} 0 H ${n(width - r)} A ${r} ${r} 0 0 1 ${n(width)} ${r} V ${n(0.26 * unit)} Z"/>`;
+	else if (key.deadState && drawing.deadMark === 'rim') {
+		const inset = DEAD_RIM_INSET * unit;
+		mark =
+			`<rect class="keyviz-dead-rim" x="${n(inset)}" y="${n(inset)}" width="${n(width - 2 * inset)}" ` +
+			`height="${n(height - 2 * inset)}" rx="${n(Math.max(r - inset, 0.02 * unit))}"/>` +
+			`<title>${deadWords}</title>`;
+	} else if (key.deadState && drawing.deadMark === 'banner') {
+		const bandX = DEAD_BANNER.side * unit;
+		const bandW = width - 2 * bandX;
+		const bandH = DEAD_BANNER.height * unit;
+		const bandY = height - (DEAD_BANNER.foot + DEAD_BANNER.height) * unit;
+		mark = `<rect class="keyviz-dead-banner" x="${n(bandX)}" y="${n(bandY)}" width="${n(bandW)}" height="${n(bandH)}" rx="${n(0.03 * unit)}"/>`;
+		const room = bandW - 0.04 * unit;
+		const size = Math.min(DEAD_BANNER.size * unit, room / textEms(drawing.deadLabel));
+		banner =
+			`<text class="keyviz-dead-banner-text" x="${n(width / 2)}" y="${n(bandY + bandH / 2)}" font-size="${n(size)}" ` +
+			`text-anchor="middle" dominant-baseline="central">${deadWords}</text>`;
+	}
 	// The surface the legends sit on: the top of the key (the upper row of an
 	// ISO Enter), less the rim.
 	const surfaceX = inset.side * unit;
@@ -350,15 +382,16 @@ function renderKey(key, drawing, origin, focusId) {
 	});
 	return (
 		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${shape}${top}${mark}</g>` +
-		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g></g>`
+		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}${banner}</g></g>`
 	);
 }
 
 /**
  * The keyboard as one SVG element.
  * @param {object} view - From buildViewModel.
- * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string}} [options] -
- *   Drawing sizes, the focused key, the id prefix and the look (LOOKS, `contrast` by default).
+ * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, deadMark?: string}} [options] -
+ *   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default)
+ *   and the dead-key mark (DEAD_MARKS, `corner` by default).
  * @returns {string} The SVG markup.
  */
 export function renderSvg(view, options = {}) {
@@ -367,8 +400,12 @@ export function renderSvg(view, options = {}) {
 		...(options.look === 'classic' ? CLASSIC_DRAWING : {}),
 		...options,
 		id: options.id ?? 'keyviz',
-		look: checkLook(options.look ?? LOOKS[0])
+		look: checkLook(options.look ?? LOOKS[0]),
+		deadMark: options.deadMark ?? DEAD_MARKS[0],
+		deadLabel: view.labels.deadKey
 	};
+	if (!DEAD_MARKS.includes(drawing.deadMark))
+		throw new Error(`keyviz: unknown dead-key mark « ${drawing.deadMark} »`);
 	const { unit } = drawing;
 	const margin = drawing.margin * unit;
 	const width = n(view.geometry.width * unit + 2 * margin);

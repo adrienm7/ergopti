@@ -144,6 +144,7 @@ function fillSelect(select, choices, value) {
  * @param {Function} [config.onGeometry] - With it the page owns the geometry: called
  *   with the id the geometry selector picks.
  * @param {boolean} [config.exports] - Whether the SVG and PNG download buttons show.
+ * @param {string} [config.deadMark] - How dead keys are marked, one of DEAD_MARKS (`corner` by default).
  * @param {string} [config.look] - How the keys look, one of LOOKS (`contrast` by default);
  *   the root carries it as data-look for keyviz.css.
  * @param {boolean} [config.magnifier] - Whether hovering a key magnifies it (true by default).
@@ -270,7 +271,7 @@ export function mountKeyviz(container, config) {
 			focusId = view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id ?? null;
 		const look = currentLook();
 		root.dataset.look = look;
-		board.innerHTML = renderSvg(view, { focusId, id, look });
+		board.innerHTML = renderSvg(view, { focusId, id, look, deadMark: state.deadMark });
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;

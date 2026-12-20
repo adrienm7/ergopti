@@ -719,6 +719,41 @@
 	fill: hsla(0, 0%, 100%, 5%);
 }
 
+/* The other dead-key marks (DEAD_MARKS): a band along the key's foot with
+   the words « dead key », or a dashed inner rim. */
+.keyviz-dead-banner {
+	fill: var(--keyviz-dead);
+	pointer-events: none;
+}
+
+.keyviz-dead-banner-text {
+	fill: var(--keyviz-dead-bg);
+	font-family: var(--keyviz-font);
+	font-weight: 600;
+	pointer-events: none;
+}
+
+.keyviz-dead-rim {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--keyviz-dead);
+	stroke-dasharray: 3 2;
+	stroke-width: 1.5px;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-banner {
+	fill: rgba(0, 0, 0, 0.72);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-banner-text {
+	fill: var(--keyviz-classic-text);
+	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-rim {
+	stroke: hsla(0, 0%, 100%, 0.7);
+}
+
 .keyviz-root[data-look='classic'] .keyviz-dead-mark {
 	fill: hsla(0, 0%, 100%, 0.45);
 }

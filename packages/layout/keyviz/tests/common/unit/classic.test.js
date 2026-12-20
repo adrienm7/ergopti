@@ -237,3 +237,27 @@ test('the classic look draws flat keys with the first site corners and line boxe
 		new RegExp(`rx="${Number((DRAWING.radius * unit).toFixed(3))}"`)
 	);
 });
+
+test('a dead key is marked by its corner, a banner with the words or a dashed rim, and named as one', () => {
+	const view = buildViewModel(AZERTY, ISO, {
+		slots: ['base', 'shift'],
+		keycap: true,
+		look: 'classic'
+	});
+	const dead = view.keys.find((key) => key.deadState);
+	assert.ok(dead, 'the fixture has a dead key');
+	assert.match(dead.name, /dead key/, 'screen readers hear « dead key »');
+	const marked = (deadMark) => keyMarkup(renderSvg(view, { look: 'classic', deadMark }), dead.id);
+	assert.match(marked(undefined), /class="keyviz-dead-mark"/, 'the corner by default');
+	const banner = marked('banner');
+	assert.doesNotMatch(banner, /keyviz-dead-mark/);
+	assert.match(banner, /<rect class="keyviz-dead-banner"/);
+	const words = /<text class="keyviz-dead-banner-text"[^>]*font-size="([^"]+)"[^>]*>([^<]*)</.exec(
+		banner
+	);
+	assert.equal(words[2], 'dead key', 'the banner says the words of the labels');
+	assert.ok(Number(words[1]) <= 0.11 * DRAWING.unit);
+	const rim = marked('rim');
+	assert.match(rim, /<rect class="keyviz-dead-rim"[^>]*\/><title>dead key<\/title>/);
+	assert.throws(() => renderSvg(view, { deadMark: 'flag' }), /unknown dead-key mark/);
+});

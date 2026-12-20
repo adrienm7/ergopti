@@ -78,6 +78,7 @@ const keyboard = mountKeyviz(element, {
 	controls: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },
 	exports: true,
 	look: 'classic', // or 'contrast', the default
+	deadMark: 'corner', // or 'banner' (the words « dead key ») or 'rim' (a dashed inner rim)
 	colorLegend: 'fingers',
 	characterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))
 });

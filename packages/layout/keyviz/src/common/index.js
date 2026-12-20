@@ -32,6 +32,7 @@ export { deadKeyText, visibleText } from './text.js';
 export { DEFAULT_LABELS, SLOTS, buildViewModel, format, mergeLabels } from './view_model.js';
 export {
 	CLASSIC_TYPE_SCALE,
+	DEAD_MARKS,
 	DRAWING,
 	TYPE_SCALE,
 	fitLegend,
