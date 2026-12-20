@@ -137,16 +137,25 @@ check('every generated output Prettier would format is ignored', () => {
 	const outputs = new Set(allOutputs());
 	// A folder entry may cover a package mount (manifest/paths.json mounts),
 	// whose generator owns every file of the folder: it counts for a generated
-	// output only when no tracked file under it is hand-written.
-	const folders = ignore.filter((line) => /^[^*!/][^*]*\/$/.test(line));
+	// output only when no tracked file under it is hand-written. A leading **/
+	// keeps the driver tree's folder name out of the entry.
+	const underFolder = (folder, file) =>
+		folder.startsWith('**/')
+			? ('/' + file).includes('/' + folder.slice(3))
+			: file.startsWith(folder);
+	const folders = ignore.filter((line) => /^(?:\*\*\/)?[^*!/][^*]*\/$/.test(line));
 	const coverFolders = folders.filter((folder) => {
-		if (![...outputs].some((output) => output.startsWith(folder))) return false;
-		const tracked = spawnSync('git', ['ls-files', '--', folder], { cwd: ROOT, encoding: 'utf8' });
+		if (![...outputs].some((output) => underFolder(folder, output))) return false;
+		const tracked = spawnSync('git', ['ls-files', '--', `:(glob)${folder}**`], {
+			cwd: ROOT,
+			encoding: 'utf8'
+		});
 		assert.equal(tracked.status, 0, tracked.stderr);
 		const handWritten = tracked.stdout
 			.split('\n')
 			.filter((file) => file && Format.PRETTIER_EXTENSIONS.has(path.extname(file)))
 			.filter((file) => !outputs.has(file) && !file.split('/').includes('_generated'));
+		assert.ok(tracked.stdout.trim() !== '', `${folder} in .prettierignore names no tracked file`);
 		assert.deepEqual(handWritten, [], `${folder} in .prettierignore hides hand-written files`);
 		return true;
 	});
@@ -155,7 +164,7 @@ check('every generated output Prettier would format is ignored', () => {
 		const ignored =
 			ignore.includes(output) ||
 			output.split('/').includes('_generated') ||
-			coverFolders.some((folder) => output.startsWith(folder));
+			coverFolders.some((folder) => underFolder(folder, output));
 		assert.ok(ignored, `${output} is generated but not in .prettierignore`);
 	}
 });

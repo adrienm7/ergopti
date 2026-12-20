@@ -46,8 +46,8 @@ docs/design/owned-runtimes.md
 .zed/snippets/git-commit.json
 # Package mounts (manifest/paths.json mounts): byte-exact copies that
 # build-module-mounts owns, formatted at their package source.
-static/ergopti_plus/_shared/ui/layout_analysis/
-static/ergopti_plus/_shared/ui/layout_optimizer/
+**/_shared/ui/layout_analysis/
+**/_shared/ui/layout_optimizer/
 # Owned by codegen-where.cjs and codegen-glossary.cjs.
 docs/WHERE.md
 docs/glossary.md
