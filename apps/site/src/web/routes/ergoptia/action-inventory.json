@@ -886,6 +886,15 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.menu_command",
+		"labels": {
+			"fr": "🧭 Exécuter une commande du menu [configurable]",
+			"en": "🧭 Run a menu command [configurable]"
+		},
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.open_path",
 		"labels": {
 			"fr": "📂 Ouvrir un fichier ou un dossier [configurable]",

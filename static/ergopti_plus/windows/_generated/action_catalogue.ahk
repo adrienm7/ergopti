@@ -171,6 +171,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "run_program" })
 	Items.Push({ Kind: "action", Id: "run_command" })
 	Items.Push({ Kind: "action", Id: "run_workflow" })
+	Items.Push({ Kind: "action", Id: "menu_command" })
 	Items.Push({ Kind: "action", Id: "quit_frontmost_app" })
 	Items.Push({ Kind: "action", Id: "force_quit_frontmost" })
 	Items.Push({ Kind: "action", Id: "empty_trash" })
@@ -326,6 +327,7 @@ GestureActionCatalogueData() {
 	Actions["llm_translate_selection"] := { Family: "sg", LabelKey: "sg_actions.llm_translate_selection", Parameter: "llm_language", Confirm: false }
 	Actions["lock_screen"] := { Family: "sg", LabelKey: "sg_actions.lock_screen", Parameter: "", Confirm: false }
 	Actions["maximize"] := { Family: "sg", LabelKey: "sg_actions.maximize", Parameter: "", Confirm: false }
+	Actions["menu_command"] := { Family: "sg", LabelKey: "sg_actions.menu_command", Parameter: "menu_item", Confirm: false }
 	Actions["mic_mute_toggle"] := { Family: "sg", LabelKey: "sg_actions.mic_mute_toggle", Parameter: "", Confirm: false }
 	Actions["minimize_all"] := { Family: "sg", LabelKey: "sg_actions.minimize_all", Parameter: "", Confirm: false }
 	Actions["mute"] := { Family: "sg", LabelKey: "sg_actions.mute", Parameter: "", Confirm: false }

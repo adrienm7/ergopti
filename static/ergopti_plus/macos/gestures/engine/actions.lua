@@ -1584,6 +1584,35 @@ for user_action, run_user_action in pairs(USER_ACTIONS) do
 	end)
 end
 
+--- Runs one row of the tray menu named by its reference, through the row the
+--- tray built (menu/engine/menu_item_ref.lua): a binding's parameter or a
+--- workflow step's. A refusal is notified with the reason the tray shows.
+--- @param reference string « <menu_key>/<row> » with its mode or value.
+--- @return boolean ran True when the row ran or already showed the asked state.
+function M.run_menu_command(reference)
+	local ManifestMenu = require("menu.engine.manifest_menu")
+	return require("menu.engine.menu_item_ref").execute(reference, {
+		resolve = ManifestMenu.resolve_menu_ref,
+		tag_of = ManifestMenu.row_ref,
+		tree = function()
+			local Menu = require("menu.ui.init")
+			return type(Menu.published_tree) == "function" and Menu.published_tree() or nil
+		end,
+		translate = i18n.get,
+		notify = function(text) return notifications.notify(text, nil, "warning") end,
+		logger = Logger,
+		log = LOG,
+	})
+end
+sg("menu_command", function(binding)
+	local reference = M.get_action_parameter(binding, "menu_command")
+	if not M.validate_action_parameter("menu_command", reference) then
+		Logger.warn(LOG, "menu_command ignored for binding '%s': no valid menu item is stored.", tostring(binding))
+		return false
+	end
+	return M.run_menu_command(reference)
+end)
+
 -- Applications and Stats
 -- Each window action toggles one page through ui/window_toggle: closed opens
 -- it, covered brings it to the front, focused closes it. The page ids name
@@ -2573,6 +2602,7 @@ local PARAMETER_PORTS = {
 		return SendInput.parse(spec, value, M.send_vocabulary()) ~= nil
 	end,
 	translation_valid = function(target) return require("ai.engine.prediction.selection_translation").is_valid(target) end,
+	menu_item = function(value) return require("menu.engine.manifest_menu").resolve_menu_ref(value) ~= nil end,
 	unknown = function(spec) error("gestures/actions: no validator for parameter kind '" .. tostring(spec) .. "'.") end,
 }
 
@@ -2597,6 +2627,7 @@ function M.parameter_prompt(action)
 	if spec == "url" then return i18n.get("dialog.gestures.param_link") end
 	if spec == "app" then return i18n.get("dialog.gestures.param_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_program") end
+	if spec == "menu_item" then return i18n.get("dialog.gestures.param_menu_item") end
 	if UserActionParameter.KINDS[spec] then return i18n.get(UserActionParameter.PROMPT_KEYS[spec]) end
 	if spec == "text" then
 		return fill_placeholder(i18n.get("dialog.gestures.param_text"),
@@ -2645,6 +2676,7 @@ function M.parameter_error(action)
 	if spec == "llm_language" then return i18n.get("dialog.gestures.param_err_llm_language") end
 	if spec == "app" then return i18n.get("dialog.gestures.param_err_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_err_program") end
+	if spec == "menu_item" then return i18n.get("dialog.gestures.param_err_menu_item") end
 	if spec == "command" then
 		return fill_placeholder(i18n.get(UserActionParameter.ERROR_KEYS.command),
 			tostring(UserActionParameter.MAX_COMMAND_BYTES))

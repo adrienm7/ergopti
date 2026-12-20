@@ -695,6 +695,16 @@ local BUILTIN_HANDLERS = {
 	["open_chatgpt"] = function()
 		return require("shortcuts.engine.chatgpt").open()
 	end,
+	-- One row of the tray menu, run through the row the tray published
+	-- (menu/ui/menu_command.lua): exactly what a click on it does.
+	["menu_command"] = function(binding)
+		local reference = M.get_action_parameter(binding, "menu_command")
+		if not M.validate_action_parameter("menu_command", reference) then
+			Logger.warn(LOG, "menu_command ignored for binding '%s': no valid menu item is stored.", tostring(binding))
+			return false
+		end
+		return require("menu.ui.menu_command").run(reference)
+	end,
 	["open_url"] = function(binding)
 		local url = M.get_action_parameter(binding, "open_url")
 		if M.validate_action_parameter("open_url", url) then
@@ -1519,6 +1529,7 @@ local PARAMETER_PORTS = {
 		return Shortcuts ~= nil and Shortcuts.parse_send_input(spec, value) ~= nil
 	end,
 	translation_valid = function(target) return require("ai.engine.prediction.translation").is_valid(target) end,
+	menu_item = function(value) return require("menu.engine.manifest_menu").resolve_menu_ref(value) ~= nil end,
 	unknown = function(spec) error("no validator for parameter kind '" .. tostring(spec) .. "'") end,
 }
 
@@ -1542,6 +1553,7 @@ function M.get_action_parameter_prompt(action_name)
 	if spec == "url" then return i18n.get("dialog.gestures.param_link") end
 	if spec == "app" then return i18n.get("dialog.gestures.param_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_program") end
+	if spec == "menu_item" then return i18n.get("dialog.gestures.param_menu_item") end
 	if UserActionParameter.KINDS[spec] then return i18n.get(UserActionParameter.PROMPT_KEYS[spec]) end
 	if spec == "wrap_pair" then
 		local Shortcuts = shortcuts_manager()
@@ -1591,6 +1603,7 @@ function M.get_action_parameter_error(action_name)
 	if spec == "llm_language" then return i18n.get("dialog.gestures.param_err_llm_language") end
 	if spec == "app" then return i18n.get("dialog.gestures.param_err_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_err_program") end
+	if spec == "menu_item" then return i18n.get("dialog.gestures.param_err_menu_item") end
 	if spec == "command" then
 		return fill_placeholder(i18n.get(UserActionParameter.ERROR_KEYS.command),
 			tostring(UserActionParameter.MAX_COMMAND_BYTES))

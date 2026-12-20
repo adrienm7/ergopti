@@ -917,6 +917,7 @@ return {
 	"tests.unit.gestures.adapters.actions.test_workspace_switcher",
 	"tests.unit.gestures.engine.actions.test_file_selection_vectors",
 	"tests.unit.gestures.engine.actions.test_open_app_action",
+	"tests.unit.gestures.engine.actions.test_menu_command_action",
 	"tests.unit.gestures.engine.actions.test_user_actions",
 	"tests.unit.gestures.engine.actions.test_system_actions",
 	"tests.unit.platform.system.test_file_manager_folder",

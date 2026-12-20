@@ -21,6 +21,7 @@ global GESTURE_ACTIONS := Map(
 		"run_program", { Fn: (BindingId := "") => ProgramActions_Run(BindingId) },
 		"run_command", { Fn: (BindingId := "") => UserActions_RunCommand(BindingId) },
 		"run_workflow", { Fn: (BindingId := "") => WorkflowsRunBinding(BindingId) },
+		"menu_command", { Fn: (BindingId := "") => GestureRunMenuCommand(BindingId) },
 		"open_path", { Fn: (BindingId := "") => UserActions_OpenPath(BindingId) },
 		"none", {
 				Fn: (*) => 0,
@@ -558,6 +559,18 @@ GestureTranslateContext(BindingId := "", FireFn := 0) {
 
 GestureTranslateSelection(BindingId := "") {
 		return LLM_Translate_Trigger(GestureGetActionParameter(BindingId, "llm_translate_selection"))
+}
+
+; Runs the tray row a binding names (menu/engine/menu_item_ref.ahk): exactly
+; what a click on it does, through the same dispatch.
+GestureRunMenuCommand(BindingId := "") {
+		Reference := GestureGetActionParameter(BindingId, "menu_command")
+		ErrorText := ""
+		if !GestureValidateActionParameter("menu_command", Reference, &ErrorText) {
+				LoggerWarn("gestures", "menu_command ignored for binding '{1}': {2}", BindingId, ErrorText)
+				return false
+		}
+		return MenuItemRef_Run(Reference)
 }
 
 GestureOpenConfiguredURL(BindingId := "") {

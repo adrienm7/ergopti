@@ -992,6 +992,17 @@ parameter = "command"
 platform = "all"
 parameter = "workflow"
 
+[sg_actions.menu_command]
+# One row of the tray menu, named by its reference in menu_manifest.json
+# (« <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature
+# row, « =<value> » for a choice: _shared/menu/engine/menu_item_ref.lua). It
+# runs through the row the tray built, so it does exactly what a click does,
+# through the same handler; a greyed row refuses with its tray reason, and a
+# reference the manifest does not hold is refused where the binding is loaded.
+# Windows finds the row by its replay identity (menu/engine/reload_replay.ahk).
+platform = "all"
+parameter = "menu_item"
+
 [sg_actions.open_path]
 # A file or folder opened with its default application (macOS `open`, Linux
 # xdg-open, else gio open; Windows ShellExecute), chosen in the native file/folder picker. A path
@@ -2060,6 +2071,7 @@ items = [
     "run_program",
     "run_command",
     "run_workflow",
+    "menu_command",
     "run_apple_shortcut",
     "quit_frontmost_app",
     "force_quit_frontmost",

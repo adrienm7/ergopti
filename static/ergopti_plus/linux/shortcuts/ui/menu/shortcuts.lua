@@ -585,6 +585,10 @@ local function _build_shortcuts(ctx)
 					end
 					-- A backend is picked from a list, as on the action picker page.
 					if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
+					-- A row of the tray, listed by its menu path (menu/ui/menu_command.lua).
+					if spec == "menu_item" then
+						return require("menu.ui.menu_command").ask(title, gestures.get_action_parameter_prompt(action), prior)
+					end
 					return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
 				end
 				local finished, outcome = false, nil
