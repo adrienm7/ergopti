@@ -18,6 +18,7 @@
 		"agents": ".agents",
 		"packages": "packages",
 		"lab": "apps/lab",
+		"ergotype": "apps/ergotype",
 		"video": "apps/video"
 	},
 	"anchors": {
@@ -63,6 +64,7 @@
 		"editor": "{packages}/layout/editor",
 		"analyzer": "{packages}/analysis/analyzer",
 		"metrics": "{packages}/services/metrics",
+		"ergotype.engine": "{packages}/features/ergotype-engine",
 		"optimizer": "{packages}/analysis/optimizer",
 		"ai.package": "{packages}/services/ai",
 		"updater.package": "{packages}/services/updater",
@@ -164,6 +166,11 @@
 			"to": "{lab.ui}/layout_try",
 			"from": ["{lab}/src/common/layout_try", "{lab}/src/web/layout_try"]
 		},
+		{
+			"to": "{lab.ui}/ergotype",
+			"from": ["{ergotype.engine}/src/common/engine", "{ergotype}/src/web"]
+		},
+		{ "to": "{lab.ui}/keyviz", "from": ["{keyviz}/src"] },
 		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
 		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
 		{
@@ -211,6 +218,10 @@
 		{
 			"to": "{lab.ui}/metrics_freshness.js",
 			"from": ["{metrics}/src/web/metrics_freshness.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_wpm.js",
+			"from": ["{metrics}/src/web/metrics_wpm.js"]
 		},
 		{
 			"to": "{lab.ui}/metrics_manifest_keys.js",

@@ -1,0 +1,48 @@
+<!-- apps/ergotype/README.md -->
+
+# @ergopti/ergotype
+
+The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window.
+
+## Purpose
+
+Ergotype, the typing trainer (its name lives in `manifest/products.json`):
+practise typing with any layout the Lab knows, installed or not. The site
+frames it beside the Lab's tabs (`/lab/ergotype`); the app opens the same
+page. It owns only the page: the engine is `@ergopti/ergotype-engine`, the
+keyboard `@ergopti/keyviz`, the words per minute the metrics engine's, the
+layouts and corpora the Lab's and the corpus module's.
+
+Its research and screenshots sit beside it: the competitor review of 52
+typing trainers, with the ideas taken and the backlog, in
+[docs/competitor-review.md](docs/competitor-review.md), and the page's
+screenshots in [docs/screenshots/](docs/screenshots/README.md).
+
+## Public API
+
+The entry is `src/web/index.html`, which loads the Lab's shared scripts, the
+engine's scripts and `page.js` (an ES module importing `@ergopti/keyviz`
+through the page's import map). The Lab tree serves it from the mount of
+`manifest/paths.json`; edit the files here, never the mount.
+
+## Data
+
+None.
+
+## Tests
+
+Run the module's tests from the repository root:
+
+```sh
+npm run test:ergotype
+npm run test:browser:ergotype
+```
+
+They live under `tools/test/`; the browser test needs the Playwright
+Chromium on every platform.
+
+## How to add…
+
+- A setting: add its control to the page's markup in `src/web/page.js`, its
+  label in every locale (i18n skill), and keep it in the page's stored
+  preferences.

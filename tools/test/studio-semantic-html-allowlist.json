@@ -741,6 +741,20 @@
 			"count": 1,
 			"kind": "layout",
 			"reason": "The Ergopti+ shortcuts field (shortcut_option.js markup and the magic key note): its checkbox paragraph, its help, source, report and note paragraphs and the sections, top triggers and savings disclosures; a p cannot hold a p, a details or a list."
+		},
+		{
+			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
+			"element": "div#tr-board",
+			"count": 1,
+			"kind": "mount",
+			"reason": "The element keyviz fills with the layout's keyboard (its own accessible board and controls)."
+		},
+		{
+			"file": "static/ergopti_plus/_shared/ui/ergotype/page.js",
+			"element": "div.tr-stat",
+			"count": 1,
+			"kind": "dl-group",
+			"reason": "Groups each measure's dt and dd inside the statistics list, as HTML allows a div to group a dl's name and value."
 		}
 	],
 	"svelteIgnores": []

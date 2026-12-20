@@ -1,0 +1,7 @@
+{
+	"name": "@ergopti/ergotype",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window.",
+	"license": "MIT"
+}
