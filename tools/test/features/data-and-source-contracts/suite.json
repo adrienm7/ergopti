@@ -1265,6 +1265,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-absolute-command-paths.cjs"],
 			"repro": "npm run test:absolute-command-paths"
+		},
+		{
+			"id": "js-poisoned-path-runner",
+			"ordinal": 831,
+			"name": "the Lua runners run production commands with poisoned fakes first on PATH and fail on a bare name",
+			"cmd": "node",
+			"args": ["tools/test/test-poisoned-path-runner.cjs"],
+			"repro": "npm run test:poisoned-path-runner"
 		}
 	]
 }

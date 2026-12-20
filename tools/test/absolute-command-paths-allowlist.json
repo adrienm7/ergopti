@@ -10,6 +10,12 @@
 		"shell-script-path-fakes": "A shipped shell script whose unit tests (Lua) or XCTests inject fakes and faults through PATH: converting it to absolute paths also moves those tests to a path-rewriting seam, done file by file with the tests run on the owning OS.",
 		"linux-system-resolver": "NixOS has no /usr/bin or /bin tools and its wrapper adds /nix/store folders to PATH: the Linux driver needs one resolver over root-owned system folders and the Nix store before its commands can be named by absolute paths."
 	},
+	"pendingPrefixes": [
+		{
+			"prefix": "static/ergopti_plus/linux/",
+			"reason": "linux-system-resolver"
+		}
+	],
 	"pending": [
 		{
 			"file": "static/ergopti_plus/_shared/core/text/data/identifiers.sh",

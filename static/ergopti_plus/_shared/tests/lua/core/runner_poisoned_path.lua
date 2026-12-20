@@ -1,0 +1,185 @@
+--- _shared/tests/lua/core/runner_poisoned_path.lua
+
+--- ==============================================================================
+--- MODULE: Lua Runner Poisoned PATH
+--- DESCRIPTION:
+--- The behavioural half of decision-absolute-command-paths: a user's aliases
+--- and PATH must never change what a driver runs. Every shell command that a
+--- production source of the drivers starts through io.popen or os.execute runs
+--- here with a PATH whose first folder holds poisoned fakes of the common
+--- programs (ls, rm, find, defaults, plutil, grep, ...). A command that names a
+--- program by its absolute path never reaches them; a bare name does, and the
+--- fake records the call and exits 97. The runner then fails, naming each call.
+---
+--- FEATURES & RATIONALE:
+--- 1. Only production spawns are poisoned: the first Lua frame above the call
+---    must be a driver or shared source outside a tests folder. A test's own
+---    fixture commands keep the real PATH.
+--- 2. Files the static gate lists as pending, and the folders its
+---    pendingPrefixes name (the Linux driver, until its NixOS-safe resolver),
+---    in tools/test/absolute-command-paths-allowlist.json are skipped, and so is
+---    a call whose parent process names a pending script: their conversion is
+---    a later pass, and the gate counts them.
+--- 3. The fakes are POSIX shell scripts; the Windows test mode has no /bin/sh
+---    and is not poisoned (the AHK driver resolves System32 programs itself).
+--- 4. install() runs once, after the runner's home isolation and before any
+---    module loads, so a module that captures io.popen captures the wrapper.
+--- ==============================================================================
+
+local M = {}
+
+-- The programs a user commonly replaces or aliases, and the ones the drivers
+-- run most: a bare spelling of any of them reaches a fake.
+M.POISONED = {
+	"awk", "basename", "cat", "chmod", "cp", "curl", "cut", "date", "defaults", "dirname", "env", "find",
+	"grep", "head", "id", "ioreg", "kill", "killall", "launchctl", "ln", "ls", "lsof", "mkdir", "mkfifo",
+	"mktemp", "mv", "open", "osascript", "pgrep", "pkill", "plutil", "ps", "readlink", "rm", "rmdir", "sed",
+	"sleep", "sort", "stat", "sysctl", "tail", "tar", "tee", "touch", "tr", "uname", "uniq", "unzip", "wc",
+	"xargs", "xattr", "zip",
+}
+
+-- Exit status of a fake: distinct, so a caught call is recognisable.
+M.FAKE_STATUS = 97
+
+local _installed = nil
+
+--- Quotes one value for /bin/sh.
+--- @param value string
+--- @return string
+local function quote(value)
+	return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+--- Reads a whole file, or nil.
+--- @param path string
+--- @return string|nil
+local function read(path)
+	local file = io.open(path, "rb")
+	if not file then return nil end
+	local text = file:read("a")
+	file:close()
+	return text
+end
+
+--- The pending sources of the static gate, repository-relative.
+--- @param repo_root string
+--- @return table set
+local function pending_files(repo_root)
+	local raw = read(repo_root .. "/tools/test/absolute-command-paths-allowlist.json")
+	if raw == nil then error("runner_poisoned_path: the absolute command path allowlist is missing", 2) end
+	local set, prefixes = {}, {}
+	for file in raw:gmatch('"file"%s*:%s*"([^"]+)"') do set[file] = true end
+	for prefix in raw:gmatch('"prefix"%s*:%s*"([^"]+)"') do prefixes[#prefixes + 1] = prefix end
+	return set, prefixes
+end
+
+--- Whether the code that started a child is a production source to poison.
+--- @param drivers_root string Absolute static/ergopti_plus folder.
+--- @param repo_root string Absolute repository root.
+--- @param pending table Pending repository-relative files.
+--- @return string|nil caller Repository-relative production source, or nil.
+local function production_caller(drivers_root, repo_root, pending)
+	for level = 3, 12 do
+		local info = debug.getinfo(level, "S")
+		if info == nil then return nil end
+		local source = info.source or ""
+		if source:sub(1, 1) == "@" then
+			local path = source:sub(2)
+			-- The runner's own wrappers sit between the call and its caller.
+			if not path:find("/tests/lua/core/runner_", 1, true) then
+				if path:sub(1, #drivers_root + 1) ~= drivers_root .. "/" then return nil end
+				if path:find("/tests/", #drivers_root, true) then return nil end
+				local relative = path:sub(#repo_root + 2)
+				if pending[relative] then return nil end
+				for _, prefix in ipairs(pending.prefixes) do
+					if relative:sub(1, #prefix) == prefix then return nil end
+				end
+				return relative .. ":" .. tostring(debug.getinfo(level, "l").currentline)
+			end
+		end
+	end
+	return nil
+end
+
+--- Writes the fake programs into a fresh folder.
+--- @param dir string Folder to create.
+--- @param log string Calls log path.
+local function write_fakes(dir, log)
+	assert(os.execute("/bin/mkdir -p " .. quote(dir)), "runner_poisoned_path: cannot create the fake folder")
+	for _, name in ipairs(M.POISONED) do
+		local path = dir .. "/" .. name
+		local file = assert(io.open(path, "wb"), "runner_poisoned_path: cannot write " .. path)
+		file:write("#!/bin/sh\n",
+			"# A production command named this program without its absolute path.\n",
+			"parent=$(/bin/ps -o args= -p \"$PPID\" 2>/dev/null)\n",
+			"printf '%s\\t%s\\t%s\\n' ", quote(name), " \"${ERGOPTI_POISON_CALLER:-?}\" \"$parent\" >> ", quote(log), "\n",
+			"exit ", tostring(M.FAKE_STATUS), "\n")
+		file:close()
+	end
+	assert(os.execute("/bin/chmod 755 " .. quote(dir) .. "/*"), "runner_poisoned_path: cannot mark the fakes executable")
+end
+
+--- The recorded calls, minus those started by a pending script.
+--- @return table calls { name, parent }
+function M.calls()
+	if _installed == nil then error("runner_poisoned_path.calls() before install()", 2) end
+	local calls = {}
+	local text = read(_installed.log) or ""
+	for line in text:gmatch("[^\n]+") do
+		local name, caller, parent = line:match("^([^\t]*)\t([^\t]*)\t(.*)$")
+		local from_pending = false
+		for file in pairs(_installed.pending) do
+			if type(file) == "string" and file:match("%.sh$") and parent and parent:find(file:match("[^/]+$"), 1, true) then from_pending = true end
+		end
+		if name and not from_pending then calls[#calls + 1] = { name = name, caller = caller, parent = parent } end
+	end
+	return calls
+end
+
+--- Poisons production spawns and fails the run on a caught call.
+--- @param drivers_root string Absolute static/ergopti_plus folder.
+--- @return boolean installed False on a host without /bin/sh (Windows).
+function M.install(drivers_root)
+	if _installed ~= nil then error("runner_poisoned_path.install called twice", 2) end
+	if package.config:sub(1, 1) ~= "/" then return false end
+	local repo_root = assert(drivers_root:match("^(.*)/static/ergopti_plus$"), "runner_poisoned_path: unexpected drivers root")
+	local base = os.tmpname()
+	os.remove(base)
+	local pending, prefixes = pending_files(repo_root)
+	pending.prefixes = prefixes
+	local state = { dir = base .. "-poisoned-bin", log = base .. "-poisoned-calls.log", pending = pending }
+	write_fakes(state.dir, state.log)
+	--- The command with the fakes first on PATH when production started it.
+	local function poisoned(command)
+		if type(command) ~= "string" then return command end
+		local caller = production_caller(drivers_root, repo_root, state.pending)
+		if caller == nil then return command end
+		return "ERGOPTI_POISON_CALLER=" .. quote(caller) .. "; PATH=" .. quote(state.dir)
+			.. ":\"$PATH\"; export PATH ERGOPTI_POISON_CALLER; " .. command
+	end
+	local popen, execute, exit = io.popen, os.execute, os.exit
+	io.popen = function(command, ...) return popen(poisoned(command), ...) end
+	os.execute = function(command, ...) return execute(poisoned(command), ...) end
+	os.exit = function(code, ...)
+		local calls = M.calls()
+		execute("/bin/rm -rf " .. quote(state.dir) .. " " .. quote(state.log))
+		if #calls > 0 then
+			io.stderr:write(string.format(
+				"\ntests/run.lua: %d production command(s) named a program without its absolute path "
+					.. "(decision-absolute-command-paths):\n", #calls))
+			for _, call in ipairs(calls) do
+				io.stderr:write(string.format("  %s  from %s  (parent: %s)\n", call.name, call.caller, call.parent))
+			end
+			if code == 0 or code == true or code == nil then code = 1 end
+		end
+		return exit(code, ...)
+	end
+	_installed = state
+	return true
+end
+
+--- Test seam: the installed state (fake folder, log), or nil.
+--- @return table|nil
+function M._state() return _installed end
+
+return M
