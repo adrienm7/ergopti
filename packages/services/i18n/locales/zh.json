@@ -3056,6 +3056,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ 未检查密码栏的热字符串：macOS 辅助功能未告知此应用的哪个栏位获得焦点。除密码管理器和隐私窗口外，热字符串仍会展开；统计和 AI 在此保持关闭",
 	"menu.llm.unavailable": "AI 不可用",
 	"menu.category_off_reason": "类别已关闭：勾选此菜单的第一行即可使用",
+	"menu.capability.remap_runtime_unavailable": "不可用：{@app} 的按键重映射引擎未在此电脑上运行",
 	"menu.shortcuts.unavailable": "（快捷键不可用）",
 	"menu.gestures.unavailable": "（手势不可用）",
 	"menu.metrics.session_stats": "本次会话统计",

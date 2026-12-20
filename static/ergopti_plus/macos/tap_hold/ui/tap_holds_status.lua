@@ -23,6 +23,10 @@
 --- 4. Install Under Way: while a part of the remap engine install runs
 ---    (keyboard/engine/runtime/install_progress.lua) the title shows the
 ---    warning dot, never the red one of the block the install resolves.
+--- 5. One Verdict For The Menu: the `remap_runtime` capability probe the
+---    shared renderer reads (menu/engine/capabilities.lua) answers from the
+---    same tables, so every row greyed for a missing engine matches a red
+---    title, and a block that only waits on the user greys nothing.
 --- ==============================================================================
 
 local M = {}
@@ -160,6 +164,29 @@ function M.read(karabiner, tap_holds_on, paused)
 	if by_guardian then return by_guardian end
 	local _, phase = read(karabiner, "lease_phase")
 	return M.LEASE_PHASES[phase] or warming
+end
+
+--- Whether Ergopti's own runtime can remap now, for the `remap_runtime`
+--- capability: false only while its owner reports a block the title shows red
+--- (maintainer, 2026-12-20: every feature that needs it is greyed then). A
+--- block that waits on the user (approval, consent) is not a missing engine:
+--- the rows that resolve it must stay live.
+--- @param karabiner table|nil Remap facade.
+--- @return boolean|nil available Nil while no owner reports a state yet.
+function M.remap_runtime_available(karabiner)
+	if type(karabiner) ~= "table" then return false end
+	local present, owned = read(karabiner, "owned_runtime_status")
+	if not present or type(owned) ~= "table" then return nil end
+	return owned_status(owned) ~= unreachable
+end
+
+--- Registers the `remap_runtime` capability probe of this driver, once per
+--- boot, by the menu that owns the remap facade.
+--- @param karabiner table|nil Remap facade; nil when it failed to load.
+function M.register_capability(karabiner)
+	require("menu.engine.capabilities").register("remap_runtime", LOG, function()
+		return M.remap_runtime_available(karabiner)
+	end)
 end
 
 return M

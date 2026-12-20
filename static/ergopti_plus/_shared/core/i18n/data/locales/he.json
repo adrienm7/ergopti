@@ -3056,6 +3056,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings ללא בדיקת שדות סיסמה: הנגישות של macOS אינה מציינת איזה שדה ביישום זה נמצא במיקוד; ה-Hotstrings ממשיכים להתרחב, למעט במנהלי סיסמאות ובחלונות פרטיים, והסטטיסטיקות והבינה המלאכותית נשארות כבויות כאן",
 	"menu.llm.unavailable": "בינה מלאכותית אינה זמינה",
 	"menu.category_off_reason": "הקטגוריה כבויה: סמנו את השורה הראשונה בתפריט זה כדי להשתמש בו",
+	"menu.capability.remap_runtime_unavailable": "לא זמין: מנוע מיפוי המקשים של {@app} אינו פועל במחשב הזה",
 	"menu.shortcuts.unavailable": "(הקיצורים אינם זמינים)",
 	"menu.gestures.unavailable": "(המחוות אינן זמינות)",
 	"menu.metrics.session_stats": "סטטיסטיקת ההפעלה",

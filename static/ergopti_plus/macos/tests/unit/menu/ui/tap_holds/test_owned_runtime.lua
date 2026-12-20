@@ -328,11 +328,17 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 			fix = "menu.tapholds.vhid_update", facade = "update_virtual_hid_driver" },
 	}
 
-	--- Builds the whole Tap-Holds row over an owned boot.
+	--- The capability reason a greyed row's title ends with (the i18n stub
+	--- returns the key, which has no colon, so the whole key is the head).
+	local GREYED = " — menu.capability.remap_runtime_unavailable"
+
+	--- Builds a remap double over an owned boot and registers this driver's
+	--- `remap_runtime` probe over it, as menu/ui/init.lua does at boot.
 	--- @param status table Owned runtime status.
 	--- @param extra table|nil Facade fields added to the double.
-	--- @return table built The parent row, its submenu in `submenu`.
-	local function owned_build(status, extra)
+	--- @return table menu
+	--- @return table karabiner
+	local function owned_menu(status, extra)
 		local fields = {
 			owned_runtime_selected = function() return true end,
 			get_close_other_instances = function() return false end,
@@ -341,7 +347,20 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		}
 		for name, value in pairs(extra or {}) do fields[name] = value end
 		local menu, karabiner = menu_over_double(true, fields)
+		local Capabilities = require("menu.engine.capabilities")
+		Capabilities._reset_for_test()
+		require("tap_hold.ui.tap_holds_status").register_capability(karabiner)
+		return menu, karabiner
+	end
+
+	--- Builds the whole Tap-Holds row over an owned boot.
+	--- @param status table Owned runtime status.
+	--- @param extra table|nil Facade fields added to the double.
+	--- @return table built The parent row, its submenu in `submenu`.
+	local function owned_build(status, extra)
+		local menu, karabiner = owned_menu(status, extra)
 		local built = menu.build({ karabiner = karabiner, updateMenu = function() end })
+		require("menu.engine.capabilities")._reset_for_test()
 		helpers.assert_true(type(built) == "table" and type(built.submenu) == "table",
 			"the Tap-Holds submenu must build")
 		return built
@@ -354,6 +373,30 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 	local function titled(rows, title)
 		for _, row in ipairs(rows) do if row.title == title then return row end end
 		return nil
+	end
+
+	--- Asserts every row but the kept ones is greyed with the capability reason,
+	--- unticked, inert and visible.
+	--- @param rows table Rendered rows.
+	--- @param kept table Set of the titles left as they are.
+	--- @param name string Case name.
+	local function assert_all_greyed_but(rows, kept, name)
+		local greyed = 0
+		for _, row in ipairs(rows) do
+			if row.title ~= "-" and not kept[row.title] then
+				local label = name .. ": " .. tostring(row.title)
+				helpers.assert_eq(row.disabled, true, label .. " must be greyed")
+				helpers.assert_nil(row.fn, label .. " must not run")
+				helpers.assert_nil(row.menu, label .. " must open nothing")
+				helpers.assert_nil(row.checked, label .. " must not read as on")
+				-- A section header was a disabled caption already and names nothing.
+				helpers.assert_true(type(row.title) == "string"
+					and (row.title:sub(-#GREYED) == GREYED or row.title:find("^— ") ~= nil),
+					label .. " must name the missing engine")
+				greyed = greyed + 1
+			end
+		end
+		helpers.assert_true(greyed > 3, name .. ": the other rows stay visible, greyed")
 	end
 
 	helpers.it("greys every row but the block and its fix while the runtime waits for that fix (tap-holds-install-gate)", function()
@@ -373,20 +416,9 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 			helpers.assert_eq(fix_at, explanation_at + 1, case.reason .. ": its fix follows")
 			helpers.assert_true(type(rows[fix_at].fn) == "function" and rows[fix_at].disabled ~= true,
 				case.reason .. ": the fix stays clickable")
-			local greyed = 0
-			for index, row in ipairs(rows) do
-				if row.title ~= "-" and index ~= explanation_at and index ~= fix_at then
-					local name = case.reason .. ": " .. tostring(row.title)
-					helpers.assert_eq(row.disabled, true, name .. " must be greyed")
-					helpers.assert_nil(row.fn, name .. " must not run")
-					helpers.assert_nil(row.menu, name .. " must open nothing")
-					helpers.assert_nil(row.checked, name .. " must not read as on")
-					greyed = greyed + 1
-				end
-			end
-			helpers.assert_true(greyed > 3, case.reason .. ": the other rows stay visible, greyed")
-			local switch = titled(rows, "menu.tapholds.enable")
-			helpers.assert_true(switch ~= nil, case.reason .. ": the switch stays visible")
+			assert_all_greyed_but(rows, { [case.explanation] = true, [case.fix] = true }, case.reason)
+			helpers.assert_true(titled(rows, "menu.tapholds.enable" .. GREYED) ~= nil,
+				case.reason .. ": the switch stays visible, greyed")
 			helpers.assert_true(built.checked ~= true, case.reason .. ": the parent row must not read as on")
 		end
 	end)
@@ -405,13 +437,39 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 		helpers.assert_true(built.checked ~= true)
 	end)
 
-	helpers.it("leaves the submenu live for a block without a fix row here (tap-holds-install-gate)", function()
-		-- The consent row is the fix of a running user Karabiner; the others have
-		-- no fix in this menu, and greying everything would leave a dead end.
+	helpers.it("greys the whole submenu for a missing runtime this menu cannot fix (menu-capability-gating)", function()
+		-- Field report of 2026-12-20: the capture refused the runtime, the title
+		-- was red, and every Tap-Holds row stayed clickable, since only a block
+		-- with a fix row here greyed anything.
+		for _, case in ipairs({
+			{ reason = "capture_start_refused", explanation = "menu.tapholds.owned_capture_refused" },
+			{ reason = "artifact_fetch_failed", explanation = "menu.tapholds.owned_fetch_failed" },
+			{ reason = "runtime_not_installed", explanation = "menu.tapholds.owned_not_installed" },
+		}) do
+			local built = owned_build({ state = "unavailable", reason = case.reason })
+			helpers.assert_true(titled(built.submenu, case.explanation) ~= nil, case.reason .. ": the block is explained")
+			assert_all_greyed_but(built.submenu, { [case.explanation] = true }, case.reason)
+			helpers.assert_true(built.checked ~= true, case.reason .. ": the parent row must not read as on")
+		end
+	end)
+
+	helpers.it("greys the key combinations too while the runtime is missing (menu-capability-gating)", function()
+		-- The same field report: « Combinaisons de touches » stayed usable,
+		-- though every chord runs on the same engine.
+		local menu, karabiner = owned_menu({ state = "unavailable", reason = "capture_start_refused" })
+		local rows = menu.build_key_combinations({ karabiner = karabiner, updateMenu = function() end })
+		require("menu.engine.capabilities")._reset_for_test()
+		helpers.assert_true(type(rows) == "table" and #rows > 0, "the key-combinations group must build")
+		assert_all_greyed_but(rows, {}, "key combinations")
+	end)
+
+	helpers.it("leaves both submenus live while the runtime works or waits on the user (menu-capability-gating)", function()
+		-- The consent row resolves a running user Karabiner and System Settings an
+		-- unapproved driver: greying them would leave the user no way forward.
 		local cases = {
 			{ { state = "unavailable", reason = "other_karabiner_running" }, {} },
-			{ { state = "unavailable", reason = "artifact_fetch_failed" }, {} },
-			{ { state = "unavailable", reason = "runtime_not_installed" }, {} },
+			{ { state = "unavailable", reason = "virtual_hid_not_active" }, {} },
+			{ { state = "starting" }, {} },
 			{ { state = "ready" }, { install_owned_runtime = function() return true end } },
 		}
 		for _, case in ipairs(cases) do
@@ -423,6 +481,12 @@ helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
 			local consent = titled(built.submenu, "menu.tapholds.close_other_karabiner")
 			helpers.assert_true(consent ~= nil and type(consent.fn) == "function", name .. ": the consent row stays live")
 			helpers.assert_eq(built.checked, true, name .. ": the parent row keeps its tick")
+			local menu, karabiner = owned_menu(case[1], case[2])
+			local chords = menu.build_key_combinations({ karabiner = karabiner, updateMenu = function() end })
+			require("menu.engine.capabilities")._reset_for_test()
+			local chord_switch = titled(chords, "menu.shortcuts.key_combinations_enable")
+			helpers.assert_true(chord_switch ~= nil and type(chord_switch.fn) == "function",
+				name .. ": the chord switch stays live")
 		end
 	end)
 end)

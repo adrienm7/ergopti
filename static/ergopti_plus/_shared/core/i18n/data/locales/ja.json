@@ -3056,6 +3056,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ パスワード欄の確認なしのホットストリング：macOS のアクセシビリティがこのアプリのどの欄にフォーカスがあるかを伝えません。パスワード管理アプリとプライベートウインドウを除きホットストリングは展開されますが、統計と AI はここでは停止したままです",
 	"menu.llm.unavailable": "AI は利用できません",
 	"menu.category_off_reason": "カテゴリはオフ: 使用するにはこのメニューの最初の行をオンにしてください",
+	"menu.capability.remap_runtime_unavailable": "利用不可：{@app} のキー割り当てエンジンがこのコンピュータで動作していません",
 	"menu.shortcuts.unavailable": "（ショートカットは利用できません）",
 	"menu.gestures.unavailable": "（ジェスチャーは利用できません）",
 	"menu.metrics.session_stats": "セッション統計",

@@ -3056,6 +3056,7 @@
 	"menu.hotstrings.focus_unchecked": "⚠️ Hotstrings sem verificação de campos de senha: a acessibilidade do macOS não indica que campo desta aplicação tem o foco; os hotstrings continuam a expandir-se, exceto em gestores de senhas e janelas privadas, e as estatísticas e a IA ficam desligadas aqui",
 	"menu.llm.unavailable": "IA indisponível",
 	"menu.category_off_reason": "Categoria desativada: marque a primeira linha deste menu para o usar",
+	"menu.capability.remap_runtime_unavailable": "Indisponível: o motor de remapeamento do {@app} não está em execução neste computador",
 	"menu.shortcuts.unavailable": "(atalhos indisponíveis)",
 	"menu.gestures.unavailable": "(gestos indisponíveis)",
 	"menu.metrics.session_stats": "Estatísticas da sessão",

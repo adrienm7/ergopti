@@ -1815,6 +1815,7 @@ _LogBootProgress("keystats modules + tests included")
 ; Regression: every section header titles real rows, drawn by the shared format.
 #Include unit/menu/test_manifest_menu_section_headers.ahk
 #Include unit/menu/test_category_off_rule.ahk
+#Include unit/menu/test_capability_gate.ahk
 ; Regression: every category switch is a first-row checkbox with one label.
 #Include unit/hotstrings/engine/catalogue/test_category_toggle_checkbox.ahk
 #Include unit/menu/test_choice_row.ahk

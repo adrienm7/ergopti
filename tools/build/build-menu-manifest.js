@@ -86,7 +86,11 @@ const HEADER = {
 		'rows or identified labelled groups with disabled_when): why disabled_when greys the row where it is drawn, rendered ' +
 		"like a 'grey' row: « label — head of the reason », with nothing to run. disabled_reasons (command/toggle " +
 		'rows with disabled_reason_key): [{ when, reason_key }], the first entry whose state getter answers true ' +
-		'names the cause of that greying instead (a configuration saved by a newer version).'
+		'names the cause of that greying instead (a configuration saved by a newer version). ' +
+		'capabilities: what a feature needs from its OS, by name ({ reason_key, platforms }); a toggle ' +
+		"row's requires names the capabilities its whole submenu needs: while a driver's probe answers " +
+		'one unavailable, every row is greyed with « label — head of its reason_key », but the command ' +
+		'rows whose fixes names it.'
 };
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];

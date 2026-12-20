@@ -391,7 +391,11 @@ MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := 
 	; Positions are read before the separator pass can move a row.
 	if ProbeToken
 		MenuDeferred_ProbeStep(ProbeToken, ManifestKey . ":epilogue")
-	_MR_ApplyCategoryOff(Result, OffRule)
+	Missing := _MR_UnavailableCapability(ManifestKey, MenuDef)
+	if Missing is Map
+		_MR_ApplyCapabilityGate(Result, OffRule, Missing)
+	else
+		_MR_ApplyCategoryOff(Result, OffRule)
 	_MR_NormalizeSeparators(Result)
 	MenuDeferred_ProbeEnd(ProbeToken)
 	return Result
@@ -435,10 +439,136 @@ _MR_OffRuleSettle(OffRule, Result, ManifestKey, StateGetters) {
 			&& _MR_EnableRowReadsOff(Item, ManifestKey, StateGetters)
 			OffRule["reason_key"] := Item["submenu_off_reason_key"]
 		Role := _MR_OffRuleRole(Item)
-		loop Count - OffRule["settled"]
+		; The capabilities each drawn row fixes, read by _MR_ApplyCapabilityGate.
+		if !OffRule.Has("fixes")
+			OffRule["fixes"] := Map()
+		Fixes := _MR_Get(Item, "fixes", [])
+		loop Count - OffRule["settled"] {
 			OffRule["roles"][OffRule["settled"] + A_Index] := Role
+			OffRule["fixes"][OffRule["settled"] + A_Index] := Fixes
+		}
 	}
 	OffRule["settled"] := Count
+}
+
+; The capability probes of this driver: one per capability ([menu.capabilities]
+; in menu.toml), registered by the owner of the engine it describes, read at
+; every build. The Lua twin is _shared/menu/engine/capabilities.lua. A probe
+; answers true, false, or "" while it cannot tell; "" and an unregistered
+; capability leave the rows live. The owner of an engine registering again
+; replaces its own probe; another owner is refused, so two engines never
+; answer for one capability. Nothing registers here today: `remap_runtime` is
+; not probed on Windows, whose tap-holds and chords are AutoHotkey hooks of this
+; process, so no separate engine can be missing.
+; @returns {Map} Map("probes", Map(), "owners", Map()).
+_MenuCapabilityTable() {
+	static Table := Map("probes", Map(), "owners", Map())
+	return Table
+}
+
+; Registers the probe of one capability for its owner.
+; @param Name {String} Capability name, as [menu.capabilities] declares it.
+; @param Owner {String} The module that owns the engine.
+; @param Probe {Func} Returns true, false, or "" while it cannot tell.
+MenuCapability_Register(Name, Owner, Probe) {
+	Table := _MenuCapabilityTable()
+	if Type(Name) != "String" || !RegExMatch(Name, "^[a-z][a-z0-9_]*$")
+		throw ValueError("A menu capability name must be snake_case.", -1, Name)
+	if Type(Owner) != "String" || Owner == ""
+		throw ValueError("Menu capability '" . Name . "' needs its owner.", -1)
+	if !HasMethod(Probe)
+		throw TypeError("Menu capability '" . Name . "' needs a probe function.", -1)
+	if Table["owners"].Has(Name) && Table["owners"][Name] != Owner
+		throw Error("Menu capability '" . Name . "' is already probed by " . Table["owners"][Name] . ".", -1)
+	Table["probes"][Name] := Probe
+	Table["owners"][Name] := Owner
+}
+
+; Reads one capability now.
+; @param Name {String} Capability name.
+; @param Err {VarRef} Receives why the probe gave no answer, or "".
+; @returns {Integer|String} 1 or 0 as the probe answers; "" when no probe is
+;   registered or it cannot tell yet.
+MenuCapability_Read(Name, &Err := "") {
+	Err := ""
+	Probes := _MenuCapabilityTable()["probes"]
+	if !Probes.Has(Name)
+		return ""
+	try Value := (Probes[Name])()
+	catch as Failure {
+		Err := Failure.Message
+		return ""
+	}
+	if Value == ""
+		return ""
+	if Type(Value) != "Integer" || (Value != 0 && Value != 1) {
+		Err := "probe returned " . Type(Value) . ", expected a Boolean or an empty answer"
+		return ""
+	}
+	return Value
+}
+
+; Forgets every probe, for a test that registers its own.
+MenuCapability_ResetForTest() {
+	Table := _MenuCapabilityTable()
+	Table["probes"] := Map()
+	Table["owners"] := Map()
+}
+
+; The first capability a menu's enable row requires that this driver's probe
+; answers unavailable. A capability Windows does not probe, an unregistered one
+; and an unanswered probe leave the menu as built.
+; @returns {Map|String} Map("name", "reason_key") of the missing capability, or "".
+_MR_UnavailableCapability(ManifestKey, MenuDef) {
+	for Item in MenuDef {
+		if !(Item is Map) || _MR_Get(Item, "type") != "toggle" || !Item.Has("requires") || !_MR_IsForAhk(Item)
+			continue
+		Root := _MR_GetManifestRoot()
+		Declared := Root.Has("capabilities") && Root["capabilities"] is Map ? Root["capabilities"] : Map()
+		for Name in Item["requires"] {
+			if !Declared.Has(Name) || !(Declared[Name] is Map) || !Declared[Name].Has("reason_key") {
+				try LoggerError("MenuRenderer", "'{1}' requires the undeclared capability '{2}' — its rows stay live.", ManifestKey, Name)
+				continue
+			}
+			if !_MR_IsForAhk(Declared[Name])
+				continue
+			Available := MenuCapability_Read(Name, &Err)
+			if Err != ""
+				try LoggerError("MenuRenderer", "The '{1}' capability probe gave no answer ({2}) — '{3}' stays live.", Name, Err, ManifestKey)
+			if Available == 0
+				return Map("name", Name, "reason_key", Declared[Name]["reason_key"])
+		}
+	}
+	return ""
+}
+
+; Greys a finished submenu whose feature lacks a capability it requires: every
+; row, the switch included and unticked, since nothing set here can take
+; effect, except the entries whose `fixes` names it. Declared on the enable row
+; in the manifest, so no driver lists the rows (maintainer, 2026-12-20). It
+; replaces the category-off rule. A fix row is recognised by its own manifest
+; entry here; the shared Lua renderer also follows a fix a provider hands over.
+_MR_ApplyCapabilityGate(Result, OffRule, Missing) {
+	Suffix := " — " . _MR_ReasonHead(t(Missing["reason_key"]))
+	Handle := Result.Handle
+	loop TrayMenuItemCount(Result) {
+		Position := A_Index
+		Caption := TrayMenuHandleItemText(Handle, Position - 1)
+		if Caption == ""
+			continue
+		Fixed := false
+		for Name in OffRule.Get("fixes", Map()).Get(Position, [])
+			Fixed := Fixed || Name == Missing["name"]
+		if Fixed
+			continue
+		State := TrayMenuHandleItemState(Handle, Position - 1)
+		if State == 0xFFFFFFFF
+			throw OSError(A_LastError, -1, "GetMenuState failed")
+		if !(State & 1) || OffRule["roles"].Get(Position, "plain") == "unreasoned"	; MF_GRAYED
+			Result.Rename(Position . "&", Caption . Suffix)
+		Result.Uncheck(Position . "&")
+		Result.Disable(Position . "&")
+	}
 }
 
 ; Greys a finished category submenu whose enable row reads off: one rule,

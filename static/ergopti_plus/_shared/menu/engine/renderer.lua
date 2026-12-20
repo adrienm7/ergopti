@@ -48,6 +48,8 @@ local MenuItemRef = require("menu.engine.item_ref")
 
 -- Built row -> the menu item reference naming it, shared by every instance.
 local _row_refs = require("menu.engine.row_refs")
+-- What each OS capability a feature requires answers now, shared by every instance.
+local Capabilities = require("menu.engine.capabilities")
 
 --- Captures plain source records and callback maps before a reasoned group calls native owners.
 local function reasoned_group_snapshot(value, seen)
@@ -614,6 +616,87 @@ function M.new(deps)
 					if row.tooltip == nil then row.tooltip = reason end
 				end
 				row.disabled = true
+				row.fn = nil
+				row.menu = nil
+			end
+		end
+	end
+
+	--- The first capability a menu's enable row requires that this driver's
+	--- probe answers unavailable. A capability this platform does not probe,
+	--- an unregistered one and an unanswered probe leave the menu as built.
+	--- @param manifest_key string Menu definition key.
+	--- @param menu_def table The menu's declaration.
+	--- @return string|nil name The unavailable capability.
+	--- @return table|nil declaration Its `[menu.capabilities]` entry.
+	local function unavailable_capability(manifest_key, menu_def)
+		for _, item in ipairs(menu_def) do
+			if type(item) == "table" and item.type == "toggle" and item.requires ~= nil and is_for_platform(item) then
+				local root = get_manifest_root()
+				local declared = type(root) == "table" and type(root.capabilities) == "table" and root.capabilities or {}
+				for _, name in ipairs(item.requires) do
+					local declaration = declared[name]
+					if type(declaration) ~= "table" or type(declaration.reason_key) ~= "string" then
+						Logger.error(LOG, "'%s' requires the undeclared capability '%s' — its rows stay live.",
+							manifest_key, tostring(name))
+					elseif is_for_platform(declaration) then
+						local available, err = Capabilities.read(name)
+						if err ~= nil then
+							Logger.error(LOG, "The '%s' capability probe gave no answer (%s) — '%s' stays live.",
+								name, err, manifest_key)
+						end
+						if available == false then return name, declaration end
+					end
+				end
+			end
+		end
+		return nil, nil
+	end
+
+	--- The references of every declared row that fixes a capability: the way
+	--- out stays clickable while the capability is missing.
+	--- @param name string Capability name.
+	--- @return table refs Set of « menu_key/row_id ».
+	local function capability_fix_refs(name)
+		local refs = {}
+		local root = get_manifest_root()
+		if type(root) ~= "table" then return refs end
+		for key, rows in pairs(root) do
+			if type(rows) == "table" and rows[1] ~= nil then
+				for _, row in ipairs(rows) do
+					if type(row) == "table" and type(row.fixes) == "table" and type(row.id) == "string" then
+						for _, fixed in ipairs(row.fixes) do
+							if fixed == name then refs[key .. "/" .. row.id] = true end
+						end
+					end
+				end
+			end
+		end
+		return refs
+	end
+
+	--- Greys a finished submenu whose feature lacks a capability it requires:
+	--- every row, the switch included and unticked, since nothing set here can
+	--- take effect, except the rows that fix it. Declared on the feature's
+	--- enable row in the manifest, so no driver lists the rows (maintainer,
+	--- 2026-12-20). It replaces the category-off rule: a switch the user cannot
+	--- use must not be the row the reason points to.
+	--- @param rows table Finished rows.
+	--- @param roles table Finished row -> off_rule_role.
+	--- @param reason_key string Locale key of the capability's reason.
+	--- @param fix_refs table Set of the references of the rows left live.
+	local function apply_capability_gate(rows, roles, reason_key, fix_refs)
+		local reason = i18n.get(reason_key)
+		local suffix = " — " .. reason_head(reason)
+		for _, row in ipairs(rows) do
+			local ref = _row_refs[row]
+			if row.title ~= "-" and not (ref ~= nil and fix_refs[ref]) then
+				if (not row.disabled or roles[row] == "unreasoned") and type(row.title) == "string" then
+					row.title = row.title .. suffix
+					if row.tooltip == nil then row.tooltip = reason end
+				end
+				row.disabled = true
+				row.checked = nil
 				row.fn = nil
 				row.menu = nil
 			end
@@ -2147,7 +2230,12 @@ function M.new(deps)
 		settle_previous_item()
 
 		local finished = normalize_separators(result)
-		if off_reason_key ~= nil then apply_category_off(finished, roles, off_reason_key) end
+		local missing, capability = unavailable_capability(manifest_key, menu_def)
+		if missing ~= nil then
+			apply_capability_gate(finished, roles, capability.reason_key, capability_fix_refs(missing))
+		elseif off_reason_key ~= nil then
+			apply_category_off(finished, roles, off_reason_key)
+		end
 		return finished
 	end
 

@@ -2544,6 +2544,12 @@ end
 Boot.mark("UI: karabiner.init")
 Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 
+-- Once per boot, over the final remap facade: every feature the manifest marks
+-- `requires = ["remap_runtime"]` greys while this probe answers false
+-- (_shared/menu/engine/capabilities.lua). A facade that failed to load is nil,
+-- which the probe answers as a missing engine.
+require("tap_hold.ui.tap_holds_status").register_capability(karabiner)
+
 Logger.debug(LOG, "Starting user interface components…")
 local menubar = menu.start(
 	base_dir, hotfiles, gestures,

@@ -651,6 +651,27 @@ reader is a maintainer decision; `test-menu-category-off-rule.cjs` and the
 built-menu test of each driver hold the rule. A pause greys no parent on any
 driver (EDD-1): the rows that wait for the resume are greyed inside their submenu.
 
+### project-a-missing-capability-greys-its-feature
+
+Maintainer rule (2026-12-20): every feature that needs an engine the OS can
+lack is greyed while it is missing, with nobody listing its rows. A feature
+declares the capability once, `requires = [name]` on its enable `toggle`;
+`[menu.capabilities.<name>]` gives its `reason_key` and the drivers that probe
+it. Each probing driver registers one probe at boot, under the owner of the
+engine (`_shared/menu/engine/capabilities.lua`,
+`MenuCapability_Register` in `windows/menu/engine/manifest_menu.ahk`): the same owner may register again,
+since tests run a boot or `main()` several times in one Lua state, another is
+refused. It is read at every build; while it answers false both renderers grey the whole
+submenu with « label — head of the reason », the switch unticked, instead of
+the category-off rule, and keep live only the command rows declaring `fixes`
+for it. nil or no probe leaves the menu live. `remap_runtime` covers Tap-Holds
+and the key combinations: macOS answers from the owned runtime's red blocks
+(`tap_holds_status.remap_runtime_available`), Linux from the grabbed capture
+(`tap_hold/ui/remap_capability.lua`, polled by the idle loop to rebuild the
+tray), Windows not at all (its hooks are in-process). Action: a menu module
+that drives an engine builds menus that require its capability, or joins the
+justified `EXEMPT` of `test-menu-capability-gating.cjs`, which fails otherwise.
+
 ### project-a-local-version-greys-its-update-rows
 
 Maintainer decision (2026-10-01): a feature a build cannot use is drawn
