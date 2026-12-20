@@ -15,7 +15,9 @@
  *    probe, a second run, a run on the base commit. No error text is read and
  *    nothing is called flaky.
  * 2. A check or test file the base does not have cannot be pre-existing: its
- *    red blocks.
+ *    red blocks. A red Lua suite whose file list mixes files the base has with
+ *    files it lacks is split (classifyNewFiles): the new files are judged
+ *    alone, and only the files the base has are compared with the base.
  * 3. The base runs in a temporary detached worktree, in the main checkout's
  *    ignored .claude/worktrees folder, with the isolated Git
  *    environment; its node_modules junction is removed with rmdir before the
@@ -69,6 +71,39 @@ function classifyFailures({ failed, requiresOf, missing, retry, baseline }) {
 		preExisting: stillRed.filter((id) => redOnBase.has(id)),
 		blocking: stillRed.filter((id) => !redOnBase.has(id))
 	};
+}
+
+/**
+ * Judges a red file-list gate whose list holds files the base lacks, which the
+ * base therefore cannot run as listed. The files the base lacks run alone on
+ * the change: red, they block. The files the base has run alone on the change:
+ * green, they passed alone; red, they run on the base, where red makes them
+ * pre-existing and green (or a base that cannot run them) makes them block.
+ * A gate red only when its two halves run together blocks too.
+ * @param {object} input Split inputs.
+ * @param {string} input.gate Gate name.
+ * @param {string[]} input.newFiles Listed files the base lacks.
+ * @param {string[]} input.oldFiles Listed files the base has.
+ * @param {(files: string[]) => boolean} input.runChange Runs files on the change; true when red.
+ * @param {(files: string[]) => {failed: string[], unknown: string[]}} input.runBase Runs files on the base.
+ * @returns {{environment: object[], passedAlone: string[], preExisting: string[], blocking: string[]}}
+ */
+function classifyNewFiles({ gate, newFiles, oldFiles, runChange, runBase }) {
+	const verdict = { environment: [], passedAlone: [], preExisting: [], blocking: [] };
+	const created = `${gate} (files the base lacks: ${newFiles.join(', ')})`;
+	const existing = `${gate} (files the base has)`;
+	if (newFiles.length > 0 && runChange(newFiles)) verdict.blocking.push(created);
+	if (oldFiles.length > 0) {
+		if (!runChange(oldFiles)) verdict.passedAlone.push(existing);
+		else {
+			const base = runBase(oldFiles);
+			const redOnBase = base.unknown.length === 0 && base.failed.length > 0;
+			(redOnBase ? verdict.preExisting : verdict.blocking).push(existing);
+		}
+	}
+	if (verdict.blocking.length === 0 && verdict.preExisting.length === 0)
+		verdict.blocking.push(`${gate} (red only when all its files run together)`);
+	return verdict;
 }
 
 /**
@@ -189,6 +224,7 @@ function createBaseWorktree(repoRoot, baseRef) {
 
 module.exports = {
 	classifyFailures,
+	classifyNewFiles,
 	createBaseWorktree,
 	describeVerdict,
 	redChecksFromJournals

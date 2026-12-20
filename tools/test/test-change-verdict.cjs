@@ -205,6 +205,63 @@ assert.equal(
 	'a gate the base cannot run proves nothing and blocks'
 );
 
+// ==================================================
+// ==================================================
+// ======= Lua suites listing files the base lacks ==
+// ==================================================
+// ==================================================
+
+// A change that adds a test file left the base unable to run the listed suite,
+// so every red of it blocked, a host-only one included (2026-12-20: an IPv6
+// probe in a container without IPv6). The new files are now judged alone, and
+// the files the base has are compared with the base.
+const NEW = ['driver/tests/unit/test_new.lua'];
+const OLD = ['driver/tests/unit/test_old.lua'];
+/**
+ * Splits a red Lua suite with fake runs.
+ * @param {string[]} redOnChange Files whose run on the change is red.
+ * @param {{failed: string[], unknown: string[]}} base Run of the old files on the base.
+ * @returns {object} The verdict.
+ */
+const split = (redOnChange, base) =>
+	Verdict.classifyNewFiles({
+		gate: 'linux',
+		newFiles: NEW,
+		oldFiles: OLD,
+		runChange: (files) => files.some((file) => redOnChange.includes(file)),
+		runBase: () => base
+	});
+const suiteRedOnBase = { failed: ['linux'], unknown: [] };
+const suiteGreenOnBase = { failed: [], unknown: [] };
+
+verdict = split([...NEW], suiteGreenOnBase);
+assert.equal(verdict.blocking.length, 1, 'a red new file blocks');
+assert.match(verdict.blocking[0], /files the base lacks/);
+
+verdict = split([...OLD], suiteRedOnBase);
+assert.deepEqual(verdict.blocking, [], 'an existing file also red on the base does not block');
+assert.equal(verdict.preExisting.length, 1, 'it is pre-existing');
+
+verdict = split([...OLD], suiteGreenOnBase);
+assert.equal(verdict.blocking.length, 1, 'an existing file newly red blocks');
+assert.match(verdict.blocking[0], /files the base has/);
+
+verdict = split([...OLD], { failed: [], unknown: ['linux'] });
+assert.equal(
+	verdict.blocking.length,
+	1,
+	'a base that cannot run the existing files proves nothing'
+);
+
+verdict = split([...NEW, ...OLD], suiteRedOnBase);
+assert.equal(verdict.blocking.length, 1, 'a red new file blocks even beside a pre-existing red');
+assert.equal(verdict.preExisting.length, 1);
+
+verdict = split([], suiteRedOnBase);
+assert.equal(verdict.blocking.length, 1, 'a suite red only when its files run together blocks');
+assert.match(verdict.blocking[0], /together/);
+assert.equal(verdict.passedAlone.length, 1, 'the existing files passed alone');
+
 console.log(
-	'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block.'
+	'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block, new test files are judged alone.'
 );

@@ -2056,6 +2056,19 @@ function baselineContext(baseRef) {
 			);
 			return { failed: Verdict.redChecksFromJournals(journal), unknown };
 		},
+		/**
+		 * The listed files the base lacks; none when the base cannot be checked
+		 * out, so its gate stays unknown there and blocks.
+		 */
+		lacks(files) {
+			let baseRoot;
+			try {
+				baseRoot = root();
+			} catch {
+				return [];
+			}
+			return files.filter((file) => !fs.existsSync(path.join(baseRoot, file)));
+		},
 		/** Runs one whole gate on the base; one the base cannot run is unknown there. */
 		gate(gate, info) {
 			const unknown = { failed: [], unknown: [gate] };
@@ -2154,6 +2167,23 @@ function judgeRed(gate, info, res, baseline) {
 				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
 			},
 			baseline: (ids) => baseline.js(ids)
+		});
+	} else if (
+		LUA_GATES.has(gate) &&
+		Array.isArray(info.files) &&
+		baseline.lacks(info.files).length > 0
+	) {
+		const newFiles = baseline.lacks(info.files);
+		const isRedRun = (run) => !(run.status === 0 && !run.signal && !run.error);
+		console.log(
+			`verify-change: ${gate} lists ${newFiles.length} file(s) the base lacks; judging them alone...`
+		);
+		verdict = Verdict.classifyNewFiles({
+			gate,
+			newFiles,
+			oldFiles: info.files.filter((file) => !newFiles.includes(file)),
+			runChange: (files) => isRedRun(runLuaFiles(gate, files, gateRoot)),
+			runBase: (files) => baseline.gate(gate, { ...info, files })
 		});
 	} else
 		verdict = Verdict.classifyFailures({
