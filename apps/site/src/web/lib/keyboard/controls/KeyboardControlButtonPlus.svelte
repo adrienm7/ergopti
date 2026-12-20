@@ -1,6 +1,7 @@
 <script>
+	import { get } from 'svelte/store';
 	import * as stores_infos from '#lib/stores_infos.js';
-	import { KEYCAP_LAYER, NAV_LAYER } from '#lib/keyboard/siteKeyboard.js';
+	import { KEYCAP_LAYER, NAV_LAYER, keptLayer, shownModel } from '#lib/keyboard/siteKeyboard.js';
 
 	export let id;
 
@@ -12,20 +13,20 @@
 		layerValue = config.layer;
 	});
 
+	// The layer stays unless the other variant cannot show it: a dead key only
+	// one variant has, or the navigation layer, Ergopti+'s own.
 	function togglePlus() {
-		let newPlus;
-		let newLayer = layerValue;
-
-		if (plusValue === 'yes') {
-			newPlus = 'no';
-
-			// The navigation layer is Ergopti+'s own.
-			if (layerValue === NAV_LAYER) {
-				newLayer = KEYCAP_LAYER;
-			}
-		} else {
-			newPlus = 'yes';
-		}
+		const newPlus = plusValue === 'yes' ? 'no' : 'yes';
+		const models = get(stores_infos.layoutModels);
+		const newLayer = models
+			? keptLayer(
+					shownModel(models, { plus: newPlus }),
+					newPlus === 'yes' && models.plus !== null,
+					layerValue
+				)
+			: newPlus === 'no' && layerValue === NAV_LAYER
+				? KEYCAP_LAYER
+				: layerValue;
 
 		stores_infos[id].update((current) => ({
 			...current,

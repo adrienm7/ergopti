@@ -15,7 +15,9 @@
  * look of Ergopti's first site (keyviz's classic look: finger hues, light
  * white type, black function keys, Win and Option spelled out), with the
  * download buttons in a bar above the frame unless a page turns them off;
- * the accessibility menu's high contrast gives keyviz's contrast look.
+ * the accessibility menu's high contrast gives keyviz's contrast look. A
+ * drawing left on a dead key another layout or version lacks goes back to
+ * its keycap view when the header switches, without an error.
  *
  * FEATURES & RATIONALE:
  * 1. Expected characters come from the same .keylayout read by the same
@@ -344,6 +346,87 @@ async function exerciseBoardWithoutDownloads(page) {
 }
 
 /**
+ * A drawing on a dead key of the current Ergopti goes back to its keycap view
+ * when the header switches to a version that lacks that dead key: the layer
+ * select once labelled the stale layer against the new model and threw
+ * (« reading 'terminator' »), so the layout never loaded.
+ */
+async function exerciseDeadKeyAcrossVersions(page) {
+	const errors = [];
+	const onError = (error) => errors.push(String(error));
+	const onConsole = (message) => {
+		if (message.type() === 'error') errors.push(message.text());
+	};
+	page.on('pageerror', onError);
+	page.on('console', onConsole);
+	try {
+		const layer = page.locator('#keyboard-layer-presentation');
+		const version = page.locator('#version-selection');
+		await page
+			.locator('#keyboard_presentation [data-key-id="KeyA"]')
+			.waitFor({ state: 'attached' });
+		const latest = await version.inputValue();
+		const archived = (
+			await version.locator('option').evaluateAll((options) => options.map((o) => o.value))
+		).filter((value) => value !== latest);
+		const deadLayers = (
+			await layer.locator('option').evaluateAll((options) => options.map((o) => o.value))
+		).filter((value) => value.startsWith('dead:'));
+		assert.ok(
+			archived.length > 0 && deadLayers.length > 0,
+			'Versions and dead keys to switch between'
+		);
+		let exercised = false;
+		for (const older of archived) {
+			for (const dead of deadLayers) {
+				await version.selectOption(latest);
+				await expectLayer(
+					page,
+					'presentation',
+					await layer.inputValue(),
+					'The latest version shows'
+				);
+				await layer.selectOption(dead);
+				await expectLayer(page, 'presentation', dead, 'The dead key layer shows');
+				await version.selectOption(older);
+				// The bug threw as the header published the older layout.
+				await page.waitForTimeout(500);
+				if (errors.length) break;
+				// The older version either has this dead key (the layer stays) or not (the keycap view).
+				await page.waitForFunction(
+					([id, value]) => {
+						const select = document.getElementById(id);
+						return (
+							select &&
+							[...select.options].some((option) => option.value === select.value) &&
+							(select.value === value || select.value === 'Visuel')
+						);
+					},
+					['keyboard-layer-presentation', dead],
+					{ timeout: 10000 }
+				);
+				if ((await layer.inputValue()) === 'Visuel') {
+					exercised = true;
+					break;
+				}
+			}
+			if (exercised || errors.length) break;
+		}
+		assert.deepEqual(errors, [], 'No error when the layout switches under a dead key');
+		await page
+			.locator('#keyboard_presentation [data-key-id="KeyA"]')
+			.waitFor({ state: 'attached' });
+		assert.ok(exercised, 'Some older version lacks a dead key of the latest one');
+		await version.selectOption(latest);
+		await layer.selectOption('Visuel');
+		await expectLayer(page, 'presentation', 'Visuel');
+	} finally {
+		page.off('pageerror', onError);
+		page.off('console', onConsole);
+	}
+}
+
+/**
  * Every board interaction of the site's keyboards.
  * @param {import('playwright').Page} page
  * @param {string} origin - The served site's origin.
@@ -356,6 +439,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await exerciseBoardLook(page);
 	await exerciseBoardClicks(page, model);
 	await exerciseBoardTools(page);
+	await exerciseDeadKeyAcrossVersions(page);
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardSelectors(page, model);
 	await exerciseBoardWithoutDownloads(page);

@@ -18,7 +18,6 @@ contrast look instead, and the drawing follows that setting as it changes.
 	import { onMount } from 'svelte';
 	import * as stores_infos from '#lib/stores_infos.js';
 	import {
-		KEYCAP_LAYER,
 		NAV_LAYER,
 		characterName,
 		keyboardLabels,
@@ -28,7 +27,6 @@ contrast look instead, and the drawing follows that setting as it changes.
 		loadNavOverlay,
 		registerKeyboard,
 		storeLayer,
-		storeLayerState,
 		unregisterKeyboard
 	} from '#lib/keyboard/siteKeyboard.js';
 
@@ -75,14 +73,9 @@ contrast look instead, and the drawing follows that setting as it changes.
 					});
 				return;
 			}
-			// A dead key of the previous layout is not one of this layout's: the
-			// drawing goes back to its keycap view.
-			const shown = current.plus === 'yes' && models.plus ? models.plus : models.standard;
-			const { deadKey } = storeLayerState(current.layer);
-			if (deadKey !== null && !Object.hasOwn(shown.deadKeys, deadKey)) {
-				config.update((value) => ({ ...value, layer: KEYCAP_LAYER }));
-				return;
-			}
+			// A store never names a dead key its model lacks: setLayoutModels and
+			// the plus toggle move it to the keycap view first (keptLayer), and
+			// keyboardOptions refuses one that slips through.
 			const extra = { ...(hands ? { hands } : {}), ...(only ? { only } : {}) };
 			const { model, geometry, options, colors, layerState, overlays, colorLegend } =
 				keyboardOptions(models, current, nav, labels, extra);

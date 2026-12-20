@@ -35,6 +35,7 @@
  */
 
 import { asset } from '$app/paths';
+import { get } from 'svelte/store';
 import {
 	deadKeyText,
 	getGeometry,
@@ -46,6 +47,7 @@ import {
 import characterFrequencies from '#lib/keyboard/data/characterFrequencies.json';
 import repoPaths from '#manifest/paths.json';
 import { publicRoot as manifestPublicRoot } from '#lib/publicRoot.js';
+import * as stores_infos from '#lib/stores_infos.js';
 import productsManifest from '#manifest/products.json';
 
 // ============================
@@ -247,6 +249,51 @@ export function storeLayer(state) {
 	const value = STORE_VALUES[state.layer] ?? state.layer;
 	if (state.deadKey === null) return value;
 	return layerStateId(state);
+}
+
+/**
+ * The model a drawing shows: the plus variant when its store asks for it and
+ * the layout has one, the standard layout otherwise.
+ * @param {{standard: object, plus: object|null}} models - From loadLayoutModels.
+ * @param {{plus: string}} config - The drawing's store.
+ * @returns {object} A layout model.
+ */
+export function shownModel(models, config) {
+	return config.plus === 'yes' && models.plus ? models.plus : models.standard;
+}
+
+/**
+ * The layer a drawing keeps when what it shows changes (another layout or
+ * version, the plus variant on or off): its own, or the keycap view when that
+ * layer opens a dead key the newly shown model does not have, or is the
+ * navigation layer of a plus variant no longer shown.
+ * @param {object} model - The model the drawing will show.
+ * @param {boolean} plus - Whether it will show the plus variant.
+ * @param {string} layer - The store's layer value.
+ * @returns {string} A store layer value valid for that model.
+ */
+export function keptLayer(model, plus, layer) {
+	const { deadKey } = storeLayerState(layer);
+	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey)) return KEYCAP_LAYER;
+	if (!plus && layer === NAV_LAYER) return KEYCAP_LAYER;
+	return layer;
+}
+
+/**
+ * Publishes the layout models of a new layout or version. Every drawing first
+ * leaves a layer the new layout cannot show, so no subscriber (a drawing, its
+ * layer select) ever reads a store naming a dead key its model lacks.
+ * @param {{name: string, standard: object, plus: object|null}} models - From loadLayoutModels.
+ */
+export function setLayoutModels(models) {
+	for (const store of Object.values(stores_infos)) {
+		const config = typeof store?.subscribe === 'function' ? get(store) : null;
+		if (!config || typeof config !== 'object' || !Object.hasOwn(config, 'emplacement')) continue;
+		const plus = config.plus === 'yes' && models.plus !== null;
+		const layer = keptLayer(shownModel(models, config), plus, config.layer);
+		if (layer !== config.layer) store.update((value) => ({ ...value, layer }));
+	}
+	stores_infos.layoutModels.set(models);
 }
 
 // ==============================
@@ -458,6 +505,8 @@ function stateLabel(model, value, labels) {
 	const { layer, deadKey } = storeLayerState(value);
 	const words = labels.layers[layer] ?? layer;
 	if (deadKey === null) return words;
+	if (!Object.hasOwn(model.deadKeys, deadKey))
+		throw new Error(`The layer ${value} opens a dead key the shown layout does not have`);
 	return `${labels.deadKeyChoice} ${deadKeyText(model.deadKeys[deadKey].terminator)} + ${words}`;
 }
 
