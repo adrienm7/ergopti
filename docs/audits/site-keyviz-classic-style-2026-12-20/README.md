@@ -9,17 +9,18 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 
 ## The images
 
-| File                                       | What it shows                                                   |
-| ------------------------------------------ | --------------------------------------------------------------- |
-| `0-side-by-side.png`                       | `/ergopti`: target, dev before the change, restored             |
-| `1-target-a2dea9b9fb-ergopti-1440.png`     | `/ergopti` at `a2dea9b9fb`, the look to restore                 |
-| `2-before-dev-244bbd1c19-ergopti-1440.png` | `/ergopti` on dev before the change                             |
-| `3-after-restored-ergopti-1440.png`        | `/ergopti` restored                                             |
-| `4-keys-zoom-2x.png`                       | the keys at twice the size, target and restored: the adjustment |
-| `5-presentation-target.png`                | `/ergopti/presentation`, every drawing, at `a2dea9b9fb`         |
-| `6-presentation-restored.png`              | `/ergopti/presentation`, every drawing, restored                |
-| `7-board-2x-old-over-new.png`              | the presentation board at 2x, target above, restored below      |
-| `8-dead-key-variants-2x.png`               | the three dead-key marks on the same board at 2x, to choose one |
+| File                                       | What it shows                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `0-side-by-side.png`                       | `/ergopti`: target, dev before the change, restored                                        |
+| `1-target-a2dea9b9fb-ergopti-1440.png`     | `/ergopti` at `a2dea9b9fb`, the look to restore                                            |
+| `2-before-dev-244bbd1c19-ergopti-1440.png` | `/ergopti` on dev before the change                                                        |
+| `3-after-restored-ergopti-1440.png`        | `/ergopti` restored                                                                        |
+| `4-keys-zoom-2x.png`                       | the keys at twice the size, target and restored: the adjustment                            |
+| `5-presentation-target.png`                | `/ergopti/presentation`, every drawing, at `a2dea9b9fb`                                    |
+| `6-presentation-restored.png`              | `/ergopti/presentation`, every drawing, restored                                           |
+| `7-board-2x-old-over-new.png`              | the presentation board at 2x, target above, restored below                                 |
+| `8-dead-key-variants-2x.png`               | the three dead-key marks on the same board at 2x, to choose one, and a Bépo dead-key board |
+| `9-ergol-stacked-pairs-2x.png`             | Ergo-L's keycap and dead-key boards at 2x: its stacked pairs                               |
 
 ## What returned
 
@@ -158,3 +159,23 @@ maintainer chooses; the others then go):
 - C, `rim`: a dashed white inner rim, and the words in the key's tooltip.
 
 Whatever the mark, a dead key's accessible name says it: « touche morte ^ » (the view model's `deadKey` label).
+
+## Stacked marks and their ink
+
+The « ¨ » dead key stacked « _ » over « ¨ »: drawn at the slots' line boxes, the low line's ink sat at the foot of its
+slot and the diaeresis's at the top of its own, so the two met small in the middle of the key. A spacing diacritic,
+a superscript or subscript, « _ », « ° »… keeps its ink small and high or low in its em box; plain punctuation
+(« : » over « . », the first site's own stacks) does not. In a browser, keyviz now measures each stacked glyph's ink
+in the legends' font (a canvas, measured again when a web font subset loads) and:
+
+- draws a mark (one symbol, not a letter, digit or plain punctuation, its ink under half an em and off its centre by
+  more than 0.15 em) at a character's size, 0.4 of a key, its ink centred on its slot;
+- keeps everything else on the first site's line boxes and size;
+- shrinks the marks, then both glyphs, down to the smallest legend, until the two inks keep 0.04 of a key between
+  them, and keeps both inks 0.04 of a key inside the key.
+
+The site's dead-key views now print as its keycap view does (a letter and its capital show the capital), so « Ĥ »
+no longer stacks over « ĥ ». Checked on the real ink at 2x: Ergopti and Bépo in the keycap view and every dead-key
+view (the browser walk's `exerciseStackedInk`, which fails on « \_ » over « ¨ » 1.4 px apart without this), and
+Ergo-L's 51 stacked pairs (`9-ergol-stacked-pairs-2x.png`): no two inks closer than 0.04 of a key, none outside its
+key. Without a browser (tests, server rendering), the renderer keeps the slots.
