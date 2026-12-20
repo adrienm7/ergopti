@@ -1293,10 +1293,7 @@ try {
 	for (const resolver of [repoPaths.MANIFEST_REL, products.MANIFEST_REL])
 		put(resolver, fs.readFileSync(path.join(repository, resolver)));
 	for (const lib of ['repo-paths.cjs', 'products.cjs'])
-		put(
-			path.posix.join('tools', 'lib', lib),
-			fs.readFileSync(path.join(__dirname, '..', 'lib', lib))
-		);
+		put(repoPaths.rel('tools.lib', lib), fs.readFileSync(repoPaths.abs('tools.lib', lib)));
 	put(
 		'static/ergopti_plus/_shared/ui/apps.manifest.json',
 		JSON.stringify({ window_title: { prefix: 'Ergoptia', separator: ' — ', product_names: [] } })
