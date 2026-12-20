@@ -10,7 +10,8 @@
  * manifest/products.json, the figures, and a best-of list. The step needs only
  * the repository's own dependencies, not Remotion, so it runs wherever Node
  * does; a site or driver change that breaks it fails here, not at a release
- * render.
+ * render. It runs the step with --data-only, so the check never hard-links
+ * the repository's files into the app's public folder.
  * ==============================================================================
  */
 
@@ -25,8 +26,22 @@ const products = require('../lib/products.cjs');
 const script = repoPaths.abs('video', 'src', 'common', 'scripts', 'prepare.mjs');
 const output = repoPaths.abs('video', '_generated', 'driver-data.json');
 
-const run = spawnSync(process.execPath, [script], { cwd: repoPaths.REPO_ROOT, encoding: 'utf8' });
+// A file the public mirror would hard-link: the gate must leave its link count
+// alone, or the checkout's own tests that refuse aliased sources fail after it.
+const mirrored = repoPaths.abs(
+	'site_img',
+	fs
+		.readdirSync(repoPaths.abs('site_img'))
+		.find((name) => fs.statSync(repoPaths.abs('site_img', name)).isFile())
+);
+const linksBefore = fs.statSync(mirrored).nlink;
+const run = spawnSync(process.execPath, [script, '--data-only'], {
+	cwd: repoPaths.REPO_ROOT,
+	encoding: 'utf8'
+});
 assert.equal(run.status, 0, `the video's data step failed:\n${run.stderr}${run.stdout}`);
+
+assert.equal(fs.statSync(mirrored).nlink, linksBefore, 'the data step hard-linked a source');
 
 const data = JSON.parse(fs.readFileSync(output, 'utf8'));
 assert.deepEqual(data.product, {

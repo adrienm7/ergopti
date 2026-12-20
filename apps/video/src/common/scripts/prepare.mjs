@@ -9,7 +9,11 @@
 //      hotstring trigger the scenes demonstrate, looked up in the driver's
 //      hotstring files. A trigger that no longer exists fails the run.
 //
-// Run by every npm script that starts the studio or renders.
+// Run by every npm script that starts the studio or renders. --data-only
+// writes the data file alone: a check of the data step must not hard-link
+// the repository's files into public/, since a second link to a tracked file
+// is what the macOS fixture builder refuses in the same checkout.
+// Usage: node src/common/scripts/prepare.mjs [--data-only]
 
 import {
 	existsSync,
@@ -212,7 +216,9 @@ function loadHotstringIndex() {
 // ==========================
 // ==========================
 
-for (const [published, source] of Object.entries(PUBLIC_MIRRORS)) mirror(published, source);
+const DATA_ONLY = process.argv.slice(2).includes('--data-only');
+if (!DATA_ONLY)
+	for (const [published, source] of Object.entries(PUBLIC_MIRRORS)) mirror(published, source);
 
 const site = await loadSiteFacts();
 const colors = Object.fromEntries(site.hotstringCategories.map((c) => [c.id, c.color]));
