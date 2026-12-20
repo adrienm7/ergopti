@@ -1881,9 +1881,9 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
   gone, and since 2026-11-22 so is the `replace` section (below).
 - Its default follows the layout that types: « ù » on AZERTY, « ; » on
   QWERTY, the manifest default « ★ » elsewhere. One source:
-  `_shared/hotstrings/data/magic_key.json` (`layout_families`, probed on the
+  `packages/features/hotstrings/catalog/common/magic_key.json` (`layout_families`, probed on the
   base level of named keys), read by `packages/features/hotstrings/src/common/magic_key_rules.lua`
-  and `_shared/hotstrings/data/magic_key.ahk`, replaying
+  and `packages/features/hotstrings/src/windows/data/magic_key.ahk`, replaying
   `packages/features/hotstrings/tests/common/unit/magic_key_vectors.json`. Linux accepts any
   one character, as Windows and macOS do.
 - Hotstring data (catalogues, extensions, personal files) always writes the

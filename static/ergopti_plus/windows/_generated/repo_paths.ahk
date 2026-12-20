@@ -61,6 +61,7 @@ class RepoPaths {
 		"github.workflows", ".github/workflows",
 		"hotstrings_web", "packages/features/hotstrings-web",
 		"hotstrings", "packages/features/hotstrings",
+		"hotstrings.catalog", "packages/features/hotstrings/catalog",
 		"keyviz", "packages/layout/keyviz",
 		"analyzer", "packages/analysis/analyzer",
 		"optimizer", "packages/analysis/optimizer",

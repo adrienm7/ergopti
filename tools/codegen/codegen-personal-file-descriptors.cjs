@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = 'static/ergopti_plus/_shared/hotstrings/data/catalogue/personal_files.json';
+const SOURCE = repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', 'personal_files.json');
 const LUA_OUTPUT = repoPaths.rel(
 	'hotstrings',
 	'_generated',

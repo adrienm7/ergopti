@@ -36,6 +36,7 @@
 				"fs",
 				"gestures",
 				"hotstrings",
+				"hotstrings-catalog",
 				"hotstrings-web",
 				"i18n",
 				"install",

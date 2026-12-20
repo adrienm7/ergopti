@@ -247,7 +247,7 @@ identity masks (`prochaine` > `prochaine`) that never fire.
 
 `template = true` on a personal hotstring turns its `output` into a template
 (`{clipboard}`, `{date:YYYY-MM-DD}`, `{key:mod+v}`, filters, blocks); every other
-entry keeps literal braces. `_shared/hotstrings/data/template_variables.json` is
+entry keeps literal braces. `packages/features/hotstrings/catalog/common/template_variables.json` is
 the one registry (variables, filters, limits, key names, refusal vocabulary,
 per-OS availability, preview samples, examples) read by the Lua engine
 (`packages/features/hotstrings/src/common/template/`), the JavaScript port of the editor
@@ -476,7 +476,7 @@ the master, and each submenu's « check all » is the row that switches them.
 
 ### project-hotstring-language-packs-and-opt-in
 
-Language-specific hotstrings live in `_shared/hotstrings/data/catalogue/<language>/`
+Language-specific hotstrings live in `packages/features/hotstrings/catalog/common/catalogue/<language>/`
 and are declared in `_index.toml [languages]`; each file loads as the group
 `<language>_<stem>` (config, manifest and menu key). Resolve bundled TOML paths
 through the driver's single helper, never by concatenating `<cat>.toml`. Every
@@ -890,5 +890,5 @@ The magic key is the configured `hotstrings.trigger_char`, never a physical
 key (maintainer's decisions of 2026-11-21 and 2026-11-22,
 `maintainer-decisions.md`). No key is remapped to it: never reintroduce a
 user-chosen, detected or layout-declared physical source. Its layout default and its « ★ (ù) » display live in
-`_shared/hotstrings/data/magic_key.json`; a driver that shows the magic key
+`packages/features/hotstrings/catalog/common/magic_key.json`; a driver that shows the magic key
 calls the shared display rule instead of substituting ★ itself.

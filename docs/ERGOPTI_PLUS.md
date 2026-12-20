@@ -162,8 +162,8 @@ ne jamais l'éditer à la main.
 | `_shared/menu/data/menu_manifest.json` (862 l)                                       | l'arbre de menu : ordre, types, filtres de plateforme                        | **oui** (`build:menu`)     | Windows + macOS. **Pas Linux**                      | `test-menu-manifest`, `test:manifest-equivalence` |
 | `_shared/shortcuts/data/actions/actions.toml` (765 l)                                | le catalogue d'actions : id, plateforme, ordre, paramètres                   | non                        | les trois drivers                                   | `test-gesture-slots-single-source`                |
 | `_shared/shortcuts/data/actions/modifier_chords.json`                                | **le seul fichier exprimant une équivalence de modificateur par OS**         | non                        | les trois + le générateur Karabiner                 | —                                                 |
-| `_shared/hotstrings/data/catalogue/*.toml` (2 994 entrées)                           | les hotstrings livrées, par catégorie                                        | non                        | les trois                                           | corpus `hotstrings/`                              |
-| `_shared/hotstrings/data/catalogue/priority.json`                                    | les 3 rangs de priorité (10/30/50)                                           | non                        | Windows + macOS                                     | `test:priority-parity`                            |
+| `packages/features/hotstrings/catalog/common/catalogue/*.toml` (2 994 entrées)       | les hotstrings livrées, par catégorie                                        | non                        | les trois                                           | corpus `hotstrings/`                              |
+| `packages/features/hotstrings/catalog/common/catalogue/priority.json`                | les 3 rangs de priorité (10/30/50)                                           | non                        | Windows + macOS                                     | `test:priority-parity`                            |
 | `_shared/tap_hold/data/defaults.toml` (430 l)                                        | défauts tap-hold ⚠ **deux espaces de noms non reliés dans un seul fichier** | non                        | Windows + Linux (`[tap_hold.*]`) ; macOS (`[hs_*]`) | corpus `tap_hold/`                                |
 | `_shared/core/timing/data/constants.toml` (523 l)                                    | tous les délais nommés                                                       | non                        | les trois                                           | `test-keystats-timings-single-source` etc.        |
 | `_shared/core/ui/data/tooltip/constants.toml` (360 l)                                | style visuel de l'infobulle                                                  | non                        | Windows + macOS (échec bruyant si manquant)         | `test:tooltip-shared-style` (partiel)             |
@@ -315,14 +315,14 @@ aujourd'hui.
 | 4   | un matcher **écrit dans un fichier de test AHK**                            | personne (fixture)                                                                          |
 | 5   | un algorithme de référence JS dans un script de mutation                    | personne                                                                                    |
 
-**Données** : `_shared/hotstrings/data/catalogue/<catégorie>.toml`. La forme réelle d'une entrée :
+**Données** : `packages/features/hotstrings/catalog/common/catalogue/<catégorie>.toml`. La forme réelle d'une entrée :
 
 ```toml
 [[assign]]
 " #!" = { output = " := ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = true }
 ```
 
-⚠ `_shared/hotstrings/data/catalogue/schema.md` décrit un **format qui n'existe pas** (`trigger` /
+⚠ `packages/features/hotstrings/catalog/common/catalogue/schema.md` décrit un **format qui n'existe pas** (`trigger` /
 `replacement` / `flags[]`). Ignorez-le ; les champs réels sont ceux ci-dessus plus
 `is_case_sensitive_strict` (utilisé par 1 302 entrées, documenté nulle part) et les blocs
 `[_meta]` / `[_meta.sections]` / `sections_order` / `section_priorities`.
@@ -860,9 +860,9 @@ l'autorise. Si votre fonctionnalité existe sur Linux, ajoutez-la — c'est le d
 
 | Je veux changer…                                                | J'édite                                                                                        | Puis                                                                                                                                       |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Le texte ou les flags d'une hotstring                           | `_shared/hotstrings/data/catalogue/<catégorie>.toml`                                           | rien d'autre. Les trois drivers lisent ce fichier. Supprimer le cache `.tsv` si le côté Windows semble périmé (il s'auto-répare par mtime) |
+| Le texte ou les flags d'une hotstring                           | `packages/features/hotstrings/catalog/common/catalogue/<catégorie>.toml`                       | rien d'autre. Les trois drivers lisent ce fichier. Supprimer le cache `.tsv` si le côté Windows semble périmé (il s'auto-répare par mtime) |
 | Le délai / la couleur / l'infobulle par défaut d'une catégorie  | le bloc `[_meta]` / `[_meta.sections]` de ce TOML                                              | `npm run test:js`                                                                                                                          |
-| Le repli global de délai / couleur                              | `_shared/hotstrings/data/catalogue/defaults.toml`                                              | les deux drivers échouent bruyamment sur une clé manquante — lancer les deux suites                                                        |
+| Le repli global de délai / couleur                              | `packages/features/hotstrings/catalog/common/catalogue/defaults.toml`                          | les deux drivers échouent bruyamment sur une clé manquante — lancer les deux suites                                                        |
 | Un rang de priorité de collision                                | `priority.json` **et** les constantes `HSE_PRIORITY_*` (AHK) **et** `PRIORITY_*` (macOS)       | `npm run test:priority-parity` (scan de texte sur les trois)                                                                               |
 | Quels caractères terminent un mot                               | `_shared/core/text/data/domain/Terminators.spec.js`                                            | `npm run codegen:terminators`, puis les trois suites. **Ne jamais** éditer les deux fichiers générés                                       |
 | Le plafond de tampon                                            | 4 sites : le moteur partagé, deux fichiers AHK, et `macos/hotstrings/engine/expander/init.lua` | ⚠ la barrière de parité de plafond **ne vérifie pas le site macOS** (d'où la valeur 500 contre 256 ailleurs)                              |
@@ -907,7 +907,7 @@ que le terminateur n'est jamais consommé.
 
 ### 10.6 Ajouter ou modifier une hotstring livrée
 
-Un seul fichier : `_shared/hotstrings/data/catalogue/<catégorie>.toml`. Les champs réels sont
+Un seul fichier : `packages/features/hotstrings/catalog/common/catalogue/<catégorie>.toml`. Les champs réels sont
 `output`, `is_word`, `is_case_sensitive`, `is_case_sensitive_strict`, `auto_expand`,
 `final_result`. Les trois drivers lisent le TOML directement.
 

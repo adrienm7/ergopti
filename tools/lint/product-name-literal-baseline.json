@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 3161,
-		"total": 26283,
-		"app": 25374,
+		"files": 3158,
+		"total": 26272,
+		"app": 25363,
 		"lab": 566,
 		"reverse_dns": 343
 	},
@@ -103,7 +103,7 @@
 			"app": 46
 		},
 		".husky/pre-commit": {
-			"app": 3
+			"app": 1
 		},
 		".luacheckrc": {
 			"app": 2
@@ -6554,10 +6554,10 @@
 			"app": 1
 		},
 		"tools/codegen/codegen-personal-file-descriptors.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/codegen/codegen-personal-info-defaults.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/codegen/codegen-platform-parity.cjs": {
 			"app": 2
@@ -8121,9 +8121,6 @@
 		},
 		"tools/test/test-file-watchers-constants-single-source.cjs": {
 			"app": 2
-		},
-		"tools/test/test-format-toml-importable.cjs": {
-			"app": 4
 		},
 		"tools/test/test-french-punctuation.cjs": {
 			"app": 1

@@ -35,11 +35,15 @@ from pathlib import Path
 # Make tools/lib importable (repo root on sys.path) for the shared-tree SSOT.
 # The script lives at tools/format_toml.py — repo root is one level up.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.lib.paths import shared  # noqa: E402
+from tools.lib.paths import repo  # noqa: E402
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
-_CATALOGUE = Path(shared("hotstrings", "data", "catalogue"))
+# The catalogue lives in the hotstrings catalog package (the app tree holds a
+# generated mount of it, which a formatter must never write): the rules valid
+# everywhere in common/catalogue/, each language pack in languages/<pack>/.
+_CATALOGUE = Path(repo("hotstrings.catalog", "common", "catalogue"))
+_LANGUAGES = Path(repo("hotstrings.catalog", "languages"))
 
 # Catalogue files that hold no [[section]] rules: the category index and the
 # resolution defaults keep their own hand-ordered layout.
@@ -52,14 +56,15 @@ def hotstring_files() -> list[Path]:
     A hand-written list went stale twice: it named files that had moved, which
     the formatter skipped in silence, and it never named the language packs
     added later (english/) nor the layout extension's later files, so CI's
-    --check could not fail on them. The catalogue root and every language
-    folder under it, then every layout extension's hotstrings/ folder.
+    --check could not fail on them. The catalogue's common rules, every
+    language pack, then every layout extension's hotstrings/ folder.
     """
     files = [
         path
         for path in _CATALOGUE.rglob("*.toml")
         if not (path.parent == _CATALOGUE and path.name in _CATALOGUE_NON_RULE_FILES)
     ]
+    files += _LANGUAGES.rglob("*.toml")
     files += (_REPO_ROOT / "src/shared/layouts/registry").glob("*/hotstrings/*.toml")
     return sorted(files)
 

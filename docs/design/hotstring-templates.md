@@ -21,7 +21,7 @@ grey its editor panel.
 
 | What                       | Where                                                                                                              |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Variables, filters, limits | `_shared/hotstrings/data/template_variables.json` (the registry)                                                   |
+| Variables, filters, limits | `packages/features/hotstrings/catalog/common/template_variables.json` (the registry)                               |
 | Shared engine (Lua)        | `packages/features/hotstrings/src/common/template/` (parser, renderer, filters, regex, calc, dates, loader hook)   |
 | JavaScript port            | `_shared/ui/hotstring_template.js` (editor validation and preview) and `_shared/ui/hotstring_template_picker.js`   |
 | Corpus both replay         | `packages/features/hotstrings/tests/common/unit/template_vectors.json`                                             |

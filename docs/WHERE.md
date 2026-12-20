@@ -9,9 +9,6 @@ this file is current and that every path below exists.
 
 ## Tasks
 
-- Add or change a French hotstring: [`static/ergopti_plus/_shared/hotstrings/data/catalogue/french`](../static/ergopti_plus/_shared/hotstrings/data/catalogue/french)
-- Add or change an English hotstring: [`static/ergopti_plus/_shared/hotstrings/data/catalogue/english`](../static/ergopti_plus/_shared/hotstrings/data/catalogue/english)
-- Change a magic-key rule: [`static/ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml`](../static/ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml)
 - Change the tray menu: [`static/ergopti_plus/_shared/menu/data/menu.toml`](../static/ergopti_plus/_shared/menu/data/menu.toml)
 - Add a feature setting or change its default: [`static/ergopti_plus/_shared/settings/data/features/manifest.toml`](../static/ergopti_plus/_shared/settings/data/features/manifest.toml)
 - Translate a user-facing string: [`static/ergopti_plus/_shared/core/i18n/data/locales`](../static/ergopti_plus/_shared/core/i18n/data/locales)
@@ -66,6 +63,16 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
 - Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
+
+### hotstrings-catalog
+
+The hotstring catalogue every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields. (catalog, `@ergopti/hotstrings-catalog`)
+
+- The module: [`packages/features/hotstrings/catalog`](../packages/features/hotstrings/catalog)
+- Add or change a French hotstring: [`packages/features/hotstrings/catalog/languages/french`](../packages/features/hotstrings/catalog/languages/french)
+- Add or change an English hotstring: [`packages/features/hotstrings/catalog/languages/english`](../packages/features/hotstrings/catalog/languages/english)
+- Change a magic-key rule: [`packages/features/hotstrings/catalog/common/catalogue/magickey.toml`](../packages/features/hotstrings/catalog/common/catalogue/magickey.toml)
+- Change a hotstring category or its default: [`packages/features/hotstrings/catalog/common/catalogue/defaults.toml`](../packages/features/hotstrings/catalog/common/catalogue/defaults.toml)
 
 ### hotstrings-web
 
