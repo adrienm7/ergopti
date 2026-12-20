@@ -73,8 +73,10 @@ downloaded yet, the boot budget counting the Accessibility wait, start at login 
       auto-discovery is the likeliest, unconfirmed).
 - [ ] **Why the runtime 1.2.0 left fails the capture's identity proof (`failed proof: runtime`):** admission passed
       (files and jobs present), so the tree under `/Library/Application Support/Ergoptia/Runtime` is stale or partial.
-      Ask for `ls -leR "/Library/Application Support/Ergoptia"` and `launchctl print system/fr.ergopti.ergoptia.runtime.core`;
-      the reinstall replaces it, but name the cause.
+      Since 2026-12-20 the driver names the node itself: on the first « runtime » refusal of a launch it logs every
+      node that breaks the custody rules (owner, group or other write, ACL, link, hard links;
+      `keyboard/adapters/runtime/custody_diagnostic.lua`), and the field report's `runtime_custody` step says
+      `clean` or `broken_<n>`. Left: read that log line in the next field report and fix the cause it names.
 - [ ] **Show the owner's admission in the install step log:** the log ends at the install's outcome; the in-place
       admission that follows (or the driver approval it waits for) is only in the menu bar and the Tap-Holds title.
 
