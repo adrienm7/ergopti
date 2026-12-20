@@ -664,7 +664,8 @@ do
 				"hotstrings.engine.matcher.preferences", "ai.engine.preferences", "metrics.engine.preferences", "core.logger.engine.monotonic",
 				"settings.engine.paths", "settings.engine.migration.migrate", "core.text.engine.toml_codec.writer",
 				-- Main initialises these owners once; an earlier suite may have loaded them.
-				"layouts.engine.emulation.pause_layout_switch", "layouts.engine.registry.emulation" }) do package.loaded[name] = nil end
+				"layouts.engine.emulation.pause_layout_switch", "layouts.engine.registry.emulation",
+				"platform.focus.text_automation_status" }) do package.loaded[name] = nil end
 			local root, key, phase, modifier = helpers.driver_root(), options.key or "u", options.phase or "late", options.modifier or "ctrl"
 			local app = options.app or "gnome-terminal"
 			local action_mode = options.mode or "none"
