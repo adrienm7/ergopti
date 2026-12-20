@@ -34,11 +34,13 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
-const { shared } = require('../lib/paths.cjs');
+const { shared, SHARED_DIR } = require('../lib/paths.cjs');
 const availability = require('../lib/menu-row-availability.cjs');
 
-const ROOT = path.join(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+// The drivers' tree, whose root holds _shared; every path below is relative to it.
+const DRIVERS = path.dirname(SHARED_DIR);
 const manifest = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));
 const CAPABILITY = 'remap_runtime';
 const REASON_HEAD_MAX = 32;
@@ -79,18 +81,23 @@ const EXEMPT = {
 // are reached only through their gated parent, built by the same module.
 const NESTED = { key_combination_pair_menu: 'key_combinations_group' };
 
-// The boot files of each driver: a probe module none of them requires is never
-// registered.
-const BOOT = {
-	hs: ['macos/init.lua', 'macos/menu/ui/init.lua'],
-	linux: ['linux/ergopti_hotstrings.lua']
-};
+// The boot files of each driver: the Lua files at the root of its tree (its
+// entry point). A probe module none of them requires is never registered.
+const BOOT = Object.fromEntries(
+	['hs', 'linux'].map((platform) => [
+		platform,
+		fs
+			.readdirSync(path.join(DRIVERS, DRIVER_ROOTS[platform]))
+			.filter((name) => name.endsWith('.lua'))
+			.map((name) => `${DRIVER_ROOTS[platform]}/${name}`)
+	])
+);
 
 /**
  * Lists the tracked source files under a directory, tests excluded.
  * @param {string} dir Absolute directory.
  * @param {string} ext File extension.
- * @returns {string[]} Repository-relative paths below static/ergopti_plus.
+ * @returns {string[]} Paths relative to the drivers' tree.
  */
 function sources(dir, ext) {
 	const found = [];
@@ -180,10 +187,10 @@ for (const key of ['tap_holds_menu', 'key_combinations_group'])
 const capabilities = manifest.capabilities;
 assert.equal(typeof capabilities, 'object', 'the manifest projects [menu.capabilities]');
 const luaSources = {
-	hs: sources(path.join(DRIVERS, 'macos'), '.lua'),
-	linux: sources(path.join(DRIVERS, 'linux'), '.lua')
+	hs: sources(repoPaths.abs('ergoptia.macos'), '.lua'),
+	linux: sources(repoPaths.abs('ergoptia.linux'), '.lua')
 };
-const sharedLua = sources(path.join(DRIVERS, '_shared'), '.lua');
+const sharedLua = sources(repoPaths.abs('ergoptia.shared'), '.lua');
 for (const [name, declaration] of Object.entries(capabilities)) {
 	for (const platform of ['hs', 'linux']) {
 		const registering = luaSources[platform].filter((file) => {
@@ -203,12 +210,13 @@ for (const [name, declaration] of Object.entries(capabilities)) {
 			.slice(1)
 			.join('.')
 			.replace(/\.lua$/, '');
+		assert.ok(BOOT[platform].length > 0, `${platform} has a boot entry`);
 		const booted = BOOT[platform].some((boot) =>
 			fs.readFileSync(path.join(DRIVERS, boot), 'utf8').includes(`require("${moduleName}")`)
 		);
 		assert.ok(booted, `${platform}: the boot requires ${moduleName}, the ${name} probe`);
 	}
-	const ahk = sources(path.join(DRIVERS, 'windows'), '.ahk').filter((file) =>
+	const ahk = sources(repoPaths.abs('ergoptia.windows'), '.ahk').filter((file) =>
 		new RegExp(`MenuCapability_Register\\(\\s*"${name}"`).test(
 			fs.readFileSync(path.join(DRIVERS, file), 'utf8')
 		)
@@ -279,12 +287,12 @@ assert.match(
 	/apply_capability_gate\(finished, roles, capability\.reason_key, capability_fix_refs\(missing\)\)/
 );
 const ahkRenderer = fs.readFileSync(
-	path.join(DRIVERS, 'windows/menu/engine/manifest_menu.ahk'),
+	repoPaths.abs('ergoptia.windows', 'menu', 'engine', 'manifest_menu.ahk'),
 	'utf8'
 );
 assert.match(ahkRenderer, /_MR_ApplyCapabilityGate\(Result, OffRule, Missing\)/);
 const tapHolds = fs.readFileSync(
-	path.join(DRIVERS, 'macos/tap_hold/ui/menu_tap_holds.lua'),
+	repoPaths.abs('ergoptia.macos', 'tap_hold', 'ui', 'menu_tap_holds.lua'),
 	'utf8'
 );
 assert.doesNotMatch(

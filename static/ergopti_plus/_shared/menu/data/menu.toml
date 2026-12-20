@@ -206,7 +206,7 @@ disabled_reason_key = "menu.hotstrings.personal_directory_unavailable"
 # capability is unavailable, both renderers grey every row of that submenu
 # with « label — head of reason_key », the switch included and unticked, except
 # the rows declaring `fixes` for it, the way out. A driver registers one probe
-# per capability its `platforms` name (tools/test/test-menu-capability-gating.cjs);
+# per capability its `platforms` name (the menu-capability-gating check);
 # the probe is read at every build, so the next open or refresh follows it.
 #
 # remap_runtime: the engine that remaps keys. macOS: Ergopti's own Karabiner
