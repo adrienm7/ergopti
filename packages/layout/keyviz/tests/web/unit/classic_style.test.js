@@ -68,7 +68,7 @@ test('the classic finger hues are the first site rainbow, faces darkened only to
 	}
 });
 
-test('classic keys are translucent, 100 % saturated, 70 % light, with a darker edge', () => {
+test('classic keys are translucent, 100 % saturated, 70 % light, with a lighter rim of their hue', () => {
 	const root = rule(LOOK);
 	assert.equal(root['--keyviz-classic-saturation'], '100%');
 	assert.equal(root['--keyviz-classic-lightness'], '70%');
@@ -87,9 +87,23 @@ test('classic keys are translucent, 100 % saturated, 70 % light, with a darker e
 		rule(`${LOOK} .keyviz-cap`).stroke,
 		/^hsla\( var\(--keyviz-classic-hue\), var\(--keyviz-classic-saturation\), var\(--keyviz-classic-lightness\), 30% \)$/
 	);
+	// One rim rule for every hue: the face as it shows over the board's
+	// backdrop, raised by the first site's light-blue step in OKLab.
+	assert.equal(root['--keyviz-classic-rim-lift'], '0.09');
+	assert.equal(root['--keyviz-classic-rim-chroma'], '1.15');
+	const rim = rule(`${LOOK} .keyviz-shadow`).fill;
 	assert.match(
-		rule(`${LOOK} .keyviz-shadow`).fill,
-		/calc\(var\(--keyviz-classic-lightness\) - 20%\), 70% \)$/
+		rim,
+		/^oklch\( from color-mix\( in srgb, hsl\( var\(--keyviz-classic-hue\) var\(--keyviz-classic-face-saturation\) var\(--keyviz-classic-face-lightness\) \) var\(--keyviz-classic-opacity\), var\(--keyviz-classic-backdrop\) \)/
+	);
+	assert.match(
+		rim,
+		/calc\(l \+ var\(--keyviz-classic-rim-lift\)\) calc\(c \* var\(--keyviz-classic-rim-chroma\)\) h \)$/
+	);
+	assert.equal(
+		rule(`${LOOK} :is(.keyviz-function, .keyviz-dead) .keyviz-shadow`).fill,
+		'hsla(0, 0%, 80%, 70%)',
+		'black and dead keys keep a grey edge'
 	);
 	assert.equal(rule(`${LOOK} .keyviz-drop`).fill, 'rgba(0, 0, 0, 0.3)');
 });

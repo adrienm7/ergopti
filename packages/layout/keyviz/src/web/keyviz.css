@@ -586,6 +586,10 @@
 	--keyviz-classic-face-saturation: 87%;
 	--keyviz-classic-face-lightness: 65.5%;
 	--keyviz-classic-opacity: 35%;
+	/* The board under the keys, for the rim rule; a page with another board sets it. */
+	--keyviz-classic-backdrop: rgb(8, 35, 93);
+	--keyviz-classic-rim-lift: 0.09;
+	--keyviz-classic-rim-chroma: 1.15;
 	--keyviz-classic-text: #ffffff;
 	--keyviz-classic-function: rgb(10, 10, 10);
 	--keyviz-classic-hover: rgba(255, 255, 255, 0.85);
@@ -656,14 +660,32 @@
 	);
 }
 
-/* The key's edge: its own hue, 20 points darker. */
+/*
+ * The key's edge, one rule for every hue (maintainer, 2026-12-20): a lighter,
+ * more saturated tone of the face as it shows over the board, by the step the
+ * first site's light-blue keys had (OKLab lightness +0.09, chroma x1.15), so
+ * blue, purple and red keys get a visible rim as cyan ones did. The face as it
+ * shows is its translucent fill over the board's backdrop.
+ */
 .keyviz-root[data-look='classic'] .keyviz-shadow {
-	fill: hsla(
-		var(--keyviz-classic-hue),
-		var(--keyviz-classic-saturation),
-		calc(var(--keyviz-classic-lightness) - 20%),
-		70%
+	fill: oklch(
+		from
+			color-mix(
+				in srgb,
+				hsl(
+						var(--keyviz-classic-hue) var(--keyviz-classic-face-saturation)
+							var(--keyviz-classic-face-lightness)
+					)
+					var(--keyviz-classic-opacity),
+				var(--keyviz-classic-backdrop)
+			)
+			calc(l + var(--keyviz-classic-rim-lift)) calc(c * var(--keyviz-classic-rim-chroma)) h
 	);
+}
+
+/* Black and dead keys keep the first site's grey edge. */
+.keyviz-root[data-look='classic'] :is(.keyviz-function, .keyviz-dead) .keyviz-shadow {
+	fill: hsla(0, 0%, 80%, 70%);
 }
 
 .keyviz-root[data-look='classic'] .keyviz-drop {
