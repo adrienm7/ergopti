@@ -40,6 +40,10 @@
 	const LAST_CONTROL = 31;
 	const DELETE = 127;
 	const ACTION_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
+	// A tray row of a menu_command step: « <menu_key>/<row> » of menu_manifest.json,
+	// the grammar of _shared/menu/engine/item_ref.lua without its mode or value.
+	const MENU_ITEM_PATTERN = /^[a-z][a-z0-9_]*\/[A-Za-z0-9_][A-Za-z0-9_.]*$/;
+	const MENU_ITEM_MAX_BYTES = 256;
 	const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 	const BASE64_QUANTUM = 4;
 
@@ -295,6 +299,11 @@
 					if (typeof value !== 'string') refuse('bad_type', path);
 					if (!ACTION_PATTERN.test(value)) refuse('bad_identifier', path);
 					return undefined;
+				case 'menu_item':
+					if (typeof value !== 'string') refuse('bad_type', path);
+					if (value.length > MENU_ITEM_MAX_BYTES || !MENU_ITEM_PATTERN.test(value))
+						refuse('bad_menu_item', path);
+					return undefined;
 				case 'image':
 					if (typeof value !== 'string') refuse('bad_type', path);
 					if (!identifier.test(value)) refuse('bad_identifier', path);
@@ -329,6 +338,9 @@
 			state.depth = depth;
 			checkFields(step, fields, path, state);
 			state.depth = outer;
+			// A switch row takes a mode and a choice row a value, never both.
+			if (step.kind === 'menu_command' && step.switch !== undefined && step.value !== undefined)
+				refuse('bad_menu_item', path + '/value');
 		}
 
 		function checkSteps(list, path, depth, state) {

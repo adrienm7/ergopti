@@ -14,7 +14,9 @@
  * 4. a test run highlights the step the host names, then tells its end;
  * 5. an import is stamped « import » even when its file says local, and its
  *    shell steps show the approval banner, which an edit of the step lifts;
- * 6. Delete asks in its own button first, a second press deletes.
+ * 6. Delete asks in its own button first, a second press deletes;
+ * 7. a menu command step lists the host's tray rows by path: a choice row sets
+ *    its value, a switch row its mode, and the saved step carries either.
  *
  * ROOT CAUSE ENCODED:
  * User workflows had no editor: nothing let a person build, reorder, test or
@@ -59,6 +61,15 @@ const INIT = {
 	vocabulary: read('shortcuts/data/actions/send_keys.json'),
 	timings: { wait_max_ms: 600000 },
 	actions: [{ id: 'select_all', label: 'Select all' }],
+	menu_items: [
+		{ value: 'debug_menu/open_logs', label: 'Debug › Open logs', type: 'command' },
+		{ value: 'hotstrings_menu/hotstrings_toggle', label: 'Hotstrings › Enable', type: 'toggle' },
+		{
+			value: 'configuration_menu/reading_spacing=wide',
+			label: 'Configuration › Spacing › Wide',
+			type: 'choice'
+		}
+	],
 	approved: {},
 	doc: {
 		schema_version: 1,
@@ -129,6 +140,29 @@ async function main() {
 		);
 		assert.equal(saved.doc.workflows[0].steps[2].text, 'hello');
 		assert.equal(saved.doc.workflows[0].steps[0].kind, 'wait');
+		checks++;
+
+		// A menu command step: a choice row sets its value, a switch row its mode.
+		await page.selectOption('#add-root', 'menu_command');
+		await page.click('#steps > .add-step button');
+		await page.selectOption('#f-4-item', 'configuration_menu/reading_spacing=wide');
+		await page.click('#btn-save');
+		let menu = await page.evaluate(() => window.messages.filter((m) => m.action === 'save').pop());
+		assert.deepEqual(menu.doc.workflows[0].steps[3], {
+			kind: 'menu_command',
+			item: 'configuration_menu/reading_spacing',
+			value: 'wide'
+		});
+		await page.selectOption('#f-4-item', 'hotstrings_menu/hotstrings_toggle');
+		assert.equal(await page.inputValue('#f-4-switch'), 'toggle', 'a switch row asks its mode');
+		await page.selectOption('#f-4-switch', 'off');
+		await page.click('#btn-save');
+		menu = await page.evaluate(() => window.messages.filter((m) => m.action === 'save').pop());
+		assert.deepEqual(menu.doc.workflows[0].steps[3], {
+			kind: 'menu_command',
+			item: 'hotstrings_menu/hotstrings_toggle',
+			switch: 'off'
+		});
 		checks++;
 
 		// An empty name is refused before anything is posted.

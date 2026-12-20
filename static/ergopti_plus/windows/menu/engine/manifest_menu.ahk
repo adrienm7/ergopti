@@ -605,8 +605,11 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 				throw Error("Native leaf command registration was refused")
 		} else {
 			; A row with neither a submenu nor an action is a label; AHK needs a
-			; callback regardless, so it gets an inert one and is disabled below
-			Tracked := RegisterMenuItem(TargetMenu, Label, (*) => "")
+			; callback regardless, so it gets an inert one and is disabled below.
+			; A greyed declared row keeps its identity: a menu command naming it
+			; finds it and refuses with its reason (item_ref.ahk); the reload
+			; replay never resolves a disabled row.
+			Tracked := RegisterMenuItem(TargetMenu, Label, (*) => "", Greyed ? Row.Get("replay_id", "") : "")
 			if RequireTracking && Tracked != 1
 				throw Error("Native leaf label registration was refused")
 		}
@@ -856,6 +859,9 @@ _MR_CommandRowData(Item, ManifestKey, Commands, StateGetters) {
 	ReasonKey := _MR_Get(Item, "disabled_reason_key")
 	if Disabled && ReasonKey != "" && !_MR_DisabledReason(Item, ManifestKey, StateGetters, &ReasonKey)
 		return false
+	; A menu command naming this row refuses with the reason it shows (item_ref.ahk).
+	if Disabled && ReasonKey != ""
+		MenuItemRef_NoteGreyed(_MR_ReplayIdentity(ManifestKey, Id), ReasonKey)
 	if Disabled && ReasonKey != "" && IsSet(Label)
 		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey)
 	if Disabled && ReasonKey != ""
@@ -2043,9 +2049,9 @@ _MR_ToggleRowData(Item, ManifestKey, Commands, StateGetters) {
 		if ReasonKey != "" && !_MR_DisabledReason(Item, ManifestKey, StateGetters, &ReasonKey)
 			return false
 		if ReasonKey != "" {
+			MenuItemRef_NoteGreyed(Row["replay_id"], ReasonKey)
 			Row["disabled_reason_key"] := ReasonKey
 			Row.Delete("action")
-			Row.Delete("replay_id")
 			Row.Delete("checked_fn")
 		}
 	}
@@ -2146,6 +2152,8 @@ _MR_ChoiceRowData(Item, ManifestKey, Commands, StateGetters) {
 	; and names its reason: no driver repeats that policy. Without a reason it
 	; stays navigable, as before.
 	ReasonKey := _MR_Get(Item, "disabled_reason_key")
+	if (Disabled && ReasonKey != "")
+		MenuItemRef_NoteGreyed(_MR_ReplayIdentity(ManifestKey, Id), ReasonKey)
 	if (Disabled && ReasonKey != "")
 		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey,
 			"replay_group", _MR_ReplayIdentity(ManifestKey, Id, "container"))

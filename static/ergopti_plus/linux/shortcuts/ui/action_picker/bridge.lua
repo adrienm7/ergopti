@@ -83,6 +83,17 @@ function M.build_init_payload(opts)
 		end
 	end
 
+	-- The catalogue, then the user's workflows and the tray's rows as presets.
+	items = require("shortcuts.engine.actions.picker_sections").append(items, {
+		translate = i18n.get,
+		workflows = function() return require("shortcuts.engine.workflows").choices() end,
+		menu_nodes = function()
+			local ManifestMenu = require("menu.engine.manifest_menu")
+			return require("menu.engine.item_ref").picker_tree(require("menu.ui.command").tree(),
+				ManifestMenu.row_ref, ManifestMenu.resolve_menu_ref)
+		end,
+	})
+
 	-- The same keys macOS uses (macos/shortcuts/ui/action_picker/init.lua), so the two
 	-- hosts show the same words rather than two translations of one idea.
 	return {
@@ -420,6 +431,21 @@ local function _handle_table(data, state, context)
 		elseif type(M.on_confirm) == "function" then
 			pcall(M.on_confirm, data.id, state)
 		end
+		return nil
+	end
+
+	if action == "new_workflow" then
+		-- The workflow editor opens; the workflow saved there is bound here.
+		Logger.info(LOG, "Action picker asked for a new workflow.")
+		local session = _active_session
+		if not session or session.settling or session.confirmed or session.cancelled then return nil end
+		local callback = session.on_confirm
+		session.cancelled = true
+		close_session(session, context)
+		require("shortcuts.ui.user_workflows_bridge").open(state, { on_created = function(id)
+			local ok_callback = pcall(callback, "run_workflow", state, id)
+			if not ok_callback then Logger.error(LOG, "The new workflow could not be bound; details withheld.") end
+		end })
 		return nil
 	end
 

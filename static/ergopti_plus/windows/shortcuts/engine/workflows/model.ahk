@@ -272,6 +272,13 @@ class WorkflowChecker {
 					this.Refuse("bad_type", Path)
 				if !RegExMatch(Value, WORKFLOW_ACTION_REGEX)
 					this.Refuse("bad_identifier", Path)
+			case "menu_item":
+				; The tray row alone: its mode and value are the step's own fields.
+				if !(Value is String)
+					this.Refuse("bad_type", Path)
+				Ref := MenuItemRef_Parse(Value)
+				if !Ref || Ref.Has("mode") || Ref.Has("value")
+					this.Refuse("bad_menu_item", Path)
 			case "image":
 				if !(Value is String)
 					this.Refuse("bad_type", Path)
@@ -317,6 +324,9 @@ class WorkflowChecker {
 		State["depth"] := Depth
 		this.CheckFields(Step, Declared["fields"], Path, State)
 		State["depth"] := Outer
+		; A switch row takes a mode and a choice row a value, never both.
+		if Step["kind"] == "menu_command" && Step.Has("switch") && Step.Has("value")
+			this.Refuse("bad_menu_item", Path . "/value")
 	}
 
 	CheckSteps(List, Path, Depth, State) {

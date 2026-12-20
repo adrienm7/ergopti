@@ -54,6 +54,17 @@ function doConfirm(id) {
 	if (id === '' || id === undefined || id === null) return;
 	if (!isConfirmable(id)) return;
 	const entry = findActionEntry(id);
+	// « New workflow… »: the host opens the workflow editor and binds the
+	// workflow the user saves there.
+	if (entry.id === NEW_WORKFLOW_ID) {
+		post({ action: 'new_workflow' });
+		return;
+	}
+	// A preset row (a workflow, a tray row) confirms its action with its value.
+	if (entry.action !== undefined) {
+		post({ action: 'confirm', id: entry.action, parameter: entry.value });
+		return;
+	}
 	if (canEdit(entry)) {
 		openParamEditor(entry);
 		return;
@@ -71,7 +82,12 @@ function doCancel() {
 
 // Ordered entries: specials first ({kind:'action',special:true}), then the
 // host's items as {kind:'heading',level,text} / {kind:'action',id,label,disabled,hint}.
+// A preset row (a workflow, a tray row) also carries the action it confirms and
+// its value; its id is unique to it, so the list tells it from its siblings.
 let entries = [];
+
+// The id of the « New workflow… » row (Workflows section).
+const NEW_WORKFLOW_ID = '__new_workflow__';
 
 // Heading entry-indices the user has collapsed (folded). Survives re-render.
 const collapsed = new Set();
@@ -195,6 +211,28 @@ function init(data) {
 				hint: it.hint || '',
 				parameter: it.parameter || '',
 				parameterValue: typeof it.parameterValue === 'string' ? it.parameterValue : ''
+			});
+		} else if (it.type === 'preset') {
+			if (typeof it.action !== 'string' || typeof it.value !== 'string')
+				throw new Error('action picker preset needs its action and value');
+			entries.push({
+				kind: 'action',
+				id: 'preset:' + it.action + ':' + it.value,
+				action: it.action,
+				value: it.value,
+				label: it.label,
+				special: false,
+				disabled: it.disabled === true,
+				hint: it.hint || '',
+				parameter: ''
+			});
+		} else if (it.type === 'new_workflow') {
+			entries.push({
+				kind: 'action',
+				id: NEW_WORKFLOW_ID,
+				label: it.label,
+				special: false,
+				parameter: ''
 			});
 		}
 	});

@@ -294,6 +294,45 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		helpers.assert_eq(#empty, 0, "empty submenus: " .. table.concat(empty, ", "))
 	end)
 
+	helpers.it("(menu-item-ref) tags every bindable row it draws, each runnable or greyed", function()
+		local Ref = require("menu.engine.item_ref")
+		local ManifestMenu = require("menu.engine.manifest_menu")
+		local decode = require("core.text.engine.json").decode
+		local function read(path)
+			local handle = assert(io.open(SHARED_ROOT .. "/" .. path, "rb"))
+			local decoded = assert(decode(handle:read("*a")))
+			handle:close()
+			return decoded
+		end
+		local untagged = {}
+		for _, key in ipairs(read("tests/corpus/menu/menu_item_ref_untagged.json").hs) do untagged[key] = true end
+		local found = {}
+		walk(MENU, function(row)
+			local tag = ManifestMenu.row_ref(row)
+			if tag then
+				found[(tag:gsub("=.*$", ""))] = true
+				-- A greyed row without a reason refuses with the shared « greyed » reason.
+				helpers.assert_true(type(row.fn) == "function" or type(row.menu) == "table" or row.disabled == true,
+					tag .. " runs, opens its values, or is greyed")
+			end
+		end)
+		local drawn, missing = 0, {}
+		for _, entry in ipairs(Ref.bindable_rows(read("menu/data/menu_manifest.json"))) do
+			if Ref.for_platform(entry.item, "hs") or entry.item.unavailable == "grey" then
+				local key = entry.menu_key .. "/" .. entry.row
+				if untagged[key] then
+					helpers.assert_true(not found[key], key .. " is tagged now: remove it from menu_item_ref_untagged.json")
+				elseif found[key] then
+					drawn = drawn + 1
+				else
+					missing[#missing + 1] = key
+				end
+			end
+		end
+		helpers.assert_true(#missing == 0, "drawn without their reference tag: " .. table.concat(missing, " "))
+		helpers.assert_true(drawn > 120, "the tray draws its bindable rows (" .. drawn .. ")")
+	end)
+
 	helpers.it("the renderer lost no row while building", function()
 		local lost = {}
 		for _, line in ipairs(LINES) do

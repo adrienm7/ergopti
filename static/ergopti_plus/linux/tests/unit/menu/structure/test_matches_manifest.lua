@@ -636,6 +636,49 @@ helpers.describe("menu certification: published available component rows are ren
 				.. "that reads only the manifest and the source.")
 	end)
 
+	helpers.it("(menu-item-ref) tags every bindable row it draws, each runnable or greyed", function()
+		local Ref = require("menu.engine.item_ref")
+		local root = ManifestMenu.get_root()
+		local handle = assert(io.open(require("core.fs.engine.paths").shared(
+			"tests/corpus/menu/menu_item_ref_untagged.json"), "rb"))
+		local untagged = {}
+		for _, key in ipairs(assert(require("core.text.engine.json").decode(handle:read("*a"))).linux) do
+			untagged[key] = true
+		end
+		handle:close()
+		local found = {}
+		local function walk(rows)
+			for _, row in ipairs(rows or {}) do
+				local tag = ManifestMenu.row_ref(row)
+				if tag then
+					local base = tag:gsub("=.*$", "")
+					found[base] = true
+					-- A greyed row without a reason (the « native » value a platform
+					-- cannot leave) refuses with the shared « greyed » reason.
+					helpers.assert_true(type(row.fn) == "function" or type(row.menu) == "table" or row.disabled == true,
+						tag .. " runs, opens its values, or is greyed")
+				end
+				walk(row.menu)
+			end
+		end
+		walk(built)
+		local drawn, missing = 0, {}
+		for _, entry in ipairs(Ref.bindable_rows(root)) do
+			if Ref.for_platform(entry.item, PLATFORM) or entry.item.unavailable == "grey" then
+				local key = entry.menu_key .. "/" .. entry.row
+				if untagged[key] then
+					helpers.assert_true(not found[key], key .. " is tagged now: remove it from menu_item_ref_untagged.json")
+				elseif found[key] then
+					drawn = drawn + 1
+				else
+					missing[#missing + 1] = key
+				end
+			end
+		end
+		helpers.assert_true(#missing == 0, "drawn without their reference tag: " .. table.concat(missing, " "))
+		helpers.assert_true(drawn > 150, "the tray draws its bindable rows (" .. drawn .. ")")
+	end)
+
 	helpers.it("does not advertise per-application settings without a profile model", function()
 		local rows = ManifestMenu.get_array("apps_menu") or {}
 		for _, row in ipairs(rows) do

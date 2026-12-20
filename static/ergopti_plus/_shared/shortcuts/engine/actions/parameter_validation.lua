@@ -12,7 +12,9 @@
 ---    its wrap pairs, its send-input vocabulary and its translation targets.
 --- 2. Syntax only: whether a prompt, a provider, an application, a path or a
 ---    shortcut still exists is checked when the action runs, so deleting a
----    custom prompt does not wipe the bindings that name it.
+---    custom prompt does not wipe the bindings that name it. A menu item is
+---    the exception: the manifest ships with the driver, so a reference it
+---    does not hold is stale and refused at once.
 --- 3. Fail fast: a kind no validator knows raises instead of accepting anything.
 --- ==============================================================================
 
@@ -28,7 +30,8 @@ local M = {}
 --- @param spec string|nil The action's parameter kind; nil accepts anything.
 --- @param value any The parameter.
 --- @param ports table { wrap_pair(value) -> boolean, send_input(spec, value) -> boolean|nil (nil: not
----   a send-input kind), translation_valid(target) -> boolean, unknown(spec) raising }.
+---   a send-input kind), translation_valid(target) -> boolean, menu_item(value) -> boolean (the
+---   reference names a runnable row of the manifest), unknown(spec) raising }.
 --- @return boolean valid
 function M.validate(spec, value, ports)
 	if not spec then return true end
@@ -44,6 +47,9 @@ function M.validate(spec, value, ports)
 	if spec == "llm_language" then return ports.translation_valid(value) end
 	if spec == "app" then return AppParameter.is_valid(value) end
 	if spec == "program" then return ProgramParameter.parse(value, "posix") ~= nil end
+	-- Checked against the shipped manifest, not only its syntax: a reference to
+	-- a row the manifest does not hold is refused where the binding is loaded.
+	if spec == "menu_item" then return ports.menu_item(value) end
 	if UserActionParameter.KINDS[spec] then return UserActionParameter.parse(spec, value) ~= nil end
 	if type(value) ~= "string" or not value:match("^https?://%S+$") then return false end
 	if spec == "search_url" then

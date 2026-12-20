@@ -49,7 +49,7 @@ OS. The generator refuses a missing reason, a reason on an OS the row claims
 and an equivalent that OS does not offer, then writes the table below.
 
 A parameter kind (`url`, `search_url`, `wrap_pair`, `text`, `key`,
-`shortcut`, `app`, `command`, `path`, `apple_shortcut`) is validated, prompted
+`shortcut`, `app`, `command`, `path`, `apple_shortcut`, `menu_item`) is validated, prompted
 for and explained by each driver's gesture module: macOS
 `gestures/engine/actions.lua` (`validate_action_parameter`,
 `parameter_prompt`, `parameter_error`), Linux `gestures/engine/manager.lua`
@@ -70,6 +70,55 @@ pick, which the driver still validates before it stores it. Each host sends
 the page `send_keys.json` and the prompts and refusals above; the other kinds
 keep the driver's own prompt. `tools/test/test-action-picker-parameter-editor.cjs`
 replays the corpus against the page.
+
+## Menu commands
+
+`menu_command` runs one row of the tray menu, named by its `menu_item`
+reference in `_shared/menu/data/menu_manifest.json`, the single source of the
+rows: `<menu_key>/<row>` (the row id, or the config path of a feature row),
+plus `:on`, `:off` or `:toggle` for a check, toggle or feature row and
+`=<value>` for a choice. A submenu, a list or a picker row is refused.
+`_shared/menu/engine/item_ref.lua` owns the grammar and its checks
+against the manifest, pinned by
+`_shared/tests/corpus/menu/menu_item_ref_vectors.json` (both Lua suites and
+`windows/menu/engine/item_ref.ahk` replay it).
+
+- The reference is checked against the shipped manifest where the binding is
+  loaded: a row the manifest no longer holds, a switch without its mode or a
+  choice without one of its values is refused with a `menu_command.error.*`
+  text.
+- It runs through the row the tray built, never a copy of its logic: the
+  shared renderer tags each row it builds with its reference; macOS
+  (`menu/ui/init.lua` `published_tree`) and Linux (`menu/ui/command.lua`)
+  call the published row's own action behind the click gate, and Windows
+  finds the row by its reload-replay identity and runs it through
+  `MenuCommandRun`. `:on` and `:off` read the row's tick and run nothing when
+  it already shows that state.
+- A greyed row refuses with the reason its tray shows; a row this platform
+  hides, a row not drawn now (a state-gated row) and a row drawn once per
+  entry (one per file, profile or key) refuse with a `menu_command.refused.*`
+  reason.
+- The binding editors list the rows of the published tray by their menu path,
+  in tray order, then ask a switch's mode.
+
+## Picker sections
+
+After the catalogue, the shared action picker lists two sections of presets
+(`_shared/shortcuts/engine/actions/picker_sections.lua`, and its AutoHotkey
+twin in `windows/shortcuts/ui/action_picker_webview.ahk`). A preset confirms
+its action with its value through the ordinary confirm, so each host validates
+and stores it like a value the page's own editor collected.
+
+- « Workflows »: every workflow of `workflows.json` by name, binding
+  `run_workflow` with its id, then « New workflow… », which opens the workflow
+  editor; the first workflow a save there adds is bound to the target the
+  picker was opened for (the editor host's `watch_creation`).
+- « Tray menu »: the published tray as a tree, its submenus as headings, each
+  row binding `menu_command` with its reference; a switch row lists its three
+  modes, a choice its values, and a greyed row stays listed, greyed, with its
+  reason. A row drawn once per entry is left out.
+
+A section is listed only when the picker offers its action enabled.
 
 ## User commands, paths and Apple shortcuts
 
@@ -293,6 +342,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `run_program` | ▶️ Run a program [configurable] | yes | yes | yes |
 | `run_command` | ⌨️ Run a shell command [configurable] | yes | yes | yes |
 | `run_workflow` | 🧩 Run a custom workflow [configurable] | yes | yes | yes |
+| `menu_command` | 🧭 Run a menu command [configurable] | yes | yes | yes |
 | `run_apple_shortcut` | 🧩 Run an Apple shortcut [configurable] | no, R15; use `run_program` | yes | no, R15; use `run_command`, `run_program` |
 | `quit_frontmost_app` | ✕ Quit the active app | yes | yes | yes (session:x11, tool:xdotool, tool:xprop) |
 | `force_quit_frontmost` | ⚠ Force quit the active app | yes | yes | yes (session:x11, tool:xdotool, tool:xprop) |

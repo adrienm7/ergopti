@@ -26,6 +26,7 @@
 
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local Json = require("core.text.engine.json")
+local MenuItemRef = require("menu.engine.item_ref")
 local SendInput = require("platform.input.send_input")
 local Sha256 = require("core.crypto.engine.sha256")
 
@@ -262,6 +263,11 @@ local function new_checker(catalogue, context)
 		elseif kind == "action" then
 			if type(value) ~= "string" then refuse("bad_type", path) end
 			if #value > ActionEntry.ACTION_MAX_BYTES or not value:match(ActionEntry.ACTION_PATTERN) then refuse("bad_identifier", path) end
+		elseif kind == "menu_item" then
+			-- The tray row alone: its mode and value are the step's own fields.
+			if type(value) ~= "string" then refuse("bad_type", path) end
+			local ref = MenuItemRef.parse(value)
+			if ref == nil or ref.mode ~= nil or ref.value ~= nil then refuse("bad_menu_item", path) end
 		elseif kind == "image" then
 			if type(value) ~= "string" then refuse("bad_type", path) end
 			if not is_identifier(value) then refuse("bad_identifier", path) end
@@ -292,6 +298,10 @@ local function new_checker(catalogue, context)
 		state.depth = depth
 		check_fields(step, declared.fields, path, state)
 		state.depth = outer
+		-- A switch row takes a mode and a choice row a value, never both.
+		if step.kind == "menu_command" and step.switch ~= nil and step.value ~= nil then
+			refuse("bad_menu_item", path .. "/value")
+		end
 	end
 
 	function check_steps(list, path, depth, state)

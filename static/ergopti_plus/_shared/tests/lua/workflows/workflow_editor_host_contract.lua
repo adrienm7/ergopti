@@ -50,6 +50,9 @@ function M.register(helpers, shared_path)
 				push = function(name, payload) pushed[#pushed + 1] = { name = name, payload = payload } end,
 				translate = function(key) return "<" .. key .. ">" end,
 				action_ids = function() return { "select_all" } end,
+				menu_items = function()
+					return { { value = "debug_menu/open_logs", label = "Debug › Open logs", type = "command" } }
+				end,
 				save_path = function() return picked.save end,
 				open_path = function(kind) return kind == "png" and "/in/shot.png" or picked.open end,
 				read_file = function(path) return world.files[path] end,
@@ -61,6 +64,7 @@ function M.register(helpers, shared_path)
 			helpers.assert_eq(pushed[1].payload.catalogue.schema_version, 1)
 			helpers.assert_eq(pushed[1].payload.actions[1].id, "select_all")
 			helpers.assert_eq(pushed[1].payload.actions[1].label, "<sg_actions.select_all>")
+			helpers.assert_eq(pushed[1].payload.menu_items[1].value, "debug_menu/open_logs", "the tray rows a step offers")
 			helpers.assert_eq(pushed[1].payload.strings["workflows.step.shell"], "<workflows.step.shell>")
 			helpers.assert_eq(pushed[1].payload.strings["workflows.editor.save"], "<workflows.editor.save>")
 			local doc = Json.decode_lossless(file_of({ { kind = "notify", text = "hi" } }))
@@ -96,6 +100,39 @@ function M.register(helpers, shared_path)
 			helpers.assert_eq(closed, true)
 		end)
 
+		helpers.it("workflows: a workflow created after « New workflow… » is bound once (workflow-create-and-bind)", function()
+			local EditorHost = require("shortcuts.engine.workflows.editor_host")
+			local owner, world = harness(catalogue, vocabulary, {})
+			world.files["/cfg/workflows.json"] = file_of({ { kind = "notify", text = "old" } })
+			local host = EditorHost.new({
+				workflows = { owner = function() return owner end },
+				push = function() end,
+				translate = function(key) return key end,
+				action_ids = function() return {} end,
+				menu_items = function() return {} end,
+				save_path = function() return nil end,
+				open_path = function() return nil end,
+				read_file = function() return nil end,
+				write_file = function() return true end,
+				close = function() end,
+			})
+			local bound = {}
+			host.watch_creation(function(id) bound[#bound + 1] = id end)
+			local same = Json.decode_lossless(file_of({ { kind = "notify", text = "edited" } }))
+			host.on_message({ action = "save", doc = same })
+			helpers.assert_eq(#bound, 0, "editing an existing workflow binds nothing")
+			local added = Json.decode_lossless('{"schema_version":1,"workflows":['
+				.. '{"id":"wf_1","name":"Mine","origin":"local","steps":[]},'
+				.. '{"id":"wf_new","name":"New","origin":"local","steps":[]}]}')
+			host.on_message({ action = "save", doc = added })
+			helpers.assert_eq(table.concat(bound, ","), "wf_new", "the new workflow is bound")
+			host.on_message({ action = "save", doc = added })
+			helpers.assert_eq(#bound, 1, "once")
+			local invalid = Json.decode_lossless('{"schema_version":1,"workflows":[{"id":"wf_x","name":"","origin":"local","steps":[]}]}')
+			host.watch_creation(function(id) bound[#bound + 1] = id end)
+			host.on_message({ action = "save", doc = invalid })
+			helpers.assert_eq(#bound, 1, "a refused save binds nothing")
+		end)
 	end)
 end
 

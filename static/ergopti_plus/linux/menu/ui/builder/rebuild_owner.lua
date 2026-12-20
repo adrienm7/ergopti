@@ -48,13 +48,17 @@ end
 
 --- Creates a pure-RAM owner; callers pump after physical input admission.
 --- @param options table Pinned build, publish, current and optional appearance,
----   error and lost-click notice callbacks.
+---   error and lost-click notice callbacks, and an optional carry_ref(copy, row)
+---   that gives a published copy the menu item reference of the row it copies
+---   (the renderer's carry_row_ref), so a menu command finds it.
 --- @return table owner
 function M.new(options)
 	assert(type(options) == "table", "menu rebuild options are required")
 	local build, publish, current = options.build, options.publish, options.current
 	local appearance, on_error = options.appearance, options.on_error
 	local notify = options.notify_lost or notify_lost
+	local carry_ref = options.carry_ref
+	assert(carry_ref == nil or type(carry_ref) == "function", "menu reference port must be callable")
 	assert(type(build) == "function" and type(publish) == "function"
 		and type(current) == "function", "menu rebuild ports are required")
 	assert(appearance == nil or type(appearance) == "function", "menu appearance port must be callable")
@@ -148,6 +152,7 @@ function M.new(options)
 			assert(type(item) == "table", "menu rows must be tables")
 			local row = {}
 			for key, value in pairs(item) do row[key] = value end
+			if carry_ref then carry_ref(row, item) end
 			local path = ClickIntent.child_path(prefix, row.title)
 			if type(row.menu) == "table" then row.menu = bind(row.menu, epoch, ancestors, path) end
 			local action, checked = row.fn, row.checked
@@ -211,6 +216,17 @@ function M.new(options)
 		if not retained then return false, "retired" end
 		if #held > 0 then replay() end
 		return true
+	end
+
+	--- The acknowledged tree a menu command runs on (menu/ui/command.lua),
+	--- published first when a refresh is pending, so a row's tick read for on
+	--- and off is the current state.
+	--- @return table|nil rows Nil while the menu is stopped or cannot publish.
+	function owner.published_tree()
+		if stopped then return nil end
+		if dirty then owner.pump() end
+		if dirty or published ~= generation or not live(generation) then return nil end
+		return published_rows
 	end
 
 	--- Records that a reload ran, so a Reload click made on an older tree joins it.
