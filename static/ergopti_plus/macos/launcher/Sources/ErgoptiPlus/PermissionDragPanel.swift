@@ -26,6 +26,12 @@
 //    click that starts the drag is accepted without activating it.
 // 5. Owned by its parent: end of input, a parent that is gone or SIGTERM end
 //    the process, so no icon outlives the assistant.
+// 6. Every end it chooses names its cause on the standard error, which the
+//    assistant logs: an icon that exited by itself with 0 and said nothing
+//    could not be told apart from a parent that let go (field report
+//    2026-12-20). The assistant bounds the relaunches of an icon that keeps
+//    exiting (privacy_settings_drag_panel.lua), so a cause the role cannot
+//    help ends in the + path, never in a Dock tile flashing in a loop.
 // ==============================================================================
 
 import AppKit
@@ -146,12 +152,25 @@ enum PermissionDragPanel {
 		DispatchQueue.main.async { controller.show() }
 		FileHandle.standardInput.readabilityHandler = { handle in
 			let data = handle.availableData
-			if data.isEmpty { exit(0) }
+			if data.isEmpty {
+				report("the standard input closed")
+				exit(0)
+			}
 			DispatchQueue.main.async { controller.feed(data) }
 		}
+		let delegate = PermissionDragPanelTerminationReporter()
+		app.delegate = delegate
 		app.run()
-		withExtendedLifetime(controller) {}
+		report("the application run loop ended")
+		withExtendedLifetime((controller, delegate)) {}
 		return 0
+	}
+}
+
+/// Names a termination AppKit decided, which otherwise ends the role with 0 and no word.
+final class PermissionDragPanelTerminationReporter: NSObject, NSApplicationDelegate {
+	func applicationWillTerminate(_ notification: Notification) {
+		PermissionDragPanel.report("macOS asked the application to terminate")
 	}
 }
 

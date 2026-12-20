@@ -18,16 +18,48 @@
 --- 4. Owned process: the task is pinned until its exit, its standard input is
 ---    left open so the icon leaves with the runtime, and hide() terminates it.
 ---    An exit nobody asked for is logged with the role's own reason.
+--- 5. Never a relaunch loop: the assistant asks for the icon on every 500 ms
+---    follow tick and every redraw, so an icon process that exits at once was
+---    started again twice a second, each start of the AppKit role flashing a
+---    Dock tile (field report 2026-12-20). Every launch goes through the shared
+---    relaunch breaker: early exits back off, then stop with one error, and
+---    gave_up() tells the assistant to show the + path alone until reset().
 --- ==============================================================================
 
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local RelaunchBreaker = require("core.process.engine.relaunch_breaker")
 
 local LOG = "onboarding.adapters.privacy_settings_drag_panel"
 
+-- Why show() did not show the icon, besides a launch failure.
+M.WAITING = "the icon waits before its next launch"
+M.GAVE_UP = "the icon exited early too often and is not launched again"
+
 -- The running icon: { handle, app_path, at, hiding }, or nil. Pins the task.
 local _panel = nil
+
+-- The relaunch breaker of the icon process, built on first use.
+local _breaker = nil
+
+--- The breaker every launch of the icon goes through.
+--- @return table breaker
+local function breaker()
+	if _breaker ~= nil then return _breaker end
+	local Timings = require("core.timing.engine.timings")
+	local Timer = require("core.events.timer_scheduler")
+	_breaker = RelaunchBreaker.new({
+		label = "The drag icon",
+		max_attempts = Timings.count("ui", "permissions_assistant_drag_relaunch_attempts"),
+		backoff_ms = Timings.ms("ui", "permissions_assistant_drag_relaunch_backoff_ms"),
+		stable_ms = Timings.ms("ui", "permissions_assistant_drag_stable_ms"),
+		now_ms = function() return Timer.now_ns() / 1e6 end,
+		logger = Logger,
+		tag = LOG,
+	})
+	return _breaker
+end
 
 --- Formats a point as the role reads it.
 --- @param x number Global x, top-left origin.
@@ -56,6 +88,9 @@ function M.hide()
 	if panel == nil then return end
 	_panel = nil
 	panel.hiding = true
+	-- A requested end is never a failed launch; settling it now lets another bundle launch at once.
+	if panel.breaker ~= nil and panel.breaker == _breaker then panel.breaker.exited(true) end
+	panel.breaker = nil
 	local ok, accepted = pcall(panel.handle.terminate)
 	if not ok or accepted ~= true then
 		Logger.warn(LOG, "The drag icon of %s did not accept termination: %s.", panel.app_path, tostring(accepted))
@@ -93,16 +128,26 @@ function M.show(app_path, x, y)
 	end
 	if _panel ~= nil and _panel.app_path == app_path then return M.move(x, y) end
 	M.hide()
+	local at = M.point(x, y)
+	local guard = breaker()
+	local admitted, refusal = guard.admit()
+	if not admitted then
+		-- Asked on every follow tick: a refusal is silent, the trip logged its one error.
+		return false, refusal == RelaunchBreaker.TRIPPED and M.GAVE_UP or M.WAITING
+	end
 	local launcher, err, environment = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	if not launcher then
+		guard.abandon()
 		Logger.error(LOG, "The drag icon of %s cannot start: launcher unavailable: %s.", app_path, tostring(err))
 		return false, "launcher unavailable: " .. tostring(err)
 	end
 	Logger.start(LOG, "Showing the drag icon of %s…", app_path)
-	local panel = { app_path = app_path, at = M.point(x, y) }
+	local panel = { app_path = app_path, at = at }
 	panel.handle = require("core.process.adapters.shell_runner").spawn(launcher, M.argv(app_path, x, y),
 		function(code, _, stderr)
 			if _panel == panel then _panel = nil end
+			-- A reset() since this launch started a new breaker generation; this exit is not its.
+			if panel.breaker == _breaker then guard.exited(panel.hiding == true, stderr) end
 			if panel.hiding then
 				Logger.info(LOG, "The drag icon of %s exited with %s.", app_path, tostring(code))
 			else
@@ -110,7 +155,9 @@ function M.show(app_path, x, y)
 					tostring(stderr))
 			end
 		end, nil, environment)
+	panel.breaker = guard
 	if panel.handle.start() ~= true then
+		guard.abandon()
 		Logger.error(LOG, "The drag icon of %s could not start.", app_path)
 		return false, "the icon process could not start"
 	end
@@ -121,5 +168,14 @@ end
 
 --- @return boolean shown
 function M.is_shown() return _panel ~= nil end
+
+--- @return boolean gave_up True once early exits stopped every launch until reset().
+function M.gave_up() return _breaker ~= nil and _breaker.tripped() end
+
+--- Hides the icon and forgets its early exits, for a new request from the user.
+function M.reset()
+	M.hide()
+	_breaker = nil
+end
 
 return M

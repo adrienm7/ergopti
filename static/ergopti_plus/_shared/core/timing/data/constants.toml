@@ -1163,6 +1163,23 @@ suspend_pending_poll_ms = 25
 reload_successor_deadline_ms = 30000
 
 # Windows: the delay before the second sweep of stale bundle workspaces, long
+# macOS: how many early exits in a row the drag icon may have before the
+# assistant stops launching it and shows the + path alone. Every follow tick
+# and redraw asks for the icon, so an icon that exits at once was relaunched
+# twice a second, each launch flashing a Dock tile (field report 2026-12-20).
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_relaunch_attempts = 3
+
+# macOS: the wait before the drag icon is launched again after an early exit;
+# it doubles with each early exit in a row.
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_relaunch_backoff_ms = 2000
+
+# macOS: how long the drag icon must run before its exit stops counting as a
+# failed launch: an icon the user saw and used for a while is healthy.
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_stable_ms = 10000
+
 # enough for the replaced driver's images and WebView2 children to be released,
 # short enough to free the disk in the same session. Armed once the registry is
 # loaded: the boot sweep itself runs before it, inside Bundle_Init.

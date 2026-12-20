@@ -82,9 +82,21 @@ local function with_world(fn)
 			drag_target = function() return FORMER end,
 		}
 		package.loaded["onboarding.adapters.privacy_settings_drag_panel"] = {
-			show = function(path, x, y) w.drag[#w.drag + 1] = { path = path, x = x, y = y }; return true end,
+			WAITING = "waiting", GAVE_UP = "gave up",
+			show = function(path, x, y)
+				w.drag[#w.drag + 1] = { path = path, x = x, y = y }
+				if w.drag.gave_up then return false, "gave up" end
+				return true
+			end,
 			hide = function() w.drag.hidden = true end,
+			gave_up = function() return w.drag.gave_up == true end,
+			reset = function() w.drag.resets = (w.drag.resets or 0) + 1; w.drag.gave_up = nil end,
 		}
+		package.loaded["core.events.timer_scheduler"].cancel = function(handle)
+			w.cancelled = w.cancelled or {}
+			w.cancelled[handle.id] = true
+			return true
+		end
 		package.loaded["onboarding.engine.permissions"] = nil
 		package.loaded["onboarding.ui.permission_dialog.assistant"] = nil
 		w.Assistant = require("onboarding.ui.permission_dialog.assistant")
@@ -171,6 +183,30 @@ helpers.describe("permissions assistant delivery (permissions-assistant-delivery
 			helpers.assert_true(w.drag.hidden, "no slot, no icon")
 		end)
 	end)
+
+	helpers.it("an icon that gave up stops the follow timer and leaves the + path alone (dock-flicker-2026-12-20)",
+		function()
+			with_world(function(w)
+				w.Assistant.open()
+				w.post({ action = "ready" })
+				w.post({ action = "grant", id = "accessibility" })
+				w.post({ action = "slot", id = "accessibility", x = 20, y = 30, height = 500 })
+				local follow = #w.timers
+				helpers.assert_true(follow > 0, "the icon follows the window")
+				w.drag.gave_up = true
+				local asked = #w.drag
+				w.timers[follow]()
+				helpers.assert_eq(#w.drag, asked + 1, "the tick asked the panel once")
+				helpers.assert_true(w.cancelled ~= nil and w.cancelled[follow] == true,
+					"the follow timer stops, so no tick asks for the icon again")
+				local row = w.row(w.last_view(), "accessibility")
+				helpers.assert_nil(row.drag_label, "no icon slot is drawn once the icon gave up")
+				helpers.assert_eq(row.fallback, "T(permission_assistant.plus_fallback)" .. FORMER,
+					"the row keeps the + path")
+				w.post({ action = "close" })
+				helpers.assert_true((w.drag.resets or 0) >= 1, "a closed window lets the next one try afresh")
+			end)
+		end)
 
 	helpers.it("a retry from the page reads the grant again", function()
 		with_world(function(w)
