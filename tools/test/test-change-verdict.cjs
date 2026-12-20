@@ -205,6 +205,75 @@ assert.equal(
 	'a gate the base cannot run proves nothing and blocks'
 );
 
+// A Lua file list mixing files the base lacks with files it has: the pre-push
+// run of 2026-12-20 was refused on a red the base shared (the IPv6 TCP probe)
+// because a new test file made the whole base run unknown.
+const luaInfo = { files: ['old_a.lua', 'old_b.lua', 'new_c.lua'] };
+const luaBase = (redOnBase) => {
+	const calls = [];
+	return {
+		calls,
+		lacks: (files) => files.filter((file) => file.startsWith('new_')),
+		gate: (gate, info) => {
+			calls.push(info.files);
+			// Like baselineContext().gate: a file the base lacks makes the run unknown.
+			if (info.files.some((file) => file.startsWith('new_')))
+				return { failed: [], unknown: [gate] };
+			return { failed: redOnBase ? [gate] : [], unknown: [] };
+		},
+		js: none,
+		dispose() {}
+	};
+};
+const redWhen = (redFiles) => (gate, files) => files.some((file) => redFiles.includes(file));
+const judgeLua = (base, redAlone) =>
+	classifyGateResult('linux', judgeRed('linux', luaInfo, red, base, redAlone), true).kind;
+
+let sharedBase = luaBase(true);
+assert.equal(
+	judgeLua(sharedBase, redWhen(['old_a.lua'])),
+	'pre-existing',
+	'new files green alone and old files red on the base too: pre-existing'
+);
+assert.deepEqual(
+	sharedBase.calls,
+	[['old_a.lua', 'old_b.lua']],
+	'the base runs only the files it has'
+);
+assert.equal(
+	judgeLua(luaBase(true), redWhen(['new_c.lua'])),
+	'candidate-regression',
+	'a red new file blocks even when the base is red'
+);
+assert.equal(
+	judgeLua(luaBase(false), redWhen(['old_a.lua'])),
+	'candidate-regression',
+	'old files red on the change and green on the base block'
+);
+assert.equal(
+	judgeLua(luaBase(true), redWhen([])),
+	'candidate-regression',
+	'halves that pass apart while the whole run was red block'
+);
+assert.throws(
+	() =>
+		Verdict.classifyNewFiles({
+			gate: 'hs',
+			files: ['a.lua'],
+			newFiles: [],
+			redAlone: () => true,
+			baseline: () => ({ failed: [], unknown: [] })
+		}),
+	/needs at least one new file/,
+	'classifyNewFiles refuses an empty new-file list'
+);
+const unknownBase = { ...luaBase(true), gate: () => ({ failed: [], unknown: ['linux'] }) };
+assert.equal(
+	judgeLua(unknownBase, redWhen(['old_a.lua'])),
+	'candidate-regression',
+	'a base that cannot run the old files proves nothing and blocks'
+);
+
 console.log(
 	'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block.'
 );
