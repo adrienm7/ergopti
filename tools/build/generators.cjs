@@ -112,7 +112,7 @@ const GENERATORS = [
 		// Patches the proxy expansions of release_stage.sh in place; network-retry.sh,
 		// owned by the generator above, takes the same projection from it.
 		script: 'codegen/codegen-proxy-precedence.cjs',
-		outputs: ['{ergoptia}/macos/updater/adapters/release_stage.sh']
+		outputs: ['{updater}/_generated/macos/adapters/release_stage.sh']
 	},
 	{
 		script: 'codegen/codegen-native-http-failure-stages.cjs',

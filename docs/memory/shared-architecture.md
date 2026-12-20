@@ -935,7 +935,7 @@ unauthenticated GitHub API limit (60 requests per hour per IP), so frequent
 restarts exhaust it. macOS and Windows keep the release list and its ETag across
 restarts and send `If-None-Match`; every driver names an exhausted limit (403 or
 429 with `X-RateLimit-Remaining: 0`) with its UTC reset through one shared
-sentence (`_shared/updater/engine/rate_limit.lua`). When the API gives no list,
+sentence (`packages/services/updater/src/common/engine/rate_limit.lua`). When the API gives no list,
 the macOS checks read the public releases Atom feed
 (`release_sources.feed_release_list`): Sparkle installs from the appcast, so
 tags suffice. A Versions-window install from a feed-only list takes only the

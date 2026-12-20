@@ -138,6 +138,16 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 - Change a website page: [`apps/site/src/web/routes`](../apps/site/src/web/routes)
 - Change a website image, media or document: [`apps/site/src/web/static`](../apps/site/src/web/static)
 
+### updater
+
+Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares. (package, `@ergopti/updater`)
+
+- The module: [`packages/services/updater`](../packages/services/updater)
+- Add or change an update channel: [`packages/services/updater/catalog/common/channels.json`](../packages/services/updater/catalog/common/channels.json)
+- Change an updater default (check interval, budgets): [`packages/services/updater/catalog/common/defaults.json`](../packages/services/updater/catalog/common/defaults.json)
+- Change how release versions are ordered: [`packages/services/updater/src/common/data/version.js`](../packages/services/updater/src/common/data/version.js)
+- Change the shared release parsing and install engine: [`packages/services/updater/src/common/engine`](../packages/services/updater/src/common/engine)
+
 ### video
 
 The promotional film and the README feature GIFs, rendered with Remotion from the app's own windows and data. (app, `@ergopti/video`)

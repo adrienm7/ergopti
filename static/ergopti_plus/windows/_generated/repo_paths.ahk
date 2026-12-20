@@ -67,6 +67,7 @@ class RepoPaths {
 		"metrics", "packages/services/metrics",
 		"optimizer", "packages/analysis/optimizer",
 		"ai", "packages/services/ai",
+		"updater", "packages/services/updater",
 		"i18n", "packages/services/i18n",
 		"corpus.common", "packages/analysis/corpus/catalog/common",
 		"corpus.languages", "packages/analysis/corpus/catalog/languages",

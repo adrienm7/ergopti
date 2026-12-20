@@ -187,8 +187,8 @@ published by hand with the Windows executables only: fast single-OS
 prereleases are a feature. Each updater offers the newest release of its
 channel that holds its own platform's files and skips the newer ones, logged
 at info level, never as a warning or error. The rule is
-`pick_latest_with(tags, id, carries)` in `_shared/updater/engine/channels.lua`
-and `UpdateChannels_PickLatestWith` in `windows/updater/engine/channels.ahk`,
+`pick_latest_with(tags, id, carries)` in `packages/services/updater/src/common/engine/channels.lua`
+and `UpdateChannels_PickLatestWith` in `packages/services/updater/src/windows/engine/channels.ahk`,
 both replaying `_shared/tests/corpus/updater/platform_pick_vectors.json`.
 Linux's predicate is the bundle or the AppImage by name, macOS's the archives
 of `release_install.macos_archives`, Windows's the bundle executable. A feed
@@ -3069,7 +3069,7 @@ that needs real hardware goes under "To confirm on ...".
 
 When the Versions install has installed a release (Linux) or armed the app swap
 (macOS) and the restart is refused, the shared session
-(`_shared/updater/engine/release_install.lua`) holds it as `restart_pending`: the
+(`packages/services/updater/src/common/engine/release_install.lua`) holds it as `restart_pending`: the
 page says it is installed and offers « Redémarrer maintenant »
 (`complete_install_restart`), the About check row becomes « Redémarrer pour
 terminer l'installation de {tag} », a window opened later is seeded with it,
@@ -3808,7 +3808,7 @@ would compute, because semver must order every dev tag after the previous one:
 a predicted major or minor core could not come back down when `main` releases a
 lower version (`Release-As`), and the updaters would keep offering the older
 build. The `v0.0.0-dev.N` tags before 2026-11-08 are the same series; the dev
-channel of `_shared/updater/data/channels.json` matches any core since
+channel of `packages/services/updater/catalog/common/channels.json` matches any core since
 `v0.0.0-dev.169`, the bridge release that installed builds, which only know the
 old rule, still pick up; `ci.yml` keeps the `0.0.0` core for every counter up to 169 while no modern core has a tag, so a failed bridge run is
 published by the next request under the same legacy name. Action: never delete `v0.0.0-dev.169`; compute the dev

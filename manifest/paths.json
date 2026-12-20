@@ -55,6 +55,7 @@
 		"metrics": "{packages}/services/metrics",
 		"optimizer": "{packages}/analysis/optimizer",
 		"ai": "{packages}/services/ai",
+		"updater": "{packages}/services/updater",
 		"i18n": "{packages}/services/i18n",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
@@ -231,6 +232,26 @@
 		{
 			"to": "{ergoptia.macos}/ai/engine/bootstrap/retry_generated.lua",
 			"from": ["{ai}/_generated/macos/engine/bootstrap/retry_generated.lua"],
+			"generated": true
+		},
+		{ "to": "{ergoptia.shared}/updater/engine", "from": ["{updater}/src/common/engine"] },
+		{
+			"to": "{ergoptia.shared}/updater/data",
+			"from": ["{updater}/catalog/common", "{updater}/src/common/data"]
+		},
+		{ "to": "{ergoptia.windows}/updater/engine", "from": ["{updater}/src/windows/engine"] },
+		{ "to": "{ergoptia.windows}/updater/adapters", "from": ["{updater}/src/windows/adapters"] },
+		{
+			"to": "{ergoptia.windows}/updater/updater.ahk",
+			"from": ["{updater}/src/windows/updater.ahk"]
+		},
+		{ "to": "{ergoptia.macos}/updater/engine", "from": ["{updater}/src/macos/engine"] },
+		{ "to": "{ergoptia.macos}/updater/adapters", "from": ["{updater}/src/macos/adapters"] },
+		{ "to": "{ergoptia.linux}/updater/engine", "from": ["{updater}/src/linux/engine"] },
+		{ "to": "{ergoptia.linux}/updater/native", "from": ["{updater}/src/linux/native"] },
+		{
+			"to": "{ergoptia.macos}/updater/adapters/release_stage.sh",
+			"from": ["{updater}/_generated/macos/adapters/release_stage.sh"],
 			"generated": true
 		}
 	],

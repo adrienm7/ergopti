@@ -129,7 +129,7 @@ by `check_result.classify_failure` and `UpdateCheck_ClassifyFailure`. The Sparkl
 once the user chose Install, with no ready-to-install prompt. Windows and Linux had no second prompt. Field checks:
 `offline_update_check` (three TODO-tests files), `install_without_reprompt` (macOS). Left:
 
-- [ ] **The Versions window does not name an offline PC.** Its pages (`_shared/updater/engine/release_sources.lua`,
+- [ ] **The Versions window does not name an offline PC.** Its pages (`packages/services/updater/src/common/engine/release_sources.lua`,
       `windows/updater/ui/changelog/init.ahk`) already show an in-page network sentence without Report. But
       `release_sources` logs WARNING « Release sources exhausted » for an offline PC, and the macOS and Linux
       transports drop the receipt. Pass the receipt to `release_sources` and pick `changelog_window.error_network`
@@ -634,7 +634,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged
       shared root by `build_stamp.txt` has been out for one full release cycle. The structure step that moves
-      `linux/updater/engine/version.lua` (also required by v1.0.9) must add that probe too.
+      `packages/services/updater/src/linux/engine/version.lua` (also required by v1.0.9) must add that probe too.
 
 ## Ergopti's own fields: emulation and hotstrings everywhere, recording fields raw (maintainer decision, 2026-11-25)
 

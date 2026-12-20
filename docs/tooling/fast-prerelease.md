@@ -50,7 +50,7 @@ one, and any malformed input, before a runner builds anything.
 - Tag `vX.Y.Z-dev.N.fast.M` by default: `vX.Y.Z-dev.N` is the newest dev
   prerelease of the current core (`N` is `0` before the first one) and `M` the
   next free number after it. No update channel owns that form
-  (`_shared/updater/data/channels.json`: a dev tag is `dev.N` and nothing
+  (`packages/services/updater/catalog/common/channels.json`: a dev tag is `dev.N` and nothing
   more), so no updater offers it; ci.yml's counter, its "already published"
   guard and the changelog's previous tag all ignore it; and semver orders it
   between `dev.N` and the next full-CI `dev.N+1`, which it therefore never

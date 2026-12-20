@@ -29,7 +29,8 @@ const { REPO_ROOT, sharedRel } = require('../lib/paths.cjs');
 const SOURCE = sharedRel('core', 'network', 'data', 'proxy_policy.json');
 // network-retry.sh is written by codegen-bootstrap-retry.cjs, which applies project()
 // itself (one generator owns each output); check() below still covers it.
-const SCRIPTS = ['static/ergopti_plus/macos/updater/adapters/release_stage.sh'];
+// Patched in the updater package; its generated mount serves it at the old path.
+const SCRIPTS = [`${repoPaths.rel('updater')}/_generated/macos/adapters/release_stage.sh`];
 // Read in the ai package: its mount is copied after the generators run.
 const OWNED_ELSEWHERE = [`${repoPaths.rel('ai')}/_generated/macos/engine/network-retry.sh`];
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;

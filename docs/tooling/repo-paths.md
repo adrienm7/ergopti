@@ -132,6 +132,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `metrics`                       | `packages/services/metrics`                             | `{packages}/services/metrics`                 |
 | `optimizer`                     | `packages/analysis/optimizer`                           | `{packages}/analysis/optimizer`               |
 | `ai`                            | `packages/services/ai`                                  | `{packages}/services/ai`                      |
+| `updater`                       | `packages/services/updater`                             | `{packages}/services/updater`                 |
 | `i18n`                          | `packages/services/i18n`                                | `{packages}/services/i18n`                    |
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`               | `{corpus}/catalog/common`                     |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`            | `{corpus}/catalog/languages`                  |

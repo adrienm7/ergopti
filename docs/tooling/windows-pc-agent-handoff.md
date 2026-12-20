@@ -197,7 +197,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
 - Two more shared gates are red on dev from Windows files:
   `tools/test/test-repo-url-single-source.cjs` refuses the typed repository URL
   in the `;@Ahk2Exe-Set Comments` directive of `windows/ErgoptiPlus.ahk:12`
-  (193250e0e7). The URL comes from `_shared/updater/data/defaults.json`; a
+  (193250e0e7). The URL comes from `packages/services/updater/catalog/common/defaults.json`; a
   compile-time directive cannot read it, so either drop the URL from the comment
   or give the gate a reviewed exemption for that one directive.
   `tools/test/test-config-key-literals.cjs` counts 7 hand-typed config keys in

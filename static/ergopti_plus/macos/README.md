@@ -18,7 +18,7 @@ The macOS implementation of ErgoptiPlus.
 Releases are published as casks in the
 [`adrienm7/homebrew-ergopti`](https://github.com/adrienm7/homebrew-ergopti) tap,
 one cask per update channel of
-[`_shared/updater/data/channels.json`](../_shared/updater/data/channels.json):
+[`packages/services/updater/catalog/common/channels.json`](../_shared/updater/data/channels.json):
 
 ```bash
 brew tap adrienm7/ergopti

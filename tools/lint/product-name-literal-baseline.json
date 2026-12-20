@@ -1666,13 +1666,13 @@
 		"static/ergopti_plus/_shared/ui/theme.css": {
 			"lab": 1
 		},
-		"static/ergopti_plus/_shared/updater/data/defaults.json": {
+		"packages/services/updater/catalog/common/defaults.json": {
 			"app": 8
 		},
-		"static/ergopti_plus/_shared/updater/engine/release_parser.lua": {
+		"packages/services/updater/src/common/engine/release_parser.lua": {
 			"app": 1
 		},
-		"static/ergopti_plus/_shared/updater/engine/release_sources.lua": {
+		"packages/services/updater/src/common/engine/release_sources.lua": {
 			"app": 1
 		},
 		"static/ergopti_plus/docs/glossary.md": {
@@ -2468,7 +2468,7 @@
 		"static/ergopti_plus/linux/uninstall.sh": {
 			"app": 6
 		},
-		"static/ergopti_plus/linux/updater/engine/manager.lua": {
+		"packages/services/updater/src/linux/engine/manager.lua": {
 			"app": 1
 		},
 		"static/ergopti_plus/linux/vendor/fetch_vendor.sh": {
@@ -4268,13 +4268,13 @@
 		"static/ergopti_plus/macos/tray/adapters/menu.lua": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/updater/adapters/update_launcher.lua": {
+		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
 			"app": 4
 		},
-		"static/ergopti_plus/macos/updater/engine/auto_check.lua": {
+		"packages/services/updater/src/macos/engine/auto_check.lua": {
 			"app": 2
 		},
-		"static/ergopti_plus/macos/updater/engine/release_installer.lua": {
+		"packages/services/updater/src/macos/engine/release_installer.lua": {
 			"app": 8
 		},
 		"static/ergopti_plus/macos/updater/ui/changelog/init.lua": {
@@ -5869,13 +5869,13 @@
 		"static/ergopti_plus/windows/tray/state_tip.ahk": {
 			"app": 4
 		},
-		"static/ergopti_plus/windows/updater/engine/asset_signature.ahk": {
+		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
 			"app": 2
 		},
-		"static/ergopti_plus/windows/updater/engine/core.ahk": {
+		"packages/services/updater/src/windows/engine/core.ahk": {
 			"app": 5
 		},
-		"static/ergopti_plus/windows/updater/engine/self_update.ahk": {
+		"packages/services/updater/src/windows/engine/self_update.ahk": {
 			"app": 2
 		},
 		"static/ergopti_plus/windows/updater/ui/changelog/init.ahk": {

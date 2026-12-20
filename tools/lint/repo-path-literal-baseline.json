@@ -1188,19 +1188,19 @@
 		"static/ergopti_plus/_shared/ui/version_order.js": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/updater/data/asset_signing.json": {
+		"packages/services/updater/catalog/common/asset_signing.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/updater/data/channel_vectors.json": {
+		"packages/services/updater/catalog/common/channel_vectors.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/updater/data/channels.json": {
+		"packages/services/updater/catalog/common/channels.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/updater/data/defaults.json": {
+		"packages/services/updater/catalog/common/defaults.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/updater/data/linux_appimage_recipient_libraries.json": {
+		"packages/services/updater/catalog/common/linux_appimage_recipient_libraries.json": {
 			"slash": 2
 		},
 		"static/ergopti_plus/extensions/ergopti-demo/hotstrings/demo-phrases.toml": {
@@ -1682,13 +1682,13 @@
 		"static/ergopti_plus/linux/tray/adapters/menu.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/linux/updater/engine/asset_signature.lua": {
+		"packages/services/updater/src/linux/engine/asset_signature.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/linux/updater/engine/manager.lua": {
+		"packages/services/updater/src/linux/engine/manager.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/linux/updater/engine/version.lua": {
+		"packages/services/updater/src/linux/engine/version.lua": {
 			"slash": 1
 		},
 		"static/ergopti_plus/linux/updater/ui/changelog/bridge.lua": {
@@ -2955,10 +2955,10 @@
 		"static/ergopti_plus/windows/tray/adapters/menu.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/updater/engine/asset_signature.ahk": {
+		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
 			"slash": 1
 		},
-		"static/ergopti_plus/windows/updater/engine/core.ahk": {
+		"packages/services/updater/src/windows/engine/core.ahk": {
 			"slash": 1
 		},
 		"static/ergopti_plus/windows/updater/ui/changelog/init.ahk": {

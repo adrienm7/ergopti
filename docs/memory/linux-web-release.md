@@ -1345,7 +1345,7 @@ run it on every change to AppRun, the stager or the build image.
 The AppImage deliberately does not bundle glibc or its loader (they must agree with the
 host's GTK, GL and NSS modules): it is built on the oldest supported LTS and
 `check-elf-needed-closure.cjs` refuses any ELF `NEEDED` entry that is neither in the image
-nor on `_shared/updater/data/linux_appimage_recipient_libraries.json`. Action: a library the build
+nor on `packages/services/updater/catalog/common/linux_appimage_recipient_libraries.json`. Action: a library the build
 host links by accident is staged, or listed there with a reason, never ignored.
 
 The catalogue's runner has GTK 3 but no libayatana, no StatusNotifier host and
