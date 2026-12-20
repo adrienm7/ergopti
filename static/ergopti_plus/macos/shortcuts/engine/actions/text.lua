@@ -1968,8 +1968,7 @@ function M.build_active_wrap_pairs(symbol_states, custom_symbols)
 		for _, pair in ipairs(group.pairs or {}) do
 			if is_catalogue_pair(pair) then
 				-- The opening symbol is the canonical key for state lookup.
-				local enabled = (type(symbol_states) ~= "table") or (symbol_states[pair.left] ~= false)
-				if enabled then WrapPair.register(result, pair) end
+				if WrapPair.is_enabled(pair, symbol_states) then WrapPair.register(result, pair) end
 			end
 		end
 	end
@@ -1987,6 +1986,10 @@ function M.build_active_wrap_pairs(symbol_states, custom_symbols)
 	end
 	return result
 end
+
+-- The pairs that wrap before any choice is read: the catalogue's defaults, so a
+-- pair shipped switched off (a dash, a full stop) never wraps from a fallback.
+M.DEFAULT_WRAP_PAIRS = M.build_active_wrap_pairs(nil, nil)
 
 --- Defers wrap diagnostics so a pasteboard/timer failure never opens and flushes
 --- the file logger from the keyDown eventtap that called wrap_selection.

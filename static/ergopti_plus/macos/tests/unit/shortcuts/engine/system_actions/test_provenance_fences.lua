@@ -76,6 +76,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 			local fixture = load_h01_system({
 				text_actions = {
 					WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
+					DEFAULT_WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
 					read_ax_selection = function() ax_reads = ax_reads + 1 return "selected" end,
 					wrap_selection = function() wraps = wraps + 1 end,
 				},
@@ -98,6 +99,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 			local fixture = load_h01_system({
 				text_actions = {
 					WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
+					DEFAULT_WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
 					read_ax_selection = function() ax_reads = ax_reads + 1 return "stale selection" end,
 					wrap_selection = function() wraps = wraps + 1 end,
 				},
@@ -127,6 +129,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 			local fixture = load_h01_system({
 				text_actions = {
 					WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
+					DEFAULT_WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
 					read_ax_selection = function() return nil end,
 					wrap_selection = function() error("no selection must not wrap") end,
 				},
@@ -151,6 +154,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 			local fixture = load_h01_system({
 				text_actions = {
 					WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
+					DEFAULT_WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
 					read_ax_selection = function()
 						ax_reads = ax_reads + 1
 						return "selected"
@@ -189,6 +193,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 			local fixture = load_h01_system({
 				text_actions = {
 					WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
+					DEFAULT_WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
 					read_ax_selection = function()
 						ax_reads = ax_reads + 1
 						return "selected"
@@ -458,6 +463,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 					text_actions = function(effects)
 						return {
 							WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
+							DEFAULT_WRAP_PAIRS = { ["("] = { left = "(", right = ")" } },
 							read_ax_selection = function() effects.count = effects.count + 1 return "x" end,
 							wrap_selection = function() effects.count = effects.count + 1 end,
 						}

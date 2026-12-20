@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- Owns the user's wrap-symbol choices in config.toml: which catalogue pairs
 --- wrap a selection (`shortcuts.wrap_symbols.states`, keyed by the opening
---- symbol, false for a pair switched off) and the pairs the user added
+--- symbol, true or false for a pair the user switched; an absent symbol follows
+--- the catalogue's enabled_by_default) and the pairs the user added
 --- (`shortcuts.wrap_symbols.custom`). macOS keeps the same section, through the
 --- same shared projection and publication rows (_shared/menu/wrap_preferences).
 ---
@@ -17,8 +18,9 @@
 ---    file still holds those bytes. Unknown neighbours and pair metadata survive.
 --- 3. An entry in another shape is outdated configuration: warned, left on disk
 ---    for the cleanup, never read as a choice.
---- 4. The active table is derived, never stored: catalogue pairs still switched
----    on, then the custom pairs, under every trigger form of each end.
+--- 4. The active table is derived, never stored: catalogue pairs switched on
+---    (the user's choice, else the catalogue's enabled_by_default), then the
+---    custom pairs, under every trigger form of each end.
 --- ==============================================================================
 
 local M = {}
@@ -60,7 +62,7 @@ end
 function M.active_pairs(catalogue, view)
 	local result = {}
 	for _, pair in ipairs(catalogue) do
-		if view.states[pair.left] ~= false then WrapPair.register(result, pair) end
+		if WrapPair.is_enabled(pair, view.states) then WrapPair.register(result, pair) end
 	end
 	for _, pair in ipairs(view.custom) do
 		local entry = { left = pair.left, right = pair.right }

@@ -367,6 +367,9 @@ _WS_BuildSymbolRows() {
 			R := Pair["right"]
 			; Display label: "( … )" for asymmetric, "@" for symmetric
 			Lbl := (L != R) ? (L . " … " . R) : L
+			; The dashes look alike: the catalogue asks for their code point.
+			if WrapSymbols_ShowsCodepoint(L)
+				Lbl .= Format("  U+{:04X}", Ord(L))
 			Enabled := WrapSymbols_IsEnabled(L)
 			; Capture L in the closure so the lambda references the right char
 			GroupRows.Push(Map("label", Lbl, "checked", Enabled,

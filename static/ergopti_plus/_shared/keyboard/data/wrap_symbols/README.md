@@ -2,13 +2,23 @@
 
 ## Purpose
 
-Ordered catalogue of wrap-selection symbol pairs (`wrap_symbols.json`) used by the Windows, macOS and Linux drivers to build the "wrap selection" sub-menu and the typed-symbol lookup. Groups (brackets, quotes, angle, CJK, braces, Markdown) carry an `i18n` key that each menu resolves to a named sub-menu; the catalogue is the SSoT so adding a new pair requires only one file edit.
+Ordered catalogue of wrap-selection symbol pairs (`wrap_symbols.json`) used by the Windows, macOS and Linux drivers to build the "wrap selection" sub-menu and the typed-symbol lookup. Groups (brackets, quotes, angle, CJK, braces, Markdown, dashes, other symbols) carry an `i18n` key that each menu resolves to a named sub-menu; the catalogue is the SSoT so adding a new pair requires only one file edit.
 
 ## Key files
 
 | File                | Description                                                                                                       |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `wrap_symbols.json` | Ordered `groups`, each with an `i18n` label key and a `pairs` array of `{left, right}`; rendered by every menu UI |
+
+## Pair flags
+
+| Flag                        | Meaning                                                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled_by_default: false` | The pair wraps only once the user checks it. Reserved for the characters people type over a selection to replace it (the dashes, the full stop, the comma). Absent means on. |
+| `show_codepoint: true`      | The menu label carries the code point (`‑  U+2011`): the dashes look alike, and a row titled `-` alone is a separator for the shared menu renderer.                          |
+
+`tools/test/test-wrap-symbol-catalogue-policy.cjs` pins the groups, the ASCII
+punctuation coverage and both flags.
 
 ## Editing rules
 

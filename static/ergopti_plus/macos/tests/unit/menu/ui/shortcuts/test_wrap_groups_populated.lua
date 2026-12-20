@@ -134,15 +134,18 @@ helpers.describe("declared fixed wrap-symbol controls", function()
 					helpers.assert_eq(f.text.WRAP_GROUPS[index].pairs[pair_index].left, left)
 				end
 			end
-			helpers.assert_eq(wrap.menu[12].title, "-")
+			-- The separator after the four global rows and every catalogue group.
+			local custom_separator = 4 + #wrap_expectations.catalogue_groups + 1
+			helpers.assert_eq(wrap.menu[custom_separator].title, "-")
 			for index, title in ipairs(wrap_expectations.custom_labels) do
-				local custom = wrap.menu[index + 12]
+				local custom = wrap.menu[index + custom_separator]
 				helpers.assert_eq(custom.title, title)
 				helpers.assert_eq(custom.menu[1].title, wrap_expectations.custom_child_label)
 				helpers.assert_type(custom.menu[1].fn, "function", "declared custom delete is actually reachable")
 			end
-			helpers.assert_eq(wrap.menu[15].title, "-")
-			helpers.assert_eq(wrap.menu[16].title, "menu.shortcuts.wrap_symbols_add_custom")
+			local add_separator = custom_separator + #wrap_expectations.custom_labels + 1
+			helpers.assert_eq(wrap.menu[add_separator].title, "-")
+			helpers.assert_eq(wrap.menu[add_separator + 1].title, "menu.shortcuts.wrap_symbols_add_custom")
 		end)
 	end)
 

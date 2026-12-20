@@ -97,11 +97,34 @@
 		},
 		{
 			"i18n": "menu.shortcuts.wrap_group_markdown",
-			"lefts": ["*", "_", "~", "|", "/", "\\"]
+			"lefts": ["*", "_", "~"]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_dashes",
+			"lefts": ["-", "−", "–", "—", "‒", "―", "‑", "‐"]
 		},
 		{
 			"i18n": "menu.shortcuts.wrap_group_other",
-			"lefts": ["@", "#", "%", "$", "&", "!", "?", "+", "=", ";", ":"]
+			"lefts": [
+				"@",
+				"#",
+				"%",
+				"$",
+				"&",
+				"!",
+				"?",
+				"+",
+				"=",
+				";",
+				":",
+				"|",
+				"/",
+				"\\",
+				"^",
+				"°",
+				".",
+				","
+			]
 		}
 	],
 	"custom_labels": [
@@ -109,8 +132,8 @@
 		"c : menu.shortcuts.wrap_symbols_custom_label"
 	],
 	"counts": {
-		"with_two_custom": 16,
-		"without_custom": 13,
+		"with_two_custom": 17,
+		"without_custom": 14,
 		"group_controls": 3,
 		"raw_without_catalogue_or_custom": 6,
 		"rendered_without_catalogue_or_custom": 5

@@ -1,6 +1,6 @@
 {
 	"_comment": "Single source of truth for the built-in wrap-selection symbol catalogue, shared by the AHK tray menu (lib/wrap_symbols_config.ahk) and the macOS menubar (shortcuts/engine/actions/text.lua). Do NOT hardcode this list, its order, or its grouping in driver code — edit it here only.",
-	"_comment_format": "'groups' is an ordered array of groups. Each group has an 'i18n' key (resolved to a localised label via the locale JSON; both menus render the group as a NAMED nested sub-submenu) and a 'pairs' array of {left, right}. 'left' is the opening character and the canonical key for the per-symbol enabled/disabled state; 'right' is the closing character (equal to 'left' for symmetric symbols). Asymmetric pairs register both characters so typing either one wraps the selection.",
+	"_comment_format": "'groups' is an ordered array of groups. Each group has an 'i18n' key (resolved to a localised label via the locale JSON; both menus render the group as a NAMED nested sub-submenu) and a 'pairs' array of {left, right}. 'left' is the opening character and the canonical key for the per-symbol enabled/disabled state; 'right' is the closing character (equal to 'left' for symmetric symbols). Asymmetric pairs register both characters so typing either one wraps the selection. A pair may set 'enabled_by_default': false; it then wraps only once the user checks it (absent means true). 'show_codepoint': true appends the code point to the menu label (\u2011  U+2011): the dashes look alike, and a row titled \"-\" alone is a menu separator. The enabled_by_default flag is the whole default-enabled policy: every pair is on by default except the characters people usually type over a selection to REPLACE it (a dash correcting a hyphen, a full stop or comma ending a sentence), which would otherwise be hijacked into a wrap.",
 	"groups": [
 		{
 			"i18n": "menu.shortcuts.wrap_group_brackets",
@@ -58,10 +58,20 @@
 			"pairs": [
 				{ "left": "*", "right": "*" },
 				{ "left": "_", "right": "_" },
-				{ "left": "~", "right": "~" },
-				{ "left": "|", "right": "|" },
-				{ "left": "/", "right": "/" },
-				{ "left": "\\", "right": "\\" }
+				{ "left": "~", "right": "~" }
+			]
+		},
+		{
+			"i18n": "menu.shortcuts.wrap_group_dashes",
+			"pairs": [
+				{ "left": "-", "right": "-", "enabled_by_default": false, "show_codepoint": true },
+				{ "left": "−", "right": "−", "enabled_by_default": false, "show_codepoint": true },
+				{ "left": "–", "right": "–", "enabled_by_default": false, "show_codepoint": true },
+				{ "left": "—", "right": "—", "enabled_by_default": false, "show_codepoint": true },
+				{ "left": "‒", "right": "‒", "enabled_by_default": false, "show_codepoint": true },
+				{ "left": "―", "right": "―", "enabled_by_default": false, "show_codepoint": true },
+				{ "left": "‑", "right": "‑", "enabled_by_default": false, "show_codepoint": true },
+				{ "left": "‐", "right": "‐", "enabled_by_default": false, "show_codepoint": true }
 			]
 		},
 		{
@@ -77,7 +87,14 @@
 				{ "left": "+", "right": "+" },
 				{ "left": "=", "right": "=" },
 				{ "left": ";", "right": ";" },
-				{ "left": ":", "right": ":" }
+				{ "left": ":", "right": ":" },
+				{ "left": "|", "right": "|" },
+				{ "left": "/", "right": "/" },
+				{ "left": "\\", "right": "\\" },
+				{ "left": "^", "right": "^" },
+				{ "left": "°", "right": "°" },
+				{ "left": ".", "right": ".", "enabled_by_default": false },
+				{ "left": ",", "right": ",", "enabled_by_default": false }
 			]
 		}
 	]

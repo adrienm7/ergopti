@@ -158,6 +158,7 @@ end
 --- @return table rows
 local function wrap_symbol_rows(ctx, sc)
 	if not ManifestMenu then return {} end
+	local WrapPair = require("keyboard.engine.wrap_pair")
 	if type(sc.get_wrap_choices) ~= "function" or type(sc.commit_wrap_choices) ~= "function"
 		or type(sc.get_wrap_groups) ~= "function" then
 		-- A shortcuts owner without wrap choices: the controls are drawn greyed.
@@ -176,18 +177,17 @@ local function wrap_symbol_rows(ctx, sc)
 		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return true
 	end
-	local function set_all(lefts, enabled)
+	local function set_all(members, enabled)
 		return mutate(function(candidate)
-			for _, left in ipairs(lefts) do candidate.wrap_symbol_states[left] = enabled end
+			for _, pair in ipairs(members) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, enabled) end
 			return true
 		end)
 	end
-	local all_lefts = {}
-	for _, pair in ipairs(sc.get_wrap_pair_list()) do all_lefts[#all_lefts + 1] = pair.left end
+	local all_pairs = sc.get_wrap_pair_list()
 	local getters = { wrap_symbols_ready = function() return ready end }
 	local rows = ManifestMenu.template_rows("wrap_symbols_global_controls", {
-		[COMMAND.WRAP_SYMBOLS_ENABLE_ALL] = function() return set_all(all_lefts, true) end,
-		[COMMAND.WRAP_SYMBOLS_DISABLE_ALL] = function() return set_all(all_lefts, false) end,
+		[COMMAND.WRAP_SYMBOLS_ENABLE_ALL] = function() return set_all(all_pairs, true) end,
+		[COMMAND.WRAP_SYMBOLS_DISABLE_ALL] = function() return set_all(all_pairs, false) end,
 		[COMMAND.WRAP_SYMBOLS_RESTORE] = function()
 			return mutate(function(candidate)
 				candidate.wrap_symbol_states, candidate.custom_wrap_symbols = {}, {}
@@ -198,25 +198,24 @@ local function wrap_symbol_rows(ctx, sc)
 	if not rows then return {} end
 
 	for _, group in ipairs(type(sc.get_wrap_groups) == "function" and sc.get_wrap_groups() or {}) do
-		local lefts, all_on = {}, true
+		local all_on = true
 		for _, pair in ipairs(group.pairs) do
-			lefts[#lefts + 1] = pair.left
-			if states[pair.left] == false then all_on = false end
+			if not WrapPair.is_enabled(pair, states) then all_on = false end
 		end
 		local items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
-			[COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = function() return set_all(lefts, true) end,
-			[COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = function() return set_all(lefts, false) end,
+			[COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = function() return set_all(group.pairs, true) end,
+			[COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = function() return set_all(group.pairs, false) end,
 		}, getters)
 		if not items then return {} end
 		for _, pair in ipairs(group.pairs) do
-			local left = pair.left
 			items[#items + 1] = {
-				label = pair.left == pair.right and pair.left or (pair.left .. " … " .. pair.right),
-				checked = states[left] ~= false,
+				label = WrapPair.label(pair),
+				checked = WrapPair.is_enabled(pair, states),
 				disabled = not ready or nil,
 				action = ready and function()
 					return mutate(function(candidate)
-						candidate.wrap_symbol_states[left] = candidate.wrap_symbol_states[left] == false
+						local chosen = candidate.wrap_symbol_states
+						WrapPair.set_enabled(chosen, pair, not WrapPair.is_enabled(pair, chosen))
 						return true
 					end)
 				end or nil,

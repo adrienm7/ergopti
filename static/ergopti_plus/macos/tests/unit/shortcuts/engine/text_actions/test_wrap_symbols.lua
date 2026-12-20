@@ -196,3 +196,49 @@ helpers.describe("build_active_wrap_pairs: shared trigger keys (WSM-001, WSM-003
 		helpers.assert_nil(active["«" .. NBSP])
 	end)
 end)
+
+
+
+
+-- ==========================================
+-- ==========================================
+-- ======= 2/ Default-off catalogue pairs ===
+-- ==========================================
+-- ==========================================
+
+-- A dash or a full stop typed over a selection usually replaces it, so the
+-- catalogue ships those pairs off (enabled_by_default = false) and they wrap only
+-- once the user checks them (wrap-default-off-2026-12-20).
+helpers.describe("build_active_wrap_pairs: default-off catalogue pairs (wrap-default-off-2026-12-20)", function()
+	helpers.it("leaves the hyphen, the dashes, the full stop and the comma off with no choice", function()
+		local active = text_acts.build_active_wrap_pairs({}, {})
+		for _, symbol in ipairs({ "-", "\226\136\146", "\226\128\147", "\226\128\148", ".", "," }) do
+			helpers.assert_nil(active[symbol], "a default-off symbol must not wrap before it is checked: " .. symbol)
+		end
+		helpers.assert_true(active["("] ~= nil, "a default-on pair still wraps")
+		helpers.assert_true(active["|"] ~= nil, "| moved to the other symbols and stays on")
+	end)
+
+	helpers.it("wraps a default-off pair once the user checks it", function()
+		local active = text_acts.build_active_wrap_pairs({ ["-"] = true }, {})
+		helpers.assert_eq(active["-"].left, "-")
+	end)
+
+	helpers.it("labels each dash with its code point, so the hyphen row is no menu separator", function()
+		local WrapPair = require("keyboard.engine.wrap_pair")
+		local labels = {}
+		for _, group in ipairs(text_acts.WRAP_GROUPS) do
+			if group.i18n == "menu.shortcuts.wrap_group_dashes" then
+				for _, pair in ipairs(group.pairs) do labels[#labels + 1] = WrapPair.label(pair) end
+			end
+		end
+		helpers.assert_eq(labels[1], "-  U+002D")
+		helpers.assert_eq(labels[#labels], "\226\128\144  U+2010")
+		helpers.assert_eq(WrapPair.label({ left = "(", right = ")" }), "( \226\128\166 )")
+	end)
+
+	helpers.it("uses the defaults for the fallback table the eventtap reads before the menu is built", function()
+		helpers.assert_nil(text_acts.DEFAULT_WRAP_PAIRS["-"], "the fallback must not wrap a default-off pair")
+		helpers.assert_true(text_acts.DEFAULT_WRAP_PAIRS["("] ~= nil, "the fallback keeps the default-on pairs")
+	end)
+end)

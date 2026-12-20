@@ -529,7 +529,7 @@ _WSGT20260813_WithControlCatalogue(TestFn, Path) {
 	try {
 		_WS_LoadBuiltinCatalogue()
 		Corpus := _WSGT20260813_WrapControlsCorpus()
-		AssertEqual(7, Corpus["catalogue_groups"].Length, "the independent corpus describes all seven native groups")
+		AssertEqual(8, Corpus["catalogue_groups"].Length, "the independent corpus describes all eight native groups")
 		AssertEqual(Corpus["catalogue_groups"].Length, _WS_BUILTIN_GROUPS.Length,
 			"the actual production loader must admit the complete shared catalogue")
 		_WS_ACTIVE_PAIRS := _WS_BuildActivePairs(_WS_Disabled, _WS_Custom)
