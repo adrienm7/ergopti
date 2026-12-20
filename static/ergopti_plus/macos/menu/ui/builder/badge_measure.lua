@@ -31,28 +31,30 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local Centre = require("menu.engine.badge_centre")
+local Limits = require("menu.engine.badge_centring_limits")
 local Json   = require("core.text.engine.json")
 local TableUtil = require("core.text.engine.table_util")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "menu.badge_measure"
 
 --- The Storage key of the persisted widths.
-M.STORAGE_KEY = "menu_badge_centring_v1"
+M.STORAGE_KEY = Limits.STORAGE_KEY
 
 -- Seconds between AppKit asking for the menu and the read of its window: the
 -- window is ordered on screen once the callback has returned.
-local MEASURE_DELAY_SEC = 0.25
+local MEASURE_DELAY_SEC = Timings.sec("ui", "menu_badge_measure_delay_ms")
 
 -- Seconds between two checks that the measured menu has closed, and how many
 -- checks are made before the owner stops waiting (ten minutes).
-local CLOSE_POLL_SEC = 0.4
-local CLOSE_POLL_LIMIT = 1500
+local CLOSE_POLL_SEC = Timings.sec("ui", "menu_badge_close_poll_ms")
+local CLOSE_POLL_LIMIT = Timings.count("ui", "menu_badge_close_poll_limit")
 
 -- Measurements of one content that may disagree before it is refused.
-local MAX_ATTEMPTS = 3
+local MAX_ATTEMPTS = Limits.MAX_ATTEMPTS
 
 -- Openings in a row that found no menu window before the content is refused.
-local MAX_MISSES = 3
+local MAX_MISSES = Limits.MAX_MISSES
 
 -- The live owner state, nil while stopped.
 local _state = nil

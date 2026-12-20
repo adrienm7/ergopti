@@ -31,21 +31,24 @@
 
 local M = {}
 
+-- The sizes and tolerances, held once in _shared.
+local Limits = require("menu.engine.badge_centring_limits")
+
 --- The record's format version, part of every signature and of the stored text.
 M.VERSION = 1
 
 --- Widths kept in the persisted record.
-M.MAX_ENTRIES = 24
+M.MAX_ENTRIES = Limits.MAX_ENTRIES
 
 --- How far, in points, two measurements of one menu may differ and still be
 --- the same width (AppKit rounds a menu to whole backing pixels).
-M.SAME_WIDTH_POINTS = 0.5
+M.SAME_WIDTH_POINTS = Limits.SAME_WIDTH_POINTS
 
 --- How far, in points, the pill's centre may stand from the menu's middle.
-M.CENTRED_POINTS = 1
+M.CENTRED_POINTS = Limits.CENTRED_POINTS
 
 -- Widest menu AppKit draws on any screen, in points: a larger value is not a menu.
-local MAX_MENU_POINTS = 4000
+local MAX_MENU_POINTS = Limits.MAX_MENU_POINTS
 
 
 

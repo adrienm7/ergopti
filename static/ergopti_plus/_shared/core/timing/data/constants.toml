@@ -1432,6 +1432,16 @@ editor_open_after_click_ms = 100
 # HS: menu/ui/init.lua.
 config_editor_reload_delay_ms = 250
 
+# macOS: the tray header pill's centring measures the menu AppKit draws. The
+# read of the open menu's window waits this long after AppKit asked for the
+# menu (the window is ordered on screen once the callback has returned); the
+# check that the measured menu has closed runs this often, at most this many
+# times (ten minutes), before the owner stops waiting.
+# HS: menu/ui/builder/badge_measure.lua.
+menu_badge_measure_delay_ms = 250
+menu_badge_close_poll_ms = 400
+menu_badge_close_poll_limit = 1500
+
 # macOS: delay after a webview finished navigating before queued JavaScript is
 # flushed, belt and braces beside the page's own ready message.
 # HS: ui/model_browser, ui/changelog.

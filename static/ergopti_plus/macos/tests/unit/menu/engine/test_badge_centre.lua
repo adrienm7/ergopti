@@ -51,6 +51,18 @@ helpers.describe("badge centre: the pill's place on a measured menu", function()
 		end
 	end)
 
+	helpers.it("reads its sizes and tolerances from the shared limits", function()
+		local Limits = require("menu.engine.badge_centring_limits")
+		helpers.assert_eq(Centre.MAX_ENTRIES, Limits.MAX_ENTRIES)
+		helpers.assert_eq(Centre.SAME_WIDTH_POINTS, Limits.SAME_WIDTH_POINTS)
+		helpers.assert_eq(Centre.CENTRED_POINTS, Limits.CENTRED_POINTS)
+		helpers.assert_true(not pcall(function() return Limits.MAX_ENTRY end),
+			"an unknown limit raises instead of reading as nil")
+		helpers.assert_true(Centre.plausible_width(Limits.MAX_MENU_POINTS), "the shared bound is a menu")
+		helpers.assert_true(not Centre.plausible_width(Limits.MAX_MENU_POINTS + 1),
+			"a width past the shared bound is not a menu")
+	end)
+
 	helpers.it("names the offset's direction: negative left of the middle", function()
 		-- Field photo numbers: menu 1075 px, pill centre 46 px left, 3.45 px a point.
 		local menu = 1075 / 3.45
