@@ -674,7 +674,8 @@ end
 --- files cannot be read; the first failure is logged.
 --- @return table|nil
 local function burst_index()
-	local index, err, first_failure = require("metrics.engine.wpm.typing_keys").native_index("hs")
+	local index, err, first_failure = require("metrics.engine.wpm.typing_keys").native_index("hs", {
+		shared = require("core.fs.engine.paths").shared, read = require("core.fs.adapters.file_system").read })
 	if first_failure then
 		Logger.error(LOG, "Typing burst keys unreadable (%s): no key ends a burst until a reload.", tostring(err))
 	end

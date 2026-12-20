@@ -44,7 +44,8 @@ local _canon = nil
 --- @return table|nil
 function M.canon()
 	if _canon then return _canon end
-	local canon, err = WPMModel.load(Paths.shared("metrics/data/wpm_widget/constants.toml"), TomlCodec.decode)
+	local canon, err = WPMModel.load(Paths.shared("metrics/data/wpm_widget/constants.toml"), TomlCodec.decode,
+		require("core.fs.adapters.file_system").read)
 	if not canon then
 		Logger.error(LOG, "The WPM canon is unusable (%s).", tostring(err))
 		return nil
@@ -60,7 +61,8 @@ local _ledger = nil
 --- @return table|nil
 local function ledger()
 	if _ledger then return _ledger end
-	local read, err = WPMModel.load_ledger(Paths.shared("dictionary/data/constants.toml"), TomlCodec.decode)
+	local read, err = WPMModel.load_ledger(Paths.shared("dictionary/data/constants.toml"), TomlCodec.decode,
+		require("core.fs.adapters.file_system").read)
 	if not read then
 		Logger.error(LOG, "The dictionary ledger is unusable (%s).", tostring(err))
 		return nil

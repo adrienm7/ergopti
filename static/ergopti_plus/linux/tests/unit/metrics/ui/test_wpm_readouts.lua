@@ -25,9 +25,17 @@ local Paths = require("core.fs.engine.paths")
 local LiveWpm = require("metrics.engine.wpm.live_wpm")
 
 local CANON_PATH = Paths.shared("metrics/data/wpm_widget/constants.toml")
+--- Reads a whole file, nil when it cannot be opened (the driver's read port).
+local function read_file(path)
+	local fh = io.open(path, "r")
+	if not fh then return nil end
+	local text = fh:read("*a")
+	fh:close()
+	return text
+end
 
 local function canon()
-	return assert(Model.load(CANON_PATH, Codec.decode))
+	return assert(Model.load(CANON_PATH, Codec.decode, read_file))
 end
 
 --- Live stats as the keystats reports them.
@@ -53,7 +61,7 @@ end
 helpers.describe("wpm readouts: the shared canon", function()
 
 	helpers.it("loads, with every key the readouts draw with", function()
-		local loaded, err = Model.load(CANON_PATH, Codec.decode)
+		local loaded, err = Model.load(CANON_PATH, Codec.decode, read_file)
 		helpers.assert_true(loaded ~= nil, tostring(err))
 	end)
 

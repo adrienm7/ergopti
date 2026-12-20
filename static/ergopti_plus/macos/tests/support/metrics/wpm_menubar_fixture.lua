@@ -12,7 +12,16 @@ local TomlCodec = require("core.text.engine.toml_codec")
 local Paths = require("core.fs.engine.paths")
 
 -- The real canon, read before any stub replaces the paths it lives at.
-local CANON = assert(WPMModel.load(Paths.shared("metrics/data/wpm_widget/constants.toml"), TomlCodec.decode))
+--- Reads a whole file, nil when it cannot be opened (the driver's read port).
+local function read_file(path)
+	local fh = io.open(path, "r")
+	if not fh then return nil end
+	local text = fh:read("*a")
+	fh:close()
+	return text
+end
+local CANON = assert(WPMModel.load(Paths.shared("metrics/data/wpm_widget/constants.toml"), TomlCodec.decode,
+	read_file))
 
 return function(callback)
 	local original_hs = _G.hs

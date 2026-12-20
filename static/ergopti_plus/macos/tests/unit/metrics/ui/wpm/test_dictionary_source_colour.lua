@@ -15,8 +15,18 @@ local WPMModel = require("metrics.engine.wpm_widget_model")
 local Paths = require("core.fs.engine.paths")
 local TomlCodec = require("core.text.engine.toml_codec")
 
+--- Reads a whole file, nil when it cannot be opened (the driver's read port).
+local function read_file(path)
+	local fh = io.open(path, "r")
+	if not fh then return nil end
+	local text = fh:read("*a")
+	fh:close()
+	return text
+end
+
 helpers.describe("wpm readouts: a dictionary source takes its category's colour", function()
-	local ledger = assert(WPMModel.load_ledger(Paths.shared("dictionary/data/constants.toml"), TomlCodec.decode))
+	local ledger = assert(WPMModel.load_ledger(Paths.shared("dictionary/data/constants.toml"), TomlCodec.decode,
+		read_file))
 
 	helpers.it("maps the dictionary's two sections to their category and leaves a group as it is", function()
 		helpers.assert_eq(WPMModel.colour_group(ledger.completion_section, ledger), ledger.category)
@@ -29,7 +39,7 @@ helpers.describe("wpm readouts: a dictionary source takes its category's colour"
 		local fh = assert(io.open(path, "w"))
 		fh:write("[ledger]\ncategory = \"autocorrection\"\n")
 		fh:close()
-		local read, err = WPMModel.load_ledger(path, TomlCodec.decode)
+		local read, err = WPMModel.load_ledger(path, TomlCodec.decode, read_file)
 		os.remove(path)
 		helpers.assert_nil(read)
 		helpers.assert_true(tostring(err):find("correction_section", 1, true) ~= nil, tostring(err))

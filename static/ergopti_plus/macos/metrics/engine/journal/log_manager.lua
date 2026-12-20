@@ -1796,7 +1796,7 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		-- UTC and is read with this Mac's current offset, which the log notes.
 		local device_os
 		for row in db:nrows("SELECT os FROM devices WHERE device_id=" .. quoted_device) do device_os = row.os end
-		local legacy_utc, current_offset, legacy_rows = device_os == "linux", LocalTime.offset_at(os.time()), 0
+		local legacy_utc, current_offset, legacy_rows = device_os == "linux", LocalTime.offset_at(os.time(), require("core.timing.host_zone")), 0
 		local function lived(row)
 			local offset = math.tointeger(row.utc_offset_min)
 			if offset == nil and legacy_utc then legacy_rows = legacy_rows + 1 end
@@ -2559,7 +2559,7 @@ _advance_maintenance = function(db, settled)
 		Logger.error(LOG, "Metrics export has no destination folder (%s).", tostring(reason or folder))
 		return _finish_maintenance(request, false)
 	end
-	local path = folder .. "/" .. Maintenance.export_file_name(os.time())
+	local path = folder .. "/" .. Maintenance.export_file_name(os.time(), require("core.timing.host_zone"))
 	local copied = pcall(_exec_sqlite_or_error, db, Queries.render("export.vacuum_into", "native", { path = path }),
 		"Metrics export")
 	_finish_maintenance(request, copied, copied and path or nil)
@@ -2584,7 +2584,7 @@ function M.request_metrics_maintenance(kind, complete)
 	Logger.start(LOG, "Metrics %s requested; waiting for the ingest to settle.", kind)
 	M.flush_buffer()
 	if kind == "purge" then
-		request.tombstone = Maintenance.tombstone(Timestamp.now_epoch())
+		request.tombstone = Maintenance.tombstone(Timestamp.now_epoch(), require("core.timing.host_zone"))
 		M.append_log({ type = "system_event", action = request.tombstone.action,
 			timestamp = request.tombstone.ts, utc = request.tombstone.metadata.utc })
 	end
