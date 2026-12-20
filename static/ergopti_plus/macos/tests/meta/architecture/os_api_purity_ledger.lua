@@ -216,9 +216,10 @@ return {
 		},
 	},
 	["init.lua"] = {
-		-- 28 line(s) in 1 file(s) on 2026-11-22.
+		-- 25 line(s) in 1 file(s) on 2026-12-20: the boot deferrals moved to
+		-- TimerScheduler.after.
 		hs = {
-			["init.lua"] = 28,
+			["init.lua"] = 25,
 		},
 		-- 1 line(s) in 1 file(s) on 2026-11-22.
 		io_os = {

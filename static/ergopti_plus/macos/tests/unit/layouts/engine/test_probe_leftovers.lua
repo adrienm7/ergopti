@@ -122,14 +122,16 @@ helpers.describe("probe leftovers cleanup", function()
 		local Leftovers, state = load({ [DIR] = "directory", [DIR .. "/Ergopti_v2_2_2.bundle"] = "directory" })
 		Leftovers.run(function() end)
 		helpers.assert_eq(table.concat(state.logs, "\n"),
-			"info: No input-source probe leftover in '" .. DIR .. "' (1 entries listed).")
+			"start: Looking for input-source probe leftovers in '" .. DIR .. "'.\n"
+			.. "success: No input-source probe leftover in '" .. DIR .. "' (1 entries listed).")
 	end)
 
 	helpers.it("names the missing folder", function()
 		local Leftovers, state = load({})
 		Leftovers.run(function() end)
 		helpers.assert_eq(table.concat(state.logs, "\n"),
-			"info: No input-source probe leftover: there is no keyboard layouts folder at '" .. DIR .. "'.")
+			"start: Looking for input-source probe leftovers in '" .. DIR .. "'.\n"
+			.. "success: No input-source probe leftover: there is no keyboard layouts folder at '" .. DIR .. "'.")
 	end)
 
 	helpers.it("announces each leftover before removing it and logs a failed removal as an error", function()
@@ -144,9 +146,10 @@ helpers.describe("probe leftovers cleanup", function()
 		helpers.assert_eq(result.ok, false)
 		helpers.assert_eq(result.err, "Operation not permitted")
 		helpers.assert_eq(#state.edits, 0)
-		helpers.assert_eq(state.logs[1], "start: Removing the input-source probe leftovers from '" .. DIR
+		helpers.assert_eq(state.logs[1], "start: Looking for input-source probe leftovers in '" .. DIR .. "'.")
+		helpers.assert_eq(state.logs[2], "info: Removing the input-source probe leftovers from '" .. DIR
 			.. "': EPProbe50466b.bundle, EPProbe50466e.bundle.")
-		helpers.assert_eq(state.logs[2],
+		helpers.assert_eq(state.logs[3],
 			"error: The probe layout 'EPProbe50466b.bundle' could not be removed: Operation not permitted.")
 	end)
 

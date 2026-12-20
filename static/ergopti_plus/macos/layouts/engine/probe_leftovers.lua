@@ -19,8 +19,8 @@
 ---    start spawns no child.
 --- 4. Explicit ownership: init() takes every collaborator once and refuses a
 ---    second call; run() refuses to start before it.
---- 5. Every run leaves one line naming the folder it read and what it found,
----    and a removal that fails is an error: a field report (2026-12-20) found
+--- 5. Every run opens with a start line naming the folder and closes with a
+---    success or an error saying what it found and did: a field report (2026-12-20) found
 ---    the layouts still there and a log that could not tell whether the
 ---    cleanup had run, which folder it read or what it saw.
 --- ==============================================================================
@@ -93,6 +93,9 @@ function M.run(on_done)
 		if type(on_done) == "function" then Logger.callback(LOG, "run.done", on_done, ok, removed, err) end
 	end
 	local dir = _deps.layouts_dir
+	-- Opens the run's lifecycle: every exit below closes it with a success or
+	-- an error, so the log always shows that the cleanup ran and how it ended.
+	Logger.start(LOG, "Looking for input-source probe leftovers in '%s'.", dir)
 	local names, listed, list_err = _deps.list_dir(dir)
 	local folder_absent = false
 	if listed ~= true then
@@ -115,13 +118,13 @@ function M.run(on_done)
 	local marker_found = marker_kind ~= nil
 	if #found == 0 and not marker_found then
 		if folder_absent then
-			Logger.info(LOG, "No input-source probe leftover: there is no keyboard layouts folder at '%s'.", dir)
+			Logger.success(LOG, "No input-source probe leftover: there is no keyboard layouts folder at '%s'.", dir)
 		else
-			Logger.info(LOG, "No input-source probe leftover in '%s' (%d entries listed).", dir, #names)
+			Logger.success(LOG, "No input-source probe leftover in '%s' (%d entries listed).", dir, #names)
 		end
 		return finish(true, {}, nil)
 	end
-	Logger.start(LOG, "Removing the input-source probe leftovers from '%s': %s%s.", dir,
+	Logger.info(LOG, "Removing the input-source probe leftovers from '%s': %s%s.", dir,
 		#found > 0 and table.concat(found, ", ") or "no layout", marker_found and ", and the after-logout marker" or "")
 	local removed = {}
 	for _, name in ipairs(found) do
