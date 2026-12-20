@@ -345,6 +345,9 @@ jobs:
       - name: Test the Studio typing try
         run: npm run test:browser:studio-try
 
+      - name: Test the typing trainer
+        run: npm run test:browser:ergotype
+
       - name: Test the app windows accessibility
         run: npm run test:browser:app-accessibility
 

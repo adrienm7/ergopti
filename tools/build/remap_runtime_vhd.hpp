@@ -45,8 +45,11 @@ inline bool same(const struct stat& a, const struct stat& b) noexcept {
 inline bool protected_fd(int fd, const struct stat& s) noexcept {
   if (s.st_uid != 0 || (s.st_mode & 0022) != 0 ||
       (!S_ISDIR(s.st_mode) && (!S_ISREG(s.st_mode) || s.st_nlink != 1))) return false;
+  errno = 0;
   auto acl = ::acl_get_fd_np(fd, ACL_TYPE_EXTENDED);
-  if (!acl) return false;
+  // Apple's Libc answers NULL with ENOENT for a node without an extended ACL (filesec_get_property): that is
+  // the empty ACL. Reading it as a refusal refused every freshly published runtime (field report 2026-12-20).
+  if (!acl) return errno == ENOENT;
   acl_entry_t entry = nullptr;
   errno = 0;
   const auto valid = ::acl_valid(acl);

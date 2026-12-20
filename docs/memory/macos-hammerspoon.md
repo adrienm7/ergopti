@@ -2167,7 +2167,11 @@ admit an ACL whose every entry is a deny entry; an allow entry, an ACL on a
 tree node, and any ACL in a protected tree stay refused. Action: never require
 the empty ACL above a user-owned location, and name the check
 (`OwnedRuntimeInstallTrail.lastRefusal`) in any refusal of the launcher
-identity (`OwnedRuntimePublisherRefusal`).
+identity (`OwnedRuntimePublisherRefusal`). The maintainer runs no Terminal
+diagnostics: a launcher refusal, a capture refused with the `runtime` proof and
+every field check run `launcher_identity_diagnostic.lua`, which logs the
+location, strict seal, identifier and leaf, quarantine, bundle custody and the
+ACLs above it, and gives the field report its `launcher_probe` value.
 
 ### project-macos-lua-tests-run-on-lua54
 

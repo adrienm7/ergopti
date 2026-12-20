@@ -62,9 +62,9 @@ const publicRoot = (id) => manifestPublicRoot(repoPaths, id);
 const REGISTRY_URL = publicRoot('layouts.registry');
 /** The archived macOS layouts, by Ergopti version: frozen files. */
 const ARCHIVED = Object.freeze({
-	2.1: 'macos/0_old/Ergopti_v2.1.3.keylayout',
-	'2.0': 'macos/0_old/Ergopti_v2.0.2.keylayout',
-	1.1: 'macos/0_old/Ergopti_v1.1.3.keylayout'
+	2.1: 'Ergopti_v2.1.3.keylayout',
+	'2.0': 'Ergopti_v2.0.2.keylayout',
+	1.1: 'Ergopti_v1.1.3.keylayout'
 });
 // The archived files number their keys as the registry's Ergopti does.
 const ARCHIVED_CONVENTION = 'iso';
@@ -473,7 +473,7 @@ export async function loadLayoutModels(version, layout) {
 	if (layout !== ERGOPTI_ID)
 		return { name: entry.name, standard: await registryModel(entry), plus: null };
 	if (Object.hasOwn(ARCHIVED, version)) {
-		const path = `${publicRoot('ergopti')}/${ARCHIVED[version]}`;
+		const path = `${publicRoot('layouts.macos_archive')}/${ARCHIVED[version]}`;
 		return {
 			name: `Ergopti v${version}`,
 			standard: await loadModel(path, ARCHIVED_CONVENTION),

@@ -1335,6 +1335,17 @@ ui_restore_poll_ms = 1000
 # HS: metrics/ui/wpm/widget.lua timer. Linux: metrics/ui/wpm/widget.lua. AHK: wpm_display.ahk tick.
 wpm_widget_update_ms = 200
 
+# The longest the WPM widget reuses the Dock frame it read for one screen
+# geometry; a new screen geometry reads it at once. An app added to the Dock
+# widens it without changing the screen's frames.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_recheck_ms = 5000
+
+# Accessibility timeout of each request reading the Dock's frame, so a busy
+# Dock cannot hold the widget's refresh.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_ax_timeout_ms = 250
+
 # How long stopping the WPM tray readout waits for Explorer to delete its
 # icon; a stop that times out still finishes on the worker once Explorer answers.
 # AHK: metrics/ui/wpm/tray_readout.ahk.
@@ -1823,6 +1834,11 @@ capture_acquire_attempts = 15
 # HS: keyboard/adapters/runtime/custody_diagnostic.lua.
 runtime_custody_listing_timeout_ms = 10000
 runtime_custody_max_logged_nodes = 40
+# macOS: when the launcher's publisher identity is refused, or a field check
+# runs, its diagnostic reads codesign, xattr and ls about the bundle; each
+# command is retired past this deadline.
+# HS: keyboard/adapters/runtime/launcher_identity_diagnostic.lua.
+launcher_identity_probe_timeout_ms = 10000
 # Linux: a click on the tray rebuilds its menu on a later turn, so the field
 # run's tray check reads the menu again this often, at most this many times,
 # and looks this many submenus deep under a group for a row.

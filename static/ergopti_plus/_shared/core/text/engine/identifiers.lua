@@ -120,5 +120,6 @@ return {
 		layout = "Ergopti",
 		layout_plus = "Ergopti+",
 		lab = "Ergopti Lab",
+		trainer = "Ergotype",
 	},
 }

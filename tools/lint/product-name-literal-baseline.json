@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2573,
-		"total": 15225,
-		"app": 14574,
+		"files": 2570,
+		"total": 15085,
+		"app": 14434,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -749,7 +749,7 @@
 			"app": 1
 		},
 		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
-			"app": 4
+			"app": 2
 		},
 		"packages/services/updater/src/macos/engine/auto_check.lua": {
 			"app": 2
@@ -2313,7 +2313,7 @@
 			"app": 6
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift": {
-			"app": 4
+			"app": 1
 		},
 		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"app": 8,
@@ -2473,9 +2473,6 @@
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UpdatePromptAccessibilityTests.swift": {
 			"app": 2
-		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/UpdaterCommandRouterTests.swift": {
-			"app": 22
 		},
 		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift": {
 			"app": 5
@@ -5949,9 +5946,6 @@
 			"app": 213,
 			"lab": 1
 		},
-		"tools/test/studio-semantic-html-allowlist.json": {
-			"app": 109
-		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
 		},
@@ -7702,9 +7696,6 @@
 		},
 		"tools/test/test-verify-change-red-classification.cjs": {
 			"app": 1
-		},
-		"tools/test/test-version-compare-contract.cjs": {
-			"app": 4
 		},
 		"tools/test/test-visible-text-is-localized.cjs": {
 			"app": 1

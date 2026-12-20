@@ -123,4 +123,39 @@ final class UserOwnedLocationRelocationTests: XCTestCase {
 		let leftovers = try FileManager.default.contentsOfDirectory(atPath: destination.deletingLastPathComponent().path)
 		XCTAssertEqual(leftovers, [Identifiers.App.bundle], "no staging copy is left behind")
 	}
+
+	/// Field report 2026-12-20: after the move, Spotlight showed one app in /Applications and one in ~/Applications.
+	private func leftover(running: String, version: String? = "100", held: UserOwnedLocationRelocation.BundleRecord?) -> String? {
+		UserOwnedLocationRelocation.leftoverPath(bundlePath: running, bundleVersion: version, home: home) { path in
+			path == self.protected ? held : nil
+		}
+	}
+
+	func testTheCopyLeftInApplicationsIsNamedFromTheUsersCopy() {
+		XCTAssertEqual(leftover(running: target, held: record(kErgoptiBundleId, "100", updatable: false)), protected)
+		XCTAssertEqual(leftover(running: target, held: record(kErgoptiBundleId, "99", updatable: false)), protected)
+	}
+
+	func testANewerOrForeignOrUpdatableCopyIsNotALeftover() {
+		XCTAssertNil(leftover(running: target, held: record(kErgoptiBundleId, "101", updatable: false)),
+			"a newer /Applications copy is an upgrade the next start takes over")
+		XCTAssertNil(leftover(running: target, held: record("org.example.other", "100", updatable: false)))
+		XCTAssertNil(leftover(running: target, held: record(kErgoptiBundleId, "100", updatable: true)),
+			"a copy the account can update is its own choice, not a relocation source")
+		XCTAssertNil(leftover(running: target, held: nil))
+	}
+
+	func testOnlyTheUsersCopyLooksForALeftover() {
+		XCTAssertNil(leftover(running: protected, held: record(kErgoptiBundleId, "100", updatable: false)))
+		XCTAssertNil(leftover(running: "/Users/employee/Desktop/" + Identifiers.App.bundle,
+			held: record(kErgoptiBundleId, "100", updatable: false)))
+	}
+
+	/// The notice for an admin-only leftover is shown once per copy and build, not at every start.
+	func testTheLeftoverNoticeIsShownOncePerCopyAndBuild() {
+		let marker = protected + "@100"
+		XCTAssertTrue(UserOwnedLocationRelocation.needsAnnouncement(marker, announced: nil))
+		XCTAssertFalse(UserOwnedLocationRelocation.needsAnnouncement(marker, announced: marker))
+		XCTAssertTrue(UserOwnedLocationRelocation.needsAnnouncement(protected + "@101", announced: marker))
+	}
 }

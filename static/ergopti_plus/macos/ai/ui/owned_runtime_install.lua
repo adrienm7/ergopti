@@ -95,6 +95,8 @@ local REASON_TEXT = {
 	[REASON.LAUNCHER_CHANGED] = "karabiner.owned_runtime_reason.launcher_changed",
 	[REASON.LAUNCHER_LOCATION] = "karabiner.owned_runtime_reason.launcher_location",
 	[REASON.LAUNCHER_TRANSLOCATED] = "karabiner.owned_runtime_reason.launcher_translocated",
+	[REASON.NOT_ADMITTED] = "karabiner.owned_runtime_reason.not_admitted",
+	[REASON.UNCONFIRMED] = "karabiner.owned_runtime_reason.unconfirmed",
 }
 M.REASON_TEXT = REASON_TEXT
 
@@ -119,6 +121,8 @@ local OFFERS = {
 	install = { operation = "install_owned_runtime", name = "install", texts = {
 		title = "karabiner.owned_install.title", body = "karabiner.owned_install.body",
 		confirm = "karabiner.owned_install.confirm", done = "karabiner.owned_install.done",
+		-- The title states what happened, not the offer's imperative (field report 2026-12-20).
+		done_title = "karabiner.owned_install.done_title",
 		failed = "karabiner.owned_install.failed",
 		failed_cleanup_pending = "karabiner.owned_install.failed_cleanup_pending",
 		failed_busy = "karabiner.owned_install.failed_busy",
@@ -136,6 +140,10 @@ local OFFERS = {
 local function validate(remap, offer)
 	if type(remap) ~= "table" or type(remap[offer.operation]) ~= "function" then
 		error("owned_runtime_install: remap must provide " .. offer.operation, 3)
+	end
+	if offer == OFFERS.install and (type(remap.owned_runtime_status) ~= "function"
+		or type(remap.OWNED_INSTALL_REASONS) ~= "table") then
+		error("owned_runtime_install: remap must provide owned_runtime_status and OWNED_INSTALL_REASONS", 3)
 	end
 end
 
@@ -168,10 +176,12 @@ local function report(offer, ok, reason, reload, retry)
 		message = (own and i18n.get(own) or i18n.format(offer.texts.failed, M.reason_sentence(reason)))
 			.. "\n\n" .. i18n.format("karabiner.install_progress.log_hint", tostring(Logger.today_log_path()))
 	end
+	-- Named in the log, so a fresh result is never mistaken for the journal's replay (open_after_attempt).
+	Logger.info(LOG, "Showing the owned runtime %s result of this run: %s.", offer.name, ok and "done" or tostring(reason))
 	local committed = require("core.timing.engine.deferred_work").after(0, function()
 		local dialog_util = require("core.ui.engine.dialog_util")
 		if ok then
-			dialog_util.block_alert(i18n.get(offer.texts.title), message, i18n.get("common.ok"))
+			dialog_util.block_alert(i18n.get(offer.texts.done_title or offer.texts.title), message, i18n.get("common.ok"))
 			return reload()
 		end
 		local retry_label = i18n.get("karabiner.install_progress.retry")
@@ -188,6 +198,60 @@ local function report(offer, ok, reason, reload, retry)
 	return committed == true
 end
 
+-- The owner states that mean the capture admitted the installed runtime.
+local ADMITTED_STATES = { admitted = true, peers_starting = true, ready = true }
+
+-- The owner states it passes through before a verdict.
+local PENDING_STATES = { uninitialized = true, idle = true, starting = true, stopping = true, stopped = true }
+
+--- What the readmitted owner says about the installed runtime.
+--- @param status table|nil { state, reason } of the facade's owned_runtime_status().
+--- @param install_reasons table The owner reasons an install resolves (keyboard/engine OWNED_INSTALL_REASONS).
+--- @return string verdict admitted, refused or pending.
+function M.admission_verdict(status, install_reasons)
+	if type(status) ~= "table" or PENDING_STATES[status.state] then return "pending" end
+	if ADMITTED_STATES[status.state] then return "admitted" end
+	-- Still blocked by what the install should have resolved: the install did not take.
+	if install_reasons[status.reason] then return "refused" end
+	-- Any other block (a driver approval macOS still waits for) follows a real install: the done text names it.
+	return "admitted"
+end
+
+--- Readmits the runtime, then waits for the owner's verdict before the install counts as done.
+--- @param remap table Remap facade { owned_runtime_status(), OWNED_INSTALL_REASONS }.
+--- @param reload function fn() admitting the runtime again in place.
+--- @param on_verdict function fn(admitted, reason|nil) called once.
+local function confirm_admission(remap, reload, on_verdict)
+	reload()
+	local Owner = require("keyboard.adapters.runtime.owner")
+	local deferred = require("core.timing.engine.deferred_work")
+	local waited = 0
+	local function look()
+		local status = remap.owned_runtime_status()
+		local verdict = M.admission_verdict(status, remap.OWNED_INSTALL_REASONS)
+		if verdict == "admitted" then
+			Logger.success(LOG, "The installed owned runtime is admitted (%s).", tostring(status.state))
+			return on_verdict(true)
+		end
+		if verdict == "refused" then
+			Logger.error(LOG, "The helper installed the owned runtime, but the owner still refuses it (%s, %s).",
+				tostring(status.state), tostring(status.reason))
+			return on_verdict(false, REASON.NOT_ADMITTED)
+		end
+		if waited >= Owner.READY_TIMEOUT_SEC then
+			Logger.error(LOG, "The installed owned runtime reached no verdict within %d s (%s).", Owner.READY_TIMEOUT_SEC,
+				type(status) == "table" and tostring(status.state) or "no owner")
+			return on_verdict(false, REASON.UNCONFIRMED)
+		end
+		waited = waited + Owner.READY_POLL_INTERVAL_SEC
+		if deferred.after(Owner.READY_POLL_INTERVAL_SEC, look, "owned_runtime_install.confirm") ~= true then
+			Logger.error(LOG, "The owned runtime admission check could not be scheduled.")
+			return on_verdict(false, REASON.UNCONFIRMED)
+		end
+	end
+	look()
+end
+
 --- Runs the offer's operation and reports its outcome.
 --- @param offer table OFFERS entry.
 --- @param remap table Remap facade.
@@ -202,6 +266,14 @@ local function run_offer(offer, remap, reload, journal)
 	record(journal, count, M.OUTCOME.RUNNING)
 	-- The detail is logged by keyboard/adapters/runtime/install.lua and never shown.
 	local started = remap[offer.operation](function(ok, reason)
+		if ok == true and offer == OFFERS.install then
+			-- The helper's success is not the user's: only the readmitted owner's admission is (field report
+			-- 2026-12-20: « installed » while the capture's proof refused the fresh tree).
+			return confirm_admission(remap, reload, function(admitted, why)
+				record(journal, count, admitted and M.OUTCOME.INSTALLED or M.OUTCOME.FAILED)
+				report(offer, admitted, why, function() end, retry)
+			end)
+		end
 		if ok == true then record(journal, count, M.OUTCOME.INSTALLED)
 		elseif reason == REASON.CANCELLED then record(journal, count, M.OUTCOME.CANCELLED)
 		else record(journal, count, M.OUTCOME.FAILED) end

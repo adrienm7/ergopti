@@ -555,6 +555,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-child-fixture-canon.cjs"],
 			"repro": "npm run test:wpm-child-fixture-canon"
+		},
+		{
+			"id": "metrics-wpm-canon",
+			"ordinal": 827,
+			"name": "the shared web pages' words per minute (metrics_wpm.js) replays the same vectors as the Lua drivers' metrics.lua canon and counts the same characters per word",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-wpm-canon.cjs"],
+			"repro": "npm run test:metrics-wpm-canon"
 		}
 	]
 }

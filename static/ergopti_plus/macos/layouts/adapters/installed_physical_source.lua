@@ -436,6 +436,9 @@ function M.new(dependencies)
 				if check == "runtime" then
 					require("keyboard.adapters.runtime.custody_diagnostic").run_once(
 						require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR)
+					-- The same proof refuses a launcher whose own identity fails (field report 2026-12-20):
+					-- its facts go to the log beside the tree's.
+					require("keyboard.adapters.runtime.launcher_identity_diagnostic").run_once(nil)
 				end
 			end
 			return nil, text, code == "retiring", code

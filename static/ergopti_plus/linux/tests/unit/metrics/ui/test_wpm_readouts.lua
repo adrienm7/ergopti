@@ -1289,9 +1289,9 @@ end)
 -- The widget hid at the first pointer move and could only be reset to its
 -- place (maintainer, 2026-12-19). The Metrics menu's edit row now keeps it up
 -- over a simulated speed, draggable and resizable, with a done button drawn on
--- it; its default lines up with a bottom panel.
+-- it; its default sits above a bottom panel, never over its tray and clock.
 helpers.describe("wpm readouts: edit position and size", function()
-	helpers.it("lines the default pill up with a bottom panel", function()
+	helpers.it("keeps the default pill off a bottom panel (wpm-panel-overlap-2026-12-20)", function()
 		with_storage(compact(), function()
 			local Widget = require("metrics.ui.wpm.widget")
 			local surface = fake_surface()
@@ -1302,8 +1302,12 @@ helpers.describe("wpm readouts: edit position and size", function()
 			helpers.assert_true(Widget.start())
 			Widget.tick(stats(42, nil, nil, 10), 10)
 			local drawn = surface.draws[1]
-			helpers.assert_eq(drawn.y, 1032, "the pill's top is the panel's top")
-			helpers.assert_eq(drawn.y + drawn.frame.height, 1080, "the pill's bottom is the panel's bottom")
+			local c = canon()
+			-- Sized to the panel at the screen's right edge it covered the tray and
+			-- the clock: the panel spans the monitor, leaving no strip beside it.
+			helpers.assert_true(drawn.y + drawn.frame.height <= 1032, "the pill stays above the panel")
+			helpers.assert_eq(drawn.y + drawn.frame.height, 1032 - c.compact.edge_margin, "in the work area's corner")
+			helpers.assert_eq(drawn.frame.height, select(2, Model.pill_size(c)), "at the canon size")
 		end)
 	end)
 

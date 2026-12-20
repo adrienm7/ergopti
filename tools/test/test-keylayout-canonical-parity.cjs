@@ -26,6 +26,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/python.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -91,7 +92,7 @@ function realLayouts() {
 		}
 	};
 	walk(REGISTRY);
-	walk(path.join(ROOT, 'static', 'ergopti', 'macos', 'bundles'));
+	walk(repoPaths.abs('layouts.macos_bundles'));
 	walk(path.join(ROOT, 'static', 'ergopti_plus', 'old', 'kalamine'));
 	found.push(path.join(SHARED, 'tests', 'corpus', 'layouts', 'composer', 'composed.keylayout'));
 	return found.sort();

@@ -8,7 +8,7 @@
  * and a session-reset row on all three drivers. The maintainer removed them on
  * 2026-12-20: pausing is the same as turning Métriques off, the private, secure
  * and system-authentication filters already exclude sensitive input, and
- * Ergotype covers fresh typing measurements. This gate keeps them removed:
+ * the typing trainer covers fresh typing measurements. This gate keeps them removed:
  *   - no menu declares the rows, their header, their tick state or their labels;
  *   - no generated command id names them;
  *   - no locale still carries their three labels;

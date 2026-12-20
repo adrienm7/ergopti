@@ -35,15 +35,27 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { REPO_ROOT, SHARED_REL } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 // The driver tree is the parent of the shared tree; deriving it keeps the one
 // spelling of that folder in paths.cjs.
 const DRIVERS_REL = path.posix.dirname(SHARED_REL);
 
+// The Lab's mount of @ergopti/keyviz: a byte copy of a package that, by its
+// boundary contract (test-keyviz-boundary.cjs), imports nothing of the
+// repository and carries its own light and dark palette, so it cannot read the
+// theme's tokens. The package itself lies outside the driver tree.
+const KEYVIZ_MOUNT = `${repoPaths.rel('lab.ui')}/keyviz/`;
+
 // A path matching one of these never counts: test fixtures (`tests/`, and the
-// shared Lua contract suites under `test/`), the archived layouts and vendored
-// third-party code.
-const EXCLUDED_PATHS = [/(^|\/)tests?\//, new RegExp(`^${DRIVERS_REL}/old/`), /(^|\/)vendor\//];
+// shared Lua contract suites under `test/`), the archived layouts, vendored
+// third-party code and the keyviz mount.
+const EXCLUDED_PATHS = [
+	/(^|\/)tests?\//,
+	new RegExp(`^${DRIVERS_REL}/old/`),
+	/(^|\/)vendor\//,
+	new RegExp(`^${KEYVIZ_MOUNT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+];
 
 // How each scanned extension hides its comments. `quoted` languages open a
 // comment with `#` itself, so only a literal inside quotes can be a colour.

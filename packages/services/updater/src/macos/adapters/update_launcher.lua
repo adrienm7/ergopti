@@ -10,12 +10,12 @@
 --- and when to check.
 ---
 --- FEATURES & RATIONALE:
---- 1. Exact commands: ergoptiplus://updater/check/<channel> (select the
+--- 1. Exact commands under COMMAND_ROOT: check/<channel> (select the
 ---    channel, then check, and let Sparkle offer what it finds),
----    ergoptiplus://updater/install/<channel>/<tag> (the same check, but the
----    user already chose that release: Sparkle installs it with no second
----    prompt, and offers any other release it finds instead) and
----    ergoptiplus://updater/channel/<channel> (select it for the next check).
+---    install/<channel>/<tag> (the same check, but the user already chose
+---    that release: Sparkle installs it with no second prompt, and offers any
+---    other release it finds instead) and channel/<channel> (select it for
+---    the next check).
 ---    The launcher accepts only channel ids of the shared registry and release
 ---    tags; this adapter refuses anything else.
 --- 2. Visible failure: a refused check surfaces a dialog (or a notification

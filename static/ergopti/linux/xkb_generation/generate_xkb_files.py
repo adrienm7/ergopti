@@ -1,6 +1,6 @@
 """Regenerate the shipped Ergopti XKB files from the macOS bundles.
 
-Each ``static/ergopti/macos/bundles/Ergopti_vX.Y.Z.bundle`` holds the Ergopti
+Each ``Ergopti_vX.Y.Z.bundle`` of the layouts package's macOS bundles holds the Ergopti
 .keylayout files of one version; this script converts every one of them with
 the generic converter (keylayout_to_xkb.py) into
 ``static/ergopti/linux/vX_Y_Z/`` (symbols, XCompose and the key types file).
@@ -36,8 +36,13 @@ sys.path.insert(0, str(SCRIPT_DIR))
 import keylayout_to_xkb  # noqa: E402
 
 LINUX_DIR = SCRIPT_DIR.parent
-BUNDLES_DIR = LINUX_DIR.parent / "macos" / "bundles"
 STATIC_DIR = LINUX_DIR.parent.parent
+# The repository path resolver, imported from the repository root: the bundles
+# live in the layouts package.
+sys.path.insert(0, str(STATIC_DIR.parent))
+from tools.lib.paths import repo  # noqa: E402
+
+BUNDLES_DIR = repo("layouts.macos_bundles")
 KEYCODES_PATH = STATIC_DIR / "ergopti_plus" / "_shared" / "layouts" / "data" / "mac_keycodes.json"
 REGISTRY_INDEX_PATH = STATIC_DIR / "layouts" / "registry" / "index.json"
 
