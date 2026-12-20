@@ -368,29 +368,49 @@ end
 --- The launcher names its owned service labels through this enum, so the guard
 --- judges the label value the enum holds, not the spelling of the member name
 --- (`macosVirtualHid` names the owned vhid daemon, not the stock VirtualHID).
+--- A string-to-string dictionary member (ProductNames.byName) is kept as its
+--- Swift literal, so every value it holds is still judged where it is read.
 --- @param source string Content of Identifiers.generated.swift.
---- @return table values Map from `Identifiers.Group.member` to its string value.
+--- @return table values Map from `Identifiers.Group.member` to its string
+--- value, or to `{ dictionary = literal }` for a dictionary member.
 local function generated_swift_identifiers(source)
 	assert(type(source) == "string" and source:find("enum Identifiers", 1, true),
 		"the generated Swift identifier enum is required")
-	local values, group, count = {}, nil, 0
+	local values, group, count, dictionary = {}, nil, 0, nil
 	for line in (source .. "\n"):gmatch("([^\n]*)\n") do
-		local name = line:match("^%s*enum%s+([%a_][%w_]*)%s*{")
-		if name and name ~= "Identifiers" then group = name end
-		local member, value = line:match('^%s*static%s+let%s+([%a_][%w_]*)%s*=%s*"([^"\\]*)"%s*$')
-		if member then
-			assert(group ~= nil, "generated identifier outside a group: " .. member)
-			values["Identifiers." .. group .. "." .. member] = value
-			count = count + 1
+		if dictionary then
+			if line:match("^%s*%]%s*$") then
+				values[dictionary.reference] = { dictionary = "[" .. table.concat(dictionary.entries, ", ") .. "]" }
+				count, dictionary = count + 1, nil
+			else
+				local key, value = line:match('^%s*"([^"\\]*)"%s*:%s*"([^"\\]*)"%s*,?%s*$')
+				assert(key ~= nil, "unreadable generated dictionary entry in " .. dictionary.reference .. ": " .. line)
+				dictionary.entries[#dictionary.entries + 1] = '"' .. key .. '": "' .. value .. '"'
+			end
+		else
+			local name = line:match("^%s*enum%s+([%a_][%w_]*)%s*{")
+			if name and name ~= "Identifiers" then group = name end
+			local member, value = line:match('^%s*static%s+let%s+([%a_][%w_]*)%s*=%s*"([^"\\]*)"%s*$')
+			local table_member = line:match("^%s*static%s+let%s+([%a_][%w_]*)%s*:%s*%[String%s*:%s*String%]%s*=%s*%[%s*$")
+			if member then
+				assert(group ~= nil, "generated identifier outside a group: " .. member)
+				values["Identifiers." .. group .. "." .. member] = value
+				count = count + 1
+			elseif table_member then
+				assert(group ~= nil, "generated identifier outside a group: " .. table_member)
+				dictionary = { reference = "Identifiers." .. group .. "." .. table_member, entries = {} }
+			end
 		end
 	end
+	assert(dictionary == nil, "unterminated generated dictionary: " .. tostring(dictionary and dictionary.reference))
 	assert(count > 0, "the generated Swift identifier enum declares no value")
 	return values
 end
 
 --- Replaces each generated identifier reference with the value it holds.
 --- An interpolated reference becomes the bare value inside its string; a bare
---- reference becomes a quoted literal. An unknown reference fails loudly.
+--- reference becomes a quoted literal, or the dictionary literal it names. An
+--- unknown reference, or an interpolated dictionary, fails loudly.
 --- @param text string Swift source.
 --- @param values table Map built by generated_swift_identifiers.
 --- @return string folded Source with every reference replaced.
@@ -400,9 +420,15 @@ local function fold_generated_identifiers(text, values)
 		assert(value ~= nil, "unknown generated identifier: " .. reference)
 		return value
 	end
-	local folded = text:gsub("\\%(%s*(Identifiers%.[%a_][%w_]*%.[%a_][%w_]*)%s*%)", resolve)
+	local folded = text:gsub("\\%(%s*(Identifiers%.[%a_][%w_]*%.[%a_][%w_]*)%s*%)", function(reference)
+		local value = resolve(reference)
+		assert(type(value) == "string", "a generated dictionary cannot be interpolated: " .. reference)
+		return value
+	end)
 	folded = folded:gsub("Identifiers%.[%a_][%w_]*%.[%a_][%w_]*", function(reference)
-		return '"' .. resolve(reference) .. '"'
+		local value = resolve(reference)
+		if type(value) == "table" then return value.dictionary end
+		return '"' .. value .. '"'
 	end)
 	return folded
 end
