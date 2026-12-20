@@ -341,7 +341,7 @@ function validateWorkflow(workflow) {
 	assert.deepEqual(caller.needs, ['macos', 'windows', 'linux', 'core']);
 	assert.equal(caller.if, 'always() && !cancelled()');
 	assert.deepEqual(caller.with, { os_lanes: selection, lane_results: '${{ toJSON(needs) }}' });
-	assert.deepEqual(Object.keys(releaseJobs), ['publication-plan', 'release']);
+	assert.deepEqual(Object.keys(releaseJobs), ['publication-plan', 'promo-film', 'release']);
 	assert.deepEqual(Object.keys(workflow.release.on.workflow_call.inputs), [
 		'os_lanes',
 		'lane_results'
@@ -366,7 +366,11 @@ function validateWorkflow(workflow) {
 	// The planner's decisions stay in the plan; Release forwards the release fields.
 	for (const key of FIELDS.filter((key) => sources[key] !== 'scope'))
 		assert.equal(preflight.outputs[key], '${{ steps.plan.outputs.' + key + ' }}');
-	assert.deepEqual(releaseJobs.release.needs, ['publication-plan']);
+	assert.deepEqual(releaseJobs.release.needs, ['publication-plan', 'promo-film']);
+	// The film renders only for a release; a failed render leaves Publish unrun.
+	assert.deepEqual(releaseJobs['promo-film'].needs, ['publication-plan']);
+	assert.equal(releaseJobs['promo-film'].if, releaseJobs.release.if);
+	assert.ok(!JSON.stringify(releaseJobs['promo-film']).includes('secrets.'));
 	assert.equal(
 		releaseJobs.release.if,
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"

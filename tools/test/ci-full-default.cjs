@@ -52,6 +52,11 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci-release.yml`, 'publication-plan', null],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
+		'promo-film',
+		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
 		'release',
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	],

@@ -1,7 +1,9 @@
 // apps/video/src/common/scripts/render.mjs
 //
-// Renders the film (the Promo composition) to <out>/<asset stem>-promo.mp4,
-// named from manifest/products.json so a product rename renames the file too.
+// Renders the film (the Promo composition) to <out>/<release asset name>, the
+// name manifest/paths.json release_media gives it from manifest/products.json
+// (the site's releaseMedia.js), so a product rename renames the file, the
+// release asset and the page's URL together.
 // The render goes to a draft file first and becomes the final file only once
 // check-flicker passes, so a flickering film is never published. Run after
 // prepare.mjs and make-audio.mjs (npm run render does both). Usage:
@@ -12,11 +14,16 @@ import { renderMedia, selectComposition } from '@remotion/renderer';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { products, repoPaths } from './repo-paths.mjs';
 
+const { releaseAsset } = await import(
+	pathToFileURL(repoPaths.abs('site.lib', 'releaseMedia.js')).href
+);
+
 const VIDEO_ROOT = repoPaths.abs('video');
-/** The film's file name, from the application's asset stem. */
-const FILM_NAME = `${products.name('app', 'asset_stem')}-promo.mp4`;
+/** The film's file name: its release asset name. */
+const FILM_NAME = releaseAsset(repoPaths.manifest, products.manifest, 'promo_film');
 
 /**
  * Reads the --out folder, relative to the working directory, or out/ of the app.

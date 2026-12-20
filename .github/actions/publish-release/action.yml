@@ -132,6 +132,7 @@ runs:
         TAG: ${{ inputs.tag }}
         CHANNEL: ${{ inputs.channel }}
         PLATFORMS: ${{ inputs.platforms }}
+        FAST: ${{ inputs.fast }}
         RELEASE_SHA: ${{ inputs.source_sha }}
         GH_TOKEN: ${{ github.token }}
       run: |
@@ -172,6 +173,16 @@ runs:
                 ErgoptiPlus-x86_64.AppImage ErgoptiPlus-x86_64.AppImage.sha256 ErgoptiPlus-x86_64.AppImage.zsync \
                 ErgoptiPlus-linux-x86_64.flatpak ergopti-plus-linux.tar.gz ergopti-plus-linux.tar.gz.sha256 \
                 PKGBUILD ergoptia.install)
+        fi
+        # Every ci.yml release carries the promotional film its render job
+        # uploads (ci-release.yml); the fast prerelease renders none.
+        case "$FAST" in
+            true | false) ;;
+            *) echo "::error::fast is '$FAST', expected true or false."; exit 1 ;;
+        esac
+        film_asset=$(node tools/ci/release-media.cjs asset promo_film)
+        if [ "$FAST" = "false" ]; then
+            required+=("$film_asset")
         fi
         missing=0
         for asset in "${required[@]}"; do

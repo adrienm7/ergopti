@@ -1248,6 +1248,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-video-captions.cjs"],
 			"repro": "npm run test:video-captions"
+		},
+		{
+			"id": "release-media",
+			"ordinal": 824,
+			"name": "the files the site plays from a GitHub release take their names and URLs from the paths and products manifests, and the workflows' resolver agrees with the page's",
+			"cmd": "node",
+			"args": ["tools/test/test-release-media.cjs"],
+			"repro": "npm run test:release-media"
 		}
 	]
 }
