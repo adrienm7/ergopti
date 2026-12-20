@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "괄호와 대괄호",
 	"menu.shortcuts.wrap_group_cjk": "CJK 괄호",
 	"menu.shortcuts.wrap_group_markdown": "Markdown 강조",
+	"menu.shortcuts.wrap_group_dashes": "대시와 하이픈",
 	"menu.shortcuts.wrap_group_other": "기타 기호",
 	"menu.shortcuts.wrap_group_quotes": "따옴표와 아포스트로피",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ 기호 추가…]",

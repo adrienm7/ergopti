@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Nawiasy okrągłe i kwadratowe",
 	"menu.shortcuts.wrap_group_cjk": "Nawiasy CJK",
 	"menu.shortcuts.wrap_group_markdown": "Wyróżnienie Markdown",
+	"menu.shortcuts.wrap_group_dashes": "Myślniki",
 	"menu.shortcuts.wrap_group_other": "Inne symbole",
 	"menu.shortcuts.wrap_group_quotes": "Cudzysłowy i apostrofy",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Dodaj symbol…]",

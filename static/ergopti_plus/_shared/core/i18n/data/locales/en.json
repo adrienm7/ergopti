@@ -3784,6 +3784,7 @@
 	"menu.shortcuts.wrap_group_cjk": "CJK brackets",
 	"menu.shortcuts.wrap_group_braces": "Horizontal braces",
 	"menu.shortcuts.wrap_group_markdown": "Markdown emphasis",
+	"menu.shortcuts.wrap_group_dashes": "Dashes",
 	"menu.shortcuts.wrap_group_other": "Other symbols",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Add a symbol…]",
 	"menu.shortcuts.wrap_symbols_custom_label": "Custom",

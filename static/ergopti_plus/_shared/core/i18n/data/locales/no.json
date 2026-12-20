@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Parenteser og klammer",
 	"menu.shortcuts.wrap_group_cjk": "CJK-parenteser",
 	"menu.shortcuts.wrap_group_markdown": "Markdown-utheving",
+	"menu.shortcuts.wrap_group_dashes": "Streker",
 	"menu.shortcuts.wrap_group_other": "Andre symboler",
 	"menu.shortcuts.wrap_group_quotes": "Anførselstegn og apostrofer",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Legg til et symbol…]",

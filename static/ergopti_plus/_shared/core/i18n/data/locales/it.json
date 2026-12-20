@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Parentesi tonde e quadre",
 	"menu.shortcuts.wrap_group_cjk": "Parentesi CJK",
 	"menu.shortcuts.wrap_group_markdown": "Enfasi Markdown",
+	"menu.shortcuts.wrap_group_dashes": "Trattini",
 	"menu.shortcuts.wrap_group_other": "Altri simboli",
 	"menu.shortcuts.wrap_group_quotes": "Virgolette e apostrofi",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Aggiungi un simbolo…]",

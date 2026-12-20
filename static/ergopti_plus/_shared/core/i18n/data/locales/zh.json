@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "圆括号和方括号",
 	"menu.shortcuts.wrap_group_cjk": "CJK 括号",
 	"menu.shortcuts.wrap_group_markdown": "Markdown 强调",
+	"menu.shortcuts.wrap_group_dashes": "破折号与连字符",
 	"menu.shortcuts.wrap_group_other": "其他符号",
 	"menu.shortcuts.wrap_group_quotes": "引号和撇号",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ 添加符号…]",

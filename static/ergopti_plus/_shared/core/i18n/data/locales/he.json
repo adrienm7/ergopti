@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "סוגריים",
 	"menu.shortcuts.wrap_group_cjk": "סוגריים מסוג CJK",
 	"menu.shortcuts.wrap_group_markdown": "הדגשת Markdown",
+	"menu.shortcuts.wrap_group_dashes": "מקפים",
 	"menu.shortcuts.wrap_group_other": "סמלים אחרים",
 	"menu.shortcuts.wrap_group_quotes": "מירכאות וגרשים",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ הוסף סמל…]",

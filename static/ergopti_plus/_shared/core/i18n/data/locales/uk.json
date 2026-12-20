@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Круглі та квадратні дужки",
 	"menu.shortcuts.wrap_group_cjk": "Дужки CJK",
 	"menu.shortcuts.wrap_group_markdown": "Виділення Markdown",
+	"menu.shortcuts.wrap_group_dashes": "Тире та дефіси",
 	"menu.shortcuts.wrap_group_other": "Інші символи",
 	"menu.shortcuts.wrap_group_quotes": "Лапки та апострофи",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Додати символ…]",

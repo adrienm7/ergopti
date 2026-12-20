@@ -322,6 +322,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-gesture-row-reason-length.cjs"],
 			"repro": "npm run test:gesture-row-reason-length"
+		},
+		{
+			"id": "wrap-symbol-i18n",
+			"ordinal": 833,
+			"name": "every wrap catalogue group is translated and French wrap text uses the typographic apostrophe",
+			"cmd": "node",
+			"args": ["tools/test/test-wrap-symbol-i18n.cjs"],
+			"repro": "npm run test:wrap-symbol-i18n"
 		}
 	]
 }

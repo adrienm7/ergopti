@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Závorky a hranaté závorky",
 	"menu.shortcuts.wrap_group_cjk": "Závorky CJK",
 	"menu.shortcuts.wrap_group_markdown": "Zvýraznění Markdown",
+	"menu.shortcuts.wrap_group_dashes": "Pomlčky",
 	"menu.shortcuts.wrap_group_other": "Ostatní symboly",
 	"menu.shortcuts.wrap_group_quotes": "Uvozovky a apostrofy",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Přidat symbol…]",

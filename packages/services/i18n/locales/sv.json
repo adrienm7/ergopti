@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Parenteser och hakparenteser",
 	"menu.shortcuts.wrap_group_cjk": "CJK-parenteser",
 	"menu.shortcuts.wrap_group_markdown": "Markdown-betoning",
+	"menu.shortcuts.wrap_group_dashes": "Streck",
 	"menu.shortcuts.wrap_group_other": "Andra symboler",
 	"menu.shortcuts.wrap_group_quotes": "Citattecken och apostrofer",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Lägg till ett symbol…]",

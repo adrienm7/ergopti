@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Paréntesis y corchetes",
 	"menu.shortcuts.wrap_group_cjk": "Corchetes CJK",
 	"menu.shortcuts.wrap_group_markdown": "Énfasis de Markdown",
+	"menu.shortcuts.wrap_group_dashes": "Guiones",
 	"menu.shortcuts.wrap_group_other": "Otros símbolos",
 	"menu.shortcuts.wrap_group_quotes": "Comillas y apóstrofos",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Añadir un símbolo…]",

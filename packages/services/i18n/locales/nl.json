@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Haakjes",
 	"menu.shortcuts.wrap_group_cjk": "CJK-haken",
 	"menu.shortcuts.wrap_group_markdown": "Markdown-nadruk",
+	"menu.shortcuts.wrap_group_dashes": "Streepjes",
 	"menu.shortcuts.wrap_group_other": "Andere symbolen",
 	"menu.shortcuts.wrap_group_quotes": "Aanhalingstekens en apostroffen",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Een symbool toevoegen…]",

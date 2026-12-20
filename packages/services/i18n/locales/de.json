@@ -3746,6 +3746,7 @@
 	"menu.shortcuts.wrap_group_brackets": "Klammern",
 	"menu.shortcuts.wrap_group_cjk": "CJK-Klammern",
 	"menu.shortcuts.wrap_group_markdown": "Markdown-Hervorhebung",
+	"menu.shortcuts.wrap_group_dashes": "Striche",
 	"menu.shortcuts.wrap_group_other": "Andere Symbole",
 	"menu.shortcuts.wrap_group_quotes": "Anführungszeichen und Apostrophe",
 	"menu.shortcuts.wrap_symbols_add_custom": "[+ Symbol hinzufügen…]",
