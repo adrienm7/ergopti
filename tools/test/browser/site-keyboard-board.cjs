@@ -126,7 +126,16 @@ async function exerciseBoardClicks(page, model) {
 	const outputs = model.deadKeys[state].keys;
 	await page.locator(`${board} [data-key-id="${deadId}"]`).click();
 	await expectLayer(page, 'presentation', 'dead:' + state, 'A dead key click moves the select');
-	await expectLegend(page, board, 'KeyA', outputs.KeyA.base.text, 'The board shows its outputs');
+	// Printed as the keycap view prints them: a letter whose Shift output is its capital shows the capital.
+	const { base, shift } = outputs.KeyA;
+	const keycap = shift && shift.text !== base.text && shift.text === base.text.toUpperCase();
+	await expectLegend(
+		page,
+		board,
+		'KeyA',
+		keycap ? shift.text : base.text,
+		'The board shows its outputs'
+	);
 	assert.equal(await pressed(page, board, deadId), 'true', 'The open dead key is pressed');
 	assert.ok(await page.locator(`${board} .keyviz-dead-panel`).isVisible(), 'Its caption shows');
 	await page.locator(`${board} [data-key-id="${deadId}"]`).click();
@@ -477,6 +486,87 @@ async function exerciseBoardRims(page) {
 	}
 }
 
+/**
+ * Every stacked pair of a drawing, its two inks measured in the page's own
+ * font: they keep 0.04 of a key between them and stay inside the key.
+ * @returns {Promise<string[]>} One message per pair that breaks it.
+ */
+function stackedInkProblems(page, board) {
+	return page.evaluate((root) => {
+		const host = document.querySelector(root);
+		const svg = host.querySelector('svg.keyviz');
+		const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+		const unit = 60 * scale;
+		const context = document.createElement('canvas').getContext('2d');
+		const problems = [];
+		for (const key of host.querySelectorAll('.keyviz-key')) {
+			const texts = [...key.querySelectorAll('.keyviz-stacked')];
+			if (texts.length !== 2) continue;
+			const cap = key.querySelector('.keyviz-cap');
+			const height = Number(cap.getAttribute('height')) * scale;
+			const inks = texts.map((text) => {
+				const style = getComputedStyle(text);
+				const size = Number(text.getAttribute('font-size')) * scale;
+				// Measured at 100 px and scaled: a small size rounds the ink box to whole pixels.
+				context.font = `${style.fontWeight} 100px ${style.fontFamily}`;
+				context.textBaseline = 'middle';
+				const metrics = context.measureText(text.textContent);
+				const y = Number(text.getAttribute('y')) * scale;
+				return {
+					text: text.textContent,
+					top: y - (metrics.actualBoundingBoxAscent * size) / 100,
+					bottom: y + (metrics.actualBoundingBoxDescent * size) / 100
+				};
+			});
+			const [upper, lower] = inks.sort((a, b) => a.top - b.top);
+			const where = `${key.dataset.keyId} « ${upper.text} » over « ${lower.text} »`;
+			if (lower.top - upper.bottom < 0.04 * unit - 0.05)
+				problems.push(`${where}: ${(lower.top - upper.bottom).toFixed(1)} px apart`);
+			if (upper.top < -0.5 || lower.bottom > height + 0.5)
+				problems.push(`${where}: outside the key`);
+		}
+		return problems;
+	}, board);
+}
+
+/**
+ * The stacked pairs of Ergopti and Bépo, in the keycap view and every dead
+ * key's view: the maintainer found « _ » over « ¨ » squeezed into the middle
+ * of its key, their inks touching.
+ */
+async function exerciseStackedInk(page) {
+	const board = '#keyboard_presentation';
+	const layer = page.locator('#keyboard-layer-presentation');
+	const layout = page.locator('#layout-selection');
+	const problems = [];
+	let pairs = 0;
+	await page.evaluate(() => document.fonts.ready);
+	for (const id of ['ergopti', 'bepo']) {
+		await layout.selectOption(id);
+		await layer.selectOption('Visuel');
+		await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+		const views = [
+			'Visuel',
+			...(await layer
+				.locator('option')
+				.evaluateAll((options) =>
+					options.map((option) => option.value).filter((value) => value.startsWith('dead:'))
+				))
+		];
+		for (const value of views) {
+			await layer.selectOption(value);
+			await expectLayer(page, 'presentation', value, `The ${id} ${value} view`);
+			pairs += await page.locator(`${board} .keyviz-stack-top`).count();
+			for (const problem of await stackedInkProblems(page, board))
+				problems.push(`${id} ${value}: ${problem}`);
+		}
+	}
+	await layout.selectOption('ergopti');
+	await layer.selectOption('Visuel');
+	assert.ok(pairs > 50, `Stacked pairs measured: ${pairs}`);
+	assert.deepEqual(problems, [], 'Every stacked pair keeps its gap, inside its key');
+}
+
 /** A page can turn a board's downloads off: the home row figure has none. */
 async function exerciseBoardWithoutDownloads(page) {
 	const board = '#keyboard_rangee_milieu';
@@ -579,6 +669,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await exerciseBoardLook(page);
 	await exerciseBoardMetrics(page);
 	await exerciseBoardRims(page);
+	await exerciseStackedInk(page);
 	await exerciseBoardClicks(page, model);
 	await exerciseBoardTools(page);
 	await exerciseDeadKeyAcrossVersions(page);

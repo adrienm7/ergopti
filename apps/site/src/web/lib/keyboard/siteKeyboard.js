@@ -672,8 +672,11 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		throw new Error(`The layout has no dead key ${deadKey}`);
 	if (deadKey !== null) {
 		options.deadKey = deadKey;
-		if (layer === 'all') options.slots = ['base', 'shift'];
-		else options.single = layer;
+		if (layer === 'all') {
+			options.slots = ['base', 'shift'];
+			// As the keycap view prints them: a letter and its capital show the capital.
+			options.keycap = true;
+		} else options.single = layer;
 	} else if (layer === 'all') {
 		options.slots = ['base', 'shift'];
 		options.keycap = true;
