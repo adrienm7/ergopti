@@ -325,7 +325,7 @@
 			"kind": "field_check",
 			"check": "apple_shortcuts",
 			"deadline_seconds": 35,
-			"proves": "The run_apple_shortcut action lists the Shortcuts library through its owner and command-line transport, and runs the shortcut named Ergopti Field Test end to end when the library holds one (skipped by name otherwise)."
+			"proves": "The run_apple_shortcut action lists the Shortcuts library through its owner and command-line transport, and runs the shortcut named {@app} Field Test end to end when the library holds one (skipped by name otherwise)."
 		},
 		{
 			"id": "guided_window_topology",

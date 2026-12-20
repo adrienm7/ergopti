@@ -2488,7 +2488,7 @@ baseline` line (item 38).
 - `field_apple_shortcuts` runs before `field_owned_pause` and lists the
   Shortcuts library through the run_apple_shortcut owner and
   `shortcuts list --show-identifiers` (`shortcuts_listed`, the count). It then
-  runs the shortcut named `Ergopti Field Test` end to end (`field_test_run`,
+  runs the shortcut named `<app display name> Field Test` (`{@app} Field Test`, derived from manifest/products.json) end to end (`field_test_run`,
   the owner's closed category, or `not_started`). Without that shortcut
   `field_test_shortcut` is skipped as `absent` (`no_listing` when the list
   failed): create it once in Shortcuts as a shortcut that does nothing.
