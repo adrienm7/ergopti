@@ -80,9 +80,11 @@
 	</p>
 
 	<figure class="home-row">
+		<!-- Eight keys of an illustration: nothing worth downloading. -->
 		<SiteKeyboard
 			id="rangee_milieu"
 			only={['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon']}
+			downloads={false}
 		/>
 		<figcaption class="keyboard-legend">Rangée du milieu en <Ergopti></Ergopti></figcaption>
 	</figure>
@@ -145,7 +147,9 @@
 
 <style>
 	/* The AZERTY home row is drawn by hand: no AZERTY .keylayout ships with the
-	   site. Its keys take the colours of the site keyboards' fingers. */
+	   site. It keeps the first site's look, one blue hue for every key as the
+	   Ergopti row beside it is one pink hue (stores_infos.js rangee_milieu);
+	   the accessibility menu's high contrast gives it opaque dark keys. */
 	.keyboard-drawing,
 	.home-row {
 		margin: 0 auto;
@@ -154,50 +158,70 @@
 	}
 
 	.keyboard-drawing {
+		--home-key: 52px;
 		background-color: rgba(60, 60, 60, 0.15);
 		border: 1px solid hsla(225, 100%, 8%, 0.8);
-		border-radius: 14px;
+		border-radius: 16px;
+		box-shadow: rgba(255, 255, 255, 0.8) 0 1px 4px;
 		display: block;
-		padding: 12px;
+		padding: 16px;
 	}
 
 	.keyboard-row {
 		display: flex;
-		gap: 6px;
+		gap: calc(var(--home-key) * 0.1);
 		justify-content: center;
 	}
 
 	.keyboard-key {
 		align-items: center;
-		background-color: #1c1c22;
-		border: 1px solid #9a9aa6;
-		border-radius: 8px;
-		color: #f4f4f6;
+		background-color: hsla(200, 100%, 70%, 35%);
+		border: 1px solid hsla(200, 100%, 70%, 30%);
+		border-radius: 4px;
+		box-shadow:
+			rgba(0, 0, 0, 0.3) 5px 3px 5px,
+			0 3px 0 hsla(200, 100%, 50%, 70%);
+		color: #ffffff;
 		display: flex;
-		font-size: 1.25rem;
-		height: 48px;
+		font-family: 'Noto Sans', sans-serif;
+		font-size: calc(var(--home-key) * 0.4);
+		font-weight: 300;
+		height: calc(var(--home-key) * 0.9);
 		justify-content: center;
-		width: 48px;
+		text-shadow:
+			rgb(0, 0, 0) 0 0 1px,
+			rgb(0, 0, 0) 0 0 6px,
+			rgba(0, 0, 0, 0.5) 0 0 12px;
+		width: calc(var(--home-key) * 0.9);
 	}
 
-	.keyboard-key[data-finger='auriculaire'] {
-		background-color: #3d1f2a;
+	.keyboard-drawing .keyboard-legend {
+		color: hsl(200, 100%, 80%);
 	}
 
-	.keyboard-key[data-finger='annulaire'] {
-		background-color: #3a2e12;
+	:global(:root[data-a11y-contrast='high']) .keyboard-key {
+		background-color: #1c1c22;
+		border-color: #9a9aa6;
+		box-shadow: none;
+		color: #f4f4f6;
+		font-weight: 400;
+		text-shadow: none;
 	}
 
-	.keyboard-key[data-finger='majeur'] {
-		background-color: #1d3519;
-	}
-
-	.keyboard-key[data-finger='index'] {
-		background-color: #172c44;
+	:global(:root[data-a11y-contrast='high']) .keyboard-drawing .keyboard-legend {
+		color: inherit;
 	}
 
 	.keyboard-legend {
 		margin: 7px 0 0;
 		text-align: center;
+	}
+
+	.home-row .keyboard-legend {
+		color: hsl(300, 100%, 85%);
+	}
+
+	:global(:root[data-a11y-contrast='high']) .home-row .keyboard-legend {
+		color: inherit;
 	}
 </style>

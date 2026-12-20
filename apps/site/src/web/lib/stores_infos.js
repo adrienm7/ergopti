@@ -19,8 +19,7 @@ export const presentation = writable({
 	plus: 'no',
 	type: 'iso',
 	layer: 'Visuel',
-	color: 'yes',
-	controls: 'yes'
+	color: 'yes'
 });
 
 export const presentation_plus = writable({
@@ -28,8 +27,7 @@ export const presentation_plus = writable({
 	plus: 'yes',
 	type: 'iso',
 	layer: 'Visuel',
-	color: 'yes',
-	controls: 'yes'
+	color: 'yes'
 });
 
 export const reference = writable({
@@ -37,8 +35,7 @@ export const reference = writable({
 	plus: 'yes',
 	type: 'ergodox',
 	layer: 'Visuel',
-	color: 'yes',
-	controls: 'yes'
+	color: 'yes'
 });
 
 export const frequences = writable({
@@ -46,8 +43,7 @@ export const frequences = writable({
 	plus: 'no',
 	type: 'iso',
 	layer: 'Primary',
-	color: 'freq',
-	controls: 'no'
+	color: 'freq'
 });
 
 export const roulements = writable({
@@ -55,8 +51,7 @@ export const roulements = writable({
 	plus: 'no',
 	type: 'iso',
 	layer: 'Visuel',
-	color: 'no',
-	controls: 'no'
+	color: 'no'
 });
 
 export const controle = writable({
@@ -64,8 +59,7 @@ export const controle = writable({
 	plus: 'no',
 	type: 'ergodox',
 	layer: 'Ctrl',
-	color: 'yes',
-	controls: 'yes'
+	color: 'yes'
 });
 
 export const raccourcis_ergodox = writable({
@@ -73,8 +67,7 @@ export const raccourcis_ergodox = writable({
 	plus: 'no',
 	type: 'ergodox',
 	layer: 'Ctrl',
-	color: 'yes',
-	controls: 'yes'
+	color: 'yes'
 });
 
 export const symboles = writable({
@@ -82,8 +75,7 @@ export const symboles = writable({
 	plus: 'no',
 	type: 'iso',
 	layer: 'AltGr',
-	color: 'no',
-	controls: 'yes'
+	color: 'no'
 });
 
 // The home row of the presentation, the keys its text names (distance_doigts_touches.svelte).
@@ -92,6 +84,5 @@ export const rangee_milieu = writable({
 	plus: 'no',
 	type: 'iso',
 	layer: 'Visuel',
-	color: 'yes',
-	controls: 'no'
+	color: 'ergopti'
 });

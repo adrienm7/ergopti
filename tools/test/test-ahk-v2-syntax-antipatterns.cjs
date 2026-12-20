@@ -259,6 +259,38 @@ function reservedLoopVariables(line) {
 	return [loop[1], loop[2]].filter((name) => name && RESERVED_LOWER.has(name.toLowerCase()));
 }
 
+/**
+ * The reserved words a line passes by reference (`&Switch`) or indexes
+ * (`Switch[1]`): Ahk2Exe refuses both as variable names, as it did for a
+ * RegExMatch output named Switch in the menu item reference parser.
+ * @param {string} line Source line with comments and strings already blanked.
+ * @returns {string[]} The offending names.
+ */
+function reservedRefOrIndexReads(line) {
+	const names = [];
+	for (const hit of line.matchAll(/(?:&|(?<![\w.]))([A-Za-z]+)(?=\[)|&([A-Za-z]+)\b/g)) {
+		const name = hit[1] || hit[2];
+		if (RESERVED_LOWER.has(name.toLowerCase())) names.push(name);
+	}
+	return names;
+}
+
+if (reservedRefOrIndexReads('\t} else if RegExMatch(Rest, "", &Switch) {').join() !== 'Switch') {
+	console.error('The reserved-word check no longer detects a by-reference variable named Switch.');
+	process.exit(1);
+}
+if (reservedRefOrIndexReads('\t\tRow := Switch[1]').join() !== 'Switch') {
+	console.error('The reserved-word check no longer detects an indexed variable named Switch.');
+	process.exit(1);
+}
+if (
+	reservedRefOrIndexReads('\t\treturn [1, 2]').length ||
+	reservedRefOrIndexReads('\t\tItems[1] := &Value').length
+) {
+	console.error('The reserved-word check flags a return list or an ordinary variable.');
+	process.exit(1);
+}
+
 if (reservedLoopVariables('\t\t\tfor Case in [').join() !== 'Case') {
 	console.error('The reserved-word check no longer detects a for-loop variable named Case.');
 	process.exit(1);
@@ -392,6 +424,13 @@ for (const file of files) {
 						'this fails at LOAD time with a modal dialog. Rename the variable.'
 				);
 		}
+
+		// And passed by reference or indexed, which Ahk2Exe rejects the same way.
+		for (const name of new Set(reservedRefOrIndexReads(stripped.replace(/'(?:[^'`]|`.)*'/g, "''"))))
+			errors.push(
+				`${rel}:${i + 1}: "${name}" is an AHK v2 reserved word passed by reference or indexed — ` +
+					'this fails at LOAD time with a modal dialog. Rename the variable.'
+			);
 
 		// And as an assignment target, which AHK rejects the same way.
 		const assign = stripped.match(/(?:^|[\s(,])(\w+)\s*:=/);

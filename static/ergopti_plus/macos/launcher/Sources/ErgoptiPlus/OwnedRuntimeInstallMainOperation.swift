@@ -159,8 +159,12 @@ enum OwnedRuntimeInstallMainOperation {
 	static func run(arguments: [String]) -> Int32 {
 		guard let mode = Self.mode(arguments: arguments), !Thread.isMainThread, getuid() != 0, getuid() == geteuid() else { return 64 }
 		func refuse(_ reason: String, _ explanation: String) -> Int32 { Self.refuse(reason, explanation, mode: mode) }
-		guard let publisher = OwnedRuntimePublisherIdentity.currentLauncher(), publisher.current() else {
-			return refuse("launcher_unsigned", "this launcher carries no stable Ergopti signature to vouch for the installer helper")
+		// One token per guard (OwnedRuntimePublisherRefusal): field report 2026-12-20 read `launcher_unsigned` for a
+		// CI-signed app whose folder above was refused, so nothing said what to fix.
+		let publisher: OwnedRuntimePublisherIdentity
+		switch OwnedRuntimePublisherIdentity.acquireLauncher() {
+		case .success(let acquired): publisher = acquired
+		case .failure(let refusal): return refuse(refusal.token, refusal.explanation)
 		}
 		defer { _ = publisher.retire() }
 		let helper: URL
@@ -226,10 +230,13 @@ enum OwnedRuntimeInstallMainOperation {
 		} catch {
 			return refuse("helper_unreadable", "the downloaded installer helper could not be read and verified")
 		}
-		guard publisher.current(), let script = NSAppleScript(source: "do shell script "
+		if let refusal = publisher.currentRefusal() {
+			return refuse(refusal.token, refusal.explanation + ", before the administrator prompt")
+		}
+		guard let script = NSAppleScript(source: "do shell script "
 			+ OwnedVirtualHIDDaemonReportMainOperation.appleQuote("/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh -c "
 				+ OwnedVirtualHIDDaemonReportMainOperation.quote(program)) + " with administrator privileges") else {
-			return refuse("launcher_changed", "this launcher's signature changed before the administrator prompt")
+			return refuse("administrator_prompt_unavailable", "the administrator prompt's AppleScript could not be compiled")
 		}
 		LauncherLog.write("\(mode.logName): asking for the administrator prompt.")
 		var error: NSDictionary?

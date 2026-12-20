@@ -14,6 +14,8 @@
  *    hand-typed characters in keyboard data has a single admitted place.
  * 2. Names are labels, overridable as a whole or one by one, so a French page
  *    or a localized WebView passes its own words.
+ * 3. The classic look prints a few legends as words, as Ergopti's first site
+ *    drew them (Win, Option, a padlock): a `classic` spelling beside the symbol.
  * ==============================================================================
  */
 
@@ -21,14 +23,14 @@
 export const LEGENDS = Object.freeze({
 	escape: Object.freeze({ symbol: 'Esc', name: 'Escape' }),
 	tab: Object.freeze({ symbol: '↹', name: 'Tab' }),
-	caps_lock: Object.freeze({ symbol: '⇪', name: 'Caps Lock' }),
+	caps_lock: Object.freeze({ symbol: '⇪', classic: '🔒', name: 'Caps Lock' }),
 	shift: Object.freeze({ symbol: '⇧', name: 'Shift' }),
 	control: Object.freeze({ symbol: 'Ctrl', name: 'Control' }),
 	alt: Object.freeze({ symbol: 'Alt', name: 'Alt' }),
 	alt_graph: Object.freeze({ symbol: 'AltGr', name: 'AltGr' }),
-	meta: Object.freeze({ symbol: '⊞', name: 'Windows' }),
+	meta: Object.freeze({ symbol: '⊞', classic: 'Win', name: 'Windows' }),
 	command: Object.freeze({ symbol: '⌘', name: 'Command' }),
-	option: Object.freeze({ symbol: '⌥', name: 'Option' }),
+	option: Object.freeze({ symbol: '⌥', classic: 'Option', name: 'Option' }),
 	fn: Object.freeze({ symbol: 'Fn', name: 'Function' }),
 	menu: Object.freeze({ symbol: '☰', name: 'Menu' }),
 	space: Object.freeze({ symbol: '␣', name: 'Space' }),
@@ -66,13 +68,36 @@ export const LEGENDS = Object.freeze({
 export const LEGEND_IDS = Object.freeze(Object.keys(LEGENDS));
 
 /**
+ * The looks a board is drawn in: `contrast`, the default (7:1 legends on
+ * light or dark keys), and `classic`, the translucent finger colours, light
+ * type and black function keys of Ergopti's first site.
+ */
+export const LOOKS = Object.freeze(['contrast', 'classic']);
+
+/**
+ * Throws unless a look is one of LOOKS.
+ * @param {string} look - The look asked for.
+ * @returns {string} The same look.
+ * @throws {Error} On an unknown look.
+ */
+export function checkLook(look) {
+	if (!LOOKS.includes(look)) throw new Error(`keyviz: unknown look « ${look} »`);
+	return look;
+}
+
+/**
  * The symbol and name of a legend.
  * @param {string} id - A LEGENDS id.
  * @param {Object<string,string>} [names] - Accessible names by id, overriding English.
+ * @param {string} [look] - One of LOOKS; the classic look prints a legend's classic spelling.
  * @returns {{symbol: string, name: string}}
- * @throws {Error} On an unknown id.
+ * @throws {Error} On an unknown id or look.
  */
-export function legend(id, names = {}) {
+export function legend(id, names = {}, look = LOOKS[0]) {
 	if (!Object.hasOwn(LEGENDS, id)) throw new Error(`keyviz: unknown legend « ${id} »`);
-	return { symbol: LEGENDS[id].symbol, name: names[id] ?? LEGENDS[id].name };
+	const { symbol, classic, name } = LEGENDS[id];
+	return {
+		symbol: checkLook(look) === 'classic' && classic !== undefined ? classic : symbol,
+		name: names[id] ?? name
+	};
 }

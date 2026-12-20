@@ -5,15 +5,8 @@
 	import { page } from '$app/state';
 	import { asset, resolve } from '$app/paths';
 
-	import { loadLayoutModels } from '#lib/keyboard/siteKeyboard.js';
-	import {
-		version,
-		layout,
-		layoutModels,
-		versionsList,
-		layoutsList,
-		discordLink
-	} from '#lib/stores_infos.js';
+	import { loadLayoutModels, setLayoutModels } from '#lib/keyboard/siteKeyboard.js';
+	import { version, layout, versionsList, layoutsList, discordLink } from '#lib/stores_infos.js';
 	import { PRODUCTS, isInSection } from '#lib/js/siteNavigation.js';
 
 	// Whether the narrow-screen menu is open; the menu button's aria-expanded
@@ -137,7 +130,7 @@
 	$effect(() => {
 		loadLayoutModels($version, $layout)
 			.then((models) => {
-				layoutModels.set(models);
+				setLayoutModels(models);
 			})
 			.catch((error) => {
 				console.error('[Header] The layout of the keyboards did not load:', error);

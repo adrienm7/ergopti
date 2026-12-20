@@ -62,11 +62,11 @@ MenuItemRef_Parse(Text, &Code := "") {
 		if Value == ""
 			return false
 		Ref["value"] := Value
-	} else if RegExMatch(Rest, "^([^:]+):([a-z]+)$", &Switch) {
-		Row := Switch[1]
-		if !(Switch[2] == "on" || Switch[2] == "off" || Switch[2] == "toggle")
+	} else if RegExMatch(Rest, "^([^:]+):([a-z]+)$", &ModeMatch) {
+		Row := ModeMatch[1]
+		if !(ModeMatch[2] == "on" || ModeMatch[2] == "off" || ModeMatch[2] == "toggle")
 			return false
-		Ref["mode"] := Switch[2]
+		Ref["mode"] := ModeMatch[2]
 	} else {
 		Row := Rest
 	}

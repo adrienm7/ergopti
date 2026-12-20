@@ -62,8 +62,8 @@ _LMSI_Count(Log, Kind) {
 	return Count
 }
 
-; Runs Case(Dir) with the shipped catalogue and a clean page result.
-_LMSI_WithCatalogue(Case) {
+; Runs Body(Dir) with the shipped catalogue and a clean page result.
+_LMSI_WithCatalogue(Body) {
 	global _LayoutCatalogueLast, _LayMgrWeb_Result
 	SavedCatalogue := _LayoutCatalogueLast
 	SavedResult := _LayMgrWeb_Result
@@ -71,7 +71,7 @@ _LMSI_WithCatalogue(Case) {
 	try {
 		_LayoutCatalogueLast := Map("index", LayoutCatalogue_BundledIndex(), "source", "bundled", "error", 0)
 		_LayMgrWeb_Result := 0
-		Case.Call(Dir)
+		Body.Call(Dir)
 	} finally {
 		_LayoutCatalogueLast := SavedCatalogue
 		_LayMgrWeb_Result := SavedResult
