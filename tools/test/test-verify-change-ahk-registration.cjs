@@ -34,6 +34,18 @@ try {
 	fs.writeFileSync(path.join(tests, 'unit/nested/deeper/test_orphan.ahk'), '; orphan\n');
 	fs.writeFileSync(path.join(tests, 'unit/test_comment_only.ahk'), '; orphan\n');
 	fs.writeFileSync(path.join(tests, 'unit/nested/deeper/test with spaces.ahk'), '; orphan\n');
+	// A startup harness is launched as a child process by a reachable test.
+	fs.mkdirSync(path.join(tests, 'startup'), { recursive: true });
+	fs.writeFileSync(path.join(tests, 'startup/launched_smoke.ahk'), 'ExitApp(0)\n');
+	fs.writeFileSync(path.join(tests, 'startup/commented_smoke.ahk'), 'ExitApp(0)\n');
+	fs.appendFileSync(
+		path.join(tests, 'unit/nested/deeper/test_child.ahk'),
+		[
+			'Harness := A_ScriptDir . "\\startup\\launched_smoke.ahk"',
+			'; Harness := A_ScriptDir . "\\startup\\commented_smoke.ahk"',
+			''
+		].join('\n')
+	);
 	const check = (relative) => checkTestsAreRegistered([prefix + relative], root);
 
 	assert.equal(
@@ -62,6 +74,16 @@ try {
 		'the original directly included facade remains valid'
 	);
 	assert.deepEqual(check('unit/test_removed.ahk'), [], 'a removed file need not remain included');
+	assert.deepEqual(
+		check('startup/launched_smoke.ahk'),
+		[],
+		'a startup harness a reachable test launches is registered without an include'
+	);
+	assert.equal(
+		check('startup/commented_smoke.ahk').length,
+		1,
+		'a startup harness named only in a comment is not registered'
+	);
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }

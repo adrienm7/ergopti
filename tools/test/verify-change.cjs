@@ -132,14 +132,31 @@ function parseChangedPaths(output, status) {
 function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	const runner = path.join(repoRoot, repoExpand('{ergoptia}/windows/tests/run_all.ahk'));
 	if (!fs.existsSync(runner)) return [];
-	const reachable = new Set([...includeClosure(runner)].map((file) => file.toLowerCase()));
+	const closure = [...includeClosure(runner)];
+	const reachable = new Set(closure.map((file) => file.toLowerCase()));
+	// A startup/ harness runs as a child process of a reachable test, never as an
+	// include (it must see the state before the runner's own includes): a code
+	// line of that test naming startup\<file> registers it, a comment does not.
+	let launchLines = null;
+	const launched = (relative) => {
+		if (!launchLines)
+			launchLines = closure.flatMap((file) =>
+				fs
+					.readFileSync(file, 'utf8')
+					.split('\n')
+					.filter((line) => !/^\s*;/.test(line))
+					.map((line) => line.replace(/\\/g, '/').toLowerCase())
+			);
+		const needle = relative.toLowerCase();
+		return launchLines.some((line) => line.includes(needle));
+	};
 	const problems = [];
 	for (const f of files) {
 		const m = f.match(/^apps\/ergoptia\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');
 		if (!fs.existsSync(absolute)) continue;
-		if (!reachable.has(absolute.toLowerCase())) {
+		if (!reachable.has(absolute.toLowerCase()) && !(/^startup\//i.test(m[1]) && launched(m[1]))) {
 			problems.push(
 				`${f} is not #Include'd by tests/run_all.ahk — it will never run, and the suite will pass without it`
 			);
