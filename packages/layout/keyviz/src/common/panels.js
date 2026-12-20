@@ -126,8 +126,8 @@ export function renderKeyLegend(view, options = {}) {
 	if (view.keys.some((key) => key.deadState))
 		parts.push(
 			`<div class="keyviz-legend-item">${swatch(
-				['keyviz-dead'],
-				'<path class="keyviz-dead-mark" d="M 16 1 H 19 A 4 4 0 0 1 23 5 V 8 Z"/>'
+				['keyviz-dead', 'keyviz-dead-hatched'],
+				'<path class="keyviz-dead-hatch" d="M 1 13 L 13 1 M 1 23 L 23 1 M 11 23 L 23 11"/>'
 			)}<span>${escapeXml(labels.legendDead)}</span></div>`
 		);
 	if (view.keys.some((key) => key.classes.includes('keyviz-blank')))

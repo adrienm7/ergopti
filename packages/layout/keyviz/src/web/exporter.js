@@ -32,7 +32,8 @@ const PROPERTIES = Object.freeze([
 	'font-family',
 	'font-size',
 	'font-weight',
-	'paint-order'
+	'paint-order',
+	'filter'
 ]);
 
 // Interaction state the file must not keep: focus, tab stops, roles.

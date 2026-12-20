@@ -46,6 +46,8 @@ const STAND_INS = Object.freeze({
 
 /** The stand-in of a no-break space typed beside a character. */
 export const NO_BREAK_MARK = STAND_INS[0xa0];
+/** The stand-in of a narrow no-break space typed beside a character. */
+export const NARROW_NO_BREAK_MARK = STAND_INS[0x202f];
 
 const isCombining = (code) => code >= 0x300 && code <= 0x36f;
 

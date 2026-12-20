@@ -26,20 +26,28 @@
  * 5. One layer state for the board and the controls: a store's layer value is
  *    a keyviz layer state (storeLayerState, storeLayer), so a click on a
  *    modifier or a dead key and the layer select change the same value.
+ * 6. The look of Ergopti's first site (maintainer, 2026-12-20): keyviz's
+ *    classic look, its palette held at 7:1, and on ISO the first site's bottom
+ *    row (Ctrl, Win, Alt, a 7-unit space bar, AltGr, Ctrl, Option); the
+ *    accessibility menu's high contrast gives keyviz's contrast look
+ *    (keyboardLook).
  * ==============================================================================
  */
 
 import { asset } from '$app/paths';
+import { get } from 'svelte/store';
 import {
 	deadKeyText,
 	getGeometry,
 	layerStateId,
 	parseKeylayout,
-	parseLayerStateId
+	parseLayerStateId,
+	validateGeometry
 } from '@ergopti/keyviz';
 import characterFrequencies from '#lib/keyboard/data/characterFrequencies.json';
 import repoPaths from '#manifest/paths.json';
 import { publicRoot as manifestPublicRoot } from '#lib/publicRoot.js';
+import * as stores_infos from '#lib/stores_infos.js';
 import productsManifest from '#manifest/products.json';
 
 // ============================
@@ -74,8 +82,63 @@ const UNICODE_NAMES_URL = `${SHARED_DATA}/ui/layout_editor/unicode_names.js`;
 // number row repeats the next action on Windows and Linux.
 const NAV_PLATFORM = 'windows';
 
+/**
+ * The ISO board as Ergopti's first site drew it, 14.75 keys wide: Backspace
+ * 1.75, an Enter of 1.25 over 1, a right Shift of 2.5, and a bottom row that
+ * ends with Ctrl and an Option key after AltGr, around a 7-unit space bar,
+ * instead of the right Windows and Menu keys. Every other key is keyviz's ISO.
+ */
+const CLASSIC_BOTTOM_ROW = Object.freeze([
+	Object.freeze({ id: 'ControlLeft', w: 1.25 }),
+	Object.freeze({ id: 'MetaLeft', w: 1.25 }),
+	Object.freeze({ id: 'AltLeft', w: 1.25 }),
+	Object.freeze({ id: 'Space', w: 7 }),
+	Object.freeze({ id: 'AltRight', w: 1.25 }),
+	Object.freeze({ id: 'ControlRight', w: 1.25 }),
+	Object.freeze({ id: 'Option', w: 1.5, legend: 'option', hand: 'right', finger: 'pinky' })
+]);
+/** The first site's widths of the other rows' keys it drew differently. */
+const CLASSIC_KEYS = Object.freeze({
+	Backspace: Object.freeze({ w: 1.75 }),
+	Enter: Object.freeze({ w: 1.25, bottom: Object.freeze({ x: 13.75, w: 1 }) }),
+	ShiftRight: Object.freeze({ w: 2.5 })
+});
+
+/** keyviz's ISO with the first site's widths (CLASSIC_KEYS) and bottom row (CLASSIC_BOTTOM_ROW). */
+function classicIso() {
+	const iso = getGeometry('iso');
+	const byId = new Map(iso.keys.map((key) => [key.id, key]));
+	const bottomY = byId.get('Space').y;
+	let x = 0;
+	const bottom = CLASSIC_BOTTOM_ROW.map(({ id, w, ...added }) => {
+		const key = { ...(byId.get(id) ?? { id }), ...added, x, y: bottomY, w };
+		x += w;
+		return key;
+	});
+	const rows = iso.keys
+		.filter((key) => key.y !== bottomY)
+		.map((key) =>
+			Object.hasOwn(CLASSIC_KEYS, key.id) ? { ...key, ...CLASSIC_KEYS[key.id] } : key
+		);
+	return validateGeometry({ ...iso, keys: [...rows, ...bottom] });
+}
+
 /** The drawn geometry of each store type. */
-const GEOMETRIES = Object.freeze({ iso: 'iso', ergodox: 'ergodox' });
+const GEOMETRIES = Object.freeze({ iso: classicIso(), ergodox: getGeometry('ergodox') });
+
+/** The look of the drawings: the first site's, or keyviz's contrast look under high contrast. */
+const LOOK = Object.freeze({ default: 'classic', highContrast: 'contrast' });
+
+/**
+ * The keyviz look of the site's drawings for a page root: the classic look,
+ * its palette held at 7:1, unless the accessibility menu set high contrast
+ * (data-a11y-contrast), which gives keyviz's contrast look.
+ * @param {Element} root - The document's root element.
+ * @returns {string} A keyviz look.
+ */
+export function keyboardLook(root) {
+	return root.dataset.a11yContrast === 'high' ? LOOK.highContrast : LOOK.default;
+}
 
 /**
  * Ergopti's ErgoDox arrangement: each ErgoDox position (geometry key id) shows
@@ -168,6 +231,11 @@ export const KEYCAP_LAYER = 'Visuel';
 export const NAV_LAYER = 'Layer';
 export const DEAD_LAYER_PREFIX = 'dead:';
 const HEAT_STEPS = 10;
+/**
+ * The data-colors value of each store colour: finger hues, the frequency heat
+ * map, one pink hue for Ergopti's home row, or none.
+ */
+const COLORS = Object.freeze({ yes: 'fingers', freq: 'freq', ergopti: 'ergopti', no: 'none' });
 // The frequency legend names the two ends of the scale.
 const HEAT_ENDS = Object.freeze({ low: 0, high: HEAT_STEPS - 1 });
 
@@ -190,6 +258,51 @@ export function storeLayer(state) {
 	const value = STORE_VALUES[state.layer] ?? state.layer;
 	if (state.deadKey === null) return value;
 	return layerStateId(state);
+}
+
+/**
+ * The model a drawing shows: the plus variant when its store asks for it and
+ * the layout has one, the standard layout otherwise.
+ * @param {{standard: object, plus: object|null}} models - From loadLayoutModels.
+ * @param {{plus: string}} config - The drawing's store.
+ * @returns {object} A layout model.
+ */
+export function shownModel(models, config) {
+	return config.plus === 'yes' && models.plus ? models.plus : models.standard;
+}
+
+/**
+ * The layer a drawing keeps when what it shows changes (another layout or
+ * version, the plus variant on or off): its own, or the keycap view when that
+ * layer opens a dead key the newly shown model does not have, or is the
+ * navigation layer of a plus variant no longer shown.
+ * @param {object} model - The model the drawing will show.
+ * @param {boolean} plus - Whether it will show the plus variant.
+ * @param {string} layer - The store's layer value.
+ * @returns {string} A store layer value valid for that model.
+ */
+export function keptLayer(model, plus, layer) {
+	const { deadKey } = storeLayerState(layer);
+	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey)) return KEYCAP_LAYER;
+	if (!plus && layer === NAV_LAYER) return KEYCAP_LAYER;
+	return layer;
+}
+
+/**
+ * Publishes the layout models of a new layout or version. Every drawing first
+ * leaves a layer the new layout cannot show, so no subscriber (a drawing, its
+ * layer select) ever reads a store naming a dead key its model lacks.
+ * @param {{name: string, standard: object, plus: object|null}} models - From loadLayoutModels.
+ */
+export function setLayoutModels(models) {
+	for (const store of Object.values(stores_infos)) {
+		const config = typeof store?.subscribe === 'function' ? get(store) : null;
+		if (!config || typeof config !== 'object' || !Object.hasOwn(config, 'emplacement')) continue;
+		const plus = config.plus === 'yes' && models.plus !== null;
+		const layer = keptLayer(shownModel(models, config), plus, config.layer);
+		if (layer !== config.layer) store.update((value) => ({ ...value, layer }));
+	}
+	stores_infos.layoutModels.set(models);
 }
 
 // ==============================
@@ -401,6 +514,8 @@ function stateLabel(model, value, labels) {
 	const { layer, deadKey } = storeLayerState(value);
 	const words = labels.layers[layer] ?? layer;
 	if (deadKey === null) return words;
+	if (!Object.hasOwn(model.deadKeys, deadKey))
+		throw new Error(`The layer ${value} opens a dead key the shown layout does not have`);
 	return `${labels.deadKeyChoice} ${deadKeyText(model.deadKeys[deadKey].terminator)} + ${words}`;
 }
 
@@ -526,7 +641,8 @@ function frequencyLegend(labels) {
 /**
  * The keyviz configuration of one drawing.
  * @param {{name: string, standard: object, plus: object|null}} models - From loadLayoutModels.
- * @param {{plus: string, type: string, layer: string, color: string}} config - Its store.
+ * @param {{plus: string, type: string, layer: string, color: string}} config - Its store;
+ *   color is a COLORS key.
  * @param {object|null} nav - The navigation overlay, when loaded.
  * @param {object} labels - From keyboardLabels.
  * @param {{hands?: string[], only?: string[]}} [extra] - A page's own restriction.
@@ -537,9 +653,11 @@ function frequencyLegend(labels) {
 export function keyboardOptions(models, config, nav, labels, extra = {}) {
 	const type = config.type;
 	if (!Object.hasOwn(GEOMETRIES, type)) throw new Error(`Unknown keyboard type ${type}`);
+	if (!Object.hasOwn(COLORS, config.color))
+		throw new Error(`Unknown keyboard colour ${config.color}`);
 	const plus = config.plus === 'yes';
 	const model = plus && models.plus ? models.plus : models.standard;
-	const geometry = getGeometry(GEOMETRIES[type]);
+	const geometry = GEOMETRIES[type];
 	const keys = {};
 	const options = { name: models.name, labels, keys, ...extra };
 	if (type === 'ergodox') {
@@ -554,8 +672,11 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		throw new Error(`The layout has no dead key ${deadKey}`);
 	if (deadKey !== null) {
 		options.deadKey = deadKey;
-		if (layer === 'all') options.slots = ['base', 'shift'];
-		else options.single = layer;
+		if (layer === 'all') {
+			options.slots = ['base', 'shift'];
+			// As the keycap view prints them: a letter and its capital show the capital.
+			options.keycap = true;
+		} else options.single = layer;
 	} else if (layer === 'all') {
 		options.slots = ['base', 'shift'];
 		options.keycap = true;
@@ -577,7 +698,7 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		model,
 		geometry,
 		options,
-		colors: config.color === 'yes' ? 'fingers' : 'none',
+		colors: COLORS[config.color],
 		layerState,
 		// The plus variant offers its navigation layer; the page loads its labels.
 		overlays: plus ? { layer: nav } : {},
