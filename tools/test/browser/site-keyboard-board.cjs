@@ -424,6 +424,59 @@ async function exerciseBoardMetrics(page) {
 	);
 }
 
+/** OKLab lightness of an sRGB colour, channels 0 to 255. */
+function oklabLightness([red, green, blue]) {
+	const linear = (value) => {
+		const v = value / 255;
+		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	};
+	const [r, g, b] = [red, green, blue].map(linear);
+	const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+	const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+	const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+	return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+}
+
+/**
+ * Every coloured key's rim is its face as it shows over the board, raised by
+ * the first site's light-blue step (OKLab lightness +0.09, keyviz.css): the
+ * maintainer found the blue, purple and red rims as dark as their faces.
+ */
+async function exerciseBoardRims(page) {
+	const board = '#keyboard_presentation';
+	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+	const keys = await page.evaluate((root) => {
+		const host = document.querySelector(root);
+		return [...host.querySelectorAll('.keyviz-key')]
+			.filter((key) => !/keyviz-(function|dead|blank)\b/.test(key.getAttribute('class')))
+			.map((key) => {
+				const style = getComputedStyle(key);
+				return {
+					id: key.dataset.keyId,
+					face: getComputedStyle(key.querySelector('.keyviz-cap')).fill,
+					rim: getComputedStyle(key.querySelector('.keyviz-shadow')).fill,
+					backdrop: style.getPropertyValue('--keyviz-classic-backdrop').trim(),
+					lift: Number(style.getPropertyValue('--keyviz-classic-rim-lift'))
+				};
+			});
+	}, board);
+	assert.ok(keys.length > 40, 'The coloured keys of the board');
+	const numbers = (text) => text.match(/[\d.]+/g).map(Number);
+	for (const key of keys) {
+		const [r, g, b, alpha] = numbers(key.face);
+		const backdrop = numbers(key.backdrop);
+		const shown = [r, g, b].map(
+			(channel, index) => alpha * channel + (1 - alpha) * backdrop[index]
+		);
+		assert.match(key.rim, /^oklch\(/, `${key.id}: the rim is the OKLCH rule`);
+		const lift = numbers(key.rim)[0] - oklabLightness(shown);
+		assert.ok(
+			Math.abs(lift - key.lift) <= 0.01 && key.lift === 0.09,
+			`${key.id}: the rim is ${lift.toFixed(3)} lighter than the face, the rule 0.09`
+		);
+	}
+}
+
 /** A page can turn a board's downloads off: the home row figure has none. */
 async function exerciseBoardWithoutDownloads(page) {
 	const board = '#keyboard_rangee_milieu';
@@ -525,6 +578,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await visit(page, origin, basePath, '/ergopti');
 	await exerciseBoardLook(page);
 	await exerciseBoardMetrics(page);
+	await exerciseBoardRims(page);
 	await exerciseBoardClicks(page, model);
 	await exerciseBoardTools(page);
 	await exerciseDeadKeyAcrossVersions(page);
