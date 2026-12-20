@@ -716,9 +716,20 @@
 	font-weight: 400;
 }
 
+/* Symbols (Tab, Backspace, Enter) light as the characters, words (Ctrl, Win,
+   Alt, AltGr, Option) and the space bar's caption regular, Shift bold: its
+   thin arrow read too faint otherwise. */
 .keyviz-root[data-look='classic'] :is(.keyviz-kind-function, .keyviz-kind-caption) {
 	fill: var(--keyviz-classic-text);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] :is(.keyviz-size-word, .keyviz-kind-caption) {
 	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-fn-shift {
+	font-weight: 700;
 }
 
 /* The other layers of a key: small and quiet in its corners, quiet by their

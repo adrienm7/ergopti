@@ -61,7 +61,10 @@ export const CLASSIC_TYPE_SCALE = Object.freeze({
 	caption: 0.28,
 	corner: 0.19,
 	tapHold: 0.2,
-	minimum: 0.15
+	minimum: 0.15,
+	// Functional legends the first site set apart: Backspace and Delete at
+	// 0.85 of a character, AltGr and Option at 0.7.
+	legends: Object.freeze({ backspace: 0.34, delete: 0.34, alt_graph: 0.28, option: 0.28 })
 });
 
 // How far a key's shadow edge shows under it, in key units, per look: the
@@ -74,6 +77,12 @@ const DROP_SHADOW = Object.freeze({ x: 0.1, y: 0.06 });
 // The keycap's top surface inside its cap, as on a sculpted key: a thin rim
 // on the sides and top, a deeper one at the bottom.
 const TOP_INSET = Object.freeze({ side: 0.055, top: 0.035, bottom: 0.1 });
+// The classic look's keys are flat CSS boxes: no rim, their legends centred
+// on the whole key, and corners a fifth of the board's padding (a fiftieth of
+// the keyboard's sixteen keys), 0.064 of a key.
+const FLAT = Object.freeze({ side: 0, top: 0, bottom: 0 });
+const CLASSIC_DRAWING = Object.freeze({ radius: 0.064 });
+const CLASSIC_LINE_SHIFT = 0.04;
 // Legends keep this padding from the edges of the top surface.
 const PADDING = 0.1;
 
@@ -138,7 +147,7 @@ function scaleStep(entry, scale) {
  */
 export function fitLegend(entry, room, unit, scale = TYPE_SCALE) {
 	const step = scaleStep(entry, scale);
-	const wanted = scale[step] * unit;
+	const wanted = (scale.legends?.[entry.legend] ?? scale[step]) * unit;
 	const minimum = scale.minimum * unit;
 	const ems = textEms(entry.text);
 	const size = Math.max(minimum, Math.min(wanted, room / ems));
@@ -180,6 +189,7 @@ function arrange(legends, classic) {
 /** One key's group. */
 function renderKey(key, drawing, origin, focusId) {
 	const { unit, gap, radius } = drawing;
+	const inset = drawing.look === 'classic' ? FLAT : TOP_INSET;
 	const x = (key.x - origin.minX) * unit;
 	const y = (key.y - origin.minY) * unit;
 	const transforms = [];
@@ -253,23 +263,22 @@ function renderKey(key, drawing, origin, focusId) {
 	} else {
 		shape = outline('keyviz-shadow', ` y="${depth}"`) + outline('keyviz-cap');
 		top =
-			`<rect class="keyviz-top" x="${n(TOP_INSET.side * unit)}" y="${n(TOP_INSET.top * unit)}" ` +
-			`width="${n(width - 2 * TOP_INSET.side * unit)}" height="${n(height - (TOP_INSET.top + TOP_INSET.bottom) * unit)}" ` +
-			`rx="${n(Math.max(radius - TOP_INSET.side, 0.04) * unit)}"/>`;
+			`<rect class="keyviz-top" x="${n(inset.side * unit)}" y="${n(inset.top * unit)}" ` +
+			`width="${n(width - 2 * inset.side * unit)}" height="${n(height - (inset.top + inset.bottom) * unit)}" ` +
+			`rx="${n(Math.max(radius - inset.side, 0.04) * unit)}"/>`;
 	}
 	const mark = key.deadState
 		? `<path class="keyviz-dead-mark" d="M ${n(width - 0.26 * unit)} 0 H ${n(width - r)} A ${r} ${r} 0 0 1 ${n(width)} ${r} V ${n(0.26 * unit)} Z"/>`
 		: '';
 	// The surface the legends sit on: the top of the key (the upper row of an
 	// ISO Enter), less the rim.
-	const surfaceX = TOP_INSET.side * unit;
-	const surfaceY = TOP_INSET.top * unit;
-	const surfaceW = width - 2 * TOP_INSET.side * unit;
-	const surfaceH =
-		(key.bottom ? 1 - gap : key.h - gap) * unit - (TOP_INSET.top + TOP_INSET.bottom) * unit;
+	const surfaceX = inset.side * unit;
+	const surfaceY = inset.top * unit;
+	const surfaceW = width - 2 * inset.side * unit;
+	const surfaceH = (key.bottom ? 1 - gap : key.h - gap) * unit - (inset.top + inset.bottom) * unit;
 	// Slot legends keep a keycap's first unit, centred on a wide key.
-	const slotW = Math.min(surfaceW, (1.5 - gap) * unit - 2 * TOP_INSET.side * unit);
-	const slotH = Math.min(surfaceH, (1 - gap) * unit - (TOP_INSET.top + TOP_INSET.bottom) * unit);
+	const slotW = Math.min(surfaceW, (1.5 - gap) * unit - 2 * inset.side * unit);
+	const slotH = Math.min(surfaceH, (1 - gap) * unit - (inset.top + inset.bottom) * unit);
 	const slotX = surfaceX + (surfaceW - slotW) / 2;
 	const slotY = surfaceY + (surfaceH - slotH) / 2;
 	const pad = PADDING * unit;
@@ -287,10 +296,13 @@ function renderKey(key, drawing, origin, focusId) {
 		const boxW = whole ? surfaceW : slotW;
 		const boxH = whole ? surfaceH : slotH;
 		const tx = boxX + position.x * boxW;
-		const ty = boxY + position.y * boxH;
+		let ty = boxY + position.y * boxH;
 		const half = entry.slot === 'single' || entry.slot === 'tap' || entry.slot === 'hold';
 		const room = entry.corner ? boxW * 0.4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad;
 		const fit = fitLegend(entry, room, unit, scale);
+		// The first site centred each legend's line box, which sits 0.04 of
+		// its size above the em box an SVG central baseline centres.
+		if (classic) ty -= CLASSIC_LINE_SHIFT * fit.size;
 		const legendClasses = [
 			'keyviz-legend',
 			`keyviz-slot-${entry.slot}`,
@@ -299,6 +311,7 @@ function renderKey(key, drawing, origin, focusId) {
 		];
 		if (entry.span) legendClasses.push(`keyviz-span-${entry.span}`);
 		if (entry.corner) legendClasses.push('keyviz-corner');
+		if (entry.legend) legendClasses.push(`keyviz-fn-${entry.legend}`);
 		const upright = key.r ? ` transform="rotate(${n(-key.r)} ${n(tx)} ${n(ty)})"` : '';
 		const length = fit.length
 			? ` textLength="${n(fit.length)}" lengthAdjust="spacingAndGlyphs"`
@@ -324,6 +337,7 @@ function renderKey(key, drawing, origin, focusId) {
 export function renderSvg(view, options = {}) {
 	const drawing = {
 		...DRAWING,
+		...(options.look === 'classic' ? CLASSIC_DRAWING : {}),
 		...options,
 		id: options.id ?? 'keyviz',
 		look: checkLook(options.look ?? LOOKS[0])

@@ -101,6 +101,13 @@ test('classic function keys are black, its type light white Noto Sans', () => {
 	const legend = rule(`${LOOK} .keyviz-legend`);
 	assert.equal(legend['font-weight'], '300');
 	assert.equal(legend.fill, 'var(--keyviz-classic-text)');
+	// Symbols light, words and the caption regular, Shift bold.
+	assert.equal(
+		rule(`${LOOK} :is(.keyviz-kind-function, .keyviz-kind-caption)`)['font-weight'],
+		'300'
+	);
+	assert.equal(rule(`${LOOK} :is(.keyviz-size-word, .keyviz-kind-caption)`)['font-weight'], '400');
+	assert.equal(rule(`${LOOK} .keyviz-fn-shift`)['font-weight'], '700');
 	const corner = rule(`${LOOK} .keyviz-corner`);
 	assert.equal(corner['font-weight'], '300');
 	assert.ok(!('fill-opacity' in corner), 'corner legends keep full ink (4.5:1 on cyan keys)');

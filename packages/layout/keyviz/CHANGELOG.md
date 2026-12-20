@@ -9,4 +9,6 @@
   browser board and exports in `src/web/`.
 - Added the classic look (`look: 'classic'`, `LOOKS`, `CLASSIC_TYPE_SCALE`): Ergopti's first site drawing, its finger
   rainbow, key relief, light type, black function keys and Win / Option words, the other layers small in the corners;
-  function keys carry `keyviz-function`, and the SVG and PNG exports keep the classic shadows.
+  function keys carry `keyviz-function`, and the SVG and PNG exports keep the classic shadows. Its keys are flat, with
+  the first site's 0.064-key corners, line box, Backspace, AltGr and Option sizes and symbol weights; its lighter faces
+  are darkened just enough to hold white type at 7:1.

@@ -142,3 +142,36 @@ test('the classic look keeps its shadows outside the key with a mask per key', (
 	assert.equal(new Set(ids).size, ids.length, 'mask ids are unique');
 	assert.doesNotMatch(renderSvg(view), /<mask/, 'the contrast look has no mask');
 });
+
+test('the classic look draws flat keys with the first site corners and line boxes', () => {
+	const view = buildViewModel(AZERTY, ISO, {
+		slots: ['base', 'shift'],
+		keycap: true,
+		look: 'classic'
+	});
+	const svg = renderSvg(view, { look: 'classic' });
+	const unit = DRAWING.unit;
+	const gap = DRAWING.gap;
+	// Corners a fifth of the board padding: 0.064 of a key.
+	assert.match(
+		keyMarkup(svg, 'KeyQ'),
+		new RegExp(
+			`class="keyviz-cap" width="[^"]+" height="[^"]+" rx="${Number((0.064 * unit).toFixed(3))}"`
+		)
+	);
+	// No rim: the centred legend sits on the key's middle, raised 0.04 of its size.
+	const [single] = legendsOf(keyMarkup(svg, 'KeyQ'));
+	const y = Number(/<text [^>]*y="([^"]+)"/.exec(keyMarkup(svg, 'KeyQ'))[1]);
+	assert.equal(y, Number(((1 - gap) * unit * 0.5 - 0.04 * single.size).toFixed(3)));
+	// Backspace at 0.85 of a character, AltGr at 0.7, as the first site set them.
+	const [backspace] = legendsOf(keyMarkup(svg, 'Backspace'));
+	assert.equal(backspace.size, Number((0.34 * unit).toFixed(3)));
+	assert.ok(backspace.classes.includes('keyviz-fn-backspace'));
+	const [altGraph] = legendsOf(keyMarkup(svg, 'AltRight'));
+	assert.equal(altGraph.size, Number((0.28 * unit).toFixed(3)));
+	// The contrast look keeps its rim and its rounder corners.
+	assert.match(
+		keyMarkup(renderSvg(view), 'KeyQ'),
+		new RegExp(`rx="${Number((DRAWING.radius * unit).toFixed(3))}"`)
+	);
+});
