@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ Çevir → Japonca — geçerli cümlenin çevirisi",
 	"llm.server_mlx_ready_body": "MLX sunucusu hazır.",
 	"llm.server_ollama_ready_body": "Ollama sunucusu hazır.",
+	"llm.server_ollama_restart_stopped_body": "Ollama sunucusu her başlatmadan hemen sonra duruyordu, bu yüzden artık yeniden başlatılmıyor. Ollama'yı kontrol edin, ardından yapay zekâyı kapatıp yeniden açın.",
+	"llm.server_ollama_restart_stopped_title": "Ollama durduruldu",
 	"llm.server_ready_title": "LLM etkin",
 	"magickey.repeatcorrections": "★ tuşu son yazılan karakteri tekrarlar",
 	"magickey.textexpansionemojis": "Emoji genişletme: voiture★ = 🚗, koala★ = 🐨…",

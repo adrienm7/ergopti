@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ ترجمة ← اليابانية — ترجمة الجملة الحالية",
 	"llm.server_mlx_ready_body": "خادم MLX جاهز.",
 	"llm.server_ollama_ready_body": "خادم Ollama جاهز.",
+	"llm.server_ollama_restart_stopped_body": "كان خادم Ollama يتوقف فور كل تشغيل، لذا لم تعد إعادة تشغيله تتم. تحقق من Ollama، ثم أوقف الذكاء الاصطناعي وأعد تشغيله.",
+	"llm.server_ollama_restart_stopped_title": "تم إيقاف Ollama",
 	"llm.server_ready_title": "LLM نشط",
 	"magickey.repeatcorrections": "المفتاح ★ يكرر آخر حرف مُدخَل",
 	"magickey.textexpansionemojis": "توسيع الإيموجي: voiture★ = 🚗, koala★ = 🐨…",

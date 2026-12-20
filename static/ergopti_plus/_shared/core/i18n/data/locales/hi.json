@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ अनुवाद → जापानी — वर्तमान वाक्य का अनुवाद",
 	"llm.server_mlx_ready_body": "MLX सर्वर तैयार है।",
 	"llm.server_ollama_ready_body": "Ollama सर्वर तैयार है।",
+	"llm.server_ollama_restart_stopped_body": "Ollama सर्वर हर बार शुरू होते ही रुक जाता था, इसलिए उसे अब फिर से शुरू नहीं किया जाता। Ollama जाँचें, फिर AI को बंद करके दोबारा चालू करें।",
+	"llm.server_ollama_restart_stopped_title": "Ollama रुक गया",
 	"llm.server_ready_title": "LLM सक्रिय",
 	"magickey.repeatcorrections": "★ कुंजी अंतिम टाइप किए गए अक्षर को दोहराती है",
 	"magickey.textexpansionemojis": "इमोजी विस्तार: voiture★ = 🚗, koala★ = 🐨…",

@@ -84,6 +84,9 @@ local ROW_KEYS = {
 		why = "permission_assistant.remap_input_monitoring.why" },
 }
 
+-- Resolved on use: the drag panel resolves the launcher, which needs the booted runtime.
+local DragPanel = function() return require("onboarding.adapters.privacy_settings_drag_panel") end
+
 --- Every translated string the page draws.
 --- @param app_name string Name of the app the user allows.
 --- @return table strings
@@ -139,7 +142,8 @@ function M.decorate(view)
 			local name, path = M.entry(def.drag)
 			if row.drag then
 				row.action = i18n.format("permission_assistant.action.switch", name)
-				row.drag_label = i18n.get("permission_assistant.drag_label")
+				-- An icon that kept exiting is not offered again: the row keeps the + path alone.
+				if not DragPanel().gave_up() then row.drag_label = i18n.get("permission_assistant.drag_label") end
 				if path ~= nil then row.fallback = i18n.format("permission_assistant.plus_fallback", path) end
 			elseif row.status == Flow.status.missing then
 				row.action = i18n.format("permission_assistant.action.allow", name)
@@ -251,8 +255,6 @@ end
 -- ===============================
 -- ===============================
 
-local DragPanel = function() return require("onboarding.adapters.privacy_settings_drag_panel") end
-
 --- Stops following the window with the drag icon and hides it.
 --- @param window table The window record.
 local function drop_drag(window)
@@ -269,6 +271,8 @@ end
 local function release(window)
 	if _window == window then _window = nil end
 	drop_drag(window)
+	-- The next window is a new request from the user: its icon starts with no early exits.
+	DragPanel().reset()
 	if window.usercontent ~= nil then
 		local ok, err = ControllerPool.release(window.controller_lease)
 		if not ok then Logger.error(LOG, "The assistant bridge release did not commit: %s.", tostring(err)) end
@@ -285,6 +289,9 @@ function M.slot_point(frame, slot)
 	local top = frame.y + math.max(0, frame.h - slot.height)
 	return frame.x + slot.x, top + slot.y
 end
+
+-- Declared before place_drag, which redraws the row once the icon gave up.
+local draw
 
 --- Places the drag icon over the slot the page reported, following the window.
 --- @param window table The window record.
@@ -303,8 +310,18 @@ local function place_drag(window)
 		Logger.error(LOG, "No app to drag for %s.", slot.id)
 		return
 	end
-	local shown, detail = DragPanel().show(path, x, y)
-	if not shown then Logger.error(LOG, "The drag icon of %s could not be shown: %s.", slot.id, tostring(detail)) end
+	local panel = DragPanel()
+	local shown, detail = panel.show(path, x, y)
+	if shown then return end
+	-- The next follow tick asks again once the backoff is over; nothing to log meanwhile.
+	if detail == panel.WAITING then return end
+	if detail == panel.GAVE_UP then
+		-- The panel logged its one error. Stop following and redraw the row with the + path alone.
+		drop_drag(window)
+		if window.view ~= nil then draw(window, M.decorate(window.view)) end
+		return
+	end
+	Logger.error(LOG, "The drag icon of %s could not be shown: %s.", slot.id, tostring(detail))
 end
 
 --- Records where the page drew the drag slot.
@@ -331,7 +348,7 @@ end
 --- Draws a view on the page once it is ready, else keeps it for then.
 --- @param window table The window record.
 --- @param view table Decorated view.
-local function draw(window, view)
+function draw(window, view)
 	window.view = view
 	if not window.ready or window.webview == nil then return end
 	local ok, err = pcall(function()

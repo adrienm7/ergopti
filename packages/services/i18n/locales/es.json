@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ Traducir → japonés — traducción de la frase actual",
 	"llm.server_mlx_ready_body": "El servidor MLX está listo.",
 	"llm.server_ollama_ready_body": "El servidor Ollama está listo.",
+	"llm.server_ollama_restart_stopped_body": "El servidor de Ollama se detenía justo después de cada inicio, así que ya no se reinicia. Revisa Ollama y luego desactiva y vuelve a activar la IA.",
+	"llm.server_ollama_restart_stopped_title": "Ollama detenido",
 	"llm.server_ready_title": "LLM activo",
 	"magickey.repeatcorrections": "La tecla ★ repite el último carácter tecleado",
 	"magickey.textexpansionemojis": "Expansión de emojis: voiture★ = 🚗, koala★ = 🐨…",

@@ -160,6 +160,7 @@ security() {
 	return 0
 }
 REPO_ROOT="$T/repo"
+BUILD_SCRIPT_DIR="$T/build-scripts"
 LAUNCHER_DIR="$T/launcher"
 BUNDLE_ID="fr.ergopti.ergoptia"
 ERGOPTI_APP_BUNDLE="Ergoptia.app"
@@ -211,6 +212,12 @@ generate_info_plist() { mkdir -p "$APP_PATH/Contents"; : > "$APP_PATH/Contents/I
 plutil() { :; }
 disarm_bundle_sparkle() { :; }
 zip_app() { record zip; }
+# The helper-bundle gate on the signed app (macos_background_bundles.py); no other Python runs here.
+python3() {
+	[ "$#" -eq 5 ] && [ "$1" = "$BUILD_SCRIPT_DIR/macos_background_bundles.py" ] && [ "$2" = check ] && \\
+		[ "$3" = "$APP_PATH" ] && [ "$4" = --main ] && [ "$5" = "$APP_PATH" ] || fail "Unexpected python3 invocation."
+	record background-bundles
+}
 # The full app now delegates both archives to one producer. This isolated
 # signing replay accepts only that exact boundary; it does not create archives.
 node() {
@@ -431,6 +438,27 @@ check(
 	'certificate build: the zip must be made after the last signature'
 );
 
+/**
+ * Whether the helper-bundle gate ran once on the signed app, before it was zipped.
+ * @param {ReturnType<typeof replay>} run The replayed build.
+ * @returns {boolean}
+ */
+function backgroundGateIsOrdered(run) {
+	const gated = run.calls
+		.map((call, index) => (call[0] === 'background-bundles' ? index : -1))
+		.filter((at) => at >= 0);
+	const zipAt = run.calls.findIndex((call) => call[0] === 'zip');
+	return (
+		gated.length === 1 &&
+		gated[0] > run.calls.lastIndexOf(signatures(run).at(-1)) &&
+		gated[0] < zipAt
+	);
+}
+check(
+	backgroundGateIsOrdered(full),
+	'certificate build: the helper-bundle gate checks the signed app before the zip'
+);
+
 const archiveCalls = full.calls.filter((call) => call[0] === 'archive-producer');
 const fullApp = target(signatures(full).at(-1) ?? []);
 const fullBuild = path.posix.dirname(fullApp);
@@ -476,6 +504,10 @@ check(
 	!helper.calls.some((call) => call[0] === 'archive-producer') &&
 		helper.calls.filter((call) => call[0] === 'zip').length === 1,
 	'native helper: the original helper ZIP owner remains independent of the full-app producer'
+);
+check(
+	backgroundGateIsOrdered(helper),
+	'native helper: the helper-bundle gate checks the signed app before the zip'
 );
 
 // A requirement that still reads as ad hoc means the certificate did not

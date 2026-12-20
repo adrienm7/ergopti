@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ 翻訳 → 日本語 — 入力中の文を翻訳",
 	"llm.server_mlx_ready_body": "MLXサーバーの準備ができました。",
 	"llm.server_ollama_ready_body": "Ollamaサーバーの準備ができました。",
+	"llm.server_ollama_restart_stopped_body": "Ollama サーバーが起動直後に毎回停止したため、再起動は行われなくなりました。Ollama を確認してから、AI をオフにして再度オンにしてください。",
+	"llm.server_ollama_restart_stopped_title": "Ollama が停止しました",
 	"llm.server_ready_title": "LLMが起動しました",
 	"magickey.repeatcorrections": "★キーが最後に入力した文字を繰り返す",
 	"magickey.textexpansionemojis": "絵文字展開: voiture★ = 🚗, koala★ = 🐨…",
