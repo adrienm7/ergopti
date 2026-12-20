@@ -56,6 +56,8 @@ function reportCli(failedScript, full = true, files = ['docs/audits/performance/
 		// The planner's host guard probes the real host; these cases pin red classification only.
 		if (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };
 		if (name === 'node:fs') return { ...fs, existsSync: () => false };
+		// The range's changed paths, as Git's inventory reader returns them.
+		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [...files] };
 		if (name === 'node:child_process')
 			return {
 				execFileSync: (command) => {
