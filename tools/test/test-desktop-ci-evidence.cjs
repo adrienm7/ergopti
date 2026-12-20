@@ -945,7 +945,9 @@ function checkCore(
 	])
 		assert.equal(pipeline.stepField(pipeline.step(integration, name), 'if'), 'always()');
 	assert.deepEqual(pipeline.needsOf(browser), ['common-integration']);
-	assert.equal(pipeline.field(browser, 'if'), null);
+	// The change impact plan may skip the site chain; the Common verdict admits
+	// that skip only against the persisted plan (common-site-verdict.cjs).
+	assert.equal(pipeline.field(browser, 'if'), 'inputs.site');
 	for (const [name, command] of [
 		['Install shared UI browsers', 'node tools/ci/install-playwright.cjs chromium webkit'],
 		['Test shared hotstring editor rendering', 'npm run test:browser:hotstring-editor'],
@@ -2813,53 +2815,67 @@ console.log(
 );
 
 // A compiler failure must retain its actual transcript before unrelated tests.
-for (const [job, buildName, uploadName, transcript] of [
+for (const [job, buildName, uploadName, transcript, caller, uploadInAction] of [
 	[
 		'package-macos',
 		'Build release launcher',
 		'Retain launcher build diagnostics',
-		'macos-release-launcher-build.log'
+		'macos-release-launcher-build.log',
+		'Build, sign and upload the macOS application',
+		true
 	],
 	[
 		'package-macos',
 		'Build Ergoptia.app',
 		'Retain application build diagnostics',
-		'macos-application-build.log'
+		'macos-application-build.log',
+		'Build, sign and upload the macOS application',
+		true
 	],
 	[
 		'cold-bootstrap-native',
 		'Build independent signed cold application',
 		'Retain native cold bootstrap evidence',
-		'cold-bootstrap-application-build.log'
+		'cold-bootstrap-application-build.log',
+		null,
+		false
 	],
 	[
 		'managed-ollama-native',
 		'Build the actual launcher native transport roles',
 		'Retain actual native producer, catalogue and receiving evidence',
-		'managed-ollama-launcher-build.log'
+		'managed-ollama-launcher-build.log',
+		null,
+		false
 	],
 	[
 		'managed-ollama-build',
 		'Build and admit the actual native source asset',
 		'Retain the clean native source build evidence',
-		'managed-ollama-producer-build.log'
+		'managed-ollama-producer-build.log',
+		'Build the clean native source asset',
+		false
 	]
 ]) {
 	const body = pipeline.job(Mac.stage[job]);
 	const build = pipeline.step(body, buildName);
 	const upload = pipeline.step(body, uploadName);
+	// A build that lives in a shared composite action (219235410f) carries the
+	// role guard on the action call; an upload inside that action runs whatever
+	// the build step did, one in the job keeps the role guard around always().
+	if (caller !== null)
+		assert.equal(pipeline.stepField(pipeline.step(body, caller), 'if'), Mac.condition(job));
+	const retained = uploadInAction ? '${{ always() }}' : Mac.condition(job, 'always()');
 	const check = (step, artifact) => {
 		assert.match(step, /set -euo pipefail/);
 		assert.ok(step.includes('2>&1 | tee "$RUNNER_TEMP/' + transcript + '"'));
-		assert.equal(pipeline.stepField(artifact, 'if'), Mac.condition(job, 'always()'));
+		assert.equal(pipeline.stepField(artifact, 'if'), retained);
 		assert.ok(artifact.includes('${{ runner.temp }}/' + transcript));
 	};
 	check(build, upload);
 	assert.throws(() => check(build.replace('2>&1 | tee', '| tee'), upload));
 	assert.throws(() => check(build.replace('set -euo pipefail', 'set -eu'), upload));
-	assert.throws(() =>
-		check(build, upload.replace('if: ' + Mac.condition(job, 'always()'), 'if: success()'))
-	);
+	assert.throws(() => check(build, upload.replace('if: ' + retained, 'if: success()')));
 	assert.throws(() =>
 		check(
 			build,
