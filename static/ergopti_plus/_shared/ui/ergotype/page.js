@@ -395,6 +395,9 @@ function mount(root) {
 		// The key just pressed, lit on the board until shortly after its release.
 		hit: null,
 		hitTimer: null,
+		// The board redraw waiting for the next frame (scheduleBoard).
+		boardPending: false,
+		boardStroke: null,
 		announcedAt: -Infinity,
 		editor: [],
 		imported: [],
@@ -741,8 +744,7 @@ function mount(root) {
 
 	function drawNext(snap) {
 		const stroke = snap.finished || snap.wrong ? null : nextStroke(snap.expected);
-		if (state.board)
-			state.board.update({ options: { keys: BOARD.marks(stroke, boardIds(), state.hit) } });
+		scheduleBoard(stroke);
 		const next = $('tr-next');
 		if (snap.finished) next.textContent = t(`${PREFIX}finished`);
 		else if (snap.wrong) next.textContent = t(`${PREFIX}erase_first`);
@@ -757,6 +759,25 @@ function mount(root) {
 					})
 				: t(`${PREFIX}next_unknown`, { char: charName(snap.expected) });
 		}
+	}
+
+	/**
+	 * Redraws the board's marks after the text has painted: the typed
+	 * character never waits for the keyboard drawing, and a burst of keys is
+	 * one redraw (the latest stroke).
+	 */
+	function scheduleBoard(stroke) {
+		state.boardStroke = stroke;
+		if (state.boardPending || !state.board) return;
+		state.boardPending = true;
+		requestAnimationFrame(() =>
+			setTimeout(() => {
+				state.boardPending = false;
+				state.board.update({
+					options: { keys: BOARD.marks(state.boardStroke, boardIds(), state.hit) }
+				});
+			}, 0)
+		);
 	}
 
 	function boardIds() {

@@ -148,6 +148,8 @@ async function ergopti(browser, origin) {
 	);
 	assert.equal(await page.locator('label[for="tr-input"]').count(), 1, 'the field has a label');
 	await page.locator('#tr-board .keyviz-board svg').waitFor();
+	// The board's marks are redrawn after the text paints: wait for them.
+	await page.locator('#tr-board .tr-next-key').waitFor();
 	assert.equal(await page.locator('#tr-board .tr-next-key').count(), 1, 'the next key is marked');
 	await page.focus('#tr-input');
 
@@ -177,6 +179,7 @@ async function ergopti(browser, origin) {
 	assert.equal(await stat(page, 3), '1', 'the error counts');
 	assert.ok(await page.locator('#tr-text.tr-flash').count(), 'the wrong key flashes');
 	assert.match(await page.textContent('#tr-announce'), /Mauvaise touche/, 'the wrong key is said');
+	await page.locator('#tr-board .tr-key-wrong').waitFor();
 	assert.ok(
 		await page.locator('#tr-board .tr-key-wrong').count(),
 		'the board lights the wrong key'
