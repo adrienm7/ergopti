@@ -8,7 +8,8 @@ local helpers = require("tests.helpers")
 --- @param callback function Receives the widget and its native state.
 --- @param position table|nil Persisted coordinates keyed by storage setting.
 local function with_widget(callback, position)
-	helpers.with_stub_scope({ "metrics.ui.wpm.widget", "metrics.ui.wpm.shared", "core.ui.ui.tooltip",
+	helpers.with_stub_scope({ "metrics.ui.wpm.widget", "metrics.adapters.dock_frame", "metrics.ui.wpm.shared",
+		"core.ui.ui.tooltip",
 		"metrics.engine", "core.logger.engine.logger", "core.fs.engine.paths", "core.timing.engine.timings", "core.events.timer_scheduler",
 		"core.ui.adapters.graphics_renderer", "core.fs.adapters.storage",
 		"core.ui.adapters.system_accessibility" }, function()
@@ -99,6 +100,22 @@ local function with_widget(callback, position)
 		local widget = helpers.load_with_stubs("metrics.ui.wpm.widget", {
 			timer = { absoluteTime = function() return state.now * 1000000000 end },
 			processInfo = { processID = 4242 },
+			-- state.dock_frame is the Dock tile list's AXFrame; nil = no Dock running.
+			application = { get = function(bundle_id)
+				state.dock_reads = (state.dock_reads or 0) + 1
+				helpers.assert_eq(bundle_id, "com.apple.dock")
+				return state.dock_frame and { bundle = bundle_id } or nil
+			end },
+			axuielement = { applicationElement = function()
+				local function element(attributes)
+					local el = {}
+					function el:setTimeout(seconds) state.dock_timeout = seconds; return self end
+					function el:attributeValue(name) return attributes[name] end
+					return el
+				end
+				local list = element({ AXRole = "AXList", AXFrame = state.dock_frame })
+				return element({ AXChildren = { element({ AXRole = "AXMenuBar" }), list } })
+			end },
 			screen = {
 				mainScreen = function()
 					phase("screen")
