@@ -709,6 +709,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
       `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
       core helpers left for later steps (plan 9.8).
+- [ ] **Choose the promotional video's best-of hotstrings** (maintainer decision; video repair, 2026-12-20). The film's
+      « extreme hotstrings » scene showed the site's best-of abbreviations from
+      `apps/site/src/web/routes/utilisation/magic_sample.toml`, a file the repository never held, on a page that is now a
+      redirect. By default it now takes the ★ replacements the sales page's hotstrings section shows (2,119 entries,
+      longest output per key first; the scene keeps the top few). Keep that, or name the triggers to show in
+      `apps/video/catalog/common/demo-script.json`.
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
