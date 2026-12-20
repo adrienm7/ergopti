@@ -11,7 +11,7 @@ bundles included, so a new helper or an upstream plist change fails the build
 instead of reaching a user.
 
 Usage:
-  python3 tools/build/macos_background_bundles.py check <tree> [--main <app>]
+  python3 macos_background_bundles.py check <tree> [--main <app>]
 
 <tree> is an .app bundle or a folder that holds bundles; --main names the one
 bundle that keeps its Dock presence (the application itself).

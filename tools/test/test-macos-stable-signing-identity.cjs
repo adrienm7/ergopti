@@ -160,6 +160,7 @@ security() {
 	return 0
 }
 REPO_ROOT="$T/repo"
+BUILD_SCRIPT_DIR="$T/build-scripts"
 LAUNCHER_DIR="$T/launcher"
 BUNDLE_ID="fr.ergopti.ergoptia"
 ERGOPTI_APP_BUNDLE="Ergoptia.app"
@@ -213,7 +214,7 @@ disarm_bundle_sparkle() { :; }
 zip_app() { record zip; }
 # The helper-bundle gate on the signed app (macos_background_bundles.py); no other Python runs here.
 python3() {
-	[ "$#" -eq 5 ] && [ "$1" = "$REPO_ROOT/tools/build/macos_background_bundles.py" ] && [ "$2" = check ] && \\
+	[ "$#" -eq 5 ] && [ "$1" = "$BUILD_SCRIPT_DIR/macos_background_bundles.py" ] && [ "$2" = check ] && \\
 		[ "$3" = "$APP_PATH" ] && [ "$4" = --main ] && [ "$5" = "$APP_PATH" ] || fail "Unexpected python3 invocation."
 	record background-bundles
 }

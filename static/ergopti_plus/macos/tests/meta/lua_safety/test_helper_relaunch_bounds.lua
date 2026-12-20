@@ -16,23 +16,15 @@
 --- same day found one more without a bound: the Ollama daemon recovery, which
 --- retried every 5 s for the whole session. The behaviour of both is proven
 --- by test_privacy_settings_drag_panel_exit_loop.lua and test_engine.lua; this
---- ledger keeps the whole class in view. Periodic reads (the guardian status
---- probe, the privacy status poll, the input-source read, screen vision) start
---- one short read per tick and never restart a helper that died; they are not
---- relaunches.
+--- ledger keeps the whole class in view. The native bounds (the embedded
+--- engine's one relaunch, launchd's ThrottleInterval for the lease guardian)
+--- are pinned by test-macos-background-bundles.cjs. Periodic reads (the
+--- guardian status probe, the privacy status poll, the input-source read,
+--- screen vision) start one short read per tick and never restart a helper
+--- that died; they are not relaunches.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
---- Reads one file of the driver tree.
---- @param rel string Path from the driver root.
---- @return string text
-local function read(rel)
-	local handle = assert(io.open(helpers.driver_root() .. rel, "rb"), "missing " .. rel)
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
 
 --- Reads the one production Lua unit that holds a symbol.
 --- @param symbol string Unique text of the unit.
@@ -78,16 +70,4 @@ helpers.describe("helper relaunch bounds (helper-exit-loop-breaker)", function()
 			end
 		end)
 	end
-
-	helpers.it("the embedded engine is relaunched at most once after an early exit", function()
-		local main = read("launcher/Sources/ErgoptiPlus/main.swift")
-		helpers.assert_true(main:find("!hsBootstrapRecoveryUsed,", 1, true) ~= nil)
-		helpers.assert_true(main:find("hsBootstrapRecoveryUsed = true", 1, true) ~= nil)
-	end)
-
-	helpers.it("launchd spaces the lease guardian's restarts", function()
-		local plist = read("launcher/fr.ergopti.ergoptia.remap-guardian.plist")
-		helpers.assert_true(plist:match("<key>ThrottleInterval</key>%s*<integer>%d+</integer>") ~= nil,
-			"the guardian's KeepAlive needs its ThrottleInterval")
-	end)
 end)

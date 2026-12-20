@@ -20,7 +20,8 @@
 
 local helpers = require("tests.helpers")
 
-local APP = "/Library/Application Support/Ergoptia/Runtime/Ergoptia-Remap-Core.app"
+-- Any absolute bundle path: the field report named the remap core's, which the adapter never opens.
+local APP = "/Library/Application Support/Example/Runtime/Helper.app"
 local MODULES = {
 	"onboarding.adapters.privacy_settings_drag_panel", "core.process.adapters.shell_runner",
 	"keyboard.adapters.karabiner.lease_helper", "core.logger.engine.logger", "core.events.timer_scheduler",
@@ -37,7 +38,7 @@ local function with_world(fn)
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.events.timer_scheduler"] = { now_ns = function() return w.now_ms * 1e6 end }
 		package.loaded["keyboard.adapters.karabiner.lease_helper"] = {
-			resolve = function() return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", nil, {} end,
+			resolve = function() return "/Applications/Example.app/Contents/MacOS/Example", nil, {} end,
 		}
 		package.loaded["core.process.adapters.shell_runner"] = {
 			spawn = function(_, _, on_done)

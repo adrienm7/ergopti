@@ -8,7 +8,7 @@
  * application and the user's own tools, must declare LSUIElement or
  * LSBackgroundOnly. This gate keeps the inventory of those bundles, proves
  * how each one is kept out of the Dock, proves both builds run the checker on
- * their real output (tools/build/macos_background_bundles.py), and drives the
+ * their real output (macos_background_bundles.py of the build tools), and drives the
  * checker over a fixture tree so it cannot pass a helper without the key.
  *
  * ROOT CAUSE ENCODED:
@@ -28,10 +28,33 @@ const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const identifiers = require('../lib/identifiers.cjs');
+const products = require('../lib/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CHECKER = 'tools/build/macos_background_bundles.py';
-const LAUNCHER = 'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus';
+const ROOT = repoPaths.REPO_ROOT;
+const BUILD = repoPaths.rel('tools.build');
+const BUILD_SCRIPT = `${BUILD}/build_macos_app.sh`;
+const PRODUCT_BUILD = `${BUILD}/owned_runtime_product_build.py`;
+const CHECKER = `${BUILD}/macos_background_bundles.py`;
+const WORKFLOW = repoPaths.rel('github.workflows', 'remap-runtime-build.yml');
+const MACOS_LAUNCHER = `${repoPaths.rel('ergoptia.macos')}/launcher`;
+// The launcher's Swift target: the one folder of Sources/ that holds main.swift.
+const LAUNCHER = (() => {
+	const sources = `${MACOS_LAUNCHER}/Sources`;
+	const targets = fs
+		.readdirSync(path.join(ROOT, sources))
+		.filter((name) => fs.existsSync(path.join(ROOT, sources, name, 'main.swift')));
+	assert.equal(targets.length, 1, `exactly one launcher target holds main.swift: ${targets}`);
+	return `${sources}/${targets[0]}`;
+})();
+// The bundle names built from the application's file name, current and former.
+const APP = identifiers.app.bundle;
+const FORMER_APP = identifiers.macos_former.bundle;
+const STEM = products.name('app', 'file_stem');
+const INSTALLER = `${STEM}-Runtime-Installer`;
+const REMAP_CORE = `${STEM}-Remap-Core.app`;
+const REMAP_CONSOLE = `${STEM}-Remap-Console.app`;
 let checks = 0;
 
 /**
@@ -56,36 +79,36 @@ function read(rel) {
 
 // Every bundle name the build sources mention, with how it is kept out of the Dock.
 // main: the application itself (and its former names), which keeps its tile.
-// background: built or installed by Ergoptia; `proof` is the source text that sets the key.
+// background: built or installed by the application; `proof` is the source text that sets the key.
 // user-app: a tool the user opens from the menu, with windows; its tile is intended.
 // alias, third-party, not-a-bundle: named in sources but not a bundle this build ships.
 const LEDGER = {
-	'Ergoptia.app': { kind: 'main' },
+	[APP]: { kind: 'main' },
 	'Ergopti.app': { kind: 'main', why: 'former file name of the application' },
-	'ErgoptiPlus.app': { kind: 'main', why: 'former file name of the application' },
+	[FORMER_APP]: { kind: 'main', why: 'former file name of the application' },
 	'Hammerspoon.app': {
 		kind: 'background',
-		proof: ['tools/build/build_macos_app.sh', 'plutil -replace LSUIElement -bool true "$hs_plist"']
+		proof: [BUILD_SCRIPT, 'plutil -replace LSUIElement -bool true "$hs_plist"']
 	},
-	'Ergoptia-Runtime-Installer.app': {
+	[`${INSTALLER}.app`]: {
 		kind: 'background',
-		proof: ['tools/build/owned_runtime_product_build.py', '"LSBackgroundOnly": True,']
+		proof: [PRODUCT_BUILD, '"LSBackgroundOnly": True,']
 	},
-	'Ergoptia-Remap-Core.app': {
+	[REMAP_CORE]: {
 		kind: 'background',
 		why: "built from Karabiner-Elements' CoreService, whose Info.plist.in sets LSUIElement; the runtime workflow checks the signed product"
 	},
-	'Ergoptia-Remap-Console.app': {
+	[REMAP_CONSOLE]: {
 		kind: 'background',
 		why: "built from Karabiner-Elements' ConsoleUserServer, whose Info.plist.in sets LSUIElement; the runtime workflow checks the signed product"
 	},
 	'Helper.app': {
 		kind: 'alias',
-		why: 'the staged copy of Ergoptia-Runtime-Installer.app, same bytes'
+		why: 'the staged copy of the runtime installer, same bytes'
 	},
 	'Karabiner-Core-Service.app': {
 		kind: 'alias',
-		why: 'the upstream name the runtime patch renames to Ergoptia-Remap-Core.app'
+		why: 'the upstream name the runtime patch renames to the remap core'
 	},
 	'Karabiner-Elements.app': {
 		kind: 'third-party',
@@ -106,16 +129,16 @@ const LEDGER = {
 
 // The sources that build, stage, install or start a bundle on macOS.
 const SCANNED = [
-	'tools/build/build_macos_app.sh',
-	'tools/build/owned_runtime_product_build.py',
-	'tools/build/remap_runtime_build.py',
-	'tools/build/remap_runtime_artifact.py',
-	'tools/build/remap_runtime_patch.py',
-	'.github/workflows/remap-runtime-build.yml',
+	BUILD_SCRIPT,
+	PRODUCT_BUILD,
+	`${BUILD}/remap_runtime_build.py`,
+	`${BUILD}/remap_runtime_artifact.py`,
+	`${BUILD}/remap_runtime_patch.py`,
+	WORKFLOW,
 	...fs
-		.readdirSync(path.join(ROOT, 'tools/build/owned-runtime-installer'))
+		.readdirSync(path.join(ROOT, BUILD, 'owned-runtime-installer'))
 		.filter((name) => name.endsWith('.swift'))
-		.map((name) => `tools/build/owned-runtime-installer/${name}`),
+		.map((name) => `${BUILD}/owned-runtime-installer/${name}`),
 	...fs
 		.readdirSync(path.join(ROOT, LAUNCHER))
 		.filter((name) => name.endsWith('.swift'))
@@ -162,11 +185,7 @@ check('every bundle name the macOS build sources mention is classified', () => {
 	);
 	// The scan must see the bundles it exists for, or it proves nothing.
 	const seen = new Set(SCANNED.flatMap((rel) => bundleNames(read(rel))));
-	for (const name of [
-		'Hammerspoon.app',
-		'Ergoptia-Runtime-Installer.app',
-		'Ergoptia-Remap-Core.app'
-	])
+	for (const name of ['Hammerspoon.app', `${INSTALLER}.app`, REMAP_CORE])
 		assert.ok(seen.has(name), `the scan no longer finds ${name}`);
 });
 
@@ -179,8 +198,8 @@ check('each background bundle the build writes sets its key in source', () => {
 		assert.ok(read(rel).includes(text), `${rel} no longer contains ${text} for ${name}`);
 	}
 	// The installer's key sits inside the plist dictionary the builder writes for it.
-	const build = read('tools/build/owned_runtime_product_build.py');
-	const start = build.indexOf('"CFBundleExecutable": "Ergoptia-Runtime-Installer"');
+	const build = read(PRODUCT_BUILD);
+	const start = build.indexOf(`"CFBundleExecutable": "${INSTALLER}"`);
 	assert.ok(start >= 0, 'the installer plist dictionary must exist');
 	const dict = build.slice(start, build.indexOf('}', start));
 	assert.ok(
@@ -190,11 +209,18 @@ check('each background bundle the build writes sets its key in source', () => {
 });
 
 check('both app builds and the runtime workflow run the checker on their real output', () => {
-	const script = read('tools/build/build_macos_app.sh');
-	assert.match(
-		script,
-		/check_background_bundles\(\) \{\n\tpython3 "\$REPO_ROOT\/tools\/build\/macos_background_bundles\.py" check "\$APP_PATH" --main "\$APP_PATH"/
+	const script = read(BUILD_SCRIPT);
+	assert.ok(
+		script.includes(
+			'check_background_bundles() {\n\tpython3 "$BUILD_SCRIPT_DIR/macos_background_bundles.py" check "$APP_PATH" --main "$APP_PATH"'
+		),
+		'the build runs the checker beside it on the signed app'
 	);
+	assert.ok(
+		script.includes('BUILD_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"'),
+		'the checker is found beside the build script'
+	);
+	assert.ok(fs.existsSync(path.join(ROOT, CHECKER)), `${CHECKER} sits beside the build script`);
 	for (const builder of ['build_native_helper() {', 'main() {']) {
 		const start = script.indexOf(builder);
 		assert.ok(start >= 0, `${builder} must exist`);
@@ -208,7 +234,7 @@ check('both app builds and the runtime workflow run the checker on their real ou
 		const zipped = body.indexOf('zip_app');
 		assert.ok(zipped < 0 || checked < zipped, `${builder} checks before zipping`);
 	}
-	const workflow = read('.github/workflows/remap-runtime-build.yml');
+	const workflow = read(WORKFLOW);
 	const packaged = workflow.indexOf('remap_runtime_publish.py package "$signed"');
 	const checked = workflow.indexOf(`python3 ${CHECKER} check "$signed"`);
 	assert.ok(
@@ -228,6 +254,21 @@ check("the checker's user tools are the ledger's, and every tracked bundle is on
 	assert.deepEqual(listed.sort(), ledger.sort());
 	for (const name of trackedBundles())
 		assert.equal(LEDGER[name].kind, 'user-app', `${name} is tracked as a bundle`);
+});
+
+check('the native relaunches outside Lua keep their bounds', () => {
+	// The launcher relaunches the embedded engine at most once after an early exit.
+	const main = read(`${LAUNCHER}/main.swift`);
+	assert.ok(main.includes('!hsBootstrapRecoveryUsed,'), 'the engine relaunch is guarded');
+	assert.ok(main.includes('hsBootstrapRecoveryUsed = true'), 'the engine relaunch is spent once');
+	// launchd spaces the lease guardian's KeepAlive restarts.
+	const plist = read(`${MACOS_LAUNCHER}/${identifiers.service_labels.macos_remap_guardian}.plist`);
+	assert.match(plist, /<key>KeepAlive<\/key>/);
+	assert.match(
+		plist,
+		/<key>ThrottleInterval<\/key>\s*<integer>\d+<\/integer>/,
+		"the guardian's KeepAlive needs its ThrottleInterval"
+	);
 });
 
 /**

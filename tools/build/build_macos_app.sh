@@ -37,6 +37,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# This script's own folder, which holds the build helpers it starts.
+BUILD_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 
 
@@ -977,10 +979,10 @@ zip_app() {
 
 # Refuses the build when a bundle inside the app other than the app itself
 # could show a Dock tile: each helper must declare LSUIElement or
-# LSBackgroundOnly (tools/build/macos_background_bundles.py, field report
-# 2026-12-20).
+# LSBackgroundOnly (macos_background_bundles.py beside this script, field
+# report 2026-12-20).
 check_background_bundles() {
-	python3 "$REPO_ROOT/tools/build/macos_background_bundles.py" check "$APP_PATH" --main "$APP_PATH" \
+	python3 "$BUILD_SCRIPT_DIR/macos_background_bundles.py" check "$APP_PATH" --main "$APP_PATH" \
 		|| fail "A helper bundle inside $APP_PATH could show a Dock tile."
 }
 
