@@ -165,8 +165,9 @@ function verify(subject) {
 		'verdict consumes the actual complete predecessor results'
 	);
 	assert.strictEqual(
-		pipeline.runOf(verdict).slice(0, 7).join('\n'),
-		'set -euo pipefail\nNEEDS="$(node tools/ci/ci-stage-status.cjs complete linux)"\nnode tools/test/linux-ci-evidence.cjs verify \\\n    --manifest .github/linux-ci-coverage.json \\\n    --needs "$NEEDS" \\\n    --evidence-dir "$RUNNER_TEMP/linux-ci-evidence" \\\n    --sha "$GITHUB_SHA"',
+		pipeline.runOf(verdict).slice(0, 8).join('\n'),
+		// The persisted plan admits only the Unit rows a narrowed run left out.
+		'set -euo pipefail\nNEEDS="$(node tools/ci/ci-stage-status.cjs complete linux)"\nnode tools/test/linux-ci-evidence.cjs verify \\\n    --manifest .github/linux-ci-coverage.json \\\n    --needs "$NEEDS" \\\n    --evidence-dir "$RUNNER_TEMP/linux-ci-evidence" \\\n    --plan "$RUNNER_TEMP/publication-plan/ci-publication-plan.json" \\\n    --sha "$GITHUB_SHA"',
 		'same strict source-bound verdict rejects every failed mandatory job'
 	);
 	assert(owner.body.includes(BLOCK), 'owned block must remain inside the E2E job');

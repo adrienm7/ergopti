@@ -80,18 +80,18 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 
 | Id                              | Path today                                              | Defined as                                    |
 | ------------------------------- | ------------------------------------------------------- | --------------------------------------------- |
-| `site`                          | `src/site`                                              | root                                          |
+| `site`                          | `apps/site/src/web`                                     | root                                          |
 | `site_static`                   | `static`                                                | root                                          |
 | `ergopti`                       | `static/ergopti`                                        | root                                          |
 | `ergoptia`                      | `static/ergopti_plus`                                   | root                                          |
 | `layouts`                       | `static/layouts`                                        | root                                          |
 | `packages`                      | `packages`                                              | root                                          |
 | `corpus`                        | `packages/analysis/corpus`                              | root                                          |
-| `site.assets`                   | `src/site/static`                                       | `{site}/static`                               |
-| `site_img`                      | `src/site/static/img`                                   | root                                          |
-| `site_media`                    | `src/site/static/media`                                 | root                                          |
-| `site_documents`                | `src/site/static/documents`                             | root                                          |
-| `site_demo`                     | `src/site/static/demo`                                  | root                                          |
+| `site.assets`                   | `apps/site/src/web/static`                              | `{site}/static`                               |
+| `site_img`                      | `apps/site/src/web/static/img`                          | root                                          |
+| `site_media`                    | `apps/site/src/web/static/media`                        | root                                          |
+| `site_documents`                | `apps/site/src/web/static/documents`                    | root                                          |
+| `site_demo`                     | `apps/site/src/web/static/demo`                         | root                                          |
 | `tools`                         | `tools`                                                 | root                                          |
 | `docs`                          | `docs`                                                  | root                                          |
 | `github`                        | `.github`                                               | root                                          |
@@ -107,11 +107,11 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia.hotstrings_catalogue` | `static/ergopti_plus/_shared/hotstrings/data/catalogue` | `{ergoptia.shared}/hotstrings/data/catalogue` |
 | `lab.ui`                        | `static/ergopti_plus/_shared/ui`                        | `{ergoptia.shared}/ui`                        |
 | `layouts.registry`              | `src/shared/layouts/registry`                           | `src/shared/layouts/registry`                 |
-| `site.routes`                   | `src/site/routes`                                       | `{site}/routes`                               |
-| `site.lib`                      | `src/site/lib`                                          | `{site}/lib`                                  |
-| `site.app_html`                 | `src/site/app.html`                                     | `{site}/app.html`                             |
-| `site.cname`                    | `src/site/static/CNAME`                                 | `{site.assets}/CNAME`                         |
-| `site.favicon`                  | `src/site/static/favicon.ico`                           | `{site.assets}/favicon.ico`                   |
+| `site.routes`                   | `apps/site/src/web/routes`                              | `{site}/routes`                               |
+| `site.lib`                      | `apps/site/src/web/lib`                                 | `{site}/lib`                                  |
+| `site.app_html`                 | `apps/site/src/web/app.html`                            | `{site}/app.html`                             |
+| `site.cname`                    | `apps/site/src/web/static/CNAME`                        | `{site.assets}/CNAME`                         |
+| `site.favicon`                  | `apps/site/src/web/static/favicon.ico`                  | `{site.assets}/favicon.ico`                   |
 | `tools.test`                    | `tools/test`                                            | `{tools}/test`                                |
 | `tools.build`                   | `tools/build`                                           | `{tools}/build`                               |
 | `tools.codegen`                 | `tools/codegen`                                         | `{tools}/codegen`                             |
@@ -129,6 +129,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `hotstrings.catalog`            | `packages/features/hotstrings/catalog`                  | `{hotstrings}/catalog`                        |
 | `keyviz`                        | `packages/layout/keyviz`                                | `{packages}/layout/keyviz`                    |
 | `analyzer`                      | `packages/analysis/analyzer`                            | `{packages}/analysis/analyzer`                |
+| `metrics`                       | `packages/services/metrics`                             | `{packages}/services/metrics`                 |
 | `optimizer`                     | `packages/analysis/optimizer`                           | `{packages}/analysis/optimizer`               |
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`               | `{corpus}/catalog/common`                     |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`            | `{corpus}/catalog/languages`                  |

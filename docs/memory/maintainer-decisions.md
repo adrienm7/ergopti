@@ -356,6 +356,37 @@ migration tests move its folders to the dummy one. Action: never add a
 hard-coded old name or a « remove after » plan to a migration; add the new
 location to the generated tables instead.
 
+## Product names are placeholders, never typed in a translation (2026-12-17)
+
+Decided by the maintainer on 2026-12-17 (« un nom ne se traduit pas »): a
+locale value names a product with a placeholder, `{@app}` (the application),
+`{@app_file}` (its file stem, for `{@app_file}.app`), `{@layout}`
+(the layout), `{@layout_plus}` (its variant) or `{@lab}` (the editor), defined in
+`manifest/products.json` `text_placeholders` and projected into every language
+by `tools/codegen/codegen-identifiers.cjs`. Every catalogue reader fills them
+at load: the shared Lua core (`_shared/core/i18n/engine/product_names.lua`),
+AutoHotkey (`windows/core/i18n/engine/product_names.ahk`), the web pages
+(`_shared/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
+App Cloner's Python and AppleScript, Encryptor's AppleScript (through
+`ergopti_product_fill` of `identifiers.sh`) and the Node codegens
+(`tools/lib/products.cjs` `fillCatalogue`). Window titles and dialogs built in
+code read the generated names (`Identifiers.ProductNames`,
+`identifiers.product_names`). `tools/test/test-i18n-product-placeholders.cjs`
+refuses a typed name in a locale, an unknown placeholder, a reader that does
+not fill and a user-facing call that types a name. The KWin script, the GNOME
+Shell extension, the demo extension and the tray-header oracle spell the name
+as `literal_holders`. Action: write a placeholder, never a name, in any
+locale; a new reader calls its language's fill helper.
+
+Decided by the agent, to review: a phrasing that depends on the name keeps
+the form of today's name around the placeholder rather than typing it. French
+elides before it (« d’{@app} », right for a name starting with a vowel),
+Danish, Norwegian and Swedish add a genitive « s » (« {@layout}s »), German
+and the Scandinavian languages hyphenate compounds (« {@layout}-Layout »), and
+Korean particles follow today's final sound (« {@app}가 », « {@app}를 »; a
+name ending in a consonant would need 이 and 을). A rename to a name with
+another initial or final sound reviews these forms.
+
 ## Degraded but working hotstrings draw no status dot (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, replacing for this case the red dot
@@ -1525,7 +1556,7 @@ its four levels and its dead keys, keyboard and screen-reader accessible.
 anchors (`#input-text`, `#keyboard_emulation`) handed on to the frame; the
 Disposition Ergopti's « Essayer » link and the Studio tab bar open it. No
 compatibility beyond the redirect. Agent choices inside the decision: the
-former emulator (`src/site/lib/keyboard/KeyboardEmulation.js`) knew only Ergopti's
+former emulator (`apps/site/src/web/lib/keyboard/KeyboardEmulation.js`) knew only Ergopti's
 visualisation file and its six dead keys, so its text-area behaviour (typing
 at the caret, Tab leaving the field, Backspace, a waiting dead key) moved to
 `layout_try/typing.js`, which reads any library layout; the former page's
@@ -1541,7 +1572,7 @@ the site shows ★ as written in the data. The Studio tab stays layout only.
 The maintainer chose to translate now. The ten Ergopti+ sections that were
 French only, the accessibility statement (`/accessibilite`) and its settings
 dialog (`A11ySettings.svelte`) go through the Ergopti+ `t()` dictionary
-(`src/site/routes/ergopti-plus/locales/en.js`, keyed by the French source); none of
+(`apps/site/src/web/routes/ergopti-plus/locales/en.js`, keyed by the French source); none of
 them carries a section-level `lang="fr"` any more (French example words keep
 their own). The statement restores the Ergopti+ language choice and offers its
 toggle; the dialog follows it with `lang={i18n.lang}` inside the French site
@@ -1555,7 +1586,7 @@ apps' own.
 
 The maintainer removed `/ergopti-plus-old` and the « Ancienne version de cette
 page » link. The old address is a prerendered 308 redirect to `/ergopti-plus`
-(`src/site/routes/ergopti-plus-old/+page.js`, the `/editeur` pattern), exercised by
+(`apps/site/src/web/routes/ergopti-plus-old/+page.js`, the `/editeur` pattern), exercised by
 `site-structure.playwright.cjs`'s redirects; it is no site page in
 `tools/ci/site-artifact.cjs`. Do not restore the old content.
 
@@ -4062,7 +4093,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   reworked. Mechanism: one zero-specificity rule in
   `static/ergopti_plus/_shared/ui/theme.css` (token `--theme-target-min`) for
   the app windows and the Studio frames, and its twin in
-  `src/site/lib/css/accessibility.css` (`--site-target-min`) for the site. A
+  `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
   control must write its own minimum, which the `target-size-enhanced` rows of
   the two accessibility ratchets refuse. A native checkbox or radio button

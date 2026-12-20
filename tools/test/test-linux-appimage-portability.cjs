@@ -26,6 +26,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
@@ -240,7 +242,9 @@ passed++;
 		/\*\*musl\*\*[\s\S]{0,200}cannot run programs built for\s+glibc/.test(readme),
 		'the README says musl hosts cannot run it'
 	);
-	const english = JSON.parse(read('static/ergopti_plus/_shared/core/i18n/data/locales/en.json'));
+	const english = fillCatalogue(
+		JSON.parse(read('static/ergopti_plus/_shared/core/i18n/data/locales/en.json'))
+	);
 	assert.match(english['startup.linux_appimage_musl_body'], /musl/i);
 	assert.match(english['startup.linux_appimage_musl_body'], /cannot|can't|not/i);
 }
@@ -1208,10 +1212,10 @@ for (const [relative, minimum] of [
 	// The Linux build and the release publication run in shared actions.
 	['.github/actions/build-linux/action.yml', 2],
 	['.github/actions/publish-release/action.yml', 3],
-	['src/site/lib/js/getGitHubRelease.js', 1],
-	['src/site/routes/ergoptia/Hero.svelte', 0],
-	['src/site/routes/ergoptia/Platforms.svelte', 0],
-	['src/site/routes/ergoptia/StickyCta.svelte', 0],
+	['apps/site/src/web/lib/js/getGitHubRelease.js', 1],
+	['apps/site/src/web/routes/ergoptia/Hero.svelte', 0],
+	['apps/site/src/web/routes/ergoptia/Platforms.svelte', 0],
+	['apps/site/src/web/routes/ergoptia/StickyCta.svelte', 0],
 	['tools/test/browser/site-artifact-smoke.playwright.cjs', 1],
 	['tools/test/test-site-github-release.cjs', 1],
 	['tools/build/build-linux-appimage.sh', 0],
@@ -1238,16 +1242,16 @@ passed++;
 
 // The website's Linux buttons never point at "#": a release published before
 // the rename has no asset by the new name, so they open its release page.
-const releaseHelper = read('src/site/lib/js/getGitHubRelease.js');
+const releaseHelper = read('apps/site/src/web/lib/js/getGitHubRelease.js');
 assert.ok(releaseHelper.includes(`export const LINUX_APPIMAGE_ASSET = '${APPIMAGE_ASSET}';`));
 assert.match(
 	releaseHelper,
 	/if \(!release\) return RELEASES_PAGE;\n\treturn release\.url\(name\) \?\? `\$\{RELEASES_PAGE\}\/tag\/\$\{encodeURIComponent\(release\.tag\)\}`;/
 );
 for (const relative of [
-	'src/site/routes/ergoptia/Hero.svelte',
-	'src/site/routes/ergoptia/Platforms.svelte',
-	'src/site/routes/ergoptia/StickyCta.svelte'
+	'apps/site/src/web/routes/ergoptia/Hero.svelte',
+	'apps/site/src/web/routes/ergoptia/Platforms.svelte',
+	'apps/site/src/web/routes/ergoptia/StickyCta.svelte'
 ]) {
 	const text = read(relative);
 	assert.ok(text.includes('assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET)'), relative);

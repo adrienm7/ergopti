@@ -3,7 +3,10 @@
 # Common lane: the shared JavaScript, property, mutation and formatting suites,
 # then the shared integration lots (generators, cross-driver projections,
 # installers, bundles and boots), then browser E2E, then both production sites
-# built, installed and judged.
+# built, installed and judged. The E2E, Build and Install and launch stages
+# form the site chain, which runs only when the change impact plan says a
+# changed file reaches a site page or a shared UI window (input site); the
+# verdict accepts it skipped only when the persisted plan says so.
 # Every stage is a job of this workflow, so GitHub renders it in two levels,
 # "Common / <Stage> (<lot>)": a matrix job keeps a static
 # stage name and GitHub appends its lot, and a single job names its subject
@@ -19,6 +22,10 @@ on:
         description: Complete source/ref-bound plan from the shallow formatter checkout
         required: true
         type: string
+      site:
+        description: True when the change impact plan runs the site chain (always outside a narrowed run)
+        required: true
+        type: boolean
       release:
         description: True when the canonical plan resolved a release
         required: true
@@ -237,23 +244,12 @@ jobs:
   common-e2e:
     name: 'E2E tests (Shared UI rendering)'
     needs: [common-integration]
+    if: inputs.site
     # Pinned: the locked Playwright (1.58.2) supports Ubuntu up to 24.04, and
     # ubuntu-latest moved to 26.04 (2026-11), where its browser install refuses
     # the host. Return to ubuntu-latest with the Playwright upgrade that supports
     # 26.04 (tools/test/test-ubuntu-ci-acquisition.cjs reads its host check).
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    env:
-      COMMON_PLAN: ${{ inputs.common_plan }}
-      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}
-      GH_TOKEN: ${{ github.token }}
-      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
-      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
-      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
-      ERGOPTI_DEV_RELEASE_TAG: ${{ inputs.tag }}
-      ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
     outputs:
       site_matrix: ${{ steps.site-plan.outputs.matrix }}
       site_metadata: ${{ steps.site-plan.outputs.metadata }}
@@ -264,31 +260,6 @@ jobs:
         with:
           node-version-file: '.node-version'
           cache: 'npm'
-
-      - name: Download exact source-bound qualification
-        uses: actions/download-artifact@v4
-        with:
-          name: assets-qualification-core-js
-          path: qualification
-
-      - name: Download completed feature timings
-        uses: actions/download-artifact@v4
-        with:
-          pattern: core-js-timings-*
-          path: feature-timings
-
-      - name: Require every declared check exactly once
-        run: |
-          set -euo pipefail
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt qualification/stable-core-js-suite.json)"
-          if [ "$mode" = full ]; then
-              node tools/ci/validate-js-feature-results.cjs feature-timings
-          elif [ "$mode" = deferred ]; then
-              node tools/ci/validate-js-feature-results.cjs --admit-jobs
-              echo '[DEFERRED] core-js-suite: qualified=false; no complete unit qualification claimed.'
-          else
-              exit 1
-          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -420,6 +391,7 @@ jobs:
   common-e2e-studio:
     name: 'E2E tests (Studio layout editor)'
     needs: [common-integration]
+    if: inputs.site
     # Pinned like the shared UI job: the locked Playwright (1.58.2) supports
     # Ubuntu up to 24.04 (tools/test/test-ubuntu-ci-acquisition.cjs).
     runs-on: ubuntu-24.04
@@ -482,7 +454,7 @@ jobs:
           bundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"
           mkdir "$bundle"
           npm run build
-          cmp -- src/site/static/CNAME build/CNAME
+          cmp -- apps/site/src/web/static/CNAME build/CNAME
           mv build "$bundle/site"
           node tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"
 
@@ -663,35 +635,96 @@ jobs:
           node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" ''
           node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev
 
+  # The verdict requires every declared JS check exactly once (Unit and
+  # Integration lots), then the site chain as the persisted plan decided it:
+  # every site job successful with both exact receipts, or every site job
+  # skipped because the plan skipped the chain.
   common-verdict:
     name: 'Verdict (All mandatory results)'
-    needs: [common-site-judge]
+    needs:
+      - common-integration
+      - common-e2e
+      - common-e2e-studio
+      - common-build
+      - common-site-a11y
+      - common-testbuild
+      - common-site-judge
     if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     env:
+      COMMON_PLAN: ${{ inputs.common_plan }}
+      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}
       SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}
       GH_TOKEN: ${{ github.token }}
+      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
+      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
+      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
+      ERGOPTI_DEV_RELEASE_TAG: ${{ inputs.tag }}
+      ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Download exact source-bound qualification
+        uses: actions/download-artifact@v4
+        with:
+          name: assets-qualification-core-js
+          path: qualification
+
+      - name: Download completed feature timings
+        uses: actions/download-artifact@v4
+        with:
+          pattern: core-js-timings-*
+          path: feature-timings
+
+      - run: npm ci
+
+      - name: Require every declared check exactly once
+        run: |
+          set -euo pipefail
+          mode="$(node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt qualification/stable-core-js-suite.json)"
+          if [ "$mode" = full ]; then
+              node tools/ci/validate-js-feature-results.cjs feature-timings
+          elif [ "$mode" = deferred ]; then
+              node tools/ci/validate-js-feature-results.cjs --admit-jobs
+              echo '[DEFERRED] core-js-suite: qualified=false; no complete unit qualification claimed.'
+          else
+              exit 1
+          fi
+
+      - name: Download the original validated plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-publication-plan-${{ github.sha }}-${{ github.run_id }}
+          path: publication-plan
+
+      - name: Require the site chain the plan decided
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          CI_SITE: ${{ inputs.site }}
+        run: node tools/ci/common-site-verdict.cjs publication-plan/ci-publication-plan.json
 
       - name: Receive stable production browser proof
+        if: inputs.site
         uses: actions/download-artifact@v4
         with:
           name: common-site-testbuild-main
           path: site-proof/main
 
       - name: Receive development production browser proof
+        if: inputs.site
         uses: actions/download-artifact@v4
         with:
           name: common-site-testbuild-dev
           path: site-proof/dev
 
       - name: Require both exact Build and browser receipts
+        if: inputs.site
         run: node tools/ci/site-verdict.cjs verify site-proof

@@ -18,6 +18,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
@@ -176,7 +178,7 @@ try {
 		/^(gesture\.slots|menu\.gestures|menu\.gestures\.modes|menu\.gestures\.sensitivities)\.(tap|swipe)_(\d)(?:_[a-z_]+)?$/;
 	const localesDir = path.join(SP, '_shared/core/i18n/data/locales');
 	for (const file of fs.readdirSync(localesDir).filter((name) => name.endsWith('.json'))) {
-		const data = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8'));
+		const data = fillCatalogue(JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8')));
 		const owners = new Map();
 		for (const [key, value] of Object.entries(data)) {
 			const match = LABEL_FAMILY.exec(key);

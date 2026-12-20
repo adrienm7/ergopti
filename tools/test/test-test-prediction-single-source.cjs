@@ -19,6 +19,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -76,8 +78,10 @@ if (!linux.includes('request.temperature = HttpBridge.TEST_PREDICTION_TEMPERATUR
 
 for (const entry of fs.readdirSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales'))) {
 	if (!entry.endsWith('.json')) continue;
-	const strings = JSON.parse(
-		fs.readFileSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', entry), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', entry), 'utf8')
+		)
 	);
 	const placeholders = {
 		'llm.test_prediction.result': ['{1}', '{2}'],

@@ -19,6 +19,14 @@
 				"count": 1,
 				"reason": "The label text i18n fills before the bold remaining time in the same list item; the value beside it is updated alone"
 			}
+		],
+		"script.js": [
+			{
+				"tag": "span",
+				"where": "const row = document.createElement('span');",
+				"count": 1,
+				"reason": "One line of the live step log inside the log area's pre, which admits phrasing content only; its state class colours the line and aria-current marks the running step"
+			}
 		]
 	}
 }

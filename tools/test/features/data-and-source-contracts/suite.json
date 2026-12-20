@@ -1202,8 +1202,16 @@
 			"repro": "npm run test:new-module"
 		},
 		{
+			"id": "i18n-product-placeholders",
+			"ordinal": 813,
+			"name": "translations name the products through placeholders and every catalogue reader fills them",
+			"cmd": "node",
+			"args": ["tools/test/test-i18n-product-placeholders.cjs"],
+			"repro": "npm run test:i18n-product-placeholders"
+		},
+		{
 			"id": "locale-fr-impersonal",
-			"ordinal": 812,
+			"ordinal": 814,
 			"name": "no French value addresses the person (impersonal infinitives, no vous or tu)",
 			"cmd": "node",
 			"args": ["tools/test/test-locale-fr-impersonal.cjs"],
@@ -1211,7 +1219,7 @@
 		},
 		{
 			"id": "module-mounts",
-			"ordinal": 813,
+			"ordinal": 815,
 			"name": "a package's web code reaches the app's WebView hosts, the release and the site through exact, tracked mounts whose pages load every file they name",
 			"cmd": "node",
 			"args": ["tools/test/test-module-mounts.cjs"],

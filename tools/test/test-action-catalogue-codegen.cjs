@@ -35,10 +35,13 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	generate,
 	generateShared,
@@ -152,7 +155,7 @@ rejects(
 	/equivalent_hs "ghost_action" is not an action/
 );
 {
-	const english = JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8'));
+	const english = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 	const readmePath = path.join(ROOT, README_OUTPUT);
 	const readme = fs.readFileSync(readmePath, 'utf8');
 	const fresh = generateReadme(SOURCE, readme, english).text;
@@ -187,7 +190,7 @@ rejects(
 	}
 	check(keys.size >= 20, `only ${keys.size} reason key(s) found — the walk collapsed`);
 	for (const file of fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'))) {
-		const locale = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+		const locale = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 		for (const key of keys) {
 			check(
 				typeof locale[key] === 'string' &&
@@ -356,7 +359,7 @@ for (const m of Object.values(models)) {
 check(keys.size >= 150, `only ${keys.size} key(s) collected — the catalogue walk collapsed`);
 for (const f of localeFiles) {
 	const code = f.replace(/\.json$/, '');
-	const strings = JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8')));
 	for (const key of keys) {
 		const value = strings[key];
 		check(
@@ -397,7 +400,7 @@ check(
 
 // 6. The website reads the same canonical registry.
 const SITE_LOADER = fs.readFileSync(
-	path.join(ROOT, 'src', 'site', 'routes', 'ergoptia', 'site-data.server.js'),
+	path.join(repoPaths.abs('site'), 'routes', 'ergoptia', 'site-data.server.js'),
 	'utf8'
 );
 check(

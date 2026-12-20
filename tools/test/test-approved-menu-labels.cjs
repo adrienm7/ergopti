@@ -16,6 +16,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -94,7 +96,7 @@ if (files.length !== LOCALE_COUNT)
 const tables = Object.fromEntries(
 	files.map((f) => [
 		f.replace(/\.json$/, ''),
-		JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8'))
+		fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8')))
 	])
 );
 if (!tables.en || !tables.fr) errors.push('en.json and fr.json must both be present.');

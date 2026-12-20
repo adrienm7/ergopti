@@ -34,6 +34,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
@@ -149,7 +151,7 @@ if (localeFiles.length < 21) {
 for (const key of reasonKeys) {
 	const missing = [];
 	for (const file of localeFiles) {
-		const json = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+		const json = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 		const value = json[key];
 		if (typeof value !== 'string' || value.trim() === '') missing.push(file.slice(0, -5));
 	}

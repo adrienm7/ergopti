@@ -41,6 +41,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -60,8 +62,10 @@ const qualification = require('../ci/dev-release-qualification.cjs');
 const signing = require('../ci/windows-stable-signing.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
-const EN = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+const EN = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	)
 );
 const CI_ENV = {
 	VERSION: '1.2.3',

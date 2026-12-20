@@ -34,7 +34,8 @@ helpers.describe("trigger ROI SQLite events", function()
 					local encoded = Json.encode(meta)
 					helpers.assert_eq(Json.decode(encoded), meta)
 					-- Stored in UTC with the offset in force then (KMD-1).
-					local utc, offset = require("metrics.engine.local_time").from_local(event.timestamp)
+					local utc, offset = require("metrics.engine.local_time").from_local(event.timestamp,
+						require("core.timing.host_zone"))
 					local expected = Queries.render("events.roi", "native", {
 						device_id = "nil", id = index, ts = utc, date = "2026-11-07",
 						kind = event.type, app = event.app, meta_json = encoded, utc_offset_min = offset,

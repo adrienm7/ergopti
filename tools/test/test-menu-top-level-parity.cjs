@@ -58,6 +58,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
@@ -601,10 +603,12 @@ for (const locale of [
 	'uk',
 	'zh'
 ]) {
-	const dictionary = JSON.parse(
-		fs.readFileSync(
-			path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', locale + '.json'),
-			'utf8'
+	const dictionary = fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(
+				path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', locale + '.json'),
+				'utf8'
+			)
 		)
 	);
 	if (

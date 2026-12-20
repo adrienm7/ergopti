@@ -1,2077 +1,2077 @@
 {
 	"elements": [
 		{
-			"file": "src/site/lib/components/A11ySettings.svelte",
+			"file": "apps/site/src/web/lib/components/A11ySettings.svelte",
 			"element": "div.a11y-actions",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The flex row of the Reset and Close buttons of the settings dialog."
 		},
 		{
-			"file": "src/site/lib/components/Ergoptia.svelte",
+			"file": "apps/site/src/web/lib/components/Ergoptia.svelte",
 			"element": "span.name-ergopti",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Keeps the Ergoptia app name on one line in running text (ergopti_name.css); no phrasing element means a name."
 		},
 		{
-			"file": "src/site/lib/components/Ergoptia.svelte",
+			"file": "apps/site/src/web/lib/components/Ergoptia.svelte",
 			"element": "span.namecolor",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Colours the Ergoptia app name in the brand gradient wherever it sits in running text."
 		},
 		{
-			"file": "src/site/lib/components/Ergopti.svelte",
+			"file": "apps/site/src/web/lib/components/Ergopti.svelte",
 			"element": "span.namecolor",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Colours the Ergopti brand name wherever it sits in running text."
 		},
 		{
-			"file": "src/site/lib/components/Ergopti.svelte",
+			"file": "apps/site/src/web/lib/components/Ergopti.svelte",
 			"element": "span.name-ergopti",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Keeps the Ergopti brand name on one line in running text (ergopti_name.css); no phrasing element means a name."
 		},
 		{
-			"file": "src/site/lib/components/ErgoptiPlus.svelte",
+			"file": "apps/site/src/web/lib/components/ErgoptiPlus.svelte",
 			"element": "span.glow",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Colours the « + » of the Ergopti+ name; no phrasing element means a coloured character."
 		},
 		{
-			"file": "src/site/lib/components/ErgoptiPlus.svelte",
+			"file": "apps/site/src/web/lib/components/ErgoptiPlus.svelte",
 			"element": "span.name-ergopti-plus",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Keeps the Ergopti+ brand name on one line in running text (ergopti_name.css); no phrasing element means a name."
 		},
 		{
-			"file": "src/site/lib/components/Footer.svelte",
+			"file": "apps/site/src/web/lib/components/Footer.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The « — Ergopti — » brand line of the footer; not a paragraph, the reader 2 em paragraph spacing would overflow the fixed-height footer."
 		},
 		{
-			"file": "src/site/lib/components/Footer.svelte",
+			"file": "apps/site/src/web/lib/components/Footer.svelte",
 			"element": "span (none)",
 			"count": 2,
 			"kind": "decorative",
 			"reason": "The aria-hidden « | » separators between the footer links."
 		},
 		{
-			"file": "src/site/lib/components/Footer.svelte",
+			"file": "apps/site/src/web/lib/components/Footer.svelte",
 			"element": "span.min-width-600",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Hides a part of the text on narrow windows (a media query hook inside a run of text)."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div#ergopti-header",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Flex row of the logo link and the title block inside the site header."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div#ergopti-title",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Holds the brand line and the tagline as one flex item next to the logo."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span.min-width-400",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Hides a part of the text on narrow windows (a media query hook inside a run of text)."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span.path1",
 			"count": 1,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span.path2",
 			"count": 1,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span (none)",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "The aria-hidden spacer and the « – » and « — » separators between the header links."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span.links",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Groups the two icon links on the brand line; they sit inside the banner landmark, a third nav for two icons would only add noise."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div#ergopti-subtitle",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The tagline under the brand; not a paragraph, the reader 2 em paragraph spacing made the wrapped header taller still."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span.navicon",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden three bars of the menu button, drawn in CSS."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div#menu-pages",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Flex row (a column on a phone) of the three product links inside the nav; the site gates select them as its direct children."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "span.title",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The product name inside a menu link, which takes the gradient on hover."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div#menu-page-content",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The phone menu block that receives the table of contents and the external links; shown on narrow screens only."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div#page-toc-mobile",
 			"count": 1,
 			"kind": "mount",
 			"reason": "Empty container that tocbot fills with the page table of contents, moved between the sidebar and the phone menu."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div.links",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Centred line of the GitHub and Discord links at the end of the phone menu, padded where two spacers were."
 		},
 		{
-			"file": "src/site/lib/components/Header.svelte",
+			"file": "apps/site/src/web/lib/components/Header.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Empty spacer that keeps the room of the fixed banner under the header on narrow screens."
 		},
 		{
-			"file": "src/site/lib/components/PageWrapper.svelte",
+			"file": "apps/site/src/web/lib/components/PageWrapper.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The sticky scrolling box of the sidebar table of contents inside its nav."
 		},
 		{
-			"file": "src/site/lib/components/PageWrapper.svelte",
+			"file": "apps/site/src/web/lib/components/PageWrapper.svelte",
 			"element": "div#page-toc-pc",
 			"count": 1,
 			"kind": "mount",
 			"reason": "Empty container that tocbot fills with the page table of contents, moved between the sidebar and the phone menu."
 		},
 		{
-			"file": "src/site/lib/components/PageWrapper.svelte",
+			"file": "apps/site/src/web/lib/components/PageWrapper.svelte",
 			"element": "div#page-toc",
 			"count": 1,
 			"kind": "mount",
 			"reason": "Empty container that tocbot fills with the page table of contents, moved between the sidebar and the phone menu."
 		},
 		{
-			"file": "src/site/lib/components/PageWrapper.svelte",
+			"file": "apps/site/src/web/lib/components/PageWrapper.svelte",
 			"element": "div#main-content",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Width box around main that the site layout scans for heading ids; main itself is the landmark."
 		},
 		{
-			"file": "src/site/lib/components/PageWrapper.svelte",
+			"file": "apps/site/src/web/lib/components/PageWrapper.svelte",
 			"element": "div.bloc-main",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The flex row of the page’s side navigation and its main content; nav and main are its two children, the row itself has no meaning."
 		},
 		{
-			"file": "src/site/lib/components/SFB.svelte",
+			"file": "apps/site/src/web/lib/components/SFB.svelte",
 			"element": "span.nowrap",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Keeps the term and the letter typed after it on one line (white-space: nowrap)."
 		},
 		{
-			"file": "src/site/lib/components/SFB.svelte",
+			"file": "apps/site/src/web/lib/components/SFB.svelte",
 			"element": "span.tooltip",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Positioning box of the term button and its definition, which is absolutely placed under it."
 		},
 		{
-			"file": "src/site/lib/components/SFB.svelte",
+			"file": "apps/site/src/web/lib/components/SFB.svelte",
 			"element": "span.tooltiptext",
 			"count": 1,
 			"kind": "aria-widget",
 			"reason": "The role=\"tooltip\" definition that describes the term button; HTML has no tooltip element."
 		},
 		{
-			"file": "src/site/lib/components/SFB.svelte",
+			"file": "apps/site/src/web/lib/components/SFB.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "language",
 			"reason": "« Same Finger Bigram » in English inside the French definition (lang=\"en\", WCAG 3.1.2)."
 		},
 		{
-			"file": "src/site/lib/components/SubNav.svelte",
+			"file": "apps/site/src/web/lib/components/SubNav.svelte",
 			"element": "span.label",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The label text of a sub-navigation link, a flex item next to its icon."
 		},
 		{
-			"file": "src/site/lib/keyboard/SiteKeyboard.svelte",
+			"file": "apps/site/src/web/lib/keyboard/SiteKeyboard.svelte",
 			"element": "div.site-keyboard",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The frame of a keyboard drawing and the holder of its theme and colour attributes; the drawing inside is a named SVG group of buttons with a table view (@ergopti/keyviz)."
 		},
 		{
-			"file": "src/site/lib/keyboard/SiteKeyboard.svelte",
+			"file": "apps/site/src/web/lib/keyboard/SiteKeyboard.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The container @ergopti/keyviz mounts the drawing into; its content is replaced by the package."
 		},
 		{
-			"file": "src/site/lib/keyboard/controls/KeyboardControlButtonColor.svelte",
+			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonColor.svelte",
 			"element": "span.color-text-gradient",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "Puts the gradient on the word of the selected option inside the button label."
 		},
 		{
-			"file": "src/site/lib/keyboard/controls/KeyboardControlButtonColor.svelte",
+			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonColor.svelte",
 			"element": "div.keyboard-control-color",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Wraps one control of a keyboard drawing for its place in the control row; the select inside is the named control."
 		},
 		{
-			"file": "src/site/lib/keyboard/controls/KeyboardControlButtonLayer.svelte",
+			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonLayer.svelte",
 			"element": "div.keyboard-control-layer",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Wraps one control of a keyboard drawing for its place in the control row; the select inside is the named control."
 		},
 		{
-			"file": "src/site/lib/keyboard/controls/KeyboardControlButtonPlus.svelte",
+			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonPlus.svelte",
 			"element": "div.keyboard-control-plus",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Wraps one control of a keyboard drawing for its place in the control row; the button inside is the named control."
 		},
 		{
-			"file": "src/site/lib/keyboard/controls/KeyboardControlButtonType.svelte",
+			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonType.svelte",
 			"element": "span.ergodox-text-gradient",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "Puts the gradient on the word of the selected option inside the button label."
 		},
 		{
-			"file": "src/site/lib/keyboard/controls/KeyboardControlButtonType.svelte",
+			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonType.svelte",
 			"element": "div.keyboard-control-type",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Wraps one control of a keyboard drawing for its place in the control row; the select inside is the named control."
 		},
 		{
-			"file": "src/site/lib/keyboard/controls/KeyboardControls.svelte",
+			"file": "apps/site/src/web/lib/keyboard/controls/KeyboardControls.svelte",
 			"element": "div.keyboard-controls",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The row of the controls under a keyboard drawing (KeyboardControls.css); the buttons and selects inside are named."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The flex-grow box between the header and the footer that keeps the footer at the bottom."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "div#contenu",
 			"count": 1,
 			"kind": "mount",
 			"reason": "The skip link target: an empty element that takes the focus (tabindex=\"-1\") right before the page content."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "span.path1",
 			"count": 2,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "span.path2",
 			"count": 2,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "div.conteneur",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Centring box of the reference keyboard overlay."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "div.dev-banner-content",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Stacks the two lines of the development banner inside its link."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "span.banner-sign",
 			"count": 2,
 			"kind": "decorative",
 			"reason": "A construction sign beside the development banner label, hidden from assistive technology; out of the label so its colour emoji paint is not read as the label background."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "span.banner-label",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The development banner label alone in its element, apart from its decorative signs."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "span.banner-line",
 			"count": 4,
 			"kind": "styling-hook",
 			"reason": "One line of the corner banner link text; not a paragraph, the reader 2 em spacing would spill it out of the banner."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "span.button-link",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The button look of the development banner link text."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "div.bg-blue",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The page box (#page): the flex column of the site header, the content and the footer, so the sticky header holds down to the footer; body itself is SvelteKit’s."
 		},
 		{
-			"file": "src/site/routes/+layout.svelte",
+			"file": "apps/site/src/web/routes/+layout.svelte",
 			"element": "div.clavier-reference",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The full-window panel of the reference keyboard that its toggle button shows and hides (aria-controls); the aside around them names it."
 		},
 		{
-			"file": "src/site/routes/+page.svelte",
+			"file": "apps/site/src/web/routes/+page.svelte",
 			"element": "span.product-link",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The coloured « Découvrir → » call inside a product card link."
 		},
 		{
-			"file": "src/site/routes/accessibilite/+page.svelte",
+			"file": "apps/site/src/web/routes/accessibilite/+page.svelte",
 			"element": "span (none)",
 			"count": 3,
 			"kind": "language",
 			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
 		},
 		{
-			"file": "src/site/routes/ergoptia/+layout.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/+layout.svelte",
 			"element": "div.ep-shell",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The #main-content width box around main that the site layout scans for heading ids; main is the landmark."
 		},
 		{
-			"file": "src/site/routes/ergoptia/+layout.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/+layout.svelte",
 			"element": "div#page-toc-pc",
 			"count": 1,
 			"kind": "mount",
 			"reason": "Empty container that tocbot fills with the page table of contents, moved between the sidebar and the phone menu."
 		},
 		{
-			"file": "src/site/routes/ergoptia/+layout.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/+layout.svelte",
 			"element": "div#page-toc",
 			"count": 1,
 			"kind": "mount",
 			"reason": "Empty container that tocbot fills with the page table of contents, moved between the sidebar and the phone menu."
 		},
 		{
-			"file": "src/site/routes/ergoptia/+layout.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/+layout.svelte",
 			"element": "div.ep-root",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Scope of the Ergoptia page design tokens and resets inside main."
 		},
 		{
-			"file": "src/site/routes/ergoptia/+layout.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/+layout.svelte",
 			"element": "div.ep-endspace",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Empty spacer at the end of the Ergoptia pages."
 		},
 		{
-			"file": "src/site/routes/ergoptia/+page.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/+page.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/+page.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/+page.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The summary text inside each page link of the overview, under the link title."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.ai-glow",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden background glow layer."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.mode-tabs",
 			"count": 1,
 			"kind": "aria-widget",
 			"reason": "The role=\"tablist\" container of the tab buttons; HTML has no tab list element."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.ai-window",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.ai-body",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.caret",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "The aria-hidden blinking caret of a typing demo."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.hs-tooltip",
 			"count": 3,
 			"kind": "layout",
 			"reason": "Box of the imitation AI tooltip that holds its list of suggestions and its two notes."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.tt-spark",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "The aria-hidden sparkle emoji of the selected suggestion."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.tt-eq",
 			"count": 9,
 			"kind": "styling-hook",
 			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.tt-nw",
 			"count": 5,
 			"kind": "styling-hook",
 			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.tt-shortcut",
 			"count": 6,
 			"kind": "styling-hook",
 			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.typo",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "The wavy underline of a misspelt word in the demo; no element means a spelling error."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.tt-corr",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.lg-gray",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A colour sample inside the legend text, which names each colour in words too."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.lg-green",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A colour sample inside the legend text, which names each colour in words too."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.lg-orange",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A colour sample inside the legend text, which names each colour in words too."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.lg-yellow",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A colour sample inside the legend text, which names each colour in words too."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.step-badge",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "A round number badge before a step title or inside a heading; the list or heading carries the order."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.step-title",
 			"count": 3,
 			"kind": "layout",
 			"reason": "The heading text as one flex item next to its number badge."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.backend-icon",
 			"count": 2,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.backend-port",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.api-band",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "mount",
 			"reason": "The number that the countup action animates; its text is the value, no element means it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.provider-meta",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.provider-count",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A coloured run of a card line (a count, a range, a label)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.provider-range",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A coloured run of a card line (a count, a range, a label)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "div.browser-embed",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.profile-label",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A coloured run of a card line (a count, a range, a label)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/AiSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
 			"element": "span.profile-batch",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Compare.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Compare.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Compare.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Compare.svelte",
 			"element": "div.table-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The rounded scrolling box around a table; the table carries the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "mount",
 			"reason": "The number that the countup action animates; its text is the value, no element means it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "div.comfort-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "span.lang-flag",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "div.changelog-embed",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "div.win-all",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "div.trust-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Customization.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
 			"element": "span.trust-icon",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/DriverFrame.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/DriverFrame.svelte",
 			"element": "div.frame-shell",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/DriverFrame.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/DriverFrame.svelte",
 			"element": "div.frame-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/DriverFrame.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/DriverFrame.svelte",
 			"element": "div.frame-skeleton",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden loading shimmer behind an embedded window."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "div.ergo-keyboard-controls",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "div.bigram-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "span.bigram-dot",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden colour dot beside the name it stands for."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "span.hs-key",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "span.hs-arrow",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "span.hs-out",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "span.hs-desc",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/ErgoptiExclusives.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte",
 			"element": "div.super-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Faq.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Faq.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
 			"element": "div.faq-list",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Flex column of the FAQ details cards; each details carries the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Faq.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
 			"element": "span.faq-q",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The question text inside summary; a heading inside summary would break its button role."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Faq.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
 			"element": "span.faq-chevron",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden chevron drawn in CSS."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Faq.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
 			"element": "div.faq-a",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The padded, animated box of an answer inside its details."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.hero-glow",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden background glow layer."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.os-toggle",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A role=\"group\" pill of two toggle buttons named by aria-label; a fieldset would need a visible legend."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.os-slider",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden sliding highlight behind the pressed button."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.dot",
 			"count": 2,
 			"kind": "decorative",
 			"reason": "The aria-hidden bullet separators between the hero facts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.grad",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The gradient run inside the h1; em or strong would take the page weight and colour rules."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.ht-ico",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.hero-cta",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.hero-version",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.demo-stage",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.demo-window",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Part of the aria-hidden demo window of the hero; the demo is described in text beside it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.demo-viewport",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Part of the aria-hidden demo window of the hero; the demo is described in text beside it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "div.demo-body",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Part of the aria-hidden demo window of the hero; the demo is described in text beside it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.demo-typed",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Text inside the aria-hidden demo window of the hero; the browser gate reads it, a reader gets the description beside it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.caret",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Part of the aria-hidden demo window of the hero."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.demo-tooltip",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Text inside the aria-hidden demo window of the hero; the browser gate reads it, a reader gets the description beside it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.tt-text",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Part of the aria-hidden demo window of the hero."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.tt-tag",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "Part of the aria-hidden demo window of the hero."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden ▶ or ❚❚ glyph of the pause button, whose words name it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.pager-input",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A part of a demo pager chip label (trigger, arrow, output); the button aria-label names it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.pager-arrow",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A part of a demo pager chip label (trigger, arrow, output); the button aria-label names it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.pager-output",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A part of a demo pager chip label (trigger, arrow, output); the button aria-label names it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hero.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
 			"element": "span.scroll-chevron",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden chevron of the scroll link, drawn in CSS."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "div.family-band",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The bordered panel that holds the family list and its note."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.family-dot",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden colour dot beside the name it stands for."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.family-name",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A cell of a family row laid out on a grid inside its list item."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.family-count",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A cell of a family row laid out on a grid inside its list item."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.family-delay",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A cell of a family row laid out on a grid inside its list item."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.detail-dot",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden colour dot beside the name it stands for."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "div.detail-trig",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.hs-key",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.hs-arrow",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.hs-out",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "div.detail-context",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.detail-word",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "An example word chip; q or samp would add quotes or a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.magic-num",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "A round number badge before a step title or inside a heading; the list or heading carries the order."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Hotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Hotstrings.svelte",
 			"element": "span.hs-desc",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.ep-wrap",
 			"count": 2,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.tap-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.tap-keycap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Block box that puts the key (kbd) on its own line in the card."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.tap-row",
 			"count": 2,
 			"kind": "dl-group",
 			"reason": "Groups a dt and its dd inside a dl, the one wrapper HTML allows there, for the flex row."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "span.nav-glyph",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "span.nav-desc",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The description run of a navigation cell, a flex item next to its glyph."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.power-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "span.power-icon",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.super-actions",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "span.sa-icon",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.sa-text",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Flex item that groups a heading and its text next to an icon."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "mount",
 			"reason": "The number that the countup action animates; its text is the value, no element means it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "div.actions-groups",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KeyboardPower.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KeyboardPower.svelte",
 			"element": "span.axis-tag",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/KpiStrip.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/KpiStrip.svelte",
 			"element": "div.kpi",
 			"count": 1,
 			"kind": "dl-group",
 			"reason": "Groups a dt and its dd inside a dl, the one wrapper HTML allows there, for the flex row."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LangToggle.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LangToggle.svelte",
 			"element": "div.lang-toggle",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A role=\"group\" pill of two toggle buttons named by aria-label; a fieldset would need a visible legend."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LangToggle.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LangToggle.svelte",
 			"element": "span.lang-slider",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden sliding highlight behind the pressed button."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveSession.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveSession.svelte",
 			"element": "div.session-window",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveSession.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveSession.svelte",
 			"element": "div.session-body",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveSession.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveSession.svelte",
 			"element": "span.caret",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden blinking caret of a typing demo."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveSession.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveSession.svelte",
 			"element": "span.session-tooltip",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The inline tooltip box drawn inside a paragraph of the demo."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveSession.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveSession.svelte",
 			"element": "span.tt-text",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveSession.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveSession.svelte",
 			"element": "span.tt-tag",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.live",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The two-column grid of the live WPM demo, the component root that carries its lang."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.live-editor",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.le-chrome",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "span.dot",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "The three fake window-control dots of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "span.le-title",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The file name in a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.le-body",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "span.le-text",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The typed text run of the live editor demo."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "span.le-caret",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden blinking caret of a typing demo."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "span.le-tag",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.pill",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The coloured box stacking the WPM number over its unit strip."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.pill-num",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The WPM number; an output element would make it a live region announced every 130 ms."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.pill-unit",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The darker unit strip under the WPM number."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "div.bars",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden bar chart of the live WPM demo; its figure is in text."
 		},
 		{
-			"file": "src/site/routes/ergoptia/LiveWpm.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/LiveWpm.svelte",
 			"element": "span.bar",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden bar chart of the live WPM demo; its figure is in text."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "div.preview",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "span.preview-unit",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "The smaller unit inside a figure."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "div.calendar",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden activity calendar of the metrics preview; its caption says what it shows."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "span.cell",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "One aria-hidden day cell of the activity calendar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "div.dash-tabs",
 			"count": 1,
 			"kind": "aria-widget",
 			"reason": "The role=\"tablist\" container of the tab buttons; HTML has no tab list element."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "div#ep-dash-panel",
 			"count": 1,
 			"kind": "aria-widget",
 			"reason": "The role=\"tabpanel\" labelled by the selected tab; HTML has no tab panel element."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "div.dc-row",
 			"count": 2,
 			"kind": "dl-group",
 			"reason": "Groups a dt and its dd inside a dl, the one wrapper HTML allows there, for the flex row."
 		},
 		{
-			"file": "src/site/routes/ergoptia/MetricsSection.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/MetricsSection.svelte",
 			"element": "span.dc-seg",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "A bar segment inside a value, sized by its share; the value is written beside it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/PersonalHotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/PersonalHotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte",
 			"element": "div.personal-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/PersonalHotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte",
 			"element": "span.step-num",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A round number badge before a step title or inside a heading; the list or heading carries the order."
 		},
 		{
-			"file": "src/site/routes/ergoptia/PersonalHotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte",
 			"element": "span.hs-key",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/PersonalHotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte",
 			"element": "span.hs-arrow",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/PersonalHotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte",
 			"element": "span.hs-out",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/PersonalHotstrings.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte",
 			"element": "span.hs-desc",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "One part of a trigger, arrow, output example chip; kbd would take the site key style and samp a monospace font."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Personas.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Personas.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Personas.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Personas.svelte",
 			"element": "div.personas-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Personas.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Personas.svelte",
 			"element": "span.persona-ico",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Personas.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Personas.svelte",
 			"element": "div.persona-text",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Flex item that groups a heading and its text next to an icon."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "span.os-name",
 			"count": 12,
 			"kind": "styling-hook",
 			"reason": "Two stacked lines of a table header cell (the OS name and its driver)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "span.os-driver",
 			"count": 12,
 			"kind": "styling-hook",
 			"reason": "Two stacked lines of a table header cell (the OS name and its driver)."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "span.cell",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Colours the ✓ or — mark of a table cell that also holds a note."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "span.lg",
 			"count": 2,
 			"kind": "styling-hook",
 			"reason": "A colour sample inside the legend text, which names each colour in words too."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "div.app-icon",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden box that {@html} fills with the app SVG icon."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "span.app-monogram",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The fallback letter inside the aria-hidden app icon."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "div.app-text",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Flex item that groups a heading and its text next to an icon."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "div.cta-glow",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden background glow layer."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "div.cta-buttons",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "span (none)",
 			"count": 3,
 			"kind": "layout",
 			"reason": "The label of a download link, a flex item next to its icon."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Platforms.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Platforms.svelte",
 			"element": "span.cta-version",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Privacy.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Privacy.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Privacy.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Privacy.svelte",
 			"element": "div.privacy-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Privacy.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Privacy.svelte",
 			"element": "span.privacy-ico",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Promises.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Promises.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Promises.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Promises.svelte",
 			"element": "div.promise-icon",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Steps.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Steps.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Steps.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Steps.svelte",
 			"element": "span.step-n",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A round number badge before a step title or inside a heading; the list or heading carries the order."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Steps.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Steps.svelte",
 			"element": "span.step-ico",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/StickyCta.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/StickyCta.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The label of a download link, a flex item next to its icon."
 		},
 		{
-			"file": "src/site/routes/ergoptia/StickyCta.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/StickyCta.svelte",
 			"element": "span.scta-tag",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/TextReplacements.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/TextReplacements.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Trackpad.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Trackpad.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Trackpad.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Trackpad.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "mount",
 			"reason": "The number that the countup action animates; its text is the value, no element means it."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Trackpad.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Trackpad.svelte",
 			"element": "div.gesture-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Trackpad.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Trackpad.svelte",
 			"element": "div.gesture-meta",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Trackpad.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Trackpad.svelte",
 			"element": "span.gesture-fingers",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/Trackpad.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/Trackpad.svelte",
 			"element": "span.gesture-type",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "div.chrome",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.mac-dots",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.dot",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "The three fake window-control dots of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.chrome-title",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "The file name in a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.live-badge",
 			"count": 3,
 			"kind": "language",
 			"reason": "The « ● live » tag in English (lang=\"en\") of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.chrome-spacer",
 			"count": 2,
 			"kind": "decorative",
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.linux-controls",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.linux-btn",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.win-buttons",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergoptia/WindowChrome.svelte",
+			"file": "apps/site/src/web/routes/ergoptia/WindowChrome.svelte",
 			"element": "span.win-btn",
 			"count": 3,
 			"kind": "decorative",
 			"reason": "An aria-hidden fake window control of a drawn title bar."
 		},
 		{
-			"file": "src/site/routes/ergopti/benchmarks/comparateurs_dispositions.svelte",
+			"file": "apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Puts the layout select on its own line above the comparison."
 		},
 		{
-			"file": "src/site/routes/ergopti/informations/autocritiques.svelte",
+			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
 			"element": "span (none)",
 			"count": 2,
 			"kind": "language",
 			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
 		},
 		{
-			"file": "src/site/routes/ergopti/informations/autocritiques.svelte",
+			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
 			"element": "span.path1",
 			"count": 1,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/ergopti/informations/autocritiques.svelte",
+			"file": "apps/site/src/web/routes/ergopti/informations/autocritiques.svelte",
 			"element": "span.path2",
 			"count": 1,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/ergopti/informations/changelog.svelte",
+			"file": "apps/site/src/web/routes/ergopti/informations/changelog.svelte",
 			"element": "span (none)",
 			"count": 2,
 			"kind": "language",
 			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
 		},
 		{
-			"file": "src/site/routes/ergopti/informations/genese_sources.svelte",
+			"file": "apps/site/src/web/routes/ergopti/informations/genese_sources.svelte",
 			"element": "span.path1",
 			"count": 3,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/ergopti/informations/genese_sources.svelte",
+			"file": "apps/site/src/web/routes/ergopti/informations/genese_sources.svelte",
 			"element": "span.path2",
 			"count": 3,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/ergopti/installation/+page.svelte",
+			"file": "apps/site/src/web/routes/ergopti/installation/+page.svelte",
 			"element": "div (none)",
 			"count": 2,
 			"kind": "layout",
 			"reason": "A 1rem spacer and the flex row of the two PDF links."
 		},
 		{
-			"file": "src/site/routes/ergopti/installation/installation_macos.svelte",
+			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
 			"element": "div.download-buttons",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergopti/installation/installation_macos.svelte",
+			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
 			"element": "div (none)",
 			"count": 5,
 			"kind": "layout",
 			"reason": "Margin spacers between the download blocks of the installation steps."
 		},
 		{
-			"file": "src/site/routes/ergopti/installation/installation_macos.svelte",
+			"file": "apps/site/src/web/routes/ergopti/installation/installation_macos.svelte",
 			"element": "span.nbsp",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Draws the narrow no-break space before a colon as a visible block inside the key (typography.css .nbsp), so the reader sees where it goes."
 		},
 		{
-			"file": "src/site/routes/ergopti/installation/installation_windows.svelte",
+			"file": "apps/site/src/web/routes/ergopti/installation/installation_windows.svelte",
 			"element": "div.download-buttons",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
 		},
 		{
-			"file": "src/site/routes/ergopti/installation/installation_windows.svelte",
+			"file": "apps/site/src/web/routes/ergopti/installation/installation_windows.svelte",
 			"element": "div (none)",
 			"count": 3,
 			"kind": "layout",
 			"reason": "Margin spacers between the download blocks of the installation steps."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div (none)",
 			"count": 9,
 			"kind": "styling-hook",
 			"reason": "The legend boxes of the hand-drawn AZERTY keys and the gap between the hands."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div.keyboard-drawing",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A small drawing of the AZERTY home row, styled in the page; its letters read in order and its legend names it."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div.keyboard-row",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The one row of the AZERTY home-row drawing, centred by the page; its keys read in order."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/distance_doigts_touches.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte",
 			"element": "div.keyboard-key",
 			"count": 8,
 			"kind": "layout",
 			"reason": "One key cap of the home-row drawing, coloured by finger (data-finger); its letter is its text."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/ergopti_plus.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
 			"element": "div (none)",
 			"count": 2,
 			"kind": "layout",
 			"reason": "The aria-hidden border line and the black box that clips the orb animation."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/ergopti_plus.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
 			"element": "div#orb",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Positions the orb animation and its text over it."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/ergopti_plus.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
 			"element": "div.wrap",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden particles of the orb animation."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/ergopti_plus.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
 			"element": "div.c",
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The aria-hidden particles of the orb animation."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/ergopti_plus.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/ergopti_plus.svelte",
 			"element": "div.texte-orb",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Positions the orb animation and its text over it."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/espace_insecable_automatique.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte",
 			"element": "div.encadre",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The framed box of a summary in the main flow; it is part of the text, not tangential to it, so not an aside."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/introduction_ergopti.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte",
 			"element": "span (none)",
 			"count": 3,
 			"kind": "styling-hook",
 			"reason": "The two aria-hidden dashes around the name in the h1 and the hook that tightens its line height."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/introduction_ergopti.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Centres the scroll-down link."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/introduction_ergopti.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte",
 			"element": "div#debut",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The anchor target wrapper of the first part, which has no heading of its own."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/introduction_ergopti.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte",
 			"element": "span.path1",
 			"count": 6,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/introduction_ergopti.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte",
 			"element": "span.path2",
 			"count": 6,
 			"kind": "icon-layer",
 			"reason": "One layer of a two-colour icomoon glyph inside its aria-hidden i; the icon font paints each layer on its own element."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/introduction_ergopti.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/introduction_ergopti.svelte",
 			"element": "span.nowrap",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "Keeps a word and the punctuation after it on one line (white-space: nowrap)."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/optimisation_roulements.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte",
 			"element": "div (none)",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A 20 px spacer between two blocks."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/optimisation_roulements.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte",
 			"element": "span (none)",
 			"count": 7,
 			"kind": "language",
 			"reason": "English words inside French text, marked lang=\"en\" (WCAG 3.1.2); an i element would take the site-wide gradient text style."
 		},
 		{
-			"file": "src/site/routes/ergopti/presentation/optimisation_roulements.svelte",
+			"file": "apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte",
 			"element": "div.keyboard-control-rolls",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Centres the roll picker under the keyboard drawing; the select inside is the named control."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"element": "div.studio-shell",
 			"count": 1,
 			"kind": "layout",
-			"reason": "The Studio shell box and its top bar flex row (src/site/routes/lab/+layout.svelte, owned by another pass)."
+			"reason": "The Studio shell box and its top bar flex row (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"element": "div.studio-bar",
 			"count": 1,
 			"kind": "layout",
-			"reason": "The Studio shell box and its top bar flex row (src/site/routes/lab/+layout.svelte, owned by another pass)."
+			"reason": "The Studio shell box and its top bar flex row (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"element": "span.studio-brand",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The Studio name in the top bar (src/site/routes/lab/+layout.svelte, owned by another pass)."
+			"reason": "The Studio name in the top bar (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"element": "span.studio-brand-name",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The « Ergopti Studio » words beside the mark, hidden on a narrow shell (src/site/routes/lab/+layout.svelte, owned by another pass)."
+			"reason": "The « Ergopti Studio » words beside the mark, hidden on a narrow shell (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"element": "span.visually-hidden",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "Words of the menu button read by screen readers only, before the current tab (src/site/routes/lab/+layout.svelte, owned by another pass)."
+			"reason": "Words of the menu button read by screen readers only, before the current tab (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"element": "div.studio-menu",
 			"count": 1,
 			"kind": "layout",
-			"reason": "The fold-out panel of the tabs and the appearance choice, which the menu button controls; it has no heading (src/site/routes/lab/+layout.svelte, owned by another pass)."
+			"reason": "The fold-out panel of the tabs and the appearance choice, which the menu button controls; it has no heading (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The « Apparence » label of the theme control (src/site/routes/lab/+layout.svelte, owned by another pass)."
+			"reason": "The « Apparence » label of the theme control (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		}
 	],
 	"svelteIgnores": [
 		{
-			"file": "src/site/lib/components/A11ySettings.svelte",
+			"file": "apps/site/src/web/lib/components/A11ySettings.svelte",
 			"codes": ["a11y_click_events_have_key_events", "a11y_no_noninteractive_element_interactions"],
 			"reason": "A click on the dialog backdrop (the dialog element itself) closes it; the keyboard closes it with Escape and the Fermer button."
 		},
 		{
-			"file": "src/site/routes/lab/+layout.svelte",
+			"file": "apps/site/src/web/routes/lab/+layout.svelte",
 			"codes": ["a11y_no_static_element_interactions"],
 			"reason": "The Studio menu panel catches Escape bubbling from its tabs and select to close itself; the panel is not operated itself (owned by another pass, to review)."
 		},
 		{
-			"file": "src/site/routes/ergopti/utilisation/introduction_utilisation.svelte",
+			"file": "apps/site/src/web/routes/ergopti/utilisation/introduction_utilisation.svelte",
 			"codes": ["a11y_no_noninteractive_tabindex"],
 			"reason": "The scrolling table box is a named region that takes the focus so the keyboard can scroll it (WCAG 2.1.1, axe scrollable-region-focusable)."
 		}

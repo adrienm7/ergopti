@@ -28,9 +28,12 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
@@ -45,6 +48,8 @@ const SCRIPTS = [
 	'../a11y_prefs.js',
 	'../page_locale.js',
 	'../theme_choice.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	'../host_bridge.js',
 	'../layout_analysis/_generated/analysis_data.js',
@@ -167,7 +172,7 @@ test('another layout of the library types its own characters', () => {
 
 test('the frame takes ?layout= and the former anchors, in French, one spelling on both sides', async () => {
 	const link = await import(
-		pathToFileURL(path.join(REPO_ROOT, 'src', 'site', 'lib', 'js', 'tryLink.js')).href
+		pathToFileURL(path.join(repoPaths.abs('site'), 'lib', 'js', 'tryLink.js')).href
 	);
 	const page = 'https://x/ui/layout_try/index.html';
 	assert.equal(link.trySrc(page, '', ''), page + '?lang=fr');
@@ -197,7 +202,7 @@ test('the frame takes ?layout= and the former anchors, in French, one spelling o
 
 test('the site lists the tab, frames the page and redirects the former page there', async () => {
 	const nav = await import(
-		pathToFileURL(path.join(REPO_ROOT, 'src', 'site', 'lib', 'js', 'siteNavigation.js')).href
+		pathToFileURL(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js')).href
 	);
 	assert.ok(
 		nav.LAB_PAGES.some((entry) => entry.route === '/lab/essayer' && entry.label === 'Essayer'),
@@ -253,16 +258,14 @@ test('the site lists the tab, frames the page and redirects the former page ther
 		forward('/utilisation', 'https://x/utilisation#linux'),
 		'/ergopti/installation#linux'
 	);
-	const route = read(
-		path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', 'essayer', '+page.svelte')
-	);
+	const route = read(path.join(repoPaths.abs('site'), 'routes', 'lab', 'essayer', '+page.svelte'));
 	assert.ok(
 		route.includes("asset('ergopti_plus/_shared/ui/layout_try/index.html')"),
 		'the tab frames the page'
 	);
 	assert.ok(route.includes('TRY_LAYOUT_MESSAGE'), 'the tab follows the layout picked');
 	const former = read(
-		path.join(REPO_ROOT, 'src', 'site', 'routes', 'ergopti', 'utilisation', '+page.svelte')
+		path.join(repoPaths.abs('site'), 'routes', 'ergopti', 'utilisation', '+page.svelte')
 	);
 	assert.ok(
 		former.includes('<LegacyRedirect from="/ergopti/utilisation" />'),
@@ -273,7 +276,7 @@ test('the site lists the tab, frames the page and redirects the former page ther
 	// then stayed on the former address.
 	const legacyRoutes = Object.keys(nav.LEGACY_PAGES);
 	for (const from of legacyRoutes) {
-		const dir = path.join(REPO_ROOT, 'src', 'site', 'routes', ...from.split('/').filter(Boolean));
+		const dir = path.join(repoPaths.abs('site'), 'routes', ...from.split('/').filter(Boolean));
 		assert.ok(
 			read(path.join(dir, '+page.svelte')).includes(`<LegacyRedirect from="${from}" />`),
 			`${from} renders the redirect`
@@ -302,10 +305,10 @@ test('the page loads its scripts in order and its strings exist in 21 locales', 
 		keys.add(`layout_analysis.filter.origin_${origin}`);
 	assert.ok(keys.size >= MIN_KEYS, `only ${keys.size} keys were found`);
 	const order = JSON.parse(read(shared('core', 'i18n', 'data', 'locale_order.json'))).order;
-	const en = JSON.parse(read(path.join(LOCALES_DIR, 'en.json')));
+	const en = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, 'en.json'))));
 	const placeholders = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 	for (const lang of order) {
-		const catalogue = JSON.parse(read(path.join(LOCALES_DIR, `${lang}.json`)));
+		const catalogue = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, `${lang}.json`))));
 		for (const key of keys) {
 			assert.equal(typeof catalogue[key], 'string', `${lang}.json lacks ${key}`);
 			assert.deepEqual(placeholders(catalogue[key]), placeholders(en[key]), `${lang} ${key}`);

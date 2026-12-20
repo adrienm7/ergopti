@@ -31,15 +31,15 @@ node_modules/
 /build/
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
-# The browser hotstring engine's coverage and mutation reports (its Stryker
-# sandbox is .stryker-tmp/ below)
-**/hotstrings-web/coverage/
-**/hotstrings-web/reports/
 # Promo video: links into static/ and generated audio (recreated by
 # src/common/scripts/prepare.mjs), figures measured at every run, and renders
 /apps/video/public/
 /apps/video/_generated/
 /apps/video/out/
+# The browser hotstring engine's coverage and mutation reports (its Stryker
+# sandbox is .stryker-tmp/ below)
+**/hotstrings-web/coverage/
+**/hotstrings-web/reports/
 
 
 

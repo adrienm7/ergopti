@@ -354,6 +354,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-github-api-read.cjs"],
 			"repro": "node tools/test/test-github-api-read.cjs"
+		},
+		{
+			"id": "package-publication",
+			"ordinal": 818,
+			"name": "the Publish packages workflow releases every public package whose version its registry lacks, through OIDC with no stored token",
+			"cmd": "node",
+			"args": ["tools/test/test-package-publication.cjs"],
+			"repro": "npm run test:package-publication"
 		}
 	]
 }

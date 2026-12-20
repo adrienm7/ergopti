@@ -46,6 +46,11 @@
 //    - data-i18n-placeholder="key" → element.placeholder (inputs)
 //    - data-i18n-option-prefix     → marks a <select> whose <option> values
 //                                    follow the pattern "key_prefix.<value>"
+// 8. Product names — a value names a product through {@app}, {@layout}...,
+//    never typed (maintainer decision 2026-12-17). Every string entering the
+//    store is filled from ERGOPTI_IDENTIFIERS.product_names
+//    (_generated/identifiers.js, which each page loads before this script),
+//    as the Lua and AutoHotkey loaders fill theirs.
 // ==============================================================================
 
 (function () {
@@ -111,6 +116,36 @@
 		});
 	}
 
+	var PRODUCT_PLACEHOLDER = /\{@([a-z][a-z0-9_]*)\}/g;
+
+	/**
+	 * Fills every product placeholder of one text from the generated names.
+	 * @param {string} text A catalogue value.
+	 * @returns {string}
+	 */
+	function fill_product_names(text) {
+		if (typeof text !== 'string' || text.indexOf('{@') === -1) return text;
+		if (typeof ERGOPTI_IDENTIFIERS === 'undefined')
+			throw new Error('[i18n] _generated/identifiers.js must load before i18n.js.');
+		var names = ERGOPTI_IDENTIFIERS.product_names;
+		return text.replace(PRODUCT_PLACEHOLDER, function (whole, name) {
+			if (!Object.prototype.hasOwnProperty.call(names, name))
+				throw new Error('[i18n] Unknown product placeholder ' + whole + '.');
+			return names[name];
+		});
+	}
+
+	/** A copy of a string map with every product placeholder filled. */
+	function with_product_names(strings) {
+		var out = {};
+		Object.keys(strings).forEach(function (k) {
+			out[k] = fill_product_names(strings[k]);
+		});
+		return out;
+	}
+
+	window.i18n_fill_product_names = fill_product_names;
+
 	/** The strings delivered so far, whoever delivered them. */
 	function current_store() {
 		var store = window._i18n_strings;
@@ -133,7 +168,7 @@
 		// Merged, never replaced: the newest delivery wins key by key, and a key
 		// a host already delivered survives a later, smaller map
 		var incoming = strings && typeof strings === 'object' ? strings : {};
-		window._i18n_strings = overlaid(current_store(), incoming);
+		window._i18n_strings = with_product_names(overlaid(current_store(), incoming));
 		apply_to_dom(window._i18n_strings);
 		announce_applied();
 	}
@@ -204,6 +239,10 @@
 	// which was wrong in every other locale; page_locale.js sets both as this
 	// script runs, in the head, not at DOMContentLoaded, so no text the body
 	// draws first is read in French (UPD-12).
+	// A host may have seeded raw catalogue values before this script ran.
+	if (window._i18n_strings && typeof window._i18n_strings === 'object')
+		window._i18n_strings = with_product_names(window._i18n_strings);
+
 	var active_code = window._i18n_locale || 'fr';
 	window.setPageLocale(active_code);
 

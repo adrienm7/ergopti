@@ -14,7 +14,7 @@ end
 local function with_frame(driver, language, body)
 	local Paths = require("core.fs.engine.paths")
 	local corpus = assert(Json.decode(read(Paths.shared("tests/corpus/menus/layout_caption_values.json"))))
-	local captions = assert(Json.decode(read(Paths.shared("core/i18n/data/locales/" .. language .. ".json"))))
+	local captions = assert(require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(Paths.shared("core/i18n/data/locales/" .. language .. ".json")))))
 	local rows = corpus.rows
 	rows[2].platforms = {driver == "macos" and "hs" or "linux"}
 	local path = os.tmpname()

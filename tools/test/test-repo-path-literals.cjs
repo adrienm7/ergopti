@@ -249,9 +249,10 @@ if (require.main === module)
 			// reach repository folders only through manifest ids (repository_root.ts).
 			`${repoPaths.rel('hotstrings_web')}/**`,
 			// A module's manifests name its files relative to the module folder by
-			// their schema (module.json entry and where, package.json main).
-			`${repoPaths.rel('packages')}/*/*/module.json`,
-			`${repoPaths.rel('packages')}/*/*/package.json`,
+			// their schema (module.json entry and where, package.json main, exports
+			// and files), never a folder of the repository.
+			`${repoPaths.rel('packages')}/**/module.json`,
+			`${repoPaths.rel('packages')}/**/package.json`,
 			'apps/*/module.json',
 			'apps/*/package.json'
 		],

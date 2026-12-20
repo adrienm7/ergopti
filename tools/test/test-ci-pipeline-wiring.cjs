@@ -545,6 +545,12 @@ const STEP_CONDITIONS = [
 		'${{ !cancelled() && matrix.group }}'
 	],
 	[MACOS_BOX, 'test-hs', 'Retain macOS Lua timing diagnostics', '${{ !cancelled() }}'],
+	// The site receipts exist only when the persisted plan ran the site chain.
+	...[
+		'Receive stable production browser proof',
+		'Receive development production browser proof',
+		'Require both exact Build and browser receipts'
+	].map((name) => [COMMON_BOX, 'common-verdict', name, 'inputs.site']),
 	[
 		COMMON_BOX,
 		'shared-validation',
@@ -978,9 +984,33 @@ const STEP_CONDITIONS = [
 	],
 	// The Unit matrix has two kinds of rows: a module group on Ubuntu's LuaJIT,
 	// or a distribution's own LuaJIT in a container. Each row runs its own kind.
-	[LINUX_BOX, 'test-linux', 'Install LuaJIT and native event dependencies', 'matrix.group'],
-	[LINUX_BOX, 'test-linux', 'Run the driver unit test suite', 'matrix.group'],
-	[LINUX_BOX, 'test-linux', 'Record mandatory unit evidence', 'matrix.group'],
+	// A group row asks the change impact plan first; a row the plan leaves out
+	// runs nothing and records its scoped-out envelope instead.
+	[LINUX_BOX, 'test-linux', "Select this row's tests from the change impact plan", 'matrix.group'],
+	[
+		LINUX_BOX,
+		'test-linux',
+		'Install LuaJIT and native event dependencies',
+		"matrix.group && steps.unit-scope.outputs.run == 'true'"
+	],
+	[
+		LINUX_BOX,
+		'test-linux',
+		'Run the driver unit test suite',
+		"matrix.group && steps.unit-scope.outputs.run == 'true'"
+	],
+	[
+		LINUX_BOX,
+		'test-linux',
+		'Record a Unit row the change impact plan left out',
+		"matrix.group && steps.unit-scope.outputs.run == 'false'"
+	],
+	[
+		LINUX_BOX,
+		'test-linux',
+		'Record mandatory unit evidence',
+		"matrix.group && steps.unit-scope.outputs.run == 'true'"
+	],
 	[LINUX_BOX, 'test-linux', "The unit suite on this distribution's LuaJIT", 'matrix.distro'],
 	[
 		LINUX_BOX,
@@ -1326,7 +1356,8 @@ const RELEASE_ORDER = [
 // Seven days on a release run, so a next-day "Re-run failed jobs" still finds
 // the gated files; package-windows runs on release runs only.
 const ASSET_RETENTION = new Map([
-	['assets-macos', '${{ inputs.release && 7 || 1 }}'],
+	// Inside the shared build-macos action, whose release input is a string.
+	['assets-macos', "${{ inputs.release == 'true' && 7 || 1 }}"],
 	['assets-windows', '7'],
 	['assets-linux', "${{ inputs.release == 'true' && 7 || 1 }}"]
 ]);
@@ -1465,7 +1496,18 @@ for (const [key, value] of planOutputs) {
 	if (!owner) {
 		errors.push(`${ROOT} output ${key} reads step '${source[1]}', which ${ROOT} does not have`);
 	} else if (
-		!(source[1] === 'scope' && ['lane_windows', 'lane_macos', 'lane_linux'].includes(key)) &&
+		!(
+			source[1] === 'scope' &&
+			[
+				'lane_windows',
+				'lane_macos',
+				'lane_linux',
+				'unit_scope_windows',
+				'unit_scope_macos',
+				'unit_scope_linux',
+				'common_site'
+			].includes(key)
+		) &&
 		!(
 			source[1] === 'qualification' &&
 			key === 'native_qualification_profile' &&
@@ -1561,7 +1603,8 @@ function commonPlanProblems(files) {
 		});
 		assert.equal(unit.env.COMMON_LOT, '${{ matrix.lot }}');
 		assert.equal(unit.env.COMMON_PLAN, '${{ inputs.common_plan }}');
-		assert.equal(common.jobs['common-e2e'].env.COMMON_PLAN, '${{ inputs.common_plan }}');
+		// The verdict admits every Unit and Integration lot against the whole plan.
+		assert.equal(common.jobs['common-verdict'].env.COMMON_PLAN, '${{ inputs.common_plan }}');
 		assert.deepEqual(
 			unit.steps.filter((step) => step.id === 'common-lot'),
 			[
@@ -2243,6 +2286,17 @@ function callerInputProblems(id, inputs) {
 				problems.push('Common plan must come from the mandatory shallow formatter owner');
 			continue;
 		}
+		// Each lane receives its own Unit scope, Common the site chain decision.
+		if (key === 'unit_scope' && id !== 'core') {
+			if (value !== `\${{ needs.${ROOT}.outputs.unit_scope_${id} }}`)
+				problems.push(`caller ${id} must pass its own Unit scope, got: ${value}`);
+			continue;
+		}
+		if (key === 'site' && id === 'core') {
+			if (value !== `\${{ needs.${ROOT}.outputs.common_site == 'true' }}`)
+				problems.push(`Common must receive the site chain decision as a Boolean, got: ${value}`);
+			continue;
+		}
 		if (value !== `\${{ needs.${ROOT}.outputs.${key} }}`) {
 			problems.push(
 				`caller ${id} must pass ${key}: \${{ needs.${ROOT}.outputs.${key} }}, got: ${value}`
@@ -2426,31 +2480,81 @@ function commonVerdictProblems(source) {
 	const problems = [];
 	try {
 		const job = YAML.parse(source, { uniqueKeys: true }).jobs['common-verdict'];
+		const site = 'inputs.site';
 		assert.deepEqual(job, {
 			name: 'Verdict (All mandatory results)',
-			needs: ['common-site-judge'],
+			needs: [
+				'common-integration',
+				'common-e2e',
+				'common-e2e-studio',
+				'common-build',
+				'common-site-a11y',
+				'common-testbuild',
+				'common-site-judge'
+			],
 			if: 'always()',
 			'runs-on': 'ubuntu-latest',
 			permissions: { contents: 'read', actions: 'read' },
 			env: {
+				COMMON_PLAN: '${{ inputs.common_plan }}',
+				COMMON_PREDECESSOR_RESULT: '${{ needs.common-integration.result }}',
 				SITE_PREDECESSOR_RESULT: '${{ needs.common-site-judge.result }}',
-				GH_TOKEN: '${{ github.token }}'
+				GH_TOKEN: '${{ github.token }}',
+				ERGOPTI_DEV_RELEASE_RELEASE: '${{ inputs.release }}',
+				ERGOPTI_DEV_RELEASE_PRERELEASE: '${{ inputs.prerelease }}',
+				ERGOPTI_DEV_RELEASE_CHANNEL: '${{ inputs.channel }}',
+				ERGOPTI_DEV_RELEASE_TAG: '${{ inputs.tag }}',
+				ERGOPTI_DEV_RELEASE_VERSION: '${{ inputs.version }}'
 			},
 			steps: [
 				{ uses: 'actions/checkout@v4' },
-				{ uses: 'actions/setup-node@v4', with: { 'node-version-file': '.node-version' } },
+				{
+					uses: 'actions/setup-node@v4',
+					with: { 'node-version-file': '.node-version', cache: 'npm' }
+				},
+				{
+					name: 'Download exact source-bound qualification',
+					uses: 'actions/download-artifact@v4',
+					with: { name: 'assets-qualification-core-js', path: 'qualification' }
+				},
+				{
+					name: 'Download completed feature timings',
+					uses: 'actions/download-artifact@v4',
+					with: { pattern: 'core-js-timings-*', path: 'feature-timings' }
+				},
+				{ run: 'npm ci' },
+				{
+					name: 'Require every declared check exactly once',
+					run: scoped.contract.receipt_consumers[0].body + '\n'
+				},
+				{
+					name: 'Download the original validated plan',
+					uses: 'actions/download-artifact@v4',
+					with: {
+						name: 'ci-publication-plan-${{ github.sha }}-${{ github.run_id }}',
+						path: 'publication-plan'
+					}
+				},
+				{
+					name: 'Require the site chain the plan decided',
+					env: { NEEDS: '${{ toJSON(needs) }}', CI_SITE: '${{ inputs.site }}' },
+					run: 'node tools/ci/common-site-verdict.cjs publication-plan/ci-publication-plan.json'
+				},
 				{
 					name: 'Receive stable production browser proof',
+					if: site,
 					uses: 'actions/download-artifact@v4',
 					with: { name: 'common-site-testbuild-main', path: 'site-proof/main' }
 				},
 				{
 					name: 'Receive development production browser proof',
+					if: site,
 					uses: 'actions/download-artifact@v4',
 					with: { name: 'common-site-testbuild-dev', path: 'site-proof/dev' }
 				},
 				{
 					name: 'Require both exact Build and browser receipts',
+					if: site,
 					run: 'node tools/ci/site-verdict.cjs verify site-proof'
 				}
 			]
@@ -2589,7 +2693,7 @@ function commonSiteProblems(source) {
 		command(
 			build,
 			'Build and seal production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- src/site/static/CNAME build/CNAME\nmv build "$bundle/site"\nnode tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
+			'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- apps/site/src/web/static/CNAME build/CNAME\nmv build "$bundle/site"\nnode tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
 		);
 		same(
 			build.steps[5],
@@ -2823,7 +2927,7 @@ function siteDeploymentProblems(source) {
 			job.steps.forEach((step, index) => {
 				if (step['continue-on-error'] !== undefined)
 					errors.push('publication step continue-on-error');
-				const gated = job === pre && index >= 3;
+				const gated = job === pre && index >= 4;
 				if (gated)
 					same(step.if, SITE_NOT_SUPERSEDED_STEP, 'receiver step skips a superseded source');
 				else if (step.if !== undefined) errors.push('publication step if');
@@ -2843,15 +2947,33 @@ function siteDeploymentProblems(source) {
 				'canonical receiver runtime'
 			);
 		}
-		same(pre.steps.length, 8, 'closed preflight steps');
+		same(pre.steps.length, 9, 'closed preflight steps');
 		same(deploy.steps.length, 8, 'closed publication steps');
+		// The producer's persisted plan says whether it tested its own site or
+		// reuses the site of the green run it names.
 		same(
 			pre.steps[2],
+			{
+				name: "Receive the producer's persisted plan",
+				uses: 'actions/download-artifact@v4',
+				with: {
+					pattern: 'ci-publication-plan-*',
+					'merge-multiple': true,
+					'run-id':
+						"${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}",
+					'github-token': '${{ github.token }}',
+					path: '${{ runner.temp }}/producer-plan'
+				}
+			},
+			'producer plan receiving'
+		);
+		same(
+			pre.steps[3],
 			{
 				name: 'Admit exact completed producer',
 				id: 'admit',
 				env: { GH_TOKEN: '${{ github.token }}' },
-				run: 'node tools/ci/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/site-admission.json"'
+				run: 'node tools/ci/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"'
 			},
 			'actual metadata admission'
 		);
@@ -2868,7 +2990,7 @@ function siteDeploymentProblems(source) {
 			}
 		});
 		same(
-			pre.steps[3],
+			pre.steps[4],
 			{
 				name: 'Checkout exact producer source',
 				if: SITE_NOT_SUPERSEDED_STEP,
@@ -2882,7 +3004,7 @@ function siteDeploymentProblems(source) {
 			'exact read-only source checkout'
 		);
 		same(
-			pre.steps[4],
+			pre.steps[5],
 			downloaded(
 				'steps.admit.outputs',
 				'build_artifact_id',
@@ -2893,7 +3015,7 @@ function siteDeploymentProblems(source) {
 			'preflight exact build ID'
 		);
 		same(
-			pre.steps[5],
+			pre.steps[6],
 			downloaded(
 				'steps.admit.outputs',
 				'testbuild_artifact_id',
@@ -2908,7 +3030,7 @@ function siteDeploymentProblems(source) {
 			admission +
 			'/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"';
 		same(
-			pre.steps[6],
+			pre.steps[7],
 			{
 				name: 'Verify tested bytes and source',
 				if: SITE_NOT_SUPERSEDED_STEP,
@@ -2918,7 +3040,7 @@ function siteDeploymentProblems(source) {
 			'preflight actual byte and proof receiving'
 		);
 		same(
-			pre.steps[7],
+			pre.steps[8],
 			{
 				name: 'Retain admitted producer identity',
 				if: SITE_NOT_SUPERSEDED_STEP,
@@ -2995,7 +3117,7 @@ function siteDeploymentProblems(source) {
 			'dev) DEPLOY_DIR=dev; LABEL=ergopti.fr/dev/ ;;',
 			'*) exit 1 ;;',
 			'SITE="$RUNNER_TEMP/received-site/site"',
-			'cmp -- src/site/static/CNAME "$SITE/CNAME"',
+			'cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"',
 			'if [[ "$SITE_TARGET" == main ]]; then',
 			'test ! -e "$SITE/dev"',
 			'node "$GITHUB_WORKSPACE/tools/ci/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"',
@@ -3008,7 +3130,7 @@ function siteDeploymentProblems(source) {
 			'cp -r "$SITE"/. "$GHP"/',
 			'rm -rf "${GHP:?}/$DEPLOY_DIR"',
 			'cp -r "$SITE"/. "$GHP/$DEPLOY_DIR/"',
-			'cmp -- src/site/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"',
+			'cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"',
 			'touch "$GHP/.nojekyll"',
 			'git -C "$GHP" add -A',
 			'if git -C "$GHP" diff --cached --quiet; then',
@@ -3026,7 +3148,7 @@ function siteDeploymentProblems(source) {
 		)
 			errors.push('no source rebuild or default event identity fallback');
 		if (
-			publish.run.indexOf('cmp -- src/site/static/CNAME "$SITE/CNAME"') >
+			publish.run.indexOf('cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"') >
 			publish.run.indexOf('git config')
 		)
 			errors.push('domain before mutation');
@@ -3118,7 +3240,7 @@ const SITE_BUILD_REFUSALS = [
 		'      - name: Test received production site — ${{ matrix.lot }}\n',
 		'      - name: Test received production site — ${{ matrix.lot }}\n        if: false\n'
 	],
-	['unverified domain', '          cmp -- src/site/static/CNAME build/CNAME\n', ''],
+	['unverified domain', '          cmp -- apps/site/src/web/static/CNAME build/CNAME\n', ''],
 	[
 		'unsealed output',
 		'          node tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n',
@@ -3255,7 +3377,7 @@ const SITE_DEPLOY_REFUSALS = [
 	['missing root nojekyll', '          touch "$GHP/.nojekyll"\n', ''],
 	[
 		'missing copied domain check',
-		'          cmp -- src/site/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"\n',
+		'          cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"\n',
 		''
 	],
 	['wrong commit source', 'from ${SITE_SOURCE_SHA}', 'from ${GITHUB_SHA}']
@@ -3291,6 +3413,7 @@ function commonProblems(files) {
 			.trimEnd();
 	const callerInputs =
 		'    with:\n      common_plan: ${{ needs.prepare-common.outputs.plan }}\n' +
+		"      site: ${{ needs.validate.outputs.common_site == 'true' }}\n" +
 		COMMON_INPUTS.map(
 			(key) =>
 				`      ${key}: \${{ needs.validate.outputs.${key}${key === 'release' ? " == 'true'" : ''} }}`
@@ -3299,7 +3422,15 @@ function commonProblems(files) {
 		problems.push('Common caller must forward exactly the five canonical plan inputs');
 	const dependencies = {
 		'shared-validation': [],
-		'common-verdict': ['common-site-judge'],
+		'common-verdict': [
+			'common-integration',
+			'common-e2e',
+			'common-e2e-studio',
+			'common-build',
+			'common-site-a11y',
+			'common-testbuild',
+			'common-site-judge'
+		],
 		'common-integration': ['shared-validation'],
 		'common-e2e': ['common-integration'],
 		'common-e2e-studio': ['common-integration'],
@@ -3323,7 +3454,14 @@ function commonProblems(files) {
 			if (
 				job &&
 				pipeline.field(job.body, key) !==
-					(id === 'common-verdict' && key === 'if' ? 'always()' : null)
+					(key !== 'if'
+						? null
+						: id === 'common-verdict'
+							? 'always()'
+							: // The site chain runs when the persisted plan says so.
+								['common-e2e', 'common-e2e-studio'].includes(id)
+								? 'inputs.site'
+								: null)
 			)
 				problems.push(id + ' must set no ' + key);
 		if (!job || pipeline.field(job.body, 'runs-on') !== commonRunner(id))
@@ -3349,18 +3487,18 @@ function commonProblems(files) {
 		['RELEASE', 'PRERELEASE', 'CHANNEL', 'TAG', 'VERSION']
 			.map((key) => `      ERGOPTI_DEV_RELEASE_${key}: \${{ inputs.${key.toLowerCase()} }}`)
 			.join('\n');
-	for (const job of [child, integration, browser])
+	for (const job of [child, integration, verdict])
 		if (
 			!job ||
 			fieldBlock(job.body, 'env') !==
-				(job !== browser
+				(job !== verdict
 					? environment.replace(
 							'    env:\n',
 							'    env:\n      COMMON_LOT: ${{ matrix.lot }}\n      COMMON_PLAN: ${{ inputs.common_plan }}\n'
 						)
 					: environment.replace(
 							'    env:\n',
-							'    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}\n      GH_TOKEN: ${{ github.token }}\n'
+							'    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}\n'
 						))
 		)
 			problems.push('Common must retain exact qualification input bindings');
@@ -3375,12 +3513,12 @@ function commonProblems(files) {
 			onStart < 0 ||
 			permissionStart <= onStart ||
 			!trigger.startsWith('on:\n  workflow_call:\n    inputs:\n') ||
-			JSON.stringify(names) !== JSON.stringify(['common_plan', ...COMMON_INPUTS]) ||
+			JSON.stringify(names) !== JSON.stringify(['common_plan', 'site', ...COMMON_INPUTS]) ||
 			[...trigger.matchAll(/^ {2}([a-z_]+):$/gm)].some((match) => match[1] !== 'workflow_call')
 		)
 			problems.push('Common must accept only its exact workflow_call interface');
-		for (const key of ['common_plan', ...COMMON_INPUTS]) {
-			const type = key === 'release' ? 'boolean' : 'string';
+		for (const key of ['common_plan', 'site', ...COMMON_INPUTS]) {
+			const type = key === 'release' || key === 'site' ? 'boolean' : 'string';
 			if (
 				!new RegExp(
 					'^ {6}' +
@@ -3446,8 +3584,9 @@ function commonProblems(files) {
 			'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }}'
 	)
 		problems.push('Common must dispatch the exact suite and feature from its declared matrix');
+	// The verdict admits the Unit lots: the E2E job that held it may be skipped.
 	const consumer = scoped.contract.receipt_consumers[0];
-	exactStep(browser, consumer.step, consumer.body);
+	exactStep(verdict, consumer.step, consumer.body);
 	for (const [name, artifact, directory] of [
 		[
 			'Download exact source-bound qualification',
@@ -3456,8 +3595,8 @@ function commonProblems(files) {
 		],
 		['Download completed feature timings', 'pattern: core-js-timings-*', 'feature-timings']
 	]) {
-		const matches = browser
-			? pipeline.steps(browser.body).filter((step) => step.name === name)
+		const matches = verdict
+			? pipeline.steps(verdict.body).filter((step) => step.name === name)
 			: [];
 		if (
 			matches.length !== 1 ||
@@ -3495,14 +3634,13 @@ function commonProblems(files) {
 		pipeline.steps(browser.body).some((step) => step.name === 'Test shared layout editor page')
 	)
 		problems.push('The layout editor walk must run once, in its own E2E job');
-	if (browser) {
-		const steps = pipeline.steps(browser.body);
+	if (verdict) {
+		// The Unit lots are admitted before the site chain is judged.
+		const steps = pipeline.steps(verdict.body);
 		const admission = steps.findIndex((step) => step.name === consumer.step);
-		const firstSetup = steps.findIndex(
-			(step) => pipeline.stepField(step.body, 'uses') === 'actions/setup-python@v5'
-		);
-		if (admission < 0 || admission >= firstSetup)
-			problems.push('Unit receipt admission must precede all browser preparation');
+		const site = steps.findIndex((step) => step.name === 'Require the site chain the plan decided');
+		if (admission < 0 || site < 0 || admission >= site)
+			problems.push('Unit receipt admission must precede the site chain verdict');
 	}
 	if (common)
 		problems.push(
@@ -3532,11 +3670,7 @@ for (const [label, from, to] of [
 
 for (const [label, from, to] of [
 	['missing site Verdict', '  common-verdict:\n', '  missing-verdict:\n'],
-	[
-		'Verdict wrong predecessor',
-		'    needs: [common-site-judge]\n',
-		'    needs: [common-testbuild]\n'
-	],
+	['Verdict wrong predecessor', '      - common-site-judge\n', ''],
 	[
 		'Verdict forged aggregate',
 		'      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n',
@@ -3622,8 +3756,8 @@ for (const [label, from, to] of [
 mustCatch(
 	'prepared matrix cannot become a release caller input',
 	ENTRY,
-	"    uses: ./.github/workflows/ci-common.yml\n    permissions:\n      contents: read\n      actions: read\n    with:\n      common_plan: ${{ needs.prepare-common.outputs.plan }}\n      release: ${{ needs.validate.outputs.release == 'true' }}\n      version: ${{ needs.validate.outputs.version }}\n      tag: ${{ needs.validate.outputs.tag }}\n",
-	"    uses: ./.github/workflows/ci-common.yml\n    permissions:\n      contents: read\n      actions: read\n    with:\n      common_plan: ${{ needs.prepare-common.outputs.plan }}\n      release: ${{ needs.validate.outputs.release == 'true' }}\n      version: ${{ needs.validate.outputs.version }}\n      tag: ${{ needs.prepare-common.outputs.matrix }}\n",
+	'      version: ${{ needs.validate.outputs.version }}\n      tag: ${{ needs.validate.outputs.tag }}\n      prerelease: ${{ needs.validate.outputs.prerelease }}\n      channel: ${{ needs.validate.outputs.channel }}\n\n',
+	'      version: ${{ needs.validate.outputs.version }}\n      tag: ${{ needs.prepare-common.outputs.matrix }}\n      prerelease: ${{ needs.validate.outputs.prerelease }}\n      channel: ${{ needs.validate.outputs.channel }}\n\n',
 	planReferenceProblems
 );
 for (const [what, file, from, to] of [
@@ -3677,7 +3811,12 @@ for (const [what, file, from, to] of [
 				'      ERGOPTI_DEV_RELEASE_RELEASE: false\n'
 			)
 	],
-	['Common changes input type', COMMON_BOX, '        type: boolean\n', '        type: string\n'],
+	[
+		'Common changes input type',
+		COMMON_BOX,
+		'resolved a release\n        required: true\n        type: boolean\n',
+		'resolved a release\n        required: true\n        type: string\n'
+	],
 	[
 		'Common drops shared command',
 		COMMON_BOX,
@@ -3816,7 +3955,8 @@ function checkCommonReceiptConsumer() {
 	const owners = scoped.contract.receipt_consumers.filter((owner) => owner.file === COMMON_BOX);
 	assert.equal(owners.length, 1);
 	const owner = owners[0];
-	assert.equal(owner.job, 'common-e2e');
+	// The verdict admits the Unit lots: the site chain that held it may be skipped.
+	assert.equal(owner.job, 'common-verdict');
 	assert.equal(owner.scope, 'core-js-suite');
 	assert.equal(owner.issuer_job, 'shared-validation');
 	assert.equal(owner.issuer_step, 'Run shared validation suite');
@@ -4486,7 +4626,6 @@ function permissionProblems(files) {
 		`${ENTRY}:core`,
 		// The path scope reads the last green dev run from the CI run listing.
 		`${ENTRY}:validate`,
-		`${COMMON_BOX}:common-e2e`,
 		`${COMMON_BOX}:common-verdict`,
 		`${ENTRY}:macos`,
 		`${MACOS_BOX}:e2e-hs`,
@@ -4667,7 +4806,6 @@ assert.deepEqual(
 );
 for (const [rel, id] of [
 	[ENTRY, 'core'],
-	[COMMON_BOX, 'common-e2e'],
 	[COMMON_BOX, 'common-verdict'],
 	[RELEASE_BOX, 'publication-plan']
 ]) {
@@ -4692,6 +4830,7 @@ for (const [rel, id] of [
 	[ENTRY, 'macos'],
 	[ENTRY, 'linux'],
 	[COMMON_BOX, 'shared-validation'],
+	[COMMON_BOX, 'common-e2e'],
 	[COMMON_BOX, 'common-build'],
 	[COMMON_BOX, 'common-testbuild'],
 	[WINDOWS_BOX, 'launch-windows'],
@@ -6340,7 +6479,9 @@ function cancellationFor(value, github) {
 	if (value === 'true' || value === 'false') return value === 'true';
 	const expression = /^\$\{\{\s*(.*?)\s*\}\}$/.exec(value ?? '')?.[1];
 	if (expression === undefined) throw new Error('The cancellation expression is unavailable.');
-	const result = require('node:vm').runInNewContext(expression, { github }, { timeout: 100 });
+	// The bound only stops a runaway expression: on a loaded host the vm watchdog
+	// fired after 100 ms even for 1 + 1 (2026-12-19, 33 Node processes at 85 % CPU).
+	const result = require('node:vm').runInNewContext(expression, { github }, { timeout: 5000 });
 	if (typeof result !== 'boolean') throw new Error('Cancellation must be a Boolean.');
 	return result;
 }
@@ -6377,7 +6518,7 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 		if (!readers[id] || readers[id].if !== undefined)
 			errors.push(`the ${id} screen reader walk must run on every push`);
 	const voiceOverRuns = (github) =>
-		require('node:vm').runInNewContext(readers.voiceover.if, { github }, { timeout: 100 });
+		require('node:vm').runInNewContext(readers.voiceover.if, { github }, { timeout: 5000 });
 	for (const [github, expected] of [
 		[{ ref: 'refs/heads/main', base_ref: '', event_name: 'push' }, true],
 		[{ ref: 'refs/pull/7/merge', base_ref: 'main', event_name: 'pull_request' }, true],
@@ -9062,7 +9203,10 @@ require('./test-macos-dev-qualification-deferral.cjs').run({ includeLeafControls
 
 // GitHub Pages reads the domain from the deployed root after each replacement.
 const siteRoot = path.resolve(__dirname, '../..');
-assert.equal(fs.readFileSync(path.join(siteRoot, 'src/site/static/CNAME'), 'utf8'), 'ergopti.fr\n');
+assert.equal(
+	fs.readFileSync(path.join(siteRoot, 'apps/site/src/web/static/CNAME'), 'utf8'),
+	'ergopti.fr\n'
+);
 const siteWorkflow = fs.readFileSync(
 	path.join(siteRoot, '.github/workflows/deploy-site.yml'),
 	'utf8'
@@ -9283,36 +9427,51 @@ for (const [label, before, after] of [
 	);
 }
 
-// Producer diagnostics run after earlier refusals, but never after cancellation.
-// The existing condition loop also rejects removal, false, success and missing steps.
-for (const name of [
-	'Prepare genuine pinned Go toolchain',
-	'Acquire and verify genuine pinned upstream inputs',
-	'Build and admit the actual native source asset'
-]) {
-	const head = `      - name: ${name}\n`;
-	for (const changed of ['always()', 'failure()', '${{ !cancelled() && false }}']) {
-		mustCatch(
-			`native producer diagnostic ${name}: invalid condition ${changed}`,
-			MACOS_BOX,
-			macConditionalPrefix(head, 'e2e-ollama-build'),
-			head + `        if: ${changed}\n`,
-			stepProblems
+// The clean producer steps live in the shared build-managed-ollama action
+// (219235410f): its call carries the role guard, and inside it each step runs
+// only after the earlier ones passed. None may gain a predicate of its own or
+// swallow its failure. The existing condition loop also rejects a changed call.
+{
+	const producer = pipeline.jobs(MACOS_BOX).find((job) => job.id === 'e2e-ollama-build');
+	assert.ok(producer, 'the clean native build cell exists');
+	const source = rawSourceFiles.find((file) => file.rel === MACOS_BOX).text;
+	for (const name of [
+		'Prepare genuine pinned Go toolchain',
+		'Acquire and verify genuine pinned upstream inputs',
+		'Build and admit the actual native source asset'
+	]) {
+		const head = `      - name: ${name}\n`;
+		const found = pipeline.steps(producer.body).filter((step) => step.name === name);
+		assert.equal(found.length, 1, 'one exact native producer step: ' + name);
+		const body = found[0].body;
+		assert.ok(body.startsWith(head), 'the producer step starts at its name: ' + name);
+		assert.equal(pipeline.stepField(body, 'if'), null, name + ' takes no predicate of its own');
+		assert.equal(source.split(body).length - 1, 1, 'one exact native producer step body');
+		for (const changed of ['always()', 'failure()', '${{ !cancelled() && false }}']) {
+			mustCatch(
+				`native producer step ${name}: invented condition ${changed}`,
+				MACOS_BOX,
+				body,
+				body.replace(head, () => head + `        if: ${changed}\n`),
+				stepProblems
+			);
+		}
+		const swallowed = rawSourceFiles.map((file) =>
+			file.rel === MACOS_BOX
+				? {
+						...file,
+						text: file.text.replace(body, () =>
+							body.replace(head, () => head + '        continue-on-error: true\n')
+						)
+					}
+				: file
+		);
+		assert.notDeepEqual(swallowed, rawSourceFiles);
+		assert.throws(
+			() => pipeline.validateRaw(swallowed),
+			/\[ci-full-default\].*failure must remain fatal/
 		);
 	}
-	const from = macConditionalPrefix(head, 'e2e-ollama-build');
-	const source = rawSourceFiles.find((file) => file.rel === MACOS_BOX).text;
-	assert.equal(source.split(from).length - 1, 1, 'one exact native producer diagnostic step');
-	const swallowed = rawSourceFiles.map((file) =>
-		file.rel === MACOS_BOX
-			? { ...file, text: file.text.replace(from, from + '        continue-on-error: true\n') }
-			: file
-	);
-	assert.notDeepEqual(swallowed, rawSourceFiles);
-	assert.throws(
-		() => pipeline.validateRaw(swallowed),
-		/\[ci-full-default\].*failure must remain fatal/
-	);
 }
 
 // Model receiving owns one successful admission of the clean build it needs,

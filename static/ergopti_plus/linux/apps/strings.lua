@@ -18,6 +18,7 @@
 local M = {}
 
 local Json = require("core.text.engine.json")
+local ProductNames = require("core.i18n.engine.product_names")
 
 --- Reads and decodes one locale file.
 --- @param path string Absolute path of a locale JSON file.
@@ -29,7 +30,7 @@ local function read_catalogue(path)
 	file:close()
 	local ok, decoded = pcall(Json.decode, raw)
 	if not ok or type(decoded) ~= "table" then return nil end
-	return decoded
+	return ProductNames.fill_catalogue(decoded)
 end
 
 --- Builds the string accessor of one locale.

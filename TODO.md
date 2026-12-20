@@ -73,8 +73,10 @@ downloaded yet, the boot budget counting the Accessibility wait, start at login 
       auto-discovery is the likeliest, unconfirmed).
 - [ ] **Why the runtime 1.2.0 left fails the capture's identity proof (`failed proof: runtime`):** admission passed
       (files and jobs present), so the tree under `/Library/Application Support/Ergoptia/Runtime` is stale or partial.
-      Ask for `ls -leR "/Library/Application Support/Ergoptia"` and `launchctl print system/fr.ergopti.ergoptia.runtime.core`;
-      the reinstall replaces it, but name the cause.
+      Since 2026-12-20 the driver names the node itself: on the first « runtime » refusal of a launch it logs every
+      node that breaks the custody rules (owner, group or other write, ACL, link, hard links;
+      `keyboard/adapters/runtime/custody_diagnostic.lua`), and the field report's `runtime_custody` step says
+      `clean` or `broken_<n>`. Left: read that log line in the next field report and fix the cause it names.
 - [ ] **Show the owner's admission in the install step log:** the log ends at the install's outcome; the in-place
       admission that follows (or the driver approval it waits for) is only in the menu bar and the Tap-Holds title.
 
@@ -204,15 +206,12 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
 - [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
       contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
       them back to the layer select as overlays.
-- [ ] **Tap-hold legends from their data.** `src/site/lib/keyboard/siteKeyboard.js` lists the plus variant's
+- [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
       tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
 - [ ] **The AZERTY home row** of `distance_doigts_touches.svelte` is still drawn by hand: no AZERTY `.keylayout`
       ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
 - [ ] **Two ISO Enter outlines.** `_shared/ui/key_shape.js` and keyviz's `lPath` are pinned equal by
       `test-keyviz-boundary.cjs`; generate the classic-script copy from the package instead.
-- [ ] **Publishing keyviz and hotstrings-web** needs the repository LICENSE copied into each package at pack time:
-      neither package has a LICENSE of its own, because the module structure gate allows none at a module root and the commit identity
-      gate refuses the copyright holder's name in a new file.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
       of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
@@ -430,6 +429,22 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
+  of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
+  rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll
+  (655.5 ms) » at 18:59:48, was the selection poll creating the UIA worker process 30 s after it missed its ready
+  deadline; the spawn now waits for free memory and paused input (`UIASW_StartWhenQuiet`, timed as `UIA.WorkerSpawn`)
+  and failed starts back off up to 10 min. The « keystats dashboard » child of 1.1 GB was the idle sidecar warm-up (42
+  starts from 18:00 to 21:00, no window open): it no longer starts at 85 % of memory, and its worker no longer rewrites
+  the 1.1 GB reader image each time (copy of the store: 1234 → 734 MB peak working set, 160 → 95 s). The stall line now
+  names the network, sensor and ingest timers, says when the slowest segment covers less than half of the hold, and
+  counts the window events dispatched over the gap. Left: (a) stalls came 15 s apart (71 of 179 gaps, 7 expected by
+  chance), the Wi-Fi poll's cadence: read the next report's `KL.NetWifi` culprit before changing that poll
+  (`WlanOpenHandle` is an RPC on the hook's thread); (b) the warm-up worker still maps the whole reader image (734 MB of
+  working set, 1.7 GB of commit on a 1.13 GB image): the historical half of the projection could read the read-only
+  image through its bounded page cache (199 MB when no new ledger byte exists) whenever the refresh touched today only.
+  The exported diagnostics report of that day still opened with the former product name: the heading now comes from
+  the products manifest on the three OS.
 - **Typing latency and leaked native keys (tester's field report, 2026-12-09, v1.1.3 AZERTY with the Ergopti
   emulation).** « :p » for p, often right after a window switch: the native key passed while AutoHotkey still sent
   the remapped one, the signature of a keyboard hook held past Windows' LowLevelHooksTimeout. Fixed: since v1.0.10
@@ -696,7 +711,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, then on the same day `benchmarks`
       (old analyser screenshots and a PDF, no code) into `docs/audits/layout-analysers/benchmarks`, its path id retired
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
-      the site through the module mounts of plan section 9.12, 428c932a). The old M4 to M7 are replaced by the
+      the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
+      (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
+      the served `static/` root until its last product folder leaves. The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
@@ -709,18 +726,25 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last: remove the empty `static/` and
       `src/` once the D8 window has retired the registry mirror at `static/layouts/registry`. Also done: `video` into
-      `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile.
+      `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
+      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
+      core helpers left for later steps (plan 9.8).
 - [ ] **Repair the promotional video's data step and typecheck** (found by the `apps/video` move, 2026-12-19; broken
       on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
   - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
         whose data functions (`overviewData`, `hotstringsData`, `aiData`, `featuresData`) live in
-        `src/site/routes/ergoptia/site-data.server.js`.
+        `apps/site/src/web/routes/ergoptia/site-data.server.js`.
   - [ ] The tap-hold catalog keys lost `label_key`: a key's name now comes from
         `_shared/layouts/data/keycodes/key_names.json` (`keys[id].i18n`).
   - [ ] `en.json` no longer has `tap_hold.hold.shift`, one of the hold options the film shows; choose its label.
   - [ ] `driverWindowHost.js` replaced the `base` option with `asset: (file) => string` in `hostDriverWindow` and
         `driverWindowSrc`; `src/common/components/DriverWindow.tsx` still passes `base`.
   - [ ] The typecheck needs `_generated/driver-data.json`, which the data step writes once the items above are fixed.
+- [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
+      `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
+      `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
+      and `#manifest/*` with a `../../manifest/*` target that Vite accepts but Node's spec refuses. Settle both: one
+      declaration of `#lib/*`, and a manifest import that stays inside the package.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.
@@ -754,11 +778,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        touch code.
   - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
        stall.
-- [ ] **Publish the packages to npm and PyPI from CI** (maintainer, 2026-12-17; restructure plan section 9.5).
-      Prepare automatic publishing of each `packages/**` module to npm under `@ergopti` and, for its Python parts, to
-      PyPI, with trusted publishing (OIDC, no stored token), per-package versions and changelogs, and a stable public
-      entry per package. Waits for the maintainer's npm organisation and PyPI projects (Maintainer's own tasks); the
-      maintainer confirmed on 2026-12-17 that the accounts and the package release CI are important.
+- [ ] **Per-package changelogs for the published packages** (maintainer, 2026-12-17; restructure plan section 9.5).
+      Since 2026-12-20 `publish-packages.yml` releases every public package whose version npm or PyPI lacks, through
+      trusted publishing with provenance and the repository LICENSE inside each package
+      ([CI and releases](docs/tooling/ci-and-releases.md#package-publication)). Left: per-package changelogs
+      (Changesets, item 2 of the engineering platform below), then drop `private` from each package once the
+      maintainer has linked it on npm or PyPI (Maintainer's own tasks).
 - [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
       data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
       nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
@@ -799,10 +824,18 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
     - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
-    - [ ] Step 2a: a scoped lane profile (only the unit cells of the touched features, no Integration, E2E, Build or
-          Install on a non-publishing run), with the lane verdicts accepting it.
-    - [ ] Step 2b: skip the Common site chain (about 30 of Common's 60 minutes) when no site, shared UI or package
-          source changed; `site-deploy-admission.cjs` reads the plan and publishes nothing instead of failing.
+    - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
+          rows holding those features' tests, each with the listed files (`tools/ci/unit-scope.cjs`; AHK `--files`,
+          Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
+          Integration, E2E, Build and Install still run whole.
+    - [ ] Step 2a, JS gate: run only the touched features' checks in Common's Unit lots. Not done: Common's Unit
+          stage (about 10 min) is off the critical path once the site chain is skipped, and
+          `validate-js-feature-results.cjs` would need the same plan-bound admission per lot.
+    - [x] Step 2b (2026-12-18): Common's site chain runs only when a changed file reaches a site page or a shared UI
+          window, counted from the last green site judge; the Common verdict admits the skip against the persisted
+          plan, and the site deployment publishes the site the named green run tested (`site-deploy-admission.cjs`).
+    - [ ] Measure the first narrowed dev runs after step 2 (docs-only, driver-only, hotstrings-only) and record them
+          in `docs/tooling/ci-timing.md`.
     - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
   - [ ] 2. (first) Per-package versions and changelogs with Changesets, published to npm and PyPI from CI; the
        Conventional Commit scope is the module name, enforced.
@@ -830,10 +863,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        badge.
   - [ ] 10. Contributor onboarding: issue and PR templates with module labels, good-first-issue, CODEOWNERS.
   - [ ] 11. A deprecation policy (a warning for at least one major version before removal), checked by a gate.
-- [ ] **README overhaul** (maintainer, 2026-12-17; restructure plan section 9.7). One English README per app and
-      package; a short professional English root `README.md` that links each module and app README by audience, with
-      badges (CI status, latest version and release link, npm and PyPI links, license). Move the long content of the
-      root README into the right module READMEs and `docs/`.
 - [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
@@ -857,7 +886,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       5xx or a dropped connection after 5, 15 and 30 s (`test-github-api-read.cjs`). Also fixed: the site redirect
       of run 49759306371 (main, 2026-12-16, « Install and launch (Stable site) » stayed on `/studio/`): the former
       pages' forwarding script came after `app.html`'s parser-blocking `a11y_prefs.js`, so a slow download held
-      the visitor there; holding that download reproduced it on both engines. `src/site/hooks.server.js` now
+      the visitor there; holding that download reproduced it on both engines. `apps/site/src/web/hooks.server.js` now
       writes the forward first in the head, and the structure walk holds every download of a former page until
       it forwards and names the engine and each hop on failure. Left, needing the run id of a failure first:
   - the Windows UIA flake and the artifact download timeouts: no occurrence among those 44 failed runs.

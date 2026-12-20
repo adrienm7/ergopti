@@ -26,6 +26,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -581,7 +583,9 @@ function reportFolder(paths) {
 		await check('names every literal step of the field checks in the report', () => {
 			// The field report names a step by its field_check.step.<id> label; a
 			// missing one prints the closed code (TODO, 196 of them on 2026-11-24).
-			const english = JSON.parse(fs.readFileSync(path.join(ROOT, LOCALE_EN), 'utf8'));
+			const english = fillCatalogue(
+				JSON.parse(fs.readFileSync(path.join(ROOT, LOCALE_EN), 'utf8'))
+			);
 			const missing = new Set();
 			let seen = 0;
 			for (const dir of FIELD_CHECK_DIRS)

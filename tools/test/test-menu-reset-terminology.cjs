@@ -28,6 +28,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
@@ -157,7 +159,7 @@ const localeFiles = fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
 if (localeFiles.length !== LOCALE_COUNT)
 	errors.push(`read ${localeFiles.length} locale file(s), expected 21.`);
 for (const file of localeFiles) {
-	const table = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const table = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	const loc = file.replace(/\.json$/, '');
 	for (const key of [RESTORE_KEY, CLEAR_KEY]) {
 		if (typeof table[key] !== 'string' || table[key] === '') {

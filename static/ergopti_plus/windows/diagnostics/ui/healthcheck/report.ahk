@@ -34,6 +34,7 @@
 
 ; The opt-in redacted copy of today's log the report actions may save
 #Include day_log.ahk
+#Include %A_LineFile%\..\..\..\..\_generated\identifiers.ahk
 
 /**
  * Projects one configuration row {setting, type, value}. A value outside the
@@ -545,7 +546,7 @@ HealthCheck_ShareDocument(Snapshot, Schema, WithDayLog := false) {
 	Safe := HealthCheck_ShareSnapshot(Snapshot, Schema, WithDayLog)
 	Versions := Safe.Get("sections", Map()).Get("versions", Map())
 	Fence := Chr(96) . Chr(96) . Chr(96)
-	Head := "# ErgoptiPlus diagnostics`n`n" . _HCShare_English(Schema, Schema["share_policy"]["notice_key"])
+	Head := "# " . Identifiers.App.DISPLAY_NAME . " diagnostics`n`n" . _HCShare_English(Schema, Schema["share_policy"]["notice_key"])
 		. "`n`n" . _HCShare_Readable(Safe, Schema)
 	Text := Head . "`n" . Fence . "json`n" . _HC_ValueToJson(Safe) . "`n" . Fence . "`n"
 	Name := Schema["report"]["name_prefix"] . Safe["driver"] . "-"

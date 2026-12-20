@@ -12,6 +12,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -345,6 +347,10 @@ try:
         staged_locales.mkdir(parents=True)
         for name in ("en.json", "fr.json"):
             shutil.copyfile(locales / name, staged_locales / name)
+        # The locale texts name the products through the generated identifiers.
+        staged_identifiers = installed / "_shared/core/text/data/identifiers.py"
+        staged_identifiers.parent.mkdir(parents=True)
+        shutil.copyfile(locales.parents[2] / "text/data/identifiers.py", staged_identifiers)
         staged = launch(staged_launcher)
         override = launch(staged_launcher, str(locales))
         shutil.rmtree(staged_locales)
@@ -393,9 +399,9 @@ const localeDetail = JSON.stringify({
 	stdout: localeRun.stdout,
 	stderr: localeRun.stderr
 });
-const chooseLabel = JSON.parse(fs.readFileSync(path.join(localesDirectory, 'en.json'), 'utf8'))[
-	'apps.cloner.btn_choose'
-];
+const chooseLabel = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(localesDirectory, 'en.json'), 'utf8'))
+)['apps.cloner.btn_choose'];
 test(
 	'Finder launch resolves the canonical locale catalog in a source checkout',
 	localeRun.status === 0 &&
@@ -464,6 +470,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -484,6 +491,17 @@ cases = []
 with tempfile.TemporaryDirectory(prefix="ergopti-cloner-startup-{1}-") as fixture:
     root = Path(fixture)
     tempfile.tempdir = str(root)
+    # The launcher reads the product names from the generated identifiers
+    # beside the locales (core/text/data beside core/i18n/data/locales), so a
+    # fixture catalogue keeps that layout around its own locales folder.
+    identifiers = locales.parent.parent.parent / "text" / "data" / "identifiers.py"
+    def catalogue_dir(name):
+        directory = root / name / "core" / "i18n" / "data" / "locales"
+        directory.mkdir(parents=True)
+        names = root / name / "core" / "text" / "data"
+        names.mkdir(parents=True)
+        shutil.copyfile(identifiers, names / "identifiers.py")
+        return directory
     def run_case(name, locale, status, stderr, stdout="", override=None, expected_failure=None, remove_catalogue=False):
         events = []
         def capture(argv, **kwargs):
@@ -516,8 +534,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-cloner-startup-{1}-") as fixtur
         run_case("success", "en", 0, "")
         run_case("legacy-negative-status", "en", -128, "Injected negative status.")
         baseline = json.loads((locales / "en.json").read_text(encoding="utf-8"))
-        changing = root / "changing-catalogue"
-        changing.mkdir()
+        changing = catalogue_dir("changing-catalogue")
         (changing / "en.json").write_text(json.dumps(baseline), encoding="utf-8")
         run_case("catalogue-changed-after-ui", "en", 1, "Native panel operation failed.", override=changing, remove_catalogue=True)
         invalid = [("missing-file", None), ("malformed", "{"), ("not-object", "[]")]
@@ -534,8 +551,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-cloner-startup-{1}-") as fixtur
         invalid.append(("duplicate-diagnostic-placeholder", json.dumps(document)))
         direct_loader_cases = []
         for index, (name, document) in enumerate(invalid):
-            directory = root / ("invalid-" + str(index))
-            directory.mkdir()
+            directory = catalogue_dir("invalid-" + str(index))
             if document is not None: (directory / "en.json").write_text(document, encoding="utf-8")
             if name in ("missing-file", "malformed"):
                 expected = "App Cloner startup locale catalogue is unavailable or invalid."
@@ -607,8 +623,8 @@ for (const [name, locale, shownDiagnostic] of [
 	['catalogue-changed-after-ui', 'en', 'Native panel operation failed.']
 ]) {
 	const actual = startupDialog(name);
-	const expected = JSON.parse(
-		fs.readFileSync(path.join(localesDirectory, `${locale}.json`), 'utf8')
+	const expected = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(localesDirectory, `${locale}.json`), 'utf8'))
 	);
 	const diagnostic = shownDiagnostic ?? expected['apps.cloner.error_unknown'];
 	test(

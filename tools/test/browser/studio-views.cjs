@@ -74,14 +74,16 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../../lib/paths.cjs');
 
 const studioUx = require('./layout-editor-studio-ux.cjs');
 
-const EN = JSON.parse(
-	fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+const EN = fillCatalogue(
+	JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 );
 const LAYOUTS = 'ergopti,azerty,bepo,qwerty,colemak';
 

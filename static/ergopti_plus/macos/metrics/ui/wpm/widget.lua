@@ -95,7 +95,7 @@ end
 local function _load_shared_const()
 	local path = resolve_shared_constants_path("metrics/data/wpm_widget/constants.toml")
 	local canon, err = nil, "not found"
-	if path then canon, err = WPMModel.load(path, TomlCodec.decode) end
+	if path then canon, err = WPMModel.load(path, TomlCodec.decode, require("core.fs.adapters.file_system").read) end
 	if not canon then
 		Logger.error(LOG, "_load_shared_const: the WPM canon is unusable (%s) — widget non-functional.", tostring(err))
 	end

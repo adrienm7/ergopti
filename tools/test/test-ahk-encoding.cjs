@@ -40,26 +40,40 @@ const FIXER = path.join(REPOSITORY_ROOT, 'tools', 'deploy', 'fix-ahk-encoding.cj
 const HOOK = path.join(REPOSITORY_ROOT, '.husky', 'pre-commit');
 
 /**
- * Recursively collects all .ahk files under a directory, skipping vendor/.
+ * Collects the .ahk sources under a directory that Git tracks or would add:
+ * tracked and untracked files, minus ignored ones (a driver writes ignored
+ * files under _generated/ at run time; they are not sources of a change) and
+ * minus third-party vendor/ files, which are not maintained here.
  * @param {string} dir - Absolute path to the directory to scan.
+ * @param {string} [repositoryRoot] - Checkout the directory belongs to.
  * @returns {string[]} Sorted list of absolute .ahk file paths.
  */
-function collectAhkFiles(dir) {
-	const results = [];
-
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const fullPath = path.join(dir, entry.name);
-
-		if (entry.isDirectory()) {
-			// Skip third-party vendor files — they are not maintained here
-			if (entry.name === 'vendor') continue;
-			results.push(...collectAhkFiles(fullPath));
-		} else if (entry.isFile() && entry.name.endsWith('.ahk')) {
-			results.push(fullPath);
-		}
-	}
-
-	return results.sort();
+function collectAhkFiles(dir, repositoryRoot = REPOSITORY_ROOT) {
+	const result = spawnSync(
+		'git',
+		[
+			'ls-files',
+			'-z',
+			'--cached',
+			'--others',
+			'--exclude-standard',
+			'--',
+			path.relative(repositoryRoot, dir).replace(/\\/g, '/') || '.'
+		],
+		{ cwd: repositoryRoot, encoding: 'utf8', maxBuffer: 1 << 28 }
+	);
+	if (result.status !== 0)
+		throw new Error('git ls-files failed: ' + (result.stderr || result.error));
+	return [
+		...new Set(
+			result.stdout
+				.split('\0')
+				.filter((file) => file.endsWith('.ahk') && !file.split('/').includes('vendor'))
+				.map((file) => path.join(repositoryRoot, file))
+				// A tracked file deleted in the working tree is no source any more.
+				.filter((file) => fs.existsSync(file))
+		)
+	].sort();
 }
 
 // ===================================
@@ -234,6 +248,30 @@ function testStagedFixerRefusesPartiallyStagedAhkAtomically() {
  * Validates all collected .ahk files and reports any encoding violations.
  * Exits with code 1 if at least one violation is found, 0 otherwise.
  */
+/**
+ * The scan reads what Git would commit: an ignored file a driver generated
+ * without a BOM is not refused, an untracked source a change adds is.
+ */
+function testScanSkipsIgnoredGeneratedFiles() {
+	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ahk-encoding-scan-'));
+	try {
+		git(temporary, ['init']);
+		const tree = path.join(temporary, 'windows');
+		fs.mkdirSync(path.join(tree, '_generated', 'ai_off', 'ai'), { recursive: true });
+		fs.mkdirSync(path.join(tree, 'vendor'), { recursive: true });
+		fs.writeFileSync(path.join(temporary, '.gitignore'), 'windows/_generated/\n');
+		fs.writeFileSync(path.join(tree, '_generated', 'ai_off', 'ai', 'graph.ahk'), '; no BOM\n');
+		fs.writeFileSync(path.join(tree, 'vendor', 'third.ahk'), '; no BOM\n');
+		fs.writeFileSync(path.join(tree, 'added.ahk'), '; untracked source\n');
+		const found = collectAhkFiles(tree, temporary).map((file) =>
+			path.relative(temporary, file).replace(/\\/g, '/')
+		);
+		assert.deepEqual(found, ['windows/added.ahk']);
+	} finally {
+		fs.rmSync(temporary, { recursive: true, force: true });
+	}
+}
+
 function run() {
 	if (!fs.existsSync(ROOT)) {
 		console.error(`ERROR: AHK root directory not found: ${ROOT}`);
@@ -281,6 +319,7 @@ function run() {
 
 	testStagedFixerDoesNotMutateUnstagedAhk();
 	testStagedFixerRefusesPartiallyStagedAhkAtomically();
+	testScanSkipsIgnoredGeneratedFiles();
 
 	console.log(`\nEncoding check passed — ${total} .ahk file(s) verified (UTF-8 BOM + LF).\n`);
 	process.exit(0);

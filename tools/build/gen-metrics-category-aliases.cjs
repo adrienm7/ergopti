@@ -48,13 +48,10 @@ const LOCALES_DIR = path.join(
 	'data',
 	'locales'
 );
-const OUT = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
+// Written into the metrics package; its mounts serve both files at their old paths.
+const OUT = require('../lib/repo-paths.cjs').abs(
 	'metrics',
-	'data',
+	'_generated',
 	'metrics_general_category_aliases.json'
 );
 
@@ -87,13 +84,10 @@ function collect() {
 	return out;
 }
 
-const SCRIPT_OUT = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ui',
+const SCRIPT_OUT = require('../lib/repo-paths.cjs').abs(
+	'metrics',
 	'_generated',
+	'web',
 	'metrics_general_category_aliases.js'
 );
 

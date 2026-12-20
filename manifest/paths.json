@@ -2,7 +2,7 @@
 	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates. remote_contracts are folders installed apps or pasted commands fetch from GitHub on a branch: once one moves, tools/build/build-remote-mirrors.cjs keeps a generated copy at each frozen path until the D8 window closes.",
 	"schema": 1,
 	"roots": {
-		"site": "src/site",
+		"site": "apps/site/src/web",
 		"site_static": "static",
 		"ergopti": "static/ergopti",
 		"ergoptia": "static/ergopti_plus",
@@ -52,6 +52,7 @@
 		"hotstrings.catalog": "{hotstrings}/catalog",
 		"keyviz": "{packages}/layout/keyviz",
 		"analyzer": "{packages}/analysis/analyzer",
+		"metrics": "{packages}/services/metrics",
 		"optimizer": "{packages}/analysis/optimizer",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
@@ -111,6 +112,66 @@
 			"from": ["{optimizer}/src/common", "{optimizer}/src/web"]
 		},
 		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
+		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
+		{
+			"to": "{ergoptia.shared}/metrics/engine/queries.lua",
+			"from": ["{metrics}/_generated/queries.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/tokens_data.lua",
+			"from": ["{metrics}/_generated/privacy/tokens_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_case.lua",
+			"from": ["{metrics}/_generated/privacy/roi_case.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_policy_core.lua",
+			"from": ["{metrics}/_generated/privacy/roi_policy_core.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/view/studio_ngrams_contract.lua",
+			"from": ["{metrics}/_generated/view/studio_ngrams_contract.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/data",
+			"from": ["{metrics}/catalog/common", "{metrics}/schema"]
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/data/metrics_general_category_aliases.json",
+			"from": ["{metrics}/_generated/metrics_general_category_aliases.json"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/metrics_calendar.js",
+			"from": ["{metrics}/src/web/metrics_calendar.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_chart_values.js",
+			"from": ["{metrics}/src/web/metrics_chart_values.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_freshness.js",
+			"from": ["{metrics}/src/web/metrics_freshness.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_manifest_keys.js",
+			"from": ["{metrics}/src/web/metrics_manifest_keys.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_rebuild_banner.js",
+			"from": ["{metrics}/src/web/metrics_rebuild_banner.js"]
+		},
+		{
+			"to": "{lab.ui}/_generated/metrics_general_category_aliases.js",
+			"from": ["{metrics}/_generated/web/metrics_general_category_aliases.js"],
+			"generated": true
+		},
 		{
 			"to": "{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua",
 			"from": ["{hotstrings}/_generated/engine/catalogue/personal_files.lua"],
@@ -157,8 +218,6 @@
 		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
 		{ "task": "Change a layout variant or another layout", "path": "{layouts}" },
 		{ "task": "Change the layout registry the apps download", "path": "{layouts.registry}" },
-		{ "task": "Change a website page", "path": "{site.routes}" },
-		{ "task": "Change a website image, media or document", "path": "{site.assets}" },
 		{ "task": "Change the Lab (editor, analyzer, generator)", "path": "{lab.ui}" },
 		{ "task": "Create a new app or package", "path": "{tools.maintainer}" },
 		{ "task": "Declare a repository path", "path": "manifest/paths.json" },
@@ -172,7 +231,7 @@
 		{ "task": "Write or update a plan", "path": "{docs.plans}" }
 	],
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
-	"legacy": ["ergopti", "ergoptia", "layouts", "layouts.registry", "site", "site_static"],
+	"legacy": ["ergopti", "ergoptia", "layouts", "layouts.registry", "site_static"],
 	"remote_contracts": {
 		"layouts.registry": {
 			"frozen": ["static/layouts/registry"],
@@ -196,7 +255,7 @@
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {
-		"site": ["src"],
+		"site": ["src", "src/site"],
 		"site_media": ["static/media"],
 		"site_documents": ["static/documents"],
 		"site_demo": ["static/demo"],
@@ -207,7 +266,7 @@
 		"corpus": ["static/corpus", "src/shared/corpus"],
 		"benchmarks": ["static/benchmarks"],
 		"keyviz": ["packages/keyviz"],
-		"hotstrings_web": ["packages/hotstrings-web"],
-		"video": ["video"]
+		"video": ["video"],
+		"hotstrings_web": ["packages/hotstrings-web"]
 	}
 }

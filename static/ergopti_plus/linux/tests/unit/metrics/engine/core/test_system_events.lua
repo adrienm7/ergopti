@@ -211,8 +211,8 @@ helpers.describe("keystats system events: the UTC offset column", function()
 				{ ts = "2026-01-01 12:00:00", date = "2026-01-01", action = "unlock" },
 			}))
 			helpers.assert_eq(writer.query_rows("SELECT utc_offset_min FROM events_system ORDER BY id;"), {
-				tostring(LocalTime.offset_of_utc("2026-07-01 12:00:00")),
-				tostring(LocalTime.offset_of_utc("2026-01-01 12:00:00")) })
+				tostring(LocalTime.offset_of_utc("2026-07-01 12:00:00", require("core.timing.host_zone"))),
+				tostring(LocalTime.offset_of_utc("2026-01-01 12:00:00", require("core.timing.host_zone"))) })
 		end)
 	end)
 

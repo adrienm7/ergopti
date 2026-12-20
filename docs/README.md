@@ -8,6 +8,12 @@ a task list.
 
 - [`ERGOPTI_PLUS.md`](ERGOPTI_PLUS.md): how the project works and how to change
   it, with step-by-step runbooks (in French).
+- [`development.md`](development.md): how to build and test the website and each
+  driver, moved from the root README.
+- [`gallery.md`](gallery.md): the layout's layers, the feature list and the
+  clips of every Ergoptia feature.
+- [`platform-inventory.md`](platform-inventory.md): the generated behavior and
+  configuration inventories and the platform parity audits.
 - [`TESTING.md`](TESTING.md): how to run every test suite locally exactly as CI
   does, and how to read a red CI check.
 - [`glossary.md`](glossary.md): the technical terms of the code; a test checks

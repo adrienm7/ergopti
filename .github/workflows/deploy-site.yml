@@ -1,7 +1,9 @@
 # .github/workflows/deploy-site.yml
 #
 # Publish the exact production bytes tested by a completed main/dev CI run:
-# a green one for main, one whose site jobs all succeeded for dev.
+# a green one for main, one whose site jobs all succeeded for dev. A dev run
+# whose persisted plan skipped the site chain (no site input changed since
+# the green run the plan names) publishes that run's tested site instead.
 # Every completed source change is eligible, including domain-only changes.
 # The read-only receiver must finish before publication receives write permission.
 
@@ -56,11 +58,22 @@ jobs:
         with:
           node-version-file: '.node-version'
 
+      # The plan decides whether the producer tested its own site or reuses
+      # the site of the green run it names (site-deploy-admission.cjs).
+      - name: Receive the producer's persisted plan
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ci-publication-plan-*
+          merge-multiple: true
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/producer-plan
+
       - name: Admit exact completed producer
         id: admit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/site-admission.json"
+        run: node tools/ci/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"
 
       - name: Checkout exact producer source
         if: steps.admit.outputs.superseded == 'false'
@@ -179,7 +192,7 @@ jobs:
               *) exit 1 ;;
           esac
           SITE="$RUNNER_TEMP/received-site/site"
-          cmp -- src/site/static/CNAME "$SITE/CNAME"
+          cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"
           if [[ "$SITE_TARGET" == main ]]; then
               test ! -e "$SITE/dev"
           fi
@@ -204,7 +217,7 @@ jobs:
               mkdir -p "$GHP/$DEPLOY_DIR"
               cp -r "$SITE"/. "$GHP/$DEPLOY_DIR/"
           fi
-          cmp -- src/site/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"
+          cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"
           touch "$GHP/.nojekyll"
           git -C "$GHP" add -A
           if git -C "$GHP" diff --cached --quiet; then

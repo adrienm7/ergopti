@@ -5,6 +5,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { resolveSiteTarget, siteLot, siteLots } = require('../dev/site-context.cjs');
@@ -197,6 +198,17 @@ const PRODUCER_CONCLUSIONS = Object.freeze({
  * rows. The accessibility judge runs apart from the browser tests that write each target's
  * receipt, so its own success is required here.
  */
+/**
+ * The rendered names of Common's site chain jobs (change-impact.cjs
+ * SITE_CHAIN_JOBS), matrix jobs by their stage name: every one is skipped in a
+ * producer whose plan skipped the chain.
+ */
+const SITE_CHAIN_JOB_NAMES = Object.freeze([
+	'Common / E2E tests (Shared UI rendering)',
+	'Common / E2E tests (Studio layout editor)',
+	'Common / Build',
+	'Common / Install and launch'
+]);
 const SITE_TEST_JOBS = Object.freeze([
 	'Common / E2E tests (Shared UI rendering)',
 	'Common / E2E tests (Studio layout editor)',
@@ -321,8 +333,61 @@ async function selectSiteJobs(identity, readApi) {
 	return selectedTargets;
 }
 
+/**
+ * The run whose tested site a producer publishes: the producer itself when its
+ * persisted plan ran the site chain, or, when the plan skipped it because no
+ * site input changed, the green run the plan names. That run's site jobs and
+ * artifacts are admitted exactly as a producer's own would be.
+ * @param {object} run The producer run.
+ * @param {object} plan The producer's persisted publication plan record.
+ * @param {(endpoint: string) => object} readApi
+ * @returns {Promise<{run: object, reused: boolean}>}
+ */
+async function siteSourceRun(run, plan, readApi) {
+	const { validate } = require('./publication-plan.cjs');
+	validate(plan);
+	refuse(
+		plan.context.run_id === String(run.id) && plan.context.source_sha === run.head_sha,
+		'the producer plan belongs to another run or source.'
+	);
+	if (plan.plan.common_site === 'true') return { run, reused: false };
+	const prefix = '/repos/' + REPOSITORY + '/actions';
+	const jobs = await collect(
+		readApi,
+		prefix + '/runs/' + number(run.id) + '/jobs?filter=latest',
+		'jobs'
+	);
+	const { SITE_CHAIN_JOB_NAMES } = module.exports;
+	for (const name of SITE_CHAIN_JOB_NAMES) {
+		const rows = jobs.filter((job) => job.name === name || job.name.startsWith(name + ' ('));
+		refuse(
+			rows.every((job) => job.conclusion === 'skipped'),
+			'a site job ran although the producer plan skipped the site chain: ' + name + '.'
+		);
+	}
+	const sourceId = number(plan.plan.site_source_run);
+	const source = await readApi(prefix + '/runs/' + sourceId);
+	refuse(number(source.id) === sourceId, 'foreign reused site run.');
+	refuse(
+		source.repository?.full_name === REPOSITORY &&
+			source.head_repository?.full_name === REPOSITORY &&
+			number(source.repository.id) === number(run.repository.id),
+		'foreign reused site run repository.'
+	);
+	refuse(
+		source.event === 'push' &&
+			source.status === 'completed' &&
+			source.head_branch === run.head_branch &&
+			producerConclusionAdmitted(source.head_branch, source.conclusion) &&
+			source.head_sha === plan.plan.site_source_sha &&
+			number(source.workflow_id) === number(run.workflow_id),
+		'the reused site run is not a completed CI push of the same branch and named source.'
+	);
+	return { run: source, reused: true };
+}
+
 /** Admit metadata only; downloaded build bytes and browser evidence must be received separately. */
-async function admitProducer(selection, readApi, report = () => {}) {
+async function admitProducer(selection, readApi, report = () => {}, plan = null) {
 	closed(selection, ['repository', 'trigger']);
 	refuse(
 		selection.repository === REPOSITORY && typeof readApi === 'function',
@@ -377,11 +442,15 @@ async function admitProducer(selection, readApi, report = () => {}) {
 		'producer workflow is not canonical CI.'
 	);
 	const target = run.head_branch;
+	refuse(plan !== null, 'the producer plan is required.');
+	const { run: site, reused } = await siteSourceRun(run, plan, readApi);
+	const siteId = number(site.id);
+	const siteAttempt = number(site.run_attempt);
 	const siteJobs = await selectSiteJobs(
-		{ head_sha: run.head_sha, run_id: runId, run_attempt: attempt },
+		{ head_sha: site.head_sha, run_id: siteId, run_attempt: siteAttempt },
 		readApi
 	);
-	const artifacts = await collect(readApi, prefix + '/runs/' + runId + '/artifacts', 'artifacts');
+	const artifacts = await collect(readApi, prefix + '/runs/' + siteId + '/artifacts', 'artifacts');
 	const artifactIds = ['common-site-build-', 'common-site-testbuild-'].map((name) => {
 		const matches = artifacts.filter((row) => row.name === name + target);
 		refuse(matches.length === 1, 'missing or duplicate exact site artifact.');
@@ -395,10 +464,10 @@ async function admitProducer(selection, readApi, report = () => {}) {
 		);
 		refuse(
 			owner &&
-				number(owner.id) === runId &&
+				number(owner.id) === siteId &&
 				number(owner.repository_id) === repositoryId &&
 				number(owner.head_repository_id) === headRepositoryId &&
-				owner.head_sha === run.head_sha &&
+				owner.head_sha === site.head_sha &&
 				owner.head_branch === target,
 			'foreign artifact owner.'
 		);
@@ -418,22 +487,31 @@ async function admitProducer(selection, readApi, report = () => {}) {
 	])
 		refuse(final[key] === run[key], 'producer changed during metadata admission.');
 	const admitted = {
-		schema_version: 1,
+		schema_version: 2,
 		repository: REPOSITORY,
-		source_sha: run.head_sha,
+		source_sha: site.head_sha,
 		target,
 		base_path: target === 'main' ? '' : '/dev',
-		run_id: runId,
-		run_attempt: attempt,
+		run_id: siteId,
+		run_attempt: siteAttempt,
 		build_artifact_id: artifactIds[0],
-		testbuild_artifact_id: artifactIds[1]
+		testbuild_artifact_id: artifactIds[1],
+		producer_run_id: runId,
+		producer_sha: run.head_sha
 	};
 	await requireCurrentTarget(admitted, readApi);
 	report(
-		'Site publication gated by run ' +
-			runId +
+		(reused
+			? 'Run ' +
+				runId +
+				' skipped the site chain by its plan (no site input changed); it publishes the site run ' +
+				siteId +
+				' tested, '
+			: 'Site publication ') +
+			'gated by run ' +
+			siteId +
 			' (' +
-			run.conclusion +
+			site.conclusion +
 			') on: ' +
 			siteJobs.gated.join(', ') +
 			'.'
@@ -451,17 +529,31 @@ function validateAdmission(admitted) {
 		'run_id',
 		'run_attempt',
 		'build_artifact_id',
-		'testbuild_artifact_id'
+		'testbuild_artifact_id',
+		'producer_run_id',
+		'producer_sha'
 	]);
 	refuse(
-		admitted.schema_version === 1 && admitted.repository === REPOSITORY,
+		admitted.schema_version === 2 && admitted.repository === REPOSITORY,
 		'unknown admission schema or repository.'
 	);
+	for (const key of ['source_sha', 'producer_sha'])
+		refuse(
+			typeof admitted[key] === 'string' && /^[a-f0-9]{40}$/.test(admitted[key]),
+			'invalid admitted source.'
+		);
 	refuse(
-		typeof admitted.source_sha === 'string' && /^[a-f0-9]{40}$/.test(admitted.source_sha),
-		'invalid admitted source.'
+		(admitted.producer_run_id === admitted.run_id) ===
+			(admitted.producer_sha === admitted.source_sha),
+		'a reused site comes from another run and source, an own site from the producer.'
 	);
-	for (const key of ['run_id', 'run_attempt', 'build_artifact_id', 'testbuild_artifact_id'])
+	for (const key of [
+		'run_id',
+		'run_attempt',
+		'build_artifact_id',
+		'testbuild_artifact_id',
+		'producer_run_id'
+	])
 		refuse(number(admitted[key]) === admitted[key], 'admitted IDs must be canonical strings.');
 	refuse(
 		admitted.build_artifact_id !== admitted.testbuild_artifact_id,
@@ -470,7 +562,11 @@ function validateAdmission(admitted) {
 	resolveSiteTarget(admitted.target, admitted.base_path);
 }
 
-/** Refuse an old CI source using the target branch itself, never a latest-run guess. */
+/**
+ * Refuse an old CI producer using the target branch itself, never a latest-run
+ * guess. The producer is the push being deployed; a reused site's own source
+ * is older by design and has the producer's site inputs.
+ */
 async function requireCurrentTarget(admitted, readApi) {
 	validateAdmission(admitted);
 	const reference = await readApi('/repos/' + REPOSITORY + '/git/ref/heads/' + admitted.target);
@@ -478,7 +574,7 @@ async function requireCurrentTarget(admitted, readApi) {
 		reference.ref === 'refs/heads/' + admitted.target && reference.object?.type === 'commit',
 		'target branch reference is malformed.'
 	);
-	if (reference.object.sha !== admitted.source_sha)
+	if (reference.object.sha !== admitted.producer_sha)
 		throw new SupersededSource(
 			'Site deployment admission refused: target branch no longer names the admitted source.'
 		);
@@ -521,7 +617,7 @@ function verifyDownloaded(admitted, files, ports = {}) {
 		base_path: admitted.base_path,
 		lock_sha256: artifact.fileHash(path.join(files.sourceRoot, 'package-lock.json')).sha256
 	};
-	const cname = artifact.fileHash(path.join(files.sourceRoot, 'src/site/static/CNAME'), {
+	const cname = artifact.fileHash(path.join(files.sourceRoot, repoPaths.rel('site.cname')), {
 		maximumBytes: 4096,
 		capture: true
 	}).content;
@@ -564,10 +660,10 @@ function selectionFromEvent(env, event) {
 /** CLI admission remains read-only; verify receives downloaded bytes before any write-enabled job. */
 async function main(argv = process.argv.slice(2), env = process.env, ports = {}) {
 	refuse(
-		(argv.length === 3 && argv[0] === 'admit') ||
+		(argv.length === 4 && argv[0] === 'admit') ||
 			(argv.length === 6 && argv[0] === 'verify') ||
 			(argv.length === 2 && argv[0] === 'current'),
-		'usage: admit <event-file> <output-receipt> | verify <admission-file> <site-directory> <build-receipt> <testbuild-receipt> <source-root> | current <admission-file>'
+		'usage: admit <event-file> <producer-plan> <output-receipt> | verify <admission-file> <site-directory> <build-receipt> <testbuild-receipt> <source-root> | current <admission-file>'
 	);
 	refuse(
 		env.GITHUB_ACTIONS === 'true' && env.GITHUB_REPOSITORY === REPOSITORY,
@@ -586,10 +682,14 @@ async function main(argv = process.argv.slice(2), env = process.env, ports = {})
 			typeof env.GITHUB_OUTPUT === 'string' && env.GITHUB_OUTPUT.length > 0,
 			'actual output path is required.'
 		);
+		const plan = require('./publication-plan.cjs').read(argv[2]);
 		let admitted;
 		try {
-			admitted = await admitProducer(selectionFromEvent(env, event), readApi, (line) =>
-				console.log(line)
+			admitted = await admitProducer(
+				selectionFromEvent(env, event),
+				readApi,
+				(line) => console.log(line),
+				plan
 			);
 		} catch (error) {
 			if (!(error instanceof SupersededSource)) throw error;
@@ -600,7 +700,7 @@ async function main(argv = process.argv.slice(2), env = process.env, ports = {})
 			);
 			return;
 		}
-		fs.writeFileSync(argv[2], JSON.stringify(admitted, null, 2) + '\n', {
+		fs.writeFileSync(argv[3], JSON.stringify(admitted, null, 2) + '\n', {
 			flag: 'wx',
 			encoding: 'utf8'
 		});
@@ -654,6 +754,8 @@ module.exports = {
 	producerConclusionAdmitted,
 	PRODUCER_CONCLUSIONS,
 	SITE_TEST_JOBS,
+	SITE_CHAIN_JOB_NAMES,
+	siteSourceRun,
 	verifyDownloaded,
 	selectionFromEvent,
 	readAdmission,

@@ -581,6 +581,16 @@ module.exports = [
 			ctx.keysOf('karabiner.install_progress.step.', ctx.literal(MACOS_INSTALL_PROGRESS, 'M.STEPS'))
 	},
 	{
+		prefix: 'karabiner.install_progress.note.',
+		files: [MACOS_INSTALL_PROGRESS_UI],
+		source: 'the notes of keyboard/engine/runtime/install_progress.lua M.NOTES',
+		keys: () =>
+			ctx.keysOf(
+				'karabiner.install_progress.note.',
+				Object.values(ctx.literal(MACOS_INSTALL_PROGRESS, 'M.NOTES'))
+			)
+	},
+	{
 		prefix: 'tap_hold.hold.',
 		files: [WIN_TAP_HOLD_WRITER],
 		source: 'the layers of [tap_hold.hold_picker] in _shared/tap_hold/data/defaults.toml',

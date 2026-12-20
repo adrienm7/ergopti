@@ -36,10 +36,13 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
@@ -52,6 +55,8 @@ const SCRIPTS = [
 	'../page_locale.js',
 	// The theme the site's visitor chose (theme_choice.js), before the first paint.
 	'../theme_choice.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	// Keeps the native context menu closed outside text fields (test-host-context-menu).
 	'../host_bridge.js',
@@ -298,10 +303,10 @@ check(keys.size >= MIN_KEYS, `only ${keys.size} keys found`);
 
 const locales = fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'));
 check(locales.length === LOCALE_COUNT, `${locales.length} locales`);
-const english = JSON.parse(read(path.join(LOCALES_DIR, 'en.json')));
+const english = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, 'en.json'))));
 const placeholders = (text) => JSON.stringify((String(text).match(/\{[a-z]+\}/g) || []).sort());
 for (const file of locales) {
-	const strings = JSON.parse(read(path.join(LOCALES_DIR, file)));
+	const strings = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, file))));
 	for (const key of keys) {
 		check(typeof strings[key] === 'string' && strings[key] !== '', `${file}: ${key}`);
 		if (typeof strings[key] === 'string')
@@ -329,16 +334,14 @@ for (const file of locales) {
 // ======= 3/ Studio =======
 // =========================
 
-const navigation = read(path.join(REPO_ROOT, 'src', 'site', 'lib', 'js', 'siteNavigation.js'));
+const navigation = read(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js'));
 check(navigation.includes("route: '/lab/optimiser'"), 'the Studio lists « Optimiser »');
-const route = read(
-	path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', 'optimiser', '+page.svelte')
-);
+const route = read(path.join(repoPaths.abs('site'), 'routes', 'lab', 'optimiser', '+page.svelte'));
 check(
 	route.includes("asset('ergopti_plus/_shared/ui/layout_optimizer/index.html')"),
 	'the tab frames the page'
 );
-const shell = read(path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', '+layout.svelte'));
+const shell = read(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'));
 const files = read(shared('ui', 'layout_analysis', 'corpus_files.js'));
 const openEditor = (files.match(/OPEN_EDITOR_MESSAGE = '([^']+)'/) || [])[1];
 check(
@@ -398,8 +401,9 @@ check(
 	);
 	for (const file of locales)
 		check(
-			typeof JSON.parse(read(path.join(LOCALES_DIR, file)))['layout_editor.studio.tab.optimize'] ===
-				'string',
+			typeof fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, file))))[
+				'layout_editor.studio.tab.optimize'
+			] === 'string',
 			`${file}: layout_editor.studio.tab.optimize`
 		);
 	const windowScript = read(path.join(windowDir, 'script.js'));

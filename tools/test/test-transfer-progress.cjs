@@ -26,14 +26,16 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
 const UI = path.resolve(__dirname, '../../static/ergopti_plus/_shared/ui');
-const EN = JSON.parse(
-	fs.readFileSync(path.resolve(UI, '../core/i18n/data/locales/en.json'), 'utf8')
+const EN = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.resolve(UI, '../core/i18n/data/locales/en.json'), 'utf8'))
 );
 
 /** A page context with the meter loaded and the given <html lang>. */

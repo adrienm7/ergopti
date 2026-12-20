@@ -14,6 +14,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -29,8 +31,8 @@ const KEYLAYOUT = path.join(
 	'ergopti',
 	'ergopti.keylayout'
 );
-const EN = JSON.parse(
-	fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+const EN = fillCatalogue(
+	JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 );
 
 /**

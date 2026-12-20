@@ -275,9 +275,12 @@ helpers.describe("the field run checks the Apple Shortcuts action (macOS)", func
 		return steps, ran
 	end
 
-	helpers.it("runs the shortcut named Ergopti Field Test", function()
-		local steps, ran = run_check({ { id = SHORTCUT_ID, name = "Ergopti Field Test" } }, { true, "completed" })
-		helpers.assert_eq(ran, { id = SHORTCUT_ID, name = "Ergopti Field Test", input = "none", output = "none" })
+	-- The field check's texts name the shortcut after the app ({@app} Field Test).
+	local FIELD_TEST = require("core.text.engine.identifiers").product_names.app .. " Field Test"
+
+	helpers.it("runs the shortcut named after the app's Field Test", function()
+		local steps, ran = run_check({ { id = SHORTCUT_ID, name = FIELD_TEST } }, { true, "completed" })
+		helpers.assert_eq(ran, { id = SHORTCUT_ID, name = FIELD_TEST, input = "none", output = "none" })
 		helpers.assert_eq(steps, { { "shortcuts_listed", "pass", 1 }, { "field_test_shortcut", "info", "present" },
 			{ "field_test_run", "pass", "completed" } })
 	end)

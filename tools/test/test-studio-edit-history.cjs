@@ -30,6 +30,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
@@ -261,7 +263,7 @@ test('the buttons say what they would take back, in all 21 locales', () => {
 	const catalogues = Object.fromEntries(
 		order.map((lang) => [
 			lang,
-			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${lang}.json`), 'utf8'))
+			fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${lang}.json`), 'utf8')))
 		])
 	);
 	assert.equal(order.length, LOCALE_COUNT);

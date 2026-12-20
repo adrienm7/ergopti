@@ -17,11 +17,12 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SRC = path.join(ROOT, 'src');
+const SRC = repoPaths.abs('site');
 
-/** Every Svelte file under src/, as paths relative to the repository, sorted. */
+/** Every Svelte file of the site, as paths relative to the repository, sorted. */
 function svelteFiles(root = ROOT) {
 	const files = [];
 	const walk = (directory) => {
@@ -32,7 +33,7 @@ function svelteFiles(root = ROOT) {
 				files.push(path.relative(root, full).split(path.sep).join('/'));
 		}
 	};
-	walk(path.join(root, 'src'));
+	walk(path.join(root, repoPaths.rel('site')));
 	return files.sort();
 }
 

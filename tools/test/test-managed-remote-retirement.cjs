@@ -64,24 +64,26 @@ for (const [name, rows] of [
 		]
 	]
 ]) {
+	// The vm bounds stop a runaway PAC only: on a loaded host the watchdog fired
+	// after 100 ms even for a trivial script (2026-12-19).
 	const emitted = vm.runInNewContext(
 		fixturePacExpression(name),
 		{
 			...fixturePorts,
 			...fixtureAuthorities
 		},
-		{ timeout: 100 }
+		{ timeout: 5000 }
 	);
 	assert.equal(typeof emitted, 'string');
 	const context = vm.createContext({});
-	vm.runInContext(emitted, context, { timeout: 100 });
+	vm.runInContext(emitted, context, { timeout: 5000 });
 	for (const [host, authority, suffix, port] of rows) {
 		for (const url of [authority + '/', authority, authority + suffix]) {
 			context.requestUrl = url;
 			context.requestHost = host;
 			assert.equal(
 				vm.runInContext('FindProxyForURL(requestUrl, requestHost)', context, {
-					timeout: 100
+					timeout: 5000
 				}),
 				`PROXY 127.0.0.1:${port}`,
 				`${name}: exact owned HTTPS authority must select its relay without a path`
@@ -99,7 +101,7 @@ for (const [name, rows] of [
 			context.requestHost = requestHost;
 			assert.equal(
 				vm.runInContext('FindProxyForURL(requestUrl, requestHost)', context, {
-					timeout: 100
+					timeout: 5000
 				}),
 				'PROXY refused.invalid:9',
 				`${name}: foreign authority cannot acquire an owned relay`

@@ -39,6 +39,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
@@ -113,7 +115,7 @@ const errors = [];
  * @returns {Object<string, string>} Its keys.
  */
 function readCatalogue(file) {
-	return JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	return fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 }
 
 const catalogues = new Map();

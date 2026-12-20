@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -112,6 +114,8 @@ const needed = [
 	'../page_locale.js',
 	'../dom_utils.js',
 	'../host_bridge.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	'../redact.js',
 	'model.js',
@@ -175,7 +179,11 @@ report(
 
 const Model = (() => {
 	const sandbox = { window: {} };
-	for (const rel of ['ui/dom_utils.js', 'ui/healthcheck/model.js']) {
+	for (const rel of [
+		'ui/dom_utils.js',
+		'ui/_generated/identifiers.js',
+		'ui/healthcheck/model.js'
+	]) {
 		const file = path.join(SHARED, rel);
 		vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 	}
@@ -184,8 +192,10 @@ const Model = (() => {
 const schema = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'diagnostics', 'data', 'schema.json'), 'utf8')
 );
-const en = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+const en = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	)
 );
 const t = (key, ...args) => {
 	let index = 0;

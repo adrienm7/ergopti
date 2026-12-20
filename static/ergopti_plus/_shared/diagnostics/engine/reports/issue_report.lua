@@ -22,6 +22,7 @@
 --- ==============================================================================
 
 local M = {}
+local Identifiers = require("core.text.engine.identifiers")
 local TableUtil = require("core.text.engine.table_util")
 
 
@@ -152,7 +153,8 @@ end
 function M.markdown(info, body)
 	local fence = fence_for(body)
 	return table.concat({
-		"# ErgoptiPlus diagnostics",
+		-- The product name comes from the products manifest (identifiers.json).
+		"# " .. Identifiers.app.display_name .. " diagnostics",
 		"",
 		"| Field | Value |",
 		"| --- | --- |",

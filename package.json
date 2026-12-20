@@ -12,6 +12,7 @@
 	],
 	"scripts": {
 		"test:keyviz": "node --test \"packages/layout/keyviz/tests/*/*/*.test.js\"",
+		"test:metrics-shared-purity": "node ./tools/test/test-metrics-shared-purity.cjs",
 		"test:keyviz-boundary": "node ./tools/test/test-keyviz-boundary.cjs",
 		"test:keyviz-keylayout-parity": "node ./tools/test/test-keyviz-keylayout-parity.cjs",
 		"test:site-keyboard-no-typed-characters": "node ./tools/test/test-site-keyboard-no-typed-characters.cjs",
@@ -230,6 +231,7 @@
 		"test:shared-literal-inventory": "node ./tools/test/test-shared-literal-inventory.cjs",
 		"test:product-name-literals": "node ./tools/test/test-product-name-literals.cjs",
 		"test:i18n-app-name": "node ./tools/test/test-i18n-app-name.cjs",
+		"test:i18n-product-placeholders": "node ./tools/test/test-i18n-product-placeholders.cjs",
 		"test:i18n-no-raw-reasons": "node ./tools/test/test-i18n-no-raw-reasons.cjs",
 		"test:rename-product": "node ./tools/test/test-rename-product.cjs",
 		"test:site-public-map": "node ./tools/test/test-site-public-map.cjs",
@@ -238,6 +240,8 @@
 		"test:repo-path-literals": "node ./tools/test/test-repo-path-literals.cjs",
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
 		"test:new-module": "node ./tools/test/test-new-module.cjs",
+		"test:package-publication": "node ./tools/test/test-package-publication.cjs",
+		"ci:package-publication-plan": "node tools/ci/package-publication-plan.cjs",
 		"test:commit-scopes": "node ./tools/test/test-commit-scopes.cjs",
 		"test:module-readmes": "node ./tools/test/test-module-readmes.cjs",
 		"test:where-map": "node ./tools/test/test-where-map.cjs",
@@ -566,6 +570,9 @@
 		"test:verify-change-features": "node ./tools/test/test-verify-change-features.cjs",
 		"test:pre-push-hook": "node ./tools/test/test-pre-push-hook.cjs",
 		"test:push-verdict": "node ./tools/test/test-push-verdict.cjs",
+		"test:change-impact": "node ./tools/test/test-change-impact.cjs",
+		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
+		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
 		"test:change-verdict": "node ./tools/test/test-change-verdict.cjs",
 		"test:generator-output-ownership": "node ./tools/test/test-generator-output-ownership.cjs",
 		"test:ahk-runners-are-invoked": "node ./tools/test/test-ahk-runners-are-invoked.cjs",
@@ -970,7 +977,7 @@
 	},
 	"type": "module",
 	"imports": {
-		"#lib/*": "./src/site/lib/*",
+		"#lib/*": "./apps/site/src/web/lib/*",
 		"#manifest/*": "./manifest/*",
 		"#paths": "./tools/lib/repo-paths.cjs",
 		"#products": "./tools/lib/products.cjs"
@@ -1001,7 +1008,7 @@
 		"prettier-plugin-svelte": "^3.4.0",
 		"smol-toml": "^1.3.0",
 		"svelte": "^5.57.1",
-		"vite": "^8.3.4"
+		"vite": "^8.3.8"
 	},
 	"overrides": {
 		"@stryker-mutator/core": {
@@ -1009,7 +1016,9 @@
 		},
 		"follow-redirects": "^1.16.2",
 		"js-yaml@4": "^4.3.2",
-		"qs": "^6.16.0",
+		"qs": "^6.16.1",
+		"semver@6": "^6.3.2",
+		"semver@7": "^7.8.6",
 		"sharp": "^0.35.4"
 	}
 }

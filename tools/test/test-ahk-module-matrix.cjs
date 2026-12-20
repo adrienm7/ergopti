@@ -27,35 +27,30 @@ const groups = [...table[1].matchAll(/^\t\["([a-z][a-z0-9-]*)",/gm)].map((match)
 assert.ok(groups.length >= 2, 'the suite is split into module groups');
 assert.equal(new Set(groups).size, groups.length, 'every module group name is unique');
 
+// The rows come from the change impact plan (tools/ci/unit-scope.cjs), which
+// reads this same table: every group in order, or on a narrowed run the groups
+// holding the change's tests. The matrix must take them from the plan alone.
+const MATRIX = '        module: ${{ fromJSON(inputs.unit_scope).rows }}';
 /**
- * Reads the module list of the Windows unit job's matrix.
+ * Whether the Windows unit job takes its rows from the plan.
  * @param {string} body The test-ahk job body.
- * @returns {string[]} The matrix modules, in order.
+ * @returns {boolean}
  */
-function matrixModules(body) {
-	const block = body.match(/^ {8}module:\s*\r?\n\s*\[([\s\S]*?)\]/m);
-	assert.ok(block, 'the Windows unit job has a module matrix');
-	return block[1]
-		.split(',')
-		.map((item) => item.trim())
-		.filter(Boolean);
+function matrixFromPlan(body) {
+	return body.split('\n').filter((line) => line === MATRIX).length === 1;
 }
-
 const body = pipeline.job('test-ahk');
+assert.ok(matrixFromPlan(body), 'the Windows unit job takes its rows from the Unit scope');
 assert.deepEqual(
-	[...matrixModules(body)].sort(),
-	[...groups].sort(),
-	'the CI matrix runs exactly the AHK module groups'
+	require('../ci/unit-scope.cjs').allRows('windows'),
+	groups,
+	'a full Unit scope runs exactly the AHK module groups, in order'
 );
 assert.match(body, /--module=\$env:ERGOPTI_AHK_MODULE/, 'each runner selects its own group');
-
-// A group dropped from the matrix, or a stray entry, must be refused.
-const lastGroup = groups[groups.length - 1];
-assert.throws(() =>
-	assert.deepEqual(
-		matrixModules(body.replace(new RegExp(`^\\s+${lastGroup}\\s*$`, 'm'), '')).sort(),
-		[...groups].sort()
-	)
+// A hand-kept list, or rows from another lane's scope, must be refused.
+assert.ok(!matrixFromPlan(body.replace(MATRIX, '        module: [meta, core]')));
+assert.ok(
+	!matrixFromPlan(body.replace(MATRIX, '        module: ${{ fromJSON(inputs.linux_scope).rows }}'))
 );
 
 // ─────────────────────────────────────────────────

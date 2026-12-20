@@ -25,8 +25,10 @@ const JOBS = [
 	[CI_COMMON, 'shared-validation', null],
 	[CI_COMMON, 'common-integration', null],
 	[CI_COMMON, 'common-verdict', 'always()'],
-	[CI_COMMON, 'common-e2e', null],
-	[CI_COMMON, 'common-e2e-studio', null],
+	// The site chain runs unless the persisted change impact plan skipped it;
+	// the Common verdict admits the skip against that plan.
+	[CI_COMMON, 'common-e2e', 'inputs.site'],
+	[CI_COMMON, 'common-e2e-studio', 'inputs.site'],
 	[CI_COMMON, 'common-build', null],
 	[CI_COMMON, 'common-site-a11y', null],
 	[CI_COMMON, 'common-testbuild', null],
@@ -433,7 +435,7 @@ const FULL_STEPS = [
 	[
 		'.github/workflows/ci-macos.yml',
 		'package-macos',
-		'Build, sign and upload the macOS application',
+		'Build, sign and upload the application',
 		"${{ steps.stage-admission.outcome == 'success' }}"
 	],
 	// The build is the shared build-macos action: its steps compare the string

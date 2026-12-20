@@ -114,19 +114,8 @@ local function read_shared(relative)
 	return require("core.fs.engine.regular_file_reader").read_source(path)
 end
 
-local function locale_strings(code)
-	local raw = read_shared("core/i18n/data/locales/" .. tostring(code) .. ".json")
-	if not raw then
-		Logger.error(LOG, "Onboarding locale '%s' is unreadable.", tostring(code))
-		return nil
-	end
-	local ok, strings = pcall(Json.decode, raw)
-	if not ok or type(strings) ~= "table" then
-		Logger.error(LOG, "Onboarding locale '%s' is invalid.", tostring(code))
-		return nil
-	end
-	return strings
-end
+--- The complete string table of a locale, filled, or nil (logged).
+local locale_strings = require("onboarding.engine.locale_strings").reader(read_shared, LOG)
 
 --- The wizard catalogue of this driver, read once from the generated file.
 --- Raises when it is missing or malformed: nothing can be asked or validated.

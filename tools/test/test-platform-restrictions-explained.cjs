@@ -59,6 +59,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -220,10 +222,12 @@ function readCoverage(src) {
 	if (!parsed.menu || typeof parsed.menu !== 'object' || Array.isArray(parsed.menu))
 		throw new Error('the coverage source is missing the [menu] tables');
 	validateMenuAvailability(parsed.menu);
-	const english = JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
-			'utf8'
+	const english = fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(
+				path.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
+				'utf8'
+			)
 		)
 	);
 	validateChildTemplates(parsed.menu, (key) =>

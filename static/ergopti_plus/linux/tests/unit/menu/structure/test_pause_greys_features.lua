@@ -146,7 +146,8 @@ helpers.describe("tray (linux): a pause keeps every feature row live", function(
 	helpers.it("shows a source run's version without a stray v", function()
 		local mb = helpers.load_module("menu.ui.builder.builder")
 		local items = mb.build({ config = fake_config(), _version = "local", on_quit = function() end })
-		helpers.assert_eq(items[1].title, "Ergopti — local")
+		-- The tray header names the app, as the shipped active brand ({@app}) does.
+		helpers.assert_eq(items[1].title, require("core.text.engine.identifiers").product_names.app .. " — local")
 	end)
 end)
 
@@ -261,16 +262,16 @@ helpers.describe("tray (linux): original shared header family", function()
 	for _, version in ipairs({ "0.0.0-dev.12", "local", "unknown", "v1.2", "", "%s 50%" }) do
 		helpers.it("keeps the original active brand and version " .. version, function()
 			with_shared_header({ version = version }, function(items, fixture)
-				local expected
+				local matched = 0
 				for _, row in ipairs(fixture.oracle.versions) do
 					if row.input == version then
-						expected = row.active_title
+						matched = matched + 1
 						helpers.assert_eq(items[1].title,
 							fixture.oracle.active_brand .. fixture.oracle.joiner .. row.formatted,
 							"the actual shared header preserves the original formatted version")
 					end
 				end
-				helpers.assert_eq(items[1].title, assert(expected))
+				helpers.assert_eq(matched, 1, "the oracle freezes this version once")
 				helpers.assert_eq(items[1].disabled, true)
 				helpers.assert_nil(items[1].fn)
 				helpers.assert_nil(items[1].checked)

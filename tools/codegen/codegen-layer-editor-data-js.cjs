@@ -36,6 +36,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { fillCatalogue } = require('../lib/products.cjs');
 const TOML = require('smol-toml');
 const { shared, sharedRel } = require('../lib/paths.cjs');
 const { loadContext, loadLayers, RECOMMENDED_PATH } = require('../lib/keymap-layers.cjs');
@@ -109,7 +110,9 @@ function buildData() {
 	const ctx = loadContext();
 	const vocabulary = ctx.vocabulary;
 	const registry = ctx.registry;
-	const english = JSON.parse(fs.readFileSync(EN_LOCALE_PATH, 'utf8').replace(/^﻿/, ''));
+	const english = fillCatalogue(
+		JSON.parse(fs.readFileSync(EN_LOCALE_PATH, 'utf8').replace(/^﻿/, ''))
+	);
 	const requireLabel = (key, what) => {
 		if (typeof english[key] !== 'string' || english[key].trim() === '')
 			throw new Error(`${what}: en.json has no "${key}"`);

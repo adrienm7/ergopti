@@ -305,6 +305,28 @@ helpers.describe("owned runtime check", function()
 		end
 	end)
 
+	-- Field report 2026-12-19: the capture refused the runtime with the `runtime` proof and only a Terminal
+	-- ls told which folder broke custody; the report now lists it, the paths staying in the log.
+	helpers.it("lists the runtime folder's custody when it is installed, without a path in the value", function()
+		local runtime = require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR
+		local ports, world = make_ports()
+		helpers.assert_eq(run("owned_runtime", ports).runtime_custody.value, "not_installed")
+		world.existing[runtime] = true
+		world.outputs["/bin/ls"] = { 0, "drwxrwxr-x+ 4 root  admin  128 Dec 19 10:00 " .. runtime .. "\n 0: group:everyone deny delete\n" }
+		world.outputs["/bin/ls -leRA " .. runtime] = { 0, runtime .. ":\ntotal 0\n" }
+		local steps, result = run("owned_runtime", ports)
+		helpers.assert_true(result.passed, "custody is information, never a failure")
+		helpers.assert_eq(steps.runtime_custody.state, "info")
+		helpers.assert_eq(steps.runtime_custody.value, "broken_1")
+		local listed = {}
+		for _, command in ipairs(world.commands) do
+			if command.executable == "/bin/ls" then listed[#listed + 1] = command.args[1] end
+		end
+		helpers.assert_eq(listed, { "-lde", "-leRA" })
+		world.outputs["/bin/ls"] = { 0, "drwxr-xr-x  4 root  wheel  128 Dec 19 10:00 " .. runtime .. "\n" }
+		helpers.assert_eq(run("owned_runtime", ports).runtime_custody.value, "clean")
+	end)
+
 	helpers.it("names a pinned artifact, a reachable source and an unreadable process list", function()
 		local ports = make_ports({ owned_readiness = function(callback)
 			callback({ unpinned = 0, source = true, helper_present = false, active = nil })

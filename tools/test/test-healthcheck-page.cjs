@@ -23,6 +23,8 @@
 
 'use strict';
 
+const { fillCatalogue, fillText } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -158,8 +160,10 @@ function loadPage() {
 	sandbox.atob = (text) => Buffer.from(text, 'base64').toString('binary');
 	sandbox.TextDecoder = TextDecoder;
 	// i18n.js fetches the locale; the test serves en.json, as the virtual host does
-	const en = JSON.parse(
-		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const en = fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		)
 	);
 	sandbox.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(en) });
 	vm.createContext(sandbox);
@@ -171,8 +175,10 @@ function loadPage() {
 	}
 	// The strings the hosts inject; en.json is the canonical catalogue
 	sandbox.window.i18n_apply(
-		JSON.parse(
-			fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		fillCatalogue(
+			JSON.parse(
+				fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+			)
 		)
 	);
 	return { sandbox, document, posted, scheduled, elements: document.elements };
@@ -187,8 +193,8 @@ function loadPage() {
 const schema = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'diagnostics', 'data', 'schema.json'), 'utf8')
 );
-schema.export_strings = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'core/i18n/data/locales/en.json'), 'utf8')
+schema.export_strings = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(SHARED, 'core/i18n/data/locales/en.json'), 'utf8'))
 );
 const redaction = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'diagnostics', 'data', 'redaction.json'), 'utf8')
@@ -307,7 +313,7 @@ function init(page, detailed) {
 	init(page, true);
 	if (page.elements['btn-copy'].disabled) fail('Copy stays disabled after the init message');
 	const preview = page.elements['preview-text'].textContent;
-	if (!preview.includes('# ErgoptiPlus')) fail('the preview is not the Markdown report');
+	if (!preview.includes(fillText('# {@app}'))) fail('the preview is not the Markdown report');
 	if (preview.includes('/home/jdoe') || preview.includes('abcdef123456'))
 		fail('the preview is not redacted');
 	if (preview.includes(`~/.local/state/${XDG_FOLDER}/logs`))
@@ -451,8 +457,10 @@ function init(page, detailed) {
 	{
 		// A report opened the prefilled form: the status says so, not where a
 		// file went
-		const en = JSON.parse(
-			fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		const en = fillCatalogue(
+			JSON.parse(
+				fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+			)
 		);
 		page.sandbox.window.receiveDiagnostics({ type: 'action', action: 'report', ok: true });
 		if (page.elements.status.textContent !== en['notify.report_bug_body']) {
@@ -465,8 +473,10 @@ function init(page, detailed) {
 	// Today's errors file does not exist before the day's first warning: no
 	// failure, and the page says why nothing opened (open-missing-file)
 	{
-		const en = JSON.parse(
-			fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		const en = fillCatalogue(
+			JSON.parse(
+				fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+			)
 		);
 		page.sandbox.window.receiveDiagnostics({
 			type: 'action',
@@ -1038,8 +1048,10 @@ for (const [driver, collects] of [
 			owner_pending: false
 		}
 	});
-	const strings = JSON.parse(
-		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const strings = fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		)
 	);
 	if (
 		page.elements['collection-progress'].textContent !== strings['healthcheck.collection.failed'] ||
@@ -1199,8 +1211,10 @@ for (const [driver, collects] of [
 		fail('a new snapshot must reset the day log box');
 
 	// The notice must say what the product can and cannot do about the upload
-	const en = JSON.parse(
-		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+	const en = fillCatalogue(
+		JSON.parse(
+			fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		)
 	);
 	if (!/Ergoptia cannot remove it/.test(en['healthcheck.day_log.upload_notice']))
 		fail('the upload notice must say Ergoptia cannot remove the attachment');

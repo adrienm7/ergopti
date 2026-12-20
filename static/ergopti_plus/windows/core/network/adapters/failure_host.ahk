@@ -26,7 +26,7 @@ _ManagedNetworkWindows_HasStoredNul(Text) {
 ; bytes and validates them before constructing its renderer invocation.
 _ManagedNetworkWindows_LocaleScript() {
 	global _SharedDir, _I18nLocale
-	Raw := FileRead(_SharedDir . "\core\i18n\data\locales\" . _I18nLocale . ".json", "UTF-8")
+	Raw := I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . _I18nLocale . ".json", "UTF-8"))
 	if !(JsonParse(Raw) is Map)
 		throw TypeError("The managed failure locale is invalid")
 	return "window._i18n_strings=" . Raw . ";window.i18n_apply(window._i18n_strings);"

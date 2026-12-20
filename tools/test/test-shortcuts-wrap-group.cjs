@@ -22,6 +22,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -64,7 +66,7 @@ const localeFiles = fs.readdirSync(LOCALES).filter((file) => file.endsWith('.jso
 if (localeFiles.length !== LOCALE_COUNT)
 	errors.push(`read ${localeFiles.length} locale file(s), expected 21.`);
 for (const file of localeFiles) {
-	const table = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const table = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const key of LABEL_KEYS) {
 		if (typeof table[key] !== 'string' || table[key] === '') errors.push(`${file} has no ${key}.`);
 		else if (/altgr/i.test(table[key])) errors.push(`${file}: ${key} still names AltGr.`);

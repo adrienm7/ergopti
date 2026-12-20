@@ -71,7 +71,7 @@ function checkLiteralDemo() {
 	};
 	const ligatures = [];
 	const demo = fs.readFileSync(
-		path.join(root, 'src/site/lib/icons/icomoon/demo-files/demo.js'),
+		path.join(root, 'apps/site/src/web/lib/icons/icomoon/demo-files/demo.js'),
 		'utf8'
 	);
 	vm.runInNewContext(demo, {
