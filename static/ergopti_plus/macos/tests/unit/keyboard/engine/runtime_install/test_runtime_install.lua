@@ -78,7 +78,17 @@ helpers.describe("owned runtime first install", function()
 		local cases = {
 			{ 0, "OWNED_RUNTIME_INSTALL|1|files-published-service-cleanup-pending\n", "install_cleanup_pending" },
 			{ 1, "OWNED_RUNTIME_INSTALL_REQUEST|1|cancelled\n", "install_cancelled" },
-			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_unsigned\n", "install_refused", "launcher_unsigned" },
+			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_unsigned\n", "install_launcher_unsigned", "launcher_unsigned" },
+			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_path_translocated\n", "install_launcher_translocated",
+				"launcher_path_translocated" },
+			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_signature_invalid-status--67054\n",
+				"install_launcher_signature", "launcher_signature_invalid-status--67054" },
+			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_tree_refused-protection-acl-allow-entry\n",
+				"install_launcher_location", "launcher_tree_refused-protection-acl-allow-entry" },
+			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_image_changed\n", "install_launcher_changed" },
+			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_identifier_mismatch\n", "install_launcher_identity" },
+			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_brand_new_guard\n", "install_unanswered",
+				"unknown launcher refusal launcher_brand_new_guard" },
 			{ 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|artifact_download_absent\n", "install_refused" },
 			{ 75, "OWNED_RUNTIME_INSTALL_REQUEST|1|failed|77\n", "install_refused" },
 			{ 75, "OWNED_RUNTIME_INSTALL_REQUEST|1|failed|75\n", "install_cleanup_pending" },
@@ -360,6 +370,51 @@ helpers.describe("owned runtime first install", function()
 			helpers.assert_nil(sentence:find(reason, 1, true), reason .. " must not be shown")
 		end
 		helpers.assert_true(Dialog.reason_sentence("artifact_digest_mismatch") ~= Dialog.reason_sentence("something_new"))
+		package.loaded["ai.ui.owned_runtime_install"] = nil
+	end)
+end)
+
+-- Field report 2026-12-20: a CI-signed launcher in ~/Applications answered `launcher_unsigned` for a refused home
+-- folder ACL, and the dialog said « the downloaded engine failed its checks ».
+helpers.describe("owned runtime install launcher refusals", function()
+	helpers.it("maps every refusal token the launcher can write", function()
+		local Install = require("keyboard.adapters.runtime.install")
+		local source = assert(require("tests.support.source_file").read(helpers.driver_root()
+			.. "launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift"))
+		local seen = 0
+		for token in source:gmatch('return "(launcher_[%l_]+)') do
+			seen = seen + 1
+			helpers.assert_true(Install.LAUNCHER_REFUSAL[token] ~= nil, token .. " needs a reason")
+		end
+		local mapped = 0
+		for _ in pairs(Install.LAUNCHER_REFUSAL) do mapped = mapped + 1 end
+		helpers.assert_eq(seen, mapped, "every mapped token is one the launcher writes")
+	end)
+
+	helpers.it("relays the token as the field check's cause", function()
+		local Install = require("keyboard.adapters.runtime.install")
+		local installed, reason, detail, cause = Install.parse(77,
+			"OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_tree_refused-protection-acl-allow-entry\n")
+		helpers.assert_eq(installed, false)
+		helpers.assert_eq(reason, Install.REASON.LAUNCHER_LOCATION)
+		helpers.assert_eq(detail, "launcher_tree_refused-protection-acl-allow-entry")
+		helpers.assert_eq(cause, "launcher_tree_refused-protection-acl-allow-entry")
+	end)
+
+	helpers.it("gives each launcher reason its own sentence", function()
+		local Install = require("keyboard.adapters.runtime.install")
+		package.loaded["ai.ui.owned_runtime_install"] = nil
+		local Dialog = require("ai.ui.owned_runtime_install")
+		local keys = {}
+		for _, reason in pairs(Install.LAUNCHER_REFUSAL) do
+			local key = Dialog.REASON_TEXT[reason]
+			helpers.assert_true(type(key) == "string", reason)
+			helpers.assert_true(key ~= Dialog.REASON_TEXT[Install.REASON.REFUSED], reason .. " must not read as a failed engine check")
+			keys[key] = true
+		end
+		local count = 0
+		for _ in pairs(keys) do count = count + 1 end
+		helpers.assert_eq(count, 6, "six launcher reasons, six sentences")
 		package.loaded["ai.ui.owned_runtime_install"] = nil
 	end)
 end)

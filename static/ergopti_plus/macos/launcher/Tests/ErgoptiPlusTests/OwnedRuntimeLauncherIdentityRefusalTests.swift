@@ -8,12 +8,14 @@
 // the install answered `launcher_unsigned`. The home folder above the app
 // carries macOS's `group:everyone deny delete` ACL, which the launcher tree's
 // anchor check read as a refusal. These tests pin that a deny-only ACL above
-// an unprotected tree is admitted, and that an allow entry or an ACL on the
-// bundle itself is still refused with its own check.
+// an unprotected tree is admitted, that an allow entry or an ACL on the
+// bundle itself is still refused with its own check, and that each publisher
+// refusal is one closed token the Lua install port can read.
 // ==============================================================================
 
 import Darwin
 import Foundation
+import Security
 import XCTest
 @testable import ErgoptiPlus
 
@@ -79,5 +81,42 @@ final class OwnedRuntimeLauncherIdentityRefusalTests: XCTestCase {
 			XCTAssertEqual(error as? OwnedRuntimeInstallFailure, .protection)
 		}
 		XCTAssertEqual(OwnedRuntimeInstallTrail.lastRefusal(or: OwnedRuntimeInstallFailure.protection), "protection-acl-entries")
+	}
+
+	func testATranslocatedCopyIsRecognized() {
+		XCTAssertTrue(OwnedRuntimePublisherIdentity.isTranslocated("/private/var/folders/x/y/T/AppTranslocation/ABC/d/Ergoptia.app"))
+		XCTAssertFalse(OwnedRuntimePublisherIdentity.isTranslocated("/Users/employee/Applications/Ergoptia.app"))
+		XCTAssertFalse(OwnedRuntimePublisherIdentity.isTranslocated("/Applications/Ergoptia.app"))
+	}
+
+	/// Every refusal is one closed token of `[A-Za-z0-9_-]` starting with `launcher_`: the Lua install port reads
+	/// `refused|([%w_%-]+)$` and maps the part before the first `-` (keyboard/adapters/runtime/install.lua).
+	func testEveryRefusalIsOneClosedToken() {
+		let refusals: [OwnedRuntimePublisherRefusal] = [
+			.processIdentity, .identifierMismatch, .notApplicationBundle, .translocated, .stageLocation,
+			.codeUnavailable(errSecCSStaticCodeNotFound), .unsigned, .signatureInvalid(errSecCSSignatureFailed),
+			.requirementMismatch, .requirementUnavailable, .leafChanged, .pathMismatch,
+			.treeRefused("protection-acl-allow-entry"), .treeRefused("untraced-Error Domain=x Code=1 \"y\""),
+			.executableRefused("links-2"), .imageChanged,
+		]
+		let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")
+		for refusal in refusals {
+			let token = refusal.token
+			XCTAssertTrue(token.hasPrefix("launcher_"), token)
+			XCTAssertTrue(token.unicodeScalars.allSatisfy { allowed.contains($0) }, token)
+			XCTAssertLessThanOrEqual(token.count, 40 + OwnedRuntimePublisherRefusal.detailLimit, token)
+			XCTAssertFalse(refusal.explanation.isEmpty)
+		}
+		XCTAssertEqual(OwnedRuntimePublisherRefusal.signatureInvalid(-67054).token, "launcher_signature_invalid-status--67054")
+		XCTAssertEqual(OwnedRuntimePublisherRefusal.treeRefused("protection-acl-allow-entry").token,
+			"launcher_tree_refused-protection-acl-allow-entry")
+		XCTAssertEqual(Set(refusals.map(\.token)).count, refusals.count, "two guards share one token")
+	}
+
+	/// Only a genuinely unsigned or ad hoc launcher reads `launcher_unsigned`.
+	func testOnlyAnUnsignedLauncherReadsUnsigned() {
+		XCTAssertEqual(OwnedRuntimePublisherRefusal.unsigned.token, "launcher_unsigned")
+		XCTAssertNotEqual(OwnedRuntimePublisherRefusal.treeRefused("protection").token, "launcher_unsigned")
+		XCTAssertNotEqual(OwnedRuntimePublisherRefusal.signatureInvalid(errSecCSSignatureFailed).token, "launcher_unsigned")
 	}
 }

@@ -99,8 +99,36 @@ M.REASON = {
 	REPAIR_PENDING = "repair_pending",
 	-- A live helper still holds the journal of another install, so nothing was stopped or removed.
 	BUSY = "install_busy",
+	-- The launcher refused to vouch for the helper (OwnedRuntimePublisherRefusal): one reason per thing to fix.
+	LAUNCHER_UNSIGNED = "install_launcher_unsigned",
+	LAUNCHER_SIGNATURE = "install_launcher_signature",
+	LAUNCHER_IDENTITY = "install_launcher_identity",
+	LAUNCHER_CHANGED = "install_launcher_changed",
+	LAUNCHER_LOCATION = "install_launcher_location",
+	LAUNCHER_TRANSLOCATED = "install_launcher_translocated",
 }
 local REASON = M.REASON
+
+--- The launcher's refusal tokens (OwnedRuntimePublisherRefusal.token, the part before the first `-`) and the
+--- reason each one gives. Field report 2026-12-20: a dozen guards all answered `launcher_unsigned`, which was
+--- false for a CI-signed app whose home folder the tree check refused.
+M.LAUNCHER_REFUSAL = {
+	launcher_unsigned = REASON.LAUNCHER_UNSIGNED,
+	launcher_signature_invalid = REASON.LAUNCHER_SIGNATURE,
+	launcher_code_unavailable = REASON.LAUNCHER_SIGNATURE,
+	launcher_requirement_unavailable = REASON.LAUNCHER_SIGNATURE,
+	launcher_requirement_mismatch = REASON.LAUNCHER_IDENTITY,
+	launcher_identifier_mismatch = REASON.LAUNCHER_IDENTITY,
+	launcher_not_app_bundle = REASON.LAUNCHER_IDENTITY,
+	launcher_process_identity = REASON.LAUNCHER_IDENTITY,
+	launcher_stage_location = REASON.LAUNCHER_IDENTITY,
+	launcher_leaf_changed = REASON.LAUNCHER_CHANGED,
+	launcher_image_changed = REASON.LAUNCHER_CHANGED,
+	launcher_path_mismatch = REASON.LAUNCHER_LOCATION,
+	launcher_tree_refused = REASON.LAUNCHER_LOCATION,
+	launcher_executable_refused = REASON.LAUNCHER_LOCATION,
+	launcher_path_translocated = REASON.LAUNCHER_TRANSLOCATED,
+}
 
 --- The administrator shell's step that finds another install's journal still
 --- held (OwnedRuntimeUninstall.busyStep, UninstallWorker.swift).
@@ -190,7 +218,17 @@ local function parse_role(role, code, stdout)
 	local request = role.kind .. "_REQUEST|1|"
 	if line == request .. "cancelled" then return false, REASON.CANCELLED, nil end
 	local refused = line:match("^" .. request .. "refused|([%w_%-]+)$")
-	if refused then return false, REASON.REFUSED, refused end
+	if refused then
+		local family = refused:match("^([%l_]+)")
+		if family:sub(1, 9) == "launcher_" then
+			-- The launcher and this port ship together: a token outside the table is a contract break, not a
+			-- refusal to soften into « the engine failed its checks ».
+			local reason = M.LAUNCHER_REFUSAL[family]
+			if not reason then return false, REASON.UNANSWERED, "unknown launcher refusal " .. refused, refused end
+			return false, reason, refused, refused
+		end
+		return false, REASON.REFUSED, refused, refused
+	end
 	local status, step, trail = line:match("^" .. request .. "failed|(%-?[%w]+)|([%l_]+)|([%w%._@:%+,%-]+)$")
 	if not status then status, step = line:match("^" .. request .. "failed|(%-?[%w]+)|([%l_]+)$") end
 	if not status then status = line:match("^" .. request .. "failed|(%-?[%w]+)$") end

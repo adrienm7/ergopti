@@ -88,6 +88,13 @@ local REASON_TEXT = {
 	[REASON.DRIVER] = "karabiner.owned_runtime_reason.driver",
 	[REASON.NOT_OFFERED] = "karabiner.owned_runtime_reason.not_offered",
 	[REASON.REPAIR_PENDING] = "karabiner.owned_runtime_reason.repair_pending",
+	-- The launcher's own refusal names what to fix (field report 2026-12-20 read « failed its checks »).
+	[REASON.LAUNCHER_UNSIGNED] = "karabiner.owned_runtime_reason.launcher_unsigned",
+	[REASON.LAUNCHER_SIGNATURE] = "karabiner.owned_runtime_reason.launcher_signature",
+	[REASON.LAUNCHER_IDENTITY] = "karabiner.owned_runtime_reason.launcher_identity",
+	[REASON.LAUNCHER_CHANGED] = "karabiner.owned_runtime_reason.launcher_changed",
+	[REASON.LAUNCHER_LOCATION] = "karabiner.owned_runtime_reason.launcher_location",
+	[REASON.LAUNCHER_TRANSLOCATED] = "karabiner.owned_runtime_reason.launcher_translocated",
 }
 M.REASON_TEXT = REASON_TEXT
 
