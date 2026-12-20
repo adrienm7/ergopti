@@ -21,6 +21,7 @@ local function fixture(saved)
 	Features.shutdown()
 	local world = { saved = saved or {}, category = true, writes = {}, changes = 0, refuse = false }
 	Features.init({
+		owner = "contract",
 		saved = function() return world.saved end,
 		persist = function(name, enabled)
 			if world.refuse then return false end
@@ -81,13 +82,14 @@ function M.register(helpers)
 			Features.shutdown()
 		end)
 
-		helpers.it("refuses a name config.toml cannot hold, and a second init", function()
+		helpers.it("refuses a name config.toml cannot hold, and another owner", function()
 			local Features = fixture()
 			for _, bad in ipairs({ "", "with space", "dot.ted", string.rep("a", 65), 12 }) do
 				helpers.assert_true(not pcall(Features.register, bad, "x"), "refused: " .. tostring(bad))
 			end
 			helpers.assert_true(not pcall(Features.register, "ok", 3), "a description is a string")
-			helpers.assert_true(not pcall(Features.init, {}), "a second init raises")
+			helpers.assert_true(not pcall(Features.init, {}), "an init without its ports raises")
+			helpers.assert_true(not pcall(Features.init, { owner = "another" }), "another owner is refused")
 			Features.shutdown()
 			helpers.assert_true(not pcall(Features.register, "ok", "x"), "nothing registers before init")
 		end)

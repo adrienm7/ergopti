@@ -3631,6 +3631,7 @@ local function main()
 		-- RegisterPersonalFeature): their switches live in the manager's
 		-- [shortcuts.personal], and a registration or a toggle redraws the tray.
 		require("shortcuts.engine.personal_features").init({
+			owner = "linux.daemon",
 			saved = shortcuts.personal_switches,
 			persist = shortcuts.set_personal_switch,
 			category_enabled = shortcuts.is_enabled,

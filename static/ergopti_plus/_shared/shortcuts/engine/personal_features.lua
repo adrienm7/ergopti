@@ -21,19 +21,24 @@
 ---    as on Windows.
 --- 4. enabled() follows the Shortcuts switch too, as the Windows gate does:
 ---    a part never runs while Shortcuts is off.
---- 5. Explicit ownership: init() takes the driver's ports once and refuses a
----    second call; shutdown() releases them (a reload, a test).
+--- 5. Explicit ownership: init() takes the driver's ports under a named owner
+---    and refuses another owner; the same owner starting again (the macOS menu
+---    restarting in one Lua state) takes it over with an empty registry, and
+---    shutdown() releases it.
 --- ==============================================================================
 
 local M = {}
 
---- Config prefix of the saved switches.
-M.PATH_PREFIX = "shortcuts.personal"
+local ConfigKeys = require("settings.engine.keys")
+
+--- Config prefix of the saved switches: [shortcuts.personal].
+M.PATH_PREFIX = ConfigKeys.KEY.SHORTCUTS .. "." .. ConfigKeys.LEAF.PERSONAL
 
 --- Longest accepted name, in bytes.
 M.MAX_NAME_BYTES = 64
 
 local _ports = nil
+local _owner = nil
 local _order = {}
 local _descriptions = {}
 
@@ -47,24 +52,28 @@ local _descriptions = {}
 -- ==========================================
 
 --- Takes the driver's ports. The registry starts empty.
---- @param ports table { saved = fn() -> table name->boolean, persist = fn(name, enabled) -> boolean,
----   category_enabled = fn() -> boolean, default_for = fn(path) -> boolean, on_changed = fn()|nil }
+--- @param ports table { owner = string, saved = fn() -> table name->boolean,
+---   persist = fn(name, enabled) -> boolean, category_enabled = fn() -> boolean,
+---   default_for = fn(path) -> boolean, on_changed = fn()|nil }
 function M.init(ports)
-	if _ports ~= nil then error("personal_features: already initialised", 2) end
 	if type(ports) ~= "table" then error("personal_features: init requires its ports", 2) end
+	if type(ports.owner) ~= "string" or ports.owner == "" then error("personal_features: init requires an owner", 2) end
+	if _ports ~= nil and _owner ~= ports.owner then
+		error("personal_features: already initialised by " .. tostring(_owner), 2)
+	end
 	for _, name in ipairs({ "saved", "persist", "category_enabled", "default_for" }) do
 		if type(ports[name]) ~= "function" then error("personal_features: port " .. name .. " is missing", 2) end
 	end
 	if ports.on_changed ~= nil and type(ports.on_changed) ~= "function" then
 		error("personal_features: on_changed must be a function", 2)
 	end
-	_ports = ports
+	_ports, _owner = ports, ports.owner
 	_order, _descriptions = {}, {}
 end
 
 --- Releases the ports and forgets every registration.
 function M.shutdown()
-	_ports = nil
+	_ports, _owner = nil, nil
 	_order, _descriptions = {}, {}
 end
 
