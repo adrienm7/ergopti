@@ -366,14 +366,14 @@ helpers.describe("menu drift gate (macOS): the tray root is the manifest's top l
 		}
 		local ok, err = pcall(function()
 			local rows = render_root(raw)
-			local studio, studio_index, trainer_index
+			local studio, studio_index, layout_index
 			for index, row in ipairs(rows) do
 				local id = id_of(row)
 				if id == "ergopti_studio" then studio, studio_index = row, index end
-				if id == "typing_trainer" then trainer_index = index end
+				if id == "keyboard_layout" then layout_index = index end
 			end
 			helpers.assert_true(type(studio) == "table", "the Ergopti Studio row reaches the tray root")
-			helpers.assert_eq(studio_index + 1, trainer_index, "the row comes right before the typing trainer row")
+			helpers.assert_eq(studio_index + 1, layout_index, "the row comes right before the keyboard layout group")
 			helpers.assert_nil(studio.menu, "the row is a command, not a submenu")
 			helpers.assert_eq(opened, 0, "drawing the tray opens no window")
 			studio.fn()
@@ -398,7 +398,7 @@ helpers.describe("menu drift gate (macOS): the tray root is the manifest's top l
 				if id == "keyboard_layout" then layout_index = index end
 			end
 			helpers.assert_true(type(trainer) == "table", "the typing trainer row reaches the tray root")
-			helpers.assert_eq(trainer_index + 1, layout_index, "the row comes right before the keyboard layout group")
+			helpers.assert_eq(layout_index + 1, trainer_index, "the row comes right after the keyboard layout group")
 			helpers.assert_nil(trainer.menu, "the row is a command, not a submenu")
 			helpers.assert_eq(opened, 0, "drawing the tray opens no window")
 			trainer.fn()
