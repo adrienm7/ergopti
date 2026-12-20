@@ -226,11 +226,12 @@ local function _build_gestures(ctx)
 			local slot_label = ge.slot_label(slot)
 			if SlotReport.slot_held_by_desktop(slot) then
 				-- The desktop scrolls or clicks on these touches: greyed with its
-				-- reason, the stored binding still shown (never a double action).
+				-- reason, the stored binding still shown (never a double action);
+				-- the head of the reason ends the row's label.
 				out[#out + 1] = {
 					label    = slot_label .. " → " .. label,
 					disabled = true,
-					disabled_reason_key = SlotReport.DESKTOP_OWNED_REASON_KEY,
+					disabled_reason_key = "platform_reason.linux_desktop_owns_two_finger_gestures",
 				}
 				goto continue
 			end

@@ -21,9 +21,6 @@
 
 local M = {}
 
--- Why a two-finger row is greyed, the head of which ends the row's label.
-M.DESKTOP_OWNED_REASON_KEY = "platform_reason.linux_desktop_owns_two_finger_gestures"
-
 --- Whether a gesture slot can ever fire on this hardware.
 ---
 --- Answers TRUE when the capability is unknown. A wrong parse must not remove a
