@@ -113,6 +113,28 @@ strip `docs.json`/`lua.json` from the embedded Hammerspoon: `_coresetup.lua`
 requires `hs.doc` at startup, which registers both files. Ollama is not
 bundled either (the guard rejects `Tools/Ollama` in the build script).
 
+### project-macos-helpers-never-show-a-dock-tile
+
+The main bundle keeps `LSUIElement` false (notification badges), so every
+launcher role that reaches AppKit (`--permission-drag-panel`, the uninstall
+alert) starts as a regular app and can flash a Dock tile before it switches
+to `.accessory`. One start is harmless; a start in a loop is the blank tile
+that flickered twice a second on 2026-12-20 when the assistant's 500 ms follow
+timer relaunched an icon that kept exiting with 0. Two rules follow. Every
+automatic relaunch of a helper goes through
+`_shared/core/process/engine/relaunch_breaker.lua` or a named bound pinned in
+`tests/meta/lua_safety/test_helper_relaunch_bounds.lua`; a refused admission
+stays silent because its caller is often a timer. Every other bundle the build
+produces or installs declares `LSUIElement` or `LSBackgroundOnly`:
+`tools/build/macos_background_bundles.py` checks the real output of both app
+builds and the runtime workflow, and `test-macos-background-bundles.cjs` makes
+a new bundle name fail until it is classified. Launch Services reads the
+string "1" as true (Sparkle's `Updater.app` writes it that way). The
+installer plist lives in `owned_runtime_product_build.py`, whose hash is
+pinned in a chain (`remap_runtime_build.py` → `operational_core_source.py` and
+`remap_runtime_sdk_test.py` → `receive_core_sdk.py` → `run_core_sdk.py`):
+refresh every link when it changes.
+
 ### project-macos-app-icon-follows-the-grid
 
 macOS 26 draws a bundled app icon in its own rounded shape only when no pixel

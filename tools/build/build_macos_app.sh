@@ -537,6 +537,10 @@ assemble_app() {
 	local hs_plist="$APP_PATH/Contents/Frameworks/Hammerspoon.app/Contents/Info.plist"
 	[ -f "$hs_plist" ] || fail "embedded Hammerspoon Info.plist missing."
 	plutil -replace CFBundleIdentifier -string "$HAMMERSPOON_BUNDLE_ID" "$hs_plist"
+	# The engine never has a Dock tile of its own: stated here rather than
+	# inherited from the upstream plist, so a Hammerspoon release that drops the
+	# key cannot bring a tile back (check_background_bundles proves it).
+	plutil -replace LSUIElement -bool true "$hs_plist"
 	# The embedded engine is what macOS names in Accessibility, Input
 	# Monitoring and Notifications: it carries the application's own name, so
 	# the user authorizes one app, never a « Hammerspoon » they did not install.
@@ -971,6 +975,15 @@ zip_app() {
 	[ -f "$ZIP_PATH" ] || fail "Zip did not produce expected output."
 }
 
+# Refuses the build when a bundle inside the app other than the app itself
+# could show a Dock tile: each helper must declare LSUIElement or
+# LSBackgroundOnly (tools/build/macos_background_bundles.py, field report
+# 2026-12-20).
+check_background_bundles() {
+	python3 "$REPO_ROOT/tools/build/macos_background_bundles.py" check "$APP_PATH" --main "$APP_PATH" \
+		|| fail "A helper bundle inside $APP_PATH could show a Dock tile."
+}
+
 
 
 
@@ -983,7 +996,7 @@ zip_app() {
 # Produce the native runtime used by a Git checkout without acquiring any of
 # the full application's bundled drivers, language runtimes or model engines.
 build_native_helper() {
-	for cmd in swift xcrun shasum awk lipo codesign plutil zip find go; do require_cmd "$cmd"; done
+	for cmd in swift xcrun shasum awk lipo codesign plutil zip find go python3; do require_cmd "$cmd"; done
 	check_signing_configuration
 	BUILD_DIR="$REPO_ROOT/build/macos-native-helper"
 	APP_PATH="$BUILD_DIR/$ERGOPTI_APP_BUNDLE"
@@ -1006,6 +1019,7 @@ build_native_helper() {
 	setup_signing_identity
 	codesign_native_runtime
 	verify_app_signature "$APP_PATH"
+	check_background_bundles
 	zip_app
 	log "Native helper ready: $ZIP_PATH"
 }
@@ -1018,7 +1032,7 @@ main() {
 	[[ $# -eq 0 ]] || fail "Expected no arguments or --native-helper-only."
 	check_dev_source_configuration
 	select_launcher_archs
-	for cmd in curl unzip zip ditto tar swift xcrun awk lipo codesign iconutil sips plutil shasum git node; do
+	for cmd in curl unzip zip ditto tar swift xcrun awk lipo codesign iconutil sips plutil shasum git node python3; do
 		require_cmd "$cmd"
 	done
 	resolve_relay_go
@@ -1041,6 +1055,7 @@ main() {
 	codesign_app
 	verify_app_signature "$APP_PATH"
 	verify_app_signature "$APP_PATH/Contents/Frameworks/Hammerspoon.app"
+	check_background_bundles
 	# The archive producer refuses a developer app; none is ever published.
 	if [ "$ERGOPTI_DEV_SOURCE" = 1 ]; then
 		log "Developer source app ready (no release archive): $APP_PATH"
