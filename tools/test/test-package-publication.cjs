@@ -150,6 +150,11 @@ function reader(files) {
 	assert.deepEqual(idToken, ['npm', 'pypi'], 'only the two upload jobs may mint an OIDC token');
 	assert.match(workflow, /npm publish "\.\/\$PACKAGE_DIR" --provenance --access public/);
 	assert.match(workflow, /uses: pypa\/gh-action-pypi-publish@release\/v1/);
+	assert.equal(
+		workflow.match(/cp LICENSE "\$PACKAGE_DIR\/LICENSE"/g)?.length,
+		2,
+		'both registries receive the repository LICENSE inside the package'
+	);
 	assert.match(workflow, /environment: pypi/);
 
 	process.stdout.write(

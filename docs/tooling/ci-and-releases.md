@@ -101,7 +101,8 @@ every push to `main` and on manual dispatch. The package publication plan
 every package that is public (no `"private": true` in its `package.json`, or a
 `pyproject.toml` without the `Private :: Do Not Upload` classifier) and whose
 version npm or PyPI does not hold yet; the workflow publishes exactly that
-list, with npm provenance. Bumping a package's version on `main` is the release
+list, with npm provenance. A module root holds no `LICENSE` of its own, so the
+workflow copies the repository's into each package before it packs it. Bumping a package's version on `main` is the release
 request.
 
 Trusted publishing (OIDC) authenticates every upload, so no token is stored.

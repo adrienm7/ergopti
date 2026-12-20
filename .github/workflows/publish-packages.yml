@@ -72,10 +72,14 @@ jobs:
       - name: Install an npm that publishes through OIDC
         run: npm install --global npm@^11.5.1
 
+      # A module root holds no LICENSE of its own (the module structure gate),
+      # so the repository's is copied in for the tarball only.
       - name: Publish with provenance
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
-        run: npm publish "./$PACKAGE_DIR" --provenance --access public
+        run: |
+          cp LICENSE "$PACKAGE_DIR/LICENSE"
+          npm publish "./$PACKAGE_DIR" --provenance --access public
 
   pypi:
     name: 'PyPI: ${{ matrix.package.name }}==${{ matrix.package.version }}'
@@ -101,6 +105,7 @@ jobs:
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: |
+          cp LICENSE "$PACKAGE_DIR/LICENSE"
           python -m pip install --upgrade build
           python -m build "$PACKAGE_DIR" --outdir dist
 
