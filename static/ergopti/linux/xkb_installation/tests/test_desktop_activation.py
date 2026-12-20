@@ -1292,8 +1292,12 @@ class EntrypointWiringTests(unittest.TestCase):
         self.assertEqual(self.script.count('as_root "$PYTHON_BIN"'), 3)
 
     def test_activation_runs_outside_privileges_for_both_methods(self):
+        # The Python installer's own --activate-only, not install.sh's option of
+        # the same name (the pkexec split's second, unprivileged run).
         activation_lines = [
-            line.strip() for line in self.script.splitlines() if "--activate-only" in line
+            line.strip()
+            for line in self.script.splitlines()
+            if "--activate-only" in line and '"$INSTALLER_FULL_PATH"' in line
         ]
         self.assertEqual(len(activation_lines), 2, activation_lines)
         for line in activation_lines:
