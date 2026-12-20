@@ -266,15 +266,15 @@ kill_zombie_on_mlx_port = function()
 	--      relinked binary, or a child fork whose argv was replaced).
 	-- For each candidate PID, compare its PGID against the active server's PGID;
 	-- kill -9 only if PGID differs. This preserves the legitimate server.
-	local cmd = "PIDS_AWK=$(ps -axo pid=,ucomm=,args= | awk '$2 ~ /^[Pp]ython/ && /mlx_lm/ {print $1}'); " ..
-		"PIDS_PORT=$(lsof -ti TCP:" .. MLX_PORT .. " 2>/dev/null); " ..
-		"PIDS=$(printf '%s\\n%s\\n' \"$PIDS_AWK\" \"$PIDS_PORT\" | sort -u | grep -v '^$'); " ..
+	local cmd = "PIDS_AWK=$(/bin/ps -axo pid=,ucomm=,args= | /usr/bin/awk '$2 ~ /^[Pp]ython/ && /mlx_lm/ {print $1}'); " ..
+		"PIDS_PORT=$(/usr/sbin/lsof -ti TCP:" .. MLX_PORT .. " 2>/dev/null); " ..
+		"PIDS=$(printf '%s\\n%s\\n' \"$PIDS_AWK\" \"$PIDS_PORT\" | /usr/bin/sort -u | /usr/bin/grep -v '^$'); " ..
 		"[ -z \"$PIDS\" ] && echo 'none' && exit 0; " ..
 		"ZOMBIES=$(echo \"$PIDS\" | while read P; do " ..
-		"  PG=$(ps -o pgid= -p \"$P\" 2>/dev/null | tr -d ' '); " ..
+		"  PG=$(/bin/ps -o pgid= -p \"$P\" 2>/dev/null | /usr/bin/tr -d ' '); " ..
 		"  [ -n \"$PG\" ] && [ \"$PG\" != \"" .. pgid_str .. "\" ] && echo \"$P\"; " ..
 		"done); " ..
-		"[ -n \"$ZOMBIES\" ] && echo \"$ZOMBIES\" | xargs kill -9 2>/dev/null && echo \"killed: $ZOMBIES\" || echo 'none'"
+		"[ -n \"$ZOMBIES\" ] && echo \"$ZOMBIES\" | /usr/bin/xargs /bin/kill -9 2>/dev/null && echo \"killed: $ZOMBIES\" || echo 'none'"
 	local kill_task = ShellRunner.spawn("/bin/bash", {"-c", cmd}, function(exit_code, stdout, _stderr)
 		if exit_code == 0 then
 			local report = (tostring(stdout):gsub("\n", " "))

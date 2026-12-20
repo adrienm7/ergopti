@@ -678,7 +678,7 @@ end
 --- @return boolean True if installation occurred and VSCode reload is required.
 function M.install_extension()
 	Logger.debug(LOG, "Verifying VSCode extension installation…")
-	os.execute("mkdir -p " .. text_utils.shell_quote(EXT_DIR))
+	os.execute("/bin/mkdir -p " .. text_utils.shell_quote(EXT_DIR))
 
 	local paths = extension_transaction_paths()
 	if not settle_extension_state(paths) then return false end

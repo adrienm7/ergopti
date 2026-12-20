@@ -55,7 +55,7 @@ helpers.describe("backend_panel.lua: is_apple_silicon is a single exported sourc
 		local fn_end = src:find("\nend", fn_start, true)
 		local body = src:sub(fn_start, fn_end)
 		local native = body:find("hs.processInfo.arch", 1, true)
-		local fork = body:find('hs.execute("uname -m")', 1, true)
+		local fork = body:find('hs.execute("/usr/bin/uname -m")', 1, true)
 		helpers.assert_true(native ~= nil and fork ~= nil and native < fork,
 			"is_apple_silicon must read hs.processInfo.arch first and fork uname only without it")
 	end)
@@ -71,7 +71,7 @@ helpers.describe("backend_panel.lua: is_apple_silicon is a single exported sourc
 		local fn_body = src:sub(fn_start, fn_end)
 
 		helpers.assert_true(
-			fn_body:find('hs.execute("uname -m")', 1, true) ~= nil,
+			fn_body:find('hs.execute("/usr/bin/uname -m")', 1, true) ~= nil,
 			"backend_panel.lua's is_apple_silicon must use uname -m (F-MED-4)"
 		)
 		helpers.assert_true(

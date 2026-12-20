@@ -255,7 +255,7 @@ end
 local function _mkdir_p(path)
 	local ok, mode = pcall(fs.attributes, path, "mode")
 	if ok and mode == "directory" then return false end
-	pcall(hs.execute, "mkdir -p " .. text_utils.shell_quote(path))
+	pcall(hs.execute, "/bin/mkdir -p " .. text_utils.shell_quote(path))
 	return true
 end
 
@@ -286,8 +286,8 @@ local function _host_signature()
 	if prefetched then return prefetched end
 	Logger.debug(LOG, "Hardware UUID not prefetched (%s); reading it synchronously.",
 		HostSignature.status())
-	local cmd = "ioreg -d2 -c IOPlatformExpertDevice "
-		.. "| grep IOPlatformUUID | awk -F\\\" '{print $4}'"
+	local cmd = "/usr/sbin/ioreg -d2 -c IOPlatformExpertDevice "
+		.. "| /usr/bin/grep IOPlatformUUID | /usr/bin/awk -F\\\" '{print $4}'"
 	local ok, out = pcall(hs.execute, cmd)
 	if ok and type(out) == "string" then
 		out = out:gsub("[%s\n\r]+", "")

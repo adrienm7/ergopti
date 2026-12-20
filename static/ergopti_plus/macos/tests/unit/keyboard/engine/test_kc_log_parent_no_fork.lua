@@ -17,7 +17,7 @@ helpers.describe("remap regeneration: KC log folder", function()
 		local start = src:find("Ensure the parent directory of the KC physical log exists", 1, true)
 		helpers.assert_true(start ~= nil, "the KC log folder block must be locatable")
 		local probe = src:find('hs.fs.attributes, kc_parent, "mode"', start, true)
-		local fork = src:find('hs.execute, "mkdir -p "', start, true)
+		local fork = src:find('hs.execute, "/bin/mkdir -p "', start, true)
 		helpers.assert_true(probe ~= nil and fork ~= nil and probe < fork,
 			"an existing KC log folder must be answered without a shell fork")
 	end)

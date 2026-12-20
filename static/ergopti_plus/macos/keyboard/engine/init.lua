@@ -6685,7 +6685,7 @@ function M.regenerate(
 		-- the boot regeneration).
 		local ok_mode, mode = pcall(hs.fs.attributes, kc_parent, "mode")
 		if not (ok_mode and mode == "directory") then
-			pcall(hs.execute, "mkdir -p " .. require("core.text.engine.utils_core").shell_quote(kc_parent))
+			pcall(hs.execute, "/bin/mkdir -p " .. require("core.text.engine.utils_core").shell_quote(kc_parent))
 		end
 		_kc_parent_ensured = true
 	end
