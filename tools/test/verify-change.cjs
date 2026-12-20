@@ -34,6 +34,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
+const { gitPaths } = require('../lib/git-paths.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia}/_shared/tests/');
@@ -78,12 +79,10 @@ function changedFiles(range, repoRoot = REPO_ROOT) {
 	const args = range
 		? ['diff', '--name-only', '--no-renames', '-z', '--end-of-options', range, '--']
 		: ['status', '--porcelain=v1', '-z', '--untracked-files=all'];
-	const out = execFileSync('git', args, {
-		cwd: repoRoot,
-		encoding: 'utf8',
-		stdio: ['ignore', 'pipe', 'pipe']
-	});
-	return parseChangedPaths(out, !range);
+	// A folder move lists thousands of paths, past child_process's stdout
+	// ceiling: the inventory reader streams them through a private file.
+	const records = gitPaths(repoRoot, args);
+	return parseChangedPaths(records.length ? `${records.join('\0')}\0` : '', !range);
 }
 
 /**

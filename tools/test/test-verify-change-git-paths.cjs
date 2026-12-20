@@ -127,6 +127,16 @@ try {
 		destination
 	]);
 	check('clean after rename', null, []);
+	// A folder move touches thousands of files: the range's path list (both
+	// endpoints of each rename) once exceeded child_process's 1 MiB stdout
+	// ceiling and verify-change crashed with ENOBUFS before selecting a gate.
+	const blob = git(['hash-object', '-w', '--stdin'], '-- bulk fixture\n').trim();
+	// Few paths, each long, keep the per-path gate checks fast past the ceiling.
+	const deep = `${'d'.repeat(200)}/`.repeat(12);
+	const bulk = Array.from({ length: 450 }, (_, index) => `${macos}bulk/${deep}file_${index}.lua`);
+	git(['update-index', '--index-info'], bulk.map((file) => `100644 ${blob}\t${file}\n`).join(''));
+	const bulky = commit(renamed);
+	check('a range whose path list exceeds one MiB', `${renamed}..${bulky}`, bulk);
 	assert.throws(
 		() => changedFiles('missing-revision..HEAD', root),
 		/missing-revision/,
