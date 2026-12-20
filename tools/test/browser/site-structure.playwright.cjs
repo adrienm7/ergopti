@@ -1037,19 +1037,34 @@ async function exercisePromoFilm(page, origin, basePath) {
 					lang: track.srclang,
 					src: track.getAttribute('src'),
 					default: track.default
-				}))
+				})),
+				shown: Array.from(element.textTracks)
+					.filter((track) => track.mode === 'showing')
+					.map((track) => track.language),
+				pageLang: document.documentElement.lang
 			}));
 			assert.equal(state.autoplay, false, 'The film never autoplays');
 			assert.equal(state.paused, true, 'The film waits for its own controls');
 			assert.equal(state.preload, 'none', 'No film byte before play');
 			assert.ok(state.poster?.endsWith('/media/film/poster.jpg'), 'Film poster: ' + state.poster);
 			assert.ok(state.label, 'The film is labelled');
-			assert.equal(state.tracks.length, 1, 'One captions track, in the page language');
-			assert.equal(state.tracks[0].kind, 'captions');
-			assert.ok(state.tracks[0].default, 'The captions are on by default');
-			assert.ok(state.tracks[0].src.endsWith(`/media/film/captions.${state.tracks[0].lang}.vtt`));
-			const vtt = await page.request.get(new URL(state.tracks[0].src, page.url()).href);
-			assert.ok(vtt.ok() && (await vtt.text()).startsWith('WEBVTT'), 'The captions are served');
+			// Both languages stay in the markup; the page language is the default
+			// and the only one shown.
+			assert.deepEqual(state.tracks.map((track) => [track.kind, track.lang]).sort(), [
+				['captions', 'en'],
+				['captions', 'fr']
+			]);
+			const defaults = state.tracks.filter((track) => track.default);
+			assert.equal(defaults.length, 1, 'One default captions track');
+			assert.deepEqual(state.shown, [defaults[0].lang], 'The default captions are shown');
+			for (const track of state.tracks) {
+				assert.ok(track.src.endsWith(`/media/film/captions.${track.lang}.vtt`), track.src);
+				const vtt = await page.request.get(new URL(track.src, page.url()).href);
+				assert.ok(
+					vtt.ok() && (await vtt.text()).startsWith('WEBVTT'),
+					'Captions served: ' + track.lang
+				);
+			}
 			const transcript = page.locator('#' + state.described);
 			assert.equal((await transcript.locator('li').count()) > 0, true, 'The transcript is filled');
 			const note = page.locator('.ep-film-note');
