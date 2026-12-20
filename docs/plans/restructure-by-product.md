@@ -614,6 +614,11 @@ movable by the rename drill:
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed
 
+Done out of that order: `video` moved to `apps/video/` in the module
+template (82ba0c93, 2026-12-19). It stays an independent project with its
+own lockfile, left out of the root workspaces, which the structure gate
+allows since b9713f2c.
+
 Drill readiness of the runtime modules (2026-12-19). The shared
 `hotstrings`, `ai`, `updater` and `i18n` folders have their own anchors and,
 like `lab.ui`, no literal left in the tools, tests and codegen beyond the

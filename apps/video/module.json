@@ -1,0 +1,26 @@
+{
+	"$schema": "../../manifest/module.schema.json",
+	"schema": 1,
+	"name": "video",
+	"kind": "app",
+	"description": "The promotional film and the README feature GIFs, rendered with Remotion from the app's own windows and data.",
+	"entry": "src/common/index.ts",
+	"test": "npm --prefix apps/video ci && npm --prefix apps/video run typecheck",
+	"platforms": {
+		"windows": true,
+		"macos": "The film renders on macOS, but the real screen capture drives the Windows app through Win32 input and has no macOS counterpart.",
+		"linux": "The film renders on Linux, but the real screen capture drives the Windows app through Win32 input and has no Linux counterpart.",
+		"web": "The film is rendered offline to MP4 and GIF files; nothing of it runs in a browser for visitors."
+	},
+	"where": [
+		{ "task": "Change a scene of the promotional video", "path": "src/common/scenes" },
+		{
+			"task": "Change the order or length of the video's scenes",
+			"path": "catalog/common/timeline.json"
+		},
+		{
+			"task": "Change the video's real-capture scenarios",
+			"path": "catalog/platforms/windows/scenarios.json"
+		}
+	]
+}

@@ -18,7 +18,7 @@
 		"github": ".github",
 		"agents": ".agents",
 		"packages": "packages",
-		"video": "video"
+		"video": "apps/video"
 	},
 	"anchors": {
 		"ergoptia.shared": "{ergoptia}/_shared",
@@ -100,7 +100,7 @@
 		"site_documents",
 		"site_demo"
 	],
-	"independent_projects": ["packages/hotstrings-web", "video"],
+	"independent_projects": ["apps/video", "packages/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
 		{
@@ -132,7 +132,6 @@
 		{ "task": "Change a website page", "path": "{site.routes}" },
 		{ "task": "Change a website image, media or document", "path": "{site.assets}" },
 		{ "task": "Change the Lab (editor, analyzer, generator)", "path": "{lab.ui}" },
-		{ "task": "Change the promotional video", "path": "{video}" },
 		{ "task": "Create a new app or package", "path": "{tools.maintainer}" },
 		{ "task": "Declare a repository path", "path": "manifest/paths.json" },
 		{ "task": "Change a product name", "path": "manifest/products.json" },
@@ -153,8 +152,7 @@
 		"layouts",
 		"layouts.registry",
 		"site",
-		"site_static",
-		"video"
+		"site_static"
 	],
 	"remote_contracts": {
 		"layouts.registry": {
@@ -195,6 +193,7 @@
 		"site.favicon": ["static/favicon.ico"],
 		"layouts.registry": ["static/layouts/registry"],
 		"corpus": ["static/corpus", "src/shared/corpus"],
-		"keyviz": ["packages/keyviz"]
+		"keyviz": ["packages/keyviz"],
+		"video": ["video"]
 	}
 }

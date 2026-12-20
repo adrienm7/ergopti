@@ -80,6 +80,7 @@ function resolve(receiver, launcher, environment = {}) {
 		'python3',
 		[
 			'-I',
+			'-B',
 			'-c',
 			'import importlib.util,sys\n' +
 				"s=importlib.util.spec_from_file_location('r',sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n" +
