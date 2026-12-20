@@ -118,17 +118,23 @@ function isLink(path) {
 // ========================================
 
 /**
- * Run the sales page's build-time loader, which reads the driver files
- * relative to the working directory.
+ * Run the sales pages' build-time loaders, which read the driver files
+ * relative to the working directory. The page is split into sub-pages whose
+ * loaders share one module; the film shows the figures of several.
  * @returns {Promise<object>}
  */
 async function loadSiteFacts() {
-	const loader = join(REPO_ROOT, 'apps/site/src/web/routes/ergoptia/+page.server.js');
+	const loaders = join(repoFolder('site.routes'), 'ergoptia', 'site-data.server.js');
 	const previous = process.cwd();
 	process.chdir(REPO_ROOT);
 	try {
-		const { load } = await import(pathToFileURL(loader).href);
-		return load();
+		const data = await import(pathToFileURL(loaders).href);
+		return {
+			...data.overviewData(),
+			...data.hotstringsData(),
+			...data.aiData(),
+			...data.featuresData()
+		};
 	} finally {
 		process.chdir(previous);
 	}
@@ -254,6 +260,19 @@ const t = (key) => {
 const bareLabelOf = (label) => label.replace(/\s*\[[^\]]+\]$/, '');
 
 const tapHoldDefaults = readToml(join(SHARED_ROOT, 'tap_hold/data/defaults.toml')).tap_hold;
+// The one table naming a key in visible text: key id → { i18n } (its locale key).
+const keyNames = JSON.parse(
+	readFileSync(join(SHARED_ROOT, 'layouts/data/keycodes/key_names.json'), 'utf-8')
+).keys;
+/**
+ * The visible name of a key, from key_names.json.
+ * @param {string} id
+ * @returns {string}
+ */
+function keyName(id) {
+	if (!keyNames[id]) throw new Error(`key_names.json names no key ${id}`);
+	return t(keyNames[id].i18n);
+}
 const tapHolds = Object.entries(tapHoldDefaults.keys).map(([id, key]) => ({
 	id,
 	// The Windows column of _shared/layouts/data/keycodes/key_names.json names these ids.
@@ -278,13 +297,14 @@ const gestureSlots = Object.values(
 // ======= Tap-hold keys every system has, and option labels =======
 const tapHoldCatalog = tapHoldDefaults.catalog.keys
 	.filter((key) => key.ahk && key.hs && key.linux)
-	.map((key) => ({ id: key.id, name: t(key.label_key) }));
+	.map((key) => ({ id: key.id, name: keyName(key.id) }));
 // Example options shown as choices, never as what the driver imposes.
 const tapHoldOptions = {
 	taps: ['enter', 'escape', 'backspace', 'tab', 'copy', 'paste'].map((id) =>
 		bareLabelOf(t(`sg_actions.${id}`))
 	),
-	holds: ['shift', 'nav_layer', 'none'].map((id) => t(`tap_hold.hold.${id}`))
+	// A modifier hold is named by its key, as the trays name it (hold_options.lua).
+	holds: [keyName('shift'), t('tap_hold.hold.nav_layer'), t('tap_hold.hold.none')]
 };
 
 // ======= Tray menu, exactly as the manifest lays it out =======
@@ -405,13 +425,14 @@ const wrapSymbols = {
 	groups: wrapCatalogue.groups.map((g) => ({ label: t(g.i18n), pairs: g.pairs }))
 };
 // ======= Best-of abbreviations (the site's showcase list) =======
-// Outputs come from the driver files; an entry the driver no longer ships is
-// left out and reported, since the list belongs to the site.
-const bestOfTriggers = Object.keys(
-	parseToml(
-		readFileSync(join(REPO_ROOT, 'apps/site/src/web/routes/utilisation/magic_sample.toml'), 'utf-8')
+// The ★ replacements the sales page's hotstrings section shows (its
+// textReplacements). Outputs come from the driver files; an entry the driver
+// no longer ships is left out and reported, since the list belongs to the site.
+const bestOfTriggers = [
+	...new Set(
+		site.textReplacements.flatMap((section) => section.entries.map(([trigger]) => trigger))
 	)
-);
+];
 const bestOfMissing = bestOfTriggers.filter((trigger) => !index.has(trigger));
 if (bestOfMissing.length > 0) {
 	console.warn(`prepare: best-of triggers absent from the driver: ${bestOfMissing.join(', ')}`);

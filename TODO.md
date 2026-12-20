@@ -729,17 +729,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
       `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
       core helpers left for later steps (plan 9.8).
-- [ ] **Repair the promotional video's data step and typecheck** (found by the `apps/video` move, 2026-12-19; broken
-      on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
-  - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
-        whose data functions (`overviewData`, `hotstringsData`, `aiData`, `featuresData`) live in
-        `apps/site/src/web/routes/ergoptia/site-data.server.js`.
-  - [ ] The tap-hold catalog keys lost `label_key`: a key's name now comes from
-        `_shared/layouts/data/keycodes/key_names.json` (`keys[id].i18n`).
-  - [ ] `en.json` no longer has `tap_hold.hold.shift`, one of the hold options the film shows; choose its label.
-  - [ ] `driverWindowHost.js` replaced the `base` option with `asset: (file) => string` in `hostDriverWindow` and
-        `driverWindowSrc`; `src/common/components/DriverWindow.tsx` still passes `base`.
-  - [ ] The typecheck needs `_generated/driver-data.json`, which the data step writes once the items above are fixed.
+- [ ] **Choose the promotional video's best-of hotstrings** (maintainer decision; video repair, 2026-12-20). The film's
+      « extreme hotstrings » scene showed the site's best-of abbreviations from
+      `apps/site/src/web/routes/utilisation/magic_sample.toml`, a file the repository never held, on a page that is now a
+      redirect. By default it now takes the ★ replacements the sales page's hotstrings section shows (2,119 entries,
+      longest output per key first; the scene keeps the top few). Keep that, or name the triggers to show in
+      `apps/video/catalog/common/demo-script.json`.
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
