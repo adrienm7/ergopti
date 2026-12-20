@@ -27,6 +27,9 @@
 // 4. No loop, no foreign bundle: a target that is not this app, or that this
 //    account could not update either, leaves the app running where it is with
 //    an ERROR line; Sparkle then asks for an administrator as before.
+// 5. One app left: the ~/Applications copy moves the /Applications copy it
+//    replaced (same or older build) to the Trash when the account can, or
+//    names it in the launcher log when only an administrator can remove it.
 // ==============================================================================
 
 import AppKit
@@ -100,6 +103,50 @@ enum UserOwnedLocationRelocation {
 		return .startExisting(target)
 	}
 
+	/// The protected copy a relocation left behind (field report 2026-12-20: Spotlight showed two apps, one in
+	/// /Applications and one in ~/Applications). It is /Applications' copy of this app that this account cannot
+	/// update, at the same or an older build, seen from the ~/Applications copy; a newer one is an upgrade the
+	/// next start from there takes over.
+	/// - Parameters:
+	///   - bundlePath: Absolute path of the running .app.
+	///   - bundleVersion: The running bundle's CFBundleVersion.
+	///   - home: The account's home folder.
+	///   - existing: What a path holds, or nil when it is free (injectable for tests).
+	/// - Returns: The leftover's path, or nil when there is none.
+	static func leftoverPath(bundlePath: String, bundleVersion: String?, home: String,
+		existing: (String) -> BundleRecord?) -> String? {
+		let running = URL(fileURLWithPath: bundlePath).standardizedFileURL.path
+		guard running == URL(fileURLWithPath: targetPath(home: home)).standardizedFileURL.path else { return nil }
+		let protected = "/Applications/" + Identifiers.App.bundle
+		// Only a copy this account cannot update is one the relocation replaced; another is the user's own choice.
+		guard let held = existing(protected), held.identifier == kErgoptiBundleId, !held.updatableByUser,
+			let mine = bundleVersion, let theirs = held.version,
+			theirs.compare(mine, options: .numeric) != .orderedDescending else { return nil }
+		return protected
+	}
+
+	/// Moves the leftover to the Trash when this account can (it may write the copy and its folder), so one app
+	/// remains; otherwise names it in the launcher log, since removing it needs an administrator.
+	/// - Parameter bundle: The running bundle.
+	static func retireLeftover(bundle: Bundle) {
+		guard let leftover = leftoverPath(bundlePath: bundle.bundlePath,
+			bundleVersion: bundle.infoDictionary?["CFBundleVersion"] as? String, home: NSHomeDirectory(),
+			existing: bundleRecord(at:)) else { return }
+		let parent = URL(fileURLWithPath: leftover).deletingLastPathComponent().path
+		guard access(leftover, W_OK) == 0, access(parent, W_OK) == 0 else {
+			LauncherLog.write("WARNING: user-owned relocation left \(leftover) behind, an older or same copy of this app; "
+				+ "this account cannot remove it, an administrator can delete it")
+			return
+		}
+		do {
+			try FileManager.default.trashItem(at: URL(fileURLWithPath: leftover), resultingItemURL: nil)
+			LauncherLog.write("user-owned relocation: moved the copy left in \(leftover) to the Trash")
+		} catch {
+			LauncherLog.write("ERROR: user-owned relocation could not move the copy left in \(leftover) to the Trash: "
+				+ error.localizedDescription)
+		}
+	}
+
 	/// Whether this account can update a bundle in place without an administrator: Sparkle 2's rule
 	/// (writable bundle and folder, and the bundle's owner and group are ones a new file can be given).
 	/// - Parameters:
@@ -160,6 +207,7 @@ enum UserOwnedLocationRelocation {
 			updatableByUser: updatableByUser(path), home: NSHomeDirectory(), existing: bundleRecord(at:))
 		switch decision {
 		case .keep:
+			retireLeftover(bundle: bundle)
 			return false
 		case let .blocked(reason):
 			LauncherLog.write("ERROR: user-owned relocation failed: \(reason); updates of \(path) need an administrator")
