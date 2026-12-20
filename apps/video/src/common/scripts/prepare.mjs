@@ -25,7 +25,7 @@ import {
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse as parseToml } from 'smol-toml';
-import { repoPaths } from './repo-paths.mjs';
+import { products, repoPaths } from './repo-paths.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
 const REPO_ROOT = repoPaths.REPO_ROOT;
@@ -177,7 +177,7 @@ function indexEntries(index, doc, category) {
 /**
  * Index the shipped hotstrings the way the sales page groups them: root
  * categories, language packs counted with their root category, and the
- * Ergopti extension files bound to their category by its manifest.
+ * layout extension files bound to their category by its manifest.
  * @returns {Map<string, {output: string, category: string}>}
  */
 function loadHotstringIndex() {
@@ -479,6 +479,12 @@ const shortcuts = shortcutRows('keyboard')
 	});
 
 const data = {
+	// The application's names, from manifest/products.json: the film shows the
+	// current name, so a product rename needs no edit here.
+	product: {
+		name: products.name('app', 'display'),
+		route: products.name('app', 'route')
+	},
 	facts: {
 		hotstringTotal: site.hotstringTotal,
 		hotstringCategories: site.hotstringCategories.map(({ id, count, color }) => ({

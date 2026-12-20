@@ -1232,6 +1232,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-video-prepare-data.cjs"],
 			"repro": "npm run test:video-prepare-data"
+		},
+		{
+			"id": "video-product-names",
+			"ordinal": 822,
+			"name": "no file of the promotional video types a current or former product display name; the film reads them from manifest/products.json",
+			"cmd": "node",
+			"args": ["tools/test/test-video-product-names.cjs"],
+			"repro": "npm run test:video-product-names"
 		}
 	]
 }

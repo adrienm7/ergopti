@@ -1,7 +1,7 @@
 // apps/video/src/common/components/Stage.tsx
 //
-// The ground every scene stands on: the site's navy gradient, the Ergopti+
-// page tokens, and two slow light blooms that keep a still frame alive.
+// The ground every scene stands on: the site's navy gradient, the app page's
+// tokens, and two slow light blooms that keep a still frame alive.
 
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';

@@ -6,6 +6,7 @@ import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Pill } from '../components/Keycap';
 import { Sfx } from '../components/Sound';
+import { PRODUCT } from '../lib/data';
 import { pop, progress } from '../lib/motion';
 import { NAME_GRADIENT_CLASS } from '../styles';
 
@@ -73,7 +74,7 @@ export const Hook: React.FC = () => {
 				}}
 			>
 				<div style={{ fontSize: 150, fontWeight: 800, letterSpacing: '-0.03em' }}>
-					<span className={NAME_GRADIENT_CLASS}>Ergopti+</span>
+					<span className={NAME_GRADIENT_CLASS}>{PRODUCT.name}</span>
 				</div>
 				<div
 					style={{
