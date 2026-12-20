@@ -19,12 +19,16 @@
  *    never overflows; legends of a rotated key stay upright.
  * 3. Styling is classes only (finger, hand, kind of legend, dead key), so the
  *    page's theme and keyviz.css decide colours and contrast.
+ * 4. The classic look (LOOKS) draws keys as Ergopti's first site did: one
+ *    large character centred on the key, the other layers small in its
+ *    corners, the old type sizes and a deeper key edge.
  * ==============================================================================
  */
 
 import { NO_BREAK_MARK, escapeXml } from './text.js';
 import { lPath } from './geometry.js';
 import { format } from './view_model.js';
+import { LOOKS, checkLook } from './legends.js';
 
 /** Drawing constants, in key units unless named otherwise. */
 export const DRAWING = Object.freeze({ unit: 60, gap: 0.1, radius: 0.12, margin: 0.08 });
@@ -42,6 +46,30 @@ export const TYPE_SCALE = Object.freeze({
 	tapHold: 0.2,
 	minimum: 0.17
 });
+
+/**
+ * The classic look's type scale, in key units: Ergopti's first site set a
+ * key's character at 0.4 of a key, its words (Ctrl, Win, Alt) at 0.3 and the
+ * space bar's caption and AltGr at 0.28; the other layers sit small in the
+ * corners.
+ */
+export const CLASSIC_TYPE_SCALE = Object.freeze({
+	single: 0.4,
+	merged: 0.4,
+	slot: 0.34,
+	word: 0.3,
+	caption: 0.28,
+	corner: 0.19,
+	tapHold: 0.2,
+	minimum: 0.15
+});
+
+// How far a key's shadow edge shows under it, in key units, per look: the
+// classic look's deeper edge is the 6 % of a key its first site drew.
+const DEPTH = Object.freeze({ contrast: 0.045, classic: 0.06 });
+// The classic look's drop shadow, offset right and down as its first site's
+// CSS box shadow (5 px and 3 px on a 52 px key); keyviz.css blurs it.
+const DROP_SHADOW = Object.freeze({ x: 0.1, y: 0.06 });
 
 // The keycap's top surface inside its cap, as on a sculpted key: a thin rim
 // on the sides and top, a deeper one at the bottom.
@@ -62,6 +90,14 @@ const SLOT_POSITIONS = Object.freeze({
 });
 // A legend that fills its column (two slots typing the same) sits midway.
 const SPAN_POSITIONS = Object.freeze({ left: { x: 0.28, y: 0.5 }, right: { x: 0.72, y: 0.5 } });
+// The classic look's corners: where the layers other than the centred one
+// sit, as fractions of the key's first unit.
+const CORNER_POSITIONS = Object.freeze({
+	shift: { x: 0.2, y: 0.22 },
+	shift_option: { x: 0.8, y: 0.22 },
+	option: { x: 0.8, y: 0.78 },
+	right: { x: 0.8, y: 0.5 }
+});
 
 const n = (value) => Number(value.toFixed(3));
 
@@ -84,10 +120,11 @@ export function textEms(text) {
 }
 
 /** The scale step of a legend. */
-function scaleStep(entry) {
+function scaleStep(entry, scale) {
 	if (entry.slot === 'tap' || entry.slot === 'hold') return 'tapHold';
+	if (entry.corner) return 'corner';
 	// A caption (the layout's name on the space bar) is a main legend, shrunk to fit.
-	if (entry.kind === 'caption') return 'single';
+	if (entry.kind === 'caption') return Object.hasOwn(scale, 'caption') ? 'caption' : 'single';
 	if (entry.slot === 'single') return Array.from(entry.text).length <= 2 ? 'single' : 'word';
 	if (entry.span) return 'merged';
 	return 'slot';
@@ -95,13 +132,14 @@ function scaleStep(entry) {
 
 /**
  * The font size of a legend, shrunk until it fits the room it has, and the
- * forced length when even the smallest size would overflow.
+ * forced length when even the smallest size would overflow. The scale is
+ * TYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look.
  * @returns {{size: number, length: number|null, step: string}} Sizes in pixels.
  */
-export function fitLegend(entry, room, unit) {
-	const step = scaleStep(entry);
-	const wanted = TYPE_SCALE[step] * unit;
-	const minimum = TYPE_SCALE.minimum * unit;
+export function fitLegend(entry, room, unit, scale = TYPE_SCALE) {
+	const step = scaleStep(entry, scale);
+	const wanted = scale[step] * unit;
+	const minimum = scale.minimum * unit;
 	const ems = textEms(entry.text);
 	const size = Math.max(minimum, Math.min(wanted, room / ems));
 	return { size, length: ems * size > room ? room : null, step };
@@ -118,6 +156,25 @@ function legendContent(text) {
 				: escapeXml(char)
 		)
 		.join('');
+}
+
+/**
+ * The legends of a key as the look places them. The classic look centres the
+ * character of the key's first layer, as a keycap prints it, and moves the
+ * other layers to its corners, small; any other look keeps the slots.
+ */
+function arrange(legends, classic) {
+	if (!classic) return legends;
+	const primary = legends.find(
+		(entry) => (entry.slot === 'base' && entry.span !== 'right') || entry.span === 'left'
+	);
+	if (!primary || legends.some((entry) => entry.slot === 'tap' || entry.slot === 'hold'))
+		return legends;
+	return legends.map((entry) =>
+		entry === primary
+			? { ...entry, slot: 'single', span: undefined }
+			: { ...entry, corner: entry.span === 'right' ? 'right' : entry.slot }
+	);
 }
 
 /** One key's group. */
@@ -160,18 +217,41 @@ function renderKey(key, drawing, origin, focusId) {
 		pressed === null || pressed === undefined ? '' : `aria-pressed="${pressed ? 'true' : 'false'}"`
 	].filter(Boolean);
 	const r = n(radius * unit);
-	const depth = n(0.045 * unit);
+	const depth = n(DEPTH[drawing.look] * unit);
 	let shape;
 	let top = '';
-	if (key.bottom) {
-		const d = lPath(key, { gap, radius }).d;
+	// One outline, drawn as the shadow, the cap and (classic) the mask that
+	// keeps the shadows outside the cap.
+	const outline = (className, extra = '') =>
+		key.bottom
+			? `<path class="${className}" d="${lPath(key, { gap, radius }).d}"${extra} vector-effect="non-scaling-stroke"/>`
+			: `<rect class="${className}" width="${n(width)}" height="${n(height)}" rx="${r}"${extra}/>`;
+	const scaled = (offsetX, offsetY) =>
+		key.bottom
+			? ` transform="translate(${offsetX} ${offsetY}) scale(${unit})"`
+			: ` transform="translate(${offsetX} ${offsetY})"`;
+	if (drawing.look === 'classic') {
+		// The first site's keys were CSS boxes: their shadows (a drop shadow and
+		// the key's coloured edge) never showed under a translucent key, so a
+		// mask cut to the cap keeps them outside it.
+		const maskId = `${drawing.id}-mask-${key.id}`;
+		const reach = n(unit);
+		const drop = DROP_SHADOW;
 		shape =
-			`<path class="keyviz-shadow" d="${d}" transform="translate(0 ${depth}) scale(${unit})" vector-effect="non-scaling-stroke"/>` +
-			`<path class="keyviz-cap" d="${d}" transform="scale(${unit})" vector-effect="non-scaling-stroke"/>`;
+			`<mask id="${escapeXml(maskId)}" maskUnits="userSpaceOnUse" x="${-reach}" y="${-reach}" ` +
+			`width="${n(width + 2 * reach)}" height="${n((key.h - gap) * unit + 2 * reach)}">` +
+			`<rect x="${-reach}" y="${-reach}" width="${n(width + 2 * reach)}" height="${n((key.h - gap) * unit + 2 * reach)}" fill="#ffffff"/>` +
+			outline('keyviz-mask-cut', ` fill="#000000"${scaled(0, 0)}`) +
+			'</mask>' +
+			`<g mask="url(#${escapeXml(maskId)})">` +
+			outline('keyviz-drop', scaled(n(drop.x * unit), n(drop.y * unit))) +
+			outline('keyviz-shadow', scaled(0, depth)) +
+			'</g>' +
+			outline('keyviz-cap', scaled(0, 0));
+	} else if (key.bottom) {
+		shape = outline('keyviz-shadow', scaled(0, depth)) + outline('keyviz-cap', scaled(0, 0));
 	} else {
-		shape =
-			`<rect class="keyviz-shadow" y="${depth}" width="${n(width)}" height="${n(height)}" rx="${r}"/>` +
-			`<rect class="keyviz-cap" width="${n(width)}" height="${n(height)}" rx="${r}"/>`;
+		shape = outline('keyviz-shadow', ` y="${depth}"`) + outline('keyviz-cap');
 		top =
 			`<rect class="keyviz-top" x="${n(TOP_INSET.side * unit)}" y="${n(TOP_INSET.top * unit)}" ` +
 			`width="${n(width - 2 * TOP_INSET.side * unit)}" height="${n(height - (TOP_INSET.top + TOP_INSET.bottom) * unit)}" ` +
@@ -193,9 +273,15 @@ function renderKey(key, drawing, origin, focusId) {
 	const slotX = surfaceX + (surfaceW - slotW) / 2;
 	const slotY = surfaceY + (surfaceH - slotH) / 2;
 	const pad = PADDING * unit;
-	const texts = key.legends.map((entry) => {
+	const classic = drawing.look === 'classic';
+	const scale = classic ? CLASSIC_TYPE_SCALE : TYPE_SCALE;
+	const texts = arrange(key.legends, classic).map((entry) => {
 		const whole = entry.slot === 'single';
-		const position = entry.span ? SPAN_POSITIONS[entry.span] : SLOT_POSITIONS[entry.slot];
+		const position = entry.corner
+			? CORNER_POSITIONS[entry.corner]
+			: entry.span
+				? SPAN_POSITIONS[entry.span]
+				: SLOT_POSITIONS[entry.slot];
 		const boxX = whole ? surfaceX : slotX;
 		const boxY = whole ? surfaceY : slotY;
 		const boxW = whole ? surfaceW : slotW;
@@ -203,8 +289,8 @@ function renderKey(key, drawing, origin, focusId) {
 		const tx = boxX + position.x * boxW;
 		const ty = boxY + position.y * boxH;
 		const half = entry.slot === 'single' || entry.slot === 'tap' || entry.slot === 'hold';
-		const room = half ? boxW - 2 * pad : boxW / 2 - pad;
-		const fit = fitLegend(entry, room, unit);
+		const room = entry.corner ? boxW * 0.4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad;
+		const fit = fitLegend(entry, room, unit, scale);
 		const legendClasses = [
 			'keyviz-legend',
 			`keyviz-slot-${entry.slot}`,
@@ -212,6 +298,7 @@ function renderKey(key, drawing, origin, focusId) {
 			`keyviz-size-${fit.step}`
 		];
 		if (entry.span) legendClasses.push(`keyviz-span-${entry.span}`);
+		if (entry.corner) legendClasses.push('keyviz-corner');
 		const upright = key.r ? ` transform="rotate(${n(-key.r)} ${n(tx)} ${n(ty)})"` : '';
 		const length = fit.length
 			? ` textLength="${n(fit.length)}" lengthAdjust="spacingAndGlyphs"`
@@ -230,11 +317,17 @@ function renderKey(key, drawing, origin, focusId) {
 /**
  * The keyboard as one SVG element.
  * @param {object} view - From buildViewModel.
- * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string}} [options]
+ * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string}} [options] -
+ *   Drawing sizes, the focused key, the id prefix and the look (LOOKS, `contrast` by default).
  * @returns {string} The SVG markup.
  */
 export function renderSvg(view, options = {}) {
-	const drawing = { ...DRAWING, ...options };
+	const drawing = {
+		...DRAWING,
+		...options,
+		id: options.id ?? 'keyviz',
+		look: checkLook(options.look ?? LOOKS[0])
+	};
 	const { unit } = drawing;
 	const margin = drawing.margin * unit;
 	const width = n(view.geometry.width * unit + 2 * margin);
@@ -242,7 +335,7 @@ export function renderSvg(view, options = {}) {
 	const focusId =
 		options.focusId ?? view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id;
 	const label = format(view.labels.keyboard, { name: view.name });
-	const id = options.id ?? 'keyviz';
+	const { id } = drawing;
 	const keys = view.keys.map((key) =>
 		renderKey(
 			{ ...key, active: key.deadState ? key.deadState === view.deadKey : key.active },
@@ -251,7 +344,7 @@ export function renderSvg(view, options = {}) {
 			focusId
 		)
 	);
-	const classes = ['keyviz', `keyviz-geometry-${view.geometry.id}`];
+	const classes = ['keyviz', `keyviz-geometry-${view.geometry.id}`, `keyviz-look-${drawing.look}`];
 	if (view.deadKey !== null) classes.push('keyviz-dead-mode');
 	return (
 		`<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(' ')}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" ` +

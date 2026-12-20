@@ -556,6 +556,169 @@
 	text-align: center;
 }
 
+/* ======= The classic look ======= */
+
+/*
+ * Ergopti's first site (data-look='classic', LOOKS in legends.js): keys tinted
+ * by finger along a rainbow (green, olive, brown, red on the left hand,
+ * purple, blue, cyan on the right), translucent over the board, with a
+ * saturated edge under them, a soft drop shadow and light white type; the
+ * function keys black. The finger hues are the old site's: not split at an
+ * even 45 degrees, which drew better.
+ */
+.keyviz-root[data-look='classic'] {
+	--keyviz-font: 'Noto Sans', 'Noto Sans Symbols', sans-serif;
+	--keyviz-classic-hue: 190deg;
+	--keyviz-classic-saturation: 100%;
+	--keyviz-classic-lightness: 70%;
+	--keyviz-classic-opacity: 35%;
+	--keyviz-classic-text: #ffffff;
+	--keyviz-classic-function: rgb(10, 10, 10);
+	--keyviz-classic-hover: rgba(255, 255, 255, 0.85);
+	--keyviz-classic-hover-text: #333333;
+}
+
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-index {
+	--keyviz-classic-hue: 0deg;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-middle {
+	--keyviz-classic-hue: 35deg;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-ring {
+	--keyviz-classic-hue: 60deg;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-pinky {
+	--keyviz-classic-hue: 115deg;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-pinky {
+	--keyviz-classic-hue: 180deg;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-ring {
+	--keyviz-classic-hue: 225deg;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-middle {
+	--keyviz-classic-hue: 270deg;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-index {
+	--keyviz-classic-hue: 315deg;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-board {
+	background-color: rgba(60, 60, 60, 0.15);
+	border: 1px solid hsla(225, 100%, 8%, 0.8);
+	border-radius: 16px;
+	box-shadow: rgba(255, 255, 255, 0.8) 0 1px 4px;
+	padding: 16px;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-cap {
+	fill: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-saturation),
+		var(--keyviz-classic-lightness),
+		var(--keyviz-classic-opacity)
+	);
+	stroke: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-saturation),
+		var(--keyviz-classic-lightness),
+		30%
+	);
+}
+
+/* The key's edge: its own hue, 20 points darker. */
+.keyviz-root[data-look='classic'] .keyviz-shadow {
+	fill: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-saturation),
+		calc(var(--keyviz-classic-lightness) - 20%),
+		70%
+	);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-drop {
+	fill: rgba(0, 0, 0, 0.3);
+	filter: blur(3px);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-mask-cut {
+	stroke: none;
+}
+
+/* Tab, Caps Lock, Shift, Backspace, Enter, the bottom row and the space bar. */
+.keyviz-root[data-look='classic'] .keyviz-function {
+	--keyviz-classic-saturation: 0%;
+	--keyviz-classic-lightness: 100%;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-function .keyviz-cap {
+	fill: var(--keyviz-classic-function);
+	stroke: hsla(0, 0%, 100%, 35%);
+}
+
+/* A dead key: nearly clear. */
+.keyviz-root[data-look='classic'] .keyviz-dead {
+	--keyviz-classic-saturation: 0%;
+	--keyviz-classic-lightness: 100%;
+	--keyviz-classic-opacity: 5%;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead .keyviz-cap {
+	fill: hsla(0, 0%, 100%, 5%);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-mark {
+	fill: hsla(0, 0%, 100%, 0.45);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-legends {
+	filter: drop-shadow(0 0 1px rgb(0, 0, 0)) drop-shadow(0 0 4px rgba(0, 0, 0, 0.8));
+}
+
+.keyviz-root[data-look='classic'] .keyviz-legend {
+	fill: var(--keyviz-classic-text);
+	font-family: var(--keyviz-font);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-kind-dead {
+	fill: var(--keyviz-classic-text);
+	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] :is(.keyviz-kind-function, .keyviz-kind-caption) {
+	fill: var(--keyviz-classic-text);
+	font-weight: 400;
+}
+
+/* The other layers of a key: small and quiet in its corners, quiet by their
+   size and light weight, never by a fainter ink, which would fall under the
+   4.5:1 a small text needs on the lighter (cyan, olive) keys. */
+.keyviz-root[data-look='classic'] .keyviz-corner {
+	fill: var(--keyviz-classic-text);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-magnified .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-dead [aria-pressed='true'] .keyviz-cap {
+	fill: var(--keyviz-classic-hover);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-legend,
+.keyviz-root[data-look='classic'] .keyviz-magnified .keyviz-legend,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-legend {
+	fill: var(--keyviz-classic-hover-text);
+	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-legends,
+.keyviz-root[data-look='classic'] .keyviz-magnified .keyviz-legends,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-legends {
+	filter: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.keyviz-top,
 	.keyviz-cap {

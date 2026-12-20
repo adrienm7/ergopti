@@ -24,7 +24,7 @@
  * ==============================================================================
  */
 
-import { legend } from './legends.js';
+import { LOOKS, checkLook, legend } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
 import { deadKeyText, visibleText } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
@@ -157,6 +157,8 @@ function slotLayers(model, options) {
  *   Labels by code that replace the character legends.
  * @param {string} [options.name] - The layout's display name.
  * @param {object} [options.labels] - Words, see DEFAULT_LABELS.
+ * @param {string} [options.look] - One of LOOKS (`contrast` by default); the classic
+ *   look prints the classic spelling of a few functional legends.
  * @param {Function} [options.customize] - (view, {model, geometry, options}) → view.
  * @returns {object} {name, geometry: {id, name, minX, minY, width, height}, slots,
  *   deadKey, keys: [{id, code, source, x, y, w, h, bottom, r, rx, ry, hand,
@@ -167,6 +169,7 @@ function slotLayers(model, options) {
 export function buildViewModel(model, geometry, options = {}) {
 	validateGeometry(geometry);
 	const labels = mergeLabels(options.labels);
+	const look = checkLook(options.look ?? LOOKS[0]);
 	const deadKey = options.deadKey ?? null;
 	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey))
 		throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
@@ -250,14 +253,23 @@ export function buildViewModel(model, geometry, options = {}) {
 		}
 		if ((custom.tap || custom.hold) && !(options.overlay && overlay)) {
 			if (custom.hold)
-				view.legends.push({ slot: 'hold', kind: 'function', ...legendOf(custom.hold, labels) });
+				view.legends.push({
+					slot: 'hold',
+					kind: 'function',
+					...legendOf(custom.hold, labels, look)
+				});
 			if (custom.tap)
-				view.legends.push({ slot: 'tap', kind: 'function', ...legendOf(custom.tap, labels) });
+				view.legends.push({ slot: 'tap', kind: 'function', ...legendOf(custom.tap, labels, look) });
 			view.classes.push('keyviz-tap-hold');
 		} else if (view.legends.length === 0) {
 			const id = custom.legend ?? key.legend;
-			if (id) view.legends.push({ slot: 'single', kind: 'function', ...legendOf(id, labels) });
+			if (id)
+				view.legends.push({ slot: 'single', kind: 'function', ...legendOf(id, labels, look) });
 		}
+		// A key the geometry or the page names by its function (Tab, Shift, the
+		// space bar, a tap-hold key) and not by a character it types.
+		if (custom.legend || custom.tap || custom.hold || key.legend)
+			view.classes.push('keyviz-function');
 		if (options.overlay && !overlay) view.classes.push('keyviz-dimmed');
 		const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
 		view.modifier = MODIFIER_LEGENDS[modifierLegend] ?? null;
@@ -335,8 +347,8 @@ function merge(legends) {
 }
 
 /** A functional legend's symbol and name. */
-function legendOf(id, labels) {
-	const { symbol, name } = legend(id, labels.legends);
+function legendOf(id, labels, look) {
+	const { symbol, name } = legend(id, labels.legends, look);
 	return { text: symbol, name, legend: id };
 }
 

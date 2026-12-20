@@ -23,6 +23,11 @@ modules, and the Unicode character names to the page that mounts it.
   for the board with arrow-key movement, Enter or a click on a dead key shows its outputs, on a modifier (Shift, AltGr,
   Caps Lock, Ctrl, a layer key) latches it, with combinations (Shift + AltGr); Escape goes back. Light and dark themes
   at 7:1 contrast, keys at least 44 CSS pixels wide, and a table view of the same data.
+- **Two looks** (`LOOKS`): `contrast`, the default, holds every legend at 7:1; `classic` draws keys as Ergopti's first
+  site did — translucent finger hues along a rainbow, a saturated edge under each key, light white type, the key's
+  first layer centred at 0.4 of a key with the other layers small in its corners, black function keys, Win and Option
+  spelled out. Its lighter keys (cyan, olive, green) hold white type at 5.4:1 to 7:1, AA and not AAA: a page that
+  offers it keeps `contrast` within reach, as the site does behind its accessibility menu's high contrast.
 - **Readable keys:** each layer's character keeps one place on every key (base bottom left, Shift top left, AltGr
   bottom right, Shift + AltGr top right), two layers typing the same character show it once, empty keys are outlined,
   dead keys carry a corner mark, rotated keys keep upright legends, and every legend takes a size from one type scale
@@ -72,6 +77,7 @@ const keyboard = mountKeyviz(element, {
 	onLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),
 	controls: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },
 	exports: true,
+	look: 'classic', // or 'contrast', the default
 	colorLegend: 'fingers',
 	characterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))
 });
@@ -92,7 +98,7 @@ const view = buildViewModel(model, getGeometry('ansi'), {
 	keys: { CapsLock: { tap: 'enter', hold: 'control' } },
 	labels: { layers: { shift: 'Maj' } } // your words; English by default
 });
-const svg = renderSvg(view);
+const svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look
 const table = renderTable(view);
 ```
 
@@ -103,7 +109,8 @@ Ergopti's other readers.
 
 The page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,
 `--keyviz-dead`…), `data-theme="dark"` or `"light"` on the root or an ancestor, and `data-colors="fingers"` to colour
-keys by finger.
+keys by finger. The classic look reads its own properties (`--keyviz-classic-hue`, `-saturation`, `-lightness`,
+`-opacity`), so a page tints a key by setting its hue, as the site does for its frequency heat map.
 
 ## Data
 
@@ -131,7 +138,9 @@ does.
   `src/common/geometries/ergonomic.js` (split and ortholinear boards) with the builders of `build.js`, add it to
   `GEOMETRIES` in `src/common/geometries/index.js`, and let `tests/common/unit/geometry.test.js` check its schema.
 - How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.
-- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`.
+- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`; the classic
+  look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`, its colours the `data-look='classic'` rules of
+  `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`).
 
 ## Credits
 

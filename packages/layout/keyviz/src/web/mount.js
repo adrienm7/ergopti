@@ -30,6 +30,7 @@
 import { buildViewModel, format } from '../common/view_model.js';
 import { renderSvg, renderTable } from '../common/render.js';
 import { deadKeyText } from '../common/text.js';
+import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
 import {
 	INITIAL_LAYER_STATE,
@@ -143,6 +144,8 @@ function fillSelect(select, choices, value) {
  * @param {Function} [config.onGeometry] - With it the page owns the geometry: called
  *   with the id the geometry selector picks.
  * @param {boolean} [config.exports] - Whether the SVG and PNG download buttons show.
+ * @param {string} [config.look] - How the keys look, one of LOOKS (`contrast` by default);
+ *   the root carries it as data-look for keyviz.css.
  * @param {boolean} [config.magnifier] - Whether hovering a key magnifies it (true by default).
  * @param {boolean} [config.legend] - Whether the legend shows (true by default).
  * @param {'fingers'|object|null} [config.colorLegend] - The colours the legend explains.
@@ -209,15 +212,17 @@ export function mountKeyviz(container, config) {
 	const keyElement = (keyId) =>
 		board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 	const controlled = () => typeof state.onLayerState === 'function';
+	const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 	const overlays = () => state.overlays ?? {};
 
 	/** The options the board is drawn with. */
 	function drawOptions() {
 		const { layer, deadKey } = state.layerState;
+		const look = currentLook();
 		// A board left on every slot keeps the options its page gave it.
 		if (controlled() || (layer === 'all' && deadKey === null))
-			return { ...state.options, layerState: state.layerState };
-		return { ...state.options, ...layerStateOptions(state.layerState, overlays()) };
+			return { ...state.options, look, layerState: state.layerState };
+		return { ...state.options, look, ...layerStateOptions(state.layerState, overlays()) };
 	}
 
 	function renderToolbar() {
@@ -263,7 +268,9 @@ export function mountKeyviz(container, config) {
 		view = buildViewModel(state.model, state.geometry, drawOptions());
 		if (!view.keys.some((key) => key.id === focusId))
 			focusId = view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id ?? null;
-		board.innerHTML = renderSvg(view, { focusId, id });
+		const look = currentLook();
+		root.dataset.look = look;
+		board.innerHTML = renderSvg(view, { focusId, id, look });
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;

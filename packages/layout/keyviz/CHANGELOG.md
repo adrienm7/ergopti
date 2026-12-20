@@ -7,3 +7,6 @@
 - Created: reads a `.keylayout` and draws it on fifteen geometries as an accessible SVG and a table.
 - Moved to `packages/layout/keyviz` with the universal module layout: the DOM-free code in `src/common/`, the
   browser board and exports in `src/web/`.
+- Added the classic look (`look: 'classic'`, `LOOKS`, `CLASSIC_TYPE_SCALE`): Ergopti's first site drawing, its finger
+  rainbow, key relief, light type, black function keys and Win / Option words, the other layers small in the corners;
+  function keys carry `keyviz-function`, and the SVG and PNG exports keep the classic shadows.
