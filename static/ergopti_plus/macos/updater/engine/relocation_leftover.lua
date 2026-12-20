@@ -38,7 +38,7 @@ function M.announce(deps)
 		Logger.error(LOG, "The launcher exported an invalid leftover copy path: %s.", path)
 		return false
 	end
-	local folder = path:match("^(.*)/[^/]+$")
+	local folder = require("core.fs.engine.native_path").dirname(path)
 	if folder == "" then folder = "/" end
 	local shown, err = deps.notify(deps.i18n.get("updater.relocation_leftover_title"),
 		deps.i18n.format("updater.relocation_leftover_body", folder), "warn")
