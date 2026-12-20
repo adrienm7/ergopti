@@ -1,0 +1,331 @@
+# _shared/metrics/data/wpm_widget/constants.toml
+
+# ==============================================================================
+# SCHEMA: WPM Widget Visual Constants — Cross-Driver Canon
+# DESCRIPTION:
+# Single source of truth for how the Ergopti+ typing-speed readouts look on
+# every driver: the floating pill, its real-time graph mode, and the menu bar
+# (macOS) or tray (Windows, Linux) readout.
+#
+# EVERY DRIVER READS THIS FILE AT RUNTIME. No driver restates a value from it:
+#   Hammerspoon — metrics/ui/wpm/*.lua through the shared _shared/metrics/engine model.
+#   Linux       — metrics/ui/wpm/*.lua through the same shared model.
+#   AutoHotkey  — metrics/ui/wpm/config.ahk, which refuses to draw when a key is
+#                 missing rather than falling back to a copied literal.
+# Tests on each driver fail when a key is read nowhere or restated in code.
+#
+# Timings (refresh rates, idle hide, colour hold) live in
+# _shared/core/timing/data/constants.toml [ui] and [keystats].
+#
+# COLOR FORMAT:
+#   Colors are "#RRGGBB" hex strings. Alphas are 0.0-1.0 unless the key name
+#   says otherwise (the [transparency] alphas are 0-255, as Windows applies them).
+# ==============================================================================
+
+
+# ======================================
+# ======================================
+# ======= 1/ Compact mode layout =======
+# ======================================
+# ======================================
+
+[compact]
+
+# Pill width in logical pixels.
+width = 80
+
+# Total pill height in logical pixels: height_number + height_gap + height_unit.
+height = 68
+
+# Height of the upper zone that holds the WPM number.
+height_number = 44
+
+# Vertical gap between the number zone and the unit strip.
+height_gap = 4
+
+# Height of the lower strip that holds the unit label (MPM / WPM …).
+height_unit = 20
+
+# Font size of the WPM number, in points.
+number_font_size = 20
+
+# Font size of the unit label, in points.
+unit_font_size = 8
+
+# How much of each RGB channel the unit strip keeps relative to the pill
+# background (strip = background × factor, rounded half up; 0.40 = 60 % darker).
+unit_strip_darken_factor = 0.40
+
+# Corner radius of the pill, in logical pixels.
+corner_radius = 10
+
+# Opacity of the number and of the unit label.
+number_text_alpha = 1.0
+unit_text_alpha = 0.9
+
+# Distance from the screen's bottom-right corner to the pill's default place.
+edge_margin = 5
+
+
+# ======================================
+# ======================================
+# ======= 2/ Graph mode layout =========
+# ======================================
+# ======================================
+
+[graph]
+
+# Graph panel size, in logical pixels. Its bottom-right corner stays on the
+# pill's, so switching mode never moves the readout away from where the user
+# put it.
+width = 216
+height = 72
+
+# Corner radius and inner padding of the panel.
+corner_radius = 10
+padding = 5
+
+# Samples kept for the curve: one per widget refresh (timings
+# [ui] wpm_widget_update_ms), so 60 × 200 ms = the last 12 s.
+history_samples = 60
+
+# The WPM at the top of the curve. Fixed so the curve's height means the same
+# speed from one moment to the next.
+scale_max = 120
+
+# Panel background and border.
+background = "#000000"
+background_alpha = 0.8
+border = "#ffffff"
+border_alpha = 0.4
+border_width = 1
+
+# The curve: a line in the source colour over a translucent fill.
+line_width = 2
+line_alpha = 0.8
+fill_alpha = 0.2
+
+# "123 MPM" above the curve.
+text_color = "#ffffff"
+text_size = 14
+
+
+# ======================================
+# ======================================
+# ======= 3/ Menu bar / tray readout ===
+# ======================================
+# ======================================
+
+[menubar]
+
+# Font size of the "123 MPM" readout in the macOS menu bar, in points. Points
+# follow the display scaling on their own; 16 pt sits inside the 22 pt menu bar
+# (24 pt beside a notch) with room above and below, where the former 13 pt read
+# smaller than the menu titles beside it.
+font_size = 16
+
+# The tray icon (Windows notification area, Linux panel). The shell draws it as
+# a square at its own small-icon side (16 px at 100 % on Windows, scaled with
+# the DPI; the panel slot on Linux), so its geometry is given as fractions of
+# that side and follows the system scale.
+# The number's font size (em) as a fraction of the side.
+icon_font_ratio = 0.8
+
+# The margin the number keeps from the left and right edges.
+icon_inset_ratio = 0.04
+
+# The corner radius of the coloured fill.
+icon_radius_ratio = 0.2
+
+# The ink gap between two digits, as a fraction of the font size. The digits
+# are laid out on their ink, not on the font's advances, so a « 1 », drawn as a
+# plain vertical bar, takes only its stem's width and « 111 » or « 142 » stay
+# evenly spaced.
+icon_digit_gap_ratio = 0.12
+
+# A number too wide for the icon is first narrowed, down to this fraction of
+# its width, so it keeps its full height; only below it does the font shrink.
+icon_min_width_scale = 0.75
+
+# Opacity of the source-coloured background behind the readout.
+background_alpha = 0.5
+
+# Text colour of the readout.
+text_color = "#ffffff"
+
+# Background of the readout when no source colours it (Linux tray icon only:
+# a tray icon has no menu bar to sit on, so it always needs a fill).
+neutral_background = "#333344"
+
+
+# =========================
+# =========================
+# ======= 4/ Colors =======
+# =========================
+# =========================
+
+[colors]
+
+# Background for manual keystrokes, and for every source that must not colour
+# the widget (see [neutral_sources]).
+bg_manual = "#0055cc"
+
+# Background for AI-generated text.
+bg_ai = "#7a30b0"
+
+# Near-black used when the widget is idle.
+bg_idle = "#1a1a2e"
+
+# Active text color (white).
+text_active = "#ffffff"
+
+# Idle / dimmed text color.
+text_idle = "#555577"
+
+# A hotstring group with no usable colour of its own.
+fallback_accent = "#007aff"
+
+
+# =================================
+# =================================
+# ======= 5/ Saved position =======
+# =================================
+# =================================
+
+[position]
+
+# Where the user left the pill is not a preference: every driver keeps it in its
+# Storage port (registry on Windows, settings on macOS, a file on Linux) under
+# these keys, never in config.toml. macOS and Linux keep the two coordinates
+# (Linux writes both in one set_many replacement). The Windows registry writes
+# one value atomically but has no transaction over two, so Windows publishes the
+# pair as one value, [x, y]: a refused write can never leave a mixed pair.
+storage_x = "wpm_widget.pos_x"
+storage_y = "wpm_widget.pos_y"
+storage_pair = "wpm_widget.pos"
+
+# The size the user gave the pill, as a factor of the [compact] size, kept
+# beside the place under the same Storage port. Absent means the default size
+# ([edit] and the Dock rule in wpm_widget_model.default_placement).
+storage_scale = "wpm_widget.scale"
+
+
+# ==================================
+# ==================================
+# ======= 6/ Neutral sources =======
+# ==================================
+# ==================================
+
+# Sources that never colour the widget: they are not hotstring groups with a
+# colour of their own, or are ergonomic substitutions that should read as the
+# user's own typing. Every other source name is a hotstring group whose TOML
+# _meta.color (plus any user override) colours the widget; "llm" uses bg_ai.
+[neutral_sources]
+none = true
+manual = true
+hotstring = true
+repeat_key = true
+rolls = true
+
+
+# ===============================
+# ===============================
+# ======= 7/ Transparency =======
+# ===============================
+# ===============================
+
+[transparency]
+
+# Opacity of the pill when the widget is active (0-255).
+alpha_active = 220
+
+# Opacity of the pill when it is idle (0-255).
+alpha_idle = 140
+
+
+# =============================================
+# =============================================
+# ======= 8/ Placing and sizing by hand =======
+# =============================================
+# =============================================
+
+# The Metrics menu's « edit position and size » row keeps the widget on screen,
+# draggable and resizable, over a simulated speed, until its done button or the
+# same row ends the edit (maintainer, 2026-12-19).
+[edit]
+
+# The smallest and largest size the user may give the pill, as a factor of the
+# [compact] size. The smallest also tells a bottom Dock from the few pixels an
+# auto-hidden Dock leaves: a bottom band thinner than the smallest pill is no
+# Dock to align with.
+min_scale = 0.5
+max_scale = 3.0
+
+# Windows sizes the widget with − and + steps in its bar rather than a corner
+# grip (its native controls are rebuilt at each size): one step changes the
+# factor by this much.
+scale_step = 0.1
+
+# The bar above the widget holding the done button, in logical pixels. It is at
+# least bar_min_width wide so its label fits above the smallest pill.
+bar_height = 22
+bar_min_width = 72
+bar_font_size = 11
+bar_background_alpha = 0.85
+
+# The done button's corner radius inside the bar. The edit chrome brings no
+# colour of its own (wpm_widget_model.edit_style): the bar takes
+# [graph].background, the button [colors].bg_manual, its label and the outline
+# [colors].text_active.
+button_radius = 5
+
+# The outline that marks the widget as being edited, and the square grip in its
+# bottom-right corner that resizes it.
+outline_width = 2
+grip_size = 14
+
+# The simulated speed shown while editing: it swells and ripples around the
+# centre by at most the swing, over a slow cycle of simulation_period_s seconds,
+# a pace close to an ordinary typist's.
+simulation_center_wpm = 60
+simulation_swing_wpm = 25
+simulation_period_s = 9
+
+
+# ===============================
+# ===============================
+# ======= 9/ Typing burst =======
+# ===============================
+# ===============================
+
+# The widget shows only while text is being typed (maintainer, 2026-11-16, TWD-2).
+# A text key shows or updates it; a shortcut, a key of an ending group, a shortcut
+# modifier tapped alone, a focus change, any pointer movement (a single pixel), a
+# click, a wheel or touchpad scroll ends the burst and hides it at once.
+# Keys are named by their KeyboardEvent.code in
+# _shared/layouts/data/keycodes/physical_keys.json, which maps them to each
+# driver's native code.
+[typing_burst]
+
+# physical_keys.json groups whose keys end a burst (Escape, F-keys, arrows,
+# Home, End, Page Up/Down, Insert, Delete, media keys).
+ending_groups = ["function", "navigation", "media"]
+
+# Shortcut modifiers: pressed they neither show nor hide the widget; tapped
+# alone, with no other key between press and release, they end the burst. Held
+# with a key, the driver's own shortcut test ends it (Ctrl, Alt but not AltGr,
+# Win or Cmd, Fn).
+modifier_codes = ["ControlLeft", "ControlRight", "AltLeft", "MetaLeft", "MetaRight"]
+
+# Level modifiers: part of typing text (capitals, AltGr levels), so they never end
+# a burst, held or tapped, alone or together (maintainer, 2026-11-16). AltRight is
+# AltGr (Windows, where it arrives as LCtrl+RAlt, and Linux ISO_Level3_Shift).
+level_codes = ["ShiftLeft", "ShiftRight", "AltRight"]
+
+# macOS level modifiers on top of level_codes: both Option keys type the AltGr
+# level of the Ergopti layout there.
+hs_level_codes = ["AltLeft"]
+
+# Keys that edit or lay out text without being text: they keep a burst going but
+# never start one.
+neutral_codes = ["Backspace", "Enter", "NumpadEnter", "Tab", "CapsLock"]

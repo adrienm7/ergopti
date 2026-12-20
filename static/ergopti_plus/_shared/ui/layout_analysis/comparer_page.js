@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/comparer_page.js
+// packages/analysis/analyzer/src/web/comparer_page.js
 
 /**
  * ==============================================================================

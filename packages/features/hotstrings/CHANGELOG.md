@@ -1,0 +1,10 @@
+<!-- packages/features/hotstrings/CHANGELOG.md -->
+
+# @ergopti/hotstrings
+
+## Unreleased
+
+- Created from the app's shared tree: the Lua engine in `src/common/`, its two
+  generated tables in `_generated/engine/`, and the cross-driver vectors in
+  `tests/common/unit/`. The app still reads them at their old paths through
+  module mounts.

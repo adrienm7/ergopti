@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/corpus_files.js
+// packages/analysis/analyzer/src/web/corpus_files.js
 
 /**
  * ==============================================================================

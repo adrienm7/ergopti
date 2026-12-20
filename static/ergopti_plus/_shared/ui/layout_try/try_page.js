@@ -37,7 +37,7 @@ var LAYOUT_TRY_PAGE = (function () {
 	// ============================
 
 	const PREFIX = 'layout_try.';
-	// The message that tells the Studio which layout is typed (src/site/routes/studio/essayer).
+	// The message that tells the Studio which layout is typed (apps/site/src/web/routes/studio/essayer).
 	const LAYOUT_MESSAGE = 'ergopti-studio:try-layout';
 	// The layout typed when the address names none (maintainer, 2026-11-21).
 	const DEFAULT_LAYOUT = 'ergopti';

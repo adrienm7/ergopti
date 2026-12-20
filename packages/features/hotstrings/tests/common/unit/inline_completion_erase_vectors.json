@@ -1,0 +1,54 @@
+{
+	"schema_version": 1,
+	"description": "The Backspaces an expansion sends when the focused field may hold a browser's inline completion: an address bar completes « abc » to « abc|def.com » with the suffix selected, and the first Backspace only clears that selection (maintainer, macOS, 2026-12-09). A field with a selection after the caret takes one more Backspace; a field with none keeps the exact count; an erase of nothing asks nothing. Each vector types `typed`, selects `selected` after it, sends `backspaces` Backspaces as a browser applies them and leaves `left`. Replayed by the macOS expander (hotstrings/engine/expander/expander.lua erase_count_for_field) through _shared/tests/lua/hotstrings/inline_completion_erase_contract.lua, by the AutoHotkey port (windows/hotstrings/engine/matcher/inline_completion.ahk HSE_InlineCompletionBackspaces, tests/meta/corpus/test_corpus_inline_completion_erase.ahk), and by the Linux injector (linux/hotstrings/engine/injector.lua erase_count_for_field, tests/unit/hotstrings/engine/injector/test_inline_completion_erase.lua).",
+	"vectors": [
+		{
+			"name": "address bar completion after a starred trigger",
+			"typed": "abc★",
+			"selected": "def.com",
+			"erase": 4,
+			"backspaces": 5,
+			"left": ""
+		},
+		{
+			"name": "address bar completion after the trigger's last letter",
+			"typed": "abc",
+			"selected": "def.com",
+			"erase": 3,
+			"backspaces": 4,
+			"left": ""
+		},
+		{
+			"name": "one-character trigger with a long completion",
+			"typed": "g",
+			"selected": "ithub.com/ergopti",
+			"erase": 1,
+			"backspaces": 2,
+			"left": ""
+		},
+		{
+			"name": "text before the trigger stays",
+			"typed": "xy abc",
+			"selected": "def.com",
+			"erase": 3,
+			"backspaces": 4,
+			"left": "xy "
+		},
+		{
+			"name": "nothing selected keeps the exact count",
+			"typed": "xy abc",
+			"selected": "",
+			"erase": 3,
+			"backspaces": 3,
+			"left": "xy "
+		},
+		{
+			"name": "an erase of nothing asks nothing",
+			"typed": "abc",
+			"selected": "def.com",
+			"erase": 0,
+			"backspaces": 0,
+			"left": "abc"
+		}
+	]
+}

@@ -384,6 +384,7 @@ button {
 /* The remap engine install's live step log: the current action stands out,
    a failed one is red, finished ones recede. */
 #log-area .step-line {
+	display: block;
 	padding: 1px 0;
 }
 

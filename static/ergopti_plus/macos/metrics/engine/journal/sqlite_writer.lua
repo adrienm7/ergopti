@@ -34,6 +34,7 @@ local Logger = require("core.logger.engine.logger")
 local Paths  = require("core.fs.engine.paths")
 local Queries = require("metrics.engine.queries")
 local LocalTime = require("metrics.engine.local_time")
+local HostZone = require("core.timing.host_zone")
 local WindowTopology = require("metrics.engine.system.window_topology")
 local CapturePresence = require("metrics.engine.capture_presence")
 local NetworkTransitions = require("metrics.engine.system.network_transitions")
@@ -583,13 +584,13 @@ end
 --- @param e table The decoded JSONL entry, its timestamp admitted by build_inserts.
 --- @return string ts
 local function _utc_ts(e)
-	return (LocalTime.from_local(e.timestamp))
+	return (LocalTime.from_local(e.timestamp, HostZone))
 end
 
 --- @param e table The decoded JSONL entry.
 --- @return integer offset Minutes east of UTC.
 local function _utc_offset(e)
-	local _, offset = LocalTime.from_local(e.timestamp)
+	local _, offset = LocalTime.from_local(e.timestamp, HostZone)
 	return offset
 end
 

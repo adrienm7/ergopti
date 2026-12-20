@@ -1,0 +1,196 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/hotstring_catalogue_regressions.v1.json",
+	"description": "Sentences typed against the SHIPPED hotstring catalogue, with what they must become. Each vector loads every rule of the sections it names together, so a rule firing inside another word shows up; without `sections`, it loads every section « Restore recommended » turns on. tools/test/test-hotstring-catalogue-regressions.cjs replays it through the engine of packages/hotstrings-web, key by key.",
+	"version": "1.0.0",
+	"field_semantics": {
+		"typed": "The keys, typed one by one; a space or punctuation ends a word, ★ is the magic key.",
+		"expected": "The line after typing, every expansion applied.",
+		"sections": "Optional: the \"group.section\" identities loaded, as config.toml names them (magic_key for the neutral magic-key file)."
+	},
+	"vectors": [
+		{
+			"id": "prochaine-keeps-its-spelling",
+			"typed": "la prochaine fois ",
+			"expected": "la prochaine fois "
+		},
+		{
+			"id": "chaine-still-takes-its-circumflex",
+			"typed": "une chaine ",
+			"expected": "une chaîne "
+		},
+		{ "id": "dechainer-takes-its-circumflex", "typed": "dechainer ", "expected": "déchaîner " },
+		{ "id": "accueil-keeps-its-spelling", "typed": "accueil ", "expected": "accueil " },
+		{ "id": "recueil-keeps-its-spelling", "typed": "recueil ", "expected": "recueil " },
+		{ "id": "cueillir-keeps-its-spelling", "typed": "cueillir ", "expected": "cueillir " },
+		{ "id": "orgueil-keeps-its-spelling", "typed": "orgueil ", "expected": "orgueil " },
+		{ "id": "ecueil-keeps-its-spelling", "typed": "écueil ", "expected": "écueil " },
+		{ "id": "cercueil-keeps-its-spelling", "typed": "cercueil ", "expected": "cercueil " },
+		{ "id": "preparait-keeps-its-spelling", "typed": "il préparait ", "expected": "il préparait " },
+		{ "id": "comparait-keeps-its-spelling", "typed": "il comparait ", "expected": "il comparait " },
+		{ "id": "separait-keeps-its-spelling", "typed": "il séparait ", "expected": "il séparait " },
+		{ "id": "reparait-keeps-its-spelling", "typed": "il réparait ", "expected": "il réparait " },
+		{ "id": "parait-takes-its-circumflex", "typed": "il parait ", "expected": "il paraît " },
+		{ "id": "apparait-takes-its-circumflex", "typed": "il apparait ", "expected": "il apparaît " },
+		{ "id": "batifoler-keeps-its-spelling", "typed": "batifoler ", "expected": "batifoler " },
+		{ "id": "bati-takes-its-circumflex", "typed": "bati ", "expected": "bâti " },
+		{ "id": "batiment-takes-its-circumflex", "typed": "batiment ", "expected": "bâtiment " },
+		{ "id": "rotin-keeps-its-spelling", "typed": "rotin ", "expected": "rotin " },
+		{ "id": "roti-takes-its-circumflex", "typed": "roti ", "expected": "rôti " },
+		{ "id": "indu-keeps-its-spelling", "typed": "indu indus ", "expected": "indu indus " },
+		{ "id": "fame-keeps-its-spelling", "typed": "mal famé ", "expected": "mal famé " },
+		{ "id": "infamie-keeps-its-spelling", "typed": "infamie ", "expected": "infamie " },
+		{ "id": "infame-takes-its-circumflex", "typed": "infame ", "expected": "infâme " },
+		{ "id": "english-trainer-keeps-its-spelling", "typed": "trainer ", "expected": "trainer " },
+		{ "id": "trainait-takes-its-circumflex", "typed": "il trainait ", "expected": "il traînait " },
+		{ "id": "english-aid-keeps-its-spelling", "typed": "first aid ", "expected": "first aid " },
+		{
+			"id": "aid-el-kebir-takes-its-diaeresis",
+			"typed": "aid el kebir ",
+			"expected": "Aïd el-Kébir "
+		},
+		{ "id": "y-a-is-not-rewritten", "typed": "ya ", "expected": "ya " },
+		{ "id": "y-a-keeps-its-space", "typed": "il y a ", "expected": "il y a " },
+		{
+			"id": "boiter-keeps-its-spelling",
+			"typed": "boiter boiteux ",
+			"expected": "boiter boiteux "
+		},
+		{ "id": "boite-takes-its-circumflex", "typed": "une boite ", "expected": "une boîte " },
+		{
+			"id": "symptomatique-keeps-its-spelling",
+			"typed": "symptomatique ",
+			"expected": "symptomatique "
+		},
+		{ "id": "symptome-takes-its-circumflex", "typed": "symptome ", "expected": "symptôme " },
+		{
+			"id": "english-ambiguity-keeps-its-spelling",
+			"typed": "ambiguity ",
+			"expected": "ambiguity "
+		},
+		{ "id": "ambiguite-takes-its-diaeresis", "typed": "ambiguite ", "expected": "ambiguïté " },
+		{ "id": "english-coincidence-word-fires-whole", "typed": "coincide ", "expected": "coïncide " },
+		{
+			"id": "english-theatrical-keeps-its-spelling",
+			"typed": "theatrical ",
+			"expected": "theatrical "
+		},
+		{ "id": "theatral-takes-its-accents", "typed": "theatral ", "expected": "théâtral " },
+		{ "id": "openai-takes-its-casing", "typed": "openai ", "expected": "OpenAI " },
+		{ "id": "humanoide-takes-its-diaeresis", "typed": "humanoide ", "expected": "humanoïde " },
+		{ "id": "surete-takes-its-circumflex", "typed": "surete ", "expected": "sûreté " },
+		{ "id": "contrecoeur-takes-its-ligature", "typed": "contrecoeur ", "expected": "contrecœur " },
+		{ "id": "etre-takes-its-circumflex", "typed": "peut etre ", "expected": "peut être " },
+		{ "id": "enquete-takes-its-circumflex", "typed": "une enquete ", "expected": "une enquête " },
+		{ "id": "english-sure-keeps-its-spelling", "typed": "sure ", "expected": "sure " },
+		{
+			"id": "capitalized-proper-name-takes-its-diaeresis",
+			"typed": "Dubai est loin. ",
+			"expected": "Dubaï est loin. "
+		},
+		{
+			"id": "uppercase-proper-name-keeps-its-case",
+			"typed": "DUBAI ET HAITI ",
+			"expected": "DUBAÏ ET HAÏTI "
+		},
+		{ "id": "haiti-takes-its-diaeresis", "typed": "haiti ", "expected": "Haïti " },
+		{
+			"id": "arapaima-takes-its-diaeresis",
+			"typed": "un arapaima, des arapaimas ",
+			"expected": "un arapaïma, des arapaïmas "
+		},
+		{
+			"id": "asteroide-takes-its-accents",
+			"typed": "un asteroide, des asteroides ",
+			"expected": "un astéroïde, des astéroïdes "
+		},
+		{
+			"id": "asteroide-with-its-acute-takes-its-diaeresis",
+			"typed": "un astéroide, des astéroides ",
+			"expected": "un astéroïde, des astéroïdes "
+		},
+		{
+			"id": "steroides-keeps-its-own-rule",
+			"typed": "des stéroides ",
+			"expected": "des stéroïdes "
+		},
+		{
+			"id": "francoise-takes-its-cedilla",
+			"typed": "francoise et Francoise ",
+			"expected": "Françoise et Françoise "
+		},
+		{ "id": "francois-takes-its-cedilla", "typed": "Francois ", "expected": "François " },
+		{
+			"id": "francophone-keeps-its-spelling",
+			"typed": "francophone et franco ",
+			"expected": "francophone et franco "
+		},
+		{
+			"id": "imperative-takes-its-hyphen",
+			"typed": "donnemoi taistoi ",
+			"expected": "donne-moi tais-toi ",
+			"sections": ["french_autocorrection.imperative_hyphen"]
+		},
+		{
+			"id": "emoi-keeps-its-spelling",
+			"typed": "émoi ",
+			"expected": "émoi ",
+			"sections": ["french_autocorrection.imperative_hyphen"]
+		},
+		{
+			"id": "tnr-expands-on-the-magic-key",
+			"typed": "tnr★",
+			"expected": "test de non-régression",
+			"sections": ["french_magickey.abbreviations_tech"]
+		},
+		{
+			"id": "bfmtv-takes-its-casing",
+			"typed": "bfmtv ",
+			"expected": "BFMTV ",
+			"sections": ["autocorrection.media"]
+		},
+		{
+			"id": "jouions-keeps-its-spelling",
+			"typed": "nous jouions, louions et avouions ",
+			"expected": "nous jouions, louions et avouions ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "pourquio-takes-its-correction",
+			"typed": "pourquio ",
+			"expected": "pourquoi ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "revoyure-keeps-its-spelling",
+			"typed": "à la revoyure, Hiroyuki ",
+			"expected": "à la revoyure, Hiroyuki ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "oyu-still-corrects-a-word-start",
+			"typed": "oyu ",
+			"expected": "you ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "ordi-gives-the-abbreviation-not-the-emoji",
+			"typed": "ordi★ ordinateur★ ",
+			"expected": "ordinateur 💻 ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.text_expansion_emojis"
+			]
+		},
+		{
+			"id": "brain-gives-the-abbreviation-not-the-emoji",
+			"typed": "brain★ cerveau★ ",
+			"expected": "brainstorming 🧠 ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.text_expansion_emojis"
+			]
+		}
+	]
+}

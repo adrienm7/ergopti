@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/layout_formats.js
+// packages/analysis/analyzer/src/common/layout_formats.js
 
 /**
  * ==============================================================================
@@ -2369,7 +2369,7 @@ var LAYOUT_FORMATS = (function () {
 
 	/**
 	 * Writes a layout as an Ergopti layout source document (the TOML model of
-	 * packages/layout/format/schema/layout-source-format.md, before TOML encoding). A layout's
+	 * docs/design/layout-source-format.md, before TOML encoding). A layout's
 	 * own levels become custom held modifiers and their layers (sourceLevels),
 	 * a dead key typed in another dead key's state an `input_dead_key` rule.
 	 * @param {object} layout - The layout (library shape).

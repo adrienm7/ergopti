@@ -2,13 +2,12 @@
 	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates. remote_contracts are folders installed apps or pasted commands fetch from GitHub on a branch: once one moves, tools/build/build-remote-mirrors.cjs keeps a generated copy at each frozen path until the D8 window closes.",
 	"schema": 1,
 	"roots": {
-		"site": "src/site",
+		"site": "apps/site/src/web",
 		"site_static": "static",
 		"ergopti": "static/ergopti",
 		"ergoptia": "static/ergopti_plus",
 		"layouts": "{packages}/layout/layouts",
 		"corpus": "{packages}/analysis/corpus",
-		"benchmarks": "static/benchmarks",
 		"site_img": "{site.assets}/img",
 		"site_media": "{site.assets}/media",
 		"site_documents": "{site.assets}/documents",
@@ -51,10 +50,15 @@
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/features/hotstrings-web",
+		"hotstrings": "{packages}/features/hotstrings",
+		"hotstrings.catalog": "{hotstrings}/catalog",
 		"keyviz": "{packages}/layout/keyviz",
 		"format": "{packages}/layout/format",
 		"generator": "{packages}/layout/generator",
 		"generator.kbd_dll": "{generator}/src/common/kbd-dll",
+		"analyzer": "{packages}/analysis/analyzer",
+		"metrics": "{packages}/services/metrics",
+		"optimizer": "{packages}/analysis/optimizer",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
 		"ergopti.linux": "{ergopti}/linux",
@@ -99,24 +103,107 @@
 		"ergoptia",
 		"layouts",
 		"corpus",
-		"benchmarks",
 		"site_img",
 		"site_media",
 		"site_documents",
 		"site_demo"
 	],
+	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
+	"mounts": [
+		{ "to": "{lab.ui}/layout_analysis", "from": ["{analyzer}/src/common", "{analyzer}/src/web"] },
+		{
+			"to": "{lab.ui}/layout_analysis/_generated",
+			"from": ["{analyzer}/_generated"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/layout_optimizer",
+			"from": ["{optimizer}/src/common", "{optimizer}/src/web"]
+		},
+		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
+		{
+			"to": "{ergoptia.shared}/metrics/engine/queries.lua",
+			"from": ["{metrics}/_generated/queries.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/tokens_data.lua",
+			"from": ["{metrics}/_generated/privacy/tokens_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_case.lua",
+			"from": ["{metrics}/_generated/privacy/roi_case.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_policy_core.lua",
+			"from": ["{metrics}/_generated/privacy/roi_policy_core.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/engine/view/studio_ngrams_contract.lua",
+			"from": ["{metrics}/_generated/view/studio_ngrams_contract.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/data",
+			"from": ["{metrics}/catalog/common", "{metrics}/schema"]
+		},
+		{
+			"to": "{ergoptia.shared}/metrics/data/metrics_general_category_aliases.json",
+			"from": ["{metrics}/_generated/metrics_general_category_aliases.json"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/metrics_calendar.js",
+			"from": ["{metrics}/src/web/metrics_calendar.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_chart_values.js",
+			"from": ["{metrics}/src/web/metrics_chart_values.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_freshness.js",
+			"from": ["{metrics}/src/web/metrics_freshness.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_manifest_keys.js",
+			"from": ["{metrics}/src/web/metrics_manifest_keys.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_rebuild_banner.js",
+			"from": ["{metrics}/src/web/metrics_rebuild_banner.js"]
+		},
+		{
+			"to": "{lab.ui}/_generated/metrics_general_category_aliases.js",
+			"from": ["{metrics}/_generated/web/metrics_general_category_aliases.js"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/engine",
+			"from": ["{hotstrings}/src/common", "{hotstrings}/_generated/engine"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/hotstrings",
+			"from": ["{hotstrings}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/data",
+			"from": ["{hotstrings.catalog}/common", "{hotstrings}/src/windows/data"]
+		},
+		{
+			"to": "{ergoptia.hotstrings_catalogue}/french",
+			"from": ["{hotstrings.catalog}/languages/french"]
+		},
+		{
+			"to": "{ergoptia.hotstrings_catalogue}/english",
+			"from": ["{hotstrings.catalog}/languages/english"]
+		}
+	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
-		{
-			"task": "Add or change a French hotstring",
-			"path": "{ergoptia.hotstrings_catalogue}/french"
-		},
-		{
-			"task": "Add or change an English hotstring",
-			"path": "{ergoptia.hotstrings_catalogue}/english"
-		},
-		{ "task": "Change a magic-key rule", "path": "{ergoptia.hotstrings_catalogue}/magickey.toml" },
 		{ "task": "Change the tray menu", "path": "{ergoptia.shared}/menu/data/menu.toml" },
 		{
 			"task": "Add a feature setting or change its default",
@@ -131,9 +218,6 @@
 		{ "task": "Change the macOS app (Hammerspoon)", "path": "{ergoptia.macos}" },
 		{ "task": "Change the Linux app", "path": "{ergoptia.linux}" },
 		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
-		{ "task": "Change the layout benchmarks", "path": "{benchmarks}" },
-		{ "task": "Change a website page", "path": "{site.routes}" },
-		{ "task": "Change a website image, media or document", "path": "{site.assets}" },
 		{ "task": "Change the Lab (editor, analyzer, generator)", "path": "{lab.ui}" },
 		{ "task": "Create a new app or package", "path": "{tools.maintainer}" },
 		{ "task": "Declare a repository path", "path": "manifest/paths.json" },
@@ -147,7 +231,7 @@
 		{ "task": "Write or update a plan", "path": "{docs.plans}" }
 	],
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
-	"legacy": ["benchmarks", "ergopti", "ergoptia", "site", "site_static"],
+	"legacy": ["ergopti", "ergoptia", "site_static"],
 	"remote_contracts": {
 		"layouts.registry": {
 			"frozen": ["src/shared/layouts/registry", "static/layouts/registry"],
@@ -171,7 +255,7 @@
 	],
 	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
 	"former": {
-		"site": ["src"],
+		"site": ["src", "src/site"],
 		"site_media": ["static/media"],
 		"site_documents": ["static/documents"],
 		"site_demo": ["static/demo"],
@@ -180,6 +264,7 @@
 		"site.favicon": ["static/favicon.ico"],
 		"layouts.registry": ["static/layouts/registry", "src/shared/layouts/registry"],
 		"corpus": ["static/corpus", "src/shared/corpus"],
+		"benchmarks": ["static/benchmarks"],
 		"keyviz": ["packages/keyviz"],
 		"layouts": ["static/layouts"],
 		"generator.kbd_dll": ["tools/lib/kbd-dll"],

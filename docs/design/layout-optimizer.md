@@ -9,21 +9,21 @@ measures nothing itself: the score of an arrangement is always
 `LAYOUT_ANALYSIS.analyse(layout, tables, options).score.total`, with the
 Comparer's score settings (weights, ideal finger load, shortcut table,
 compact keyboards' weights and the keyboard's fingering profile, read by
-`_shared/ui/layout_analysis/score_settings.js`), the keyboard and the
+`packages/analysis/analyzer/src/web/score_settings.js`), the keyboard and the
 keyboard format. A metric added to the engine, a weight changed in
 `score_weights.json` or a setting changed in the Comparer reaches the
 optimizer with no change here.
 
 ## Files
 
-| File                                              | Role                                                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `_shared/ui/layout_optimizer/optimizer_core.js`   | The search: global `LAYOUT_OPTIMIZER`, pure, no DOM, seeded. Node, a worker or a page load it.                           |
-| `_shared/ui/layout_optimizer/optimizer_runner.js` | Runs a share of the restarts in slices, or scores the library after a run, and posts its messages.                       |
-| `_shared/ui/layout_optimizer/optimizer_worker.js` | The Web Worker: loads the engine, the core and the runner.                                                               |
-| `_shared/ui/layout_optimizer/optimizer_page.js`   | The page (`LAYOUT_OPTIMIZER_PAGE.mount(root)`), framed by the site at `/studio/optimiser`.                               |
-| `tools/test/test-layout-optimizer.cjs`            | The core gate: brute-force optimum, honest score, determinism, every constraint switch, time budget, each search method. |
-| `tools/test/test-layout-optimizer-page.cjs`       | The page gate: scripts, strings in 21 locales, Studio wiring, a page-thread run.                                         |
+| File                                                       | Role                                                                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `packages/analysis/optimizer/src/common/optimizer_core.js` | The search: global `LAYOUT_OPTIMIZER`, pure, no DOM, seeded. Node, a worker or a page load it.                           |
+| `packages/analysis/optimizer/src/web/optimizer_runner.js`  | Runs a share of the restarts in slices, or scores the library after a run, and posts its messages.                       |
+| `packages/analysis/optimizer/src/web/optimizer_worker.js`  | The Web Worker: loads the engine, the core and the runner.                                                               |
+| `packages/analysis/optimizer/src/web/optimizer_page.js`    | The page (`LAYOUT_OPTIMIZER_PAGE.mount(root)`), framed by the site at `/studio/optimiser`.                               |
+| `tools/test/test-layout-optimizer.cjs`                     | The core gate: brute-force optimum, honest score, determinism, every constraint switch, time budget, each search method. |
+| `tools/test/test-layout-optimizer-page.cjs`                | The page gate: scripts, strings in 21 locales, Studio wiring, a page-thread run.                                         |
 
 ## Model
 

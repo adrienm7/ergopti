@@ -73,7 +73,7 @@ function walk(dir, acc = []) {
 
 /** Tool sources that could load a shared module. */
 const consumers = [];
-for (const d of ['tools', 'src']) {
+for (const d of ['tools', 'src', 'apps']) {
 	const base = path.join(ROOT, d);
 	if (!fs.existsSync(base)) continue;
 	(function collect(dir) {

@@ -35,7 +35,7 @@ layout as a file (Apple's built-in layouts have no `.keylayout`, an XKB keymap h
 is read only by `packages/layout/generator/src/common/kbd-dll/reader.cjs`), so the panel says to open its `.keylayout` or `.toml` instead.
 Decided by the coordinator on 2026-11-11, to review by the maintainer.
 
-- **Website.** `src/site/routes/lab/+page.svelte` (Ergopti Lab; `/editeur` and `/studio` redirect there) frames `layout_editor/index.html` served from `static/`.
+- **Website.** `apps/site/src/web/routes/lab/+page.svelte` (Ergopti Lab; `/editeur` and `/studio` redirect there) frames `layout_editor/index.html` served from `static/`.
 - **ErgoptiPlus, its own window on the three OS.** The editor has a window of its own,
   `layout_editor_window/index.html` (manifest id `layout_editor_window`, bridge `layout_editor_window_bridge`), which
   loads the same scripts and mounts the editor on the host's first `sourceData`. The tray root's « Ergopti Studio… »
@@ -284,7 +284,7 @@ comparer is embedded were decided by the agent, to be reviewed by the maintainer
   (a save of a new id) and removes it (`studio_layout_remove`, with an « Undo » that saves it again); the site keeps
   the same layouts in this browser's storage.
 - Built-in corpora on request: `LAYOUT_ANALYSIS_HOST.loadCorpus(id)` posts `studio_corpus`; the host reads
-  `_shared/ui/layout_analysis/_generated/corpus_<id>.js` (an id of `[a-z0-9_]`, so it names no other file; bounded by
+  `packages/analysis/analyzer/_generated/corpus_<id>.js` (an id of `[a-z0-9_]`, so it names no other file; bounded by
   `studio.max_corpus_bytes`), runs it in the page as a classic script and answers `studioCorpus`, or refuses with
   `studio_corpus_unavailable`. The comparer uses it in place of a corpus script tag once worker R's corpus loader
   asks the host (docs/design/layout-analysis.md).
@@ -293,7 +293,7 @@ comparer is embedded were decided by the agent, to be reviewed by the maintainer
   `studioHotstrings {request, ok, hotstrings}` (the enabled ids among those sent, the personal hotstrings, end
   characters and cascade bound) or `{ok: false, code}` (`hotstrings_request_invalid`, `hotstrings_unreadable`).
   Windows `LayoutEditorWindow_StudioHotstrings`, macOS and Linux `hotstrings/engine/catalogue/studio_ports.lua`
-  over `_shared/hotstrings/engine/studio_hotstrings.lua` (docs/design/layout-analysis.md).
+  over `packages/features/hotstrings/src/common/studio_hotstrings.lua` (docs/design/layout-analysis.md).
 - A built-in corpus's text: `LAYOUT_ANALYSIS_HOST.loadCorpusText(corpus)` posts `studio_corpus_text {request, path,
 sha256, bytes, refresh}`, defined only when initData offers `studio_corpus_text`; the host reads the text from its
   cache folder or downloads it from the repository's static folder, and answers `studioCorpusText {request, ok,

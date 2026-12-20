@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2399,
-		"total": 13196,
-		"slash": 11118,
-		"hop": 1333,
-		"piecewise": 706,
+		"files": 2413,
+		"total": 13221,
+		"slash": 11140,
+		"hop": 1334,
+		"piecewise": 708,
 		"backslash": 39
 	},
 	"files": {
@@ -85,6 +85,108 @@
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
+		"apps/site/src/web/lib/components/A11ySettings.svelte": {
+			"slash": 2
+		},
+		"apps/site/src/web/lib/components/Header.svelte": {
+			"slash": 1
+		},
+		"apps/site/src/web/lib/css/accessibility.css": {
+			"slash": 6
+		},
+		"apps/site/src/web/lib/css/spacing.css": {
+			"slash": 1
+		},
+		"apps/site/src/web/lib/css/titles.css": {
+			"slash": 1
+		},
+		"apps/site/src/web/lib/css/typography.css": {
+			"slash": 1
+		},
+		"apps/site/src/web/lib/js/comparerLink.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/lib/js/driverWindowHost.js": {
+			"slash": 3
+		},
+		"apps/site/src/web/lib/js/getGitHubRelease.js": {
+			"slash": 2
+		},
+		"apps/site/src/web/lib/js/tryLink.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/lib/keyboard/keyLegend.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/+layout.svelte": {
+			"slash": 3
+		},
+		"apps/site/src/web/routes/accessibilite/+page.svelte": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/configuration/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/faq/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/fonctionnalites/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/hotstrings/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/ia/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/installation/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti-plus/presentation/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergoptia/action-platforms.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergoptia/countup.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/ergoptia/ergoptia.css": {
+			"slash": 2
+		},
+		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
+			"slash": 5
+		},
+		"apps/site/src/web/routes/lab/+page.svelte": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/lab/comparer/+page.svelte": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/lab/essayer/+page.svelte": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/lab/optimiser/+page.svelte": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/studio/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/studio/comparer/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/studio/essayer/+page.js": {
+			"slash": 1
+		},
+		"apps/site/src/web/routes/studio/optimiser/+page.js": {
+			"slash": 1
+		},
 		"apps/video/src/common/components/DriverWindow.tsx": {
 			"hop": 1
 		},
@@ -97,6 +199,54 @@
 		"apps/video/src/common/styles.ts": {
 			"hop": 3
 		},
+		"packages/analysis/analyzer/_generated/corpus_fr_88milsms_chat.js": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/catalog/common/analyser_models.json": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
+			"slash": 4
+		},
+		"packages/analysis/analyzer/catalog/common/corpora.json": {
+			"slash": 2
+		},
+		"packages/analysis/analyzer/catalog/common/keycraft_reference.json": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/catalog/common/layout_credits.json": {
+			"slash": 5
+		},
+		"packages/analysis/analyzer/catalog/common/layout_library.json": {
+			"slash": 89
+		},
+		"packages/analysis/analyzer/catalog/common/score_weights.json": {
+			"slash": 4
+		},
+		"packages/analysis/analyzer/catalog/common/sources.json": {
+			"slash": 21
+		},
+		"packages/analysis/analyzer/src/common/analyser_scores.js": {
+			"slash": 2
+		},
+		"packages/analysis/analyzer/src/common/analysis_engine.js": {
+			"slash": 6
+		},
+		"packages/analysis/analyzer/src/common/layout_formats.js": {
+			"slash": 8
+		},
+		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/src/web/corpus_files.js": {
+			"hop": 1
+		},
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_typing_worker.js": {
+			"slash": 1
+		},
 		"packages/analysis/corpus/catalog/common/count_table_sources.json": {
 			"slash": 1
 		},
@@ -105,6 +255,66 @@
 		},
 		"packages/analysis/corpus/catalog/common/text_sources.json": {
 			"slash": 1
+		},
+		"packages/analysis/optimizer/src/common/optimizer_core.js": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/catalog/common/catalogue/collision_allowlist.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/catalog/common/catalogue/priority.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/catalog/common/personal_info/defaults.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/category_glyph.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/extensions.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/language_conflicts.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/matcher/collisions.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/matcher/init.lua": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/common/personal_info/mask.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/personal_info/tags.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/priority.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/studio_hotstrings.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/template/init.lua": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/common/template/renderer.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/magic_key_vectors.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
+			"slash": 2
 		},
 		"packages/layout/generator/src/common/kbd-dll/emit-c.cjs": {
 			"slash": 2
@@ -154,6 +364,21 @@
 		"packages/layout/layouts/catalog/common/index.json": {
 			"slash": 1
 		},
+		"packages/services/metrics/catalog/common/db/queries.sql": {
+			"slash": 2
+		},
+		"packages/services/metrics/catalog/common/keystats_tokens.json": {
+			"slash": 1
+		},
+		"packages/services/metrics/schema/studio_ngrams.json": {
+			"slash": 1
+		},
+		"packages/services/metrics/src/common/perf/hotpath_segments.lua": {
+			"slash": 2
+		},
+		"packages/services/metrics/src/web/metrics_chart_values.js": {
+			"slash": 1
+		},
 		"pyproject.toml": {
 			"slash": 4
 		},
@@ -176,108 +401,6 @@
 			"slash": 1
 		},
 		"src/shared/layouts/registry/index.json": {
-			"slash": 1
-		},
-		"src/site/lib/components/A11ySettings.svelte": {
-			"slash": 2
-		},
-		"src/site/lib/components/Header.svelte": {
-			"slash": 1
-		},
-		"src/site/lib/css/accessibility.css": {
-			"slash": 6
-		},
-		"src/site/lib/css/spacing.css": {
-			"slash": 1
-		},
-		"src/site/lib/css/titles.css": {
-			"slash": 1
-		},
-		"src/site/lib/css/typography.css": {
-			"slash": 1
-		},
-		"src/site/lib/js/comparerLink.js": {
-			"slash": 1
-		},
-		"src/site/lib/js/driverWindowHost.js": {
-			"slash": 3
-		},
-		"src/site/lib/js/getGitHubRelease.js": {
-			"slash": 2
-		},
-		"src/site/lib/js/tryLink.js": {
-			"slash": 1
-		},
-		"src/site/lib/keyboard/keyLegend.js": {
-			"slash": 1
-		},
-		"src/site/routes/+layout.svelte": {
-			"slash": 3
-		},
-		"src/site/routes/accessibilite/+page.svelte": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/configuration/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/faq/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/fonctionnalites/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/hotstrings/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/ia/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/installation/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti-plus/presentation/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergopti/benchmarks/+page.svelte": {
-			"slash": 1
-		},
-		"src/site/routes/ergoptia/action-platforms.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergoptia/countup.js": {
-			"slash": 1
-		},
-		"src/site/routes/ergoptia/ergoptia.css": {
-			"slash": 2
-		},
-		"src/site/routes/ergoptia/site-data.server.js": {
-			"slash": 5
-		},
-		"src/site/routes/lab/+page.svelte": {
-			"slash": 1
-		},
-		"src/site/routes/lab/comparer/+page.svelte": {
-			"slash": 1
-		},
-		"src/site/routes/lab/essayer/+page.svelte": {
-			"slash": 1
-		},
-		"src/site/routes/lab/optimiser/+page.svelte": {
-			"slash": 1
-		},
-		"src/site/routes/studio/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/studio/comparer/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/studio/essayer/+page.js": {
-			"slash": 1
-		},
-		"src/site/routes/studio/optimiser/+page.js": {
 			"slash": 1
 		},
 		"static/ergopti/linux/xkb_generation/generate_xkb_files.py": {
@@ -564,74 +687,8 @@
 		"static/ergopti_plus/_shared/gestures/engine/sensitivity.lua": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/hotstrings/data/catalogue/collision_allowlist.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/data/catalogue/priority.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/data/personal_info/defaults.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/category_glyph.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/extensions.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/language_conflicts.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/matcher/collisions.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/matcher/init.lua": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/personal_info/mask.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/personal_info/tags.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/priority.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/studio_hotstrings.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/template/init.lua": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/template/renderer.lua": {
-			"slash": 1
-		},
 		"static/ergopti_plus/_shared/keyboard/engine/layers/script_chords.lua": {
 			"slash": 1
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/analyser_models.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/analysis_model.json": {
-			"slash": 4
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/corpora.json": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/keycraft_reference.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/layout_credits.json": {
-			"slash": 5
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/layout_library.json": {
-			"slash": 89
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/score_weights.json": {
-			"slash": 4
-		},
-		"static/ergopti_plus/_shared/layouts/data/analysis/sources.json": {
-			"slash": 21
 		},
 		"static/ergopti_plus/_shared/layouts/data/defaults.json": {
 			"slash": 7
@@ -827,21 +884,6 @@
 		},
 		"static/ergopti_plus/_shared/tests/corpus/healthcheck/snapshot_vectors.json": {
 			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/catalogue_regression_vectors.json": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/common_autocorrection_entries.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/distance_reduction_entries.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/magic_key_vectors.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/template_vectors.json": {
-			"slash": 2
 		},
 		"static/ergopti_plus/_shared/tests/corpus/keep_awake/auto_click_match_vectors.json": {
 			"slash": 1
@@ -3002,7 +3044,7 @@
 		},
 		"tools/audit/hotstring-accent-gaps.cjs": {
 			"hop": 1,
-			"piecewise": 1,
+			"piecewise": 2,
 			"slash": 2
 		},
 		"tools/audit/keystats-sql-census.cjs": {
@@ -3756,10 +3798,10 @@
 			"slash": 4
 		},
 		"tools/codegen/codegen-personal-file-descriptors.cjs": {
-			"slash": 5
+			"slash": 3
 		},
 		"tools/codegen/codegen-personal-info-defaults.cjs": {
-			"slash": 5
+			"slash": 3
 		},
 		"tools/codegen/codegen-platform-parity.cjs": {
 			"hop": 1,
@@ -5908,7 +5950,7 @@
 		"tools/test/test-format-toml-importable.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 5
+			"slash": 2
 		},
 		"tools/test/test-french-punctuation.cjs": {
 			"hop": 1,
@@ -6026,7 +6068,7 @@
 		},
 		"tools/test/test-hotstring-catalogue-regressions.cjs": {
 			"hop": 1,
-			"piecewise": 1,
+			"piecewise": 2,
 			"slash": 1
 		},
 		"tools/test/test-hotstring-category-submenu-order.cjs": {

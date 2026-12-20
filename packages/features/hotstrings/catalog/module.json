@@ -1,0 +1,23 @@
+{
+	"schema": 1,
+	"name": "hotstrings-catalog",
+	"kind": "catalog",
+	"description": "The hotstring catalogue every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields.",
+	"entry": "common/catalogue/_index.toml",
+	"test": "npm run test:hotstring-catalogue-regressions",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{ "task": "Add or change a French hotstring", "path": "languages/french" },
+		{ "task": "Add or change an English hotstring", "path": "languages/english" },
+		{ "task": "Change a magic-key rule", "path": "common/catalogue/magickey.toml" },
+		{
+			"task": "Change a hotstring category or its default",
+			"path": "common/catalogue/defaults.toml"
+		}
+	]
+}

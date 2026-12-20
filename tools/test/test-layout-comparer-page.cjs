@@ -42,6 +42,7 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 
@@ -54,6 +55,8 @@ const SCRIPTS = [
 	'../page_locale.js',
 	// The theme the site's visitor chose (theme_choice.js), before the first paint.
 	'../theme_choice.js',
+	// The product names fill the catalogue as i18n.js loads it.
+	'../_generated/identifiers.js',
 	'../i18n.js',
 	'../host_bridge.js',
 	// The shared key legend formatter (dead keys as their bare accent).
@@ -281,21 +284,21 @@ for (const file of locales) {
 	check(format(1234.5, 1) === '1,234.5', 'format: a later language of the strings is followed');
 }
 
-// The site sizes its frame from this message (contract with src/site/routes/lab).
+// The site sizes its frame from this message (contract with apps/site/src/web/routes/lab).
 check(
 	page.includes("'ergopti-layout-analysis:height'") && page.includes('postMessage'),
 	'the page no longer posts its height to the framing site'
 );
 
 // A shared comparison is the framing site page's address: the site hands on
-// exactly the parameters the page reads (src/site/lib/js/comparerLink.js).
+// exactly the parameters the page reads (apps/site/src/web/lib/js/comparerLink.js).
 {
 	const listOf = (text, name) => {
 		const m = text.match(new RegExp(`${name}\\s*=\\s*(?:Object\\.freeze\\()?\\[([^\\]]*)\\]`));
 		return m ? Array.from(m[1].matchAll(/'([a-z]+)'/g), (x) => x[1]) : null;
 	};
 	const site = fs.readFileSync(
-		path.join(__dirname, '..', '..', 'src', 'site', 'lib', 'js', 'comparerLink.js'),
+		path.join(repoPaths.abs('site'), 'lib', 'js', 'comparerLink.js'),
 		'utf8'
 	);
 	const pageParams = listOf(page, 'LINK_PARAMS');
@@ -307,10 +310,7 @@ check(
 	for (const route of ['lab/comparer/+page.svelte', 'ergopti/benchmarks/+page.svelte'])
 		check(
 			fs
-				.readFileSync(
-					path.join(__dirname, '..', '..', 'src', 'site', 'routes', ...route.split('/')),
-					'utf8'
-				)
+				.readFileSync(path.join(repoPaths.abs('site'), 'routes', ...route.split('/')), 'utf8')
 				.includes('#lib/js/comparerLink.js'),
 			`${route} does not hand the link parameters on to the Comparer`
 		);
@@ -542,14 +542,20 @@ check(
 );
 
 // The app's Studio window mounts the Comparer in a tab: it loads every script
-// of the Comparer's page (but i18n.js: its host seeds the strings;
+// of the Comparer's page (but i18n.js and the identifiers it fills product
+// names from: its host seeds the strings, names already filled;
 // theme_choice.js: no site frames it, it follows the system; and
 // a11y_prefs.js: the website's settings do not reach the app), the
 // Comparer's own last, and its stylesheet.
 const windowPage = fs.readFileSync(shared('ui', 'layout_editor_window', 'index.html'), 'utf8');
 const inWindow = (src) => (src.startsWith('../') ? src : `../layout_analysis/${src}`);
 const comparerAt = windowScripts.indexOf('../layout_analysis/comparer_page.js');
-const NOT_IN_WINDOW = ['../i18n.js', '../theme_choice.js', '../a11y_prefs.js'];
+const NOT_IN_WINDOW = [
+	'../_generated/identifiers.js',
+	'../i18n.js',
+	'../theme_choice.js',
+	'../a11y_prefs.js'
+];
 for (const src of SCRIPTS.filter((s) => !NOT_IN_WINDOW.includes(s))) {
 	const at = windowScripts.indexOf(inWindow(src));
 	check(at >= 0, `layout_editor_window/index.html: no ${inWindow(src)} for the Comparer tab`);
@@ -627,7 +633,7 @@ check(
 	send({ type: 'ergopti-theme', theme: 'system' });
 	check(!('theme' in dataset), "'system' gives the page back to the system");
 	const site = fs.readFileSync(
-		path.join(__dirname, '..', '..', 'src', 'site', 'lib', 'js', 'frameTheme.js'),
+		path.join(repoPaths.abs('site'), 'lib', 'js', 'frameTheme.js'),
 		'utf8'
 	);
 	check(
@@ -637,10 +643,7 @@ check(
 	);
 	check(
 		fs
-			.readFileSync(
-				path.join(__dirname, '..', '..', 'src', 'site', 'routes', 'lab', '+layout.svelte'),
-				'utf8'
-			)
+			.readFileSync(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'), 'utf8')
 			.includes('#lib/js/frameTheme.js'),
 		'the Studio shell does not send the chosen theme to its frames'
 	);
@@ -751,7 +754,7 @@ check(
 		'a metric cell takes its unit from the engine'
 	);
 	const models = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'analyser_models.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json'), 'utf8')
 	);
 	const unitKeys = new Set();
 	for (const [id, model] of Object.entries(models.analysers || models)) {
@@ -1401,7 +1404,7 @@ check(
 		(m) => m[1]
 	);
 	const shell = fs.readFileSync(
-		path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', '+layout.svelte'),
+		path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'),
 		'utf8'
 	);
 	check(sent.length > 0, 'shell messages: corpus_files.js posts none');

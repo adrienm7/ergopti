@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/board/board_image.js
+// packages/analysis/analyzer/src/web/board/board_image.js
 
 /**
  * ==============================================================================

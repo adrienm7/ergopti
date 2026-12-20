@@ -1,0 +1,113 @@
+<!-- docs/tooling/ci-and-releases.md -->
+
+# CI, releases and site deployment
+
+Moved from the root README (2026-12-20).
+
+## Pipeline
+
+[`ci.yml`](../../.github/workflows/ci.yml) runs on every push to `main` or `dev`, on
+every pull request into them, and on manual dispatch:
+
+1. **Validate and plan** is the single root of the run graph. It reads the git
+   tags and commit subjects and decides whether the run publishes, and with
+   which tag, version and update channel. The repository-wide gates (hotstring
+   TOML formatting, the property tests, the mutation tests and
+   `npm run test:js`, one runner per feature lot) run in the
+   `Common / Unit tests` stage; the lots that run real
+   generators, packaging or boot code run next, in its `Integration tests`
+   stage.
+2. Once it passes, four lanes run in parallel, one reusable workflow each:
+   **macOS** ([`ci-macos.yml`](../../.github/workflows/ci-macos.yml)), **Windows**
+   ([`ci-windows.yml`](../../.github/workflows/ci-windows.yml)), **Linux**
+   ([`ci-linux.yml`](../../.github/workflows/ci-linux.yml)) and the shared code and
+   web site ([`ci-common.yml`](../../.github/workflows/ci-common.yml)). Each lane
+   file holds its stages as jobs, in the same order on every lane:
+   `Unit tests`, `Integration tests`, `E2E tests`, `Build`,
+   `Install and launch`, `Verdict`. A unit test checks one module with its
+   neighbours replaced; an integration test runs several real modules, files,
+   processes or the whole driver's startup together; an E2E test drives the
+   driver the way a user does. A
+   check therefore reads in two levels, `<lane> / <stage> (<what it tests>)`,
+   for example `macOS / E2E tests (Managed Ollama (macOS 15, Intel))` or
+   `Windows / Unit tests (core)`. The macOS lane launches the package over
+   realistic user states; the Linux lane installs and runs the `.deb`, the
+   `.rpm`, the AppImage and the Flatpak and installs the driver on several
+   distributions; each `Verdict` then checks every result of its lane. On a
+   release run, each lane builds the files that will be published, checks
+   those exact files, and uploads them.
+3. **Release** ([`ci-release.yml`](../../.github/workflows/ci-release.yml)), which
+   `ci.yml` calls once every lane has finished, first checks every lane result
+   against the plan. It publishes only when the plan says the run publishes and
+   every lane succeeded: it creates the tag and the GitHub release with every
+   platform's files and an auto-generated changelog, then publishes the macOS
+   Sparkle update feed.
+
+```text
+Validate and plan ─┬─ macOS ─────────────────────┬─ Release
+                   ├─ Windows ───────────────────┤
+                   ├─ Linux ─────────────────────┤
+                   └─ Common ───┘
+each lane: Unit tests ─ Integration tests ─ E2E tests ─ Build ─ Install and launch ─ Verdict
+```
+
+Each lane has one entry stage and one exit stage, so the run graph draws one
+line per lane; Release also reads the plan from the root.
+
+**Channels:** a push to `main` publishes a stable release (`vX.Y.Z`); a push to
+`dev` publishes a pre-release, `vX.Y.Z-dev.N`: `X.Y.Z` is the patch after the
+last stable tag (`v1.0.10-dev.170` after `v1.0.9`), and `N` is one past the
+highest dev counter, which a stable release never restarts. The pre-releases
+before 8 November 2026 are named `v0.0.0-dev.N`; `v0.0.0-dev.169`, the last of
+them, is the bridge that teaches installed builds the new names, so it is never
+deleted. If the tag already exists, or a tag of its branch already contains the commit (an older
+commit, a re-run of one that was published, or one a force push left behind),
+the run is a plain CI run and publishes nothing. When Release fails part-way,
+_Re-run failed jobs_ on that run resumes it: it reuses a tag or a published
+release that an earlier attempt created and finishes the update feed and the
+release notes. If a newer release of the channel was published in the
+meantime, nothing more is published, except the notes of a release that already
+exists; the newer update feed stays.
+
+**Version bump** on `main` (from conventional commit subjects since the last
+stable tag):
+
+| Condition                                       | Bump  |
+| ----------------------------------------------- | ----- |
+| Subject contains `BREAKING:` or `!:` (`feat!:`) | Major |
+| At least one `feat:` commit                     | Minor |
+| Only `fix:`, `perf:`, `refactor:`, …            | Patch |
+
+---
+
+## Website deployment
+
+[`deploy-site.yml`](../../.github/workflows/deploy-site.yml) publishes the site to
+GitHub Pages (branch mode, `gh-pages`) whenever site-relevant paths change:
+
+| Branch | URL                                        |
+| ------ | ------------------------------------------ |
+| `main` | [ergopti.fr](https://ergopti.fr)           |
+| `dev`  | [ergopti.fr/dev/](https://ergopti.fr/dev/) |
+
+Each push rebuilds only the pushed branch's subdirectory, so the two stay
+independent.
+
+## Package publication
+
+[`publish-packages.yml`](../../.github/workflows/publish-packages.yml) runs on
+every push to `main` and on manual dispatch. The package publication plan
+(`npm run ci:package-publication-plan`) reads the module registry and lists
+every package that is public (no `"private": true` in its `package.json`, or a
+`pyproject.toml` without the `Private :: Do Not Upload` classifier) and whose
+version npm or PyPI does not hold yet; the workflow publishes exactly that
+list, with npm provenance. A module root holds no `LICENSE` of its own, so the
+workflow copies the repository's into each package before it packs it. Bumping a package's version on `main` is the release
+request.
+
+Trusted publishing (OIDC) authenticates every upload, so no token is stored.
+Before a package's first release, the maintainer creates the `@ergopti` npm
+organisation and links the package to this repository and workflow file
+(npmjs.com, package settings, « Trusted publisher »); for PyPI, a pending
+trusted publisher names the project, this repository, the workflow file and
+the `pypi` environment. Every package stays private until then.

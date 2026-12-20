@@ -1,0 +1,12 @@
+{
+	"name": "@ergopti/site",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The project website, a SvelteKit app prerendered to static pages that presents the layout, the app and the Lab.",
+	"license": "MIT",
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/web/lib/*",
+		"#manifest/*": "../../manifest/*"
+	}
+}

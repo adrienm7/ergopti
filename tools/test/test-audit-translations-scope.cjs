@@ -69,6 +69,15 @@ assert(
 	'a key the manifest label resolver reads must stay alive'
 );
 
+// A key only the site's keyboard drawings build from a template literal, under
+// the site root, is used: the walk once read static/ and tools/ only and called
+// the whole family dead. The keys are joined here so this file names none.
+for (const word of ['legend_title', 'dead_key']) {
+	const key = ['keyviz', word].join('.');
+	assert(available.has(key), `${key} is in the catalogue`);
+	assert(!unused.has(key), `${key}, built by the site, must stay alive`);
+}
+
 // A key the antivirus site inventory lists is a bundle site, not a reader: a
 // baseline key that inventory names stays unused.
 const avSites = fs.readFileSync(

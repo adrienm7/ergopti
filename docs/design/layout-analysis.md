@@ -11,18 +11,18 @@ definition and of the default weights, is
 
 ## Files
 
-| File                                                                                | Role                                                                                                                        |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `static/ergopti_plus/_shared/ui/layout_analysis/analysis_engine.js`                 | The engine: classic script, global `LAYOUT_ANALYSIS`, no DOM, no fetch.                                                     |
-| `static/ergopti_plus/_shared/ui/layout_analysis/_generated/analysis_data.js`        | Generated global `LAYOUT_ANALYSIS_DATA`; load it first. `npm run codegen:layout-analysis-data:js`.                          |
-| `static/ergopti_plus/_shared/layouts/data/analysis/analysis_model.json`             | Fingers, home keys, lateral and outer keys, keyboards, keyboard formats, ideal finger load, form factors, shortcut letters… |
-| `static/ergopti_plus/_shared/layouts/data/analysis/score_weights.json`              | The default weights of the global score (one source).                                                                       |
-| `static/ergopti_plus/_shared/layouts/data/analysis/layout_library.json`             | The imported layouts (alphabetic blocks, or whole layouts), their source, and the files left out with the reason.           |
-| `static/ergopti_plus/_shared/layouts/data/analysis/sources.json`                    | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
-| `static/ergopti_plus/_shared/tests/corpus/layout_analysis/metric_vectors.json`      | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
-| `static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js` | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
-| `static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js` | The option the Comparer, the editor's panel and the Optimiser share (same section).                                         |
-| `static/ergopti_plus/_shared/ui/layout_analysis/_generated/hotstring_catalogue.js`  | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
+| File                                                                           | Role                                                                                                                        |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `packages/analysis/analyzer/src/common/analysis_engine.js`                     | The engine: classic script, global `LAYOUT_ANALYSIS`, no DOM, no fetch.                                                     |
+| `packages/analysis/analyzer/_generated/analysis_data.js`                       | Generated global `LAYOUT_ANALYSIS_DATA`; load it first. `npm run codegen:layout-analysis-data:js`.                          |
+| `packages/analysis/analyzer/catalog/common/analysis_model.json`                | Fingers, home keys, lateral and outer keys, keyboards, keyboard formats, ideal finger load, form factors, shortcut letters… |
+| `packages/analysis/analyzer/catalog/common/score_weights.json`                 | The default weights of the global score (one source).                                                                       |
+| `packages/analysis/analyzer/catalog/common/layout_library.json`                | The imported layouts (alphabetic blocks, or whole layouts), their source, and the files left out with the reason.           |
+| `packages/analysis/analyzer/catalog/common/sources.json`                       | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
+| `static/ergopti_plus/_shared/tests/corpus/layout_analysis/metric_vectors.json` | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
+| `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`     | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
+| `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`        | The option the Comparer, the editor's panel and the Optimiser share (same section).                                         |
+| `packages/analysis/analyzer/_generated/hotstring_catalogue.js`                 | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
 
 Key geometry comes from `_shared/layouts/data/keycodes/physical_keys.json`; the
 registry layouts and the reference QWERTY and AZERTY join the library through
@@ -1187,7 +1187,7 @@ adds characters, against the coverage bonus, and has no sourced scale).
 Every library layout names its authors (`authors`, with `year`, `url` and
 `licence` when known) or, failing that, the collection it was taken from
 (`source`). A registry layout takes them from its `meta.toml`; the others from
-`_shared/layouts/data/analysis/layout_credits.json`, whose `basis` says whether
+`packages/analysis/analyzer/catalog/common/layout_credits.json`, whose `basis` says whether
 the author's own page, file or repository states the credit (`source`, with
 `checked`, the date it was read, and `evidence`, what it says) or it is the
 generally known author still to be checked (`knowledge`); a KLA layout's
@@ -1197,7 +1197,7 @@ shows the credit and the link in each layout's details.
 
 ## Other analysers' scores
 
-`_shared/ui/layout_analysis/analyser_scores.js` (global `LAYOUT_ANALYSER_SCORES`,
+`packages/analysis/analyzer/src/common/analyser_scores.js` (global `LAYOUT_ANALYSER_SCORES`,
 loaded after the engine) gives each layout's score as KLA, its SteveP fork,
 KLAnext, a200, carpalx, keygen, genkey, Oxeylyzer, Keyboard Layout Optimizer,
 the Cyanophage optimiser, keycraft, cmini and the Ergo-L analyser compute it,
@@ -1215,7 +1215,7 @@ table, layout object and keyboard.
 licence, the attribution it requires, a status and the evidence. The status is
 `ship`, `hold` (waits for the maintainer) or `refused`.
 
-`_shared/layouts/data/analysis/corpora.json` lists the built-in corpora by
+`packages/analysis/analyzer/catalog/common/corpora.json` lists the built-in corpora by
 file. Their licence, attribution and source are read from the register, so the
 register is the one source for them. The codegen enforces three rules:
 
@@ -1367,7 +1367,7 @@ is refused, and why.
 
 ## Layout file formats
 
-`_shared/ui/layout_analysis/layout_formats.js` (global `LAYOUT_FORMATS`) reads a
+`packages/analysis/analyzer/src/common/layout_formats.js` (global `LAYOUT_FORMATS`) reads a
 layout file into the engine's shape and reports, item by item, what it could not
 map (`{format, layout, unmapped: [{what, detail}]}`); a file it cannot read at
 all is refused with a stable code (`format_unknown`, `format_invalid`,
@@ -1780,7 +1780,7 @@ and the heatmap's choices):
 
 « Copy the link » (`#la-share`) writes the comparison's address: the framing
 page's (the site's `/studio/comparer` or `/ergopti/benchmarks`, which hand
-the link parameters on to the frame through `src/site/lib/js/comparerLink.js`),
+the link parameters on to the frame through `apps/site/src/web/lib/js/comparerLink.js`),
 or `https://ergopti.fr/studio/comparer` from a page with no web address (the
 app), or `LAYOUT_ANALYSIS_HOST.shareUrl`. It names `corpus` (a built-in one),
 `keyboard`, `format`, `layouts` (comma-separated ids of the library layouts
@@ -1788,7 +1788,7 @@ ticked), `details` and `versus`. The user's own layouts and texts never go in
 it, and the message says so. A link's layouts are shown without replacing
 the visitor's saved selection until they tick or untick one.
 
-`_shared/ui/layout_analysis/index.html` is the « Comparer » tab: corpus
+`packages/analysis/analyzer/src/web/index.html` is the « Comparer » tab: corpus
 (built-in, pasted text, or a .txt, .md, .csv, .html, .docx, .odt or .pdf file (`pdf_text.js`: its text, no library; a locked or scanned PDF refused) read in
 the page), keyboard, layout selection, the global score chart, the sortable
 ranking, each layout's contributions, finger load and metrics, and the weights
@@ -1895,14 +1895,14 @@ c’est vrai » becomes « Ct★ t★ cool, c★ vrai »), the rest is kept as w
 (`#la-panel-shortcuts`, saved with the panel's choices) and the Optimiser
 (`#lo-shortcuts`, saved with its choices and in its undo history) offer the
 same option; the three pages share one module,
-`_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js` (global
+`packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js` (global
 `LAYOUT_SHORTCUT_OPTION`): the hotstrings read (`activeHotstrings`, the host's
 `loadHotstrings` or the ticked sections, which the panel and the Optimiser
 take from the Comparer until ticked there), the refusals, the transform and
 its cache (`createTyper`), each layout's tables (`tablesFor`, `countsFor`),
 its presses saved (`layoutSaving`), and the option's markup and report
 (`markup`, `view`).
-The transform is one pure module, `_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js`
+The transform is one pure module, `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`
 (global `LAYOUT_SHORTCUT_TYPING`, also `require`-able), and the hotstrings
 come from `_generated/hotstring_catalogue.js` (`LAYOUT_HOTSTRING_CATALOGUE`,
 `npm run codegen:hotstring-catalogue:js`): every section of the feature
@@ -1939,7 +1939,7 @@ the personal files it loaded (Windows `ReadPersonalToml` and
 resolved priority (`priority.lua` cascade), its enabled end characters (the
 magic key's slot written ★, the stream's marker) and its cascade bound. A
 template, an action or a private entry types no fixed text and is left out.
-The Lua drivers share the read (`_shared/hotstrings/engine/studio_hotstrings.lua`,
+The Lua drivers share the read (`packages/features/hotstrings/src/common/studio_hotstrings.lua`,
 its contract `_shared/tests/lua/hotstrings/studio_hotstrings_contract.lua`);
 an unreadable personal file refuses the whole read (`hotstrings_unreadable`).
 
@@ -2264,7 +2264,7 @@ objective; no other page keeps weights of its own.
 
 ## Editor analysis panel
 
-`_shared/ui/layout_analysis/analysis_panel.js` (global `LAYOUT_ANALYSIS_PANEL`)
+`packages/analysis/analyzer/src/web/analysis_panel.js` (global `LAYOUT_ANALYSIS_PANEL`)
 is the live analysis beside the « Éditer » board. `create()` returns
 `{node, update(doc), onHeat(listener), addSection(draw)}`. The editor page appends `node` to its
 board row on every render and calls `update(doc())` afterwards. A page that

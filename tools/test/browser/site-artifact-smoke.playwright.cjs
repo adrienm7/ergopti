@@ -10,7 +10,7 @@ const http = require('node:http');
 const artifact = require('../../ci/site-artifact.cjs');
 const { SITE_ROUTES } = artifact;
 
-// Site structure (src/site/lib/js/siteNavigation.js): the Disposition Ergopti pages
+// Site structure (apps/site/src/web/lib/js/siteNavigation.js): the Disposition Ergopti pages
 // carry the reference keyboard; their « Essayer » link opens Ergopti Studio's
 // « Essayer » tab on Ergopti, whose frame carries the emulator (maintainer,
 // 2026-11-21); each product's installation page carries its downloads.
@@ -435,7 +435,7 @@ async function main(args = process.argv.slice(2)) {
 	);
 	const context = artifact.ciContext(process.env, process.cwd());
 	const build = artifact.readReceipt(buildFile);
-	const cname = artifact.fileHash(path.resolve('src/site/static/CNAME'), {
+	const cname = artifact.fileHash(path.resolve('apps/site/src/web/static/CNAME'), {
 		maximumBytes: 4096,
 		capture: true
 	}).content;

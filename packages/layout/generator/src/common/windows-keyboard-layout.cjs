@@ -26,7 +26,7 @@
  *    virtual key, so two keys cannot share one; the macOS Command keyMap's
  *    left-hand shortcuts cannot be expressed and are not read. A source's
  *    `shortcut_key` is carried instead: the key exchanges virtual keys with
- *    the key it names (tools/lib/kbd-dll/shortcut-keys.cjs, shared with the
+ *    the key it names (kbd-dll/shortcut-keys.cjs, shared with the
  *    DLL tables).
  * 4. Fail fast on what a keyboard DLL cannot say and the layout needs (a
  *    Caps Lock that is neither "none" nor "like Shift", two dead keys with one
@@ -125,7 +125,7 @@ const QWERTY_VK = {
 	0x73: 'ABNT_C1',
 	0x7e: 'ABNT_C2',
 	// Yen has none there: VK_OEM_AX, as the DLL writer's JIS_VKS gives it
-	// (tools/lib/kbd-dll/constants.cjs, which says why).
+	// (kbd-dll/constants.cjs, which says why).
 	0x7d: 'OEM_AX'
 };
 

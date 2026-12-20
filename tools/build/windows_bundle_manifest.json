@@ -18,18 +18,18 @@
 			"why": "Layout registry read through LayoutRegistry_BundledDir; the Ergopti emulation builds its tables from these .keylayout files."
 		},
 		{
-			"source": "src/site/static/img/logo",
-			"dest": "src/site/static/img/logo",
+			"source": "apps/site/src/web/static/img/logo",
+			"dest": "apps/site/src/web/static/img/logo",
 			"why": "Tray icons (core/lifecycle/engine/boot.ahk IconPath and IconPathDisabled)."
 		},
 		{
-			"source": "src/site/static/img/flags",
-			"dest": "src/site/static/img/flags",
+			"source": "apps/site/src/web/static/img/flags",
+			"dest": "apps/site/src/web/static/img/flags",
 			"why": "Language flags of the language menu and the onboarding wizard."
 		},
 		{
-			"source": "src/site/static/img/apps",
-			"dest": "src/site/static/img/apps",
+			"source": "apps/site/src/web/static/img/apps",
+			"dest": "apps/site/src/web/static/img/apps",
 			"why": "Bundled app icons of the Applications menu (apps/ui/menu/apps.ahk BundledApps_IconPath)."
 		},
 		{
@@ -161,8 +161,8 @@
 		},
 		{
 			"name": "website-logos",
-			"globs": ["src/site/static/img/logo/*"],
-			"except": ["src/site/static/img/logo/*.ico"],
+			"globs": ["apps/site/src/web/static/img/logo/*"],
+			"except": ["apps/site/src/web/static/img/logo/*.ico"],
 			"why": "PNG and SVG logos of the website and the other drivers; the Windows tray loads only the two .ico files."
 		},
 		{
@@ -210,7 +210,7 @@
 			"why": "Its AutoHotkey files are #Included at compile time and config_template.toml has no Windows reader; personal_shortcuts.ahk and paths.toml there are machine-specific."
 		},
 		{
-			"path": "src/site/static/favicon.ico",
+			"path": "apps/site/src/web/static/favicon.ico",
 			"why": "Ahk2Exe embeds it as the exe icon from the checkout (/icon in the Package job); nothing reads it at run time."
 		},
 		{

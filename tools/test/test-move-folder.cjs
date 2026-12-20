@@ -142,9 +142,9 @@ const dry = spawnSync(
 	[
 		repoPaths.abs('tools.maintainer', 'move-folder.cjs'),
 		'--id',
-		'benchmarks',
+		'site_demo',
 		'--to',
-		'zz_drill/benchmarks'
+		'zz_drill/site_demo'
 	],
 	{ encoding: 'utf8' }
 );
@@ -154,6 +154,6 @@ assert.deepEqual(
 	fs.readFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.MANIFEST_REL)),
 	manifestBefore
 );
-assert.ok(fs.existsSync(repoPaths.abs('benchmarks')), 'a dry run must not move the folder');
+assert.ok(fs.existsSync(repoPaths.abs('site_demo')), 'a dry run must not move the folder');
 
 console.log('move-folder: ok');

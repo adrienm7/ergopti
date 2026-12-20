@@ -1221,7 +1221,8 @@ function M.record_physical_key(app_id, scancode, timestamp_ms, shortcut, keymap_
 	-- A physical key alone never starts a typing burst: text does (ingest_keydown).
 	-- The typing burst rule (TWD-2): evdev code → role from the shared files.
 	local TypingKeys = require("metrics.engine.wpm.typing_keys")
-	local index, index_err, first_failure = TypingKeys.native_index("evdev")
+	local index, index_err, first_failure = TypingKeys.native_index("evdev", {
+		shared = require("core.fs.engine.paths").shared, read = require("core.fs.adapters.file_system").read })
 	if first_failure then
 		Logger.error(LOG, "Typing burst keys unreadable (%s): no key ends a burst until a reload.", tostring(index_err))
 	end
@@ -3918,7 +3919,7 @@ function _maintenance.export(request)
 		Logger.error(LOG, "Metrics export destination %s does not exist.", folder)
 		return _maintenance.finish(request, false)
 	end
-	local path = folder .. "/" .. Maintenance.export_file_name(os.time())
+	local path = folder .. "/" .. Maintenance.export_file_name(os.time(), require("core.timing.host_zone"))
 	local sql = require("metrics.engine.queries").render("export.vacuum_into", "cli_json", { path = path })
 	local copied = SqliteWriter.exec_sql(sql) == true
 	_maintenance.finish(request, copied, copied and path or nil)
@@ -3954,7 +3955,8 @@ function _maintenance.advance()
 			return _maintenance.finish(request, true)
 		end
 		local Maintenance = require("metrics.engine.maintenance")
-		request.tombstone = Maintenance.tombstone(Calendar.capture().wall_ms / 1000)
+		request.tombstone = Maintenance.tombstone(Calendar.capture().wall_ms / 1000,
+			require("core.timing.host_zone"))
 		-- Linux rows stamp ts in UTC; the writer stores the offset of that
 		-- instant, from which the purge reads the tombstone's local time (KMD-1).
 		request.tombstone.ts = request.tombstone.metadata.utc

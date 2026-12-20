@@ -7443,7 +7443,5 @@
 	"keyviz.dead_panel": "Tasto morto {key}: cosa produce ogni tasto dopo",
 	"keyviz.dead_panel_close": "Torna al layout",
 	"keyviz.layer_shown": "Livello {layer} mostrato.",
-	"keyviz.legend_toggle": "Come leggere questa tastiera",
-	"updater.ready_to_install_body": "L’aggiornamento è pronto. {@app} si riavvia per installarlo.",
-	"updater.install_on_quit": "Installa all’uscita da {@app}"
+	"keyviz.legend_toggle": "Come leggere questa tastiera"
 }

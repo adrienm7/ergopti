@@ -40,6 +40,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPT = path.join(ROOT, 'tools', 'format_toml.py');
@@ -333,7 +334,10 @@ try {
 	// --all covers every rule file of the catalogue, language folders included,
 	// and every layout extension's hotstrings/ folder: the hand-written list it
 	// replaced named two moved files and never named a language pack's subfolder.
-	const catalogue = path.join(ROOT, 'static/ergopti_plus/_shared/hotstrings/data/catalogue');
+	// The catalogue is the hotstrings catalog package (the app tree's copy is a
+	// generated mount): the common rules, then every language pack.
+	const catalogue = repoPaths.abs('hotstrings.catalog', 'common', 'catalogue');
+	const languages = repoPaths.abs('hotstrings.catalog', 'languages');
 	const expected = [];
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -347,6 +351,7 @@ try {
 		}
 	};
 	walk(catalogue);
+	walk(languages);
 	const registry = path.join(ROOT, 'packages/layout/layouts/catalog/common');
 	for (const layout of fs.readdirSync(registry, { withFileTypes: true })) {
 		const folder = path.join(registry, layout.name, 'hotstrings');
@@ -372,7 +377,7 @@ try {
 	// The pre-commit hook formats the same files --all checks: its old pattern
 	// matched the catalogue root only and never formatted a language pack.
 	const hook = fs.readFileSync(path.join(ROOT, '.husky', 'pre-commit'), 'utf8');
-	const include = hook.match(/grep -E '(\^\(static\/ergopti_plus\/_shared\/hotstrings[^']+)'/);
+	const include = hook.match(/grep -E '(\^\(packages\/features\/hotstrings[^']+)'/);
 	const exclude = hook.match(/grep -v -E '([^']+)'/);
 	const relative = expected.map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
 	const unhooked = include
@@ -390,10 +395,10 @@ try {
 		'the pre-commit hook leaves the catalogue index and defaults alone',
 		exclude !== null &&
 			new RegExp(exclude[1]).test(
-				'static/ergopti_plus/_shared/hotstrings/data/catalogue/_index.toml'
+				repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', '_index.toml')
 			) &&
 			new RegExp(exclude[1]).test(
-				'static/ergopti_plus/_shared/hotstrings/data/catalogue/defaults.toml'
+				repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', 'defaults.toml')
 			),
 		exclude ? exclude[1] : 'no exclusion pattern'
 	);

@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/pdf_text.js
+// packages/analysis/analyzer/src/common/pdf_text.js
 
 /**
  * ==============================================================================

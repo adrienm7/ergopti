@@ -1,8 +1,8 @@
-// _shared/ui/layout_analysis/_generated/corpus_de_fontane_effi_briest.js
+// packages/analysis/analyzer/_generated/corpus_de_fontane_effi_briest.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/corpora.json
+// Source: packages/analysis/analyzer/catalog/common/corpora.json
 // Run: npm run codegen:layout-analysis-data:js
 // ==========================================
 

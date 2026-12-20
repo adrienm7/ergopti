@@ -96,7 +96,7 @@ const path = require('path');
 const vm = require('vm');
 const { parse: parseToml } = require('smol-toml');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
-const repoPaths = require('#paths');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 
 const UI = shared('ui');
@@ -590,7 +590,7 @@ for (const [file, expected] of Object.entries(klaThirdParty)) {
 // layout it repeats; all 107 files are accounted for.
 {
 	const library = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_library.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json'), 'utf8')
 	);
 	const imported = new Map(
 		library.layouts.filter((e) => e.source === 'kla').map((e) => [e.source_path, e.id])
@@ -638,10 +638,10 @@ for (const [file, expected] of Object.entries(klaThirdParty)) {
 	const { importInto } = require('../build/import-kla-layouts.cjs');
 	const os = require('os');
 	const committedLibrary = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_library.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json'), 'utf8')
 	);
 	const committedCredits = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_credits.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_credits.json'), 'utf8')
 	);
 	const klaDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-kla-'));
 	const fixtureDir = path.join(__dirname, 'fixtures', 'layout-formats', 'third-party');
@@ -1188,7 +1188,7 @@ for (const [name, result] of [
 // completes, each duplicate naming a library layout.
 {
 	const library = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_library.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json'), 'utf8')
 	);
 	const imported = library.layouts.filter((e) => e.source === 'genkey');
 	const left = library.not_imported.filter((e) => e.source === 'genkey');

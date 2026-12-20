@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/board/worst_groups.js
+// packages/analysis/analyzer/src/web/board/worst_groups.js
 
 /**
  * ==============================================================================

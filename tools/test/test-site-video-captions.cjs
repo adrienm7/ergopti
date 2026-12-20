@@ -10,7 +10,7 @@
  * descriptive one.
  *
  * WHAT IS CHECKED, in the markup of every Svelte file under src/ and in
- * src/site/app.html:
+ * apps/site/src/web/app.html:
  * 1. Each <video> holds a <track kind="captions" srclang="…" default> whose
  *    src is a static file (asset('…') or a literal path) that exists under
  *    static/ and starts with the WEBVTT signature.

@@ -51,7 +51,7 @@ broke at each structure step (S36, S37).
 {
 	"schema": 1,
 	"roots": {
-		"site": "src/site",
+		"site": "apps/site/src/web",
 		"ergopti": "src/ergopti",
 		"ergoptia": "src/ergoptia",
 		"lab": "src/lab",
@@ -93,21 +93,21 @@ broke at each structure step (S36, S37).
 
 ### 1.3 How each consumer derives paths
 
-| Consumer                          | Mechanism                                                                                                                                                                                                                                                                              |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node tools and gates, Playwright  | `require('#paths')`, a package.json subpath import (the `#lib/*` pattern the site already uses), so no relative hop reaches it.                                                                                                                                                        |
-| Site (SvelteKit, Vite, prerender) | `vite.config.js` reads the manifest for `kit.files.src`, `kit.files.assets` and the public map; server loads (`site-data.server.js`) and `import.meta.glob` roots come from a generated `src/site/lib/_generated/paths.js` (glob patterns must be literal: the generator writes them). |
-| AutoHotkey drivers and tests      | Generated `_generated/repo_paths.ahk` per driver (AHK has no JSON reader at include time), plus `RepoRoot()` that walks up to the manifest. `#Include` across a product boundary is refused by the ratchet.                                                                            |
-| Lua (macOS, Linux, shared)        | The test runners build `package.path` from the manifest; source-run code reads the generated `identifiers.lua` table, which gains a `repo` block.                                                                                                                                      |
-| Python                            | `ergopti_paths`, an editable package declared in `pyproject.toml` and installed by `uv sync`, so `import ergopti_paths` needs no `sys.path` hop.                                                                                                                                       |
-| Shell                             | Generated `tools/lib/_generated/paths.env`, sourced after a marker walk (`repo_root` function in `tools/lib/repo_root.sh`).                                                                                                                                                            |
-| PowerShell                        | Marker walk plus `ConvertFrom-Json` of the manifest (`tools/lib/RepoPaths.psm1`).                                                                                                                                                                                                      |
-| Swift, Objective-C, C, Go         | Build scripts pass paths in; a generated C header serves the native DLL and owned-runtime builds. Source fingerprints (`native-source-pins.json`, `managed_ollama_runtime.json`) store anchor-relative paths.                                                                          |
-| Drivers at run time               | Installed apps read install-relative paths, not repository paths. Source runs and the registry `folder` read generated constants; `defaults.json` values become templates (`"{paths:layouts.registry}"`) resolved by `codegen-identifiers.cjs`.                                        |
-| Packaging and updaters            | `homebrew-cask.cjs`, `render-arch-pkgbuild.cjs`, the Flatpak, deb, rpm and AppImage scripts, `build_macos_app.sh`, the Windows bundle manifest and the updater seals read the manifest. No winget manifest is tracked today; when one is added it is generated.                        |
-| CI workflows                      | A first step runs `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"`; `working-directory`, `run`, artifact paths and `hashFiles(format(...))` use `env.P_*`. `on.*.paths` filters cannot read env: `codegen-workflow-path-filters.cjs` rewrites marked blocks, under the no-drift gate.    |
-| Hooks and lint configs            | `.husky/pre-commit` calls a Node helper instead of a literal regex; `stryker.config.mjs` and ESLint import the manifest; ignore files (`.prettierignore`, `.eslintignore`, `.luacheckrc`) get generated blocks.                                                                        |
-| Docs                              | Literal paths stay (GitHub must render links), as `literal_holders`: the mover rewrites them and the existing link check verifies each one exists.                                                                                                                                     |
+| Consumer                          | Mechanism                                                                                                                                                                                                                                                                                       |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node tools and gates, Playwright  | `require('#paths')`, a package.json subpath import (the `#lib/*` pattern the site already uses), so no relative hop reaches it.                                                                                                                                                                 |
+| Site (SvelteKit, Vite, prerender) | `vite.config.js` reads the manifest for `kit.files.src`, `kit.files.assets` and the public map; server loads (`site-data.server.js`) and `import.meta.glob` roots come from a generated `apps/site/src/web/lib/_generated/paths.js` (glob patterns must be literal: the generator writes them). |
+| AutoHotkey drivers and tests      | Generated `_generated/repo_paths.ahk` per driver (AHK has no JSON reader at include time), plus `RepoRoot()` that walks up to the manifest. `#Include` across a product boundary is refused by the ratchet.                                                                                     |
+| Lua (macOS, Linux, shared)        | The test runners build `package.path` from the manifest; source-run code reads the generated `identifiers.lua` table, which gains a `repo` block.                                                                                                                                               |
+| Python                            | `ergopti_paths`, an editable package declared in `pyproject.toml` and installed by `uv sync`, so `import ergopti_paths` needs no `sys.path` hop.                                                                                                                                                |
+| Shell                             | Generated `tools/lib/_generated/paths.env`, sourced after a marker walk (`repo_root` function in `tools/lib/repo_root.sh`).                                                                                                                                                                     |
+| PowerShell                        | Marker walk plus `ConvertFrom-Json` of the manifest (`tools/lib/RepoPaths.psm1`).                                                                                                                                                                                                               |
+| Swift, Objective-C, C, Go         | Build scripts pass paths in; a generated C header serves the native DLL and owned-runtime builds. Source fingerprints (`native-source-pins.json`, `managed_ollama_runtime.json`) store anchor-relative paths.                                                                                   |
+| Drivers at run time               | Installed apps read install-relative paths, not repository paths. Source runs and the registry `folder` read generated constants; `defaults.json` values become templates (`"{paths:layouts.registry}"`) resolved by `codegen-identifiers.cjs`.                                                 |
+| Packaging and updaters            | `homebrew-cask.cjs`, `render-arch-pkgbuild.cjs`, the Flatpak, deb, rpm and AppImage scripts, `build_macos_app.sh`, the Windows bundle manifest and the updater seals read the manifest. No winget manifest is tracked today; when one is added it is generated.                                 |
+| CI workflows                      | A first step runs `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"`; `working-directory`, `run`, artifact paths and `hashFiles(format(...))` use `env.P_*`. `on.*.paths` filters cannot read env: `codegen-workflow-path-filters.cjs` rewrites marked blocks, under the no-drift gate.             |
+| Hooks and lint configs            | `.husky/pre-commit` calls a Node helper instead of a literal regex; `stryker.config.mjs` and ESLint import the manifest; ignore files (`.prettierignore`, `.eslintignore`, `.luacheckrc`) get generated blocks.                                                                                 |
+| Docs                              | Literal paths stay (GitHub must render links), as `literal_holders`: the mover rewrites them and the existing link check verifies each one exists.                                                                                                                                              |
 
 ### 1.4 Measured inventory
 
@@ -250,21 +250,21 @@ nightly and on any change to `manifest/` or the mover.
 
 ## 2. Current map
 
-| Path                                                                        | Files | What it is                                                                                                  |
-| --------------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| `src/site/routes`, `src/site/lib`, `src/site/app.html`                      | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
-| `static/ergopti_plus/{windows,macos,linux}`                                 | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
-| `static/ergopti_plus/_shared`                                               | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
-| `static/ergopti_plus/old`, `docs`, `extensions`                             | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
-| `static/ergopti`                                                            | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
-| `static/layouts`                                                            | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
-| `packages/analysis/corpus`, `static/benchmarks`                             | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
-| `src/site/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
-| `packages/features/hotstrings-web`                                          | 24    | Hotstring editor package used by the site                                                                   |
-| `video/`                                                                    | 58    | Remotion promotional video project                                                                          |
-| `tools/`                                                                    | 2,062 | Gates (1,215 in `tools/test`), builds, codegen, diagnostics                                                 |
-| `docs/`                                                                     | 4,685 | Audits (4,604), design, memory, plans, tooling                                                              |
-| `_generated/` folders                                                       | 155   | Committed generator outputs beside their consumers                                                          |
+| Path                                                                                 | Files | What it is                                                                                                  |
+| ------------------------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `apps/site/src/web/routes`, `apps/site/src/web/lib`, `apps/site/src/web/app.html`    | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
+| `static/ergopti_plus/{windows,macos,linux}`                                          | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
+| `static/ergopti_plus/_shared`                                                        | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
+| `static/ergopti_plus/old`, `docs`, `extensions`                                      | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
+| `static/ergopti`                                                                     | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
+| `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
+| `packages/analysis/corpus`, `static/benchmarks`                                      | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
+| `apps/site/src/web/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
+| `packages/features/hotstrings-web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
+| `apps/video/`                                                                        | 58    | Remotion promotional video project                                                                          |
+| `tools/`                                                                             | 2,062 | Gates (1,215 in `tools/test`), builds, codegen, diagnostics                                                 |
+| `docs/`                                                                              | 4,685 | Audits (4,604), design, memory, plans, tooling                                                              |
+| `_generated/` folders                                                                | 155   | Committed generator outputs beside their consumers                                                          |
 
 ## 3. Target tree
 
@@ -317,8 +317,8 @@ Options:
 Recommended: D, with C's dev middleware driven by the same map.
 `tools/build/build-site-static.cjs` assembles `.site-static/` (gitignored)
 from `manifest/paths.json` `public` (URL prefix, source anchor, include and
-exclude globs) and `src/site/static/`; `kit.files.assets` points there and
-`kit.files.src` to `src/site` (both options exist in SvelteKit 3.1.1).
+exclude globs) and `apps/site/src/web/static/`; `kit.files.assets` points there and
+`kit.files.src` to `apps/site/src/web` (both options exist in SvelteKit 3.1.1).
 `predev` and `prebuild` run it; in dev a small Vite plugin serves the same
 map straight from the sources, so an edit shows without a rebuild. Copies,
 never junctions: a junction inside a worktree is what `git worktree remove`
@@ -333,7 +333,7 @@ Consequences:
   (`/ergoptia/…`) then follow the rename plan's D4 with aliases in the map.
 - Tests and tools stop being published: about 7,600 driver test files leave
   the deployed site.
-- `CNAME` keeps its byte check (`cmp src/site/static/CNAME build/CNAME`
+- `CNAME` keeps its byte check (`cmp apps/site/src/web/static/CNAME build/CNAME`
   through the paths env).
 
 ## 5. Sequencing with the Ergoptia rename
@@ -465,7 +465,7 @@ apps/
                         current root)
   lab/                  the Lab: assembles editor, keyviz, analyzer,
                         optimizer and generator
-  site/                 ergopti.fr (today src/site)
+  site/                 ergopti.fr (moved from src/site; code in src/web/)
   video/                the promotional video (today video/)
 packages/
   layout/
@@ -480,8 +480,7 @@ packages/
                         Ergopti source
   analysis/
     corpus/
-    analyzer/           SFB, distances, rolls, benchmarks
-                        (today static/benchmarks)
+    analyzer/           SFB, distances, rolls
     optimizer/
   features/
     hotstrings/         engine in src/, hand-edited lists in catalog/
@@ -615,16 +614,40 @@ movable by the rename drill:
    in 412a12fc60: the Windows KLC generator and DLL writer, and in
    9df76c7961 the macOS keylayout generator; the Linux XKB generator stays
    with its installer until the app batch)
-5. `analysis` (`analyzer`, `optimizer`)
-6. `features`
+5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
+   analyser screenshots and a PDF with no code, went to
+   `docs/audits/layout-analysers/benchmarks` instead (0b4b0933,
+   2026-12-19). The analyzer and the optimizer moved to
+   `packages/analysis/` on 2026-12-19 (428c932a) through the module
+   mounts of section 9.12, which the later batches reuse
+6. `features` (started 2026-12-20: `hotstrings-web` in 4c76f773, the shared
+   hotstring engine and vectors in 3b946f2d, the catalogue as
+   `@ergopti/hotstrings-catalog` in 397735c8, all three through module mounts)
 7. `services` (`ai`, `updater`, `i18n`)
 8. the apps: `site`, then `lab`, then the app itself, the largest,
-   with its current root; the empty `static/` and `src/` are then removed
+   with its current root; the empty `static/` and `src/` are then removed.
+   `site` is done (2026-12-19, 0ae6cb8e): `apps/site`, web-only, with its
+   SvelteKit sources and public assets in `src/web/`.
 
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its
 own lockfile, left out of the root workspaces, which the structure gate
 allows since b9713f2c.
+
+Batch 2, `metrics`, moved to `packages/services/metrics/` (07a1e783,
+2026-12-20) behind module mounts (section 9.12): the shared Lua engine, its
+SQL and data and the five dashboard helper scripts, with mounts at
+`_shared/metrics/` and `_shared/ui/metrics_*.js`. Three commits before it
+made the engine pure (each driver hands its file reader, path resolver and
+time zone in; `test-metrics-shared-purity`). The planned rename of the
+shared Lua modules to a package-specific name was dropped: the mount keeps
+`metrics.engine.*` resolving from the shared tree on every driver, worker
+and launcher, and the driver engines keep their own `<os>/metrics/` root, so
+a package-relative name is needed only once a later step removes the mount.
+Left for later steps: the metrics dashboards (they load the shared UI's
+theme, i18n and host bridge by relative path, so they move with the Lab),
+the shared metrics tests and corpora under `_shared/tests/`, and the core and
+settings helpers the engine requires (listed in its README).
 
 ### 9.9 Universal module template (maintainer, 2026-12-18)
 
@@ -790,3 +813,67 @@ duplicate `module.json`. Design:
   the module's test folder, so a module cached green is not re-run on any OS.
 - Not before: until at least `keyviz`, `metrics` and `corpus` are packages, a
   task runner would cache one giant workspace and save nothing.
+
+### 9.12 Module mounts: app code that lives in a package (2026-12-19)
+
+The analyzer and the optimizer were the first package code the app itself
+runs, and every later batch (`metrics`, `features`, `services`, the Lab)
+has the same shape, so they share one mechanism.
+
+**Why a copy.** The consumers reach the Lab pages in four ways, and each one
+needs the files at the app-tree path. On Windows the WebView2 host maps
+`_shared` to a virtual host, so the page's relative `../layout_analysis/…`
+URLs resolve only inside that folder. The macOS and Linux hosts inline every
+`<script src>` and stylesheet by reading the file at its relative path. The
+installers and the release ship the app tree as it is, and the site
+publishes it through the public map at unchanged URLs. A host-side
+resolution would need a custom URL scheme or a request handler in all three
+drivers (Hammerspoon's webview has no URL scheme handler) plus the workers'
+`importScripts` and the release packaging, with no way to check Windows and
+macOS from a Linux change.
+
+**The mechanism.** `manifest/paths.json` lists `mounts`. Each one names a
+`to` folder in the app tree and the package folders (`from`) whose files it
+receives, merged (`src/common/` and `src/web/` land side by side, so the
+relative links stay as they were). `tools/build/build-module-mounts.cjs`
+writes exact bytes and modes, removes any other file from a mount folder,
+and refuses two sources naming one file, a missing source or a source inside
+a mount. A `from` that is one file is copied to `to` itself and owns only
+that file, so a single script can join a folder other code still holds
+(`_shared/ui/i18n.js`). Files Git ignores are neither copied nor removed, so
+a runtime cache beside a mounted file stays and a package's bytecode never
+reaches the app tree. The generator runs first in the registry, so every
+generator that still reads a mounted path reads the package's current bytes;
+a mount marked `"generated": true` (a package's `_generated/` folder) is
+copied by `build-generated-mounts.cjs`, after the generators that fill it.
+It is a declared generator: the registry lists every mount file, so
+the no-drift gate refuses a hand edit, and the pre-commit hook rewrites the
+mount when a package file is staged. Git stores a mount file and its source
+as one blob, so a mount costs nothing in history. `tools/test/test-module-mounts.cjs`
+checks the generator, that each mount is complete and exact, and that every
+script, stylesheet and worker a mounted page or the Lab window loads exists
+at the relative path the hosts resolve.
+
+**Rules for the next batches.**
+
+- Move the code into `src/common/` (pure: no DOM, no fetch, no OS call) and
+  `src/<platform>/`, its generated files into `_generated/` and its
+  hand-edited data into `catalog/`; then declare a mount at the old folder.
+  Do not use the folder mover for code a mount serves: its relative-link
+  rewrite would point the mount at the package.
+- Point every generator and importer that writes the module's files at the
+  package (`repoPaths.abs('<id>', …)`), and mark a mount of generated files
+  `"generated": true`. Readers may keep the mounted path: the mounts of
+  hand-edited files are rewritten before any generator runs.
+- Rekey the literal baselines (repo paths, product names) from the old paths
+  to the new ones; the mounts are generated outputs, so the ratchets skip
+  them; with no Git rename to follow, take the pairs from `mountFiles()`.
+  The header audit skips a mount. Web code may name its package file in its
+  header; driver code (Lua, AutoHotkey) moves byte-identical and keeps the
+  header of the path it runs from, so the Windows source seals, the in-driver
+  header tests and the module names stay untouched.
+- Point the instructions that say where to edit (skills, READMEs, design
+  notes) at the package: an edit made in a mount is overwritten.
+- A mount is removed when its consumers read the package directly: the site
+  through an npm workspace import or a public-map entry, the app once
+  `apps/<app>` assembles its tree at build time.
