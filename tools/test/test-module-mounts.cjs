@@ -30,6 +30,10 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { mountList, mountFiles, writeMounts } = require('../build/build-module-mounts.cjs');
 
+// A hook's GIT_DIR would point the scratch tree's git calls (the generator
+// lists files through Git) at the real repository.
+require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+
 const ROOT = repoPaths.REPO_ROOT;
 
 /**
