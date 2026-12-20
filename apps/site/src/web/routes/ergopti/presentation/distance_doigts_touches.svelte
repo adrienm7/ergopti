@@ -148,7 +148,8 @@
 <style>
 	/* The AZERTY home row is drawn by hand: no AZERTY .keylayout ships with the
 	   site. It keeps the first site's look, one blue hue for every key as the
-	   Ergopti row beside it is one pink hue (stores_infos.js rangee_milieu). */
+	   Ergopti row beside it is one pink hue (stores_infos.js rangee_milieu);
+	   the accessibility menu's high contrast gives it opaque dark keys. */
 	.keyboard-drawing,
 	.home-row {
 		margin: 0 auto;
@@ -198,6 +199,19 @@
 		color: hsl(200, 100%, 80%);
 	}
 
+	:global(:root[data-a11y-contrast='high']) .keyboard-key {
+		background-color: #1c1c22;
+		border-color: #9a9aa6;
+		box-shadow: none;
+		color: #f4f4f6;
+		font-weight: 400;
+		text-shadow: none;
+	}
+
+	:global(:root[data-a11y-contrast='high']) .keyboard-drawing .keyboard-legend {
+		color: inherit;
+	}
+
 	.keyboard-legend {
 		margin: 7px 0 0;
 		text-align: center;
@@ -205,5 +219,9 @@
 
 	.home-row .keyboard-legend {
 		color: hsl(300, 100%, 85%);
+	}
+
+	:global(:root[data-a11y-contrast='high']) .home-row .keyboard-legend {
+		color: inherit;
 	}
 </style>
