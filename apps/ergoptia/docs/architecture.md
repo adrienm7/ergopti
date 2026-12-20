@@ -102,6 +102,7 @@ graph TD
         MACOS_boot_journal["BootJournal.lua"]
         MACOS_clipboard["Clipboard.lua"]
         MACOS_clipboard_telemetry["ClipboardTelemetry.lua"]
+        MACOS_dock_frame["DockFrame.lua"]
         MACOS_event_provenance["EventProvenance.lua"]
         MACOS_field_check_ports["FieldCheckPorts.lua"]
         MACOS_field_probe_ports["FieldProbePorts.lua"]

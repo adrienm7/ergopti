@@ -71,7 +71,7 @@ const ROOT_SUBMENUS = {
 };
 
 // A nested group whose rows live in a named menu rather than `<id>_group`:
-// « Anti-veille » hangs in Configuration since 2026-11-26.
+// « Anti-veille » hangs in Shortcuts since 2026-12-20 (Configuration before).
 const NESTED_SUBMENUS = {
 	keep_awake: 'keep_awake_menu'
 };

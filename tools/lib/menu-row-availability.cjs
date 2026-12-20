@@ -230,6 +230,18 @@ function validateCategoryOffRule(menu) {
 			if (row.disabled_when !== undefined)
 				throw new Error(`menu.${key} row "${row.id}": a reader row cannot also grey on state`);
 		}
+		// A row whose feature does not depend on the category's switch (the
+		// anti-sleep submenu under Shortcuts, maintainer 2026-12-20) stays live.
+		for (const row of rows) {
+			if (row?.independent_of_category === undefined) continue;
+			const where = `menu.${key} row "${row.id}"`;
+			if (row.independent_of_category !== true || switches.length === 0)
+				throw new Error(`${where}: independent_of_category is true on a row of a gated menu`);
+			if (!['group', 'command'].includes(row.type))
+				throw new Error(`${where}: independent_of_category is for a group or a command`);
+			if (row.readable_when_off !== undefined || row.submenu_off_reason_key !== undefined)
+				throw new Error(`${where}: independent_of_category is live already`);
+		}
 	}
 }
 

@@ -41,7 +41,6 @@ local function with_writer(body)
 		local keystats = require(logger_name)
 		keystats.init({ sqlite_path = "/tmp/ergopti_titles_probe.sqlite" })
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		body(keystats)
 	end)
 
@@ -321,9 +320,7 @@ end)
 helpers.describe("window titles: privacy changes without a window change", function()
 	local policies = {
 		{ name = "disabled", close = function(k) k.set_enabled(false) end, open = function(k) k.set_enabled(true) end },
-		{ name = "paused", close = function(k) k.suspend_collection() end, open = function(k) k.resume_collection() end },
-		-- The driver's own pause (EDD-1, paused-records-no-keys): before, only the
-		-- Metrics menu's pause stopped application time.
+		-- The driver's own pause (EDD-1, paused-records-no-keys).
 		{ name = "driver-paused", close = function(k) k.set_script_paused(true) end, open = function(k) k.set_script_paused(false) end },
 		{ name = "suppressed", close = function(k) k.suppress() end, open = function(k) k.unsuppress() end },
 		{ name = "private", close = function(k) k.set_private_window(true) end, open = function(k) k.set_private_window(false) end },

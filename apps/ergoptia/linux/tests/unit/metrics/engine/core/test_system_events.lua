@@ -67,7 +67,6 @@ local function with_recorder(transitions, script)
 		local keystats = require(names[2])
 		keystats.init(Home.options())
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		script(keystats, fake_writer)
 	end)
 	for _, name in ipairs(names) do package.loaded[name] = previous[name] end

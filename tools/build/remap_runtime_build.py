@@ -2004,7 +2004,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = "tools/build/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "ced11eea54dfd937712de4732960b58faa76421ac61b83908ed663c3ba7e526a"
+PRODUCTION_SHA256 = "b49eae0a43eb5e8a17e9d3a02dd6e7cd6b799aad9a0f0dc71736876ef9f1b83d"
 
 
 @dataclass(frozen=True, slots=True)

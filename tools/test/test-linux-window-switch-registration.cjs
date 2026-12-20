@@ -563,16 +563,17 @@ async function main() {
 	const lines = [],
 		commands = [];
 	let exit;
+	// The one file the synthetic range changes.
+	const changed = 'apps/ergoptia/linux/shortcuts/adapters/window_switch.lua';
 	function load(name) {
 		if (name === 'node:fs') return { ...fs, existsSync: () => false };
 		// The planner's host guard probes the real host; this case pins planning only.
 		if (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };
 		// The range's changed paths, as Git's inventory reader returns them.
-		if (name === '../lib/git-paths.cjs')
-			return { gitPaths: () => ['apps/ergoptia/linux/shortcuts/adapters/window_switch.lua'] };
+		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [changed] };
 		if (name === 'node:child_process')
 			return {
-				execFileSync: () => 'apps/ergoptia/linux/shortcuts/adapters/window_switch.lua\0',
+				execFileSync: () => `${changed}\0`,
 				spawnSync: (_command, args) => {
 					commands.push(args[1]);
 					return { status: 0 };

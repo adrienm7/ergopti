@@ -17,8 +17,12 @@
 ---    widget hides; never per refresh, and nothing without VoiceOver.
 --- 6. Placing by hand: the Metrics menu's edit row keeps the widget up over a
 ---    simulated speed, draggable, resizable from its corner grip, with a done
----    button above it, until that button or the same row ends the edit. The
----    default place lines the pill up with a bottom Dock (shared model).
+---    button above it, until that button or the same row ends the edit.
+--- 7. Beside the Dock: the default place is the empty strip right of a bottom
+---    Dock, exactly as tall as the Dock and never over it, from the Dock's
+---    frame (adapters/dock_frame) and the shared model's dock_placement; any
+---    other Dock falls back to the visible frame's corner. The choice is
+---    logged each time it changes.
 --- ==============================================================================
 
 local M = {}
@@ -37,6 +41,7 @@ local TomlCodec = require("core.text.engine.toml_codec")
 -- What the readouts decide — colours, frames, the graph, the default place —
 -- shared with the Linux driver.
 local WPMModel = require("metrics.engine.wpm_widget_model")
+local DockFrame = require("metrics.adapters.dock_frame")
 
 local LOG = "wpm_widget"
 
@@ -124,6 +129,10 @@ local function _load_shared_const()
 		idle_hide_s           = timing_s("wpm_widget_idle_hide_ms"),
 		source_color_duration = timing_s("wpm_color_hold_ms"),
 		update_s              = timing_s("wpm_widget_update_ms"),
+		-- Read directly: the Dock reader cannot run without them, so a missing
+		-- key fails the load instead of leaving the widget half-configured.
+		dock_recheck_s        = Timings.sec("ui", "wpm_dock_recheck_ms"),
+		dock_ax_timeout_s     = Timings.sec("ui", "wpm_dock_ax_timeout_ms"),
 	}
 end
 
@@ -133,6 +142,12 @@ end
 M._load_shared_const = _load_shared_const
 
 local CONFIG     = _load_shared_const()
+-- The Dock's frame, read through Accessibility and cached per screen geometry.
+local _dock_frame = DockFrame.new({
+	recheck_s = CONFIG.dock_recheck_s, timeout_s = CONFIG.dock_ax_timeout_s,
+})
+-- The last placement logged, so a change is logged once and not per refresh.
+local _logged_placement = nil
 local IDLE_HIDE_S = CONFIG.idle_hide_s
 
 
@@ -326,31 +341,45 @@ update_widget_body = function(generation)
 		for _, each in ipairs(hs.screen.allScreens() or {}) do screens[#screens + 1] = each:frame() end
 		if not is_current(generation) then return false end
 
-		-- The pill's top-left and size. The default is recomputed from the
-		-- current display each cycle and never cached: a cached default would
-		-- stay outside the desktop after a display shrink, and would miss a Dock
-		-- that moved. A saved place is brought back onto a screen that still
-		-- exists, so an unplugged display never strands the widget.
-		local default_x, default_y, default_scale = WPMModel.default_placement(canon, full_frame, visible_frame)
-		local scale = _scale or default_scale
-		local anchor_x, anchor_y = _pos_x, _pos_y
-		if not anchor_x or not anchor_y then
-			anchor_x, anchor_y = default_x, default_y
-			if _scale then
-				-- A saved size on the default place keeps the default's bottom-right.
-				local pill_w, pill_h = WPMModel.pill_size(canon)
-				anchor_x = default_x + pill_w * (default_scale - scale)
-				anchor_y = default_y + pill_h * (default_scale - scale)
-			end
-		else
-			table.insert(screens, 1, visible_frame)
-			anchor_x, anchor_y = WPMModel.clamp_anchor(canon, anchor_x, anchor_y, scale, screens)
+		-- The frame's place and size. The default is recomputed from the current
+		-- display and Dock each cycle (the Dock's frame is cached per screen
+		-- geometry, dock_frame.lua): a cached default would stay outside the
+		-- desktop after a display shrink, and would miss a Dock that moved. A
+		-- saved place is brought back onto a screen that still exists, so an
+		-- unplugged display never strands the widget.
+		local mode = _show_graph and "graph" or "compact"
+		local dock, dock_reason = _dock_frame.frame(DockFrame.screen_key(full_frame, visible_frame))
+		if not is_current(generation) then return false end
+		local placement = WPMModel.dock_placement(canon,
+			{ full = full_frame, visible = visible_frame, dock = dock }, mode)
+		local placement_key = string.format("%s:%s:%s:%.0f,%.0f,%.0fx%.0f", mode, placement.placement,
+			placement.reason, placement.x, placement.y, placement.w, placement.h)
+		if placement_key ~= _logged_placement then
+			_logged_placement = placement_key
+			Logger.info(LOG, "WPM widget default place: %s (%s) at %.0f,%.0f, %.0f x %.0f, %s mode%s.",
+				placement.placement, placement.reason, placement.x, placement.y, placement.w, placement.h, mode,
+				dock_reason and (" — Dock frame: " .. dock_reason) or "")
 		end
-
-		local frame = _show_graph and WPMModel.graph_frame(canon, _wpm_history, stats, frame_opts)
-			or WPMModel.compact_frame(canon, stats, frame_opts)
-		frame = WPMModel.scale_frame(frame, scale)
-		local origin_x, origin_y = WPMModel.frame_origin(canon, frame, anchor_x, anchor_y)
+		local scale = _scale or placement.scale
+		local origin_x, origin_y
+		local frame
+		if _pos_x and _pos_y then
+			table.insert(screens, 1, visible_frame)
+			local anchor_x, anchor_y = WPMModel.clamp_anchor(canon, _pos_x, _pos_y, scale, screens)
+			frame = _show_graph and WPMModel.graph_frame(canon, _wpm_history, stats, frame_opts)
+				or WPMModel.compact_frame(canon, stats, frame_opts)
+			frame = WPMModel.scale_frame(frame, scale)
+			origin_x, origin_y = WPMModel.frame_origin(canon, frame, anchor_x, anchor_y)
+		else
+			-- The default place: its width as the placement narrowed it, unless the
+			-- user gave a size, which keeps the placement's bottom-right.
+			frame_opts.width = not _scale and placement.base_width or nil
+			frame = _show_graph and WPMModel.graph_frame(canon, _wpm_history, stats, frame_opts)
+				or WPMModel.compact_frame(canon, stats, frame_opts)
+			frame = WPMModel.scale_frame(frame, scale)
+			origin_x = placement.x + placement.w - frame.width
+			origin_y = placement.y + placement.h - frame.height
+		end
 		-- The edit surface adds the done bar above the frame and keeps its
 		-- right edge on the frame's.
 		local layout = _editing and WPMModel.edit_layout(canon, frame) or nil
@@ -686,6 +715,9 @@ function M.start(show_graph)
 	if not release_canvas() then return false end
 	if before_start ~= _generation then return false end
 	_show_graph = want_graph
+	-- A new run reads the Dock afresh: it may have moved while the widget was off.
+	_dock_frame.invalidate()
+	_logged_placement = nil
 	_generation = _generation + 1
 	local generation = _generation
 	local timer_ok, timer_candidate, timer_committed = xpcall(function()

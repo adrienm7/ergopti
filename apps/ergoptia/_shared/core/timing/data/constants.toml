@@ -221,6 +221,17 @@ warmup_initial_delay_ms = 2000
 # Base retry interval for the exponential-backoff warmup retry loop.
 warmup_retry_base_ms = 5000
 
+# macOS: how many restarts in a row of the managed Ollama daemon may end early
+# (a failed start, or a daemon that exits within the stable run below) before
+# the engine stops restarting it, logs one error and tells the user. Without a
+# bound a daemon that exits at once was restarted every 5 s for the whole
+# session (exit-loop audit 2026-12-20). HS: ai/engine/prediction/engine.lua.
+ollama_daemon_restart_attempts = 5
+
+# macOS: how long a restarted Ollama daemon must run before its exit stops
+# counting as a failed restart. HS: ai/engine/prediction/engine.lua.
+ollama_daemon_stable_ms = 60000
+
 # Cap for the warmup retry backoff interval.
 warmup_retry_cap_ms = 60000
 
@@ -1152,6 +1163,23 @@ permissions_assistant_request_grace_ms = 3000
 # HS: onboarding/ui/permission_dialog/assistant.lua.
 permissions_assistant_drag_follow_ms = 500
 
+# macOS: how many early exits in a row the drag icon may have before the
+# assistant stops launching it and shows the + path alone. Every follow tick
+# and redraw asks for the icon, so an icon that exits at once was relaunched
+# twice a second, each launch flashing a Dock tile (field report 2026-12-20).
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_relaunch_attempts = 3
+
+# macOS: the wait before the drag icon is launched again after an early exit;
+# it doubles with each early exit in a row.
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_relaunch_backoff_ms = 2000
+
+# macOS: how long the drag icon must run before its exit stops counting as a
+# failed launch: an icon the user saw and used for a while is healthy.
+# HS: onboarding/adapters/privacy_settings_drag_panel.lua.
+permissions_assistant_drag_stable_ms = 10000
+
 # Windows: the poll that awaits a pending suspend. AHK: core/lifecycle/engine/lifecycle.ahk.
 suspend_pending_poll_ms = 25
 
@@ -1334,6 +1362,17 @@ ui_restore_poll_ms = 1000
 # WPM widget update interval, and the graph's sample period.
 # HS: metrics/ui/wpm/widget.lua timer. Linux: metrics/ui/wpm/widget.lua. AHK: wpm_display.ahk tick.
 wpm_widget_update_ms = 200
+
+# The longest the WPM widget reuses the Dock frame it read for one screen
+# geometry; a new screen geometry reads it at once. An app added to the Dock
+# widens it without changing the screen's frames.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_recheck_ms = 5000
+
+# Accessibility timeout of each request reading the Dock's frame, so a busy
+# Dock cannot hold the widget's refresh.
+# HS: metrics/adapters/dock_frame.lua through metrics/ui/wpm/widget.lua.
+wpm_dock_ax_timeout_ms = 250
 
 # How long stopping the WPM tray readout waits for Explorer to delete its
 # icon; a stop that times out still finishes on the worker once Explorer answers.

@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2299,
-		"total": 10945,
-		"slash": 9331,
-		"hop": 985,
+		"files": 2296,
+		"total": 10941,
+		"slash": 9328,
+		"hop": 984,
 		"piecewise": 590,
 		"backslash": 39
 	},
@@ -241,7 +241,7 @@
 			"slash": 3
 		},
 		"apps/ergoptia/_shared/menu/data/menu.toml": {
-			"slash": 9
+			"slash": 8
 		},
 		"apps/ergoptia/_shared/menu/data/row_order.json": {
 			"slash": 2
@@ -337,7 +337,7 @@
 			"slash": 1
 		},
 		"apps/ergoptia/_shared/tests/corpus/contract_conversion_ledger.json": {
-			"slash": 49
+			"slash": 51
 		},
 		"apps/ergoptia/_shared/tests/corpus/diagnostics/issue_link_vectors.json": {
 			"slash": 1
@@ -479,9 +479,6 @@
 		},
 		"apps/ergoptia/_shared/tests/corpus/menus/windows_agent_fixed_captions_original.json": {
 			"slash": 2
-		},
-		"apps/ergoptia/_shared/tests/corpus/metrics/collection_session_vectors.json": {
-			"slash": 1
 		},
 		"apps/ergoptia/_shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json": {
 			"slash": 1
@@ -1823,9 +1820,6 @@
 		},
 		"apps/ergoptia/windows/menu/ui/builder/tray_shortcut_hint.ahk": {
 			"hop": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/capture/collection.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/windows/metrics/engine/privacy/text_cipher.ahk": {
 			"slash": 1
@@ -6716,10 +6710,6 @@
 		"tools/test/test-metrics-category-ids.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 2
-		},
-		"tools/test/test-metrics-collection-controls.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/test/test-metrics-filter-cache.cjs": {

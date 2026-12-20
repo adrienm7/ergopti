@@ -707,6 +707,33 @@ function M.select_line()
 	return ComboEmitter.press("shift+End", publication)
 end
 
+--- Deletes from the caret to the start of its line (the cmd_backspace action):
+--- Shift+Home selects to the line start, then BackSpace erases the selection.
+--- Text fields of Linux have no single key for it; BackSpace, not Delete, joins
+--- the previous line when the caret is already at the line start, as
+--- Cmd+Delete does on macOS.
+--- @return boolean True when both keys were emitted.
+function M.delete_to_line_start()
+	if _configuration_owner ~= nil then return false end
+	local publication = capture_text_destination()
+	if not publication then Logger.warn(LOG, "Deletion to the line start refused: no retained text destination."); return false end
+	record("cmd_backspace")
+	if not ComboEmitter.press("shift+Home", publication) then return false end
+	return ComboEmitter.press("BackSpace", publication)
+end
+
+--- Deletes from the caret to the end of its line: Shift+End, then Delete. At
+--- the line end it joins the next line, as Ctrl+K does on macOS.
+--- @return boolean True when both keys were emitted.
+function M.delete_to_line_end()
+	if _configuration_owner ~= nil then return false end
+	local publication = capture_text_destination()
+	if not publication then Logger.warn(LOG, "Deletion to the line end refused: no retained text destination."); return false end
+	record("delete_line_end")
+	if not ComboEmitter.press("shift+End", publication) then return false end
+	return ComboEmitter.press("Delete", publication)
+end
+
 --- Wraps the current line in parentheses: Home, "(", End, ")", Home, the
 --- sequence the Windows driver emits for the same action.
 --- @return boolean True when every step was emitted.
@@ -819,6 +846,8 @@ function M.action_handlers()
 		["sticky_altgr_shift"] = function() return M.arm_sticky("sticky_altgr_shift") end,
 		["select_line"] = function() return M.select_line() end,
 		["select_word"] = function() return M.select_word() end,
+		["cmd_backspace"] = function() return M.delete_to_line_start() end,
+		["delete_line_end"] = function() return M.delete_to_line_end() end,
 		["paste_plain"] = function() return M.paste_plain() end,
 		["surround_parens"] = function() return M.surround_line_with_parens() end,
 		[ConfigKeys.COMMAND.UPPERCASE_SELECTION] = function() return M.transform_uppercase() end,

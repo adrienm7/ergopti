@@ -1417,6 +1417,9 @@ def _package_live(
                     "CFBundlePackageType": "APPL",
                     "CFBundleVersion": "1",
                     "CFBundleShortVersionString": "1.0",
+                    # A headless helper: macOS never gives it a Dock tile, even if a
+                    # framework it links someday connects to the window server.
+                    "LSBackgroundOnly": True,
                 }
             ),
             0o644,

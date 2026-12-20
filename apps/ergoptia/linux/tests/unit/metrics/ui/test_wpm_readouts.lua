@@ -411,7 +411,6 @@ helpers.describe("wpm readouts: the live speed", function()
 	helpers.it("is fed by the Linux keystats's typing, expansions and completions", function()
 		local keystats = helpers.load_module("metrics.engine.keystats")
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		for index = 0, 29 do keystats.on_keydown("a", 1000 + index * 150, "app", 30) end
 		keystats.record_hotstring("app", "adn", "au début", 5600, "magickey", 3, false)
 		local live = keystats.get_live_stats(5700)
@@ -420,7 +419,6 @@ helpers.describe("wpm readouts: the live speed", function()
 		helpers.assert_eq(live.source_variant, "magickey", "the group picks the colour")
 		keystats.record_synthetic_output("app", "suite", "llm", 5800, 0, 0)
 		helpers.assert_eq(keystats.get_live_stats(5900).source, "llm")
-		keystats.reset_session()
 	end)
 
 	helpers.it("(wpm-pointer-parity) orders a raw key and mouse inside the same millisecond", function()
@@ -623,8 +621,8 @@ helpers.describe("wpm readouts: the live speed", function()
 			helpers.assert_eq(source(start + hold * 3 / 2), "none")
 			keystats.record_correction("app", start + hold * 2)
 			helpers.assert_eq(keystats.get_live_stats(start + hold * 2).last_input_time, (start + hold * 2) / 1000)
-			keystats.suspend_collection()
-			keystats.resume_collection()
+			keystats.set_script_paused(true)
+			keystats.set_script_paused(false)
 			helpers.assert_eq(keystats.get_live_stats(start + hold * 2).last_input_time, nil)
 			helpers.assert_eq(#keystats.get_live_stats(start + hold * 2).source_holds, 0)
 			keystats.record_synthetic_output("app", "AI", "llm", start + hold * 3, 0, 0)
@@ -1291,9 +1289,9 @@ end)
 -- The widget hid at the first pointer move and could only be reset to its
 -- place (maintainer, 2026-12-19). The Metrics menu's edit row now keeps it up
 -- over a simulated speed, draggable and resizable, with a done button drawn on
--- it; its default lines up with a bottom panel.
+-- it; its default sits above a bottom panel, never over its tray and clock.
 helpers.describe("wpm readouts: edit position and size", function()
-	helpers.it("lines the default pill up with a bottom panel", function()
+	helpers.it("keeps the default pill off a bottom panel (wpm-panel-overlap-2026-12-20)", function()
 		with_storage(compact(), function()
 			local Widget = require("metrics.ui.wpm.widget")
 			local surface = fake_surface()
@@ -1304,8 +1302,12 @@ helpers.describe("wpm readouts: edit position and size", function()
 			helpers.assert_true(Widget.start())
 			Widget.tick(stats(42, nil, nil, 10), 10)
 			local drawn = surface.draws[1]
-			helpers.assert_eq(drawn.y, 1032, "the pill's top is the panel's top")
-			helpers.assert_eq(drawn.y + drawn.frame.height, 1080, "the pill's bottom is the panel's bottom")
+			local c = canon()
+			-- Sized to the panel at the screen's right edge it covered the tray and
+			-- the clock: the panel spans the monitor, leaving no strip beside it.
+			helpers.assert_true(drawn.y + drawn.frame.height <= 1032, "the pill stays above the panel")
+			helpers.assert_eq(drawn.y + drawn.frame.height, 1032 - c.compact.edge_margin, "in the work area's corner")
+			helpers.assert_eq(drawn.frame.height, select(2, Model.pill_size(c)), "at the canon size")
 		end)
 	end)
 

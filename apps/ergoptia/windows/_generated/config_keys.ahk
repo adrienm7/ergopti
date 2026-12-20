@@ -548,8 +548,6 @@ class MenuCommand {
 	static MANUAL_TUTORIAL := "manual_tutorial"
 	static MENUBAR_COLORS := "menubar_colors"
 	static MENUBAR_ICON := "menubar_icon"
-	static METRICS_RESET_SESSION := "metrics_reset_session"
-	static METRICS_SUSPEND := "metrics_suspend"
 	static METRICS_TOGGLE := "metrics_toggle"
 	static NUMBER_ROW_EDGES := "number_row_edges"
 	static NUMBER_ROW_MODE := "number_row_mode"

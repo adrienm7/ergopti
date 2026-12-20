@@ -2,35 +2,54 @@
 
 /**
  * ==============================================================================
- * MODULE: Metrics Pause And Session Reset, One Surface On Three Drivers
+ * MODULE: Metrics Menu Carries No Collection Pause Or Session Reset
  * DESCRIPTION:
- * The Metrics menu's pause and session-reset rows used to be Linux-only, and the
- * Linux pause shared the password-field flag, so moving focus out of a password
- * manager silently ended a pause the user had set. This gate pins the contract
- * (docs/design/metrics-suspend-and-reset-session.md):
- *   - both rows are declared for all three platforms with no reason (nothing
- *     restricts them any more);
- *   - each driver wires both rows and the tick state to its own keystats module;
- *   - the pause is a state of its own on every driver;
- *   - the shared operation sequences are replayed by every driver's suite;
- *   - the Windows capture paths ask one helper whether to stay silent, and the
- *     chokepoint consults the pause, so a new capture source cannot bypass it.
+ * The Metrics menu once held a « Collecte des données » section with a pause row
+ * and a session-reset row on all three drivers. The maintainer removed them on
+ * 2026-12-20: pausing is the same as turning Métriques off, the private, secure
+ * and system-authentication filters already exclude sensitive input, and
+ * the typing trainer covers fresh typing measurements. This gate keeps them removed:
+ *   - no menu declares the rows, their header, their tick state or their labels;
+ *   - no generated command id names them;
+ *   - no locale still carries their three labels;
+ *   - no driver source wires or implements the pause or the session reset.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('assert');
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
-
+const fs = require('fs');
 const path = require('path');
-// The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = 'apps/ergoptia';
-const read = (relative) => readSourceFile(path.join(ROOT, relative));
+const { COMMAND } = require('../lib/_generated/config_keys.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { REPO_ROOT: ROOT, shared, MENU_SOURCE_REL } = require('../lib/paths.cjs');
 const failures = [];
+
+const REMOVED_IDS = ['metrics_suspend', 'metrics_reset_session'];
+const REMOVED_STATE = 'metrics_suspended';
+const REMOVED_KEYS = [
+	'menu.metrics.header_collection',
+	'menu.metrics.suspend_collection',
+	'menu.metrics.reset_session'
+];
+// Every name the removed feature defined on one driver or another. A source
+// that still spells one either wires a row that no longer exists or keeps the
+// feature alive under the menu's back.
+const REMOVED_SYMBOLS =
+	/\b(?:suspend_collection|resume_collection|is_collection_suspended|collection_suspended|suspend_collection_context|resume_collection_context|reset_session|metrics_suspend|metrics_suspended|metrics_reset_session|METRICS_SUSPEND|METRICS_RESET_SESSION|KLCollection|KL_SuspendCollection|KL_ResumeCollection|KL_IsCollectionSuspended|KL_ResetSession|ToggleMetricsCollectionPause|ResetMetricsSession|collection_session_vectors)\b/;
+// A driver test that asserts a removed export is nil names it to prove it gone.
+const ABSENCE_ASSERTION = /\bassert_eq\([\w.]+,\s*nil\b/;
+const SOURCE_EXTENSIONS = new Set([
+	'.ahk',
+	'.lua',
+	'.js',
+	'.cjs',
+	'.mjs',
+	'.json',
+	'.toml',
+	'.html'
+]);
 
 function check(label, body) {
 	try {
@@ -40,154 +59,82 @@ function check(label, body) {
 	}
 }
 
-// 1. The rows are unrestricted.
-check('manifest rows', () => {
-	const menu = JSON.parse(read(`${PLUS}/_shared/menu/data/menu_manifest.json`));
-	const rows = menu.metrics_menu;
-	for (const id of ['metrics_suspend', 'metrics_reset_session']) {
-		const row = rows.find((item) => item.id === id);
-		assert(row, `${id} must be declared in the metrics menu`);
-		assert(row.platforms === undefined, `${id} must not restrict its platforms`);
-		assert(row.reason_key === undefined, `${id} must not carry a platform reason`);
+// Yields every file below a directory, skipping dependency folders.
+function* walk(directory) {
+	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+		if (entry.name === 'node_modules' || entry.name === '.git') continue;
+		const full = path.join(directory, entry.name);
+		if (entry.isDirectory()) yield* walk(full);
+		else if (entry.isFile()) yield full;
 	}
-	const suspend = rows.find((item) => item.id === 'metrics_suspend');
-	assert.deepStrictEqual(
-		suspend.checked_when,
-		['metrics_suspended'],
-		'the tick reads the pause state'
-	);
-	assert.strictEqual(
-		suspend.i18n,
-		'menu.metrics.suspend_collection',
-		'the label names the metrics pause'
-	);
-});
-
-// 2. Each driver wires the rows to its own keystats.
-const wiring = {
-	windows: {
-		menu: `${PLUS}/windows/metrics/ui/menu/metrics.ahk`,
-		patterns: [/"metrics_suspend"\s*,/, /"metrics_reset_session"\s*,/, /"metrics_suspended"\s*,/]
-	},
-	macos: {
-		menu: `${PLUS}/macos/metrics/ui/menu/metrics.lua`,
-		patterns: [
-			/\["metrics_suspend"\]\s*=/,
-			/\["metrics_reset_session"\]\s*=/,
-			/metrics_suspended\s*=/
-		]
-	},
-	linux: {
-		menu: `${PLUS}/linux/menu/ui/builder/builder.lua`,
-		patterns: [
-			/\["metrics_suspend"\]\s*=/,
-			/\["metrics_reset_session"\]\s*=/,
-			/metrics_suspended\s*=/
-		]
-	}
-};
-for (const [driver, spec] of Object.entries(wiring)) {
-	check(`${driver} menu wiring`, () => {
-		const source = read(spec.menu);
-		for (const pattern of spec.patterns)
-			assert(pattern.test(source), `${spec.menu} lacks ${pattern}`);
-	});
 }
 
-// 3. The pause is its own state, never the password flag.
-check('linux pause state', () => {
-	const source = read(`${PLUS}/linux/metrics/engine/keystats.lua`);
-	// The user's metrics pause and the driver pause are two fields of one state,
-	// both apart from the password flag (_suppressed).
-	assert(
-		/^local _pause = \{ user = false, script = false \}$/m.test(source),
-		'Linux keystats keeps a state of its own'
-	);
-	assert(
-		/function M\.set_script_paused\(paused\)/.test(source),
-		'Linux exposes set_script_paused for the driver pause'
-	);
-	assert(/function M\.suspend_collection\(\)/.test(source), 'Linux exposes suspend_collection');
-	assert(/function M\.resume_collection\(\)/.test(source), 'Linux exposes resume_collection');
-	const menu = read(`${PLUS}/linux/menu/ui/builder/builder.lua`);
-	const row = menu.slice(
-		menu.indexOf('["metrics_suspend"]'),
-		menu.indexOf('["reset_wpm_position"]')
-	);
-	assert(
-		!/\bsuppress\(|unsuppress\(|is_suppressed/.test(row),
-		'the menu row must not drive the password flag'
-	);
-});
-check('macos pause state', () => {
-	const source = read(`${PLUS}/macos/metrics/engine/init.lua`);
-	assert(/function M\.suspend_collection\(\)/.test(source), 'macOS exposes suspend_collection');
-	assert(/function M\.reset_session\(\)/.test(source), 'macOS exposes reset_session');
-	const privacy = read(`${PLUS}/macos/metrics/engine/privacy/context.lua`);
-	assert(
-		/state\.collection_suspended/.test(privacy),
-		'the shared recording gate consults the pause'
-	);
-});
-check('windows pause state', () => {
-	const source = read(`${PLUS}/windows/metrics/engine/capture/collection.ahk`);
-	assert(/static suspended := false/.test(source), 'Windows keeps the pause in its own class');
-	assert(/^KL_ResetSession\(/m.test(source), 'Windows exposes the session reset');
-});
-
-// 4. Every driver replays the shared sequences.
-const CORPUS = 'tests/corpus/metrics/collection_session_vectors.json';
-check('shared vectors exist', () => {
-	const corpus = JSON.parse(read(`${PLUS}/_shared/${CORPUS}`));
-	assert(corpus.vectors.length >= 8, 'the corpus must hold the sequences');
-	const ids = new Set(corpus.vectors.map((vector) => vector.id));
-	assert.strictEqual(ids.size, corpus.vectors.length, 'vector ids must be unique');
-});
-check('linux replays the vectors', () => {
-	const source = read(`${PLUS}/linux/tests/meta/corpus/test_corpus_metrics_collection_session.lua`);
-	assert(source.includes('corpus/metrics/collection_session_vectors.json'));
-	assert(
-		read(`${PLUS}/linux/tests/test_manifest.lua`).includes('test_corpus_metrics_collection_session')
-	);
-});
-check('macos replays the vectors', () => {
-	const source = read(`${PLUS}/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua`);
-	assert(source.includes('corpus/metrics/collection_session_vectors.json'));
-});
-check('windows replays the vectors', () => {
-	const source = read(`${PLUS}/windows/tests/unit/metrics/engine/capture/test_collection.ahk`);
-	assert(source.includes('collection_session_vectors.json'));
-});
-
-// 5. The Windows capture paths cannot bypass the pause.
-check('windows capture sources', () => {
-	const dir = `${PLUS}/windows/metrics/engine`;
-	const mouse = read(`${dir}/capture/mouse.ahk`);
-	assert(
-		!/\bA_IsSuspended\b/.test(mouse.replace(/^\s*;.*$/gm, '')),
-		'mouse capture asks KL_CaptureHeld, not A_IsSuspended'
-	);
-	const hook = read(`${dir}/capture/hook.ahk`);
-	for (const name of [
-		'KL_Hook_OnChar',
-		'KL_Hook_OnKeyDown',
-		'_KL_Hook_CaptureInput',
-		'_KL_Hook_InputLifecycleCurrent'
-	]) {
-		const start = hook.search(new RegExp('^' + name + '\\(', 'm'));
-		assert(start >= 0, `${name} must exist`);
-		assert(
-			/KL_CaptureHeld\(\)/.test(hook.slice(start, start + 600)),
-			`${name} must ask KL_CaptureHeld`
-		);
+// Visits every row of the manifest, nested groups and choices included.
+function* rows(node) {
+	if (Array.isArray(node)) {
+		for (const item of node) yield* rows(item);
+	} else if (node && typeof node === 'object') {
+		yield node;
+		for (const value of Object.values(node)) if (typeof value === 'object') yield* rows(value);
 	}
-	const keystats = read(`${dir}/keystats.ahk`);
-	const appendStart = keystats.indexOf('KL_AppendLog(entry');
-	const appendBody = keystats.slice(appendStart, appendStart + 9000);
-	assert(
-		(appendBody.match(/KLCollection\.suspended/g) || []).length >= 2,
-		'KL_AppendLog checks the pause at both gates'
+}
+
+// 1. No menu declares the rows, their header, their tick or their labels.
+check('menu manifest', () => {
+	const manifest = JSON.parse(
+		fs.readFileSync(shared(path.dirname(MENU_SOURCE_REL), 'menu_manifest.json'), 'utf8')
 	);
+	for (const row of rows(manifest)) {
+		assert(!REMOVED_IDS.includes(row.id), `a menu still declares the row ${row.id}`);
+		assert(!REMOVED_KEYS.includes(row.i18n), `a menu still labels a row with ${row.i18n}`);
+		const ticks = Array.isArray(row.checked_when) ? row.checked_when : [];
+		assert(!ticks.includes(REMOVED_STATE), `a menu row still ticks from ${REMOVED_STATE}`);
+	}
+	const toml = fs.readFileSync(shared(MENU_SOURCE_REL), 'utf8');
+	for (const key of [...REMOVED_IDS, ...REMOVED_KEYS])
+		assert(!toml.includes(`"${key}"`), `menu.toml still names "${key}"`);
+});
+
+// 2. No generated command id names them.
+check('generated command ids', () => {
+	assert(!('METRICS_SUSPEND' in COMMAND), 'COMMAND.METRICS_SUSPEND is still generated');
+	assert(!('METRICS_RESET_SESSION' in COMMAND), 'COMMAND.METRICS_RESET_SESSION is still generated');
+	for (const id of REMOVED_IDS)
+		assert(!Object.values(COMMAND).includes(id), `a generated command id is still "${id}"`);
+});
+
+// 3. No locale, source or mounted copy, carries the three labels.
+check('locales', () => {
+	const directories = [
+		repoPaths.abs('packages', 'services/i18n/locales'),
+		shared('core/i18n/data/locales')
+	];
+	let read = 0;
+	for (const directory of directories) {
+		for (const name of fs.readdirSync(directory).filter((file) => file.endsWith('.json'))) {
+			const table = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'));
+			read++;
+			for (const key of REMOVED_KEYS)
+				assert(!(key in table), `${path.relative(ROOT, directory)}/${name} still has ${key}`);
+		}
+	}
+	assert(read >= 42, `the 21 locales must be read in both copies, read ${read}`);
+});
+
+// 4. No driver source wires or implements the pause or the session reset.
+check('driver sources', () => {
+	const offenders = [];
+	for (const anchor of ['windows', 'macos', 'linux', 'shared']) {
+		for (const file of walk(repoPaths.abs(`ergoptia.${anchor}`))) {
+			if (!SOURCE_EXTENSIONS.has(path.extname(file))) continue;
+			const lines = fs.readFileSync(file, 'utf8').split('\n');
+			lines.forEach((line, index) => {
+				if (REMOVED_SYMBOLS.test(line) && !ABSENCE_ASSERTION.test(line))
+					offenders.push(`${path.relative(ROOT, file)}:${index + 1}`);
+			});
+		}
+	}
+	assert.deepStrictEqual(offenders, [], 'the removed pause or reset is still named');
 });
 
 if (failures.length > 0) {

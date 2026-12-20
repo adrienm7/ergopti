@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2551,
-		"total": 14972,
-		"app": 14321,
+		"files": 2546,
+		"total": 14965,
+		"app": 14314,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -384,7 +384,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/_shared/tests/corpus/contract_conversion_ledger.json": {
-			"app": 47
+			"app": 49
 		},
 		"apps/ergoptia/_shared/tests/corpus/diagnostics/error_report_vectors.json": {
 			"app": 3
@@ -4266,28 +4266,16 @@
 			"app": 1
 		},
 		"static/ergopti/linux/xkb_generation/generate_xkb_files.py": {
-			"app": 5
+			"app": 4
 		},
 		"static/ergopti/linux/xkb_generation/keylayout_to_xkb.py": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/support.py": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_canonical_form.py": {
-			"app": 2
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_chained_dead_keys.py": {
-			"app": 1
-		},
-		"static/ergopti/linux/xkb_generation/tests/test_composer_corpus.py": {
 			"app": 1
 		},
 		"static/ergopti/linux/xkb_generation/tests/test_ergopti_golden.py": {
 			"app": 3
 		},
 		"static/ergopti/linux/xkb_generation/tests/test_keystroke_vectors.py": {
-			"app": 2
+			"app": 1
 		},
 		"static/ergopti/linux/xkb_generation/tests/test_registry_conversion.py": {
 			"app": 1
@@ -4301,9 +4289,6 @@
 		},
 		"static/ergopti/linux/xkb_installation/layout_package.py": {
 			"app": 3
-		},
-		"static/ergopti/linux/xkb_installation/tests/test_activation_and_drift.py": {
-			"app": 1
 		},
 		"static/ergopti/linux/xkb_installation/tests/test_clean_installer_sandbox.py": {
 			"app": 8
@@ -4321,7 +4306,7 @@
 			"app": 2
 		},
 		"static/ergopti/linux/xkb_installation/tests/test_user_layout_installer.py": {
-			"app": 3
+			"app": 2
 		},
 		"static/ergopti/linux/xkb_installation/tests/test_wayland_live_replace.py": {
 			"reverse_dns": 1

@@ -213,15 +213,18 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `select_all` | ⬚ Select all | yes | no, R5 | yes |
 | `find` | 🔍 Find | yes | no, R5 | yes |
 | `save` | ⌘S Save | no, R5 | yes | no, R5 |
-| `opt_backspace` | ⌫ ⌥+Backspace | no, R6; use `ctrl_backspace` | yes | no, R6; use `ctrl_backspace` |
-| `opt_delete_fwd` | ⌦ ⌥+Delete | no, R6; use `ctrl_delete` | yes | no, R6; use `ctrl_delete` |
-| `cmd_backspace` | ⌫ ⌘+Backspace | no, R7 | yes | no, R7 |
-| `cmd_delete_fwd` | ⌦ ⌘+Delete | no, R7 | yes | no, R7 |
 | `enter` | ↵ Enter | yes | yes | yes |
 | `tab` | ⇥ Tab | yes | yes | yes |
 | `escape` | ⎋ Escape | yes | yes | yes |
 | `backspace` | ⌫ Backspace | yes | yes | yes |
 | `delete` | ⌦ Delete | yes | yes | yes |
+| `opt_backspace` | ⌫ Delete previous word | no, R6; use `ctrl_backspace` | yes | no, R6; use `ctrl_backspace` |
+| `ctrl_backspace` | ⌫ Delete previous word | yes | no, R6; use `opt_backspace` | yes |
+| `opt_delete_fwd` | ⌦ Delete next word | no, R6; use `ctrl_delete` | yes | no, R6; use `ctrl_delete` |
+| `ctrl_delete` | ⌦ Delete next word | yes | no, R6; use `opt_delete_fwd` | yes |
+| `cmd_backspace` | ⌫ Delete to line start | yes | yes | yes |
+| `delete_line_end` | ⌦ Delete to line end | yes | yes | yes |
+| `cmd_delete_fwd` | ⌦ ⌘+Delete | no, R7 | yes | no, R7 |
 | `send_key` | ⌨ Press a key [configurable] | yes | yes | yes |
 | `send_shortcut` | ⌨ Press a shortcut [configurable] | yes | yes | yes |
 | `send_text` | ⌨ Type a text [configurable] | yes | yes | yes |
@@ -374,8 +377,6 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `toggle_capslock` | ⇪ Toggle CapsLock | yes | yes | yes |
 | `one_shot_shift` | ⇧ OneShotShift | yes | no, R4; use `sticky_shift` | yes |
 | `caps_word` | ⇪★ CapsWord (capitals to the end of the word) | yes | no, R4; use `capsword` | yes |
-| `ctrl_backspace` | ⌫ Ctrl+BackSpace | yes | no, R6; use `opt_backspace` | yes |
-| `ctrl_delete` | ⌦ Ctrl+Delete | yes | no, R6; use `opt_delete_fwd` | yes |
 | `space` | ␣ Space | yes | yes | yes |
 | `caps_lock` | ⇪ CapsLock | yes | no, R4; use `toggle_capslock` | yes |
 | `layer_on` | 🗂 Nav layer ON | no, R21 | yes | no, R21 |

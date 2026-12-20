@@ -120,7 +120,6 @@ local ok, error_message = xpcall(function()
 		lease_ms = Timings.ms("privacy", "atspi_probe_timeout_ms") })
 	for command in io.lines() do
 		if command == "reset" then
-			Keystats.reset_session()
 			engine:reset(false)
 			report({ primed = Guard.prime() })
 		elseif command == "normal" or command == "password" then

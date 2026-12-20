@@ -20,8 +20,7 @@
 ; 3. KL_Mouse_FlushScroll: add `if KL_CaptureHeld() return` at the top so a timer
 ;    that slipped through the pause transition cannot flush stale scroll data.
 ;
-; KL_CaptureHeld() is the one capture gate since the metrics pause of
-; 2026-10-24: native Suspend (A_IsSuspended) or the user's metrics pause. The
+; KL_CaptureHeld() is the one capture gate: native Suspend (A_IsSuspended). The
 ; handlers name the gate, and a separate test keeps Suspend inside it.
 ; 4. KL_Mouse_Stop: `scroll_flush_fn := unset` must appear after the timer
 ;    cancellation so re-entry cannot re-arm a stale timer reference.

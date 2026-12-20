@@ -53,7 +53,7 @@ function repoFolder(id) {
 }
 const SHARED_ROOT = repoFolder('ergoptia.shared');
 const HOTSTRINGS_ROOT = repoFolder('ergoptia.hotstrings_catalogue');
-const ERGOPTI_EXTENSION_ROOT = join(repoFolder('layouts.registry'), 'ergopti');
+const ERGOPTI_EXTENSION_ROOT = repoPaths.abs('layouts.registry', 'ergopti');
 const DEMO_SCRIPT_PATH = join(VIDEO_ROOT, 'catalog/common/demo-script.json');
 const OUTPUT_PATH = join(VIDEO_ROOT, '_generated/driver-data.json');
 const PUBLIC_ROOT = join(VIDEO_ROOT, 'public');

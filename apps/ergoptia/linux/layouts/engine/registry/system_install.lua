@@ -115,10 +115,7 @@ local DETAIL_TAIL = 600
 --- The registry ids M.LAYOUTS lists, sorted.
 --- @return table
 function M.ids()
-	local ids = {}
-	for id in pairs(M.LAYOUTS) do ids[#ids + 1] = id end
-	table.sort(ids)
-	return ids
+	return require("core.text.engine.table_util").sorted_keys(M.LAYOUTS)
 end
 
 --- The « Install for all users » capability the layout manager declares

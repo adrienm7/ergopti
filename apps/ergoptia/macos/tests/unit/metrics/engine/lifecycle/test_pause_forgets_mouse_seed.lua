@@ -5,8 +5,7 @@
 --- DESCRIPTION:
 --- A paused script polls no sensor, but the maintenance tick kept the last
 --- pointer position, so the first poll after the resume credited the straight
---- line the pointer travelled during the pause (paused-records-no-keys). The
---- Metrics menu's own pause already forgot it.
+--- line the pointer travelled during the pause (paused-records-no-keys).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -19,7 +18,7 @@ helpers.describe("(paused-records-no-keys) keystats watchers across a pause", fu
 		hs.mouse = hs.mouse or {}
 		local previous_position = hs.mouse.absolutePosition
 		hs.mouse.absolutePosition = function() return { x = position.x, y = position.y } end
-		local state = { last_mouse_pos = nil, mouse_distance_px = 0, collection_suspended = false }
+		local state = { last_mouse_pos = nil, mouse_distance_px = 0 }
 		local paused = false
 		local ok, err = pcall(function()
 			helpers.assert_true(watchers.init(state, function() return paused end))

@@ -93,9 +93,9 @@ Home.it("Linux trigger ROI: native candidates respect context, edits, privacy an
 			collector.record_roi_text("KNOWN ", context(), function() return true end)
 		end
 		text("parity ")
-		collector.suspend_collection()
+		collector.set_script_paused(true)
 		helpers.assert_eq(text("paused "), false)
-		collector.resume_collection()
+		collector.set_script_paused(false)
 		for _ = 1, 4 do text("parity ") end
 		Native.flush(collector)
 		local words = {}
@@ -139,7 +139,7 @@ Home.it("Linux trigger ROI: refused collection never captures physical metadata 
 		configuration.enabled = false; helpers.assert_true(collector.apply_configuration(configuration))
 		refused(context())
 		configuration.enabled = true; helpers.assert_true(collector.apply_configuration(configuration))
-		collector.suspend_collection(); refused(context()); collector.resume_collection()
+		collector.set_script_paused(true); refused(context()); collector.set_script_paused(false)
 		collector.set_secure_field(true); refused(context()); collector.set_secure_field(false)
 		configuration.disabled_apps = { "Editor" }; helpers.assert_true(collector.apply_configuration(configuration))
 		refused(context())

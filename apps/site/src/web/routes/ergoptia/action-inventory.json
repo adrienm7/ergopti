@@ -227,6 +227,12 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.delete_line_end",
+		"labels": { "fr": "⌦ Suppr. jusqu’à la fin de la ligne", "en": "⌦ Delete to line end" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.send_text",
 		"labels": { "fr": "⌨ Taper un texte [configurable]", "en": "⌨ Type a text [configurable]" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
@@ -1630,7 +1636,7 @@
 	},
 	{
 		"path": "sg_actions.ctrl_backspace",
-		"labels": { "fr": "⌫ Ctrl+BackSpace", "en": "⌫ Ctrl+BackSpace" },
+		"labels": { "fr": "⌫ Suppr. mot arrière", "en": "⌫ Delete previous word" },
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
@@ -1642,7 +1648,7 @@
 	},
 	{
 		"path": "sg_actions.ctrl_delete",
-		"labels": { "fr": "⌦ Ctrl+Delete", "en": "⌦ Ctrl+Delete" },
+		"labels": { "fr": "⌦ Suppr. mot avant", "en": "⌦ Delete next word" },
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
@@ -1740,7 +1746,7 @@
 	},
 	{
 		"path": "sg_actions.opt_backspace",
-		"labels": { "fr": "⌫ ⌥+Backspace", "en": "⌫ ⌥+Backspace" },
+		"labels": { "fr": "⌫ Suppr. mot arrière", "en": "⌫ Delete previous word" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -1757,7 +1763,7 @@
 	},
 	{
 		"path": "sg_actions.opt_delete_fwd",
-		"labels": { "fr": "⌦ ⌥+Delete", "en": "⌦ ⌥+Delete" },
+		"labels": { "fr": "⌦ Suppr. mot avant", "en": "⌦ Delete next word" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -1774,20 +1780,9 @@
 	},
 	{
 		"path": "sg_actions.cmd_backspace",
-		"labels": { "fr": "⌫ ⌘+Backspace", "en": "⌫ ⌘+Backspace" },
-		"platforms": { "windows": false, "macos": true, "linux": false },
-		"reasons": {
-			"windows": {
-				"en": "macOS only: Cmd+Delete deletes to the start or the end of the line in macOS text fields. Windows and Linux text fields have no such key: select to the line edge with Shift+Home or Shift+End, then delete.",
-				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionner jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimer.",
-				"equivalents": []
-			},
-			"linux": {
-				"en": "macOS only: Cmd+Delete deletes to the start or the end of the line in macOS text fields. Windows and Linux text fields have no such key: select to the line edge with Shift+Home or Shift+End, then delete.",
-				"fr": "macOS uniquement : Cmd+Suppr efface jusqu’au début ou à la fin de la ligne dans les champs de texte de macOS. Les champs de texte de Windows et Linux n’ont pas cette touche : sélectionner jusqu’au bord de la ligne avec Maj+Début ou Maj+Fin, puis supprimer.",
-				"equivalents": []
-			}
-		}
+		"labels": { "fr": "⌫ Suppr. jusqu’au début de la ligne", "en": "⌫ Delete to line start" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
 	},
 	{
 		"path": "sg_actions.cmd_delete_fwd",

@@ -19,8 +19,7 @@ _KCPO_ChildSource() {
 		Source .= "#Include " . Owner . "`n"
 	}
 	for Spec in [["KL_AppendLog", "Keystats"], ["KL_Hook_RefreshContext", "KLHook"],
-		["KL_Hook_RefreshContext", "KLHookConst"], ["KL_CommitPwCache", "KLPasswordCache"],
-		["KL_CaptureHeld", "KLCollection"]] {
+		["KL_Hook_RefreshContext", "KLHookConst"], ["KL_CommitPwCache", "KLPasswordCache"]] {
 		Owner := _DriverProductionFileForSymbol(Spec[1], _DriverDir)
 		AssertTrue(Owner != "", "The real state owner must resolve: " . Spec[1])
 		OwnerSource := FileRead(Owner, "UTF-8")
@@ -28,8 +27,8 @@ _KCPO_ChildSource() {
 			"State must come from its genuine class declaration: " . Spec[2])
 		Source .= StateClass[0] . "`n"
 	}
-	; KL_AppendLog and KL_Hook_RefreshContext ask the capture gate (Suspend or
-	; the metrics pause) that the collection module owns.
+	; KL_AppendLog and KL_Hook_RefreshContext ask the capture gate (Suspend) that
+	; the collection module owns.
 	for Symbol in ["KL_AppendLog", "KL_CaptureHeld", "KL_AssignStableEventId", "KL_AllocEventId", "KL_RecordPrivacyHit",
 		"KL_NowTimestamp", "KL_FlushBuffer", "KL_LogAppSwitch", "KL_LogWindowSwitch", "KL_Hook_RefreshContext",
 		"KL_Hook_AdvanceContextWatermarks", "KL_IsFocusedFieldPassword", "KL_TryGetPwCachedVerdict",

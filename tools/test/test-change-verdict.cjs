@@ -281,12 +281,12 @@ assert.equal(
 	const current = {
 		zz_app: 'zz_new/app',
 		'zz_app.shared': 'zz_new/app/_shared',
-		zz_tools: 'tools'
+		zz_tools: 'zz_tools'
 	};
 	const base = {
 		zz_app: 'zz_old/app_plus',
 		'zz_app.shared': 'zz_old/app_plus/_shared',
-		zz_tools: 'tools'
+		zz_tools: 'zz_tools'
 	};
 	assert.equal(
 		basePath('zz_new/app/linux/tests/unit/test_x.lua', current, base),
@@ -302,9 +302,9 @@ assert.equal(
 		'zz_old/app_plus/_shared/tests/x.lua',
 		'a file outside a renamed anchor follows its root'
 	);
-	assert.equal(basePath('tools/test/x.cjs', current, base), 'tools/test/x.cjs');
+	assert.equal(basePath('zz_tools/test/x.cjs', current, base), 'zz_tools/test/x.cjs');
 	assert.equal(
-		basePath('zz_new/app/x.lua', current, { zz_tools: 'tools' }),
+		basePath('zz_new/app/x.lua', current, { zz_tools: 'zz_tools' }),
 		'zz_new/app/x.lua',
 		'an id the base lacks keeps the path'
 	);

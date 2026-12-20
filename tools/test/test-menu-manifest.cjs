@@ -399,7 +399,7 @@ function checkChoiceProjection() {
 			const rows = menu[key];
 			return Array.isArray(rows) ? rows.filter((row) => row.type === 'section_header') : [];
 		});
-		// 3 Shortcuts, 3 Metrics, 3 Layout, 4 Hotstrings and 2 Tap-Hold headers.
+		// 4 Shortcuts, 2 Metrics, 3 Layout, 4 Hotstrings and 2 Tap-Hold headers.
 		assert.equal(legacyHeaders.length, 15, 'all existing id-less headers survive compilation');
 		assert(
 			legacyHeaders.every((row) => !Object.hasOwn(row, 'id')),
@@ -8731,11 +8731,8 @@ console.log(
 					locale['menu.configuration.' + id] +
 					(code === 'fr' ? ' : ' : ': ') +
 					locale['menu.configuration.' + id + '.default']
-			),
-			// The « Anti-veille » submenu, moved from the top level on 2026-11-26.
-			'-',
-			title('header_sleep'),
-			locale['menu.keep_awake.title']
+			)
+			// The « Anti-veille » submenu left for the Shortcuts menu on 2026-12-20.
 		]);
 	}
 	function tokenDepths(tokens) {
@@ -8882,7 +8879,7 @@ console.log(
 		const chronology = [
 			`local root, top, section, parent, fields = configuration_source(ManifestMenu, "${driver}")`,
 			`if root == nil then return ${refused} end`,
-			`local ${child} = ManifestMenu.build("configuration_menu", "Configuration", nil, configuration_groups, ${context})`,
+			`local ${child} = ManifestMenu.build("configuration_menu", "Configuration", nil, nil, ${context})`,
 			`if not configuration_dense(${child}, true) then return ${refused} end`,
 			`local current_root, current_top, current_section, current_parent = configuration_source(ManifestMenu, "${driver}")`,
 			`if not rawequal(root, current_root) or not rawequal(top, current_top) or not rawequal(section, current_section) or not rawequal(parent, current_parent) or not configuration_parent_unchanged(parent, fields) then return ${refused} end`,
