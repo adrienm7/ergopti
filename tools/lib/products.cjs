@@ -83,6 +83,8 @@ function spellings(source = manifest) {
 		add('reverse_dns', root);
 	const lab = source.products.lab;
 	for (const values of [lab.current, ...lab.former]) add('lab.display', values.display);
+	const trainer = source.products.trainer;
+	for (const values of [trainer.current, ...trainer.former]) add('trainer.display', values.display);
 	return out;
 }
 

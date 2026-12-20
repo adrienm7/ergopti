@@ -93,8 +93,8 @@ const PAGES = Object.freeze([
 		minStops: 3
 	},
 	{
-		name: 'S’entraîner',
-		path: UI + 'layout_train/index.html',
+		name: 'Typing trainer',
+		path: UI + 'ergotype/index.html',
 		ready: '#tr-input[data-train-state="ready"]',
 		// The layout list and import, the drill, language and error selects, the
 		// system toggle, the typing field, « Start again » and « New text »; the

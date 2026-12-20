@@ -1,0 +1,97 @@
+// packages/features/ergotype-engine/tests/common/unit/engine.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: Typing Trainer Engine Unit Tests
+ * DESCRIPTION:
+ * The engine on synthetic data, with Node only: the strict and insert
+ * sessions, the statistics over an injected words-per-minute rule, the
+ * drills' word sources, language mix and passages, and the entry's loader.
+ * The real library, corpus and keyviz are replayed by tools/test/test-ergotype.cjs.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const engine = require('../../../src/common/index.js');
+
+const { session, stats, drills, keys, board } = engine.load();
+// The metrics canon's shape: words of five characters over minutes.
+const WPM = {
+	computeWpmFromEvents: (chars, ms) => (ms > 0 && chars > 0 ? chars / 5 / (ms / 60000) : 0)
+};
+
+test('the entry loads every script', () => {
+	for (const part of [session, stats, drills, keys, board]) assert.equal(typeof part, 'object');
+});
+
+test('strict mode refuses a wrong key and keeps the expected one', () => {
+	const run = session.create('ab');
+	assert.equal(run.type('x', 0).accepted, false);
+	const snap = run.snapshot();
+	assert.equal(snap.done, 0);
+	assert.equal(snap.expected, 'a');
+	assert.equal(snap.errorsByChar.get('a'), 1);
+	run.type('a', 10);
+	assert.equal(run.type('b', 20).finished, true);
+});
+
+test('insert mode keeps a wrong key until it is erased', () => {
+	const run = session.create('a', { mode: 'insert' });
+	run.type('x', 0);
+	assert.equal(run.snapshot().wrong, 'x');
+	assert.equal(run.erase(), true);
+	assert.equal(run.type('a', 5).finished, true);
+});
+
+test('statistics use the injected words per minute', () => {
+	const result = stats.measure(
+		{
+			startedAt: 0,
+			endedAt: 60000,
+			correct: 50,
+			errors: 10,
+			keystrokes: 60,
+			errorsByChar: new Map()
+		},
+		0,
+		WPM
+	);
+	assert.equal(result.wpm, 10);
+	assert.equal(result.raw, 12);
+	assert.throws(() => stats.measure(session.create('a').snapshot(), 0), /metrics words per minute/);
+});
+
+test('word drills draw from the N most frequent words and follow the mix', () => {
+	const words = Array.from({ length: 200 }, (_, i) => [`w${i}`, 200 - i]);
+	const text = drills.words({
+		drill: 'words_100',
+		languages: [{ id: 'aa', weight: 1, words }],
+		typable: () => true,
+		random: drills.seeded(3),
+		count: 300
+	});
+	for (const word of text.split(' ')) assert.ok(Number(word.slice(1)) < 100, word);
+	assert.throws(
+		() =>
+			drills.words({
+				drill: 'words_100',
+				languages: [{ id: 'aa', weight: 1, words }],
+				typable: () => false,
+				random: drills.seeded(1),
+				count: 1
+			}),
+		(error) => error.code === 'no_typable_word'
+	);
+});
+
+test('a passage keeps only typable sentences', () => {
+	const out = drills.passage('Bon. Mauvais @. Bien !', {
+		typable: (text) => !text.includes('@'),
+		random: drills.seeded(2),
+		length: 100
+	});
+	assert.ok(!out.includes('@'));
+});

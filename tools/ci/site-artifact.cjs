@@ -50,7 +50,7 @@ const SITE_ROUTES = Object.freeze([
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer',
-	'/lab/entrainer'
+	'/lab/ergotype'
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 

@@ -98,6 +98,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `github`                        | `.github`                                                                | root                                                       |
 | `agents`                        | `.agents`                                                                | root                                                       |
 | `lab`                           | `apps/lab`                                                               | root                                                       |
+| `ergotype`                      | `apps/ergotype`                                                          | root                                                       |
 | `video`                         | `apps/video`                                                             | root                                                       |
 | `ergoptia.shared`               | `static/ergopti_plus/_shared`                                            | `{ergoptia}/_shared`                                       |
 | `ergoptia.windows`              | `static/ergopti_plus/windows`                                            | `{ergoptia}/windows`                                       |
@@ -141,6 +142,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `editor`                        | `packages/layout/editor`                                                 | `{packages}/layout/editor`                                 |
 | `analyzer`                      | `packages/analysis/analyzer`                                             | `{packages}/analysis/analyzer`                             |
 | `metrics`                       | `packages/services/metrics`                                              | `{packages}/services/metrics`                              |
+| `ergotype.engine`               | `packages/features/ergotype-engine`                                      | `{packages}/features/ergotype-engine`                      |
 | `optimizer`                     | `packages/analysis/optimizer`                                            | `{packages}/analysis/optimizer`                            |
 | `ai.package`                    | `packages/services/ai`                                                   | `{packages}/services/ai`                                   |
 | `updater.package`               | `packages/services/updater`                                              | `{packages}/services/updater`                              |

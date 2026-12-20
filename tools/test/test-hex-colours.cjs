@@ -96,7 +96,7 @@ assert.ok(
 	'the keyviz mount is not part of the census'
 );
 assert.ok(
-	files.includes(`${hex.DRIVERS_REL}/_shared/ui/layout_train/style.css`),
+	files.includes(`${hex.DRIVERS_REL}/_shared/ui/ergotype/style.css`),
 	'the trainer page beside it is scanned'
 );
 const result = hex.census(ROOT);

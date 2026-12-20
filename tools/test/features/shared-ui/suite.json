@@ -903,12 +903,12 @@
 			"repro": "npm run test:site-keyboard-no-typed-characters"
 		},
 		{
-			"id": "lab-train",
+			"id": "ergotype",
 			"ordinal": 826,
-			"name": "Ergopti Lab's « S'entraîner » tab maps every character of a library layout to physical strokes the « Essayer » typist types back, keeps errors out in strict mode, restricts row, hand and finger drills to their keys, draws word drills by corpus frequency and weighted languages, measures speed and accuracy, draws the layout with keyviz, and names its strings in all 21 locales",
+			"name": "The typing trainer maps every character of a library layout to physical strokes the « Essayer » typist types back, keeps errors out in strict mode, restricts row, hand and finger drills to their keys, draws word drills by corpus frequency and weighted languages, measures speed and accuracy, draws the layout with keyviz, and names its strings in all 21 locales",
 			"cmd": "node",
-			"args": ["tools/test/test-lab-train.cjs"],
-			"repro": "npm run test:lab-train"
+			"args": ["tools/test/test-ergotype.cjs"],
+			"repro": "npm run test:ergotype"
 		}
 	]
 }
