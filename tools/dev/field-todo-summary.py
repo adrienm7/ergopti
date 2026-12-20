@@ -7,7 +7,7 @@
 # Turns one field report into one verdict per point of its TODO-tests-<os>.md section
 # (« To confirm on the Mac », « To confirm on Linux », « To confirm on the
 # Windows PC »), so the coordinator can tick lines from the report alone. The points and the evidence that decides
-# each are static/ergopti_plus/<os>/diagnostics/data/field_todo_coverage.json; the evidence
+# each are apps/ergoptia/<os>/diagnostics/data/field_todo_coverage.json; the evidence
 # is the field run's step results (field_run/NN_<step>.json, with each check's
 # report steps), the collector's guided and probe steps (field_guided/, Linux,
 # tools/dev/field-guided.py) and the collector's own steps (steps.txt).
@@ -83,25 +83,25 @@ def fill_products(value):
 TARGETS = {
     "macos": {
         "section": "To confirm on the Mac",
-        "coverage": "static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json",
-        "specs": ["static/ergopti_plus/macos/diagnostics/data/field_run.json"],
+        "coverage": "apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json",
+        "specs": ["apps/ergoptia/macos/diagnostics/data/field_run.json"],
         "results": ["field_run"],
         "doc": "docs/tooling/macos-field-report-coverage.md",
     },
     "linux": {
         "section": "To confirm on Linux",
-        "coverage": "static/ergopti_plus/linux/diagnostics/data/field_todo_coverage.json",
+        "coverage": "apps/ergoptia/linux/diagnostics/data/field_todo_coverage.json",
         "specs": [
-            "static/ergopti_plus/linux/diagnostics/data/field_run_steps.json",
-            "static/ergopti_plus/linux/diagnostics/data/field_guided_steps.json",
+            "apps/ergoptia/linux/diagnostics/data/field_run_steps.json",
+            "apps/ergoptia/linux/diagnostics/data/field_guided_steps.json",
         ],
         "results": ["field_run", "field_guided"],
         "doc": "docs/tooling/linux-field-report-coverage.md",
     },
     "windows": {
         "section": "To confirm on the Windows PC",
-        "coverage": "static/ergopti_plus/windows/diagnostics/data/field_todo_coverage.json",
-        "specs": ["static/ergopti_plus/windows/diagnostics/data/field_run_steps.json"],
+        "coverage": "apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json",
+        "specs": ["apps/ergoptia/windows/diagnostics/data/field_run_steps.json"],
         "results": ["field_run"],
         "doc": "docs/tooling/windows-field-report-coverage.md",
     },

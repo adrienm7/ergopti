@@ -113,7 +113,7 @@ class ProductionServeControls(unittest.TestCase):
         for relative in dependencies:
             target = payload / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(DEPENDENCY / "static/ergopti_plus" / relative, target)
+            shutil.copy2(DEPENDENCY / "apps/ergoptia" / relative, target)
         for relative in (
             "macos/ai/adapters/source_alias_owner.py",
             "macos/core/network/adapters/native_http.py",
@@ -123,10 +123,10 @@ class ProductionServeControls(unittest.TestCase):
         ):
             target = payload / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(SOURCE / "static/ergopti_plus" / relative, target)
+            shutil.copy2(SOURCE / "apps/ergoptia" / relative, target)
         destination = payload / "macos/ai/engine/ollama/managed_ollama_serve.py"
         shutil.copy2(
-            ROOT / "static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_serve.py", destination
+            ROOT / "apps/ergoptia/macos/ai/engine/ollama/managed_ollama_serve.py", destination
         )
         self.subject = load("actual_production_serve", destination)
         self.target = self.home / app_dirs.SUPPORT_RELATIVE / "ollama-native-http"

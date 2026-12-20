@@ -47,7 +47,7 @@ const {
 } = require('./generated-linux-native-artifacts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const LAYOUT_ROOT = path.join(ROOT, 'static', 'ergopti');
 const BUILD_DIR = path.join(ROOT, 'tools', 'build');
 
@@ -289,8 +289,8 @@ for (const [file, before, after] of [
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);
 }
 for (const input of [
-	'static/ergopti_plus/linux/updater/native/archive_publication.c',
-	'static/ergopti_plus/linux/updater/native/archive_publication.h'
+	'apps/ergoptia/linux/updater/native/archive_publication.c',
+	'apps/ergoptia/linux/updater/native/archive_publication.h'
 ]) {
 	const sources = { ...generated.sources, [input]: null };
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);

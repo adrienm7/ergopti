@@ -39,7 +39,7 @@ const { execFileSync } = require('child_process');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const CANON = path.join(SP, '_shared', 'metrics', 'engine', 'metrics.lua');
 
 // The metrics WebView's own copies, frozen on 2026-08-01 as a count of 5 and
@@ -124,7 +124,7 @@ for (const rel of LUA_ROOTS) {
 // vendor/ must have been scanned, or the walk is broken and reports nothing.
 const tracked = execFileSync(
 	'git',
-	['ls-files', '-z', '--', ...LUA_ROOTS.map((rel) => `static/ergopti_plus/${rel}`)],
+	['ls-files', '-z', '--', ...LUA_ROOTS.map((rel) => `apps/ergoptia/${rel}`)],
 	{ cwd: ROOT, encoding: 'utf8' }
 )
 	.split('\0')

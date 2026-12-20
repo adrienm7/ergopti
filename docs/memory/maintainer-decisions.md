@@ -462,7 +462,7 @@ Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`
 count of `tools/audit/shared-literal-inventory.cjs` (100 that day, held by
 `tools/test/shared-literal-inventory-ledger.json`) goes to 0 and stays
 there. A function both Lua drivers carry lives once under
-`static/ergopti_plus/_shared/<feature>/engine/` and both drivers require it;
+`apps/ergoptia/_shared/<feature>/engine/` and both drivers require it;
 OS calls stay in the driver adapters and are injected into the shared
 module. When the two copies genuinely differ per OS, the common part is
 shared and the difference injected; a pair is never merged when its meaning
@@ -496,7 +496,7 @@ must hold to:
 Decided by the maintainer on 2026-12-07, after a flaky Encryptor test showed
 that about one wrong password in 256 passed AES-CBC's padding check and
 replaced the user's file with garbage: on the three OS a new `.enc` file is
-the tagged container of `static/ergopti_plus/docs/security/encryptor_format.md`
+the tagged container of `apps/ergoptia/docs/security/encryptor_format.md`
 (header `ErgoptiEnc` v2, OpenSSL's `enc` envelope, HMAC-SHA256 over both, tag
 key HKDF-Expand of the PBKDF2 output). The tag is checked before any output is
 published, so a wrong password is always refused. Encrypt-then-MAC over CBC,
@@ -4126,7 +4126,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **44 px targets (WCAG 2.5.5) everywhere.** The maintainer chose a 44 by
   44 px minimum for every control over raising each window as it is next
   reworked. Mechanism: one zero-specificity rule in
-  `static/ergopti_plus/_shared/ui/theme.css` (token `--theme-target-min`) for
+  `apps/ergoptia/_shared/ui/theme.css` (token `--theme-target-min`) for
   the app windows and the Studio frames, and its twin in
   `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller

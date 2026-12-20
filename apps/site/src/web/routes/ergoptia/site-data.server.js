@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Ergoptia Pages — Build-Time Data Loader
  * DESCRIPTION:
- * Parses the REAL driver data files under static/ergopti_plus/_shared/ at build
+ * Parses the REAL driver data files under apps/ergoptia/_shared/ at build
  * time and exposes compact summaries to the Ergoptia pages; each sub-page's
  * +page.server.js takes only the summaries its sections show. Nothing on the page is
  * hand-maintained: add a model, a provider, a profile or a hotstring to the
@@ -24,7 +24,7 @@ import { resolve } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 
 // Repo-rooted paths (process.cwd() is the repo root at build time).
-const SHARED_ROOT = resolve(process.cwd(), 'static/ergopti_plus/_shared');
+const SHARED_ROOT = resolve(process.cwd(), 'apps/ergoptia/_shared');
 const LLM_ROOT = resolve(SHARED_ROOT, 'ai/data');
 const HOTSTRINGS_ROOT = resolve(SHARED_ROOT, 'hotstrings/data/catalogue');
 // The Ergopti layout extension carries the hotstrings written for its key
@@ -449,7 +449,7 @@ function loadActionGroups() {
 // ====================================================
 // ====================================================
 
-const MACOS_APPS_ROOT = resolve(process.cwd(), 'static/ergopti_plus/macos/apps');
+const MACOS_APPS_ROOT = resolve(process.cwd(), 'apps/ergoptia/macos/apps');
 
 /**
  * Extract the value of a top-level plist string key.

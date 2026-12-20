@@ -45,16 +45,13 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
 const NETWORK_RETRY = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/macos/ai/engine/network-retry.sh'),
+	path.join(ROOT, 'apps/ergoptia/macos/ai/engine/network-retry.sh'),
 	'utf8'
 );
 const CREATE = path.join(ROOT, 'tools/build/create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
 const INSTALLED_SOURCE_ID = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
 ).signing_ids.installed_physical_source;
 const P12_BYTES = Buffer.from('not a real pkcs12, only bytes to round-trip');
 const P12_PASSWORD = 'p12-password-under-test';

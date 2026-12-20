@@ -118,7 +118,7 @@ function packAndUnpack(scratch, withProbes) {
 
 /**
  * The ownership helper each pre-move release installed, frozen byte for byte from
- * its tag (static/ergopti_plus/linux/install/ownership.sh and ownership_schema.sh).
+ * its tag (apps/ergoptia/linux/install/ownership.sh and ownership_schema.sh).
  * The updater runs the installed copy against the new payload, so these are the
  * scripts that read every tarball this checkout publishes.
  */

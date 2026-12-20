@@ -1,13 +1,13 @@
 {
 	"_comment": "Typed copies of the hosts, bundle ids, service labels and ErgoptiPlus file names declared in _shared/core/text/data/identifiers.json, per driver source file and kind, on code lines. Counts may only go down; lower them with node tools/test/test-repo-url-single-source.cjs --shrink.",
 	"files": {
-		"static/ergopti_plus/macos/launcher/Package.swift": {
+		"apps/ergoptia/macos/launcher/Package.swift": {
 			"host": 1
 		},
-		"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift": {
+		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift": {
 			"bundle_id_or_label": 7
 		},
-		"static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
+		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
 			"bundle_id_or_label": 8
 		},
 		"tools/build/InstalledRuntimePublisher.hpp": {

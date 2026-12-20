@@ -13,9 +13,9 @@ const path = require('node:path');
 const { runCoverage } = require('./test-drift-guard-covers-every-output.cjs');
 const root = path.resolve(__dirname, 'virtual-drift-repository');
 const relatives = ['macos', 'windows', 'linux'].map(
-	(driver) => `static/ergopti_plus/${driver}/_generated/config_template.toml`
+	(driver) => `apps/ergoptia/${driver}/_generated/config_template.toml`
 );
-relatives.push('static/ergopti_plus/linux/_generated/features_manifest.lua');
+relatives.push('apps/ergoptia/linux/_generated/features_manifest.lua');
 
 for (const mode of [
 	'healthy',

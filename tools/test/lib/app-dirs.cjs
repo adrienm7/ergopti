@@ -25,8 +25,8 @@ const { parse } = require('smol-toml');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const APP_DIRS = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'core',
 	'fs',

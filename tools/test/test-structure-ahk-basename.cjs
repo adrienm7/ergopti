@@ -26,10 +26,10 @@ const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const RENAMED = 'windows/adapters/network_info.ahk';
-const FILE = 'static/ergopti_plus/windows/tests/meta/zz_probe/test_zz_probe.ahk';
+const FILE = 'apps/ergoptia/windows/tests/meta/zz_probe/test_zz_probe.ahk';
 
 function run() {
-	if (!fs.existsSync(path.join(REPO, 'static/ergopti_plus', RENAMED))) {
+	if (!fs.existsSync(path.join(REPO, 'apps/ergoptia', RENAMED))) {
 		console.log('[OK] AutoHotkey base-name lookups: the network step has landed.');
 		return;
 	}
@@ -56,7 +56,7 @@ function run() {
 	// infra/text_utils.ahk to core/text/engine/utils.ahk, beside the unmoved
 	// modules/shortcuts/utils.ahk.
 	const SHADOWER = 'windows/infra/text_utils.ahk';
-	if (fs.existsSync(path.join(REPO, 'static/ergopti_plus', SHADOWER))) {
+	if (fs.existsSync(path.join(REPO, 'apps/ergoptia', SHADOWER))) {
 		const shadowStep = Plan.steps(map).find((s) => s.moves.some(([o]) => o === SHADOWER));
 		const shadowMap = new Map(
 			[...map].map(([o, t]) => [o, shadowStep.moves.some(([so]) => so === o) ? t : o])
@@ -72,12 +72,12 @@ function run() {
 	// escaped and slashes not: the startup source identity matched
 	// infra/bundle.ahk after S06 had moved it, and identified nothing.
 	const BUNDLE = 'windows/infra/bundle.ahk';
-	if (fs.existsSync(path.join(REPO, 'static/ergopti_plus', BUNDLE))) {
+	if (fs.existsSync(path.join(REPO, 'apps/ergoptia', BUNDLE))) {
 		const bundleStep = Plan.steps(map).find((s) => s.moves.some(([o]) => o === BUNDLE));
 		const bundleMap = new Map(
 			[...map].map(([o, t]) => [o, bundleStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const source = 'static/ergopti_plus/windows/infra/zz_probe_identity.ahk';
+		const source = 'apps/ergoptia/windows/infra/zz_probe_identity.ahk';
 		const regex = '\t\t|| !RegExMatch(Entry, "im)^#Include\\s+infra/bundle\\.ahk\\s*$")\n';
 		const regexRows = Plan.scanFile(source, regex, Plan.referenceContext(bundleMap));
 		const regexOut = Apply.rewriteText(regex, regexRows, new Map(), source);
@@ -87,12 +87,12 @@ function run() {
 	// A regular expression over a suite entry's #Include climbs out of
 	// windows/tests: \.\./infra/app_state\.ahk names the driver's file.
 	const APP_STATE = 'windows/infra/app_state.ahk';
-	if (fs.existsSync(path.join(REPO, 'static/ergopti_plus', APP_STATE))) {
+	if (fs.existsSync(path.join(REPO, 'apps/ergoptia', APP_STATE))) {
 		const stateStep = Plan.steps(map).find((s) => s.moves.some(([o]) => o === APP_STATE));
 		const stateMap = new Map(
 			[...map].map(([o, t]) => [o, stateStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const meta = 'static/ergopti_plus/windows/tests/meta/zz_probe/test_zz_probe_entry.ahk';
+		const meta = 'apps/ergoptia/windows/tests/meta/zz_probe/test_zz_probe_entry.ahk';
 		const pattern =
 			'"shared", "(?im)^#Include[ \\t]+\\.\\./infra/app_state\\.ahk(?=[ \\t]*\\r?$)",\n';
 		const patternRows = Plan.scanFile(meta, pattern, Plan.referenceContext(stateMap));

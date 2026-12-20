@@ -37,7 +37,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 // LLM code per driver, plus the shared Lua the Lua drivers require.
 const SCAN_DIRS = [

@@ -39,7 +39,7 @@ const { execFileSync, spawn } = require('node:child_process');
 const readline = require('node:readline');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = 'static/ergopti_plus/';
+const BASE = 'apps/ergoptia/';
 const CAMPAIGNS_DIR = 'docs/audits/platform-parity';
 // One name per driver plus _shared: a bare name past that is a common file
 // name (init.lua, README) and says nothing about the campaign's scope.

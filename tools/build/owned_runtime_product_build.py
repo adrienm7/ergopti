@@ -21,7 +21,7 @@ import time
 
 
 ARCHITECTURES = ("arm64", "x86_64")
-LAUNCHER = "static/ergopti_plus/macos/launcher/Sources/"
+LAUNCHER = "apps/ergoptia/macos/launcher/Sources/"
 SWIFT = LAUNCHER + "ErgoptiPlus/"
 HELPER_SOURCES = (
     "tools/build/owned-runtime-installer/InstallerMain.swift",

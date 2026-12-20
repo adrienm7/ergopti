@@ -8,7 +8,7 @@
  * every source file is its own path. The two in-driver suites
  * (test_file_headers.ahk / .lua) only WARN on a mismatch and only cover the AHK
  * and HS drivers' lib/modules/ui — so stale headers (the static/drivers ->
- * static/ergopti_plus reorg left ``drivers/autohotkey/...`` / ``drivers/_shared/...``
+ * apps/ergoptia reorg left ``drivers/autohotkey/...`` / ``drivers/_shared/...``
  * prefixes, and some headers never tracked a file's move into a sub-dir) and
  * full-path variants slipped through silently.
  *
@@ -33,7 +33,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'static', 'ergopti_plus');
+const BASE = path.join(ROOT, 'apps', 'ergoptia');
 const FIX = process.argv.includes('--fix');
 
 // Source trees to validate, and the file extensions that carry a path header.
@@ -213,7 +213,7 @@ const TREES = [
 	'linux/core/ui/ui',
 	'linux/core/network',
 	// _shared (the port specs) and _shared were outside the audit,
-	// and had drifted to a repo-relative header (`static/ergopti_plus/_shared/…`)
+	// and had drifted to a repo-relative header (`apps/ergoptia/_shared/…`)
 	// where every other tree under _shared/ uses the BASE-relative form.
 	'_shared',
 	'_shared/ui',

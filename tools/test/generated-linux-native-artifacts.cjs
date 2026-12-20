@@ -21,7 +21,7 @@ const { execFileSync } = require('node:child_process');
 
 const DRIVER = 'tools/build/build-linux-driver.sh';
 const BUILDER = 'tools/build/build-linux-native-output.sh';
-const NATIVE_SOURCE = 'static/ergopti_plus/linux/updater/native/';
+const NATIVE_SOURCE = 'apps/ergoptia/linux/updater/native/';
 const OUTPUT = 'linux/bin/libergopti_archive_publication.so';
 const INPUTS = [
 	DRIVER,
@@ -31,7 +31,7 @@ const INPUTS = [
 ];
 const DEFAULT_OUTPUT = 'OUTPUT_DIR="${REPO_ROOT}/build/linux/linux/bin"';
 const RELAY_BUILDER = 'tools/build/build-proxy-relay.sh';
-const RELAY_SOURCE = 'static/ergopti_plus/_shared/core/network/native/go/native_http/';
+const RELAY_SOURCE = 'apps/ergoptia/_shared/core/network/native/go/native_http/';
 const RELAY_OUTPUT = 'linux/bin/ergopti-proxy-relay';
 const RELAY_GENERATE =
 	'bash "${SCRIPT_DIR}/build-proxy-relay.sh" --output "${BUILD_DIR}/linux/bin/ergopti-proxy-relay"';

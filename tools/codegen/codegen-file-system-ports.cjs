@@ -23,8 +23,8 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const TARGET = path.join(
 	REPO_ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'windows',
 	'_generated',
 	'file_system_ports.ahk'

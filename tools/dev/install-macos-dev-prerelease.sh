@@ -26,7 +26,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../static/ergopti_plus/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 
 fail() { printf '[dev-prerelease] REFUSED: %s\n' "$*" >&2; exit 1; }

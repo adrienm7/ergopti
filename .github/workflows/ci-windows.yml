@@ -122,7 +122,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (static/ergopti_plus/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -153,11 +153,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.exe
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.json
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.LICENSE.txt
-            static/ergopti_plus/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'static/ergopti_plus/windows/shortcuts/native/**', 'static/ergopti_plus/_shared/core/network/native/**', 'static/ergopti_plus/_shared/core/network/data/pac_helpers.js', 'static/ergopti_plus/_shared/core/network/data/proxy_policy.json', 'static/ergopti_plus/_shared/updater/data/defaults.json', 'static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json') }}
+            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/windows/shortcuts/native/**', 'apps/ergoptia/_shared/core/network/native/**', 'apps/ergoptia/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/_shared/updater/data/defaults.json', 'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         id: native-pac-build
@@ -170,10 +170,10 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.exe
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.json
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.LICENSE.txt
-            static/ergopti_plus/windows/build/native/network_pac/artifact_receipt.json
+            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
           key: ${{ steps.native-pac-cache.outputs.cache-primary-key }}
 
       - name: Retain native PAC artifact and source identity
@@ -183,10 +183,10 @@ jobs:
           name: windows-native-pac-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.module }}
           if-no-files-found: error
           path: |
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.exe
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.json
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.LICENSE.txt
-            static/ergopti_plus/windows/build/native/network_pac/artifact_receipt.json
+            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
 
       # The suites run on the interpreter the release exe ships with: its
       # version, archive and digest come from the one release contract, so a
@@ -556,7 +556,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (static/ergopti_plus/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -582,11 +582,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.exe
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.json
-            static/ergopti_plus/windows/vendor/ergopti_network_pac.LICENSE.txt
-            static/ergopti_plus/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'static/ergopti_plus/windows/shortcuts/native/**', 'static/ergopti_plus/_shared/core/network/native/**', 'static/ergopti_plus/_shared/core/network/data/pac_helpers.js', 'static/ergopti_plus/_shared/core/network/data/proxy_policy.json', 'static/ergopti_plus/_shared/updater/data/defaults.json', 'static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json') }}
+            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/windows/shortcuts/native/**', 'apps/ergoptia/_shared/core/network/native/**', 'apps/ergoptia/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/_shared/updater/data/defaults.json', 'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
@@ -752,7 +752,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - name: Install the pinned Go toolchain
         if: matrix.lot == 'Native cohorts and contracts'

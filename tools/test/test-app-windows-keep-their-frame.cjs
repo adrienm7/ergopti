@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 // Files allowed to create frameless windows, per driver, with the reason.
 const FRAMELESS_BY_DESIGN = {

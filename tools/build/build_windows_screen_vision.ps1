@@ -4,7 +4,7 @@
 MODULE: Windows Screen Vision Assembly Builder
 DESCRIPTION:
 Compiles the screen vision worker's C# (capture and matcher, under
-static/ergopti_plus/windows/shortcuts/native) into vendor/ergopti_screen_vision.dll,
+apps/ergoptia/windows/shortcuts/native) into vendor/ergopti_screen_vision.dll,
 the assembly vendor/ergopti_screen_vision_worker.ps1 loads. The Windows CI
 jobs run it before the AHK suites and before the static bundle; a source run
 on Windows runs it once after a checkout or a change to the C# sources.

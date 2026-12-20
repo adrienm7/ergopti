@@ -30,7 +30,7 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 	// The oracle is the unchanged independent existing Swift test definitions,
 	// with fixed class/census boundaries, never the new reader's method table.
 	const definitions = classes.map((suite, index) => {
-		const relative = `static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
+		const relative = `apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
 		const bytes = fs.readFileSync(path.join(repository, relative));
 		const methods = [...bytes.toString('utf8').matchAll(/\bfunc (test\w+)\(/g)].map(
 			(match) => match[1]
@@ -235,7 +235,7 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 			fs.writeFileSync(file, bytes);
 		}
 		git(['init', '--quiet']);
-		git(['add', '--', 'static/ergopti_plus/macos/launcher']);
+		git(['add', '--', 'apps/ergoptia/macos/launcher']);
 		git([
 			'-c',
 			'user.name=Item36 control',
@@ -265,7 +265,7 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 		check('same-original-source-restored', () =>
 			assert.deepEqual(reader.sourceReceipt(temporary, candidate), before)
 		);
-		const launcher = 'static/ergopti_plus/macos/launcher';
+		const launcher = 'apps/ergoptia/macos/launcher';
 		for (const [label, relative, ignored] of [
 			['untracked-Swift-source-refused', `${launcher}/Sources/ErgoptiPlus/Unbound.swift`, false],
 			['ignored-Swift-source-refused', `${launcher}/Sources/ErgoptiPlus/Ignored.swift`, true],

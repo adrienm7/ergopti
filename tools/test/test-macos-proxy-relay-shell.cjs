@@ -25,16 +25,8 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
-const SCRIPT = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'macos',
-	'ai',
-	'engine',
-	'network-retry.sh'
-);
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SCRIPT = path.join(ROOT, 'apps', 'ergoptia', 'macos', 'ai', 'engine', 'network-retry.sh');
 const VECTORS = JSON.parse(
 	fs.readFileSync(
 		path.join(SHARED, 'tests', 'corpus', 'network', 'proxy_auth_relay_probe_vectors.json'),
@@ -42,16 +34,7 @@ const VECTORS = JSON.parse(
 	)
 ).vectors;
 const COMMAND = fs.readFileSync(
-	path.join(
-		ROOT,
-		'static',
-		'ergopti_plus',
-		'macos',
-		'ai',
-		'engine',
-		'ollama',
-		'server_command.lua'
-	),
+	path.join(ROOT, 'apps', 'ergoptia', 'macos', 'ai', 'engine', 'ollama', 'server_command.lua'),
 	'utf8'
 );
 const PROXY = 'http://proxy.corp.example:3128';

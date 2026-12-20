@@ -11,10 +11,10 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE = repoPaths.rel('lab.ui', 'apps.manifest.json');
-const LUA_OUTPUT = 'static/ergopti_plus/_shared/core/ui/engine/window_titles.lua';
-const AHK_OUTPUT = 'static/ergopti_plus/windows/_generated/window_titles.ahk';
+const LUA_OUTPUT = 'apps/ergoptia/_shared/core/ui/engine/window_titles.lua';
+const AHK_OUTPUT = 'apps/ergoptia/windows/_generated/window_titles.ahk';
 const SWIFT_OUTPUT =
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift';
+	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift';
 
 /** Validate both fields, including intentionally empty strings. */
 function validate(policy) {
@@ -351,7 +351,7 @@ function main(root = ROOT) {
 		Object.hasOwn(manifest, 'native_presentations') ? manifest.native_presentations : {}
 	);
 	if (Object.keys(presentations).length > 0 || Object.keys(nativePresentations).length > 0) {
-		const localeRoot = path.join(root, 'static/ergopti_plus/_shared');
+		const localeRoot = path.join(root, 'apps/ergoptia/_shared');
 		const order = JSON.parse(
 			fs.readFileSync(path.join(localeRoot, 'core/i18n/data/locale_order.json'), 'utf8')
 		).order;

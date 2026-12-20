@@ -421,8 +421,8 @@ try {
 		assert.equal(realLua.status, 0, 'a Lua smoke runtime is required');
 		const helpRoot = path.join(scratch, 'help;source?');
 		fs.mkdirSync(helpRoot);
-		fs.symlinkSync(path.join(ROOT, 'static/ergopti_plus/linux'), path.join(helpRoot, 'linux'));
-		fs.symlinkSync(path.join(ROOT, 'static/ergopti_plus/_shared'), path.join(helpRoot, '_shared'));
+		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/linux'), path.join(helpRoot, 'linux'));
+		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/_shared'), path.join(helpRoot, '_shared'));
 		const helpStart = subject.indexOf('\t# Test 1: --help must exit 0');
 		const helpEnd = subject.indexOf('\n\t# On real Linux', helpStart);
 		assert.ok(helpStart >= 0 && helpEnd > helpStart);

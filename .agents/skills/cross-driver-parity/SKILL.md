@@ -8,7 +8,7 @@ description: Preserve behavior and single sources across Windows, macOS, Linux, 
 ## The layout
 
 ```
-static/ergopti_plus/
+apps/ergoptia/
 ├── _shared/      canonical data + logic shared by every driver
 │   ├── core/  data/  lua/  modules/  tap_hold/  tests/  ui/
 ├── windows/      AHK v2 driver

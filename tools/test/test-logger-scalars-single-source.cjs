@@ -70,7 +70,7 @@ const LogVocabulary = require('../lib/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const registry = toml.parse(
 	fs.readFileSync(path.join(SP, '_shared/core/timing/data/constants.toml'), 'utf8')
@@ -761,9 +761,7 @@ function vocabularyViolations(hits, enums, baseline) {
 if (errors.length > 0) {
 	console.error('\x1b[31m[ERROR] logger scalars have drifted from the shared registry:\x1b[0m');
 	for (const e of errors) console.error('    - ' + e);
-	console.error(
-		'    Registry: static/ergopti_plus/_shared/core/timing/data/constants.toml [logger]'
-	);
+	console.error('    Registry: apps/ergoptia/_shared/core/timing/data/constants.toml [logger]');
 	process.exit(1);
 }
 

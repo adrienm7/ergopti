@@ -4,10 +4,10 @@
 MODULE: Windows Keyboard Layout DLL Builder
 DESCRIPTION:
 Compiles the Ergopti keyboard layout DLL from the generated sources
-(static/ergopti_plus/windows/layouts/native, written by
+(apps/ergoptia/windows/layouts/native, written by
 tools/codegen/codegen-windows-keyboard-layout.cjs) for every architecture
 _shared/layouts/data/windows_system_layout.json names, into
-static/ergopti_plus/windows/vendor/keyboard_layout/<build>/, where the driver's
+apps/ergoptia/windows/vendor/keyboard_layout/<build>/, where the driver's
 installer and the release package take them. No MSKLC: kbd.h comes from the
 Windows SDK and MSVC compiles and links.
 

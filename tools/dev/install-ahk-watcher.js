@@ -24,7 +24,7 @@ const PM2 = path.join(
 const WATCHER = path.join(PROJECT_DIR, 'tools', 'dev', 'watch-ahk.js');
 const APP_NAME = 'ergopti-ahk-watcher';
 
-const overrideFile = path.join(PROJECT_DIR, 'static', 'ergopti_plus', 'windows', '.local_ahk_path');
+const overrideFile = path.join(PROJECT_DIR, 'apps', 'ergoptia', 'windows', '.local_ahk_path');
 
 if (!existsSync(overrideFile)) {
 	console.error('❌ No .local_ahk_path found.');

@@ -45,27 +45,27 @@ const ROOT = path.resolve(__dirname, '../..');
 const NATIVE = 'tools/test/run-linux-window-switch-receipts.cjs';
 const CONTRACT = 'tools/test/test-linux-window-switch-registration.cjs';
 const SOURCES = [
-	'static/ergopti_plus/linux/shortcuts/adapters/window_switch.lua',
-	'static/ergopti_plus/linux/shortcuts/adapters/window_switch_worker.lua',
-	'static/ergopti_plus/linux/core/process/adapters/program_runner.lua',
-	'static/ergopti_plus/linux/core/lifecycle/engine/libuv_process_group.lua',
-	'static/ergopti_plus/linux/core/lifecycle/engine/shutdown/libuv_exit.lua',
-	'static/ergopti_plus/linux/gestures/engine/manager.lua',
-	'static/ergopti_plus/linux/ergopti_hotstrings.lua',
-	'static/ergopti_plus/_shared/core/lifecycle/engine/native_worker_owner.lua',
-	'static/ergopti_plus/_shared/core/ui/engine/cursor_window_policy.lua',
-	'static/ergopti_plus/_shared/shortcuts/data/actions/actions.toml',
-	'static/ergopti_plus/linux/_generated/action_catalogue.lua',
-	'static/ergopti_plus/_shared/shortcuts/engine/actions/catalogue.lua',
-	'static/ergopti_plus/_shared/shortcuts/engine/actions/catalogue_data.lua',
-	'static/ergopti_plus/linux/_generated/action_emit.lua',
-	'static/ergopti_plus/linux/tests/hardware/core/run_window_switch_receipts.py',
-	'static/ergopti_plus/linux/tests/hardware/core/run_window_switch_operation.lua',
+	'apps/ergoptia/linux/shortcuts/adapters/window_switch.lua',
+	'apps/ergoptia/linux/shortcuts/adapters/window_switch_worker.lua',
+	'apps/ergoptia/linux/core/process/adapters/program_runner.lua',
+	'apps/ergoptia/linux/core/lifecycle/engine/libuv_process_group.lua',
+	'apps/ergoptia/linux/core/lifecycle/engine/shutdown/libuv_exit.lua',
+	'apps/ergoptia/linux/gestures/engine/manager.lua',
+	'apps/ergoptia/linux/ergopti_hotstrings.lua',
+	'apps/ergoptia/_shared/core/lifecycle/engine/native_worker_owner.lua',
+	'apps/ergoptia/_shared/core/ui/engine/cursor_window_policy.lua',
+	'apps/ergoptia/_shared/shortcuts/data/actions/actions.toml',
+	'apps/ergoptia/linux/_generated/action_catalogue.lua',
+	'apps/ergoptia/_shared/shortcuts/engine/actions/catalogue.lua',
+	'apps/ergoptia/_shared/shortcuts/engine/actions/catalogue_data.lua',
+	'apps/ergoptia/linux/_generated/action_emit.lua',
+	'apps/ergoptia/linux/tests/hardware/core/run_window_switch_receipts.py',
+	'apps/ergoptia/linux/tests/hardware/core/run_window_switch_operation.lua',
 	NATIVE,
 	'.github/workflows/ci-linux.yml',
 	'.github/linux-ci-coverage.json',
-	'static/ergopti_plus/linux/tests/hardware/core/native_fixture_family.py',
-	'static/ergopti_plus/linux/tests/hardware/core/run_native_fixture_family_receipts.py'
+	'apps/ergoptia/linux/tests/hardware/core/native_fixture_family.py',
+	'apps/ergoptia/linux/tests/hardware/core/run_native_fixture_family_receipts.py'
 ];
 const COUNT_LINE =
 	'window_switch_assertions=$(sed -n \'s/^Native window receipts: \\([0-9][0-9]*\\) passed, 0 failed, 0 skipped$/\\1/p\' "$RUNNER_TEMP/linux-window-switch.log" | tail -1)';
@@ -546,7 +546,7 @@ async function main() {
 	assert(calls[1][1].includes('tests/hardware/core/run_window_switch_receipts.py'));
 	assert(calls[1][1].includes('--require-routing'));
 	assert(calls.every((call) => call[1][0] === 'tests/hardware/core/native_fixture_family.py'));
-	assert.equal(calls[1][2].cwd, path.join(ROOT, 'static/ergopti_plus/linux'));
+	assert.equal(calls[1][2].cwd, path.join(ROOT, 'apps/ergoptia/linux'));
 	assert.deepEqual(calls[1][2].stdio, ['ignore', 'inherit', 'inherit', 'pipe']);
 	assert(
 		!('timeout' in calls[1][2]),
@@ -569,7 +569,7 @@ async function main() {
 		if (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };
 		if (name === 'node:child_process')
 			return {
-				execFileSync: () => 'static/ergopti_plus/linux/shortcuts/adapters/window_switch.lua\0',
+				execFileSync: () => 'apps/ergoptia/linux/shortcuts/adapters/window_switch.lua\0',
 				spawnSync: (_command, args) => {
 					commands.push(args[1]);
 					return { status: 0 };
@@ -608,10 +608,7 @@ async function main() {
 	assert(
 		/"Xvfb",\s+"-noreset",/.test(
 			fs.readFileSync(
-				path.join(
-					ROOT,
-					'static/ergopti_plus/linux/tests/hardware/core/run_window_switch_receipts.py'
-				),
+				path.join(ROOT, 'apps/ergoptia/linux/tests/hardware/core/run_window_switch_receipts.py'),
 				'utf8'
 			)
 		),
@@ -632,7 +629,7 @@ async function main() {
 			'tools/test/test-ahk-test-coverage.cjs',
 			'tools/lib/script-source.cjs',
 			'tools/lint/format.cjs',
-			'static/ergopti_plus/_shared/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/_shared/tests/corpus/hotstrings/vectors.json',
 			'tools/test/run-js-suite.cjs',
 			'tools/test/test-npm-aliases-match-the-suite.cjs',
 			NATIVE
@@ -802,7 +799,7 @@ function portableDiagnosticControls() {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-window-diagnostic-controls-'));
 	const source = path.join(
 		ROOT,
-		'static/ergopti_plus/linux/tests/hardware/core/run_window_switch_receipts.py'
+		'apps/ergoptia/linux/tests/hardware/core/run_window_switch_receipts.py'
 	);
 	const sourceHash = () =>
 		crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex');

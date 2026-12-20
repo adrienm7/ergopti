@@ -32,7 +32,7 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');
 const SHARED_LUA = path.join(SP, '_shared', 'tap_hold', 'engine', 'hold_options.lua');
 const AHK_WRITER = path.join(SP, 'windows', 'tap_hold', 'engine', 'writer.ahk');

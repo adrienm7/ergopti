@@ -42,8 +42,8 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 const payload = require('../build/macos-bundle-payload.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const IDENTIFIERS_REL = 'static/ergopti_plus/_shared/core/text/data/identifiers.sh';
-const DRIVERS_ROOT_REL = 'static/ergopti_plus';
+const IDENTIFIERS_REL = 'apps/ergoptia/_shared/core/text/data/identifiers.sh';
+const DRIVERS_ROOT_REL = 'apps/ergoptia';
 const BUILD_LINE =
 	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/static\/ergopti_plus\/_shared\/core\/text\/data\/identifiers\.sh"$/m;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
@@ -82,22 +82,22 @@ function classify(file, text) {
 // Self-test: the runtime form must reach the real file from the script's folder.
 for (const [file, line, expected] of [
 	[
-		'static/ergopti_plus/macos/modules/llm/x.sh',
+		'apps/ergoptia/macos/modules/llm/x.sh',
 		'. "$SCRIPT_DIR/../../../_shared/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
-		'static/ergopti_plus/macos/modules/llm/x.sh',
+		'apps/ergoptia/macos/modules/llm/x.sh',
 		'. "$SCRIPT_DIR/../../_shared/core/text/data/identifiers.sh"',
-		'static/ergopti_plus/macos/_shared/core/text/data/identifiers.sh'
+		'apps/ergoptia/macos/_shared/core/text/data/identifiers.sh'
 	],
 	[
-		'static/ergopti_plus/_shared/modules/llm/install/x.sh',
+		'apps/ergoptia/_shared/modules/llm/install/x.sh',
 		'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
-		'static/ergopti_plus/linux/x.sh',
+		'apps/ergoptia/linux/x.sh',
 		'. "${DRIVERS_ROOT}/_shared/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	]

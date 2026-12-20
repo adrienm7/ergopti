@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Windows Paths Of A Tool
  * DESCRIPTION:
- * A tool that sets DRIVER = path.join(ROOT, 'static', 'ergopti_plus',
+ * A tool that sets DRIVER = path.join(ROOT, 'apps', 'ergoptia',
  * 'windows') reads AutoHotkey sources by driver-relative path:
  * read('infra/lifecycle.ahk'). The plan resolved such bare paths only for a
  * tool naming one Lua driver, so S06 moved infra/lifecycle.ahk and the
@@ -52,11 +52,11 @@ function run() {
 	// The plan resolves paths against the tree: once S06 has moved
 	// infra/lifecycle.ahk, the case is gone.
 	const repo = path.resolve(__dirname, '..', '..');
-	if (!fs.existsSync(path.join(repo, 'static/ergopti_plus/windows/infra/lifecycle.ahk'))) {
+	if (!fs.existsSync(path.join(repo, 'apps/ergoptia/windows/infra/lifecycle.ahk'))) {
 		console.log('[OK] Windows paths of a tool: the lifecycle step has landed.');
 		return;
 	}
-	const head = "const DRIVER = path.join(ROOT, 'static', 'ergopti_plus', 'windows');\n";
+	const head = "const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'windows');\n";
 	{
 		const out = rewrite(`${head}read('infra/lifecycle.ahk');\n`);
 		assert.ok(out.includes("read('core/lifecycle/engine/lifecycle.ahk')"), out);

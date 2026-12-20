@@ -946,16 +946,7 @@ function windowsStudioStrings(locale) {
 		);
 	const catalogue = { ...read('en'), ...read(locale) };
 	const source = fs.readFileSync(
-		path.join(
-			ROOT,
-			'static',
-			'ergopti_plus',
-			'windows',
-			'layouts',
-			'ui',
-			'layout_manager',
-			'init.ahk'
-		),
+		path.join(ROOT, 'apps', 'ergoptia', 'windows', 'layouts', 'ui', 'layout_manager', 'init.ahk'),
 		'utf8'
 	);
 	const start = source.indexOf('LayoutManager_EditorStrings() {');

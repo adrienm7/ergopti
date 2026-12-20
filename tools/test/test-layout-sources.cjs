@@ -325,8 +325,8 @@ const physical = JSON.parse(
 	read(
 		path.join(
 			REPO_ROOT,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'_shared',
 			'layouts',
 			'data',

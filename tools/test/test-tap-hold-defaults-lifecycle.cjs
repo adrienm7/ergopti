@@ -49,7 +49,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DEFAULTS = path.join(SP, '_shared/tap_hold/data/defaults.toml');
 
 const errors = [];

@@ -121,33 +121,33 @@ function run() {
 		assert.ok(target && !target.startsWith('_shared/lua/'), `${old} leaves _shared/lua`);
 
 	// The applier rewrites a file's paths first and switches the root last.
-	const text = 'p = "static/ergopti_plus/_shared/lua/json.lua"; q = root .. "/_shared/lua/?.lua"';
+	const text = 'p = "apps/ergoptia/_shared/lua/json.lua"; q = root .. "/_shared/lua/?.lua"';
 	const out = Apply.rewriteText(
 		text,
 		[
 			{ kind: 'shared-root', old: '_shared/lua', new: '_shared' },
 			{
 				kind: 'path',
-				old: 'static/ergopti_plus/_shared/lua/json.lua',
-				new: 'static/ergopti_plus/_shared/core/text/engine/json.lua',
-				file: 'static/ergopti_plus/linux/x.lua',
+				old: 'apps/ergoptia/_shared/lua/json.lua',
+				new: 'apps/ergoptia/_shared/core/text/engine/json.lua',
+				file: 'apps/ergoptia/linux/x.lua',
 				resolution: {
 					form: 'repo',
 					lead: '',
-					newRepo: 'static/ergopti_plus/_shared/core/text/engine/json.lua'
+					newRepo: 'apps/ergoptia/_shared/core/text/engine/json.lua'
 				}
 			}
 		],
 		new Map(),
-		'static/ergopti_plus/linux/x.lua'
+		'apps/ergoptia/linux/x.lua'
 	);
 	assert.equal(
 		out,
-		'p = "static/ergopti_plus/_shared/core/text/engine/json.lua"; q = root .. "/_shared/?.lua"'
+		'p = "apps/ergoptia/_shared/core/text/engine/json.lua"; q = root .. "/_shared/?.lua"'
 	);
 	// shared('lua', name) is a join onto the old root, not a split folder: the
 	// switch drops the piece, and the step is not refused for it.
-	const root = 'static/ergopti_plus/_shared/lua';
+	const root = 'apps/ergoptia/_shared/lua';
 	const had = Plan.EXISTING.has(root);
 	Plan.EXISTING.add(root);
 	try {
@@ -184,7 +184,7 @@ function leftoverRootSpellings() {
 		.toString()
 		.split('\0')
 		.filter(Boolean);
-	if (tracked.some((f) => f.startsWith('static/ergopti_plus/_shared/lua/'))) return;
+	if (tracked.some((f) => f.startsWith('apps/ergoptia/_shared/lua/'))) return;
 	const leftovers = [];
 	for (const file of tracked) {
 		if (/^(docs|tools\/audit\/structure)\//.test(file)) continue;

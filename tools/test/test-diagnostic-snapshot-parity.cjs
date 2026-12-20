@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static/ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps/ergoptia');
 
 function read(rel) {
 	return fs.readFileSync(path.join(DRIVERS, rel), 'utf8').replace(/^﻿/, '');

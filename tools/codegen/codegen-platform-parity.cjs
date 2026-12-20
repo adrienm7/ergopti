@@ -25,7 +25,7 @@ const Parity = require('../lib/platform-parity.cjs');
 const { escapeTableCell } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = 'static/ergopti_plus/_shared';
+const SHARED = 'apps/ergoptia/_shared';
 const OUT_MD = 'docs/platform-parity-table.md';
 const PARITY_FILE = `${SHARED}/settings/data/features/platform_parity.toml`;
 const LOCALES_DIR = `${SHARED}/core/i18n/data/locales`;

@@ -33,9 +33,9 @@ const { spawnSync } = require('node:child_process');
 // ===================================
 // ===================================
 
-const ROOT = path.resolve(__dirname, '..', '..', 'static', 'ergopti_plus', 'windows');
+const ROOT = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia', 'windows');
 const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.resolve(REPOSITORY_ROOT, 'static', 'ergopti_plus', '_shared');
+const SHARED_ROOT = path.resolve(REPOSITORY_ROOT, 'apps', 'ergoptia', '_shared');
 const FIXER = path.join(REPOSITORY_ROOT, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 const HOOK = path.join(REPOSITORY_ROOT, '.husky', 'pre-commit');
 

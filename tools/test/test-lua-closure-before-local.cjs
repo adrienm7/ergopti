@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 // All three Lua trees. The trap is a property of the language, not of a driver,
 // and _shared is consumed by two of them.

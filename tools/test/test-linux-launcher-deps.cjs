@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Launcher Startup Guard
  * DESCRIPTION:
- * `static/ergopti_plus/linux/install/ergopti-hotstrings` is the only thing standing
+ * `apps/ergoptia/linux/install/ergopti-hotstrings` is the only thing standing
  * between a user who has installed the driver and a running daemon. It shipped
  * two defects that made it a wall instead of a door, and neither could be caught
  * by any Lua or AutoHotkey suite — a shell launcher belongs to no driver's test
@@ -61,14 +61,12 @@ const { escapeRegExp } = require('../lib/text-escape.cjs');
 const nativeRuntimeGenerator = require('../codegen/codegen-linux-native-runtime.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'static', 'ergopti_plus', 'linux');
+const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'linux');
 // The installer's functions print through its message reader.
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
 // The installer sources the shared hosts before its functions; so do the fixtures.
 const IDENTIFIERS_READER = `. ${JSON.stringify(
-	bashPath(
-		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'core', 'text', 'data', 'identifiers.sh')
-	)
+	bashPath(path.join(ROOT, 'apps', 'ergoptia', '_shared', 'core', 'text', 'data', 'identifiers.sh'))
 )}\n`;
 const LAUNCHER = path.join(DRIVER, 'install', 'ergopti-hotstrings');
 const INSTALLER = path.join(DRIVER, 'install.sh');
@@ -722,7 +720,7 @@ try {
 	const changedOutputs = nativeRuntimeGenerator.render(changed, read);
 	if (
 		!changedOutputs[nativeRuntimeGenerator.LUA_OUTPUT].includes('libX11.so.7') ||
-		!changedOutputs['static/ergopti_plus/linux/install.sh'].includes(
+		!changedOutputs['apps/ergoptia/linux/install.sh'].includes(
 			'_check_or_install_library libX11.so.7'
 		) ||
 		!changedOutputs['tools/build/build-linux-deb.sh'].includes('libx11-7') ||

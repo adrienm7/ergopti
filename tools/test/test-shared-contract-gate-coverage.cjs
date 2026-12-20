@@ -13,7 +13,7 @@
  * ROOT CAUSE ENCODED:
  * ADR-006 declares those two trees binding on all three drivers, yet they were
  * the one file class whose edit selected no driver suite at all: the rules
- * matched on `static/ergopti_plus/<driver>/` prefixes, and `_shared/` starts
+ * matched on `apps/ergoptia/<driver>/` prefixes, and `_shared/` starts
  * with none of them. Only the "js" gate fired, and no JS gate executes a corpus
  * vector. A vector could therefore be changed, reported as fully verified, and
  * have run nothing that consumes it — the exact silent-green shape this repo
@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
 
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
 

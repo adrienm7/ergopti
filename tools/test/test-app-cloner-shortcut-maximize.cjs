@@ -27,8 +27,8 @@ const {
 const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE_SCRIPT = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'apps',
 	'App Cloner.app',

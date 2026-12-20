@@ -420,10 +420,7 @@ function checkHeadingLevels() {
 	}
 	expect(refused, 'a topLevel outside 1 to 6 is refused');
 	const page = require('node:fs').readFileSync(
-		require('node:path').join(
-			__dirname,
-			'../../static/ergopti_plus/_shared/ui/changelog/script.js'
-		),
+		require('node:path').join(__dirname, '../../apps/ergoptia/_shared/ui/changelog/script.js'),
 		'utf8'
 	);
 	expect(

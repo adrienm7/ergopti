@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, 'windows', 'gestures', 'adapters', 'precision_touchpad_registry.toml');
 const AHK_OUTPUT = path.join(SP, 'windows', '_generated', 'touchpad_registry.ahk');
 const RUN_HINT = 'npm run codegen:touchpad-registry';

@@ -215,39 +215,39 @@ function qualifyStandalonePaths() {
 				inventory = [];
 			fs.mkdirSync(root, { mode: PRIVATE_DIRECTORY_MODE });
 			for (const relative of [
-				'static/ergopti_plus/linux/updater/engine',
-				'static/ergopti_plus/linux/tap_hold/engine',
-				'static/ergopti_plus/linux/shortcuts/engine',
-				'static/ergopti_plus/linux/metrics/engine',
-				'static/ergopti_plus/linux/layouts/engine',
-				'static/ergopti_plus/linux/keyboard/engine/keys',
-				'static/ergopti_plus/linux/hotstrings/engine',
-				'static/ergopti_plus/linux/gestures/engine',
-				'static/ergopti_plus/linux/diagnostics/engine/field_run',
-				'static/ergopti_plus/linux/diagnostics/engine/reports',
-				'static/ergopti_plus/linux/ai/engine',
-				'static/ergopti_plus/linux/menu/engine',
-				'static/ergopti_plus/linux/settings/engine',
-				'static/ergopti_plus/linux/platform/input',
-				'static/ergopti_plus/linux/core/ui/engine',
-				'static/ergopti_plus/linux/core/timing/engine',
-				'static/ergopti_plus/linux/core/text/engine',
-				'static/ergopti_plus/linux/core/network/engine',
-				'static/ergopti_plus/linux/core/logger/engine',
-				'static/ergopti_plus/linux/core/lifecycle/engine',
-				'static/ergopti_plus/linux/core/i18n/engine',
-				'static/ergopti_plus/linux/core/fs/engine',
-				'static/ergopti_plus/linux/_generated',
-				'static/ergopti_plus/_shared'
+				'apps/ergoptia/linux/updater/engine',
+				'apps/ergoptia/linux/tap_hold/engine',
+				'apps/ergoptia/linux/shortcuts/engine',
+				'apps/ergoptia/linux/metrics/engine',
+				'apps/ergoptia/linux/layouts/engine',
+				'apps/ergoptia/linux/keyboard/engine/keys',
+				'apps/ergoptia/linux/hotstrings/engine',
+				'apps/ergoptia/linux/gestures/engine',
+				'apps/ergoptia/linux/diagnostics/engine/field_run',
+				'apps/ergoptia/linux/diagnostics/engine/reports',
+				'apps/ergoptia/linux/ai/engine',
+				'apps/ergoptia/linux/menu/engine',
+				'apps/ergoptia/linux/settings/engine',
+				'apps/ergoptia/linux/platform/input',
+				'apps/ergoptia/linux/core/ui/engine',
+				'apps/ergoptia/linux/core/timing/engine',
+				'apps/ergoptia/linux/core/text/engine',
+				'apps/ergoptia/linux/core/network/engine',
+				'apps/ergoptia/linux/core/logger/engine',
+				'apps/ergoptia/linux/core/lifecycle/engine',
+				'apps/ergoptia/linux/core/i18n/engine',
+				'apps/ergoptia/linux/core/fs/engine',
+				'apps/ergoptia/linux/_generated',
+				'apps/ergoptia/_shared'
 			])
 				copyLuaTree(path.join(ROOT, relative), path.join(root, relative), inventory, relative);
 			for (const relative of [
-				'static/ergopti_plus/linux/tests/runner_root.lua',
-				'static/ergopti_plus/linux/tests/hardware/core/run_native_subreaper.py',
-				'static/ergopti_plus/linux/tests/hardware/run_fd_sha256_native.lua'
+				'apps/ergoptia/linux/tests/runner_root.lua',
+				'apps/ergoptia/linux/tests/hardware/core/run_native_subreaper.py',
+				'apps/ergoptia/linux/tests/hardware/run_fd_sha256_native.lua'
 			])
 				copySourceFile(path.join(ROOT, relative), path.join(root, relative), inventory, relative);
-			const hardware = path.join(root, 'static/ergopti_plus/linux/tests/hardware');
+			const hardware = path.join(root, 'apps/ergoptia/linux/tests/hardware');
 			const result = execute(
 				process.env.PYTHON || PYTHON_PROGRAM,
 				[
@@ -308,7 +308,7 @@ function run({
 		log('[DEFERRED] Native retained FD SHA-256 requires the Linux lane; no native credit.');
 		return 0;
 	}
-	const driver = path.join(root, 'static/ergopti_plus/linux');
+	const driver = path.join(root, 'apps/ergoptia/linux');
 	const hardware = path.join(driver, 'tests/hardware');
 	const env = {
 		...nativeEnvironment(environment),

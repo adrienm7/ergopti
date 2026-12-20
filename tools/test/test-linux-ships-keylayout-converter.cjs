@@ -47,17 +47,17 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const CONVERTER_DIR = 'static/ergopti/linux/xkb_generation';
 const BUILD = 'tools/build/build-linux-driver.sh';
-const LUA_MODULE = 'static/ergopti_plus/linux/layouts/engine/registry/registry.lua';
+const LUA_MODULE = 'apps/ergoptia/linux/layouts/engine/registry/registry.lua';
 const PACKAGED_DIR = 'linux/xkb_generation';
 const INSTALLER_DIR = 'static/ergopti/linux/xkb_installation';
 const INSTALLER = `${INSTALLER_DIR}/user_layout_installer.py`;
 const PACKAGED_INSTALLER_DIR = 'linux/xkb_installation';
-const LAYOUT_DEFAULTS = JSON.parse(read('static/ergopti_plus/_shared/layouts/data/defaults.json'));
-const DRIVERS = path.join(ROOT, 'static/ergopti_plus');
+const LAYOUT_DEFAULTS = JSON.parse(read('apps/ergoptia/_shared/layouts/data/defaults.json'));
+const DRIVERS = path.join(ROOT, 'apps/ergoptia');
 const DRIVER = path.join(DRIVERS, 'linux');
 const HELPERS = path.join(DRIVER, 'install/xkb_helpers.sh');
 const OWNERSHIP = path.join(DRIVER, 'install/ownership.sh');
-const INSTALL_SH = 'static/ergopti_plus/linux/install.sh';
+const INSTALL_SH = 'apps/ergoptia/linux/install.sh';
 const SYSTEM_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/system_install.lua');
 const SYSTEM_DIR = 'xkb_system';
 
@@ -206,7 +206,7 @@ check('the Lua module looks where the package and the source tree put the conver
 		`${PACKAGED_DIR}/data`,
 		'the first candidate must be where the build puts the data'
 	);
-	const fromDriver = path.resolve(ROOT, 'static/ergopti_plus/linux', candidates[1]);
+	const fromDriver = path.resolve(ROOT, 'apps/ergoptia/linux', candidates[1]);
 	assert.strictEqual(
 		fromDriver,
 		path.join(ROOT, CONVERTER_DIR, 'data'),
@@ -320,7 +320,7 @@ check('the Lua module looks where the package and the source tree put the instal
 		`linux/${candidates[0]}`,
 		`${PACKAGED_INSTALLER_DIR}/user_layout_installer.py`
 	);
-	const fromDriver = path.resolve(ROOT, 'static/ergopti_plus/linux', candidates[1]);
+	const fromDriver = path.resolve(ROOT, 'apps/ergoptia/linux', candidates[1]);
 	assert.strictEqual(
 		fromDriver,
 		path.join(ROOT, INSTALLER),

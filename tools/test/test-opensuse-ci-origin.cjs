@@ -66,7 +66,7 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const toolingHarness = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/linux/tests/distro/e2e_install.sh'),
+	path.join(ROOT, 'apps/ergoptia/linux/tests/distro/e2e_install.sh'),
 	'utf8'
 );
 const userBoundary =
@@ -271,7 +271,7 @@ const copyPhase = toolingHarness.slice(
 	toolingHarness.indexOf(copyStart),
 	toolingHarness.indexOf(copyEnd)
 );
-const installer = fs.readFileSync(path.join(ROOT, 'static/ergopti_plus/linux/install.sh'), 'utf8');
+const installer = fs.readFileSync(path.join(ROOT, 'apps/ergoptia/linux/install.sh'), 'utf8');
 const nativeGuardStart =
 	'NATIVE_OUTPUT_SOURCE="${SRC_DRIVER}/bin/libergopti_archive_publication.so"';
 const nativeGuardEnd = '\t_ensure_native_output_toolchain || exit 1';
@@ -308,10 +308,10 @@ try {
 	const sourceRoot = path.join(layout, 'source checkout');
 	const home = path.join(layout, 'ordinary user home');
 	const inputs = [
-		'static/ergopti_plus/linux/install.sh',
-		'static/ergopti_plus/linux/updater/native/archive_publication.c',
-		'static/ergopti_plus/linux/updater/native/archive_publication.h',
-		'static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json',
+		'apps/ergoptia/linux/install.sh',
+		'apps/ergoptia/linux/updater/native/archive_publication.c',
+		'apps/ergoptia/linux/updater/native/archive_publication.h',
+		'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json',
 		'packages/layout/layouts/catalog/common/index.json',
 		'package.json',
 		helperRelative
@@ -327,7 +327,7 @@ try {
 	}
 	// Installer libraries belong to the same genuine driver subtree. Source the
 	// guard's declared library below without acquiring dependencies or compiling.
-	const installLibraries = 'static/ergopti_plus/linux/install';
+	const installLibraries = 'apps/ergoptia/linux/install';
 	for (const file of fs.readdirSync(path.join(ROOT, installLibraries))) {
 		if (fs.statSync(path.join(ROOT, installLibraries, file)).isFile()) {
 			inputs.push(`${installLibraries}/${file}`);
@@ -335,7 +335,7 @@ try {
 	}
 	// The installer prints through install/messages.sh, which reads the generated
 	// catalogues beside install/; the genuine driver tree carries both.
-	const shellMessages = 'static/ergopti_plus/linux/_generated/shell_messages';
+	const shellMessages = 'apps/ergoptia/linux/_generated/shell_messages';
 	for (const file of fs.readdirSync(path.join(ROOT, shellMessages))) {
 		inputs.push(`${shellMessages}/${file}`);
 	}
@@ -389,7 +389,7 @@ try {
 	assert.strictEqual(copied.status, 0, 'the real first-install source copy completes');
 	assert.strictEqual(copied.stderr, '');
 	const checkout = path.join(home, 'ergopti');
-	const driver = path.join(checkout, 'static/ergopti_plus/linux');
+	const driver = path.join(checkout, 'apps/ergoptia/linux');
 	const admitted = runLayout(guardScript, [driver]);
 	assert.strictEqual(
 		admitted.status,

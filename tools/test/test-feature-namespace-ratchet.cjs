@@ -36,8 +36,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'settings',
 	'data',

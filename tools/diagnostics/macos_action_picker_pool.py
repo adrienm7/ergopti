@@ -23,13 +23,13 @@ GC_SCOPE = "unmeasured; actual controller deliberately retained"
 INPUT_SCOPE = "not attempted; no physical input, synthetic key or AppleEvent"
 BUSINESS_SCOPE = "program and automation discovery controlled; no user assignment executed"
 DEPENDENCIES = (
-    "static/ergopti_plus/macos/shortcuts/ui/action_picker/init.lua",
-    "static/ergopti_plus/macos/core/ui/ui/webview_controller_pool.lua",
-    "static/ergopti_plus/macos/core/ui/ui/builder.lua",
-    "static/ergopti_plus/macos/core/ui/ui/webview_close_owner.lua",
-    "static/ergopti_plus/macos/core/events/timer_scheduler.lua",
-    "static/ergopti_plus/macos/core/timing/engine/deferred_work.lua",
-    "static/ergopti_plus/_shared/apps/engine/program_provider_picker.lua",
+    "apps/ergoptia/macos/shortcuts/ui/action_picker/init.lua",
+    "apps/ergoptia/macos/core/ui/ui/webview_controller_pool.lua",
+    "apps/ergoptia/macos/core/ui/ui/builder.lua",
+    "apps/ergoptia/macos/core/ui/ui/webview_close_owner.lua",
+    "apps/ergoptia/macos/core/events/timer_scheduler.lua",
+    "apps/ergoptia/macos/core/timing/engine/deferred_work.lua",
+    "apps/ergoptia/_shared/apps/engine/program_provider_picker.lua",
     rel("lab.ui", "action_picker/index.html"),
     rel("lab.ui", "action_picker/script.js"),
     rel("lab.ui", "action_picker/style.css"),
@@ -243,7 +243,7 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
     owner.exclusive_receipt(
         context,
         {
-            "production_root": str(repo / "static/ergopti_plus"),
+            "production_root": str(repo / "apps/ergoptia"),
             "expected_version": version,
             "nonce": nonce,
             "source_revision": source_revision,

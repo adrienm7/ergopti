@@ -18,7 +18,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const LINUX = path.resolve(__dirname, '..', '..', '..', 'static', 'ergopti_plus', 'linux');
+const LINUX = path.resolve(__dirname, '..', '..', '..', 'apps', 'ergoptia', 'linux');
 
 /**
  * Copies the message reader and every catalogue into a sandbox driver tree.

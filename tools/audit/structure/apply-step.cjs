@@ -41,7 +41,7 @@ const Plan = require('./plan.cjs');
 const Edits = require('./edits.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const PREFIX = 'static/ergopti_plus/';
+const PREFIX = 'apps/ergoptia/';
 
 function git(...args) {
 	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });

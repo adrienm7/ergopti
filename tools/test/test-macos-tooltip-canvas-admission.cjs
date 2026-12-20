@@ -319,7 +319,7 @@ for (const [offset, script] of [
 		assert.deepEqual(calls[offset + index][1], [
 			path.join(root, 'tools', 'diagnostics', script).replaceAll('\\', '/'),
 			order,
-			path.join(root, 'static', 'ergopti_plus')
+			path.join(root, 'apps', 'ergoptia')
 		]);
 		assert.deepEqual(calls[offset + index][2], {
 			cwd: root,

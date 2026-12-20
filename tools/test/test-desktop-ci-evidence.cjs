@@ -51,7 +51,7 @@ const SDK_XCTEST_CLASSES = [
 function xctestCensus(classes) {
 	const directory = path.resolve(
 		__dirname,
-		'../../static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests'
+		'../../apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests'
 	);
 	const counts = Object.fromEntries(classes.map((name) => [name, 0]));
 	const declared = new Set();

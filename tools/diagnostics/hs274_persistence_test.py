@@ -63,7 +63,7 @@ def owned_path(temporary, candidate):
 
 def run_fixture(lua, temporary, fixture=None):
     """Answer Lua API requests with one real connection and an owned child deadline."""
-    bridge_path = ROOT / "static/ergopti_plus/macos/tests/support/keystats/rebuild_sqlite_bridge.py"
+    bridge_path = ROOT / "apps/ergoptia/macos/tests/support/keystats/rebuild_sqlite_bridge.py"
     spec = importlib.util.spec_from_file_location("physical_rebuild_sqlite_bridge", bridge_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -300,7 +300,7 @@ class ForeignLedgerGenerationTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.ledger = folder / "data.sql"
-        self.schema = ROOT / "static/ergopti_plus/_shared/metrics/data/db/schema.sql"
+        self.schema = ROOT / "apps/ergoptia/_shared/metrics/data/db/schema.sql"
         with sqlite3.connect(self.root / "cache.sqlite") as connection:
             connection.executescript(self.schema.read_text(encoding="utf-8"))
 
@@ -321,8 +321,7 @@ class ForeignLedgerGenerationTests(unittest.TestCase):
         return run_fixture(
             self.lua,
             self.temporary.name,
-            ROOT
-            / "static/ergopti_plus/macos/tests/fixtures/keystats/foreign_ledger_generation.lua",
+            ROOT / "apps/ergoptia/macos/tests/fixtures/keystats/foreign_ledger_generation.lua",
         )
 
     def assert_committed_receipt(self, result):
@@ -365,7 +364,7 @@ class ForeignLedgerGenerationTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in result["rows"]], [1])
         paths = result["module_paths"]["lua"].split(";")
         self.assertTrue(paths)
-        self.assertTrue(all(path.startswith(str(ROOT / "static/ergopti_plus")) for path in paths))
+        self.assertTrue(all(path.startswith(str(ROOT / "apps/ergoptia")) for path in paths))
         self.assertEqual(result["module_paths"]["native"], "")
         self.assertFalse(result["module_paths"]["lfs_loaded"])
         self.assert_committed_receipt(result)

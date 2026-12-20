@@ -45,19 +45,19 @@ const { data } = require('./lib/app-dirs.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OWNERS = new Set([
 	'tools/test/test-macos-config-folder.cjs',
-	'static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml',
-	'static/ergopti_plus/_shared/core/fs/engine/app_dirs.lua',
-	'static/ergopti_plus/windows/_generated/app_dirs.ahk',
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift',
-	'static/ergopti_plus/_shared/settings/engine/migration/legacy_folder_migration_core.lua',
-	'static/ergopti_plus/_shared/tests/lua/settings/legacy_folder_migration_contract.lua',
-	'static/ergopti_plus/_shared/tests/corpus/paths/legacy_folder_migration_vectors.json',
-	'static/ergopti_plus/macos/core/fs/adapters/legacy_folder_migration.lua',
-	'static/ergopti_plus/macos/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua',
-	'static/ergopti_plus/linux/settings/engine/migration/legacy_folder_migration.lua',
-	'static/ergopti_plus/linux/tests/unit/settings/migration/test_legacy_folder_migration.lua',
-	'static/ergopti_plus/windows/settings/engine/migration/legacy_folder_migration.ahk',
-	'static/ergopti_plus/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk',
+	'apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml',
+	'apps/ergoptia/_shared/core/fs/engine/app_dirs.lua',
+	'apps/ergoptia/windows/_generated/app_dirs.ahk',
+	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift',
+	'apps/ergoptia/_shared/settings/engine/migration/legacy_folder_migration_core.lua',
+	'apps/ergoptia/_shared/tests/lua/settings/legacy_folder_migration_contract.lua',
+	'apps/ergoptia/_shared/tests/corpus/paths/legacy_folder_migration_vectors.json',
+	'apps/ergoptia/macos/core/fs/adapters/legacy_folder_migration.lua',
+	'apps/ergoptia/macos/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua',
+	'apps/ergoptia/linux/settings/engine/migration/legacy_folder_migration.lua',
+	'apps/ergoptia/linux/tests/unit/settings/migration/test_legacy_folder_migration.lua',
+	'apps/ergoptia/windows/settings/engine/migration/legacy_folder_migration.ahk',
+	'apps/ergoptia/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk',
 	'docs/tooling/one-folder-name-handoff.md',
 	// The decision and the rename plan name the former owned runtime folder
 	// they retired (dated records, never rewritten).
@@ -121,7 +121,7 @@ const FORMER_XDG = [
  * `$XDG_RUNTIME_DIR/<old>`, `"$config_home/<old>/hotstrings"`,
  * `data_home .. "/<old>/apps"`, `root / "config/<old>"`. A folder after any
  * other expression is not judged: the layout tree and the repository share
- * the old names (static/ergopti, static/ergopti_plus, ../ergopti, the XKB
+ * the old names (static/ergopti, apps/ergoptia, ../ergopti, the XKB
  * extension root), so only a base that names application data is an old
  * application folder.
  */
@@ -284,7 +284,7 @@ for (const allowed of [
 	`~/.local/state/${data.app.linux_folder_name}/logs`,
 	'${XDG_RUNTIME_DIR}/ergopti-proof',
 	'~/.cache/ergopti_updater_etag_main.txt',
-	'static/ergopti_plus/_shared',
+	'apps/ergoptia/_shared',
 	'layout = "ergopti_plus"',
 	// Layout-owned and repository paths keep the layout's name.
 	'LIB_DIR="${PREFIX}/lib/ergopti"',

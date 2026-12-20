@@ -188,7 +188,7 @@ driver boots, so `BundledApp_Main` must never return). A 600000-iteration key
 derivation or a modal dialog inside a driver stalls its keyboard hook. The
 Encryptor file is OpenSSL's `enc` envelope wrapped in a header and an
 HMAC-SHA256 tag, declared in `_shared/apps/data/encryptor/format.json` and
-`static/ergopti_plus/docs/security/encryptor_format.md`; change it only
+`apps/ergoptia/docs/security/encryptor_format.md`; change it only
 together with `_shared/tests/corpus/encryptor/vectors.json`, which every
 driver decrypts (the former bare envelopes included) and Windows and Node
 re-create byte for byte. Never trust CBC padding as a password check: it

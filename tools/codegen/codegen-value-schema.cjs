@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, '_shared', 'settings', 'data', 'value_schema', 'value_schema.json');
 const OUTPUT = path.join(SP, 'windows', '_generated', 'value_schema.ahk');
 const LUA_OUTPUT = path.join(SP, '_shared', 'settings', 'engine', 'value_schema_data.lua');

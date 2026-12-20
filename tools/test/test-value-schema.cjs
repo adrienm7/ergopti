@@ -34,7 +34,7 @@ const { pathToFileURL } = require('url');
 const TOML = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DIR = path.join(SP, '_shared', 'settings', 'data', 'value_schema');
 const SCHEMA_PATH = path.join(DIR, 'value_schema.json');
 const VECTORS_PATH = path.join(DIR, 'value_check_vectors.json');

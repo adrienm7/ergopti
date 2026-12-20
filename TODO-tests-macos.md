@@ -86,7 +86,7 @@ Check out `dev` (or the branch to test), set Debug > Log level > DEBUG, then run
 checks in the developer app, writes the report under `docs/field-reports/`, commits and pushes (without `--push`
 the report is only saved locally). Needs Go, the Xcode Command
 Line Tools and python3 3.11.4 or newer; `swift test` needs full Xcode.app (install once from the App Store). Read a
-red step with its `proves` line in `static/ergopti_plus/macos/diagnostics/data/field_run.json` and
+red step with its `proves` line in `apps/ergoptia/macos/diagnostics/data/field_run.json` and
 [project-macos-field-run-step-details](docs/memory/macos-hammerspoon.md). Report each line as pass, fail or not run.
 
 Field run, no person needed (read the next report):
@@ -326,7 +326,7 @@ Hands needed:
       when the widget hides, nothing while typing; with VoiceOver off none of them speaks. 5. System Settings > Accessibility > Display: with Increase contrast or Reduce transparency on, the
       hotstring and AI previews are opaque within a second; note what else should follow Reduce motion.
 - [ ] <!-- field-point: owned_runtime_wp9 --> Owned Karabiner runtime, the WP9 pass
-      ([ADR 011](static/ergopti_plus/docs/adr/011-owned-karabiner-runtime.md),
+      ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
       [handoff](docs/tooling/next-release-handoff.md)): the handoff checklist on a physical Mac, on the CI-signed dev
       build (never the ad hoc developer app), once a signed dev build is authorized; the shared-mode deletion follows
       it.

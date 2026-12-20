@@ -25,10 +25,7 @@ const Tool = require('./../build/update-asset-signature.cjs');
 const root = path.resolve(__dirname, '..', '..');
 const vectors = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			root,
-			'static/ergopti_plus/_shared/tests/corpus/updater/asset_signature_vectors.json'
-		),
+		path.join(root, 'apps/ergoptia/_shared/tests/corpus/updater/asset_signature_vectors.json'),
 		'utf8'
 	)
 );
@@ -75,7 +72,7 @@ check('every tampered record is refused with the valid signature', () => {
 check('the feed-only install fixtures verify against their throwaway key', () => {
 	const feed = JSON.parse(
 		fs.readFileSync(
-			path.join(root, 'static/ergopti_plus/_shared/tests/corpus/updater/feed_install_vectors.json'),
+			path.join(root, 'apps/ergoptia/_shared/tests/corpus/updater/feed_install_vectors.json'),
 			'utf8'
 		)
 	);
@@ -301,7 +298,7 @@ check(
 		const read = (name) =>
 			pipeline.file(require('../lib/repo-paths.cjs').rel('github.workflows', name));
 		for (const [name, target, uploaded] of [
-			['ci-windows.yml', 'static/ergopti_plus/windows/Ergoptia.exe', 'Ergoptia.exe.sig'],
+			['ci-windows.yml', 'apps/ergoptia/windows/Ergoptia.exe', 'Ergoptia.exe.sig'],
 			[
 				'ci-linux.yml',
 				'"build/linux/$LINUX_BUNDLE_ASSET"',

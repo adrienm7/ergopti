@@ -20,7 +20,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 PACKET = ROOT
 REPOSITORY = ROOT
-SUPPORT = ROOT / "static/ergopti_plus/macos/tests/support/core"
+SUPPORT = ROOT / "apps/ergoptia/macos/tests/support/core"
 FACTS = {}
 RECEIVING = []
 

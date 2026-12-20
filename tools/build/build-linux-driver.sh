@@ -53,7 +53,7 @@ copy_tree() {
 
 LINUX_SRC="${REPO_ROOT}/static/ergopti_plus/linux"
 SHARED_SRC="${REPO_ROOT}/static/ergopti_plus/_shared"
-SHARED_RELATIVE="static/ergopti_plus/_shared"
+SHARED_RELATIVE="apps/ergoptia/_shared"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-${REPO_ROOT}/build/linux}"
 case "$BUILD_DIR" in
@@ -188,7 +188,7 @@ echo "--- Copying the .keylayout converter ---"
 # The layout manager installs a converted layout in the user XKB tree without
 # sudo (user_layout_installer.py and the modules it imports). The file list has
 # one owner, install/xkb_helpers.sh, which a checkout install.sh runs too.
-# shellcheck source=../../static/ergopti_plus/linux/install/xkb_helpers.sh
+# shellcheck source=../../apps/ergoptia/linux/install/xkb_helpers.sh
 source "${LINUX_SRC}/install/xkb_helpers.sh"
 stage_xkb_helpers "${REPO_ROOT}/static/ergopti/linux" "${BUILD_DIR}/linux"
 

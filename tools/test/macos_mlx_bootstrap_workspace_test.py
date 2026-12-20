@@ -14,7 +14,7 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh"
+SOURCE = ROOT / "apps/ergoptia/macos/ai/engine/ensure-mlx-deps.sh"
 
 
 class WorkspaceOwnership(unittest.TestCase):

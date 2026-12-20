@@ -88,10 +88,7 @@ const NATIVE_LUA_EOL = process.platform === 'win32' ? '\r\n' : '\n';
 // The real live-updater probe must expose the same refused HTTP response while
 // its original assertion and exit remain red. No release or network is faked as
 // accepted: these children deliberately stop at the first release-check refusal.
-const updaterProbe = path.join(
-	ROOT,
-	'static/ergopti_plus/linux/tests/hardware/updater/run_live.lua'
-);
+const updaterProbe = path.join(ROOT, 'apps/ergoptia/linux/tests/hardware/updater/run_live.lua');
 const updaterDriver = repoPaths.abs('ergoptia.linux');
 // The live probe now loads the real Linux pause owner before any check.
 // These injected refusal observers must resolve driver and shared modules.
@@ -1131,7 +1128,7 @@ end
 	// the stand-in luajit answers the runner's registry query with it.
 	const logsRelative = AppDirs.segments('logs.linux', 'linux').join('/');
 	const runnerFixture = path.join(updaterScratch, 'runner');
-	const runnerRelative = 'static/ergopti_plus/linux/tests/hardware/updater/run_updater_live.sh';
+	const runnerRelative = 'apps/ergoptia/linux/tests/hardware/updater/run_updater_live.sh';
 	const runner = path.join(runnerFixture, runnerRelative);
 	fs.mkdirSync(path.dirname(runner), { recursive: true });
 	fs.copyFileSync(path.join(ROOT, runnerRelative), runner);
@@ -2084,7 +2081,7 @@ for (const [id, buildPackages] of [
 	assert.ok(!words.includes('luajit'), `${id} preparation hides a missing runtime dependency`);
 }
 const firstInstallFixture = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/linux/tests/distro/e2e_install.sh'),
+	path.join(ROOT, 'apps/ergoptia/linux/tests/distro/e2e_install.sh'),
 	'utf8'
 );
 assert.match(firstInstallFixture, /^mkdir -p "\$\{E2E_HOME\}\/ergopti\/tools\/build"$/m);
@@ -2101,7 +2098,7 @@ assert.ok(
 // copies only part of the checkout, so it must copy each folder that script
 // reads (a missing copy failed every distribution's first installation).
 const xkbHelpers = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/linux/install/xkb_helpers.sh'),
+	path.join(ROOT, 'apps/ergoptia/linux/install/xkb_helpers.sh'),
 	'utf8'
 );
 const xkbCheckout = /^XKB_HELPERS_CHECKOUT_FOLDER="\.\.\/([^"]+)"$/m.exec(xkbHelpers);
@@ -2666,7 +2663,7 @@ const testLinux = pipeline.job('test-linux');
  */
 function assertLinuxUnitFailureLog(job) {
 	const unit = pipeline.step(job, 'Run the driver unit test suite');
-	assert.strictEqual(pipeline.stepField(unit, 'working-directory'), 'static/ergopti_plus/linux');
+	assert.strictEqual(pipeline.stepField(unit, 'working-directory'), 'apps/ergoptia/linux');
 	assert.strictEqual(pipeline.stepField(unit, 'id'), 'linux_unit');
 	assert.strictEqual(pipeline.stepField(unit, 'shell'), 'bash');
 	// Only a module-group row the change impact plan keeps runs the Ubuntu suite;
@@ -2738,7 +2735,7 @@ const unitLogMutations = [
 	],
 	// A row that runs the whole suite instead of its group.
 	['-- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1', '-- luajit tests/run.lua 2>&1'],
-	['working-directory: static/ergopti_plus/linux', 'working-directory: static/ergopti_plus'],
+	['working-directory: apps/ergoptia/linux', 'working-directory: apps/ergoptia'],
 	[
 		"if: matrix.group && steps.unit-scope.outputs.run == 'true'\n        working-directory",
 		'working-directory'
@@ -2813,7 +2810,7 @@ const unitExcerptMutations = [
 	["failure() && !cancelled() && steps.linux_unit.outcome == 'failure'", 'failure()'],
 	['shell: bash', 'shell: sh'],
 	['shell: bash', 'shell: bash\n        continue-on-error: true'],
-	['shell: bash', 'shell: bash\n        working-directory: static/ergopti_plus/linux'],
+	['shell: bash', 'shell: bash\n        working-directory: apps/ergoptia/linux'],
 	['"$RUNNER_TEMP/linux-unit.log"', '"$RUNNER_TEMP/another.log"'],
 	['"$RUNNER_TEMP/linux-unit.log"', '"$RUNNER_TEMP/linux-unit.log" || true'],
 	['node tools/test/linux-unit-failure-excerpt.cjs', 'node tools/test/report.cjs']
@@ -3181,7 +3178,7 @@ assert.deepStrictEqual(distroIntegrationEvidenceProblems(integrationLinux), []);
 // same order, then one row per archive distribution of the authored install
 // map, every row run to the end, and the verdict expecting each row.
 const MODULE_GROUPS_SOURCE = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/linux/tests/support/module_groups.lua'),
+	path.join(ROOT, 'apps/ergoptia/linux/tests/support/module_groups.lua'),
 	'utf8'
 );
 const INSTALL_MAP = JSON.parse(

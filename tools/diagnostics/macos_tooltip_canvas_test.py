@@ -162,7 +162,7 @@ class SupervisorAdmissionControls(unittest.TestCase):
         self.assertEqual(probe.selected_version(self.root), "1.1.1")
 
     def test_changed_source_root_is_not_followed(self):
-        directory = self.root / "static/ergopti_plus"
+        directory = self.root / "apps/ergoptia"
         directory.mkdir(parents=True)
         target = self.root / "foreign"
         target.mkdir()
@@ -171,7 +171,7 @@ class SupervisorAdmissionControls(unittest.TestCase):
             probe.identities(self.root)
 
     def test_changed_source_descendant_is_not_followed(self):
-        directory = self.root / "static/ergopti_plus/macos"
+        directory = self.root / "apps/ergoptia/macos"
         directory.mkdir(parents=True)
         (directory / "foreign.lua").symlink_to(self.root / "other")
         with self.assertRaisesRegex(ValueError, "Redirected production"):
@@ -689,7 +689,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
         self.output.mkdir()
         self.source = self.root / "source"
         for relative in ("macos/init.lua", "_shared/sentinel.lua"):
-            target = self.source / "static/ergopti_plus" / relative
+            target = self.source / "apps/ergoptia" / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("-- actual source capture model\n")
         self.app = self.root / "Hammerspoon.app"
@@ -810,7 +810,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
                 self.root
                 / "script-native-overlay.app/Contents/Resources/static/ergopti_plus/macos/init.lua"
             ).read_bytes(),
-            (self.source / "static/ergopti_plus/macos/init.lua").read_bytes(),
+            (self.source / "apps/ergoptia/macos/init.lua").read_bytes(),
         )
 
     def test_canvas_failure_or_inherited_group_debt_refuses_before_copy_or_script_owner(self):

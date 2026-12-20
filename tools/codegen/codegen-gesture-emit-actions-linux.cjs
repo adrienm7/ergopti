@@ -33,7 +33,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const CATALOGUE = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
 const OUT = path.join(SP, 'linux', '_generated', 'gesture_emit_actions.lua');
 

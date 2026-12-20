@@ -34,7 +34,7 @@ if (isLocalWindowsHost()) {
 }
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'static', 'ergopti_plus', 'linux');
+const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'linux');
 const HELPER = path.join(DRIVER, 'install', 'compositor_focus.sh');
 const UUID = 'focus@ergopti.fr';
 

@@ -34,7 +34,7 @@ function run() {
 	// Each marker is triggered by a real move and authored once.
 	for (const marker of Edits.PLATFORM_MARKERS) {
 		// Once its step has landed, the trigger is no move and the marker is there.
-		const landed = fs.existsSync(path.join(REPO, 'static/ergopti_plus', marker.file));
+		const landed = fs.existsSync(path.join(REPO, 'apps/ergoptia', marker.file));
 		assert.ok(
 			map.has(marker.moves) || landed,
 			`${marker.file}: ${marker.moves} is no planned move`

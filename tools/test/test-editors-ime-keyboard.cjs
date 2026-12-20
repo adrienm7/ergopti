@@ -55,7 +55,7 @@ function fixture(name) {
 	context.window = context;
 	context.addEventListener = () => {};
 	context.getSelection = () => null;
-	const script = path.join(__dirname, `../../static/ergopti_plus/_shared/ui/${name}/script.js`);
+	const script = path.join(__dirname, `../../apps/ergoptia/_shared/ui/${name}/script.js`);
 	// The hotstring page loads the generated template registry and the engine and picker
 	// libraries before its own script; load the same files in the same order.
 	const page = fs.readFileSync(path.join(path.dirname(script), 'index.html'), 'utf8');

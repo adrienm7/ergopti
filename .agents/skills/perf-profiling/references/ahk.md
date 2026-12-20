@@ -7,7 +7,7 @@ Resolve `LogsDirPath` in `%LOCALAPPDATA%\Ergoptia\paths.toml`; empty means
 old `<ConfigDir>\autohotkey\logs\`. Derive the folder; do not treat an example
 as configuration.
 
-`static/ergopti_plus/windows/metrics/engine/perf/hotpath_profiler.ahk` uses QPC and emits
+`apps/ergoptia/windows/metrics/engine/perf/hotpath_profiler.ahk` uses QPC and emits
 `[HotPath] Slow <segment>: <ms> ms`. The default warning threshold is 5 ms, but
 `_HOTPATH_SLOW_MS_BY_SEGMENT` contains measured per-segment overrides. Read that
 map before interpreting missing lines or comparing counts. The log population
@@ -20,7 +20,7 @@ longer makes a line for its parent, and repeats within ten seconds are counted
 in the next line's "similar" figure, not printed. Exclude the errors-only mirror when aggregating the main
 log, or warnings are counted twice.
 
-`static/ergopti_plus/windows/core/logger/engine/boot_profiler.ahk` measures startup with
+`apps/ergoptia/windows/core/logger/engine/boot_profiler.ahk` measures startup with
 `A_TickCount`, whose coarse resolution makes zero mean "below one tick", not
 zero work. For uncovered code, use a standalone harness around production code
 with `QueryPerformanceCounter`, warm-up, a real input, and enough repetitions to

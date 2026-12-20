@@ -38,7 +38,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE_REL = '_shared/core/timing/data/constants.toml';
 const OUTPUT_LUA = path.join(SP, 'macos/_generated/registry_limits.lua');
 const OUTPUT_AHK = path.join(SP, 'windows/_generated/registry_limits.ahk');

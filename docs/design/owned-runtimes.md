@@ -47,7 +47,7 @@ exists but shares a port, an extension or settings with the user's copy) and
 **HOST** (the host's or the user's copy is used, at least in one format or
 path).
 
-Sources are `file:line` relative to `static/ergopti_plus/` unless they start
+Sources are `file:line` relative to `apps/ergoptia/` unless they start
 with `tools/` or `docs/`.
 
 The macOS and Linux tables are checked against the code:
@@ -83,7 +83,7 @@ own port 11435 and refuse 11434.
 
 1. **Karabiner on macOS cannot be fully owned while the user keeps theirs.**
    The VirtualHIDDevice DriverKit extension and its daemon are one system-wide
-   instance. ADR 011 decision 3 (`docs/adr/011-owned-karabiner-runtime.md:49`, under `static/ergopti_plus/`) makes the owned runtime quit
+   instance. ADR 011 decision 3 (`docs/adr/011-owned-karabiner-runtime.md:49`, under `apps/ergoptia/`) makes the owned runtime quit
    any other running Karabiner, which the new rule forbids (it says never stop
    the user's copy). Decided on 2026-10-27 (section 6.1): Tap-Hold on quits
    theirs, Tap-Hold off never activates ours; revised on 2026-10-31: the rule

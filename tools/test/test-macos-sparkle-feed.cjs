@@ -28,37 +28,25 @@ const buildScript = fs.readFileSync(
 	'utf8'
 );
 const launcherSource = fs.readFileSync(
-	path.join(
-		root,
-		'static',
-		'ergopti_plus',
-		'macos',
-		'launcher',
-		'Sources',
-		'ErgoptiPlus',
-		'main.swift'
-	),
+	path.join(root, 'apps', 'ergoptia', 'macos', 'launcher', 'Sources', 'ErgoptiPlus', 'main.swift'),
 	'utf8'
 );
 const menuSource = fs.readFileSync(
-	path.join(root, 'static', 'ergopti_plus', 'macos', 'menu', 'ui', 'init.lua'),
+	path.join(root, 'apps', 'ergoptia', 'macos', 'menu', 'ui', 'init.lua'),
 	'utf8'
 );
 const aboutSource = fs.readFileSync(
-	path.join(root, 'static', 'ergopti_plus', 'macos', 'updater', 'ui', 'menu_about.lua'),
+	path.join(root, 'apps', 'ergoptia', 'macos', 'updater', 'ui', 'menu_about.lua'),
 	'utf8'
 );
 const menuManifest = JSON.parse(
-	fs.readFileSync(
-		path.join(root, 'static/ergopti_plus/_shared/menu/data/menu_manifest.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(root, 'apps/ergoptia/_shared/menu/data/menu_manifest.json'), 'utf8')
 );
 const frequencyDeclaration = menuManifest.about_update_frequency_menu?.find(
 	(row) => row.id === 'update_check_interval'
 );
 const autoCheckSource = fs.readFileSync(
-	path.join(root, 'static', 'ergopti_plus', 'macos', 'updater', 'engine', 'auto_check.lua'),
+	path.join(root, 'apps', 'ergoptia', 'macos', 'updater', 'engine', 'auto_check.lua'),
 	'utf8'
 );
 const errors = [];
@@ -206,8 +194,8 @@ if (
 // the launcher must present every update window through its catalog driver.
 const launcherSourcesDir = path.join(
 	root,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'launcher',
 	'Sources',
@@ -1119,7 +1107,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1230,7 +1218,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1275,7 +1263,7 @@ try {
 	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
-		'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(nativeFile, 'utf8');
 	function assertServerExitDiagnosticSource(source) {
@@ -1376,7 +1364,7 @@ try {
 	assert.notEqual(diagnostic, undefined, 'real XCTest failures expose only closed server facts');
 	assert.equal(
 		annotation(diagnostic),
-		'::error title=Swift XCTest failure,file=static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=777::failed - ' +
+		'::error title=Swift XCTest failure,file=apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=777::failed - ' +
 			fixedFacts
 	);
 	assert.equal(verdict.exit_status, 1);
@@ -1401,7 +1389,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1439,7 +1427,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1619,7 +1607,7 @@ try {
 	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
-		'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(nativeFile, 'utf8');
 	function assertSignerApplicationFacts(source) {
@@ -1779,7 +1767,7 @@ try {
 	const { evaluate, annotation } = require('../diagnostics/swift_xctest_evidence.cjs');
 	const file = path.join(
 		root,
-		'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(file, 'utf8');
 	const child = fs.readFileSync(
@@ -1890,7 +1878,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1952,7 +1940,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2011,7 +1999,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2092,7 +2080,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2158,7 +2146,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2239,7 +2227,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2302,17 +2290,17 @@ try {
 	try {
 		for (const relative of [
 			'tools/build/launcher_localizations.py',
-			'static/ergopti_plus/_shared/core/text/data/identifiers.sh',
-			'static/ergopti_plus/macos/ai/engine/network-retry.sh',
-			'static/ergopti_plus/_shared/core/network/data/route_origins.json',
+			'apps/ergoptia/_shared/core/text/data/identifiers.sh',
+			'apps/ergoptia/macos/ai/engine/network-retry.sh',
+			'apps/ergoptia/_shared/core/network/data/route_origins.json',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			'LICENSE',
 			'CNAME',
 			'tools/lib/app-metadata.cjs',
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
-			'static/ergopti_plus/_shared/core/text/data/app_metadata.json',
-			'static/ergopti_plus/_shared/core/text/data/identifiers.json'
+			'apps/ergoptia/_shared/core/text/data/app_metadata.json',
+			'apps/ergoptia/_shared/core/text/data/identifiers.json'
 		]) {
 			const destination = path.join(repository, relative);
 			fs.mkdirSync(path.dirname(destination), { recursive: true });

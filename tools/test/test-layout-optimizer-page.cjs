@@ -422,8 +422,8 @@ check(
 	const windowsHost = read(
 		path.join(
 			REPO_ROOT,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'windows',
 			'layouts',
 			'ui',

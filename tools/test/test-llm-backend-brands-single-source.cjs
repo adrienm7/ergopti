@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const brands = JSON.parse(
 	fs.readFileSync(path.join(SP, '_shared', 'ai', 'data', 'backends.json'), 'utf8')
 );

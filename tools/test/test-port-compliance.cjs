@@ -38,25 +38,25 @@ const { shared } = require('../lib/paths.cjs');
 const ROOT = path.join(__dirname, '../..');
 const CONTRACTS_PATH = shared('core/ports/contracts.json');
 const AHK_ADAPTERS_DIRS = [
-	path.join(ROOT, 'static/ergopti_plus/windows/updater/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/shortcuts/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/layouts/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/hotstrings/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/diagnostics/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/clipboard/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/apps/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/ai/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/tray/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/platform/system'),
-	path.join(ROOT, 'static/ergopti_plus/windows/platform/input'),
-	path.join(ROOT, 'static/ergopti_plus/windows/platform/focus'),
-	path.join(ROOT, 'static/ergopti_plus/windows/core/ui/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/core/process/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/core/network/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/core/lifecycle'),
-	path.join(ROOT, 'static/ergopti_plus/windows/core/fs/adapters'),
-	path.join(ROOT, 'static/ergopti_plus/windows/core/events'),
-	path.join(ROOT, 'static/ergopti_plus/windows/core/crypto')
+	path.join(ROOT, 'apps/ergoptia/windows/updater/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/shortcuts/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/layouts/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/hotstrings/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/diagnostics/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/clipboard/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/apps/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/ai/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/tray/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/platform/system'),
+	path.join(ROOT, 'apps/ergoptia/windows/platform/input'),
+	path.join(ROOT, 'apps/ergoptia/windows/platform/focus'),
+	path.join(ROOT, 'apps/ergoptia/windows/core/ui/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/core/process/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/core/network/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/core/lifecycle'),
+	path.join(ROOT, 'apps/ergoptia/windows/core/fs/adapters'),
+	path.join(ROOT, 'apps/ergoptia/windows/core/events'),
+	path.join(ROOT, 'apps/ergoptia/windows/core/crypto')
 ];
 
 const PASS = '✓';
@@ -269,7 +269,7 @@ if (validHeaderInventory) pass('HTTP redirect sensitive-header inventory is vali
 else fail('HTTP redirect sensitive-header inventory is valid and unique');
 
 const macHttpSource = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/macos/core/network/adapters/http_client.lua'),
+	path.join(ROOT, 'apps/ergoptia/macos/core/network/adapters/http_client.lua'),
 	'utf8'
 );
 const macHeaderBlock = macHttpSource.match(/local SENSITIVE_HEADERS = \{([\s\S]*?)\n\}/);

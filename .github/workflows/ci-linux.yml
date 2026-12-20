@@ -92,7 +92,7 @@ jobs:
   # ─────────────────────────────────────────────────
   # The lane's entry job: the only one of this file that needs nothing.
   # Two kinds of rows, told apart by the key each one sets:
-  #   group   one per domain group of static/ergopti_plus/linux/tests/support/
+  #   group   one per domain group of apps/ergoptia/linux/tests/support/
   #           module_groups.lua (run.lua --module=<group>) on Ubuntu's LuaJIT;
   #           the groups partition the suite, so these rows together run every
   #           test module exactly once. They must equal those groups, in order,
@@ -150,7 +150,7 @@ jobs:
 
       - name: Run the driver unit test suite
         if: matrix.group && steps.unit-scope.outputs.run == 'true'
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         # Wrapped in the unified reporter: streams output unchanged, exits with the
         # runner's code (CI gating preserved), and emits GitHub annotations + a JSON
         # summary on failure. report.cjs lives at the repo root tools/.
@@ -380,7 +380,7 @@ jobs:
 
       - name: Run the driver integration tests
         if: matrix.group == 'driver'
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         id: linux_integration
         shell: bash
         run: |
@@ -431,8 +431,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -B static/ergopti_plus/linux/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py
-          python3 static/ergopti_plus/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/layouts/adapters/xkb_source_probe.lua"
+          python3 -B apps/ergoptia/linux/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py
+          python3 apps/ergoptia/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/layouts/adapters/xkb_source_probe.lua"
         timeout-minutes: 7
 
       - name: Retain actual LuaJIT XI2 diagnostic evidence
@@ -455,8 +455,8 @@ jobs:
         if: ${{ !cancelled() && matrix.group == 'native' }}
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends x11-xkb-utils
-          python3 static/ergopti_plus/linux/tests/hardware/run_x11_input_source_switch.py
-          python3 static/ergopti_plus/linux/tests/hardware/layouts/run_xkb_group_name_identity.py
+          python3 apps/ergoptia/linux/tests/hardware/run_x11_input_source_switch.py
+          python3 apps/ergoptia/linux/tests/hardware/layouts/run_xkb_group_name_identity.py
         timeout-minutes: 3
 
       # The integration group on THIS distribution's own LuaJIT, as one row per
@@ -640,7 +640,7 @@ jobs:
         # Exercises the hotstring engine against 8 hand-coded scenarios
         # and all shared corpus vectors (vectors.json).
         # Exit 0 = all pass, 1 = at least one failure.
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -692,7 +692,7 @@ jobs:
 
       - name: Install prerequisites for Launch option-looking application ids through actual GTK desktop entries
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -709,7 +709,7 @@ jobs:
 
       - name: Launch option-looking application ids through actual GTK desktop entries
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -727,7 +727,7 @@ jobs:
 
       - name: Install prerequisites for Terminate real descendants after their process leader exits
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -744,7 +744,7 @@ jobs:
 
       - name: Terminate real descendants after their process leader exits
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -761,7 +761,7 @@ jobs:
 
       - name: Reject real ENOSPC write and buffered-close failures
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -778,7 +778,7 @@ jobs:
 
       - name: Install prerequisites for Derive encryption keys from the actual D-Bus machine ID
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -795,7 +795,7 @@ jobs:
 
       - name: Derive encryption keys from the actual D-Bus machine ID
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -814,7 +814,7 @@ jobs:
 
       - name: Reject unsuccessful at-rest cryptography receipts
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -831,7 +831,7 @@ jobs:
 
       - name: Reject unsuccessful native process supervision receipts
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -848,7 +848,7 @@ jobs:
 
       - name: Refuse incomplete native diagnostics exports
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -865,7 +865,7 @@ jobs:
 
       - name: Preserve current SQLite device schema and its native readers
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -882,7 +882,7 @@ jobs:
 
       - name: Preserve native SQLite device registration and refused transactions
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -899,7 +899,7 @@ jobs:
 
       - name: Preserve SQLite event IDs across native collectors and invalid cursors
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -917,7 +917,7 @@ jobs:
 
       - name: Preserve literal SQLite filesystem paths through native CLI arguments
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -936,7 +936,7 @@ jobs:
 
       - name: Reject silent SQLite failures without staging typed SQL
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -953,7 +953,7 @@ jobs:
 
       - name: Reject failed native SQLite migration and dashboard rows
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -970,7 +970,7 @@ jobs:
 
       - name: Preserve actual SQLite metric literals and application filters
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -987,7 +987,7 @@ jobs:
 
       - name: Preserve native decrypted migration values and foreign ownership
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1005,7 +1005,7 @@ jobs:
 
       - name: Isolate SQLite from an actual disposable user's personal init
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1040,7 +1040,7 @@ jobs:
 
       - name: Keep native shell capture failures free of caller text
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1057,7 +1057,7 @@ jobs:
 
       - name: Refuse truncated native process names and arguments
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1074,7 +1074,7 @@ jobs:
 
       - name: Check native path existence without opening readable streams
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1091,7 +1091,7 @@ jobs:
 
       - name: Read the X11 clipboard owner's timestamp through libX11 under Xvfb
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1108,7 +1108,7 @@ jobs:
 
       - name: Delete files using native permission and symlink receipts
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1125,7 +1125,7 @@ jobs:
 
       - name: Refuse truncated native paths and retain literal filenames
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1142,7 +1142,7 @@ jobs:
 
       - name: Retain native timer ownership across garbage collection
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1159,7 +1159,7 @@ jobs:
 
       - name: Preserve process baselines after native snapshot refusal
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1176,7 +1176,7 @@ jobs:
 
       - name: Retire native logger channels after failed writes or flushes
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1193,7 +1193,7 @@ jobs:
 
       - name: Stop the native event loop without retiring foreign resources
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1210,7 +1210,7 @@ jobs:
 
       - name: Retain native event-loop ownership during callback reentry
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1228,7 +1228,7 @@ jobs:
 
       - name: Refuse non-finite native timer and deferred durations
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1246,7 +1246,7 @@ jobs:
 
       - name: Refuse non-finite native event-loop periods before allocation
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1264,7 +1264,7 @@ jobs:
 
       - name: Isolate actual callback error objects without invoking their formatters
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1286,7 +1286,7 @@ jobs:
 
       - name: Project native modifier-hold statistics into actual dashboard consumers
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1304,7 +1304,7 @@ jobs:
 
       - name: Refuse malformed release pages through existing strict JSON admission
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1322,7 +1322,7 @@ jobs:
 
       - name: Isolate terminal callback diagnostics with real provider TLS receipts
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1342,7 +1342,7 @@ jobs:
 
       - name: Preserve additional synthetic sources through native SQLite projections
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1364,7 +1364,7 @@ jobs:
 
       - name: Preserve pending synthetic source labels in native live projections
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1382,7 +1382,7 @@ jobs:
 
       - name: Accumulate arbitrary ngram source keys across native SQLite conflicts
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1404,7 +1404,7 @@ jobs:
 
       - name: Encode literal synthetic source keys through native SQLite
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1422,7 +1422,7 @@ jobs:
 
       - name: Roll back refused ngram groups and trigger effects in native SQLite
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1440,7 +1440,7 @@ jobs:
 
       - name: Preserve cumulative system-day metrics across native restarts
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1467,7 +1467,7 @@ jobs:
 
       - name: Retain canonical backspace unigrams through native SQLite
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1492,7 +1492,7 @@ jobs:
 
       - name: Preserve canonical Unicode character classes through native SQLite
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1510,7 +1510,7 @@ jobs:
 
       - name: Propagate native fallback wait refusal and retain healthy recovery
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1528,7 +1528,7 @@ jobs:
 
       - name: Keep manual correction markers out of canonical character totals
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1546,7 +1546,7 @@ jobs:
 
       - name: Preserve hourly manual corrections and cumulative error histograms
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1564,7 +1564,7 @@ jobs:
 
       - name: Project directed application transitions with independent native SQL controls
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1584,7 +1584,7 @@ jobs:
 
       - name: Publish native layout counts in the canonical shared manifest field
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1602,7 +1602,7 @@ jobs:
 
       - name: Recover same-revision native reads without caching a refused manifest
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1622,7 +1622,7 @@ jobs:
 
       - name: Roll back refused raw batches before the public flush retry
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1648,7 +1648,7 @@ jobs:
 
       - name: Preserve absent SQL scalars at the native Reader boundary
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1666,7 +1666,7 @@ jobs:
 
       - name: Preserve native n-gram text through SQLite JSON projection
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1684,7 +1684,7 @@ jobs:
 
       - name: Keep native event dates on the real local calendar day
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1703,7 +1703,7 @@ jobs:
 
       - name: Preserve fractional WPM through native collector and SQLite writes
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1721,7 +1721,7 @@ jobs:
 
       - name: Preserve supplied histogram key bytes in real SQLite
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1739,7 +1739,7 @@ jobs:
 
       - name: Roll back native category and score edits after SQLite refusal
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1757,7 +1757,7 @@ jobs:
 
       - name: Read actual canonical XKB symbol lists outside quoted metadata
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1774,7 +1774,7 @@ jobs:
 
       - name: Parse actual canonical XKB keys without quoted declaration collisions
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1791,7 +1791,7 @@ jobs:
 
       - name: Parse actual canonical XKB blocks without quoted metadata collisions
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1808,7 +1808,7 @@ jobs:
 
       - name: Preserve UTF-8 boundaries in native provider error diagnostics
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1826,7 +1826,7 @@ jobs:
 
       - name: Refuse malformed structured provider completions through strict JSON
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1844,7 +1844,7 @@ jobs:
 
       - name: Refuse provider error envelopes before publishing completion text
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1862,7 +1862,7 @@ jobs:
 
       - name: Preserve complete native SQLite metadata scalar values
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1880,7 +1880,7 @@ jobs:
 
       - name: Dispatch provider requests through verified IPv4 and IPv6 TLS
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1898,7 +1898,7 @@ jobs:
 
       - name: Admit file watches only after native activation succeeds
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1915,7 +1915,7 @@ jobs:
 
       - name: Hash real files across path boundaries and permission failures
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1932,7 +1932,7 @@ jobs:
 
       - name: Hash independent byte vectors through real OpenSSL
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1949,7 +1949,7 @@ jobs:
 
       - name: Refuse failed native SHA-256 fallback output
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1966,7 +1966,7 @@ jobs:
 
       - name: Split native SQLite history at calendar-day boundaries
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -1983,7 +1983,7 @@ jobs:
 
       - name: Preserve empty native HTTP fields and existing metadata validation
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2001,7 +2001,7 @@ jobs:
 
       - name: Preserve asset identity in native release metadata
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2019,7 +2019,7 @@ jobs:
 
       - name: Decode native release notes exactly once
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2037,7 +2037,7 @@ jobs:
 
       - name: Decode native release tags from the selected JSON object
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2055,7 +2055,7 @@ jobs:
 
       - name: Decode native release publication times at their JSON field
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2073,7 +2073,7 @@ jobs:
 
       - name: Decode the selected release object's own prerelease Boolean
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2091,7 +2091,7 @@ jobs:
 
       - name: Reject nested arrays instead of offering their release objects
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2109,7 +2109,7 @@ jobs:
 
       - name: Reject interrupted conditional release responses before cache reuse
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2127,7 +2127,7 @@ jobs:
 
       - name: Refuse truncated native curl config URLs
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2144,7 +2144,7 @@ jobs:
 
       - name: Keep caller HTTP credentials at their original native origin
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2161,7 +2161,7 @@ jobs:
 
       - name: Preserve native POST redirect method and body semantics
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2178,7 +2178,7 @@ jobs:
 
       - name: Preserve TLS on native HTTP redirect hops
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2195,7 +2195,7 @@ jobs:
 
       - name: Refuse shortened native shell commands and stdin scripts
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2212,7 +2212,7 @@ jobs:
 
       - name: Preflight HTTP replacements before retiring their native owner
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2229,7 +2229,7 @@ jobs:
 
       - name: Refuse header injection before native HTTP owner replacement
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2246,7 +2246,7 @@ jobs:
 
       - name: Deliver large literal POST bodies through native anonymous pipes
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2263,7 +2263,7 @@ jobs:
 
       - name: Admit regular write destinations before truncation or append
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2282,7 +2282,7 @@ jobs:
 
       - name: Retain native POST resources after simulated cleanup refusal
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2299,7 +2299,7 @@ jobs:
 
       - name: Send literal at-prefixed HTTP bodies without native file loading
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2316,7 +2316,7 @@ jobs:
 
       - name: Refuse non-HTTP native file and protocol transports
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2333,7 +2333,7 @@ jobs:
 
       - name: Isolate native HTTP policy from inherited personal curl config
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2350,7 +2350,7 @@ jobs:
 
       - name: Refuse foreign JSON staging and preserve kernel write failures
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2367,7 +2367,7 @@ jobs:
 
       - name: Inspect occupied JSON recovery paths without opening native endpoints
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2384,7 +2384,7 @@ jobs:
 
       - name: Preserve competing JSON backups at native publication
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2402,7 +2402,7 @@ jobs:
 
       - name: Preserve release-page associations after failed native validator saves
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2455,7 +2455,7 @@ jobs:
 
       - name: Install native virtual audio locale prerequisites
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2476,7 +2476,7 @@ jobs:
 
       - name: Parse native virtual audio state independently of user locale
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2494,7 +2494,7 @@ jobs:
 
       - name: Resolve native roots with literal POSIX bytes and the actual cwd
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2512,7 +2512,7 @@ jobs:
 
       - name: Reject native special JSON storage sources without blocking
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2530,7 +2530,7 @@ jobs:
 
       - name: Reject native special file sources in the generic and updater read ports
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2548,7 +2548,7 @@ jobs:
 
       - name: Reject special native diagnostic metadata sources
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2566,7 +2566,7 @@ jobs:
 
       - name: Reject special native build-stamp version sources
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2584,7 +2584,7 @@ jobs:
 
       - name: Preserve native file-read and close failure receipts
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2602,7 +2602,7 @@ jobs:
 
       - name: Hand off native restart relays after real zombie targets exit
         if: ${{ !cancelled() && matrix.shard == 'updater' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2620,7 +2620,7 @@ jobs:
 
       - name: Enforce exact native buffered HTTP body limits
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         env:
           LUA_PATH: './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
         run: |
@@ -2639,7 +2639,7 @@ jobs:
 
       - name: Preserve literal HTTP targets through every native curl method
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2656,7 +2656,7 @@ jobs:
 
       - name: Retire native HTTP and digest process owners
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2673,7 +2673,7 @@ jobs:
 
       - name: Preserve JSON stores after native read refusals
         if: ${{ !cancelled() && matrix.shard == 'platform-metrics' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2722,7 +2722,7 @@ jobs:
           fi
       - name: Round-trip real events through the kernel
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         # Root because /dev/uinput is root-owned until the udev rule that
         # install.sh --setup-perms writes is in place. `sudo env` rather than
         # `sudo -E` so the path is set explicitly and does not depend on which
@@ -2749,7 +2749,7 @@ jobs:
       # nothing about whether the desktop still sees the device).
       - name: Hold the grab under an interleaved burst
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2766,7 +2766,7 @@ jobs:
 
       - name: Install prerequisites for Resolve real system keymaps
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2790,7 +2790,7 @@ jobs:
       # assumptions.
       - name: Resolve real system keymaps
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2807,7 +2807,7 @@ jobs:
 
       - name: Preserve native localectl layout and variant alignment
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2824,7 +2824,7 @@ jobs:
 
       - name: Refuse malformed UTF-8 inverse plans before and after layout load
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2842,7 +2842,7 @@ jobs:
 
       - name: Install prerequisites for Qualify actual X11 physical shortcut sources
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2861,7 +2861,7 @@ jobs:
       # receipts. It does not claim physical keyboard or native Wayland input.
       - name: Qualify actual X11 physical shortcut sources
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2896,7 +2896,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          python3 static/ergopti_plus/linux/tests/hardware/layouts/run_xi2_property_cookies.py "$RUNNER_TEMP/linux-xi2-property-cookies" 2>&1 | tee "$RUNNER_TEMP/linux-xi2-property-cookies.log"
+          python3 apps/ergoptia/linux/tests/hardware/layouts/run_xi2_property_cookies.py "$RUNNER_TEMP/linux-xi2-property-cookies" 2>&1 | tee "$RUNNER_TEMP/linux-xi2-property-cookies.log"
           xi2_pipeline_status=("${PIPESTATUS[@]}")
           set -e
           if [ "${#xi2_pipeline_status[@]}" -ne 2 ]; then exit 1; fi
@@ -2961,7 +2961,7 @@ jobs:
 
       - name: Install prerequisites for Detect and read the keymap on a real X11 and a real Wayland
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -2988,7 +2988,7 @@ jobs:
       # nothing.
       - name: Detect and read the keymap on a real X11 and a real Wayland
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3043,7 +3043,7 @@ jobs:
 
       - name: Install prerequisites for The container proofs
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3069,7 +3069,7 @@ jobs:
       # the hook at the next device watchdog tick.
       - name: The container proofs
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3086,7 +3086,7 @@ jobs:
 
       - name: Install prerequisites for Load the number-row options into a real X server
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3108,7 +3108,7 @@ jobs:
       # daemon and no Wayland compositor is involved; those need a real desktop.
       - name: Load the number-row options into a real X server
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3130,7 +3130,7 @@ jobs:
       # server and read back with xkbcomp, Kana on AltGr included.
       - name: Install a layout source and load it into a real X server
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3153,7 +3153,7 @@ jobs:
       # No systemd unit is involved; that restart needs a user session.
       - name: Restart the daemon through the local reload control
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3174,7 +3174,7 @@ jobs:
       # the runner's network, so every step must answer, not pass.
       - name: Run the field checks without a click
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3191,7 +3191,7 @@ jobs:
 
       - name: Install prerequisites for The tray binding names libraries and symbols that exist
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3216,7 +3216,7 @@ jobs:
       # stub answers to whatever name the binding asks for.
       - name: The tray binding names libraries and symbols that exist
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3233,7 +3233,7 @@ jobs:
 
       - name: Install prerequisites for The tray icon registers with a StatusNotifier host
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3259,7 +3259,7 @@ jobs:
       # row's image (a language flag, an app icon) as its PNG icon-data.
       - name: The tray icon registers with a StatusNotifier host
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3326,7 +3326,7 @@ jobs:
       # and v1 again when a later global comes without the list.
       - name: The compositor focus worker admits only the desktop on a real session bus
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3403,7 +3403,7 @@ jobs:
           for _ in $(seq 100); do [ -s "$display_file" ] && break; sleep 0.1; done
           test -s "$display_file"
           DISPLAY=":$(head -n 1 "$display_file")" GDK_BACKEND=x11 dbus-run-session -- \
-            luajit static/ergopti_plus/linux/tests/hardware/run_dialog_keyboard_walk.lua
+            luajit apps/ergoptia/linux/tests/hardware/run_dialog_keyboard_walk.lua
           else
               exit 1
           fi
@@ -3417,7 +3417,7 @@ jobs:
       # LuaJIT and luv come from the owned dialog host's prerequisites above.
       - name: Ergopti's own Python downloads, verifies and runs
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3470,7 +3470,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/core/run_atspi_focus.sh
+          bash apps/ergoptia/linux/tests/hardware/core/run_atspi_focus.sh
           else
               exit 1
           fi
@@ -3489,8 +3489,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/test_x11_window_manager.py
-          python3 static/ergopti_plus/linux/tests/hardware/core/run_secure_focus_watch.py
+          python3 apps/ergoptia/linux/tests/hardware/test_x11_window_manager.py
+          python3 apps/ergoptia/linux/tests/hardware/core/run_secure_focus_watch.py
           else
               exit 1
           fi
@@ -3508,8 +3508,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/ai/test_llm_selection_focus_state.py
-          python3 static/ergopti_plus/linux/tests/hardware/ai/run_llm_selection_focus.py
+          python3 apps/ergoptia/linux/tests/hardware/ai/test_llm_selection_focus_state.py
+          python3 apps/ergoptia/linux/tests/hardware/ai/run_llm_selection_focus.py
           else
               exit 1
           fi
@@ -3530,7 +3530,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          timeout 180s bash static/ergopti_plus/linux/tests/hardware/run_gtk_fields_live.sh tests/hardware/run_shortcut_transforms_live.lua
+          timeout 180s bash apps/ergoptia/linux/tests/hardware/run_gtk_fields_live.sh tests/hardware/run_shortcut_transforms_live.lua
           else
               exit 1
           fi
@@ -3551,7 +3551,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          timeout 180s bash static/ergopti_plus/linux/tests/hardware/run_gtk_fields_live.sh tests/hardware/hotstrings/run_fields_live.lua
+          timeout 180s bash apps/ergoptia/linux/tests/hardware/run_gtk_fields_live.sh tests/hardware/hotstrings/run_fields_live.lua
           else
               exit 1
           fi
@@ -3587,7 +3587,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/core/run_keyring_receipts.sh
+          bash apps/ergoptia/linux/tests/hardware/core/run_keyring_receipts.sh
           else
               exit 1
           fi
@@ -3622,7 +3622,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/core/run_desktop_actions_live.sh
+          bash apps/ergoptia/linux/tests/hardware/core/run_desktop_actions_live.sh
           else
               exit 1
           fi
@@ -3659,7 +3659,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          timeout 180s bash static/ergopti_plus/linux/tests/hardware/run_file_manager_actions_live.sh
+          timeout 180s bash apps/ergoptia/linux/tests/hardware/run_file_manager_actions_live.sh
           else
               exit 1
           fi
@@ -3694,7 +3694,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/clipboard/run_clipboard_owner_wayland.sh
+          bash apps/ergoptia/linux/tests/hardware/clipboard/run_clipboard_owner_wayland.sh
           else
               exit 1
           fi
@@ -3702,7 +3702,7 @@ jobs:
 
       - name: Install prerequisites for Launch the bounded accessibility helper with Lua interpreter options
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3719,7 +3719,7 @@ jobs:
 
       - name: Launch the bounded accessibility helper with Lua interpreter options
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -3785,7 +3785,7 @@ jobs:
             ERGOPTI_DEV_RELEASE_CHANNEL="$ERGOPTI_DEV_RELEASE_CHANNEL" \
             ERGOPTI_DEV_RELEASE_TAG="$ERGOPTI_DEV_RELEASE_TAG" \
             ERGOPTI_DEV_RELEASE_VERSION="$ERGOPTI_DEV_RELEASE_VERSION" \
-            bash static/ergopti_plus/linux/tests/hardware/run_daemon_live.sh
+            bash apps/ergoptia/linux/tests/hardware/run_daemon_live.sh
           else
               exit 1
           fi
@@ -3825,7 +3825,7 @@ jobs:
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
           sudo modprobe uinput
-          timeout 300s sudo bash static/ergopti_plus/linux/tests/hardware/run_pointer_metrics_live.sh
+          timeout 300s sudo bash apps/ergoptia/linux/tests/hardware/run_pointer_metrics_live.sh
           else
               exit 1
           fi
@@ -3843,7 +3843,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          (cd static/ergopti_plus/linux && LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" xvfb-run -a luajit tests/hardware/clipboard/run_owner.lua x11)
+          (cd apps/ergoptia/linux && LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" xvfb-run -a luajit tests/hardware/clipboard/run_owner.lua x11)
           else
               exit 1
           fi
@@ -3884,7 +3884,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/updater/run_updater_live.sh
+          bash apps/ergoptia/linux/tests/hardware/updater/run_updater_live.sh
           else
               exit 1
           fi
@@ -4037,7 +4037,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/core/run_managed_ollama_route_plan.py
+          python3 apps/ergoptia/linux/tests/hardware/core/run_managed_ollama_route_plan.py
           else
               exit 1
           fi
@@ -4055,7 +4055,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/run_owned_ollama_container.py
+          python3 apps/ergoptia/linux/tests/hardware/run_owned_ollama_container.py
           else
               exit 1
           fi
@@ -4072,7 +4072,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/core/run_local_servers_container.py
+          python3 apps/ergoptia/linux/tests/hardware/core/run_local_servers_container.py
           else
               exit 1
           fi
@@ -4274,11 +4274,11 @@ jobs:
           curl -fsSL https://ollama.com/install.sh | sh
           # The Linux client asks only Ergopti's own port (defaults.json); a
           # daemon the installer may start on the stock port is left alone.
-          port="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["llm_ollama_owned_port"])' static/ergopti_plus/_shared/ai/data/defaults.json)"
+          port="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["llm_ollama_owned_port"])' apps/ergoptia/_shared/ai/data/defaults.json)"
           (OLLAMA_HOST="127.0.0.1:$port" ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &) || true
           for _ in $(seq 1 60); do curl -sf "http://127.0.0.1:$port/api/tags" >/dev/null && break; sleep 1; done
           OLLAMA_HOST="127.0.0.1:$port" ollama pull qwen2.5:0.5b
-          cd static/ergopti_plus/linux
+          cd apps/ergoptia/linux
           HOME="$(mktemp -d)" XDG_CONFIG_HOME= \
             LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' \
             luajit tests/hardware/ai/run_ollama_live.lua qwen2.5:0.5b
@@ -4302,7 +4302,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() && matrix.shard == 'network-ai' }}
         run: |
           set -euo pipefail
-          python3 static/ergopti_plus/linux/tests/hardware/ai/run_ollama_runtime_acceptance.py \
+          python3 apps/ergoptia/linux/tests/hardware/ai/run_ollama_runtime_acceptance.py \
             --repository "$GITHUB_WORKSPACE" \
             --evidence "$RUNNER_TEMP/ollama-runtime-acceptance" \
             --lua luajit
@@ -4330,7 +4330,7 @@ jobs:
       # QUINTTAP only at five slots, so a five-slot device must read back as five.
       - name: A virtual touchpad, described by the kernel and read back
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4365,7 +4365,7 @@ jobs:
         # below was skipped on its first outing for exactly that reason, so its
         # question went unanswered for a whole cycle.
         if: ${{ !cancelled() && matrix.shard == 'input-display' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4435,7 +4435,7 @@ jobs:
 
       - name: Keep virtual screenshots inside literal private paths
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4475,7 +4475,7 @@ jobs:
 
       - name: Successful native model pulls retire stale retries
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4494,7 +4494,7 @@ jobs:
 
       - name: Install prerequisites for Preserve literal desktop notification text
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4511,7 +4511,7 @@ jobs:
 
       - name: Preserve literal desktop notification text
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4569,7 +4569,7 @@ jobs:
 
       - name: The webview push reaches a real WebKit page
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4615,7 +4615,7 @@ jobs:
       # its own stayed empty while the push test above stayed green.
       - name: A page's own request is answered in real WebKit
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4638,7 +4638,7 @@ jobs:
       # it and the composer host installs it, then the server's keymap is read back.
       - name: Install a layout source from the editor in the daemon's WebView
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4665,7 +4665,7 @@ jobs:
       # and a daemon with a WebView open died with SIGSEGV.
       - name: The reload signal survives an in-process WebView
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4685,7 +4685,7 @@ jobs:
 
       - name: Typing NONE clears actual WebKit rows and retains ALL controls
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4711,7 +4711,7 @@ jobs:
       # toplevel (native UI audit, linux-webview).
       - name: The hotstring editor refuses, saves, closes and retires in real WebKit
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4736,7 +4736,7 @@ jobs:
       # (native UI audit, linux-diagnostics LDG-003).
       - name: The diagnostics window admits its native timer and retires it in real WebKit
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4785,7 +4785,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          timeout 900s bash static/ergopti_plus/linux/tests/hardware/ai/run_model_browser_runtime_webkit.sh
+          timeout 900s bash apps/ergoptia/linux/tests/hardware/ai/run_model_browser_runtime_webkit.sh
           else
               exit 1
           fi
@@ -4793,7 +4793,7 @@ jobs:
 
       - name: Install prerequisites for The release list window lists GitHub's releases in real WebKit
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4814,7 +4814,7 @@ jobs:
       # release is one: the window listed nothing.
       - name: The release list window lists GitHub's releases in real WebKit
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -4836,7 +4836,7 @@ jobs:
 
       - name: Install prerequisites for The WPM widget and tray readout draw on a real display
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4858,7 +4858,7 @@ jobs:
       # existed and read stats with no speed in them: it drew nothing anywhere.
       - name: The WPM widget and tray readout draw on a real display
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4898,7 +4898,7 @@ jobs:
       # than a pixel, at 4.8:1, until the glyph was outlined.
       - name: The preview's category glyphs read at 7:1 on their chips
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -4931,7 +4931,7 @@ jobs:
       # builds the HTML itself and splices the trap in right after <head>.
       - name: What each page raises while loading
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
@@ -5343,7 +5343,7 @@ jobs:
           set -euo pipefail
           # Checkout's temporary HOME does not carry ownership admission into this step.
           test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
-          source static/ergopti_plus/linux/install/native_source_build.sh
+          source apps/ergoptia/linux/install/native_source_build.sh
           native_source_compile_probe "$GITHUB_WORKSPACE/static/ergopti_plus/linux/updater/native"
 
       - name: Create the installation user
@@ -5363,7 +5363,7 @@ jobs:
 
       - name: Install as an ordinary user without runtime dependencies
         if: env.INSTALL_KIND == 'install'
-        working-directory: static/ergopti_plus/linux
+        working-directory: apps/ergoptia/linux
         # The installer owns user files; only its real permission helper gets
         # sudo. There is no user session bus, so startup must use XDG autostart.
         # Running as root with a different HOME is not an ordinary user install.
@@ -5441,7 +5441,7 @@ jobs:
         run: |
           set -euo pipefail
           export ERGOPTI_E2E_DOCKER_ARGS="-e ERGOPTI_E2E_PREP -e ERGOPTI_E2E_KNOWN_LIMITATIONS=${{ env.INSTALL_KNOWN || '' }}"
-          bash static/ergopti_plus/linux/tests/distro/run_in_docker.sh '${{ env.INSTALL_IMAGE }}' \
+          bash apps/ergoptia/linux/tests/distro/run_in_docker.sh '${{ env.INSTALL_IMAGE }}' \
             | tee "$RUNNER_TEMP/first-install.log"
 
       - name: Record mandatory first-install evidence
@@ -5558,7 +5558,7 @@ jobs:
               exit 1
           fi
           echo "LUA_PATH from the installed wrapper: $LUA_PATH"
-          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" static/ergopti_plus/linux/tests/hardware/installed_layout_check.lua \
+          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" apps/ergoptia/linux/tests/hardware/installed_layout_check.lua \
               /usr/lib/ergopti/_shared
 
       - name: Record mandatory .deb smoke evidence (deb)
@@ -5632,7 +5632,7 @@ jobs:
               echo "::error::/usr/bin/ergoptia no longer exports LUA_PATH and its private LUA_CPATH — this check read nothing."
               exit 1
           fi
-          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" static/ergopti_plus/linux/tests/hardware/installed_layout_check.lua \
+          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" apps/ergoptia/linux/tests/hardware/installed_layout_check.lua \
               /usr/lib/ergopti/_shared
 
       - name: Record mandatory .rpm smoke evidence (rpm)
@@ -5746,7 +5746,7 @@ jobs:
               exit 1
           fi
           source "$root/network-runtime-env.sh" "$(pwd)/squashfs-root/usr" "$root"
-          "$luajit_bin" static/ergopti_plus/linux/tests/hardware/installed_layout_check.lua \
+          "$luajit_bin" apps/ergoptia/linux/tests/hardware/installed_layout_check.lua \
               "$root/_shared"
 
       - name: Record mandatory AppImage smoke evidence
@@ -5842,7 +5842,7 @@ jobs:
           # layout's LUA_PATH (_shared beside linux/, not inside it).
           source "$root/linux/network-runtime-env.sh" "$root/linux/runtime" "$root/linux"
           export LUA_PATH="$root/linux/?.lua;$root/linux/?/init.lua;$root/_shared/?.lua;$root/_shared/?/init.lua;;"
-          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" static/ergopti_plus/linux/tests/hardware/installed_layout_check.lua \
+          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" apps/ergoptia/linux/tests/hardware/installed_layout_check.lua \
               "$root/_shared"
 
       - name: Record mandatory archive smoke evidence (archive)
@@ -5922,7 +5922,7 @@ jobs:
           set -euo pipefail
           root=/usr/lib/ergopti
           source "$root/network-runtime-env.sh" "$root/runtime" "$root"
-          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" static/ergopti_plus/linux/tests/hardware/installed_layout_check.lua \
+          "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" apps/ergoptia/linux/tests/hardware/installed_layout_check.lua \
               "$root/_shared"
 
       - name: Record mandatory Arch package smoke evidence (pkgbuild)

@@ -149,7 +149,7 @@ function spawnsBareShell(text, pattern) {
 
 const COMMAND_LINE_CASES = [
 	['bash tools/build/build-linux-driver.sh --skip-smoke', true],
-	["cd static/ergopti_plus/linux && bash -c 'luajit tests/run.lua' --", true],
+	["cd apps/ergoptia/linux && bash -c 'luajit tests/run.lua' --", true],
 	['sh ./tools/dev/install.sh', true],
 	['node ./tools/lib/git-bash.cjs tools/build/build-linux-driver.sh --skip-smoke', false],
 	['node ./tools/test/run-linux-lua.cjs tests/run.lua', false],
@@ -481,20 +481,20 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 		for (const prefix of ['ordinary', 'literal\\backslash', 'literal\nnewline']) {
 			const checkout = path.join(temporary, prefix);
 			for (const name of ['linux', 'macos']) {
-				const driver = path.join(checkout, 'static/ergopti_plus', name);
+				const driver = path.join(checkout, 'apps/ergoptia', name);
 				fs.mkdirSync(driver, { recursive: true });
-				for (const entry of fs.readdirSync(path.join(ROOT, 'static/ergopti_plus', name), {
+				for (const entry of fs.readdirSync(path.join(ROOT, 'apps/ergoptia', name), {
 					withFileTypes: true
 				})) {
-					const source = path.join(ROOT, 'static/ergopti_plus', name, entry.name);
+					const source = path.join(ROOT, 'apps/ergoptia', name, entry.name);
 					const target = path.join(driver, entry.name);
 					if (entry.name === 'tests') fs.cpSync(source, target, { recursive: true });
 					else fs.symlinkSync(source, target);
 				}
 			}
 			fs.symlinkSync(
-				path.join(ROOT, 'static/ergopti_plus/_shared'),
-				path.join(checkout, 'static/ergopti_plus/_shared')
+				path.join(ROOT, 'apps/ergoptia/_shared'),
+				path.join(checkout, 'apps/ergoptia/_shared')
 			);
 			const tools = path.join(checkout, 'tools');
 			fs.mkdirSync(path.join(tools, 'test'), { recursive: true });
@@ -532,7 +532,7 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 							'tests/run.lua',
 							'--only=tests.unit.core.text.text_and_paths.paths.test_native_path'
 						],
-						cwd: path.join(checkout, 'static/ergopti_plus/macos'),
+						cwd: path.join(checkout, 'apps/ergoptia/macos'),
 						count: 5,
 						marker: /ok   posix-backslash-separator-owner/,
 						env: isolated ? withoutMac : process.env
@@ -590,7 +590,7 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 					);
 				}
 			}
-			const e2eDriver = path.join(checkout, 'static/ergopti_plus/macos');
+			const e2eDriver = path.join(checkout, 'apps/ergoptia/macos');
 			for (const mode of ['ambient', 'without-lfs', 'without-sdk']) {
 				const isolated = mode === 'without-lfs';
 				const plain = mode === 'without-sdk';
@@ -717,8 +717,8 @@ end
 				'-e',
 				withoutSdkSource,
 				'-',
-				path.join(ROOT, 'static/ergopti_plus/macos/tests/e2e/run_e2e.lua'),
-				path.join(ROOT, 'static/ergopti_plus/macos')
+				path.join(ROOT, 'apps/ergoptia/macos/tests/e2e/run_e2e.lua'),
+				path.join(ROOT, 'apps/ergoptia/macos')
 			],
 			{
 				input: bootstrapFailureSource,
@@ -791,10 +791,10 @@ io.write("CENSUS_HIDDEN_ACCEPTED\n")
 				'-e',
 				withoutLfsSource,
 				'-',
-				path.join(ROOT, 'static/ergopti_plus/_shared/tests/lua/core/hotpath_segments_contract.lua'),
+				path.join(ROOT, 'apps/ergoptia/_shared/tests/lua/core/hotpath_segments_contract.lua'),
 				censusRoot,
-				path.join(ROOT, 'static/ergopti_plus/_shared/core/timing/data/constants.toml'),
-				path.join(ROOT, 'static/ergopti_plus/_shared')
+				path.join(ROOT, 'apps/ergoptia/_shared/core/timing/data/constants.toml'),
+				path.join(ROOT, 'apps/ergoptia/_shared')
 			],
 			{ input: censusSource, env: withoutMac, cwd: ROOT, encoding: 'utf8', timeout: 30000 }
 		);
@@ -845,8 +845,8 @@ io.write("NATIVE_TEMP_ALLOCATION_RETIRED\n")
 					'-e',
 					withoutLfsSource,
 					'-',
-					path.join(ROOT, 'static/ergopti_plus/macos'),
-					path.join(ROOT, 'static/ergopti_plus/_shared'),
+					path.join(ROOT, 'apps/ergoptia/macos'),
+					path.join(ROOT, 'apps/ergoptia/_shared'),
 					expected
 				],
 				{

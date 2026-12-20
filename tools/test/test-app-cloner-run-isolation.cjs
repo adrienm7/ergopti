@@ -20,8 +20,8 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE_PATH = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'apps',
 	'App Cloner.app',

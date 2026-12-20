@@ -26,7 +26,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, '_shared/settings/data/config_schema/migrations.toml');
 const TARGET = path.join(SP, 'windows/_generated/config_migration_ops.ahk');
 

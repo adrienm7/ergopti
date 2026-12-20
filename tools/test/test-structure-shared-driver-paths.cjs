@@ -25,10 +25,10 @@ const Apply = require('../audit/structure/apply-step.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const ADAPTERS = [
-	'static/ergopti_plus/macos/adapters/file_system.lua',
-	'static/ergopti_plus/linux/adapters/file_system.lua'
+	'apps/ergoptia/macos/adapters/file_system.lua',
+	'apps/ergoptia/linux/adapters/file_system.lua'
 ];
-const PROBE = 'static/ergopti_plus/_shared/zz_probe_migrate.lua';
+const PROBE = 'apps/ergoptia/_shared/zz_probe_migrate.lua';
 
 function run() {
 	// Once S04 has landed, the adapters are gone and so is the case.
@@ -38,11 +38,11 @@ function run() {
 	}
 	const { map } = Plan.moveMap();
 	const plan = Plan.steps(map);
-	const step = plan.find((s) => s.moves.some(([o]) => `static/ergopti_plus/${o}` === ADAPTERS[0]));
+	const step = plan.find((s) => s.moves.some(([o]) => `apps/ergoptia/${o}` === ADAPTERS[0]));
 	const stepMap = new Map(
 		[...map].map(([o, t]) => [o, step.moves.some(([so]) => so === o) ? t : o])
 	);
-	const fresh = map.get(ADAPTERS[0].slice('static/ergopti_plus/'.length));
+	const fresh = map.get(ADAPTERS[0].slice('apps/ergoptia/'.length));
 	const rel = fresh.slice('macos/'.length);
 	const text =
 		'for _, suffix in ipairs({ folder .. "/adapters/file_system.lua", "adapters/file_system.lua" }) do\n';

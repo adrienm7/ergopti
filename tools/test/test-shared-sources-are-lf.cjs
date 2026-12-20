@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: LF Line-Ending Guard (Lua, TOML, JSON)
  * DESCRIPTION:
- * Every staged `.lua`, `.toml` and `.json` file under `static/ergopti_plus/`
+ * Every staged `.lua`, `.toml` and `.json` file under `apps/ergoptia/`
  * uses LF. The AutoHotkey half is enforced separately by
  * test-ahk-encoding.cjs, which also checks the BOM that AHK v2 requires;
  * nothing covered the other three.
@@ -49,7 +49,7 @@ const MIN_FILES = 800;
 const offenders = [];
 let checked = 0;
 
-const tracked = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'static/ergopti_plus'], {
+const tracked = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia'], {
 	cwd: ROOT,
 	encoding: 'utf8'
 })

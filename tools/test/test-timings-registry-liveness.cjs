@@ -60,7 +60,7 @@ const toml = require('smol-toml');
 const { PINS, SOURCE_PINS } = require('./test-keystats-timings-single-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const REGISTRY_REL = '_shared/core/timing/data/constants.toml';
 
 // Gates that compare a driver copy with `registry.<section>.<key>`.
@@ -366,7 +366,7 @@ function main() {
 	const errors = [];
 	if (sources.length < MIN_SOURCE_FILES)
 		errors.push(
-			`walked only ${sources.length} production source file(s) under static/ergopti_plus — ` +
+			`walked only ${sources.length} production source file(s) under apps/ergoptia — ` +
 				'the walk is broken, and an empty reader set proves nothing'
 		);
 	const pinGateTexts = PIN_GATES.map((rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8'));

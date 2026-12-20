@@ -33,7 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 /**
  * Lists AutoHotkey sources that ship in the driver, tests excluded.

@@ -135,12 +135,12 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'static/ergopti_plus/_shared/_generated/config_template.toml',
-			'static/ergopti_plus/windows/_generated/features_manifest.ahk',
-			'static/ergopti_plus/windows/_generated/config_template.toml',
-			'static/ergopti_plus/macos/_generated/features_manifest.lua',
-			'static/ergopti_plus/macos/_generated/config_template.toml',
-			'static/ergopti_plus/linux/_generated/config_template.toml'
+			'apps/ergoptia/_shared/_generated/config_template.toml',
+			'apps/ergoptia/windows/_generated/features_manifest.ahk',
+			'apps/ergoptia/windows/_generated/config_template.toml',
+			'apps/ergoptia/macos/_generated/features_manifest.lua',
+			'apps/ergoptia/macos/_generated/config_template.toml',
+			'apps/ergoptia/linux/_generated/config_template.toml'
 		]
 	},
 
@@ -161,8 +161,8 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'static/ergopti_plus/windows/_generated/terminators.ahk',
-			'static/ergopti_plus/_shared/layouts/engine/layers/terminators_catalogue.lua'
+			'apps/ergoptia/windows/_generated/terminators.ahk',
+			'apps/ergoptia/_shared/layouts/engine/layers/terminators_catalogue.lua'
 		]
 	},
 	{
@@ -171,7 +171,7 @@ const PIPELINE = [
 			const { ok, stderr } = runNpmScript('codegen:prompt-builder:ahk');
 			return { ok, detail: ok ? undefined : stderr };
 		},
-		generated: ['static/ergopti_plus/windows/_generated/prompt_builder.ahk']
+		generated: ['apps/ergoptia/windows/_generated/prompt_builder.ahk']
 	},
 	{
 		name: 'codegen:feature-requirements — regenerate the feature requirements table',
@@ -187,7 +187,7 @@ const PIPELINE = [
 			const { ok, stderr } = runNpmScript('codegen:llm-profiles-data:ahk');
 			return { ok, detail: ok ? undefined : stderr };
 		},
-		generated: ['static/ergopti_plus/windows/_generated/llm_profiles_data.ahk']
+		generated: ['apps/ergoptia/windows/_generated/llm_profiles_data.ahk']
 	},
 	{
 		name: 'codegen:keycode-data:js — regenerate keycode_data.js (DC-1)',
@@ -204,8 +204,8 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'static/ergopti_plus/_shared/menu/data/menu_manifest.json',
-			'static/ergopti_plus/_shared/menu/data/startup_tray_projection.ahk'
+			'apps/ergoptia/_shared/menu/data/menu_manifest.json',
+			'apps/ergoptia/_shared/menu/data/startup_tray_projection.ahk'
 		]
 	},
 

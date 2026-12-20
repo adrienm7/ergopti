@@ -32,14 +32,12 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const build = require('../lib/shell-identifiers.cjs').expandIdentifiers(
 	read('tools/build/build_macos_app.sh')
 );
-const constants = read(
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/LauncherConstants.swift'
-);
-const launcher = read('static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift');
+const constants = read('apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LauncherConstants.swift');
+const launcher = read('apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift');
 // The Swift constant reads the generated Identifiers enum (PAR-83); resolve it
 // through the one declaration, _shared/core/text/data/identifiers.json.
 const { bundle_ids: bundleIds } = JSON.parse(
-	read('static/ergopti_plus/_shared/core/text/data/identifiers.json')
+	read('apps/ergoptia/_shared/core/text/data/identifiers.json')
 );
 const swiftBundleId = (name) => {
 	const value = constants.match(
@@ -164,7 +162,7 @@ if (finishAt < 0 || lockAt < 0 || soleAt < lockAt || seedAt < soleAt || startAt 
 	}
 }
 const ownership = read(
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift'
+	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift'
 );
 if (!/O_CLOEXEC/.test(ownership) || !/LOCK_EX \| LOCK_NB/.test(ownership)) {
 	errors.push(
@@ -189,24 +187,22 @@ if (
 			'and its poll [launcher] stale_runtime_poll_ms, both from LauncherTimings (MLC-004).'
 	);
 }
-const admission = read(
-	'static/ergopti_plus/macos/core/lifecycle/engine/reload/instance_admission.lua'
-);
+const admission = read('apps/ergoptia/macos/core/lifecycle/engine/reload/instance_admission.lua');
 // Both Lua sites read the ids from identifiers.json (generated into identifiers.lua);
 // the ids below are what that file declares, compared with the build script's.
-const identifiers = JSON.parse(read('static/ergopti_plus/_shared/core/text/data/identifiers.json'));
+const identifiers = JSON.parse(read('apps/ergoptia/_shared/core/text/data/identifiers.json'));
 const luaLauncherId = /^M.LAUNCHER_BUNDLE_ID = Identifiers\.bundle_ids\.launcher$/m.test(admission)
 	? identifiers.bundle_ids.launcher
 	: undefined;
 const updaterEmbeddedId = /^local BUNDLED_ID = Identifiers\.bundle_ids\.hammerspoon$/m.test(
-	read('static/ergopti_plus/macos/updater/engine/init.lua')
+	read('apps/ergoptia/macos/updater/engine/init.lua')
 )
 	? identifiers.bundle_ids.hammerspoon
 	: undefined;
 if (updaterEmbeddedId !== embeddedId) {
 	errors.push("updater/engine/init.lua must name the build script's HAMMERSPOON_BUNDLE_ID.");
 }
-const rootBoot = read('static/ergopti_plus/macos/init.lua');
+const rootBoot = read('apps/ergoptia/macos/init.lua');
 if (
 	!rootBoot.includes('require("updater.engine").is_local_source()') ||
 	!rootBoot.includes('InstanceAdmission.decide(admission_mode, packaged_runtime)')

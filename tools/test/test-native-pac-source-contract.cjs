@@ -12,8 +12,8 @@ const reader = require('../diagnostics/native_pac_source_evidence.cjs');
 const root = path.resolve(__dirname, '../..');
 const sourceDirectory = path.join(
 	root,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'launcher',
 	'Sources',
@@ -24,8 +24,8 @@ const worker = fs.readFileSync(path.join(sourceDirectory, 'ManagedHTTPWorker.swi
 const tests = fs.readFileSync(
 	path.join(
 		root,
-		'static',
-		'ergopti_plus',
+		'apps',
+		'ergoptia',
 		'macos',
 		'launcher',
 		'Tests',
@@ -222,7 +222,7 @@ import ast
 from pathlib import Path
 import sys
 
-support = Path(sys.argv[1]) / "static/ergopti_plus/macos/tests/support/core"
+support = Path(sys.argv[1]) / "apps/ergoptia/macos/tests/support/core"
 builder = ast.parse((support / "native_http_fixture_builder.py").read_bytes())
 caller = ast.parse((support / "native_http_wire_client_receiving.py").read_bytes())
 
@@ -243,7 +243,7 @@ def assignment(nodes, target):
                   and [expression(t) for t in n.targets] == [target])
 
 mac = assignment(builder.body, "MAC")
-assert ast.literal_eval(mac.value) == "static/ergopti_plus/macos/"
+assert ast.literal_eval(mac.value) == "apps/ergoptia/macos/"
 swift_inputs = assignment(builder.body, "SWIFT_INPUTS").value
 assert isinstance(swift_inputs, ast.BinOp) and isinstance(swift_inputs.op, ast.Add)
 assert isinstance(swift_inputs.left, ast.Call) and expression(swift_inputs.left.func) == "tuple"
@@ -357,11 +357,8 @@ for data in [previous,current]:
  for url,environment,expected in vectors:assert policy.route(url,environment)==expected
 print('LINUX_POLICY original=3 extended=3 unchanged=true')
 `,
-			path.join(root, 'static/ergopti_plus/_shared/core/network/data/proxy_policy.json'),
-			path.join(
-				root,
-				'static/ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py'
-			)
+			path.join(root, 'apps/ergoptia/_shared/core/network/data/proxy_policy.json'),
+			path.join(root, 'apps/ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py')
 		],
 		{ encoding: 'utf8', timeout: 10000 }
 	);
@@ -505,7 +502,7 @@ for (const [swift, capture] of [
 	);
 
 const windowsSourceFixture = fs.readFileSync(
-	path.join(root, 'static/ergopti_plus/windows/tests/fixtures/pac_source_contract.ps1'),
+	path.join(root, 'apps/ergoptia/windows/tests/fixtures/pac_source_contract.ps1'),
 	'utf8'
 );
 /** Mask PowerShell comments and string data while preserving source offsets. */
@@ -758,8 +755,8 @@ check('the launcher Info.plist lets URLSession fetch an http PAC', () => {
 		fs.readFileSync(
 			path.join(
 				root,
-				'static',
-				'ergopti_plus',
+				'apps',
+				'ergoptia',
 				'_shared',
 				'core',
 				'network',

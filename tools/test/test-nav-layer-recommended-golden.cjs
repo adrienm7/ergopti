@@ -48,7 +48,7 @@ const {
 } = require('../lib/keymap-layers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const NAV_LAYER_AHK = path.join(SP, 'windows', 'keyboard', 'engine', 'layers', 'nav_layer.ahk');
 const GOLDEN_PATH = path.join(SP, 'windows', 'tests', 'fixtures', 'nav_layer_golden.json');
 const TAP_HOLD_DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');

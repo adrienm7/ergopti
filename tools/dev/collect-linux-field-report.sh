@@ -34,7 +34,7 @@
 # reads the session (uinput, evdev, autostart, polkit, the focus reporter) and
 # prompts the gestures of TODO « To confirm on Linux » in this terminal; the
 # report ends with todo_summary.md, one verdict per TODO point
-# (static/ergopti_plus/linux/diagnostics/data/field_todo_coverage.json).
+# (apps/ergoptia/linux/diagnostics/data/field_todo_coverage.json).
 #
 # The machine facts (tools/dev/linux-field-diagnostics.sh): every Ergopti
 # daemon and helper at the start, before the run, every FIELD_SAMPLER_SECONDS
@@ -94,7 +94,7 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../static/ergopti_plus/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 # shellcheck source=field-report-git.sh
 . "$REPO_ROOT/tools/dev/field-report-git.sh"
@@ -432,7 +432,7 @@ warn_multiple_drivers instances_end
 FIELD_STEP_HINT="keep your hands off the keyboard and mouse for ${FIELD_IDLE_SECONDS} s (idle CPU)"
 bstep idle_cpu $((FIELD_IDLE_SECONDS + 30)) field_linux_idle_cpu
 FIELD_STEP_HINT=""
-# The collector's own steps (static/ergopti_plus/linux/diagnostics/data/field_guided_steps.json):
+# The collector's own steps (apps/ergoptia/linux/diagnostics/data/field_guided_steps.json):
 # probes read the session once (uinput, evdev, autostart, polkit, the focus
 # reporter), guided steps print a gesture and count what it left in today's
 # day log or the Metrics database, attested steps take y, n or s. Only counts

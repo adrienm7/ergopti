@@ -83,7 +83,7 @@ for (const name of ['test-native-menu-rows.cjs', 'test-native-menu-census-admiss
 }
 
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-native-census-admission-'));
-const sourceRoot = path.join(fixture, 'static', 'ergopti_plus');
+const sourceRoot = path.join(fixture, 'apps', 'ergoptia');
 const childPath = path.join(fixture, TOOL);
 const baselinePath = path.join(fixture, BASELINE);
 let checks = 0;
@@ -101,7 +101,7 @@ function reset() {
 			if (RETIRED_SOURCES.has(rel)) continue;
 			// Independent path coverage metadata supplies stand-ins only for the
 			// traversal precondition; the real child still reads every actual file.
-			write(`static/ergopti_plus/${rel}`, driver === 'windows' ? 'Anchor() {\n}\n' : 'return {}\n');
+			write(`apps/ergoptia/${rel}`, driver === 'windows' ? 'Anchor() {\n}\n' : 'return {}\n');
 		}
 	}
 	write(TOOL, tool);
@@ -109,7 +109,7 @@ function reset() {
 	write(BASELINE, JSON.stringify(legacy.baseline, null, '\t') + '\n');
 	// Current retirement needs real declaration and lexer inputs on every reset.
 	// The menu declarations live in the tray-menu source, read through its owner.
-	write('static/ergopti_plus/_shared/menu/data/menu.toml', '[menu]\nowner = "retained"\n');
+	write('apps/ergoptia/_shared/menu/data/menu.toml', '[menu]\nowner = "retained"\n');
 	for (const owner of [
 		'tools/lib/menu-source.cjs',
 		'tools/lib/paths.cjs',
@@ -120,7 +120,7 @@ function reset() {
 	])
 		write(owner, fs.readFileSync(path.join(ROOT, owner)));
 	write(
-		'static/ergopti_plus/_shared/menu/data/menu_manifest.json',
+		'apps/ergoptia/_shared/menu/data/menu_manifest.json',
 		JSON.stringify({
 			top_level: [{ id: 'llm' }],
 			llm_menu: [{ id: 'llm_toggle' }]
@@ -325,8 +325,8 @@ try {
 	// may be absent, with independently authored current declaration controls.
 	const retired = 'macos/ui/menu/menu_llm/live_mode_panel.lua';
 	// The menu declarations live in the tray-menu source.
-	const menuSource = 'static/ergopti_plus/_shared/menu/data/menu.toml';
-	const generated = 'static/ergopti_plus/_shared/menu/data/menu_manifest.json';
+	const menuSource = 'apps/ergoptia/_shared/menu/data/menu.toml';
+	const generated = 'apps/ergoptia/_shared/menu/data/menu_manifest.json';
 	const lexer = 'tools/lib/script-source.cjs';
 	const retiredFixture = () => {
 		reset();
@@ -456,7 +456,7 @@ try {
 	refusesBoth(/independent b06 legacy oracle must remain unchanged/);
 
 	reset();
-	write('static/ergopti_plus/' + RETIRED, 'return {}\n');
+	write('apps/ergoptia/' + RETIRED, 'return {}\n');
 	refusesBoth(/retired production source must remain absent/);
 	reset();
 	fs.rmSync(path.join(sourceRoot, 'macos/ai/ui/menu/init.lua'));

@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../../static/ergopti_plus/_shared/ui');
+const UI = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui');
 
 /** Reads the custom properties declared in the first :root block of theme.css. */
 function themeProperties() {

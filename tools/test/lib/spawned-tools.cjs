@@ -45,13 +45,13 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const DRIVERS = Object.freeze({
-	linux: 'static/ergopti_plus/linux',
-	macos: 'static/ergopti_plus/macos',
-	windows: 'static/ergopti_plus/windows'
+	linux: 'apps/ergoptia/linux',
+	macos: 'apps/ergoptia/macos',
+	windows: 'apps/ergoptia/windows'
 });
 // The shared names of the executables the Windows driver runs from its vendor
 // folder: the generated identifiers.ahk that carries them is not read.
-const IDENTIFIERS = 'static/ergopti_plus/_shared/core/text/data/identifiers.json';
+const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.json';
 const WINDOWS_VENDOR_GROUP = 'windows_vendor';
 
 // Folders that hold tests, vendored libraries or generated data, not driver code.

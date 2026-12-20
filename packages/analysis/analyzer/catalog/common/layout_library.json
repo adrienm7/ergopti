@@ -121,7 +121,7 @@
 			"name": "Ergopti (Kalamine files)",
 			"commit": "98b663bfa3",
 			"date": "2026-11-25",
-			"licence": "the repository's own Kalamine builds of earlier Ergopti versions (static/ergopti_plus/old/kalamine); arrangements re-encoded"
+			"licence": "the repository's own Kalamine builds of earlier Ergopti versions (apps/ergoptia/old/kalamine); arrangements re-encoded"
 		},
 		"erglace_ng_cyxae": {
 			"name": "Erglace-ng (cyxae)",
@@ -70783,7 +70783,7 @@
 			"name": "Ergopti 2.0.0 (1DK)",
 			"language": "fr",
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/1dk/2.0.0/ergo_1dk.json",
+			"source_path": "apps/ergoptia/old/kalamine/1dk/2.0.0/ergo_1dk.json",
 			"fingering": "standard",
 			"rows": {
 				"Backquote": ["=", "+", null, null],
@@ -70900,7 +70900,7 @@
 			"name": "Ergopti 2.0.0",
 			"language": "fr",
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/standard/2.0.0/ergopti.json",
+			"source_path": "apps/ergoptia/old/kalamine/standard/2.0.0/ergopti.json",
 			"fingering": "standard",
 			"rows": {
 				"Digit1": ["1", null, null, null],
@@ -70999,7 +70999,7 @@
 			"name": "Ergopti 1.1.3",
 			"language": "fr",
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/standard/1.1.3/ergopti.json",
+			"source_path": "apps/ergoptia/old/kalamine/standard/1.1.3/ergopti.json",
 			"fingering": "standard",
 			"rows": {
 				"Digit1": ["1", null, null, null],
@@ -75700,37 +75700,37 @@
 		},
 		{
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/standard/2.1.0/ergopti.json",
+			"source_path": "apps/ergoptia/old/kalamine/standard/2.1.0/ergopti.json",
 			"reason": "Ergopti 2.1.0, the same letters and digits as the registry Ergopti",
 			"same_as": "ergopti"
 		},
 		{
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/standard/2.1.2/ergopti.json",
+			"source_path": "apps/ergoptia/old/kalamine/standard/2.1.2/ergopti.json",
 			"reason": "Ergopti 2.1.2, the same letters and digits as the registry Ergopti",
 			"same_as": "ergopti"
 		},
 		{
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/1dk/2.1.0/ergo_1dk.json",
+			"source_path": "apps/ergoptia/old/kalamine/1dk/2.1.0/ergo_1dk.json",
 			"reason": "Ergopti 2.1.0 (1DK), the same letters and digits as the Ergo-L repository's Ergopti 2.1.2 (1DK)",
 			"same_as": "ergopti_2_1_2_1dk"
 		},
 		{
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/1dk/2.1.1/ergo_1dk.json",
+			"source_path": "apps/ergoptia/old/kalamine/1dk/2.1.1/ergo_1dk.json",
 			"reason": "Ergopti 2.1.1 (1DK), the same letters and digits as the Ergo-L repository's Ergopti 2.1.2 (1DK)",
 			"same_as": "ergopti_2_1_2_1dk"
 		},
 		{
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/1dk/2.1.2/ergo_1dk.json",
+			"source_path": "apps/ergoptia/old/kalamine/1dk/2.1.2/ergo_1dk.json",
 			"reason": "Ergopti 2.1.2 (1DK), the same letters and digits as the Ergo-L repository's Ergopti 2.1.2 (1DK)",
 			"same_as": "ergopti_2_1_2_1dk"
 		},
 		{
 			"source": "ergopti_kalamine",
-			"source_path": "static/ergopti_plus/old/kalamine/1dk/1.1.3/ergo_1dk.json",
+			"source_path": "apps/ergoptia/old/kalamine/1dk/1.1.3/ergo_1dk.json",
 			"reason": "Ergopti 1.1.3 (1DK): the keymap and dead keys of the Ergo-L repository's HyperTexte 1DFH 1.1.2, which holds it",
 			"same_as": "hypertexte_1dfh"
 		}

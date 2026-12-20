@@ -28,7 +28,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const PROFILES = path.join(SP, '_shared', 'ai', 'data', 'profiles.json');
 const ACTIONS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');

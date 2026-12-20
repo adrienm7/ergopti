@@ -40,7 +40,7 @@ const {
 } = require('./lib/ahk-local-same-as-global.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'static', 'ergopti_plus');
+const BASE = path.join(ROOT, 'apps', 'ergoptia');
 const WINDOWS = path.join(BASE, 'windows');
 const TESTS = path.join(WINDOWS, 'tests');
 // The resident entry declares "#Warn LocalSameAsGlobal, Off"; no child includes it.

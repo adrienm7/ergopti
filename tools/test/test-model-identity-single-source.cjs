@@ -38,15 +38,11 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SSOT = repoPaths.rel('ai', 'engine/local_servers/model_catalogue.lua');
 
 // Every driver file that compares model identities and must borrow the rule.
-const CONSUMERS = ['static/ergopti_plus/linux/ai/ui/model_browser/bridge.lua'];
+const CONSUMERS = ['apps/ergoptia/linux/ai/ui/model_browser/bridge.lua'];
 
 // Any Lua tree that must not grow a second implementation. The shared module is
 // scanned too — its own declaration is recognised and allowed by name.
-const DRIVER_TREES = [
-	'static/ergopti_plus/linux',
-	'static/ergopti_plus/macos',
-	'static/ergopti_plus/_shared'
-];
+const DRIVER_TREES = ['apps/ergoptia/linux', 'apps/ergoptia/macos', 'apps/ergoptia/_shared'];
 
 /**
  * Reads one repository file as UTF-8.

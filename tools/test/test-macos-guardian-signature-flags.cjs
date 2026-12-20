@@ -8,7 +8,7 @@ const test = require('node:test');
 const source = fs.readFileSync(
 	path.resolve(
 		__dirname,
-		'../../static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift'
+		'../../apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift'
 	),
 	'utf8'
 );

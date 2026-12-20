@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-LAUNCHER = "static/ergopti_plus/macos/launcher/"
+LAUNCHER = "apps/ergoptia/macos/launcher/"
 STATE = "automation-query-publisher.json"
 # Unresolved reservations must outlive business failure and retain native owners.
 _RETAINED_COMPILERS = {}

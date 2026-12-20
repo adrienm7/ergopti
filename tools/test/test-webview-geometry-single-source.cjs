@@ -54,7 +54,7 @@ const assert = require('node:assert/strict');
 const { parse: parseToml } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = 'static/ergopti_plus';
+const SP = 'apps/ergoptia';
 const MANIFEST = path.join(ROOT, SP, '_shared/ui/apps.manifest.json');
 
 function readManifest() {
@@ -237,7 +237,7 @@ for (const [name, source] of [
 	assert.equal(resolvesUpdateGeometry(source), false, `update geometry counterexample: ${name}`);
 
 // ── macOS: each module must DEFER to the manifest, never hardcode a size ──────
-// id → module file (relative to static/ergopti_plus/macos).
+// id → module file (relative to apps/ergoptia/macos).
 const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',

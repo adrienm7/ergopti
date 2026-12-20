@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static', 'ergopti_plus');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 const LOCALES = path.join(PLUS, '_shared', 'core', 'i18n', 'data', 'locales');
 
 // A floor, so a scan that reads nothing cannot pass.

@@ -35,7 +35,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const TOOL = path.join(ROOT, 'tools/dev/field-todo-summary.py');
 const coverage = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json'),
+		path.join(ROOT, 'apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json'),
 		'utf8'
 	)
 );
@@ -207,7 +207,7 @@ check('a Linux report reads the field run and the collector steps of its own cov
 	const byId = Object.fromEntries(summary.points.map((point) => [point.id, point]));
 	const linux = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'static/ergopti_plus/linux/diagnostics/data/field_todo_coverage.json'),
+			path.join(ROOT, 'apps/ergoptia/linux/diagnostics/data/field_todo_coverage.json'),
 			'utf8'
 		)
 	);
@@ -258,7 +258,7 @@ check('the documentation carries the generated coverage table', () => {
 		assert(doc.includes(`\`${point.id}\``), `${point.id} is not in the doc`);
 });
 
-const WINDOWS = 'static/ergopti_plus/windows/diagnostics';
+const WINDOWS = 'apps/ergoptia/windows/diagnostics';
 const windowsCoverage = JSON.parse(
 	fs.readFileSync(path.join(ROOT, WINDOWS, 'data/field_todo_coverage.json'), 'utf8')
 );

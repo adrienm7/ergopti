@@ -20,10 +20,7 @@ const { chromium, webkit } = require('playwright');
 		try {
 			const page = await browser.newPage();
 			const css = fs.readFileSync(
-				path.resolve(
-					__dirname,
-					'../../../static/ergopti_plus/_shared/ui/hotstring_editor/style.css'
-				),
+				path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/hotstring_editor/style.css'),
 				'utf8'
 			);
 			await page.setContent(
@@ -35,10 +32,7 @@ const { chromium, webkit } = require('playwright');
 				window.makeHostBridge = () => () => {};
 			});
 			const source = fs.readFileSync(
-				path.resolve(
-					__dirname,
-					'../../../static/ergopti_plus/_shared/ui/hotstring_editor/script.js'
-				),
+				path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/hotstring_editor/script.js'),
 				'utf8'
 			);
 			const marker = source.indexOf('// ======= 15/ Event Wiring');

@@ -46,7 +46,7 @@ const activePolicyFiles = [
 	'.agents/skills/ahk-driver/SKILL.md',
 	'docs/memory/windows-ahk.md',
 	'docs/ERGOPTI_PLUS.md',
-	'static/ergopti_plus/windows/tests/test_framework.ahk'
+	'apps/ergoptia/windows/tests/test_framework.ahk'
 ];
 for (const relativePath of activePolicyFiles) {
 	const policy = fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
@@ -61,7 +61,7 @@ const samples = [
 	'README.md',
 	'package.json',
 	'tools/test/verify-change.cjs',
-	'static/ergopti_plus/windows/Ergoptia.ahk'
+	'apps/ergoptia/windows/Ergoptia.ahk'
 ];
 const result = spawnSync('git', ['check-attr', 'eol', '--', ...samples], {
 	cwd: ROOT,

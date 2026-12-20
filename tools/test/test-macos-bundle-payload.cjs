@@ -74,16 +74,16 @@ const ALLOWED_TOP_LEVEL = new Set(['ergopti_plus', 'ergopti']);
 // or, for the launcher, a repository path; every `needle` must still be in it.
 const CURATED_READS = [
 	{
-		reader: 'repo:static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift',
+		reader: 'repo:apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift',
 		needles: ['bundledConfigDir() + "/init.lua"'],
 		targets: ['ergopti_plus/macos/init.lua'],
 		why: 'the launcher points MJConfigFile at the bundled init.lua'
 	},
 	{
-		reader: 'repo:static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift',
+		reader: 'repo:apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift',
 		needles: [
 			'"\\(bundlePath)/Contents/Resources/\\(driverSubpath)"',
-			'static let driverSubpath = "static/ergopti_plus/macos"'
+			'static let driverSubpath = "apps/ergoptia/macos"'
 		],
 		targets: ['ergopti_plus/macos/init.lua'],
 		why: 'a packaged launcher selects the bundled driver folder'
@@ -1297,7 +1297,7 @@ try {
 // tap-holds stayed off. The module is a declared external with a real owner in
 // the build, at the path the Lua adapter loads, and the archive producer
 // refuses a built bundle that lacks it (installed-source-module-2026-11-26).
-const MODULE_LUA = 'static/ergopti_plus/macos/layouts/adapters/installed_physical_source.lua';
+const MODULE_LUA = 'apps/ergoptia/macos/layouts/adapters/installed_physical_source.lua';
 const moduleRelative =
 	(fs
 		.readFileSync(path.join(ROOT, MODULE_LUA), 'utf8')

@@ -32,30 +32,14 @@ const identifiers = require('../lib/identifiers.cjs');
 const { expandIdentifiers } = require('../lib/shell-identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
+const SHARED_ROOT = path.join(ROOT, 'apps', 'ergoptia', '_shared');
 const DEFAULTS = path.join(SHARED_ROOT, 'updater', 'data', 'defaults.json');
-const AHK_CORE = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'windows',
-	'updater',
-	'engine',
-	'core.ahk'
-);
-const LUA_UPDATER = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'macos',
-	'updater',
-	'engine',
-	'init.lua'
-);
+const AHK_CORE = path.join(ROOT, 'apps', 'ergoptia', 'windows', 'updater', 'engine', 'core.ahk');
+const LUA_UPDATER = path.join(ROOT, 'apps', 'ergoptia', 'macos', 'updater', 'engine', 'init.lua');
 const LINUX_UPDATER = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'linux',
 	'updater',
 	'engine',
@@ -136,8 +120,8 @@ if (!ahkRepoM) {
 // test-update-schedule-contract.cjs), never from a literal in the updater.
 const AHK_SCHEDULE_DATA = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'windows',
 	'_generated',
 	'update_schedule.ahk'
@@ -169,8 +153,8 @@ if (
 // boot, a literal no gate pinned. The delay now comes from the shared schedule.
 const AHK_SELF_UPDATE = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'windows',
 	'updater',
 	'engine',
@@ -200,16 +184,7 @@ for (const [label, source] of [
 	[
 		'windows/menu/ui/builder/menu_init.ahk',
 		fs.readFileSync(
-			path.join(
-				ROOT,
-				'static',
-				'ergopti_plus',
-				'windows',
-				'menu',
-				'ui',
-				'builder',
-				'menu_init.ahk'
-			),
+			path.join(ROOT, 'apps', 'ergoptia', 'windows', 'menu', 'ui', 'builder', 'menu_init.ahk'),
 			'utf8'
 		)
 	],
@@ -355,8 +330,8 @@ if (!macFallback) {
 // keeps no timing literal of its own.
 const MAC_AUTO_CHECK = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'updater',
 	'engine',
@@ -563,11 +538,11 @@ if (/\bDOWNLOAD_TIMEOUT_MS\b/.test(fs.readFileSync(LINUX_UPDATER, 'utf8'))) {
 		pass('the release archive bounds are declared once in the shared defaults');
 	}
 	const macInstaller = fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/macos/updater/engine/release_installer.lua'),
+		path.join(ROOT, 'apps/ergoptia/macos/updater/engine/release_installer.lua'),
 		'utf8'
 	);
 	const macStage = fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/macos/updater/adapters/release_stage.sh'),
+		path.join(ROOT, 'apps/ergoptia/macos/updater/adapters/release_stage.sh'),
 		'utf8'
 	);
 	if (

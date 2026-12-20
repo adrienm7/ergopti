@@ -20,7 +20,7 @@ const { bashExecutable, bashPath, spawnBashScript } = require('../lib/git-bash.c
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const sourcePath = path.join(ROOT, 'static/ergopti_plus/linux/install/setup_permissions.sh');
+const sourcePath = path.join(ROOT, 'apps/ergoptia/linux/install/setup_permissions.sh');
 assert.ok(fs.existsSync(sourcePath), 'native packages need an automatic permission setup owner');
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-package-setup-'));
 const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
@@ -82,13 +82,10 @@ try {
 	// A checkout name is data, even when it contains JavaScript quotes.
 	{
 		const checkout = path.join(sandbox, "checkout's directory\n");
-		const driver = path.join(checkout, 'static/ergopti_plus/linux');
+		const driver = path.join(checkout, 'apps/ergoptia/linux');
 		fs.mkdirSync(driver, { recursive: true });
 		fs.writeFileSync(path.join(checkout, 'package.json'), '{"version":"7.8.9"}');
-		const installer = fs.readFileSync(
-			path.join(ROOT, 'static/ergopti_plus/linux/install.sh'),
-			'utf8'
-		);
+		const installer = fs.readFileSync(path.join(ROOT, 'apps/ergoptia/linux/install.sh'), 'utf8');
 		const assignment = installer.match(/ERGOPTI_VERSION="\$\([\s\S]*?\n\)"/);
 		assert.ok(assignment, 'actual installer version assignment');
 		const result = spawnSync(
@@ -112,9 +109,9 @@ try {
 		const installDirectory = path.join(bundle, 'linux/install');
 		provideShellMessages(installDirectory);
 		fs.mkdirSync(path.join(bundle, '_shared/core/text/data'), { recursive: true });
-		fs.copyFileSync(path.join(ROOT, 'static/ergopti_plus/linux/install.sh'), script);
+		fs.copyFileSync(path.join(ROOT, 'apps/ergoptia/linux/install.sh'), script);
 		fs.copyFileSync(
-			path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.sh'),
+			path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.sh'),
 			path.join(bundle, '_shared/core/text/data/identifiers.sh')
 		);
 		for (const [args, cwd] of [
@@ -132,7 +129,7 @@ try {
 		const cwd = path.join(sandbox, 'missing-prefix-option');
 		fs.mkdirSync(cwd);
 		for (const name of ['install.sh', 'uninstall.sh']) {
-			const installer = path.join(ROOT, 'static/ergopti_plus/linux', name);
+			const installer = path.join(ROOT, 'apps/ergoptia/linux', name);
 			for (const flag of [
 				'',
 				'--no-service',
@@ -175,7 +172,7 @@ try {
 				const mode = name === 'install.sh' ? '--no-deps' : '--check';
 				const result = spawnSync(
 					bashExecutable(),
-					[bashPath(path.join(ROOT, 'static/ergopti_plus/linux', name)), '--prefix', prefix, mode],
+					[bashPath(path.join(ROOT, 'apps/ergoptia/linux', name)), '--prefix', prefix, mode],
 					{
 						cwd,
 						encoding: 'utf8',
@@ -196,7 +193,7 @@ try {
 	// Explicit invalid owner tokens must not be treated as “no owner”, which
 	// would bypass waiting for the daemon; GUI arguments are all required.
 	{
-		const script = path.join(ROOT, 'static/ergopti_plus/linux/uninstall.sh');
+		const script = path.join(ROOT, 'apps/ergoptia/linux/uninstall.sh');
 		const cases = [
 			['--wait-owner'],
 			['--wait-owner', ''],
@@ -227,7 +224,7 @@ try {
 		const setup = spawnSync(
 			bashExecutable(),
 			[
-				bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install.sh')),
+				bashPath(path.join(ROOT, 'apps/ergoptia/linux/install.sh')),
 				'--setup-perms',
 				'--prefix',
 				''
@@ -243,8 +240,8 @@ try {
 	// Receipt publication must never report success by moving into a directory,
 	// nor replace an administrator's linked receipt.
 	{
-		const owner = path.join(ROOT, 'static/ergopti_plus/linux/install/ownership.sh');
-		const installer = path.join(ROOT, 'static/ergopti_plus/linux/install.sh');
+		const owner = path.join(ROOT, 'apps/ergoptia/linux/install/ownership.sh');
+		const installer = path.join(ROOT, 'apps/ergoptia/linux/install.sh');
 		const fixture = path.join(sandbox, 'receipt-type');
 		const driver = path.join(fixture, 'driver');
 		const shared = path.join(fixture, 'shared');
@@ -346,7 +343,7 @@ try {
 	}
 	// A package extraction must not replace or traverse an existing user link.
 	{
-		const installer = path.join(ROOT, 'static/ergopti_plus/linux/install.sh');
+		const installer = path.join(ROOT, 'apps/ergoptia/linux/install.sh');
 		const cases = [
 			'linux/updater/engine',
 			'linux/tap_hold/engine',
@@ -475,9 +472,9 @@ try {
 		const check = spawnBashScript(
 			`${helper[0]}\nDRIVERS_ROOT="$1"\n_install_payload_links_clear "$2" "$3" linux`,
 			[
-				bashPath(path.join(ROOT, 'static/ergopti_plus')),
+				bashPath(path.join(ROOT, 'apps/ergoptia')),
 				bashPath(unrelated),
-				bashPath(path.join(ROOT, 'static/ergopti_plus/linux'))
+				bashPath(path.join(ROOT, 'apps/ergoptia/linux'))
 			],
 			{
 				encoding: 'utf8',
@@ -514,7 +511,7 @@ try {
 		try {
 			const privateCheck = spawnBashScript(
 				`${helper[0]}\n_install_payload_links_clear "$1" "$2"`,
-				[bashPath(unrelated), bashPath(path.join(ROOT, 'static/ergopti_plus/linux'))],
+				[bashPath(unrelated), bashPath(path.join(ROOT, 'apps/ergoptia/linux'))],
 				{ encoding: 'utf8', timeout: 10000 }
 			);
 			assert.equal(privateCheck.status, 0, privateCheck.stderr);
@@ -646,7 +643,7 @@ try {
 		const result = spawnSync(
 			'/bin/bash',
 			[
-				bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install.sh')),
+				bashPath(path.join(ROOT, 'apps/ergoptia/linux/install.sh')),
 				'--prefix',
 				bashPath(path.join(sandbox, 'root-prefix')),
 				'--no-service'
@@ -668,7 +665,7 @@ try {
 		const unprivileged = spawnSync(
 			'/bin/bash',
 			[
-				bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install.sh')),
+				bashPath(path.join(ROOT, 'apps/ergoptia/linux/install.sh')),
 				'--prefix',
 				bashPath(path.join(sandbox, 'user-prefix')),
 				'--no-service'
@@ -706,7 +703,7 @@ try {
 		);
 		const setup = spawnSync(
 			bashExecutable(),
-			[bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install.sh')), '--setup-perms'],
+			[bashPath(path.join(ROOT, 'apps/ergoptia/linux/install.sh')), '--setup-perms'],
 			{
 				encoding: 'utf8',
 				timeout: 10000,
@@ -725,14 +722,14 @@ try {
 		for (const args of [['--help'], ['--setup-perms']]) {
 			const minimal = spawnSync(
 				bashExecutable(),
-				[bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install.sh')), ...args],
+				[bashPath(path.join(ROOT, 'apps/ergoptia/linux/install.sh')), ...args],
 				{ encoding: 'utf8', timeout: 10000, env: noHome }
 			);
 			assert.equal(minimal.status, 0, `${args}: ${minimal.stderr}`);
 		}
 		const noPrefix = spawnSync(
 			bashExecutable(),
-			[bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install.sh'))],
+			[bashPath(path.join(ROOT, 'apps/ergoptia/linux/install.sh'))],
 			{ encoding: 'utf8', timeout: 10000, env: noHome }
 		);
 		assert.equal(noPrefix.status, 64, 'a normal install without HOME needs an explicit prefix');
@@ -743,7 +740,7 @@ try {
 		);
 		const elevated = spawnSync(
 			'/bin/bash',
-			[bashPath(path.join(ROOT, 'static/ergopti_plus/linux/install.sh')), '--setup-perms'],
+			[bashPath(path.join(ROOT, 'apps/ergoptia/linux/install.sh')), '--setup-perms'],
 			{
 				encoding: 'utf8',
 				timeout: 10000,
@@ -1019,13 +1016,13 @@ show-session) case "$2" in
 		'uinput/ergopti-uinput.conf'
 	])
 		fs.copyFileSync(
-			path.join(ROOT, 'static/ergopti_plus/linux/install', name),
+			path.join(ROOT, 'apps/ergoptia/linux/install', name),
 			path.join(path.dirname(launcher), name)
 		);
 	fs.writeFileSync(
 		launcher,
 		fs
-			.readFileSync(path.join(ROOT, 'static/ergopti_plus/linux/install/launch.sh'), 'utf8')
+			.readFileSync(path.join(ROOT, 'apps/ergoptia/linux/install/launch.sh'), 'utf8')
 			.replace('set -euo pipefail', 'set -euo pipefail\nexport PATH="$TEST_PATH"')
 	);
 	const logCall = 'printf "%s %s\\n" "${0##*/}" "$*" >> "$CALL_LOG"';
@@ -1337,7 +1334,7 @@ else echo "users input uinput"; fi`
 	fs.writeFileSync(
 		stopScript,
 		fs
-			.readFileSync(path.join(ROOT, 'static/ergopti_plus/linux/install/stop_sessions.sh'), 'utf8')
+			.readFileSync(path.join(ROOT, 'apps/ergoptia/linux/install/stop_sessions.sh'), 'utf8')
 			.replaceAll('/run/user/', `${shellQuote(bashPath(runtimeRoot))}/`)
 			.replaceAll('[ -S ', '[ -f ')
 			.replace('set -euo pipefail', 'set -euo pipefail\nexport PATH="$TEST_STUBS:/usr/bin:/bin"')
@@ -1466,7 +1463,7 @@ fi`
 	const bareStub = (name, body) =>
 		fs.writeFileSync(path.join(bare, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
 	bareStub('id', 'case "$1" in -u) echo 0 ;; -nG) echo users ;; *) exit 1 ;; esac');
-	const linuxRoot = path.join(ROOT, 'static/ergopti_plus/linux');
+	const linuxRoot = path.join(ROOT, 'apps/ergoptia/linux');
 	const bareEnv = {
 		HOME: bashPath(sandbox),
 		PATH: bashPath(bare),

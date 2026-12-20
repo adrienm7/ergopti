@@ -10,11 +10,11 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const generator = require('../codegen/codegen-linux-native-runtime.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = 'static/ergopti_plus/linux';
+const DRIVER = 'apps/ergoptia/linux';
 // The installer's functions print through its message reader; a harness that
 // runs them sources the genuine one, as install.sh does.
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
-const SHARED = 'static/ergopti_plus/_shared';
+const SHARED = 'apps/ergoptia/_shared';
 const source = JSON.parse(fs.readFileSync(path.join(ROOT, generator.SOURCE), 'utf8'));
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const outputs = generator.render(source, read);

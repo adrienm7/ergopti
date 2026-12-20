@@ -42,7 +42,7 @@ const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
 const { scriptTokens } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 

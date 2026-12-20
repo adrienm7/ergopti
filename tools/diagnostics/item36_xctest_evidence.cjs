@@ -49,9 +49,9 @@ const METHODS = Object.freeze({
 	])
 });
 const SOURCE_ROOTS = Object.freeze([
-	'static/ergopti_plus/macos/launcher',
-	'static/ergopti_plus/macos/updater/adapters/release_stage.sh',
-	'static/ergopti_plus/_shared/updater/data/defaults.json',
+	'apps/ergoptia/macos/launcher',
+	'apps/ergoptia/macos/updater/adapters/release_stage.sh',
+	'apps/ergoptia/_shared/updater/data/defaults.json',
 	'tools/build',
 	'tools/diagnostics'
 ]);
@@ -196,7 +196,7 @@ function sourceReceipt(repository, candidate) {
 	git(['diff', '--exit-code', 'HEAD', '--']);
 	// SwiftPM discovers source/header/resource entries implicitly inside targets,
 	// including ignored files. Bind only tracked target inputs before acquisition.
-	const launcher = 'static/ergopti_plus/macos/launcher';
+	const launcher = 'apps/ergoptia/macos/launcher';
 	const implicitInputs = git([
 		'ls-files',
 		'--others',
@@ -225,7 +225,7 @@ function sourceReceipt(repository, candidate) {
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
 	}
 	for (const [suite, methods] of Object.entries(METHODS)) {
-		const relative = `static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
+		const relative = `apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
 		if (!Object.hasOwn(sources, relative)) throw new Error('Item 36 test source unavailable.');
 		const actual = [
 			...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

@@ -35,7 +35,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS_DIR = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia');
 
 const { RULES, GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -50,9 +50,9 @@ function check(condition, message) {
 // tests/, because both e2e rules exclude that directory on purpose: editing a
 // harness does not require re-running the behaviour it drives.
 const REPRESENTATIVE_SOURCE = {
-	windows: 'static/ergopti_plus/windows/hotstrings/hotstrings.ahk',
-	macos: 'static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua',
-	linux: 'static/ergopti_plus/linux/hotstrings/engine/injector.lua'
+	windows: 'apps/ergoptia/windows/hotstrings/hotstrings.ahk',
+	macos: 'apps/ergoptia/macos/hotstrings/engine/expander/expander.lua',
+	linux: 'apps/ergoptia/linux/hotstrings/engine/injector.lua'
 };
 
 /**

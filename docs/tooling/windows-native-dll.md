@@ -2,7 +2,7 @@
 
 # Building `ergopti_nav_owner.dll`
 
-The DLL and its manifest are tracked in `static/ergopti_plus/windows/vendor/`. One
+The DLL and its manifest are tracked in `apps/ergoptia/windows/vendor/`. One
 script builds them, locally and in CI: `tools/build/build_windows_nav_owner.ps1`.
 
 ## The toolset

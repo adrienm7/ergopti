@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 // Move-resilient macOS helpers — a test using one of these is not pinned.
 const LUA_HELPER_RE = /read_driver_source|source_concat|list_lua_files\(/;

@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static', 'ergopti_plus');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 const HOST_FILE = 'windows/core/ui/engine/webview/utils.ahk';
 const RUNS_WHILE_PAUSED = '"RunsWhilePaused", true';
 

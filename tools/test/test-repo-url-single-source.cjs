@@ -13,7 +13,7 @@
  * 2. a TYPED copy of the right one in driver code — the Linux changelog bridge
  *    hardcoded the URL and its allow-pattern, so moving the repository would
  *    have silently broken its links while every other surface followed.
- * Scans tracked files under static/ergopti_plus/ and .github/. Tests,
+ * Scans tracked files under apps/ergoptia/ and .github/. Tests,
  * corpora and the example extension (which users copy as a standalone file)
  * may spell the URL; driver code may not.
  *
@@ -43,7 +43,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = 'static/ergopti_plus';
+const SP = 'apps/ergoptia';
 const DEFAULTS = `${SP}/_shared/updater/data/defaults.json`;
 const { owner, repo } = JSON.parse(fs.readFileSync(path.join(ROOT, DEFAULTS), 'utf8')).github;
 
@@ -76,9 +76,9 @@ function isFixturePath(file) {
 
 // Self-test: canonical roots are fixtures; a production folder named tests is not.
 for (const [file, expected] of [
-	['static/ergopti_plus/linux/tests/unit/x.lua', true],
-	['static/ergopti_plus/_shared/tests/x_contract.lua', true],
-	['static/ergopti_plus/macos/modules/tests/x.lua', false],
+	['apps/ergoptia/linux/tests/unit/x.lua', true],
+	['apps/ergoptia/_shared/tests/x_contract.lua', true],
+	['apps/ergoptia/macos/modules/tests/x.lua', false],
 	[repoPaths.rel('lab.ui', 'tests/x.js'), false]
 ])
 	assert.equal(isFixturePath(file), expected, `fixture classification of ${file}`);
@@ -124,17 +124,17 @@ function violations(file, text) {
 const canonicalUrl = `https://github.com/${owner}/${repo}`;
 const foreignUrl = `https://github.com/${owner}-other/${repo}`;
 // Generated output may carry the derived URL; a hand-written sibling may not.
-assert.deepEqual(violations('static/ergopti_plus/windows/_generated/x.ahk', canonicalUrl), []);
-assert.equal(violations('static/ergopti_plus/windows/x_generated/x.ahk', canonicalUrl).length, 1);
-assert.equal(violations('static/ergopti_plus/windows/x.ahk', canonicalUrl).length, 1);
+assert.deepEqual(violations('apps/ergoptia/windows/_generated/x.ahk', canonicalUrl), []);
+assert.equal(violations('apps/ergoptia/windows/x_generated/x.ahk', canonicalUrl).length, 1);
+assert.equal(violations('apps/ergoptia/windows/x.ahk', canonicalUrl).length, 1);
 
 // Classify complete fixture roots, never a filename that production can inherit.
 const TEST_ROOT_CASES = [
-	'static/ergopti_plus/windows/tests/',
-	'static/ergopti_plus/macos/tests/',
-	'static/ergopti_plus/linux/tests/',
-	'static/ergopti_plus/_shared/tests/',
-	'static/ergopti_plus/_shared/tests/lua/'
+	'apps/ergoptia/windows/tests/',
+	'apps/ergoptia/macos/tests/',
+	'apps/ergoptia/linux/tests/',
+	'apps/ergoptia/_shared/tests/',
+	'apps/ergoptia/_shared/tests/lua/'
 ];
 const repeatedForeignUrl = `https://github.com/foreign-${owner}/${repo}-fork`;
 const probeText = `${canonicalUrl}\n${canonicalUrl}\n${repeatedForeignUrl} ${repeatedForeignUrl}`;
@@ -145,10 +145,10 @@ for (const root of TEST_ROOT_CASES) {
 	}
 }
 for (const file of [
-	'static/ergopti_plus/_shared/repository_url_contract.lua',
-	'static/ergopti_plus/_shared/test_support/url_probe.lua',
-	'static/ergopti_plus/windows/modules/tests/url_probe.lua',
-	'static/ergopti_plus/linux/platform/test/url_probe.lua',
+	'apps/ergoptia/_shared/repository_url_contract.lua',
+	'apps/ergoptia/_shared/test_support/url_probe.lua',
+	'apps/ergoptia/windows/modules/tests/url_probe.lua',
+	'apps/ergoptia/linux/platform/test/url_probe.lua',
 	'.github/scripts/tests/url_probe.js'
 ]) {
 	assert.deepEqual(
@@ -162,7 +162,7 @@ for (const file of [
 		`${file} must retain both production rules and every occurrence`
 	);
 }
-const extension = 'static/ergopti_plus/extensions/example.lua';
+const extension = 'apps/ergoptia/extensions/example.lua';
 assert.deepEqual(violations(extension, canonicalUrl), []);
 assert.equal(
 	violations(extension, repeatedForeignUrl).length,
@@ -209,14 +209,14 @@ for (const [name, file, text, count] of [
 const controlSource = `local canonical = "https://github.com/${owner}/${repo}"
 local foreign = "https://github.com/foreign-owner/${repo}"`;
 for (const fixture of [
-	'static/ergopti_plus/linux/tests/unit/repository_contract.lua',
-	'static/ergopti_plus/_shared/tests/repository_contract.lua'
+	'apps/ergoptia/linux/tests/unit/repository_contract.lua',
+	'apps/ergoptia/_shared/tests/repository_contract.lua'
 ]) {
 	assert.deepEqual(violations(fixture, controlSource), [], fixture);
 }
 for (const product of [
 	repoPaths.rel('updater', 'engine/repository_url.lua'),
-	'static/ergopti_plus/_shared/test_support/repository_url.lua'
+	'apps/ergoptia/_shared/test_support/repository_url.lua'
 ]) {
 	const found = violations(product, controlSource);
 	assert.equal(found.length, 2, product);
@@ -259,7 +259,7 @@ function scanTrackedFiles(list, read) {
 // Self-test: a refused read propagates instead of shrinking the coverage.
 assert.throws(
 	() =>
-		scanTrackedFiles(['static/ergopti_plus/linux/modules/x.lua'], () => {
+		scanTrackedFiles(['apps/ergoptia/linux/modules/x.lua'], () => {
 			throw Object.assign(new Error('controlled read refusal'), { code: 'EACCES' });
 		}),
 	/controlled read refusal/
@@ -276,7 +276,7 @@ const { failures, scanned } = scanTrackedFiles(files, readTrackedSource);
 // ======= 1/ Hosts, Bundle Ids and App Names =======
 // ==================================================
 
-const IDENTIFIERS_REL = 'static/ergopti_plus/_shared/core/text/data/identifiers.json';
+const IDENTIFIERS_REL = 'apps/ergoptia/_shared/core/text/data/identifiers.json';
 const BASELINE_REL = 'tools/lint/identifier-literal-baseline.json';
 const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL), 'utf8'));
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
@@ -348,7 +348,7 @@ for (const [line, admitted] of [
 /** Counts the typed identifier copies on code lines, per file and kind. */
 function countIdentifierLiterals() {
 	const counts = {};
-	const listed = execFileSync('git', ['ls-files', '-z', '--', 'static/ergopti_plus', 'tools'], {
+	const listed = execFileSync('git', ['ls-files', '-z', '--', 'apps/ergoptia', 'tools'], {
 		cwd: ROOT,
 		encoding: 'utf8',
 		maxBuffer: 64 * 1024 * 1024

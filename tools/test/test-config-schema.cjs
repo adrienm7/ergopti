@@ -46,7 +46,7 @@ const SCHEMA_PATH = shared('settings/data/config_schema/config.schema.json');
 // A driver is a directory with a _generated tree (driver-roots.cjs). Naming the
 // drivers by hand is what let Linux be missed; listing every subdirectory would
 // sweep in docs/, extensions/ and old/.
-const DRIVERS_DIR = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia');
 const DRIVERS = driverNames(DRIVERS_DIR);
 
 // A discovery that collapses must fail rather than report a clean run over less.
@@ -278,7 +278,7 @@ if (unicodeLengthErrors.length !== 1 || !unicodeLengthErrors[0].startsWith('mult
 }
 
 for (const driver of DRIVERS) {
-	const rel = `static/ergopti_plus/${driver}/_generated/config_template.toml`;
+	const rel = `apps/ergoptia/${driver}/_generated/config_template.toml`;
 	const abs = path.join(ROOT, rel);
 	if (!fs.existsSync(abs)) {
 		console.log(
@@ -341,7 +341,7 @@ for (const driver of DRIVERS) {
 
 if (DRIVERS.length < MIN_DRIVERS) {
 	console.log(
-		`  ✗  discovered only ${DRIVERS.length} driver(s) under static/ergopti_plus, expected at least ${MIN_DRIVERS} — ` +
+		`  ✗  discovered only ${DRIVERS.length} driver(s) under apps/ergoptia, expected at least ${MIN_DRIVERS} — ` +
 			'the walk is broken, and this gate would validate almost nothing.'
 	);
 	totalFail++;

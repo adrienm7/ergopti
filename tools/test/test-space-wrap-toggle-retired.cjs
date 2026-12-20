@@ -40,7 +40,7 @@ const path = require('path');
 const TOML = require('smol-toml');
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const MIGRATIONS = path.join(SP, '_shared', 'settings', 'data', 'config_schema', 'migrations.toml');
 

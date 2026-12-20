@@ -10,7 +10,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.resolve(__dirname, '../../static/ergopti_plus/windows');
+const root = path.resolve(__dirname, '../../apps/ergoptia/windows');
 const checker = fs.readFileSync(path.join(root, 'ai/engine/ollama/deps_checker.ahk'), 'utf8');
 assert.match(
 	checker,

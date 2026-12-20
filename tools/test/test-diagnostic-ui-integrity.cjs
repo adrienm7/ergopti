@@ -32,7 +32,7 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const DRIVER_ROOT = path.join(REPO_ROOT, 'static', 'ergopti_plus');
+const DRIVER_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
 const SHARED = path.join(DRIVER_ROOT, '_shared');
 
 let totalPass = 0;
@@ -57,7 +57,7 @@ function report(label, ok, violation) {
 
 /**
  * Reads a repository file.
- * @param {string} rel Path under static/ergopti_plus/.
+ * @param {string} rel Path under apps/ergoptia/.
  * @returns {string}
  */
 function read(rel) {
@@ -66,7 +66,7 @@ function read(rel) {
 
 /**
  * Every file of a folder, concatenated.
- * @param {string} rel Folder under static/ergopti_plus/.
+ * @param {string} rel Folder under apps/ergoptia/.
  * @returns {string}
  */
 function readFolder(rel) {

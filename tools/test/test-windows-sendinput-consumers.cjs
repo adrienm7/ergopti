@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
 const DESIGN = path.join(ROOT, 'docs', 'design', 'windows-input-hooks.md');
 const EXCLUDED = new Set(['tests', 'build']);
 const SITE = /(^|[^_A-Za-z"\\])SendInput\(/;

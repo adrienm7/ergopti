@@ -7,9 +7,9 @@
  * Every repository path is defined once, in manifest/paths.json (restructure
  * plan section 1.5). This gate counts, per tracked file and kind, the literal
  * spellings of every root and anchor that remain elsewhere:
- *   slash      static/ergopti_plus/windows, ./tools/test
+ *   slash      apps/ergoptia/windows, ./tools/test
  *   backslash  static\ergopti_plus\windows
- *   piecewise  'static', 'ergopti_plus'  or  ROOT, 'tools'
+ *   piecewise  'apps', 'ergoptia'  or  ROOT, 'tools'
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
  * and holds them to tools/lint/repo-path-literal-baseline.json, which may only
@@ -180,9 +180,9 @@ const count = makeCounter(manifestValues(), ROOT_VALUES, manifest.independent_pr
 function selfTest() {
 	// Planted in a file two folders below the tools root: one literal per kind.
 	const planted = [
-		"const a = 'static/ergopti_plus/windows/x.ahk';",
+		"const a = 'apps/ergoptia/windows/x.ahk';",
 		'const b = "static\\\\ergopti_plus\\\\windows";',
-		"const c = path.join(ROOT, 'static', 'ergopti_plus');",
+		"const c = path.join(ROOT, 'apps', 'ergoptia');",
 		"const d = require('../../../static/x');",
 		"const e = path.join(__dirname, '..', '..', '..');",
 		'f = Path(__file__).parents[5]',
@@ -203,7 +203,7 @@ function selfTest() {
 		"const z = 'node_modules/@sveltejs/kit/src/core';",
 		'see https://github.com/owner/repo/tree/dev/docs/x'
 	].join('\n');
-	assert.deepEqual(count('static/ergopti_plus/windows/a/b/c.ahk', clean), {});
+	assert.deepEqual(count('apps/ergoptia/windows/a/b/c.ahk', clean), {});
 	// The first-line header naming the file itself is required, after a shebang
 	// too; a header naming another file, or the same line further down, counts.
 	// The planted paths are built from the manifest, so this file holds none.

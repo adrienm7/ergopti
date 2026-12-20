@@ -19,7 +19,7 @@ def digest(path):
 def source_identity():
     """Bind a reusable helper to its actual shared source inputs, not unrelated commits."""
     root = Path(__file__).resolve().parents[2]
-    launcher = "static/ergopti_plus/macos/launcher/"
+    launcher = "apps/ergoptia/macos/launcher/"
     required = [
         launcher + name
         for name in (

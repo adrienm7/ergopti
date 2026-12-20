@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const CORPUS_DIR = path.join(SP, '_shared', 'hotstrings', 'data', 'catalogue');
 const DRIVERS = ['windows', 'macos', 'linux'];
 

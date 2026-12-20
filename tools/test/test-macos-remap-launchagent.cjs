@@ -44,7 +44,7 @@ const {
 } = require('./run-macos-swift-launcher.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LAUNCHER_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'launcher');
+const LAUNCHER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos', 'launcher');
 const SOURCE_ROOT = path.join(LAUNCHER_ROOT, 'Sources', 'ErgoptiPlus');
 const TEST_ROOT = path.join(LAUNCHER_ROOT, 'Tests', 'ErgoptiPlusTests');
 const BUILD_SCRIPT = fs.readFileSync(
@@ -183,10 +183,7 @@ check(
 );
 // The label has one source, _shared/core/text/data/identifiers.json, generated into Swift.
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
 );
 const GUARDIAN_LABEL =
 	IDENTIFIERS.service_labels && IDENTIFIERS.service_labels.macos_remap_guardian;
@@ -197,7 +194,7 @@ check(
 );
 check(
 	SWIFT.includes('let kRemapGuardianPlistName = kRemapGuardianLabel + ".plist"') &&
-		fs.existsSync(path.join(ROOT, `static/ergopti_plus/macos/launcher/${GUARDIAN_LABEL}.plist`)),
+		fs.existsSync(path.join(ROOT, `apps/ergoptia/macos/launcher/${GUARDIAN_LABEL}.plist`)),
 	'the Swift service registration must name the exact packaged plist'
 );
 const guardianCopy = BUILD_SCRIPT.indexOf('cp "$remap_guardian_plist"');
@@ -232,15 +229,15 @@ check(
 	'the executable and XCTest targets must both compile guardian test support in debug builds'
 );
 check(
-	selectGates([
-		'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift'
-	]).has('js'),
+	selectGates(['apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift']).has(
+		'js'
+	),
 	'a launcher-only change must select the JS structural guardian gate'
 );
 check(
-	selectGates([
-		'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift'
-	]).has('swift-launcher'),
+	selectGates(['apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift']).has(
+		'swift-launcher'
+	),
 	'a launcher-only change must select native Swift compilation/XCTest'
 );
 
@@ -434,8 +431,8 @@ check(
 const LEASE_CONTROLLER = fs.readFileSync(
 	path.join(
 		ROOT,
-		'static',
-		'ergopti_plus',
+		'apps',
+		'ergoptia',
 		'macos',
 		'keyboard',
 		'adapters',

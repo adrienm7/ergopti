@@ -7,7 +7,7 @@
 # Assembles Ergopti.app — a self-contained macOS bundle that embeds a vendored
 # Hammerspoon.app plus the driver payload declared in
 # tools/build/macos-bundle-manifest.json, fronted by a Swift launcher
-# (compiled from static/ergopti_plus/macos/launcher) that hosts Sparkle and
+# (compiled from apps/ergoptia/macos/launcher) that hosts Sparkle and
 # spawns the embedded Hammerspoon under a rebranded bundle id.
 #
 # OUTPUT:
@@ -85,7 +85,7 @@ LAUNCHER_LOCALIZATIONS="$(python3 "$REPO_ROOT/tools/build/launcher_localizations
 
 # Developer source mode: 1 records this clone's root in the launcher Info.plist
 # (key ERGOPTI_DEV_SOURCE_PLIST_KEY), so the launcher points the embedded
-# Hammerspoon at static/ergopti_plus/macos of the clone, Reload picks up edits,
+# Hammerspoon at apps/ergoptia/macos of the clone, Reload picks up edits,
 # and Sparkle and the driver's update checks stay off. Unset or 0 builds the
 # ordinary packaged app.
 ERGOPTI_DEV_SOURCE="${ERGOPTI_DEV_SOURCE:-0}"
@@ -127,7 +127,7 @@ APP_CATEGORY="$(node "$REPO_ROOT/tools/lib/app-metadata.cjs" field macos-categor
 # The outer app prohibits duplicate instances. Give the embedded GUI runtime a
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
 # The names, bundle ids and hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../static/ergopti_plus/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 # One owner of the file digest: shasum escapes the digest of a name holding a
 # backslash, which sha256_file_digest strips (the checkout path is the user's).
@@ -557,12 +557,12 @@ assemble_app() {
 	assemble_native_runtime "$launcher_bin"
 
 	# Mirror the dev tree under Contents/Resources/ at the SAME repo-relative
-	# layout (static/ergopti_plus/...) so every Lua path resolves identically in
+	# layout (apps/ergoptia/...) so every Lua path resolves identically in
 	# the bundle and in a dev checkout — hs.configdir-relative walks,
 	# ``locale.lua``'s gsub("/static/ergopti_plus/macos$"), models_manager_mlx's
 	# project_root + "/static/ergopti_plus/macos", etc. — with no code change.
 	# The MJConfigDir we point Hammerspoon at is the embedded
-	# ``static/ergopti_plus/macos`` subtree.
+	# ``apps/ergoptia/macos`` subtree.
 	local res="$APP_PATH/Contents/Resources"
 	local static_root="$res/static"
 	mkdir -p "$static_root"

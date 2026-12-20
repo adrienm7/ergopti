@@ -42,7 +42,7 @@ const path = require('path');
 const { parse: parseToml } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
 
 const MACOS_FILE = 'macos/gestures/engine/init.lua';

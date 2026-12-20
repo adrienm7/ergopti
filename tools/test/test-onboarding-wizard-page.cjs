@@ -44,7 +44,7 @@ const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 const KeyNames = require('../lib/key-names.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SP = path.join(ROOT, 'static/ergopti_plus');
+const SP = path.join(ROOT, 'apps/ergoptia');
 const SHARED = path.join(SP, '_shared');
 const source = fs.readFileSync(path.join(SHARED, 'ui/onboarding/script.js'), 'utf8');
 const hostBridge = fs.readFileSync(path.join(SHARED, 'ui/host_bridge.js'), 'utf8');

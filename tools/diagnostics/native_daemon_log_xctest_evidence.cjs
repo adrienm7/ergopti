@@ -137,7 +137,7 @@ function sourceReceipt(repository, epoch) {
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
 	const relative =
-		'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift';
+		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift';
 	if (!Object.hasOwn(sources, relative)) throw new Error('Logging tests unavailable.');
 	const text = fs.readFileSync(path.join(repository, relative), 'utf8');
 	const head = `final class ${CLASS}: XCTestCase {`;

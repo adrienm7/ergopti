@@ -9,7 +9,7 @@ const source = fs.readFileSync(
 	process.env.CHOSEN_QUERY_SOURCE ||
 		path.resolve(
 			__dirname,
-			'../../../static/ergopti_plus/macos/shortcuts/adapters/apple_shortcuts_query.js'
+			'../../../apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts_query.js'
 		),
 	'utf8'
 );

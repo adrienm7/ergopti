@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Installer Sandbox Run
  * DESCRIPTION:
- * Runs the REAL static/ergopti_plus/linux/install.sh — dependencies included,
+ * Runs the REAL apps/ergoptia/linux/install.sh — dependencies included,
  * not --no-deps — inside a throwaway HOME, with every system-facing command
  * (sudo, the package manager, systemctl, curl, luajit's library probes)
  * replaced by a stub on PATH. It answers the questions a first install
@@ -70,7 +70,7 @@ if (isLocalWindowsHost()) {
 }
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const INSTALLER = path.join(ROOT, 'static', 'ergopti_plus', 'linux', 'install.sh');
+const INSTALLER = path.join(ROOT, 'apps', 'ergoptia', 'linux', 'install.sh');
 
 function bashPath(value) {
 	if (process.platform !== 'win32') return value;

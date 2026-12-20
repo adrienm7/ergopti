@@ -44,7 +44,7 @@ const path = require('node:path');
 const { parse: parseToml } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static', 'ergopti_plus');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 const PATHS = { font: 'script.reading_font', spacing: 'script.reading_spacing' };
 const LUA_BUILDERS = ['macos/core/ui/ui/builder.lua', 'linux/core/ui/ui/webkit_host.lua'];
 const LUA_SCOPES = [

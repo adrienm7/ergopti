@@ -228,7 +228,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       image save should no longer delay the window. The replay of each touched app-day stays whole by design
       (`docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
 - [ ] <!-- field-point: klc_kana_roya --> KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
-      `static/ergopti_plus/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
+      `apps/ergoptia/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
       shift states 8, 9, 16 and 17 with F12 on `VK_KANA` and Caps Lock on `VK_OEM_FJ_ROYA`. Check that MSKLC's
       `kbdutool` builds it (MSKLC is not installed on the PC yet), and that with the DLL installed F12+B types « ka »
       and Caps Lock+A types ←.

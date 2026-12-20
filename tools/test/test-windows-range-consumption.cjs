@@ -25,7 +25,7 @@ async function main() {
 	assert.ok(ahk, 'native range script verification requires AutoHotkey v2');
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-range-consumption-'));
 	try {
-		const windows = path.resolve(__dirname, '../../static/ergopti_plus/windows');
+		const windows = path.resolve(__dirname, '../../apps/ergoptia/windows');
 		const wrapper = path.join(root, 'build.ahk');
 		fs.writeFileSync(
 			wrapper,

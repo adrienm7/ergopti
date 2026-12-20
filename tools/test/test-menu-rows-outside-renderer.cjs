@@ -43,7 +43,7 @@ const assert = require('node:assert/strict');
 const os = require('node:os');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 const MEASURE = process.argv.includes('--measure');
 

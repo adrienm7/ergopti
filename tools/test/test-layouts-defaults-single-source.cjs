@@ -31,7 +31,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { scriptTokens } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DEFAULTS_PATH = path.join(SP, '_shared', 'layouts', 'data', 'defaults.json');
 const UPDATER_DEFAULTS_PATH = path.join(SP, '_shared', 'updater', 'data', 'defaults.json');
 

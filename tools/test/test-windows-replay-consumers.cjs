@@ -31,7 +31,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
-const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
 const NATIVE = path.join(WINDOWS, 'platform', 'native');
 const PROBE = path.join(WINDOWS, 'tests', 'hardware', 'replay_marker_consumers.ahk');
 const DOC = path.join(ROOT, 'docs', 'design', 'windows-input-hooks.md');

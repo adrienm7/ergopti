@@ -38,7 +38,7 @@ const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const STATIC = path.join(ROOT, 'static', 'ergopti_plus');
+const STATIC = path.join(ROOT, 'apps', 'ergoptia');
 const SHARED = path.join(STATIC, '_shared');
 const UI = path.join(SHARED, 'ui');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
@@ -337,12 +337,12 @@ io.write(Json.encode(scripts))
 const BUILDERS = [
 	{
 		driver: 'macOS',
-		rel: 'static/ergopti_plus/macos/core/ui/ui/builder.lua',
+		rel: 'apps/ergoptia/macos/core/ui/ui/builder.lua',
 		seed: /window\._i18n_locale="%s";%s<\/script>'[\s\S]{0,120}strings_seed\(/
 	},
 	{
 		driver: 'Linux',
-		rel: 'static/ergopti_plus/linux/core/ui/ui/webkit_host.lua',
+		rel: 'apps/ergoptia/linux/core/ui/ui/webkit_host.lua',
 		delivers: linuxBootDeliversCatalogue
 	}
 ];
@@ -357,7 +357,7 @@ for (const builder of BUILDERS) {
 	if (source && !source.includes('core.ui.engine.webview.i18n_seed'))
 		fail(`${builder.driver}: ${builder.rel} must build its seed through webview/i18n_seed.lua`);
 }
-const linuxShow = read('static/ergopti_plus/linux/core/ui/ui/webview_manager.lua');
+const linuxShow = read('apps/ergoptia/linux/core/ui/ui/webview_manager.lua');
 if (linuxShow && !/build_app_html\([^)]*catalogue\)/.test(linuxShow))
 	fail('Linux: webview_manager.show() no longer hands build_app_html the locale catalogue');
 

@@ -118,8 +118,8 @@ const AV_POLICY_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'windows-exe-av-surfa
 const MIN_PURITY_PATTERNS = 5;
 const PURITY_TEST_PATH = path.join(
 	REPO_ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'windows',
 	'tests',
 	'meta',

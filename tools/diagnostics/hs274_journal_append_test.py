@@ -84,8 +84,7 @@ class JournalAppendReceiptTests(unittest.TestCase):
                 receipt = BRIDGE.run_fixture(
                     lua,
                     temporary,
-                    ROOT
-                    / "static/ergopti_plus/macos/tests/fixtures/keystats/journal_append_receipt.lua",
+                    ROOT / "apps/ergoptia/macos/tests/fixtures/keystats/journal_append_receipt.lua",
                 )
             self.assertEqual(receipt["logical_public_calls"], 1)
             self.assertEqual(receipt["raw_rows"], 1)

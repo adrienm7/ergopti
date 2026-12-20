@@ -52,8 +52,8 @@ const CATALOGUE_PATH = shared('shortcuts', 'data', 'actions', 'actions.toml');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
 const COMBO_EMITTER = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'linux',
 	'gestures',
 	'engine',

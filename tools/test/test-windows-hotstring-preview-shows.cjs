@@ -36,7 +36,7 @@ const path = require('path');
 const TOML = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static', 'ergopti_plus');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 const WIN = path.join(PLUS, 'windows');
 
 const errors = [];

@@ -26,7 +26,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const KeyNames = require('../lib/key-names.cjs');
 
-const SP = path.resolve(__dirname, '../../static/ergopti_plus');
+const SP = path.resolve(__dirname, '../../apps/ergoptia');
 const read = (file) => fs.readFileSync(path.join(SP, file), 'utf8').replace(/^﻿/, '');
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 

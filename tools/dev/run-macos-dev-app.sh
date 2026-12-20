@@ -5,7 +5,7 @@
 # MODULE: macOS developer app runner
 # DESCRIPTION:
 # Builds Ergoptia.app in developer source mode and opens it: its launcher
-# runs the Lua of this clone (static/ergopti_plus/macos), so a saved .lua edit
+# runs the Lua of this clone (apps/ergoptia/macos), so a saved .lua edit
 # reloads the driver and the menu's Reload picks it up. A stock Hammerspoon can
 # no longer run the driver (core/lifecycle/engine/reload/instance_admission.lua), so this replaces
 # the former ~/.hammerspoon bootstrap installer.
@@ -24,7 +24,7 @@ set -euo pipefail
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../static/ergopti_plus/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 APP_PATH="$REPO_ROOT/build/macos/$ERGOPTI_APP_BUNDLE"
 

@@ -1,6 +1,6 @@
 # AutoHotkey audit scope
 
-Audit `static/ergopti_plus/windows/`. Read `ahk-driver`, `windows-toolchain`,
+Audit `apps/ergoptia/windows/`. Read `ahk-driver`, `windows-toolchain`,
 `false-green-tests`, and only the Windows plus workflow topics routed by
 `docs/memory/README.md`.
 

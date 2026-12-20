@@ -118,8 +118,7 @@ LOGS_RELATIVE = app_dirs.LOGS_RELATIVE
 LAUNCHER_LOG_NAME = app_dirs.LAUNCHER_LOG_NAME
 FALLBACK_BOOT_LOG_NAME = app_dirs.BOOT_JOURNAL_NAME
 CONFIG_TEMPLATE = (
-    Path(__file__).resolve().parents[2]
-    / "static/ergopti_plus/macos/_generated/config_template.toml"
+    Path(__file__).resolve().parents[2] / "apps/ergoptia/macos/_generated/config_template.toml"
 )
 CONFIGURED_MARKER = "embedded Hammerspoon bootstrap logger configured"
 # init.lua's boot note of the exact-path launcher helper proof (MLC-005).
@@ -131,8 +130,8 @@ STARTUP_TIMEOUT_SECONDS = 90
 ALIVE_WINDOW_SECONDS = 15
 QUIT_TIMEOUT_SECONDS = 10
 HS_DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
-OLD_PERSONAL_SHORTCUTS = "static/ergopti_plus/macos/lib/personal_shortcuts.lua"
-OLD_PERSONAL_INFO = "static/ergopti_plus/shared/config_schema/examples/personal_info.example.toml"
+OLD_PERSONAL_SHORTCUTS = "apps/ergoptia/macos/lib/personal_shortcuts.lua"
+OLD_PERSONAL_INFO = "apps/ergoptia/shared/config_schema/examples/personal_info.example.toml"
 # Values an older release stored under its unprefixed preference keys.
 LEGACY_SETTINGS = (
     ("i18n_locale", "-string", "fr"),

@@ -46,7 +46,7 @@
 				{
 					"name": "Run unit + meta tests",
 					"if": "steps.unit-scope.outputs.run == 'true'",
-					"working-directory": "static/ergopti_plus/macos"
+					"working-directory": "apps/ergoptia/macos"
 				},
 				{
 					"name": "Retain macOS Lua timing diagnostics",
@@ -102,7 +102,7 @@
 				},
 				{
 					"name": "Run integration tests",
-					"working-directory": "static/ergopti_plus/macos"
+					"working-directory": "apps/ergoptia/macos"
 				},
 				{
 					"name": "Retain integration Lua timing diagnostics",
@@ -259,7 +259,7 @@
 					"name": "Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}",
 					"timeout-minutes": 5,
-					"working-directory": "static/ergopti_plus/macos"
+					"working-directory": "apps/ergoptia/macos"
 				},
 				{
 					"name": "Retain source-bound e2e-hs qualification receipts",

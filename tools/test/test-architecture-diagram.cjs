@@ -5,14 +5,14 @@
  * MODULE: Architecture Diagram Generator Regression Test
  * DESCRIPTION:
  * Guards tools/codegen/gen-architecture-diagram.cjs against the silent
- * path-drift class of bug. After the static/drivers -> static/ergopti_plus reorg
+ * path-drift class of bug. After the static/drivers -> apps/ergoptia reorg
  * the generator's hardcoded paths (and a ROOT that resolved to tools/ instead of
  * the repo root) pointed at nothing, so it regenerated an EMPTY diagram while
  * still exiting 0. CI never noticed because nothing exercised the output.
  *
  * This test asserts (a) the generator resolves the real ports/domain/adapter
  * directories with a sane non-zero count, and (b) the committed
- * static/ergopti_plus/docs/architecture.md is in sync with what the generator
+ * apps/ergoptia/docs/architecture.md is in sync with what the generator
  * would emit. The committed file's only volatile part is the timestamp in the
  * wrapper header; the Mermaid body is deterministic, so comparing the body is
  * stable across days.

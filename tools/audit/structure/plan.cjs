@@ -2162,7 +2162,7 @@ function scanFile(file, text, ctx) {
 		else add(prose ? 'dir-split-prose' : 'dir-split', raw, '(split)', hit);
 	}
 	const jsEnv = /\.(c?js|mjs)$/.test(file) ? jsConstants(text, file) : new Map();
-	// MAC + 'tests/support/x.swift', with const MAC = 'static/ergopti_plus/macos/':
+	// MAC + 'tests/support/x.swift', with const MAC = 'apps/ergoptia/macos/':
 	// a path concatenated onto a constant the file defines follows its file,
 	// spelled from the same base.
 	for (const m of text.matchAll(/\b([A-Za-z_$][\w$]*)\s*\+\s*(['"])([\w.-]+(?:\/[\w.-]+)+)\2/g)) {
@@ -2243,7 +2243,7 @@ function scanFile(file, text, ctx) {
 				m[1].toLowerCase(),
 				path.posix.normalize(`${path.posix.dirname(file)}/${m[2].replace(/\\/g, '/')}`)
 			);
-		// $SharedRoot = [IO.Path]::Combine($RepoRoot, 'static', 'ergopti_plus',
+		// $SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia',
 		// '_shared'), then [IO.Path]::Combine($SharedRoot, 'data', 'x.json'): the
 		// same base and joined path, in pieces ($RepoRoot names the checkout).
 		const pieces = (list) => [...list.matchAll(/'([\w.-]+)'/g)].map((x) => x[1]);
@@ -3435,7 +3435,7 @@ function luaConstants(text, file, inTree) {
 /**
  * The path constants a JavaScript file defines, evaluated to repository
  * paths ('' is the repository root): `ROOT = path.resolve(__dirname, '..', '..')`,
- * `SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared')`,
+ * `SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared')`,
  * `DATA = path.join(SHARED, 'data')`, `` X = `${SHARED}/data` ``.
  * @returns {Map<string, string>}
  */

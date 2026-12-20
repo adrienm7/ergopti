@@ -10,11 +10,11 @@ command. The updater may stay off, with a stated reason.
 
 ## The three commands
 
-| OS      | Command (from the clone root)                                                                    | What it runs                                                                                                                      |
-| ------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| macOS   | `bash tools/dev/run-macos-dev-app.sh` (`npm run dev:macos-app`)                                  | builds `build/macos/ErgoptiPlus.app` whose launcher points the embedded Hammerspoon at `static/ergopti_plus/macos`, then opens it |
-| Linux   | `bash tools/dev/run-linux-dev.sh` (`npm run dev:linux`)                                          | `static/ergopti_plus/linux/install/launch.sh --service --tray`, the packages' entry point, from the clone                         |
-| Windows | `powershell -ExecutionPolicy Bypass -File tools\dev\run-windows-dev.ps1` (`npm run dev:windows`) | `AutoHotkey64.exe static\ergopti_plus\windows\ErgoptiPlus.ahk`, the source the exe embeds                                         |
+| OS      | Command (from the clone root)                                                                    | What it runs                                                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| macOS   | `bash tools/dev/run-macos-dev-app.sh` (`npm run dev:macos-app`)                                  | builds `build/macos/ErgoptiPlus.app` whose launcher points the embedded Hammerspoon at `apps/ergoptia/macos`, then opens it |
+| Linux   | `bash tools/dev/run-linux-dev.sh` (`npm run dev:linux`)                                          | `apps/ergoptia/linux/install/launch.sh --service --tray`, the packages' entry point, from the clone                         |
+| Windows | `powershell -ExecutionPolicy Bypass -File tools\dev\run-windows-dev.ps1` (`npm run dev:windows`) | `AutoHotkey64.exe static\ergopti_plus\windows\ErgoptiPlus.ahk`, the source the exe embeds                                   |
 
 All three hand the clone root to the driver in one variable,
 `dev_source.environment` of `_shared/core/text/data/identifiers.json`

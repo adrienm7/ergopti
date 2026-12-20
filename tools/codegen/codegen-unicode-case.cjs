@@ -36,8 +36,8 @@ const EXPECTED_UNICODE_VERSION = '17.0';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'core',
 	'text',
@@ -45,14 +45,7 @@ const OUT = path.join(
 	'unicode_case',
 	'data.lua'
 );
-const AHK_OUT = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'windows',
-	'_generated',
-	'unicode_title.ahk'
-);
+const AHK_OUT = path.join(ROOT, 'apps', 'ergoptia', 'windows', '_generated', 'unicode_title.ahk');
 const FOLD_SOURCE = path.join(ROOT, 'tools', 'codegen', 'unicode', 'CaseFolding-17.0.0.txt');
 const FOLD_SHA256 = 'ff8d8fefbf123574205085d6714c36149eb946d717a0c585c27f0f4ef58c4183';
 const foldBytes = fs.readFileSync(FOLD_SOURCE);

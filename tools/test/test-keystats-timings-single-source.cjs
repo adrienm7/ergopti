@@ -45,7 +45,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const REGISTRY_PATH = '_shared/core/timing/data/constants.toml';
 const MS_PER_SEC = 1000;
 

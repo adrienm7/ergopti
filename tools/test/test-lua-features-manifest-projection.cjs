@@ -33,7 +33,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const Generator = require('../build/build-features-manifest.js');
 
 const LUA = process.env.LUA || 'lua';

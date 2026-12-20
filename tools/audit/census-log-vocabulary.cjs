@@ -31,7 +31,7 @@ const Scan = require('../lib/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const VOCABULARY = 'static/ergopti_plus/_shared/core/logger/data/vocabulary.json';
+const VOCABULARY = 'apps/ergoptia/_shared/core/logger/data/vocabulary.json';
 const OUTPUT = 'docs/audits/2026-10-24-log-vocabulary-census.json';
 const DRIVERS = ['windows', 'macos', 'linux', '_shared'];
 

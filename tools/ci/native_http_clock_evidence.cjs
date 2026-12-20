@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const baseSource = require('../diagnostics/native_pac_source_evidence.cjs');
 const { roleLot } = require('./macos-stage-roles.cjs');
-const MAC = 'static/ergopti_plus/macos/';
+const MAC = 'apps/ergoptia/macos/';
 const SWIFT = Object.freeze([
 	...[
 		'ManagedHTTPWorker.swift',
@@ -35,8 +35,8 @@ const HEADERS = Object.freeze(
 const RUNTIME = Object.freeze([
 	MAC + 'core/network/adapters/native_http.py',
 	MAC + 'core/network/adapters/managed_http.py',
-	'static/ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py',
-	'static/ergopti_plus/_shared/core/network/data/proxy_policy.json'
+	'apps/ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py',
+	'apps/ergoptia/_shared/core/network/data/proxy_policy.json'
 ]);
 const OWNERS = Object.freeze([
 	MAC + 'tests/support/core/native_http_fixture_builder.py',
@@ -262,7 +262,7 @@ function sourceReceipt(repository, epoch) {
 			MAC + 'tests/support',
 			'tools/diagnostics',
 			MAC + 'core/network/adapters',
-			'static/ergopti_plus/_shared'
+			'apps/ergoptia/_shared'
 		],
 		{ cwd: repository, stdio: 'pipe' }
 	)

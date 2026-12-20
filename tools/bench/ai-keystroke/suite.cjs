@@ -38,10 +38,7 @@ const { loadAppConfig, ROOT } = require('./lib/app-request.cjs');
 
 // The external hosts have one declaration, shared with every driver.
 const HOSTS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
 ).hosts;
 
 const WORKDIR = path.join(ROOT, '.bench-runtimes');

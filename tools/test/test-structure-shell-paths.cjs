@@ -23,19 +23,19 @@ const Apply = require('../audit/structure/apply-step.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const HOST = 'linux/ui/dialog_host.lua';
-const FILE = 'static/ergopti_plus/linux/zz_probe.sh';
+const FILE = 'apps/ergoptia/linux/zz_probe.sh';
 
 /** A folder joined onto an unbraced variable that holds the driver root. */
 function folderCase() {
 	const { map } = Plan.moveMap();
 	// It follows the folder; a scratch folder's name is no driver folder.
 	const FOCUS = 'linux/desktop_focus/gnome/metadata.json';
-	if (fs.existsSync(path.join(REPO, 'static/ergopti_plus', FOCUS))) {
+	if (fs.existsSync(path.join(REPO, 'apps/ergoptia', FOCUS))) {
 		const focusStep = Plan.steps(map).find((s) => s.moves.some(([o]) => o === FOCUS));
 		const focusMap = new Map(
 			[...map].map(([o, t]) => [o, focusStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const sh = 'static/ergopti_plus/linux/install/zz_probe_focus.sh';
+		const sh = 'apps/ergoptia/linux/install/zz_probe_focus.sh';
 		const body =
 			'[ -d "$driver_root/desktop_focus" ] || exit 2\n' +
 			'local source="$1/desktop_focus/gnome"\n' +
@@ -52,7 +52,7 @@ function folderCase() {
 
 function run() {
 	folderCase();
-	if (!fs.existsSync(path.join(REPO, 'static/ergopti_plus', HOST))) {
+	if (!fs.existsSync(path.join(REPO, 'apps/ergoptia', HOST))) {
 		console.log('[OK] shell paths on an unbraced variable: the step has landed.');
 		return;
 	}
@@ -76,14 +76,14 @@ function run() {
 	// A tool's shell command joins a driver path onto a positional argument
 	// that holds the root of the driver the tool names.
 	const PROBE = 'linux/platform/network/runtime_probe.lua';
-	if (fs.existsSync(path.join(REPO, 'static/ergopti_plus', PROBE))) {
+	if (fs.existsSync(path.join(REPO, 'apps/ergoptia', PROBE))) {
 		const probeStep = Plan.steps(map).find((s) => s.moves.some(([o]) => o === PROBE));
 		const probeMap = new Map(
 			[...map].map(([o, t]) => [o, probeStep.moves.some(([so]) => so === o) ? t : o])
 		);
 		const tool = 'tools/build/zz_probe.py';
 		const command =
-			'driver = prefix / "lib/ergopti"  # static/ergopti_plus/linux\n' +
+			'driver = prefix / "lib/ergopti"  # apps/ergoptia/linux\n' +
 			'cmd = \'exec "$2/bin/luajit" "$3/platform/network/runtime_probe.lua" "$3/_shared"\'\n';
 		const toolRows = Plan.scanFile(tool, command, Plan.referenceContext(probeMap));
 		const toolOut = Apply.rewriteText(command, toolRows, new Map(), tool);

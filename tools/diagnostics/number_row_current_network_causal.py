@@ -13,15 +13,15 @@ COMPANION_PATH = "tools/diagnostics/number_row_current_network_causal.py"
 CORE_PATH = "tools/diagnostics/number_row_native_causal.py"
 POSITIVE_PATH = "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
 FIXED_SOURCE_PINS = {
-    CORE_PATH: "9b0e58b852518c6c73545b6f395681bc35594a0a8b0512f66fe9e0b614d5e11b",
+    CORE_PATH: "171aba754cbd72208262c33e3d2952b026e5efa5c88f8f70999b34422daa663f",
     POSITIVE_PATH: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    "tools/diagnostics/generate_number_row_source_composition.py": "f4911473ec87788290d15b676025e5931c032a65960ee66fd60281acc311b4dd",
-    "tools/diagnostics/prepare_number_row_native_causal.py": "85a3c30973d136eb8e584dfe177009dd89d20cba6c809b97e980f9a9746f22cb",
-    "tools/diagnostics/test_number_row_native_causal.py": "cc89a1980e5b4d42a81e4471a1aae62ee1592d23783e1c7012aba062d7d11fb6",
-    "tools/diagnostics/test_number_row_source_composition.py": "7dfec6f95addfd89e217483cf1720f393c953f2f46e7048edd4f14d5b0f5c1cc",
+    "tools/diagnostics/generate_number_row_source_composition.py": "14d01c3b0da1058a22a0a453b6a3c1ec342eec3590e8c18977eb983d4fb8a88b",
+    "tools/diagnostics/prepare_number_row_native_causal.py": "36b7e1e448a906b073bcc63bca4859a12df37f0ed34ef3d53e713c06c1231253",
+    "tools/diagnostics/test_number_row_native_causal.py": "3ddf9ccabc63a1f714e7e65bfd4cb4daf8c55a0e655b080a658c640aba3a86dc",
+    "tools/diagnostics/test_number_row_source_composition.py": "4a58a5c15f534379a15347a7a1055572d51259c5fbb3a25659a30716111568b7",
     "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
-    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "69e17d89ffba083400084d6c1c40739daab6d4c200703d3bcf81bacf6ef89f3b",
-    "tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": "47b2dc03e558db6418234ab6c69a279cc91fd9c29bc587505e13ea0989764549",
+    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "f708cf42520c4cc4109aed7788568dc49629d3580baa056388671e95e3cf90d2",
+    "tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": "4adc0c721dd5a7bdfb23c16f8e1a92081d37a1e7ef46869ca622365c291ff41d",
 }
 
 
@@ -103,32 +103,32 @@ def new_outside_file(repo, path):
 
 # This separate opt-in roster is not an expansion of the legacy composition API.
 CURRENT_NETWORK_BASE_APPROVAL_SHA = (
-    "47b2dc03e558db6418234ab6c69a279cc91fd9c29bc587505e13ea0989764549"
+    "4adc0c721dd5a7bdfb23c16f8e1a92081d37a1e7ef46869ca622365c291ff41d"
 )
 CURRENT_NETWORK_BASE_PATHS = (
-    "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
-    "static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
+    "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
 )
 CURRENT_NETWORK_ROLES = {
-    "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift": (
+    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift": (
         "980c261c18fd417f896efda44590e3fe4881b419",
         "b0c188bfd62d65336c041183c312c94a7d042d8c38d65f2d9a61469a7aa5b0ad",
         "4485baa5f97fc6232417742976f0e30426e43311",
         "de611cc1f0ae94beb20930ccb7e76e8a21ea1bc488c6dae94802298b47a90b94",
     ),
-    "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift": (
+    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift": (
         "e17ff5af9c971d32d2a3536693f93a4e02e634cd",
         "0650c5f3c6ab64b79f324dcf07331286a2c7710fec2734fec93c8d800cddd624",
         "2887593d22dfd7c5d5280a31f1210f4a7152b6f7",
         "ab575a32abf59d0258c393509ca8f1067885338e655f5e53f523efc0e4f55a77",
     ),
-    "static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift": (
+    "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift": (
         "a36a7cb184fad53e0dd44844f912e0b4ad96c2ad",
         "50c0ccd4135112ac43c65efe3db33664b624326966e3488f793ed4468075cebb",
         "dc6314036b8d9916c67d74b42c2c30653b89c653",
         "64966864219c3ac4d360f4e6e9641e15b5ab88515874dcab1806ccc83bff230f",
     ),
-    "static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift": (
+    "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift": (
         "1b2f96dc1e9c29b5a79d8eba05d03fa0eca0b9e6",
         "ef4882cc6ac6a7c578e756405cb4ae77f0f80243e96e6417f4fff69be2b54243",
         "6b5960985c4ff5f28297ec0eeb4d2318fb6659be",

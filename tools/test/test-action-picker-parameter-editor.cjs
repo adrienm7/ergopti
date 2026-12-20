@@ -29,7 +29,7 @@ const vm = require('vm');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SCRIPT = path.join(SP, '_shared', 'ui', 'action_picker', 'script.js');
 const HTML = path.join(SP, '_shared', 'ui', 'action_picker', 'index.html');
 const CORPUS = path.join(

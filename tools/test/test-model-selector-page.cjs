@@ -36,7 +36,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
-const SP = path.resolve(__dirname, '../../static/ergopti_plus');
+const SP = path.resolve(__dirname, '../../apps/ergoptia');
 const SHARED_UI = path.join(SP, '_shared/ui');
 
 // =========================================

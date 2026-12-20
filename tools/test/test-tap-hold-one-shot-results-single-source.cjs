@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DATA = path.join(SP, '_shared', 'tap_hold', 'data', 'one_shot_shift.json');
 const AHK_ONE_SHOT = path.join(SP, 'windows', 'keyboard', 'engine', 'one_shot_shift.ahk');
 const AHK_LOADER = path.join(SP, 'windows', 'tap_hold', 'engine', 'loader.ahk');

@@ -76,7 +76,7 @@ plusieurs sous-systèmes présents mais non câblés. Le §13 dit lesquels.
 ## 2. La carte du dépôt
 
 ```
-static/ergopti_plus/
+apps/ergoptia/
 ├── _shared/          la source de vérité — tout ce qui est consommé par plus d'un driver
 │   ├── core/         contrats JS : ports/*.spec.js, domain/*.spec.js, config_schema/
 │   ├── data/         donnée pure : 21 locales, keycodes, schéma SQL
@@ -377,7 +377,7 @@ le lecteur macOS ignore chaque `[tap_hold.*]`, et rien ne les recoupe.
 > tournent désormais dans le daemon (`linux/tap_hold/engine/engine.lua`), avec la
 > sémantique et les seuils par touche de Windows, lus depuis `[tap_hold.*]`.
 
-> **Décidé le 2026-09-29 ([ADR 011](../static/ergopti_plus/docs/adr/011-owned-karabiner-runtime.md)).**
+> **Décidé le 2026-09-29 ([ADR 011](../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)).**
 > Sur macOS, le tap-hold ne passera plus par l'application Karabiner-Elements : Ergopti
 > lancera son propre runtime en arrière-plan (le VirtualHIDDevice de pqrs non modifié et un
 > fork headless de Karabiner-Elements 16.3.0), seulement quand le Tap-Hold est activé, avec
@@ -385,7 +385,7 @@ le lecteur macOS ignore chaque `[tap_hold.*]`, et rien ne les recoupe.
 > « partagé » décrit dans la colonne macOS (application officielle 16.0.0, règles fusionnées
 > dans le `karabiner.json` de l'utilisateur) reste le chemin de production jusqu'à la
 > livraison de ce runtime, planifiée dans
-> [l'ADR 011](../static/ergopti_plus/docs/adr/011-owned-karabiner-runtime.md) et l'item 31 de
+> [l'ADR 011](../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md) et l'item 31 de
 > [TODO.md](../TODO.md).
 
 ### 6.4 Gestes
@@ -1144,12 +1144,12 @@ renommage.**
 
 ## Où aller ensuite
 
-| Question                                                      | Document                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md) — §0 porte le programme de simplification complet                                                                                                                                                                                                                                                                                |
-| « Quelles sont les règles de style, de log, de nommage ? »    | [AGENTS.md](../AGENTS.md), les [skills des drivers](../.agents/skills/) et le [contrat du logger](../static/ergopti_plus/_shared/core/logger/data/SPEC.md)                                                                                                                                                                                             |
-| « Ce piège a-t-il déjà mordu quelqu'un ? »                    | [memory/README.md](memory/README.md)                                                                                                                                                                                                                                                                                                                   |
-| « Comment lancer quoi ? »                                     | [TESTING.md](TESTING.md)                                                                                                                                                                                                                                                                                                                               |
-| « Que veut dire ce terme ? »                                  | [glossary.md](glossary.md) (français) et [../static/ergopti_plus/docs/glossary.md](../static/ergopti_plus/docs/glossary.md) (anglais) — ⚠ **ce ne sont pas deux versions du même document** ; l'anglais annonce « neuf ports » puis en liste treize alors qu'il y en a 20, et nomme des répertoires `hammerspoon/` / `autohotkey/` qui n'existent pas |
-| « Pourquoi cette décision d'architecture ? »                  | [../static/ergopti_plus/docs/adr/](../static/ergopti_plus/docs/adr/) — ⚠ plusieurs ADR contiennent des chemins périmés, voir §14 du plan                                                                                                                                                                                                              |
-| « Comment faire une tâche récurrente (fix, commit, audit) ? » | `.agents/skills/` — index dans [../AGENTS.md](../AGENTS.md)                                                                                                                                                                                                                                                                                            |
+| Question                                                      | Document                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md) — §0 porte le programme de simplification complet                                                                                                                                                                                                                                                                    |
+| « Quelles sont les règles de style, de log, de nommage ? »    | [AGENTS.md](../AGENTS.md), les [skills des drivers](../.agents/skills/) et le [contrat du logger](../apps/ergoptia/_shared/core/logger/data/SPEC.md)                                                                                                                                                                                       |
+| « Ce piège a-t-il déjà mordu quelqu'un ? »                    | [memory/README.md](memory/README.md)                                                                                                                                                                                                                                                                                                       |
+| « Comment lancer quoi ? »                                     | [TESTING.md](TESTING.md)                                                                                                                                                                                                                                                                                                                   |
+| « Que veut dire ce terme ? »                                  | [glossary.md](glossary.md) (français) et [../apps/ergoptia/docs/glossary.md](../apps/ergoptia/docs/glossary.md) (anglais) — ⚠ **ce ne sont pas deux versions du même document** ; l'anglais annonce « neuf ports » puis en liste treize alors qu'il y en a 20, et nomme des répertoires `hammerspoon/` / `autohotkey/` qui n'existent pas |
+| « Pourquoi cette décision d'architecture ? »                  | [../apps/ergoptia/docs/adr/](../apps/ergoptia/docs/adr/) — ⚠ plusieurs ADR contiennent des chemins périmés, voir §14 du plan                                                                                                                                                                                                              |
+| « Comment faire une tâche récurrente (fix, commit, audit) ? » | `.agents/skills/` — index dans [../AGENTS.md](../AGENTS.md)                                                                                                                                                                                                                                                                                |

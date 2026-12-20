@@ -43,7 +43,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static', 'ergopti_plus');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 
 const errors = [];
 let checks = 0;

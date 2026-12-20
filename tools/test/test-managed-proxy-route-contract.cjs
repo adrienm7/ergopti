@@ -24,7 +24,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
-const driver = path.join(root, 'static', 'ergopti_plus', 'macos');
+const driver = path.join(root, 'apps', 'ergoptia', 'macos');
 const sources = path.join(driver, 'launcher', 'Sources', 'ErgoptiPlus');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const posix = (file) => file.split(path.sep).join('/');
@@ -48,24 +48,15 @@ const swiftTests = read(
 const policyText = read(path.join(driver, 'ai', 'engine', 'network-retry.sh'));
 const proxyPolicy = JSON.parse(
 	read(
-		path.join(
-			root,
-			'static',
-			'ergopti_plus',
-			'_shared',
-			'core',
-			'network',
-			'data',
-			'proxy_policy.json'
-		)
+		path.join(root, 'apps', 'ergoptia', '_shared', 'core', 'network', 'data', 'proxy_policy.json')
 	)
 );
 const stages = JSON.parse(
 	read(
 		path.join(
 			root,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'_shared',
 			'core',
 			'network',
@@ -121,8 +112,8 @@ check('the Go transport replays every shared failure stage with an allowed reaso
 	const goTest = read(
 		path.join(
 			root,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'_shared',
 			'core',
 			'network',
@@ -146,7 +137,7 @@ check('the Go transport replays every shared failure stage with an allowed reaso
 
 check('the TCP list-walk deadline comes from the shared LLM timing', () => {
 	const timing = require('smol-toml').parse(
-		read(path.join(root, 'static/ergopti_plus/_shared/core/timing/data/constants.toml'))
+		read(path.join(root, 'apps/ergoptia/_shared/core/timing/data/constants.toml'))
 	).llm.managed_proxy_probe_timeout_ms;
 	const generated = read(path.join(sources, 'LauncherTimings.generated.swift'));
 	assert.ok(
@@ -414,7 +405,7 @@ try {
 	// ===== 3/ The per-origin route plan, shell twin ============
 	// ===========================================================
 
-	const shared = path.join(root, 'static', 'ergopti_plus', '_shared');
+	const shared = path.join(root, 'apps', 'ergoptia', '_shared');
 	const sharedJson = (...parts) => JSON.parse(read(path.join(shared, ...parts)));
 	const origins = sharedJson('core', 'network', 'data', 'route_origins.json');
 	const vectors = sharedJson('tests', 'corpus', 'network', 'route_plan_vectors.json');

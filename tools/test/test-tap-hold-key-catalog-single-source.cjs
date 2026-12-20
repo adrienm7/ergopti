@@ -42,7 +42,7 @@ const TOML = require('smol-toml');
 const KeyNames = require('../lib/key-names.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const MAC_KEYS = path.join(SP, 'macos', 'keyboard', 'data', 'tap_hold_keys.json');

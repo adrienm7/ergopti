@@ -37,7 +37,7 @@ const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
 const { commandConstantId } = require('../lib/menu-command-constant.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const manifest = JSON.parse(
 	fs.readFileSync(path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );

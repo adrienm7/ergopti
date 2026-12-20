@@ -338,7 +338,7 @@ assert.ok(
 	'the install job launches the image on the distribution matrix, Alpine refusal included'
 );
 assert.match(read('tools/build/appimage-distro-sweep.sh'), /alpine:latest/);
-const readme = read('static/ergopti_plus/linux/README.md');
+const readme = read('apps/ergoptia/linux/README.md');
 assert.match(
 	readme,
 	/linux_appimage_recipient_libraries\.json/,

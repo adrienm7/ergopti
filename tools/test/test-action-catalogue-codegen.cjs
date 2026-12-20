@@ -54,7 +54,7 @@ const {
 } = require('../codegen/codegen-action-catalogue.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = fs.readFileSync(
 	path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml'),
 	'utf8'

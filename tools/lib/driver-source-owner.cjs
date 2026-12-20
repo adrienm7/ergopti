@@ -26,7 +26,7 @@ const path = require('node:path');
 const { REPO_ROOT } = require('./paths.cjs');
 const { gitPaths } = require('./git-paths.cjs');
 
-const DRIVERS_REL = 'static/ergopti_plus';
+const DRIVERS_REL = 'apps/ergoptia';
 
 // Folders under a driver root that hold no hand-written production source.
 const NON_PRODUCTION = new Set(['tests', '_generated', 'vendor', 'build', 'docs']);

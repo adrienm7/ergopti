@@ -25,17 +25,17 @@ FILTER_SCOPE = (
     "category rename and DOM filter with non-null selection; Host.show and persistence unmeasured"
 )
 DEPENDENCIES = (
-    "static/ergopti_plus/macos/core/ui/ui/builder.lua",
-    "static/ergopti_plus/macos/core/ui/ui/webview_close_owner.lua",
-    "static/ergopti_plus/macos/core/events/timer_scheduler.lua",
-    "static/ergopti_plus/macos/core/timing/engine/deferred_work.lua",
-    "static/ergopti_plus/macos/core/ui/adapters/webview_result.lua",
-    "static/ergopti_plus/macos/metrics/ui/metrics_apps/init.lua",
-    "static/ergopti_plus/_shared/core/ui/engine/webview/i18n_seed.lua",
+    "apps/ergoptia/macos/core/ui/ui/builder.lua",
+    "apps/ergoptia/macos/core/ui/ui/webview_close_owner.lua",
+    "apps/ergoptia/macos/core/events/timer_scheduler.lua",
+    "apps/ergoptia/macos/core/timing/engine/deferred_work.lua",
+    "apps/ergoptia/macos/core/ui/adapters/webview_result.lua",
+    "apps/ergoptia/macos/metrics/ui/metrics_apps/init.lua",
+    "apps/ergoptia/_shared/core/ui/engine/webview/i18n_seed.lua",
     rel("i18n", "data/locales/fr.json"),
 )
 PAGE = rel("lab.ui", "metrics_apps/index.html")
-CALLER = "static/ergopti_plus/macos/metrics/ui/metrics_apps/init.lua"
+CALLER = "apps/ergoptia/macos/metrics/ui/metrics_apps/init.lua"
 
 # The page's own declarations are the script census: each one is hashed below,
 # so any script a page change adds, drops, renames or reorders moves the digest.
@@ -396,7 +396,7 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
     owner.exclusive_receipt(
         context,
         {
-            "production_root": str(repo / "static/ergopti_plus"),
+            "production_root": str(repo / "apps/ergoptia"),
             "expected_version": version,
             "nonce": nonce,
             "source_revision": source_revision,

@@ -51,7 +51,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
 
 // Occurrences that are known-good today. NEVER raise this to admit a new one:
 // the fix is always a per-item helper or .Bind, both a few lines.

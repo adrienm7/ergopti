@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const CORPUS = path.join(SP, '_shared', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');
 const LUA = path.join(SP, '_shared', 'shortcuts', 'engine', 'open_target.lua');
 const AHK = path.join(SP, 'windows', 'shortcuts', 'engine', 'open_target.ahk');

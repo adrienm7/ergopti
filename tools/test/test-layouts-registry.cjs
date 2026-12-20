@@ -46,7 +46,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const BUNDLES_DIR = path.join(ROOT, 'static', 'ergopti', 'macos', 'bundles');
 const LAYOUT_DEFAULTS = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'layouts', 'data', 'defaults.json'),
+		path.join(ROOT, 'apps', 'ergoptia', '_shared', 'layouts', 'data', 'defaults.json'),
 		'utf8'
 	)
 );
@@ -291,7 +291,7 @@ check('a .keylayout-only change selects the registry and XKB conversion gates', 
 	}
 	for (const file of [
 		'static/ergopti/linux/xkb_generation/keylayout_to_xkb.py',
-		'static/ergopti_plus/_shared/layouts/data/mac_keycodes.json'
+		'apps/ergoptia/_shared/layouts/data/mac_keycodes.json'
 	]) {
 		assert.ok(selectGates([file]).has('xkb-python'), `${file} does not select the XKB Python gate`);
 	}
@@ -433,7 +433,7 @@ check('layout extensions inventory existing-format files and reject incomplete p
 
 check('the builder refuses the manifests the extension scanners refuse (shared vectors)', () => {
 	const { parse: parseToml } = require('smol-toml');
-	const corpus = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'tests', 'corpus', 'layouts');
+	const corpus = path.join(ROOT, 'apps', 'ergoptia', '_shared', 'tests', 'corpus', 'layouts');
 	const read = (name) => JSON.parse(fs.readFileSync(path.join(corpus, name), 'utf8'));
 	const bindings = read('extension_binding_vectors.json').cases;
 	assert.ok(bindings.length >= 8, 'the binding vectors lost their coverage');
@@ -482,7 +482,7 @@ check(
 	'distance reduction belongs only to Ergopti with its historical rules, metadata and preference ids',
 	() => {
 		const { parse } = require('smol-toml');
-		const shared = path.join(ROOT, 'static/ergopti_plus/_shared');
+		const shared = path.join(ROOT, 'apps/ergoptia/_shared');
 		const reference = JSON.parse(
 			fs.readFileSync(
 				path.join(shared, 'tests/corpus/hotstrings/distance_reduction_entries.json'),
@@ -559,7 +559,7 @@ check(
 
 check('Ergopti owns suffixes with exact historical data and no magic-key replacement', () => {
 	const { parse } = require('smol-toml');
-	const shared = path.join(ROOT, 'static/ergopti_plus/_shared');
+	const shared = path.join(ROOT, 'apps/ergoptia/_shared');
 	const extension = parse(
 		fs.readFileSync(path.join(REGISTRY_DIR, 'ergopti/manifest.toml'), 'utf8')
 	).extension;

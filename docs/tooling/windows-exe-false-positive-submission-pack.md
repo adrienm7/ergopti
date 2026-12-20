@@ -9,7 +9,7 @@ acceptance or registration that the repository does not show.
 
 ## 1. What the build now measures
 
-`node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources static/ergopti_plus/windows]
+`node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources apps/ergoptia/windows]
 [--record counts.json] <ErgoptiPlus.exe>` reads the compiled script and the bundled files out of
 the exe. Policy: `tools/ci/windows-exe-av-surface.json` (test: `tools/test/test-windows-exe-av-surface.cjs`).
 Every family is either forbidden (zero today) or held at a ceiling equal to its last measurement,
@@ -138,7 +138,7 @@ an allow-list or re-scan).
 
 - Privacy statement: README section "Privacy"
   (https://github.com/adrienm7/ergopti#privacy) and the metrics notes
-  `static/ergopti_plus/docs/security/keystats_privacy.md`.
+  `apps/ergoptia/docs/security/keystats_privacy.md`.
 - Code signing policy: README section "Code signing policy"
   (https://github.com/adrienm7/ergopti#code-signing-policy). It says plainly that signing is being
   prepared and the exe is currently unsigned.

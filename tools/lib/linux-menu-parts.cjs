@@ -427,7 +427,7 @@ function rootHolds(root, statement) {
 
 /**
  * Recomposes the Linux tray root from its part modules.
- * @param {Record<string,string>} sources repository-relative path (under static/ergopti_plus) to text.
+ * @param {Record<string,string>} sources repository-relative path (under apps/ergoptia) to text.
  * @returns {{ ok: true, source: string, parts: string[] } | { ok: false, reason: string }}
  */
 function composeLinuxMenuRoot(sources) {

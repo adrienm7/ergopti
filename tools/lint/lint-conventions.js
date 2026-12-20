@@ -662,7 +662,7 @@ function checkMacOsPathIntegrity() {
 			warn(
 				kbdMenu,
 				null,
-				`BUNDLES_RELDIR is incorrect (relative to static/ergopti_plus/macos/). Use "../../ergopti/macos/bundles/".`
+				`BUNDLES_RELDIR is incorrect (relative to apps/ergoptia/macos/). Use "../../ergopti/macos/bundles/".`
 			);
 		}
 	} catch (e) {
@@ -997,7 +997,7 @@ const sharedTomlCount = walkFiles(join(REPO_ROOT, repoRel('ergoptia'), '_shared'
 ]).length;
 if (sharedTomlCount === 0) {
 	console.error(
-		'lint-conventions: FATAL — no .toml found under static/ergopti_plus/_shared. ' +
+		'lint-conventions: FATAL — no .toml found under apps/ergoptia/_shared. ' +
 			'The scan path is stale; fix it rather than letting the TOML checks pass on an empty set.'
 	);
 	process.exit(1);

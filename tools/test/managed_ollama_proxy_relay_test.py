@@ -19,7 +19,7 @@ import unittest
 import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "static/ergopti_plus"
+STATIC = ROOT / "apps/ergoptia"
 
 
 def load(name, path):

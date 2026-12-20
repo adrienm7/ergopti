@@ -7,7 +7,7 @@ Inventory of every input box, editor field and stored `config.toml`, `tap_hold.t
 pages read, taken on 2026-11-13 for the TODO item « One validation contract for every
 user-entered value ». It records what each place checks today, so the migration to the
 shared schema can be followed family by family. Paths are relative to
-`static/ergopti_plus/` (`W/` = `windows/`, `M/` = `macos/`, `L/` = `linux/`,
+`apps/ergoptia/` (`W/` = `windows/`, `M/` = `macos/`, `L/` = `linux/`,
 `S/` = `_shared/`); line numbers are those of `dev` at 2026-11-13 22:30 Paris.
 
 ## The contract

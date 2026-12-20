@@ -1,6 +1,6 @@
 # Parallel Windows AHK test runs
 
-`npm run test:ahk-parallel` runs `static/ergopti_plus/windows/tests/run_all.ahk`
+`npm run test:ahk-parallel` runs `apps/ergoptia/windows/tests/run_all.ahk`
 in several processes on one checkout. It is the way to run the whole suite
 locally: a single process takes over an hour. Windows only, because the suite
 drives native AutoHotkey and Win32; macOS and Linux run their own Lua suites.

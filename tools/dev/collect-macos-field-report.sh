@@ -22,7 +22,7 @@
 # no developer app exists), asks it through the clone folder it declares to run
 # every Debug field check, the diagnostics collection and the Ollama and MLX
 # download flows (diagnostics/engine/field_run/field_run.lua; contract in
-# static/ergopti_plus/macos/diagnostics/data/field_run.json), waits for its done marker
+# apps/ergoptia/macos/diagnostics/data/field_run.json), waits for its done marker
 # until the request's own deadline plus a grace, and copies its results.
 #
 # The analysis: tools/dev/field-log-analyse.py, the analyser the three
@@ -58,7 +58,7 @@
 #
 # The TODO summary: tools/dev/field-todo-summary.py maps every point of
 # TODO-tests-macos.md « To confirm on the Mac » to its verdict in todo_summary.md and
-# todo_summary.json (static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json).
+# todo_summary.json (apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json).
 #
 # The machine facts (tools/dev/macos-field-diagnostics.sh): every Ergopti
 # launcher, embedded Hammerspoon and owned runtime helper at the start, before
@@ -101,7 +101,7 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../static/ergopti_plus/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 # shellcheck source=macos-field-shell-checks.sh
 . "$REPO_ROOT/tools/dev/macos-field-shell-checks.sh"
@@ -128,7 +128,7 @@ export APP_FOLDER
 # shellcheck source=../lib/_generated/paths.env
 . "${REPO_ROOT}/tools/lib/_generated/paths.env"
 BUNDLED_HOTSTRINGS="${P_ERGOPTIA_HOTSTRINGS_CATALOGUE}"
-FIELD_RUN_SPEC="static/ergopti_plus/macos/diagnostics/data/field_run.json"
+FIELD_RUN_SPEC="apps/ergoptia/macos/diagnostics/data/field_run.json"
 # How long the collector keeps waiting for done after the request's own
 # deadline (the declared default, which covers every step at its bound): the
 # app needs a moment to settle the last step, run the guard and write done.

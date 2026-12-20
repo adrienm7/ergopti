@@ -4,7 +4,7 @@
 MODULE: Windows Script Assemblies Builder
 DESCRIPTION:
 Compiles the C# the shipped PowerShell workers once compiled at run time with
-Add-Type (static/ergopti_plus/windows/shortcuts/native/script_assemblies, listed by its
+Add-Type (apps/ergoptia/windows/shortcuts/native/script_assemblies, listed by its
 assemblies.json) into one assembly each, beside the script that loads it. The
 Windows CI jobs run it with the screen vision build, before the AHK suites and
 the static bundle; a source run on Windows runs it once after a checkout or a

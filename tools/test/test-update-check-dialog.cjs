@@ -38,7 +38,7 @@ const { folderName } = require('./lib/app-dirs.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
 const PAGE = path.join(SHARED, 'ui', 'update_check');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const LOCALE_COUNT = 21;
@@ -590,7 +590,7 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 
 	const lua = read(repoPaths.rel('updater'), 'engine', 'check_result.lua');
 	const session = read(repoPaths.rel('updater'), 'engine', 'check_session.lua');
-	const ahk = read('static', 'ergopti_plus', 'windows', 'updater', 'ui', 'update_check.ahk');
+	const ahk = read('apps', 'ergoptia', 'windows', 'updater', 'ui', 'update_check.ahk');
 	const page = read(repoPaths.rel('lab.ui'), 'update_check', 'script.js');
 
 	const luaReasons = new Map(

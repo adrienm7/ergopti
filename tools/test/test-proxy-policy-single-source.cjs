@@ -24,13 +24,13 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const POLICY = 'static/ergopti_plus/_shared/core/network/data/proxy_policy.json';
+const POLICY = 'apps/ergoptia/_shared/core/network/data/proxy_policy.json';
 
 // Each remaining copy, how many times the file spells it, and why it is not
 // generated yet. Remove an entry when its copy is replaced by the JSON.
 const KNOWN_COPIES = new Map([
 	[
-		'static/ergopti_plus/macos/updater/adapters/release_stage.sh',
+		'apps/ergoptia/macos/updater/adapters/release_stage.sh',
 		{
 			count: 1,
 			reason:
@@ -38,7 +38,7 @@ const KNOWN_COPIES = new Map([
 		}
 	],
 	[
-		'static/ergopti_plus/macos/ai/engine/network-retry.sh',
+		'apps/ergoptia/macos/ai/engine/network-retry.sh',
 		{
 			count: 3,
 			reason:

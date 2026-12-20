@@ -137,7 +137,7 @@ function run() {
 	// holds (spawnSync ENAMETOOLONG), and npm, a .cmd shim there, never started
 	// without a shell. Paths go to Git in batches; npm gets a shell on Windows.
 	const { pathBatches } = require('../audit/structure/apply-step.cjs');
-	const many = Array.from({ length: 2700 }, (_, i) => `static/ergopti_plus/linux/tests/x/${i}.lua`);
+	const many = Array.from({ length: 2700 }, (_, i) => `apps/ergoptia/linux/tests/x/${i}.lua`);
 	const batches = pathBatches(many);
 	assert.ok(batches.length > 1, 'a step of thousands of paths is split');
 	assert.deepEqual(batches.flat(), many, 'every path is kept, in order');
@@ -199,8 +199,8 @@ function run() {
 	const Plan = require('../audit/structure/plan.cjs');
 	const tsv = 'old\tnew\tstep\nstatic/ergopti_plus/a/x.lua\tstatic/ergopti_plus/b/x.lua\tS01\n';
 	const done = Plan.committedSteps(
-		`${tsv}static/ergopti_plus/core/crypto/y.lua\tstatic/ergopti_plus/core/crypto/z/y.lua\tS02\n`,
-		(f) => f === 'static/ergopti_plus/b/x.lua' || f === 'static/ergopti_plus/core/crypto/y.lua'
+		`${tsv}apps/ergoptia/core/crypto/y.lua\tstatic/ergopti_plus/core/crypto/z/y.lua\tS02\n`,
+		(f) => f === 'apps/ergoptia/b/x.lua' || f === 'apps/ergoptia/core/crypto/y.lua'
 	);
 	assert.equal(done.stepped, true);
 	const left = Plan.steps(new Map([['core/crypto/y.lua', 'core/crypto/z/y.lua']]), done);

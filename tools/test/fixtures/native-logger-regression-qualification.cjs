@@ -66,7 +66,7 @@ module.exports = function run({
 	for (const [suite, names] of Object.entries(expected)) {
 		const file = path.join(
 			repository,
-			`static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`
+			`apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`
 		);
 		const actual = [...fs.readFileSync(file, 'utf8').matchAll(/\bfunc (test\w+)\(/g)]
 			.map((match) => match[1])
@@ -221,8 +221,8 @@ module.exports = function run({
 		'tools/diagnostics/managed_http_pac_xctest_evidence.cjs',
 		'tools/diagnostics/native_pac_source_evidence.cjs',
 		'tools/diagnostics/item36_xctest_evidence.cjs',
-		'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
-		'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
+		'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
+		'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
 		...[
 			'ReleaseArchiveStagingTests',
 			'SparkleArchiveUpdateAcceptanceTests',
@@ -230,7 +230,7 @@ module.exports = function run({
 			'OwnedSuspendedImageTests',
 			'LoggerDatagramWorkerTests',
 			'OwnedLogDirectoryTests'
-		].map((name) => `static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/${name}.swift`)
+		].map((name) => `apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${name}.swift`)
 	];
 	// Both actual Git and Node judge children share the same private Git view.
 	// Drop inherited repository/index/config authority before any acquisition.
@@ -250,13 +250,13 @@ module.exports = function run({
 			'native_daemon_log_xctest_evidence.cjs',
 			nativeSevenTranscript,
 			'native-daemon-log-seven',
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift'
 		],
 		[
 			'native_logger_regression_xctest_evidence.cjs',
 			valid,
 			'native-logger-original-forty-two',
-			'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift'
+			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift'
 		]
 	]) {
 		const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-logger-Git-source-'));
@@ -450,7 +450,7 @@ module.exports = function run({
 			sourceCheck(() => {
 				const hidden = path.join(
 					fixture,
-					'static/ergopti_plus/macos/launcher/Sources/ignored-source.swift'
+					'apps/ergoptia/macos/launcher/Sources/ignored-source.swift'
 				);
 				fs.writeFileSync(hidden, '// unchanged ownership refusal\n', { flag: 'wx', mode: 0o600 });
 				fs.appendFileSync(

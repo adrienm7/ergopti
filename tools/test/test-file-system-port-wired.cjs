@@ -27,7 +27,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['macos', 'linux'].map((driver) =>
-	path.join(ROOT, 'static', 'ergopti_plus', driver, 'core', 'fs', 'adapters', 'file_system.lua')
+	path.join(ROOT, 'apps', 'ergoptia', driver, 'core', 'fs', 'adapters', 'file_system.lua')
 );
 const CALL = 'require("core.fs.engine.ports").check_owner(M)';
 
@@ -58,8 +58,8 @@ for (const file of DRIVERS) {
 
 const WINDOWS_OWNER = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'windows',
 	'core',
 	'fs',
@@ -96,7 +96,7 @@ assert(
 const { parseSpec, render, TARGET } = require('../codegen/codegen-file-system-ports.cjs');
 const spec = parseSpec(
 	fs.readFileSync(
-		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'core', 'fs', 'engine', 'ports.lua'),
+		path.join(ROOT, 'apps', 'ergoptia', '_shared', 'core', 'fs', 'engine', 'ports.lua'),
 		'utf8'
 	)
 );
@@ -104,8 +104,8 @@ const corpus = JSON.parse(
 	fs.readFileSync(
 		path.join(
 			ROOT,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'_shared',
 			'tests',
 			'corpus',

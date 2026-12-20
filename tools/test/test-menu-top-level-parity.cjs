@@ -67,7 +67,7 @@ require('../lib/config-key-source-view.cjs').install(); // driver source may nam
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
 const LINUX_BUILDER = path.join(SP, 'linux', 'menu', 'ui', 'builder', 'builder.lua');
 

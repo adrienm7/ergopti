@@ -40,7 +40,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const UPDATER = path.join(SP, '_shared', 'updater', 'data');
 const DEFAULTS_PATH = path.join(UPDATER, 'defaults.json');
 const VECTORS_PATH = path.join(UPDATER, 'schedule_vectors.json');

@@ -3,7 +3,7 @@
 # inside one fresh temp profile, and keeps their receipts.
 #
 # The scenarios are the AHK tests named "phys-w-receiving" (see
-# static/ergopti_plus/windows/tests/support/receiving_profile.ahk). They are
+# apps/ergoptia/windows/tests/support/receiving_profile.ahk). They are
 # registered as interactive, so no unit shard selects them; this runner starts
 # run_all.ahk with LOCALAPPDATA, APPDATA, USERPROFILE, TEMP and TMP inside the
 # profile, checks the exact census of cases in the execution manifest, writes

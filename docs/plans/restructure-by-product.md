@@ -13,7 +13,7 @@ identifier root `fr.ergopti`) and on the phase 2 structure migration
 references.
 
 Today 11,638 of the 18,916 tracked files live under `static/`: the
-application (`static/ergopti_plus`, 11,079 files, about 70 % of them tests),
+application (`apps/ergoptia`, 11,079 files, about 70 % of them tests),
 the layout (`static/ergopti`, 186), the layout catalogue (`static/layouts`,
 192), corpora, benchmarks, images and documents. `src/` (186 files) is only
 the SvelteKit site. Because SvelteKit copies `static/` verbatim, every driver
@@ -39,7 +39,7 @@ repository paths, and are untouched: they survive a move of the product root.
 
 `manifest/paths.json`, beside `manifest/products.json` (the product-names
 source of the rename plan's phase 0a). Both move out of
-`static/ergopti_plus/_shared/core/text/data/`, where phase 0a placed the
+`apps/ergoptia/_shared/core/text/data/`, where phase 0a placed the
 names source, because a source of paths cannot live inside a path it defines.
 `manifest/paths.json` is the only literal repository path the ratchet allows
 (the bootstrap); every resolver finds the repository root by walking up from
@@ -114,7 +114,7 @@ broke at each structure step (S36, S37).
 `git ls-files` plus a scan of every tracked text file for literal repository
 paths, by consumer kind (count of occurrences, files in parentheses).
 `static/*` covers the `static/` roots in slash form; backslash and piecewise
-forms (`'static', 'ergopti_plus'`) are counted apart; `src/*` is the site;
+forms (`'apps', 'ergoptia'`) are counted apart; `src/*` is the site;
 `tools/*` covers tool subfolders. Script:
 `git ls-files -z` then per-file regex counts, recorded in the phase 1a commit
 as `tools/lint/repo-path-literal-baseline.json`.
@@ -164,7 +164,7 @@ What the numbers say:
 `tools/test/test-repo-path-literals.cjs`, modelled on
 `test-repo-url-single-source.cjs` and run by the convention gate:
 
-1. It reads the roots, anchors, every legacy root (`static/ergopti_plus`,
+1. It reads the roots, anchors, every legacy root (`apps/ergoptia`,
    `static/ergopti`, `static/layouts`, `packages/analysis/corpus`, and the rest) and the
    `former` paths from the manifest.
 2. It scans every tracked text file and fails on a literal repository path
@@ -253,9 +253,9 @@ nightly and on any change to `manifest/` or the mover.
 | Path                                                                                 | Files | What it is                                                                                                  |
 | ------------------------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------- |
 | `apps/site/src/web/routes`, `apps/site/src/web/lib`, `apps/site/src/web/app.html`    | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
-| `static/ergopti_plus/{windows,macos,linux}`                                          | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
-| `static/ergopti_plus/_shared`                                                        | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
-| `static/ergopti_plus/old`, `docs`, `extensions`                                      | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
+| `apps/ergoptia/{windows,macos,linux}`                                                | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
+| `apps/ergoptia/_shared`                                                              | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
+| `apps/ergoptia/old`, `docs`, `extensions`                                            | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
 | `static/ergopti`                                                                     | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
 | `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
 | `packages/analysis/corpus`, `static/benchmarks`                                      | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
@@ -371,9 +371,9 @@ with the site build file list compared with the previous one:
 | M1    | `src/{routes,lib,app.html}` to `src/site/`; `kit.files.src`; `#lib/*` import                                                    | `enhanced:img` relative sources, the benchmark glob root                 |
 | M2    | Site-only assets (`img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico`) to `src/site/static/`; generated `.site-static/` | Deploy CNAME check                                                       |
 | M3    | `src/shared/layouts/registry`, `corpus` to `src/shared/`; remote mirrors                                                        | Installed clients (mirror), source-run registry detection                |
-| M4    | `static/ergopti`, layout parts of `static/layouts`, `static/benchmarks`, `static/ergopti_plus/old` to `src/ergopti/`            | `linux-layout.yml` filters, the XKB and keylayout generators             |
+| M4    | `static/ergopti`, layout parts of `static/layouts`, `static/benchmarks`, `apps/ergoptia/old` to `src/ergopti/`                  | `linux-layout.yml` filters, the XKB and keylayout generators             |
 | M5    | Lab UI and its engine from `_shared/ui/layout_*` to `src/lab/`                                                                  | Cross-imports with app UI helpers (`a11y_prefs.js`, i18n), packaging     |
-| M6    | `static/ergopti_plus` to `src/ergoptia/`                                                                                        | Updater seals and source pins (reseal in the same commit), signing paths |
+| M6    | `apps/ergoptia` to `src/ergoptia/`                                                                                              | Updater seals and source pins (reseal in the same commit), signing paths |
 | M7    | Remove the empty `static/`; the ratchet's legacy roots become `former`                                                          | None                                                                     |
 
 M5 is a split rather than a move: its own short step list (shared helpers

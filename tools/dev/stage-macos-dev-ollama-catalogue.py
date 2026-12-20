@@ -50,7 +50,7 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-SHARED = "static/ergopti_plus/_shared"
+SHARED = "apps/ergoptia/_shared"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
 CHANNELS = SHARED + "/updater/data/channels.json"

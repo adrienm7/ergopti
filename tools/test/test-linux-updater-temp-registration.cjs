@@ -41,16 +41,16 @@ const inputs = [
 	'tools/build/stage-linux-network-runtime.py',
 	'tools/build/build-linux-native-output.sh',
 	'tools/lib/git-bash.cjs',
-	'static/ergopti_plus/linux/tests/hardware/updater/run_updater_temp_ownership_receipts.py',
-	'static/ergopti_plus/linux/tests/hardware/updater/run_updater_temp_allocation_receipts.py',
-	'static/ergopti_plus/linux/updater/engine/manager.lua',
-	'static/ergopti_plus/linux/updater/engine/archive_transfer.lua',
-	'static/ergopti_plus/linux/updater/engine/archive_output.lua',
-	'static/ergopti_plus/linux/updater/engine/archive_tar_feeder.lua',
-	'static/ergopti_plus/linux/core/network/engine/fd_sha256.lua',
-	'static/ergopti_plus/linux/shortcuts/engine/script_actions.lua',
-	'static/ergopti_plus/linux/updater/native/archive_publication.c',
-	'static/ergopti_plus/linux/updater/native/archive_publication.h',
+	'apps/ergoptia/linux/tests/hardware/updater/run_updater_temp_ownership_receipts.py',
+	'apps/ergoptia/linux/tests/hardware/updater/run_updater_temp_allocation_receipts.py',
+	'apps/ergoptia/linux/updater/engine/manager.lua',
+	'apps/ergoptia/linux/updater/engine/archive_transfer.lua',
+	'apps/ergoptia/linux/updater/engine/archive_output.lua',
+	'apps/ergoptia/linux/updater/engine/archive_tar_feeder.lua',
+	'apps/ergoptia/linux/core/network/engine/fd_sha256.lua',
+	'apps/ergoptia/linux/shortcuts/engine/script_actions.lua',
+	'apps/ergoptia/linux/updater/native/archive_publication.c',
+	'apps/ergoptia/linux/updater/native/archive_publication.h',
 	'.github/workflows/ci-linux.yml',
 	'.github/linux-ci-coverage.json'
 ];
@@ -309,7 +309,7 @@ console.log(
 // Additional independent mandatory direct-C subject; original 43 controls stay intact.
 const launcher = read('tools/test/run-linux-updater-temp-native.cjs');
 const namespaceFixture =
-	'static/ergopti_plus/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py';
+	'apps/ergoptia/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py';
 function namespaceRegistration(floors, planner, text, producer) {
 	assert.equal(floors.jobs['e2e-linux'].subjects['updater-native-namespace-cleanup'], 5);
 	assert.ok(planner.selectGates([namespaceFixture]).has('linux-updater-temp-native'));
@@ -432,10 +432,10 @@ console.log(
 
 // Required native writer/hash closure and component lookup ports retain their gate.
 const closureInputs = [
-	'static/ergopti_plus/linux/core/network/engine/managed_http_deadline.lua',
-	'static/ergopti_plus/linux/core/timing/engine/native_timer.lua',
-	'static/ergopti_plus/linux/core/logger/engine/monotonic.lua',
-	'static/ergopti_plus/linux/core/fs/engine/paths.lua'
+	'apps/ergoptia/linux/core/network/engine/managed_http_deadline.lua',
+	'apps/ergoptia/linux/core/timing/engine/native_timer.lua',
+	'apps/ergoptia/linux/core/logger/engine/monotonic.lua',
+	'apps/ergoptia/linux/core/fs/engine/paths.lua'
 ];
 function closureRegistration(planner) {
 	for (const input of closureInputs)
@@ -807,7 +807,7 @@ console.log(
 // Extra genuine C4 is a private prerequisite, never extra public CI native credit.
 const Capture = require('./run-linux-updater-temp-native.cjs');
 const captureFixture =
-	'static/ergopti_plus/linux/tests/hardware/core/run_native_artifact_capture_completion.c';
+	'apps/ergoptia/linux/tests/hardware/core/run_native_artifact_capture_completion.c';
 const captureLines = [
 	'PASS invalid literal component refuses before any native owner acquisition',
 	'PASS missing component retains then closes exact acquired descriptors',
@@ -972,8 +972,8 @@ cryptoControl('native digest skip or diagnostic refused', () => {
 	assert.equal(Capture.cryptoReceipt({ ...cryptoResult(), stderr: 'diagnostic' }), false);
 });
 const cryptoInputs = [
-	'static/ergopti_plus/linux/tests/hardware/run_openssl_byte_input_native.lua',
-	'static/ergopti_plus/linux/core/network/engine/openssl_digest.lua'
+	'apps/ergoptia/linux/tests/hardware/run_openssl_byte_input_native.lua',
+	'apps/ergoptia/linux/core/network/engine/openssl_digest.lua'
 ];
 function cryptoRegistration(producer, planner) {
 	for (const input of cryptoInputs)

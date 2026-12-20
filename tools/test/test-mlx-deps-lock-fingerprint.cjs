@@ -22,7 +22,7 @@ const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'macos');
+const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos');
 const SOURCE_SCRIPT = path.join(MACOS_ROOT, 'ai', 'engine', 'ensure-mlx-deps.sh');
 const SOURCE_PYPROJECT = path.join(MACOS_ROOT, 'pyproject.toml');
 const SOURCE_LOCK = path.join(MACOS_ROOT, 'uv.lock');
@@ -31,8 +31,8 @@ const SOURCE_UV_RELEASE = path.join(MACOS_ROOT, 'ai', 'engine', 'uv-release.sh')
 // network-retry.sh reads the shared origin inventory from its bundle-relative path.
 const SOURCE_ROUTE_ORIGINS = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'core',
 	'network',

@@ -147,7 +147,7 @@ function checkNativeEntry(source) {
 	assert.match(code, /^RunTests\(\)$/m);
 }
 const nativeEntry = fs.readFileSync(
-	path.join(root, 'static/ergopti_plus/windows/tests/run_native_desktop.ahk'),
+	path.join(root, 'apps/ergoptia/windows/tests/run_native_desktop.ahk'),
 	'utf8'
 );
 checkNativeEntry(nativeEntry);
@@ -214,7 +214,7 @@ const registrations = [
 	'unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 ].map((file) =>
 	stripComments(
-		fs.readFileSync(path.join(root, 'static/ergopti_plus/windows/tests', file), 'utf8'),
+		fs.readFileSync(path.join(root, 'apps/ergoptia/windows/tests', file), 'utf8'),
 		'.ahk'
 	)
 );

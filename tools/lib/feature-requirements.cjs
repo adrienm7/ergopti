@@ -36,7 +36,7 @@ const path = require('path');
 const { parse: parseToml } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static/ergopti_plus');
+const PLUS = path.join(ROOT, 'apps/ergoptia');
 const MANIFEST_PATH = path.join(PLUS, '_shared/settings/data/features/manifest.toml');
 const VOCABULARY_PATH = path.join(PLUS, '_shared/settings/data/features/requirements.toml');
 const GENERATOR_PATH = path.join(PLUS, 'macos/keyboard/engine/runtime/generator.lua');

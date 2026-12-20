@@ -39,9 +39,9 @@ const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 const TEMPLATES = {
-	ahk: 'static/ergopti_plus/windows/_generated/config_template.toml',
-	hs: 'static/ergopti_plus/macos/_generated/config_template.toml',
-	linux: 'static/ergopti_plus/linux/_generated/config_template.toml'
+	ahk: 'apps/ergoptia/windows/_generated/config_template.toml',
+	hs: 'apps/ergoptia/macos/_generated/config_template.toml',
+	linux: 'apps/ergoptia/linux/_generated/config_template.toml'
 };
 
 // Each entry: the config key, and the ONLY driver that implements it.
@@ -156,7 +156,7 @@ for (const [driver, source] of Object.entries(templates)) {
 	);
 }
 const policy = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/_shared/layouts/engine/layout/number_row_policy.lua'),
+	path.join(ROOT, 'apps/ergoptia/_shared/layouts/engine/layout/number_row_policy.lua'),
 	'utf8'
 );
 assert.match(policy, /return platform == "ahk" and/);
@@ -177,6 +177,6 @@ for (const [driver, file, pattern, role] of [
 	]
 ]) {
 	// One driver-relative path per provider, so a structure step's rewrite follows it.
-	const native = readSourceFile(path.join(ROOT, 'static/ergopti_plus', file));
+	const native = readSourceFile(path.join(ROOT, 'apps/ergoptia', file));
 	assert.match(native, pattern, `${driver}: actual ${role} native provider`);
 }

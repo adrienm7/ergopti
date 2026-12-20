@@ -26,7 +26,7 @@ const path = require('path');
 const TOML = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const CORPUS = path.join(
 	SP,
 	'_shared',

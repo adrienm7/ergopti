@@ -523,7 +523,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
       Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
       place in `literal_holders` before every surface follows a rename.
-- [ ] **Item 31, owned Karabiner runtime** ([ADR 011](static/ergopti_plus/docs/adr/011-owned-karabiner-runtime.md),
+- [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md),
       [handoff](docs/tooling/next-release-handoff.md)). After the maintainer's WP9 pass (`owned_runtime_wp9` in
       TODO-tests-macos.md), delete the shared mode and set the three macOS `follow_up` rows of
       `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.

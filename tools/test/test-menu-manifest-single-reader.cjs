@@ -42,7 +42,7 @@ const os = require('node:os');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const MANIFEST_FILE = 'menu_manifest.json';
 
 // How far from the filename a read call still counts as "this file reads it".

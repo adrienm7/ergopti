@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-SUPPORT = ROOT / "static/ergopti_plus/macos/tests/support/keystats"
+SUPPORT = ROOT / "apps/ergoptia/macos/tests/support/keystats"
 spec = importlib.util.spec_from_file_location(
     "rebuild_sqlite_bridge", SUPPORT / "rebuild_sqlite_bridge.py"
 )

@@ -19,7 +19,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
-const STATIC = path.join(ROOT, 'static/ergopti_plus');
+const STATIC = path.join(ROOT, 'apps/ergoptia');
 const read = (relative) => fs.readFileSync(path.join(STATIC, relative), 'utf8');
 
 const shared = JSON.parse(read('_shared/metrics/data/keystats_tokens.json'));

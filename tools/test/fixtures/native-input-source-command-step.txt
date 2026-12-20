@@ -5,7 +5,7 @@
           set -euo pipefail
           evidence="$RUNNER_TEMP/native-input-source-launcher-evidence"
           mkdir "$evidence"
-          driver="static/ergopti_plus/macos"
+          driver="apps/ergoptia/macos"
           sources=(
             "$driver/launcher/Tests/ErgoptiPlusTests/NativeInputSourceSelectionTests.swift"
             "$driver/launcher/Tests/ErgoptiPlusTests/InputSourceSelectionWorkerTests.swift"

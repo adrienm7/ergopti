@@ -41,7 +41,7 @@ const path = require('path');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 

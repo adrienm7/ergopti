@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * CLI generator that creates the skeleton of a new ergopti driver from the
  * shared port and domain specifications. Running this tool produces a complete
- * directory tree under static/ergopti_plus/<name>/ with stub adapters for every
+ * directory tree under apps/ergoptia/<name>/ with stub adapters for every
  * port contract, a README, and a checklist of what still needs implementing.
  *
  * FEATURES & RATIONALE:
@@ -48,7 +48,7 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
  * scaffold emitted ZERO adapters, and the generated adapters/README.md
  * cheerfully announced "Ports to implement (0)".
  */
-const DRIVERS_DIR = path.join(REPO_ROOT, 'static', 'ergopti_plus');
+const DRIVERS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia');
 
 /** Spec sources. Both moved under _shared/core/ in the same reorg. */
 const PORTS_DIR = path.join(DRIVERS_DIR, '_shared', 'core', 'ports');
@@ -136,8 +136,8 @@ function buildAdapterStub(driverName, portName, lang) {
 	const c = COMMENT_PREFIX[lang];
 	const ext = FILE_EXT[lang];
 	const snakeName = toSnakeCase(portName);
-	const filePath = `static/ergopti_plus/${driverName}/adapters/${snakeName}${ext}`;
-	const specRef = `static/ergopti_plus/_shared/core/ports/${portName}.spec.js`;
+	const filePath = `apps/ergoptia/${driverName}/adapters/${snakeName}${ext}`;
+	const specRef = `apps/ergoptia/_shared/core/ports/${portName}.spec.js`;
 
 	if (lang === 'lua') {
 		return [
@@ -279,7 +279,7 @@ function buildAdaptersReadme(driverName, ports, lang) {
 		`# ${driverName} — Adapters`,
 		``,
 		`Each file in this directory implements one port contract from`,
-		`\`static/ergopti_plus/_shared/core/ports/\`.`,
+		`\`apps/ergoptia/_shared/core/ports/\`.`,
 		``,
 		`| File | Port | Spec | Status |`,
 		`|------|------|------|--------|`,
@@ -390,23 +390,23 @@ function main() {
 	console.log(`
 Done. Next steps:
 ─────────────────────────────────────────────────────────────────
-  [ ] Implement each adapter stub in static/ergopti_plus/${driverName}/adapters/
+  [ ] Implement each adapter stub in apps/ergoptia/${driverName}/adapters/
       (${ports.length} files — one per port contract in _shared/core/ports/)
 
-  [ ] Satisfy the domain specs listed in static/ergopti_plus/_shared/core/text/data/domain/
+  [ ] Satisfy the domain specs listed in apps/ergoptia/_shared/core/text/data/domain/
       (${domains.length} specs: ${domains.join(', ')})
 
-  [ ] Add driver entry-point under static/ergopti_plus/${driverName}/
+  [ ] Add driver entry-point under apps/ergoptia/${driverName}/
       (e.g. a main .${lang === 'lua' ? 'lua' : 'ahk'} file equivalent to linux/ergopti_hotstrings.lua)
 
-  [ ] Add tests under static/ergopti_plus/${driverName}/tests/
+  [ ] Add tests under apps/ergoptia/${driverName}/tests/
 
   [ ] Run: npm run test:port-compliance
       to verify every adapter satisfies its contract
 
-  [ ] Update static/ergopti_plus/${driverName}/README.md with real documentation
+  [ ] Update apps/ergoptia/${driverName}/README.md with real documentation
 
-  [ ] Update static/ergopti_plus/${driverName}/adapters/README.md status column
+  [ ] Update apps/ergoptia/${driverName}/adapters/README.md status column
 ─────────────────────────────────────────────────────────────────`);
 }
 

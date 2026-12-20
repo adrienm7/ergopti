@@ -50,7 +50,7 @@ function coldBootstrapRecord() {
 			'_shared/core/text/data/identifiers.sh',
 			'macos/uv.lock',
 			'macos/pyproject.toml'
-		].map((relative) => [relative, hash('static/ergopti_plus/' + relative)])
+		].map((relative) => [relative, hash('apps/ergoptia/' + relative)])
 	);
 	return {
 		schema_version: 1,

@@ -35,7 +35,7 @@ const path = require('node:path');
 const { stripComments } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 const BASELINE_FILE = path.join(__dirname, 'shared-lua-helpers-baseline.json');
 
 // The three trees and the floor each walk must reach, so a broken walk cannot

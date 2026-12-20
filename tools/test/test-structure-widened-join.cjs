@@ -24,12 +24,12 @@ const REPO = path.resolve(__dirname, '..', '..');
 const LEAVER = 'linux/ui/proxy_override.lua';
 const FILE = 'tools/test/test-zz-probe.cjs';
 const TEXT =
-	"const plus = path.resolve(__dirname, '../../static/ergopti_plus');\n" +
+	"const plus = path.resolve(__dirname, '../../apps/ergoptia');\n" +
 	"const linuxUi = path.join(plus, 'linux/ui');\n";
 
 function run() {
 	// Once the step that moves the leaver has landed, the case is gone.
-	if (!fs.existsSync(path.join(REPO, 'static/ergopti_plus', LEAVER))) {
+	if (!fs.existsSync(path.join(REPO, 'apps/ergoptia', LEAVER))) {
 		console.log('[OK] joins onto a scattered folder: the step has landed.');
 		return;
 	}

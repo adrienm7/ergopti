@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: Linux developer daemon runner
 # DESCRIPTION:
-# Runs the Linux daemon from this clone (static/ergopti_plus/linux) through the
+# Runs the Linux daemon from this clone (apps/ergoptia/linux) through the
 # same entry point the packages start, install/launch.sh, with the tray: the
 # same input-permission request, session lock, native archive backend, luv,
 # config folder (~/.config/<app folder>, paths.toml) and AI runtimes. A saved .lua of
@@ -26,7 +26,7 @@ set -euo pipefail
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$(pwd -P)")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../static/ergopti_plus/_shared/core/text/data/identifiers.sh
+# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
 . "$REPO_ROOT/static/ergopti_plus/_shared/core/text/data/identifiers.sh"
 DRIVER_ROOT="$REPO_ROOT/static/ergopti_plus/linux"
 NATIVE_SOURCE="$DRIVER_ROOT/updater/native"

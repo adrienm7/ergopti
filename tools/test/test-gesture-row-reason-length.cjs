@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 
 // The widest reason head a greyed gesture row may carry, in characters.

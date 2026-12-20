@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const shared = path.resolve(__dirname, '../../static/ergopti_plus/_shared');
+const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared');
 const page = path.join(shared, 'ui/emulation_picker');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const LOCALES = path.join(shared, 'core/i18n/data/locales');

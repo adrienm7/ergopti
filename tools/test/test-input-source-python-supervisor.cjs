@@ -21,17 +21,14 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MODEL_TIMEOUT_MS = require('smol-toml').parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/core/timing/data/constants.toml'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/timing/data/constants.toml'), 'utf8')
 ).ui.input_source_operation_timeout_ms;
 if (!Number.isSafeInteger(MODEL_TIMEOUT_MS) || MODEL_TIMEOUT_MS <= 0)
 	throw new Error('The input-source model requires its positive native operation deadline.');
 const INPUT_SOURCES = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'layouts',
 	'engine',

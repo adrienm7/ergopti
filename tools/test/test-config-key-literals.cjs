@@ -45,7 +45,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const BASELINE = 'tools/lint/config-key-literal-baseline.json';
 const SCANNED_EXTENSIONS = /\.(lua|ahk|js|cjs|mjs)$/;
 // The drivers and the Node tools: a tool that spells a key by hand drifts from the schema the same way.
-const SCANNED_ROOTS = ['static/ergopti_plus', 'tools'];
+const SCANNED_ROOTS = ['apps/ergoptia', 'tools'];
 // Tests spell keys on purpose (they assert the spelling); vendored code is not ours.
 const EXCLUDED = /(^|\/)(tests|test|vendor|node_modules)\//;
 const COMMENT_LINE = /^\s*(--|;|\/\/|\*|\/\*)/;

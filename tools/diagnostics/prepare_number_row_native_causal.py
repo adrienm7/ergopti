@@ -25,7 +25,7 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
     ) = sys.argv[2:12]
     if (
         receiver_path != "tools/diagnostics/number_row_native_causal.py"
-        or receiver_sha != "9b0e58b852518c6c73545b6f395681bc35594a0a8b0512f66fe9e0b614d5e11b"
+        or receiver_sha != "171aba754cbd72208262c33e3d2952b026e5efa5c88f8f70999b34422daa663f"
     ):
         raise SystemExit("exact reviewed composition receiver required")
     if (
@@ -35,11 +35,11 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
         raise SystemExit("original historical recipe path required")
     control_pins = {
         receiver_path: receiver_sha,
-        recipe_path: "69e17d89ffba083400084d6c1c40739daab6d4c200703d3bcf81bacf6ef89f3b",
+        recipe_path: "f708cf42520c4cc4109aed7788568dc49629d3580baa056388671e95e3cf90d2",
         "tools/diagnostics/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
         "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
-        "tools/diagnostics/test_number_row_native_causal.py": "cc89a1980e5b4d42a81e4471a1aae62ee1592d23783e1c7012aba062d7d11fb6",
-        "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw": "43e3fa09bd91a9410ffb38338353adbcf66b5701252972f6703a68c897e17bf7",
+        "tools/diagnostics/test_number_row_native_causal.py": "3ddf9ccabc63a1f714e7e65bfd4cb4daf8c55a0e655b080a658c640aba3a86dc",
+        "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw": "ba2763be83d944b21c018d5fdc380afcace3357195523414c589d58ce5097020",
     }
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != head:
         raise SystemExit("actual source commit refused")
@@ -108,8 +108,8 @@ projection, evidence = Path(projection_path), Path(evidence_path)
 if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != head:
     raise SystemExit("actual CI source commit refused")
 for path, expected in [
-    (recipe_path, "69e17d89ffba083400084d6c1c40739daab6d4c200703d3bcf81bacf6ef89f3b"),
-    (receiver_path, "9b0e58b852518c6c73545b6f395681bc35594a0a8b0512f66fe9e0b614d5e11b"),
+    (recipe_path, "f708cf42520c4cc4109aed7788568dc49629d3580baa056388671e95e3cf90d2"),
+    (receiver_path, "171aba754cbd72208262c33e3d2952b026e5efa5c88f8f70999b34422daa663f"),
     (
         "tools/diagnostics/keyboard_geometry_xctest_receipt.py",
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
@@ -120,11 +120,11 @@ for path, expected in [
     ),
     (
         "tools/diagnostics/test_number_row_native_causal.py",
-        "cc89a1980e5b4d42a81e4471a1aae62ee1592d23783e1c7012aba062d7d11fb6",
+        "3ddf9ccabc63a1f714e7e65bfd4cb4daf8c55a0e655b080a658c640aba3a86dc",
     ),
     (
         "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw",
-        "43e3fa09bd91a9410ffb38338353adbcf66b5701252972f6703a68c897e17bf7",
+        "ba2763be83d944b21c018d5fdc380afcace3357195523414c589d58ce5097020",
     ),
 ]:
     data = Path(path).read_bytes()
@@ -136,7 +136,7 @@ for path, expected in [
 recipe_bytes = Path(recipe_path).read_bytes()
 if (
     hashlib.sha256(recipe_bytes).hexdigest()
-    != "69e17d89ffba083400084d6c1c40739daab6d4c200703d3bcf81bacf6ef89f3b"
+    != "f708cf42520c4cc4109aed7788568dc49629d3580baa056388671e95e3cf90d2"
 ):
     raise SystemExit("reviewed source-image recipe refused")
 recipe = json.loads(recipe_bytes)

@@ -43,7 +43,7 @@ def identities(repo):
     """Fence every copied Mac/shared source and the actual ownership helper."""
     paths = []
     for name in ("macos", "_shared"):
-        directory = repo / "static/ergopti_plus" / name
+        directory = repo / "apps/ergoptia" / name
         require(directory.is_dir() and not directory.is_symlink(), "Source root unavailable")
         for path in directory.rglob("*"):
             require(not path.is_symlink(), "Redirected production snapshot input: " + str(path))
@@ -256,10 +256,10 @@ def qualify_script_scope(copied_app, source_root, scratch, output, version, canv
     )
     destination = overlay / "Contents/Resources/static/ergopti_plus"
     destination.parent.mkdir(parents=True)
-    shutil.copytree(source_root / "static/ergopti_plus", destination)
+    shutil.copytree(source_root / "apps/ergoptia", destination)
     copied = {
-        str(path.relative_to(source_root / "static/ergopti_plus")): digest(path)
-        for path in (source_root / "static/ergopti_plus").rglob("*")
+        str(path.relative_to(source_root / "apps/ergoptia")): digest(path)
+        for path in (source_root / "apps/ergoptia").rglob("*")
         if path.is_file()
     }
     for relative, expected in copied.items():
@@ -362,9 +362,7 @@ def run(repo, app, output):
         report["original_runtime"] = admit_runtime(app, version, output, "original")
         source_root = scratch / "source"
         for name in ("macos", "_shared"):
-            shutil.copytree(
-                repo / "static/ergopti_plus" / name, source_root / "static/ergopti_plus" / name
-            )
+            shutil.copytree(repo / "apps/ergoptia" / name, source_root / "apps/ergoptia" / name)
         for relative, expected in before.items():
             if relative.startswith("static/"):
                 require(

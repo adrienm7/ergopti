@@ -41,7 +41,7 @@ const { isElf, regularFiles } = require('./check-elf-glibc-ceiling.cjs');
 
 const RECIPIENT_LIBRARIES = path.resolve(
 	__dirname,
-	'../../static/ergopti_plus/_shared/updater/data/linux_appimage_recipient_libraries.json'
+	'../../apps/ergoptia/_shared/updater/data/linux_appimage_recipient_libraries.json'
 );
 
 /**

@@ -49,7 +49,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
 const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
 const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
-const DRIVER_REL = 'static/ergopti_plus/windows';
+const DRIVER_REL = 'apps/ergoptia/windows';
 const IMG_REL = repoPaths.rel('site_img');
 const ENTRY_REL = `${DRIVER_REL}/Ergoptia.ahk`;
 const VENDOR_REL = `${DRIVER_REL}/vendor`;
@@ -484,7 +484,7 @@ for (const [label, pattern] of [
 const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,
-	'static/ergopti_plus/extensions',
+	'apps/ergoptia/extensions',
 	registryFolder,
 	IMG_REL,
 	VENDOR_REL,
@@ -1089,7 +1089,7 @@ if (selection && refs) {
 		['drop', `${SHARED_REL}/ui/host_bridge.js`, 'a script a page loads'],
 		[
 			'drop',
-			'static/ergopti_plus/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
+			'apps/ergoptia/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
 			'a file of a directory the driver lists'
 		],
 		['drop', `${registryFolder}/ergol/ergol.keylayout`, 'a file the registry index names'],

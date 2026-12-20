@@ -22,10 +22,10 @@ const path = require('path');
 const { parse, TomlError } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
-const MACOS = path.join(ROOT, 'static', 'ergopti_plus', 'macos');
-const LINUX = path.join(ROOT, 'static', 'ergopti_plus', 'linux');
-const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'macos');
+const LINUX = path.join(ROOT, 'apps', 'ergoptia', 'linux');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
 
 let passed = 0;
 let failed = 0;

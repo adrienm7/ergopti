@@ -3,7 +3,7 @@
 This folder is the catalogue of keyboard layouts ErgoptiPlus can install or
 emulate. The drivers download `index.json` and the chosen `.keylayout` straight
 from this folder of the repository (the URL template, branch and folder are
-declared once in `static/ergopti_plus/_shared/layouts/data/defaults.json`).
+declared once in `apps/ergoptia/_shared/layouts/data/defaults.json`).
 
 ## Contents
 

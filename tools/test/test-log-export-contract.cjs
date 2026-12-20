@@ -30,7 +30,7 @@ const toml = require('smol-toml');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static/ergopti_plus');
+const SP = path.join(ROOT, 'apps/ergoptia');
 const SOURCE = path.join(SP, '_shared/core/logger/data/log_export.toml');
 const VECTORS = path.join(SP, '_shared/tests/corpus/logger/log_export_vectors.json');
 const SCRUB = path.join(ROOT, 'tools/dev/field-log-scrub.py');

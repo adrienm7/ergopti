@@ -283,8 +283,8 @@ function linuxFiles(root) {
 		.readFileSync(path.join(root, 'tools', 'build', 'build-linux-driver.sh'), 'utf8')
 		.replace(/\\\n/g, ' ');
 	const variables = {
-		LINUX_SRC: 'static/ergopti_plus/linux',
-		SHARED_SRC: 'static/ergopti_plus/_shared',
+		LINUX_SRC: 'apps/ergoptia/linux',
+		SHARED_SRC: 'apps/ergoptia/_shared',
 		REPO_ROOT: ''
 	};
 	for (const [name, value] of Object.entries(variables)) {
@@ -307,7 +307,7 @@ function linuxFiles(root) {
 		}
 	}
 	const helpers = fs.readFileSync(
-		path.join(root, 'static', 'ergopti_plus', 'linux', 'install', 'xkb_helpers.sh'),
+		path.join(root, 'apps', 'ergoptia', 'linux', 'install', 'xkb_helpers.sh'),
 		'utf8'
 	);
 	for (const [array, folder] of [
@@ -331,7 +331,7 @@ function fileLists(root = ROOT) {
 		windows: windowsFiles(root),
 		// The AutoHotkey sources compiled into Ergoptia.exe (the tests folders
 		// stay out, as windows-exe-av-surface.cjs readSourceFiles reads them).
-		windows_script: tracked(root, ['static/ergopti_plus/windows']).filter(
+		windows_script: tracked(root, ['apps/ergoptia/windows']).filter(
 			(file) => file.endsWith('.ahk') && !file.split('/').includes('tests')
 		),
 		macos: macosFiles(root),

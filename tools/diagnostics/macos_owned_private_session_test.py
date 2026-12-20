@@ -10,8 +10,7 @@ import unittest
 
 ROOT = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", Path(__file__).resolve().parents[2]))
 SOURCE = (
-    ROOT
-    / "static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c"
+    ROOT / "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c"
 )
 
 

@@ -29,7 +29,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml');
 
 const APP_PLACEHOLDER = '{app}';

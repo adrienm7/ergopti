@@ -19,7 +19,7 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 IDENTIFIERS = json.loads(
     (
         Path(__file__).resolve().parents[2]
-        / "static/ergopti_plus/_shared/core/text/data/identifiers.json"
+        / "apps/ergoptia/_shared/core/text/data/identifiers.json"
     ).read_text(encoding="utf-8")
 )
 APP_BUNDLE = IDENTIFIERS["app"]["bundle"]

@@ -29,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const ACTIONS = path.join(SP, 'macos', 'gestures', 'engine', 'actions.lua');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 

@@ -5,8 +5,8 @@
  * MODULE: macOS Field Run Contract Tests
  * DESCRIPTION:
  * Pins the contract between tools/dev/collect-macos-field-report.sh and the
- * developer app's field run (static/ergopti_plus/macos/diagnostics/engine/field_run/field_run.lua),
- * both of which read static/ergopti_plus/macos/diagnostics/data/field_run.json:
+ * developer app's field run (apps/ergoptia/macos/diagnostics/engine/field_run/field_run.lua),
+ * both of which read apps/ergoptia/macos/diagnostics/data/field_run.json:
  * 1. the declaration: a step for every Debug field check, the person verdicts,
  *    progress-aware AI downloads, and a request deadline that covers every
  *    step at its bound and ends before the collector stops waiting, and a
@@ -42,11 +42,11 @@ const appDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/collect-macos-field-report.sh';
-const SPEC_PATH = 'static/ergopti_plus/macos/diagnostics/data/field_run.json';
-const CHECKS_PATH = 'static/ergopti_plus/macos/diagnostics/engine/field_check/checks.lua';
-const IDENTIFIERS = 'static/ergopti_plus/_shared/core/text/data/identifiers.sh';
+const SPEC_PATH = 'apps/ergoptia/macos/diagnostics/data/field_run.json';
+const CHECKS_PATH = 'apps/ergoptia/macos/diagnostics/engine/field_check/checks.lua';
+const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.sh';
 const SHELL_CHECKS = 'tools/dev/macos-field-shell-checks.sh';
-const PRIVACY_PANES = 'static/ergopti_plus/macos/onboarding/privacy_panes.json';
+const PRIVACY_PANES = 'apps/ergoptia/macos/onboarding/privacy_panes.json';
 const FIELD_GIT = 'tools/dev/field-report-git.sh';
 // A pending Xcode license is accepted before any /usr/bin shim runs.
 const XCODE_LICENSE = 'tools/dev/macos-accept-xcode-license.sh';
@@ -56,7 +56,7 @@ const REPORT_REDACT = 'tools/dev/field-report-redact.py';
 const COLLISIONS = 'tools/dev/hotstring-collisions.py';
 // The per-TODO-point summary and the coverage table it reads.
 const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
-const TODO_COVERAGE = 'static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json';
+const TODO_COVERAGE = 'apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json';
 // The summary fills the product placeholders from the generated names, found
 // through the generated path projection: both ship with the summary.
 const TODO_SUMMARY_SOURCES = [
@@ -65,8 +65,8 @@ const TODO_SUMMARY_SOURCES = [
 ];
 const LOCALE_EN = repoPaths.rel('i18n', 'data/locales/en.json');
 const FIELD_CHECK_DIRS = [
-	'static/ergopti_plus/macos/diagnostics/engine/field_check',
-	'static/ergopti_plus/_shared/diagnostics/engine/field_check'
+	'apps/ergoptia/macos/diagnostics/engine/field_check',
+	'apps/ergoptia/_shared/diagnostics/engine/field_check'
 ];
 // The app's own crash reports are summarized without paths or user data.
 const IPS_SUMMARY = 'tools/dev/field-ips-summary.py';
@@ -81,13 +81,12 @@ const ANALYSER_SOURCES = JSON.parse(
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE =
-	'static/ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
+const BUNDLED_SAMPLE = 'apps/ergoptia/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
 // The folders and log names come from their shared declarations.
 const FIELD_PATHS = 'tools/dev/field-report-paths.py';
-const APP_DIRS = 'static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml';
+const APP_DIRS = 'apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml';
 // The readiness budget covers the boot's Accessibility wait, read from its owner.
-const ACCESSIBILITY_WAIT = 'static/ergopti_plus/macos/onboarding/engine/accessibility_wait.lua';
+const ACCESSIBILITY_WAIT = 'apps/ergoptia/macos/onboarding/engine/accessibility_wait.lua';
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The macOS field report collector is a macOS shell tool; not run on Windows.');
@@ -181,7 +180,7 @@ function fixture(name, { onDev = false } = {}) {
 	fs.writeFileSync(path.join(clone, '.gitignore'), '/build/\n*.log\n');
 	// A launcher source, a build recipe and a developer app built after both:
 	// the running app is current, so the collector must reuse it.
-	const launcherSource = path.join(clone, 'static/ergopti_plus/macos/launcher/Sources/main.swift');
+	const launcherSource = path.join(clone, 'apps/ergoptia/macos/launcher/Sources/main.swift');
 	fs.mkdirSync(path.dirname(launcherSource), { recursive: true });
 	fs.writeFileSync(launcherSource, '// launcher\n');
 	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });

@@ -39,11 +39,9 @@ class TrustedGuardianControls(unittest.TestCase):
         self.platform.mkdir(parents=True)
         (driver / "core/network/adapters").mkdir(parents=True)
         for name in ("trusted_native_guardian.py", "suspended_image_owner.py"):
-            shutil.copyfile(
-                ROOT / "static/ergopti_plus/macos/ai/adapters" / name, self.platform / name
-            )
+            shutil.copyfile(ROOT / "apps/ergoptia/macos/ai/adapters" / name, self.platform / name)
         shutil.copyfile(
-            SOURCE / "static/ergopti_plus/macos/core/network/adapters/native_http.py",
+            SOURCE / "apps/ergoptia/macos/core/network/adapters/native_http.py",
             driver / "core/network/adapters/native_http.py",
         )
         self.guardian = load(

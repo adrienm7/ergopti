@@ -26,7 +26,7 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'macos');
+const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos');
 const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
 const DRIVER_ROOTS_LIB = 'tools/lib/driver-roots.cjs';
 const KNOWN_DEBT_LIB = 'tools/test/lib/known-debt.cjs';
@@ -97,20 +97,20 @@ function verifyPlatformCandidate() {
 		const seeds = [];
 		// A driver is a tree with a _generated folder (tools/lib/driver-roots.cjs).
 		for (const driver of ['windows', 'macos', 'linux']) {
-			seeds.push(write(`static/ergopti_plus/${driver}/_generated/README.md`));
-			seeds.push(write(`static/ergopti_plus/${driver}/platform/remap/README.md`));
+			seeds.push(write(`apps/ergoptia/${driver}/_generated/README.md`));
+			seeds.push(write(`apps/ergoptia/${driver}/platform/remap/README.md`));
 		}
 		git(['add', '--', ...seeds]);
 		check(0, 'the staged three-driver fixture must pass before contamination');
 
 		fs.appendFileSync(path.join(fixture, '.git', 'info', 'exclude'), '\n__pycache__/\n');
-		const cache = write('static/ergopti_plus/windows/platform/__pycache__/probe.pyc');
+		const cache = write('apps/ergoptia/windows/platform/__pycache__/probe.pyc');
 		assert.ok(
 			git(['check-ignore', '--', cache]).includes(cache),
 			'the cache probe must really be ignored'
 		);
-		write('static/ergopti_plus/windows/platform/untracked-folder/probe.txt');
-		const extraDriver = write('static/ergopti_plus/scratch-driver/_generated/README.md');
+		write('apps/ergoptia/windows/platform/untracked-folder/probe.txt');
+		const extraDriver = write('apps/ergoptia/scratch-driver/_generated/README.md');
 		check(
 			0,
 			'untracked platform folders, ignored caches and an untracked driver cannot change symmetry'
@@ -123,14 +123,14 @@ function verifyPlatformCandidate() {
 		git(['rm', '--cached', '--', extraDriver]);
 		check(0, 'removing a driver from the index must exclude its remaining working files');
 
-		const asymmetric = write('static/ergopti_plus/windows/platform/staged-folder/README.md');
+		const asymmetric = write('apps/ergoptia/windows/platform/staged-folder/README.md');
 		git(['add', '--', asymmetric]);
 		check(1, 'a newly staged asymmetric platform folder must fail', [
 			'linux/platform/staged-folder',
 			'macos/platform/staged-folder'
 		]);
 		const counterparts = ['macos', 'linux'].map((driver) =>
-			write(`static/ergopti_plus/${driver}/platform/staged-folder/README.md`)
+			write(`apps/ergoptia/${driver}/platform/staged-folder/README.md`)
 		);
 		git(['add', '--', ...counterparts]);
 		check(0, 'staging the counterpart folders restores symmetry');

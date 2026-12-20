@@ -715,7 +715,7 @@ $buildDllPath = Join-Path $buildDir "ergopti_nav_owner.dll"
 $vendorDllPath = Join-Path $vendorDir "ergopti_nav_owner.dll"
 $manifestPath = Join-Path $vendorDir "ergopti_nav_owner.manifest.json"
 $manifestSchemaVersion = 1
-$vendorDllRelativePath = "static/ergopti_plus/windows/vendor/ergopti_nav_owner.dll"
+$vendorDllRelativePath = "apps/ergoptia/windows/vendor/ergopti_nav_owner.dll"
 $buildScriptRelativePath = "tools/build/build_windows_nav_owner.ps1"
 # The one toolset that publishes the tracked DLL; see docs/tooling/windows-native-dll.md.
 $pinnedMsvcToolset = "14.29.30133"

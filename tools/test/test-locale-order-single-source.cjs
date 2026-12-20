@@ -31,7 +31,7 @@ const fs = require('fs');
 const p = require('path');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const SHARED = p.join(ROOT, 'static/ergopti_plus/_shared');
+const SHARED = p.join(ROOT, 'apps/ergoptia/_shared');
 const ORDER_PATH = p.join(SHARED, 'core/i18n/data/locale_order.json');
 const LOCALES_DIR = p.join(SHARED, 'core/i18n/data/locales');
 
@@ -73,9 +73,7 @@ if (order.length > 0) {
 
 	// ── 3. macOS table declared in canonical order ──────────────────────────
 	const luaCodes = [
-		...read('static/ergopti_plus/macos/_generated/locale_table.lua').matchAll(
-			/code\s*=\s*"([a-z]+)"/g
-		)
+		...read('apps/ergoptia/macos/_generated/locale_table.lua').matchAll(/code\s*=\s*"([a-z]+)"/g)
 	].map((m) => m[1]);
 	if (luaCodes.join(',') !== order.join(',')) {
 		errors.push(
@@ -85,9 +83,7 @@ if (order.length > 0) {
 
 	// ── 4. Windows table declared in canonical order ────────────────────────
 	const ahkCodes = [
-		...read('static/ergopti_plus/windows/_generated/locale_table.ahk').matchAll(
-			/Code:\s*"([a-z]+)"/g
-		)
+		...read('apps/ergoptia/windows/_generated/locale_table.ahk').matchAll(/Code:\s*"([a-z]+)"/g)
 	].map((m) => m[1]);
 	if (ahkCodes.join(',') !== order.join(',')) {
 		errors.push(
@@ -103,7 +99,7 @@ if (!/locale_order\.json/.test(site)) {
 		'site-data.server.js does not read locale_order.json — it must single-source the order.'
 	);
 }
-const linux = read('static/ergopti_plus/linux/core/i18n/engine/i18n.lua');
+const linux = read('apps/ergoptia/linux/core/i18n/engine/i18n.lua');
 if (!/locale_order\.json/.test(linux)) {
 	errors.push(
 		'linux/core/i18n/engine/i18n.lua does not read locale_order.json — it must single-source the order.'

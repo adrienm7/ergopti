@@ -16,7 +16,7 @@ end
 
 --- Reads native identities and weak business references without exporting a lease.
 --- @param host table Actual source-loaded PermissionDialog module.
---- @param root string Exact frozen driver root (static/ergopti_plus).
+--- @param root string Exact frozen driver root (apps/ergoptia).
 --- @return table observation Native objects and weak receiver/domain references.
 local function current(host, root)
 	assert(type(host) == "table" and type(host.show) == "function")

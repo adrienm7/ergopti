@@ -31,12 +31,12 @@ the free, local-first typing-automation suite that works on any layout.**
 
 ## Install
 
-| What                      | How                                                                                                                                                            |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Ergopti layout        | The per-OS files at [ergopti.fr/utilisation](https://ergopti.fr/utilisation), or the [online emulator](https://ergopti.fr/utilisation#clavier_emulation)       |
-| Ergoptia on Windows       | `Ergoptia.exe` from the [latest release](https://github.com/adrienm7/ergopti/releases/latest); see the [Windows driver](static/ergopti_plus/windows/README.md) |
-| Ergoptia on macOS         | `brew tap adrienm7/ergopti && brew install --cask ergoptia`, or the release's `Ergoptia.app.zip`; see the [macOS driver](static/ergopti_plus/macos/README.md)  |
-| Ergoptia on Linux (alpha) | The release's `.deb`, `.rpm`, AppImage or Flatpak; see the [Linux driver](static/ergopti_plus/linux/README.md)                                                 |
+| What                      | How                                                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Ergopti layout        | The per-OS files at [ergopti.fr/utilisation](https://ergopti.fr/utilisation), or the [online emulator](https://ergopti.fr/utilisation#clavier_emulation) |
+| Ergoptia on Windows       | `Ergoptia.exe` from the [latest release](https://github.com/adrienm7/ergopti/releases/latest); see the [Windows driver](apps/ergoptia/windows/README.md) |
+| Ergoptia on macOS         | `brew tap adrienm7/ergopti && brew install --cask ergoptia`, or the release's `Ergoptia.app.zip`; see the [macOS driver](apps/ergoptia/macos/README.md)  |
+| Ergoptia on Linux (alpha) | The release's `.deb`, `.rpm`, AppImage or Flatpak; see the [Linux driver](apps/ergoptia/linux/README.md)                                                 |
 
 No feature needs administrator rights. On macOS, the key-remapping engine is
 installed only when a feature that needs it is turned on.
@@ -51,7 +51,7 @@ the module manifests, lists every module and says where each task is done.
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | [`apps/`](apps)                                                          | The applications: the [website](apps/site/README.md) and the [promotional video](apps/video/README.md)          |
 | [`packages/`](packages)                                                  | Reusable packages in four groups (`layout`, `analysis`, `features`, `services`), published as `@ergopti/<name>` |
-| [`static/ergopti_plus/`](static/ergopti_plus)                            | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`_shared`)                         |
+| [`apps/ergoptia/`](apps/ergoptia)                                        | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`_shared`)                         |
 | [`static/ergopti/`](static/ergopti), [`static/layouts/`](static/layouts) | The Ergopti layout files per OS and the layout catalogue                                                        |
 | [`tools/`](tools), [`docs/`](docs/README.md)                             | Builds, generators, gates and tests; the engineering documentation                                              |
 
@@ -105,7 +105,7 @@ The typing metrics are off by default. Once enabled, their data stays on your
 computer and nothing is uploaded. Content exclusions and optional payload
 encryption have platform-specific boundaries; they do not guarantee that every
 retained artifact or activity field is excluded or encrypted. See the
-[metrics privacy notes](static/ergopti_plus/docs/security/keystats_privacy.md),
+[metrics privacy notes](apps/ergoptia/docs/security/keystats_privacy.md),
 the [audited metrics limitations](docs/audits/platform-parity/2026-11-04-deep/report.md)
 and the [platform inventory](docs/platform-inventory.md).
 

@@ -45,7 +45,7 @@ const products = require('../lib/products.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const BASELINE_PATH = path.join(__dirname, 'native-menu-rows-baseline.json');
 const UPDATE = process.argv.includes('--update-baseline');
 
@@ -527,10 +527,10 @@ const STRUCTURE_MOVES = new Map(
 		.slice(1)
 		.filter(Boolean)
 		.map((line) => line.split('\t').slice(0, 2))
-		.filter(([, target]) => target.startsWith('static/ergopti_plus/'))
+		.filter(([, target]) => target.startsWith('apps/ergoptia/'))
 		.map(([old, target]) => [
-			old.slice('static/ergopti_plus/'.length),
-			target.slice('static/ergopti_plus/'.length)
+			old.slice('apps/ergoptia/'.length),
+			target.slice('apps/ergoptia/'.length)
 		])
 );
 

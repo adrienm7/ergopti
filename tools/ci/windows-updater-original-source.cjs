@@ -12,11 +12,11 @@ const demand = (ok, message) => {
 };
 
 const ORACLE_PATH = 'tools/ci/windows-updater-original-label-oracle.json';
-const ORACLE_SHA256 = '2b00c32567273c9e671b3460fe54b52059032b0188f10103076523d58b59eb01';
+const ORACLE_SHA256 = '90a1773cfa0103a1b1745b324c723a0a0d0934f8b5cb2f1ee0a38c3064116c89';
 const ALL_AHK_INPUTS = 'all tracked repository paths ending in .ahk (case-insensitive)';
 const SOURCE_ROOTS = Object.freeze([
-	'static/ergopti_plus/windows',
-	'static/ergopti_plus/_shared',
+	'apps/ergoptia/windows',
+	'apps/ergoptia/_shared',
 	'tools/build',
 	'tools/lib/owned-descriptor-read.cjs',
 	'tools/native',

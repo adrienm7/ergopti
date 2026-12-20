@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { stripComments } = require('../lib/script-source.cjs');
-const SP = path.resolve(__dirname, '../../static/ergopti_plus');
+const SP = path.resolve(__dirname, '../../apps/ergoptia');
 // The ★ key's slots, which open the hotstrings editor by default (2026-11-21).
 const STAR_SLOTS = ['meta_star', 'secondary_star'];
 const PREDICTION_SLOTS = { ahk: 'meta_space', hs: 'secondary_space', linux: 'meta_space' };

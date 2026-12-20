@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const plus = path.resolve(__dirname, '../../static/ergopti_plus');
+const plus = path.resolve(__dirname, '../../apps/ergoptia');
 const catalogue = JSON.parse(
 	fs.readFileSync(path.join(plus, '_shared/apps/data/app_cloner/families.json'), 'utf8')
 );

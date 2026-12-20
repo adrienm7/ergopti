@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const TOML = fs.readFileSync(
 	path.join(SP, '_shared', 'core', 'ui', 'data', 'tooltip', 'constants.toml'),
 	'utf8'

@@ -32,7 +32,7 @@ const fs = require('fs');
 const p = require('path');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const SP = p.join(ROOT, 'static/ergopti_plus');
+const SP = p.join(ROOT, 'apps/ergoptia');
 
 const errors = [];
 
@@ -55,7 +55,7 @@ if (!fileExistsSP('_shared/core/i18n/engine/core.lua')) {
 
 // ── 2. macOS must consume it ───────────────────────────────────────────────
 const macLocale = fileExistsSP('macos/core/i18n/engine/locale.lua')
-	? read('static/ergopti_plus/macos/core/i18n/engine/locale.lua')
+	? read('apps/ergoptia/macos/core/i18n/engine/locale.lua')
 	: '';
 if (!macLocale.includes('require("core.i18n.engine.core")')) {
 	errors.push(
@@ -65,7 +65,7 @@ if (!macLocale.includes('require("core.i18n.engine.core")')) {
 
 // ── 3. Linux must consume it ───────────────────────────────────────────────
 const lnxLocale = fileExistsSP('linux/core/i18n/engine/locale.lua')
-	? read('static/ergopti_plus/linux/core/i18n/engine/locale.lua')
+	? read('apps/ergoptia/linux/core/i18n/engine/locale.lua')
 	: '';
 if (!lnxLocale.includes('require("core.i18n.engine.core")')) {
 	errors.push(
@@ -75,8 +75,8 @@ if (!lnxLocale.includes('require("core.i18n.engine.core")')) {
 
 // ── 4. Neither driver may re-implement the cascade inline ───────────────────
 for (const [relPath, name] of [
-	['static/ergopti_plus/macos/core/i18n/engine/locale.lua', 'macos'],
-	['static/ergopti_plus/linux/core/i18n/engine/locale.lua', 'linux']
+	['apps/ergoptia/macos/core/i18n/engine/locale.lua', 'macos'],
+	['apps/ergoptia/linux/core/i18n/engine/locale.lua', 'linux']
 ]) {
 	const src = fileExists(relPath) ? fs.readFileSync(p.join(ROOT, relPath), 'utf8') : '';
 	// These functions should live in locale.core, not re-declared here
@@ -94,7 +94,7 @@ const corpusPath = '_shared/tests/corpus/locale/resolution_vectors.json';
 if (!fileExistsSP(corpusPath)) {
 	errors.push(`${corpusPath}: missing — locale resolution vectors must be shared`);
 } else {
-	const corpus = JSON.parse(read('static/ergopti_plus/' + corpusPath));
+	const corpus = JSON.parse(read('apps/ergoptia/' + corpusPath));
 	if (!Array.isArray(corpus.vectors) || corpus.vectors.length === 0) {
 		errors.push(`${corpusPath}: vectors array must be non-empty`);
 	}
@@ -114,7 +114,7 @@ if (!fileExistsSP('windows/tests/meta/corpus/test_corpus_locale_resolution.ahk')
 	);
 } else {
 	const runAll = fileExistsSP('windows/tests/run_all.ahk')
-		? read('static/ergopti_plus/windows/tests/run_all.ahk')
+		? read('apps/ergoptia/windows/tests/run_all.ahk')
 		: '';
 	if (!runAll.includes('test_corpus_locale_resolution.ahk')) {
 		errors.push('windows/tests/run_all.ahk: must #Include test_corpus_locale_resolution.ahk');

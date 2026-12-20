@@ -28,7 +28,7 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = 'static/ergopti_plus';
+const PLUS = 'apps/ergoptia';
 const read = (relative) => readSourceFile(path.join(ROOT, relative));
 const failures = [];
 

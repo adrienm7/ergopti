@@ -29,7 +29,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, '_shared', 'updater', 'data', 'defaults.json');
 const SCHEDULE = path.join(SP, '_shared', 'updater', 'data', 'schedule.js');
 const AHK_OUTPUT = path.join(SP, 'windows', '_generated', 'update_schedule.ahk');

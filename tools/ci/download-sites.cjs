@@ -39,7 +39,7 @@ const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const POLICY_PATH = path.join(__dirname, 'download-sites.json');
-const SCOPE = 'static/ergopti_plus/';
+const SCOPE = 'apps/ergoptia/';
 const SOURCE = /\.(lua|ahk|ps1|sh|py|swift|cs)$/;
 // Test trees and their fixtures never ship as driver behaviour.
 const EXCLUDED = /\/(tests|Tests|testdata)\//;

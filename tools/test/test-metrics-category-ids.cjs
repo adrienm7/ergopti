@@ -41,8 +41,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ALIASES_FILE = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'metrics',
 	'data',
@@ -136,8 +136,8 @@ const corpus = JSON.parse(
 	fs.readFileSync(
 		path.join(
 			ROOT,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'_shared',
 			'tests',
 			'corpus',

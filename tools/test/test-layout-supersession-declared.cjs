@@ -37,7 +37,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
 const SCHEMA = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.schema.json');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');

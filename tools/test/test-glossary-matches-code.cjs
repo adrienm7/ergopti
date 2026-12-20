@@ -9,7 +9,7 @@
  * neither may name a driver directory that is not on disk.
  *
  * ROOT CAUSE ENCODED:
- * static/ergopti_plus/docs/glossary.md announced "the nine port contracts",
+ * apps/ergoptia/docs/glossary.md announced "the nine port contracts",
  * then listed thirteen, where there are twenty — and pointed at
  * `autohotkey/_generated/` and `hammerspoon/_generated/`, two directory names
  * deleted in the static/ reorg. A glossary is the first file a newcomer opens;
@@ -20,7 +20,7 @@
  * 1. The port list is DERIVED from the filesystem, never restated here, so a
  *    new port is covered the day its spec lands.
  * 2. Driver directory names are derived the same way: whatever exists under
- *    static/ergopti_plus/ that holds an adapters/ tree is a driver.
+ *    apps/ergoptia/ that holds an adapters/ tree is a driver.
  * 3. Both glossaries are checked. They are separate documents with separate
  *    audiences, and they had drifted from the code in different ways.
  * ==============================================================================
@@ -32,10 +32,10 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'static', 'ergopti_plus');
+const BASE = path.join(ROOT, 'apps', 'ergoptia');
 const PORTS_DIR = path.join(BASE, '_shared', 'core', 'ports');
 
-const GLOSSARIES = ['docs/glossary.md', 'static/ergopti_plus/docs/glossary.md'];
+const GLOSSARIES = ['docs/glossary.md', 'apps/ergoptia/docs/glossary.md'];
 
 // Names that were driver directories before the static/ reorg and are now only
 // ever a mistake. Kept explicit so the failure names the replacement.

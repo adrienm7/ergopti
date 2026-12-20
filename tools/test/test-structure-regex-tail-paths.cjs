@@ -29,7 +29,7 @@ const FILE = 'tools/test/test-zz-probe.cjs';
 
 function run() {
 	// Once the step that moves the digest has landed, the case is gone.
-	if (!fs.existsSync(path.join(REPO, 'static/ergopti_plus', DIGEST))) {
+	if (!fs.existsSync(path.join(REPO, 'apps/ergoptia', DIGEST))) {
 		console.log('[OK] regex-escaped tool paths: the digest step has landed.');
 		return;
 	}

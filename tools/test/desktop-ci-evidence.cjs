@@ -34,7 +34,7 @@ function currentSchemaVersion() {
 		fs.readFileSync(
 			path.join(
 				__dirname,
-				'../../static/ergopti_plus/_shared/settings/data/config_schema/migrations.toml'
+				'../../apps/ergoptia/_shared/settings/data/config_schema/migrations.toml'
 			),
 			'utf8'
 		)
@@ -263,7 +263,7 @@ function verifyColdBootstrap(report, sha) {
 	for (const relative of COLD_SOURCE_PATHS)
 		assert.equal(
 			report.sources[relative],
-			fingerprint('static/ergopti_plus/' + relative),
+			fingerprint('apps/ergoptia/' + relative),
 			'Stale cold bundled source: ' + relative
 		);
 	assert.deepEqual(

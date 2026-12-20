@@ -92,15 +92,12 @@ const inventoryLocales = Object.fromEntries(
 );
 const inventoryActions = require('smol-toml').parse(
 	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/shortcuts/data/actions/actions.toml'),
+		path.join(ROOT, 'apps/ergoptia/_shared/shortcuts/data/actions/actions.toml'),
 		'utf8'
 	)
 );
 const inventoryMenu = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/menu/data/menu_manifest.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/menu/data/menu_manifest.json'), 'utf8')
 );
 const beforeInventory = inventory.render(
 	inventoryModel,
@@ -115,7 +112,7 @@ const hiddenProfileRow = JSON.parse(
 assert.ok(hiddenProfileRow, 'the restricted profile shortcut row must be inventoried');
 const hiddenProfileReasons = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/menu/data/hidden_row_reasons.json'),
+		path.join(ROOT, 'apps/ergoptia/_shared/menu/data/hidden_row_reasons.json'),
 		'utf8'
 	)
 );
@@ -166,7 +163,7 @@ assert.throws(
 			{
 				...JSON.parse(
 					fs.readFileSync(
-						path.join(ROOT, 'static/ergopti_plus/_shared/menu/data/hidden_row_reasons.json'),
+						path.join(ROOT, 'apps/ergoptia/_shared/menu/data/hidden_row_reasons.json'),
 						'utf8'
 					)
 				),
@@ -303,13 +300,13 @@ for (const [mutate, message] of [
 	],
 	[
 		(doc) => {
-			doc.owners[0].file = 'static/ergopti_plus/windows/../private.ahk';
+			doc.owners[0].file = 'apps/ergoptia/windows/../private.ahk';
 		},
 		/behavior owner/
 	],
 	[
 		(doc) => {
-			doc.owners[0].file = 'static/ergopti_plus/windows/missing-owner.ahk';
+			doc.owners[0].file = 'apps/ergoptia/windows/missing-owner.ahk';
 		},
 		/Missing behavior owner/
 	],
@@ -397,8 +394,8 @@ assert.throws(
 
 const EVIDENCE_PATH = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'settings',
 	'data',
@@ -487,10 +484,7 @@ for (const file of [
 }
 
 const layerVocabulary = require('smol-toml').parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/layouts/data/layer_actions.toml'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/layouts/data/layer_actions.toml'), 'utf8')
 );
 const withLayers = inventory.render(
 	inventoryModel,
@@ -534,10 +528,7 @@ const inputInventory = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'apps/site/src/web/routes/ergoptia/input-inventory.json'), 'utf8')
 );
 const tapDefaults = require('smol-toml').parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/tap_hold/data/defaults.toml'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/tap_hold/data/defaults.toml'), 'utf8')
 );
 assert.strictEqual(inputInventory.length, tapDefaults.tap_hold.catalog.keys.length);
 assert.ok(inputInventory.length >= 19, 'input inventory must cover the native key catalogue');
@@ -549,16 +540,7 @@ assert.strictEqual(
 const rows = build();
 const summary = summarize(rows);
 const canonical = fs.readFileSync(
-	path.join(
-		ROOT,
-		'static',
-		'ergopti_plus',
-		'_shared',
-		'settings',
-		'data',
-		'features',
-		'manifest.toml'
-	),
+	path.join(ROOT, 'apps', 'ergoptia', '_shared', 'settings', 'data', 'features', 'manifest.toml'),
 	'utf8'
 );
 const declaredCount = [...canonical.matchAll(/^\[\[features\.[^\]]+\]\]$/gm)].length;

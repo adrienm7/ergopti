@@ -3,7 +3,7 @@
 local directory = assert(debug.getinfo(1, "S").source:match("^@(.+)/[^/]+$"))
 local Observer = assert(dofile(directory .. "/macos_layout_manager_pool_observer.lua"))
 local root = "/pure-unit-only/ergopti_plus"
-local production = assert(arg[2], "pass the actual static/ergopti_plus root as argument 2")
+local production = assert(arg[2], "pass the actual apps/ergoptia root as argument 2")
 
 local function fixture()
 	local view, controller = assert(io.tmpfile()), assert(io.tmpfile())

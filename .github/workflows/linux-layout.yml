@@ -24,7 +24,7 @@ on:
       # BEGIN GENERATED path filter: layout-installer
       - 'static/ergopti/linux/**'
       - 'packages/layout/layouts/catalog/common/**'
-      - 'static/ergopti_plus/_shared/layouts/data/**'
+      - 'apps/ergoptia/_shared/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
   pull_request:
@@ -32,7 +32,7 @@ on:
       # BEGIN GENERATED path filter: layout-installer
       - 'static/ergopti/linux/**'
       - 'packages/layout/layouts/catalog/common/**'
-      - 'static/ergopti_plus/_shared/layouts/data/**'
+      - 'apps/ergoptia/_shared/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
   workflow_dispatch:
@@ -67,7 +67,7 @@ jobs:
               *.ahk) continue ;;
               packages/analysis/corpus/catalog/languages/*/original/*|packages/analysis/corpus/catalog/common/code/*) continue ;;
               *.gitkeep) continue ;;
-              static/ergopti_plus/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml) continue ;;
+              apps/ergoptia/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml) continue ;;
             esac
             if [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
               bad="$bad$f\n"

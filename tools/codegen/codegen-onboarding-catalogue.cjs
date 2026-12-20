@@ -72,8 +72,8 @@ const TAP_HOLD_DEFAULTS_PATH = shared('tap_hold', 'data', 'defaults.toml');
 const ACTIONS_PATH = shared('shortcuts', 'data', 'actions', 'actions.toml');
 const MACOS_REMAP_ACTIONS_PATH = path.join(
 	REPO_ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'keyboard',
 	'data',

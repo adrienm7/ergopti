@@ -40,7 +40,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static/ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps/ergoptia');
 const CONTRACTS = path.join(DRIVERS, '_shared/core/ports/contracts.json');
 
 const EXT = { windows: '.ahk', macos: '.lua', linux: '.lua' };

@@ -43,7 +43,7 @@ const { isDriverMarkerPath } = require('../lib/driver-roots.cjs');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_PREFIX = 'static/ergopti_plus/';
+const DRIVER_PREFIX = 'apps/ergoptia/';
 
 // An OS or a vendor product. Anything here in a PATH says "this differs by OS"
 // in a word other than `platform`.
@@ -81,7 +81,7 @@ const PATH_LEDGER = {};
  * @returns {string[]} Repo-relative paths with forward slashes.
  */
 function trackedDriverFiles(root = ROOT, env) {
-	return execFileSync('git', ['ls-files', '--cached', '-z', '--', 'static/ergopti_plus'], {
+	return execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia'], {
 		cwd: root,
 		encoding: 'utf8',
 		env
@@ -149,14 +149,12 @@ function assertTrackedPlatformInventory() {
 		git('config', 'core.quotePath', 'true');
 		const drivers = ['linux', 'macos', 'windows'];
 		const folder = 'shared space é';
-		const tracked = drivers.map(
-			(driver) => `static/ergopti_plus/${driver}/platform/${folder}/README.md`
-		);
+		const tracked = drivers.map((driver) => `apps/ergoptia/${driver}/platform/${folder}/README.md`);
 		put('.gitignore', '**/__pycache__/\n');
 		for (const filename of tracked) put(filename);
 		git('add', '--', '.gitignore', ...tracked);
-		const ignored = 'static/ergopti_plus/macos/platform/__pycache__/generated.pyc';
-		const untracked = 'static/ergopti_plus/macos/platform/local-build/generated.txt';
+		const ignored = 'apps/ergoptia/macos/platform/__pycache__/generated.pyc';
+		const untracked = 'apps/ergoptia/macos/platform/local-build/generated.txt';
 		put(ignored);
 		put(untracked);
 		assert.equal(git('check-ignore', '--', ignored).trim(), ignored);
@@ -172,7 +170,7 @@ function assertTrackedPlatformInventory() {
 			[],
 			'local caches must not fail parity'
 		);
-		const asymmetric = 'static/ergopti_plus/linux/platform/linux-only/README.md';
+		const asymmetric = 'apps/ergoptia/linux/platform/linux-only/README.md';
 		put(asymmetric);
 		git('add', '--', asymmetric);
 		files = trackedDriverFiles(root, env);

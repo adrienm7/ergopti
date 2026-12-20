@@ -18,7 +18,7 @@
 
 const Generator = require('../build/build-features-manifest.js');
 
-// Driver directory under static/ergopti_plus -> platform key of the manifest.
+// Driver directory under apps/ergoptia -> platform key of the manifest.
 const PLATFORMS = { macos: 'hs', linux: 'linux' };
 
 const cache = new Map();

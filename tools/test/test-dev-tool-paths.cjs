@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Regression guard for the private-AHK workflow tools under tools/dev/ (the
  * sync/strip/watch scripts plus the pm2 install/uninstall-ahk-watcher.js pair). The
- * static/drivers -> static/ergopti_plus and scripts -> tools/dev reorg left
+ * static/drivers -> apps/ergoptia and scripts -> tools/dev reorg left
  * sync-private-ahk.js, watch-ahk.js and the watcher installers pointing at dead pre-reorg paths
  * (static/hotstrings/.local_ahk_path, static/drivers/autohotkey/Ergoptia.ahk,
  * scripts/*.js, the removed update-ahk-date.js, and the removed Python hotstrings
@@ -42,7 +42,7 @@ const SCRIPTS = [
 
 // Canonical post-reorg override location, expressed both as a slash path (for
 // .gitignore) and as a path.join segment sequence (for the JS sources).
-const OVERRIDE_SLASH = 'static/ergopti_plus/windows/.local_ahk_path';
+const OVERRIDE_SLASH = 'apps/ergoptia/windows/.local_ahk_path';
 
 // Dead path signatures — matched in BOTH `path.join('a', 'b')` segment form and
 // 'a/b' slash-literal form so a regression in either style is caught.
@@ -65,10 +65,7 @@ const PUBLIC_JOIN_RE = /['"]ergopti_plus['"]\s*,\s*['"]windows['"]\s*,\s*app\.ah
 const IDENTIFIERS_IMPORT_RE =
 	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/lib\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
 );
 
 const errors = [];
@@ -90,9 +87,7 @@ for (const s of SCRIPTS) {
 // 2. The tools that read the override must agree on the canonical location.
 for (const s of ['sync-private-ahk.js', 'watch-ahk.js', 'install-ahk-watcher.js']) {
 	if (!OVERRIDE_JOIN_RE.test(read(s))) {
-		errors.push(
-			`${s}: must read .local_ahk_path from static/ergopti_plus/windows/.local_ahk_path.`
-		);
+		errors.push(`${s}: must read .local_ahk_path from apps/ergoptia/windows/.local_ahk_path.`);
 	}
 }
 
@@ -100,10 +95,10 @@ for (const s of ['sync-private-ahk.js', 'watch-ahk.js', 'install-ahk-watcher.js'
 if (
 	!PUBLIC_JOIN_RE.test(read('sync-private-ahk.js')) ||
 	!IDENTIFIERS_IMPORT_RE.test(read('sync-private-ahk.js')) ||
-	!fs.existsSync(path.join(ROOT, 'static/ergopti_plus/windows', identifiers.app.ahk))
+	!fs.existsSync(path.join(ROOT, 'apps/ergoptia/windows', identifiers.app.ahk))
 ) {
 	errors.push(
-		`sync-private-ahk.js: public file must be static/ergopti_plus/windows/${identifiers.app.ahk}, ` +
+		`sync-private-ahk.js: public file must be apps/ergoptia/windows/${identifiers.app.ahk}, ` +
 			'named through app.ahk of tools/lib/identifiers.cjs.'
 	);
 }
@@ -231,7 +226,7 @@ function testPrivateSyncEncoding() {
 	for (const test of cases) {
 		const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-private-sync-'));
 		try {
-			const directory = path.join(temporary, 'static', 'ergopti_plus', 'windows');
+			const directory = path.join(temporary, 'apps', 'ergoptia', 'windows');
 			fs.mkdirSync(directory, { recursive: true });
 			const privateFile = path.join(temporary, 'private-input.ahk');
 			const publicFile = path.join(directory, 'Ergoptia.ahk');

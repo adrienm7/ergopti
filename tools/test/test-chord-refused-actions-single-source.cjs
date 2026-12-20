@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static', 'ergopti_plus');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 
 // The Karabiner spelling of the one-shot Shift; Windows and Linux name it one_shot_shift.
 const MACOS_ONLY_IDS = new Set(['sticky_shift']);

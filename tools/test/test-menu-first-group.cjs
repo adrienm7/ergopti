@@ -40,8 +40,8 @@ const assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'menu',
 	'data',
@@ -55,8 +55,8 @@ const WORD_EXPANDER_CONTROLS = JSON.parse(
 	fs.readFileSync(
 		path.join(
 			ROOT,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'_shared',
 			'tests',
 			'corpus',
@@ -71,8 +71,8 @@ const WRAP_CONTROLS = JSON.parse(
 	fs.readFileSync(
 		path.join(
 			ROOT,
-			'static',
-			'ergopti_plus',
+			'apps',
+			'ergoptia',
 			'_shared',
 			'tests',
 			'corpus',

@@ -874,7 +874,7 @@ function assertCompleteAhkWatchdogBudget() {
 	const yaml = require('yaml');
 	const root = path.resolve(__dirname, '../..');
 	const runner = fs.readFileSync(
-		path.join(root, 'static/ergopti_plus/windows/tests/run_all.ahk'),
+		path.join(root, 'apps/ergoptia/windows/tests/run_all.ahk'),
 		'utf8'
 	);
 	const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci-windows.yml'), 'utf8');
@@ -1053,14 +1053,13 @@ assertReplayChildTimeoutWiring();
 // the authentic whole runner; the fixed data-only selection never grants a
 // production route, action emission or full-suite qualification.
 const SNAPSHOT16_FILTER = 'windows91 snapshots:';
-const SNAPSHOT16_RUNNER = 'static/ergopti_plus/windows/tests/run_all.ahk';
-const SNAPSHOT16_OWNER =
-	'static/ergopti_plus/_shared/tap_hold/engine/buffered_data_snapshot_owner.ahk';
+const SNAPSHOT16_RUNNER = 'apps/ergoptia/windows/tests/run_all.ahk';
+const SNAPSHOT16_OWNER = 'apps/ergoptia/_shared/tap_hold/engine/buffered_data_snapshot_owner.ahk';
 const SNAPSHOT16_TEST =
-	'static/ergopti_plus/windows/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk';
+	'apps/ergoptia/windows/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk';
 const SNAPSHOT16_FIXED_IMAGES = {
 	[SNAPSHOT16_OWNER]: '624b5eb2956eda1e622785c8c1e6175a6fbc6e2bf027ec6b13197314226d9b1a',
-	[SNAPSHOT16_TEST]: '4076431f6496afc8eb7a2e5c4086d99534b98f22d7817b3de830fec711fdf693'
+	[SNAPSHOT16_TEST]: '20fd1be5089d6a00727cc5adb6085a41d3e888d73a540f0d2ac062405b85652d'
 };
 const SNAPSHOT16_NAMES = [
 	'windows91 snapshots: source prototype stays image data (snapshot-base-data)',
@@ -1848,8 +1847,8 @@ if (ahkIndex !== -1) {
 			'-z',
 			head,
 			'--',
-			'static/ergopti_plus/windows/',
-			'static/ergopti_plus/_shared/',
+			'apps/ergoptia/windows/',
+			'apps/ergoptia/_shared/',
 			'tools/test/test-ahk-suite-manifest.cjs',
 			'tools/test/support/file-backed-native-runner.cjs',
 			'tools/test/support/ahk-local-shadow-output.cjs',
@@ -1868,7 +1867,7 @@ if (ahkIndex !== -1) {
 			assert.ok(closure.includes(file), 'snapshot16 authentic whole-runner enrollment');
 		const files = new Set(closure);
 		for (const file of tracked.keys()) {
-			if (file.startsWith('static/ergopti_plus/_shared/') && !file.endsWith('.md')) files.add(file);
+			if (file.startsWith('apps/ergoptia/_shared/') && !file.endsWith('.md')) files.add(file);
 		}
 		for (const file of [
 			'tools/test/test-ahk-suite-manifest.cjs',

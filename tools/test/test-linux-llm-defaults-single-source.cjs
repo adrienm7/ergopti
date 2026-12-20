@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static/ergopti_plus');
+const SP = path.join(ROOT, 'apps/ergoptia');
 const DEFAULTS = JSON.parse(
 	fs.readFileSync(path.join(SP, '_shared/ai/data/defaults.json'), 'utf8')
 );

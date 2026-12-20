@@ -19,15 +19,14 @@ const ctx = require('./context.cjs');
 
 /** The workflow editor page and the step catalogue its key families come from. */
 const WORKFLOWS_PAGE = ctx.repoRel('lab.ui', 'user_workflows/script.js');
-const WORKFLOW_STEPS = 'static/ergopti_plus/_shared/shortcuts/data/workflows/steps.json';
+const WORKFLOW_STEPS = 'apps/ergoptia/_shared/shortcuts/data/workflows/steps.json';
 /** The Windows library window host, which builds its page strings by name (keep_awake_library.json). */
 const KEEP_AWAKE_LIBRARY_HOSTS = [
-	'static/ergopti_plus/windows/shortcuts/engine/keep_awake_library_window.ahk'
+	'apps/ergoptia/windows/shortcuts/engine/keep_awake_library_window.ahk'
 ];
-const KEEP_AWAKE_LIBRARY_DATA =
-	'static/ergopti_plus/_shared/shortcuts/data/keep_awake_library.json';
+const KEEP_AWAKE_LIBRARY_DATA = 'apps/ergoptia/_shared/shortcuts/data/keep_awake_library.json';
 
-const ROOT = 'static/ergopti_plus/';
+const ROOT = 'apps/ergoptia/';
 const TEMPLATE_REGISTRY = ROOT + '_shared/hotstrings/data/template_variables.json';
 const TEMPLATE_EDITOR = ROOT + '_shared/ui/hotstring_editor/script.js';
 const TEMPLATE_PICKER = ROOT + '_shared/ui/hotstring_template_picker.js';

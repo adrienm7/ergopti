@@ -50,11 +50,8 @@ assert.ok(!isWarning('ok 1 - Warning: in a test name'), 'ordinary text is not a 
 assert.ok(!isError('# 1..12 plan line'), 'ordinary text is not an error');
 
 // The runner mirrors the driver's #Warn policy, so the gate sees every other class.
-const runner = fs.readFileSync(
-	path.join(ROOT, 'static/ergopti_plus/windows/tests/run_all.ahk'),
-	'utf8'
-);
-const driver = fs.readFileSync(path.join(ROOT, 'static/ergopti_plus/windows/Ergoptia.ahk'), 'utf8');
+const runner = fs.readFileSync(path.join(ROOT, 'apps/ergoptia/windows/tests/run_all.ahk'), 'utf8');
+const driver = fs.readFileSync(path.join(ROOT, 'apps/ergoptia/windows/Ergoptia.ahk'), 'utf8');
 const policy = (source) =>
 	source
 		.match(/^#Warn .*$/gm)

@@ -40,8 +40,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LIFECYCLE = path.join(ROOT, 'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js');
-const AHK_RENDERER = path.join(ROOT, 'static/ergopti_plus/windows/core/ui/ui/tooltip/helpers.ahk');
+const LIFECYCLE = path.join(ROOT, 'apps/ergoptia/_shared/core/ui/data/tooltip/lifecycle.js');
+const AHK_RENDERER = path.join(ROOT, 'apps/ergoptia/windows/core/ui/ui/tooltip/helpers.ahk');
 
 const errors = [];
 

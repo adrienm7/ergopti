@@ -31,7 +31,7 @@ const path = require('path');
 const products = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE = path.join(SP, '_shared/core/text/data/identifiers.json');
 const OUTPUT = path.join(SP, '_shared/core/text/engine/identifiers.lua');
 const OUTPUT_JS = path.join(SP, '_shared/ui/_generated/identifiers.js');

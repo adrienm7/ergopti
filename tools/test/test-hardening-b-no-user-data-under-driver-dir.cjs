@@ -51,7 +51,7 @@ const REV = revArg > 0 ? process.argv[revArg + 1] : null;
 // The package root: the macOS bundle ships Contents/Resources/static, whose
 // ergopti_plus/<driver> folder is hs.configdir.
 const STATIC = 'static';
-const SP = 'static/ergopti_plus';
+const SP = 'apps/ergoptia';
 
 // Sites that build a path from a driver anchor without reading or writing
 // user data there. Each entry must still match its exact line.

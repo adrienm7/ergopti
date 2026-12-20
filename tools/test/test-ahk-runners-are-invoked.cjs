@@ -35,7 +35,7 @@ const path = require('path');
 const { gitPaths } = require('../lib/git-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS = path.join(ROOT, 'static', 'ergopti_plus', 'windows', 'tests');
+const TESTS = path.join(ROOT, 'apps', 'ergoptia', 'windows', 'tests');
 
 function walk(dir, acc = []) {
 	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

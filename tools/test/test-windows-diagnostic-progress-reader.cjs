@@ -24,7 +24,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_ROOT = path.join(REPO_ROOT, 'static', 'ergopti_plus');
+const DRIVER_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
 const ScriptAssembly = require('./lib/script-assembly.cjs');
 const WORKER = path.join(DRIVER_ROOT, 'windows', 'vendor', 'ergopti_diagnostics.ps1');
 const CONTRACT = path.join(DRIVER_ROOT, '_shared', 'diagnostics', 'data', 'collection.json');

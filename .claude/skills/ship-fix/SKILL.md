@@ -70,8 +70,8 @@ Put it in the suite covering the affected layer:
 
 | Layer               | Location                                                                    |
 | ------------------- | --------------------------------------------------------------------------- |
-| Windows AHK driver  | `static/ergopti_plus/windows/tests/` (`unit/`, `meta/`, `startup/`, `e2e/`) |
-| macOS Hammerspoon   | `static/ergopti_plus/macos/tests/`                                          |
+| Windows AHK driver  | `apps/ergoptia/windows/tests/` (`unit/`, `meta/`, `startup/`, `e2e/`) |
+| macOS Hammerspoon   | `apps/ergoptia/macos/tests/`                                          |
 | Cross-platform / JS | `tools/test/`                                                               |
 
 **Encode the root cause, and exploit the harness so a regression actually

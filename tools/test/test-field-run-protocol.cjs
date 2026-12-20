@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field Run Protocol Tests
  * DESCRIPTION:
- * Pins static/ergopti_plus/_shared/diagnostics/data/field_run_protocol.json, the request
+ * Pins apps/ergoptia/_shared/diagnostics/data/field_run_protocol.json, the request
  * and result files every driver and field report collector shares:
  * 1. the declaration is well formed: closed names, patterns that compile,
  *    one document key list per file, a steps file and a folder per driver
@@ -36,8 +36,8 @@ const path = require('node:path');
 const AppDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const PROTOCOL = 'static/ergopti_plus/_shared/diagnostics/data/field_run_protocol.json';
-const MACOS = 'static/ergopti_plus/macos/diagnostics/data/field_run.json';
+const PROTOCOL = 'apps/ergoptia/_shared/diagnostics/data/field_run_protocol.json';
+const MACOS = 'apps/ergoptia/macos/diagnostics/data/field_run.json';
 // The keys the macOS declaration carries for the protocol, beside its steps.
 const SHARED_KEYS = [
 	'schema',
@@ -111,7 +111,7 @@ check('the shared declaration is well formed', () => {
 		new RegExp(protocol.request_id_pattern)
 	);
 	const inApp = fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/diagnostics/engine/field_run/in_app.lua'),
+		path.join(ROOT, 'apps/ergoptia/_shared/diagnostics/engine/field_run/in_app.lua'),
 		'utf8'
 	);
 	assert.equal(
@@ -172,7 +172,7 @@ check('every driver steps file declares steps the protocol accepts', () => {
 });
 
 check('the Windows driver implements the protocol from the declarations', () => {
-	const WINDOWS = 'static/ergopti_plus/windows/';
+	const WINDOWS = 'apps/ergoptia/windows/';
 	const source = fs.readFileSync(
 		path.join(ROOT, WINDOWS, 'diagnostics/engine/field_run/field_run.ahk'),
 		'utf8'
@@ -240,9 +240,9 @@ check('the Linux field run declares its steps and repeats no protocol key', () =
 
 check('every reload step writes the declared resume document', () => {
 	const sources = {
-		macos: 'static/ergopti_plus/macos/diagnostics/engine/field_run/field_run.lua',
-		linux: 'static/ergopti_plus/linux/diagnostics/engine/field_run/field_run.lua',
-		windows: 'static/ergopti_plus/windows/diagnostics/engine/field_run/field_run.ahk'
+		macos: 'apps/ergoptia/macos/diagnostics/engine/field_run/field_run.lua',
+		linux: 'apps/ergoptia/linux/diagnostics/engine/field_run/field_run.lua',
+		windows: 'apps/ergoptia/windows/diagnostics/engine/field_run/field_run.ahk'
 	};
 	let drivers = 0;
 	for (const [os, relative] of Object.entries(protocol.steps_file)) {

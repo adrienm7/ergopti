@@ -38,7 +38,7 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const APP = path.join(ROOT, 'static', 'ergopti_plus');
+const APP = path.join(ROOT, 'apps', 'ergoptia');
 const DEFAULTS = path.join(APP, '_shared', 'tap_hold', 'data', 'defaults.toml');
 const REGISTRY = path.join(APP, '_shared', 'core', 'timing', 'data', 'constants.toml');
 const read = (...parts) => readSourceFile(path.join(APP, ...parts));
@@ -240,8 +240,8 @@ if (!registryOneShot || parseInt(registryOneShot[1], 10) !== 2000) {
 }
 const MACOS_DEFAULTS = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'macos',
 	'keyboard',
 	'engine',

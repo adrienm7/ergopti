@@ -5,7 +5,7 @@
  * MODULE: Script Assembly Test Helpers
  * DESCRIPTION:
  * The shipped PowerShell workers load C# assemblies built at build time
- * (static/ergopti_plus/windows/shortcuts/native/script_assemblies/assemblies.json, built
+ * (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json, built
  * by tools/build/build_windows_script_assemblies.ps1). A test that runs a
  * worker from a copied folder copies the worker's assemblies with it, and a
  * test that needs a test double inside that C# builds the double from a
@@ -22,8 +22,8 @@ const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SOURCE_DIR = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'windows',
 	'shortcuts',
 	'native',
@@ -44,7 +44,7 @@ function entry(name) {
 
 /**
  * The built assemblies the scripts of a folder load, by file name.
- * @param {string} folder Repository-relative POSIX folder, e.g. static/ergopti_plus/windows/vendor.
+ * @param {string} folder Repository-relative POSIX folder, e.g. apps/ergoptia/windows/vendor.
  * @returns {string[]}
  */
 function assembliesOf(folder) {

@@ -140,7 +140,7 @@ In diagnostic mode, a failure of that covering JS suite remains blocking for
 the report change; inspect the exact failing check before attributing its cause.
 
 `test:doc-paths` only rejects obsolete pre-reorganization driver roots in
-Markdown under `static/ergopti_plus/`. It is not a general Markdown link checker
+Markdown under `apps/ergoptia/`. It is not a general Markdown link checker
 and does not inspect audit reports. Check changed links and moved references
 directly; never describe a green doc-paths result as proof that every link works.
 

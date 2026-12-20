@@ -57,8 +57,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const HOTSTRINGS_DIR = path.join(
 	ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'hotstrings',
 	'data',

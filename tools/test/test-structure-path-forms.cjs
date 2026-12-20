@@ -37,7 +37,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const P = 'static/ergopti_plus/';
+const P = 'apps/ergoptia/';
 // Synthetic paths, so the test holds before and after phase 2.
 const FAKE = [
 	'_shared/zz_probe_data/locales/en.json',
@@ -215,11 +215,11 @@ function run() {
 			rewrite(
 				'tools/x.cjs',
 				"const { resolve } = require('path');\n" +
-					"const SHARED = resolve(__dirname, '..', 'static/ergopti_plus/_shared');\n" +
+					"const SHARED = resolve(__dirname, '..', 'apps/ergoptia/_shared');\n" +
 					"read(resolve(SHARED, 'zz_probe_data/locales/' + code + '.json'));"
 			),
 			"const { resolve } = require('path');\n" +
-				"const SHARED = resolve(__dirname, '..', 'static/ergopti_plus/_shared');\n" +
+				"const SHARED = resolve(__dirname, '..', 'apps/ergoptia/_shared');\n" +
 				"read(resolve(SHARED, 'core/zz_probe_i18n/data/locales/' + code + '.json'));"
 		);
 		assert.equal(
@@ -262,9 +262,9 @@ function run() {
 		assert.equal(
 			rewrite(
 				'tools/build/x.cjs',
-				"const S = require('../../static/ergopti_plus/_shared/zz_probe_mod/hotstrings/a.toml');"
+				"const S = require('../../apps/ergoptia/_shared/zz_probe_mod/hotstrings/a.toml');"
 			),
-			"const S = require('../../static/ergopti_plus/_shared/zz_probe_hs/data/a.toml');",
+			"const S = require('../../apps/ergoptia/_shared/zz_probe_hs/data/a.toml');",
 			'a tool spells a path relative to itself'
 		);
 		// MOD names a folder the plan scatters: it becomes _shared, and a join
@@ -308,9 +308,9 @@ function run() {
 		assert.equal(
 			rewrite(
 				'tools/test/x.cjs',
-				"write(path.join(TMP, 'static', 'ergopti_plus', '_shared', 'zz_probe_data', 'locales', 'planted.json'));"
+				"write(path.join(TMP, 'apps', 'ergoptia', '_shared', 'zz_probe_data', 'locales', 'planted.json'));"
 			),
-			"write(path.join(TMP, 'static', 'ergopti_plus', '_shared', 'core', 'zz_probe_i18n', 'data', 'locales', 'planted.json'));",
+			"write(path.join(TMP, 'apps', 'ergoptia', '_shared', 'core', 'zz_probe_i18n', 'data', 'locales', 'planted.json'));",
 			'a planted file in a folder that moves whole follows it'
 		);
 		assert.equal(
@@ -432,7 +432,7 @@ function run() {
 			[
 				"const ROOT = path.resolve(__dirname, '..', '..');",
 				'function main(root = ROOT) {',
-				`\tconst d = path.join(root, 'static/ergopti_plus/_shared${folder}');`,
+				`\tconst d = path.join(root, 'apps/ergoptia/_shared${folder}');`,
 				`\treturn path.join(d, ${pieces.map((x) => `'${x}'`).join(', ')});`,
 				'}'
 			].join('\n');
@@ -456,9 +456,9 @@ function run() {
 		assert.equal(
 			rewrite(
 				'tools/build/z.cjs',
-				"const F = path.join(__dirname, '..', '..', 'static', 'ergopti_plus', '_shared', 'zz_probe_mod', 'hotstrings', 'a.toml');"
+				"const F = path.join(__dirname, '..', '..', 'apps', 'ergoptia', '_shared', 'zz_probe_mod', 'hotstrings', 'a.toml');"
 			),
-			"const F = path.join(__dirname, '..', '..', 'static', 'ergopti_plus', '_shared', 'zz_probe_hs', 'data', 'a.toml');",
+			"const F = path.join(__dirname, '..', '..', 'apps', 'ergoptia', '_shared', 'zz_probe_hs', 'data', 'a.toml');",
 			"a join from the file's own folder"
 		);
 		assert.equal(
@@ -505,9 +505,9 @@ function run() {
 		assert.equal(
 			rewrite(
 				'tools/test/z.cjs',
-				"const root = path.resolve(__dirname, '../../static/ergopti_plus/_shared/zz_probe_mod');\nread(path.join(root, `hotstrings/${name}.toml`));"
+				"const root = path.resolve(__dirname, '../../apps/ergoptia/_shared/zz_probe_mod');\nread(path.join(root, `hotstrings/${name}.toml`));"
 			),
-			"const root = path.resolve(__dirname, '../../static/ergopti_plus/_shared');\nread(path.join(root, `zz_probe_hs/data/${name}.toml`));"
+			"const root = path.resolve(__dirname, '../../apps/ergoptia/_shared');\nread(path.join(root, `zz_probe_hs/data/${name}.toml`));"
 		);
 		assert.equal(
 			rewrite(
@@ -638,12 +638,12 @@ function run() {
 			rewrite(
 				'tools/test/x.cjs',
 				constants(
-					"'static', 'ergopti_plus', '_shared', 'zz_probe_mod'",
+					"'apps', 'ergoptia', '_shared', 'zz_probe_mod'",
 					"const T = fs.readFileSync(path.join(MOD, 'hotstrings', 'a.toml'));"
 				)
 			),
 			constants(
-				"'static', 'ergopti_plus', '_shared'",
+				"'apps', 'ergoptia', '_shared'",
 				"const T = fs.readFileSync(path.join(MOD, 'zz_probe_hs', 'data', 'a.toml'));"
 			),
 			'a join onto a constant the file defines follows the constant'
@@ -759,18 +759,18 @@ function run() {
 	});
 	assert.equal(
 		Apply.rewriteText(
-			"a = 'static/ergopti_plus/_shared/data/x.json'; b = 'static/ergopti_plus/_shared/core'",
+			"a = 'apps/ergoptia/_shared/data/x.json'; b = 'apps/ergoptia/_shared/core'",
 			[
 				repoRow(
-					'static/ergopti_plus/_shared/data/x.json',
-					'static/ergopti_plus/_shared/core/network/data/x.json'
+					'apps/ergoptia/_shared/data/x.json',
+					'apps/ergoptia/_shared/core/network/data/x.json'
 				),
-				repoRow('static/ergopti_plus/_shared/core', 'static/ergopti_plus/_shared', 'dir-successor')
+				repoRow('apps/ergoptia/_shared/core', 'apps/ergoptia/_shared', 'dir-successor')
 			],
 			new Map(),
 			'tools/x.cjs'
 		),
-		"a = 'static/ergopti_plus/_shared/core/network/data/x.json'; b = 'static/ergopti_plus/_shared'"
+		"a = 'apps/ergoptia/_shared/core/network/data/x.json'; b = 'apps/ergoptia/_shared'"
 	);
 	// driver_root() .. "/../_shared/x" in a _shared file climbs from a driver root.
 	assert.equal(
@@ -892,7 +892,7 @@ function run() {
 			.map((t) => t.slice(1, -1));
 		for (const tree of trees)
 			assert.ok(
-				selector.includes(`f.startsWith('static/ergopti_plus/_shared/${tree}/')`),
+				selector.includes(`f.startsWith('apps/ergoptia/_shared/${tree}/')`),
 				`verify-change holds _shared/${tree} binding on every driver`
 			);
 	}
@@ -911,7 +911,7 @@ function run() {
 	// the path stayed; read against the shared Lua root, it lost its climb.
 	const climbed = '_shared/lua/keystats/aggregator_helpers.lua';
 	if (fs.existsSync(path.join(repo, P, climbed)) && full.get(climbed) !== climbed) {
-		const ahk = 'static/ergopti_plus/windows/tests/unit/z.ahk';
+		const ahk = 'apps/ergoptia/windows/tests/unit/z.ahk';
 		const line =
 			'\tPath := A_ScriptDir . "\\..\\..\\_shared\\lua\\keystats\\aggregator_helpers.lua"\n';
 		const out = Apply.rewriteText(line, Plan.scanFile(ahk, line, fullCtx), moved, ahk);
@@ -945,7 +945,7 @@ function run() {
 			"const D = ['adapters', 'docs'];\n",
 		'a sibling folder list gains the folder the step creates'
 	);
-	// $shared = Join-Path $PSScriptRoot '..\..\static\ergopti_plus\_shared', then
+	// $shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\_shared', then
 	// Join-Path $shared 'modules\control\x.json': the joined path follows its
 	// file. Left as it was, the control CLI read a spec S01 had moved.
 	const control = '_shared/modules/control/driver_control.json';
@@ -966,7 +966,7 @@ function run() {
 	// as it was, the boot-order check found no policy include after S01.
 	const policy = '_shared/modules/features/layout_rows_policy.ahk';
 	if (fs.existsSync(path.join(repo, P, policy)) && full.get(policy) !== policy) {
-		const ahk = 'static/ergopti_plus/windows/tests/meta/z.ahk';
+		const ahk = 'apps/ergoptia/windows/tests/meta/z.ahk';
 		const line =
 			'P := RegExMatch(E, "im)^#Include\\s+\\.\\./_shared/modules/features/layout_rows_policy\\.ahk\\s*$")\n';
 		const out = Apply.rewriteText(line, Plan.scanFile(ahk, line, fullCtx), moved, ahk);
@@ -974,14 +974,14 @@ function run() {
 		assert.ok(out.includes(spelled), `an AutoHotkey include regex follows its file: ${out}`);
 	}
 	// [IO.Path]::Combine($SharedRoot, 'data', 'identifiers.json') with
-	// $SharedRoot = [IO.Path]::Combine($RepoRoot, 'static', 'ergopti_plus',
+	// $SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia',
 	// '_shared'): the pieces follow the file. Left as they were, the Windows
 	// field report collector read identifiers S01 had moved.
 	const ids = '_shared/data/identifiers.json';
 	if (fs.existsSync(path.join(repo, P, ids)) && full.get(ids) !== ids) {
 		const ps1 = 'tools/dev/z.ps1';
 		const script =
-			"$SharedRoot = [IO.Path]::Combine($RepoRoot, 'static', 'ergopti_plus', '_shared')\n" +
+			"$SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia', '_shared')\n" +
 			"$I = [IO.Path]::Combine($SharedRoot, 'data', 'identifiers.json')\n";
 		const out = Apply.rewriteText(script, Plan.scanFile(ps1, script, fullCtx), moved, ps1);
 		const fresh = full
@@ -995,14 +995,14 @@ function run() {
 			'a PowerShell Combine path follows its file'
 		);
 	}
-	// MAC + 'tests/support/x.swift' with const MAC = 'static/ergopti_plus/macos/':
+	// MAC + 'tests/support/x.swift' with const MAC = 'apps/ergoptia/macos/':
 	// a path concatenated onto a constant the file defines follows its file.
 	// Left as it was, the native HTTP clock evidence listed a moved fixture.
 	const concat = 'macos/tests/support/native_http_fixture_main.swift';
 	if (fs.existsSync(path.join(repo, P, concat)) && full.get(concat) !== concat) {
 		const js = 'tools/ci/z.cjs';
 		const src =
-			"const MAC = 'static/ergopti_plus/macos/';\nconst F = MAC + 'tests/support/native_http_fixture_main.swift';\n";
+			"const MAC = 'apps/ergoptia/macos/';\nconst F = MAC + 'tests/support/native_http_fixture_main.swift';\n";
 		const out = Apply.rewriteText(src, Plan.scanFile(js, src, fullCtx), moved, js);
 		assert.ok(
 			out.includes(`MAC + '${full.get(concat).slice('macos/'.length)}'`),
@@ -1016,7 +1016,7 @@ function run() {
 	if (fs.existsSync(path.join(repo, P, relay)) && full.get(relay) !== relay) {
 		const js = 'tools/test/z.cjs';
 		const src =
-			"const RELAY_SOURCE = 'static/ergopti_plus/_shared/go/native_http/';\n" +
+			"const RELAY_SOURCE = 'apps/ergoptia/_shared/go/native_http/';\n" +
 			"const F = RELAY_SOURCE + 'cmd/ergopti-proxy-relay/main.go';\n";
 		const rows = Plan.scanFile(js, src, fullCtx);
 		assert.ok(!rows.some((r) => r.kind === 'dir-split'), 'a moving constant is no refusal');
@@ -1025,8 +1025,8 @@ function run() {
 	}
 	// Third-party code keeps its own paths; our scripts in a vendor folder move.
 	assert.ok(Plan.neverRewritten(repoPaths.rel('lab.ui', 'vendor/fengari-web.js')));
-	assert.ok(Plan.neverRewritten('static/ergopti_plus/windows/vendor/WebView2.ahk'));
-	assert.ok(!Plan.neverRewritten('static/ergopti_plus/windows/vendor/ergopti_uninstall.ps1'));
+	assert.ok(Plan.neverRewritten('apps/ergoptia/windows/vendor/WebView2.ahk'));
+	assert.ok(!Plan.neverRewritten('apps/ergoptia/windows/vendor/ergopti_uninstall.ps1'));
 	console.log('[OK] every path form the structure plan rewrites follows the moved file.');
 }
 

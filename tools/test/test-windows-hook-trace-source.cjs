@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '../..');
-const NATIVE = 'static/ergopti_plus/windows/platform/native/';
+const NATIVE = 'apps/ergoptia/windows/platform/native/';
 const EXISTING = [
 	'ErgoptiEditor_Begin',
 	'ErgoptiEditor_Poll',
@@ -471,11 +471,11 @@ const source = {
 	def: read(NATIVE + 'nav_event_owner.def'),
 	cmake: read(NATIVE + 'CMakeLists.txt'),
 	ownedTest: read(NATIVE + 'terminal_capture_owned_test.c'),
-	adapter: read('static/ergopti_plus/windows/ai/adapters/nav_event_owner.ahk'),
-	custodyAdapter: read('static/ergopti_plus/windows/core/ui/adapters/terminal_output_custody.ahk'),
+	adapter: read('apps/ergoptia/windows/ai/adapters/nav_event_owner.ahk'),
+	custodyAdapter: read('apps/ergoptia/windows/core/ui/adapters/terminal_output_custody.ahk'),
 	builder: read('tools/build/build_windows_nav_owner.ps1'),
 	runner: read('tools/test/run-nav-event-owner-portable.cjs'),
-	harness: read('static/ergopti_plus/windows/tests/hardware/group7_hook_trace.ahk'),
+	harness: read('apps/ergoptia/windows/tests/hardware/group7_hook_trace.ahk'),
 	supervisor: read('tools/diagnostics/run-windows-group7-trace.ps1')
 };
 /** Requires process-lifetime DLL custody before a fixture installs native callbacks. */
@@ -498,7 +498,7 @@ for (const [file, prefix] of [
 	['group7_hook_trace.ahk', 'Trace'],
 	['group7_send_receiving.ahk', 'Probe']
 ]) {
-	const text = read('static/ergopti_plus/windows/tests/hardware/' + file);
+	const text = read('apps/ergoptia/windows/tests/hardware/' + file);
 	checkModuleCustody(text, prefix);
 	assert.throws(() =>
 		checkModuleCustody(text.replace('DllCall("LoadLibraryW"', 'DllCall("GetModuleHandleW"'), prefix)

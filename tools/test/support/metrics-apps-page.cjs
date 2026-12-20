@@ -14,7 +14,7 @@ const { fillCatalogue } = require('../../lib/products.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const uiRoot = path.resolve(__dirname, '../../../static/ergopti_plus/_shared/ui');
+const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui');
 const { themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
 

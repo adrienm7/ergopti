@@ -24,21 +24,21 @@ apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/action-inventory.json
 apps/site/src/web/routes/ergoptia/menu-gaps.json
 apps/site/src/web/routes/ergoptia/input-inventory.json
-static/ergopti_plus/_shared/core/ports/contracts.json
-static/ergopti_plus/_shared/metrics/data/metrics_general_category_aliases.json
-static/ergopti_plus/_shared/tests/corpus/keystats/roi_lowercase_vectors.json
-static/ergopti_plus/_shared/tests/corpus/layouts/source/emulation.json
-static/ergopti_plus/_shared/tests/corpus/layouts/source/source_emulation.json
-static/ergopti_plus/_shared/tests/corpus/layouts/source/neo2_emulation.json
-static/ergopti_plus/_shared/tests/corpus/layouts/source/ergopti_emulation.json
-static/ergopti_plus/_shared/tests/corpus/layouts/source/context_emulation.json
-static/ergopti_plus/_shared/core/network/native/go/native_http/managed_ollama_bootstrap.json
-static/ergopti_plus/_shared/core/network/native/go/native_http/managed_ollama_environment.json
-static/ergopti_plus/_shared/core/network/native/go/native_http/proxy_policy.json
-static/ergopti_plus/_shared/menu/data/menu_manifest.json
-static/ergopti_plus/_shared/ui/value_check.js
-static/ergopti_plus/macos/ai/engine/managed-python-downloads.json
-static/ergopti_plus/docs/architecture.md
+apps/ergoptia/_shared/core/ports/contracts.json
+apps/ergoptia/_shared/metrics/data/metrics_general_category_aliases.json
+apps/ergoptia/_shared/tests/corpus/keystats/roi_lowercase_vectors.json
+apps/ergoptia/_shared/tests/corpus/layouts/source/emulation.json
+apps/ergoptia/_shared/tests/corpus/layouts/source/source_emulation.json
+apps/ergoptia/_shared/tests/corpus/layouts/source/neo2_emulation.json
+apps/ergoptia/_shared/tests/corpus/layouts/source/ergopti_emulation.json
+apps/ergoptia/_shared/tests/corpus/layouts/source/context_emulation.json
+apps/ergoptia/_shared/core/network/native/go/native_http/managed_ollama_bootstrap.json
+apps/ergoptia/_shared/core/network/native/go/native_http/managed_ollama_environment.json
+apps/ergoptia/_shared/core/network/native/go/native_http/proxy_policy.json
+apps/ergoptia/_shared/menu/data/menu_manifest.json
+apps/ergoptia/_shared/ui/value_check.js
+apps/ergoptia/macos/ai/engine/managed-python-downloads.json
+apps/ergoptia/docs/architecture.md
 docs/design/owned-runtimes.md
 # Owned by codegen-commit-scopes.cjs, which writes the commit scope list.
 .commitlintrc.json
@@ -111,7 +111,7 @@ apps/site/src/web/routes/ergoptia/action-inventory.json
 apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/input-inventory.json
 apps/site/src/web/routes/ergoptia/menu-gaps.json
-static/ergopti_plus/_shared/shortcuts/data/actions/README.md
+apps/ergoptia/_shared/shortcuts/data/actions/README.md
 packages/layout/layouts/catalog/common/index.json
 # Its remote-contract mirrors (tools/build/build-remote-mirrors.cjs), byte for byte:
 # every frozen path of layouts.registry, whole.

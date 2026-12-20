@@ -65,12 +65,12 @@ const rootArg = process.argv.indexOf('--root');
 const ROOT =
 	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
 const REGISTRY_ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
 const GOLDEN = path.join(WINDOWS, 'tests', 'fixtures', 'ergopti_emulation_golden.json');
 const REGISTRY = path.join(
 	REGISTRY_ROOT,
-	'static',
-	'ergopti_plus',
+	'apps',
+	'ergoptia',
 	'_shared',
 	'layouts',
 	'data',

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Driver Root Discovery
  * DESCRIPTION:
- * The drivers under static/ergopti_plus are the folders that hold a _generated
+ * The drivers under apps/ergoptia are the folders that hold a _generated
  * tree and are not the shared one. Gates used to find them by an adapters/
  * folder, which the structure plan empties step by step into the feature
  * folders; _generated stays at every driver's root.
@@ -20,7 +20,7 @@ const path = require('node:path');
 const MARKER = '_generated';
 
 /**
- * True when a tracked path, split under static/ergopti_plus, is inside a
+ * True when a tracked path, split under apps/ergoptia, is inside a
  * driver's marker folder: ["windows", "_generated", "x.ahk"].
  * @param {string[]} parts The path's segments below the drivers' root.
  * @returns {boolean}

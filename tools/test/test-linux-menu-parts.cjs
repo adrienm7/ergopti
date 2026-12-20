@@ -24,7 +24,7 @@ const {
 } = require('../lib/linux-menu-parts.cjs');
 const { splitQuit, quitWiringCases, verifyQuitSplit } = require('./lib/linux-menu-split.cjs');
 
-const SP = path.join(__dirname, '..', '..', 'static', 'ergopti_plus');
+const SP = path.join(__dirname, '..', '..', 'apps', 'ergoptia');
 const shape = (source) =>
 	JSON.stringify(scriptTokens(source, '.lua').map((t) => [t.kind, t.value]));
 

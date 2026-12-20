@@ -35,17 +35,17 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // Files where a bare "Phase N" is a legitimate algorithm-step label (CAT-B),
 // not a refactor-plan reference. Verified by reading each site.
 const PHASE_ALLOWLIST = new Set([
-	'static/ergopti_plus/linux/hotstrings/engine/injector.lua',
-	'static/ergopti_plus/macos/keyboard/adapters/karabiner/ke_lifecycle.lua',
-	'static/ergopti_plus/macos/ai/engine/api/mlx_discovery.lua',
-	'static/ergopti_plus/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua',
-	'static/ergopti_plus/windows/metrics/engine/view/webview.ahk',
-	'static/ergopti_plus/windows/ai/engine/ollama/deps_checker.ahk',
-	'static/ergopti_plus/windows/keyboard/engine/keys/backspace.ahk',
-	'static/ergopti_plus/windows/keyboard/engine/keys/delete.ahk',
-	'static/ergopti_plus/windows/keyboard/engine/keys/enter.ahk',
-	'static/ergopti_plus/windows/keyboard/engine/keys/escape.ahk',
-	'static/ergopti_plus/windows/keyboard/engine/keys/space.ahk',
+	'apps/ergoptia/linux/hotstrings/engine/injector.lua',
+	'apps/ergoptia/macos/keyboard/adapters/karabiner/ke_lifecycle.lua',
+	'apps/ergoptia/macos/ai/engine/api/mlx_discovery.lua',
+	'apps/ergoptia/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua',
+	'apps/ergoptia/windows/metrics/engine/view/webview.ahk',
+	'apps/ergoptia/windows/ai/engine/ollama/deps_checker.ahk',
+	'apps/ergoptia/windows/keyboard/engine/keys/backspace.ahk',
+	'apps/ergoptia/windows/keyboard/engine/keys/delete.ahk',
+	'apps/ergoptia/windows/keyboard/engine/keys/enter.ahk',
+	'apps/ergoptia/windows/keyboard/engine/keys/escape.ahk',
+	'apps/ergoptia/windows/keyboard/engine/keys/space.ahk',
 	'tools/compact_data_sql.py'
 ]);
 
@@ -77,7 +77,7 @@ const SELF = 'tools/test/test-no-plan-refs-in-source.cjs';
 
 const files = gitPaths(ROOT, ['ls-files', '--cached', '-z'])
 	.filter((f) => /\.(lua|ahk|py|cjs|js)$/.test(f))
-	.filter((f) => f.startsWith('static/ergopti_plus/') || f.startsWith('tools/'))
+	.filter((f) => f.startsWith('apps/ergoptia/') || f.startsWith('tools/'))
 	.filter((f) => !f.includes('/_generated/'))
 	.filter((f) => f !== SELF); // this file necessarily names the tokens it forbids
 

@@ -23,7 +23,7 @@ const vm = require('vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'static', 'ergopti_plus');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 const SHARED_UI = path.join(PLUS, '_shared', 'ui');
 const CHANGELOG = path.join(SHARED_UI, 'changelog');
 const DEFAULTS = JSON.parse(

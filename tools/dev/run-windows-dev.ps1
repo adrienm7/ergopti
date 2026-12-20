@@ -3,7 +3,7 @@
 # ==============================================================================
 # MODULE: Windows developer driver runner
 # DESCRIPTION:
-# Runs ErgoptiPlus from this clone's static/ergopti_plus/windows sources with
+# Runs ErgoptiPlus from this clone's apps/ergoptia/windows sources with
 # AutoHotkey v2, which is what the built exe embeds: the same vendor helpers
 # (ergopti_nav_owner.dll, ergopti_network_pac.exe, sqlite3.dll, WebView2Loader,
 # the PowerShell workers), the same config folder and the same AI runtimes. The

@@ -29,7 +29,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const STATIC = path.join(ROOT, 'static', 'ergopti_plus');
+const STATIC = path.join(ROOT, 'apps', 'ergoptia');
 const DB_DIR = path.join(STATIC, '_shared', 'metrics', 'data', 'db');
 const VECTORS = JSON.parse(
 	fs.readFileSync(

@@ -36,32 +36,32 @@ if args.receiving.is_symlink() or not args.receiving.is_dir():
     raise ValueError("explicit owned receiving directory required")
 images = {}
 for name, path, expected in (
-    ("subject", args.receiver, "8968ced164b7505591c224cfb0b080e7f3964a4e39b7a2b8b752ea6e416a6654"),
+    ("subject", args.receiver, "7ff544e5b1237a9f174feb2246e748fac503014a92e1d3092496588e83351534"),
     (
         "core",
         args.core_receiver,
-        "9b0e58b852518c6c73545b6f395681bc35594a0a8b0512f66fe9e0b614d5e11b",
+        "171aba754cbd72208262c33e3d2952b026e5efa5c88f8f70999b34422daa663f",
     ),
     (
         "positive",
         args.positive_receiver,
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     ),
-    ("recipe", args.recipe, "69e17d89ffba083400084d6c1c40739daab6d4c200703d3bcf81bacf6ef89f3b"),
+    ("recipe", args.recipe, "f708cf42520c4cc4109aed7788568dc49629d3580baa056388671e95e3cf90d2"),
     (
         "base",
         args.base_approval,
-        "47b2dc03e558db6418234ab6c69a279cc91fd9c29bc587505e13ea0989764549",
+        "4adc0c721dd5a7bdfb23c16f8e1a92081d37a1e7ef46869ca622365c291ff41d",
     ),
     (
         "authentic_network",
         args.network_approval,
-        "6f313f6afb2f6bee59a9c8e5a728c0d12b8f765dd8af9bff029595faea4aef6c",
+        "4811feb3f75f0633efd4b9ff799cc21f1563a495fda4c325fc9028e8f0eca2db",
     ),
     (
         "historical_network",
         args.historical_network_approval,
-        "3c499a617641770276cecbbbc454c0227970d60e66b31fd641f14b527f0201e2",
+        "e1bc1ae4a15bce613b1f7a78bdc4608a92838094b156a1da7826e66535b07ccc",
     ),
 ):
     data = path.read_bytes()
@@ -88,33 +88,33 @@ finally:
     else:
         sys.modules[positive_name] = previous
 
-BASE_SHA = "47b2dc03e558db6418234ab6c69a279cc91fd9c29bc587505e13ea0989764549"
+BASE_SHA = "4adc0c721dd5a7bdfb23c16f8e1a92081d37a1e7ef46869ca622365c291ff41d"
 # These tuples are literal independent e941 committed source receiving facts. The
 # controlled review field below is not an authentic Root/G6 approval.
 ROLES = (
     (
-        "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
+        "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
         "980c261c18fd417f896efda44590e3fe4881b419",
         "b0c188bfd62d65336c041183c312c94a7d042d8c38d65f2d9a61469a7aa5b0ad",
         "4485baa5f97fc6232417742976f0e30426e43311",
         "de611cc1f0ae94beb20930ccb7e76e8a21ea1bc488c6dae94802298b47a90b94",
     ),
     (
-        "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+        "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
         "e17ff5af9c971d32d2a3536693f93a4e02e634cd",
         "0650c5f3c6ab64b79f324dcf07331286a2c7710fec2734fec93c8d800cddd624",
         "2887593d22dfd7c5d5280a31f1210f4a7152b6f7",
         "ab575a32abf59d0258c393509ca8f1067885338e655f5e53f523efc0e4f55a77",
     ),
     (
-        "static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift",
+        "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift",
         "a36a7cb184fad53e0dd44844f912e0b4ad96c2ad",
         "50c0ccd4135112ac43c65efe3db33664b624326966e3488f793ed4468075cebb",
         "dc6314036b8d9916c67d74b42c2c30653b89c653",
         "64966864219c3ac4d360f4e6e9641e15b5ab88515874dcab1806ccc83bff230f",
     ),
     (
-        "static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
+        "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
         "1b2f96dc1e9c29b5a79d8eba05d03fa0eca0b9e6",
         "ef4882cc6ac6a7c578e756405cb4ae77f0f80243e96e6417f4fff69be2b54243",
         "6b5960985c4ff5f28297ec0eeb4d2318fb6659be",
@@ -206,7 +206,7 @@ class CurrentNetworkControls(unittest.TestCase):
     def test_foreign_role_with_valid_source_tuple_refused(self):
         self.refuse(
             lambda x: x["approvals"][0].__setitem__(
-                "path", "static/ergopti_plus/macos/launcher/Package.swift"
+                "path", "apps/ergoptia/macos/launcher/Package.swift"
             )
         )
 
@@ -292,7 +292,7 @@ class CurrentNetworkControls(unittest.TestCase):
 
     def test_changed_fifth_input_refused(self):
         _, _, composition = self.contract()
-        path = "static/ergopti_plus/macos/launcher/Package.swift"
+        path = "apps/ergoptia/macos/launcher/Package.swift"
         row = next(r for r in composition["paths"] if r["path"] == path)
         row["sha256"] = "d" * 64
         with self.assertRaises(ValueError):
@@ -351,7 +351,7 @@ class CurrentNetworkControls(unittest.TestCase):
             "--head",
             "a" * 40,
             "--companion-sha256",
-            "8968ced164b7505591c224cfb0b080e7f3964a4e39b7a2b8b752ea6e416a6654",
+            "7ff544e5b1237a9f174feb2246e748fac503014a92e1d3092496588e83351534",
             mode,
             "--recipe",
             str(args.recipe),
@@ -546,13 +546,13 @@ class CurrentNetworkControls(unittest.TestCase):
                 args.base_approval,
                 BASE_SHA,
                 args.network_approval,
-                "6f313f6afb2f6bee59a9c8e5a728c0d12b8f765dd8af9bff029595faea4aef6c",
+                "4811feb3f75f0633efd4b9ff799cc21f1563a495fda4c325fc9028e8f0eca2db",
             )
             self.assertEqual(combined["approvals"][2:], network["approvals"])
             self.assertEqual(len(combined["approvals"]), 6)
             self.assertEqual(
                 composition["network_source_approval_sha256"],
-                "6f313f6afb2f6bee59a9c8e5a728c0d12b8f765dd8af9bff029595faea4aef6c",
+                "4811feb3f75f0633efd4b9ff799cc21f1563a495fda4c325fc9028e8f0eca2db",
             )
             replacements = {row["path"] for row in combined["approvals"]}
             unchanged = [row for row in legacy["paths"] if row["path"] not in replacements]
@@ -591,7 +591,7 @@ class CurrentNetworkControls(unittest.TestCase):
                     args.base_approval,
                     BASE_SHA,
                     args.historical_network_approval,
-                    "3c499a617641770276cecbbbc454c0227970d60e66b31fd641f14b527f0201e2",
+                    "e1bc1ae4a15bce613b1f7a78bdc4608a92838094b156a1da7826e66535b07ccc",
                 )
             current.assert_not_called()
 

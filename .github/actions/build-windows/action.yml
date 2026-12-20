@@ -81,7 +81,7 @@ runs:
 
     # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
     # Ollama assemblies), built here instead of compiled by Add-Type at run time
-    # (static/ergopti_plus/windows/shortcuts/native/script_assemblies/assemblies.json).
+    # (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json).
     - name: Build the script assemblies
       shell: pwsh
       run: ./tools/build/build_windows_script_assemblies.ps1
@@ -100,7 +100,7 @@ runs:
     # installer, and its tray row opens this asset's download instead.
     - name: Build the Ergopti keyboard layout DLLs
       shell: pwsh
-      run: ./tools/build/build_windows_keyboard_layout.ps1 -PackagePath static/ergopti_plus/windows/build/Ergopti_windows_layout.zip
+      run: ./tools/build/build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/windows/build/Ergopti_windows_layout.zip
 
     - name: Install and probe the Ergopti keyboard layout
       shell: pwsh
@@ -129,8 +129,8 @@ runs:
         name: windows-lua-export-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         if-no-files-found: error
         path: |
-          static/ergopti_plus/windows/build/native/lua_export/ergopti_lua_export.exe
-          static/ergopti_plus/windows/build/native/lua_export/ergopti_lua_export.json
+          apps/ergoptia/windows/build/native/lua_export/ergopti_lua_export.exe
+          apps/ergoptia/windows/build/native/lua_export/ergopti_lua_export.json
 
     # The committed relay must be exactly what its sources build under the pin.
     - name: Read the pinned Go toolchain
@@ -138,7 +138,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        node -e "const v=require('./static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+        node -e "const v=require('./apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
     - name: Install the pinned Go toolchain
       uses: actions/setup-go@v5
@@ -168,7 +168,7 @@ runs:
     # one missing, so the exe would boot without them. The same check as the
     # macOS and Linux builds, on the archive the exe embeds.
     - name: Verify the layout extension hotstring payload
-      run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "static/ergopti_plus/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
+      run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "apps/ergoptia/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
       shell: bash
 
     - name: Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL
@@ -366,7 +366,7 @@ runs:
         name: ergoptia-exe-unsigned
         retention-days: 1
         if-no-files-found: error
-        path: static/ergopti_plus/windows/Ergoptia.exe
+        path: apps/ergoptia/windows/Ergoptia.exe
 
     # Pinned to the commit of tag v3.0: this third-party action receives the
     # SignPath API token.
@@ -520,8 +520,8 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        cp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe
-        cmp static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe
+        cp apps/ergoptia/windows/Ergoptia.exe apps/ergoptia/windows/ErgoptiPlus.exe
+        cmp apps/ergoptia/windows/Ergoptia.exe apps/ergoptia/windows/ErgoptiPlus.exe
 
     - name: Sign the update asset (detached signature)
       # PAR-30: the updaters verify <asset>.sig against the key in
@@ -536,7 +536,7 @@ runs:
         UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}
       run: |
         set -euo pipefail
-        node tools/build/update-asset-signature.cjs release-sign static/ergopti_plus/windows/Ergoptia.exe static/ergopti_plus/windows/ErgoptiPlus.exe
+        node tools/build/update-asset-signature.cjs release-sign apps/ergoptia/windows/Ergoptia.exe apps/ergoptia/windows/ErgoptiPlus.exe
 
     - name: Rename the keyboard layout for upload
       shell: bash
@@ -553,10 +553,10 @@ runs:
         retention-days: 7
         if-no-files-found: error
         path: |
-          static/ergopti_plus/windows/Ergoptia.exe
-          static/ergopti_plus/windows/Ergoptia.exe.sig
-          static/ergopti_plus/windows/ErgoptiPlus.exe
-          static/ergopti_plus/windows/ErgoptiPlus.exe.sig
-          static/ergopti_plus/windows/windows-signing-qualification.json
-          static/ergopti_plus/windows/build/Ergopti_windows_layout.zip
+          apps/ergoptia/windows/Ergoptia.exe
+          apps/ergoptia/windows/Ergoptia.exe.sig
+          apps/ergoptia/windows/ErgoptiPlus.exe
+          apps/ergoptia/windows/ErgoptiPlus.exe.sig
+          apps/ergoptia/windows/windows-signing-qualification.json
+          apps/ergoptia/windows/build/Ergopti_windows_layout.zip
           static/ergopti/windows/Ergopti_windows.exe

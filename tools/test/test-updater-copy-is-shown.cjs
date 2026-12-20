@@ -36,7 +36,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
-const driversRoot = path.join(root, 'static', 'ergopti_plus');
+const driversRoot = path.join(root, 'apps', 'ergoptia');
 const en = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(

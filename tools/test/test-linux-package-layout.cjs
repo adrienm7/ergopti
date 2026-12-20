@@ -114,7 +114,7 @@ for (const pkg of PACKAGERS) {
 	const entryViaVar = '$DRIVER_ROOT/ergopti_hotstrings.lua';
 	const graphicalLauncher =
 		src.includes('exec bash "$DRIVER_ROOT/install/launch.sh" "$@"') &&
-		read('static/ergopti_plus/linux/install/launch.sh').includes(
+		read('apps/ergoptia/linux/install/launch.sh').includes(
 			'exec luajit "$DRIVER_ROOT/ergopti_hotstrings.lua" "$@"'
 		);
 	if (!src.includes(entryLiteral) && !src.includes(entryViaVar) && !graphicalLauncher) {
@@ -178,7 +178,7 @@ for (const pkg of PACKAGERS) {
 //
 // The list is derived from the source tree, so a directory added tomorrow is
 // covered the day it appears rather than the day someone remembers it.
-const DRIVER_SRC = path.join(ROOT, 'static', 'ergopti_plus', 'linux');
+const DRIVER_SRC = path.join(ROOT, 'apps', 'ergoptia', 'linux');
 // Not runtime: tests are dead weight in a system package, __pycache__ is a
 // build artefact, bin/ is superseded by the generated /usr/bin wrapper, and
 // vendor/ is excluded from the bundle before a packager ever sees it.
@@ -282,7 +282,7 @@ for (const rel of ['tools/build/build-linux-deb.sh', 'tools/build/build-linux-rp
 }
 
 const NIX_FLAKE = 'tools/build/nix/flake.nix';
-if (!read(NIX_FLAKE).includes('cp -r static/ergopti_plus/_shared/. $out/lib/ergopti/_shared/')) {
+if (!read(NIX_FLAKE).includes('cp -r apps/ergoptia/_shared/. $out/lib/ergopti/_shared/')) {
 	errors.push(
 		`${NIX_FLAKE}: the direct-source Nix path must copy the complete shared tree, including ui/.`
 	);
@@ -311,8 +311,8 @@ if (
 
 // Files that may declare a systemd unit for this project.
 const UNIT_SOURCES = [
-	'static/ergopti_plus/linux/ergopti-hotstrings.service',
-	'static/ergopti_plus/linux/install.sh',
+	'apps/ergoptia/linux/ergopti-hotstrings.service',
+	'apps/ergoptia/linux/install.sh',
 	'tools/build/build-linux-deb.sh',
 	'tools/build/build-linux-rpm.sh',
 	'tools/build/PKGBUILD'
@@ -398,7 +398,7 @@ if (desktopEntriesFound !== EXPLICIT_TRAY_DESKTOP_SOURCES.length) {
 // install tree would make the daemon overwrite its own shipped source. The
 // installer seeds copies and never links.
 
-const INSTALL_SH = 'static/ergopti_plus/linux/install.sh';
+const INSTALL_SH = 'apps/ergoptia/linux/install.sh';
 const installSrc = read(INSTALL_SH);
 
 for (const line of installSrc.split('\n')) {
@@ -823,8 +823,8 @@ let installedFilesChecked = 0;
 for (const rel of PATH_NAMERS) {
 	for (const [, installed] of read(rel).matchAll(INSTALLED_FILE)) {
 		const source = installed.startsWith('_shared/')
-			? `static/ergopti_plus/${installed}`
-			: `static/ergopti_plus/linux/${installed.replace(/^linux\//, '')}`;
+			? `apps/ergoptia/${installed}`
+			: `apps/ergoptia/linux/${installed.replace(/^linux\//, '')}`;
 		installedFilesChecked += 1;
 		if (!fs.existsSync(path.join(ROOT, source))) {
 			errors.push(

@@ -63,25 +63,25 @@ class EmittedServeCommand(unittest.TestCase):
             copied = Path(directory) / "source"
             for relative in (
                 rel("ai", "adapters/python"),
-                "static/ergopti_plus/_shared/core/network/adapters",
-                "static/ergopti_plus/macos/ai/engine",
-                "static/ergopti_plus/macos/ai/engine/bootstrap",
-                "static/ergopti_plus/macos/ai/engine/ollama",
-                "static/ergopti_plus/macos/platform",
-                "static/ergopti_plus/macos/tap_hold/engine",
-                "static/ergopti_plus/macos/keyboard/adapters/karabiner",
-                "static/ergopti_plus/macos/keyboard/adapters/runtime",
-                "static/ergopti_plus/macos/keyboard/engine",
-                "static/ergopti_plus/macos/ai/adapters",
-                "static/ergopti_plus/macos/core/network/adapters",
+                "apps/ergoptia/_shared/core/network/adapters",
+                "apps/ergoptia/macos/ai/engine",
+                "apps/ergoptia/macos/ai/engine/bootstrap",
+                "apps/ergoptia/macos/ai/engine/ollama",
+                "apps/ergoptia/macos/platform",
+                "apps/ergoptia/macos/tap_hold/engine",
+                "apps/ergoptia/macos/keyboard/adapters/karabiner",
+                "apps/ergoptia/macos/keyboard/adapters/runtime",
+                "apps/ergoptia/macos/keyboard/engine",
+                "apps/ergoptia/macos/ai/adapters",
+                "apps/ergoptia/macos/core/network/adapters",
             ):
                 for source in (ROOT / relative).glob("*.py"):
                     target = copied / relative / source.name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(source, target)
             for relative in (
-                "static/ergopti_plus/macos/ai/engine/ollama/server_command.lua",
-                "static/ergopti_plus/macos/ai/engine/ollama/binary.lua",
+                "apps/ergoptia/macos/ai/engine/ollama/server_command.lua",
+                "apps/ergoptia/macos/ai/engine/ollama/binary.lua",
                 "tools/test/managed_ollama_serve_command_test.lua",
                 "tools/test/fixtures/managed_ollama_runtime_hint.lua",
             ):

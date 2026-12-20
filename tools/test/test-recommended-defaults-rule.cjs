@@ -40,7 +40,7 @@ const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
 
-const SP = path.resolve(__dirname, '..', '..', 'static', 'ergopti_plus');
+const SP = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia');
 const read = (rel) => readSourceFile(path.join(SP, rel));
 
 const manifest = parseToml(

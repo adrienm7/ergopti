@@ -29,18 +29,18 @@ def load(name, path):
 
 AUTH = load(
     "native_daemon_authority",
-    ROOT / "static/ergopti_plus/macos/ai/adapters/ollama_daemon_authority.py",
+    ROOT / "apps/ergoptia/macos/ai/adapters/ollama_daemon_authority.py",
 )
 BOOT = load(
     "native_daemon_bootstrap",
-    ROOT / "static/ergopti_plus/macos/ai/adapters/ollama_bootstrap_owner.py",
+    ROOT / "apps/ergoptia/macos/ai/adapters/ollama_bootstrap_owner.py",
 )
 PROXY = load(
     "daemon_proxy",
-    SOURCE / "static/ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py",
+    SOURCE / "apps/ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py",
 )
 ALIASES = load(
-    "daemon_alias_owner", SOURCE / "static/ergopti_plus/macos/ai/adapters/source_alias_owner.py"
+    "daemon_alias_owner", SOURCE / "apps/ergoptia/macos/ai/adapters/source_alias_owner.py"
 )
 
 

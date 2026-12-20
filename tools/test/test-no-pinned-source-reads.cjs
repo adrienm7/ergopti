@@ -42,7 +42,7 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS_DIR = path.join(ROOT, 'static', 'ergopti_plus', 'windows', 'tests');
+const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'windows', 'tests');
 
 // Location-pinned source-reading test files, once a frozen count. Drive toward
 // zero by migrating each to a _Driver* helper; NEVER add an entry to make a new

@@ -123,7 +123,7 @@ const REDIRECTS = Object.freeze([
 // The hotstring catalogue the drivers load, which the Hotstrings page lists.
 const HOTSTRINGS_CATALOGUE = path.resolve(
 	__dirname,
-	'../../../static/ergopti_plus/_shared/hotstrings/data/catalogue'
+	'../../../apps/ergoptia/_shared/hotstrings/data/catalogue'
 );
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });

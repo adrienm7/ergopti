@@ -2,12 +2,12 @@
 	"description": "Repository files Ergoptia.app ships under Contents/Resources/static, at their repository-relative layout. Read by tools/build/macos-bundle-payload.cjs, the only stager, and judged by tools/test/test-macos-bundle-payload.cjs against every path the macOS runtime reads.",
 	"trees": [
 		{
-			"source": "static/ergopti_plus/macos",
+			"source": "apps/ergoptia/macos",
 			"target": "ergopti_plus/macos",
 			"reason": "The Hammerspoon driver: MJConfigFile points at its init.lua, and every require, dofile and script path resolves inside it."
 		},
 		{
-			"source": "static/ergopti_plus/_shared",
+			"source": "apps/ergoptia/_shared",
 			"target": "ergopti_plus/_shared",
 			"reason": "Shared Lua modules, WebView applications, locales, hotstrings, database schema and defaults, resolved through core/fs/engine/paths.lua (Paths.shared)."
 		}

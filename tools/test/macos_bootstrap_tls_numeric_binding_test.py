@@ -20,8 +20,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = (
-    ROOT
-    / "static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift"
+    ROOT / "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift"
 )
 
 

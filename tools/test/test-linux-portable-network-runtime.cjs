@@ -1200,8 +1200,8 @@ if (process.argv.includes('--native')) {
 	const appdirIdentity = fs.lstatSync(appdir, { bigint: true });
 	const driver = path.join(appdir, 'usr/lib/ergopti');
 	fs.mkdirSync(driver, { recursive: true });
-	fs.cpSync(path.join(root, 'static/ergopti_plus/linux'), driver, { recursive: true });
-	fs.cpSync(path.join(root, 'static/ergopti_plus/_shared'), path.join(driver, '_shared'), {
+	fs.cpSync(path.join(root, 'apps/ergoptia/linux'), driver, { recursive: true });
+	fs.cpSync(path.join(root, 'apps/ergoptia/_shared'), path.join(driver, '_shared'), {
 		recursive: true
 	});
 	const staged = spawnSync(

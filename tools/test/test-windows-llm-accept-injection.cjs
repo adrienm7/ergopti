@@ -31,7 +31,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
+const WIN = path.join(ROOT, 'apps', 'ergoptia', 'windows');
 
 const errors = [];
 let checks = 0;

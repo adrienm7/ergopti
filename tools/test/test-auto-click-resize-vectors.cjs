@@ -45,7 +45,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const CORPUS = path.join(SP, '_shared/tests/corpus/keep_awake/auto_click_match_vectors.json');
 
 // Factor -> [p, q] of the legacy fractional scales; the powers of two are p/1 and 1/q.

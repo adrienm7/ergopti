@@ -7,7 +7,7 @@
  * A gate that matches driver source with regular expressions or byte-exact morphology
  * reads the literal a call passes. Once the call names its generated constant, the
  * same gate must still see that literal. `install()` makes every UTF-8 read of a
- * Lua or AutoHotkey source under static/ergopti_plus return text in which each
+ * Lua or AutoHotkey source under apps/ergoptia return text in which each
  * resolvable constant reference (`ConfigKeys.KEY.LLM_ENABLED`, `ConfigLeaf.MAX_WORDS`)
  * reads as the quoted string it stands for (tools/lib/config-key-tokens.cjs). A name
  * the generated tables do not hold, or one that stands for another key, is left or

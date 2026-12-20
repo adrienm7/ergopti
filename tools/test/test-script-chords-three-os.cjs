@@ -51,7 +51,7 @@ const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 const rootArg = process.argv.indexOf('--root');
 const ROOT =
 	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const errors = [];
 let checks = 0;

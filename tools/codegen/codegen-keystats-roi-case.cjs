@@ -17,8 +17,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = 'static/ergopti_plus/_shared/metrics/data/keystats_roi_lowercase.json';
-const UNICODE_SOURCE = 'static/ergopti_plus/_shared/core/text/engine/unicode_case/data.lua';
+const SOURCE = 'apps/ergoptia/_shared/metrics/data/keystats_roi_lowercase.json';
+const UNICODE_SOURCE = 'apps/ergoptia/_shared/core/text/engine/unicode_case/data.lua';
 // Written into the metrics package; its mount serves the file at the old engine path.
 const LUA_OUTPUT = require('../lib/repo-paths.cjs').rel(
 	'metrics',
@@ -26,8 +26,7 @@ const LUA_OUTPUT = require('../lib/repo-paths.cjs').rel(
 	'privacy',
 	'roi_case.lua'
 );
-const CORPUS_OUTPUT =
-	'static/ergopti_plus/_shared/tests/corpus/keystats/roi_lowercase_vectors.json';
+const CORPUS_OUTPUT = 'apps/ergoptia/_shared/tests/corpus/keystats/roi_lowercase_vectors.json';
 
 /**
  * The case table of the Unicode source, from its `return {` on: the bytes the

@@ -18,7 +18,7 @@ from hs274_hammerspoon import native_lifecycle
 import macos_app_dirs as app_dirs
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-PREFIX = Path("static/ergopti_plus")
+PREFIX = Path("apps/ergoptia")
 SOURCE_PATHS = (
     "macos/ai/engine/network-retry.sh",
     "macos/ai/engine/ensure-mlx-deps.sh",

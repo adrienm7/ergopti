@@ -27,7 +27,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const KEYS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'tap_keys.json');
 const MANIFEST = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
 const AHK_LOGIC = path.join(SP, 'windows', 'keyboard', 'engine', 'tap_keys.ahk');

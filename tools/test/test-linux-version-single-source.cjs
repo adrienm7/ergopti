@@ -25,7 +25,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX = path.join(ROOT, 'static/ergopti_plus/linux');
+const LINUX = path.join(ROOT, 'apps/ergoptia/linux');
 
 function read(rel) {
 	return fs.readFileSync(path.join(LINUX, rel), 'utf8');

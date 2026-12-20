@@ -42,7 +42,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DRIVERS = ['macos', 'linux'];
 
 // Modules the host supplies at runtime, which therefore have no file in the

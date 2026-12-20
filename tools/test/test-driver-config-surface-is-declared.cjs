@@ -54,7 +54,7 @@ const { normalizeScopes } = require('../lib/configuration-scopes.cjs');
 const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS_DIR = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia');
 const MANIFEST = path.join(DRIVERS_DIR, '_shared', 'settings', 'data', 'features', 'manifest.toml');
 
 // Known debt — config surfaces a driver touches that the manifest does not

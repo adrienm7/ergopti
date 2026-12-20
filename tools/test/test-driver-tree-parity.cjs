@@ -45,19 +45,18 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DRIVERS = ['macos', 'windows', 'linux'];
 
-const TRACKED_PREFIX = 'static/ergopti_plus/';
+const TRACKED_PREFIX = 'apps/ergoptia/';
 
 // The architecture is the commit candidate, not every local directory under
 // the checkout. `--cached` includes newly staged files while excluding runtime
 // and personal artifacts that Git will never ship.
-const trackedFiles = execFileSync(
-	'git',
-	['ls-files', '--cached', '-z', '--', 'static/ergopti_plus'],
-	{ cwd: ROOT, encoding: 'utf8' }
-)
+const trackedFiles = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia'], {
+	cwd: ROOT,
+	encoding: 'utf8'
+})
 	.split('\0')
 	.filter(Boolean)
 	.map((rel) => rel.split(path.sep).join('/'));

@@ -29,7 +29,7 @@ const path = require('node:path');
 const Pairing = require('../lib/logger-lifecycle-pairing.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 /** Counts of one snippet, as "start/success/trace/done". */
 function counts(text, extension) {

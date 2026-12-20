@@ -25,14 +25,14 @@ BUSINESS_SCOPE = "registry snapshot and refresh controlled; no TIS, install, sel
 IDENTITY_SCOPE = "private read-only dispatch stack; raw native name and exact webView observed"
 WEAK_SCOPE = "per-window lease receiver and domain; pooled dispatcher retained"
 DEPENDENCIES = (
-    "static/ergopti_plus/macos/layouts/ui/layout_manager/init.lua",
-    "static/ergopti_plus/macos/core/ui/ui/webview_controller_pool.lua",
-    "static/ergopti_plus/macos/core/ui/ui/builder.lua",
-    "static/ergopti_plus/macos/core/ui/ui/webview_close_owner.lua",
-    "static/ergopti_plus/macos/core/events/timer_scheduler.lua",
-    "static/ergopti_plus/macos/core/timing/engine/deferred_work.lua",
-    "static/ergopti_plus/_shared/layouts/engine/manager_bridge.lua",
-    "static/ergopti_plus/macos/layouts/engine/registry/registry.lua",
+    "apps/ergoptia/macos/layouts/ui/layout_manager/init.lua",
+    "apps/ergoptia/macos/core/ui/ui/webview_controller_pool.lua",
+    "apps/ergoptia/macos/core/ui/ui/builder.lua",
+    "apps/ergoptia/macos/core/ui/ui/webview_close_owner.lua",
+    "apps/ergoptia/macos/core/events/timer_scheduler.lua",
+    "apps/ergoptia/macos/core/timing/engine/deferred_work.lua",
+    "apps/ergoptia/_shared/layouts/engine/manager_bridge.lua",
+    "apps/ergoptia/macos/layouts/engine/registry/registry.lua",
     rel("lab.ui", "layout_manager/strings.json"),
     rel("lab.ui", "layout_manager/index.html"),
     rel("lab.ui", "layout_manager/script.js"),
@@ -275,7 +275,7 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
     owner.exclusive_receipt(
         context,
         {
-            "production_root": str(repo / "static/ergopti_plus"),
+            "production_root": str(repo / "apps/ergoptia"),
             "expected_version": version,
             "nonce": nonce,
             "source_revision": source_revision,

@@ -15,10 +15,7 @@ const full = read('full.json'),
 	live = read('live.json'),
 	range = read('range.json');
 const day = Object.keys(full.metrics_manifest)[0];
-const table = path.resolve(
-	__dirname,
-	'../../../static/ergopti_plus/_shared/ui/metrics_typing/table.js'
-);
+const table = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/metrics_typing/table.js');
 const specs =
 	mode === 'chars'
 		? [['c', 'a']]

@@ -24,7 +24,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 
-const SP = path.resolve(__dirname, '..', '..', 'static', 'ergopti_plus');
+const SP = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia');
 const ahk = fs.readFileSync(path.join(SP, 'windows', 'ai', 'ui', 'menu', 'settings.ahk'), 'utf8');
 const lua = fs.readFileSync(
 	path.join(SP, '_shared', 'ai', 'engine', 'prediction', 'test_prediction.lua'),

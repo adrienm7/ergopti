@@ -25,10 +25,7 @@ const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = path.join(ROOT, 'tools/dev/run-windows-dev.ps1');
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
 );
 const source = fs.readFileSync(SCRIPT, 'utf8');
 let checks = 0;
@@ -63,7 +60,7 @@ check('asks a running ErgoptiPlus to close and never forces it', () => {
 
 check('the driver reads the same variable name it is handed', () => {
 	const driver = fs.readFileSync(
-		path.join(ROOT, 'static/ergopti_plus/windows/core/lifecycle/engine/dev_source.ahk'),
+		path.join(ROOT, 'apps/ergoptia/windows/core/lifecycle/engine/dev_source.ahk'),
 		'utf8'
 	);
 	assert.match(driver, /Data\["dev_source"\]\["environment"\]/);
@@ -207,7 +204,7 @@ try {
 					} else {
 						const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
 						const clone = path.join(directory, 'clone space é');
-						const driver = path.join(clone, 'static/ergopti_plus/windows');
+						const driver = path.join(clone, 'apps/ergoptia/windows');
 						const expected = ['explicit-existing', 'environment-existing'].includes(scenario)
 							? path.join(directory, 'requested interpreter.exe')
 							: scenario === 'default-user'

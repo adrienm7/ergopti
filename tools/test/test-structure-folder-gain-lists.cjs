@@ -23,7 +23,7 @@ const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
-const FILE = 'static/ergopti_plus/macos/tests/meta/zz_probe_roots.lua';
+const FILE = 'apps/ergoptia/macos/tests/meta/zz_probe_roots.lua';
 
 function run() {
 	const { map } = Plan.moveMap();
@@ -34,7 +34,7 @@ function run() {
 	);
 	const leaving = step && step.moves.find(([o, t]) => t && o.startsWith('macos/adapters/'));
 	// Once that step has landed, its adapters are gone and so is the case.
-	if (!leaving || !fs.existsSync(path.join(REPO, 'static/ergopti_plus', leaving[0]))) {
+	if (!leaving || !fs.existsSync(path.join(REPO, 'apps/ergoptia', leaving[0]))) {
 		console.log('[OK] folder gains in per-line lists: the adapters step has landed.');
 		return;
 	}

@@ -1067,7 +1067,7 @@ only token-scoped Karabiner rules and variables and never owns, quits, unloads
 or restarts Karabiner-Elements' UI, daemon, grabber, console user server or
 VirtualHID processes. `tests/meta/architecture/test_karabiner_stock_process_isolation.lua`
 enforces this; keep it strict until WP6 of the HS-274 plan (item 31 of
-`TODO.md`, [ADR 011](../../static/ergopti_plus/docs/adr/011-owned-karabiner-runtime.md)) lands
+`TODO.md`, [ADR 011](../../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)) lands
 the owned runtime together with the exact code it must allow. ADR 011 then
 permits two things only: controlling the Ergopti-labelled runtime peers, and
 quitting stock Karabiner through the default-on « close other Karabiner
@@ -1077,7 +1077,7 @@ bug.
 
 ### project-hs-owned-remap-runtime
 
-[ADR 011](../../static/ergopti_plus/docs/adr/011-owned-karabiner-runtime.md)
+[ADR 011](../../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)
 (maintainer, 2026-09-29) replaces the Karabiner-Elements application with an
 Ergopti-owned background runtime: the unmodified pqrs VirtualHIDDevice plus a
 self-signed headless 3-product fork of Karabiner-Elements 16.3.0 carrying the
@@ -1697,7 +1697,7 @@ callee. Map each new step receiver there.
 
 ### project-swift-test-needs-full-xcode
 
-`swift test` on `static/ergopti_plus/macos/launcher/` fails with "no such
+`swift test` on `apps/ergoptia/macos/launcher/` fails with "no such
 module 'XCTest'" on a Mac that only has the Xcode Command Line Tools
 (`xcode-select -p` pointing at `/Library/Developer/CommandLineTools`): the
 XCTest framework ships only with Xcode.app. Install Xcode.app and point
@@ -2227,7 +2227,7 @@ fatal dialog.
 `tools/dev/collect-macos-field-report.sh` asks a developer Ergoptia.app to
 run every Debug field check, the diagnostics snapshot and the Ollama and MLX
 flows through `diagnostics/engine/field_run/field_run.lua`: a request file in the clone folder that
-`static/ergopti_plus/macos/diagnostics/data/field_run.json` names, one JSON result per
+`apps/ergoptia/macos/diagnostics/data/field_run.json` names, one JSON result per
 step, then a done marker. It starts only behind `core/lifecycle/engine/dev_source.lua`; a
 packaged runtime never loads it. Runtime installs go through
 `runtime_install_offer` (the only grantor), never the checkers' install

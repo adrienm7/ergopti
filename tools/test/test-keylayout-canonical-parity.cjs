@@ -28,7 +28,7 @@ const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/python.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
 const GENERATION = path.join(ROOT, 'static', 'ergopti', 'linux', 'xkb_generation');
 const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const KEYCODES = path.join(SHARED, 'layouts', 'data', 'mac_keycodes.json');
@@ -92,7 +92,7 @@ function realLayouts() {
 	};
 	walk(REGISTRY);
 	walk(path.join(ROOT, 'static', 'ergopti', 'macos', 'bundles'));
-	walk(path.join(ROOT, 'static', 'ergopti_plus', 'old', 'kalamine'));
+	walk(path.join(ROOT, 'apps', 'ergoptia', 'old', 'kalamine'));
 	found.push(path.join(SHARED, 'tests', 'corpus', 'layouts', 'composer', 'composed.keylayout'));
 	return found.sort();
 }

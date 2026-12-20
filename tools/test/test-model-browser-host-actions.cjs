@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SP = path.resolve(__dirname, '../../static/ergopti_plus');
+const SP = path.resolve(__dirname, '../../apps/ergoptia');
 const read = (relative) => fs.readFileSync(path.join(SP, relative), 'utf8');
 
 const SOURCES = {

@@ -27,8 +27,8 @@ const vm = require('vm');
 const TOML = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const errors = [];
 let checks = 0;

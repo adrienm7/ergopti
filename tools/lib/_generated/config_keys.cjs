@@ -2,8 +2,8 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Sources: static/ergopti_plus/_shared/settings/data/config_schema/config.schema.json
-//          static/ergopti_plus/_shared/menu/data/menu_manifest.json
+// Sources: apps/ergoptia/_shared/settings/data/config_schema/config.schema.json
+//          apps/ergoptia/_shared/menu/data/menu_manifest.json
 // Run: npm run codegen:config-keys
 // ==========================================
 

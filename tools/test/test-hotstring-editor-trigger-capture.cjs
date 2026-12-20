@@ -29,10 +29,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const SCRIPT = path.resolve(
-	__dirname,
-	'../../static/ergopti_plus/_shared/ui/hotstring_editor/script.js'
-);
+const SCRIPT = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/hotstring_editor/script.js');
 
 /**
  * Extracts the page's focus wiring.

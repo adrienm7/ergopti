@@ -48,7 +48,7 @@ const path = require('path');
 const { delegatedMenuSources } = require('../lib/menu-shared-delegation.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'static', 'ergopti_plus');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 const MANIFEST = path.join(DRIVERS, '_shared', 'menu', 'data', 'menu_manifest.json');
 
 // Floors — a scan that finds nothing must not pass for free.

@@ -36,7 +36,7 @@ const path = require('path');
 const { fillCatalogue } = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const OUTPUT_DIR = path.join(SP, 'linux', '_generated', 'shell_messages');
 const PREFIX = 'linux_shell.';

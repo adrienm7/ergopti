@@ -25,12 +25,12 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 DEPENDENCIES = {
     "ownership": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
-    "inventory": "453f090f4907e140d0e6529e95f1d713972949962c376a3d1b9c88f633caebe0",
+    "inventory": "a870130f0718a797dac5a918b1eb01880b0e2922c822e1c36f256fc6a2053f29",
 }
 PINS = (
-    "static/ergopti_plus/macos/platform/focus/application_notifier.lua",
-    "static/ergopti_plus/_shared/platform/focus/application_notifier_core.lua",
-    "static/ergopti_plus/_shared/core/ui/engine/window_titles.lua",
+    "apps/ergoptia/macos/platform/focus/application_notifier.lua",
+    "apps/ergoptia/_shared/platform/focus/application_notifier_core.lua",
+    "apps/ergoptia/_shared/core/ui/engine/window_titles.lua",
     rel("lab.ui", "apps.manifest.json"),
     "tools/diagnostics/macos_owned_process.py",
     "tools/diagnostics/native_hs_program_providers/run_native.py",

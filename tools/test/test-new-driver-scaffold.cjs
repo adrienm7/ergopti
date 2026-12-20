@@ -41,7 +41,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const PORTS = path.join(SP, '_shared', 'core', 'ports');
 const DOMAIN = path.join(SP, '_shared', 'core', 'text', 'data', 'domain');
 const TOOL = path.join(ROOT, 'tools', 'codegen', 'new-driver.js');
@@ -162,7 +162,7 @@ if (errors.length === 0) {
 		for (const stray of STRAY_LOCATIONS) {
 			if (fs.existsSync(stray)) {
 				errors.push(
-					`the scaffold wrote outside static/ergopti_plus/ — found ${path.relative(ROOT, stray)}. ` +
+					`the scaffold wrote outside apps/ergoptia/ — found ${path.relative(ROOT, stray)}. ` +
 						'That is what a wrong REPO_ROOT looks like from the outside.'
 				);
 				fs.rmSync(stray, { recursive: true, force: true });

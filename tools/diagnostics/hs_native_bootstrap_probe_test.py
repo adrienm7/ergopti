@@ -748,7 +748,7 @@ class NativeScriptOwnershipTests(unittest.TestCase):
         # native qualification ("Declared native field has no diagnostic getter").
         here = Path(__file__).resolve().parent
         scope = (
-            here.parents[1] / "static/ergopti_plus/macos/settings/engine/scope/script_scope.lua"
+            here.parents[1] / "apps/ergoptia/macos/settings/engine/scope/script_scope.lua"
         ).read_text(encoding="utf-8")
         owners = re.search(r"local NATIVE_OWNERS = \{(.*?)\n\}", scope, re.S)
         self.assertIsNotNone(owners)

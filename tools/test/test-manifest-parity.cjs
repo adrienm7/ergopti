@@ -33,18 +33,9 @@ const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
-const AHK_MANIFEST = path.join(
-	REPO_ROOT,
-	'static/ergopti_plus/windows/_generated/features_manifest.ahk'
-);
-const HS_MANIFEST = path.join(
-	REPO_ROOT,
-	'static/ergopti_plus/macos/_generated/features_manifest.lua'
-);
-const LINUX_MANIFEST = path.join(
-	REPO_ROOT,
-	'static/ergopti_plus/linux/_generated/features_manifest.lua'
-);
+const AHK_MANIFEST = path.join(REPO_ROOT, 'apps/ergoptia/windows/_generated/features_manifest.ahk');
+const HS_MANIFEST = path.join(REPO_ROOT, 'apps/ergoptia/macos/_generated/features_manifest.lua');
+const LINUX_MANIFEST = path.join(REPO_ROOT, 'apps/ergoptia/linux/_generated/features_manifest.lua');
 
 // ==============================================================
 // ==============================================================

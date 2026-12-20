@@ -44,7 +44,7 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const DRIVERS_ROOT = path.join(REPO_ROOT, 'static', 'ergopti_plus');
+const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
 
 // Directories that never ship as driver windows: test doubles and targets,
 // generated output of other tools.
@@ -110,7 +110,7 @@ function record(label, ok, details = []) {
 // ============================================================
 // ============================================================
 
-// Each entry is a file (relative to static/ergopti_plus) and, per pattern
+// Each entry is a file (relative to apps/ergoptia) and, per pattern
 // kind, the exact number of sites it holds. These surfaces are not windows:
 // they never take focus, most are click-through, and they are useless unless
 // they stay above the application the user is typing in. Anything else that
@@ -927,7 +927,7 @@ function read(rel) {
 	return fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 }
 
-const builder = stripLuaComments(read('static/ergopti_plus/macos/core/ui/ui/builder.lua'));
+const builder = stripLuaComments(read('apps/ergoptia/macos/core/ui/ui/builder.lua'));
 record(
 	'UI Builder: focus retry mechanism (try_focus)',
 	/local function try_focus\(\)/.test(builder)
@@ -946,10 +946,10 @@ record(
 );
 record(
 	'Dialog Util: use hs.focus(true) with force flag',
-	/hs\.focus\(true\)/.test(read('static/ergopti_plus/macos/core/ui/engine/dialog_util.lua'))
+	/hs\.focus\(true\)/.test(read('apps/ergoptia/macos/core/ui/engine/dialog_util.lua'))
 );
 
-const metricsTyping = read('static/ergopti_plus/macos/metrics/ui/metrics_typing/init.lua');
+const metricsTyping = read('apps/ergoptia/macos/metrics/ui/metrics_typing/init.lua');
 record(
 	'Metrics Typing: redundant raise_now removed',
 	!/local function raise_now/.test(metricsTyping)
@@ -960,10 +960,10 @@ record(
 );
 
 for (const rel of [
-	'static/ergopti_plus/macos/onboarding/ui/init.lua',
-	'static/ergopti_plus/macos/diagnostics/ui/healthcheck/core.lua',
-	'static/ergopti_plus/macos/diagnostics/engine/reports/crash_reporter.lua',
-	'static/ergopti_plus/macos/keyboard/engine/runtime/onboarding.lua'
+	'apps/ergoptia/macos/onboarding/ui/init.lua',
+	'apps/ergoptia/macos/diagnostics/ui/healthcheck/core.lua',
+	'apps/ergoptia/macos/diagnostics/engine/reports/crash_reporter.lua',
+	'apps/ergoptia/macos/keyboard/engine/runtime/onboarding.lua'
 ]) {
 	record(
 		`Global Audit: No raw hs.dialog.blockAlert in ${rel}`,

@@ -134,37 +134,36 @@ function withNativeGit(body) {
 }
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SWIFT = [
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift',
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift',
-	'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift',
-	'static/ergopti_plus/macos/tests/support/core/native_http_fixture_main.swift'
+	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
+	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift',
+	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift',
+	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift',
+	'apps/ergoptia/macos/tests/support/core/native_http_fixture_main.swift'
 ];
 const HEADERS = [
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h',
-	'static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h'
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h',
+	'apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h'
 ];
 const RUNTIME = [
-	'static/ergopti_plus/macos/core/network/adapters/native_http.py',
-	'static/ergopti_plus/macos/core/network/adapters/managed_http.py',
-	'static/ergopti_plus/_shared/core/network/adapters/python_network_proxy_policy.py',
-	'static/ergopti_plus/_shared/core/network/data/proxy_policy.json'
+	'apps/ergoptia/macos/core/network/adapters/native_http.py',
+	'apps/ergoptia/macos/core/network/adapters/managed_http.py',
+	'apps/ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py',
+	'apps/ergoptia/_shared/core/network/data/proxy_policy.json'
 ];
 const OWNERS = [
-	'static/ergopti_plus/macos/tests/support/core/native_http_fixture_builder.py',
-	'static/ergopti_plus/macos/tests/support/core/native_http_wire_fixture.py',
+	'apps/ergoptia/macos/tests/support/core/native_http_fixture_builder.py',
+	'apps/ergoptia/macos/tests/support/core/native_http_wire_fixture.py',
 	'tools/diagnostics/macos_owned_process.py'
 ];
-const RECEIVER =
-	'static/ergopti_plus/macos/tests/support/core/native_http_wire_client_receiving.py';
+const RECEIVER = 'apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py';
 const INPUTS = [...SWIFT, ...HEADERS, ...RUNTIME, ...OWNERS, RECEIVER];
 const DIAGNOSTIC_FILE_LIMIT = 4096;
 const DIAGNOSTIC_TOTAL_LIMIT = 16384;
@@ -367,8 +366,8 @@ function git(root, args, input, stdio = 'pipe') {
 function sourceFixture(change = () => {}) {
 	const root = fs.mkdtempSync(path.join(temporary, 'source-'));
 	const roots = [
-		'static/ergopti_plus/macos/launcher',
-		'static/ergopti_plus/macos/updater/adapters/release_stage.sh',
+		'apps/ergoptia/macos/launcher',
+		'apps/ergoptia/macos/updater/adapters/release_stage.sh',
 		repoPaths.rel('updater', 'data/defaults.json'),
 		'tools/build',
 		'tools/diagnostics'
@@ -384,7 +383,7 @@ function sourceFixture(change = () => {}) {
 		...original,
 		...INPUTS,
 		...evidence.LOADERS,
-		'static/ergopti_plus/macos/tests/support/core/native_pac_source_fixture.py'
+		'apps/ergoptia/macos/tests/support/core/native_pac_source_fixture.py'
 	]);
 	for (const relative of files) {
 		const destination = path.join(root, relative);
@@ -1231,10 +1230,7 @@ try {
 	control('missing tracked builder cannot enroll new role', () => {
 		const fixture = sourceFixture((root) =>
 			fs.unlinkSync(
-				path.join(
-					root,
-					'static/ergopti_plus/macos/tests/support/core/native_http_fixture_builder.py'
-				)
+				path.join(root, 'apps/ergoptia/macos/tests/support/core/native_http_fixture_builder.py')
 			)
 		);
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));
@@ -1257,29 +1253,26 @@ try {
 		const fixture = sourceFixture(),
 			owner = path.join(
 				fixture.root,
-				'static/ergopti_plus/macos/tests/support/core/native_http_wire_fixture.py'
+				'apps/ergoptia/macos/tests/support/core/native_http_wire_fixture.py'
 			);
 		fs.linkSync(owner, path.join(temporary, 'owner-alias.py'));
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));
 	});
 	control('untracked support Python shadow loader refuses', () => {
 		const fixture = sourceFixture();
-		const cache = path.join(
-			fixture.root,
-			'static/ergopti_plus/macos/tests/support/core/__pycache__'
-		);
+		const cache = path.join(fixture.root, 'apps/ergoptia/macos/tests/support/core/__pycache__');
 		fs.mkdirSync(cache);
 		const name = 'native_http_fixture_builder.cpython-313.pyc';
 		fs.writeFileSync(path.join(cache, name), 'independent bytecode bytes');
 		const received = evidence.sourceReceipt(fixture.root, fixture.epoch);
 		assert.equal(
 			received.identified_unused_default_cache[
-				'static/ergopti_plus/macos/tests/support/core/__pycache__/' + name
+				'apps/ergoptia/macos/tests/support/core/__pycache__/' + name
 			],
 			hash(Buffer.from('independent bytecode bytes'))
 		);
 		fs.writeFileSync(
-			path.join(fixture.root, 'static/ergopti_plus/macos/tests/support/core/httpx.py'),
+			path.join(fixture.root, 'apps/ergoptia/macos/tests/support/core/httpx.py'),
 			'# independent unbound loader'
 		);
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));
@@ -1289,7 +1282,7 @@ try {
 			fs.appendFileSync(
 				path.join(
 					root,
-					'static/ergopti_plus/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift'
+					'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift'
 				),
 				'\nfunc testUnapprovedClockEnrollment() {}\n'
 			)
@@ -1469,13 +1462,13 @@ try {
 			assert.equal(full.calls[0], 'tools/diagnostics/macos_owned_process_native_test.py');
 			assert.equal(
 				full.calls[1],
-				'static/ergopti_plus/macos/tests/support/core/native_http_receiving_test.py --client-only'
+				'apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only'
 			);
 			assert.equal(
 				full.calls[2],
 				'-I -B -X pycache_prefix=' +
 					path.join(full.root, 'native-http-clock-arm64-123-2/private-cache') +
-					' static/ergopti_plus/macos/tests/support/core/native_http_wire_client_receiving.py'
+					' apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py'
 			);
 			const failed = workflowDisposition(step.run, 'full', 7, 0);
 			assert.equal(failed.result.status, 1);
@@ -1505,7 +1498,7 @@ try {
 		assert.deepEqual(before.identified_unused_default_cache, {});
 		const source = path.join(
 			fixture.root,
-			'static/ergopti_plus/macos/tests/support/core/native_http_fixture_builder.py'
+			'apps/ergoptia/macos/tests/support/core/native_http_fixture_builder.py'
 		);
 		execFileSync(
 			require('../lib/python.cjs').pythonExecutable(),

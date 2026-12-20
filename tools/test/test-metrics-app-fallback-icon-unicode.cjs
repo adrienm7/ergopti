@@ -28,7 +28,7 @@ const context = vm.createContext({
 });
 vm.runInContext(
 	fs.readFileSync(
-		path.join(__dirname, '../../static/ergopti_plus/_shared/ui/metrics_typing/modal.js'),
+		path.join(__dirname, '../../apps/ergoptia/_shared/ui/metrics_typing/modal.js'),
 		'utf8'
 	),
 	context
@@ -58,7 +58,7 @@ const legacy = vm.createContext({
 });
 vm.runInContext(
 	fs.readFileSync(
-		path.join(__dirname, '../../static/ergopti_plus/_shared/ui/metrics_typing/modal.js'),
+		path.join(__dirname, '../../apps/ergoptia/_shared/ui/metrics_typing/modal.js'),
 		'utf8'
 	),
 	legacy

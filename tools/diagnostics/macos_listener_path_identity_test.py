@@ -16,7 +16,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = (
     ROOT
-    / "static/ergopti_plus/macos/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c"
+    / "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c"
 )
 
 PORTS = r"""

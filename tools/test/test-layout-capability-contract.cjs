@@ -38,7 +38,7 @@ const path = require('node:path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const TREE = path.join(ROOT, 'static', 'ergopti_plus');
+const TREE = path.join(ROOT, 'apps', 'ergoptia');
 const SHARED = path.join(TREE, '_shared');
 const OSES = ['windows', 'macos', 'linux'];
 const MENU_PLATFORM = { windows: 'ahk', macos: 'hs', linux: 'linux' };

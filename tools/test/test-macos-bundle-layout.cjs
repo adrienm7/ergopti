@@ -5,8 +5,8 @@
  * MODULE: macOS Bundle-Layout Guard
  * DESCRIPTION:
  * Regression guard for the .app bundle's internal driver layout. The
- * static/drivers -> static/ergopti_plus reorg migrated the Lua code to expect
- * the driver at static/ergopti_plus/macos (guarded by the Lua suite's
+ * static/drivers -> apps/ergoptia reorg migrated the Lua code to expect
+ * the driver at apps/ergoptia/macos (guarded by the Lua suite's
  * test_download_window_assets_dir and test_config_repo_root), but the macOS
  * packaging kept shipping the driver under the legacy
  * Contents/Resources/static/drivers/hammerspoon prefix. That divergence meant
@@ -17,8 +17,8 @@
  * ROOT CAUSE ENCODED:
  * The bundle must mirror the repo layout exactly: the payload manifest
  * (tools/build/macos-bundle-manifest.json, staged by build_macos_app.sh into
- * Contents/Resources/static) maps the driver to static/ergopti_plus/macos and
- * _shared to static/ergopti_plus/_shared, and main.swift points MJConfigDir at
+ * Contents/Resources/static) maps the driver to apps/ergoptia/macos and
+ * _shared to apps/ergoptia/_shared, and main.swift points MJConfigDir at
  * the same path. This guard fails if either reverts to the legacy drivers/
  * prefix or the two stop agreeing.
  * ==============================================================================
@@ -38,7 +38,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const build = read('tools/build/build_macos_app.sh');
 const manifest = JSON.parse(read('tools/build/macos-bundle-manifest.json'));
-const swift = read('static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift');
+const swift = read('apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift');
 
 const errors = [];
 
@@ -57,14 +57,12 @@ if (/drivers\/_shared/.test(build)) {
 // below the Contents/Resources/static root the build stages it into.
 const mirrors = (source, target) =>
 	manifest.trees.some((tree) => tree.source === source && tree.target === target);
-if (!mirrors('static/ergopti_plus/macos', 'ergopti_plus/macos')) {
-	errors.push(
-		'macos-bundle-manifest.json: must map static/ergopti_plus/macos to ergopti_plus/macos.'
-	);
+if (!mirrors('apps/ergoptia/macos', 'ergopti_plus/macos')) {
+	errors.push('macos-bundle-manifest.json: must map apps/ergoptia/macos to ergopti_plus/macos.');
 }
-if (!mirrors('static/ergopti_plus/_shared', 'ergopti_plus/_shared')) {
+if (!mirrors('apps/ergoptia/_shared', 'ergopti_plus/_shared')) {
 	errors.push(
-		'macos-bundle-manifest.json: must map static/ergopti_plus/_shared to ergopti_plus/_shared.'
+		'macos-bundle-manifest.json: must map apps/ergoptia/_shared to ergopti_plus/_shared.'
 	);
 }
 if (
@@ -80,18 +78,18 @@ if (
 // 2. The Swift launcher's MJConfigDir must agree with that layout.
 if (/static\/drivers\/hammerspoon/.test(swift)) {
 	errors.push(
-		'main.swift: still points the bundled config dir at static/drivers/hammerspoon — must be static/ergopti_plus/macos.'
+		'main.swift: still points the bundled config dir at static/drivers/hammerspoon — must be apps/ergoptia/macos.'
 	);
 }
 if (!/static\/ergopti_plus\/macos/.test(swift)) {
-	errors.push('main.swift: must point the bundled config dir at static/ergopti_plus/macos.');
+	errors.push('main.swift: must point the bundled config dir at apps/ergoptia/macos.');
 }
 
 // 3. Every bundled tool the launcher points the driver at must be one the build
 // creates, and every launcher key the boot trail reports must still be exported:
 // the launcher kept exporting ERGOPTI_KARABINER_INSTALLER, and the boot trail
 // kept reporting it present, after the build stopped vendoring that installer.
-const launcherSources = path.join(ROOT, 'static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus');
+const launcherSources = path.join(ROOT, 'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus');
 const launcherSwift = fs
 	.readdirSync(launcherSources)
 	.filter((name) => name.endsWith('.swift'))
@@ -116,9 +114,7 @@ for (const tool of new Set(launcherTools)) {
 		);
 	}
 }
-const environmentLua = read(
-	'static/ergopti_plus/macos/core/lifecycle/engine/launcher_environment.lua'
-);
+const environmentLua = read('apps/ergoptia/macos/core/lifecycle/engine/launcher_environment.lua');
 const reportedKeys = [...environmentLua.matchAll(/^\t"(ERGOPTI_[A-Z_]+)",$/gm)].map(
 	(match) => match[1]
 );
@@ -653,5 +649,5 @@ if (errors.length > 0) {
 	process.exit(1);
 }
 console.log(
-	'\x1b[32m[OK] macOS .app bundle mirrors the static/ergopti_plus layout (build script + launcher agree).\x1b[0m'
+	'\x1b[32m[OK] macOS .app bundle mirrors the apps/ergoptia layout (build script + launcher agree).\x1b[0m'
 );

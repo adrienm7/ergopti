@@ -43,7 +43,7 @@ manual steps the tool lists.
 | Homebrew                        | tap `adrienm7/homebrew-ergopti`, casks `ergoptiplus`, `ergoptiplus@dev`                                                                                                                                                                    | tap unchanged, casks `ergopti`, `ergopti@dev`                            | No layout cask exists, so `ergopti` is free; it must never later mean the layout                                                                                                                                   |
 | Sparkle feeds                   | `appcast-<channel>.xml` on branch `sparkle-appcasts`                                                                                                                                                                                       | unchanged file names                                                     | Installed apps read the URL baked into their Info.plist: keep it                                                                                                                                                   |
 | SignPath                        | `.signpath/artifact-configuration.xml` names `ErgoptiPlus.exe`                                                                                                                                                                             | `Ergopti.exe`                                                            | The SignPath project's artifact configuration is also stored on their side: manual                                                                                                                                 |
-| Repository folder               | `static/ergopti_plus/` (11,077 tracked files; 1,599 files hold 8,539 path references outside `docs/`)                                                                                                                                      | `static/app/` (recommended, role name)                                   | `static/ergopti/` is the layout's folder: renaming the app folder to it would silently swap meanings                                                                                                               |
+| Repository folder               | `apps/ergoptia/` (11,077 tracked files; 1,599 files hold 8,539 path references outside `docs/`)                                                                                                                                            | `static/app/` (recommended, role name)                                   | `static/ergopti/` is the layout's folder: renaming the app folder to it would silently swap meanings                                                                                                               |
 | Website section                 | `/ergopti-plus/*` (8 sub-pages), `/ergopti-plus-old` redirect                                                                                                                                                                              | `/logiciel/*` (recommended, role name)                                   | `/ergopti/*` is the layout today                                                                                                                                                                                   |
 | Environment and test names      | `ERGOPTI_PLUS_LAYOUT_ID` and 4 other `ERGOPTI_PLUS*`, `ERGOPTIPLUS_OWNED_RUNTIME_TEST_ONLY`                                                                                                                                                | `ERGOPTI_*`                                                              | Already mostly `ERGOPTI_*`                                                                                                                                                                                         |
 | GitHub repository               | `adrienm7/ergopti`                                                                                                                                                                                                                         | unchanged                                                                |                                                                                                                                                                                                                    |
@@ -102,7 +102,7 @@ all are the folder path), `Ergopti+` 26,893 / 3,294, `ErgoptiPlus` 7,608 /
 | website (`src/`)                   |   104 |    465 | `routes/ergopti-plus/menu-gaps.json` (69), `lib/js/siteNavigation.js` (33)                                                           |
 | root files                         |    22 |    186 | `README.md` (55), `.gitignore` (45), `.prettierignore` (25)                                                                          |
 | layout files                       |    39 |    135 | XKB installer and its tests                                                                                                          |
-| app docs and ADRs                  |    15 |     93 | `static/ergopti_plus/docs/glossary.md` (14)                                                                                          |
+| app docs and ADRs                  |    15 |     93 | `apps/ergoptia/docs/glossary.md` (14)                                                                                                |
 | project memory                     |     7 |     84 | `maintainer-decisions.md` (43)                                                                                                       |
 | TODO files                         |     4 |     65 |                                                                                                                                      |
 | layout registry                    |     9 |     39 | `index.json` (generated), `ergopti_plus*/meta.toml`                                                                                  |
@@ -142,16 +142,16 @@ them by hand once, into placeholders.
 
 Partial sources already exist and phase 0 builds on them, not beside them:
 
-- `static/ergopti_plus/_shared/core/text/data/identifiers.json` (`app`,
+- `apps/ergoptia/_shared/core/text/data/identifiers.json` (`app`,
   `bundle_ids`, `signing_ids`, `service_labels`, `macos_notifications`,
   `linux_launchers`, `linux_desktop`); `tools/codegen/codegen-identifiers.cjs`
   emits `identifiers.lua`, `.py`, `.sh`, `_shared/ui/_generated/identifiers.js`
   and the Swift copy; `tools/lib/identifiers.cjs` serves Node.
-- `static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml` (folders, log
+- `apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml` (folders, log
   prefixes); `codegen-app-dirs.cjs` emits Lua, AHK and Swift.
-- `static/ergopti_plus/_shared/core/text/data/app_metadata.json` (publisher,
+- `apps/ergoptia/_shared/core/text/data/app_metadata.json` (publisher,
   summary, descriptions) via `tools/lib/app-metadata.cjs`.
-- `static/ergopti_plus/_shared/updater/data/defaults.json` `release_assets`
+- `apps/ergoptia/_shared/updater/data/defaults.json` `release_assets`
   (Linux tarball and AppImage, macOS archives).
 - `apps/site/src/web/lib/js/siteNavigation.js` `PRODUCTS` (site names, routes, legacy
   redirects through `LegacyRedirect.svelte`).
@@ -348,7 +348,7 @@ Nothing user-visible changes before phase 2.
 ### Phase 0: one source of truth, a ratchet, a rename command
 
 0a. **Product names source.** Create
-`static/ergopti_plus/_shared/core/text/data/product_names.json`:
+`apps/ergoptia/_shared/core/text/data/product_names.json`:
 
 ```json
 {
@@ -399,7 +399,7 @@ pages, recorded release corpora. A per-file baseline that may only shrink
 lets 0c land before 0b ends; 0b drives it to zero.
 
 0d. **Role-named paths** (decisions D4, D5), after the structure migration
-lands: `static/ergopti_plus` to `static/app` (one `git mv` plus the
+lands: `apps/ergoptia` to `static/app` (one `git mv` plus the
 generated path tables; the structure-plan tooling `--from --to` already does
 this kind of move), `static/ergopti` to `static/layouts/ergopti_fr`, site
 routes to `/logiciel` and `/disposition` with redirects. After this, no path

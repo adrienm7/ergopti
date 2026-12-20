@@ -45,7 +45,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
+const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SHARED_UI = path.join(SP, '_shared', 'ui');
 
 // The windows this gate covers, and where each driver hosts them. AHK is absent
