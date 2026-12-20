@@ -176,7 +176,7 @@ section .keyboard-controls button:hover {
 }
 
 .site-keyboard + .keyboard-controls {
-	margin-top: max(8px, calc(5vh - 48px));
+	margin-top: max(0px, calc(5vh - 48px));
 }
 
 /* On a phone the bar wraps instead: a 22vw button (70 px at 320) is

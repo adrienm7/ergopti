@@ -83,9 +83,10 @@ const UNICODE_NAMES_URL = `${SHARED_DATA}/ui/layout_editor/unicode_names.js`;
 const NAV_PLATFORM = 'windows';
 
 /**
- * The ISO board as Ergopti's first site drew it: the bottom row ends with
- * Ctrl and an Option key after AltGr, around a 7-unit space bar, instead of
- * the right Windows and Menu keys. Every other key is keyviz's ISO.
+ * The ISO board as Ergopti's first site drew it, 14.75 keys wide: Backspace
+ * 1.75, an Enter of 1.25 over 1, a right Shift of 2.5, and a bottom row that
+ * ends with Ctrl and an Option key after AltGr, around a 7-unit space bar,
+ * instead of the right Windows and Menu keys. Every other key is keyviz's ISO.
  */
 const CLASSIC_BOTTOM_ROW = Object.freeze([
 	Object.freeze({ id: 'ControlLeft', w: 1.25 }),
@@ -94,10 +95,16 @@ const CLASSIC_BOTTOM_ROW = Object.freeze([
 	Object.freeze({ id: 'Space', w: 7 }),
 	Object.freeze({ id: 'AltRight', w: 1.25 }),
 	Object.freeze({ id: 'ControlRight', w: 1.25 }),
-	Object.freeze({ id: 'Option', w: 1.75, legend: 'option', hand: 'right', finger: 'pinky' })
+	Object.freeze({ id: 'Option', w: 1.5, legend: 'option', hand: 'right', finger: 'pinky' })
 ]);
+/** The first site's widths of the other rows' keys it drew differently. */
+const CLASSIC_KEYS = Object.freeze({
+	Backspace: Object.freeze({ w: 1.75 }),
+	Enter: Object.freeze({ w: 1.25, bottom: Object.freeze({ x: 13.75, w: 1 }) }),
+	ShiftRight: Object.freeze({ w: 2.5 })
+});
 
-/** keyviz's ISO with the first site's bottom row (CLASSIC_BOTTOM_ROW). */
+/** keyviz's ISO with the first site's widths (CLASSIC_KEYS) and bottom row (CLASSIC_BOTTOM_ROW). */
 function classicIso() {
 	const iso = getGeometry('iso');
 	const byId = new Map(iso.keys.map((key) => [key.id, key]));
@@ -108,10 +115,12 @@ function classicIso() {
 		x += w;
 		return key;
 	});
-	return validateGeometry({
-		...iso,
-		keys: [...iso.keys.filter((key) => key.y !== bottomY), ...bottom]
-	});
+	const rows = iso.keys
+		.filter((key) => key.y !== bottomY)
+		.map((key) =>
+			Object.hasOwn(CLASSIC_KEYS, key.id) ? { ...key, ...CLASSIC_KEYS[key.id] } : key
+		);
+	return validateGeometry({ ...iso, keys: [...rows, ...bottom] });
 }
 
 /** The drawn geometry of each store type. */

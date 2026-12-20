@@ -34,6 +34,8 @@ const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ERGOPTI_FILE = 'layouts/registry/ergopti/ergopti.keylayout';
+// The height of the legend and table disclosures' line under a site board.
+const DISCLOSURE_LINE = 48;
 // The longest walk the arrows may need from one key to another on an ISO board.
 const MAX_ARROW_STEPS = 40;
 
@@ -337,6 +339,69 @@ async function exerciseBoardLook(page) {
 	);
 }
 
+/**
+ * The presentation board's metrics are the first site's (a2dea9b9fb), in
+ * its key unit, a sixteenth of 40vw + 25vh: keys 0.9 of it with corners of
+ * 0.064, Noto Sans 300 at 0.4, the label's line box 0.159 below the key's
+ * top, the frame 14.75 units plus a padding of 0.32 on each side and a 1 px
+ * border, the option bar 5vh under the frame. The tolerance is the pixel
+ * rounding of the first site's own drawing.
+ */
+async function exerciseBoardMetrics(page) {
+	const board = '#keyboard_presentation';
+	await page.locator(`${board} [data-key-id="Backquote"]`).waitFor({ state: 'attached' });
+	await page.mouse.move(0, 0);
+	const m = await page.evaluate((root) => {
+		const box = (element) => element.getBoundingClientRect();
+		const host = document.querySelector(root);
+		const frame = box(host.querySelector('.keyviz-board'));
+		const cap = host.querySelector('[data-key-id="Backquote"] .keyviz-cap');
+		const svg = host.querySelector('svg.keyviz');
+		const scale = box(svg).width / svg.viewBox.baseVal.width;
+		const legend = host.querySelector('[data-key-id="Backquote"] .keyviz-slot-single');
+		const style = getComputedStyle(legend);
+		const bar = host.nextElementSibling;
+		return {
+			vw: innerWidth,
+			vh: innerHeight,
+			frame: { x: frame.x, y: frame.y, w: frame.width, bottom: frame.bottom },
+			cap: { x: box(cap).x, y: box(cap).y, w: box(cap).width, h: box(cap).height },
+			radius: Number(cap.getAttribute('rx')) * scale,
+			legendTop: box(legend).y,
+			font: style.fontFamily,
+			weight: style.fontWeight,
+			size: parseFloat(style.fontSize) * scale,
+			barTop: bar?.matches('.keyboard-controls') ? box(bar).y : null
+		};
+	}, board);
+	// The first site's unit: 40vw + 25vh (vw counts the scroll bar, as innerWidth does).
+	const unit = (0.4 * m.vw + 0.25 * m.vh) / 16;
+	const near = (actual, expected, what, tolerance = 0.75) =>
+		assert.ok(
+			Math.abs(actual - expected) <= tolerance,
+			`${what}: ${actual.toFixed(2)} px, the first site ${expected.toFixed(2)} px`
+		);
+	const key = m.cap.w / 0.9;
+	near(key, unit, 'Key unit', 0.2);
+	near(m.cap.h, 0.9 * key, 'Key height');
+	near(m.radius, 0.064 * key, 'Key corner radius', 0.3);
+	near(m.size, 0.4 * key, 'Character size', 0.3);
+	assert.equal(m.weight, '300', 'Light characters');
+	assert.match(m.font, /^"?Noto Sans"?/, 'Noto Sans characters');
+	near(m.legendTop - m.cap.y, 0.159 * key, 'Character line box under the key top');
+	near(m.cap.x - m.frame.x, 1 + 0.32 * key + 0.05 * key, 'First key inside the frame');
+	near(m.frame.w, 14.75 * key + 2 * 0.32 * key + 2, 'Frame width', 1.5);
+	assert.ok(m.barTop !== null, 'The option bar follows the board');
+	// 5vh, or the line of disclosures under the frame when it is taller (a 44 px
+	// target and its 4 px margin, siteKeyboard.css).
+	near(
+		m.barTop - m.frame.bottom,
+		Math.max(0.05 * m.vh, DISCLOSURE_LINE),
+		'Option bar under the frame',
+		1.5
+	);
+}
+
 /** A page can turn a board's downloads off: the home row figure has none. */
 async function exerciseBoardWithoutDownloads(page) {
 	const board = '#keyboard_rangee_milieu';
@@ -437,6 +502,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	const model = await ergoptiModel();
 	await visit(page, origin, basePath, '/ergopti');
 	await exerciseBoardLook(page);
+	await exerciseBoardMetrics(page);
 	await exerciseBoardClicks(page, model);
 	await exerciseBoardTools(page);
 	await exerciseDeadKeyAcrossVersions(page);

@@ -40,6 +40,9 @@
 	align-items: start;
 	column-gap: 24px;
 	display: grid;
+	/* The page's font for the bar and the disclosures, as the option bar has;
+	   the key legends keep the classic look's Noto Sans (keyviz.css). */
+	font-family: inherit;
 	/* The tracks may shrink below their content: a narrow screen scrolls the
 	   board inside its frame and wraps the disclosures, never the page. */
 	grid-template-columns: repeat(2, minmax(0, max-content));
@@ -54,19 +57,26 @@
 
 /* The frame hugs the keys: as wide as the keys, centred, scrolling when a
    narrow screen cannot hold 46 px keys. */
-.site-keyboard .keyviz-board {
+.site-keyboard .keyviz-root .keyviz-board {
 	border-radius: clamp(7px, calc(var(--site-key-unit) * 0.32), 50px);
 	box-sizing: border-box;
 	justify-self: center;
 	margin: 0;
 	max-width: 100%;
-	padding: clamp(7px, calc(var(--site-key-unit) * 0.32), 50px);
+	/* The first site's padding, a fiftieth of the keyboard, less the 0.08 of a
+	   key the SVG's view box already leaves around the keys. */
+	padding: max(
+		0px,
+		calc(clamp(7px, calc(var(--site-key-unit) * 0.32), 50px) - var(--site-key-unit) * 0.08)
+	);
 	width: max-content;
 }
 
+/* The SVG's view box adds 0.08 of a key on each side: with them, a key unit
+   is the first site's sixteenth of the keyboard width. */
 .site-keyboard .keyviz {
 	max-width: none;
-	width: calc(var(--keyviz-units) * var(--site-key-unit));
+	width: calc((var(--keyviz-units) + 0.16) * var(--site-key-unit));
 }
 
 /* ======= The downloads, a bar above the frame ======= */
@@ -89,6 +99,7 @@
 	border-radius: 0;
 	color: #ffffff;
 	font-size: inherit;
+	line-height: 1.5;
 	margin: 0;
 	min-block-size: 44px;
 	padding: 10px;
