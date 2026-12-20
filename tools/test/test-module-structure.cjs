@@ -35,8 +35,12 @@ const BASE = [
 ];
 const FEATURE = `${PACKAGES}/features/zz`;
 const resolve = (id) =>
-	({ packages: PACKAGES, legacy_zz: 'zz-legacy/inner', legacy_pkg: `${PACKAGES}/zz-old` })[id] ??
-	repoPaths.rel(id);
+	({
+		packages: PACKAGES,
+		legacy_zz: 'zz-legacy/inner',
+		legacy_pkg: `${PACKAGES}/zz-old`,
+		legacy_app: 'apps/zz-app'
+	})[id] ?? repoPaths.rel(id);
 
 /**
  * Runs the check on a planted tree.
@@ -149,6 +153,16 @@ refuses(
 refuses(['scratch/x.txt'], /scratch\/: unknown folder at the repository root/);
 refuses([`${PACKAGES}/misc/x.js`], /misc\/: unknown folder; a package lives in/);
 refuses(['apps/zz-app/README.md'], /apps\/zz-app\/: every app folder is a module/);
+// An app moved under apps/ before its inner split passes while it is legacy,
+// keeps its pre-template folders, and must leave the list once it is a module.
+assert.deepEqual(check(['apps/zz-app/windows/x.ahk'], undefined, ['legacy_app']), []);
+refuses([], /legacy « legacy_app » \(apps\/zz-app\) no longer exists/, undefined, ['legacy_app']);
+refuses(
+	['apps/zz-app/module.json', 'apps/zz-app/src/common/x.js'],
+	/legacy « legacy_app » \(apps\/zz-app\) is a module with a module.json now/,
+	[{ dir: 'apps/zz-app', kind: 'app' }],
+	['legacy_app']
+);
 assert.deepEqual(
 	check(['zz-legacy/inner/a.txt', `${PACKAGES}/zz-old/a.txt`], undefined, [
 		'legacy_pkg',

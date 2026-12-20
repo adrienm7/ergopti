@@ -18,7 +18,9 @@
  *    folder under apps/ is a module;
  * 3. the folders that predate the template are allowed by the legacy list of
  *    manifest/paths.json, which only shrinks: an entry whose folder has moved
- *    into the new tree, or no longer exists, must leave the list;
+ *    into the new tree, or no longer exists, must leave the list; an entry
+ *    naming a folder of apps/ is an app that has moved there before its inner
+ *    split into the template, allowed without a module.json until it has one;
  * 4. a root folder that holds nothing but the generated mirrors of remote
  *    contracts (their frozen paths) is allowed until the contract ends.
  * The scaffold (new-module.cjs, npm run new:module) creates exactly this shape.
@@ -178,10 +180,23 @@ function checkStructure({ files, modules, legacy, resolve, independent = [], mir
 		problems.push('the legacy list of the paths manifest is not sorted');
 	const root = childrenOf(files, '');
 	const packageChildren = childrenOf(files, packages).dirs;
+	const appChildren = childrenOf(files, APPS_DIR).dirs;
+	const legacyApps = new Set();
 	for (const id of legacy) {
 		// An entry is a path id, or a repository path for a folder no other file reads.
 		const rel = id.includes('/') ? id : resolve(id);
 		const parts = rel.split('/');
+		// An app moved under apps/ ahead of its split into the module template.
+		if (parts[0] === APPS_DIR && parts.length === 2) {
+			if (!appChildren.has(parts[1]))
+				problems.push(`legacy « ${id} » (${rel}) no longer exists: remove it from the legacy list`);
+			else if (moduleDirs.includes(rel))
+				problems.push(
+					`legacy « ${id} » (${rel}) is a module with a ${MODULE_FILE} now: remove it from the legacy list`
+				);
+			legacyApps.add(rel);
+			continue;
+		}
 		const inPackages = parts[0] === packages && parts.length === 2;
 		const top = parts[0];
 		if (inPackages ? !packageChildren.has(parts[1]) : !root.dirs.has(top))
@@ -215,8 +230,8 @@ function checkStructure({ files, modules, legacy, resolve, independent = [], mir
 			problems.push(
 				`${packages}/${d}/: unknown folder; a package lives in ${PACKAGE_GROUPS.join(', ')}`
 			);
-	for (const d of childrenOf(files, APPS_DIR).dirs)
-		if (!moduleDirs.includes(`${APPS_DIR}/${d}`))
+	for (const d of appChildren)
+		if (!moduleDirs.includes(`${APPS_DIR}/${d}`) && !legacyApps.has(`${APPS_DIR}/${d}`))
 			problems.push(`${APPS_DIR}/${d}/: every app folder is a module with a ${MODULE_FILE}`);
 	return problems;
 }
