@@ -57,7 +57,15 @@ const refusal = (bytes) =>
 	])
 		assert.ok(skia.split('\n').includes(line), `Skia: the line « ${line} »`);
 	const cairo = await read(
-		fs.readFileSync(path.join(REPO_ROOT, repoRel('benchmarks'), 'Keyboard Layout Analyzers.pdf'))
+		fs.readFileSync(
+			path.join(
+				REPO_ROOT,
+				repoRel('docs.audits'),
+				'layout-analysers',
+				'benchmarks',
+				'Keyboard Layout Analyzers.pdf'
+			)
+		)
 	);
 	assert.ok(
 		cairo.includes('AdNW Andreas Wettstein 2009 AdNW Command line'),

@@ -235,6 +235,7 @@
 		"test:rename-product": "node ./tools/test/test-rename-product.cjs",
 		"test:site-public-map": "node ./tools/test/test-site-public-map.cjs",
 		"test:remote-mirrors": "node ./tools/test/test-remote-mirrors.cjs",
+		"test:module-mounts": "node ./tools/test/test-module-mounts.cjs",
 		"test:repo-path-literals": "node ./tools/test/test-repo-path-literals.cjs",
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
 		"test:new-module": "node ./tools/test/test-new-module.cjs",

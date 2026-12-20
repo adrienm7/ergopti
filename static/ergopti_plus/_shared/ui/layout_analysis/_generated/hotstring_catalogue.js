@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/_generated/hotstring_catalogue.js
+// packages/analysis/analyzer/_generated/hotstring_catalogue.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually

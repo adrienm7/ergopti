@@ -1420,7 +1420,7 @@ check(
 // says; Hands Down's site names « R. Alan Reiser ».
 {
 	const credits = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_credits.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_credits.json'), 'utf8')
 	).credits;
 	for (const [id, credit] of Object.entries(credits)) {
 		check(
@@ -2913,7 +2913,7 @@ if (UPDATE_GOLDEN) {
 	// its forks, is the only file): its block leaves è ç ê ù to no key.
 	const KNOWN_GAPS = { beo: 'çèêù' };
 	const blocks = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_library.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json'), 'utf8')
 	).layouts.filter((entry) => entry.keys && entry.language in LETTERS);
 	check(blocks.length >= MIN_LIBRARY, `block letters: only ${blocks.length} letter blocks`);
 	for (const entry of blocks) {
@@ -3123,10 +3123,10 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 		`collections: the library holds ${library.length} layouts, fewer than its ${LIBRARY_COUNT}`
 	);
 	const libraryFile = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_library.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json'), 'utf8')
 	);
 	const credits = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'layout_credits.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'layout_credits.json'), 'utf8')
 	).credits;
 	// Every entry names its collection and file; an entry of a collection
 	// imported from its author's own files is credited to its author, with the

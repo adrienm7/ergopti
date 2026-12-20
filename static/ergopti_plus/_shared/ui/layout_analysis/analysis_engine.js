@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/analysis_engine.js
+// packages/analysis/analyzer/src/common/analysis_engine.js
 
 /**
  * ==============================================================================

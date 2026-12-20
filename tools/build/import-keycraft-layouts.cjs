@@ -6,10 +6,10 @@
  * DESCRIPTION:
  * Re-encodes the reference layouts keycraft scores a layout against (the
  * `data/layouts` folder of rbscholtus/keycraft, BSD-3-Clause, at the pinned
- * commit) into _shared/layouts/data/analysis/keycraft_reference.json: for
+ * commit) into @ergopti/analyzer catalog/common/keycraft_reference.json: for
  * each layout, its geometry and the character of each of the 42 keys of
  * keycraft's grid. The keycraft scorer of the Studio
- * (_shared/ui/layout_analysis/analyser_scores.js) takes the median and
+ * (the analyser_scores.js of @ergopti/analyzer) takes the median and
  * interquartile range of each metric over them, as `keycraft rank` does.
  * USAGE: node tools/build/import-keycraft-layouts.cjs <checkout of rbscholtus/keycraft>,
  *   then `node tools/lint/format.cjs --write` and
@@ -37,10 +37,10 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const identifiers = require('../lib/identifiers.cjs');
 
-const OUT_PATH = shared('layouts', 'data', 'analysis', 'keycraft_reference.json');
+const OUT_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'keycraft_reference.json');
 const COMMIT = 'f8c6419';
 const SOURCE = {
 	name: 'keycraft',

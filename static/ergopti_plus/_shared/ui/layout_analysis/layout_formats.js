@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/layout_formats.js
+// packages/analysis/analyzer/src/common/layout_formats.js
 
 /**
  * ==============================================================================

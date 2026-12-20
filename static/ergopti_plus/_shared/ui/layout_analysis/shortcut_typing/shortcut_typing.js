@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js
+// packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js
 
 /**
  * ==============================================================================

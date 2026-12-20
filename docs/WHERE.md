@@ -22,7 +22,6 @@ this file is current and that every path below exists.
 - Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
 - Change a layout variant or another layout: [`static/layouts`](../static/layouts)
 - Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
-- Change the layout benchmarks: [`static/benchmarks`](../static/benchmarks)
 - Change a website page: [`src/site/routes`](../src/site/routes)
 - Change a website image, media or document: [`src/site/static`](../src/site/static)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
@@ -38,6 +37,16 @@ this file is current and that every path below exists.
 - Write or update a plan: [`docs/plans`](plans)
 
 ## Modules
+
+### analyzer
+
+Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer. (package, `@ergopti/analyzer`)
+
+- The module: [`packages/analysis/analyzer`](../packages/analysis/analyzer)
+- Change a layout analysis metric: [`packages/analysis/analyzer/src/common/analysis_engine.js`](../packages/analysis/analyzer/src/common/analysis_engine.js)
+- Change the default weights of the layout score: [`packages/analysis/analyzer/catalog/common/score_weights.json`](../packages/analysis/analyzer/catalog/common/score_weights.json)
+- Add a layout to the analyzer's library: [`packages/analysis/analyzer/catalog/common/layout_library.json`](../packages/analysis/analyzer/catalog/common/layout_library.json)
+- Change the layout comparer page: [`packages/analysis/analyzer/src/web`](../packages/analysis/analyzer/src/web)
 
 ### corpus
 
@@ -60,6 +69,14 @@ Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a t
 - Change the SVG and table drawing: [`packages/layout/keyviz/src/common/render.js`](../packages/layout/keyviz/src/common/render.js)
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
 - Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
+
+### optimizer
+
+Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page. (package, `@ergopti/optimizer`)
+
+- The module: [`packages/analysis/optimizer`](../packages/analysis/optimizer)
+- Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
+- Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)
 
 ### video
 

@@ -22,7 +22,6 @@ class RepoPaths {
 		"layouts", "static/layouts",
 		"packages", "packages",
 		"corpus", "packages/analysis/corpus",
-		"benchmarks", "static/benchmarks",
 		"site.assets", "src/site/static",
 		"site_img", "src/site/static/img",
 		"site_media", "src/site/static/media",
@@ -62,6 +61,8 @@ class RepoPaths {
 		"github.workflows", ".github/workflows",
 		"hotstrings_web", "packages/hotstrings-web",
 		"keyviz", "packages/layout/keyviz",
+		"analyzer", "packages/analysis/analyzer",
+		"optimizer", "packages/analysis/optimizer",
 		"corpus.common", "packages/analysis/corpus/catalog/common",
 		"corpus.languages", "packages/analysis/corpus/catalog/languages",
 		"ergopti.linux", "static/ergopti/linux"

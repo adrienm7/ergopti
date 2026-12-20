@@ -42,13 +42,37 @@
 const { expand } = require('../lib/repo-paths.cjs');
 const workflowPathFilters = require('../codegen/codegen-workflow-path-filters.cjs');
 const remoteMirrors = require('./build-remote-mirrors.cjs');
+const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
  * `script` is relative to tools/, `outputs` to the repo root.
  */
+/**
+ * What makes one mount pass regenerate before a commit: the manifest, the
+ * generator and the source and mount folders of that pass.
+ * @param {'sources' | 'generated'} pass The pass.
+ * @returns {string[]}
+ */
+function mountInputs(pass) {
+	return [
+		'manifest/paths.json',
+		'{tools}/build/build-module-mounts.cjs',
+		'{tools}/build/build-generated-mounts.cjs',
+		...moduleMounts
+			.passMounts(moduleMounts.mountList(), pass)
+			.flatMap((mount) => [...mount.from, mount.to].map((dir) => `${dir}/`))
+	];
+}
+
 const GENERATORS = [
+	{
+		// First, so a generator reading a mounted path reads the package's bytes.
+		script: 'build/build-module-mounts.cjs',
+		precommitInputs: mountInputs('sources'),
+		outputs: moduleMounts.mountOutputs('sources')
+	},
 	{
 		script: 'codegen/codegen-repo-paths.cjs',
 		outputs: [
@@ -321,80 +345,81 @@ const GENERATORS = [
 		// only when one of its sources is staged.
 		precommitInputs: [
 			'{ergoptia}/_shared/layouts/data/',
+			'{analyzer}/catalog/',
 			'{corpus}/',
 			// textTables() counts the analysers' own skipgrams of each text corpus.
-			'{ergoptia}/_shared/ui/layout_analysis/analyser_scores.js',
+			'{analyzer}/src/common/analyser_scores.js',
 			// sourceText() reads each corpus file as the engine counts it.
-			'{ergoptia}/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
+			'{analyzer}/src/common/shortcut_typing/shortcut_typing.js',
 			'{tools}/codegen/codegen-layout-analysis-data-js.cjs'
 		],
 		outputs: [
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/analysis_data.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_don_quichotte.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_swann.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_don_quixote.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_nemolivier.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_autonomy.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_leipzig_news.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_leipzig_wikipedia.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_subtitles_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_subtitles_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_de_subtitles_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_es_subtitles_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_it_subtitles_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_code_javascript.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_code_python.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_code_rust.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_hugo_miserables.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_zola_germinal.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_verne_tour_du_monde.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_austen_pride.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_tatoeba.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_tatoeba.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_wikipedia.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_wikipedia.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_de_fontane_effi_briest.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_de_kafka_verwandlung.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_es_cervantes_quijote.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_es_galdos_marianela.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_it_collodi_pinocchio.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_it_de_amicis_ricordi.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_wikipedia_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_news_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_lexique_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_wikipedia_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_news_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_de_wikipedia_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_es_wikipedia_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_it_wikipedia_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_pt_wikipedia_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_nl_wikipedia_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_de_news_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_es_news_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_it_news_1m.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_books_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_books_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_de_books_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_es_books_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_it_books_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_flaubert_bovary.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_carroll_alice.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_doyle_sherlock.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_hemon_chapdelaine.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_renard_poil_de_carotte.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_philippe_bubu.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_fr_tatoeba_all.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_tatoeba_all.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_de_tatoeba_all.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_es_tatoeba_all.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_it_tatoeba_all.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_norvig_words.js',
-			'{ergoptia}/_shared/ui/layout_analysis/_generated/corpus_en_taskmaster_chat.js'
+			'{analyzer}/_generated/analysis_data.js',
+			'{analyzer}/_generated/corpus_fr_don_quichotte.js',
+			'{analyzer}/_generated/corpus_fr_swann.js',
+			'{analyzer}/_generated/corpus_en_don_quixote.js',
+			'{analyzer}/_generated/corpus_fr_nemolivier.js',
+			'{analyzer}/_generated/corpus_fr_autonomy.js',
+			'{analyzer}/_generated/corpus_fr_leipzig_news.js',
+			'{analyzer}/_generated/corpus_fr_leipzig_wikipedia.js',
+			'{analyzer}/_generated/corpus_fr_subtitles_words.js',
+			'{analyzer}/_generated/corpus_en_subtitles_words.js',
+			'{analyzer}/_generated/corpus_de_subtitles_words.js',
+			'{analyzer}/_generated/corpus_es_subtitles_words.js',
+			'{analyzer}/_generated/corpus_it_subtitles_words.js',
+			'{analyzer}/_generated/corpus_code_javascript.js',
+			'{analyzer}/_generated/corpus_code_python.js',
+			'{analyzer}/_generated/corpus_code_rust.js',
+			'{analyzer}/_generated/corpus_fr_hugo_miserables.js',
+			'{analyzer}/_generated/corpus_fr_zola_germinal.js',
+			'{analyzer}/_generated/corpus_fr_verne_tour_du_monde.js',
+			'{analyzer}/_generated/corpus_en_austen_pride.js',
+			'{analyzer}/_generated/corpus_fr_tatoeba.js',
+			'{analyzer}/_generated/corpus_en_tatoeba.js',
+			'{analyzer}/_generated/corpus_fr_wikipedia.js',
+			'{analyzer}/_generated/corpus_en_wikipedia.js',
+			'{analyzer}/_generated/corpus_de_fontane_effi_briest.js',
+			'{analyzer}/_generated/corpus_de_kafka_verwandlung.js',
+			'{analyzer}/_generated/corpus_es_cervantes_quijote.js',
+			'{analyzer}/_generated/corpus_es_galdos_marianela.js',
+			'{analyzer}/_generated/corpus_it_collodi_pinocchio.js',
+			'{analyzer}/_generated/corpus_it_de_amicis_ricordi.js',
+			'{analyzer}/_generated/corpus_fr_wikipedia_1m.js',
+			'{analyzer}/_generated/corpus_fr_news_1m.js',
+			'{analyzer}/_generated/corpus_fr_lexique_words.js',
+			'{analyzer}/_generated/corpus_en_wikipedia_1m.js',
+			'{analyzer}/_generated/corpus_en_news_1m.js',
+			'{analyzer}/_generated/corpus_de_wikipedia_1m.js',
+			'{analyzer}/_generated/corpus_es_wikipedia_1m.js',
+			'{analyzer}/_generated/corpus_it_wikipedia_1m.js',
+			'{analyzer}/_generated/corpus_pt_wikipedia_1m.js',
+			'{analyzer}/_generated/corpus_nl_wikipedia_1m.js',
+			'{analyzer}/_generated/corpus_de_news_1m.js',
+			'{analyzer}/_generated/corpus_es_news_1m.js',
+			'{analyzer}/_generated/corpus_it_news_1m.js',
+			'{analyzer}/_generated/corpus_fr_books_words.js',
+			'{analyzer}/_generated/corpus_en_books_words.js',
+			'{analyzer}/_generated/corpus_de_books_words.js',
+			'{analyzer}/_generated/corpus_es_books_words.js',
+			'{analyzer}/_generated/corpus_it_books_words.js',
+			'{analyzer}/_generated/corpus_fr_flaubert_bovary.js',
+			'{analyzer}/_generated/corpus_en_carroll_alice.js',
+			'{analyzer}/_generated/corpus_en_doyle_sherlock.js',
+			'{analyzer}/_generated/corpus_fr_hemon_chapdelaine.js',
+			'{analyzer}/_generated/corpus_fr_renard_poil_de_carotte.js',
+			'{analyzer}/_generated/corpus_fr_philippe_bubu.js',
+			'{analyzer}/_generated/corpus_fr_tatoeba_all.js',
+			'{analyzer}/_generated/corpus_en_tatoeba_all.js',
+			'{analyzer}/_generated/corpus_de_tatoeba_all.js',
+			'{analyzer}/_generated/corpus_es_tatoeba_all.js',
+			'{analyzer}/_generated/corpus_it_tatoeba_all.js',
+			'{analyzer}/_generated/corpus_en_norvig_words.js',
+			'{analyzer}/_generated/corpus_en_taskmaster_chat.js'
 		]
 	},
 	{
 		script: 'codegen/codegen-hotstring-catalogue-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layout_analysis/_generated/hotstring_catalogue.js']
+		outputs: ['{analyzer}/_generated/hotstring_catalogue.js']
 	},
 	{
 		script: 'codegen/codegen-layout-editor-tables-js.cjs',
@@ -693,6 +718,12 @@ const GENERATORS = [
 			...(readScopeSource().transition?.areas || []).map((area) => `${area}/`)
 		],
 		outputs: ['.commitlintrc.json', '.vscode/settings.json', '.zed/snippets/git-commit.json']
+	},
+	{
+		// After every generator that fills a package's _generated/ folder.
+		script: 'build/build-generated-mounts.cjs',
+		precommitInputs: mountInputs('generated'),
+		outputs: moduleMounts.mountOutputs('generated')
 	},
 	{
 		script: 'codegen/gen-architecture-diagram.cjs',

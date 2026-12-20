@@ -7,7 +7,7 @@
  * Re-encodes the built-in layouts of Keyboard Layout Analyzer (the `layouts/`
  * folder of patorjk/keyboard-layout-analyzer, MIT, at the pinned commit) into
  * the layout library of the layout analysis
- * (_shared/layouts/data/analysis/layout_library.json) and their credits into
+ * (@ergopti/analyzer catalog/common/layout_library.json) and their credits into
  * layout_credits.json. Run it again after a change of the rules below; the
  * layout analysis codegen then rebuilds the generated library.
  * USAGE: node tools/build/import-kla-layouts.cjs <checkout of the KLA repository>,
@@ -45,10 +45,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const identifiers = require('../lib/identifiers.cjs');
 
-const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json');
-const CREDITS_PATH = shared('layouts', 'data', 'analysis', 'layout_credits.json');
+const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
+const CREDITS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_credits.json');
 const UI_DIR = shared('ui');
 const SOURCE_ID = 'kla';
 const SOURCE = {

@@ -21,22 +21,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Import = require('../build/import-corpus-texts.cjs');
 
 const CORPUS = repoPaths.abs('corpus');
 const CORPUS_COMMON = repoPaths.abs('corpus.common');
-const CORPORA = path.join(
-	REPO_ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'layouts',
-	'data',
-	'analysis',
-	'corpora.json'
-);
+const CORPORA = repoPaths.abs('analyzer', 'catalog', 'common', 'corpora.json');
 // Gutenberg ebooks the importer does not rebuild: the English Don Quixote is
 // Ergo-L's own conversion of ebook 996 (its register note says so).
 const NOT_IMPORTED = new Set(['catalog/languages/english/original/don_quixote_ormsby.txt']);

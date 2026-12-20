@@ -1,0 +1,26 @@
+{
+	"schema": 1,
+	"name": "analyzer",
+	"kind": "package",
+	"description": "Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer.",
+	"entry": "src/common/analysis_engine.js",
+	"test": "npm run test:layout-analysis-engine",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{ "task": "Change a layout analysis metric", "path": "src/common/analysis_engine.js" },
+		{
+			"task": "Change the default weights of the layout score",
+			"path": "catalog/common/score_weights.json"
+		},
+		{
+			"task": "Add a layout to the analyzer's library",
+			"path": "catalog/common/layout_library.json"
+		},
+		{ "task": "Change the layout comparer page", "path": "src/web" }
+	]
+}

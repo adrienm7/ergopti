@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/undo_offer.js
+// packages/analysis/analyzer/src/web/undo_offer.js
 
 /**
  * ==============================================================================

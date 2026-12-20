@@ -1208,6 +1208,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-locale-fr-impersonal.cjs"],
 			"repro": "node tools/test/test-locale-fr-impersonal.cjs"
+		},
+		{
+			"id": "module-mounts",
+			"ordinal": 813,
+			"name": "a package's web code reaches the app's WebView hosts, the release and the site through exact, tracked mounts whose pages load every file they name",
+			"cmd": "node",
+			"args": ["tools/test/test-module-mounts.cjs"],
+			"repro": "npm run test:module-mounts"
 		}
 	]
 }
