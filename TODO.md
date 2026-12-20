@@ -149,6 +149,10 @@ once the user chose Install, with no ready-to-install prompt. Windows and Linux 
 
 ## Open since the 2026-11-17 pass
 
+- [ ] **Re-record the Real scene clips after a visible UI change (maintainer decision, 2026-12-20).** The promotional
+      film's Real scene plays committed recordings (`apps/video/catalog/common/real/`), so a release film keeps the
+      older UI until they are captured again: run `npm run capture:screen` in `apps/video` on Windows with the
+      installed driver after any visible change of the Notepad tooltip, the prediction or the hotstring expansion.
 - [ ] **Studio speed bounds on a quiet PC (maintainer: « ces tests avec seuil magic value c'est vraiment
       mauvais »).** The exact-count ceilings are gone: the antivirus surface names every site
       (`tools/ci/windows-exe-av-sites.json`), the API save names every comparison owner with its unit per journal call

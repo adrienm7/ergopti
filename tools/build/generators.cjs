@@ -44,6 +44,7 @@ const workflowPathFilters = require('../codegen/codegen-workflow-path-filters.cj
 const remoteMirrors = require('./build-remote-mirrors.cjs');
 const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
+const products = require('../lib/products.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
@@ -254,6 +255,14 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-studio-ngrams-contract.cjs',
 		outputs: ['{metrics}/_generated/view/studio_ngrams_contract.lua']
+	},
+	{
+		script: 'codegen/codegen-video-captions.cjs',
+		outputs: [
+			'{site_media}/film/captions.en.vtt',
+			'{site_media}/film/captions.fr.vtt',
+			`{site.routes}/${products.name('app', 'route')}/film-captions.json`
+		]
 	},
 	{
 		script: 'codegen/codegen-keystats-tokens.cjs',

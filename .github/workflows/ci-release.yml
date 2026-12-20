@@ -1,7 +1,8 @@
 # .github/workflows/ci-release.yml
 #
 # Release checks that every lane ran and that the plan validate persisted is
-# intact, then publishes: tag, assets, Sparkle feed, Homebrew cask and notes.
+# intact, renders the promotional film, then publishes: tag, assets (the film
+# among them), Sparkle feed, Homebrew cask and notes.
 # ci.yml calls it once every lane has finished and hands it the lane results;
 # only a push to main or dev reaches Publish, and only this workflow receives
 # write permission and the publication secrets.
@@ -94,7 +95,69 @@ jobs:
 
   # ============================================================
   # ============================================================
-  # ======= 2/ Publish the release — tag, assets, feed =========
+  # ======= 2/ Render the promotional film =====================
+  # ============================================================
+  # ============================================================
+
+  # Every ci.yml release carries the film as a release asset (the fast
+  # prerelease does not): the site's presentation page plays it from the
+  # release of its channel. It is rendered here, checked for flicker by
+  # render.mjs, and never committed. A failed render fails the run, and
+  # Publish, which needs it, does not run.
+  promo-film:
+    name: 'Render the promotional film'
+    needs: [publication-plan]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/video/package-lock.json
+
+      # The film's name comes from manifest/paths.json release_media, and the
+      # browser cache follows the exactly pinned Remotion version.
+      - name: Resolve the film's asset name and the Remotion version
+        id: film
+        run: |
+          set -euo pipefail
+          echo "asset=$(node tools/ci/release-media.cjs asset promo_film)" >> "$GITHUB_OUTPUT"
+          echo "remotion=$(node -p "require('./apps/video/package.json').dependencies.remotion")" >> "$GITHUB_OUTPUT"
+
+      - name: Install the repository and the video app
+        run: |
+          npm ci
+          npm ci --prefix apps/video
+
+      # Remotion downloads its own Chrome Headless Shell on first use; it
+      # depends only on the Remotion version.
+      - name: Cache Remotion's browser
+        uses: actions/cache@v4
+        with:
+          path: apps/video/node_modules/.remotion
+          key: remotion-browser-${{ runner.os }}-${{ steps.film.outputs.remotion }}-${{ hashFiles('apps/video/package-lock.json') }}
+
+      - name: Render the film and check it for flicker
+        working-directory: apps/video
+        run: npm run render -- --out "$RUNNER_TEMP/promo-film"
+
+      - name: Upload the film as a release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: assets-promo-film
+          path: ${{ runner.temp }}/promo-film/${{ steps.film.outputs.asset }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # ============================================================
+  # ============================================================
+  # ======= 3/ Publish the release — tag, assets, feed =========
   # ============================================================
   # ============================================================
 
@@ -104,7 +167,7 @@ jobs:
   # A missing plan fails preflight instead of silently skipping publication.
   release:
     name: 'Publish'
-    needs: [publication-plan]
+    needs: [publication-plan, promo-film]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:

@@ -17,6 +17,7 @@ import {
 } from 'remotion';
 import clips from '../../../catalog/common/real/clips.json';
 import { Caption } from '../components/Caption';
+import { PRODUCT } from '../lib/data';
 import { progress } from '../lib/motion';
 
 type Clip = { file: string; caption: string; segments: Array<[number, number]> };
@@ -77,7 +78,12 @@ export const Real: React.FC = () => {
 	return (
 		<AbsoluteFill>
 			<div style={{ position: 'absolute', left: 120, top: 70 }}>
-				<Caption chapter="Not a mockup" icon="●" title="Ergopti+ in real life." size={58} />
+				<Caption
+					chapter="Not a mockup"
+					icon="●"
+					title={`${PRODUCT.name} in real life.`}
+					size={58}
+				/>
 			</div>
 			<Badge frame={frame} />
 			{list.map((clip) =>

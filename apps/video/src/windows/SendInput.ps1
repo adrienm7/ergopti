@@ -40,7 +40,7 @@ namespace ErgoptiDemo {
 		[DllImport("user32.dll", SetLastError = true)]
 		static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
-		/// Asks the running Ergopti+ driver to insert the prediction it shows,
+		/// Asks the running app's driver to insert the prediction it shows,
 		/// through the message its LLM bridge listens for while active.
 		public static void AcceptPrediction() {
 			uint msg = RegisterWindowMessage("Ergopti.LLM.AcceptPrediction.v1");

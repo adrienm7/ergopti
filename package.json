@@ -13,6 +13,10 @@
 	"scripts": {
 		"test:keyviz": "node --test \"packages/layout/keyviz/tests/*/*/*.test.js\"",
 		"test:metrics-shared-purity": "node ./tools/test/test-metrics-shared-purity.cjs",
+		"test:video-product-names": "node ./tools/test/test-video-product-names.cjs",
+		"test:video-prepare-data": "node ./tools/test/test-video-prepare-data.cjs",
+		"test:video-captions": "node ./tools/test/test-video-captions.cjs",
+		"test:release-media": "node ./tools/test/test-release-media.cjs",
 		"test:keyviz-boundary": "node ./tools/test/test-keyviz-boundary.cjs",
 		"test:keyviz-keylayout-parity": "node ./tools/test/test-keyviz-keylayout-parity.cjs",
 		"test:site-keyboard-no-typed-characters": "node ./tools/test/test-site-keyboard-no-typed-characters.cjs",

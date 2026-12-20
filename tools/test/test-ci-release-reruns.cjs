@@ -276,7 +276,10 @@ function repository(name, branch) {
 		repoPaths.rel('updater', 'data/defaults.json'),
 		repoPaths.rel('updater', 'data/channels.json'),
 		repoPaths.rel('updater', 'data/version.js'),
-		repoPaths.rel('lab.ui', 'update_channels.js')
+		repoPaths.rel('lab.ui', 'update_channels.js'),
+		// The preflight names the promotional film through the site's resolver.
+		repoPaths.rel('tools.ci', 'release-media.cjs'),
+		repoPaths.rel('site.lib', 'releaseMedia.js')
 	]) {
 		const target = path.join(work, relative);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -1056,13 +1059,20 @@ check('a tag outside the series, even one the glob matches, does not count as pu
 
 const releaseJob = pipeline.job('release');
 const preflightScript = scriptOf(pipeline.step(releaseJob, PREFLIGHT), PREFLIGHT);
+// The promotional film every ci.yml release carries, named by its owner.
+const FILM_ASSET = spawnSync(
+	process.execPath,
+	[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'promo_film'],
+	{ cwd: ROOT, encoding: 'utf8' }
+).stdout.trim();
+if (!FILM_ASSET) throw new Error('release-media.cjs names no promotional film');
 
 // Every file the preflight requires for a release of the three OSes: the
 // union of its per-OS required+=(...) groups, which its loop checks.
 const assetGroups = [...preflightScript.matchAll(/^\s*required\+=\(([^)]*)\)/gm)].map(
 	(group) => group[1]
 );
-if (assetGroups.length !== 3 || !/^for asset in "\$\{required\[@\]\}"; do$/m.test(preflightScript))
+if (assetGroups.length !== 4 || !/^for asset in "\$\{required\[@\]\}"; do$/m.test(preflightScript))
 	throw new Error(`"${PREFLIGHT}" no longer loops over its required assets`);
 /** Lists the files the preflight requires for `channel`. */
 function requiredAssets(channel) {
@@ -1075,6 +1085,7 @@ function requiredAssets(channel) {
 				.replace(/^"(.*)"$/, '$1')
 				.replace('${CHANNEL}', channel)
 				.replace('$LINUX_BUNDLE_ASSET', LINUX_BUNDLE)
+				.replace('$film_asset', FILM_ASSET)
 		);
 }
 /**
@@ -1283,6 +1294,10 @@ function uploadedLayout(channel) {
 							if (expression === 'inputs.linux_bundle' || expression === 'env.LINUX_BUNDLE_ASSET')
 								return LINUX_BUNDLE;
 							if (expression === 'inputs.channel') return channel;
+							if (expression === 'steps.film.outputs.asset') {
+								assert.equal(job.id, 'promo-film', 'the film render owns the film asset');
+								return FILM_ASSET;
+							}
 							const managed =
 								/^steps\.managed-catalogue-toolchain\.outputs\.(arm64|amd64)_asset$/.exec(
 									expression
@@ -1432,6 +1447,8 @@ function preflight(
 			CHANNEL: channel,
 			// ci-release.yml's release names the three OSes.
 			PLATFORMS: 'windows,macos,linux',
+			// ci-release.yml's release is never fast, so it requires the film.
+			FAST: 'false',
 			LINUX_BUNDLE_ASSET: LINUX_BUNDLE,
 			GITHUB_SHA: sha,
 			RELEASE_SHA: sha,

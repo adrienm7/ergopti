@@ -1931,7 +1931,8 @@ function planReferenceProblems(files) {
 				continue;
 			if (
 				file.rel === RELEASE_BOX &&
-				owner?.id === 'release' &&
+				// Publish and the film render that only a release runs.
+				(owner?.id === 'release' || owner?.id === 'promo-film') &&
 				match[1] === 'publication-plan' &&
 				planOutputs.has(match[2])
 			)
@@ -4039,9 +4040,10 @@ for (const candidate of topJobs) {
 if (pipeline.field(pipeline.job(PUBLICATION), 'uses') !== `./${RELEASE_BOX}`)
 	errors.push(`${PUBLICATION} must call ${RELEASE_BOX}`);
 if (
-	JSON.stringify(pipeline.needsOf(pipeline.job('release'))) !== JSON.stringify(['publication-plan'])
+	JSON.stringify(pipeline.needsOf(pipeline.job('release'))) !==
+	JSON.stringify(['publication-plan', 'promo-film'])
 )
-	errors.push('release must wait for its publication preflight');
+	errors.push('release must wait for its publication preflight and the film render');
 
 // ============================================
 // ============================================
@@ -4125,7 +4127,8 @@ function graphProblems(files) {
 	const releaseJobs = releaseEntry ? pipeline.jobsOfText(releaseEntry.text, RELEASE_BOX) : [];
 	const release = releaseJobs.find((candidate) => candidate.id === 'release');
 	const releaseNeeds = release ? [...pipeline.needsOf(release.body)].sort() : [];
-	const expectedRelease = ['publication-plan'];
+	// Publish also waits for the promotional film it publishes as an asset.
+	const expectedRelease = ['promo-film', 'publication-plan'];
 	if (JSON.stringify(releaseNeeds) !== JSON.stringify(expectedRelease)) {
 		problems.push(
 			`release must need exactly its publication preflight, [${expectedRelease.join(', ')}]; got [${releaseNeeds.join(', ')}]`
@@ -4137,9 +4140,21 @@ function graphProblems(files) {
 	}
 	if (
 		JSON.stringify(releaseJobs.map((job) => job.id)) !==
-		JSON.stringify(['publication-plan', 'release'])
+		JSON.stringify(['publication-plan', 'promo-film', 'release'])
 	) {
-		problems.push(`${RELEASE_BOX} must contain only the publication preflight and release`);
+		problems.push(
+			`${RELEASE_BOX} must contain only the publication preflight, the film render and release`
+		);
+	}
+	const film = releaseJobs.find((candidate) => candidate.id === 'promo-film');
+	if (
+		!film ||
+		JSON.stringify(pipeline.needsOf(film.body)) !== JSON.stringify(['publication-plan']) ||
+		pipeline.field(film.body, 'if') !== (release && pipeline.field(release.body, 'if'))
+	) {
+		problems.push(
+			`the film render must follow the publication preflight and run only for a release`
+		);
 	}
 	const verdict = topLevel.find((candidate) => candidate.id === PUBLICATION);
 	if (
@@ -4582,7 +4597,8 @@ function topJobProblems(files) {
 	});
 	for (const candidate of jobs) {
 		const expected =
-			candidate.file === RELEASE_BOX && candidate.id === 'release'
+			// The film render runs for a release only, as Publish, which needs it.
+			candidate.file === RELEASE_BOX && ['release', 'promo-film'].includes(candidate.id)
 				? RELEASE_IF
 				: candidate.file === ENTRY && candidate.id === PUBLICATION
 					? MANUAL_VERDICT_IF
@@ -4756,8 +4772,13 @@ for (const [what, from, to] of [
 	['continue-on-error on release', '  release:\n', '  release:\n    continue-on-error: true\n'],
 	[
 		'a status function in release.if',
-		`    if: ${RELEASE_IF}\n`,
-		`    if: \${{ always() && ${RELEASE_IF} }}\n`
+		`    needs: [publication-plan, promo-film]\n    if: ${RELEASE_IF}\n`,
+		`    needs: [publication-plan, promo-film]\n    if: \${{ always() && ${RELEASE_IF} }}\n`
+	],
+	[
+		'a status function in the film render if',
+		`    needs: [publication-plan]\n    if: ${RELEASE_IF}\n`,
+		`    needs: [publication-plan]\n    if: \${{ always() && ${RELEASE_IF} }}\n`
 	],
 	['if: false on the preflight', '  publication-plan:\n', '  publication-plan:\n    if: false\n']
 ]) {
@@ -6207,6 +6228,7 @@ function namingProblems(files) {
 						? {
 								// Rendered as 'Release / <name>' under ci.yml's Release caller.
 								'publication-plan': 'Verify all lanes and original plan',
+								'promo-film': 'Render the promotional film',
 								release: 'Publish'
 							}[candidate.id] === name
 						: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;

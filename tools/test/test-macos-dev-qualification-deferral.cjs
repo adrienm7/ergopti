@@ -642,7 +642,8 @@ function sourceProblems(pkg, mac, rootCaller) {
 		errors.push('release-needs');
 	if (
 		releaseJobs.length !== 1 ||
-		JSON.stringify(pipeline.needsOf(releaseJobs[0].body)) !== JSON.stringify(['publication-plan'])
+		JSON.stringify(pipeline.needsOf(releaseJobs[0].body)) !==
+			JSON.stringify(['publication-plan', 'promo-film'])
 	)
 		errors.push('release-preflight');
 	return errors;

@@ -33,49 +33,7 @@ const catalogue = JSON.parse(
 	fs.readFileSync(repoPaths.abs(SHARED_ID, 'core', 'i18n', 'data', 'locales', 'fr.json'), 'utf8')
 );
 
-/** Second-person pronouns and possessives, singular and plural. */
-const PERSONAL = new Set([
-	'vous',
-	'votre',
-	'vos',
-	'tu',
-	'toi',
-	'ton',
-	'ta',
-	'tes',
-	'te',
-	't’',
-	"t'"
-]);
-/** Words ending in « -ez » that are not a verb in the second person. */
-const NOT_VERBS = new Set(['assez', 'chez', 'nez', 'rez', 'rez-de-chaussée']);
-
-/**
- * The words of a value: placeholders, code spans and key names are left out.
- * @param {string} text
- * @returns {string[]}
- */
-function words(text) {
-	const prose = text
-		.replace(/\{[^}]*\}/g, ' ')
-		.replace(/`[^`]*`/g, ' ')
-		.replace(/<[^>]*>/g, ' ');
-	// A word written in capitals is a name (« ErgoDox EZ », the « EZ » roll), not a verb.
-	const tokens = prose.match(/[a-zA-ZàâäçéèêëîïôöûùüÿœæÀÂÄÇÉÈÊËÎÏÔÖÛÙÜŸŒÆ’']+/g) || [];
-	return tokens
-		.filter((token) => token.length < 2 || token !== token.toUpperCase())
-		.map((token) => token.toLowerCase());
-}
-
-/**
- * Whether one word addresses the person.
- * @param {string} word Lower-case word.
- * @returns {boolean}
- */
-function addresses(word) {
-	const elided = /^t[’']/.test(word) && word.length > 2;
-	return PERSONAL.has(word) || elided || (word.endsWith('ez') && !NOT_VERBS.has(word));
-}
+const { addresses, words } = require('./lib/french-impersonal.cjs');
 
 const failures = [];
 for (const [key, value] of Object.entries(catalogue)) {

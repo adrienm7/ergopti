@@ -5,6 +5,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Sfx } from '../components/Sound';
+import { PRODUCT } from '../lib/data';
 import { pop, progress, rise } from '../lib/motion';
 import { NAME_GRADIENT_CLASS } from '../styles';
 
@@ -35,7 +36,7 @@ export const Outro: React.FC = () => {
 			>
 				<Img src={staticFile('img/logo/logo_simple.svg')} style={{ width: 150, height: 150 }} />
 				<span style={{ fontSize: 150, fontWeight: 800, letterSpacing: '-0.03em' }}>
-					<span className={NAME_GRADIENT_CLASS}>Ergopti+</span>
+					<span className={NAME_GRADIENT_CLASS}>{PRODUCT.name}</span>
 				</span>
 			</div>
 			<div style={{ fontSize: 40, fontWeight: 700, ...rise(progress(frame, 50, 16), 20) }}>
@@ -52,7 +53,7 @@ export const Outro: React.FC = () => {
 					...rise(progress(frame, 70, 16), 20)
 				}}
 			>
-				ergopti.fr/ergoptia
+				{`ergopti.fr/${PRODUCT.route}`}
 			</div>
 			<Sfx name="chime" at={30} volume={0.35} />
 		</AbsoluteFill>

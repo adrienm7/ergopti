@@ -28,5 +28,10 @@ function findRepoRoot() {
 	}
 }
 
+const rootRequire = createRequire(join(findRepoRoot(), 'package.json'));
+
 /** `{ REPO_ROOT, rel, abs, expand, ids }` of the repository `#paths` resolver. */
-export const repoPaths = createRequire(join(findRepoRoot(), 'package.json'))('#paths');
+export const repoPaths = rootRequire('#paths');
+
+/** The product names of manifest/products.json (`#products`), so no name is typed here. */
+export const products = rootRequire('#products');

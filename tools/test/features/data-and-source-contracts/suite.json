@@ -1224,6 +1224,38 @@
 			"cmd": "node",
 			"args": ["tools/test/test-module-mounts.cjs"],
 			"repro": "npm run test:module-mounts"
+		},
+		{
+			"id": "video-prepare-data",
+			"ordinal": 821,
+			"name": "the promotional video's data step runs on the site's loaders and the driver files and hands the scenes the current product name",
+			"cmd": "node",
+			"args": ["tools/test/test-video-prepare-data.cjs"],
+			"repro": "npm run test:video-prepare-data"
+		},
+		{
+			"id": "video-product-names",
+			"ordinal": 822,
+			"name": "no file of the promotional video types a current or former product display name; the film reads them from manifest/products.json",
+			"cmd": "node",
+			"args": ["tools/test/test-video-product-names.cjs"],
+			"repro": "npm run test:video-product-names"
+		},
+		{
+			"id": "video-captions",
+			"ordinal": 823,
+			"name": "the promotional film's captions cover every film scene in English and French, follow its timing, keep the French impersonal and spaced, and their WebVTT files and transcript match the catalogs",
+			"cmd": "node",
+			"args": ["tools/test/test-video-captions.cjs"],
+			"repro": "npm run test:video-captions"
+		},
+		{
+			"id": "release-media",
+			"ordinal": 824,
+			"name": "the files the site plays from a GitHub release take their names and URLs from the paths and products manifests, and the workflows' resolver agrees with the page's",
+			"cmd": "node",
+			"args": ["tools/test/test-release-media.cjs"],
+			"repro": "npm run test:release-media"
 		}
 	]
 }

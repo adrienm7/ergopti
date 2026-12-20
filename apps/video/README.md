@@ -50,6 +50,11 @@ not imported by other modules; it is run through the npm scripts below.
   demonstrate; their outputs come from the driver's own hotstring files.
 - `catalog/common/real/`: the unedited real-capture recordings and their
   `clips.json`, written by `npm run capture:screen`.
+- `catalog/languages/<language>/captions.json`: one caption per film scene,
+  `{@app}` for the application's name. `tools/codegen/codegen-video-captions.cjs`
+  (`npm run gen`) times them on the timeline and writes the site's WebVTT files
+  (`apps/site/src/web/static/media/film/captions.<code>.vtt`) and the page's
+  transcript; `test-video-captions` checks them.
 - `catalog/platforms/windows/scenarios.json`: the real-capture scenarios.
 - `_generated/driver-data.json`: written by `src/common/scripts/prepare.mjs`
   at every run, never edited.
@@ -90,8 +95,19 @@ Opens Remotion Studio to preview and scrub every scene (`Promo` is the film,
 npm run render
 ```
 
-Renders the film to `out/ergoptiplus-promo.draft.mp4`, checks it for flicker
-(below), and only then moves it to `out/ergoptiplus-promo.mp4`.
+Renders the film to `out/<asset stem>-promo.draft.mp4`, checks it for flicker
+(below), and only then moves it to `out/<asset stem>-promo.mp4`; the asset stem
+is the application's, from `manifest/products.json`, as is every name the film
+shows. `node src/common/scripts/render.mjs --out <folder>` writes elsewhere.
+
+```bash
+npm run poster
+```
+
+Renders the film's poster, one still of the opening scene, to
+`apps/site/src/web/static/media/film/poster.jpg`. The site shows it before the
+film plays and alone when a build has no release film; it is committed, so
+rerun this after changing the opening scene.
 
 ```bash
 npm run gifs
@@ -166,6 +182,10 @@ own doing. Leave the keyboard and mouse alone while it runs (about a minute).
 - A prediction needs a working AI backend. The film's caption names the one
   used for the capture; edit it in `scenarios.json`.
 
+The recordings are committed catalog data, not rendered at release: a film
+rendered after a visible change of the driver's windows still shows the older
+UI until the clips are captured again.
+
 ## Storyboard
 
 The single plan for the promo film and the README feature GIFs. Scenes, copy
@@ -176,7 +196,7 @@ touching the others.
 ### Intent
 
 - Audience: people who type all day (developers, writers, multilingual users)
-  and have never heard of Ergopti+.
+  and have never heard of the app.
 - Message: one free app that augments typing everywhere on the computer, on
   Windows, macOS and Linux, from the same configuration files. Typing data
   stays local; the AI runs locally or through an API the user chooses.
@@ -189,7 +209,7 @@ touching the others.
 
 | Composition     | Size      | FPS | Length | Output                                   |
 | --------------- | --------- | --- | ------ | ---------------------------------------- |
-| `Promo`         | 1920×1080 | 30  | ~2 min | `out/ergoptiplus-promo.mp4`              |
+| `Promo`         | 1920×1080 | 30  | ~2 min | `out/<asset stem>-promo.mp4`             |
 | `Gif-<feature>` | 1920×1080 | 30  | 6–12 s | `out/gif/<feature>.gif` (scaled to 800w) |
 
 Every scene is designed once at 1920×1080. A feature GIF is the same scene
@@ -235,7 +255,7 @@ Shortcuts, Gestures, Hotstrings, Metrics, Artificial Intelligence.
 | 12  | 9 s  | `screen-time`         | The real screen-time dashboard scrolled to the time per app, then the day's timeline.                                                                                                                          |
 | 13  | 42 s | `ai-*` (×4)           | Prediction with Tab; every app on every system; local models or an API; rewrite, translate, ask.                                                                                                               |
 | 14  | 6 s  | `private`             | Privacy promises.                                                                                                                                                                                              |
-| 15  | 25 s | `real`                | "Ergopti+ in real life.": Notepad, tooltips at the caret, each AI prediction shown then inserted, the waits cut and marked.                                                                                    |
+| 15  | 25 s | `real`                | "<app name> in real life.": Notepad, tooltips at the caret, each AI prediction shown then inserted, the waits cut and marked.                                                                                  |
 | 16  | 5 s  | `outro`               | Name, systems, URL.                                                                                                                                                                                            |
 
 The exact length comes from `catalog/common/timeline.json`.
