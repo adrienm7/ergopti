@@ -12,7 +12,8 @@
  * WHAT THIS HOLDS:
  *   1. Each category's menu declares its enable row, on the platforms that
  *      have an off state; the parents in the main menu declare no greying.
- *   2. The reader rows are the listed ones: a new exception is a decision.
+ *   2. The reader rows and the rows independent of their category's switch
+ *      are the listed ones: a new exception is a decision.
  *   3. The generator refuses a declaration the renderers cannot honour.
  *   4. The reason opens with a short head in every locale.
  *   5. Both renderers apply the rule in their build, and no driver restates a
@@ -51,6 +52,9 @@ const CATEGORIES = {
 	agent: { menu: 'agent_menu', enable: 'agent_mode', platforms: ALL }
 };
 const READERS = ['metrics_menu.show_typing', 'metrics_menu.show_apps'];
+// Rows whose feature does not depend on their menu's switch (maintainer,
+// 2026-12-20: « Anti-veille » stays live while Shortcuts is off).
+const INDEPENDENT = ['shortcuts_menu.keep_awake'];
 
 /**
  * Runs the validator over a one-menu table.
@@ -84,10 +88,12 @@ for (const row of manifest.top_level) {
 }
 
 const readers = [];
+const independent = [];
 for (const [key, rows] of Object.entries(manifest)) {
 	if (!Array.isArray(rows)) continue;
 	for (const row of rows) {
 		if (row?.readable_when_off) readers.push(`${key}.${row.id}`);
+		if (row?.independent_of_category) independent.push(`${key}.${row.id}`);
 		if (row?.submenu_off_reason_key)
 			assert.ok(
 				Object.values(CATEGORIES).some((category) => category.menu === key),
@@ -96,6 +102,24 @@ for (const [key, rows] of Object.entries(manifest)) {
 	}
 }
 assert.deepEqual(readers.sort(), [...READERS].sort(), 'the rows flagged as readers');
+assert.deepEqual(
+	independent.sort(),
+	[...INDEPENDENT].sort(),
+	'the rows independent of their switch'
+);
+
+const independentGroup = { type: 'group', id: 'own', i18n: 'x', independent_of_category: true };
+validating([toggle, independentGroup])();
+assert.throws(validating([independentGroup]), /gated menu/);
+assert.throws(
+	validating([toggle, { ...independentGroup, independent_of_category: 'yes' }]),
+	/gated menu/
+);
+assert.throws(validating([toggle, { ...independentGroup, type: 'check' }]), /group or a command/);
+assert.throws(
+	validating([toggle, { ...independentGroup, type: 'command', readable_when_off: true }]),
+	/live already/
+);
 
 validating([toggle, reader])();
 assert.throws(validating([toggle, toggle]), /one enable row/);
@@ -122,9 +146,11 @@ for (const file of fs.readdirSync(localesDir).filter((name) => name.endsWith('.j
 
 const lua = fs.readFileSync(shared('menu/engine/renderer.lua'), 'utf8');
 assert.match(lua, /apply_category_off\(finished, roles, off_reason_key\)/);
+assert.match(lua, /item\.independent_of_category == true then return "live"/);
 const windows = 'static/ergopti_plus/windows/';
 const ahk = fs.readFileSync(path.join(ROOT, windows, 'menu/engine/manifest_menu.ahk'), 'utf8');
 assert.match(ahk, /_MR_ApplyCategoryOff\(Result, OffRule\)/);
+assert.match(ahk, /_MR_Get\(Item, "independent_of_category", false\)/);
 const keystats = fs.readFileSync(path.join(ROOT, windows, 'metrics/engine/view/ui.ahk'), 'utf8');
 assert.doesNotMatch(keystats, /RequireEnabled/, 'a reader row opens its window with metrics off');
 

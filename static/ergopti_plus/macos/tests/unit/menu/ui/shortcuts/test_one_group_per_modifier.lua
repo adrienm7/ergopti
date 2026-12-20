@@ -108,9 +108,20 @@ helpers.describe("the Shortcuts submenu has one group per modifier", function()
 		helpers.assert_true(wrap ~= nil, "the wrap-text toggle must be drawn with its title")
 		helpers.assert_true(type(wrap.fn) == "function", "the wrap-text toggle must be clickable")
 		-- A section header is drawn with its dash decoration around the label.
+		-- The « Actions et automatisations » section follows the first group
+		-- (2026-12-20); the tap keys come after it, behind a separator.
 		helpers.assert_true(type(rows[5].title) == "string"
-			and rows[5].title:find("menu.shortcuts.header_tap_keys", 1, true) ~= nil,
-			"the tap keys follow the first group under their header")
+			and rows[5].title:find("menu.shortcuts.header_actions", 1, true) ~= nil,
+			"the actions section follows the first group under its header")
+		local tap_header = nil
+		for index, entry in ipairs(rows) do
+			if type(entry.title) == "string" and entry.title:find("menu.shortcuts.header_tap_keys", 1, true) then
+				tap_header = index
+				break
+			end
+		end
+		helpers.assert_true(tap_header ~= nil and tap_header > 6 and rows[tap_header - 1].title == "-",
+			"the tap keys follow the actions section under their header")
 	end)
 
 	-- The maintainer's request of 2026-09-30: the wrap-text toggle reads as its

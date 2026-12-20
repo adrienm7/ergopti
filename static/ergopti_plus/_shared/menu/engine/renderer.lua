@@ -590,7 +590,8 @@ function M.new(deps)
 	---   grey for another cause and still owes the reason; "plain" owes it unless
 	---   already grey, as a caption or a row naming its own reason is.
 	local function off_rule_role(item)
-		if item.submenu_off_reason_key ~= nil or item.readable_when_off == true then return "live" end
+		if item.submenu_off_reason_key ~= nil or item.readable_when_off == true
+			or item.independent_of_category == true then return "live" end
 		if item.disabled_when ~= nil and item.disabled_reason_key == nil and is_for_platform(item) then
 			return "unreasoned"
 		end

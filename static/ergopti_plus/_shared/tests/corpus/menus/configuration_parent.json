@@ -18,10 +18,7 @@
 			"-",
 			"— Accessibility —",
 			"Font of the windows and menus: Default",
-			"Text spacing of the windows: Default",
-			"-",
-			"— Sleep —",
-			"Keep awake"
+			"Text spacing of the windows: Default"
 		],
 		"macos_only": ["macOS permissions…"],
 		"linux_children": {
@@ -47,10 +44,7 @@
 			"-",
 			"— Accessibilité —",
 			"Police des fenêtres et menus : Par défaut",
-			"Espacement du texte des fenêtres : Par défaut",
-			"-",
-			"— Mise en veille —",
-			"Anti-veille"
+			"Espacement du texte des fenêtres : Par défaut"
 		],
 		"macos_only": ["Autorisations macOS…"],
 		"linux_children": {

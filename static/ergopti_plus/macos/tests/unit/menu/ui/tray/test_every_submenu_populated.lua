@@ -453,25 +453,52 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 		-- The windows' reading choices close the submenu, each captioned with its
 		-- current value after its own label.
 		local reading = { "menu.configuration.reading_font", "menu.configuration.reading_spacing" }
-		-- Then the « Anti-veille » submenu under its own header (moved from the
-		-- top level on 2026-11-26).
-		local sleep = { "-", header("menu.configuration.header_sleep"), i18n.get("menu.keep_awake.title") }
-		helpers.assert_eq(#drawn, #expected + #reading + #sleep,
-			"only the reading choices and the « Anti-veille » group follow the proxy row")
+		-- « Anti-veille » left for the Shortcuts menu on 2026-12-20.
+		helpers.assert_eq(#drawn, #expected + #reading, "only the reading choices follow the proxy row")
 		for offset, key in ipairs(reading) do
 			local title = drawn[#expected + offset]
 			local label = i18n.get(key)
 			helpers.assert_eq(title:sub(1, #label), label, "row " .. offset .. " of the reading choices is " .. key)
 		end
-		helpers.assert_eq(table.concat(drawn, " | ", #expected + #reading + 1), table.concat(sleep, " | "))
-		helpers.assert_true(type(rows[#rows].menu) == "table" and #rows[#rows].menu > 0,
-			"the « Anti-veille » row opens its submenu")
 	end)
 
 	-- Uninstall moved from the bottom of Configuration to the bottom of the
 	-- Version / Updates submenu, after a separator. On a source run, which is
 	-- what the suite is unless it stubs the updater, the row stays there greyed
 	-- and names why: « label — head of the reason ».
+	helpers.it("(menu-actions-section) shortcuts: the actions section follows the first group", function()
+		-- Maintainer, 2026-12-20: right after the switch, the restore and the
+		-- clear, « — Actions et automatisations — » holds the workflows editor
+		-- « Anti-veille » (moved from Configuration) and « Caps Word », then a
+		-- separator.
+		local rows = top_submenu("menu.shortcuts.title")
+		helpers.assert_true(type(rows) == "table", "the tray must carry the Shortcuts submenu")
+		local i18n = require("core.i18n.engine.i18n")
+		local drawn = {}
+		for index = 1, 9 do drawn[index] = rows[index] and rows[index].title or "nil" end
+		helpers.assert_eq(table.concat(drawn, " | "), table.concat({
+			i18n.get("menu.shortcuts.enable"),
+			i18n.get("common.restore_recommended"),
+			i18n.get("common.clear_to_system"),
+			"-",
+			"— " .. i18n.get("menu.shortcuts.header_actions") .. " —",
+			i18n.get("menu.shortcuts.user_workflows"),
+			i18n.get("menu.keep_awake.title"),
+			i18n.get("menu.caps_word.title"),
+			"-",
+		}, " | "))
+		helpers.assert_true(rows[5].disabled == true, "the section title is inert")
+		helpers.assert_true(type(rows[7].menu) == "table" and #rows[7].menu > 0,
+			"« Anti-veille » opens its keep-awake rows")
+		helpers.assert_eq(rows[7].menu[1].title, "— " .. i18n.get("menu.keep_awake.header_presets") .. " —",
+			"the keep-awake submenu keeps its contents")
+		helpers.assert_true(type(rows[8].menu) == "table" and #rows[8].menu > 0,
+			"« Caps Word » opens its auto-off settings")
+		for _, row in ipairs(top_submenu("menu.configuration.title") or {}) do
+			helpers.assert_true(row.title ~= i18n.get("menu.keep_awake.title"), "no Anti-veille row in Configuration")
+		end
+	end)
+
 	helpers.it("about: Uninstall closes the submenu, after a separator", function()
 		local rows = top_submenu("menu.about.title")
 		helpers.assert_true(type(rows) == "table" and #rows >= 2, "the tray must carry the About submenu")

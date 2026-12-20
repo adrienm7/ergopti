@@ -19,6 +19,8 @@ local TextPrompt = require("core.ui.ui.text_prompt")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
+local _build_keep_awake = require("menu.ui.builder.keep_awake").build
+
 local _fill = require("menu.ui.builder.dialogs")._fill
 local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
@@ -670,6 +672,9 @@ local function _build_shortcuts(ctx)
 	-- the hotstring catalogue (in its order, with its separators and labels) and
 	-- one per declared pointer kind. Each change is published, then cached, and
 	-- applies to the CapsWord running now from its next event.
+	-- « Anti-veille », in the « Actions et automatisations » section since
+	-- 2026-12-20 (maintainer): its rows are the keep-awake part's, unchanged.
+	group_builders["keep_awake"] = function() return _build_keep_awake() end
 	group_builders["caps_word_auto_off"] = function()
 		local ok_settings, AutoOff = pcall(require, "shortcuts.engine.caps_word_auto_off")
 		local ok_policy, Policy = pcall(require, "keyboard.engine.caps_word_auto_off")
