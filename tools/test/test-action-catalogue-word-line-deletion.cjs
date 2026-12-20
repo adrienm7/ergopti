@@ -37,9 +37,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'static', 'ergopti_plus');
-const LOCALES = path.join(ROOT, 'packages', 'services', 'i18n', 'locales');
+const repoPaths = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
+
+// The driver tree's path id is named after the application.
+const SP = repoPaths.abs(products.name('app', 'slug'));
+const LOCALES = repoPaths.abs('i18n.package', 'locales');
 const Generator = require('../codegen/codegen-action-catalogue.cjs');
 
 const DRIVERS = ['ahk', 'hs', 'linux'];
