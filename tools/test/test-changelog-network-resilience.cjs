@@ -15,6 +15,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -31,8 +33,13 @@ const FEED = fs.readFileSync(
 	path.join(PLUS, '_shared', 'tests', 'corpus', 'updater', 'releases_feed.atom'),
 	'utf8'
 );
-const EN = JSON.parse(
-	fs.readFileSync(path.join(PLUS, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+const EN = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(
+			path.join(PLUS, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'),
+			'utf8'
+		)
+	)
 );
 const RELEASES_PAGE = 'https://github.com/adrienm7/ergopti/releases';
 

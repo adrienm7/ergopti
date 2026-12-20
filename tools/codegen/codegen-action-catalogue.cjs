@@ -51,6 +51,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { fillCatalogue } = require('../lib/products.cjs');
 const toml = require('smol-toml');
 const KeyNames = require('../lib/key-names.cjs');
 const { escapeTableCell: cell } = require('../lib/text-escape.cjs');
@@ -910,7 +911,7 @@ if (require.main === module) {
 		readme = generateReadme(
 			source,
 			fs.readFileSync(path.join(ROOT, README_OUTPUT), 'utf8'),
-			JSON.parse(fs.readFileSync(ENGLISH_LOCALE, 'utf8'))
+			fillCatalogue(JSON.parse(fs.readFileSync(ENGLISH_LOCALE, 'utf8')))
 		);
 	} catch (err) {
 		console.error(`[ERROR] ${err.message}`);

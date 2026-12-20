@@ -27,6 +27,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -102,7 +104,7 @@ for (const { key, on } of TITLES) {
 
 // The second half: no locale may still carry a key that duplicates one of these.
 // A duplicate is not detectable from a driver, only from the catalogue.
-const fr = JSON.parse(fs.readFileSync(path.join(LOCALES, 'fr.json'), 'utf8'));
+const fr = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'fr.json'), 'utf8')));
 const canonical = new Map();
 for (const { key } of TITLES) {
 	if (typeof fr[key] === 'string') canonical.set(fr[key], key);

@@ -64,6 +64,15 @@ Turns a keyboard layout into the files each system installs: the Windows KLC and
 - Change the Windows keyboard layout DLL writer: [`packages/layout/generator/src/common/kbd-dll`](../packages/layout/generator/src/common/kbd-dll)
 - Change the macOS .keylayout and bundle generator: [`packages/layout/generator/src/macos/keylayout_generation`](../packages/layout/generator/src/macos/keylayout_generation)
 
+### hotstrings-web
+
+The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract. (package, `@ergopti/hotstrings-web`)
+
+- The module: [`packages/features/hotstrings-web`](../packages/features/hotstrings-web)
+- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
+- Change the hotstring TOML reader and writer: [`packages/features/hotstrings-web/src/web/toml.ts`](../packages/features/hotstrings-web/src/web/toml.ts)
+- Change the browser's hotstring editor: [`packages/features/hotstrings-web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings-web/src/web/HotstringEditor.svelte)
+
 ### keyviz
 
 Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)

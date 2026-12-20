@@ -34,10 +34,13 @@ import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { runInNewContext } from 'vm';
 import sharedPaths from '../lib/paths.cjs';
+import products from '../lib/products.cjs';
 import menuAvailability from '../lib/menu-row-availability.cjs';
 import startupProjection from '../lib/codegen-startup-tray.cjs';
 import configKeys from '../lib/_generated/config_keys.cjs';
 import { validateTiming } from '../../static/ergopti_plus/_shared/updater/data/schedule.js';
+
+const { fillCatalogue } = products;
 
 const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -154,7 +157,9 @@ function validateChildTemplates(menu) {
 	let english;
 	menuAvailability.validateChildTemplates(menu, (key) => {
 		if (english === undefined) {
-			english = JSON.parse(readFileSync(shared('core/i18n/data/locales/en.json'), 'utf8'));
+			english = fillCatalogue(
+				JSON.parse(readFileSync(shared('core/i18n/data/locales/en.json'), 'utf8'))
+			);
 			if (!english || typeof english !== 'object' || Array.isArray(english))
 				throw new Error('canonical English captions must be a table');
 		}

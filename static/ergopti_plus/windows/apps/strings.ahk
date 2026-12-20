@@ -25,11 +25,13 @@ class BundledAppStrings {
 BundledAppStrings_Load(LocalesDir, Locale) {
 	if BundledAppStrings.loaded
 		throw Error("The bundled app strings are already loaded.")
-	BundledAppStrings.english := JsonParse(FileRead(LocalesDir . "\en.json", "UTF-8"))
+	; The catalogue names the products through {@name} placeholders, which no
+	; JSON escape can hold: they are filled on the raw text (core/i18n/engine/product_names.ahk).
+	BundledAppStrings.english := JsonParse(I18nFillProductNames(FileRead(LocalesDir . "\en.json", "UTF-8")))
 	BundledAppStrings.active := BundledAppStrings.english
 	Path := LocalesDir . "\" . Locale . ".json"
 	if RegExMatch(Locale, "^[a-z][a-z]$") && Locale != "en" && FileExist(Path)
-		BundledAppStrings.active := JsonParse(FileRead(Path, "UTF-8"))
+		BundledAppStrings.active := JsonParse(I18nFillProductNames(FileRead(Path, "UTF-8")))
 	BundledAppStrings.loaded := true
 }
 

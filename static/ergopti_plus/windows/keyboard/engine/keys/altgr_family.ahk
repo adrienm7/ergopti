@@ -265,6 +265,7 @@ AltGrFamilyStartFollowing() {
 }
 
 _AltGrFamilyOnForeground(HWinEventHook, Event, Hwnd, IdObject, IdChild, IdEventThread, EventTime) {
+	HotPath_NoteWinEvent()
 	; A listed game in front enters game mode (and may switch its layout) first.
 	if IsSet(GameChatMode_OnForeground)
 		GameChatMode_OnForeground()

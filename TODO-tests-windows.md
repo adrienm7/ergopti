@@ -125,6 +125,15 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       one, no late key, the layout applied at once. Open the tray menu for a few seconds while moving the pointer:
       the log says « behind a native menu », not « Keyboard hook stall ». Any remaining « Keyboard hook stall » line
       names a culprit (a segment, or a timer span such as `Layout.Poll`, `KL.Flush`, `Process.FocusPoll`); send it.
+- [ ] <!-- field-point: stall_memory_pressure --> **No stall from the UIA worker or the metrics warm-up on a PC out of memory (maintainer's
+      field report, 2026-12-17):** with « Taper un symbole encadre la sélection » on and the PC above 90 % of memory in use (a browser
+      with many tabs, an IDE), type through the day. No « Keyboard hook stall » names `UIA.SelectionPoll` or
+      `UIA.WorkerSpawn`; the log says once « UIA probe worker start deferred: system memory is N% in use » and
+      « … start resumed » when memory frees. With no metrics window open, « Metrics sidecar warm-up deferred: system
+      memory is N% in use » replaces « warm-up started » while memory is short, and a warm-up that runs shows no
+      « KLR cache saved » in prefetch.log within an hour of the previous one (Débogage › « Niveau de log » à DEBUG). Every remaining
+      stall line names a culprit such as `KL.NetWifi`, `KL.IngestTick` or `KL.Sensors`, or « no [HotPath] segment
+      explains it » with its window event count: send the errors log, then wrap a selection to check it still works.
 - [ ] <!-- field-point: ergopti_plus_star_key --> **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
       ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
       with « Ergopti », the first key types j and the second starts ¨.

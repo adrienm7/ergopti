@@ -87,28 +87,28 @@ all are the folder path), `Ergopti+` 26,893 / 3,294, `ErgoptiPlus` 7,608 /
 1,441, `ergoptiplus` 1,066 / 240, `ergopti-plus` 737 / 174, `com.ergoptiplus`
 290 / 100, `ERGOPTI_PLUS` 42 / 21.
 
-| Category                         | Files |  Lines | Largest files                                                                                                                        |
-| -------------------------------- | ----: | -----: | ------------------------------------------------------------------------------------------------------------------------------------ |
-| docs (audits, structure plan)    |   978 | 44,975 | `docs/design/structure-plan/rewrites.tsv` (15,138), `move-map.tsv` (7,964); `docs/audits/**` alone 930 files / 18,336 lines: history |
-| tests (`tools/test`)             |   804 |  4,369 | `verify-change.cjs` (248), `site-semantic-html-allowlist.json` (210), `test-macos-bundle-payload.cjs` (127)                          |
-| i18n locales                     |    36 |  3,916 | 21 locale JSON files, about 183 lines each                                                                                           |
-| other tools                      |   290 |  3,722 | `tools/ci/windows-key-combination-cohort-original-inputs.json` (1,963), `tools/lint/lint-conventions.js` (191)                       |
-| macOS driver                     |   572 |  1,981 | `launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift` (49), `test_release_installer.lua` (31)                                |
-| shared engine and data           |   285 |  1,421 | `settings/data/features/linux_evidence.json` (318), `core/ports/adapters.json` (55), updater release corpora (53)                    |
-| build tools                      |   123 |  1,339 | `tools/build/generators.cjs` (229), `windows_bundle_manifest.json` (117)                                                             |
-| Windows driver                   |   535 |  1,280 | `ErgoptiPlus.ahk` (46), `test_runner_shard.ahk` (40)                                                                                 |
-| Linux driver                     |   264 |    595 | updater and logger tests                                                                                                             |
-| CI workflows                     |    17 |    473 | `ci-linux.yml` (220), `ci-windows.yml` (88), `ci-macos.yml` (87), `ci-release.yml` asset list                                        |
-| website (`src/`)                 |   104 |    465 | `routes/ergopti-plus/menu-gaps.json` (69), `lib/js/siteNavigation.js` (33)                                                           |
-| root files                       |    22 |    186 | `README.md` (55), `.gitignore` (45), `.prettierignore` (25)                                                                          |
-| layout files                     |    39 |    135 | XKB installer and its tests                                                                                                          |
-| app docs and ADRs                |    15 |     93 | `static/ergopti_plus/docs/glossary.md` (14)                                                                                          |
-| project memory                   |     7 |     84 | `maintainer-decisions.md` (43)                                                                                                       |
-| TODO files                       |     4 |     65 |                                                                                                                                      |
-| layout registry                  |     9 |     39 | `index.json` (generated), `ergopti_plus*/meta.toml`                                                                                  |
-| agent skills (`.agents`, mirror) |    20 |     32 | `windows-toolchain/SKILL.md`                                                                                                         |
-| `packages/hotstrings-web`        |     7 |     12 |                                                                                                                                      |
-| SignPath                         |     1 |      3 | `.signpath/artifact-configuration.xml`                                                                                               |
+| Category                           | Files |  Lines | Largest files                                                                                                                        |
+| ---------------------------------- | ----: | -----: | ------------------------------------------------------------------------------------------------------------------------------------ |
+| docs (audits, structure plan)      |   978 | 44,975 | `docs/design/structure-plan/rewrites.tsv` (15,138), `move-map.tsv` (7,964); `docs/audits/**` alone 930 files / 18,336 lines: history |
+| tests (`tools/test`)               |   804 |  4,369 | `verify-change.cjs` (248), `site-semantic-html-allowlist.json` (210), `test-macos-bundle-payload.cjs` (127)                          |
+| i18n locales                       |    36 |  3,916 | 21 locale JSON files, about 183 lines each                                                                                           |
+| other tools                        |   290 |  3,722 | `tools/ci/windows-key-combination-cohort-original-inputs.json` (1,963), `tools/lint/lint-conventions.js` (191)                       |
+| macOS driver                       |   572 |  1,981 | `launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift` (49), `test_release_installer.lua` (31)                                |
+| shared engine and data             |   285 |  1,421 | `settings/data/features/linux_evidence.json` (318), `core/ports/adapters.json` (55), updater release corpora (53)                    |
+| build tools                        |   123 |  1,339 | `tools/build/generators.cjs` (229), `windows_bundle_manifest.json` (117)                                                             |
+| Windows driver                     |   535 |  1,280 | `ErgoptiPlus.ahk` (46), `test_runner_shard.ahk` (40)                                                                                 |
+| Linux driver                       |   264 |    595 | updater and logger tests                                                                                                             |
+| CI workflows                       |    17 |    473 | `ci-linux.yml` (220), `ci-windows.yml` (88), `ci-macos.yml` (87), `ci-release.yml` asset list                                        |
+| website (`src/`)                   |   104 |    465 | `routes/ergopti-plus/menu-gaps.json` (69), `lib/js/siteNavigation.js` (33)                                                           |
+| root files                         |    22 |    186 | `README.md` (55), `.gitignore` (45), `.prettierignore` (25)                                                                          |
+| layout files                       |    39 |    135 | XKB installer and its tests                                                                                                          |
+| app docs and ADRs                  |    15 |     93 | `static/ergopti_plus/docs/glossary.md` (14)                                                                                          |
+| project memory                     |     7 |     84 | `maintainer-decisions.md` (43)                                                                                                       |
+| TODO files                         |     4 |     65 |                                                                                                                                      |
+| layout registry                    |     9 |     39 | `index.json` (generated), `ergopti_plus*/meta.toml`                                                                                  |
+| agent skills (`.agents`, mirror)   |    20 |     32 | `windows-toolchain/SKILL.md`                                                                                                         |
+| `packages/features/hotstrings-web` |     7 |     12 |                                                                                                                                      |
+| SignPath                           |     1 |      3 | `.signpath/artifact-configuration.xml`                                                                                               |
 
 Distinct technical identifiers (excluding `docs/`): 15 `com.ergoptiplus.*`
 values (most-used `com.ergoptiplus.app.hammerspoon` 60, `com.ergoptiplus.app`

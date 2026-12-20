@@ -611,12 +611,17 @@ _UIA_SelectionPollTick() {
 		|| A_TimeIdlePhysical < UIA_SELECTION_IDLE_REQUIRED_MS
 		return
 
+	; A worker that is not ready skips this tick: the poll never falls back to a
+	; UIA call here, and never creates the worker inside its own segment. The
+	; process start waits on the system (655 ms on a PC out of memory, field log
+	; of 2026-12-17 18:59:48), so UIASW_StartWhenQuiet admits it only once input
+	; has paused and memory is available, and times it as UIA.WorkerSpawn.
+	if !UIASW_IsReady() {
+		UIASW_StartWhenQuiet()
+		return
+	}
 	_HpPoll := HotPath_Now()
 	try {
-		if !UIASW_IsReady() {
-			UIASW_Start()
-			return
-		}
 		if UIASW_Request(Context, _UIA_OnSelectionWorkerTerminal) {
 			_UIA_LastProbeHwnd := ActiveHwnd
 			_UIA_LastProbeIdleEpoch := IdleEpoch

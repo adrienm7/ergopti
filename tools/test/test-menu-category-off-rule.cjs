@@ -23,6 +23,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
@@ -110,7 +112,9 @@ assert.throws(
 
 const localesDir = shared('core/i18n/data/locales');
 for (const file of fs.readdirSync(localesDir).filter((name) => name.endsWith('.json'))) {
-	const text = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8'))[REASON_KEY];
+	const text = fillCatalogue(JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8')))[
+		REASON_KEY
+	];
 	assert.equal(typeof text, 'string', `${file} names the reason`);
 	const head = text.split(/[:：]/)[0].trim();
 	assert.ok(head !== text && head.length <= REASON_HEAD_MAX, `${file}: short head "${head}"`);

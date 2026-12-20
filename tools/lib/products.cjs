@@ -116,8 +116,68 @@ function formerFolders(source = manifest) {
 	);
 }
 
+/** A text placeholder: `{@name}`, distinct from the runtime `{name}` slots. */
+const PLACEHOLDER = /\{@([a-z][a-z0-9_]*)\}/g;
+
+/**
+ * The product names a user text spells through a placeholder, by placeholder
+ * name, resolved through the current names (`text_placeholders`).
+ * @param {object} [source] A products manifest (defaults to the committed one).
+ * @returns {Record<string, string>}
+ */
+function textPlaceholders(source = manifest) {
+	const table = source.text_placeholders;
+	if (!table || typeof table !== 'object')
+		throw new Error(`${MANIFEST_REL}: text_placeholders is missing.`);
+	const out = {};
+	for (const [placeholder, ref] of Object.entries(table)) {
+		if (placeholder === '_comment') continue;
+		if (!/^[a-z][a-z0-9_]*$/.test(placeholder))
+			throw new Error(`${MANIFEST_REL}: text placeholder "${placeholder}" is not snake_case.`);
+		const [product, field] = String(ref).split('.');
+		const value = source.products[product]?.current?.[field];
+		if (typeof value !== 'string' || value === '')
+			throw new Error(
+				`${MANIFEST_REL}: text placeholder "${placeholder}" names no current ${ref}.`
+			);
+		out[placeholder] = value;
+	}
+	return out;
+}
+
+/**
+ * Fills every `{@name}` of a user text with its product name.
+ * @param {string} text Catalogue text.
+ * @param {Record<string, string>} [names] Placeholder values (defaults to the manifest's).
+ * @returns {string}
+ * @throws {Error} On a placeholder the manifest does not define.
+ */
+function fillText(text, names = textPlaceholders()) {
+	return text.replace(PLACEHOLDER, (whole, name) => {
+		if (!Object.hasOwn(names, name)) throw new Error(`Unknown product placeholder ${whole}.`);
+		return names[name];
+	});
+}
+
+/**
+ * Fills every string value of a flat catalogue.
+ * @param {Record<string, unknown>} catalogue Parsed locale file.
+ * @returns {Record<string, unknown>} A new catalogue.
+ */
+function fillCatalogue(catalogue) {
+	const names = textPlaceholders();
+	const out = {};
+	for (const [key, value] of Object.entries(catalogue))
+		out[key] = typeof value === 'string' ? fillText(value, names) : value;
+	return out;
+}
+
 module.exports = Object.freeze({
 	MANIFEST_REL,
+	PLACEHOLDER,
+	fillCatalogue,
+	fillText,
+	textPlaceholders,
 	formerFolders,
 	manifest: Object.freeze(manifest),
 	name,

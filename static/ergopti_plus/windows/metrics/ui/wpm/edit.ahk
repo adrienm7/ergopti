@@ -220,7 +220,7 @@ _WPMWidget_ShowEditBar(gui_ref) {
 
 ; The bar: − and + steps, then the done button over the rest of its width.
 _WPMWidget_BuildEditBar(BarW, BarH) {
-	g := _WPMWidget_NewOverlayGui("Ergoptia WPM Edit", false)
+	g := _WPMWidget_NewOverlayGui(Identifiers.ProductNames.ByName["app"] . " WPM Edit", false)
 	try {
 		g.BackColor := WPMWidgetConst.EDIT_BAR_BG
 		g.MarginX := 0

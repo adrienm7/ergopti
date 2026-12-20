@@ -32,3 +32,14 @@ ERGOPTI_FIELD_REPORT_BRANCH_PREFIX="field/"
 ERGOPTI_FIELD_REPORT_FOLDER="docs/field-reports"
 ERGOPTI_FIELD_REPORT_BASE_CONFIG_KEY="ergoptiFieldBase"
 ERGOPTI_FIELD_REPORT_ENVIRONMENT="ERGOPTI_FIELD_RUN_ROOT"
+ERGOPTI_PRODUCT_NAME_APP="Ergoptia"
+ERGOPTI_PRODUCT_NAME_APP_FILE="Ergoptia"
+ERGOPTI_PRODUCT_NAME_LAYOUT="Ergopti"
+ERGOPTI_PRODUCT_NAME_LAYOUT_PLUS="Ergopti+"
+ERGOPTI_PRODUCT_NAME_LAB="Ergopti Lab"
+
+# Fills every {@name} product placeholder of the text read on stdin: a locale
+# value a script read without a JSON parser.
+ergopti_product_fill() {
+	sed -e 's/{@app}/Ergoptia/g' -e 's/{@app_file}/Ergoptia/g' -e 's/{@layout}/Ergopti/g' -e 's/{@layout_plus}/Ergopti+/g' -e 's/{@lab}/Ergopti Lab/g'
+}

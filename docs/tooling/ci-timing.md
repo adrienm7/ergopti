@@ -175,3 +175,28 @@ those minutes. Skipping it for changes that touch no site, shared UI or
 package source (step 2b) would end a Common-only or single-lane run near
 31 to 36 minutes. These are estimates from job timings, to be checked on the
 first narrowed dev runs.
+
+## Changes (2026-12-18): narrowing inside Common and inside a lane
+
+Restructure plan section 9.11, step 2.
+
+1. **Common's site chain only for site changes.** The two E2E jobs, both
+   site builds, their browser tests, the accessibility shards and the judge
+   run only when a changed file reaches a site page or a shared UI window
+   (`common_site` in the plan, counted from the last green site judge). The
+   Common verdict now holds the JS completeness check and admits the skipped
+   chain against the persisted plan; the site deployment of a push that
+   skipped it publishes the site the named green run tested.
+2. **Unit rows of the touched features only.** A lane whose change is only
+   feature sources and tests runs only the Unit rows holding those features'
+   tests, each with that file list; Integration, E2E, Build and Install and
+   launch run whole.
+
+The planner applied to the last 99 dev commits, each pushed alone: the site
+chain is skipped for 44 and runs for 55 (21 shared infrastructure, 12 a tool
+the site jobs run, 10 a file a web source reads, 7 shared UI or data, 4
+unclassified paths, 1 a site source). Without the chain, Common ends after
+its Unit and Integration stages and the verdict, about 25 minutes instead of
+59, so a docs-only push should end near 25 minutes and a single-lane push
+when that lane does (Linux about 31, Windows about 36 before its Unit rows
+narrow). Measured runs: below, once dev has run them.

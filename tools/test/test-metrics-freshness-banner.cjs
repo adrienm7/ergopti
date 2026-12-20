@@ -28,6 +28,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const p = require('path');
 
@@ -55,8 +57,8 @@ check(
 	`${REL}: must expose describe_freshness`
 );
 
-const en = JSON.parse(fs.readFileSync(p.join(LOCALES, 'en.json'), 'utf8'));
-const fr = JSON.parse(fs.readFileSync(p.join(LOCALES, 'fr.json'), 'utf8'));
+const en = fillCatalogue(JSON.parse(fs.readFileSync(p.join(LOCALES, 'en.json'), 'utf8')));
+const fr = fillCatalogue(JSON.parse(fs.readFileSync(p.join(LOCALES, 'fr.json'), 'utf8')));
 // 2026-09-29 14:05 local time
 const AT = new Date(2026, 8, 29, 14, 5).getTime();
 
@@ -181,7 +183,7 @@ check(
 
 // ── 4. Every locale carries the strings and their placeholders ─────────────
 for (const file of fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'))) {
-	const strings = JSON.parse(fs.readFileSync(p.join(LOCALES, file), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(p.join(LOCALES, file), 'utf8')));
 	const placeholders = {
 		'ui_metrics_freshness.stale': ['{date}'],
 		'ui_metrics_freshness.loading': [],

@@ -26,6 +26,10 @@
 					"id": "stage-selection"
 				},
 				{
+					"name": "Select this lot's tests from the change impact plan",
+					"id": "unit-scope"
+				},
+				{
 					"name": "Install Lua 5.4 + luarocks"
 				},
 				{
@@ -41,6 +45,7 @@
 				},
 				{
 					"name": "Run unit + meta tests",
+					"if": "steps.unit-scope.outputs.run == 'true'",
 					"working-directory": "static/ergopti_plus/macos"
 				},
 				{

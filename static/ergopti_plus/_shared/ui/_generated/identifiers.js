@@ -44,5 +44,12 @@ const ERGOPTI_IDENTIFIERS = Object.freeze({
 		folder: 'docs/field-reports',
 		base_config_key: 'ergoptiFieldBase',
 		environment: 'ERGOPTI_FIELD_RUN_ROOT'
+	}),
+	product_names: Object.freeze({
+		app: 'Ergoptia',
+		app_file: 'Ergoptia',
+		layout: 'Ergopti',
+		layout_plus: 'Ergopti+',
+		lab: 'Ergopti Lab'
 	})
 });

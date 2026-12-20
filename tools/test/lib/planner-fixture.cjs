@@ -27,8 +27,10 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/change-verdict.cjs'),
 	repoPaths.rel('tools.test', 'lib/host-prerequisites.cjs'),
 	repoPaths.rel('tools.test', 'lib/host-capabilities.cjs'),
-	// The CI change impact planner owns the file-to-lane rule verify-change uses.
+	// The CI change impact planner owns the file-to-lane rule verify-change uses,
+	// and plans each lane's Unit scope.
 	repoPaths.rel('tools.ci', 'change-impact.cjs'),
+	repoPaths.rel('tools.ci', 'unit-scope.cjs'),
 	// The closed commit scope list, which verify-change checks over a pushed range.
 	repoPaths.rel('tools.lib', 'commit-scopes.cjs'),
 	repoPaths.rel('tools.lib', 'modules.cjs'),

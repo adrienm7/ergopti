@@ -36,6 +36,10 @@ on:
         description: Update channel stamped into the exe, main or dev
         required: true
         type: string
+      unit_scope:
+        description: Unit scope JSON from the change impact plan (mode, rows, files)
+        required: true
+        type: string
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64:
         description: Code-signing PFX, base64; passed on release runs only
@@ -93,27 +97,14 @@ jobs:
     #   layout-matrix: every feature under every class of OS keyboard layout
     #     (AZERTY, QWERTY, US-International, QWERTZ, BEPO, both Ergopti builds)
     #   core: adapters, platform services, shared infrastructure and the runner
+    # The rows come from the change impact plan (tools/ci/unit-scope.cjs), which
+    # reads TEST_MODULE_GROUPS: every category, or, on a narrowed run whose
+    # change is made of feature sources and tests, only the categories holding
+    # those features' tests, each running the listed files alone (--files).
     strategy:
       fail-fast: false
       matrix:
-        module:
-          [
-            meta,
-            llm-server-panel,
-            llm-servers,
-            llm-terminal,
-            llm,
-            config-transition,
-            config-scope-global,
-            config-scope-features,
-            config-updater,
-            hotstrings-shortcuts,
-            keymap-gestures,
-            keystats,
-            ui,
-            layout-matrix,
-            core
-          ]
+        module: ${{ fromJSON(inputs.unit_scope).rows }}
 
     steps:
       - uses: actions/checkout@v4
@@ -311,10 +302,20 @@ jobs:
         timeout-minutes: 10
         run: npm run ci:install-ergopti-altgr-layout
 
+      - name: Select this row's tests from the change impact plan
+        id: unit-scope
+        shell: pwsh
+        env:
+          UNIT_SCOPE: ${{ inputs.unit_scope }}
+        run: |
+          node tools/ci/unit-scope.cjs row windows "${{ matrix.module }}" "$env:RUNNER_TEMP\ahk-unit-files.txt" >> $env:GITHUB_OUTPUT
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run AHK test suite
         shell: pwsh
         timeout-minutes: 125
         env:
+          UNIT_FILES: ${{ steps.unit-scope.outputs.files }}
           ERGOPTI_MANAGED_FIXTURE_ROOT_SCOPE: LocalMachine
           ERGOPTI_AHK_MODULE: ${{ matrix.module }}
           ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
@@ -349,12 +350,13 @@ jobs:
           $qualificationProfile = node -e "const q=require('./tools/ci/dev-release-qualification.cjs'); const p=q.resolveQualificationProfile(q.environmentContext()); if(p)process.stdout.write(p.id)"
           if ($LASTEXITCODE -ne 0) { throw "Qualification policy refused." }
           $qualificationArgument = if ($qualificationProfile) { " --qualification-profile=$qualificationProfile" } else { "" }
+          $filesArgument = if ($env:UNIT_FILES) { " `"--files=$env:UNIT_FILES`"" } else { "" }
           $stdoutFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stdout.log'
           $stderrFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stderr.log'
           . "${{ github.workspace }}\tools\ci\ahk-tap-follower.ps1"
           $tapFollower = New-AhkTapFollower -Path $resultsFile
           $tapFailure = $null
-          $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$qualificationArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+          $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$qualificationArgument$filesArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
           # Retain the native handle while the asynchronous child is alive.
           $null = $proc.Handle
           $sw = [System.Diagnostics.Stopwatch]::StartNew()

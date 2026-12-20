@@ -655,6 +655,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-verdict.cjs"],
 			"repro": "npm run test:push-verdict"
+		},
+		{
+			"id": "js-0564",
+			"ordinal": 811,
+			"name": "A lane's Unit stage runs only the tests of the features a change touches, every row for anything else",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-unit-scope.cjs"],
+			"repro": "node tools/test/test-unit-scope.cjs"
+		},
+		{
+			"id": "js-0565",
+			"ordinal": 812,
+			"name": "The Common verdict accepts a skipped site chain only when the persisted plan skipped it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-common-site-verdict.cjs"],
+			"repro": "node tools/test/test-common-site-verdict.cjs"
 		}
 	]
 }

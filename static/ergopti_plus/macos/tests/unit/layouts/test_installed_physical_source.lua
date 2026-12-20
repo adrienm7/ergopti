@@ -253,6 +253,17 @@ helpers.describe("installed source port: the closed task set", function()
 		world.refuse_code, world.refuse_check = "identity", "app_signature"
 		held, why, transient = port.acquire()
 		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity .. " (failed proof: app_signature)")
+		-- Field report 2026-12-19: the runtime proof names no node, so its refusal lists the tree into the log.
+		local diagnosed = {}
+		local previous = package.loaded["keyboard.adapters.runtime.custody_diagnostic"]
+		package.loaded["keyboard.adapters.runtime.custody_diagnostic"] = {
+			run_once = function(dir) diagnosed[#diagnosed + 1] = dir; return true end,
+		}
+		world.refuse_check = "runtime"
+		held, why = port.acquire()
+		package.loaded["keyboard.adapters.runtime.custody_diagnostic"] = previous
+		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity .. " (failed proof: runtime)")
+		helpers.assert_eq(diagnosed, { require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR })
 		world.refuse_check = "not a token"
 		held, why = port.acquire()
 		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity)

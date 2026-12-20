@@ -95,11 +95,12 @@ function M.request(action, changed, deps)
 			logger.warn("onboarding.ui.menu_start_at_login", "Startup waits for the user's approval in System Settings.")
 			alert("dialog.start_at_login.approval", "informational")
 		end
-		-- A confirmed disable is told: SMAppService.unregister() shows nothing,
-		-- so the click looked dead (field report 2026-12-19). A confirmed enable
-		-- is not: register() already makes macOS post its own « Login Item
-		-- Added » banner, and a second notice would repeat it.
-		if action == "toggle" and state == "disabled" then
+		-- A confirmed change is told both ways, with the same notice as Windows and
+		-- Linux: SMAppService.unregister() shows nothing, so a disable looked dead
+		-- (field report 2026-12-19), and a lone macOS banner for the enable made
+		-- the two directions look unlike (the maintainer, 2026-12-20, option A:
+		-- macOS's own « Login Item Added » still appears beside it).
+		if action == "toggle" and (state == "disabled" or state == "enabled") then
 			local told, err = pcall(function()
 				local i18n = deps.i18n or require("core.i18n.engine.i18n")
 				local notifications = deps.notifications or require("core.ui.engine.notifications")
@@ -107,7 +108,7 @@ function M.request(action, changed, deps)
 					send = function(text, level) return notifications.notify(text, nil, level) end,
 					info = function(fmt, ...) logger.info("onboarding.ui.menu_start_at_login", fmt, ...) end,
 					warn = function(fmt, ...) logger.warn("onboarding.ui.menu_start_at_login", fmt, ...) end,
-				}, i18n.get, false)
+				}, i18n.get, state == "enabled")
 			end)
 			if not told then logger.error("onboarding.ui.menu_start_at_login", "Startup notice failed: %s.", tostring(err)) end
 		end

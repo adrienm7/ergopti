@@ -126,7 +126,8 @@ helpers.describe("real script-action catalogue projection", function()
 				return assert(Json.decode(bytes))
 			end
 			local expected = read("tests/corpus/menus/script_action_original_catalogue_projection.json").locales[language].rows
-			local dictionary = read("core/i18n/data/locales/" .. language .. ".json")
+			-- The real translator fills the product names at load: so does this one.
+			local dictionary = require("core.i18n.engine.product_names").fill_catalogue(read("core/i18n/data/locales/" .. language .. ".json"))
 			local translator = package.loaded["core.i18n.engine.i18n"]
 			translator.get = function(key) return dictionary[key] or key end
 			translator.format = function(key, ...)

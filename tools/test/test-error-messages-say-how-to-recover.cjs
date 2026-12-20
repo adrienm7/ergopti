@@ -15,6 +15,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -342,7 +344,7 @@ const locales = new Map(
 		.filter((name) => name.endsWith('.json'))
 		.map((name) => [
 			name.slice(0, -'.json'.length),
-			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8'))
+			fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8')))
 		])
 );
 const english = locales.get('en');

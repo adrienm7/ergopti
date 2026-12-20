@@ -52,3 +52,11 @@ FIELD_REPORT = {
     "base_config_key": "ergoptiFieldBase",
     "environment": "ERGOPTI_FIELD_RUN_ROOT",
 }
+
+PRODUCT_NAMES = {
+    "app": "Ergoptia",
+    "app_file": "Ergoptia",
+    "layout": "Ergopti",
+    "layout_plus": "Ergopti+",
+    "lab": "Ergopti Lab",
+}

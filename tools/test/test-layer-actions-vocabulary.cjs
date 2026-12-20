@@ -33,6 +33,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
@@ -441,7 +443,9 @@ if (reasonKeys.size === 0)
 		'the vocabulary declares no reason_key: the OS restrictions it documents would be unexplained'
 	);
 for (const file of localeFiles) {
-	const catalogueText = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+	const catalogueText = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'))
+	);
 	for (const key of reasonKeys) {
 		if (!key.startsWith('platform_reason.'))
 			fail(`reason_key "${key}" is not under platform_reason.`);

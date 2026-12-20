@@ -28,6 +28,7 @@
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
+const { fillCatalogue } = require('../lib/products.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { shared, sharedRel } = require('../lib/paths.cjs');
 const { LEAF } = require('../lib/_generated/config_keys.cjs');
@@ -206,7 +207,7 @@ function sourceFiles(groupIds) {
  */
 function buildCatalogue() {
 	const { FLAGS } = loadModule();
-	const en = JSON.parse(fs.readFileSync(EN_LOCALE_PATH, 'utf8'));
+	const en = fillCatalogue(JSON.parse(fs.readFileSync(EN_LOCALE_PATH, 'utf8')));
 	const groups = manifestGroups();
 	const tiers = JSON.parse(fs.readFileSync(PRIORITY_PATH, 'utf8'));
 	for (const key of Object.keys(tiers)) if (key.startsWith('_')) delete tiers[key];

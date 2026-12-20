@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -219,7 +221,7 @@ check(
 );
 
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
-	const locale = JSON.parse(read(path.join(LOCALES, file)));
+	const locale = fillCatalogue(JSON.parse(read(path.join(LOCALES, file))));
 	for (const key of REPORT_KEYS) {
 		const text = locale[key];
 		check(

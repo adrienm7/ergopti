@@ -28,6 +28,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -302,10 +304,10 @@ test('the page loads its scripts in order and its strings exist in 21 locales', 
 		keys.add(`layout_analysis.filter.origin_${origin}`);
 	assert.ok(keys.size >= MIN_KEYS, `only ${keys.size} keys were found`);
 	const order = JSON.parse(read(shared('core', 'i18n', 'data', 'locale_order.json'))).order;
-	const en = JSON.parse(read(path.join(LOCALES_DIR, 'en.json')));
+	const en = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, 'en.json'))));
 	const placeholders = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 	for (const lang of order) {
-		const catalogue = JSON.parse(read(path.join(LOCALES_DIR, `${lang}.json`)));
+		const catalogue = fillCatalogue(JSON.parse(read(path.join(LOCALES_DIR, `${lang}.json`))));
 		for (const key of keys) {
 			assert.equal(typeof catalogue[key], 'string', `${lang}.json lacks ${key}`);
 			assert.deepEqual(placeholders(catalogue[key]), placeholders(en[key]), `${lang} ${key}`);

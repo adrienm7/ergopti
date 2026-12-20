@@ -27,7 +27,7 @@ _TED_NativeWindowTitle() {
 		Locales := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locale_order.json", "UTF-8"))["order"]
 		AssertEqual(21, Locales.Length)
 		for Locale in Locales {
-			Strings := JsonParse(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8"))
+			Strings := JsonParse(I18nFillProductNames(FileRead(_SharedDir . "\core\i18n\data\locales\" . Locale . ".json", "UTF-8")))
 			Label := Strings["common.error_title"]
 			_I18nCache := Map("common.error_title", Label), _I18nCacheLoaded := true
 			Window := _ErrorDialog_NewWindow()
@@ -212,7 +212,7 @@ _TED_ActionsUseTheHostsReport() {
 	try {
 		Performed := []
 		Perform := (Action, Paths, Config, Unused, Snapshot) => (Performed.Push(Map("action", Action, "paths", Paths, "snapshot", Snapshot)), Map("ok", true))
-		Report := Map("text", "# ErgoptiPlus diagnostics`n", "fields", Map("title", "Mod: boom"))
+		Report := Map("text", "# Ergoptia diagnostics`n", "fields", Map("title", "Mod: boom"))
 		Snapshot := _TED_SharingSnapshot()
 		Config := HealthCheck_Config()
 		Shared := HealthCheck_ShareDocument(Snapshot, Config["schema"])

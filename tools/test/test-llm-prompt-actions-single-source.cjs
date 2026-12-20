@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
@@ -101,7 +103,7 @@ for (const file of CATALOGUES) {
 
 // 5. Every locale labels them.
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
-	const strings = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const id of expected.concat([CONFIGURABLE_ACTION])) {
 		const label = strings[`sg_actions.${id}`];
 		check(typeof label === 'string' && label.trim() !== '', `${file} lacks the label of ${id}`);

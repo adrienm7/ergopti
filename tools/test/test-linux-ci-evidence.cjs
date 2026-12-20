@@ -1340,6 +1340,84 @@ function rejects(mutate, pattern) {
 
 verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 
+// A narrowed run scopes the Unit group rows (change-impact.cjs): a row the
+// persisted plan left out records a scoped-out envelope; verify admits it only
+// against that plan, never for a row the plan runs or a distribution row.
+{
+	const { create } = require('../ci/publication-plan.cjs');
+	// A persisted plan binds a full commit SHA; the rows here carry it too.
+	const PLAN_SHA = 'a'.repeat(40);
+	const planFixtures = () => {
+		const state = fixtures();
+		for (const doc of state.evidence) doc.sha = PLAN_SHA;
+		return state;
+	};
+	const plan = (rows) =>
+		create({
+			GITHUB_REPOSITORY: 'adrienm7/ergopti',
+			GITHUB_SHA: PLAN_SHA,
+			GITHUB_RUN_ID: '9',
+			GITHUB_RUN_ATTEMPT: '1',
+			GITHUB_EVENT_NAME: 'push',
+			GITHUB_REF: 'refs/heads/dev',
+			CI_OS_SELECTION: 'all',
+			CI_PLAN_RELEASE: 'false',
+			CI_PLAN_CHANNEL: 'dev',
+			CI_PLAN_LINUX_BUNDLE: 'ErgoptiPlus-linux.tar.gz',
+			CI_PLAN_LANE_WINDOWS: 'false',
+			CI_PLAN_LANE_MACOS: 'false',
+			CI_PLAN_LANE_LINUX: 'true',
+			CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
+			CI_PLAN_UNIT_ROWS_MACOS: 'full',
+			CI_PLAN_UNIT_ROWS_LINUX: rows,
+			CI_PLAN_COMMON_SITE: 'true'
+		});
+	const scopedOut = (state, shard) => {
+		const index = state.evidence.findIndex(
+			(doc) => doc.job === 'test-linux' && doc.shard === shard
+		);
+		state.evidence[index] = {
+			schema_version: 1,
+			job: 'test-linux',
+			shard,
+			sha: PLAN_SHA,
+			architecture: 'X64',
+			distro: 'ubuntu',
+			session: 'not-run-scoped-out',
+			interpreter: 'not-run-scoped-out',
+			subjects: {},
+			scoped_out: true
+		};
+	};
+	const verifyWith = (state, record) =>
+		verifyAggregate({ manifest: MANIFEST, ...state, expectedSha: PLAN_SHA, plan: record });
+	const allowed = planFixtures();
+	for (const shard of ['meta', 'core', 'infra', 'modules', 'ui']) scopedOut(allowed, shard);
+	assert.deepEqual(verifyWith(allowed, plan('scoped:input')).scoped_out, [
+		'meta',
+		'core',
+		'infra',
+		'modules',
+		'ui'
+	]);
+	for (const [label, shard, record] of [
+		['without a plan', 'meta', null],
+		['a row the plan runs', 'input', plan('scoped:input')],
+		['a full plan', 'meta', plan('full')],
+		['a distribution row', 'debian', plan('scoped:input')]
+	]) {
+		const state = planFixtures();
+		scopedOut(state, shard);
+		assert.throws(() => verifyWith(state, record), /scoped out/, label);
+	}
+	// A plan of another source proves nothing.
+	const foreign = planFixtures();
+	scopedOut(foreign, 'meta');
+	const other = plan('scoped:input');
+	other.context.source_sha = 'f'.repeat(40);
+	assert.throws(() => verifyWith(foreign, other));
+}
+
 // A distribution row of the Integration stage always runs: its receipt can be
 // neither missing, duplicated nor replaced by a dated suite deferral.
 for (const distro of INTEGRATION_DISTROS) {

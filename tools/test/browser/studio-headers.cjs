@@ -23,6 +23,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -42,8 +44,8 @@ const TYPES = {
 
 /** The locale's strings, read as the page reads them. */
 function stringsOf(lang) {
-	return JSON.parse(
-		fs.readFileSync(shared('core', 'i18n', 'data', 'locales', `${lang}.json`), 'utf8')
+	return fillCatalogue(
+		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', `${lang}.json`), 'utf8'))
 	);
 }
 

@@ -15,7 +15,12 @@ exports.run = function run(root) {
 	const sandbox = {};
 	sandbox.window = sandbox;
 	vm.createContext(sandbox);
-	for (const name of ['dom_utils.js', 'healthcheck/model.js', 'healthcheck/checks.js'])
+	for (const name of [
+		'dom_utils.js',
+		'_generated/identifiers.js',
+		'healthcheck/model.js',
+		'healthcheck/checks.js'
+	])
 		vm.runInContext(fs.readFileSync(path.join(shared, 'ui', name), 'utf8'), sandbox, {
 			filename: name
 		});

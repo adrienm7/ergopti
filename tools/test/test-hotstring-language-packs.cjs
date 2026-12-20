@@ -29,6 +29,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
@@ -53,7 +55,7 @@ const readToml = (p) => tomlOwnData(parse(fs.readFileSync(p, 'utf8')));
 
 const index = readToml(path.join(HS, '_index.toml'));
 const manifest = readToml(MANIFEST);
-const locales = JSON.parse(fs.readFileSync(LOCALE_NAMES, 'utf8')).locales;
+const locales = fillCatalogue(JSON.parse(fs.readFileSync(LOCALE_NAMES, 'utf8'))).locales;
 const neutralFiles = new Map(
 	(index.menu?.categories_order ?? []).map((stem) => [stem, path.join(HS, `${stem}.toml`)])
 );

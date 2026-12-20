@@ -47,6 +47,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { fillCatalogue } = require('../lib/products.cjs');
 const TOML = require('smol-toml');
 const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
@@ -246,7 +247,7 @@ function loadLocales() {
 	for (const name of fs.readdirSync(LOCALE_DIR).sort()) {
 		if (!name.endsWith('.json')) continue;
 		const text = fs.readFileSync(path.join(LOCALE_DIR, name), 'utf8').replace(/^﻿/, '');
-		locales.set(name.slice(0, -5), JSON.parse(text));
+		locales.set(name.slice(0, -5), fillCatalogue(JSON.parse(text)));
 	}
 	if (!locales.has('en')) throw new Error('the canonical en.json locale is missing');
 	return locales;

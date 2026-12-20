@@ -25,11 +25,11 @@ end
 --- Every locale catalogue as a translate function.
 local function catalogues()
 	local list = {}
-	local index = Json.decode(read(SHARED .. "core/i18n/data/locales/en.json"))
+	local index = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(SHARED .. "core/i18n/data/locales/en.json")))
 	assert(type(index) == "table")
 	for _, code in ipairs({ "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja", "ko", "nl", "no",
 		"pl", "pt", "ru", "sv", "tr", "uk", "zh" }) do
-		local catalogue = Json.decode(read(SHARED .. "core/i18n/data/locales/" .. code .. ".json"))
+		local catalogue = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(read(SHARED .. "core/i18n/data/locales/" .. code .. ".json")))
 		list[#list + 1] = { code = code, translate = function(key) return catalogue[key] or key end }
 	end
 	return list

@@ -330,6 +330,10 @@ KL_Net_VpnTick() {
 ; ============================
 
 KL_Net_Start(TimerFn := SetTimer) {
+		; The recurring probes are native calls on the thread that answers the
+		; keyboard hook (WlanOpenHandle is an RPC to the WLAN service): stall spans
+		; name them when one holds it. The field log of 2026-12-17 had stalls 15 s
+		; apart, the Wi-Fi cadence, with no segment to blame.
 		; Stagger initial fires to avoid a simultaneous WMI + netsh + WinHTTP burst.
 		; Starters are named global functions (not arrow lambdas) because AHK v2
 		; parses (f(), g()) as calling f with g() as an argument, not as a comma
@@ -338,11 +342,11 @@ KL_Net_Start(TimerFn := SetTimer) {
 		; Publish recurring identities in the same transaction as their starters.
 		; The recurring callbacks remain unarmed until their staggered starter fires.
 		return KL_TimerGroupStart(KLNet, [
-				Map("property", "wifi_fn", "callback", KL_Net_WifiTick.Bind(),
+				Map("property", "wifi_fn", "callback", HotPath_TimerSpan("KL.NetWifi", KL_Net_WifiTick.Bind()),
 						"period", 0, "arm", false),
-				Map("property", "reach_fn", "callback", KL_Net_ReachTick.Bind(),
+				Map("property", "reach_fn", "callback", HotPath_TimerSpan("KL.NetReach", KL_Net_ReachTick.Bind()),
 						"period", 0, "arm", false),
-				Map("property", "vpn_fn", "callback", KL_Net_VpnTick.Bind(),
+				Map("property", "vpn_fn", "callback", HotPath_TimerSpan("KL.NetVpn", KL_Net_VpnTick.Bind()),
 						"period", 0, "arm", false),
 				Map("property", "wifi_start_fn", "callback", KL_Net_WifiStarter.Bind(),
 						"period", -5000),

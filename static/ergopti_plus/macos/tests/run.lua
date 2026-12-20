@@ -68,7 +68,8 @@ local RunnerFiles = require("tests.lua.core.runner_files")
 -- substring, so one file or behaviour can be re-run from a red message
 -- arg is the global Lua args table.
 -- --module selects one domain group so CI can shard the suite.
--- --files names a list of test files, the tests of the features a change touches.
+-- --files names a list of test files, the tests of the features a change touches
+-- (or ERGOPTI_TEST_FILES, below).
 local only_filter = nil
 local module_group = nil
 local files_list = nil
@@ -92,6 +93,13 @@ if arg then
 		else module_group = value end
 		index = index + (separated and 2 or 1)
 	end
+end
+-- ERGOPTI_TEST_FILES names the same list as --files: CI passes the Unit rows
+-- the change impact plan scoped this way, so the qualified command stays one
+-- reviewed line. An argument wins; an empty value means the whole group.
+if files_list == nil then
+	local listed = os.getenv("ERGOPTI_TEST_FILES")
+	if listed ~= nil and listed ~= "" then files_list = listed end
 end
 
 -- Inject the hs stub as a global before any test loads source modules

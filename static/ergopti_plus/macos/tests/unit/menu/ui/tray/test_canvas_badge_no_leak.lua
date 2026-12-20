@@ -408,7 +408,8 @@ helpers.describe("canvas badge consumes declared captions and boundary before na
 		helpers.it("preserves the independently frozen active and paused canvas captions: " .. locale, function()
 			with_badge_frame(function(module, effects, _, i18n)
 				local prior = badge_json("tests/corpus/menus/macos_canvas_badge_captions.json").captions[locale]
-				local strings = badge_json("core/i18n/data/locales/" .. locale .. ".json")
+				-- The real translator fills the product names at load: so does this one.
+				local strings = require("core.i18n.engine.product_names").fill_catalogue(badge_json("core/i18n/data/locales/" .. locale .. ".json"))
 				i18n.get = function(key) return strings[key] or key end
 				for _, state in ipairs({ { paused = false, caption = "active" }, { paused = true, caption = "paused" } }) do
 					local body = { title = "Independent native root row" }

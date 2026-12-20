@@ -143,7 +143,7 @@ helpers.describe("canonical physical combination labels", function()
 			local count = 0
 			for _, language in ipairs(locale.locales()) do
 				locale.set_locale_no_reload(language.code)
-				local strings = codec.decode(read(helpers.shared("core/i18n/data/locales/" .. language.code .. ".json")))
+				local strings = require("core.i18n.engine.product_names").fill_catalogue(codec.decode(read(helpers.shared("core/i18n/data/locales/" .. language.code .. ".json"))))
 				local expected = expected_rows(definitions, catalogue, strings)
 				local actual = physical_rows(menu.build_key_combinations({ karabiner = facade }))
 				helpers.assert_eq(#expected, 193, "179 visible pairs and 14 first-key rows; three script-control pairs stay hidden")
@@ -190,7 +190,7 @@ helpers.describe("canonical physical combination labels", function()
 			helpers.assert_eq(#chosen, 3, "the actual equivalent physical pairs exist")
 			local observed = { calls = {}, regenerations = 0, refreshes = 0, accepted = false }
 			local catalogue = require("tap_hold.engine.key_catalog").load(helpers.shared("tap_hold/data/defaults.toml"), "hs")
-			local strings = codec.decode(read(helpers.shared("core/i18n/data/locales/en.json")))
+			local strings = require("core.i18n.engine.product_names").fill_catalogue(codec.decode(read(helpers.shared("core/i18n/data/locales/en.json"))))
 			local expected = expected_rows(chosen, catalogue, strings)
 			local rows = physical_rows(menu.build_key_combinations({ karabiner = remap(chosen, observed),
 				updateMenu = function() observed.refreshes = observed.refreshes + 1 end }))

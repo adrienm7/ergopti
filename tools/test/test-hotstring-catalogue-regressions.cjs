@@ -8,7 +8,7 @@
  * against the SHIPPED catalogue: every rule of the sections a vector names (by
  * default every section « Restore recommended » turns on) is loaded together,
  * then the vector's text is typed key by key through the dependency-free
- * hotstring engine of packages/hotstrings-web, which replays the drivers'
+ * hotstring engine of packages/features/hotstrings-web, which replays the drivers'
  * shared corpus in its own tests. A vector pins what a sentence becomes, so a
  * rule that fires inside another word (« prochaine » gave « prochaîne ») or a
  * correction that stops working fails here, whichever file the rule moved to.
@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { parse } = require('smol-toml');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -34,7 +35,7 @@ const CORPUS = path.join(
 	'catalogue_regression_vectors.json'
 );
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
-const MATCHER = path.join(ROOT, 'packages', 'hotstrings-web', 'src', 'matcher.ts');
+const MATCHER = repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts');
 
 /**
  * The catalogue files and the feature group each one's rows live under.

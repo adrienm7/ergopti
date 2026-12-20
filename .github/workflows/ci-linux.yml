@@ -67,6 +67,10 @@ on:
         description: Linux tarball asset name from the updater release contract
         required: true
         type: string
+      unit_scope:
+        description: Unit scope JSON from the change impact plan (mode, rows, files)
+        required: true
+        type: string
     secrets:
       UPDATE_SIGNING_KEY:
         description: Update asset signing key, PEM; passed on release runs only
@@ -99,6 +103,11 @@ jobs:
   #           (run-linux-distro-unit.sh <distro> unit); the Integration stage
   #           runs the integration group in the same container.
   # Every row records its own unit-<row> subject (test-linux-ci-evidence.cjs).
+  # On a narrowed run the change impact plan (unit_scope, tools/ci/unit-scope.cjs)
+  # may scope the group rows: a row holding the changed features' tests runs
+  # them alone (run.lua --files), any other group row records a scoped-out
+  # envelope that linux-ok admits only against the persisted plan. The
+  # distribution rows always run the whole suite.
   test-linux:
     name: 'Unit tests'
     runs-on: ubuntu-latest
@@ -124,8 +133,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install LuaJIT and native event dependencies
+      - name: Select this row's tests from the change impact plan
         if: matrix.group
+        id: unit-scope
+        env:
+          UNIT_SCOPE: ${{ inputs.unit_scope }}
+        run: node tools/ci/unit-scope.cjs row linux "$LINUX_UNIT_GROUP" "$RUNNER_TEMP/linux-unit-files.txt" >> "$GITHUB_OUTPUT"
+
+      - name: Install LuaJIT and native event dependencies
+        if: matrix.group && steps.unit-scope.outputs.run == 'true'
         # The test runner (tests/run.lua) uses LuaJIT. Test discovery falls
         # back to io.popen("find") when lfs is unavailable — no luarocks needed.
         run: |
@@ -133,13 +149,16 @@ jobs:
           luajit -e 'assert(require("luv"), "native luv integration is mandatory")'
 
       - name: Run the driver unit test suite
-        if: matrix.group
+        if: matrix.group && steps.unit-scope.outputs.run == 'true'
         working-directory: static/ergopti_plus/linux
         # Wrapped in the unified reporter: streams output unchanged, exits with the
         # runner's code (CI gating preserved), and emits GitHub annotations + a JSON
         # summary on failure. report.cjs lives at the repo root tools/.
         id: linux_unit
         shell: bash
+        # A scoped row's --files list reaches run.lua through ERGOPTI_TEST_FILES.
+        env:
+          ERGOPTI_TEST_FILES: ${{ steps.unit-scope.outputs.files }}
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-unit-suite.json"
@@ -186,8 +205,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      # linux-ok admits it only against the persisted plan that left the row out.
+      - name: Record a Unit row the change impact plan left out
+        if: matrix.group && steps.unit-scope.outputs.run == 'false'
+        run: node tools/test/linux-ci-evidence.cjs record-scoped-out --job test-linux --shard "$LINUX_UNIT_GROUP" --output "$RUNNER_TEMP/linux-ci-evidence/test-linux-$LINUX_UNIT_GROUP.json" --sha "$GITHUB_SHA" --architecture "$RUNNER_ARCH"
+
       - name: Record mandatory unit evidence
-        if: matrix.group
+        if: matrix.group && steps.unit-scope.outputs.run == 'true'
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-linux-unit-suite.json"
@@ -6068,6 +6092,13 @@ jobs:
           path: ${{ runner.temp }}/linux-ci-evidence
           merge-multiple: true
 
+      # A scoped-out Unit row is admitted only against the persisted plan.
+      - name: Download the original validated plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-publication-plan-${{ github.sha }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/publication-plan
+
       - name: Assert all mandatory subjects ran and passed
         env:
           NEEDS: ${{ toJSON(needs) }}
@@ -6083,5 +6114,6 @@ jobs:
               --manifest .github/linux-ci-coverage.json \
               --needs "$NEEDS" \
               --evidence-dir "$RUNNER_TEMP/linux-ci-evidence" \
+              --plan "$RUNNER_TEMP/publication-plan/ci-publication-plan.json" \
               --sha "$GITHUB_SHA"
           echo "Linux mandatory evidence verified; deferred qualifications, if any, remain unqualified."

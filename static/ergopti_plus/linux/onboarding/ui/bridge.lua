@@ -125,7 +125,7 @@ local function locale_strings(code)
 		Logger.error(LOG, "Onboarding locale '%s' is invalid.", tostring(code))
 		return nil
 	end
-	return strings
+	return require("core.i18n.engine.product_names").fill_catalogue(strings)
 end
 
 --- The wizard catalogue of this driver, read once from the generated file.

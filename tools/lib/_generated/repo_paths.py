@@ -62,7 +62,7 @@ IDS = {
     "docs.plans": "docs/plans",
     "docs.tooling": "docs/tooling",
     "github.workflows": ".github/workflows",
-    "hotstrings_web": "packages/hotstrings-web",
+    "hotstrings_web": "packages/features/hotstrings-web",
     "keyviz": "packages/layout/keyviz",
     "format": "packages/layout/format",
     "generator": "packages/layout/generator",

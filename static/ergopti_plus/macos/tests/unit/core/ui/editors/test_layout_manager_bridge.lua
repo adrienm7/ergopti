@@ -327,7 +327,7 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 		local order = Json.decode(assert(io.open(Paths.shared("core/i18n/data/locale_order.json"), "rb")):read("*a")).order
 		helpers.assert_eq(#order, 21)
 		for _, code in ipairs(order) do
-			local strings = Json.decode(assert(io.open(Paths.shared("core/i18n/data/locales/" .. code .. ".json"), "rb")):read("*a"))
+			local strings = require("core.i18n.engine.product_names").fill_catalogue(Json.decode(assert(io.open(Paths.shared("core/i18n/data/locales/" .. code .. ".json"), "rb")):read("*a")))
 			helpers.assert_eq(WindowTitles.compose(strings[key]), "Ergopti Lab", code .. ": the whole title is the product name")
 		end
 		helpers.assert_eq(WindowTitles.compose("Paths"), "Ergoptia — Paths", "every other window keeps the brand")

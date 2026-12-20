@@ -229,7 +229,7 @@ _HsTplSourceUrl(Argument, Request, Answer) {
 		if Request.Finished
 			return
 		if !UIASW_IsIdle() {
-			if !UIASW_IsReady() && !UIASW_Start()
+			if !UIASW_IsReady() && !UIASW_StartWhenQuiet(false)
 				return Answer.Call(Map("reason", "not_supported"))
 			if (Request.Remaining() <= Request.Options["poll_ms"])
 				return Answer.Call(Map("reason", "cancelled"))

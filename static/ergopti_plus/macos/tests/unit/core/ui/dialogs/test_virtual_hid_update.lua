@@ -140,7 +140,7 @@ helpers.describe("VirtualHIDDevice driver update offer", function()
 		end
 		helpers.assert_eq(checked, 9, "every refusal reason is covered")
 		local locales = helpers.driver_root() .. "../_shared/core/i18n/data/locales/"
-		local en = hs.json.decode(require("tests.support.source_file").read(locales .. "en.json"))
+		local en = require("core.i18n.engine.product_names").fill_catalogue(hs.json.decode(require("tests.support.source_file").read(locales .. "en.json")))
 		for _, name in ipairs({ "failed_download", "failed_signature", "failed_install", "failed_unavailable" }) do
 			local text = en["karabiner.vhid_update." .. name]
 			helpers.assert_true(type(text) == "string" and text:find("menu", 1, true) ~= nil,

@@ -514,7 +514,7 @@ function M.compositor_focus_status()
 	return _compositor_focus and _compositor_focus.status() or nil
 end
 
---- Whether KWin runs the Ergopti focus script, nil off KDE or before the
+--- Whether KWin runs the application's focus script, nil off KDE or before the
 --- worker says (compositor_focus source.script_state).
 --- @return string|nil "loaded", "not_loaded" or "unanswered"
 function M.compositor_script_state()

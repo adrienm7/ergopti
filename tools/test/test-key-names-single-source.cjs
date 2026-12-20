@@ -25,6 +25,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
@@ -44,7 +46,7 @@ const catalogues = fs
 	.filter((name) => name.endsWith('.json'))
 	.map((name) => ({
 		code: name.replace('.json', ''),
-		data: JSON.parse(fs.readFileSync(path.join(localesDir, name), 'utf8'))
+		data: fillCatalogue(JSON.parse(fs.readFileSync(path.join(localesDir, name), 'utf8')))
 	}));
 if (catalogues.length !== LOCALE_COUNT)
 	errors.push(`expected ${LOCALE_COUNT} catalogues, found ${catalogues.length}`);

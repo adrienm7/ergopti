@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -70,7 +72,7 @@ const problems = [];
 const files = fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'));
 assert.equal(files.length, 21, 'the 21 locales are present');
 for (const name of files) {
-	const strings = JSON.parse(fs.readFileSync(path.join(LOCALES, name), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, name), 'utf8')));
 	const locale = name.slice(0, -'.json'.length);
 	for (const key of HEADED) {
 		const text = strings[key];
