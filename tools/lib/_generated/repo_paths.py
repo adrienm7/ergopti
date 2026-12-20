@@ -62,6 +62,7 @@ IDS = {
     "hotstrings_web": "packages/hotstrings-web",
     "keyviz": "packages/layout/keyviz",
     "analyzer": "packages/analysis/analyzer",
+    "metrics": "packages/services/metrics",
     "optimizer": "packages/analysis/optimizer",
     "corpus.common": "packages/analysis/corpus/catalog/common",
     "corpus.languages": "packages/analysis/corpus/catalog/languages",

@@ -127,6 +127,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `hotstrings_web`                | `packages/hotstrings-web`                               | `{packages}/hotstrings-web`                   |
 | `keyviz`                        | `packages/layout/keyviz`                                | `{packages}/layout/keyviz`                    |
 | `analyzer`                      | `packages/analysis/analyzer`                            | `{packages}/analysis/analyzer`                |
+| `metrics`                       | `packages/services/metrics`                             | `{packages}/services/metrics`                 |
 | `optimizer`                     | `packages/analysis/optimizer`                           | `{packages}/analysis/optimizer`               |
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`               | `{corpus}/catalog/common`                     |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`            | `{corpus}/catalog/languages`                  |

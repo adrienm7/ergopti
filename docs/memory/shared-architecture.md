@@ -1006,6 +1006,19 @@ claiming it honours it, and a new Windows client must route through
 `Resolve-ErgoptiNativeNetworkRoutes` or `SystemProxy_*`, start through
 `ProxyOverride_SpawnWorker`, and join `test-windows-proxy-override-e2e.cjs`.
 
+### project-metrics-package-mount
+
+The shared metrics engine, its SQL and data, and the five `metrics_*.js`
+dashboard helpers live in `packages/services/metrics` (`@ergopti/metrics`);
+`_shared/metrics/engine/`, `_shared/metrics/data/` and those scripts in
+`_shared/ui/` are generated mounts of it (manifest/paths.json `mounts`), so
+the Lua keeps its `metrics.engine.*` names and every driver reads the same
+paths. Its common code makes no OS call: a driver hands its file reader, path
+resolver and time zone (`core.timing.host_zone`) in, and
+`test-metrics-shared-purity` refuses a new one. Action: edit the package,
+never the mount (`npm run gen` rewrites it); a codegen writing a metrics file
+writes into the package's `_generated/`.
+
 ### project-metrics-day-and-correction-semantics
 
 Metrics raw days use the local calendar day and "yesterday" is derived at noon

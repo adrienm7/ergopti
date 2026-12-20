@@ -542,7 +542,7 @@
 		},
 		{
 			"id": "metrics-shared-purity",
-			"ordinal": 813,
+			"ordinal": 814,
 			"name": "no shared metrics engine file opens a file, reads the clock or resolves a driver path; the list of the files that still do only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-shared-purity.cjs"],

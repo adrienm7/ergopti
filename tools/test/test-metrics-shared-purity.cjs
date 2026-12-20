@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Metrics Purity Gate
  * DESCRIPTION:
- * The shared metrics engine becomes the common code of @ergopti/metrics
+ * The shared metrics engine is the common code of @ergopti/metrics
  * (restructure plan section 9.9: the common code stays pure, no OS call). Each
  * driver owns its file system and clock and hands them to the engine, so no
  * shared metrics Lua file opens a file, reads the clock or the environment,
@@ -20,9 +20,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { sharedRel } = require('../lib/paths.cjs');
 
-const ENGINE_REL = sharedRel('metrics', 'engine');
+// The package's common code, the source of the app's _shared/metrics/engine mount.
+const ENGINE_REL = repoPaths.rel('metrics', 'src', 'common');
 
 /** The OS calls a shared engine file may not make, each with its reason. */
 const FORBIDDEN = Object.freeze([
