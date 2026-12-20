@@ -6,7 +6,9 @@
  * right pinky 180, ring 225, middle 270, index 315), translucent keys (100 %
  * saturation, 70 % lightness, 35 % opacity) with an edge 20 points darker,
  * black function keys, light white Noto Sans type and the old frame. The
- * stylesheet is read as text: the package carries no CSS engine.
+ * stylesheet is read as text: the package carries no CSS engine. The face of
+ * a key whose white type read under 7:1 is darkened as little as reaches it,
+ * in its hue; the others keep the old 100 % saturation and 70 % lightness.
  */
 
 import { test } from 'node:test';
@@ -39,23 +41,31 @@ function rule(selector) {
 	);
 }
 
-test('the classic finger hues are the first site rainbow', () => {
-	const hues = {
-		'left.keyviz-finger-index': '0deg',
-		'left.keyviz-finger-middle': '35deg',
-		'left.keyviz-finger-ring': '60deg',
-		'left.keyviz-finger-pinky': '115deg',
-		'right.keyviz-finger-pinky': '180deg',
-		'right.keyviz-finger-ring': '225deg',
-		'right.keyviz-finger-middle': '270deg',
-		'right.keyviz-finger-index': '315deg'
+test('the classic finger hues are the first site rainbow, faces darkened only to 7:1', () => {
+	// [hue, face saturation, face lightness]: the old 100 % and 70 % where white
+	// type reads at 7:1, the least darkening that reaches it elsewhere.
+	const fingers = {
+		'left.keyviz-finger-index': ['0deg', '100%', '70%'],
+		'left.keyviz-finger-middle': ['35deg', '92%', '67.3%'],
+		'left.keyviz-finger-ring': ['60deg', '61%', '51%'],
+		'left.keyviz-finger-pinky': ['115deg', '71%', '58.4%'],
+		'right.keyviz-finger-pinky': ['180deg', '90%', '39.5%'],
+		'right.keyviz-finger-ring': ['225deg', '100%', '70%'],
+		'right.keyviz-finger-middle': ['270deg', '100%', '70%'],
+		'right.keyviz-finger-index': ['315deg', '100%', '70%']
 	};
-	for (const [finger, hue] of Object.entries(hues))
-		assert.equal(
-			rule(`[data-colors='fingers'] ${LOOK} .keyviz-hand-${finger}`)['--keyviz-classic-hue'],
-			hue,
+	for (const [finger, [hue, saturation, lightness]] of Object.entries(fingers)) {
+		const declared = rule(`[data-colors='fingers'] ${LOOK} .keyviz-hand-${finger}`);
+		assert.deepEqual(
+			[
+				declared['--keyviz-classic-hue'],
+				declared['--keyviz-classic-face-saturation'],
+				declared['--keyviz-classic-face-lightness']
+			],
+			[hue, saturation, lightness],
 			finger
 		);
+	}
 });
 
 test('classic keys are translucent, 100 % saturated, 70 % light, with a darker edge', () => {
@@ -63,8 +73,20 @@ test('classic keys are translucent, 100 % saturated, 70 % light, with a darker e
 	assert.equal(root['--keyviz-classic-saturation'], '100%');
 	assert.equal(root['--keyviz-classic-lightness'], '70%');
 	assert.equal(root['--keyviz-classic-opacity'], '35%');
+	// The default hue's face, darkened as little as reaches 7:1.
+	assert.equal(root['--keyviz-classic-hue'], '190deg');
+	assert.equal(root['--keyviz-classic-face-saturation'], '87%');
+	assert.equal(root['--keyviz-classic-face-lightness'], '65.5%');
 	assert.equal(root['--keyviz-classic-text'], '#ffffff');
-	assert.match(rule(`${LOOK} .keyviz-cap`).fill, /^hsla\( var\(--keyviz-classic-hue\),/);
+	// The face takes its own saturation and lightness; the edge and the border the old ones.
+	assert.match(
+		rule(`${LOOK} .keyviz-cap`).fill,
+		/^hsla\( var\(--keyviz-classic-hue\), var\(--keyviz-classic-face-saturation\), var\(--keyviz-classic-face-lightness\),/
+	);
+	assert.match(
+		rule(`${LOOK} .keyviz-cap`).stroke,
+		/^hsla\( var\(--keyviz-classic-hue\), var\(--keyviz-classic-saturation\), var\(--keyviz-classic-lightness\), 30% \)$/
+	);
 	assert.match(
 		rule(`${LOOK} .keyviz-shadow`).fill,
 		/calc\(var\(--keyviz-classic-lightness\) - 20%\), 70% \)$/

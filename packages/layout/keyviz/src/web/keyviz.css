@@ -565,12 +565,26 @@
  * saturated edge under them, a soft drop shadow and light white type; the
  * function keys black. The finger hues are the old site's: not split at an
  * even 45 degrees, which drew better.
+ *
+ * The edge and the border keep the old colours; the face of a key whose white
+ * type read under 7:1 (WCAG 1.4.6) is darkened as little as reaches it, in the
+ * key's own hue (--keyviz-classic-face-saturation and -lightness, measured over
+ * the site's board, maintainer decision of 2026-12-20). The faces that read at
+ * 7:1 keep the old 100 % and 70 %. Old face -> new face, white type before ->
+ * after (the lowest key of each colour on the site):
+ *   default 190°  hsl(190, 100%, 70%) -> hsl(190, 87%, 65.5%)  7.10 -> 7.5:1
+ *   left middle   hsl(35, 100%, 70%)  -> hsl(35, 92%, 67.3%)   7.26 -> 7.5:1
+ *   left ring     hsl(60, 100%, 70%)  -> hsl(60, 61%, 51%)     5.75 -> 7.5:1
+ *   left pinky    hsl(115, 100%, 70%) -> hsl(115, 71%, 58.4%)  6.40 -> 7.5:1
+ *   right pinky   hsl(180, 100%, 70%) -> hsl(180, 90%, 39.5%)  5.39 -> 7.5:1
  */
 .keyviz-root[data-look='classic'] {
 	--keyviz-font: 'Noto Sans', 'Noto Sans Symbols', sans-serif;
 	--keyviz-classic-hue: 190deg;
 	--keyviz-classic-saturation: 100%;
 	--keyviz-classic-lightness: 70%;
+	--keyviz-classic-face-saturation: 87%;
+	--keyviz-classic-face-lightness: 65.5%;
 	--keyviz-classic-opacity: 35%;
 	--keyviz-classic-text: #ffffff;
 	--keyviz-classic-function: rgb(10, 10, 10);
@@ -580,27 +594,43 @@
 
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-index {
 	--keyviz-classic-hue: 0deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
 }
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-middle {
 	--keyviz-classic-hue: 35deg;
+	--keyviz-classic-face-saturation: 92%;
+	--keyviz-classic-face-lightness: 67.3%;
 }
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-ring {
 	--keyviz-classic-hue: 60deg;
+	--keyviz-classic-face-saturation: 61%;
+	--keyviz-classic-face-lightness: 51%;
 }
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-pinky {
 	--keyviz-classic-hue: 115deg;
+	--keyviz-classic-face-saturation: 71%;
+	--keyviz-classic-face-lightness: 58.4%;
 }
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-pinky {
 	--keyviz-classic-hue: 180deg;
+	--keyviz-classic-face-saturation: 90%;
+	--keyviz-classic-face-lightness: 39.5%;
 }
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-ring {
 	--keyviz-classic-hue: 225deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
 }
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-middle {
 	--keyviz-classic-hue: 270deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
 }
 [data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-index {
 	--keyviz-classic-hue: 315deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
 }
 
 .keyviz-root[data-look='classic'] .keyviz-board {
@@ -614,8 +644,8 @@
 .keyviz-root[data-look='classic'] .keyviz-cap {
 	fill: hsla(
 		var(--keyviz-classic-hue),
-		var(--keyviz-classic-saturation),
-		var(--keyviz-classic-lightness),
+		var(--keyviz-classic-face-saturation),
+		var(--keyviz-classic-face-lightness),
 		var(--keyviz-classic-opacity)
 	);
 	stroke: hsla(

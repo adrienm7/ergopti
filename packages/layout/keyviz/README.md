@@ -23,11 +23,11 @@ modules, and the Unicode character names to the page that mounts it.
   for the board with arrow-key movement, Enter or a click on a dead key shows its outputs, on a modifier (Shift, AltGr,
   Caps Lock, Ctrl, a layer key) latches it, with combinations (Shift + AltGr); Escape goes back. Light and dark themes
   at 7:1 contrast, keys at least 44 CSS pixels wide, and a table view of the same data.
-- **Two looks** (`LOOKS`): `contrast`, the default, holds every legend at 7:1; `classic` draws keys as Ergopti's first
-  site did — translucent finger hues along a rainbow, a saturated edge under each key, light white type, the key's
-  first layer centred at 0.4 of a key with the other layers small in its corners, black function keys, Win and Option
-  spelled out. Its lighter keys (cyan, olive, green) hold white type at 5.4:1 to 7:1, AA and not AAA: a page that
-  offers it keeps `contrast` within reach, as the site does behind its accessibility menu's high contrast.
+- **Two looks** (`LOOKS`): `contrast`, the default, holds every legend at 7:1 on light or dark keys; `classic` draws
+  keys as Ergopti's first site did — translucent finger hues along a rainbow, a saturated edge under each key, light
+  white type, the key's first layer centred at 0.4 of a key with the other layers small in its corners, black
+  function keys, Win and Option spelled out. Its white type reads at 7:1 too: the faces of the lighter hues (cyan,
+  olive, green, the default teal) are darkened as little as reaches it, in their hue, their edges kept.
 - **Readable keys:** each layer's character keeps one place on every key (base bottom left, Shift top left, AltGr
   bottom right, Shift + AltGr top right), two layers typing the same character show it once, empty keys are outlined,
   dead keys carry a corner mark, rotated keys keep upright legends, and every legend takes a size from one type scale
@@ -109,8 +109,9 @@ Ergopti's other readers.
 
 The page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,
 `--keyviz-dead`…), `data-theme="dark"` or `"light"` on the root or an ancestor, and `data-colors="fingers"` to colour
-keys by finger. The classic look reads its own properties (`--keyviz-classic-hue`, `-saturation`, `-lightness`,
-`-opacity`), so a page tints a key by setting its hue, as the site does for its frequency heat map.
+keys by finger. The classic look reads its own properties (`--keyviz-classic-hue`, `-saturation`, `-lightness` and
+`-opacity` for the edge and border, `-face-saturation` and `-face-lightness` for the face under the type), so a page
+tints a key by setting its hue and face, as the site does for its frequency heat map.
 
 ## Data
 
