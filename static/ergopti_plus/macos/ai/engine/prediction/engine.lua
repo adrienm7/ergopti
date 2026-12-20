@@ -42,6 +42,7 @@ local Logger           = require("core.logger.engine.logger")
 local InitGuard = require("core.lifecycle.engine.init_guard")
 local Timings          = require("core.timing.engine.timings")
 local TimerScheduler   = require("core.events.timer_scheduler")
+local RelaunchBreaker  = require("core.process.engine.relaunch_breaker")
 local Storage          = require("core.fs.adapters.storage")
 local FileSystem       = require("core.fs.adapters.file_system")
 local JsonCodec        = require("core.fs.adapters.json_codec")
@@ -59,6 +60,8 @@ local _ollama_daemon_recovery_pending = false
 local _ollama_daemon_recovery_inflight = false
 local _ollama_daemon_recovery_generation = 0
 local _ollama_daemon_recovery_timer = nil
+-- Bounds the automatic restarts of the managed daemon; built on first use, reset when recovery retires.
+local _ollama_restart_breaker = nil
 local recover_ollama_daemon
 
 
@@ -498,6 +501,33 @@ local function ollama_runtime_active()
 	return true, "active Ollama runtime"
 end
 
+--- The breaker every automatic restart of the Ollama daemon goes through: a daemon
+--- that fails to start or exits at once is restarted a bounded number of times,
+--- then the user is told once and recovery stops (exit-loop audit 2026-12-20).
+--- @return table breaker
+local function ollama_restart_breaker()
+	if _ollama_restart_breaker ~= nil then return _ollama_restart_breaker end
+	_ollama_restart_breaker = RelaunchBreaker.new({
+		label = "The Ollama daemon",
+		max_attempts = Timings.count("llm", "ollama_daemon_restart_attempts"),
+		-- The recovery retry timer already spaces the attempts (OLLAMA_RECOVERY_RETRY_SEC); the breaker counts them.
+		backoff_ms = 0,
+		stable_ms = Timings.ms("llm", "ollama_daemon_stable_ms"),
+		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
+		logger = Logger,
+		tag = LOG,
+		on_trip = function()
+			local ok, sent = pcall(require("core.ui.engine.notifications").notify,
+				i18n.get("llm.server_ollama_restart_stopped_title"),
+				i18n.get("llm.server_ollama_restart_stopped_body"), "error")
+			if not ok or sent == false then
+				Logger.error(LOG, "The Ollama restart stop could not be shown: %s.", tostring(sent))
+			end
+		end,
+	})
+	return _ollama_restart_breaker
+end
+
 --- Cancels the exact daemon-recovery retry owner.
 --- @return boolean settled
 local function cancel_ollama_recovery_timer()
@@ -526,6 +556,8 @@ local function retire_ollama_daemon_recovery(reason)
 	_ollama_daemon_recovery_pending = false
 	_ollama_daemon_recovery_inflight = false
 	if cancel_ollama_recovery_timer() ~= true then return false end
+	-- A disable or a backend change is the user's new request: the next daemon starts with no early exits.
+	_ollama_restart_breaker = nil
 	Logger.debug(LOG, "Ollama daemon recovery superseded: %s.", tostring(reason))
 	return true
 end
@@ -594,6 +626,17 @@ recover_ollama_daemon = function()
 		return false
 	end
 	local generation = _ollama_daemon_recovery_generation
+	local breaker = ollama_restart_breaker()
+	local admitted, refusal = breaker.admit()
+	if not admitted then
+		if refusal == RelaunchBreaker.TRIPPED then
+			-- The breaker logged its one error and told the user; recovery stops until a disable or backend change.
+			_ollama_daemon_recovery_pending = false
+			return cancel_ollama_recovery_timer()
+		end
+		-- Backing off, or the last admitted restart has not reported its end yet: the retry asks again.
+		return arm_ollama_recovery_retry(generation, "the previous restart has not reported its end")
+	end
 	_ollama_daemon_recovery_inflight = true
 	local callback_ran = false
 	local terminal_owned = false
@@ -611,6 +654,8 @@ recover_ollama_daemon = function()
 		_ollama_daemon_recovery_inflight = false
 		if runtime_guard_available() ~= true then
 			Logger.debug(LOG, "Ollama daemon recovery parked after startup settlement.")
+			-- A parked recovery is not a failed restart; a published daemon keeps its admitted run.
+			if committed ~= true then breaker.abandon() end
 			terminal_owned = true
 			return
 		end
@@ -618,6 +663,8 @@ recover_ollama_daemon = function()
 		if current == nil then
 			Logger.error(LOG, "Ollama daemon recovery settlement identity is unreadable: %s.",
 				tostring(current_reason))
+			-- The retry asks the breaker again: a failed start counts, a published daemon frees its slot.
+			if committed ~= true then breaker.exited(false, tostring(current_reason)) else breaker.abandon() end
 			terminal_owned = arm_ollama_recovery_retry(generation, tostring(current_reason))
 			return
 		end
@@ -626,6 +673,11 @@ recover_ollama_daemon = function()
 			return
 		end
 		if committed ~= true then
+			if breaker.exited(false, tostring(detail)) then
+				_ollama_daemon_recovery_pending = false
+				terminal_owned = true
+				return
+			end
 			terminal_owned = arm_ollama_recovery_retry(generation, tostring(detail))
 			return
 		end
@@ -650,6 +702,10 @@ recover_ollama_daemon = function()
 	if not start_ok or accepted ~= true then
 		_ollama_daemon_recovery_inflight = false
 		if callback_ran == true then return terminal_owned end
+		if breaker.exited(false, tostring(accepted)) then
+			_ollama_daemon_recovery_pending = false
+			return true
+		end
 		return arm_ollama_recovery_retry(generation, tostring(accepted))
 	end
 	return true
@@ -3190,6 +3246,8 @@ end
 --- The API module has already invalidated readiness before calling this method.
 --- @return boolean committed True when recovery ran, parked or was superseded.
 function M.on_ollama_daemon_exit()
+	-- The end of a restarted daemon: a short run counts toward the restart bound.
+	if _ollama_restart_breaker ~= nil then _ollama_restart_breaker.exited(false, "the daemon exited") end
 	_ollama_daemon_recovery_generation = _ollama_daemon_recovery_generation + 1
 	_ollama_daemon_recovery_pending = true
 	_ollama_daemon_recovery_inflight = false

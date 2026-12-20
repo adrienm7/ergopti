@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ 번역 → 일본어 — 현재 문장 번역",
 	"llm.server_mlx_ready_body": "MLX 서버가 준비되었습니다.",
 	"llm.server_ollama_ready_body": "Ollama 서버가 준비되었습니다.",
+	"llm.server_ollama_restart_stopped_body": "Ollama 서버가 시작할 때마다 곧바로 멈춰서 더 이상 다시 시작하지 않습니다. Ollama를 확인한 다음 AI를 껐다가 다시 켜세요.",
+	"llm.server_ollama_restart_stopped_title": "Ollama 중지됨",
 	"llm.server_ready_title": "LLM 활성화",
 	"magickey.repeatcorrections": "★ 키가 마지막으로 입력한 문자를 반복합니다",
 	"magickey.textexpansionemojis": "이모지 확장: voiture★ = 🚗, koala★ = 🐨…",

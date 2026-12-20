@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ 翻译 → 日语 — 翻译当前句子",
 	"llm.server_mlx_ready_body": "MLX 服务器已就绪。",
 	"llm.server_ollama_ready_body": "Ollama 服务器已就绪。",
+	"llm.server_ollama_restart_stopped_body": "Ollama 服务器每次启动后都会立即停止，因此不再重新启动。请检查 Ollama，然后关闭并重新开启 AI。",
+	"llm.server_ollama_restart_stopped_title": "Ollama 已停止",
 	"llm.server_ready_title": "LLM 已激活",
 	"magickey.repeatcorrections": "★ 键重复最后输入的字符",
 	"magickey.textexpansionemojis": "表情扩展: voiture★ = 🚗, koala★ = 🐨…",

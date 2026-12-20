@@ -221,6 +221,17 @@ warmup_initial_delay_ms = 2000
 # Base retry interval for the exponential-backoff warmup retry loop.
 warmup_retry_base_ms = 5000
 
+# macOS: how many restarts in a row of the managed Ollama daemon may end early
+# (a failed start, or a daemon that exits within the stable run below) before
+# the engine stops restarting it, logs one error and tells the user. Without a
+# bound a daemon that exits at once was restarted every 5 s for the whole
+# session (exit-loop audit 2026-12-20). HS: ai/engine/prediction/engine.lua.
+ollama_daemon_restart_attempts = 5
+
+# macOS: how long a restarted Ollama daemon must run before its exit stops
+# counting as a failed restart. HS: ai/engine/prediction/engine.lua.
+ollama_daemon_stable_ms = 60000
+
 # Cap for the warmup retry backoff interval.
 warmup_retry_cap_ms = 60000
 
@@ -1152,17 +1163,6 @@ permissions_assistant_request_grace_ms = 3000
 # HS: onboarding/ui/permission_dialog/assistant.lua.
 permissions_assistant_drag_follow_ms = 500
 
-# Windows: the poll that awaits a pending suspend. AHK: core/lifecycle/engine/lifecycle.ahk.
-suspend_pending_poll_ms = 25
-
-# Windows: how long a reload waits for its successor to ask this instance to
-# close before stopping it and refusing the reload, so a successor held by a
-# hidden modal never keeps configuration writes blocked. A normal reload asks
-# within about two seconds.
-# AHK: core/lifecycle/engine/reload/terminal_handoff.ahk.
-reload_successor_deadline_ms = 30000
-
-# Windows: the delay before the second sweep of stale bundle workspaces, long
 # macOS: how many early exits in a row the drag icon may have before the
 # assistant stops launching it and shows the + path alone. Every follow tick
 # and redraw asks for the icon, so an icon that exits at once was relaunched
@@ -1180,6 +1180,17 @@ permissions_assistant_drag_relaunch_backoff_ms = 2000
 # HS: onboarding/adapters/privacy_settings_drag_panel.lua.
 permissions_assistant_drag_stable_ms = 10000
 
+# Windows: the poll that awaits a pending suspend. AHK: core/lifecycle/engine/lifecycle.ahk.
+suspend_pending_poll_ms = 25
+
+# Windows: how long a reload waits for its successor to ask this instance to
+# close before stopping it and refusing the reload, so a successor held by a
+# hidden modal never keeps configuration writes blocked. A normal reload asks
+# within about two seconds.
+# AHK: core/lifecycle/engine/reload/terminal_handoff.ahk.
+reload_successor_deadline_ms = 30000
+
+# Windows: the delay before the second sweep of stale bundle workspaces, long
 # enough for the replaced driver's images and WebView2 children to be released,
 # short enough to free the disk in the same session. Armed once the registry is
 # loaded: the boot sweep itself runs before it, inside Bundle_Init.

@@ -2921,6 +2921,8 @@
 	"llm.profile.translate_ja.label": "✎ תרגום ← יפנית — תרגום המשפט הנוכחי",
 	"llm.server_mlx_ready_body": "שרת MLX מוכן.",
 	"llm.server_ollama_ready_body": "שרת Ollama מוכן.",
+	"llm.server_ollama_restart_stopped_body": "שרת Ollama נעצר מיד אחרי כל הפעלה, ולכן הוא כבר לא מופעל מחדש. בדקו את Ollama, ואז כבו והפעילו שוב את הבינה המלאכותית.",
+	"llm.server_ollama_restart_stopped_title": "Ollama נעצר",
 	"llm.server_ready_title": "LLM פעיל",
 	"magickey.repeatcorrections": "המקש ★ חוזר על התו האחרון שהוקלד",
 	"magickey.textexpansionemojis": "הרחבת אמוג'י: voiture★ = 🚗, koala★ = 🐨…",
