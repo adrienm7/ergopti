@@ -72,6 +72,9 @@
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
 		"ergopti.linux": "{ergopti}/linux",
+		"layouts.windows_installers": "{layouts}/catalog/platforms/windows",
+		"layouts.macos_bundles": "{layouts}/catalog/platforms/macos/bundles",
+		"layouts.macos_archive": "{layouts}/catalog/platforms/macos/archive",
 		"site.assets": "{site}/static"
 	},
 	"public_tree": ".site-static",
@@ -105,7 +108,10 @@
 		{
 			"url": "layouts",
 			"from": "layouts.web"
-		}
+		},
+		{ "url": "ergopti/windows", "from": "layouts.windows_installers" },
+		{ "url": "ergopti/macos/bundles", "from": "layouts.macos_bundles" },
+		{ "url": "ergopti/macos/0_old", "from": "layouts.macos_archive" }
 	],
 	"_release_media_comment": "Files the site plays from a GitHub release instead of serving them from the public tree: release_media names each one's release asset ({product.field} from manifest/products.json), release_download is the download URL of an asset in the release of a tag. The release job uploads the asset, the publication requires it and the page plays it through apps/site/src/web/lib/releaseMedia.js; nothing commits it.",
 	"release_download": "https://github.com/adrienm7/ergopti/releases/download/{tag}/{asset}",
@@ -410,6 +416,9 @@
 		"layouts": ["static/layouts"],
 		"generator.kbd_dll": ["tools/lib/kbd-dll"],
 		"video": ["video"],
-		"hotstrings_web": ["packages/hotstrings-web"]
+		"hotstrings_web": ["packages/hotstrings-web"],
+		"layouts.windows_installers": ["static/ergopti/windows"],
+		"layouts.macos_bundles": ["static/ergopti/macos/bundles"],
+		"layouts.macos_archive": ["static/ergopti/macos/0_old"]
 	}
 }

@@ -150,5 +150,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`                                | `{corpus}/catalog/common`                                  |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`                             | `{corpus}/catalog/languages`                               |
 | `ergopti.linux`                 | `static/ergopti/linux`                                                   | `{ergopti}/linux`                                          |
+| `layouts.windows_installers`    | `packages/layout/layouts/catalog/platforms/windows`                      | `{layouts}/catalog/platforms/windows`                      |
+| `layouts.macos_bundles`         | `packages/layout/layouts/catalog/platforms/macos/bundles`                | `{layouts}/catalog/platforms/macos/bundles`                |
+| `layouts.macos_archive`         | `packages/layout/layouts/catalog/platforms/macos/archive`                | `{layouts}/catalog/platforms/macos/archive`                |
 
 <!-- END GENERATED: repo-paths table -->
