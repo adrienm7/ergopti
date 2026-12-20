@@ -10,7 +10,7 @@
 # a source checkout keeps them in static/ergopti/linux, outside the copied
 # driver tree, so a checkout install used to fail every layout installation
 # with "the XKB conversion data is not shipped with this driver".
-# The system XKB installer (static/ergopti/linux/xkb_installation/install.sh)
+# The system XKB installer ({ergopti.linux}/xkb_installation/install.sh)
 # ships too, below xkb_system/ with the layout version folders it installs from,
 # laid out as in the checkout: the layout manager runs it through pkexec for
 # « Install for all users » (layouts/engine/registry/system_install.lua), and it
@@ -70,7 +70,7 @@ xkb_helpers_complete() {
 
 # Copies the helpers from a checkout folder below a driver root, exactly the
 # files the daemon reads or runs: the Python converter, the regeneration
-# script, the diagnostic and the tests stay behind, and so does Ergopti++,
+# script, the diagnostic and the tests stay behind, and so does the ++ variant,
 # which the system installer no longer offers.
 # @param $1 Checkout folder (static/ergopti/linux).
 # @param $2 Destination driver root.

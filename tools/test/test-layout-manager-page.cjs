@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const repoPaths = require('../lib/repo-paths.cjs');
 const SHARED = path.resolve(__dirname, '../../static/ergopti_plus/_shared');
 const PAGE = path.join(SHARED, 'ui/layout_manager');
 const source = fs.readFileSync(path.join(PAGE, 'script.js'), 'utf8');
@@ -364,6 +365,21 @@ const SHORTCUT_MENU = {
 // (Ergopti), registering the DLLs the page builds from it, macOS adds any installed
 // layout to the input sources, Linux does it through « Use ». Pinned to the hosts'
 // declarations below.
+/**
+ * The registry ids the Linux pkexec installer covers, read from the keys of
+ * system_install.lua M.LAYOUTS, sorted as its M.ids() returns them.
+ * @returns {string[]}
+ */
+function linuxSystemIds() {
+	const source = fs.readFileSync(
+		repoPaths.abs('ergoptia.linux', 'layouts/engine/registry/system_install.lua'),
+		'utf8'
+	);
+	const layouts = /^M\.LAYOUTS = \{\n([\s\S]*?)\n\}/m.exec(source);
+	assert.ok(layouts, 'system_install.lua declares M.LAYOUTS');
+	return [...layouts[1].matchAll(/^\t([a-z_]+) = \{/gm)].map((match) => match[1]).sort();
+}
+
 const CAPABILITIES = {
 	windows: {
 		install_system: {
@@ -380,7 +396,7 @@ const CAPABILITIES = {
 	linux: {
 		install_system: {
 			scope: 'listed',
-			ids: ['ergopti', 'ergopti_ansi', 'ergopti_plus', 'ergopti_plus_ansi'],
+			ids: linuxSystemIds(),
 			reason: 'layout_manager.reason_system_install_linux'
 		},
 		add_source: { scope: 'none', reason: 'layout_manager.reason_add_source_linux' }
@@ -722,10 +738,15 @@ check('the capabilities pinned here are the ones each host declares', () => {
 	);
 	assert.ok(systemInstall.includes(`M.REASON_OTHER_LAYOUT = "${linuxSystem.reason}"`));
 	assert.ok(systemInstall.includes(`M.REASON_SANDBOX = "${LINUX_SANDBOX_REASON}"`));
-	const layouts = /^M\.LAYOUTS = \{\n([\s\S]*?)\n\}/m.exec(systemInstall);
-	assert.ok(layouts, 'system_install.lua declares M.LAYOUTS');
-	const ids = [...layouts[1].matchAll(/^\t([a-z_]+) = \{/gm)].map((match) => match[1]).sort();
-	assert.deepEqual(ids, linuxSystem.ids);
+	// The listed ids are the shipped catalogue's Linux layouts.
+	const catalogue = repoPaths.abs('layouts.registry');
+	const shipped = JSON.parse(fs.readFileSync(path.join(catalogue, 'index.json'), 'utf8')).layouts;
+	assert.ok(linuxSystem.ids.length > 0, 'Linux lists layouts for « Install for all users »');
+	for (const id of linuxSystem.ids)
+		assert.ok(
+			shipped.some((entry) => entry.id === id && entry.platforms.includes('linux')),
+			`${id} is a shipped Linux layout`
+		);
 	const ahk = read('windows/layouts/ui/layout_manager/init.ahk');
 	assert.ok(ahk.includes('"install_system", Map("scope", "listed", "ids", Ids,'));
 	assert.ok(ahk.includes('"reason", "layout_manager.reason_system_install_windows"'));
@@ -749,7 +770,7 @@ check('the capabilities pinned here are the ones each host declares', () => {
  * @returns {string[]}
  */
 function shippedWindowsSources() {
-	const catalogue = path.resolve(SHARED, '../../../packages/layout/layouts/catalog/common');
+	const catalogue = repoPaths.abs('layouts.registry');
 	const shipped = JSON.parse(fs.readFileSync(path.join(catalogue, 'index.json'), 'utf8'));
 	return shipped.layouts
 		.filter((entry) => Array.isArray(entry.platforms) && entry.platforms.includes('windows'))
@@ -759,16 +780,7 @@ function shippedWindowsSources() {
 
 /** The shipped source of a catalogue layout, as the Windows host sends it. */
 function shippedSource(id) {
-	return fs.readFileSync(
-		path.resolve(
-			SHARED,
-			'../../../packages/layout/layouts/catalog/common',
-			id,
-			'sources',
-			id + '.toml'
-		),
-		'utf8'
-	);
+	return fs.readFileSync(repoPaths.abs('layouts.registry', id, 'sources', id + '.toml'), 'utf8');
 }
 
 // The compiler scripts index.html loads before script.js: the layout editor's

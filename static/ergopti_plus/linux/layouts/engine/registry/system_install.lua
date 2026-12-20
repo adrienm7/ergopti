@@ -4,7 +4,7 @@
 --- MODULE: Layout Install For All Users (Linux)
 --- DESCRIPTION:
 --- The layout manager's « Install for all users » on Linux: runs the system
---- XKB installer (static/ergopti/linux/xkb_installation/install.sh, shipped
+--- XKB installer ({ergopti.linux}/xkb_installation/install.sh, shipped
 --- below the driver in xkb_system/ by install/xkb_helpers.sh) through pkexec,
 --- the desktop's administrator password prompt (maintainer decision,
 --- 2026-12-20). The registry owns the operation slot and the result
@@ -34,6 +34,8 @@
 
 local M = {}
 
+local RepoPaths = require("core.text.engine.repo_paths")
+
 
 
 
@@ -44,7 +46,7 @@ local M = {}
 -- ================================
 
 -- The registry layouts the system installer installs, with its variant and
--- whether the ANSI form is asked (install.sh --variant, --ansi). Ergopti++
+-- whether the ANSI form is asked (install.sh --variant, --ansi). The ++ variant
 -- is not installable (install.sh); any other layout has no system files.
 M.LAYOUTS = {
 	ergopti = { variant = "ergopti", ansi = false },
@@ -53,16 +55,28 @@ M.LAYOUTS = {
 	ergopti_plus_ansi = { variant = "ergopti_plus", ansi = true },
 }
 
--- The layout version folder install.sh installs from (static/ergopti/linux/<it>;
+-- The layout version folder install.sh installs from ({ergopti.linux}/<it>;
 -- tests/unit/layouts/engine/registry/test_system_install.lua pins it to the
 -- newest folder there).
 M.VERSION = "v2_2_1"
+
+--- Where a source checkout keeps the system installer, relative to the driver
+--- root: back over the driver folder's own depth to the repository root, then
+--- into the layout's Linux folder, both named by the paths manifest.
+--- @return string
+local function checkout_candidate()
+	local driver, layout = RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux"]
+	assert(type(driver) == "string" and type(layout) == "string",
+		"the paths manifest names no Linux driver or layout folder")
+	local _, depth = driver:gsub("[^/]+", "")
+	return string.rep("..", depth, "/") .. "/" .. layout .. "/xkb_installation/install.sh"
+end
 
 -- The system installer, relative to the driver root: where the package ships
 -- it (install/xkb_helpers.sh), then where it lives in a source checkout.
 M.SCRIPT_CANDIDATES = {
 	"xkb_system/xkb_installation/install.sh",
-	"../../ergopti/linux/xkb_installation/install.sh",
+	checkout_candidate(),
 }
 
 -- The program pkexec runs: install.sh is shipped without its executable bit.

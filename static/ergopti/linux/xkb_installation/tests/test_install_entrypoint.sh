@@ -360,7 +360,7 @@ run_non_interactive_install() {
     grep -q 'Installation terminée' "$output"
 }
 
-# ErgoptiPlus runs the installer through pkexec, which strips the session from
+# The app runs the installer through pkexec, which strips the session from
 # the environment: the files are installed with --skip-activation (as root),
 # the layout activated with --activate-only (as the user), both --offline so
 # nothing is downloaded or installed as root

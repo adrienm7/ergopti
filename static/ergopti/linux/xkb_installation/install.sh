@@ -21,7 +21,7 @@
 #     and the installed layouts, without privileges, for bug reports;
 #   - the whole run is copied to a log file whose path is printed first;
 #   - `--offline` installs only from the files next to this script and never
-#     downloads code or installs a package, so ErgoptiPlus can run it as root
+#     downloads code or installs a package, so the app can run it as root
 #     through pkexec (linux/layouts/engine/registry/system_install.lua):
 #     `--skip-activation` there, then `--activate-only` as the desktop user,
 #     because pkexec strips the session environment the activation needs.

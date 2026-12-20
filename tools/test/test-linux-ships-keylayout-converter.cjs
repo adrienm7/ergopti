@@ -26,7 +26,7 @@
  *      layout install failed with "the XKB conversion data is not shipped";
  *   7. the system XKB installer « Install for all users » runs through pkexec
  *      ships below xkb_system/ with every module it runs and the layout
- *      version folders it installs from offline (Ergopti++ left behind), where
+ *      version folders it installs from offline (the ++ variant left behind), where
  *      layouts/engine/registry/system_install.lua looks for it.
  * ==============================================================================
  */
@@ -40,6 +40,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -57,7 +58,7 @@ const DRIVER = path.join(DRIVERS, 'linux');
 const HELPERS = path.join(DRIVER, 'install/xkb_helpers.sh');
 const OWNERSHIP = path.join(DRIVER, 'install/ownership.sh');
 const INSTALL_SH = 'static/ergopti_plus/linux/install.sh';
-const SYSTEM_MODULE = 'static/ergopti_plus/linux/layouts/engine/registry/system_install.lua';
+const SYSTEM_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/system_install.lua');
 const SYSTEM_DIR = 'xkb_system';
 
 /** Quotes one value for Bash. */
@@ -250,9 +251,9 @@ function systemInstallerFiles() {
 	return ['install.sh', 'detect_installation_method.sh', ...[...seen].map((n) => `${n}.py`)].sort();
 }
 
-/** The layout files of every version folder install.sh installs from, without Ergopti++. */
+/** The layout files of every version folder install.sh installs from, without the ++ variant. */
 function systemLayoutFiles() {
-	const linux = path.join(ROOT, 'static/ergopti/linux');
+	const linux = repoPaths.abs('ergopti.linux');
 	const out = [];
 	for (const version of fs.readdirSync(linux).filter((name) => /^v\d/.test(name))) {
 		for (const name of fs.readdirSync(path.join(linux, version))) {
@@ -269,15 +270,21 @@ check('the build requires the system XKB installer where the Lua module looks fo
 		.map((name) => `linux/${SYSTEM_DIR}/xkb_installation/${name}`)
 		.filter((file) => !required.includes(file));
 	assert.deepStrictEqual(missing, [], 'REQUIRED_FILES lacks these system installer files');
-	const block = /SCRIPT_CANDIDATES\s*=\s*\{([\s\S]*?)\}/.exec(read(SYSTEM_MODULE));
+	const module = read(SYSTEM_MODULE);
+	const block = /SCRIPT_CANDIDATES\s*=\s*\{([\s\S]*?)\}/.exec(module);
 	assert.ok(block, `${SYSTEM_MODULE} declares no SCRIPT_CANDIDATES`);
-	const candidates = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-	assert.deepStrictEqual(candidates, [
-		`${SYSTEM_DIR}/xkb_installation/install.sh`,
-		'../../ergopti/linux/xkb_installation/install.sh'
-	]);
+	assert.deepStrictEqual(
+		block[1].trim().split(/,\s*/).filter(Boolean),
+		[`"${SYSTEM_DIR}/xkb_installation/install.sh"`, 'checkout_candidate()'],
+		'the packaged installer first, then the checkout one'
+	);
+	// checkout_candidate(): back over the driver folder's depth, then into the
+	// layout's Linux folder, both from the paths manifest.
+	assert.ok(module.includes('RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux"]'));
+	const driver = repoPaths.rel('ergoptia.linux');
+	const checkout = `${Array(driver.split('/').length).fill('..').join('/')}/${repoPaths.rel('ergopti.linux')}/xkb_installation/install.sh`;
 	assert.strictEqual(
-		path.resolve(ROOT, 'static/ergopti_plus/linux', candidates[1]),
+		path.resolve(repoPaths.abs('ergoptia.linux'), checkout),
 		path.join(ROOT, INSTALLER_DIR, 'install.sh'),
 		'the source candidate must resolve to the real system installer'
 	);
