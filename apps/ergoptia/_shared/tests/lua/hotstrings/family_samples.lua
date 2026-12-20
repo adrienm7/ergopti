@@ -51,11 +51,11 @@ local function shipped_entry(data, sample)
 end
 
 --- Loads the samples and resolves each one against its shipped file.
---- @param static_root string Absolute path of the repository's static/ directory.
+--- @param app_root string Absolute path of the app folder, which holds _shared/.
 --- @return table vectors In corpus order, each shaped like a vectors.json vector.
-function M.load(static_root)
-	assert(type(static_root) == "string" and static_root ~= "", "the static/ root is required")
-	local shared = static_root .. "/ergopti_plus/_shared"
+function M.load(app_root)
+	assert(type(app_root) == "string" and app_root ~= "", "the app folder is required")
+	local shared = app_root .. "/_shared"
 	local corpus = Json.decode(read(shared .. "/tests/corpus/hotstrings/family_samples.json"))
 	local manifest = Json.decode(read(shared .. "/menu/data/menu_manifest.json"))
 	local families = assert(manifest.hotstring_category_keys, "the menu manifest lists no hotstring families")
@@ -76,7 +76,7 @@ function M.load(static_root)
 		local data = documents[sample.file]
 		if data == nil then
 			local committed
-			data, committed = Reader.parse(static_root .. "/" .. sample.file)
+			data, committed = Reader.parse(app_root .. "/" .. sample.file)
 			if not committed then error(sample.id .. ": " .. sample.file .. " does not parse", 0) end
 			documents[sample.file] = data
 		end

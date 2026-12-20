@@ -20,7 +20,7 @@ PREIMAGES = (
     (CORE, "9aa96f3ce8e2cc8c07a08f4c0d4630d6a70f82d7959030289b7b0e21c6e7a43a"),
     (UPPER, "0e590ff9f652a92dd40fb9c47dd0d61e98f4eb14f0983918a29b223f9c27a8c7"),
 )
-HEADER_SHA256 = "ca6d4cf40c726ab7c844fdae2bb7ff5dcee476cc2c061944ee76eab385aa1b65"
+HEADER_SHA256 = "7ee00c0419f08e3930fa0a1e58b84bf9af808f26458074ee6e3fd0bc354cd91b"
 
 
 class VHDTransportRefusal(RuntimeError):

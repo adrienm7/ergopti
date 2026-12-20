@@ -4,7 +4,8 @@
 	"products": {
 		"layout": "The keyboard layout: an optimized layout for French and English, published for Windows, macOS and Linux.",
 		"app": "The app that adds {@layout}'s extras on top of the installed layout: tap-holds, hotstrings, the magic and repeat keys, shortcuts and menus, on Windows, macOS and Linux.",
-		"lab": "The web workbench that assembles the layout editor, the keyboard display, the analyzer, the optimizer and the generator."
+		"lab": "The web workbench that assembles the layout editor, the keyboard display, the analyzer, the optimizer and the generator.",
+		"trainer": "The typing trainer: practice with any layout of {@lab}, installed or not, on drills built from the corpus, with live speed and accuracy."
 	},
 	"terms": [
 		{

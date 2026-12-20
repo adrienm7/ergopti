@@ -4,6 +4,11 @@ import Foundation
 import XCTest
 @testable import ErgoptiPlus
 
+/// One updater command URL text under the router's scheme.
+private func command(_ rest: String) -> String {
+	kUpdaterCommandScheme + "://" + rest
+}
+
 /// Ordered record of what the router asked for, shared by both spies.
 private final class Journal {
 	private(set) var events: [String] = []
@@ -74,7 +79,7 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let journal = Journal()
 		let router = boundRouter(journal)
 
-		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: "ergoptiplus://updater/check"))))
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/check")))))
 		XCTAssertEqual(journal.events, ["consent:none", "check"])
 	}
 
@@ -82,7 +87,7 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let journal = Journal()
 		let router = boundRouter(journal)
 
-		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: "ergoptiplus://updater/check/dev"))))
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/check/dev")))))
 		XCTAssertEqual(journal.events, ["select:dev", "consent:none", "check"],
 			"a plain check withdraws any earlier consent: Sparkle asks")
 	}
@@ -94,25 +99,25 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let journal = Journal()
 		let router = boundRouter(journal)
 
-		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: "ergoptiplus://updater/install/dev/v1.2.1-dev.7"))))
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/install/dev/v1.2.1-dev.7")))))
 		XCTAssertEqual(journal.events, ["select:dev", "consent:1.2.1-dev.7", "check"])
 	}
 
 	func testInstallRejectsAnythingButARegistryChannelAndAReleaseTag() throws {
 		let journal = Journal()
 		let router = boundRouter(journal)
-		let rejected = [
-			"ergoptiplus://updater/install/dev/1.2.1",
-			"ergoptiplus://updater/install/dev/v",
-			"ergoptiplus://updater/install/dev/vX",
-			"ergoptiplus://updater/install/dev/v1.2/",
-			"ergoptiplus://updater/install/dev/v1%2E2",
-			"ergoptiplus://updater/install/dev/v1_2",
-			"ergoptiplus://updater/install/beta/v1.2.1",
-			"ergoptiplus://updater/install/v1.2.1",
-			"ergoptiplus://updater/install/dev/v1.2.1/again",
-			"ergoptiplus://updater/install/dev/v1.2.1?x=1",
-			"ergoptiplus://updater/install/dev/v" + String(repeating: "1", count: 64),
+		let rejected: [String] = [
+			command("updater/install/dev/1.2.1"),
+			command("updater/install/dev/v"),
+			command("updater/install/dev/vX"),
+			command("updater/install/dev/v1.2/"),
+			command("updater/install/dev/v1%2E2"),
+			command("updater/install/dev/v1_2"),
+			command("updater/install/beta/v1.2.1"),
+			command("updater/install/v1.2.1"),
+			command("updater/install/dev/v1.2.1/again"),
+			command("updater/install/dev/v1.2.1?x=1"),
+			command("updater/install/dev/v") + String(repeating: "1", count: 64),
 		]
 
 		for rawURL in rejected {
@@ -134,32 +139,32 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let journal = Journal()
 		let router = boundRouter(journal)
 
-		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: "ergoptiplus://updater/channel/main"))))
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/channel/main")))))
 		XCTAssertEqual(journal.events, ["select:main"])
 	}
 
 	func testRejectsEveryNonExactCommandComponent() throws {
 		let journal = Journal()
 		let router = boundRouter(journal)
-		let rejected = [
+		let rejected: [String] = [
 			"https://updater/check",
-			"ergoptiplus://other/check",
-			"ergoptiplus://updater/other",
-			"ergoptiplus://updater/check?again=true",
-			"ergoptiplus://updater/check#fragment",
-			"ergoptiplus://user@updater/check",
-			"ergoptiplus://updater:42/check",
-			"ergoptiplus://updater/check/beta",
-			"ergoptiplus://updater/check/Dev",
-			"ergoptiplus://updater/check/",
-			"ergoptiplus://updater/check/dev/",
-			"ergoptiplus://updater/channel/main/",
-			"ergoptiplus://updater/%63heck",
-			"ergoptiplus://updater/check%2Fdev",
-			"ergoptiplus://updater/check/dev/again",
-			"ergoptiplus://updater/channel",
-			"ergoptiplus://updater/channel/stable",
-			"ergoptiplus://updater/install/dev",
+			command("other/check"),
+			command("updater/other"),
+			command("updater/check?again=true"),
+			command("updater/check#fragment"),
+			command("user@updater/check"),
+			command("updater:42/check"),
+			command("updater/check/beta"),
+			command("updater/check/Dev"),
+			command("updater/check/"),
+			command("updater/check/dev/"),
+			command("updater/channel/main/"),
+			command("updater/%63heck"),
+			command("updater/check%2Fdev"),
+			command("updater/check/dev/again"),
+			command("updater/channel"),
+			command("updater/channel/stable"),
+			command("updater/install/dev"),
 		]
 
 		for rawURL in rejected {
@@ -174,7 +179,7 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let selector = ChannelSelectorSpy(journal)
 		let consent = InstallConsentSpy(journal)
 		let router = UpdaterCommandRouter(knownChannels: ["main", "dev"])
-		let command = try XCTUnwrap(URL(string: "ergoptiplus://updater/check/dev"))
+		let command = try XCTUnwrap(URL(string: command("updater/check/dev")))
 
 		XCTAssertTrue(router.route(command))
 		XCTAssertTrue(router.route(command))
@@ -190,7 +195,7 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		let consent = InstallConsentSpy(journal)
 		let router = UpdaterCommandRouter(knownChannels: ["main", "dev"])
 
-		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: "ergoptiplus://updater/install/dev/v1.2.1-dev.7"))))
+		XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/install/dev/v1.2.1-dev.7")))))
 		XCTAssertEqual(journal.events, [])
 		router.bind(checker, channelSelector: selector, installConsent: consent)
 		XCTAssertEqual(journal.events, ["select:dev", "consent:1.2.1-dev.7", "check"])
@@ -206,7 +211,7 @@ final class UpdaterCommandRouterTests: XCTestCase {
 		router.bind(checker, channelSelector: selector, installConsent: consent)
 
 		for channel in kUpdateChannelFeeds.keys.sorted() {
-			XCTAssertTrue(router.route(try XCTUnwrap(URL(string: "ergoptiplus://updater/channel/" + channel))))
+			XCTAssertTrue(router.route(try XCTUnwrap(URL(string: command("updater/channel/") + channel))))
 		}
 		XCTAssertEqual(journal.events, kUpdateChannelFeeds.keys.sorted().map { "select:" + $0 })
 	}

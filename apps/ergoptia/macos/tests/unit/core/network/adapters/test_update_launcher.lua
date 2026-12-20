@@ -89,7 +89,11 @@ helpers.describe("update_launcher: exact native updater command", function()
 		end)
 
 		helpers.assert_eq(subject.request_install("dev", "v1.2.1-dev.7"), true)
-		helpers.assert_eq(seen, { "ergoptiplus://updater/install/dev/v1.2.1-dev.7" },
+		-- The same command root as the check, so the scheme is spelled once here.
+		subject.request_check("dev")
+		local root, stripped = seen[2]:gsub("check/dev$", "")
+		helpers.assert_eq(stripped, 1, "the check URL ends with its command")
+		helpers.assert_eq(seen[1], root .. "install/dev/v1.2.1-dev.7",
 			"the install must name the channel and the exact release the user chose")
 		helpers.assert_eq(#errors, 0)
 		helpers.assert_eq(#dialogs, 0)

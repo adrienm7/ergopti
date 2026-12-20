@@ -72,14 +72,14 @@ ROWS = (
     (
         "src/share/InstalledRuntimeProcessIdentity.hpp",
         None,
-        "18ba42c7a70110bccbd748d00b373ecc9673177e53d336a4729dca9e0610ebf6",
-        8118,
+        "c65f023c408e76f5b9cd134538735dc3c2de9181bbfcb733a8c856aee1d2cf4f",
+        8359,
     ),
     (
         "src/share/InstalledRuntimePublisher.hpp",
         None,
-        "778168c2e32c601dfb363b3f4f7f168896c0ff25b9e58d31747ea61c0e310720",
-        17969,
+        "e11c16a96b3d5435dd8fe4bcb06b90ad1b0e3fcdc35f56a7a60ac2f5e3a18a0b",
+        18201,
     ),
     (
         "src/share/InstalledRuntimeUpdateApprovalCodec.hpp",
@@ -90,8 +90,8 @@ ROWS = (
     (
         "src/share/InstalledUserConfiguration.hpp",
         None,
-        "c928ee755cf0e93708ae5dd1db3b22d3cf1eb3a619f0b84a24cc6b3a5a3fe9d2",
-        16204,
+        "fcfb3a92ea502a90d6a2cd4e77bd6472c138938eb06ae08afb1077b207a3408f",
+        16448,
     ),
     (
         "src/share/OwnedRuntimeLifecycleContract.h",
@@ -257,9 +257,9 @@ ROWS = (
     ),
     (
         "src/share/remap_runtime_vhd.hpp",
-        "ca6d4cf40c726ab7c844fdae2bb7ff5dcee476cc2c061944ee76eab385aa1b65",
-        "ee88cbcf04ef58d063333f14c52d733d8416e79cad45c8a9aafb1cab7fbd19dc",
-        39755,
+        "7ee00c0419f08e3930fa0a1e58b84bf9af808f26458074ee6e3fd0bc354cd91b",
+        "065f1bb77f172c0a99845c28b057686bcee7272dc2b92277f19abe442d389b01",
+        39999,
     ),
     (
         "vendor/Karabiner-DriverKit-VirtualHIDDevice/include/pqrs/karabiner/driverkit/virtual_hid_device_service/client.hpp",

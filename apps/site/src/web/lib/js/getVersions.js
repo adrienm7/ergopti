@@ -25,22 +25,25 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 
 	switch (name) {
 		case 'kbdedit_exe':
-			files = import.meta.glob('/static/ergopti/windows/*.exe', {
+			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/windows/*.exe', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'kbdedit_kbe':
-			files = import.meta.glob('/static/ergopti/windows/*.kbe', {
+			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/windows/*.kbe', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'macos_keylayout':
-			files = import.meta.glob('/static/ergopti/macos/bundles/zipped_bundles/*.zip', {
-				query: '?url',
-				import: 'default'
-			});
+			files = import.meta.glob(
+				'/packages/layout/layouts/catalog/platforms/macos/bundles/zipped_bundles/*.zip',
+				{
+					query: '?url',
+					import: 'default'
+				}
+			);
 			break;
 		case 'autohotkey':
 			files = import.meta.glob('/apps/ergoptia/windows/*.ahk', {

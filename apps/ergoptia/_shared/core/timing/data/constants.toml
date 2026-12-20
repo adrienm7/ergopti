@@ -1823,6 +1823,11 @@ capture_acquire_attempts = 15
 # HS: keyboard/adapters/runtime/custody_diagnostic.lua.
 runtime_custody_listing_timeout_ms = 10000
 runtime_custody_max_logged_nodes = 40
+# macOS: when the launcher's publisher identity is refused, or a field check
+# runs, its diagnostic reads codesign, xattr and ls about the bundle; each
+# command is retired past this deadline.
+# HS: keyboard/adapters/runtime/launcher_identity_diagnostic.lua.
+launcher_identity_probe_timeout_ms = 10000
 # Linux: a click on the tray rebuilds its menu on a later turn, so the field
 # run's tray check reads the menu again this often, at most this many times,
 # and looks this many submenus deep under a group for a row.

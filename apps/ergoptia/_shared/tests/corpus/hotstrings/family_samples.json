@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"field_semantics": {
 		"family": "A key of hotstring_category_keys in the menu manifest. Every family not excluded must have at least two samples.",
-		"file": "The shipped hotstring file, relative to the repository's static/ directory.",
+		"file": "The shipped hotstring file, relative to the app folder.",
 		"section": "The [[section]] of that file the entry is declared in.",
 		"trigger": "The entry's trigger exactly as the file spells it."
 	},
@@ -15,7 +15,7 @@
 		{
 			"id": "autocorrection.acronyms_tech.api",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "acronyms_tech",
 			"trigger": "api",
 			"buffer": "api",
@@ -29,7 +29,7 @@
 		{
 			"id": "autocorrection.brands_consumer.chatgpt",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "brands_consumer",
 			"trigger": "chatgpt",
 			"buffer": "chatgpt",
@@ -43,7 +43,7 @@
 		{
 			"id": "autocorrection.brands_dev.autohotkey",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "brands_dev",
 			"trigger": "autohotkey",
 			"buffer": "autohotkey",
@@ -57,7 +57,7 @@
 		{
 			"id": "autocorrection.data_science.adaboost",
 			"family": "autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/autocorrection.toml",
 			"section": "data_science",
 			"trigger": "adaboost",
 			"buffer": "adaboost",
@@ -71,7 +71,7 @@
 		{
 			"id": "magic_key.text_expansion_symbols.(1)★",
 			"family": "magic_key",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/magickey.toml",
 			"section": "text_expansion_symbols",
 			"trigger": "(1)★",
 			"buffer": "(1)★",
@@ -85,7 +85,7 @@
 		{
 			"id": "magic_key.text_expansion_symbols_typst.$alpha$",
 			"family": "magic_key",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/magickey.toml",
 			"section": "text_expansion_symbols_typst",
 			"trigger": "$alpha$",
 			"buffer": "$alpha$",
@@ -99,7 +99,7 @@
 		{
 			"id": "magic_key.text_expansion_brands.gh★",
 			"family": "magic_key",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/magickey.toml",
 			"section": "text_expansion_brands",
 			"trigger": "gh★",
 			"buffer": "gh★",
@@ -281,7 +281,7 @@
 		{
 			"id": "french_autocorrection.circumflex.abim",
 			"family": "french_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/french/autocorrection.toml",
 			"section": "circumflex",
 			"trigger": "abim",
 			"buffer": "abim",
@@ -295,7 +295,7 @@
 		{
 			"id": "french_autocorrection.elision.c'",
 			"family": "french_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/french/autocorrection.toml",
 			"section": "elision",
 			"trigger": "c'",
 			"buffer": "c'",
@@ -309,7 +309,7 @@
 		{
 			"id": "french_autocorrection.inversion_hyphen.aije",
 			"family": "french_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/french/autocorrection.toml",
 			"section": "inversion_hyphen",
 			"trigger": "aije",
 			"buffer": "aije",
@@ -323,7 +323,7 @@
 		{
 			"id": "french_magickey.abbreviations_everyday.+m★",
 			"family": "french_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/french/magickey.toml",
 			"section": "abbreviations_everyday",
 			"trigger": "+m★",
 			"buffer": "+m★",
@@ -337,7 +337,7 @@
 		{
 			"id": "french_magickey.ordinals.1ere★",
 			"family": "french_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/french/magickey.toml",
 			"section": "ordinals",
 			"trigger": "1ere★",
 			"buffer": "1ere★",
@@ -351,7 +351,7 @@
 		{
 			"id": "french_magickey.abbreviations_work.cdt★",
 			"family": "french_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/french/magickey.toml",
 			"section": "abbreviations_work",
 			"trigger": "cdt★",
 			"buffer": "cdt★",
@@ -365,7 +365,7 @@
 		{
 			"id": "english_autocorrection.contractions.it's",
 			"family": "english_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/english/autocorrection.toml",
 			"section": "contractions",
 			"trigger": "it's",
 			"buffer": "it's",
@@ -379,7 +379,7 @@
 		{
 			"id": "english_autocorrection.contractions.i'm",
 			"family": "english_autocorrection",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/autocorrection.toml",
+			"file": "_shared/hotstrings/data/catalogue/english/autocorrection.toml",
 			"section": "contractions",
 			"trigger": "i'm",
 			"buffer": "i'm",
@@ -393,7 +393,7 @@
 		{
 			"id": "english_magickey.abbreviations.idk★",
 			"family": "english_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/english/magickey.toml",
 			"section": "abbreviations",
 			"trigger": "idk★",
 			"buffer": "idk★",
@@ -407,7 +407,7 @@
 		{
 			"id": "english_magickey.abbreviations.ty★",
 			"family": "english_magickey",
-			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/magickey.toml",
+			"file": "_shared/hotstrings/data/catalogue/english/magickey.toml",
 			"section": "abbreviations",
 			"trigger": "ty★",
 			"buffer": "ty★",

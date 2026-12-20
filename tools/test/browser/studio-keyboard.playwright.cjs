@@ -90,6 +90,15 @@ const PAGES = Object.freeze([
 		ready: '#input-text[data-emulation-state="ready"]',
 		// The layout list, the text area and « Clear »: a page of three controls, no tabs.
 		minStops: 3
+	},
+	{
+		name: 'Typing trainer',
+		path: UI + 'ergotype/index.html',
+		ready: '#tr-input[data-train-state="ready"]',
+		// The layout list and import, the drill, language and error selects, the
+		// system toggle, the typing field, « Start again » and « New text »; the
+		// drawn keyboard is inert (the « Next » line says the key).
+		minStops: 9
 	}
 ]);
 const VIEWPORT = { width: 1280, height: 900 };

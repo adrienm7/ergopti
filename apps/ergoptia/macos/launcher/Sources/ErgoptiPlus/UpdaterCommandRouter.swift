@@ -32,6 +32,11 @@ protocol UpdateInstallConsenting: AnyObject {
 
 extension SPUUpdater: UpdateChecking {}
 
+/// URL scheme of the menu's updater commands, as the bundle declares it
+/// (the macOS app build script) and update_launcher.lua sends it. The
+/// router's one spelling, so its tests build their URLs from it.
+let kUpdaterCommandScheme = "ergoptiplus"
+
 private let releaseTagDigits: Set<Character> = Set("0123456789")
 private let releaseTagCharacters: Set<Character> =
 	Set("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-")
@@ -83,12 +88,12 @@ final class UpdaterCommandRouter {
 		return characters.dropFirst().allSatisfy { releaseTagCharacters.contains($0) }
 	}
 
-	/// Accepts only `ergoptiplus://updater/check`, `ergoptiplus://updater/check/<channel>`,
-	/// `ergoptiplus://updater/install/<channel>/<tag>` and
-	/// `ergoptiplus://updater/channel/<channel>`, with no authority modifiers.
+	/// Accepts only the updater host's /check, /check/<channel>,
+	/// /install/<channel>/<tag> and /channel/<channel> under
+	/// kUpdaterCommandScheme, with no authority modifiers.
 	@discardableResult
 	func route(_ url: URL) -> Bool {
-		guard url.scheme == "ergoptiplus",
+		guard url.scheme == kUpdaterCommandScheme,
 			url.host == "updater",
 			url.user == nil,
 			url.password == nil,

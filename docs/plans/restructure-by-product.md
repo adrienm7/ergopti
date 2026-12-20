@@ -660,11 +660,33 @@ movable by the rename drill:
      WebView2 virtual host and both bundles name, so it needs the Windows
      and macOS lanes of the rename drill green before it lands, and was not
      done in one pass without a Windows or macOS host to check it.
-     `static/` keeps only the generated mirrors of the remote contracts
-     (`static/layouts/registry`, `static/ergopti/linux`) until the D8 window
-     closes, once the sibling batch has moved `static/ergopti` and
-     `static/layouts`; the structure gate allows a root that holds only
-     mirrors, and `static/` and `src/` are removed when their last mirror ends.
+   - Part 3, next: `static/ergopti/linux`, which the leftovers batch kept
+     for this one. It is not a mirror yet: the Linux installer reads its
+     `xkb_installation` and `xkb_generation` folders (through `paths.env`
+     since part 1), and users paste its `install.sh` (a remote contract).
+     Its XKB generator goes to `packages/layout/generator` and its
+     installer to the app's Linux code, with a generated mirror at
+     `static/ergopti/linux` until D8.
+
+   After part 3, `static/` and `src/` hold only the generated mirrors of
+   the remote contracts (`static/layouts/registry`, `static/ergopti/linux`,
+   `src/shared/layouts/registry`), which the structure gate allows; both
+   folders are removed when their last mirror ends with the D8 window.
+
+Leftovers of `static/` and `src/` (2026-12-20, 19ddf6eb). The released
+layout files of `static/ergopti` joined `@ergopti/layouts`: the KbdEdit
+installers and sources in `catalog/platforms/windows/`, the macOS bundles in
+`catalog/platforms/macos/bundles/` and the archived macOS keylayouts in
+`catalog/platforms/macos/archive/`, named by the anchors
+`layouts.windows_installers`, `layouts.macos_bundles` and
+`layouts.macos_archive`; the site keeps their `/ergopti/windows/`,
+`/ergopti/macos/bundles/` and `/ergopti/macos/0_old/` URLs through public map
+entries. Three folders stay on purpose: `static/ergopti/linux` (a remote
+contract, and the installer reads the XKB files beside it, so it moves with
+the Linux app batch), `src/shared/layouts/registry` and
+`static/layouts/registry` (the generated mirrors of `layouts.registry` until
+D8, not leftovers), and `static/ergopti_plus/old` (the site's kalamine
+version list and the keylayout parity test still read it).
 
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its

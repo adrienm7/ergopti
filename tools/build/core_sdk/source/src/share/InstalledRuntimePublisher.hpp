@@ -56,8 +56,11 @@ inline bool same(const struct stat& a, const struct stat& b) {
       a.st_ctimespec.tv_sec == b.st_ctimespec.tv_sec && a.st_ctimespec.tv_nsec == b.st_ctimespec.tv_nsec;
 }
 inline bool empty_acl(int fd) {
+  errno = 0;
   acl_t acl = acl_get_fd_np(fd, ACL_TYPE_EXTENDED);
-  if (!acl) return false;
+  // Apple's Libc answers NULL with ENOENT for a node without an extended ACL (filesec_get_property): that is
+  // the empty ACL. Reading it as a refusal refused every freshly published runtime (field report 2026-12-20).
+  if (!acl) return errno == ENOENT;
   acl_entry_t entry;
   const bool valid = acl_valid(acl) == 0;
   errno = 0;

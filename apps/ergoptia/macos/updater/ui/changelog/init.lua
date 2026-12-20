@@ -252,7 +252,7 @@ local function install_owner_current(owner)
 	return install_owner_retained(owner)
 end
 
--- The shared UI assets live in …/ergopti_plus/_shared/ui/changelog/. Resolved
+-- The shared UI assets live in the app folder's _shared/ui/changelog/. Resolved
 -- through the single shared-tree resolver (Paths.shared); the trailing slash is
 -- preserved because the consumer concatenates "index.html" onto this directory.
 local ASSETS_DIR = (Paths.shared("ui/changelog") or "") .. "/"

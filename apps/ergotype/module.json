@@ -1,0 +1,20 @@
+{
+	"schema": 1,
+	"name": "ergotype",
+	"kind": "app",
+	"description": "The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window.",
+	"entry": "src/web/index.html",
+	"test": "npm run test:ergotype",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change the trainer's page",
+			"path": "src/web/page.js"
+		}
+	]
+}

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2559,
-		"total": 15134,
-		"app": 14483,
+		"files": 2551,
+		"total": 14972,
+		"app": 14321,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -511,9 +511,6 @@
 			"app": 4
 		},
 		"apps/ergoptia/_shared/tests/lua/error_dialog_core_contract.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/_shared/tests/lua/hotstrings/family_samples.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/_shared/tests/lua/hotstrings/studio_hotstrings_contract.lua": {
@@ -1107,9 +1104,6 @@
 		"apps/ergoptia/linux/tests/unit/core/ui/webview/test_toggle.lua": {
 			"lab": 1
 		},
-		"apps/ergoptia/linux/tests/unit/core/ui/webview/test_webkit_host.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/linux/tests/unit/diagnostics/engine/field_check/test_tray_check.lua": {
 			"app": 6
 		},
@@ -1236,9 +1230,6 @@
 		"apps/ergoptia/macos/ai/ui/menu/models/manager.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/macos/ai/ui/model_browser/init.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/macos/apps/App Cloner.app/Contents/Info.plist": {
 			"app": 1,
 			"reverse_dns": 1
@@ -1280,7 +1271,7 @@
 			"app": 2
 		},
 		"apps/ergoptia/macos/core/fs/engine/paths.lua": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/macos/core/lifecycle/engine/dev_source.lua": {
 			"app": 2
@@ -1517,7 +1508,7 @@
 			"app": 6
 		},
 		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift": {
-			"app": 4
+			"app": 1
 		},
 		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"app": 8,
@@ -1677,9 +1668,6 @@
 		},
 		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/UpdatePromptAccessibilityTests.swift": {
 			"app": 2
-		},
-		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/UpdaterCommandRouterTests.swift": {
-			"app": 22
 		},
 		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift": {
 			"app": 5
@@ -2599,9 +2587,6 @@
 		"apps/ergoptia/macos/tray/adapters/menu.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/macos/updater/ui/changelog/init.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/macos/vendor/remap-runtime/manifest.json": {
 			"app": 7,
 			"reverse_dns": 1
@@ -2991,7 +2976,7 @@
 			"app": 4
 		},
 		"apps/ergoptia/windows/tests/meta/core/i18n/test_json_valid.ahk": {
-			"app": 2
+			"app": 1
 		},
 		"apps/ergoptia/windows/tests/meta/core/lifecycle/engine/reload/test_suspend_watchdog_no_prefix_keywait.ahk": {
 			"app": 5
@@ -3246,7 +3231,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/windows/tests/unit/ai/menu/test_regressions.ahk": {
-			"app": 2
+			"app": 1
 		},
 		"apps/ergoptia/windows/tests/unit/ai/navigation/test_accept_injects_exact_text.ahk": {
 			"app": 1
@@ -4033,9 +4018,6 @@
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
 			"app": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/family_samples.json": {
-			"app": 17
-		},
 		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
 			"app": 1
 		},
@@ -4242,7 +4224,7 @@
 			"app": 1
 		},
 		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
-			"app": 4
+			"app": 2
 		},
 		"packages/services/updater/src/macos/engine/auto_check.lua": {
 			"app": 2
@@ -5909,9 +5891,6 @@
 			"app": 213,
 			"lab": 1
 		},
-		"tools/test/studio-semantic-html-allowlist.json": {
-			"app": 109
-		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
 		},
@@ -6494,7 +6473,7 @@
 			"app": 1
 		},
 		"tools/test/test-keylayout-canonical-parity.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-keylayout-row-options.cjs": {
 			"app": 2
@@ -7661,9 +7640,6 @@
 			"app": 2
 		},
 		"tools/test/test-verify-change-red-classification.cjs": {
-			"app": 1
-		},
-		"tools/test/test-version-compare-contract.cjs": {
 			"app": 1
 		},
 		"tools/test/test-visible-text-is-localized.cjs": {

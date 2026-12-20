@@ -216,13 +216,19 @@ function checkMacosInstallCallers() {
 			sparkle,
 			[
 				'updater/engine/auto_check.lua',
-				'updater/ui/menu_about.lua',
-				'updater/ui/update_check.lua',
-				// The Versions window's click on a feed-only list's newest release.
+				// Every row that names a release, the menu's and the Versions
+				// window's, hands the feed to Sparkle through this one file.
 				'updater/engine/feed_handoff.lua'
 			].sort()
 		),
 		`macOS: Sparkle is asked for an update from an unreviewed file: ${sparkle.join(', ')}`
+	);
+	// A named release installs with no Sparkle prompt, so only a user's click on
+	// the menu row or the update window's button may ask for it.
+	const direct = luaCallers('macos', /UpdateLauncher\.request_install\(/);
+	expect(
+		same(direct, ['updater/ui/menu_about.lua', 'updater/ui/update_check.lua'].sort()),
+		`macOS: a named release is installed from an unreviewed file: ${direct.join(', ')}`
 	);
 	const autoCheck = fs.readFileSync(
 		path.join(DRIVERS, 'macos', 'updater/engine/auto_check.lua'),

@@ -69,7 +69,7 @@ local function release_controller(controller)
 	return released
 end
 
--- The shared UI assets live in …/ergopti_plus/_shared/ui/model_browser/. Resolved
+-- The shared UI assets live in the app folder's _shared/ui/model_browser/. Resolved
 -- through the single shared-tree resolver (Paths.shared); the trailing slash is
 -- preserved because ui_builder concatenates asset filenames directly onto this
 -- directory.

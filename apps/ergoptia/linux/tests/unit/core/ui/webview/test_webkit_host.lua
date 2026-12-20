@@ -28,7 +28,7 @@ end
 
 -- Resolve the driver root so we can test path resolution against real directories.
 -- helpers.driver_root() returns .../linux; the _shared/ui/ dir is at
--- .../ergopti_plus/_shared/ui/ relative to the linux driver.
+-- the app folder's _shared/ui/, relative to the linux driver.
 local DRIVER_ROOT = helpers.driver_root()
 
 helpers.describe("core.ui.ui.webkit_host", function()

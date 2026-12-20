@@ -79,6 +79,20 @@
 					"route": "studio"
 				}
 			]
+		},
+		"trainer": {
+			"_comment": "The typing trainer (maintainer, 2026-12-20; the name is provisional): its page, its package folders and its menu row take their names from here.",
+			"current": {
+				"display": "Ergotype",
+				"slug": "ergotype",
+				"route": "ergotype"
+			},
+			"target": {
+				"display": "Ergotype",
+				"slug": "ergotype",
+				"route": "ergotype"
+			},
+			"former": []
 		}
 	},
 	"text_placeholders": {
@@ -87,7 +101,8 @@
 		"app_file": "app.file_stem",
 		"layout": "layout.display",
 		"layout_plus": "layout.display_plus",
-		"lab": "lab.display"
+		"lab": "lab.display",
+		"trainer": "trainer.display"
 	},
 	"literal_holders": {
 		"_comment": "Tracked files that must spell the current app names literally (Markdown read by users, helpers shipped without the generated files, an #Include resolved at load time, shared corpora). tools/maintainer/rename-product.cjs rewrites every replaced value in them, so a rename needs no hand edit there (maintainer decision, 2026-12-16). History stays as written: the exclude globs, plus manifest/paths.json history.",
@@ -124,7 +139,8 @@
 			"tools/build/owned_runtime_install_acceptance.sh",
 			"tools/dev/collect-macos-field-report.sh",
 			"tools/dev/macos-field-diagnostics.sh",
-			"tools/dev/reset-macos-owned-runtime.sh"
+			"tools/dev/reset-macos-owned-runtime.sh",
+			"tools/test/studio-semantic-html-allowlist.json"
 		],
 		"exclude": [
 			"CHANGELOG*.md",

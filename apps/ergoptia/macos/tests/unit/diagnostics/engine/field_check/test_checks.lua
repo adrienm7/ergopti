@@ -363,6 +363,14 @@ helpers.describe("owned runtime check", function()
 		end }))
 		helpers.assert_eq(signed.install_launcher.value, "possible:certificate")
 		helpers.assert_eq(signed.artifact_receipt.value, "unknown")
+		-- Field report 2026-12-20: « possible:certificate » for a launcher its own proof refused; the probe says why.
+		helpers.assert_eq(signed.launcher_probe.value, "no_launcher")
+		local probed = run("owned_runtime", make_ports({ owned_readiness = function(callback)
+			callback({ unpinned = 0, source = true, helper_present = false, active = 0, launcher_identity = "certificate",
+				launcher_probe = "user_apps:v0:leaf:q0:bundle_ok:acl_deny" })
+		end }))
+		helpers.assert_eq(probed.launcher_probe.value,
+			"user_apps:v0:leaf:q0:bundle_ok:acl_deny")
 	end)
 
 	helpers.it("fails when the stream source is selected at default startup", function()

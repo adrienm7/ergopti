@@ -32,6 +32,7 @@ IDS = {
     "github": ".github",
     "agents": ".agents",
     "lab": "apps/lab",
+    "ergotype": "apps/ergotype",
     "video": "apps/video",
     "ergoptia.shared": "apps/ergoptia/_shared",
     "ergoptia.windows": "apps/ergoptia/windows",
@@ -75,6 +76,7 @@ IDS = {
     "editor": "packages/layout/editor",
     "analyzer": "packages/analysis/analyzer",
     "metrics": "packages/services/metrics",
+    "ergotype.engine": "packages/features/ergotype-engine",
     "optimizer": "packages/analysis/optimizer",
     "ai.package": "packages/services/ai",
     "updater.package": "packages/services/updater",
@@ -82,6 +84,9 @@ IDS = {
     "corpus.common": "packages/analysis/corpus/catalog/common",
     "corpus.languages": "packages/analysis/corpus/catalog/languages",
     "ergopti.linux": "static/ergopti/linux",
+    "layouts.windows_installers": "packages/layout/layouts/catalog/platforms/windows",
+    "layouts.macos_bundles": "packages/layout/layouts/catalog/platforms/macos/bundles",
+    "layouts.macos_archive": "packages/layout/layouts/catalog/platforms/macos/archive",
 }
 
 PRODUCTS = {
@@ -103,6 +108,9 @@ PRODUCTS = {
     "lab.display": "Ergopti Lab",
     "lab.slug": "lab",
     "lab.route": "lab",
+    "trainer.display": "Ergotype",
+    "trainer.slug": "ergotype",
+    "trainer.route": "ergotype",
 }
 
 

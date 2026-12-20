@@ -1,0 +1,35 @@
+<!-- apps/ergotype/src/web/index.html -->
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="typing_trainer.title"></title>
+		<link rel="stylesheet" href="../theme.css" />
+		<script src="../a11y_prefs.js"></script>
+		<script src="../page_locale.js"></script>
+		<link rel="stylesheet" href="../keyviz/web/keyviz.css" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="../theme_choice.js"></script>
+		<script defer src="../_generated/identifiers.js"></script>
+		<script defer src="../i18n.js"></script>
+		<script defer src="../host_bridge.js"></script>
+		<script defer src="../layout_analysis/_generated/analysis_data.js"></script>
+		<script defer src="../layout_analysis/info_popover.js"></script>
+		<script defer src="../layout_analysis/corpus_files.js"></script>
+		<script defer src="../metrics_wpm.js"></script>
+		<script defer src="../layout_try/typing.js"></script>
+		<script defer src="keys.js"></script>
+		<script defer src="drills.js"></script>
+		<script defer src="session.js"></script>
+		<script defer src="stats.js"></script>
+		<script defer src="board.js"></script>
+		<script type="importmap">
+			{ "imports": { "@ergopti/keyviz": "../keyviz/web/index.js" } }
+		</script>
+		<script type="module" src="page.js"></script>
+	</head>
+	<body>
+		<main id="typing-trainer" class="typing-trainer"></main>
+	</body>
+</html>

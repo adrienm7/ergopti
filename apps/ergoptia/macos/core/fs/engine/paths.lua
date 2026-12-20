@@ -97,7 +97,7 @@ function M.find_from_configdir(relative_target, max_steps, required_mode)
 	-- Script-relative fallback: walk up from core/fs/engine/paths.lua's directory.
 	-- This handles setups where hs.configdir = ~/.hammerspoon (a symlink to
 	-- the macos/ sub-tree) and therefore does not reach the repo root that
-	-- holds ergopti_plus/_shared/.
+	-- holds the app folder's _shared/.
 	if _script_dir ~= "" then
 		Logger.debug(LOG, "find_from_configdir('%s'): retrying from script dir '%s'.", relative_target, _script_dir)
 		result = M.find_upward(_script_dir, relative_target, max_steps, required_mode)

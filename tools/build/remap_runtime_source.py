@@ -621,11 +621,11 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
 VHD_DEPENDENCIES = (
     (
         "tools/build/remap_runtime_vhd.hpp",
-        "ca6d4cf40c726ab7c844fdae2bb7ff5dcee476cc2c061944ee76eab385aa1b65",
+        "7ee00c0419f08e3930fa0a1e58b84bf9af808f26458074ee6e3fd0bc354cd91b",
     ),
     (
         "tools/build/remap_runtime_vhd_transport.py",
-        "ffad87a2bad7f75a6b0b6d43b8cd1790d0f413f277d53709fbe8fcd7696e7e97",
+        "109dd254c01a0ae649b8a52b651ada507aaf51ba0500137ce090dbc1805a753a",
     ),
 )
 VHD_ORIGINAL_INPUTS = (
@@ -804,7 +804,7 @@ def prepare_owned_source(repository, upstream, absolute_deadline):
 
 
 SDK_SOURCE_PATH = "tools/build/core_sdk/sdk_source.py"
-SDK_SOURCE_SHA256 = "a625eb40b0447befbe00f3671974f3db6bdcaef98c12865402afbbfe10d00939"
+SDK_SOURCE_SHA256 = "ebe49b82b3faf73ad8292e2e9ecb43e7834263ffa28dde5e0c2141abe094d326"
 SDK_SOURCE_PREFIX = "tools/build/core_sdk/source/"
 
 

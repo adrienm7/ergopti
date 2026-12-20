@@ -98,6 +98,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `github`                        | `.github`                                                                | root                                                       |
 | `agents`                        | `.agents`                                                                | root                                                       |
 | `lab`                           | `apps/lab`                                                               | root                                                       |
+| `ergotype`                      | `apps/ergotype`                                                          | root                                                       |
 | `video`                         | `apps/video`                                                             | root                                                       |
 | `ergoptia.shared`               | `apps/ergoptia/_shared`                                                  | `{ergoptia}/_shared`                                       |
 | `ergoptia.windows`              | `apps/ergoptia/windows`                                                  | `{ergoptia}/windows`                                       |
@@ -141,6 +142,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `editor`                        | `packages/layout/editor`                                                 | `{packages}/layout/editor`                                 |
 | `analyzer`                      | `packages/analysis/analyzer`                                             | `{packages}/analysis/analyzer`                             |
 | `metrics`                       | `packages/services/metrics`                                              | `{packages}/services/metrics`                              |
+| `ergotype.engine`               | `packages/features/ergotype-engine`                                      | `{packages}/features/ergotype-engine`                      |
 | `optimizer`                     | `packages/analysis/optimizer`                                            | `{packages}/analysis/optimizer`                            |
 | `ai.package`                    | `packages/services/ai`                                                   | `{packages}/services/ai`                                   |
 | `updater.package`               | `packages/services/updater`                                              | `{packages}/services/updater`                              |
@@ -148,5 +150,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`                                | `{corpus}/catalog/common`                                  |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`                             | `{corpus}/catalog/languages`                               |
 | `ergopti.linux`                 | `static/ergopti/linux`                                                   | `{ergopti}/linux`                                          |
+| `layouts.windows_installers`    | `packages/layout/layouts/catalog/platforms/windows`                      | `{layouts}/catalog/platforms/windows`                      |
+| `layouts.macos_bundles`         | `packages/layout/layouts/catalog/platforms/macos/bundles`                | `{layouts}/catalog/platforms/macos/bundles`                |
+| `layouts.macos_archive`         | `packages/layout/layouts/catalog/platforms/macos/archive`                | `{layouts}/catalog/platforms/macos/archive`                |
 
 <!-- END GENERATED: repo-paths table -->

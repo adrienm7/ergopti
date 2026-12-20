@@ -9,7 +9,7 @@
  *
  * ROOT CAUSES ENCODED:
  * 1. The Windows layout installer was a hand-built KbdEdit binary
- *    (static/ergopti/windows/Ergopti_v*.exe) that nothing compared with the
+ *    (packages/layout/layouts/catalog/platforms/windows/Ergopti_v*.exe) that nothing compared with the
  *    .keylayout macOS and Linux install, so the three systems could type
  *    different characters. The tracked sources must be what the generator
  *    writes from the registry layout today.

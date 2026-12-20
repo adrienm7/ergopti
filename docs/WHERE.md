@@ -70,6 +70,19 @@ Edits an Ergopti layout source and compiles it to every target (macOS keylayout,
 - Change the per-layer composer: [`packages/layout/editor/src/common/layout_composer/composer_model.js`](../packages/layout/editor/src/common/layout_composer/composer_model.js)
 - Change the layer editor model: [`packages/layout/editor/src/common/layer_editor/layer_model.js`](../packages/layout/editor/src/common/layer_editor/layer_model.js)
 
+### ergotype
+
+The typing trainer's page: drills, live measures and the layout's keyboard, for the site, the Lab and the app window. (app, `@ergopti/ergotype`)
+
+- The module: [`apps/ergotype`](../apps/ergotype)
+- Change the trainer's page: [`apps/ergotype/src/web/page.js`](../apps/ergotype/src/web/page.js)
+
+### ergotype-engine
+
+The typing trainer's engine: strokes of a layout, exercise drills on corpus frequencies, the strict or insert typing session and its measures. (package, `@ergopti/ergotype-engine`)
+
+- The module: [`packages/features/ergotype-engine`](../packages/features/ergotype-engine)
+
 ### format
 
 The Ergopti layout source format: its specification and the loader that reads, validates and compiles a source. (package, `@ergopti/format`)

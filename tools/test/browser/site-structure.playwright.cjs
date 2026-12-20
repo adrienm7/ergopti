@@ -47,7 +47,9 @@ const STUDIO_TABS = Object.freeze([
 	['/lab', 'Éditer'],
 	['/lab/comparer', 'Comparer'],
 	['/lab/optimiser', 'Optimiser'],
-	['/lab/essayer', 'Essayer']
+	['/lab/essayer', 'Essayer'],
+	// The typing trainer's tab shows its product name (manifest/products.json).
+	['/lab/ergotype', products.name('trainer', 'display')]
 ]);
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
@@ -67,7 +69,8 @@ const REFERENCE_KEYBOARD = Object.freeze({
 		'/lab',
 		'/lab/comparer',
 		'/lab/optimiser',
-		'/lab/essayer'
+		'/lab/essayer',
+		'/lab/ergotype'
 	]
 });
 // Each Ergoptia page renders exactly these sections, so a page never pays

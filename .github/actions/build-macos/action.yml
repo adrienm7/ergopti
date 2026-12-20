@@ -352,9 +352,10 @@ runs:
       # Released as Ergopti_macOS.zip — keyboard layout only, no app.
       run: |
         set -euo pipefail
-        latest=$(ls -d static/ergopti/macos/bundles/*.bundle | sort -V | tail -1)
+        latest=$(ls -d packages/layout/layouts/catalog/platforms/macos/bundles/*.bundle | sort -V | tail -1)
         bundle_name=$(basename "$latest")
-        (cd static/ergopti/macos/bundles && zip -r "../../../../build/macos/Ergopti_macOS.zip" "$bundle_name")
+        archive="$PWD/build/macos/Ergopti_macOS.zip"
+        (cd "$(dirname "$latest")" && zip -r "$archive" "$bundle_name")
         echo "Packaged keylayout: $bundle_name → Ergopti_macOS.zip"
 
     - name: Upload the catalogue sealed into the signed application

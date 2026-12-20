@@ -37,7 +37,7 @@ _CHFS_Corpus() {
 ; One entry of a shipped file, as LoadHotstringsSection matches it.
 _CHFS_ShippedEntry(Sample) {
 	global _HOTSTRING_ENTRY_PATTERN
-	Path := A_ScriptDir . "\..\..\..\" . StrReplace(Sample["file"], "/", "\")
+	Path := A_ScriptDir . "\..\..\" . StrReplace(Sample["file"], "/", "\")
 	Section := StrLower(Sample["section"])
 	Current := ""
 	loop parse, FileRead(Path, "UTF-8"), "`n", "`r" {

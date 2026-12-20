@@ -129,12 +129,13 @@ local function stage_app(repo, root)
 	run("find " .. q(app) .. " -name '*.md' -type f -exec rm -f {} +")
 	run("cp -R " .. q(repo .. "/" .. registry) .. " " .. q(registry_parent .. "/"))
 	local newest = nil
-	local listing = io.popen("ls " .. q(repo .. "/static/ergopti/macos/bundles"))
+	local bundles = repo .. "/" .. require("core.text.engine.repo_paths").ids["layouts.macos_bundles"]
+	local listing = io.popen("ls " .. q(bundles))
 	for name in listing:lines() do
 		if name:match("^Ergopti_v[%d.]+%.bundle$") and (newest == nil or name > newest) then newest = name end
 	end
 	listing:close()
-	run("cp -R " .. q(repo .. "/static/ergopti/macos/bundles/" .. assert(newest, "no keyboard-layout bundle"))
+	run("cp -R " .. q(bundles .. "/" .. assert(newest, "no keyboard-layout bundle"))
 		.. " " .. q(static .. "/ergopti/macos/bundles/"))
 	local stamp = assert(io.open(app .. "/_shared/build_stamp.txt", "w"))
 	stamp:write("commit=0000000000000000000000000000000000e2e000\n")
