@@ -681,25 +681,8 @@ _KHGT_SmallSegmentIsNotTheCulprit() {
 	AssertEqual(0, HotPath_TakeWinEvents(), "handed over once")
 }
 
-; Every window event procedure of the driver counts itself, so a backlog shows.
-_KHGT_EveryWinEventProcCounts() {
-	; A WinEventProc takes seven parameters: every CallbackCreate of seven is one.
-	Src := _StripFullLineComments(_DriverSourceConcat())
-	Procs := Map()
-	Pos := 1
-	while (Pos := RegExMatch(Src, 'CallbackCreate\(\s*(\w+)\s*,\s*("[^"]*")?\s*,\s*7\s*\)', &Found, Pos)) {
-		Procs[Found[1]] := true
-		Pos += Found.Len
-	}
-	Assert(Procs.Count >= 5, "the scan must find the driver's window event procedures (found " . Procs.Count . ")")
-	for Proc in Procs {
-		Body := _DriverFuncBody(Proc)
-		Assert(Body != "" && InStr(Body, "HotPath_NoteWinEvent()") > 0,
-			Proc . " is a window event procedure: it must count itself for the stall report (stall-attribution-2026-12-17)")
-	}
-}
+; Every window event procedure counting itself is a structural fact of the
+; driver, pinned by tools/test/test-keyboard-hook-guard-contract.cjs.
 
 Test("keyboard hook guard: a sliver of a segment is not the culprit, window events are counted (stall-attribution-2026-12-17)",
 	_KHGT_SmallSegmentIsNotTheCulprit)
-Test("keyboard hook guard: every window event procedure counts itself (stall-attribution-2026-12-17)",
-	_KHGT_EveryWinEventProcCounts)
