@@ -6,11 +6,11 @@
  * DESCRIPTION:
  * The macOS field run runs a Shortcuts shortcut named after the app,
  * « <app display name> Field Test » (maintainer decision 2026-12-20), so a
- * product rename (tools/maintainer/rename-product.cjs) renames it with no edit:
+ * product rename (rename-product.cjs, the maintainer tool) renames it with no edit:
  * 1. no tracked source or data file types a product display name before
  *    « Field Test »; the field run declarations write {@app} Field Test;
  * 2. the macOS check derives the name from the generated product names;
- * 3. the field report summary (tools/dev/field-todo-summary.py), which renders
+ * 3. the field report summary (field-todo-summary.py, a dev tool), which renders
  *    the coverage texts on all three OS, fills the placeholder with the
  *    current display name.
  * ==============================================================================
@@ -92,7 +92,7 @@ const scanned = gitPaths(ROOT, [
 	'-z',
 	'--',
 	repoPaths.rel('site_static'),
-	'tools'
+	repoPaths.rel('tools')
 ]).filter((rel) => rel !== SELF && /\.(?:json|lua|ahk|py|cjs|js|mjs|sh|ps1|swift|toml)$/.test(rel));
 assert.ok(scanned.length > 1000, 'the sources were listed');
 const texts = {};
@@ -121,7 +121,7 @@ assert.match(
 // 3. The summary every OS renders fills the placeholder.
 const doc = spawnSync(
 	'python3',
-	[path.join(ROOT, 'tools', 'dev', 'field-todo-summary.py'), '--doc'],
+	[repoPaths.abs('tools', 'dev', 'field-todo-summary.py'), '--doc'],
 	{
 		cwd: ROOT,
 		encoding: 'utf8',
