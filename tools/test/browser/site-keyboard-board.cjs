@@ -14,8 +14,7 @@
  * controls offers its own layer and keyboard selectors. The boards keep the
  * look of Ergopti's first site (keyviz's classic look: finger hues, light
  * white type, black function keys, Win and Option spelled out), with the
- * download buttons in a bar above the frame unless a page turns them off;
- * the accessibility menu's high contrast gives keyviz's contrast look.
+ * download buttons in a bar above the frame unless a page turns them off.
  *
  * FEATURES & RATIONALE:
  * 1. Expected characters come from the same .keylayout read by the same
@@ -267,8 +266,8 @@ function computed(page, selector, property) {
 }
 
 /**
- * The presentation board has the first site's look, its downloads in a bar
- * above the frame; high contrast switches it to the contrast look and back.
+ * The presentation board has the first site's look, its one palette, and its
+ * downloads in a bar above the frame.
  */
 async function exerciseBoardLook(page) {
 	const board = '#keyboard_presentation';
@@ -320,19 +319,14 @@ async function exerciseBoardLook(page) {
 	]);
 	assert.ok(bar.y + bar.height <= frame.y, 'The bar sits above the frame');
 
-	// High contrast draws the contrast look, and leaving it the classic look again.
-	const look = () => page.locator(`${board} .keyviz-root`).getAttribute('data-look');
+	// One palette: the accessibility menu's high contrast keeps the classic look.
 	await page.evaluate(() => document.documentElement.setAttribute('data-a11y-contrast', 'high'));
-	await page.waitForFunction(
-		(root) => document.querySelector(`${root} .keyviz-root`)?.dataset.look === 'contrast',
-		board
+	assert.equal(
+		await page.locator(`${board} .keyviz-root`).getAttribute('data-look'),
+		'classic',
+		'High contrast keeps the one palette'
 	);
-	assert.equal(await look(), 'contrast');
 	await page.evaluate(() => document.documentElement.removeAttribute('data-a11y-contrast'));
-	await page.waitForFunction(
-		(root) => document.querySelector(`${root} .keyviz-root`)?.dataset.look === 'classic',
-		board
-	);
 }
 
 /** A page can turn a board's downloads off: the home row figure has none. */

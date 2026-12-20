@@ -9,4 +9,5 @@
 - The keyboard drawings have the look of the first site again (keyviz's classic
   look, its key sizes, frame and ISO bottom row with Option), their SVG and PNG
   downloads in a bar above the frame (`downloads`, shown unless a page sets it
-  false); the accessibility menu's high contrast gives the contrast look.
+  false). One palette: the faces of the lighter hues are darkened as little as
+  holds their white type at 7:1.

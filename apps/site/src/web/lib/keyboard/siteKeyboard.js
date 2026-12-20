@@ -27,9 +27,8 @@
  *    a keyviz layer state (storeLayerState, storeLayer), so a click on a
  *    modifier or a dead key and the layer select change the same value.
  * 6. The look of Ergopti's first site (maintainer, 2026-12-20): keyviz's
- *    classic look, and on ISO the first site's bottom row (Ctrl, Win, Alt, a
- *    7-unit space bar, AltGr, Ctrl, Option); the accessibility menu's high
- *    contrast setting gives keyviz's contrast look instead (keyboardLook).
+ *    classic look, its one palette (KEYBOARD_LOOK), and on ISO the first
+ *    site's bottom row (Ctrl, Win, Alt, a 7-unit space bar, AltGr, Ctrl, Option).
  * ==============================================================================
  */
 
@@ -114,18 +113,8 @@ function classicIso() {
 /** The drawn geometry of each store type. */
 const GEOMETRIES = Object.freeze({ iso: classicIso(), ergodox: getGeometry('ergodox') });
 
-/** The look of the drawings: the first site's, or keyviz's contrast look under high contrast. */
-const LOOK = Object.freeze({ default: 'classic', highContrast: 'contrast' });
-
-/**
- * The keyviz look of the site's drawings for a page root: the classic look,
- * unless the accessibility menu set high contrast (data-a11y-contrast).
- * @param {Element} root - The document's root element.
- * @returns {string} A keyviz look.
- */
-export function keyboardLook(root) {
-	return root.dataset.a11yContrast === 'high' ? LOOK.highContrast : LOOK.default;
-}
+/** The keyviz look of every drawing: the first site's, its one palette. */
+export const KEYBOARD_LOOK = 'classic';
 
 /**
  * Ergopti's ErgoDox arrangement: each ErgoDox position (geometry key id) shows

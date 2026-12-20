@@ -1,8 +1,9 @@
 /*
  * The site's frame around a keyviz drawing, its frequency colours and the keys
- * a demonstration lights. In the contrast look every heat colour keeps white
- * text at 7:1 or more; the classic look tints the heat map as the first site
- * did, from cyan (rare) to red (frequent), over white-tinted keys.
+ * a demonstration lights. The heat map is tinted as the first site did, from
+ * cyan (rare) to red (frequent), over white-tinted keys; the face of each step
+ * whose white type read under 7:1 is darkened as little as reaches it, in its
+ * own hue (keyviz.css explains the face properties).
  * The drawing is sized and placed as Ergopti's first site drew it: a key a
  * sixteenth of the keyboard's width (the presentation boards 40vw + 25vh,
  * the reference board 50vw), the board in its own frame (keyviz's classic
@@ -153,44 +154,19 @@
 	stroke-width: 3px;
 }
 
-.site-keyboard [data-look='contrast'] .site-heat-0 .keyviz-cap {
-	fill: #14204a;
-}
-.site-keyboard [data-look='contrast'] .site-heat-1 .keyviz-cap {
-	fill: #1a2c5c;
-}
-.site-keyboard [data-look='contrast'] .site-heat-2 .keyviz-cap {
-	fill: #133d55;
-}
-.site-keyboard [data-look='contrast'] .site-heat-3 .keyviz-cap {
-	fill: #0f4a3d;
-}
-.site-keyboard [data-look='contrast'] .site-heat-4 .keyviz-cap {
-	fill: #22501c;
-}
-.site-keyboard [data-look='contrast'] .site-heat-5 .keyviz-cap {
-	fill: #4a4a12;
-}
-.site-keyboard [data-look='contrast'] .site-heat-6 .keyviz-cap {
-	fill: #5c3c10;
-}
-.site-keyboard [data-look='contrast'] .site-heat-7 .keyviz-cap {
-	fill: #66280f;
-}
-.site-keyboard [data-look='contrast'] .site-heat-8 .keyviz-cap {
-	fill: #6e1818;
-}
-.site-keyboard [data-look='contrast'] .site-heat-9 .keyviz-cap {
-	fill: #7a0f2a;
-}
-
 /* ======= The classic look's colours ======= */
 
 /* The frequency heat map: other keys white-tinted, a typed key's hue from
-   cyan (rare, 180 degrees) to red (frequent, 0 degrees). */
+   cyan (rare, 180 degrees) to red (frequent, 0 degrees). Old face -> new face,
+   white type before -> after on the site's lowest key of each step:
+     other keys  hsl(0, 0%, 100%) -> hsl(0, 0%, 79.6%)  5.71 -> 7.5:1
+     step 0..8   hsl(hue, 90%, 70%) -> the values below  4.61..6.99 -> 7.5:1
+     step 9      hsl(0, 90%, 70%) unchanged, 8.60:1 */
 [data-colors='freq'] .keyviz-root[data-look='classic'] {
 	--keyviz-classic-saturation: 0%;
 	--keyviz-classic-lightness: 100%;
+	--keyviz-classic-face-saturation: 0%;
+	--keyviz-classic-face-lightness: 79.6%;
 }
 
 .site-keyboard
@@ -214,36 +190,59 @@
 
 .site-keyboard [data-look='classic'] .site-heat-0 {
 	--keyviz-classic-hue: 180deg;
+	--keyviz-classic-face-saturation: 71%;
+	--keyviz-classic-face-lightness: 41.7%;
 }
 .site-keyboard [data-look='classic'] .site-heat-1 {
 	--keyviz-classic-hue: 160deg;
+	--keyviz-classic-face-saturation: 67%;
+	--keyviz-classic-face-lightness: 43.9%;
 }
 .site-keyboard [data-look='classic'] .site-heat-2 {
 	--keyviz-classic-hue: 140deg;
+	--keyviz-classic-face-saturation: 62%;
+	--keyviz-classic-face-lightness: 46.5%;
 }
 .site-keyboard [data-look='classic'] .site-heat-3 {
 	--keyviz-classic-hue: 120deg;
+	--keyviz-classic-face-saturation: 61%;
+	--keyviz-classic-face-lightness: 46.8%;
 }
 .site-keyboard [data-look='classic'] .site-heat-4 {
 	--keyviz-classic-hue: 100deg;
+	--keyviz-classic-face-saturation: 55%;
+	--keyviz-classic-face-lightness: 47.5%;
 }
 .site-keyboard [data-look='classic'] .site-heat-5 {
 	--keyviz-classic-hue: 80deg;
+	--keyviz-classic-face-saturation: 60%;
+	--keyviz-classic-face-lightness: 44.3%;
 }
 .site-keyboard [data-look='classic'] .site-heat-6 {
 	--keyviz-classic-hue: 60deg;
+	--keyviz-classic-face-saturation: 64%;
+	--keyviz-classic-face-lightness: 42%;
 }
 .site-keyboard [data-look='classic'] .site-heat-7 {
 	--keyviz-classic-hue: 40deg;
+	--keyviz-classic-face-saturation: 57%;
+	--keyviz-classic-face-lightness: 53.5%;
 }
 .site-keyboard [data-look='classic'] .site-heat-8 {
 	--keyviz-classic-hue: 20deg;
+	--keyviz-classic-face-saturation: 78%;
+	--keyviz-classic-face-lightness: 65.7%;
 }
 .site-keyboard [data-look='classic'] .site-heat-9 {
 	--keyviz-classic-hue: 0deg;
+	--keyviz-classic-face-saturation: 90%;
+	--keyviz-classic-face-lightness: 70%;
 }
 
-/* Ergopti's home row: one pink hue, as the first site drew it. */
+/* Ergopti's home row: one pink hue, as the first site drew it (white type
+   at 9.6:1 on it, the old face kept). */
 [data-colors='ergopti'] .keyviz-root[data-look='classic'] {
 	--keyviz-classic-hue: 300deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
 }
