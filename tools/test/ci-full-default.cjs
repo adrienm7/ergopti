@@ -435,7 +435,7 @@ const FULL_STEPS = [
 	[
 		'.github/workflows/ci-macos.yml',
 		'package-macos',
-		'Build, sign and upload the macOS application',
+		'Build, sign and upload the application',
 		"${{ steps.stage-admission.outcome == 'success' }}"
 	],
 	// The build is the shared build-macos action: its steps compare the string

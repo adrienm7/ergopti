@@ -829,7 +829,7 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
 				},
 				{
-					"name": "Build, sign and upload the macOS application",
+					"name": "Build, sign and upload the application",
 					"uses": "./.github/actions/build-macos",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
 				},

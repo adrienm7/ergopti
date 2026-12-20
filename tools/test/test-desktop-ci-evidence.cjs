@@ -2821,7 +2821,7 @@ for (const [job, buildName, uploadName, transcript, caller, uploadInAction] of [
 		'Build release launcher',
 		'Retain launcher build diagnostics',
 		'macos-release-launcher-build.log',
-		'Build, sign and upload the macOS application',
+		'Build, sign and upload the application',
 		true
 	],
 	[
@@ -2829,7 +2829,7 @@ for (const [job, buildName, uploadName, transcript, caller, uploadInAction] of [
 		'Build Ergoptia.app',
 		'Retain application build diagnostics',
 		'macos-application-build.log',
-		'Build, sign and upload the macOS application',
+		'Build, sign and upload the application',
 		true
 	],
 	[
