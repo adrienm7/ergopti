@@ -930,6 +930,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-template-tokens.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-template-tokens.cjs"
+		},
+		{
+			"id": "action-catalogue-word-line-deletion",
+			"ordinal": 829,
+			"name": "word and line deletions are offered on every OS, found by the picker search and send each OS's keys",
+			"cmd": "node",
+			"args": ["tools/test/test-action-catalogue-word-line-deletion.cjs"],
+			"repro": "node tools/test/test-action-catalogue-word-line-deletion.cjs"
 		}
 	]
 }

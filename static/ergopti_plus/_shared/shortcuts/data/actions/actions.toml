@@ -445,6 +445,19 @@ emit_hs_key = "forwarddelete"
 emit_hs_mods = []
 emit_linux = "Delete"
 
+# Ctrl+K deletes to the line end in macOS text fields (and in terminals and
+# Electron editors there); at the line end it joins the next line. Windows and
+# Linux text fields have no single key for it, so they select to the line end
+# and erase the selection, which joins the next line the same way when the
+# selection is empty. Linux presses the two keys through its shortcuts module
+# (linux/shortcuts/engine/manager.lua). cmd_delete_fwd keeps the macOS
+# Cmd+Forward Delete chord for the bindings that already name it.
+[sg_actions.delete_line_end]
+platform = "all"
+emit_ahk = "+{End}{Delete}"
+emit_hs_key = "k"
+emit_hs_mods = ["ctrl"]
+
 # The binding's own text, key or shortcut, typed or pressed through each
 # driver's synthetic-input choke point. The vocabulary (named keys, modifiers
 # with the portable "primary", the text limit) is send_keys.json; the grammar is
@@ -1650,10 +1663,16 @@ equivalent_linux = ["ctrl_delete"]
 emit_hs_key = "forwarddelete"
 emit_hs_mods = ["alt"]
 
+# Delete to the line start. The id keeps its macOS chord name for the bindings
+# that already name it. Windows and Linux text fields have no single key for
+# it, so they select to the line start and erase the selection with BackSpace:
+# at the line start the selection is empty and BackSpace then joins the
+# previous line, as Cmd+Delete does, where Delete would erase the next
+# character. Linux presses the two keys through its shortcuts module
+# (linux/shortcuts/engine/manager.lua).
 [sg_actions.cmd_backspace]
-platform = "hs"
-reason_ahk = "platform_reason.action_line_deletion_is_macos"
-reason_linux = "platform_reason.action_line_deletion_is_macos"
+platform = "all"
+emit_ahk = "+{Home}{BackSpace}"
 emit_hs_key = "delete"
 emit_hs_mods = ["cmd"]
 
@@ -1914,10 +1933,6 @@ items = [
     "select_all",
     "find",
     "save",
-    "opt_backspace",
-    "opt_delete_fwd",
-    "cmd_backspace",
-    "cmd_delete_fwd",
     "--",
     "##keys",
     "enter",
@@ -1925,6 +1940,13 @@ items = [
     "escape",
     "backspace",
     "delete",
+    "opt_backspace",
+    "ctrl_backspace",
+    "opt_delete_fwd",
+    "ctrl_delete",
+    "cmd_backspace",
+    "delete_line_end",
+    "cmd_delete_fwd",
     "send_key",
     "send_shortcut",
     "send_text",
@@ -2112,8 +2134,6 @@ items = [
     "##tapholds",
     "one_shot_shift",
     "caps_word",
-    "ctrl_backspace",
-    "ctrl_delete",
     "space",
     "caps_lock",
     "layer_on",

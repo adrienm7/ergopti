@@ -83,6 +83,8 @@ GestureEmitActionsData() {
 		"vol_up", { Key: "Volume_Up", Mods: [] },
 		"word_next", { Key: "Right", Mods: ["Ctrl"] },
 		"word_prev", { Key: "Left", Mods: ["Ctrl"] },
+		"cmd_backspace", { Seq: "+{Home}{BackSpace}" },
+		"delete_line_end", { Seq: "+{End}{Delete}" },
 		"open_emoji_picker", { Seq: "#." },
 		"screen_capture", { Seq: "#+s" },
 		"select_line", { Seq: "{Home}{Shift Down}{End}{Shift Up}" },

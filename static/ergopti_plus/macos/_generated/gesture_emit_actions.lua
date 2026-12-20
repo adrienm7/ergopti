@@ -29,6 +29,7 @@ return {
 	{ id = "cmd_backspace", key = "delete", mods = { "cmd" } },
 	{ id = "cmd_delete_fwd", key = "forwarddelete", mods = { "cmd" } },
 	{ id = "delete", key = "forwarddelete", mods = {  } },
+	{ id = "delete_line_end", key = "k", mods = { "ctrl" } },
 	{ id = "doc_end", key = "down", mods = { "cmd" } },
 	{ id = "doc_start", key = "up", mods = { "cmd" } },
 	{ id = "end", key = "end", mods = {  } },

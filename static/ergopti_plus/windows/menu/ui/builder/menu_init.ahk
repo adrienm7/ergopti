@@ -635,9 +635,8 @@ _MI_StageDebug() {
 ; Every row there is a `command`, so the renderer builds each label and the
 ; separator from the declaration and this driver supplies only what a click
 ; does. It replaced « Actions globales » and the two top-level rows that opened
-; the folders editor and the setup wizard. The « Anti-veille » submenu hangs
-; in its keep_awake group since 2026-11-26 (maintainer), built unchanged by
-; shortcuts/engine/auto_click.ahk.
+; the folders editor and the setup wizard. Configuration has no group: the
+; « Anti-veille » submenu moved to the Shortcuts menu on 2026-12-20 (maintainer).
 _MI_BuildConfigurationMenu() {
 	Commands := _MI_GlobalScopeCommands()
 	for Id, Callback in Map(
@@ -654,8 +653,7 @@ _MI_BuildConfigurationMenu() {
 	StateGetters := Map(
 		ConfigKey.SCRIPT_READING_FONT,    (*) => ReadingPrefs_Get(ConfigLeaf.READING_FONT),
 		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING))
-	GroupBuilders := Map("keep_awake", () => _MI_BuildKeepAwakeMenu())
-	return MenuRenderer_Build("configuration_menu", "Configuration", "", GroupBuilders, "", Commands, StateGetters)
+	return MenuRenderer_Build("configuration_menu", "Configuration", "", "", "", Commands, StateGetters)
 }
 
 

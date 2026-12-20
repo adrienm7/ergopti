@@ -219,7 +219,7 @@ local function render_root(manifest_text, paused, command_actions)
 				tap_holds       = build("menu.tapholds.title"),
 				gestures        = build("menu.gestures.title"),
 				apps            = build("menu.apps.title"),
-				-- Configuration's keep_awake group takes the module's rendered rows.
+				-- The Shortcuts keep_awake group takes the module's rendered rows.
 				keep_awake      = { build = function() return { { title = "row", fn = function() end } } end },
 				about           = build("menu.about.title"),
 			}
@@ -562,7 +562,7 @@ local function with_native_separator_root(body)
 			keystats = component("menu.metrics.title"), shortcuts = component("menu.shortcuts.title"),
 			tap_holds = component("menu.tapholds.title"), gestures = component("menu.gestures.title"),
 			apps = component("menu.apps.title"), about = component("menu.about.title"),
-			-- Configuration's keep_awake group takes the module's rendered rows.
+			-- The Shortcuts keep_awake group takes the module's rendered rows.
 			keep_awake = {build = function() return {{title = "row", fn = function() end}} end},
 		}
 		local ctx = {paused = false, config = {log_level = 2}, hotfiles = {}, state = {hotstrings = {}},

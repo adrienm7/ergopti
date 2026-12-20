@@ -1620,6 +1620,38 @@
 			]
 		},
 		{
+			"contract": "static/ergopti_plus/_shared/tests/lua/menu/item_ref_contract.lua",
+			"lua_sites": 6,
+			"data_driven": [
+				{
+					"case": "resolves every shared vector to its key or its closed refusal",
+					"corpus": "menu/menu_item_ref_vectors.json"
+				}
+			],
+			"stays_in_lua": [
+				{
+					"case": "resolves every bindable row of the manifest with the suffix its type asks for",
+					"reason": "generated_manifest"
+				},
+				{
+					"case": "runs a reference through the built row, reading the tick for on and off",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "refuses a greyed, absent or repeated row with its reason",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "executes a reference end to end, notifying each refusal in the user's words",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "lists the tray's rows as a tree mirroring it, without rows drawn per entry",
+					"reason": "lua_identity"
+				}
+			]
+		},
+		{
 			"contract": "static/ergopti_plus/_shared/tests/lua/menu/layout_caption_values_contract.lua",
 			"lua_sites": 8,
 			"data_driven": [],
@@ -1858,6 +1890,21 @@
 				{
 					"case": "reports false once the retained declaration or the facade changed",
 					"reason": "lua_hooks"
+				}
+			]
+		},
+		{
+			"contract": "static/ergopti_plus/_shared/tests/lua/menu/picker_sections_contract.lua",
+			"lua_sites": 2,
+			"data_driven": [],
+			"stays_in_lua": [
+				{
+					"case": "lists the workflows, New workflow… and the tray rows as presets (picker-sections)",
+					"reason": "ordered_callbacks"
+				},
+				{
+					"case": "lists no section for an action the picker does not offer (picker-sections)",
+					"reason": "ordered_callbacks"
 				}
 			]
 		},
