@@ -164,3 +164,22 @@ _TWFE_TestRunPushesItsSteps() {
 	AssertEqual(1, T.World.Closed, "Close closes the window")
 }
 Test("workflows editor: a test run pushes its steps and stops (workflow-editor-host)", _TWFE_TestRunPushesItsSteps)
+
+_TWFE_CreationBinds() {
+	global _WorkflowEditorCreation
+	Saved := _WorkflowEditorCreation
+	try {
+		Bound := []
+		Store := {Load: (Self, *) => Map("workflows", [Map("id", "wf_old")])}
+		WorkflowEditorWatchCreation((Id) => Bound.Push(Id), Store)
+		WorkflowEditorSettleCreation(Map("workflows", [Map("id", "wf_old")]))
+		AssertEqual(0, Bound.Length, "editing an existing workflow binds nothing")
+		WorkflowEditorSettleCreation(Map("workflows", [Map("id", "wf_old"), Map("id", "wf_new")]))
+		AssertEqual(1, Bound.Length, "the new workflow is bound")
+		AssertEqual("wf_new", Bound[1])
+		WorkflowEditorSettleCreation(Map("workflows", [Map("id", "wf_old"), Map("id", "wf_new"), Map("id", "wf_3")]))
+		AssertEqual(1, Bound.Length, "once")
+	} finally _WorkflowEditorCreation := Saved
+}
+Test("workflows: a workflow created after « New workflow… » is bound once (workflow-create-and-bind)",
+	_TWFE_CreationBinds)

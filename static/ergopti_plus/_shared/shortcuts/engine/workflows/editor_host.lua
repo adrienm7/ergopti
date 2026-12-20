@@ -199,6 +199,25 @@ function M.new(ports)
 		if refusal then ports.push("onSaved", { ok = false, reason = refusal.reason, path = refusal.path }) end
 	end
 
+	-- A binding waiting for the workflow the user creates (the action picker's
+	-- « New workflow… »): the ids known when it started waiting, and its callback.
+	local creation = nil
+
+	--- Hands the first workflow a save adds to the binding that waits for it, once.
+	--- @param doc table The saved document.
+	local function settle_creation(doc)
+		if creation == nil then return end
+		for _, workflow in ipairs(doc.workflows or {}) do
+			if not creation.known[workflow.id] then
+				local callback = creation.callback
+				creation = nil
+				Logger.info(LOG, "The new workflow %s is bound where it was asked for.", workflow.id)
+				callback(workflow.id)
+				return
+			end
+		end
+	end
+
 	local function save(doc)
 		local saved, refusal = store.save(doc)
 		if not saved then
@@ -207,6 +226,7 @@ function M.new(ports)
 		end
 		Logger.info(LOG, "Saved %d workflow(s) from the editor.", #doc.workflows)
 		ports.push("onSaved", { ok = true, approved = approved_map(doc) })
+		settle_creation(doc)
 	end
 
 	local function test_run(doc, id)
@@ -276,6 +296,19 @@ function M.new(ports)
 		end
 		local name = (NativePath.basename(path) or "image"):gsub("%.[Pp][Nn][Gg]$", "")
 		ports.push("onImagePicked", { ok = true, name = name, data = encoded })
+	end
+
+	--- Waits for the next workflow the user creates in this window, to bind it
+	--- where the action picker's « New workflow… » was chosen. A second wait
+	--- replaces the first: the latest binding asked last.
+	--- @param callback function (id) called once, after the save that adds it.
+	function host.watch_creation(callback)
+		assert(type(callback) == "function", "a creation watch needs its callback")
+		local known = {}
+		local doc = store.load()
+		for _, workflow in ipairs(doc and doc.workflows or {}) do known[workflow.id] = true end
+		if creation ~= nil then Logger.info(LOG, "A newer « New workflow » request replaces the waiting one.") end
+		creation = { known = known, callback = callback }
 	end
 
 	--- Handles one message of the page.

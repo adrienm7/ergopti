@@ -8,7 +8,9 @@
 ; references on a native tray the actual dispatcher registered: a check row
 ; turned on, off and toggled from its tick, a choice value, a command, a greyed
 ; row refused with its reason, a row drawn twice refused, a stale reference
-; refused with its localized error.
+; refused with its localized error. The action picker lists the same tray as
+; presets: its submenus as headings, a switch row's three modes, a choice's
+; values, a greyed row greyed with its reason.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -107,3 +109,33 @@ _TMIR_RunBody(Fixture) {
 }
 Test("menu item reference: a reference runs its tray row, reading the tick for on and off (menu-item-ref)",
 	(*) => _MRR_Run(_TMIR_RunBody))
+
+_TMIR_SectionsBody(Fixture) {
+	global _MenuItemRefGreyedReasons
+	Saved := _MenuItemRefGreyedReasons
+	_MenuItemRefGreyedReasons := Map()
+	try {
+		Tray := _TMIR_Tray(Fixture)
+		Tray.Debug.Disable("Open logs")
+		MenuItemRef_NoteGreyed(_MR_ReplayIdentity("debug_menu", "open_logs"), "menu.category_off_reason")
+		Items := _ActPickWeb_AppendSections([{Type: "action", Id: "menu_command", Label: "Run a menu command"}])
+		Seen := []
+		for It in Items
+			Seen.Push(It.Type == "heading" ? It.Level . ":" . It.Text
+				: It.Type == "preset" ? It.Value . (It.Disabled ? "!" : "") : It.Type . ":" . It.Id)
+		Expected := ["action:menu_command", "1:" . t("dialog.action_picker.menu_section"), "2:Debug",
+			"debug_menu/detailed_log:on", "debug_menu/detailed_log:off", "debug_menu/detailed_log:toggle",
+			"debug_menu/open_logs!", "2:Spacing", "configuration_menu/reading_spacing=default",
+			"configuration_menu/reading_spacing=wide"]
+		AssertEqual(Expected.Length, Seen.Length, "the tray's rows, in its order, under its submenus")
+		for Index, Want in Expected
+			AssertEqual(Want, Seen[Index], "item " . Index)
+		AssertEqual(LabelValue("Detailed log", t("menu_command.mode.off")), Items[5].Label,
+			"a mode reads « label : mode »")
+		AssertEqual(t("menu.category_off_reason"), Items[7].Hint, "a greyed row names the reason its tray shows")
+		Bare := _ActPickWeb_AppendSections([{Type: "action", Id: "enter", Label: "Enter"}])
+		AssertEqual(1, Bare.Length, "a picker that does not offer menu_command lists no tray section")
+	} finally _MenuItemRefGreyedReasons := Saved
+}
+Test("menu item reference: the action picker lists the tray as presets (picker-sections)",
+	(*) => _MRR_Run(_TMIR_SectionsBody))

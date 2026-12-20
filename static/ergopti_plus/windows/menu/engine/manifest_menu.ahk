@@ -605,8 +605,11 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 				throw Error("Native leaf command registration was refused")
 		} else {
 			; A row with neither a submenu nor an action is a label; AHK needs a
-			; callback regardless, so it gets an inert one and is disabled below
-			Tracked := RegisterMenuItem(TargetMenu, Label, (*) => "")
+			; callback regardless, so it gets an inert one and is disabled below.
+			; A greyed declared row keeps its identity: a menu command naming it
+			; finds it and refuses with its reason (menu_item_ref.ahk); the reload
+			; replay never resolves a disabled row.
+			Tracked := RegisterMenuItem(TargetMenu, Label, (*) => "", Greyed ? Row.Get("replay_id", "") : "")
 			if RequireTracking && Tracked != 1
 				throw Error("Native leaf label registration was refused")
 		}
@@ -860,9 +863,11 @@ _MR_CommandRowData(Item, ManifestKey, Commands, StateGetters) {
 	if Disabled && ReasonKey != ""
 		MenuItemRef_NoteGreyed(_MR_ReplayIdentity(ManifestKey, Id), ReasonKey)
 	if Disabled && ReasonKey != "" && IsSet(Label)
-		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey)
+		return Map("label", Label, "disabled", true, "disabled_reason_key", ReasonKey,
+			"replay_id", _MR_ReplayIdentity(ManifestKey, Id))
 	if Disabled && ReasonKey != ""
-		return Map("label", t(I18nKey), "disabled", true, "disabled_reason_key", ReasonKey)
+		return Map("label", t(I18nKey), "disabled", true, "disabled_reason_key", ReasonKey,
+			"replay_id", _MR_ReplayIdentity(ManifestKey, Id))
 	Row := Map("label", IsSet(Label) ? Label : t(I18nKey), "action", Commands[CmdId],
 		"replay_id", _MR_ReplayIdentity(ManifestKey, Id))
 	if Disabled
@@ -2049,7 +2054,6 @@ _MR_ToggleRowData(Item, ManifestKey, Commands, StateGetters) {
 			MenuItemRef_NoteGreyed(Row["replay_id"], ReasonKey)
 			Row["disabled_reason_key"] := ReasonKey
 			Row.Delete("action")
-			Row.Delete("replay_id")
 			Row.Delete("checked_fn")
 		}
 	}

@@ -559,6 +559,7 @@ return {
 	"tests.unit.menu.structure.test_parent_source",
 	"tests.unit.menu.structure.test_separators",
 	"tests.unit.menu.structure.test_menu_item_ref",
+	"tests.unit.menu.structure.test_picker_sections",
 	"tests.unit.menu.structure.test_personal_info_source",
 	"tests.unit.menu.structure.test_toggle_row_is_check",
 	"tests.meta.boot.test_metrics_persist_before_shutdown",

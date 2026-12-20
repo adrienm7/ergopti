@@ -115,6 +115,7 @@ class WorkflowEditorHost {
 		}
 		LoggerInfo(WORKFLOW_LOG, "Saved {1} workflow(s) from the editor.", Doc["workflows"].Length)
 		this.Push("onSaved", Map("ok", JSON_TRUE, "approved", this.ApprovedMap(Doc)))
+		WorkflowEditorSettleCreation(Doc)
 	}
 
 	TestRun(Doc, Id) {
@@ -319,6 +320,61 @@ _WorkflowEditorPorts(Window) {
  * configuration, so it works while paused, as from the menu.
  * @returns {Boolean} Whether a window is open.
  */
+; A binding waiting for the workflow the user creates (the action picker's
+; « New workflow… »): {Known: Map of the ids at the request, Callback}, or 0.
+global _WorkflowEditorCreation := 0
+
+/**
+ * Waits for the next workflow the user creates in the editor, to bind it where
+ * the action picker's « New workflow… » was chosen. A second wait replaces the
+ * first: the latest binding asked last.
+ * @param {Func} Callback (Id), called once after the save that adds it.
+ * @param {WorkflowStore} Store The store whose ids are known now.
+ */
+WorkflowEditorWatchCreation(Callback, Store) {
+	global _WorkflowEditorCreation, WORKFLOW_LOG
+	if !HasMethod(Callback, "Call")
+		throw TypeError("A creation watch needs its callback.", -1)
+	Known := Map()
+	Doc := Store.Load()
+	if IsObject(Doc)
+		for Workflow in Doc["workflows"]
+			Known[Workflow["id"]] := true
+	if IsObject(_WorkflowEditorCreation)
+		LoggerInfo(WORKFLOW_LOG, "A newer « New workflow » request replaces the waiting one.")
+	_WorkflowEditorCreation := {Known: Known, Callback: Callback}
+}
+
+/**
+ * Hands the first workflow a save adds to the binding that waits for it, once.
+ * @param {Map} Doc The saved document.
+ */
+WorkflowEditorSettleCreation(Doc) {
+	global _WorkflowEditorCreation, WORKFLOW_LOG
+	if !IsObject(_WorkflowEditorCreation)
+		return
+	for Workflow in Doc["workflows"] {
+		if _WorkflowEditorCreation.Known.Has(Workflow["id"])
+			continue
+		Callback := _WorkflowEditorCreation.Callback
+		_WorkflowEditorCreation := 0
+		LoggerInfo(WORKFLOW_LOG, "The new workflow {1} is bound where it was asked for.", Workflow["id"])
+		Callback.Call(Workflow["id"])
+		return
+	}
+}
+
+/**
+ * Opens the editor for the action picker's « New workflow… »: the workflow the
+ * user saves there is handed to OnCreated, once.
+ * @param {Func} OnCreated (Id).
+ * @returns {Boolean} Whether a window is open.
+ */
+WorkflowsEditorOpenForBinding(OnCreated) {
+	WorkflowEditorWatchCreation(OnCreated, WorkflowsInit().Store)
+	return WorkflowsEditorOpen()
+}
+
 WorkflowsEditorOpen(*) {
 	global WORKFLOW_LOG
 	Window := { Host: 0 }

@@ -316,7 +316,8 @@ MenuItemRef_Run(Reference, NotifyFn := 0) {
  * once per entry (one per file, profile or key) is left out: a reference
  * cannot say which entry.
  * @returns {Array} Maps value (the reference without a mode), label (the path
- *     from the tray root), type and disabled.
+ *     from the tray root), path (the submenu labels above it), leaf (its own
+ *     label), type, disabled and hint (a greyed row's translated reason).
  */
 MenuItemRef_TrayChoices() {
 	ByIdentity := Map()
@@ -351,11 +352,13 @@ MenuItemRef_TrayChoices() {
 	Choices := []
 	for Entry in Found
 		if Seen[Entry.Ref] == 1
-			Choices.Push(Map("value", Entry.Ref, "label", Entry.Label, "type", Entry.Type, "disabled", Entry.Disabled))
+			Choices.Push(Map("value", Entry.Ref, "label", Entry.Label, "type", Entry.Type, "disabled", Entry.Disabled,
+				"path", Entry.Path, "leaf", Entry.Leaf, "hint", Entry.Hint))
 	return Choices
 }
 
 _MenuItemRefTrayWalk(Handle, Path, ByIdentity, Found, Seen, Visited) {
+	global _MenuItemRefGreyedReasons
 	if Visited.Has(Handle)
 		return
 	Visited[Handle] := true
@@ -378,8 +381,10 @@ _MenuItemRefTrayWalk(Handle, Path, ByIdentity, Found, Seen, Visited) {
 		for Part in Path
 			Text .= Part . " › "
 		Flags := TrayMenuHandleItemState(Handle, Position)
-		Found.Push({Ref: Entry.Ref, Type: Entry.Type, Label: Text . Label,
-			Disabled: Flags != 0xFFFFFFFF && (Flags & 0x3) ? true : false})
+		Disabled := Flags != 0xFFFFFFFF && (Flags & 0x3) ? true : false
+		Reason := Disabled ? _MenuItemRefGreyedReasons.Get(Identity, "") : ""
+		Found.Push({Ref: Entry.Ref, Type: Entry.Type, Label: Text . Label, Path: Path.Clone(), Leaf: Label,
+			Disabled: Disabled, Hint: Reason != "" ? t(Reason) : ""})
 	}
 }
 

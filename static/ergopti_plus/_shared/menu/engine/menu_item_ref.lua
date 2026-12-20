@@ -289,7 +289,7 @@ end
 --- @param tag_of function row -> tag string|nil.
 --- @param resolve function text -> resolved|nil, code (the renderer's resolve_menu_ref).
 --- @return table nodes Each { label, children } for a submenu, or { label, value,
----   type, disabled } for a row: `value` is the reference without a mode, and a
+---   type, disabled, hint } for a row (`hint`: a greyed row's reason): `value` is the reference without a mode, and a
 ---   check, toggle or feature row (`type`) takes « :on », « :off » or « :toggle ».
 function M.picker_tree(items, tag_of, resolve)
 	local counts, seen = {}, {}
@@ -329,7 +329,8 @@ function M.picker_tree(items, tag_of, resolve)
 				elseif kind ~= nil then
 					local resolved = kind == "switch" and resolve(tag .. ":toggle") or nil
 					nodes[#nodes + 1] = { label = label, value = tag, disabled = row.disabled == true,
-						type = resolved and resolved.type or kind }
+						type = resolved and resolved.type or kind,
+						hint = row.disabled == true and type(row.tooltip) == "string" and row.tooltip or nil }
 				end
 			end
 		end

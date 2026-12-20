@@ -101,6 +101,25 @@ against the manifest, pinned by
 - The binding editors list the rows of the published tray by their menu path,
   in tray order, then ask a switch's mode.
 
+## Picker sections
+
+After the catalogue, the shared action picker lists two sections of presets
+(`_shared/shortcuts/engine/actions/picker_sections.lua`, and its AutoHotkey
+twin in `windows/shortcuts/ui/action_picker_webview.ahk`). A preset confirms
+its action with its value through the ordinary confirm, so each host validates
+and stores it like a value the page's own editor collected.
+
+- « Workflows »: every workflow of `workflows.json` by name, binding
+  `run_workflow` with its id, then « New workflow… », which opens the workflow
+  editor; the first workflow a save there adds is bound to the target the
+  picker was opened for (the editor host's `watch_creation`).
+- « Tray menu »: the published tray as a tree, its submenus as headings, each
+  row binding `menu_command` with its reference; a switch row lists its three
+  modes, a choice its values, and a greyed row stays listed, greyed, with its
+  reason. A row drawn once per entry is left out.
+
+A section is listed only when the picker offers its action enabled.
+
 ## User commands, paths and Apple shortcuts
 
 `run_command`, `open_path` and `run_apple_shortcut` carry the `command`,
