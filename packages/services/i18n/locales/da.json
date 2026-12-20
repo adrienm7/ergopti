@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "“%s” er i inputkilderne: macOS slår det til ved næste login.",
 	"layout_manager.failure_add_source": "inputkilderne kunne ikke opdateres: tilføj layoutet i systemindstillingerne.",
 	"layout_manager.reason_system_install_macos": "macOS: installation for alle brugere kræver administratorrettigheder, som denne version ikke beder om endnu.",
-	"layout_manager.reason_system_install_linux": "Linux: kun Ergopti-layoutene kan installeres for alle brugere.",
+	"layout_manager.reason_system_install_linux": "Linux: kun {@layout}-layoutene kan installeres for alle brugere.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} leverer ingen kilde at bygge dette layouts Windows-tastaturlayout ud fra, så det kan ikke installeres for alle brugere.",
 	"layout_manager.reason_add_source_linux": "Linux: “Brug” føjer layoutet til skrivebordets inputkilder.",
 	"layout_manager.reason_add_source_windows": "Windows: “Installer for alle brugere” føjer layoutet til inputkilderne; emuleringen skriver det uden at føje det til dér.",

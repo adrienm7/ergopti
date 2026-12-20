@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "«%s» está nas fontes de entrada: o macOS ativa-o no próximo início de sessão.",
 	"layout_manager.failure_add_source": "não foi possível atualizar as fontes de entrada: adicione o esquema nas definições do sistema.",
 	"layout_manager.reason_system_install_macos": "macOS: instalar para todos os utilizadores exige direitos de administrador, que esta versão ainda não pede.",
-	"layout_manager.reason_system_install_linux": "Linux: apenas os esquemas Ergopti podem ser instalados para todos os utilizadores.",
+	"layout_manager.reason_system_install_linux": "Linux: apenas os esquemas {@layout} podem ser instalados para todos os utilizadores.",
 	"layout_manager.reason_system_install_windows": "Windows: o {@app} não inclui nenhuma fonte a partir da qual criar o esquema de teclado Windows deste layout, por isso não pode ser instalado para todos os utilizadores.",
 	"layout_manager.reason_add_source_linux": "Linux: «Usar» adiciona o esquema às fontes de entrada do ambiente de trabalho.",
 	"layout_manager.reason_add_source_windows": "Windows: «Instalar para todos os utilizadores» adiciona o esquema às fontes de entrada; a emulação escreve-o sem o adicionar lá.",

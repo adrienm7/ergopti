@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "“%s” इनपुट स्रोतों में है: macOS इसे अगले लॉगिन पर चालू करेगा।",
 	"layout_manager.failure_add_source": "इनपुट स्रोत अपडेट नहीं हो सके: लेआउट को सिस्टम सेटिंग्स में जोड़ें।",
 	"layout_manager.reason_system_install_macos": "macOS: सभी उपयोगकर्ताओं के लिए इंस्टॉल करने को व्यवस्थापक अधिकार चाहिए, जिन्हें यह संस्करण अभी नहीं माँगता।",
-	"layout_manager.reason_system_install_linux": "Linux: सभी उपयोगकर्ताओं के लिए केवल Ergopti लेआउट इंस्टॉल किए जा सकते हैं।",
+	"layout_manager.reason_system_install_linux": "Linux: सभी उपयोगकर्ताओं के लिए केवल {@layout} लेआउट इंस्टॉल किए जा सकते हैं।",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} में इस लेआउट का Windows कीबोर्ड लेआउट बनाने के लिए कोई स्रोत नहीं है, इसलिए इसे सभी उपयोगकर्ताओं के लिए इंस्टॉल नहीं किया जा सकता।",
 	"layout_manager.reason_add_source_linux": "Linux: “उपयोग करें” लेआउट को डेस्कटॉप के इनपुट स्रोतों में जोड़ता है।",
 	"layout_manager.reason_add_source_windows": "Windows: “सभी उपयोगकर्ताओं के लिए इंस्टॉल करें” लेआउट को इनपुट स्रोतों में जोड़ता है; इम्यूलेशन उसे वहाँ जोड़े बिना टाइप करता है।",

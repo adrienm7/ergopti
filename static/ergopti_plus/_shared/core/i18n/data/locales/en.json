@@ -2732,7 +2732,7 @@
 	"layout_manager.result_source_added_pending_logout": "“%s” is in the input sources: macOS turns it on at your next login.",
 	"layout_manager.failure_add_source": "the input sources could not be updated: add the layout in the system settings.",
 	"layout_manager.reason_system_install_macos": "macOS: installing for all users needs administrator rights, which this version does not request yet.",
-	"layout_manager.reason_system_install_linux": "Linux: only the Ergopti layouts can be installed for all users.",
+	"layout_manager.reason_system_install_linux": "Linux: only the {@layout} layouts can be installed for all users.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} ships no source to build this layout’s Windows keyboard layout from, so it cannot be installed for all users.",
 	"layout_manager.reason_add_source_linux": "Linux: “Use” adds the layout to the desktop’s input sources.",
 	"layout_manager.reason_add_source_windows": "Windows: “Install for all users” adds the layout to the input sources; the emulation types it without adding it there.",

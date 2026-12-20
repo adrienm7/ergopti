@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "„%s“ je ve zdrojích vstupu: macOS jej zapne při příštím přihlášení.",
 	"layout_manager.failure_add_source": "zdroje vstupu se nepodařilo aktualizovat: přidejte rozložení v nastavení systému.",
 	"layout_manager.reason_system_install_macos": "macOS: instalace pro všechny uživatele vyžaduje práva správce, o která tato verze zatím nežádá.",
-	"layout_manager.reason_system_install_linux": "Linux: pro všechny uživatele lze nainstalovat pouze rozložení Ergopti.",
+	"layout_manager.reason_system_install_linux": "Linux: pro všechny uživatele lze nainstalovat pouze rozložení {@layout}.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} nedodává žádný zdroj, ze kterého by šlo sestavit rozložení klávesnice Windows pro toto rozložení, proto ho nelze nainstalovat pro všechny uživatele.",
 	"layout_manager.reason_add_source_linux": "Linux: „Použít“ přidá rozložení do zdrojů vstupu plochy.",
 	"layout_manager.reason_add_source_windows": "Windows: „Nainstalovat pro všechny uživatele“ přidá rozložení mezi zdroje vstupu; emulace jím píše, aniž by ho tam přidala.",

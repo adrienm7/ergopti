@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "«%s» у джерелах введення: macOS увімкне її під час наступного входу.",
 	"layout_manager.failure_add_source": "не вдалося оновити джерела введення: додайте розкладку в налаштуваннях системи.",
 	"layout_manager.reason_system_install_macos": "macOS: установлення для всіх користувачів потребує прав адміністратора, яких ця версія ще не запитує.",
-	"layout_manager.reason_system_install_linux": "Linux: для всіх користувачів можна встановити лише розкладки Ergopti.",
+	"layout_manager.reason_system_install_linux": "Linux: для всіх користувачів можна встановити лише розкладки {@layout}.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} не містить вихідного файлу, з якого можна зібрати розкладку Windows для цієї розкладки, тому її не можна встановити для всіх користувачів.",
 	"layout_manager.reason_add_source_linux": "Linux: «Використати» додає розкладку до джерел введення робочого столу.",
 	"layout_manager.reason_add_source_windows": "Windows: «Встановити для всіх користувачів» додає розкладку до джерел введення; емуляція друкує нею, не додаючи її туди.",

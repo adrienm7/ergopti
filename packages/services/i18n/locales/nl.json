@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "‘%s’ staat in de invoerbronnen: macOS zet het aan bij de volgende aanmelding.",
 	"layout_manager.failure_add_source": "de invoerbronnen konden niet worden bijgewerkt: voeg de indeling toe in de systeeminstellingen.",
 	"layout_manager.reason_system_install_macos": "macOS: installeren voor alle gebruikers vereist beheerdersrechten, die deze versie nog niet vraagt.",
-	"layout_manager.reason_system_install_linux": "Linux: alleen de Ergopti-indelingen kunnen voor alle gebruikers worden geïnstalleerd.",
+	"layout_manager.reason_system_install_linux": "Linux: alleen de {@layout}-indelingen kunnen voor alle gebruikers worden geïnstalleerd.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} levert geen bron waaruit de Windows-toetsenbordindeling van deze indeling kan worden gemaakt, dus kan ze niet voor alle gebruikers worden geïnstalleerd.",
 	"layout_manager.reason_add_source_linux": "Linux: ‘Gebruiken’ voegt de indeling toe aan de invoerbronnen van het bureaublad.",
 	"layout_manager.reason_add_source_windows": "Windows: “Voor alle gebruikers installeren” voegt de indeling toe aan de invoerbronnen; de emulatie typt haar zonder haar daar toe te voegen.",

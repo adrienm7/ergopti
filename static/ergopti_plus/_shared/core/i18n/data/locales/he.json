@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "„%s” נמצאת במקורות הקלט: macOS יפעיל אותה בהתחברות הבאה.",
 	"layout_manager.failure_add_source": "לא ניתן היה לעדכן את מקורות הקלט: יש להוסיף את הפריסה בהגדרות המערכת.",
 	"layout_manager.reason_system_install_macos": "macOS: התקנה לכל המשתמשים דורשת הרשאות מנהל, שגרסה זו עדיין לא מבקשת.",
-	"layout_manager.reason_system_install_linux": "Linux: אפשר להתקין לכל המשתמשים רק את פריסות Ergopti.",
+	"layout_manager.reason_system_install_linux": "Linux: אפשר להתקין לכל המשתמשים רק את פריסות {@layout}.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} אינה כוללת מקור שממנו אפשר לבנות את פריסת המקלדת של Windows לפריסה זו, ולכן אי אפשר להתקין אותה לכל המשתמשים.",
 	"layout_manager.reason_add_source_linux": "Linux: „שימוש” מוסיף את הפריסה למקורות הקלט של שולחן העבודה.",
 	"layout_manager.reason_add_source_windows": "Windows: „התקנה לכל המשתמשים” מוסיפה את הפריסה למקורות הקלט; האמולציה מקלידה בה בלי להוסיף אותה לשם.",

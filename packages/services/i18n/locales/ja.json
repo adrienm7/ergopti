@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "「%s」は入力ソースにあります。macOS は次回のログイン時にオンにします。",
 	"layout_manager.failure_add_source": "入力ソースを更新できませんでした。システム設定でレイアウトを追加してください。",
 	"layout_manager.reason_system_install_macos": "macOS：すべてのユーザーへのインストールには管理者権限が必要ですが、このバージョンはまだ要求しません。",
-	"layout_manager.reason_system_install_linux": "Linux：すべてのユーザーにインストールできるのは Ergopti の配列だけです。",
+	"layout_manager.reason_system_install_linux": "Linux：すべてのユーザーにインストールできるのは {@layout} の配列だけです。",
 	"layout_manager.reason_system_install_windows": "Windows：{@app} にはこの配列の Windows キーボードレイアウトを作成するためのソースが含まれていないため、すべてのユーザーにはインストールできません。",
 	"layout_manager.reason_add_source_linux": "Linux：「使用する」でレイアウトをデスクトップの入力ソースに追加します。",
 	"layout_manager.reason_add_source_windows": "Windows：「すべてのユーザーにインストール」で配列が入力ソースに追加されます。エミュレーションは追加せずにその配列で入力します。",

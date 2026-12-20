@@ -2732,7 +2732,7 @@
 	"layout_manager.result_source_added_pending_logout": "« %s » est dans les sources de saisie : macOS l’active à la prochaine ouverture de session.",
 	"layout_manager.failure_add_source": "les sources de saisie n’ont pas pu être mises à jour : la disposition est à ajouter dans les réglages du système.",
 	"layout_manager.reason_system_install_macos": "macOS : l’installation pour tous les utilisateurs demande des droits d’administrateur, que cette version ne demande pas encore.",
-	"layout_manager.reason_system_install_linux": "Linux : seules les dispositions Ergopti peuvent être installées pour tous les utilisateurs.",
+	"layout_manager.reason_system_install_linux": "Linux : seules les dispositions {@layout} peuvent être installées pour tous les utilisateurs.",
 	"layout_manager.reason_system_install_windows": "Windows : {@app} ne fournit aucune source à partir de laquelle construire la disposition Windows de ce clavier, qui ne peut donc pas être installée pour tous les utilisateurs.",
 	"layout_manager.reason_add_source_linux": "Linux : « Utiliser » ajoute la disposition aux sources de saisie du bureau.",
 	"layout_manager.reason_add_source_windows": "Windows : « Installer pour tous les utilisateurs » ajoute la disposition aux sources de saisie ; l’émulation la tape sans l’y ajouter.",

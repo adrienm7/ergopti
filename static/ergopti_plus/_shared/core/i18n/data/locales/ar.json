@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "«%s» موجود في مصادر الإدخال: يفعّله macOS عند تسجيل الدخول التالي.",
 	"layout_manager.failure_add_source": "تعذّر تحديث مصادر الإدخال: أضف التخطيط من إعدادات النظام.",
 	"layout_manager.reason_system_install_macos": "macOS: يتطلب التثبيت لجميع المستخدمين صلاحيات المسؤول، ولا يطلبها هذا الإصدار بعد.",
-	"layout_manager.reason_system_install_linux": "Linux: لا يمكن تثبيت سوى تخطيطات Ergopti لجميع المستخدمين.",
+	"layout_manager.reason_system_install_linux": "Linux: لا يمكن تثبيت سوى تخطيطات {@layout} لجميع المستخدمين.",
 	"layout_manager.reason_system_install_windows": "Windows: لا يتضمن {@app} مصدرًا يُبنى منه تخطيط لوحة مفاتيح Windows لهذا التخطيط، لذا لا يمكن تثبيته لجميع المستخدمين.",
 	"layout_manager.reason_add_source_linux": "Linux: يضيف «استخدام» التخطيط إلى مصادر الإدخال في سطح المكتب.",
 	"layout_manager.reason_add_source_windows": "Windows: يضيف «التثبيت لجميع المستخدمين» التخطيط إلى مصادر الإدخال؛ أما المحاكاة فتكتب به دون إضافته هناك.",

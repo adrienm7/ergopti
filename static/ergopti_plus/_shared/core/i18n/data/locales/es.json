@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "«%s» está en las fuentes de entrada: macOS la activa en el próximo inicio de sesión.",
 	"layout_manager.failure_add_source": "no se pudieron actualizar las fuentes de entrada: añada la distribución en los ajustes del sistema.",
 	"layout_manager.reason_system_install_macos": "macOS: instalar para todos los usuarios requiere derechos de administrador, que esta versión aún no solicita.",
-	"layout_manager.reason_system_install_linux": "Linux: solo las distribuciones Ergopti se pueden instalar para todos los usuarios.",
+	"layout_manager.reason_system_install_linux": "Linux: solo las distribuciones {@layout} se pueden instalar para todos los usuarios.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} no incluye ninguna fuente a partir de la cual crear la distribución de teclado de Windows de este diseño, así que no se puede instalar para todos los usuarios.",
 	"layout_manager.reason_add_source_linux": "Linux: «Usar» añade la distribución a las fuentes de entrada del escritorio.",
 	"layout_manager.reason_add_source_windows": "Windows: «Instalar para todos los usuarios» añade la distribución a las fuentes de entrada; la emulación la escribe sin añadirla allí.",

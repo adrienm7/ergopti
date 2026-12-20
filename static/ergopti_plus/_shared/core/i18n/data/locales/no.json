@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "«%s» er i inndatakildene: macOS slår det på ved neste pålogging.",
 	"layout_manager.failure_add_source": "inndatakildene kunne ikke oppdateres: legg til oppsettet i systeminnstillingene.",
 	"layout_manager.reason_system_install_macos": "macOS: installasjon for alle brukere krever administratorrettigheter, som denne versjonen ikke ber om ennå.",
-	"layout_manager.reason_system_install_linux": "Linux: bare Ergopti-oppsettene kan installeres for alle brukere.",
+	"layout_manager.reason_system_install_linux": "Linux: bare {@layout}-oppsettene kan installeres for alle brukere.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} leverer ingen kilde å bygge Windows-tastaturoppsettet for dette oppsettet fra, så det kan ikke installeres for alle brukere.",
 	"layout_manager.reason_add_source_linux": "Linux: «Bruk» legger oppsettet til skrivebordets inndatakilder.",
 	"layout_manager.reason_add_source_windows": "Windows: «Installer for alle brukere» legger oppsettet til inndatakildene; emuleringen skriver det uten å legge det til der.",

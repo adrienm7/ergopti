@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "”%s” finns i indatakällorna: macOS slår på den vid nästa inloggning.",
 	"layout_manager.failure_add_source": "indatakällorna kunde inte uppdateras: lägg till layouten i systeminställningarna.",
 	"layout_manager.reason_system_install_macos": "macOS: installation för alla användare kräver administratörsrättigheter, som den här versionen ännu inte begär.",
-	"layout_manager.reason_system_install_linux": "Linux: endast Ergopti-layouterna kan installeras för alla användare.",
+	"layout_manager.reason_system_install_linux": "Linux: endast {@layout}-layouterna kan installeras för alla användare.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} levererar ingen källa att bygga den här layoutens Windows-tangentbordslayout från, så den kan inte installeras för alla användare.",
 	"layout_manager.reason_add_source_linux": "Linux: ”Använd” lägger till layouten i skrivbordets indatakällor.",
 	"layout_manager.reason_add_source_windows": "Windows: ”Installera för alla användare” lägger till layouten bland inmatningskällorna; emuleringen skriver den utan att lägga till den där.",

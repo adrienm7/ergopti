@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "«%s» è nelle sorgenti di input: macOS lo attiva al prossimo accesso.",
 	"layout_manager.failure_add_source": "impossibile aggiornare le sorgenti di input: aggiungi il layout nelle impostazioni di sistema.",
 	"layout_manager.reason_system_install_macos": "macOS: installare per tutti gli utenti richiede i diritti di amministratore, che questa versione non chiede ancora.",
-	"layout_manager.reason_system_install_linux": "Linux: solo i layout Ergopti possono essere installati per tutti gli utenti.",
+	"layout_manager.reason_system_install_linux": "Linux: solo i layout {@layout} possono essere installati per tutti gli utenti.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} non include alcuna sorgente da cui creare il layout di tastiera Windows di questa disposizione, quindi non può essere installata per tutti gli utenti.",
 	"layout_manager.reason_add_source_linux": "Linux: «Usa» aggiunge il layout alle sorgenti di input del desktop.",
 	"layout_manager.reason_add_source_windows": "Windows: «Installa per tutti gli utenti» aggiunge il layout alle sorgenti di input; l’emulazione lo digita senza aggiungerlo lì.",

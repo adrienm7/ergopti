@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "„%s“ ist in den Eingabequellen: macOS aktiviert es bei der nächsten Anmeldung.",
 	"layout_manager.failure_add_source": "die Eingabequellen konnten nicht aktualisiert werden: Fügen Sie das Layout in den Systemeinstellungen hinzu.",
 	"layout_manager.reason_system_install_macos": "macOS: Die Installation für alle Benutzer braucht Administratorrechte, die diese Version noch nicht anfordert.",
-	"layout_manager.reason_system_install_linux": "Linux: Nur die Ergopti-Layouts lassen sich für alle Benutzer installieren.",
+	"layout_manager.reason_system_install_linux": "Linux: Nur die {@layout}-Layouts lassen sich für alle Benutzer installieren.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} liefert keine Quelle, aus der sich die Windows-Tastaturbelegung dieses Layouts erstellen ließe, daher kann es nicht für alle Benutzer installiert werden.",
 	"layout_manager.reason_add_source_linux": "Linux: „Verwenden“ fügt das Layout den Eingabequellen des Desktops hinzu.",
 	"layout_manager.reason_add_source_windows": "Windows: „Für alle Benutzer installieren“ fügt das Layout zu den Eingabequellen hinzu; die Emulation tippt es, ohne es dort hinzuzufügen.",

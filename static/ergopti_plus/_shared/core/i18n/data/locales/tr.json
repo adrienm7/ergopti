@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "“%s” giriş kaynaklarında: macOS bir sonraki oturum açışta etkinleştirir.",
 	"layout_manager.failure_add_source": "giriş kaynakları güncellenemedi: düzeni sistem ayarlarından ekleyin.",
 	"layout_manager.reason_system_install_macos": "macOS: tüm kullanıcılar için yükleme yönetici hakları gerektirir; bu sürüm henüz bunu istemiyor.",
-	"layout_manager.reason_system_install_linux": "Linux: tüm kullanıcılar için yalnızca Ergopti düzenleri kurulabilir.",
+	"layout_manager.reason_system_install_linux": "Linux: tüm kullanıcılar için yalnızca {@layout} düzenleri kurulabilir.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} bu düzenin Windows klavye düzenini oluşturacak bir kaynak içermiyor, bu yüzden tüm kullanıcılar için kurulamaz.",
 	"layout_manager.reason_add_source_linux": "Linux: “Kullan” düzeni masaüstünün giriş kaynaklarına ekler.",
 	"layout_manager.reason_add_source_windows": "Windows: “Tüm kullanıcılar için kur” düzeni giriş kaynaklarına ekler; öykünme ise onu oraya eklemeden yazar.",

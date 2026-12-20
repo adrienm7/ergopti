@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "„%s” jest w źródłach wprowadzania: macOS włączy go przy następnym logowaniu.",
 	"layout_manager.failure_add_source": "nie udało się zaktualizować źródeł wprowadzania: dodaj układ w ustawieniach systemu.",
 	"layout_manager.reason_system_install_macos": "macOS: instalacja dla wszystkich użytkowników wymaga uprawnień administratora, o które ta wersja jeszcze nie prosi.",
-	"layout_manager.reason_system_install_linux": "Linux: dla wszystkich użytkowników można zainstalować tylko układy Ergopti.",
+	"layout_manager.reason_system_install_linux": "Linux: dla wszystkich użytkowników można zainstalować tylko układy {@layout}.",
 	"layout_manager.reason_system_install_windows": "Windows: {@app} nie dostarcza źródła, z którego dałoby się zbudować układ klawiatury Windows dla tego układu, więc nie można go zainstalować dla wszystkich użytkowników.",
 	"layout_manager.reason_add_source_linux": "Linux: „Użyj” dodaje układ do źródeł wprowadzania pulpitu.",
 	"layout_manager.reason_add_source_windows": "Windows: „Zainstaluj dla wszystkich użytkowników” dodaje układ do źródeł wprowadzania; emulacja pisze nim bez dodawania go tam.",

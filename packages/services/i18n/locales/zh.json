@@ -2737,7 +2737,7 @@
 	"layout_manager.result_source_added_pending_logout": "“%s”已在输入源中：macOS 会在下次登录时启用它。",
 	"layout_manager.failure_add_source": "无法更新输入源：请在系统设置中添加该布局。",
 	"layout_manager.reason_system_install_macos": "macOS：为所有用户安装需要管理员权限，此版本尚未请求该权限。",
-	"layout_manager.reason_system_install_linux": "Linux：只有 Ergopti 布局可以为所有用户安装。",
+	"layout_manager.reason_system_install_linux": "Linux：只有 {@layout} 布局可以为所有用户安装。",
 	"layout_manager.reason_system_install_windows": "Windows：{@app} 未提供可用于构建此布局的 Windows 键盘布局的源文件，因此无法为所有用户安装。",
 	"layout_manager.reason_add_source_linux": "Linux：“使用”会将布局添加到桌面的输入源。",
 	"layout_manager.reason_add_source_windows": "Windows：“为所有用户安装”会将该布局添加到输入源；模拟则无需添加即可用它输入。",
