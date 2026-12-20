@@ -220,9 +220,9 @@ function personalRegistration(unit) {
 	const getters = r.name();
 	r.take(':= _SC_Getters()');
 	const groups = r.name();
-	r.take(
-		':= Map("key_combinations", () => MenuDeferOrBuild((Target) => _SC_KeyCombinationsSubmenu(, Target), "key_combinations_group"), "caps_word_auto_off", () => _SC_CapsWordAutoOffSubmenu(), "keep_awake", () => _MI_BuildKeepAwakeMenu(), "script_control", () => _SC_ScriptControlSubmenu())'
-	);
+	// The group builders are a named owner a test calls; the frame proof only
+	// needs the local that carries them into the renderer.
+	r.take(':= _SC_GroupBuilders()');
 	r.take(
 		'return MenuRenderer_Build("shortcuts_menu", "Shortcuts", ' +
 			dynamic +

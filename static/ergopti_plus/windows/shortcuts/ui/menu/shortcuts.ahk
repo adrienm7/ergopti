@@ -52,8 +52,10 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 	Commands := _SC_ScopeCommands()
 	Getters := _SC_Getters()
 
-	return MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, _SC_GroupBuilders(), ListProviders, Commands,
-		Getters, IsSet(TargetMenu) ? TargetMenu : unset, , DeclaredFrames)
+	GroupBuilders := _SC_GroupBuilders()
+
+	return MenuRenderer_Build("shortcuts_menu", "Shortcuts", DynHandlers, GroupBuilders, ListProviders, Commands, Getters,
+		IsSet(TargetMenu) ? TargetMenu : unset, , DeclaredFrames)
 }
 
 /**
