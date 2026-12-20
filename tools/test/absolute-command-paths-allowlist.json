@@ -1,0 +1,285 @@
+{
+	"entries": [
+		{
+			"file": "static/ergopti_plus/windows/vendor/ergopti_crash_worker.ps1",
+			"command": "git",
+			"reason": "Git for Windows has no fixed install folder (a user or a portable install picks it); this lookup runs only for a source checkout, whose developer chose that git, never for a release, which carries its BUNDLE_COMMIT stamp."
+		}
+	],
+	"pendingReasons": {
+		"shell-script-path-fakes": "A shipped shell script whose unit tests (Lua) or XCTests inject fakes and faults through PATH: converting it to absolute paths also moves those tests to a path-rewriting seam, done file by file with the tests run on the owning OS.",
+		"linux-system-resolver": "NixOS has no /usr/bin or /bin tools and its wrapper adds /nix/store folders to PATH: the Linux driver needs one resolver over root-owned system folders and the Nix store before its commands can be named by absolute paths."
+	},
+	"pending": [
+		{
+			"file": "static/ergopti_plus/_shared/core/text/data/identifiers.sh",
+			"count": 1,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/ai/engine/agent/connectors.lua",
+			"count": 2,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/ai/engine/settings/api_entries.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/apps/cloner.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/apps/cloner_core.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/apps/encryptor.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/apps/ui/bundled_apps.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/clipboard/adapters/wayland_selection_counter.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/core/fs/engine/file_watchers.lua",
+			"count": 2,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/core/logger/engine/bootstrap_log.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/core/logger/engine/sink.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/core/process/adapters/shell_runner.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/core/ui/adapters/system_accessibility.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/diagnostics/engine/reports/crash_reporter.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/ergopti_hotstrings.lua",
+			"count": 2,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/hotstrings/engine/injector.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install.sh",
+			"count": 111,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/build_native_luv.sh",
+			"count": 11,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/canonical_packs.sh",
+			"count": 15,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/compile_bytecode.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/compositor_focus.sh",
+			"count": 18,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/desktop_entry.sh",
+			"count": 3,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/launch.sh",
+			"count": 27,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/layout_registry.sh",
+			"count": 3,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/ownership.sh",
+			"count": 6,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/setup_permissions.sh",
+			"count": 14,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/standalone_launcher.sh",
+			"count": 2,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/start_at_login.sh",
+			"count": 28,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/stop_sessions.sh",
+			"count": 4,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/install/xkb_helpers.sh",
+			"count": 10,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/metrics/engine/journal/sqlite_writer.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/metrics/engine/keystats.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/metrics/engine/ledger.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/platform/system/screen_capture.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/platform/system/vision/tesseract_ocr.lua",
+			"count": 2,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/shortcuts/engine/actions/auto_click.lua",
+			"count": 3,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/shortcuts/engine/actions/ocr_capture.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/uninstall.sh",
+			"count": 53,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/linux/updater/engine/installer.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/updater/ui/menu_about.lua",
+			"count": 1,
+			"reason": "linux-system-resolver"
+		},
+		{
+			"file": "static/ergopti_plus/linux/vendor/fetch_vendor.sh",
+			"count": 22,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/ai/engine/ensure-managed-pyobjc.sh",
+			"count": 7,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh",
+			"count": 21,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/ai/engine/ensure-mtplx-deps.sh",
+			"count": 12,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/ai/engine/ensure-ollama-native-deps.sh",
+			"count": 1,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/ai/engine/managed-python-release.sh",
+			"count": 1,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/ai/engine/native_python_bootstrap.sh",
+			"count": 7,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/ai/engine/network-retry.sh",
+			"count": 19,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"count": 56,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"count": 19,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/apps/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"count": 33,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
+			"count": 2,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
+			"count": 15,
+			"reason": "shell-script-path-fakes"
+		},
+		{
+			"file": "static/ergopti_plus/macos/apps/Encryptor.app/Contents/Resources/make_icon.sh",
+			"count": 17,
+			"reason": "shell-script-path-fakes"
+		}
+	]
+}

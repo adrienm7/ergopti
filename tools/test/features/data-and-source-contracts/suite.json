@@ -1256,6 +1256,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-release-media.cjs"],
 			"repro": "npm run test:release-media"
+		},
+		{
+			"id": "js-absolute-command-paths",
+			"always": true,
+			"ordinal": 830,
+			"name": "every external command the drivers run is named by its absolute path, never through a login shell",
+			"cmd": "node",
+			"args": ["tools/test/test-absolute-command-paths.cjs"],
+			"repro": "npm run test:absolute-command-paths"
 		}
 	]
 }
