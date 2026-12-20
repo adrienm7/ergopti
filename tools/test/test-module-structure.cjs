@@ -186,6 +186,33 @@ refuses(
 			assert.ok(workspaces.includes(pattern), `the root workspaces must leave out ${project}`);
 }
 
+// A root folder holding only remote-contract mirrors is allowed; one more file is not.
+const mirrorTree = (extra) =>
+	structure.checkStructure({
+		files: [...BASE, 'old/area/registry/index.json', ...extra],
+		modules: [{ dir: FEATURE, kind: 'package' }],
+		legacy: [],
+		resolve,
+		mirrors: ['old/area/registry']
+	});
+assert.deepEqual(mirrorTree([]), [], 'a folder of mirrors alone must be allowed');
+assert.match(
+	mirrorTree(['old/stray.js']).join('\n'),
+	/old\/: holds old\/stray\.js outside its remote-contract mirrors/
+);
+assert.match(
+	structure
+		.checkStructure({
+			files: [...BASE, 'old/area/registry/index.json'],
+			modules: [{ dir: FEATURE, kind: 'package' }],
+			legacy: [],
+			resolve
+		})
+		.join('\n'),
+	/old\/: unknown folder at the repository root/,
+	'without its contract the same folder is refused'
+);
+
 // The real tree conforms.
 const files = modules.repositoryFiles(repoPaths.REPO_ROOT);
 const registry = modules.loadModules(repoPaths.REPO_ROOT, files);
@@ -194,7 +221,8 @@ const problems = structure.checkStructure({
 	modules: registry,
 	legacy: structure.legacyIds(),
 	resolve: repoPaths.rel,
-	independent: repoPaths.manifest.independent_projects
+	independent: repoPaths.manifest.independent_projects,
+	mirrors: structure.mirrorPaths()
 });
 assert.deepEqual(problems, [], `the tree breaks the module template:\n  ${problems.join('\n  ')}`);
 console.log(

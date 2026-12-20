@@ -12,6 +12,9 @@ from unittest.mock import Mock, patch
 import macos_metrics_apps_page as probe
 import macos_tooltip_canvas as supervisor
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 # An ordinary page declaration for the source fixture; the probe takes the census
 # from whatever page it reads, and the actual page test below reads the real one.
 FIXTURE_SCRIPTS = (
@@ -418,12 +421,12 @@ class MetricsAppsPageControls(unittest.TestCase):
     def test_source_manifest_uses_actual_declared_scripts_and_caller_query(self):
         actual_repo = Path(__file__).resolve().parents[2]
         actual_sources, _ = probe.source_identity(actual_repo)
-        alias = "static/ergopti_plus/_shared/ui/_generated/metrics_general_category_aliases.js"
+        alias = rel("lab.ui", "_generated/metrics_general_category_aliases.js")
         self.assertEqual(
             actual_sources[alias],
             probe.hashlib.sha256((actual_repo / alias).read_bytes()).hexdigest(),
         )
-        manifest_keys = "static/ergopti_plus/_shared/ui/metrics_manifest_keys.js"
+        manifest_keys = rel("lab.ui", "metrics_manifest_keys.js")
         self.assertEqual(
             actual_sources[manifest_keys],
             probe.hashlib.sha256((actual_repo / manifest_keys).read_bytes()).hexdigest(),
@@ -510,9 +513,7 @@ class MetricsAppsPageControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             probe.page_contract(repo)
         caller.write_text(captured)
-        (repo / "static/ergopti_plus/_shared/ui/vendor/chart.umd.js").write_text(
-            "// missing vendor"
-        )
+        (repo / rel("lab.ui", "vendor/chart.umd.js")).write_text("// missing vendor")
         with self.assertRaises(ValueError):
             probe.page_contract(repo)
 

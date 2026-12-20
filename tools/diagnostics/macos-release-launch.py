@@ -16,6 +16,9 @@ from urllib.parse import quote
 
 import macos_app_dirs as app_dirs
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 # The job log shows the failure without downloading the artifact; the full logs
 # stay in the artifact, so a noisy failure is capped here.
 MAX_EVIDENCE_LINES = 60
@@ -89,7 +92,7 @@ def published_archive_bindings(execute=None):
             "-e",
             program,
             str(root / "tools/build/macos-release-archives.cjs"),
-            str(root / "static/ergopti_plus/_shared/updater/data/defaults.json"),
+            str(root / rel("updater", "data/defaults.json")),
         ],
         execute,
         True,

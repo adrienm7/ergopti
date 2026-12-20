@@ -39,15 +39,13 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const POLICY_PATH = path.resolve(
 	__dirname,
 	'..',
 	'..',
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'updater',
+	repoPaths.rel('updater'),
 	'data',
 	'asset_signing.json'
 );

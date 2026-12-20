@@ -41,6 +41,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { compareKnownDebt, readJsonLedger, shrinkJsonLedger } = require('./lib/known-debt.cjs');
 
 const PASS_SYMBOL = '✓';
@@ -48,7 +49,7 @@ const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const RESOLVER = 'static/ergopti_plus/windows/menu/engine/manifest_descriptions.ahk';
-const LOCALE_DIR = 'static/ergopti_plus/_shared/core/i18n/data/locales';
+const LOCALE_DIR = repoPaths.rel('i18n', 'data/locales');
 
 // Non-feature entries whose label does not resolve today, named in the
 // non_feature_rows section of menu-label-fallthrough-ledger.json. The list may

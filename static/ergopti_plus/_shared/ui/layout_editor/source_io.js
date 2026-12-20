@@ -5,7 +5,7 @@
  * MODULE: Layout Editor Source I/O
  * DESCRIPTION:
  * The one place the unified layout editor reads and writes the Ergopti layout
- * source (docs/design/layout-source-format.md). Everything format-specific
+ * source (packages/layout/format/schema/layout-source-format.md). Everything format-specific
  * lives here: TOML decoding and encoding through the vendored smol-toml codec,
  * validation and capability reports through LayoutSource (the format owner,
  * layout_composer/source_model.js), .keylayout import through the composer
@@ -365,7 +365,7 @@ var LayoutSourceIO = (function () {
 	/**
 	 * The four Windows keyboard layout DLL images of a structured source (x86,
 	 * wow64, x64, arm64), written in the page by the repository tool's own
-	 * compiler-free writer (_generated/kbd_dll_writer.js, from tools/lib/kbd-dll),
+	 * compiler-free writer (_generated/kbd_dll_writer.js, from packages/layout/generator/src/common/kbd-dll),
 	 * with what the Windows tables cannot hold.
 	 * @param {object} doc
 	 * @returns {{dllName: string, model: object, dlls: Object<string, Uint8Array>, omitted: {path: string, reason: string}[]}}

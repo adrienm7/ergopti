@@ -29,13 +29,14 @@
 
 'use strict';
 
+const { kbdDll } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { fromKlc } = require('../lib/kbd-dll/klc.cjs');
-const PeWriter = require('../lib/kbd-dll/pe-writer.cjs');
-const { readDll, parsePe } = require('../lib/kbd-dll/reader.cjs');
-const { compareLayout } = require('../lib/kbd-dll/compare.cjs');
+const { fromKlc } = kbdDll('klc.cjs');
+const PeWriter = kbdDll('pe-writer.cjs');
+const { readDll, parsePe } = kbdDll('reader.cjs');
+const { compareLayout } = kbdDll('compare.cjs');
 
 const FIXTURES = path.join(__dirname, 'fixtures', 'kbd-dll');
 const MSVC_WOW64 = fs.readFileSync(path.join(FIXTURES, 'kbdergop-wow64-msvc.dll'));

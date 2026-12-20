@@ -81,7 +81,9 @@ function registryConvention(file) {
 	);
 
 	// 2. Every shipped layout against the web composer.
-	const files = keylayouts(REGISTRY).concat(keylayouts(MACOS));
+	const files = keylayouts(REGISTRY)
+		.concat(keylayouts(MACOS))
+		.concat(keylayouts(repoPaths.abs('layouts.kbdedit')));
 	assert.ok(files.length >= 20, 'the shipped layouts are found');
 	let cells = 0;
 	let compositions = 0;

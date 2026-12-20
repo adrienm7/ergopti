@@ -12,6 +12,10 @@ import time
 
 import macos_owned_process as owner
 from macos_webview_binding import exact, require, revision
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 CONTRACT = "native.action-picker-controller-pool"
 OBSERVATION = "private source-pinned observer; read-only Lua upvalue inspection"
@@ -26,10 +30,10 @@ DEPENDENCIES = (
     "static/ergopti_plus/macos/core/events/timer_scheduler.lua",
     "static/ergopti_plus/macos/core/timing/engine/deferred_work.lua",
     "static/ergopti_plus/_shared/apps/engine/program_provider_picker.lua",
-    "static/ergopti_plus/_shared/ui/action_picker/index.html",
-    "static/ergopti_plus/_shared/ui/action_picker/script.js",
-    "static/ergopti_plus/_shared/ui/action_picker/style.css",
-    "static/ergopti_plus/_shared/ui/host_bridge.js",
+    rel("lab.ui", "action_picker/index.html"),
+    rel("lab.ui", "action_picker/script.js"),
+    rel("lab.ui", "action_picker/style.css"),
+    rel("lab.ui", "host_bridge.js"),
 )
 
 

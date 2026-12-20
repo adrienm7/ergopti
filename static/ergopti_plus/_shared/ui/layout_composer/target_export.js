@@ -17,7 +17,7 @@
  * FEATURES & RATIONALE:
  * 1. Pure classic script: no file, process or DOM access; the caller passes
  *    the target (LayoutTargetCompiler.target), the Lua results, the tables
- *    and the KLC generator (tools/codegen/lib/windows-keyboard-layout.cjs).
+ *    and the KLC generator (packages/layout/generator/src/common/windows-keyboard-layout.cjs).
  * 2. Fail fast: a construct an export cannot carry throws a TargetExportError
  *    with a stable reason and its details before any file exists.
  * 3. Same bytes everywhere: the files are returned as text (KLC also as the

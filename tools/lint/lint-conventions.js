@@ -983,7 +983,7 @@ const tomlDirs = [
 // replaces rather than being invented here.
 // An Ergopti layout source keys its mappings by W3C KeyboardEvent.code (KeyA,
 // IntlBackslash), the physical-key identity of physical_keys.json, so its corpus
-// is a data format with PascalCase keys by definition (docs/design/layout-source-format.md).
+// is a data format with PascalCase keys by definition (packages/layout/format/schema/layout-source-format.md).
 const tomlAll = tomlDirs
 	.flatMap((d) => walkFiles(d, ['.toml']))
 	.filter((f) => !/[/\\]paths\.toml$/.test(f))

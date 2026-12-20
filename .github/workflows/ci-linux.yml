@@ -3140,7 +3140,7 @@ jobs:
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
           payload="$RUNNER_TEMP/layout-source-install-payload.json"
-          node ../../../tools/layout-source.cjs install-payload ../../../static/layouts/sources/ergopti.toml linux "$payload"
+          node ../../../tools/layout-source.cjs install-payload ../../../packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml linux "$payload"
           env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_source_live.lua "$payload"
           else
               exit 1
@@ -4654,7 +4654,7 @@ jobs:
           export LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;"
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
-          xvfb-run -a -s "-noreset" luajit tests/hardware/layouts/run_editor_webview.lua ../../../static/layouts/sources/ergopti.toml
+          xvfb-run -a -s "-noreset" luajit tests/hardware/layouts/run_editor_webview.lua ../../../packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml
           else
               exit 1
           fi

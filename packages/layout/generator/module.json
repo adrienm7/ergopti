@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"name": "generator",
+	"kind": "package",
+	"description": "Turns a keyboard layout into the files each system installs: the Windows KLC and keyboard layout DLLs, and the generators of the other formats as they join.",
+	"entry": "src/common/index.js",
+	"test": "npm test --workspace @ergopti/generator",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change the Windows KLC generator",
+			"path": "src/common/windows-keyboard-layout.cjs"
+		},
+		{
+			"task": "Change the Windows keyboard layout DLL writer",
+			"path": "src/common/kbd-dll"
+		},
+		{
+			"task": "Change the macOS .keylayout and bundle generator",
+			"path": "src/macos/keylayout_generation"
+		}
+	]
+}

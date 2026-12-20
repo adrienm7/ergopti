@@ -4,7 +4,8 @@
 # MODULE: Repository Paths (PowerShell)
 # DESCRIPTION:
 # Get-RepoRoot walks up to the folder holding manifest/paths.json; Get-RepoPath
-# resolves a root or anchor id of that manifest to an absolute path. Build
+# resolves a root or anchor id of that manifest to an absolute path and
+# Get-RepoRel to its repository-relative POSIX path. Build
 # scripts call these instead of counting ..\ hops or spelling a folder.
 # ==============================================================================
 
@@ -23,10 +24,9 @@ function Get-RepoRoot {
 	}
 }
 
-function Get-RepoPath {
-	param([Parameter(Mandatory)][string]$Id, [string[]]$Child = @(), [string]$Start = $PSScriptRoot)
-	$root = Get-RepoRoot -Start $Start
-	$manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root $ManifestRel) | ConvertFrom-Json
+function Resolve-RepoRel {
+	param([Parameter(Mandatory)][string]$Root, [Parameter(Mandatory)][string]$Id)
+	$manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $Root $ManifestRel) | ConvertFrom-Json
 	$table = @{}
 	foreach ($p in $manifest.roots.PSObject.Properties) { $table[$p.Name] = $p.Value }
 	foreach ($p in $manifest.anchors.PSObject.Properties) { $table[$p.Name] = $p.Value }
@@ -35,10 +35,24 @@ function Get-RepoPath {
 		if (-not $table.ContainsKey($Key)) { throw "Unknown path id '$Key' in $ManifestRel" }
 		return [regex]::Replace($table[$Key], '\{([\w.]+)\}', { param($m) Resolve-Id $m.Groups[1].Value ($Depth + 1) })
 	}
-	$relative = Resolve-Id $Id 0
+	return Resolve-Id $Id 0
+}
+
+function Get-RepoPath {
+	param([Parameter(Mandatory)][string]$Id, [string[]]$Child = @(), [string]$Start = $PSScriptRoot)
+	$root = Get-RepoRoot -Start $Start
+	$relative = Resolve-RepoRel -Root $root -Id $Id
 	$full = Join-Path $root ($relative -replace '/', [IO.Path]::DirectorySeparatorChar)
 	foreach ($c in $Child) { $full = Join-Path $full $c }
 	return $full
 }
 
-Export-ModuleMember -Function Get-RepoRoot, Get-RepoPath
+# The repository-relative POSIX path of an id, for keys and digests that name a
+# file the way Git does rather than where it sits on this disk.
+function Get-RepoRel {
+	param([Parameter(Mandatory)][string]$Id, [string[]]$Child = @(), [string]$Start = $PSScriptRoot)
+	$root = Get-RepoRoot -Start $Start
+	return ((@(Resolve-RepoRel -Root $root -Id $Id) + $Child) -join '/')
+}
+
+Export-ModuleMember -Function Get-RepoRoot, Get-RepoPath, Get-RepoRel

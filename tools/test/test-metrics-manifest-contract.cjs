@@ -15,6 +15,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..', '..');
@@ -22,8 +23,8 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const contract = JSON.parse(
 	read('static/ergopti_plus/_shared/metrics/data/metrics_manifest_contract.json')
 );
-const typingSource = read('static/ergopti_plus/_shared/ui/metrics_typing/data.js');
-const appsSource = read('static/ergopti_plus/_shared/ui/metrics_apps/state.js');
+const typingSource = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
+const appsSource = read(repoPaths.rel('lab.ui', 'metrics_apps/state.js'));
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function extractFunction(source, name) {
@@ -143,13 +144,13 @@ const manifest = {
 // Execute the page's real cache owner and helpers as well as the aggregation
 // entry point; extracting the wrapper alone would omit its lifecycle state.
 const appsContext = vm.createContext({ window: { ManifestData: manifest } });
-vm.runInContext(read('static/ergopti_plus/_shared/ui/host_bridge.js'), appsContext);
+vm.runInContext(read(repoPaths.rel('lab.ui', 'host_bridge.js')), appsContext);
 vm.runInContext(
-	read('static/ergopti_plus/_shared/ui/_generated/metrics_general_category_aliases.js'),
+	read(repoPaths.rel('lab.ui', '_generated/metrics_general_category_aliases.js')),
 	appsContext
 );
-vm.runInContext(read('static/ergopti_plus/_shared/ui/metrics_calendar.js'), appsContext);
-vm.runInContext(read('static/ergopti_plus/_shared/ui/metrics_manifest_keys.js'), appsContext);
+vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_calendar.js')), appsContext);
+vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')), appsContext);
 const manifestKeyVectors = JSON.parse(
 	read('static/ergopti_plus/_shared/tests/corpus/keystats/manifest_key_vectors.json')
 );
@@ -159,7 +160,7 @@ for (const vector of manifestKeyVectors) {
 }
 
 require('./support/theme-tokens.cjs').installThemeTokens(appsContext);
-vm.runInContext(read('static/ergopti_plus/_shared/ui/metrics_apps/helpers.js'), appsContext);
+vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_apps/helpers.js')), appsContext);
 vm.runInContext(appsSource, appsContext);
 
 // A system KPI this host cannot measure reads « — » and its reason; a count
@@ -181,7 +182,7 @@ assert.strictEqual(
 assert.strictEqual(unmeasuredReading(0, undefined), JSON.stringify({ value: '0', detail: '—' }));
 assert.ok(
 	/systemKpiReading\(\s*sys\.space_switches \|\| 0,\s*\(window\.metricsUnmeasured \|\| \{\}\)\.space_switches/.test(
-		read('static/ergopti_plus/_shared/ui/metrics_apps/main.js')
+		read(repoPaths.rel('lab.ui', 'metrics_apps/main.js'))
 	),
 	'the desktop-change card must read through systemKpiReading and the host unmeasured map'
 );
@@ -254,16 +255,16 @@ const typingContext = {
 	render_charts: () => {}
 };
 typingContext.metricsManifestLabel = compileFunction(
-	read('static/ergopti_plus/_shared/ui/metrics_manifest_keys.js'),
+	read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')),
 	'metricsManifestLabel',
 	typingContext
 );
 // Execute the real selection dependencies alongside the extracted consumer.
 // Loading shared state keeps the selection constants owned by production code.
 typingContext.APP_SELECTION_MODE = vm.runInNewContext(
-	read('static/ergopti_plus/_shared/ui/metrics_typing/_generated/keycode_data.js') +
+	read(repoPaths.rel('lab.ui', 'metrics_typing/_generated/keycode_data.js')) +
 		'\n' +
-		read('static/ergopti_plus/_shared/ui/metrics_typing/state.js') +
+		read(repoPaths.rel('lab.ui', 'metrics_typing/state.js')) +
 		'\nAPP_SELECTION_MODE;',
 	{ window: {} }
 );
@@ -309,7 +310,7 @@ const selectionContext = {
 	ensure_live_refresh() {}
 };
 selectionContext.metricsManifestLabel = compileFunction(
-	read('static/ergopti_plus/_shared/ui/metrics_manifest_keys.js'),
+	read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')),
 	'metricsManifestLabel',
 	selectionContext
 );

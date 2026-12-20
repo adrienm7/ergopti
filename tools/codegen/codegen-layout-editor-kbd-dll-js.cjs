@@ -5,7 +5,7 @@
  * MODULE: Layout Editor Keyboard DLL Writer Codegen
  * DESCRIPTION:
  * Generates `_shared/ui/layout_editor/_generated/kbd_dll_writer.js`, the
- * repository tool's Windows keyboard layout DLL writer (tools/lib/kbd-dll:
+ * Windows keyboard layout DLL writer of @ergopti/generator (its kbd-dll folder:
  * constants, model, emit-c, shortcut-keys, source and pe-writer) as a classic script defining
  * `LayoutKbdDll`, so the layout editor page builds the same four DLL images the
  * tool writes with `--writer pe`, with no compiler, and the layout.ini of the
@@ -13,9 +13,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. Verbatim: each module's text is wrapped, never rewritten, in a CommonJS
- *    shim; a module may require only the others, and the two files the tool
- *    reads from the repository (node:fs, ../paths.cjs) are refused in the page,
- *    where the physical-key table is passed instead.
+ *    shim; a module may require only the others. The package reads no file:
+ *    the page passes the physical-key table, as the repository tools do.
  * 2. Deterministic: no timestamp, modules in a fixed order.
  * ==============================================================================
  */
@@ -24,9 +23,10 @@
 
 const fs = require('fs');
 const path = require('path');
-const { shared, REPO_ROOT } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { shared } = require('../lib/paths.cjs');
 
-const LIB = path.join(REPO_ROOT, 'tools', 'lib', 'kbd-dll');
+const LIB = repoPaths.abs('generator.kbd_dll');
 // Each module and the modules it may require, in load order.
 const MODULES = Object.freeze([
 	{ file: 'constants.cjs', requires: [] },
@@ -35,13 +35,11 @@ const MODULES = Object.freeze([
 	{ file: 'shortcut-keys.cjs', requires: [] },
 	{
 		file: 'source.cjs',
-		requires: ['./constants.cjs', './model.cjs', './shortcut-keys.cjs', 'node:fs', '../paths.cjs']
+		requires: ['./constants.cjs', './model.cjs', './shortcut-keys.cjs']
 	},
 	{ file: 'pe-writer.cjs', requires: ['./constants.cjs', './model.cjs', './emit-c.cjs'] },
 	{ file: 'layout-ini.cjs', requires: ['./model.cjs'] }
 ]);
-// Required only to read the repository; the page passes physicalKeys instead.
-const REPOSITORY_ONLY = Object.freeze(['node:fs', '../paths.cjs']);
 const OUT_PATH = shared('ui', 'layout_editor', '_generated', 'kbd_dll_writer.js');
 
 /** The module names one source text requires. */
@@ -59,7 +57,7 @@ function buildSource() {
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		`// Sources: tools/lib/kbd-dll/{${MODULES.map((m) => m.file).join(',')}}`,
+		`// Sources: ${repoPaths.rel('generator.kbd_dll')}/{${MODULES.map((m) => m.file).join(',')}}`,
 		'// Run: npm run codegen:layout-editor-kbd-dll:js',
 		'// ==========================================',
 		'',
@@ -68,8 +66,6 @@ function buildSource() {
 		'\tvar loaded = {};',
 		'\tvar factories = {};',
 		'\tfunction load(name) {',
-		`\t\tif (${JSON.stringify(REPOSITORY_ONLY)}.indexOf(name) >= 0)`,
-		"\t\t\tthrow new Error(name + ' reads the repository; pass physicalKeys in the page');",
 		"\t\tif (!factories[name]) throw new Error('kbd dll module not bundled: ' + name);",
 		'\t\tif (!loaded[name]) {',
 		'\t\t\tvar module = { exports: {} };',

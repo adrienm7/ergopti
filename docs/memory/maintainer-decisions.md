@@ -3351,7 +3351,7 @@ as a new fingerprinted row.
 A source run (developer mode or any run from a checkout) reads the published
 layout registry like a release, from its channel's branch with the same cache
 and ETag, unless `git status --porcelain --untracked-files=all` lists changes
-under the clone's `src/shared/layouts/registry` (index.json and the layout files
+under the clone's `packages/layout/layouts/catalog/common` (index.json and the layout files
 count, untracked included); then it shows the clone's folder without HTTP. A
 git failure shows the clone's folder and logs an ERROR: the clone is the code
 being run, and the published registry would hide a local edit. The decision is

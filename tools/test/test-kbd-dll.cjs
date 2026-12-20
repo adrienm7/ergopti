@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard Layout DLL Tests
  * DESCRIPTION:
- * Proves the Windows layout DLL toolchain (tools/lib/kbd-dll) without Windows:
+ * Proves the Windows layout DLL toolchain (packages/layout/generator/src/common/kbd-dll) without Windows:
  * the KLC reader on the official bepo.klc and on the KLC the layout source
  * writes for Ergopti, the four images (x86, wow64, x64, arm64) read back by the
  * independent reader and compared key × level × dead key × ligature with their
@@ -16,16 +16,17 @@
 
 'use strict';
 
+const { kbdDll } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { fromKlc } = require('../lib/kbd-dll/klc.cjs');
-const Model = require('../lib/kbd-dll/model.cjs');
-const C = require('../lib/kbd-dll/constants.cjs');
-const { buildDlls, toolchainAvailable } = require('../lib/kbd-dll/build.cjs');
-const { readDll, parsePe } = require('../lib/kbd-dll/reader.cjs');
-const PeWriter = require('../lib/kbd-dll/pe-writer.cjs');
-const { compareLayout } = require('../lib/kbd-dll/compare.cjs');
+const { fromKlc } = kbdDll('klc.cjs');
+const Model = kbdDll('model.cjs');
+const C = kbdDll('constants.cjs');
+const { buildDlls, toolchainAvailable } = kbdDll('build.cjs');
+const { readDll, parsePe } = kbdDll('reader.cjs');
+const PeWriter = kbdDll('pe-writer.cjs');
+const { compareLayout } = kbdDll('compare.cjs');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 const { exportKlc } = require('../lib/layout-source-klc.cjs');
 
@@ -195,7 +196,16 @@ const bepoBuilt = proveBuild(bepo, 'bepo');
 const source = loadLayoutSource();
 const imported = source.importKeylayout(
 	fs.readFileSync(
-		path.join(ROOT, 'src', 'shared', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout'),
+		path.join(
+			ROOT,
+			'packages',
+			'layout',
+			'layouts',
+			'catalog',
+			'common',
+			'ergopti',
+			'ergopti.keylayout'
+		),
 		'utf8'
 	),
 	'ergopti',

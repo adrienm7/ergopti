@@ -125,7 +125,9 @@ eval "${field_paths}"
 # support root carries the same name. Exported for the steps' child shells.
 APP_FOLDER="$(basename "${LOG_DEFAULT_DIR}")"
 export APP_FOLDER
-BUNDLED_HOTSTRINGS="static/ergopti_plus/_shared/hotstrings/data/catalogue"
+# shellcheck source=../lib/_generated/paths.env
+. "${REPO_ROOT}/tools/lib/_generated/paths.env"
+BUNDLED_HOTSTRINGS="${P_ERGOPTIA_HOTSTRINGS_CATALOGUE}"
 FIELD_RUN_SPEC="static/ergopti_plus/macos/diagnostics/data/field_run.json"
 # How long the collector keeps waiting for done after the request's own
 # deadline (the declared default, which covers every step at its bound): the

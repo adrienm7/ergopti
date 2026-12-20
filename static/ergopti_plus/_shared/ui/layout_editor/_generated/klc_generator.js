@@ -2,18 +2,18 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: tools/codegen/lib/windows-keyboard-layout.cjs
-// Helper: tools/lib/kbd-dll/shortcut-keys.cjs
+// Source: packages/layout/generator/src/common/windows-keyboard-layout.cjs
+// Helper: packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs
 // Run: npm run codegen:layout-editor-klc:js
 // ==========================================
 
 // The MSKLC generator of the repository tool, loaded by the layout editor page.
 var LayoutKlcGenerator = (function () {
 	var helpers = {};
-	helpers["../../lib/kbd-dll/shortcut-keys.cjs"] = (function () {
+	helpers["./kbd-dll/shortcut-keys.cjs"] = (function () {
 		var module = { exports: {} };
 		(function (module, exports) {
-// tools/lib/kbd-dll/shortcut-keys.cjs
+// packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs
 
 /**
  * ==============================================================================
@@ -22,7 +22,7 @@ var LayoutKlcGenerator = (function () {
  * Carries a layout source's `keys.<physical>.shortcut_key` into a Windows
  * keyboard layout: Windows matches Ctrl, Alt and Win shortcuts on the virtual
  * key a physical key sends, so the key takes the virtual key of the key it
- * names. The KLC generator (tools/codegen/lib/windows-keyboard-layout.cjs) and
+ * names. The KLC generator (packages/layout/generator/src/common/windows-keyboard-layout.cjs) and
  * the DLL tables (source.cjs) both apply this one rule.
  *
  * FEATURES & RATIONALE:
@@ -105,7 +105,7 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
 	}
 	var module = { exports: {} };
 	(function (module, exports) {
-// tools/codegen/lib/windows-keyboard-layout.cjs
+// packages/layout/generator/src/common/windows-keyboard-layout.cjs
 
 /**
  * ==============================================================================
@@ -133,7 +133,7 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
  *    virtual key, so two keys cannot share one; the macOS Command keyMap's
  *    left-hand shortcuts cannot be expressed and are not read. A source's
  *    `shortcut_key` is carried instead: the key exchanges virtual keys with
- *    the key it names (tools/lib/kbd-dll/shortcut-keys.cjs, shared with the
+ *    the key it names (kbd-dll/shortcut-keys.cjs, shared with the
  *    DLL tables).
  * 4. Fail fast on what a keyboard DLL cannot say and the layout needs (a
  *    Caps Lock that is neither "none" nor "like Shift", two dead keys with one
@@ -145,7 +145,7 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
 
 'use strict';
 
-const ShortcutKeys = require('../../lib/kbd-dll/shortcut-keys.cjs');
+const ShortcutKeys = require('./kbd-dll/shortcut-keys.cjs');
 
 // The Windows columns of the generated character table, in table order, and
 // the macOS modifiers whose keyMap gives each one. The two Ctrl columns stay
@@ -232,7 +232,7 @@ const QWERTY_VK = {
 	0x73: 'ABNT_C1',
 	0x7e: 'ABNT_C2',
 	// Yen has none there: VK_OEM_AX, as the DLL writer's JIS_VKS gives it
-	// (tools/lib/kbd-dll/constants.cjs, which says why).
+	// (kbd-dll/constants.cjs, which says why).
 	0x7d: 'OEM_AX'
 };
 

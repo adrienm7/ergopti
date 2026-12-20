@@ -216,7 +216,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       (or close the window), reopen the Studio: both tabs and their unsaved edits are back, from
       `layout_sources/studio_workspace.json`; « Export all » writes `ergopti-studio-layouts.zip` to the Downloads
       folder and « Import » of that file reopens every layout. Formats: « Open » in WebKitGTK's file chooser lists
-      .json, .klc and .kbe files, opens a KLAnext JSON (static/layouts/kla_iso) and a UTF-16 .klc, and refuses a
+      .json, .klc and .kbe files, opens a KLAnext JSON (packages/layout/layouts/catalog/platforms/web/kla_iso) and a UTF-16 .klc, and refuses a
       KbdEdit .kbe with the « KbdEdit encrypts » message. Downloads: the XKB (`<id>_xkb.zip`, built by the host's Lua),
       KLC, DLL, macOS bundle, « KLA / KLAnext JSON » and « Kalamine TOML » downloads land in the Downloads folder, a
       second download of the same file is named « name (2).ext », and the XKB archive installs with the user layout

@@ -10,17 +10,17 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const titles = require('../codegen/codegen-window-titles.cjs');
 const audit = path.resolve(__dirname, '../lint/audit-gui-titles.cjs');
 const { isBranded, productNames } = require('../lint/audit-gui-titles.cjs');
 const products = require('../lib/products.cjs');
 const { fillCatalogue } = products;
-const repoPaths = require('../lib/repo-paths.cjs');
 const PRODUCT_NAMES = productNames();
 const repository = path.resolve(__dirname, '../..');
 const sharedManifest = JSON.parse(fs.readFileSync(path.join(repository, titles.SOURCE), 'utf8'));
-const localeDirectory = path.join(repository, 'static/ergopti_plus/_shared/core/i18n/data/locales');
+const localeDirectory = path.join(repository, repoPaths.rel('i18n', 'data/locales'));
 const localeNames = fs.readdirSync(localeDirectory).filter((name) => name.endsWith('.json'));
 assert.equal(
 	localeNames.length,
@@ -1295,19 +1295,19 @@ try {
 	for (const lib of ['repo-paths.cjs', 'products.cjs'])
 		put(repoPaths.rel('tools.lib', lib), fs.readFileSync(repoPaths.abs('tools.lib', lib)));
 	put(
-		'static/ergopti_plus/_shared/ui/apps.manifest.json',
+		repoPaths.rel('lab.ui', 'apps.manifest.json'),
 		JSON.stringify({ window_title: { prefix: 'Ergoptia', separator: ' — ', product_names: [] } })
 	);
 	for (const platform of ['windows', 'macos', 'linux']) put(sourcePath(platform), '');
 	put(
-		'static/ergopti_plus/_shared/core/i18n/data/locales/en.json',
+		repoPaths.rel('i18n', 'data/locales/en.json'),
 		JSON.stringify({
 			'common.error_title': 'Error',
 			'editor.personal_info.window_title': 'Personal information'
 		})
 	);
 	put(
-		'static/ergopti_plus/_shared/core/i18n/data/locales/fr.json',
+		repoPaths.rel('i18n', 'data/locales/fr.json'),
 		JSON.stringify({
 			'common.error_title': 'Erreur',
 			// Branded through its placeholder: the audit judges the filled text.

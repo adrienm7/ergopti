@@ -13,6 +13,10 @@ import time
 
 import macos_owned_process as owner
 from macos_webview_binding import exact, require, revision
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 CONTRACT = "native.metrics-apps-page"
 SCOPE = "actual UiBuilder and MetricsApps page; Host.show, SQLite and native choosers unmeasured"
@@ -28,9 +32,9 @@ DEPENDENCIES = (
     "static/ergopti_plus/macos/core/ui/adapters/webview_result.lua",
     "static/ergopti_plus/macos/metrics/ui/metrics_apps/init.lua",
     "static/ergopti_plus/_shared/core/ui/engine/webview/i18n_seed.lua",
-    "static/ergopti_plus/_shared/core/i18n/data/locales/fr.json",
+    rel("i18n", "data/locales/fr.json"),
 )
-PAGE = "static/ergopti_plus/_shared/ui/metrics_apps/index.html"
+PAGE = rel("lab.ui", "metrics_apps/index.html")
 CALLER = "static/ergopti_plus/macos/metrics/ui/metrics_apps/init.lua"
 
 # The page's own declarations are the script census: each one is hashed below,

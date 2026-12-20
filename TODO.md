@@ -129,7 +129,7 @@ by `check_result.classify_failure` and `UpdateCheck_ClassifyFailure`. The Sparkl
 once the user chose Install, with no ready-to-install prompt. Windows and Linux had no second prompt. Field checks:
 `offline_update_check` (three TODO-tests files), `install_without_reprompt` (macOS). Left:
 
-- [ ] **The Versions window does not name an offline PC.** Its pages (`packages/services/updater/src/common/engine/release_sources.lua`,
+- [ ] **The Versions window does not name an offline PC.** Its pages (`_shared/updater/engine/release_sources.lua`,
       `windows/updater/ui/changelog/init.ahk`) already show an in-page network sentence without Report. But
       `release_sources` logs WARNING « Release sources exhausted » for an offline PC, and the macOS and Linux
       transports drop the receipt. Pass the receipt to `release_sources` and pick `changelog_window.error_network`
@@ -278,7 +278,7 @@ typing paths, the trace and the boards' labels; `tools/test/test-layout-context-
 ## Layout generator from an Ergopti TOML source
 
 Kalamine and KbdEdit give ideas, never code: every generator is written from the formats' own documentation
-([layout-source-format.md](docs/design/layout-source-format.md),
+([layout-source-format.md](packages/layout/format/schema/layout-source-format.md),
 [layout-windows-dll.md](docs/design/layout-windows-dll.md)).
 
 - [ ] **[RELEASE] Sign the generated Windows layout DLLs.** The four DLLs, the uninstaller, `<dll>-setup.exe` and
@@ -404,7 +404,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   (tools/test/test-i18n-app-name.cjs guards the application-only keys meanwhile).
 - **Localized-reason leftovers (2026-12-16).** The sweep moved every raw reason it found into the log
   (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: the AI benchmark's progress banner still
-  shows English labels (`%dw sequential`, `start`, `stop`, packages/services/ai/src/common/engine/benchmark_runner.lua); a
+  shows English labels (`%dw sequential`, `start`, `stop`, \_shared/ai/engine/benchmark_runner.lua); a
   `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
   cannot tell from the bundle identifier) and keeps its outdated-entry warning.
 - **Karabiner key ledger without its poll (2026-12-16, 46968a7770).** `karabiner_kc.log` is drained only by its
@@ -634,7 +634,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged
       shared root by `build_stamp.txt` has been out for one full release cycle. The structure step that moves
-      `packages/services/updater/src/linux/engine/version.lua` (also required by v1.0.9) must add that probe too.
+      `linux/updater/engine/version.lua` (also required by v1.0.9) must add that probe too.
 
 ## Ergopti's own fields: emulation and hotstrings everywhere, recording fields raw (maintainer decision, 2026-11-25)
 
@@ -713,10 +713,16 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
       the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
       (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
-      the served `static/` root until its last product folder leaves, then the first services package, `i18n`
-      (`packages/services/i18n`, its driver code mounted byte-identical at the old paths, bb8f69ba), then `ai`
-      (`packages/services/ai`, its menus and windows left in the app as views, cb48bbb3), and `updater`
-      (`packages/services/updater`, its windows left in the app, 96a47cdd). The old M4 to M7
+      the served `static/` root until its last product folder leaves. `layouts` went into `packages/layout/layouts`
+      (8099bc7e3e): the registry in `catalog/common/<id>/` with each Ergopti source in its `sources/`, the KLA exports in
+      `catalog/platforms/web/`, `0_old` in `docs/history/layouts/`; both former registry paths stay mirrored (a9c4c08977
+      froze the `src/shared/layouts/registry` path the v1.2.1-dev prereleases read), then `format` (aef418e7f8: the
+      loader and the format specification; the browser model joins it once packages reach the app bundles) and
+      `generator` (412a12fc60: the Windows KLC generator and the keyboard layout DLL writer, then 9df76c7961: the macOS
+      keylayout generator; the Linux XKB generator stays with the installer in `static/ergopti/linux` until the app
+      batch), then the first services package, `i18n` (`packages/services/i18n`, its driver code mounted byte-identical
+      at the old paths, bb8f69ba), then `ai` (`packages/services/ai`, its menus and windows left in the app as views,
+      cb48bbb3), and `updater` (`packages/services/updater`, its windows left in the app, 96a47cdd). The old M4 to M7
       are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
@@ -733,22 +739,22 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
       `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
       core helpers left for later steps (plan 9.8).
-- [ ] **Repair the promotional video's data step and typecheck** (found by the `apps/video` move, 2026-12-19; broken
-      on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
-  - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
-        whose data functions (`overviewData`, `hotstringsData`, `aiData`, `featuresData`) live in
-        `apps/site/src/web/routes/ergoptia/site-data.server.js`.
-  - [ ] The tap-hold catalog keys lost `label_key`: a key's name now comes from
-        `_shared/layouts/data/keycodes/key_names.json` (`keys[id].i18n`).
-  - [ ] `en.json` no longer has `tap_hold.hold.shift`, one of the hold options the film shows; choose its label.
-  - [ ] `driverWindowHost.js` replaced the `base` option with `asset: (file) => string` in `hostDriverWindow` and
-        `driverWindowSrc`; `src/common/components/DriverWindow.tsx` still passes `base`.
-  - [ ] The typecheck needs `_generated/driver-data.json`, which the data step writes once the items above are fixed.
+- [ ] **Choose the promotional video's best-of hotstrings** (maintainer decision; video repair, 2026-12-20). The film's
+      « extreme hotstrings » scene showed the site's best-of abbreviations from
+      `apps/site/src/web/routes/utilisation/magic_sample.toml`, a file the repository never held, on a page that is now a
+      redirect. By default it now takes the ★ replacements the sales page's hotstrings section shows (2,119 entries,
+      longest output per key first; the scene keeps the top few). Keep that, or name the triggers to show in
+      `apps/video/catalog/common/demo-script.json`.
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
       and `#manifest/*` with a `../../manifest/*` target that Vite accepts but Node's spec refuses. Settle both: one
       declaration of `#lib/*`, and a manifest import that stays inside the package.
+- [ ] **Runtime module roots through the module mount** (maintainer, 2026-12-19; restructure plan section 9.8). The
+      `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` anchors are clear of tool literals but stay out of `movable`:
+      the drivers reach them as `_shared/<name>` through Lua module names, AHK includes and page URL hops. Once the
+      module-mount mechanism resolves module roots in the drivers, add each id to `movable` in the commit where its
+      Windows and macOS drill gates pass.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.

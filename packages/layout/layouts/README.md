@@ -1,0 +1,59 @@
+<!-- packages/layout/layouts/README.md -->
+
+# @ergopti/layouts
+
+The keyboard layouts Ergopti publishes: the registry the apps download, each
+layout's .keylayout and Ergopti source, and the exports the site serves.
+
+## Purpose
+
+This package holds layout data only, no code. The apps on Windows, macOS and
+Linux download their layout catalogue from `catalog/common/`, and the website
+serves the KLA exports of `catalog/platforms/web/`. Reading and validating the
+Ergopti source format belongs to `@ergopti/format`. Turning a layout into
+`.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`.
+
+## Public API
+
+The public entry is `catalog/common/index.json`, the generated catalogue: one
+entry per layout with its file, checksum, size, licence and metadata. Each
+layout folder it names is part of the API too: `<id>/<id>.keylayout`,
+`<id>/meta.toml`, `<id>/manifest.toml` and its extension files. Installed
+apps read this folder over raw.githubusercontent.com, so its earlier paths stay
+served as mirrors (`remote_contracts` of `manifest/paths.json`).
+
+## Data
+
+- `catalog/common/<id>/`: one folder per registry layout, described in
+  `catalog/common/README.md`. `<id>/sources/*.toml` is the layout in the
+  Ergopti source format (`packages/layout/format/schema/layout-source-format.md`).
+- `catalog/common/index.json`: generated from every `meta.toml` by
+  `npm run build:layouts-index`. Do not edit it.
+- `catalog/platforms/web/kla_iso/` and `catalog/platforms/web/kla_ergodox/`:
+  each Ergopti version exported for Keyboard Layout Analyzer, served by the site
+  under `/layouts/`.
+
+## Tests
+
+Run the module's tests from the repository root:
+
+```sh
+npm test --workspace @ergopti/layouts
+```
+
+`tests/common/unit/` checks that the catalogue names exactly the layout
+folders, that each folder holds its `.keylayout` and `meta.toml`, and that every
+source and KLA export parses. The deeper checks (a source reproduces its
+`.keylayout`, the drivers type what the layout says) are the repository's
+layout gates, such as `node tools/test/test-layout-sources.cjs`. Neither needs
+anything installed for a given platform.
+
+## How to add…
+
+- How to add a layout: create `catalog/common/<id>/` with `<id>.keylayout`,
+  `meta.toml` and `manifest.toml` (copy `ergol/`), then run
+  `npm run build:layouts-index`.
+- How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,
+  then rebuild the `.keylayout` with `node tools/layout-source.cjs`.
+- How to publish a KLA export: add the JSON file to
+  `catalog/platforms/web/kla_iso/` or `catalog/platforms/web/kla_ergodox/`.

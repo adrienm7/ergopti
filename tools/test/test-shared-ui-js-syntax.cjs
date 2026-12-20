@@ -23,10 +23,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_UI_ROOT = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui');
+const SHARED_UI_ROOT = path.join(ROOT, repoPaths.rel('lab.ui'));
 
 let passCount = 0;
 let failCount = 0;

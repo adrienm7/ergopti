@@ -27,12 +27,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'static/ergopti_plus/_shared/ui/hotstring_editor/script.js';
+const SCRIPT = repoPaths.rel('lab.ui', 'hotstring_editor/script.js');
 
 let total_pass = 0;
 let total_fail = 0;

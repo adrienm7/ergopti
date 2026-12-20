@@ -19,6 +19,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('#paths');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -32,7 +33,7 @@ const OUTPUTS = [
 const PLATFORMS = ['macos', 'linux', 'windows'];
 // The Ergopti layouts: the structured source and the registry's .keylayout files.
 const ERGOPTI_OUTPUT = 'ergopti_emulation.json';
-const ERGOPTI_SOURCE = 'static/layouts/sources/ergopti.toml';
+const ERGOPTI_SOURCE = repoPaths.rel('layouts.registry', 'ergopti', 'sources', 'ergopti.toml');
 const ERGOPTI_REGISTRY = [
 	['ergopti', 'iso'],
 	['ergopti_plus', 'iso'],
@@ -61,7 +62,7 @@ function renderErgopti(source) {
 		)
 	};
 	for (const [id, convention] of ERGOPTI_REGISTRY) {
-		const file = `src/shared/layouts/registry/${id}/${id}.keylayout`;
+		const file = `packages/layout/layouts/catalog/common/${id}/${id}.keylayout`;
 		const imported = source.importStructured(
 			fs.readFileSync(path.join(ROOT, file), 'utf8'),
 			id,

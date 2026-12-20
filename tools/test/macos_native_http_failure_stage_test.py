@@ -17,6 +17,9 @@ import unittest
 from unittest import mock
 from urllib.parse import urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 
 ROOT = Path(
     os.environ.get("ERGOPTI_FAILURE_STAGE_SOURCE_ROOT", Path(__file__).resolve().parents[2])
@@ -298,6 +301,7 @@ class NativeFailureStages(unittest.TestCase):
 
 FALLBACK_PEER = """
 import os, struct, sys
+
 sys.stdin.buffer.read()
 sys.stderr.write(sys.argv[1] + "\\n")
 sys.stderr.flush()
@@ -510,7 +514,7 @@ class NetworkCheckDigest(unittest.TestCase):
             "network_check_digest", MACOS / "ai/engine/bootstrap/managed_network_check.py"
         )
         self.release = json.loads(
-            (ROOT / "static/ergopti_plus/_shared/ai/data/managed_python_release.json").read_text()
+            (ROOT / rel("ai", "data/managed_python_release.json")).read_text()
         )["source"]
 
     def run_check(self, head=200, download=None):

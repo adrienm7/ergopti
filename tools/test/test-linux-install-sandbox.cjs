@@ -52,6 +52,7 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const os = require('os');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { isLocalWindowsHost, reportNotExecuted } = require('./lib/host-capabilities.cjs');
@@ -779,7 +780,7 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		// test-linux-install-layout-registry.cjs; every ownership digest is verified above.
 		const extension = path.join(
 			run.home,
-			...'.local/lib/ergopti/linux/src/shared/layouts/registry/ergopti/hotstrings/rolls.toml'.split(
+			...'.local/lib/ergopti/linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml'.split(
 				'/'
 			)
 		);
@@ -838,12 +839,7 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		// The installer prints in the session's language (C.UTF-8 here: English), so the
 		// expected line is built from the catalogue rather than spelled in one locale.
 		const catalogue = fillCatalogue(
-			JSON.parse(
-				fs.readFileSync(
-					path.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json'),
-					'utf8'
-				)
-			)
+			JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8'))
 		);
 		const degraded = catalogue['linux_shell.install.lua_module_degraded']
 			.replace('{1}', 'posix')

@@ -34,6 +34,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
@@ -164,6 +165,8 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		RUN_STEPS,
 		BUNDLED_SAMPLE,
 		SHELL_CHECKS,
+		// The collector reads the bundled catalogue's path from the generated paths file.
+		repoPaths.rel('tools.lib', '_generated/paths.env'),
 		FIELD_RUN,
 		SERVICE,
 		ANALYSER,

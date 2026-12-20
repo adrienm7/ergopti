@@ -30,6 +30,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { compareKnownDebt } = require('./lib/known-debt.cjs');
@@ -45,17 +46,7 @@ const SOURCE = path.join(
 	'builder',
 	'builder.lua'
 );
-const EN = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales',
-	'en.json'
-);
+const EN = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json');
 
 const src = readSourceFile(SOURCE);
 const en = JSON.parse(fs.readFileSync(EN, 'utf8'));

@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { kbdDll } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,12 +29,12 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();
 const Composer = Source.composer;
-const registry = path.join(REPO_ROOT, 'src', 'shared', 'layouts', 'registry');
+const registry = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const corpus = shared('tests', 'corpus', 'layouts', 'source');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const registryXml = (id) => read(path.join(registry, id, `${id}.keylayout`));
 const clone = (value) => JSON.parse(JSON.stringify(value));
-// The ISO -> ANSI rule of static/ergopti/macos/keylayout_generation/keylayout_ansi_creation.py.
+// The ISO -> ANSI rule of packages/layout/generator/src/macos/keylayout_generation/keylayout_ansi_creation.py.
 const ERGOPTI_ANSI_SWAPS = [['Backslash', 'BracketRight']];
 const PAIRS = [
 	['ergopti', 'ergopti_ansi'],
@@ -631,7 +632,7 @@ const golden = read(path.join(corpus, 'source.keylayout'));
 	);
 	assert.match(text, /\nLIGATURE\n\nB\t6\t006b\t0061\n/, 'Kana ligature in its own column');
 	// The KLC reads back into the Windows tables with both bits on their keys.
-	const { fromKlc } = require('../lib/kbd-dll/klc.cjs');
+	const { fromKlc } = kbdDll('klc.cjs');
 	const model = fromKlc(Buffer.from(bytes));
 	assert.deepEqual(model.columns, [0, 1, 2, 3, 6, 7, 8, 9, 16, 17]);
 	assert.deepEqual(clone(model.scancodes), [

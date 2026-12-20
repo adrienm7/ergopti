@@ -7,13 +7,14 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const root = path.join(__dirname, '../..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const reader = read('static/ergopti_plus/linux/metrics/engine/reader/sqlite_reader.lua');
 const bridge = read('static/ergopti_plus/linux/metrics/ui/metrics_typing/bridge.lua');
-const data = read('static/ergopti_plus/_shared/ui/metrics_typing/data.js');
-const html = read('static/ergopti_plus/_shared/ui/metrics_typing/index.html');
+const data = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
+const html = read(repoPaths.rel('lab.ui', 'metrics_typing/index.html'));
 
 // The sqlite3 invocation is composed by metrics/engine/journal/sqlite_command.lua
 // now, so the SQL script travels on stdin instead of through a file staged in

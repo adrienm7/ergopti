@@ -35,6 +35,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
@@ -56,7 +57,7 @@ const COLLISIONS = 'tools/dev/hotstring-collisions.py';
 // The per-TODO-point summary and the coverage table it reads.
 const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
 const TODO_COVERAGE = 'static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json';
-const LOCALE_EN = 'static/ergopti_plus/_shared/core/i18n/data/locales/en.json';
+const LOCALE_EN = repoPaths.rel('i18n', 'data/locales/en.json');
 const FIELD_CHECK_DIRS = [
 	'static/ergopti_plus/macos/diagnostics/engine/field_check',
 	'static/ergopti_plus/_shared/diagnostics/engine/field_check'
@@ -157,6 +158,8 @@ function fixture(name, { onDev = false } = {}) {
 		APP_DIRS,
 		// The folder name is the products manifest's (2026-12-16).
 		'manifest/products.json',
+		// The collector reads the bundled catalogue's path from the generated paths file.
+		repoPaths.rel('tools.lib', '_generated/paths.env'),
 		ACCESSIBILITY_WAIT,
 		ANALYSER,
 		STEPS_LIB,

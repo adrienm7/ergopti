@@ -1,0 +1,12 @@
+{
+	"name": "@ergopti/layouts",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves.",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "catalog/common/index.json",
+	"scripts": {
+		"test": "node --test --test-reporter=spec \"tests/**/*.test.cjs\""
+	}
+}

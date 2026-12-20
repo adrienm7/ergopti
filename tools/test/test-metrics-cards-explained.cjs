@@ -25,20 +25,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PAGE = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'metrics_typing');
-const EN = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales',
-	'en.json'
-);
+const PAGE = path.join(ROOT, repoPaths.rel('lab.ui'), 'metrics_typing');
+const EN = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json');
 // How many lines after an element is fetched its help must be written.
 const WINDOW_LINES = 12;
 

@@ -15,6 +15,9 @@ from unittest import mock
 
 import macos_app_dirs as app_dirs
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 
@@ -287,8 +290,8 @@ class IsolatedBytecodeControls(unittest.TestCase):
             paths = (
                 "static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_hint.py",
                 "static/ergopti_plus/macos/ai/adapters/ollama_hint_metadata.py",
-                "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py",
-                "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_hint.py",
+                rel("ai", "adapters/python/managed_ollama_runtime.py"),
+                rel("ai", "adapters/python/managed_ollama_hint.py"),
             )
             for relative in paths:
                 destination = copied / relative

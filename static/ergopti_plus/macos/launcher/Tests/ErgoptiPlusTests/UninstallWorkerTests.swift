@@ -27,7 +27,7 @@ final class UninstallWorkerTests: XCTestCase {
 		defer { try? FileManager.default.removeItem(at: temporary) }
 		let root = temporary.resolvingSymlinksInPath()
 		let bundle = root.appendingPathComponent(Identifiers.App.bundle)
-		let executable = bundle.appendingPathComponent("Contents/MacOS/Ergoptia")
+		let executable = bundle.appendingPathComponent("Contents/MacOS/\(Identifiers.App.name)")
 		try FileManager.default.createDirectory(at: executable.deletingLastPathComponent(),
 			withIntermediateDirectories: true)
 		try Data("owned executable".utf8).write(to: executable)
@@ -61,7 +61,7 @@ final class UninstallWorkerTests: XCTestCase {
 		try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
 		defer { try? FileManager.default.removeItem(at: home) }
 		let plist = agents.appendingPathComponent(kRemapGuardianPlistName)
-		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/Ergoptia"
+		let executable = "/Applications/\(Identifiers.App.bundle)/Contents/MacOS/\(Identifiers.App.name)"
 		let runner = UninstallLaunchctlStub()
 		try Data("foreign agent".utf8).write(to: plist)
 		XCTAssertFalse(removeLegacyRemapGuardian(
@@ -274,16 +274,16 @@ final class UninstallWorkerTests: XCTestCase {
 
 	func testDataErasureRemovesOnlyOwnedFoldersAndReportsTheRest() {
 		let home = "/Users/tester"
-		let owned = "\(home)/.config/ergoptia", logs = "\(home)/Library/Logs/Ergoptia"
-		let foreign = "\(home)/Documents", link = "\(home)/Linked/Ergoptia"
-		let outside = "/Volumes/Data/Ergoptia", relative = "\(home)/x/../Ergoptia"
+		let owned = "\(home)/.config/\(kAppFolderName.lowercased())", logs = "\(home)/Library/Logs/\(kAppFolderName)"
+		let foreign = "\(home)/Documents", link = "\(home)/Linked/\(kAppFolderName)"
+		let outside = "/Volumes/Data/\(kAppFolderName)", relative = "\(home)/x/../\(kAppFolderName)"
 		var removed: [String] = []
 		XCTAssertThrowsError(try UninstallDataErasure.erase(
-			folders: [owned, logs, foreign, link, outside, relative, "\(home)/Absent/Ergoptia"],
+			folders: [owned, logs, foreign, link, outside, relative, "\(home)/Absent/\(kAppFolderName)"],
 			home: home,
 			inspect: { path in
 				if path == link { return (false, true) }
-				if path.hasSuffix("Absent/Ergoptia") || path.contains("/Library/Preferences/") { return nil }
+				if path.hasSuffix("Absent/\(kAppFolderName)") || path.contains("/Library/Preferences/") { return nil }
 				return (true, true)
 			},
 			remove: { removed.append($0) },

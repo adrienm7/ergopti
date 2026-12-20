@@ -146,7 +146,7 @@ function M.production_deps()
 	if type(home) ~= "string" or home == "" then error("probe_leftovers: HOME is not set", 2) end
 	return {
 		layouts_dir = home .. "/Library/Keyboard Layouts",
-		marker_path = home .. "/Library/Caches/Ergoptia/tis-probe/keep.plist",
+		marker_path = home .. "/" .. require("core.fs.engine.app_dirs").macos.cache_relative .. "/tis-probe/keep.plist",
 		list_dir = Dir.try_entries_quiet,
 		kind = function(path)
 			local attributes, status, detail = FileSystem.classify_no_follow(path)

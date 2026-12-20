@@ -110,8 +110,8 @@ function shownNameProblems(file, catalogue, expected) {
 		out.push(
 			`${file}: the tray header shows « ${shown['menu.builder.active_brand']} », not « ${expected} ».`
 		);
-	// A former name another product still carries (« Ergopti+ » is also the
-	// layout variant) is that product's, not a leftover.
+	// A former name another product still carries (the app's first name is also
+	// the layout variant's) is that product's, not a leftover.
 	const current = new Set(Object.values(products.textPlaceholders()));
 	const formers = products.manifest.products.app.former
 		.filter((entry) => !entry.folder_only && entry.display && !current.has(entry.display))
@@ -200,7 +200,10 @@ const PATH_ONLY = {
 const READER_SCOPE = new RegExp(`^(?:${esc(APP_ROOT)}/|src/|tools/|packages/)`);
 const NOT_READER =
 	/(?:^|\/)(?:[Tt]ests?|_generated|old)\/|^tools\/(?:test|audit)\/|\.(?:md|json|tsv|msg|txt)$|^tools\/lint\/.*baseline/;
-const NAMES_FOLDER = /i18n[/\\]+data[/\\]+locales|LOCALES_DIR|locales_dir|LocalesDir/;
+// The folder is spelled literally, or derived from its manifest id i18n as
+// rel('i18n', 'data/locales/en.json') or abs('i18n', 'data/locales').
+const NAMES_FOLDER =
+	/i18n[/\\]+data[/\\]+locales|["']i18n["']\s*,\s*["']data[/\\]+locales|LOCALES_DIR|locales_dir|LocalesDir/;
 // A package source the app reads through a module mount (restructure plan
 // section 9.12) is the same file as its mount, so it takes its mount's entry.
 const MOUNT_OF = new Map(
@@ -278,11 +281,15 @@ function selfTest() {
 	assert.deepEqual(catalogueProblems('x.json', { a: 'See https://ergopti.fr' }, known), []);
 	const reads = {
 		[`${APP_ROOT}/x/reader.lua`]: 'io.open(dir .. "/i18n/data/locales/en.json")',
+		[`${APP_ROOT}/x/derived.cjs`]: "fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'))",
 		[`${APP_ROOT}/x/filled.lua`]:
 			'local c = ProductNames.fill_catalogue(decode(read("i18n/data/locales/en.json")))'
 	};
 	const found = readerProblems(Object.keys(reads), (rel) => reads[rel]);
-	assert.deepEqual(found.unfilled, [`${APP_ROOT}/x/reader.lua`]);
+	assert.deepEqual(
+		found.unfilled.sort(),
+		[`${APP_ROOT}/x/reader.lua`, `${APP_ROOT}/x/derived.cjs`].sort()
+	);
 	const ui = { [`${APP_ROOT}/x/a.ahk`]: `MsgBox("x", "${app.current.display} Demo")` };
 	assert.equal(uiCallProblems(Object.keys(ui), (rel) => ui[rel]).length, 1);
 	console.log('product placeholders self-test: OK');

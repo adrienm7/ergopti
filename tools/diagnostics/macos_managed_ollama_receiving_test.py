@@ -19,6 +19,10 @@ import tempfile
 import tomllib
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 ROOT = Path(os.environ.get("ERGOPTI_RECEIVING_REPOSITORY", Path(__file__).resolve().parents[2]))
 
@@ -310,7 +314,7 @@ class RetainedSourceControls(unittest.TestCase):
             create_session=create_session,
             POLICY=load(
                 "source_receiving_policy",
-                ROOT / "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py",
+                ROOT / rel("ai", "adapters/python/managed_ollama_runtime.py"),
             ),
         )
 
@@ -896,7 +900,7 @@ class TerminalFailureObservationControls(unittest.TestCase):
     def test_prepare_phase_preserves_existing_runtime_and_cleanup_failure_facts(self):
         policy = RECEIVING.load(
             "milestone_actual_runtime_policy",
-            ROOT / "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py",
+            ROOT / rel("ai", "adapters/python/managed_ollama_runtime.py"),
         )
         namespace = SimpleNamespace
         for phase in [*sorted(RECEIVING.PREPARE_PHASES), None, 4, "private-marker"]:
@@ -935,9 +939,7 @@ class ReceivingCatalogueControls(unittest.TestCase):
     """Pure catalogue/install admission only; no native request or installer runs."""
 
     def catalogue(self):
-        contract_bytes = (
-            ROOT / "static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json"
-        ).read_bytes()
+        contract_bytes = (ROOT / rel("ai", "data/managed_ollama_runtime.json")).read_bytes()
         contract = json.loads(contract_bytes)
         binding = contract["assets"]["macos-arm64"]
         asset = {name: binding[name] for name in ("os", "architecture", "filename")}

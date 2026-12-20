@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.lib.git_bash import bash_executable  # noqa: E402 (direct-file test needs repository root)
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 SOURCE = ROOT / "static/ergopti_plus/macos/ai/engine/managed_bootstrap_http.py"
 SPEC = importlib.util.spec_from_file_location("bootstrap_under_test", SOURCE)
 BOOTSTRAP = importlib.util.module_from_spec(SPEC)
@@ -32,9 +35,7 @@ SPEC.loader.exec_module(BOOTSTRAP)
 # test-macos-opaque-network-admission.cjs.
 INHERITED_TRUST_VARIABLES = tuple(
     json.loads(
-        (ROOT / "static/ergopti_plus/_shared/ai/data/managed_ollama_bootstrap.json").read_text(
-            encoding="utf-8"
-        )
+        (ROOT / rel("ai", "data/managed_ollama_bootstrap.json")).read_text(encoding="utf-8")
     )["trust_environment"]
 )
 

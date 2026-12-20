@@ -30,6 +30,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const zlib = require('node:zlib');
 const { execFileSync } = require('node:child_process');
 const generators = require('../build/generators.cjs');
@@ -37,8 +38,8 @@ const PinTool = require('../build/pin-ollama-release.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';
-const RELEASE = 'static/ergopti_plus/_shared/ai/data/ollama_release.json';
-const RUNTIME = 'static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json';
+const RELEASE = repoPaths.rel('ai', 'data/ollama_release.json');
+const RUNTIME = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const PRODUCER = 'tools/build/build-macos-managed-ollama.py';
 const BRIDGE = 'static/ergopti_plus/_shared/core/network/native/go/native_http';
 

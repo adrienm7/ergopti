@@ -168,7 +168,7 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.magic_key"
 platforms = ["ahk", "hs", "linux"]
 
-# Ergopti extension: src/shared/layouts/registry/ergopti/hotstrings/suffixes_a.toml.
+# Ergopti extension: packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml.
 [sections.hotstrings.french_distancesreduction]
 description_key = "menu.hotstrings.distances_reduction"
 platforms = ["ahk", "hs", "linux"]
@@ -4728,7 +4728,7 @@ family = "setting"
 type = "boolean"
 description_key = "menu.layout.emulate_bottom_row"
 
-# The registry layout (src/shared/layouts/registry, _shared/layouts/data) the
+# The registry layout (packages/layout/layouts/catalog/common, _shared/layouts/data) the
 # three drivers emulate by reading its .keylayout over whatever system layout is
 # installed, "" for none. While set it supersedes the Ergopti emulation above. A
 # choice, not a switch: no toggle row lists it. Installing a layout as a system

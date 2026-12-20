@@ -23,11 +23,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-const LEGACY_IDS_JSON = path.join(ROOT, 'static/ergopti_plus/_shared/ai/data/legacy_ids.json');
-const PROFILES_JSON = path.join(ROOT, 'static/ergopti_plus/_shared/ai/data/profiles.json');
+const LEGACY_IDS_JSON = repoPaths.abs('ai', 'data/legacy_ids.json');
+const PROFILES_JSON = repoPaths.abs('ai', 'data/profiles.json');
 const GENERATED_AHK = path.join(
 	ROOT,
 	'static/ergopti_plus/windows/_generated/llm_profiles_data.ahk'

@@ -373,7 +373,7 @@ try {
 			'linux/platform/input/keyboard_hook.lua',
 			'_shared',
 			'_shared',
-			'linux/src/shared/layouts/registry',
+			'linux/packages/layout/layouts/catalog/common',
 			'linux/bin',
 			'linux/bin/libergopti_archive_publication.so',
 			'bin',
@@ -434,7 +434,7 @@ try {
 		// links to each copied tree without changing the existing topology.
 		for (const [index, relative] of [
 			'_shared/core/i18n/data/locales/en.json',
-			'linux/src/shared/layouts/registry/index.json'
+			'linux/packages/layout/layouts/catalog/common/index.json'
 		].entries()) {
 			const prefix = path.join(sandbox, `hardlinked-payload-${index}`);
 			const target = path.join(prefix, 'lib/ergopti', relative);

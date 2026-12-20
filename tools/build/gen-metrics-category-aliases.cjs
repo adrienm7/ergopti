@@ -36,18 +36,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES_DIR = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const LOCALES_DIR = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
 // Written into the metrics package; its mounts serve both files at their old paths.
 const OUT = require('../lib/repo-paths.cjs').abs(
 	'metrics',

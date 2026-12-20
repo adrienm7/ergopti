@@ -62,7 +62,7 @@ nor sit beside a dead key, and such a source is refused. That SGCAPS rows apply 
 on Windows. The Kana level the KBDKANA column held by
 `windows.kana_key` (Right Alt by default, through `VK_OEM_8`: decided by the coordinator on 2026-11-11, to review by
 the maintainer), and lists what Windows has no key or column for. `tools/test/test-layout-sources.cjs` proves
-`static/layouts/sources/bepo.toml` gives back the official `bepo.klc` table for table and that the four DLLs of
+`packages/layout/layouts/catalog/common/bepo/sources/bepo.toml` gives back the official `bepo.klc` table for table and that the four DLLs of
 bépo and of Ergopti (Kana included) read back as their tables.
 
 A JIS key's character takes the virtual key of constants `JIS_VKS` unless the source names one:
@@ -72,7 +72,7 @@ Muhenkan and Katakana/Hiragana (without its `KBDSPECIAL` flag, which only its NL
 A `physical.keyboard = "jis"` source also moves the input-method keys to those virtual keys when it
 types nothing on them, so the input method still reads them. Ro and the ABNT keypad key keep the
 type-4 table's `VK_ABNT_C1` and `VK_ABNT_C2`. See
-[layout-source-format.md](layout-source-format.md#jis-and-abnt-keyboards).
+[layout-source-format.md](../../packages/layout/format/schema/layout-source-format.md#jis-and-abnt-keyboards).
 
 `fromKlc` follows MSKLC: KLLF_ALTGR when a column is Ctrl+Alt (6) unless an ATTRIBUTES section states the flags;
 a DEADKEY result written `xxxx@` is a chain; a keypad scan code keeps its navigation virtual key.
@@ -259,7 +259,7 @@ SignPath Foundation is on, then SignPath, or the PFX secrets `WINDOWS_SIGNING_CE
 
 ## Windows check (maintainer)
 
-1. On Windows 11 (x64, and ARM64 if available), run `npm run kbd-dll -- build static/layouts/sources/bepo.toml
+1. On Windows 11 (x64, and ARM64 if available), run `npm run kbd-dll -- build packages/layout/layouts/catalog/common/bepo/sources/bepo.toml
 build/kbd-dll/bepo` (or take the CI artifact) and install `bepo-setup.exe` as administrator.
 2. Settings → Time & language → Language & region: the layout « Bépo » is listed under French; select it.
 3. Type in Notepad (64-bit) and in a 32-bit application (for example `%WINDIR%\SysWOW64\notepad.exe` if present, or
@@ -267,7 +267,7 @@ build/kbd-dll/bepo` (or take the CI artifact) and install `bepo-setup.exe` as ad
    its character).
 4. Use the layout for a day, then Event Viewer → Windows Logs → Application: filter on source « Application Error »
    and check that no fault names `ctfmon.exe` (or names the layout DLL) since the install.
-5. Repeat with `kbdergop-setup.exe` from `static/layouts/sources/ergopti.toml`: Right Alt holds the Kana level.
+5. Repeat with `kbdergop-setup.exe` from `packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml`: Right Alt holds the Kana level.
 6. From the layout editor (site or app), « Format » « Windows installer (.zip) » then « Download » on Ergopti: unzip, run
    `kbdergop-setup.exe` as administrator; the same checks as step 5. Edit `layout.ini` (add a space, a key or a
    line) and run it again: it refuses before writing anything.

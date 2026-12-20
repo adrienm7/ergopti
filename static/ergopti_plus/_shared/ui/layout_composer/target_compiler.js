@@ -282,7 +282,7 @@ var LayoutTargetCompiler = (function () {
 			take(id, bit, key);
 		}
 		// Each key's shortcut_key: the KLC generator gives the key the virtual key of
-		// the key it names (tools/lib/kbd-dll/shortcut-keys.cjs).
+		// the key it names (packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs).
 		const shortcutKeys = Object.entries(source.keys || {})
 			.filter(([, fields]) => own(fields, 'shortcut_key'))
 			.map(([key, fields]) => ({ key, shortcut_key: fields.shortcut_key }));

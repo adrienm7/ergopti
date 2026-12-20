@@ -96,23 +96,23 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-managed-python-release.cjs',
 		outputs: [
-			'{ai}/_generated/macos/engine/managed-python-release.sh',
-			'{ai}/_generated/macos/engine/managed-python-downloads.json',
+			'{ai.package}/_generated/macos/engine/managed-python-release.sh',
+			'{ai.package}/_generated/macos/engine/managed-python-downloads.json',
 			'{ergoptia}/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
 		]
 	},
 	{
 		script: 'codegen/codegen-bootstrap-retry.cjs',
 		outputs: [
-			'{ai}/_generated/macos/engine/network-retry.sh',
-			'{ai}/_generated/macos/engine/bootstrap/retry_generated.lua'
+			'{ai.package}/_generated/macos/engine/network-retry.sh',
+			'{ai.package}/_generated/macos/engine/bootstrap/retry_generated.lua'
 		]
 	},
 	{
 		// Patches the proxy expansions of release_stage.sh in place; network-retry.sh,
 		// owned by the generator above, takes the same projection from it.
 		script: 'codegen/codegen-proxy-precedence.cjs',
-		outputs: ['{updater}/_generated/macos/adapters/release_stage.sh']
+		outputs: ['{updater.package}/_generated/macos/adapters/release_stage.sh']
 	},
 	{
 		script: 'codegen/codegen-native-http-failure-stages.cjs',

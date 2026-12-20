@@ -20,6 +20,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
@@ -85,12 +86,7 @@ const inventoryLocales = Object.fromEntries(
 	['fr', 'en'].map((lang) => [
 		lang,
 		fillCatalogue(
-			JSON.parse(
-				fs.readFileSync(
-					path.join(ROOT, `static/ergopti_plus/_shared/core/i18n/data/locales/${lang}.json`),
-					'utf8'
-				)
-			)
+			JSON.parse(fs.readFileSync(repoPaths.abs('i18n', `data/locales/${lang}.json`), 'utf8'))
 		)
 	])
 );

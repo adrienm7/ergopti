@@ -21,12 +21,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const vm = require('vm');
 const { installHostCapabilities } = require('./host-capabilities.cjs');
 const { installThemeTokens } = require('./theme-tokens.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED_UI = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui');
+const SHARED_UI = path.join(ROOT, repoPaths.rel('lab.ui'));
 
 // Scripts the recording sandbox replaces with stubs: they talk to the native
 // host or fetch locale files, neither of which the page tests exercise.

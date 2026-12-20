@@ -5,7 +5,7 @@
 MODULE: Ergopti Lab — Comparer
 DESCRIPTION:
 The comparison tab of Ergopti Lab. It frames the shared layout analysis
-page served as-is from static/ergopti_plus/_shared/ui/layout_analysis/, the
+page served as-is from {lab.ui}/layout_analysis/, the
 same page Ergopti+ shows, so the site and the app cannot diverge. The shell
 (tab bar, full-bleed frame scrolling inside itself) is ../+layout.svelte.
 Everything runs in the visitor's browser. A shared comparison is this page's

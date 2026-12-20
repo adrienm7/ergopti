@@ -31,6 +31,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const Pipeline = require('./ci-pipeline.cjs');
 const { run } = require('./run-linux-runtime-native.cjs');
@@ -42,10 +43,10 @@ const CONDITION_ROW =
 	/\[\s*LINUX_BOX,\s*'e2e-linux',\s*'Qualify native runtime prerequisites',\s*NOT_CANCELLED,?\s*\]/;
 const SOURCES = [
 	'static/ergopti_plus/_shared/core/lifecycle/engine/native_worker_owner.lua',
-	'static/ergopti_plus/_shared/ai/engine/policy/process_port.lua',
-	'static/ergopti_plus/_shared/ai/engine/policy/finite_process_port.lua',
-	'static/ergopti_plus/_shared/ai/engine/policy/process_limits.lua',
-	'static/ergopti_plus/_shared/ai/engine/ollama/archive_installer.lua',
+	repoPaths.rel('ai', 'engine/policy/process_port.lua'),
+	repoPaths.rel('ai', 'engine/policy/finite_process_port.lua'),
+	repoPaths.rel('ai', 'engine/policy/process_limits.lua'),
+	repoPaths.rel('ai', 'engine/ollama/archive_installer.lua'),
 	'static/ergopti_plus/linux/core/process/adapters/owned_process.lua',
 	'static/ergopti_plus/linux/ai/engine/ollama/install_files.lua',
 	'static/ergopti_plus/linux/tests/hardware/run_owned_process_native.lua',
@@ -76,7 +77,7 @@ const MANUAL_FIXTURES = [
 ];
 
 const LIVE_STEP = 'AI predictions against a real Ollama';
-const OLLAMA_DEFAULTS = 'static/ergopti_plus/_shared/ai/data/defaults.json';
+const OLLAMA_DEFAULTS = repoPaths.rel('ai', 'data/defaults.json');
 
 /**
  * The live step serves, polls and pulls on Ergopti's own Ollama port, read

@@ -2,7 +2,7 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: packages/features/hotstrings/catalog, src/shared/layouts/registry/ergopti/hotstrings,
+// Source: packages/features/hotstrings/catalog, packages/layout/layouts/catalog/common/ergopti/hotstrings,
 // static/ergopti_plus/_shared/settings/data/features/manifest.toml
 // Run: npm run codegen:hotstring-catalogue:js
 // ==========================================

@@ -50,7 +50,7 @@ const contextKeys = require('./layout-editor-context-keys.cjs');
 const { TEXT_SPACING_CSS } = require('./site-reading.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const KEYLAYOUT = path.join(ROOT, repoRel('layouts'), 'registry', 'ergopti', 'ergopti.keylayout');
+const KEYLAYOUT = path.join(ROOT, repoRel('layouts.registry'), 'ergopti', 'ergopti.keylayout');
 const NAV = shared('layouts', 'data', 'layers.recommended.toml');
 const SOURCE_FIXTURE = shared('tests', 'corpus', 'layouts', 'source', 'source.toml');
 const LOCALES = JSON.parse(
@@ -1242,7 +1242,7 @@ async function exerciseForeignFiles(page) {
 	assert.match(await page.getAttribute('#le-open-file', 'accept'), /\.kbe/);
 	await page.setInputFiles(
 		'#le-open-file',
-		path.join(ROOT, repoRel('layouts'), 'kla_ergodox', 'ergopti.v2.2.0.fr.ergodox.json')
+		path.join(ROOT, repoRel('layouts.web'), 'kla_ergodox', 'ergopti.v2.2.0.fr.ergodox.json')
 	);
 	await page.waitForFunction(() =>
 		/ergodox\.json/.test((document.getElementById('le-message') || {}).textContent || '')
@@ -1250,7 +1250,7 @@ async function exerciseForeignFiles(page) {
 	assert.match(await page.textContent('#le-message'), /key 65 \(⌦\) has no place/);
 	await page.setInputFiles(
 		'#le-open-file',
-		path.join(ROOT, repoRel('layouts'), 'registry', 'bepo', 'kbdedit', 'French_Standard_BEPO.kbe')
+		path.join(ROOT, repoRel('layouts.registry'), 'bepo', 'kbdedit', 'French_Standard_BEPO.kbe')
 	);
 	await page.waitForFunction(() =>
 		/KbdEdit encrypts/.test((document.getElementById('le-message') || {}).textContent || '')

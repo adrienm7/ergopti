@@ -40,7 +40,7 @@ const REFERENCE_PATH = shared('ui', 'layout_composer', 'reference_layouts.js');
 const TABLE_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const DATA_PATH = shared('ui', 'layout_composer', '_generated', 'composer_data.js');
 const VECTORS_PATH = shared('tests', 'corpus', 'layouts', 'keylayout_vectors.json');
-const REGISTRY_DIR = path.join(ROOT, 'src', 'shared', 'layouts', 'registry');
+const REGISTRY_DIR = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 
 // Floors: nothing compared must not read as everything agreeing.
 const MIN_VECTORS = 30;

@@ -14,10 +14,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '../..');
-const ui = path.join(root, 'static/ergopti_plus/_shared/ui');
+const ui = repoPaths.abs('lab.ui');
 const html = fs.readFileSync(path.join(ui, 'paths_editor/index.html'), 'utf8');
 const bridge = fs.readFileSync(path.join(ui, 'host_bridge.js'), 'utf8');
 const script = fs.readFileSync(path.join(ui, 'paths_editor/script.js'), 'utf8');

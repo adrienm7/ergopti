@@ -11,6 +11,10 @@ import tempfile
 import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 spec = importlib.util.spec_from_file_location(
     "release_launch", Path(__file__).with_name("macos-release-launch.py")
@@ -358,13 +362,13 @@ class PublishedArchiveTests(unittest.TestCase):
                 "tools/build/macos-release-archives.cjs",
                 "tools/lib/owned-descriptor-read.cjs",
                 "tools/lib/paths.cjs",
-                "static/ergopti_plus/_shared/updater/data/defaults.json",
+                rel("updater", "data/defaults.json"),
                 *self.manifest_dependencies(original_root),
             ):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(original_root / relative, target)
-            config = root / "static/ergopti_plus/_shared/updater/data/defaults.json"
+            config = root / rel("updater", "data/defaults.json")
             with patch.object(
                 observer, "__file__", str(root / "tools/diagnostics/macos-release-launch.py")
             ):

@@ -16,8 +16,6 @@ this file is current and that every path below exists.
 - Change the macOS app (Hammerspoon): [`static/ergopti_plus/macos`](../static/ergopti_plus/macos)
 - Change the Linux app: [`static/ergopti_plus/linux`](../static/ergopti_plus/linux)
 - Change the layout's sources and builds: [`static/ergopti`](../static/ergopti)
-- Change a layout variant or another layout: [`static/layouts`](../static/layouts)
-- Change the layout registry the apps download: [`src/shared/layouts/registry`](../src/shared/layouts/registry)
 - Change the Lab (editor, analyzer, generator): [`static/ergopti_plus/_shared/ui`](../static/ergopti_plus/_shared/ui)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
@@ -61,6 +59,23 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 - Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
 - Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
+
+### format
+
+The Ergopti layout source format: its specification and the loader that reads, validates and compiles a source. (package, `@ergopti/format`)
+
+- The module: [`packages/layout/format`](../packages/layout/format)
+- Change the layout source format's specification: [`packages/layout/format/schema/layout-source-format.md`](../packages/layout/format/schema/layout-source-format.md)
+- Change how a layout source is loaded and compiled: [`packages/layout/format/src/common/index.js`](../packages/layout/format/src/common/index.js)
+
+### generator
+
+Turns a keyboard layout into the files each system installs: the Windows KLC and keyboard layout DLLs, and the generators of the other formats as they join. (package, `@ergopti/generator`)
+
+- The module: [`packages/layout/generator`](../packages/layout/generator)
+- Change the Windows KLC generator: [`packages/layout/generator/src/common/windows-keyboard-layout.cjs`](../packages/layout/generator/src/common/windows-keyboard-layout.cjs)
+- Change the Windows keyboard layout DLL writer: [`packages/layout/generator/src/common/kbd-dll`](../packages/layout/generator/src/common/kbd-dll)
+- Change the macOS .keylayout and bundle generator: [`packages/layout/generator/src/macos/keylayout_generation`](../packages/layout/generator/src/macos/keylayout_generation)
 
 ### hotstrings
 
@@ -111,6 +126,15 @@ Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a t
 - Change the SVG and table drawing: [`packages/layout/keyviz/src/common/render.js`](../packages/layout/keyviz/src/common/render.js)
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
 - Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
+
+### layouts
+
+The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves. (package, `@ergopti/layouts`)
+
+- The module: [`packages/layout/layouts`](../packages/layout/layouts)
+- Change a layout of the registry the apps download: [`packages/layout/layouts/catalog/common`](../packages/layout/layouts/catalog/common)
+- Change a layout's Ergopti source: [`packages/layout/layouts/catalog/common/ergopti/sources`](../packages/layout/layouts/catalog/common/ergopti/sources)
+- Change the layout files the site serves: [`packages/layout/layouts/catalog/platforms/web`](../packages/layout/layouts/catalog/platforms/web)
 
 ### metrics
 

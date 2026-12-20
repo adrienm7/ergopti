@@ -15,11 +15,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_CHANGELOG = path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'changelog');
+const SHARED_CHANGELOG = path.join(ROOT, repoPaths.rel('lab.ui'), 'changelog');
 const WINDOWS_ROOT = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
 
 const index = fs.readFileSync(path.join(SHARED_CHANGELOG, 'index.html'), 'utf8');

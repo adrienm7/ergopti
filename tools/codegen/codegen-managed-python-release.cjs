@@ -11,8 +11,8 @@ const { REPO_ROOT, sharedRel } = require('../lib/paths.cjs');
 
 const SOURCE = sharedRel('ai', 'data', 'managed_python_release.json');
 // Written into the ai package; its generated mount serves it at the old path.
-const SHELL_OUTPUT = `${repoPaths.rel('ai')}/_generated/macos/engine/managed-python-release.sh`;
-const METADATA_OUTPUT = `${repoPaths.rel('ai')}/_generated/macos/engine/managed-python-downloads.json`;
+const SHELL_OUTPUT = `${repoPaths.rel('ai.package')}/_generated/macos/engine/managed-python-release.sh`;
+const METADATA_OUTPUT = `${repoPaths.rel('ai.package')}/_generated/macos/engine/managed-python-downloads.json`;
 const LUA_LOCATOR_OUTPUT = sharedRel(
 	'core',
 	'lifecycle',

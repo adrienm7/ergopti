@@ -18,6 +18,7 @@
  */
 
 'use strict';
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const FOLDER_EDITS = [
 	{
@@ -693,7 +694,9 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		to:
 			'"globs": [\n\t\t\t\t"static/ergopti_plus/_shared/core/network/data/*.js",\n' +
 			'\t\t\t\t"static/ergopti_plus/_shared/core/ui/data/tooltip/*.js",\n' +
-			'\t\t\t\t"static/ergopti_plus/_shared/updater/data/*.js"\n\t\t\t],'
+			'\t\t\t\t"' +
+			repoPaths.rel('updater', 'data/*.js') +
+			'"\n\t\t\t],'
 	},
 	{
 		// The shared Lua root becomes _shared itself; its one non-Lua file
@@ -706,7 +709,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The standalone layout editor fetches its Lua sources from the shared
 		// Lua root, spelled as a URL relative to the page: now _shared itself.
-		file: 'static/ergopti_plus/_shared/ui/layout_editor/standalone.js',
+		file: repoPaths.rel('lab.ui', 'layout_editor/standalone.js'),
 		empties: '_shared/lua',
 		from: "const LUA_ROOT = new URL('../../lua/', location.href);",
 		to: "const LUA_ROOT = new URL('../../', location.href);"
@@ -874,7 +877,7 @@ const MODULE_NAME_FILES = [
 		why: 'its imports table names the modules the hotstring language menu requires'
 	},
 	{
-		file: 'static/ergopti_plus/_shared/ui/layout_editor/lua_runner.js',
+		file: repoPaths.rel('lab.ui', 'layout_editor/lua_runner.js'),
 		why: 'MODULES lists the shared Lua modules the page loads into fengari, in load order'
 	},
 	{

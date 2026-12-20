@@ -5,6 +5,10 @@ import hashlib
 import json
 from pathlib import Path
 import tarfile
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 
 def sha256(data):
@@ -20,7 +24,7 @@ def integer(value, name):
 def generate(repo, archive, output, msvc_function):
     catalog_path = "static/ergopti_plus/_shared/core/network/data/linux_native_runtime.json"
     policy_path = "static/ergopti_plus/_shared/core/network/data/proxy_policy.json"
-    defaults_path = "static/ergopti_plus/_shared/updater/data/defaults.json"
+    defaults_path = rel("updater", "data/defaults.json")
     helper_path = "static/ergopti_plus/_shared/core/network/data/pac_helpers.js"
     catalog = json.loads((repo / catalog_path).read_text(encoding="utf-8"))
     # The canonical Linux source authority already pins the shared JS VM.

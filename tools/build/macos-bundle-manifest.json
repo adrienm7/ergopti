@@ -19,7 +19,7 @@
 			"reason": "The newest keyboard layout bundle, selected by version in tools/build/build_macos_app.sh."
 		},
 		{
-			"target": "src/shared/layouts/registry",
+			"target": "packages/layout/layouts/catalog/common",
 			"root": "resources",
 			"owner": "bundle_layout_registry",
 			"reason": "The offline keyboard-layout registry, copied whole by tools/build/build_macos_app.sh."

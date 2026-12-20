@@ -15,6 +15,25 @@
 
 local helpers = require("tests.helpers")
 
+-- The application's names and folders come from the products manifest (the
+-- generated app_dirs and repo_paths), so a rename needs no edit here.
+local AppDirs = require("core.fs.engine.app_dirs")
+local STEM = require("core.text.engine.repo_paths").products["app.file_stem"]
+local SLUG = require("core.text.engine.repo_paths").products["app.slug"]
+
+--- Fills a test text's {LOGS}, {CACHE}, {SUPPORT}, {CONFIG} (the macOS
+--- folders), {STEM} and {SLUG} with the application's names.
+--- @param text string
+--- @return string
+local function named(text)
+	local values = {
+		LOGS = AppDirs.macos.relative, CACHE = AppDirs.macos.cache_relative,
+		SUPPORT = AppDirs.macos.support_relative, CONFIG = AppDirs.config.macos_relative,
+		STEM = STEM, SLUG = SLUG,
+	}
+	return (text:gsub("{(%u+)}", values))
+end
+
 --- Words that echo their key and arguments, so the test reads every field.
 local WORDS = {
 	format = function(key, ...)
@@ -24,7 +43,7 @@ local WORDS = {
 	end,
 	step_label = function(step) return "step:" .. step end,
 	reason = function(reason) return "reason:" .. tostring(reason) end,
-	log_path = function() return "/Users/test/Library/Logs/Ergoptia/today.log" end,
+	log_path = function() return named("/Users/test/{LOGS}/today.log") end,
 }
 
 --- A fresh step log over a settable clock.
@@ -82,7 +101,7 @@ helpers.describe("remap engine install step log (install-step-log)", function()
 		helpers.assert_eq(lines[3].state, "failed")
 		helpers.assert_eq(lines[3].text, "karabiner.install_progress.log.failed|"
 			.. "karabiner.install_progress.note.files_copied|karabiner.install_progress.log.duration|1.0|reason:install_failed")
-		helpers.assert_eq(lines[4].text, "karabiner.install_progress.log_hint|/Users/test/Library/Logs/Ergoptia/today.log")
+		helpers.assert_eq(lines[4].text, named("karabiner.install_progress.log_hint|/Users/test/{LOGS}/today.log"))
 		local running = 0
 		for _, line in ipairs(lines) do if line.state == "running" then running = running + 1 end end
 		helpers.assert_eq(running, 0, "nothing stays highlighted after a failure")

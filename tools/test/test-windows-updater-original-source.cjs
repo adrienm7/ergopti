@@ -6,6 +6,7 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const vm = require('node:vm');
@@ -22,7 +23,7 @@ const collectorPath = 'tools/ci/run-windows-updater-original-diagnostic-cohort.c
 const modulePath = 'tools/ci/windows-updater-original-source.cjs';
 const sealerPath = 'tools/ci/seal-windows-updater-original-source.cjs';
 const sdkPath = 'tools/ci/windows-updater-sdk-auth.cjs';
-const sdkContractPath = 'static/ergopti_plus/_shared/updater/data/windows_release_toolchain.json';
+const sdkContractPath = repoPaths.rel('updater', 'data/windows_release_toolchain.json');
 const inputPath = 'tools/ci/windows-updater-original-diagnostic-cohort-inputs.json';
 const oraclePath = 'tools/ci/windows-updater-original-label-oracle.json';
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');

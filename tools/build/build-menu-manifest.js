@@ -9,10 +9,10 @@
 // Input:
 //   static/ergopti_plus/_shared/menu/data/menu.toml  ([menu.*] tables)
 //   static/ergopti_plus/_shared/settings/data/features/manifest.toml  (choice features)
-//   static/ergopti_plus/_shared/updater/data/channels.json  (registry choices)
-//   static/ergopti_plus/_shared/ui/update_channels.js  (canonical channel validator)
-//   static/ergopti_plus/_shared/updater/data/defaults.json  (cadence registry)
-//   static/ergopti_plus/_shared/updater/data/schedule.js  (canonical timing validator)
+//   {updater}/data/channels.json  (registry choices)
+//   {lab.ui}/update_channels.js  (canonical channel validator)
+//   {updater}/data/defaults.json  (cadence registry)
+//   {updater}/data/schedule.js  (canonical timing validator)
 //
 // Output:
 //   static/ergopti_plus/_shared/menu/data/menu_manifest.json
@@ -31,14 +31,18 @@
 import { parse as parseToml } from 'smol-toml';
 import { readFileSync, writeFileSync } from 'fs';
 import { dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { runInNewContext } from 'vm';
 import sharedPaths from '../lib/paths.cjs';
 import products from '../lib/products.cjs';
 import menuAvailability from '../lib/menu-row-availability.cjs';
 import startupProjection from '../lib/codegen-startup-tray.cjs';
 import configKeys from '../lib/_generated/config_keys.cjs';
-import { validateTiming } from '../../static/ergopti_plus/_shared/updater/data/schedule.js';
+import repoPaths from '../lib/repo-paths.cjs';
+
+const { validateTiming } = await import(
+	pathToFileURL(repoPaths.abs('updater', 'data/schedule.js')).href
+);
 
 const { fillCatalogue } = products;
 

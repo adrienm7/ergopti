@@ -34,6 +34,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
@@ -193,7 +194,7 @@ if (handFramed.length === 0) {
 //    ends, no section header title carrying a dash, and no menu title in
 //    capitals, which the maintainer retired (« Section truc », as the locale
 //    writes it).
-const LOCALE_DIR = path.join(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales');
+const LOCALE_DIR = repoPaths.abs('i18n', 'data/locales');
 const MANIFEST = JSON.parse(
 	fs.readFileSync(
 		path.join(REPO_ROOT, 'static/ergopti_plus/_shared/menu/data/menu_manifest.json'),

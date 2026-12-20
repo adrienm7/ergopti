@@ -31,18 +31,10 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
-const localesDir = path.join(
-	root,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const localesDir = path.join(root, repoPaths.rel('i18n'), 'data', 'locales');
 const errors = [];
 
 // Everything the drivers show between finding an update and the user's choice
@@ -62,9 +54,11 @@ const PRE_CONSENT_KEYS = [
 
 // The sentence each locale showed once a consented download was staged; it
 // defines each locale's word for "ready" (the prompt itself is retired).
-const READY_SAMPLES = JSON.parse(
-	fs.readFileSync(path.join(__dirname, 'fixtures', 'updater-ready-samples.json'), 'utf8')
-).samples;
+const READY_SAMPLES = require('../lib/products.cjs').fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(path.join(__dirname, 'fixtures', 'updater-ready-samples.json'), 'utf8')
+	).samples
+);
 
 // Notification copy is shared by drivers whose tray rows carry different
 // labels, so it must not quote one.

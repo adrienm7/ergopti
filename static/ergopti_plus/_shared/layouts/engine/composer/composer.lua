@@ -22,7 +22,7 @@
 --- 3. The declaration is stored first, then the layout installed: a failed
 ---    install leaves the composition editable.
 --- 4. PURE Lua: every file, digest, record and install operation is injected.
---- 5. The page may save an Ergopti layout source (docs/design/layout-source-format.md)
+--- 5. The page may save an Ergopti layout source (packages/layout/format/schema/layout-source-format.md)
 ---    in place of a composition: the TOML is stored, and the .keylayout the shared
 ---    source compiler built from it is installed and emulated the same way. One
 ---    composed layout exists at a time, so saving one form removes the other.

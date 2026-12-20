@@ -45,13 +45,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const SCHEMA = 'static/ergopti_plus/_shared/settings/data/config_schema/config.schema.json';
 const MENU_MANIFEST = 'static/ergopti_plus/_shared/menu/data/menu_manifest.json';
 const EXTRAS = 'static/ergopti_plus/_shared/settings/data/config_schema/config_key_extras.json';
 const LUA_OUTPUT = 'static/ergopti_plus/_shared/settings/engine/keys.lua';
-const JS_OUTPUT = 'static/ergopti_plus/_shared/ui/_generated/config_keys.js';
+const JS_OUTPUT = repoPaths.rel('lab.ui', '_generated/config_keys.js');
 const CJS_OUTPUT = 'tools/lib/_generated/config_keys.cjs';
 const AHK_OUTPUT = 'static/ergopti_plus/windows/_generated/config_keys.ahk';
 

@@ -30,6 +30,9 @@ from urllib.parse import urlsplit
 import urllib.request
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 ROOT = Path(__file__).resolve().parents[2]
 GGUF_SHA256 = "a85aba87b0e9e724d0b499d12d4dcb9fd2ede378c96ffad75a70a919f2c00c0a"
 # The pinned runner counts its first decode as prompt processing. A second
@@ -666,7 +669,7 @@ class Receiver:
             isinstance(original.get("assets"), dict) and bool(original["assets"]),
             "receiving_catalogue_assets",
         )
-        policy_path = "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py"
+        policy_path = rel("ai", "adapters/python/managed_ollama_runtime.py")
         policy = load("ollama_receiving_catalogue_policy", self.root / policy_path)
         inputs.admit(self.root / policy_path)
         contract = (payload / "_shared/ai/data/managed_ollama_runtime.json").read_bytes()

@@ -31,18 +31,11 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(
-	ROOT,
-	'static',
-	'ergopti_plus',
-	'_shared',
-	'ui',
-	'action_picker',
-	'script.js'
-);
+const SCRIPT = path.join(ROOT, repoPaths.rel('lab.ui'), 'action_picker', 'script.js');
 
 /** A DOM element with just what the page script touches. */
 class FakeElement {
@@ -178,10 +171,7 @@ function loadPage() {
 	// The page loads the shared value check (window.ErgoptiValueCheck) first.
 	vm.runInContext('var window = this;', page);
 	vm.runInContext(
-		fs.readFileSync(
-			path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'ui', 'value_check.js'),
-			'utf8'
-		),
+		fs.readFileSync(path.join(ROOT, repoPaths.rel('lab.ui'), 'value_check.js'), 'utf8'),
 		page
 	);
 	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), page, { filename: SCRIPT });
@@ -288,12 +278,7 @@ check(byId.empty.hidden === false, 'a search with no matching action still repor
 
 // Input methods and pasted text may use canonically equivalent Unicode forms.
 const french = fillCatalogue(
-	JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales/fr.json'),
-			'utf8'
-		)
-	)
+	JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/fr.json'), 'utf8'))
 );
 context = loadPage();
 context.frenchActionLabel = french['sg_actions.eject_all_disks'];

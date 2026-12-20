@@ -23,6 +23,7 @@
 const fs = require('fs');
 const vm = require('node:vm');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { pathToFileURL } = require('url');
 const { parse: parseToml } = require('smol-toml');
 const products = require('../lib/products.cjs');
@@ -34,7 +35,7 @@ const CATALOGUE = path.join(
 	ROOT,
 	'static/ergopti_plus/_shared/shortcuts/data/actions/actions.toml'
 );
-const LOCALES_ROOT = path.join(ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locales');
+const LOCALES_ROOT = repoPaths.abs('i18n', 'data/locales');
 const DRIVERS = ['ahk', 'hs', 'linux'];
 
 (async () => {

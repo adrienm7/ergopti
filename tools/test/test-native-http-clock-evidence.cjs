@@ -13,6 +13,7 @@ if (process.platform === 'win32') {
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const { bashExecutable } = require('../lib/git-bash.cjs');
@@ -368,7 +369,7 @@ function sourceFixture(change = () => {}) {
 	const roots = [
 		'static/ergopti_plus/macos/launcher',
 		'static/ergopti_plus/macos/updater/adapters/release_stage.sh',
-		'static/ergopti_plus/_shared/updater/data/defaults.json',
+		repoPaths.rel('updater', 'data/defaults.json'),
 		'tools/build',
 		'tools/diagnostics'
 	];

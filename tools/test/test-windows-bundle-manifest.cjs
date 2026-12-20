@@ -1074,7 +1074,7 @@ if (selection && refs) {
 		['drop', 'vendor/ergopti_user_hotstrings.ahk', 'the separately executed user callback worker'],
 		[
 			'drop',
-			'src/shared/layouts/registry/ergopti/hotstrings/suffixes_a.toml',
+			'packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml',
 			'the shipped French suffix pack'
 		],
 		['drop', `${SHARED_REL}/core/i18n/data/locales/fr.json`, 'a dynamic locale path'],
