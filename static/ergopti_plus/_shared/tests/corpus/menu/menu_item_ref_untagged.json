@@ -51,6 +51,7 @@
 		"tap_hold_key_head/tap_hold_key_hold_action",
 		"tap_hold_key_head/tap_hold_key_tap",
 		"tap_hold_key_native_commands/tap_hold_key_native",
+		"tap_hold_runtime_reload_rows/tap_hold_runtime_reload",
 		"word_expander_custom_menu/word_expander_delete",
 		"wrap_symbols_custom_controls/wrap_symbols_delete_custom",
 		"wrap_symbols_group_controls/wrap_symbols_disable_group",
@@ -161,6 +162,7 @@
 		"tap_hold_login_items_open_rows/tap_hold_login_items_open",
 		"tap_hold_owned_install_rows/tap_hold_owned_install",
 		"tap_hold_owned_repair_rows/tap_hold_owned_repair",
+		"tap_hold_runtime_reload_rows/tap_hold_runtime_reload",
 		"tap_hold_vhid_update_rows/tap_hold_vhid_update",
 		"word_expander_custom_menu/word_expander_delete",
 		"wrap_symbols_custom_controls/wrap_symbols_delete_custom"
