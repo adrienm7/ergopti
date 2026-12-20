@@ -1917,6 +1917,21 @@ Cancel button stops it, on the three OS:
 No compatibility path was kept (the maintainer asked for clean breaks, Linux
 has no users).
 
+## A row that names a release installs it with no second prompt (2026-12-20)
+
+Decided by the maintainer on 2026-12-20 (macOS field report, v1.2.1-dev.7):
+« Mettre à jour vers vX » (`menu.about.update_now`) and the update-check
+window's Update button are the decision. They start the install of that
+release; only its progress and a truly needed quit confirmation may follow.
+On macOS they send `ergoptiplus://updater/install/<channel>/<tag>`
+(`UpdateLauncher.request_install`); the launcher's user driver answers
+Sparkle's found update for exactly that version with Install
+(`UpdateInstallConsent.decide`) and offers any other version with the normal
+prompt, logging why. « Vérifier les mises à jour » and the new-release
+notification keep the prompt. Windows (`_Updater_ActivateCachedRelease`) and
+Linux (`update_check.download_offered`) already installed straight from the
+row. Do not route a consented row back through a plain check.
+
 ## The magic key is a configured character (2026-11-21)
 
 Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
@@ -4478,3 +4493,19 @@ or `=<value>`) and one workflow step (`menu_command`, fields `item`, `switch`, `
 tray's own handler (the published row on macOS and Linux, the reload-replay identity on Windows), never a copy of its
 logic. Action: never add an action list to a binding; extend the workflow steps instead, and name a tray row by its
 manifest reference, never by its label or its position.
+
+## The WPM widget sits beside the Dock, never over it (2026-12-20)
+
+The maintainer saw the macOS graph widget run over the right end of a centred
+bottom Dock (v1.2.1-dev.7): it was sized from the whole bottom band and pinned
+to the screen edge. Its default place is now the strip right of a bottom Dock,
+exactly the Dock's height (top and bottom on the Dock's, within 1 pt), as wide
+as its mode at that height but at most `[dock].max_gap_fraction` of the strip
+(`wpm_widget_model.dock_placement`, the Dock frame from
+`macos/metrics/adapters/dock_frame.lua` through Accessibility). A side,
+auto-hidden or other-screen Dock, or a strip under `[dock].min_width`, falls
+back to the visible frame's corner at the canon size. Windows and Linux know no
+Dock frame and their taskbar or panel spans the screen with the tray and clock
+at its right end, so the pill sits in the work area's corner above it, never
+sized to the band. Action: never size or place the widget from the bottom band
+alone; give it the Dock's own frame or the corner.

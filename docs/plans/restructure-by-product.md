@@ -640,6 +640,21 @@ movable by the rename drill:
    editor window) and the metrics dashboards stay in the app tree for the
    app batch.
 
+Leftovers of `static/` and `src/` (2026-12-20, 19ddf6eb). The released
+layout files of `static/ergopti` joined `@ergopti/layouts`: the KbdEdit
+installers and sources in `catalog/platforms/windows/`, the macOS bundles in
+`catalog/platforms/macos/bundles/` and the archived macOS keylayouts in
+`catalog/platforms/macos/archive/`, named by the anchors
+`layouts.windows_installers`, `layouts.macos_bundles` and
+`layouts.macos_archive`; the site keeps their `/ergopti/windows/`,
+`/ergopti/macos/bundles/` and `/ergopti/macos/0_old/` URLs through public map
+entries. Three folders stay on purpose: `static/ergopti/linux` (a remote
+contract, and the installer reads the XKB files beside it, so it moves with
+the Linux app batch), `src/shared/layouts/registry` and
+`static/layouts/registry` (the generated mirrors of `layouts.registry` until
+D8, not leftovers), and `static/ergopti_plus/old` (the site's kalamine
+version list and the keylayout parity test still read it).
+
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its
 own lockfile, left out of the root workspaces, which the structure gate

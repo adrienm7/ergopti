@@ -78,6 +78,43 @@ helpers.describe("update_launcher: exact native updater command", function()
 		helpers.assert_true(#errors >= 6)
 	end)
 
+	-- Field report 2026-12-20: the About row « Mettre à jour vers vX » sent a
+	-- check, and Sparkle asked again. The install command names the release
+	-- the user chose, so the launcher installs exactly it with no prompt.
+	helpers.it("sends one install command naming the chosen release", function()
+		local seen = {}
+		local subject, errors, dialogs = load_subject(function(url)
+			seen[#seen + 1] = url
+			return true
+		end)
+
+		helpers.assert_eq(subject.request_install("dev", "v1.2.1-dev.7"), true)
+		-- The same command root as the check, so the scheme is spelled once here.
+		subject.request_check("dev")
+		local root, stripped = seen[2]:gsub("check/dev$", "")
+		helpers.assert_eq(stripped, 1, "the check URL ends with its command")
+		helpers.assert_eq(seen[1], root .. "install/dev/v1.2.1-dev.7",
+			"the install must name the channel and the exact release the user chose")
+		helpers.assert_eq(#errors, 0)
+		helpers.assert_eq(#dialogs, 0)
+	end)
+
+	helpers.it("never sends an install for a value that is not a release tag", function()
+		local seen = {}
+		local subject, _, dialogs = load_subject(function(url)
+			seen[#seen + 1] = url
+			return true
+		end)
+
+		for _, tag in ipairs({ "1.2.1", "v", "vX", "v1/../check", "v1.2?x=1", "v1 2", "v1%2F", "", false,
+			"v" .. string.rep("1", 64) }) do
+			helpers.assert_eq(subject.request_install("dev", tag), false, tostring(tag))
+		end
+		helpers.assert_eq(subject.request_install("Dev", "v1.2.1"), false)
+		helpers.assert_eq(#seen, 0, "nothing may reach Launch Services")
+		helpers.assert_eq(#dialogs, 11, "every refused install stays visible")
+	end)
+
 	helpers.it("refuses a syntactically valid channel absent from the registry", function()
 		local sent = {}
 		local subject, _, dialogs = load_subject(function(url) sent[#sent + 1] = url; return true end)

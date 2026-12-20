@@ -203,6 +203,9 @@ local function installer()
 			if not manifest then return fetched(false, Update.REASON.UNPINNED, "the runtime manifest could not be read") end
 			driver_updater().fetch(manifest.virtual_hid_device, fetched)
 		end,
+		diagnose_launcher = function(token)
+			require("keyboard.adapters.runtime.launcher_identity_diagnostic").run_once(token)
+		end,
 		progress = reporter("install", false),
 	})
 	return runtime_installer

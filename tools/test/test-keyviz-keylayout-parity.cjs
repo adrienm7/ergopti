@@ -30,7 +30,8 @@ const ROOT = repoPaths.REPO_ROOT;
 const SHARED = path.dirname(path.join(ROOT, repoPaths.rel('lab.ui')));
 const CORPUS = path.join(SHARED, 'tests', 'corpus');
 const REGISTRY = path.join(ROOT, repoPaths.rel('layouts.registry'));
-const MACOS = path.join(ROOT, repoPaths.rel('ergopti'), 'macos');
+// The macOS bundles and the archived macOS layouts of the layouts package.
+const MACOS = ['layouts.macos_bundles', 'layouts.macos_archive'].map((id) => repoPaths.abs(id));
 
 /** Every .keylayout under a folder. */
 function keylayouts(directory) {
@@ -82,7 +83,7 @@ function registryConvention(file) {
 
 	// 2. Every shipped layout against the web composer.
 	const files = keylayouts(REGISTRY)
-		.concat(keylayouts(MACOS))
+		.concat(MACOS.flatMap(keylayouts))
 		.concat(keylayouts(repoPaths.abs('layouts.kbdedit')));
 	assert.ok(files.length >= 20, 'the shipped layouts are found');
 	let cells = 0;

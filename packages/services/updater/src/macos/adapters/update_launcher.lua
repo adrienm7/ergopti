@@ -10,10 +10,14 @@
 --- and when to check.
 ---
 --- FEATURES & RATIONALE:
---- 1. Exact commands: ergoptiplus://updater/check/<channel> (select the
----    channel, then check) and ergoptiplus://updater/channel/<channel> (select
----    it for the next check). The launcher accepts only channel ids of the
----    shared registry; this adapter refuses anything that is not an id.
+--- 1. Exact commands under COMMAND_ROOT: check/<channel> (select the
+---    channel, then check, and let Sparkle offer what it finds),
+---    install/<channel>/<tag> (the same check, but the user already chose
+---    that release: Sparkle installs it with no second prompt, and offers any
+---    other release it finds instead) and channel/<channel> (select it for
+---    the next check).
+---    The launcher accepts only channel ids of the shared registry and release
+---    tags; this adapter refuses anything else.
 --- 2. Visible failure: a refused check surfaces a dialog (or a notification
 ---    when the dialog itself fails), never silence.
 --- ==============================================================================
@@ -30,9 +34,20 @@ local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "update_launcher"
 local COMMAND_ROOT = "ergoptiplus://updater/"
 local CHANNEL_ID_PATTERN = "^[a-z][a-z0-9_]*$"
+-- Mirrors UpdaterCommandRouter.isReleaseTag: "v", a digit, then only URL-safe
+-- release characters, so the tag travels as one exact path component.
+local RELEASE_TAG_PATTERN = "^v%d[%w%.%-]*$"
+local RELEASE_TAG_MAX_LENGTH = 64
+
+--- Whether a value is a release tag the launcher's install command accepts.
+--- @param tag any
+--- @return boolean
+local function is_release_tag(tag)
+	return type(tag) == "string" and #tag <= RELEASE_TAG_MAX_LENGTH and tag:match(RELEASE_TAG_PATTERN) ~= nil
+end
 
 --- Builds one exact command URL, or nil for a value that is no channel id.
---- @param verb string "check" or "channel".
+--- @param verb string "check", "install" or "channel".
 --- @param channel any Registry channel id.
 --- @return string|nil url
 local function command_url(verb, channel)
@@ -54,19 +69,10 @@ local function open_command(url)
 	return false, ok and "Launch Services refused the URL" or ErrorDescription.describe(accepted_or_error)
 end
 
---- Asks the running native launcher to check the channel's feed with Sparkle's UI.
---- @param channel string Registry channel id the check reads.
---- @return boolean sent True only when Launch Services accepted the command.
-function M.request_check(channel)
-	Logger.start(LOG, "Requesting a native Sparkle update check (channel=%s).", tostring(channel))
-	local url = command_url("check", channel)
-	local sent, reason = false, "the channel is not a registry id"
-	if url then sent, reason = open_command(url) end
-	if sent then
-		Logger.success(LOG, "Native Sparkle update check requested.")
-		return true
-	end
-
+--- Shows a refused update command: a dialog, or a notification when the
+--- dialog itself fails, never silence.
+--- @param reason string|nil
+local function report_refused(reason)
 	Logger.error(LOG, "Native Sparkle update command failed: %s.", tostring(reason))
 	local title = i18n.get("common.error_title")
 	-- Only the request failed: nothing was downloaded or installed yet.
@@ -78,6 +84,45 @@ function M.request_check(channel)
 			Logger.error(LOG, "The update-check failure notification could not be delivered.")
 		end
 	end
+end
+
+--- Asks the running native launcher to check the channel's feed with Sparkle's UI.
+--- Sparkle offers what it finds: the user decides in its prompt.
+--- @param channel string Registry channel id the check reads.
+--- @return boolean sent True only when Launch Services accepted the command.
+function M.request_check(channel)
+	Logger.start(LOG, "Requesting a native Sparkle update check (channel=%s).", tostring(channel))
+	local url = command_url("check", channel)
+	local sent, reason = false, "the channel is not a registry id"
+	if url then sent, reason = open_command(url) end
+	if sent then
+		Logger.success(LOG, "Native Sparkle update check requested.")
+		return true
+	end
+	report_refused(reason)
+	return false
+end
+
+--- Asks the running native launcher to install one release the user chose.
+--- The click that names the release is the decision: Sparkle installs that
+--- exact version with no second prompt, showing only its progress. Should the
+--- feed hold another version, Sparkle offers it with its usual prompt.
+--- @param channel string Registry channel id the release belongs to.
+--- @param tag string Release tag the user chose, e.g. "v1.2.1-dev.7".
+--- @return boolean sent True only when Launch Services accepted the command.
+function M.request_install(channel, tag)
+	Logger.start(LOG, "Requesting a native Sparkle install of %s (channel=%s).", tostring(tag), tostring(channel))
+	local url = command_url("install", channel)
+	local sent, reason = false, "the channel is not a registry id"
+	if url and not is_release_tag(tag) then
+		url, reason = nil, "the tag is not a release tag"
+	end
+	if url then sent, reason = open_command(url .. "/" .. tag) end
+	if sent then
+		Logger.success(LOG, "Native Sparkle install of %s requested.", tag)
+		return true
+	end
+	report_refused(reason)
 	return false
 end
 

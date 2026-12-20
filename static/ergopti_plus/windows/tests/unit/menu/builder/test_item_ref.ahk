@@ -19,19 +19,19 @@ _TMIR_VectorsBody(*) {
 	global _SharedDir
 	Doc := JsonParse(FileRead(_SharedDir . "\tests\corpus\menu\menu_item_ref_vectors.json", "UTF-8"))
 	AssertTrue(Doc["cases"].Length > 0, "the corpus holds cases")
-	for Case in Doc["cases"] {
-		Name := Case["ref"] . " on " . Case["platform"]
+	for TestCase in Doc["cases"] {
+		Name := TestCase["ref"] . " on " . TestCase["platform"]
 		Code := ""
-		Got := MenuItemRef_Resolve(Doc["manifest"], Case["platform"], Case["ref"], &Code)
-		if Case.Has("code") {
+		Got := MenuItemRef_Resolve(Doc["manifest"], TestCase["platform"], TestCase["ref"], &Code)
+		if TestCase.Has("code") {
 			AssertFalse(Got, Name . " is refused")
-			AssertEqual(Case["code"], Code, Name . " names its refusal")
+			AssertEqual(TestCase["code"], Code, Name . " names its refusal")
 		} else {
 			AssertTrue(Got is Map, Name . " resolves (" . Code . ")")
-			AssertEqual(Case["key"], Got["key"], Name . " key")
-			AssertEqual(Case["type"], Got["type"], Name . " type")
-			AssertEqual(Case["available"] ? true : false, Got["available"], Name . " availability")
-			AssertEqual(Case.Get("reason_key", ""), Got["reason_key"], Name . " reason")
+			AssertEqual(TestCase["key"], Got["key"], Name . " key")
+			AssertEqual(TestCase["type"], Got["type"], Name . " type")
+			AssertEqual(TestCase["available"] ? true : false, Got["available"], Name . " availability")
+			AssertEqual(TestCase.Get("reason_key", ""), Got["reason_key"], Name . " reason")
 		}
 	}
 }

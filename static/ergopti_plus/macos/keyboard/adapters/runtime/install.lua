@@ -106,6 +106,11 @@ M.REASON = {
 	LAUNCHER_CHANGED = "install_launcher_changed",
 	LAUNCHER_LOCATION = "install_launcher_location",
 	LAUNCHER_TRANSLOCATED = "install_launcher_translocated",
+	-- The helper published the runtime, but the readmitted owner still refuses it (field report 2026-12-20:
+	-- « installed » while the capture's proof refused the fresh tree): never a success.
+	NOT_ADMITTED = "install_not_admitted",
+	-- The readmitted owner reached no verdict before its own ready deadline.
+	UNCONFIRMED = "install_unconfirmed",
 }
 local REASON = M.REASON
 
@@ -129,6 +134,10 @@ M.LAUNCHER_REFUSAL = {
 	launcher_executable_refused = REASON.LAUNCHER_LOCATION,
 	launcher_path_translocated = REASON.LAUNCHER_TRANSLOCATED,
 }
+
+-- The reasons a launcher refusal gives, which the launcher identity diagnostic explains.
+local LAUNCHER_REASONS = {}
+for _, reason in pairs(M.LAUNCHER_REFUSAL) do LAUNCHER_REASONS[reason] = true end
 
 --- The administrator shell's step that finds another install's journal still
 --- held (OwnedRuntimeUninstall.busyStep, UninstallWorker.swift).
@@ -301,12 +310,14 @@ end
 ---   exists(path) -> boolean;
 ---   fetch_driver(fn(ok, reason|nil, detail|nil)) downloads and verifies pqrs' pinned package into
 ---     Ergopti's folder (vhid_update.lua fetch), which the role installs when no driver is;
+---   diagnose_launcher(token) collects and logs the launcher's identity facts after it refused
+---     (keyboard/adapters/runtime/launcher_identity_diagnostic.lua);
 ---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua.
---- @param ports table launcher, exec, exists, fetch_driver, progress.
+--- @param ports table launcher, exec, exists, fetch_driver, diagnose_launcher, progress.
 --- @return table installer { install, repair }.
 function M.new(ports)
 	assert(type(ports) == "table", "Missing owned runtime install ports")
-	for _, name in ipairs({ "launcher", "exec", "exists", "fetch_driver" }) do
+	for _, name in ipairs({ "launcher", "exec", "exists", "fetch_driver", "diagnose_launcher" }) do
 		assert(type(ports[name]) == "function", "Missing owned runtime install port: " .. name)
 	end
 	require("keyboard.engine.runtime.install_progress").check_reporter(ports.progress, "owned runtime install")
@@ -356,6 +367,8 @@ function M.new(ports)
 			if progress then progress.cancelled() end
 		else
 			Logger.error(LOG, "Owned runtime install refused (%s): %s", tostring(reason), tostring(detail))
+			-- The maintainer runs no Terminal diagnostics: the app collects the launcher's facts itself.
+			if LAUNCHER_REASONS[reason] then ports.diagnose_launcher(detail) end
 			if progress then progress.failed(reason, detail) end
 		end
 		for _, waiter in ipairs(pending or {}) do
