@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Remap Engine Install Progress Names (shared)
 --- DESCRIPTION:
---- The event kinds and failure reasons of the remap engine install progress,
---- held once (structure plan, Rule A). The reasons also name the translated
---- texts karabiner.install_progress.<reason>. Only macOS installs the remap
+--- The event kinds, step notes and failure reasons of the remap engine install
+--- progress, held once (structure plan, Rule A). The reasons also name the
+--- translated texts karabiner.install_progress.<reason>. Only macOS installs the remap
 --- engine today. An unknown name raises instead of reading as nil.
 --- ==============================================================================
 
@@ -32,6 +32,15 @@ M.EVENT = closed("event", {
 	FAILED = "failed",
 	CANCELLED = "cancelled",
 	RELEASED = "released",
+})
+
+--- The actions a step may note inside itself, in the order the install takes
+--- them; each also names its step-log line (install_step_log.lua).
+M.NOTE = closed("note", {
+	ADMIN_PASSWORD = "admin_password",
+	OLD_RUNTIME_RETIRED = "old_runtime_retired",
+	FILES_COPIED = "files_copied",
+	SERVICES_STARTED = "services_started",
 })
 
 --- The reasons an approval watch ends without the approval.

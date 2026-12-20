@@ -31,19 +31,15 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local Names = require("keyboard.engine.runtime_install_names")
 
 local LOG = "remap.install_progress"
 
 --- The steps the user sees, in the order the install takes them.
 M.STEPS = { "download", "verify", "install", "activate", "approval" }
 
---- The actions a step may note inside itself, in the order the install takes them.
-M.NOTES = {
-	ADMIN_PASSWORD = "admin_password",
-	OLD_RUNTIME_RETIRED = "old_runtime_retired",
-	FILES_COPIED = "files_copied",
-	SERVICES_STARTED = "services_started",
-}
+--- The actions a step may note inside itself, held once in _shared.
+M.NOTES = Names.NOTE
 local NOTE_NAMES = {}
 for _, name in pairs(M.NOTES) do NOTE_NAMES[name] = true end
 
@@ -55,7 +51,7 @@ M.STEP_INDEX = {}
 for index, step in ipairs(M.STEPS) do M.STEP_INDEX[step] = index end
 
 --- The kinds of event observers receive, held once in _shared.
-M.EVENT = require("keyboard.engine.runtime_install_names").EVENT
+M.EVENT = Names.EVENT
 
 local _session = nil
 local _observers = {}
