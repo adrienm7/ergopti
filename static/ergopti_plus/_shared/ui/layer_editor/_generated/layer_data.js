@@ -1,4 +1,4 @@
-// _shared/ui/layer_editor/_generated/layer_data.js
+// packages/layout/editor/_generated/layer_editor/layer_data.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually

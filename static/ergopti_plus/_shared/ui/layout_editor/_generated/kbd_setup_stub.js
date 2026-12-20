@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/_generated/kbd_setup_stub.js
+// packages/layout/editor/_generated/layout_editor/kbd_setup_stub.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually

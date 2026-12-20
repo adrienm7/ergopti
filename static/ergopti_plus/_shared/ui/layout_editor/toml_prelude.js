@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/toml_prelude.js
+// packages/layout/editor/src/common/layout_editor/toml_prelude.js
 
 /**
  * ==============================================================================

@@ -1,4 +1,4 @@
-// _shared/ui/layout_composer/target_compiler.js
+// packages/layout/editor/src/common/layout_composer/target_compiler.js
 
 /**
  * ==============================================================================

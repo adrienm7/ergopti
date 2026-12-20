@@ -1,4 +1,4 @@
-// _shared/ui/layout_composer/target_export.js
+// packages/layout/editor/src/web/layout_composer/target_export.js
 
 /**
  * ==============================================================================

@@ -1,4 +1,4 @@
-// _shared/ui/layout_composer/reference_layouts.js
+// packages/layout/editor/src/common/layout_composer/reference_layouts.js
 
 /**
  * ==============================================================================

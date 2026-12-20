@@ -1,4 +1,4 @@
-// _shared/ui/layout_composer/_generated/composer_data.js
+// packages/layout/editor/_generated/layout_composer/composer_data.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually

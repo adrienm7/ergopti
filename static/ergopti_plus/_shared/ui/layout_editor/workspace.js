@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/workspace.js
+// packages/layout/editor/src/web/layout_editor/workspace.js
 
 /**
  * ==============================================================================

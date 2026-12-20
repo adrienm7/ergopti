@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"name": "lab",
+	"kind": "app",
+	"description": "The layout workshop of the app window and of the site's /lab page: it assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
+	"entry": "src/web/layout_editor/index.html",
+	"test": "npm run test:studio-try",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change the Lab's layout editor page",
+			"path": "src/web/layout_editor/editor_page.js"
+		},
+		{
+			"task": "Change the try-a-layout page",
+			"path": "src/web/layout_try/try_page.js"
+		},
+		{
+			"task": "Change how the try page scores what the user types",
+			"path": "src/common/layout_try/typing.js"
+		}
+	]
+}

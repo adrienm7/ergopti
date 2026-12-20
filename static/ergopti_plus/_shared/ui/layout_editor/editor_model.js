@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/editor_model.js
+// packages/layout/editor/src/common/layout_editor/editor_model.js
 
 /**
  * ==============================================================================

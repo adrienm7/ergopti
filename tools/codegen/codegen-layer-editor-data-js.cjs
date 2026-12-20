@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layer Editor Data Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layer_editor/_generated/layer_data.js`, everything the
+ * Generates `@ergopti/editor _generated/layer_editor/layer_data.js`, everything the
  * navigation layer editor page knows about keys and actions, from the shared
  * layer sources:
  *   - _shared/layouts/data/keycodes/physical_keys.json (codes, kinds, geometry);
@@ -36,13 +36,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const TOML = require('smol-toml');
 const { shared, sharedRel } = require('../lib/paths.cjs');
 const { loadContext, loadLayers, RECOMMENDED_PATH } = require('../lib/keymap-layers.cjs');
 const KeyboardForms = require('../lib/keyboard-forms.cjs');
 
-const OUT_PATH = shared('ui', 'layer_editor', '_generated', 'layer_data.js');
+const OUT_PATH = repoPaths.abs('editor', '_generated', 'layer_editor', 'layer_data.js');
 const TAP_HOLD_DEFAULTS_PATH = shared('tap_hold', 'data', 'defaults.toml');
 const EN_LOCALE_PATH = shared('core', 'i18n', 'data', 'locales', 'en.json');
 const SOURCES = [
@@ -245,7 +246,7 @@ function formatJson(value, depth, indent) {
 function buildSource() {
 	const json = formatJson(buildData(), 2, '');
 	const lines = [
-		'// _shared/ui/layer_editor/_generated/layer_data.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layer_editor', 'layer_data.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
@@ -269,7 +270,9 @@ function main() {
 	const source = buildSource();
 	fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
 	fs.writeFileSync(OUT_PATH, source, 'utf8');
-	console.log(`  Written: ${sharedRel('ui/layer_editor/_generated/layer_data.js')}`);
+	console.log(
+		`  Written: ${repoPaths.rel('editor', '_generated', 'layer_editor', 'layer_data.js')}`
+	);
 	console.log('codegen:layer-editor-data:js — done.');
 }
 

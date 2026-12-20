@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Composer Data Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layout_composer/_generated/composer_data.js`, the keys
+ * Generates `@ergopti/editor _generated/layout_composer/composer_data.js`, the keys
  * the layout composer page and model know: the 49 keys a registry layout
  * defines, each with the macOS code the .keylayout numbers it by and its
  * geometry on an ANSI and an ISO board, from:
@@ -23,11 +23,12 @@
  */
 
 'use strict';
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const fs = require('fs');
 const { shared, sharedRel } = require('../lib/paths.cjs');
 
-const OUT_PATH = shared('ui', 'layout_composer', '_generated', 'composer_data.js');
+const OUT_PATH = repoPaths.abs('editor', '_generated', 'layout_composer', 'composer_data.js');
 const MAC_KEYCODES_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const PHYSICAL_KEYS_PATH = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
 const SOURCES = ['layouts/data/mac_keycodes.json', 'layouts/data/keycodes/physical_keys.json'];
@@ -64,7 +65,7 @@ function buildSource() {
 	const data = buildData();
 	const keyLines = data.keys.map((key) => `\t\t${JSON.stringify(key)}`).join(',\n');
 	const lines = [
-		'// _shared/ui/layout_composer/_generated/composer_data.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layout_composer', 'composer_data.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

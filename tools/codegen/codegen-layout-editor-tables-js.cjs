@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Editor Key Tables Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layout_editor/_generated/key_tables.js`, the three key
+ * Generates `@ergopti/editor _generated/layout_editor/key_tables.js`, the three key
  * tables the layout source compiler (layout_composer/source_compiler.js) takes
  * as its `tables` argument, so the layout editor page compiles a source the
  * way the Node tooling does (tools/lib/layout-source.cjs keyTables()):
@@ -25,9 +25,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { shared, sharedRel } = require('../lib/paths.cjs');
 
-const OUT_PATH = shared('ui', 'layout_editor', '_generated', 'key_tables.js');
+const OUT_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'key_tables.js');
 const TABLES = [
 	['macKeycodes', 'layouts/data/mac_keycodes.json'],
 	['physicalKeys', 'layouts/data/keycodes/physical_keys.json'],
@@ -51,7 +52,7 @@ function buildData() {
 function buildSource() {
 	const data = buildData();
 	const lines = [
-		'// _shared/ui/layout_editor/_generated/key_tables.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layout_editor', 'key_tables.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

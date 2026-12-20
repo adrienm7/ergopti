@@ -333,11 +333,11 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-layer-editor-data-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layer_editor/_generated/layer_data.js']
+		outputs: ['{editor}/_generated/layer_editor/layer_data.js']
 	},
 	{
 		script: 'codegen/codegen-layout-composer-data-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layout_composer/_generated/composer_data.js']
+		outputs: ['{editor}/_generated/layout_composer/composer_data.js']
 	},
 	{
 		script: 'codegen/codegen-layout-analysis-data-js.cjs',
@@ -423,19 +423,19 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-layout-editor-tables-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layout_editor/_generated/key_tables.js']
+		outputs: ['{editor}/_generated/layout_editor/key_tables.js']
 	},
 	{
 		script: 'codegen/codegen-unicode-names.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layout_editor/_generated/unicode_names.js']
+		outputs: ['{editor}/_generated/layout_editor/unicode_names.js']
 	},
 	{
 		script: 'codegen/codegen-layout-editor-klc-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layout_editor/_generated/klc_generator.js']
+		outputs: ['{editor}/_generated/layout_editor/klc_generator.js']
 	},
 	{
 		script: 'codegen/codegen-layout-editor-export-assets-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layout_editor/_generated/export_assets.js']
+		outputs: ['{editor}/_generated/layout_editor/export_assets.js']
 	},
 	{
 		script: 'codegen/codegen-key-legend-js.cjs',
@@ -445,13 +445,13 @@ const GENERATORS = [
 		script: 'codegen/codegen-kbd-setup-stub-js.cjs',
 		precommitSkip: 'needs makensis, which a development machine may lack; CI regenerates it',
 		outputs: [
-			'{ergoptia}/_shared/ui/layout_editor/_generated/ergopti-layout-setup.exe',
-			'{ergoptia}/_shared/ui/layout_editor/_generated/kbd_setup_stub.js'
+			'{editor}/_generated/layout_editor/ergopti-layout-setup.exe',
+			'{editor}/_generated/layout_editor/kbd_setup_stub.js'
 		]
 	},
 	{
 		script: 'codegen/codegen-layout-editor-kbd-dll-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/layout_editor/_generated/kbd_dll_writer.js']
+		outputs: ['{editor}/_generated/layout_editor/kbd_dll_writer.js']
 	},
 	{
 		script: 'codegen/codegen-layout-composer-corpus.cjs',

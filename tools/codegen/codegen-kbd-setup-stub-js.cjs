@@ -8,7 +8,7 @@
  * (packages/layout/generator/src/common/kbd-dll/installer.cjs emitStubNsis) with makensis and writes it
  * as its own binary file, at the _shared path the layout defaults name
  * (layouts/data/defaults.json studio.setup_stub_file), with
- * `_shared/ui/layout_editor/_generated/kbd_setup_stub.js` beside it: a classic
+ * `@ergopti/editor _generated/layout_editor/kbd_setup_stub.js` beside it: a classic
  * script defining `LayoutKbdSetupStub` ({file, path, sha256, size}), so the
  * layout editor fetches the installer (the site) or asks its host for it (the
  * app windows) when it builds a Windows package, and checks it before use.
@@ -35,11 +35,12 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 const { kbdDll } = require('../lib/generator.cjs');
 const Installer = kbdDll('installer.cjs');
 
-const META_PATH = shared('ui', 'layout_editor', '_generated', 'kbd_setup_stub.js');
+const META_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'kbd_setup_stub.js');
 
 /**
  * The installer's path under _shared, from the layout defaults.
@@ -56,9 +57,12 @@ function stubRelativePath() {
 	return rel;
 }
 
-/** Absolute path of the installer file. */
+/**
+ * Absolute path of the installer file in the editor package: the app reads it
+ * at stubRelativePath(), the mount of the package's _generated folder.
+ */
 function stubPath() {
-	return shared(...stubRelativePath().split('/'));
+	return path.join(path.dirname(META_PATH), path.posix.basename(stubRelativePath()));
 }
 
 /**
@@ -68,7 +72,7 @@ function stubPath() {
  */
 function metadataSource(bytes) {
 	return [
-		'// _shared/ui/layout_editor/_generated/kbd_setup_stub.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layout_editor', 'kbd_setup_stub.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

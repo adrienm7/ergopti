@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/standalone.js
+// apps/lab/src/web/layout_editor/standalone.js
 
 /**
  * ==============================================================================

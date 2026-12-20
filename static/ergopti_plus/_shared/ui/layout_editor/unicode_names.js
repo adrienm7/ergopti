@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/unicode_names.js
+// packages/layout/editor/src/web/layout_editor/unicode_names.js
 
 /**
  * ==============================================================================
