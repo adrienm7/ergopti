@@ -67,6 +67,21 @@
 		".signpath/artifact-configuration.xml": {
 			"app": 5
 		},
+		"apps/lab/src/common/layout_try/typing.js": {
+			"lab": 1
+		},
+		"apps/lab/src/web/layout_editor/editor_page.js": {
+			"app": 5
+		},
+		"apps/lab/src/web/layout_editor/standalone.js": {
+			"app": 1
+		},
+		"apps/lab/src/web/layout_try/style.css": {
+			"lab": 1
+		},
+		"apps/lab/src/web/layout_try/try_page.js": {
+			"lab": 1
+		},
 		"apps/site/src/web/app.html": {
 			"app": 2,
 			"lab": 1
@@ -548,6 +563,25 @@
 		},
 		"packages/features/hotstrings/tests/common/unit/family_samples.json": {
 			"app": 17
+		},
+		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
+			"app": 1
+		},
+		"packages/layout/editor/src/common/layout_composer/composer_model.js": {
+			"app": 1
+		},
+		"packages/layout/editor/src/common/layout_composer/source_compiler.js": {
+			"app": 1
+		},
+		"packages/layout/editor/src/common/layout_composer/source_model.js": {
+			"app": 1
+		},
+		"packages/layout/editor/src/common/layout_editor/editor_model.js": {
+			"app": 1
+		},
+		"packages/layout/editor/src/common/layout_editor/source_io.js": {
+			"app": 1,
+			"lab": 1
 		},
 		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
 			"app": 5
@@ -1345,31 +1379,6 @@
 		"static/ergopti_plus/_shared/ui/healthcheck/model.js": {
 			"app": 1
 		},
-		"static/ergopti_plus/_shared/ui/layer_editor/layer_model.js": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/composer_model.js": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/source_compiler.js": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/source_model.js": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/editor_model.js": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/editor_page.js": {
-			"app": 5
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/source_io.js": {
-			"app": 1,
-			"lab": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/standalone.js": {
-			"app": 1
-		},
 		"static/ergopti_plus/_shared/ui/layout_editor_window/index.html": {
 			"lab": 1
 		},
@@ -1379,15 +1388,6 @@
 		},
 		"static/ergopti_plus/_shared/ui/layout_editor_window/style.css": {
 			"lab": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_try/style.css": {
-			"lab": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_try/try_page.js": {
-			"lab": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_try/typing.js": {
-			"lab": 1
 		},
 		"static/ergopti_plus/_shared/ui/metrics_typing/data.js": {
 			"app": 1

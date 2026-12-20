@@ -1,4 +1,4 @@
-// _shared/ui/layout_composer/source_emulation.js
+// packages/layout/editor/src/common/layout_composer/source_emulation.js
 
 /**
  * ==============================================================================

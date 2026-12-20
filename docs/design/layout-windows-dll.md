@@ -192,7 +192,8 @@ The layout editor (site and app windows) cannot run `makensis`, so its « Format
 `<dll>-windows.zip`: in `<dll>/`, the four images as `<arch>/<dll>.dll`, `omitted.json`, a `layout.ini` and one
 generic installer renamed `<dll>-setup.exe`. That installer is the same for every layout: `emitStubNsis` in
 `kbd-dll/installer.cjs`, built by `npm run codegen:kbd-setup-stub:js` into its own binary file,
-`_shared/ui/layout_editor/_generated/ergopti-layout-setup.exe` (the path is `studio.setup_stub_file` of
+`packages/layout/editor/_generated/layout_editor/ergopti-layout-setup.exe`, mounted at
+`_shared/ui/layout_editor/_generated/` (that path is `studio.setup_stub_file` of
 `_shared/layouts/data/defaults.json`; `makensis` required, as for every installer), with
 `_generated/kbd_setup_stub.js` beside it recording its name, path, size and SHA-256 only. Approved by the coordinator
 on 2026-11-15, to review by the maintainer.

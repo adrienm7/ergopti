@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Editor Keyboard DLL Writer Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layout_editor/_generated/kbd_dll_writer.js`, the
+ * Generates `@ergopti/editor _generated/layout_editor/kbd_dll_writer.js`, the
  * Windows keyboard layout DLL writer of @ergopti/generator (its kbd-dll folder:
  * constants, model, emit-c, shortcut-keys, source and pe-writer) as a classic script defining
  * `LayoutKbdDll`, so the layout editor page builds the same four DLL images the
@@ -24,7 +24,6 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { shared } = require('../lib/paths.cjs');
 
 const LIB = repoPaths.abs('generator.kbd_dll');
 // Each module and the modules it may require, in load order.
@@ -40,7 +39,7 @@ const MODULES = Object.freeze([
 	{ file: 'pe-writer.cjs', requires: ['./constants.cjs', './model.cjs', './emit-c.cjs'] },
 	{ file: 'layout-ini.cjs', requires: ['./model.cjs'] }
 ]);
-const OUT_PATH = shared('ui', 'layout_editor', '_generated', 'kbd_dll_writer.js');
+const OUT_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'kbd_dll_writer.js');
 
 /** The module names one source text requires. */
 function requiresOf(text) {
@@ -53,7 +52,7 @@ function requiresOf(text) {
  */
 function buildSource() {
 	const lines = [
-		'// _shared/ui/layout_editor/_generated/kbd_dll_writer.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layout_editor', 'kbd_dll_writer.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

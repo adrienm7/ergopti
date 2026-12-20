@@ -1,0 +1,67 @@
+<!-- packages/layout/editor/README.md -->
+
+# @ergopti/editor
+
+Edits an Ergopti layout source and compiles it to every target (macOS
+keylayout, Windows KLC and DLL, Linux XKB): the model, the per-layer composer
+and the layer editor the Lab assembles.
+
+## Purpose
+
+The Lab's layout editor (`@ergopti/lab`) and the layout manager of the app
+edit one layout source and export it to each system. This package holds that
+editing and compiling code, the same on Windows, macOS, Linux and the site:
+the editor model, the source compiler and emulation table, the target
+compilers, and the layer editor model. The design is in
+[docs/design/layout-composer.md](../../../docs/design/layout-composer.md).
+
+The app and the site still read these files from the `layout_editor/`,
+`layout_composer/` and `layer_editor/` folders of the app's shared UI tree:
+each folder is a generated mount of this package's `src/common/<folder>/`,
+`src/web/<folder>/` and `_generated/<folder>/` (manifest/paths.json `mounts`,
+restructure plan section 9.12). Edit the files here, never the mount;
+`npm run gen` and the pre-commit hook rewrite it.
+
+## Public API
+
+Every file is a classic script that defines one global. The public entry is
+`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), which
+reads `src/common/layout_composer/source_model.js`, `source_compiler.js`,
+`target_compiler.js` and the generated tables in `_generated/`.
+`src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds
+the two that need a browser: `layout_editor/workspace.js` (IndexedDB) and
+`layout_editor/unicode_names.js`, and `layout_composer/target_export.js`
+(downloads). Their relative links to the app's shared UI helpers resolve in
+the mount.
+
+## Data
+
+The package has no hand-edited data: its tables come from the layout
+registry, the keycode tables and the generator through the codegens in
+`tools/codegen/` (`codegen-layout-editor-*`, `codegen-layout-composer-data-js`,
+`codegen-layer-editor-data-js`, `codegen-unicode-names`,
+`codegen-kbd-setup-stub-js`), which write `_generated/<folder>/`. The
+Windows installer stub `_generated/layout_editor/ergopti-layout-setup.exe`
+is built by makensis 3.10-2; CI regenerates it.
+
+## Tests
+
+Run the module's tests from the repository root:
+
+```sh
+npm run test:layout-editor-model
+npm run test:layout-composer-model
+npm run test:layer-editor-model
+npm run test:layout-editor-target-exports
+```
+
+They still live under `tools/test/` and need only Node on every platform.
+
+## How to add…
+
+- An editing operation: change `src/common/layout_editor/editor_model.js`
+  and its cases in `tools/test/test-layout-editor-model.cjs`, then run
+  `npm run gen`.
+- An export target: change `src/common/layout_composer/target_compiler.js`
+  and `src/web/layout_composer/target_export.js`, with a case in
+  `tools/test/test-layout-editor-target-exports.cjs`.

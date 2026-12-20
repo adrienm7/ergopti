@@ -33,7 +33,7 @@ The declaration (`composition.json`) exists only so the page can reopen the comp
 ## Shared data model
 
 Defined and validated by
-`static/ergopti_plus/_shared/ui/layout_composer/composer_model.js` (the only
+`packages/layout/editor/src/common/layout_composer/composer_model.js` (the only
 implementation; Node tests and the page run the same file).
 
 - **Physical keys** are named by W3C `KeyboardEvent.code` (`KeyQ`,

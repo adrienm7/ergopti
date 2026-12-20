@@ -17,6 +17,7 @@
 		"github": ".github",
 		"agents": ".agents",
 		"packages": "packages",
+		"lab": "apps/lab",
 		"video": "apps/video"
 	},
 	"anchors": {
@@ -59,6 +60,7 @@
 		"format": "{packages}/layout/format",
 		"generator": "{packages}/layout/generator",
 		"generator.kbd_dll": "{generator}/src/common/kbd-dll",
+		"editor": "{packages}/layout/editor",
 		"analyzer": "{packages}/analysis/analyzer",
 		"metrics": "{packages}/services/metrics",
 		"optimizer": "{packages}/analysis/optimizer",
@@ -123,6 +125,41 @@
 		{
 			"to": "{lab.ui}/layout_optimizer",
 			"from": ["{optimizer}/src/common", "{optimizer}/src/web"]
+		},
+		{
+			"to": "{lab.ui}/layout_editor",
+			"from": [
+				"{editor}/src/common/layout_editor",
+				"{editor}/src/web/layout_editor",
+				"{lab}/src/web/layout_editor"
+			]
+		},
+		{
+			"to": "{lab.ui}/layout_editor/_generated",
+			"from": ["{editor}/_generated/layout_editor"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/layer_editor",
+			"from": ["{editor}/src/common/layer_editor"]
+		},
+		{
+			"to": "{lab.ui}/layer_editor/_generated",
+			"from": ["{editor}/_generated/layer_editor"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/layout_composer",
+			"from": ["{editor}/src/common/layout_composer", "{editor}/src/web/layout_composer"]
+		},
+		{
+			"to": "{lab.ui}/layout_composer/_generated",
+			"from": ["{editor}/_generated/layout_composer"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/layout_try",
+			"from": ["{lab}/src/common/layout_try", "{lab}/src/web/layout_try"]
 		},
 		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
 		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },

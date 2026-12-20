@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/editor_page.js
+// apps/lab/src/web/layout_editor/editor_page.js
 
 /**
  * ==============================================================================

@@ -14,10 +14,11 @@ tools and tests. The layouts themselves live in `@ergopti/layouts`.
 
 The browser model the loader runs (`composer_model.js`, `source_model.js`,
 `source_compiler.js`, `source_emulation.js`, `target_compiler.js`,
-`target_export.js`) still sits in the app's `_shared/ui/layout_composer/`,
-because the app pages and bundles load it from there. It joins this package in
-step 4 of the layout batch (restructure plan section 9.8), once code under
-`packages/` reaches the app bundles, the pages and the site.
+`target_export.js`) lives in the editor package, `@ergopti/editor`
+(`packages/layout/editor/src/common/layout_composer/`, with `target_export.js`
+in `src/web/layout_composer/`); the app pages and bundles still load it from
+the app's `_shared/ui/layout_composer/`, a module mount of those folders
+(restructure plan section 9.12).
 
 ## Public API
 
@@ -52,7 +53,8 @@ layout gates, such as `node tools/test/test-layout-source.cjs`.
 ## How to add…
 
 - How to change the format: update `schema/layout-source-format.md` with the
-  browser model in `_shared/ui/layout_composer/source_model.js`, then run
+  browser model in
+  `packages/layout/editor/src/common/layout_composer/source_model.js`, then run
   `node tools/test/test-layout-source.cjs`.
 - How to expose a new compiler call: add it to the object
   `createLayoutSource` returns in `src/common/index.js`.

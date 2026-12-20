@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Unicode Names Table Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layout_editor/_generated/unicode_names.js`, the
+ * Generates `@ergopti/editor _generated/layout_editor/unicode_names.js`, the
  * character names, aliases and blocks the layout editor's name search and
  * character magnifier read (layout_editor/unicode_names.js decodes it), from
  * the vendored Unicode 17.0.0 files in tools/codegen/unicode/:
@@ -42,12 +42,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const crypto = require('crypto');
-const { shared } = require('../lib/paths.cjs');
 
 const UNICODE_VERSION = '17.0.0';
 const SOURCE_DIR = path.join(__dirname, 'unicode');
-const OUT_PATH = shared('ui', 'layout_editor', '_generated', 'unicode_names.js');
+const OUT_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'unicode_names.js');
 const SOURCES = {
 	names: [
 		`UnicodeNames-${UNICODE_VERSION}.txt`,
@@ -158,7 +158,7 @@ function buildData() {
 function buildSource() {
 	const data = buildData();
 	return [
-		'// _shared/ui/layout_editor/_generated/unicode_names.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layout_editor', 'unicode_names.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

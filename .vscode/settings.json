@@ -1,5 +1,12 @@
 {
-	"cSpell.words": ["ergopti", "kbdedit", "keylayout", "keylayouts", "keymap", "keymaps"],
+	"cSpell.words": [
+		"ergopti",
+		"kbdedit",
+		"keylayout",
+		"keylayouts",
+		"keymap",
+		"keymaps"
+	],
 	"editor.formatOnSave": false,
 	"files.eol": "\n",
 	"prettier.prettierPath": "./node_modules/prettier",
@@ -101,6 +108,7 @@
 		"diagnostics",
 		"dictionary",
 		"docs",
+		"editor",
 		"ergopti",
 		"features",
 		"format",

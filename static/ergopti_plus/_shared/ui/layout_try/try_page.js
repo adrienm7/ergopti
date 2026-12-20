@@ -1,4 +1,4 @@
-// _shared/ui/layout_try/try_page.js
+// apps/lab/src/web/layout_try/try_page.js
 
 /**
  * ==============================================================================

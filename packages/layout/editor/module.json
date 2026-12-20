@@ -1,0 +1,32 @@
+{
+	"schema": 1,
+	"name": "editor",
+	"kind": "package",
+	"description": "Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB): the model, the per-layer composer and the layer editor the Lab assembles.",
+	"entry": "src/common/layout_editor/editor_model.js",
+	"test": "npm run test:layout-editor-model",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change how the editor edits a layout source",
+			"path": "src/common/layout_editor/editor_model.js"
+		},
+		{
+			"task": "Change how a layout source compiles to an OS target",
+			"path": "src/common/layout_composer/target_compiler.js"
+		},
+		{
+			"task": "Change the per-layer composer",
+			"path": "src/common/layout_composer/composer_model.js"
+		},
+		{
+			"task": "Change the layer editor model",
+			"path": "src/common/layer_editor/layer_model.js"
+		}
+	]
+}

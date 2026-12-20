@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/_generated/key_tables.js
+// packages/layout/editor/_generated/layout_editor/key_tables.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually

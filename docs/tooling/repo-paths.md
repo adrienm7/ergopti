@@ -97,6 +97,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `docs`                          | `docs`                                                                   | root                                                       |
 | `github`                        | `.github`                                                                | root                                                       |
 | `agents`                        | `.agents`                                                                | root                                                       |
+| `lab`                           | `apps/lab`                                                               | root                                                       |
 | `video`                         | `apps/video`                                                             | root                                                       |
 | `ergoptia.shared`               | `static/ergopti_plus/_shared`                                            | `{ergoptia}/_shared`                                       |
 | `ergoptia.windows`              | `static/ergopti_plus/windows`                                            | `{ergoptia}/windows`                                       |
@@ -137,6 +138,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `format`                        | `packages/layout/format`                                                 | `{packages}/layout/format`                                 |
 | `generator`                     | `packages/layout/generator`                                              | `{packages}/layout/generator`                              |
 | `generator.kbd_dll`             | `packages/layout/generator/src/common/kbd-dll`                           | `{generator}/src/common/kbd-dll`                           |
+| `editor`                        | `packages/layout/editor`                                                 | `{packages}/layout/editor`                                 |
 | `analyzer`                      | `packages/analysis/analyzer`                                             | `{packages}/analysis/analyzer`                             |
 | `metrics`                       | `packages/services/metrics`                                              | `{packages}/services/metrics`                              |
 | `optimizer`                     | `packages/analysis/optimizer`                                            | `{packages}/analysis/optimizer`                            |
