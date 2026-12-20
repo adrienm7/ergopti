@@ -231,6 +231,13 @@ function fixRelative(text, oldFile, newFile, moves, exists) {
 			const base = path.posix.normalize(path.posix.join(oldDir, chain.replaceAll('\\', '/')));
 			if (base === '..' || base.startsWith('../')) return match;
 			const parts = rest ? rest.replaceAll('\\', '/').split('/') : [];
+			// A chain the moves leave pointing at the same place stays as written: a
+			// file moved with the folder its chain names, or a chain that a runtime
+			// resolves from another folder (AutoHotkey's A_ScriptDir) and so names
+			// no file from here.
+			const full = path.posix.join(base, ...parts);
+			if (path.posix.relative(newDir, mapPath(full, moves)) === path.posix.relative(oldDir, full))
+				return match;
 			// The deepest existing prefix is the target; the rest is carried over.
 			let depth = parts.length;
 			while (depth > 0 && !exists(path.posix.join(base, ...parts.slice(0, depth)))) depth--;

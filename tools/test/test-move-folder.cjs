@@ -134,6 +134,20 @@ assert.equal(
 	fixRelative("'../sibling'", 'old/data/a.json', 'old/data/a.json', moves, exists),
 	"'../sibling'"
 );
+// A chain inside the moved folder that detours through its own folder moves
+// with its file unchanged: its runtime resolves it from another folder
+// (AutoHotkey's A_ScriptDir), and it was once collapsed to "\\.\\…", which
+// names another file from there.
+assert.equal(
+	fixRelative(
+		'FileRead(A_ScriptDir . "\\..\\x\\engine\\dispatcher.ahk")',
+		'web/routes/x/p.ahk',
+		'web/site/routes/x/p.ahk',
+		moves,
+		exists
+	),
+	'FileRead(A_ScriptDir . "\\..\\x\\engine\\dispatcher.ahk")'
+);
 
 // A dry run on a throwaway target writes nothing.
 const manifestBefore = fs.readFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.MANIFEST_REL));
