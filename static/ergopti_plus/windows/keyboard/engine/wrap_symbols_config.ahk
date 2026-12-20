@@ -279,13 +279,27 @@ WrapSymbols_Reset(WriterFn := 0, ReplaceFn := 0, DeleteFn := 0) {
 		WriterFn, ReplaceFn, DeleteFn)
 }
 
-; Whether a custom wrap symbol is exactly one Unicode scalar. A supplementary
-; scalar is two UTF-16 units, so StrLen would refuse the emoji and math
-; letters macOS and Linux accept; an orphan surrogate is still refused.
+; Whether a custom wrap symbol is exactly one user-perceived character, as on
+; macOS and Linux (_shared/keyboard/engine/wrap_symbol_input.lua): an emoji with
+; its skin tone, a flag or a letter with combining accents is one, counted by
+; the shared caret-step rule (_TextCaretSteps). An orphan surrogate and a
+; control character are refused.
 ; @param Text any The candidate symbol.
 ; @return bool
 WrapSymbols_IsSingleSymbol(Text) {
-	return Text is String && _TextCodepointLength(Text) == 1 && Text == _TextCompleteTailScalar(Text)
+	return Text is String && Text != "" && NativeTextIsWellFormedUtf16(StrPtr(Text), StrLen(Text))
+		&& !RegExMatch(Text, "[\x{0}-\x{1F}\x{7F}-\x{9F}]") && _TextCaretSteps(Text) == 1
+}
+
+; Whether a wrap-symbol dialog may accept its field: one symbol, or nothing
+; when the dialog asks for the optional closing symbol (empty is symmetric).
+; @param Text any The field's text.
+; @param AllowEmpty bool Whether an empty field is accepted.
+; @return bool
+WrapSymbols_AcceptsInput(Text, AllowEmpty) {
+	if AllowEmpty && Text == ""
+		return true
+	return WrapSymbols_IsSingleSymbol(Text)
 }
 
 ; Add a custom symbol pair, then persist + rebuild.

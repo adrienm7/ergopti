@@ -411,3 +411,32 @@ h.describe("owned dialog host launch modes (dialog-host-shared-names)", function
 		h.assert_nil(recorded, "the host stopped before reading the guard")
 	end)
 end)
+
+-- The « add a wrap symbol » entry keeps OK insensitive until its field holds
+-- exactly one user-perceived character; the closing symbol may also be empty
+-- (wrap-symbol-two-chars-2026-12-20).
+h.describe("owned dialog host answer rules (wrap-symbol-two-chars-2026-12-20)", function()
+	h.it("(wrap-symbol-two-chars-2026-12-20) an entry names a known answer rule", function()
+		local request = assert(Host.parse({ "--entry", "--title=T", "--text=One", "--accept=symbol" }))
+		h.assert_eq(request.options.accept, "symbol")
+		h.assert_true(assert(Host.parse({ "--entry", "--accept=symbol-or-empty" })).options.accept == "symbol-or-empty")
+		local unknown, why = Host.parse({ "--entry", "--accept=anything" })
+		h.assert_nil(unknown)
+		h.assert_true(tostring(why):find("unknown --accept rule", 1, true) ~= nil, tostring(why))
+		local misplaced, reason = Host.parse({ "--question", "--accept=symbol" })
+		h.assert_nil(misplaced)
+		h.assert_true(tostring(reason):find("entry only", 1, true) ~= nil, tostring(reason))
+	end)
+
+	h.it("(wrap-symbol-two-chars-2026-12-20) the symbol rule enables OK for one character only", function()
+		local symbol, optional = Host.ACCEPT_RULES.symbol, Host.ACCEPT_RULES["symbol-or-empty"]
+		for _, one in ipairs({ "(", "\194\171", "\240\159\145\141\240\159\143\189", "e\204\129" }) do
+			h.assert_true(symbol(one), "one character: " .. one)
+		end
+		for _, other in ipairs({ "", "ab", "((", "e\204\129a", "\t" }) do
+			h.assert_eq(symbol(other), false, "not one character: " .. other)
+		end
+		h.assert_true(optional(""), "an empty closing symbol means symmetric")
+		h.assert_eq(optional("ab"), false, "two closing characters keep OK insensitive")
+	end)
+end)

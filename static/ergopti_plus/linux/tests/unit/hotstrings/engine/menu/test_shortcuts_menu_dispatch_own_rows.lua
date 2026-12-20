@@ -112,6 +112,39 @@ helpers.describe("shortcuts menu: this driver's own rows", function()
 		helpers.assert_eq(titles(), titles())
 	end)
 
+	-- OK used to be clickable with any text (wrap-symbol-two-chars-2026-12-20):
+	-- the dialog now keeps it insensitive, and the answer is checked again.
+	helpers.it("never adds two characters and gates both dialogs on one character (wrap-symbol-two-chars-2026-12-20)", function()
+		local log = {}
+		local shortcuts = fake_shortcuts(log)
+		local i18n = require("core.i18n.engine.i18n")
+		local add = assert(find_row(assert(find_row(shortcuts_menu({ shortcuts = shortcuts }),
+			i18n.get("menu.shortcuts.wrap_symbols"))).menu, i18n.get("menu.shortcuts.wrap_symbols_add_custom")))
+		local TextPrompt = require("core.ui.ui.text_prompt")
+		local Modal = require("core.ui.ui.modal")
+		local original_async, original_run = TextPrompt.ask_async, Modal.run
+		local answers, rules, refusals = { "ab", nil, "(", "))", nil }, {}, 0
+		local asked = 0
+		TextPrompt.ask_async = function(_, _, _, _, _, on_answer, accept)
+			asked = asked + 1
+			rules[#rules + 1] = accept
+			on_answer(answers[asked])
+			return true
+		end
+		-- The refusal message is a native dialog: counted, never opened.
+		Modal.run = function() refusals = refusals + 1; return true end
+		local ok, detail = pcall(function()
+			add.fn()
+			add.fn()
+		end)
+		TextPrompt.ask_async, Modal.run = original_async, original_run
+		assert(ok, detail)
+		helpers.assert_eq(log.wrap_custom, nil, "two characters never reach the add path")
+		helpers.assert_eq(refusals, 2, "each refused answer is reported")
+		helpers.assert_eq(rules, { "symbol", "symbol", "symbol", "symbol-or-empty", "symbol-or-empty" },
+			"the opening dialog needs one character, the closing one also accepts nothing")
+	end)
+
 	helpers.it("switches a pair off, adds and deletes one, as Windows and macOS do", function()
 		local log = {}
 		local shortcuts = fake_shortcuts(log)

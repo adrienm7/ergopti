@@ -492,35 +492,97 @@ _WS_MenuRemoveCustom(Idx, WriterFn := 0, ReplaceFn := 0, DeleteFn := 0,
 	return _WS_MenuRebuildAfterCommit(Committed, RebuildFn)
 }
 
-; Open a two-step GUI dialog to add a custom wrap-symbol pair.
-_WS_MenuAddCustom() {
+; Open a two-step GUI dialog to add a custom wrap-symbol pair. Each dialog keeps
+; OK disabled until its field is acceptable, and each answer is checked again
+; here, so two characters never reach the add path.
+; @param PromptFn Test seam: (Prompt, Title, AllowEmpty) -> {Result, Value}.
+; @param AddFn Test seam: (LeftChar, RightChar) -> commit status.
+; @param RefuseFn Test seam: (Message, Title) shows the refusal.
+_WS_MenuAddCustom(PromptFn := 0, AddFn := 0, RefuseFn := 0) {
+	PromptFn := PromptFn ? PromptFn : _WS_SymbolPrompt
+	AddFn := AddFn ? AddFn : WrapSymbols_AddCustom
+	RefuseFn := RefuseFn ? RefuseFn : (Message, Title) => Ui_MsgBox(Message, Title, "Icon!")
 	; Step 1 — opening character
-	IB1 := Ui_InputBox(t("dialog.shortcuts.wrap_symbol_prompt"), t("dialog.shortcuts.wrap_symbol_title"), "w360 h140")
+	IB1 := PromptFn(t("dialog.shortcuts.wrap_symbol_prompt"), t("dialog.shortcuts.wrap_symbol_title"), false)
 	if (IB1.Result != "OK") {
 		return
 	}
-	LeftChar := Trim(IB1.Value, " `t")
-	if !WrapSymbols_IsSingleSymbol(LeftChar) {
-		Ui_MsgBox(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_title"), "Icon!")
-		return
+	LeftChar := IB1.Value
+	if !WrapSymbols_AcceptsInput(LeftChar, false) {
+		RefuseFn(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_title"))
+		return false
 	}
 
 	; Step 2 — closing character (optional — empty means symmetric)
-	IB2 := Ui_InputBox(t("dialog.shortcuts.wrap_symbol_close_prompt"), t("dialog.shortcuts.wrap_symbol_close_title"), "w360 h140")
+	IB2 := PromptFn(t("dialog.shortcuts.wrap_symbol_close_prompt"), t("dialog.shortcuts.wrap_symbol_close_title"), true)
 	if (IB2.Result != "OK") {
 		return
 	}
-	RightChar := Trim(IB2.Value, " `t")
-	if (RightChar != "" and !WrapSymbols_IsSingleSymbol(RightChar)) {
-		Ui_MsgBox(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_close_title"), "Icon!")
-		return
+	RightChar := IB2.Value
+	if !WrapSymbols_AcceptsInput(RightChar, true) {
+		RefuseFn(t("dialog.shortcuts.wrap_symbol_invalid"), t("dialog.shortcuts.wrap_symbol_close_title"))
+		return false
 	}
 	if (RightChar == "") {
 		RightChar := LeftChar
 	}
 
-	Committed := WrapSymbols_AddCustom(LeftChar, RightChar)
+	Committed := AddFn(LeftChar, RightChar)
 	return _WS_MenuRebuildAfterCommit(Committed)
+}
+
+/**
+ * Asks for one wrap symbol and waits for the answer.
+ * @param {String} Prompt Already-translated question.
+ * @param {String} Title Already-translated, brandless caption.
+ * @param {Integer} AllowEmpty True when an empty answer is accepted.
+ * @returns {Object} {Result: "OK" or "Cancel", Value: the text typed}.
+ */
+_WS_SymbolPrompt(Prompt, Title, AllowEmpty) {
+	static Open := false, OpenHwnd := 0
+	if Open {
+		if OpenHwnd && WinExist("ahk_id " . OpenHwnd)
+			WinActivate("ahk_id " . OpenHwnd)
+		return {Result: "Cancel", Value: ""}
+	}
+	Answer := {Result: "Cancel", Value: ""}
+	; The shared factory composes the caption and refuses a topmost window.
+	Box := Gui_Create("-MinimizeBox", Title)
+	Box.SetFont("s10")
+	Box.AddText("w320", Prompt)
+	Field := Box.AddEdit("w320")
+	OkButton := Box.AddButton("w100 Default Disabled", t("button.ok"))
+	CancelButton := Box.AddButton("x+10 w100", t("button.cancel"))
+	; A disabled default button also ignores Enter, so a refused field cannot
+	; close the dialog with OK.
+	Refresh(*) {
+		OkButton.Enabled := WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)
+	}
+	Accept(*) {
+		if !WrapSymbols_AcceptsInput(Field.Value, AllowEmpty)
+			return
+		Answer.Result := "OK", Answer.Value := Field.Value
+		Box.Destroy()
+	}
+	Dismiss(*) {
+		Box.Destroy()
+	}
+	Field.OnEvent("Change", Refresh)
+	OkButton.OnEvent("Click", Accept)
+	CancelButton.OnEvent("Click", Dismiss)
+	Box.OnEvent("Close", Dismiss)
+	Box.OnEvent("Escape", Dismiss)
+	Refresh()
+	Open := true
+	try {
+		Box.Show("AutoSize Center")
+		OpenHwnd := Box.Hwnd
+		Field.Focus()
+		WinWaitClose("ahk_id " . OpenHwnd)
+	} finally {
+		Open := false, OpenHwnd := 0
+	}
+	return Answer
 }
 
 ; Bind real inventories at click time, inside the admitted configuration builder.

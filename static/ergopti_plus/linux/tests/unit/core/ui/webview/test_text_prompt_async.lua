@@ -167,3 +167,20 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 		helpers.assert_eq(offenders, {}, "every tray prompt is asynchronous")
 	end)
 end)
+
+helpers.describe("text prompt: answer rule (wrap-symbol-two-chars-2026-12-20)", function()
+	helpers.it("hands the dialog host its answer rule, so OK follows the field", function()
+		local started
+		with_async_dialog(function(_, args)
+			started = args
+			return { cancel = function() end, on_settled = function() end }
+		end, function()
+			helpers.assert_true(TextPrompt.ask_async("Add a symbol", "One character:", "", false, nil,
+				function() end, "symbol"))
+			helpers.assert_eq(started[#started - 1], "--accept=symbol")
+			helpers.assert_eq(started[#started], "--")
+			helpers.assert_eq(pcall(TextPrompt.ask_async, "T", "P", "", false, nil, function() end, true), false,
+				"a rule is named, never a flag")
+		end)
+	end)
+end)

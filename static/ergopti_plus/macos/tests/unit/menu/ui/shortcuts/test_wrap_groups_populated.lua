@@ -70,7 +70,7 @@ local function with_wrap_controls(options, callback)
 		local calls = { saves = 0, updates = 0, prompts = 0 }
 		local responses = options.responses or {}
 		package.loaded["core.ui.engine.dialog_util"] = {
-			text_prompt = function()
+			symbol_prompt = function()
 				calls.prompts = calls.prompts + 1
 				local response = assert(responses[calls.prompts], "unexpected native prompt")
 				return response[1], response[2]

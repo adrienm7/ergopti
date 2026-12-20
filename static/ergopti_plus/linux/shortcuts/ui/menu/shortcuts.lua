@@ -124,16 +124,9 @@ local function _extension_shortcut_rows()
 	return rows
 end
 
---- Exactly one Unicode scalar, or nil: a wrap symbol is one character.
---- @param raw any
---- @return string|nil
-local function single_symbol(raw)
-	if type(raw) ~= "string" or raw == "" then return nil end
-	local ok, length = pcall(require("core.lifecycle.engine.compat.utf8").len, raw)
-	return ok and length == 1 and raw or nil
-end
-
---- Asks for one wrap symbol, again until the user types exactly one character.
+--- Asks for one wrap symbol: OK stays disabled until the field holds exactly
+--- one user-perceived character (or nothing, when allowed), and the answer is
+--- checked again here, so two characters never reach the add path.
 --- Asynchronous: the daemon keeps reading the keyboard, so the emulation types
 --- in the dialog like in any window.
 --- @param title_key string
@@ -142,14 +135,12 @@ end
 --- @param on_symbol function Receives the symbol; never called when cancelled.
 --- @return boolean opened
 local function ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
-	return prompt_text_async(i18n_safe(title_key), i18n_safe(prompt_key), "", function(raw)
+	return TextPrompt.ask_async(i18n_safe(title_key), i18n_safe(prompt_key), "", false, nil, function(raw)
 		if raw == nil then return end
-		if allow_empty and raw == "" then return on_symbol("") end
-		local symbol = single_symbol(raw)
-		if symbol then return on_symbol(symbol) end
+		if require("keyboard.engine.wrap_symbol_input").accepts(raw, allow_empty) then return on_symbol(raw) end
 		show_error(i18n_safe("dialog.shortcuts.wrap_symbol_invalid"), i18n_safe(title_key))
 		ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
-	end) == true
+	end, allow_empty and "symbol-or-empty" or "symbol") == true
 end
 
 --- The rows of the wrap-symbol submenu.

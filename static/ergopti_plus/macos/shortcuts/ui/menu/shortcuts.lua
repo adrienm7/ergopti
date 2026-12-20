@@ -33,8 +33,7 @@ local ActionPicker  = require("shortcuts.ui.action_picker")
 local TapKeysMenu   = require("tap_hold.ui.menu_tap_keys")
 local TextUtils = require("core.text.engine.utils_core")
 local WrapPair      = require("keyboard.engine.wrap_pair")
-local utf8_lib      = (type(utf8) == "table" and type(utf8.len) == "function")
-	and utf8 or require("core.lifecycle.engine.compat.utf8")
+local WrapSymbolInput = require("keyboard.engine.wrap_symbol_input")
 local LOG           = "menu_shortcuts"
 -- The label of each script chord slot (this driver's AltGr is the right
 -- Option key), the same one the tray shows beside Suspend, Reload and Quit.
@@ -103,16 +102,6 @@ local function pretty_key(id, state)
 		table.insert(mods, lbl or (p:sub(1, 1):upper() .. p:sub(2)))
 	end
 	return (#mods > 0 and table.concat(mods, " + ") .. " + " or "") .. key:upper()
-end
-
---- Returns a candidate only when it is one exact Unicode scalar.
---- @param value any User-provided symbol candidate.
---- @return string|nil scalar
-local function exact_unicode_scalar(value)
-	if type(value) ~= "string" or value == "" then return nil end
-	local ok, length = pcall(utf8_lib.len, value)
-	if not ok or length ~= 1 then return nil end
-	return value
 end
 
 --- Reads one shortcut's current preference without trusting the menu snapshot.
@@ -400,14 +389,19 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 				-- 1. Ask for opening symbol
 				local left_char
 				while true do
-					local ok_p, btn, raw = pcall(dialog.text_prompt,
+					-- OK stays disabled until the field holds one character; the
+					-- answer is checked again so two never reach the add path.
+					local ok_p, btn, raw = pcall(dialog.symbol_prompt,
 						i18n.get("dialog.shortcuts.wrap_symbol_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_prompt"),
-						"", i18n.get("button.ok"), i18n.get("button.cancel")
+						false, i18n.get("button.ok"), i18n.get("button.cancel")
 					)
-					if not ok_p or btn ~= i18n.get("button.ok") or type(raw) ~= "string" then return end
-					local scalar = exact_unicode_scalar(raw)
-					if scalar then left_char = scalar; break end
+					if not ok_p then
+						Logger.error(LOG, "The wrap symbol prompt failed: %s.", tostring(btn))
+						return
+					end
+					if btn ~= i18n.get("button.ok") or type(raw) ~= "string" then return end
+					if WrapSymbolInput.accepts(raw, false) then left_char = raw; break end
 					dialog.block_alert(
 						i18n.get("dialog.shortcuts.wrap_symbol_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_invalid"),
@@ -417,15 +411,18 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 				-- 2. Ask for closing symbol (optional — empty = symmetric)
 				local right_char
 				while true do
-					local ok_r, btn_r, raw_r = pcall(dialog.text_prompt,
+					local ok_r, btn_r, raw_r = pcall(dialog.symbol_prompt,
 						i18n.get("dialog.shortcuts.wrap_symbol_close_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_close_prompt"),
-						"", i18n.get("button.ok"), i18n.get("button.cancel")
+						true, i18n.get("button.ok"), i18n.get("button.cancel")
 					)
-					if not ok_r or btn_r ~= i18n.get("button.ok") then return end
+					if not ok_r then
+						Logger.error(LOG, "The closing wrap symbol prompt failed: %s.", tostring(btn_r))
+						return
+					end
+					if btn_r ~= i18n.get("button.ok") or type(raw_r) ~= "string" then return end
 					if raw_r == "" then right_char = left_char; break end
-					local scalar = exact_unicode_scalar(raw_r)
-					if scalar then right_char = scalar; break end
+					if WrapSymbolInput.accepts(raw_r, false) then right_char = raw_r; break end
 					dialog.block_alert(
 						i18n.get("dialog.shortcuts.wrap_symbol_close_title"),
 						i18n.get("dialog.shortcuts.wrap_symbol_invalid"),

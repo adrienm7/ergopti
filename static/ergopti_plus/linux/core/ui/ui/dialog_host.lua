@@ -72,7 +72,16 @@ M.KINDS = { question = true, info = true, warning = true, error = true, entry = 
 -- Options that take a value, written --name=value or --name value.
 local VALUE_OPTIONS = { title = true, text = true, ["ok-label"] = true, ["cancel-label"] = true,
 	["entry-text"] = true, column = true, ["print-column"] = true, ["hide-column"] = true,
-	filename = true, ["file-filter"] = true, width = true, height = true }
+	filename = true, ["file-filter"] = true, width = true, height = true, accept = true }
+
+--- The answers an entry may restrict itself to (--accept=NAME): OK stays
+--- disabled until the field holds one. A wrap symbol is exactly one
+--- user-perceived character (_shared/keyboard/engine/wrap_symbol_input.lua);
+--- the closing one may also be empty, which means a symmetric pair.
+M.ACCEPT_RULES = {
+	symbol = function(text) return require("keyboard.engine.wrap_symbol_input").accepts(text, false) end,
+	["symbol-or-empty"] = function(text) return require("keyboard.engine.wrap_symbol_input").accepts(text, true) end,
+}
 
 -- Options that are switches.
 local FLAG_OPTIONS = { ["no-markup"] = true, ["default-cancel"] = true, ["hide-text"] = true,
@@ -145,6 +154,10 @@ function M.parse(argv)
 		index = index + 1
 	end
 	if not request.kind then return nil, "no dialog kind" end
+	if request.options.accept ~= nil then
+		if request.kind ~= "entry" then return nil, "--accept applies to an entry only" end
+		if not M.ACCEPT_RULES[request.options.accept] then return nil, "unknown --accept rule " .. request.options.accept end
+	end
 	for _, name in ipairs({ "width", "height", "print-column", "hide-column" }) do
 		local raw = request.options[name]
 		if raw ~= nil then
@@ -214,6 +227,7 @@ local DECLARATIONS = [[
 	typedef size_t GType;
 	typedef void (*GCallback)(void);
 	typedef void (*ErgoptiDialogRowActivated)(void *view, void *path, void *column, void *data);
+	typedef void (*ErgoptiDialogEntryChanged)(void *editable, void *data);
 	typedef struct { int stamp; gpointer user_data; gpointer user_data2; gpointer user_data3; } GtkTreeIter;
 
 	gboolean   gtk_init_check(int *argc, char ***argv);
@@ -225,6 +239,7 @@ local DECLARATIONS = [[
 	GtkWidget* gtk_dialog_get_content_area(GtkWidget *dialog);
 	int        gtk_dialog_run(GtkWidget *dialog);
 	void       gtk_dialog_response(GtkWidget *dialog, int response);
+	void       gtk_dialog_set_response_sensitive(GtkWidget *dialog, int response, gboolean setting);
 	void       gtk_window_set_title(GtkWidget *window, const char *title);
 	void       gtk_window_set_default_size(GtkWidget *window, int width, int height);
 	void       gtk_window_set_position(GtkWidget *window, int position);
@@ -435,10 +450,24 @@ local function run_entry(lib, request)
 	bind_caption(lib, caption, entry)
 	lib.gtk.gtk_box_pack_start(content, field, 0, 0, 0)
 	add_answer_buttons(lib, dialog, request)
+	local accepts = M.ACCEPT_RULES[request.options.accept or ""]
+	if accepts then
+		-- OK follows the field: an insensitive default response also ignores
+		-- Enter, so a refused answer cannot leave the dialog at all.
+		local function refresh()
+			local valid = accepts(lib.ffi.string(lib.gtk.gtk_entry_get_text(entry)))
+			lib.gtk.gtk_dialog_set_response_sensitive(dialog, GTK_RESPONSE_OK, valid and 1 or 0)
+		end
+		-- One process, one dialog: this single callback is never released early.
+		local changed = lib.ffi.cast("ErgoptiDialogEntryChanged", refresh)
+		lib.gobject.g_signal_connect_data(entry, "changed", lib.ffi.cast("GCallback", changed), nil, nil, 0)
+		refresh()
+	end
 	lib.gtk.gtk_widget_show_all(dialog)
 	lib.gtk.gtk_widget_grab_focus(entry)
 	local response = lib.gtk.gtk_dialog_run(dialog)
 	local answer = response == GTK_RESPONSE_OK and lib.ffi.string(lib.gtk.gtk_entry_get_text(entry)) or nil
+	if answer ~= nil and accepts and not accepts(answer) then answer = nil end
 	lib.gtk.gtk_widget_destroy(dialog)
 	if answer == nil then return M.EXIT_CANCELLED end
 	return M.EXIT_ACCEPTED, answer
