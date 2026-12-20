@@ -41,6 +41,17 @@ FEATURES & RATIONALE:
 	let src = $state('');
 	/** @type {HTMLElement | undefined} */
 	let section = $state();
+	/** @type {HTMLVideoElement | undefined} */
+	let video = $state();
+	const captionLang = $derived(i18n.lang === 'fr' ? 'fr' : 'en');
+
+	// A track's default applies only at load: a language switch afterwards
+	// shows the captions of the new language and hides the other.
+	$effect(() => {
+		if (!video) return;
+		for (const track of video.textTracks)
+			track.mode = track.language === captionLang ? 'showing' : 'disabled';
+	});
 	const transcript = $derived(transcripts[i18n.lang] ?? transcripts.fr);
 
 	/**
@@ -81,54 +92,52 @@ FEATURES & RATIONALE:
 	});
 </script>
 
-<section class="ep-film" aria-labelledby="ep-film-title" bind:this={section}>
-	<div class="ep-wrap">
-		<h2 id="ep-film-title" class="ep-film-title">{t('Le film de présentation')}</h2>
-		<div class="ep-film-frame">
-			<video
-				class="ep-film-video"
-				controls={status === 'ready'}
-				preload="none"
-				playsinline
-				poster={asset('media/film/poster.jpg')}
-				src={status === 'ready' ? src : undefined}
-				aria-label={t('Film de présentation, sous-titré')}
-				aria-describedby="ep-film-transcript"
-				data-film-status={status}
-			>
-				{#if i18n.lang === 'fr'}
-					<track
-						kind="captions"
-						srclang="fr"
-						label="Français"
-						src={asset('media/film/captions.fr.vtt')}
-						default
-					/>
-				{:else}
-					<track
-						kind="captions"
-						srclang="en"
-						label="English"
-						src={asset('media/film/captions.en.vtt')}
-						default
-					/>
-				{/if}
-			</video>
-		</div>
+<section class="ep-film ep-wrap" aria-labelledby="ep-film-title" bind:this={section}>
+	<h2 id="ep-film-title" class="ep-film-title">{t('Le film de présentation')}</h2>
+	<figure class="ep-film-frame">
+		<video
+			class="ep-film-video"
+			controls={status === 'ready'}
+			preload="none"
+			playsinline
+			poster={asset('media/film/poster.jpg')}
+			src={status === 'ready' ? src : undefined}
+			aria-label={t('Film de présentation, sous-titré')}
+			aria-describedby="ep-film-transcript"
+			data-film-status={status}
+			bind:this={video}
+		>
+			<!-- Both tracks stay in the markup (Svelte and the captions gate read
+			     them there); the page language picks the default and the one shown. -->
+			<track
+				kind="captions"
+				srclang="fr"
+				label="Français"
+				src={asset('media/film/captions.fr.vtt')}
+				default={i18n.lang === 'fr'}
+			/>
+			<track
+				kind="captions"
+				srclang="en"
+				label="English"
+				src={asset('media/film/captions.en.vtt')}
+				default={i18n.lang !== 'fr'}
+			/>
+		</video>
 		{#if status === 'missing'}
-			<p class="ep-film-note" role="note">
+			<figcaption class="ep-film-note" role="note">
 				{t('Le film n’est pas publié pour cette version : seule son affiche est visible.')}
-			</p>
+			</figcaption>
 		{/if}
-		<details class="ep-film-transcript" id="ep-film-transcript">
-			<summary>{t('Transcription du film')}</summary>
-			<ol>
-				{#each transcript as line, i (i)}
-					<li>{line}</li>
-				{/each}
-			</ol>
-		</details>
-	</div>
+	</figure>
+	<details class="ep-film-transcript" id="ep-film-transcript">
+		<summary>{t('Transcription du film')}</summary>
+		<ol>
+			{#each transcript as line, i (i)}
+				<li>{line}</li>
+			{/each}
+		</ol>
+	</details>
 </section>
 
 <style>
@@ -140,17 +149,15 @@ FEATURES & RATIONALE:
 	}
 
 	.ep-film-frame {
-		aspect-ratio: 16 / 9;
-		border-radius: 16px;
 		margin: 0 auto;
 		max-width: 960px;
-		overflow: hidden;
 	}
 
 	.ep-film-video {
+		aspect-ratio: 16 / 9;
 		background: #000;
+		border-radius: 16px;
 		display: block;
-		height: 100%;
 		width: 100%;
 	}
 
