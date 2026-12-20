@@ -23,6 +23,8 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 | `9-ergol-stacked-pairs-2x.png`             | Ergo-L's keycap and dead-key boards at 2x: its stacked pairs                               |
 | `10-dead-key-gallery-2x.png`               | the fifteen dead-key marks: a neighbour, the ¨ and ^ dead keys of Ergopti v2.2 at 2x       |
 | `11-dead-key-best-three-2x.png`            | the whole Ergopti v2.2 board with the three proposed marks: `glow`, `dogear`, `engraved`   |
+| `12-dead-key-hatched-board-2x.png`         | the whole Ergopti v2.2 board with the chosen mark: each dead output hatches its half       |
+| `13-dead-key-hatched-close-up-2x.png`      | a half-hatched and a wholly hatched dead key beside a normal key, at 2x                    |
 
 ## What returned
 
@@ -110,7 +112,8 @@ site. Before: the gate's lowest reading (`G17.Fail.SvgPixels`) or the lowest key
 lowest key measured on the pixels; the gate reads no failure on `/ergopti` and `/ergopti/presentation`. At the worst
 pixel of every key face (legends hidden as the gate hides them, the face scanned edge to edge), the lowest readings
 are 7.33:1 (frequency step 3), 7.36:1 (left ring, right pinky), 7.38:1 (left middle) and 7.51:1 (left pinky); a dead
-key reads 12.77:1 away from its corner mark, which carries no text. The accessibility menu's high contrast still
+key's legends read as its neighbours' (`/ergopti`, 2x, white ink against the pixels within two pixels of it: the
+¨ key 7.56:1 and the ^ key 7.45:1 half or wholly hatched, their neighbour 7.45:1). The accessibility menu's high contrast still
 gives keyviz's contrast look.
 
 | Colour                   | Face before → after                        | Seen before → after | White before → after |
@@ -161,8 +164,8 @@ maintainer chooses; the others then go):
 - C, `rim`: a dashed white inner rim, and the words in the key's tooltip.
 
 The maintainer found A, B and C weak, so `10-dead-key-gallery-2x.png` adds twelve more, each a `deadMark` value drawn
-by one entry of `DEAD_DRAWINGS` in `render.js` and styled in the gallery block of `keyviz.css`. Picking one is a
-one-line switch of the site's `deadMark` (or of the default, `DEAD_MARKS[0]`); the others' entries and rules then go.
+by one entry of `DEAD_DRAWINGS` in `render.js` and styled in the gallery block of `keyviz.css` (all since removed but
+the chosen one, below).
 
 | Mark       | Drawing                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------ |
@@ -186,7 +189,21 @@ clear ones near 11.4 to 16.4:1. The first drafts of `dotted`, `hatched` and `dot
 were toned down to that bound. The three proposed in `11-dead-key-best-three-2x.png`: `glow`, which reads at a glance
 and stays in the finger palette; `dogear`, the most explicit (a corner to turn over); `engraved`, the quietest.
 
-Whatever the mark, a dead key's accessible name says it: « touche morte ^ » (the view model's `deadKey` label).
+The maintainer chose `hatched`, refined (2026-12-20): a dead output hatches the part of the key its legend sits on.
+On a stacked key the upper half is hatched when the Shift output is dead, the lower half when the base output is, the
+whole face when both are; the halves split between the two stacked legends (0.484 of the key's height) and fade into
+each other over 0.06 of a key, inside the key's rounded outline. A view of one layer (the base alone, Shift alone, a
+dead key's outputs) hatches the whole face of a key dead in it. The hatching is the finger's face at its keys' 35 %
+over the clear board and the live half keeps that face, so the legends read as on a normal key; a wholly hatched key
+keeps the first site's grey edge. The fourteen other marks, `deadMark` and `DEAD_MARKS` are gone; the high-contrast
+look hatches in its dead-key colour at 15 % (its dark theme's light type stays near 11:1).
+
+`12-dead-key-hatched-board-2x.png` is the whole Ergopti v2.2 board, `13-dead-key-hatched-close-up-2x.png` a
+half-hatched key (the ¨ key: its base dead, its Shift « \_ » not) and a wholly hatched one (the same key in the base
+layer view), with a normal neighbour.
+
+A dead key's accessible name says which output is dead, with its layer: « touche morte ¨, Maj \_ » when the base is,
+« Maj touche morte ¨ » when Shift is (the view model's `deadKey` label and layer names).
 
 ## Stacked marks and their ink
 
