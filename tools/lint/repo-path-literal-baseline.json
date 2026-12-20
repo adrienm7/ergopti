@@ -6510,10 +6510,6 @@
 		"tools/test/test-macos-journal-native-receipt.cjs": {
 			"slash": 1
 		},
-		"tools/test/test-macos-keyboard-layout-bundle.cjs": {
-			"hop": 1,
-			"slash": 6
-		},
 		"tools/test/test-macos-launch-qualification-lifetime.cjs": {
 			"slash": 2
 		},

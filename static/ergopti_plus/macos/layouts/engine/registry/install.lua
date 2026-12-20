@@ -345,28 +345,6 @@ local function bundle_keylayout_names()
 	return names
 end
 
---- Resolves the version of an active KeyboardLayout Name. A versioned name
---- ("Ergopti_v2_1_0_plus") carries it; an unversioned one is traced to the
---- installed bundle shipping that keylayout and read from its Info.plist.
---- @param kl_name string KeyboardLayout Name from HIToolbox.
---- @return table|nil Numeric version components, or nil when truly unknown.
-local function layout_version(kl_name)
-	if type(kl_name) ~= "string" or kl_name == "" then return nil end
-	local maj, min, pat = kl_name:match("_v(%d+)[_.](%d+)[_.](%d+)")
-	if maj then return { tonumber(maj), tonumber(min), tonumber(pat) } end
-	-- A name is matched against file basenames only; a separator could never match.
-	if NativePath.has_separator(kl_name) then return nil end
-	for _, dir in ipairs({ SYSTEM_LAYOUTS_DIR, USER_LAYOUTS_DIR }) do
-		local index = keylayout_index(dir)
-		local bundle = index and index[kl_name]
-		if bundle then
-			local layouts_dir = NativePath.without_trailing_separators(dir)
-			return read_bundle_version(layouts_dir .. "/" .. bundle)
-		end
-	end
-	return nil
-end
-
 --- The Ergopti bundles installed in both the user and the system folders.
 --- macOS loads both copies: it logs "duplicate keyboard layout identifier" and
 --- renumbers the ids of the copy it reads second. On the maintainer's Mac (probe
@@ -408,7 +386,6 @@ return {
 	path_exists            = path_exists,
 	highest_installed      = highest_installed,
 	read_bundle_version    = read_bundle_version,
-	layout_version         = layout_version,
 	bundle_variants        = bundle_variants,
 	bundle_keylayout_names = bundle_keylayout_names,
 	duplicate_bundles     = duplicate_bundles,

@@ -310,7 +310,6 @@
 		"test:perplexity-agent-e2e": "node ./tools/test/test-perplexity-agent-e2e.cjs",
 		"build:windows-proxy-relay": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/build/build_windows_proxy_relay.ps1 -Publish",
 		"test:macos-bundle-payload": "node ./tools/test/test-macos-bundle-payload.cjs",
-		"test:macos-keyboard-layout-bundle": "node ./tools/test/test-macos-keyboard-layout-bundle.cjs",
 		"test:macos-owned-runtime-code-hash-rule": "node ./tools/test/test-macos-owned-runtime-code-hash-rule.cjs",
 		"test:macos-build-scripts-bash32": "node ./tools/test/test-macos-build-scripts-bash32.cjs",
 		"test:macos-launcher-universal": "node ./tools/test/test-macos-launcher-universal.cjs",
