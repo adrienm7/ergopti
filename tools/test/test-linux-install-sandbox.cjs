@@ -42,6 +42,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -836,8 +838,8 @@ for (const prefixName of ['invalid;prefix', 'invalid?prefix']) {
 		}
 		// The installer prints in the session's language (C.UTF-8 here: English), so the
 		// expected line is built from the catalogue rather than spelled in one locale.
-		const catalogue = JSON.parse(
-			fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8')
+		const catalogue = fillCatalogue(
+			JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8'))
 		);
 		const degraded = catalogue['linux_shell.install.lua_module_degraded']
 			.replace('{1}', 'posix')

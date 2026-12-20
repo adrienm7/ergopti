@@ -22,6 +22,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -182,7 +184,7 @@ assert.equal(localeFiles.length, LOCALE_COUNT, `expected ${LOCALE_COUNT} locale 
 const localeCatalogues = Object.fromEntries(
 	localeFiles.map((name) => [
 		path.basename(name, '.json'),
-		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8'))
+		fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8')))
 	])
 );
 const found = [

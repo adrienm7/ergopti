@@ -8,6 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { fillCatalogue } = require('../lib/products.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE = repoPaths.rel('lab.ui', 'apps.manifest.json');
 const LUA_OUTPUT = 'static/ergopti_plus/_shared/core/ui/engine/window_titles.lua';
@@ -362,8 +363,10 @@ function main(root = ROOT) {
 		)
 			throw new TypeError('Window presentations require the canonical locale inventory.');
 		for (const code of order) {
-			const strings = JSON.parse(
-				fs.readFileSync(path.join(localeRoot, 'core/i18n/data/locales', code + '.json'), 'utf8')
+			const strings = fillCatalogue(
+				JSON.parse(
+					fs.readFileSync(path.join(localeRoot, 'core/i18n/data/locales', code + '.json'), 'utf8')
+				)
 			);
 			for (const variants of Object.values(presentations))
 				for (const entry of Object.values(variants))

@@ -71,4 +71,27 @@ enum OwnedRuntimeUninstall {
 		helpers.assert_true(not pcall(syntax.fold_generated_identifiers, "Identifiers.ServiceLabels.missing", values),
 			"an unknown reference fails instead of passing unread")
 	end)
+	-- The launcher reads its product names through a generated dictionary: the
+	-- fold refused the reference as unknown and stopped the whole scan.
+	helpers.it("(generated-identifier-fold) folds a dictionary member into its literal", function()
+		local values = syntax.generated_swift_identifiers([[
+enum Identifiers {
+	enum Names {
+		static let byName: [String: String] = [
+			"first": "One",
+			"second": "org.pqrs.karabiner.karabiner_console_user_server",
+		]
+	}
+}
+]])
+		local reader = "for (name, product) in Identifiers.Names.byName { use(name, product) }"
+		local folded = syntax.fold_generated_identifiers(reader, values)
+		helpers.assert_eq(folded, 'for (name, product) in ["first": "One", "second": "org.pqrs.karabiner.karabiner_console_user_server"]'
+			.. " { use(name, product) }", "the dictionary reference becomes its literal, every value left to judge")
+		helpers.assert_true(not pcall(syntax.fold_generated_identifiers, '"\\(Identifiers.Names.byName)"', values),
+			"a dictionary interpolated into a string fails")
+		helpers.assert_true(not pcall(syntax.generated_swift_identifiers,
+			'enum Identifiers {\n\tenum Names {\n\t\tstatic let byName: [String: String] = [\n\t\t\tfirst\n\t\t]\n\t}\n}\n'),
+			"an unreadable dictionary entry fails")
+	end)
 end)

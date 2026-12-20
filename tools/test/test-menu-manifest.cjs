@@ -27,6 +27,7 @@
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 const { existsSync, readFileSync, readdirSync } = require('fs');
+const { fillCatalogue } = require('../lib/products.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 // The Linux tray root is read with its split section modules folded back in.
@@ -869,8 +870,8 @@ function checkChoiceProjection() {
 		}
 		fs.writeFileSync(registryPath, registryBytes);
 		for (const [locale, expected] of Object.entries(channelCorpus.locales)) {
-			const labels = JSON.parse(
-				readSourceFile(path.join(LOCALES_DIR, `${locale}.json`)).replace(/^\uFEFF+/, '')
+			const labels = fillCatalogue(
+				JSON.parse(readSourceFile(path.join(LOCALES_DIR, `${locale}.json`)).replace(/^\uFEFF+/, ''))
 			);
 			assert.equal(labels['menu.about.channel_menu'], expected.parent_template);
 			for (const [index, choice] of channelCorpus.choices.entries()) {
@@ -1458,7 +1459,7 @@ function checkIndentationControl() {
 	assert.equal(row.type, 'choice');
 	assert.equal(declaration.at(-2).id, corpus.row.id, 'all drivers share one trailing placement');
 	for (const locale of readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-		const labels = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale)));
+		const labels = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale))));
 		for (const key of [corpus.row.i18n, ...new Set(corpus.choices.map((choice) => choice.i18n))])
 			assert.equal(typeof labels[key], 'string', `${locale}: numeric units must be translated`);
 	}
@@ -2473,7 +2474,9 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		'every published locale owns the new captions and refusals'
 	);
 	for (const name of localeNames) {
-		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, name)).replace(/^\uFEFF/, ''));
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, name)).replace(/^\uFEFF/, ''))
+		);
 		for (const key of [
 			'menu.layout.number_row',
 			...expectedChoices.map((mode) => `menu.layout.number_row_${mode}`),
@@ -2685,8 +2688,10 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	).order;
 	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
-		const strings = JSON.parse(
-			readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
+		const strings = fillCatalogue(
+			JSON.parse(
+				readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
+			)
 		);
 		for (const row of head.rows.filter((row) => row.caption_getter)) {
 			assert.equal(typeof strings[row.i18n], 'string', code + ': ' + row.i18n);
@@ -2765,8 +2770,10 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	).order;
 	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
-		const strings = JSON.parse(
-			readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
+		const strings = fillCatalogue(
+			JSON.parse(
+				readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
+			)
 		);
 		for (const status of corpus.statuses) {
 			assert.equal(typeof strings[status.row.i18n], 'string', code + ': existing inert caption');
@@ -2931,7 +2938,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	).order;
 	assert.deepEqual(Object.keys(corpus.captions).sort(), [...locales].sort());
 	for (const code of locales) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
+		const strings = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json'))));
 		assert.deepEqual(
 			expected.map((row) => strings[row.i18n]),
 			corpus.captions[code]
@@ -2974,7 +2981,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	).order;
 	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
+		const strings = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json'))));
 		assert.equal(
 			strings['menu.tapholds.key_tap_delay_set'],
 			undefined,
@@ -3101,8 +3108,8 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		'all 21 published locale identities'
 	);
 	for (const locale of corpus.locales) {
-		const strings = JSON.parse(
-			readSourceFile(resolve(LOCALES_DIR, locale + '.json')).replace(/^\uFEFF/, '')
+		const strings = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')).replace(/^\uFEFF/, ''))
 		);
 		for (const section of corpus.sections)
 			for (const row of section.rows)
@@ -3369,7 +3376,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.caption_snapshots).sort(), [...locales].sort());
 	for (const code of locales) {
-		const actual = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
+		const actual = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json'))));
 		for (const [key, expected] of Object.entries(corpus.caption_snapshots[code]))
 			assert.equal(actual[key], expected, code + ': unchanged existing caption ' + key);
 	}
@@ -3541,7 +3548,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	).order;
 	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
+		const strings = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json'))));
 		for (const rows of Object.values(corpus.declarations))
 			for (const row of rows) {
 				assert.equal(typeof strings[row.i18n], 'string');
@@ -3574,7 +3581,9 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	});
 	assertAppsEmpty.equal(Object.keys(appsEmptyCorpus.captions).length, LOCALE_COUNT);
 	for (const [locale, expected] of Object.entries(appsEmptyCorpus.captions)) {
-		const catalogue = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
+		const catalogue = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')))
+		);
 		assertAppsEmpty.equal(
 			catalogue['menu.apps.no_apps'],
 			expected,
@@ -3661,7 +3670,9 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.captions).sort(), [...locales].sort());
 	for (const locale of locales) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
+		const strings = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')))
+		);
 		assert.equal(
 			strings['ui_apps.btn_refresh'],
 			corpus.captions[locale],
@@ -3839,7 +3850,9 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.captions).sort(), [...locales].sort());
 	for (const locale of locales) {
-		const actual = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
+		const actual = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')))
+		);
 		assert.equal(
 			actual['menu.gestures.mode_current'],
 			actual['menu.gestures.mode_prefix'] + '%s',
@@ -4203,7 +4216,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	assert.equal(languages.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(expected.caption_snapshots).sort(), [...languages].sort());
 	for (const code of languages) {
-		const values = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
+		const values = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json'))));
 		for (const [key, value] of Object.entries(expected.caption_snapshots[code]))
 			assert.equal(values[key], value, code + ': original native caption ' + key);
 	}
@@ -4332,7 +4345,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	assert.equal(languages.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(expected.captions).sort(), [...languages].sort());
 	for (const code of languages) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
+		const strings = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json'))));
 		assert.equal(strings['menu.llm.generation.custom_value'], expected.captions[code]);
 	}
 	function wiring(source) {
@@ -4487,8 +4500,8 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	}
 	assert.equal(Object.keys(expected.captions).length, LOCALE_COUNT);
 	for (const [language, captions] of Object.entries(expected.captions)) {
-		const values = JSON.parse(
-			readSourceFile(path.join(shared, 'core/i18n/data/locales', language + '.json'))
+		const values = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(shared, 'core/i18n/data/locales', language + '.json')))
 		);
 		assert.deepEqual(
 			expected.keys.map((key) => values[key]),
@@ -4963,8 +4976,10 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		'uk',
 		'zh'
 	]) {
-		const strings = JSON.parse(
-			readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
+		const strings = fillCatalogue(
+			JSON.parse(
+				readSourceFile(resolve(REPO_ROOT, repoPaths.rel('i18n', 'data/locales/') + code + '.json'))
+			)
 		);
 		assert.equal(
 			typeof strings[corpus.label_key],
@@ -5042,7 +5057,9 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	for (const file of readdirSync(resolve(SHARED, 'core/i18n/data/locales')).filter((name) =>
 		name.endsWith('.json')
 	)) {
-		const locale = JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locales', file)));
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locales', file)))
+		);
 		assert.strictEqual(typeof locale[contract.caption_key], 'string');
 		assert.ok(locale[contract.caption_key].trim().length > 0);
 		assert.ok(locale[contract.caption_key] !== contract.caption_key);
@@ -5072,7 +5089,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 				source.includes('if ' + owner.predicate + ' then')
 		);
 		for (const file of readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-			const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)));
+			const locale = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, file))));
 			for (const row of owner.rows) {
 				assert.equal(typeof locale[row.i18n], 'string');
 				assert.ok(locale[row.i18n].trim().length > 0 && locale[row.i18n] !== row.i18n);
@@ -5161,7 +5178,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			assert.equal(publishesMenuTemplate(source, extension, retired), false);
 	}
 	for (const file of readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, file))));
 		for (const key of [...expected.caption_keys, stop.stop_notice_key]) {
 			assert.equal(typeof locale[key], 'string');
 			assert.ok(locale[key].trim().length > 0 && locale[key] !== key);
@@ -5222,7 +5239,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	assert.ok(order.every((position) => position >= 0));
 	assert.ok(order.every((position, index) => index === 0 || position > order[index - 1]));
 	for (const file of readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, file))));
 		for (const row of corpus.selection_child_order.filter((row) => !row.separator)) {
 			assert.equal(typeof locale[row.key], 'string');
 			assert.ok(locale[row.key].trim().length > 0 && locale[row.key] !== row.key);
@@ -5255,7 +5272,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		assert.ok(source.includes(call + '("' + section + '"'));
 	}
 	for (const file of readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, file))));
 		for (const key of expected.caption_keys) {
 			assert.equal(typeof locale[key], 'string');
 			assert.ok(locale[key].trim().length > 0 && locale[key] !== key);
@@ -6514,7 +6531,7 @@ console.log(
 	assert.notEqual(renamedRegistration, source);
 	publishedPersonalFrame(renamedRegistration);
 	for (const file of readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, file))));
 		assert.equal(typeof locale['menu.shortcuts.personal'], 'string');
 		assert.ok(locale['menu.shortcuts.personal'].trim().length > 0);
 		if (file === 'en.json')
@@ -6556,7 +6573,7 @@ console.log(
 		/inert label needs/,
 		'no format context grants no caption admission'
 	);
-	const english = JSON.parse(readSourceFile(path.join(LOCALES_DIR, 'en.json')));
+	const english = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES_DIR, 'en.json'))));
 	assert.doesNotThrow(() => validateChildTemplates(sourceRows, (key) => english[key]));
 	for (const caseRow of corpus.format_cases) {
 		const admit = () => validateChildTemplates(sourceRows, () => caseRow.format);
@@ -6564,7 +6581,7 @@ console.log(
 		else assert.throws(admit, /inert label needs/, caseRow.format);
 	}
 	for (const file of fs.readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-		const locale = JSON.parse(readSourceFile(path.join(LOCALES_DIR, file)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES_DIR, file))));
 		for (const row of corpus.rows) {
 			assert.equal(typeof locale[row.i18n], 'string', file + ': existing translated caption');
 			assert.equal(
@@ -6703,7 +6720,9 @@ console.log(
 		expected.locales
 	);
 	for (const file of locales) {
-		const catalog = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)).replace(/^\uFEFF/, ''));
+		const catalog = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)).replace(/^\uFEFF/, ''))
+		);
 		for (const key of Object.values(expected.captions).concat(Object.values(expected.parents))) {
 			assert.equal(typeof catalog[key], 'string');
 			assert.ok(catalog[key].trim().length > 0 && catalog[key] !== key);
@@ -6850,7 +6869,9 @@ console.log(
 			'a conditional call cannot replace the real constructor definition'
 		);
 		for (const file of locales) {
-			const catalog = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)).replace(/^\uFEFF/, ''));
+			const catalog = fillCatalogue(
+				JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)).replace(/^\uFEFF/, ''))
+			);
 			assert.equal(typeof catalog[rows[0].i18n], 'string');
 			assert.ok(catalog[rows[0].i18n].trim().length > 0 && catalog[rows[0].i18n] !== rows[0].i18n);
 		}
@@ -6924,7 +6945,9 @@ console.log(
 		}
 	}
 	for (const file of readdirSync(LOCALES_DIR).filter((file) => file.endsWith('.json'))) {
-		const catalog = JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)).replace(/^\uFEFF/, ''));
+		const catalog = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, file)).replace(/^\uFEFF/, ''))
+		);
 		for (const key of Object.values(expected.captions)) {
 			assert.equal(typeof catalog[key], 'string');
 			assert.ok(catalog[key].trim().length > 0 && catalog[key] !== key);
@@ -6965,12 +6988,12 @@ console.log(
 	const corpus = JSON.parse(
 		readSourceFile(path.join(SHARED, 'tests/corpus/menus/inert_caption_layouts.json'))
 	);
-	const english = JSON.parse(readSourceFile(path.join(LOCALES_DIR, 'en.json')));
+	const english = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES_DIR, 'en.json'))));
 	const source = { layout_frame: corpus.rows };
 	assert.throws(() => validateChildTemplates(source), /inert label needs/);
 	assert.doesNotThrow(() => validateChildTemplates(source, (key) => english[key]));
 	for (const filename of fs.readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'))) {
-		const locale = JSON.parse(readSourceFile(path.join(LOCALES_DIR, filename)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES_DIR, filename))));
 		for (const row of corpus.rows) assert.equal(typeof locale[row.i18n], 'string', filename);
 	}
 	const mutations = [
@@ -7195,7 +7218,7 @@ console.log(
 		['en', 'en.json'],
 		['fr', 'fr.json']
 	]) {
-		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, localeName)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, localeName))));
 		for (const [key, field] of [
 			['menu.shortcuts.wrap_symbols_title', 'windows_wrap'],
 			['menu.shortcuts.wrap_symbols', 'lua_wrap'],
@@ -7710,11 +7733,13 @@ console.log(
 	const corpus = JSON.parse(
 		readSourceFile(path.join(SHARED, 'tests/corpus/menus/command_group_caption_layouts.json'))
 	);
-	const english = JSON.parse(readSourceFile(path.join(LOCALES_DIR, 'en.json')));
+	const english = fillCatalogue(JSON.parse(readSourceFile(path.join(LOCALES_DIR, 'en.json'))));
 	const source = { affix_frame: corpus.rows };
 	assert.doesNotThrow(() => validateChildTemplates(source, (key) => english[key]));
 	for (const language of ['en', 'fr']) {
-		const locale = JSON.parse(readSourceFile(path.join(LOCALES_DIR, language + '.json')));
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(LOCALES_DIR, language + '.json')))
+		);
 		assert.deepEqual(
 			corpus.rows.map((row) =>
 				row.caption_layout === 'prefix'
@@ -8224,7 +8249,7 @@ console.log(
 		['en', 'en.json'],
 		['fr', 'fr.json']
 	]) {
-		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, filename)));
+		const locale = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, filename))));
 		assert.equal(locale['menu.hotstrings.default_none'], hand.none_captions.ahk[code]);
 		assert.equal(locale['menu.hotstrings.default_none'], hand.none_captions.hs[code]);
 		assert.equal(locale['common.none'], hand.none_captions.linux[code]);
@@ -8437,14 +8462,15 @@ console.log(
 		readSourceFile(path.join(base, '_shared/tests/corpus/menus/debug_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
-		const locale = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.debug.title']);
 		// « Detailed log » opens the Logs section, right under its header.
 		assert.equal(hand[code].linux[5], locale['menu.debug.detailed_log']);
 		assert.equal(hand[code].tests, locale['menu.debug.tests']);
-		assert.equal(hand[code].hs[7], hand[code].linux[5]);
+		// Both drivers open Debug with the same Feedback and Logs rows (2026-12-19).
+		assert.equal(hand[code].hs[5], hand[code].linux[5]);
 	}
 	function tokenDepths(tokens) {
 		let depth = 0,
@@ -8689,8 +8715,8 @@ console.log(
 		readSourceFile(path.join(base, '_shared/tests/corpus/menus/configuration_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
-		const locale = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.configuration.title']);
 		// « — Title — » headers over every group (maintainer, 2026-11-24)
@@ -8977,9 +9003,11 @@ console.log(
 	assert.equal(Object.keys(hand.captions).length, LOCALE_COUNT);
 	for (const [code, caption] of Object.entries(hand.captions)) {
 		assert.equal(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))[
-				'menu.apps.title'
-			],
+			fillCatalogue(
+				JSON.parse(
+					readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+				)
+			)['menu.apps.title'],
 			caption
 		);
 	}
@@ -9194,8 +9222,8 @@ console.log(
 		readSourceFile(path.join(base, '_shared/tests/corpus/menus/metrics_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
-		const locale = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code], locale['menu.metrics.title']);
 	}
@@ -9457,8 +9485,8 @@ console.log(
 	const corpusPath = path.join(SHARED, 'tests/corpus/menus/command_literal_prefixes.json');
 	const availability = require(path.join(candidate, 'tools/lib/menu-row-availability.cjs'));
 	const corpus = JSON.parse(readSourceFile(corpusPath));
-	const locale = JSON.parse(
-		readSourceFile(path.join(base, repoPaths.rel('i18n', 'data/locales/en.json')))
+	const locale = fillCatalogue(
+		JSON.parse(readSourceFile(path.join(base, repoPaths.rel('i18n', 'data/locales/en.json'))))
 	);
 	const invalid = [false, 7, [], {}, null, '\n', '\t', '\0', '\x7f', '\ud800', '\udfff'];
 	for (const value of invalid) {
@@ -9928,7 +9956,9 @@ console.log(
 	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.captions).sort(), [...locales].sort());
 	for (const locale of locales) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
+		const strings = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')))
+		);
 		const prior = corpus.captions[locale];
 		assert.equal(
 			strings['gestures.system.conflicts_caption'].split('%s').join('2'),
@@ -10065,8 +10095,8 @@ console.log(
 		'all original caption pairs are independently frozen'
 	);
 	for (const [locale, captions] of Object.entries(prior.captions)) {
-		const strings = JSON.parse(
-			readSourceFile(resolve(LOCALES_DIR, locale + '.json')).replace(/^\uFEFF/, '')
+		const strings = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')).replace(/^\uFEFF/, ''))
 		);
 		assert.equal(strings['menu.builder.title'], captions.active);
 		assert.equal(strings['menu.builder.title_paused'], captions.paused);
@@ -10186,8 +10216,8 @@ console.log(
 		);
 	}
 	for (const [locale, commands] of Object.entries(prior.captions)) {
-		const strings = JSON.parse(
-			readSourceFile(resolve(LOCALES_DIR, locale + '.json')).replace(/^\uFEFF/, '')
+		const strings = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')).replace(/^\uFEFF/, ''))
 		);
 		for (const id of ['reload', 'quit']) {
 			assert.equal(
@@ -10522,7 +10552,9 @@ console.log(
 	);
 	assert.equal(Object.keys(vectors).length, LOCALE_COUNT);
 	for (const [locale, prior] of Object.entries(vectors)) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
+		const strings = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')))
+		);
 		assert.equal(
 			strings['menu.layout.pause_picker_caption']
 				.split('%s')
@@ -10547,7 +10579,7 @@ console.log(
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/layout_caption_values.json'))
 	);
-	const english = JSON.parse(readSourceFile(resolve(LOCALES_DIR, 'en.json')));
+	const english = fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, 'en.json'))));
 	const parent = {
 		type: 'group',
 		id: 'genuine_native_parent',
@@ -10602,7 +10634,9 @@ console.log(
 			);
 	assert.equal(Object.keys(corpus.expected).length, LOCALE_COUNT);
 	for (const [locale, expected] of Object.entries(corpus.expected)) {
-		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
+		const strings = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')))
+		);
 		const parts = strings['menu.layout.update_version'].split('%s');
 		assert.equal(parts.length, 4, 'original locale has three scalar positions');
 		assert.equal(
@@ -10798,7 +10832,10 @@ console.log(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
 	const locales = Object.fromEntries(
-		codes.map((code) => [code, JSON.parse(readSourceFile(resolve(LOCALES_DIR, `${code}.json`)))])
+		codes.map((code) => [
+			code,
+			fillCatalogue(JSON.parse(readSourceFile(resolve(LOCALES_DIR, `${code}.json`))))
+		])
 	);
 	const frozen = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/startup_bootstrap_captions.json'))
@@ -11012,8 +11049,8 @@ console.log(
 	);
 	assert.equal(Object.keys(corpus).length, LOCALE_COUNT);
 	for (const [language, subject] of Object.entries(corpus)) {
-		const locale = JSON.parse(
-			readSourceFile(resolve(SHARED, 'core/i18n/data/locales/' + language + '.json'))
+		const locale = fillCatalogue(
+			JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locales/' + language + '.json')))
 		);
 		assert.equal(
 			locale[subject.source_key],
@@ -11054,8 +11091,8 @@ console.log(
 		'all independently frozen caption sources execute'
 	);
 	for (const [code, prior] of Object.entries(hand.locales)) {
-		const labels = JSON.parse(
-			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
+		const labels = fillCatalogue(
+			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(labels['menu.about.title'], prior.about_parent);
 		assert.equal(labels['menu.about.changelog'], prior.changelog);

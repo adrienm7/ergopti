@@ -431,6 +431,12 @@ function M.new(dependencies)
 				-- The module names the proof that failed (field report 2026-12-16), so the log tells a stale
 				-- runtime (`runtime`) apart from an app bundle whose seal broke (`app_signature` and the like).
 				text = text .. " (failed proof: " .. check .. ")"
+				-- The runtime proof does not say which node broke custody: list the tree into the log
+				-- once, so nobody types ls in a Terminal (field report 2026-12-19).
+				if check == "runtime" then
+					require("keyboard.adapters.runtime.custody_diagnostic").run_once(
+						require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR)
+				end
 			end
 			return nil, text, code == "retiring", code
 		end

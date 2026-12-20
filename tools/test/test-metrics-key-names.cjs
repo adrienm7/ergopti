@@ -18,6 +18,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,7 +35,9 @@ const read = (...parts) => fs.readFileSync(path.join(UI, ...parts), 'utf8');
  * @returns {{ strings: object, build: Function, name: Function }}
  */
 function page(locale) {
-	const strings = JSON.parse(fs.readFileSync(path.join(LOCALES, locale + '.json'), 'utf8'));
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES, locale + '.json'), 'utf8'))
+	);
 	const window = { _i18n_strings: strings };
 	const source = [
 		read('_generated', 'key_names.js'),

@@ -9,6 +9,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -182,10 +184,12 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 			}
 		},
 		_i18n_locale: 'fr',
-		_i18n_strings: JSON.parse(
-			fs.readFileSync(
-				path.resolve(path.dirname(page), '../../core/i18n/data/locales/fr.json'),
-				'utf8'
+		_i18n_strings: fillCatalogue(
+			JSON.parse(
+				fs.readFileSync(
+					path.resolve(path.dirname(page), '../../core/i18n/data/locales/fr.json'),
+					'utf8'
+				)
 			)
 		)
 	});

@@ -4,6 +4,7 @@
 // The generated AHK is a shared immutable startup projection, never a native
 // fallback catalogue and never runtime admission of an unreadable live root.
 const crypto = require('node:crypto');
+const { fillText } = require('./products.cjs');
 const { validateChildTemplates, validateMenuAvailability } = require('./menu-row-availability.cjs');
 const SOURCE = 'static/ergopti_plus/_shared/menu/data/startup_tray.toml';
 const OUTPUT = 'static/ergopti_plus/_shared/menu/data/startup_tray_projection.ahk';
@@ -111,7 +112,9 @@ function render(menu, policy, locales) {
 		for (const [name, rows] of Object.entries({ commands, inert })) {
 			data[code][name] = rows.map((row) => {
 				if (!Object.hasOwn(locale, row.key)) refuse();
-				const label = text(locale[row.key]);
+				// The catalogue names the products through {@name}; the projection
+				// carries the names the drivers show.
+				const label = text(fillText(locale[row.key]));
 				if (name === 'commands' && labels.has(label)) refuse();
 				labels.add(label);
 				return { ...row, label };

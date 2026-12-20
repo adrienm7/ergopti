@@ -30,6 +30,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -79,8 +81,8 @@ const SHIPPED_RELAY_TLS = 'new SslStream(stream, false);';
 const RETIRED_PIN_VARIABLE = 'ERGOPTI_TEST_RELAY_PIN_SHA256';
 const COMMAND_SAMPLE_MS = 400;
 const WORKER_TIMEOUT_MS = 90000;
-const LOCALE = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'core/i18n/data/locales/en.json'), 'utf8')
+const LOCALE = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(SHARED, 'core/i18n/data/locales/en.json'), 'utf8'))
 );
 
 let total = 0;

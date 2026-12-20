@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,7 +62,7 @@ assert.equal(frenchPunctuationDefect('« msteams: » ou « https: »'), '');
 assert.equal(frenchPunctuationDefect('https://ergopti.fr'), '');
 assert.equal(frenchPunctuationDefect('#! ➜ :='), '');
 
-const french = JSON.parse(fs.readFileSync(path.join(LOCALES, 'fr.json'), 'utf8'));
+const french = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'fr.json'), 'utf8')));
 const glued = Object.entries(french).flatMap(([key, text]) => {
 	const defect = frenchPunctuationDefect(text);
 	return defect ? [`${key}: "${defect}"`] : [];
@@ -70,7 +72,7 @@ assert.deepEqual(glued, [], 'French strings gluing high punctuation to a word');
 const files = fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'));
 assert.equal(files.length, LOCALE_COUNT);
 for (const name of files) {
-	const text = JSON.parse(fs.readFileSync(path.join(LOCALES, name), 'utf8'))[KEY];
+	const text = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, name), 'utf8')))[KEY];
 	assert.equal(typeof text, 'string', `${name} has no ${KEY}`);
 	assert.equal(text.split('{1}').length, 2, `${name}: ${KEY} needs {1} once`);
 	assert.equal(text.split('{2}').length, 2, `${name}: ${KEY} needs {2} once`);

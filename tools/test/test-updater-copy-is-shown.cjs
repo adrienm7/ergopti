@@ -29,16 +29,20 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..', '..');
 const driversRoot = path.join(root, 'static', 'ergopti_plus');
-const en = JSON.parse(
-	fs.readFileSync(
-		path.join(driversRoot, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'),
-		'utf8'
+const en = fillCatalogue(
+	JSON.parse(
+		fs.readFileSync(
+			path.join(driversRoot, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'),
+			'utf8'
+		)
 	)
 );
 const FAMILY = /^(?:updater|menu\.about|menu\.updates)\./;

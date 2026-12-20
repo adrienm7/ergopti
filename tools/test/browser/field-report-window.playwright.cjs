@@ -22,6 +22,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -32,7 +34,9 @@ const { folderName } = require('../lib/app-dirs.cjs');
 const APP_FOLDER = folderName('macos');
 
 const ROOT = path.resolve(__dirname, '../../../static/ergopti_plus/_shared');
-const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'core/i18n/data/locales/en.json'), 'utf8'));
+const en = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(ROOT, 'core/i18n/data/locales/en.json'), 'utf8'))
+);
 
 /** Serves the shared tree: the page and the locale it fetches. */
 function serve() {

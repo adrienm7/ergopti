@@ -60,4 +60,14 @@ enum Identifiers {
 		static let interimVirtualHidLabel = "fr.ergopti.runtime.vhid"
 		static let interimRemapGuardianLabel = "fr.ergopti.remap-guardian"
 	}
+	/// The product names of the user texts, by {@name} placeholder.
+	enum ProductNames {
+		static let byName: [String: String] = [
+			"app": "Ergoptia",
+			"app_file": "Ergoptia",
+			"layout": "Ergopti",
+			"layout_plus": "Ergopti+",
+			"lab": "Ergopti Lab",
+		]
+	}
 }

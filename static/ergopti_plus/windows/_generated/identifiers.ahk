@@ -64,4 +64,14 @@ class Identifiers {
 		static LUA_EXPORT_EXE := "ergopti_lua_export.exe"
 		static LUA_EXPORT_IDENTITY := "ergopti_lua_export.json"
 	}
+	; The product names of the user texts, by {@name} placeholder.
+	class ProductNames {
+		static ByName := Map(
+			"app", "Ergoptia",
+			"app_file", "Ergoptia",
+			"layout", "Ergopti",
+			"layout_plus", "Ergopti+",
+			"lab", "Ergopti Lab"
+		)
+	}
 }

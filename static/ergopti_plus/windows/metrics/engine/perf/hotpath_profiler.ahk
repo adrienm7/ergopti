@@ -477,6 +477,33 @@ _HotPathRunTimerSpan(Label, Fn, Params) {
 	}
 }
 
+; Window event callbacks (SetWinEventHook procedures) dispatched since the last
+; take. A class static: a hook may fire before this file's top-level
+; assignments ran.
+class HotPathWinEvents {
+	static count := 0
+}
+
+/**
+ * Records one window event callback (a SetWinEventHook procedure) for the
+ * keyboard hook stall report: out-of-context window events arrive as messages
+ * on the thread that answers the hook, and a backlog of them starves its timers
+ * with no segment open. Called first in every such procedure: one increment.
+ */
+HotPath_NoteWinEvent() {
+	HotPathWinEvents.count += 1
+}
+
+/**
+ * Hands over the window event callbacks counted since the last call.
+ * @returns {Integer} The count.
+ */
+HotPath_TakeWinEvents() {
+	Taken := HotPathWinEvents.count
+	HotPathWinEvents.count := 0
+	return Taken
+}
+
 /**
  * Forgets every open frame and the rate limiter. Tests only. A discarded frame's
  * billed child time goes with it: Open reuses the slot as it finds it, so a

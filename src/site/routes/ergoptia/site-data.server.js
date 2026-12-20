@@ -19,6 +19,7 @@
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 
@@ -35,6 +36,9 @@ const LOCALES_ROOT = resolve(SHARED_ROOT, 'core/i18n/data/locales');
 // Canonical language display order — single source shared with the drivers.
 const LOCALE_ORDER_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_order.json');
 const LOCALE_NAMES_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_names.json');
+// The products manifest's resolver, loaded by Node itself: the driver catalogues
+// name the products through {@app}, {@layout}... placeholders.
+const products = createRequire(import.meta.url)(resolve(process.cwd(), 'tools/lib/products.cjs'));
 
 /**
  * Read and parse a JSON file, failing the build loudly on malformed input.
@@ -43,6 +47,16 @@ const LOCALE_NAMES_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_names.json
  */
 function readJson(path) {
 	return JSON.parse(readFileSync(path, 'utf-8'));
+}
+
+/**
+ * Read one driver locale catalogue with its product names filled, as the
+ * drivers read it ({@app}, {@layout}... from manifest/products.json).
+ * @param {string} code - Locale code.
+ * @returns {Record<string, unknown>} The filled catalogue.
+ */
+function readLocale(code) {
+	return products.fillCatalogue(readJson(resolve(LOCALES_ROOT, `${code}.json`)));
 }
 
 // =========================================
@@ -159,8 +173,8 @@ function loadApiProviders() {
  */
 function loadProfiles() {
 	const profiles = readJson(resolve(LLM_ROOT, 'profiles.json'));
-	const fr = readJson(resolve(LOCALES_ROOT, 'fr.json'));
-	const en = readJson(resolve(LOCALES_ROOT, 'en.json'));
+	const fr = readLocale('fr');
+	const en = readLocale('en');
 	return profiles.map((p) => ({
 		id: p.id,
 		label: fr[`llm.profile.${p.id}.label`] ?? p.id,
@@ -377,8 +391,8 @@ function loadActionGroups() {
 	// The file carries a (doubled) UTF-8 BOM that smol-toml rejects.
 	const raw = readFileSync(resolve(ACTIONS_ROOT, 'actions.toml'), 'utf-8').replace(/^﻿+/, '');
 	const doc = parseToml(raw);
-	const fr = readJson(resolve(LOCALES_ROOT, 'fr.json'));
-	const en = readJson(resolve(LOCALES_ROOT, 'en.json'));
+	const fr = readLocale('fr');
+	const en = readLocale('en');
 	// Locale values keep the picker's leading "#" formatting marker — strip it.
 	const header = (catalog, key) =>
 		(catalog[`sg_actions.sg_order.header.${key}`] ?? key).replace(/^#+\s*/, '');

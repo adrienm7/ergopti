@@ -29,6 +29,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
@@ -40,7 +42,7 @@ const STATIC = path.join(ROOT, 'static', 'ergopti_plus');
 const SHARED = path.join(STATIC, '_shared');
 const UI = path.join(SHARED, 'ui');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
-const en = JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8'));
+const en = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
 const failures = [];
 const fail = (message) => failures.push(message);

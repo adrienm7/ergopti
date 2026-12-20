@@ -28,14 +28,15 @@ local MODULES = {
 	"onboarding.adapters.accessibility_permission", "core.process.adapters.shell_runner",
 }
 
---- Reads one shipped locale.
+--- Reads one shipped locale with its product names filled, as the real
+--- translator returns it.
 --- @param code string Locale code.
 --- @return table strings
 local function locale_strings(code)
 	local handle = assert(io.open(helpers.shared("core/i18n/data/locales/" .. code .. ".json"), "rb"))
 	local decoded = Json.decode(handle:read("*a"))
 	handle:close()
-	return decoded
+	return require("core.i18n.engine.product_names").fill_catalogue(decoded)
 end
 
 --- Reads the French locale, the maintainer's language.

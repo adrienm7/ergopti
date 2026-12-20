@@ -1170,7 +1170,9 @@ KL_Init(metrics_dir, DeferIngest := false) {
 		; Publish every exact timer identity before native admission. This includes
 		; the initial one-shot so a later initialization failure can cancel it too.
 		if !KL_TimerGroupStart(Keystats, [
-			Map("property", "_ingest_timer", "callback", KL_IngestOnce.Bind(),
+			; A stall span: the ingest reads today.log on the thread that answers
+			; the keyboard hook every 5 s.
+			Map("property", "_ingest_timer", "callback", HotPath_TimerSpan("KL.IngestTick", KL_IngestOnce.Bind()),
 				"period", KeystatsConst.INGEST_TICK_MS, "arm", !DeferIngest),
 			Map("property", "_midnight_timer", "callback", KL_MidnightCheck.Bind(),
 				"period", KeystatsConst.MIDNIGHT_CHECK_TICK_MS),

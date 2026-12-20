@@ -123,6 +123,8 @@ const INVENTORY = {
 	'Webview.Eval':
 		'the host-to-page half of the webview bridge — ExecuteScriptAsync is named async but the COM marshalling is not free, and this is what pushes the init payload',
 	'UIA.SelectionPoll': 'the idle UI-Automation selection poll',
+	'UIA.WorkerSpawn':
+		'the UIA probe worker process start, admitted only with free memory: on a starved PC it held the keyboard hook 655 ms (field log 2026-12-17)',
 	'Metrics.FocusRefresh':
 		'the canonical 20 Hz focus snapshot — WM_GETTEXT has a 5 ms SendMessageTimeoutW deadline and every partial identity fails privacy closed',
 	// Stall spans (HotPath_TimerSpan): repeating timers on the thread that answers the
@@ -135,6 +137,12 @@ const INVENTORY = {
 	'KL.Flush': 'the keystats buffer flush every 200 ms',
 	'KL.ContextRefresh': 'the keystats focus projection every 250 ms',
 	'Process.FocusPoll': 'the process lifecycle poll every 250 ms (foreground process and title)',
+	'KL.NetWifi':
+		'the 15 s Wi-Fi poll of the metrics (WlanOpenHandle, an RPC to the WLAN service): stalls 15 s apart with no segment in the field log of 2026-12-17',
+	'KL.NetReach': 'the 30 s internet reachability poll of the metrics',
+	'KL.NetVpn': 'the 20 s VPN adapter poll of the metrics',
+	'KL.Sensors': 'the one-minute system sensor snapshot of the metrics',
+	'KL.IngestTick': 'the keystats journal ingest every 5 s',
 	'WPM.TrayReadout': 'the notification-area WPM icon repaint (Shell_NotifyIcon to Explorer)',
 	'KeyboardHookGuard.Tick':
 		'the periodic forced reinstall of the keyboard hook, which re-registers every hotkey'

@@ -36,6 +36,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -193,7 +195,7 @@ check(keys.size >= MIN_KEYS, `only ${keys.size} keys found`);
 const locales = fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'));
 check(locales.length === LOCALE_COUNT, `${locales.length} locales`);
 for (const file of locales) {
-	const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8')));
 	for (const key of keys)
 		check(typeof strings[key] === 'string' && strings[key] !== '', `${file}: ${key}`);
 }
@@ -201,7 +203,9 @@ for (const file of locales) {
 // A refusal reaches the reader in their language, its fingers by their labels,
 // never as the engine's English message (the fingering editor, the ideal load).
 {
-	const french = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'fr.json'), 'utf8'));
+	const french = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'fr.json'), 'utf8'))
+	);
 	const reader = { window: { _i18n_strings: french } };
 	reader.window.window = reader.window;
 	vm.createContext(reader.window);
@@ -345,10 +349,12 @@ check(
 	!page.includes("infoButton('shortcut_letters')"),
 	'sources: a metric row draws a second « i » for shortcut_letters'
 );
-const english = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'));
+const english = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'))
+);
 const placeholders = (text) => (text.match(/\{\w+\}/g) || []).sort().join(',');
 for (const file of locales) {
-	const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8')));
 	for (const key of keys)
 		if (typeof strings[key] === 'string')
 			check(
@@ -763,7 +769,9 @@ check(
 		.matchAll(/'(layout_analysis\.unit\.[a-z]+)'/g))
 		unitKeys.add(match[1]);
 	for (const locale of fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'))) {
-		const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale), 'utf8'));
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale), 'utf8'))
+		);
 		for (const key of unitKeys)
 			check(typeof strings[key] === 'string' && strings[key] !== '', `${locale}: no ${key}`);
 	}
@@ -793,9 +801,13 @@ check(
 	check(info.formulaOf('weights') === 'score', "the score's popover gives the score's formula");
 	formulaKeys.add('layout_analysis.formula.score');
 	const placeholdersOf = (text) => (text.match(/\{\w+\}/g) || []).sort().join(',');
-	const englishStrings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'));
+	const englishStrings = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'))
+	);
 	for (const locale of fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'))) {
-		const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale), 'utf8'));
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale), 'utf8'))
+		);
 		for (const key of formulaKeys)
 			check(
 				typeof strings[key] === 'string' &&
@@ -815,7 +827,9 @@ check(
 	delete pageWindow.LAYOUT_ANALYSIS;
 	// The Studio's strings tie their numbers too: no breaking space before a percent sign.
 	for (const locale of fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'))) {
-		const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale), 'utf8'));
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, locale), 'utf8'))
+		);
 		const loose = Object.keys(strings).filter(
 			(key) =>
 				/^layout_(analysis|optimizer|editor|composer|manager)\./.test(key) &&
@@ -990,9 +1004,13 @@ check(
 			JSON.stringify(['pairs', 'rolls', 'load', 'position', 'access', 'bonuses']),
 		`score settings: groups ${Object.keys(groups).join(' ')}`
 	);
-	const english = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'));
+	const english = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'))
+	);
 	for (const file of locales) {
-		const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'))
+		);
 		for (const group of Object.keys(groups))
 			for (const key of [`weights.group.${group}`, `weights.group_help.${group}`])
 				check(
@@ -1062,7 +1080,9 @@ check(
 		'score settings: a floor of score_weights.json has no weight card to sit in'
 	);
 	for (const file of locales) {
-		const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'))
+		);
 		for (const [key, slot] of [
 			['weights.floor', null],
 			['weights.floor_named', '{metric}'],
@@ -1107,7 +1127,9 @@ check(
 			`score settings: the grades of ${id} have no weight card to sit in`
 		);
 	for (const file of locales) {
-		const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+		const strings = fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'))
+		);
 		const gradeKeys = ['weights.grade_unit'].concat(
 			Object.entries(E.GRADES).flatMap(([id, grades]) =>
 				[`grade_legend.${id}`, `grade_help.${id}`].concat(grades.map((g) => `grade.${id}.${g}`))
@@ -1507,7 +1529,9 @@ check(
 			);
 		}
 	}
-	const english = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'));
+	const english = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, 'en.json'), 'utf8'))
+	);
 	const tab = { _i18n_strings: english, setTimeout: () => 0, performance: { now: () => 0 } };
 	tab.window = tab;
 	vm.createContext(tab);

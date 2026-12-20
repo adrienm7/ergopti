@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -94,7 +96,9 @@ function launch(value) {
 	return JSON.parse(result.stdout.trim().split('\n').pop());
 }
 
-const en = JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8'));
+const en = fillCatalogue(
+	JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8'))
+);
 
 check('the launcher refuses in words without the managed Python link', () => {
 	const outcome = launch(undefined);

@@ -12,6 +12,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -28,7 +30,9 @@ const data = JSON.parse(
 const corpus = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'tests/corpus/hotstrings/magic_key_vectors.json'), 'utf8')
 );
-const en = JSON.parse(fs.readFileSync(path.join(SHARED, 'core/i18n/data/locales/en.json'), 'utf8'));
+const en = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(SHARED, 'core/i18n/data/locales/en.json'), 'utf8'))
+);
 
 const source = fs.readFileSync(SCRIPT, 'utf8');
 const markerAt = source.indexOf(EVENT_WIRING_MARKER);

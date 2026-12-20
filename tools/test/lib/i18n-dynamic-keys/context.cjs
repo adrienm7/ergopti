@@ -194,4 +194,26 @@ function keysOf(prefix, ids) {
 	return [...new Set([...ids].map((id) => prefix + id))];
 }
 
-module.exports = { callArguments, escapeRegExp, json, keysOf, literal, matches, page, read, toml };
+/**
+ * The repository-relative path of a manifest id, so a family names a folder
+ * the manifest owns without requiring the path library itself.
+ * @param {string} id A root or anchor id of manifest/paths.json.
+ * @param {...string} segments Path segments below it.
+ * @returns {string} The POSIX path.
+ */
+function repoRel(id, ...segments) {
+	return repoPaths.rel(id, ...segments);
+}
+
+module.exports = {
+	callArguments,
+	escapeRegExp,
+	json,
+	keysOf,
+	literal,
+	matches,
+	page,
+	read,
+	repoRel,
+	toml
+};

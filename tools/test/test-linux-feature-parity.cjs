@@ -15,6 +15,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -81,7 +83,9 @@ assert.strictEqual(
 const inventoryLocales = Object.fromEntries(
 	['fr', 'en'].map((lang) => [
 		lang,
-		JSON.parse(fs.readFileSync(repoPaths.abs('i18n', `data/locales/${lang}.json`), 'utf8'))
+		fillCatalogue(
+			JSON.parse(fs.readFileSync(repoPaths.abs('i18n', `data/locales/${lang}.json`), 'utf8'))
+		)
 	])
 );
 const inventoryActions = require('smol-toml').parse(

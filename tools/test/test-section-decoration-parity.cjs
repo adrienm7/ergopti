@@ -30,6 +30,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -234,8 +236,8 @@ for (const [value, minimum, expected] of [
 		throw new Error(`self-test: shouted(${JSON.stringify(value)}) must be ${expected}`);
 const localeDefects = [];
 for (const file of fs.readdirSync(LOCALE_DIR).filter((f) => f.endsWith('.json'))) {
-	const strings = JSON.parse(
-		fs.readFileSync(path.join(LOCALE_DIR, file), 'utf8').replace(/^﻿/, '')
+	const strings = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALE_DIR, file), 'utf8').replace(/^﻿/, ''))
 	);
 	for (const [key, value] of Object.entries(strings)) {
 		if (typeof value !== 'string') continue;

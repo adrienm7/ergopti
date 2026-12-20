@@ -27,6 +27,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -85,8 +87,8 @@ const expect = (condition, message) => {
 
 const locales = {};
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {
-	locales[file.replace(/\.json$/, '')] = JSON.parse(
-		fs.readFileSync(path.join(LOCALES, file), 'utf8')
+	locales[file.replace(/\.json$/, '')] = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'))
 	);
 }
 const en = locales.en;

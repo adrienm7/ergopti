@@ -27,6 +27,8 @@
 'use strict';
 const repoPaths = require('../lib/repo-paths.cjs');
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const p = require('path');
 
@@ -51,8 +53,8 @@ function load_api() {
 const api = load_api();
 check(api && typeof api.describe_partial === 'function', `${REL}: must expose describe_partial`);
 
-const en = JSON.parse(fs.readFileSync(p.join(LOCALES, 'en.json'), 'utf8'));
-const fr = JSON.parse(fs.readFileSync(p.join(LOCALES, 'fr.json'), 'utf8'));
+const en = fillCatalogue(JSON.parse(fs.readFileSync(p.join(LOCALES, 'en.json'), 'utf8')));
+const fr = fillCatalogue(JSON.parse(fs.readFileSync(p.join(LOCALES, 'fr.json'), 'utf8')));
 
 if (api) {
 	// ── 1. A partial snapshot is named, with how far back it reaches ────────
@@ -165,7 +167,7 @@ for (const page of ['metrics_typing', 'metrics_apps']) {
 
 // ── 4. The notice exists in every locale ────────────────────────────────────
 for (const file of fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'))) {
-	const strings = JSON.parse(fs.readFileSync(p.join(LOCALES, file), 'utf8'));
+	const strings = fillCatalogue(JSON.parse(fs.readFileSync(p.join(LOCALES, file), 'utf8')));
 	const value = strings['ui_metrics_rebuild.partial'];
 	check(
 		typeof value === 'string' && value.includes('{date}'),

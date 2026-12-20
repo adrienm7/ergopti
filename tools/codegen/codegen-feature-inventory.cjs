@@ -15,6 +15,7 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { fillCatalogue } = require('../lib/products.cjs');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { loadBehaviors } = require('../lib/behavior-capabilities.cjs');
@@ -363,7 +364,9 @@ function outputs() {
 	const locales = Object.fromEntries(
 		['fr', 'en'].map((lang) => [
 			lang,
-			JSON.parse(fs.readFileSync(repoPaths.abs('i18n', `data/locales/${lang}.json`), 'utf8'))
+			fillCatalogue(
+				JSON.parse(fs.readFileSync(repoPaths.abs('i18n', `data/locales/${lang}.json`), 'utf8'))
+			)
 		])
 	);
 	const actions = toml.parse(

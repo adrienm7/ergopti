@@ -49,6 +49,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
@@ -599,8 +601,8 @@ function nativeFunctionReferenceKeys(source) {
 		path.join(SP, 'macos/layouts/ui/menu/keyboard_layout.lua'),
 		'utf8'
 	);
-	const english = JSON.parse(
-		fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8')
+	const english = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
 	);
 	const caption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
 	const behavior = [
@@ -1013,8 +1015,8 @@ function nativeFunctionReferenceKeys(source) {
 	}
 }
 
-const layoutEnglish = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8')
+const layoutEnglish = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const canonicalLayoutCaption = (key) =>
 	Object.hasOwn(layoutEnglish, key) ? layoutEnglish[key] : undefined;

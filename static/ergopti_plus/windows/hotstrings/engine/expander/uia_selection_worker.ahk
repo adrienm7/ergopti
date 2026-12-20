@@ -17,6 +17,13 @@
 ;    on top-level HWND, focused-control HWND and physical-input generation.
 ; 4. Exact-once terminal: timeout, stop, worker exit and WM_COPYDATA all compete
 ;    for one registry entry; the winner deletes it before any callback or kill.
+; 5. Quiet spawn: creating the worker is the one native call the resident
+;    driver still makes for it, and it waits on the system: a process start on
+;    a PC out of memory held the keyboard hook's thread for 655 ms (field log
+;    of 2026-12-17 18:59:48, 98 % of memory in use). UIASW_StartWhenQuiet runs
+;    it only when the system has memory to give and, for the idle poll, once
+;    the person has stopped typing; it is timed as UIA.WorkerSpawn so a stall it
+;    causes names it. Consecutive failed starts double the backoff.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0+
@@ -37,6 +44,15 @@ global UIASW_DEADLINE_MS := 60
 ; per-request provider deadline, so allow that bounded one-time cost.
 global UIASW_START_DEADLINE_MS := 5000
 global UIASW_START_BACKOFF_MS := 30000
+; Each further consecutive failed start doubles the backoff, up to this bound:
+; a worker that cannot start on a starved PC is not respawned every 30 s.
+global UIASW_START_BACKOFF_MAX_MS := 600000
+; A system memory load at or above this percentage defers the spawn: creating a
+; process then pages, and the page-in waits on the thread of the keyboard hook.
+global UIASW_SPAWN_MAX_MEMORY_LOAD_PCT := 90
+; The idle poll spawns the worker only after this much physical idle time, so
+; no keystroke arrives while the process start holds the thread.
+global UIASW_SPAWN_IDLE_MS := 1500
 global UIASW_MAX_RESULT_BYTES := 40000
 global UIASW_READY_MAX_BYTES := 64
 global UIASW_TERMINATION_RETRY_MS := 250
@@ -54,6 +70,10 @@ class UIASWState {
 	static pending := 0
 	static start_deadline_fn := 0
 	static start_failure_tick := 0
+	; Consecutive failed starts since the last ready handshake; sets the backoff.
+	static start_failures := 0
+	; Whether the current memory-pressure deferral was already logged.
+	static spawn_deferral_logged := false
 	; Human-readable startup phase retained for the bounded timeout diagnostic.
 	; No provider text or foreground-window metadata is ever stored here.
 	static start_diagnostic := "never started"
@@ -76,6 +96,9 @@ class UIASWState {
 	static terminate_process_fn := 0
 	static close_process_fn := 0
 	static cleanup_timer_fn := 0
+	; () => system memory load in percent; () => physical idle ms.
+	static memory_load_fn := 0
+	static idle_ms_fn := 0
 }
 
 
@@ -410,7 +433,7 @@ UIASW_Start() {
 		if UIASWState.starting_generation
 			return false
 		if UIASWState.start_failure_tick {
-			if !TickExpired64(UIASWState.start_failure_tick, UIASW_START_BACKOFF_MS)
+			if !TickExpired64(UIASWState.start_failure_tick, UIASW_StartBackoffMs())
 				return false
 			UIASWState.start_failure_tick := 0
 		}
@@ -439,7 +462,7 @@ UIASW_Start() {
 			if UIASWState.starting_generation == WorkerGeneration
 					&& UIASWState.worker_generation == WorkerGeneration {
 				UIASWState.starting_generation := 0
-				UIASWState.start_failure_tick := A_TickCount
+				UIASW_NoteStartFailure()
 			}
 		} finally Critical(PreviousCritical)
 		if IsObject(ConstructionFailure) {
@@ -472,7 +495,7 @@ UIASW_Start() {
 					UIASW_QueueTerminationDebt(Handle, false)
 					UIASWState.start_deadline_fn := 0
 					UIASWState.handle := 0
-					UIASWState.start_failure_tick := A_TickCount
+					UIASW_NoteStartFailure()
 					UIASWState.worker_generation += 1
 					ArmFailure := Err
 				}
@@ -501,6 +524,76 @@ UIASW_Start() {
 		return false
 	}
 	return true
+}
+
+; Records one failed start: the backoff origin and the consecutive count that
+; doubles it. Callers hold Critical or own the state transition.
+UIASW_NoteStartFailure() {
+	UIASWState.start_failure_tick := A_TickCount
+	UIASWState.start_failures += 1
+}
+
+; The backoff after the latest failed start: UIASW_START_BACKOFF_MS, doubled for
+; each further consecutive failure, at most UIASW_START_BACKOFF_MAX_MS.
+; @returns {Integer} Milliseconds.
+UIASW_StartBackoffMs() {
+	global UIASW_START_BACKOFF_MS, UIASW_START_BACKOFF_MAX_MS
+	Doublings := Max(0, Min(UIASWState.start_failures - 1, 16))
+	return Min(UIASW_START_BACKOFF_MS * (2 ** Doublings), UIASW_START_BACKOFF_MAX_MS)
+}
+
+; Whether a failed start is still backed off. Cheap: no native call.
+UIASW_StartBackedOff() {
+	return UIASWState.start_failure_tick != 0
+		&& !TickExpired64(UIASWState.start_failure_tick, UIASW_StartBackoffMs())
+}
+
+/**
+ * Starts the worker only when its process start cannot hold the keyboard hook:
+ * outside a startup backoff, with the system's memory load under
+ * UIASW_SPAWN_MAX_MEMORY_LOAD_PCT and, when RequireIdle, after
+ * UIASW_SPAWN_IDLE_MS of physical idle time. The start is timed as the
+ * UIA.WorkerSpawn segment. A caller refused here skips its probe; nothing falls
+ * back to a UIA call on this thread.
+ * @param {Boolean} RequireIdle True for the unattended poll; a request the
+ *   person just made ({url}, inline completion) passes false.
+ * @returns {Boolean} True when a worker is ready or its start was admitted.
+ */
+UIASW_StartWhenQuiet(RequireIdle := true) {
+	global UIASW_SPAWN_MAX_MEMORY_LOAD_PCT, UIASW_SPAWN_IDLE_MS
+	if IsObject(UIASWState.handle)
+		return true
+	if A_IsSuspended || UIASWState.starting_generation || UIASW_StartBackedOff()
+		return false
+	if RequireIdle {
+		IdleFn := UIASWState.idle_ms_fn
+		IdleMs := IsObject(IdleFn) ? IdleFn.Call() : A_TimeIdlePhysical
+		if (IdleMs < UIASW_SPAWN_IDLE_MS)
+			return false
+	}
+	LoadFn := UIASWState.memory_load_fn
+	LoadPct := IsObject(LoadFn) ? LoadFn.Call() : SystemMemoryStatus().load_pct
+	if (LoadPct >= UIASW_SPAWN_MAX_MEMORY_LOAD_PCT) {
+		if !UIASWState.spawn_deferral_logged {
+			UIASWState.spawn_deferral_logged := true
+			try LoggerInfo("Layout", "UIA probe worker start deferred: system memory is {1}% in use (limit {2}%); selection, browser-address and inline-completion probes are skipped until it falls.",
+				LoadPct, UIASW_SPAWN_MAX_MEMORY_LOAD_PCT)
+		}
+		return false
+	}
+	if UIASWState.spawn_deferral_logged {
+		UIASWState.spawn_deferral_logged := false
+		try LoggerInfo("Layout", "UIA probe worker start resumed: system memory is {1}% in use.", LoadPct)
+	}
+	HpSpawn := HotPath_Now()
+	try return UIASW_Start()
+	finally HotPath_LogIfSlow("UIA.WorkerSpawn", HpSpawn, "")
+}
+
+; The warm start after ready and after a resume: no idle wait, the memory gate
+; and the start backoff still apply. A refused warm start is retried by the poll.
+UIASW_WarmStart() {
+	return UIASW_StartWhenQuiet(false)
 }
 
 UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration, Msg, ReceiverHwnd) {
@@ -534,6 +627,7 @@ UIASW_OnWorkerReady(WorkerHwnd, WorkerGeneration, Msg, ReceiverHwnd) {
 	StartDeadlineFn := UIASWState.start_deadline_fn
 	UIASWState.start_deadline_fn := 0
 	UIASWState.start_failure_tick := 0
+	UIASWState.start_failures := 0
 	UIASWState.start_diagnostic := "ready accepted"
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 	if IsObject(StartDeadlineFn)
@@ -557,11 +651,11 @@ UIASW_OnStartDeadline(WorkerGeneration) {
 	UIASWState.worker_hwnd := 0
 	UIASWState.worker_process_handle := 0
 	UIASWState.start_deadline_fn := 0
-	UIASWState.start_failure_tick := A_TickCount
+	UIASW_NoteStartFailure()
 	UIASWState.worker_generation += 1
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 	UIASW_TerminateWorker(Handle, ProcessHandle)
-	try LoggerWarn("Layout", "UIA probe worker did not become ready within {1} ms; startup is backed off ({2}).", UIASW_START_DEADLINE_MS, UIASWState.start_diagnostic)
+	try LoggerWarn("Layout", "UIA probe worker did not become ready within {1} ms; startup is backed off for {2} ms ({3}).", UIASW_START_DEADLINE_MS, UIASW_StartBackoffMs(), UIASWState.start_diagnostic)
 	return true
 }
 
@@ -717,6 +811,7 @@ UIASW_Stop(Status := "canceled") {
 	UIASWState.worker_process_handle := 0
 	UIASWState.start_deadline_fn := 0
 	UIASWState.start_failure_tick := 0
+	UIASWState.start_failures := 0
 	UIASWState.worker_generation += 1
 	Critical(PreviousCritical ? PreviousCritical : "Off")
 
@@ -757,7 +852,7 @@ UIASW_OnWorkerExit(WorkerGeneration, ExitCode, Stdout, Stderr) {
 	UIASWState.worker_hwnd := 0
 	UIASWState.worker_process_handle := 0
 	UIASWState.start_deadline_fn := 0
-	UIASWState.start_failure_tick := A_TickCount
+	UIASW_NoteStartFailure()
 	WorkerDetail := Trim(Stdout . " " . Stderr)
 	UIASWState.start_diagnostic := WorkerDetail != ""
 		? "worker exited: " . SubStr(WorkerDetail, 1, 400)

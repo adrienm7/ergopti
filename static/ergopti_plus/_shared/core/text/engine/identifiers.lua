@@ -114,4 +114,11 @@ return {
 	locales = {
 		system_fallback = "en",
 	},
+	product_names = {
+		app = "Ergoptia",
+		app_file = "Ergoptia",
+		layout = "Ergopti",
+		layout_plus = "Ergopti+",
+		lab = "Ergopti Lab",
+	},
 }

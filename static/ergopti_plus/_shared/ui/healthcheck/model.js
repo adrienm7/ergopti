@@ -1508,7 +1508,10 @@
 			return value;
 		};
 		return (
-			'# ErgoptiPlus diagnostics\n\n' +
+			// The product name comes from the products manifest (identifiers.js).
+			'# ' +
+			ERGOPTI_IDENTIFIERS.app.display_name +
+			' diagnostics\n\n' +
 			t(schema.share_policy.notice_key) +
 			'\n\n' +
 			shareReadable(safe, schema, t) +

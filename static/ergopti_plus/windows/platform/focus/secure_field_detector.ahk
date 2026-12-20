@@ -224,6 +224,7 @@ SFD_InvalidateFocus(*) {
 }
 
 SFD_FocusEventCallback(*) {
+	HotPath_NoteWinEvent()
 	try SFD_InvalidateFocus()
 	catch as Err
 		try LoggerError("SecureField", "Focus invalidation callback failed: {1}.",

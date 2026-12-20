@@ -22,6 +22,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -111,7 +113,10 @@ const LOCALES_DIR = path.join(BASE, '_shared/core/i18n/data/locales');
 const locales = fs
 	.readdirSync(LOCALES_DIR)
 	.filter((name) => name.endsWith('.json'))
-	.map((name) => [name, JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8'))]);
+	.map((name) => [
+		name,
+		fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, name), 'utf8')))
+	]);
 
 /**
  * Asserts that every locale holds every key.

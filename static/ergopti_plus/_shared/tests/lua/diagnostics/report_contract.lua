@@ -30,7 +30,8 @@ return function(helpers, json, shared_root)
 	end
 
 	local schema = read("diagnostics/data/schema.json")
-	schema.export_strings = read("core/i18n/data/locales/en.json")
+	-- The host fills the product names when it loads the export strings (snapshot.load_config).
+	schema.export_strings = require("core.i18n.engine.product_names").fill_catalogue(read("core/i18n/data/locales/en.json"))
 	local templates = read("diagnostics/data/issue_templates.json")
 	local repository = read("updater/data/defaults.json").github
 	local corpus = read("tests/corpus/healthcheck/report_vectors.json")

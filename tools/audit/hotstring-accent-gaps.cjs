@@ -8,7 +8,7 @@
  * the shipped neutral and French autocorrection rules leave uncorrected when
  * typed without the accent, from the OpenSubtitles 2018 frequency lists under
  * the corpus frequency folders. Each word is typed key by key through the engine of
- * packages/hotstrings-web with every rule of both files loaded, as the
+ * packages/features/hotstrings-web with every rule of both files loaded, as the
  * catalogue regression test does. A word whose unaccented spelling is a French
  * or common English word too is listed as skipped, with the reason, and never
  * as a candidate. The census only reports: a maintainer reviews it and adds
@@ -28,8 +28,8 @@ const { parse } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const repoPaths = require('../lib/repo-paths.cjs');
-const CATALOGUE = repoPaths.abs('hotstrings', 'data', 'catalogue');
-const MATCHER = path.join(ROOT, 'packages', 'hotstrings-web', 'src', 'matcher.ts');
+const CATALOGUE = path.join(ROOT, repoPaths.rel('hotstrings'), 'data', 'catalogue');
+const MATCHER = repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts');
 const RULE_FILES = ['autocorrection.toml', path.join('french', 'autocorrection.toml')];
 
 const ACCENTED = /[âêîôûïëüÿœ]/;

@@ -50,6 +50,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -101,7 +103,7 @@ if (!fs.existsSync(LOCALES)) {
 		const code = f.slice(0, -'.json'.length);
 		let parsed;
 		try {
-			parsed = JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8'));
+			parsed = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, f), 'utf8')));
 		} catch (e) {
 			errors.push(`${f}: invalid JSON — ${e.message}`);
 			continue;

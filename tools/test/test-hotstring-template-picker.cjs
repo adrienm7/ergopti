@@ -24,6 +24,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
@@ -33,7 +35,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
 const registry = JSON.parse(read('hotstrings/data/template_variables.json'));
-const locales = (code) => JSON.parse(read(`core/i18n/data/locales/${code}.json`));
+const locales = (code) => fillCatalogue(JSON.parse(read(`core/i18n/data/locales/${code}.json`)));
 const en = locales('en');
 const OS_LIST = ['windows', 'macos', 'linux'];
 

@@ -20,6 +20,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -55,7 +57,7 @@ if (files.length < MIN_LOCALES) {
 
 let checked = 0;
 for (const file of files) {
-	const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
+	const catalogue = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
 	for (const { hint, labels, withoutIcon } of HINTS) {
 		const text = catalogue[hint];
 		if (typeof text !== 'string' || text === '') {

@@ -25,6 +25,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('node:fs');
@@ -112,7 +114,7 @@ if (missingPatterns.length > 0)
 const catalogs = Object.fromEntries(
 	locales.map((code) => [
 		code,
-		JSON.parse(fs.readFileSync(path.join(localesDir, `${code}.json`), 'utf8'))
+		fillCatalogue(JSON.parse(fs.readFileSync(path.join(localesDir, `${code}.json`), 'utf8')))
 	])
 );
 const placeholders = (text) => (text.match(PLACEHOLDER) ?? []).sort().join(' ');

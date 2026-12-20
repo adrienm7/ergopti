@@ -12,6 +12,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -346,6 +348,10 @@ try:
         staged_locales.mkdir(parents=True)
         for name in ("en.json", "fr.json"):
             shutil.copyfile(locales / name, staged_locales / name)
+        # The locale texts name the products through the generated identifiers.
+        staged_identifiers = installed / "_shared/core/text/data/identifiers.py"
+        staged_identifiers.parent.mkdir(parents=True)
+        shutil.copyfile(locales.parents[2] / "text/data/identifiers.py", staged_identifiers)
         staged = launch(staged_launcher)
         override = launch(staged_launcher, str(locales))
         shutil.rmtree(staged_locales)
@@ -385,9 +391,9 @@ const localeDetail = JSON.stringify({
 	stdout: localeRun.stdout,
 	stderr: localeRun.stderr
 });
-const chooseLabel = JSON.parse(fs.readFileSync(path.join(localesDirectory, 'en.json'), 'utf8'))[
-	'apps.cloner.btn_choose'
-];
+const chooseLabel = fillCatalogue(
+	JSON.parse(fs.readFileSync(path.join(localesDirectory, 'en.json'), 'utf8'))
+)['apps.cloner.btn_choose'];
 test(
 	'Finder launch resolves the canonical locale catalog in a source checkout',
 	localeRun.status === 0 &&
@@ -599,8 +605,8 @@ for (const [name, locale, shownDiagnostic] of [
 	['catalogue-changed-after-ui', 'en', 'Native panel operation failed.']
 ]) {
 	const actual = startupDialog(name);
-	const expected = JSON.parse(
-		fs.readFileSync(path.join(localesDirectory, `${locale}.json`), 'utf8')
+	const expected = fillCatalogue(
+		JSON.parse(fs.readFileSync(path.join(localesDirectory, `${locale}.json`), 'utf8'))
 	);
 	const diagnostic = shownDiagnostic ?? expected['apps.cloner.error_unknown'];
 	test(

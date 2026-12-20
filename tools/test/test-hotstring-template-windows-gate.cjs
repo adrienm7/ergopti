@@ -27,6 +27,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
@@ -45,9 +47,9 @@ assert.deepStrictEqual(
 	{},
 	'every driver has a template executor; a system listed here gets a disabled editor panel'
 );
-const en = JSON.parse(read('core/i18n/data/locales/en.json'));
+const en = fillCatalogue(JSON.parse(read('core/i18n/data/locales/en.json')));
 for (const code of LOCALES) {
-	const strings = JSON.parse(read(`core/i18n/data/locales/${code}.json`));
+	const strings = fillCatalogue(JSON.parse(read(`core/i18n/data/locales/${code}.json`)));
 	assert.ok(!(RETIRED_REASON_KEY in strings), `${code}: ${RETIRED_REASON_KEY} is no longer used`);
 }
 

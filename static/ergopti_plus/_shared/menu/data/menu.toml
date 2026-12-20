@@ -1180,46 +1180,12 @@ type = "group"
 id = "keep_awake"
 i18n = "menu.keep_awake.title"
 
-# These four carried an id and nothing else until 2026-08-07 — no type, no label
-# key — so every driver that drew one spelled its label out in its own source.
-# They are `command` now, like the four rows below them, and the label is the
-# manifest's. macOS reads only the id from this array, so the added type changes
-# nothing there.
-[[menu.debug_menu]]
-type = "command"
-id = "window_spy"
-i18n = "menu.debug.window_spy"
-platforms = ["ahk"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-[[menu.debug_menu]]
-type = "command"
-id = "list_vars"
-i18n = "menu.debug.list_vars"
-platforms = ["ahk"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-[[menu.debug_menu]]
-type = "command"
-id = "key_history"
-i18n = "menu.debug.key_history"
-platforms = ["ahk"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-[[menu.debug_menu]]
-type = "command"
-id = "console"
-i18n = "menu.debug.console"
-platforms = ["hs"]
-reason_key = "platform_reason.debug_surface_is_each_drivers_own"
-
-# `type` AND `id` on the separators: the shared renderer keys on the type, and
-# both driver-side loaders that predate it key on the id.
-[[menu.debug_menu]]
-type = "---"
-id = "---"
-
 # The same groups on every driver, each under its title (maintainer,
-# 2026-12-03): « Retours » (reporting a bug, suggesting a feature), then the
-# logs, then « Diagnostic » last, which holds the diagnostics window, the field
-# report and the one Tests submenu where every check and probe lives.
+# 2026-12-03): « Bugs et suggestions » (reporting a bug, suggesting a feature),
+# then the logs, then « Diagnostic », which holds the diagnostics window, the
+# field report and the one Tests submenu where every check and probe lives, and
+# last « Outils développeur », each driver's own debugging surface (maintainer,
+# 2026-12-20).
 [[menu.debug_menu]]
 type = "section_header"
 i18n = "menu.debug.header_feedback"
@@ -1267,11 +1233,7 @@ checked_when = ["error_dialog_enabled"]
 type = "---"
 id = "---"
 
-[[menu.debug_menu]]
-type = "command"
-id = "open_logs"
-i18n = "menu.debug.open_logs"
-
+# The day's log, the day's errors, then their folder (maintainer, 2026-12-20).
 [[menu.debug_menu]]
 type = "command"
 id = "open_today_log"
@@ -1281,6 +1243,11 @@ i18n = "menu.debug.open_today_log"
 type = "command"
 id = "open_error_log"
 i18n = "menu.debug.open_error_log"
+
+[[menu.debug_menu]]
+type = "command"
+id = "open_logs"
+i18n = "menu.debug.open_logs"
 
 # « Export the logs (zip) » (maintainer decision, 2026-11-25): the one archive
 # a tester sends, the daily logs of the last days scrubbed of typed text
@@ -1321,6 +1288,52 @@ i18n = "menu.debug.field_report"
 type = "group"
 id = "debug_tests"
 i18n = "menu.debug.tests"
+
+# `type` AND `id` on the separators: the shared renderer keys on the type, and
+# both driver-side loaders that predate it key on the id.
+[[menu.debug_menu]]
+type = "---"
+id = "---"
+platforms = ["ahk", "hs"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+
+# « Outils développeur », last: each driver's own debugging surface. Linux has
+# none, so it draws neither this title nor the separator above it.
+[[menu.debug_menu]]
+type = "section_header"
+i18n = "menu.debug.header_developer_tools"
+platforms = ["ahk", "hs"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+
+# These four carried an id and nothing else until 2026-08-07 — no type, no label
+# key — so every driver that drew one spelled its label out in its own source.
+# They are `command` now, like the other rows of this menu, and the label is the
+# manifest's. macOS reads only the id from this array, so the added type changes
+# nothing there.
+[[menu.debug_menu]]
+type = "command"
+id = "window_spy"
+i18n = "menu.debug.window_spy"
+platforms = ["ahk"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+[[menu.debug_menu]]
+type = "command"
+id = "list_vars"
+i18n = "menu.debug.list_vars"
+platforms = ["ahk"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+[[menu.debug_menu]]
+type = "command"
+id = "key_history"
+i18n = "menu.debug.key_history"
+platforms = ["ahk"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+[[menu.debug_menu]]
+type = "command"
+id = "console"
+i18n = "menu.debug.console"
+platforms = ["hs"]
+reason_key = "platform_reason.debug_surface_is_each_drivers_own"
 
 # The rows of « Tests », in topic groups each headed by its title and set apart
 # by a separator, in the same order on every driver (maintainer request,

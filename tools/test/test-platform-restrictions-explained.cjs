@@ -59,6 +59,8 @@
 
 'use strict';
 
+const { fillCatalogue } = require('../lib/products.cjs');
+
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -221,8 +223,8 @@ function readCoverage(src) {
 	if (!parsed.menu || typeof parsed.menu !== 'object' || Array.isArray(parsed.menu))
 		throw new Error('the coverage source is missing the [menu] tables');
 	validateMenuAvailability(parsed.menu);
-	const english = JSON.parse(
-		fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8')
+	const english = fillCatalogue(
+		JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data/locales/en.json'), 'utf8'))
 	);
 	validateChildTemplates(parsed.menu, (key) =>
 		Object.hasOwn(english, key) ? english[key] : undefined

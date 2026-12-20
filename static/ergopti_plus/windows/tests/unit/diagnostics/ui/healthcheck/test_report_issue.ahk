@@ -204,7 +204,7 @@ _THPA_ReportCutsALongReport() {
 	Ending := IssueLink_PercentEncode(Config["templates"]["truncation_marker"] . "`n`n"
 		. Config["schema"]["export_strings"][Config["schema"]["share_policy"]["truncated_note_key"]])
 	Prefilled := _THPA_QueryValue(Url, "diagnostics")
-	AssertTrue(InStr(Prefilled, IssueLink_PercentEncode("# ErgoptiPlus diagnostics")) = 1, "The compact report prefills the form")
+	AssertTrue(InStr(Prefilled, IssueLink_PercentEncode("# Ergoptia diagnostics")) = 1, "The compact report prefills the form")
 	AssertEqual(Ending, SubStr(Prefilled, -StrLen(Ending)), "A cut report ends with the marker and the note saying where the complete report is")
 }
 Test("Diagnostics page: report cuts a long report in the URL and keeps it whole locally (report-bug-flow)",
@@ -326,7 +326,7 @@ _THPA_MenuReportBug() {
 	for Index, Kind in ["copy:", "save:", "reveal:", "open_url:"]
 		AssertEqual(1, InStr(Calls[Index], Kind), "The menu follows the page's report order: " . _THPA_Join(Calls))
 	Copied := SubStr(Calls[1], StrLen("copy:") + 1)
-	AssertTrue(InStr(Copied, "# ErgoptiPlus diagnostics") = 1, "The clipboard holds the approved report")
+	AssertTrue(InStr(Copied, "# Ergoptia diagnostics") = 1, "The clipboard holds the approved report")
 	AssertTrue(InStr(Calls[2], ":" . Copied) > 0, "The attachment holds the same approved report")
 	GitHub := JsonParse(FileRead(_SharedDir . "\updater\data\defaults.json", "UTF-8"))["github"]
 	Prefix := "open_url:https://github.com/" . GitHub["owner"] . "/" . GitHub["repo"]

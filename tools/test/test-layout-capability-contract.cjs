@@ -28,6 +28,8 @@
  */
 
 'use strict';
+
+const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
@@ -543,7 +545,9 @@ function main() {
 	const localesDir = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 	const locales = {};
 	for (const file of fs.readdirSync(localesDir).filter((name) => name.endsWith('.json')))
-		locales[file.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8'));
+		locales[file.slice(0, -5)] = fillCatalogue(
+			JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8'))
+		);
 	assert.equal(Object.keys(locales).length, LOCALE_COUNT, 'every shipped locale');
 
 	const failures = [];
