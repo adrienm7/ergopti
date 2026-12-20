@@ -1356,7 +1356,8 @@ const RELEASE_ORDER = [
 // Seven days on a release run, so a next-day "Re-run failed jobs" still finds
 // the gated files; package-windows runs on release runs only.
 const ASSET_RETENTION = new Map([
-	['assets-macos', '${{ inputs.release && 7 || 1 }}'],
+	// Inside the shared build-macos action, whose release input is a string.
+	['assets-macos', "${{ inputs.release == 'true' && 7 || 1 }}"],
 	['assets-windows', '7'],
 	['assets-linux', "${{ inputs.release == 'true' && 7 || 1 }}"]
 ]);
@@ -9426,36 +9427,51 @@ for (const [label, before, after] of [
 	);
 }
 
-// Producer diagnostics run after earlier refusals, but never after cancellation.
-// The existing condition loop also rejects removal, false, success and missing steps.
-for (const name of [
-	'Prepare genuine pinned Go toolchain',
-	'Acquire and verify genuine pinned upstream inputs',
-	'Build and admit the actual native source asset'
-]) {
-	const head = `      - name: ${name}\n`;
-	for (const changed of ['always()', 'failure()', '${{ !cancelled() && false }}']) {
-		mustCatch(
-			`native producer diagnostic ${name}: invalid condition ${changed}`,
-			MACOS_BOX,
-			macConditionalPrefix(head, 'e2e-ollama-build'),
-			head + `        if: ${changed}\n`,
-			stepProblems
+// The clean producer steps live in the shared build-managed-ollama action
+// (219235410f): its call carries the role guard, and inside it each step runs
+// only after the earlier ones passed. None may gain a predicate of its own or
+// swallow its failure. The existing condition loop also rejects a changed call.
+{
+	const producer = pipeline.jobs(MACOS_BOX).find((job) => job.id === 'e2e-ollama-build');
+	assert.ok(producer, 'the clean native build cell exists');
+	const source = rawSourceFiles.find((file) => file.rel === MACOS_BOX).text;
+	for (const name of [
+		'Prepare genuine pinned Go toolchain',
+		'Acquire and verify genuine pinned upstream inputs',
+		'Build and admit the actual native source asset'
+	]) {
+		const head = `      - name: ${name}\n`;
+		const found = pipeline.steps(producer.body).filter((step) => step.name === name);
+		assert.equal(found.length, 1, 'one exact native producer step: ' + name);
+		const body = found[0].body;
+		assert.ok(body.startsWith(head), 'the producer step starts at its name: ' + name);
+		assert.equal(pipeline.stepField(body, 'if'), null, name + ' takes no predicate of its own');
+		assert.equal(source.split(body).length - 1, 1, 'one exact native producer step body');
+		for (const changed of ['always()', 'failure()', '${{ !cancelled() && false }}']) {
+			mustCatch(
+				`native producer step ${name}: invented condition ${changed}`,
+				MACOS_BOX,
+				body,
+				body.replace(head, () => head + `        if: ${changed}\n`),
+				stepProblems
+			);
+		}
+		const swallowed = rawSourceFiles.map((file) =>
+			file.rel === MACOS_BOX
+				? {
+						...file,
+						text: file.text.replace(body, () =>
+							body.replace(head, () => head + '        continue-on-error: true\n')
+						)
+					}
+				: file
+		);
+		assert.notDeepEqual(swallowed, rawSourceFiles);
+		assert.throws(
+			() => pipeline.validateRaw(swallowed),
+			/\[ci-full-default\].*failure must remain fatal/
 		);
 	}
-	const from = macConditionalPrefix(head, 'e2e-ollama-build');
-	const source = rawSourceFiles.find((file) => file.rel === MACOS_BOX).text;
-	assert.equal(source.split(from).length - 1, 1, 'one exact native producer diagnostic step');
-	const swallowed = rawSourceFiles.map((file) =>
-		file.rel === MACOS_BOX
-			? { ...file, text: file.text.replace(from, from + '        continue-on-error: true\n') }
-			: file
-	);
-	assert.notDeepEqual(swallowed, rawSourceFiles);
-	assert.throws(
-		() => pipeline.validateRaw(swallowed),
-		/\[ci-full-default\].*failure must remain fatal/
-	);
 }
 
 // Model receiving owns one successful admission of the clean build it needs,
