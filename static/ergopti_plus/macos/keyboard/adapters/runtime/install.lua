@@ -106,6 +106,11 @@ M.REASON = {
 	LAUNCHER_CHANGED = "install_launcher_changed",
 	LAUNCHER_LOCATION = "install_launcher_location",
 	LAUNCHER_TRANSLOCATED = "install_launcher_translocated",
+	-- The helper published the runtime, but the readmitted owner still refuses it (field report 2026-12-20:
+	-- « installed » while the capture's proof refused the fresh tree): never a success.
+	NOT_ADMITTED = "install_not_admitted",
+	-- The readmitted owner reached no verdict before its own ready deadline.
+	UNCONFIRMED = "install_unconfirmed",
 }
 local REASON = M.REASON
 

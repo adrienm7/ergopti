@@ -40,6 +40,10 @@ import Foundation
 /// "1" or "0" (updater/engine/release_installer.lua).
 let kBundleUpdatableEnvironment = "ERGOPTI_LAUNCHER_BUNDLE_UPDATABLE"
 
+/// The child environment variable naming, once, a copy the relocation left behind that only an administrator can
+/// remove (updater/engine/relocation_leftover.lua shows the notice).
+let kLeftoverCopyEnvironment = "ERGOPTI_LAUNCHER_LEFTOVER_COPY"
+
 /// The first-start move of a bundle this account cannot update to ~/Applications.
 enum UserOwnedLocationRelocation {
 	/// What the start does with its own bundle.
@@ -136,6 +140,7 @@ enum UserOwnedLocationRelocation {
 		guard access(leftover, W_OK) == 0, access(parent, W_OK) == 0 else {
 			LauncherLog.write("WARNING: user-owned relocation left \(leftover) behind, an older or same copy of this app; "
 				+ "this account cannot remove it, an administrator can delete it")
+			announceOnce(leftover)
 			return
 		}
 		do {
@@ -145,6 +150,29 @@ enum UserOwnedLocationRelocation {
 			LauncherLog.write("ERROR: user-owned relocation could not move the copy left in \(leftover) to the Trash: "
 				+ error.localizedDescription)
 		}
+	}
+
+	/// The leftover the driver tells the user about at this start, or nil (main.swift exports it).
+	static private(set) var leftoverToAnnounce: String?
+	/// The UserDefaults key of the leftover already announced, as `<path>@<build>`.
+	static let announcedLeftoverKey = "UserOwnedLocationRelocation.announcedLeftover"
+
+	/// Whether a leftover needs its notice: once per path and build, so a later relocation's copy is told again.
+	/// - Parameters:
+	///   - marker: The leftover as `<path>@<build>`.
+	///   - announced: The marker of the leftover last announced.
+	/// - Returns: True when the notice was not shown for this marker.
+	static func needsAnnouncement(_ marker: String, announced: String?) -> Bool { marker != announced }
+
+	/// Marks the leftover for the driver's one notice.
+	/// - Parameter leftover: The leftover's path.
+	private static func announceOnce(_ leftover: String) {
+		let build = bundleRecord(at: leftover)?.version ?? "unknown"
+		let marker = leftover + "@" + build
+		let defaults = UserDefaults.standard
+		guard needsAnnouncement(marker, announced: defaults.string(forKey: announcedLeftoverKey)) else { return }
+		defaults.set(marker, forKey: announcedLeftoverKey)
+		leftoverToAnnounce = leftover
 	}
 
 	/// Whether this account can update a bundle in place without an administrator: Sparkle 2's rule

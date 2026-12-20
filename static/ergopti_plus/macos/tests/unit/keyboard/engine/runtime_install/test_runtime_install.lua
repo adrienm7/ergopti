@@ -274,6 +274,8 @@ helpers.describe("owned runtime first install", function()
 			package.loaded["core.timing.engine.deferred_work"] = deferred
 			local started = Dialog.open({
 				install_owned_runtime = function(on_done) on_done(false, case[1], "detail"); return true end,
+				owned_runtime_status = function() error("a failed install never checks the admission") end,
+				OWNED_INSTALL_REASONS = {},
 			}, function() error("a failed install never reloads") end)
 			helpers.assert_eq(started, true)
 			helpers.assert_eq(#scheduled, 1, case[1])
@@ -322,11 +324,15 @@ helpers.describe("owned runtime first install", function()
 				return true
 			end,
 			readmit_owned_runtime = function() readmitted = readmitted + 1; return true end,
+			owned_runtime_status = function() return { state = "ready" } end,
+			OWNED_INSTALL_REASONS = { capture_identity_refused = true },
 		}
 		helpers.assert_eq(Dialog.open(remap, nil, journal), true)
-		scheduled[#scheduled]()
 		helpers.assert_eq(readmitted, 1, "a success admits the runtime in place, no restart")
 		helpers.assert_eq(writes, { "1:running", "1:installed" })
+		scheduled[#scheduled]()
+		helpers.assert_eq(alerts[#alerts].title, "karabiner.owned_install.done_title", "the done title states the outcome")
+		helpers.assert_eq(readmitted, 1, "the dialog does not admit twice")
 		outcome = "install_failed"
 		Dialog.open(remap, nil, journal)
 		helpers.assert_eq(writes[#writes], "2:failed", "the count grows with every confirmed attempt")
@@ -349,6 +355,65 @@ helpers.describe("owned runtime first install", function()
 		package.loaded["core.ui.engine.dialog_util"] = nil
 		package.loaded["core.timing.engine.deferred_work"] = nil
 		package.loaded["ai.ui.owned_runtime_install"] = nil
+	end)
+
+	-- Field report 2026-12-20: the helper published the runtime and the dialog said « installed », while the
+	-- capture's proof refused the fresh tree; only the readmitted owner's admission is a success.
+	helpers.it("counts an install as done only once the readmitted owner admits it (install-admission)", function()
+		local Install = require("keyboard.adapters.runtime.install")
+		local function run(statuses)
+			package.loaded["ai.ui.owned_runtime_install"] = nil
+			local alerts, scheduled, writes = {}, {}, {}
+			-- The offer is confirmed; the result dialog is closed, so a failure's « Retry » is never taken.
+			local dialog_util = { block_alert = function(title, body, first)
+				alerts[#alerts + 1] = { title = title, body = body }
+				return #alerts == 1 and first or nil
+			end }
+			local deferred = { after = function(_, fn) scheduled[#scheduled + 1] = fn; return true end }
+			local Dialog = helpers.load_with_stubs("ai.ui.owned_runtime_install", {
+				["core.ui.engine.dialog_util"] = dialog_util,
+				["core.timing.engine.deferred_work"] = deferred,
+			})
+			package.loaded["core.ui.engine.dialog_util"] = dialog_util
+			package.loaded["core.timing.engine.deferred_work"] = deferred
+			local looks = 0
+			local remap = {
+				install_owned_runtime = function(on_done) on_done(true); return true end,
+				readmit_owned_runtime = function() return true end,
+				owned_runtime_status = function()
+					looks = looks + 1
+					return statuses[math.min(looks, #statuses)]
+				end,
+				OWNED_INSTALL_REASONS = { capture_identity_refused = true, runtime_not_installed = true },
+			}
+			local journal = { read = function() return nil end, clear = function() return true end,
+				write = function(count, outcome) writes[#writes + 1] = count .. ":" .. outcome; return true end }
+			helpers.assert_eq(Dialog.open(remap, function() end, journal), true)
+			-- Run the polls, then the dialog the verdict scheduled.
+			local guard = 0
+			while #scheduled > 0 and guard < 1000 do
+				guard = guard + 1
+				table.remove(scheduled, 1)()
+			end
+			package.loaded["core.ui.engine.dialog_util"] = nil
+			package.loaded["core.timing.engine.deferred_work"] = nil
+			package.loaded["ai.ui.owned_runtime_install"] = nil
+			return alerts[#alerts], writes, looks
+		end
+		local alert, writes = run({ { state = "starting" }, { state = "unavailable", reason = "capture_identity_refused" } })
+		helpers.assert_eq(writes[#writes], "1:failed", "a refused runtime is no success")
+		helpers.assert_true(alert.title ~= "karabiner.owned_install.done_title", "no done title for a refused runtime")
+		helpers.assert_contains(alert.body, "karabiner.owned_install.failed")
+		alert, writes = run({ { state = "starting" }, { state = "ready" } })
+		helpers.assert_eq(writes[#writes], "1:installed")
+		helpers.assert_eq(alert.title, "karabiner.owned_install.done_title")
+		alert, writes = run({ { state = "unavailable", reason = "virtual_hid_not_active" } })
+		helpers.assert_eq(writes[#writes], "1:installed", "a driver approval macOS still waits for follows a real install")
+		local looks
+		alert, writes, looks = run({ { state = "starting" } })
+		helpers.assert_eq(writes[#writes], "1:failed", "no verdict before the owner's deadline is no success")
+		helpers.assert_true(looks > 1, "the owner is asked again until its deadline")
+		helpers.assert_eq(Install.REASON.NOT_ADMITTED, "install_not_admitted")
 	end)
 
 	-- Field report 2026-12-16: the French dialog embedded the English technical reason.

@@ -507,6 +507,14 @@ boot_note("Native logger handshake committed: the launcher worker owns %s.", Log
 -- outcome is logged before onboarding can defer boot, so an install location
 -- that breaks the exact-path proof (a translocated or symlinked application
 -- folder) is named at the first launch instead of at the first lease.
+-- The launcher moved the app to ~/Applications and only an administrator can remove the copy it left: say so
+-- once, as soon as the locale is loaded (updater/engine/relocation_leftover.lua).
+require("updater.engine.relocation_leftover").announce({
+	getenv = os.getenv,
+	notify = function(title, body, kind) return require("core.ui.engine.notifications").notify(title, body, kind) end,
+	i18n = i18n,
+})
+
 do
 	local helper_path, helper_error = require("keyboard.adapters.karabiner.lease_helper").resolve()
 	if helper_path then

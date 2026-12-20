@@ -150,4 +150,12 @@ final class UserOwnedLocationRelocationTests: XCTestCase {
 		XCTAssertNil(leftover(running: "/Users/employee/Desktop/" + Identifiers.App.bundle,
 			held: record(kErgoptiBundleId, "100", updatable: false)))
 	}
+
+	/// The notice for an admin-only leftover is shown once per copy and build, not at every start.
+	func testTheLeftoverNoticeIsShownOncePerCopyAndBuild() {
+		let marker = protected + "@100"
+		XCTAssertTrue(UserOwnedLocationRelocation.needsAnnouncement(marker, announced: nil))
+		XCTAssertFalse(UserOwnedLocationRelocation.needsAnnouncement(marker, announced: marker))
+		XCTAssertTrue(UserOwnedLocationRelocation.needsAnnouncement(protected + "@101", announced: marker))
+	}
 }

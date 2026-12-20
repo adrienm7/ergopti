@@ -220,6 +220,14 @@
 			"args": ["tools/test/test-linux-literal-shared-root.cjs"],
 			"repro": "node tools/test/test-linux-literal-shared-root.cjs",
 			"platforms": ["linux"]
+		},
+		{
+			"id": "native-missing-acl-is-empty",
+			"ordinal": 826,
+			"name": "every native owned-runtime ACL check reads a missing ACL as the empty ACL",
+			"cmd": "node",
+			"args": ["tools/test/test-native-missing-acl-is-empty.cjs"],
+			"repro": "node tools/test/test-native-missing-acl-is-empty.cjs"
 		}
 	]
 }

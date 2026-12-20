@@ -219,8 +219,11 @@ private:
   }
 
   static bool safe_acl(int fd) {
+    errno = 0;
     acl_t acl = acl_get_fd_np(fd, ACL_TYPE_EXTENDED);
-    if (!acl) return false;
+    // Apple's Libc answers NULL with ENOENT for a node without an extended ACL (filesec_get_property): that is
+    // the empty ACL. Reading it as a refusal refused every freshly published runtime (field report 2026-12-20).
+    if (!acl) return errno == ENOENT;
     bool safe = acl_valid(acl) == 0;
     acl_entry_t entry;
     int kind = ACL_FIRST_ENTRY;
