@@ -92,6 +92,8 @@ const scanned = gitPaths(ROOT, [
 	'-z',
 	'--',
 	repoPaths.rel('site_static'),
+	// The app folder, the parent of its shared tree.
+	path.posix.dirname(repoPaths.rel('ergoptia.shared')),
 	repoPaths.rel('tools')
 ]).filter((rel) => rel !== SELF && /\.(?:json|lua|ahk|py|cjs|js|mjs|sh|ps1|swift|toml)$/.test(rel));
 assert.ok(scanned.length > 1000, 'the sources were listed');

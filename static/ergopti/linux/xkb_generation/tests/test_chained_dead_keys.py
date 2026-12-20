@@ -17,18 +17,10 @@ from __future__ import annotations
 import json
 import unittest
 
-from support import KEYCODES_PATH, STATIC_DIR, keylayout_to_xkb
+from support import KEYCODES_PATH, SHARED_DIR, keylayout_to_xkb
 from test_registry_conversion import parse_compose
 
-VECTORS_PATH = (
-    STATIC_DIR
-    / "ergopti_plus"
-    / "_shared"
-    / "tests"
-    / "corpus"
-    / "keylayout"
-    / "xkb_conversion_vectors.json"
-)
+VECTORS_PATH = SHARED_DIR / "tests" / "corpus" / "keylayout" / "xkb_conversion_vectors.json"
 CHAINED_LAYOUT_ID = "chained"
 
 # What macOS types for each sequence of the fixture, by the keysym each key

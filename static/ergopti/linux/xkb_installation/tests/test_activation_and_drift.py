@@ -130,14 +130,11 @@ class GnomeLiveSelectTests(unittest.TestCase):
         self.assertEqual(calls, ["xkb:ergol_live"], "a missing extension is not asked twice")
 
     def test_the_extension_constants_match_the_shipped_extension(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
+        from tools.lib.paths import repo
+
         extension = (
-            Path(__file__).resolve().parents[4]
-            / "ergopti_plus"
-            / "linux"
-            / "platform"
-            / "desktop_focus"
-            / "gnome"
-            / "extension.js"
+            repo("ergoptia.linux") / "platform" / "desktop_focus" / "gnome" / "extension.js"
         ).read_text(encoding="utf-8")
         self.assertIn(
             "const INPUT_SOURCE_PATH = '%s';" % desktop_activation.GNOME_SWITCH_PATH, extension

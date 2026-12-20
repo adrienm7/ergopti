@@ -164,7 +164,17 @@ check('Windows and Linux read the catalogue at runtime instead of a copy', () =>
 check('no tracked driver, tool or workflow keeps a retired 0.24.0 or 0.40.4 pin', () => {
 	const tracked = execFileSync(
 		'git',
-		['ls-files', '-z', '--', 'static', 'tools', '.github', 'package.json'],
+		[
+			'ls-files',
+			'-z',
+			'--',
+			'static',
+			// The app folder, the parent of its shared tree.
+			path.posix.dirname(repoPaths.rel('ergoptia.shared')),
+			'tools',
+			'.github',
+			'package.json'
+		],
 		{
 			cwd: ROOT,
 			encoding: 'utf8',

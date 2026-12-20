@@ -35,7 +35,11 @@ esac
 need() { command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }; }
 need Xvfb; need xkbcomp; need setxkbmap; need xinput; need dbus-launch; need gdbus; need python3
 
-INSTALLER_DIR="$(cd ../../ergopti/linux/xkb_installation && pwd)"
+# The layout's Linux folder, from the generated paths of the manifest.
+REPO_ROOT="$(cd ../../.. && pwd)"
+# shellcheck source=../../../../tools/lib/_generated/paths.env
+. "${REPO_ROOT}/tools/lib/_generated/paths.env"
+INSTALLER_DIR="${REPO_ROOT}/${P_ERGOPTI_LINUX:?the paths manifest names no ergopti.linux}/xkb_installation"
 SCRATCH="$(mktemp -d /tmp/ergopti-x11-reapply-XXXXXX)"
 PIDS=""
 cleanup() {

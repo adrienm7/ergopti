@@ -22,18 +22,10 @@ import json
 import re
 import unittest
 
-from support import KEYCODES_PATH, STATIC_DIR, convert_registry_layout, keylayout_to_xkb
+from support import KEYCODES_PATH, SHARED_DIR, convert_registry_layout, keylayout_to_xkb
 from test_registry_conversion import parse_compose
 
-VECTORS_PATH = (
-    STATIC_DIR
-    / "ergopti_plus"
-    / "_shared"
-    / "tests"
-    / "corpus"
-    / "layouts"
-    / "keylayout_vectors.json"
-)
+VECTORS_PATH = SHARED_DIR / "tests" / "corpus" / "layouts" / "keylayout_vectors.json"
 
 # XKB level index of each modifier set of a vector (keylayout_to_xkb.XKB_LEVELS order).
 LEVELS = {

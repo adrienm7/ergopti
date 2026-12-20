@@ -19,6 +19,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '../..');
@@ -138,7 +139,9 @@ try {
 		run('git', ['rev-parse', 'HEAD']).trim(),
 		'the clone must start at the tested commit'
 	);
-	const tracked = run('git', ['ls-files', '-z', '--', 'static']).split('\0').filter(Boolean);
+	// The app folder (the parent of its shared tree) and what static/ still holds.
+	const app = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
+	const tracked = run('git', ['ls-files', '-z', '--', 'static', app]).split('\0').filter(Boolean);
 	assert.ok(tracked.length > 100, 'the fixture must copy the full tracked driver dependencies');
 	for (const relative of tracked) {
 		const source = path.join(root, relative);

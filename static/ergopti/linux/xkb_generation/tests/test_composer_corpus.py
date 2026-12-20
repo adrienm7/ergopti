@@ -13,9 +13,9 @@ from __future__ import annotations
 import json
 import unittest
 
-from support import KEYCODES_PATH, STATIC_DIR, keylayout_to_xkb
+from support import KEYCODES_PATH, SHARED_DIR, keylayout_to_xkb
 
-CORPUS_DIR = STATIC_DIR / "ergopti_plus" / "_shared" / "tests" / "corpus" / "layouts" / "composer"
+CORPUS_DIR = SHARED_DIR / "tests" / "corpus" / "layouts" / "composer"
 
 # keyMap index per XKB level (base, caps, shift, caps+shift, command, option,
 # shift+option), read off the composer's modifierMap by hand
