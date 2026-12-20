@@ -245,6 +245,9 @@ if (require.main === module)
 			// A self-contained package names its own files relative to itself, and
 			// may not read the manifest (it imports nothing of the repository).
 			`${repoPaths.rel('keyviz')}/**`,
+			// The browser hotstring engine names its own files the same way; its tests
+			// reach repository folders only through manifest ids (repository_root.ts).
+			`${repoPaths.rel('hotstrings_web')}/**`,
 			// A module's manifests name its files relative to the module folder by
 			// their schema (module.json entry and where, package.json main).
 			`${repoPaths.rel('packages')}/*/*/module.json`,

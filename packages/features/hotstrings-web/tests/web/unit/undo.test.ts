@@ -1,7 +1,7 @@
-// packages/hotstrings-web/tests/undo.test.ts
+// packages/features/hotstrings-web/tests/web/unit/undo.test.ts
 
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_UNDO_WINDOW_MS, ExpansionUndo } from '../src/index.js';
+import { DEFAULT_UNDO_WINDOW_MS, ExpansionUndo } from '../../../src/web/index.js';
 
 describe('ExpansionUndo', () => {
 	it('defaults to Ergopti window of 500 ms and refuses an invalid window', () => {

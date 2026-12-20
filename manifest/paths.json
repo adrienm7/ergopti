@@ -47,7 +47,7 @@
 		"docs.plans": "{docs}/plans",
 		"docs.tooling": "{docs}/tooling",
 		"github.workflows": "{github}/workflows",
-		"hotstrings_web": "{packages}/hotstrings-web",
+		"hotstrings_web": "{packages}/features/hotstrings-web",
 		"keyviz": "{packages}/layout/keyviz",
 		"analyzer": "{packages}/analysis/analyzer",
 		"optimizer": "{packages}/analysis/optimizer",
@@ -102,7 +102,7 @@
 		{ "to": "{lab.ui}/layout_analysis/_generated", "from": ["{analyzer}/_generated"] },
 		{ "to": "{lab.ui}/layout_optimizer", "from": ["{optimizer}/src/common", "{optimizer}/src/web"] }
 	],
-	"independent_projects": ["apps/video", "packages/hotstrings-web"],
+	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
 		{
@@ -145,15 +145,7 @@
 		{ "task": "Write or update a plan", "path": "{docs.plans}" }
 	],
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
-	"legacy": [
-		"ergopti",
-		"ergoptia",
-		"hotstrings_web",
-		"layouts",
-		"layouts.registry",
-		"site",
-		"site_static"
-	],
+	"legacy": ["ergopti", "ergoptia", "layouts", "layouts.registry", "site", "site_static"],
 	"remote_contracts": {
 		"layouts.registry": {
 			"frozen": ["static/layouts/registry"],
@@ -188,6 +180,7 @@
 		"corpus": ["static/corpus", "src/shared/corpus"],
 		"benchmarks": ["static/benchmarks"],
 		"keyviz": ["packages/keyviz"],
+		"hotstrings_web": ["packages/hotstrings-web"],
 		"video": ["video"]
 	}
 }

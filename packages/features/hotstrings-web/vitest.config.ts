@@ -11,7 +11,7 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			include: ['src/**/*.ts', 'src/**/*.svelte'],
-			exclude: ['src/types.ts'],
+			exclude: ['src/web/types.ts'],
 			reporter: ['text', 'json-summary'],
 			thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 }
 		}

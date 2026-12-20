@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/editor_model.ts
+// packages/features/hotstrings-web/src/web/editor_model.ts
 
 /**
  * The editing rules behind HotstringEditor.svelte, kept out of the component

@@ -6,16 +6,16 @@
 	"private": true,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts",
+		".": "./src/web/index.ts",
 		"./HotstringEditor.svelte": {
-			"svelte": "./src/HotstringEditor.svelte",
-			"default": "./src/HotstringEditor.svelte"
+			"svelte": "./src/web/HotstringEditor.svelte",
+			"default": "./src/web/HotstringEditor.svelte"
 		}
 	},
 	"files": [
 		"src",
 		"README.md",
-		"LICENSE"
+		"CHANGELOG.md"
 	],
 	"sideEffects": false,
 	"scripts": {

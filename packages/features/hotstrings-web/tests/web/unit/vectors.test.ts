@@ -1,4 +1,4 @@
-// packages/hotstrings-web/tests/vectors.test.ts
+// packages/features/hotstrings-web/tests/web/unit/vectors.test.ts
 
 /**
  * Replays Ergopti's own cross-driver hotstring corpus against this engine.
@@ -9,7 +9,12 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ExpansionUndo, HotstringMatcher, lowerCase, type Hotstring } from '../src/index.js';
+import {
+	ExpansionUndo,
+	HotstringMatcher,
+	lowerCase,
+	type Hotstring
+} from '../../../src/web/index.js';
 import { repositoryPath } from './repository_root.js';
 
 const CORPUS = repositoryPath('ergoptia.shared', 'tests/corpus/hotstrings/');

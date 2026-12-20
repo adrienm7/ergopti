@@ -1,0 +1,22 @@
+{
+	"schema": 1,
+	"name": "hotstrings-web",
+	"kind": "package",
+	"description": "The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract.",
+	"entry": "src/web/index.ts",
+	"test": "npm run test:hotstrings-web",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change how the browser matches and expands hotstrings",
+			"path": "src/web/matcher.ts"
+		},
+		{ "task": "Change the hotstring TOML reader and writer", "path": "src/web/toml.ts" },
+		{ "task": "Change the browser's hotstring editor", "path": "src/web/HotstringEditor.svelte" }
+	]
+}

@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2399,
-		"total": 13203,
-		"slash": 11121,
-		"hop": 1335,
-		"piecewise": 708,
+		"files": 2393,
+		"total": 13190,
+		"slash": 11111,
+		"hop": 1334,
+		"piecewise": 706,
 		"backslash": 39
 	},
 	"files": {
@@ -105,24 +105,6 @@
 		},
 		"packages/analysis/corpus/catalog/common/text_sources.json": {
 			"slash": 1
-		},
-		"packages/hotstrings-web/LICENSE": {
-			"hop": 1
-		},
-		"packages/hotstrings-web/src/HotstringEditor.svelte": {
-			"slash": 1
-		},
-		"packages/hotstrings-web/src/matcher.ts": {
-			"slash": 1
-		},
-		"packages/hotstrings-web/src/types.ts": {
-			"slash": 1
-		},
-		"packages/hotstrings-web/src/undo.ts": {
-			"slash": 1
-		},
-		"packages/hotstrings-web/tests/vectors.test.ts": {
-			"slash": 5
 		},
 		"pyproject.toml": {
 			"slash": 4
@@ -2981,7 +2963,7 @@
 		},
 		"tools/audit/hotstring-accent-gaps.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/audit/keystats-sql-census.cjs": {
@@ -6023,7 +6005,7 @@
 		},
 		"tools/test/test-hotstring-catalogue-regressions.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-hotstring-category-submenu-order.cjs": {

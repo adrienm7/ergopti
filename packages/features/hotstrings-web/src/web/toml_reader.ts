@@ -1,4 +1,4 @@
-// packages/hotstrings-web/src/toml_reader.ts
+// packages/features/hotstrings-web/src/web/toml_reader.ts
 
 /**
  * A minimal TOML reader, enough for hotstring files and nothing more.
