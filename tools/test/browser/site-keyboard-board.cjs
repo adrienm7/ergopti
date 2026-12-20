@@ -342,8 +342,8 @@ async function exerciseBoardLook(page) {
 /**
  * The presentation board's metrics are the first site's (a2dea9b9fb), in
  * its key unit, a sixteenth of 40vw + 25vh: keys 0.9 of it with corners of
- * 0.064, Noto Sans 300 at 0.4, the label's line box 0.159 below the key's
- * top, the frame 14.75 units plus a padding of 0.32 on each side and a 1 px
+ * 0.064, Noto Sans 300 at 0.4, the label centred 0.434 below the key's
+ * top (its middle, raised as the first site's line box), the frame 14.75 units plus a padding of 0.32 on each side and a 1 px
  * border, the option bar 5vh under the frame. The tolerance is the pixel
  * rounding of the first site's own drawing.
  */
@@ -367,7 +367,9 @@ async function exerciseBoardMetrics(page) {
 			frame: { x: frame.x, y: frame.y, w: frame.width, bottom: frame.bottom },
 			cap: { x: box(cap).x, y: box(cap).y, w: box(cap).width, h: box(cap).height },
 			radius: Number(cap.getAttribute('rx')) * scale,
-			legendTop: box(legend).y,
+			// The text's anchor, not its glyph box: a served copy without the web
+			// font (an offline run) draws another font's line box.
+			legendCentre: Number(legend.getAttribute('y')) * scale,
 			font: style.fontFamily,
 			weight: style.fontWeight,
 			size: parseFloat(style.fontSize) * scale,
@@ -388,7 +390,8 @@ async function exerciseBoardMetrics(page) {
 	near(m.size, 0.4 * key, 'Character size', 0.3);
 	assert.equal(m.weight, '300', 'Light characters');
 	assert.match(m.font, /^"?Noto Sans"?/, 'Noto Sans characters');
-	near(m.legendTop - m.cap.y, 0.159 * key, 'Character line box under the key top');
+	// The key's middle, raised 0.04 of the character size (the first site's line box).
+	near(m.legendCentre, 0.45 * key - 0.04 * 0.4 * key, 'Character centre under the key top', 0.3);
 	near(m.cap.x - m.frame.x, 1 + 0.32 * key + 0.05 * key, 'First key inside the frame');
 	near(m.frame.w, 14.75 * key + 2 * 0.32 * key + 2, 'Frame width', 1.5);
 	assert.ok(m.barTop !== null, 'The option bar follows the board');
