@@ -1,0 +1,18 @@
+{
+	"_comment": "The film's French captions, one per scene of the film (catalog/common/timeline.json), each describing what the scene shows. tools/codegen/codegen-video-captions.cjs writes them into the site's WebVTT files and transcript; a product name is written {@app}, never typed.",
+	"captions": {
+		"hook": "{@app} : taper moins, écrire plus.",
+		"three-os": "Sur tous les systèmes : la même hotstring se déclenche sous Windows, puis macOS, puis Linux.",
+		"shortcut-teleport": "Raccourcis : avec deux ou trois écrans, un seul raccourci envoie le curseur de la souris sur l’écran suivant.",
+		"shortcut-any": "N’importe quelle combinaison de touches peut lancer n’importe quelle action.",
+		"shortcut-search": "Ouvrir ce qui est sélectionné : un chemin ouvre le fichier, un lien ouvre le site, le reste lance une recherche sur le web.",
+		"shortcut-wrap": "Entourer la sélection de parenthèses, de guillemets ou d’emphase Markdown, dans n’importe quelle application.",
+		"personal-hotstrings": "Créer une hotstring en quelques secondes : choisir un déclencheur, écrire le texte, enregistrer. Elle fonctionne aussitôt, dans toutes les applications.",
+		"extreme-hotstrings": "Quelques touches, une phrase entière : les abréviations de la sélection s’étendent pendant qu’un compteur compare les touches frappées aux caractères écrits.",
+		"metrics": "Savoir comment se fait la frappe : le tableau de bord montre les frappes économisées, la vitesse, les mots les plus tapés, les raccourcis et la distance par doigt.",
+		"ai-predictions": "Une IA qui écrit en même temps : elle corrige la fin de la phrase et propose la suite. Une seule touche Tab accepte les deux.",
+		"ai-everywhere": "Toutes les applications, tous les systèmes : les prédictions apparaissent dans un terminal, un navigateur et une messagerie.",
+		"ai-local": "Des modèles locaux, ou l’API de son choix.",
+		"outro": "{@app}. Gratuit, privé et open source, sous Windows, macOS et Linux."
+	}
+}

@@ -1,0 +1,32 @@
+{
+	"en": [
+		"Ergoptia: type less, write more.",
+		"Works on every system: the same hotstring expands on Windows, then macOS, then Linux.",
+		"Shortcuts: with two or three screens, one shortcut sends the mouse cursor to the next screen.",
+		"Any key combination can run any action. Your keys, your rules.",
+		"Open anything selected: a file path opens the file, a link opens the site, anything else searches the web.",
+		"Wrap the selection in brackets, quotes or Markdown emphasis, in any app.",
+		"Create a hotstring in seconds: pick a trigger, write the text, save. It works at once, in every app.",
+		"A few keys, a whole phrase: abbreviations from the best-of list expand while a counter compares the keys struck with the characters written.",
+		"Know how you type: the typing dashboard shows the keystrokes saved, the speed, the most typed words, the shortcuts and the distance per finger.",
+		"An AI that writes along: it fixes the end of the sentence and suggests what comes next. One Tab accepts both.",
+		"Every app, every system: predictions appear in a terminal, a browser and a chat.",
+		"Local models, or the API of one's choice.",
+		"Ergoptia. Free, private and open source, on Windows, macOS and Linux."
+	],
+	"fr": [
+		"Ergoptia : taper moins, écrire plus.",
+		"Sur tous les systèmes : la même hotstring se déclenche sous Windows, puis macOS, puis Linux.",
+		"Raccourcis : avec deux ou trois écrans, un seul raccourci envoie le curseur de la souris sur l’écran suivant.",
+		"N’importe quelle combinaison de touches peut lancer n’importe quelle action.",
+		"Ouvrir ce qui est sélectionné : un chemin ouvre le fichier, un lien ouvre le site, le reste lance une recherche sur le web.",
+		"Entourer la sélection de parenthèses, de guillemets ou d’emphase Markdown, dans n’importe quelle application.",
+		"Créer une hotstring en quelques secondes : choisir un déclencheur, écrire le texte, enregistrer. Elle fonctionne aussitôt, dans toutes les applications.",
+		"Quelques touches, une phrase entière : les abréviations de la sélection s’étendent pendant qu’un compteur compare les touches frappées aux caractères écrits.",
+		"Savoir comment se fait la frappe : le tableau de bord montre les frappes économisées, la vitesse, les mots les plus tapés, les raccourcis et la distance par doigt.",
+		"Une IA qui écrit en même temps : elle corrige la fin de la phrase et propose la suite. Une seule touche Tab accepte les deux.",
+		"Toutes les applications, tous les systèmes : les prédictions apparaissent dans un terminal, un navigateur et une messagerie.",
+		"Des modèles locaux, ou l’API de son choix.",
+		"Ergoptia. Gratuit, privé et open source, sous Windows, macOS et Linux."
+	]
+}

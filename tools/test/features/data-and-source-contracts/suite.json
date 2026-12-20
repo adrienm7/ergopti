@@ -1240,6 +1240,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-video-product-names.cjs"],
 			"repro": "npm run test:video-product-names"
+		},
+		{
+			"id": "video-captions",
+			"ordinal": 823,
+			"name": "the promotional film's captions cover every film scene in English and French, follow its timing, keep the French impersonal and spaced, and their WebVTT files and transcript match the catalogs",
+			"cmd": "node",
+			"args": ["tools/test/test-video-captions.cjs"],
+			"repro": "npm run test:video-captions"
 		}
 	]
 }

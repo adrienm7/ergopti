@@ -50,6 +50,11 @@ not imported by other modules; it is run through the npm scripts below.
   demonstrate; their outputs come from the driver's own hotstring files.
 - `catalog/common/real/`: the unedited real-capture recordings and their
   `clips.json`, written by `npm run capture:screen`.
+- `catalog/languages/<language>/captions.json`: one caption per film scene,
+  `{@app}` for the application's name. `tools/codegen/codegen-video-captions.cjs`
+  (`npm run gen`) times them on the timeline and writes the site's WebVTT files
+  (`apps/site/src/web/static/media/film/captions.<code>.vtt`) and the page's
+  transcript; `test-video-captions` checks them.
 - `catalog/platforms/windows/scenarios.json`: the real-capture scenarios.
 - `_generated/driver-data.json`: written by `src/common/scripts/prepare.mjs`
   at every run, never edited.
@@ -94,6 +99,15 @@ Renders the film to `out/<asset stem>-promo.draft.mp4`, checks it for flicker
 (below), and only then moves it to `out/<asset stem>-promo.mp4`; the asset stem
 is the application's, from `manifest/products.json`, as is every name the film
 shows. `node src/common/scripts/render.mjs --out <folder>` writes elsewhere.
+
+```bash
+npm run poster
+```
+
+Renders the film's poster, one still of the opening scene, to
+`apps/site/src/web/static/media/film/poster.jpg`. The site shows it before the
+film plays and alone when a build has no release film; it is committed, so
+rerun this after changing the opening scene.
 
 ```bash
 npm run gifs

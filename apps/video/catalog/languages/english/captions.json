@@ -1,0 +1,18 @@
+{
+	"_comment": "The film's English captions, one per scene of the film (catalog/common/timeline.json), each describing what the scene shows. tools/codegen/codegen-video-captions.cjs writes them into the site's WebVTT files and transcript; a product name is written {@app}, never typed.",
+	"captions": {
+		"hook": "{@app}: type less, write more.",
+		"three-os": "Works on every system: the same hotstring expands on Windows, then macOS, then Linux.",
+		"shortcut-teleport": "Shortcuts: with two or three screens, one shortcut sends the mouse cursor to the next screen.",
+		"shortcut-any": "Any key combination can run any action. Your keys, your rules.",
+		"shortcut-search": "Open anything selected: a file path opens the file, a link opens the site, anything else searches the web.",
+		"shortcut-wrap": "Wrap the selection in brackets, quotes or Markdown emphasis, in any app.",
+		"personal-hotstrings": "Create a hotstring in seconds: pick a trigger, write the text, save. It works at once, in every app.",
+		"extreme-hotstrings": "A few keys, a whole phrase: abbreviations from the best-of list expand while a counter compares the keys struck with the characters written.",
+		"metrics": "Know how you type: the typing dashboard shows the keystrokes saved, the speed, the most typed words, the shortcuts and the distance per finger.",
+		"ai-predictions": "An AI that writes along: it fixes the end of the sentence and suggests what comes next. One Tab accepts both.",
+		"ai-everywhere": "Every app, every system: predictions appear in a terminal, a browser and a chat.",
+		"ai-local": "Local models, or the API of one's choice.",
+		"outro": "{@app}. Free, private and open source, on Windows, macOS and Linux."
+	}
+}

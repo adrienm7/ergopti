@@ -256,6 +256,14 @@ const GENERATORS = [
 		outputs: ['{metrics}/_generated/view/studio_ngrams_contract.lua']
 	},
 	{
+		script: 'codegen/codegen-video-captions.cjs',
+		outputs: [
+			'{site_media}/film/captions.en.vtt',
+			'{site_media}/film/captions.fr.vtt',
+			'{site.routes}/ergoptia/film-captions.json'
+		]
+	},
+	{
 		script: 'codegen/codegen-keystats-tokens.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/tokens_data.lua',
