@@ -1,5 +1,5 @@
 {
-	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates. remote_contracts are folders installed apps or pasted commands fetch from GitHub on a branch: once one moves, tools/build/build-remote-mirrors.cjs keeps a generated copy at each frozen path until the D8 window closes.",
+	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates. remote_contracts are folders installed apps or pasted commands fetch from GitHub on a branch: once one moves, tools/build/build-remote-mirrors.cjs keeps a generated copy at each frozen path until the D8 window closes; dropped lists the former paths the maintainer chose to stop serving before it (2026-12-20, docs/memory/maintainer-decisions.md).",
 	"schema": 1,
 	"roots": {
 		"site": "apps/site/src/web",
@@ -102,7 +102,7 @@
 		{ "url": "corpus/original/it", "from": "corpus.languages", "path": "italian/original" },
 		{ "url": "corpus/frequency", "from": "corpus.languages", "path": "*/frequency" },
 		{
-			"url": "src/shared/layouts/registry",
+			"url": "layouts/registry",
 			"from": "layouts.registry"
 		},
 		{
@@ -176,7 +176,7 @@
 			"to": "{lab.ui}/ergotype",
 			"from": ["{ergotype.engine}/src/common/engine", "{ergotype}/src/web"]
 		},
-		{ "to": "{lab.ui}/keyviz", "from": ["{keyviz}/src"] },
+		{ "to": "{lab.ui}/keyviz.css", "from": ["{keyviz}/src/web/keyviz.css"] },
 		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
 		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
 		{
@@ -373,7 +373,8 @@
 	"legacy": ["ergopti", "ergoptia", "site_static"],
 	"remote_contracts": {
 		"layouts.registry": {
-			"frozen": ["src/shared/layouts/registry", "static/layouts/registry"],
+			"frozen": ["packages/layout/layouts/catalog/common"],
+			"dropped": ["src/shared/layouts/registry", "static/layouts/registry"],
 			"until": "D8"
 		},
 		"ergopti.linux": {

@@ -37,7 +37,6 @@ local function recorded(script)
 		local keystats = require(keystats_name)
 		keystats.init({ sqlite_path = "/tmp/ergopti_keystats_windows_mock.sqlite" })
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		script(keystats)
 		keystats.flush()
 		for _, entry in ipairs(fake_writer.window_switches) do rows[#rows + 1] = entry.row end

@@ -19,8 +19,10 @@ The public entry is `catalog/common/index.json`, the generated catalogue: one
 entry per layout with its file, checksum, size, licence and metadata. Each
 layout folder it names is part of the API too: `<id>/<id>.keylayout`,
 `<id>/meta.toml`, `<id>/manifest.toml` and its extension files. Installed
-apps read this folder over raw.githubusercontent.com, so its earlier paths stay
-served as mirrors (`remote_contracts` of `manifest/paths.json`).
+apps read this folder over raw.githubusercontent.com at the path their
+`registry.folder` names, so moving it cuts the catalogue of every app released
+before the move (the maintainer dropped the earlier paths' mirrors on
+2026-12-20), and the site serves it at `/layouts/registry/`.
 
 ## Data
 

@@ -4,8 +4,7 @@
 --- MODULE: Isolated Native Keystats Fixture
 --- DESCRIPTION:
 --- Gives a scenario independent collector and SQLite owners, waits for exact
---- native retirement, and observes reset/flush acknowledgements through libuv.
---- Business session resets preserve history and cannot serve as test cleanup.
+--- native retirement, and observes flush acknowledgements through libuv.
 --- ==============================================================================
 
 local M = {}
@@ -106,18 +105,6 @@ function M.with(body)
 	package.loaded["core.fs.adapters.storage"] = previous_storage
 	if not ok then error(err, 0) end
 	if not cleanup_ok then error(cleanup_err, 0) end
-end
-
---- Observes native COMMIT and cleanup before accepting a business reset.
---- @param collector table Isolated collector.
---- @return boolean acknowledged
-function M.reset(collector)
-	local acknowledged = await_native(collector, function()
-		collector.pump_flush()
-		return collector.reset_session()
-	end, collector.reset_session())
-	helpers.assert_true(acknowledged, "native COMMIT and cleanup must acknowledge the reset")
-	return acknowledged
 end
 
 --- Waits for a dispatched native flush before reading a merged projection.

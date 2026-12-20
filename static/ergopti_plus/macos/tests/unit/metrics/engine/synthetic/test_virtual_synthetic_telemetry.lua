@@ -123,40 +123,6 @@ helpers.describe("keystats: virtual synthetic telemetry for clipboard output", f
 			"the keystats guard must fail if a sibling aggregation route precedes tag rejection")
 	end)
 
-	helpers.it("does not restore an earlier synthetic session after reset", function()
-		local fixture = fixture_module.load_keystats()
-		fixture.state.is_enabled = true
-		fixture.keystats.notify_synthetic("xy", "hotstring", 0, "case", "xy", false)
-		helpers.assert_eq(fixture.keystats.reset_session(), true)
-		fixture.drain()
-		helpers.assert_eq(#fixture.flushes[#fixture.flushes].events, 2, "accepted history must still drain")
-		helpers.assert_eq(fixture.state.session_start_time, 0)
-		helpers.assert_eq(fixture.state.session_last_active, 0)
-		helpers.assert_eq(#fixture.state.recent_typing_eff, 0)
-	end)
-
-	helpers.it("keeps only the new synthetic WPM samples after a reset", function()
-		local fixture = fixture_module.load_keystats()
-		fixture.state.is_enabled = true
-		local original_clock = fixture.hs.timer.absoluteTime
-		local now = 1000000000
-		fixture.hs.timer.absoluteTime = function() return now end
-		fixture.keystats.notify_synthetic("old", "hotstring", 0, nil, "old", false)
-		helpers.assert_eq(fixture.keystats.reset_session(), true)
-		now = 2000000000
-		fixture.keystats.notify_synthetic("new", "hotstring", 0, nil, "new", false)
-		fixture.drain()
-		fixture.hs.timer.absoluteTime = original_clock
-		local old, new = fixture.flushes[#fixture.flushes - 1], fixture.flushes[#fixture.flushes]
-		helpers.assert_eq(old.events[1][1], "o")
-		helpers.assert_eq(new.events[1][1], "n")
-		helpers.assert_eq(#old.events, 3)
-		helpers.assert_eq(#new.events, 3)
-		helpers.assert_eq(fixture.state.session_start_time, 0, "synthetic text opens no typing session")
-		helpers.assert_eq(fixture.state.session_last_active, 0)
-		helpers.assert_eq(fixture.state.recent_typing_eff, { 2000, 2000, 2000 })
-	end)
-
 	helpers.it("does not reopen an idle-expired session when a synthetic builder drains", function()
 		local fixture = fixture_module.load_keystats()
 		fixture.state.is_enabled = true

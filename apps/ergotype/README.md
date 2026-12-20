@@ -38,8 +38,10 @@ npm run test:ergotype
 npm run test:browser:ergotype
 ```
 
-They live under `tools/test/`; the browser test needs the Playwright
-Chromium on every platform.
+They live in this module: `tests/web/integration/` checks the page's
+wiring on the real library, corpus and keyviz with Node, and
+`tests/web/e2e/` drives the page in the Playwright Chromium, on every
+platform.
 
 ## How to add…
 

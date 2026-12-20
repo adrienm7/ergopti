@@ -185,7 +185,6 @@ helpers.describe("keystats llm events: the recorder buffers and flushes them onc
 			local keystats = require(keystats_name)
 			keystats.init({ sqlite_path = "/tmp/ergopti_keystats_llm_mock.sqlite" })
 			require("tests.support.metrics.consent_fixture").enable(keystats)
-			keystats.reset_session()
 			keystats.record_llm_event("org.mozilla.firefox", "generation", { count = 2, prompt_tokens = 5, completion_tokens = 7, total_tokens = 12 })
 			keystats.record_llm_event("org.mozilla.firefox", "suggested", { count = 2 })
 			keystats.record_llm_event("org.mozilla.firefox", "accepted", { prediction = "salut", all_predictions = { "salut", "yo" }, chosen_index = 1, deletes = 2 })

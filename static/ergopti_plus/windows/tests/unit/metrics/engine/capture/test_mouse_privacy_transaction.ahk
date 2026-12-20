@@ -537,11 +537,9 @@ _KLMS_ParkTickUnderPause() {
 	for Field in Fields
 		Saved[Field] := KLMouse.%Field%
 	SavedInitialized := Keystats.initialized
-	SavedCollection := KLCollection.suspended
 	WasSuspended := A_IsSuspended
 	try {
 		Keystats.initialized := true
-		KLCollection.suspended := false
 		for Paused in [true, false] {
 			Recorder := {Calls: [], Distances: []}
 			KLMouse.prev_x := 0, KLMouse.prev_y := 0, KLMouse.prev_initialized := true
@@ -566,7 +564,6 @@ _KLMS_ParkTickUnderPause() {
 		for Field, Value in Saved
 			KLMouse.%Field% := Value
 		Keystats.initialized := SavedInitialized
-		KLCollection.suspended := SavedCollection
 	}
 }
 Test("keystats_mouse: a paused park tick accumulates no distance (mouse-park-distance-no-gate)", _KLMS_ParkTickUnderPause)
@@ -587,7 +584,7 @@ Test("scroll: compensated burst retires timing (scroll-zero-net-lifecycle)",
 
 
 ; Scroll hooks and the burst flush timer bypass native Suspend. While capture is
-; held (driver suspended or metrics paused) the accumulator must count nothing
+; held (driver suspended) the accumulator must count nothing
 ; and arm no timer, and a flush must publish nothing and retire the burst so a
 ; post-resume flush does not measure the pause (mouse-handlers-bypass-suspend,
 ; keystats-mouse-scroll-suspend-reset).
@@ -622,22 +619,14 @@ _KLMS_SuspendedFlushAction(Recorder) {
 Test("mouse: a flush while suspended publishes nothing and retires the burst (keystats-mouse-scroll-suspend-reset)",
 	_KLMS_WithState.Bind(5, 0, 1000, 1000, _KLMS_SuspendedFlushAction))
 
-; Every mouse guard names KL_CaptureHeld, so it must hold for both pauses.
-_KLMS_CaptureHoldCoversBothPauses() {
+; Every mouse guard names KL_CaptureHeld, so it must follow native Suspend.
+_KLMS_CaptureHoldFollowsSuspend() {
 	WasSuspended := A_IsSuspended
-	WasPaused := KLCollection.suspended
 	try {
 		Suspend(false)
-		KLCollection.suspended := false
-		AssertFalse(KL_CaptureHeld(), "capture is open while neither pause is active")
+		AssertFalse(KL_CaptureHeld(), "capture is open while the driver runs")
 		Suspend(true)
 		AssertTrue(KL_CaptureHeld(), "capture is held while the driver is suspended")
-		Suspend(false)
-		KLCollection.suspended := true
-		AssertTrue(KL_CaptureHeld(), "capture is held while the user pauses metrics")
-	} finally {
-		KLCollection.suspended := WasPaused
-		Suspend(WasSuspended)
-	}
+	} finally Suspend(WasSuspended)
 }
-Test("mouse: the capture-hold gate covers native Suspend and the metrics pause", _KLMS_CaptureHoldCoversBothPauses)
+Test("mouse: the capture-hold gate follows native Suspend", _KLMS_CaptureHoldFollowsSuspend)

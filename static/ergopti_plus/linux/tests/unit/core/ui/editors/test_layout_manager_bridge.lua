@@ -837,13 +837,15 @@ helpers.describe("layout editor menu row (Linux)", function()
 				return true
 			end } })
 			local I18n = require("core.i18n.engine.i18n")
-			local studio, layout_index, studio_index = nil, nil, nil
+			local studio, layout_index, studio_index, trainer_index = nil, nil, nil, nil
 			for index, top in ipairs(items) do
 				if top.title == I18n.get("menu.layout.title") then layout_index = index end
 				if top.title == I18n.get("menu.studio.title") then studio, studio_index = top, index end
+				if top.title == I18n.get("menu.typing_trainer.title") then trainer_index = index end
 			end
 			helpers.assert_eq(type(studio), "table", "the Ergopti Studio row reaches the tray root")
-			helpers.assert_eq(studio_index + 1, layout_index, "the row comes right before the keyboard layout group")
+			helpers.assert_eq(studio_index + 1, layout_index, "the keyboard layout group follows the Studio row")
+			helpers.assert_eq(layout_index + 1, trainer_index, "the typing trainer row follows them")
 			helpers.assert_eq(studio.menu, nil, "the row is a command, not a submenu")
 			helpers.assert_eq(type(studio.fn), "function")
 			studio.fn()

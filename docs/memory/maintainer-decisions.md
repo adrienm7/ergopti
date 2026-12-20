@@ -3771,13 +3771,13 @@ ledger's trailing open transaction or a NUL hole from an interrupted append.
 4. Windows: a ledger ending inside an open transaction or a NUL hole keeps the
    last-good projection and logs the error; the reader's image is private.
 
-**User actions.** Reset (end the typing session, nothing stored is deleted: the
-existing `metrics_reset_session`), export (a copy of the stored data) and purge
-(delete the stored data) all go through the single owning writer, never through a
-second process opening the store, and each asks for confirmation naming what is
-deleted. Reset exists on all three drivers. Export and purge are decided but not
-built: they follow once the writer-side protocol (flush settled, then act, then
-receipt) is written for each driver (see TODO).
+**User actions.** Export (a copy of the stored data) and purge (delete the
+stored data) go through the single owning writer, never through a second process
+opening the store, and each asks for confirmation naming what is deleted. They
+are decided but not built: they follow once the writer-side protocol (flush
+settled, then act, then receipt) is written for each driver (see TODO). The
+session reset that stood beside them was removed on 2026-12-20 (« No collection
+pause or session reset in the Metrics menu »).
 
 Pinned by `test_keystats_sqlite_read_concurrency.lua` (Linux, real `sqlite3`: held
 lock, hot journal) and `test_sqlite_reader_busy_wait.lua` (macOS).
@@ -4525,3 +4525,25 @@ Dock frame and their taskbar or panel spans the screen with the tray and clock
 at its right end, so the pill sits in the work area's corner above it, never
 sized to the band. Action: never size or place the widget from the bottom band
 alone; give it the Dock's own frame or the corner.
+
+## The remote-contract mirrors are dropped before D8 (2026-12-20)
+
+Asked whether `static/` and `src/` may go before the D8 window (two stable releases or 60 days), the maintainer
+answered « Tout supprimer maintenant »: the layout registry mirrors at `src/shared/layouts/registry` and
+`static/layouts/registry` are removed, and `static/ergopti/linux` moves without a mirror. Installed v1.2.0 and
+v1.2.1-dev apps lose the remote layout catalogue until they update, and the Linux `curl` command pasted before the move
+stops working. `manifest/paths.json` lists the removed paths as `dropped` in their contract, which
+`tools/test/test-remote-mirrors.cjs` accepts in place of a mirror; the registry's current path stays frozen. Action:
+keep a mirror for any later move of a contract folder unless the maintainer drops it again, and never list a path as
+`dropped` without that decision.
+
+## No collection pause or session reset in the Metrics menu (2026-12-20)
+
+The maintainer removed the « Collecte des données » section of the Metrics menu, its « Suspendre la collecte » row
+(`metrics_suspend`) and its « Réinitialiser la session » row (`metrics_reset_session`), on Windows, macOS and Linux,
+with the pause state, the session reset and their engine functions behind them. Pausing is the same as turning
+Métriques off; the private-browsing, secure-field and system-authentication filters already exclude sensitive input;
+and Ergotype covers fresh typing measurements. The driver pause (Suspend) still stops capture through
+`KL_CaptureHeld` on Windows, the script pause on macOS and `set_script_paused` on Linux. Pinned by
+`tools/test/test-metrics-collection-controls.cjs`. Action: do not re-add a user collection pause or a session reset;
+point a user who wants either to the Métriques switch or to Ergotype.

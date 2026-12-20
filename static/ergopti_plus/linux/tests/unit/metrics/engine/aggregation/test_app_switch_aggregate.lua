@@ -46,7 +46,6 @@ local function with_writer(body)
 		local keystats = require(logger_name)
 		keystats.init({ sqlite_path = "/tmp/ergopti_switch_probe.sqlite" })
 		require("tests.support.metrics.consent_fixture").enable(keystats)
-		keystats.reset_session()
 		body(keystats)
 	end)
 

@@ -460,6 +460,7 @@ const APPROVED_TOP_LEVEL = [
 	SEPARATOR,
 	'ergopti_studio',
 	'keyboard_layout',
+	'typing_trainer',
 	'hotstrings',
 	'metrics',
 	SEPARATOR,

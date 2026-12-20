@@ -440,7 +440,7 @@ _KLF_BackspaceUnicodeScalar() {
 Test("keystats input: Backspace preserves complete Unicode scalars (keystats-backspace-unicode)",
 	_KLF_WithState.Bind(_KLF_BackspaceUnicodeScalar))
 
-; The pause and session-reset sequences drive this same hook, so they share its
+; The capture-hold gate this hook asks is tested beside it, so it shares its
 ; reachability from the runner.
 #Include capture/test_collection.ahk
 
@@ -451,16 +451,13 @@ _KLF_SyntheticSessionBoundary(Mode) {
 	AssertEqual(1000, KLWatch.last_authorized_tick, "the real manual callback retains accepted session activity")
 	AssertTrue(KLWatch.is_session_active)
 	ExpectedDuration := 900
-	if Mode == "pointer-reset" {
+	LastActivity := 1000
+	if Mode == "pointer-idle" {
 		AssertTrue(KL_Watchers_OnPointer(0, 1200), "actual pointer activity must extend the existing session")
 		ExpectedDuration := 1100
+		LastActivity := 1200
 	}
-	Resets := []
-	if Mode == "idle"
-		KL_Watchers_IdleTick(1000 + KLWatchConst.SESSION_TIMEOUT_MS + 1)
-	else
-		AssertTrue(KL_ResetSession(() => true, 0, () => Resets.Push(true)),
-			"the genuine session closer must accept reset after a synthetic clock retirement")
+	KL_Watchers_IdleTick(LastActivity + KLWatchConst.SESSION_TIMEOUT_MS + 1)
 	AssertFalse(KLWatch.is_session_active, "the session must close without a subsequent manual key")
 	AssertFalse(KLWatch.is_idle, "paired idle state must retire with the session")
 	Ends := []
@@ -469,10 +466,9 @@ _KLF_SyntheticSessionBoundary(Mode) {
 			Ends.Push(Row)
 	AssertEqual(1, Ends.Length, "the recording queue boundary must receive one session end")
 	AssertEqual(ExpectedDuration, Ends[1]["duration_ms"], "duration uses accepted activity rather than the zero sentinel")
-	AssertEqual(Mode == "idle" ? 0 : 1, Resets.Length, "explicit reset acknowledges WPM exactly once")
 	AssertEqual(0, KLHook.last_tick, "session closure preserves the next physical key's zero-delay restart")
 }
-for _KLF_SessionMode in ["idle", "reset", "pointer-reset"]
+for _KLF_SessionMode in ["idle", "pointer-idle"]
 	Test("keystats session: synthetic clock retirement supports " . _KLF_SessionMode,
 		_KLF_WithState.Bind(_KLF_SyntheticSessionBoundary.Bind(_KLF_SessionMode)))
 

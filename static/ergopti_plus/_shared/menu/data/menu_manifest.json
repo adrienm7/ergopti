@@ -318,6 +318,12 @@
 			"boot_deferred": true
 		},
 		{
+			"type": "command",
+			"id": "typing_trainer",
+			"i18n": "menu.typing_trainer.title",
+			"boot_deferred": true
+		},
+		{
 			"type": "group",
 			"id": "hotstrings",
 			"i18n": "menu.hotstrings.title",
@@ -2623,23 +2629,6 @@
 		},
 		{
 			"type": "---"
-		},
-		{
-			"type": "section_header",
-			"i18n": "menu.metrics.header_collection"
-		},
-		{
-			"type": "check",
-			"id": "metrics_suspend",
-			"i18n": "menu.metrics.suspend_collection",
-			"checked_when": [
-				"metrics_suspended"
-			]
-		},
-		{
-			"type": "command",
-			"id": "metrics_reset_session",
-			"i18n": "menu.metrics.reset_session"
 		},
 		{
 			"type": "list",

@@ -201,7 +201,17 @@ the folder from the generated constant from the bridge release on; the old
 folder stays as a generated mirror on `main` and `dev` (a copy that
 `build-remote-mirrors.cjs` writes and the no-drift gate checks) until the
 rename plan's D8 window (two stable releases or 60 days) closes, after which
-`remote_contracts` drops it. Recommended later step (not in this campaign):
+`remote_contracts` drops it.
+
+Maintainer decision of 2026-12-20: the D8 window is not waited for. The
+registry mirrors at `src/shared/layouts/registry` and
+`static/layouts/registry` are removed now (listed as `dropped` in the
+contract), and `static/ergopti/linux` moves without a mirror, so `static/`
+and `src/` leave the repository at once. Installed v1.2.0 and v1.2.1-dev apps
+lose the remote layout catalogue until they update, and the Linux `curl`
+command pasted from the site before the move stops working; the site shows
+the new command. The current registry path stays a contract, so a later move
+needs a mirror again. Recommended later step (not in this campaign):
 serve the registry from ergopti.fr through the public map, so a repository
 move never again touches a client URL.
 
@@ -648,12 +658,13 @@ installers and sources in `catalog/platforms/windows/`, the macOS bundles in
 `layouts.windows_installers`, `layouts.macos_bundles` and
 `layouts.macos_archive`; the site keeps their `/ergopti/windows/`,
 `/ergopti/macos/bundles/` and `/ergopti/macos/0_old/` URLs through public map
-entries. Three folders stay on purpose: `static/ergopti/linux` (a remote
-contract, and the installer reads the XKB files beside it, so it moves with
-the Linux app batch), `src/shared/layouts/registry` and
-`static/layouts/registry` (the generated mirrors of `layouts.registry` until
-D8, not leftovers), and `static/ergopti_plus/old` (the site's kalamine
-version list and the keylayout parity test still read it).
+entries. The registry mirrors `src/shared/layouts/registry` and
+`static/layouts/registry` were then removed by the maintainer's decision of
+2026-12-20 (section 1.6), which took `src/` and `static/layouts` with them.
+`static/ergopti/linux` (the installer reads the XKB files beside it, and the
+Linux driver reaches it by relative path) moves after the app batch, and
+`static/ergopti_plus/old` (the site's kalamine version list and the keylayout
+parity test still read it) goes with the app.
 
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its

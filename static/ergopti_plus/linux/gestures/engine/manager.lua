@@ -491,6 +491,7 @@ local OPEN_WINDOW = {
 	["open_model_browser"]       = "model_browser",
 	["open_changelog"]           = "changelog",
 	["open_healthcheck"]         = ConfigKeys.COMMAND.HEALTHCHECK,
+	["open_typing_trainer"]      = "ergotype",
 }
 
 --- The pages whose opener is not the manager's show(), by app name: the

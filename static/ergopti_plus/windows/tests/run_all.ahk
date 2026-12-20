@@ -986,6 +986,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk
 #Include ../layouts/ui/layout_manager/init.ahk
 #Include ../layouts/ui/layout_manager/editor_window.ahk
+#Include ../layouts/ui/typing_trainer_window.ahk
 #Include ../layouts/ui/layout_manager/composer.ahk
 #Include ../layouts/ui/layout_manager/composer_check.ahk
 #Include ../layouts/ui/layout_manager/source_store.ahk
@@ -1003,6 +1004,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_composer_check.ahk
 #Include unit/layouts/engine/registry/test_source_store.ahk
 #Include unit/layouts/engine/registry/test_composer_source.ahk
+#Include unit/layouts/ui/test_typing_trainer_window.ahk
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
 #Include unit/layouts/engine/registry/test_source_emulation.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk

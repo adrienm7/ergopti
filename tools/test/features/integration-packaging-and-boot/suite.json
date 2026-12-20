@@ -228,6 +228,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-native-missing-acl-is-empty.cjs"],
 			"repro": "node tools/test/test-native-missing-acl-is-empty.cjs"
+		},
+		{
+			"id": "js-0567",
+			"ordinal": 830,
+			"name": "every macOS helper bundle the build produces or installs declares LSUIElement or LSBackgroundOnly",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-background-bundles.cjs"],
+			"repro": "node tools/test/test-macos-background-bundles.cjs",
+			"requires": ["python3"]
 		}
 	]
 }

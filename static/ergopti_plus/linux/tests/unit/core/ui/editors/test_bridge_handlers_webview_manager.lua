@@ -175,23 +175,23 @@ helpers.describe("ui.bridge_handlers", function()
 		helpers.it("a hostile page reads no metrics and mutates no collection state", function()
 			local state = build_mock_state()
 			local reads = 0
-			local resets = 0
+			local edits = 0
 			state.keystats.export_metrics = function()
 				reads = reads + 1
 				return { secret = true }
 			end
-			state.keystats.reset_session = function() resets = resets + 1 end
+			state.keystats.set_app_category = function() edits = edits + 1 end
 			wm.set_daemon_state(state)
 
 			local stolen = wm.route_message("action_picker", "metrics_typing_bridge",
 				{ action = "range", start_date = "2026-01-01", end_date = "2026-12-31" })
-			local reset_reply = wm.route_message("metrics_typing", "metrics_apps_bridge",
-				{ action = "reset" })
+			local edit_reply = wm.route_message("metrics_typing", "metrics_apps_bridge",
+				{ action = "edit", app = "firefox", cat = "Work" })
 
 			helpers.assert_eq(stolen, nil, "a foreign metrics bridge yields no response")
-			helpers.assert_eq(reset_reply, nil, "a foreign mutation bridge yields no response")
+			helpers.assert_eq(edit_reply, nil, "a foreign mutation bridge yields no response")
 			helpers.assert_eq(reads, 0, "the metrics collection was not read")
-			helpers.assert_eq(resets, 0, "the metrics collection was not reset")
+			helpers.assert_eq(edits, 0, "no application category was written")
 		end)
 
     helpers.it("the numeric prompt owns the bridge omitted by the old global list", function()
@@ -627,20 +627,10 @@ helpers.describe("ui.bridge_handlers", function()
       helpers.assert_true(type(result) == "table")
       helpers.assert_eq(result.metrics_manifest["2026-07-18"].firefox.chars, 20)
     end)
-    helpers.it("'reset' action works", function()
-      local result = handler.on_message({ action = "reset" }, state)
-      helpers.assert_true(type(result) == "table")
-      helpers.assert_true(type(result.metrics_manifest) == "table")
-    end)
-    helpers.it("'pause' action works", function()
-      local result = handler.on_message({ action = "pause" }, state)
-      helpers.assert_true(type(result) == "table")
-      helpers.assert_true(result.suppressed)
-    end)
-    helpers.it("'resume' action works", function()
-      local result = handler.on_message({ action = "resume" }, state)
-      helpers.assert_true(type(result) == "table")
-      helpers.assert_eq(result.suppressed, false)
+    helpers.it("refuses the retired reset, pause and resume actions", function()
+      for _, action in ipairs({ "reset", "pause", "resume" }) do
+        helpers.assert_eq(handler.on_message({ action = action }, state), nil, action .. " is no bridge action")
+      end
     end)
     helpers.it("returns safe defaults when keystats absent", function()
       local result = handler.on_message("ready", {})

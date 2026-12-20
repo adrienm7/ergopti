@@ -47,13 +47,13 @@ The code is organised in modules, apps and packages, each with its own
 `module.json`, README and tests. [docs/WHERE.md](docs/WHERE.md), generated from
 the module manifests, lists every module and says where each task is done.
 
-| Folder                                                                   | What it holds                                                                                                   |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| [`apps/`](apps)                                                          | The applications: the [website](apps/site/README.md) and the [promotional video](apps/video/README.md)          |
-| [`packages/`](packages)                                                  | Reusable packages in four groups (`layout`, `analysis`, `features`, `services`), published as `@ergopti/<name>` |
-| [`static/ergopti_plus/`](static/ergopti_plus)                            | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`_shared`)                         |
-| [`static/ergopti/`](static/ergopti), [`static/layouts/`](static/layouts) | The Ergopti layout files per OS and the layout catalogue                                                        |
-| [`tools/`](tools), [`docs/`](docs/README.md)                             | Builds, generators, gates and tests; the engineering documentation                                              |
+| Folder                                        | What it holds                                                                                                   |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [`apps/`](apps)                               | The applications: the [website](apps/site/README.md) and the [promotional video](apps/video/README.md)          |
+| [`packages/`](packages)                       | Reusable packages in four groups (`layout`, `analysis`, `features`, `services`), published as `@ergopti/<name>` |
+| [`static/ergopti_plus/`](static/ergopti_plus) | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`_shared`)                         |
+| [`static/ergopti/`](static/ergopti)           | The Linux layout installer and XKB generator, until they move into `packages/layout`                            |
+| [`tools/`](tools), [`docs/`](docs/README.md)  | Builds, generators, gates and tests; the engineering documentation                                              |
 
 ## Contributing
 
