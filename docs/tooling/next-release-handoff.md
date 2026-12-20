@@ -81,7 +81,9 @@ Decisions to know:
 The owned runtime trusts only the stable certificate the CI signs with: the install role takes the helper only when
 it carries the launcher's own certificate leaf, the installed-source capture (`OwnedRuntimeInstalledPeerOwner`) needs
 the same leaf, and the manifest pins it in `capture.requirement`. An ad hoc developer app answers
-`refused|launcher_unsigned` (`install_launcher=refused:adhoc`). Maintainer decision (2026-11-04): the Mac runs the
+`refused|launcher_unsigned` (`install_launcher=refused:adhoc`). Every other refusal of the signed launcher names its own guard
+(`launcher_tree_refused-<check>`, `launcher_path_translocated`, `launcher_signature_invalid-status-<OSStatus>`…),
+in the install answer, the log, the progress window's sentence and the field check's `install_cause`. Maintainer decision (2026-11-04): the Mac runs the
 signed dev build CI publishes (same certificate as main), and the collector's `--installed` mode reports from it.
 No Developer ID for now: one administrator prompt and separate Login Items rows stay (TODO « Owned runtime with a
 Developer ID »).

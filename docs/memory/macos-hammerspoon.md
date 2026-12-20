@@ -2154,6 +2154,21 @@ no extended ACL. Reading that as a refusal made every owned-runtime check fail
 in milliseconds with "protection"; treat it as the empty ACL, and refuse only
 other errors.
 
+### project-macos-home-folder-acl-is-deny-only
+
+Every macOS home folder (and ~/Desktop, ~/Documents, ~/Library…) carries
+`group:everyone deny delete`. The launcher's publisher identity anchors its
+bundle with an unprotected `OwnedRuntimeInstallTree`, whose `verifyAnchor`
+checked every ancestor for the empty ACL: a CI-signed app in ~/Applications,
+where `UserOwnedLocationRelocation` moves an app the account cannot update,
+was refused by the install, the lease and the capture (field report
+2026-12-20, read as `launcher_unsigned`). An unprotected tree's ancestors now
+admit an ACL whose every entry is a deny entry; an allow entry, an ACL on a
+tree node, and any ACL in a protected tree stay refused. Action: never require
+the empty ACL above a user-owned location, and name the check
+(`OwnedRuntimeInstallTrail.lastRefusal`) in any refusal of the launcher
+identity (`OwnedRuntimePublisherRefusal`).
+
 ### project-macos-lua-tests-run-on-lua54
 
 The Hammerspoon test harness needs Lua 5.4 (`table.pack`, native bitwise
