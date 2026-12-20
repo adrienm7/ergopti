@@ -349,7 +349,7 @@ helpers.describe("run_apple_shortcut runs a library shortcut through its owner (
 
 	helpers.it("lists the library for the editor with each identifier", function()
 		with_world(function(world)
-			world.library = { { id = SHORTCUT_ID, name = "Resize Image" }, { id = OTHER_ID, name = "Ergopti Field Test" } }
+			world.library = { { id = SHORTCUT_ID, name = "Resize Image" }, { id = OTHER_ID, name = require("core.text.engine.identifiers").product_names.app .. " Field Test" } }
 			local listed
 			helpers.assert_eq(world.Shortcut.list(function(rows) listed = rows end), true)
 			helpers.assert_eq(listed, world.library)

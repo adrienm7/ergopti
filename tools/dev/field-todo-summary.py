@@ -35,9 +35,48 @@ import glob
 import json
 import os
 import re
+import runpy
 import sys
 
 REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib", "_generated")
+)
+from repo_paths import IDS, rel  # noqa: E402  (the generated path projection)
+
+# A coverage text names a product through a placeholder ({@app}), as the locale
+# catalogues do, so a product rename needs no edit there. The names come from
+# the generated identifiers beside the locales, whose shared folder is found by
+# its role so no product name is typed here.
+_SHARED_IDS = [path_id for path_id in IDS if path_id.endswith(".shared")]
+if len(_SHARED_IDS) != 1:
+    raise SystemExit(f"expected one .shared path id, found {_SHARED_IDS}")
+PRODUCT_NAMES = runpy.run_path(
+    os.path.join(REPO_ROOT, rel(_SHARED_IDS[0], "core/text/data/identifiers.py"))
+)["PRODUCT_NAMES"]
+_PLACEHOLDER = re.compile(r"\{@([a-z][a-z0-9_]*)\}")
+
+
+def fill_products(value):
+    """Every {@name} of a loaded declaration, filled with its product name.
+
+    An unknown placeholder raises: a typo must not reach a report unfilled.
+    """
+    if isinstance(value, str):
+
+        def name(match):
+            if match.group(1) not in PRODUCT_NAMES:
+                raise SystemExit(f"unknown product placeholder {match.group(0)}")
+            return PRODUCT_NAMES[match.group(1)]
+
+        return _PLACEHOLDER.sub(name, value)
+    if isinstance(value, list):
+        return [fill_products(item) for item in value]
+    if isinstance(value, dict):
+        return {key: fill_products(item) for key, item in value.items()}
+    return value
+
+
 # Per OS: the coverage table, the step declarations (the driver's field run and
 # the collector's own guided and probe steps), the result folders of a report
 # and the documentation that carries the generated table.
@@ -408,7 +447,8 @@ def main(argv):
     )
     args = parser.parse_args(argv)
     target = TARGETS[args.os]
-    coverage, spec = load(os.path.join(REPO_ROOT, target["coverage"])), load_specs(target)
+    coverage = fill_products(load(os.path.join(REPO_ROOT, target["coverage"])))
+    spec = fill_products(load_specs(target))
     if args.doc:
         print(render_doc_table(coverage, spec))
         return 0

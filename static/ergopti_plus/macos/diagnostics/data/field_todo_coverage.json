@@ -588,7 +588,7 @@
 					"report": ["field_test_run"]
 				}
 			],
-			"condition": "A no-op shortcut named Ergopti Field Test in Shortcuts (created once)."
+			"condition": "A no-op shortcut named {@app} Field Test in Shortcuts (created once)."
 		},
 		{
 			"id": "pac_unusable",
