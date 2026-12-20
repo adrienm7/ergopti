@@ -6595,7 +6595,8 @@ function languageParentSource(source, driver) {
 		// « Detailed log » follows the Feedback block and opens the Logs section.
 		assert.equal(hand[code].linux[5], locale['menu.debug.detailed_log']);
 		assert.equal(hand[code].tests, locale['menu.debug.tests']);
-		assert.equal(hand[code].hs[7], hand[code].linux[5]);
+		// Both drivers open Debug with the same Feedback and Logs rows (2026-12-19).
+		assert.equal(hand[code].hs[5], hand[code].linux[5]);
 	}
 	function tokenDepths(tokens) {
 		let depth = 0,

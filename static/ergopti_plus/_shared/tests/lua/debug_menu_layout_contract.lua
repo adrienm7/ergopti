@@ -29,15 +29,17 @@ local function position_of(rows, text)
 end
 
 --- Asserts the Debug layout: reporting a bug and suggesting a feature before
---- the logs, then one separator and the Diagnostics group closing the menu
---- (2026-12-03): its title, the diagnostics window, the field report row and the
---- « Tests » submenu, which holds every check (in its titled groups) and nothing
---- else, and no separator out of place anywhere.
+--- the logs, then one separator and the Diagnostics group (2026-12-03): its
+--- title, the diagnostics window, the field report row and the « Tests »
+--- submenu, which holds every check (in its titled groups) and nothing else.
+--- The driver's own developer tools, where it has any, follow under their own
+--- title (maintainer decision, 2026-12-19); no separator is out of place.
 --- @param helpers table
 --- @param rows table Built Debug rows.
---- @param captions table { diagnostics, report, suggest, logs, field_report, tests, checks }:
+--- @param captions table { diagnostics, report, suggest, logs, field_report, tests, checks, developer }:
 ---   exact titles; `checks` lists the titles the Tests submenu holds, in order
----   (its group headers and separators included).
+---   (its group headers and separators included); `developer` lists the rows
+---   after « Tests » (separator, title, tools), empty for a driver without any.
 --- @param state string The state under test, for the failure message.
 function M.assert_layout(helpers, rows, captions, state)
 	Ai.assert_clean_separators(helpers, rows, state)
@@ -48,13 +50,22 @@ function M.assert_layout(helpers, rows, captions, state)
 	helpers.assert_true(diagnostics and report and suggest and logs, state .. ": the user-facing rows are drawn")
 	helpers.assert_true(report < suggest and suggest < logs and logs < diagnostics,
 		state .. ": report and suggest come first, then the logs, then the diagnostics")
-	local tests = rows[#rows]
-	helpers.assert_eq(tests.title, captions.tests, state .. ": the Tests submenu closes Debug")
-	helpers.assert_eq(rows[#rows - 1].title, captions.field_report, state .. ": the field report row stands just before Tests")
-	helpers.assert_eq(diagnostics, #rows - 2, state .. ": the diagnostics window opens the last group")
-	helpers.assert_true(rows[#rows - 3].disabled == true and rows[#rows - 3].fn == nil,
-		state .. ": the Diagnostics title heads the last group")
-	helpers.assert_true(is_separator(rows[#rows - 4]), state .. ": one separator sets the Diagnostics group apart")
+	local developer = assert(captions.developer, state .. ": the developer rows are declared")
+	local last = #rows - #developer
+	local trailing = {}
+	for index = last + 1, #rows do trailing[#trailing + 1] = rows[index].title end
+	helpers.assert_eq(trailing, developer, state .. ": only the developer tools follow Tests")
+	if #developer > 0 then
+		helpers.assert_true(rows[last + 2].disabled == true and rows[last + 2].fn == nil,
+			state .. ": the developer tools title is inert")
+	end
+	local tests = rows[last]
+	helpers.assert_eq(tests.title, captions.tests, state .. ": the Tests submenu closes the Diagnostics group")
+	helpers.assert_eq(rows[last - 1].title, captions.field_report, state .. ": the field report row stands just before Tests")
+	helpers.assert_eq(diagnostics, last - 2, state .. ": the diagnostics window opens the Diagnostics group")
+	helpers.assert_true(rows[last - 3].disabled == true and rows[last - 3].fn == nil,
+		state .. ": the Diagnostics title heads its group")
+	helpers.assert_true(is_separator(rows[last - 4]), state .. ": one separator sets the Diagnostics group apart")
 	helpers.assert_true(type(tests.menu) == "table" and #tests.menu > 0, state .. ": Tests is never empty")
 	Ai.assert_clean_separators(helpers, tests.menu, state .. " (Tests)")
 	local titles = {}

@@ -2842,6 +2842,7 @@
 	"menu.debug.header_logs": "Журнали",
 	"menu.debug.header_diagnostics": "Діагностика",
 	"menu.debug.header_feedback": "Помилки та пропозиції",
+	"menu.debug.header_developer_tools": "Інструменти розробника",
 	"menu.debug.field_check_lease": "Перевірка оренди Karabiner",
 	"menu.debug.field_check_owned_runtime": "Перевірка власного середовища Karabiner (сплячий режим)",
 	"menu.debug.field_check_key_accounting": "Перевірка обліку клавіш (30 s)",

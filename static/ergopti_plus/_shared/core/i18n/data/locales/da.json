@@ -2842,6 +2842,7 @@
 	"menu.debug.header_logs": "Logs",
 	"menu.debug.header_diagnostics": "Diagnosticering",
 	"menu.debug.header_feedback": "Fejl og forslag",
+	"menu.debug.header_developer_tools": "Udviklerværktøjer",
 	"menu.debug.field_check_lease": "Test Karabiner-lease",
 	"menu.debug.field_check_owned_runtime": "Test egen Karabiner-runtime (hvilende kontrol)",
 	"menu.debug.field_check_key_accounting": "Test tastregnskab (30 s)",

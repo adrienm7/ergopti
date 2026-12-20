@@ -68,20 +68,24 @@ function M.register(helpers, fixture, corpus, platform)
 					helpers.assert_true(rawequal(observed.child, observed.retained), "finished child is passed by identity")
 					local labels = {}; for _, row in ipairs(parent.menu) do labels[#labels + 1] = row.title end
 					helpers.assert_eq(labels, expected[platform], "complete hand-authored native child image")
-					-- The developer rows (macOS's console and its separator) lead; the
-					-- « Feedback » and « Logs » headers open the first two user groups,
-					-- the Logs switches come first, then a separator (2026-11-24), and
-					-- « Diagnostics » closes the menu (2026-12-03).
-					local base = platform == "hs" and 2 or 0
+					-- The « Feedback » and « Logs » headers open the first two groups,
+					-- the Logs switches come first, then a separator (2026-11-24), then
+					-- « Diagnostics » (2026-12-03); the developer rows (macOS's console
+					-- under its own title) close the menu (2026-12-19).
+					local base = 0
 					local checks = expected[platform .. "_tests"]
 					local list = expected[platform]
+					local developer = expected["developer_" .. platform] or {}
+					local last = #list - #developer
 					Layout.assert_layout(helpers, parent.menu, {
-						diagnostics = list[#list - 2], report = list[base + 2],
+						diagnostics = list[last - 2], report = list[base + 2], developer = developer,
 						suggest = list[base + 3], logs = list[base + 6],
 						field_report = expected.field_report, tests = expected.tests, checks = checks,
 					}, platform .. " " .. language)
 					helpers.assert_eq(observed.effects, {}, "constructing Debug invokes no action")
-					for _, header in ipairs({ base + 1, base + 5, #parent.menu - 3 }) do
+					local headers = { base + 1, base + 5, last - 3 }
+					if #developer > 0 then headers[#headers + 1] = last + 2 end
+					for _, header in ipairs(headers) do
 						helpers.assert_true(parent.menu[header].disabled == true, "the section header is inert: " .. header)
 						helpers.assert_nil(parent.menu[header].fn, "the section header has no action: " .. header)
 					end

@@ -2842,6 +2842,7 @@
 	"menu.debug.header_logs": "Protokolle",
 	"menu.debug.header_diagnostics": "Diagnose",
 	"menu.debug.header_feedback": "Fehler und Vorschläge",
+	"menu.debug.header_developer_tools": "Entwicklerwerkzeuge",
 	"menu.debug.field_check_lease": "Karabiner-Lease testen",
 	"menu.debug.field_check_owned_runtime": "Eigene Karabiner-Runtime testen (Ruheprüfung)",
 	"menu.debug.field_check_key_accounting": "Tastenzählung testen (30 s)",

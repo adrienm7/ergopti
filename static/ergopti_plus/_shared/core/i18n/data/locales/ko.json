@@ -2842,6 +2842,7 @@
 	"menu.debug.header_logs": "로그",
 	"menu.debug.header_diagnostics": "진단",
 	"menu.debug.header_feedback": "버그 및 제안",
+	"menu.debug.header_developer_tools": "개발자 도구",
 	"menu.debug.field_check_lease": "Karabiner 임대 테스트",
 	"menu.debug.field_check_owned_runtime": "자체 Karabiner 런타임 테스트 (휴면 점검)",
 	"menu.debug.field_check_key_accounting": "키 집계 테스트 (30 s)",

@@ -2842,6 +2842,7 @@
 	"menu.debug.header_logs": "السجلات",
 	"menu.debug.header_diagnostics": "التشخيص",
 	"menu.debug.header_feedback": "الأخطاء والاقتراحات",
+	"menu.debug.header_developer_tools": "أدوات المطوّرين",
 	"menu.debug.field_check_lease": "اختبار عقد Karabiner",
 	"menu.debug.field_check_owned_runtime": "اختبار بيئة Karabiner الخاصة (فحص خامل)",
 	"menu.debug.field_check_key_accounting": "اختبار احتساب المفاتيح (30 s)",

@@ -210,7 +210,10 @@ _MLG_RowsFollowTheRequestedOrder() {
 	Assert(InStr(Debug, ", header menu.debug.header_feedback, report_bug, suggest_feature, ---, ") > 0,
 		"the Bugs and suggestions title heads reporting a bug and suggesting a feature: " . Debug)
 	Assert(InStr(Debug, ", ---, header menu.debug.header_diagnostics, healthcheck, field_report, debug_tests, ") > 0,
-		"the Diagnostic group closes Debug with the diagnostics, the field report and Tests: " . Debug)
+		"the Diagnostic group holds the diagnostics, the field report and Tests: " . Debug)
+	; « Outils développeur » closes the menu (maintainer, 2026-12-19)
+	Assert(InStr(Debug, ", debug_tests, ---, header menu.debug.header_developer_tools, window_spy, list_vars, key_history, ") > 0,
+		"the developer tools follow Tests under their own title: " . Debug)
 }
 Test("menu layout: Versions, Configuration, Language; the error window opens the Logs (menu-order-2026-11-24)",
 	_MLG_RowsFollowTheRequestedOrder)
@@ -262,12 +265,18 @@ _MLG_DebugTestsCloseTheMenu() {
 		AssertTrue(Report >= 0 && Report < Suggest && Suggest < Logs && Logs < Diagnostics,
 			"report and suggest come first, then the logs, then the diagnostics: " . Report . " " . Suggest
 			. " " . Logs . " " . Diagnostics)
-		Last := TrayMenuItemCount(Built) - 1
-		AssertEqual(t("menu.debug.tests"), Labels[Last + 1], "the Tests submenu closes Debug")
+		; « Outils développeur » follows Tests (maintainer, 2026-12-19): a
+		; separator, its title, then Window Spy, the variables and key history.
+		Developer := ["", MenuSectionTitle(t("menu.debug.header_developer_tools")), t("menu.debug.window_spy"),
+			t("menu.debug.list_vars"), t("menu.debug.key_history")]
+		Last := TrayMenuItemCount(Built) - 1 - Developer.Length
+		for Position, Label in Developer
+			AssertEqual(Label, Labels[Last + 1 + Position], "the developer tools close Debug at " . Position)
+		AssertEqual(t("menu.debug.tests"), Labels[Last + 1], "the Tests submenu closes the Diagnostic group")
 		AssertEqual(t("menu.debug.field_report"), Labels[Last], "the field report row stands just before Tests")
-		AssertEqual(Last - 2, Diagnostics, "the diagnostics window opens the last group")
+		AssertEqual(Last - 2, Diagnostics, "the diagnostics window opens the Diagnostic group")
 		AssertEqual(MenuSectionTitle(t("menu.debug.header_diagnostics")), Labels[Last - 2],
-			"the Diagnostic title heads the last group")
+			"the Diagnostic title heads its group")
 		AssertEqual("", Labels[Last - 3], "one separator sets the Diagnostic group apart")
 		AssertEqual(MenuSectionTitle(t("menu.debug.header_feedback")), Labels[Report],
 			"the Bugs and suggestions title heads reporting a bug")
@@ -290,7 +299,7 @@ _MLG_DebugTestsCloseTheMenu() {
 			AssertEqual(-1, _MLG_RowStarting(Built, Key), "no check stays among the Debug rows: " . Key)
 	} finally _CTC_ReleaseMenu(Built)
 }
-Test("menu layout: the user-facing Debug rows come first and Tests closes the menu (debug-tests-submenu)",
+Test("menu layout: the user-facing Debug rows come first, Tests closes Diagnostic (debug-tests-submenu)",
 	_MLG_DebugTestsCloseTheMenu)
 
 ; With no check for Windows, Debug draws no empty Tests submenu and leaves no
