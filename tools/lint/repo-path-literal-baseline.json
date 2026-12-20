@@ -39,6 +39,15 @@
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
 		},
+		"apps/lab/src/web/layout_editor/editor_page.js": {
+			"slash": 2
+		},
+		"apps/lab/src/web/layout_editor/standalone.js": {
+			"hop": 2
+		},
+		"apps/lab/src/web/layout_try/try_page.js": {
+			"slash": 1
+		},
 		"apps/site/src/web/lib/components/A11ySettings.svelte": {
 			"slash": 1
 		},
@@ -245,6 +254,36 @@
 		},
 		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
 			"slash": 2
+		},
+		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
+			"slash": 1
+		},
+		"packages/layout/editor/src/common/layout_composer/composer_model.js": {
+			"slash": 2
+		},
+		"packages/layout/editor/src/common/layout_composer/reference_layouts.js": {
+			"slash": 1
+		},
+		"packages/layout/editor/src/common/layout_composer/source_compiler.js": {
+			"slash": 2
+		},
+		"packages/layout/editor/src/common/layout_composer/source_model.js": {
+			"slash": 2
+		},
+		"packages/layout/editor/src/common/layout_composer/target_compiler.js": {
+			"slash": 2
+		},
+		"packages/layout/editor/src/common/layout_editor/lua_runner.js": {
+			"slash": 1
+		},
+		"packages/layout/editor/src/common/layout_editor/source_io.js": {
+			"slash": 3
+		},
+		"packages/layout/editor/src/web/layout_composer/target_export.js": {
+			"slash": 2
+		},
+		"packages/layout/editor/src/web/layout_editor/unicode_names.js": {
+			"slash": 1
 		},
 		"packages/layout/generator/src/common/kbd-dll/emit-c.cjs": {
 			"slash": 2
@@ -1151,49 +1190,10 @@
 		"static/ergopti_plus/_shared/ui/hotstrings_config_window/style.css": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/ui/layer_editor/layer_model.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/composer_model.js": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/reference_layouts.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/source_compiler.js": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/source_model.js": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/target_compiler.js": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_composer/target_export.js": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/editor_page.js": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/lua_runner.js": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/source_io.js": {
-			"slash": 3
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/standalone.js": {
-			"hop": 2
-		},
-		"static/ergopti_plus/_shared/ui/layout_editor/unicode_names.js": {
-			"slash": 1
-		},
 		"static/ergopti_plus/_shared/ui/layout_editor_window/strings.json": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/layout_manager/strings.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/ui/layout_try/try_page.js": {
 			"slash": 1
 		},
 		"static/ergopti_plus/_shared/ui/metrics_apps/helpers.js": {

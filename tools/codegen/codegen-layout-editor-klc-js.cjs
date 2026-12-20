@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Editor KLC Generator Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layout_editor/_generated/klc_generator.js`, the MSKLC
+ * Generates `@ergopti/editor _generated/layout_editor/klc_generator.js`, the MSKLC
  * generator the repository tool uses (packages/layout/generator/src/common/windows-keyboard-layout.cjs)
  * as a classic script defining `LayoutKlcGenerator`, so the layout editor page
  * writes the same `.klc` the tool writes (_shared/ui/layout_composer/target_export.js
@@ -25,7 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { shared, REPO_ROOT } = require('../lib/paths.cjs');
+const { REPO_ROOT } = require('../lib/paths.cjs');
 
 const SOURCE_PATH = repoPaths.abs('generator', 'src', 'common', 'windows-keyboard-layout.cjs');
 // The modules the generator may require, by the name it requires them with; each
@@ -33,7 +33,7 @@ const SOURCE_PATH = repoPaths.abs('generator', 'src', 'common', 'windows-keyboar
 const HELPERS = Object.freeze({
 	'./kbd-dll/shortcut-keys.cjs': repoPaths.abs('generator.kbd_dll', 'shortcut-keys.cjs')
 });
-const OUT_PATH = shared('ui', 'layout_editor', '_generated', 'klc_generator.js');
+const OUT_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'klc_generator.js');
 
 /** The module names one source text requires. */
 function requiresOf(text) {
@@ -61,7 +61,7 @@ function buildSource() {
 		return { name, file: HELPERS[name], text: helper };
 	});
 	const lines = [
-		'// _shared/ui/layout_editor/_generated/klc_generator.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layout_editor', 'klc_generator.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

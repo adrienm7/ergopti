@@ -9,7 +9,7 @@ ErgoptiPlus. It follows the maintainer decision « One layout editor for every l
 
 ## Modules
 
-All under `static/ergopti_plus/_shared/ui/layout_editor/`, classic scripts that run in a page and in a Node `vm`.
+All in the editor package, `packages/layout/editor/src/common/layout_editor/` (the pure scripts) and `src/web/layout_editor/` (`workspace.js`, `unicode_names.js`), with the page itself in the Lab app, `apps/lab/src/web/layout_editor/`; classic scripts that run in a page and in a Node `vm`. The app and the site still load them from `_shared/ui/layout_editor/`, a module mount of those folders (restructure plan section 9.12).
 
 | File               | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

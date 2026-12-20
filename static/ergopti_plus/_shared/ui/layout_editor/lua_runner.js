@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/lua_runner.js
+// packages/layout/editor/src/common/layout_editor/lua_runner.js
 
 /**
  * ==============================================================================

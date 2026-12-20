@@ -60,6 +60,16 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 - Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
+### editor
+
+Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB): the model, the per-layer composer and the layer editor the Lab assembles. (package, `@ergopti/editor`)
+
+- The module: [`packages/layout/editor`](../packages/layout/editor)
+- Change how the editor edits a layout source: [`packages/layout/editor/src/common/layout_editor/editor_model.js`](../packages/layout/editor/src/common/layout_editor/editor_model.js)
+- Change how a layout source compiles to an OS target: [`packages/layout/editor/src/common/layout_composer/target_compiler.js`](../packages/layout/editor/src/common/layout_composer/target_compiler.js)
+- Change the per-layer composer: [`packages/layout/editor/src/common/layout_composer/composer_model.js`](../packages/layout/editor/src/common/layout_composer/composer_model.js)
+- Change the layer editor model: [`packages/layout/editor/src/common/layer_editor/layer_model.js`](../packages/layout/editor/src/common/layer_editor/layer_model.js)
+
 ### format
 
 The Ergopti layout source format: its specification and the loader that reads, validates and compiles a source. (package, `@ergopti/format`)
@@ -126,6 +136,15 @@ Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a t
 - Change the SVG and table drawing: [`packages/layout/keyviz/src/common/render.js`](../packages/layout/keyviz/src/common/render.js)
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
 - Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
+
+### lab
+
+The layout workshop of the app window and of the site's /lab page: it assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page. (app, `@ergopti/lab`)
+
+- The module: [`apps/lab`](../apps/lab)
+- Change the Lab's layout editor page: [`apps/lab/src/web/layout_editor/editor_page.js`](../apps/lab/src/web/layout_editor/editor_page.js)
+- Change the try-a-layout page: [`apps/lab/src/web/layout_try/try_page.js`](../apps/lab/src/web/layout_try/try_page.js)
+- Change how the try page scores what the user types: [`apps/lab/src/common/layout_try/typing.js`](../apps/lab/src/common/layout_try/typing.js)
 
 ### layouts
 

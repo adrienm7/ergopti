@@ -1,8 +1,8 @@
-// _shared/ui/layout_editor/_generated/export_assets.js
+// packages/layout/editor/_generated/layout_editor/export_assets.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Sources: the LayoutLuaRunner.MODULES of static/ergopti_plus/_shared/ui/layout_editor/lua_runner.js, static/ergopti/linux/xkb_generation/data
+// Sources: the LayoutLuaRunner.MODULES of packages/layout/editor/src/common/layout_editor/lua_runner.js, static/ergopti/linux/xkb_generation/data
 // Run: npm run codegen:layout-editor-export-assets:js
 // ==========================================
 

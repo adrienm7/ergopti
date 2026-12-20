@@ -48,6 +48,10 @@ docs/design/owned-runtimes.md
 # build-module-mounts owns, formatted at their package source.
 **/_shared/ui/layout_analysis/
 **/_shared/ui/layout_optimizer/
+**/_shared/ui/layout_editor/
+**/_shared/ui/layout_composer/
+**/_shared/ui/layer_editor/
+**/_shared/ui/layout_try/
 **/_shared/ai/adapters/
 **/_shared/ai/data/
 **/_shared/ai/engine/

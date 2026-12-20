@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Editor Export Assets Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layout_editor/_generated/export_assets.js`, a classic
+ * Generates `@ergopti/editor _generated/layout_editor/export_assets.js`, a classic
  * script defining `LayoutExportAssetData`: the text of every Lua module the
  * page's XKB and KLC exports run (LayoutLuaRunner.MODULES) and the XKB
  * converter data (static/ergopti/linux/xkb_generation/data). The layout editor
@@ -24,12 +24,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 
-const RUNNER_PATH = shared('ui', 'layout_editor', 'lua_runner.js');
+const RUNNER_PATH = repoPaths.abs('editor', 'src', 'common', 'layout_editor', 'lua_runner.js');
 const XKB_DATA = path.join(REPO_ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data');
-const OUT_PATH = shared('ui', 'layout_editor', '_generated', 'export_assets.js');
+const OUT_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'export_assets.js');
 
 /**
  * The Lua module names the page's export runner loads.
@@ -65,7 +66,7 @@ function buildSource() {
 	};
 	const relative = (file) => path.relative(REPO_ROOT, file).split(path.sep).join('/');
 	return [
-		'// _shared/ui/layout_editor/_generated/export_assets.js',
+		`// ${repoPaths.rel('editor', '_generated', 'layout_editor', 'export_assets.js')}`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

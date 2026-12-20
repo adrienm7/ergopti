@@ -1,4 +1,4 @@
-// _shared/ui/layout_try/typing.js
+// apps/lab/src/common/layout_try/typing.js
 
 /**
  * ==============================================================================

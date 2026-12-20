@@ -4,7 +4,7 @@
 
 The layout source is a TOML 1.0 document identified by `format = "ergopti-layout"`
 and `version = 1`. The executable schema is
-`static/ergopti_plus/_shared/ui/layout_composer/source_model.js`; the existing
+`packages/layout/editor/src/common/layout_composer/source_model.js`; the existing
 `smol-toml` codec owns parsing and writing. Comments and ordinary TOML strings,
 inline tables and arrays of tables are accepted. A canonical save retains data,
 not TOML comments or formatting.
@@ -12,7 +12,7 @@ not TOML comments or formatting.
 A source is either **structured** (layers, dead keys and the other records
 below, the form a user edits) or a **preserved import** (the original XML kept
 byte for byte). The one generator,
-`static/ergopti_plus/_shared/ui/layout_composer/source_compiler.js`, compiles a
+`packages/layout/editor/src/common/layout_composer/source_compiler.js`, compiles a
 structured source into a `.keylayout` per physical variant, lays out the macOS
 bundle, and reports per record what each target leaves out. The Linux XKB and
 Windows KLC exports compile the same records straight to their writers' canonical
@@ -557,7 +557,7 @@ the physical-key registry does not have (`ScrollLock`, `F13`, `Pause`) and the
 other modifier keys (Shift, Control, left Alt, the Meta keys).
 
 One engine performs it: `_shared/layouts/engine/composer/source_emulation.lua` on macOS
-and Linux, its twin `_shared/ui/layout_composer/source_emulation.js` for the
+and Linux, its twin `packages/layout/editor/src/common/layout_composer/source_emulation.js` for the
 web. A press goes first to it, then (when it leaves the key alone) to the
 keylayout emulation or the OS. Selection is TN2056's: the first layer whose
 selector matches the held built-in modifiers and the active custom ones; an
@@ -670,7 +670,7 @@ Control, Alt and Meta other than the text levels (Base, Shift, AltGr as Alt,
 Shift+AltGr), and other than Control with Alt, which Windows reports for AltGr.
 The text levels and the combination list have one owner,
 `LayoutSource.TEXT_LEVELS` and `LayoutSource.shortcutKeyCombinations()` in
-`_shared/ui/layout_composer/source_model.js`; the editor's layer selector reads
+`packages/layout/editor/src/common/layout_composer/source_model.js`; the editor's layer selector reads
 the same levels. An explicit `shortcuts[]` entry of the same combination wins.
 Validation refuses a malformed key code and a key naming itself
 (`source_shortcut_key_self`).

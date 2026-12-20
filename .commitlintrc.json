@@ -3,7 +3,16 @@
 		"type-enum": [
 			2,
 			"always",
-			["feat", "fix", "perf", "refactor", "style", "docs", "test", "chore"]
+			[
+				"feat",
+				"fix",
+				"perf",
+				"refactor",
+				"style",
+				"docs",
+				"test",
+				"chore"
+			]
 		],
 		"scope-enum": [
 			2,
@@ -31,6 +40,7 @@
 				"diagnostics",
 				"dictionary",
 				"docs",
+				"editor",
 				"ergopti",
 				"features",
 				"format",
@@ -86,6 +96,10 @@
 				"windows"
 			]
 		],
-		"scope-case": [2, "always", "kebab-case"]
+		"scope-case": [
+			2,
+			"always",
+			"kebab-case"
+		]
 	}
 }

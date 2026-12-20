@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/_generated/unicode_names.js
+// packages/layout/editor/_generated/layout_editor/unicode_names.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually

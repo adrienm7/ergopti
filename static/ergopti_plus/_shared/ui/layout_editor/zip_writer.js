@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/zip_writer.js
+// packages/layout/editor/src/common/layout_editor/zip_writer.js
 
 /**
  * ==============================================================================

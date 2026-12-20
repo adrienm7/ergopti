@@ -22,7 +22,8 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { REPO_ROOT, shared } = require('./paths.cjs');
+const { REPO_ROOT } = require('./paths.cjs');
+const repoPaths = require('./repo-paths.cjs');
 
 const REGISTRY_DIR = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 
@@ -35,9 +36,9 @@ function loadComposer() {
 	const sandbox = {};
 	vm.createContext(sandbox);
 	for (const file of [
-		shared('ui', 'layout_composer', '_generated', 'composer_data.js'),
-		shared('ui', 'layout_composer', 'reference_layouts.js'),
-		shared('ui', 'layout_composer', 'composer_model.js')
+		repoPaths.abs('editor', '_generated', 'layout_composer', 'composer_data.js'),
+		repoPaths.abs('editor', 'src', 'common', 'layout_composer', 'reference_layouts.js'),
+		repoPaths.abs('editor', 'src', 'common', 'layout_composer', 'composer_model.js')
 	])
 		vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 	const Composer = vm.runInContext('LayoutComposer', sandbox);

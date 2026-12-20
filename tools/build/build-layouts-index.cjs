@@ -34,6 +34,7 @@ const path = require('path');
 const vm = require('vm');
 const { parse: parseToml } = require('smol-toml');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 // ================================
 // ================================
@@ -53,7 +54,13 @@ const INDEX_PATH = path.join(REGISTRY_DIR, LAYOUT_DEFAULTS.registry.index_file);
 const RESERVED_IDS = new Set([LAYOUT_DEFAULTS.composer.id]);
 {
 	const sandbox = vm.createContext({});
-	const referencePath = shared('ui', 'layout_composer', 'reference_layouts.js');
+	const referencePath = repoPaths.abs(
+		'editor',
+		'src',
+		'common',
+		'layout_composer',
+		'reference_layouts.js'
+	);
 	vm.runInContext(fs.readFileSync(referencePath, 'utf8'), sandbox, { filename: referencePath });
 	for (const id of Object.keys(vm.runInContext('LAYOUT_COMPOSER_REFERENCE', sandbox)))
 		RESERVED_IDS.add(id);

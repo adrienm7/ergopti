@@ -1,4 +1,4 @@
-// _shared/ui/layout_editor/_generated/klc_generator.js
+// packages/layout/editor/_generated/layout_editor/klc_generator.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
