@@ -1224,6 +1224,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-module-mounts.cjs"],
 			"repro": "npm run test:module-mounts"
+		},
+		{
+			"id": "video-prepare-data",
+			"ordinal": 821,
+			"name": "the promotional video's data step runs on the site's loaders and the driver files and hands the scenes the current product name",
+			"cmd": "node",
+			"args": ["tools/test/test-video-prepare-data.cjs"],
+			"repro": "npm run test:video-prepare-data"
 		}
 	]
 }
