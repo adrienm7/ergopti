@@ -15,6 +15,7 @@ const assert = require('node:assert/strict');
 const { create } = require('../ci/publication-plan.cjs');
 const { verdict } = require('../ci/common-site-verdict.cjs');
 const { SITE_CHAIN_JOBS } = require('../ci/change-impact.cjs');
+const products = require('../lib/products.cjs');
 
 let checks = 0;
 const base = {
@@ -27,7 +28,7 @@ const base = {
 	CI_OS_SELECTION: 'all',
 	CI_PLAN_RELEASE: 'false',
 	CI_PLAN_CHANNEL: 'dev',
-	CI_PLAN_LINUX_BUNDLE: 'ErgoptiPlus-linux.tar.gz',
+	CI_PLAN_LINUX_BUNDLE: `${products.name('app', 'asset_stem')}-linux.tar.gz`,
 	CI_PLAN_LANE_WINDOWS: 'false',
 	CI_PLAN_LANE_MACOS: 'false',
 	CI_PLAN_LANE_LINUX: 'false',

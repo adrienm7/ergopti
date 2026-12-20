@@ -4,6 +4,7 @@
 'use strict';
 const { API_PAGE_SIZE } = require('../../ci/github-api-page.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const products = require('../../lib/products.cjs');
 
 const assert = require('node:assert/strict');
 const subject = require('../../ci/site-deploy-admission.cjs');
@@ -112,7 +113,7 @@ function producerPlan(selection, overrides = {}) {
 		CI_OS_SELECTION: 'all',
 		CI_PLAN_RELEASE: 'false',
 		CI_PLAN_CHANNEL: 'dev',
-		CI_PLAN_LINUX_BUNDLE: 'ErgoptiPlus-linux.tar.gz',
+		CI_PLAN_LINUX_BUNDLE: `${products.name('app', 'asset_stem')}-linux.tar.gz`,
 		CI_PLAN_LANE_WINDOWS: 'true',
 		CI_PLAN_LANE_MACOS: 'true',
 		CI_PLAN_LANE_LINUX: 'true',

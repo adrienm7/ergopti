@@ -6,7 +6,7 @@
 --- A locale value names a product through {@app}, {@layout}... and the shared
 --- core fills it at load (maintainer decision 2026-12-17). Before, the tray
 --- header read « Ergopti » from every catalogue while its paused caption read
---- « Ergoptia ⏸ »: each text typed its own copy of the name.
+--- the app name followed by « ⏸ »: each text typed its own copy of the name.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

@@ -9,6 +9,25 @@
 
 local helpers = require("tests.helpers")
 
+-- The application's names and folders come from the products manifest (the
+-- generated app_dirs and repo_paths), so a rename needs no edit here.
+local AppDirs = require("core.fs.engine.app_dirs")
+local STEM = require("core.text.engine.repo_paths").products["app.file_stem"]
+local SLUG = require("core.text.engine.repo_paths").products["app.slug"]
+
+--- Fills a test text's {LOGS}, {CACHE}, {SUPPORT}, {CONFIG} (the macOS
+--- folders), {STEM} and {SLUG} with the application's names.
+--- @param text string
+--- @return string
+local function named(text)
+	local values = {
+		LOGS = AppDirs.macos.relative, CACHE = AppDirs.macos.cache_relative,
+		SUPPORT = AppDirs.macos.support_relative, CONFIG = AppDirs.config.macos_relative,
+		STEM = STEM, SLUG = SLUG,
+	}
+	return (text:gsub("{(%u+)}", values))
+end
+
 local function fixture(options)
 	options = options or {}
 	package.loaded["menu.ui.transactions.uninstall"] = nil
@@ -24,9 +43,9 @@ local function fixture(options)
 			return "/Users/tester"
 		end,
 		paths = {
-			get_config_dir = function() return options.config_dir or "/Users/tester/.config/ergoptia/" end,
-			get_logs_dir = function() return "/Users/tester/Library/Logs/Ergoptia/" end,
-			cache_dir = function() return "/Users/tester/Library/Caches/Ergoptia" end,
+			get_config_dir = function() return options.config_dir or named("/Users/tester/{CONFIG}/") end,
+			get_logs_dir = function() return named("/Users/tester/{LOGS}/") end,
+			cache_dir = function() return named("/Users/tester/{CACHE}") end,
 		},
 		logger = { error = function() end, info = function() end },
 		updater = { is_local_source = function() return options.source_run == true end },
@@ -41,7 +60,7 @@ local function fixture(options)
 		resolver = { resolve = function()
 			calls.resolves = calls.resolves + 1
 			if options.source then return nil, "source tree" end
-			return "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia", nil, { identity = "exact" }
+			return named("/Applications/{STEM}.app/Contents/MacOS/{STEM}"), nil, { identity = "exact" }
 		end },
 		dialog = {
 			block_alert = function(_, text, _, _, style)
@@ -83,8 +102,8 @@ helpers.describe("macOS uninstall", function()
 		local module, deps, calls = fixture({ cancel = true })
 		helpers.assert_eq(module.run(deps), false)
 		helpers.assert_eq(calls.texts[1], table.concat({ "dialog.uninstall.confirm_with_locations",
-			"/Users/tester/.config/ergoptia", "/Users/tester/Library/Logs/Ergoptia",
-			"/Users/tester/Library/Application Support/Ergoptia\n/Users/tester/Library/Caches/Ergoptia",
+			named("/Users/tester/{CONFIG}"), named("/Users/tester/{LOGS}"),
+			named("/Users/tester/{SUPPORT}\n/Users/tester/{CACHE}"),
 			"dialog.uninstall.credentials_keychain" }, "|"))
 		helpers.assert_eq(calls.starts, 0)
 	end)
@@ -94,12 +113,12 @@ helpers.describe("macOS uninstall", function()
 		helpers.assert_eq(table.concat(calls.args, "|"), "--uninstall|menu.global.uninstall|dialog.uninstall.failed")
 	end)
 	helpers.it("hands every owned folder to the worker when erasing everything", function()
-		local module, deps, calls = fixture({ choice = "erase", config_dir = "/Users/tester/Sync/ergoptia" })
+		local module, deps, calls = fixture({ choice = "erase", config_dir = named("/Users/tester/Sync/{SLUG}") })
 		helpers.assert_true(module.run(deps))
 		helpers.assert_eq(table.concat(calls.args, "|"), table.concat({ "--uninstall-erase-all",
 			"menu.global.uninstall", "dialog.uninstall.failed", "dialog.uninstall.erase_incomplete",
-			"/Users/tester/Sync/ergoptia", "/Users/tester/Library/Logs/Ergoptia",
-			"/Users/tester/Library/Application Support/Ergoptia", "/Users/tester/Library/Caches/Ergoptia" }, "|"),
+			named("/Users/tester/Sync/{SLUG}"), named("/Users/tester/{LOGS}"),
+			named("/Users/tester/{SUPPORT}"), named("/Users/tester/{CACHE}") }, "|"),
 			"a custom configuration folder is named, each folder once")
 	end)
 	helpers.it("removes nothing when the data choice is cancelled", function()

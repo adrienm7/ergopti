@@ -110,8 +110,8 @@ function shownNameProblems(file, catalogue, expected) {
 		out.push(
 			`${file}: the tray header shows « ${shown['menu.builder.active_brand']} », not « ${expected} ».`
 		);
-	// A former name another product still carries (« Ergopti+ » is also the
-	// layout variant) is that product's, not a leftover.
+	// A former name another product still carries (the app's first name is also
+	// the layout variant's) is that product's, not a leftover.
 	const current = new Set(Object.values(products.textPlaceholders()));
 	const formers = products.manifest.products.app.former
 		.filter((entry) => !entry.folder_only && entry.display && !current.has(entry.display))

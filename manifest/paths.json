@@ -123,6 +123,7 @@
 			"to": "{lab.ui}/layout_optimizer",
 			"from": ["{optimizer}/src/common", "{optimizer}/src/web"]
 		},
+		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
 		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
 		{
 			"to": "{ergoptia.shared}/metrics/engine/queries.lua",
@@ -184,8 +185,14 @@
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.shared}/hotstrings/engine",
-			"from": ["{hotstrings}/src/common", "{hotstrings}/_generated/engine"]
+			"to": "{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua",
+			"from": ["{hotstrings}/_generated/engine/catalogue/personal_files.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/hotstrings/engine/personal_info/defaults.lua",
+			"from": ["{hotstrings}/_generated/engine/personal_info/defaults.lua"],
+			"generated": true
 		},
 		{
 			"to": "{ergoptia.shared}/tests/corpus/hotstrings",
