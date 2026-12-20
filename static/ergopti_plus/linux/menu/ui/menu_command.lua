@@ -46,6 +46,16 @@ function M.tree()
 	return _tree_source and _tree_source() or nil
 end
 
+--- The tray rows a menu_command binding or workflow step can name, by menu
+--- path in tray order, read from the published tray.
+--- @param tree_source function|nil Replaces the published-tree reader (tests).
+--- @return table rows { value, label, type, disabled } (menu_item_ref.flatten).
+function M.rows(tree_source)
+	local ManifestMenu = require("menu.engine.manifest_menu")
+	local Ref = require("menu.engine.menu_item_ref")
+	return Ref.flatten(Ref.picker_tree((tree_source or M.tree)(), ManifestMenu.row_ref, ManifestMenu.resolve_menu_ref))
+end
+
 --- Asks for a menu_command value: a row of the published tray, listed by its
 --- menu path in tray order, then for a check, toggle or feature row whether
 --- to turn it on, off or toggle it.
@@ -57,10 +67,8 @@ end
 function M.ask(title, prompt, prior, deps)
 	deps = deps or {}
 	local pick = deps.pick or require("core.ui.ui.choice_prompt").pick
-	local ManifestMenu = require("menu.engine.manifest_menu")
 	local Ref = require("menu.engine.menu_item_ref")
-	local rows = Ref.flatten(Ref.picker_tree((deps.tree or M.tree)(), ManifestMenu.row_ref,
-		ManifestMenu.resolve_menu_ref))
+	local rows = M.rows(deps.tree)
 	if #rows == 0 then
 		Logger.warn(LOG, "No menu row to assign: the tray menu is not published.")
 		return nil

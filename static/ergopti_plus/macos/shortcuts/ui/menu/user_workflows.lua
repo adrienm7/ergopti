@@ -76,6 +76,7 @@ local function host_for(view)
 		push = function(function_name, payload) push(view, function_name, payload) end,
 		translate = function(key) return i18n.get(key) end,
 		action_ids = action_ids,
+		menu_items = function() return require("gestures.engine.actions").menu_item_rows() end,
 		save_path = function(default_name) return Panel.save_file(i18n.get("workflows.editor.export"), default_name) end,
 		open_path = function(kind)
 			return Panel.choose_file(i18n.get(kind == "png" and "workflows.editor.add_image" or "workflows.editor.import"),

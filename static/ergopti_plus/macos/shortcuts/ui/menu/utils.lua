@@ -472,11 +472,8 @@ end
 --- @param prior string|nil The stored reference.
 --- @return string|nil value The reference; nil when cancelled.
 function M.ask_menu_item_parameter(gestures, action, title, prior)
-	local ManifestMenu = require("menu.engine.manifest_menu")
 	local Ref = require("menu.engine.menu_item_ref")
-	local Menu = require("menu.ui.init")
-	local tree = type(Menu.published_tree) == "function" and Menu.published_tree() or nil
-	local rows = Ref.flatten(Ref.picker_tree(tree, ManifestMenu.row_ref, ManifestMenu.resolve_menu_ref))
+	local rows = require("gestures.engine.actions").menu_item_rows()
 	if #rows == 0 then
 		Logger.warn(LOG, "No menu row to assign: the tray menu is not built.")
 		return nil

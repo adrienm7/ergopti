@@ -50,6 +50,9 @@ function M.register(helpers, shared_path)
 				push = function(name, payload) pushed[#pushed + 1] = { name = name, payload = payload } end,
 				translate = function(key) return "<" .. key .. ">" end,
 				action_ids = function() return { "select_all" } end,
+				menu_items = function()
+					return { { value = "debug_menu/open_logs", label = "Debug › Open logs", type = "command" } }
+				end,
 				save_path = function() return picked.save end,
 				open_path = function(kind) return kind == "png" and "/in/shot.png" or picked.open end,
 				read_file = function(path) return world.files[path] end,
@@ -61,6 +64,7 @@ function M.register(helpers, shared_path)
 			helpers.assert_eq(pushed[1].payload.catalogue.schema_version, 1)
 			helpers.assert_eq(pushed[1].payload.actions[1].id, "select_all")
 			helpers.assert_eq(pushed[1].payload.actions[1].label, "<sg_actions.select_all>")
+			helpers.assert_eq(pushed[1].payload.menu_items[1].value, "debug_menu/open_logs", "the tray rows a step offers")
 			helpers.assert_eq(pushed[1].payload.strings["workflows.step.shell"], "<workflows.step.shell>")
 			helpers.assert_eq(pushed[1].payload.strings["workflows.editor.save"], "<workflows.editor.save>")
 			local doc = Json.decode_lossless(file_of({ { kind = "notify", text = "hi" } }))

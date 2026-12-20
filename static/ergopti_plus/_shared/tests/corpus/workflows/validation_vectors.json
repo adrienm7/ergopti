@@ -2503,6 +2503,239 @@
 				"reason": "bad_type",
 				"path": "/workflows/0/steps/0/duration_ms"
 			}
+		},
+		{
+			"id": "menu_command_steps",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "debug_menu/open_logs"
+							},
+							{
+								"kind": "menu_command",
+								"item": "hotstrings_menu/hotstrings_toggle",
+								"switch": "off"
+							},
+							{
+								"kind": "menu_command",
+								"item": "configuration_menu/reading_spacing",
+								"value": "wide"
+							},
+							{
+								"kind": "menu_command",
+								"item": "layout_menu/layout.emulate_top_row",
+								"switch": "toggle"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": true
+			}
+		},
+		{
+			"id": "menu_command_item_required",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"switch": "on"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "missing_field",
+				"path": "/workflows/0/steps/0/item"
+			}
+		},
+		{
+			"id": "menu_command_item_not_a_reference",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "open_logs"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "bad_menu_item",
+				"path": "/workflows/0/steps/0/item"
+			}
+		},
+		{
+			"id": "menu_command_item_carries_no_mode",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "debug_menu/detailed_log:on"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "bad_menu_item",
+				"path": "/workflows/0/steps/0/item"
+			}
+		},
+		{
+			"id": "menu_command_item_carries_no_value",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "configuration_menu/reading_spacing=wide"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "bad_menu_item",
+				"path": "/workflows/0/steps/0/item"
+			}
+		},
+		{
+			"id": "menu_command_item_type",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": 7
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "bad_type",
+				"path": "/workflows/0/steps/0/item"
+			}
+		},
+		{
+			"id": "menu_command_switch_enum",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "debug_menu/detailed_log",
+								"switch": "maybe"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "bad_enum",
+				"path": "/workflows/0/steps/0/switch"
+			}
+		},
+		{
+			"id": "menu_command_switch_and_value",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "debug_menu/detailed_log",
+								"switch": "on",
+								"value": "x"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "bad_menu_item",
+				"path": "/workflows/0/steps/0/value"
+			}
+		},
+		{
+			"id": "menu_command_unknown_key",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "debug_menu/open_logs",
+								"mode": "on"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "unknown_key",
+				"path": "/workflows/0/steps/0/mode"
+			}
 		}
 	]
 }

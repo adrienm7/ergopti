@@ -54,6 +54,7 @@ local function default_deps()
 		settings_paths = require("settings.engine.paths"),
 		shortcuts = require("shortcuts.engine.manager"),
 		gestures = function() return require("gestures.engine.manager") end,
+		menu_command = function() return require("menu.ui.menu_command") end,
 		clipboard = require("clipboard.adapters.clipboard"),
 		notifier = require("platform.focus.application_notifier"),
 		window_info = require("platform.focus.window_info"),
@@ -139,6 +140,8 @@ local function effect_ports(deps)
 			end
 			done(gestures.execute_action(action, "workflow_step") == true)
 		end,
+		-- The tray row, run and refused exactly as the menu_command action does.
+		menu_command = function(reference, done) done(deps.menu_command().run(reference) == true) end,
 		notify = function(text, done)
 			done(deps.notifier.send(text, { level = "info" }) == true)
 		end,

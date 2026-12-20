@@ -127,6 +127,8 @@ M.EXPORT_FILE_NAME = "workflows.json"
 ---   push = function(fn_name, payload): calls window[fn_name](payload) in the page,
 ---   translate = function(key) -> string: the active locale,
 ---   action_ids = function() -> array of the parameterless action ids the « Ergopti action » step offers,
+---   menu_items = function() -> array of { value, label, type }: the tray rows a « menu command » step
+---     offers, by menu path (menu/engine/menu_item_ref.lua flatten),
 ---   save_path = function(default_name) -> string|nil: a file the user picks to write,
 ---   open_path = function(kind) -> string|nil: a file the user picks to read,
 ---     kind "workflows" (a JSON export) or "png" (an image for a screen step),
@@ -136,7 +138,8 @@ M.EXPORT_FILE_NAME = "workflows.json"
 function M.new(ports)
 	assert(type(ports) == "table" and type(ports.workflows) == "table" and type(ports.push) == "function",
 		"a workflow editor host needs the workflow module and a push port")
-	for _, name in ipairs({ "translate", "action_ids", "save_path", "open_path", "read_file", "write_file", "close" }) do
+	for _, name in ipairs({ "translate", "action_ids", "menu_items", "save_path", "open_path", "read_file", "write_file",
+		"close" }) do
 		assert(type(ports[name]) == "function", "a workflow editor host needs the port " .. name)
 	end
 	local host = {}
@@ -189,6 +192,7 @@ function M.new(ports)
 		ports.push("initData", {
 			strings = strings(catalogue), catalogue = catalogue, vocabulary = owner.context().vocabulary,
 			timings = { wait_max_ms = runner_timeouts.wait_max_ms }, actions = action_choices(),
+			menu_items = Json.array(ports.menu_items()),
 			doc = doc or { schema_version = catalogue.schema_version, workflows = Json.array({}) },
 			approved = doc and approved_map(doc) or {},
 		})

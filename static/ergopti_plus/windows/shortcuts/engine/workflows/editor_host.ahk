@@ -37,15 +37,16 @@ class WorkflowEditorHost {
 	/**
 	 * @param {Map} Ports "owner" (WorkflowOwner), "push" (FunctionName, Json)
 	 *   calling window[FunctionName] in the page, "strings" () -> Map,
-	 *   "actions" () -> Array of Map("id", "label"), "catalogue_json" () and
+	 *   "actions" () -> Array of Map("id", "label"), "menu_items" () -> Array of
+	 *   Map("value", "label", "type") (the tray rows, MenuItemRef_TrayChoices), "catalogue_json" () and
 	 *   "vocabulary_json" () -> the shared files' text, "pick_save_file"
 	 *   (DefaultName) and "pick_open_file" (Kind "workflows" or "png") -> a path the
 	 *   user picked or "", "read_text" (Path) -> String or 0, "read_bytes"
 	 *   (Path) -> Buffer or 0, "write_text" (Path, Text) -> Boolean, "close" ().
 	 */
 	__New(Ports) {
-		_WorkflowRequirePorts(Ports, ["push", "strings", "actions", "catalogue_json", "vocabulary_json", "pick_save_file",
-			"pick_open_file", "read_text", "read_bytes", "write_text", "close"], "A workflow editor host")
+		_WorkflowRequirePorts(Ports, ["push", "strings", "actions", "menu_items", "catalogue_json", "vocabulary_json",
+			"pick_save_file", "pick_open_file", "read_text", "read_bytes", "write_text", "close"], "A workflow editor host")
 		if !(Ports.Get("owner", 0) is WorkflowOwner)
 			throw TypeError("A workflow editor host needs the workflow owner.", -1)
 		this.Ports := Ports
@@ -95,6 +96,7 @@ class WorkflowEditorHost {
 		} else
 			Approved := this.ApprovedMap(Doc)
 		this.Push("initData", "{" . JsonStringLiteral("actions") . ":" . WorkflowJsonEncode(this.Ports["actions"].Call())
+			. "," . JsonStringLiteral("menu_items") . ":" . WorkflowJsonEncode(this.Ports["menu_items"].Call())
 			. "," . JsonStringLiteral("approved") . ":" . WorkflowJsonEncode(Approved)
 			. "," . JsonStringLiteral("catalogue") . ":" . this.Ports["catalogue_json"].Call()
 			. "," . JsonStringLiteral("doc") . ":" . WorkflowJsonEncode(Doc)
@@ -264,6 +266,14 @@ _WorkflowEditorActions() {
 	return Choices
 }
 
+; The tray rows a « menu command » step offers, by menu path in tray order.
+_WorkflowEditorMenuItems() {
+	Rows := []
+	for Choice in MenuItemRef_TrayChoices()
+		Rows.Push(Map("value", Choice["value"], "label", Choice["label"], "type", Choice["type"]))
+	return Rows
+}
+
 _WorkflowEditorPickPath(Save, Kind) {
 	Filter := Kind == "png" ? "PNG (*.png)" : "JSON (*.json)"
 	Title := t(Save ? "workflows.editor.export" : Kind == "png" ? "workflows.editor.add_image" : "workflows.editor.import")
@@ -295,6 +305,7 @@ _WorkflowEditorPorts(Window) {
 	return Map("owner", WorkflowsInit(),
 		"push", (Name, Json) => Window.Call().Eval("if(window." . Name . ") window." . Name . "(" . Json . ")"),
 		"strings", _WorkflowEditorStrings, "actions", _WorkflowEditorActions,
+		"menu_items", _WorkflowEditorMenuItems,
 		"catalogue_json", () => FSReadStrict(_SharedDir . "\" . WorkflowCataloguePath()),
 		"vocabulary_json", SendKeysVocabularyJson,
 		"pick_save_file", (Name) => _WorkflowEditorPickPath(true, Name),

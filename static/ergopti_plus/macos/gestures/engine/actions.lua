@@ -1604,6 +1604,16 @@ function M.run_menu_command(reference)
 		log = LOG,
 	})
 end
+--- The tray rows a menu_command binding or workflow step can name, by menu
+--- path in tray order, read from the published tray.
+--- @return table rows { value, label, type, disabled } (menu_item_ref.flatten).
+function M.menu_item_rows()
+	local ManifestMenu = require("menu.engine.manifest_menu")
+	local Ref = require("menu.engine.menu_item_ref")
+	local Menu = require("menu.ui.init")
+	local tree = type(Menu.published_tree) == "function" and Menu.published_tree() or nil
+	return Ref.flatten(Ref.picker_tree(tree, ManifestMenu.row_ref, ManifestMenu.resolve_menu_ref))
+end
 sg("menu_command", function(binding)
 	local reference = M.get_action_parameter(binding, "menu_command")
 	if not M.validate_action_parameter("menu_command", reference) then

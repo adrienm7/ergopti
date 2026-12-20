@@ -39,6 +39,10 @@ let _catalogue = null;
 let _vocabulary = null;
 let _timings = null;
 let _actions = [];
+// The tray rows a « menu command » step offers: { value, label, type }, by menu path.
+let _menuItems = [];
+// The row types that take a switch mode (_shared/menu/engine/menu_item_ref.lua).
+const MENU_SWITCH_TYPES = ['check', 'toggle', 'feature'];
 let _approved = {};
 let _doc = { schema_version: 1, workflows: [] };
 let _selected = -1;
@@ -126,7 +130,60 @@ function newStep(kind) {
 		if (!spec.required) continue;
 		step[name] = defaultValue(spec, name);
 	}
+	if (kind === 'menu_command' && _menuItems.length > 0) applyMenuItem(step, _menuItems[0]);
 	return step;
+}
+
+/**
+ * Points a menu command step at one tray row: its item, plus its value for a
+ * choice or a switch mode (toggle until the user picks another) for a switch.
+ * @param {object} step Edited in place.
+ * @param {object} row One of the host's menu rows { value, type }.
+ */
+function applyMenuItem(step, row) {
+	const at = row.value.indexOf('=');
+	step.item = at < 0 ? row.value : row.value.slice(0, at);
+	if (at < 0) delete step.value;
+	else step.value = row.value.slice(at + 1);
+	if (MENU_SWITCH_TYPES.indexOf(row.type) < 0) delete step.switch;
+	else if (step.switch === undefined) step.switch = 'toggle';
+}
+
+/**
+ * The select of a menu command step's row, by menu path in tray order. A
+ * stored row the tray does not draw now stays listed under its reference, so
+ * opening the editor never rewrites it.
+ * @param {object} owner The step.
+ * @param {string} id
+ * @returns {HTMLSelectElement}
+ */
+function menuItemControl(owner, id) {
+	const control = document.createElement('select');
+	control.id = id;
+	const current =
+		owner.item === undefined
+			? ''
+			: owner.item + (owner.value === undefined ? '' : '=' + owner.value);
+	const rows = _menuItems.slice();
+	if (current !== '' && !rows.some((row) => row.value === current))
+		rows.unshift({ value: current, label: current, type: '' });
+	for (const row of rows) {
+		const option = document.createElement('option');
+		option.value = row.value;
+		option.textContent = row.label;
+		control.appendChild(option);
+	}
+	control.value = current;
+	control.addEventListener('change', function () {
+		const row = rows.find((candidate) => candidate.value === control.value);
+		if (!row) return;
+		applyMenuItem(owner, row);
+		// The switch and value controls follow the row just picked.
+		renderEditor();
+		const again = document.getElementById(id);
+		if (again) again.focus();
+	});
+	return control;
 }
 
 /**
@@ -400,6 +457,10 @@ function fieldControl(owner, name, spec, path) {
 	label.textContent =
 		_t('workflows.field.' + name) + (spec.required ? '' : ' ' + _t('workflows.editor.optional'));
 	let control;
+	if (spec.type === 'menu_item') {
+		row.append(label, menuItemControl(owner, id));
+		return row;
+	}
 	if (spec.type === 'enum' || spec.type === 'action' || spec.type === 'image') {
 		control = document.createElement('select');
 		const choices =
@@ -654,7 +715,7 @@ function bindButtons() {
 
 /**
  * First data from the host.
- * @param {object} data { strings, catalogue, vocabulary, timings, doc, actions, approved }
+ * @param {object} data { strings, catalogue, vocabulary, timings, doc, actions, menu_items, approved }
  */
 window.initData = function (data) {
 	_strings = data.strings || {};
@@ -662,6 +723,7 @@ window.initData = function (data) {
 	_vocabulary = data.vocabulary;
 	_timings = data.timings;
 	_actions = data.actions || [];
+	_menuItems = data.menu_items || [];
 	_approved = data.approved || {};
 	_doc = data.doc || { schema_version: _catalogue.schema_version, workflows: [] };
 	applyDomStrings();

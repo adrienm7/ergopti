@@ -65,6 +65,27 @@ Windows, `ergopti` on Linux):
 - Text conditions compare literally (equals, contains, starts with, empty):
   never a regular expression, whose dialects differ between the drivers.
 
+## Menu commands and actions
+
+A `menu_command` step runs one tray row, as the `menu_command` action does
+(`_shared/shortcuts/data/actions/README.md`): `item` names the row by its
+reference in `menu_manifest.json` (`<menu_key>/<row>`), `switch` turns a
+check, toggle or feature row `on`, `off` or `toggle`, and `value` picks one
+value of a choice row; a step carries `switch` or `value`, never both
+(`bad_menu_item`). The file check is syntax only, like `run_action`; the
+driver resolves the row against its manifest when the step runs and runs it
+through the tray row's own handler. A row it refuses (unknown, hidden, greyed,
+drawn once per entry) is notified with its reason and stops the run with
+`menu_item_refused`. The editor lists the published tray's rows by menu path.
+
+`run_action` takes a parameterless action only. A parameterised action has a
+step of its own where one exists (`send_text` is `type_text`, `send_key` and
+`send_shortcut` are `send_keys`, `run_command` is `shell`, `open_url`,
+`open_app` and `open_path` are `open`, `menu_command` is `menu_command`);
+`run_program`, `run_workflow`, `run_apple_shortcut`, `search_web`,
+`wrap_selection` and the AI actions taking a prompt, a vision provider or a
+language have none yet.
+
 ## Running
 
 A run asks the driver for one effect at a time, each with `deadline_ms` from

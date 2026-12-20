@@ -37,6 +37,7 @@ _TWFE_Host(Files, Picks := 0, Reads := 0) {
 		"push", (Name, Json) => World.Pushed.Push(Map("name", Name, "json", Json)),
 		"strings", () => Map("workflows.editor.save", "Save"),
 		"actions", () => [Map("id", "select_all", "label", "Select all")],
+		"menu_items", () => [Map("value", "debug_menu/open_logs", "label", "Debug › Open logs", "type", "command")],
 		"catalogue_json", () => '{"schema_version":1}', "vocabulary_json", () => '{"keys":[]}',
 		"pick_save_file", (Name) => (Picks is Map) ? Picks.Get("save", "") : "",
 		"pick_open_file", (Kind) => (Picks is Map) ? Picks.Get(Kind, "") : "",
@@ -79,6 +80,7 @@ _TWFE_ReadySendsTheFirstData() {
 	AssertTrue(Data["approved"]["wf_1"] == JSON_FALSE, "an unapproved import shows as such, as a JSON boolean")
 	AssertEqual("Save", Data["strings"]["workflows.editor.save"], "the page gets its strings")
 	AssertEqual("select_all", Data["actions"][1]["id"], "the page gets the actions a step can run")
+	AssertEqual("debug_menu/open_logs", Data["menu_items"][1]["value"], "and the tray rows a menu command step can run")
 	AssertEqual(600000, Data["timings"]["wait_max_ms"], "the page gets the wait bound of the registry")
 	AssertEqual(1, Data["catalogue"]["schema_version"], "the catalogue is the shared file, verbatim")
 }

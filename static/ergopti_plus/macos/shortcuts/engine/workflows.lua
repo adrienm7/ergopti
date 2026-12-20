@@ -103,6 +103,8 @@ local function effect_ports(deps)
 			end
 			done(actions.execute_single(action, "workflow_step") ~= false)
 		end,
+		-- The tray row, run and refused exactly as the menu_command action does.
+		menu_command = function(reference, done) done(deps.actions().run_menu_command(reference) == true) end,
 		notify = function(text, done) done(deps.notifications.notify(text) == true) end,
 		shell = function(command, env, _, done)
 			local args = {}
