@@ -39,31 +39,19 @@ import {
 } from '@ergopti/keyviz';
 import characterFrequencies from '#lib/keyboard/data/characterFrequencies.json';
 import repoPaths from '#manifest/paths.json';
+import { publicRoot as manifestPublicRoot } from '#lib/publicRoot.js';
 import productsManifest from '#manifest/products.json';
 
 // ============================
 // ======= 1/ Constants =======
 // ============================
 
-// Public URLs are paths under the public tree: a manifest root minus the
-// static root it is served from (manifest/paths.json public map).
-const PUBLIC_ROOT = `${repoPaths.roots.site_static}/`;
-/** A manifest root or anchor as a repository path, its {references} resolved. */
-function manifestPath(id) {
-	const value = repoPaths.roots[id] ?? repoPaths.anchors[id];
-	if (value === undefined) throw new Error(`The manifest has no path ${id}`);
-	return value.replace(/\{([\w.]+)\}/g, (all, name) => manifestPath(name));
-}
-/** The public URL of a manifest root or anchor. */
-function publicRoot(id) {
-	const root = manifestPath(id);
-	if (!root.startsWith(PUBLIC_ROOT)) throw new Error(`The ${id} path is not public: ${root}`);
-	return root.slice(PUBLIC_ROOT.length);
-}
+// Public URLs come from the public map of manifest/paths.json (#lib/publicRoot.js).
+const publicRoot = (id) => manifestPublicRoot(repoPaths, id);
 
 // The registry's public copy and its catalogue: file, version and key code
 // convention of every layout (the registry's index.json).
-const REGISTRY_URL = `${publicRoot('layouts')}/registry`;
+const REGISTRY_URL = publicRoot('layouts.registry');
 /** The archived macOS layouts, by Ergopti version: frozen files. */
 const ARCHIVED = Object.freeze({
 	2.1: 'macos/0_old/Ergopti_v2.1.3.keylayout',
