@@ -185,7 +185,7 @@ class WPMWidget {
     static pos_x          := -1         ; -1 = auto-position on first show
     static pos_y          := -1
     ; Size: the factor the surfaces were built at, and the one the user chose
-    ; (0 = the default, which follows a bottom taskbar).
+    ; (0 = the default, the canon size).
     static scale          := 1.0
     static user_scale     := 0
     ; Placing the widget by hand (edit.ahk): runtime state, never stored.
@@ -513,11 +513,9 @@ WPMWidget_ResolveGraphColor(has_hs, has_ai, has_ac, use_colors) {
 ; ==================================================
 
 ; Returns the default top-left position for the compact widget.
-; The default place (WPMWidget_DefaultPlacement, edit.ahk): bottom-right, and
-; over a bottom taskbar exactly as tall as it, its top on the taskbar's top and
-; its bottom on the screen's bottom; beside a side or hidden taskbar, the canon
-; size EDGE_MARGIN inside the work area's corner. A size the user chose keeps
-; the default's bottom-right corner.
+; The default place (WPMWidget_DefaultPlacement, edit.ahk): the canon size
+; EDGE_MARGIN inside the work area's bottom-right corner, clear of the taskbar
+; on any side. A size the user chose keeps the default's bottom-right corner.
 ; pos_x/pos_y always store the compact top-left; WPMWidget_ShowPos() derives the
 ; actual top-left for the current mode from that anchor via the shared bottom-right corner.
 WPMWidget_DefaultPos(&out_x, &out_y) {

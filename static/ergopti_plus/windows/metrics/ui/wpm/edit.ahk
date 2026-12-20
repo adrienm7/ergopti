@@ -6,8 +6,8 @@
 ; The Metrics menu's « edit position and size » row (maintainer, 2026-12-19):
 ; while it is ticked the widget stays on screen over a simulated speed,
 ; draggable as always, with a bar above it holding a done button and the two
-; size steps. The default place lines the pill up with a bottom taskbar: its
-; top on the taskbar's top, its bottom on the taskbar's bottom.
+; size steps. The default place is the work area's bottom-right corner, above
+; a bottom taskbar and clear of a side one.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Same rules as macOS and Linux. The default placement, the size bounds and
@@ -44,32 +44,30 @@ WPMWidget_ClampScale(Scale) {
 	return Max(WPMWidgetConst.EDIT_MIN_SCALE, Min(WPMWidgetConst.EDIT_MAX_SCALE, Float(Scale)))
 }
 
-; The pill's default place and size on a monitor, from its whole rectangle and
-; its work area (the monitor minus the taskbar). Over a bottom taskbar the pill
-; is exactly as tall as the taskbar; a taskbar on a side, or one that hides
-; itself, reserves no bottom band thicker than the smallest pill, and the pill
-; keeps its canon size [compact].edge_margin inside the work area's corner.
+; The pill's default place and size on a monitor: its canon size,
+; [compact].edge_margin inside the bottom-right corner of the work area (the
+; monitor minus the taskbar). A taskbar spans the monitor's width and holds the
+; notification area and the clock at its right end, so there is no empty strip
+; beside it to fill as on a macOS Dock (wpm_widget_model.dock_placement): a
+; pill sized to the taskbar's band at the right edge covered the clock
+; (2026-12-20). The work area excludes the taskbar on whichever side it sits;
+; one that hides itself reserves nothing, and revealing it takes a pointer move,
+; which hides the widget first ([typing_burst]).
 ; Mirrors wpm_widget_model.default_placement.
+; @param WorkRight {Number} The work area's right edge.
+; @param WorkBottom {Number} The work area's bottom edge.
 ; @returns {Object} { x, y, scale } The pill's top-left and size factor.
-WPMWidget_DefaultPlacement(FullBottom, WorkRight, WorkBottom) {
-	Band := FullBottom - WorkBottom
-	Right := WorkRight - WPMWidgetConst.EDGE_MARGIN
-	if (Band >= WPMWidgetConst.H * WPMWidgetConst.EDIT_MIN_SCALE) {
-		Scale := WPMWidget_ClampScale(Band / WPMWidgetConst.H)
-		return { x: Round(Right - WPMWidgetConst.W * Scale),
-			y: Round(FullBottom - WPMWidgetConst.H * Scale), scale: Scale }
-	}
+WPMWidget_DefaultPlacement(WorkRight, WorkBottom) {
 	Scale := WPMWidget_ClampScale(1)
-	return { x: Round(Right - WPMWidgetConst.W * Scale),
-		y: Round(WorkBottom - WPMWidgetConst.H * Scale - WPMWidgetConst.EDGE_MARGIN), scale: Scale }
+	return { x: Round(WorkRight - WPMWidgetConst.EDGE_MARGIN - WPMWidgetConst.W * Scale),
+		y: Round(WorkBottom - WPMWidgetConst.EDGE_MARGIN - WPMWidgetConst.H * Scale), scale: Scale }
 }
 
 ; The default placement on the primary monitor.
 ; @returns {Object} { x, y, scale }
 _WPMWidget_PrimaryDefaultPlacement() {
-	MonitorGet(, , , , &FullBottom)
 	MonitorGetWorkArea(, , , &WorkRight, &WorkBottom)
-	return WPMWidget_DefaultPlacement(FullBottom, WorkRight, WorkBottom)
+	return WPMWidget_DefaultPlacement(WorkRight, WorkBottom)
 }
 
 ; The size the widget is drawn at: the user's, or the default's.

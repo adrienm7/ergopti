@@ -206,7 +206,7 @@ storage_pair = "wpm_widget.pos"
 
 # The size the user gave the pill, as a factor of the [compact] size, kept
 # beside the place under the same Storage port. Absent means the default size
-# ([edit] and the Dock rule in wpm_widget_model.default_placement).
+# ([edit] and the Dock rule in wpm_widget_model.dock_placement, [dock]).
 storage_scale = "wpm_widget.scale"
 
 
@@ -329,3 +329,30 @@ hs_level_codes = ["AltLeft"]
 # Keys that edit or lay out text without being text: they keep a burst going but
 # never start one.
 neutral_codes = ["Backspace", "Enter", "NumpadEnter", "Tab", "CapsLock"]
+
+
+# =====================================
+# =====================================
+# ======= 10/ Beside the Dock =========
+# =====================================
+# =====================================
+
+# macOS places the widget, by default, in the empty strip between a bottom
+# Dock's right edge and the screen's edge: exactly as tall as the Dock, never
+# over it (maintainer, 2026-12-20). Its width is the mode's own width at that
+# height, capped at a fraction of the strip. Where that cannot hold (a Dock on
+# a side, auto-hidden or on another screen, or a strip too narrow) the widget
+# keeps its canon size in the visible frame's corner, clear of the Dock
+# (wpm_widget_model.dock_placement). Windows and Linux know no Dock frame: a
+# taskbar or panel spans the screen, so the pill sits above it.
+[dock]
+
+# Room kept between the widget and the Dock, and between it and the screen edge.
+gap_margin = 8
+
+# The widest share of the strip (after both margins) the widget may take.
+max_gap_fraction = 0.8
+
+# The narrowest widget worth drawing in the strip; a narrower strip falls back
+# to the corner.
+min_width = 48

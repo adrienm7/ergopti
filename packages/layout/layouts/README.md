@@ -32,6 +32,19 @@ served as mirrors (`remote_contracts` of `manifest/paths.json`).
 - `catalog/platforms/web/kla_iso/` and `catalog/platforms/web/kla_ergodox/`:
   each Ergopti version exported for Keyboard Layout Analyzer, served by the site
   under `/layouts/`.
+- `catalog/platforms/macos/bundles/`: the released macOS keyboard-layout
+  bundles (written by `tools/build/generate_macos_keylayouts.py`, one
+  `Ergopti_vX.Y.Z.bundle` per version, zipped in `zipped_bundles/`); the macOS
+  build packages the newest one, and the Linux XKB generator converts them.
+- `catalog/platforms/macos/archive/`: the frozen .keylayout files of older
+  Ergopti versions, which the site draws.
+- `catalog/platforms/windows/`: the KbdEdit installers (`.exe`) and sources
+  (`.kbe`) of each released Ergopti version; the Windows build releases the
+  newest installer.
+
+The site keeps serving these three folders at their former URLs,
+`/ergopti/macos/bundles/`, `/ergopti/macos/0_old/` and `/ergopti/windows/`,
+through entries of the public map of `manifest/paths.json`.
 
 ## Tests
 
