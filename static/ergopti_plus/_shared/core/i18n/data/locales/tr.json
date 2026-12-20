@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Kendi sürücü hizmeti yüklü",
 	"field_check.step.artifact_receipt": "Çalışma zamanı indirmesi doğrulandı",
 	"field_check.step.install_launcher": "Başlatıcı çalışma zamanını yükleyebilir",
+	"field_check.step.launcher_probe": "Başlatıcı kimliği (konum, imza, klasörler)",
 	"field_check.step.driver_state": "Sanal klavye sürücüsü",
 	"field_check.step.driver_verdict": "Sanal klavye sürücüsü uyumluluğu",
 	"field_check.step.stock_app": "Karabiner-Elements uygulaması kurulu",

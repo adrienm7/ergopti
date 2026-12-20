@@ -31,7 +31,7 @@ local function fake(answer, overrides)
 	overrides = overrides or {}
 	package.loaded["keyboard.adapters.runtime.install"] = nil
 	local Install = require("keyboard.adapters.runtime.install")
-	local world = { commands = {} }
+	local world = { commands = {}, diagnosed = {} }
 	local installer = Install.new({
 		launcher = overrides.launcher or function() return LAUNCHER, nil, { ERGOPTI_LAUNCHER_EXECUTABLE = LAUNCHER } end,
 		exists = function(path)
@@ -42,6 +42,7 @@ local function fake(answer, overrides)
 			world.fetches = (world.fetches or 0) + 1
 			callback(overrides.fetch_ok ~= false, overrides.fetch_ok == false and "vhid_update_download_failed" or nil, "offline")
 		end,
+		diagnose_launcher = function(token) world.diagnosed[#world.diagnosed + 1] = token end,
 		exec = function(executable, args, timeout, callback, environment)
 			world.commands[#world.commands + 1] = { executable = executable, args = args, timeout = timeout,
 				environment = environment }
@@ -217,6 +218,7 @@ helpers.describe("owned runtime first install", function()
 			launcher = function() return LAUNCHER end,
 			exists = function() return true end,
 			fetch_driver = function() error("the driver is installed: nothing to fetch") end,
+			diagnose_launcher = function() end,
 			exec = function(executable, _, _, callback)
 				if executable == LAUNCHER then pending = callback else callback(0, "", "") end
 			end,
@@ -401,6 +403,20 @@ helpers.describe("owned runtime install launcher refusals", function()
 		helpers.assert_eq(reason, Install.REASON.LAUNCHER_LOCATION)
 		helpers.assert_eq(detail, "launcher_tree_refused-protection-acl-allow-entry")
 		helpers.assert_eq(cause, "launcher_tree_refused-protection-acl-allow-entry")
+	end)
+
+	-- The maintainer runs no Terminal diagnostics: a launcher refusal makes the app collect the launcher's facts.
+	helpers.it("collects the launcher's identity facts after a launcher refusal, and only then", function()
+		local refused, world = fake(function()
+			return 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|launcher_tree_refused-protection-acl-allow-entry\n"
+		end)
+		install(refused)
+		helpers.assert_eq(world.diagnosed, { "launcher_tree_refused-protection-acl-allow-entry" })
+		local helper_refused, helper_world = fake(function()
+			return 77, "OWNED_RUNTIME_INSTALL_REQUEST|1|refused|helper_signature\n"
+		end)
+		install(helper_refused)
+		helpers.assert_eq(helper_world.diagnosed, {}, "a helper refusal is not the launcher's")
 	end)
 
 	helpers.it("gives each launcher reason its own sentence", function()

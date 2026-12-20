@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Owned driver service loaded",
 	"field_check.step.artifact_receipt": "Runtime download verified",
 	"field_check.step.install_launcher": "Launcher can install the runtime",
+	"field_check.step.launcher_probe": "Launcher identity (location, signature, folders)",
 	"field_check.step.driver_state": "Virtual keyboard driver",
 	"field_check.step.driver_verdict": "Virtual keyboard driver compatibility",
 	"field_check.step.stock_app": "Karabiner-Elements app installed",

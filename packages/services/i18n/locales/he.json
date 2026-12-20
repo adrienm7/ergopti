@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "שירות מנהל ההתקן העצמי נטען",
 	"field_check.step.artifact_receipt": "הורדת סביבת הריצה אומתה",
 	"field_check.step.install_launcher": "המפעיל יכול להתקין את סביבת הריצה",
+	"field_check.step.launcher_probe": "זהות המשגר (מיקום, חתימה, תיקיות)",
 	"field_check.step.driver_state": "מנהל התקן מקלדת וירטואלית",
 	"field_check.step.driver_verdict": "תאימות מנהל התקן מקלדת וירטואלית",
 	"field_check.step.stock_app": "אפליקציית Karabiner-Elements מותקנת",

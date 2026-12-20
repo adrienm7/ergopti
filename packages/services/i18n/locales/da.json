@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Tjeneste for egen driver indlæst",
 	"field_check.step.artifact_receipt": "Runtime-download kontrolleret",
 	"field_check.step.install_launcher": "Starteren kan installere runtime",
+	"field_check.step.launcher_probe": "Starterens identitet (placering, signatur, mapper)",
 	"field_check.step.driver_state": "Virtuel tastaturdriver",
 	"field_check.step.driver_verdict": "Kompatibilitet for virtuel tastaturdriver",
 	"field_check.step.stock_app": "Karabiner-Elements-app installeret",

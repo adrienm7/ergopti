@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Servizio del driver proprio caricato",
 	"field_check.step.artifact_receipt": "Download del runtime verificato",
 	"field_check.step.install_launcher": "Il launcher può installare il runtime",
+	"field_check.step.launcher_probe": "Identità del launcher (posizione, firma, cartelle)",
 	"field_check.step.driver_state": "Driver della tastiera virtuale",
 	"field_check.step.driver_verdict": "Compatibilità del driver della tastiera virtuale",
 	"field_check.step.stock_app": "App Karabiner-Elements installata",

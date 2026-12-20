@@ -435,6 +435,7 @@
 	"field_check.step.vhid_job_loaded": "Service du pilote propre chargé",
 	"field_check.step.artifact_receipt": "Téléchargement du runtime vérifié",
 	"field_check.step.install_launcher": "Le lanceur peut installer le runtime",
+	"field_check.step.launcher_probe": "Identité du lanceur (emplacement, signature, dossiers)",
 	"field_check.step.driver_state": "Pilote de clavier virtuel",
 	"field_check.step.driver_verdict": "Compatibilité du pilote de clavier virtuel",
 	"field_check.step.stock_app": "Application Karabiner-Elements installée",
