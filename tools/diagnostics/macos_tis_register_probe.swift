@@ -33,7 +33,7 @@
  *
  * Run (Terminal, macOS 13 or later, no Xcode project needed). Build first and look at the
  * result; a failed build must not run an old binary:
- *   swiftc -O -o /tmp/ep_tis_probe_v5 tools/diagnostics/macos_tis_register_probe.swift && /tmp/ep_tis_probe_v5
+ *   /usr/bin/swiftc -O -o /tmp/ep_tis_probe_v5 tools/diagnostics/macos_tis_register_probe.swift && /tmp/ep_tis_probe_v5
  * Flags (each writes more than the default run; none is on by default):
  *   --write-prefs       P5 and P9: enable throw-away layouts through com.apple.HIToolbox
  *                       (exported first, imported back at the end); also leaves ONE layout,

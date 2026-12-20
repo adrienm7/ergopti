@@ -5,6 +5,48 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Every external command is named by its absolute path (2026-12-20)
+
+### decision-absolute-command-paths
+
+Decided by the maintainer on 2026-12-20, on all three OSes, after a field
+report from a Mac whose `ls` is an eza-style replacement and whose PATH can
+hold Homebrew coreutils named `ls`, `rm` or `find`: a user's alias or PATH
+remap must never change what Ergopti runs. Every process the drivers,
+helper scripts and installers start names its program by an absolute path:
+`/bin/ls`, `/bin/rm`, `/usr/bin/find`, `/usr/bin/defaults`,
+`/usr/bin/plutil`, `/usr/sbin/lsof` on macOS; a `%SystemRoot%\System32`
+path (`ShellRunner_SystemProgramCommand` in AHK, `$env:SystemRoot` in
+PowerShell) on Windows; a `/usr/bin` path on Linux. That covers
+`hs.task.new` executables, the first word of every command an `io.popen`,
+`os.execute` or `hs.execute` shell runs, the argv of the Python scripts the
+Lua embeds (`subprocess`/`run_child` lists), AHK `Run`/`RunWait` and
+WScript.Shell commands, PowerShell `Start-Process` and `&`, and Swift
+`Process` executables. No command runs through a login or interactive
+shell (`sh`/`bash`/`zsh` with `-l`, `-i` or `--login`): a profile would
+load the user's aliases and PATH; user actions and workflow shell steps run
+`/bin/sh -c`, and their READMEs tell users to name programs by absolute
+paths. A Terminal window a user action opens is the user's own shell and
+stays so.
+
+`node tools/test/test-absolute-command-paths.cjs` (`npm run
+test:absolute-command-paths`, an always-run check) enforces it. Its
+`absolute-command-paths-allowlist.json` holds `entries` (only what truly
+cannot be absolute, each with its reason, such as Git for Windows in the
+source-run crash worker) and `pending`: files whose conversion is a later
+pass, each with its exact count of findings, so a new bare name fails and a
+fixed one must lower the count. Two reasons are pending, and both are open
+work, not exceptions: shipped shell scripts whose Lua tests or XCTests
+inject fakes through PATH (moving them means a path-rewriting test seam,
+the precedent being the App Cloner test that rewrites `/usr/libexec/PlistBuddy`
+in a script copy), and the Linux Lua driver, because NixOS has no `/usr/bin`
+or `/bin` tools and its wrapper puts `/nix/store` folders on PATH: Linux
+needs one resolver over root-owned system folders plus the Nix store
+before `/usr/bin` literals are safe there. Action: name a new command by
+its absolute path; never add a bare name, a `-l` shell or a PATH-extending
+`export PATH=...:$PATH` line; a test that needs a fake rewrites the absolute
+path in a copy instead of prepending a folder to PATH.
+
 ## The repository is split into apps and packages (2026-12-17)
 
 Decided by the maintainer on 2026-12-17; it replaces the `src/<product>`

@@ -177,6 +177,16 @@ callback and both `os.exit` paths. Guards:
   protocol. Guards include
   `tests/meta/runloop/test_interactive_actions_do_not_block_runloop.lua` and
   `tests/unit/modules/diagnostics/test_crash_report_deferred_off_hot_path.lua`.
+- **Every command by its absolute path, never a login shell.** A user's
+  aliases and PATH (an eza `ls`, Homebrew coreutils named `rm` or `find`)
+  must never change what the driver runs: write `/bin/rm`, `/usr/bin/find`,
+  `/usr/bin/defaults`, `/usr/sbin/lsof` in `hs.task.new`, `hs.execute`,
+  `io.popen`, `os.execute` commands and in the `subprocess` argv of embedded
+  Python; take Python from `ai/adapters/python_interpreter.lua`; run
+  `/bin/sh -c`, never `-l`/`-i`. A test fake rewrites the absolute path in a
+  copy, never a folder prepended to PATH. Guard:
+  `tools/test/test-absolute-command-paths.cjs`; decision
+  `decision-absolute-command-paths` in `docs/memory/maintainer-decisions.md`.
 - **`string.format("%q", path)` is not shell quoting.** `%q` escapes for a _Lua_
   literal and leaves `$`, backticks and `!` live for `/bin/sh`. Every driver path
   is user-configurable. Use `text_utils.shell_quote`. Guard:
