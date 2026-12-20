@@ -19,6 +19,7 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 | `5-presentation-target.png`                | `/ergopti/presentation`, every drawing, at `a2dea9b9fb`         |
 | `6-presentation-restored.png`              | `/ergopti/presentation`, every drawing, restored                |
 | `7-board-2x-old-over-new.png`              | the presentation board at 2x, target above, restored below      |
+| `8-dead-key-variants-2x.png`               | the three dead-key marks on the same board at 2x, to choose one |
 
 ## What returned
 
@@ -131,3 +132,29 @@ Unchanged, already at 7:1: left index red 0° (8.60:1), right index purple 315°
 (9.43:1), right ring 225° (8.70:1), Ergopti's home row pink 300° (9.65:1), frequency step 9 red (8.60:1), and the
 black function keys (19.8:1). The finger palette moves by 0.009 to 0.077 in OKLab; the frequency heat map, whose
 lighter steps sat at 4.6:1, moves more (up to 0.115) and reads as a darker version of the same ramp.
+
+## Key rims
+
+The first site drew each key's rim in its own hue, 20 points darker in HSL, at 70 % opacity: on the light-blue keys
+(180°, 190°) that read as a clearly lighter, brighter rim (OKLab lightness +0.09 over the face as it shows), on the
+blue, purple and red keys as a rim as dark as the face or darker (−0.06 to +0.02), which the maintainer found ugly.
+One rule now gives every hue the light-blue keys' step: the rim is the face as it shows over the board (its
+translucent fill mixed over `--keyviz-classic-backdrop`), OKLab lightness +0.09 (`--keyviz-classic-rim-lift`),
+chroma ×1.15 (`--keyviz-classic-rim-chroma`), in the face's own hue, drawn opaque. Black and dead keys keep the first
+site's grey rim. Measured on the restored board's pixels, every coloured key's rim is 0.088 to 0.140 lighter than its
+face (the board under it is a gradient); the browser walk's `exerciseBoardRims` recomputes the rule from the resolved
+colours of every key, within 0.01. The rims carry no text; high contrast draws keyviz's contrast look, which keeps
+its own shadow.
+
+## Dead-key marks
+
+`8-dead-key-variants-2x.png` draws the same board with each mark (keyviz `deadMark`; the site keeps `corner` until the
+maintainer chooses; the others then go):
+
+- A, `corner`: the corner of the dead-key colour, as now.
+- B, `banner`: a dark band along the key's foot, under the stacked legends, with the words of `keyviz.dead_key` in
+  the page's language (« touche morte », « dead key », « Tottaste »… in the 21 locales). They fit unabridged at about
+  5.5 px on a 1440 px screen, small; white on the band reads above 12:1.
+- C, `rim`: a dashed white inner rim, and the words in the key's tooltip.
+
+Whatever the mark, a dead key's accessible name says it: « touche morte ^ » (the view model's `deadKey` label).
