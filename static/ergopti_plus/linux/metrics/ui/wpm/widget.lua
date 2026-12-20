@@ -21,7 +21,8 @@
 --- 4. Placed by hand, as on macOS: the Metrics menu's edit row keeps the widget
 ---    up over a simulated speed, draggable and resizable from its corner grip,
 ---    until its done button or the same row ends the edit. The default place
----    lines the pill up with a bottom panel (shared model, the work area).
+---    is the work area's corner, above a bottom panel that spans the screen
+---    and holds the tray (shared model's default_placement).
 --- ==============================================================================
 
 local M = {}
@@ -72,8 +73,7 @@ local _state = {
 	use_source_colors = DEFAULTS.source_colors,
 	graph = DEFAULTS.graph,
 	anchor = nil,
-	-- The size the user gave the pill, nil for the default (a bottom panel's
-	-- height, or the canon size).
+	-- The size the user gave the pill, nil for the default (the canon size).
 	scale = nil,
 	-- The default size the cached default anchor was computed with.
 	default_scale = nil,
@@ -580,8 +580,8 @@ function M.tick(stats, now_s, paused)
 		Logger.debug(LOG, "No screen geometry yet — nothing drawn.")
 		return nil
 	end
-	-- The default lines the pill up with a bottom panel; without a work area
-	-- the whole monitor is visible, and the canon size applies.
+	-- The default sits in the work area's corner, above a bottom panel; without
+	-- a work area the whole monitor is visible.
 	local default_x, default_y, default_scale = Model.default_placement(canon, screen, Surface.work_area())
 	_state.default_scale = default_scale
 	if not _state.anchor then

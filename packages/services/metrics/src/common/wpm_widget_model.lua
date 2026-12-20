@@ -66,6 +66,7 @@ local REQUIRED = {
 		outline_width = "number", grip_size = "number",
 		simulation_center_wpm = "number", simulation_swing_wpm = "number", simulation_period_s = "number",
 	},
+	dock = { gap_margin = "number", max_gap_fraction = "number", min_width = "number" },
 	neutral_sources = { none = "boolean", manual = "boolean" },
 }
 
@@ -108,6 +109,10 @@ function M.validate(canon)
 	end
 	if edit.simulation_period_s <= 0 or edit.simulation_swing_wpm > edit.simulation_center_wpm then
 		return nil, "[edit] simulation needs a positive period and a swing no wider than its centre"
+	end
+	local dock = canon.dock
+	if dock.gap_margin < 0 or dock.min_width <= 0 or dock.max_gap_fraction <= 0 or dock.max_gap_fraction > 1 then
+		return nil, "[dock] needs a non-negative margin, a positive minimum width and a gap fraction in (0, 1]"
 	end
 	for section, keys in pairs(REQUIRED_NAMES) do
 		if type(canon[section]) ~= "table" then return nil, "missing [" .. section .. "]" end
@@ -284,14 +289,15 @@ end
 --- The compact pill: the number over a darker strip holding the unit.
 --- @param canon table
 --- @param stats table|nil
---- @param opts table { now_s, hold_s, use_colors, resolve, unit }
+--- @param opts table { now_s, hold_s, use_colors, resolve, unit, width }
+---   width: the frame's width at scale 1 when a placement narrows it; nil = the canon's.
 --- @return table
 function M.compact_frame(canon, stats, opts)
 	local c = canon.compact
 	local background, source = current_colour(canon, stats, opts)
 	return {
 		mode = "compact",
-		width = c.width,
+		width = opts.width or c.width,
 		height = c.height_number + c.height_gap + c.height_unit,
 		radius = c.corner_radius,
 		number = tostring(math.floor(tonumber(stats and stats.wpm) or 0)),
@@ -325,12 +331,14 @@ end
 --- @param canon table
 --- @param history table Array of { wpm, source }, oldest first.
 --- @param stats table|nil
---- @param opts table { now_s, hold_s, use_colors, resolve, unit }
+--- @param opts table { now_s, hold_s, use_colors, resolve, unit, width }
+---   width: the panel's width at scale 1 when a placement narrows it; nil = the canon's.
 --- @return table
 function M.graph_frame(canon, history, stats, opts)
 	local g = canon.graph
 	local colour, source = current_colour(canon, stats, opts)
-	local inner_w = g.width - 2 * g.padding
+	local width = opts.width or g.width
+	local inner_w = width - 2 * g.padding
 	local inner_h = g.height - 2 * g.text_size
 	local bottom = g.height - g.padding
 	local step = inner_w / math.max(1, #history - 1)
@@ -341,7 +349,7 @@ function M.graph_frame(canon, history, stats, opts)
 	end
 	return {
 		mode = "graph",
-		width = g.width,
+		width = width,
 		height = g.height,
 		radius = g.corner_radius,
 		padding = g.padding,
@@ -562,31 +570,106 @@ function M.dock_band(canon, full, visible)
 	return { top = visible_bottom, bottom = full_bottom }
 end
 
---- The pill's default place and size: at the visible frame's bottom-right,
---- and, over a bottom Dock, exactly as tall as the Dock, its top on the Dock's
---- top and its bottom on the Dock's bottom (maintainer, 2026-12-19). Without
---- a bottom band (a Dock on a side or hidden) there is no height to match:
---- the pill keeps its canon size ([compact], scale 1, clamped to [edit]) and
---- sits [compact].edge_margin inside the visible frame's corner, clear of a
---- side Dock.
+--- A frame's size at scale 1, for the mode drawn.
+--- @param canon table
+--- @param mode string "compact" or "graph".
+--- @return number width, number height
+function M.base_size(canon, mode)
+	if mode == "graph" then return canon.graph.width, canon.graph.height end
+	return M.pill_size(canon)
+end
+
+--- The fallback place: the frame at its canon size, [compact].edge_margin
+--- inside the visible frame's bottom-right corner. The visible frame excludes
+--- the menu bar and a Dock, taskbar or panel the system reserves room for, on
+--- whichever side it sits, so this corner never overlaps one. An auto-hidden
+--- Dock reserves nothing, but revealing it takes a pointer move, which ends the
+--- typing burst and hides the widget first ([typing_burst]).
+--- @param canon table
+--- @param visible table { x, y, w, h } — the screen minus menu bar and Dock.
+--- @param mode string "compact" or "graph".
+--- @param reason string Why the Dock gap was not used, for the log.
+--- @return table { placement = "corner", reason, x, y, w, h, scale, base_width }
+function M.corner_placement(canon, visible, mode, reason)
+	local base_w, base_h = M.base_size(canon, mode)
+	local scale = M.clamp_scale(canon, 1)
+	local margin = canon.compact.edge_margin
+	local w, h = base_w * scale, base_h * scale
+	return {
+		placement = "corner", reason = reason,
+		x = visible.x + visible.w - margin - w, y = visible.y + visible.h - margin - h,
+		w = w, h = h, scale = scale, base_width = base_w,
+	}
+end
+
+local function finite(value)
+	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
+end
+
+--- The widget's default place and size beside a bottom Dock (macOS, maintainer
+--- 2026-12-20): exactly as tall as the Dock, its top on the Dock's top and its
+--- bottom on the Dock's bottom, inside the empty strip between the Dock's right
+--- edge and the screen's, never over the Dock. Its width is the mode's natural
+--- width at that height, capped at [dock].max_gap_fraction of the gap left once
+--- [dock].gap_margin is kept from the Dock and from the screen edge; it sits
+--- against the screen edge.
+---
+--- Every other case falls back to corner_placement(), which never overlaps the
+--- Dock: no Dock frame read; a Dock on another screen; no bottom band (a Dock
+--- on the left or right, or auto-hidden, or a band thinner than the smallest
+--- pill, [edit].min_scale); a Dock whose height needs a size outside [edit];
+--- or a gap narrower than [dock].min_width.
+--- @param canon table
+--- @param geometry table { full, visible, dock } — the screen's full and visible
+---   frames, and the Dock's on-screen frame (nil when unknown), all { x, y, w, h }
+---   in the same top-left-origin coordinates.
+--- @param mode string "compact" or "graph".
+--- @return table { placement = "dock_gap"|"corner", reason, x, y, w, h, scale, base_width }
+---   x, y, w, h is the frame drawn; base_width is its width at scale 1.
+function M.dock_placement(canon, geometry, mode)
+	local full, visible, dock = geometry.full, geometry.visible or geometry.full, geometry.dock
+	if type(dock) ~= "table" or not (finite(dock.x) and finite(dock.y) and finite(dock.w) and finite(dock.h))
+		or dock.w <= 0 or dock.h <= 0 then
+		return M.corner_placement(canon, visible, mode, "no_dock_frame")
+	end
+	local centre_x, centre_y = dock.x + dock.w / 2, dock.y + dock.h / 2
+	if centre_x < full.x or centre_x >= full.x + full.w or centre_y < full.y or centre_y >= full.y + full.h then
+		return M.corner_placement(canon, visible, mode, "dock_on_other_screen")
+	end
+	if not M.dock_band(canon, full, visible) then
+		return M.corner_placement(canon, visible, mode, "no_bottom_dock")
+	end
+	local base_w, base_h = M.base_size(canon, mode)
+	local scale = dock.h / base_h
+	if scale < canon.edit.min_scale or scale > canon.edit.max_scale then
+		return M.corner_placement(canon, visible, mode, "dock_height_out_of_range")
+	end
+	local margin = canon.dock.gap_margin
+	local screen_right = full.x + full.w
+	local available = screen_right - (dock.x + dock.w) - 2 * margin
+	local w = math.min(base_w * scale, available * canon.dock.max_gap_fraction)
+	if w < canon.dock.min_width then
+		return M.corner_placement(canon, visible, mode, "gap_too_small")
+	end
+	return {
+		placement = "dock_gap", reason = "bottom_dock",
+		x = screen_right - margin - w, y = dock.y, w = w, h = dock.h,
+		scale = scale, base_width = w / scale,
+	}
+end
+
+--- The pill's default place where no Dock frame is known (Linux, and the
+--- mirror on Windows): corner_placement() of the compact pill. A bottom
+--- taskbar or panel spans the screen's width and holds the tray and clock at
+--- its right end, so there is no empty strip beside it to fill: the pill sits
+--- above it, inside the work area.
 --- @param canon table
 --- @param full table { x, y, w, h } — the whole screen.
 --- @param visible table|nil { x, y, w, h } — the visible frame; nil = the whole screen.
 --- @return number x, number y, number scale The pill's top-left and its size factor.
 function M.default_placement(canon, full, visible)
-	visible = visible or full
-	local pill_w, pill_h = M.pill_size(canon)
-	local margin = canon.compact.edge_margin
-	local right = visible.x + visible.w - margin
-	local band = M.dock_band(canon, full, visible)
-	if band then
-		local scale = M.clamp_scale(canon, (band.bottom - band.top) / pill_h)
-		local height = pill_h * scale
-		-- A band taller than max_scale allows keeps the pill on the Dock's bottom.
-		return right - pill_w * scale, band.bottom - height, scale
-	end
-	local scale = M.clamp_scale(canon, 1)
-	return right - pill_w * scale, visible.y + visible.h - pill_h * scale - margin, scale
+	local place = M.corner_placement(canon, visible or full, "compact", "no_dock_frame")
+	return place.x, place.y, place.scale
 end
 
 --- The pill's default top-left corner at its canon size: the screen's
