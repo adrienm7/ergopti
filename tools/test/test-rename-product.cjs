@@ -7,7 +7,8 @@
  * tools/maintainer/rename-product.cjs must move every replaced value to
  * `former` (so the product-name ratchet keeps refusing the old spelling),
  * refuse unknown products and fields, write nothing in a dry run, and name
- * only the manifest and the generated projections as the files it writes.
+ * only the manifest, the generated projections, the literal holders and the
+ * module mount copies of package holders as the files it writes.
  * ==============================================================================
  */
 
@@ -24,7 +25,8 @@ const {
 	planRename,
 	literalPairs,
 	rewriteLiterals,
-	literalHolders
+	literalHolders,
+	mountCopies
 } = require('../maintainer/rename-product.cjs');
 const { makeCounter } = require('./test-product-name-literals.cjs');
 
@@ -133,6 +135,19 @@ assert(
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const history = repoPaths.manifest.history.map((glob) => globToRegExp(repoPaths.expand(glob)));
 assert(!holders.some((rel) => history.some((re) => re.test(rel))), 'history is not rewritten');
+// A package holder ships through its module mount: the copy is rewritten with
+// it, or the app tree keeps the old name after a rename (rename drill, 2026-12-20).
+const { mountFiles, mountList } = require('../build/build-module-mounts.cjs');
+const mountedHolders = mountFiles(mountList()).filter(({ source }) => holders.includes(source));
+assert(mountedHolders.length > 0, 'some literal holder ships through a module mount');
+for (const { source, mount } of mountedHolders)
+	assert(mountCopies([source]).includes(mount), `${source} rewrites its mount ${mount}`);
+assert.deepEqual(mountCopies(['README.md']), [], 'a holder outside every package has no copy');
+const writtenHolders = written.filter((rel) => holders.includes(rel));
+for (const { source, mount } of mountFiles(mountList()))
+	if (writtenHolders.includes(source))
+		assert(written.includes(mount), `the rename writes the mount ${mount} of ${source}`);
+
 // The renamed manifest names the replaced folders as former ones.
 assert.equal(products.formerFolders(folderRename.next)[0].file_stem, stem);
 

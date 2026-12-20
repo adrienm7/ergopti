@@ -9,8 +9,8 @@
  * `former` list (so the product-name ratchet keeps refusing it), regenerates
  * the projections (the repository paths and the application folders), rewrites
  * every replaced value in the declared literal holders (`literal_holders`:
- * Markdown, shipped helpers and corpora that must spell the name), runs the
- * ratchet, stages exactly the files it wrote and prints the manual checklist
+ * Markdown, shipped helpers and corpora that must spell the name) and the
+ * module mount copies of the rewritten package files, runs the ratchet, stages exactly the files it wrote and prints the manual checklist
  * (`manual_actions`). Dry run by default. The folder migration of each driver
  * reads `former`, so the folders of the replaced name move at the next start
  * with no other edit (maintainer decisions, 2026-12-16).
@@ -35,6 +35,7 @@ const { OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
 const { execFileSync } = require('node:child_process');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { GENERATORS } = require('../build/generators.cjs');
+const { mountList, mountFiles, writeMounts } = require('../build/build-module-mounts.cjs');
 const CODEGEN = repoPaths.rel('tools.codegen', 'codegen-repo-paths.cjs');
 const APP_DIRS_CODEGEN = repoPaths.rel('tools.codegen', 'codegen-app-dirs.cjs');
 const SKILLS_SYNC = repoPaths.rel('tools', 'agents', 'sync-skills.cjs');
@@ -186,6 +187,23 @@ function literalHolders(manifest) {
 		.filter((rel) => include.some((re) => re.test(rel)) && !exclude.some((re) => re.test(rel)));
 }
 
+/**
+ * The module mount copies of literal holders that a package owns. A holder in
+ * a package reaches the app tree through a generated mount, so the rename
+ * rewrites the copy with its source or the shipped tree keeps the old name.
+ * @param {string[]} holders Repository-relative paths of the rewritten holders.
+ * @returns {string[]} Repository-relative paths of their mount copies.
+ */
+function mountCopies(holders) {
+	const bySource = new Map();
+	for (const { source, mount } of mountFiles(mountList())) {
+		const copies = bySource.get(source) || [];
+		copies.push(mount);
+		bySource.set(source, copies);
+	}
+	return holders.flatMap((rel) => bySource.get(rel) || []);
+}
+
 /** The outputs of the application folders generator. */
 function appDirsOutputs() {
 	const entry = GENERATORS.find((generator) => generator.script === 'codegen/codegen-app-dirs.cjs');
@@ -222,11 +240,13 @@ function main() {
 		const text = fs.readFileSync(path.join(repoPaths.REPO_ROOT, rel), 'utf8');
 		return rewriteLiterals(text, pairs) !== text;
 	});
+	const copies = mountCopies(holders);
 	const touched = [
 		products.MANIFEST_REL,
 		...Object.values(OUTPUTS),
 		...appDirsOutputs(),
-		...holders
+		...holders,
+		...copies
 	];
 	console.log(opts.apply ? 'Renaming:' : 'Dry run (add --apply to act):');
 	for (const line of changes) console.log(`  ${line}`);
@@ -251,6 +271,13 @@ function main() {
 		for (const rel of holders) {
 			const file = path.join(repoPaths.REPO_ROOT, rel);
 			fs.writeFileSync(file, rewriteLiterals(fs.readFileSync(file, 'utf8'), pairs));
+		}
+		// The mounts were in sync (refuseDirty), so only the holders' copies may change.
+		const expected = new Set(copies);
+		for (const pass of ['sources', 'generated']) {
+			const { written, removed } = writeMounts(repoPaths.REPO_ROOT, mountList(), pass);
+			const stray = [...written.filter((rel) => !expected.has(rel)), ...removed];
+			if (stray.length) throw new Error(`The module mounts were out of date: ${stray.join(', ')}`);
 		}
 		if (run(process.execPath, [CODEGEN]) !== 0) throw new Error('Regeneration failed.');
 		if (run(process.execPath, [APP_DIRS_CODEGEN]) !== 0)
@@ -279,4 +306,11 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { parseArgs, planRename, literalPairs, rewriteLiterals, literalHolders };
+module.exports = {
+	parseArgs,
+	planRename,
+	literalPairs,
+	rewriteLiterals,
+	literalHolders,
+	mountCopies
+};
