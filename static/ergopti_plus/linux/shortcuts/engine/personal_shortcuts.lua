@@ -62,7 +62,14 @@ M.TEMPLATE = [[
 --- The daemon's modules are reachable with require(). Key bindings to the
 --- catalogue's actions are set in the menu (shortcuts, gestures, layers) and
 --- stored in config.toml; this file is for anything those cannot express.
+---
+--- Toggle-gated parts: register a part with a name and a description, then
+--- run it only while personal.enabled(name) is true. Each registered part
+--- appears as a switch in the tray under « Raccourcis » → « Raccourcis
+--- personnels », saved in config.toml, as on Windows and macOS.
 --- ==============================================================================
+
+-- local personal = require("shortcuts.engine.personal_features")
 
 
 
@@ -70,7 +77,10 @@ M.TEMPLATE = [[
 -- ===== Example: write a line in the log =====
 -- ============================================
 
--- require("core.logger.engine.shim").info("personal_shortcuts", "Personal shortcuts loaded.")
+-- personal.register("hello_log", "Write a line in the log at start")
+-- if personal.enabled("hello_log") then
+-- 	require("core.logger.engine.shim").info("personal_shortcuts", "Personal shortcuts loaded.")
+-- end
 ]]
 
 

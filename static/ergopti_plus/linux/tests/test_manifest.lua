@@ -626,6 +626,8 @@ return {
 	"tests.unit.hotstrings.ui.personal_info_editor.test_payload",
 	"tests.unit.hotstrings.engine.catalogue.test_personal_info_fields",
 	"tests.unit.shortcuts.test_personal_shortcuts",
+	"tests.unit.shortcuts.test_personal_features",
+	"tests.unit.shortcuts.test_personal_switches",
 	"tests.unit.gestures.adapters.actions.test_pointer_warp",
 	"tests.unit.gestures.engine.actions.test_pointer_spotlight",
 	"tests.unit.gestures.engine.actions.test_take_note",

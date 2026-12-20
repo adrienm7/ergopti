@@ -3627,6 +3627,16 @@ local function main()
 	if shortcuts then
 		shortcuts.init({ persist = true, capture_text_owner = secure_focus_guard.capture_text_owner })
 		Logger.info(LOG, "Shortcuts manager initialised.")
+		-- The named parts the personal file registers (Windows'
+		-- RegisterPersonalFeature): their switches live in the manager's
+		-- [shortcuts.personal], and a registration or a toggle redraws the tray.
+		require("shortcuts.engine.personal_features").init({
+			saved = shortcuts.personal_switches,
+			persist = shortcuts.set_personal_switch,
+			category_enabled = shortcuts.is_enabled,
+			default_for = require("menu.engine.manifest_reader").default_for,
+			on_changed = function() if rebuild_tray_menu then rebuild_tray_menu() end end,
+		})
 	end
 
 	if not privacy_owners.startup_checkpoint() then return end
