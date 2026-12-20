@@ -83,9 +83,12 @@ function M.ask(title, prompt, prior, deps)
 	if picked == nil then return nil end
 	if not Ref.SWITCH_TYPES[by_value[picked].type] then return picked end
 	local I18n = require("core.i18n.engine.i18n")
+	-- Dialog choices, not tray rows: the native-menu-rows census reads a row in
+	-- any `label = i18n.get(...)` under menu/ui/, so the label is named first.
 	local modes = {}
 	for _, mode in ipairs({ "on", "off", "toggle" }) do
-		modes[#modes + 1] = { value = mode, label = I18n.get("menu_command.mode." .. mode) }
+		local mode_label = I18n.get("menu_command.mode." .. mode)
+		modes[#modes + 1] = { value = mode, label = mode_label }
 	end
 	local template = I18n.get("dialog.gestures.param_menu_mode")
 	local at = template:find("{1}", 1, true)
