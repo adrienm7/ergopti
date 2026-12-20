@@ -1,0 +1,282 @@
+{
+	"_comment": "« Je tape aussi en » (hotstrings.typed_languages, hotstrings.typed_languages_apps) and « Ne plus jamais corriger ce mot » (hotstrings.disabled_entries), replayed by macOS and Linux (_shared/hotstrings/engine/language_conflicts.lua, through _shared/tests/lua/hotstrings/language_conflicts_contract.lua) and Windows (windows/hotstrings/engine/catalogue/language_conflicts.ahk) so the three drivers read the same settings, pick the same list for the application in front and drop the same entries. resolve: the [hotstrings] table of config.toml and the settings it reads (an outdated value reads as the default; outdated names the leaves reported). languages_for: the list in force for an application and whether it is its own. blocked: whether an entry tagged `conflicts` is out for the list in force. check_tag: an entry's tag split into the known codes (null when none) and the unknown ones. entry_key: the disabled-entry key of a bundled entry and back (null for a malformed key). toggled: a list with one language switched. apps_with: the application table once an application's list is set (null follows the global list again). disabled_with: the disabled list once an entry is turned off or back on. match: whole-engine cases each driver replays through its own matcher: rules (trigger, output, conflicts), the typed languages, the typed text then a space, and the text on screen.",
+	"resolve": [
+		{
+			"name": "an empty configuration types no other language and disables nothing",
+			"hotstrings": {},
+			"expected": { "languages": [], "apps": {}, "disabled": [], "outdated": [] }
+		},
+		{
+			"name": "the lists are read and sorted",
+			"hotstrings": {
+				"typed_languages": ["it", "en"],
+				"typed_languages_apps": {
+					"outlook.exe": ["fr"],
+					"code.exe": ["fr", "en"],
+					"notes.exe": []
+				},
+				"disabled_entries": ["french_autocorrection/accents/diner", "autocorrection/brands/github"]
+			},
+			"expected": {
+				"languages": ["en", "it"],
+				"apps": { "code.exe": ["en", "fr"], "notes.exe": [], "outlook.exe": ["fr"] },
+				"disabled": ["autocorrection/brands/github", "french_autocorrection/accents/diner"],
+				"outdated": []
+			}
+		},
+		{
+			"name": "an unknown language makes the whole leaf outdated",
+			"hotstrings": {
+				"typed_languages": ["en", "klingon"],
+				"typed_languages_apps": { "code.exe": ["xx"] }
+			},
+			"expected": {
+				"languages": [],
+				"apps": {},
+				"disabled": [],
+				"outdated": ["hotstrings.typed_languages", "hotstrings.typed_languages_apps"]
+			}
+		},
+		{
+			"name": "a language named twice is outdated",
+			"hotstrings": { "typed_languages": ["en", "en"] },
+			"expected": {
+				"languages": [],
+				"apps": {},
+				"disabled": [],
+				"outdated": ["hotstrings.typed_languages"]
+			}
+		},
+		{
+			"name": "a disabled entry without its section is outdated",
+			"hotstrings": { "disabled_entries": ["french_autocorrection/diner"] },
+			"expected": {
+				"languages": [],
+				"apps": {},
+				"disabled": [],
+				"outdated": ["hotstrings.disabled_entries"]
+			}
+		},
+		{
+			"name": "a trigger may hold the separator",
+			"hotstrings": { "disabled_entries": ["autocorrection/fractions/1/2"] },
+			"expected": {
+				"languages": [],
+				"apps": {},
+				"disabled": ["autocorrection/fractions/1/2"],
+				"outdated": []
+			}
+		}
+	],
+	"languages_for": [
+		{
+			"name": "an application without its own list follows the global list",
+			"settings": { "languages": ["en"], "apps": { "outlook.exe": ["fr"] } },
+			"platform": "windows",
+			"app": "code.exe",
+			"expected": { "languages": ["en"], "overridden": false }
+		},
+		{
+			"name": "an application's own list replaces the global one",
+			"settings": { "languages": ["en"], "apps": { "outlook.exe": ["fr"] } },
+			"platform": "windows",
+			"app": "OUTLOOK.EXE",
+			"expected": { "languages": ["fr"], "overridden": true }
+		},
+		{
+			"name": "an empty own list types no other language there",
+			"settings": { "languages": ["en"], "apps": { "notes.exe": [] } },
+			"platform": "windows",
+			"app": "notes.exe",
+			"expected": { "languages": [], "overridden": true }
+		},
+		{
+			"name": "a Linux WM class ignores case",
+			"settings": { "languages": [], "apps": { "Code": ["en", "fr"] } },
+			"platform": "linux",
+			"app": "code",
+			"expected": { "languages": ["en", "fr"], "overridden": true }
+		},
+		{
+			"name": "a macOS bundle identifier is exact",
+			"settings": { "languages": ["de"], "apps": { "com.microsoft.Outlook": ["fr"] } },
+			"platform": "macos",
+			"app": "com.microsoft.outlook",
+			"expected": { "languages": ["de"], "overridden": false }
+		},
+		{
+			"name": "no application in front reads the global list",
+			"settings": { "languages": ["de"], "apps": { "x": ["fr"] } },
+			"platform": "linux",
+			"app": null,
+			"expected": { "languages": ["de"], "overridden": false }
+		}
+	],
+	"blocked": [
+		{
+			"name": "an untagged entry always fires",
+			"conflicts": null,
+			"languages": ["en"],
+			"expected": false
+		},
+		{
+			"name": "no typed language blocks nothing",
+			"conflicts": ["en"],
+			"languages": [],
+			"expected": false
+		},
+		{
+			"name": "a tagged entry is out when its language is typed",
+			"conflicts": ["en"],
+			"languages": ["en"],
+			"expected": true
+		},
+		{
+			"name": "any common language is enough",
+			"conflicts": ["de", "it"],
+			"languages": ["en", "it"],
+			"expected": true
+		},
+		{
+			"name": "another language keeps it",
+			"conflicts": ["de"],
+			"languages": ["en", "fr"],
+			"expected": false
+		}
+	],
+	"check_tag": [
+		{ "name": "no tag", "conflicts": null, "expected": { "known": null, "unknown": [] } },
+		{
+			"name": "known codes are kept",
+			"conflicts": ["de", "en"],
+			"expected": { "known": ["de", "en"], "unknown": [] }
+		},
+		{
+			"name": "an unknown code is set apart",
+			"conflicts": ["en", "xx"],
+			"expected": { "known": ["en"], "unknown": ["xx"] }
+		},
+		{
+			"name": "only unknown codes keep no tag",
+			"conflicts": ["zz"],
+			"expected": { "known": null, "unknown": ["zz"] }
+		}
+	],
+	"entry_key": [
+		{
+			"group": "french_autocorrection",
+			"section": "accents",
+			"trigger": "diner",
+			"key": "french_autocorrection/accents/diner"
+		},
+		{
+			"group": "autocorrection",
+			"section": "fractions",
+			"trigger": "1/2",
+			"key": "autocorrection/fractions/1/2"
+		},
+		{ "group": "magickey", "section": "symbols", "trigger": "->★", "key": "magickey/symbols/->★" }
+	],
+	"malformed_keys": [
+		"",
+		"diner",
+		"french_autocorrection/diner",
+		"French-Pack/accents/diner",
+		"a//b",
+		"a/b/"
+	],
+	"toggled": [
+		{ "list": [], "code": "en", "expected": ["en"] },
+		{ "list": ["en", "fr"], "code": "en", "expected": ["fr"] },
+		{ "list": ["fr"], "code": "de", "expected": ["de", "fr"] }
+	],
+	"apps_with": [
+		{
+			"name": "an application gets its own list",
+			"settings": { "languages": ["en"], "apps": {} },
+			"platform": "windows",
+			"app": "Outlook.exe",
+			"list": ["fr"],
+			"expected": { "outlook.exe": ["fr"] }
+		},
+		{
+			"name": "a list stored in another case is replaced",
+			"settings": { "languages": ["en"], "apps": { "OUTLOOK.EXE": ["fr"] } },
+			"platform": "windows",
+			"app": "outlook.exe",
+			"list": ["en", "fr"],
+			"expected": { "outlook.exe": ["en", "fr"] }
+		},
+		{
+			"name": "null follows the global list again",
+			"settings": {
+				"languages": ["en"],
+				"apps": { "com.apple.mail": ["fr"], "com.microsoft.VSCode": ["en"] }
+			},
+			"platform": "macos",
+			"app": "com.apple.mail",
+			"list": null,
+			"expected": { "com.microsoft.VSCode": ["en"] }
+		}
+	],
+	"disabled_with": [
+		{
+			"settings": { "disabled": ["magickey/symbols/x"] },
+			"key": "french_autocorrection/accents/diner",
+			"disabled": true,
+			"expected": ["french_autocorrection/accents/diner", "magickey/symbols/x"]
+		},
+		{
+			"settings": { "disabled": ["french_autocorrection/accents/diner"] },
+			"key": "french_autocorrection/accents/diner",
+			"disabled": false,
+			"expected": []
+		},
+		{
+			"settings": { "disabled": ["french_autocorrection/accents/diner"] },
+			"key": "french_autocorrection/accents/diner",
+			"disabled": true,
+			"expected": ["french_autocorrection/accents/diner"]
+		}
+	],
+	"match": [
+		{
+			"name": "an entry tagged en fires for a French-only typist",
+			"rules": [{ "trigger": "diner", "output": "dîner", "conflicts": ["en"] }],
+			"languages": [],
+			"typed": "diner",
+			"expect": "dîner "
+		},
+		{
+			"name": "the same entry stays out when English is typed too",
+			"rules": [{ "trigger": "diner", "output": "dîner", "conflicts": ["en"] }],
+			"languages": ["en"],
+			"typed": "diner",
+			"expect": "diner "
+		},
+		{
+			"name": "an untagged entry is never out",
+			"rules": [{ "trigger": "chaine", "output": "chaîne" }],
+			"languages": ["de", "en", "es", "fr", "it"],
+			"typed": "chaine",
+			"expect": "chaîne "
+		},
+		{
+			"name": "a tagged entry in another language still fires",
+			"rules": [{ "trigger": "coeur", "output": "cœur", "conflicts": ["de"] }],
+			"languages": ["en"],
+			"typed": "coeur",
+			"expect": "cœur "
+		},
+		{
+			"name": "a lower-ranked untagged entry takes over the blocked one",
+			"rules": [
+				{ "trigger": "diner", "output": "dîner", "conflicts": ["en"] },
+				{ "trigger": "iner", "output": "INER", "word": false }
+			],
+			"languages": ["en"],
+			"typed": "diner",
+			"expect": "dINER "
+		}
+	]
+}

@@ -58,6 +58,15 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 - Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
+### hotstrings
+
+The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays. (package, `@ergopti/hotstrings`)
+
+- The module: [`packages/features/hotstrings`](../packages/features/hotstrings)
+- Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
+- Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
+- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
+
 ### hotstrings-web
 
 The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract. (package, `@ergopti/hotstrings-web`)

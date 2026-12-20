@@ -1,0 +1,580 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/hotstring_collision_report.v1.json",
+	"description": "Cross-driver vectors for the collision report every driver logs once per hotstring load: the overrides (one case-folded trigger and completion kind, different outputs, several sections) with their winner and the deciding step of the collision order, the identity masks hiding a lower entry, and the one compact log line. Replayed by the shared Lua module (_shared/hotstrings/engine/matcher/collisions.lua, through Linux and macOS) and the Windows port (windows/hotstrings/engine/matcher/collisions.ahk).",
+	"version": "1.0.0",
+	"field_semantics": {
+		"records": "The loaded entries as a driver adapts them: trigger, output, auto (completes on its last character), exact (only the written casing matches), priority (effective), label (group.section), personal, order (registration rank, lower first).",
+		"overrides": "Sorted by trigger: the winning label, the losing labels in rank order, and the reason (personal, priority or order) against the best loser.",
+		"masks": "Sorted by trigger: the identity entry, its label, the longest lower entry it hides and that entry's label.",
+		"line": "The log line with the default limit of three items; an empty string when there is nothing to report."
+	},
+	"vectors": [
+		{
+			"id": "same-trigger-equal-priority-registration-order-wins",
+			"description": "Two bundled sections register ordi★ with different outputs: the first registered wins.",
+			"records": [
+				{
+					"trigger": "ordi★",
+					"output": "ordinateur",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "french_magickey.abbreviations_everyday",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "ordi★",
+					"output": "💻",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "french_magickey.text_expansion_emojis",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [
+					{
+						"trigger": "ordi★",
+						"winner": "french_magickey.abbreviations_everyday",
+						"losers": ["french_magickey.text_expansion_emojis"],
+						"reason": "order"
+					}
+				],
+				"masks": [],
+				"line": "Hotstring collisions: 1 overridden, 0 masked; 'ordi★' french_magickey.abbreviations_everyday wins over french_magickey.text_expansion_emojis (order)."
+			}
+		},
+		{
+			"id": "personal-entry-overrides-a-bundled-one",
+			"description": "A personal entry of a higher priority overrides the bundled trigger whatever the order.",
+			"records": [
+				{
+					"trigger": "adn",
+					"output": "ADN",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "french_autocorrection.acronyms",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "adn",
+					"output": "acide désoxyribonucléique",
+					"auto": false,
+					"exact": false,
+					"priority": 50,
+					"label": "personal.mine",
+					"personal": true,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [
+					{
+						"trigger": "adn",
+						"winner": "personal.mine",
+						"losers": ["french_autocorrection.acronyms"],
+						"reason": "personal"
+					}
+				],
+				"masks": [],
+				"line": "Hotstring collisions: 1 overridden, 0 masked; 'adn' personal.mine wins over french_autocorrection.acronyms (personal)."
+			}
+		},
+		{
+			"id": "higher-priority-bundled-entry-wins",
+			"description": "Between two bundled entries the higher effective priority wins.",
+			"records": [
+				{
+					"trigger": "ok",
+					"output": "OK",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "autocorrection.acronyms",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "ok",
+					"output": "d’accord",
+					"auto": false,
+					"exact": false,
+					"priority": 30,
+					"label": "ext_pack.words",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [
+					{
+						"trigger": "ok",
+						"winner": "ext_pack.words",
+						"losers": ["autocorrection.acronyms"],
+						"reason": "priority"
+					}
+				],
+				"masks": [],
+				"line": "Hotstring collisions: 1 overridden, 0 masked; 'ok' ext_pack.words wins over autocorrection.acronyms (priority)."
+			}
+		},
+		{
+			"id": "strict-case-pair-is-not-a-collision",
+			"description": "Two exact triggers that differ only in case are a case pair.",
+			"records": [
+				{
+					"trigger": "$alpha$",
+					"output": "α",
+					"auto": true,
+					"exact": true,
+					"priority": 10,
+					"label": "magickey.symbols",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "$ALPHA$",
+					"output": "Α",
+					"auto": true,
+					"exact": true,
+					"priority": 10,
+					"label": "magickey.symbols_upper",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [],
+				"line": ""
+			}
+		},
+		{
+			"id": "folding-trigger-meets-an-exact-one",
+			"description": "A folding trigger and an exact one of the same letters collide.",
+			"records": [
+				{
+					"trigger": "brain★",
+					"output": "brainstorming",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "french_magickey.abbreviations_work",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "brain★",
+					"output": "🧠",
+					"auto": true,
+					"exact": true,
+					"priority": 10,
+					"label": "french_magickey.text_expansion_emojis",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [
+					{
+						"trigger": "brain★",
+						"winner": "french_magickey.abbreviations_work",
+						"losers": ["french_magickey.text_expansion_emojis"],
+						"reason": "order"
+					}
+				],
+				"masks": [],
+				"line": "Hotstring collisions: 1 overridden, 0 masked; 'brain★' french_magickey.abbreviations_work wins over french_magickey.text_expansion_emojis (order)."
+			}
+		},
+		{
+			"id": "same-output-is-not-a-collision",
+			"description": "Two sections typing the same output for one trigger change nothing.",
+			"records": [
+				{
+					"trigger": "cad",
+					"output": "c’est-à-dire",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "french_magickey.abbreviations_everyday",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "cad",
+					"output": "c’est-à-dire",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "french_autocorrection.typos",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [],
+				"line": ""
+			}
+		},
+		{
+			"id": "other-completion-kind-is-not-a-collision",
+			"description": "An immediate and an end-character entry of one trigger fire on different keys.",
+			"records": [
+				{
+					"trigger": "ex",
+					"output": "exemple",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "a.one",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "ex",
+					"output": "example",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "b.two",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [],
+				"line": ""
+			}
+		},
+		{
+			"id": "same-section-duplicates-are-not-reported",
+			"description": "Entries of one section (case variants) are the section's own business.",
+			"records": [
+				{
+					"trigger": "ordi★",
+					"output": "ordinateur",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "french_magickey.abbreviations_everyday",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "Ordi★",
+					"output": "Ordinateur",
+					"auto": true,
+					"exact": true,
+					"priority": 10,
+					"label": "french_magickey.abbreviations_everyday",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [],
+				"line": ""
+			}
+		},
+		{
+			"id": "identity-masks-a-shorter-rule",
+			"description": "The identity arrê hides the shorter rrê > rru that ends it.",
+			"records": [
+				{
+					"trigger": "arrê",
+					"output": "arrê",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "magickey.repeat_corrections",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "rrê",
+					"output": "rru",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "magickey.repeat_corrections",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [
+					{
+						"trigger": "arrê",
+						"label": "magickey.repeat_corrections",
+						"hidden": "rrê",
+						"hidden_label": "magickey.repeat_corrections"
+					}
+				],
+				"line": "Hotstring collisions: 0 overridden, 1 masked; 'arrê' magickey.repeat_corrections masks 'rrê' magickey.repeat_corrections (mask)."
+			}
+		},
+		{
+			"id": "identity-does-not-mask-a-higher-priority-rule",
+			"description": "A shorter entry of a higher priority still beats the identity.",
+			"records": [
+				{
+					"trigger": "prochaine",
+					"output": "prochaine",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "french_autocorrection.typos",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "aine",
+					"output": "xx",
+					"auto": false,
+					"exact": false,
+					"priority": 50,
+					"label": "personal.mine",
+					"personal": true,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [],
+				"line": ""
+			}
+		},
+		{
+			"id": "identity-masks-only-its-own-completion-kind",
+			"description": "An end-character identity does not hide an immediate rule.",
+			"records": [
+				{
+					"trigger": "accueil",
+					"output": "accueil",
+					"auto": false,
+					"exact": false,
+					"priority": 10,
+					"label": "french_autocorrection.typos",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "ueil",
+					"output": "xx",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "b.two",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [],
+				"masks": [],
+				"line": ""
+			}
+		},
+		{
+			"id": "line-names-three-items-then-counts-the-rest",
+			"description": "Four overrides and a mask: three are named, the rest counted.",
+			"records": [
+				{
+					"trigger": "aa",
+					"output": "1",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "a.one",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "aa",
+					"output": "2",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "b.two",
+					"personal": false,
+					"order": 2
+				},
+				{
+					"trigger": "bb",
+					"output": "1",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "a.one",
+					"personal": false,
+					"order": 3
+				},
+				{
+					"trigger": "bb",
+					"output": "2",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "b.two",
+					"personal": false,
+					"order": 4
+				},
+				{
+					"trigger": "cc",
+					"output": "1",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "a.one",
+					"personal": false,
+					"order": 5
+				},
+				{
+					"trigger": "cc",
+					"output": "2",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "b.two",
+					"personal": false,
+					"order": 6
+				},
+				{
+					"trigger": "dd",
+					"output": "1",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "a.one",
+					"personal": false,
+					"order": 7
+				},
+				{
+					"trigger": "dd",
+					"output": "2",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "b.two",
+					"personal": false,
+					"order": 8
+				},
+				{
+					"trigger": "xyz",
+					"output": "xyz",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "c.three",
+					"personal": false,
+					"order": 9
+				},
+				{
+					"trigger": "yz",
+					"output": "q",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "c.three",
+					"personal": false,
+					"order": 10
+				}
+			],
+			"expected": {
+				"overrides": [
+					{
+						"trigger": "aa",
+						"winner": "a.one",
+						"losers": ["b.two"],
+						"reason": "order"
+					},
+					{
+						"trigger": "bb",
+						"winner": "a.one",
+						"losers": ["b.two"],
+						"reason": "order"
+					},
+					{
+						"trigger": "cc",
+						"winner": "a.one",
+						"losers": ["b.two"],
+						"reason": "order"
+					},
+					{
+						"trigger": "dd",
+						"winner": "a.one",
+						"losers": ["b.two"],
+						"reason": "order"
+					}
+				],
+				"masks": [
+					{
+						"trigger": "xyz",
+						"label": "c.three",
+						"hidden": "yz",
+						"hidden_label": "c.three"
+					}
+				],
+				"line": "Hotstring collisions: 4 overridden, 1 masked; 'aa' a.one wins over b.two (order); 'bb' a.one wins over b.two (order); 'cc' a.one wins over b.two (order); +2 more."
+			}
+		},
+		{
+			"id": "three-sources-one-trigger",
+			"description": "Every losing section is named, in rank order.",
+			"records": [
+				{
+					"trigger": "tt",
+					"output": "3",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "c.three",
+					"personal": false,
+					"order": 3
+				},
+				{
+					"trigger": "tt",
+					"output": "1",
+					"auto": true,
+					"exact": false,
+					"priority": 10,
+					"label": "a.one",
+					"personal": false,
+					"order": 1
+				},
+				{
+					"trigger": "tt",
+					"output": "2",
+					"auto": true,
+					"exact": false,
+					"priority": 5,
+					"label": "b.two",
+					"personal": false,
+					"order": 2
+				}
+			],
+			"expected": {
+				"overrides": [
+					{
+						"trigger": "tt",
+						"winner": "a.one",
+						"losers": ["c.three", "b.two"],
+						"reason": "order"
+					}
+				],
+				"masks": [],
+				"line": "Hotstring collisions: 1 overridden, 0 masked; 'tt' a.one wins over c.three, b.two (order)."
+			}
+		}
+	]
+}

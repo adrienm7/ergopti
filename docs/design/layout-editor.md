@@ -293,7 +293,7 @@ comparer is embedded were decided by the agent, to be reviewed by the maintainer
   `studioHotstrings {request, ok, hotstrings}` (the enabled ids among those sent, the personal hotstrings, end
   characters and cascade bound) or `{ok: false, code}` (`hotstrings_request_invalid`, `hotstrings_unreadable`).
   Windows `LayoutEditorWindow_StudioHotstrings`, macOS and Linux `hotstrings/engine/catalogue/studio_ports.lua`
-  over `_shared/hotstrings/engine/studio_hotstrings.lua` (docs/design/layout-analysis.md).
+  over `packages/features/hotstrings/src/common/studio_hotstrings.lua` (docs/design/layout-analysis.md).
 - A built-in corpus's text: `LAYOUT_ANALYSIS_HOST.loadCorpusText(corpus)` posts `studio_corpus_text {request, path,
 sha256, bytes, refresh}`, defined only when initData offers `studio_corpus_text`; the host reads the text from its
   cache folder or downloads it from the repository's static folder, and answers `studioCorpusText {request, ok,

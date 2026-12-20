@@ -309,7 +309,7 @@ aujourd'hui.
 
 | #   | Implémentation                                                              | Utilisée par                                                                                |
 | --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1   | `_shared/hotstrings/engine/matcher/init.lua` (281 l)                        | **Linux uniquement** — malgré une docstring affirmant « partagée par tous les drivers Lua » |
+| 1   | `packages/features/hotstrings/src/common/matcher/init.lua` (281 l)          | **Linux uniquement** — malgré une docstring affirmant « partagée par tous les drivers Lua » |
 | 2   | `macos/tap_hold/engine/{registry*,expander}.lua` (2 302 l)                  | macOS                                                                                       |
 | 3   | `windows/hotstrings/engine/matcher/match.ahk` + `hotstring_engine_main.ahk` | Windows                                                                                     |
 | 4   | un matcher **écrit dans un fichier de test AHK**                            | personne (fixture)                                                                          |
@@ -329,7 +329,7 @@ aujourd'hui.
 
 **Priorité** : `individual > section > file > défaut de source`, avec les rangs
 `common: 10`, `package: 30`, `personal: 50` dans `priority.json`
-(`_shared/hotstrings/engine/priority.lua`). Ordre de collision, identique sur les trois
+(`packages/features/hotstrings/src/common/priority.lua`). Ordre de collision, identique sur les trois
 OS (décision du mainteneur du 2026-12-04) : **priorité effective** (la plus haute gagne,
 même contre un déclencheur plus long) ▸ **longueur du déclencheur** ▸ ordre de groupe ▸
 ordre d'enregistrement. `is_word` est un filtre, jamais un départage. Entre les deux
@@ -339,7 +339,7 @@ plus haute, ou à priorité égale par un déclencheur strictement plus long
 end-char `final_result` de priorité strictement plus haute, quelle que soit sa longueur
 (`_HSE_FinalEndOutranks`, `final_end_outranks`). Une règle identité (`prochaine` >
 `prochaine`) est un **masque** : elle gagne sans édition et bloque toute règle plus basse,
-tapée ou en cascade. Vecteurs : `_shared/tests/corpus/hotstrings/collision_priority_vectors.json`.
+tapée ou en cascade. Vecteurs : `packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json`.
 
 **Le seul composant du moteur qui n'a jamais dérivé** est le catalogue de terminateurs :
 une source (`_shared/core/text/data/domain/Terminators.spec.js`), un générateur qui émet **les deux
@@ -884,12 +884,12 @@ chacun :
    aussi**. Sa docstring documente que deux implémentations indépendantes avaient auparavant
    divergé sur quatre points. **N'ajoutez jamais un second prédicat.** L'ordre de tri est
    dans `registry.lua`.
-3. **Linux** — `_shared/hotstrings/engine/matcher/init.lua` : `is_word_char`, `engine:on_char`,
+3. **Linux** — `packages/features/hotstrings/src/common/matcher/init.lua` : `is_word_char`, `engine:on_char`,
    le tri du bucket. ⚠ Ce fichier est `require`é **par Linux uniquement** : une modification
    ici n'atteint pas macOS, malgré ce que dit sa propre docstring.
 
 **Étendre le corpus est obligatoire** (règle du projet : tout bug corrigé part avec son test
-de régression). Ajoutez le vecteur dans `_shared/tests/corpus/hotstrings/vectors.json`
+de régression). Ajoutez le vecteur dans `packages/features/hotstrings/tests/common/unit/vectors.json`
 (`vectors` pour un comportement simple, `collision_vectors` pour un départage) et **fixez
 `is_word` explicitement** : les consommateurs ne s'accordent pas sur le défaut (le
 consommateur AHK suppose `true`, le Linux et le moteur partagé supposent `false`).

@@ -4,9 +4,16 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE = 'static/ergopti_plus/_shared/hotstrings/data/catalogue/personal_files.json';
-const LUA_OUTPUT = 'static/ergopti_plus/_shared/hotstrings/engine/catalogue/personal_files.lua';
+const LUA_OUTPUT = repoPaths.rel(
+	'hotstrings',
+	'_generated',
+	'engine',
+	'catalogue',
+	'personal_files.lua'
+);
 const AHK_OUTPUT = 'static/ergopti_plus/windows/_generated/personal_file_descriptors.ahk';
 
 /** The versioned identity policy is deliberately narrower than arbitrary path text. */

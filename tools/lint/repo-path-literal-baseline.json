@@ -97,6 +97,54 @@
 		"apps/video/src/common/styles.ts": {
 			"hop": 3
 		},
+		"packages/analysis/analyzer/_generated/corpus_fr_88milsms_chat.js": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/catalog/common/analyser_models.json": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
+			"slash": 4
+		},
+		"packages/analysis/analyzer/catalog/common/corpora.json": {
+			"slash": 2
+		},
+		"packages/analysis/analyzer/catalog/common/keycraft_reference.json": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/catalog/common/layout_credits.json": {
+			"slash": 5
+		},
+		"packages/analysis/analyzer/catalog/common/layout_library.json": {
+			"slash": 89
+		},
+		"packages/analysis/analyzer/catalog/common/score_weights.json": {
+			"slash": 4
+		},
+		"packages/analysis/analyzer/catalog/common/sources.json": {
+			"slash": 21
+		},
+		"packages/analysis/analyzer/src/common/analyser_scores.js": {
+			"slash": 2
+		},
+		"packages/analysis/analyzer/src/common/analysis_engine.js": {
+			"slash": 6
+		},
+		"packages/analysis/analyzer/src/common/layout_formats.js": {
+			"slash": 8
+		},
+		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/src/web/corpus_files.js": {
+			"hop": 1
+		},
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
+			"slash": 1
+		},
+		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_typing_worker.js": {
+			"slash": 1
+		},
 		"packages/analysis/corpus/catalog/common/count_table_sources.json": {
 			"slash": 1
 		},
@@ -105,6 +153,57 @@
 		},
 		"packages/analysis/corpus/catalog/common/text_sources.json": {
 			"slash": 1
+		},
+		"packages/analysis/optimizer/src/common/optimizer_core.js": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/common/category_glyph.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/extensions.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/language_conflicts.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/matcher/collisions.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/matcher/init.lua": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/common/personal_info/mask.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/personal_info/tags.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/priority.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/studio_hotstrings.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/src/common/template/init.lua": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/src/common/template/renderer.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/magic_key_vectors.json": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
+			"slash": 2
 		},
 		"pyproject.toml": {
 			"slash": 4
@@ -525,65 +624,8 @@
 		"static/ergopti_plus/_shared/hotstrings/data/personal_info/defaults.json": {
 			"slash": 1
 		},
-		"static/ergopti_plus/_shared/hotstrings/engine/category_glyph.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/extensions.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/language_conflicts.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/matcher/collisions.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/matcher/init.lua": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/personal_info/mask.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/personal_info/tags.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/priority.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/studio_hotstrings.lua": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/template/init.lua": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/hotstrings/engine/template/renderer.lua": {
-			"slash": 1
-		},
 		"static/ergopti_plus/_shared/keyboard/engine/layers/script_chords.lua": {
 			"slash": 1
-		},
-		"packages/analysis/analyzer/catalog/common/analyser_models.json": {
-			"slash": 1
-		},
-		"packages/analysis/analyzer/catalog/common/analysis_model.json": {
-			"slash": 4
-		},
-		"packages/analysis/analyzer/catalog/common/corpora.json": {
-			"slash": 2
-		},
-		"packages/analysis/analyzer/catalog/common/keycraft_reference.json": {
-			"slash": 1
-		},
-		"packages/analysis/analyzer/catalog/common/layout_credits.json": {
-			"slash": 5
-		},
-		"packages/analysis/analyzer/catalog/common/layout_library.json": {
-			"slash": 89
-		},
-		"packages/analysis/analyzer/catalog/common/score_weights.json": {
-			"slash": 4
-		},
-		"packages/analysis/analyzer/catalog/common/sources.json": {
-			"slash": 21
 		},
 		"static/ergopti_plus/_shared/layouts/data/defaults.json": {
 			"slash": 7
@@ -779,21 +821,6 @@
 		},
 		"static/ergopti_plus/_shared/tests/corpus/healthcheck/snapshot_vectors.json": {
 			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/catalogue_regression_vectors.json": {
-			"slash": 2
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/common_autocorrection_entries.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/distance_reduction_entries.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/magic_key_vectors.json": {
-			"slash": 1
-		},
-		"static/ergopti_plus/_shared/tests/corpus/hotstrings/template_vectors.json": {
-			"slash": 2
 		},
 		"static/ergopti_plus/_shared/tests/corpus/keep_awake/auto_click_match_vectors.json": {
 			"slash": 1
@@ -1047,30 +1074,6 @@
 		"static/ergopti_plus/_shared/ui/layer_editor/layer_model.js": {
 			"slash": 1
 		},
-		"packages/analysis/analyzer/_generated/corpus_fr_88milsms_chat.js": {
-			"slash": 1
-		},
-		"packages/analysis/analyzer/src/common/analyser_scores.js": {
-			"slash": 2
-		},
-		"packages/analysis/analyzer/src/common/analysis_engine.js": {
-			"slash": 6
-		},
-		"packages/analysis/analyzer/src/web/corpus_files.js": {
-			"hop": 1
-		},
-		"packages/analysis/analyzer/src/common/layout_formats.js": {
-			"slash": 8
-		},
-		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js": {
-			"slash": 1
-		},
-		"packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js": {
-			"slash": 1
-		},
-		"packages/analysis/analyzer/src/web/shortcut_typing/shortcut_typing_worker.js": {
-			"slash": 1
-		},
 		"static/ergopti_plus/_shared/ui/layout_composer/composer_model.js": {
 			"slash": 2
 		},
@@ -1109,9 +1112,6 @@
 		},
 		"static/ergopti_plus/_shared/ui/layout_manager/strings.json": {
 			"slash": 1
-		},
-		"packages/analysis/optimizer/src/common/optimizer_core.js": {
-			"slash": 2
 		},
 		"static/ergopti_plus/_shared/ui/layout_try/try_page.js": {
 			"slash": 1

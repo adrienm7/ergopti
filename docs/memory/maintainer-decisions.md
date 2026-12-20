@@ -835,7 +835,7 @@ Answers of the maintainer's QCM of 2026-11-25:
   after them. The hotstring editor shows it as an accessible box under the
   action picker, the source file stores `erase_trigger = false` only when it
   is off, and the three drivers honour it from the shared vectors
-  (`_shared/tests/corpus/hotstrings/action_entry_vectors.json`).
+  (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
 
 The step model, validator and interpreter contract are one shared definition
 (`_shared/shortcuts/data/workflows/`) replayed by every driver from
@@ -1683,7 +1683,7 @@ Decided by the maintainer on 2026-11-21, from
   (`run_trigger_checks`) and its cascade (`pick_cascade_step`) filter the
   candidates on their group only and ask the delay of the winner
   (`delay_gate` of `try_auto_expand` / `try_terminator_expand`). Pinned by
-  `_shared/tests/corpus/hotstrings/expired_winner_vectors.json` on the three OS.
+  `packages/features/hotstrings/tests/common/unit/expired_winner_vectors.json` on the three OS.
 - HCD-2, a bare `:` or `;` ends a trigger on the three OS; the no-break space
   the Ergopti layout types before them is still looked past and replaced. Why:
   the user is responsible for the hotstrings they create. Windows
@@ -1694,7 +1694,7 @@ Decided by the maintainer on 2026-11-21, from
   digit or a colon, and the only ones a URL scheme or a drive letter reaches
   (`r`, `ssh`, `vscode`) only re-case it, which a case-insensitive URL scheme
   or drive letter tolerates; a new such rule fails the gate until reviewed.
-  Pinned by `_shared/tests/corpus/hotstrings/end_character_vectors.json`.
+  Pinned by `packages/features/hotstrings/tests/common/unit/end_character_vectors.json`.
 - HCD-4, the personal `@` tags and combos wait the dynamic category's
   expansion delay on the three OS, as Linux did since `e64e7faa6`: Windows
   gives the registered tags and the fire-time combo `_DynamicHotstringDelay()`,
@@ -1706,7 +1706,7 @@ Decided by the maintainer on 2026-11-21, from
   « aaa BBB ccc », `@ABC` all capitals, `@Np` « NOM Prénom »). A letter alias
   is case-insensitive; a named tag (`@iban`, `@IBAN`) types its value as
   stored, since it names a field, not a letter. One rule:
-  `_shared/hotstrings/engine/personal_info/tags.lua` `cased_value` and its
+  `packages/features/hotstrings/src/common/personal_info/tags.lua` `cased_value` and its
   Windows twin `PersonalInfoTagCasedValue`, replayed by
   `_shared/tests/corpus/personal_info/tag_case_vectors.json`. This replaces
   Linux's exact-case one-letter rules (Linux and Windows now register one rule
@@ -1882,9 +1882,9 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
 - Its default follows the layout that types: « ù » on AZERTY, « ; » on
   QWERTY, the manifest default « ★ » elsewhere. One source:
   `_shared/hotstrings/data/magic_key.json` (`layout_families`, probed on the
-  base level of named keys), read by `_shared/hotstrings/engine/magic_key_rules.lua`
+  base level of named keys), read by `packages/features/hotstrings/src/common/magic_key_rules.lua`
   and `_shared/hotstrings/data/magic_key.ahk`, replaying
-  `_shared/tests/corpus/hotstrings/magic_key_vectors.json`. Linux accepts any
+  `packages/features/hotstrings/tests/common/unit/magic_key_vectors.json`. Linux accepts any
   one character, as Windows and macOS do.
 - Hotstring data (catalogues, extensions, personal files) always writes the
   real ★; each driver replaces it by the configured character at runtime.
@@ -1929,7 +1929,7 @@ Completed by the maintainer on 2026-11-22 (QCM), on the three OS:
 Decided by the maintainer on 2026-11-19: undoing an expansion keeps the
 measured per-host Backspace count (`HSE_BackspaceSegments` with the family of
 the focused control: Win32 Edit, RichEdit, Chromium; vectors in
-`_shared/tests/corpus/hotstrings/backspace_step_vectors.json`, see
+`packages/features/hotstrings/tests/common/unit/backspace_step_vectors.json`, see
 `project-backspace-steps-per-host` in `text-input-and-config.md`), not the
 perceived-character (grapheme) count `dev` had: one Backspace erases a
 different span in each host, so a grapheme count leaves accents or emoji parts
@@ -3910,7 +3910,7 @@ not a text label: ✓ autocorrection, ✦ magic key and text expansion, ✎ the
 user's own hotstrings, • any other category. Each category declares `glyph`
 and `glyph_name_key` in its `[_meta]`; `defaults.toml [glyphs]` holds the
 personal and shared defaults, resolved by
-`_shared/hotstrings/engine/category_glyph.lua` (AHK port `category_glyph.ahk`,
+`packages/features/hotstrings/src/common/category_glyph.lua` (AHK port `category_glyph.ahk`,
 both pinned by `category_glyph_vectors.json`) on the tint's rungs. The same
 day the maintainer asked for the glyph on the left and visibly apart from the
 output (« les glyphes doivent être plutôt à gauche [...] avec une bordure »):

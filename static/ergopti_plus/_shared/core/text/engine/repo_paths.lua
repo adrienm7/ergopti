@@ -58,6 +58,7 @@ return {
 		["docs.tooling"] = "docs/tooling",
 		["github.workflows"] = ".github/workflows",
 		["hotstrings_web"] = "packages/features/hotstrings-web",
+		["hotstrings"] = "packages/features/hotstrings",
 		["keyviz"] = "packages/layout/keyviz",
 		["analyzer"] = "packages/analysis/analyzer",
 		["optimizer"] = "packages/analysis/optimizer",
