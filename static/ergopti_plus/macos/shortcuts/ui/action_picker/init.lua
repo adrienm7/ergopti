@@ -232,7 +232,7 @@ function M.open(opts, on_confirm)
 				local ManifestMenu = require("menu.engine.manifest_menu")
 				local Menu = require("menu.ui.init")
 				local tree = type(Menu.published_tree) == "function" and Menu.published_tree() or nil
-				return require("menu.engine.menu_item_ref").picker_tree(tree, ManifestMenu.row_ref,
+				return require("menu.engine.item_ref").picker_tree(tree, ManifestMenu.row_ref,
 					ManifestMenu.resolve_menu_ref)
 			end,
 		}),

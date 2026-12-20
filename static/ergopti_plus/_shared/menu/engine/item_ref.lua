@@ -1,4 +1,4 @@
---- _shared/menu/engine/menu_item_ref.lua
+--- _shared/menu/engine/item_ref.lua
 
 --- ==============================================================================
 --- MODULE: Menu Item Reference
@@ -26,7 +26,7 @@
 ---    with its tooltip, the translated reason the tray shows.
 --- 6. Pure Lua with no driver dependency; the grammar vectors in
 ---    _shared/tests/corpus/menu/menu_item_ref_vectors.json are replayed by
----    both Lua suites and the AutoHotkey port (menu/engine/menu_item_ref.ahk).
+---    both Lua suites and the AutoHotkey port (menu/engine/item_ref.ahk).
 --- ==============================================================================
 
 local ClickIntent = require("menu.engine.click_intent")

@@ -89,7 +89,7 @@ function M.build_init_payload(opts)
 		workflows = function() return require("shortcuts.engine.workflows").choices() end,
 		menu_nodes = function()
 			local ManifestMenu = require("menu.engine.manifest_menu")
-			return require("menu.engine.menu_item_ref").picker_tree(require("menu.ui.menu_command").tree(),
+			return require("menu.engine.item_ref").picker_tree(require("menu.ui.command").tree(),
 				ManifestMenu.row_ref, ManifestMenu.resolve_menu_ref)
 		end,
 	})

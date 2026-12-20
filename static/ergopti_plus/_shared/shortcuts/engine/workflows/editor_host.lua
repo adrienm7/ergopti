@@ -128,7 +128,7 @@ M.EXPORT_FILE_NAME = "workflows.json"
 ---   translate = function(key) -> string: the active locale,
 ---   action_ids = function() -> array of the parameterless action ids the « Ergopti action » step offers,
 ---   menu_items = function() -> array of { value, label, type }: the tray rows a « menu command » step
----     offers, by menu path (menu/engine/menu_item_ref.lua flatten),
+---     offers, by menu path (menu/engine/item_ref.lua flatten),
 ---   save_path = function(default_name) -> string|nil: a file the user picks to write,
 ---   open_path = function(kind) -> string|nil: a file the user picks to read,
 ---     kind "workflows" (a JSON export) or "png" (an image for a screen step),

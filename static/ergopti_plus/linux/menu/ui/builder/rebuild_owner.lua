@@ -218,7 +218,7 @@ function M.new(options)
 		return true
 	end
 
-	--- The acknowledged tree a menu command runs on (menu/ui/menu_command.lua),
+	--- The acknowledged tree a menu command runs on (menu/ui/command.lua),
 	--- published first when a refresh is pending, so a row's tick read for on
 	--- and off is the current state.
 	--- @return table|nil rows Nil while the menu is stopped or cannot publish.

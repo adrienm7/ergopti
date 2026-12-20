@@ -607,7 +607,7 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 			; A row with neither a submenu nor an action is a label; AHK needs a
 			; callback regardless, so it gets an inert one and is disabled below.
 			; A greyed declared row keeps its identity: a menu command naming it
-			; finds it and refuses with its reason (menu_item_ref.ahk); the reload
+			; finds it and refuses with its reason (item_ref.ahk); the reload
 			; replay never resolves a disabled row.
 			Tracked := RegisterMenuItem(TargetMenu, Label, (*) => "", Greyed ? Row.Get("replay_id", "") : "")
 			if RequireTracking && Tracked != 1
@@ -859,7 +859,7 @@ _MR_CommandRowData(Item, ManifestKey, Commands, StateGetters) {
 	ReasonKey := _MR_Get(Item, "disabled_reason_key")
 	if Disabled && ReasonKey != "" && !_MR_DisabledReason(Item, ManifestKey, StateGetters, &ReasonKey)
 		return false
-	; A menu command naming this row refuses with the reason it shows (menu_item_ref.ahk).
+	; A menu command naming this row refuses with the reason it shows (item_ref.ahk).
 	if Disabled && ReasonKey != ""
 		MenuItemRef_NoteGreyed(_MR_ReplayIdentity(ManifestKey, Id), ReasonKey)
 	if Disabled && ReasonKey != "" && IsSet(Label)

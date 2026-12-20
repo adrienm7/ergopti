@@ -1,5 +1,5 @@
 {
-	"$description": "Menu item references (menu/engine/menu_item_ref.lua): « <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature row, or « =<value> » for a choice row. Each case resolves `ref` on `platform` against `manifest` and expects either the closed refusal `code` or the resolved `key`, row `type` and whether the row is drawn there (`available`, with the `reason_key` a refusal names). Replayed by the shared Lua contract (both Lua suites), the JavaScript twin and the AutoHotkey port.",
+	"$description": "Menu item references (menu/engine/item_ref.lua): « <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature row, or « =<value> » for a choice row. Each case resolves `ref` on `platform` against `manifest` and expects either the closed refusal `code` or the resolved `key`, row `type` and whether the row is drawn there (`available`, with the `reason_key` a refusal names). Replayed by the shared Lua contract (both Lua suites), the JavaScript twin and the AutoHotkey port.",
 	"manifest": {
 		"debug_menu": [
 			{ "type": "command", "id": "open_logs", "i18n": "menu.debug.open_logs" },

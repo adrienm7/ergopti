@@ -40,7 +40,7 @@ global WORKFLOW_REQUIRED_EFFECT_PORTS := ["send_shortcut", "type_text", "after",
 	"app_front"]
 
 ; The menu item reference a menu_command effect names: its row, plus its switch
-; mode or its choice value (effects.lua menu_reference, menu_item_ref.ahk).
+; mode or its choice value (effects.lua menu_reference, item_ref.ahk).
 WorkflowMenuReference(Effect) {
 	if Effect.Has("switch")
 		return Effect["item"] . ":" . Effect["switch"]

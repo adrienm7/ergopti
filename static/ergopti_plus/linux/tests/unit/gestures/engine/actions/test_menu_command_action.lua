@@ -42,8 +42,8 @@ helpers.describe("menu_command and its menu_item parameter (Linux)", function()
 
 	helpers.it("runs the stored reference through the tray's menu command runner (menu-command)", function()
 		local runs = {}
-		local saved = package.loaded["menu.ui.menu_command"]
-		package.loaded["menu.ui.menu_command"] = { run = function(reference) runs[#runs + 1] = reference; return true end }
+		local saved = package.loaded["menu.ui.command"]
+		package.loaded["menu.ui.command"] = { run = function(reference) runs[#runs + 1] = reference; return true end }
 		local ok, err = pcall(function()
 			Gestures.execute_action("menu_command", "tap_3")
 			helpers.assert_eq(#runs, 0, "no reference stored, nothing runs")
@@ -51,7 +51,7 @@ helpers.describe("menu_command and its menu_item parameter (Linux)", function()
 			Gestures.execute_action("menu_command", "tap_3")
 			helpers.assert_eq(runs[1], "debug_menu/detailed_log:off", "the binding's own reference")
 		end)
-		package.loaded["menu.ui.menu_command"] = saved
+		package.loaded["menu.ui.command"] = saved
 		if not ok then error(err, 0) end
 	end)
 end)

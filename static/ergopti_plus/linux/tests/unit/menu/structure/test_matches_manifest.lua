@@ -637,7 +637,7 @@ helpers.describe("menu certification: published available component rows are ren
 	end)
 
 	helpers.it("(menu-item-ref) tags every bindable row it draws, each runnable or greyed", function()
-		local Ref = require("menu.engine.menu_item_ref")
+		local Ref = require("menu.engine.item_ref")
 		local root = ManifestMenu.get_root()
 		local handle = assert(io.open(require("core.fs.engine.paths").shared(
 			"tests/corpus/menu/menu_item_ref_untagged.json"), "rb"))

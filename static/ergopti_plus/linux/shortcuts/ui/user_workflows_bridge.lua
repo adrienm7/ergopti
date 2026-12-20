@@ -101,7 +101,7 @@ local function host_for(state)
 		end,
 		translate = function(key) return i18n.get(key) end,
 		action_ids = function() return action_ids(state) end,
-		menu_items = function() return require("menu.ui.menu_command").rows() end,
+		menu_items = function() return require("menu.ui.command").rows() end,
 		save_path = function(default_name) return pick_file(state, true, default_name, "*.json") end,
 		open_path = function(kind) return pick_file(state, false, nil, kind == "png" and "*.png" or "*.json") end,
 		read_file = function(path)

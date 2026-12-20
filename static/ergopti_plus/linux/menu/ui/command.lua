@@ -1,11 +1,11 @@
---- menu/ui/menu_command.lua
+--- menu/ui/command.lua
 
 --- ==============================================================================
 --- MODULE: Menu Command (Linux)
 --- DESCRIPTION:
 --- Runs one row of the tray menu named by its reference (the menu_command
 --- action of a binding, or the menu_command step of a workflow) through the
---- row the tray published, by the shared rule of menu/engine/menu_item_ref.lua.
+--- row the tray published, by the shared rule of menu/engine/item_ref.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The published tree comes from the current menu rebuild owner
@@ -20,7 +20,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 
-local LOG = "menu.ui.menu_command"
+local LOG = "menu.ui.command"
 
 -- The published-tree reader of the current menu rebuild owner.
 local _tree_source = nil
@@ -49,10 +49,10 @@ end
 --- The tray rows a menu_command binding or workflow step can name, by menu
 --- path in tray order, read from the published tray.
 --- @param tree_source function|nil Replaces the published-tree reader (tests).
---- @return table rows { value, label, type, disabled } (menu_item_ref.flatten).
+--- @return table rows { value, label, type, disabled } (item_ref.flatten).
 function M.rows(tree_source)
 	local ManifestMenu = require("menu.engine.manifest_menu")
-	local Ref = require("menu.engine.menu_item_ref")
+	local Ref = require("menu.engine.item_ref")
 	return Ref.flatten(Ref.picker_tree((tree_source or M.tree)(), ManifestMenu.row_ref, ManifestMenu.resolve_menu_ref))
 end
 
@@ -67,7 +67,7 @@ end
 function M.ask(title, prompt, prior, deps)
 	deps = deps or {}
 	local pick = deps.pick or require("core.ui.ui.choice_prompt").pick
-	local Ref = require("menu.engine.menu_item_ref")
+	local Ref = require("menu.engine.item_ref")
 	local rows = M.rows(deps.tree)
 	if #rows == 0 then
 		Logger.warn(LOG, "No menu row to assign: the tray menu is not published.")
@@ -105,7 +105,7 @@ end
 function M.run(reference)
 	local ManifestMenu = require("menu.engine.manifest_menu")
 	local i18n = require("core.i18n.engine.i18n")
-	return require("menu.engine.menu_item_ref").execute(reference, {
+	return require("menu.engine.item_ref").execute(reference, {
 		resolve = ManifestMenu.resolve_menu_ref,
 		tag_of = ManifestMenu.row_ref,
 		tree = M.tree,

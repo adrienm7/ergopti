@@ -44,7 +44,7 @@
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
 local Separators = require("menu.engine.separators")
-local MenuItemRef = require("menu.engine.menu_item_ref")
+local MenuItemRef = require("menu.engine.item_ref")
 
 -- Built row -> the menu item reference naming it, shared by every instance.
 local _row_refs = require("menu.engine.row_refs")
@@ -447,7 +447,7 @@ function M.new(deps)
 
 
 	--- Checks a menu item reference against the manifest this renderer reads.
-	--- @param text any The reference (menu/engine/menu_item_ref.lua).
+	--- @param text any The reference (menu/engine/item_ref.lua).
 	--- @return table|nil resolved
 	--- @return string|nil code A closed MenuItemRef.ERRORS code, or "manifest" when unreadable.
 	function R.resolve_menu_ref(text)

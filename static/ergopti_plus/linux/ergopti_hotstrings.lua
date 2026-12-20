@@ -3421,7 +3421,7 @@ local function main()
 				carry_ref = require("menu.engine.manifest_menu").carry_row_ref,
 			})
 		end)(menu_builder, tray_menu, _build_menu_ctx)
-		require("menu.ui.menu_command").set_tree_source(privacy_owners.menu_rebuild.published_tree)
+		require("menu.ui.command").set_tree_source(privacy_owners.menu_rebuild.published_tree)
 		rebuild_tray_menu = privacy_owners.menu_rebuild.request
 		-- A preset edit or an automatic click changes the « Anti-veille » rows.
 		require("shortcuts.engine.actions.auto_click").on_change(function() rebuild_tray_menu() end)

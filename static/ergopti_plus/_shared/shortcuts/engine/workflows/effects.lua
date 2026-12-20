@@ -38,7 +38,7 @@ local REQUIRED_PORTS = {
 }
 
 --- The menu item reference a menu_command effect names: its row, plus its
---- switch mode or its choice value (menu/engine/menu_item_ref.lua).
+--- switch mode or its choice value (menu/engine/item_ref.lua).
 --- @param effect table A menu_command effect { item, switch|nil, value|nil }.
 --- @return string reference
 function M.menu_reference(effect)

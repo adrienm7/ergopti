@@ -41,7 +41,7 @@ let _timings = null;
 let _actions = [];
 // The tray rows a « menu command » step offers: { value, label, type }, by menu path.
 let _menuItems = [];
-// The row types that take a switch mode (_shared/menu/engine/menu_item_ref.lua).
+// The row types that take a switch mode (_shared/menu/engine/item_ref.lua).
 const MENU_SWITCH_TYPES = ['check', 'toggle', 'feature'];
 let _approved = {};
 let _doc = { schema_version: 1, workflows: [] };

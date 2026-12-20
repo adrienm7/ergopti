@@ -1585,13 +1585,13 @@ for user_action, run_user_action in pairs(USER_ACTIONS) do
 end
 
 --- Runs one row of the tray menu named by its reference, through the row the
---- tray built (menu/engine/menu_item_ref.lua): a binding's parameter or a
+--- tray built (menu/engine/item_ref.lua): a binding's parameter or a
 --- workflow step's. A refusal is notified with the reason the tray shows.
 --- @param reference string « <menu_key>/<row> » with its mode or value.
 --- @return boolean ran True when the row ran or already showed the asked state.
 function M.run_menu_command(reference)
 	local ManifestMenu = require("menu.engine.manifest_menu")
-	return require("menu.engine.menu_item_ref").execute(reference, {
+	return require("menu.engine.item_ref").execute(reference, {
 		resolve = ManifestMenu.resolve_menu_ref,
 		tag_of = ManifestMenu.row_ref,
 		tree = function()
@@ -1606,10 +1606,10 @@ function M.run_menu_command(reference)
 end
 --- The tray rows a menu_command binding or workflow step can name, by menu
 --- path in tray order, read from the published tray.
---- @return table rows { value, label, type, disabled } (menu_item_ref.flatten).
+--- @return table rows { value, label, type, disabled } (item_ref.flatten).
 function M.menu_item_rows()
 	local ManifestMenu = require("menu.engine.manifest_menu")
-	local Ref = require("menu.engine.menu_item_ref")
+	local Ref = require("menu.engine.item_ref")
 	local Menu = require("menu.ui.init")
 	local tree = type(Menu.published_tree) == "function" and Menu.published_tree() or nil
 	return Ref.flatten(Ref.picker_tree(tree, ManifestMenu.row_ref, ManifestMenu.resolve_menu_ref))

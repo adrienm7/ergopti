@@ -54,7 +54,7 @@ local function default_deps()
 		settings_paths = require("settings.engine.paths"),
 		shortcuts = require("shortcuts.engine.manager"),
 		gestures = function() return require("gestures.engine.manager") end,
-		menu_command = function() return require("menu.ui.menu_command") end,
+		menu_command = function() return require("menu.ui.command") end,
 		clipboard = require("clipboard.adapters.clipboard"),
 		notifier = require("platform.focus.application_notifier"),
 		window_info = require("platform.focus.window_info"),

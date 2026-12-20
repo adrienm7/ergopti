@@ -1,9 +1,9 @@
-﻿; menu/engine/menu_item_ref.ahk
+﻿; menu/engine/item_ref.ahk
 
 ; ==============================================================================
 ; MODULE: Menu Item Reference (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/menu/engine/menu_item_ref.lua: names one tray
+; The AutoHotkey port of _shared/menu/engine/item_ref.lua: names one tray
 ; row of menu_manifest.json from a binding (the menu_command action) or a
 ; workflow step, and runs it through the row the tray registered, so it does
 ; exactly what a click on that row does.

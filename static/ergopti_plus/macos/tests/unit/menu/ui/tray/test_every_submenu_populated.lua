@@ -295,7 +295,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 	end)
 
 	helpers.it("(menu-item-ref) tags every bindable row it draws, each runnable or greyed", function()
-		local Ref = require("menu.engine.menu_item_ref")
+		local Ref = require("menu.engine.item_ref")
 		local ManifestMenu = require("menu.engine.manifest_menu")
 		local decode = require("core.text.engine.json").decode
 		local function read(path)

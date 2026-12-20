@@ -561,7 +561,7 @@ GestureTranslateSelection(BindingId := "") {
 		return LLM_Translate_Trigger(GestureGetActionParameter(BindingId, "llm_translate_selection"))
 }
 
-; Runs the tray row a binding names (menu/engine/menu_item_ref.ahk): exactly
+; Runs the tray row a binding names (menu/engine/item_ref.ahk): exactly
 ; what a click on it does, through the same dispatch.
 GestureRunMenuCommand(BindingId := "") {
 		Reference := GestureGetActionParameter(BindingId, "menu_command")

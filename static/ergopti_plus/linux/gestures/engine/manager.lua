@@ -696,14 +696,14 @@ local BUILTIN_HANDLERS = {
 		return require("shortcuts.engine.chatgpt").open()
 	end,
 	-- One row of the tray menu, run through the row the tray published
-	-- (menu/ui/menu_command.lua): exactly what a click on it does.
+	-- (menu/ui/command.lua): exactly what a click on it does.
 	["menu_command"] = function(binding)
 		local reference = M.get_action_parameter(binding, "menu_command")
 		if not M.validate_action_parameter("menu_command", reference) then
 			Logger.warn(LOG, "menu_command ignored for binding '%s': no valid menu item is stored.", tostring(binding))
 			return false
 		end
-		return require("menu.ui.menu_command").run(reference)
+		return require("menu.ui.command").run(reference)
 	end,
 	["open_url"] = function(binding)
 		local url = M.get_action_parameter(binding, "open_url")

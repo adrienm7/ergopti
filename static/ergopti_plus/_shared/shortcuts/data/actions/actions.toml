@@ -995,7 +995,7 @@ parameter = "workflow"
 [sg_actions.menu_command]
 # One row of the tray menu, named by its reference in menu_manifest.json
 # (« <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature
-# row, « =<value> » for a choice: _shared/menu/engine/menu_item_ref.lua). It
+# row, « =<value> » for a choice: _shared/menu/engine/item_ref.lua). It
 # runs through the row the tray built, so it does exactly what a click does,
 # through the same handler; a greyed row refuses with its tray reason, and a
 # reference the manifest does not hold is refused where the binding is loaded.

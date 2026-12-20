@@ -78,10 +78,10 @@ reference in `_shared/menu/data/menu_manifest.json`, the single source of the
 rows: `<menu_key>/<row>` (the row id, or the config path of a feature row),
 plus `:on`, `:off` or `:toggle` for a check, toggle or feature row and
 `=<value>` for a choice. A submenu, a list or a picker row is refused.
-`_shared/menu/engine/menu_item_ref.lua` owns the grammar and its checks
+`_shared/menu/engine/item_ref.lua` owns the grammar and its checks
 against the manifest, pinned by
 `_shared/tests/corpus/menu/menu_item_ref_vectors.json` (both Lua suites and
-`windows/menu/engine/menu_item_ref.ahk` replay it).
+`windows/menu/engine/item_ref.ahk` replay it).
 
 - The reference is checked against the shipped manifest where the binding is
   loaded: a row the manifest no longer holds, a switch without its mode or a
@@ -89,7 +89,7 @@ against the manifest, pinned by
   text.
 - It runs through the row the tray built, never a copy of its logic: the
   shared renderer tags each row it builds with its reference; macOS
-  (`menu/ui/init.lua` `published_tree`) and Linux (`menu/ui/menu_command.lua`)
+  (`menu/ui/init.lua` `published_tree`) and Linux (`menu/ui/command.lua`)
   call the published row's own action behind the click gate, and Windows
   finds the row by its reload-replay identity and runs it through
   `MenuCommandRun`. `:on` and `:off` read the row's tick and run nothing when

@@ -30,7 +30,7 @@ local M = {}
 --- The switch modes, in the order the picker lists them.
 M.MODES = { "on", "off", "toggle" }
 
---- Row types that take a switch mode (menu/engine/menu_item_ref.lua).
+--- Row types that take a switch mode (menu/engine/item_ref.lua).
 local SWITCH_TYPES = { check = true, toggle = true, feature = true }
 
 --- Appends the tray tree's rows as picker items.

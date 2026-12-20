@@ -1,10 +1,10 @@
-﻿; tests/unit/menu/builder/test_menu_item_ref.ahk
+﻿; tests/unit/menu/builder/test_item_ref.ahk
 
 ; ==============================================================================
 ; MODULE: Menu Item References (Windows port)
 ; DESCRIPTION:
 ; Replays _shared/tests/corpus/menu/menu_item_ref_vectors.json, which both Lua
-; suites replay too, through menu/engine/menu_item_ref.ahk, then runs
+; suites replay too, through menu/engine/item_ref.ahk, then runs
 ; references on a native tray the actual dispatcher registered: a check row
 ; turned on, off and toggled from its tick, a choice value, a command, a greyed
 ; row refused with its reason, a row drawn twice refused, a stale reference

@@ -465,14 +465,14 @@ end
 
 --- Asks for a menu_command parameter: a row of the published tray, listed by
 --- its menu path in tray order, then for a check, toggle or feature row
---- whether to turn it on, off or toggle it (menu/engine/menu_item_ref.lua).
+--- whether to turn it on, off or toggle it (menu/engine/item_ref.lua).
 --- @param gestures table The gestures facade.
 --- @param action string The action being configured.
 --- @param title string The prompt's title.
 --- @param prior string|nil The stored reference.
 --- @return string|nil value The reference; nil when cancelled.
 function M.ask_menu_item_parameter(gestures, action, title, prior)
-	local Ref = require("menu.engine.menu_item_ref")
+	local Ref = require("menu.engine.item_ref")
 	local rows = require("gestures.engine.actions").menu_item_rows()
 	if #rows == 0 then
 		Logger.warn(LOG, "No menu row to assign: the tray menu is not built.")

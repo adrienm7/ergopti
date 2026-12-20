@@ -1,9 +1,9 @@
---- _shared/tests/lua/menu/menu_item_ref_contract.lua
+--- _shared/tests/lua/menu/item_ref_contract.lua
 
 --- ==============================================================================
 --- MODULE: Menu Item Reference Contract
 --- DESCRIPTION:
---- Replays the shared reference vectors against `menu.engine.menu_item_ref`,
+--- Replays the shared reference vectors against `menu.engine.item_ref`,
 --- checks that every bindable row of the real manifest resolves with the mode
 --- or value its type asks for, and runs references on a built tree the way a
 --- binding or a workflow step does: the row's own action, its tick read for
@@ -29,7 +29,7 @@ end
 --- @param manifest_path string Path of menu_manifest.json.
 --- @param platform string This driver's manifest platform ("hs" or "linux").
 function M.register(helpers, vectors_path, manifest_path, platform)
-	local Ref = require("menu.engine.menu_item_ref")
+	local Ref = require("menu.engine.item_ref")
 
 	helpers.describe("menu item references (shared contract)", function()
 		helpers.it("resolves every shared vector to its key or its closed refusal", function()

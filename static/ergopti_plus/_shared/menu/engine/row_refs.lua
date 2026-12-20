@@ -4,7 +4,7 @@
 --- MODULE: Menu Row References
 --- DESCRIPTION:
 --- The one table that maps a built menu row to the menu item reference naming
---- it (menu/engine/menu_item_ref.lua), written by the shared renderer and read
+--- it (menu/engine/item_ref.lua), written by the shared renderer and read
 --- by the menu command runners.
 ---
 --- FEATURES & RATIONALE:

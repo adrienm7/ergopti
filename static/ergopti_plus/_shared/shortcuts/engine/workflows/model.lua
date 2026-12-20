@@ -26,7 +26,7 @@
 
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local Json = require("core.text.engine.json")
-local MenuItemRef = require("menu.engine.menu_item_ref")
+local MenuItemRef = require("menu.engine.item_ref")
 local SendInput = require("platform.input.send_input")
 local Sha256 = require("core.crypto.engine.sha256")
 
