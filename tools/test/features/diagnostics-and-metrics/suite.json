@@ -550,7 +550,7 @@
 		},
 		{
 			"id": "js-0566",
-			"ordinal": 821,
+			"ordinal": 825,
 			"name": "a private-root WPM child stages and loads the canon it reads",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-child-fixture-canon.cjs"],
