@@ -27,7 +27,7 @@ const path = require('node:path');
 const Verdict = require('./lib/change-verdict.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
-const { judgeRed, classifyGateResult } = require('./verify-change.cjs');
+const { judgeRed, classifyGateResult, basePath } = require('./verify-change.cjs');
 
 const none = () => [];
 
@@ -273,6 +273,43 @@ assert.equal(
 	'candidate-regression',
 	'a base that cannot run the old files proves nothing and blocks'
 );
+
+// A folder move leaves every test file at another path in the base: each is
+// compared with its base self through the base's manifest, the longest id first,
+// instead of all of them counting as new files that cannot be pre-existing.
+{
+	const current = {
+		zz_app: 'zz_new/app',
+		'zz_app.shared': 'zz_new/app/_shared',
+		zz_tools: 'tools'
+	};
+	const base = {
+		zz_app: 'zz_old/app_plus',
+		'zz_app.shared': 'zz_old/app_plus/_shared',
+		zz_tools: 'tools'
+	};
+	assert.equal(
+		basePath('zz_new/app/linux/tests/unit/test_x.lua', current, base),
+		'zz_old/app_plus/linux/tests/unit/test_x.lua'
+	);
+	assert.equal(basePath('zz_new/app', current, base), 'zz_old/app_plus');
+	assert.equal(
+		basePath(
+			'zz_new/app/_shared/tests/x.lua',
+			{ ...current, 'zz_app.shared': 'zz_new/app/common' },
+			base
+		),
+		'zz_old/app_plus/_shared/tests/x.lua',
+		'a file outside a renamed anchor follows its root'
+	);
+	assert.equal(basePath('tools/test/x.cjs', current, base), 'tools/test/x.cjs');
+	assert.equal(
+		basePath('zz_new/app/x.lua', current, { zz_tools: 'tools' }),
+		'zz_new/app/x.lua',
+		'an id the base lacks keeps the path'
+	);
+	assert.equal(basePath('zz_new/application/x', current, base), 'zz_new/application/x');
+}
 
 console.log(
 	'[OK] change verdict: missing prerequisites skip, pre-existing reds pass, introduced reds block.'

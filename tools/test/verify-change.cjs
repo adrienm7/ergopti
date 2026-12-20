@@ -27,7 +27,13 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
-const { rel: repoRel, expand: repoExpand } = require('#paths');
+const {
+	rel: repoRel,
+	expand: repoExpand,
+	ids: REPO_IDS,
+	MANIFEST_REL,
+	resolveIds
+} = require('#paths');
 
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -2016,8 +2022,31 @@ const LUA_GATES = new Set(['hs', 'linux']);
  * @param {string} baseRef Base commit of the change.
  * @returns {object} The baseline runners and dispose().
  */
+/**
+ * Where a file of the change sits in the base, through the base's own paths
+ * manifest: below the longest root or anchor holding it, at that id's base
+ * value. A folder move leaves every file at another path in the base, so a red
+ * test file is compared with its base self, not refused as new.
+ * @param {string} file Repository-relative path in the change.
+ * @param {Record<string, string>} currentIds The change's resolved path ids.
+ * @param {Record<string, string>} baseIds The base's resolved path ids.
+ * @returns {string} Its repository-relative path in the base.
+ */
+function basePath(file, currentIds, baseIds) {
+	let best = null;
+	for (const [id, value] of Object.entries(currentIds))
+		if (
+			Object.hasOwn(baseIds, id) &&
+			(file === value || file.startsWith(`${value}/`)) &&
+			(!best || value.length > best.value.length)
+		)
+			best = { id, value };
+	return best ? baseIds[best.id] + file.slice(best.value.length) : file;
+}
+
 function baselineContext(baseRef) {
 	let base = null;
+	let baseIds = null;
 	// A base that cannot be checked out proves nothing: every red then blocks.
 	let unavailable = null;
 	const root = () => {
@@ -2037,6 +2066,12 @@ function baselineContext(baseRef) {
 			}
 		}
 		return base.root;
+	};
+	/** A file of the change at its place in the base. */
+	const inBase = (baseRoot, file) => {
+		if (baseIds === null)
+			baseIds = resolveIds(JSON.parse(fs.readFileSync(path.join(baseRoot, MANIFEST_REL), 'utf8')));
+		return path.join(baseRoot, basePath(file, REPO_IDS, baseIds));
 	};
 	const isRed = (res) =>
 		!res.skipped && !res.preExisting && !(res.status === 0 && !res.signal && !res.error);
@@ -2082,7 +2117,7 @@ function baselineContext(baseRef) {
 			} catch {
 				return [...files];
 			}
-			return files.filter((file) => !fs.existsSync(path.join(baseRoot, file)));
+			return files.filter((file) => !fs.existsSync(inBase(baseRoot, file)));
 		},
 		/** Runs one whole gate on the base; one the base cannot run is unknown there. */
 		gate(gate, info) {
@@ -2095,7 +2130,7 @@ function baselineContext(baseRef) {
 			}
 			if (
 				Array.isArray(info.files) &&
-				info.files.some((file) => !fs.existsSync(path.join(baseRoot, file)))
+				info.files.some((file) => !fs.existsSync(inBase(baseRoot, file)))
 			)
 				return unknown;
 			const spec = GATE_COMMANDS[gate];
@@ -2107,15 +2142,13 @@ function baselineContext(baseRef) {
 			}
 			const filesOption = {
 				'ahk-suite': path.join(
-					baseRoot,
-					Features.APP_ROOT,
+					inBase(baseRoot, Features.APP_ROOT),
 					'windows',
 					'tests',
 					'test_framework.ahk'
 				),
 				hs: path.join(
-					baseRoot,
-					Features.APP_ROOT,
+					inBase(baseRoot, Features.APP_ROOT),
 					'_shared',
 					'tests',
 					'lua',
@@ -2123,8 +2156,7 @@ function baselineContext(baseRef) {
 					'runner_files.lua'
 				),
 				linux: path.join(
-					baseRoot,
-					Features.APP_ROOT,
+					inBase(baseRoot, Features.APP_ROOT),
 					'_shared',
 					'tests',
 					'lua',
@@ -2428,6 +2460,7 @@ module.exports = {
 	namesFile,
 	wasInterrupted,
 	judgeRed,
+	basePath,
 	hasAhkFunctionDefinition,
 	checkTestsAreRegistered
 };
