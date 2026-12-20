@@ -325,7 +325,7 @@
 		},
 		{
 			"id": "menu-capability-gating",
-			"ordinal": 829,
+			"ordinal": 830,
 			"name": "every feature driving the remap engine declares the capability, and each driver probes it (menu-capability-gating)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-capability-gating.cjs"],
