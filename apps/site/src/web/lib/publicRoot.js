@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The public URL of a folder of the repository, read from the public map of
  * manifest/paths.json: the first entry that publishes the folder, as the site's
- * public tree builder (tools/build/build-site-static.cjs, publicUrl) decides for
+ * public tree builder (build-site-static, publicUrl) decides for
  * each of its files. A folder outside the static root keeps its URL through
  * its own entry (the layout registry, the corpus), so the site never assumes
  * that a served folder sits under the static root.
