@@ -182,6 +182,10 @@ own doing. Leave the keyboard and mouse alone while it runs (about a minute).
 - A prediction needs a working AI backend. The film's caption names the one
   used for the capture; edit it in `scenarios.json`.
 
+The recordings are committed catalog data, not rendered at release: a film
+rendered after a visible change of the driver's windows still shows the older
+UI until the clips are captured again.
+
 ## Storyboard
 
 The single plan for the promo film and the README feature GIFs. Scenes, copy
