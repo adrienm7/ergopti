@@ -62,6 +62,12 @@ const GUIDED = 'tools/dev/field-guided.py';
 const GUIDED_STEPS = 'static/ergopti_plus/linux/diagnostics/data/field_guided_steps.json';
 const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
 const TODO_COVERAGE = 'static/ergopti_plus/linux/diagnostics/data/field_todo_coverage.json';
+// The summary fills the product placeholders from the generated names, found
+// through the generated path projection: both ship with the summary.
+const TODO_SUMMARY_SOURCES = [
+	repoPaths.rel('tools.lib', '_generated/repo_paths.py'),
+	IDENTIFIERS.replace(/\.sh$/, '.py')
+];
 const RUN_STEPS = 'static/ergopti_plus/linux/diagnostics/data/field_run_steps.json';
 const SHELL_CHECKS = 'tools/dev/linux-field-shell-checks.sh';
 const FIELD_RUN = 'tools/dev/linux-field-run.sh';
@@ -162,6 +168,7 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		GUIDED_STEPS,
 		TODO_SUMMARY,
 		TODO_COVERAGE,
+		...TODO_SUMMARY_SOURCES,
 		RUN_STEPS,
 		BUNDLED_SAMPLE,
 		SHELL_CHECKS,

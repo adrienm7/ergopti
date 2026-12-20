@@ -57,6 +57,12 @@ const COLLISIONS = 'tools/dev/hotstring-collisions.py';
 // The per-TODO-point summary and the coverage table it reads.
 const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
 const TODO_COVERAGE = 'static/ergopti_plus/macos/diagnostics/data/field_todo_coverage.json';
+// The summary fills the product placeholders from the generated names, found
+// through the generated path projection: both ship with the summary.
+const TODO_SUMMARY_SOURCES = [
+	repoPaths.rel('tools.lib', '_generated/repo_paths.py'),
+	IDENTIFIERS.replace(/\.sh$/, '.py')
+];
 const LOCALE_EN = repoPaths.rel('i18n', 'data/locales/en.json');
 const FIELD_CHECK_DIRS = [
 	'static/ergopti_plus/macos/diagnostics/engine/field_check',
@@ -152,6 +158,7 @@ function fixture(name, { onDev = false } = {}) {
 		COLLISIONS,
 		TODO_SUMMARY,
 		TODO_COVERAGE,
+		...TODO_SUMMARY_SOURCES,
 		IPS_SUMMARY,
 		BUNDLED_SAMPLE,
 		FIELD_PATHS,
