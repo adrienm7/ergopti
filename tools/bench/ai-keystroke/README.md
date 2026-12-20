@@ -22,13 +22,13 @@ Node 22 or later is the only requirement. There are no npm dependencies.
 
 The app runs the same sweep in-app on macOS (Debug > Tests > « Benchmark the
 AI runtimes »), through the runtime entry point
-`macos/ai/engine/runtimes/control.lua`; both read their typing
-workload from `static/ergopti_plus/_shared/ai/data/benchmark.json`.
+`packages/services/ai/src/macos/engine/runtimes/control.lua`; both read their typing
+workload from `packages/services/ai/catalog/common/benchmark.json`.
 
 ## What it measures
 
 The request is built from the shared sources the drivers read
-(`_shared/ai/data/defaults.json`, `inference.json`, `profiles.json` and
+(`packages/services/ai/catalog/common/defaults.json`, `inference.json`, `profiles.json` and
 `PromptBuilder.js`):
 
 - the `basic` profile;

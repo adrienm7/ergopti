@@ -5,7 +5,7 @@ The macOS archives carry a Sparkle EdDSA signature. The Windows executable
 AppImage (`ErgoptiPlus-x86_64.AppImage`, which replaces its own file) are signed
 the same way in spirit: each release publishes a detached `<asset>.sig` and the
 updaters verify it before installing. The policy is
-`static/ergopti_plus/_shared/updater/data/asset_signing.json`.
+`packages/services/updater/catalog/common/asset_signing.json`.
 
 ## What is signed
 
@@ -21,8 +21,8 @@ P-256. Windows 10 and later, and OpenSSL 3, are the verifiers; no extra binary.
 
 ## How the Linux updater applies it
 
-`linux/updater/engine/signature_gate.lua` is the only caller of
-`linux/updater/engine/asset_signature.lua`. The transfer fetches `ergopti-plus-linux.tar.gz.sig`
+`packages/services/updater/src/linux/engine/signature_gate.lua` is the only caller of
+`packages/services/updater/src/linux/engine/asset_signature.lua`. The transfer fetches `ergopti-plus-linux.tar.gz.sig`
 next to the checksum, on the checksum phase deadline, and asks the gate once the
 archive is adopted, with the sealed size and the verified SHA-256. A refusal retires
 the adopted archive through the normal failure path, so nothing is installed.
@@ -41,7 +41,7 @@ cannot be read or admitted refuses the update instead of skipping the check.
 
 `Updater_DownloadAndInstall` is the one path of the tray's update, the update
 prompt and the release installer. It asks `AssetSignature_AllowsInstall`
-(`windows/updater/engine/asset_signature.ahk`) before its transaction starts,
+(`packages/services/updater/src/windows/engine/asset_signature.ahk`) before its transaction starts,
 with the size and digest GitHub's release API authenticated; the staging worker
 then enforces that same digest on the downloaded bytes. The table above applies,
 with one difference: no key means nothing is fetched. Step 4 below is also the
@@ -80,16 +80,16 @@ code-signature requirement of the staged app.
 
 ## Code in the repository
 
-| Part                          | File                                                                 |
-| ----------------------------- | -------------------------------------------------------------------- |
-| Policy                        | `_shared/updater/data/asset_signing.json`                            |
-| Signer and reference verifier | `tools/build/update-asset-signature.cjs`                             |
-| Shared vectors                | `_shared/tests/corpus/updater/asset_signature_vectors.json`          |
-| Linux verifier                | `linux/updater/engine/asset_signature.lua` (OpenSSL)                 |
-| Linux updater gate            | `linux/updater/engine/signature_gate.lua`                            |
-| Windows verifier and gate     | `windows/updater/engine/asset_signature.ahk` (CNG)                   |
-| CI signing                    | `Sign the update asset` steps in `ci-windows.yml` and `ci-linux.yml` |
-| CI presence gate              | `ci-release.yml`, "Refuse to publish an incomplete..."               |
+| Part                          | File                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| Policy                        | `packages/services/updater/catalog/common/asset_signing.json`              |
+| Signer and reference verifier | `tools/build/update-asset-signature.cjs`                                   |
+| Shared vectors                | `_shared/tests/corpus/updater/asset_signature_vectors.json`                |
+| Linux verifier                | `packages/services/updater/src/linux/engine/asset_signature.lua` (OpenSSL) |
+| Linux updater gate            | `packages/services/updater/src/linux/engine/signature_gate.lua`            |
+| Windows verifier and gate     | `packages/services/updater/src/windows/engine/asset_signature.ahk` (CNG)   |
+| CI signing                    | `Sign the update asset` steps in `ci-windows.yml` and `ci-linux.yml`       |
+| CI presence gate              | `ci-release.yml`, "Refuse to publish an incomplete..."                     |
 
 ## Maintainer setup (nothing here can be done from the repository)
 

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2588,
-		"total": 15289,
-		"app": 14638,
+		"files": 2587,
+		"total": 15283,
+		"app": 14632,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -588,6 +588,135 @@
 		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
 		},
+		"packages/services/ai/catalog/common/agent.json": {
+			"app": 1
+		},
+		"packages/services/ai/catalog/common/managed_ollama_runtime.json": {
+			"app": 26
+		},
+		"packages/services/ai/catalog/common/validate_api_providers.py": {
+			"app": 1
+		},
+		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
+			"app": 2
+		},
+		"packages/services/ai/src/macos/engine/api/common.lua": {
+			"app": 1
+		},
+		"packages/services/ai/src/macos/engine/api/mlx_discovery.lua": {
+			"app": 2
+		},
+		"packages/services/ai/src/macos/engine/api/mlx_fetch.lua": {
+			"app": 1
+		},
+		"packages/services/ai/src/macos/engine/api/mlx_inference.lua": {
+			"app": 2
+		},
+		"packages/services/ai/src/macos/engine/api/remote.lua": {
+			"app": 2
+		},
+		"packages/services/ai/src/macos/engine/init.lua": {
+			"app": 5
+		},
+		"packages/services/ai/src/macos/engine/local_servers/mlx_deps_checker.lua": {
+			"app": 1
+		},
+		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
+			"app": 3
+		},
+		"packages/services/ai/src/macos/engine/ollama/server_command.lua": {
+			"app": 1
+		},
+		"packages/services/ai/src/macos/engine/runtimes/mtplx_python/pyproject.toml": {
+			"app": 1
+		},
+		"packages/services/ai/src/windows/engine/agent/action.ahk": {
+			"app": 2
+		},
+		"packages/services/ai/src/windows/engine/api/common.ahk": {
+			"app": 8
+		},
+		"packages/services/ai/src/windows/engine/bridge.ahk": {
+			"app": 1
+		},
+		"packages/services/ai/src/windows/engine/defaults.ahk": {
+			"app": 3
+		},
+		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
+			"app": 1
+		},
+		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
+			"app": 3
+		},
+		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
+			"app": 1
+		},
+		"packages/services/i18n/locales/ar.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/cs.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/da.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/de.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/en.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/es.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/fr.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/he.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/hi.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/it.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/ja.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/ko.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/nl.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/no.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/pl.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/pt.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/ru.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/sv.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/tr.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/uk.json": {
+			"app": 2
+		},
+		"packages/services/i18n/locales/zh.json": {
+			"app": 2
+		},
+		"packages/services/i18n/src/windows/locale.ahk": {
+			"app": 1
+		},
 		"packages/services/metrics/catalog/common/wpm_widget/constants.toml": {
 			"app": 1
 		},
@@ -596,6 +725,36 @@
 		},
 		"packages/services/metrics/src/common/view/studio_ngrams.lua": {
 			"lab": 14
+		},
+		"packages/services/updater/catalog/common/defaults.json": {
+			"app": 8
+		},
+		"packages/services/updater/src/common/engine/release_parser.lua": {
+			"app": 1
+		},
+		"packages/services/updater/src/common/engine/release_sources.lua": {
+			"app": 1
+		},
+		"packages/services/updater/src/linux/engine/manager.lua": {
+			"app": 1
+		},
+		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
+			"app": 4
+		},
+		"packages/services/updater/src/macos/engine/auto_check.lua": {
+			"app": 2
+		},
+		"packages/services/updater/src/macos/engine/release_installer.lua": {
+			"app": 8
+		},
+		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
+			"app": 2
+		},
+		"packages/services/updater/src/windows/engine/core.ahk": {
+			"app": 5
+		},
+		"packages/services/updater/src/windows/engine/self_update.ahk": {
+			"app": 2
 		},
 		"static/ergopti/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
 			"app": 1
@@ -694,83 +853,11 @@
 		"static/ergopti/linux/xkb_installation/xkb_files_installer_legacy.py": {
 			"app": 2
 		},
-		"static/ergopti_plus/_shared/ai/data/agent.json": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/ai/data/managed_ollama_runtime.json": {
-			"app": 26
-		},
-		"static/ergopti_plus/_shared/ai/data/validate_api_providers.py": {
-			"app": 1
-		},
 		"static/ergopti_plus/_shared/core/features.json": {
 			"app": 1
 		},
 		"static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml": {
 			"app": 18
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ar.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/cs.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/da.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/de.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/en.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/es.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/fr.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/he.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/hi.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/it.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ja.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ko.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/nl.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/no.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/pl.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/pt.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/ru.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/sv.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/tr.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/uk.json": {
-			"app": 2
-		},
-		"static/ergopti_plus/_shared/core/i18n/data/locales/zh.json": {
-			"app": 2
 		},
 		"static/ergopti_plus/_shared/core/lifecycle/engine/dev_source_root.lua": {
 			"app": 1
@@ -1313,18 +1400,6 @@
 		},
 		"static/ergopti_plus/_shared/ui/theme.css": {
 			"lab": 1
-		},
-		"static/ergopti_plus/_shared/updater/data/defaults.json": {
-			"app": 8
-		},
-		"static/ergopti_plus/_shared/updater/engine/release_parser.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/_shared/updater/engine/release_sources.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/linux/ai/engine/prediction/engine.lua": {
-			"app": 2
 		},
 		"static/ergopti_plus/linux/core/crypto/crypto.lua": {
 			"app": 1
@@ -1966,40 +2041,7 @@
 		"static/ergopti_plus/linux/tray/adapters/menu.lua": {
 			"app": 4
 		},
-		"static/ergopti_plus/linux/updater/engine/manager.lua": {
-			"app": 1
-		},
 		"static/ergopti_plus/linux/vendor/fetch_vendor.sh": {
-			"app": 1
-		},
-		"static/ergopti_plus/macos/ai/engine/api/common.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/macos/ai/engine/api/mlx_discovery.lua": {
-			"app": 2
-		},
-		"static/ergopti_plus/macos/ai/engine/api/mlx_fetch.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/macos/ai/engine/api/mlx_inference.lua": {
-			"app": 2
-		},
-		"static/ergopti_plus/macos/ai/engine/api/remote.lua": {
-			"app": 2
-		},
-		"static/ergopti_plus/macos/ai/engine/init.lua": {
-			"app": 5
-		},
-		"static/ergopti_plus/macos/ai/engine/local_servers/mlx_deps_checker.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/macos/ai/engine/ollama/deps_checker.lua": {
-			"app": 3
-		},
-		"static/ergopti_plus/macos/ai/engine/ollama/server_command.lua": {
-			"app": 1
-		},
-		"static/ergopti_plus/macos/ai/engine/runtimes/mtplx_python/pyproject.toml": {
 			"app": 1
 		},
 		"static/ergopti_plus/macos/ai/ui/menu/init.lua": {
@@ -3389,42 +3431,12 @@
 		"static/ergopti_plus/macos/tray/adapters/menu.lua": {
 			"app": 1
 		},
-		"static/ergopti_plus/macos/updater/adapters/update_launcher.lua": {
-			"app": 4
-		},
-		"static/ergopti_plus/macos/updater/engine/auto_check.lua": {
-			"app": 2
-		},
-		"static/ergopti_plus/macos/updater/engine/release_installer.lua": {
-			"app": 8
-		},
 		"static/ergopti_plus/macos/updater/ui/changelog/init.lua": {
 			"app": 1
 		},
 		"static/ergopti_plus/macos/vendor/remap-runtime/manifest.json": {
 			"app": 7,
 			"reverse_dns": 1
-		},
-		"static/ergopti_plus/windows/ai/engine/agent/action.ahk": {
-			"app": 2
-		},
-		"static/ergopti_plus/windows/ai/engine/api/common.ahk": {
-			"app": 8
-		},
-		"static/ergopti_plus/windows/ai/engine/bridge.ahk": {
-			"app": 1
-		},
-		"static/ergopti_plus/windows/ai/engine/defaults.ahk": {
-			"app": 3
-		},
-		"static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk": {
-			"app": 1
-		},
-		"static/ergopti_plus/windows/ai/engine/ollama/webview.ahk": {
-			"app": 3
-		},
-		"static/ergopti_plus/windows/ai/engine/prediction/request_latency.ahk": {
-			"app": 1
 		},
 		"static/ergopti_plus/windows/ai/ui/menu/init.ahk": {
 			"app": 2
@@ -3439,9 +3451,6 @@
 			"app": 1
 		},
 		"static/ergopti_plus/windows/core/fs/adapters/file_system.ahk": {
-			"app": 1
-		},
-		"static/ergopti_plus/windows/core/i18n/engine/locale.ahk": {
 			"app": 1
 		},
 		"static/ergopti_plus/windows/core/lifecycle/engine/app_state.ahk": {
@@ -4392,15 +4401,6 @@
 		"static/ergopti_plus/windows/tray/state_tip.ahk": {
 			"app": 4
 		},
-		"static/ergopti_plus/windows/updater/engine/asset_signature.ahk": {
-			"app": 2
-		},
-		"static/ergopti_plus/windows/updater/engine/core.ahk": {
-			"app": 5
-		},
-		"static/ergopti_plus/windows/updater/engine/self_update.ahk": {
-			"app": 2
-		},
 		"static/ergopti_plus/windows/updater/ui/changelog/init.ahk": {
 			"app": 1
 		},
@@ -4812,7 +4812,7 @@
 			"app": 3
 		},
 		"tools/codegen/codegen-bootstrap-retry.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/codegen/codegen-config-keys.cjs": {
 			"app": 5
@@ -4899,7 +4899,7 @@
 			"app": 5
 		},
 		"tools/codegen/codegen-managed-python-release.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/codegen/codegen-menu-row-order.cjs": {
 			"app": 1
@@ -4924,9 +4924,6 @@
 		},
 		"tools/codegen/codegen-prompt-builder-ahk.cjs": {
 			"app": 3
-		},
-		"tools/codegen/codegen-proxy-precedence.cjs": {
-			"app": 2
 		},
 		"tools/codegen/codegen-registry-constants.cjs": {
 			"app": 3

@@ -152,7 +152,7 @@ If the driver's `config.toml` does not exist at first boot:
 2. It filters entries whose `platforms` includes the current driver.
 3. It renders a clean `config.toml` with:
    - Section banners (`# =====` format of the convention lint).
-   - Description comments resolved via `description_key` from the manifest against `static/ergopti_plus/_shared/core/i18n/data/locales/<locale>.json`.
+   - Description comments resolved via `description_key` from the manifest against `packages/services/i18n/locales/<locale>.json`.
    - Explicit defaults for every feature.
 4. It writes the file and continues its normal boot.
 

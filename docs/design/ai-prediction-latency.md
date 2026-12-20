@@ -18,8 +18,8 @@ measured.
 
 ### Trigger
 
-All three drivers follow one plan, `_shared/ai/engine/request_plan/debounce.lua`
-(the Windows twin is `windows/ai/engine/api/request_plan.ahk`). Since
+All three drivers follow one plan, `packages/services/ai/src/common/engine/request_plan/debounce.lua`
+(the Windows twin is `packages/services/ai/src/windows/engine/api/request_plan.ahk`). Since
 2026-12-07 an automatic prediction fires only at a word boundary:
 
 - The text must end at a word boundary (`ends_at_word_boundary`: whitespace,
@@ -41,9 +41,9 @@ All three drivers follow one plan, `_shared/ai/engine/request_plan/debounce.lua`
 Every keystroke dismisses the prediction and kills the request in flight:
 
 - macOS: `reset()` calls `cancel_streaming`, which terminates the curl
-  `hs.task` (`macos/ai/engine/prediction/engine.lua`).
+  `hs.task` (`packages/services/ai/src/macos/engine/prediction/engine.lua`).
 - Windows: `LLM_Engine_CancelInflight` kills the curl child off the keystroke
-  thread (`windows/ai/engine/prediction/keystats.ahk`, `api/common.ahk`).
+  thread (`packages/services/ai/src/windows/engine/prediction/keystats.ahk`, `api/common.ahk`).
 - Linux: `dismiss()` kills the curl process group
   (`linux/core/network/adapters/curl_http_client.lua`).
 
@@ -83,7 +83,7 @@ The default profile is `basic`, with `max_words = 15`, so
   (remote). macOS and Linux already sent the context as the user message.
 - macOS's default backend is MLX (`manifest.toml`: `hs = "mlx"`, model
   gemma-4-E2B-it). That path sends no template at all: it sends the bare last
-  240 code points to `/v1/completions` (`macos/ai/engine/api/mlx_inference.lua`).
+  240 code points to `/v1/completions` (`packages/services/ai/src/macos/engine/api/mlx_inference.lua`).
 - Windows and Linux default to Ollama with Qwen3.5-0.8B.
 - Ollama requests use `/api/chat` with `think: false` and
   `keep_alive: "30m"`, and no `context` array.
@@ -96,9 +96,9 @@ text, so only the new words are prefilled again.
 
 There are 3 candidates by default. Until 2026-12-07 every driver produced
 them with **3 sequential requests**, each starting after the previous one
-completed. Since then the plan (`_shared/ai/engine/request_plan/batching.lua`)
+completed. Since then the plan (`packages/services/ai/src/common/engine/request_plan/batching.lua`)
 also takes the backend: `concurrent` is true for a backend listed in
-`_shared/ai/data/inference.json` `candidates.concurrent_backends`, today
+`packages/services/ai/catalog/common/inference.json` `candidates.concurrent_backends`, today
 Ollama only, and every driver then sends the three requests **at once**:
 
 - each candidate keeps its own temperature of the shared ladder, streams into
@@ -116,9 +116,9 @@ per call) and `llm.generation.sequential_mode` keep one request after
 another.
 
 Since 2026-12-07 every driver sends one temperature ladder, from one
-source of truth: `_shared/ai/engine/policy/temperature.lua` `candidate()`,
+source of truth: `packages/services/ai/src/common/engine/policy/temperature.lua` `candidate()`,
 from the user's own temperature, with the steps of
-`_shared/ai/data/inference.json`, pinned by
+`packages/services/ai/catalog/common/inference.json`, pinned by
 `_shared/tests/corpus/llm/candidate_temperature_vectors.json`. The default
 0.1 gives 0.10 / 0.44 / 0.68 everywhere. Before, the drivers differed for the
 same settings:
@@ -132,7 +132,7 @@ same settings:
 ### Partial words
 
 There is no token healing. The shared parser puts a space before the output
-when the context ends inside a word (`_shared/ai/engine/api/parser_core.lua`).
+when the context ends inside a word (`packages/services/ai/src/common/engine/api/parser_core.lua`).
 A mid-word trigger therefore gets next-word predictions glued after an
 unfinished word. Only the `advanced` profile's `TAIL_CORRECTED` line can
 complete the current word.
@@ -355,7 +355,7 @@ last candidate. Limit triggers to word boundaries (item 1).
 
 Built on 2026-12-07 for macOS: Debug > Tests > « Benchmark the AI runtimes »
 (`menu.debug.ai_runtime_benchmark`, `macos/ai/ui/benchmark.lua`). One click
-lists the pairs of `_shared/ai/data/benchmark.json` with what this Mac says
+lists the pairs of `packages/services/ai/catalog/common/benchmark.json` with what this Mac says
 about each (✓, or the reason: runtime or model not installed, not enough
 memory, not Apple silicon), asks before it starts, then for each runnable
 pair:
@@ -363,17 +363,17 @@ pair:
 1. checks RAM (the catalogue's `ram_gb` against `admission.ram_share` of the
    memory) and the free disk of the logs folder;
 2. starts it through the runtime entry point
-   (`macos/ai/engine/runtimes/control.lua`: MTPLX and MLX servers on a
+   (`packages/services/ai/src/macos/engine/runtimes/control.lua`: MTPLX and MLX servers on a
    free port of 3470-3479, the owned Ollama loading the tag), and waits until
    it answers;
 3. runs the sweep of `suite.cjs` ported to Lua
-   (`_shared/ai/engine/benchmark_core.lua`): the app's own request (basic
+   (`packages/services/ai/src/common/engine/benchmark_core.lua`): the app's own request (basic
    profile, `prompt_builder_core.lua`, `policy/temperature.lua`, the line
    stops, thinking off) for 1, 3, 5 and 10 words, `single` and the app's
    `sequential` variants, each after a 1-token primer on the previous words;
 4. stops the server it started (by its own task, never by name).
 
-The workload sentences live in `_shared/ai/data/benchmark.json`, which
+The workload sentences live in `packages/services/ai/catalog/common/benchmark.json`, which
 `bench.cjs` reads as well.
 
 The progress shows in the banner; a click on the row while it runs offers to

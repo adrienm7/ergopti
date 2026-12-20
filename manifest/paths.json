@@ -62,6 +62,9 @@
 		"analyzer": "{packages}/analysis/analyzer",
 		"metrics": "{packages}/services/metrics",
 		"optimizer": "{packages}/analysis/optimizer",
+		"ai.package": "{packages}/services/ai",
+		"updater.package": "{packages}/services/updater",
+		"i18n.package": "{packages}/services/i18n",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
 		"ergopti.linux": "{ergopti}/linux",
@@ -207,6 +210,81 @@
 		{
 			"to": "{ergoptia.hotstrings_catalogue}/english",
 			"from": ["{hotstrings.catalog}/languages/english"]
+		},
+		{ "to": "{ergoptia.shared}/core/i18n/engine", "from": ["{i18n.package}/src/common"] },
+		{ "to": "{ergoptia.shared}/core/i18n/data", "from": ["{i18n.package}/catalog/common"] },
+		{ "to": "{ergoptia.shared}/core/i18n/data/locales", "from": ["{i18n.package}/locales"] },
+		{ "to": "{ergoptia.windows}/core/i18n/engine", "from": ["{i18n.package}/src/windows"] },
+		{ "to": "{ergoptia.macos}/core/i18n/engine", "from": ["{i18n.package}/src/macos"] },
+		{ "to": "{ergoptia.linux}/core/i18n/engine", "from": ["{i18n.package}/src/linux"] },
+		{ "to": "{lab.ui}/i18n.js", "from": ["{i18n.package}/src/web/i18n.js"] },
+		{ "to": "{ergoptia.shared}/ai/engine", "from": ["{ai.package}/src/common/engine"] },
+		{ "to": "{ergoptia.shared}/ai/adapters", "from": ["{ai.package}/src/common/adapters"] },
+		{
+			"to": "{ergoptia.shared}/ai/data",
+			"from": ["{ai.package}/catalog/common", "{ai.package}/src/windows/data"]
+		},
+		{ "to": "{ergoptia.windows}/ai/engine", "from": ["{ai.package}/src/windows/engine"] },
+		{ "to": "{ergoptia.windows}/ai/adapters", "from": ["{ai.package}/src/windows/adapters"] },
+		{
+			"to": "{ergoptia.windows}/ai/catalogue.ahk",
+			"from": ["{ai.package}/src/windows/catalogue.ahk"]
+		},
+		{ "to": "{ergoptia.windows}/ai/graph.ahk", "from": ["{ai.package}/src/windows/graph.ahk"] },
+		{
+			"to": "{ergoptia.windows}/ai/graph_off.ahk",
+			"from": ["{ai.package}/src/windows/graph_off.ahk"]
+		},
+		{
+			"to": "{ergoptia.windows}/ai/off_variant.ahk",
+			"from": ["{ai.package}/src/windows/off_variant.ahk"]
+		},
+		{ "to": "{ergoptia.macos}/ai/engine", "from": ["{ai.package}/src/macos/engine"] },
+		{ "to": "{ergoptia.macos}/ai/adapters", "from": ["{ai.package}/src/macos/adapters"] },
+		{ "to": "{ergoptia.macos}/ai/data", "from": ["{ai.package}/src/macos/data"] },
+		{ "to": "{ergoptia.linux}/ai/engine", "from": ["{ai.package}/src/linux/engine"] },
+		{
+			"to": "{ergoptia.macos}/ai/engine/managed-python-release.sh",
+			"from": ["{ai.package}/_generated/macos/engine/managed-python-release.sh"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/ai/engine/managed-python-downloads.json",
+			"from": ["{ai.package}/_generated/macos/engine/managed-python-downloads.json"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"from": ["{ai.package}/_generated/macos/engine/network-retry.sh"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/ai/engine/bootstrap/retry_generated.lua",
+			"from": ["{ai.package}/_generated/macos/engine/bootstrap/retry_generated.lua"],
+			"generated": true
+		},
+		{ "to": "{ergoptia.shared}/updater/engine", "from": ["{updater.package}/src/common/engine"] },
+		{
+			"to": "{ergoptia.shared}/updater/data",
+			"from": ["{updater.package}/catalog/common", "{updater.package}/src/common/data"]
+		},
+		{ "to": "{ergoptia.windows}/updater/engine", "from": ["{updater.package}/src/windows/engine"] },
+		{
+			"to": "{ergoptia.windows}/updater/adapters",
+			"from": ["{updater.package}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/updater/updater.ahk",
+			"from": ["{updater.package}/src/windows/updater.ahk"]
+		},
+		{ "to": "{ergoptia.macos}/updater/engine", "from": ["{updater.package}/src/macos/engine"] },
+		{ "to": "{ergoptia.macos}/updater/adapters", "from": ["{updater.package}/src/macos/adapters"] },
+		{ "to": "{ergoptia.linux}/updater/engine", "from": ["{updater.package}/src/linux/engine"] },
+		{ "to": "{ergoptia.linux}/updater/native", "from": ["{updater.package}/src/linux/native"] },
+		{
+			"to": "{ergoptia.macos}/updater/adapters/release_stage.sh",
+			"from": ["{updater.package}/_generated/macos/adapters/release_stage.sh"],
+			"generated": true
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
@@ -216,10 +294,6 @@
 		{
 			"task": "Add a feature setting or change its default",
 			"path": "{ergoptia.shared}/settings/data/features/manifest.toml"
-		},
-		{
-			"task": "Translate a user-facing string",
-			"path": "{ergoptia.shared}/core/i18n/data/locales"
 		},
 		{ "task": "Change code shared by every platform", "path": "{ergoptia.shared}" },
 		{ "task": "Change the Windows app (AutoHotkey)", "path": "{ergoptia.windows}" },

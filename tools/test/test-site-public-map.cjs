@@ -17,7 +17,11 @@
  * 5. the layout editor's registry URL stays inside each deployed base path;
  * 6. every URL the corpus served before it took the module template still
  *    serves the file of the same name (an entry's path, with a * segment for
- *    the language, keeps them), and an invalid path is refused.
+ *    the language, keeps them), and an invalid path is refused;
+ * 7. the site's own folder URLs (#lib/publicRoot.js, which the site keyboard
+ *    reads the layout registry, the archived layouts and the shared data
+ *    through) are the URLs the public tree serves, also for a folder outside
+ *    the static root, which a static-root prefix used to refuse.
  * ==============================================================================
  */
 
@@ -156,4 +160,36 @@ assert.throws(() => publicUrl('zz_unserved/x.txt'), /not published by the public
 	assert.throws(() => publicFiles(tracked, starred), /cannot hold generated files/);
 }
 
-console.log(`site public map: ok (${urls.length} URLs)`);
+// 7. The site's folder URLs agree with the files the public tree serves.
+async function sitePublicRoots() {
+	const { pathToFileURL } = require('node:url');
+	const site = repoPaths.abs('site.lib', 'publicRoot.js');
+	const { publicRoot } = await import(pathToFileURL(site).href);
+	const manifest = repoPaths.manifest;
+	for (const id of ['layouts.registry', 'ergopti', 'lab.ui']) {
+		const folder = repoPaths.rel(id);
+		const file = tracked.find((f) => f.startsWith(`${folder}/`));
+		assert.ok(file, `${folder} holds no tracked file`);
+		const url = publicRoot(manifest, id);
+		assert.equal(
+			[url, file.slice(folder.length + 1)].filter(Boolean).join('/'),
+			publicUrl(file),
+			`the site reads ${id} at a URL the public tree does not serve`
+		);
+	}
+	assert.ok(
+		!repoPaths.rel('layouts.registry').startsWith(`${servedRoot}/`),
+		'the registry is outside the static root, the case a prefix check refused'
+	);
+	const hidden = structuredClone(manifest);
+	hidden.public = hidden.public.filter((entry) => entry.from !== 'layouts.registry');
+	assert.throws(() => publicRoot(hidden, 'layouts.registry'), /is not public/);
+}
+
+sitePublicRoots().then(
+	() => console.log(`site public map: ok (${urls.length} URLs)`),
+	(err) => {
+		console.error(err);
+		process.exitCode = 1;
+	}
+);

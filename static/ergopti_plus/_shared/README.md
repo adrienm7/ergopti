@@ -23,7 +23,7 @@ This file is the invariant.
 
 There is **no overlap**, only a naming coincidence:
 
-- `_shared/ai/engine/` and `_shared/core/logger/engine/` hold the **runtime Lua** (`parser.lua`,
+- `packages/services/ai/src/common/engine/` and `_shared/core/logger/engine/` hold the **runtime Lua** (`parser.lua`,
   `prompt_builder.lua`, `core/logger/engine/init.lua`) that the Lua drivers `require`.
 - `_shared/ai/data/` and `_shared/core/logger/data/` hold **data + specs +
   scripts** (`defaults.json`, model install scripts, `SPEC.md`, `test_vectors.json`)

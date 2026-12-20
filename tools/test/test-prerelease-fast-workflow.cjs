@@ -497,7 +497,7 @@ try {
 	const head = git(work, 'rev-parse', 'HEAD');
 
 	check('an unoffered fast prerelease takes the next fast number after the newest dev tag', () => {
-		const first = plan(work, { FAST_NOTES: 'Pré-version de test Windows' });
+		const first = plan(work, { FAST_NOTES: 'Windows test prerelease' });
 		assert.equal(first.status, 0, first.stderr);
 		assert.deepEqual(first.outputs, {
 			sha: head,
@@ -602,6 +602,9 @@ try {
 		refused(work, { FAST_NOTES: 'x'.repeat(501) }, /at most 500/);
 		refused(work, { FAST_NOTES: 'two\nlines' }, /one line/);
 		refused(work, { FAST_NOTES: 'a <!-- b' }, /HTML comment marker/);
+		// Release notes are English: the v1.2.1-dev.4 and .5 notes shipped French.
+		refused(work, { FAST_NOTES: 'Pré-version de test' }, /written in English/);
+		refused(work, { FAST_NOTES: 'menu « Debug »' }, /written in English/);
 		assert.equal(
 			plan(work, { FAST_NOTES: 'x'.repeat(500) }).status,
 			0,

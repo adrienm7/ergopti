@@ -13,7 +13,7 @@ Ordered catalogue of wrap-selection symbol pairs (`wrap_symbols.json`) used by t
 ## Editing rules
 
 1. Add or reorder entries in `wrap_symbols.json`.
-2. For a new group, add its `i18n` key to every locale file in `_shared/core/i18n/data/locales/`.
+2. For a new group, add its `i18n` key to every locale file in `packages/services/i18n/locales/`.
 3. The drivers pick up the change on next reload — no driver-side code edit needed.
 
 ## Delimiters and triggers are separate

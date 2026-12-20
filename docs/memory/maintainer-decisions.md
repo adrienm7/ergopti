@@ -187,8 +187,8 @@ published by hand with the Windows executables only: fast single-OS
 prereleases are a feature. Each updater offers the newest release of its
 channel that holds its own platform's files and skips the newer ones, logged
 at info level, never as a warning or error. The rule is
-`pick_latest_with(tags, id, carries)` in `_shared/updater/engine/channels.lua`
-and `UpdateChannels_PickLatestWith` in `windows/updater/engine/channels.ahk`,
+`pick_latest_with(tags, id, carries)` in `packages/services/updater/src/common/engine/channels.lua`
+and `UpdateChannels_PickLatestWith` in `packages/services/updater/src/windows/engine/channels.ahk`,
 both replaying `_shared/tests/corpus/updater/platform_pick_vectors.json`.
 Linux's predicate is the bundle or the AppImage by name, macOS's the archives
 of `release_install.macos_archives`, Windows's the bundle executable. A feed
@@ -2018,7 +2018,7 @@ for every convention.
 
 Decided by the maintainer on 2026-11-19 (PPT-03): `llm.generation.sequential_mode`
 is read on Windows and Linux too, through the shared request plan, as macOS
-reads it. `_shared/ai/engine/request_plan/batching.lua` `plan(batch_profile,
+reads it. `packages/services/ai/src/common/engine/request_plan/batching.lua` `plan(batch_profile,
 requested, sequential_mode)` and its Windows twin `LLM_RequestPlanBatching`
 return `concurrent`: whether the calls of one request may overlap (never for a
 batch or a single call, never with the switch on). macOS dispatches on it,
@@ -2823,7 +2823,7 @@ Decided by the maintainer on 2026-11-11 (AID-3): a change of the backend, the
 API entry, its provider, model, endpoint or key while a prediction is in
 flight retires that request on macOS and Linux, as Windows does; the next
 request uses the new settings. The field list and the comparison are shared
-(`_shared/ai/engine/settings/request_settings.lua`); each driver snapshots its own
+(`packages/services/ai/src/common/engine/settings/request_settings.lua`); each driver snapshots its own
 sources at dispatch (Linux `prediction_engine.predict`, macOS
 `modules.llm.request_settings()`) and compares at every backend and
 streaming callback: the macOS engine routes every request id read through
@@ -2836,7 +2836,7 @@ never shown). The key is only compared, never logged.
 Decided by the maintainer on 2026-11-11 (AID-2): a token exchange (watsonx
 IAM, Vertex OAuth) that answers HTTP 400 is never retried on any OS; the
 request fails at once with the service's own message. The rule lives in the
-shared classifier (`_shared/ai/engine/policy/failure_class.lua`, phrase « the token
+shared classifier (`packages/services/ai/src/common/engine/policy/failure_class.lua`, phrase « the token
 exchange answered http 400 », corpus `auth_failure_vectors.json`) and the
 message in `api_token_exchange.read`'s refusal (error_description,
 errorMessage, error.message, message, then error; one line, at most
@@ -3088,7 +3088,7 @@ that needs real hardware goes under "To confirm on ...".
 
 When the Versions install has installed a release (Linux) or armed the app swap
 (macOS) and the restart is refused, the shared session
-(`_shared/updater/engine/release_install.lua`) holds it as `restart_pending`: the
+(`packages/services/updater/src/common/engine/release_install.lua`) holds it as `restart_pending`: the
 page says it is installed and offers « Redémarrer maintenant »
 (`complete_install_restart`), the About check row becomes « Redémarrer pour
 terminer l'installation de {tag} », a window opened later is seeded with it,
@@ -3263,7 +3263,7 @@ When a finished sweep found no local AI server, the menu row says
 `menu.llm.local_servers.none_detected` (« Aucun serveur local détecté ») and
 lists no server; the names stay in the local servers panel and the "other
 address" submenu. The row of a running sweep (`searching`) keeps the list. The
-shared `_shared/ai/engine/local_servers/menu.lua` owns the rule; the Windows twin
+shared `packages/services/ai/src/common/engine/local_servers/menu.lua` owns the rule; the Windows twin
 follows through the PC handoff.
 
 ## config.toml `[script]` wins at start on macOS and Linux, without migration (2026-10-31)
@@ -3356,9 +3356,9 @@ through `npm run build:manifest`.
 
 vLLM shares 8000 with oMLX and TabbyAPI 5000 with text-generation-webui. Each
 row of a shared default address declares `fingerprint { model_field, equals }`
-in `_shared/ai/data/local_servers.json`, matched against the `owned_by` of
+in `packages/services/ai/catalog/common/local_servers.json`, matched against the `owned_by` of
 `GET /v1/models` (`vllm`, `tabbyAPI`, `omlx`, `user`).
-`_shared/ai/engine/local_servers/fingerprint.lua` and the shared discovery
+`packages/services/ai/src/common/engine/local_servers/fingerprint.lua` and the shared discovery
 controller keep one row per answering address: the fingerprinted row, else the
 address's default row (first in `server_order`), which is also kept on 401/403.
 A generic entry at a shared address belongs to the default row only. A merged
@@ -3827,7 +3827,7 @@ would compute, because semver must order every dev tag after the previous one:
 a predicted major or minor core could not come back down when `main` releases a
 lower version (`Release-As`), and the updaters would keep offering the older
 build. The `v0.0.0-dev.N` tags before 2026-11-08 are the same series; the dev
-channel of `_shared/updater/data/channels.json` matches any core since
+channel of `packages/services/updater/catalog/common/channels.json` matches any core since
 `v0.0.0-dev.169`, the bridge release that installed builds, which only know the
 old rule, still pick up; `ci.yml` keeps the `0.0.0` core for every counter up to 169 while no modern core has a tag, so a failed bridge run is
 published by the next request under the same legacy name. Action: never delete `v0.0.0-dev.169`; compute the dev
@@ -4444,3 +4444,11 @@ modifier, never the physical key: the advised Karabiner remap sends right Option
 and its sentinels run the chord then. The chord is a sequence (right Option pressed, then the slot's key, nothing
 between), so a symbol typed with right Option then Return stays text. Action: never name or accept right Command for a
 script chord; `script_control.chord_holder` is always `right_option`.
+
+## Release notes are written in English (2026-12-20)
+
+The maintainer saw French in the v1.2.1-dev.4 and v1.2.1-dev.5 release bodies: the fast prerelease notice and the
+`notes` line passed to `prerelease-fast.yml`. Every release text is English, like the code and the commits; only the
+French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/fast-prerelease-plan.sh`
+refuses a notes line with a French letter or quote. The two published bodies were left as they are, by the
+maintainer's choice. Action: write every release title, notes line and body in English.

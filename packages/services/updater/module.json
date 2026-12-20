@@ -1,0 +1,23 @@
+{
+	"schema": 1,
+	"name": "updater",
+	"kind": "package",
+	"description": "Finds, checks and installs the app's new releases on each update channel, with the signed assets and the version ordering every driver shares.",
+	"entry": "src/common/data/version.js",
+	"test": "npm run test:version-compare-contract",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "The site is served from the repository and never updates itself; it only links the releases."
+	},
+	"where": [
+		{ "task": "Add or change an update channel", "path": "catalog/common/channels.json" },
+		{
+			"task": "Change an updater default (check interval, budgets)",
+			"path": "catalog/common/defaults.json"
+		},
+		{ "task": "Change how release versions are ordered", "path": "src/common/data/version.js" },
+		{ "task": "Change the shared release parsing and install engine", "path": "src/common/engine" }
+	]
+}
