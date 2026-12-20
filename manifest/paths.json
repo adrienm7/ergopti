@@ -170,7 +170,7 @@
 			"to": "{lab.ui}/ergotype",
 			"from": ["{ergotype.engine}/src/common/engine", "{ergotype}/src/web"]
 		},
-		{ "to": "{lab.ui}/keyviz", "from": ["{keyviz}/src"] },
+		{ "to": "{lab.ui}/keyviz.css", "from": ["{keyviz}/src/web/keyviz.css"] },
 		{ "to": "{ergoptia.shared}/hotstrings/engine", "from": ["{hotstrings}/src/common"] },
 		{ "to": "{ergoptia.shared}/metrics/engine", "from": ["{metrics}/src/common"] },
 		{

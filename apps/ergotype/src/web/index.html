@@ -8,7 +8,7 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
-		<link rel="stylesheet" href="../keyviz/web/keyviz.css" />
+		<link rel="stylesheet" href="../keyviz.css" />
 		<link rel="stylesheet" href="style.css" />
 		<script src="../theme_choice.js"></script>
 		<script defer src="../_generated/identifiers.js"></script>
@@ -24,10 +24,8 @@
 		<script defer src="session.js"></script>
 		<script defer src="stats.js"></script>
 		<script defer src="board.js"></script>
-		<script type="importmap">
-			{ "imports": { "@ergopti/keyviz": "../keyviz/web/index.js" } }
-		</script>
-		<script type="module" src="page.js"></script>
+		<script defer src="../_generated/keyviz_bundle.js"></script>
+		<script defer src="page.js"></script>
 	</head>
 	<body>
 		<main id="typing-trainer" class="typing-trainer"></main>

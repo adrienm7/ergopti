@@ -53,6 +53,8 @@ function prepareLintFixture() {
 	for (const relative of [
 		'tools/lint/lint-conventions.js',
 		'tools/lint/hex-colours.cjs',
+		// The hex-colour rule reads the keyviz bundle's path from its generator.
+		path.relative(REPO_ROOT, require.resolve('../codegen/codegen-keyviz-bundle.cjs')),
 		'tools/lib/paths.cjs',
 		// The manifest and its reader, which the lint's '#paths' import loads.
 		path.relative(REPO_ROOT, require.resolve('../lib/repo-paths.cjs')),
