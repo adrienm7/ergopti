@@ -630,7 +630,15 @@ movable by the rename drill:
 8. the apps: `site`, then `lab`, then the app itself, the largest,
    with its current root; the empty `static/` and `src/` are then removed.
    `site` is done (2026-12-19, 0ae6cb8e): `apps/site`, web-only, with its
-   SvelteKit sources and public assets in `src/web/`.
+   SvelteKit sources and public assets in `src/web/`. `lab` is done
+   (2026-12-20, 3d4ee1e0) behind module mounts (section 9.12): the Lab's
+   editor and try-a-layout pages in `apps/lab`, and the layout editor's
+   model, composer and layer editor, with their eight codegen outputs, in
+   `packages/layout/editor`. The app and the site still load both from
+   `_shared/ui/{layout_editor,layout_composer,layer_editor,layout_try}/`.
+   The app windows that host the editor (the layout manager and the layout
+   editor window) and the metrics dashboards stay in the app tree for the
+   app batch.
 
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its
