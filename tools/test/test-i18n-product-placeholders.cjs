@@ -175,7 +175,6 @@ const PATH_ONLY = {
 	'{APP.windows}/updater/ui/changelog/init.ahk':
 		'hands the folder to the page, whose i18n.js fills',
 	'{APP.windows}/updater/ui/update_check.ahk': 'hands the folder to the page, whose i18n.js fills',
-	'src/site/lib/js/driverWindowHost.js': 'seeds the embedded page, whose i18n.js fills',
 	'tools/build/add-linux-legacy-update-probes.sh': 'copies the folder into a package',
 	'tools/build/build-linux-appimage.sh': 'copies the folder into a package',
 	'tools/build/build-linux-driver.sh': 'copies the folder into a package',

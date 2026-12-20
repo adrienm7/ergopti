@@ -1,10 +1,10 @@
 # .github/workflows/publish-packages.yml
 #
 # Publishes the repository's packages to npm (scope @ergopti) and to PyPI
-# (restructure plan section 9.5). tools/ci/package-publication-plan.cjs reads
-# the module registry and names every package that is public and whose
-# version its registry does not hold yet; this workflow publishes exactly
-# that list. Bumping a package's version on main is the release request.
+# (restructure plan section 9.5). The package publication plan (npm run
+# ci:package-publication-plan) reads the module registry and names every
+# package that is public and whose version its registry does not hold yet;
+# this workflow publishes exactly that list. Bumping a package's version on main is the release request.
 #
 # Trusted publishing (OIDC) authenticates every upload: no token is stored.
 # Before a package's first release, the maintainer:
@@ -46,7 +46,7 @@ jobs:
 
       - name: Plan the publication
         id: plan
-        run: node tools/ci/package-publication-plan.cjs --unpublished --github-output
+        run: npm run -s ci:package-publication-plan -- --unpublished --github-output
 
   npm:
     name: 'npm: ${{ matrix.package.name }}@${{ matrix.package.version }}'

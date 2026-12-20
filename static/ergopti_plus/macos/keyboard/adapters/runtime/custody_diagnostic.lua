@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Same Rules As The Proof: the native publisher
----    (tools/build/InstalledRuntimePublisher.hpp) admits the tree only when every
+---    (InstalledRuntimePublisher.hpp) admits the tree only when every
 ---    folder from / to the runtime folder, and every node below it, is owned by
 ---    root, is writable by neither its group nor others, carries no ACL, is a
 ---    folder or a regular file and, for a file, has a single link. This module

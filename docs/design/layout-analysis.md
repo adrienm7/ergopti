@@ -1780,7 +1780,7 @@ and the heatmap's choices):
 
 « Copy the link » (`#la-share`) writes the comparison's address: the framing
 page's (the site's `/studio/comparer` or `/ergopti/benchmarks`, which hand
-the link parameters on to the frame through `src/site/lib/js/comparerLink.js`),
+the link parameters on to the frame through `apps/site/src/web/lib/js/comparerLink.js`),
 or `https://ergopti.fr/studio/comparer` from a page with no web address (the
 app), or `LAYOUT_ANALYSIS_HOST.shareUrl`. It names `corpus` (a built-in one),
 `keyboard`, `format`, `layouts` (comma-separated ids of the library layouts

@@ -97,7 +97,7 @@ if (order.length > 0) {
 }
 
 // ── 5. Site + Linux read the shared file (do not roll their own order) ───────
-const site = read('src/site/routes/ergoptia/site-data.server.js');
+const site = read('apps/site/src/web/routes/ergoptia/site-data.server.js');
 if (!/locale_order\.json/.test(site)) {
 	errors.push(
 		'site-data.server.js does not read locale_order.json — it must single-source the order.'

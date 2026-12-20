@@ -204,7 +204,7 @@ fifteen geometries as an accessible SVG with a table view, and the site's keyboa
 - [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
       contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
       them back to the layer select as overlays.
-- [ ] **Tap-hold legends from their data.** `src/site/lib/keyboard/siteKeyboard.js` lists the plus variant's
+- [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
       tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
 - [ ] **The AZERTY home row** of `distance_doigts_touches.svelte` is still drawn by hand: no AZERTY `.keylayout`
       ships. Vendor a licensed one (the AZERTY of xkeyboard-config converted, or another) and draw it with keyviz.
@@ -711,7 +711,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, then on the same day `benchmarks`
       (old analyser screenshots and a PDF, no code) into `docs/audits/layout-analysers/benchmarks`, its path id retired
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
-      the site through the module mounts of plan section 9.12, 428c932a). The old M4 to M7 are replaced by the
+      the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
+      (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
+      the served `static/` root until its last product folder leaves. The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
@@ -729,13 +731,18 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       on the base before the move). `npm --prefix apps/video run prepare-data` and `typecheck` fail:
   - [ ] `src/common/scripts/prepare.mjs` imports the sales page's old single loader; the page is split into sub-pages
         whose data functions (`overviewData`, `hotstringsData`, `aiData`, `featuresData`) live in
-        `src/site/routes/ergoptia/site-data.server.js`.
+        `apps/site/src/web/routes/ergoptia/site-data.server.js`.
   - [ ] The tap-hold catalog keys lost `label_key`: a key's name now comes from
         `_shared/layouts/data/keycodes/key_names.json` (`keys[id].i18n`).
   - [ ] `en.json` no longer has `tap_hold.hold.shift`, one of the hold options the film shows; choose its label.
   - [ ] `driverWindowHost.js` replaced the `base` option with `asset: (file) => string` in `hostDriverWindow` and
         `driverWindowSrc`; `src/common/components/DriverWindow.tsx` still passes `base`.
   - [ ] The typecheck needs `_generated/driver-data.json`, which the data step writes once the items above are fixed.
+- [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
+      `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
+      `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
+      and `#manifest/*` with a `../../manifest/*` target that Vite accepts but Node's spec refuses. Settle both: one
+      declaration of `#lib/*`, and a manifest import that stays inside the package.
 - [ ] **Discoverability** (maintainer, 2026-12-17; part of the restructure). Goal: a newcomer finds anything in under a
       minute. The maintainer validated all nine items on 2026-12-17. First, cheap and before the big moves: items 1,
       2, 3 and 7.
@@ -880,7 +887,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       5xx or a dropped connection after 5, 15 and 30 s (`test-github-api-read.cjs`). Also fixed: the site redirect
       of run 49759306371 (main, 2026-12-16, « Install and launch (Stable site) » stayed on `/studio/`): the former
       pages' forwarding script came after `app.html`'s parser-blocking `a11y_prefs.js`, so a slow download held
-      the visitor there; holding that download reproduced it on both engines. `src/site/hooks.server.js` now
+      the visitor there; holding that download reproduced it on both engines. `apps/site/src/web/hooks.server.js` now
       writes the forward first in the head, and the structure walk holds every download of a former page until
       it forwards and names the engine and each hop on failure. Left, needing the run id of a failure first:
   - the Windows UIA flake and the artifact download timeouts: no occurrence among those 44 failed runs.

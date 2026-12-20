@@ -5,6 +5,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
@@ -93,7 +94,7 @@ async function verifyBundles(files, env, ports = {}) {
 	const bundleNames = targets.map((row) => row.target);
 	const rootBefore = directory(files.bundleRoot, bundleNames);
 	const lockFile = path.join(files.sourceRoot, 'package-lock.json');
-	const cnameFile = path.join(files.sourceRoot, 'src/site/static/CNAME');
+	const cnameFile = path.join(files.sourceRoot, repoPaths.rel('site.cname'));
 	const lock = artifact.fileHash(lockFile).sha256;
 	const sourceCname = artifact.fileHash(cnameFile, { maximumBytes: 4096, capture: true });
 	refuse(sourceCname.content.length > 0, 'canonical CNAME bytes are required.');

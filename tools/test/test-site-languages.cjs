@@ -11,7 +11,7 @@
  * lang="fr" (TODO « Full accessibility », « Languages »).
  *
  * WHAT IS CHECKED:
- * 1. A detector lists, in the markup of every Svelte file under src/, the
+ * 1. A detector lists, in the markup of every Svelte file of the site, the
  *    French text runs that hold English words: words at least
  *    ENGLISH_RATIO times more frequent in English than in French subtitles
  *    (frequency/opensubtitles_2018 of the corpus, tracked in the repository),
@@ -45,7 +45,7 @@ const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const repoPaths = require('../lib/repo-paths.cjs');
-const SRC = path.join(ROOT, 'src');
+const SRC = repoPaths.abs('site');
 // The app's showcase pages, wherever the manifest puts the site's routes.
 const SITE_ROUTES = require('#paths').abs('site.routes');
 const BASELINE_PATH = path.join(__dirname, 'site-foreign-passages-baseline.json');
@@ -102,29 +102,44 @@ const FRENCH_HOMOGRAPHS = new Set(['natives', 'office', 'relatives', 'replace'])
 // The lang attributes added on 2026-11-19: file, a text run inside the
 // marked element, and its language.
 const PINNED_PASSAGES = Object.freeze([
-	['src/site/lib/components/SFB.svelte', 'Same Finger Bigram', 'en'],
-	['src/site/routes/ergopti/informations/autocritiques.svelte', '1u Distance From Home', 'en'],
-	['src/site/routes/ergopti/informations/autocritiques.svelte', 'people, does', 'en'],
-	['src/site/routes/ergopti/informations/changelog.svelte', 'features', 'en'],
-	['src/site/routes/ergopti/presentation/distance_doigts_touches.svelte', 'TYPEWRITER', 'en'],
-	['src/site/routes/ergopti/presentation/minimisation_sfbs.svelte', 'Same Finger Bigrams', 'en'],
-	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', 'rolls', 'en'],
-	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', ', COU', 'en'],
-	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', 'ALL', 'en'],
-	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', 'MAN, ', 'en'],
-	['src/site/routes/ergopti/presentation/optimisation_roulements.svelte', '-OU', 'en'],
-	['src/site/routes/ergoptia/WindowChrome.svelte', '● live', 'en'],
-	['src/site/routes/+layout.svelte', 'Aller au contenu', 'fr'],
-	['src/site/routes/+layout.svelte', 'VERSION DE DEV', 'fr'],
-	['src/site/routes/+layout.svelte', 'découvrez les nouveautés', 'fr'],
-	['src/site/lib/components/Header.svelte', 'Optimisation de l’ergonomie clavier', 'fr'],
-	['src/site/lib/components/Header.svelte', 'Contenu de la page', 'fr'],
-	['src/site/lib/components/Footer.svelte', 'Repo GitHub', 'fr']
+	['apps/site/src/web/lib/components/SFB.svelte', 'Same Finger Bigram', 'en'],
+	[
+		'apps/site/src/web/routes/ergopti/informations/autocritiques.svelte',
+		'1u Distance From Home',
+		'en'
+	],
+	['apps/site/src/web/routes/ergopti/informations/autocritiques.svelte', 'people, does', 'en'],
+	['apps/site/src/web/routes/ergopti/informations/changelog.svelte', 'features', 'en'],
+	[
+		'apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte',
+		'TYPEWRITER',
+		'en'
+	],
+	[
+		'apps/site/src/web/routes/ergopti/presentation/minimisation_sfbs.svelte',
+		'Same Finger Bigrams',
+		'en'
+	],
+	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', 'rolls', 'en'],
+	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', ', COU', 'en'],
+	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', 'ALL', 'en'],
+	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', 'MAN, ', 'en'],
+	['apps/site/src/web/routes/ergopti/presentation/optimisation_roulements.svelte', '-OU', 'en'],
+	['apps/site/src/web/routes/ergoptia/WindowChrome.svelte', '● live', 'en'],
+	['apps/site/src/web/routes/+layout.svelte', 'Aller au contenu', 'fr'],
+	['apps/site/src/web/routes/+layout.svelte', 'VERSION DE DEV', 'fr'],
+	['apps/site/src/web/routes/+layout.svelte', 'découvrez les nouveautés', 'fr'],
+	['apps/site/src/web/lib/components/Header.svelte', 'Optimisation de l’ergonomie clavier', 'fr'],
+	['apps/site/src/web/lib/components/Header.svelte', 'Contenu de la page', 'fr'],
+	['apps/site/src/web/lib/components/Footer.svelte', 'Repo GitHub', 'fr']
 ]);
 // Labels drawn from English data ({p.name}: the model catalog's provider
 // labels, « Other models » among them): the element itself says lang="en".
 const PINNED_ATTRIBUTES = Object.freeze([
-	['src/site/routes/ergoptia/AiSection.svelte', /<p class="provider-name" lang="en">\{p\.name\}/]
+	[
+		'apps/site/src/web/routes/ergoptia/AiSection.svelte',
+		/<p class="provider-name" lang="en">\{p\.name\}/
+	]
 ]);
 
 /** A word list `word count` per line as a map of each word's share. */
@@ -307,8 +322,8 @@ assert.deepEqual(frenchPassagesOf("<p>{t('Une phrase traduite')}</p><p>Window st
 
 // 4/ No French passage in the files read in English.
 const ENGLISH_READY = svelteFiles(path.join(SITE_ROUTES, 'ergoptia')).concat([
-	'src/site/routes/accessibilite/+page.svelte',
-	'src/site/lib/components/A11ySettings.svelte'
+	'apps/site/src/web/routes/accessibilite/+page.svelte',
+	'apps/site/src/web/lib/components/A11ySettings.svelte'
 ]);
 const frenchLeft = [];
 for (const file of ENGLISH_READY)

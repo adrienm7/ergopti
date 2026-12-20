@@ -40,7 +40,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SCAN_DIRS = ['static/ergopti_plus', 'tools', 'src'];
+const SCAN_DIRS = ['static/ergopti_plus', 'tools', 'src', 'apps'];
 const EXTENSIONS = ['.lua', '.ahk', '.js', '.cjs', '.mjs', '.json', '.toml', '.py', '.md'];
 const SKIP_DIRS = new Set([
 	'node_modules',

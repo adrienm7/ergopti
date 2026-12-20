@@ -5,7 +5,7 @@
  * MODULE: Package Publication Gate
  * DESCRIPTION:
  * The « Publish packages » workflow releases exactly what
- * tools/ci/package-publication-plan.cjs lists. This gate proves the plan on
+ * the package publication plan lists. This gate proves the plan on
  * planted modules (private skipped, public listed, an unprepared public
  * package refused, PyPI read from pyproject.toml), reads the registry answers
  * (found, not found, anything else refused), runs the plan on the real tree,
@@ -22,7 +22,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const Plan = require('../ci/package-publication-plan.cjs');
 
-const WORKFLOW_REL = repoPaths.rel('github', 'workflows/publish-packages.yml');
+const WORKFLOW_REL = repoPaths.rel('github.workflows', 'publish-packages.yml');
 
 const PUBLIC_PKG = {
 	name: '@ergopti/zz-public',
@@ -144,10 +144,7 @@ function reader(files) {
 		/^permissions:\n {2}contents: read\n/m,
 		'the workflow default is read-only'
 	);
-	assert.match(
-		workflow,
-		/node tools\/ci\/package-publication-plan\.cjs --unpublished --github-output/
-	);
+	assert.match(workflow, /npm run -s ci:package-publication-plan -- --unpublished --github-output/);
 	const jobs = workflow.split(/^ {2}(?=[a-z]+:\n)/m).slice(1);
 	const idToken = jobs.filter((job) => /id-token: write/.test(job)).map((job) => job.split(':')[0]);
 	assert.deepEqual(idToken, ['npm', 'pypi'], 'only the two upload jobs may mint an OIDC token');

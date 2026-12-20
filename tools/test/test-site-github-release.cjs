@@ -18,7 +18,10 @@ const path = require('node:path');
 const { prependObjectMember } = require('./lib/json-text-mutations.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const source = fs.readFileSync(path.join(ROOT, 'src/site/lib/js/getGitHubRelease.js'), 'utf8');
+const source = fs.readFileSync(
+	path.join(ROOT, 'apps/site/src/web/lib/js/getGitHubRelease.js'),
+	'utf8'
+);
 const importLine = "import { branchForInstall } from '#lib/js/isDev.js';";
 assert.equal(source.split(importLine).length - 1, 1, 'the canonical branch port must be explicit');
 assert.equal((source.match(/^import /gm) || []).length, 1, 'unknown dependencies must refuse');
@@ -390,7 +393,10 @@ async function main() {
 		}
 	);
 	await check('only the exact public dev path selects prereleases', async () => {
-		const branchSource = fs.readFileSync(path.join(ROOT, 'src/site/lib/js/isDev.js'), 'utf8');
+		const branchSource = fs.readFileSync(
+			path.join(ROOT, 'apps/site/src/web/lib/js/isDev.js'),
+			'utf8'
+		);
 		const body = branchSource.replace(/^export default .*;$/gm, '').replace(/^export /gm, '');
 		for (const [pathname, expected] of [
 			['/', 'main'],
@@ -840,6 +846,7 @@ async function main() {
 							}
 						};
 					if (name === '../dev/site-context.cjs') return require('../dev/site-context.cjs');
+					if (name === '../lib/repo-paths.cjs') return require('../lib/repo-paths.cjs');
 					assert.ok(['node:path', 'node:crypto', 'node:assert/strict'].includes(name));
 					return require(name);
 				};

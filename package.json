@@ -241,6 +241,7 @@
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
 		"test:new-module": "node ./tools/test/test-new-module.cjs",
 		"test:package-publication": "node tools/test/test-package-publication.cjs",
+		"ci:package-publication-plan": "node tools/ci/package-publication-plan.cjs",
 		"test:commit-scopes": "node ./tools/test/test-commit-scopes.cjs",
 		"test:module-readmes": "node ./tools/test/test-module-readmes.cjs",
 		"test:where-map": "node ./tools/test/test-where-map.cjs",
@@ -973,7 +974,7 @@
 	},
 	"type": "module",
 	"imports": {
-		"#lib/*": "./src/site/lib/*",
+		"#lib/*": "./apps/site/src/web/lib/*",
 		"#manifest/*": "./manifest/*",
 		"#paths": "./tools/lib/repo-paths.cjs",
 		"#products": "./tools/lib/products.cjs"

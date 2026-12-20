@@ -10,7 +10,7 @@
  * exactly this list, with trusted publishing (OIDC) and no stored token.
  *
  * FEATURES & RATIONALE:
- * 1. One source: the module registry (tools/lib/modules.cjs) names every
+ * 1. One source: the module registry (modules.cjs) names every
  *    package; its package.json says whether it goes to npm (no "private"),
  *    and a pyproject.toml beside it says whether it goes to PyPI (a
  *    [project] table without the « Private :: Do Not Upload » classifier).

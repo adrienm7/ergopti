@@ -68,7 +68,10 @@ async function assertDownloadAssetGlobs() {
 	const { build } = await import('vite');
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-version-assets-'));
 	try {
-		const source = fs.readFileSync(path.join(ROOT, 'src/site/lib/js/getVersions.js'), 'utf8');
+		const source = fs.readFileSync(
+			path.join(ROOT, 'apps/site/src/web/lib/js/getVersions.js'),
+			'utf8'
+		);
 		const entry = path.join(fixture, 'getVersions.js');
 		fs.writeFileSync(entry, source);
 		const samples = [

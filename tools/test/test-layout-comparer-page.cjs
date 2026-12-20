@@ -42,6 +42,7 @@ const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -282,21 +283,21 @@ for (const file of locales) {
 	check(format(1234.5, 1) === '1,234.5', 'format: a later language of the strings is followed');
 }
 
-// The site sizes its frame from this message (contract with src/site/routes/lab).
+// The site sizes its frame from this message (contract with apps/site/src/web/routes/lab).
 check(
 	page.includes("'ergopti-layout-analysis:height'") && page.includes('postMessage'),
 	'the page no longer posts its height to the framing site'
 );
 
 // A shared comparison is the framing site page's address: the site hands on
-// exactly the parameters the page reads (src/site/lib/js/comparerLink.js).
+// exactly the parameters the page reads (apps/site/src/web/lib/js/comparerLink.js).
 {
 	const listOf = (text, name) => {
 		const m = text.match(new RegExp(`${name}\\s*=\\s*(?:Object\\.freeze\\()?\\[([^\\]]*)\\]`));
 		return m ? Array.from(m[1].matchAll(/'([a-z]+)'/g), (x) => x[1]) : null;
 	};
 	const site = fs.readFileSync(
-		path.join(__dirname, '..', '..', 'src', 'site', 'lib', 'js', 'comparerLink.js'),
+		path.join(repoPaths.abs('site'), 'lib', 'js', 'comparerLink.js'),
 		'utf8'
 	);
 	const pageParams = listOf(page, 'LINK_PARAMS');
@@ -308,10 +309,7 @@ check(
 	for (const route of ['lab/comparer/+page.svelte', 'ergopti/benchmarks/+page.svelte'])
 		check(
 			fs
-				.readFileSync(
-					path.join(__dirname, '..', '..', 'src', 'site', 'routes', ...route.split('/')),
-					'utf8'
-				)
+				.readFileSync(path.join(repoPaths.abs('site'), 'routes', ...route.split('/')), 'utf8')
 				.includes('#lib/js/comparerLink.js'),
 			`${route} does not hand the link parameters on to the Comparer`
 		);
@@ -628,7 +626,7 @@ check(
 	send({ type: 'ergopti-theme', theme: 'system' });
 	check(!('theme' in dataset), "'system' gives the page back to the system");
 	const site = fs.readFileSync(
-		path.join(__dirname, '..', '..', 'src', 'site', 'lib', 'js', 'frameTheme.js'),
+		path.join(repoPaths.abs('site'), 'lib', 'js', 'frameTheme.js'),
 		'utf8'
 	);
 	check(
@@ -638,10 +636,7 @@ check(
 	);
 	check(
 		fs
-			.readFileSync(
-				path.join(__dirname, '..', '..', 'src', 'site', 'routes', 'lab', '+layout.svelte'),
-				'utf8'
-			)
+			.readFileSync(path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'), 'utf8')
 			.includes('#lib/js/frameTheme.js'),
 		'the Studio shell does not send the chosen theme to its frames'
 	);
@@ -1402,7 +1397,7 @@ check(
 		(m) => m[1]
 	);
 	const shell = fs.readFileSync(
-		path.join(REPO_ROOT, 'src', 'site', 'routes', 'lab', '+layout.svelte'),
+		path.join(repoPaths.abs('site'), 'routes', 'lab', '+layout.svelte'),
 		'utf8'
 	);
 	check(sent.length > 0, 'shell messages: corpus_files.js posts none');

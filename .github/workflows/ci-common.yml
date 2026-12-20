@@ -454,7 +454,7 @@ jobs:
           bundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"
           mkdir "$bundle"
           npm run build
-          cmp -- src/site/static/CNAME build/CNAME
+          cmp -- apps/site/src/web/static/CNAME build/CNAME
           mv build "$bundle/site"
           node tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"
 
