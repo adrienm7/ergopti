@@ -143,6 +143,11 @@ assert.deepEqual(
 // A path under one of them must exist at its layout-tree source instead.
 const FROM_LAYOUT_TREE = ['linux/xkb_generation', 'linux/xkb_installation'];
 
+// The system XKB installer and its version folders land below the driver in
+// linux/xkb_system/ (install/xkb_helpers.sh): a path there exists at the same
+// path below the layout tree's linux/ folder.
+const FROM_SYSTEM_INSTALLER = 'linux/xkb_system/';
+
 // The layout registry ships below the driver at its repository path
 // (linux/<layouts.registry>): a path there exists at that path of the
 // repository.
@@ -404,8 +409,13 @@ for (const name of scripts) {
 				FROM_LAYOUT_TREE.some((folder) => rel === folder || rel.startsWith(folder + '/'));
 			const repositoryStatic =
 				rel === FROM_REPOSITORY_STATIC || rel.startsWith(`${FROM_REPOSITORY_STATIC}/`);
-			const base = repositoryStatic ? ROOT : layoutTree ? LAYOUT_ROOT : SP;
-			const source = repositoryStatic ? rel.slice('linux/'.length) : rel;
+			const systemInstaller = rel.startsWith(FROM_SYSTEM_INSTALLER);
+			const base = repositoryStatic ? ROOT : layoutTree || systemInstaller ? LAYOUT_ROOT : SP;
+			const source = repositoryStatic
+				? rel.slice('linux/'.length)
+				: systemInstaller
+					? 'linux/' + rel.slice(FROM_SYSTEM_INSTALLER.length)
+					: rel;
 			if (!fs.existsSync(path.join(base, source))) {
 				errors.push(
 					`tools/build/${name}:${i + 1}: copies "${rel}", which does not exist under ` +
