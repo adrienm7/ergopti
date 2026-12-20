@@ -387,6 +387,53 @@ return function(helpers, Json, ports)
 			end
 		end)
 
+		-- The per-platform install rows of the tray moved to the layout manager
+		-- (maintainer decision, 2026-12-20): the host declares which layouts it can
+		-- install for all users or add to the input sources, and the bridge runs
+		-- neither for a layout outside that declaration.
+		helpers.it("runs a declared action only for the layouts the host declares (layout-manager-consolidation)", function()
+			local ManagerBridge = require("layouts.engine.manager_bridge")
+			local calls, pushed = {}, {}
+			local snapshot = {
+				platform = ports.platform,
+				index = { layouts = { { id = "ergol" }, { id = "bepo" } } },
+				installed = { ergol = { id = "ergol" }, bepo = { id = "bepo" } },
+				capabilities = {
+					install_system = { scope = "none", reason = "layout_manager.reason_system_install_linux" },
+					add_source = { scope = "listed", ids = { "ergol" }, reason = "layout_manager.reason_add_source_linux" },
+				},
+			}
+			local controller = ManagerBridge.new({
+				registry = {
+					snapshot = function() return snapshot end,
+					refresh = function(done) done() end,
+					add_source = function(id, done) calls[#calls + 1] = id; done(true, { id = id, enabled = true }) end,
+				},
+				push = function(name, payload) pushed[#pushed + 1] = { name = name, payload = payload } end,
+				strings = function() return {} end,
+				open_url = function() end,
+				close = function() end,
+				log = function() end,
+			})
+			helpers.assert_eq(ManagerBridge.page_state(snapshot, nil).capabilities, snapshot.capabilities,
+				"the page receives the host's declaration")
+			helpers.assert_true(controller.on_message({ action = "add_source", id = "ergol" }))
+			helpers.assert_eq(calls, { "ergol" }, "a declared layout reaches the registry")
+			helpers.assert_true(not controller.on_message({ action = "add_source", id = "bepo" }),
+				"a layout outside the declaration is refused")
+			helpers.assert_true(not controller.on_message({ action = "install_system", id = "ergol" }),
+				"an action the host declares for no layout is refused")
+			helpers.assert_eq(#calls, 1)
+			local result
+			for _, item in ipairs(pushed) do
+				if item.name == "updateState" and item.payload.result then result = item.payload.result end
+			end
+			helpers.assert_eq(result.action, "add_source")
+			helpers.assert_true(result.ok)
+			helpers.assert_true(ManagerBridge.capability_covers({ scope = "all" }, "x"))
+			helpers.assert_true(not ManagerBridge.capability_covers({ scope = "listed" }, "x"), "a list without ids covers nothing")
+		end)
+
 		helpers.it("routes the editor window's composer messages and pushes their results (layout-composer)", function()
 			local ManagerBridge = require("layouts.engine.manager_bridge")
 			local registry, deps = fresh()

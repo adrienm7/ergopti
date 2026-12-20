@@ -70,7 +70,8 @@ global LAYMGR_HOST_ACCESS_ALLOW := 1
 ; same list; tools/test/test-layout-manager-page.cjs pins the three). The
 ; layout editor's own window has its list in editor_window.ahk.
 global LAYMGR_ACTIONS := Map("ready", true, "refresh", true, "install", true, "update", true,
-	"uninstall", true, "select", true, "open_homepage", true, "close", true, "open_editor", true)
+	"uninstall", true, "select", true, "install_system", true, "add_source", true,
+	"open_homepage", true, "close", true, "open_editor", true)
 
 ; The actions that change the installed or selected layout, refused while a
 ; runtime refresh is pending.
@@ -238,8 +239,52 @@ LayoutManager_PageState(LocalDir := unset, Registry := 0) {
 		"active", LayoutManager_ActiveId(),
 		"busy", (Busy is Map) ? Busy : JSON_NULL,
 		"result", (_LayMgrWeb_Result is Map) ? _LayMgrWeb_Result : JSON_NULL,
-		"record_error", RecordError
+		"record_error", RecordError,
+		"capabilities", LayoutManager_Capabilities()
 	)
+}
+
+/**
+ * What the page offers beside install and select (the shape every host
+ * declares, _shared/layouts/engine/manager_bridge.lua). « Install for all
+ * users » opens the download of the Windows package the release publishes,
+ * which exists for the Ergopti layout alone (SystemLayout_Download). Windows
+ * has no separate « add to the input sources »: a registry layout is emulated,
+ * never added to the keyboard list, which the Windows package does.
+ * @param {Func} SpecFn Optional port: SpecFn() returns SystemLayout_Spec.
+ * @returns {Map}
+ */
+LayoutManager_Capabilities(SpecFn := 0) {
+	if !HasMethod(SpecFn, "Call")
+		SpecFn := SystemLayout_Spec
+	Spec := SpecFn.Call()
+	if !Spec.Has("registry_id") || !LayoutRegistry_IsValidId(Spec["registry_id"])
+		throw Error("the Windows system layout description names no registry layout")
+	return Map(
+		"install_system", Map("scope", "listed", "ids", [Spec["registry_id"]],
+			"reason", "layout_manager.reason_system_install_windows"),
+		"add_source", Map("scope", "none", "reason", "layout_manager.reason_add_source_windows")
+	)
+}
+
+/**
+ * Whether a declared capability covers one layout.
+ * @param {Map} Capability - { scope, ids? } from LayoutManager_Capabilities.
+ * @param {String} Id
+ * @returns {Boolean}
+ */
+LayoutManager_CapabilityCovers(Capability, Id) {
+	if !(Capability is Map)
+		return false
+	Scope := Capability.Get("scope", "")
+	if (Scope == "all")
+		return true
+	if (Scope != "listed")
+		return false
+	for Listed in Capability["ids"]
+		if (Listed == Id)
+			return true
+	return false
 }
 
 ; The translated strings the page shows (strings.json next to the page).
@@ -270,7 +315,8 @@ _LayMgrWeb_Strings() {
  * layout the catalogue or the installed record does not know, is refused.
  * @param {Map} Payload - Decoded message.
  * @param {Map} Deps - "local_dir", "push" (FunctionName, Payload), "install",
- *   "uninstall", "select", "refresh", "open_url", "close"; the production ones by default.
+ *   "uninstall", "select", "install_system" () -> « opened » | « declined » |
+ *   « failed », "refresh", "open_url", "close"; the production ones by default.
  * @param {Integer} SessionEpoch - The scheduling session; the current one for direct callers.
  * @returns {boolean} Whether the message was accepted.
  */
@@ -345,6 +391,25 @@ LayoutManager_HandleMessage(Payload, Deps := 0, SessionEpoch := unset) {
 		if !_LayMgrWeb_CommandCurrent(SessionEpoch, Action)
 			return false
 		return Deps["open_url"].Call(Homepage)
+	}
+	; The declared actions: refused for a layout outside the declaration, even
+	; when the page offered the button.
+	if (Action == "install_system" || Action == "add_source") {
+		if !LayoutManager_CapabilityCovers(State["capabilities"][Action], Id) || !(Entry is Map) {
+			LoggerWarn("LayoutManager", "Refused to {1} '{2}': this host does not offer it for that layout.", Action, Id)
+			return false
+		}
+		if !_LayMgrWeb_CommandCurrent(SessionEpoch, Action)
+			return false
+		Outcome := Deps["install_system"].Call()
+		; A declined download is the user's answer, not a failure to report.
+		if (Outcome == "declined")
+			return true
+		_LayMgrWeb_PublishResult(Deps, (Outcome == "opened")
+			? Map("id", Id, "action", Action, "ok", true)
+			: Map("id", Id, "action", Action, "ok", false, "code", "download_failed", "detail", ""))
+		_LayMgrWeb_PushState(Deps)
+		return true
 	}
 	if (Action == "install" || Action == "update") {
 		if !(Entry is Map) {
@@ -829,6 +894,7 @@ _LayMgrWeb_DefaultDeps() {
 		"install", (Id, OnDone) => LayoutCatalogue_Install(Id, LayoutRegistry_LocalDir(_ConfigDir), OnDone),
 		"uninstall", (Id) => LayoutCatalogue_Uninstall(Id, LayoutRegistry_LocalDir(_ConfigDir)),
 		"select", LayoutManager_Select,
+		"install_system", () => SystemLayout_Download(),
 		"open_url", (Url) => ExternalUrl_OpenHttp(Url),
 		"close", _LayMgrWeb_Close,
 		"after", _LayMgrWeb_After

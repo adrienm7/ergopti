@@ -42,32 +42,6 @@ _SLI_Spec() {
 		"an asset name that is a path fails")
 }
 
-/** One status row and the download, whatever the state; unreadable says so. */
-_SLI_MenuRows() {
-	Started := 0
-	Download() {
-		Started += 1
-	}
-	Unreadable() {
-		throw Error("registry refused")
-	}
-	Rows := SystemLayout_MenuRows(() => Map("status", "not_installed", "klid", ""), Download)
-	AssertEqual(1, Rows.Length)
-	AssertEqual(t("menu.layout.system_layout_install"), Rows[1]["label"])
-	Rows[1]["action"].Call()
-	Rows := SystemLayout_MenuRows(() => Map("status", "installed", "klid", "A000040C"), Download)
-	AssertEqual(2, Rows.Length, "an installed layout can be downloaded again to update it")
-	AssertEqual(t("menu.layout.system_layout_installed"), Rows[1]["label"])
-	AssertFalse(Rows[1].Has("action"), "the installed state is an inert row")
-	AssertEqual(t("menu.layout.system_layout_update"), Rows[2]["label"])
-	Rows[2]["action"].Call()
-	Rows := SystemLayout_MenuRows(Unreadable, Download)
-	AssertEqual(t("menu.layout.system_layout_unreadable"), Rows[1]["label"], "an unreadable state says so")
-	AssertFalse(Rows[1].Has("action"))
-	AssertEqual(2, Started, "the install and the update rows open the download")
-	AssertContains(t("menu.layout.system_layout_install"), "…")
-}
-
 /** The stamped release, then the stable channel's latest, then the page. */
 _SLI_DownloadUrl() {
 	Spec := SystemLayout_Spec()
@@ -103,14 +77,14 @@ _SLI_Download() {
 		Told.Push(Message)
 	}
 	Open(Result) => (Target) => (Opened.Push(Target), Result)
-	AssertFalse(SystemLayout_Download(Confirm(false), Open(true), Tell, Url), "a declined dialog opens nothing")
+	AssertEqual("declined", SystemLayout_Download(Confirm(false), Open(true), Tell, Url), "a declined dialog opens nothing")
 	AssertEqual(0, Opened.Length)
 	AssertEqual(SystemLayout_Spec()["release_asset"], Asked[1], "the dialog names the asset")
-	AssertTrue(SystemLayout_Download(Confirm(true), Open(true), Tell, Url))
+	AssertEqual("opened", SystemLayout_Download(Confirm(true), Open(true), Tell, Url))
 	AssertEqual(1, Opened.Length)
 	AssertContains(Opened[1], "/" . SystemLayout_Spec()["release_asset"])
 	AssertEqual(0, Told.Length)
-	AssertFalse(SystemLayout_Download(Confirm(true), Open(false), Tell, Url), "a download that did not open")
+	AssertEqual("failed", SystemLayout_Download(Confirm(true), Open(false), Tell, Url), "a download that did not open")
 	AssertEqual(Format(t("dialog.system_layout.open_failed"), Opened[2]), Told[1], "the address is told")
 	AssertContains(t("dialog.system_layout.confirm"), "{1}")
 }
@@ -119,7 +93,7 @@ _SLI_Download() {
 _SLI_NoElevatedInstaller() {
 	Source := ""
 	for Name in ["SystemLayout_Spec", "_SystemLayout_RegistryKlid", "SystemLayout_Status", "SystemLayout_DownloadUrl",
-			"_SystemLayout_LiveDownloadUrl", "SystemLayout_MenuRows", "SystemLayout_Download"]
+			"_SystemLayout_LiveDownloadUrl", "SystemLayout_Download"]
 		Source .= _DriverFuncBody(Name)
 	for Needle in ["*RunAs", "install_keyboard_layout.ps1", "add_user_keyboard_layout.ps1", "_VendorDir"]
 		AssertFalse(InStr(Source, Needle), "the driver source names " . Needle)
@@ -127,7 +101,6 @@ _SLI_NoElevatedInstaller() {
 
 Test("system layout install: the status follows the registry and System32", _SLI_Status)
 Test("system layout install: the release asset comes from the shared description", _SLI_Spec)
-Test("system layout install: one status row and the download command", _SLI_MenuRows)
 Test("system layout install: the download URL follows the release and the channel", _SLI_DownloadUrl)
 Test("system layout install: asks first, opens the asset, tells a failure", _SLI_Download)
 Test("system layout install: the driver runs no elevated installer", _SLI_NoElevatedInstaller)

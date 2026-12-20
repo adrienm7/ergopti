@@ -163,14 +163,6 @@ technical = "Spotlight is the macOS search; Windows and Linux desktops bind thei
 kind = "menu_layout"
 technical = "These rows list the models and generation settings inline in the Linux tray; macOS and Windows declare the same choices behind their own submenu rows."
 
-[reasons."platform_reason.layout_system_install_is_windows"]
-kind = "os_concept"
-technical = "The row downloads the unsigned MSKLC-built keyboard layout installer for Windows, which needs administrator rights; macOS installs its .bundle and Linux its XKB layout from their own rows."
-
-[reasons."platform_reason.layout_user_install_is_linux"]
-kind = "os_concept"
-technical = "The rows run the Linux layout registry's user XKB install, activation and removal without the WebKitGTK layout manager window, whose lgi and WebKitGTK a system can lack; macOS installs its .bundle and Windows its system layout from their own rows."
-
 [reasons."platform_reason.component_status_rows_are_linux"]
 kind = "os_concept"
 technical = "The Linux daemon lists the problems its parts report (core/ui/engine/component_status.lua: a missing lgi or WebKitGTK, an unread XKB layout, a failed user layout step, a KWin script or GNOME Shell extension that sends no focus report, hotstrings withheld or left without the password-field check) as red tray rows, because a freedesktop notification can vanish from a KDE Plasma 6 history; macOS and Windows report their own problems in their own menus."
@@ -306,10 +298,6 @@ technical = "The Linux daemon converts stored metrics to encrypted form in the b
 [reasons."platform_reason.compose_input_method_is_linux"]
 kind = "os_concept"
 technical = "Compose sequences come from ~/.XCompose, which GTK 3 reads only in part without an input method; macOS and Windows type through their own layouts."
-
-[reasons."platform_reason.layout_install_is_the_macos_bundle"]
-kind = "os_concept"
-technical = "The row installs the macOS .bundle layout; Windows and Linux install Ergopti from their own rows."
 
 [reasons."platform_reason.base_layout_is_the_linux_decode_table"]
 kind = "os_concept"

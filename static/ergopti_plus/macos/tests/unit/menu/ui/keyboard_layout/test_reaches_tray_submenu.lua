@@ -105,14 +105,9 @@ local function with_empty_source_preferences(callback, labels)
 		local installer = require("layouts.engine.registry.install")
 		local state = {records = {}, commands = {}, result = true, effects = 0}
 		sources.list_active_keyboard_layouts = function() return state.records end
-		sources.build_kl_name_to_tis_id = function() return {} end
 		sources.resolve_installed_ergopti_version = function() return nil end
-		installer.pick_latest_bundle = function() return nil end
 		installer.highest_installed = function() return nil end
-		installer.bundle_variants = function() return {} end
 		local function forbid_effect() state.effects = state.effects + 1; error("Opening preferences must not mutate layouts") end
-		installer.install_user = forbid_effect
-		installer.install_system = forbid_effect
 		sources.set_input_source_async = forbid_effect
 		package.loaded["core.process.adapters.shell_runner"] = { open = function(url)
 			state.commands[#state.commands + 1] = url
@@ -368,7 +363,7 @@ helpers.describe("layout switching consumes its complete shared presentation fra
 end)
 
 helpers.describe("the complete Layout family retains genuine native record and outer parent authority", function()
-	for _, owner in ipairs({"layout_native_record_choice", "layout_bundle_install_first", "layout_bundle_frame", "layout_native_parent"}) do
+	for _, owner in ipairs({"layout_native_record_choice", "layout_native_parent"}) do
 		helpers.it("refuses to publish after " .. owner .. " withdrawal", function()
 			with_switch_frame(function(build, fixture, binding)
 				local root, old = binding.get_root(), binding.get_root()[owner]
@@ -383,6 +378,27 @@ helpers.describe("the complete Layout family retains genuine native record and o
 			end)
 		end)
 	end
+	-- The selected source is checked and disabled; another one keeps its native
+	-- selector, and both keep the record spelling macOS reported.
+	helpers.it("retains input source record spelling, check and native selector without performing selection", function()
+		with_switch_frame(function(build, fixture)
+			fixture.records = {
+				{id = "private.layout", name = "Custom 100%s && 🦀", selected = true},
+				{id = "other.layout", name = "Other 50%d && 🐙", selected = false},
+			}
+			local rows = assert(build())
+			local selected = switch_row(rows, "Custom 100%s && 🦀")
+			helpers.assert_not_nil(selected)
+			helpers.assert_eq(selected.checked, true)
+			helpers.assert_eq(selected.disabled, true)
+			local other = switch_row(rows, "Other 50%d && 🐙")
+			helpers.assert_not_nil(other)
+			helpers.assert_true(not other.checked, "an unselected source carries no check")
+			helpers.assert_nil(other.disabled)
+			helpers.assert_true(type(other.fn) == "function")
+			helpers.assert_eq(fixture.effects, 0)
+		end)
+	end)
 	helpers.it("retains selected active-source check and disabled state without invoking TIS", function()
 		with_switch_frame(function(build, fixture)
 			fixture.records = {{id = "French", name = "Native 100%s && 🦀", selected = true}}

@@ -10662,23 +10662,7 @@ console.log(
 	const native = readSourceFile(
 		resolve(REPO_ROOT, 'static/ergopti_plus/macos/layouts/ui/menu/keyboard_layout.lua')
 	);
-	const sections = [
-		'layout_native_record_choice',
-		'layout_bundle_installed',
-		'layout_bundle_update',
-		'layout_bundle_install',
-		'layout_bundle_remove',
-		'layout_bundle_in_list',
-		'layout_bundle_update_install_first',
-		'layout_bundle_upgrade',
-		'layout_bundle_upgrade_to',
-		'layout_bundle_variant_added',
-		'layout_bundle_variant_add',
-		'layout_bundle_variant_parent',
-		'layout_bundle_install_first',
-		'layout_bundle_frame',
-		'layout_native_parent'
-	];
+	const sections = ['layout_native_record_choice', 'layout_native_parent'];
 	for (const section of sections) {
 		assert.deepEqual(
 			generated[section],
@@ -10707,7 +10691,6 @@ console.log(
 				native.replace('"layout_parent_content", submenu, {}', '"layout_parent_content", {}, {}')
 			],
 			['discarded native active rows', native.replace('return active_rows end', 'return {} end')],
-			['discarded bundle rows', native.replace('return declared_bundle_rows end', 'return {} end')],
 			['discarded switching rows', native.replace('return switching_rows end', 'return {} end')]
 		]) {
 			assert.notEqual(candidate, native, name + ' changes a genuine measured producer');
@@ -10785,11 +10768,7 @@ console.log(
 		['shadowed guarded call owner', 'local pcall = ForeignCall\n' + source]
 	]) {
 		assert.notEqual(candidate, source, name + ' mutates the genuine source owner');
-		for (const section of [
-			'layout_native_record_choice',
-			'layout_bundle_frame',
-			'layout_native_parent'
-		])
+		for (const section of ['layout_native_record_choice', 'layout_native_parent'])
 			assert.equal(
 				nativeLayoutTemplatePublication(candidate, section, declaration[section]),
 				false,

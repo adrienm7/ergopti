@@ -359,6 +359,29 @@ const SHORTCUT_MENU = {
 	linux: 'shortcuts/menu.lua'
 };
 
+// What each host declares beside install and select (state.capabilities): the
+// Windows package exists for the Ergopti layout alone, macOS adds any installed
+// layout to the input sources, Linux does it through « Use ». Pinned to the hosts'
+// declarations below.
+const CAPABILITIES = {
+	windows: {
+		install_system: {
+			scope: 'listed',
+			ids: ['ergopti'],
+			reason: 'layout_manager.reason_system_install_windows'
+		},
+		add_source: { scope: 'none', reason: 'layout_manager.reason_add_source_windows' }
+	},
+	macos: {
+		install_system: { scope: 'none', reason: 'layout_manager.reason_system_install_macos' },
+		add_source: { scope: 'all' }
+	},
+	linux: {
+		install_system: { scope: 'none', reason: 'layout_manager.reason_system_install_linux' },
+		add_source: { scope: 'none', reason: 'layout_manager.reason_add_source_linux' }
+	}
+};
+
 console.log('Layout manager page');
 
 // =======================
@@ -372,6 +395,7 @@ check('every status is decided from the host state, per platform', () => {
 	const rows = context.layoutRows({
 		platform: 'windows',
 		shortcut_menu_path: SHORTCUT_MENU.windows,
+		capabilities: CAPABILITIES.windows,
 		index,
 		installed: {
 			ergol: { id: 'ergol', name: 'Ergo-L', version: '1.0.1', sha256: 'old' },
@@ -388,23 +412,44 @@ check('every status is decided from the host state, per platform', () => {
 		'maconly is not published for windows'
 	);
 	assert.equal(byId.ergopti.status, 'builtin');
-	assert.deepEqual([...byId.ergopti.actions], ['select']);
+	assert.deepEqual([...byId.ergopti.actions], ['select', 'install_system', 'add_source']);
+	assert.deepEqual(
+		plain(byId.ergopti.blocked),
+		{ add_source: 'layout_manager.reason_add_source_windows' },
+		'Windows installs Ergopti for all users and greys the rest with its reason'
+	);
 	assert.equal(byId.ergol.status, 'update');
-	assert.deepEqual([...byId.ergol.actions], ['update', 'select', 'uninstall']);
+	assert.deepEqual(
+		[...byId.ergol.actions],
+		['update', 'select', 'uninstall', 'install_system', 'add_source']
+	);
+	assert.deepEqual(
+		plain(byId.ergol.blocked),
+		{
+			install_system: 'layout_manager.reason_system_install_windows',
+			add_source: 'layout_manager.reason_add_source_windows'
+		},
+		'a layout outside the declared ids is greyed with the declared reason'
+	);
 	assert.equal(byId.ergol.installedVersion, '1.0.1');
 	assert.equal(byId.fresh.status, 'installed');
 	assert.equal(byId.fresh.active, true);
 	assert.deepEqual(
 		[...byId.fresh.actions],
-		['uninstall'],
+		['uninstall', 'install_system', 'add_source'],
 		'the active layout is not offered again'
 	);
 	assert.equal(byId.gone.removed, true, 'an installed layout the registry dropped stays listed');
-	assert.deepEqual([...byId.gone.actions], ['select', 'uninstall']);
+	assert.deepEqual(
+		[...byId.gone.actions],
+		['select', 'uninstall', 'add_source'],
+		'a layout the catalogue dropped cannot be installed for all users'
+	);
 
 	const mac = context.layoutRows({
 		platform: 'macos',
 		shortcut_menu_path: SHORTCUT_MENU.macos,
+		capabilities: CAPABILITIES.macos,
 		index,
 		installed: {},
 		provided: { ergopti: 'bundle' }
@@ -413,7 +458,23 @@ check('every status is decided from the host state, per platform', () => {
 	assert.equal(macById.ergopti.status, 'provided');
 	assert.deepEqual([...macById.ergopti.actions], [], 'a bundle-provided layout offers no action');
 	assert.equal(macById.ergol.status, 'available');
-	assert.deepEqual([...macById.ergol.actions], ['install']);
+	assert.deepEqual([...macById.ergol.actions], ['install', 'install_system']);
+	assert.deepEqual(plain(macById.ergol.blocked), {
+		install_system: 'layout_manager.reason_system_install_macos'
+	});
+	const macInstalled = context
+		.layoutRows({
+			platform: 'macos',
+			shortcut_menu_path: SHORTCUT_MENU.macos,
+			capabilities: CAPABILITIES.macos,
+			index,
+			installed: { ergol: { id: 'ergol', name: 'Ergo-L', version: '1.0.0', sha256: 'b' } }
+		})
+		.find((row) => row.id === 'ergol');
+	assert.ok(
+		macInstalled.actions.includes('add_source') && !('add_source' in macInstalled.blocked),
+		'macOS adds any installed layout to the input sources'
+	);
 	assert.equal(macById.maconly.homepage, '', 'only an https homepage is offered');
 	assert.deepEqual([...context.layoutRows(null)], []);
 });
@@ -429,6 +490,7 @@ check('a built-in layout is recognised when the Windows host sends its flag as 1
 	const rows = context.layoutRows({
 		platform: 'windows',
 		shortcut_menu_path: SHORTCUT_MENU.windows,
+		capabilities: CAPABILITIES.windows,
 		index,
 		installed: {},
 		builtin: { ergopti: 1 }
@@ -442,6 +504,7 @@ check('extension updates remain visible when the layout bytes did not change', (
 	const rows = context.layoutRows({
 		platform: 'windows',
 		shortcut_menu_path: SHORTCUT_MENU.windows,
+		capabilities: CAPABILITIES.windows,
 		index: { layouts: [entry] },
 		installed: { ergol: { ...entry, extension: { sha256: 'old-content', files: [] } } }
 	});
@@ -459,6 +522,7 @@ check('the shortcut menu counted is the file the host names, never a platform gu
 		context.layoutRows({
 			platform: 'windows',
 			shortcut_menu_path: shortcutMenuPath,
+			capabilities: CAPABILITIES.windows,
 			index: { layouts: [entry] },
 			installed: {}
 		})[0].shortcuts;
@@ -495,6 +559,7 @@ check(
 				state: {
 					platform,
 					shortcut_menu_path: SHORTCUT_MENU[platform],
+					capabilities: CAPABILITIES[platform],
 					index: { layouts: [entry] },
 					installed: {}
 				}
@@ -519,6 +584,7 @@ check('the page renders the rows and posts the action of each button', () => {
 		state: {
 			platform: 'linux',
 			shortcut_menu_path: SHORTCUT_MENU.linux,
+			capabilities: CAPABILITIES.linux,
 			index,
 			source: 'network',
 			error: null,
@@ -551,6 +617,126 @@ check('the page renders the rows and posts the action of each button', () => {
 	assert.throws(() => context.send('delete_everything'), /unknown action/);
 });
 
+// The tray's per-platform install rows moved here (maintainer decision,
+// 2026-12-20): install for all users and add to the input sources, declared by
+// each host, greyed with the host's reason where it cannot.
+check(
+	'a declared action runs for the listed layouts and is greyed with its reason elsewhere',
+	() => {
+		const { byId, window, messages } = loadPage();
+		window.initData({
+			strings,
+			state: {
+				platform: 'windows',
+				shortcut_menu_path: SHORTCUT_MENU.windows,
+				capabilities: CAPABILITIES.windows,
+				index,
+				installed: {},
+				builtin: { ergopti: true },
+				active: ''
+			}
+		});
+		const list = byId.get('layout-list');
+		const buttons = findAll(list, (el) => el.dataset.action === 'install_system');
+		const ergopti = buttons.find((el) => !el.disabled);
+		assert.ok(ergopti, 'the Ergopti package can be installed for all users');
+		assert.equal(textOf(ergopti), strings['layout_manager.btn_install_system']);
+		ergopti.click();
+		assert.deepEqual(plain(messages[messages.length - 1]), {
+			action: 'install_system',
+			id: 'ergopti'
+		});
+		const greyed = buttons.filter((el) => el.disabled);
+		assert.ok(greyed.length >= 1, 'another layout greys the action');
+		for (const button of greyed) {
+			const noteId = button.getAttribute('aria-describedby');
+			assert.ok(noteId, 'a greyed action points to its reason');
+			const note = findAll(list, (el) => el.id === noteId)[0];
+			assert.ok(note, 'the reason is on the page');
+			assert.equal(textOf(note), strings['layout_manager.reason_system_install_windows']);
+		}
+		const addSource = findAll(list, (el) => el.dataset.action === 'add_source');
+		assert.ok(addSource.length > 0 && addSource.every((el) => el.disabled));
+	}
+);
+
+check('a host that declares no capability, or a free-text reason, is refused', () => {
+	const { context } = loadPage();
+	const state = (capabilities) => ({
+		platform: 'linux',
+		shortcut_menu_path: SHORTCUT_MENU.linux,
+		capabilities,
+		index,
+		installed: {}
+	});
+	assert.throws(() => context.layoutRows(state(undefined)), /declare its capabilities/);
+	assert.throws(
+		() => context.layoutRows(state({ install_system: { scope: 'all' } })),
+		/declare add_source/
+	);
+	assert.throws(
+		() =>
+			context.layoutRows(
+				state({ ...CAPABILITIES.linux, add_source: { scope: 'none', reason: 'Plain text' } })
+			),
+		/layout_manager\.reason_\* key/
+	);
+	assert.throws(
+		() => context.layoutRows(state({ ...CAPABILITIES.linux, add_source: { scope: 'some' } })),
+		/all, none or listed/
+	);
+});
+
+check('the capabilities pinned here are the ones each host declares', () => {
+	const read = (rel) => fs.readFileSync(path.join(SHARED, '..', rel), 'utf8');
+	const lua = (platform, file) => {
+		const text = read(file);
+		for (const [action, capability] of Object.entries(CAPABILITIES[platform])) {
+			const fields = [`scope = "${capability.scope}"`];
+			if (capability.reason) fields.push(`reason = "${capability.reason}"`);
+			assert.ok(
+				text.includes(`${action} = { ${fields.join(', ')} }`),
+				`${file} declares ${action} as pinned here`
+			);
+		}
+	};
+	lua('macos', 'macos/layouts/engine/registry/registry.lua');
+	lua('linux', 'linux/layouts/engine/registry/registry.lua');
+	const ahk = read('windows/layouts/ui/layout_manager/init.ahk');
+	assert.ok(ahk.includes('"install_system", Map("scope", "listed", "ids", [Spec["registry_id"]],'));
+	assert.ok(ahk.includes('"reason", "layout_manager.reason_system_install_windows"'));
+	assert.ok(
+		ahk.includes(
+			'"add_source", Map("scope", "none", "reason", "layout_manager.reason_add_source_windows")'
+		)
+	);
+	const spec = JSON.parse(read('_shared/layouts/data/windows_system_layout.json'));
+	assert.deepEqual(CAPABILITIES.windows.install_system.ids, [spec.registry_id]);
+});
+
+check('adding a layout to the input sources reports its own outcome', () => {
+	const { context } = loadPage();
+	context._strings = strings;
+	vm.runInContext('_strings = this._strings', context);
+	const rows = [{ id: 'ergol', name: 'Ergo-L' }];
+	const added = context.resultMessage({ id: 'ergol', action: 'add_source', ok: true }, rows);
+	assert.equal(added.text, strings['layout_manager.result_source_added'].replace('%s', 'Ergo-L'));
+	const later = context.resultMessage(
+		{ id: 'ergol', action: 'add_source', ok: true, warning: 'pending_logout' },
+		rows
+	);
+	assert.equal(
+		later.text,
+		strings['layout_manager.result_source_added_pending_logout'].replace('%s', 'Ergo-L')
+	);
+	const failed = context.resultMessage(
+		{ id: 'ergol', action: 'add_source', ok: false, code: 'add_source_failed' },
+		rows
+	);
+	assert.ok(failed.isError);
+	assert.ok(failed.text.includes(strings['layout_manager.failure_add_source']));
+});
+
 // The layout manager listed no DLL Studio registered on Windows: removing one
 // went through Windows Settings › Apps (kbd-dll-manager).
 check('(kbd-dll-manager) a Windows layout DLL is a row that can only be uninstalled', () => {
@@ -558,6 +744,7 @@ check('(kbd-dll-manager) a Windows layout DLL is a row that can only be uninstal
 	const state = {
 		platform: 'windows',
 		shortcut_menu_path: SHORTCUT_MENU.windows,
+		capabilities: CAPABILITIES.windows,
 		index,
 		installed: {},
 		native: [
@@ -601,6 +788,7 @@ check('an operation in flight disables every button and says what runs', () => {
 		state: {
 			platform: 'linux',
 			shortcut_menu_path: SHORTCUT_MENU.linux,
+			capabilities: CAPABILITIES.linux,
 			index,
 			source: 'cache',
 			installed: {},
@@ -629,6 +817,7 @@ for (const action of ['select', 'uninstall']) {
 			state: {
 				platform: 'linux',
 				shortcut_menu_path: SHORTCUT_MENU.linux,
+				capabilities: CAPABILITIES.linux,
 				index,
 				source: 'cache',
 				installed: { ergol: index.layouts.find((entry) => entry.id === 'ergol') },
@@ -664,6 +853,7 @@ check(
 			state: {
 				platform: 'linux',
 				shortcut_menu_path: SHORTCUT_MENU.linux,
+				capabilities: CAPABILITIES.linux,
 				index,
 				source: 'bundled',
 				error: { code: 'offline', detail: 'could not resolve host' }
@@ -676,6 +866,7 @@ check(
 		window.updateState({
 			platform: 'linux',
 			shortcut_menu_path: SHORTCUT_MENU.linux,
+			capabilities: CAPABILITIES.linux,
 			index: null,
 			source: 'none',
 			error: { code: 'too_large', detail: 'x' }
@@ -689,6 +880,7 @@ check(
 		window.updateState({
 			platform: 'linux',
 			shortcut_menu_path: SHORTCUT_MENU.linux,
+			capabilities: CAPABILITIES.linux,
 			index,
 			source: 'network',
 			record_error: 'damaged'
@@ -706,6 +898,7 @@ check('the result line reports success, a translated failure and its detail', ()
 		state: {
 			platform: 'macos',
 			shortcut_menu_path: SHORTCUT_MENU.macos,
+			capabilities: CAPABILITIES.macos,
 			index,
 			installed: {},
 			result: { id: 'ergol', action: 'install', ok: true }
@@ -720,6 +913,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'macos',
 		shortcut_menu_path: SHORTCUT_MENU.macos,
+		capabilities: CAPABILITIES.macos,
 		index,
 		installed: {},
 		result: { id: 'ergol', action: 'install', ok: true, warning: 'not_enabled' }
@@ -732,6 +926,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'macos',
 		shortcut_menu_path: SHORTCUT_MENU.macos,
+		capabilities: CAPABILITIES.macos,
 		index,
 		installed: {},
 		result: { id: 'ergol', action: 'install', ok: true, warning: 'pending_logout' }
@@ -744,6 +939,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'macos',
 		shortcut_menu_path: SHORTCUT_MENU.macos,
+		capabilities: CAPABILITIES.macos,
 		index,
 		installed: {},
 		result: { id: 'ergol', action: 'install', ok: true, warning: 'macos_consent' }
@@ -755,6 +951,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'macos',
 		shortcut_menu_path: SHORTCUT_MENU.macos,
+		capabilities: CAPABILITIES.macos,
 		index,
 		installed: {},
 		result: {
@@ -772,6 +969,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'linux',
 		shortcut_menu_path: SHORTCUT_MENU.linux,
+		capabilities: CAPABILITIES.linux,
 		index,
 		installed: {},
 		result: { id: 'ergol', action: 'install', ok: false, code: 'python_missing' }
@@ -780,6 +978,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'linux',
 		shortcut_menu_path: SHORTCUT_MENU.linux,
+		capabilities: CAPABILITIES.linux,
 		index,
 		installed: {},
 		result: { id: 'ergol', action: 'install', ok: false, code: 'foreign_file' }
@@ -791,6 +990,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'linux',
 		shortcut_menu_path: SHORTCUT_MENU.linux,
+		capabilities: CAPABILITIES.linux,
 		index,
 		installed: {},
 		result: { id: 'ergol', action: 'install', ok: false, code: 'record_failed' }
@@ -799,6 +999,7 @@ check('the result line reports success, a translated failure and its detail', ()
 	window.updateState({
 		platform: 'linux',
 		shortcut_menu_path: SHORTCUT_MENU.linux,
+		capabilities: CAPABILITIES.linux,
 		index,
 		installed: {}
 	});
@@ -832,6 +1033,10 @@ check(
 		}
 		for (const origin of ['network', 'cache', 'bundled', 'none'])
 			keys.add('layout_manager.source_' + origin);
+		// The reason of a greyed action is a key the host declares (capabilities).
+		for (const platform of Object.values(CAPABILITIES))
+			for (const capability of Object.values(platform))
+				if (capability.reason) keys.add(capability.reason);
 		// A literal ending in _ is the prefix of a composed key (status_, source_).
 		const literal = [...keys].filter((key) => !key.endsWith('_')).sort();
 		assert.ok(literal.length >= 40, `only ${literal.length} keys found`);
@@ -892,7 +1097,13 @@ check('the manager opens the layout editor in its own window', () => {
 	const { window, byId, messages } = loadPage();
 	window.initData({
 		strings,
-		state: { platform: 'linux', shortcut_menu_path: SHORTCUT_MENU.linux, index, installed: {} },
+		state: {
+			platform: 'linux',
+			shortcut_menu_path: SHORTCUT_MENU.linux,
+			capabilities: CAPABILITIES.linux,
+			index,
+			installed: {}
+		},
 		source_editor: true
 	});
 	assert.equal(byId.get('btn-editor').hidden, false);
@@ -1691,6 +1902,7 @@ check('(ltp-02) both pages name the interface language the host seeds', () => {
 const focusState = (extra = {}) => ({
 	platform: 'linux',
 	shortcut_menu_path: SHORTCUT_MENU.linux,
+	capabilities: CAPABILITIES.linux,
 	index,
 	source: 'network',
 	installed: { ergol: index.layouts.find((entry) => entry.id === 'ergol') },

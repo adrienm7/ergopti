@@ -33,7 +33,6 @@
 	"tests:fakes": "linux",
 	"tests:fixtures": "linux+macos+windows",
 	"tests:fixtures/ai": "linux+windows",
-	"tests:fixtures/bundles": "macos",
 	"tests:fixtures/clipboard": "windows",
 	"tests:fixtures/core": "linux+macos+windows",
 	"tests:fixtures/gestures": "linux+windows",

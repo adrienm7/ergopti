@@ -3,79 +3,38 @@
 --- ==============================================================================
 --- MODULE: Keyboard Layout Menu Unit Tests
 --- DESCRIPTION:
---- Validates the pure-Lua bundle version picker exposed by
---- ui.menu.menu_keyboard_layout. The real submenu builder is macOS-only
---- (depends on hs.execute / hs.osascript), so we only exercise the helpers
---- safe to run cross-platform.
+--- Validates the pure-Lua helpers exposed by layouts/ui/menu/keyboard_layout.lua
+--- and the bundle version helpers of layouts/engine/registry/install.lua. The
+--- real submenu builder is macOS-only (depends on hs.execute / hs.osascript),
+--- so we only exercise the helpers safe to run cross-platform.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local kbd     = helpers.load_with_stubs("layouts.ui.menu.keyboard_layout")
+local install = require("layouts.engine.registry.install")
 
-helpers.describe("menu_keyboard_layout._parse_version", function()
+helpers.describe("layout_install.parse_version", function()
 	helpers.it("parses a standard 'Ergopti_v2.2.1.bundle' name", function()
-		local v = kbd._parse_version("Ergopti_v2.2.1.bundle")
+		local v = install.parse_version("Ergopti_v2.2.1.bundle")
 		helpers.assert_true(type(v) == "table" and #v == 3)
 		helpers.assert_eq(v[1], 2) ; helpers.assert_eq(v[2], 2) ; helpers.assert_eq(v[3], 1)
 	end)
 
 	helpers.it("returns nil on names without the expected suffix", function()
-		helpers.assert_nil(kbd._parse_version("Ergopti.bundle"))
-		helpers.assert_nil(kbd._parse_version("random.txt"))
+		helpers.assert_nil(install.parse_version("Ergopti.bundle"))
+		helpers.assert_nil(install.parse_version("random.txt"))
 	end)
 end)
 
-helpers.describe("menu_keyboard_layout._version_gt", function()
+helpers.describe("layout_install.version_gt", function()
 	helpers.it("orders 2.2.1 above 2.2.0", function()
-		helpers.assert_true(kbd._version_gt({2,2,1}, {2,2,0}))
-		helpers.assert_true(not kbd._version_gt({2,2,0}, {2,2,1}))
+		helpers.assert_true(install.version_gt({2,2,1}, {2,2,0}))
+		helpers.assert_true(not install.version_gt({2,2,0}, {2,2,1}))
 	end)
 
 	helpers.it("treats missing components as zero", function()
-		helpers.assert_true(kbd._version_gt({3}, {2,9,9}))
-		helpers.assert_true(not kbd._version_gt({1,0}, {1,0,0}))
-	end)
-end)
-
-local function register_real_entries(path)
-	local uv = require("luv")
-	local directory = assert(uv.fs_scandir(path))
-	local names = {}
-	while true do
-		local name = uv.fs_scandir_next(directory)
-		if not name then break end
-		names[#names + 1] = name
-	end
-	require("tests.stubs.hs").fs.__set_entries(path, names)
-end
-
-helpers.describe("menu_keyboard_layout.pick_latest_bundle", function()
-	helpers.it("returns the highest version present in the bundles directory", function()
-		-- Use the checked-in fixture directory so the test is self-contained and
-		-- does not depend on a real macOS build artefact being present on disk.
-		local bundles_dir = helpers.fixtures_dir() .. "bundles/"
-		register_real_entries(bundles_dir)
-		local latest = kbd.pick_latest_bundle(bundles_dir)
-		helpers.assert_true(type(latest) == "string" and latest:match("^Ergopti_v[%d%.]+%.bundle$") ~= nil,
-			"expected a bundle name, got " .. tostring(latest))
-		-- Whatever the exact version on disk, it must be >= 2.2.1
-		local v = kbd._parse_version(latest)
-		helpers.assert_true(kbd._version_gt(v, {2,2,0}) or (v[1]==2 and v[2]==2 and v[3]==1))
-	end)
-
-	helpers.it("returns nil when the directory has no Ergopti bundles", function()
-		helpers.assert_nil(kbd.pick_latest_bundle("/no/such/dir/here/"))
-	end)
-
-	helpers.it("can find actual bundles in the repository via the production BUNDLES_RELDIR", function()
-		-- base_dir for hammerspoon is static/ergopti_plus/macos/
-		local driver_root = helpers.driver_root()
-		-- BUNDLES_RELDIR is ../../ergopti/macos/bundles/
-		local bundles_dir = driver_root .. "../../ergopti/macos/bundles/"
-		register_real_entries(bundles_dir)
-		local latest = kbd.pick_latest_bundle(bundles_dir)
-		helpers.assert_true(type(latest) == "string" and latest:match("^Ergopti_v[%d%.]+%.bundle$") ~= nil,
-			"Expected to find a bundle in the real repository path: " .. bundles_dir)
+		helpers.assert_true(install.version_gt({3}, {2,9,9}))
+		helpers.assert_true(not install.version_gt({1,0}, {1,0,0}))
 	end)
 end)
 

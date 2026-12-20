@@ -370,7 +370,6 @@ _DG_DeclaredBuilderExpected(Id) {
 			'"layout_features_altgr",  (*) => _LAY_LayoutFeatureAltGrRows(),',
 			'"layout_switching",       (*) => PauseLayoutSwitch_MenuRows(),',
 			'"active_layouts",         (*) => _LAY_ActiveLayoutRows(),',
-			'"layout_system_install",  (*) => SystemLayout_MenuRows(),',
 			')',
 			'LayoutGroupBuilders := Map("layout_emulated_rows", () => MenuRenderer_Build("layout_emulated_rows_group", "Layout",',
 			'"", "", "", _LAY_ScopeCommands(), Map("layout_enabled", () => IsCategoryGated("Layout"))))',

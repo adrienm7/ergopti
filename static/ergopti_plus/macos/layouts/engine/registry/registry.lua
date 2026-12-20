@@ -370,6 +370,16 @@ local function active_source_owner(source, names, aliases)
 	return name_owner
 end
 
+--- What the layout manager offers beside install and select
+--- (_shared/layouts/engine/manager_bridge.lua): every installed layout can be
+--- added back to the enabled input sources; nothing installs for every user,
+--- since no elevated copy to /Library/Keyboard Layouts exists (install.lua
+--- install_system), so that button is greyed with its reason.
+M.CAPABILITIES = {
+	install_system = { scope = "none", reason = "layout_manager.reason_system_install_macos" },
+	add_source = { scope = "all" },
+}
+
 --- What the layout manager shows: the last catalogue, the installed layouts,
 --- the ones an Ergopti bundle provides, the operation in flight and the
 --- layout of the current input source.
@@ -386,6 +396,7 @@ function M.snapshot(deps)
 		busy = _busy,
 		active = "",
 		platform = PLATFORM,
+		capabilities = M.CAPABILITIES,
 	}
 	if not resolved then return snapshot end
 	deps = resolved
@@ -935,6 +946,55 @@ function M.select(id, on_done, deps)
 		end
 		Logger.success(LOG, "Selected the '%s' layout.", id)
 		on_done(true, { id = id })
+	end)
+end
+
+--- The failure code add_source answers, from registry.failures of the layout
+--- defaults: the page words it (layout_manager.failure_add_source).
+--- @return string
+local function add_source_failure()
+	local defaults, err = read_shared_json("layouts/data/defaults.json")
+	local failures = type(defaults) == "table" and type(defaults.registry) == "table" and defaults.registry.failures
+	local code = type(failures) == "table" and failures.add_source or nil
+	if type(code) ~= "string" then
+		error("_shared/layouts/data/defaults.json declares no registry.failures.add_source: " .. tostring(err))
+	end
+	return code
+end
+
+--- Adds one installed registry layout back to the enabled input sources,
+--- through the same enable and confirmation as its install (settle_enable).
+--- on_done(true, { id, enabled, pending_activation }) or
+--- on_done(false, failure_code, detail) is called exactly once.
+--- @param id string
+--- @param on_done function
+--- @param deps table|nil
+--- @return boolean dispatched
+function M.add_source(id, on_done, deps)
+	local resolved, deps_err = resolve_deps(deps)
+	if not resolved then
+		on_done(false, add_source_failure(), deps_err)
+		return false
+	end
+	deps = resolved
+	local record, record_err = read_installed(deps)
+	local entry = record and Registry.is_valid_id(id) and record.layouts[id] or nil
+	if not entry then
+		on_done(false, M.FAILURE_NOT_INSTALLED, record_err or ("the layout '" .. tostring(id) .. "' is not installed"))
+		return false
+	end
+	local path = deps.layouts_dir .. id .. ".keylayout"
+	Logger.start(LOG, "Adding the '%s' layout to the input sources…", id)
+	return deps.enable_source(path, entry.name, function(listed, _output, reason)
+		settle_enable(deps, id, entry, path, listed == true, reason, true, function(state)
+			if not state.enabled and not state.pending_activation then
+				Logger.error(LOG, "The '%s' layout could not be added to the input sources: %s.", id, tostring(state.reason))
+				on_done(false, add_source_failure(), tostring(state.reason))
+				return
+			end
+			Logger.success(LOG, "Added the '%s' layout to the input sources.", id)
+			on_done(true, { id = id, enabled = state.enabled, pending_activation = state.pending_activation })
+		end)
 	end)
 end
 

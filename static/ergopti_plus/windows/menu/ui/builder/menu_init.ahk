@@ -217,8 +217,7 @@ _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
 ; ── 🌐 Dispositions et émulation — built from manifest via MenuRenderer_Build.
 ; The two feature blocks are `list` providers: each names its layout feature
 ; and returns its row, which the renderer materialises.
-; ``active_layouts`` lists the layouts installed for the user (_LAY_ActiveLayoutRows);
-; ``layout_system_install`` installs the Ergopti system layout (SystemLayout_MenuRows).
+; ``active_layouts`` lists the layouts installed for the user (_LAY_ActiveLayoutRows).
 _MI_StageLayout() {
 	global _MI_LayoutDeferred
 	Receiver := MenuRenderer_GroupReceiver("top_level", "keyboard_layout")
@@ -231,7 +230,6 @@ _MI_StageLayout() {
 		"layout_features_altgr",  (*) => _LAY_LayoutFeatureAltGrRows(),
 		"layout_switching",       (*) => PauseLayoutSwitch_MenuRows(),
 		"active_layouts",         (*) => _LAY_ActiveLayoutRows(),
-		"layout_system_install",  (*) => SystemLayout_MenuRows(),
 	)
 	; The accented-letter group stays enabled without the Ergopti emulation: the
 	; shortcuts then follow the user's own layout (accented_shortcuts.ahk).

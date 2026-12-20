@@ -303,7 +303,7 @@ _ACS_LayoutSectionsCase() {
 	Emulation := _ACS_TokenIndex(Tokens, "menu.layout.header_emulation")
 	AnyLayout := _ACS_TokenIndex(Tokens, "menu.layout.header_tuning")
 	Assert(Sources < Emulation && Emulation < AnyLayout, "the input sources, the emulation, then the tuning")
-	for Row in ["active_layouts", "layout_switching", "layout_manager", "layout_system_install"]
+	for Row in ["active_layouts", "layout_switching", "layout_manager"]
 		Assert(_ACS_TokenIndex(Tokens, Row) > Sources && _ACS_TokenIndex(Tokens, Row) < Emulation,
 			Row . " belongs to the input sources section")
 	for Row in ["layout_emulation", "layout_features_base", "layout_features_altgr", "layout_emulated_rows"]
@@ -313,6 +313,9 @@ _ACS_LayoutSectionsCase() {
 		Assert(_ACS_TokenIndex(Tokens, Row) > AnyLayout, Row . " tunes the active layout")
 	AssertEqual(0, _ACS_CountLayoutToken(Tokens, "hotstrings.magic_key.replace"),
 		"the removed replacement switch must not reappear in the Layout menu")
+	; The layout manager offers « Install for all users »; the tray row is gone.
+	AssertEqual(0, _ACS_CountLayoutToken(Tokens, "layout_system_install"),
+		"the removed system layout row must not reappear in the Layout menu")
 	_ACS_LayoutProviderPlacement(Tokens, AnyLayout)
 	Assert(InStr(_TrayRootBuilderBodies(), "group_accented") == 0,
 		"the accented-letter group must stay enabled without the Ergopti emulation")

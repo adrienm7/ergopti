@@ -3023,10 +3023,9 @@ active layout ticked, a pick switching the system (macOS TIS, Windows
 `KLS_Select` on the user's installed layouts, Linux GNOME gsettings, the KDE
 Plasma keyboard daemon over D-Bus, or setxkbmap; other Wayland compositors show
 `menu.layout.active_layouts_unsupported_desktop`). Installing Ergopti into the
-system is on every OS: macOS from the `.bundle` rows (`layout_bundle`), Linux
-for the user from the layout manager (install.sh on Xorg), and Windows from
-Layout > « Download the Ergopti system layout installer » (`layout_system_install`,
-`windows/layouts/engine/system_layout_install.ahk`). The Windows installer is
+system is on every OS, from the layout manager window since 2026-12-20 (below):
+macOS and Linux for the user, and Windows through « Install for all users »,
+the download of its package (`windows/layouts/engine/system_layout_install.ahk`). The Windows installer is
 UNSIGNED by decision (2026-11-06), and the row's label says it; since 2026-11-07
 (confirmed 2026-11-08, below) the row opens its download instead of running it. Its keyboard DLL is
 generated from the registry `.keylayout` (`codegen-windows-keyboard-layout.cjs`,
@@ -3792,7 +3791,8 @@ only as `Ergopti_windows_layout.zip` (`release_asset` of
 `_shared/layouts/data/windows_system_layout.json`), an asset of every release
 (`ci-release.yml` preflight and notes, pinned by
 `test-release-notes-assets-are-uploaded.cjs`). Layout > « Download the Ergopti
-system layout installer » (`layout_system_install`) says whether the layout is
+system layout installer » (`layout_system_install`, the layout manager's
+« Install for all users » since 2026-12-20) says whether the layout is
 installed and opens that asset of the running release; the driver never starts
 an elevated process for it. Action: install or update the layout through the
 release asset; do not move the scripts back into the bundle or raise a ceiling
@@ -4425,3 +4425,16 @@ modifier, never the physical key: the advised Karabiner remap sends right Option
 and its sentinels run the chord then. The chord is a sequence (right Option pressed, then the slot's key, nothing
 between), so a symbol typed with right Option then Return stays text. Action: never name or accept right Command for a
 script chord; `script_control.chord_holder` is always `right_option`.
+
+## Layouts are installed from the layout manager window, not the tray (2026-12-20)
+
+The maintainer decided that the tray's per-platform install rows go: the macOS `.bundle` rows (`layout_bundle`), the
+Linux Ergopti rows (`layout_user_install`) and the Windows system layout download (`layout_system_install`). The
+layout manager window offers, per layout, install for this user, install for all users, uninstall and add to the
+system's input sources; each host declares in `capabilities` (`_shared/layouts/engine/manager_bridge.lua`) which
+layouts it can act on, and the page greys the rest with a `layout_manager.reason_*` key. No new elevated code without
+the maintainer's yes: macOS and Linux grey « Install for all users » (no elevated copy exists; Linux points to
+install.sh), Windows keeps the download of its package for the Ergopti layout, and Linux adds to the input sources
+through « Use ». The Studio DLL path as the Windows system install, and elevated installs on macOS and Linux, are
+open questions for the maintainer. Without WebKitGTK the Linux fallback still installs and activates Ergopti, but
+removing a layout needs the window. Action: add an install action to the window's capabilities, never a tray row.

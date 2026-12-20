@@ -1284,23 +1284,6 @@ OPENS_SUBMENU.active_layouts = [
 	layoutOwner('layout_native_record_choice')
 ];
 OPENS_SUBMENU.layout_picker_choices = layoutOwner('layout_native_record_choice');
-OPENS_SUBMENU.layout_bundle = [
-	'layout_bundle_installed',
-	'layout_bundle_update',
-	'layout_bundle_install',
-	'layout_bundle_remove',
-	'layout_bundle_in_list',
-	'layout_bundle_update_install_first',
-	'layout_bundle_upgrade',
-	'layout_bundle_upgrade_to',
-	'layout_bundle_variant_parent',
-	'layout_bundle_install_first',
-	'layout_bundle_frame'
-].map(layoutOwner);
-OPENS_SUBMENU.layout_variant_choices = [
-	'layout_bundle_variant_added',
-	'layout_bundle_variant_add'
-].map(layoutOwner);
 
 // Windows draws « Download the Ergopti system layout installer » from the
 // install state: the download command when absent, the update download under

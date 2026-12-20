@@ -830,6 +830,17 @@ function M.refresh(on_done, deps)
 	return _entries.refresh(on_done, deps, function() return current(epoch) end)
 end
 
+--- What the layout manager offers beside install and select
+--- (_shared/layouts/engine/manager_bridge.lua). « Use » (select) already adds a
+--- layout to the desktop's input sources (the installer's activate), so the
+--- separate add button is greyed with a reason that points to it; the driver
+--- installs per user only, without sudo, and a system-wide install is the
+--- install.sh command, which the other reason names.
+M.CAPABILITIES = {
+	install_system = { scope = "none", reason = "layout_manager.reason_system_install_linux" },
+	add_source = { scope = "none", reason = "layout_manager.reason_add_source_linux" },
+}
+
 --- What the layout manager shows: the last catalogue, the installed layouts,
 --- the operation in flight and the layout this session last activated.
 --- @param deps table|nil
@@ -844,6 +855,7 @@ function M.snapshot(deps)
 		busy = _busy,
 		active = _active,
 		platform = PLATFORM,
+		capabilities = M.CAPABILITIES,
 	}
 	if not resolved then return snapshot end
 	deps = resolved

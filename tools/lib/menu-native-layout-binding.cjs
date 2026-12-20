@@ -76,46 +76,9 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 		}
 		return true;
 	};
-	const scalar = {
-		layout_bundle_in_list: 'layout_bundle_version',
-		layout_bundle_update_install_first: 'layout_bundle_version',
-		layout_bundle_upgrade_to: 'layout_bundle_version',
-		layout_bundle_variant_parent: 'layout_bundle_version',
-		layout_native_record_choice: 'layout_native_caption'
-	};
-	const vectors = {
-		layout_bundle_installed: ['layout_install_scope', 'layout_install_latest'],
-		layout_bundle_update: ['layout_install_scope', 'layout_install_old', 'layout_install_latest'],
-		layout_bundle_remove: ['layout_install_scope', 'layout_install_old'],
-		layout_bundle_install: [
-			'layout_install_emoji',
-			'layout_install_scope',
-			'layout_install_latest'
-		],
-		layout_bundle_upgrade: ['layout_bundle_old_version', 'layout_bundle_version'],
-		layout_bundle_variant_added: ['layout_variant_label', 'layout_bundle_version'],
-		layout_bundle_variant_add: ['layout_variant_label', 'layout_bundle_version']
-	};
 	if (
-		scalar[section] &&
-		(definition.length !== 1 || definition[0].caption_getter !== scalar[section])
-	)
-		return false;
-	if (
-		vectors[section] &&
-		!require('node:util').isDeepStrictEqual(definition[0]?.caption_getters, vectors[section])
-	)
-		return false;
-	if (
-		section === 'layout_bundle_frame' &&
-		!require('node:util').isDeepStrictEqual(
-			definition.map((row) => [row.type, row.id]),
-			[
-				['list', 'layout_bundle_system'],
-				['list', 'layout_bundle_user'],
-				['list', 'layout_bundle_status']
-			]
-		)
+		section === 'layout_native_record_choice' &&
+		(definition.length !== 1 || definition[0].caption_getter !== 'layout_native_caption')
 	)
 		return false;
 	const helper = body('local function layout_declared_row(section, commands, getters, children)');
@@ -172,7 +135,6 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 		return false;
 	if (
 		!ordered(build, [
-			'local declared_bundle_rows = bundle_frame_rows()',
 			'local active_rows = active_layout_rows()',
 			'local submenu = ManifestMenu.build("layout_menu", "Layout", nil, group_builders, render_ctx, {',
 			'return ManifestMenu.group_row("layout_native_parent", "layout_parent_content", submenu, {})'
@@ -180,7 +142,6 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 	)
 		return false;
 	if (
-		!one(build, '["layout_bundle"] = function() return declared_bundle_rows end') ||
 		!one(build, '["active_layouts"] = function() return active_rows end') ||
 		!one(build, '["layout_switching"] = function() return switching_rows end')
 	)
@@ -210,341 +171,90 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 			positions(whole, 'local ' + name).length === 1 &&
 			positions(whole, name + ' =').length === 1;
 		if (
-			!localPort('install', 'local install = require("layouts.engine.registry.install")') ||
-			!localPort('version_str', 'local version_str = install.version_str') ||
 			positions(whole, 'local layout_declared_row').length ||
 			positions(whole, 'local layout_native_choice').length
 		)
 			return false;
-		const frame = bodyOf(build, 'local function bundle_frame_rows()');
+		// No inert Layout row remains: every declared one is a native choice.
+		if (ownership !== 'behavior' || section !== 'layout_native_record_choice') return false;
+		const deferred = body('local function defer_tis_call(fn)');
 		if (
-			positions(build, 'local bundle_frame_rows').length ||
-			positions(build, 'bundle_frame_rows =').length ||
-			!ordered(frame, [
-				'local function system_provider() return latest and {bundle_rows[1]} or {} end',
-				'local function user_provider() return latest and {bundle_rows[2], user_remove_row} or {} end',
-				'local function status_provider() return {bundle_rows[#bundle_rows]} end',
-				'local rows = ManifestMenu.template_rows("layout_bundle_frame", {}, {}, {',
-				'layout_bundle_system = system_provider',
-				'layout_bundle_user = user_provider',
-				'layout_bundle_status = status_provider',
-				'if type(rows) ~= "table" or #rows ~= #bundle_rows + (user_remove_row and 1 or 0) then return nil end',
-				'if latest then return rows end',
-				'for _, row in ipairs(rows) do missing[#missing + 1] = row end',
-				'return missing'
-			])
+			!localPort(
+				'input_sources',
+				'local input_sources = require("layouts.engine.input_sources")'
+			) ||
+			!localPort(
+				'DeferredWork',
+				'local DeferredWork = require("core.timing.engine.deferred_work")'
+			) ||
+			positions(whole, 'local function defer_tis_call').length !== 1 ||
+			positions(whole, 'defer_tis_call =').length ||
+			positions(whole, 'local defer_tis_call').length ||
+			positions(whole, 'DeferredWork.after =').length ||
+			!exact(
+				deferred,
+				`if type(fn) ~= "function" then return false end
+			return DeferredWork.after(TIS_CALL_DELAY, fn, "menu_keyboard_layout.tis_call")`
+			)
 		)
 			return false;
-		// Exact installation handoffs: the system scope keeps its unavailable-reason
-		// label until the privileged launcher identity can be bound.
-		const installHandoff = (scope) => {
-			const system = scope === 'system';
-			return `bundle_rows[#bundle_rows + 1] = build_install_item(
-			${system ? 'system_scope_label' : 'i18n.get("menu.layout.scope_user")'}, "${system ? '🔐' : '📥'}", ${system ? 'system_best' : 'user_best'}, latest, latest_ver,
-			function()
-				run_install_and_chain(
-					function() return install_${scope}(bundles_dir, latest) end,
-					legacy_active, update_menu
-				)
-			end
-		)`;
-		};
-		const installHandoffs = () =>
-			['system', 'user'].every((scope) => one(build, installHandoff(scope)));
-		if (section === 'layout_bundle_variant_added' || section === 'layout_bundle_variant_add') {
-			if (
-				positions(build, 'local variant_provider').length ||
-				positions(build, 'variant_provider =').length ||
-				!ordered(build, [
-					'if #add_sub ~= #variants then return nil end',
-					'local function variant_provider() return add_sub end',
-					`bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_variant_parent", {}, {
-						layout_bundle_version = function() return latest_str end,
-					}, { layout_variant_choices = variant_provider })`
-				])
+		const choice = body('local function layout_native_choice(caption, selected, ready, callback)');
+		const active = bodyOf(build, 'local function active_layout_rows()');
+		const switching = bodyOf(build, 'local function build_layout_switching_rows()');
+		const picker = bodyOf(switching, 'local function picker(current_id, on_pick)');
+		if (
+			!localPort(
+				'set_input_source_async',
+				'local set_input_source_async = input_sources.set_input_source_async'
+			) ||
+			!exact(
+				choice,
+				`return layout_declared_row("layout_native_record_choice", { layout_native_select = callback }, {
+				layout_native_caption = function() return caption end,
+				layout_native_selected = function() return selected == true end,
+				layout_native_ready = function() return ready == true end,
+			})`
+			) ||
+			!one(
+				active,
+				`local row = layout_native_choice(row_label, r.selected, not r.selected, function()
+				defer_tis_call(function()
+					set_input_source_async(target_localised, target_kl_name, function()
+						schedule_menu_refresh(update_menu)
+					end)
+				end)
+			end)`
+			) ||
+			!one(
+				picker,
+				`local row = layout_native_choice(display_for_record(record), current_id == id, true, function()
+				local retained = declared_rows()
+				if type(retained) ~= "table" or #retained ~= #native_rows + 2 then return false end
+				return on_pick(id)
+			end)`
 			)
-				return false;
-		}
-		if (ownership === 'inert') {
+		)
+			return false;
+		for (const [rows, current, field] of [
+			['pause_rows', 'cur_pause', 'layout_on_pause'],
+			['resume_rows', 'cur_resume', 'layout_on_resume']
+		]) {
 			if (
-				section === 'layout_bundle_install_first' &&
-				Object.keys(definition[0]).some(
-					(field) => !['type', 'id', 'i18n', 'platforms', 'unavailable'].includes(field)
-				)
-			)
-				return false;
-			const installed = body(
-				'local function build_install_item(scope_label, emoji_install, installed, latest_name, latest_ver, do_install)'
-			);
-			if (section === 'layout_bundle_installed') {
-				if (
-					!installHandoffs() ||
-					!exact(
-						installed,
-						`local getters = {
-					layout_install_scope = function() return scope_label end,
-					layout_install_emoji = function() return emoji_install end,
-					layout_install_latest = function() return version_str(latest_ver) end,
-					layout_install_old = function() return installed and version_str(installed.version) or "" end,
-				}
-				if installed and not version_gt(latest_ver, installed.version) then
-					return layout_declared_row("layout_bundle_installed", {}, getters)
-				end
-				if installed then return layout_declared_row("layout_bundle_update", { layout_install = do_install }, getters) end
-				return layout_declared_row("layout_bundle_install", { layout_install = do_install }, getters)`
-					)
-				)
-					return false;
-			} else {
-				const data = {
-					layout_bundle_in_list: `bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_in_list", {}, {
-						layout_bundle_version = function() return version_str(installed_ver) end,
-					})`,
-					layout_bundle_update_install_first: `bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_update_install_first", {}, {
-						layout_bundle_version = function() return latest_str end,
-					})`,
-					layout_bundle_variant_added: `add_sub[#add_sub + 1] = layout_declared_row("layout_bundle_variant_added", {}, {
-						layout_variant_label = function() return label end,
-						layout_bundle_version = function() return latest_str end,
-					})`,
-					layout_bundle_install_first:
-						'bundle_rows[#bundle_rows + 1] = layout_declared_row("layout_bundle_install_first", {}, {})'
-				};
-				if (!Object.hasOwn(data, section) || !one(build, data[section])) return false;
-			}
-		} else {
-			const deferred = body('local function defer_tis_call(fn)');
-			if (
-				!localPort(
-					'input_sources',
-					'local input_sources = require("layouts.engine.input_sources")'
-				) ||
-				!localPort(
-					'upgrade_active_list_async',
-					'local upgrade_active_list_async = input_sources.upgrade_active_list_async'
-				) ||
-				!localPort(
-					'DeferredWork',
-					'local DeferredWork = require("core.timing.engine.deferred_work")'
-				) ||
-				positions(whole, 'local function defer_tis_call').length !== 1 ||
-				positions(whole, 'defer_tis_call =').length ||
-				positions(whole, 'local defer_tis_call').length ||
-				positions(whole, 'DeferredWork.after =').length ||
-				!exact(
-					deferred,
-					`if type(fn) ~= "function" then return false end
-					return DeferredWork.after(TIS_CALL_DELAY, fn, "menu_keyboard_layout.tis_call")`
+				!one(
+					switching,
+					`${rows} = picker(${current}, function(id)
+				if not parents_present() then return false end
+				state.${field} = id
+				if save_prefs and save_prefs() ~= true then return false end
+				if update_menu then update_menu() end
+			end)`
 				)
 			)
 				return false;
-			if (section === 'layout_native_record_choice') {
-				const choice = body(
-					'local function layout_native_choice(caption, selected, ready, callback)'
-				);
-				const active = bodyOf(build, 'local function active_layout_rows()');
-				const switching = bodyOf(build, 'local function build_layout_switching_rows()');
-				const picker = bodyOf(switching, 'local function picker(current_id, on_pick)');
-				if (
-					!localPort(
-						'set_input_source_async',
-						'local set_input_source_async = input_sources.set_input_source_async'
-					) ||
-					!exact(
-						choice,
-						`return layout_declared_row("layout_native_record_choice", { layout_native_select = callback }, {
-						layout_native_caption = function() return caption end,
-						layout_native_selected = function() return selected == true end,
-						layout_native_ready = function() return ready == true end,
-					})`
-					) ||
-					!one(
-						active,
-						`local row = layout_native_choice(row_label, r.selected, not r.selected, function()
-						defer_tis_call(function()
-							set_input_source_async(target_localised, target_kl_name, function()
-								schedule_menu_refresh(update_menu)
-							end)
-						end)
-					end)`
-					) ||
-					!one(
-						picker,
-						`local row = layout_native_choice(display_for_record(record), current_id == id, true, function()
-						local retained = declared_rows()
-						if type(retained) ~= "table" or #retained ~= #native_rows + 2 then return false end
-						return on_pick(id)
-					end)`
-					)
-				)
-					return false;
-				for (const [rows, current, field] of [
-					['pause_rows', 'cur_pause', 'layout_on_pause'],
-					['resume_rows', 'cur_resume', 'layout_on_resume']
-				]) {
-					if (
-						!one(
-							switching,
-							`${rows} = picker(${current}, function(id)
-						if not parents_present() then return false end
-						state.${field} = id
-						if save_prefs and save_prefs() ~= true then return false end
-						if update_menu then update_menu() end
-					end)`
-						)
-					)
-						return false;
-				}
-			} else if (section === 'layout_bundle_update' || section === 'layout_bundle_install') {
-				const installed = body(
-					'local function build_install_item(scope_label, emoji_install, installed, latest_name, latest_ver, do_install)'
-				);
-				if (
-					!exact(
-						installed,
-						`local getters = {
-					layout_install_scope = function() return scope_label end,
-					layout_install_emoji = function() return emoji_install end,
-					layout_install_latest = function() return version_str(latest_ver) end,
-					layout_install_old = function() return installed and version_str(installed.version) or "" end,
-				}
-				if installed and not version_gt(latest_ver, installed.version) then
-					return layout_declared_row("layout_bundle_installed", {}, getters)
-				end
-				if installed then return layout_declared_row("layout_bundle_update", { layout_install = do_install }, getters) end
-				return layout_declared_row("layout_bundle_install", { layout_install = do_install }, getters)`
-					)
-				)
-					return false;
-				for (const scope of ['system', 'user']) {
-					if (
-						!localPort(
-							'install_' + scope,
-							'local install_' + scope + ' = install.install_' + scope
-						) ||
-						!one(build, installHandoff(scope))
-					)
-						return false;
-				}
-				const chain = body(
-					'local function run_install_and_chain(install_fn, legacy_active, update_menu)'
-				);
-				if (
-					positions(whole, 'local function run_install_and_chain').length !== 1 ||
-					positions(whole, 'run_install_and_chain =').length ||
-					positions(whole, 'local run_install_and_chain').length ||
-					!exact(
-						chain,
-						`local called, ok, reason = pcall(install_fn)
-						if not called or ok ~= true then
-							local key = reason == "launcher_unavailable" and "menu.layout.install_launcher_required"
-								or reason == "system_install_unavailable" and "menu.layout.install_system_unavailable"
-								or reason == "other_scope_occupied" and "menu.layout.install_other_scope"
-								or reason == "other_scope_unverified" and "menu.layout.install_other_scope_unverified" or "menu.layout.install_failed"
-							pcall(notifications.notify, i18n.get(key), nil, "error")
-						end
-						if called and ok == true and type(legacy_active) == "table" and #legacy_active > 0 then
-							Logger.info(LOG, "Install succeeded — auto-upgrading %d legacy entry(ies) in the active list.", #legacy_active)
-							upgrade_active_list_async(legacy_active, function() schedule_menu_refresh(update_menu) end)
-							return
-						end
-						schedule_menu_refresh(update_menu)`
-					)
-				)
-					return false;
-			} else if (section === 'layout_bundle_upgrade' || section === 'layout_bundle_upgrade_to') {
-				if (
-					!localPort(
-						'upgrade_active_list_async',
-						'local upgrade_active_list_async = input_sources.upgrade_active_list_async'
-					) ||
-					!one(
-						build,
-						`bundle_rows[#bundle_rows + 1] = layout_declared_row(legacy_ver and "layout_bundle_upgrade" or "layout_bundle_upgrade_to", {
-						layout_upgrade_list = function()
-							defer_tis_call(function()
-								upgrade_active_list_async(legacy_active, function(ok)
-									if ok then pcall(notifications.notify, i18n.get("menu.layout.update_list_ok"), nil, "success") end
-									if not ok then pcall(notifications.notify, i18n.get("menu.layout.update_list_fail"), nil, "error") end
-									schedule_menu_refresh(update_menu)
-								end)
-							end)
-						end,
-					}, {
-						layout_bundle_old_version = function() return legacy_ver and version_str(legacy_ver) or "" end,
-						layout_bundle_version = function() return target_str end,
-					})`
-					)
-				)
-					return false;
-			} else if (section === 'layout_bundle_variant_add') {
-				if (
-					!localPort(
-						'enable_keylayout_source_async',
-						'local enable_keylayout_source_async = input_sources.enable_keylayout_source_async'
-					) ||
-					!one(
-						build,
-						`add_sub[#add_sub + 1] = layout_declared_row("layout_bundle_variant_add", {
-						layout_enable_variant = function()
-							defer_tis_call(function()
-								enable_keylayout_source_async(var.keylayout, label, function(ok)
-									if not ok then
-										pcall(notifications.notify, i18n.get("menu.layout.add_fail"), nil, "error")
-										schedule_menu_refresh(update_menu)
-										return
-									end
-									input_sources.confirm_enabled_async(var.tis_id, {}, function(read, state)
-										if read and state.enabled == true then
-											pcall(notifications.notify, string.format(i18n.get("menu.layout.add_consent"), label), nil, "success")
-										elseif read then
-											Logger.warn(LOG, "Layout '%s' is listed but not turned on (reason=not_enabled:macos_requires_logout).", label)
-											pcall(notifications.notify, string.format(i18n.get("menu.layout.add_pending_logout"), label), nil, "info")
-										else
-											pcall(notifications.notify, i18n.get("menu.layout.add_fail"), nil, "error")
-										end
-										schedule_menu_refresh(update_menu)
-									end)
-								end)
-						end)
-					end,
-				}, {
-					layout_variant_label = function() return label end,
-					layout_bundle_version = function() return latest_str end,
-				})`
-					)
-				)
-					return false;
-			} else if (section === 'layout_bundle_remove') {
-				const remove = body('local function run_remove_and_refresh(bundle_name, update_menu)');
-				if (
-					positions(whole, 'local function run_remove_and_refresh').length !== 1 ||
-					positions(whole, 'run_remove_and_refresh =').length ||
-					!one(
-						build,
-						`user_remove_row = layout_declared_row("layout_bundle_remove", {
-						layout_remove = function() run_remove_and_refresh(removed_name, update_menu) end,
-					}, {
-						layout_install_scope = function() return i18n.get("menu.layout.scope_user") end,
-						layout_install_old = function() return removed_version end,
-					})`
-					) ||
-					!ordered(remove, [
-						'local variants = install.bundle_variants(bundle_path)',
-						'local removed, reason = install.remove_user(bundle_name)',
-						'input_sources.disable_keylayout_source_async(variant.name, variant_label(variant.name), function(ok, _, reason)',
-						'return defer_tis_call(function() disable_from(1) end)'
-					])
-				)
-					return false;
-			} else return false;
 		}
 	}
 
 	const choice = body('local function layout_native_choice(caption, selected, ready, callback)');
-	const install = body(
-		'local function build_install_item(scope_label, emoji_install, installed, latest_name, latest_ver, do_install)'
-	);
 	if (section === 'layout_native_parent')
 		return (
 			definition.length === 1 &&
@@ -585,96 +295,7 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 			positions(picker, 'return rows').filter((at) => picker.scopes[at] === 0).length === 1
 		);
 	}
-	const installKinds = {
-		layout_bundle_installed: 'label',
-		layout_bundle_update: 'command',
-		layout_bundle_install: 'command'
-	};
-	if (Object.hasOwn(installKinds, section)) {
-		if (
-			definition.length !== 1 ||
-			definition[0].type !== installKinds[section] ||
-			definition[0].id !==
-				(section === 'layout_bundle_installed'
-					? 'layout_installed_caption'
-					: COMMAND.LAYOUT_INSTALL)
-		)
-			return false;
-		const command = installKinds[section] === 'label' ? '{}' : '{ layout_install = do_install }';
-		return (
-			one(install, 'return layout_declared_row("' + section + '", ' + command + ', getters)') &&
-			[
-				'layout_install_scope',
-				'layout_install_emoji',
-				'layout_install_latest',
-				'layout_install_old'
-			].every((key) => positions(install, key + ' = function()').length === 1) &&
-			positions(build, 'build_install_item(').length === 2
-		);
-	}
-	if (section === 'layout_bundle_frame')
-		return ordered(build, [
-			'local function system_provider() return latest and {bundle_rows[1]} or {} end',
-			'local function user_provider() return latest and {bundle_rows[2], user_remove_row} or {} end',
-			'local function status_provider() return {bundle_rows[#bundle_rows]} end',
-			'local rows = ManifestMenu.template_rows("layout_bundle_frame", {}, {}, {',
-			'layout_bundle_system = system_provider',
-			'layout_bundle_user = user_provider',
-			'layout_bundle_status = status_provider',
-			'if type(rows) ~= "table" or #rows ~= #bundle_rows + (user_remove_row and 1 or 0) then return nil end'
-		]);
-	const kinds = {
-		layout_bundle_in_list: ['label', 'layout_in_list_caption'],
-		layout_bundle_update_install_first: ['label', 'layout_update_install_first_caption'],
-		layout_bundle_upgrade: ['command', COMMAND.LAYOUT_UPGRADE_LIST],
-		layout_bundle_upgrade_to: ['command', COMMAND.LAYOUT_UPGRADE_LIST],
-		layout_bundle_variant_added: ['label', 'layout_added_variant_caption'],
-		layout_bundle_variant_add: ['command', COMMAND.LAYOUT_ENABLE_VARIANT],
-		layout_bundle_variant_parent: ['group', 'layout_variant_choices'],
-		layout_bundle_install_first: ['label', 'layout_install_first_caption'],
-		layout_bundle_remove: ['command', COMMAND.LAYOUT_REMOVE]
-	};
-	const kind = kinds[section];
-	if (
-		!kind ||
-		definition.length !== 1 ||
-		definition[0].type !== kind[0] ||
-		definition[0].id !== kind[1]
-	)
-		return false;
-	if (section === 'layout_bundle_upgrade' || section === 'layout_bundle_upgrade_to')
-		return (
-			one(
-				build,
-				'layout_declared_row(legacy_ver and "layout_bundle_upgrade" or "layout_bundle_upgrade_to", {'
-			) &&
-			one(build, 'layout_upgrade_list = function()') &&
-			one(build, 'upgrade_active_list_async(legacy_active, function(ok)')
-		);
-	if (!one(build, 'layout_declared_row("' + section + '", {')) return false;
-	if (section === 'layout_bundle_remove')
-		return (
-			one(
-				build,
-				'layout_remove = function() run_remove_and_refresh(removed_name, update_menu) end'
-			) &&
-			one(
-				body('local function run_remove_and_refresh(bundle_name, update_menu)'),
-				'install.remove_user(bundle_name)'
-			)
-		);
-	if (section === 'layout_bundle_variant_add')
-		return (
-			one(build, 'layout_enable_variant = function()') &&
-			one(build, 'enable_keylayout_source_async(var.keylayout, label,')
-		);
-	if (section === 'layout_bundle_variant_parent')
-		return ordered(build, [
-			'local function variant_provider() return add_sub end',
-			'layout_declared_row("layout_bundle_variant_parent", {}, {',
-			'{ layout_variant_choices = variant_provider }'
-		]);
-	return true;
+	return false;
 }
 
 /** Exact canonical row ownership through the actual finite Layout publication route. */

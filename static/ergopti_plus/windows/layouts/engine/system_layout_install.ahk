@@ -3,9 +3,10 @@
 ; ==============================================================================
 ; MODULE: Ergopti System Layout Install (Windows)
 ; DESCRIPTION:
-; Layout > « Download the Ergopti system layout installer »: says whether the
-; Ergopti keyboard layout is installed as a Windows system layout and, when
-; asked, opens the download of the stand-alone installer the release publishes
+; The layout manager's « Install for all users » on the Ergopti layout: says
+; whether the Ergopti keyboard layout is installed as a Windows system layout
+; and, when asked, opens the download of the stand-alone installer the release
+; publishes
 ; (release_asset of _shared/layouts/data/windows_system_layout.json, built
 ; by tools/build/build_windows_keyboard_layout.ps1 -PackagePath). The user runs
 ; its install.cmd; from then on the layout is one of the user's layouts:
@@ -23,10 +24,10 @@
 ;    the stable channel's latest release has a stable download URL, the others
 ;    open the releases page. Every URL goes through the updater's repository
 ;    allowlist (_Updater_OpenManualUrl).
-; 3. The row says where the layout stands: installed (its DLL in System32 and
-;    a registered KLID naming it) or not. Without the shipped build there is
-;    no build to compare with, so an installed layout always offers the
-;    download again, to update it.
+; 3. SystemLayout_Status says where the layout stands: installed (its DLL in
+;    System32 and a registered KLID naming it) or not; the game keys read it.
+;    Without the shipped build there is no build to compare with, so the
+;    download stays offered once installed, to update it.
 ; 4. Fail fast: an unreadable state or a download that cannot be opened is
 ;    logged and told, with the address to open by hand.
 ; ==============================================================================
@@ -131,50 +132,13 @@ _SystemLayout_LiveDownloadUrl(Spec) {
 }
 
 /**
- * Layout > « Download the Ergopti system layout installer »: one row for
- * where the layout stands and the download command.
- * @param {Func} StatusFn Optional port: StatusFn() returns SystemLayout_Status.
- * @param {Func} DownloadFn Optional port started by the command.
- * @returns {Array} Provider rows.
- */
-SystemLayout_MenuRows(StatusFn := 0, DownloadFn := 0) {
-	if !HasMethod(DownloadFn, "Call")
-		DownloadFn := SystemLayout_Download
-	if !HasMethod(StatusFn, "Call")
-		StatusFn := () => SystemLayout_Status(SystemLayout_Spec())
-	try Status := StatusFn.Call()
-	catch as Err {
-		try LoggerError("SystemLayout", "The Ergopti system layout state could not be read: {1}.", Err.Message)
-		return _SystemLayout_DeclaredRows(MenuRenderer_StatusRows("layout_menu", "layout_system_install", "unreadable"))
-	}
-	switch Status["status"] {
-		case "installed":
-			; A fresh array: the renderer's own row lists are never mutated.
-			Rows := []
-			for Row in _SystemLayout_DeclaredRows(MenuRenderer_StatusRows("layout_menu", "layout_system_install", "installed"))
-				Rows.Push(Row)
-			for Row in _SystemLayout_DeclaredRows(MenuRenderer_TemplateRows("layout_system_update_commands",
-				Map(MenuCommand.SYSTEM_LAYOUT_UPDATE, (*) => DownloadFn.Call()), Map(), Map()))
-				Rows.Push(Row)
-			return Rows
-		case "not_installed":
-			return _SystemLayout_DeclaredRows(MenuRenderer_TemplateRows("layout_system_install_commands",
-				Map(MenuCommand.SYSTEM_LAYOUT_INSTALL, (*) => DownloadFn.Call()), Map(), Map()))
-	}
-	throw ValueError("unknown system layout status " . Status["status"])
-}
-
-; A refused declaration publishes no row rather than a partial one; the
-; renderer already logged why.
-_SystemLayout_DeclaredRows(Rows) => Rows is Array ? Rows : []
-
-/**
  * Explains the installer, then opens its download.
  * @param {Func} ConfirmFn Optional port: ConfirmFn(Asset) is true when the user agrees.
  * @param {Func} OpenFn Optional port: OpenFn(Url) opens it and returns true.
  * @param {Func} TellFn Optional port: TellFn(Message) shows an error.
  * @param {Func} UrlFn Optional port: UrlFn(Spec) returns the download URL.
- * @returns {Boolean} true once the download is open.
+ * @returns {String} « opened » once the download is open, « declined » when the
+ *   user said no, « failed » when it could not be opened (already told).
  */
 SystemLayout_Download(ConfirmFn := 0, OpenFn := 0, TellFn := 0, UrlFn := 0) {
 	if !HasMethod(ConfirmFn, "Call")
@@ -189,7 +153,7 @@ SystemLayout_Download(ConfirmFn := 0, OpenFn := 0, TellFn := 0, UrlFn := 0) {
 	Spec := SystemLayout_Spec()
 	if !ConfirmFn.Call(Spec["release_asset"]) {
 		try LoggerInfo("SystemLayout", "The Ergopti system layout download was declined.")
-		return false
+		return "declined"
 	}
 	Url := UrlFn.Call(Spec)
 	if !OpenFn.Call(Url) {
@@ -197,8 +161,8 @@ SystemLayout_Download(ConfirmFn := 0, OpenFn := 0, TellFn := 0, UrlFn := 0) {
 		; A paused driver refuses every manual URL and already said so.
 		if !A_IsSuspended
 			TellFn.Call(Format(t("dialog.system_layout.open_failed"), Url))
-		return false
+		return "failed"
 	}
 	try LoggerInfo("SystemLayout", "Opened the Ergopti system layout download: {1}.", Url)
-	return true
+	return "opened"
 }

@@ -33,7 +33,8 @@
 			"invalid": "invalid",
 			"no_source": "no_source_layout",
 			"session": "session_unsupported",
-			"live": "live_apply_failed"
+			"live": "live_apply_failed",
+			"add_source": "add_source_failed"
 		},
 		"ergopti_layout_id": "ergopti"
 	},

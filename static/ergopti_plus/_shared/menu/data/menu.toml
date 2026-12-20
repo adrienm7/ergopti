@@ -2492,58 +2492,14 @@ type = "---"
 
 # Opens the shared layout manager window (_shared/ui/layout_manager): the
 # catalogue of the layout registry, to install, update, use or uninstall a
-# layout. Creating one is Ergopti Studio's.
+# layout, install it for all users and add it to the system's input sources
+# where the OS allows it. Creating one is Ergopti Studio's. The window replaced
+# the per-platform install rows of this menu (macOS bundle, Linux user layout,
+# Windows system layout download; maintainer decision, 2026-12-20).
 [[menu.layout_menu]]
 type = "command"
 id = "layout_manager"
 i18n = "menu.layout.manage"
-
-# The layout manager is core, but its window needs lgi and WebKitGTK, which a
-# system can lack: Linux installs and activates Ergopti, and removes it, from the
-# tray itself as well (maintainer decision, 2026-11-25). The rows run the layout
-# manager's own registry operations (layouts/ui/layout_manager/tray_actions.lua) and say
-# each step's result in a notice; a failure also leaves a red tray row. macOS
-# and Windows install Ergopti from their own rows below.
-[[menu.layout_menu]]
-type = "list"
-id = "layout_user_install"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-status_rows.busy = [{ type = "label", i18n = "menu.layout.user_layout_busy" }]
-status_rows.installed = [{ type = "label", i18n = "menu.layout.user_layout_installed" }]
-status_rows.unreadable = [{ type = "label", i18n = "menu.layout.user_layout_unreadable" }]
-
-# The block macOS alone has. It installs a .bundle keyboard layout through TIS
-# — the OS's own input-source mechanism, with a user scope and a system scope.
-# Windows installs Ergopti from its own row below and Linux for the user from
-# the layout manager above (an Xorg session needs the system installer,
-# install.sh). The reason text tells the user where.
-#
-# Built by hand in layouts/ui/menu/keyboard_layout.lua and described nowhere until
-# 2026-08-07, so ten rows of a shared menu had no platforms field and nothing
-# to compare them against.
-[[menu.layout_menu]]
-type = "list"
-id = "layout_bundle"
-status_rows.no_bundle = [{ type = "label", i18n = "menu.layout.no_bundle" }]
-platforms = ["hs"]
-reason_key = "platform_reason.layout_install_is_the_macos_bundle"
-
-# Windows installs Ergopti as a system layout from the unsigned stand-alone
-# package every release publishes (Ergopti_windows_layout.zip, maintainer
-# decision of 2026-11-06). The exe carries neither that elevated installer nor
-# its DLL (maintainer decision of 2026-11-08): this row says
-# whether the layout is installed and opens the package's download
-# (layouts/engine/system_layout_install.ahk). Once installed it is one of the
-# user's layouts, listed and switched by « Input sources » and the pause switch
-# above.
-[[menu.layout_menu]]
-type = "list"
-id = "layout_system_install"
-platforms = ["ahk"]
-reason_key = "platform_reason.layout_system_install_is_windows"
-status_rows.installed = [{ type = "label", i18n = "menu.layout.system_layout_installed" }]
-status_rows.unreadable = [{ type = "label", i18n = "menu.layout.system_layout_unreadable" }]
 
 [[menu.layout_menu]]
 type = "---"
@@ -4002,46 +3958,6 @@ id = "game_chat_vision_remove"
 i18n = "menu.layout.game_chat_vision_remove"
 platforms = ["ahk"]
 unavailable = "hide"
-
-# The commands of Layout's Ergopti rows (Linux): install and activate it when it
-# is not installed, activate or uninstall it once it is.
-[[menu.layout_user_install_commands]]
-type = "command"
-id = "user_layout_install"
-i18n = "menu.layout.user_layout_install"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-
-[[menu.layout_user_installed_commands]]
-type = "command"
-id = "user_layout_activate"
-i18n = "menu.layout.user_layout_activate"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-
-[[menu.layout_user_installed_commands]]
-type = "command"
-id = "user_layout_uninstall"
-i18n = "menu.layout.user_layout_uninstall"
-platforms = ["linux"]
-reason_key = "platform_reason.layout_user_install_is_linux"
-
-# The commands of Layout > « Download the Ergopti system layout installer »
-# (Windows): the download when the layout is not installed, and the update shown
-# under an installed one, since the driver ships no build to compare with.
-[[menu.layout_system_install_commands]]
-type = "command"
-id = "system_layout_install"
-i18n = "menu.layout.system_layout_install"
-platforms = ["ahk"]
-reason_key = "platform_reason.layout_system_install_is_windows"
-
-[[menu.layout_system_update_commands]]
-type = "command"
-id = "system_layout_update"
-i18n = "menu.layout.system_layout_update"
-platforms = ["ahk"]
-reason_key = "platform_reason.layout_system_install_is_windows"
 
 # A custom profile's child menu is shared; native ports own the exact transactions.
 # Windows retains its existing profile row click/dialog instead of a nested menu.
@@ -5529,121 +5445,6 @@ caption_source = "native"
 caption_getter = "layout_native_caption"
 checked_when = ["layout_native_selected"]
 disabled_when = ["layout_native_ready"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_installed]]
-type = "label"
-id = "layout_installed_caption"
-i18n = "menu.layout.installed_version"
-caption_getters = ["layout_install_scope", "layout_install_latest"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_update]]
-type = "command"
-id = "layout_install"
-i18n = "menu.layout.update_version"
-caption_getters = ["layout_install_scope", "layout_install_old", "layout_install_latest"]
-platforms = ["hs"]
-unavailable = "hide"
-
-# Removing the user copy of the bundle: the system copy needs administrator
-# rights the driver cannot bind to its launcher yet (install_system_unlocked).
-[[menu.layout_bundle_remove]]
-type = "command"
-id = "layout_remove"
-i18n = "menu.layout.remove_version"
-caption_getters = ["layout_install_scope", "layout_install_old"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_install]]
-type = "command"
-id = "layout_install"
-i18n = "menu.layout.install_version"
-caption_getters = ["layout_install_emoji", "layout_install_scope", "layout_install_latest"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_in_list]]
-type = "label"
-id = "layout_in_list_caption"
-i18n = "menu.layout.in_list"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_update_install_first]]
-type = "label"
-id = "layout_update_install_first_caption"
-i18n = "menu.layout.update_list_install_first"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_upgrade]]
-type = "command"
-id = "layout_upgrade_list"
-i18n = "menu.layout.update_list"
-caption_getters = ["layout_bundle_old_version", "layout_bundle_version"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_upgrade_to]]
-type = "command"
-id = "layout_upgrade_list"
-i18n = "menu.layout.update_list_to"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_variant_added]]
-type = "label"
-id = "layout_added_variant_caption"
-i18n = "menu.layout.already_added"
-caption_getters = ["layout_variant_label", "layout_bundle_version"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_variant_add]]
-type = "command"
-id = "layout_enable_variant"
-i18n = "menu.layout.native_variant_caption"
-caption_getters = ["layout_variant_label", "layout_bundle_version"]
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_variant_parent]]
-type = "group"
-id = "layout_variant_choices"
-i18n = "menu.layout.add_to_list"
-caption_getter = "layout_bundle_version"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_install_first]]
-type = "label"
-id = "layout_install_first_caption"
-i18n = "menu.layout.install_first"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_frame]]
-type = "list"
-id = "layout_bundle_system"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_frame]]
-type = "list"
-id = "layout_bundle_user"
-platforms = ["hs"]
-unavailable = "hide"
-
-[[menu.layout_bundle_frame]]
-type = "list"
-id = "layout_bundle_status"
 platforms = ["hs"]
 unavailable = "hide"
 
