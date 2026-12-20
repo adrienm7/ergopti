@@ -2436,39 +2436,9 @@
 			"reason": "keyboard-key-name",
 			"locales": "*"
 		},
-		"sg_actions.cmd_backspace": {
-			"reason": "keyboard-key-name",
-			"locales": "*"
-		},
 		"sg_actions.cmd_delete_fwd": {
 			"reason": "keyboard-key-name",
 			"locales": "*"
-		},
-		"sg_actions.ctrl_backspace": {
-			"reason": "keyboard-key-name",
-			"locales": ["fr"]
-		},
-		"sg_actions.ctrl_delete": {
-			"reason": "keyboard-key-name",
-			"locales": [
-				"ar",
-				"cs",
-				"da",
-				"fr",
-				"he",
-				"hi",
-				"ja",
-				"ko",
-				"nl",
-				"no",
-				"pl",
-				"pt",
-				"ru",
-				"sv",
-				"tr",
-				"uk",
-				"zh"
-			]
 		},
 		"sg_actions.delete": {
 			"reason": "keyboard-key-name",
@@ -2533,14 +2503,6 @@
 		"sg_actions.open_console": {
 			"reason": "loanword-or-cognate",
 			"locales": ["fr", "it", "nl", "pt"]
-		},
-		"sg_actions.opt_backspace": {
-			"reason": "keyboard-key-name",
-			"locales": "*"
-		},
-		"sg_actions.opt_delete_fwd": {
-			"reason": "keyboard-key-name",
-			"locales": "*"
 		},
 		"sg_actions.page_down": {
 			"reason": "keyboard-key-name",

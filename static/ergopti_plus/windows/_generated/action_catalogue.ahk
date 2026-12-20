@@ -41,6 +41,10 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "escape" })
 	Items.Push({ Kind: "action", Id: "backspace" })
 	Items.Push({ Kind: "action", Id: "delete" })
+	Items.Push({ Kind: "action", Id: "ctrl_backspace" })
+	Items.Push({ Kind: "action", Id: "ctrl_delete" })
+	Items.Push({ Kind: "action", Id: "cmd_backspace" })
+	Items.Push({ Kind: "action", Id: "delete_line_end" })
 	Items.Push({ Kind: "action", Id: "send_key" })
 	Items.Push({ Kind: "action", Id: "send_shortcut" })
 	Items.Push({ Kind: "action", Id: "send_text" })
@@ -202,8 +206,6 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.tapholds" })
 	Items.Push({ Kind: "action", Id: "one_shot_shift" })
 	Items.Push({ Kind: "action", Id: "caps_word" })
-	Items.Push({ Kind: "action", Id: "ctrl_backspace" })
-	Items.Push({ Kind: "action", Id: "ctrl_delete" })
 	Items.Push({ Kind: "action", Id: "space" })
 	Items.Push({ Kind: "action", Id: "caps_lock" })
 	Items.Push({ Kind: "action", Id: "sticky_ctrl" })
@@ -270,12 +272,14 @@ GestureActionCatalogueData() {
 	Actions["center_mouse"] := { Family: "sg", LabelKey: "sg_actions.center_mouse", Parameter: "", Confirm: false }
 	Actions["clear_clipboard"] := { Family: "sg", LabelKey: "sg_actions.clear_clipboard", Parameter: "", Confirm: false }
 	Actions["close_window"] := { Family: "sg", LabelKey: "sg_actions.close_window", Parameter: "", Confirm: false }
+	Actions["cmd_backspace"] := { Family: "sg", LabelKey: "sg_actions.cmd_backspace", Parameter: "", Confirm: false }
 	Actions["copy"] := { Family: "sg", LabelKey: "sg_actions.copy", Parameter: "", Confirm: false }
 	Actions["copy_selected_path"] := { Family: "sg", LabelKey: "sg_actions.copy_selected_path", Parameter: "", Confirm: false }
 	Actions["ctrl_backspace"] := { Family: "sg", LabelKey: "sg_actions.ctrl_backspace", Parameter: "", Confirm: false }
 	Actions["ctrl_delete"] := { Family: "sg", LabelKey: "sg_actions.ctrl_delete", Parameter: "", Confirm: false }
 	Actions["cut"] := { Family: "sg", LabelKey: "sg_actions.cut", Parameter: "", Confirm: false }
 	Actions["delete"] := { Family: "sg", LabelKey: "sg_actions.delete", Parameter: "", Confirm: false }
+	Actions["delete_line_end"] := { Family: "sg", LabelKey: "sg_actions.delete_line_end", Parameter: "", Confirm: false }
 	Actions["desktop_close"] := { Family: "sg", LabelKey: "sg_actions.desktop_close", Parameter: "", Confirm: false }
 	Actions["desktop_new"] := { Family: "sg", LabelKey: "sg_actions.desktop_new", Parameter: "", Confirm: false }
 	Actions["desktop_next"] := { Family: "sg", LabelKey: "sg_actions.desktop_next", Parameter: "", Confirm: false }
