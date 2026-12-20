@@ -360,6 +360,71 @@ run_non_interactive_install() {
     grep -q 'Installation terminée' "$output"
 }
 
+# ErgoptiPlus runs the installer through pkexec, which strips the session from
+# the environment: the files are installed with --skip-activation (as root),
+# the layout activated with --activate-only (as the user), both --offline so
+# nothing is downloaded or installed as root
+# (linux/layouts/engine/registry/system_install.lua).
+run_offline_split_install() {
+    local sandbox="$TMP_ROOT/offline-split"
+    local local_linux="$sandbox/local tree/linux"
+    local python
+    python=$(command -v python3)
+    mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions"
+    printf "[('xkb', 'us')]\n" > "$sandbox/gsettings.state"
+    mkdir -p "$(dirname "$local_linux")"
+    cp -R "$LINUX_DIR" "$local_linux"
+    : > "$sandbox/system/rules/evdev"
+    local phase
+    for phase in --skip-activation --activate-only; do
+        if ! sandbox_env "$sandbox" \
+            env -u ERGOPTI_INSTALL_LOG PKEXEC_UID=65534 \
+            XDG_CURRENT_DESKTOP="GNOME" \
+            XDG_SESSION_TYPE="wayland" \
+            bash "$local_linux/xkb_installation/install.sh" \
+                --installation-method clean --version v2_2_1 --variant ergopti \
+                --yes --offline --python "$python" "$phase" > "$sandbox/output$phase.log" 2>&1; then
+            cat "$sandbox/output$phase.log" >&2
+            return 1
+        fi
+        # No log at a fixed name in the shared /tmp for a pkexec run.
+        ! grep -q 'Journal de cette exécution' "$sandbox/output$phase.log"
+        if [ "$phase" = --skip-activation ]; then
+            test -f "$sandbox/extensions/ergopti/symbols/ergopti"
+            # The session was not touched: the user activates in the next phase.
+            test ! -e "$sandbox/gsettings.log"
+            grep -q 'activation non demandée' "$sandbox/output$phase.log"
+        fi
+    done
+    test ! -e "$sandbox/fzf-called"
+    test ! -e "$sandbox/gsettings-elevated"
+    grep -qx "\[('xkb', 'ergopti'), ('xkb', 'us')\]" "$sandbox/gsettings.state"
+    grep -q 'Installation terminée' "$sandbox/output--activate-only.log"
+    ! grep -q "Exécution de l'installeur" "$sandbox/output--activate-only.log"
+
+    # Without local layout files an offline run refuses, never downloads.
+    local bare="$sandbox/bare/linux"
+    mkdir -p "$bare"
+    cp -R "$LINUX_DIR/xkb_installation" "$bare/"
+    if sandbox_env "$sandbox" bash "$bare/xkb_installation/install.sh" \
+            --version v2_2_1 --variant ergopti --yes --offline > "$sandbox/bare.log" 2>&1; then
+        printf 'an offline run without local files unexpectedly succeeded\n' >&2
+        return 1
+    fi
+    grep -q -- '--offline : aucun fichier de disposition local' "$sandbox/bare.log"
+    # The phases exclude each other, and the interpreter is an absolute path.
+    if sandbox_env "$sandbox" bash "$local_linux/xkb_installation/install.sh" \
+            --skip-activation --activate-only > "$sandbox/both.log" 2>&1; then
+        return 1
+    fi
+    grep -q -- '--skip-activation est incompatible avec --activate-only' "$sandbox/both.log"
+    if sandbox_env "$sandbox" bash "$local_linux/xkb_installation/install.sh" \
+            --python python3 > "$sandbox/relative.log" 2>&1; then
+        return 1
+    fi
+    grep -q -- "--python requiert le chemin absolu" "$sandbox/relative.log"
+}
+
 # find lists a directory in on-disk order, which differs between file systems:
 # Debian 13 listed Ergopti_v2_2_1_plus.xkb first and the standard variant
 # installed Ergopti+. A stand-in lists the version folder in reverse order, so
@@ -807,6 +872,7 @@ run_help
 run_debian_detector
 run_non_interactive_install
 run_non_interactive_legacy_install
+run_offline_split_install
 run_variant_file_ignores_listing_order
 run_cleanup_failure_is_not_fatal
 run_dead_layout_is_refused

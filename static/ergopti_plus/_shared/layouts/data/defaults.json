@@ -34,7 +34,10 @@
 			"no_source": "no_source_layout",
 			"session": "session_unsupported",
 			"live": "live_apply_failed",
-			"add_source": "add_source_failed"
+			"add_source": "add_source_failed",
+			"pkexec_missing": "pkexec_missing",
+			"auth_cancelled": "auth_cancelled",
+			"system_install": "system_install_failed"
 		},
 		"ergopti_layout_id": "ergopti"
 	},

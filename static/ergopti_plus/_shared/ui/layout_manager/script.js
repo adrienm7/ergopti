@@ -18,6 +18,11 @@
 // list, since a Lua host encodes an empty table as an object.
 // Windows adds `native`, the keyboard layouts Studio registered as DLLs,
 // each removed through its own uninstaller ({ action: 'uninstall', dll }).
+// Windows installs for all users from the layout's source: install_system
+// { id } asks the host for it, the host answers compileSystemLayout({ id,
+// source }), the page builds the four DLL images with the layout editor's own
+// compiler (LayoutSourceIO.windowsImages) and sends install_system { id,
+// dll_name, dlls }, which the host registers elevated.
 // The page decides the rows from that state (one source for every driver)
 // and only ever posts the allowlisted actions below; each host checks them
 // again before acting.
@@ -66,6 +71,25 @@ const FAILURE_KEYS = Object.freeze({
 	add_source_failed: 'layout_manager.failure_add_source'
 });
 
+// « Install for all users »: on Windows the codes of the elevated DLL
+// registration (layouts/ui/layout_manager/composer.ahk LayoutComposer_InstallDll)
+// and the page's own when the layout's source cannot be built; on Linux those of
+// the pkexec run (linux/layouts/engine/registry/system_install.lua). Kept apart
+// from FAILURE_KEYS, the registries' codes, which the Linux tray words too.
+const SYSTEM_INSTALL_FAILURE_KEYS = Object.freeze({
+	elevation_refused: 'layout_manager.failure_elevation',
+	foreign_layout: 'layout_manager.failure_foreign_layout',
+	profile_not_added: 'layout_manager.failure_profile_not_added',
+	install_failed: 'layout_manager.failure_system_install',
+	compile_failed: 'layout_manager.failure_compile',
+	pkexec_missing: 'layout_manager.failure_pkexec_missing',
+	auth_cancelled: 'layout_manager.failure_auth_cancelled',
+	system_install_failed: 'layout_manager.failure_system_install'
+});
+
+// The failure the page reports itself when the source cannot be compiled.
+const SYSTEM_COMPILE_FAILURE = 'compile_failed';
+
 // The actions a host declares in state.capabilities: offered on every eligible
 // row, enabled for the ids the host lists, greyed with its reason otherwise.
 const DECLARED_ACTIONS = Object.freeze(['install_system', 'add_source']);
@@ -87,6 +111,9 @@ const CATALOGUE_ERROR_KEYS = Object.freeze({
 let _strings = {};
 // Last state pushed by the host.
 let _state = null;
+// The layout whose « Install for all users » waits for its source, its
+// compilation or the host's registration; the next state clears it.
+let _systemPending = null;
 
 const _post = makeHostBridge('layout_manager_bridge');
 
@@ -357,7 +384,10 @@ function resultMessage(result, rows) {
 	const name = row ? row.name : typeof result.name === 'string' ? result.name : result.id;
 	const detail = typeof result.detail === 'string' ? result.detail : '';
 	if (!result.ok) {
-		const key = FAILURE_KEYS[result.code] || 'layout_manager.failure_other';
+		const key =
+			(result.action === 'install_system' && SYSTEM_INSTALL_FAILURE_KEYS[result.code]) ||
+			FAILURE_KEYS[result.code] ||
+			'layout_manager.failure_other';
 		return { text: _fmt('layout_manager.result_failed', name, _t(key)), isError: true, detail };
 	}
 	// Adding a layout to the input sources reports its own outcome, also when
@@ -538,6 +568,10 @@ function actionButton(action, id, disabled, variant, target) {
 	button.addEventListener('click', function () {
 		if (target) send(action, undefined, target);
 		else send(action, id);
+		if (action === 'install_system') {
+			_systemPending = id;
+			render();
+		}
 	});
 	return button;
 }
@@ -556,6 +590,10 @@ function render() {
 
 	const refresh = document.getElementById('btn-refresh');
 	refresh.disabled = Boolean(busy);
+	// A pending « Install for all users » holds the rows, never « Refresh »,
+	// whose new state clears it.
+	const rowBusy =
+		busy || (_systemPending ? { id: _systemPending, action: 'install_system' } : null);
 
 	const resultEl = document.getElementById('result');
 	const result = resultMessage(_state && _state.result, rows);
@@ -570,7 +608,7 @@ function render() {
 	const focused = focusedTarget();
 	_focusables = [];
 	while (list.firstChild) list.removeChild(list.firstChild);
-	for (const row of rows) list.appendChild(renderRow(row, busy));
+	for (const row of rows) list.appendChild(renderRow(row, rowBusy));
 	document.getElementById('empty').hidden = rows.length > 0;
 	if (focused) restoreFocus(focused);
 }
@@ -658,7 +696,60 @@ window.initData = function (data) {
  */
 window.updateState = function (state) {
 	_state = state && typeof state === 'object' ? state : null;
+	_systemPending = null;
 	render();
+};
+
+/**
+ * The Windows DLL images of a layout source, built by the layout editor's own
+ * compiler (LayoutSourceIO.windowsImages, the images its « Install » sends).
+ * @param {string} text - The layout source (TOML).
+ * @returns {{dll_name: string, dlls: Object<string, string>}} base64 per architecture.
+ * @throws {Error} With code and path when the source cannot be built.
+ */
+function systemLayoutImages(text) {
+	const parsed = LayoutSourceIO.parse(text);
+	if (!parsed.ok) {
+		const error = new Error(parsed.error.code + ': ' + parsed.error.path);
+		error.code = parsed.error.code;
+		error.path = parsed.error.path;
+		throw error;
+	}
+	return LayoutSourceIO.windowsImages(parsed.doc);
+}
+
+/**
+ * Called by the Windows host after install_system { id }: the source of that
+ * layout. The page builds its DLL images and sends them back; a source it
+ * cannot build is reported here, and nothing reaches the host.
+ * @param {{id: string, source: string}} data
+ */
+window.compileSystemLayout = function (data) {
+	if (!data || typeof data.id !== 'string' || typeof data.source !== 'string')
+		throw new Error('layout manager: compileSystemLayout needs an id and a source');
+	let images;
+	try {
+		images = systemLayoutImages(data.source);
+	} catch (error) {
+		console.error('layout manager: ' + data.id + ' cannot be built for Windows', error);
+		const detail =
+			error && typeof error.code === 'string'
+				? error.code + ': ' + error.path
+				: String(error && error.message);
+		_systemPending = null;
+		_state = Object.assign({}, _state, {
+			result: {
+				id: data.id,
+				action: 'install_system',
+				ok: false,
+				code: SYSTEM_COMPILE_FAILURE,
+				detail
+			}
+		});
+		render();
+		return;
+	}
+	send('install_system', data.id, images);
 };
 
 // ========================================

@@ -112,8 +112,12 @@ local function new_handler(spec)
 			if not current() then return false end
 			return registry.refresh(function(...) if current() then done(...) end end)
 		end
-		for _, method in ipairs({ "install", "uninstall", "select" }) do
+		-- « Install for all users » (install_system) is a layout operation too: the
+		-- capability the snapshot declares names it, and a registry without it
+		-- leaves the bridge refusing the action.
+		for _, method in ipairs({ "install", "uninstall", "select", "install_system" }) do
 			local operation = registry[method]
+			if type(operation) ~= "function" then goto continue end
 			owned_registry[method] = function(id, done)
 				if not current() then return false end
 				local settled = false
@@ -127,6 +131,7 @@ local function new_handler(spec)
 					if observer and observer.registry == registry then observer.publish() end
 				end)
 			end
+			::continue::
 		end
 		-- The composer's and the layout editor's operations take their callback last.
 		for _, method in ipairs({ "composer_open", "composer_save", "composer_remove", "composer_emulate", "source_open",

@@ -3025,7 +3025,8 @@ Plasma keyboard daemon over D-Bus, or setxkbmap; other Wayland compositors show
 `menu.layout.active_layouts_unsupported_desktop`). Installing Ergopti into the
 system is on every OS, from the layout manager window since 2026-12-20 (below):
 macOS and Linux for the user, and Windows through « Install for all users »,
-the download of its package (`windows/layouts/engine/system_layout_install.ahk`). The Windows installer is
+the elevated registration of the DLLs built from the layout's source (the
+release package download it replaced was `windows/layouts/engine/system_layout_install.ahk`). The Windows installer is
 UNSIGNED by decision (2026-11-06), and the row's label says it; since 2026-11-07
 (confirmed 2026-11-08, below) the row opens its download instead of running it. Its keyboard DLL is
 generated from the registry `.keylayout` (`codegen-windows-keyboard-layout.cjs`,
@@ -4432,12 +4433,14 @@ The maintainer decided that the tray's per-platform install rows go: the macOS `
 Linux Ergopti rows (`layout_user_install`) and the Windows system layout download (`layout_system_install`). The
 layout manager window offers, per layout, install for this user, install for all users, uninstall and add to the
 system's input sources; each host declares in `capabilities` (`_shared/layouts/engine/manager_bridge.lua`) which
-layouts it can act on, and the page greys the rest with a `layout_manager.reason_*` key. No new elevated code without
-the maintainer's yes: macOS and Linux grey « Install for all users » (no elevated copy exists; Linux points to
-install.sh), Windows keeps the download of its package for the Ergopti layout, and Linux adds to the input sources
-through « Use ». The Studio DLL path as the Windows system install, and elevated installs on macOS and Linux, are
-open questions for the maintainer. Without WebKitGTK the Linux fallback still installs and activates Ergopti, but
-removing a layout needs the window. Action: add an install action to the window's capabilities, never a tray row.
+layouts it can act on, and the page greys the rest with a `layout_manager.reason_*` key. Install for all users, per OS
+(maintainer, 2026-12-20 ~10:15 Paris): macOS installs per user only (`~/Library/Keyboard Layouts`) and greys the
+system row with its reason; Linux runs the system XKB installer through pkexec, failing fast with a localised error
+when pkexec is absent or the authentication is cancelled, and keeps the per-user install; Windows registers the
+layout's DLL through the Studio path (`KbdRegister_Install`, one UAC prompt), which also adds it to the input sources,
+in place of the release package download. The Ergoptia app no longer ships the prebuilt `.bundle`: nothing in it
+reads one, and the release keeps publishing `Ergopti_macOS.zip`. Action: add an install action to the window's
+capabilities, never a tray row; never add an elevated path the maintainer did not approve.
 
 ## Release notes are written in English (2026-12-20)
 

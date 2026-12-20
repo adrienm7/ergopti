@@ -359,8 +359,9 @@ const SHORTCUT_MENU = {
 	linux: 'shortcuts/menu.lua'
 };
 
-// What each host declares beside install and select (state.capabilities): the
-// Windows package exists for the Ergopti layout alone, macOS adds any installed
+// What each host declares beside install and select (state.capabilities):
+// Windows installs for all users the shipped layouts whose source it ships
+// (Ergopti), registering the DLLs the page builds from it, macOS adds any installed
 // layout to the input sources, Linux does it through « Use ». Pinned to the hosts'
 // declarations below.
 const CAPABILITIES = {
@@ -377,10 +378,18 @@ const CAPABILITIES = {
 		add_source: { scope: 'all' }
 	},
 	linux: {
-		install_system: { scope: 'none', reason: 'layout_manager.reason_system_install_linux' },
+		install_system: {
+			scope: 'listed',
+			ids: ['ergopti', 'ergopti_ansi', 'ergopti_plus', 'ergopti_plus_ansi'],
+			reason: 'layout_manager.reason_system_install_linux'
+		},
 		add_source: { scope: 'none', reason: 'layout_manager.reason_add_source_linux' }
 	}
 };
+
+// What a Flatpak or an AppImage greys Linux « Install for all users » with
+// (system_install.lua M.REASON_SANDBOX), in place of the pinned capability.
+const LINUX_SANDBOX_REASON = 'layout_manager.reason_system_install_linux_sandbox';
 
 console.log('Layout manager page');
 
@@ -689,9 +698,9 @@ check('a host that declares no capability, or a free-text reason, is refused', (
 
 check('the capabilities pinned here are the ones each host declares', () => {
 	const read = (rel) => fs.readFileSync(path.join(SHARED, '..', rel), 'utf8');
-	const lua = (platform, file) => {
+	const lua = (platform, file, pinned = CAPABILITIES[platform]) => {
 		const text = read(file);
-		for (const [action, capability] of Object.entries(CAPABILITIES[platform])) {
+		for (const [action, capability] of Object.entries(pinned)) {
 			const fields = [`scope = "${capability.scope}"`];
 			if (capability.reason) fields.push(`reason = "${capability.reason}"`);
 			assert.ok(
@@ -701,17 +710,260 @@ check('the capabilities pinned here are the ones each host declares', () => {
 		}
 	};
 	lua('macos', 'macos/layouts/engine/registry/registry.lua');
-	lua('linux', 'linux/layouts/engine/registry/registry.lua');
+	const { install_system: linuxSystem, ...linuxRest } = CAPABILITIES.linux;
+	lua('linux', 'linux/layouts/engine/registry/registry.lua', linuxRest);
+	// Linux lists the Ergopti variants its pkexec installer covers
+	// (system_install.lua M.LAYOUTS); a Flatpak or an AppImage greys them all.
+	const systemInstall = read('linux/layouts/engine/registry/system_install.lua');
+	assert.ok(
+		systemInstall.includes(
+			'return { scope = "listed", ids = M.ids(), reason = M.REASON_OTHER_LAYOUT }'
+		)
+	);
+	assert.ok(systemInstall.includes(`M.REASON_OTHER_LAYOUT = "${linuxSystem.reason}"`));
+	assert.ok(systemInstall.includes(`M.REASON_SANDBOX = "${LINUX_SANDBOX_REASON}"`));
+	const layouts = /^M\.LAYOUTS = \{\n([\s\S]*?)\n\}/m.exec(systemInstall);
+	assert.ok(layouts, 'system_install.lua declares M.LAYOUTS');
+	const ids = [...layouts[1].matchAll(/^\t([a-z_]+) = \{/gm)].map((match) => match[1]).sort();
+	assert.deepEqual(ids, linuxSystem.ids);
 	const ahk = read('windows/layouts/ui/layout_manager/init.ahk');
-	assert.ok(ahk.includes('"install_system", Map("scope", "listed", "ids", [Spec["registry_id"]],'));
+	assert.ok(ahk.includes('"install_system", Map("scope", "listed", "ids", Ids,'));
 	assert.ok(ahk.includes('"reason", "layout_manager.reason_system_install_windows"'));
 	assert.ok(
 		ahk.includes(
 			'"add_source", Map("scope", "none", "reason", "layout_manager.reason_add_source_windows")'
 		)
 	);
-	const spec = JSON.parse(read('_shared/layouts/data/windows_system_layout.json'));
-	assert.deepEqual(CAPABILITIES.windows.install_system.ids, [spec.registry_id]);
+	// The Windows host lists the shipped catalogue's Windows layouts that ship
+	// their source (LayoutManager_Capabilities): the pinned ids are those.
+	assert.deepEqual(CAPABILITIES.windows.install_system.ids, shippedWindowsSources());
+});
+
+// ==============================================================
+// ======= Windows « Install for all users »: the DLL images =======
+// ==============================================================
+
+/**
+ * The Windows layouts of the shipped catalogue that ship their layout source,
+ * as the Windows host lists them for install_system.
+ * @returns {string[]}
+ */
+function shippedWindowsSources() {
+	const catalogue = path.resolve(SHARED, '../../../packages/layout/layouts/catalog/common');
+	const shipped = JSON.parse(fs.readFileSync(path.join(catalogue, 'index.json'), 'utf8'));
+	return shipped.layouts
+		.filter((entry) => Array.isArray(entry.platforms) && entry.platforms.includes('windows'))
+		.map((entry) => entry.id)
+		.filter((id) => fs.existsSync(path.join(catalogue, id, 'sources', id + '.toml')));
+}
+
+/** The shipped source of a catalogue layout, as the Windows host sends it. */
+function shippedSource(id) {
+	return fs.readFileSync(
+		path.resolve(
+			SHARED,
+			'../../../packages/layout/layouts/catalog/common',
+			id,
+			'sources',
+			id + '.toml'
+		),
+		'utf8'
+	);
+}
+
+// The compiler scripts index.html loads before script.js: the layout editor's
+// own (source_io.js and what it reads), never a second one.
+const COMPILER_PRELUDES = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)]
+	.map((match) => match[1])
+	.filter(
+		(src) =>
+			!['script.js', '../a11y_prefs.js', '../page_locale.js', '../host_bridge.js'].includes(src)
+	)
+	.map((src) => ({
+		source: fs.readFileSync(path.join(PAGE, src), 'utf8'),
+		filename: src
+	}));
+
+/** The layout manager page with the compiler its index.html loads. */
+function loadCompilingPage(extra = {}) {
+	return loadPage({
+		html,
+		source,
+		bridge: 'layout_manager_bridge',
+		preludes: COMPILER_PRELUDES,
+		...extra
+	});
+}
+
+// A key's text as the page shows it (_t): the key itself until a locale has it.
+const shown = (key) => (typeof strings[key] === 'string' ? strings[key] : key);
+
+const WINDOWS_STATE = {
+	platform: 'windows',
+	shortcut_menu_path: SHORTCUT_MENU.windows,
+	capabilities: CAPABILITIES.windows,
+	index,
+	installed: {},
+	builtin: { ergopti: true },
+	active: ''
+};
+
+check(
+	'(system-install-dll) the page builds with the layout editor compiler, not one of its own',
+	() => {
+		assert.deepEqual(
+			COMPILER_PRELUDES.map((prelude) => prelude.filename).slice(-1),
+			['../layout_editor/source_io.js'],
+			'index.html loads the editor source I/O last, before script.js'
+		);
+		assert.ok(
+			source.includes('LayoutSourceIO.windowsImages('),
+			'script.js asks the editor compiler'
+		);
+		assert.ok(!/LayoutKbdDll|writeDlls/.test(source), 'script.js builds no DLL itself');
+		const io = fs.readFileSync(path.join(SHARED, 'ui/layout_editor/source_io.js'), 'utf8');
+		assert.ok(
+			/windows: \(doc\) => windowsImages\(doc\)/.test(io),
+			"the editor's « Install » sends the same images (installPayload)"
+		);
+	}
+);
+
+check(
+	'(system-install-dll) Install for all users asks the host for the source and holds the rows',
+	() => {
+		const { byId, window, messages } = loadCompilingPage();
+		window.initData({ strings, state: WINDOWS_STATE });
+		const list = byId.get('layout-list');
+		const offered = findAll(list, (el) => el.dataset.action === 'install_system' && !el.disabled);
+		assert.equal(offered.length, 1, 'only Ergopti ships its source');
+		offered[0].click();
+		assert.deepEqual(plain(messages[messages.length - 1]), {
+			action: 'install_system',
+			id: 'ergopti'
+		});
+		const buttons = findAll(
+			list,
+			(el) => el.tagName === 'BUTTON' && el.dataset.action !== 'open_homepage'
+		);
+		assert.ok(
+			buttons.length > 0 && buttons.every((el) => el.disabled),
+			'no second operation meanwhile'
+		);
+		assert.ok(textOf(list.children[0]).includes(strings['layout_manager.busy_install']));
+		assert.equal(
+			byId.get('btn-refresh').disabled,
+			false,
+			'Refresh stays, its state clears the wait'
+		);
+		window.updateState(WINDOWS_STATE);
+		assert.ok(
+			findAll(list, (el) => el.dataset.action === 'install_system').some((el) => !el.disabled)
+		);
+	}
+);
+
+check('(system-install-dll) the source the host sends comes back as the four DLL images', () => {
+	const { context, window, messages } = loadCompilingPage();
+	window.initData({ strings, state: WINDOWS_STATE });
+	const text = shippedSource('ergopti');
+	window.compileSystemLayout({ id: 'ergopti', source: text });
+	const sent = plain(messages[messages.length - 1]);
+	assert.equal(sent.action, 'install_system');
+	assert.equal(sent.id, 'ergopti');
+	assert.equal(sent.dll_name, 'kbdergop', 'the DLL the source names (exports.windows.dll_name)');
+	assert.deepEqual(Object.keys(sent.dlls).sort(), ['arm64', 'wow64', 'x64', 'x86']);
+	for (const [arch, image] of Object.entries(sent.dlls))
+		assert.equal(Buffer.from(image, 'base64').subarray(0, 2).toString('latin1'), 'MZ', arch);
+	// The very bytes the editor's compiler writes for that source (windowsDlls,
+	// which its « Install » and its Windows package send).
+	context.__text = text;
+	const editor = vm.runInContext(
+		'LayoutSourceIO.windowsDlls(LayoutSourceIO.parse(__text).doc)',
+		context
+	);
+	assert.equal(sent.dll_name, editor.dllName);
+	for (const [arch, bytes] of Object.entries(editor.dlls))
+		assert.equal(sent.dlls[arch], Buffer.from(bytes).toString('base64'), arch);
+});
+
+check(
+	'(system-install-dll) a source the page cannot build is reported here and sent nowhere',
+	() => {
+		const logged = [];
+		const { byId, window, messages } = loadCompilingPage({
+			console: { error: (...args) => logged.push(args.join(' ')), log() {}, warn() {} }
+		});
+		window.initData({ strings, state: WINDOWS_STATE });
+		findAll(
+			byId.get('layout-list'),
+			(el) => el.dataset.action === 'install_system' && !el.disabled
+		)[0].click();
+		const before = messages.length;
+		const noWindows = shippedSource('ergopti').replace(/\n\[exports\.windows\][^[]*/, '\n');
+		assert.ok(!noWindows.includes('[exports.windows]'), 'the fixture drops the Windows export');
+		window.compileSystemLayout({ id: 'ergopti', source: noWindows });
+		assert.equal(messages.length, before, 'no image reaches the host');
+		const result = byId.get('result');
+		assert.equal(result.hidden, false);
+		assert.ok(result.classList.contains('is-error'));
+		assert.ok(result.textContent.includes(shown('layout_manager.failure_compile')));
+		assert.notEqual(result.title, '', 'the compiler refusal is the detail');
+		assert.equal(logged.length, 1, 'the refusal is logged');
+		assert.ok(
+			findAll(byId.get('layout-list'), (el) => el.dataset.action === 'install_system').some(
+				(el) => !el.disabled
+			),
+			'the rows are free again'
+		);
+		window.compileSystemLayout({ id: 'ergopti', source: 'not = [toml' });
+		assert.equal(messages.length, before);
+		assert.throws(() => window.compileSystemLayout({ id: 'ergopti' }), /needs an id and a source/);
+	}
+);
+
+check('(system-install-dll) each registration outcome reads as its own line', () => {
+	const { context } = loadPage();
+	context._strings = strings;
+	vm.runInContext('_strings = this._strings', context);
+	const rows = [{ id: 'ergopti', name: 'Ergopti' }];
+	const line = (result) => context.resultMessage({ id: 'ergopti', ...result }, rows);
+	const ok = line({ action: 'install_system', ok: 1 });
+	assert.equal(ok.isError, false);
+	assert.equal(ok.text, shown('layout_manager.result_install_system').replace('%s', 'Ergopti'));
+	const worded = {
+		elevation_refused: 'layout_manager.failure_elevation',
+		foreign_layout: 'layout_manager.failure_foreign_layout',
+		profile_not_added: 'layout_manager.failure_profile_not_added',
+		install_failed: 'layout_manager.failure_system_install',
+		compile_failed: 'layout_manager.failure_compile'
+	};
+	for (const [code, key] of Object.entries(worded)) {
+		const failed = line({ action: 'install_system', ok: 0, code, detail: 'why' });
+		assert.ok(failed.isError, code);
+		assert.equal(
+			failed.text,
+			strings['layout_manager.result_failed'].replace('%s', 'Ergopti').replace('%s', shown(key)),
+			code
+		);
+		assert.equal(failed.detail, 'why');
+	}
+	const cancelled = line({ action: 'install_system', ok: 0, code: 'elevation_refused' }).text;
+	assert.ok(
+		!cancelled.includes(shown('layout_manager.failure_system_install')),
+		'a cancelled prompt is not worded as a failed install'
+	);
+	assert.ok(
+		line({ action: 'install_system', ok: 0, code: 'invalid' }).text.includes(
+			strings['layout_manager.failure_other']
+		)
+	);
+	assert.ok(
+		line({ action: 'install', ok: 0, code: 'elevation_refused' }).text.includes(
+			strings['layout_manager.failure_other']
+		),
+		'the Windows registration codes word install_system only'
+	);
 });
 
 check('adding a layout to the input sources reports its own outcome', () => {
@@ -1037,6 +1289,7 @@ check(
 		for (const platform of Object.values(CAPABILITIES))
 			for (const capability of Object.values(platform))
 				if (capability.reason) keys.add(capability.reason);
+		keys.add(LINUX_SANDBOX_REASON);
 		// A literal ending in _ is the prefix of a composed key (status_, source_).
 		const literal = [...keys].filter((key) => !key.endsWith('_')).sort();
 		assert.ok(literal.length >= 40, `only ${literal.length} keys found`);
@@ -2087,6 +2340,34 @@ check('every failure the page words is a code a host answers', () => {
 		[],
 		'each worded failure is a Linux (registry.failures) or macOS registry code'
 	);
+	// install_system: the Windows composer's registration codes, the Linux pkexec
+	// run's (registry.failures), then the page's own.
+	const system = script.match(
+		/const SYSTEM_INSTALL_FAILURE_KEYS = Object\.freeze\(\{([\s\S]*?)\}\);/
+	);
+	assert.ok(system, 'script.js declares SYSTEM_INSTALL_FAILURE_KEYS');
+	const systemCodes = [...system[1].matchAll(/^\s*([a-z_]+):/gm)].map((match) => match[1]);
+	const composer = Object.values(
+		JSON.parse(fs.readFileSync(path.join(SHARED, 'layouts/data/defaults.json'), 'utf8')).composer
+			.failures
+	);
+	assert.deepEqual(
+		systemCodes.filter(
+			(code) => !composer.includes(code) && !linux.includes(code) && code !== 'compile_failed'
+		),
+		[],
+		'each worded install_system failure is a Windows registration code, a Linux registry code or the page compile failure'
+	);
+	for (const code of [
+		'elevation_refused',
+		'foreign_layout',
+		'profile_not_added',
+		'install_failed',
+		'pkexec_missing',
+		'auth_cancelled',
+		'system_install_failed'
+	])
+		assert.ok(systemCodes.includes(code), `${code} is worded`);
 });
 
 Promise.all(pending).then(() => {

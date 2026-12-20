@@ -59,14 +59,22 @@ function code(rel) {
 const PATHS = [
 	// 1. Install, remove and switch.
 	// The layout manager window installs for all users where the OS allows it
-	// (Windows: the download of its package) and adds a layout to the input
-	// sources; each host declares which layouts it can (capabilities).
+	// (Windows: the elevated registration of the DLLs the page builds from the
+	// layout's source) and adds a layout to the input sources; each host
+	// declares which layouts it can (capabilities).
 	[
 		'install',
 		'windows',
 		'studio',
 		'windows/layouts/ui/layout_manager/init.ahk',
-		'"install_system", () => SystemLayout_Download(),'
+		'"install_system", (Native) => LayoutComposer_InstallDll(0, Native),'
+	],
+	[
+		'install',
+		'windows',
+		'studio',
+		'windows/layouts/ui/layout_manager/composer.ahk',
+		'Result := _LayoutComposer_Register(Deps, ["install", Staging], Staging,'
 	],
 	[
 		'install',
@@ -189,7 +197,31 @@ const PATHS = [
 		'linux',
 		'studio',
 		'linux/layouts/engine/registry/registry.lua',
-		'capabilities = M.CAPABILITIES,'
+		'capabilities = M.capabilities(resolved),'
+	],
+	// « Install for all users » runs the system XKB installer through pkexec
+	// for the Ergopti layouts (maintainer decision, 2026-12-20), and the
+	// window's bridge forwards it.
+	[
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/engine/registry/registry.lua',
+		'function M.install_system('
+	],
+	[
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/engine/registry/system_install.lua',
+		'deps.run("pkexec", privileged, options,'
+	],
+	[
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/ui/layout_manager/bridge.lua',
+		'"select", "install_system" }'
 	],
 	[
 		'install',

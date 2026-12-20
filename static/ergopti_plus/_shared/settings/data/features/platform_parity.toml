@@ -81,7 +81,7 @@ technical = "A macOS .keylayout carries its own Command and Control layers, so C
 
 [reasons."platform_reason.layout_bundle_and_menubar_are_macos"]
 kind = "os_concept"
-technical = "The .bundle keyboard layout, its user and system install scopes (TIS input sources) and the menubar icon are macOS concepts; Windows installs a .klc DLL through its installer and Linux an XKB layout, and neither has a menubar."
+technical = "The macOS input sources (TIS) these rows list and select, and the menubar icon, are macOS concepts; Windows and Linux list their layouts with their own rows, and neither has a menubar."
 
 [reasons."platform_reason.remap_engine_is_per_driver"]
 kind = "os_concept"

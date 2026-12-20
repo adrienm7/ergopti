@@ -68,7 +68,20 @@ bash install.sh --diagnose
 
 # Alternate interpreter: the installer requires Python >= 3.8
 PYTHON=python3.11 bash install.sh
+
+# What ErgoptiPlus runs for « Install for all users »: local files only, the
+# files as root through pkexec, then the activation as the desktop user
+pkexec /bin/bash install.sh --yes --offline --installation-method clean \
+    --version v2_2_1 --variant ergopti --python /abs/python3 --skip-activation
+bash install.sh --yes --offline --installation-method clean \
+    --version v2_2_1 --variant ergopti --python /abs/python3 --activate-only
 ```
+
+`--offline` refuses to run without the version folders next to the script and never
+downloads code or installs a package, so it is safe to run as root. pkexec strips the
+session from the environment, so the caller passes the method its session detected and
+activates as the user; under pkexec no log is written to `/tmp` unless
+`ERGOPTI_INSTALL_LOG` names one.
 
 The diagnostic report (`xkb_diagnose.py`) describes the system, graphical session, detected
 desktop, XKB tools and versions, installed files for both methods, and GNOME/KDE settings.

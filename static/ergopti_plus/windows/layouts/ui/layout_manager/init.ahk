@@ -26,6 +26,12 @@
 ;    source and composer_emulate to composer.ahk, nav_save to the navigation
 ;    layer editor's own save; WebView2's own file chooser opens files, so
 ;    source_pick is refused here.
+; 5. « Install for all users » registers the layout's Windows DLLs, which also
+;    adds it to the input sources: the page builds the four images from the
+;    layout source the driver ships (<id>\sources\<id>.toml) with the layout
+;    editor's own compiler, and the composer's elevated registration installs
+;    them (LayoutComposer_InstallDll, one UAC prompt), as the editor's
+;    « Install » does.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -247,24 +253,58 @@ LayoutManager_PageState(LocalDir := unset, Registry := 0) {
 /**
  * What the page offers beside install and select (the shape every host
  * declares, _shared/layouts/engine/manager_bridge.lua). « Install for all
- * users » opens the download of the Windows package the release publishes,
- * which exists for the Ergopti layout alone (SystemLayout_Download). Windows
- * has no separate « add to the input sources »: a registry layout is emulated,
- * never added to the keyboard list, which the Windows package does.
- * @param {Func} SpecFn Optional port: SpecFn() returns SystemLayout_Spec.
+ * users » registers the layout's Windows DLLs, which the page builds from the
+ * layout source the driver ships beside it: it is offered for every Windows
+ * layout of the shipped catalogue that has one, the others are greyed. That
+ * registration adds the layout to the input sources, so Windows declares no
+ * separate « add to the input sources »; an emulated layout is never added
+ * to the keyboard list.
+ * @param {Func} HasSourceFn Optional port: HasSourceFn(Id) is true when the
+ *   driver ships that layout's source; the shipped files by default.
  * @returns {Map}
  */
-LayoutManager_Capabilities(SpecFn := 0) {
-	if !HasMethod(SpecFn, "Call")
-		SpecFn := SystemLayout_Spec
-	Spec := SpecFn.Call()
-	if !Spec.Has("registry_id") || !LayoutRegistry_IsValidId(Spec["registry_id"])
-		throw Error("the Windows system layout description names no registry layout")
+LayoutManager_Capabilities(HasSourceFn := 0) {
+	if !HasMethod(HasSourceFn, "Call")
+		HasSourceFn := (Id) => FileExist(LayoutManager_SystemSourcePath(Id)) != ""
+	Ids := []
+	Index := LayoutCatalogue_BundledIndex()
+	if (Index is Map) && Index.Has("layouts") && (Index["layouts"] is Array)
+		for Entry in Index["layouts"]
+			if (Entry is Map) && LayoutRegistry_IsValidId(Entry.Get("id", "")) && _LayoutComposer_Supports(Entry)
+					&& HasSourceFn.Call(Entry["id"])
+				Ids.Push(Entry["id"])
 	return Map(
-		"install_system", Map("scope", "listed", "ids", [Spec["registry_id"]],
+		"install_system", Map("scope", "listed", "ids", Ids,
 			"reason", "layout_manager.reason_system_install_windows"),
 		"add_source", Map("scope", "none", "reason", "layout_manager.reason_add_source_windows")
 	)
+}
+
+/**
+ * Where the driver ships the layout source of a catalogue layout, the one the
+ * page builds its Windows DLL images from.
+ * @param {String} Id - Registry id.
+ * @returns {String}
+ * @throws {ValueError} When Id is not a registry id.
+ */
+LayoutManager_SystemSourcePath(Id) {
+	if !LayoutRegistry_IsValidId(Id)
+		throw ValueError("Invalid registry layout id.", -1, Id)
+	return LayoutRegistry_BundledDir() . Id . "\sources\" . Id . ".toml"
+}
+
+/**
+ * The layout source the driver ships for a catalogue layout.
+ * @param {String} Id - Registry id.
+ * @returns {String} The TOML text.
+ * @throws {Error} When the source is missing, unreadable or larger than a source may be.
+ */
+LayoutManager_SystemSource(Id) {
+	Path := LayoutManager_SystemSourcePath(Id)
+	Text := FSReadUtf8ExactBounded(Path, LayoutRegistry_Composer()["max_source_bytes"])
+	if !(Text is String)
+		throw Error("Cannot read the layout source " . Path . " (missing, unreadable or larger than its bound).")
+	return Text
 }
 
 /**
@@ -315,8 +355,9 @@ _LayMgrWeb_Strings() {
  * layout the catalogue or the installed record does not know, is refused.
  * @param {Map} Payload - Decoded message.
  * @param {Map} Deps - "local_dir", "push" (FunctionName, Payload), "install",
- *   "uninstall", "select", "install_system" () -> « opened » | « declined » |
- *   « failed », "refresh", "open_url", "close"; the production ones by default.
+ *   "uninstall", "select", "system_source" (Id) -> the layout source text,
+ *   "install_system" (Native) -> Map ok, code, detail (LayoutComposer_InstallDll),
+ *   "refresh", "open_url", "close"; the production ones by default.
  * @param {Integer} SessionEpoch - The scheduling session; the current one for direct callers.
  * @returns {boolean} Whether the message was accepted.
  */
@@ -392,24 +433,22 @@ LayoutManager_HandleMessage(Payload, Deps := 0, SessionEpoch := unset) {
 			return false
 		return Deps["open_url"].Call(Homepage)
 	}
-	; The declared actions: refused for a layout outside the declaration, even
+	; Windows declares no « add to the input sources »: « Install for all
+	; users » adds the layout there.
+	if (Action == "add_source") {
+		LoggerWarn("LayoutManager", "Refused to add '{1}' to the input sources: this host does not offer it.", Id)
+		return false
+	}
+	; The declared action: refused for a layout outside the declaration, even
 	; when the page offered the button.
-	if (Action == "install_system" || Action == "add_source") {
+	if (Action == "install_system") {
 		if !LayoutManager_CapabilityCovers(State["capabilities"][Action], Id) || !(Entry is Map) {
 			LoggerWarn("LayoutManager", "Refused to {1} '{2}': this host does not offer it for that layout.", Action, Id)
 			return false
 		}
 		if !_LayMgrWeb_CommandCurrent(SessionEpoch, Action)
 			return false
-		Outcome := Deps["install_system"].Call()
-		; A declined download is the user's answer, not a failure to report.
-		if (Outcome == "declined")
-			return true
-		_LayMgrWeb_PublishResult(Deps, (Outcome == "opened")
-			? Map("id", Id, "action", Action, "ok", true)
-			: Map("id", Id, "action", Action, "ok", false, "code", "download_failed", "detail", ""))
-		_LayMgrWeb_PushState(Deps)
-		return true
+		return _LayMgrWeb_InstallSystem(Deps, Id, Payload)
 	}
 	if (Action == "install" || Action == "update") {
 		if !(Entry is Map) {
@@ -443,6 +482,56 @@ LayoutManager_HandleMessage(Payload, Deps := 0, SessionEpoch := unset) {
 	if !_LayMgrWeb_CommandCurrent(SessionEpoch, Action)
 		return false
 	Deps["select"].Call(Id)
+	return true
+}
+
+/**
+ * « Install for all users » of one catalogue layout, in two messages. The
+ * first, without images, hands the page the layout source the driver ships
+ * (compileSystemLayout); the second carries the four DLL images the page built
+ * from it, checked here against that same shipped source, then staged and
+ * registered elevated (one UAC prompt), which adds the layout to the input
+ * sources. The page words the result; a cancelled prompt is elevation_refused
+ * and nothing is retried or downloaded in its place.
+ * @param {Map} Deps - "push", "system_source" (Id) -> the source text and
+ *   "install_system" (Native) -> Map ok, code, detail.
+ * @param {String} Id - A layout the declared capability covers.
+ * @param {Map} Payload - The page's message.
+ * @returns {Boolean} Whether the message was accepted.
+ */
+_LayMgrWeb_InstallSystem(Deps, Id, Payload) {
+	global LAYOUT_COMPOSER_FAILURE_INVALID
+	Action := "install_system"
+	Fail(Code, Detail) {
+		_LayMgrWeb_PublishResult(Deps, Map("id", Id, "action", Action, "ok", false, "code", Code, "detail", Detail))
+		_LayMgrWeb_PushState(Deps)
+		return true
+	}
+	try Source := Deps["system_source"].Call(Id)
+	catch as Err {
+		LoggerError("LayoutManager", "The layout source of '{1}' cannot be read: {2}", Id, Err.Message)
+		return Fail(LAYOUT_COMPOSER_FAILURE_INVALID, Err.Message)
+	}
+	if !Payload.Has("dlls") {
+		LoggerInfo("LayoutManager", "Sending the page the layout source of '{1}' to build its Windows images.", Id)
+		_LayMgrWeb_PushPayload(Deps, "compileSystemLayout", Map("id", Id, "source", Source))
+		return true
+	}
+	; The images must be the ones the shipped source names, whatever the page sent.
+	try Native := LayoutComposer_CheckNative(Payload, TOML_ParseDocument(Source))
+	catch as Err {
+		LoggerError("LayoutManager", "The Windows images of '{1}' were refused: {2}", Id, Err.Message)
+		return Fail(LAYOUT_COMPOSER_FAILURE_INVALID, Err.Message)
+	}
+	LoggerStart("LayoutManager", "Installing '{1}' for all users ({2}.dll)…", Id, Native["dll"])
+	Outcome := Deps["install_system"].Call(Native)
+	if !Outcome["ok"] {
+		LoggerError("LayoutManager", "'{1}' was not installed for all users ({2}).", Id, Outcome["code"])
+		return Fail(Outcome["code"], Outcome["detail"])
+	}
+	LoggerSuccess("LayoutManager", "Installed '{1}' for all users.", Id)
+	_LayMgrWeb_PublishResult(Deps, Map("id", Id, "action", Action, "ok", true))
+	_LayMgrWeb_PushState(Deps)
 	return true
 }
 
@@ -894,7 +983,8 @@ _LayMgrWeb_DefaultDeps() {
 		"install", (Id, OnDone) => LayoutCatalogue_Install(Id, LayoutRegistry_LocalDir(_ConfigDir), OnDone),
 		"uninstall", (Id) => LayoutCatalogue_Uninstall(Id, LayoutRegistry_LocalDir(_ConfigDir)),
 		"select", LayoutManager_Select,
-		"install_system", () => SystemLayout_Download(),
+		"system_source", LayoutManager_SystemSource,
+		"install_system", (Native) => LayoutComposer_InstallDll(0, Native),
 		"open_url", (Url) => ExternalUrl_OpenHttp(Url),
 		"close", _LayMgrWeb_Close,
 		"after", _LayMgrWeb_After
