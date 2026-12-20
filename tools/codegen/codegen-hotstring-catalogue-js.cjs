@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Catalogue Codegen (Studio)
  * DESCRIPTION:
- * Writes _shared/ui/layout_analysis/_generated/hotstring_catalogue.js, the
+ * Writes @ergopti/analyzer _generated/hotstring_catalogue.js, the
  * global LAYOUT_HOTSTRING_CATALOGUE the Comparer's « Typed with the Ergopti+
  * shortcuts » option reads: every hotstring section a user can enable (the
  * feature manifest's rows under hotstrings.<group>), with its entries read from
@@ -31,6 +31,7 @@ const path = require('path');
 const { fillCatalogue } = require('../lib/products.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { shared, sharedRel } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -40,9 +41,15 @@ const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 const MAGIC_KEY_PATH = shared('hotstrings', 'data', 'magic_key.json');
 const PRIORITY_PATH = shared('hotstrings', 'data', 'catalogue', 'priority.json');
 const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
-const MODULE_PATH = shared('ui', 'layout_analysis', 'shortcut_typing', 'shortcut_typing.js');
+const MODULE_PATH = repoPaths.abs(
+	'analyzer',
+	'src',
+	'common',
+	'shortcut_typing',
+	'shortcut_typing.js'
+);
 const EN_LOCALE_PATH = shared('core', 'i18n', 'data', 'locales', 'en.json');
-const OUT_PATH = shared('ui', 'layout_analysis', '_generated', 'hotstring_catalogue.js');
+const OUT_PATH = repoPaths.abs('analyzer', '_generated', 'hotstring_catalogue.js');
 // The manifest groups that hold no catalogue file: generated hotstrings and
 // the user's own files, which the host sends apart.
 const NON_CATALOGUE_GROUPS = new Set(['dynamic', 'personal']);
@@ -304,7 +311,7 @@ function buildCatalogue() {
  */
 function buildSource(catalogue) {
 	return [
-		'// _shared/ui/layout_analysis/_generated/hotstring_catalogue.js',
+		`// ${repoPaths.rel('analyzer')}/_generated/hotstring_catalogue.js`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',

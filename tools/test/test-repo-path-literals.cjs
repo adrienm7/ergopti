@@ -145,7 +145,7 @@ function makeCounter(values, roots, independent) {
 }
 
 /** A comment line that names the file itself, as the convention lint's header does. */
-const HEADER = /^\s*(?:#|\/\/|--|;|<!--)\s*(\S+?)\s*(?:-->)?\s*$/;
+const HEADER = /^\s*(?:#|\/\/|--|;|<!--|\/\*)\s*(\S+?)\s*(?:-->|\*\/)?\s*$/;
 /** A step's local action or reusable workflow, which GitHub reads only as a literal. */
 const LOCAL_USES = /^\s*(?:-\s+)?uses:\s*['"]?\.\/\S+?['"]?\s*$/;
 
@@ -213,6 +213,9 @@ function selfTest() {
 	assert.deepEqual(count(test('zz.cjs'), `// ${test('zz.cjs')}\n`), {});
 	assert.deepEqual(count(test('zz.cjs'), `// ${test('other.cjs')}\n`), { slash: 1 });
 	assert.deepEqual(count(test('zz.cjs'), `'use strict';\n// ${test('zz.cjs')}\n`), { slash: 1 });
+	// A stylesheet's header is a block comment.
+	assert.deepEqual(count(test('zz.css'), `/* ${test('zz.css')} */\n`), {});
+	assert.deepEqual(count(test('zz.css'), `/* ${test('other.css')} */\n`), { slash: 1 });
 	// A workflow or action step's local `uses:` is GitHub's literal; anywhere
 	// else, or as a run line, it counts.
 	const action = repoPaths.rel('github', 'actions', 'zz');
@@ -245,10 +248,13 @@ if (require.main === module)
 			// The browser hotstring engine names its own files the same way; its tests
 			// reach repository folders only through manifest ids (repository_root.ts).
 			`${repoPaths.rel('hotstrings_web')}/**`,
-			// A module's package.json and module.json name its own entry relative to
-			// itself (main, exports, files, entry), never a folder of the repository.
+			// A module's manifests name its files relative to the module folder by
+			// their schema (module.json entry and where, package.json main, exports
+			// and files), never a folder of the repository.
+			`${repoPaths.rel('packages')}/**/module.json`,
 			`${repoPaths.rel('packages')}/**/package.json`,
-			`${repoPaths.rel('packages')}/**/module.json`
+			'apps/*/module.json',
+			'apps/*/package.json'
 		],
 		exemptFiles: [BASELINE_REL, ...allOutputs()],
 		count,

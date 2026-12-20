@@ -17,11 +17,11 @@ the engine itself is [layout-analysis.md](layout-analysis.md).
 
 | File                                                                             | Role                                                                      |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `static/ergopti_plus/_shared/ui/layout_analysis/analyser_scores.js`              | The scorers: classic script, global `LAYOUT_ANALYSER_SCORES`, no DOM.     |
-| `static/ergopti_plus/_shared/layouts/data/analysis/analyser_models.json`         | Every constant, per analyser, with its source, revision and licence.      |
+| `packages/analysis/analyzer/src/common/analyser_scores.js`                       | The scorers: classic script, global `LAYOUT_ANALYSER_SCORES`, no DOM.     |
+| `packages/analysis/analyzer/catalog/common/analyser_models.json`                 | Every constant, per analyser, with its source, revision and licence.      |
 | `static/ergopti_plus/_shared/tests/corpus/layout_analysis/analyser_vectors.json` | Reference vectors; `npm run test:analyser-scores`.                        |
 | `static/ergopti_plus/_shared/tests/corpus/layout_analysis/analysers/`            | Fixtures: KLA's Alice preset, Ergo-L's corpus tables and two keymaps.     |
-| `static/ergopti_plus/_shared/layouts/data/analysis/keycraft_reference.json`      | keycraft's reference layouts (`tools/build/import-keycraft-layouts.cjs`). |
+| `packages/analysis/analyzer/catalog/common/keycraft_reference.json`              | keycraft's reference layouts (`tools/build/import-keycraft-layouts.cjs`). |
 
 The codegen (`npm run codegen:layout-analysis-data:js`) copies
 `analyser_models.json` into `LAYOUT_ANALYSIS_DATA.analysers`, checking that
@@ -733,7 +733,7 @@ fit, not a formula; it waits for a released, documented score.
 
 ## In the Studio
 
-`_shared/ui/layout_analysis/analyser_tab.js` (global `LAYOUT_ANALYSER_TAB`)
+`packages/analysis/analyzer/src/web/analyser_tab.js` (global `LAYOUT_ANALYSER_TAB`)
 draws the « Autres analyseurs » view of the Comparer, on the site
 (`layout_analysis/index.html`) and in the app's Studio window
 (`layout_editor_window/index.html`), which load it after

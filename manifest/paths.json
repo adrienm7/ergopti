@@ -8,7 +8,6 @@
 		"ergoptia": "static/ergopti_plus",
 		"layouts": "static/layouts",
 		"corpus": "{packages}/analysis/corpus",
-		"benchmarks": "static/benchmarks",
 		"site_img": "{site.assets}/img",
 		"site_media": "{site.assets}/media",
 		"site_documents": "{site.assets}/documents",
@@ -50,6 +49,8 @@
 		"github.workflows": "{github}/workflows",
 		"hotstrings_web": "{packages}/features/hotstrings-web",
 		"keyviz": "{packages}/layout/keyviz",
+		"analyzer": "{packages}/analysis/analyzer",
+		"optimizer": "{packages}/analysis/optimizer",
 		"corpus.common": "{corpus}/catalog/common",
 		"corpus.languages": "{corpus}/catalog/languages",
 		"ergopti.linux": "{ergopti}/linux",
@@ -90,11 +91,16 @@
 		"ergoptia",
 		"layouts",
 		"corpus",
-		"benchmarks",
 		"site_img",
 		"site_media",
 		"site_documents",
 		"site_demo"
+	],
+	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
+	"mounts": [
+		{ "to": "{lab.ui}/layout_analysis", "from": ["{analyzer}/src/common", "{analyzer}/src/web"] },
+		{ "to": "{lab.ui}/layout_analysis/_generated", "from": ["{analyzer}/_generated"] },
+		{ "to": "{lab.ui}/layout_optimizer", "from": ["{optimizer}/src/common", "{optimizer}/src/web"] }
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
@@ -124,7 +130,6 @@
 		{ "task": "Change the layout's sources and builds", "path": "{ergopti}" },
 		{ "task": "Change a layout variant or another layout", "path": "{layouts}" },
 		{ "task": "Change the layout registry the apps download", "path": "{layouts.registry}" },
-		{ "task": "Change the layout benchmarks", "path": "{benchmarks}" },
 		{ "task": "Change a website page", "path": "{site.routes}" },
 		{ "task": "Change a website image, media or document", "path": "{site.assets}" },
 		{ "task": "Change the Lab (editor, analyzer, generator)", "path": "{lab.ui}" },
@@ -140,15 +145,7 @@
 		{ "task": "Write or update a plan", "path": "{docs.plans}" }
 	],
 	"_legacy_comment": "Path ids (or, for a folder no other file reads by path, its repository path) whose folders predate the module template (restructure plan section 9.9) and still sit outside apps/ and packages/<group>/. tools/lib/module-structure.cjs allows their top-level folder (or their packages/ folder) and refuses any other unknown folder there. The list only shrinks: once a folder moves into the module tree, or disappears, the structure gate demands its entry be removed.",
-	"legacy": [
-		"benchmarks",
-		"ergopti",
-		"ergoptia",
-		"layouts",
-		"layouts.registry",
-		"site",
-		"site_static"
-	],
+	"legacy": ["ergopti", "ergoptia", "layouts", "layouts.registry", "site", "site_static"],
 	"remote_contracts": {
 		"layouts.registry": {
 			"frozen": ["static/layouts/registry"],
@@ -181,6 +178,7 @@
 		"site.favicon": ["static/favicon.ico"],
 		"layouts.registry": ["static/layouts/registry"],
 		"corpus": ["static/corpus", "src/shared/corpus"],
+		"benchmarks": ["static/benchmarks"],
 		"keyviz": ["packages/keyviz"],
 		"video": ["video"],
 		"hotstrings_web": ["packages/hotstrings-web"]

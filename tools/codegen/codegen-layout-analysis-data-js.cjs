@@ -4,17 +4,17 @@
  * ==============================================================================
  * MODULE: Layout Analysis Data Codegen
  * DESCRIPTION:
- * Generates `_shared/ui/layout_analysis/_generated/analysis_data.js`, every
+ * Generates `@ergopti/analyzer _generated/analysis_data.js`, every
  * datum the layout analysis engine reads, from:
- *   - _shared/layouts/data/analysis/analysis_model.json (fingers, keyboards…);
- *   - _shared/layouts/data/analysis/score_weights.json (default weights,
+ *   - @ergopti/analyzer catalog/common/analysis_model.json (fingers, keyboards…);
+ *   - @ergopti/analyzer catalog/common/score_weights.json (default weights,
  *     the penalty metrics' floors and the graded costs);
- *   - _shared/layouts/data/analysis/layout_library.json (alphabetic blocks
+ *   - @ergopti/analyzer catalog/common/layout_library.json (alphabetic blocks
  *     and whole layouts);
- *   - _shared/layouts/data/analysis/sources.json (the « i » references);
- *   - _shared/layouts/data/analysis/corpora.json and the corpus register.json
+ *   - @ergopti/analyzer catalog/common/sources.json (the « i » references);
+ *   - @ergopti/analyzer catalog/common/corpora.json and the corpus register.json
  *     (the built-in corpora and the licence of every corpus text);
- *   - _shared/layouts/data/analysis/analyser_models.json (the constants of the
+ *   - @ergopti/analyzer catalog/common/analyser_models.json (the constants of the
  *     scorers that reproduce other analysers, analyser_scores.js);
  *   - _shared/layouts/data/keycodes/physical_keys.json (key geometry);
  *   - _shared/layouts/data/keycodes/keyboard_forms.json (the JIS and ABNT boards);
@@ -48,14 +48,16 @@ const KeyboardForms = require('../lib/keyboard-forms.cjs');
 const { loadComposer, REGISTRY_DIR } = require('../lib/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
 
-const OUT_PATH = shared('ui', 'layout_analysis', '_generated', 'analysis_data.js');
-const MODEL_PATH = shared('layouts', 'data', 'analysis', 'analysis_model.json');
-const WEIGHTS_PATH = shared('layouts', 'data', 'analysis', 'score_weights.json');
-const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json');
-const CORPORA_PATH = shared('layouts', 'data', 'analysis', 'corpora.json');
+const OUT_PATH = repoPaths.abs('analyzer', '_generated', 'analysis_data.js');
+const MODEL_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analysis_model.json');
+const WEIGHTS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'score_weights.json');
+const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
+const CORPORA_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'corpora.json');
 // The licence register of every text of the corpus folder (manifest/paths.json corpus).
 const CORPUS_DIR = repoPaths.abs('corpus');
 const CORPUS_REGISTER_REL = repoPaths.rel('corpus.common', 'register.json');
+// The analyzer package (manifest/paths.json), named in the generated banners.
+const ANALYZER_REL = repoPaths.rel('analyzer');
 const CORPUS_REGISTER_PATH = repoPaths.abs('corpus.common', 'register.json');
 const SHIP_STATUS = 'ship';
 const REGISTER_STATUSES = ['ship', 'hold', 'refused'];
@@ -83,13 +85,13 @@ const COUNT_TABLE_MAX_WORDS = 1000;
 const COUNT_TABLE_WORD = /^[\p{L}\p{M}]{2,}$/u;
 // The i18n key family of a corpus's localized name (corpora.json title_key).
 const CORPUS_TITLE_KEY_PREFIX = 'layout_analysis.corpus.name.';
-const CREDITS_PATH = shared('layouts', 'data', 'analysis', 'layout_credits.json');
-const INFO_SOURCES_PATH = shared('layouts', 'data', 'analysis', 'sources.json');
+const CREDITS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_credits.json');
+const INFO_SOURCES_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'sources.json');
 // The repository and the host a repository document is linked on (one source each).
 const REPOSITORY_DEFAULTS_PATH = shared('updater', 'data', 'defaults.json');
 const LAYOUT_DEFAULTS_PATH = shared('layouts', 'data', 'defaults.json');
 const IDENTIFIERS_PATH = shared('core', 'text', 'data', 'identifiers.json');
-const BOARDS_PATH = shared('layouts', 'data', 'analysis', 'board_geometries.json');
+const BOARDS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'board_geometries.json');
 // The values the « i » popovers explain besides the metrics.
 const INFO_VALUES = ['ideal_finger_load', 'shortcut_letters', 'weights', 'fingering'];
 // The ideal finger load per hand, pinky to index (maintainer 2026-11-14).
@@ -99,9 +101,14 @@ const HAND_FINGERS = [
 ];
 const HAND_SHARE = 50;
 const MAX_PINKY_SHARE = 8;
-const ANALYSERS_PATH = shared('layouts', 'data', 'analysis', 'analyser_models.json');
+const ANALYSERS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json');
 // keycraft's reference layouts, written by tools/build/import-keycraft-layouts.cjs.
-const KEYCRAFT_REFERENCE_PATH = shared('layouts', 'data', 'analysis', 'keycraft_reference.json');
+const KEYCRAFT_REFERENCE_PATH = repoPaths.abs(
+	'analyzer',
+	'catalog',
+	'common',
+	'keycraft_reference.json'
+);
 // The text patterns the Windows antivirus-surface gate refuses in the shipped
 // bundle (tools/ci/windows-exe-av-surface.cjs reads the same file).
 const AV_POLICY_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'windows-exe-av-surface.json');
@@ -120,31 +127,32 @@ const PURITY_TEST_PATH = path.join(
 	'system',
 	'test_port_adapter_coverage.ahk'
 );
-const CORPUS_OUT_DIR = shared('ui', 'layout_analysis', '_generated');
-const ENGINE_PATH = shared('ui', 'layout_analysis', 'analysis_engine.js');
-const FORMATS_PATH = shared('ui', 'layout_analysis', 'layout_formats.js');
-const ANALYSER_SCORES_PATH = shared('ui', 'layout_analysis', 'analyser_scores.js');
+const CORPUS_OUT_DIR = repoPaths.abs('analyzer', '_generated');
+const ENGINE_PATH = repoPaths.abs('analyzer', 'src', 'common', 'analysis_engine.js');
+const FORMATS_PATH = repoPaths.abs('analyzer', 'src', 'common', 'layout_formats.js');
+const ANALYSER_SCORES_PATH = repoPaths.abs('analyzer', 'src', 'common', 'analyser_scores.js');
 // The text rule of a corpus file, shared with the page that types a built-in
 // corpus with the user's Ergopti+ shortcuts (sourceText).
-const SHORTCUT_TYPING_PATH = shared(
-	'ui',
-	'layout_analysis',
+const SHORTCUT_TYPING_PATH = repoPaths.abs(
+	'analyzer',
+	'src',
+	'common',
 	'shortcut_typing',
 	'shortcut_typing.js'
 );
 const PHYSICAL_KEYS_PATH = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
 const SOURCES = [
-	'layouts/data/analysis/analysis_model.json',
-	'layouts/data/analysis/score_weights.json',
-	'layouts/data/analysis/layout_library.json',
-	'layouts/data/analysis/corpora.json',
-	'layouts/data/analysis/layout_credits.json',
-	'layouts/data/analysis/sources.json',
-	'layouts/data/analysis/board_geometries.json',
+	`${ANALYZER_REL}/catalog/common/analysis_model.json`,
+	`${ANALYZER_REL}/catalog/common/score_weights.json`,
+	`${ANALYZER_REL}/catalog/common/layout_library.json`,
+	`${ANALYZER_REL}/catalog/common/corpora.json`,
+	`${ANALYZER_REL}/catalog/common/layout_credits.json`,
+	`${ANALYZER_REL}/catalog/common/sources.json`,
+	`${ANALYZER_REL}/catalog/common/board_geometries.json`,
 	CORPUS_REGISTER_REL,
-	'layouts/data/analysis/analyser_models.json',
-	'layouts/data/analysis/keycraft_reference.json',
-	'ui/layout_analysis/analyser_scores.js (textTables, referenceTables)',
+	`${ANALYZER_REL}/catalog/common/analyser_models.json`,
+	`${ANALYZER_REL}/catalog/common/keycraft_reference.json`,
+	`${ANALYZER_REL}/src/common/analyser_scores.js (textTables, referenceTables)`,
 	'layouts/data/keycodes/physical_keys.json',
 	'layouts/data/keycodes/keyboard_forms.json',
 	'the layout registry (through layout_composer)'
@@ -1113,11 +1121,11 @@ function analyserText(counts, patterns) {
 function corpusSource(id, table, licence) {
 	const patterns = scannerPatterns();
 	return [
-		`// _shared/ui/layout_analysis/_generated/corpus_${id}.js`,
+		`// ${ANALYZER_REL}/_generated/corpus_${id}.js`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		`// Source: ${sharedRel('layouts/data/analysis/corpora.json')}`,
+		`// Source: ${ANALYZER_REL}/catalog/common/corpora.json`,
 		'// Run: npm run codegen:layout-analysis-data:js',
 		'// ==========================================',
 		'',
@@ -1578,12 +1586,13 @@ function buildData() {
 function buildSource(data) {
 	const layoutLines = data.layouts.map((layout) => `\t\t${JSON.stringify(layout)}`).join(',\n');
 	const lines = [
-		'// _shared/ui/layout_analysis/_generated/analysis_data.js',
+		`// ${ANALYZER_REL}/_generated/analysis_data.js`,
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
 		...SOURCES.map(
-			(s) => `// Source: ${s.startsWith('..') || s === CORPUS_REGISTER_REL ? s : sharedRel(s)}`
+			(s) =>
+				`// Source: ${s.startsWith('..') || s === CORPUS_REGISTER_REL || s.startsWith(ANALYZER_REL) ? s : sharedRel(s)}`
 		),
 		'// Run: npm run codegen:layout-analysis-data:js',
 		'// ==========================================',

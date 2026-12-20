@@ -44,6 +44,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const PAGE_DIR = shared('ui', 'layout_analysis');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
@@ -751,7 +752,7 @@ check(
 		'a metric cell takes its unit from the engine'
 	);
 	const models = JSON.parse(
-		fs.readFileSync(shared('layouts', 'data', 'analysis', 'analyser_models.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json'), 'utf8')
 	);
 	const unitKeys = new Set();
 	for (const [id, model] of Object.entries(models.analysers || models)) {

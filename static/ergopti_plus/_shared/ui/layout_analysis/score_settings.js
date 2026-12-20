@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/score_settings.js
+// packages/analysis/analyzer/src/web/score_settings.js
 
 /**
  * ==============================================================================

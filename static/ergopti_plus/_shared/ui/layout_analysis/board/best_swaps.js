@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/board/best_swaps.js
+// packages/analysis/analyzer/src/web/board/best_swaps.js
 
 /**
  * ==============================================================================

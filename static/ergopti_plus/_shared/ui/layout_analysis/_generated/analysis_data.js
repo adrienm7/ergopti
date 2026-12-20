@@ -1,18 +1,18 @@
-// _shared/ui/layout_analysis/_generated/analysis_data.js
+// packages/analysis/analyzer/_generated/analysis_data.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/analysis_model.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/score_weights.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/layout_library.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/corpora.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/layout_credits.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/sources.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/board_geometries.json
+// Source: packages/analysis/analyzer/catalog/common/analysis_model.json
+// Source: packages/analysis/analyzer/catalog/common/score_weights.json
+// Source: packages/analysis/analyzer/catalog/common/layout_library.json
+// Source: packages/analysis/analyzer/catalog/common/corpora.json
+// Source: packages/analysis/analyzer/catalog/common/layout_credits.json
+// Source: packages/analysis/analyzer/catalog/common/sources.json
+// Source: packages/analysis/analyzer/catalog/common/board_geometries.json
 // Source: packages/analysis/corpus/catalog/common/register.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/analyser_models.json
-// Source: static/ergopti_plus/_shared/layouts/data/analysis/keycraft_reference.json
-// Source: static/ergopti_plus/_shared/ui/layout_analysis/analyser_scores.js (textTables, referenceTables)
+// Source: packages/analysis/analyzer/catalog/common/analyser_models.json
+// Source: packages/analysis/analyzer/catalog/common/keycraft_reference.json
+// Source: packages/analysis/analyzer/src/common/analyser_scores.js (textTables, referenceTables)
 // Source: static/ergopti_plus/_shared/layouts/data/keycodes/physical_keys.json
 // Source: static/ergopti_plus/_shared/layouts/data/keycodes/keyboard_forms.json
 // Source: static/ergopti_plus/_shared/the layout registry (through layout_composer)

@@ -480,8 +480,7 @@ packages/
                         Ergopti source
   analysis/
     corpus/
-    analyzer/           SFB, distances, rolls, benchmarks
-                        (today static/benchmarks)
+    analyzer/           SFB, distances, rolls
     optimizer/
   features/
     hotstrings/         engine in src/, hand-edited lists in catalog/
@@ -608,7 +607,12 @@ movable by the rename drill:
 3. `corpus` (done 2026-12-19: `packages/analysis/corpus`, bb5e0174, its
    data in `catalog/languages/<language>/` and `catalog/common/`, 24186db6)
 4. `layout/format`, `layout/layouts` and `layout/generator`
-5. `analysis` (`analyzer`, `optimizer`)
+5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
+   analyser screenshots and a PDF with no code, went to
+   `docs/audits/layout-analysers/benchmarks` instead (0b4b0933,
+   2026-12-19). The analyzer and the optimizer moved to
+   `packages/analysis/` on 2026-12-19 (428c932a) through the module
+   mounts of section 9.12, which the later batches reuse
 6. `features`
 7. `services` (`ai`, `updater`, `i18n`)
 8. the apps: `site`, then `lab`, then the app itself, the largest,
@@ -783,3 +787,54 @@ duplicate `module.json`. Design:
   the module's test folder, so a module cached green is not re-run on any OS.
 - Not before: until at least `keyviz`, `metrics` and `corpus` are packages, a
   task runner would cache one giant workspace and save nothing.
+
+### 9.12 Module mounts: app code that lives in a package (2026-12-19)
+
+The analyzer and the optimizer were the first package code the app itself
+runs, and every later batch (`metrics`, `features`, `services`, the Lab)
+has the same shape, so they share one mechanism.
+
+**Why a copy.** The consumers reach the Lab pages in four ways, and each one
+needs the files at the app-tree path. On Windows the WebView2 host maps
+`_shared` to a virtual host, so the page's relative `../layout_analysis/…`
+URLs resolve only inside that folder. The macOS and Linux hosts inline every
+`<script src>` and stylesheet by reading the file at its relative path. The
+installers and the release ship the app tree as it is, and the site
+publishes it through the public map at unchanged URLs. A host-side
+resolution would need a custom URL scheme or a request handler in all three
+drivers (Hammerspoon's webview has no URL scheme handler) plus the workers'
+`importScripts` and the release packaging, with no way to check Windows and
+macOS from a Linux change.
+
+**The mechanism.** `manifest/paths.json` lists `mounts`. Each one names a
+`to` folder in the app tree and the package folders (`from`) whose files it
+receives, merged (`src/common/` and `src/web/` land side by side, so the
+relative links stay as they were). `tools/build/build-module-mounts.cjs`
+writes exact bytes and modes, removes any other file from a mount folder,
+and refuses two sources naming one file, a missing source or a source inside
+a mount. It is a declared generator: the registry lists every mount file, so
+the no-drift gate refuses a hand edit, and the pre-commit hook rewrites the
+mount when a package file is staged. Git stores a mount file and its source
+as one blob, so a mount costs nothing in history. `tools/test/test-module-mounts.cjs`
+checks the generator, that each mount is complete and exact, and that every
+script, stylesheet and worker a mounted page or the Lab window loads exists
+at the relative path the hosts resolve.
+
+**Rules for the next batches.**
+
+- Move the code into `src/common/` (pure: no DOM, no fetch, no OS call) and
+  `src/<platform>/`, its generated files into `_generated/` and its
+  hand-edited data into `catalog/`; then declare a mount at the old folder.
+  Do not use the folder mover for code a mount serves: its relative-link
+  rewrite would point the mount at the package.
+- Point every generator and importer that writes the module's files at the
+  package (`repoPaths.abs('<id>', …)`), and every generator that reads them
+  too, since the mount is rewritten after them in one `npm run gen`. Tests
+  and dev tools may keep reading the mount: it is the shipped copy.
+- Rekey the literal baselines (repo paths, product names) from the old paths
+  to the new ones; the mounts are generated outputs, so the ratchets skip
+  them. File headers name the package file, and the header audit skips a
+  mount, whose copy names its source.
+- A mount is removed when its consumers read the package directly: the site
+  through an npm workspace import or a public-map entry, the app once
+  `apps/<app>` assembles its tree at build time.

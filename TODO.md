@@ -708,14 +708,17 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       site public map (ecb17734d9), M2 (`site_media`, `site_documents`, `site_demo` in b53168ecb2, then `site_img`,
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16, then batch 1 of section 9.8, `keyviz` into
-      `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19. The old M4 to M7 are replaced by the
+      `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, then on the same day `benchmarks`
+      (old analyser screenshots and a PDF, no code) into `docs/audits/layout-analysers/benchmarks`, its path id retired
+      (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
+      the site through the module mounts of plan section 9.12, 428c932a). The old M4 to M7 are replaced by the
       apps-and-packages tree: `apps/{<app>,lab,site,video}` (`<app>` is the app's slug) and `packages/{layout,analysis,features,services}/*`,
       each module with its hand-edited files at the root and its code in `src/{common,<platform>}/`, published as
       `@ergopti/<name>`. Left, after the dev prerelease, one module per green batch, each first proven movable by the
       rename drill: `metrics` (an external consumer needs it), `corpus` (done 2026-12-19: `packages/analysis/corpus`
       in bb5e0174, its data under `catalog/` in 24186db6, its former URLs kept in 40232687), `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
-      the pasted install.sh clones, and `static/layouts`), `analysis` (with `static/benchmarks`), `features`,
+      the pasted install.sh clones, and `static/layouts`), `features`,
       `services`, then the apps: `site`, `lab`, the app itself (its current root, reseal in the same commit). Each
       move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the

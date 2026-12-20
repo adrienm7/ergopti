@@ -43,12 +43,13 @@
 const fs = require('fs');
 const vm = require('vm');
 const { shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const LEGEND_PATH = shared('ui', '_generated', 'key_legend.js');
 const DATA_PATH = shared('ui', 'layout_analysis', '_generated', 'analysis_data.js');
 const ENGINE_PATH = shared('ui', 'layout_analysis', 'analysis_engine.js');
 const VECTORS_PATH = shared('tests', 'corpus', 'layouts', 'magic_vectors.json');
-const MODEL_PATH = shared('layouts', 'data', 'analysis', 'analysis_model.json');
+const MODEL_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analysis_model.json');
 const FORMATS_PATH = shared('ui', 'layout_analysis', 'layout_formats.js');
 const SOURCE_PATH = shared('tests', 'corpus', 'layouts', 'source', 'context_source.toml');
 const NEO_PATH = shared('tests', 'corpus', 'layouts', 'source', 'neo2_source.toml');

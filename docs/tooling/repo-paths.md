@@ -87,7 +87,6 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `layouts`                       | `static/layouts`                                        | root                                          |
 | `packages`                      | `packages`                                              | root                                          |
 | `corpus`                        | `packages/analysis/corpus`                              | root                                          |
-| `benchmarks`                    | `static/benchmarks`                                     | root                                          |
 | `site.assets`                   | `src/site/static`                                       | `{site}/static`                               |
 | `site_img`                      | `src/site/static/img`                                   | root                                          |
 | `site_media`                    | `src/site/static/media`                                 | root                                          |
@@ -127,6 +126,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `github.workflows`              | `.github/workflows`                                     | `{github}/workflows`                          |
 | `hotstrings_web`                | `packages/features/hotstrings-web`                      | `{packages}/features/hotstrings-web`          |
 | `keyviz`                        | `packages/layout/keyviz`                                | `{packages}/layout/keyviz`                    |
+| `analyzer`                      | `packages/analysis/analyzer`                            | `{packages}/analysis/analyzer`                |
+| `optimizer`                     | `packages/analysis/optimizer`                           | `{packages}/analysis/optimizer`               |
 | `corpus.common`                 | `packages/analysis/corpus/catalog/common`               | `{corpus}/catalog/common`                     |
 | `corpus.languages`              | `packages/analysis/corpus/catalog/languages`            | `{corpus}/catalog/languages`                  |
 | `ergopti.linux`                 | `static/ergopti/linux`                                  | `{ergopti}/linux`                             |
