@@ -943,6 +943,7 @@
 		"test:browser:studio-keyboard": "node ./tools/test/browser/studio-keyboard.playwright.cjs",
 		"test:browser:studio-history": "node ./tools/test/browser/studio-history.playwright.cjs",
 		"test:browser:studio-try": "node ./tools/test/browser/studio-try.playwright.cjs",
+		"test:browser:lab-train": "node ./tools/test/browser/lab-train.playwright.cjs",
 		"test:browser:app-accessibility": "node ./tools/test/browser/app-windows-accessibility.playwright.cjs",
 		"test:browser:app-reading": "node ./tools/test/browser/app-windows-reading.playwright.cjs",
 		"test:browser:app-zoom": "node ./tools/test/browser/app-windows-zoom.playwright.cjs",
